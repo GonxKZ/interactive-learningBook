@@ -155,7 +155,7 @@ const porLaMitad: Escena = {
     hastaElHorizonte: true,
     correcta: ([, libres]) => (libres.estado.b.hechas === 0 ? 1 : 0),
     explicacion: ([fijas, libres]) =>
-      `La instrucción prohibida la ha ejecutado el propio núcleo, en el nivel 0, y lo que ha apagado sigue apagado al volver. B ejecuta ${libres.estado.b.hechas} instrucciones. Con las puertas fijas, ${fijas.estado.b.hechas}.`,
+      `La instrucción prohibida la ha ejecutado el propio núcleo, en el nivel 0, y en esta máquina lo que ha apagado sigue apagado al volver. B ejecuta ${libres.estado.b.hechas} instrucciones. Con las puertas fijas, ${fijas.estado.b.hechas}.`,
   },
 };
 
@@ -206,11 +206,17 @@ const ficha: FichaDeMesa = {
     'El reloj cuenta instrucciones de los programas. Uno de verdad mide tiempo, y en un turno caben millones de ellas.',
     'Los programas no piden nada al núcleo. En un ordenador corriente, la mayoría de las entradas son peticiones y no expropiaciones.',
     'Aquí el núcleo elige de nuevo después de cada interrupción. Linux vuelve casi siempre al programa que estaba corriendo.',
-    'La memoria no se dibuja. Lo que impide saltar a una rutina del núcleo son las marcas de sus páginas.',
+    'La memoria no se dibuja. Lo que impide a un programa llegar con un `call` a una rutina del núcleo son las marcas de sus páginas. Las puertas fijas sirven para que tampoco llegue con la instrucción de entrar.',
+    'Con las puertas libres, el salto al núcleo es una llamada que sube de nivel, y su vuelta no toca las interrupciones. En x86 existen llamadas así, pero su puerta lleva escrita la dirección a la que saltan, y eso es lo que aquí se quita. Quien vuelve con `iret` recupera las interrupciones como estaban.',
+    'En RISC-V, A no podría dejar sordo al reloj de esta manera. Mientras corre un programa, el procesador no mira ese bit y las interrupciones del núcleo llegan siempre.',
+    'El reloj no salta nunca mientras trabaja el núcleo. En xv6 y en Linux una llamada larga corre con las interrupciones encendidas, y si salta se entra en el núcleo desde el propio núcleo, que puede acabar cediendo el turno.',
+    'Los registros se guardan una vez. OSTEP cuenta dos copias, la que se hace al entrar en el núcleo y la que hace el núcleo al cambiar de programa.',
   ],
   fuentes: [
-    { recurso: '03-libro-2023-ostep-06-cpu-mechanisms', lugar: '§6.2 y §6.3' },
-    { recurso: '03-libro-2025-xv6-riscv-rev5', lugar: '§4.1, pág. 44' },
+    { recurso: '03-libro-2023-ostep-06-cpu-mechanisms', lugar: '§6.2, §6.3 y §6.4' },
+    { recurso: '03-libro-2025-xv6-riscv-rev5', lugar: '§4.1, pág. 44, y §6.5, pág. 60' },
+    { recurso: 'intel-2026-sdm-vol3a', lugar: '§7.8.1, pág. 7-8, y §7.12.1.3, pág. 7-18' },
+    { recurso: '03-especificacion-2021-riscv-priv', lugar: '§4.1' },
   ],
 };
 

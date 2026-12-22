@@ -31,18 +31,24 @@ const TAREAS: Readonly<Record<Tarea, string>> = {
 
 /** Qué va a pasar en el siguiente paso, en pocas palabras. */
 export function describirPaso(estado: Estado): string {
-  const { quien, tarea, faltan, sinAtender } = estado;
+  const { quien, tarea, faltan, sinAtender, teclaPendiente, interrupciones } = estado;
+  if (teclaPendiente && interrupciones) return 'Entra la tecla que estaba esperando';
   if (quien === 'nucleo') return TAREAS[tarea ?? 'elegir'];
   if (faltan === 0 && !sinAtender) return 'Salta el reloj';
   return `${NOMBRES[quien]} ejecuta \`${instruccionDe(estado, quien)}\``;
 }
 
+/** Se entra siempre en el nivel 0, y solo se sube si no se estaba ya en él. */
+const subirDesde = (nivel: 0 | 3): string => (nivel === 0 ? '' : ', sube al nivel 0');
+
 export function contarHecho(hecho: Hecho): string {
   switch (hecho.tipo) {
     case 'apunta-las-puertas':
-      return hecho.fijas
+      if (!hecho.fijas)
+        return 'El núcleo apunta por dónde entran el reloj y los errores, y deja que cada programa elija por dónde entra él.';
+      return hecho.modos
         ? 'El núcleo apunta por qué direcciones se puede entrar en él. A partir de ahora no vale ninguna otra.'
-        : 'El núcleo no apunta ninguna puerta. Se podrá entrar en él por cualquier dirección.';
+        : 'El núcleo apunta por qué direcciones se entra en él. Con un solo nivel, nada obliga a un programa a respetarlas.';
     case 'pone-el-reloj':
       return hecho.hay
         ? `El núcleo pone en marcha el reloj, que lo despertará cada ${INSTRUCCIONES_POR_TURNO} instrucciones de un programa.`
@@ -52,6 +58,8 @@ export function contarHecho(hecho: Hecho): string {
         ? `El núcleo elige el programa ${NOMBRES[hecho.programa]}, que es al que le toca.`
         : 'El núcleo elige el programa B, porque A está cerrado.';
     case 'suelta':
+      if (hecho.enLaRutina)
+        return `El núcleo carga los registros de ${NOMBRES[hecho.programa]}, que sigue donde estaba, a mitad de la rutina y en el nivel 0.`;
       return hecho.nivel === 3
         ? `El núcleo carga los registros de ${NOMBRES[hecho.programa]}, baja al nivel 3 y suelta el procesador.`
         : `El núcleo carga los registros de ${NOMBRES[hecho.programa]} y suelta el procesador. No hay otro nivel al que bajar.`;
@@ -62,7 +70,7 @@ export function contarHecho(hecho: Hecho): string {
     case 'se-niega':
       return `A intenta ${INTENTOS[hecho.intento]} y el procesador se niega, porque está en el nivel 3. Entra en el núcleo por la puerta de los errores.`;
     case 'se-cuela':
-      return `A salta a ${RUTINAS[hecho.intento]}, una rutina del núcleo, y nadie mira por dónde entra. El procesador sube al nivel 0.`;
+      return `A salta a ${RUTINAS[hecho.intento]}, una rutina del núcleo, y nadie mira por dónde entra. ${hecho.desde === 0 ? 'No hay otro nivel al que subir' : 'El procesador sube al nivel 0'}.`;
     case 'lee-sin-mirar':
       return 'La rutina del núcleo lee el disco. Las comprobaciones estaban unas líneas más arriba, y A se las ha saltado.';
     case 'apaga-desde-dentro':
@@ -70,7 +78,7 @@ export function contarHecho(hecho: Hecho): string {
     case 'sale-de-la-rutina':
       return 'La rutina termina y A sigue en su programa.';
     case 'salta-el-reloj':
-      return `Salta el reloj. El procesador deja el programa ${NOMBRES[hecho.programa]} donde está, sube al nivel 0 y entra en el núcleo por la puerta del reloj.`;
+      return `Salta el reloj. El procesador deja el programa ${NOMBRES[hecho.programa]} donde está${subirDesde(hecho.desde)} y entra en el núcleo por la puerta del reloj.`;
     case 'nadie-oye-el-reloj':
       return 'Salta el reloj y nadie lo oye, porque las interrupciones están apagadas. A sigue.';
     case 'guarda':
@@ -78,10 +86,14 @@ export function contarHecho(hecho: Hecho): string {
     case 'cierra':
       return 'El núcleo cierra A. Podría haber hecho otra cosa, porque esto ya no lo decide el procesador.';
     case 'llega-la-tecla':
-      return `Alguien pulsa una tecla. El procesador deja el programa ${NOMBRES[hecho.programa]}, sube al nivel 0 y entra en el núcleo por la puerta del teclado.`;
+      return [
+        hecho.esperaba ? 'Entra la tecla que estaba esperando.' : 'Alguien pulsa una tecla.',
+        `El procesador deja ${hecho.enLaRutina ? 'la rutina a medias' : `el programa ${NOMBRES[hecho.programa]}`}${subirDesde(hecho.desde)} y entra en el núcleo por la puerta del teclado.`,
+        ...(hecho.enLaRutina ? ['Se ha entrado en el núcleo desde el propio núcleo.'] : []),
+      ].join(' ');
     case 'nadie-oye-la-tecla':
       return hecho.manda === 'nucleo'
-        ? 'Alguien pulsa una tecla mientras trabaja el núcleo, que tiene las interrupciones apagadas. Tendrá que esperar.'
-        : `Alguien pulsa una tecla y nadie la oye, porque ${NOMBRES[hecho.manda]} corre con las interrupciones apagadas.`;
+        ? 'Alguien pulsa una tecla mientras trabaja el núcleo, que tiene las interrupciones apagadas. El aviso se queda esperando.'
+        : `Alguien pulsa una tecla y nadie la oye, porque ${NOMBRES[hecho.manda]} corre con las interrupciones apagadas. El aviso se queda esperando.`;
   }
 }

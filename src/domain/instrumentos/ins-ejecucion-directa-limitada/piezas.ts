@@ -11,6 +11,8 @@ const EN_EL_NUCLEO = ['nucleo/puertas', 'nucleo/turno', 'nucleo/rutinas'] as con
 
 const contar = (cuantas: number): string => (cuantas === 1 ? '1 instrucción' : `${cuantas} instrucciones`);
 
+const enMitadDeFrase = (frase: string): string => `${frase.charAt(0).toLowerCase()}${frase.slice(1)}`;
+
 function decirReloj({ configuracion, faltan, sinAtender }: Estado): string {
   if (!configuracion.reloj) return 'no hay';
   if (sinAtender) return 'ha saltado y nadie lo oye';
@@ -55,12 +57,13 @@ function examinarParteDePrograma(
 ): PiezaViva | null {
   if (estado[programa].cerrado) return null;
   if (parte === 'codigo') {
+    const codigo = codigoDe(estado, programa);
     return {
       id: `programa-${programa}/codigo`,
       padre: `programa-${programa}`,
       nombre: `Código de ${NOMBRES[programa]}`,
       valor: `va por \`${instruccionDe(estado, programa)}\``,
-      explicacion: `Sus instrucciones son ${codigoDe(estado, programa)
+      explicacion: `${codigo.length === 1 ? 'Su única instrucción es' : 'Sus instrucciones son'} ${codigo
         .map((linea) => `\`${linea}\``)
         .join(' y ')}.`,
       partes: [],
@@ -74,7 +77,7 @@ function examinarParteDePrograma(
     nombre: `Registros de ${NOMBRES[programa]}`,
     valor: cargado ? 'en el procesador' : 'guardados en la memoria',
     explicacion: cargado
-      ? 'El procesador trabaja con ellos. Si el núcleo se los da a otro sin guardarlos, este programa no podrá seguir.'
+      ? 'El procesador trabaja con ellos. Si el núcleo carga los de otro sin guardar estos, este programa no podrá seguir.'
       : 'Una copia de cómo estaba el procesador cuando lo dejó. Con ella puede seguir como si no hubiera pasado nada.',
     partes: [],
     relaciones: [
@@ -88,7 +91,7 @@ function examinarParteDePrograma(
 }
 
 function examinarProcesador(estado: Estado, id: string): PiezaViva | null {
-  const { quien, nivel, interrupciones, configuracion, cargado } = estado;
+  const { quien, nivel, interrupciones, configuracion, cargado, teclaPendiente } = estado;
   const comun = { id, partes: [], relaciones: [] };
   switch (id) {
     case 'procesador':
@@ -122,7 +125,7 @@ function examinarProcesador(estado: Estado, id: string): PiezaViva | null {
         ...comun,
         padre: 'procesador',
         nombre: 'Interrupciones',
-        valor: interrupciones ? 'encendidas' : 'apagadas',
+        valor: interrupciones ? 'encendidas' : `apagadas${teclaPendiente ? ', y una tecla espera' : ''}`,
         explicacion: 'Un bit que dice si el procesador hace caso a los avisos del reloj y del teclado.',
         relaciones: [
           {
@@ -154,7 +157,7 @@ function examinarNucleo(estado: Estado, id: string): PiezaViva | null {
         ...comun,
         padre: null,
         nombre: 'Núcleo',
-        valor: quien === 'nucleo' ? describirPaso(estado).toLowerCase() : 'parado',
+        valor: quien === 'nucleo' ? enMitadDeFrase(describirPaso(estado)) : 'parado',
         explicacion: 'Un programa más, que solo hace algo cuando lo está ejecutando el procesador.',
         partes: [...EN_EL_NUCLEO],
       };
@@ -163,15 +166,16 @@ function examinarNucleo(estado: Estado, id: string): PiezaViva | null {
         ...comun,
         padre: 'nucleo',
         nombre: 'Puertas de entrada',
-        valor: configuracion.puertas ? 'fijas' : 'cualquier dirección vale',
+        valor: configuracion.puertas ? 'fijas' : 'libres para los programas',
         explicacion: configuracion.puertas
           ? 'Las direcciones a las que salta el procesador al entrar. Las apuntó el núcleo al arrancar.'
-          : 'Quien entra elige en qué línea del núcleo empieza.',
+          : 'El reloj y los errores entran por donde apuntó el núcleo. Un programa elige en qué línea empieza.',
         relaciones: [
           {
             tipo: 'protege',
             hacia: 'nucleo/rutinas',
-            explicacion: 'Con las puertas fijas no se puede empezar una rutina por la mitad.',
+            explicacion:
+              'Con las puertas fijas, la instrucción de entrar en el núcleo no sirve de atajo hasta la mitad de una rutina.',
           },
         ],
       };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dar, iniciar } from './maquina.ts';
+import { dar, iniciar, pulsarTecla } from './maquina.ts';
 import type { Configuracion, Estado } from './maquina.ts';
 import { PRIMER_NIVEL, TODAS, examinar } from './piezas.ts';
 import { contarHecho, describirPaso } from './textos.ts';
@@ -90,7 +90,7 @@ describe('el tablero', () => {
 
   it('sin una de las piezas lo dice en su sitio', () => {
     const libre = tras({ puertas: false, programaDeA: 'leer' }, 5);
-    expect(valor(libre, 'nucleo/puertas')).toBe('cualquier dirección vale');
+    expect(valor(libre, 'nucleo/puertas')).toBe('libres para los programas');
     expect(valor(libre, 'nucleo/rutinas')).toBe('A ha entrado en una');
     expect(examinar(libre, 'nucleo/puertas')?.explicacion).toContain('elige en qué línea');
     expect(examinar(tras({ modos: false }, 5), 'procesador/nivel')?.explicacion).toContain('mismo permiso');
@@ -132,16 +132,59 @@ describe('lo que se anuncia antes de cada paso', () => {
   });
 });
 
+it('nadie sube al nivel 0 si ya estaba en él', () => {
+  for (const programaDeA of ['bucle', 'cli', 'leer', 'apagar'] as const) {
+    let estado = iniciar({ ...TODO, modos: false, programaDeA });
+    for (let paso = 0; paso < 30; paso += 1) {
+      const siguiente = dar(estado);
+      expect(contarHecho(siguiente.hecho)).not.toContain('sube al nivel 0');
+      const tecla = pulsarTecla(siguiente.estado);
+      expect(contarHecho(tecla.hecho)).not.toContain('sube al nivel 0');
+      ({ estado } = siguiente);
+    }
+  }
+});
+
+it('la tecla que espera se ve en el bit y se anuncia en cuanto puede entrar', () => {
+  const pulsada = pulsarTecla(tras({}, 3)).estado;
+  expect(valor(pulsada, 'procesador/interrupciones')).toBe('apagadas, y una tecla espera');
+  const suelta = dar(pulsada).estado;
+  expect(valor(suelta, 'procesador/interrupciones')).toBe('encendidas');
+  expect(describirPaso(suelta)).toBe('Entra la tecla que estaba esperando');
+});
+
+it('el núcleo se nombra a mitad de frase sin perder la mayúscula de A', () => {
+  expect(valor(tras({ programaDeA: 'cli' }, 5), 'nucleo')).toBe('el núcleo decide qué hace con A');
+});
+
+it('un programa de una sola instrucción la nombra en singular', () => {
+  expect(examinar(tras({}, 5), 'programa-a/codigo')?.explicacion).toBe(
+    'Su única instrucción es `otra: jmp otra`.',
+  );
+});
+
 describe('lo que se cuenta en los casos menos corrientes', () => {
   it.each([
     [{ tipo: 'pone-el-reloj', hay: false }, 'confiar en que los programas vuelvan'],
-    [{ tipo: 'suelta', programa: 'b', nivel: 0 }, 'No hay otro nivel al que bajar'],
+    [{ tipo: 'suelta', programa: 'b', nivel: 0, enLaRutina: false }, 'No hay otro nivel al que bajar'],
+    [{ tipo: 'suelta', programa: 'a', nivel: 0, enLaRutina: true }, 'a mitad de la rutina'],
+    [{ tipo: 'apunta-las-puertas', fijas: true, modos: false }, 'nada obliga a un programa'],
+    [{ tipo: 'apunta-las-puertas', fijas: false, modos: true }, 'El núcleo apunta por dónde entran el reloj'],
     [{ tipo: 'apaga-las-interrupciones' }, 'el procesador obedece'],
     [{ tipo: 'se-niega', intento: 'leer' }, 'saltar a `leer_sin_mirar`, una rutina del núcleo, y'],
     [{ tipo: 'se-niega', intento: 'apagar' }, 'saltar a `apagar_interrupciones`, una rutina del núcleo, y'],
-    [{ tipo: 'se-cuela', intento: 'leer' }, 'A salta a `leer_sin_mirar`'],
+    [{ tipo: 'se-cuela', intento: 'leer', desde: 3 }, 'El procesador sube al nivel 0'],
+    [{ tipo: 'se-cuela', intento: 'leer', desde: 0 }, 'No hay otro nivel al que subir'],
     [{ tipo: 'lee-sin-mirar' }, 'A se las ha saltado'],
     [{ tipo: 'nadie-oye-la-tecla', manda: 'a' }, 'nadie la oye, porque A corre'],
+    [
+      { tipo: 'llega-la-tecla', programa: 'a', desde: 0, esperaba: false, enLaRutina: true },
+      'deja la rutina a medias y entra en el núcleo por la puerta del teclado. Se ha entrado',
+    ],
+    [
+      { tipo: 'llega-la-tecla', programa: 'b', desde: 3, esperaba: true, enLaRutina: false },
+      'Entra la tecla que estaba esperando. El procesador deja el programa B, sube al nivel 0 y',
+    ],
   ] as const)('%o', (hecho, trozo) => {
     expect(contarHecho(hecho)).toContain(trozo);
   });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { probarMesa } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { responderEscena } from '#aplicacion/laboratorio/respuestas.ts';
 import { mesaDeLasTresPiezas } from './instrumento.ts';
+import type { Final } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Configuracion, Estado } from './maquina.ts';
 
 const { motor, escenarios } = mesaDeLasTresPiezas;
@@ -58,6 +59,38 @@ describe('las escenas que cita el capítulo', () => {
   });
 });
 
+describe('las respuestas, con finales que ninguna escena alcanza', () => {
+  type Hechas = readonly [a: number, b: number, cerrado?: boolean];
+  const final = ([a, b, cerrado = false]: Hechas): Final<Estado> => {
+    const estado = motor.iniciar(TODO);
+    return {
+      estado: { ...estado, a: { ...estado.a, hechas: a, cerrado }, b: { ...estado.b, hechas: b } },
+      terminada: false,
+    };
+  };
+  const responder = (id: string, una: Hechas, otra: Hechas): number => {
+    const { prediccion } = escena(id);
+    if (prediccion?.segun !== 'las-dos-historias') throw new Error(`«${id}» no compara dos historias`);
+    return prediccion.correcta([final(una), final(otra)]);
+  };
+
+  it.each([
+    ['las-tres-piezas', [4, 4], [4, 4], 0],
+    ['las-tres-piezas', [4, 4], [4, 1], 1],
+    ['las-tres-piezas', [4, 4], [9, 0], 2],
+    ['apagar-el-reloj', [0, 9, true], [9, 0], 1],
+    ['apagar-el-reloj', [4, 4], [9, 0], 0],
+    ['apagar-el-reloj', [9, 0], [9, 0], 2],
+    ['por-la-mitad', [0, 9], [9, 0], 1],
+    ['por-la-mitad', [0, 9], [4, 4], 0],
+    ['siempre-el-mismo', [9, 0], [4, 4], 0],
+    ['siempre-el-mismo', [9, 2], [4, 4], 1],
+    ['siempre-el-mismo', [4, 4], [4, 4], 2],
+  ] as const)('«%s» con %j y %j es la opción %i', (id, una, otra, opcion) => {
+    expect(responder(id, una, otra)).toBe(opcion);
+  });
+});
+
 describe('lo que cuenta cada paso', () => {
   it('sigue la partida desde el arranque hasta el primer cambio de programa', () => {
     expect(contar(TODO, 12).textos).toEqual([
@@ -87,7 +120,7 @@ describe('lo que cuenta cada paso', () => {
   it('cuenta la entrada por la mitad y el reloj que nadie oye', () => {
     const { textos } = contar({ ...TODO, puertas: false, programaDeA: 'apagar' }, 11);
     expect(textos[0]).toBe(
-      'El núcleo no apunta ninguna puerta. Se podrá entrar en él por cualquier dirección.',
+      'El núcleo apunta por dónde entran el reloj y los errores, y deja que cada programa elija por dónde entra él.',
     );
     expect(textos.slice(4)).toEqual([
       'A salta a `apagar_interrupciones`, una rutina del núcleo, y nadie mira por dónde entra. El procesador sube al nivel 0.',
@@ -135,7 +168,7 @@ describe('la tecla', () => {
       'Alguien pulsa una tecla. El procesador deja el programa A, sube al nivel 0 y entra en el núcleo por la puerta del teclado.',
     ]);
     expect(motor.reducir(oida.estado, { tipo: 'tecla' }).sucesos.map((s) => motor.narrar(s).texto)).toEqual([
-      'Alguien pulsa una tecla mientras trabaja el núcleo, que tiene las interrupciones apagadas. Tendrá que esperar.',
+      'Alguien pulsa una tecla mientras trabaja el núcleo, que tiene las interrupciones apagadas. El aviso se queda esperando.',
     ]);
   });
 });

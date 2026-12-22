@@ -65,29 +65,45 @@ export interface Estado {
   readonly colado: boolean;
   /** A ha leído algo que no era suyo. */
   readonly leido: boolean;
+  /** Se ha pulsado una tecla con las interrupciones apagadas, y el aviso sigue ahí. */
+  readonly teclaPendiente: boolean;
+  /** Lo que le quedaba a A de la rutina en la que se ha colado, si lo han interrumpido dentro. */
+  readonly aDentro: Tarea | null;
 }
 
 export type Hecho =
-  | { readonly tipo: 'apunta-las-puertas'; readonly fijas: boolean }
+  | { readonly tipo: 'apunta-las-puertas'; readonly fijas: boolean; readonly modos: boolean }
   | { readonly tipo: 'pone-el-reloj'; readonly hay: boolean }
   | {
       readonly tipo: 'elige';
       readonly programa: Programa;
       readonly porque: 'politica' | 'el-otro-esta-cerrado';
     }
-  | { readonly tipo: 'suelta'; readonly programa: Programa; readonly nivel: 0 | 3 }
+  | {
+      readonly tipo: 'suelta';
+      readonly programa: Programa;
+      readonly nivel: 0 | 3;
+      readonly enLaRutina: boolean;
+    }
   | { readonly tipo: 'instruccion'; readonly programa: Programa; readonly texto: string }
   | { readonly tipo: 'apaga-las-interrupciones' }
   | { readonly tipo: 'se-niega'; readonly intento: Intento }
-  | { readonly tipo: 'se-cuela'; readonly intento: Intento }
+  | { readonly tipo: 'se-cuela'; readonly intento: Intento; readonly desde: 0 | 3 }
   | { readonly tipo: 'lee-sin-mirar' }
   | { readonly tipo: 'apaga-desde-dentro' }
   | { readonly tipo: 'sale-de-la-rutina' }
-  | { readonly tipo: 'salta-el-reloj'; readonly programa: Programa }
+  | { readonly tipo: 'salta-el-reloj'; readonly programa: Programa; readonly desde: 0 | 3 }
   | { readonly tipo: 'nadie-oye-el-reloj' }
   | { readonly tipo: 'guarda'; readonly programa: Programa }
   | { readonly tipo: 'cierra' }
-  | { readonly tipo: 'llega-la-tecla'; readonly programa: Programa }
+  | {
+      readonly tipo: 'llega-la-tecla';
+      readonly programa: Programa;
+      readonly desde: 0 | 3;
+      readonly esperaba: boolean;
+      /** El programa era A, que estaba dentro del núcleo. */
+      readonly enLaRutina: boolean;
+    }
   | { readonly tipo: 'nadie-oye-la-tecla'; readonly manda: 'nucleo' | Programa };
 
 export interface Paso {
@@ -130,6 +146,8 @@ export function iniciar(configuracion: Configuracion): Estado {
     seguidas: 0,
     colado: false,
     leido: false,
+    teclaPendiente: false,
+    aDentro: null,
   };
 }
 
@@ -173,20 +191,23 @@ function elegir(estado: Estado): Paso {
 function soltar(estado: Estado): Paso {
   const programa = estado.turno ?? 'a';
   const { modos, reloj } = estado.configuracion;
-  const nivel = modos ? 3 : 0;
+  // Si a A lo interrumpieron dentro de una rutina del núcleo, sigue dentro y con el nivel que tenía.
+  const pendiente = programa === 'a' ? estado.aDentro : null;
+  const nivel = modos && pendiente === null ? 3 : 0;
   return {
     estado: {
       ...estado,
-      quien: programa,
+      quien: pendiente === null ? programa : 'nucleo',
       cargado: programa,
-      tarea: null,
+      tarea: pendiente,
+      aDentro: programa === 'a' ? null : estado.aDentro,
       nivel,
       interrupciones: true,
       faltan: reloj ? INSTRUCCIONES_POR_TURNO : null,
       sinAtender: false,
       seguidas: 0,
     },
-    hecho: { tipo: 'suelta', programa, nivel },
+    hecho: { tipo: 'suelta', programa, nivel, enLaRutina: pendiente !== null },
   };
 }
 
@@ -196,7 +217,7 @@ function trabajar(estado: Estado, tarea: Tarea): Paso {
     case 'apuntar-puertas':
       return {
         estado: { ...estado, tarea: 'poner-reloj' },
-        hecho: { tipo: 'apunta-las-puertas', fijas: puertas },
+        hecho: { tipo: 'apunta-las-puertas', fijas: puertas, modos },
       };
     case 'poner-reloj':
       return { estado: { ...estado, tarea: 'elegir' }, hecho: { tipo: 'pone-el-reloj', hay: reloj } };
@@ -252,25 +273,53 @@ function ejecutar(estado: Estado, programa: Programa): Paso {
     ? { estado: entrar(estado, 'cerrar'), hecho: { tipo: 'se-niega', intento: programaDeA } }
     : {
         estado: { ...cumplir(estado, 'a'), quien: 'nucleo', tarea: 'rutina', nivel: 0, colado: true },
-        hecho: { tipo: 'se-cuela', intento: programaDeA },
+        hecho: { tipo: 'se-cuela', intento: programaDeA, desde: estado.nivel },
       };
+}
+
+/** El procesador deja lo que estaba haciendo, aunque fuera una rutina del núcleo, y atiende el teclado. */
+function atenderTecla(estado: Estado): Paso {
+  const { quien, nivel, teclaPendiente, tarea } = estado;
+  const enLaRutina = quien === 'nucleo';
+  return {
+    estado: {
+      ...entrar(estado, 'guardar'),
+      teclaPendiente: false,
+      aDentro: enLaRutina ? tarea : estado.aDentro,
+    },
+    hecho: {
+      tipo: 'llega-la-tecla',
+      programa: enLaRutina ? 'a' : quien,
+      desde: nivel,
+      esperaba: teclaPendiente,
+      enLaRutina,
+    },
+  };
 }
 
 /** El siguiente paso de la máquina. Siempre hay uno, porque los dos programas son bucles. */
 export function dar(estado: Estado): Paso {
+  if (estado.teclaPendiente && estado.interrupciones) return atenderTecla(estado);
   if (estado.quien === 'nucleo') return trabajar(estado, estado.tarea ?? 'elegir');
   if (estado.faltan === 0 && !estado.sinAtender) {
     return estado.interrupciones
-      ? { estado: entrar(estado, 'guardar'), hecho: { tipo: 'salta-el-reloj', programa: estado.quien } }
+      ? {
+          estado: entrar(estado, 'guardar'),
+          hecho: { tipo: 'salta-el-reloj', programa: estado.quien, desde: estado.nivel },
+        }
       : { estado: { ...estado, sinAtender: true }, hecho: { tipo: 'nadie-oye-el-reloj' } };
   }
   return ejecutar(estado, estado.quien);
 }
 
-/** Alguien pulsa una tecla: es otra puerta por la que puede volver el núcleo, si alguien la oye. */
-export function pulsarTecla(estado: Estado): Paso {
-  const { quien, interrupciones } = estado;
-  return quien !== 'nucleo' && interrupciones
-    ? { estado: entrar(estado, 'guardar'), hecho: { tipo: 'llega-la-tecla', programa: quien } }
-    : { estado, hecho: { tipo: 'nadie-oye-la-tecla', manda: quien } };
-}
+/**
+ * Alguien pulsa una tecla: es otra puerta por la que puede volver el núcleo. Lo único que cuenta es el bit
+ * de las interrupciones, mande quien mande. Con él apagado, el aviso no se pierde y entra al encenderlo.
+ */
+export const pulsarTecla = (estado: Estado): Paso =>
+  estado.interrupciones
+    ? atenderTecla(estado)
+    : {
+        estado: { ...estado, teclaPendiente: true },
+        hecho: { tipo: 'nadie-oye-la-tecla', manda: estado.quien },
+      };

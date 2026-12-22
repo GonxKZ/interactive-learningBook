@@ -1,0 +1,126 @@
+---
+/**
+ * Una lámina en el índice: el grabado pequeño, su número, su título, su pregunta y dónde está.
+ *
+ * Al tocar el grabado se levanta ahí mismo y se le pueden mirar las piezas; mientras tanto, el sitio de la pregunta es
+ * para lo que dice la pieza. De levantarla se encarga el mismo código que en los capítulos (`ui/libro/levantable.ts`).
+ * El dibujo que no se levanta va impreso igual, sin sus letras, que a este tamaño no se leen.
+ */
+import type { LaminaEnIndice } from '#aplicacion/lectura/laminas.ts';
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+import { enLlano } from '#ui/anatomia/en-llano.ts';
+import { laminaCompuesta } from '#ui/anatomia/registro.ts';
+import { levantadaDe } from '#ui/libro/guiones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import { Dibujo } from './Dibujo.tsx';
+import { PAPELES_DEL_LIBRO, PEQUENO } from './grabado-pequeno.ts';
+
+interface Props {
+  readonly lamina: Lamina;
+  readonly entrada: LaminaEnIndice;
+  readonly etiqueta: string;
+  /** La dirección de su capítulo. */
+  readonly href: string;
+}
+
+const { lamina, entrada, etiqueta, href } = Astro.props;
+const { id, piezas, pregunta, titulo } = lamina;
+const levantada = entrada.hechura === 'levantada' ? levantadaDe(lamina) : null;
+const estilos = levantada === null ? (laminaCompuesta(id).estampa?.estilos ?? '') : '';
+const paradas = levantada?.guion.paradas.filter(({ enElHilo }) => enElHilo !== false) ?? [];
+const seVeEn = levantada?.relatos?.RELATOS;
+const nombreDe = (cual: string) => piezas.find((una) => una.id === cual)?.nombre ?? '';
+/** El ancla de la lámina en su capítulo. La que no se levanta solo tiene las de sus piezas. */
+const ancla = levantada === null ? `${id}--${piezas[0]?.id ?? ''}` : id;
+const raiz = import.meta.env.BASE_URL;
+---
+
+{estilos !== '' && <style is:inline set:html={estilos}></style>}
+<div class:list={['entrada', { levantable: levantada !== null }]} data-lamina={id}>
+  <figure>
+    <div class="plancha">
+      {levantada === null && (
+        <div class="vista dibujo">
+          <Dibujo id={id} />
+        </div>
+      )}
+      {levantada !== null && (
+        <div class="vista estrecho" data-como="estrecho" style="--letra: 0.1">
+          <div class="estampa" role="img" aria-label={enLlano(titulo)}>
+            {PAPELES_DEL_LIBRO.map((papel) => (
+              <img
+                src={`${raiz}laminas/grabados/${id}-${papel}.svg`}
+                data-papel={papel}
+                width={PEQUENO.ancho}
+                height={PEQUENO.alto}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            ))}
+            {/* En el papel no se distinguen las piezas: se toque donde se toque, se levanta por la primera. */}
+            <i data-pieza={paradas[0]?.pieza} />
+          </div>
+          <svg class="lineas" viewBox={`0 0 ${PEQUENO.ancho} ${PEQUENO.alto}`} aria-hidden="true" />
+        </div>
+      )}
+    </div>
+    <figcaption>
+      <h4>
+        {entrada.numero !== null && (
+          <button type="button" class="entera" aria-expanded="false">
+            Lámina {entrada.numero}.
+          </button>
+        )}{' '}
+        <Marcado texto={titulo} />
+      </h4>
+      <div class="entrada__lectura">
+        <p class="entrada__pregunta">
+          <Marcado texto={pregunta} />
+        </p>
+        {levantada !== null && (
+          <div class="relatos">
+            {piezas.map((pieza, i) => (
+              <div
+                class="relato a-la-vuelta"
+                data-presente={i === 0 ? '' : undefined}
+                data-pieza={pieza.id}
+                data-nombre={enLlano(pieza.nombre)}
+                data-se-ve-en={seVeEn?.[pieza.id]?.seVeEn}
+              >
+                <p>
+                  <Marcado texto={pieza.queEs} />
+                </p>
+              </div>
+            ))}
+            <button type="button" class="vuelta" hidden>
+              sigue
+            </button>
+          </div>
+        )}
+      </div>
+      {levantada !== null && (
+        <ol class="hilo-de-paradas" aria-label="Piezas de la lámina">
+          {paradas.map(({ pieza }, i) => (
+            <li>
+              <a href={`${href}#${id}-${pieza}`} data-senala={pieza} data-numero={i + 1}>
+                <Marcado texto={nombreDe(pieza)} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p class="entrada__donde">
+        <a href={`${href}#${ancla}`}>
+          Capítulo {etiqueta}
+          <span class="solo-lectores">, {enLlano(titulo)}</span>
+        </a>
+      </p>
+    </figcaption>
+  </figure>
+  {levantada !== null && <p class="dicho" role="status" />}
+  {levantada?.plano && (
+    <script is:inline type="application/json" class="plano" set:html={JSON.stringify(levantada.plano)} />
+  )}
+</div>

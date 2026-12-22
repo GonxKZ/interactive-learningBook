@@ -20,8 +20,10 @@ const suelta = (
 ): PiezaViva => ({ padre: null, partes: [], relaciones: [], ...pieza });
 
 const GARANTIAS = {
-  'ningun-falso-negativo': 'Aproxima por exceso, así que no tendrá falsos negativos con ninguna función.',
-  'ningun-falso-positivo': 'Aproxima por defecto, así que no tendrá falsos positivos con ninguna función.',
+  'ningun-falso-negativo':
+    'Aproxima por exceso, así que no tendrá falsos negativos con ninguna función como estas, de una sola variable y sin bucles.',
+  'ningun-falso-positivo':
+    'Aproxima por defecto, así que no tendrá falsos positivos con ninguna función como estas, de una sola variable y sin bucles.',
   nada: 'Puede equivocarse hacia los dos lados.',
 } as const;
 

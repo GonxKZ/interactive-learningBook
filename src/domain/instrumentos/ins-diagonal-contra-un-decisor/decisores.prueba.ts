@@ -12,7 +12,7 @@ describe('lo que de verdad hace cada programa', () => {
   });
 
   it('dar vueltas no se para y se repite; contar sin fin no se para ni se repite', () => {
-    expect(ejecutar({ tipo: 'da-vueltas' }, 100)).toEqual({ tipo: 'sigue', repite: true });
+    expect(ejecutar({ tipo: 'da-vueltas' }, 100)).toEqual({ tipo: 'sigue', repite: true, pasos: 2 });
     expect(ejecutar({ tipo: 'cuenta-sin-fin' }, 100)).toEqual({ tipo: 'sigue', repite: false });
   });
 
@@ -26,8 +26,68 @@ describe('lo que de verdad hace cada programa', () => {
   });
 
   it('la contraria de quien siempre dice que sí da vueltas, y la de quien siempre dice que no se para', () => {
-    expect(ejecutar(contrariaDe({ tipo: 'siempre-si' }), 100)).toEqual({ tipo: 'sigue', repite: true });
+    expect(ejecutar(contrariaDe({ tipo: 'siempre-si' }), 100)).toEqual({
+      tipo: 'sigue',
+      repite: true,
+      pasos: 4,
+    });
     expect(ejecutar(contrariaDe({ tipo: 'siempre-no' }), 100)).toEqual({ tipo: 'se-para', pasos: 3 });
+  });
+});
+
+describe('con los pasos contados', () => {
+  const sigue = { tipo: 'sigue', repite: false };
+  const seRepiteEn = (pasos: number) => ({ tipo: 'sigue', repite: true, pasos });
+  const seParaEn = (pasos: number) => ({ tipo: 'se-para', pasos });
+
+  it.each<readonly [string, Programa, readonly object[]]>([
+    // Preguntar es un paso, contestar es otro, y con dos vueltas se ve que está como antes.
+    [
+      'la de quien dice que sí',
+      contrariaDe({ tipo: 'siempre-si' }),
+      [sigue, sigue, sigue, sigue, seRepiteEn(4), seRepiteEn(4)],
+    ],
+    // Pregunta, oye la respuesta y se para.
+    [
+      'la de quien dice que no',
+      contrariaDe({ tipo: 'siempre-no' }),
+      [sigue, sigue, sigue, seParaEn(3), seParaEn(3)],
+    ],
+    // Pregunta, espera los dos pasos del decisor y se para.
+    [
+      'la de quien espera dos',
+      contrariaDe(limite(2)),
+      [sigue, sigue, sigue, sigue, seParaEn(4), seParaEn(4)],
+    ],
+    ['dar vueltas', { tipo: 'da-vueltas' }, [sigue, sigue, seRepiteEn(2), seRepiteEn(2)]],
+    ['contar hasta uno', cuenta(1), [sigue, sigue, seParaEn(2), seParaEn(2)]],
+  ])('%s, vista con 0 pasos, con 1, con 2…', (_, programa, esperados) => {
+    expect(esperados.map((__, quedan) => ejecutar(programa, quedan))).toEqual(esperados);
+  });
+
+  it('nadie contesta sin gastar al menos un paso', () => {
+    const contestaciones = ([{ tipo: 'siempre-si' }, { tipo: 'siempre-no' }] as const).map((decisor) =>
+      [0, 1].map((quedan) => decidir(decisor, { tipo: 'da-vueltas' }, quedan)?.pasos ?? null),
+    );
+    expect(contestaciones).toEqual([
+      [null, 1],
+      [null, 1],
+    ]);
+  });
+
+  it('el del límite no contesta que no hasta que se le acaba', () => {
+    expect([1, 2, 3].map((quedan) => decidir(limite(2), { tipo: 'da-vueltas' }, quedan))).toEqual([
+      null,
+      { respuesta: 'no-se-para', pasos: 2 },
+      { respuesta: 'no-se-para', pasos: 2 },
+    ]);
+  });
+
+  it('el de las repeticiones se entera en el paso en el que se repite', () => {
+    const cuando = (programa: Programa) =>
+      [1, 2, 3, 4, 5].map((quedan) => decidir({ tipo: 'repeticion' }, programa, quedan)?.pasos ?? null);
+    expect(cuando({ tipo: 'da-vueltas' })).toEqual([null, 2, 2, 2, 2]);
+    expect(cuando(contrariaDe({ tipo: 'siempre-si' }))).toEqual([null, null, null, 4, 4]);
   });
 });
 

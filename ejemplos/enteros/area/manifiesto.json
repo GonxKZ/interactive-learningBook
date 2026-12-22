@@ -1,0 +1,24 @@
+{
+  "id": "enteros/area",
+  "titulo": "Multiplicar dos enteros sin signo y desbordar uno con signo",
+  "archivos": ["area.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra area.c -o area && ./area",
+      "espera": { "clase": "exito", "salida": { "contiene": "4294836225" } }
+    },
+    {
+      "id": "vigilar",
+      "titulo": "Con el detector de comportamiento indefinido",
+      "orden": "gcc -std=c23 -fsanitize=undefined area.c -o area && ./area",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow: 65535 * 65535 cannot be represented in type 'int'"
+      }
+    }
+  ],
+  "determinista": true
+}

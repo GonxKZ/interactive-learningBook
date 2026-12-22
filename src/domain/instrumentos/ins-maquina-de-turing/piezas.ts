@@ -59,7 +59,7 @@ function examinarCasilla(ejecucion: Ejecucion, casilla: number): PiezaViva | nul
     explicacion: debajo
       ? 'La cabeza está encima. Es la única casilla que la máquina ve ahora.'
       : pisada
-        ? 'La cabeza no está aquí. La máquina no sabe lo que hay hasta que vuelva.'
+        ? 'La cabeza no está aquí, y la máquina no sabe lo que hay hasta que pase por ella.'
         : 'La cabeza no ha pasado por aquí todavía.',
     partes: debajo ? ['cabeza'] : [],
   });

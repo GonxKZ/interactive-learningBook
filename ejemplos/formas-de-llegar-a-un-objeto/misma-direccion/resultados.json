@@ -1,0 +1,37 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/misma-direccion",
+  "huella": "1b640262e4a49e0f488f81fbed1eb05f94eba58679a99bfe92ec8409184ae514",
+  "huellas": {
+    "manifiesto": "059cf17516f0df79aa3e028ea6225fb5bde7ef05e6e7739b4f5fba8932126598",
+    "archivos": [
+      {
+        "nombre": "seguidas.c",
+        "huella": "2a7cb88ca100f2a3f5c598350e797b5d024a41d2b43786c89469eb9cb589cd20"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:53.174Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 seguidas.c -o seguidas && ./seguidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "*p = 40, *q = 7\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "gcc -std=c23 -O2 -Wall -c seguidas.c -o seguidas.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "seguidas.c: In function ‘main’:\nseguidas.c:11:9: warning: array subscript 4 is outside array bounds of ‘int[4]’ [-Warray-bounds=]\n   11 |         *p = 40;\n      |         ^~\nseguidas.c:5:5: note: at offset 16 into object ‘caja’ of size 16\n    5 | int caja[4] = {10, 20, 30, 35};\n      |     ^~~~\n"
+    }
+  ]
+}

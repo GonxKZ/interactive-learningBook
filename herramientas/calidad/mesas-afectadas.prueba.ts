@@ -1,3 +1,5 @@
+import { globSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { registro } from '#ui/laboratorio/registro.ts';
 import { importados, mesasAfectadas, mesasAfectadasPor } from './mesas-afectadas.ts';
@@ -73,6 +75,12 @@ describe('con las mesas del libro', () => {
   });
 
   it('lo que usa el arnés las afecta a todas, con los identificadores del registro', () => {
-    expect(mesasAfectadasPor(['src/application/laboratorio/_pruebas/arnes.ts'])).toEqual(todas);
+    // Las de muestra del banco también se prueban, y no están en el registro porque no son del libro.
+    const deMuestra = globSync('src/ui/laboratorio/_muestra/*/Vista.tsx').map((vista) =>
+      basename(dirname(vista)),
+    );
+    expect(mesasAfectadasPor(['src/application/laboratorio/_pruebas/arnes.ts'])).toEqual(
+      [...todas, ...deMuestra].sort(),
+    );
   });
 });

@@ -1,8 +1,8 @@
 {
   "id": "lo-indecidible/avisos",
-  "huella": "01ada6450ea7c487dbdeb1f544667654e5b43e79cf258fff8b525cf2e24a476c",
+  "huella": "32782b6a198dcc29733b59e80726765928b1673eabb2462cad513bd8517dbacb",
   "huellas": {
-    "manifiesto": "afcb7d8a595a0e9b46a52865f2af35b05b4b745270154216a96fa7ba73105b5d",
+    "manifiesto": "18ddf9c54027014f274d78680534e8898bcdabe638619e0c49b2463e428e5673",
     "archivos": [
       {
         "nombre": "avisos.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-21T23:37:57.759Z",
+  "ejecutado": "2026-12-21T23:52:43.273Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -40,6 +40,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "-O0: 0 avisos\n-O1: 0 avisos\n-O2: 0 avisos\n-O3: 0 avisos\n-Os: 0 avisos\n-Og: 0 avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "analizador",
+      "orden": "echo 'como viene:'; clang -std=c23 --analyze avisos.c 2>&1; for v in 23 24; do echo \"hasta $v vueltas:\"; clang -std=c23 --analyze -Xclang -analyzer-max-loop -Xclang $v avisos.c 2>&1; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "como viene:\nhasta 23 vueltas:\nhasta 24 vueltas:\navisos.c:26:21: warning: The right operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]\n   26 |         suma = suma + horas[h];\n      |                     ^ ~~~~~~~~\n1 warning generated.\n",
       "errores": ""
     },
     {

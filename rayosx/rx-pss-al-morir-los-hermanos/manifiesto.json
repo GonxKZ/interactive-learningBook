@@ -7,12 +7,6 @@
       "id": "x86-o1",
       "genera": "ensamblador",
       "opciones": "-std=gnu23 -O1"
-    },
-    {
-      "id": "arm-o1",
-      "genera": "ensamblador",
-      "arquitectura": "aarch64",
-      "opciones": "-std=gnu23 -O1"
     }
   ],
   "explicadas": [

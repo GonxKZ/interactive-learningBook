@@ -420,6 +420,11 @@ describe('lo que se cuenta', () => {
     };
     expect(tras(1, '2', 'multiplicar', '3')).toContain('caben 24. Los que sobran son ceros');
     expect(tras(1, '0.1', 'multiplicar', '0.1')).toContain('solo caben 24');
+    // Con un subnormal el producto es corto y no sobra nada.
+    expect(tras(1, '0x0000 0001', 'multiplicar', '1')).toContain('caben 24: ');
+    expect(tras(1, '0x0000 0001', 'multiplicar', '0x0000 0001')).toContain(
+      'ocupa 1 bit, y en `float` caben 24: ',
+    );
     expect(tras(1, '16777216', 'sumar', '0.25')).toContain(
       'Solo tenía un bit a 1, y ha quedado en el último de los tres bits de más. No se ha perdido nada.',
     );

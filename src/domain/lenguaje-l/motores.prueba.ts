@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { fraseDe } from './_pruebas/frases.ts';
 import { escribirPiezas, revisarMotor } from './_pruebas/revisar-motor.ts';
 import { analizar } from './analisis.ts';
@@ -311,7 +312,7 @@ describe('los invariantes notan un estado estropeado', () => {
 describe('con cualquier programa', () => {
   const programa = fraseDe('programa').filter((lexemas) => lexemas.length < 60);
 
-  test.prop([programa, fc.infiniteStream(fc.boolean())], { numRuns: 40 })(
+  test.prop([programa, fc.infiniteStream(fc.boolean())], { numRuns: casos(40) })(
     'los motores cumplen el contrato, vaya como vaya el lector',
     (lexemas, monedas) => {
       const fuente = lexemas.join(' ');

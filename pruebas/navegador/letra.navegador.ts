@@ -123,6 +123,44 @@ for (const { familia, peso, estilo } of CARAS) {
   });
 }
 
+/** Lo que hay entre lo más alto y lo más bajo de la tinta de cada exponente, en píxeles de una letra de 100. */
+test('en cada letra, las cifras de un exponente están a la misma altura', async ({ page }) => {
+  const tokens = await readFile(join(RAIZ, 'src/ui/estilo/tokens.css'), 'utf8');
+  await page.addStyleTag({ content: tokens });
+  for (const [letra, peso] of [
+    ['prosa', 400],
+    ['interfaz', 400],
+    ['interfaz', 700],
+    ['codigo', 400],
+  ] as const) {
+    const alturas = await page.evaluate(
+      async ([letra, peso]) => {
+        const familias = getComputedStyle(document.documentElement).getPropertyValue(`--letra-${letra}`);
+        const fuente = `${peso} 100px ${familias}`;
+        await document.fonts.load(fuente, '⁰¹⁷₀₁₇');
+        const pincel = document.createElement('canvas').getContext('2d');
+        if (pincel === null) throw new Error('Sin lienzo');
+        pincel.font = fuente;
+        const medir = (cifras: string) =>
+          [...cifras].map((cifra) => {
+            const { actualBoundingBoxAscent: arriba, actualBoundingBoxDescent: abajo } =
+              pincel.measureText(cifra);
+            return { arriba, abajo: -abajo };
+          });
+        return { exponentes: medir('⁰¹²³⁴⁵⁶⁷⁸⁹'), subindices: medir('₀₁₂₃₄₅₆₇₈₉') };
+      },
+      [letra, peso] as const,
+    );
+    for (const [cuales, medidas] of Object.entries(alturas))
+      for (const lado of ['arriba', 'abajo'] as const) {
+        const valores = medidas.map((medida) => medida[lado]);
+        const separacion = Math.max(...valores) - Math.min(...valores);
+        // Las redondas sobresalen un poco de las rectas, como en cualquier letra.
+        expect(separacion, `${cuales} de ${letra} ${peso}, por ${lado}`).toBeLessThan(3);
+      }
+  }
+});
+
 test('Estratos Código: flechas y rayas ocupan una sola columna, igual que las letras', async ({ page }) => {
   const muestras = ['A', '0', ' ', '→', '←', '↑', '↓', '…', '—'] as const;
   const anchos = await page.evaluate(

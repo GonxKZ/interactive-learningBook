@@ -1,0 +1,25 @@
+{
+  "id": "fuera-de-orden/cuantas-caben",
+  "titulo": "Cuántas instrucciones sigue Zen 4 a la vez, medido desde fuera",
+  "archivos": [
+    "ventana.s",
+    "ventana.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Meter cada vez más instrucciones entre dos cadenas de raíces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -pthread ventana.c ventana.s -o ventana && ./ventana",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(.*\\n){3} +140 +2\\d\\d +2\\d\\d +2\\d\\d +2\\d\\d\\n +160 +2\\d\\d +5\\d\\d +2\\d\\d +2\\d\\d\\n(.*\\n) +280 +3\\d\\d +5\\d\\d +2\\d\\d +2\\d\\d\\n +320 +5\\d\\d +\\d+ +2\\d\\d +2\\d\\d\\n(.*\\n) +600 +\\d+ +\\d+ +2\\d\\d +3\\d\\d\\n +640 +\\d+ +\\d+ +2\\d\\d +5\\d\\d\\n(.*\\n) +1200 +\\d+ +\\d+ +3\\d\\d +\\d+\\n +1280 +\\d+ +\\d+ +5\\d\\d"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": false
+}

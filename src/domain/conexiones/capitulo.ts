@@ -88,7 +88,7 @@ export const COMPONENTES: Readonly<Record<string, Readonly<Record<string, Atribu
     compara: opcional(),
     sinDesenlace: opcional('logico'),
   },
-  Comparativa: { titulo: obligatorio() },
+  Comparativa: { id: opcional(), titulo: obligatorio() },
   Cronologia: { hitos: obligatorio('lista') },
   Define: { id: obligatorio() },
   Desarrolla: { tema: obligatorio() },

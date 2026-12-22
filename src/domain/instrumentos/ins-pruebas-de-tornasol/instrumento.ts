@@ -397,8 +397,7 @@ export const mesaDeTornasol: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 4,
       fotogramas: [0, 1, 2, 4],
       prediccion: {
-        pregunta:
-          'RISC-V deja poner estos cuatro accesos en cualquier orden. ¿En cuántas de las filas ve el hilo 1 el aviso y no el dato?',
+        pregunta: '¿En cuántas de las filas que deja formar RISC-V ve el hilo 1 el aviso y no el dato?',
         opciones: ['En una', 'En una de cada cuatro', 'En la mitad', 'En casi todas'],
         segun: 'todas-las-historias',
         correcta: (finales) => {

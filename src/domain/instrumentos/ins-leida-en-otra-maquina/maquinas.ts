@@ -2,6 +2,8 @@
  * La misma `struct` según la ABI de cuatro máquinas: cuánto mide cada tipo, dónde puede empezar y en qué orden van
  * sus bytes. `pruebas/structs-por-dentro/` compara estas cuentas con lo que compila Clang para cada una.
  */
+import { numeroEscrito } from '../../texto/numeros.ts';
+
 export type IdMaquina = 'x86-64' | 'aarch64' | 'i386' | 's390x';
 export type Tipo = 'char' | 'double' | 'long';
 /** Qué byte va delante: el de menos peso (*little-endian*) o el de más (*big-endian*). */
@@ -127,21 +129,18 @@ const arriba = (n: number): string =>
 
 function decirDouble(n: number): string {
   if (n === 0) return '0';
-  if (!Number.isFinite(n)) return Number.isNaN(n) ? 'NaN' : 'infinito';
+  if (Number.isNaN(n)) return 'NaN';
+  if (!Number.isFinite(n)) return n > 0 ? 'infinito' : 'menos infinito';
   const [mantisa = '', exponente = '0'] = n.toExponential(2).split('e');
-  const corta = String(Number(mantisa)).replace('.', ',');
   const lejos = Math.abs(Number(exponente)) > 6;
   return lejos
-    ? `${corta} · 10${arriba(Number(exponente))}`
-    : String(Number(n.toPrecision(6))).replace('.', ',');
+    ? `${numeroEscrito(Number(mantisa))} · 10${arriba(Number(exponente))}`
+    : numeroEscrito(Number(n.toPrecision(6)));
 }
 
 export function decir(valor: Valor): string {
   if (valor.tipo === 'double') return decirDouble(valor.valor);
-  if (valor.tipo === 'long')
-    return valor.valor.replace('-', '').length > 4
-      ? valor.valor.replace(/\B(?=(?:\d{3})+$)/gu, '\u202f')
-      : valor.valor;
+  if (valor.tipo === 'long') return numeroEscrito(BigInt(valor.valor));
   return valor.valor > 32 && valor.valor < 127
     ? `\`${String.fromCharCode(valor.valor)}\``
     : `el byte \`${valor.valor.toString(16).padStart(2, '0')}\``;

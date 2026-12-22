@@ -83,7 +83,12 @@ describe('cómo se dice un valor', () => {
     expect(decir({ tipo: 'double', valor: 0 })).toBe('0');
     expect(decir({ tipo: 'double', valor: 2e30 })).toBe('2 · 10³⁰');
     expect(decir({ tipo: 'double', valor: Number.NaN })).toBe('NaN');
-    expect(decir({ tipo: 'double', valor: -Infinity })).toBe('infinito');
+    expect(decir({ tipo: 'double', valor: Infinity })).toBe('infinito');
+    expect(decir({ tipo: 'double', valor: -Infinity })).toBe('menos infinito');
+    expect(decir({ tipo: 'double', valor: -123456.5 })).toBe('−123\u202f457');
+    expect(decir({ tipo: 'long', valor: '-9223372036854775808' })).toBe(
+      '−9\u202f223\u202f372\u202f036\u202f854\u202f775\u202f808',
+    );
   });
 
   test('una letra que no se puede imprimir, por su byte', () => {

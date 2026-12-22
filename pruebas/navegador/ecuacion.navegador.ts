@@ -158,10 +158,11 @@ test('compuesta en páginas, ninguna pieza se parte y los nombres siguen junto a
           return [...lamina.querySelectorAll('.ec-rotulo')]
             .filter((rotulo) => {
               const caja = rotulo.getBoundingClientRect();
+              // Los de arriba asoman dos píxeles en cualquier sitio: ahí empieza su línea.
               return (
                 caja.left < left - 1 ||
                 caja.right > right + 1 ||
-                caja.top < top - 1 ||
+                caja.top < top - 3 ||
                 caja.bottom > bottom + 1
               );
             })

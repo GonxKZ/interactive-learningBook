@@ -813,7 +813,7 @@ const trapframe = (): readonly Solido[] => [
     'carton',
     {
       tono: 0.25,
-      aparte: [0, VUELO - 1.4, 0],
+      aparte: [0, VUELO - 0.7, 0],
       turno: 0.6,
       impresos: [codigo('trapframe', 1.1, [-3.2, -5.65]), letra('vuelta', 0.95, [-4.2, 5.05])],
     },

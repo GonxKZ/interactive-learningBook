@@ -28,6 +28,15 @@ const vistasDe = <R extends string>(
 const DE_LA_TABLA = vistasDe(tabla, ['el-mismo-nombre-dos-veces', 'poner-a-cero'], montajeDeLaTabla);
 const DE_TOMASULO = vistasDe(tomasulo, ['la-suma-adelanta-a-la-division'], montajeDeTomasulo);
 
+/** Lo que se perdona al comparar dos caras que se tocan: el redondeo. */
+const POCO = 1e-6;
+/** Un teléfono, la proporción más justa y una pantalla ancha. */
+const MARCOS = [
+  { ancho: 390, alto: 620 },
+  { ancho: 1200, alto: 900 },
+  { ancho: 1440, alto: 900 },
+];
+
 const sonDe = (solidos: readonly Solido[], pieza: string): readonly Solido[] =>
   solidos.filter((solido) => solido.pieza === pieza);
 
@@ -76,14 +85,16 @@ describe.each([
   );
 
   test.each(vistas)('$recorrido, paso $paso: nada se sale del encuadre', ({ montaje }) => {
-    const camara = camaraDe(montaje.pose, { ancho: 1200, alto: 900 });
-    const fuera = montaje.solidos.filter((solido) =>
-      esquinas(solido).some((esquina) => {
-        const { x, y } = proyectar(camara, esquina);
-        return x < 0 || x > 1 || y < 0 || y > 1;
-      }),
-    );
-    expect(fuera.map(({ id }) => id)).toEqual([]);
+    for (const marco of MARCOS) {
+      const camara = camaraDe(montaje.pose, marco);
+      const fuera = montaje.solidos.filter((solido) =>
+        esquinas(solido).some((esquina) => {
+          const { x, y } = proyectar(camara, esquina);
+          return x < 0 || x > 1 || y < 0 || y > 1;
+        }),
+      );
+      expect(fuera.map(({ id }) => id)).toEqual([]);
+    }
   });
 });
 
@@ -102,4 +113,77 @@ test('el sitio del registro viejo no se mete en la tabla ni en el banco', () => 
     expect(lados('tablero')[1]).toBeLessThan(lados('espera-del-viejo')[0]);
     expect(lados('espera-del-viejo')[1]).toBeLessThan(lados('bandeja-del-banco')[0]);
   }
+});
+
+describe('poner a cero', () => {
+  const enElPaso = (paso: number): readonly Solido[] =>
+    montajeDeLaTabla({ recorrido: 'poner-a-cero', paso }).solidos;
+  const chapa = (paso: number, id: string): string | undefined =>
+    enElPaso(paso).find((solido) => solido.id === id)?.pieza;
+
+  test('la fila de rax deja P5 y se queda con un cero', () => {
+    expect([0, 1, 2].map((paso) => chapa(paso, 'chapa-5'))).toEqual([
+      'fila-rax',
+      'registro-viejo',
+      'registro-viejo',
+    ]);
+    expect([0, 1, 2].map((paso) => chapa(paso, 'cero'))).toEqual([undefined, 'fila-rax', 'fila-rax']);
+  });
+
+  test('de la lista de libres no sale ni entra ninguna', () => {
+    for (const paso of [0, 1, 2])
+      expect(sonDe(enElPaso(paso), 'libres').map(({ id }) => id)).toEqual([
+        'cinta-de-libres',
+        'chapa-6',
+        'chapa-7',
+        'chapa-8',
+        'chapa-9',
+      ]);
+  });
+});
+
+describe('lo que pasa por el bus de Tomasulo', () => {
+  const enElPaso = (paso: number): readonly Solido[] =>
+    montajeDeTomasulo({ recorrido: 'la-suma-adelanta-a-la-division', paso }).solidos;
+  const cual = (paso: number, id: string): Solido | undefined =>
+    enElPaso(paso).find((solido) => solido.id === id);
+
+  test('los números de memoria tienen el sitio reservado y vacío hasta que llegan', () => {
+    const deQue = (id: string) => [0, 1, 2, 3, 4, 5].map((paso) => cual(paso, id)?.material);
+    expect(deQue('dividendo')).toEqual(['papel', 'papel', 'papel', 'papel', 'papel', 'dato']);
+    expect(deQue('sumando')).toEqual([undefined, undefined, undefined, 'papel', 'papel', 'dato']);
+  });
+
+  test.each([
+    { paso: 6, valor: 'suma', etiqueta: 'sale-la-suma', numero: '10' },
+    { paso: 7, valor: 'cociente-en-el-bus', etiqueta: 'sale-la-division', numero: '8' },
+  ])('en el paso $paso pasa un valor por debajo de F0 con un $numero al lado', (salida) => {
+    const valor = cual(salida.paso, salida.valor);
+    const etiqueta = cual(salida.paso, salida.etiqueta);
+    expect([valor?.pieza, etiqueta?.pieza]).toEqual(['bus', 'bus']);
+    expect(etiqueta?.impresos?.map(({ texto }) => texto)).toEqual([salida.numero]);
+    expect(valor?.en[0]).toBe(cual(salida.paso, 'bandeja-registros')?.en[0]);
+  });
+
+  test('une los cinco sitios que ponen o recogen valores', () => {
+    const solidos = enElPaso(0);
+    const tocan = (uno: Solido, otro: Solido): boolean => {
+      const [a, b] = [esquinas(uno), esquinas(otro)];
+      return ([0, 1, 2] as const).every((eje) => {
+        const [deA, deB] = [a.map((v) => v[eje]), b.map((v) => v[eje])];
+        return Math.max(...deA) + POCO >= Math.min(...deB) && Math.max(...deB) + POCO >= Math.min(...deA);
+      });
+    };
+    const cables = sonDe(solidos, 'bus');
+    for (const pieza of [
+      'bufer-de-carga',
+      'registros',
+      'estaciones-de-suma',
+      'estaciones-de-multiplicar',
+      'bufer-de-guardado',
+    ]) {
+      const bandeja = solidos.find(({ id }) => id === `bandeja-${pieza}`);
+      expect(bandeja !== undefined && cables.some((cable) => tocan(cable, bandeja)), pieza).toBe(true);
+    }
+  });
 });

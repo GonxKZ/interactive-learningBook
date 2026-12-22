@@ -1,0 +1,22 @@
+{
+  "id": "isa-y-microarquitectura/ya-traducidas",
+  "titulo": "Un bloque que cabe en la caché de operaciones y otro que no",
+  "archivos": [
+    "bloque.s",
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir bloques cada vez más largos",
+      "orden": "for n in 1000 2000 2500 3000 4000 6000 12000 24000; do gcc -std=gnu23 -O1 -Wall -Wextra -DPARES=$n -Wa,--defsym,PARES=$n medir.c bloque.s -o medir && ./medir; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +4000 instrucciones .* (5[.]\\d|6[.]0) por ciclo[^]*48000 instrucciones .* (3[.]\\d|4[.][01]) por ciclo"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

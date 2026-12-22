@@ -1,0 +1,32 @@
+{
+  "id": "llamadas-al-sistema/medir",
+  "titulo": "Lo que cuesta cruzar en esta máquina",
+  "archivos": [
+    "medir.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y medir",
+      "orden": "gcc -std=gnu23 -O2 medir.c -o medir && taskset -c 6 ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una función vacía"
+        }
+      }
+    },
+    {
+      "id": "defensas",
+      "titulo": "Con qué defensas estaba arrancado el núcleo",
+      "orden": "cd /sys/devices/system/cpu/vulnerabilities && grep . meltdown spectre_v2 spec_rstack_overflow tsa vmscape",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "meltdown"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

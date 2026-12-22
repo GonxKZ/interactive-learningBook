@@ -10,7 +10,7 @@ import {
   leerConSigno,
   potenciaDeDos,
 } from '../comun/bits.ts';
-import type { Giro, Movimiento, OperacionDeEnteros } from './cuenta.ts';
+import type { Giro, Movimiento, OperacionDeEnteros, OperacionDirecta } from './cuenta.ts';
 import type {
   AccionDeEnteros,
   CuentaTerminada,
@@ -18,7 +18,7 @@ import type {
   Operando,
   SucesoDeEnteros,
 } from './estado.ts';
-import { cuentaEfectiva, type Bandera, type Banderas } from './maquina.ts';
+import { cuentaEfectiva, type Banderas } from './maquina.ts';
 
 interface NombreDeOperacion {
   /** La instrucción de x86-64, o `null` si no hace falta ninguna. */
@@ -187,11 +187,11 @@ function contarMovimiento(movimiento: Movimiento, operacion: OperacionDeEnteros,
     case 'no-mover':
       return `La cuenta es 0 después de quedarse con los ${anchura === 64 ? 'seis' : 'cinco'} bits de abajo de B, así que no se mueve nada.`;
     case 'directa':
-      return contarDirecta(operacion);
+      return contarDirecta(movimiento.operacion);
   }
 }
 
-function contarDirecta(operacion: OperacionDeEnteros): string {
+function contarDirecta(operacion: OperacionDirecta): string {
   switch (operacion) {
     case 'not':
       return 'Cada bit de A cambia: los unos pasan a cero y los ceros, a uno.';
@@ -207,20 +207,6 @@ function contarDirecta(operacion: OperacionDeEnteros): string {
       return 'Los bits de A se copian abajo, y los nuevos se rellenan con ceros.';
     case 'truncar':
       return 'Se copian los bits de abajo y el resto se pierde.';
-    case 'add':
-    case 'sub':
-    case 'cmp':
-    case 'neg':
-    case 'mul':
-    case 'imul':
-    case 'div':
-    case 'idiv':
-    case 'shl':
-    case 'shr':
-    case 'sar':
-    case 'rol':
-    case 'ror':
-      return `${nombreCompleto(operacion)} se hace por pasos.`;
   }
 }
 
@@ -260,20 +246,16 @@ export function cuentaExacta(
   }
 }
 
-const encendida = (bandera: Bandera): string =>
-  bandera === 'indefinida' ? 'queda sin definir' : `queda en ${bandera}`;
-
 function porQueLasBanderas({ operacion, anchura, a, b, banderas }: CuentaTerminada): string {
   const exactas = cuentaExacta(operacion, anchura, a, b);
   if (exactas !== null) {
     const { sinSigno, conSigno } = exactas;
-    const cf = !cabe(sinSigno, anchura, 'sin-signo')
-      ? sinSigno < 0n
+    const cf =
+      sinSigno < 0n
         ? 'porque sin signo el resultado sería negativo'
-        : `porque sin signo la cuenta es ${decimal(sinSigno)}, que no cabe`
-      : `porque sin signo la cuenta es ${decimal(sinSigno)}, que cabe`;
+        : `porque sin signo la cuenta es ${decimal(sinSigno)}, que ${cabe(sinSigno, anchura, 'sin-signo') ? 'cabe' : 'no cabe'}`;
     const of = `porque con signo es ${decimal(conSigno)}, que ${cabe(conSigno, anchura, 'con-signo') ? 'cabe' : 'no cabe'}`;
-    return `El acarreo (CF) ${encendida(banderas.cf)}, ${cf}. El desbordamiento (OF) ${encendida(banderas.of)}, ${of}.`;
+    return `El acarreo (CF) queda en ${String(banderas.cf)}, ${cf}. El desbordamiento (OF) queda en ${String(banderas.of)}, ${of}.`;
   }
   switch (operacion) {
     case 'mul':
@@ -299,7 +281,7 @@ function porQueLasBanderas({ operacion, anchura, a, b, banderas }: CuentaTermina
       if (cuentaEfectiva(anchura, b) === 0) return 'Las banderas se quedan como estaban.';
       const cf = `CF guarda el último bit que ha salido, un ${String(banderas.cf)}`;
       return cuentaEfectiva(anchura, b) === 1
-        ? `${cf}, y OF ${encendida(banderas.of)}.`
+        ? `${cf}, y OF queda en ${String(banderas.of)}.`
         : `${cf}. OF solo está definida cuando se mueve una posición.`;
     }
     case 'add':

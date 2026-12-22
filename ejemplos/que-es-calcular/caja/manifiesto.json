@@ -1,0 +1,32 @@
+{
+  "id": "que-es-calcular/caja",
+  "titulo": "A qué estados de la caja no se vuelve",
+  "archivos": [
+    "caja.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 caja.c -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estados a los que no lleva ningún paso: (0, +1) (9, -1)"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 caja.c -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estados a los que no lleva ningún paso: (0, +1) (9, -1)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

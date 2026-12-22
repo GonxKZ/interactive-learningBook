@@ -353,7 +353,7 @@ describe('cambiar de signo', () => {
 });
 
 describe('comparar', () => {
-  it('−1 < 0u vale 0: el −1 se convierte antes en 4.294.967.295', () => {
+  it('−1 < 0u vale 0: el −1 se convierte antes en 4 294 967 295', () => {
     expect(evaluar('<', { tipo: i, valor: -1n }, { tipo: u, valor: 0n })).toEqual({
       tipo: i,
       valor: 0n,

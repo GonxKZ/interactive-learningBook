@@ -58,18 +58,6 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
     const dicho = conUnidad(resultado, ecuacion.resultado.unidad);
     for (const hueco of figura.querySelectorAll(`[data-vale="${RESULTADO}"] .ec-vale, [data-salida]`))
       hueco.textContent = dicho;
-    ajustar();
-  };
-
-  /** Con números más largos, la línea de debajo de la fórmula se encoge lo justo para no salirse. */
-  const ajustar = () => {
-    const numeros = figura.querySelector<HTMLElement>('[data-numeros]');
-    if (numeros === null) return;
-    numeros.style.fontSize = '';
-    const trozos = [...numeros.querySelectorAll('.katex-base')].map((trozo) => trozo.getBoundingClientRect());
-    const ancho = (trozos.at(-1)?.right ?? 0) - (trozos[0]?.left ?? 0);
-    if (ancho > numeros.clientWidth)
-      numeros.style.fontSize = `${(parseFloat(getComputedStyle(numeros).fontSize) * numeros.clientWidth) / ancho}px`;
   };
 
   const poner = (id: string, parada: number) => {

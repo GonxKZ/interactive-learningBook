@@ -54,6 +54,10 @@ export const conValores = (html: string, valores: Readonly<Record<string, string
     (_, abre: string, id: string) => `${abre}<span class="ec-vale">${valores[id] ?? ''}</span>`,
   );
 
+/** La misma línea con los números más largos, que guarda el sitio sin verse. Sin marcas: ahí no se escribe nada más. */
+export const moldeDe = (html: string, valores: Readonly<Record<string, string>>): string =>
+  conValores(html, valores).replace(/ data-vale="[^"]*"/gu, '');
+
 /** Lo que miden, a ojo, una eme de la fórmula más grande y una letra de un nombre. */
 const EME = 28;
 const LETRA = 6.8;
@@ -62,7 +66,8 @@ const ANCHOS = { estrecha: 290, ancha: 400 } as const;
 
 /**
  * El sitio que se guarda antes de que haya un navegador que mida: los renglones de los nombres a cada lado de la
- * fórmula, en un teléfono y en una página, y el ancho de las dos líneas para elegir su cuerpo.
+ * fórmula, en un teléfono y en una página, y el ancho de las dos líneas para elegir su cuerpo. `numeros` son los más
+ * largos que se van a escribir, para que al mover un símbolo no cambie el cuerpo.
  */
 export function medidasDe(
   ecuacion: Ecuacion,
@@ -88,12 +93,14 @@ export function medidasDe(
   };
   const [estrecha, ancha] = [renglones(ANCHOS.estrecha), renglones(ANCHOS.ancha)];
   const conNumeros = cambiarSimbolos(ecuacion.tex, marcas, (id) => `\\text{${numeros[id] ?? ''}}`, true);
+  const medida = medirAOjo(conNumeros.tex);
   return {
     '--abajo': String(ancha?.abajo ?? 0),
     '--arriba': String(ancha?.arriba ?? 0),
     '--abajo-estrecha': String(estrecha?.abajo ?? 0),
     '--arriba-estrecha': String(estrecha?.arriba ?? 0),
     '--ancho': ancho.toFixed(1),
-    '--ancho-con-numeros': medirAOjo(conNumeros.tex).ancho.toFixed(1),
+    '--ancho-con-numeros': medida.ancho.toFixed(1),
+    '--pieza-con-numeros': medida.pieza.toFixed(1),
   };
 }

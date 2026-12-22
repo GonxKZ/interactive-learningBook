@@ -54,10 +54,30 @@
   .ec :is(.ec-formula, .ec-numeros) > span > span {
     font-size: 1em;
   }
-  .ec-numeros {
+  /*
+   * Encima va la línea que se lee y debajo, sin verse, la de los números más largos: al mover un símbolo, lo que hay
+   * detrás no se corre. Si en un renglón la letra saliera demasiado pequeña, se parte por un operador.
+   */
+  .ec-cuenta {
+    display: grid;
     margin-block-start: calc(var(--filas-abajo) * var(--renglon) + var(--e3));
-    font-size: min(1.25rem, 100cqi / var(--ancho-con-numeros));
+  }
+  .ec-numeros {
+    grid-area: 1 / 1;
+    min-width: 0;
+    font-size: clamp(
+      min(0.75rem, 100cqi / var(--pieza-con-numeros)),
+      100cqi / var(--ancho-con-numeros),
+      1.25rem
+    );
     line-height: 1.2;
+  }
+  .ec .ec-numeros > span > span {
+    white-space: normal;
+  }
+  .ec-molde,
+  .ec-valor::after {
+    visibility: hidden;
   }
   .ec-vale {
     display: inline-block;
@@ -146,9 +166,19 @@
     text-align: center;
   }
   .ec-valor {
+    display: grid;
     grid-column: 3;
     font-size: 0.875rem;
     line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .ec-valor > *,
+  .ec-valor::after {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .ec-valor::after {
+    content: attr(data-mas-largo);
   }
   .ec .ec-resultado {
     align-items: baseline;
@@ -281,7 +311,9 @@
     .ec-viva .ec-dicho > * {
       visibility: visible !important;
     }
-    .ec-viva .ec-regla {
+    .ec-viva .ec-regla,
+    .ec-molde,
+    .ec-valor::after {
       display: none;
     }
     .ec-viva .ec-tira:not([data-suelto]) .ec-nombre {

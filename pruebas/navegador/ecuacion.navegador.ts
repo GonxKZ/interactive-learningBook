@@ -119,9 +119,10 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
         const sueltos = figura.querySelectorAll('.ec-tira[data-suelto]').length;
         if (sueltos > 0 || rotulos.length !== figura.querySelectorAll('[data-nombre]').length)
           malos.push(`${id}: faltan nombres`);
-        const cajas = [...rotulos, ...figura.querySelectorAll('.ec-formula .base, .ec-numeros .base')].map(
-          (pieza) => ({ que: pieza.textContent, caja: pieza.getBoundingClientRect() }),
-        );
+        const cajas = [
+          ...rotulos,
+          ...figura.querySelectorAll('.ec-formula .katex-base, .ec-numeros .katex-base'),
+        ].map((pieza) => ({ que: pieza.textContent, caja: pieza.getBoundingClientRect() }));
         cajas.forEach(({ que, caja }, uno) => {
           if (caja.left < hoja.left - 1 || caja.right > hoja.right + 1) malos.push(`${id}: se sale «${que}»`);
           for (const otra of cajas.slice(uno + 1)) {
@@ -138,20 +139,41 @@ test('en todos los anchos cada símbolo tiene su nombre, y nada se sale ni se pi
 });
 
 test('mover un símbolo de punta a punta no cambia nada de sitio', async ({ page }) => {
-  const figuras = await abrir(page, 320);
-  for (const figura of await figuras.all()) {
-    await figura.getByRole('slider').first().focus();
-    await expect(dicho(figura)).toBeVisible();
-    const alto = await figura.evaluate((una) => una.scrollHeight);
-    for (const mando of await figura.getByRole('slider').all()) {
-      await mando.focus();
-      for (const tecla of ['Home', 'End']) {
-        await page.keyboard.press(tecla);
-        const { ahora, sobra } = await figura.evaluate((una) => ({
-          ahora: una.scrollHeight,
-          sobra: document.documentElement.scrollWidth - innerWidth,
-        }));
-        expect({ ahora, sobra }).toEqual({ ahora: alto, sobra: 0 });
+  test.setTimeout(120_000);
+  /** Dónde está cada parte, cuánto mide la letra de los números y cuántos trozos se salen de la hoja. */
+  const medir = (figura: Locator) =>
+    figura.evaluate((una) => {
+      const hoja = una.getBoundingClientRect();
+      const partes = una.querySelectorAll(
+        '.ec-cuenta, .ec-dicho, .ec-tira, .ec-resultado, .ec-letra-pequena',
+      );
+      const cuenta = una.querySelector('.ec-numeros');
+      return {
+        sitios: [...partes].map((parte) => Math.round(parte.getBoundingClientRect().top - hoja.top)),
+        letra: cuenta === null ? 0 : parseFloat(getComputedStyle(cuenta).fontSize),
+        fuera: [...una.querySelectorAll('.ec-numeros .katex-base, .ec-valor > *')].filter((trozo) => {
+          const { left, right } = trozo.getBoundingClientRect();
+          return left < hoja.left - 1 || right > hoja.right + 1;
+        }).length,
+        sobra: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  for (const ancho of [320, 480]) {
+    const figuras = await abrir(page, ancho);
+    for (const figura of await figuras.all()) {
+      await figura.getByRole('slider').first().focus();
+      await expect(dicho(figura)).toBeVisible();
+      const antes = await medir(figura);
+      expect(antes).toMatchObject({ fuera: 0, sobra: 0 });
+      expect(antes.letra).toBeGreaterThanOrEqual(12);
+      for (const mando of await figura.getByRole('slider').all()) {
+        await mando.focus();
+        for (const tecla of ['Home', 'End']) {
+          await page.keyboard.press(tecla);
+          expect(await medir(figura), `${(await mando.getAttribute('aria-label')) ?? ''}, ${tecla}`).toEqual(
+            antes,
+          );
+        }
       }
     }
   }

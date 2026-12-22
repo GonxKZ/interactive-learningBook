@@ -251,6 +251,22 @@ export interface Sitio {
   readonly arriba: boolean;
 }
 
+/** Por dónde parte KaTeX una fórmula que no cabe: detrás de cada operador que no esté entre `\left` y `\right`. */
+function trozosDe(atomos: Lista): readonly Lista[] {
+  const trozos: Atomo[][] = [[]];
+  let hondo = 0;
+  for (const atomo of atomos) {
+    const trozo = trozos.at(-1);
+    // Un menos al principio es un signo, y va con lo que tiene detrás.
+    const esSigno = significativos(trozo ?? []).length === 0;
+    trozo?.push(atomo);
+    if (atomo.base[0] === '\\left') hondo += 1;
+    if (atomo.base[0] === '\\right') hondo -= 1;
+    if (hondo === 0 && atomo.clase === 'operador' && !esSigno) trozos.push([]);
+  }
+  return trozos;
+}
+
 /**
  * Lo que ocupará una fórmula en línea y dónde caerá cada símbolo, a ojo y en emes. Sirve para elegir su tamaño y
  * guardar el sitio de los nombres al construir, cuando todavía no hay un navegador que mida: tira a largo.
@@ -258,7 +274,7 @@ export interface Sitio {
 export function medirAOjo(
   tex: string,
   marcas: readonly Marca[] = [],
-): { readonly ancho: number; readonly sitios: ReadonlyMap<string, Sitio> } {
+): { readonly ancho: number; readonly pieza: number; readonly sitios: ReadonlyMap<string, Sitio> } {
   const sitios = new Map<string, Sitio>();
   const buscados = marcas.map(({ id, tex: suyo }) => ({ id, primero: significativos(leer(suyo))[0] }));
 
@@ -308,5 +324,5 @@ export function medirAOjo(
   };
   const atomos = leer(tex);
   situar(atomos, 0, 1, { abajo: true, arriba: true });
-  return { ancho: deLista(atomos), sitios };
+  return { ancho: deLista(atomos), pieza: Math.max(0, ...trozosDe(atomos).map(deLista)), sitios };
 }

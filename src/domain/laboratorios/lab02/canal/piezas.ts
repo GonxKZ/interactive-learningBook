@@ -210,11 +210,12 @@ function piezaDeInstruccion(estado: EstadoDeCanal, id: number): PiezaViva | null
       ? []
       : [{ tipo: 'espera', hacia: `inst-${String(causante)}`, explicacion: espera.motivo }];
   const [bancoDeDestino] = bancosDe(codigoDe(estado, indice).operacion);
+  const detenida = estado.filas.some((fila) => fila.id === id && fila.salida === 'detenida');
   return {
     id: propia,
     padre: `etapa-${etapa}`,
     nombre: `Instrucción ${String(id)}, ${texto}`,
-    valor: `En ${SIGLA[etapa]}${espera === undefined ? '' : ', esperando'}`,
+    valor: `En ${SIGLA[etapa]}${detenida ? ', detenida' : espera === undefined ? '' : ', esperando'}`,
     explicacion: `Está en la dirección ${hexadecimal(pc)} y fue la número ${String(id)} en entrar.`,
     partes: [
       ...entradas.flatMap((entrada, posicion) =>
@@ -230,17 +231,14 @@ function piezaDeInstruccion(estado: EstadoDeCanal, id: number): PiezaViva | null
 
 function piezaDeFila(estado: EstadoDeCanal, { id, texto, pc, entro, etapas, salida }: Fila): PiezaViva {
   const ultimo = entro + etapas.length - 1;
-  const valor = {
-    dentro: 'Dentro',
-    retirada: `Terminada en el ciclo ${String(ultimo)}`,
-    anulada: `Tirada en el ciclo ${String(ultimo + 1)}`,
-    detenida: `Detenida en el ciclo ${String(ultimo)}`,
-  }[salida];
   return {
     id: `inst-${String(id)}`,
     padre: 'salida',
     nombre: `Instrucción ${String(id)}, ${texto}`,
-    valor,
+    valor:
+      salida === 'anulada'
+        ? `Tirada en el ciclo ${String(ultimo + 1)}`
+        : `Terminada en el ciclo ${String(ultimo)}`,
     explicacion:
       salida === 'anulada'
         ? `Entró en el ciclo ${String(entro)} detrás de un salto, no tocaba ejecutarla y no ha escrito nada.`

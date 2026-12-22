@@ -434,6 +434,7 @@ describe('las piezas que cita cada paso', () => {
     const { estado } = correr({}, 8);
     expect(estado.fase).toBe('planificador');
     const solo = { ...estado, procesos: estado.procesos.map((una) => ({ ...una, listo: una.pid === 2 })) };
+    if (motor.alternativas === undefined) throw new Error('El motor no dice qué se puede elegir');
     expect(motor.alternativas(solo)).toEqual([{ tipo: 'elige', pid: 2 }]);
   });
 });

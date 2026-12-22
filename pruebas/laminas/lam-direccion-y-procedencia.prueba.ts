@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import lamina from './lamina.ts';
-import { INICIAL, PASOS, deQuienEsR, expuestas, montaje } from './montaje.ts';
-import type { Estado } from './montaje.ts';
+import lamina from '#contenido/laminas/lam-direccion-y-procedencia/lamina.ts';
+import {
+  INICIAL,
+  PASOS,
+  deQuienEsR,
+  expuestas,
+  montaje,
+} from '#contenido/laminas/lam-direccion-y-procedencia/montaje.ts';
+import type { Estado } from '#contenido/laminas/lam-direccion-y-procedencia/montaje.ts';
 
 const ESTADOS: readonly Estado[] = PASOS.flatMap((paso) =>
   [false, true].flatMap((tambienQ) =>

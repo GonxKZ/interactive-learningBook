@@ -125,12 +125,15 @@ export function marcoDe(archivo: Archivo, funcion: string, compilador: Compilado
   return { objetos, reserva: 0 - haciaAbajo(fin, alineacion) };
 }
 
-/** Los segmentos que el cargador proyecta en la memoria, en orden, con lo que lleva cada uno. */
+/**
+ * Los segmentos que el cargador proyecta en la memoria, en orden, con lo que lleva cada uno. `.tbss` no está en
+ * ninguno: solo dice cuántos ceros hacen falta en la copia de cada hilo.
+ */
 export const SEGMENTOS = [
   { id: 'cabeceras', permisos: 'r--', secciones: [] },
   { id: 'codigo', permisos: 'r-x', secciones: ['text'] },
   { id: 'constantes', permisos: 'r--', secciones: ['rodata'] },
-  { id: 'datos', permisos: 'rw-', secciones: ['tdata', 'tbss', 'data-rel-ro', 'data', 'bss'] },
+  { id: 'datos', permisos: 'rw-', secciones: ['tdata', 'data-rel-ro', 'data', 'bss'] },
 ] as const satisfies readonly {
   readonly id: string;
   readonly permisos: string;

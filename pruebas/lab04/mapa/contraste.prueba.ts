@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { SEGMENTOS } from '#dominio/laboratorios/lab04/mapa/colocar.ts';
 import { generarArchivo, predecir } from './programas.ts';
 
 const CONTRASTE = z.object({
@@ -14,6 +15,7 @@ const CONTRASTE = z.object({
   gcc: z.string(),
   clang: z.string(),
   zonas: z.record(z.string(), z.string()),
+  segmentos: z.record(z.string(), z.array(z.string())),
   medidas: z.record(z.string(), z.array(z.string())),
 });
 /** De abajo arriba, con los permisos de cada una. Lo mismo que dibuja la mesa. */
@@ -45,5 +47,9 @@ describe('la mesa mapa frente a GCC y Clang', () => {
 
   it.each(['gcc', 'clang'])('%s: las zonas del proceso van en el orden que se dibuja', (compilador) => {
     expect(contraste.zonas[compilador]).toBe(`${ORDEN} copias=3 iniciales=7,7 principal=7`);
+  });
+
+  it.each(['gcc', 'clang'])('%s: cada segmento lleva las secciones que dice la mesa', (compilador) => {
+    expect(contraste.segmentos[compilador]).toEqual(SEGMENTOS.map(({ secciones }) => secciones.join(' ')));
   });
 });

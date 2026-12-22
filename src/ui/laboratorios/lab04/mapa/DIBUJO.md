@@ -4,7 +4,7 @@
 
 Una lámina en una sola página, con tres columnas. A la izquierda, un archivo de C impreso. A la derecha, plegado, el proceso: al abrirlo se levanta una columna de papel que llega hasta arriba del dibujo, con el código abajo, los datos encima, el montón, un vacío enorme y la pila colgando del techo. De cada declaración sale un hilo que acaba en su sitio. Se tira de `static` en una línea y su recorte se suelta de la pila, cae y se encaja en `.data`. Esa caída es la imagen que tiene que quedarse.
 
-Entre las dos columnas está el ejecutable, que es el paso intermedio: una caja de cartón con compartimentos (las secciones). Al empezar el proceso, los compartimentos se sacan juntos en cuatro bandejas (los segmentos) y se meten en la columna. `.bss` es un compartimento de fondo falso: en la caja solo tiene una etiqueta con su medida, y al llegar a la columna se despliega y ocupa todo lo que decía.
+Entre las dos columnas está el ejecutable, que es el paso intermedio: una caja de cartón con compartimentos (las secciones). Al empezar el proceso, los compartimentos se sacan juntos en cuatro bandejas (los segmentos) y se meten en la columna. `.bss` es un compartimento de fondo falso: en la caja solo tiene una etiqueta con su medida, y al llegar a la columna se despliega y ocupa todo lo que decía. `.tbss` tiene otra etiqueta igual y no va en ninguna bandeja: se queda en la caja, y sus ceros aparecen en la columna de cada hilo.
 
 El código y los datos son de `papel`; las secciones y los segmentos, de `carton`; los hilos, de `hilo`. Tienen luz los objetos que guardan un valor en ese momento. Lo que empieza a cero no la tiene.
 

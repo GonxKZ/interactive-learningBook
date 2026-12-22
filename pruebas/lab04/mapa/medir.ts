@@ -1,7 +1,7 @@
 /**
  * Contrasta la mesa `mapa` con GCC y Clang: archivos de C al azar compilados sin optimizar, la sección que
- * dice `nm` de cada objeto, la distancia de cada local a `%rbp`, lo que separa un marco del siguiente y el
- * orden de las zonas del proceso según `/proc/self/maps`.
+ * dice `nm` de cada objeto, la distancia de cada local a `%rbp`, lo que separa un marco del siguiente, el
+ * orden de las zonas del proceso según `/proc/self/maps` y las secciones de cada segmento según `readelf`.
  *
  * Uso: node pruebas/lab04/mapa/medir.ts [archivos]
  */
@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SECCIONES } from '#dominio/laboratorios/lab04/mapa/colocar.ts';
 import type { Compilador } from '#dominio/laboratorios/lab04/mapa/colocar.ts';
 import { escribirPrograma, generarArchivo, leerMedidas, predecir } from './programas.ts';
 
@@ -37,11 +38,24 @@ function leerSecciones(binario: string): ReadonlyMap<string, string> {
   return secciones;
 }
 
+/** Las secciones de la mesa que lleva cada segmento que se proyecta, en el orden del archivo. */
+function leerSegmentos(binario: string): readonly string[] {
+  const lineas = execFileSync('readelf', ['-lW', binario], { encoding: 'utf8' }).split('\n');
+  const tipos = lineas.flatMap((linea) => /^ {2}([A-Z_]+) +0x/u.exec(linea)?.[1] ?? []);
+  const suyas = lineas.flatMap((linea) => /^ {3}\d\d {5}?(.*)$/u.exec(linea)?.slice(1) ?? []);
+  return tipos.flatMap((tipo, lugar) => {
+    if (tipo !== 'LOAD') return [];
+    const nombres = (suyas[lugar] ?? '').split(' ').map((nombre) => nombre.slice(1).replaceAll('.', '-'));
+    return [SECCIONES.filter((seccion) => nombres.includes(seccion)).join(' ')];
+  });
+}
+
 const archivos = Array.from({ length: ARCHIVOS }, (_, indice) => generarArchivo(SEMILLA + indice));
 const carpeta = mkdtempSync(join(tmpdir(), 'lab04-mapa-'));
 let distintas = 0;
 const medidas: Record<string, readonly string[]> = {};
 const zonas: Record<string, string> = {};
+const segmentos: Record<string, readonly string[]> = {};
 try {
   const fuente = join(carpeta, 'programa.c');
   writeFileSync(fuente, escribirPrograma(archivos));
@@ -73,7 +87,8 @@ try {
       deZonas,
     ]);
     zonas[compilador] = execFileSync(deZonas, { encoding: 'utf8' }).trim();
-    process.stdout.write(`${zonas[compilador]}\n`);
+    segmentos[compilador] = leerSegmentos(deZonas);
+    process.stdout.write(`${zonas[compilador]}\n${segmentos[compilador].join(' | ')}\n`);
   }
 } finally {
   rmSync(carpeta, { recursive: true, force: true });
@@ -86,6 +101,7 @@ if (distintas === 0) {
     gcc: primeraLinea('gcc'),
     clang: primeraLinea('clang'),
     zonas,
+    segmentos,
     medidas,
   };
   writeFileSync(new URL('contraste.json', import.meta.url), `${JSON.stringify(resumen, null, 2)}\n`);

@@ -246,7 +246,7 @@ export const escenariosDeMapa: readonly [Escena, ...Escena[]] = [
         return proyectados === 1 ? 2 : proyectados < conAlgo(final) ? 1 : 0;
       },
       explicacion: ([final]) =>
-        `Hay ${numero(conAlgo(final))} secciones con algo de este programa y ${numero(final.estado.proyectados.length)} segmentos, contando el de las cabeceras. Los permisos se ponen por páginas enteras, así que lo que pide los mismos permisos va junto. Entre los datos va también \`.data.rel.ro\`, porque alguien tiene que escribir en ella una vez.`,
+        `Hay ${numero(conAlgo(final))} secciones con algo de este programa y ${numero(final.estado.proyectados.length)} segmentos, contando el de las cabeceras. Los permisos se ponen por páginas enteras, así que lo que pide los mismos permisos va junto. Entre los datos va también \`.data.rel.ro\`, porque alguien tiene que escribir en ella una vez. \`.tbss\` no llega en ninguno: sus ceros van en la copia de cada hilo.`,
     },
   },
   {

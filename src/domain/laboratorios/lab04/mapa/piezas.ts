@@ -177,7 +177,11 @@ function piezasDelEjecutable(estado: EstadoDeMapa): readonly Ficha[] {
           ? []
           : [
               { nombre: 'En el archivo', valor: enBytes(sinBytes ? 0 : mide), categoria: 'implementacion' },
-              { nombre: 'En la memoria', valor: enBytes(mide), categoria: 'implementacion' },
+              {
+                nombre: seccion === 'tbss' ? 'En la memoria de cada hilo' : 'En la memoria',
+                valor: enBytes(mide),
+                categoria: 'implementacion',
+              },
             ],
       partes,
     };

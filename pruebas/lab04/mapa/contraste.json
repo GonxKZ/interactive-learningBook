@@ -8,6 +8,10 @@
     "gcc": "cabeceras:r-- text:r-x rodata:r-- data-rel-ro:r-- data:rw- bss:rw- monton:rw- pila-de-un-hilo:rw- variable-de-un-hilo:rw- pila:rw- copias=3 iniciales=7,7 principal=7",
     "clang": "cabeceras:r-- text:r-x rodata:r-- data-rel-ro:r-- data:rw- bss:rw- monton:rw- pila-de-un-hilo:rw- variable-de-un-hilo:rw- pila:rw- copias=3 iniciales=7,7 principal=7"
   },
+  "segmentos": {
+    "gcc": ["", "text", "rodata", "tdata data-rel-ro data bss"],
+    "clang": ["", "text", "rodata", "tdata data-rel-ro data bss"]
+  },
   "medidas": {
     "gcc": [
       "352 -8 -12 | 48 -324 -336 -328 -144 -150 -160 -320 | 0 -20 -24 -28 -3 -8 || o10:tbss o12:bss o19:tbss o1:rodata o22:tdata o2:tbss o3:rodata o4:rodata",

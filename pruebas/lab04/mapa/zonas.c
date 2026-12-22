@@ -1,6 +1,7 @@
 /*
  * Tiene algo en cada zona de un proceso y dice en qué orden están, de la dirección más baja a la más alta,
  * con los permisos que da /proc/self/maps a cada una. También cuenta cuántas veces está una variable de hilo.
+ * De este mismo ejecutable se mira con `readelf` qué secciones lleva cada segmento.
  */
 #include <pthread.h>
 #include <stdint.h>
@@ -13,6 +14,7 @@ int sin_valor;
 const int constante = 5;
 const char *const nombre = "hola";
 _Thread_local int de_hilo = 7;
+_Thread_local int de_hilo_sin_valor;
 extern const char __ehdr_start;
 
 struct zona {

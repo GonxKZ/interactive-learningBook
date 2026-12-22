@@ -78,7 +78,7 @@
       Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
       Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
       · En el archivo: 0 bytes
-      · En la memoria: 0 bytes
+      · En la memoria de cada hilo: 0 bytes
     [seccion/data-rel-ro] `.data.rel.ro`: Vacía
       Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
       Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
@@ -200,7 +200,7 @@
       Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
       Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
       · En el archivo: 0 bytes
-      · En la memoria: 0 bytes
+      · En la memoria de cada hilo: 0 bytes
     [seccion/data-rel-ro] `.data.rel.ro`: Vacía
       Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
       Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
@@ -244,7 +244,6 @@
       Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
       → copia seccion/tdata. Sus bytes salen de esa sección.
-      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
       → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
       → copia seccion/data. Sus bytes salen de esa sección.
       → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.
@@ -388,7 +387,7 @@
       Las variables de hilo que empiezan a cero. En el archivo solo está lo que miden.
       Fuente: 03-especificacion-2013-drepper-tls, p. 3-6
       · En el archivo: 0 bytes
-      · En la memoria: 0 bytes
+      · En la memoria de cada hilo: 0 bytes
     [seccion/data-rel-ro] `.data.rel.ro`: Vacía
       Constantes que valen una dirección. Se escriben una vez, al cargar el programa, y después quedan de solo lectura.
       Fuente: 03-especificacion-2011-drepper-dsohowto, p. 32-33
@@ -432,7 +431,6 @@
       Aquí van juntas todas las secciones que se escriben alguna vez. Las que solo se escriben al cargar quedan después de solo lectura.
       Fuente: 03-especificacion-2025-man-man5_elf, Program header (Phdr), PT_LOAD
       → copia seccion/tdata. Sus bytes salen de esa sección.
-      → necesita seccion/tbss. De ahí sale cuántos ceros hacen falta.
       → copia seccion/data-rel-ro. Sus bytes salen de esa sección.
       → copia seccion/data. Sus bytes salen de esa sección.
       → necesita seccion/bss. De ahí sale cuántos ceros hacen falta.

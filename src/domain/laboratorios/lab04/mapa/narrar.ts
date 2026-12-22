@@ -130,7 +130,11 @@ function contarProyeccion(segmento: IdDeSegmento, { archivo, compilador }: Estad
     sinBytes.length === 0
       ? ''
       : ` De ${enumerar(sinBytes.map((seccion) => `\`${NOMBRE_DE_SECCION[seccion]}\``))} no hay nada que leer: son páginas a cero.`;
-  return `El cargador proyecta ${NOMBRE_DE_SEGMENTO[segmento]} con permisos \`${permisos}\`. ${lleva}${ceros}`;
+  const deHilo =
+    segmento === 'datos' && archivo.objetos.some((uno) => seccionDe(uno, compilador) === 'tbss')
+      ? ' `.tbss` se queda fuera: sus ceros van en la copia de cada hilo.'
+      : '';
+  return `El cargador proyecta ${NOMBRE_DE_SEGMENTO[segmento]} con permisos \`${permisos}\`. ${lleva}${ceros}${deHilo}`;
 }
 
 function contarHilo(nombre: string, { archivo, compilador }: EstadoDeMapa): string {

@@ -29,7 +29,7 @@
     },
     {
       "id": "caben",
-      "titulo": "Con 80 000 llamadas",
+      "titulo": "Con 80 000 llamadas",
       "orden": "./baja 80000",
       "espera": {
         "clase": "exito",
@@ -40,7 +40,7 @@
     },
     {
       "id": "no-caben",
-      "titulo": "Con 90 000 llamadas",
+      "titulo": "Con 90 000 llamadas",
       "orden": "./baja 90000",
       "espera": {
         "clase": "muere-por",

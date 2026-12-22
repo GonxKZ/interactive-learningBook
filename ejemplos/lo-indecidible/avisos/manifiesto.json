@@ -1,0 +1,62 @@
+{
+  "id": "lo-indecidible/avisos",
+  "titulo": "Un aviso que sobra y otro que falta",
+  "archivos": [
+    "avisos.c"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y con el aviso encendido",
+      "orden": "clang -std=c23 -Wall -Wextra -Wconditional-uninitialized -O2 -c avisos.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "variable 'capas' may be uninitialized when used here"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 avisos.c -o avisos && ./avisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abrigo(8) = 2"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Contar los avisos de GCC en cada nivel de optimización",
+      "orden": "for n in 0 1 2 3 s g; do gcc -std=c23 -Wall -Wextra -O$n -c avisos.c 2> avisos.txt; echo \"-O$n: $(grep -c warning avisos.txt) avisos\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-O3: 0 avisos"
+        }
+      }
+    },
+    {
+      "id": "analizador",
+      "titulo": "El analizador de Clang, como viene y dejándole dar 23 y 24 vueltas a cada bucle",
+      "orden": "echo 'como viene:'; clang -std=c23 --analyze avisos.c 2>&1; for v in 23 24; do echo \"hasta $v vueltas:\"; clang -std=c23 --analyze -Xclang -analyzer-max-loop -Xclang $v avisos.c 2>&1; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "garbage value"
+        }
+      }
+    },
+    {
+      "id": "ejecutando",
+      "titulo": "Compilar con MemorySanitizer y ejecutar",
+      "orden": "clang -std=c23 -g -O1 -fsanitize=memory -fsanitize-memory-track-origins avisos.c -o avisos && ./avisos",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "memory",
+        "aviso": "use-of-uninitialized-value"
+      }
+    }
+  ],
+  "determinista": false
+}

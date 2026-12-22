@@ -364,8 +364,10 @@ export class Pelicula {
         mandar(fuente, { clase: 'hoja', id: `${devuelto.marco}~devuelto` }, partitura.irse, `devuelto<${i}`);
       });
     }
-    cambios.impresion?.datos.forEach(({ fuente, lugar }, i) => {
-      mandar(fuente, { clase: 'salida', lugar }, partitura.cambiar, `salida<${i}`);
+    cambios.impresion?.datos.forEach(({ fuentes, lugar }, i) => {
+      fuentes.forEach((fuente, j) => {
+        mandar(fuente, { clase: 'salida', lugar }, partitura.cambiar, `salida<${i}.${j}`);
+      });
     });
 
     return {

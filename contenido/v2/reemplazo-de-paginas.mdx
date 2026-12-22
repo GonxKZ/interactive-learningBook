@@ -238,7 +238,7 @@ Para que use el intercambio hay que ponerlo en un grupo donde solo quepa la mita
 systemd-run --user --scope -p MemoryMax=64M -p MemorySwapMax=256M ./anonimas
 ```
 
-Ahora ninguna página aguanta hasta la vuelta siguiente. En <Epi c="observacion">esta máquina</Epi>, la segunda y la tercera tuvieron 4100 fallos mayores cada una, y cada fallo trajo ocho páginas. Ocho por 4096 son 32 768.
+Ahora ninguna página aguanta hasta la vuelta siguiente. En <Epi c="observacion">esta máquina</Epi>, la segunda y la tercera tuvieron unos 4100 fallos mayores cada una, y cada fallo trajo ocho páginas. Ocho por 4096 son 32 768.
 
 Que las páginas sean vecinas en el intercambio no quiere decir que lo sean en el programa. Lo son si salieron de la memoria a la vez. En un recorrido en orden coincide, y por cada fallo llegan siete páginas que van a hacer falta enseguida. Si el programa salta de un lado a otro, llegan siete que nadie quiere, y para dejarles sitio hay que echar otras siete. Con `page-cluster` a 0 cada fallo trae una y espera menos. Puede convenir cuando el intercambio está en la propia memoria, comprimido, porque ahí no hay ningún viaje que aprovechar.
 
@@ -261,7 +261,7 @@ systemd-run --user --scope -p MemoryMax=64M sh -c \
   './vueltas 72; sleep 3; cat /sys/fs/cgroup$(cut -d: -f3 /proc/self/cgroup)/memory.pressure'
 ```
 
-`/proc/self/cgroup` dice en qué grupo está quien lo lee, y la pausa da tiempo a que Linux ponga la cuenta al día. <Epi c="observacion">Con 56 MiB</Epi>, que caben, el `total` de `full` se quedó en 0. Con 72, que no, las tres vueltas tardaron unos cuatro segundos y el programa estuvo entre 150 y 180 milisegundos parado por falta de memoria. No es todo lo que esperó al disco. Linux apunta solo lo que puede achacar a la falta de memoria, y se queda corto.
+`/proc/self/cgroup` dice en qué grupo está quien lo lee, y la pausa da tiempo a que Linux ponga la cuenta al día. <Epi c="observacion">Con 56 MiB</Epi>, que caben, el `total` de `full` se quedó en 0. Con 72, que no, ya no vale 0: es el tiempo que el programa estuvo parado por falta de memoria. No es todo lo que esperó al disco. Linux apunta solo lo que puede achacar a la falta de memoria, y se queda corto.
 
 El número ya viene en las unidades que preocupan. Un `full` del 20 % significa que uno de cada cinco segundos se ha tirado. Hay programas que lo vigilan y actúan antes de que sea tarde, cerrando algo o dejando de aceptar trabajo.
 
@@ -353,7 +353,7 @@ Las siete primeras peticiones hacen el trabajo. Llenan la memoria de cuatro, rep
 
 <Salida ejemplo="reemplazo-de-paginas/buscar-anomalias" paso="ejecutar" />
 
-Son más de cinco millones, y la anomalía sale en ocho, todas de doce peticiones y todas entre tres marcos y cuatro. Por eso quien prueba al azar no encuentra nada. En la mayoría de las listas, un marco más ayuda.
+Son más de cinco millones, y la anomalía sale en ocho, todas de doce peticiones y todas entre tres marcos y cuatro. Por eso quien prueba al azar no suele encontrar nada. En la mayoría de las listas, un marco más ayuda.
 
 </Solucion>
 

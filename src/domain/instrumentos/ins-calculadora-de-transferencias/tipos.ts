@@ -29,25 +29,26 @@ export interface Tarea {
   readonly acaba: number;
 }
 
+/** Un envío primero se prepara y luego viaja. */
+export interface Copia extends Tarea {
+  /** Cuándo acaba de prepararse y sale el primer byte. */
+  readonly viaja: number;
+}
+
 export interface Estado {
   readonly configuracion: Configuracion;
   readonly momento: number;
-  readonly copiando: Tarea | null;
+  readonly copiando: Copia | null;
   readonly calculando: Tarea | null;
   /** Cuántos lotes han llegado ya a la tarjeta. */
   readonly copiados: number;
   readonly calculados: number;
-  /** Lo que han trabajado el cable y la tarjeta, sin contar lo que está a medias. */
-  readonly ocupado: { readonly cable: number; readonly calculo: number };
+  /** En qué se ha ido el tiempo del cable y el de la tarjeta, sin contar lo que está a medias. */
+  readonly ocupado: { readonly arranque: number; readonly viaje: number; readonly calculo: number };
 }
 
 export type Accion =
-  | { readonly tipo: 'copiar' }
-  | { readonly tipo: 'calcular' }
-  | { readonly tipo: 'esperar' }
-  | { readonly tipo: 'repartir'; readonly lote: number }
-  | { readonly tipo: 'cambiar-enlace'; readonly enlace: Enlace }
-  | { readonly tipo: 'cambiar-solape'; readonly solapar: boolean };
+  { readonly tipo: 'copiar' } | { readonly tipo: 'calcular' } | { readonly tipo: 'esperar' };
 
 export type Motivo =
   | 'cable-ocupado'
@@ -56,11 +57,7 @@ export type Motivo =
   | 'tarjeta-ocupada'
   | 'no-ha-llegado'
   | 'solo-llevar'
-  | 'nada-en-marcha'
-  | 'ya-ha-empezado'
-  | 'lote-imposible'
-  | 'demasiados-lotes'
-  | 'ya-estaba-asi';
+  | 'nada-en-marcha';
 
 export type Suceso =
   | {
@@ -73,7 +70,4 @@ export type Suceso =
   | { readonly tipo: 'llega'; readonly lote: number; readonly quedan: number }
   | { readonly tipo: 'empieza-el-calculo'; readonly lote: number; readonly dura: number }
   | { readonly tipo: 'calculado'; readonly lote: number; readonly bufer: number }
-  | { readonly tipo: 'repartido'; readonly lotes: number; readonly bytes: number }
-  | { readonly tipo: 'otro-enlace'; readonly enlace: Enlace }
-  | { readonly tipo: 'otro-solape'; readonly solapar: boolean }
   | { readonly tipo: 'no-procede'; readonly motivo: Motivo };

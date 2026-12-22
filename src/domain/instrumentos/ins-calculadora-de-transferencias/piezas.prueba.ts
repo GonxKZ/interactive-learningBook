@@ -33,7 +33,7 @@ describe('dónde está cada lote', () => {
       momentos.map((estado) => examinar(estado, 'lote-1')).map((lote) => [lote?.padre, lote?.valor]),
     ).toEqual([
       ['memoria', 'espera en la memoria'],
-      ['cable', 'en camino'],
+      ['cable', 'a punto de salir'],
       ['bufer-1', 'en la tarjeta'],
       ['bufer-1', 'se está calculando'],
       ['acabados', 'hecho'],
@@ -70,24 +70,47 @@ describe('lo que dice cada pieza', () => {
     expect(valor(hacer({ ...BASE, lote: 3900 }, 'copiar'), 'memoria')).toBe('todo mandado');
   });
 
-  it('el cable dice qué lleva, lo que da y cuánto ha trabajado', () => {
-    expect(examinar(hacer(BASE), 'cable')).toMatchObject({
-      valor: 'parado',
-      cifras: [{ nombre: 'Lo que da en cada sentido', valor: '15,75 GB/s' }],
-    });
-    const estado = hacer(BASE, 'copiar', 'esperar', 'calcular', 'esperar');
-    // 183 ns de copia de los 313 que han pasado.
-    expect(examinar(estado, 'cable')?.cifras?.[1]).toMatchObject({
-      nombre: 'Tiempo que ha estado trabajando',
-      valor: '58 %',
-    });
-    expect(valor(hacer(BASE, 'copiar'), 'cable')).toBe('lleva el lote 1');
+  const cifras = (estado: Estado, id: string): readonly (readonly [string, string])[] =>
+    (examinar(estado, id)?.cifras ?? []).map(({ nombre, valor: cuanto }) => [nombre, cuanto] as const);
+
+  it('el cable dice lo que da y en qué se le va el tiempo', () => {
+    expect(cifras(hacer(BASE), 'cable')).toEqual([['Lo que da en cada sentido', '15,75 GB/s']]);
+    // De los 313 ns, 100 en preparar el envío, 83 en llevarlo y los demás parado.
+    expect(cifras(hacer(BASE, 'copiar', 'esperar', 'calcular', 'esperar'), 'cable')).toEqual([
+      ['Lo que da en cada sentido', '15,75 GB/s'],
+      ['Tiempo llevando datos', '27 %'],
+      ['Tiempo poniendo envíos en marcha', '32 %'],
+    ]);
+  });
+
+  it('con el arranque largo, el cable no presume de llevar datos', () => {
+    const largo = { ...BASE, arranque: 5000, calculo: null };
+    expect(cifras(hacer(largo, 'copiar', 'esperar'), 'cable').slice(1)).toEqual([
+      ['Tiempo llevando datos', '2 %'],
+      ['Tiempo poniendo envíos en marcha', '98 %'],
+    ]);
   });
 
   it('el cable cuenta también lo que lleva hecho del envío que está a medias', () => {
     const estado = hacer(BASE, 'copiar', 'esperar', 'calcular', 'copiar', 'esperar');
-    // 183 del primero y 130 del segundo, que sigue en camino, en 313 ns.
-    expect(examinar(estado, 'cable')?.cifras?.[1]?.valor).toBe('100 %');
+    // En 313 ns, el primero entero (100 y 83), y del segundo, 100 y 30.
+    expect(cifras(estado, 'cable').slice(1)).toEqual([
+      ['Tiempo llevando datos', '36 %'],
+      ['Tiempo poniendo envíos en marcha', '64 %'],
+    ]);
+    expect(cifras(estado, 'calculo')).toEqual([
+      ['Lo que calcula', '10 GB/s'],
+      ['Tiempo que ha estado trabajando', '42 %'],
+    ]);
+  });
+
+  it('un envío se prepara y luego viaja, y el lote lo dice también', () => {
+    expect(valor(hacer(BASE), 'cable')).toBe('parado');
+    expect(valor(hacer(BASE, 'copiar'), 'cable')).toBe('se prepara el lote 1');
+    const viajando = hacer(BASE, 'copiar', 'esperar', 'calcular', 'copiar', 'esperar');
+    expect(valor(viajando, 'cable')).toBe('lleva el lote 2');
+    expect(valor(viajando, 'lote-2')).toBe('en camino');
+    expect(valor(hacer({ ...BASE, arranque: 0 }, 'copiar'), 'cable')).toBe('lleva el lote 1');
   });
 
   it('el cable parado dice a quién espera, si espera a alguien', () => {
@@ -156,9 +179,9 @@ describe('los invariantes', () => {
   });
 
   it('notan un lote sin búfer', () => {
-    expect(rotos(enMarcha, { copiados: 2, copiando: { lote: 3, empezo: 0, acaba: 999 } })).toEqual([
-      'cada lote que está en la tarjeta tiene su búfer',
-    ]);
+    expect(
+      rotos(enMarcha, { copiados: 2, copiando: { lote: 3, empezo: 0, viaja: 100, acaba: 999 } }),
+    ).toEqual(['cada lote que está en la tarjeta tiene su búfer']);
   });
 
   it('notan algo que debería haber acabado', () => {
@@ -167,7 +190,7 @@ describe('los invariantes', () => {
 
   it('notan que el cable y la tarjeta trabajan a la vez cuando iban por turnos', () => {
     const porTurnos = hacer({ ...BASE, solapar: false }, 'copiar', 'esperar', 'calcular');
-    const aLaVez = { copiando: { lote: 2, empezo: 183, acaba: 366 } };
+    const aLaVez = { copiando: { lote: 2, empezo: 183, viaja: 283, acaba: 366 } };
     expect(rotos(porTurnos, aLaVez)).toContain('por turnos, el cable y la tarjeta no trabajan a la vez');
     const exigible = invariantes.at(-1)?.exigible;
     expect(exigible?.(enMarcha)).toBe(false);

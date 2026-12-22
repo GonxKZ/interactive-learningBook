@@ -7,7 +7,7 @@ probarMesa(mesaDeTransferencias);
 
 describe('las escenas que cita el capítulo de mover datos', () => {
   it.each([
-    ['que-manda', 'Más de diez veces más'],
+    ['que-manda', 'Unas nueve veces más'],
     ['dieciseis-u-ocho', 'Las dos a la vez'],
     ['solapar', 'Algo menos de la mitad'],
     ['manda-el-calculo', 'Casi al mismo tiempo'],

@@ -3,20 +3,16 @@
  * cada generación y un coste fijo por envío, sin reloj ni azar.
  */
 import type { Transicion } from '../../laboratorios/nucleo/motor.ts';
-import type { Accion, Configuracion, Enlace, Estado, Motivo, Suceso, Tarea } from './tipos.ts';
+import type { Accion, Configuracion, Copia, Enlace, Estado, Motivo, Suceso, Tarea } from './tipos.ts';
 
-export const LOTES_MAXIMOS = 64;
-
-/** Miles de millones de bits por segundo en cada carril y en cada sentido. */
-const RITMO = { 3: 8, 4: 16 } as const;
-/** De cada 130 bits que pasan, 128 son datos. */
-const APROVECHADO = 128 / 130;
+/** Lo que da NVIDIA para un enlace de 16 carriles: gigabytes por segundo en cada sentido. */
+const CON_DIECISEIS = { 3: 15.75, 4: 31.5 } as const;
 
 type Paso = Transicion<Estado, Suceso>;
 
 /** Gigabytes por segundo en un sentido, que son los bytes que pasan en un nanosegundo. */
 export const anchoDe = ({ generacion, carriles }: Enlace): number =>
-  (RITMO[generacion] * carriles * APROVECHADO) / 8;
+  (CON_DIECISEIS[generacion] * carriles) / 16;
 
 export const lotesDe = ({ total, lote }: Configuracion): number => Math.ceil(total / lote);
 
@@ -36,15 +32,13 @@ export const iniciar = (configuracion: Configuracion): Estado => ({
   calculando: null,
   copiados: 0,
   calculados: 0,
-  ocupado: { cable: 0, calculo: 0 },
+  ocupado: { arranque: 0, viaje: 0, calculo: 0 },
 });
 
 const noProcede = (estado: Estado, motivo: Motivo): Paso => ({
   estado,
   sucesos: [{ tipo: 'no-procede', motivo }],
 });
-
-const haEmpezado = ({ copiando, copiados }: Estado): boolean => copiando !== null || copiados > 0;
 
 /** Lo que impide mandar otro lote ahora, o `null` si se puede. */
 export function porQueNoCopiar({ configuracion, copiando, copiados, calculados }: Estado): Motivo | null {
@@ -62,8 +56,9 @@ function copiar(estado: Estado): Paso {
   const lote = estado.copiados + 1;
   const bytes = bytesDe(configuracion, lote);
   const viaje = Math.ceil(bytes / anchoDe(enlace));
+  const viaja = momento + arranque;
   return {
-    estado: { ...estado, copiando: { lote, empezo: momento, acaba: momento + arranque + viaje } },
+    estado: { ...estado, copiando: { lote, empezo: momento, viaja, acaba: viaja + viaje } },
     sucesos: [{ tipo: 'sale', lote, bytes, arranque, viaje }],
   };
 }
@@ -86,16 +81,24 @@ function calcular(estado: Estado): Paso {
   };
 }
 
-const dura = ({ empezo, acaba }: Tarea): number => acaba - empezo;
+/** Lo que lleva el cable con un envío: cuánto en prepararlo y cuánto en pasar los bytes. */
+export const gastadoEn = (
+  { empezo, viaja }: Copia,
+  momento: number,
+): { readonly arranque: number; readonly viaje: number } => ({
+  arranque: Math.min(momento, viaja) - empezo,
+  viaje: Math.max(0, momento - viaja),
+});
 
-function acabaLaCopia(estado: Estado, tarea: Tarea): Paso {
-  const { configuracion, ocupado } = estado;
+function acabaLaCopia(estado: Estado, tarea: Copia): Paso {
+  const { configuracion, momento, ocupado } = estado;
+  const { arranque, viaje } = gastadoEn(tarea, momento);
   return {
     estado: {
       ...estado,
       copiando: null,
       copiados: tarea.lote,
-      ocupado: { ...ocupado, cable: ocupado.cable + dura(tarea) },
+      ocupado: { ...ocupado, arranque: ocupado.arranque + arranque, viaje: ocupado.viaje + viaje },
     },
     sucesos: [{ tipo: 'llega', lote: tarea.lote, quedan: lotesDe(configuracion) - tarea.lote }],
   };
@@ -108,7 +111,7 @@ function acabaElCalculo(estado: Estado, tarea: Tarea): Paso {
       ...estado,
       calculando: null,
       calculados: tarea.lote,
-      ocupado: { ...ocupado, calculo: ocupado.calculo + dura(tarea) },
+      ocupado: { ...ocupado, calculo: ocupado.calculo + tarea.acaba - tarea.empezo },
     },
     sucesos: [{ tipo: 'calculado', lote: tarea.lote, bufer: buferDe(configuracion, tarea.lote) }],
   };
@@ -134,29 +137,6 @@ function esperar(estado: Estado): Paso {
   return { estado: actual, sucesos };
 }
 
-/** Cambia algo del plan, si todavía no ha salido ningún lote. */
-const cambiar = (estado: Estado, cambio: Partial<Configuracion>, suceso: Suceso): Paso =>
-  haEmpezado(estado)
-    ? noProcede(estado, 'ya-ha-empezado')
-    : { estado: { ...estado, configuracion: { ...estado.configuracion, ...cambio } }, sucesos: [suceso] };
-
-function repartir(estado: Estado, lote: number): Paso {
-  const { configuracion } = estado;
-  if (!Number.isInteger(lote) || lote < 1 || lote > configuracion.total)
-    return noProcede(estado, 'lote-imposible');
-  if (lote === configuracion.lote) return noProcede(estado, 'ya-estaba-asi');
-  const lotes = lotesDe({ ...configuracion, lote });
-  if (lotes > LOTES_MAXIMOS) return noProcede(estado, 'demasiados-lotes');
-  return cambiar(estado, { lote }, { tipo: 'repartido', lotes, bytes: lote });
-}
-
-function cambiarEnlace(estado: Estado, enlace: Enlace): Paso {
-  const { generacion, carriles } = estado.configuracion.enlace;
-  if (enlace.generacion === generacion && enlace.carriles === carriles)
-    return noProcede(estado, 'ya-estaba-asi');
-  return cambiar(estado, { enlace }, { tipo: 'otro-enlace', enlace });
-}
-
 export function reducir(estado: Estado, accion: Accion): Paso {
   switch (accion.tipo) {
     case 'copiar':
@@ -165,13 +145,6 @@ export function reducir(estado: Estado, accion: Accion): Paso {
       return calcular(estado);
     case 'esperar':
       return esperar(estado);
-    case 'repartir':
-      return repartir(estado, accion.lote);
-    case 'cambiar-enlace':
-      return cambiarEnlace(estado, accion.enlace);
-    case 'cambiar-solape':
-      if (accion.solapar === estado.configuracion.solapar) return noProcede(estado, 'ya-estaba-asi');
-      return cambiar(estado, { solapar: accion.solapar }, { tipo: 'otro-solape', solapar: accion.solapar });
   }
 }
 

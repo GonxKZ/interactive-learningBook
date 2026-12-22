@@ -20,38 +20,53 @@ const tras = (...acciones: readonly Accion[]): Estado => desde(BASE, ...acciones
 const texto = (suceso: Parameters<typeof narrar>[0]): string => narrar(suceso).texto;
 
 describe('los números', () => {
-  it('escribe los tamaños en potencias de 1024, con un decimal si hace falta', () => {
-    expect([1, 700, 1024, 1536, 4096, 2 ** 20, 2.5 * 2 ** 20, 2 ** 30].map(tamano)).toEqual([
+  it('escribe los tamaños en potencias de 1024, con los decimales que hagan falta', () => {
+    expect([1, 700, 1024, 1300, 1536, 4096, 2 ** 20, 12.34 * 2 ** 20, 2 ** 30].map(tamano)).toEqual([
       '1 byte',
       '700 bytes',
       '1 KiB',
+      '1,27 KiB',
       '1,5 KiB',
       '4 KiB',
       '1 MiB',
-      '2,5 MiB',
+      '12,3 MiB',
       '1 GiB',
     ]);
   });
 
+  it('un byte menos que un mebibyte no son «1024 KiB»', () => {
+    expect([2 ** 20 - 1, 2 ** 30 - 1, 1023 * 1024, 1023].map(tamano)).toEqual([
+      '1 MiB',
+      '1 GiB',
+      '1023 KiB',
+      '1023 bytes',
+    ]);
+  });
+
+  it('a partir de mil gibibytes sigue en gibibytes', () => {
+    expect([2 ** 40, 2 ** 41].map(tamano)).toEqual(['1024 GiB', '2048 GiB']);
+  });
+
   it('escribe cada tiempo en la unidad en la que se lee mejor', () => {
     expect(
-      [0, 183, 999, 1000, 14_160, 999_949, 999_950, 8_600_000, 999_949_999, 1_090_000_000].map(tiempo),
+      [0, 183, 999, 1000, 9161, 14_160, 999_949, 999_950, 1_211_809, 999_949_999, 1_090_000_000].map(tiempo),
     ).toEqual([
       '0 ns',
       '183 ns',
       '999 ns',
       '1 µs',
+      '9,16 µs',
       '14,2 µs',
       '999,9 µs',
       '1 ms',
-      '8,6 ms',
+      '1,21 ms',
       '999,9 ms',
-      '1,1 s',
+      '1,09 s',
     ]);
   });
 
   it('da el ancho de banda con dos decimales como mucho', () => {
-    expect([0.984_615, 4, 15.753_846, 31.507_692].map(ancho)).toEqual([
+    expect([0.984_375, 4, 15.75, 31.507_692].map(ancho)).toEqual([
       '0,98 GB/s',
       '4 GB/s',
       '15,75 GB/s',
@@ -77,14 +92,6 @@ describe('qué va a hacer cada acción', () => {
     [{ tipo: 'esperar' }, tras(), 'Espera'],
     [{ tipo: 'esperar' }, tras({ tipo: 'copiar' }), 'Espera a que llegue el lote 1'],
     [{ tipo: 'esperar' }, enMarcha, 'Espera a que acabe el cálculo con el lote 1'],
-    [{ tipo: 'repartir', lote: 2048 }, tras(), 'Reparte en lotes de 2 KiB'],
-    [
-      { tipo: 'cambiar-enlace', enlace: { generacion: 3, carriles: 16 } },
-      tras(),
-      'Cambia el cable por un PCIe 3.0 de 16 carriles',
-    ],
-    [{ tipo: 'cambiar-solape', solapar: true }, tras(), 'Copia mientras calcula'],
-    [{ tipo: 'cambiar-solape', solapar: false }, tras(), 'Copia y calcula por turnos'],
   ])('%o', (accion, estado, esperado) => {
     expect(describir(accion, estado)).toBe(esperado);
   });
@@ -129,20 +136,6 @@ describe('qué ha pasado', () => {
     });
   });
 
-  it('cuenta los cambios de plan', () => {
-    expect(texto({ tipo: 'repartido', lotes: 8, bytes: 2 ** 21 })).toBe('Serán 8 envíos de hasta 2 MiB.');
-    expect(texto({ tipo: 'repartido', lotes: 1, bytes: 2 ** 24 })).toBe('Irá todo en un envío de 16 MiB.');
-    expect(texto({ tipo: 'otro-enlace', enlace: { generacion: 4, carriles: 8 } })).toBe(
-      'El cable es ahora un PCIe 4.0 de 8 carriles. Da 15,75 GB/s en cada sentido.',
-    );
-    expect(texto({ tipo: 'otro-solape', solapar: true })).toBe(
-      'La tarjeta tiene ahora dos búferes. Mientras calcula con lo que hay en uno, el cable puede llenar el otro.',
-    );
-    expect(texto({ tipo: 'otro-solape', solapar: false })).toBe(
-      'La tarjeta tiene ahora un solo búfer. Hasta que no acaba con un lote, no sale el siguiente.',
-    );
-  });
-
   it('explica cada cosa que no se puede hacer', () => {
     const motivos = [
       'cable-ocupado',
@@ -152,10 +145,6 @@ describe('qué ha pasado', () => {
       'no-ha-llegado',
       'solo-llevar',
       'nada-en-marcha',
-      'ya-ha-empezado',
-      'lote-imposible',
-      'demasiados-lotes',
-      'ya-estaba-asi',
     ] as const;
     const textos = motivos.map((motivo) => texto({ tipo: 'no-procede', motivo }));
     expect(new Set(textos).size).toBe(motivos.length);

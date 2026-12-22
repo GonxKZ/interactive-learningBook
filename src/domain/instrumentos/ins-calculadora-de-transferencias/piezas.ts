@@ -1,8 +1,9 @@
 /** Qué hay en cada sitio en un instante, y lo que nunca puede ocurrir. */
+import type { Cifra } from '../../anatomia/anatomia.ts';
 import type { Invariante, PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
-import { anchoDe, buferDe, buferesDe, bytesDe, lotesDe, porQueNoCopiar } from './motor.ts';
+import { anchoDe, buferDe, buferesDe, bytesDe, gastadoEn, lotesDe, porQueNoCopiar } from './motor.ts';
 import { ancho, nombreDelEnlace, tamano } from './textos.ts';
-import type { Estado, Tarea } from './tipos.ts';
+import type { Estado } from './tipos.ts';
 
 const CONSEJOS = '17-2026-nvidia-cuda-best-practices-13-5';
 const A100 = '17-2020-nvidia-ampere-a100-whitepaper';
@@ -36,15 +37,34 @@ function memoria(estado: Estado): PiezaViva {
   };
 }
 
-/** Lo que ha trabajado, contando lo que lleva hecho de lo que tiene a medias. */
-const trabajado = (acabado: number, tarea: Tarea | null, momento: number): number =>
-  acabado + (tarea === null ? 0 : momento - tarea.empezo);
-
 const parteDelTiempo = (cuanto: number, momento: number): string =>
   `${Math.round((100 * cuanto) / momento)} %`;
 
+/** Qué parte del tiempo se le ha ido al cable en cada cosa, contando el envío que tenga a medias. */
+function tiemposDelCable({ copiando, momento, ocupado }: Estado): readonly Cifra[] {
+  if (momento === 0) return [];
+  const aMedias = copiando === null ? { arranque: 0, viaje: 0 } : gastadoEn(copiando, momento);
+  return [
+    {
+      nombre: 'Tiempo llevando datos',
+      valor: parteDelTiempo(ocupado.viaje + aMedias.viaje, momento),
+      categoria: 'implementacion',
+    },
+    {
+      nombre: 'Tiempo poniendo envíos en marcha',
+      valor: parteDelTiempo(ocupado.arranque + aMedias.arranque, momento),
+      categoria: 'implementacion',
+    },
+  ];
+}
+
+function queHaceElCable({ copiando, momento }: Estado): string {
+  if (copiando === null) return 'parado';
+  return momento < copiando.viaja ? `se prepara el lote ${copiando.lote}` : `lleva el lote ${copiando.lote}`;
+}
+
 function cable(estado: Estado): PiezaViva {
-  const { configuracion, copiando, momento, ocupado } = estado;
+  const { configuracion, copiando } = estado;
   const espera: RelacionViva = {
     tipo: 'espera',
     hacia: 'calculo',
@@ -55,7 +75,7 @@ function cable(estado: Estado): PiezaViva {
     padre: null,
     nombre: nombreDelEnlace(configuracion.enlace),
     ingles: 'PCI Express link',
-    valor: copiando === null ? 'parado' : `lleva el lote ${copiando.lote}`,
+    valor: queHaceElCable(estado),
     explicacion:
       'El enlace que une el procesador con la tarjeta. Lleva un lote cada vez, y cada envío paga además lo que cuesta ponerlo en marcha.',
     termino: 'pcie',
@@ -63,19 +83,11 @@ function cable(estado: Estado): PiezaViva {
       {
         nombre: 'Lo que da en cada sentido',
         valor: ancho(anchoDe(configuracion.enlace)),
-        categoria: 'norma',
-        matiz: 'como mucho, sin contar las cabeceras de los paquetes',
+        categoria: 'implementacion',
+        matiz: 'como mucho; las copias de un programa se quedan por debajo',
         cita: { recurso: A100, lugar: 'pp. 17 y 53' },
       },
-      ...(momento === 0
-        ? []
-        : [
-            {
-              nombre: 'Tiempo que ha estado trabajando',
-              valor: parteDelTiempo(trabajado(ocupado.cable, copiando, momento), momento),
-              categoria: 'implementacion' as const,
-            },
-          ]),
+      ...tiemposDelCable(estado),
     ],
     partes: copiando === null ? [] : [`lote-${copiando.lote}`],
     relaciones: [
@@ -98,7 +110,7 @@ function tarjeta({ configuracion, copiados, calculados }: Estado): PiezaViva {
       ? `${calculados} de ${cuantosLotes(lotes)} calculados`
       : `${copiados} de ${cuantosLotes(lotes)} recibidos`,
     explicacion: calcula
-      ? 'Tiene su propia memoria, y solo calcula con lo que ya está en ella.'
+      ? 'Tiene su propia memoria, y aquí solo calcula con lo que ya ha llegado a ella.'
       : 'Tiene su propia memoria. En esta escena solo recibe.',
     partes: calcula
       ? ['calculo', ...seguidos(1, buferesDe(configuracion)).map((bufer) => `bufer-${bufer}`), 'acabados']
@@ -129,7 +141,10 @@ function calculo({ configuracion, calculando, momento, ocupado }: Estado, ritmo:
         : [
             {
               nombre: 'Tiempo que ha estado trabajando',
-              valor: parteDelTiempo(trabajado(ocupado.calculo, calculando, momento), momento),
+              valor: parteDelTiempo(
+                ocupado.calculo + (calculando === null ? 0 : momento - calculando.empezo),
+                momento,
+              ),
               categoria: 'implementacion' as const,
             },
           ]),
@@ -184,10 +199,11 @@ function acabados({ calculados }: Estado): PiezaViva {
 }
 
 function dondeEsta(
-  { configuracion, copiando, calculando, copiados, calculados }: Estado,
+  { configuracion, copiando, calculando, copiados, calculados, momento }: Estado,
   lote: number,
 ): Pick<PiezaViva, 'padre' | 'valor'> {
-  if (lote === copiando?.lote) return { padre: 'cable', valor: 'en camino' };
+  if (lote === copiando?.lote)
+    return { padre: 'cable', valor: momento < copiando.viaja ? 'a punto de salir' : 'en camino' };
   if (lote > copiados) return { padre: 'memoria', valor: 'espera en la memoria' };
   if (configuracion.calculo === null) return { padre: 'tarjeta', valor: 'en la tarjeta' };
   if (lote <= calculados) return { padre: 'acabados', valor: 'hecho' };

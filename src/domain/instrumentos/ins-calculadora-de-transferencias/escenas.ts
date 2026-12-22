@@ -5,8 +5,8 @@ import type { Accion, Configuracion, Estado } from './tipos.ts';
 const KIB = 1024;
 const MIB = 1024 * KIB;
 
-/** Lo que se paga por envío, redondeado. El de cada ordenador hay que medirlo. */
-const ARRANQUE = 10_000;
+/** Lo que se paga por envío, redondeado: las copias pequeñas de `cruzar-el-bus` cuestan entre 4,2 y 6,5 µs. */
+const ARRANQUE = 5_000;
 
 /** Lo que cabe en un PCIe 4.0 de 8 carriles: con eso, calcular tarda lo mismo que copiar. */
 const AL_RITMO_DEL_CABLE = 15.75;
@@ -14,6 +14,8 @@ const AL_RITMO_DEL_CABLE = 15.75;
 const ESTE_ORDENADOR = { generacion: 4, carriles: 8 } as const;
 
 const dura = ({ estado }: Final<Estado>): number => estado.momento;
+
+const copiando = ({ ocupado }: Estado): number => ocupado.arranque + ocupado.viaje;
 
 export const escenas: readonly [
   Escenario<Configuracion, Estado, Accion>,
@@ -47,12 +49,12 @@ export const escenas: readonly [
     fotogramas: [0, 1, 2, 31],
     prediccion: {
       pregunta: '¿Cuánto más tardan los dieciséis envíos pequeños que el grande?',
-      opciones: ['Casi lo mismo, porque son los mismos bytes', 'El doble', 'Más de diez veces más'],
+      opciones: ['Casi lo mismo, porque son los mismos bytes', 'El doble', 'Unas nueve veces más'],
       segun: 'las-dos-historias',
       correcta: ([muchos, uno]) => {
         const veces = dura(muchos) / dura(uno);
         if (veces < 1.5) return 0;
-        return veces < 10 ? 1 : 2;
+        return veces < 5 ? 1 : 2;
       },
       explicacion: ([muchos, uno]) =>
         `Los dieciséis tardan ${tiempo(dura(muchos))}, y el grande, ${tiempo(dura(uno))}. Los bytes pasan por el cable en ${tiempo(dura(uno) - ARRANQUE)}, vayan como vayan. Lo demás se va en poner en marcha un envío, y aquí se paga dieciséis veces.`,
@@ -93,7 +95,7 @@ export const escenas: readonly [
         return dura(ancha) < dura(nueva) ? 0 : 1;
       },
       explicacion: ([ancha]) =>
-        `Las dos tardan ${tiempo(dura(ancha))}. Cada carril de la cuarta generación lleva el doble que uno de la tercera, y hay la mitad. Por eso «PCIe 4.0» no dice nada si no se dice con cuántos carriles.`,
+        `Las dos tardan ${tiempo(dura(ancha))}. Cada carril de la cuarta generación lleva el doble que uno de la tercera, y hay la mitad. Por eso «PCIe 4.0» a secas no dice cuánto da.`,
     },
   },
   {
@@ -132,7 +134,7 @@ export const escenas: readonly [
         return ahorro < 0.495 ? 1 : 2;
       },
       explicacion: ([turnos, aLaVez]) =>
-        `Por turnos son ${tiempo(dura(turnos))}, y a la vez, ${tiempo(dura(aLaVez))}. No llega a la mitad porque la primera copia no tiene ningún cálculo con el que solaparse, y el último cálculo no tiene ninguna copia. Con más lotes, esas dos puntas pesan menos.`,
+        `Por turnos son ${tiempo(dura(turnos))}, y a la vez, ${tiempo(dura(aLaVez))}. No llega a la mitad porque la primera copia no tiene ningún cálculo con el que solaparse, y el último cálculo no tiene ninguna copia. Con más lotes, esas dos puntas pesan menos, pero cada lote paga también su arranque.`,
     },
   },
   {
@@ -178,7 +180,7 @@ export const escenas: readonly [
     id: 'lote-que-compensa',
     titulo: 'El tamaño de los lotes',
     invitacion:
-      'Son 16 MiB, y la tarjeta puede copiar mientras calcula. Tal como está, va todo en un lote. Repártelo de otra manera antes de empezar y busca el reparto con el que acaba antes.',
+      'Son 16 MiB, y la tarjeta puede copiar mientras calcula. Tal como está, va todo en un lote. Cambia el reparto y busca con cuál acaba antes.',
     configuracion: {
       total: 16 * MIB,
       lote: 16 * MIB,
@@ -187,6 +189,7 @@ export const escenas: readonly [
       calculo: AL_RITMO_DEL_CABLE,
       solapar: true,
     },
+    // Con 64 lotes, cada uno se manda, se espera, se calcula y se vuelve a esperar.
     horizonte: 260,
     fotogramas: [0, 1, 2, 4],
     prediccion: {
@@ -194,12 +197,12 @@ export const escenas: readonly [
       opciones: ['Ninguna, porque la tarjeta puede copiar mientras calcula', 'La mitad', 'Casi todo'],
       segun: 'esta-historia',
       correcta: ([{ estado }]) => {
-        const parado = 1 - estado.ocupado.cable / estado.momento;
+        const parado = 1 - copiando(estado) / estado.momento;
         if (parado < 0.1) return 0;
         return parado < 0.75 ? 1 : 2;
       },
       explicacion: ([{ estado }]) =>
-        `La copia dura ${tiempo(estado.ocupado.cable)}, y el cálculo, ${tiempo(estado.ocupado.calculo)}. Con un solo lote no hay nada que copiar mientras se calcula. Tener dos búferes no sirve si no hay con qué llenar el segundo.`,
+        `La copia dura ${tiempo(copiando(estado))}, y el cálculo, ${tiempo(estado.ocupado.calculo)}. Con un solo lote no hay nada que copiar mientras se calcula. Tener dos búferes no sirve si no hay con qué llenar el segundo.`,
     },
   },
 ];

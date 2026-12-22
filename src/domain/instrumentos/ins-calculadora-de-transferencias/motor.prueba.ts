@@ -4,8 +4,8 @@ import {
   buferDe,
   buferesDe,
   bytesDe,
+  gastadoEn,
   iniciar,
-  LOTES_MAXIMOS,
   lotesDe,
   reducir,
   siguiente,
@@ -53,13 +53,13 @@ function motivo(estado: Estado, accion: Accion): string | undefined {
 
 describe('lo que da un enlace', () => {
   it('da las cifras de NVIDIA con dieciséis carriles', () => {
-    expect(anchoDe({ generacion: 4, carriles: 16 })).toBeCloseTo(31.5, 1);
-    expect(anchoDe({ generacion: 3, carriles: 16 })).toBeCloseTo(15.75, 2);
+    expect(anchoDe({ generacion: 4, carriles: 16 })).toBe(31.5);
+    expect(anchoDe({ generacion: 3, carriles: 16 })).toBe(15.75);
   });
 
   it('la mitad de carriles de la generación siguiente dan lo mismo', () => {
     expect(anchoDe({ generacion: 4, carriles: 8 })).toBe(anchoDe({ generacion: 3, carriles: 16 }));
-    expect(anchoDe({ generacion: 3, carriles: 1 })).toBeCloseTo(0.985, 3);
+    expect(anchoDe({ generacion: 3, carriles: 4 })).toBe(3.9375);
   });
 });
 
@@ -86,7 +86,7 @@ describe('el reparto en lotes', () => {
 
 describe('llevar sin calcular', () => {
   it('cada envío paga el arranque y el viaje', () => {
-    // 1300 / 15,754 son 82,5 ns, que se redondean hacia arriba.
+    // 1300 / 15,75 son 82,5 ns, que se redondean hacia arriba.
     expect(historia(con({ calculo: null }))).toEqual([
       { accion: 'copiar', momento: 0 },
       { accion: 'esperar', momento: 183 },
@@ -97,11 +97,24 @@ describe('llevar sin calcular', () => {
     ]);
   });
 
-  it('cuenta lo que ha trabajado el cable', () => {
+  it('cuenta aparte lo que se va en preparar los envíos y lo que se va en llevarlos', () => {
     const final = hacer(con({ calculo: null }), { tipo: 'copiar' }, { tipo: 'esperar' });
-    expect(final.ocupado).toEqual({ cable: 183, calculo: 0 });
+    expect(final.ocupado).toEqual({ arranque: 100, viaje: 83, calculo: 0 });
     expect(final.copiados).toBe(1);
     expect(final.copiando).toBeNull();
+    const dos = hacer(final, { tipo: 'copiar' }, { tipo: 'esperar' });
+    expect(dos.ocupado).toEqual({ arranque: 200, viaje: 166, calculo: 0 });
+  });
+
+  it('a mitad de un envío dice cuánto lleva de cada cosa', () => {
+    const copia = { lote: 1, empezo: 1000, viaja: 1100, acaba: 1183 };
+    expect([1000, 1040, 1100, 1150, 1183].map((momento) => gastadoEn(copia, momento))).toEqual([
+      { arranque: 0, viaje: 0 },
+      { arranque: 40, viaje: 0 },
+      { arranque: 100, viaje: 0 },
+      { arranque: 100, viaje: 50 },
+      { arranque: 100, viaje: 83 },
+    ]);
   });
 });
 
@@ -195,55 +208,6 @@ describe('lo que se cuenta de cada paso', () => {
   });
 });
 
-describe('cambiar las cosas antes de empezar', () => {
-  it('se puede repartir de otra manera', () => {
-    const { estado, sucesos } = reducir(con(), { tipo: 'repartir', lote: 1000 });
-    expect(estado.configuracion.lote).toBe(1000);
-    expect(sucesos).toEqual([{ tipo: 'repartido', lotes: 4, bytes: 1000 }]);
-  });
-
-  it('se puede cambiar de enlace y de solape', () => {
-    const enlace = { generacion: 3, carriles: 1 } as const;
-    expect(reducir(con(), { tipo: 'cambiar-enlace', enlace })).toMatchObject({
-      estado: { configuracion: { enlace } },
-      sucesos: [{ tipo: 'otro-enlace', enlace }],
-    });
-    expect(reducir(con(), { tipo: 'cambiar-solape', solapar: true })).toMatchObject({
-      estado: { configuracion: { solapar: true } },
-      sucesos: [{ tipo: 'otro-solape', solapar: true }],
-    });
-  });
-
-  it.each([
-    [{ tipo: 'repartir', lote: 0 }, 'lote-imposible'],
-    [{ tipo: 'repartir', lote: -4 }, 'lote-imposible'],
-    [{ tipo: 'repartir', lote: 1.5 }, 'lote-imposible'],
-    [{ tipo: 'repartir', lote: 3901 }, 'lote-imposible'],
-    [{ tipo: 'repartir', lote: 60 }, 'demasiados-lotes'],
-    [{ tipo: 'repartir', lote: 1300 }, 'ya-estaba-asi'],
-    [{ tipo: 'cambiar-enlace', enlace: { generacion: 4, carriles: 8 } }, 'ya-estaba-asi'],
-    [{ tipo: 'cambiar-solape', solapar: false }, 'ya-estaba-asi'],
-  ] as const)('%o no procede: %s', (accion, porque) => {
-    expect(motivo(con(), accion)).toBe(porque);
-  });
-
-  it('caben justo 64 lotes', () => {
-    expect(LOTES_MAXIMOS).toBe(64);
-    const estado = con({ total: 64 * MIB, lote: MIB * 32 });
-    expect(reducir(estado, { tipo: 'repartir', lote: MIB }).estado.configuracion.lote).toBe(MIB);
-    expect(motivo(estado, { tipo: 'repartir', lote: MIB - 1 })).toBe('demasiados-lotes');
-  });
-
-  it.each([
-    { tipo: 'repartir', lote: 1000 },
-    { tipo: 'cambiar-enlace', enlace: { generacion: 3, carriles: 8 } },
-    { tipo: 'cambiar-solape', solapar: true },
-  ] as const)('una vez en marcha, ya no: %o', (accion) => {
-    expect(motivo(hacer(con(), { tipo: 'copiar' }), accion)).toBe('ya-ha-empezado');
-    expect(motivo(hacer(con(), { tipo: 'copiar' }, { tipo: 'esperar' }), accion)).toBe('ya-ha-empezado');
-  });
-});
-
 describe('lo que no se puede hacer', () => {
   it('no se puede empezar otra copia con el cable ocupado', () => {
     expect(motivo(hacer(con({ solapar: true }), { tipo: 'copiar' }), { tipo: 'copiar' })).toBe(
@@ -287,7 +251,7 @@ describe('las cuentas del capítulo', () => {
     total: 16 * MIB,
     lote: 16 * MIB,
     enlace: { generacion: 4, carriles: 8 },
-    arranque: 10_000,
+    arranque: 5_000,
     calculo: 15.75,
     solapar: true,
   };
@@ -295,8 +259,6 @@ describe('las cuentas del capítulo', () => {
   it('ni un lote entero ni sesenta y cuatro: lo mejor está en medio', () => {
     const conLotes = (cuantos: number): number => duracion(con({ ...REAL, lote: REAL.total / cuantos }));
     const tiempos = [1, 2, 4, 8, 16, 32, 64].map(conLotes);
-    expect(tiempos.indexOf(Math.min(...tiempos))).toBe(3);
-    expect(tiempos[0]).toBeGreaterThan(1.6 * (tiempos[3] ?? 0));
-    expect(tiempos[6]).toBeGreaterThan(1.3 * (tiempos[3] ?? 0));
+    expect(tiempos.map((ns) => Math.round(ns / 10_000))).toEqual([214, 161, 135, 124, 121, 126, 140]);
   });
 });

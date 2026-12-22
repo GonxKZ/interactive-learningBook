@@ -48,11 +48,14 @@ export function sentidoDe(elemento: Elemento): Sentido | null {
   return SENTIDO_DE[claseDe(elemento)];
 }
 
-/** Lo que enlazan un capítulo y todos sus apartados, en el orden en que aparece. */
+/**
+ * Lo que enlazan un capítulo y todos sus apartados, en el orden en que aparece. Los apartados de otro
+ * capítulo que este enlaza no son suyos: lo que salga de ellos es de aquel.
+ */
 function destinosDelCapitulo(indice: IndiceDeConexiones, seccion: IdSeccion): ReadonlySet<Elemento> {
-  const capitulo: Elemento = `capitulo:${seccion.slice(0, seccion.indexOf('#'))}`;
-  const suyos = indice.salen(capitulo).map((conexion) => conexion.hacia);
-  const apartados = suyos.filter((destino) => claseDe(destino) === 'seccion');
+  const nombre = seccion.slice(0, seccion.indexOf('#'));
+  const suyos = indice.salen(`capitulo:${nombre}`).map((conexion) => conexion.hacia);
+  const apartados = suyos.filter((destino) => destino.startsWith(`seccion:${nombre}#`));
   return new Set([
     ...suyos,
     ...apartados.flatMap((apartado) => indice.salen(apartado).map((conexion) => conexion.hacia)),

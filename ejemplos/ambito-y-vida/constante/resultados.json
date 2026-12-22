@@ -1,0 +1,43 @@
+{
+  "id": "ambito-y-vida/constante",
+  "huella": "df846870e4cbd683a5c3b0e04ef4c5506d66011380d58df0161f701836863fb7",
+  "huellas": {
+    "manifiesto": "12d02927e39542f0da341ca98b3f92b33984af31edefd57f9b58264033dbc8f1",
+    "archivos": [
+      {
+        "nombre": "tope.c",
+        "huella": "781de4259db191899a74d4a906b5bd2b7ef5be38203b1bbca7e816695f1d4e3d"
+      },
+      {
+        "nombre": "tope.cpp",
+        "huella": "781de4259db191899a74d4a906b5bd2b7ef5be38203b1bbca7e816695f1d4e3d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:46:53.935Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -c tope.c && nm tope.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 R tope\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -c tope.cpp && nm tope.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 r _ZL4tope\n",
+      "errores": ""
+    }
+  ]
+}

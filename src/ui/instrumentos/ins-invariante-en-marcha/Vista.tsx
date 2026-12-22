@@ -186,7 +186,8 @@ function Lineas({ estado: { configuracion }, pieza }: Pick<Props, 'estado' | 'pi
 function Vueltas({ estado: { vueltas, actual }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const primera = primeraALaVista(vueltas.length);
   return (
-    <div className="bucle__tabla" {...pieza('vueltas')}>
+    // Antes de la primera vuelta no tiene partes, y aun así lleva dentro otras piezas.
+    <div className="bucle__tabla" {...pieza('vueltas')} role="group">
       <div className="bucle__cabecera">
         <span aria-hidden="true" />
         <i>a</i>

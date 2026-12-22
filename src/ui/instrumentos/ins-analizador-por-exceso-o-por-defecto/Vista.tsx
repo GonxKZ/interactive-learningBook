@@ -109,8 +109,8 @@ function Balanza({ estado: { juicios }, pieza }: Pick<Props, 'estado' | 'pieza'>
   );
   return (
     <div className="analizador__balanza" {...pieza('cuenta')}>
-      {lado('exceso', positivos, 'positivo')}
-      {lado('defecto', negativos, 'negativo')}
+      {/* El espacio separa los dos letreros para quien los oye y para quien los pide de viva voz. */}
+      {lado('exceso', positivos, 'positivo')} {lado('defecto', negativos, 'negativo')}
     </div>
   );
 }

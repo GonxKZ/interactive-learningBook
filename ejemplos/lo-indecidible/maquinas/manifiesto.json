@@ -1,0 +1,32 @@
+{
+  "id": "lo-indecidible/maquinas",
+  "titulo": "Cinco máquinas y un programa que las ejecuta todas",
+  "archivos": [
+    "maquinas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Compilar con GCC y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 maquinas.c -o maquinas && ./maquinas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se para en 47176870 pasos"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Compilar con Clang y ejecutar",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 maquinas.c -o maquinas && ./maquinas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se para en 47176870 pasos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

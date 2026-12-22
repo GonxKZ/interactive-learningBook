@@ -1,0 +1,36 @@
+{
+  "id": "procedencia-de-punteros/tres-pasos",
+  "huella": "5d0e27a50aa8d2f39fc6729633de9bf37a578a158b49048f971120e4a16e48a6",
+  "huellas": {
+    "manifiesto": "2a6462b09f2a1a9d9166e7d065b3dfaf856bd48641c9f6d0d2ddb7a8fa91bd17",
+    "archivos": [
+      {
+        "nombre": "original.c",
+        "huella": "e9074260df64e452a4e431f497f95f465342dce50fc819cb95a08a055baac2d0"
+      },
+      {
+        "nombre": "cambia-iq.c",
+        "huella": "c656fa44a2addcf5cc1e8fb27dc5bdcc7e49a4359d2aa7d5c14f27bcb3af1614"
+      },
+      {
+        "nombre": "sin-ida-y-vuelta.c",
+        "huella": "d3466576fb9379cc6c33ab11681e42543418fceaec8ed54dcc6dcdd2c7b60450"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:27:09.380Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "for f in original cambia-iq sin-ida-y-vuelta; do gcc -std=c23 -O2 -w $f.c -o p && echo \"$f.c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "original.c: 10\ncambia-iq.c: 0\nsin-ida-y-vuelta.c: 0\n",
+      "errores": ""
+    }
+  ]
+}

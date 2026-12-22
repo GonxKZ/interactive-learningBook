@@ -1,0 +1,46 @@
+{
+  "id": "procedencia-de-punteros/mudanza",
+  "huella": "4fd41cd9ed601a5c59f79a641718d9370408074219197f23d75f2a1cd5918e17",
+  "huellas": {
+    "manifiesto": "0b3d635eda7339294e52497fb08680461747dd8222ffae89d0c6905d53bb129c",
+    "archivos": [
+      {
+        "nombre": "mudanza.c",
+        "huella": "2aeb002f5a7160ddf8e270a14beec7ed572e353b4a70cd57db68d2246dc69ed3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:53.449Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 mudanza.c -o mudanza && ./mudanza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for f in mudanza; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mudanza.c, gcc -O0: 2 2\nmudanza.c, gcc -O2: 2 2\nmudanza.c, clang -O0: 2 2\nmudanza.c, clang -O2: 1 2\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -O2 -Wall -c mudanza.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "mudanza.c: In function ‘main’:\nmudanza.c:10:9: warning: pointer ‘p’ may be used after ‘realloc’ [-Wuse-after-free]\n   10 |         printf(\"%d %d\\n\", *p, *q);\n      |         ^~~~~~~~~~~~~~~~~~~~~~~~~\nmudanza.c:6:14: note: call to ‘realloc’ here\n    6 |     int *q = realloc(p, sizeof *q);\n      |              ^~~~~~~~~~~~~~~~~~~~~\nmudanza.c:8:12: warning: pointer ‘p’ may be used after ‘realloc’ [-Wuse-after-free]\n    8 |         *p = 1;\n      |         ~~~^~~\nmudanza.c:6:14: note: call to ‘realloc’ here\n    6 |     int *q = realloc(p, sizeof *q);\n      |              ^~~~~~~~~~~~~~~~~~~~~\n"
+    }
+  ]
+}

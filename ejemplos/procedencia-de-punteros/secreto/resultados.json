@@ -1,0 +1,52 @@
+{
+  "id": "procedencia-de-punteros/secreto",
+  "huella": "8fe70d96ed35914695c3db776d987d1073f1f6557d0e530ba5e32875c2261e3a",
+  "huellas": {
+    "manifiesto": "70e234bd635492d143afd757e5c8ae597c4aa769c585c4cff39397dd2c375c0e",
+    "archivos": [
+      {
+        "nombre": "adivina.c",
+        "huella": "d9c7505f478ee4e47937b7df57ee13e71c30d83e47e4a1b606325041c517f8b7"
+      },
+      {
+        "nombre": "expuesta.c",
+        "huella": "4b4403d3c68e51d128bdb779e620aa993542d6355a0137b65f09c9c7afa89228"
+      },
+      {
+        "nombre": "ajena.c",
+        "huella": "31ea5a125b7b86cc8f44fde572bd2a0ee40ecb243f56ce19b330e2bcbe82009e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:41:23.819Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "for c in gcc clang; do $c -std=c23 -O0 -DDISTANCIA=4 adivina.c ajena.c -o p && echo \"$c -O0: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: secreto=99\nclang -O0: secreto=99\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 -DDISTANCIA=-4 adivina.c ajena.c -o p && echo \"$c -O2: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O2: secreto=5\nclang -O2: secreto=5\n",
+      "errores": ""
+    },
+    {
+      "id": "expuesta",
+      "orden": "while read c o d; do $c -std=c23 $o -DDISTANCIA=$d expuesta.c ajena.c -o p && echo \"$c $o: $(./p)\"; done <<< $'gcc -O0 -4\\ngcc -O2 -4\\nclang -O0 4\\nclang -O2 -4'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc -O0: secreto=99\ngcc -O2: secreto=5\nclang -O0: secreto=99\nclang -O2: secreto=99\n",
+      "errores": ""
+    }
+  ]
+}

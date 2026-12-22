@@ -1,0 +1,41 @@
+{
+  "id": "procedencia-de-punteros/mudanza",
+  "titulo": "El bloque que no se ha movido",
+  "archivos": [
+    "mudanza.c"
+  ],
+  "pasos": [
+    {
+      "id": "clang-o2",
+      "titulo": "Clang con -O2",
+      "orden": "clang -std=c23 -O2 mudanza.c -o mudanza && ./mudanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2"
+        }
+      }
+    },
+    {
+      "id": "niveles",
+      "titulo": "Con dos compiladores y dos niveles",
+      "orden": "for f in mudanza; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mudanza.c, clang -O2: 1 2"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "GCC con -Wall",
+      "orden": "gcc -std=c23 -O2 -Wall -c mudanza.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "may be used after"
+      }
+    }
+  ],
+  "determinista": true
+}

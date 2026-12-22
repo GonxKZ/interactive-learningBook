@@ -1,0 +1,73 @@
+{
+  "id": "procedencia-de-punteros/vecinos",
+  "huella": "2bbde0f50d339215af525a1822b239a76dce767666ba1b7c99f9353f6faa9aba",
+  "huellas": {
+    "manifiesto": "50e479440d9342dc89ce4a3c2591b29df806d5e4c93fc6a90c557273313e230c",
+    "archivos": [
+      {
+        "nombre": "vecinos.c",
+        "huella": "7c909ce54ae9eb5f2edf71611f56af01a982ecc61deed2fd62ec0d23c0573b9f"
+      },
+      {
+        "nombre": "al-reves.c",
+        "huella": "ff3f1e40d51618f013400348c9c198630012be9d49e7f66713d36c176aeb882c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:26.963Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 vecinos.c -o vecinos && ./vecinos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "y=2 *p=11 *q=2\n",
+      "errores": ""
+    },
+    {
+      "id": "niveles",
+      "orden": "for f in vecinos al-reves; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vecinos.c, gcc -O0: no son vecinos\nvecinos.c, gcc -O2: y=2 *p=11 *q=2\nvecinos.c, clang -O0: no son vecinos\nvecinos.c, clang -O2: no son vecinos\nal-reves.c, gcc -O0: y=11 *p=11 *q=11\nal-reves.c, gcc -O2: no son vecinos\nal-reves.c, clang -O0: y=11 *p=11 *q=11\nal-reves.c, clang -O2: y=11 *p=11 *q=11\n",
+      "errores": ""
+    },
+    {
+      "id": "opciones",
+      "orden": "for o in -fno-strict-aliasing -fno-tree-pta; do gcc -std=c23 -O2 $o vecinos.c -o vecinos && echo \"$o: $(./vecinos)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-fno-strict-aliasing: y=2 *p=11 *q=2\n-fno-tree-pta: y=2 *p=11 *q=2\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -O2 -Wall vecinos.c -o vecinos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "vecinos.c: In function ‘main’:\nvecinos.c:10:9: warning: array subscript 1 is outside array bounds of ‘int[1]’ [-Warray-bounds=]\n   10 |         *p = 11;\n      |         ^~\nvecinos.c:4:12: note: at offset 4 into object ‘x’ of size 4\n    4 | int y = 2, x = 1;\n      |            ^\n"
+    },
+    {
+      "id": "detectar",
+      "orden": "gcc -std=c23 -O2 -g -fsanitize=undefined vecinos.c -o vecinos 2>/dev/null && ./vecinos 2>&1 | grep 'runtime error' | sed 's/0x[0-9a-f]*/0x…/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vecinos.c:10:12: runtime error: store to address 0x… with insufficient space for an object of type 'int'\nvecinos.c:11:9: runtime error: load of address 0x… with insufficient space for an object of type 'int'\n",
+      "errores": ""
+    },
+    {
+      "id": "separados",
+      "orden": "for f in vecinos al-reves; do gcc -std=c23 -O2 -g -fsanitize=address -w $f.c -o p && echo \"$f.c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vecinos.c: no son vecinos\nal-reves.c: no son vecinos\n",
+      "errores": ""
+    }
+  ]
+}

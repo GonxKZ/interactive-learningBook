@@ -9,7 +9,15 @@ import { describe, expect, it } from 'vitest';
 import { decodificar, FORMATOS, masCorto } from '#dominio/laboratorios/lab01/comun/flotante.ts';
 import { crearSorteo } from '../comun/sorteo.ts';
 import { huella } from '../comun/herramientas.ts';
-import { grupos, nombreDelGrupo, parejasFijas, registroDelMotor, type Grupo } from './casos.ts';
+import {
+  grupos,
+  gruposDeOrden,
+  nombreDelGrupo,
+  ordenDelMotor,
+  parejasFijas,
+  registroDelMotor,
+  type Grupo,
+} from './casos.ts';
 
 const guardado: unknown = JSON.parse(readFileSync(join(import.meta.dirname, 'coma-flotante.json'), 'utf8'));
 
@@ -40,6 +48,16 @@ describe('la coma flotante del laboratorio hace lo mismo que la máquina', () =>
   );
 });
 
+describe('comparar dos números', () => {
+  it('da lo mismo que `ucomiss`, `ucomisd` y `APFloat`', { timeout: 120_000 }, () => {
+    const suyas = campo(campo(guardado, 'comparaciones'), 'grupos');
+    const nuestras = gruposDeOrden.map((grupo) =>
+      huella(parejasFijas(grupo, semilla, muestras).map((pareja) => ordenDelMotor(grupo, pareja))),
+    );
+    expect(nuestras).toEqual([suyas].flat().map((grupo) => campo(grupo, 'huella')));
+  });
+});
+
 describe('el decimal más corto', () => {
   /** Lo que escribe JavaScript, siempre como «1,5 × 10⁻³» para no comparar también el formato. */
   const deJavaScript = (patron: bigint): string => {
@@ -50,7 +68,7 @@ describe('el decimal más corto', () => {
   const SUPERINDICES = '⁰¹²³⁴⁵⁶⁷⁸⁹';
   /** Lo nuestro, pasado a la misma forma sin que las cifras pasen por un `number`. */
   const delMotor = (patron: bigint): string => {
-    const texto = masCorto(FORMATOS.binary64, patron).replaceAll('.', '').replace('−', '-');
+    const texto = masCorto(FORMATOS.binary64, patron).replaceAll('\u202F', '').replace('−', '-');
     const [signo = '', sinSigno = ''] = texto.startsWith('-') ? ['-', texto.slice(1)] : ['', texto];
     const [, numero = '1', superindice = '⁰'] = /^(?:([\d,]+) × 10|10)([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)$/u.exec(sinSigno) ?? [
       '',

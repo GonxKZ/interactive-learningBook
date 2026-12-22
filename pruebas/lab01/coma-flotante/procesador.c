@@ -5,10 +5,12 @@
  *     procesador <formato> <modo> <operación> <subnormales>
  *
  * formato: 0 binary16, 1 binary32, 2 binary64 · modo: 0 al par, 1 hacia cero, 2 hacia arriba, 3 hacia abajo
- * operación: 0 sumar, 1 restar, 2 multiplicar, 3 dividir · subnormales: 1, o 0 para encender FTZ y DAZ
+ * operación: 0 sumar, 1 restar, 2 multiplicar, 3 dividir, 4 comparar
+ * subnormales: 1, o 0 para encender FTZ y DAZ
  *
  * Lee parejas de patrones de 64 bits y escribe, por cada una, el patrón del resultado y los avisos que han
- * quedado en MXCSR: 1 inválida, 2 entre cero, 4 desborda, 8 se queda corto, 16 inexacta.
+ * quedado en MXCSR: 1 inválida, 2 entre cero, 4 desborda, 8 se queda corto, 16 inexacta. Al comparar, el
+ * resultado es 0 si son iguales, 1 si el primero es menor, 2 si es mayor y 3 si no tienen orden.
  *
  * Zen 4 no opera en binary16: pasa los dos números a binary32, opera ahí y redondea al volver, que es lo
  * que hace GCC con `_Float16`.
@@ -38,10 +40,20 @@ static uint64_t avisos(void) {
     default: __asm__ volatile("divs" sufijo " %1, %0" : "+x"(x) : "x"(y)); break;                    \
   }
 
+/* UCOMISS y UCOMISD contestan en tres banderas: iguales, ZF; menor, CF; sin orden, las tres con PF. */
+#define COMPARAR(sufijo, x, y)                                                                       \
+  ({                                                                                                 \
+    unsigned char z, p, c;                                                                           \
+    __asm__ volatile("ucomis" sufijo " %4, %3\n\tsetz %0\n\tsetp %1\n\tsetc %2"                      \
+                     : "=q"(z), "=q"(p), "=q"(c) : "x"(x), "x"(y) : "cc");                           \
+    (uint64_t)(p ? 3 : z ? 0 : c ? 1 : 2);                                                           \
+  })
+
 static uint64_t en16(uint64_t a, uint64_t b, int op) {
   float x, y;
   __asm__ volatile("vmovd %1, %%xmm7\n\tvcvtph2ps %%xmm7, %0" : "=x"(x) : "r"((uint32_t)a) : "xmm7");
   __asm__ volatile("vmovd %1, %%xmm7\n\tvcvtph2ps %%xmm7, %0" : "=x"(y) : "r"((uint32_t)b) : "xmm7");
+  if (op == 4) return COMPARAR("s", x, y);
   OPERAR("s", x, y, op)
   uint32_t r;
   /* El 4 manda redondear como diga MXCSR. */
@@ -51,12 +63,14 @@ static uint64_t en16(uint64_t a, uint64_t b, int op) {
 
 static uint64_t en32(uint64_t a, uint64_t b, int op) {
   union { uint32_t bits; float valor; } x = {.bits = (uint32_t)a}, y = {.bits = (uint32_t)b};
+  if (op == 4) return COMPARAR("s", x.valor, y.valor);
   OPERAR("s", x.valor, y.valor, op)
   return x.bits;
 }
 
 static uint64_t en64(uint64_t a, uint64_t b, int op) {
   union { uint64_t bits; double valor; } x = {.bits = a}, y = {.bits = b};
+  if (op == 4) return COMPARAR("d", x.valor, y.valor);
   OPERAR("d", x.valor, y.valor, op)
   return x.bits;
 }

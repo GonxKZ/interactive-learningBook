@@ -281,7 +281,7 @@ function empezarALiberar(estado: Estado, { en, mide, de }: Bloque): Efecto {
 function mirarDetras(estado: Estado, nombre: string, bloque: Bloque): Efecto {
   const enCurso: EnCurso = { fase: 'delante', nombre, en: bloque.en };
   const vecino = detrasDe(estado, bloque);
-  if (vecino === undefined || vecino.de !== null) {
+  if (vecino?.de !== null) {
     return { estado: { ...estado, enCurso }, hecho: { tipo: 'detras-ocupado' } };
   }
   const mide = bloque.mide + vecino.mide;

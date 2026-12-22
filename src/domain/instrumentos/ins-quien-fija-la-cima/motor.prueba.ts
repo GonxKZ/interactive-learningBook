@@ -29,14 +29,25 @@ function comoLoCuentaC(estado: Estado, orden: string): string {
   return `${orden} ${donde} ${estado.fin} ${paginas(estado)}`;
 }
 
+/** Los pasos que guardó la evidencia de un ejemplo de este capítulo. */
+function pasosDe(ejemplo: string): readonly Record<'id' | 'salida' | 'errores', string>[] {
+  const leido: unknown = JSON.parse(
+    readFileSync(
+      new URL(`../../../../ejemplos/asignador-por-dentro/${ejemplo}/resultados.json`, import.meta.url),
+      'utf8',
+    ),
+  );
+  const pasos = typeof leido === 'object' && leido !== null && 'pasos' in leido ? leido.pasos : null;
+  if (!Array.isArray(pasos)) throw new Error(`«${ejemplo}» no tiene pasos`);
+  return pasos.map((paso: unknown) => {
+    const { id, salida, errores } = Object.fromEntries(Object.entries(paso ?? {}));
+    return { id: String(id), salida: String(salida), errores: String(errores) };
+  });
+}
+
 /** Las trazas que guardó la evidencia al hacer lo mismo con el `malloc` de glibc. */
 function trazas(paso: string): readonly (readonly string[])[] {
-  const texto = readFileSync(
-    new URL('../../../../ejemplos/asignador-por-dentro/contraste/resultados.json', import.meta.url),
-    'utf8',
-  );
-  const { pasos }: { pasos: readonly { id: string; salida: string; errores: string }[] } = JSON.parse(texto);
-  const encontrado = pasos.find(({ id }) => id === paso);
+  const encontrado = pasosDe('contraste').find(({ id }) => id === paso);
   if (encontrado === undefined) throw new Error(`No hay ningún paso «${paso}»`);
   return `${encontrado.salida}${encontrado.errores}`
     .split(/^# .*$/mu)
@@ -73,6 +84,23 @@ describe('la caché del hilo', () => {
     const estado = con('a=24 b=24 -a -b');
     expect(estado.trozos.map(({ uso }) => uso.tipo)).toEqual(['guardado', 'guardado', 'tablas']);
     expect(estado.trozos.at(-1)).toMatchObject({ en: 64, mide: 768 });
+  });
+
+  it('también las crea malloc si aprovecha entero un hueco que acaba de quedar libre', () => {
+    const estado = con('b=5000 h=24 -b g=5000');
+    expect(estado.trozos.map(({ uso, mide }) => [uso.tipo, mide])).toEqual([
+      ['vivo', 5008],
+      ['vivo', 32],
+      ['tablas', 784],
+    ]);
+    expect(relato('b=5000 h=24 -b', 'g=5000')[0]).toContain('crea también las tablas');
+  });
+
+  it.each([
+    ['si lo parte', 'b=5000 h=24 -b g=2000'],
+    ['si otra petición ya lo ha clasificado', 'b=5000 h=24 -b c=6000 g=5000'],
+  ])('malloc no las crea %s', (_, escrito) => {
+    expect(con(escrito).trozos.some(({ uso }) => uso.tipo === 'tablas')).toBe(false);
   });
 
   it('no las crea por liberar un bloque grande', () => {
@@ -192,7 +220,7 @@ describe('cómo lo cuenta', () => {
     expect(relato('a=24 b=5000 c=24 -a', 'd=24')[0]).toContain('La caché del hilo tenía guardado uno');
     expect(relato('a=24 b=5000 c=24 -b', 'd=1000')[0]).toContain('Lo saca de un hueco.');
     expect(relato('a=24', 'd=1000')[0]).toContain('lo corta del trozo superior');
-    expect(relato('a=60000', 'd=100000')[0]).toContain('en la cima quedan 132_480');
+    expect(relato('a=60000', 'd=140000')[0]).toContain('en la cima quedan 132_496');
   });
 
   it('un bloque grande que va y vuelve', () => {
@@ -254,7 +282,7 @@ describe('las piezas', () => {
   it('el último trozo dice que tapa la cima, y los de debajo no', () => {
     const estado = con('a=5000 b=24');
     expect(ver(estado, `trozo-${cimaEn(estado) - 32}`)?.relaciones).toMatchObject([
-      { tipo: 'protege', hacia: 'cima' },
+      { tipo: 'controla', hacia: 'cima' },
     ]);
     expect(ver(estado, 'trozo-0')?.relaciones).toEqual([]);
   });

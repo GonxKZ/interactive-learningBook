@@ -22,7 +22,12 @@ const UMBRAL_MAXIMO = 33_554_432;
 /** El trozo más grande que se guarda en la caché del hilo. */
 const MAYOR_DE_LA_CACHE = 1040;
 const CABEN_EN_LA_CACHE = 16;
+/** Desde aquí, un contenedor guarda huecos de varios tamaños. */
+const GRANDE = 1024;
+/** Lo que ocupan las tablas de la caché si las crea `free`. */
 const TABLAS_DE_LA_CACHE = 768;
+/** Y si las crea `malloc`, que las pide con otra alineación. */
+const TABLAS_DESDE_MALLOC = 784;
 /** `free` solo piensa en recortar si el trozo que ha quedado llega a 64 KiB. */
 const MERECE_COMPARAR = 65_536;
 
@@ -76,7 +81,9 @@ export interface Estado {
   readonly cache: readonly number[];
   /** Los huecos que todavía no se han ordenado por tamaños, del más antiguo al más reciente. */
   readonly sinOrdenar: readonly number[];
-  /** Lo que sobró la última vez que se partió un hueco para una petición pequeña. */
+  /** Los que ya están en su contenedor. Los que miden igual van en el orden en que los guarda glibc. */
+  readonly ordenados: readonly number[];
+  /** Dónde empezaba lo que sobró la última vez que se partió un hueco para una petición pequeña. */
   readonly ultimoResto: number | null;
   readonly aparte: readonly Aparte[];
   readonly presentes: readonly Tramo[];
@@ -97,7 +104,14 @@ export type Accion =
 type Origen = 'cache' | 'hueco' | 'cima';
 
 type Hecho =
-  | { readonly tipo: 'sirve'; readonly nombre: string; readonly mide: number; readonly origen: Origen }
+  | {
+      readonly tipo: 'sirve';
+      readonly nombre: string;
+      readonly mide: number;
+      readonly origen: Origen;
+      /** Si `malloc` ha creado de paso las tablas de la caché. */
+      readonly estrena?: boolean;
+    }
   | { readonly tipo: 'no-llega'; readonly nombre: string; readonly mide: number; readonly cima: number }
   | { readonly tipo: 'amplia'; readonly nombre: string; readonly cuanto: number }
   | { readonly tipo: 'mapea'; readonly nombre: string; readonly mide: number }
@@ -189,6 +203,7 @@ const empezar = ({ programa }: Configuracion): Estado => ({
   fin: 0,
   cache: [],
   sinOrdenar: [],
+  ordenados: [],
   ultimoResto: null,
   aparte: [],
   presentes: [],
@@ -230,27 +245,72 @@ function deLaCima(estado: Estado, mide: number, uso: Uso, escritos: number): Est
   };
 }
 
-/** De qué hueco saca glibc un trozo: el más pequeño de los que llegan. */
-function elegirHueco(estado: Estado, mide: number): Trozo | undefined {
-  const huecos = estado.trozos.filter(({ uso }) => uso.tipo === 'hueco');
-  const [unico, ...otros] = estado.sinOrdenar;
-  const resto = buscarTrozo(estado, estado.ultimoResto);
-  if (
-    mide < 1024 &&
-    otros.length === 0 &&
-    resto !== undefined &&
-    unico === resto.en &&
-    resto.mide > mide + MINIMO &&
-    !huecos.some((hueco) => hueco.mide === mide)
-  ) {
-    return resto;
+/** Cada fila dice cuántos bits se quitan, hasta qué número vale y qué se suma. Es la cuenta que hace glibc. */
+const CONTENEDORES = [
+  [6, 48, 48],
+  [9, 20, 91],
+  [12, 10, 110],
+  [15, 4, 119],
+  [18, 2, 124],
+] as const;
+
+const contenedorDe = (mide: number): number => {
+  const fila = CONTENEDORES.find(([bits, tope]) => Math.floor(mide / 2 ** bits) <= tope);
+  return fila === undefined ? 126 : fila[2] + Math.floor(mide / 2 ** fila[0]);
+};
+
+const huecosEn = (estado: Estado, lista: readonly number[]): readonly Trozo[] =>
+  lista.flatMap((en) => buscarTrozo(estado, en) ?? []);
+
+/** Pasa a su contenedor los `cuantos` huecos más antiguos de los que esperan. */
+function ordenar(estado: Estado, cuantos: number): Estado {
+  const ordenados = huecosEn(estado, estado.sinOrdenar.slice(0, cuantos)).reduce((lista, { en, mide }) => {
+    const iguales = huecosEn(estado, lista).filter((otro) => otro.mide === mide);
+    const primero = iguales[0];
+    if (mide < GRANDE || primero === undefined) return [...lista, en];
+    // Entre los grandes, uno que mide lo mismo que otros se pone el segundo.
+    return lista.flatMap((otro) => (otro === primero.en ? [otro, en] : [otro]));
+  }, estado.ordenados);
+  return { ...estado, ordenados, sinOrdenar: estado.sinOrdenar.slice(cuantos) };
+}
+
+interface Eleccion {
+  /** El montón después de buscar, con los huecos que se han ordenado por el camino. */
+  readonly estado: Estado;
+  readonly hueco: Trozo | undefined;
+  /** Si medía justo y todavía no estaba ordenado. */
+  readonly recienLibre: boolean;
+}
+
+/**
+ * De qué hueco saca glibc un trozo. Mira primero los que están por ordenar, del más antiguo al más reciente, y se
+ * queda con uno que mida justo. Si no lo hay, da el más pequeño de los que llegan.
+ *
+ * La excepción es el último resto. Si solo queda él por ordenar, una petición pequeña lo parte sin mirar más. glibc
+ * lo reconoce por su dirección, así que también vale un hueco nuevo que haya empezado en el mismo sitio.
+ */
+function elegirHueco(estado: Estado, mide: number): Eleccion {
+  const pequeno = mide < GRANDE;
+  const suyo = huecosEn(estado, estado.ordenados).find((hueco) => hueco.mide === mide);
+  if (pequeno && suyo !== undefined) return { estado, hueco: suyo, recienLibre: false };
+
+  const esperan = huecosEn(estado, estado.sinOrdenar);
+  const justo = esperan.find((hueco) => hueco.mide === mide);
+  if (justo !== undefined) {
+    return { estado: ordenar(estado, esperan.indexOf(justo)), hueco: justo, recienLibre: true };
   }
-  return huecos
-    .filter((hueco) => hueco.mide >= mide)
-    .reduce<Trozo | undefined>(
-      (mejor, hueco) => (mejor === undefined || hueco.mide < mejor.mide ? hueco : mejor),
-      undefined,
-    );
+  const reciente = esperan.at(-1);
+  if (pequeno && reciente?.en === estado.ultimoResto && reciente.mide > mide + MINIMO) {
+    return { estado: ordenar(estado, esperan.length - 1), hueco: reciente, recienLibre: false };
+  }
+
+  const ordenado = ordenar(estado, esperan.length);
+  const llegan = huecosEn(ordenado, ordenado.ordenados).filter((hueco) => hueco.mide >= mide);
+  const menor = Math.min(...llegan.map((hueco) => hueco.mide));
+  const iguales = llegan.filter((hueco) => hueco.mide === menor);
+  const enElSuyo = !pequeno && contenedorDe(menor) === contenedorDe(mide);
+  const hueco = menor < GRANDE ? iguales[0] : enElSuyo ? (iguales[1] ?? iguales[0]) : iguales.at(-1);
+  return { estado: ordenado, hueco, recienLibre: false };
 }
 
 function delHueco(estado: Estado, hueco: Trozo, mide: number, uso: Uso, escritos: number): Estado {
@@ -259,12 +319,13 @@ function delHueco(estado: Estado, hueco: Trozo, mide: number, uso: Uso, escritos
   const resto: Trozo = { en: hueco.en + mide, mide: sobra, uso: { tipo: 'hueco' } };
   const suyo: Trozo = { en: hueco.en, mide: parte ? mide : hueco.mide, uso };
   const escribe = tocar(estado.presentes, [hueco.en + CABECERA, hueco.en + HASTA_LOS_DATOS + escritos]);
+  const esperan = estado.sinOrdenar.filter((en) => en !== hueco.en);
   return {
     ...estado,
     trozos: cambiar(estado.trozos, hueco.en, ...(parte ? [suyo, resto] : [suyo])),
-    // Al buscar se ordenan por tamaños todos los huecos pendientes. Lo que sobra se queda sin ordenar.
-    sinOrdenar: parte ? [resto.en] : [],
-    ultimoResto: parte && mide < 1024 ? resto.en : estado.ultimoResto,
+    sinOrdenar: parte ? [...esperan, resto.en] : esperan,
+    ordenados: estado.ordenados.filter((en) => en !== hueco.en),
+    ultimoResto: parte && mide < GRANDE ? resto.en : estado.ultimoResto,
     presentes: tocar(
       escribe,
       ...(parte
@@ -277,33 +338,36 @@ function delHueco(estado: Estado, hueco: Trozo, mide: number, uso: Uso, escritos
 function pedir(estado: Estado, nombre: string, bytes: number): Efecto {
   const mide = redondear(bytes);
   const uso: Uso = { tipo: 'vivo', nombre, pidio: bytes };
-  const acabado = { ...estado, hechas: estado.hechas + 1 };
+  const hechas = estado.hechas + 1;
   const guardado = estado.cache.findLast((en) => buscarTrozo(estado, en)?.mide === mide);
   if (guardado !== undefined) {
     return {
       estado: {
-        ...acabado,
+        ...estado,
+        hechas,
         cache: estado.cache.filter((en) => en !== guardado),
         trozos: cambiar(estado.trozos, guardado, { en: guardado, mide, uso }),
       },
       hecho: { tipo: 'sirve', nombre, mide, origen: 'cache' },
     };
   }
-  const hueco = elegirHueco(estado, mide);
+  const { estado: buscado, hueco, recienLibre } = elegirHueco(estado, mide);
   if (hueco !== undefined) {
+    const servido = delHueco({ ...buscado, hechas }, hueco, mide, uso, bytes);
+    const estrena = recienLibre && !hayTablas(estado);
     return {
-      estado: delHueco(acabado, hueco, mide, uso, bytes),
-      hecho: { tipo: 'sirve', nombre, mide, origen: 'hueco' },
+      estado: estrena ? ponerTablas(servido, TABLAS_DESDE_MALLOC) : servido,
+      hecho: { tipo: 'sirve', nombre, mide, origen: 'hueco', estrena },
     };
   }
   if (cimaMide(estado) >= mide + MINIMO) {
     return {
-      estado: deLaCima({ ...acabado, sinOrdenar: [] }, mide, uso, bytes),
+      estado: deLaCima({ ...buscado, hechas }, mide, uso, bytes),
       hecho: { tipo: 'sirve', nombre, mide, origen: 'cima' },
     };
   }
   return {
-    estado: { ...estado, sinOrdenar: [], enCurso: { fase: 'ampliar', nombre, bytes, mide } },
+    estado: { ...buscado, enCurso: { fase: 'ampliar', nombre, bytes, mide } },
     hecho: { tipo: 'no-llega', nombre, mide, cima: cimaMide(estado) },
   };
 }
@@ -368,23 +432,24 @@ function guardar(estado: Estado, trozo: Trozo): Efecto {
 
 /** Junta un trozo con sus vecinos libres y, si toca el trozo superior, también con él. */
 function fundir(estado: Estado, trozo: Trozo, nombre: string): Efecto {
-  const esHueco = (otro: Trozo | undefined): otro is Trozo => otro?.uso.tipo === 'hueco';
+  const esHueco = (otro: Trozo | undefined): boolean => otro?.uso.tipo === 'hueco';
   const antes = estado.trozos.find(({ en, mide }) => en + mide === trozo.en);
   const despues = buscarTrozo(estado, trozo.en + trozo.mide);
-  const juntos = [antes, trozo, despues].filter((otro) => otro === trozo || esHueco(otro));
-  const absorbidos = juntos.flatMap((otro) => (otro === undefined ? [] : [otro.en]));
+  const juntos = [antes, trozo, despues].flatMap((otro) =>
+    otro !== undefined && (otro === trozo || esHueco(otro)) ? [otro] : [],
+  );
+  const absorbidos = juntos.map((otro) => otro.en);
   const en = Math.min(...absorbidos);
-  const mide = suma(juntos.map((otro) => otro?.mide ?? 0));
+  const mide = suma(juntos.map((otro) => otro.mide));
   const fuera = estado.trozos.filter((otro) => !absorbidos.includes(otro.en));
-  const sinOrdenar = estado.sinOrdenar.filter((otro) => !absorbidos.includes(otro));
-  const ultimoResto =
-    estado.ultimoResto !== null && absorbidos.includes(estado.ultimoResto) ? null : estado.ultimoResto;
+  const siguen = (lista: readonly number[]) => lista.filter((otro) => !absorbidos.includes(otro));
+  const sinOrdenar = siguen(estado.sinOrdenar);
   const aLaCima = en + mide === cimaEn(estado);
   const total = aLaCima ? estado.fin - en : mide;
   const compara = total >= MERECE_COMPARAR;
   const comun = {
     ...estado,
-    ultimoResto,
+    ordenados: siguen(estado.ordenados),
     enCurso: compara ? ({ fase: 'comparar' } as const) : null,
     hechas: compara ? estado.hechas : estado.hechas + 1,
   };
@@ -411,16 +476,18 @@ function fundir(estado: Estado, trozo: Trozo, nombre: string): Efecto {
   };
 }
 
-function estrenarCache(estado: Estado, trozo: Trozo, nombre: string): Efecto {
+function ponerTablas(estado: Estado, mide: number): Estado {
   const uso: Uso = { tipo: 'tablas' };
-  const hueco = elegirHueco(estado, TABLAS_DE_LA_CACHE);
-  const escritos = TABLAS_DE_LA_CACHE - HASTA_LOS_DATOS;
-  const puestas =
-    hueco === undefined
-      ? deLaCima(conSitioEnLaCima(estado, TABLAS_DE_LA_CACHE), TABLAS_DE_LA_CACHE, uso, escritos)
-      : delHueco(estado, hueco, TABLAS_DE_LA_CACHE, uso, escritos);
+  const { estado: buscado, hueco } = elegirHueco(estado, mide);
+  const escritos = mide - HASTA_LOS_DATOS;
+  return hueco === undefined
+    ? deLaCima(conSitioEnLaCima(buscado, mide), mide, uso, escritos)
+    : delHueco(buscado, hueco, mide, uso, escritos);
+}
+
+function estrenarCache(estado: Estado, trozo: Trozo, nombre: string): Efecto {
   return {
-    estado: { ...puestas, enCurso: { fase: 'guardar', en: trozo.en } },
+    estado: { ...ponerTablas(estado, TABLAS_DE_LA_CACHE), enCurso: { fase: 'guardar', en: trozo.en } },
     hecho: { tipo: 'estrena', nombre },
   };
 }
@@ -537,7 +604,7 @@ function fichaDeTrozo(estado: Estado, { en, mide, uso }: Trozo): Ficha {
     uso.tipo !== 'hueco' && en + mide === cimaEn(estado)
       ? [
           {
-            tipo: 'protege',
+            tipo: 'controla',
             hacia: 'cima',
             explicacion:
               'Es el último. Mientras siga aquí, lo que se libere debajo no puede llegar a la cima.',
@@ -565,7 +632,7 @@ function fichaDeTrozo(estado: Estado, { en, mide, uso }: Trozo): Ficha {
         nombre: 'Las tablas de la caché del hilo',
         valor,
         explicacion:
-          'Se crean la primera vez que se libera un bloque pequeño, y ya no se quitan. Dicen qué trozos hay guardados de cada tamaño.',
+          'Dicen qué trozos hay guardados de cada tamaño. Se crean una sola vez, casi siempre con el primer `free` de un bloque pequeño, y ya no se quitan.',
         relaciones: [
           ...tapa,
           ...estado.cache.map((guardado): RelacionViva => ({
@@ -739,7 +806,11 @@ const DE_DONDE: Readonly<Record<Origen, string>> = {
 function contar(hecho: Hecho): string {
   switch (hecho.tipo) {
     case 'sirve':
-      return `Para \`${hecho.nombre}\` hace falta un trozo de ${numero(hecho.mide)}. ${DE_DONDE[hecho.origen]}`;
+      return `Para \`${hecho.nombre}\` hace falta un trozo de ${numero(hecho.mide)}. ${DE_DONDE[hecho.origen]}${
+        hecho.estrena === true
+          ? ' Como encajaba justo y acababa de quedar libre, `malloc` crea también las tablas de la caché, que aún no existían.'
+          : ''
+      }`;
     case 'no-llega':
       return `Para \`${hecho.nombre}\` hace falta un trozo de ${numero(hecho.mide)}. No hay ningún hueco que valga, y ${
         hecho.cima === 0 ? 'el montón está vacío' : `en la cima quedan ${numero(hecho.cima)}`
@@ -780,6 +851,7 @@ function contar(hecho: Hecho): string {
 }
 
 function narrar(suceso: Suceso): Narracion {
+  if ('piezas' in suceso) return { texto: contar(suceso), piezas: suceso.piezas };
   switch (suceso.tipo) {
     case 'nada':
       return { texto: 'El programa ha terminado. Puedes seguir tú.' };
@@ -791,8 +863,6 @@ function narrar(suceso: Suceso): Narracion {
       return { texto: 'Hay un bloque vivo por cada letra. Libera alguno antes de pedir otro.' };
     case 'no-esta':
       return { texto: `Ahora mismo \`${suceso.nombre}\` no tiene ningún bloque que liberar.` };
-    default:
-      return { texto: contar(suceso), piezas: suceso.piezas };
   }
 }
 
@@ -876,6 +946,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
     describir: (hechas) => plural(hechas, 'operación hecha', 'operaciones hechas'),
   },
   invariantes: [
+    {
+      nombre: 'cada hueco está en una lista, y en las listas no hay nada más',
+      seCumple: ({ trozos, sinOrdenar, ordenados }) => {
+        const huecos = trozos.filter(({ uso }) => uso.tipo === 'hueco').map(({ en }) => en);
+        const apuntados = [...sinOrdenar, ...ordenados].sort((uno, otro) => uno - otro);
+        return apuntados.length === huecos.length && apuntados.every((en, lugar) => en === huecos[lugar]);
+      },
+    },
     {
       nombre: 'los trozos van pegados desde el principio del montón, y el superior llega hasta el final',
       seCumple: (estado) =>

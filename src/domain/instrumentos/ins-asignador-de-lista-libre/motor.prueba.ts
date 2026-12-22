@@ -25,14 +25,25 @@ function terminar(estado: Estado): Estado {
 const con = (politica: Politica, terreno: number, escrito: string, funde = true): Estado =>
   terminar(motor.iniciar({ ...sinPrograma(politica, terreno, funde), programa: programa(escrito) }));
 
+/** Los pasos que guardó la evidencia de un ejemplo de este capítulo. */
+function pasosDe(ejemplo: string): readonly Record<'id' | 'salida' | 'errores', string>[] {
+  const leido: unknown = JSON.parse(
+    readFileSync(
+      new URL(`../../../../ejemplos/asignador-por-dentro/${ejemplo}/resultados.json`, import.meta.url),
+      'utf8',
+    ),
+  );
+  const pasos = typeof leido === 'object' && leido !== null && 'pasos' in leido ? leido.pasos : null;
+  if (!Array.isArray(pasos)) throw new Error(`«${ejemplo}» no tiene pasos`);
+  return pasos.map((paso: unknown) => {
+    const { id, salida, errores } = Object.fromEntries(Object.entries(paso ?? {}));
+    return { id: String(id), salida: String(salida), errores: String(errores) };
+  });
+}
+
 /** Lo que guardó la evidencia al ejecutar el programa en C. */
 function salidaDeC(ejemplo: string, paso: string): string {
-  const texto = readFileSync(
-    new URL(`../../../../ejemplos/asignador-por-dentro/${ejemplo}/resultados.json`, import.meta.url),
-    'utf8',
-  );
-  const { pasos }: { pasos: readonly { id: string; salida: string }[] } = JSON.parse(texto);
-  const encontrado = pasos.find(({ id }) => id === paso);
+  const encontrado = pasosDe(ejemplo).find(({ id }) => id === paso);
   if (encontrado === undefined) throw new Error(`No hay ningún paso «${paso}»`);
   return encontrado.salida;
 }

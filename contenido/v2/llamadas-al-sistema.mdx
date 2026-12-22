@@ -223,7 +223,7 @@ El procesador solo sabe que la excepción es la 0. Que eso se convierta en una <
 | 3 | Punto de parada | `int3` | `SIGTRAP`, que atiende el depurador si lo hay |
 | 6 | Instrucción que no existe | `ud2` | `SIGILL` |
 | 13 | Protección general | `hlt` en modo usuario | `SIGSEGV`, sin dirección |
-| 14 | Fallo de página | Leer la dirección 0 | `SIGSEGV`, con la dirección, si no tiene arreglo |
+| 14 | Fallo de página | Leer la dirección 0 | Nada si tiene arreglo. Si no, casi siempre `SIGSEGV`, con la dirección |
 
 </Comparativa>
 

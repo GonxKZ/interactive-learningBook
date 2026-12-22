@@ -1,7 +1,7 @@
 /**
  * Una tabla del libro, por dentro. Lo impreso está en el capítulo, como siempre. Aquí está lo que se lee al
- * tocar una fila o una celda: por qué dice lo que dice, cuándo pasa, con qué se relaciona y en qué casos
- * cambia.
+ * tocar cada celda: por qué dice lo que dice, cuándo pasa, con qué se relaciona y en qué casos cambia. El
+ * papel de la primera es el de la fila, y cada una de las demás tiene el suyo.
  *
  * Las dos partes se casan por el texto impreso: una fila por el de su primera celda y una celda por el de la
  * cabecera de su columna. Si alguien corrige la tabla y no su explicación, la construcción se detiene.
@@ -31,15 +31,15 @@ export interface RelacionDeTabla {
 }
 
 export interface Explicacion {
-  /** Qué lo provoca o de dónde sale el valor. */
+  /** Qué es, qué lo provoca o de dónde sale el valor. Lo demás, solo si añade algo. */
   readonly causa: string;
-  readonly cuando: string;
+  readonly cuando?: string;
   /** Lo que ocurre a partir de ahí, en orden, si es que ocurre algo. */
   readonly despues?: readonly [string, ...string[]];
   readonly sinEllo?: string;
-  readonly casos: readonly [CasoDeTabla, ...CasoDeTabla[]];
-  readonly relaciones: readonly [RelacionDeTabla, ...RelacionDeTabla[]];
-  readonly citas: readonly Cita[];
+  readonly casos?: readonly [CasoDeTabla, ...CasoDeTabla[]];
+  readonly relaciones?: readonly [RelacionDeTabla, ...RelacionDeTabla[]];
+  readonly citas?: readonly Cita[];
 }
 
 export interface CeldaExplicada extends Explicacion {
@@ -53,8 +53,8 @@ export interface FilaExplicada extends Explicacion {
   readonly rotulo: string;
   /** Cómo se llama en los papeles, si lo impreso no basta: «Excepción 0, división imposible» por «0». */
   readonly nombre?: string;
-  /** Las celdas que tienen algo propio que contar. */
-  readonly celdas?: readonly CeldaExplicada[];
+  /** Las demás celdas de la fila, todas. */
+  readonly celdas: readonly CeldaExplicada[];
 }
 
 export interface TablaExplicada {
@@ -91,7 +91,7 @@ export interface Papel {
 export const papelesDe = ({ filas }: TablaExplicada): readonly Papel[] =>
   filas.flatMap((fila) => [
     { clave: fila.id, fila, celda: null },
-    ...(fila.celdas ?? []).map((celda) => ({ clave: claveDeCelda(fila, celda), fila, celda })),
+    ...fila.celdas.map((celda) => ({ clave: claveDeCelda(fila, celda), fila, celda })),
   ]);
 
 /** El título de un papel, con el marcado de los datos. */
@@ -117,6 +117,22 @@ export function defectosDeTabla(tabla: TablaExplicada, impresa: TablaImpresa): r
     ...explicadas
       .filter((rotulo) => !impresa.rotulos.includes(rotulo))
       .map((rotulo) => `se explica la fila «${rotulo}», que no está impresa`),
+    ...tabla.filas.flatMap((fila) => {
+      const suyas = fila.celdas.map(({ columna }) => comoSeLee(columna));
+      return impresa.cabeceras
+        .slice(1)
+        .filter((columna) => !suyas.includes(columna))
+        .map((columna) => `la fila «${comoSeLee(fila.rotulo)}» no explica la columna «${columna}»`);
+    }),
+    ...tabla.filas.flatMap((fila) => {
+      const suyos = [fila, ...fila.celdas];
+      return [
+        ...(suyos.some(({ casos }) => casos !== undefined) ? [] : [`«${fila.id}» no cuenta ningún caso`]),
+        ...(suyos.some(({ relaciones }) => relaciones !== undefined)
+          ? []
+          : [`«${fila.id}» no se relaciona con nada`]),
+      ];
+    }),
     ...papeles.flatMap(({ fila, celda }) => {
       if (celda === null) return [];
       const columna = comoSeLee(celda.columna);
@@ -125,7 +141,7 @@ export function defectosDeTabla(tabla: TablaExplicada, impresa: TablaImpresa): r
         : [`la fila «${comoSeLee(fila.rotulo)}» explica la columna «${columna}», que no está impresa`];
     }),
     ...papeles.flatMap(({ clave, fila, celda }) =>
-      (celda ?? fila).relaciones
+      ((celda ?? fila).relaciones ?? [])
         .filter(({ con }) => con === clave || !claves.includes(con))
         .map(({ con }) =>
           con === clave

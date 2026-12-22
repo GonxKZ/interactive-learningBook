@@ -14,16 +14,11 @@ const fila = (
   id: string,
   rotulo: string,
   con: string,
-  celdas?: readonly CeldaExplicada[],
-): FilaExplicada => ({
-  id,
-  rotulo,
-  ...explicacion(con),
-  ...(celdas === undefined ? {} : { celdas }),
-});
+  celdas: readonly CeldaExplicada[] = [{ columna: 'Cuándo', causa: 'Porque toca.' }],
+): FilaExplicada => ({ id, rotulo, ...explicacion(con), celdas });
 
 const impresa: TablaImpresa = {
-  cabeceras: ['Lenguaje', 'Quién lo decide', 'Cuándo'],
+  cabeceras: ['Lenguaje', 'Cuándo'],
   rotulos: ['C, con free', 'Java'],
 };
 const buena: TablaExplicada = {
@@ -47,8 +42,11 @@ describe('comoSeLee', () => {
 
 describe('papelesDe', () => {
   it('da cada fila y después sus celdas, con la clave que usan las relaciones', () => {
-    expect(papelesDe(buena).map(({ clave }) => clave)).toEqual(['c', 'c/Cuándo', 'java']);
-    expect(papelesDe(buena).map(({ celda: suya }) => suya?.columna ?? null)).toEqual([null, 'Cuándo', null]);
+    expect(papelesDe(buena).map(({ clave }) => clave)).toEqual(['c', 'c/Cuándo', 'java', 'java/Cuándo']);
+    expect(papelesDe(buena).map(({ celda: suya }) => suya?.columna ?? null)).toEqual([
+      ...[null, 'Cuándo'],
+      ...[null, 'Cuándo'],
+    ]);
   });
 
   it('la clave de una celda lleva su cabecera sin marcas', () => {
@@ -87,7 +85,11 @@ describe('defectosDeTabla', () => {
   it('una columna que no está impresa, o la primera, que ya es la fila', () => {
     expect(
       defectos(
-        fila('c', 'C, con `free`', 'java', [celda('Dónde', 'java'), celda('Lenguaje', 'java')]),
+        fila('c', 'C, con `free`', 'java', [
+          celda('Cuándo', 'java'),
+          celda('Dónde', 'java'),
+          celda('Lenguaje', 'java'),
+        ]),
         fila('java', 'Java', 'c'),
       ),
     ).toEqual([
@@ -96,9 +98,34 @@ describe('defectosDeTabla', () => {
     ]);
   });
 
+  it('una celda impresa que nadie explica', () => {
+    expect(defectos(fila('c', 'C, con `free`', 'java', []), fila('java', 'Java', 'c'))).toEqual([
+      'la fila «C, con free» no explica la columna «Cuándo»',
+    ]);
+  });
+
+  it('una fila sin ningún caso o que no se relaciona con nada, contando sus celdas', () => {
+    const pelada = { id: 'java', rotulo: 'Java', causa: 'Porque sí.' };
+    const casos = explicacion('c').casos;
+    const conFila = (java: FilaExplicada): readonly string[] =>
+      defectos(fila('c', 'C, con `free`', 'java'), java);
+    expect(conFila({ ...pelada, celdas: [{ columna: 'Cuándo', causa: 'Ya.' }] })).toEqual([
+      '«java» no cuenta ningún caso',
+      '«java» no se relaciona con nada',
+    ]);
+    expect(conFila({ ...pelada, celdas: [celda('Cuándo', 'c')] })).toEqual([]);
+    expect(
+      conFila({
+        ...pelada,
+        ...(casos === undefined ? {} : { casos }),
+        celdas: [{ columna: 'Cuándo', causa: 'Ya.' }],
+      }),
+    ).toEqual(['«java» no se relaciona con nada']);
+  });
+
   it('una relación con algo que no se explica o consigo misma', () => {
-    expect(defectos(fila('c', 'C, con `free`', 'java/Cuándo'), fila('java', 'Java', 'java'))).toEqual([
-      '«c» se relaciona con «java/Cuándo», que no se explica',
+    expect(defectos(fila('c', 'C, con `free`', 'java/Dónde'), fila('java', 'Java', 'java'))).toEqual([
+      '«c» se relaciona con «java/Dónde», que no se explica',
       '«java» se relaciona consigo misma',
     ]);
   });
@@ -118,6 +145,7 @@ describe('defectosDeTabla', () => {
       ),
     ).toEqual([
       '«c» está explicada dos veces',
+      '«c/Cuándo» está explicada dos veces',
       ...Array.from({ length: 3 }, () => '«c» se relaciona con «java», que no se explica'),
     ]);
   });

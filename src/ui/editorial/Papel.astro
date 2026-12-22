@@ -1,7 +1,7 @@
 ---
 /**
- * El papel que sale al tocar una fila o una celda: por qué dice lo que dice, cuándo pasa, qué viene después,
- * qué pasaría sin ello, los casos en los que cambia y con qué se relaciona. Está ya en la página, así que se
+ * El papel que sale al tocar una celda: por qué dice lo que dice y, si hay algo que contar, cuándo pasa, qué
+ * viene después, qué pasaría sin ello, los casos en los que cambia y con qué se relaciona. Está ya en la página, así que se
  * abre sin red y se imprime debajo de la tabla.
  */
 import { nombreDePapel } from '#dominio/explicaciones/tabla.ts';
@@ -23,11 +23,12 @@ const explicacion = celda ?? fila;
 const nombrar = nombrador(alcanceObligatorio(Astro.locals, 'Papel').libro);
 const id = ids.get(papel.clave) ?? papel.clave;
 // Una relación con algo que no existe ya ha detenido la construcción en `comprobarExplicacion`.
-const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque }) =>
+const relaciones = (explicacion.relaciones ?? []).flatMap(({ con, explicacion: porque }) =>
   papeles
     .filter(({ clave }) => clave === con)
     .map((otro) => ({ id: ids.get(con) ?? con, nombre: nombreDePapel(otro), porque })),
 );
+const { casos = [], citas = [] } = explicacion;
 ---
 
 <div
@@ -45,10 +46,12 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
   <p>
     <Marcado texto={explicacion.causa} nombrar={nombrar} abre />
   </p>
-  <p>
-    <b>Cuándo pasa.</b>
-    <Marcado texto={explicacion.cuando} nombrar={nombrar} abre />
-  </p>
+  {explicacion.cuando !== undefined && (
+    <p>
+      <b>Cuándo pasa.</b>
+      <Marcado texto={explicacion.cuando} nombrar={nombrar} abre />
+    </p>
+  )}
   {explicacion.despues !== undefined && (
     <>
       <p class="ed-papel-entrada">
@@ -69,34 +72,42 @@ const relaciones = explicacion.relaciones.flatMap(({ con, explicacion: porque })
       <Marcado texto={explicacion.sinEllo} nombrar={nombrar} abre />
     </p>
   )}
-  <p class="ed-papel-entrada">
-    <b>Los casos.</b>
-  </p>
-  <dl class="ed-papel-casos">
-    {explicacion.casos.map(({ cuando, pasa, visto }) => (
-      <div>
-        <dt>
-          <Marcado texto={cuando} nombrar={nombrar} abre />
-        </dt>
-        <dd>
-          <Marcado texto={pasa} nombrar={nombrar} abre />
-          {visto !== null && <code class="ed-papel-visto">{visto.linea.trim()}</code>}
-        </dd>
-      </div>
-    ))}
-  </dl>
-  <p class="ed-papel-entrada">
-    <b>Con qué se relaciona.</b>
-  </p>
-  <ul>
-    {relaciones.map((relacion) => (
-      <li>
-        <button type="button" class="ed-papel-enlace" popovertarget={relacion.id}>
-          <Marcado texto={`${relacion.nombre}.`} nombrar={nombrar} />
-        </button>
-        <Marcado texto={relacion.porque} nombrar={nombrar} abre />
-      </li>
-    ))}
-  </ul>
-  <Fuentes citas={explicacion.citas} rotulo={explicacion.citas.length === 1 ? 'Fuente' : 'Fuentes'} />
+  {casos.length > 0 && (
+    <>
+      <p class="ed-papel-entrada">
+        <b>{casos.length === 1 ? 'Un caso.' : 'Los casos.'}</b>
+      </p>
+      <dl class="ed-papel-casos">
+        {casos.map(({ cuando, pasa, visto }) => (
+          <div>
+            <dt>
+              <Marcado texto={cuando} nombrar={nombrar} abre />
+            </dt>
+            <dd>
+              <Marcado texto={pasa} nombrar={nombrar} abre />
+              {visto !== null && <code class="ed-papel-visto">{visto.linea.trim()}</code>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )}
+  {relaciones.length > 0 && (
+    <>
+      <p class="ed-papel-entrada">
+        <b>Con qué se relaciona.</b>
+      </p>
+      <ul>
+        {relaciones.map((relacion) => (
+          <li>
+            <button type="button" class="ed-papel-enlace" popovertarget={relacion.id}>
+              <Marcado texto={`${relacion.nombre}.`} nombrar={nombrar} />
+            </button>
+            <Marcado texto={relacion.porque} nombrar={nombrar} abre />
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  <Fuentes citas={citas} rotulo={citas.length === 1 ? 'Fuente' : 'Fuentes'} />
 </div>

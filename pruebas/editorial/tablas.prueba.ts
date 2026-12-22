@@ -27,6 +27,17 @@ async function cargar(archivo: string): Promise<TablaExplicada> {
 const explicaciones = (tabla: TablaExplicada): readonly Explicacion[] =>
   papelesDe(tabla).map(({ fila, celda }) => celda ?? fila);
 
+const MAS_LARGO = 1100;
+
+/** Lo que se lee en un papel, sin el título ni las fuentes. */
+const letrasDe = ({ causa, cuando, despues, sinEllo, casos, relaciones }: Explicacion): number =>
+  [
+    ...[causa, cuando ?? '', sinEllo ?? ''],
+    ...(despues ?? []),
+    ...(casos ?? []).flatMap((caso) => [caso.cuando, caso.pasa, caso.visto?.linea ?? '']),
+    ...(relaciones ?? []).map(({ explicacion }) => explicacion),
+  ].join('').length;
+
 /** Lo que escribió un ejemplo, línea por línea. */
 function lineasDe(ejemplo: string): readonly string[] {
   const guardado: unknown = JSON.parse(leer(`ejemplos/${ejemplo}/resultados.json`));
@@ -49,19 +60,29 @@ describe.each(readdirSync(`${raiz}contenido/tablas`))('%s', (archivo) => {
   });
 
   it('cada línea que se dice haber visto está entera en la salida de su programa', async () => {
-    for (const { visto } of explicaciones(await cargar(archivo)).flatMap(({ casos }) => casos)) {
+    for (const { visto } of explicaciones(await cargar(archivo)).flatMap(({ casos }) => casos ?? [])) {
       if (visto !== null) expect(lineasDe(visto.ejemplo)).toContain(visto.linea);
     }
   });
 
-  it('cada fila tiene un caso ejecutado o una obra que lo respalda', async () => {
-    for (const fila of (await cargar(archivo)).filas) {
-      expect(fila.citas.length + fila.casos.filter(({ visto }) => visto !== null).length).toBeGreaterThan(0);
-    }
+  it('lo que no se ha ejecutado lo respalda una obra, o el texto dice que no se ha ejecutado', async () => {
+    const enElAire = explicaciones(await cargar(archivo))
+      .filter(({ citas }) => (citas ?? []).length === 0)
+      .flatMap(({ casos }) => casos ?? [])
+      .filter(({ visto, pasa }) => visto === null && !pasa.includes('ejecutado'));
+    expect(enElAire).toEqual([]);
+  });
+
+  // Un papel más largo no cabe junto a su fila en una pantalla de 900 px de alto, y tapa media tabla.
+  it(`ningún papel pasa de ${MAS_LARGO} caracteres`, async () => {
+    const largos = papelesDe(await cargar(archivo))
+      .map(({ clave, fila, celda }) => ({ clave, letras: letrasDe(celda ?? fila) }))
+      .filter(({ letras }) => letras > MAS_LARGO);
+    expect(largos).toEqual([]);
   });
 
   it('solo cita obras de la biblioteca', async () => {
-    const citas = explicaciones(await cargar(archivo)).flatMap((explicacion) => explicacion.citas);
+    const citas = explicaciones(await cargar(archivo)).flatMap(({ citas: suyas }) => suyas ?? []);
     expect(citas.filter(({ recurso }) => !recursos.has(recurso))).toEqual([]);
   });
 });

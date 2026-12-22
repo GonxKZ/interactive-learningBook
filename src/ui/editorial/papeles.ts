@@ -56,7 +56,7 @@ export function idsDePapeles(
   return new Map(
     tabla.filas.flatMap((fila) => [
       [fila.id, idDePapel(tabla, fila, 0)] as const,
-      ...(fila.celdas ?? []).map(
+      ...fila.celdas.map(
         (celda) =>
           [
             claveDeCelda(fila, celda),
@@ -78,7 +78,7 @@ function conBoton(dentro: string, papel: string): string {
     : `${abre}>${dentro.trim()}</button>`;
 }
 
-/** Pone un botón en la primera celda de cada fila y en las que tienen su propia explicación. */
+/** Pone un botón en cada celda explicada. La primera de una fila abre el papel de la fila. */
 export function ponerBotones(html: string, tabla: TablaExplicada): string {
   const impresa = leerTabla(html);
   const ids = new Set(idsDePapeles(tabla, impresa).values());

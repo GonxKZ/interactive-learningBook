@@ -352,7 +352,7 @@ describe('<Comparativa>', () => {
         { cuando: 'Un caso', pasa: 'Lo mismo.', visto: { ejemplo: 'ambito-y-vida/x', linea: ' sale 1 ' } },
       ],
       relaciones: [{ con, explicacion: 'Van juntas.' }],
-      citas: [],
+      celdas: [{ columna: 'Quién', causa: 'Porque le toca.' }],
     });
     const tocable: TablaExplicada = {
       id: 'tab-x',
@@ -378,22 +378,30 @@ describe('<Comparativa>', () => {
       expect(alcance.informe()).toBeNull();
       expect(html).toContain('<button type="button" class="ed-toca" popovertarget="tab-x--c">C</button>');
       expect([...html.matchAll(/<div popover[^>]* id="([^"]+)"/gu)].map(([, id]) => id)).toEqual([
-        'tab-x--c',
-        'tab-x--java',
+        ...['tab-x--c', 'tab-x--c--1'],
+        ...['tab-x--java', 'tab-x--java--1'],
       ]);
       expect(html.indexOf('</table>')).toBeLessThan(html.indexOf('<div popover'));
     });
 
-    it('el papel de una fila no se hace pasar por el de una celda', async () => {
+    it('solo el papel de una celda dice que lo es', async () => {
       const { html } = await conPapeles(impresa);
-      expect(html).not.toContain('data-de-celda');
+      const deCelda = [...html.matchAll(/<div popover[^>]*>/gu)].map(([papel]) =>
+        papel.includes('data-de-celda'),
+      );
+      expect(deCelda).toEqual([false, true, false, true]);
+    });
+
+    it('un papel que solo tiene la causa no enseña títulos vacíos', async () => {
+      const { html } = await conPapeles(impresa);
+      expect(leido(html.slice(html.lastIndexOf('<div popover'))).trim()).toBe('Java: Quién Porque le toca.');
     });
 
     it('el papel cuenta la causa, el momento, lo que sigue, los casos y las relaciones, sin espacios de más', async () => {
       const { html } = await conPapeles(impresa);
-      const papel = leido(html.slice(html.indexOf('<div popover'), html.lastIndexOf('<div popover')));
+      const papel = leido(html.slice(html.indexOf('<div popover'), html.indexOf('id="tab-x--c--1"')));
       expect(papel.trim()).toBe(
-        'C Por el reloj. Cuándo pasa. Siempre. Qué pasa después. Primero. Luego. Sin ello. Nada. Los casos. Un caso Lo mismo. sale 1 Con qué se relaciona. Java. Van juntas.',
+        'C Por el reloj. Cuándo pasa. Siempre. Qué pasa después. Primero. Luego. Sin ello. Nada. Un caso. Un caso Lo mismo. sale 1 Con qué se relaciona. Java. Van juntas.',
       );
       expect(html).toContain('<button type="button" class="ed-papel-enlace" popovertarget="tab-x--java">');
     });

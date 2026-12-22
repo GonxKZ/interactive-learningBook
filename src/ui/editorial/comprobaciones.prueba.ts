@@ -359,6 +359,7 @@ describe('<Comparativa id>', () => {
     casos: [{ cuando: 'Siempre', pasa: 'Lo mismo.', visto: null }],
     relaciones: [{ con, explicacion: 'Van juntas.' }],
     citas: [{ recurso, lugar: 'cap. 1' }],
+    celdas: [{ columna: 'Quién', causa: 'Porque le toca.' }],
   });
 
   it('si casa con lo impreso, no dice nada y la página lleva las obras que cita', () => {

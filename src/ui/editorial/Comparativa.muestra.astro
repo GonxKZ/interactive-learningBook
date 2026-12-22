@@ -29,7 +29,12 @@ const memoria: TablaExplicada = {
         { con: 'dinamica', explicacion: 'Allí no hay ninguna llave que marque el final.' },
         { con: 'dinamica/Cuándo acaba', explicacion: 'Aquí lo decide el texto del programa.' },
       ],
-      citas: [],
+      celdas: [
+        {
+          columna: 'Cuándo acaba',
+          causa: 'La llave está escrita en el programa, así que el momento se conoce antes de ejecutarlo.',
+        },
+      ],
     },
     {
       id: 'dinamica',
@@ -42,7 +47,6 @@ const memoria: TablaExplicada = {
         { cuando: 'No se llama nunca', pasa: 'Dura hasta que acaba el programa.', visto: null },
       ],
       relaciones: [{ con: 'automatica', explicacion: 'Su final está escrito en el código.' }],
-      citas: [],
       celdas: [
         {
           columna: 'Cuándo acaba',
@@ -50,7 +54,6 @@ const memoria: TablaExplicada = {
           cuando: 'Lo elige quien escribe el programa.',
           casos: [{ cuando: 'El puntero se pierde', pasa: 'Ya no se puede liberar.', visto: null }],
           relaciones: [{ con: 'automatica', explicacion: 'La otra se acuerda sola.' }],
-          citas: [],
         },
       ],
     },

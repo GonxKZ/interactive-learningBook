@@ -12,7 +12,7 @@ const explicacion = (con: string): Explicacion => ({
 const tabla: TablaExplicada = {
   id: 'tab-quien',
   filas: [
-    { id: 'c', rotulo: 'C, con `free`', ...explicacion('java') },
+    { id: 'c', rotulo: 'C, con `free`', ...explicacion('java'), celdas: [] },
     { id: 'java', rotulo: 'Java', ...explicacion('c'), celdas: [{ columna: 'Cuándo', ...explicacion('c') }] },
   ],
 };

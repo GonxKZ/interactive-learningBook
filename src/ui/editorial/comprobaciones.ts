@@ -448,7 +448,7 @@ export function comprobarExplicacion(
     anotar('id', id, defecto, `Se esperaba que contenido/tablas/${id}.ts dijera lo mismo que la tabla.`);
   }
   for (const { fila, celda } of papelesDe(tabla)) {
-    for (const { recurso, lugar } of (celda ?? fila).citas) citarObra(alcance, recurso, lugar);
+    for (const { recurso, lugar } of (celda ?? fila).citas ?? []) citarObra(alcance, recurso, lugar);
   }
   return tabla;
 }

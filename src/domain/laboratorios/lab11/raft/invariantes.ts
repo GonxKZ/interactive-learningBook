@@ -53,7 +53,7 @@ const SOSTIENE: Readonly<Record<Regla, readonly string[]>> = {
 };
 
 /** Volver con el disco vacío es como no haber guardado nada, ni el voto ni el registro. */
-const faltan = ({ escena, discosVacios }: EstadoDeRaft): readonly Regla[] =>
+export const faltan = ({ escena, discosVacios }: EstadoDeRaft): readonly Regla[] =>
   discosVacios === 0 ? escena.quitadas : [...escena.quitadas, 'guardar-el-voto', 'guardar-el-registro'];
 
 const vigilar = (nombre: string, seCumple: (estado: EstadoDeRaft) => boolean): Invariante<EstadoDeRaft> => ({

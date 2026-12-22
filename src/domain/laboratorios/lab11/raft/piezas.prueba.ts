@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { enRenglones } from '../_pruebas/pieza.ts';
-import { deTres, hacer, lider, seguidor, seguirHasta } from './_pruebas/apoyo.ts';
+import { configuracion, contado, deTres, el, hacer, lider, seguidor, seguirHasta } from './_pruebas/apoyo.ts';
 import type { AccionDeRaft } from './acciones.ts';
+import { comienzoSin } from './escenarios.ts';
 import { iniciar } from './estado.ts';
-import type { EstadoDeRaft } from './estado.ts';
+import type { ConfiguracionDeRaft, EstadoDeRaft } from './estado.ts';
 import { motorDeRaft } from './motor.ts';
-import type { Carga } from './reglas.ts';
+import type { Carga, Regla } from './reglas.ts';
 
 const seguir: AccionDeRaft = { tipo: 'seguir' };
 
@@ -120,7 +121,7 @@ describe('un servidor', () => {
       "s2, dentro de nada
       norma | raft | server | eleccion-de-lider
       S2: candidato, mandato 2
-      Ha pedido el voto a los demás y espera a tener la mayoría.
+      Ha pedido el voto a los demás y espera a tener los que hacen falta.
       # Votos: 1 de 2 |  | norma
       + s2-disco
       + s2-letrero
@@ -128,6 +129,11 @@ describe('un servidor', () => {
       -> espera s1: Todavía no tiene su voto.
       -> espera s3: Todavía no tiene su voto."
     `);
+  });
+
+  it('con todos los plazos iguales no hay sorteo', () => {
+    const iguales = iniciar(deTres({ plazo: { minimo: 150, maximo: 150 } }));
+    expect(ver(iguales, 's2-plazo')).toContain('Cada vez que empieza de nuevo dura lo mismo: 150 ms.');
   });
 
   it('apagado', () => {
@@ -230,6 +236,88 @@ describe('su disco', () => {
   });
 });
 
+describe('con reglas quitadas', () => {
+  const sin = (...quitadas: readonly Regla[]): EstadoDeRaft => iniciar(deTres({ quitadas }));
+
+  it('el disco solo promete lo que se guarda', () => {
+    const guarda = (...quitadas: readonly Regla[]): string =>
+      motorDeRaft.examinar(sin(...quitadas), 's1-disco')?.explicacion ?? '';
+    expect([
+      guarda('guardar-el-voto'),
+      guarda('guardar-el-registro'),
+      guarda('guardar-el-voto', 'guardar-el-registro'),
+    ]).toMatchInlineSnapshot(`
+      [
+        "Aquí escribe el registro antes de contestar a nadie. Falta la regla de guardar el mandato y el voto, y si se apaga los olvida.",
+        "Aquí escribe el mandato y su voto antes de contestar a nadie. Falta la regla de guardar el registro, y si se apaga lo olvida.",
+        "Tendría que escribir aquí el mandato, su voto y el registro antes de contestar a nadie. Faltan esas reglas, y si se apaga lo olvida todo.",
+      ]
+    `);
+  });
+
+  it('sin la regla de un voto por mandato, el voto no ata', () => {
+    expect(ver(sin('un-voto-por-mandato'), 's1-voto')).toContain(
+      'Falta la regla de votar una sola vez, así que todavía puede votar a otro.',
+    );
+  });
+
+  it('sin esperar a la mayoría, se dice con cuántos votos gana', () => {
+    const cinco = iniciar(configuracion({ quitadas: ['esperar-a-la-mayoria'] }));
+    const { estado } = hacer(cinco, { tipo: 'adelantar', servidor: 's2' });
+    expect(ver(estado, 's2')).toContain('# Votos: 1 de 2 |');
+    const conTodas = hacer(configuracion(), { tipo: 'adelantar', servidor: 's2' }).estado;
+    expect(ver(conTodas, 's2')).toContain('# Votos: 1 de 3 |');
+  });
+});
+
+describe('una entrada', () => {
+  const porRondas = (cambios: Partial<ConfiguracionDeRaft>): EstadoDeRaft =>
+    iniciar(deTres({ grano: 'ronda', ...cambios }));
+
+  it('de otro mandato no se confirma aunque la tenga la mayoría', () => {
+    const heredada = {
+      servidores: [lider('s1', 3, [1, 2]), seguidor('s2', 3, [1, 2]), seguidor('s3', 3, [1])],
+    };
+    const dice = 'La tiene la mayoría, pero es de un mandato anterior. S1 no puede darla por confirmada';
+    expect(ver(porRondas(heredada), 's2-entrada-2')).toContain(dice);
+    expect(ver(porRondas(heredada), 's1-entrada-2')).toContain(dice);
+    const sinRegla = porRondas({ ...heredada, quitadas: ['contar-solo-lo-de-su-mandato'] });
+    expect(ver(sinRegla, 's2-entrada-2')).toContain('No sabe si está confirmada');
+    const sola = porRondas({
+      servidores: [lider('s1', 3, [1, 2]), seguidor('s2', 3, [1]), seguidor('s3', 3, [1])],
+    });
+    expect(ver(sola, 's1-entrada-2')).toContain('No sabe si está confirmada');
+    const { estado: confirmada } = hacer(
+      porRondas(heredada),
+      { tipo: 'pedir', servidor: 's1' },
+      { tipo: 'copiar', de: 's1', a: 's2' },
+    );
+    expect(ver(confirmada, 's2-entrada-2')).toContain('No sabe si está confirmada');
+  });
+
+  it('escrita encima de otra que ya había aplicado', () => {
+    const { estado } = hacer(
+      comienzoSin(['votar-al-que-esta-al-dia']),
+      { tipo: 'pedir', servidor: 's3' },
+      { tipo: 'copiar', de: 's3', a: 's1' },
+      { tipo: 'convocar', servidor: 's2', alcanza: ['s1'] },
+      { tipo: 'pedir', servidor: 's2' },
+      { tipo: 'copiar', de: 's2', a: 's3' },
+    );
+    expect(ver(estado, 's3-entrada-1')).toContain(
+      'S3 ya había aplicado B en esta posición cuando le hicieron escribir C encima. Lo aplicado no se deshace, y su letrero sigue diciendo B.',
+    );
+    expect(ver(estado, 'cliente')).toMatchInlineSnapshot(`
+      "cliente, dentro de nada
+      norma | raft | clients | sin término
+      Los clientes: 3 órdenes, 2 contestadas
+      Les han dicho que B y C están confirmadas. En la posición 1 se han aplicado B y C, y solo puede quedar una."
+    `);
+    const { estado: borrada } = hacer(estado, { tipo: 'copiar', de: 's2', a: 's1' });
+    expect(ver(borrada, 'cliente')).toContain('De B ya no queda nada en ningún registro.');
+  });
+});
+
 describe('lo que el líder sabe de los demás', () => {
   it('antes y después de su primera respuesta', () => {
     const hecho = seguirHasta(reposo, ({ estado }) =>
@@ -240,17 +328,59 @@ describe('lo que el líder sabe de los demás', () => {
     expect(ver(reposo, 's1-cuenta-s2')).toMatchInlineSnapshot(`
       "s1-cuenta-s2, dentro de s1
       norma | raft | nextIndex, matchIndex | sin término
-      Lo que S1 sabe de S2: iguales hasta la 0, probará con la 2
-      Si S2 rechaza lo que le manda, probará con una posición menos.
+      Lo que S1 tiene apuntado de S2: nada confirmado, le mandará desde la 2
+      S2 todavía no le ha confirmado nada. Si rechaza lo que le manda, S1 probará con una posición menos.
       -> controla s2: Decide qué le manda S1 la próxima vez."
     `);
     expect(ver(hecho, 's1-cuenta-s2')).toMatchInlineSnapshot(`
       "s1-cuenta-s2, dentro de s1
       norma | raft | nextIndex, matchIndex | sin término
-      Lo que S1 sabe de S2: iguales hasta la 1, probará con la 2
-      S2 tiene todo el registro de S1.
+      Lo que S1 tiene apuntado de S2: iguales hasta la 1, le mandará desde la 2
+      S2 le ha confirmado que tiene todo el registro de S1.
       -> controla s2: Decide qué le manda S1 la próxima vez."
     `);
+  });
+});
+
+describe('lo que el líder cree y ya no es verdad', () => {
+  it('a quien vuelve con el disco vacío no le vuelve a mandar lo que ya le confirmó', () => {
+    const { estado } = hacer(deTres({ grano: 'mensaje' }), { tipo: 'pedir', servidor: 's1' });
+    const { estado: vacio } = hacer(
+      estado,
+      { tipo: 'entregar', mensaje: 's1-s2-1' },
+      { tipo: 'entregar', mensaje: 's2-s1-1' },
+      { tipo: 'reiniciar', servidor: 's2', disco: 'vacio' },
+    );
+    expect(ver(vacio, 's1-cuenta-s2')).toContain(
+      'S2 se lo confirmó, pero ya no lo tiene. S1 no puede saberlo, y mientras siga mandando no se lo volverá a mandar.',
+    );
+    expect(ver(vacio, 'cliente')).toContain(
+      'Les han dicho que A y B están confirmadas, y con todas las reglas y los discos en su sitio ya no se podrían perder.',
+    );
+    const rechaza = hacer(
+      vacio,
+      { tipo: 'adelantar', servidor: 's1' },
+      { tipo: 'entregar', mensaje: 's1-s2-2' },
+      { tipo: 'entregar', mensaje: 's2-s1-2' },
+    );
+    expect(contado(rechaza)).toBe(
+      'S1 no hace caso del rechazo de S2, que ya le había dicho que tenía lo mismo que él hasta la posición 2.',
+    );
+    // Con otro líder se empieza la cuenta de cero, y entonces sí lo recupera.
+    const { estado: otro } = hacer(
+      rechaza.estado,
+      { tipo: 'entregar', mensaje: 's1-s3-1' },
+      { tipo: 'adelantar', servidor: 's3' },
+      { tipo: 'entregar', mensaje: 's3-s2-1' },
+      { tipo: 'entregar', mensaje: 's2-s3-1' },
+      { tipo: 'adelantar', servidor: 's3' },
+      { tipo: 'entregar', mensaje: 's3-s2-2' },
+      { tipo: 'entregar', mensaje: 's2-s3-2' },
+      { tipo: 'entregar', mensaje: 's3-s2-3' },
+      { tipo: 'entregar', mensaje: 's2-s3-3' },
+      { tipo: 'entregar', mensaje: 's3-s2-4' },
+    );
+    expect(el(otro, 's2').registro).toEqual(el(otro, 's3').registro);
   });
 });
 
@@ -261,9 +391,9 @@ describe('los mensajes', () => {
       "mensaje-s1-s2-1, dentro de cable-s1-s2
       norma | raft | AppendEntries | sin término
       Mensaje 1 de S1 a S2: el latido, mandato 1
-      No lleva ninguna entrada: solo dice que el líder sigue ahí. Va detrás de la posición 1, que en el líder es del mandato 1.
+      No lleva ninguna entrada: es para que se sepa que el líder sigue ahí. Va detrás de la posición 1, que en el líder es del mandato 1. Dice que está confirmado hasta la posición 1.
       # Salió: 0 ms |  | ilustracion
-      # Llegará: 8 ms |  | ilustracion
+      # Tendría que llegar: 8 ms |  | ilustracion
       -> describe s1: Cuenta cómo estaba S1 cuando salió.
       -> apunta s2: Es su destino."
     `);
@@ -282,7 +412,7 @@ describe('los mensajes', () => {
       Mensaje 1 de S3 a S1: la respuesta, mandato 1
       Dice que los dos registros son iguales hasta la posición 1.
       # Salió: 0 ms |  | ilustracion
-      # Llegará: 6 ms |  | ilustracion
+      # Tendría que llegar: 6 ms |  | ilustracion
       -> describe s3: Cuenta cómo estaba S3 cuando salió.
       -> apunta s1: Es su destino."
     `);
@@ -306,7 +436,7 @@ describe('los mensajes', () => {
       Mensaje 1 de S2 a S1: la petición de voto, mandato 2
       Pide el voto para el mandato 2. Dice que su registro acaba en la posición 1, con una entrada del mandato 1.
       # Salió: 0 ms |  | ilustracion
-      # Llegará: 5 ms |  | ilustracion
+      # Tendría que llegar: 5 ms |  | ilustracion
       -> describe s2: Cuenta cómo estaba S2 cuando salió.
       -> apunta s1: Es su destino."
     `);
@@ -317,7 +447,7 @@ describe('los mensajes', () => {
       Mensaje 2 de S1 a S2: el voto, mandato 2
       Es un voto para el mandato 2.
       # Salió: 5 ms |  | ilustracion
-      # Llegará: 11 ms |  | ilustracion
+      # Tendría que llegar: 11 ms |  | ilustracion
       -> describe s1: Cuenta cómo estaba S1 cuando salió.
       -> apunta s2: Es su destino."
     `);
@@ -336,7 +466,7 @@ describe('los mensajes', () => {
       Mensaje 1 de S3 a S2: la negativa, mandato 2
       Es un no. Quien contesta va por el mandato 2.
       # Salió: 10 ms |  | ilustracion
-      # Llegará: 15 ms |  | ilustracion
+      # Tendría que llegar: 15 ms |  | ilustracion
       -> describe s3: Cuenta cómo estaba S3 cuando salió.
       -> apunta s2: Es su destino."
     `);
@@ -362,9 +492,9 @@ describe('los mensajes', () => {
       "mensaje-s1-s3-1, dentro de cable-s1-s3
       norma | raft | AppendEntries | sin término
       Mensaje 1 de S1 a S3: la entrada B, mandato 1
-      Lleva B. Va detrás de la posición 1, que en el líder es del mandato 1.
+      Lleva B. Va detrás de la posición 1, que en el líder es del mandato 1. Dice que está confirmado hasta la posición 1.
       # Salió: 0 ms |  | ilustracion
-      # Llegará: 9 ms |  | ilustracion
+      # Tendría que llegar: 9 ms |  | ilustracion
       -> describe s1: Cuenta cómo estaba S1 cuando salió.
       -> apunta s3: Es su destino."
     `);
@@ -375,9 +505,9 @@ describe('los mensajes', () => {
       "mensaje-s2-s1-1, dentro de cable-s1-s2
       norma | raft | AppendEntries reply | sin término
       Mensaje 1 de S2 a S1: el rechazo, mandato 1
-      Dice que no: va por el mandato 1 y no le casa la posición 1.
+      Es un no a lo que iba detrás de la posición 1. Quien contesta va por el mandato 1.
       # Salió: 8 ms |  | ilustracion
-      # Llegará: 13 ms |  | ilustracion
+      # Tendría que llegar: 13 ms |  | ilustracion
       -> describe s2: Cuenta cómo estaba S2 cuando salió.
       -> apunta s1: Es su destino."
     `);
@@ -403,13 +533,13 @@ describe('los clientes', () => {
     expect(ver(vacio, 'cliente')).toMatchInlineSnapshot(`
       "cliente, dentro de nada
       norma | raft | clients | sin término
-      Los clientes: 0 órdenes, 0 confirmadas
+      Los clientes: 0 órdenes, 0 contestadas
       Todavía no les han dicho que ninguna de sus órdenes esté confirmada."
     `);
     expect(ver(reposo, 'cliente')).toMatchInlineSnapshot(`
       "cliente, dentro de nada
       norma | raft | clients | sin término
-      Los clientes: 1 orden, 1 confirmada
+      Los clientes: 1 orden, 1 contestada
       Les han dicho que A está confirmada: pase lo que pase, ya no se puede perder."
     `);
     const { estado } = hacer(reposo, { tipo: 'pedir', servidor: 's1' });
@@ -417,8 +547,8 @@ describe('los clientes', () => {
     expect(ver(dos, 'cliente')).toMatchInlineSnapshot(`
       "cliente, dentro de nada
       norma | raft | clients | sin término
-      Los clientes: 2 órdenes, 2 confirmadas
-      Les han dicho que A y B están confirmadas: pase lo que pase, ya no se puede perder."
+      Los clientes: 2 órdenes, 2 contestadas
+      Les han dicho que A y B están confirmadas: pase lo que pase, ya no se pueden perder."
     `);
   });
 });

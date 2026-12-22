@@ -357,7 +357,9 @@ describe('unas entradas', () => {
     const candidato = servidor('s2', { mandato: 3, papel: 'candidato', votos: ['s2'], voto: 's2' });
     const { servidor: despues, deja } = atender(candidato, 's1', entradas(3, 0, 0), TRES);
     expect(despues).toMatchObject({ papel: 'seguidor', votos: [], voto: 's2', mandato: 3 });
-    expect(deja).toBeNull();
+    expect(deja).toBe('candidato');
+    const seguidor = servidor('s2', { mandato: 3 });
+    expect(atender(seguidor, 's1', entradas(3, 0, 0), TRES).deja).toBeNull();
   });
 
   it('aplica lo confirmado, pero nunca más allá de lo que trae el mensaje', () => {
@@ -452,9 +454,21 @@ describe('un acuse', () => {
       ...lider(TRES, 3, con(1, 2, 3)),
       cuentas: [{ id: 's2', siguiente: 4, coincide: 3 }],
     };
-    const { servidor: despues, envios } = atender(jefe, 's2', acuse(3, false, 2), TRES);
-    expect(despues).toBe(jefe);
-    expect(envios).toEqual([]);
+    for (const posicion of [1, 2, 3]) {
+      const { servidor: despues, envios, efecto } = atender(jefe, 's2', acuse(3, false, posicion), TRES);
+      expect(despues).toBe(jefe);
+      expect(envios).toEqual([]);
+      expect(efecto).toEqual({ tipo: 'desoye-el-rechazo', con: 's2', coincide: 3, siguiente: 4 });
+    }
+  });
+
+  it('ni le hace retroceder dos veces por lo mismo', () => {
+    const jefe = lider(TRES, 3, con(1, 2, 3));
+    const { servidor: despues } = atender(jefe, 's2', acuse(3, false, 3), TRES);
+    const otraVez = atender(despues, 's2', acuse(3, false, 3), TRES);
+    expect(otraVez.servidor).toBe(despues);
+    expect(otraVez.envios).toEqual([]);
+    expect(otraVez.efecto).toEqual({ tipo: 'desoye-el-rechazo', con: 's2', coincide: null, siguiente: 3 });
   });
 
   it('un acuse repetido o más corto no cambia la cuenta', () => {

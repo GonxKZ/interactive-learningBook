@@ -14,7 +14,7 @@ El carril mide lo que mide el búfer. Con 12 sitios se llena delante de quien le
 
 A la izquierda, una hilera de etiquetas con los nombres del programa (`mapa-x-5`). A la derecha, el casillero de los registros físicos (`fis-x-32`). De cada etiqueta sale un hilo hasta su casilla.
 
-Al renombrarse, una tira coge un hilo propio de cada registro que va a leer, y ese hilo ya no se mueve. Si escribe en `t0`, la etiqueta `t0` suelta su casilla y se engancha en una libre. En `el-mismo-nombre-dos-veces` se ve la etiqueta cambiar de sitio mientras la suma, que espera en la mesa, sigue atada a la casilla vieja. La casilla vieja no se vacía hasta que la instrucción que le quitó el nombre sale del carril: el hilo suelto queda enrollado en su hueco por si hay que volver atrás.
+Al renombrarse, una tira coge un hilo propio de cada registro que va a leer, y ese hilo ya no se mueve. Los hilos van por los pasillos que quedan entre las filas de casillas y entran en cada una por debajo. En línea recta tachan los números. Si escribe en `t0`, la etiqueta `t0` suelta su casilla y se engancha en una libre. En `el-mismo-nombre-dos-veces` se ve la etiqueta cambiar de sitio mientras la suma, que espera en la mesa, sigue atada a la casilla vieja. La casilla vieja no se vacía hasta que la instrucción que le quitó el nombre sale del carril: el hilo suelto queda enrollado en su hueco por si hay que volver atrás.
 
 Una casilla sin calcular está calada. Cuando llega el valor se rellena, con la única luz de la lámina, y la luz corre por los hilos hasta las tiras que la esperaban. La que ya tiene todos sus hilos encendidos se levanta un poco de la mesa: puede salir.
 
@@ -23,7 +23,7 @@ Una casilla sin calcular está calada. Cuando llega el valor se rellena, con la 
 Entre paréntesis, la pieza del motor.
 
 - **La entrada** (`frente`). Las tiras llegan por la derecha en fila, con un pliegue entre las que entran en el mismo ciclo. Si algo las detiene, lo que está lleno se marca y un hilo une los dos sitios.
-- **La mesa** (`estaciones`). Una tira por sitio. En «En orden», una regla cruza la mesa y solo puede salir la de delante.
+- **La mesa** (`estaciones`). Una tira por sitio, hasta diez. Un Zen 4 tiene muchos más, y uno debajo de otro se saldrían de la lámina. Entonces se ven las nueve más viejas y las demás quedan en un taco, debajo, con el número de las que hay y de las que caben. Al tocarlo se abre como una baraja. En «En orden», una regla cruza la mesa y solo puede salir la de delante.
 - **Las puertas** (`puerto-0`…). Una por puerto, con lo que sabe hacer escrito en el dintel. Detrás, una rampa con tantos escalones como ciclos tarda. En la de las sumas caben tres a la vez, una en cada escalón: ahí se ve la diferencia entre latencia y caudal en `cadena-o-abanico`. El divisor tiene la puerta estrecha y no deja entrar a otra división hasta que acaba.
 - **El carril** (`bufer`, `rob-7`). La cabeza, a la izquierda.
 - **La cola** (`cola`, `cola-2`). Un cajón con los accesos a la memoria. Un almacenamiento deja su dirección y su valor en una ficha, y una carga las repasa de abajo arriba antes de bajar a la memoria. Si encuentra la suya, el dato pasa de ficha a ficha.
@@ -57,7 +57,7 @@ Debajo de la lámina, impreso, crece el cuadro de los libros: una fila por instr
 
 ## En la página
 
-**1.440 px**, el libro abierto. En la página izquierda, el texto y el programa al margen. La lámina ocupa la derecha y se despliega hacia fuera hasta 1.280 × 720. La entrada mide 150 px, la mesa 420, las puertas con sus rampas 360 y el casillero 250, en columnas de ocho casillas de 28 px. El carril va debajo a todo lo ancho, con 12 huecos de 92 px. Con más sitios los huecos se estrechan: a 320 miden 3 px y enseñan solo si están tapados, y al acercarse a un tramo se vuelven a leer. En una comparación, dos láminas de 620 px una encima de otra, con el ciclo alineado.
+**1.440 px**, el libro abierto. En la página izquierda, el texto y el programa al margen. La lámina ocupa la derecha y se despliega hacia fuera hasta 1.280 × 720. La entrada mide 150 px, la mesa 420, las puertas con sus rampas 360 y el casillero 250, en filas de ocho casillas de 22 px, con pasillos de 6 entre las filas para los hilos. Enseña el banco que usa la escena, enteros o coma flotante. El carril va debajo a todo lo ancho, con 12 huecos de 92 px. Con más sitios los huecos se estrechan: a 320 miden 3 px y enseñan solo si están tapados, y al acercarse a un tramo se vuelven a leer. En una comparación, dos láminas de 620 px una encima de otra, con el ciclo alineado.
 
 **768 px.** Una página cada vez. La lámina ocupa la suya entera y el texto queda en la anterior, a una vuelta de hoja.
 

@@ -1,18 +1,19 @@
 /**
  * Dice, sin construir el sitio, lo que detendría la página de un capítulo.
  *
- * Recorre el capítulo como lo dibuja la página: con el mismo procesador de Markdown, el mismo complemento
+ * Recorre el capítulo como lo dibuja la página: con el mismo procesador de MDX, el mismo complemento
  * de las fórmulas y, en cada componente, las mismas funciones con las que él se comprueba. No dibuja nada
  * que se vaya a ver: de cada pieza deja solo las etiquetas que esas funciones miran.
  *
  * Lo que ya ha dicho la lectura del libro no se repite. Que ningún componente se quede fuera lo vigila
  * pruebas/contenido/pagina.prueba.ts.
  */
-import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import type { Element, ElementContent, Root, RootContent } from 'hast';
+import { unified } from '@astrojs/markdown-remark';
+import type { ElementContent, Root, RootContent } from 'hast';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkMath from 'remark-math';
-import remarkMdx from 'remark-mdx';
+// Sus tipos añaden al árbol los componentes de MDX.
+import type {} from 'remark-mdx';
 import { VFile } from 'vfile';
 import type { Biblioteca, EjemploComprobado, Evidencia, Libro } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
@@ -180,31 +181,21 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   },
 };
 
-const DE_MDX = [
-  'mdxFlowExpression',
-  'mdxJsxFlowElement',
-  'mdxJsxTextElement',
-  'mdxTextExpression',
-  'mdxjsEsm',
-] as const;
-
-/** Analiza el Markdown como la página, y se queda con el árbol en lugar de convertirlo en HTML. */
-async function abrirProcesador(): Promise<(fuente: string) => Promise<Root>> {
+/** Analiza el MDX como la página, y se queda con el árbol en lugar de compilarlo. */
+async function abrirProcesador(): Promise<(capitulo: CapituloLeido) => Promise<Root>> {
   let leido: Root | null = null;
   const quedarseConElArbol = () => (arbol: Root) => {
     leido = { type: 'root', children: arbol.children };
     arbol.children = [];
   };
-  const procesador = await createMarkdownProcessor({
-    remarkPlugins: [remarkFrontmatter, remarkMdx, remarkMath],
+  const procesador = await unified({
+    remarkPlugins: [remarkFrontmatter, remarkMath],
     rehypePlugins: [quedarseConElArbol],
-    remarkRehype: { passThrough: [...DE_MDX] },
     smartypants: false,
-    syntaxHighlight: false,
-  });
-  return async (fuente) => {
-    await procesador.render(fuente);
-    if (leido === null) throw new Error('El procesador de Markdown no ha entregado el árbol');
+  }).createMdxRenderer?.({ syntaxHighlight: false }, { optimize: false });
+  return async ({ fuente, archivo }) => {
+    await procesador?.process(fuente, archivo, {});
+    if (leido === null) throw new Error('El procesador de MDX no ha entregado el árbol');
     return leido;
   };
 }
@@ -213,23 +204,6 @@ const escapar = (escrito: string): string =>
   escrito.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 type NodoDeHtml = RootContent | ElementContent;
-
-const esComponente = (nodo: NodoDeHtml) =>
-  nodo.type === 'mdxJsxFlowElement' || nodo.type === 'mdxJsxTextElement';
-
-/** Un párrafo en el que solo hay componentes: MDX le quita el párrafo y los deja sueltos. */
-function soloLlevaComponentes({ tagName, children }: Element): boolean {
-  return (
-    tagName === 'p' &&
-    children.some((hijo) => hijo.type !== 'text') &&
-    children.every(
-      (hijo) =>
-        esComponente(hijo) ||
-        hijo.type === 'mdxTextExpression' ||
-        (hijo.type === 'text' && hijo.value.trim() === ''),
-    )
-  );
-}
 
 /** Lee cada ejemplo una sola vez, aunque lo usen varios listados. */
 function sinRepetir(evidencia: Evidencia): Evidencia {
@@ -276,7 +250,7 @@ async function recorrer(
     if (nodo.type === 'text') return escapar(nodo.value);
     if (nodo.type === 'element') {
       const dentro = await dibujarTodos(nodo.children);
-      return soloLlevaComponentes(nodo) ? dentro : `<${nodo.tagName}>${dentro}</${nodo.tagName}>`;
+      return `<${nodo.tagName}>${dentro}</${nodo.tagName}>`;
     }
     if (nodo.type !== 'mdxJsxFlowElement' && nodo.type !== 'mdxJsxTextElement') return '';
     const dentro = await dibujarTodos(nodo.children);
@@ -363,7 +337,7 @@ export async function revisarPaginas({
       if (!repetido)
         hallazgos.push({ clase: 'error', capitulo: id, archivo, linea, que, arreglo, falta: null });
     };
-    const arbol = await analizar(fuente);
+    const arbol = await analizar(capitulo);
     try {
       dibujarFormulas(arbol, new VFile(fuente));
     } catch (error) {

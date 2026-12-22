@@ -12,7 +12,7 @@ import type { Biblioteca } from '#aplicacion/libro/libro.ts';
 import { defectosDeAnatomia } from '#dominio/anatomia/defectos.ts';
 import { defectosDeLaminas } from '#dominio/anatomia/lamina.ts';
 import { esIdInstrumento, esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
-import type { IdCapitulo, IdTermino } from '#dominio/compartido/identificadores.ts';
+import type { IdCapitulo, IdMesa, IdTermino } from '#dominio/compartido/identificadores.ts';
 import { claseDe } from '#dominio/conexiones/conexiones.ts';
 import type { Elemento } from '#dominio/conexiones/conexiones.ts';
 import { SENTIDOS, sentidoDe } from '#dominio/conexiones/sentidos.ts';
@@ -163,7 +163,22 @@ function enlacesRotos(
   });
 }
 
-/** Escenas que un capítulo pide a un laboratorio o a un instrumento que existe y no las tiene. */
+/** La mesa «lab02/orden», que está prevista y no está hecha. */
+function enEsperaDeLaMesa(linea: number | null, mesa: IdMesa): SinCapitulo {
+  const [laboratorio = '', nombre = ''] = mesa.split('/');
+  return {
+    clase: 'en-espera',
+    linea,
+    que: `Todavía no existe la mesa «${nombre}» de «${laboratorio}»`,
+    arreglo: 'Lo hará el equipo de los laboratorios',
+    falta: `laboratorio:${laboratorio}#${nombre}`,
+  };
+}
+
+/**
+ * Escenas que un capítulo pide a un laboratorio o a un instrumento que existe y no las tiene. Si son de una
+ * mesa que la portada da por prevista, las hará otro.
+ */
 function escenasPerdidas({ apariciones }: CapituloLeido, registro: Registro): readonly SinCapitulo[] {
   return apariciones.flatMap(({ componente, atributos, linea }) => {
     const { id, escena } = atributos;
@@ -171,7 +186,9 @@ function escenasPerdidas({ apariciones }: CapituloLeido, registro: Registro): re
     if (componente === 'Laboratorio' && esIdLaboratorio(id)) {
       const laboratorio = registro.laboratorios.get(id);
       const hallada = laboratorio === undefined ? null : buscarEscena(laboratorio, escena);
-      return hallada !== null && 'error' in hallada
+      if (hallada === null) return [];
+      if ('prevista' in hallada) return [enEsperaDeLaMesa(linea, hallada.prevista)];
+      return 'error' in hallada
         ? [error(linea, hallada.error, `Sus escenas están en src/domain/laboratorios/${id}/`)]
         : [];
     }

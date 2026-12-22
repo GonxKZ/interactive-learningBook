@@ -1,0 +1,47 @@
+{
+  "id": "nucleo-y-privilegios/apagar",
+  "huella": "a32beba7802aae4c04eeaf6a34eafee73b399167bc0180018fa421d3750f80df",
+  "huellas": {
+    "manifiesto": "1024f29aeab5872a91f0df41990275ca3bac5e33f3510d1352eea6ca7d67fd74",
+    "archivos": [
+      {
+        "nombre": "apagar.c",
+        "huella": "4a6669d13854ac739a726c9f7d476aa875078ece063965fd1d7618d216bf2872"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:54:55.979Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -O0 apagar.c -o apagar && ./apagar",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "voy a apagar las interrupciones\n"
+    },
+    {
+      "id": "bytes",
+      "orden": "objdump -d --disassemble=main apagar | grep -B 1 -A 1 -w cli",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    116c:\te8 df fe ff ff       \tcall   1050 <fwrite@plt>\n    1171:\tfa                   \tcli\n    1172:\t48 8b 05 a7 2e 00 00 \tmov    0x2ea7(%rip),%rax        # 4020 <stderr@GLIBC_2.2.5>\n",
+      "errores": ""
+    },
+    {
+      "id": "strace",
+      "orden": "strace -e trace=write ./apagar",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "write(2, \"voy a apagar las interrupciones\\n\", 32voy a apagar las interrupciones\n) = 32\n--- SIGSEGV {si_signo=SIGSEGV, si_code=SI_KERNEL, si_addr=NULL} ---\n+++ killed by SIGSEGV (core dumped) +++\n"
+    }
+  ]
+}

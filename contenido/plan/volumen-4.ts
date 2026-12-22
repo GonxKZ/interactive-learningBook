@@ -531,9 +531,9 @@ const simbolosYContexto = planificar({
   id: 'simbolos-y-contexto',
   titulo: 'El contexto manda',
   pregunta:
-    'En T * x; no sabes si se declara un puntero o se multiplican dos variables hasta saber qué es T. ¿Cómo lo decide el compilador, y cómo lo decides tú con los demás símbolos?',
+    'En `T * x;` no sabes si se declara un puntero o se multiplican dos variables hasta saber qué es `T`. ¿Cómo lo decide el compilador, y cómo lo decides tú con los demás símbolos?',
   promesa:
-    'Sabrás decir qué significa cada uno de *, &, &&, <>, [], (), {}, ::, -> y ... según dónde aparezca, por qué la búsqueda de nombres forma parte de la lectura en C++ y cómo consultar la gramática de la norma cuando dudes.',
+    'Sabrás decir qué significa cada uno de `*`, `&`, `&&`, `<>`, `[]`, `()`, `{}`, `::`, `->` y `...` según dónde aparezca, por qué la búsqueda de nombres forma parte de la lectura en C++ y cómo consultar la gramática de la norma cuando dudes.',
   bloques: ['C'],
   temas: [
     {
@@ -709,7 +709,7 @@ const typeIdYConst = planificar({
   id: 'type-id-y-const',
   titulo: 'Tipos sin nombre y const por capas',
   pregunta:
-    'En int const* const* p hay dos const. ¿Qué impide cada uno, qué sigue pudiendo cambiar, y por qué un dato const puede cambiar delante de tus ojos?',
+    'En `int const* const* p` hay dos `const`. ¿Qué impide cada uno, qué sigue pudiendo cambiar, y por qué un dato `const` puede cambiar delante de tus ojos?',
   promesa:
     'Sabrás escribir y leer tipos sin nombre (en moldes, sizeof y argumentos de plantilla), poner cada calificador en su capa, decir qué garantizan const, mutable y volatile y qué no, y explicar por qué un alias de puntero no se comporta como el texto que sustituye.',
   bloques: ['C', 'I'],
@@ -1203,9 +1203,9 @@ const ordenDeEvaluacion = planificar({
   id: 'orden-de-evaluacion',
   titulo: 'Precedencia no es orden',
   pregunta:
-    'En a() + b() * c() la multiplicación se agrupa primero, pero ¿a qué función se llama primero? ¿Y por qué i = i++ + 1 fue comportamiento indefinido durante décadas?',
+    'En `a() + b() * c()` la multiplicación se agrupa primero, pero ¿a qué función se llama primero? ¿Y por qué `i = i++ + 1` fue comportamiento indefinido durante décadas?',
   promesa:
-    'Sabrás separar la agrupación (precedencia y asociatividad) del orden de evaluación, aplicar las reglas de secuenciación de C++17, reconocer expresiones con comportamiento indefinido por efectos sin orden y leer *p++, a << b << c y f(g(), h()) sin dudar.',
+    'Sabrás separar la agrupación (precedencia y asociatividad) del orden de evaluación, aplicar las reglas de secuenciación de C++17, reconocer expresiones con comportamiento indefinido por efectos sin orden y leer `*p++`, `a << b << c` y `f(g(), h())` sin dudar.',
   bloques: ['C'],
   temas: [
     {
@@ -2101,7 +2101,7 @@ const punterosInteligentes = planificar({
   id: 'punteros-inteligentes',
   titulo: 'Punteros inteligentes',
   pregunta:
-    'Una función recibe un Particula* y no sabes si debe liberarlo, si lo liberará otro o si el objeto ya no existe. ¿Cómo se escribe eso en el tipo, y cuánto cuesta en bytes y en instrucciones?',
+    'Una función recibe un `Particula*` y no sabes si debe liberarlo, si lo liberará otro o si el objeto ya no existe. ¿Cómo se escribe eso en el tipo, y cuánto cuesta en bytes y en instrucciones?',
   promesa:
     'Sabrás elegir entre unique_ptr, shared_ptr, weak_ptr y vistas que no poseen, explicar el bloque de control y lo que cuesta, romper ciclos de referencias y aplicar las reglas de propiedad de las Core Guidelines.',
   bloques: ['I'],
@@ -2664,7 +2664,7 @@ const parametrizar = planificar({
   pregunta:
     'qsort de C ordena cualquier cosa, pero si le pasas la función de comparación equivocada nadie te avisa. ¿Cómo se escribe una sola vez una función para cualquier tipo sin perder esa comprobación?',
   promesa:
-    'Sabrás escribir y leer plantillas de función, separar sus parámetros de plantilla de sus parámetros de función, explicar qué relaciones entre tipos conserva una firma genérica y void* no, y contar de dónde venían los genéricos (CLU, ML, Ada) cuando llegaron a C++.',
+    'Sabrás escribir y leer plantillas de función, separar sus parámetros de plantilla de sus parámetros de función, explicar qué relaciones entre tipos conserva una firma genérica y `void*` no, y contar de dónde venían los genéricos (CLU, ML, Ada) cuando llegaron a C++.',
   bloques: ['J'],
   temas: [
     {
@@ -4679,7 +4679,7 @@ const reflexion = planificar({
   pregunta:
     '¿Puede un programa de C++ recorrer los miembros de su propia struct para imprimirlos o convertir un enum en su nombre sin escribir una tabla a mano? ¿Cómo, y por qué todavía no puedes compilarlo?',
   promesa:
-    'Sabrás leer código con reflexión de C++26 (el operador ^^, los empalmes [: :], las metafunciones de <meta>, template for, define_aggregate y las anotaciones), explicar por qué todo ocurre al compilar y qué compiladores experimentales lo implementan, y escribir los ejemplos clásicos sabiendo que GCC 15.2 y Clang 21 aún no los aceptan.',
+    'Sabrás leer código con reflexión de C++26 (el operador `^^`, los empalmes `[: :]`, las metafunciones de `<meta>`, `template for`, `define_aggregate` y las anotaciones), explicar por qué todo ocurre al compilar y qué compiladores experimentales lo implementan, y escribir los ejemplos clásicos sabiendo que GCC 15.2 y Clang 21 aún no los aceptan.',
   bloques: ['J'],
   temas: [
     {

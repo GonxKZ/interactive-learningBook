@@ -58,7 +58,7 @@ Una memoria pequeña solo sirve de algo si los programas usan pocos datos cada v
 
 Además se usan a rachas. Si en la memoria simulada solo caben 512 trozos, los últimos que se han tocado, el 98 % de las veces lo que GCC pide está entre ellos. A esa costumbre de quedarse un rato en la misma parte de la memoria se le llama <Define id="localidad">localidad</Define>, y tiene dos caras <F id="cmu-15213-2015-11-memory-hierarchy" en="p. 44" />.
 
-Piensa en una simulación con mil partículas que en cada paso hace `x[i] += vx[i] * dt` para todas. Dentro de un paso, `x[7]` se pide una vuelta después que `x[6]`, y los dos están pegados. Es la **localidad espacial**, ir a un sitio cercano al anterior. En el paso siguiente se vuelve a pedir `x[7]`, y de una vez a otra el programa solo ha pasado por los 8000 bytes de los dos arrays. Es la **localidad temporal**, volver al mismo sitio poco después. Con diez millones de partículas la primera sigue igual y la segunda se pierde, porque entre las dos visitas a `x[7]` hay 80 megabytes.
+Piensa en una simulación con mil partículas, con las posiciones y las velocidades en `float`, que en cada paso hace `x[i] += vx[i] * dt` para todas. Dentro de un paso, `x[7]` se pide una vuelta después que `x[6]`, y los dos están pegados. Es la **localidad espacial**, ir a un sitio cercano al anterior. En el paso siguiente se vuelve a pedir `x[7]`, y de una vez a otra el programa solo ha pasado por los 8000 bytes de los dos arrays. Es la **localidad temporal**, volver al mismo sitio poco después. Con diez millones de partículas la primera sigue igual y la segunda se pierde, porque entre las dos visitas a `x[7]` hay 80 megabytes.
 
 La costumbre sale de cómo escribimos los programas, con bucles, con funciones que trabajan sobre sus variables locales y con datos que se piden juntos porque se usan juntos. Un programa que busca palabras sueltas en una tabla enorme salta de un lado a otro casi sin localidad, y pagará por ello. En el capítulo siguiente vas a escribir uno a propósito.
 
@@ -214,7 +214,7 @@ El precio se paga cuando dos líneas que se usan a la vez tienen el mismo índic
 
 <Codigo ejemplo="cache/masas-y-alturas" archivo="sumar.c" region="sumar" />
 
-`masa[i]` y `altura[i]` están a 32 KiB una de otra para cualquier `i`, así que les toca siempre el mismo hueco. Cada masa que se lee echa a la línea de las alturas, y cada altura, a la de las masas. En la L1 de esta máquina no se nota, porque tiene más huecos por conjunto. Callgrind, que es de la familia de Cachegrind y cuenta los fallos de una sola función, puede imitar una caché con un hueco y otra con dos. El programa va compilado con `-O1` para que lea los números de uno en uno.
+`masa[i]` y `altura[i]` están a 32 KiB una de otra para cualquier `i`, así que les toca siempre el mismo hueco. Cada masa que se lee echa a la línea de las alturas, y cada altura, a la de las masas. En la L1 de esta máquina no se nota, porque tiene más huecos por conjunto. Callgrind, que es de la familia de Cachegrind y puede contar los fallos de una sola función, sabe imitar una caché con un hueco y otra con dos. El programa va compilado con `-O1` para que lea los números de uno en uno.
 
 <Salida ejemplo="cache/masas-y-alturas" paso="contar" />
 
@@ -238,7 +238,7 @@ Llevada al extremo, la idea da una caché con un solo conjunto, en la que cualqu
 
 <Nota titulo="El Zen 4 hace trampa con siete vías">
 
-Leer ocho vías son 512 bytes, y casi todos se tiran. El Zen 4 procura leer solo una. Junto a cada línea guarda un resumen de su dirección, además de la etiqueta, y con él apuesta por la vía antes de saber si la línea está de verdad. Según AMD acierta mucho. Cuando se equivoca hay que pedir la línea a la caché siguiente, aunque estuviera en esta <F id="amd-2023-sog-zen4-57647" en="§2.6.2.3, pp. 18 y 19" />.
+Para dar un dato habría que leer ocho, uno en cada vía, y tirar siete. El Zen 4 procura leer solo el bueno. Junto a cada línea guarda un resumen de su dirección, además de la etiqueta, y con él apuesta por la vía antes de saber si la línea está de verdad. Según AMD acierta mucho. Cuando se equivoca hay que pedir la línea a la caché siguiente, aunque estuviera en esta <F id="amd-2023-sog-zen4-57647" en="§2.6.2.3, pp. 18 y 19" />.
 
 </Nota>
 
@@ -367,7 +367,7 @@ Las dos últimas filas salen de su tabla III <F id="hill-smith-1989-cache-associ
 
 Saber la clase sirve para elegir el remedio, y ya los has tenido casi todos delante. A los nueve datos los curó cambiar la separación de 4096 a 4160 bytes, y a la matriz de 512, unas columnas de más. Eran conflictos. A los nueve datos también los habría curado una novena vía. La matriz de 5000 se cura recorriéndola por filas, que es trabajar con pocas líneas cada vez. Aun así falla uno de cada dieciséis accesos, porque cada línea hay que traerla la primera vez. Esos fallos son obligatorios, y contra ellos solo cabe pedir la línea antes de que haga falta.
 
-La clasificación tiene dos trampas. Para ver la primera, da vueltas a nueve líneas seguidas en una caché de ocho. Si es totalmente asociativa, LRU falla siempre. Si tiene dos conjuntos de cuatro vías, a uno le tocan cinco líneas y falla en todas, pero al otro le tocan cuatro, que caben. La caché con conjuntos falla cinco veces en cada vuelta y la otra, nueve. Al restar salen cuatro conflictos *menos que cero*. En la tabla de Hill y Smith hay también una resta negativa, aunque muy pequeña <F id="hill-smith-1989-cache-associativity" en="§V.A y tabla III, pp. 1624 y 1625" />.
+La clasificación tiene dos trampas. Para ver la primera, da vueltas a nueve líneas seguidas en una caché de ocho. Si es totalmente asociativa, LRU falla siempre. Si tiene dos conjuntos de cuatro vías, a uno le tocan cinco líneas y falla en todas, pero al otro le tocan cuatro, que caben. La caché con conjuntos falla cinco veces en cada vuelta y la otra, nueve. Al restar sale −4, y no puede haber menos conflictos que ninguno. En la tabla de Hill y Smith hay también una resta negativa, aunque muy pequeña <F id="hill-smith-1989-cache-associativity" en="§V.A y tabla III, pp. 1624 y 1625" />.
 
 La segunda está en los nombres. Parece que una caché más grande solo quitaría fallos de capacidad. Vuelve a los nueve datos y dobla la caché hasta 64 KiB sin tocar las vías. Ahora hay 128 conjuntos, los datos se reparten entre dos, cinco en uno y cuatro en el otro, y dejan de fallar. Eran fallos de conflicto y los ha quitado el tamaño. Por eso Hill y Smith avisan de que los de capacidad no dicen cuánto se ganaría con una caché mayor <F id="hill-smith-1989-cache-associativity" en="§V.A, p. 1625" />.
 
@@ -403,7 +403,7 @@ Eso le pone un techo a cada vía, que no puede pasar de 4096 bytes sin perder la
 
 En 1990, Norman Jouppi propuso arreglar los conflictos sin tocar la caché, y el título de su artículo ya cuenta cómo, añadiendo «una pequeña caché totalmente asociativa» <F id="ref-jouppi-1990-victim-cache" en="título" />. La idea es quedarse con la rapidez de la correspondencia directa y poner al lado un rincón de unas pocas líneas para las que acaban de salir. Es una <Define id="cache-de-victimas">caché de víctimas</Define>.
 
-Vuelve a las masas y las alturas. La línea de alturas echa a la de masas, que ya no se pierde y va al rincón. Cuando se pide `masa[1]`, no está en su hueco, pero sí en el rincón, y las dos líneas se cambian el sitio. Con sitio para una sola víctima, el bucle que fallaba siempre acierta quince de cada dieciséis veces, las mismas que con dos huecos en cada conjunto, y aquí solo ha hecho falta uno más para toda la caché.
+Vuelve a las masas y las alturas. La línea de alturas echa a la de masas, que ya no se pierde y va al rincón. Cuando se pide `masa[1]`, no está en su hueco, pero sí en el rincón, y las dos líneas se cambian el sitio. Con sitio para una sola víctima, el bucle que fallaba siempre acierta al menos quince de cada dieciséis veces, tanto como con dos huecos en cada conjunto o más, y aquí solo ha hecho falta uno más para toda la caché.
 
 <Instrumento id="ins-simulador-de-cache" escena="un-rincon-para-las-victimas" />
 

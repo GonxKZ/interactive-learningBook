@@ -556,7 +556,8 @@ void main(){
   if(u_conCorte > .5 && dot(u_corte.xyz, v_rel) + u_corte.w > 0.) discard;
   float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool esHueco = v_tinta > ${DEBAJO - 0.5};
   // En la estampa, la serigrafía de un chip se lee por el hueco que deja en el rayado.
-  if(esHueco) a = (1. - cuanto) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
+  // A medio camino, un recuadro de papel sobre la pieza oscura se vería como una mancha: se va en cuanto entra la materia.
+  if(esHueco) a = (1. - smoothstep(0., .35, cuanto)) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
   if(a < .01) discard;
   vec2 px = 1. / vec2(textureSize(u_suma, 0)); vec2 uv = gl_FragCoord.xy * px; if(tapa(vec3(uv, z), roce)) discard; float libre = 0.; vec2 aqui = mirar(vec3(uv, z), roce);
   for(int i = 0; i < 8; i++){

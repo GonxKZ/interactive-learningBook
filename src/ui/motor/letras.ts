@@ -20,9 +20,9 @@ const HUECO = 6;
 /** Sitio, letra, apartado, pieza, tinta y de quién es, lo que hay desde el centro del texto, ese centro, y su derecha y su alto. */
 const REPARTO = [3, 2, 4, 4, 4, 3, 3, 3] as const;
 const POR_VERTICE = REPARTO.reduce((total, cuantos) => total + cuantos, 0);
-/** Dónde está un renglón en la lámina, y lo que ocupa a lo ancho. */
-type Sitio = readonly [x: number, y: number, ancho: number];
-const SIN_SITIO: Sitio = [0, 0, 0];
+/** Dónde está un renglón en la lámina, lo que se le guarda a lo ancho y lo que ocupa de verdad. */
+type Sitio = readonly [x: number, y: number, ancho: number, medido: number];
+const SIN_SITIO: Sitio = [0, 0, 0, 0];
 const TINTAS = { tinta: 0, acento: 1, claro: 2 } as const;
 
 type Cuadro = readonly [readonly number[], readonly number[], readonly number[], readonly number[]];
@@ -147,12 +147,14 @@ export class Letras {
   /** Las cuatro esquinas de un texto. `debajo` es su hueco en el rayado: algo mayor, sin salirse de la cara. */
   private cuadroDe({ vivo, letrero }: Impresa, debajo: boolean): Cuadro {
     const { texto, cuerpo, tinta = 'tinta', letra = 'interfaz' } = letrero.impreso;
-    const [x, y, ancho] = this.imprimir(texto, letra);
+    const [x, y, ancho, medido] = this.imprimir(texto, letra);
     const medio = anchoDeLetra(texto, cuerpo) / cuerpo / 2;
+    // El hueco se ajusta a las letras, que casi siempre ocupan menos que el sitio que se les guarda.
+    const mitad = debajo ? Math.min(medio, medido / this.alto / 2) : medio;
     const [izquierda, derecha, abajo, arriba] = letrero.sobra ?? [0, 0, 0, 0];
     const asoma = HUECO / 2 / this.alto;
     const holgura = (sobra: number): number =>
-      debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : asoma;
+      debajo ? limitar(sobra / cuerpo + medio - mitad, 0, HOLGURA_DE_LETRA) : asoma;
     const [origen, alLado, enfrente, encima] = letrero.esquinas;
     const comunes = [
       ...(vivo.solido.aparte ?? [0, 0, 0]),
@@ -176,13 +178,14 @@ export class Letras {
         ...comunes,
         a,
         b,
-        medio,
+        mitad,
         0.5,
         ...entero,
       ];
     };
-    const [x0, x1] = [-medio - holgura(izquierda), medio + holgura(derecha)];
-    const [y0, y1] = [-0.5 - holgura(abajo), 0.5 + holgura(arriba)];
+    const [x0, x1] = [-mitad - holgura(izquierda), mitad + holgura(derecha)];
+    const alto = (sobra: number): number => (debajo ? limitar(sobra / cuerpo, 0, HOLGURA_DE_LETRA) : asoma);
+    const [y0, y1] = [-0.5 - alto(abajo), 0.5 + alto(arriba)];
     return [esquina(x0, y0), esquina(x1, y0), esquina(x1, y1), esquina(x0, y1)];
   }
 
@@ -200,14 +203,15 @@ export class Letras {
       this.llena = true;
       return SIN_SITIO;
     }
-    const sitio: Sitio = [this.x, this.y, ancho];
+    const { token, peso } = LETRAS[letra];
+    const familia = getComputedStyle(document.documentElement).getPropertyValue(token) || 'sans-serif';
+    if (pincel !== null) pincel.font = `${String(peso)} ${String(alto * PARTE_DE_LETRA)}px ${familia}`;
+    const medido = Math.min(ancho, pincel?.measureText(texto).width ?? ancho);
+    const sitio: Sitio = [this.x, this.y, ancho, medido];
     this.x += ancho + HUECO * 2;
     this.sitios.set(clave, sitio);
     this.recientes.push(sitio);
     if (pincel !== null) {
-      const { token, peso } = LETRAS[letra];
-      const familia = getComputedStyle(document.documentElement).getPropertyValue(token) || 'sans-serif';
-      pincel.font = `${String(peso)} ${String(alto * PARTE_DE_LETRA)}px ${familia}`;
       pincel.textAlign = 'center';
       pincel.textBaseline = 'alphabetic';
       pincel.fillStyle = '#fff';

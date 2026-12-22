@@ -84,8 +84,13 @@ describe('el mapa de verdad', () => {
     const total = catalogo.obras.ids.length;
     // Cada obra, una vez y en una sola capa: lo que dice la página y las hojas que se dibujan.
     expect(capas.flatMap(({ obras }) => obras).sort((a, b) => a - b)).toEqual([...catalogo.obras.ids.keys()]);
-    for (const { nombre, obras, alPulsarla } of capas)
-      expect(new Set(obras).difference(new Set(alPulsarla)), nombre).toEqual(new Set());
+    for (const { nombre, obras, alPulsarla } of capas) {
+      const salen = new Set(alPulsarla);
+      expect(
+        obras.filter((p) => !salen.has(p)),
+        nombre,
+      ).toEqual([]);
+    }
 
     // Las 85 copias del catálogo son de 81 obras: 77 están en dos capas y cuatro, en tres.
     const enCuantas = catalogo.obras.ids.map(

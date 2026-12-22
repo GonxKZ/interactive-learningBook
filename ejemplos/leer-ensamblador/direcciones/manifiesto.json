@@ -1,0 +1,43 @@
+{
+  "id": "leer-ensamblador/direcciones",
+  "titulo": "Llegar a un elemento y a un miembro",
+  "archivos": [
+    "producto.c"
+  ],
+  "pasos": [
+    {
+      "id": "x86-64",
+      "titulo": "Para x86-64",
+      "orden": "clang -std=c23 -O2 -c producto.c -o x86.o && llvm-objdump -d --no-show-raw-insn x86.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movsbq"
+        }
+      }
+    },
+    {
+      "id": "aarch64",
+      "titulo": "Para AArch64",
+      "orden": "clang --target=aarch64-linux-gnu -std=c23 -O2 -c producto.c -o arm.o && llvm-objdump -d --no-show-raw-insn arm.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "madd"
+        }
+      }
+    },
+    {
+      "id": "riscv",
+      "titulo": "Para RISC-V",
+      "orden": "clang --target=riscv64-linux-gnu -march=rv64gc -std=c23 -O2 -c producto.c -o riscv.o && llvm-objdump -d --no-show-raw-insn riscv.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lbu"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

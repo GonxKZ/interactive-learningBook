@@ -1,8 +1,8 @@
 /**
  * Un banco de una memoria DDR3-1600 (11-11-11), paso a paso.
  *
- * Los tiempos son los de la hoja del módulo M471B5773CHS y coinciden con los que resumen Kim y otros
- * (2012, tabla 1). La forma de la tensión en la línea de bit sigue la figura 4 de ese artículo: parte de la
+ * Los tiempos son los que da Micron para esa velocidad, los mismos que usa la lámina de la memoria, y caen dentro de
+ * los que resumen Kim y otros (2012, tabla 1). La forma de la tensión en la línea de bit sigue la figura 4 de ese artículo: parte de la
  * mitad, la celda la desvía un poco, el amplificador la lleva al 90 % o al 10 % cuando vence tRCD y la deja
  * en el extremo cuando vence tRAS, y entonces la celda ya vuelve a estar llena.
  */
@@ -21,8 +21,8 @@ export const TIEMPOS = {
   tRAS: 35,
   /** Lo que ocupa una orden de refresco en un chip de 2 Gb. */
   tRFC: 160,
-  /** Cada cuánto hace falta una. */
-  tREFI: 7800,
+  /** Cada cuánto hace falta una: 64 ms repartidos entre 8192 órdenes. */
+  tREFI: 7812.5,
   /** Todas las filas, al menos una vez. */
   retencion: 64e6,
 } as const;

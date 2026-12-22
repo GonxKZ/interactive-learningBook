@@ -1,0 +1,38 @@
+{
+  "id": "lo-indecidible/numero",
+  "huella": "424bc438f7668d43dbe5583280b24ed22b5b4bbeb4f11580213ac96626294d6c",
+  "huellas": {
+    "manifiesto": "552a4e6e3ed52f3c4dbda67c6098c40dbd7cea151495e0b917e85dc9b63417ed",
+    "archivos": [
+      {
+        "nombre": "numero.c",
+        "huella": "a738455327faeea814dd23d2792652e661123977883823de37099b9f86d85637"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:37:58.771Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 numero.c -o numero && ./numero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DADDCRDAA;DAADDRDAAA;DAAADDCCRDAAAA;DAAAADDRDA;\n31332531173113353111731113322531111731111335317\n47 cifras\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O0 numero.c -o numero && ./numero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DADDCRDAA;DAADDRDAAA;DAAADDCCRDAAAA;DAAAADDRDA;\n31332531173113353111731113322531111731111335317\n47 cifras\n",
+      "errores": ""
+    }
+  ]
+}

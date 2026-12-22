@@ -10,6 +10,8 @@
  *
  * Una unidad son diez nanómetros. La línea de bit va hacia la derecha y las de palabra vienen hacia quien mira.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso, SinCambio } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { DESVIO_AL_REPARTIR } from '#dominio/mundo/banco-ddr3.ts';
 
@@ -28,7 +30,7 @@ export interface EstadoDeCelda {
   readonly motas: 'dentro' | 'en-la-linea' | 'perdidas';
 }
 
-const REPOSO: EstadoDeCelda = {
+export const REPOSO: EstadoDeCelda = {
   carga: 1,
   bit: 0.5,
   abierta: false,
@@ -72,6 +74,14 @@ export const PASOS = {
     { ...REPOSO, abierta: true, carga: 0, bit: 0, amplifica: true, motas: 'perdidas' },
   ],
 } as const satisfies Readonly<Record<string, readonly EstadoDeCelda[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<EstadoDeCelda>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<EstadoDeCelda>;
+
+export const SIN_CAMBIO: SinCambio = {
+  comparar:
+    'Se comparan las piezas de las dos celdas en reposo. No ocurre nada en ellas, solo se cuenta para qué está cada una.',
+};
 
 /* ---- La celda de un transistor ---- */
 
@@ -456,7 +466,7 @@ const CELDA_DE_SEIS: readonly Solido[] = [
   }),
 ];
 
-export function dosCeldas(estado: EstadoDeCelda): Montaje {
+export function montaje(estado: EstadoDeCelda): Montaje {
   return {
     metros: 1e-8,
     pose: { mira: [19, 10, 0], distancia: 208, grados: -16, altura: 28 },

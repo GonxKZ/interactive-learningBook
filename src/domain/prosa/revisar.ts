@@ -2,7 +2,6 @@
  * Revisión de un documento: se lee cada bloque, se pasan las reglas, cada marca se traduce a una
  * posición del archivo y se aplican las excepciones declaradas.
  */
-import { DESCRIPCIONES, REGLAS } from './catalogo.ts';
 import type { ComentarioDeRevision, Documento, Hallazgo } from './documento.ts';
 import { leerComentario } from './excepciones.ts';
 import { frases } from './frases.ts';
@@ -10,14 +9,12 @@ import { leer } from './lectura.ts';
 import type { BloqueLeido, Regla } from './regla.ts';
 
 export interface Opciones {
-  readonly reglas?: readonly Regla[];
-  /** Todas las reglas que existen, también las que no se ejecutan en esta pasada. */
+  readonly reglas: readonly Regla[];
+  /** Todas las reglas que existen, si además de las de esta pasada hay otras. */
   readonly conocidas?: ReadonlySet<string>;
   /** Palabras que presenta la ontología, en minúsculas. */
   readonly terminos?: ReadonlySet<string>;
 }
-
-const TODAS: ReadonlySet<string> = new Set(DESCRIPCIONES.map((descripcion) => descripcion.id));
 
 interface Permiso {
   readonly comentario: ComentarioDeRevision;
@@ -94,8 +91,9 @@ function permitido(hallazgo: Hallazgo, permisos: readonly Permiso[]): boolean {
   return permiso !== undefined;
 }
 
-export function revisar(documento: Documento, opciones: Opciones = {}): Hallazgo[] {
-  const reglas = opciones.reglas ?? REGLAS;
+export function revisar(documento: Documento, opciones: Opciones): Hallazgo[] {
+  const { reglas } = opciones;
+  const ejecutadas = new Set(reglas.map((regla) => regla.id));
   const contexto = {
     nivelDePartida: documento.nivelDePartida,
     terminos: opciones.terminos ?? new Set<string>(),
@@ -116,9 +114,8 @@ export function revisar(documento: Documento, opciones: Opciones = {}): Hallazgo
     })),
   );
 
-  const { permisos, errores } = leerPermisos(documento.comentarios, opciones.conocidas ?? TODAS);
+  const { permisos, errores } = leerPermisos(documento.comentarios, opciones.conocidas ?? ejecutadas);
   const quedan = encontrados.filter((hallazgo) => !permitido(hallazgo, permisos));
-  const ejecutadas = new Set(reglas.map((regla) => regla.id));
   const innecesarias = permisos.flatMap((permiso) =>
     permiso.reglas
       .filter((regla) => ejecutadas.has(regla) && !permiso.usadas.has(regla))

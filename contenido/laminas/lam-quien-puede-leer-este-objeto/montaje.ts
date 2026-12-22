@@ -9,6 +9,9 @@
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel. En una
  * hoja puesta de pie, lo que en su plano está en z = −3 queda a tres unidades del suelo.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
+
 export type Norma = 'c' | 'cpp';
 
 export const LECTORES = [
@@ -25,6 +28,8 @@ export type Lector = (typeof LECTORES)[number];
 export interface Estado {
   /** Qué hoja está de pie. La otra se tumba hacia quien mira. */
   readonly norma: Norma;
+  /** Con las dos hojas tumbadas se ve el objeto solo, antes de poner nada delante. */
+  readonly sinLista?: boolean;
   /** La tarjeta que se ha soltado, si hay alguna. */
   readonly lector: Lector | null;
   /** De 0 a 1: cuánto ha avanzado por su hilo. */
@@ -160,11 +165,14 @@ const ETIQUETA = [
 ] as const;
 
 /** Dónde está la bisagra de una solapa, en el borde de arriba de su ventana. */
-const bisagra = (x: number, dePie: boolean): Punto =>
-  dePie ? [x, ALTURA_DE_VENTANA + 1.3, 0.1] : [x, 0.1, ALTURA_DE_VENTANA + 1.3];
+const bisagra = (x: number, dePie: boolean, suelo: number): Punto =>
+  dePie ? [x, ALTURA_DE_VENTANA + 1.3, 0.1] : [x, suelo + 0.1, ALTURA_DE_VENTANA + 1.3];
+
+/** Lo que levanta de la mesa la hoja que cae encima de la otra. */
+const ENCIMA = 0.24;
 
 /** Una hoja de cartón con sus ventanas, de pie o tumbada, y la solapa que se abre en cada una. */
-function lista(norma: Norma, dePie: boolean, abierta: string | null) {
+function lista(norma: Norma, dePie: boolean, abierta: string | null, suelo = 0) {
   const pieza = norma === 'c' ? 'lista-c' : 'lista-cpp';
   const ventanas = VENTANAS[norma];
   return [
@@ -172,7 +180,7 @@ function lista(norma: Norma, dePie: boolean, abierta: string | null) {
       id: pieza,
       pieza,
       forma: 'hoja' as const,
-      en: [0, 0, 0] as const,
+      en: [0, suelo, 0] as const,
       giro: [dePie ? 90 : 180, 0, 0] as const,
       hoja: {
         contorno: rectangulo(0, -ALTO_DE_LISTA / 2, ANCHO_DE_LISTA, ALTO_DE_LISTA),
@@ -195,7 +203,7 @@ function lista(norma: Norma, dePie: boolean, abierta: string | null) {
       id: `solapa-${id}`,
       pieza: id,
       forma: 'hoja' as const,
-      en: bisagra(x, dePie),
+      en: bisagra(x, dePie, suelo),
       giro: [dePie ? (abierta === id ? 5 : 60) : 180, 0, 0] as const,
       hoja: {
         contorno: rectangulo(0, 1.3, ANCHO_DE_VENTANA, 2.6),
@@ -269,17 +277,45 @@ function tarjetas({ norma, lector, llegada }: Estado) {
   });
 }
 
-export const INICIAL: Estado = { norma: 'c', lector: null, llegada: 0 };
+export const REPOSO: Estado = { norma: 'c', lector: null, llegada: 0 };
+
+/** A la mitad de su camino, una tarjeta que pasa está en su ventana. La que no pasa se queda, al final, en el cartón. */
+const PASOS = {
+  desmontar: [
+    { ...REPOSO, sinLista: true },
+    { ...REPOSO, sinLista: true },
+    { ...REPOSO, sinLista: true },
+    REPOSO,
+    { norma: 'c', lector: 'lee-int', llegada: 0.5 },
+    { norma: 'c', lector: 'lee-bytes', llegada: 0.5 },
+    { ...REPOSO, norma: 'cpp' },
+  ],
+  'como-unsigned': [
+    { norma: 'c', lector: 'lee-unsigned', llegada: 0 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: 0 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: 0.5 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: 1 },
+  ],
+  'como-float': [
+    { norma: 'c', lector: 'lee-float', llegada: 0 },
+    { norma: 'c', lector: 'lee-float', llegada: 0 },
+    { norma: 'c', lector: 'lee-float', llegada: 1 },
+  ],
+} as const satisfies Readonly<Record<string, readonly Estado[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<Estado>(PASOS[suRecorrido(PASOS, recorrido)], paso)) satisfies EstadoDelPaso<Estado>;
 
 export function montaje(estado: Estado) {
   const abierta = estado.lector === null ? null : PASO[estado.lector][estado.norma];
+  const sinLista = estado.sinLista === true;
   return {
     metros: 0.01,
     pose: { mira: [0, 2, -1] as const, distancia: 44, grados: -24, altura: 30 },
     solidos: [
       ...OBJETO,
       ...ETIQUETA,
-      ...lista('c', estado.norma === 'c', abierta),
+      ...lista('c', estado.norma === 'c' && !sinLista, abierta, sinLista ? ENCIMA : 0),
       ...lista('cpp', estado.norma === 'cpp', abierta),
       ...tarjetas(estado),
     ],

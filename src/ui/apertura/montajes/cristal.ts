@@ -33,7 +33,7 @@ const ORIGEN: V3 = [-CUBOS.x * A, -OXIDO - CUBOS.y * A, (-CUBOS.z * A) / 2];
 const en = ([x, y, z]: V3, sube = 0): V3 => [ORIGEN[0] + x * A, ORIGEN[1] + y * A + sube, ORIGEN[2] + z * A];
 
 /** Los átomos salen de la cara plana del corte: crecen de nada a su tamaño, cada uno en su sitio. */
-const cristalQueSale = (sale: number): readonly Solido[] => [
+const tallar = (sale: number): readonly Solido[] => [
   ...ATOMOS.map((sitio, i) =>
     esfera(`atomo-${i}`, en(sitio, 0.1 * (1 - sale)), [0.2 * sale, 0.2 * sale, 0.2 * sale], 'silicio', {
       pieza: 'cristal',
@@ -59,6 +59,13 @@ const cristalQueSale = (sale: number): readonly Solido[] => [
   ),
   caja('oxido-de-la-puerta', [-1.4 * sale, -OXIDO, 0], [2.8 * sale, OXIDO, 19], 'oxido', { pieza: 'oxido' }),
 ];
+
+let tallado: { readonly sale: number; readonly solidos: readonly Solido[] } | null = null;
+/** Una vez fuera, el cristal no cambia: se guarda el último. */
+function cristalQueSale(sale: number): readonly Solido[] {
+  if (tallado?.sale !== sale) tallado = { sale, solidos: tallar(sale) };
+  return tallado.solidos;
+}
 
 const ELECTRONES = 300;
 /** Qué parte de la carga tiene que pasar para que un electrón cruce de lado a lado. */

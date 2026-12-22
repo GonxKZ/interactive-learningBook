@@ -240,43 +240,6 @@ function unMilisegundo(): number {
 const mediana = (valores: readonly number[]): number =>
   valores.toSorted((a, b) => a - b)[Math.floor(valores.length / 2)] ?? 0;
 
-test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScript', async ({ page }, info) => {
-  test.setTimeout(240_000);
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.addInitScript(apuntarImagenes);
-  await page.goto(`${servidor.origen}#p1`);
-  await page.keyboard.press('Enter');
-  const sale = await saleLaPelicula(page);
-  test.skip(!sale, 'aquí no se puede pintar en 3D');
-  const perfil = page.locator('.paginas [data-perfil]');
-  const medidas: { hasta: number; ms: number; llamadas: number; pintadas: number; pasadas: number }[] = [];
-  // De la sala a la placa, los chips, los vasos, el canal y la vuelta.
-  for (const hasta of [3, 6, 9, 12, 18, 24, 29]) {
-    await page.evaluate(() => window.imagenes?.splice(0));
-    await expect
-      .poll(async () => Number(await perfil.getAttribute('aria-valuenow')), { timeout: 90_000 })
-      .toBeGreaterThanOrEqual(hasta);
-    const pasadas = (await page.evaluate(() => window.imagenes)) ?? [];
-    // Entre dos dibujos el motor puede esperar a la tarjeta. Esas imágenes no cuestan nada, y contarlas engañaría.
-    const imagenes = pasadas.filter(({ llamadas }) => llamadas > 0);
-    expect(imagenes.length, `imágenes pintadas hasta el segundo ${hasta}`).toBeGreaterThan(4);
-    const lento = await page.evaluate(unMilisegundo);
-    medidas.push({
-      hasta,
-      ms: mediana(imagenes.map(({ ms }) => ms)) / Math.max(1, lento),
-      llamadas: mediana(imagenes.map(({ llamadas }) => llamadas)),
-      pintadas: imagenes.length,
-      pasadas: pasadas.length,
-    });
-  }
-  await info.attach('coste por imagen', { body: JSON.stringify(medidas), contentType: 'application/json' });
-  for (const { hasta, ms, llamadas } of medidas) {
-    expect(llamadas, `llamadas a la tarjeta hasta el segundo ${hasta}`).toBeLessThan(400);
-    // En la CI no hay tarjeta gráfica, y lo que tarda no dice nada.
-    if (process.env['CI'] === undefined) expect(ms, `milisegundos hasta el segundo ${hasta}`).toBeLessThan(8);
-  }
-});
-
 /** Lleva un dedo de un sitio a otro. Playwright solo sabe dar toques. */
 async function arrastrar(pagina: Page, [x0, y0]: Punto, [x1, y1]: Punto): Promise<void> {
   const cdp = await pagina.context().newCDPSession(pagina);
@@ -302,8 +265,14 @@ test.describe('con el dedo', () => {
     // En el teléfono el dibujo está en la segunda página.
     await pagina.keyboard.press('ArrowRight');
     const tecla = pagina.locator('.paginas .plancha[data-cual="de-pie"] [data-intro]');
-    await expect(tecla).toBeInViewport({ ratio: 1 });
-    await expect(pagina.locator('[data-libro]')).not.toHaveAttribute('data-pasando');
+    // Mientras se dobla la hoja hay varias copias de cada página: se espera a que quede una y esté en la pantalla.
+    await expect
+      .poll(async () => {
+        if ((await tecla.count()) !== 1) return false;
+        const sitio = await tecla.boundingBox();
+        return sitio !== null && sitio.x >= 0 && sitio.x + sitio.width <= 390;
+      })
+      .toBe(true);
     const caja = await tecla.boundingBox();
     if (caja === null) throw new Error('la tecla no se ve');
     await pagina.touchscreen.tap(caja.x + caja.width / 2, caja.y + caja.height / 2);
@@ -372,4 +341,42 @@ test('no hay faltas de accesibilidad, ni con el libro cerrado ni abierto', async
   await tapa(page).click();
   await abierto(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+// La última: si el equipo va tan justo que no llega, las demás ya se han visto.
+test('cada imagen de la película cuesta menos de ocho milisegundos de JavaScript', async ({ page }, info) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.addInitScript(apuntarImagenes);
+  await page.goto(`${servidor.origen}#p1`);
+  await page.keyboard.press('Enter');
+  const sale = await saleLaPelicula(page);
+  test.skip(!sale, 'aquí no se puede pintar en 3D');
+  const perfil = page.locator('.paginas [data-perfil]');
+  const medidas: { hasta: number; ms: number; llamadas: number; pintadas: number; pasadas: number }[] = [];
+  // De la sala a la placa, los chips, los vasos, el canal y la vuelta.
+  for (const hasta of [3, 6, 9, 12, 18, 24, 29]) {
+    await page.evaluate(() => window.imagenes?.splice(0));
+    await expect
+      .poll(async () => Number(await perfil.getAttribute('aria-valuenow')), { timeout: 90_000 })
+      .toBeGreaterThanOrEqual(hasta);
+    const pasadas = (await page.evaluate(() => window.imagenes)) ?? [];
+    // Entre dos dibujos el motor puede esperar a la tarjeta. Esas imágenes no cuestan nada, y contarlas engañaría.
+    const imagenes = pasadas.filter(({ llamadas }) => llamadas > 0);
+    expect(imagenes.length, `imágenes pintadas hasta el segundo ${hasta}`).toBeGreaterThan(4);
+    const lento = await page.evaluate(unMilisegundo);
+    medidas.push({
+      hasta,
+      ms: mediana(imagenes.map(({ ms }) => ms)) / Math.max(1, lento),
+      llamadas: mediana(imagenes.map(({ llamadas }) => llamadas)),
+      pintadas: imagenes.length,
+      pasadas: pasadas.length,
+    });
+  }
+  await info.attach('coste por imagen', { body: JSON.stringify(medidas), contentType: 'application/json' });
+  for (const { hasta, ms, llamadas } of medidas) {
+    expect(llamadas, `llamadas a la tarjeta hasta el segundo ${hasta}`).toBeLessThan(300);
+    // En la CI no hay tarjeta gráfica, y lo que tarda no dice nada.
+    if (process.env['CI'] === undefined) expect(ms, `milisegundos hasta el segundo ${hasta}`).toBeLessThan(8);
+  }
 });

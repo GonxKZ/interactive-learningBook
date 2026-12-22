@@ -78,6 +78,8 @@ const entre = ([a, b]: readonly [number, number], v: number): number => {
   return u * u * (3 - 2 * u);
 };
 
+const LINEA = `palabra-${LETRA.fila}`;
+
 /** Junto a los vasos lo que brilla es la carga, y la línea de palabra solo se tiñe con su tensión. */
 function atenuarLaLinea(
   montaje: Montaje,
@@ -90,11 +92,13 @@ function atenuarLaLinea(
     palabra * 0.3 * entre(DENTRO, ancho),
     fila * (0.5 + 0.5 * entre(DE_LAS_SENALES_A_LA_LINEA, ancho)) * entre(DE_CERCA, ancho),
   );
+  const esta = montaje.solidos.some(({ id }) => id === LINEA);
   return {
     ...montaje,
-    solidos: montaje.solidos.flatMap((solido): readonly Solido[] =>
-      solido.id === `palabra-${LETRA.fila}` ? [{ ...solido, luz }, SUELO] : [solido],
-    ),
+    // Los niveles sin ella conservan sus sólidos: el motor ve que son los mismos sin mirarlos por dentro.
+    solidos: esta
+      ? montaje.solidos.flatMap((solido) => (solido.id === LINEA ? [{ ...solido, luz }, SUELO] : [solido]))
+      : montaje.solidos,
     ...(dentro !== undefined && {
       dentro: { ...dentro, montaje: atenuarLaLinea(dentro.montaje, estado) },
     }),
@@ -109,19 +113,27 @@ function alFondo(montaje: Montaje, fondo: NonNullable<Montaje['dentro']>): Monta
     : { ...montaje, dentro: { ...dentro, montaje: alFondo(dentro.montaje, fondo) } };
 }
 
+let ultima: { readonly clave: string; readonly montaje: Montaje } | null = null;
+
+/** La memoria en ese estado. Describirla cuesta, y casi siempre es igual que en la imagen anterior. */
+function memoria({ fila, palabra, carga, bit, chips }: EstadoDeLaBajada): Montaje {
+  const abre = Math.max(fila, palabra);
+  const edicion = cargar(carga);
+  const clave = [abre, edicion, bit, ...chips].join(' ');
+  if (ultima?.clave !== clave)
+    ultima = { clave, montaje: dram({ fila: LETRA.fila, abre, carga: viva, edicion, bit, chips }) };
+  return ultima.montaje;
+}
+
 export function bajada(estado: EstadoDeLaBajada): Montaje {
-  const { tapa, letras, chips } = estado;
-  const montaje = atenuarLaLinea(
-    dram({
-      fila: LETRA.fila,
-      abre: Math.max(estado.fila, estado.palabra),
-      carga: viva,
-      edicion: cargar(estado.carga),
-      bit: estado.bit,
-      chips,
-    }),
-    estado,
-  );
+  const { tapa, letras } = estado;
+  const montaje = atenuarLaLinea(memoria(estado), estado);
+  const fondo = {
+    pieza: 'transistor',
+    en: CANAL_EN,
+    montaje: cristal({ palabra: estado.palabra, pasada: estado.pasada, sale: estado.cristal }),
+  };
+  if (tapa === 0 && letras === null) return alFondo(montaje, fondo);
   const solidos = montaje.solidos.map((solido): Solido => {
     const [, cual] = /^capsula-(\d)$/u.exec(solido.id) ?? [];
     if (cual === undefined) return solido;
@@ -142,12 +154,5 @@ export function bajada(estado: EstadoDeLaBajada): Montaje {
       giro: [-24 * tapa, 0, 0],
     };
   });
-  return alFondo(
-    { ...montaje, solidos },
-    {
-      pieza: 'transistor',
-      en: CANAL_EN,
-      montaje: cristal({ palabra: estado.palabra, pasada: estado.pasada, sale: estado.cristal }),
-    },
-  );
+  return alFondo({ ...montaje, solidos }, fondo);
 }

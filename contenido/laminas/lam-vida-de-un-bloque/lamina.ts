@@ -218,8 +218,7 @@ const lamina: Lamina = {
         'Lo que el núcleo le da a `malloc` cuando se queda sin sitio. Son números, todavía sin memoria detrás.',
       porQue:
         'Linux cuenta con que no todo lo que se pide se va a usar, y no pone memoria hasta que hace falta.',
-      sinElla:
-        '`malloc` no tendría una dirección que devolver y daría un nulo. Es lo que pasa al agotar los 128 TiB del proceso.',
+      sinElla: '`malloc` daría un nulo, como hace cuando el proceso agota sus 128 TiB de direcciones.',
       detalle: [
         'De aquí sale que `malloc` pueda decir que sí a más memoria de la que tiene la máquina, y que el problema aparezca al escribir.',
       ],

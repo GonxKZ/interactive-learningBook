@@ -41,7 +41,7 @@ Un nulo es raro en un programa que pide poco en un sistema holgado. Aparece cuan
 
 Hasta ahora la caja de las partículas era un array declarado en `main`. Para declararlo hay que saber cuántas caben. Si las partículas llegan de un archivo, el número lo sabe el archivo, y el programa se entera cuando ya está en marcha.
 
-Una variable `static` tiene su tamaño fijado antes de empezar y dura hasta el final. Una variable automática dura lo que su bloque. El manual de glibc describe esas dos maneras de tener memoria y dice cuándo hace falta una tercera, que es cuando la cantidad, o el tiempo durante el que la vas a necesitar, dependen de algo que no se sabe hasta que el programa corre <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.1.1" />. A esa tercera se le llama <Define id="memoria-dinamica">memoria dinámica</Define>.
+Una variable `static` tiene su tamaño fijado antes de empezar y dura hasta el final. Una variable automática dura lo que su bloque. La caja que llega de un archivo necesita otra cosa, un sitio que se mida cuando el número ya se sabe y que dure hasta que alguien diga que no hace falta más. Eso es la <Define id="memoria-dinamica">memoria dinámica</Define> <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.1.1" />.
 
 El segundo motivo se ve con una función que crea una partícula y la entrega. La partícula tiene que seguir ahí cuando la función haya terminado, así que no puede ser una variable automática suya:
 
@@ -211,7 +211,7 @@ Cuando `realloc` no encuentra sitio devuelve un nulo y deja el trozo viejo intac
 
 <Nota titulo="Pedir cero bytes a realloc">
 
-Durante años, `realloc(p, 0)` se usó como otra manera de escribir `free(p)`. Cada versión de la norma decía algo distinto sobre el caso, las bibliotecas no se pusieron de acuerdo y un programa no podía saber si `p` había quedado liberado. C23 lo zanjó declarándolo comportamiento indefinido <F id="04-especificacion-2025-man3-malloc" en="STANDARDS, realloc(p, 0)" />. En C11 todavía dependía de la implementación <F id="04-especificacion-2011-wg14-c11-n1570" en="§7.22.3, párr. 1" />. Para liberar, `free`.
+Hay una llamada que conviene no escribir nunca, `realloc(p, 0)`. Durante años se usó como otra manera de decir `free(p)`, y glibc devuelve un nulo. Un nulo es también lo que da `realloc` cuando no encuentra sitio, y en un caso `p` ya está liberado y en el otro no. C11 dejaba la decisión a cada biblioteca <F id="04-especificacion-2011-wg14-c11-n1570" en="§7.22.3, párr. 1" />, y C23 la ha declarado comportamiento indefinido <F id="04-especificacion-2025-man3-malloc" en="STANDARDS, realloc(p, 0)" />. Para liberar, `free`.
 
 </Nota>
 
@@ -365,15 +365,15 @@ Esta función compone un aviso, lo imprime y termina:
 
 <Codigo ejemplo="pedir-y-devolver-memoria/fuga" archivo="fuga.c" region="avisar" resalta="2,7" />
 
-Funciona, y cada llamada deja cuarenta bytes pedidos a los que ya nadie puede llegar. Es una <Define id="fuga-de-memoria">fuga de memoria</Define>. Jens Gustedt propone buscarlas contando, porque por cada petición tiene que haber un `free`, y avisa de que con `realloc` la cuenta engaña, porque libera un trozo y pide otro en la misma llamada <F id="04-libro-2024-modern-c" en="§13.1.2" />. Al compilar con `-fsanitize=address`, GCC añade al programa un vigilante que lleva la cuenta de cada petición y, al terminar, mira cuáles siguen sin liberar y sin ningún puntero que apunte a ellas. Si queda alguno, aunque el programa ya no vaya a usarlo, se calla. De `avisar` dice esto:
+Funciona, y cada llamada deja cuarenta bytes pedidos a los que ya nadie puede llegar. Es una <Define id="fuga-de-memoria">fuga de memoria</Define>. Se puede buscar contando. Si el programa ha pedido cinco veces y ha liberado cuatro, falta una <F id="04-libro-2024-modern-c" en="§13.1.2" />. Con `realloc` hay que andar con ojo, porque una sola llamada puede contar por las dos cosas. Al compilar con `-fsanitize=address`, GCC añade al programa un vigilante que lleva la cuenta de cada petición y, al terminar, mira cuáles siguen sin liberar y sin ningún puntero que apunte a ellas. Si queda alguno, aunque el programa ya no vaya a usarlo, se calla. De `avisar` dice esto:
 
 <Salida ejemplo="pedir-y-devolver-memoria/fuga" paso="detectar" />
 
 Hay un párrafo por cada sitio desde el que se perdió memoria. La línea que interesa es la `#1`, que dice quién la pidió, `avisar`, en la línea 12 de `fuga.c`. La `#0` es el propio `malloc` y las últimas son el arranque del programa. Cómo lo averigua se cuenta en <C id="detectores-de-memoria">Detectarlos</C>.
 
-Ochenta bytes no hacen daño a nadie, y menos en un programa que ya se ha acabado. Cuando un proceso termina, el sistema operativo recupera todas sus páginas, hayan pasado por `free` o no, así que en ese sentido no se pierde nada <F id="03-libro-2023-ostep-14-vm-api" en="pág. 7" />. El manual de glibc llega a decir que no tiene sentido liberar justo antes de salir <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.3" />. Los autores de *Operating Systems: Three Easy Pieces* reconocen que funciona y aun así aconsejan acostumbrarse a liberar todo lo que se pide <F id="03-libro-2023-ostep-14-vm-api" en="pág. 6" />.
+Ochenta bytes no hacen daño a nadie, y menos en un programa que ya se ha acabado. Las páginas de un proceso que termina son otra vez del sistema operativo, se haya llamado a `free` o no <F id="03-libro-2023-ostep-14-vm-api" en="pág. 7" />. Por eso el manual de glibc no ve motivo para liberar justo antes de salir <F id="04-especificacion-2026-gnu-glibc-memory-manual" en="§3.2.3.3" />. Hay quien prefiere hacerlo siempre, para no perder la costumbre <F id="03-libro-2023-ostep-14-vm-api" en="pág. 6" />.
 
-Una razón práctica para hacerles caso es que el código cambia de sitio. `avisar` puede empezar en un programa que imprime dos líneas y acabar en un servidor que la llama mil veces por segundo. A cuarenta bytes por llamada, y contando los 48 que ocupa de verdad cada trozo, son unos 4 GB al día. Ese servidor va bien el lunes y se cae el fin de semana, sin que ninguna línea haya fallado.
+Una razón práctica para hacerlo es que el código cambia de sitio. `avisar` puede empezar en un programa que imprime dos líneas y acabar en un servidor que la llama mil veces por segundo. A cuarenta bytes por llamada, y contando los 48 que ocupa de verdad cada trozo, son unos 4 GB al día. Ese servidor va bien el lunes y se cae el fin de semana, sin que ninguna línea haya fallado.
 
 ### Las salidas de en medio
 
@@ -409,7 +409,7 @@ Con `goto`, lo que se pide arriba se libera abajo, y quien añade un `return` en
 
 Lo que va detrás de `_Defer` se ejecuta al salir del bloque, se salga por donde se salga, con `return`, con `break` o llegando al final. Si hay varios, se ejecutan del último al primero, que es el orden de las etiquetas de antes. El valor de `return` se calcula antes, de modo que `return notas[0] - 7;` todavía puede leer el trozo <F id="04-especificacion-2026-wg14-defer-n3928" en="pág. 7 y 8" />.
 
-Si la petición falla y se sale por el primer `return`, a la línea del `_Defer` no se ha llegado, y no se ejecuta. Tampoco se ejecuta cuando el programa termina con `exit` desde dentro, y el propio borrador pone el ejemplo de un trozo que se queda sin liberar por eso <F id="04-especificacion-2026-wg14-defer-n3928" en="pág. 13" />.
+Si la petición falla y se sale por el primer `return`, a la línea del `_Defer` no se ha llegado, y no se ejecuta. Si el programa termina con `exit` desde dentro del bloque, el borrador no dice si se ejecuta o no, y pone el ejemplo de un trozo que puede quedarse sin liberar por eso <F id="04-especificacion-2026-wg14-defer-n3928" en="pág. 13" />.
 
 Es un borrador y puede cambiar. GCC 15 todavía no lo entiende:
 

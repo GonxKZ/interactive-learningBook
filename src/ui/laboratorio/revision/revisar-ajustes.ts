@@ -32,12 +32,15 @@ export function escenasConAjustes<Configuracion, Estado, Accion, Suceso>(
   return conocidas;
 }
 
+/** Cuántos valores se prueban de un ajuste numérico. */
+const VALORES = 33;
+
 export interface ValorProbado<Configuracion> {
   readonly valor: string;
   readonly configuracion: Configuracion;
 }
 
-/** Pone los valores que admite un ajuste, o los de los extremos si es un número, y mira que se lean igual. */
+/** Pone los valores que admite un ajuste, o unos cuantos si es un número y admite muchos, y mira que se lean igual. */
 export function probarAjuste<Configuracion>(
   ajuste: Ajuste<Configuracion>,
   configuracion: Configuracion,
@@ -71,8 +74,13 @@ export function probarAjuste<Configuracion>(
         falla(`De partida vale ${actual}, fuera de lo que deja elegir (de ${minimo} a ${maximo})`);
       }
       const saltos = Math.floor((maximo - minimo) / salto);
-      const valores = [0, Math.floor(saltos / 2), saltos].map((cuantos) => minimo + cuantos * salto);
-      return probar([...new Set(valores)], ajuste.leer, ajuste.poner);
+      // Todos si son pocos; si no, repartidos de punta a punta.
+      const probados = Math.min(saltos, VALORES - 1);
+      const valores = Array.from(
+        { length: probados + 1 },
+        (_, cual) => minimo + Math.round((cual * saltos) / Math.max(1, probados)) * salto,
+      );
+      return probar(valores, ajuste.leer, ajuste.poner);
     }
     case 'texto': {
       const texto = ajuste.leer(configuracion);

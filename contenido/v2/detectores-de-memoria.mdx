@@ -281,6 +281,8 @@ Un programa que pide poca memoria no la llena nunca. Un servidor que lleva horas
 
 La comprobación hace una pregunta muy corta, si se puede tocar ese byte, y la contesta mirando un solo byte de sombra. No sabe de qué puntero ha salido la dirección, ni si el acceso sigue por el grupo de al lado, ni dónde acaba un miembro de una `struct` y empieza el siguiente. Vamos a ver qué pasa cuando hace falta saberlo.
 
+Hay un programa para cada una de esas tres cosas, y el último es el de la administradora, que ya conoces. En los tres se lee o se escribe donde no se debe. Antes de mirar cada salida, busca el byte de sombra que se consultaría y decide si ASan avisa.
+
 ### Un índice que se pasa mucho
 
 `salto.c` escribe una `X` en `a[i]`, con el `i` que le des. Antes dice a qué distancia ha quedado el bloque siguiente, y al final escribe lo que hay en él.

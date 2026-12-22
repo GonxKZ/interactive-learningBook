@@ -18,8 +18,8 @@ export interface EstadoDelOrdenador {
   readonly senal: number | null;
   /** De 0, cerrada, a 1, apartada. */
   readonly tapa: number;
-  /** Mientras es de papel, la pantalla lleva la letra en tinta. */
-  readonly dePapel: boolean;
+  /** Lo que la pantalla tiene de papel, de 0 a 1: ahí la letra va en tinta. */
+  readonly papel: number;
 }
 export interface Linea {
   readonly texto: string;
@@ -306,7 +306,7 @@ const FIJOS: readonly Solido[] = [
   cilindro('lapiz', [-31, 0.35, 16], [0.7, 17, 0.7], 'laca', { giro: [90, 24, 0], tono: 0.3 }),
 ];
 
-function pantalla(lineas: readonly Linea[], dePapel: boolean): readonly Solido[] {
+function pantalla(lineas: readonly Linea[], papel: number): readonly Solido[] {
   const { x, y, z, ancho, alto } = PANTALLA;
   return [
     // Se apoya en la tapa de la caja y sube con ella.
@@ -318,7 +318,7 @@ function pantalla(lineas: readonly Linea[], dePapel: boolean): readonly Solido[]
     // Tumbado y puesto de pie: así su cara de arriba, que es la que se imprime, mira a quien lee.
     caja('pantalla-cristal', [x, y + 1.2 + alto / 2, z + 1.18], [ancho, 0.12, alto], 'vidrio', {
       pieza: 'pantalla',
-      tono: dePapel ? 0 : -1,
+      tono: papel - 1,
       giro: [90, 0, 0],
       impresos: lineas
         .filter(({ texto }) => texto !== '')
@@ -329,7 +329,7 @@ function pantalla(lineas: readonly Linea[], dePapel: boolean): readonly Solido[]
             en: [ex + (texto.length * LETRA.ancho) / 2, ez],
             cuerpo: LETRA.cuerpo,
             letra: 'codigo',
-            tinta: encendida ? 'acento' : dePapel ? 'tinta' : 'claro',
+            tinta: encendida ? 'acento' : papel > 0.5 ? 'tinta' : 'claro',
           };
         }),
     }),
@@ -396,7 +396,7 @@ export function ordenador(estado: EstadoDelOrdenador, placa?: Montaje): Montaje 
       'aluminio',
       { pieza: 'caja', tono: 0.1 },
     ),
-    ...pantalla(estado.pantalla, estado.dePapel),
+    ...pantalla(estado.pantalla, estado.papel),
   ];
   return {
     metros: 1e-2,

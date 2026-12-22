@@ -159,7 +159,7 @@ export interface Cuadro {
   readonly gradosDeCorte: number;
 }
 
-function montar(t: number, grosor: number): Montaje {
+function montar(t: number, ancho: number): Montaje {
   const antes = t <= T.abre;
   const { palabra, desvio, carga } = estadoDelBanco(PROGRAMA, reloj(t));
   const encendida = tramo(T.cae - 0.2, T.cae + 0.5, t) * (1 - tramo(T.chips, T.chips + 0.8, t));
@@ -170,7 +170,7 @@ function montar(t: number, grosor: number): Montaje {
     bit: antes ? 0 : limitar(desvio * 2),
     carga: antes ? 1 : carga,
     fila: encendida,
-    grosor,
+    ancho,
     chips: Array.from({ length: 8 }, () => chips),
     tapa: tramo(T.cae + 0.05, T.cae + 1, t) * (1 - tramo(T.chips - 0.9, T.chips - 0.2, t)),
     letras: t < T.chips || t > T.vuelve + 0.8 ? null : RAFAGA[t < T.otraVez ? 0 : 1],
@@ -187,9 +187,12 @@ function montar(t: number, grosor: number): Montaje {
           : t > 26.8 && t < 27.8
             ? 1 - (t - 26.8) / 0.7
             : null,
-      procesador: vuelta
-        ? tramo(26.6, 26.8, t) * (1 - tramo(27.2, 27.9, t))
-        : tramo(T.procesador - 0.05, T.procesador + 0.2, t) * (1 - 0.6 * tramo(T.pide, T.pide + 0.8, t)),
+      // Mientras espera se queda a media luz, y se apaga antes de que lleguen los datos.
+      procesador:
+        tramo(T.procesador - 0.05, T.procesador + 0.2, t) *
+          (1 - 0.6 * tramo(T.pide, T.pide + 0.8, t)) *
+          (1 - tramo(T.otraVez, T.vuelve, t)) +
+        tramo(26.6, 26.8, t) * (1 - tramo(27.2, 27.9, t)),
       bus: vuelta
         ? { por: 1.6 - (t - T.vuelve) * 1.6, lineas: 'datos' }
         : t > T.pide
@@ -206,7 +209,7 @@ function montar(t: number, grosor: number): Montaje {
       rendija: (t > 0.02 && t < 1.5) || (t > 27.6 && t < T.sube + 0.1),
       senal: t > T.cable && t < 2.8 ? ((t - T.cable) / (T.dentro - T.cable)) * 1.06 : null,
       tapa: tramo(1, 2.4, t) * (1 - tramo(27, 28, t)),
-      dePapel: t < 0.5 || t > T.sube + 0.4,
+      papel: 1 - tramo(0.35, 0.65, t) + tramo(29.15, 29.5, t),
     },
     base,
   );
@@ -214,7 +217,7 @@ function montar(t: number, grosor: number): Montaje {
 }
 
 /** Las escalas no dependen del instante: solo de lo que mide cada cosa. */
-export const ESCALERA = escalera(montar(-9, 1e-3));
+export const ESCALERA = escalera(montar(-9, 1));
 
 const DE_FRENTE = {
   nivel: NIVEL.placa,
@@ -279,8 +282,8 @@ const paradas = (lamina: Mirada): readonly Parada[] => [
   { t: 10.2, nivel: NIVEL.celdas, mira: LETRA_EN, distancia: 160, grados: -21, altura: 20 },
   { t: 12, nivel: NIVEL.celdas, mira: LETRA_EN, distancia: 148, grados: -18, altura: 19 },
   { t: 13, nivel: NIVEL.celdas, mira: [VASO_EN[0], -2, VASO_EN[2]], distancia: 40, grados: -56, altura: 14 },
-  { t: 14, nivel: NIVEL.cristal, mira: [0, -1.2, 0], distancia: 13.4, grados: -84, altura: 8 },
-  { t: 18.2, nivel: NIVEL.cristal, mira: [0, -1.4, 0], distancia: 11.4, grados: -78, altura: 10 },
+  { t: 14, nivel: NIVEL.cristal, mira: [0, -2.1, 0], distancia: 13.4, grados: -84, altura: 9 },
+  { t: 18.2, nivel: NIVEL.cristal, mira: [0, -2.3, 0], distancia: 11.4, grados: -78, altura: 11 },
   { t: 19.7, nivel: NIVEL.celdas, mira: LETRA_EN, distancia: 146, grados: -20, altura: 18 },
   { t: 21.6, nivel: NIVEL.celdas, mira: LETRA_EN, distancia: 158, grados: -23, altura: 21 },
   { t: 22.4, nivel: NIVEL.banco, mira: enTesela, distancia: 9, grados: -14, altura: 58 },
@@ -305,23 +308,31 @@ export function rodar({ lamina, aspecto, alto }: Marco): (t: number) => Cuadro {
   const camara = filmar(ESCALERA, paradas(lamina));
   // El motor ya abre el campo por debajo de 4:3.
   const aparta = Math.max(1, ASPECTO / Math.max(aspecto, PROPORCION));
-  const pixelesDeAlto = alto * Math.min(1, aspecto / PROPORCION);
+  // En un marco más alto que ancho, mirando casi de lado se vería por encima de las celdas: se mira más desde arriba.
+  const empina = 20 * limitar(PROPORCION - aspecto);
   return (t) => {
     const puesta = camara(t);
-    const lejos = 1 + (aparta - 1) * tramo(0.2, 1.2, t) * (1 - tramo(29.6, 31.2, t));
-    const mirada = { ...puesta, distancia: puesta.distancia * lejos };
+    const enElCristal = tramo(12.6, 14, t) * (1 - tramo(18.2, 19.4, t));
+    const enLasCeldas = tramo(8.8, 10, t) * (1 - tramo(21.7, 22.4, t)) * (1 - enElCristal);
+    const deFrente =
+      tramo(4.8, 5.7, t) * (1 - tramo(6.6, 7.6, t)) + tramo(23, 24, t) * (1 - tramo(26, 27, t));
+    // Al cristal no hay que apartarse: no tiene lados que se puedan cortar.
+    const lejos = 1 + (aparta - 1) * tramo(0.2, 1.2, t) * (1 - tramo(29.6, 31.2, t)) * (1 - enElCristal);
+    const mirada = {
+      ...puesta,
+      distancia: puesta.distancia * lejos * (1 - 0.35 * enElCristal * limitar(PROPORCION - aspecto)),
+      altura: puesta.altura + empina * (enLasCeldas + 0.6 * deFrente),
+    };
     const ancho = anchoDelCuadro(ESCALERA, mirada, CAMPO, ASPECTO);
-    // La fila encendida mide cuatro píxeles en una imagen de 1080 de alto, y nunca menos de dos y medio.
-    const grosor = (Math.max(2.5, (4 * pixelesDeAlto) / 1080) * ancho) / (ASPECTO * pixelesDeAlto);
     return {
-      montaje: montar(t, grosor),
+      montaje: montar(t, ancho),
       camara: mirada,
       ancho,
       claridad: luzDeFuera(t),
       materia: tramo(0.05, 0.95, t) * (1 - tramo(T.sube, T.sube + 1.1, t)),
       desde: INTRO,
       levanta: tramo(0, 0.9, t) * (1 - tramo(30, 31.4, t)),
-      corte: 0.5 * tramo(9.2, 9.95, t) * (1 - tramo(21.7, 22.1, t)),
+      corte: 0.5 * tramo(8.95, 9.75, t) * (1 - tramo(21.7, 22.2, t)),
       // Se queda siempre de cara a quien mira.
       gradosDeCorte: 84 * tramo(12, 13.15, t) * (1 - tramo(18.75, 19.75, t)),
     };

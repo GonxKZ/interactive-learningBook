@@ -13,9 +13,9 @@ const ALTO = 170;
 const uno = perfil(ANCHO, ALTO, 320);
 const linea = uno.puntos.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
 const parte = (n: number, de: number): string => `${((n / de) * 100).toFixed(2)}%`;
-const paradas = PARADAS.map(({ t, corto, sube }) => {
+const paradas = PARADAS.map(({ t, corto, tramo }) => {
   const [, y] = uno.puntos[Math.round((t / T.fin) * (uno.puntos.length - 1))] ?? [0, 0];
-  return { nombre: corto, sube, x: parte(xDe(uno, t), ANCHO), y: parte(y, ALTO) };
+  return { nombre: corto, tramo, x: parte(xDe(uno, t), ANCHO), y: parte(y, ALTO) };
 });
 ---
 
@@ -56,19 +56,13 @@ const paradas = PARADAS.map(({ t, corto, sube }) => {
         {medida(metros)}
       </span>
     ))}
-    {paradas.map(({ nombre, sube, x, y }) => (
-      <span
-        class="perfil__parada"
-        data-sube={sube ? '' : undefined}
-        style={`--x:${x};--y:${y}`}
-        aria-hidden="true"
-      >
+    {paradas.map(({ nombre, tramo, x, y }) => (
+      <span class="perfil__parada" data-tramo={tramo} style={`--x:${x};--y:${y}`} aria-hidden="true">
         {nombre}
       </span>
     ))}
-    <span class="perfil__punto" data-solo-js aria-hidden="true">
-      <b></b>
-    </span>
+    <span class="perfil__punto" data-solo-js aria-hidden="true"></span>
+    <span class="perfil__medida" data-solo-js aria-hidden="true"></span>
   </div>
   <p class="perfil__pie">
     El descenso, segundo a segundo. La hondura es lo que mide el dibujo de lado a lado: cada raya, mil veces

@@ -197,7 +197,7 @@ export default registrarVista(mesaDeLosCuatroModelos, {
       id: 'programa',
       rotulo: 'El programa',
       ayuda:
-        'Un renglón por instrucción. Los punteros son p, q, r y s; los enteros, a, b, c y d. Valen p = &x, p = p + 1, a = p, r = a, a = 4096, c = a ^ b, *p = 11 y lee *p.',
+        'Un renglón por instrucción. Los punteros son `p`, `q`, `r` y `s`; los enteros, `a`, `b`, `c` y `d`. Valen `p = &x`, `p = p + 1`, `a = p`, `r = a`, `a = 4096`, `c = a ^ b`, `*p = 11` y `lee *p`.',
       renglones: MAXIMO_DE_LINEAS,
       leer: ({ programa }) => programa.map(escribirInstruccion).join('\n'),
       poner: (configuracion, valor) => {

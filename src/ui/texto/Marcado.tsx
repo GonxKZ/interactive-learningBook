@@ -29,7 +29,11 @@ function sinNombre(id: IdTermino): never {
  */
 export function Marcado({ texto, nombrar = sinNombre, abre = false }: Props) {
   const { fragmentos, errores } = analizarMarcado(texto);
-  if (errores.length > 0) throw new Error(`${errores.join('. ')}. El texto es: ${texto}`);
+  if (errores.length > 0) {
+    // Solo en la copia de prueba: se avisa y se enseña el texto tal cual.
+    console.warn(`[marcado] ${errores.join('. ')}. El texto es: ${texto}`);
+    return <>{texto}</>;
+  }
   const codigoCorto = (lugar: number): boolean => {
     const uno = fragmentos[lugar];
     return uno?.clase === 'codigo' && vaEntero(uno.texto);

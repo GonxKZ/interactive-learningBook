@@ -78,7 +78,7 @@ const diseccion: Diseccion = {
       categoria: 'observacion',
       queEs: '10 400 páginas sueltas de 4 KiB, casi 41 MiB.',
       porQue:
-        'Son páginas cuya pareja está ocupada. Si estuviera libre, las dos se habrían juntado y contarían en la columna siguiente.',
+        'Son páginas cuya pareja no está en estas listas. Si estuviera, las dos se habrían juntado y contarían en la columna siguiente. Puede estar ocupada, o libre y apartada para un procesador.',
     },
     {
       id: 'huecos/orden-1',

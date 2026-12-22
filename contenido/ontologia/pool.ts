@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Asignador que reparte casillas del mismo tamaño. Las libres forman una lista enlazada que se guarda dentro de ellas, y pedir y liberar consisten en quitar o poner la primera.',
   frontera:
-    'Solo sirve para objetos que quepan en la casilla, y lo que sobra en cada una se pierde. No recuerda qué casillas están libres más que por la lista, así que liberar la misma dos veces la deja apuntando a sí misma y el pool se la entrega desde entonces a todo el mundo.',
+    'Solo sirve para objetos que quepan en la casilla, y lo que sobra en cada una se pierde. No recuerda qué casillas están libres más que por la lista, así que liberar la misma dos veces hace que se la lleven dos dueños. Y como la lista está escrita en las propias casillas, quien escriba en una ya liberada la rompe, y el programa cae más tarde, en una petición que no tiene la culpa.',
   falsosAmigos: [
     {
       palabra: 'thread pool',

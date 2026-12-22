@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Zona de memoria que se reparte avanzando un puntero y que se libera entera de una vez. Todos los objetos que salen de la misma arena terminan a la vez.',
   frontera:
-    'Un objeto que tenga que durar más que los demás obliga a conservar la arena entera. Y el lenguaje no sabe que existe: si alguien guarda un puntero a algo de la arena y la arena se vacía y se reutiliza, ese puntero lleva a los datos de otro sin que C lo considere un error.',
+    'Un objeto que tenga que durar más que los demás obliga a conservar la arena entera. Al vaciarla no se cierra lo que guardaran los objetos, y en C++ no se llama a ningún destructor. Y el lenguaje no sabe que existe. Si alguien guarda un puntero a algo de la arena y la arena se vacía y se reutiliza, ese puntero lleva a los datos de otro. Si son del mismo tipo, para C ni siquiera es un error.',
   falsosAmigos: [
     {
       palabra: 'arena',

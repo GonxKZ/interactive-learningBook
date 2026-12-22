@@ -227,7 +227,7 @@ export const mesaDelBuddy: Mesa<Configuracion, Estado, Accion, Suceso> = {
     omite: [
       'El terreno tiene 16 páginas. Linux reparte así millones de marcos de página, con bloques de hasta 4 MiB.',
       'Entre dos huecos iguales se elige el que empieza antes. Linux se queda con el que esté el primero en la lista de ese tamaño, que depende de lo que se haya liberado.',
-      'No hay cerrojos ni páginas apartadas para cada procesador, que en un sistema de verdad ahorran casi todas las visitas a estas listas.',
+      'No hay cerrojos ni páginas apartadas para cada procesador, que en un sistema de verdad ahorran muchas visitas a estas listas.',
     ],
     fuentes: [
       { recurso: '03-libro-2023-ostep-17-vm-freespace', lugar: '§17.4, «Buddy Allocation»' },

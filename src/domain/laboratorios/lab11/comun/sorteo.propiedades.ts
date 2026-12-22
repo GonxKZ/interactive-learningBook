@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { sortear, sortearEntero } from './sorteo.ts';
 
 const semillas = fc.integer({ min: 0, max: 2 ** 32 - 1 });
@@ -24,7 +25,7 @@ describe('leyes del sorteo por clave', () => {
   // Ji cuadrado con 9 grados de libertad. Un sorteo uniforme pasa de 27,88 una vez de cada mil, y con 25
   // muestras por ejecución la prueba fallaría sola cada cuarenta. De 60 no pasa ni una de cada mil millones,
   // y un sorteo sesgado, que deja cajones vacíos o dobles, lo supera por cientos.
-  test.prop([semillas, fc.constantFrom('mensaje-', 's', 'clave/', '')], { numRuns: 25 })(
+  test.prop([semillas, fc.constantFrom('mensaje-', 's', 'clave/', '')], { numRuns: casos(25) })(
     'reparte claves consecutivas por igual entre diez cajones',
     (semilla, prefijo) => {
       const muestras = 5000;

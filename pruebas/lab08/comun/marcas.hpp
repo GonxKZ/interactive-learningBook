@@ -9,6 +9,8 @@
 extern "C" {
 volatile std::uint32_t marca_empieza;
 volatile std::uint32_t marca_acaba;
+volatile std::uint32_t marca_pausa;
+volatile std::uint32_t marca_sigue;
 }
 
 struct Medida {
@@ -16,4 +18,12 @@ struct Medida {
     ~Medida() { marca_acaba = 1; }
     Medida(const Medida&) = delete;
     Medida& operator=(const Medida&) = delete;
+};
+
+// Lo que hace `malloc` por dentro tampoco es de la estructura: se deja fuera de la cuenta.
+struct Pausa {
+    Pausa() { marca_pausa = 1; }
+    ~Pausa() { marca_sigue = 1; }
+    Pausa(const Pausa&) = delete;
+    Pausa& operator=(const Pausa&) = delete;
 };

@@ -1,12 +1,12 @@
 {
   "id": "procedencia-de-punteros/trucos",
-  "huella": "a12f6ca4280dd14bdfa45ac7c3890147d8550f45236fb26eb61967cd8ccfadeb",
+  "huella": "39d41200e86a3459b9934651d88777272a50c1c5b495ae4cf8a48876d0412e70",
   "huellas": {
     "manifiesto": "9237e84ec7ca55df6b577aa1cae8cdb1d66471c3235dcf8db6abf57204f06a9f",
     "archivos": [
       {
         "nombre": "lista-xor.c",
-        "huella": "a7bbf8ca47cfb6ead2781f2eb085a2dc8f70dd828cd8eeacec94ac5228dd6ea1"
+        "huella": "fdad91a9e0d08eb6db3c616bee275ba6bcbb813f6212f2afa820f7ab43145839"
       },
       {
         "nombre": "marca.c",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:27:32.492Z",
+  "ejecutado": "2026-12-22T11:56:19.788Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"

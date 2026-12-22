@@ -199,13 +199,16 @@ function acceder(
   const valor = estado.punteros[por];
   if (valor === undefined) return falla('sin-valor');
   const { direccion, procedencia } = valor;
+  const torcida = direccion % TAMANO !== 0;
   const justa = (variable: Variable): boolean => DIRECCION[variable] === direccion;
   if (modelo === 'concreto') {
-    if (direccion % TAMANO !== 0) return falla('mal-alineado');
+    if (torcida) return falla('mal-alineado');
     const variable = VARIABLES.find(justa);
     return variable === undefined ? falla('sin-memoria') : { estado, variable };
   }
   if (procedencia.clase === 'vacia') return falla('sin-procedencia');
+  // Puede estar dentro de su variable y no valer, así que esto se dice antes que «cae fuera».
+  if (torcida) return falla('mal-alineado');
   const decidido = decidir(estado, procedencia, justa);
   return decidido === undefined ? falla('fuera') : { estado: decidido, variable: VARIABLES.find(justa) };
 }

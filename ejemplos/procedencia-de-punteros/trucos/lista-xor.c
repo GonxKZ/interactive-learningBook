@@ -11,6 +11,7 @@ int main(void) {
     struct nodo *nodos[4];
     for (int i = 0; i < 4; i++) {
         nodos[i] = malloc(sizeof *nodos[i]);
+        if (nodos[i] == nullptr) return 1;
         nodos[i]->dato = (i + 1) * 10;
     }
     for (int i = 0; i < 4; i++) {

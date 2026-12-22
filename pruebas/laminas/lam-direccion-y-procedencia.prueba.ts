@@ -38,6 +38,13 @@ describe('el montaje de los dos punteros', () => {
     expect(final('cuerda-p-x')).not.toEqual(final('cuerda-q-y'));
   });
 
+  it.each(ESTADOS)('al separar las piezas no se mueve nada que tenga un hilo atado: %j', (estado) => {
+    const { solidos } = montaje(estado);
+    const atados = solidos.filter(({ id }) => /^(?:numero|talon|valla|linde)/u.test(id));
+    expect(atados.length).toBeGreaterThan(0);
+    expect(atados.flatMap(({ id, aparte }) => (aparte === undefined ? [] : [id]))).toEqual([]);
+  });
+
   it('los bytes de la dirección son los de 0x1004', () => {
     const luces = montaje(INICIAL).solidos.flatMap(({ pieza, luz }) => (pieza === 'byte-p' ? [luz] : []));
     expect(luces).toEqual([1 / 8, 1 / 8, 0, 0, 0, 0, 0, 0]);

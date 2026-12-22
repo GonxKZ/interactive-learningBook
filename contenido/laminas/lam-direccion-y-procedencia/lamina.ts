@@ -318,7 +318,7 @@ export default {
   ],
   omite: [
     'La alineación. Una dirección que no sea múltiplo de cuatro no vale para un `int`, sea de quien sea.',
-    'Los trozos de una `struct` o de un array. La TS 6010 no dice nada de ellos.',
+    'Los trozos de una `struct` o de un array. Para la TS 6010, todos tienen la procedencia del objeto entero.',
     'El tiempo. Una memoria que ha dejado de existir ya no da permiso a nadie, aunque haya otra en su sitio.',
   ],
   fuentes: [VALIDO, DEFINICIONES, EXPONER, CONVERTIR, SUMAR],

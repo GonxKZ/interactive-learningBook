@@ -12,7 +12,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "primera: 5, notas[0]: 9"
+          "contiene": "primera: 5, mayor[0]: 9"
         }
       }
     },
@@ -23,7 +23,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "crece.c, clang -O2: primera: 5, notas[0]: 9"
+          "contiene": "crece.c, clang -O2: primera: 5, mayor[0]: 9"
         }
       }
     },

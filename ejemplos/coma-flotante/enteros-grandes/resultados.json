@@ -1,0 +1,42 @@
+{
+  "id": "coma-flotante/enteros-grandes",
+  "huella": "2abacaa130ed39755a0c2447395f4b4310ae4b10a1be692ccec54502eaac31fd",
+  "huellas": {
+    "manifiesto": "a665030714c311efa62eced11539340dc1e87e5d97f347b27d6656ef334ca619",
+    "archivos": [
+      {
+        "nombre": "grandes.c",
+        "huella": "c7db9b0e53d50f584079936f497ef75c5b32cf0084b0955ca6856a0db049714c"
+      },
+      {
+        "nombre": "grandes.js",
+        "huella": "9bfdb06ff616a98db4cf4cce2c0ea9d9f16481bfe07b0428eb361f0431da2372"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:57:12.091Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 grandes.c -o grandes && ./grandes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9007199254740991 -> 9007199254740991\n9007199254740992 -> 9007199254740992\n9007199254740993 -> 9007199254740992\n9007199254740994 -> 9007199254740994\n9007199254740995 -> 9007199254740996\n9007199254740996 -> 9007199254740996\n9007199254740997 -> 9007199254740996\n",
+      "errores": ""
+    },
+    {
+      "id": "en-javascript",
+      "orden": "node grandes.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9007199254740992\n9007199254740992\n",
+      "errores": ""
+    }
+  ]
+}

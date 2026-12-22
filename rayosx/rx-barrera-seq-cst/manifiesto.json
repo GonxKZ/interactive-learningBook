@@ -1,0 +1,59 @@
+{
+  "id": "rx-barrera-seq-cst",
+  "titulo": "Una barrera completa en cuatro ensambladores",
+  "archivo": "barrera.c",
+  "capas": [
+    {
+      "id": "x86-gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "x86-clang",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "arm",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c23 -O2 -ffreestanding"
+    },
+    {
+      "id": "riscv",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "riscv64",
+      "opciones": "-std=c23 -O2 -ffreestanding"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-gcc",
+      "de": "atomic_thread_fence(memory_order_seq_cst);",
+      "contiene": "lock",
+      "texto": "Un «o» con cero en lo alto de la pila. No cambia nada. Lo que se busca es el `lock`, que hace esperar a que el búfer de almacenamiento se vacíe."
+    },
+    {
+      "capa": "x86-clang",
+      "de": "atomic_thread_fence(memory_order_seq_cst);",
+      "contiene": "lock",
+      "texto": "El mismo truco con otra palabra, 64 bytes por debajo de lo alto de la pila."
+    },
+    {
+      "capa": "arm",
+      "de": "atomic_thread_fence(memory_order_seq_cst);",
+      "contiene": "dmb",
+      "texto": "Ata las lecturas y escrituras de antes con las de después. `ish` dice entre quiénes: los núcleos que comparten memoria coherente."
+    },
+    {
+      "capa": "riscv",
+      "de": "atomic_thread_fence(memory_order_seq_cst);",
+      "contiene": "fence",
+      "texto": "Dice con letras lo que ata: lecturas y escrituras antes, lecturas y escrituras después."
+    }
+  ]
+}

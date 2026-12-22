@@ -6,6 +6,8 @@
  * pedido: se le ve bajar y volver también con la pila cerrada. Baja vacío, de papel, y vuelve encendido con los bytes.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -20,7 +22,7 @@ export interface EstadoDeLasCapas {
   readonly enMemoria: boolean;
 }
 
-export const INICIAL: EstadoDeLasCapas = {
+export const REPOSO: EstadoDeLasCapas = {
   archivo: 'ext4',
   en: 'proceso/descriptor',
   conBytes: false,
@@ -37,11 +39,17 @@ const pasosDe = (id: string, partida: EstadoDeLasCapas, llega: number): readonly
   }));
 
 /** Lo que se ve en cada paso de los tres recorridos. */
-export const PASOS: Readonly<Record<string, readonly EstadoDeLasCapas[]>> = {
-  'del-disco': pasosDe('del-disco', INICIAL, 6),
-  'otra-vez': pasosDe('otra-vez', { ...INICIAL, enMemoria: true }, 3),
-  'de-proc': pasosDe('de-proc', { ...INICIAL, archivo: 'proc' }, 3),
-};
+export const PASOS = {
+  'del-disco': pasosDe('del-disco', REPOSO, 6),
+  'otra-vez': pasosDe('otra-vez', { ...REPOSO, enMemoria: true }, 3),
+  'de-proc': pasosDe('de-proc', { ...REPOSO, archivo: 'proc' }, 3),
+} satisfies Readonly<Record<string, readonly EstadoDeLasCapas[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso<EstadoDeLasCapas>(
+    PASOS[suRecorrido(PASOS, recorrido)],
+    paso,
+  )) satisfies EstadoDelPaso<EstadoDeLasCapas>;
 
 /* ---- La pila. Una unidad, un centímetro ---- */
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import lamina from '#contenido/laminas/lam-capas-de-un-sistema-de-archivos/lamina.ts';
 import {
-  INICIAL,
+  estadoDelPaso,
   montaje,
   PAGINA_DE_EXT4,
   PAGINAS_DE_TMPFS,
   paradaDe,
   PASOS,
+  REPOSO,
 } from '#contenido/laminas/lam-capas-de-un-sistema-de-archivos/montaje.ts';
 import type { EstadoDeLasCapas } from '#contenido/laminas/lam-capas-de-un-sistema-de-archivos/montaje.ts';
 import { camaraDe, PROPORCION, proyectar } from '#dominio/montaje/camara.ts';
@@ -41,7 +42,7 @@ const encendidas = (estado: EstadoDeLasCapas): readonly number[] =>
 describe('los pasos', () => {
   it('son los de los recorridos de la lámina', () => {
     for (const { id, pasos } of lamina.recorridos)
-      expect(PASOS[id]?.map(({ en }) => en)).toEqual(pasos.map(({ pieza }) => pieza));
+      expect(pasos.map((_, paso) => estadoDelPaso(id, paso).en)).toEqual(pasos.map(({ pieza }) => pieza));
   });
 
   it('el pedido sale vacío y acaba con los bytes en los tres', () => {
@@ -52,7 +53,7 @@ describe('los pasos', () => {
   });
 
   it('la página se llena cuando el disco ha contestado, y no antes', () => {
-    expect(PASOS['del-disco']?.map(({ enMemoria }) => enMemoria)).toEqual([
+    expect(PASOS['del-disco'].map(({ enMemoria }) => enMemoria)).toEqual([
       ...Array.from({ length: 7 }, () => false),
       true,
       true,
@@ -60,7 +61,7 @@ describe('los pasos', () => {
   });
 
   it('leer /proc no pasa por la caché ni por el disco', () => {
-    const sitios = PASOS['de-proc']?.map(({ en }) => en) ?? [];
+    const sitios = PASOS['de-proc'].map(({ en }) => en);
     expect(sitios).not.toContain('cache');
     expect(sitios).not.toContain('aparato');
   });
@@ -68,12 +69,12 @@ describe('los pasos', () => {
 
 describe('el montaje', () => {
   it('tiene al menos un sólido de cada pieza de la lámina y ninguno de otra', () => {
-    const montadas = montaje(INICIAL).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
+    const montadas = montaje(REPOSO).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
     expect(new Set(montadas)).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 
   it('conserva los mismos sólidos en todos los pasos, sin repetir nombres', () => {
-    const nombres = montaje(INICIAL).solidos.map(({ id }) => id);
+    const nombres = montaje(REPOSO).solidos.map(({ id }) => id);
     expect(new Set(nombres).size).toBe(nombres.length);
     for (const estado of TODOS) expect(montaje(estado).solidos.map(({ id }) => id)).toEqual(nombres);
   });
@@ -90,7 +91,7 @@ describe('el montaje', () => {
   });
 
   it('las capas se apartan hacia arriba por orden, del disco al proceso', () => {
-    const sube = (id: string): number => solido(INICIAL, id).aparte?.[1] ?? 0;
+    const sube = (id: string): number => solido(REPOSO, id).aparte?.[1] ?? 0;
     const alturas = [
       'caja-del-disco',
       'bandeja-bloques',
@@ -106,15 +107,15 @@ describe('el montaje', () => {
   });
 
   it('en la memoria se enciende lo que hay guardado del archivo que se lee, y nada más', () => {
-    expect(encendidas(INICIAL)).toEqual([]);
-    expect(encendidas({ ...INICIAL, enMemoria: true })).toEqual([PAGINA_DE_EXT4]);
-    expect(encendidas({ ...INICIAL, archivo: 'proc', enMemoria: true })).toEqual([]);
-    expect(encendidas({ ...INICIAL, archivo: 'tmpfs' })).toEqual(PAGINAS_DE_TMPFS);
+    expect(encendidas(REPOSO)).toEqual([]);
+    expect(encendidas({ ...REPOSO, enMemoria: true })).toEqual([PAGINA_DE_EXT4]);
+    expect(encendidas({ ...REPOSO, archivo: 'proc', enMemoria: true })).toEqual([]);
+    expect(encendidas({ ...REPOSO, archivo: 'tmpfs' })).toEqual(PAGINAS_DE_TMPFS);
   });
 
   it('el pedido baja apagado y de papel, y vuelve encendido', () => {
-    expect(solido(INICIAL, 'pedido')).toMatchObject({ material: 'papel', luz: 0 });
-    expect(solido({ ...INICIAL, conBytes: true }, 'pedido')).toMatchObject({ material: 'dato', luz: 1 });
+    expect(solido(REPOSO, 'pedido')).toMatchObject({ material: 'papel', luz: 0 });
+    expect(solido({ ...REPOSO, conBytes: true }, 'pedido')).toMatchObject({ material: 'dato', luz: 1 });
   });
 
   it('cerrada, el pedido queda a la vista: no tiene ninguna bandeja encima', () => {
@@ -134,19 +135,19 @@ describe('el montaje', () => {
       const grados = ((giro?.[1] ?? 0) * Math.PI) / 180;
       return [en[0] - Math.cos(grados) * medio, en[1], en[2] + Math.sin(grados) * medio];
     };
-    const [x, , z] = punta({ ...INICIAL, en: 'aparato' });
+    const [x, , z] = punta({ ...REPOSO, en: 'aparato' });
     const [xPedido, , zPedido] = paradaDe('aparato');
     expect(x).toBeCloseTo(xPedido, 6);
     expect(z).toBeCloseTo(zPedido, 6);
-    const plato = solido(INICIAL, 'plato');
+    const plato = solido(REPOSO, 'plato');
     const radio = cajaSinGirar(plato)[0] / 2;
     const hasta = ([suX, , suZ]: V3): number => Math.hypot(suX - plato.en[0], suZ - plato.en[2]);
     expect(hasta([xPedido, 0, zPedido])).toBeLessThan(radio);
-    expect(hasta(punta(INICIAL))).toBeGreaterThan(radio);
+    expect(hasta(punta(REPOSO))).toBeGreaterThan(radio);
   });
 
   it('cabe entero en el cuadro, cerrado y abierto', () => {
-    const { pose, solidos } = montaje(INICIAL);
+    const { pose, solidos } = montaje(REPOSO);
     const camara = camaraDe(pose, { ancho: PROPORCION, alto: 1 });
     for (const abierto of [0, 1])
       for (const { id, en, mide, aparte = [0, 0, 0] } of solidos.filter(esBandeja))

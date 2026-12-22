@@ -85,7 +85,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Donde le dejan los `TIEMPO` y los `CONVERTIDO` hasta que le toque.',
       porQue: 'La interrupción no puede esperar a que el sensor esté libre.',
-      cabida: [{ cuantos: 8, de: 'eventos' }],
+      cifras: [{ nombre: 'Sitios', valor: '8', categoria: 'ilustracion', matiz: deLaMaqueta }],
     },
     {
       id: 'integrador',
@@ -108,7 +108,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Donde le dejan la inclinación nueva y el aviso de que toca dar un paso.',
       porQue: 'Las dos cosas pueden llegar mientras está moviendo partículas.',
-      cabida: [{ cuantos: 8, de: 'eventos' }],
+      cifras: [{ nombre: 'Sitios', valor: '8', categoria: 'ilustracion', matiz: deLaMaqueta }],
     },
     {
       id: 'posiciones',
@@ -154,7 +154,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Donde le dejan las fotos y los avisos de que ha salido una letra.',
       porQue: 'El integrador deja la foto y sigue. No sabe si la radio está ocupada.',
-      cabida: [{ cuantos: 8, de: 'eventos' }],
+      cifras: [{ nombre: 'Sitios', valor: '8', categoria: 'ilustracion', matiz: deLaMaqueta }],
     },
     {
       id: 'libre',

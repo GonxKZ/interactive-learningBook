@@ -46,6 +46,7 @@
   }
   .ed-desenlace {
     position: relative;
+    container-type: inline-size;
   }
   .ed-desenlace > .ed-solapa {
     margin-block: 0;
@@ -59,6 +60,15 @@
     height: 2.75rem;
     margin: 0;
     font: italic var(--peso-fuerte) 1em / 1.2 var(--letra-prosa);
+  }
+  /* Con la letra muy grande en un teléfono no caben los dos: el resultado tiene su renglón, reservado siempre. */
+  @container (width < 14em) {
+    .ed-desenlace-resultado {
+      position: static;
+      height: auto;
+      min-height: 1lh;
+      margin-block-end: var(--e1);
+    }
   }
   .ed-otra-vez {
     margin: 0;

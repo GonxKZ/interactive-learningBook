@@ -218,6 +218,35 @@ test('al apostar se marca la elegida, se dice si acierta y se abre la respuesta;
   await expect(eco).toBeFocused();
 });
 
+test('el resultado se lee entero junto a su lengüeta, también en un teléfono con la letra al 200 %', async ({
+  page,
+}) => {
+  for (const ancho of [320, 390, 768]) {
+    for (const letra of [100, 200]) {
+      await abrirPractica(page, ancho);
+      await page.addStyleTag({ content: `html { font-size: ${letra}% }` });
+      const goto = page.locator('#prediccion-etiqueta-de-goto');
+      await expect(goto.locator('button.ed-apuesta-opcion').first()).toBeEnabled();
+      const alto = () => page.evaluate(() => document.documentElement.scrollHeight);
+      const antes = await alto();
+      await goto.locator('button.ed-apuesta-opcion').first().click();
+      await expect(goto.locator('[data-resultado]')).toContainText('No es esa.');
+      const pisado = await goto.evaluate((suyo) => {
+        const [lengueta, resultado] = ['summary', '[data-resultado]'].map((cual) =>
+          suyo.querySelector(cual)?.getBoundingClientRect(),
+        );
+        if (lengueta === undefined || resultado === undefined) return 'falta uno de los dos';
+        const aLoAncho = Math.min(lengueta.right, resultado.right) - Math.max(lengueta.left, resultado.left);
+        const aLoAlto = Math.min(lengueta.bottom, resultado.bottom) - Math.max(lengueta.top, resultado.top);
+        return aLoAncho > 0 && aLoAlto > 0 ? 'se pisan' : null;
+      });
+      const donde = `a ${String(ancho)} px, con la letra al ${String(letra)} %`;
+      expect(pisado, donde).toBeNull();
+      expect(await alto(), `al apostar no se mueve nada ${donde}`).toBe(antes);
+    }
+  }
+});
+
 test('al imprimir, la respuesta sale abierta y con su rótulo', async ({ page }) => {
   await abrirPractica(page, 768);
   await page.emulateMedia({ media: 'print' });

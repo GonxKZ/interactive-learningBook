@@ -202,7 +202,7 @@ Rodea una tabla de Markdown y la hace explorable: fijar columnas, resaltar difer
 
 ### `<Predice id pregunta ejemplo? paso?>`, `<Opcion correcta? salida?>` y `<Respuesta>`
 
-El lector apuesta antes de ver la respuesta. `id` es único en el capítulo: con él se recuerda lo que contestó. La pregunta admite las mismas marcas que los datos, que se explican al final.
+El lector apuesta antes de ver la respuesta. `id` es único en el capítulo: con él se recuerda lo que contestó. Al imprimir sale siempre la respuesta, a diferencia de la solución de un ejercicio, porque el texto que sigue cuenta con ella. La pregunta admite las mismas marcas que los datos, que se explican al final.
 
 Cuando la pregunta trata de lo que hace un programa, la respuesta la da el programa. Acierta la opción cuya `salida` aparece en el resultado guardado de ese paso:
 

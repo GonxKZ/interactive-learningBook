@@ -1,12 +1,20 @@
 {
   "id": "bytes-y-texto/desalineado",
-  "huella": "0e947d06f3f397439402b31e77ebf346b59fb01940cf8f09dea72f2ebc376517",
+  "huella": "4014ab120a58eaa79a1d8065ccfdd88f5ed1fc9db7f41c1279edb64b8e8212a5",
   "huellas": {
-    "manifiesto": "0835c22c73d0976825b6afae7e3f81ffa36e5c9765fb12b05bdec301c6e29f01",
+    "manifiesto": "3acf7409a3e56f076d3dcad9ef314e3a333857340c47e45477360e34315a7ad0",
     "archivos": [
       {
         "nombre": "trampa.c",
         "huella": "613564b2ce1205fd7c57b7bdebaae2d9974f68b74cb4fdf783ea3f1efa3aa77f"
+      },
+      {
+        "nombre": "doblar.c",
+        "huella": "423c32854d22ffdd91bedaa153621afaaec9c43cde8f68e75f6ca7048257a755"
+      },
+      {
+        "nombre": "bucle.c",
+        "huella": "9afbdff8d14560020923af40e3e81129a76628b9312bc7025cd051747c6bb59e"
       },
       {
         "nombre": "copiar.c",
@@ -18,13 +26,14 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:16:32.355Z",
+  "ejecutado": "2026-12-22T06:04:46.529Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic"
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
   },
   "pasos": [
     {
@@ -37,11 +46,35 @@
     },
     {
       "id": "vigilar",
-      "orden": "clang -std=c23 -fsanitize=undefined -fno-sanitize-recover=undefined trampa.c -o trampa && ./trampa",
-      "codigoDeSalida": 1,
+      "orden": "clang -std=c23 -fsanitize=undefined -fno-sanitize-recover=undefined trampa.c -o trampa && { ./trampa 2> aviso.txt; head -n 1 aviso.txt >&2; }",
+      "codigoDeSalida": 0,
       "senal": null,
       "salida": "",
-      "errores": "trampa.c:7:22: runtime error: load of misaligned address ‹A› for type 'uint32_t' (aka 'unsigned int'), which requires 4 byte alignment\n‹A›: note: pointer points here\n 7f 00 00  07 cd 34 ab 12 00 00 00  50 bc ba b2 ff 7f 00 00  01 a6 e2 02 5a 75 00 00  80 e9 02 8c d5\n              ^ \nSUMMARY: UndefinedBehaviorSanitizer: undefined-behavior trampa.c:7:22 \n"
+      "errores": "trampa.c:7:22: runtime error: load of misaligned address ‹A› for type 'uint32_t' (aka 'unsigned int'), which requires 4 byte alignment\n"
+    },
+    {
+      "id": "bucle",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 doblar.c bucle.c -o bucle && ./bucle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-cae",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -mtune=nocona doblar.c bucle.c -o bucle && ./bucle",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "bucle-instrucciones",
+      "orden": "gcc -std=c23 -O3 -mtune=nocona -c doblar.c && objdump -d -M intel --no-show-raw-insn doblar.o | grep -E 'movdq'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  80:\tmovdqa xmm0,XMMWORD PTR [rax]\n  89:\tmovdqa XMMWORD PTR [rax],xmm0\n",
+      "errores": ""
     },
     {
       "id": "riscv",

@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'La norma que da un número, el [[punto-de-codigo|punto de código]], a cada carácter de casi todas las escrituras, y que dice además cómo se comporta cada uno.',
   frontera:
-    'No dice cómo se guardan esos números. De eso se encargan las codificaciones, como UTF-8 o UTF-16.',
+    'El número de un carácter no dice cómo se guarda. La misma norma define aparte las codificaciones, UTF-8, UTF-16 y UTF-32, que lo convierten en bytes.',
   falsosAmigos: [
     {
       palabra: 'UTF-8',
@@ -30,7 +30,7 @@ export default definirTermino({
       codigo: "ord('\\u20ac')  # 8364, o sea 0x20AC",
     },
     rust: { como: '`char` guarda un punto de código que no sea un sustituto, en cuatro bytes.' },
-    cuda: { noExiste: 'En la GPU no hay más texto que bytes.' },
+    cuda: { como: 'Como en C++. `char32_t` guarda un punto de código.' },
   },
   vecinos: [
     {

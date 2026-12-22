@@ -1,0 +1,14 @@
+{
+  "id": "datos-y-operaciones/chispa-y-humo",
+  "titulo": "Una chispa que se convierte en humo",
+  "archivos": ["particula.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra particula.c -o particula && ./particula",
+      "espera": { "clase": "exito", "salida": { "contiene": "paso 3: baja más deprisa, ahora es humo" } }
+    }
+  ],
+  "determinista": true
+}

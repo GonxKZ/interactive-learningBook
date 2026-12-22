@@ -30,7 +30,7 @@ export default definirTermino({
     java: { como: '`codePointAt` y `codePoints` los recorren.', codigo: '"😀".codePointCount(0, 2) // 1' },
     python: { como: '`len` los cuenta, `ord` da el número y `chr` hace lo contrario.' },
     rust: { como: '`chars` los recorre.', codigo: '"😀".chars().count() // 1' },
-    cuda: { noExiste: 'En la GPU no hay más texto que bytes.' },
+    cuda: { como: 'Se guarda en un `char32_t`, como en C++.' },
   },
   vecinos: [
     { termino: 'unicode', vinculo: 'parte-de', explicacion: 'Unicode es la lista de todos ellos.' },

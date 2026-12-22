@@ -1,0 +1,14 @@
+{
+  "id": "leer-un-programa/formatos",
+  "titulo": "Un valor para cada formato de printf",
+  "archivos": ["formatos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 formatos.c -o formatos && ./formatos",
+      "espera": { "clase": "exito", "salida": { "contiene": "%x   escribe 3bd5f" } }
+    }
+  ],
+  "determinista": true
+}

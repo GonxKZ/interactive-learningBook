@@ -1,0 +1,69 @@
+{
+  "id": "tipo-efectivo-y-aliasing/leer-los-bits",
+  "huella": "20d37eeadc28548cbea2e152f6a5ab0e775735f6372a575453dc5783a913dfaf",
+  "huellas": {
+    "manifiesto": "f431e3cc658c70181ed70d66d8d14d9e46e1feba8365848cc1678165c50be258",
+    "archivos": [
+      {
+        "nombre": "bits.c",
+        "huella": "a0c4accedbbf846c40f53c422178922a87907ed967448466203dfa632dd15b87"
+      },
+      {
+        "nombre": "bits.cpp",
+        "huella": "e3866aad6f72ea64ffaf1b8046ad80ba89c29f2f879afc4e895bd7a9178fcab7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:47:07.976Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc-o2",
+      "orden": "gcc -std=c23 -O2 -Wall -c bits.c 2> /dev/null && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <con_molde>:\n   0:\tendbr64\n   4:\tmovd   eax,xmm0\n   8:\tret\n   9:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000010 <con_memcpy>:\n  10:\tendbr64\n  14:\tmovd   eax,xmm0\n  18:\tret\n  19:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000020 <con_union>:\n  20:\tendbr64\n  24:\tmovd   eax,xmm0\n  28:\tret\n  29:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000030 <con_bytes>:\n  30:\tendbr64\n  34:\tmovd   eax,xmm0\n  38:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-o2",
+      "orden": "clang -std=c23 -O2 -Wall -c bits.c && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <con_molde>:\n   0:\tmovd   eax,xmm0\n   4:\tret\n   5:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000010 <con_memcpy>:\n  10:\tmovd   eax,xmm0\n  14:\tret\n  15:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000020 <con_union>:\n  20:\tmovd   eax,xmm0\n  24:\tret\n  25:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000030 <con_bytes>:\n  30:\tmovd   eax,xmm0\n  34:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -O2 -Wall -c bits.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "bits.c: In function ‘con_molde’:\nbits.c:4:13: warning: dereferencing type-punned pointer will break strict-aliasing rules [-Wstrict-aliasing]\n    4 |     return *(unsigned *)&x;\n      |             ^~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "cpp-gcc",
+      "orden": "g++ -std=c++23 -O2 -c bits.cpp && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <_Z9con_moldef>:\n   0:\tendbr64\n   4:\tmovd   eax,xmm0\n   8:\tret\n   9:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000010 <_Z10con_memcpyf>:\n  10:\tendbr64\n  14:\tmovd   eax,xmm0\n  18:\tret\n  19:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000020 <_Z9con_unionf>:\n  20:\tendbr64\n  24:\tmovd   eax,xmm0\n  28:\tret\n  29:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000030 <_Z12con_bit_castf>:\n  30:\tendbr64\n  34:\tmovd   eax,xmm0\n  38:\tret\n  39:\tnop    DWORD PTR [rax+0x0]\n\n0000000000000040 <_Z11byte_a_bytef>:\n  40:\tendbr64\n  44:\tmovd   eax,xmm0\n  48:\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp-clang",
+      "orden": "clang++ -std=c++23 -O2 -c bits.cpp && objdump -d -M intel --no-show-raw-insn bits.o | tail -n +7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <_Z9con_moldef>:\n   0:\tmovd   eax,xmm0\n   4:\tret\n   5:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000010 <_Z10con_memcpyf>:\n  10:\tmovd   eax,xmm0\n  14:\tret\n  15:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000020 <_Z9con_unionf>:\n  20:\tmovd   eax,xmm0\n  24:\tret\n  25:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000030 <_Z12con_bit_castf>:\n  30:\tmovd   eax,xmm0\n  34:\tret\n  35:\tdata16 cs nop WORD PTR [rax+rax*1+0x0]\n\n0000000000000040 <_Z11byte_a_bytef>:\n  40:\tmovd   eax,xmm0\n  44:\tret\n",
+      "errores": ""
+    }
+  ]
+}

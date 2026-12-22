@@ -16,7 +16,7 @@ export default definirTermino({
       palabra: 'bit order',
       idioma: 'en',
       aclaracion:
-        'Es el orden de los bits dentro de un byte. Un programa no puede verlo, porque los bits no tienen dirección. Sí le importa a quien diseña un cable por el que viajan de uno en uno.',
+        'Es el orden de los bits dentro de un byte. En un PC un programa no puede verlo, porque los bits no tienen dirección. Sí le importa a quien diseña un cable por el que viajan de uno en uno.',
     },
   ],
   lenguajes: {

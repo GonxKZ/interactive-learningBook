@@ -83,7 +83,7 @@ const ficha = {
     'Dieciséis bytes de memoria que se leen como enteros, como números con decimales y como texto, en los dos órdenes.',
   representa: [
     'Las lecturas que haría un programa en C con `memcpy` en una máquina little-endian y en una big-endian.',
-    'El descodificador estricto de UTF-8 que pide la norma, con el byte exacto en el que se para y el motivo.',
+    'El descodificador estricto de UTF-8 que pide la norma, con el lugar donde empieza lo primero que no es un carácter y el motivo.',
     'Los textos de C, que acaban en el primer byte a cero.',
   ] as const,
   omite: [

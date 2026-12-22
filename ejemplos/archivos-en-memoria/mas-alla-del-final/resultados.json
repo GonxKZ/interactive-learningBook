@@ -1,0 +1,37 @@
+{
+  "id": "archivos-en-memoria/mas-alla-del-final",
+  "huella": "d8637770135c34842c45d812f1af17ddb6163f3a76c74a5ece624397693acfcb",
+  "huellas": {
+    "manifiesto": "e9bdb10fa32cf9e7e8bd02b5f9b44f6e63e858c8be607fe07ece671b067ca23f",
+    "archivos": [
+      {
+        "nombre": "final.c",
+        "huella": "17d984f4d8b841d31ac6ec8ec2a76bec74c3f53ac586e9ea8a8e072dd56fc1bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:21:07.689Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra final.c -o final",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "./final",
+      "codigoDeSalida": null,
+      "senal": "SIGBUS",
+      "salida": "",
+      "errores": "el archivo mide 5000 bytes\npread en 5000 devuelve 0\nvoy a escribir en la tercera página\n"
+    }
+  ]
+}

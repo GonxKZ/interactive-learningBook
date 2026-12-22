@@ -3,6 +3,8 @@
   "titulo": "Leer un entero en una dirección que no es múltiplo de cuatro",
   "archivos": [
     "trampa.c",
+    "doblar.c",
+    "bucle.c",
     "copiar.c",
     "riscv.sh"
   ],
@@ -21,11 +23,42 @@
     {
       "id": "vigilar",
       "titulo": "Con el detector de comportamiento indefinido",
-      "orden": "clang -std=c23 -fsanitize=undefined -fno-sanitize-recover=undefined trampa.c -o trampa && ./trampa",
+      "orden": "clang -std=c23 -fsanitize=undefined -fno-sanitize-recover=undefined trampa.c -o trampa && { ./trampa 2> aviso.txt; head -n 1 aviso.txt >&2; }",
       "espera": {
         "clase": "detectado-por",
         "herramienta": "undefined",
         "aviso": "misaligned address"
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "Doblar mil números",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 doblar.c bucle.c -o bucle && ./bucle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10"
+        }
+      }
+    },
+    {
+      "id": "bucle-cae",
+      "titulo": "El mismo programa, ajustado para un Pentium 4",
+      "orden": "gcc -std=c23 -Wall -Wextra -O3 -mtune=nocona doblar.c bucle.c -o bucle && ./bucle",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "bucle-instrucciones",
+      "titulo": "Con qué lee y escribe el bucle",
+      "orden": "gcc -std=c23 -O3 -mtune=nocona -c doblar.c && objdump -d -M intel --no-show-raw-insn doblar.o | grep -E 'movdq'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movdqa"
+        }
       }
     },
     {
@@ -40,5 +73,5 @@
       }
     }
   ],
-  "determinista": false
+  "determinista": true
 }

@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Por muchos bancos que trabajen a la vez, los datos tienen que salir por unos cables, y en cada instante solo los puede usar uno.',
   definicion:
-    'Cables de órdenes, direcciones y datos que unen el controlador de memoria con uno o más rangos de chips. Los bancos de un canal se turnan para usarlos, y dos canales no comparten nada.',
+    'Cables de órdenes, direcciones y datos que unen el controlador de memoria con uno o más rangos de chips. Los bancos de un canal se turnan para usarlos, y dos canales no comparten cables.',
   frontera:
     'Un módulo no es un canal. Dos módulos pueden colgar del mismo, y entonces añaden capacidad y no ancho de banda. En DDR5 pasa lo contrario, y cada módulo lleva dos subcanales de la mitad de ancho que funcionan por separado.',
   falsosAmigos: [

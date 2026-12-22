@@ -101,7 +101,10 @@ export function dibujosFueraDePagina(): readonly string[] {
   }
   const escenas = new Map<string, Medido[]>();
   for (const dibujo of document.querySelectorAll('[data-momento]')) {
-    const tope = dibujo.closest('.banco__hoja')?.querySelector('.mide-el-alto')?.getBoundingClientRect().height;
+    const tope = dibujo
+      .closest('.banco__hoja')
+      ?.querySelector('.mide-el-alto')
+      ?.getBoundingClientRect().height;
     if (!dibujo.checkVisibility() || tope === undefined) continue;
     const caja = dibujo.getBoundingClientRect().height;
     const escena = dibujo.getAttribute('data-escena') ?? '';

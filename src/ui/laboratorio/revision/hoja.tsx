@@ -9,6 +9,7 @@ import type { IdMotor } from '#dominio/compartido/identificadores.ts';
 import huecos from '#ui/estilo/huecos.css?inline';
 import letra from '#ui/estilo/letra.css?inline';
 import lineas from '#ui/estilo/lineas.css?inline';
+import prosa from '#ui/estilo/prosa.css?inline';
 import tokens from '#ui/estilo/tokens.css?inline';
 import papel from '#ui/libro/papel/papel.css?inline';
 import { repartir, SIN_ATENCION } from '../atributos.ts';
@@ -114,7 +115,10 @@ function EnSuSitio({
   );
 }
 
-/** Cada dibujo va en la misma hoja desplegada en que lo pone el banco. */
+/**
+ * Cada dibujo va en la misma hoja desplegada en que lo pone el banco, y dentro de la prosa, como en un capítulo: sus
+ * reglas para las tablas, las listas y el código también llegan al dibujo.
+ */
 function Hoja({
   titulo,
   momentos,
@@ -128,16 +132,18 @@ function Hoja({
       {momentos.map((momento) => (
         <section key={momento.lugar}>
           <h2>{momento.lugar}</h2>
-          <div className="banco-marco" data-medio="pantalla">
-            <div className="banco" data-dos={momento.comparada ? '' : undefined}>
-              <div className="banco__hoja">
-                <span className="mide-el-alto" />
-                <EnSuSitio momento={momento} dibujo={momento.pantalla} />
+          <div className="prosa">
+            <div className="banco-marco" data-medio="pantalla">
+              <div className="banco" data-dos={momento.comparada ? '' : undefined}>
+                <div className="banco__hoja">
+                  <span className="mide-el-alto" />
+                  <EnSuSitio momento={momento} dibujo={momento.pantalla} />
+                </div>
               </div>
             </div>
-          </div>
-          <div className="banco-marco" data-medio="papel">
-            <EnSuSitio momento={momento} dibujo={momento.papel} />
+            <div className="banco-marco" data-medio="papel">
+              <EnSuSitio momento={momento} dibujo={momento.papel} />
+            </div>
           </div>
         </section>
       ))}
@@ -155,7 +161,7 @@ export async function hojaDeMomentos(id: IdMotor): Promise<string> {
     DIBUJADOS,
     ({ pantalla }) => pantalla.replace(/<[^>]*>/gu, '').length,
   );
-  const estilos = [tokens, letra, huecos, lineas, papel, banco, (await hojaDe(id)) ?? '', DE_LA_HOJA];
+  const estilos = [tokens, letra, huecos, lineas, prosa, papel, banco, (await hojaDe(id)) ?? '', DE_LA_HOJA];
   const cuerpo = renderToStaticMarkup(<Hoja titulo={registrada.ficha.titulo} momentos={momentos} />);
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${id}</title><style>${estilos.join('\n')}</style></head><body>${cuerpo}</body></html>`;
 }

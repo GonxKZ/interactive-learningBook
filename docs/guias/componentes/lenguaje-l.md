@@ -312,6 +312,8 @@ import Taller from '#ui/lenguaje-l/taller/Taller.astro';
 
 Al construir la página queda impreso con el programa, el principio del camino de cuarenta partículas y las líneas de cada etapa, y así se lee sin JavaScript y en papel. El compilador y React se descargan cuando el lector se acerca.
 
+El nombre de una etapa la abre a toda la página. Entonces cada línea lleva al lado lo que hace, y si no caben todas se pasa de hoja.
+
 Las partículas las mueve el programa del lector compilado a WebAssembly, y hay hasta 20 000. A la que se sigue la ejecuta además el intérprete, y de ahí salen los valores del margen y los del árbol. Si el programa tiene una función `principal`, se ejecuta cada vez que cambia y lo que escribe sale junto a la caja.
 
 ### Las piezas por separado

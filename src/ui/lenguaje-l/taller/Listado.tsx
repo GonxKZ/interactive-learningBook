@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactElement 
 import { escribirCorto, sinPasar, valoresPorRenglon } from '#dominio/lenguaje-l/taller/al-margen.ts';
 import { enRenglones, type Marca, type Retal } from '#dominio/lenguaje-l/taller/renglones.ts';
 import type { AccionDeTaller, EstadoDeTaller } from './estado.ts';
+import { Folio } from './Folio.tsx';
 import type { Observacion } from './simulacion.ts';
 
 type ClaseDeMarca = 'elegido' | 'senalado' | 'error' | 'sin-pasar';
@@ -84,10 +85,17 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
     const vigia = new ResizeObserver(mirar);
     vigia.observe(suya);
     if (suya.firstElementChild !== null) vigia.observe(suya.firstElementChild);
+    // Al escribir, el navegador mueve la hoja lo justo para que se vea el cursor. Se deja en un renglón entero.
+    const cuadrar = (): void => {
+      const alto = Number.parseFloat(getComputedStyle(suya).lineHeight);
+      suya.scrollTo({ top: Math.round(suya.scrollTop / alto) * alto });
+    };
     suya.addEventListener('scroll', mirar, { passive: true });
+    suya.addEventListener('scrollend', cuadrar);
     return () => {
       vigia.disconnect();
       suya.removeEventListener('scroll', mirar);
+      suya.removeEventListener('scrollend', cuadrar);
     };
   }, []);
 
@@ -99,7 +107,6 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
     suya.scrollTo({ top: filas[destino]?.offsetTop ?? 0 });
   };
   const ultimo = vista === null ? renglones.length : Math.min(vista.primero + vista.caben, renglones.length);
-  const seCorta = vista !== null && vista.caben < renglones.length;
 
   return (
     <div className="tl-listado">
@@ -140,33 +147,13 @@ export function Listado({ estado, observacion, hacer, idDeErrores }: PropsDeList
           />
         </div>
       </div>
-      {seCorta && (
-        <div className="tl-folio">
-          <button
-            type="button"
-            className="tl-pasa"
-            disabled={vista.primero === 0}
-            onClick={() => {
-              pasar(-1);
-            }}
-          >
-            <span className="tl-oculto">Renglones anteriores</span>
-          </button>
-          <span>
-            {vista.primero + 1}–{ultimo} de {renglones.length}
-          </span>
-          <button
-            type="button"
-            className="tl-pasa tl-pasa--sigue"
-            disabled={ultimo >= renglones.length}
-            onClick={() => {
-              pasar(1);
-            }}
-          >
-            <span className="tl-oculto">Renglones siguientes</span>
-          </button>
-        </div>
-      )}
+      <Folio
+        que="Renglones"
+        primero={(vista?.primero ?? 0) + 1}
+        ultimo={ultimo}
+        total={renglones.length}
+        pasar={pasar}
+      />
     </div>
   );
 }

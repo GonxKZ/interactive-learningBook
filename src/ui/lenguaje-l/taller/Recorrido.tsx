@@ -1,5 +1,5 @@
 /** Lo que ha dado el trozo elegido en cada etapa, una tira de papel debajo de otra. */
-import { useId, useMemo, type CSSProperties, type Dispatch, type ReactElement } from 'react';
+import { useId, useMemo, useState, type CSSProperties, type Dispatch, type ReactElement } from 'react';
 import { escribirCorto } from '#dominio/lenguaje-l/taller/al-margen.ts';
 import { recortarArbol, type Pieza } from '#dominio/lenguaje-l/taller/arbol-recortado.ts';
 import type { NombreDeHoja } from '#dominio/lenguaje-l/taller/nombres-de-hojas.ts';
@@ -7,6 +7,7 @@ import { extraer, haciaFuera, type ProgramaEnHojas, type Renglon } from '#domini
 import { trozoDe } from '#dominio/lenguaje-l/posicion.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
 import type { AccionDeTaller, EstadoDeTaller } from './estado.ts';
+import { Folio } from './Folio.tsx';
 import type { Observacion } from './simulacion.ts';
 
 export const TITULOS: Readonly<Record<NombreDeHoja, string>> = {
@@ -20,7 +21,8 @@ export const TITULOS: Readonly<Record<NombreDeHoja, string>> = {
 /** Cuántas líneas se ven de cada etapa con todas a la vista, y cuántas en una abierta. */
 const EN_TIRA = { ancho: 5, estrecho: 2 } as const;
 const EN_FICHAS = { ancho: 24, estrecho: 12 } as const;
-const ABIERTA = 26;
+/** Cuántas caben en una página cuando la etapa está abierta. Las líneas llevan al lado lo que hacen. */
+const POR_PAGINA = { fichas: 100, lineas: 12 } as const;
 const MEDIDAS = { cerrada: { hojas: 7, pisos: 3 }, abierta: { hojas: 9, pisos: 7 } } as const;
 
 interface PropsDeRecorrido {
@@ -34,6 +36,36 @@ const enUnaLinea = (texto: string): string => {
   const seguido = texto.replaceAll(/\s+/gu, ' ');
   return seguido.length <= 44 ? seguido : `${seguido.slice(0, 43)}…`;
 };
+
+const DE_QUE_SON = {
+  pila: 'de la máquina de pila',
+  intermedio: 'de tres direcciones',
+  procesador: 'de x86-64',
+  navegador: 'de WebAssembly',
+} as const;
+
+/** Cuánto ocupa el trozo elegido en cada etapa. Si en alguna no da nada por separado no hay qué comparar. */
+function contarLineas(
+  programa: ProgramaEnHojas,
+  elegido: number,
+  hojas: readonly NombreDeHoja[],
+): string | null {
+  const cuentas = hojas.flatMap((cual) => {
+    if (cual === 'fichas' || cual === 'arbol') return [];
+    const { renglones, dentroDe } = extraer(programa, cual, elegido);
+    return [{ cual, cuantas: dentroDe === null ? renglones.length : 0 }];
+  });
+  const [primera, ...otras] = cuentas;
+  if (primera === undefined || cuentas.some(({ cuantas }) => cuantas === 0)) return null;
+  const fichas = extraer(programa, 'fichas', elegido).renglones.length;
+  const instrucciones = [
+    `${primera.cuantas} ${primera.cuantas === 1 ? 'instrucción' : 'instrucciones'} ${DE_QUE_SON[primera.cual]}`,
+    ...otras.map(({ cual, cuantas }) => `${cuantas} ${DE_QUE_SON[cual]}`),
+  ];
+  const salen = primera.cuantas === 1 ? 'sale' : 'salen';
+  const lista = new Intl.ListFormat('es').format(instrucciones);
+  return `De ${fichas === 1 ? '1 ficha' : `${fichas} fichas`} ${salen} ${lista}.`;
+}
 
 export function Recorrido({ estado, observacion, hojas, hacer }: PropsDeRecorrido): ReactElement {
   const { programa, elegido, senalado, abierta } = estado;
@@ -78,13 +110,16 @@ export function Recorrido({ estado, observacion, hojas, hacer }: PropsDeRecorrid
           hacer={hacer}
         />
       ))}
-      <p className="tl-nota" aria-live="polite">
-        {senalado === null ? null : (
-          <>
-            <code>{senalado.texto.trim()}</code> <Marcado texto={senalado.glosa} />
-          </>
-        )}
-      </p>
+      <div className="tl-nota" data-sobra={abierta !== null && abierta !== 'fichas' && abierta !== 'arbol'}>
+        {senalado === null && abierta === null && <p>{contarLineas(programa, elegido, hojas)}</p>}
+        <p aria-live="polite">
+          {senalado !== null && (
+            <>
+              <code>{senalado.texto.trim()}</code> <Marcado texto={senalado.glosa} />
+            </>
+          )}
+        </p>
+      </div>
     </div>
   );
 }
@@ -147,7 +182,12 @@ function Tira(props: PropsDeTira): ReactElement {
             <code>{enUnaLinea(trozoDe(programa.texto, contenedor.nodo.tramo))}</code>:
           </p>
         )}
-        {cual === 'arbol' ? <Arbol {...props} /> : <Lineas {...props} renglones={renglones} />}
+        {cual === 'arbol' ? (
+          <Arbol {...props} />
+        ) : (
+          // Con otro trozo se empieza otra vez por la primera página.
+          <Lineas key={`${elegido}-${abierta}`} {...props} renglones={renglones} />
+        )}
       </div>
     </section>
   );
@@ -160,41 +200,58 @@ function Lineas({
   abierta,
   hacer,
 }: PropsDeTira & { readonly renglones: readonly Renglon[] }): ReactElement {
-  const { ancho, estrecho } = cual === 'fichas' ? EN_FICHAS : EN_TIRA;
-  const maximo = abierta ? ABIERTA * (cual === 'fichas' ? 6 : 1) : ancho;
+  const [pagina, setPagina] = useState(0);
+  const sonFichas = cual === 'fichas';
+  const { ancho, estrecho } = sonFichas ? EN_FICHAS : EN_TIRA;
+  const caben = !abierta ? ancho : sonFichas ? POR_PAGINA.fichas : POR_PAGINA.lineas;
+  const primera = pagina * caben;
   const senalar = (renglon: Renglon | null) => (): void => {
     hacer({ tipo: 'senalar', renglon });
   };
   return (
-    <ol className={cual === 'fichas' ? 'tl-fichas' : 'tl-lineas'}>
-      {renglones.slice(0, maximo).map((renglon) => (
-        <li key={renglon.id}>
-          <button
-            type="button"
-            className="tl-linea"
-            data-encendida={senalado?.id === renglon.id || senalado?.nodo === renglon.nodo}
-            onPointerEnter={senalar(renglon)}
-            onPointerLeave={senalar(null)}
-            onFocus={senalar(renglon)}
-            onBlur={senalar(null)}
-            onClick={senalar(renglon)}
-          >
-            {cual !== 'fichas' && <span className="tl-margen">{renglon.margen}</span>}
-            <code>{renglon.texto.trimEnd()}</code>
-          </button>
-        </li>
-      ))}
-      <Faltan clase="ancho" cuantas={renglones.length - maximo} cual={cual} abierta={abierta} hacer={hacer} />
-      {!abierta && (
-        <Faltan
-          clase="estrecho"
-          cuantas={renglones.length - estrecho}
-          cual={cual}
-          abierta={abierta}
-          hacer={hacer}
+    <>
+      <ol className={sonFichas ? 'tl-fichas' : 'tl-lineas'} start={primera + 1}>
+        {renglones.slice(primera, primera + caben).map((renglon) => (
+          <li key={renglon.id}>
+            <button
+              type="button"
+              className="tl-linea"
+              data-encendida={senalado?.id === renglon.id || senalado?.nodo === renglon.nodo}
+              onPointerEnter={senalar(renglon)}
+              onPointerLeave={senalar(null)}
+              onFocus={senalar(renglon)}
+              onBlur={senalar(null)}
+              onClick={senalar(renglon)}
+            >
+              {!sonFichas && <span className="tl-margen">{renglon.margen}</span>}
+              <code>{renglon.texto.trimEnd()}</code>
+              {abierta && !sonFichas && (
+                <span className="tl-glosa">
+                  <Marcado texto={renglon.glosa} />
+                </span>
+              )}
+            </button>
+          </li>
+        ))}
+        {!abierta && (
+          <>
+            <Faltan clase="ancho" cuantas={renglones.length - ancho} cual={cual} hacer={hacer} />
+            <Faltan clase="estrecho" cuantas={renglones.length - estrecho} cual={cual} hacer={hacer} />
+          </>
+        )}
+      </ol>
+      {abierta && (
+        <Folio
+          que={sonFichas ? 'Fichas' : 'Líneas'}
+          primero={primera + 1}
+          ultimo={Math.min(primera + caben, renglones.length)}
+          total={renglones.length}
+          pasar={(hacia) => {
+            setPagina(pagina + hacia);
+          }}
         />
       )}
-    </ol>
+    </>
   );
 }
 
@@ -203,28 +260,22 @@ function Faltan({
   clase,
   cuantas,
   cual,
-  abierta,
   hacer,
-}: Pick<PropsDeTira, 'cual' | 'abierta' | 'hacer'> & {
+}: Pick<PropsDeTira, 'cual' | 'hacer'> & {
   readonly clase: 'ancho' | 'estrecho';
   readonly cuantas: number;
 }): ReactElement | null {
   if (cuantas <= 0) return null;
-  const texto = `y ${cuantas} más`;
   return (
     <li className={`tl-faltan tl-faltan--${clase}`}>
-      {abierta ? (
-        <span>{texto}</span>
-      ) : (
-        <button
-          type="button"
-          onClick={() => {
-            hacer({ tipo: 'abrir', hoja: cual });
-          }}
-        >
-          {texto}
-        </button>
-      )}
+      <button
+        type="button"
+        onClick={() => {
+          hacer({ tipo: 'abrir', hoja: cual });
+        }}
+      >
+        y {cuantas} más
+      </button>
     </li>
   );
 }
@@ -241,7 +292,9 @@ function Arbol({ programa, elegido, senalado, abierta, observacion, hacer }: Pro
   const hilo = ({ x, piso, padre }: Pieza): string | null => {
     const suyo = padre === null ? undefined : porNodo.get(padre);
     if (suyo === undefined) return null;
-    const [arriba, abajo] = [suyo.piso + 0.62, piso + 0.12];
+    // Una pieza sin valor es la mitad de alta.
+    const borde = observacion.seguimiento.valores.has(suyo.nodo) ? 0.62 : 0.36;
+    const [arriba, abajo] = [suyo.piso + borde, piso + 0.12];
     const medio = (arriba + abajo) / 2;
     return `M${100 * suyo.x} ${arriba}C${100 * suyo.x} ${medio} ${100 * x} ${medio} ${100 * x} ${abajo}`;
   };

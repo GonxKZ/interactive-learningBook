@@ -109,7 +109,11 @@
     background: var(--papel-elevado);
   }
   .tl-ventana {
-    block-size: calc(16 * var(--renglon) + 2 * var(--e2));
+    --alto: var(--renglon);
+    /* Un número entero de renglones, y el blanco fuera: así no asoma medio renglón. */
+    block-size: calc(16 * var(--alto));
+    margin-block: var(--e2) 0;
+    line-height: var(--alto);
     overflow: auto;
     scrollbar-width: none;
   }
@@ -121,11 +125,11 @@
   .tl-campo {
     inline-size: 100%;
     margin: 0;
-    padding: var(--e2) 6.5rem var(--e2) 2.4rem;
+    padding: 0 6.5rem 0 2.4rem;
     border: 0;
     background: none;
     font-size: var(--letra);
-    line-height: var(--renglon);
+    line-height: var(--alto);
     letter-spacing: 0;
     tab-size: 4;
     white-space: pre-wrap;
@@ -159,7 +163,7 @@
   .tl-renglon {
     position: relative;
     display: block;
-    min-block-size: var(--renglon);
+    min-block-size: var(--alto);
     counter-increment: renglon;
 
     &::before {
@@ -240,6 +244,10 @@
     padding-block: 0.15rem 0.3rem;
     color: var(--tinta-tenue);
     font-variant-numeric: tabular-nums;
+
+    &[data-cabe='true'] {
+      visibility: hidden;
+    }
   }
   .tl .tl-pasa {
     position: relative;
@@ -392,7 +400,7 @@
         repeating-linear-gradient(
             90deg,
             var(--linea-firme) 0 1px,
-            transparent 1px calc((100% - 0.7rem - 1px) / 3)
+            transparent 1px calc((100% - 0.35rem - 1px) / 3)
           )
           0.35rem 50% / calc(100% - 0.35rem) 0.6rem no-repeat,
         linear-gradient(var(--linea-firme) 0 0) 50% / calc(100% - 0.7rem) 1px no-repeat;
@@ -528,7 +536,7 @@
   .tl-tira {
     position: relative;
     display: grid;
-    grid-template-columns: 6.2rem minmax(0, 1fr);
+    grid-template-columns: 8.2rem minmax(0, 1fr);
     align-items: start;
     padding: 0.4rem 0.6rem 0.4rem 0;
     border: var(--trazo) solid var(--linea);
@@ -609,6 +617,32 @@
     &[data-encendida='true'] {
       background: var(--acento-suave);
     }
+  }
+  /* Abierta, cada línea lleva al lado lo que hace. */
+  .tl [data-abierta] .tl-tira {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4rem;
+    padding-inline-start: 1.3rem;
+  }
+  .tl [data-abierta] .tl-titulo {
+    padding: 0;
+  }
+  .tl [data-abierta] .tl-lineas .tl-linea {
+    grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) auto;
+    padding: 0.3rem;
+    border-block-start: var(--trazo) solid var(--linea);
+  }
+  .tl [data-abierta] .tl-lineas {
+    margin-inline: -0.3rem;
+  }
+  .tl [data-abierta] .tl-lineas li:first-child .tl-linea {
+    border-block-start: 0;
+  }
+  .tl-glosa {
+    order: -1;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-rotulo);
   }
   .tl-margen {
     max-inline-size: 8rem;
@@ -691,13 +725,17 @@
     font-size: 0.68rem;
     line-height: 0.85rem;
   }
+  /* Con las líneas explicadas una a una no hace falta repetir la que se señala. */
+  .tl-nota[data-sobra='true'] {
+    display: none;
+  }
   .tl-nota {
     min-block-size: 3.4rem;
     padding-block-start: var(--e1);
     border-block-start: var(--trazo) solid var(--linea);
     color: var(--tinta-secundaria);
 
-    & > code:first-child {
+    & p > code:first-child {
       color: var(--tinta);
     }
   }
@@ -706,21 +744,17 @@
 
   @container pagina-de-taller (inline-size < 26rem) {
     .tl-ventana {
-      block-size: calc(9 * 1.2rem + 2 * var(--e2));
+      --alto: 1.2rem;
+      block-size: calc(9 * var(--alto));
     }
     .tl-impreso,
     .tl-campo {
       padding-inline: 1.6rem 0.3rem;
       font-size: 0.72rem;
-      line-height: 1.2rem;
     }
-    .tl-renglon {
-      min-block-size: 1.2rem;
-
-      &::before {
-        inset-inline-start: -1.6rem;
-        inline-size: 1.2rem;
-      }
+    .tl-renglon::before {
+      inset-inline-start: -1.6rem;
+      inline-size: 1.2rem;
     }
     /* El valor de cada renglón no cabe al lado: se lee al elegir el trozo, en la página siguiente. */
     .tl-renglon > .tl-valor:last-child {
@@ -747,8 +781,11 @@
     .tl-caja {
       position: relative;
     }
+    /* Se posa abajo y mide lo que diga, para que por arriba se siga viendo la caja. */
     .tl-avisos {
+      inset-block: auto 0;
       inset-inline: 0;
+      min-block-size: 0;
     }
     .tl-cuantas {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -788,6 +825,16 @@
     }
     .tl-margen {
       max-inline-size: 5rem;
+    }
+    .tl [data-abierta] .tl-lineas .tl-linea {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 var(--e2);
+      padding-block: 0.15rem;
+    }
+    .tl-glosa {
+      order: 1;
+      grid-column: 1 / -1;
+      line-height: 1.05rem;
     }
     .tl-nota {
       font-size: var(--cuerpo-rotulo);

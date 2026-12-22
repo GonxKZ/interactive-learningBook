@@ -28,6 +28,9 @@ describe('el taller, impreso y sin ponerse en marcha', () => {
     expect(texto).toContain('MUL_N');
     expect(texto).toContain('mulsd');
     expect(texto).toContain('f64.mul');
+    expect(texto).toMatch(
+      /De 7 fichas salen \d+ instrucciones de la máquina de pila, \d+ de tres direcciones, \d+ de x86-64 y \d+ de WebAssembly\./u,
+    );
   });
 
   it('un capítulo puede pedir solo unas etapas y quitar los demás programas', () => {
@@ -36,6 +39,7 @@ describe('el taller, impreso y sin ponerse en marcha', () => {
     );
     expect(html.match(/class="tl-tira"/gu)).toHaveLength(2);
     expect(html).not.toContain('tl-lenguetas');
+    expect(letras(html)).toMatch(/De 8 fichas salen \d+ instrucciones de la máquina de pila\./u);
     expect(() => renderToStaticMarkup(<TallerDeL programa="otro" />)).toThrow('«otro»');
   });
 });

@@ -294,11 +294,11 @@ const invariantes: readonly Invariante<EstadoDeMapa>[] = [
   },
   {
     nombre: 'Cuando acaba el guion, todo lo que no va a la pila está en el ejecutable',
-    exigible: seHaAcabado,
-    seCumple: ({ archivo: { objetos, funciones }, colocados }) =>
-      [...funciones, ...objetos.filter((objeto) => !esAutomatico(objeto))].every(({ nombre }) =>
-        colocados.includes(nombre),
-      ),
+    seCumple: (estado) => {
+      const { objetos, funciones } = estado.archivo;
+      const conSitio = [...funciones, ...objetos.filter((objeto) => !esAutomatico(objeto))];
+      return !seHaAcabado(estado) || conSitio.every(({ nombre }) => estado.colocados.includes(nombre));
+    },
   },
   {
     nombre: 'Los segmentos están en la memoria en el mismo orden que en el archivo',

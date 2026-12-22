@@ -426,7 +426,8 @@ describe('lo que siempre se cumple', () => {
 
   it('al final no puede faltar nada en el ejecutable, y a medias sí', () => {
     const final = jugar(GUION.length).estado;
-    expect([colocado?.exigible?.(final), colocado?.exigible?.(bueno)]).toEqual([true, false]);
+    expect(colocado?.seCumple(final)).toBe(true);
+    expect(colocado?.seCumple({ ...bueno, colocados: [] })).toBe(true);
     for (const falta of ['uno', 'f']) {
       const colocados = final.colocados.filter((nombre) => nombre !== falta);
       expect(colocado?.seCumple({ ...final, colocados })).toBe(false);

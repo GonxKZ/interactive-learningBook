@@ -226,6 +226,14 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: 'Las que hacen las cuentas con enteros, resuelven los saltos y calculan direcciones.',
       porQue: 'Hay varias porque un programa pide en cada ciclo cosas distintas.',
+      cifras: [
+        {
+          nombre: 'Desplazar bits',
+          valor: '2 por ciclo, porque solo lo hacen dos de las cuatro ALU',
+          categoria: 'implementacion',
+          cita: { recurso: 'agner-fog-2025-instruction-tables', lugar: '«AMD Zen 4», pág. 127' },
+        },
+      ],
       cita: amd('§2.10.2, pág. 33'),
     },
     {
@@ -233,8 +241,8 @@ const lamina: Lamina = {
       padre: 'unidades',
       nombre: 'ALU0',
       categoria: 'implementacion',
-      queEs: 'Suma, resta, compara y desplaza como las otras tres. Además divide y resuelve saltos.',
-      porQue: 'La división ocupa mucho circuito y se usa poco, así que hay una para todo el núcleo.',
+      queEs: 'Suma, resta y compara como las otras tres. Además divide y resuelve saltos.',
+      porQue: 'El único divisor de enteros está aquí, y dos divisiones seguidas apenas se solapan.',
       cifras: [
         {
           nombre: 'Dividir',
@@ -250,7 +258,7 @@ const lamina: Lamina = {
       padre: 'unidades',
       nombre: 'ALU1',
       categoria: 'implementacion',
-      queEs: 'La única que multiplica enteros. También hace lo que hacen las otras.',
+      queEs: 'La única que multiplica enteros. También suma, resta y compara.',
       porQue:
         'Está segmentada, de modo que admite una multiplicación en cada ciclo aunque cada una tarde tres.',
       cifras: [
@@ -351,9 +359,9 @@ const lamina: Lamina = {
         { nombre: 'Tamaño', valor: '32 KiB', categoria: 'implementacion', cita: amd('fig. 4, pág. 16') },
         {
           nombre: 'Accesos por ciclo',
-          valor: '3 lecturas o 2 escrituras',
+          valor: '3 lecturas o 2 escrituras de enteros; con vectores, 2 o 1',
           categoria: 'implementacion',
-          cita: amd('fig. 4, pág. 16'),
+          cita: amd('§2.12, pág. 39'),
         },
       ],
       capitulo: 'cache',
@@ -530,7 +538,7 @@ const lamina: Lamina = {
         },
         {
           pieza: 'despacho',
-          texto: '`add rax, rsi` sale con otras cinco macro ops en el mismo ciclo.',
+          texto: '`add rax, rsi` sale en un grupo de seis macro ops como mucho.',
         },
         {
           pieza: 'bufer',
@@ -542,7 +550,8 @@ const lamina: Lamina = {
         },
         {
           pieza: 'planificadores',
-          texto: 'Espera en una cola. Le falta el valor de `rax`, que lo está calculando la suma anterior.',
+          texto:
+            'Espera en una cola. Le falta el valor de `rax`, y tiene delante otras sumas de la misma cadena, que también esperan.',
         },
         {
           pieza: 'alu-2-y-3',

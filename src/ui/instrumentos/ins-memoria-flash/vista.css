@@ -196,6 +196,9 @@
 
   .flash__pagina[data-clase='vieja'] {
     background: var(--papel-hundido);
+  }
+
+  .flash__pagina[data-clase='vieja'] > [data-valor] {
     text-decoration: line-through;
   }
 

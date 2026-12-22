@@ -13,7 +13,7 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
     gap: 0.25rem;
-    min-inline-size: 15.5rem;
+    min-inline-size: 15rem;
     block-size: clamp(17rem, calc(var(--alto-de-dibujo) - 10px), 24rem);
   }
 

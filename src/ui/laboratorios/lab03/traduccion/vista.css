@@ -29,12 +29,10 @@
     --cabecera: var(--fila);
   }
 
-  @media screen {
-    .trad {
-      max-block-size: var(--alto-de-dibujo);
-      overflow: hidden auto;
-      scrollbar-width: thin;
-    }
+  /* Si no cabe entera, se recorre por dentro. */
+  .trad.banco__desliza {
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    scroll-padding-block-start: 3.5rem;
   }
 
   .trad :is(b, code, .trad-numero, .trad-marco, .trad-tirita, .trad-hoja, .trad-vecina, .trad-cerrada) {
@@ -338,7 +336,7 @@
 
   .trad-registro {
     position: relative;
-    grid-column: 2;
+    grid-area: 1 / 2;
     display: grid;
     grid-template-columns: var(--indice) var(--marco) auto;
     align-items: center;
@@ -352,7 +350,7 @@
 
   /* Con el número del proceso detrás, el registro no deja sitio a los nombres de las columnas. */
   .trad[data-con-numero] .trad-arranque > .trad-registro:not([data-otro]) {
-    grid-column: 2 / -1;
+    grid-area: 1 / 2 / auto / -1;
     justify-self: start;
   }
 
@@ -792,10 +790,6 @@
     block-size: var(--hoja);
   }
 
-  .trad[data-cifras-largas] .trad-tlb .trad-huecos {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   /* — Los bits, debajo de su línea, cuando no caben al lado —————————————————— */
 
   /* Sin columnas que los nombren, cada bit lleva encima su nombre. */
@@ -987,10 +981,6 @@
     .trad-ram {
       grid-area: ram;
       align-self: start;
-    }
-
-    .trad-tlb[style*=':8'] .trad-huecos {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     /* La TLB está al lado: el hilo sale por la derecha y baja junto a las tablas. */

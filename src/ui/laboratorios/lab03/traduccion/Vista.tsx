@@ -156,6 +156,8 @@ function TiritaDeTlb({
   );
 }
 
+/** Las traducciones que caben en un renglón. */
+const POR_FILA = 4;
 const NOMBRES_DE_TLB = { 1: 'TLB', 2: 'TLB 2' } as const;
 
 function Tlb({
@@ -184,7 +186,7 @@ function Tlb({
       className="trad-tlb"
       data-toca={si(suya && marcha?.toca === (cual === 1 ? 'tlb1' : 'tlb2'))}
       data-acierta={si(suya && tlbQueLoSabia(marcha) === cual)}
-      style={conVariables({ '--caben': caben })}
+      style={conVariables({ '--caben': Math.min(caben, POR_FILA) })}
       {...pieza(idDeTlb(nucleo, cual))}
     >
       <span className="trad-rotulo">{NOMBRES_DE_TLB[cual]}</span>
@@ -562,7 +564,7 @@ function Vista({ estado, anterior, paso, pieza, actuar, configuracion }: Props) 
     situacion === 'leida' || situacion === 'parada';
   return (
     <div
-      className="trad"
+      className="trad banco__desliza"
       ref={rollo}
       data-de-lejos={si(!configuracion.tablasPorDentro)}
       data-atajo={tlbQueLoSabia(marcha) ?? undefined}
@@ -571,7 +573,6 @@ function Vista({ estado, anterior, paso, pieza, actuar, configuracion }: Props) 
       )}
       data-muchos-marcos={si(cuantos > 3)}
       data-muchas-columnas={si(columnas.length > 6)}
-      data-cifras-largas={si(Object.keys(estado.marcos).some((marco) => Number(marco) > 0xff_ff))}
       data-apretada={si(niveles.some(conVecinas) || configuracion.seRetoca !== 'nada')}
       style={conVariables({ '--este': paso })}
     >

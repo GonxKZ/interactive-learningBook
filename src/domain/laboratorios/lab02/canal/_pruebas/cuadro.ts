@@ -36,7 +36,7 @@ export function cuadro({ filas }: Pick<EstadoDeCanal, 'filas'>): readonly string
     [
       ...Array.from({ length: entro - 1 }, () => '.'),
       ...etapas.map((etapa) => letras[etapa]),
-      ...(salida === 'anulada' ? ['x'] : []),
+      ...(salida === 'anulada-por-salto' || salida === 'anulada-por-fallo' ? ['x'] : []),
     ].join(' '),
   );
 }

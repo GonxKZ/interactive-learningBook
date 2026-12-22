@@ -57,7 +57,7 @@ Como mínimo, cada capítulo lleva una pieza principal (una lámina, un laborato
 
 ## Extensión
 
-La que haga falta para que no queden huecos. Un capítulo completo suele tener entre 5.000 y 9.000 palabras, sin contar fichas ni código. Uno de 2.000 casi siempre es un resumen y se devuelve. Uno de 15.000 son dos capítulos.
+La que haga falta para que no queden huecos. Un capítulo completo suele tener entre 5000 y 9000 palabras, sin contar fichas ni código. Uno de 2000 casi siempre es un resumen y se devuelve. Uno de 15.000 son dos capítulos.
 
 ## Cómo suena
 
@@ -74,7 +74,7 @@ Español claro, tuteo y frases que se puedan leer en voz alta. Las reglas están
 - **Cada analogía lleva su límite.** Di en qué punto deja de funcionar.
 - **El humor vale si sale solo** y no se ríe de quien no sabe.
 
-Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma, los millares punto, y entre el número y la unidad hay un espacio: «2,5 GHz», «1.840 obras», «64 KiB». Un KiB son 1.024 bytes y un kB son 1.000.
+Los titulares van como una frase normal, con mayúscula solo al principio. Los decimales llevan coma. Los números de cinco cifras o más se separan de tres en tres con un espacio fino, y los de cuatro van seguidos: «16 384», «4096». Entre el número y la unidad hay un espacio: «2,5 GHz», «1840 obras», «64 KiB». Un KiB son 1024 bytes y un kB son 1000. En el código los escribe así `numeroEscrito`, de `#dominio/texto/numeros.ts`; para redondear, `escritor`. No hagas otra.
 
 ## Rigor
 
@@ -200,10 +200,10 @@ Van de menos a más y cubren lo importante del capítulo. Al menos uno se resuel
 
 ## Terminado significa
 
-Las órdenes `contenido:comprobar`, `prosa` y `visual` se están construyendo, cada una en su rama. Hasta que estén en `main`, esas comprobaciones se hacen a mano.
+`contenido:comprobar` te va diciendo lo que falta mientras escribes ([cómo se usa](comprobar-el-contenido.md)).
 
 - [ ] Todos los temas del plan están desarrollados y reclamados con `<Desarrolla>`.
-- [ ] `pnpm contenido:comprobar` no encuentra huecos en el capítulo.
+- [ ] `pnpm contenido:comprobar <capítulo>` no encuentra hilos sueltos.
 - [ ] `pnpm prosa` no encuentra errores, y has mirado cada aviso.
 - [ ] Has abierto cada fuente que citas y el lugar citado dice lo que afirmas.
 - [ ] Todos los ejemplos se han ejecutado, con `--forzar` la última vez, y sus resultados están guardados.

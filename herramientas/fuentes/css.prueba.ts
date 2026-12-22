@@ -30,7 +30,7 @@ describe('regla @font-face de una cara propia', () => {
         "  src: url('/fuentes/estratos-texto-400-italic-nucleo.0123456789.woff2') format('woff2');",
         '  font-weight: 400;',
         '  font-style: italic;',
-        '  font-display: optional;',
+        '  font-display: swap;',
         '  unicode-range: U+20-7E, U+A0-FF;',
         '  ascent-override: 107.42%;',
         '  descent-override: 24.41%;',

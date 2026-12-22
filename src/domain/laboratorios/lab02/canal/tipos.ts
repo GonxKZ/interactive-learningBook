@@ -111,7 +111,7 @@ export interface Fila {
   /** El ciclo en que entró en IF. */
   readonly entro: number;
   readonly etapas: readonly Etapa[];
-  readonly salida: 'dentro' | 'retirada' | 'anulada' | 'detenida';
+  readonly salida: 'dentro' | 'retirada' | 'detenida' | 'anulada-por-salto' | 'anulada-por-fallo';
 }
 
 /** Adónde ha ido a parar cada ciclo, visto desde la salida del cauce. */

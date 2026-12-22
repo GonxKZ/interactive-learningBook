@@ -5,6 +5,7 @@
  * como al construir el libro. Cada defecto dice qué pasa y, si hay arreglo, con qué orden se arregla.
  */
 import { esNombreEstable } from '../compartido/identificadores.ts';
+import { numeroEscrito } from '../texto/numeros.ts';
 import { direccionesAbsolutas } from './direcciones.ts';
 import { cumple } from './evidencia.ts';
 import type {
@@ -53,9 +54,8 @@ const HERRAMIENTAS = {
 } as const;
 
 const NOMBRE_ESTABLE = 'minúsculas, cifras y guiones, como «memoria-virtual»';
-const RUTA_DE_LA_MAQUINA = /\/(?:home|Users)\/[^/\s'"«»]+\/?/gu;
+export const RUTA_DE_LA_MAQUINA = /\/(?:home|Users)\/[^/\s'"«»]+\/?/gu;
 const LARGO_DE_UNA_CITA = 100;
-const miles = (numero: number): string => numero.toLocaleString('es-ES', { useGrouping: true });
 
 /** Un capítulo tiene nombre estable; las carpetas de servicio, como «_modelos», empiezan por _. */
 export function esCarpetaDeCapitulo(nombre: string): boolean {
@@ -162,7 +162,7 @@ export function defectosDelManifiesto(
       !(segundos >= LIMITE_DE_SEGUNDOS.menor && segundos <= LIMITE_DE_SEGUNDOS.mayor)
     ) {
       defectos.push(
-        `el paso «${id}» tiene un límite de ${String(segundos)} s: tiene que estar entre ${miles(LIMITE_DE_SEGUNDOS.menor)} y ${miles(LIMITE_DE_SEGUNDOS.mayor)}`,
+        `el paso «${id}» tiene un límite de ${String(segundos)} s: tiene que estar entre ${numeroEscrito(LIMITE_DE_SEGUNDOS.menor)} y ${numeroEscrito(LIMITE_DE_SEGUNDOS.mayor)}`,
       );
     }
     if (
@@ -170,7 +170,7 @@ export function defectosDelManifiesto(
       !(memoriaMiB >= LIMITE_DE_MEMORIA.menor && memoriaMiB <= LIMITE_DE_MEMORIA.mayor)
     ) {
       defectos.push(
-        `el paso «${id}» tiene un límite de ${String(memoriaMiB)} MiB: tiene que estar entre ${miles(LIMITE_DE_MEMORIA.menor)} y ${miles(LIMITE_DE_MEMORIA.mayor)}`,
+        `el paso «${id}» tiene un límite de ${String(memoriaMiB)} MiB: tiene que estar entre ${numeroEscrito(LIMITE_DE_MEMORIA.menor)} y ${numeroEscrito(LIMITE_DE_MEMORIA.mayor)}`,
       );
     }
   }
@@ -179,7 +179,11 @@ export function defectosDelManifiesto(
 
 /** Lo que delata la máquina en la que se ejecutó un paso, contado para un mensaje. */
 export function delatores(paso: ResultadoDePaso, nombres: readonly string[]): string[] {
-  const textos = [paso.orden, paso.salida, paso.errores];
+  return delatoresEn([paso.orden, paso.salida, paso.errores], nombres);
+}
+
+/** Lo mismo, en textos sueltos. */
+export function delatoresEn(textos: readonly string[], nombres: readonly string[]): string[] {
   const encontrados: string[] = [];
   for (const texto of textos) {
     for (const [ruta] of texto.matchAll(RUTA_DE_LA_MAQUINA))

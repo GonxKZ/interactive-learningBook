@@ -1,0 +1,45 @@
+{
+  "id": "tipo-efectivo-y-aliasing/comprobaciones",
+  "titulo": "Comprobaciones que llegan tarde",
+  "archivos": [
+    "comprobaciones.c",
+    "bien.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "resultados",
+      "titulo": "Las comprobaciones del principio, con cada compilador",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 -Wno-tautological-compare $o comprobaciones.c principal.c -o p && echo \"$c $o\" && ./p; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿caben 18446744073709551608 bytes en 16? 1"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Lo que Clang escribe con -O2",
+      "orden": "clang -std=c23 -Wno-tautological-compare -O2 -c comprobaciones.c && objdump -d -M intel --no-show-raw-insn comprobaciones.o | tail -n +7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "setbe"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Las mismas comprobaciones, bien escritas",
+      "orden": "for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 -Wall -Wextra $o bien.c principal.c -o p && echo \"$c $o\" && ./p; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿hay siguiente a INT_MAX? 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

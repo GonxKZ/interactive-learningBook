@@ -1,13 +1,13 @@
 Esta caja tiene diez casillas y cuatro partículas. En cada paso, cada partícula avanza una casilla hacia donde iba. Si está pegada a la pared y se saldría de la caja, da media vuelta y avanza una casilla hacia el otro lado. No se estorban, así que si dos llegan a la misma casilla, caben las dos.
 
-Dale al paso unas cuantas veces y sigue a A, la que empieza junto a la pared de la izquierda.
+Hazla avanzar unos cuantos pasos y sigue a A, la que empieza junto a la pared de la izquierda.
 
 <Instrumento id="ins-particulas-en-papel" escena="la-caja" />
 
 En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cruzan sin llegar a estar juntas, porque A pasa de la casilla 1 a la 2 mientras B pasa de la 2 a la 1.
 
 <Predice id="a-con-quien" pregunta="Si dejas la caja en marcha todo el tiempo que quieras, ¿coincidirá A en una casilla con alguna de las otras tres?">
-  <Opcion>Sí, tarde o temprano, porque todas van y vienen por la misma caja</Opcion>
+  <Opcion>Sí, tarde o temprano</Opcion>
   <Opcion correcta>No, nunca</Opcion>
   <Opcion>No se puede saber sin dejarla en marcha para siempre</Opcion>
   <Respuesta>Nunca, ni en mil pasos ni en un billón. Y se sabe sin dar esos pasos, con un lápiz y un razonamiento de tres líneas. Lo harás tú al final del capítulo.</Respuesta>
@@ -15,9 +15,11 @@ En el primer paso, C y D ya caen en la misma casilla. En el segundo, A y B se cr
 
 Ahora coge A, ponla en otra casilla y empieza de nuevo. Desde unas casillas se junta con las otras tres antes del décimo paso. Desde otras no se junta con ninguna. Apunta cuáles son unas y cuáles son otras, porque te van a hacer falta.
 
-Mirar un rato no contesta la pregunta de antes. Por muchos pasos que hayas visto, queda el siguiente. Con los programas pasa lo mismo, y en 1969 Tony Hoare contó cómo se las arreglaba entonces quien programaba. Prueba su programa con unos cuantos casos, lo corrige si falla y, cuando ha juntado una variedad razonable de casos en los que parece funcionar, cree que funcionará siempre <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§5, p. 579" />. Hoare quería otra cosa. Quería demostrar que el programa hace lo que tiene que hacer, para todos los casos, igual que se demuestra que A no se junta con nadie.
+Mirar un rato no contesta la pregunta de antes. Si en cien pasos A no se ha juntado con nadie, has visto esos cien y el siguiente no. Sin una razón que valga para todos, solo puedes sospechar que tampoco se juntará.
 
-Para eso hay que empezar por escribir qué es lo que tiene que hacer.
+A un programa, que es una receta escrita para que la siga una máquina, le ocurre lo mismo. Uno que suma dos números puede acertar con todas las parejas que le des esta tarde y fallar con la primera que le dé otro. Parejas hay demasiadas para darle todas. Lo que queda es buscar un razonamiento que las abarque de una vez, y Tony Hoare propuso en 1969 unas reglas para hacerlo con programas <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§1, p. 576, y §5, p. 579" />. Al final del capítulo habrás usado esa forma de razonar con un programa y con A.
+
+Lo primero es escribir qué tiene que hacer el programa. Sin eso no hay nada que demostrar.
 
 ## Lo que nadie escribió
 
@@ -40,7 +42,22 @@ Esta mañana el aparcamiento abrió vacío y pasó esto, instante a instante:
   <Opcion>1</Opcion>
   <Opcion>2</Opcion>
   <Opcion correcta>3</Opcion>
-  <Respuesta>Marca 3, y dentro hay 2 coches. En el tercer instante la cámara de la entrada vio un coche, así que la regla sumó uno y ya no miró la salida. Desde ahí el letrero va un coche por delante, y al final anuncia que está completo cuando queda una plaza libre.</Respuesta>
+  <Respuesta>
+
+Marca 3, y dentro hay 2 coches. En el tercer instante la cámara de la entrada vio un coche, así que la regla sumó uno y ya no miró la salida. Desde ahí el letrero va un coche por delante, y al final anuncia que está completo cuando queda una plaza libre.
+
+| Instante | Entra | Sale | Qué hace la regla | Letrero | Coches dentro |
+| -------- | ----- | ---- | ----------------- | ------- | ------------- |
+| 1 | sí | no | suma uno | 1 | 1 |
+| 2 | sí | no | suma uno | 2 | 2 |
+| 3 | sí | sí | suma uno y no mira la salida | 3 | 2 |
+| 4 | no | sí | resta uno | 2 | 1 |
+| 5 | no | no | nada | 2 | 1 |
+| 6 | sí | no | suma uno | 3 | 2 |
+
+Hasta la segunda fila las dos últimas columnas coinciden. La tercera las separa, y ninguna de las siguientes las vuelve a juntar, porque la regla suma y resta desde lo que marcaba el letrero. No tiene otra cosa de la que partir.
+
+  </Respuesta>
 </Predice>
 
 Si has contestado 2, has contado los coches que hay, que es lo que el letrero debía hacer. La regla hace otra cosa, y para darse cuenta hay que seguirla al pie de la letra en el tercer instante.
@@ -75,6 +92,8 @@ Hazlo con lápiz. Cada fila es una vuelta de la receta.
 | 2 | 462 | 147 | 462 = 3 × 147 + 21 | 21 |
 | 3 | 147 | 21 | 147 = 7 × 21 + 0 | 0 |
 
+La primera cuenta se lee «462 cabe dos veces en 1071 y sobran 147». Lo que sobra es el resto. Fíjate en cómo pasan los números de una fila a otra. El segundo de una fila es el primero de la siguiente, y el resto se pone de segundo. El que estaba primero se va, y no vuelve a hacer falta.
+
 Tres vueltas en lugar de 442 intentos. La baldosa mide 21 centímetros y hacen falta 51 a lo largo y 22 a lo ancho.
 
 En el suelo se ve lo que hace cada vuelta. La primera corta dos cuadrados de 462 y deja una tira de 147 por 462. La segunda saca de esa tira tres cuadrados de 147 y deja otra de 147 por 21. La tercera la llena justa con siete cuadrados de 21.
@@ -85,7 +104,7 @@ Para seguir la receta no hace falta saber qué es un máximo común divisor, ni 
 
 No vale cualquier receta. Tiene que estar escrita entera, con un número finito de pasos. Cada paso tiene que ser mecánico, de los que se hacen sin ingenio, como dividir o comparar dos cifras. Y ninguno puede ser ambiguo. «Añade sal al gusto» no sirve, porque dos personas echarán cantidades distintas y las dos habrán seguido la receta. La que cumple todo eso se llama <Define id="algoritmo">algoritmo</Define>.
 
-La palabra viene del nombre de una persona. En el siglo IX, en Bagdad, al-Juarismi escribió en árabe un libro que explicaba cómo sumar, multiplicar y dividir con las cifras decimales, con pasos precisos y mecánicos, y siglos después, cuando Europa adoptó esas cifras, el término se acuñó en su honor <F id="dpv-2006-ch00" en="§0.1, pp. 11 y 12" />. El algoritmo de las baldosas es bastante más viejo que la palabra. Está en el libro VII de los *Elementos* de Euclides, de hacia el año 300 antes de nuestra era <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.5, nota 42, p. 63" />, y lleva su nombre.
+Seguro que ya sabes unos cuantos. Multiplicar en una hoja, con las cifras en columnas y llevándote las que sobran, es uno. A esa clase de cuentas les dedicó un libro al-Juarismi, en Bagdad, en el siglo IX, y de su nombre sale la palabra <F id="dpv-2006-ch00" en="§0.1, pp. 11 y 12" />. El algoritmo de las baldosas es bastante más viejo que la palabra. Está en el libro VII de los *Elementos* de Euclides, de hacia el año 300 antes de nuestra era <F id="06-1996-abelson-sussman-sicp-2ed" en="§1.2.5, nota 42, p. 63" />, y lleva su nombre.
 
 La misma receta se puede escribir con palabras, como acabas de leerla, con un dibujo de burbujas y flechas y con un programa. La lámina pone las tres versiones juntas. Toca una parte de cualquiera de ellas y verás cuál hace lo mismo en las otras dos.
 
@@ -95,7 +114,16 @@ El programa está escrito en C, el lenguaje que más vas a ver en este volumen. 
 
 <Codigo ejemplo="que-es-calcular/euclides" archivo="euclides.c" region="bucle" />
 
-Llama `a` y `b` a los dos números de cada momento, y en cada vuelta los escribe en la pantalla antes de dividir. Tócalo pieza a pieza:
+Llama `a` y `b` a los dos números de cada momento. La primera línea, `while (b != 0)`, dice «mientras `b` no sea 0» y manda repetir lo que hay entre las dos llaves. Dentro hay cuatro órdenes, que se hacen una detrás de otra:
+
+1. `printf` escribe los dos números en la pantalla. Cada `%d` es un hueco para uno de ellos. Para calcular no hace falta, pero así se ve por dónde va.
+2. `int resto = a % b;` divide `a` entre `b` y guarda lo que sobra con el nombre `resto`. Aquí el signo `%` pide el resto de una división, y no un porcentaje. `int` avisa de que lo guardado es un número entero.
+3. `a = b;` pone en `a` el número que hay en `b`. El que había en `a` se pierde.
+4. `b = resto;` pone en `b` lo que sobró.
+
+Las dos últimas hacen lo mismo que tú al pasar los números a la fila siguiente. El resto hay que guardarlo antes, y no se puede dejar para el final. Después de la tercera orden, `a` ya ha cambiado y vale lo mismo que `b`. Un número entre sí mismo no deja resto, así que `b` pasaría a valer 0 en la primera vuelta y la receta contestaría siempre con el segundo número, sea o no la respuesta.
+
+Aquí está otra vez, para mirarlo pieza a pieza:
 
 <Diseccion id="dis-bucle-de-euclides" />
 
@@ -130,9 +158,9 @@ Has hecho dos vueltas de la cuenta con lápiz y te tienes que ir. Otra persona v
 
 Lo que cabe en esa nota es el <Define id="estado">estado</Define> del cálculo, lo mínimo que hay que recordar del pasado para decidir todo lo que viene después. Lee y Seshia lo resumen así: «El estado es un resumen del pasado» <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.2, p. 48" />. En Euclides, el estado es la pareja de números con la que empieza cada vuelta. En el letrero, el número que marca. Una mañana en la que entró un coche y otra en la que entraron tres y salieron dos dejan el letrero en el mismo estado, y a partir de ahí se comporta igual en las dos.
 
-La idea de la nota es de Alan Turing, de 1936. Quería saber qué puede calcular una persona que sigue reglas con papel y lápiz (la llamaba *computer*, porque entonces un *computer* era alguien que hacía cuentas), y se fijó en que esa persona tiene un límite. Solo distingue un número finito de «estados mentales». Si tuviera infinitos, algunos se parecerían tanto que los confundiría. No es un estorbo para la cuenta, porque lo que no le quepa en la cabeza lo puede escribir en el papel <F id="turing-1936-computable-numbers" en="§9, p. 250" />.
+La idea de la nota es de Alan Turing, de 1936. Quería saber qué se puede calcular siguiendo reglas con papel y lápiz, y para eso se puso a mirar a quien lo hace. En inglés, a esa persona la llama *computer*, que entonces quería decir alguien que hace cuentas. Mírate tú mientras buscas la baldosa. En la hoja están los números, que pueden ser todo lo largos que quieras. En la cabeza llevas solo por dónde vas, si toca dividir, mirar el resto o pasar a la pareja siguiente. Son tres situaciones y no hay forma de confundirlas. Turing las llama «estados mentales», y pone como condición que sean un número finito <F id="turing-1936-computable-numbers" en="§9, p. 250" />.
 
-Tres páginas después cambia la cabeza por una nota. Quien calcula puede dejar el trabajo, marcharse, olvidarlo todo y volver más tarde, siempre que deje escrito cómo seguir. Turing imagina incluso a alguien tan inconstante que da un solo paso cada vez que se sienta y escribe la nota para el siguiente <F id="turing-1936-computable-numbers" en="§9, apartado III, p. 253" />. Entre lo que hay en el papel y lo que dice la nota está todo lo necesario para continuar. De ahí sacó sus máquinas, que verás en <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
+Pero nadie puede abrir una cabeza y contar sus estados mentales. Tres páginas después los cambia por algo que sí se puede leer, una nota <F id="turing-1936-computable-numbers" en="§9, apartado III, p. 253" />. Con la baldosa ya has visto que se puede. Le dejas a otro 147 y 21, y sigue. Si hubiera una persona distinta para cada vuelta, cada una con la nota de la anterior, el resultado sería el mismo. Entre lo que hay en el papel y lo que dice la nota está todo lo necesario para continuar. De ahí sacó sus máquinas, que verás en <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
 
 La nota sirve además para comprobar si has encontrado el estado de algo. Páralo, apunta lo que crees que hace falta, dáselo a otro y mira si puede seguir. Hazlo ahora con la caja del principio. ¿Qué tendría que decir la nota? Guarda tu respuesta, que al final del capítulo la comprobarás.
 
@@ -157,7 +185,9 @@ El dibujo se puede escribir como una tabla. Hay una fila por estado y una column
 | 2 | 2 | 3 | 1 | 2 |
 | 3 | 3 | 3 | 2 | 3 |
 
-Aquí el fallo del principio ocupa una columna, la última. Donde esta tabla deja el número como estaba, la regla mala pasaba de 0 a 1, de 1 a 2 y de 2 a 3, y con el letrero en 3, como ya no quedaba sitio, bajaba a 2. Todo por una guarda a la que le faltaba «y no sale ninguno».
+Se lee cruzando una fila con una columna. Con 2 coches dentro y uno que sale, la casilla dice 1. Cada columna tiene su razón. Si no pasa nada, el número se queda igual en las cuatro filas. Si entra uno, sube, menos en la fila del 3, donde no cabe. Si sale uno, baja, menos en la del 0, donde no hay a quien restar. Y si entra uno y sale otro, los dos se compensan.
+
+El fallo del principio ocupa una columna, la última. Donde esta tabla deja el número como estaba, la regla mala pasaba de 0 a 1, de 1 a 2 y de 2 a 3, y con el letrero en 3, como ya no quedaba sitio, bajaba a 2. Todo por una guarda a la que le faltaba «y no sale ninguno».
 
 Hay casillas que no se usan nunca. Con 0 coches no puede salir ninguno, y con 3 la barrera no deja entrar a nadie. La tabla las rellena igual. Una casilla vacía le deja la decisión a quien escriba el programa, y así empezó el problema del letrero.
 
@@ -177,11 +207,24 @@ El cartel de COMPLETO se enciende en el estado 3 y en ningún otro, pase lo que 
   <Respuesta>Enseña 0. La salida sale del estado con el que empieza el instante, y al empezar no había nadie. El 1 aparece en el instante siguiente, cuando el estado ya ha cambiado.</Respuesta>
 </Predice>
 
-La diferencia está en el momento. El letrero de Moore va siempre un instante por detrás del aparcamiento, y uno de Mealy se pondría al día en el acto. Por eso Lee y Seshia dicen que toda máquina de Moore se puede convertir en una de Mealy equivalente, y que al revés solo sale una «casi equivalente», que da cada salida un instante más tarde.
+La diferencia está en el momento. Este es el letrero de la mañana del principio, con la regla ya arreglada y hecho de las dos maneras:
+
+| Instante | Qué pasa | Estado al empezar | Letrero de Moore | Letrero de Mealy | Estado al acabar |
+| -------- | -------- | ----------------- | ---------------- | ---------------- | ---------------- |
+| 1 | entra uno | 0 | 0 | 1 | 1 |
+| 2 | entra uno | 1 | 1 | 2 | 2 |
+| 3 | entra uno y sale otro | 2 | 2 | 2 | 2 |
+| 4 | sale uno | 2 | 2 | 1 | 1 |
+| 5 | nada | 1 | 1 | 1 | 1 |
+| 6 | entra uno | 1 | 1 | 2 | 2 |
+
+El de Moore copia siempre el estado al empezar. El de Mealy mira además lo que pasa, y con las dos cosas ya puede dar el número del final. Por eso la columna de Moore es la de Mealy bajada una fila. El letrero de Moore va siempre un instante por detrás del aparcamiento, y el de Mealy se pone al día en el acto. Solo enseñan lo mismo cuando el número no cambia, en los instantes 3 y 5.
+
+De ahí que Lee y Seshia digan que toda máquina de Moore se puede convertir en una de Mealy equivalente, y que al revés solo sale una «casi equivalente», que da cada salida un instante más tarde <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.3.3, recuadro «Moore Machines and Mealy Machines», p. 58" />.
 
 Jonathan Valvano, en su curso de microcontroladores, dice sin reservas que las dos clases se pueden convertir una en otra <F id="valvano-2014-ebook-c10-fsm" en="§10.4" />. No se contradicen. Si solo te importa qué salidas da la máquina y en qué orden, son equivalentes. Si te importa también cuándo, la de Moore llega tarde.
 
-Para elegir, piensa en quién espera la salida. El cartel lo lee alguien desde la calle, un instante de retraso no se nota y conviene que no parpadee cada vez que una cámara ve algo, así que le va bien una máquina de Moore. La barrera tiene un coche delante y tiene que responder ya, y para eso hace falta una de Mealy. Lee y Seshia prefieren las de Mealy, entre otras cosas, porque suelen necesitar menos estados para hacer lo mismo. Volverás a elegir entre las dos en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
+Para elegir, piensa en quién espera la salida. El cartel lo lee alguien desde la calle, un instante de retraso no se nota y conviene que no parpadee cada vez que una cámara ve algo, así que le va bien una máquina de Moore. La barrera tiene un coche delante y tiene que responder ya, y para eso hace falta una de Mealy. Lee y Seshia prefieren las de Mealy, entre otras cosas, porque suelen necesitar menos estados para hacer lo mismo <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.3.3, recuadro «Moore Machines and Mealy Machines», p. 58" />. Volverás a elegir entre las dos en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
 
 ## Una burbuja que lleva la cuenta
 
@@ -195,7 +238,7 @@ entra ∧ ¬sale ∧ c < 500 / c := c + 1
 
 El símbolo ∧ se lee «y», ¬ se lee «no», la barra separa la guarda de la acción y := se lee «pasa a valer». En voz alta sería «si entra un coche, no sale ninguno y `c` es menor que 500, `c` pasa a valer uno más». Un dibujo así es una máquina de estados extendida.
 
-El dibujo ha encogido, pero los estados siguen siendo los mismos. Para saber qué hará la máquina ya no basta con mirar en qué burbuja está, también hay que saber cuánto vale `c`. Haz la prueba de la nota. Tendrías que apuntar la burbuja y el valor de todas las variables, y eso junto es el estado. Si hay $n$ burbujas y $m$ variables, y cada variable puede tomar $p$ valores, el número de estados es $n \cdot p^m$ <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.4, p. 63" />. Mueve los tres números y fíjate en cuál lo dispara.
+El dibujo ha encogido, pero los estados siguen siendo los mismos. Para saber qué hará la máquina ya no basta con mirar en qué burbuja está, también hay que saber cuánto vale `c`. Haz la prueba de la nota. Tendrías que apuntar la burbuja y el valor de todas las variables, y eso junto es el estado. Si hay $n$ burbujas y $m$ variables, y cada variable puede tomar $p$ valores, el número de estados es $n \cdot p^m$, donde $p^m$ es $p$ multiplicado por sí mismo $m$ veces <F id="lee-seshia-2025-embedded-systems-2ed" en="§3.4, p. 63" />. Mueve los tres números y fíjate en cuál lo dispara.
 
 <Ecuacion id="ec-estados-de-una-maquina-extendida" />
 
@@ -221,13 +264,13 @@ El segundo es ver que cada vuelta lo conserva. Una vuelta cambia la pareja (`a`,
 
 El tercero es ver que, al salir, el invariante da el resultado. El bucle acaba cuando `b` vale 0, y entonces el invariante dice que `mcd(a, 0) = mcd(1071, 462)`. Como 0 es múltiplo de cualquier número, los divisores comunes de `a` y 0 son los de `a`, y el mayor es el propio `a`. Ahí está la respuesta.
 
-En el segundo paso hay un detalle fácil de pasar por alto. Dividir entre `b` solo tiene sentido si `b` no es 0. En C, además, la norma deja sin definir lo que hace el programa si divides entre 0 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6" />. Aquí no puede pasar, porque el bucle solo empieza otra vuelta si `b != 0`. La condición del bucle es parte de la demostración.
+En el segundo paso hay un detalle fácil de pasar por alto. Dividir entre `b` solo tiene sentido si `b` no es 0. Además, la norma de C, que es el documento que dice qué significa cada cosa del lenguaje, deja sin definir lo que hace el programa si divides entre 0 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.6, párr. 6" />. Aquí no puede pasar, porque el bucle solo empieza otra vuelta si `b != 0`. La condición del bucle es parte de la demostración.
 
 Ninguno de los tres pasos ha usado que los números fueran 1071 y 462. Cámbialos por otros dos, los que quieras mientras no sean negativos ni los dos cero, y siguen valiendo palabra por palabra. Con tres párrafos has comprobado infinitos casos.
 
 Al buscar un invariante se cometen dos errores. Uno es escribir lo que se consigue al final, por ejemplo «`b` vale 0», que es falso en todas las vueltas menos en la salida. El otro es quedarse corto. «`a` y `b` son números enteros» es cierto en cada vuelta, pero en el tercer paso no sale de ahí ningún resultado. Los apuntes de Cornell avisan de que este es un error corriente y aconsejan empezar por el tercer paso para detectarlo pronto <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />.
 
-Pon ahora los números que quieras y ejecuta el bucle vuelta a vuelta. Después cambia lo que hace el cuerpo. El instrumento repite los tres pasos en cada vuelta y te dice cuál se ha roto.
+Pon ahora los números que quieras y ejecuta el bucle vuelta a vuelta. Después cambia lo que hace el cuerpo. En cada vuelta se repiten los tres pasos y se ve cuál se ha roto.
 
 <Instrumento id="ins-invariante-en-marcha" escena="tres-vueltas" />
 
@@ -239,9 +282,9 @@ Los tres pasos dicen que, si el bucle acaba, el resultado es bueno. No dicen que
 
 En Euclides, lo que falta es corto. En cada vuelta, `b` se cambia por el resto de una división entre `b`, y un resto siempre es menor que el número entre el que divides. Así que `b` baja al menos en uno. Tampoco puede hacerse negativo, porque los restos de números que no son negativos no lo son. Un entero que baja en cada vuelta y no puede pasar de cero no tiene más remedio que pararse. Con 462 lo haría, como mucho, en 462 vueltas, y ya sabes que le bastan tres.
 
-Esa es la forma de demostrar la <Define id="terminacion">terminación</Define> de un bucle. Se busca una cantidad entera que baje en cada vuelta y que tenga un suelo por debajo del cual no pueda pasar. En inglés la llaman *loop variant*, y aquí, variante <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />. Robert Floyd ya lo explicaba así en 1967, cuando escribió que cada paso del programa tiene que hacer bajar algo que no pueda bajar indefinidamente <F id="06-1967-floyd-assigning-meanings-to-programs" en="introducción, p. 19" />.
+Esa es la forma de demostrar la <Define id="terminacion">terminación</Define> de un bucle. Se busca una cantidad entera que baje en cada vuelta y que tenga un suelo por debajo del cual no pueda pasar. En inglés la llaman *loop variant*, y aquí, variante <F id="cornell-cs2112-2021-loop-invariants" en="«Using loop invariants to show code is correct»" />. Es también la manera de Robert Floyd, que en 1967 describía esa cantidad como algo que «no puede disminuir indefinidamente» <F id="06-1967-floyd-assigning-meanings-to-programs" en="introducción, p. 19" />.
 
-Para ver qué pasa cuando esa cantidad falta, cambia un poco la receta. En vez de dividir, resta. Mientras los dos números sean distintos, quítale el menor al mayor, y cuando sean iguales, ese número es la respuesta. En el suelo sería cortar los cuadrados de uno en uno. Con 1071 y 462 da 21 en 11 vueltas, ocho más que antes. Con otra pareja de números pasa algo distinto.
+Ahora cambia un poco la receta. En vez de dividir, resta. Mientras los dos números sean distintos, quítale el menor al mayor, y cuando sean iguales, ese número es la respuesta. En el suelo sería cortar los cuadrados de uno en uno. Con 1071 y 462 da 21 en 11 vueltas, ocho más que antes. Prueba ahora con otra pareja.
 
 <Predice id="cinco-y-cero" pregunta="¿Qué hace la receta de las restas si empieza con 5 y 0?" ejemplo="que-es-calcular/restas" paso="gcc">
   <Opcion salida="a = 5, b = 5">Acaba con 5 y 5, y la respuesta es 5</Opcion>
@@ -290,15 +333,15 @@ Son dos números seguidos de la sucesión de Fibonacci, 1, 1, 2, 3, 5, 8, 13…,
 
 Hay, entonces, dos cosas que demostrar y se hacen por separado. Un bucle tiene <Define id="correccion-parcial">corrección parcial</Define> si, cada vez que acaba, su resultado cumple la especificación. Es lo que dan los tres pasos del invariante. Tiene corrección total si, además, acaba siempre que se cumple la precondición, y de eso se encarga la variante.
 
-Hoare avisó en 1969 de que sus reglas solo daban la primera mitad. No servían para demostrar que un programa acaba, y decía que podía no acabar por un bucle infinito o por chocar con un límite de la máquina, como el tamaño de los números o la memoria. Su P \{Q\} R había que leerlo con una condición delante, «suponiendo que el programa acabe con éxito» <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§4, p. 579" />.
+Las reglas de Hoare solo sirven para la primera mitad, y él mismo lo avisa <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§4, p. 579" />. A su P \{Q\} R le falta decir una cosa que se da por supuesta, que Q llega al final. Si Q se queda dando vueltas, o si la máquina lo corta a medias porque ya no le queda memoria, no hay resultado, y de R no se ha prometido nada.
 
 Se ve en el ejemplo que él mismo eligió, un programa que divide `x` entre `y` a base de restas. Empieza con `r` igual a `x` y con `q` igual a 0. Mientras `r` sea mayor o igual que `y`, le quita `y` y le suma 1 a `q`. Al acabar, `q` es el cociente y `r`, el resto. Hoare demuestra, línea por línea, que `x = r + y · q` y que `y` ya no cabe en `r`, y lo hace sin poner ninguna precondición <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.5, p. 578, y tabla III, p. 579" />.
 
 <Predice id="hoare-y-el-cero" pregunta="¿Qué pasa con el programa de Hoare si `y` vale 0?">
-  <Opcion>Da un cociente equivocado, así que la demostración tenía un error</Opcion>
-  <Opcion correcta>No acaba nunca, y la demostración sigue siendo correcta</Opcion>
+  <Opcion>Da un cociente equivocado</Opcion>
+  <Opcion correcta>No acaba nunca</Opcion>
   <Opcion>Acaba enseguida, con `q` igual a 0</Opcion>
-  <Respuesta>En `r` siempre cabe un 0, y quitárselo lo deja igual, así que el bucle no se para. La demostración solo prometía algo para cuando el programa acabara, y con un 0 en `y` no acaba. No ha mentido.</Respuesta>
+  <Respuesta>No acaba. En `r` siempre cabe un 0, y quitárselo lo deja igual, así que el bucle no se para. La demostración sigue siendo buena, porque solo prometía algo para cuando el programa acabara, y con un 0 en `y` no acaba. No ha mentido.</Respuesta>
 </Predice>
 
 Lleva la idea al extremo. Un bucle que no hace nada y no acaba nunca tiene corrección parcial para cualquier especificación que se te ocurra, porque jamás da un resultado malo. Por eso, si alguien te asegura que ha demostrado que su programa es correcto, pregúntale cuál de las dos mitades ha demostrado. La forma de razonar de Floyd y de Hoare vuelve, ya con todas sus reglas, en <C id="semantica-formal">Decir exactamente qué hace un programa</C>.
@@ -333,7 +376,7 @@ La potencia se puede calcular también con un estado fijo. Lleva dos números, e
 
 <Desarrolla tema="funcion-frente-a-asignacion" />
 
-En matemáticas, `mcd(1071, 462)` y 21 son lo mismo. Donde ponga uno puedes escribir el otro y no cambia nada. Es lo que has hecho al razonar sobre la receta recursiva, cambiar igual por igual. Con un programa se puede hacer lo mismo mientras no le dé nunca un valor nuevo a una variable. Entonces, con los mismos datos da siempre el mismo resultado, y lo que calcula es una función en el sentido matemático <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, pp. 311 y 312" />. Programar así se llama programación funcional, y poder cambiar igual por igual, <T id="transparencia-referencial" adelanto="la propiedad de una expresión que se puede cambiar por su valor sin que el programa haga nada distinto">transparencia referencial</T> <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 315" />.
+En matemáticas, `mcd(1071, 462)` y 21 son lo mismo. Donde ponga uno puedes escribir el otro y no cambia nada. Es lo que has hecho al razonar sobre la receta recursiva, cambiar igual por igual. Con un programa se puede hacer lo mismo mientras no le dé un valor nuevo a ninguna variable ni le pregunte nada a nadie, como la hora o qué tecla has pulsado. Entonces, con los mismos datos da siempre el mismo resultado, y lo que calcula es una función en el sentido matemático <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, pp. 311 y 312" />. Programar así se llama programación funcional, y poder cambiar igual por igual, <T id="transparencia-referencial" adelanto="la propiedad de una expresión que se puede cambiar por su valor sin que el programa haga nada distinto">transparencia referencial</T> <F id="06-1996-abelson-sussman-sicp-2ed" en="§3.1.3, p. 315" />.
 
 El bucle de Euclides no es así. Su línea `a = b;` no afirma que las dos sean iguales. Ordena que, a partir de ese momento, `a` valga lo que ahora vale `b`. Es una <T id="asignacion" adelanto="la orden que le da a una variable un valor nuevo y borra el que tenía">asignación</T>. En la primera vuelta, `a` vale 1071 antes de esa línea y 462 después, así que `a` ya no es otra forma de escribir un número. Es el nombre de un sitio en el que se guarda un número, y ese número cambia.
 
@@ -346,7 +389,7 @@ El bucle de Euclides no es así. Su línea `a = b;` no afirma que las dos sean i
   <Respuesta>Da 3. La primera pulsación dice 1 y la segunda dice 2. Si cambias cada `entra()` por el valor que tuvo la primera vez, te sale 2 y te equivocas, porque lo mismo escrito dos veces ha valido dos números distintos.</Respuesta>
 </Predice>
 
-Abelson y Sussman cuentan esto como el precio de la asignación. Hoare la miraba con otros ojos. Escribió que es «sin duda lo más característico de programar un ordenador», y lo que más separa ese trabajo de otras ramas de las matemáticas, y se sorprendía de que la regla para razonar con ella fuera tan sencilla <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.1, p. 577" />. La regla vuelve a ser cambiar igual por igual, solo que hacia atrás. Lo que quieras que sea cierto de `a` después de `a = b` tiene que serlo de `b` antes. Para que `a` sea múltiplo de 21 cuando haya pasado esa línea, hace falta que `b` lo fuera antes de que pasara. Así, línea a línea y de abajo arriba, se comprueba que el cuerpo de un bucle conserva su invariante.
+Abelson y Sussman cuentan esto como el precio de la asignación. Hoare la miraba con otros ojos. Para él era «sin duda lo más característico de programar un ordenador», y le bastó una regla muy corta para razonar con ella <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.1, p. 577" />. La regla vuelve a ser cambiar igual por igual, solo que hacia atrás. Supón que quieres que `a` sea múltiplo de 21 cuando haya pasado la línea `a = b`. Esa línea copia en `a` lo que haya en `b`, así que lo que tienes que pedir es que `b` sea múltiplo de 21 justo antes. Así, línea a línea y de abajo arriba, se comprueba que el cuerpo de un bucle conserva su invariante.
 
 El programa de Euclides hace algo más que calcular, escribe líneas en la pantalla. Eso es un <T id="efecto-secundario" adelanto="lo que un cálculo cambia fuera de sí mismo, además de dar su resultado">efecto secundario</T>. Si cambiaras todo el programa por su resultado, 21, perderías esas líneas. El paso de la caja de partículas no tiene ninguno. Le das un estado y te da el siguiente, siempre el mismo, y por eso vas a poder razonar sobre él como se razona con números.
 
@@ -354,7 +397,7 @@ El programa de Euclides hace algo más que calcular, escribe líneas en la panta
 
 <Desarrolla tema="particulas-en-papel" />
 
-Vuelve a la caja del principio, ahora sin botón. Las casillas se numeran del 0 al 9. De cada partícula se apuntan dos números, su posición `x`, que es la casilla en la que está, y su velocidad `v`, que es +1 si va hacia la derecha y −1 si va hacia la izquierda. Se empieza así:
+Vuelve a la caja del principio. Ahora la mueves tú. Las casillas se numeran del 0 al 9. De cada partícula se apuntan dos números, su posición `x`, que es la casilla en la que está, y su velocidad `v`, que es +1 si va hacia la derecha y −1 si va hacia la izquierda. Se empieza así:
 
 | Partícula | A | B | C | D |
 | ----------- | -- | -- | -- | -- |
@@ -363,7 +406,7 @@ Vuelve a la caja del principio, ahora sin botón. Las casillas se numeran del 0 
 
 El tiempo va a saltos, t = 0, t = 1, t = 2… En cada paso, cada partícula calcula `x + v`. Si esa casilla está dentro de la caja, se mueve a ella. Si está fuera, le cambia el signo a su `v` y se mueve una casilla en la dirección nueva.
 
-Para dibujar la caja en una línea se pone una `o` en las casillas ocupadas y un punto en las vacías. En t = 0 queda `o..o...o.o`. Copia la tabla en una hoja y haz los nueve pasos siguientes. Son unos minutos, y lo que queda del capítulo se entiende mejor con la hoja delante. El instrumento la va rellenando contigo.
+Para dibujar la caja en una línea se pone una `o` en las casillas ocupadas y un punto en las vacías. En t = 0 queda `o..o...o.o`. Copia la tabla en una hoja y haz los nueve pasos siguientes. Son unos minutos, y lo que queda del capítulo se entiende mejor con la hoja delante. Esta se va rellenando a la vez que la tuya.
 
 <Instrumento id="ins-particulas-en-papel" escena="diez-filas" />
 
@@ -382,7 +425,9 @@ Cuando tengas las diez filas, compáralas con estas.
 | 8 | `.o.o.o..o.` | 8, +1 | 5, +1 | 3, −1 | 1, −1 |
 | 9 | `o.o...o..o` | 9, +1 | 6, +1 | 2, −1 | 0, −1 |
 
-En t = 1 hay tres letras `o` y no cuatro, porque C y D están en la misma casilla. No se ha perdido nadie. El dibujo no da para más.
+Si alguna fila no te coincide, mira primero los rebotes, que es donde más fácil es equivocarse. B llega a la casilla 0 en t = 3 y su velocidad sigue siendo −1. Todavía no ha rebotado, porque para llegar a la 0 no le hizo falta salirse. En el paso siguiente calcula 0 − 1, ve que cae fuera, cambia a +1 y se mueve a la 1. Si le cambiaste el signo al llegar a la pared, tienes bien las casillas y mal ese signo. Si además la dejaste un paso parada en la 0, tienes mal todo lo que viene detrás. A C le pasa lo mismo en la otra pared, en t = 2. A y D empiezan pegadas a la suya, pero de espaldas a ella, y en estas diez filas no rebotan nunca.
+
+En t = 1 hay tres letras `o` y no cuatro, porque C y D están en la misma casilla. Vuelve a pasar en t = 6, con B y D en la 3, y en t = 7, con B y C en la 4. No se ha perdido nadie. El dibujo no da para más.
 
 Por eso el dibujo no es el estado. Con la línea de t = 1 no puedes calcular la de t = 2. No dice hacia dónde va cada una, ni que en la casilla 8 hay dos. ¿Qué pusiste antes en la nota? Lo que hace falta son ocho números, la posición y la velocidad de cada partícula. Con ellos y la regla, cualquiera puede seguir.
 
@@ -400,19 +445,21 @@ Mira la hoja por columnas. La posición de A es 0, 1, 2, 3, 4… Una vez par, ot
 
 A empieza en la 0, que es par. B, C y D empiezan en la 3, la 7 y la 9, que son impares. Después de un paso, A está en una casilla impar y las otras tres en casillas pares. Después de otro, al revés. Siempre están en bandos contrarios, y ninguna casilla es par e impar a la vez. Así que A no se junta nunca con ninguna.
 
+Eso no quita que se crucen. Sigue a A por la hoja. Entre t = 1 y t = 2 se cruza con B, entre t = 4 y t = 5 con D y entre t = 5 y t = 6 con C. Las tres veces, las dos se cambian la casilla y en ningún instante coinciden. Es lo que les pasa a dos que vienen de frente cuando entre ellas hay un número par de casillas, contando el cero. Si el número es impar, caen las dos en la de en medio.
+
 Esas son las tres líneas que faltaban. Cuando cambiaste a A de casilla, las que la juntaban con las demás eran la 1, la 3, la 5, la 7 y la 9.
 
 Ponlo en la forma de antes. El invariante es «A está en una casilla par y las otras tres en impares, o al revés». Vale al empezar, cada paso lo conserva y de él sale lo que querías. ¿Y no se podía tomar como invariante la frase que se quería demostrar, sin dar el rodeo de los pares y los impares?
 
 <Predice id="el-invariante-corto" pregunta="Toma como invariante «A no comparte casilla con ninguna otra». ¿Cuál de los tres pasos de la demostración falla?">
-  <Opcion>El primero, porque no vale al empezar</Opcion>
-  <Opcion correcta>El segundo, porque hay estados que lo cumplen y dejan de cumplirlo en el paso siguiente</Opcion>
-  <Opcion>El tercero, porque de él no sale lo que se quería demostrar</Opcion>
-  <Opcion>Ninguno, vale igual</Opcion>
-  <Respuesta>Pon a A en la casilla 2 yendo a la derecha y a B en la 4 yendo a la izquierda. No comparten casilla. Un paso después están las dos en la 3. La frase se cumplía y el paso no la ha conservado.</Respuesta>
+  <Opcion>El primero</Opcion>
+  <Opcion correcta>El segundo</Opcion>
+  <Opcion>El tercero</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>El segundo. Pon a A en la casilla 2 yendo a la derecha y a B en la 4 yendo a la izquierda. No comparten casilla. Un paso después están las dos en la 3. La frase se cumplía y el paso no la ha conservado.</Respuesta>
 </Predice>
 
-En esta caja ese estado no aparece nunca, pero la frase corta no lo sabe. Es cierta en todos los instantes y aun así no se sostiene sola. Para demostrar lo que quieres tienes que demostrar algo que diga más, y encontrar ese algo es la parte difícil de casi todas las demostraciones de programas. En la escena siguiente puedes proponer tus frases. El instrumento prueba cada una con los 160 000 estados posibles de la caja y, si alguna no se conserva, te enseña uno que la cumple y la pierde.
+En esta caja ese estado no aparece nunca, pero la frase corta no lo sabe. Es cierta en todos los instantes y aun así no se sostiene sola. Para demostrar lo que quieres tienes que demostrar algo que diga más, y encontrar ese algo es la parte difícil de casi todas las demostraciones de programas. Aquí puedes proponer las tuyas. Cada una se prueba con los 160 000 estados posibles de la caja y, si no se conserva, sale uno que la cumple y la pierde en el paso siguiente.
 
 <Instrumento id="ins-particulas-en-papel" escena="tu-invariante" />
 
@@ -436,7 +483,7 @@ El estado de t = 0 no vuelve jamás, y se puede ver por qué. Una partícula sol
 
 El de t = 1, en cambio, vuelve en t = 19. A partir de ahí todo se repite cada 18 pasos, porque del mismo estado sale siempre el mismo estado. Así que esta caja, por mucho tiempo que la dejes, solo pasa por 19 estados distintos, los de t = 0 a t = 18. Si en ninguno de ellos A comparte casilla, no la compartirá nunca. El programa lo ha contado además en 1001 filas, y a A le salen 0. Con veinte filas de paciencia también lo habrías demostrado.
 
-Tenía que repetirse antes o después. La caja tiene 20 estados por partícula, 20<sup>4</sup> = 160 000 en total, y no se pueden dar tantos pasos sin pasar dos veces por alguno. Pero esta segunda demostración vale para esta caja y para estas cuatro partículas. La de los pares y los impares serviría igual en una caja de un millón de casillas, y no costaría más. Y con la receta del 27 no hay manera de mirar hasta que algo se repita, porque sus números no tienen techo. ¿Habrá algún método, el que sea, que siempre acabe diciendo si una receta se para? Es la pregunta de <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
+Tenía que repetirse antes o después. Cada partícula puede estar de 20 maneras. Por cada una de las de A hay 20 de B, y por cada pareja, 20 de C, y luego 20 de D. Son 20 · 20 · 20 · 20 = 160 000 estados, y no se pueden dar tantos pasos sin pasar dos veces por alguno. Pero esta segunda demostración vale para esta caja y para estas cuatro partículas. La de los pares y los impares serviría igual en una caja de un millón de casillas, y no costaría más. Y con la receta del 27 no hay manera de mirar hasta que algo se repita, porque sus números no tienen techo. ¿Habrá algún método, el que sea, que siempre acabe diciendo si una receta se para? Es la pregunta de <C id="lo-indecidible">Lo que ninguna máquina puede decidir</C>.
 
 Antes toca que la caja la mueva una máquina. En <C id="leer-un-programa">Leer un programa en C</C>, un programa calcula estas mismas diez filas. Guarda la hoja, porque las vas a comparar con las suyas.
 
@@ -500,7 +547,7 @@ El invariante solo pide que la pareja conserve sus divisores comunes. Piensa en 
 
 <Solucion>
 
-Lo más corto es intercambiarlos. La pareja (1071, 462) pasa a (462, 1071) y vuelve a (1071, 462), siempre con el mismo máximo común divisor. El instrumento da por bueno el segundo paso y avisa de que `b` no baja. También vale dejar los números como están, o cambiar `b` por `a + b`, con lo que `b` crece sin parar.
+Lo más corto es intercambiarlos. La pareja (1071, 462) pasa a (462, 1071) y vuelve a (1071, 462), siempre con el mismo máximo común divisor. Verás que el segundo paso aguanta y que `b` no baja. También vale dejar los números como están, o cambiar `b` por `a + b`, con lo que `b` crece sin parar.
 
 Es un bucle con corrección parcial y sin corrección total. Si acabara, daría el resultado bueno. El error frecuente es darse por satisfecho con el invariante y no buscar la variante.
 

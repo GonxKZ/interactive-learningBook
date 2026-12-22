@@ -8,7 +8,7 @@
  */
 import type { DecisionDeAcceso } from '../catalogo/acceso.ts';
 import { defectosDeLasObras } from '../catalogo/coherencia.ts';
-import { corregirObras } from '../catalogo/correcciones.ts';
+import { corregirObras, defectosTrasCorregir } from '../catalogo/correcciones.ts';
 import type { CorreccionDeObra } from '../catalogo/correcciones.ts';
 import type { Prerrequisito, Recurso } from '../catalogo/recurso.ts';
 import { traducirCatalogo } from '../catalogo/traducir.ts';
@@ -56,6 +56,7 @@ export function prepararBiblioteca(datos: DatosOriginales, correcciones: Correcc
     ...defectosDeIntegridad(datos),
     ...textos.problemas,
     ...obras.problemas,
+    ...defectosTrasCorregir(obras),
     ...grafo.problemas,
     ...catalogo.problemas,
     ...identificadoresALaVista(catalogo.recursos, grafo.hipergrafo),

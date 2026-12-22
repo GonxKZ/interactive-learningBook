@@ -154,9 +154,9 @@ describe('una excepción', () => {
     expect(roto.filas.map(({ salida }) => salida)).toEqual([
       'retirada',
       'detenida',
-      'anulada',
-      'anulada',
-      'anulada',
+      'anulada-por-fallo',
+      'anulada-por-fallo',
+      'anulada-por-fallo',
     ]);
     expect(roto.filas[1]?.etapas).toEqual(['if', 'id', 'ex', 'mem', 'wb']);
   });

@@ -196,6 +196,19 @@ describe('el número más corto que vuelve al mismo patrón', () => {
     expect(masCorto(F32, 0x7fc0_0000n)).toBe('`NaN`');
   });
 
+  it('los enteros se enseñan con todas sus cifras, hasta 10²¹', () => {
+    expect([masCorto(F32, 0x5000_0000n), legible(F32, 0x5000_0000n)]).toEqual([
+      '8\u202F589\u202F935\u202F000',
+      '8\u202F589\u202F934\u202F592',
+    ]);
+    expect(legible(F32, 0xcb80_0000n)).toBe('−16\u202F777\u202F216');
+    expect(legible(F64, 0x4440_0000_0000_0000n)).toBe('590\u202F295\u202F810\u202F358\u202F705\u202F651\u202F712');
+    expect([0x4450_0000_0000_0000n, 0xc450_0000_0000_0000n].map((patron) => legible(F64, patron))).toEqual([
+      '1,1805916207174113 × 10²¹',
+      '−1,1805916207174113 × 10²¹',
+    ]);
+  });
+
   it('en los formatos pequeños se enseña entero, para no confundirlo con lo que pidió el lector', () => {
     expect([masCorto(F8, 0x1dn), legible(F8, 0x1dn)]).toEqual(['0,1', '0,1015625']);
     expect([1n, 0x81n, 0x77n].map((patron) => legible(F8, patron))).toEqual([

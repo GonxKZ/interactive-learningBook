@@ -5,6 +5,8 @@
  * entero. Delante, a un lado de cada paso, lo que guarda una instrucción de multiplicar y lo que deja la resta. La
  * última fila es la de la FMA. Los bits salen de `src/domain/numeros` con x = 1,0008, el ejemplo del capítulo.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { binary32, redondear, valorDeOrden } from '#dominio/numeros/formato.ts';
 import {
@@ -18,14 +20,17 @@ import {
 import type { Racional } from '#dominio/numeros/racional.ts';
 
 export interface Estado {
+  /** Si ya se ha multiplicado. */
+  readonly producto: boolean;
   /** Con dos instrucciones: 0, nada; 1, el producto redondeado; 2, además la resta. */
   readonly dos: 0 | 1 | 2;
-  /** Con una FMA: 0, nada; 1, la resta con todas las cifras; 2, además el redondeo. */
-  readonly una: 0 | 1 | 2;
+  /** Con una FMA: 0, nada; 1, le llega el producto; 2, la resta con todas las cifras; 3, además el redondeo. */
+  readonly una: 0 | 1 | 2 | 3;
   /** Lo que se resta: el 1 del ejemplo, o el mismo producto ya redondeado. */
   readonly resta: 'uno' | 'el-mismo';
 }
 const estado = (dos: Estado['dos'], una: Estado['una'], resta: Estado['resta'] = 'uno'): Estado => ({
+  producto: true,
   dos,
   una,
   resta,
@@ -34,29 +39,25 @@ const estado = (dos: Estado['dos'], una: Estado['una'], resta: Estado['resta'] =
 /** Un estado por cada paso de cada recorrido de la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
   'con-y-sin-fma': [
-    estado(0, 0),
+    { ...estado(0, 0), producto: false },
     estado(0, 0),
     estado(1, 0),
     estado(2, 0),
-    estado(2, 0),
     estado(2, 1),
     estado(2, 2),
+    estado(2, 3),
   ],
   'un-numero-menos-el-mismo': [
     estado(0, 0, 'el-mismo'),
     estado(1, 0, 'el-mismo'),
-    estado(1, 0, 'el-mismo'),
-    estado(2, 2, 'el-mismo'),
+    estado(1, 1, 'el-mismo'),
+    estado(2, 3, 'el-mismo'),
   ],
 };
-export const REPOSO = estado(2, 2);
+export const REPOSO = estado(2, 3);
 
-/** Cómo está en cada paso de un recorrido, contando desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const suyo = PASOS[recorrido]?.[paso];
-  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
-  return suyo;
-}
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso(PASOS[suRecorrido(PASOS, recorrido)] ?? [], paso)) satisfies EstadoDelPaso<Estado>;
 
 /** El `float` más cercano a un número positivo. */
 function enFloat(valor: Racional): Racional {
@@ -74,7 +75,7 @@ const loQueResta = ({ resta }: Estado): Racional => (resta === 'uno' ? UNO : RED
 export const conDos = (uno: Estado): Racional => enFloat(restar(REDONDEADO, loQueResta(uno)));
 export const conUna = (uno: Estado): Racional => {
   const entero = restar(PRODUCTO, loQueResta(uno));
-  return uno.una === 2 ? enFloat(entero) : entero;
+  return uno.una === 3 ? enFloat(entero) : entero;
 };
 
 /** Cuántas cifras tiene el producto detrás de la coma. */
@@ -243,7 +244,7 @@ const fichas = (uno: Estado): readonly Solido[] => [
     en: [X_IZQUIERDA, 0, (Z.dos + Z.fma) / 2],
     mide: [4.8, 0.5, 2.6],
     material: 'laca',
-    luz: uno.dos === 2 || uno.una > 0 ? 0.6 : 0,
+    luz: uno.dos === 2 || uno.una > 1 ? 0.6 : 0,
     aparte: [-0.8, SUBE_LA_FICHA, 0],
     turno: 0.5,
     impresos: [
@@ -264,7 +265,7 @@ const fichas = (uno: Estado): readonly Solido[] => [
     pieza: 'x',
     en: [X_IZQUIERDA + 2.4, 0.4, Z.producto],
     hasta: [xDe(0) - 0.6, PEANA, Z.producto],
-    tendido: true,
+    tendido: uno.producto,
     sube: (SUBE_LA_FICHA + SUBE.producto) / 2,
   }),
   hilo({
@@ -280,7 +281,7 @@ const fichas = (uno: Estado): readonly Solido[] => [
     pieza: 'uno',
     en: [X_IZQUIERDA + 1.6, 0.5, (Z.dos + Z.fma) / 2 + 1],
     hasta: [xDe(0) - 0.6, PEANA, Z.fma],
-    tendido: uno.una > 0,
+    tendido: uno.una > 1,
     sube: (SUBE_LA_FICHA + SUBE.fma) / 2,
   }),
 ];
@@ -321,7 +322,7 @@ const caminos = (uno: Estado): readonly Solido[] => {
 /** Lo que pone en la última fila. Antes de redondear todavía no es lo que devuelve `fmaf`. */
 function rotuloDeLaFma({ una, resta }: Estado): string {
   if (resta === 'el-mismo') return 'fmaf(x, x, −x²)';
-  return una === 1 ? 'x · x − 1' : 'fmaf(x, x, −1)';
+  return una === 2 ? 'x · x − 1' : 'fmaf(x, x, −1)';
 }
 
 export function montaje(uno: Estado = REPOSO): Montaje {
@@ -335,7 +336,7 @@ export function montaje(uno: Estado = REPOSO): Montaje {
         fila: 'producto',
         pieza: 'producto',
         valor: PRODUCTO,
-        puesta: true,
+        puesta: uno.producto,
         hasta: DECIMALES,
         material: 'carton',
         rotulo: 'x · x',
@@ -367,8 +368,8 @@ export function montaje(uno: Estado = REPOSO): Montaje {
         fila: 'fma',
         pieza: 'fma',
         valor: conUna(uno),
-        puesta: uno.una > 0,
-        hasta: uno.una === 2 ? primeraDe(conUna(uno)) + CABEN - 1 : DECIMALES,
+        puesta: uno.una > 1,
+        hasta: uno.una === 3 ? primeraDe(conUna(uno)) + CABEN - 1 : DECIMALES,
         material: 'oro',
         rotulo: rotuloDeLaFma(uno),
         turno: 0.8,

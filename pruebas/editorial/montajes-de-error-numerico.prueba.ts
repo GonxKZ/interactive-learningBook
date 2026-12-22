@@ -98,11 +98,12 @@ describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos, dibuja
     expect(new Set(primero).size).toBe(primero.length);
     for (const ids of demas) expect(ids).toEqual(primero);
   });
-  it('dice cómo está en cada paso, y en todos los recorridos cambia algo', () => {
+  it('en cada paso cambia algo del anterior, y pedir uno de más es un error', () => {
     for (const { id, pasos: contados } of lamina.recorridos) {
       const dibujos = contados.map((_uno, paso) => JSON.stringify(dibujar(id, paso)));
-      expect(new Set(dibujos).size, id).toBeGreaterThan(1);
-      expect(() => dibujar(id, contados.length)).toThrow('No hay un paso');
+      const quietos = dibujos.flatMap((dibujo, paso) => (dibujo === dibujos[paso - 1] ? [paso + 1] : []));
+      expect(quietos, id).toEqual([]);
+      expect(() => dibujar(id, contados.length)).toThrow('no conoce el paso');
     }
     expect(() => dibujar('otro', 0)).toThrow('«otro»');
   });
@@ -172,7 +173,7 @@ describe('la libreta de Kahan', () => {
       return ['pedida', 'llegada', 'falta', 'sobra'].map((fila) => puestas(vista, fila));
     });
     expect(cuentas).toEqual([
-      [0, 0, 4, 0],
+      [4, 0, 0, 0],
       [0, 0, 4, 0],
       [8, 0, 4, 0],
       [8, 0, 4, 0],
@@ -195,7 +196,15 @@ describe('la libreta de Kahan', () => {
     const vistas = (PASOS['una-vuelta'] ?? []).map((estado) =>
       letreros.map((id) => letras(montaje(estado), id)),
     );
-    expect(vistas[0]).toEqual(['s = 100', 't', 'y', 's + y', 't − s', 'c = −0,4 / faltan']);
+    expect(vistas[0]).toEqual([
+      's = 100',
+      't = 100',
+      'y = 0,4',
+      '100 + 0,4 = 100,4',
+      't − s',
+      'c = 0 / nada',
+    ]);
+    expect(vistas[1]).toEqual(['s = 100', 't', 'y', 's + y', 't − s', 'c = −0,4 / faltan']);
     expect(vistas[2]).toEqual(['s = 100', 't', 'y = 0,8', 's + y', 't − s', 'c = −0,4 / faltan']);
     expect(vistas[4]).toEqual([
       's = 100',
@@ -230,7 +239,7 @@ describe('la libreta de Kahan', () => {
     const deLaY = ['hilo-del-sumando', 'hilo-de-la-libreta'];
     const deLaSuma = ['hilo-de-antes', 'hilo-del-nuevo'];
     expect((PASOS['una-vuelta'] ?? []).map((estado) => tendidos(montaje(estado)))).toEqual([
-      [],
+      [...deLaY, ...deLaSuma],
       [],
       deLaY,
       [...deLaY, 'hilo-de-antes'],
@@ -298,7 +307,12 @@ describe('los dos caminos de x · x − 1', () => {
       const vista = montaje(estado);
       return ['producto', 'redondeado', 'dos', 'fma'].filter((cual) => fila(vista, cual).includes('1'));
     });
-    expect(puestas.map(({ length }) => length)).toEqual([1, 1, 2, 3, 3, 4, 4]);
+    expect(puestas.map(({ length }) => length)).toEqual([0, 1, 2, 3, 3, 4, 4]);
+  });
+  it('el hilo llega a la FMA antes de que haga la resta', () => {
+    const vistas = [3, 4, 5].map((cual) => paso('con-y-sin-fma', cual));
+    expect(vistas.map((vista) => solido(vista, 'hilo-a-la-fma').luz)).toEqual([0, 1, 1]);
+    expect(vistas.map((vista) => solido(vista, 'hilo-de-la-resta-a-una').luz)).toEqual([0, 0, 1]);
   });
   it('la misma cifra está en la misma columna en todas las filas', () => {
     const final = REPOSO_MONTADO;

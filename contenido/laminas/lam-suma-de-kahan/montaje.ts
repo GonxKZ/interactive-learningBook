@@ -6,6 +6,8 @@
  * llegado al total y otra con lo que se quería sumar. La diferencia entre las dos es lo que se apunta en la libreta.
  * Las cuentas las hace `src/domain/numeros/decimal.ts` con tres cifras.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { redondearDecimal } from '#dominio/numeros/decimal.ts';
 import {
@@ -45,8 +47,12 @@ const sin = (vuelta: number, fase: Fase): Estado => ({ vuelta, fase, libreta: fa
 export const VUELTAS = 5;
 /** Un estado por cada paso de cada recorrido de la lámina. */
 export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
-  // El último paso es el principio de la vuelta siguiente, con `t` ya en el sitio de `s`.
-  'una-vuelta': [...([0, 0, 1, 2, 3, 4, 5] as const).map((fase) => con(2, fase)), con(3, FASE.empezar)],
+  // Empieza al final de la primera vuelta y acaba al principio de la tercera, con `t` ya en el sitio de `s`.
+  'una-vuelta': [
+    con(1, FASE.redondear),
+    ...([0, 1, 2, 3, 4, 5] as const).map((fase) => con(2, fase)),
+    con(3, FASE.empezar),
+  ],
   'las-cinco': [1, 2, 3, 4, 5].map((vuelta) => con(vuelta, FASE.apuntar)),
   'sin-libreta': [
     sin(1, FASE.comparar),
@@ -58,12 +64,8 @@ export const PASOS: Readonly<Record<string, readonly Estado[]>> = {
 };
 export const REPOSO = con(2, FASE.apuntar);
 
-/** Cómo está en cada paso de un recorrido, contando desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const suyo = PASOS[recorrido]?.[paso];
-  if (suyo === undefined) throw new RangeError(`No hay un paso ${String(paso + 1)} en «${recorrido}»`);
-  return suyo;
-}
+export const estadoDelPaso = ((recorrido, paso) =>
+  suPaso(PASOS[suRecorrido(PASOS, recorrido)] ?? [], paso)) satisfies EstadoDelPaso<Estado>;
 
 const CIFRAS = 3;
 const SUMANDO = racional(4n, 10n);

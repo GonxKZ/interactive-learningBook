@@ -1,0 +1,50 @@
+{
+  "id": "rx-instruccion-privilegiada-en-usuario",
+  "titulo": "Una instrucción prohibida se compila como cualquier otra",
+  "archivo": "apagar.c",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=gnu23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=gnu23 -O2" }
+  ],
+  "explicadas": [
+    {
+      "id": "al-ejecutarla",
+      "explica": "maquina",
+      "variante": "Intel SDM, volumen 3A, §7.8.1",
+      "categoria": "norma",
+      "cita": { "recurso": "intel-2026-sdm-vol3a", "lugar": "§7.8.1, pág. 7-8" },
+      "lineas": [
+        {
+          "texto": "El procesador mira con qué nivel está trabajando, los dos bits bajos de `cs`. En un programa corriente es 3.",
+          "en": "__asm__(\"cli\");"
+        },
+        {
+          "texto": "Lo compara con el IOPL, dos bits de las banderas que dicen hasta qué nivel se permite. Linux lo deja a 0.",
+          "en": "__asm__(\"cli\");"
+        },
+        {
+          "texto": "Como 3 es mayor que 0, no toca las interrupciones. Da la excepción 13, de protección general, y entra en el núcleo por la puerta que este fijó.",
+          "en": "__asm__(\"cli\");"
+        },
+        {
+          "texto": "Con esta línea no comprueba el nivel. Comprueba si la dirección de `cuenta` se puede escribir desde él, y eso lo dice el mapa de la memoria.",
+          "en": "*cuenta += 1;"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "de": "__asm__(\"cli\");",
+      "contiene": "cli",
+      "texto": "El compilador copia lo que hay entre comillas sin saber qué hace. No avisa de que está prohibida porque no lo sabe."
+    },
+    {
+      "capa": "bytes-o2",
+      "de": "__asm__(\"cli\");",
+      "contiene": "cli",
+      "texto": "Un solo byte, fa. Nada en él dice que haga falta permiso. Eso lo mira el procesador cuando le llega."
+    }
+  ]
+}

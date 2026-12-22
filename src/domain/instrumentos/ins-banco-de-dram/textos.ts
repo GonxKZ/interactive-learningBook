@@ -38,14 +38,21 @@ export function describir(accion: Accion, { pendientes, configuracion }: Estado)
   }
 }
 
-function contarLectura({ numero, fila, caso, tardo }: Atendida): string {
+function contarLectura(atendida: Atendida): string {
+  const { espero } = atendida;
+  const antes = espero === 0 ? '' : ` Antes había esperado ${comoSeLee(espero)} a que le tocara.`;
+  return `${contarCaso(atendida)}${antes}`;
+}
+
+function contarCaso({ numero, fila, caso, tardo }: Atendida): string {
+  const cuanto = comoSeLee(tardo);
   switch (caso) {
     case 'acierto':
-      return `La fila ${fila} ya estaba abierta. La petición ${numero} tiene su dato en ${tardo} ns.`;
+      return `La fila ${fila} ya estaba abierta. La petición ${numero} tiene su dato en ${cuanto}.`;
     case 'vacio':
-      return `No había ninguna fila que cerrar. Entre abrir la ${fila} y leerla, la petición ${numero} ha tardado ${tardo} ns.`;
+      return `No había ninguna fila que cerrar. Entre abrir la ${fila} y leerla, la petición ${numero} ha tardado ${cuanto}.`;
     case 'conflicto':
-      return `La petición ${numero} ha encontrado abierta la fila de otra. Con el cierre y la apertura, su dato ha tardado ${tardo} ns.`;
+      return `La petición ${numero} ha encontrado abierta la fila de otra. Con el cierre y la apertura, su dato ha tardado ${cuanto}.`;
   }
 }
 
@@ -93,7 +100,7 @@ export function narrar(suceso: Suceso): Narracion {
       };
     case 'abierta':
       return {
-        texto: `Se abre la fila ${suceso.fila}. Todas sus celdas se vacían en las líneas de bit, y el búfer se queda con lo que había.`,
+        texto: `Se abre la fila ${suceso.fila}. Sus celdas reparten su carga con las líneas de bit, y los amplificadores deciden qué había en cada una.`,
         piezas: ['banco', pieza(suceso.fila)],
       };
     case 'leida':

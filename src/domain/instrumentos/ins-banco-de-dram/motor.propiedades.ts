@@ -33,6 +33,33 @@ function atender(configuracion: Configuracion): Estado {
   return estado;
 }
 
+test.prop([cola, fc.integer({ min: 200, max: 2000 }), fc.integer({ min: 1, max: 150 })])(
+  'lo que espera más lo que tarda es lo que pasa desde que llega hasta que tiene su dato',
+  (filas, cada, dura) => {
+    const { atendidas, momento } = atender({ ...BASE, cola: filas, refresco: { cada, dura } });
+    const finales = atendidas.map(({ llego, espero, tardo }) => llego + espero + tardo);
+    expect(finales).toEqual(finales.toSorted((a, b) => a - b));
+    expect(finales.at(-1)).toBe(momento);
+    for (const { tardo } of atendidas) expect(tardo).toBeLessThanOrEqual(50);
+  },
+);
+
+test.prop([fc.array(fc.nat({ max: 40 }), { maxLength: 8 })])(
+  'repasar de más nunca estropea nada',
+  (cuandoRepasar) => {
+    let estado = iniciar({
+      ...BASE,
+      golpeo: { filas: [100, 300], tanda: 10_000, repasos: 3 },
+      refresco: { cada: 8_200_000, dura: 1_310_720 },
+    });
+    for (let paso = 0; paso < 60; paso += 1) {
+      const accion: Accion | null = cuandoRepasar.includes(paso) ? { tipo: 'repasar' } : siguiente(estado);
+      if (accion !== null) estado = reducir(estado, accion).estado;
+      expect(estado.estropeadas).toEqual([]);
+    }
+  },
+);
+
 test.prop([cola])('lo que tardan las peticiones suma lo que tarda la cola entera', (filas) => {
   const { atendidas, momento } = atender({ ...BASE, cola: filas });
   expect(atendidas.map(({ fila }) => fila)).toEqual(filas);

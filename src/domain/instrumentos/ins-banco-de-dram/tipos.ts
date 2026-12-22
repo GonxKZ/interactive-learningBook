@@ -39,6 +39,8 @@ export interface Configuracion {
 export interface Peticion {
   readonly numero: number;
   readonly fila: number;
+  /** El momento en que se pidió. */
+  readonly llego: number;
 }
 
 /** Qué encontró una petición al llegar: su fila abierta, el búfer vacío o la fila de otra. */
@@ -46,6 +48,9 @@ export type Caso = 'acierto' | 'vacio' | 'conflicto';
 
 export interface Atendida extends Peticion {
   readonly caso: Caso;
+  /** Desde que llega hasta que el banco se pone con ella. */
+  readonly espero: number;
+  /** Desde entonces hasta que tiene su dato. */
   readonly tardo: number;
 }
 
@@ -67,8 +72,8 @@ export interface Estado {
   /** Una por búfer como mucho, de menor a mayor. */
   readonly abiertas: readonly FilaAbierta[];
   readonly aperturas: number;
-  /** Lo que se ha hecho ya para la primera de la cola. */
-  readonly encargo: { readonly desde: number; readonly caso: Caso };
+  /** Lo que se está haciendo para la primera de la cola, o `null` si el banco no ha empezado con ella. */
+  readonly encargo: { readonly desde: number; readonly caso: Caso } | null;
   /** Cuánto llevaba abierta la última fila que se cerró. */
   readonly ultimoCierre: number | null;
   readonly repasos: number;

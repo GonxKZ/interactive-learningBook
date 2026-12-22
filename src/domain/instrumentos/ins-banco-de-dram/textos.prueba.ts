@@ -56,7 +56,14 @@ describe('qué hace cada acción', () => {
 });
 
 describe('qué ha pasado', () => {
-  const atendida: Atendida = { numero: 2, fila: 12, caso: 'conflicto', tardo: 50 };
+  const atendida: Atendida = {
+    numero: 2,
+    fila: 12,
+    llego: 0,
+    caso: 'conflicto',
+    espero: 0,
+    tardo: 50,
+  };
 
   it('cuenta por qué ha tardado lo que ha tardado', () => {
     expect(narrar({ tipo: 'leida', atendida }).texto).toBe(
@@ -67,6 +74,26 @@ describe('qué ha pasado', () => {
     );
     expect(narrar({ tipo: 'leida', atendida: { ...atendida, caso: 'vacio', tardo: 30 } }).texto).toBe(
       'No había ninguna fila que cerrar. Entre abrir la 12 y leerla, la petición 2 ha tardado 30 ns.',
+    );
+  });
+
+  it('la espera hasta que le toca se cuenta aparte', () => {
+    expect(
+      narrar({ tipo: 'leida', atendida: { ...atendida, caso: 'vacio', espero: 14_000_000, tardo: 30 } })
+        .texto,
+    ).toBe(
+      'No había ninguna fila que cerrar. Entre abrir la 12 y leerla, la petición 2 ha tardado 30 ns. Antes había esperado 14 ms a que le tocara.',
+    );
+    expect(
+      narrar({ tipo: 'leida', atendida: { ...atendida, caso: 'acierto', espero: 30, tardo: 15 } }).texto,
+    ).toBe(
+      'La fila 12 ya estaba abierta. La petición 2 tiene su dato en 15 ns. Antes había esperado 30 ns a que le tocara.',
+    );
+  });
+
+  it('al abrir una fila, sus celdas reparten la carga y no se quedan vacías', () => {
+    expect(narrar({ tipo: 'abierta', fila: 7 }).texto).toBe(
+      'Se abre la fila 7. Sus celdas reparten su carga con las líneas de bit, y los amplificadores deciden qué había en cada una.',
     );
   });
 

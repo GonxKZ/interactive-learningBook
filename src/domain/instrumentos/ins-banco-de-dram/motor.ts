@@ -5,12 +5,14 @@
 import type { Transicion } from '../../laboratorios/nucleo/motor.ts';
 import type {
   Accion,
+  Atendida,
   Configuracion,
   Estado,
   FilaAbierta,
   Golpeo,
   Golpes,
   Motivo,
+  Peticion,
   Suceso,
   Tiempos,
 } from './tipos.ts';
@@ -30,11 +32,13 @@ export const existe = (fila: number): boolean => Number.isInteger(fila) && fila 
 
 export const subarrayDe = (fila: number): number => Math.floor(fila / FILAS_POR_SUBARRAY);
 
-export const vecinasDe = (fila: number): readonly number[] => [fila - 1, fila + 1].filter(existe);
-
 /** Lo que pasa entre dos aperturas de un mismo banco, si no se hace otra cosa que abrir, leer y cerrar: tRC. */
 export const entreAperturas = ({ abrir, leer, cerrar, rellenar }: Tiempos): number =>
   Math.max(abrir + leer, rellenar) + cerrar;
+
+/** Las filas que la apertura de esta estropea. Entre dos subarrays hay una hilera de amplificadores, y ahí no llega. */
+export const vecinasDe = (fila: number): readonly number[] =>
+  [fila - 1, fila + 1].filter((otra) => existe(otra) && subarrayDe(otra) === subarrayDe(fila));
 
 /** La fila que ocupa el búfer que necesita esta otra. */
 export function enSuBufer({ configuracion, abiertas }: Estado, fila: number): FilaAbierta | undefined {
@@ -46,11 +50,11 @@ export function iniciar(configuracion: Configuracion): Estado {
   return {
     configuracion,
     momento: 0,
-    pendientes: configuracion.cola.map((fila, lugar) => ({ numero: lugar + 1, fila })),
+    pendientes: configuracion.cola.map((fila, lugar) => ({ numero: lugar + 1, fila, llego: 0 })),
     atendidas: [],
     abiertas: [],
     aperturas: 0,
-    encargo: { desde: 0, caso: 'acierto' },
+    encargo: null,
     ultimoCierre: null,
     repasos: 0,
     proximoRepaso: configuracion.refresco?.cada ?? null,
@@ -87,6 +91,18 @@ function golpearVecinas(
 const estropeadas = (rotas: readonly Golpes[]): readonly Suceso[] =>
   rotas.map(({ fila, cuantos }): Suceso => ({ tipo: 'estropeada', fila, golpes: cuantos }));
 
+/** Si la primera de la cola quiere el búfer que ocupa esta fila, cerrarla es empezar a atenderla. */
+function alCerrar(estado: Estado, fila: number): Estado['encargo'] {
+  const [primera] = estado.pendientes;
+  if (primera === undefined || primera.fila === fila) return null;
+  if (enSuBufer(estado, primera.fila)?.fila !== fila) return estado.encargo;
+  return { desde: estado.momento, caso: 'conflicto' };
+}
+
+/** Abrir la fila que quiere la primera de la cola también, si no había nada que cerrar antes. */
+const alAbrir = ({ encargo, momento, pendientes }: Estado, fila: number): Estado['encargo'] =>
+  encargo === null && pendientes[0]?.fila === fila ? { desde: momento, caso: 'vacio' } : encargo;
+
 function cerrar(estado: Estado, fila: number): Paso {
   const abierta = estado.abiertas.find((otra) => otra.fila === fila);
   if (abierta === undefined) return noProcede(estado, 'no-esta-abierta', fila);
@@ -97,7 +113,7 @@ function cerrar(estado: Estado, fila: number): Paso {
       ...estado,
       momento: empieza + tiempos.cerrar,
       abiertas: estado.abiertas.filter((otra) => otra !== abierta),
-      encargo: { ...estado.encargo, caso: 'conflicto' },
+      encargo: alCerrar(estado, fila),
       ultimoCierre: empieza - abierta.desde,
     },
     sucesos: [{ tipo: 'cerrada', fila, espera: empieza - estado.momento }],
@@ -117,10 +133,7 @@ function abrir(estado: Estado, fila: number): Paso {
       momento: estado.momento + estado.configuracion.tiempos.abrir,
       abiertas: [...estado.abiertas, { fila, desde: estado.momento }].sort(porFila),
       aperturas: estado.aperturas + 1,
-      encargo: {
-        ...estado.encargo,
-        caso: estado.encargo.caso === 'conflicto' ? 'conflicto' : 'vacio',
-      },
+      encargo: alAbrir(estado, fila),
     },
     sucesos: [{ tipo: 'abierta', fila }, ...estropeadas(rotas)],
   };
@@ -133,15 +146,15 @@ function leer(estado: Estado): Paso {
     return noProcede(estado, 'fila-sin-abrir', primera.fila);
   }
   const momento = estado.momento + estado.configuracion.tiempos.leer;
-  const { desde, caso } = estado.encargo;
-  const atendida = { ...primera, caso, tardo: momento - desde };
+  const { desde, caso } = estado.encargo ?? { desde: estado.momento, caso: 'acierto' };
+  const atendida: Atendida = { ...primera, caso, espero: desde - primera.llego, tardo: momento - desde };
   return {
     estado: {
       ...estado,
       momento,
       pendientes,
       atendidas: [...estado.atendidas, atendida],
-      encargo: { desde: momento, caso: 'acierto' },
+      encargo: null,
     },
     sucesos: [{ tipo: 'leida', atendida }],
   };
@@ -153,11 +166,13 @@ function repasar(estado: Estado): Paso {
   const { abiertas, momento, proximoRepaso } = estado;
   const todasRellenas = Math.max(momento, ...abiertas.map(({ desde }) => desde + tiempos.rellenar));
   const acaba = todasRellenas + (abiertas.length > 0 ? tiempos.cerrar : 0) + refresco.dura;
-  const saltos = Math.max(1, Math.floor((acaba - proximoRepaso) / refresco.cada) + 1);
+  // Si se adelanta, el siguiente conserva su hora. Si llega tarde, los que ya han pasado no se hacen.
+  const saltos = Math.max(0, Math.floor((acaba - proximoRepaso) / refresco.cada) + 1);
   return {
     estado: {
       ...estado,
       momento: acaba,
+      encargo: null,
       abiertas: [],
       repasos: estado.repasos + 1,
       proximoRepaso: proximoRepaso + saltos * refresco.cada,
@@ -212,7 +227,11 @@ function adelantar(estado: Estado, numero: number): Paso {
   if (peticion === undefined) return noProcede(estado, 'no-esta-en-la-cola');
   if (peticion === estado.pendientes[0]) return noProcede(estado, 'ya-es-la-primera', peticion.fila);
   return {
-    estado: { ...estado, pendientes: [peticion, ...estado.pendientes.filter((otra) => otra !== peticion)] },
+    estado: {
+      ...estado,
+      pendientes: [peticion, ...estado.pendientes.filter((otra) => otra !== peticion)],
+      encargo: null,
+    },
     sucesos: [{ tipo: 'adelantada', peticion }],
   };
 }
@@ -220,7 +239,8 @@ function adelantar(estado: Estado, numero: number): Paso {
 function pedir(estado: Estado, fila: number): Paso {
   if (!existe(fila)) return noProcede(estado, 'no-hay-tal-fila');
   if (estado.pendientes.length >= COLA_MAXIMA) return noProcede(estado, 'cola-llena', fila);
-  const peticion = { numero: estado.atendidas.length + estado.pendientes.length + 1, fila };
+  const numero = estado.atendidas.length + estado.pendientes.length + 1;
+  const peticion: Peticion = { numero, fila, llego: estado.momento };
   return {
     estado: { ...estado, pendientes: [...estado.pendientes, peticion] },
     sucesos: [{ tipo: 'pedida', peticion }],

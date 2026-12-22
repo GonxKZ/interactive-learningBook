@@ -1,8 +1,8 @@
 /** Qué hay en el banco en un instante, y lo que nunca puede ocurrir en él. */
 import type { Invariante, PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
 import { entreAperturas, enSuBufer, FILAS_POR_SUBARRAY, subarrayDe, UMBRAL, vecinasDe } from './motor.ts';
-import { miles } from './textos.ts';
-import type { Estado } from './tipos.ts';
+import { comoSeLee, miles } from './textos.ts';
+import type { Estado, Golpeo } from './tipos.ts';
 
 const SALP = 'kim-mutlu-2012-salp-dram';
 const ROWHAMMER = 'kim-mutlu-2014-rowhammer';
@@ -148,13 +148,24 @@ function peticion(estado: Estado, numero: number): PiezaViva | null {
   const pendiente = estado.pendientes.find((otra) => otra.numero === numero);
   const suya = atendida ?? pendiente;
   if (suya === undefined) return null;
-  const enMarcha = pendiente !== undefined && pendiente === estado.pendientes[0] && haEmpezado(estado);
+  const enMarcha = estado.encargo !== null && pendiente === estado.pendientes[0];
+  const espero = atendida?.espero ?? 0;
   return {
     id: `peticion-${numero}`,
     padre: atendida === undefined ? 'controlador' : 'procesador',
     nombre: `Petición ${numero}`,
-    valor: atendida === undefined ? (enMarcha ? 'la están atendiendo' : 'espera') : `${atendida.tardo} ns`,
+    valor: atendida === undefined ? (enMarcha ? 'la están atendiendo' : 'espera') : comoSeLee(atendida.tardo),
     explicacion: `Quiere una línea de 64 bytes de la fila ${miles(suya.fila)}.`,
+    cifras:
+      espero === 0
+        ? []
+        : [
+            {
+              nombre: 'Lo que esperó a que le tocara',
+              valor: comoSeLee(espero),
+              categoria: 'implementacion',
+            },
+          ],
     partes: [],
     relaciones:
       atendida === undefined
@@ -168,9 +179,6 @@ function peticion(estado: Estado, numero: number): PiezaViva | null {
         : [],
   };
 }
-
-/** Si el banco ya ha hecho algo para la primera de la cola. */
-const haEmpezado = ({ momento, encargo }: Estado): boolean => momento > encargo.desde;
 
 export const piezas = (_estado: Estado): readonly string[] => ['controlador', 'banco', 'procesador'];
 
@@ -190,12 +198,18 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
   return dePeticion === null ? null : peticion(estado, dePeticion);
 }
 
+/** Los que recibe en cada vuelta la fila que peor lo pasa: dos si está entre las dos golpeadas, y si no, uno. */
+function golpesPorVuelta({ filas: [una, otra] }: Golpeo): number {
+  return vecinasDe(una).some((vecina) => vecinasDe(otra).includes(vecina)) ? 2 : 1;
+}
+
 /** Si entre un repaso y el siguiente no da tiempo a abrir una fila tantas veces como para estropear a la de al lado. */
 function elRepasoLlegaATiempo({ configuracion }: Estado): boolean {
   const { golpeo, refresco, tiempos } = configuracion;
   if (golpeo === null) return true;
   if (refresco === null) return false;
-  return refresco.cada / (2 * entreAperturas(tiempos)) < UMBRAL;
+  const vueltas = refresco.cada / (2 * entreAperturas(tiempos));
+  return vueltas * golpesPorVuelta(golpeo) < UMBRAL;
 }
 
 export const invariantes: readonly Invariante<Estado>[] = [

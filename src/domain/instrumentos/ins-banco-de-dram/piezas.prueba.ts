@@ -46,6 +46,22 @@ describe('las piezas del banco', () => {
     expect(examinar(despues, 'procesador')?.partes).toEqual(['peticion-1']);
   });
 
+  it('una petición atendida dice aparte lo que esperó', () => {
+    const golpeo = { filas: [100, 300], tanda: 10_000, repasos: 1 } as const;
+    const estado = alCabo({ ...BASE, cola: [99], golpeo }, 40);
+    expect(examinar(estado, 'peticion-1')).toMatchObject({
+      valor: '30 ns',
+      cifras: [{ nombre: 'Lo que esperó a que le tocara', valor: '14 ms' }],
+    });
+    expect(examinar(alCabo(BASE, 2), 'peticion-1')?.cifras).toEqual([]);
+  });
+
+  it('recién llegada a un banco parado, espera, y nadie la está atendiendo', () => {
+    const cerrado = reducir(alCabo(BASE, 9), { tipo: 'cerrar', fila: 12 }).estado;
+    const parado = reducir(cerrado, { tipo: 'pedir', fila: 3 }).estado;
+    expect(valor(parado, 'peticion-3')).toBe('espera');
+  });
+
   it('con un búfer por subarray, cada uno se examina por separado', () => {
     const estado = alCabo({ ...BASE, cola: [100, 700], bufer: 'uno-por-subarray' }, 4);
     expect(valor(estado, 'bufer-0')).toBe('fila 100');
@@ -120,5 +136,9 @@ describe('los invariantes', () => {
     expect(protege?.(con(8_200_000))).toBe(true);
     expect(protege?.(iniciar(BASE))).toBe(true);
     expect(protege?.(iniciar({ ...BASE, golpeo }))).toBe(false);
+    // Entre la 100 y la 102, la 101 recibe el doble: 140 000 golpes en 7 ms.
+    const pegadas = { ...golpeo, filas: [100, 102] } as const;
+    const refresco = { cada: 8_200_000, dura: 1_310_720 };
+    expect(protege?.(iniciar({ ...BASE, golpeo: pegadas, refresco }))).toBe(false);
   });
 });

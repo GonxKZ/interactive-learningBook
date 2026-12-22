@@ -96,6 +96,83 @@ test('con el teclado se mueve una tira y se oye su valor', async ({ page }) => {
   await expect(figura.locator('.ec-tira[data-luz]')).toHaveCount(1);
 });
 
+test('la flecha mueve un paso del símbolo: de 126 se pasa por el 127', async ({ page }) => {
+  const figura = (await abrir(page)).filter({
+    has: page.locator('[data-ecuacion="ec-prueba-signo-y-exponente"]'),
+  });
+  const mando = figura.locator('input[data-mando="e"]');
+  await mando.focus();
+  await expect(dicho(figura)).toBeVisible();
+  for (const valor of ['128', '127', '126']) {
+    await page.keyboard.press('ArrowLeft');
+    await expect(mando).toHaveAttribute('aria-valuetext', valor);
+  }
+  await page.keyboard.press('PageUp');
+  await expect(mando).toHaveAttribute('aria-valuetext', '151');
+});
+
+test('la señal cae donde está el dedo, también si la tira va por órdenes de magnitud', async ({ page }) => {
+  const figura = (await abrir(page)).nth(0);
+  const regla = figura.locator('.ec-regla').filter({ has: page.locator('input[data-mando="n"]') });
+  await regla.scrollIntoViewIfNeeded();
+  await regla.hover();
+  await expect(dicho(figura)).toContainText('procesadores');
+  const caja = await regla.boundingBox();
+  if (caja === null) throw new Error('No se ve la tira');
+  // La mitad del camino entre 1 y 1024 es 32, y no 512.
+  await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await expect(regla.locator('input')).toHaveAttribute('aria-valuetext', '32');
+  const senal = await regla.evaluate((una) => parseFloat(getComputedStyle(una, '::before').left));
+  expect(Math.abs(senal - caja.width / 2)).toBeLessThan(2);
+  await expect(regla.locator('input')).toBeFocused();
+});
+
+test('lo que se tira antes de que llegue la cuenta no se pierde, y el libro no pasa la hoja', async ({
+  page,
+}) => {
+  const figura = (await abrir(page)).nth(0);
+  let llega: () => void = () => undefined;
+  const espera = new Promise<void>((resuelve) => {
+    llega = resuelve;
+  });
+  await page.route(CARGAR, async (peticion) => {
+    await espera;
+    await peticion.fallback();
+  });
+  await page.evaluate(() => {
+    document.addEventListener('pointerdown', ({ defaultPrevented }) => {
+      document.body.dataset['cogido'] = String(defaultPrevented);
+    });
+  });
+  const caja = await simbolo(figura, 'n').boundingBox();
+  if (caja === null) throw new Error('No se ve la n');
+  await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(caja.x + 600, caja.y, { steps: 3 });
+  await expect(page.locator('body')).toHaveAttribute('data-cogido', 'true');
+  await expect(salida(figura)).toHaveText('5');
+  llega();
+  await expect(salida(figura)).toHaveText(/^9,91/u);
+  // El dedo sigue abajo, y sigue tirando.
+  await page.mouse.move(caja.x + caja.width / 2, caja.y, { steps: 3 });
+  await expect(salida(figura)).toHaveText('5');
+  await page.mouse.up();
+});
+
+test('en papel no hay nombres puestos con el ancho de la pantalla', async ({ page }) => {
+  const figura = (await abrir(page, 1024)).nth(0);
+  await expect(figura.locator('.ec-rotulo').first()).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(figura.locator('.ec-rotulo').first()).toBeHidden();
+  await expect(figura.locator('.ec-nombre').first()).toBeVisible();
+  await expect(figura.locator('.ec-pie').first()).toBeHidden();
+  const [lamina, formula] = await Promise.all([
+    figura.locator('.ec-lamina').boundingBox(),
+    figura.locator('.ec-formula').boundingBox(),
+  ]);
+  expect((formula?.y ?? 0) - (lamina?.y ?? 0)).toBeLessThan(2);
+});
+
 test('si la cuenta no llega, la fórmula se queda como en papel y explica sus símbolos', async ({ page }) => {
   const figura = (await abrir(page)).nth(0);
   await page.route(CARGAR, (peticion) => peticion.abort());

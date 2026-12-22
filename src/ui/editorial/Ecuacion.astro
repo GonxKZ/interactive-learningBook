@@ -7,9 +7,14 @@
  * Sin JavaScript queda la fórmula, la misma con números, qué es cada símbolo, un caso resuelto y los límites.
  */
 import type { IdTermino } from '#dominio/compartido/identificadores.ts';
-import { enCifras } from '#dominio/explicaciones/formula/cifras.ts';
-import { alturaDe, escalaDe, inicialesDe, perfilesDe } from '#dominio/explicaciones/formula/perfil.ts';
-import { paradaDe } from '#dominio/explicaciones/formula/recorrido.ts';
+import {
+  alturaDe,
+  escalaDe,
+  inicialesDe,
+  perfilesDe,
+  rayasDeAltura,
+} from '#dominio/explicaciones/formula/perfil.ts';
+import { pasoDe, pasosDe, rayasDe, sitioDe } from '#dominio/explicaciones/formula/recorrido.ts';
 import { masLargo, masLargosDe } from '#dominio/explicaciones/formula/sitio.ts';
 import { anclaDe } from '#aplicacion/direcciones.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
@@ -17,7 +22,17 @@ import hojaDeFormulas from '#ui/estilo/formulas.css?url';
 import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { alcanceDe } from './alcance.ts';
 import { nombrador } from './consultas.ts';
-import { conUnidad, curvaDe, enFormula, junto, partible } from './ecuacion/dibujo.ts';
+import {
+  conUnidad,
+  curvaDe,
+  deUnaPuntaAOtra,
+  enFormula,
+  junto,
+  loQueDiceUnaRaya,
+  partible,
+  rayasEnElDibujo,
+  valorConUnidad,
+} from './ecuacion/dibujo.ts';
 import { conValores, dibujarSimbolo, medidasDe, moldeDe, RESULTADO } from './ecuacion/formula.ts';
 import { prepararEcuacion } from './ecuacion/preparar.ts';
 import F from './en-linea/F.astro';
@@ -34,43 +49,69 @@ const [ecuacion, dibujada] = [preparada?.ecuacion ?? null, preparada?.dibujada ?
 const valores = ecuacion === null ? {} : inicialesDe(ecuacion);
 const resultado = ecuacion === null ? 0 : ecuacion.calcular(valores);
 const perfiles = ecuacion === null ? [] : perfilesDe(ecuacion, valores);
-const escala = escalaDe(perfiles);
+const escala = escalaDe(perfiles, ecuacion?.resultado ?? {});
+const rayas = rayasDeAltura(escala);
 const altura = 100 * (alturaDe(escala, resultado) ?? 0);
+/** Lo más largo que se va a leer en cada sitio: el hueco se guarda desde el principio y al mover no se corre nada. */
+const escribirLargos = (como: 'en la fórmula' | 'en la tira') =>
+  ecuacion === null
+    ? { valores: {}, resultado: '' }
+    : masLargosDe(ecuacion, {
+        valor: (numero, suyo) => {
+          const simbolo = ecuacion.simbolos.find((uno) => uno.id === suyo);
+          if (simbolo === undefined) return '';
+          return como === 'en la tira'
+            ? valorConUnidad(numero, simbolo)
+            : enFormula(numero, simbolo, ecuacion);
+        },
+        resultado: (numero) => conUnidad(numero, ecuacion.resultado.unidad),
+      });
+const [largos, largosEnLaFormula] = [escribirLargos('en la tira'), escribirLargos('en la fórmula')];
+/** Las tiras que se mueven. Un símbolo que solo puede valer una cosa no tiene por dónde tirar de él. */
 const tiras = (ecuacion?.simbolos ?? []).map((simbolo, lugar) => {
-  const perfil = perfiles[lugar] ?? {
-    id: simbolo.id,
-    recorrido: [simbolo.inicial],
-    resultados: [resultado],
-    seDibuja: false,
+  const perfil = perfiles[lugar];
+  return {
+    simbolo,
+    largo: partible(largos.valores[simbolo.id] ?? ''),
+    regla:
+      perfil === undefined || pasosDe(simbolo) === 0
+        ? null
+        : {
+            curva: curvaDe(perfil, escala),
+            sitio: 100 * sitioDe(simbolo, simbolo.inicial),
+            paso: pasoDe(simbolo, simbolo.inicial),
+            ultimo: pasosDe(simbolo),
+            marcas: rayasDe(simbolo)
+              .map(({ sitio, larga }) => `M${(100 * sitio).toFixed(2)} 100V${larga ? 84 : 92}`)
+              .join(''),
+            puntas: [simbolo.minimo, simbolo.maximo].map((punta) =>
+              valorConUnidad(punta, { ...simbolo, unidad: null }),
+            ),
+            alcance: deUnaPuntaAOtra(perfil, ecuacion?.resultado.unidad ?? null),
+          },
   };
-  const parada = paradaDe(perfil.recorrido, simbolo.inicial);
-  const largo = masLargo(perfil.recorrido.map((valor) => junto(valor, simbolo.unidad)));
-  return { simbolo, curva: curvaDe(perfil, escala), parada, ultima: perfil.recorrido.length - 1, largo };
 });
 const nombrar = (termino: IdTermino): string =>
   alcance === null ? termino : nombrador(alcance.libro)(termino);
 const plano = (texto: string): string => aTextoPlano(texto, nombrar);
 const numeros = {
-  ...Object.fromEntries((ecuacion?.simbolos ?? []).map((uno) => [uno.id, enFormula(uno.inicial)])),
+  ...Object.fromEntries(
+    (ecuacion?.simbolos ?? []).map((uno) => [
+      uno.id,
+      ecuacion === null ? '' : enFormula(uno.inicial, uno, ecuacion),
+    ]),
+  ),
   [RESULTADO]: conUnidad(resultado, ecuacion?.resultado.unidad ?? null),
 };
 /** «f = 0,9 y n = 9», de una pieza para que ningún espacio se cuele antes de una coma. */
 const conValoresDelEjemplo = (ecuacion?.simbolos ?? []).map(
-  ({ id: suyo, tex }) =>
-    `${dibujarSimbolo(tex)}\u00a0=\u00a0${enCifras(ecuacion?.ejemplo.valores[suyo] ?? NaN)}`,
+  (uno) =>
+    `${dibujarSimbolo(uno.tex, 'htmlAndMathml')}\u00a0=\u00a0${valorConUnidad(ecuacion?.ejemplo.valores[uno.id] ?? NaN, { ...uno, unidad: null })}`,
 );
 const delEjemplo = [conValoresDelEjemplo.slice(0, -1).join(', '), ...conValoresDelEjemplo.slice(-1)]
   .filter((parte) => parte !== '')
   .join(' y ');
-/** Lo más largo que se va a leer en cada sitio: el hueco se guarda desde el principio y al mover no se corre nada. */
-const largos =
-  ecuacion === null
-    ? { valores: {}, resultado: '' }
-    : masLargosDe(ecuacion, {
-        valor: enFormula,
-        resultado: (numero) => conUnidad(numero, ecuacion.resultado.unidad),
-      });
-const numerosLargos = { ...largos.valores, [RESULTADO]: largos.resultado };
+const numerosLargos = { ...largosEnLaFormula.valores, [RESULTADO]: largos.resultado };
 const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
 ---
 
@@ -120,37 +161,56 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
         ))}
       </div>
       <ul class="ec-tiras">
-        {tiras.map(({ simbolo, curva, parada, ultima, largo }) => (
-          <li class="ec-tira" data-simbolo={simbolo.id} data-nombre={plano(simbolo.nombre)}>
+        {tiras.map(({ simbolo, regla, largo }) => (
+          <li
+            class="ec-tira"
+            data-simbolo={simbolo.id}
+            data-nombre={plano(simbolo.nombre)}
+            data-fija={regla === null ? '' : undefined}
+          >
             <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(simbolo.tex)} />
             <span class="ec-nombre">
               <Marcado texto={simbolo.nombre} nombrar={nombrar} />
             </span>
-            <span
-              class="ec-regla"
-              style={`--sitio:${(100 * parada) / Math.max(1, ultima)}%;--altura:${altura}%`}
-            >
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                <path class="ec-relleno" d={curva.relleno} data-relleno />
-                <path class="ec-curva" d={curva.linea} data-curva />
-              </svg>
-              <input
-                type="range"
-                min="0"
-                max={ultima}
-                step="1"
-                value={parada}
-                disabled
-                autocomplete="off"
-                aria-label={plano(simbolo.nombre)}
-                aria-describedby={`${ecuacion.id}-${simbolo.id}`}
-                aria-valuetext={conUnidad(simbolo.inicial, simbolo.unidad)}
-                data-mando={simbolo.id}
-              />
-            </span>
+            {regla !== null && (
+              <span class="ec-regla" style={`--sitio:${regla.sitio}%;--altura:${altura}%`}>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path class="ec-relleno" d={regla.curva.relleno} data-relleno />
+                  <path class="ec-alturas" d={rayasEnElDibujo(rayas)} data-alturas />
+                  <path class="ec-marcas" d={regla.marcas} />
+                  <path class="ec-curva" d={regla.curva.linea} data-curva />
+                </svg>
+                <input
+                  type="range"
+                  min="0"
+                  max={regla.ultimo}
+                  step="1"
+                  value={regla.paso}
+                  disabled
+                  autocomplete="off"
+                  aria-label={plano(simbolo.nombre)}
+                  aria-describedby={`${ecuacion.id}-${simbolo.id}`}
+                  aria-valuetext={valorConUnidad(simbolo.inicial, simbolo)}
+                  data-mando={simbolo.id}
+                />
+              </span>
+            )}
             <span class="ec-valor" data-mas-largo={largo}>
-              <span data-valor>{junto(simbolo.inicial, simbolo.unidad)}</span>
+              <span data-valor>{partible(valorConUnidad(simbolo.inicial, simbolo))}</span>
             </span>
+            {regla !== null && (
+              <span class="ec-pie">
+                <span class="ec-puntas">
+                  {regla.puntas.map((punta) => (
+                    <span>{punta}</span>
+                  ))}
+                </span>
+                <span class="ec-alcance">
+                  <span aria-hidden="true" set:html={dibujarSimbolo(ecuacion.resultado.tex)} />{' '}
+                  <span data-alcance>{regla.alcance}</span>
+                </span>
+              </span>
+            )}
           </li>
         ))}
       </ul>
@@ -163,6 +223,12 @@ const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
           <output data-salida>{junto(resultado, ecuacion.resultado.unidad)}</output>
         </span>
       </p>
+      {rayas !== null && (
+        <p class="ec-escala">
+          La altura va por órdenes de magnitud: de una raya a la siguiente, el resultado es{' '}
+          <span data-raya>{loQueDiceUnaRaya(rayas)}</span>.
+        </p>
+      )}
       <div class="ec-letra-pequena">
         <div class="ec-caso">
           <p>

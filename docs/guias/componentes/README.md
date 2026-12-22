@@ -120,9 +120,17 @@ Una construcción vista a ocho profundidades, de la fuente a la máquina. Al se�
 Simulaciones que controla el lector. Un laboratorio es un sistema completo y se usa en varios capítulos. Un instrumento pone en marcha un solo mecanismo. Qué cumple cualquiera de los dos lo explica el [ADR 0006](../../adr/0006-contrato-de-laboratorio.md).
 
 ```mdx
-<Laboratorio id="lab03" escena="fallo-de-pagina" />
+<Laboratorio id="lab02" escena="canal/cargar-y-usar" />
 
 <Instrumento id="ins-texto-y-tiempo" escena="ocultar" />
+```
+
+### `<CajaDeParticulas titulo version? cuantas? pasos? seguida?>`
+
+La caja de partículas del libro y, enfrente, dónde está cada byte de la que se sigue. El lector la mueve con una manivela, coge una partícula, le cambia un bit o cambia de versión. Todas sus propiedades están en [su guía](particulas.md#la-caja-que-se-ve).
+
+```mdx
+<CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
 ```
 
 ### `<Secuencia id>`
@@ -165,7 +173,11 @@ De cada símbolo sale una línea hasta su nombre. Al tocarlo se enciende en toda
 
 - El `tex` de cada símbolo y el del resultado tienen que salir en la fórmula. Da igual escribir `t_i` o `t_{i}`, y el exponente no cuenta: en `V^2`, el símbolo es `V`. Si no sale, la construcción se detiene.
 - `nombre` va escrito junto a la fórmula: dos o tres palabras. Lo demás, en `queEs`, que cabe en tres renglones.
-- `escala: 'logaritmica'` reparte la tira por órdenes de magnitud. Necesita un `minimo` mayor que cero.
+- La flecha mueve un `paso` del símbolo, y al tirar se cae en el número más redondo que haya debajo del dedo. Lo que pida el capítulo («mueve el exponente de uno en uno») se tiene que poder poner con ese paso.
+- `escala: 'logaritmica'` reparte la tira por órdenes de magnitud. Necesita un `minimo` mayor que cero. Las potencias de dos y las de diez atraen el dedo.
+- La altura de las curvas es lineal. Si el resultado recorre muchos órdenes de magnitud, pon también `escala: 'logaritmica'` en `resultado`: se dibuja una raya por cada orden y debajo se dice.
+- Una `unidad` que cambia con el número lleva las dos formas: `['página', 'páginas']`.
+- Si las unidades esconden un factor (milisegundos por megabytes por segundo), los números solos no dan el resultado. Con `unidadesDentro: true`, cada valor lleva la suya en la línea con números. Lo comprueba `pruebas/editorial/linea-con-numeros.prueba.ts`, que hace esa cuenta en todas las fórmulas.
 - Donde `calcular` devuelve `NaN` o infinito, la curva se corta. No hace falta evitarlo.
 
 ```mdx
@@ -269,7 +281,7 @@ Si no hay un programa detrás, la buena se marca con `correcta`:
 
 ### `<Mito n>`
 
-El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`.
+El reto completo de uno de los 21 mitos. Los datos están en `contenido/mitos/`. Antes de apostar se ve entero el programa que lo desmiente: si su ejemplo tiene varios archivos, el mito dice cuál en `contraejemplo.archivo`, y sin él la página no se construye.
 
 ```mdx
 <Mito n={6} />

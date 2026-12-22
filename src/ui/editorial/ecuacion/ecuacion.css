@@ -27,6 +27,7 @@
   .ec .ec-titulo {
     margin: 0;
     font: 700 1em / var(--interlinea-titulo) var(--letra-interfaz);
+    break-inside: avoid;
     break-after: avoid;
   }
   .ec-lamina {
@@ -104,9 +105,12 @@
     position: absolute;
     inset: -0.35em -0.2em;
   }
-  .ec-viva .ec-formula [data-simbolo] {
+  .ec-viva :is(.ec-formula [data-simbolo], .ec-rotulo, .ec-regla) {
     cursor: ew-resize;
     touch-action: pan-y;
+  }
+  .ec-viva .ec-rotulo[data-simbolo='resultado'] {
+    cursor: auto;
   }
   .ec-rotulos {
     position: absolute;
@@ -115,6 +119,7 @@
   }
   .ec-rotulo {
     position: absolute;
+    pointer-events: auto;
     font: 0.8125rem / var(--renglon) var(--letra-interfaz);
     white-space: nowrap;
   }
@@ -209,10 +214,15 @@
     height: calc(100% - 4px);
     overflow: visible;
   }
-  .ec-curva {
+  .ec-curva,
+  .ec-marcas,
+  .ec-alturas {
     fill: none;
-    stroke-width: 1.5px;
+    stroke-width: 1px;
     vector-effect: non-scaling-stroke;
+  }
+  .ec-curva {
+    stroke-width: 1.5px;
   }
   .ec-regla::before,
   .ec-regla::after {
@@ -241,15 +251,27 @@
     height: 100%;
     margin: 0;
     opacity: 0;
-    cursor: ew-resize;
-    touch-action: pan-y;
+    /* El sitio de cada valor lo sabe la tira, que puede ir por órdenes de magnitud: el dedo es suyo, y el teclado, de él. */
+    pointer-events: none;
   }
-  .ec-regla input::-webkit-slider-thumb {
-    width: 2px;
+  /* Al pie de la tira, los dos valores entre los que se mueve, y debajo, lo que hace con ellos el resultado. */
+  .ec-pie {
+    display: grid;
+    grid-column: 2 / -1;
+    grid-template-columns: subgrid;
+    font-size: 0.6875rem;
+    line-height: 1rem;
   }
-  .ec-regla input::-moz-range-thumb {
-    width: 2px;
-    border: 0;
+  .ec-puntas {
+    display: flex;
+    justify-content: space-between;
+  }
+  .ec-alcance {
+    grid-column: 1 / -1;
+    white-space: nowrap;
+  }
+  .ec-escala {
+    font-size: var(--cuerpo-nota);
   }
 
   .ec .ec-resultado {
@@ -271,7 +293,7 @@
     grid-column: 2;
   }
   .ec-viva .ec-tira:not([data-suelto]) .ec-nombre,
-  .ec:not(.ec-viva) .ec-regla {
+  .ec:not(.ec-viva) :is(.ec-regla, .ec-pie, .ec-escala) {
     display: none;
   }
 
@@ -321,13 +343,24 @@
     }
   }
   @media print {
+    /*
+     * Los nombres están puestos con el ancho de la pantalla, y la hoja tiene otro: señalarían otros símbolos. Debajo están
+     * todos, cada uno con el suyo.
+     */
+    .ec-rotulos {
+      display: none;
+    }
+    .ec-lamina {
+      --filas-abajo: 0 !important;
+      --filas-arriba: 0 !important;
+    }
     .ec-viva .ec-dicho {
       display: block;
     }
     .ec-viva .ec-dicho > * {
       visibility: visible !important;
     }
-    .ec-viva .ec-regla,
+    .ec-viva :is(.ec-regla, .ec-pie, .ec-escala),
     .ec-molde,
     .ec-valor::after {
       display: none;
@@ -372,10 +405,18 @@
     border-color: var(--acento);
   }
   .ec-regla {
-    background:
-      repeating-linear-gradient(90deg, var(--linea) 0 1px, transparent 1px 10%) 0 100% / 100% 6px no-repeat,
-      var(--papel-elevado);
     border-color: var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+  .ec-pie,
+  .ec-escala {
+    color: var(--tinta-secundaria);
+  }
+  .ec-marcas {
+    stroke: var(--linea-firme);
+  }
+  .ec-alturas {
+    stroke: var(--linea);
   }
   .ec-relleno {
     fill: var(--acento-tenue);

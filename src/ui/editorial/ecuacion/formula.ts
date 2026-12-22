@@ -43,9 +43,9 @@ export function dibujarFormula(ecuacion: Ecuacion): FormulaDibujada {
 /** La fórmula sin marcar, para una lista. */
 export const dibujarSuelta = (tex: string): string => dibujar(tex, 'htmlAndMathml');
 
-/** Un símbolo suelto, para la tira en la que se mueve. */
-export const dibujarSimbolo = (tex: string): string =>
-  katex.renderToString(tex, { output: 'html', strict: 'error' });
+/** Un símbolo suelto. El de una tira no se lee en voz alta, porque ya lo dice su nombre; el de una frase, sí. */
+export const dibujarSimbolo = (tex: string, output: 'html' | 'htmlAndMathml' = 'html'): string =>
+  katex.renderToString(tex, { output, strict: 'error' });
 
 /** Escribe cada valor en su hueco. El navegador hace lo mismo al mover un símbolo. */
 export const conValores = (html: string, valores: Readonly<Record<string, string>>): string =>

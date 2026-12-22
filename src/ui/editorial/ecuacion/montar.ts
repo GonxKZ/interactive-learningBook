@@ -2,25 +2,62 @@
  * `<Ecuacion>` en marcha. Tocar un símbolo lo enciende en todas partes y dice qué es; tirar de él, en la fórmula o
  * en su tira, cambia su valor. Las curvas de los demás se mueven, porque ahora parten de otro sitio.
  */
-import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
-import { alturaDe, escalaDe, inicialesDe, perfilesDe } from '#dominio/explicaciones/formula/perfil.ts';
+import type { Ecuacion, Simbolo } from '#dominio/explicaciones/ecuacion.ts';
+import {
+  alturaDe,
+  escalaDe,
+  inicialesDe,
+  perfilesDe,
+  rayasDeAltura,
+} from '#dominio/explicaciones/formula/perfil.ts';
 import type { Valores } from '#dominio/explicaciones/formula/perfil.ts';
-import { paradaDe } from '#dominio/explicaciones/formula/recorrido.ts';
-import { conUnidad, curvaDe, enFormula, junto } from './dibujo.ts';
+import {
+  pasoDe,
+  saltoLargo,
+  sitioDe,
+  valorAlTirar,
+  valorDe,
+} from '#dominio/explicaciones/formula/recorrido.ts';
+import {
+  conUnidad,
+  curvaDe,
+  deUnaPuntaAOtra,
+  enFormula,
+  junto,
+  loQueDiceUnaRaya,
+  partible,
+  rayasEnElDibujo,
+  valorConUnidad,
+} from './dibujo.ts';
 
 const RESULTADO = 'resultado';
 /** Los píxeles que hay que tirar de un símbolo de la fórmula para llevarlo de una punta a la otra. */
 const TIRON = 320;
 
-export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
+/** Lo que ha hecho el dedo mientras llegaba este módulo. */
+export interface TironPendiente {
+  readonly empieza: PointerEvent;
+  readonly sigue: PointerEvent | null;
+  readonly acaba: boolean;
+}
+
+interface Tiron {
+  readonly simbolo: Simbolo;
+  /** En qué parte de la tira está el valor cuando el dedo está en esos píxeles. */
+  readonly parteEn: (x: number) => number;
+  /** Lo que mide el dedo, en partes de la tira. */
+  readonly dedo: number;
+}
+
+export function montar(figura: HTMLElement, ecuacion: Ecuacion, pendiente: TironPendiente | null): void {
   let valores: Valores = inicialesDe(ecuacion);
+  const simbolos = new Map(ecuacion.simbolos.map((simbolo) => [simbolo.id, simbolo]));
   const mandos = new Map(
     [...figura.querySelectorAll<HTMLInputElement>('input[data-mando]')].map((mando) => [
       mando.dataset['mando'] ?? '',
       mando,
     ]),
   );
-  const recorridos = new Map(perfilesDe(ecuacion, valores).map(({ id, recorrido }) => [id, recorrido]));
 
   const encender = (id: string | null) => {
     // Los rótulos se vuelven a escribir cuando cambia el ancho: se buscan cada vez.
@@ -29,14 +66,22 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
       pieza.toggleAttribute('data-luz', id !== null && (simbolo ?? vale ?? de) === id);
     }
   };
+  const escribir = (donde: ParentNode, que: string, texto: string) => {
+    for (const hueco of donde.querySelectorAll(que))
+      if (hueco.textContent !== texto) hueco.textContent = texto;
+  };
 
   const pintar = () => {
     const resultado = ecuacion.calcular(valores);
     const perfiles = perfilesDe(ecuacion, valores);
-    const escala = escalaDe(perfiles);
+    const escala = escalaDe(perfiles, ecuacion.resultado);
+    const rayas = rayasDeAltura(escala);
     const altura = `${100 * (alturaDe(escala, resultado) ?? 0)}%`;
-    ecuacion.simbolos.forEach(({ id, unidad, inicial }, lugar) => {
+    const { unidad } = ecuacion.resultado;
+    ecuacion.simbolos.forEach((simbolo, lugar) => {
+      const { id, inicial } = simbolo;
       const valor = valores[id] ?? inicial;
+      escribir(figura, `[data-vale="${id}"] .ec-vale`, enFormula(valor, simbolo, ecuacion));
       const perfil = perfiles[lugar];
       const mando = mandos.get(id);
       const tira = mando?.closest<HTMLElement>('.ec-tira');
@@ -44,28 +89,22 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
       const { linea, relleno } = curvaDe(perfil, escala);
       tira.querySelector('[data-curva]')?.setAttribute('d', linea);
       tira.querySelector('[data-relleno]')?.setAttribute('d', relleno);
-      const parada = paradaDe(perfil.recorrido, valor);
+      tira.querySelector('[data-alturas]')?.setAttribute('d', rayasEnElDibujo(rayas));
       const regla = mando.parentElement;
-      regla?.style.setProperty('--sitio', `${(100 * parada) / Math.max(1, perfil.recorrido.length - 1)}%`);
+      regla?.style.setProperty('--sitio', `${100 * sitioDe(simbolo, valor)}%`);
       regla?.style.setProperty('--altura', altura);
-      mando.value = String(parada);
-      mando.setAttribute('aria-valuetext', conUnidad(valor, unidad));
-      const escrito = tira.querySelector('[data-valor]');
-      if (escrito !== null) escrito.textContent = junto(valor, unidad);
-      for (const hueco of figura.querySelectorAll(`[data-vale="${id}"] .ec-vale`))
-        hueco.textContent = enFormula(valor);
+      mando.value = String(pasoDe(simbolo, valor));
+      mando.setAttribute('aria-valuetext', valorConUnidad(valor, simbolo));
+      escribir(tira, '[data-valor]', partible(valorConUnidad(valor, simbolo)));
+      escribir(tira, '[data-alcance]', deUnaPuntaAOtra(perfil, unidad));
     });
-    const { unidad } = ecuacion.resultado;
-    for (const hueco of figura.querySelectorAll(`[data-vale="${RESULTADO}"] .ec-vale`))
-      hueco.textContent = conUnidad(resultado, unidad);
-    const salida = figura.querySelector('[data-salida]');
-    if (salida !== null) salida.textContent = junto(resultado, unidad);
+    escribir(figura, `[data-vale="${RESULTADO}"] .ec-vale`, conUnidad(resultado, unidad));
+    escribir(figura, '[data-salida]', junto(resultado, unidad));
+    if (rayas !== null) escribir(figura, '[data-raya]', loQueDiceUnaRaya(rayas));
   };
 
-  const poner = (id: string, parada: number) => {
-    const recorrido = recorridos.get(id) ?? [];
-    const valor = recorrido[Math.min(recorrido.length - 1, Math.max(0, Math.round(parada)))];
-    if (valor === undefined || valor === valores[id]) return;
+  const poner = (id: string, valor: number) => {
+    if (valor === valores[id]) return;
     valores = { ...valores, [id]: valor };
     pintar();
   };
@@ -92,32 +131,68 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion): void {
     encender(null);
   });
 
-  // — Tirar ——————————————————————————————————————————————————————————————————
-  for (const [id, mando] of mandos) mando.addEventListener('input', () => poner(id, Number(mando.value)));
-  let tiron: { readonly id: string; readonly x: number; readonly parada: number } | null = null;
-  const formula = figura.querySelector<HTMLElement>('[data-lamina]');
-  formula?.addEventListener('pointerdown', (evento) => {
-    const id = simboloEn(evento.target);
+  // — Con el teclado, de paso en paso ————————————————————————————————————————————
+  for (const [id, mando] of mandos) {
+    const simbolo = simbolos.get(id);
+    if (simbolo === undefined) continue;
+    mando.addEventListener('input', () => poner(id, valorDe(simbolo, Number(mando.value))));
+    mando.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'PageUp' && evento.key !== 'PageDown') return;
+      evento.preventDefault();
+      poner(id, saltoLargo(simbolo, valores[id] ?? simbolo.inicial, evento.key === 'PageUp' ? 1 : -1));
+    });
+  }
+
+  // — Tirar, de la fórmula o de la tira ————————————————————————————————————————————
+  let tiron: Tiron | null = null;
+  const seguir = ({ clientX }: PointerEvent) => {
+    if (tiron === null) return;
+    const { simbolo, parteEn, dedo } = tiron;
+    poner(simbolo.id, valorAlTirar(simbolo, Math.min(1, Math.max(0, parteEn(clientX))), dedo));
+  };
+  const empezar = (evento: PointerEvent) => {
+    const { target, clientX, button } = evento;
+    if (!(target instanceof Element) || button !== 0) return;
+    const regla = target.closest<HTMLElement>('.ec-regla');
+    if (regla === null && target.closest('[data-lamina]') === null) return;
+    const id = simboloEn(target);
     tocado = id;
     encender(id);
-    const mando = id === null ? undefined : mandos.get(id);
-    if (id === null || mando === undefined || evento.button !== 0) return;
+    const simbolo = simbolos.get(id ?? '');
+    const mando = mandos.get(id ?? '');
+    if (simbolo === undefined || mando === undefined) return;
     evento.preventDefault();
-    tiron = { id, x: evento.clientX, parada: Number(mando.value) };
-    formula.setPointerCapture(evento.pointerId);
-  });
-  formula?.addEventListener('pointermove', (evento) => {
-    if (tiron === null) return;
-    const ultima = (recorridos.get(tiron.id)?.length ?? 1) - 1;
-    poner(tiron.id, tiron.parada + ((evento.clientX - tiron.x) / TIRON) * ultima);
-  });
+    if (regla === null) {
+      const desde = sitioDe(simbolo, valores[simbolo.id] ?? simbolo.inicial);
+      tiron = { simbolo, parteEn: (x) => desde + (x - clientX) / TIRON, dedo: 1 / TIRON };
+      return;
+    }
+    const { left, width } = regla.getBoundingClientRect();
+    tiron = { simbolo, parteEn: (x) => (x - left) / width, dedo: 1 / width };
+    mando.focus({ preventScroll: true });
+    seguir(evento);
+  };
   const soltar = () => {
     tiron = null;
   };
-  formula?.addEventListener('pointerup', soltar);
-  formula?.addEventListener('pointercancel', soltar);
+  figura.addEventListener('pointerdown', (evento) => {
+    empezar(evento);
+    if (tiron !== null) figura.setPointerCapture(evento.pointerId);
+  });
+  figura.addEventListener('pointermove', seguir);
+  figura.addEventListener('pointerup', soltar);
+  figura.addEventListener('pointercancel', soltar);
 
-  // Lo que ya se había movido, o se estaba señalando, cuando ha llegado este módulo.
-  for (const [id, mando] of mandos) if (mando.value !== mando.defaultValue) poner(id, Number(mando.value));
+  // — Lo que ha pasado mientras llegaba este módulo —————————————————————————————————
+  for (const [id, mando] of mandos) {
+    const simbolo = simbolos.get(id);
+    if (simbolo !== undefined && mando.value !== mando.defaultValue)
+      poner(id, valorDe(simbolo, Number(mando.value)));
+  }
   encender(simboloEn(figura.querySelector('[data-simbolo]:hover') ?? document.activeElement));
+  if (pendiente === null) return;
+  empezar(pendiente.empieza);
+  if (pendiente.sigue !== null) seguir(pendiente.sigue);
+  if (pendiente.acaba) soltar();
+  else if (tiron !== null) figura.setPointerCapture(pendiente.empieza.pointerId);
 }

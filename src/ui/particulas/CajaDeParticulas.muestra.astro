@@ -1,0 +1,39 @@
+---
+/** La caja con una, con sesenta y cuatro y con diez mil partículas; sola y con su memoria. */
+import CajaDeParticulas from './CajaDeParticulas.astro';
+---
+
+<section class="muestra-particulas" aria-labelledby="muestra-particulas">
+  <h2 id="muestra-particulas">La caja de partículas</h2>
+  <div data-volumen="6">
+    <CajaDeParticulas titulo="Sesenta y cuatro partículas, y los bytes de una" pasos={1} seguida={37} />
+  </div>
+  <div data-volumen="1">
+    <CajaDeParticulas
+      titulo="Una partícula que cae y rebota"
+      cuantas={1}
+      pasos={190}
+      seguida={0}
+      capas={[]}
+      memoria={false}
+      cantidades={[]}
+    />
+  </div>
+  <div data-volumen="6">
+    <CajaDeParticulas
+      titulo="Antes del primer paso, el orden en la memoria no tiene nada que ver con el de la caja"
+      cuantas={256}
+      capas={['orden']}
+      bits={false}
+    />
+  </div>
+  <div data-volumen="8">
+    <CajaDeParticulas
+      titulo="Diez mil partículas entre ocho hilos"
+      version="P9"
+      cuantas={10_000}
+      pasos={40}
+      seguida={5000}
+    />
+  </div>
+</section>

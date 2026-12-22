@@ -1,0 +1,49 @@
+{
+  "id": "datos-y-operaciones/a-la-vista",
+  "huella": "e3ceb0714fc1c8fad20f3fda98e8c3a116338f18abb00308d545348309ae2dd6",
+  "huellas": {
+    "manifiesto": "a2abada6e3f7b78d6892ea4fc21167146afaf7bede6f7ffd8f7738569f5a64fb",
+    "archivos": [
+      {
+        "nombre": "termometro-v1.h",
+        "huella": "f081b46e453180dfddc61c7a6f822be032eb00154da004ef8ad7a146e93a849a"
+      },
+      {
+        "nombre": "termometro-v2.h",
+        "huella": "d4dc7aa3691b6e7f2bf99db93f3e0e9f08f715116de46ebe9bac485564b674cd"
+      },
+      {
+        "nombre": "termometro.c",
+        "huella": "628a7a030d06f23d77c1ce5244a6de9770c2f91f6ee43d72c1837344e0596db6"
+      },
+      {
+        "nombre": "usa.c",
+        "huella": "b7b2e5baa14a1a975295f40cdaaecb1026fc91762ad37a0a56d92cb59f82f1ec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:12:06.855Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "primera",
+      "orden": "cp termometro-v1.h termometro.h && gcc -std=c23 -Wall -Wextra -shared -fPIC termometro.c -o libtermometro.so && gcc -std=c23 -Wall -Wextra usa.c -L. -ltermometro -Wl,-rpath,'$ORIGIN' -o usa && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "21 grados\n",
+      "errores": ""
+    },
+    {
+      "id": "segunda",
+      "orden": "cp termometro-v2.h termometro.h && gcc -std=c23 -Wall -Wextra -DCON_SENSOR -shared -fPIC termometro.c -o libtermometro.so && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 grados\n",
+      "errores": ""
+    }
+  ]
+}

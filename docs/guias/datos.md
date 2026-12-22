@@ -134,12 +134,12 @@ Las filas se aplican al abrir la biblioteca, antes de traducir el catálogo, y l
 
 Después se vuelve a mirar lo que una fila puede romper: que una edición no quede fechada antes que la primera y que una obra no pierda un archivo que su copia conserva.
 
-Hoy tiene 444 filas, que son 637 correcciones sobre 422 obras:
+Hoy tiene 445 filas, que son 638 correcciones sobre 422 obras:
 
 | Qué | Correcciones |
 |---|---|
 | Familias de licencia | 225 |
-| Títulos | 154 |
+| Títulos | 155 |
 | Licencias | 114 |
 | Autores | 96 |
 | Años, de la edición y de la primera | 34 |

@@ -1,0 +1,14 @@
+---
+/**
+ * Todas las disecciones del libro, una debajo de otra, y el sitio que deja una que solo está en el plan.
+ * Con esta página se comprueba en Chrome que cada pieza se puede tocar.
+ */
+import Diseccion from './Diseccion.astro';
+import { disecciones } from './disecciones.ts';
+---
+
+{[...disecciones.keys()].map((id) => (
+  <Diseccion id={id} />
+))}
+
+<Diseccion id="dis-primer-programa" />

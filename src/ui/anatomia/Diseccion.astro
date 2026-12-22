@@ -1,8 +1,129 @@
 ---
+/**
+ * Un programa impreso que se toca pieza a pieza. Dentro de un capítulo: `<Diseccion id="dis-static" />`.
+ * Cómo se escribe una: docs/guias/componentes/disecciones.md
+ *
+ * Sin JavaScript y en papel, las notas de todas las piezas van seguidas debajo del programa. Una que solo
+ * está en el plan deja su sitio con un aviso.
+ */
+import { indexarAnatomia } from '#dominio/anatomia/anatomia.ts';
+import { llavesDe } from '#dominio/anatomia/trocear.ts';
+import { alcanceDe } from '../editorial/alcance.ts';
+import { colorear } from '../evidencia/codigo/colorear.ts';
+import { identificador } from '../evidencia/pagina.ts';
+import { Marcado } from '../texto/Marcado.tsx';
+import diseccionCss from './diseccion.css?inline';
+import { disecciones, diseccionesPrevistas, lenguajeDe, lugarDe, trozosDe } from './disecciones.ts';
+import { listadoHtml } from './listado.ts';
+import NotaDePieza from './NotaDePieza.astro';
+import { defectosDeDiseccion, explicarDefectos } from './previstas.ts';
+import { planDeLasLaminas } from './registro.ts';
+
 interface Props {
   id: string;
+  /** `pagina` en su propia página, donde `#pieza` abre esa pieza. */
+  modo?: 'pagina' | 'incrustada';
 }
-const { id } = Astro.props;
+
+/** Evita repetir la hoja de estilos si una página lleva varias. */
+const conEstilos = new WeakSet<object>();
+
+const { id, modo = 'incrustada' } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const defectos = defectosDeDiseccion(id, disecciones.keys(), diseccionesPrevistas);
+if (defectos.length > 0) {
+  const plan = alcance?.libro.contenido.plan ?? planDeLasLaminas;
+  // Con `<Editorial>`, la página junta todos sus defectos y se detiene al final.
+  if (alcance === null) throw new Error(await explicarDefectos(defectos, Astro.url.pathname, plan));
+  for (const defecto of defectos) alcance.anotar(defecto);
+}
+
+const diseccion = disecciones.get(id);
+const trozos = diseccion === undefined ? [] : trozosDe(diseccion);
+const llaves = llavesDe(trozos);
+const lineas = diseccion === undefined ? [] : diseccion.texto.trimEnd().split('\n');
+const html =
+  diseccion === undefined ? '' : listadoHtml(trozos, await colorear(diseccion.texto, lenguajeDe(diseccion)));
+const indice = diseccion === undefined ? null : indexarAnatomia(diseccion);
+const base = identificador(Astro.locals, id);
+const idDe = (pieza: string): string => `${base}-${pieza.replaceAll('/', '--')}`;
+const medidas = [
+  `--columnas:${Math.max(...lineas.map(({ length }) => length))}`,
+  `--niveles:${Math.max(0, ...llaves.map(({ nivel }) => nivel + 1))}`,
+].join(';');
+
+const ponerEstilos = !conEstilos.has(Astro.request);
+if (ponerEstilos) conEstilos.add(Astro.request);
 ---
 
-<figure data-diseccion={id}></figure>
+{ponerEstilos && <style is:inline set:html={diseccionCss}></style>}
+{diseccion === undefined || indice === null ? (
+  <figure class="diseccion" data-diseccion={id} data-en-obras>
+    <p class="diseccion__en-obras">
+      Aquí irá un programa para tocar pieza a pieza, que todavía se está preparando.
+    </p>
+  </figure>
+) : (
+  <figure class="diseccion" id={base} data-diseccion={id} data-elemento={`diseccion:${id}`} style={medidas}>
+    <figcaption class="diseccion__cabecera">
+      <span class="diseccion__titulo">
+        <Marcado texto={diseccion.titulo} />
+      </span>
+      <span class="diseccion__pregunta">
+        <Marcado texto={diseccion.pregunta} />
+      </span>
+    </figcaption>
+    <diseccion-viva data-modo={modo}>
+      <div class="diseccion__marco">
+        <div class="diseccion__programa">
+          {llaves.map(({ id: pieza, desde, hasta, nivel }) => (
+            <span
+              class="llave"
+              data-pieza={pieza}
+              style={`--desde:${desde};--renglones:${hasta - desde + 1};--nivel:${nivel}`}
+              aria-hidden="true"
+            />
+          ))}
+          <pre class="diseccion__texto"><code aria-label={`${diseccion.titulo}. Sus piezas`} set:html={html} /></pre>
+        </div>
+      </div>
+      {diseccion.recorridos.map(({ titulo, pasos }) => (
+        <div class="diseccion__hilo">
+          <p class="diseccion__hilo-titulo">
+            <Marcado texto={titulo} />
+          </p>
+          <ol>
+            {pasos.map(({ pieza, texto }, i) => (
+              <li>
+                <a
+                  class="parada"
+                  href={`#${idDe(pieza)}`}
+                  data-parada
+                  aria-label={`${titulo}, paso ${i + 1} de ${pasos.length}`}
+                >
+                  {i + 1}
+                </a>
+                <div class="papelito papelito--paso" data-nota={pieza} data-paso={i + 1}>
+                  <p>
+                    <Marcado texto={texto} />
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+      <ol class="diseccion__notas" aria-label="Todas las piezas, en orden">
+        {diseccion.piezas.map((pieza) => (
+          <NotaDePieza pieza={pieza} indice={indice} lugar={lugarDe(diseccion, pieza.id)} idDe={idDe} />
+        ))}
+      </ol>
+    </diseccion-viva>
+    <p class="diseccion__se-lee">
+      <span>Se lee:</span> <Marcado texto={diseccion.seLee} />
+    </p>
+    <script>
+      import './diseccion-viva.ts';
+    </script>
+  </figure>
+)}

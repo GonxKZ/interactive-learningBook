@@ -1,0 +1,461 @@
+/*
+ * Un programa impreso que se toca. En reposo es un listado: su título, las líneas y una llave en el margen
+ * por cada parte de varias líneas. La pieza que se toca se levanta del papel como un recorte, las que están
+ * unidas a ella quedan subrayadas, y su papelito se despliega debajo.
+ *
+ * Con JavaScript las notas esperan escondidas y se abren de una en una. Sin él, y en papel, se leen todas.
+ */
+@layer componentes {
+  .diseccion {
+    container: diseccion / inline-size;
+    position: relative;
+    margin: var(--e5) 0;
+    color: var(--tinta);
+    font-family: var(--letra-prosa);
+  }
+
+  .diseccion__cabecera {
+    display: grid;
+    gap: var(--e1);
+    margin-block-end: var(--e3);
+    padding-block-end: var(--e2);
+    border-block-end: var(--trazo-firme) solid var(--acento);
+    text-align: start;
+  }
+
+  .diseccion__titulo {
+    font-size: var(--cuerpo-prosa);
+    font-weight: var(--peso-fuerte);
+    line-height: var(--interlinea-titulo);
+    text-wrap: balance;
+  }
+
+  .diseccion__pregunta {
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-interfaz);
+    font-style: italic;
+    line-height: var(--interlinea-interfaz);
+    text-wrap: pretty;
+  }
+
+  .diseccion code {
+    font-family: var(--letra-codigo);
+    font-variant-ligatures: none;
+    font-feature-settings: 'calt' 0;
+  }
+
+  .diseccion__en-obras {
+    margin: 0;
+    padding: var(--e5) var(--e4);
+    border-block: var(--trazo) solid var(--linea);
+    color: var(--tinta-secundaria);
+    font-style: italic;
+    text-align: center;
+  }
+
+  diseccion-viva {
+    display: block;
+  }
+
+  /* — El listado ———————————————————————————————————————————————————————————————————————————— */
+
+  .diseccion__marco {
+    overflow-x: auto;
+    /* El anillo de foco y la sombra del recorte sobresalen de la letra. */
+    padding: var(--e1) 2px var(--e2);
+  }
+
+  /*
+   * La letra crece hasta donde deja la línea más larga, que así cabe entera. La del código mide medio
+   * cuerpo de ancho. Por debajo de 11 px ya no se lee, y entonces el listado se desliza.
+   */
+  .diseccion__programa {
+    --margen-de-llaves: calc(var(--niveles, 0) * 1.25rem + 0.25rem);
+    position: relative;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    font-family: var(--letra-codigo);
+    font-size: clamp(
+      0.6875rem,
+      calc((100cqi - var(--margen-de-llaves) - 0.75rem) / (var(--columnas) * 0.5)),
+      1rem
+    );
+    line-height: 1.9;
+  }
+
+  .diseccion__texto {
+    position: relative;
+    margin: 0;
+    margin-inline-start: var(--margen-de-llaves);
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    tab-size: 4;
+    white-space: pre;
+    color: var(--astro-code-foreground);
+  }
+
+  .diseccion__texto > code {
+    font: inherit;
+  }
+
+  /* El sitio de cada trozo es el de su letra. Los pequeños se pueden tocar un poco alrededor. */
+  .trozo > span {
+    position: relative;
+    border-radius: 2px;
+    box-decoration-break: clone;
+    transition:
+      background-color var(--cambio),
+      box-shadow var(--cambio);
+  }
+
+  .trozo:not([data-con-partes]) > span {
+    text-decoration: underline dotted var(--linea-firme) 1px;
+    text-underline-offset: 0.35em;
+  }
+
+  .trozo:not([data-con-partes], [data-renglones]) > span::after {
+    content: '';
+    position: absolute;
+    inset: -0.3em;
+  }
+
+  .trozo {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .trozo:focus-visible > span {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  /* — Las llaves del margen —————————————————————————————————————————————————————————————————— */
+
+  .llave {
+    position: absolute;
+    inset-block-start: calc((var(--desde) - 1) * 1lh);
+    inset-inline: calc(var(--nivel) * 1.25rem) 0;
+    block-size: calc(var(--renglones) * 1lh);
+    border-radius: var(--radio);
+    cursor: pointer;
+    transition: background-color var(--cambio);
+  }
+
+  .llave::before {
+    content: '';
+    position: absolute;
+    inset-block: 0.35em;
+    inset-inline-start: 0.375rem;
+    inline-size: 0.4rem;
+    border: 1.5px solid var(--linea-firme);
+    border-inline-end: 0;
+    border-start-start-radius: 0.3rem;
+    border-end-start-radius: 0.3rem;
+    transition: border-color var(--cambio);
+  }
+
+  /* — Señalada, unida y elegida —————————————————————————————————————————————————————————————— */
+
+  @media (hover: hover) {
+    /* Solo la más honda de las que hay bajo el puntero, que es la que se abre al tocar. */
+    .trozo:not([data-renglones], [data-elegida]):hover:not(:has(.trozo:hover)) > span,
+    .llave:not([data-elegida]):hover {
+      background-color: var(--acento-tenue);
+    }
+    .llave:hover::before {
+      border-color: var(--acento);
+    }
+  }
+
+  .trozo[data-unida]:not([data-renglones], [data-elegida]) > span {
+    background-color: var(--acento-tenue);
+    box-shadow: 0 0.12em 0 0 var(--acento);
+    text-decoration-color: transparent;
+  }
+
+  .llave[data-unida] {
+    background-color: var(--acento-tenue);
+  }
+
+  .llave:is([data-unida], [data-elegida], [data-mirada])::before {
+    border-color: var(--acento);
+  }
+
+  .trozo[data-mirada]:not([data-renglones]) > span,
+  .llave[data-mirada] {
+    background-color: var(--acento-suave);
+  }
+
+  /* Un recorte de papel levantado de la página. */
+  .trozo[data-elegida]:not([data-renglones]) > span {
+    background-color: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1.5px var(--acento),
+      0 0.25em 0.6em -0.1em color-mix(in oklab, var(--tinta) 45%, transparent);
+    text-decoration-color: transparent;
+  }
+
+  .llave[data-elegida] {
+    background-color: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1.5px var(--acento),
+      0 0.25em 0.8em -0.1em color-mix(in oklab, var(--tinta) 40%, transparent);
+  }
+
+  /* — Cómo se lee entero y los recorridos ———————————————————————————————————————————————————— */
+
+  .diseccion__se-lee {
+    margin: var(--e2) 0 0;
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .diseccion__se-lee > span {
+    color: var(--acento);
+    font-style: italic;
+  }
+
+  .diseccion__hilo {
+    margin-block-start: var(--e3);
+    font-size: var(--cuerpo-interfaz);
+    line-height: var(--interlinea-interfaz);
+  }
+
+  .diseccion__hilo-titulo {
+    margin: 0;
+    font-style: italic;
+  }
+
+  .diseccion__hilo > ol {
+    display: grid;
+    gap: var(--e2);
+    margin: var(--e2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .diseccion__hilo li {
+    display: flex;
+    gap: var(--e3);
+    margin: 0;
+  }
+
+  .parada {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    border: 1.5px solid var(--acento);
+    border-radius: 50%;
+    color: var(--acento);
+    font-family: var(--letra-interfaz);
+    font-size: var(--cuerpo-interfaz);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color var(--cambio);
+  }
+
+  .parada:hover {
+    background-color: var(--acento-tenue);
+  }
+
+  .parada:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+
+  .parada[aria-current] {
+    background-color: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — Los papelitos —————————————————————————————————————————————————————————————————————————— */
+
+  .diseccion__notas {
+    display: grid;
+    gap: var(--e3);
+    margin: var(--e4) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--cuerpo-interfaz);
+    line-height: 1.5;
+  }
+
+  .papelito {
+    margin: 0;
+    padding: 0;
+  }
+
+  .papelito :is(p, ul) {
+    margin: 0.45em 0 0;
+    text-wrap: pretty;
+  }
+
+  .papelito > :first-child {
+    margin-block-start: 0;
+  }
+
+  .papelito b {
+    color: var(--acento);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .papelito__nombre {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .papelito__lugar {
+    margin-inline-start: 0.4em;
+    color: var(--tinta-tenue);
+    font-size: var(--cuerpo-nota);
+    font-style: italic;
+    font-weight: var(--peso-normal);
+  }
+
+  .papelito__vinculos {
+    display: grid;
+    gap: 0.45em;
+    padding: 0;
+    list-style: none;
+  }
+
+  .papelito__vinculos li {
+    margin: 0;
+    padding-inline-start: 0.9em;
+    border-inline-start: var(--trazo-firme) solid var(--acento-suave);
+  }
+
+  .papelito__verbo {
+    font-style: italic;
+  }
+
+  .papelito a:not(.parada) {
+    color: inherit;
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline var(--acento) 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .papelito a:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .papelito__explicacion {
+    display: block;
+    color: var(--tinta-secundaria);
+  }
+
+  .papelito__pie {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e4);
+    color: var(--tinta-secundaria);
+    font-size: var(--cuerpo-nota);
+  }
+
+  .papelito__pie a:not(.parada) {
+    font-weight: var(--peso-normal);
+  }
+
+  /* Abierto, flota sobre la página. */
+  .papelito[popover] {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    padding: var(--e3) var(--e4) var(--e4);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-block-start: var(--trazo-firme) solid var(--acento);
+    background-color: var(--papel-elevado);
+    color: var(--tinta);
+    box-shadow:
+      0 1px 2px color-mix(in oklab, black 28%, transparent),
+      0 1rem 1.6rem -0.75rem color-mix(in oklab, black 42%, transparent);
+    font-family: var(--letra-prosa);
+    font-size: calc(var(--cuerpo-prosa) * 0.93);
+    line-height: 1.45;
+    text-align: start;
+    hyphens: manual;
+    transform-origin: 50% 0;
+    animation: papelito-se-despliega 420ms cubic-bezier(0.2, 0.9, 0.25, 1.12);
+  }
+
+  .papelito[popover][data-modo='encima'] {
+    border-block: 0 var(--trazo-firme) solid var(--acento);
+    transform-origin: 50% 100%;
+  }
+
+  .papelito[popover]:focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+  }
+
+  @keyframes papelito-se-despliega {
+    from {
+      transform: perspective(56rem) rotateX(-88deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .papelito[popover] {
+      animation: none;
+    }
+    .diseccion * {
+      transition: none;
+    }
+  }
+
+  @media screen {
+    /* Quien oye la página puede seguir leyéndolas todas. */
+    [data-js] .diseccion__notas,
+    [data-js] .papelito--paso:not([popover]) {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    [data-js] .papelito__lugar {
+      display: none;
+    }
+
+    [data-js] .diseccion__hilo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--e1) var(--e3);
+    }
+
+    [data-js] .diseccion__hilo > ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--e2);
+      margin: 0;
+    }
+  }
+
+  @media print {
+    .diseccion__notas {
+      columns: 2;
+      display: block;
+    }
+    .papelito {
+      margin-block-end: var(--e3);
+      break-inside: avoid;
+    }
+    .diseccion__marco {
+      overflow: visible;
+    }
+  }
+}

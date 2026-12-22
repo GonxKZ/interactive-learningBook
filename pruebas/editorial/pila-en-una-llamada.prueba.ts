@@ -150,6 +150,19 @@ describe('lo que se ve', () => {
     // En papel: encima de la laca, la sombra de un hilo parte el nombre.
     expect(new Set(nombres.map(({ material }) => material))).toEqual(new Set(['papel']));
   });
+  it('solo el nombre del primer marco va hacia el fondo: a los demás les caería la sombra del de encima', () => {
+    for (const estado of todos) {
+      const atras = estado.ahora.marcos.map(({ numero, techo }) => {
+        const fila = techo === null ? 0 : (TECHO - techo) / 8 - 1;
+        return (
+          (solido(estado, `byte-${fila}-0`)?.en[2] ?? 0) -
+          (solido(estado, `marco-${numero}-nombre`)?.en[2] ?? 0)
+        );
+      });
+      expect(atras[0]).toBeCloseTo(0.2);
+      for (const uno of atras.slice(1)) expect(uno).toBeCloseTo(0);
+    }
+  });
   it('el nombre de una función va encima de su marco y sube con él', () => {
     for (const estado of todos) {
       for (const { numero } of estado.ahora.marcos) {

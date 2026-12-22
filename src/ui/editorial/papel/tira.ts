@@ -1,0 +1,177 @@
+/**
+ * Una tira de papel con una frase, que se rasga y se puede recomponer. Al rasgarse, el papel pasa a ser dos
+ * pedazos que giran cada uno hacia su lado alrededor del final del rasgón, como cuando se tira de un papel
+ * con las dos manos. Cada palabra va con el suyo, así que la frase se sigue leyendo y seleccionando.
+ *
+ * Por dónde se rasga lo decide `rasgar`; aquí se mide la frase, se dibuja el papel y se mueve.
+ */
+import { crearResorte, duracion, evaluar } from '#dominio/fisica/resorte.ts';
+import { prefiereMenosMovimiento } from '#ui/movimiento/movil.ts';
+import { contorno, rasgar } from './rasgado.ts';
+import type { Caja, Lado, Punto } from './rasgado.ts';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const LADOS: readonly Lado[] = ['izquierda', 'derecha'];
+/** El tirón se nota: gira deprisa y se pasa un poco antes de quedarse quieto. */
+const TIRON = crearResorte(0.62, 0.3);
+/** Los pedazos se separan después de empezar a girar. */
+const RETRASO = 0.1;
+const IMAGENES = 60;
+
+/** Dónde queda cada pedazo: grados y píxeles. */
+interface Reposo {
+  readonly grados: number;
+  readonly x: number;
+  readonly y: number;
+}
+
+interface Rota {
+  readonly semilla: number;
+  readonly papel: SVGSVGElement;
+  readonly observador: ResizeObserver;
+  /** Dónde estaba cada palabra cuando se rasgó. Si cambia, el rasgón ya no pasa entre ellas. */
+  colocacion: string;
+  animaciones: readonly Animation[];
+}
+const rotas = new WeakMap<HTMLElement, Rota>();
+
+/** Las palabras de la frase, cada una en su elemento. Lo que ya es un elemento (`código`) va entero. */
+function palabrasDe(frase: HTMLElement): readonly HTMLElement[] {
+  const hechas = [...frase.querySelectorAll<HTMLElement>('.ed-tira-palabra')];
+  if (hechas.length > 0) return hechas;
+  return [...frase.childNodes].flatMap((nodo) => {
+    if (nodo instanceof HTMLElement) {
+      nodo.classList.add('ed-tira-palabra');
+      return [nodo];
+    }
+    const trozos = (nodo.textContent ?? '').split(/(\s+)/u).map((trozo) => {
+      if (trozo.trim() === '') return document.createTextNode(trozo === '' ? '' : ' ');
+      const palabra = document.createElement('span');
+      palabra.className = 'ed-tira-palabra';
+      palabra.textContent = trozo;
+      return palabra;
+    });
+    nodo.parentNode?.replaceChild(fragmento(trozos), nodo);
+    return trozos.filter((trozo) => trozo instanceof HTMLElement);
+  });
+}
+function fragmento(nodos: readonly Node[]): DocumentFragment {
+  const todos = document.createDocumentFragment();
+  todos.append(...nodos);
+  return todos;
+}
+
+/** Dónde está escrita una palabra: la altura de sus letras, no la de la línea. */
+function cajaDe(palabra: HTMLElement): Caja {
+  const { offsetLeft: x, offsetTop, offsetWidth: ancho, offsetHeight } = palabra;
+  return { x, y: offsetTop + offsetHeight * 0.14, ancho, alto: offsetHeight * 0.72 };
+}
+
+const nuevo = (nombre: 'svg' | 'g' | 'path', atributos: Readonly<Record<string, string>>) => {
+  const elemento = document.createElementNS(SVG, nombre);
+  for (const [clave, valor] of Object.entries(atributos)) elemento.setAttribute(clave, valor);
+  return elemento;
+};
+
+/** Un giro más ancho hundiría el extremo: como mucho baja unos píxeles, mida lo que mida la tira. */
+function reposoDe(lado: Lado, brazo: number): Reposo {
+  const grados = Math.min(1.5, (Math.asin(Math.min(1, 9 / Math.max(brazo, 1))) * 180) / Math.PI);
+  return lado === 'izquierda' ? { grados: -grados, x: -3, y: 0 } : { grados, x: 6, y: 2 };
+}
+
+const postura = ({ grados, x, y }: Reposo, giro: number, salida: number): string =>
+  `translate(${(x * salida).toFixed(2)}px, ${(y * salida).toFixed(2)}px) rotate(${(grados * giro).toFixed(3)}deg)`;
+
+/** Los fotogramas de un pedazo, del papel entero al roto. */
+function recorrido(reposo: Reposo): { fotogramas: string[]; segundos: number } {
+  const partida = { distancia: 1, velocidad: 0 };
+  const segundos = duracion(TIRON, partida, 0.004) + RETRASO;
+  const cuantas = Math.ceil(segundos * IMAGENES);
+  const llegado = (t: number): number => 1 - evaluar(TIRON, partida, Math.max(0, t)).distancia;
+  const fotogramas = Array.from({ length: cuantas + 1 }, (_, i) => {
+    const t = (i / cuantas) * segundos;
+    return i === cuantas ? postura(reposo, 1, 1) : postura(reposo, llegado(t), llegado(t - RETRASO));
+  });
+  return { fotogramas, segundos };
+}
+
+function colocar(tira: HTMLElement, frase: HTMLElement, rota: Rota, conMovimiento: boolean): void {
+  // Partir la frase en palabras puede cambiar lo que ocupa: se mide después.
+  const palabras = palabrasDe(frase);
+  const medida = { ancho: tira.offsetWidth, alto: tira.offsetHeight };
+  // Dentro de un desplegable cerrado no mide nada: se queda como estaba hasta que se vuelva a ver.
+  if (medida.ancho === 0) return;
+  const cajas = palabras.map(cajaDe);
+  const colocacion = JSON.stringify([medida, cajas]);
+  if (colocacion === rota.colocacion) return;
+  rota.colocacion = colocacion;
+  for (const animacion of rota.animaciones) animacion.cancel();
+  const { borde, lados } = rasgar(cajas, medida, rota.semilla);
+  const eje: Punto = borde.at(-1) ?? { x: 0, y: medida.alto };
+
+  rota.papel.setAttribute('viewBox', `0 0 ${medida.ancho} ${medida.alto}`);
+  rota.papel.replaceChildren();
+  rota.animaciones = LADOS.flatMap((lado) => {
+    const reposo = reposoDe(lado, lado === 'izquierda' ? eje.x : medida.ancho - eje.x);
+    const pedazo = nuevo('g', { class: 'ed-tira-pedazo', 'data-lado': lado });
+    const roto = borde.map(({ x, y }, i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join('');
+    pedazo.append(
+      nuevo('path', { class: 'ed-tira-cara', d: contorno(lado, borde, medida) }),
+      nuevo('path', { class: 'ed-tira-fibra', d: roto }),
+    );
+    rota.papel.append(pedazo);
+    pedazo.style.transformOrigin = `${eje.x}px ${eje.y}px`;
+    const suyas = palabras.filter((_, i) => lados[i] === lado);
+    for (const palabra of suyas) {
+      palabra.style.transformOrigin = `${eje.x - palabra.offsetLeft}px ${eje.y - palabra.offsetTop}px`;
+    }
+    const { fotogramas, segundos } = recorrido(reposo);
+    return [pedazo, ...suyas].map((elemento) => {
+      elemento.style.transform = postura(reposo, 1, 1);
+      const animacion = elemento.animate({ transform: fotogramas }, { duration: segundos * 1000 });
+      if (!conMovimiento) animacion.finish();
+      return animacion;
+    });
+  });
+}
+
+/** Rasga la tira. La misma semilla la rasga siempre igual. */
+export function rasgarTira(tira: HTMLElement, semilla: number, conMovimiento: boolean): void {
+  const frase = tira.querySelector<HTMLElement>('[data-frase]');
+  if (frase === null || rotas.has(tira)) return;
+  const papel = nuevo('svg', { class: 'ed-tira-papel', 'aria-hidden': 'true' });
+  if (!(papel instanceof SVGSVGElement)) return;
+  tira.prepend(papel);
+  tira.dataset['rota'] = '';
+  // Las palabras cambian de sitio con el ancho de la página, el tamaño de letra o al llegar la fuente.
+  const observador = new ResizeObserver(() => {
+    colocar(tira, frase, rota, false);
+  });
+  const rota: Rota = { semilla, papel, observador, colocacion: '', animaciones: [] };
+  rotas.set(tira, rota);
+  colocar(tira, frase, rota, conMovimiento && !prefiereMenosMovimiento());
+  observador.observe(tira);
+  for (const palabra of palabrasDe(frase)) observador.observe(palabra);
+}
+
+/** Deshace el rasgón: los pedazos vuelven por donde fueron y la tira queda entera. */
+export function recomponerTira(tira: HTMLElement): void {
+  const rota = rotas.get(tira);
+  if (rota === undefined) return;
+  rotas.delete(tira);
+  rota.observador.disconnect();
+  const entera = (): void => {
+    rota.papel.remove();
+    if (rotas.has(tira)) return;
+    delete tira.dataset['rota'];
+    for (const palabra of tira.querySelectorAll<HTMLElement>('.ed-tira-palabra')) {
+      palabra.style.transform = '';
+    }
+  };
+  if (prefiereMenosMovimiento()) {
+    entera();
+    return;
+  }
+  for (const animacion of rota.animaciones) animacion.reverse();
+  void Promise.allSettled(rota.animaciones.map(({ finished }) => finished)).then(entera);
+}

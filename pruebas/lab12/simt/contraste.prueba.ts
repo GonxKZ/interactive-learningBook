@@ -1,5 +1,5 @@
 /**
- * La máquina SIMT frente a lo que hizo la RTX 4070 con los mismos kernels (`contrastar.ts`). No necesita
+ * La máquina SIMT frente a lo que hizo la RTX 4070 Laptop con los mismos kernels (`contrastar.ts`). No necesita
  * la GPU: compara lo que hace el modelo con el resumen de lo que se midió.
  */
 import { readFileSync } from 'node:fs';

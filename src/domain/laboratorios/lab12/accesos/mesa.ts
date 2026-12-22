@@ -93,7 +93,7 @@ const ochoYSesentaYCuatro: EscenaDeAccesos = {
     segun: 'las-dos-historias',
     correcta: ([cerca, lejos]) => comparar(viajes(cerca), viajes(lejos)),
     explicacion: ([cerca, lejos]) =>
-      `Paso 8: ${enViajes(viajes(cerca))}. Paso 64: ${enViajes(viajes(lejos))}. En cuanto dos carriles vecinos están a 32 bytes, cada uno tiene su propio sector, y más de un viaje por carril no se puede hacer. Que los viajes sean los mismos no quiere decir que siempre se tarde lo mismo. En la RTX 4070 Laptop, el paso 8 y el 64 tardan igual, con un 2 % de diferencia, pero con paso 63 se tarda un 25 % más. Con un sector cada 512 bytes son 1,6 veces más, y con uno cada 1 KiB, casi el triple. Lo hemos medido y no sabemos la causa.`,
+      `Paso 8: ${enViajes(viajes(cerca))}. Paso 64: ${enViajes(viajes(lejos))}. En cuanto dos carriles vecinos están a 32 bytes, cada uno tiene su propio sector, y más de un viaje por carril no se puede hacer. Que los viajes sean los mismos no quiere decir que siempre se tarde lo mismo. En la RTX 4070 Laptop, el paso 8 y el 64 tardan igual, con un 2 % de diferencia, pero con paso 63 se tarda alrededor de un 25 % más. Con un sector cada 512 bytes son 1,6 veces más, y con uno cada 1 KiB, casi el triple. Lo hemos medido y no sabemos la causa.`,
   },
 };
 

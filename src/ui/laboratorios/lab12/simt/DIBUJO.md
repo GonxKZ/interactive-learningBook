@@ -58,7 +58,7 @@ Con teclado: arriba y abajo recorren las líneas; izquierda y derecha, los carri
 
 ## Lo medido
 
-Al pie, dos telas del mismo kernel, una encima de otra: la que calcula la mesa y la que se leyó en la RTX 4070 con `__activemask()`. En los 145 kernels sin salidas a medias son iguales. La lámina enseña también una pareja que no lo es, la de `buscar`: en la tarjeta, los que encuentran algo se esperan y salen juntos. Lleva escrito cuántas veces pasa, 57 de 264, y que lo decide el compilador.
+Al pie, dos telas del mismo kernel, una encima de otra: la que calcula la mesa y la que se leyó en la RTX 4070 Laptop con `__activemask()`. En los 145 kernels sin salidas a medias son iguales. La lámina enseña también una pareja que no lo es, la de `buscar`: en la tarjeta, los que encuentran algo se esperan y salen juntos. Lleva escrito cuántas veces pasa, 57 de 264, y que lo decide el compilador.
 
 ## Sin color
 
@@ -66,7 +66,7 @@ Carril activo, apagado, esperando en un nudo, en la barrera y acabado se disting
 
 ## Piezas
 
-Con 128 hilos hay unas 550 piezas, que se dibujan una a una. La tela no son piezas: es la historia de los pasos, y va en un solo lienzo.
+Con 126 hilos en tres bloques, que es el caso más cargado con dos vectores, hay unas 480 piezas (192 carriles y 252 elementos). Se dibujan una a una. La tela no son piezas: es la historia de los pasos, y va en un solo lienzo.
 
 ## En papel
 

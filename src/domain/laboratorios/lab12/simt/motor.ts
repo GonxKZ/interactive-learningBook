@@ -112,7 +112,15 @@ export type SucesoDeSimt =
       readonly ocupadas: number;
       readonly ciclos: number;
     }
-  | { readonly tipo: 'preparado'; readonly kernel: string; readonly bloques: number; readonly hilos: number }
+  | {
+      readonly tipo: 'preparado';
+      readonly kernel: string;
+      readonly bloques: number;
+      readonly hilos: number;
+      /** Instrucciones que había emitido el anterior, y si le quedaba trabajo. */
+      readonly antes: number;
+      readonly aMedias: boolean;
+    }
   | { readonly tipo: 'mal-escrito'; readonly error: ErrorDeKernel }
   | { readonly tipo: 'rechazado'; readonly motivo: string };
 
@@ -333,10 +341,18 @@ function ejecutar(estado: EstadoDeSimt, encargo: Encargo, azar: Azar): Paso {
   const motivo = rechazo(encargo);
   if (motivo !== null) return { estado, sucesos: [{ tipo: 'rechazado', motivo }] };
   const { kernel } = analisis;
+  const antes = emitidasDe(estado.ejecucion);
   return {
     estado: empezar(encargo, kernel, azar, estado.ciclosAnteriores + cicloDe(estado.ejecucion)),
     sucesos: [
-      { tipo: 'preparado', kernel: kernel.nombre, bloques: encargo.bloques, hilos: encargo.hilosPorBloque },
+      {
+        tipo: 'preparado',
+        kernel: kernel.nombre,
+        bloques: encargo.bloques,
+        hilos: encargo.hilosPorBloque,
+        antes,
+        aMedias: antes > 0 && !haAcabado(estado.ejecucion),
+      },
     ],
   };
 }
@@ -449,7 +465,8 @@ function narrar(suceso: SucesoDeSimt): Narracion {
     }
     case 'preparado':
       return {
-        texto: `Todo listo para ejecutar \`${suceso.kernel}\` con ${plural(suceso.bloques, 'bloque', 'bloques')} de ${plural(suceso.hilos, 'hilo', 'hilos')}.`,
+        texto: `Todo listo para ejecutar \`${suceso.kernel}\` con ${plural(suceso.bloques, 'bloque', 'bloques')} de ${plural(suceso.hilos, 'hilo', 'hilos')}.${suceso.aMedias ? ' El que estaba en marcha se queda sin acabar.' : ''}`,
+        ...(suceso.antes === 0 ? {} : { piezas: ['contadores'] }),
       };
     case 'mal-escrito':
       return { texto: `Línea ${suceso.error.linea}: ${suceso.error.mensaje}` };

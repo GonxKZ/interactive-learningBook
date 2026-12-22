@@ -208,6 +208,17 @@ describe('lo que puede hacer el lector', () => {
     expect(atascado.textos).toHaveLength(2);
   });
 
+  it('cambiar de kernel a medias dice que el otro se queda sin acabar', () => {
+    const narrada = (estado: EstadoDeSimt) =>
+      motorDeSimt.reducir(estado, repetir).sucesos.map((suceso) => motorDeSimt.narrar(suceso));
+    const texto = 'Todo listo para ejecutar `pares` con 1 bloque de 32 hilos.';
+    expect(narrada(iniciar())).toEqual([{ texto }]);
+    expect(narrada(avanzar(iniciar(), 3).estado)).toEqual([
+      { texto: `${texto} El que estaba en marcha se queda sin acabar.`, piezas: ['contadores'] },
+    ]);
+    expect(narrada(reducir(iniciar(), terminar).estado)).toEqual([{ texto, piezas: ['contadores'] }]);
+  });
+
   it('escribir otro kernel, y si no se entiende, saber por qué', () => {
     const estado = iniciar();
     expect(reducir(estado, ejecutar({ fuente: KERNELS.sumar, bloques: 2 })).textos).toEqual([

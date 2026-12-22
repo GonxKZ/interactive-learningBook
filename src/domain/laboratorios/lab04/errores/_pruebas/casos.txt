@@ -1,0 +1,138 @@
+no queda sitio (nada)
+  Se ejecuta `c = malloc(96);`.
+  No quedan 96 bytes seguidos, así que `malloc` devuelve `NULL`.
+  Se ejecuta `if (c[1]) puts("distinto de cero");`. Decide con bytes de `c` en los que nadie ha escrito: es una lectura sin inicializar.
+  Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
+doble liberación (nada)
+  Se ejecuta `c = malloc(16);`.
+  `c` recibe 16 bytes en el byte 8 del montón: es el bloque c3. Es el mismo sitio que el bloque b2, que sigue vivo. Los dos creen que es suyo.
+  Se ejecuta `free(c);`.
+  El bloque c3 queda libre, y `c` sigue guardando lo mismo que antes.
+un enlace pisado (nada)
+  Se ejecuta `b = malloc(16);`.
+  `b` recibe 16 bytes en el byte 8 del montón: es el bloque b2. Ahí estuvo antes el bloque a1.
+  Se ejecuta `c = malloc(16);`.
+  Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
+una cabecera pisada (nada)
+  Se ejecuta `a[8] = 0;`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Escribe 1 byte a partir del byte 8 de `a`. Pisa la cabecera del bloque b2, donde el asignador apunta cuánto mide.
+  Se ejecuta `free(b);`.
+  La cabecera dice un tamaño que no existe. El bloque no entra en ninguna lista y su sitio se pierde.
+una cabecera con otro tamaño (nada)
+  Se ejecuta `a[8] = 24;`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Escribe 1 byte a partir del byte 8 de `a`. Pisa la cabecera del bloque b2, donde el asignador apunta cuánto mide.
+  Se ejecuta `free(b);`.
+  El bloque b2 queda libre, y `b` sigue guardando lo mismo que antes.
+pisar un bloque libre (nada)
+  Se ejecuta `free(b);`.
+  El bloque b2 queda libre, y `b` sigue guardando lo mismo que antes.
+  Se ejecuta `a[16] = 7;`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Escribe 1 byte a partir del byte 16 de `a`. Cae dentro del bloque b2, que está libre, y ahí el asignador guarda sus enlaces.
+pisar lo que no es de nadie (nada)
+  Se ejecuta `a[16] = 7;`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Escribe 1 byte a partir del byte 16 de `a`. Cae en sitio que no es de nadie.
+  Se ejecuta `if (a[16]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Lee 7. Lee en sitio que no es de nadie.
+leer lo de otro (nada)
+  Se ejecuta `if (a[8]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Lee 16. Lee la cabecera del bloque b2, donde el asignador apunta cuánto mide.
+  Se ejecuta `if (a[16]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Lee 0. Lee datos del bloque b2, que es de otro.
+leer lo de un bloque libre (nada)
+  Se ejecuta `free(b);`.
+  El bloque b2 queda libre, y `b` sigue guardando lo mismo que antes.
+  Se ejecuta `if (a[16]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Lee 0. Es lo que ha quedado en el bloque b2, que está libre.
+liberar un puntero nulo (nada)
+  Se ejecuta `a = NULL;`.
+  `a` deja de llevar a ninguna parte.
+  Se ejecuta `free(a);`.
+  `a` es `NULL`, y `free(NULL)` no hace nada.
+usar un puntero nulo (sombra)
+  Se ejecuta `a = NULL;`.
+  `a` deja de llevar a ninguna parte.
+  Se ejecuta `soltar(a);`. `a` es `NULL` y no lleva a ningún bloque.
+  Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
+doble liberación (sombra)
+  Se ejecuta `free(a);`.
+  El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie.
+  Se ejecuta `free(a);`. El bloque de `a` ya estaba liberado: es una doble liberación.
+  Ese sitio ya está en cuarentena. Para el programa con el aviso de doble liberación.
+doble liberación sin cuarentena (sombra)
+  Se ejecuta `free(a);`.
+  El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes.
+  Se ejecuta `free(a);`. El bloque de `a` ya estaba liberado: es una doble liberación.
+  Ahí no hay ningún bloque que liberar. Para el programa y dice que esa dirección no salió de `malloc`.
+sin cuarentena (sombra)
+  Se ejecuta `a = malloc(16);`.
+  `a` recibe 16 bytes en `0x5020 0000 0010`: es el bloque a1.
+  Se ejecuta `free(a);`.
+  El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes.
+un bloque de un byte (sombra)
+  Se ejecuta `a = malloc(1);`.
+  `a` recibe 1 byte en `0x5020 0000 0010`: es el bloque a1.
+  Se ejecuta `if (a[1]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Antes de tocar `0x5020 0000 0011` mira su sombra, en `0xa04 7fff 8002`: es zona roja (`fa`). Para el programa y lo llama `heap-buffer-overflow`.
+una fuga (sombra)
+  Se ejecuta `a = NULL;`.
+  `a` deja de llevar a ninguna parte.
+  Se ejecuta `return 0;`. Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.
+  Al acabar, LeakSanitizer sigue los punteros desde las variables. Al bloque a1 no apunta nadie: es una fuga directa.
+tres fugas, una de ellas indirecta (sombra)
+  Se ejecuta `c = NULL;`.
+  `c` deja de llevar a ninguna parte.
+  Se ejecuta `return 0;`. Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.
+  Al acabar, LeakSanitizer sigue los punteros desde las variables. A los bloques a1 y c3 no apunta nadie: es una fuga directa. Y a uno solo le apuntan bloques que también se han perdido (b2): son fugas indirectas.
+dos fugas indirectas de una directa (sombra)
+  Se ejecuta `c = NULL;`.
+  `c` deja de llevar a ninguna parte.
+  Se ejecuta `return 0;`. Quedan bloques vivos a los que ya no llega ningún puntero: es una fuga.
+  Al acabar, LeakSanitizer sigue los punteros desde las variables. Al bloque a1 no apunta nadie: es una fuga directa. Y a 2 solo les apuntan bloques que también se han perdido (b2 y c3): son fugas indirectas.
+un byte sin valor (valores)
+  Se ejecuta `a = malloc(16);`.
+  `a` recibe 16 bytes en `0x7010 0000 0000`: es el bloque a1.
+  Se ejecuta `if (a[3]) puts("distinto de cero");`. Decide con bytes de `a` en los que nadie ha escrito: es una lectura sin inicializar.
+  El byte 3 no tiene ningún valor, y de él depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
+cuatro bytes sin valor (valores)
+  Se ejecuta `a = malloc(16);`.
+  `a` recibe 16 bytes en `0x7010 0000 0000`: es el bloque a1.
+  Se ejecuta `if (((uint32_t *)a)[1]) puts("distinto de cero");`. Decide con bytes de `a` en los que nadie ha escrito: es una lectura sin inicializar.
+  4 bytes no tienen ningún valor, y de ellos depende la decisión. Para el programa y lo llama `use-of-uninitialized-value`.
+delante de todo (valores)
+  Se ejecuta `a = malloc(16);`.
+  `a` recibe 16 bytes en `0x7010 0000 0000`: es el bloque a1.
+  Se ejecuta `if (a[-1]) puts("distinto de cero");`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  Esa dirección no existe. Nadie lo comprueba, y el sistema operativo mata el programa.
+un handle nulo (generaciones)
+  Se ejecuta `a = NULL;`.
+  `a` deja de llevar a ninguna parte.
+  Se ejecuta `if (a[0]) puts("distinto de cero");`. `a` es `NULL` y no lleva a ningún bloque.
+  No hay handle que mirar. La tabla no hace nada y el programa sigue.
+no quedan huecos (generaciones)
+  Se ejecuta `d = malloc(16);`.
+  `d` recibe el hueco 3: es el bloque d4.
+  Se ejecuta `e = malloc(16);`.
+  No queda ningún hueco que entregar.
+no cabe en la casilla (generaciones)
+  Se ejecuta `a = malloc(40);`.
+  Las casillas de esta tabla miden 16 bytes, y no cabe.
+salirse con una capacidad (capacidades)
+  Se ejecuta `a = malloc(16);`.
+  `a` recibe 16 bytes en el byte 8 del montón: es el bloque a1.
+  Se ejecuta `a[16] = 7;`. Se sale del bloque de `a`: es un acceso fuera de límites.
+  El procesador compara el byte 16 con los límites que lleva el puntero, ve que cae fuera y no hace el acceso. El programa se para con una excepción.
+una capacidad anulada (capacidades)
+  Se ejecuta `free(b);`.
+  El bloque b2 queda libre, y `b` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie. Barre la memoria y le quita la etiqueta a `a` y `b`. Lo liberado ya se puede entregar.
+  Se ejecuta `free(a);`. El bloque de `a` ya estaba liberado: es una doble liberación.
+  La capacidad no tiene etiqueta, y el procesador no deja usarla. El programa se para con una excepción.
+un barrido sin nada que anular (capacidades)
+  Se ejecuta `a = NULL;`.
+  `a` deja de llevar a ninguna parte.
+  Se ejecuta `free(b);`.
+  El bloque a1 queda libre, y `b` sigue guardando lo mismo que antes. Su sitio se queda en cuarentena: por ahora no se le da a nadie. Barre la memoria y le quita la etiqueta a `b`. Lo liberado ya se puede entregar.
+acabar bien (nada)
+  Se ejecuta `free(a);`.
+  El bloque a1 queda libre, y `a` sigue guardando lo mismo que antes.
+  Se ejecuta `return 0;`.
+  El programa acaba y nadie ha avisado de nada.

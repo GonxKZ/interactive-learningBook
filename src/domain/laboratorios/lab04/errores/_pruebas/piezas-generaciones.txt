@@ -1,0 +1,132 @@
+Se ejecuta `a = malloc(13);`.
+`a` recibe el hueco 0: es el bloque a1.
+Se ejecuta `b = malloc(16);`.
+`b` recibe el hueco 1: es el bloque b2.
+Se ejecuta `c = malloc(16);`.
+`c` recibe el hueco 2: es el bloque c3.
+Se ejecuta `strcpy(a, "hola");`.
+Escribe 5 bytes a partir del byte 0 de `a`.
+Se ejecuta `v = b;`.
+`v` y `b` llevan ahora al mismo sitio.
+Se ejecuta `((uint32_t *)b)[0] = 1;`.
+Escribe 4 bytes a partir del byte 0 de `b`.
+Se ejecuta `((char **)b)[1] = c;`.
+Escribe 4 bytes a partir del byte 4 de `b`. Dentro del bloque de `b` queda guardado lo que vale `c`.
+Se ejecuta `tomar(b);`.
+La cuenta del bloque de `b` pasa de 1 a 2.
+Se ejecuta `free(b);`.
+El bloque b2 queda libre, y `b` sigue guardando lo mismo que antes. El hueco 1 pasa a la generación 1.
+Se ejecuta `c = NULL;`.
+`c` deja de llevar a ninguna parte.
+
+[programa] El programa: 10 líneas ejecutadas de 10
+  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+    [programa/1] Línea 1: `a = malloc(13);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/2] Línea 2: `b = malloc(16);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/3] Línea 3: `c = malloc(16);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/4] Línea 4: `strcpy(a, "hola");`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/5] Línea 5: `v = b;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/6] Línea 6: `((uint32_t *)b)[0] = 1;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/7] Línea 7: `((char **)b)[1] = c;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/8] Línea 8: `tomar(b);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/9] Línea 9: `free(b);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/10] Línea 10: `c = NULL;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+[generaciones] Handles con generación: No ha dicho nada
+  El programa no tiene direcciones. Tiene el número de un hueco y la generación con la que se le entregó, y la tabla compara las dos cosas cada vez que se usa.
+  Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+    [generaciones/variables] Las variables del programa: 4 variables
+      Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
+      Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+        [generaciones/variable/a] `a`: Hueco 0, generación 0
+          Las dos generaciones coinciden: el handle vale.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+          → apunta generaciones/hueco/0. Es el hueco que se le entregó.
+        [generaciones/variable/b] `b`: Hueco 1, generación 0
+          La generación del hueco es otra: el handle está caducado y la tabla no lo acepta.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+          → apunta generaciones/hueco/1. Es el hueco que tuvo, y ya no es suyo.
+        [generaciones/variable/c] `c`: Ningún handle
+          No lleva a ningún hueco.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+        [generaciones/variable/v] `v`: Hueco 1, generación 0
+          La generación del hueco es otra: el handle está caducado y la tabla no lo acepta.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+          → apunta generaciones/hueco/1. Es el hueco que tuvo, y ya no es suyo.
+    [generaciones/tabla] La tabla: 4 huecos
+      Todos miden 16 bytes. El contador de cada uno tiene 1 bit: de 0 a 1.
+      Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+        [generaciones/hueco/0] Hueco 0: Generación 0, con a1
+          La generación sube cada vez que se libera el hueco. Un handle vale mientras lleve la misma.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+            [generaciones/hueco/0/0] Bytes 0 a 7: `68 6f 6c 61 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `hola····`
+            [generaciones/hueco/0/8] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`
+        [generaciones/hueco/1] Hueco 1: Generación 1, libre
+          La generación sube cada vez que se libera el hueco. Un handle vale mientras lleve la misma.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+            [generaciones/hueco/1/0] Bytes 0 a 7: `02 00 00 00 02 00 00 00`
+              Lo que dejó el último que usó el hueco.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`
+            [generaciones/hueco/1/8] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
+              Lo que dejó el último que usó el hueco.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`
+        [generaciones/hueco/2] Hueco 2: Generación 0, con c3
+          La generación sube cada vez que se libera el hueco. Un handle vale mientras lleve la misma.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+            [generaciones/hueco/2/0] Bytes 0 a 7: `00 00 00 00 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`
+            [generaciones/hueco/2/8] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
+              Datos del programa.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`
+        [generaciones/hueco/3] Hueco 3: Generación 0, libre
+          La generación sube cada vez que se libera el hueco. Un handle vale mientras lleve la misma.
+          Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+            [generaciones/hueco/3/0] Bytes 0 a 7: `00 00 00 00 00 00 00 00`
+              Lo que dejó el último que usó el hueco.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`
+            [generaciones/hueco/3/8] Bytes 8 a 15: `00 00 00 00 00 00 00 00`
+              Lo que dejó el último que usó el hueco.
+              Fuente: 04-guia_curso-2018-floooh-handles, Actualización del 28 de noviembre de 2018
+              · Como texto: `········`

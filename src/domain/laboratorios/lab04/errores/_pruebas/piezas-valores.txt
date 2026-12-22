@@ -1,0 +1,115 @@
+Se ejecuta `a = malloc(13);`.
+`a` recibe 13 bytes en `0x7010 0000 0000`: es el bloque a1.
+Se ejecuta `b = malloc(16);`.
+`b` recibe 16 bytes en `0x7010 0000 0010`: es el bloque b2.
+Se ejecuta `c = malloc(16);`.
+`c` recibe 16 bytes en `0x7010 0000 0020`: es el bloque c3.
+Se ejecuta `strcpy(a, "hola");`.
+Escribe 5 bytes a partir del byte 0 de `a`.
+Se ejecuta `v = b;`.
+`v` y `b` llevan ahora al mismo sitio.
+Se ejecuta `((uint32_t *)b)[0] = 1;`.
+Escribe 4 bytes a partir del byte 0 de `b`.
+Se ejecuta `((char **)b)[1] = c;`.
+Escribe 8 bytes a partir del byte 8 de `b`. Dentro del bloque de `b` queda guardado lo que vale `c`.
+Se ejecuta `tomar(b);`.
+La cuenta del bloque de `b` pasa de 1 a 2.
+Se ejecuta `free(b);`.
+El bloque b2 queda libre, y `b` sigue guardando lo mismo que antes.
+Se ejecuta `c = NULL;`.
+`c` deja de llevar a ninguna parte.
+
+[programa] El programa: 10 líneas ejecutadas de 10
+  Todas las protecciones ejecutan las mismas líneas. `tomar` suma uno a la cuenta que guarda el bloque en sus 4 primeros bytes; `soltar` resta uno y, si queda a cero, lo libera.
+  Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+    [programa/1] Línea 1: `a = malloc(13);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/2] Línea 2: `b = malloc(16);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/3] Línea 3: `c = malloc(16);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/4] Línea 4: `strcpy(a, "hola");`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/5] Línea 5: `v = b;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/6] Línea 6: `((uint32_t *)b)[0] = 1;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/7] Línea 7: `((char **)b)[1] = c;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/8] Línea 8: `tomar(b);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/9] Línea 9: `free(b);`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+    [programa/10] Línea 10: `c = NULL;`
+      Ya se ha ejecutado.
+      Fuente: 04-especificacion-2024-wg14-c23-n3220, §7.24.3, párr. 1, p. 364
+      · Según C: Está bien
+[valores] MemorySanitizer: No ha dicho nada
+  Lleva apuntado qué bytes tienen un valor, y solo avisa cuando el programa decide algo con uno que no lo tiene.
+  Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+    [valores/variables] Las variables del programa: 4 variables
+      Liberar un bloque no cambia ninguna: las copias de un puntero no se enteran.
+      Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+        [valores/variable/a] `a`: `0x7010 0000 0000`
+          Es un puntero corriente.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+          → apunta valores/trozo/701000000000. Es la dirección que guarda.
+        [valores/variable/b] `b`: `0x7010 0000 0010`
+          Es un puntero corriente.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+          → apunta valores/trozo/701000000010. Es la dirección que guarda.
+        [valores/variable/c] `c`: `NULL`
+          No lleva a ninguna parte.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+        [valores/variable/v] `v`: `0x7010 0000 0010`
+          Es un puntero corriente.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+          → apunta valores/trozo/701000000010. Es la dirección que guarda.
+    [valores/memoria] La memoria: 3 trozos
+      Sin zonas rojas ni cuarentena: un trozo liberado vuelve a salir enseguida.
+      Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+        [valores/trozo/701000000000] Trozo en `0x7010 0000 0000`: Es de a1
+          A cada byte le toca otro de sombra, en otra zona de la memoria, que dice cuáles de sus bits tienen valor.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/701000000000/0] Bytes 0 a 7: `68 6f 6c 61 00 ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 3 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/701000000000/8] Bytes 8 a 12: `·· ·· ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 5 de 5. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+        [valores/trozo/701000000010] Trozo en `0x7010 0000 0010`: Libre
+          A cada byte le toca otro de sombra, en otra zona de la memoria, que dice cuáles de sus bits tienen valor.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/701000000010/0] Bytes 0 a 7: `·· ·· ·· ·· ·· ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/701000000010/8] Bytes 8 a 15: `·· ·· ·· ·· ·· ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+        [valores/trozo/701000000020] Trozo en `0x7010 0000 0020`: Es de c3
+          A cada byte le toca otro de sombra, en otra zona de la memoria, que dice cuáles de sus bits tienen valor.
+          Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/701000000020/0] Bytes 0 a 7: `·· ·· ·· ·· ·· ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2
+            [valores/trozo/701000000020/8] Bytes 8 a 15: `·· ·· ·· ·· ·· ·· ·· ··`
+              Los que están marcados con puntos no tienen valor: 8 de 8. En la memoria hay algo, pero nadie lo ha puesto ahí a propósito.
+              Fuente: 04-paper-2015-stepanov-msan-2015, §3.1, p. 2

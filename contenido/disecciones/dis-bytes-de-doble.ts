@@ -56,7 +56,8 @@ const diseccion: Diseccion = {
       nombre: '`8d`, el código de operación',
       categoria: 'abi',
       queEs: 'El número de la instrucción LEA.',
-      porQue: 'Es lo primero que mira el procesador, y de él depende cuántos bytes vienen detrás.',
+      porQue:
+        'Es lo primero que busca el procesador, detrás de los prefijos si los hay, y de él depende cuántos bytes vienen después.',
       sinElla: 'Los dos bytes siguientes no significarían nada.',
       termino: 'codigo-de-operacion',
       cita: { recurso: INTEL, lugar: 'cap. 3, «LEA»' },

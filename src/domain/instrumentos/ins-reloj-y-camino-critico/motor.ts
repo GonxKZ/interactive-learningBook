@@ -52,7 +52,10 @@ export type Suceso =
     }
   | { readonly tipo: 'lista-acabada' };
 
-/** Lo que tarda el registro en enseñar el dato nuevo después del flanco. */
+/**
+ * Lo que tarda el registro en enseñar un dato que llevaba cuatro pasos quieto. Uno que llega más justo tarda
+ * hasta seis, y aquí solo le pasa a la última cifra, que no le pasa el acarreo a nadie.
+ */
 export const PASOS_DEL_REGISTRO = 3;
 /** Cuánto antes del flanco tiene que estar quieto el dato. */
 export const PASOS_DE_ANTELACION = 2;

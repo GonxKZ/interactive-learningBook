@@ -49,7 +49,7 @@ const ecuacion: Ecuacion = {
     desarrollo: ['14 · 5 + 4', '74 viajes'],
   },
   limites:
-    'Vale para los programas de este capítulo, que leen el cero final (dos viajes), saltan (uno) y se paran (uno). No dice cuánto tardan los viajes. En un ordenador de verdad, unos cuestan cien veces más que otros.',
+    'Vale para los dos bucles de este capítulo, el que cambia su propia orden y el del registro índice, que al acabar leen el cero final (dos viajes), saltan (uno) y se paran (uno). La suma sin bucle gasta uno menos, 13 con cinco números. Con listas largas hace falta una memoria mayor que la de esta máquina, que solo tiene dieciséis celdas. No dice cuánto tardan los viajes. En un ordenador de verdad, unos cuestan cien veces más que otros.',
   cita: { recurso: '05-1978-backus-liberated-from-von-neumann-style', lugar: '§3, p. 615 y 616' },
 };
 

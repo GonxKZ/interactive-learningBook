@@ -150,7 +150,22 @@ describe('el biestable por flanco', () => {
     expect([3, 2, 1, 0, -1, -2].map((antes) => captura(1, antes))).toEqual([0, 0, null, 1, 1, 1]);
   });
 
-  it('enseña el dato nuevo tres pasos después del flanco como mucho, si llegó a tiempo', () => {
+  it('cuanto más justo llega un 0, más tarda en enseñarlo', () => {
+    const ultimoCambio = (antes: number): number => {
+      let bits: Bits = { ...pasos(red, { ...listo(1, 1), d: 0 }, antes), reloj: 1 };
+      let ultimo = 0;
+      for (let paso = 1; paso <= 50; paso += 1) {
+        const siguientes = pasoDeNand(red, bits);
+        if (siguientes['segundo/q'] !== bits['segundo/q']) ultimo = paso;
+        bits = siguientes;
+      }
+      return ultimo;
+    };
+    expect([6, 5, 4, 3, 2].map(ultimoCambio)).toEqual([3, 3, 3, 5, 6]);
+    expect(ultimoCambio(1)).toBe(50);
+  });
+
+  it('enseña el dato nuevo a los tres pasos del flanco si llevaba quieto de sobra', () => {
     for (const guarda of [0, 1] as const) {
       const nuevo: Bit = guarda === 1 ? 0 : 1;
       expect(pasos(red, { ...listo(guarda, nuevo), reloj: 1 }, 3)['segundo/q']).toBe(nuevo);

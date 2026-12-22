@@ -61,7 +61,7 @@ const ecuacion: Ecuacion = {
     desarrollo: ['3 + 10 + 2', '15 pasos de una NAND'],
   },
   limites:
-    'Supone que el flanco llega a todos los registros a la vez. En un chip grande llega a unos un poco antes que a otros, y esa diferencia hay que sumarla. Tampoco cuenta lo que tardan las señales en recorrer los cables, que va dentro del segundo término.',
+    'La fórmula sale de contar los pasos del instrumento. La cita es de lo que pasa al alargar el segundo término, que obliga a ir más despacio a todo lo demás. Supone que el flanco llega a todos los registros a la vez. En un chip grande llega a unos un poco antes que a otros, y esa diferencia hay que sumarla. Tampoco cuenta lo que tardan las señales en recorrer los cables, que va dentro del segundo término.',
   cita: { recurso: 'patterson-ditzel-1980-case-for-risc', lugar: '«RISC and VLSI», «Speed», p. 29' },
 };
 

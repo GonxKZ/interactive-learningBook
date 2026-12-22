@@ -128,12 +128,18 @@ function defectosDe(
   return defectos;
 }
 
-/** Lo que impide publicar la ontología, explicado para quien la escribe. Vacío si está bien. */
+/**
+ * Lo que impide publicar la ontología, explicado para quien la escribe. Vacío si está bien.
+ *
+ * `previstos` son los términos que el plan encarga a algún capítulo. Mientras el libro se escribe, se
+ * puede enlazar con uno aunque su ficha no exista todavía.
+ */
 export function defectosDeTerminos(
   terminos: readonly Termino[],
   existeObra: (id: IdRecurso) => boolean,
+  previstos: Iterable<IdTermino> = [],
 ): readonly string[] {
-  const ids = new Set(terminos.map(({ id }) => id));
+  const ids = new Set([...previstos, ...terminos.map(({ id }) => id)]);
   const existe = (id: IdTermino): boolean => ids.has(id);
   const repetidos = terminos
     .map(({ id }) => id)

@@ -42,7 +42,7 @@ export const laQueSeAdelanta: EscenaDeNucleo = {
   id: 'la-que-se-adelanta',
   titulo: 'La que se adelanta',
   invitacion:
-    'La división tarda 12 ciclos y solo la suma de `t1` la necesita. Sigue a las tres de detrás. A un lado pueden empezar en cuanto tienen sus datos; al otro, solo cuando ha empezado la anterior.',
+    'La división va la primera y tarda 12 ciclos. A un lado, cada instrucción empieza en cuanto tiene sus datos. Al otro, solo cuando ha empezado la anterior. Mira qué hacen las demás mientras tanto.',
   configuracion: { ...NUCLEO_PEQUENO, programa: DIVIDIR_Y_SEGUIR, registros: SESENTA_Y_DOS },
   comparar: {
     rotulos: ['Fuera de orden', 'En orden'],
@@ -59,7 +59,7 @@ export const laQueSeAdelanta: EscenaDeNucleo = {
     segun: 'las-dos-historias',
     correcta: ([{ estado }]) => [0, 1, 3].indexOf(antesQueLaPrimera(estado).length),
     explicacion: ([{ estado: suelto }, { estado: enFila }]) =>
-      `Acaban ${String(antesQueLaPrimera(suelto).length)}: las que no necesitan nada de ella. En orden no acaba ${antesQueLaPrimera(enFila).length === 0 ? 'ninguna' : String(antesQueLaPrimera(enFila).length)}, porque la suma de \`t1\` está esperando y tapa el paso a las demás. El programa tarda ${ciclos(suelto.ciclo)} en vez de ${String(enFila.ciclo)}, y las cinco se retiran en su orden de siempre.`,
+      `Acaban ${String(antesQueLaPrimera(suelto).length)}, las que no necesitan nada de ella. En orden no acaba ${antesQueLaPrimera(enFila).length === 0 ? 'ninguna' : String(antesQueLaPrimera(enFila).length)}, porque la suma de \`t1\` está esperando y tapa el paso a las demás. El programa tarda ${ciclos(suelto.ciclo)} en vez de ${String(enFila.ciclo)}, y las cinco se retiran en su orden de siempre.`,
   },
   horizonte: 20,
   fotogramas: [3, 6, 11],
@@ -159,7 +159,7 @@ export const seRetiraEnOrden: EscenaDeNucleo = {
     segun: 'esta-historia',
     correcta: ([{ estado }]) => [7, 0].indexOf(enteroEn(estado, T2)),
     explicacion: ([{ estado }]) =>
-      `Queda ${String(enteroEn(estado, T2))}, y en \`t0\` queda ${String(enteroEn(estado, T0))}. El 7 llegó a estar en un registro físico, pero \`li\` nunca se retiró. El fallo tampoco se atiende al verlo: espera a que la carga sea la más vieja, en el ciclo ${String(estado.ciclo)}, porque hasta entonces no se sabe si el programa habría llegado a ella. Así lo de delante está hecho entero y lo de detrás no se nota.`,
+      `Queda ${String(enteroEn(estado, T2))}, y en \`t0\` queda ${String(enteroEn(estado, T0))}. El 7 llegó a estar en un registro físico, pero \`li\` nunca se retiró. El fallo tampoco se atiende al verlo. Espera a que la carga sea la más vieja, en el ciclo ${String(estado.ciclo)}, porque hasta entonces no se sabe si el programa habría llegado a ella. Así lo de delante está hecho entero y lo de detrás no se nota.`,
   },
   horizonte: 15,
   fotogramas: [4, 6, 8],
@@ -213,7 +213,7 @@ export const unFalloLargoEnMedio: EscenaDeNucleo = {
     correcta: ([{ estado: corto }, { estado: largo }]) =>
       corto.ciclo === largo.ciclo ? 2 : largo.ciclo < 60 ? 0 : 1,
     explicacion: ([{ estado: corto }, { estado: largo }]) =>
-      `Tarda ${ciclos(largo.ciclo)}, y el otro ${String(corto.ciclo)}. La primera carga no se retira hasta que llega su dato, y detrás de ella no se retira nadie. Con 12 sitios el búfer se llena antes de llegar a la segunda carga, y el núcleo se queda parado aunque le quede trabajo que no depende de nada. Con 32 la segunda sale enseguida y las dos esperas se solapan. Por eso los núcleos rápidos tienen búferes tan grandes: el de Zen 4 tiene 320 sitios.`,
+      `Tarda ${ciclos(largo.ciclo)}, y el otro ${String(corto.ciclo)}. La primera carga no se retira hasta que llega su dato, y detrás de ella no se retira nadie. Con 12 sitios el búfer se llena antes de llegar a la segunda carga, y el núcleo se queda parado aunque le quede trabajo que no depende de nada. Con 32 la segunda sale enseguida y las dos esperas se solapan. Por eso los núcleos rápidos tienen búferes tan grandes. El de Zen 4 tiene 320 sitios.`,
   },
   horizonte: 30,
   fotogramas: [4, 9, 22],
@@ -300,7 +300,7 @@ export const loQueSeTira: EscenaDeNucleo = {
     correcta: ([{ estado: tres }, { estado: cinco }]) =>
       JSON.stringify(tres.huellas) === JSON.stringify(cinco.huellas) ? 0 : 1,
     explicacion: ([{ estado: tres }, { estado: cinco }]) =>
-      `En los registros no queda nada: \`t2\` vale ${String(enteroEn(tres, T2))} en los dos lados. En la caché hay una línea de más, y no es la misma: la que empieza en ${lugarDe(tres)} si el secreto es 3 y en ${lugarDe(cinco)} si es 5. Quien mida luego cuánto se tarda en leer cada una sabrá cuál es el secreto sin haberlo leído. Es la idea del ataque Spectre, publicado en 2018.`,
+      `En los registros no queda nada. \`t2\` vale ${String(enteroEn(tres, T2))} en los dos lados. En la caché hay una línea de más, y no es la misma. Es la que empieza en ${lugarDe(tres)} si el secreto es 3 y en ${lugarDe(cinco)} si es 5. Quien mida luego cuánto se tarda en leer cada una sabrá cuál es el secreto sin haberlo leído. Es la idea del ataque Spectre, publicado en 2018.`,
   },
   horizonte: 25,
   fotogramas: [8, 11, 13, 17],
@@ -329,7 +329,7 @@ export const enUnZen4: EscenaDeNucleo = {
   id: 'en-un-zen-4',
   titulo: 'Las mismas sumas en un Zen 4',
   invitacion:
-    'Un núcleo con las cifras publicadas de Zen 4: renombra seis por ciclo y tiene dos sumadores de coma flotante. Cada vuelta hace seis sumas. A un lado, en una sola cuenta; al otro, en seis. Mira cuánto se llena el búfer en cada uno.',
+    'Un núcleo con las cifras publicadas de Zen 4. Renombra seis por ciclo y tiene dos sumadores de coma flotante. Cada vuelta hace seis sumas. A un lado, en una sola cuenta; al otro, en seis. Mira cuánto se llena el búfer en cada uno.',
   configuracion: { ...ZEN4_SIN_CACHE, programa: sumasEnZen4(1), registros: SUMANDOS },
   comparar: {
     rotulos: ['Una cuenta', 'Seis cuentas'],
@@ -341,7 +341,7 @@ export const enUnZen4: EscenaDeNucleo = {
     segun: 'las-dos-historias',
     correcta: ([, { estado }]) => [2, 3, 6].indexOf(sumasALaVez(estado.configuracion)),
     explicacion: ([{ estado: una }, { estado: seis }]) =>
-      `Hacen falta ${String(sumasALaVez(seis.configuracion))}: dos sumas nuevas por ciclo durante los 3 que tarda la primera en dar su resultado. Con seis cuentas el programa acaba en ${ciclos(seis.ciclo)} y con una en ${String(una.ciclo)}. Antes de la primera suma hay 13 ciclos que se van en llenar la entrada, y en un bucle de verdad, con miles de vueltas, no se notan.`,
+      `Hacen falta ${String(sumasALaVez(seis.configuracion))}, dos sumas nuevas por ciclo durante los 3 que tarda la primera en dar su resultado. Con seis cuentas el programa acaba en ${ciclos(seis.ciclo)} y con una en ${String(una.ciclo)}. Antes de la primera suma hay 13 ciclos que se van en llenar la entrada, y en un bucle de verdad, con miles de vueltas, no se notan.`,
   },
   horizonte: 120,
   fotogramas: [10, 24, 111],

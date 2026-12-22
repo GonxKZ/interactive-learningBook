@@ -53,7 +53,7 @@ describe('lo que pasa en cada escena', () => {
     expect(enFila?.cuentas.adelantos).toBe(0);
     expect(respuesta(laQueSeAdelanta)).toEqual([
       '3',
-      expect.stringMatching(/^Acaban 3: .* En orden no acaba ninguna, .* tarda 18 ciclos en vez de 21,/u),
+      expect.stringMatching(/^Acaban 3, .* En orden no acaba ninguna, .* tarda 18 ciclos en vez de 21,/u),
     ]);
   });
 
@@ -122,7 +122,7 @@ describe('lo que pasa en cada escena', () => {
     expect(ciclos(enUnZen4)).toEqual([159, 41]);
     expect(respuesta(enUnZen4)).toEqual([
       '6',
-      expect.stringMatching(/^Hacen falta 6: .* acaba en 41 ciclos y con una en 159\./u),
+      expect.stringMatching(/^Hacen falta 6, .* acaba en 41 ciclos y con una en 159\./u),
     ]);
   });
 

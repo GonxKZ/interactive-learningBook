@@ -29,6 +29,15 @@ c: char *(*(**foo[3][8])(void))[5];
 c: char *v[] = {"uno", "dos" "tres"};
   `v` es un array (tan largo como su valor inicial) de punteros a `char` | char *[2]
 
+c: char s[] = "caf\u00e9";
+  `s` es un array (tan largo como su valor inicial) de `char` | char[6]
+
+c: char s[] = "\U0001F600";
+  `s` es un array (tan largo como su valor inicial) de `char` | char[5]
+
+c: void f(void (*g)(int n, int a[*])) { }
+  `f` es una función que recibe un puntero a una función que recibe un `int` y un puntero (escrito `[*]`) a `int`, y no devuelve nada, y no devuelve nada | void (void (*)(int, int *))
+
 c: char s[] = "abc" "de";
   `s` es un array (tan largo como su valor inicial) de `char` | char[6]
 
@@ -444,6 +453,16 @@ c: void f(register int x);
 c: void g(void) { const int n = 3; int a[n]; }
   `g` es una función que no recibe nada y no devuelve nada | void (void)
 
+c: auto int x = 3;
+  `x` es un `int` | int
+
+c: auto int *p, a[3];
+  `p` es un puntero a `int` | int *
+  `a` es un array de 3 `int` | int[3]
+
+c: const auto int x = 3;
+  `x` es un `const int` | const int
+
 c: const int n = 3; int a[n];
   `n` es un `const int` | const int
   `a` es un array de tamaño variable (`n`) de `int`. `n` es `const`, y para C eso no basta: el tamaño solo sería fijo con `constexpr` | int[n]
@@ -469,11 +488,44 @@ c: int x = 3, y[x];
 c: register int x;
   `x` es un `int` | int
 
+c: auto int f(void);
+  §6.7.2 ¶4 «f» `auto`, con el tipo escrito, solo dice algo de una variable que se declara dentro de una función.
+
+c: auto register int x = 3;
+  §6.7.2 ¶4 «x» `auto` y `register` no van juntos. Con el tipo escrito, los dos son palabras de almacenamiento, y aquí solo cabe una.
+
+c: static auto int x = 3;
+  §6.7.2 ¶4 «x» `auto` y `static` no van juntos. Con el tipo escrito, los dos son palabras de almacenamiento, y aquí solo cabe una.
+
+c: struct R { auto int x; };
+  §6.7.3.2 ¶1 «x» `auto`, con el tipo escrito, solo dice algo de una variable que se declara dentro de una función.
+
+c: void g(auto int x);
+  §6.7.7.4 ¶2 «auto» `auto` no va en un parámetro: es una variable de la función, que nace en cada llamada.
+
 c: _Atomic(const int) x;
   §6.7.3.5 ¶3 «_Atomic(const int)» Entre los paréntesis de `_Atomic` no puede ir un array, ni una función, ni un tipo con calificadores.
 
 c: _BitInt(1) b;
   §6.7.3.1 ¶4 «_BitInt(1)» Un `_BitInt` con signo tiene al menos 2 bits: uno es para el signo.
+
+c: enum E { };
+  §6.7.3.3 ¶1 «enum E { }» En C, un `enum` tiene al menos un nombre dentro.
+
+c: int S::*p;
+  sintaxis «::» `::` es de C++. En C no hay clases ni espacios de nombres dentro de los que buscar, ni punteros a miembro.
+
+c: int operator+(int, int);
+  sintaxis «operator» `operator` es de C++. En C no hay nada que haga lo mismo.
+
+c: struct S { };
+  §6.7.3.2 ¶1 «struct S { }» En C, una estructura o una unión tiene al menos un miembro. La vacía es de C++.
+
+c: union U { };
+  §6.7.3.2 ¶1 «union U { }» En C, una estructura o una unión tiene al menos un miembro. La vacía es de C++.
+
+c: void f(int n, int a[*]) { }
+  §6.7.7.3 ¶4 «[*]» `[*]` deja el tamaño sin decir, y solo vale en una función que se anuncia. Esta lleva su cuerpo.
 
 c: auto *x = "hola";
   §6.7.10 ¶2 «x» En C, con `auto` se escribe el nombre a secas: sin `*`, sin corchetes y sin paréntesis de función.
@@ -648,10 +700,10 @@ c: struct S { int f(void); };
   §6.7.3.2 ¶3 «f» Una estructura de C no tiene funciones dentro. Sí puede guardar un puntero a una: `int (*f)(void);`.
 
 c: struct S { struct S s; };
-  §6.7.1 «s» Un `struct S` no cabe dentro de otro `struct S`, porque llevaría otro dentro, y ese otro, sin acabar nunca. Lo que cabe es un puntero: `struct S *s;`.
+  §6.7.3.2 ¶3 «s» Un `struct S` no cabe dentro de otro `struct S`, porque llevaría otro dentro, y ese otro, sin acabar nunca. Lo que cabe es un puntero: `struct S *s;`.
 
 c: struct S { void v; };
-  §6.7.1 «v» `v` sería un miembro de tipo `void`, que no tiene valores ni ocupa nada. Un `void*` sí se puede declarar.
+  §6.7.3.2 ¶3 «v» `v` sería un miembro de tipo `void`, que no tiene valores ni ocupa nada. Un `void*` sí se puede declarar.
 
 c: struct S; struct S *p; struct S s;
   §6.7.1 «s» `struct S` solo está anunciado: sin su definición no se sabe cuánto ocupa `s`.
@@ -1041,6 +1093,9 @@ cpp: int x = 1, y = 2; x * y;
 cpp: _Atomic int x;
   sintaxis «_Atomic» `_Atomic` es de C. En C++ se usa `std::atomic<int>`.
 
+cpp: int *restrict p;
+  sintaxis «restrict» `restrict` es de C. En C++ no hay nada que haga lo mismo.
+
 cpp: auto *f(int) -> int;
   sintaxis «->» El retorno final (`->`) solo puede ir tras los parámetros de lo que se declara, sin `*` ni `&` delante ni paréntesis alrededor.
 
@@ -1152,7 +1207,7 @@ cpp: void f(int a[static 3]);
   sintaxis «static» `static` entre los corchetes es de C. En C++ ahí solo va el tamaño.
 
 cpp: int *__restrict p;
-  sintaxis «p» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`, y solo en C.
+  sintaxis «__restrict» `__restrict` no está en la norma: lo añaden los compiladores. Lo que sí está es `restrict`, y solo en C.
 
 cpp: int f(int) throw();
   sintaxis «throw» `throw()` detrás de una función se quitó en C++20: hoy se escribe `noexcept`.

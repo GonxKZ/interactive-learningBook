@@ -120,16 +120,16 @@ try {
     const { stdout } = await correr(ejecutable, [], { maxBuffer: 2 ** 28 });
     for (const [i, suyo] of stdout.trimEnd().split('\n').entries()) {
       const mio = mios[i] ?? '';
-      for (const [j, digito] of [...suyo].entries()) {
-        if (mio[j] === digito) continue;
-        const [parametros, dado] = [nombres[i] ?? '', ARGUMENTOS[j] ?? ''];
+      const parametros = nombres[i] ?? '';
+      for (const [j, dado] of ARGUMENTOS.entries()) {
+        if (mio[j] === suyo[j]) continue;
         const cual = RAREZAS.findIndex(
           (rareza) =>
             rareza.quien.includes(quien) && rareza.parametros.test(parametros) && rareza.dado.test(dado),
         );
         const rareza = rarezas[cual];
         if (rareza === undefined)
-          distintos.push(`${parametros}  <-  ${dado}: mesa ${mio[j] ?? ''}, ${quien} ${digito}`);
+          distintos.push(`${parametros}  <-  ${dado}: mesa ${mio[j] ?? ''}, ${quien} ${suyo[j] ?? ''}`);
         else rareza.veces += 1;
       }
     }

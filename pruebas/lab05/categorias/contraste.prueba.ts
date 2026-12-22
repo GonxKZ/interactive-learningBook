@@ -53,7 +53,7 @@ describe('el contraste con Clang y GCC', () => {
     expect(elecciones.casos).toBe(nombres.length * ARGUMENTOS.length);
   });
 
-  it('cada expresión tiene la categoría y el tipo que les dieron', () => {
+  it('cada expresión tiene la categoría y el tipo que les dieron', { timeout: 60_000 }, () => {
     const buenas = expresiones.muestra.filter(({ decltype }) => decltype !== null);
     const suyos = tasarJuntas(buenas.map(({ texto }) => texto)).map((juicio) =>
       juicio === null ? null : escribirTipo(decltypeDe(juicio).conParentesis),

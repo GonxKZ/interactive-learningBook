@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
-import { contar, lineasTocadas } from './memoria.ts';
+import { bytesDistintos, contar, lineasTocadas } from './memoria.ts';
 import type { Acceso } from './memoria.ts';
 
 const accesos: fc.Arbitrary<Acceso[]> = fc.array(
@@ -39,4 +39,13 @@ test.prop([accesos, tamanos])('no se usan más bytes de los que se traen', (list
   );
   expect(bytesUtiles).toBeLessThanOrEqual(bytesTraidos);
   expect(lecturas + escrituras).toBe(lista.length);
+});
+
+test.prop([accesos])('los bytes distintos son los que salen al contarlos de uno en uno', (lista) => {
+  const bytes = new Set(
+    lista.flatMap(({ direccion, bytes: cuantos }) =>
+      Array.from({ length: cuantos }, (_, byte) => direccion + byte),
+    ),
+  );
+  expect(bytesDistintos(lista)).toBe(bytes.size);
 });

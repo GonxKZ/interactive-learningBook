@@ -48,13 +48,16 @@ export function lineasTocadas(accesos: readonly Acceso[], bytesPorLinea: number)
   return [...lineas].sort((una, otra) => una - otra);
 }
 
-/** Cuántos bytes distintos tocan los accesos. */
+/** Cuántos bytes distintos tocan los accesos. Los tramos que se pisan se cuentan una vez. */
 export function bytesDistintos(accesos: readonly Acceso[]): number {
-  const bytes = new Set<number>();
-  for (const { direccion, bytes: cuantos } of accesos) {
-    for (let byte = direccion; byte < direccion + cuantos; byte += 1) bytes.add(byte);
+  let suma = 0;
+  let hasta = 0;
+  for (const { direccion, bytes } of accesos.toSorted((uno, otro) => uno.direccion - otro.direccion)) {
+    const final = direccion + bytes;
+    suma += Math.max(0, final - Math.max(direccion, hasta));
+    hasta = Math.max(hasta, final);
   }
-  return bytes.size;
+  return suma;
 }
 
 /** Lo que no sale de la lista de accesos: lo cuenta el algoritmo o la caché. */

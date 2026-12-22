@@ -1,0 +1,207 @@
+/*
+ * El programa como en una hoja que se ha leído con un lápiz: al margen, una seña por cada cosa que hace; debajo del
+ * renglón, en letra de anotar, lo que ocurre ahí y no está escrito.
+ */
+@layer componentes {
+  .callado {
+    display: grid;
+    gap: 0.375rem var(--e4);
+    grid-template: 'lenguas' auto 'suyo' minmax(0, 1fr) 'valores' auto / minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+
+  .callado[data-dos] {
+    grid-template: 'lenguas' auto 'suyo' minmax(0, 1fr) 'de-c' minmax(0, 1fr) 'valores' auto / minmax(0, 1fr);
+  }
+
+  .callado :is(b, code, samp, mark) {
+    font: inherit;
+  }
+
+  /* — Las siete lenguas ———————————————————————————————————————————————————— */
+
+  .callado-lenguas {
+    grid-area: lenguas;
+    display: flex;
+    flex-wrap: wrap;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .callado-lenguas button {
+    min-block-size: 1.5rem;
+    margin: 0;
+    padding: 0 0.3125rem;
+    border: 0;
+    background: none;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
+    font-size: 0.625rem;
+    cursor: pointer;
+  }
+
+  .callado-lenguas [aria-pressed='true'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  /* — Los programas ————————————————————————————————————————————————————————— */
+
+  .callado-hoja {
+    grid-area: suyo;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .callado-hoja[data-de-c] {
+    grid-area: de-c;
+  }
+
+  .callado .callado-archivo {
+    margin: 0;
+    color: var(--tinta-secundaria);
+    font: 0.5625rem / 0.875rem var(--letra-codigo);
+  }
+
+  .callado .callado-texto {
+    /* Lo mismo en todos los pasos y en todas las lenguas, para que no salte lo de debajo. */
+    block-size: var(--alto-del-texto, 15rem);
+    margin-block-end: 0;
+    font-size: 0.625rem;
+    line-height: 0.875rem;
+  }
+
+  .callado-fila {
+    display: flex;
+  }
+
+  .callado-margen {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    inline-size: 2rem;
+    padding-inline-end: 0.25rem;
+  }
+
+  .callado-hoja[data-de-c] .callado-margen {
+    display: none;
+  }
+
+  .callado-sena {
+    display: grid;
+    place-items: center;
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    color: var(--tinta-secundaria);
+  }
+
+  .callado-sena svg {
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .callado-sena[data-toca] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .callado-renglon {
+    display: grid;
+    min-inline-size: 0;
+    min-block-size: 0.875rem;
+  }
+
+  .callado-renglon > code {
+    padding-inline-start: 1rem;
+    overflow-wrap: anywhere;
+    text-indent: -1rem;
+    white-space: pre-wrap;
+  }
+
+  .callado mark {
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 1px var(--acento);
+    color: inherit;
+  }
+
+  /* — Lo que calla ——————————————————————————————————————————————————————————— */
+
+  .callado-apostilla {
+    justify-self: start;
+    margin-inline-start: 1rem;
+    padding-inline-start: 0.375rem;
+    border-inline-start: 1px solid var(--tinta-tenue);
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-size: 0.6875rem;
+    font-style: italic;
+    overflow-wrap: anywhere;
+  }
+
+  .callado-apostilla[data-codigo] {
+    font-family: var(--letra-codigo);
+    font-size: 0.625rem;
+  }
+
+  .callado-apostilla[data-ocurre] {
+    border-inline-start-width: 3px;
+    border-color: var(--acento);
+    color: var(--tinta);
+  }
+
+  /* — Lo que vale cada cosa ————————————————————————————————————————————————— */
+
+  .callado-valores {
+    grid-area: valores;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .callado-variable {
+    padding: 0.125rem 0.375rem;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .callado .callado-variable b {
+    display: inline-block;
+    min-inline-size: 1.25ch;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .callado-salida {
+    display: grid;
+    padding: 0.125rem 0.5rem;
+    border-inline-start: 0.1875rem solid var(--linea-firme);
+    font-size: 0.625rem;
+    line-height: 0.8125rem;
+    white-space: pre;
+  }
+
+  .callado[data-dos] .callado-texto {
+    --alto-del-texto: 7rem;
+  }
+
+  @container vista (min-width: 28rem) {
+    .callado,
+    .callado[data-dos] .callado-texto {
+      --alto-del-texto: 17.5rem;
+    }
+
+    .callado[data-dos] {
+      grid-template:
+        'lenguas lenguas' auto 'suyo de-c' minmax(0, 1fr) 'valores valores' auto / minmax(0, 1.1fr)
+        minmax(0, 1fr);
+    }
+  }
+}

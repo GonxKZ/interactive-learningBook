@@ -48,6 +48,12 @@ describe('los tramos que tapa cada hoja', () => {
     ]);
   });
 
+  it('un módulo al final va con lo de antes: no lleva una hoja que no tapa nada', () => {
+    const guion = '<script type="module" src="x"></script>';
+    expect(tramosDe(parrafo(100) + guion)).toEqual([{ html: parrafo(100) + guion, lineas: 10 }]);
+    expect(tramosDe(guion)).toEqual([{ html: guion, lineas: 0 }]);
+  });
+
   it('un programa ocupa sus líneas', () => {
     expect(tramosDe('<pre><code>a\nb\nc</code></pre>')[0]?.lineas).toBe(4);
   });

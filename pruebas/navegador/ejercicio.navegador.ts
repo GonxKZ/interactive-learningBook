@@ -50,6 +50,44 @@ test('levantar y bajar las solapas no mueve nada de la página, y lo tapado no s
   }
 });
 
+test('lo tapado no se lee ni se busca, tampoco si es texto suelto', async ({ page }) => {
+  await abrir(page);
+  /** Cada trozo de texto que hay bajo un papel, y si se ve. */
+  const tapados = () =>
+    page.locator('.ed-tramo').evaluateAll((tramos) =>
+      tramos.flatMap((tramo) => {
+        const paseo = document.createTreeWalker(tramo, NodeFilter.SHOW_TEXT);
+        const vistos: string[] = [];
+        for (let nodo = paseo.nextNode(); nodo !== null; nodo = paseo.nextNode()) {
+          const dentroDe = nodo.parentElement;
+          const cuenta = nodo.textContent?.trim() !== '' && dentroDe?.closest('script, style') === null;
+          if (cuenta && dentroDe !== null && getComputedStyle(dentroDe).visibility === 'visible') {
+            vistos.push(nodo.textContent?.trim() ?? '');
+          }
+        }
+        return vistos;
+      }),
+    );
+  expect(await tapados()).toEqual([]);
+  await page.evaluate(() => {
+    for (const una of document.querySelectorAll('details')) una.open = true;
+  });
+  expect(await tapados()).toContain('Falta una: la de la primera línea no es de ninguna llamada.');
+});
+
+test('con movimiento reducido todas las hojas de una solapa se quitan a la vez', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page);
+  const esperas = await page.evaluate(() => {
+    for (const una of document.querySelectorAll('details')) una.open = true;
+    return [...document.querySelectorAll('.ed-hoja, .ed-pliegue')].map(
+      (papel) => getComputedStyle(papel).transitionDelay,
+    );
+  });
+  expect(new Set(esperas)).toEqual(new Set(['0s']));
+  for (const hoja of await page.locator('.ed-hoja').all()) await expect(hoja).toBeHidden();
+});
+
 test('una solapa se levanta tocando el papel, y no solo la lengüeta', async ({ page }) => {
   await abrir(page);
   const solucion = page.locator('#ejercicio-cuenta-los-objetos [data-solucion]');

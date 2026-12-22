@@ -15,6 +15,10 @@ const { bloque: bloqueCualquiera } = fc.letrec<{ bloque: string; dentro: string 
     )
     .map(([etiqueta, partes]) => `<${etiqueta} title="a > '<b>'">${partes.join('')}</${etiqueta}>`),
 }));
+const sinSitio = fc.constantFrom(
+  '<style>p { color: red }</style>',
+  '<script type="module" src="x"></script>',
+);
 const texto = fc.array(bloqueCualquiera, { maxLength: 8 });
 
 describe('un texto cualquiera', () => {
@@ -33,4 +37,13 @@ describe('un texto cualquiera', () => {
       expect(bloquesDe(quedan).join('')).toBe(quedan);
     }
   });
+
+  test.prop([fc.array(fc.oneof(bloqueCualquiera, sinSitio), { maxLength: 8 })])(
+    'ninguna hoja tapa solo lo que no ocupa, si hay algo más que tapar',
+    (bloques) => {
+      const tramos = tramosDe(bloques.join(''));
+      expect(tramos.map(({ html }) => html).join('')).toBe(bloques.join(''));
+      if (tramos.length > 1) expect(tramos.map(({ lineas }) => lineas)).not.toContain(0);
+    },
+  );
 });

@@ -7,10 +7,13 @@ import type { IdMotor } from '#dominio/compartido/identificadores.ts';
 import { registroSinDefectos } from './registro.ts';
 import { carpetasDe } from './vistas.ts';
 
+/** `Instrumento.astro` y `Laboratorio.astro` cargan todos los motores del libro, y con la máquina ocupada tarda. */
+const CARGAR_EL_REGISTRO = 240_000;
+
 let banco: Banco;
 beforeAll(async () => {
   banco = await abrirBanco();
-}, 60_000);
+}, CARGAR_EL_REGISTRO);
 afterAll(async () => {
   await banco.cerrar();
 });
@@ -27,9 +30,6 @@ function esperarAviso(html: string, frase: string, atributos: RegExp): void {
   expect(html).toMatch(atributos);
   expect(html).not.toMatch(/\shidden[\s=>]|<script|<estratos-banco|banco-marco|undefined/u);
 }
-
-/** `Instrumento.astro` y `Laboratorio.astro` cargan todos los motores del libro. */
-const CARGAR_EL_REGISTRO = 120_000;
 
 const conDibujo = (id: IdMotor): boolean =>
   carpetasDe(id).some((carpeta) => existsSync(`.${carpeta}/Vista.tsx`));

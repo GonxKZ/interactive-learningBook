@@ -1,5 +1,6 @@
 /** Lo que cuenta la mesa `canal`: cómo se dice cada acción y cada cosa que ocurre en el cauce. */
 import type { Narracion } from '../../nucleo/motor.ts';
+import { numeroEscrito } from '../../../texto/numeros.ts';
 import type { CausaDeParada, Parada } from '../comun/riscv/maquina.ts';
 import type { AccionDeCanal, CausaDeBurbuja, EstadoDeCanal, Etapa, Origen, SucesoDeCanal } from './tipos.ts';
 
@@ -7,7 +8,7 @@ export const hexadecimal = (valor: number): string => `0x${(valor >>> 0).toStrin
 
 /** Un número con su palabra en singular o en plural: «1 ciclo», «3 ciclos». */
 export const contar = (cuantos: number, singular: string, plural: string): string =>
-  `${String(cuantos)} ${cuantos === 1 ? singular : plural}`;
+  `${numeroEscrito(cuantos)} ${cuantos === 1 ? singular : plural}`;
 
 export const SIGLA: Readonly<Record<Etapa, string>> = { if: 'IF', id: 'ID', ex: 'EX', mem: 'MEM', wb: 'WB' };
 

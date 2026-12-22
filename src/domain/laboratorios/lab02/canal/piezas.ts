@@ -1,6 +1,7 @@
 /** Las piezas de la mesa `canal`: qué es cada cosa que se puede señalar, cuánto vale y de quién depende. */
 import type { Cifra } from '../../../anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '../../nucleo/motor.ts';
+import { escritor } from '../../../texto/numeros.ts';
 import { bancosDe, claseDe, destinoDe } from '../comun/riscv/instrucciones.ts';
 import type { Registro } from '../comun/riscv/instrucciones.ts';
 import { aNumero } from '../comun/riscv/semantica.ts';
@@ -17,6 +18,8 @@ import type {
   Fila,
   InstruccionEnVuelo,
 } from './tipos.ts';
+
+const conDosDecimales = escritor({ maximumFractionDigits: 2 });
 
 export const PIEZAS = ['cauce', 'banco', 'memoria', 'burbujas', 'cuentas', 'salida'] as const;
 
@@ -478,7 +481,7 @@ function piezaDeCuentas({ ciclo, cuentas }: EstadoDeCanal): PiezaViva {
     valor:
       retiradas === 0
         ? `${contar(ciclo, 'ciclo', 'ciclos')}, ninguna instrucción terminada`
-        : `${contar(ciclo, 'ciclo', 'ciclos')} entre ${contar(retiradas, 'instrucción', 'instrucciones')}: ${(ciclo / retiradas).toLocaleString('es-ES', { maximumFractionDigits: 2 })} por instrucción`,
+        : `${contar(ciclo, 'ciclo', 'ciclos')} entre ${contar(retiradas, 'instrucción', 'instrucciones')}: ${conDosDecimales(ciclo / retiradas)} por instrucción`,
     explicacion: `En cada ciclo, por WB sale una instrucción o pasa un hueco. Los ciclos que faltan se explican con las burbujas.${anuladas === 0 ? '' : ' Un valor que llegó por un atajo se cuenta aunque la instrucción se tirase después.'}`,
     cifras: [
       cifra('Instrucciones terminadas', retiradas),

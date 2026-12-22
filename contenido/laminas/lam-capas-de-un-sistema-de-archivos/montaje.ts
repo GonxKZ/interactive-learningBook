@@ -6,7 +6,6 @@
  * pasos, y lo que lleva encima es la única luz.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
-import { despiezar } from '#dominio/montaje/despiece.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -47,7 +46,7 @@ export const PASOS: Readonly<Record<string, readonly EstadoDeLasCapas[]>> = {
 /* ---- La pila. Una unidad, un centímetro. Cada altura es la base de una capa ---- */
 
 const ANCHO = 17;
-const FONDO = 11;
+const FONDO = 7.6;
 const ALTURA = {
   aparato: 0,
   bloques: 1.8,
@@ -69,7 +68,7 @@ const bandeja = (pieza: IdPieza, y: number, rotulo: string, [ancho, fondo] = [AN
   en: [0, y, 0],
   mide: [ancho, 0.2, fondo],
   material: 'carton',
-  impresos: [{ texto: rotulo, en: [0, fondo / 2 - 0.55], cuerpo: 0.55 }],
+  impresos: [{ texto: rotulo, en: [0, fondo / 2 - 0.55], cuerpo: 0.65 }],
 });
 
 /** Una ficha de papel, con su nombre cerca del borde de atrás. */
@@ -88,7 +87,7 @@ function ficha(
     mide: [ancho, 0.25, fondo],
     material: 'papel',
     tono,
-    impresos: [{ texto: rotulo, en: [0, -fondo / 2 + 0.6], cuerpo: 0.5 }],
+    impresos: [{ texto: rotulo, en: [0, -fondo / 2 + 0.55], cuerpo: 0.6 }],
   };
 }
 
@@ -96,7 +95,7 @@ const CASILLA = { ancho: 1.15, paso: 1.35, cuantas: 8, abierta: 3 } as const;
 const casillaX = (i: number): number => (i - (CASILLA.cuantas - 1) / 2) * CASILLA.paso;
 
 /** En la tabla de funciones hay una fila por operación, y la de leer es la segunda. */
-const FILAS = { cuantas: 5, paso: 1.2, leer: 1, x: 5.2, primera: -1.9 } as const;
+const FILAS = { cuantas: 5, paso: 0.85, leer: 1, x: 5.2, primera: -1.75 } as const;
 
 const FIJOS: readonly Solido[] = [
   {
@@ -112,7 +111,7 @@ const FIJOS: readonly Solido[] = [
     pieza: 'aparato',
     forma: 'cilindro',
     en: [-2.5, 1, 0],
-    mide: [8.8, 0.2, 8.8],
+    mide: [6.8, 0.2, 6.8],
     material: 'aluminio',
     tono: 0.5,
   },
@@ -121,7 +120,7 @@ const FIJOS: readonly Solido[] = [
     pieza: 'aparato',
     forma: 'cilindro',
     en: [-2.5, 1.2, 0],
-    mide: [1.8, 0.2, 1.8],
+    mide: [1.5, 0.2, 1.5],
     material: 'aluminio',
     tono: -0.4,
   },
@@ -129,17 +128,17 @@ const FIJOS: readonly Solido[] = [
   bandeja('cache', ALTURA.cache, 'Caché de páginas'),
   bandeja('concretos', ALTURA.concretos, 'Sistemas de archivos'),
   bandeja('comun', ALTURA.comun, 'Capa común'),
-  bandeja('proceso', ALTURA.proceso, 'Un proceso', [13, 5]),
-  ficha('comun/abierto', 'Archivo abierto', [-5.6, ALTURA.fichas, -0.5], [4.6, 7.5]),
-  ficha('comun/entrada', 'Entrada', [-0.3, ALTURA.fichas, 1.9], [4.6, 2.7]),
-  ficha('comun/inodo', 'Inodo', [-0.3, ALTURA.fichas, -2.2], [4.6, 4.1]),
-  ficha('comun/tabla', 'Funciones', [FILAS.x, ALTURA.fichas, -0.5], [4.8, 7.5]),
+  bandeja('proceso', ALTURA.proceso, 'Un proceso', [13, 3.8]),
+  ficha('comun/abierto', 'Archivo abierto', [-5.6, ALTURA.fichas, -0.5], [4.6, 5.4]),
+  ficha('comun/entrada', 'Entrada', [-0.3, ALTURA.fichas, 0.95], [4.6, 2.5]),
+  ficha('comun/inodo', 'Inodo', [-0.3, ALTURA.fichas, -1.95], [4.6, 2.5]),
+  ficha('comun/tabla', 'Funciones', [FILAS.x, ALTURA.fichas, -0.5], [4.8, 5.4]),
   {
     id: 'filas-de-la-tabla',
     pieza: 'comun/tabla',
     forma: 'caja',
     en: [FILAS.x, ALTURA.fichas + 0.25, FILAS.primera],
-    mide: [4, 0.08, 0.95],
+    mide: [4, 0.08, 0.65],
     material: 'papel',
     tono: -0.2,
     copias: { cuantas: [1, 1, FILAS.cuantas], paso: [1, 1, FILAS.paso], menos: [0, 0, FILAS.leer] },
@@ -149,7 +148,7 @@ const FIJOS: readonly Solido[] = [
     pieza: 'comun/tabla',
     forma: 'caja',
     en: [FILAS.x, ALTURA.fichas + 0.25, FILAS.primera + FILAS.leer * FILAS.paso],
-    mide: [4, 0.2, 0.95],
+    mide: [4, 0.2, 0.65],
     material: 'papel',
     tono: 0.3,
     impresos: [{ texto: 'read', en: [0, 0], cuerpo: 0.5, letra: 'codigo' }],
@@ -158,20 +157,20 @@ const FIJOS: readonly Solido[] = [
     id: 'hilo-del-abierto',
     pieza: 'comun/abierto',
     forma: 'hilo',
-    en: [-4.2, ALTURA.fichas + 0.25, -2.2],
-    hasta: [-1.7, ALTURA.fichas + 0.25, -2.2],
+    en: [-4.1, ALTURA.fichas + 0.25, -1.5],
+    hasta: [-1.7, ALTURA.fichas + 0.25, -1.5],
     radio: 0.06,
-    arco: 0.6,
+    arco: 0.12,
     material: 'cobre',
   },
   {
     id: 'hilo-de-la-entrada',
     pieza: 'comun/entrada',
     forma: 'hilo',
-    en: [-0.3, ALTURA.fichas + 0.25, 1.4],
-    hasta: [-0.3, ALTURA.fichas + 0.25, -0.8],
+    en: [1.4, ALTURA.fichas + 0.25, 0.9],
+    hasta: [1.4, ALTURA.fichas + 0.25, -1.3],
     radio: 0.06,
-    arco: 0.6,
+    arco: 0.12,
     material: 'cobre',
   },
   {
@@ -203,7 +202,7 @@ const TARJETAS = [
 
 /* ---- La caché: doce páginas en dos filas ---- */
 
-const PAGINA = { columnas: 6, filas: 2, pasoX: 2.6, pasoZ: 4 } as const;
+const PAGINA = { columnas: 6, filas: 2, pasoX: 2.6, pasoZ: 2.8 } as const;
 /** Dónde cae el trozo de ext4 que se lee, y dónde tiene tmpfs los suyos, que no están en otra parte. */
 export const PAGINA_DE_EXT4 = 2;
 export const PAGINAS_DE_TMPFS: readonly number[] = [9, 10];
@@ -211,7 +210,7 @@ export const PAGINAS_DE_TMPFS: readonly number[] = [9, 10];
 const paginaEn = (i: number): V3 => [
   ((i % PAGINA.columnas) - (PAGINA.columnas - 1) / 2) * PAGINA.pasoX,
   ALTURA.paginas,
-  Math.floor(i / PAGINA.columnas) * PAGINA.pasoZ - 2.8,
+  Math.floor(i / PAGINA.columnas) * PAGINA.pasoZ - 1.95,
 ];
 
 function paginas({ enMemoria }: EstadoDeLasCapas): Solido {
@@ -223,7 +222,7 @@ function paginas({ enMemoria }: EstadoDeLasCapas): Solido {
     pieza: 'cache',
     forma: 'caja',
     en: paginaEn(0),
-    mide: [2.2, 0.15, 3.4],
+    mide: [2.2, 0.15, 2.4],
     material: 'papel',
     copias: {
       cuantas: [PAGINA.columnas, 1, PAGINA.filas],
@@ -236,7 +235,7 @@ function paginas({ enMemoria }: EstadoDeLasCapas): Solido {
 
 /* ---- El brazo del disco, que gira sobre una punta ---- */
 
-const BRAZO = { eje: [5.5, 1.35, 3.2], largo: 6.5, aparcado: -75, leyendo: -30 } as const;
+const BRAZO = { eje: [5.5, 1.35, 2.6], largo: 6.5, aparcado: -70, leyendo: -25 } as const;
 
 function brazo({ en }: EstadoDeLasCapas): Solido {
   const grados = en === 'aparato' ? BRAZO.leyendo : BRAZO.aparcado;
@@ -267,7 +266,7 @@ const PARADAS: Readonly<Record<IdPieza, V3>> = {
   cache: [paginaEn(PAGINA_DE_EXT4)[0], ALTURA.paginas + 0.15, paginaEn(PAGINA_DE_EXT4)[2]],
   bloques: [0, ALTURA.bloques + 0.2, 0],
   // Donde queda la punta del brazo cuando lee.
-  aparato: [-0.13, 1.5, -0.05],
+  aparato: [-0.39, 1.5, -0.15],
 };
 
 export const paradaDe = (pieza: IdPieza): V3 => PARADAS[pieza] ?? [0, ALTURA.descriptores + 0.3, 0];
@@ -283,25 +282,40 @@ const pedido = ({ en, conBytes }: EstadoDeLasCapas): Solido => ({
   minimo: 6,
 });
 
+/* ---- El despiece: una escalera ---- */
+
+/** Las capas de abajo arriba. La primera no se mueve, y las demás suben y se retiran para que se vea la de debajo. */
+const PELDANOS = ['aparato', 'bloques', 'cache', 'concretos', 'comun', 'proceso'] as const;
+const PELDANO = { sube: 4.2, atras: 3.2, ficha: 0.9 } as const;
+
+function apartar(solido: Solido): Solido {
+  const [capa = '', dentro] = (solido.pieza ?? '').split('/');
+  const puesto = PELDANOS.findIndex((una) => una === capa);
+  if (puesto <= 0) return solido;
+  return {
+    ...solido,
+    // Las fichas se despegan además de su bandeja.
+    aparte: [0, puesto * PELDANO.sube + (dentro === undefined ? 0 : PELDANO.ficha), -puesto * PELDANO.atras],
+    turno: 1 - puesto / (PELDANOS.length - 1),
+  };
+}
+
 export const montaje = (estado: EstadoDeLasCapas): Montaje => ({
   metros: 0.01,
-  pose: { mira: [0, 2, 0], distancia: 46, grados: -28, altura: 40 },
-  solidos: despiezar(
-    [
-      ...FIJOS,
-      brazo(estado),
-      paginas(estado),
-      ...TARJETAS.map(({ archivo, x }) =>
-        ficha(
-          `concretos/${archivo}`,
-          archivo,
-          [x, ALTURA.tarjetas, -0.5],
-          [4.8, 7.5],
-          archivo === estado.archivo ? 0.35 : -0.15,
-        ),
+  pose: { mira: [0, 4, -2], distancia: 52, grados: -24, altura: 38 },
+  solidos: [
+    ...FIJOS,
+    brazo(estado),
+    paginas(estado),
+    ...TARJETAS.map(({ archivo, x }) =>
+      ficha(
+        `concretos/${archivo}`,
+        archivo,
+        [x, ALTURA.tarjetas, -0.5],
+        [4.8, 5.4],
+        archivo === estado.archivo ? 0.35 : -0.15,
       ),
-      pedido(estado),
-    ],
-    { hueco: 2.4 },
-  ),
+    ),
+    pedido(estado),
+  ].map(apartar),
 });

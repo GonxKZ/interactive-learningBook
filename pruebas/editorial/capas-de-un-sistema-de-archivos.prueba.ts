@@ -102,8 +102,8 @@ describe('el montaje', () => {
     const [xPedido, , zPedido] = paradaDe('aparato');
     expect(x).toBeCloseTo(xPedido, 1);
     expect(z).toBeCloseTo(zPedido, 1);
-    // Aparcado, queda fuera del plato, que tiene 4,4 de radio.
+    // Aparcado, queda fuera del plato, que tiene 3,4 de radio.
     const [xFuera, zFuera] = punta(AL_LLAMAR);
-    expect(Math.hypot(xFuera + 2.5, zFuera)).toBeGreaterThan(4.4);
+    expect(Math.hypot(xFuera + 2.5, zFuera)).toBeGreaterThan(3.4);
   });
 });

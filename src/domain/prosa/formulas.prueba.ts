@@ -228,6 +228,9 @@ describe('frases de asistente', () => {
       ['Como su nombre indica, apunta.', 'Como su nombre indica'],
       ['¿Te has preguntado alguna vez por qué?', '¿Te has preguntado'],
       ['Hasta mi última actualización, no.', 'Hasta mi última actualización'],
+      ['Como modelo de lenguaje, no puedo ejecutarlo.', 'Como modelo de lenguaje'],
+      ['Como un modelo de lenguaje grande, mis datos acaban ahí.', 'Como un modelo de lenguaje grande'],
+      ['Como inteligencia artificial, no tengo opinión.', 'Como inteligencia artificial'],
       ['No dispongo de información sobre eso.', 'No dispongo de información'],
       ['No aparece en los resultados de búsqueda.', 'en los resultados de búsqueda'],
       ['Veamos un ejemplo.', 'Veamos'],
@@ -242,6 +245,7 @@ describe('frases de asistente', () => {
       'Si tienes un puntero, tienes una dirección.',
       'El nombre indica el tipo.',
       'Cuando nos veamos obligados a parar, para.',
+      'Como modelo de lenguaje, GPT-2 predice la palabra siguiente.',
     ]);
   });
 });

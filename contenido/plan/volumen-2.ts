@@ -2814,7 +2814,7 @@ const arenasPoolsYSlabs = planificar({
     {
       id: 'cinco-asignadores-una-secuencia',
       compromiso:
-        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y tiempo.',
+        'Comparar una arena, un pool, un slab, un buddy y unas listas segregadas sobre la misma secuencia de peticiones, por fragmentación interna, fragmentación externa y páginas ocupadas.',
     },
   ],
   prerrequisitos: ['asignador-por-dentro'],

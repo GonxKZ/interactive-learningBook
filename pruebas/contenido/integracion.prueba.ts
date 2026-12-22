@@ -3,8 +3,11 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { comprobarElLibro } from '../../integraciones/contenido.ts';
+
+// Cada prueba arranca un proceso que lee la biblioteca entera; en una máquina ocupada tarda.
+vi.setConfig({ testTimeout: 60_000 });
 
 const PROYECTO = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -28,4 +31,9 @@ test('con uno solo se detiene, y dice dónde está', async () => {
   const { bien, texto } = await comprobarElLibro(PROYECTO, libro);
   expect(bien).toBe(false);
   expect(texto).toContain('contenido/v1/cache.mdx\n  Tiene texto pero no figura en el plan');
+});
+
+test('el libro de verdad no tiene ningún hilo suelto', async () => {
+  const { bien, texto } = await comprobarElLibro(PROYECTO);
+  expect(bien, texto).toBe(true);
 });

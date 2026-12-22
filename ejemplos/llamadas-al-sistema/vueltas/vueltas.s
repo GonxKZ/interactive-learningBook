@@ -1,6 +1,7 @@
 # Cada función tiene una etiqueta en la instrucción que falla, para saber a dónde vuelve el procesador.
         .globl  dividir, i_dividir, dividir_coma, parar, i_parar, inventar, i_inventar
         .globl  dormir, i_dormir, leer, i_leer, escribir, i_escribir, pedir, i_pedir
+        .globl  vigilar, i_vigilar, leer_con_rbp, i_leer_con_rbp, esperar, i_esperar
 dividir:
         movl    %edi, %eax
         cltd
@@ -34,5 +35,24 @@ pedir:
 i_pedir:
         syscall
         movq    %rcx, %rax      # aquí deja syscall la dirección de vuelta
+        ret
+vigilar:
+        movq    %rdi, %rax
+        xorl    %ecx, %ecx
+        xorl    %edx, %edx
+i_vigilar:
+        monitor                 # existe, y es solo para el nivel 0
+        ret
+leer_con_rbp:
+        pushq   %rbp
+        movabsq $0x8000000000000000, %rbp
+i_leer_con_rbp:
+        movb    (%rbp), %al     # con rbp de base, la lectura cuenta como de la pila
+        popq    %rbp
+        ret
+esperar:
+        xorl    %eax, %eax      # read
+i_esperar:
+        syscall
         ret
         .section .note.GNU-stack, "", @progbits

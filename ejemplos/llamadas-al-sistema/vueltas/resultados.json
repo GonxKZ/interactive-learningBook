@@ -1,20 +1,20 @@
 {
   "id": "llamadas-al-sistema/vueltas",
-  "huella": "87d6f3fe39c933a733335762f442a558ecb2198be7d9a1ba248825a325ca988d",
+  "huella": "0cc63d67a16b96986314f7972d2404c5cc3fcedca673b679ae2390f460275d21",
   "huellas": {
     "manifiesto": "7191ee90f51c7868d570435a0b0fcbbc8525ec457c2e6660737cf9ac5f4b515a",
     "archivos": [
       {
         "nombre": "vueltas.c",
-        "huella": "20c22e239aa9ca094f30892717d0c472294f3d90d5c858c5815aa461788b47f2"
+        "huella": "8652f50d948b81cb4d59c9cf4dc3e2e3ab369db870f2f031b06852a1a1a1cdc3"
       },
       {
         "nombre": "vueltas.s",
-        "huella": "f09c61faf81d0cc704ce0dedba2448416d8c85cf6f7fb480e71e13a5268de240"
+        "huella": "c031bd627d5fdc7b046859eb070e84a151be56ce33c13a78677bdd0afb5e0aa6"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:36:35.884Z",
+  "ejecutado": "2026-12-22T06:46:58.641Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "gcc -std=gnu23 -Wall -O1 vueltas.c vueltas.s -o vueltas && ./vueltas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1 / 0: SIGFPE, código 1, vuelta a +0\nINT_MIN / -1: SIGFPE, código 1, vuelta a +0\n1.0 / 0.0: sigue, y da inf\nint3: SIGTRAP, código 128, vuelta a +1\nud2: SIGILL, código 2, vuelta a +0\nhlt: SIGSEGV, código 128, vuelta a +0\nleer la dirección 0: SIGSEGV, código 1, vuelta a +0, dirección 0\nescribir en el propio código: SIGSEGV, código 2, vuelta a +0, dirección que existe\nleer 0x8000000000000000: SIGSEGV, código 128, vuelta a +0\nescribir en una página nueva: sigue, excepciones: 1\nvolver a escribir en ella: sigue, excepciones: 0\nsyscall: sigue, vuelta a +2\n",
+      "salida": "1 / 0: SIGFPE, código 1, vuelta a +0\nINT_MIN / -1: SIGFPE, código 1, vuelta a +0\n1.0 / 0.0: sigue, y da inf\nint3: SIGTRAP, código 128, vuelta a +1\nud2: SIGILL, código 2, vuelta a +0\nhlt: SIGSEGV, código 128, vuelta a +0\nleer la dirección 0: SIGSEGV, código 1, vuelta a +0, dirección 0\nescribir en el propio código: SIGSEGV, código 2, vuelta a +0, dirección que existe\nleer 0x8000000000000000: SIGSEGV, código 128, vuelta a +0\nescribir en una página nueva: sigue, excepciones: 1\nvolver a escribir en ella: sigue, excepciones: 0\nsyscall: sigue, vuelta a +2\nmonitor: SIGILL, código 2, vuelta a +0\nleer 0x8000000000000000 con rbp: SIGBUS, código 128, vuelta a +0\nleer más allá del final de un archivo: SIGBUS, código 2, vuelta a +0, dirección que existe\nread interrumpido, sin SA_RESTART: SIGALRM, código 128, vuelta a +2\nread interrumpido, con SA_RESTART: SIGALRM, código 128, vuelta a +0\n",
       "errores": ""
     }
   ]

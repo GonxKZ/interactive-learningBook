@@ -6,6 +6,7 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/resource.h>
+#include <sys/time.h>
 #include <sys/wait.h>
 #include <ucontext.h>
 #include <unistd.h>
@@ -15,8 +16,12 @@ double dividir_coma(double a, double b);
 void parar(void), inventar(void), dormir(void), escribir(char *donde);
 char leer(const char *donde);
 unsigned long pedir(void);
+void vigilar(const void *donde);
+void leer_con_rbp(void);
+long esperar(int archivo, char *donde, long cuantos);
 // Las etiquetas de las instrucciones, para comparar direcciones.
 extern const char i_dividir[], i_parar[], i_inventar[], i_dormir[], i_leer[], i_escribir[], i_pedir[];
+extern const char i_vigilar[], i_leer_con_rbp[], i_esperar[];
 
 static const char *intento;
 static const char *instruccion;
@@ -28,11 +33,23 @@ static void contar(int senal, siginfo_t *datos, void *contexto) {
     printf("%s: SIG%s, código %d, vuelta a +%td", intento, sigabbrev_np(senal), datos->si_code,
            vuelta - instruccion);
     // Solo es una dirección si el fallo es de página.
-    if (senal == SIGSEGV && datos->si_code != SI_KERNEL)
+    if ((senal == SIGSEGV || senal == SIGBUS) && datos->si_code != SI_KERNEL)
         printf(", dirección %s", datos->si_addr == nullptr ? "0" : "que existe");
     puts("");
     fflush(stdout);
     _exit(0);
+}
+
+// Lee de una tubería en la que nadie escribe, con un reloj que salta mientras espera.
+static void leer_sin_nadie(const char *nombre) {
+    int tubo[2];
+    if (pipe(tubo) != 0) return;
+    intento = nombre;
+    instruccion = i_esperar;
+    struct itimerval plazo = {.it_value.tv_usec = 100000};
+    setitimer(ITIMER_REAL, &plazo, nullptr);
+    char letra;
+    esperar(tubo[0], &letra, 1);
 }
 
 static long excepciones(void) {
@@ -71,14 +88,33 @@ static void probar(int cual) {
     case 10:
         printf("syscall: sigue, vuelta a +%lu\n", pedir() - (unsigned long)i_pedir);
         break;
+    case 11: {
+        static char trozo[64];
+        intento = "monitor"; instruccion = i_vigilar; vigilar(trozo);
+        break;
+    }
+    case 12: intento = "leer 0x8000000000000000 con rbp"; instruccion = i_leer_con_rbp; leer_con_rbp(); break;
+    case 13: {
+        // Un archivo vacío puesto en la memoria: la página existe y no tiene de dónde salir.
+        char *vacio = mmap(nullptr, 4096, PROT_READ, MAP_SHARED, fileno(tmpfile()), 0);
+        intento = "leer más allá del final de un archivo"; instruccion = i_leer; leer(vacio);
+        break;
+    }
+    case 14: leer_sin_nadie("read interrumpido, sin SA_RESTART"); break;
+    case 15: {
+        struct sigaction plan = {.sa_sigaction = contar, .sa_flags = SA_SIGINFO | SA_RESTART};
+        sigaction(SIGALRM, &plan, nullptr);
+        leer_sin_nadie("read interrumpido, con SA_RESTART");
+        break;
+    }
     }
 }
 
 int main(void) {
     struct sigaction plan = {.sa_sigaction = contar, .sa_flags = SA_SIGINFO};
-    int senales[] = {SIGFPE, SIGTRAP, SIGILL, SIGSEGV};
-    for (int i = 0; i < 4; i++) sigaction(senales[i], &plan, nullptr);
-    for (int cual = 0; cual < 11; cual++) {
+    int senales[] = {SIGFPE, SIGTRAP, SIGILL, SIGSEGV, SIGBUS, SIGALRM};
+    for (int i = 0; i < 6; i++) sigaction(senales[i], &plan, nullptr);
+    for (int cual = 0; cual < 16; cual++) {
         if (fork() == 0) { // cada intento, en un proceso suyo
             probar(cual);
             exit(0);

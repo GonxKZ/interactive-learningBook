@@ -103,7 +103,10 @@ También vale `{ "carpeta": "<id>" }`. Una obra siempre se nombra por su origina
 - Una `errata` cambia letras. Una corrección de `contenido` cambia lo que se afirma y cita en `fuentes` las obras del catálogo que lo demuestran, después de haberlas abierto.
 - `debeDecir` sustituye el campo entero y manda sobre la ortografía, así que lleva sus tildes.
 - Si la corrección solo pone tildes, eñes o diéresis, va en la ortografía, que no admite otras marcas (`src/domain/hipergrafo/ortografia.ts`).
-- 158 aristas se escribieron juntando el arco y el límite del hito de origen con el mecanismo del de destino. No se corrigen aparte: se recomponen con los textos ya corregidos, y una fila sobre ellas es un error.
+- 158 aristas se escribieron juntando el arco y el límite del hito de origen con el mecanismo del de destino. Unen dos hitos que van seguidos por año en la lista de su tema, y eso no hace que uno salga del otro. 142 llevan aquí el tipo `related_topic`, y se lee «Van seguidos en la lista…». Las otras 16 sí cuentan una causa o una influencia: tienen su propia razón en `rationale`, sin corchetes, y citan la obra que lo dice.
+- `campo` también puede ser el `type` de una arista. Decir que dos vecinos de lista solo son vecinos no necesita obra. Cualquier otro cambio de tipo, sí.
+- `id` puede ser una lista cuando varios elementos dicen lo mismo y se corrigen por lo mismo.
+- Antes de escribir que un hito sale de otro, busca el de partida en **todas** las obras del de llegada, y copia en `motivo` la frase que lo cuenta. `pruebas/biblioteca/real.prueba.ts` falla si un vínculo de lista vuelve a contar una causa sin su razón y su obra.
 
 Cada corrección de contenido queda anotada en su elemento, y en las aristas que repiten su texto, para que la página pueda decir qué se ha corregido y por qué. La tabla está abierta: quien encuentre otro error añade su fila.
 

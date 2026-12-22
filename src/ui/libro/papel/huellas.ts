@@ -21,7 +21,7 @@ export function numerosDe(total: number): readonly number[] {
   const salto = saltoDe(total);
   // El último se escribe siempre; el redondo que tenga demasiado cerca le deja el sitio.
   const redondos = Array.from({ length: Math.ceil(total / salto) }, (_, lugar) => lugar * salto);
-  return [...redondos.filter((numero) => total - numero >= salto / 2), total];
+  return [...redondos.filter((numero) => total - numero > salto / 2), total];
 }
 
 export interface Huella {

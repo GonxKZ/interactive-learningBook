@@ -12,6 +12,7 @@ describe('los números impresos en la regla', () => {
 
   it('se espacian de forma que se puedan leer, y siempre están el primero y el último', () => {
     expect(numerosDe(24)).toEqual([0, 5, 10, 15, 20, 24]);
+    expect(numerosDe(15)).toEqual([0, 2, 4, 6, 8, 10, 12, 15]);
     expect(numerosDe(200)).toEqual([0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200]);
   });
 

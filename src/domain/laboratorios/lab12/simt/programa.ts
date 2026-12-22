@@ -3,8 +3,7 @@
  * carriles que se separan en cada salto.
  *
  * El sitio es el primero por el que pasan todos los caminos que salen del salto y llegan al final del
- * kernel; los que acaban en `return` no cuentan. Así salió en la RTX 4070 con los kernels de
- * `pruebas/lab12/simt`, donde se leyó la máscara de carriles activos en cada sentencia.
+ * kernel; los que acaban en `return` no cuentan, salvo que acaben así todos.
  */
 import type { Condicion, Lugar, Sentencia, Simple } from './lenguaje/arbol.ts';
 
@@ -149,28 +148,44 @@ export function destinosDe({ operacion, sigue }: Instruccion): readonly number[]
   return operacion.tipo === 'salto' ? [sigue, operacion.sino] : [sigue];
 }
 
+/** Las instrucciones desde las que se puede llegar al final del kernel sin pasar por un `return`. */
+function lasQueLlegan(programa: Programa): ReadonlySet<number> {
+  const llegan = new Set([programa.length]);
+  for (let antes = 0; antes !== llegan.size;) {
+    antes = llegan.size;
+    programa.forEach((instruccion, numero) => {
+      if (destinosDe(instruccion).some((destino) => llegan.has(destino))) llegan.add(numero);
+    });
+  }
+  return llegan;
+}
+
 /**
- * Para cada instrucción, por cuáles pasan sin remedio todos los caminos que van de ella al final del
- * kernel. `null` si no hay ninguno, porque todos acaban en `return` o dan vueltas para siempre.
+ * Para cada instrucción, por cuáles pasan sin remedio todos los caminos que salen de ella y llegan al
+ * final del kernel o, si no llega ninguno, todos los que acaban en `return`. `null` si da vueltas para
+ * siempre.
  */
 function pasosObligados(programa: Programa): readonly (ReadonlySet<number> | null)[] {
   const fin = programa.length;
-  const obligados: (ReadonlySet<number> | null)[] = programa.map(() => null);
+  const llegan = lasQueLlegan(programa);
+  const obligados: (ReadonlySet<number> | null)[] = programa.map(({ operacion }, numero) =>
+    operacion.tipo === 'volver' ? new Set([numero]) : null,
+  );
   obligados.push(new Set([fin]));
   for (let cambia = true; cambia;) {
     cambia = false;
-    for (let numero = fin - 1; numero >= 0; numero -= 1) {
-      const instruccion = programa[numero];
-      if (instruccion === undefined) continue;
-      const conocidos = destinosDe(instruccion).flatMap((destino) => obligados[destino] ?? []);
+    programa.forEach((instruccion, numero) => {
+      const conocidos = destinosDe(instruccion)
+        .filter((destino) => llegan.has(destino) || !llegan.has(numero))
+        .flatMap((destino) => obligados[destino] ?? []);
       const [primero, ...resto] = conocidos;
-      if (primero === undefined) continue;
+      if (primero === undefined) return;
       const comunes = [...primero].filter((paso) => resto.every((otros) => otros.has(paso)));
       const ahora = new Set([numero, ...comunes]);
-      if (ahora.size === obligados[numero]?.size) continue;
+      if (ahora.size === obligados[numero]?.size) return;
       obligados[numero] = ahora;
       cambia = true;
-    }
+    });
   }
   return obligados;
 }

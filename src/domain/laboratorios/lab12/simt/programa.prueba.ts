@@ -67,6 +67,17 @@ describe('las instrucciones de un kernel', () => {
     ]);
   });
 
+  it('dentro de una rama que acaba en `return`, los carriles se juntan antes de salir', () => {
+    expect(instrucciones('if (x) { if (x > 2) x = 1; x = 2; return; } x = 3;').slice(1)).toEqual([
+      '1 x → 2, no 6, cita 6',
+      '2 x > 2 → 3, no 4, cita 4',
+      '3 x = 1 → 4',
+      '4 x = 2 → 5',
+      '5 return; → 6',
+      '6 x = 3 → 7',
+    ]);
+  });
+
   it('no hay cita si ningún camino llega al final', () => {
     expect(instrucciones('for (;;) { if (x) return; }')).toEqual([
       '0 int x = a[0] → 1',

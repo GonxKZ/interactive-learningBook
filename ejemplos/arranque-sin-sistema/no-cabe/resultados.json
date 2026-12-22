@@ -1,0 +1,61 @@
+{
+  "id": "arranque-sin-sistema/no-cabe",
+  "huella": "051c2120ae4043c62d854812baf47293b7dffd47779af0539569c6ba723cf6d9",
+  "huellas": {
+    "manifiesto": "584ec05b0e8bb29dbc9652548f1692becf82a0281fb988193e0c31aa9455733b",
+    "archivos": [
+      {
+        "nombre": "caja.c",
+        "huella": "eb37f91a8eae8803f272e1047ba402bdc37022b3d7b0af7ed97a2c3222e63ccf"
+      },
+      {
+        "nombre": "caja.h",
+        "huella": "5ef40c25a1eb017a4dd7e7a8d0b8a702858015a07b2fb2205888a939e727357d"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "4870d147193106113f195205985df43bfc47a29690f9802f1c80b868f65c86be"
+      },
+      {
+        "nombre": "arranque.c",
+        "huella": "c95d7810775a02a6b22bebc4372dee592bfab84bfdfdfdf64aac27269e086782"
+      },
+      {
+        "nombre": "enlazado.ld",
+        "huella": "594658f83e8c90d658e0864ccd7b991de2d5f7fefe0963b2d03d5b640476ba03"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:35.514Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "enlazar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c main.c arranque.c -o programa.elf",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ld.lld: error: section '.bss' will not fit in region 'SRAM': overflowed by 248 bytes\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    },
+    {
+      "id": "con-16k",
+      "orden": "sed \"s/LENGTH = 8K/LENGTH = 16K/\" enlazado.ld > otro.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,otro.ld caja.c main.c arranque.c -o programa.elf && llvm-size programa.elf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n    254\t     32\t   8408\t   8694\t   21f6\tprograma.elf\n",
+      "errores": ""
+    },
+    {
+      "id": "con-pila",
+      "orden": "sed \"s,^  /DISCARD/.*,  .pila (NOLOAD) : { . = . + 1024; } > SRAM\\n&,\" enlazado.ld > con-pila.ld && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,con-pila.ld caja.c main.c arranque.c -o programa.elf",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ld.lld: error: section '.bss' will not fit in region 'SRAM': overflowed by 248 bytes\nld.lld: error: section '.pila' will not fit in region 'SRAM': overflowed by 1272 bytes\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n"
+    }
+  ]
+}

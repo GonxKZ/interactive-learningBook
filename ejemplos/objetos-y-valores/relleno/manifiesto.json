@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/relleno",
+  "titulo": "Dos partículas iguales con distinto relleno",
+  "archivos": ["relleno.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra relleno.c -o relleno && ./relleno",
+      "espera": {"clase": "exito", "salida": {"contiene": "b: 72 aa aa aa 07 00 00 00"}}
+    }
+  ],
+  "determinista": true
+}

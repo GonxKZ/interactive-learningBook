@@ -140,7 +140,9 @@ Con la alimentación cortada nadie refresca, y la DRAM se va descargando. Pero 6
 
 <Desarrolla tema="filas-y-columnas" />
 
-Un chip de 2 gigabits no puede tener un cable para cada una de sus celdas. Las pone en cuadrícula, y elige una como se elige una casilla en un tablero, por su fila y su columna. Con eso también se ahorran patillas, porque la dirección viaja en dos mitades por los mismos cables, primero la de la fila y después la de la columna <F id="drepper-2007-memory" en="§2.1.3, p. 7" />.
+El chip de la lámina tiene $2^{31}$ celdas, y cada celda cuelga de dos cables, su línea de palabra y su línea de bit. Con eso basta para encontrarla. Están puestas en cuadrícula, y una fila y una columna señalan un solo cruce, como en un tablero.
+
+Desde fuera se pide con números. Son quince bits para la fila y diez para la columna, y tampoco hay una patilla para cada uno. Entran por las mismas, primero los de la fila y después los de la columna <F id="drepper-2007-memory" en="§2.1.3, p. 7" />. Esa manera de preguntar en dos veces va a mandar en todo lo que sigue.
 
 En la cuadrícula, la línea de palabra es el cable de una fila. Recorre todas sus celdas y manda en todos sus transistores a la vez. Por eso no existe la orden de leer una celda. Solo se puede *abrir una fila*, y al abrirla todos sus condensadores reparten su carga, cada uno con su línea de bit. Al final de esas líneas esperan los amplificadores, uno por columna, y toda la hilera junta es el <Define id="bufer-de-fila">búfer de fila</Define>. En cuanto han decidido, la fila entera está allí, ampliada, y se puede pedir la columna que se quiera.
 
@@ -183,7 +185,7 @@ Mándale peticiones al banco y mira qué hace con cada una.
 
 Si recorres un array de principio a fin, abres una fila y aciertas en ella muchas veces seguidas. Si saltas al azar por toda la memoria, casi nunca encuentras abierta la tuya, porque el banco tiene decenas de miles y solo puede estarlo una.
 
-Lo que encuentres en su lugar depende del controlador. Puede dejar abierta la última fila, por si la siguiente petición es para ella, o cerrarla enseguida para que el banco esté listo. Ninguna de las dos apuestas gana siempre. También se cierran todas cuando toca refrescar. Quien salta al azar paga la segunda línea de la tabla o la tercera, y casi nunca la primera.
+Lo que encuentres en su lugar depende del controlador. Puede dejar abierta la última fila, por si la siguiente petición es para ella, o cerrarla enseguida para que el banco esté listo. Ninguna de las dos apuestas gana siempre. Y para refrescar una fila hay que cerrar antes la que esté abierta en su banco. Quien salta al azar paga la segunda línea de la tabla o la tercera, y casi nunca la primera.
 
 La fila que te estorba puede ser de otro programa. Dos programas que recorren cada uno su array, los dos con orden, se cierran la fila mutuamente si les ha tocado el mismo banco, y a los dos les va como si saltaran al azar <F id="kim-mutlu-2012-salp-dram" en="§1, p. 1" />.
 
@@ -276,7 +278,7 @@ Abrir una fila costaba 12,5 ns en una DDR3-1600 y 14,06 ns en la DDR4-2133 que v
   </Respuesta>
 </Predice>
 
-No es que nadie sepa hacerlo mejor. El tiempo se va sobre todo en mover la tensión de la línea de bit, que es larga y tiene mucha capacidad. Con líneas más cortas, la fila se abre antes, pero hacen falta más amplificadores, y un amplificador ocupa como muchas celdas. El que compra memoria pregunta cuántos gigas y a qué precio, y la industria ha diseñado para esa pregunta <F id="mutlu-2013-memory-scaling" en="§IV.C, p. 2" />.
+Y se sabe cómo bajarlo. La línea de bit de la lámina recoge 512 celdas y acaba en un amplificador. Córtala por la mitad y cada celda tendrá que mover la mitad de cable, así que la fila se abrirá antes. A cambio hacen falta el doble de amplificadores, y donde se ponen caben muchas celdas. Hay chips así, y cuestan más por gigabyte <F id="mutlu-2013-memory-scaling" en="§IV.C, p. 2" />. Quien compra memoria suele mirar cuántos gigas son y qué cuestan, y para eso se han diseñado los demás.
 
 ## Tarda lo mismo y da mucho más
 
@@ -308,7 +310,7 @@ El mismo hilo recibe nodos quince veces más deprisa, y los chips son los mismos
 
 Cuando la siguiente dirección depende de la respuesta anterior, solo puede haber una lectura en marcha. Con cuatro listas, el procesador pide el nodo de la segunda sin esperar al de la primera, y los bancos trabajan a la vez. Una lectura dura 116,5 ns y llega un nodo cada 31,1, así que por el camino van $116{,}5 / 31{,}1 \approx 3{,}7$, casi los cuatro. Esa división vale para cualquier cola en la que entra tanto como sale, y te servirá muchas veces. Lo que hay en marcha es lo que dura cada lectura partido por lo que pasa entre dos llegadas.
 
-Con treinta y dos, la misma cuenta da quince, y las listas son treinta y dos. Lo que falla es el 116,5, que es lo que dura una lectura cuando la memoria no tiene otra cosa que hacer. Empieza por lo que sí se sabe. Si llega un nodo cada 7,8 ns y las listas van por turno, cada una recibe el suyo cada $32 \cdot 7{,}8 \approx 250$ ns, más del doble que cuando iba sola. En algún sitio están haciendo cola, en los bancos, en el controlador o dentro del propio procesador, y con esta medida no se sabe en cuál. Cargar más la memoria todavía da más nodos por segundo, pero cada uno llega más tarde.
+Con treinta y dos, la misma cuenta da quince, y las listas son treinta y dos. Lo que falla es el 116,5, que es lo que dura una lectura cuando la memoria no tiene otra cosa que hacer. Empieza por lo que sí se sabe. Si llega un nodo cada 7,8 ns y las listas van por turno, cada una recibe el suyo cada $32 \cdot 7{,}8 \approx 250$ ns, más del doble que cuando iba sola. Están haciendo cola, y de una parte se sabe dónde. Cada núcleo de este procesador lleva la cuenta de 24 fallos de caché como mucho <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />, así que ocho de las 32 listas, por lo menos, esperan dentro a que les toque salir. Las demás harán la suya en el controlador o en los bancos, y con esta medida no se puede saber. Cargar más la memoria todavía da más nodos por segundo, pero cada uno llega más tarde.
 
 La última línea lee los mismos 512 MiB en orden, y llega una línea cada 1,9 ns. Ahí se junta todo lo que has visto en este capítulo. Las direcciones se saben de antemano y la <T id="prebusqueda">prebúsqueda</T> las pide antes de tiempo. Están seguidas, así que caen en filas ya abiertas. Y el controlador las ha repartido entre canales y bancos.
 
@@ -350,7 +352,7 @@ Haz la cuenta con el chip de 2 gigabits de antes. Cada banco tiene 32 768 fila
 
 Tanta prisa solo la necesitan las mil filas delicadas de la nota del corte de luz, que marcan el paso a millones que no lo son. Si a las demás les basta con un repaso cada 256 milisegundos, sobran tres de cada cuatro. Es más o menos lo que ahorraba RAIDR, un controlador que propuso el mismo grupo y que apunta qué filas tienen prisa <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />.
 
-Lo difícil es hacer esa lista. No sirve probar una fila una noche y darla por buena, porque lo que aguanta una celda depende también de lo que estén guardando sus vecinas, y eso lo decide el programa que las use mañana.
+Lo difícil es hacer esa lista. No sirve probar una fila una noche y darla por buena, porque lo que aguanta una celda depende también de lo que estén guardando sus vecinas <F id="mutlu-2013-memory-scaling" en="§IV.A, p. 2" />, y eso lo decide el programa que las use mañana.
 
 Que una celda dependa de sus vecinas es justo lo que faltaba para volver al principio.
 
@@ -358,7 +360,7 @@ Que una celda dependa de sus vecinas es justo lo que faltaba para volver al prin
 
 <Desarrolla tema="rowhammer" />
 
-Cuando una fila se abre, su línea de palabra sube a una tensión alta, y cuando se cierra, baja a cero. Muy cerca pasan las líneas de las filas de al lado, y cada subida y cada bajada les llega como un empujón. Con él, algunas celdas de esas filas pierden un poco más de carga de la que perderían solas. Los autores proponen tres explicaciones de cómo ocurre. La primera es que la línea vecina recibe algo de tensión sin que nadie se la dé y entreabre sus transistores un instante <F id="kim-mutlu-2014-rowhammer" en="§3, p. 3" />. Por un empujón no pasa nada, porque el refresco llega antes de que se note.
+Vuelve a la lámina de la celda y busca la otra línea de palabra, la que pasa muy cerca y no es suya. Es la de la fila de al lado. Cada vez que esa fila se abre, su línea salta de cero a una tensión alta, y al cerrarse vuelve a bajar. La nuestra tendría que quedarse quieta. Los autores creen que recibe una parte del salto y que entreabre un instante sus transistores, lo justo para que se escape algo de carga <F id="kim-mutlu-2014-rowhammer" en="§3, p. 3" />. Es la primera de tres explicaciones que dan, y avisan de que sin mirar el chip por dentro no pueden asegurar cuál es la buena. Por un salto no pasa nada, porque el refresco llega antes de que se note.
 
 ¿Cuántos hacen falta, y cuántos caben? Aquí hay un programa que golpea dos filas del mismo banco, con dos plazos de refresco.
 
@@ -383,11 +385,11 @@ Todas las reglas que separan a un programa de otro, de las que trata medio volum
 
 La más simple es refrescar más a menudo, para que no haya tiempo de dar tantos golpes, y es la que repartieron Apple, HP, Lenovo y otros en sus actualizaciones <F id="mutlu-kim-2020-rowhammer-retrospective" en="§III.B, p. 1559" />. Para eliminar todos los errores que vieron habría que bajar de 64 a 8,2 milisegundos, y entonces los módulos pasarían refrescándose entre el 11 y el 35 % del tiempo <F id="kim-mutlu-2014-rowhammer" en="§8.1, p. 10" />.
 
-Contar las aperturas de cada fila también funciona, y sale caro cuando hay millones de filas. Lo que propusieron en su lugar, PARA, no recuerda nada. Cada vez que se cierra una fila, el controlador tira una moneda muy trucada, y una de cada mil veces, por ejemplo, refresca de paso a una de las dos vecinas <F id="kim-mutlu-2014-rowhammer" en="§8.2, p. 11" />. Una fila que se abre poco casi nunca lo provoca. Una fila golpeada cien mil veces tira cien mil monedas.
+La otra idea es fijarse en quién golpea. Contar las aperturas de cada fila funciona, y sale caro cuando hay millones de filas. Pero no hace falta saber cuántas lleva. Basta con que la vecina se refresque una vez en algún momento de los cien mil golpes, y eso se puede dejar al azar. Los autores lo llaman PARA. Cada vez que el controlador cierra una fila, tiene una posibilidad entre mil, por ejemplo, de refrescar también una de las dos de al lado <F id="kim-mutlu-2014-rowhammer" en="§8.2, p. 11" />. Una fila que se cierra de vez en cuando casi nunca lo provoca. Una que se cierra cien mil veces ha comprado cien mil papeletas.
 
 <Ecuacion id="ec-para" />
 
-Con esos números, la probabilidad de que una vecina se quede sin refresco durante los cien mil golpes es de unas dos entre $10^{22}$. En sus pruebas, incluso con una moneda cinco veces menos trucada, el programa más perjudicado perdía un 0,745 % de velocidad.
+Con esos números, la probabilidad de que una vecina se quede sin refresco durante los cien mil golpes es de unas dos entre $10^{22}$. En sus pruebas, incluso con una probabilidad cinco veces mayor, el programa más perjudicado perdía un 0,745 % de velocidad.
 
 Seis años después, los mismos autores repasaban lo ocurrido desde entonces y advertían de que los chips más nuevos seguían siendo vulnerables <F id="mutlu-kim-2020-rowhammer-retrospective" en="§III, p. 1559" />. La causa no ha desaparecido, porque es la cercanía.
 

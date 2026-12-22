@@ -1,0 +1,29 @@
+{
+  "id": "medir-la-memoria/lo-que-se-escapa",
+  "huella": "110518a0894cc164a4f7b43dcf77726ccf99d76923f0e88c33d7bf616115739d",
+  "huellas": {
+    "manifiesto": "698884712dfcfcb6c1fa28eac14ec9c4cacb305221486bfcee94831b60870151",
+    "archivos": [
+      {
+        "nombre": "insiste.c",
+        "huella": "cfdcefa84f3908cecc67f71d7d2293067aff6fb4470fa1d69096fb4111d99443"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T06:44:58.424Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra insiste.c -o insiste && ./insiste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.0001 s,      286 lecturas de cada página: tocada   0 kB de 128\n1.0000 s,  2224322 lecturas de cada página: tocada 128 kB de 128\n",
+      "errores": ""
+    }
+  ]
+}

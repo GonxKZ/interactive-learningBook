@@ -1,16 +1,20 @@
 {
   "id": "medir-la-memoria/cuatro-copias",
-  "huella": "395121d655d0d6b35f53e9068566feb4d5ccf4f41f2a65f1de01572bd2f172e3",
+  "huella": "2d4e1e7d78abd0ae6d2bcb82e4ff5a85b2d48271902ae3d28916fa46f167cd0e",
   "huellas": {
-    "manifiesto": "b15a0d0852ece1d035586fc7a0db8a0f1a59437485d9968784e90aff770864c2",
+    "manifiesto": "308f8b7e614f33abc5af7a2a111e8e1ffeb5ad16c08c097d6039a00eecd366bc",
     "archivos": [
       {
         "nombre": "tabla.c",
-        "huella": "4c83cf2b293bbcbeceb194348e1195f40b9343e9f39080d09907da7f8bcf3b9b"
+        "huella": "270eca2e6892bac4702c4ecde6246a256f288efce9352a5b58b3c64ae7d02e6a"
+      },
+      {
+        "nombre": "grupo.sh",
+        "huella": "103b7bacf2d7be2c80217cc2c498abb1efa8d3028cf3f46409b5387455edf46b"
       }
     ]
   },
-  "ejecutado": "2026-12-22T04:24:17.688Z",
+  "ejecutado": "2026-12-22T06:45:02.946Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,18 +31,18 @@
     },
     {
       "id": "ejecutar",
-      "orden": "./tabla | head -5",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./tabla | head -5",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "    PID   RSS COMMAND\n      4 104468 tabla\n      6 102820 tabla\n      7 102820 tabla\n      8 102820 tabla\n",
+      "salida": "    PID   RSS COMMAND\n      4 104476 tabla\n      9 102824 tabla\n     10 102824 tabla\n     11 102824 tabla\n",
       "errores": ""
     },
     {
-      "id": "repetir",
-      "orden": "for i in $(seq 9); do ./tabla | tail -1; done | sort -n -k2 | sed -n 5p",
+      "id": "gastado",
+      "orden": "CUENTA=$(sh grupo.sh)/memory.current ./tabla | tail -1",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Hay 116 MiB menos disponibles que al empezar\n",
+      "salida": "Entre los cuatro gastan 100 MiB más que al empezar\n",
       "errores": ""
     }
   ]

@@ -374,7 +374,7 @@ Si cuenta todos los caminos del dibujo, también los imposibles, y ante una llam
 
 Si solo habla cuando está seguro, aproxima por defecto. Entonces lo que vale es el aviso, porque cada uno es un fallo de verdad. Su silencio no dice nada.
 
-Los avisos de Clang y de GCC mezclan las dos cosas. El de Clang avisa de más con las variables sueltas y no mira qué casillas de un array tienen valor, así que con `litros` calla. El manual de GCC lo reconoce del suyo, `-Wmaybe-uninitialized`. Avisa cuando no consigue demostrar que un camino malo no se recorre, y a la vez «se sabe que no avisa en muchas situaciones (falsos negativos)». Hasta trae un ejemplo, un `switch` que da valor a `x` cuando `y` es 1, 2 o 3. Si `y` siempre vale uno de los tres no hay ningún problema, dice, «pero GCC no lo sabe» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wmaybe-uninitialized`, pp. 130 y 131" />.
+Los avisos de Clang y de GCC mezclan las dos cosas. El de Clang avisa de más con las variables sueltas y no mira qué casillas de un array tienen valor, así que con `litros` calla. El manual de GCC reconoce en el suyo, `-Wmaybe-uninitialized`, las dos clases de error. De los fallos que se le escapan dice que «se sabe que no avisa en muchas situaciones (falsos negativos)». Y para los avisos de más trae un ejemplo que se parece a `abrigo`. Está bien, «pero GCC no lo sabe» <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, `-Wmaybe-uninitialized`, pp. 130 y 131" />.
 
 Ahora te toca a ti. Van a ser doce funciones pequeñas como `litros` y `abrigo`. Cada una se ha ejecutado con todas las entradas que admite, así que se sabe cuáles fallan.
 

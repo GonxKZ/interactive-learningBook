@@ -1,0 +1,254 @@
+/**
+ * El arranque del programa del capítulo, palabra a palabra.
+ *
+ * Una casilla es una palabra de cuatro bytes. Están las 65 que se graban en la flash y las 2048 de la SRAM, en filas
+ * de 32, que son 128 bytes. Una casilla con luz tiene lo que el programa espera encontrar en ella. El procesador son
+ * dos tiras de 32 casillas, una por bit, con el valor de cada registro. El sitio y el tamaño de cada cosa dentro del
+ * chip son ilustración.
+ */
+import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
+
+export interface EstadoDelArranque {
+  /** Cuántas de las dos primeras palabras ha leído ya el procesador. */
+  readonly leidas: 0 | 1 | 2;
+  /** Cuántas palabras de la caja ha copiado `arrancar`, de 8. */
+  readonly copiadas: number;
+  /** Cuántas ha puesto a cero, de 2. */
+  readonly borradas: number;
+}
+
+const CAJA = 8;
+const CEROS = 2;
+const PILA = 0x20002000;
+const ARRANCAR = 0x0800008c;
+
+/** De la corriente a `main`: una lectura, una palabra copiada o una palabra a cero en cada paso. */
+export const PASOS: readonly EstadoDelArranque[] = [
+  { leidas: 0, copiadas: 0, borradas: 0 },
+  { leidas: 1, copiadas: 0, borradas: 0 },
+  ...Array.from({ length: CAJA + 1 }, (_, copiadas) => ({ leidas: 2, copiadas, borradas: 0 }) as const),
+  ...Array.from({ length: CEROS }, (_, i) => ({ leidas: 2, copiadas: CAJA, borradas: i + 1 }) as const),
+];
+
+const COLUMNAS = 32;
+const FILAS_DE_SRAM = 64;
+const PASO = 1;
+const CASILLA: V3 = [0.84, 0.3, 0.84];
+const SUELO = 0.4;
+
+/** Dónde cae una palabra en una memoria que empieza en `origen`. */
+const donde = ([x, y, z]: V3, palabra: number): V3 => [
+  x + (palabra % COLUMNAS) * PASO,
+  y,
+  z + Math.floor(palabra / COLUMNAS) * PASO,
+];
+
+const FLASH: V3 = [-(COLUMNAS - 1) / 2, SUELO, -8];
+const SRAM: V3 = [-(COLUMNAS - 1) / 2, SUELO, 0];
+
+/** La última palabra de la SRAM. La pila empieza justo detrás. */
+const FIN_DE_LA_SRAM = donde(SRAM, COLUMNAS * FILAS_DE_SRAM - 1);
+
+const llenas = (cuantas: number, con: number): Uint8Array =>
+  Uint8Array.from({ length: cuantas }, (_, i) => (i < con ? 255 : 0));
+
+interface Trozo {
+  readonly id: string;
+  readonly pieza: string;
+  readonly desde: number;
+  readonly cuantas: number;
+  /** Cuántas tienen ya lo que el programa espera. */
+  readonly listas: number;
+  readonly sube: number;
+  readonly turno: number;
+  readonly tono?: number;
+}
+
+/** Unas palabras seguidas, partidas donde acaba cada fila. */
+function trozo(
+  origen: V3,
+  { id, pieza, desde, cuantas, listas, sube, turno, tono = 0 }: Trozo,
+): readonly Solido[] {
+  const solidos: Solido[] = [];
+  for (let hechas = 0; hechas < cuantas;) {
+    const primera = desde + hechas;
+    const enEstaFila = Math.min(cuantas - hechas, COLUMNAS - (primera % COLUMNAS));
+    const conLuz = Math.min(Math.max(listas - hechas, 0), enEstaFila);
+    solidos.push({
+      id: `${id}-${solidos.length}`,
+      pieza,
+      forma: 'caja',
+      en: donde(origen, primera),
+      mide: CASILLA,
+      material: 'papel',
+      tono,
+      aparte: [0, sube, 0],
+      turno,
+      copias: {
+        cuantas: [enEstaFila, 1, 1],
+        paso: [PASO, 1, 1],
+        luces: llenas(enEstaFila, conLuz),
+        edicion: conLuz,
+      },
+    });
+    hechas += enEstaFila;
+  }
+  return solidos;
+}
+
+/** Los trozos de la flash, con las palabras que ocupa cada uno en el programa del capítulo. */
+export const EN_LA_FLASH = [
+  { id: 'vectores', pieza: 'flash/vectores', desde: 0, cuantas: 2 },
+  { id: 'funciones', pieza: 'flash/funciones', desde: 2, cuantas: 33 },
+  { id: 'arrancar', pieza: 'flash/arrancar', desde: 35, cuantas: 22 },
+  { id: 'copia', pieza: 'flash/copia-de-la-caja', desde: 57, cuantas: CAJA },
+] as const;
+
+const FLASH_GRABADA: readonly Solido[] = EN_LA_FLASH.flatMap(({ cuantas, ...suyo }, i) =>
+  trozo(FLASH, {
+    ...suyo,
+    cuantas,
+    listas: cuantas,
+    sube: 3 + 1.6 * i,
+    turno: 0.25 + 0.1 * i,
+    tono: i % 2 === 0 ? 0 : -0.35,
+  }),
+);
+
+const BASES: readonly Solido[] = [
+  {
+    id: 'chip',
+    forma: 'caja',
+    en: [0, -0.6, 21],
+    mide: [40, 0.6, 72],
+    material: 'silicio',
+    tono: -0.3,
+  },
+  {
+    id: 'flash',
+    pieza: 'flash',
+    forma: 'caja',
+    en: [0, 0, -7],
+    mide: [COLUMNAS + 1, SUELO, 4],
+    material: 'carton',
+    impresos: [{ texto: 'Flash', en: [-14.4, 1.6], cuerpo: 0.7 }],
+  },
+  {
+    id: 'sram',
+    pieza: 'sram',
+    forma: 'caja',
+    en: [0, 0, (FILAS_DE_SRAM - 1) / 2 + 0.4],
+    mide: [COLUMNAS + 1, SUELO, FILAS_DE_SRAM + 1.8],
+    material: 'carton',
+    impresos: [{ texto: 'SRAM', en: [-14.4, 32.3], cuerpo: 0.7 }],
+  },
+  // Las 2038 palabras en las que no hay variables. Traen ruido y nadie las usa todavía.
+  {
+    id: 'sram-sin-usar',
+    pieza: 'sram',
+    forma: 'caja',
+    en: [SRAM[0], SRAM[1], SRAM[2]],
+    mide: [CASILLA[0], 0.08, CASILLA[2]],
+    material: 'papel',
+    tono: 0.4,
+    copias: {
+      cuantas: [COLUMNAS, 1, FILAS_DE_SRAM],
+      paso: [PASO, 1, PASO],
+    },
+  },
+];
+
+/** Una tira de 32 casillas, con el bit más alto a la izquierda. */
+function registro(id: string, pieza: string, valor: number, z: number, turno: number): Solido {
+  const luces = Uint8Array.from({ length: 32 }, (_, i) => (((valor >>> (31 - i)) & 1) === 1 ? 255 : 0));
+  return {
+    id,
+    pieza,
+    forma: 'caja',
+    en: [-9.3, 0.9, z],
+    mide: [0.5, 0.3, 1.1],
+    material: 'papel',
+    aparte: [0, 4, 0],
+    turno,
+    copias: { cuantas: [32, 1, 1], paso: [0.6, 1, 1], luces, edicion: valor },
+  };
+}
+
+const PROCESADOR: Solido = {
+  id: 'procesador',
+  pieza: 'procesador',
+  forma: 'caja',
+  en: [0, 0, -13],
+  mide: [24, 0.9, 5],
+  material: 'carton',
+  tono: -0.2,
+  impresos: [{ texto: 'Procesador', en: [-9.4, 2], cuerpo: 0.7 }],
+};
+
+/** Cada palabra de la caja, en la flash hasta que `arrancar` se la lleva a la SRAM. El original se queda. */
+const viajeras = (copiadas: number): readonly Solido[] =>
+  Array.from({ length: CAJA }, (_, i): Solido => {
+    const llegada = i < copiadas;
+    const [x, y, z] = llegada ? donde(SRAM, i) : donde(FLASH, 57 + i);
+    return {
+      id: `palabra-${i}`,
+      pieza: llegada ? 'sram/caja' : 'flash/copia-de-la-caja',
+      forma: 'caja',
+      en: [x, y + 0.3, z],
+      mide: [0.7, 0.25, 0.7],
+      material: 'dato',
+      luz: 1,
+    };
+  });
+
+export const montaje = ({ leidas, copiadas, borradas }: EstadoDelArranque): Montaje => ({
+  metros: 1e-4,
+  pose: { mira: [0, 0, 4], distancia: 62, grados: -24, altura: 40 },
+  solidos: [
+    ...BASES,
+    ...FLASH_GRABADA,
+    ...trozo(SRAM, {
+      id: 'caja',
+      pieza: 'sram/caja',
+      desde: 0,
+      cuantas: CAJA,
+      listas: copiadas,
+      sube: 3,
+      turno: 0.7,
+    }),
+    ...trozo(SRAM, {
+      id: 'ceros',
+      pieza: 'sram/ceros',
+      desde: CAJA,
+      cuantas: CEROS,
+      listas: borradas,
+      sube: 4.6,
+      turno: 0.8,
+      tono: -0.35,
+    }),
+    ...trozo(SRAM, {
+      id: 'pila',
+      pieza: 'sram/pila',
+      desde: COLUMNAS * FILAS_DE_SRAM - 2,
+      cuantas: 2,
+      listas: 0,
+      sube: 3,
+      turno: 0.9,
+    }),
+    ...viajeras(copiadas),
+    PROCESADOR,
+    registro('puntero-de-pila', 'procesador/puntero-de-pila', leidas > 0 ? PILA : 0, -13.6, 0),
+    registro('contador', 'procesador/contador-de-programa', leidas > 1 ? ARRANCAR : 0, -12, 0.1),
+    {
+      id: 'hilo-de-la-pila',
+      pieza: 'procesador/puntero-de-pila',
+      forma: 'hilo',
+      en: [-16, 1, -13.6],
+      hasta: FIN_DE_LA_SRAM,
+      radio: 0.08,
+      arco: 6,
+      material: 'papel',
+      luz: leidas > 0 ? 1 : 0,
+    },
+  ],
+});

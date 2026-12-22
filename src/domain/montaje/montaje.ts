@@ -101,18 +101,37 @@ export interface Copias {
   readonly menos?: V3;
 }
 
+export interface Pliegue {
+  /** Dos puntos distintos de la recta. Mirando de uno a otro, gira lo que queda a la izquierda. */
+  readonly de: readonly [x: number, z: number];
+  readonly a: readonly [x: number, z: number];
+  /** De −180 a 180. Con más, el papel atravesaría la mesa. */
+  readonly grados: number;
+  /**
+   * Lo que ocupa el doblez en el plano, en grosores del papel; 5 si no se dice. Al enrollar una hoja sobre sí misma, el
+   * doblez de dentro tiene que ser más estrecho que el de fuera: en una carta en tres, 5 el primero y 2,5 el segundo.
+   */
+  readonly ancho?: number;
+}
+
 /** Un recorte de papel en su plano (x, z), con sus pliegues. */
 export interface Hoja {
   /** Contorno cerrado, en el sentido de las agujas del reloj. */
   readonly contorno: readonly (readonly [x: number, z: number])[];
+  /** Ventanas. No pueden tocarse entre ellas ni llegar al borde: dos con un lado común se escriben como una sola. */
   readonly huecos?: readonly (readonly (readonly [x: number, z: number])[])[];
-  /** Por cada recta, cuántos grados gira lo que queda a su izquierda. Se doblan por orden. */
-  readonly pliegues?: readonly {
-    readonly de: readonly [x: number, z: number];
-    readonly a: readonly [x: number, z: number];
-    readonly grados: number;
-  }[];
-  /** Se doblan con la hoja. En coordenadas de la hoja. */
+  /**
+   * Se escriben desde el paño que se queda en la mesa hacia fuera: cada uno levanta lo que tiene a su izquierda con los
+   * pliegues que ya haya allí. Al revés, el papel se estira.
+   *
+   * Un pliegue es una recta entera, aunque se dé con dos puntos, y ocupa una franja de `ancho`. Donde dos franjas se
+   * pisan el papel también se estira. Por eso en una caja se quita de cada esquina de la base un cuadradito de medio
+   * `ancho` por cada lado, tanto de la base como de las paredes.
+   *
+   * `defectosDeHoja` dice si una hoja incumple algo de esto, y dónde.
+   */
+  readonly pliegues?: readonly Pliegue[];
+  /** Cada texto va entero con el paño en el que cae su centro, así que no puede cruzar un pliegue. */
   readonly impresos?: readonly Impreso[];
 }
 

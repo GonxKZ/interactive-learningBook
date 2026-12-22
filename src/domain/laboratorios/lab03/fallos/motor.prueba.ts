@@ -578,7 +578,7 @@ describe('lo que se dice va con lo que se ve al lado', () => {
     const [alEmpezar, ...resto] = dichos;
     expect(alEmpezar).toContain('la tabla de páginas no le deja escribir ahí');
     expect(resto.at(-1)).toContain('La tabla de páginas ya está arreglada');
-    expect(dichos.filter((dicho) => /no tiene permiso/u.test(dicho))).toEqual([]);
+    expect(dichos.filter((dicho) => dicho.includes('no tiene permiso'))).toEqual([]);
     expect(resto.at(-1)).not.toMatch(/no dice dónde está|no le deja/u);
   });
 

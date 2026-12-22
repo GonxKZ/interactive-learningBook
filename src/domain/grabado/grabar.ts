@@ -30,6 +30,7 @@ import {
   sinGirar,
   unidad,
 } from './geometria.ts';
+import { colorDeLetraEnCss, LINEA_BASE, tamanoDeLetra, TINTE_DE_LA_LUZ } from './letra.ts';
 import { capas } from './orden.ts';
 import type { Trozo } from './orden.ts';
 import {
@@ -354,11 +355,15 @@ const enTexto = (texto: string): string =>
     (letra) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[letra] ?? letra,
   );
 
-/** Letra impresa en una superficie, con la inclinación que toma ahí. La de una cara que no se ve no se imprime. */
+/**
+ * Letra impresa en una superficie, con la inclinación que toma ahí. La de una cara que no se ve no se imprime. En una
+ * pieza encendida cambia de color para que se lea; la blanca no, que va sobre el hueco que ella misma deja.
+ */
 function letrero(
   c: Camara,
   { impreso, centro, derecha, abajo, normal }: Letra,
   ventanas: readonly (readonly Punto[])[] | null,
+  luz: number,
 ): string {
   if (punto(normal, mas(c.ojo, centro, -1)) <= 0) return '';
   const [o, x, z] = [
@@ -369,7 +374,12 @@ function letrero(
   if (ventanas !== null && !ventanas.some((ventana) => estaDentro(ventana, o))) return '';
   const m = [x[0] - o[0], x[1] - o[1], z[0] - o[0], z[1] - o[1]].map((n) => Math.round(n * 1e4) / 1e4);
   if (Math.hypot(m[0] ?? 0, m[1] ?? 0) * 100 < 3) return '';
-  return `<text class="${impreso.tinta === undefined ? 'i' : `i ${impreso.tinta}`}" transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${100 * DECIMAS}" dy="${34 * DECIMAS}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
+  const clases = ['i', impreso.letra === 'codigo' ? 'codigo' : '', impreso.tinta ?? '']
+    .filter(Boolean)
+    .join(' ');
+  const color =
+    (impreso.tinta ?? 'tinta') === 'tinta' && luz > 0 ? ` style="fill:${colorDeLetraEnCss(luz)}"` : '';
+  return `<text class="${clases}"${color} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${decima(LINEA_BASE * 100)}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
 }
 
 export interface OpcionesDeEstampa {
@@ -412,7 +422,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
     const planas = new Map<number, string[]>();
     const manojos: Manojos = new Map();
     const tenir = (d: string, cuanto: number): void => {
-      const nivel = Math.round(cuanto * 10) / 10;
+      const nivel = Math.round(cuanto * 100) / 100;
       if (nivel > 0 && d !== '') juntar(planas, nivel, d);
     };
     const pluma = (corto: number): number => Math.max(2, decima(aristaPara(corto)));
@@ -460,7 +470,8 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
         const corto = Math.min(caja[2] - caja[0], caja[3] - caja[1]);
         if (ventanas === null) repasar(cerrado(costado), corto);
         for (const queda of asoma(lleno)) tenir(cerrado(queda), 0.9);
-        if (redondo.esfera) for (const silueta of siluetas) tenir(cerrado(silueta), luzPropia);
+        if (redondo.esfera)
+          for (const silueta of siluetas) tenir(cerrado(silueta), luzPropia * TINTE_DE_LA_LUZ);
       }
       const colmado = redondo !== undefined && redondo.lleno > 0.01;
       for (const { cara, entera, contornos: suyos } of visibles) {
@@ -474,7 +485,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
           for (const lado of lados) for (const d of enVentanas(ventanas, lado)) repasar(d, corto);
         }
         for (const queda of suyos)
-          tenir(cerrado(queda), redondo === undefined ? luzPropia : colmado ? 0.9 : 0);
+          tenir(cerrado(queda), redondo === undefined ? luzPropia * TINTE_DE_LA_LUZ : colmado ? 0.9 : 0);
         if (colmado) continue;
         // Las paredes de un vaso son redondas, aunque aquí vayan en trozos planos.
         const enAnillos = solido.forma === 'vaso' && cara.bordes !== undefined;
@@ -494,7 +505,7 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
           enAnillos,
         );
       }
-      letras.push(...cuerpo.letras.map((letra) => letrero(c, letra, ventanas)));
+      letras.push(...cuerpo.letras.map((letra) => letrero(c, letra, ventanas, luzPropia)));
     }
     for (const d of [...aristas.values(), ...manojos.values()]) trazos += d.length;
     return [

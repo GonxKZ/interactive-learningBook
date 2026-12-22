@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Montaje, Pose, Solido, V3 } from '../montaje/montaje.ts';
+import type { Impreso, Montaje, Pose, Solido, V3 } from '../montaje/montaje.ts';
 import { area, camaraDeEstampa, desdeElOjo, estaDentro, proyectar } from './geometria.ts';
 import type { Punto } from './geometria.ts';
 import { vistaDe } from './_pruebas/mirar.ts';
 import { grabar } from './grabar.ts';
+import { colorDeLetraEnCss, LINEA_BASE, tamanoDeLetra } from './letra.ts';
 import { TINTAS, tonoDeLuz, tonoFinal } from './rayado.ts';
 
 /** Igual, salvo el redondeo. */
@@ -334,10 +335,10 @@ describe('lo que lleva dato', () => {
 
   it('se tiñe de acento tanto como dice su luz, y sin luz no se tiñe', () => {
     expect(tintes(estampar([caja('a', [0, 0, 0], [5, 5, 5], { luz: 0.5 })]).svg)).toEqual([
-      'fill-opacity="0.5"',
+      'fill-opacity="0.46"',
     ]);
     expect(tintes(estampar([caja('a', [0, 0, 0], [5, 5, 5], { material: 'dato' })]).svg)).toEqual([
-      'fill-opacity="1"',
+      'fill-opacity="0.92"',
     ]);
     expect(tintes(estampar([caja('a', [0, 0, 0], [5, 5, 5])]).svg)).toEqual([]);
   });
@@ -388,6 +389,30 @@ describe('lo redondo', () => {
 });
 
 describe('la letra impresa', () => {
+  const letrero = (suyo: Partial<Impreso>, luz = 0): string =>
+    /<text ([^>]*) transform/u.exec(
+      estampar([
+        caja('chip', [0, 0, 0], [20, 1, 20], {
+          luz,
+          impresos: [{ texto: 'Fila', en: [0, 0], cuerpo: 3, ...suyo }],
+        }),
+      ]).svg,
+    )?.[1] ?? '';
+
+  it('es de interfaz si no se pide la de código', () => {
+    expect(letrero({})).toBe('class="i"');
+    expect(letrero({ letra: 'interfaz' })).toBe('class="i"');
+    expect(letrero({ letra: 'codigo', tinta: 'acento' })).toBe('class="i codigo acento"');
+  });
+
+  it('en una pieza encendida cambia de color, salvo la blanca y la de acento', () => {
+    const color = `style="fill:${colorDeLetraEnCss(0.6)}"`;
+    expect(letrero({}, 0.6)).toBe(`class="i" ${color}`);
+    expect(letrero({ tinta: 'tinta' }, 0.6)).toBe(`class="i tinta" ${color}`);
+    expect(letrero({ tinta: 'claro' }, 0.6)).toBe('class="i claro"');
+    expect(letrero({ tinta: 'acento' }, 0.6)).toBe('class="i acento"');
+  });
+
   const con = (texto: string, cuerpo: number): string =>
     estampar([
       caja('chip', [0, 0, 0], [20, 1, 20], { impresos: [{ texto, en: [0, 0], cuerpo, tinta: 'claro' }] }),
@@ -397,6 +422,7 @@ describe('la letra impresa', () => {
     const svg = con('A<B & C>D', 3);
     expect(svg).toContain('>A&lt;B &amp; C&gt;D</text>');
     expect(svg).toContain('class="i claro"');
+    expect(svg).toContain(`font-size="${String(tamanoDeLetra(1000))}" dy="${String(LINEA_BASE * 1000)}"`);
     const [a = 0, b = 0, c = 0, d = 0, x = 0, y = 0] =
       /matrix\(([^)]+)\)/u.exec(svg)?.[1]?.split(' ').map(Number) ?? [];
     const camara = camaraDeEstampa(pose, ANCHO, ALTO);

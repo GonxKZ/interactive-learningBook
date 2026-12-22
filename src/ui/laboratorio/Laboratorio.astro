@@ -5,6 +5,7 @@
  */
 import { buscarEscena } from '#aplicacion/laboratorio/registro.ts';
 import { esIdLaboratorio } from '#dominio/compartido/identificadores.ts';
+import EnObras from '#ui/texto/EnObras.astro';
 import Mesa from './Mesa.astro';
 import { registroSinDefectos } from './registro.ts';
 
@@ -21,5 +22,9 @@ if (encontrada !== null && 'error' in encontrada) throw new Error(encontrada.err
 {encontrada !== null && 'mesa' in encontrada ? (
   <Mesa mesa={encontrada.mesa} escena={encontrada.escena} />
 ) : (
-  <figure data-laboratorio={id} data-escena={escena} />
+  <EnObras
+    frase="Aquí irá un laboratorio que todavía se está construyendo."
+    data-laboratorio={id}
+    data-escena={escena}
+  />
 )}

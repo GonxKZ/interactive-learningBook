@@ -31,10 +31,12 @@ import RayosX from '#ui/evidencia/RayosX.astro';
 import Salida from '#ui/evidencia/Salida.astro';
 import Instrumento from '#ui/laboratorio/Instrumento.astro';
 import Laboratorio from '#ui/laboratorio/Laboratorio.astro';
+import CajaDeParticulas from '#ui/particulas/CajaDeParticulas.astro';
 
 export const componentes = {
   Bytes,
   C,
+  CajaDeParticulas,
   Codigo,
   Comparativa,
   Cronologia,

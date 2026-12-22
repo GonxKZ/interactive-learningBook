@@ -172,7 +172,17 @@ function arco({ pieza, rotulo }: (typeof PROGRAMAS)[number], lugar: number): rea
       en: [x, 3, 2.4],
       mide: [2, 0.35, 5.8],
       tono: 0.2,
-      impresos: [{ texto: rotulo, en: [0, 0], cuerpo: 0.55 }],
+    },
+    // El nombre va a lo largo del dintel, como en el lomo de un libro. De través no cabe.
+    {
+      ...comun,
+      id: `${pieza}-nombre`,
+      forma: 'caja',
+      en: [x, 3.35, 2.4],
+      giro: [0, 90, 0],
+      mide: [5.4, 0.06, 1.4],
+      material: 'papel',
+      impresos: [{ texto: rotulo, en: [0, 0], cuerpo: 0.8 }],
     },
   ];
 }

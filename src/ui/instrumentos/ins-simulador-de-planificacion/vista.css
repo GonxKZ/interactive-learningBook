@@ -1,0 +1,408 @@
+@import '../linea-de-tiempo/tiempo.css';
+
+@layer componentes {
+  /*
+   * Cada trabajo es una tira de papel, tan larga como lo que le queda por correr y a la misma escala que el tiempo. Al
+   * correr, ese papel se desenrolla en la línea del procesador.
+   */
+  .pla {
+    --alto-de-ficha: 1.625rem;
+    --alto-de-carril: 1.5rem;
+    /* Lo que ocupa la línea del procesador, que se queda arriba. */
+    --cabecera: calc(2.125rem + var(--alto-de-tira));
+    gap: var(--e2);
+    font-size: var(--cuerpo-rotulo);
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pla p {
+    margin: 0;
+  }
+
+  .pla i {
+    font-style: normal;
+  }
+
+  .pla b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pla-titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--e1);
+    min-inline-size: 0;
+    white-space: nowrap;
+  }
+
+  .pla-titulo > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--tinta-secundaria);
+  }
+
+  /* — La tinta de cada uno ————————————————————————————————————————————————— */
+
+  /* La letra dice quién es. La tinta solo ayuda a seguirlo con la vista. */
+  .pla [data-tinte] {
+    --suya: color-mix(in oklab, var(--acento) var(--carga), var(--papel-elevado));
+    --sobre-la-suya: var(--tinta);
+  }
+
+  .pla [data-tinte='0'] {
+    --carga: 100%;
+    --sobre-la-suya: var(--sobre-acento);
+  }
+
+  .pla [data-tinte='1'] {
+    --carga: 40%;
+  }
+
+  .pla [data-tinte='2'] {
+    --carga: 14%;
+  }
+
+  .pla [data-tinte='3'] {
+    --carga: 88%;
+    --sobre-la-suya: var(--sobre-acento);
+  }
+
+  .pla [data-tinte='4'] {
+    --carga: 28%;
+  }
+
+  .pla [data-tinte='5'] {
+    --carga: 5%;
+  }
+
+  /* — Las fichas ——————————————————————————————————————————————————————————— */
+
+  .pla-ficha {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    block-size: var(--alto-de-ficha);
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--suya);
+    box-shadow: 0 1px 2px var(--sombra-leve, transparent);
+    color: var(--sobre-la-suya);
+    line-height: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .pla-ficha > span {
+    font-size: 0.625rem;
+    line-height: 0.625rem;
+  }
+
+  /* Por donde ya se ha cortado, el papel queda dentado. */
+  .pla-ficha[data-empezado]:not([data-situacion='acabado']) {
+    border-inline-start-style: dashed;
+  }
+
+  /* Las que cambian de sitio no van en línea recta: su letra sale volando y la ficha asoma cuando llega. */
+  .pla-ficha[data-viaja] {
+    translate: none !important;
+    opacity: clamp(0, (var(--parte) - var(--asoma)) * 12 + var(--quieto), 1);
+  }
+
+  /* — La cola ————————————————————————————————————————————————————————————— */
+
+  .pla-cola {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .pla-estante {
+    display: flex;
+    align-items: end;
+    gap: 3px;
+    min-inline-size: 0;
+    block-size: calc(var(--alto-de-ficha) + 3px);
+    border-block-end: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .pla-estante > .pla-ficha {
+    /* Tan larga como lo que le queda, a la escala del tiempo. Si no caben todas, encogen a la vez. */
+    flex: 0 1 calc(var(--peso) * var(--ms));
+    min-inline-size: 1.75rem;
+    /* Por dónde se cortará, con una muesca arriba y otra abajo: de lado a lado cruzaría lo que pone. */
+    --muesca: linear-gradient(90deg, transparent calc(100% - 1px), var(--sobre-la-suya) 0);
+    background:
+      var(--muesca) 0 0 / calc(var(--corte) * 100%) 3px repeat-x,
+      var(--muesca) 0 100% / calc(var(--corte) * 100%) 3px repeat-x,
+      var(--suya);
+  }
+
+  .pla-nivel {
+    align-self: center;
+    flex: none;
+    inline-size: 0.75rem;
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* A quién le toca: la punta asoma por debajo del estante, hacia el procesador. */
+  .pla-toca {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: calc(50% - 0.375rem);
+    inline-size: 0.75rem;
+    block-size: 0.625rem;
+    overflow: visible;
+    opacity: var(--quieto);
+    pointer-events: none;
+  }
+
+  .pla-toca path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.75;
+  }
+
+  /* — El papel del tiempo —————————————————————————————————————————————————— */
+
+  .pla-procesador {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    background: var(--papel-elevado);
+    outline-offset: -2px;
+  }
+
+  .pla-procesador > .pla-titulo {
+    margin-block-end: 2px;
+    position: sticky;
+    inset-inline-start: 0;
+    justify-self: start;
+    max-inline-size: 100cqi;
+  }
+
+  .tiempo-tira[data-pisos] {
+    --alto-de-tira: 2.25rem;
+    background: repeating-linear-gradient(
+      transparent 0 calc(0.75rem - 1px),
+      var(--linea) calc(0.75rem - 1px) 0.75rem
+    );
+  }
+
+  .pla-cambio,
+  .pla-rato,
+  .pla-llegada,
+  .pla-impulso {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: calc(var(--desde) * var(--ms));
+    inline-size: calc(var(--dura) * var(--ms));
+  }
+
+  /* Cada cola, a su altura: la de arriba, arriba. */
+  .tiempo-tira[data-pisos] .tiempo-trozo[data-clase='corre'] > .tiempo-bloque {
+    inset-block: calc((2 - var(--nivel)) * 0.75rem) auto;
+    block-size: 0.75rem;
+  }
+
+  .tiempo-tira[data-pisos] .tiempo-trozo[data-clase='corre'] > b {
+    align-self: start;
+    margin-block-start: calc((2 - var(--nivel)) * 0.75rem);
+  }
+
+  .tiempo-trozo[data-clase='retiene'] > .tiempo-bloque {
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, var(--papel-hundido) 1px 5px);
+  }
+
+  .tiempo-trozo[data-clase='retiene'] > b {
+    justify-self: center;
+    padding-inline: 3px;
+    background: var(--papel-hundido);
+    color: var(--tinta);
+  }
+
+  .tiempo-trozo[data-clase='parado'] > .tiempo-bloque {
+    border-style: dashed;
+    background: none;
+  }
+
+  .pla-cambio {
+    inset-block: 0;
+    background: var(--tinta);
+  }
+
+  .pla-procesador > :is(.tiempo-ahora, .pla-impulso) {
+    inset-block-start: 1.125rem;
+  }
+
+  /* — Un carril por trabajo ————————————————————————————————————————————————— */
+
+  .pla-carriles {
+    position: relative;
+    z-index: 0;
+  }
+
+  .pla-fila {
+    position: relative;
+  }
+
+  .pla-carril {
+    position: relative;
+    display: block;
+    block-size: var(--alto-de-carril);
+    border-block-start: var(--trazo) solid var(--linea);
+    outline-offset: -2px;
+  }
+
+  .pla-carril > .tiempo-tira {
+    --alto-de-tira: 100%;
+  }
+
+  .pla-cuenta {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    float: inline-start;
+    inline-size: var(--cuenta);
+    block-size: 100%;
+    padding-inline-end: var(--e1);
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+  }
+
+  .pla-cuenta > b {
+    color: var(--tinta);
+  }
+
+  .pla-carril[data-acabado] > .pla-cuenta {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pla-rato {
+    inset-block-start: calc(50% - 0.25rem);
+    block-size: 0.5rem;
+    pointer-events: none;
+  }
+
+  .pla-rato[data-que='corre'] {
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--suya, var(--acento));
+  }
+
+  .pla-rato[data-que='espera'] {
+    background: repeating-linear-gradient(135deg, var(--tinta-secundaria) 0 1px, transparent 1px 4px);
+  }
+
+  .pla-rato[data-que='disco'] {
+    inset-block-start: 50%;
+    block-size: 0;
+    border-block-start: 2px dotted var(--tinta-secundaria);
+  }
+
+  .pla-rato[data-que='retiene'] {
+    border-block: var(--trazo) solid var(--tinta-secundaria);
+  }
+
+  /* El momento en que llegó, o en que llegará. */
+  .pla-llegada {
+    inset-block: 0;
+    margin-inline-start: var(--cuenta);
+    inline-size: 0;
+    border-inline-start: var(--trazo-firme) solid var(--tinta-secundaria);
+  }
+
+  /* La de quien no está en la cola va clavada en su instante. */
+  .pla-fila > .pla-ficha {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline-start: calc(var(--cuenta) + var(--desde) * var(--ms));
+    inline-size: var(--dedo);
+    block-size: var(--alto-de-carril);
+  }
+
+  .pla-ficha:is([data-situacion='por-llegar'], [data-situacion='esperando']) {
+    border-style: dashed;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .pla-impulso {
+    inset-block: 0;
+    margin-inline-start: var(--cuenta);
+    inline-size: 0;
+    border-inline-start: var(--trazo) dashed var(--acento);
+    pointer-events: none;
+  }
+
+  /* — Dónde está cada uno, y las medidas ————————————————————————————————————— */
+
+  .pla-sitios,
+  .pla-medidas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--e3);
+  }
+
+  .pla-sitios > p,
+  .pla-medida {
+    display: flex;
+    align-items: center;
+    gap: var(--e1);
+    min-block-size: 1.5rem;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .pla-sitios b,
+  .pla-medida b {
+    color: var(--tinta);
+  }
+
+  .pla-medidas {
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  /* Lo que se mide tiene que caber siempre en un renglón, o el dibujo cambiaría de alto al acabar el primero. */
+  @container vista (inline-size < 26rem) {
+    .pla-de-sobra {
+      display: none;
+    }
+  }
+
+  /* Lo que va delante de cada rótulo es un trozo del dibujo, para saber cómo se ve cada cosa. */
+  :is(.pla-titulo, .pla-sitios p) > .pla-rato {
+    position: static;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.875rem;
+  }
+
+  .pla-rato[data-que='llega'] {
+    block-size: 0.75rem;
+    border: var(--trazo) dashed var(--tinta-secundaria);
+  }
+
+  .pla-rato[data-que='acaba'] {
+    block-size: 0.75rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--acento);
+  }
+
+  @media (forced-colors: active) {
+    .pla-ficha,
+    .tiempo-bloque {
+      forced-color-adjust: none;
+    }
+  }
+}

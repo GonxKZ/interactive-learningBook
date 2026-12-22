@@ -181,7 +181,7 @@ describe('las piezas', () => {
   it('a mitad, dicen cuánto lleva esperando cada uno y de cuántos es la media', () => {
     const { estado } = enEscena('convoy', 2);
     expect(ver(estado, 'procesador')).toBe(
-      'El procesador | - | Hasta el 90 ha sido de B | De 90 ms, ha estado 90 ms haciendo el trabajo de alguien. Reparte así: por orden de llegada. |  | necesita trabajo-c',
+      'El procesador | - | Hasta el 90 ha sido de B | De 90 ms, ha estado 90 ms haciendo el trabajo de alguien. Reparte así: por orden de llegada. | procesador/desde-0 procesador/desde-60 | necesita trabajo-c',
     );
     expect(ver(estado, 'trabajo-a')).toBe(
       'Trabajo A | terminados | 60 de 60 ms | Llegó en el 0. Tardó 0 ms en empezar y 60 ms en acabar. |  | ',
@@ -197,7 +197,7 @@ describe('las piezas', () => {
       '| 75 ms | De media, lo que pasa desde que un trabajo llega hasta que acaba. Cuenta 2 de 3. |',
     );
     expect(ver(estado, 'medidas')).toBe(
-      'Las medidas | - | Van 90 ms | Lo que se compara entre una política y otra. | medidas/retorno medidas/respuesta | ',
+      'Las medidas | - | Van 90 ms | Lo que se compara entre una política y otra. | medidas/retorno medidas/respuesta medidas/de-a medidas/de-b medidas/de-c | ',
     );
   });
 
@@ -250,6 +250,58 @@ describe('las piezas', () => {
       'Trabajo A | cola-0 | 44 de 110 ms | Le quedan 66 ms. Ha gastado 4 ms de los 10 ms que puede correr en la cola 0. |  | ',
     );
     expect(ver(estado, 'procesador')).toContain('Reparte así: varias colas que aprenden.');
+  });
+
+  it('cada trozo del procesador dice por qué fue de ese y no de otro', () => {
+    const { estado } = otra('llega-tarde', 9);
+    expect(ver(estado, 'procesador')).toContain(
+      '| procesador/desde-0 procesador/desde-20 procesador/desde-26 procesador/desde-66 |',
+    );
+    expect(ver(estado, 'procesador/desde-20')).toBe(
+      'Corre C | procesador | del 20 al 26 | En el 20 podían correr A (le quedan 40 ms) y C (6 ms). Entró C, al que menos le quedaba. |  | posee trabajo-c compite trabajo-a',
+    );
+    expect(ver(estado, 'procesador/desde-26')).toBe(
+      'Corre A | procesador | del 26 al 66 | En el 26 solo podía correr A. Luego se volvió a mirar. En el 45 podían correr A (le quedan 21 ms) y B (30 ms). Entró otra vez A, al que menos le quedaba. |  | posee trabajo-a compite trabajo-b',
+    );
+    expect(ver(estado, 'procesador/desde-1')).toBe('no existe');
+  });
+
+  it('lo que cuesta el cambio va con el que empieza, y no es un trozo aparte', () => {
+    const { estado } = enEscena('turnos-cortos', 2);
+    expect(estado.tramos.map(({ clase }) => clase)).toEqual(['corre', 'cambia', 'corre']);
+    expect(ver(estado, 'procesador')).toContain('| procesador/desde-0 procesador/desde-3 |');
+    expect(ver(estado, 'procesador/desde-3')).toContain('Entró B, el primero. Cambiar A por B costó 1 ms. |');
+    expect(ver(estado, 'procesador/desde-0')).not.toContain('Cambiar');
+    expect(ver(estado, 'procesador/desde-2')).toBe('no existe');
+  });
+
+  it('también cuando no corre nadie', () => {
+    const { estado } = enEscena('solapar', 1);
+    expect(ver(estado, 'procesador/desde-6')).toBe(
+      'A no lo suelta | procesador | del 6 al 20 | A espera al disco y no suelta el procesador, así que no puede correr nadie. |  | posee trabajo-a',
+    );
+    expect(ver(otra('solapar', 9).estado, 'procesador/desde-58')).toBe(
+      'Parado | procesador | del 58 al 60 | No hubo nadie en la cola hasta el 60. |  | ',
+    );
+  });
+
+  it('la cuenta de cada uno separa lo que trabajó de lo que esperó', () => {
+    const { estado } = otra('llega-tarde', 2);
+    expect(ver(estado, 'medidas/de-c')).toBe(
+      'Lo que tarda C | medidas | 6 ms | No ha esperado nunca: desde que llegó no ha dejado de correr. |  | describe trabajo-c',
+    );
+    expect(ver(estado, 'medidas/de-a')).toContain(
+      '| van 26 ms | Empezó en cuanto llegó. De 26 ms, ha trabajado 20 ms. Lo demás ha sido esperar. |',
+    );
+    expect(ver(estado, 'medidas/de-b')).toContain(
+      '| nada todavía | Se empieza a contar cuando llega, en el 45. |',
+    );
+    expect(ver(enEscena('convoy', 1).estado, 'medidas/de-b')).toContain(
+      '| van 60 ms | Todavía no ha corrido. De 60 ms, ha trabajado 0 ms.',
+    );
+    expect(ver(enEscena('convoy', 2).estado, 'medidas/de-b')).toContain(
+      '| 90 ms | Esperó 60 ms a correr por primera vez. De 90 ms, ha trabajado 30 ms.',
+    );
   });
 
   it('los billetes y el recuento', () => {

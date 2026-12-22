@@ -349,6 +349,45 @@ test('desplazar la página con el dedo encima de la tira no cambia de paso', asy
   await contexto.close();
 });
 
+test('lo que se desliza dentro de un dibujo se queda con la rueda y con el dedo: el libro no pasa la hoja', async ({
+  page,
+}) => {
+  await abrir(page);
+  const dibujo = banco(page, 0).locator('.banco__dibujo');
+  await dibujo.evaluate((suyo) => {
+    suyo.insertAdjacentHTML(
+      'afterbegin',
+      `<div class="banco__desliza" style="block-size: 60px; inline-size: 120px"><p style="block-size: 300px; inline-size: 400px">largo</p></div>
+       <div class="banco__desliza" data-cabe><p>corto</p></div>`,
+    );
+    // Lo que le llega al libro, que escucha por fuera de la lámina.
+    for (const gesto of ['wheel', 'pointerdown'])
+      document.body.addEventListener(gesto, () => {
+        document.body.dataset['llega'] = gesto;
+      });
+  });
+  const [largo, corto] = [dibujo.locator('.banco__desliza').first(), dibujo.locator('[data-cabe]')];
+  const loQueLlega = () => page.evaluate(() => document.body.dataset['llega'] ?? null);
+  const tocar = (donde: Locator) =>
+    donde.dispatchEvent('pointerdown', { bubbles: true, pointerType: 'touch', isPrimary: true });
+
+  await largo.hover();
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => largo.evaluate(({ scrollTop }) => scrollTop)).toBeGreaterThan(200);
+  // Ya está al final, y sigue siendo suya.
+  await page.mouse.wheel(0, 100);
+  await page.mouse.wheel(60, 0);
+  await expect.poll(() => largo.evaluate(({ scrollLeft }) => scrollLeft)).toBeGreaterThan(0);
+  await tocar(largo);
+  expect(await loQueLlega()).toBeNull();
+
+  await tocar(corto);
+  expect(await loQueLlega()).toBe('pointerdown');
+  await corto.hover();
+  await page.mouse.wheel(0, 100);
+  await expect.poll(loQueLlega).toBe('wheel');
+});
+
 test('con el teclado no se pierde el sitio al contestar, al levantar la solapa ni al elegir', async ({
   page,
 }) => {

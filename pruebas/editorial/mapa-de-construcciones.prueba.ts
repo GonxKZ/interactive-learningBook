@@ -88,7 +88,16 @@ describe('las líneas que se pueden encender', () => {
 });
 
 describe('los recorridos', () => {
+  it('en cada paso se enciende una construcción más, la que se cuenta', () => {
+    for (const { id, pasos } of lamina.recorridos)
+      for (const paso of pasos.keys()) {
+        const encendidas = montaje(estadoDelPaso(id, paso)).solidos.filter(({ luz = 0 }) => luz > 0);
+        expect(encendidas).toHaveLength(paso + 1);
+        expect(encendidas.map(({ pieza }) => pieza)).toContain(pasos[paso]?.pieza);
+      }
+  });
+
   it('cada uno enciende la línea de la que habla', () => {
-    for (const { id } of lamina.recorridos) expect(`linea-${String(estadoDelPaso(id).linea)}`).toBe(id);
+    for (const { id } of lamina.recorridos) expect(`linea-${String(estadoDelPaso(id, 0).linea)}`).toBe(id);
   });
 });

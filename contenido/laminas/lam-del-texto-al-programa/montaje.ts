@@ -14,7 +14,7 @@ export interface Estado {
   readonly hechas: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
-export const INICIAL: Estado = { hechas: 5 };
+export const REPOSO: Estado = { hechas: 5 };
 
 const BYTES_POR_UNIDAD = 800;
 const ANCHO = 5;
@@ -295,7 +295,7 @@ export function montaje({ hechas }: Estado): Montaje {
   const hojas = Math.min(ARCHIVOS.length, hechas + 1);
   return {
     metros: 0.01,
-    pose: { mira: [1.8, 0, -3], distancia: 84, grados: -8, altura: 44 },
+    pose: { mira: [1.8, 0, -3], distancia: 87, grados: -8, altura: 44 },
     solidos: [
       ...ARCHIVOS.slice(0, hojas).flatMap(hoja),
       ...PROGRAMAS.flatMap(arco),
@@ -311,6 +311,9 @@ const HECHAS: Readonly<Record<string, readonly Estado['hechas'][]>> = {
 };
 
 /** En qué estado está el dibujo en cada paso de los recorridos: cada hoja aparece cuando se cuenta. */
-export const estadoDelPaso = (recorrido: string, paso: number): Estado => ({
-  hechas: HECHAS[recorrido]?.[paso] ?? INICIAL.hechas,
-});
+export function estadoDelPaso(recorrido: string, paso: number): Estado {
+  const hechas = HECHAS[recorrido]?.[paso];
+  if (hechas === undefined)
+    throw new RangeError(`El montaje no conoce el paso ${String(paso + 1)} de «${recorrido}»`);
+  return { hechas };
+}

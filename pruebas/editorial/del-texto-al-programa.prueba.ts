@@ -4,7 +4,7 @@ import lamina from '#contenido/laminas/lam-del-texto-al-programa/lamina.ts';
 import {
   ARCHIVOS,
   estadoDelPaso,
-  INICIAL,
+  REPOSO,
   montaje,
 } from '#contenido/laminas/lam-del-texto-al-programa/montaje.ts';
 import type { Solido, V3 } from '#dominio/montaje/montaje.ts';
@@ -102,7 +102,7 @@ function atraviesa(
 
 describe('el montaje', () => {
   it('el camino de la llamada pasa por el hueco de cada arco', () => {
-    const { solidos } = montaje(INICIAL);
+    const { solidos } = montaje(REPOSO);
     const hilos = solidos.flatMap((uno) =>
       uno.forma === 'hilo' && uno.id.startsWith('camino-') ? [uno] : [],
     );
@@ -114,7 +114,7 @@ describe('el montaje', () => {
 
   it('la parada y el arranque no se tapan', () => {
     const caja = (id: string) =>
-      montaje(INICIAL).solidos.flatMap((uno) => (uno.id === id && uno.forma === 'caja' ? [uno] : []))[0];
+      montaje(REPOSO).solidos.flatMap((uno) => (uno.id === id && uno.forma === 'caja' ? [uno] : []))[0];
     const [parada, arranque] = [caja('trozo-parada'), caja('trozo-arranque')];
     const entre = (parada?.en[ANCHO] ?? 0) - (arranque?.en[ANCHO] ?? 0);
     expect(entre).toBeGreaterThan(((parada?.mide[ANCHO] ?? 0) + (arranque?.mide[ANCHO] ?? 0)) / 2);
@@ -131,7 +131,7 @@ describe('el montaje', () => {
   });
 
   it('tiene al menos un sólido de cada pieza de la lámina y ninguno de otra', () => {
-    const montadas = montaje(INICIAL).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
+    const montadas = montaje(REPOSO).solidos.flatMap(({ pieza }) => (pieza === undefined ? [] : [pieza]));
     expect(new Set(montadas)).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
   });
 

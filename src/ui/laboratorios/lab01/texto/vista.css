@@ -13,7 +13,7 @@
     box-sizing: border-box;
     block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: max-content max-content minmax(4.5rem, 1fr) max-content;
+    grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content;
     gap: 5px;
     /* Cabe entero. Solo se desliza con la letra al doble. */
     margin: 0;
@@ -50,14 +50,15 @@
   }
 
   .texto[data-lee] {
-    grid-template-rows: max-content max-content minmax(4.5rem, 1fr) max-content max-content;
+    grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content max-content;
   }
 
   .texto:has(> .texto__sitio-de-la-lupa) {
     /* Con la lupa hay que hacer sitio: del programa se queda el renglón que toca. */
     --alto-del-programa: clamp(1.5rem, round(down, var(--alto-de-dibujo, 28rem) - 21rem, 1.5rem), 4.5rem);
 
-    grid-template-rows: max-content max-content minmax(4.5rem, 1fr) max-content max-content max-content;
+    grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content max-content max-content;
+    row-gap: 4px;
   }
 
   /* Si no lee nadie, no queda un hueco en su sitio. */
@@ -72,10 +73,12 @@
 
   /* — El programa ————————————————————————————————————————————————————— */
 
+  /* Se ven renglones enteros, sin asomar por los lados: el contorno de cada uno va por dentro. */
   .texto__programa {
     position: relative;
-    box-sizing: content-box;
     max-block-size: var(--alto-del-programa);
+    margin: 0;
+    padding: 0;
     overflow: hidden auto;
     list-style: none;
     font: 0.75rem / 1.0625rem var(--letra-codigo);
@@ -88,6 +91,7 @@
     align-items: center;
     min-block-size: 1.5rem;
     padding-inline-end: 2px;
+    outline-offset: -2px;
   }
 
   /* Los emojis traen sus colores, y no todos se leen sobre el papel. Pasados a gris oscuro, son tinta. */
@@ -267,7 +271,7 @@
     inset: auto 0 0;
     z-index: -1;
     box-sizing: border-box;
-    block-size: 1.25rem;
+    block-size: 1.4375rem;
     border: var(--canto) solid var(--tinta);
     border-block-end: 0;
     border-radius: 3px 3px 0 0;
@@ -279,7 +283,7 @@
   }
 
   .texto__sobre[data-papel='sigue'] > .texto__solapa::before {
-    block-size: 0.875rem;
+    block-size: 1.0625rem;
     border: var(--trazo) solid var(--linea-firme);
     border-block-end: 0;
     background: var(--papel-hundido);

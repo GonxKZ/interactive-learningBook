@@ -40,7 +40,7 @@ type Props = PropsDeVista<typeof mesaDeTexto>;
 type Parte = Pick<Props, 'estado' | 'pieza'>;
 
 /** Los emojis y las letras de las banderas traen sus colores. Aquí van a tinta, como lo demás. */
-const CON_COLORES = /([\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}]+)/u;
+const CON_COLORES = /((?:\p{Emoji_Presentation}|\p{Emoji}\u{FE0F})+)/u;
 
 function Escrito({ texto }: { readonly texto: string }): ReactNode {
   return texto.split(CON_COLORES).map((trozo, cual) =>

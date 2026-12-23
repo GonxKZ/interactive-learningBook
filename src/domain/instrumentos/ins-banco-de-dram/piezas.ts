@@ -1,8 +1,16 @@
 /** Qué hay en el banco en un instante, y lo que nunca puede ocurrir en él. */
 import type { Invariante, PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
-import { entreAperturas, enSuBufer, FILAS_POR_SUBARRAY, subarrayDe, UMBRAL, vecinasDe } from './motor.ts';
+import {
+  entreAperturas,
+  enSuBufer,
+  FILAS,
+  FILAS_POR_SUBARRAY,
+  subarrayDe,
+  UMBRAL,
+  vecinasDe,
+} from './motor.ts';
 import { comoSeLee, miles } from './textos.ts';
-import type { Estado, Golpeo } from './tipos.ts';
+import type { Configuracion, Estado, Golpeo } from './tipos.ts';
 
 const SALP = 'kim-mutlu-2012-salp-dram';
 const ROWHAMMER = 'kim-mutlu-2014-rowhammer';
@@ -10,16 +18,23 @@ const ROWHAMMER = 'kim-mutlu-2014-rowhammer';
 const sinRepetir = (numeros: readonly number[]): readonly number[] =>
   [...new Set(numeros)].sort((a, b) => a - b);
 
-/** Las filas que alguien ha pedido, abierto o golpeado, y las que reciben golpes si hay quien golpee. */
-function filasEnJuego({
-  configuracion: { golpeo },
-  pendientes,
-  atendidas,
-  abiertas,
-  golpes,
-}: Estado): readonly number[] {
+/** Hasta aquí es una cola corta, en la que el lector puede pedir más líneas. */
+const COLA_CORTA = 8;
+const MAS_ALLA = 100;
+
+/** Otra fila, del subarray de la primera, que nadie ha pedido y que el lector puede pedir. `null` si aquí no se pide. */
+export function filaDeMas({ cola, golpeo }: Configuracion): number | null {
+  const [primera] = cola;
+  if (golpeo !== null || primera === undefined || cola.length > COLA_CORTA) return null;
+  return primera + MAS_ALLA < FILAS ? primera + MAS_ALLA : primera - MAS_ALLA;
+}
+
+/** Las filas que alguien ha pedido, abierto o golpeado, la que se puede pedir y las que reciben golpes. */
+function filasEnJuego({ configuracion, pendientes, atendidas, abiertas, golpes }: Estado): readonly number[] {
+  const { golpeo } = configuracion;
+  const deMas = filaDeMas(configuracion);
   const pedidas = [...pendientes, ...atendidas, ...abiertas].map(({ fila }) => fila);
-  if (golpeo === null) return sinRepetir(pedidas);
+  if (golpeo === null) return sinRepetir(deMas === null ? pedidas : [...pedidas, deMas]);
   return sinRepetir([
     ...pedidas,
     ...golpeo.filas,
@@ -60,8 +75,11 @@ function banco(estado: Estado): PiezaViva {
     nombre: 'Banco',
     ingles: 'bank',
     valor: `${miles(estado.aperturas)} ${estado.aperturas === 1 ? 'apertura' : 'aperturas'}`,
-    explicacion:
-      'Una cuadrícula de 32\u202f768 filas. Aquí solo se dibujan las que alguien pide o las que sufren por ello.',
+    explicacion: `Una cuadrícula de 32\u202f768 filas. Aquí solo se dibujan ${
+      filaDeMas(estado.configuracion) === null
+        ? 'las que alguien pide o las que sufren por ello'
+        : 'las que alguien pide y una más, que puedes pedir tú'
+    }.`,
     termino: 'banco-de-memoria',
     partes: [...buferes(estado), ...filasEnJuego(estado).map((fila) => `fila-${fila}`)],
     relaciones: [],

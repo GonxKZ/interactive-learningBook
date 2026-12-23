@@ -1,0 +1,63 @@
+{
+  "id": "enlazador/oculta",
+  "huella": "98f6c53c783bf4b5f2e62788b7a6de93cd1c6bc10b23e7dff0f8ec5a6913f438",
+  "huellas": {
+    "manifiesto": "71afd60229571d3acf1d84958b7c440646115b5949ac7e02ee2f6ac6c344f81d",
+    "archivos": [
+      {
+        "nombre": "acceso.c",
+        "huella": "c9b84844f3f5be700ddb75ca08e0fad40595155a8e6a5fbed7a5916020c90dd8"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "73ddb9fc0e2533a33e84e6ab082cd147d29ba6c083dbe1c016d3f5efa18d4bda"
+      },
+      {
+        "nombre": "fuera.c",
+        "huella": "6b75eb4e159c82efab3c167a54570dff92c86477a34f99140b479e7c4972548c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:27:03.708Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "modos",
+      "orden": "for c in gcc clang; do for o in -fno-pic -fpie -fpic; do\n  printf '%-5s %-9s' $c $o\n  $c -std=c23 -O2 $o -S fuera.c -o - | grep -m 1 pasos_dados\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc   -fno-pic \tmovl\tpasos_dados(%rip), %eax\ngcc   -fpie    \tmovl\tpasos_dados(%rip), %eax\ngcc   -fpic    \tmovq\tpasos_dados@GOTPCREL(%rip), %rax\nclang -fno-pic \tmovl\tpasos_dados(%rip), %eax\nclang -fpie    \tmovq\tpasos_dados@GOTPCREL(%rip), %rax\nclang -fpic    \tmovq\tpasos_dados@GOTPCREL(%rip), %rax\n",
+      "errores": ""
+    },
+    {
+      "id": "objeto",
+      "orden": "gcc -std=c23 -O2 -fpic -fcf-protection=none -c acceso.c principal.c\nobjdump -dr acceso.o | sed -n '/<leer>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <leer>:\n   0:\t48 8b 05 00 00 00 00 \tmov    0x0(%rip),%rax        # 7 <leer+0x7>\n\t\t\t3: R_X86_64_REX_GOTPCRELX\tpasos_dados-0x4\n   7:\t8b 00                \tmov    (%rax),%eax\n   9:\tc3                   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutable",
+      "orden": "gcc acceso.o principal.o -o programa\nobjdump -d programa | sed -n '/<leer>:/,/ret/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001140 <leer>:\n    1140:\t48 8d 05 cd 2e 00 00 \tlea    0x2ecd(%rip),%rax        # 4014 <pasos_dados>\n    1147:\t8b 00                \tmov    (%rax),%eax\n    1149:\tc3                   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "biblioteca",
+      "orden": "gcc -shared acceso.o -o libacceso.so\nobjdump -d libacceso.so | sed -n '/<leer>:/,/ret/p'\nreadelf -rW libacceso.so | awk '/pasos_dados/ {print $1, $3, $5}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000001100 <leer>:\n    1100:\t48 8b 05 d1 2e 00 00 \tmov    0x2ed1(%rip),%rax        # 3fd8 <pasos_dados-0x34>\n    1107:\t8b 00                \tmov    (%rax),%eax\n    1109:\tc3                   \tret\n0000000000003fd8 R_X86_64_GLOB_DAT pasos_dados\n",
+      "errores": ""
+    }
+  ]
+}

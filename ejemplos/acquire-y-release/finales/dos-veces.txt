@@ -1,0 +1,9 @@
+n = 0, atómica
+
+hilo 1:
+    n = 1, relaxed
+    n = 2, relaxed
+
+hilo 2:
+    r1 = n, relaxed
+    r2 = n, relaxed

@@ -23,7 +23,12 @@ const VENTANAS = [
   { width: 1366, height: 641, renglones: 1 },
   { width: 390, height: 664, renglones: 1 },
   { width: 320, height: 640, renglones: 1 },
+  // Un teléfono tumbado y un portátil con barras: la lámina ocupa las dos páginas.
+  { width: 844, height: 390, renglones: 3 },
+  { width: 740, height: 360, renglones: 3 },
+  { width: 1280, height: 593, renglones: 3 },
 ] as const;
+const DE_LADO_A_LADO = VENTANAS.filter(({ width, height }) => width > height && height < 640);
 
 /** Un libro de prueba no trae ejemplos: estos capítulos los piden ellos. */
 const CON_EVIDENCIA = [
@@ -127,6 +132,83 @@ const aLaVista = (cosa: Locator): Promise<boolean> =>
     const hoja = nodo.closest('.paginas')?.getBoundingClientRect();
     return hoja !== undefined && left >= hoja.left - 1 && right <= hoja.right + 1;
   });
+
+/** De cada ejecución, en qué página del libro cae cada parte, contando desde 1. */
+const dondeCaen = (pagina: Page) =>
+  pagina.locator('.hojas > .paginas').evaluate((hoja) => {
+    const ancho = hoja.clientWidth / 2;
+    const principio = hoja.getBoundingClientRect().left - hoja.scrollLeft;
+    const paginaDe = (nodo: Element | null | undefined): number =>
+      Math.floor(((nodo?.getClientRects()[0]?.left ?? NaN) - principio) / ancho) + 1;
+    const alto = hoja.clientHeight;
+    return [...hoja.querySelectorAll(':scope > es-ejecucion')].map((una) => ({
+      dibujo: paginaDe(
+        [...una.querySelectorAll('.ej-mesa')].find((mesa) => mesa.getClientRects().length > 0),
+      ),
+      codigo: paginaDe(una.querySelector('.ej-tira')),
+      mandos: paginaDe(una.querySelector('.ej-mandos')),
+      listado: paginaDe(una.querySelector('.ej-listado')),
+      cabe: (una.querySelector('.ej-mandos')?.getBoundingClientRect().bottom ?? Infinity) < alto,
+    }));
+  });
+
+for (const ventana of DE_LADO_A_LADO) {
+  test(`en una ventana baja, el dibujo queda a la izquierda y el código, enfrente (${ventana.width} × ${ventana.height})`, async ({
+    page,
+  }) => {
+    test.setTimeout(300_000);
+    for (const capitulo of CAPITULOS) {
+      await abrir(page, capitulo, ventana);
+      const todas = await dondeCaen(page);
+      expect(todas.length, capitulo).toBeGreaterThan(1);
+      for (const { dibujo, codigo, mandos, listado, cabe } of todas) {
+        expect(dibujo % 2, `${capitulo}, página ${dibujo}`).toBe(1);
+        expect({ codigo, mandos, listado, cabe }).toEqual({
+          codigo: dibujo + 1,
+          mandos: dibujo + 1,
+          listado: dibujo + 2,
+          cabe: true,
+        });
+      }
+    }
+  });
+}
+
+test('al tumbar el teléfono se sigue en el mismo paso, y al ponerlo de pie todo vuelve a su sitio', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await abrir(page, 'ambito-y-vida', { width: 390, height: 844 });
+  const orden = (): Promise<string[]> =>
+    page.locator('.hojas > .paginas').evaluate((hoja) => {
+      // Lo que hay antes de cada ejecución. Un párrafo partido por una lámina cuenta entero.
+      const bloques = [...hoja.children].filter((uno) =>
+        uno.matches('p:not([data-sigue]), h2, h3, es-ejecucion'),
+      );
+      return bloques.flatMap((uno, i) =>
+        uno.matches('es-ejecucion') ? [bloques[i - 1]?.textContent.slice(0, 40) ?? ''] : [],
+      );
+    });
+  const deAntes = await orden();
+  const una = page.locator('.hojas > .paginas > es-ejecucion').nth(1);
+  const tirador = una.locator('.ej-tirador');
+  await tirador.focus();
+  for (let i = 0; i < 3; i += 1) await tirador.press('ArrowRight');
+  const frase = await una.locator('[data-frase]').textContent();
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect.poll(() => aLaVista(una.locator('.ej-lamina')), { timeout: 20_000 }).toBe(true);
+  await expect(tirador).toBeFocused();
+  await expect(una.locator('[data-frase]')).toHaveText(frase ?? '');
+  await tirador.press('ArrowRight');
+  await expect(tirador).toHaveValue('4');
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(orden, { timeout: 20_000 }).toEqual(deAntes);
+  await expect(tirador).toHaveValue('4');
+  await expect.poll(() => aLaVista(una.locator('.ej-lamina')), { timeout: 20_000 }).toBe(true);
+});
 
 for (const movimiento of ['reduce', 'no-preference'] as const) {
   test(`tocar el listado lleva al dibujo y ejecuta la línea (${movimiento})`, async ({ page }) => {

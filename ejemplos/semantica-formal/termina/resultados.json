@@ -1,0 +1,37 @@
+{
+  "id": "semantica-formal/termina",
+  "huella": "490fe12b56c97837f9fee9c91a48b8db1904b9118e02bf9910edf9bb0c6952ff",
+  "huellas": {
+    "manifiesto": "d74b8aeb1a9aab8bf6caa72f20e706a79b4e42632de0b16ab6dea163149916d6",
+    "archivos": [
+      {
+        "nombre": "division.py",
+        "huella": "151569866e4b8c30ed203f30d219a3b5a5536f06aeee55afee888fe30e15f0f6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:08:22.199Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cinco",
+      "orden": "python3 division.py 17 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 y sobran 2\n",
+      "errores": ""
+    },
+    {
+      "id": "cero",
+      "orden": "timeout 1 python3 division.py 17 0 || echo \"sin respuesta en un segundo\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin respuesta en un segundo\n",
+      "errores": ""
+    }
+  ]
+}

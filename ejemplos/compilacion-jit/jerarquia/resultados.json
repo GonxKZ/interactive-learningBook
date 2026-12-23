@@ -1,0 +1,30 @@
+{
+  "id": "compilacion-jit/jerarquia",
+  "huella": "cc95b2390628701cea0f6ba7445915967bac0f2b57037bdb6ae8d158900f8461",
+  "huellas": {
+    "manifiesto": "29ab748714a663943b137351c2c06a4149752aeb567045f223171805d06550a4",
+    "archivos": [
+      {
+        "nombre": "Jerarquia.java",
+        "huella": "2ffa2ac722dab9caa446a4804a4b51ca12e9ae146d7716f7b9e230ca949f85a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:10:15.497Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "carga",
+      "orden": "javac Jerarquia.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Jerarquia | grep -E -A3 'Jerarquia::cobra \\(|^se carga|^hay' | grep -E 'cobra \\(|Tarifa::precio|^se|^hay' | sed 's/^ *[0-9]*  *\\([0-9]*  .*cobra\\)/\\1/; s/^          *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9    b  3       Jerarquia::cobra (44 bytes)\n@ 31   Jerarquia$Tarifa::precio (6 bytes)   inline\n11    b  4       Jerarquia::cobra (44 bytes)\n9       3       Jerarquia::cobra (44 bytes)   made not entrant\n@ 31   Jerarquia$Tarifa::precio (6 bytes)   inline (hot)\nse carga otra clase\n11       4       Jerarquia::cobra (44 bytes)   made not entrant\nhay un DeNoche, y nadie cobra con él\n",
+      "errores": ""
+    }
+  ]
+}

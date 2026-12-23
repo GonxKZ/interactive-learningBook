@@ -1,0 +1,37 @@
+{
+  "id": "contratos/al-compilar",
+  "huella": "8944bc20bed8aed31aa75a9f66928cd1f3fc3596b0bb67c22c8d98fd9badbc71",
+  "huellas": {
+    "manifiesto": "2b4381ac6faeb1ae4313fc2ced535c67d95773f78ae37124984c8eb425387a4e",
+    "archivos": [
+      {
+        "nombre": "constante.cpp",
+        "huella": "6d18d4ac2c58cb94e68a2612e37907795918e458ba2c10468e5c7963c570ecbf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:18:50.436Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "corriente",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -O2 constante.cpp -o constante && ./constante",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "contract violation in function descontar at constante.cpp:4: gasto <= saldo\nterminate called without an active exception\n"
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fno-diagnostics-show-caret -DCONSTANTE constante.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "constante.cpp: In function ‘int main()’:\nconstante.cpp:8:36:   in ‘constexpr’ expansion of ‘descontar(100, 300)’\nconstante.cpp:4:95:   in ‘constexpr’ expansion of ‘descontar(saldo, gasto)’\nconstante.cpp:4:60: error: contract predicate is false in constant expression\nconstante.cpp:4:60: note: the comparison reduces to ‘(300 <= 100)’\n"
+    }
+  ]
+}

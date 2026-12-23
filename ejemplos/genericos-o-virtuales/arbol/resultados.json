@@ -1,0 +1,58 @@
+{
+  "id": "genericos-o-virtuales/arbol",
+  "huella": "1c3982cf3a46fbd8f562fd2134496280c45f5bdc3c8b257c3648e152077cbe0b",
+  "huellas": {
+    "manifiesto": "7b90f0400eb43623807050efa9b55a649e5aca50d94fcd375667414dbf494d8c",
+    "archivos": [
+      {
+        "nombre": "virtual.cpp",
+        "huella": "01a20c2fc50ca8915a65ce5db6fd2ef1ab3c87af27fc9df5452b2ceb119883c9"
+      },
+      {
+        "nombre": "variante.cpp",
+        "huella": "220f72884406ea25ffca2da34d6110461af27f02fd36593e821992fff8d3f60a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:50:20.462Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra virtual.cpp -o virtual && ./virtual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * (3 + 4) = 14\n16 24 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "virtual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra virtual.cpp -o virtual && ./virtual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * (3 + 4) = 14\n16 24 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "variante",
+      "orden": "g++ -std=c++23 -Wall -Wextra variante.cpp -o variante && ./variante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * (3 + 4) = 14\n16 32 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "variante-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variante.cpp -o variante && ./variante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * (3 + 4) = 14\n16 32 bytes\n",
+      "errores": ""
+    }
+  ]
+}

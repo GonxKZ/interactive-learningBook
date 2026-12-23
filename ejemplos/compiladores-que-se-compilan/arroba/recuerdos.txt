@@ -1,0 +1,10 @@
+    if (strncmp(t, saludo, sizeof saludo - 1) == 0) {
+      printf("  printf(\"recuerdos del compilador%%c\", 10);\n");
+    }
+    if (strncmp(t, bucle, sizeof bucle - 1) == 0) {
+      printf("%s    static const char yo[] = {", bucle);
+      for (int i = 0; yo[i]; i++) printf("%d, ", yo[i]);
+      printf("0};\n%s", yo);
+      t += sizeof bucle - 2;
+      continue;
+    }

@@ -1,0 +1,65 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/adaptadores",
+  "titulo": "Iteradores que hacen otra cosa",
+  "determinista": true,
+  "archivos": [
+    "sin-sitio.cpp",
+    "a-mano.cpp",
+    "adaptadores.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-sitio",
+      "titulo": "Copiar en un vector vacío",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-sitio.cpp -o sin-sitio && ./sin-sitio",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[5, 3, 9, 1]"
+        }
+      }
+    },
+    {
+      "id": "a-mano-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[5, 3, 9, 1]"
+        }
+      }
+    },
+    {
+      "id": "adaptadores",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra adaptadores.cpp -o adaptadores && ./adaptadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[5, 3, 9, 1]\n[9, 5, 3, 1]\n[\"\", \"\"] [\"una frase que no cabe en el objeto\", \"otra\"]"
+        }
+      }
+    },
+    {
+      "id": "adaptadores-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra adaptadores.cpp -o adaptadores && ./adaptadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[5, 3, 9, 1]\n[9, 5, 3, 1]\n[\"\", \"\"] [\"una frase que no cabe en el objeto\", \"otra\"]"
+        }
+      }
+    }
+  ]
+}

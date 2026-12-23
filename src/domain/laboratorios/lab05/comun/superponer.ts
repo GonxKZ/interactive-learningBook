@@ -1,6 +1,6 @@
 /**
- * El molde encima del tipo: la plantilla de un parámetro se apoya sobre el tipo del argumento y se comparan
- * capa a capa, de fuera hacia dentro. Mientras las capas coinciden, el molde baja. Cuando llega a un hueco,
+ * El patrón encima del tipo: la plantilla de un parámetro se apoya sobre el tipo del argumento y se comparan
+ * capa a capa, de fuera hacia dentro. Mientras las capas coinciden, el patrón baja. Cuando llega a un hueco,
  * lo que queda debajo es la respuesta. Si una capa no coincide, no hay ningún `T` que lo arregle.
  *
  * Es N4950 [temp.deduct.type], con lo que [temp.deduct.call] ¶4 deja pasar en una llamada: que al molde le
@@ -18,7 +18,7 @@ export interface CapaPuesta {
    * encajan.
    */
   readonly encaje: 'coincide' | 'hueco' | 'igual' | 'sin-deducir' | 'choca';
-  /** Lo que hay en esta capa del molde: «*», «[N]», «const T». */
+  /** Lo que hay en esta capa del patrón: «*», «[N]», «const T». */
   readonly molde: string;
   /** Lo que hay debajo: «*», «[3]», «const char». */
   readonly debajo: string;
@@ -26,7 +26,7 @@ export interface CapaPuesta {
   readonly regla: string;
   /** El hueco y lo que se queda. */
   readonly respuestas: readonly Respuesta[];
-  /** El `const` que el molde pide y el tipo no tiene. Hace falta una conversión que lo ponga. */
+  /** El `const` que el patrón pide y el tipo no tiene. Hace falta una conversión que lo ponga. */
   readonly pideMas: Cv;
   /** Va con `choca`: aquí no se sabe si encajan. */
   readonly limite?: boolean;
@@ -126,7 +126,7 @@ function signoDe(tipo: Tipo): string {
 }
 
 /**
- * Apoya el molde sobre el tipo. Con `exacto` tienen que coincidir también todos los `const`: es lo que pasa
+ * Apoya el patrón sobre el tipo. Con `exacto` tienen que coincidir también todos los `const`: es lo que pasa
  * dentro de los `<…>` de una plantilla y en los parámetros de una función.
  */
 export function superponer(molde: Tipo, tipo: Tipo, tablero: Tablero, exacto = false): CapaPuesta {
@@ -153,13 +153,13 @@ export function superponer(molde: Tipo, tipo: Tipo, tablero: Tablero, exacto = f
       encaje: 'choca',
       molde: signoDe(molde),
       debajo: signoDe(tipo),
-      porque: `El molde pide ${queEs(molde)}, y debajo hay ${queEs(tipo)}: ${enTexto(tipo)}.`,
+      porque: `El patrón pide ${queEs(molde)}, y debajo hay ${queEs(tipo)}: ${enTexto(tipo)}.`,
     });
   }
   return porClase(molde, tipo, tablero, exacto);
 }
 
-/** `T`, quizá con `const`: se queda con todo lo que hay debajo, menos lo que el molde ya pone. */
+/** `T`, quizá con `const`: se queda con todo lo que hay debajo, menos lo que el patrón ya pone. */
 function llenarHueco(molde: Extract<Tipo, { clase: 'parametro' }>, tipo: Tipo, exacto: boolean): CapaPuesta {
   const suyos = cvDe(tipo);
   const pideMas = falta(molde.cv, suyos);
@@ -168,7 +168,7 @@ function llenarHueco(molde: Extract<Tipo, { clase: 'parametro' }>, tipo: Tipo, e
     return capa({
       ...datos,
       encaje: 'choca',
-      porque: `El molde pide ${enLista(pideMas)}, y debajo hay una función. A una función no se le puede poner.`,
+      porque: `El patrón pide ${enLista(pideMas)}, y debajo hay una función. A una función no se le puede poner.`,
       regla: '[dcl.fct] ¶11',
     });
   if (exacto && pideMas.length > 0) {
@@ -183,7 +183,7 @@ function llenarHueco(molde: Extract<Tipo, { clase: 'parametro' }>, tipo: Tipo, e
   return capa({
     ...datos,
     encaje: 'hueco',
-    porque: `El hueco se queda con lo que hay debajo: ${enTexto(queda)}.${puesto.length > 0 ? ` El ${enLista(puesto)} ya lo pone el molde.` : ''}${pideMas.length > 0 ? ` El ${enLista(pideMas)} lo añade el molde.` : ''}`,
+    porque: `El hueco se queda con lo que hay debajo: ${enTexto(queda)}.${puesto.length > 0 ? ` El ${enLista(puesto)} ya lo pone el patrón.` : ''}${pideMas.length > 0 ? ` El ${enLista(pideMas)} lo añade el patrón.` : ''}`,
     respuestas: [{ hueco: molde.nombre, valor: deTipo(queda), posicion: null }],
   });
 }
@@ -200,7 +200,7 @@ export function sinConvertirElementos(puesta: CapaPuesta, tipo: Tipo): CapaPuest
       return {
         ...capa,
         encaje: 'choca',
-        porque: `El molde pide además ${enLista(capa.pideMas)}. A un puntero suelto se le podría añadir al convertirlo, y los que hay dentro de un array no se convierten.`,
+        porque: `El patrón pide además ${enLista(capa.pideMas)}. A un puntero suelto se le podría añadir al convertirlo, y los que hay dentro de un array no se convierten.`,
         regla: '[temp.deduct.call] ¶4.2',
         respuestas: [],
         dentro: [],
@@ -222,13 +222,13 @@ function sinHuecos(molde: Tipo, tipo: Tipo, exacto: boolean): CapaPuesta {
       ...datos,
       encaje: 'igual',
       pideMas,
-      porque: `El molde pide además ${enLista(pideMas)}, y eso se puede añadir al convertir.`,
+      porque: `El patrón pide además ${enLista(pideMas)}, y eso se puede añadir al convertir.`,
     });
   }
   return capa({
     ...datos,
     encaje: 'choca',
-    porque: `Aquí el molde no tiene ningún hueco: dice ${enTexto(molde)}, y debajo hay ${enTexto(tipo)}.`,
+    porque: `Aquí el patrón no tiene ningún hueco: dice ${enTexto(molde)}, y debajo hay ${enTexto(tipo)}.`,
   });
 }
 
@@ -298,7 +298,7 @@ const coincide = (molde: Tipo, tipo: Tipo, dentro: readonly CapaPuesta[], pideMa
 const distintas = (molde: Tipo, tipo: Tipo, porque: string): CapaPuesta =>
   capa({ encaje: 'choca', molde: signoDe(molde), debajo: signoDe(tipo), porque });
 
-/** Los calificadores de esta capa. Al tipo no le puede sobrar ninguno: el molde no tiene dónde ponerlo. */
+/** Los calificadores de esta capa. Al tipo no le puede sobrar ninguno: el patrón no tiene dónde ponerlo. */
 function conCv(molde: Tipo, tipo: Tipo, exacto: boolean, dentro: () => readonly CapaPuesta[]): CapaPuesta {
   const sobra = falta(cvDe(tipo), cvDe(molde));
   const pideMas = falta(cvDe(molde), cvDe(tipo));
@@ -306,7 +306,7 @@ function conCv(molde: Tipo, tipo: Tipo, exacto: boolean, dentro: () => readonly 
     return distintas(
       molde,
       tipo,
-      `Debajo hay ${enLista(sobra)}, y en esta capa el molde no lo tiene ni deja un hueco donde ponerlo.`,
+      `Debajo hay ${enLista(sobra)}, y en esta capa el patrón no lo tiene ni deja un hueco donde ponerlo.`,
     );
   if (exacto && pideMas.length > 0)
     return distintas(molde, tipo, `Aquí los tipos tienen que ser idénticos, y falta ${enLista(pideMas)}.`);
@@ -361,7 +361,7 @@ function losElementos(
     : capa({
         ...datos,
         encaje: 'choca',
-        porque: `El molde pide un array de ${datos.molde === '' ? 'tamaño sin decir' : datos.molde}, y debajo hay uno de ${datos.debajo === '' ? 'tamaño sin decir' : datos.debajo}.`,
+        porque: `El patrón pide un array de ${datos.molde === '' ? 'tamaño sin decir' : datos.molde}, y debajo hay uno de ${datos.debajo === '' ? 'tamaño sin decir' : datos.debajo}.`,
       });
 }
 
@@ -382,7 +382,7 @@ function deFuncion(molde: TipoFuncion, tipo: TipoFuncion, tablero: Tablero, exac
       'Lo que llevan detrás de los paréntesis, que habla del objeto, no es lo mismo.',
     );
   if (molde.noLanza === true && tipo.noLanza !== true)
-    return distintas(molde, tipo, 'El molde pide una función `noexcept`, y esta puede lanzar.');
+    return distintas(molde, tipo, 'El patrón pide una función `noexcept`, y esta puede lanzar.');
   if (exacto && molde.noLanza === false && tipo.noLanza === true)
     return distintas(molde, tipo, 'Aquí los tipos tienen que ser idénticos, y solo una es `noexcept`.');
   const devuelve =
@@ -398,7 +398,7 @@ function deFuncion(molde: TipoFuncion, tipo: TipoFuncion, tablero: Tablero, exac
   return coincide(molde, tipo, [...devuelve, ...lista]);
 }
 
-/** Empareja por orden. Si el último del molde es un paquete, se lleva todos los que queden. */
+/** Empareja por orden. Si el último del patrón es un paquete, se lleva todos los que queden. */
 function enFila<Molde, Debajo>(
   moldes: readonly { readonly molde: Molde; readonly paquete: boolean }[],
   tipos: readonly Debajo[],
@@ -413,7 +413,7 @@ function enFila<Molde, Debajo>(
     const suelto = sueltos[posicion];
     if (suelto !== undefined) return poner(suelto.molde, tipo, posicion);
     const puesta = ultimo === undefined ? null : poner(ultimo.molde, tipo, posicion);
-    if (puesta === null) throw new RangeError('Una fila más larga que su molde');
+    if (puesta === null) throw new RangeError('Una fila más larga que su patrón');
     return enPaquete(puesta, posicion - sueltos.length);
   });
 }
@@ -451,7 +451,7 @@ function conArgumentos(
     return distintas(
       molde,
       tipo,
-      `El molde pide un \`${suyo?.plantilla ?? molde.nombre}\` con algo dentro, y debajo hay ${enTexto(tipo)}.`,
+      `El patrón pide un \`${suyo?.plantilla ?? molde.nombre}\` con algo dentro, y debajo hay ${enTexto(tipo)}.`,
     );
   }
   const argumentos = enFila(
@@ -509,7 +509,7 @@ function unArgumento(molde: string, dado: string, tablero: Tablero, suTipo: () =
           porque: `El hueco se queda con el número: ${valor.numero}.`,
           respuestas: [{ hueco: molde, valor, posicion: null }],
         })
-      : capa({ ...datos, encaje: 'choca', porque: `El molde pide un número, y debajo hay \`${dado}\`.` });
+      : capa({ ...datos, encaje: 'choca', porque: `El patrón pide un número, y debajo hay \`${dado}\`.` });
   }
   const suyo = leerArgumento(molde);
   if (suyo?.clase === 'tipo' && valor?.clase === 'tipo')
@@ -520,7 +520,7 @@ function unArgumento(molde: string, dado: string, tablero: Tablero, suTipo: () =
       encaje: suyo?.clase === 'tipo' ? 'choca' : 'sin-deducir',
       porque:
         suyo?.clase === 'tipo'
-          ? `El molde pide un tipo, y debajo hay \`${dado}\`.`
+          ? `El patrón pide un tipo, y debajo hay \`${dado}\`.`
           : 'Es una cuenta con el parámetro dentro, y el compilador no despeja ecuaciones.',
       regla: '[temp.deduct.type] ¶5.3',
     });
@@ -528,6 +528,6 @@ function unArgumento(molde: string, dado: string, tablero: Tablero, suTipo: () =
   return capa({
     ...datos,
     encaje: iguales ? 'igual' : 'choca',
-    porque: iguales ? 'Los dos dicen lo mismo.' : `El molde dice \`${molde}\`, y debajo hay \`${dado}\`.`,
+    porque: iguales ? 'Los dos dicen lo mismo.' : `El patrón dice \`${molde}\`, y debajo hay \`${dado}\`.`,
   });
 }

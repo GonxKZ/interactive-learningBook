@@ -1,0 +1,61 @@
+{
+  "id": "verificar-rust/millon",
+  "huella": "c1924a7786c1dbe180bc5ef79f28328dcf1ba8b23602ada96e112f45e49a3629",
+  "huellas": {
+    "manifiesto": "8a002ea431cb7c38615b239642b67b4be1708ad44ee8e0b06a20d7b535d07401",
+    "archivos": [
+      {
+        "nombre": "millon.rs",
+        "huella": "b7d8499788b41132a47743e59cf5bafceac6108461c6658fd52a63689d368c43"
+      },
+      {
+        "nombre": "minimo.rs",
+        "huella": "594b698fbfdd427e84130d6370dfa6b06d2b2c564daeb8fa9b0df3926281fe1a"
+      },
+      {
+        "nombre": "cuando.rs",
+        "huella": "422640782bb813f85444b4e70eae6e0fae0ae9898da13929d7f26ba6007acbbe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:39.126Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "pruebas",
+      "orden": "rustc --edition 2024 millon.rs -o m && ./m",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fallos: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "minimo",
+      "orden": "rustc --edition 2024 minimo.rs -o m && ./m",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "",
+      "errores": "\nthread 'main' (‹tid›) panicked at minimo.rs:2:16:\nattempt to negate with overflow\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "id": "optimizado",
+      "orden": "rustc --edition 2024 -O minimo.rs -o m && ./m",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-2147483648\n",
+      "errores": ""
+    },
+    {
+      "id": "cuando",
+      "orden": "rustc --edition 2024 -O cuando.rs -o c && ./c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sale en la vuelta 2551637382\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "dibujo-dirigido-por-gpu/ciudad",
+  "huella": "b6d298efe885bd7fcc95f0bed979a2d5ca80913df96322575974e80ca2eb9967",
+  "huellas": {
+    "manifiesto": "b892da5be6e3d146217bc8006790357c0924a9db0f744e6fd6537a2623d302cf",
+    "archivos": [
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "cb2098afc68e5070306dcb897baf1c1f2b51907d324d0ae7dcdbb49987b37593"
+      },
+      {
+        "nombre": "gl.hpp",
+        "huella": "fb141fb078938c43cff23dcdc9e7590363f90b233405d35a1db60bbf939ed094"
+      },
+      {
+        "nombre": "dirigida.hpp",
+        "huella": "72afdaf6b74ea7649cfa010a562f881f7350710450826b93f9ad301e6f690f20"
+      },
+      {
+        "nombre": "descarte.comp",
+        "huella": "1b06c2a411c7b0270aff6dd0b3f5ced02db7ca86daa7081364a261448255c09b"
+      },
+      {
+        "nombre": "piramide.comp",
+        "huella": "dc4f41bd45dbed655c6e9bfc56b3b272f8ad67d4eadd72fc59a69400be7937a5"
+      },
+      {
+        "nombre": "pinta.vert",
+        "huella": "6fff1a10c8efa7bfcb378e10193f21fd203b1af2fa7017c7311cd59ed8eefde0"
+      },
+      {
+        "nombre": "pinta.frag",
+        "huella": "bbe95ddda980e83be7839bc4c94bff03d7a2e0109a2060a257b489e7ab02dbc3"
+      },
+      {
+        "nombre": "fotogramas.cpp",
+        "huella": "28ead1cdba59e051645cf2c56d9949c5c0b158acec7313514d8cf1af544b6692"
+      },
+      {
+        "nombre": "cuanto.cpp",
+        "huella": "ad5f56c82e13284a5d48962625d16a921b1b9ae8f016c79720b2fceaac90457f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:16:41.925Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fotogramas",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fotogramas.cpp -o fotogramas && ./fotogramas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40000 objetos, 120000 grupos\n                       de ayer  en duda  nuevos  asoman  se ven  mal\nel primero               25367        0       0       0     179    0\nquieta                    2702     9361       0       0     179    0\nun metro adelante         2662     9361      10       0     180    0\ncinco a la derecha        2743     9320     368       0     139    0\ndiez a la izquierda       2676     9618     735      15     135    0\ngira 5 grados             4908     8859      82       0     137    0\ngira 45 grados           15070     4958     109       0     263    0\nen otra calle            47866     9744       9       0     189    0\nquieta                    4390    25572       0       0     189    0\n",
+      "errores": ""
+    },
+    {
+      "id": "cuarenta-mil",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuanto.cpp -o cuanto && ./cuanto 50",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40000 objetos                    grupos   órdenes  bytes\nlo que cae en la pantalla         25631        38    248\ny no está tapado                   4752       160    248\ngrupo a grupo                      2702       160    248\n",
+      "errores": ""
+    },
+    {
+      "id": "ciento-sesenta-mil",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuanto.cpp -o cuanto && ./cuanto 100",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "160000 objetos                   grupos   órdenes  bytes\nlo que cae en la pantalla        195105        38    248\ny no está tapado                  13748       160    248\ngrupo a grupo                      7338       160    248\n",
+      "errores": ""
+    }
+  ]
+}

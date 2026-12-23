@@ -1,0 +1,68 @@
+{
+  "id": "lo-que-hace-el-compilador/muertas",
+  "huella": "cd9d6dd1e91537ee549cf19e4bad0da073fe2958ca9cbe3a6a9c92c7907ea3c9",
+  "huellas": {
+    "manifiesto": "451abcfdb8811e819e1244582c0c9739ea276aa2687d5282d1c2ed673ca41b39",
+    "archivos": [
+      {
+        "nombre": "muertas.cpp",
+        "huella": "bded873dac6431cfdbb3a1f834df6fc07283393a80ea52025b36b10723bc762b"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "b95dbc15e97abe3b462903348fa5e26eb889728ef79ae100d08ccd998374da79"
+      },
+      {
+        "nombre": "instrucciones.sh",
+        "huella": "78b63cbf9f52fa9eb186965eaeb588ec6917703292bb87ea7467db1c94e83b2e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:26:52.729Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.64
+  },
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 muertas.cpp -o muertas && sh instrucciones.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve_todas      14.3 instrucciones por partícula\nmueve_las_vivas  11.0 instrucciones por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclos",
+      "orden": "./muertas 131072",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve_todas       3.6 ciclos por partícula\nmueve_las_vivas  13.8 ciclos por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "pocas",
+      "orden": "./muertas 4096",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve_todas       3.4 ciclos por partícula\nmueve_las_vivas   3.5 ciclos por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "juntas",
+      "orden": "./muertas 131072 juntas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mueve_todas, solo con las vivas   1.8 ciclos por partícula\n",
+      "errores": ""
+    }
+  ]
+}

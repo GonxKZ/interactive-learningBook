@@ -1,0 +1,43 @@
+{
+  "id": "corutinas-en-cpp/orden",
+  "titulo": "En qué orden se llama a la promesa",
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos números y se acaba",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "final_suspend"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "final_suspend"
+        }
+      }
+    },
+    {
+      "id": "empezar-ya",
+      "titulo": "Con suspend_never al empezar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DEMPEZAR_YA orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "final_suspend"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

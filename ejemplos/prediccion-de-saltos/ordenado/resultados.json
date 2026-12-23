@@ -1,0 +1,70 @@
+{
+  "id": "prediccion-de-saltos/ordenado",
+  "huella": "c927dab41aa846754f8d42473352a9b0d05e03c8c362e35731641a43fd159c52",
+  "huellas": {
+    "manifiesto": "b943671aafe6e15f30aca696aae2bdb977a49170c045db4ed11b05fd2f50e214",
+    "archivos": [
+      {
+        "nombre": "sumar.c",
+        "huella": "e3860e13aa3ccf8fed885d5f19787c6d83e6252766a79f35faf5cc60555684de"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "07959605c414f7bdda52babe7dd078f9058b8a2c0d325494b0512223909fc5a3"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:47:30.369Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.28
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O2 sumar.c medir.c -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados: 1.4 ciclos por número, suma 95568952\nordenados:    1.2 ciclos por número, suma 95568952\n",
+      "errores": ""
+    },
+    {
+      "id": "otras-opciones",
+      "orden": "gcc -std=c23 -O1 sumar.c medir.c -o sin-salto && ./sin-salto; echo; gcc -std=c23 -O1 -fno-if-conversion -fno-if-conversion2 sumar.c medir.c -o con-salto && ./con-salto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desordenados: 2.3 ciclos por número, suma 95568952\nordenados:    2.2 ciclos por número, suma 95568952\n\ndesordenados: 12.9 ciclos por número, suma 95568952\nordenados:    1.7 ciclos por número, suma 95568952\n",
+      "errores": ""
+    },
+    {
+      "id": "bucles",
+      "orden": "for p in sin-salto con-salto; do echo \"$p\"; objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=suma_grandes $p | sed -n '/^<suma_grandes>:/,/ret/p' | grep -v nop; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-salto\n<suma_grandes>:\n\tendbr64\n\ttest   esi,esi\n\tjle    <suma_grandes+0x3e>\n\tmov    rax,rdi\n\tmovsxd rsi,esi\n\tadd    rdi,rsi\n\tmov    ecx,0x0\n\tmovzx  esi,BYTE PTR [rax]\n\tmovzx  edx,sil\n\tadd    rdx,rcx\n\ttest   sil,sil\n\tcmovs  rcx,rdx\n\tadd    rax,0x1\n\tcmp    rax,rdi\n\tjne    <suma_grandes+0x20>\n\tmov    rax,rcx\n\tret\n\ncon-salto\n<suma_grandes>:\n\tendbr64\n\ttest   esi,esi\n\tjle    <suma_grandes+0x30>\n\tmov    rax,rdi\n\tmovsxd rsi,esi\n\tadd    rdi,rsi\n\tmov    ecx,0x0\n\tjmp    <suma_grandes+0x27>\n\tmovzx  edx,dl\n\tadd    rcx,rdx\n\tadd    rax,0x1\n\tcmp    rax,rdi\n\tje     <suma_grandes+0x35>\n\tmovzx  edx,BYTE PTR [rax]\n\ttest   dl,dl\n\tjns    <suma_grandes+0x1e>\n\tjmp    <suma_grandes+0x18>\n\tmov    ecx,0x0\n\tmov    rax,rcx\n\tret\n\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for o in -O1 -O2; do echo \"clang $o\"; clang -std=c23 $o sumar.c medir.c -o otro && ./otro; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang -O1\ndesordenados: 2.2 ciclos por número, suma 95568952\nordenados:    2.1 ciclos por número, suma 95568952\nclang -O2\ndesordenados: 1.3 ciclos por número, suma 95568952\nordenados:    1.3 ciclos por número, suma 95568952\n",
+      "errores": ""
+    }
+  ]
+}

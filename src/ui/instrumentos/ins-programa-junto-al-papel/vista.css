@@ -557,7 +557,7 @@
 
   /* — Con la letra al doble en un teléfono: sin la página de lejos, y la hoja en una columna —————————————— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .junto {
       --celda: 1.375rem;
       --calle: 0.625rem;

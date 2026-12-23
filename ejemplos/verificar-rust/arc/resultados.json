@@ -1,0 +1,41 @@
+{
+  "id": "verificar-rust/arc",
+  "huella": "2222dccaeac7c35850d6b9e12d2a56053f61a3abcf4366fd3290206a19846793",
+  "huellas": {
+    "manifiesto": "c1ee3965c1982559179353462ded312c2de0d5f05d5a608b6d3e04731da932b1",
+    "archivos": [
+      {
+        "nombre": "relajado.rs",
+        "huella": "f69b5b19c621fb9d818159cffa6768f24a43edfd4abcaa7854ab7bea52bf3018"
+      },
+      {
+        "nombre": "arreglado.rs",
+        "huella": "1156d0d73b20000d6a98e6ffbfb3a7403e559d41a7abb7d0c29201e1302b658a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:21:12.082Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "miri": "miri de rustc 1.103.0-nightly (7e1da703d 2026-12-22)"
+  },
+  "pasos": [
+    {
+      "id": "relajado",
+      "orden": "miri relajado.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "el hilo lee 0\n",
+      "errores": "error: Undefined Behavior: Data race detected between (1) non-atomic read on thread `unnamed-1` and (2) retag write of type `u32` on thread `main` at alloc302+0x8\n  --> relajado.rs:35:27\n   |\n35 |             Some(unsafe { &mut (*self.0.as_ptr()).valor })\n   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ (2) just happened here\n   |\nhelp: and (1) occurred earlier here\n  --> relajado.rs:63:38\n   |\n63 |     let hilo = thread::spawn(move || println!(\"el hilo lee {}\", otro.valor()));\n   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   = help: retags occur on all (re)borrows and as well as when references are copied or moved\n   = help: retags permit optimizations that insert speculative reads or writes\n   = help: therefore from the perspective of data races, a retag has the same implications as a read or write\n   = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior\n   = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information\n   = note: this is on thread `main`\n   = note: stack backtrace:\n           0: MiArc::si_es_el_unico\n               at relajado.rs:35:27: 35:56\n           1: main\n               at relajado.rs:65:30: 65:50\n\nnote: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace\n\nerror: aborting due to 1 previous error\n\n"
+    },
+    {
+      "id": "arreglado",
+      "orden": "miri arreglado.rs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el hilo lee 0\nal final hay 1\n",
+      "errores": ""
+    }
+  ]
+}

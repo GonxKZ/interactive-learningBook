@@ -1,0 +1,33 @@
+{
+  "id": "corutinas-en-cpp/mezclar",
+  "huella": "2a9549e06db8306ae51e67a6c664e94118283c94d24917829f2ace556ab40469",
+  "huellas": {
+    "manifiesto": "11b1b940e366ba73db81da7f421981aa6ea5f60b5953c8234a2d77f776392fb4",
+    "archivos": [
+      {
+        "nombre": "generador.hpp",
+        "huella": "65f4005e44d890d1db87e5e222fd0cc37bb73ee572bdaade0321bb026b1d298e"
+      },
+      {
+        "nombre": "mezclar.cpp",
+        "huella": "e4c01cd2c17ae286c4df7a82bf830fcf1ab77fcc24a26504254f3117864cd86e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:10:42.631Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mezclar.cpp -o mezclar && ./mezclar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 5 6 9 10 12 15 20 \n",
+      "errores": ""
+    }
+  ]
+}

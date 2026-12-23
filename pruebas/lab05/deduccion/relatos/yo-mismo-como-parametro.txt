@@ -26,7 +26,7 @@ linea · La línea = Compila
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `Yo` = `const Nota &`
       De `Yo` solo habla una pareja, y dice `const Nota &`.
-    funcion-1 · Lo que sale del molde = `leer(const Nota &)`
+    funcion-1 · Lo que sale del patrón = `leer(const Nota &)`
       Con `Yo = const Nota &`, los parámetros quedan así: `leer(const Nota &)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `fija` en `Yo &&yo` = Llega
@@ -58,7 +58,7 @@ linea · La línea = Compila
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `Yo` = `Nota`
       De `Yo` solo habla una pareja, y dice `Nota`.
-    funcion-1 · Lo que sale del molde = `leer(Nota &&)`
+    funcion-1 · Lo que sale del patrón = `leer(Nota &&)`
       Con `Yo = Nota`, los parámetros quedan así: `leer(Nota &&)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `Nota{1}` en `Yo &&yo` = Llega

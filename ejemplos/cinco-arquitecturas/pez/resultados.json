@@ -1,0 +1,45 @@
+{
+  "id": "cinco-arquitecturas/pez",
+  "huella": "56a10adc2423998e90bdc0a7c45df8e4cca9f84062b90e33fcd9c2caa10a1983",
+  "huellas": {
+    "manifiesto": "e827b06c93013b1c88ef860eb6396c21883eb38c4e368bc289eb433eb3c6b89f",
+    "archivos": [
+      {
+        "nombre": "antes.hpp",
+        "huella": "e6dca5b5a8c8263ce61363b8bb30642c86d064b75779a6b2da149d16410cb620"
+      },
+      {
+        "nombre": "antes.cpp",
+        "huella": "c0f9980e9caea220f05250c9f53b4351f72d2ca480927f303c0292a4dd60307f"
+      },
+      {
+        "nombre": "piezas.cpp",
+        "huella": "0fd2e25002a997f6adf130b103aa78790b5f514c27d6a2dcf40852f42cbbdb43"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:33:46.325Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror antes.cpp -o antes && ./antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3> 5> 6! 5< 4< 3< \nsuena: toc \n",
+      "errores": ""
+    },
+    {
+      "id": "piezas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror piezas.cpp -o piezas && ./piezas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "..>.....o...........J...\n...>.....o..........J...\n.....>....o.........J...\n........>..o........J...\n\n............o.......J...\n.............o..>..J....\n..............o..J..>...\n..............Jo......>.\n\npasan por mover 4, por chocar 2 y por dibujar 3 de 4\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/complejidad",
+  "titulo": "Contar comparaciones",
+  "determinista": true,
+  "archivos": [
+    "comparaciones.cpp",
+    "elegir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comparaciones",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comparaciones.cpp -o comparaciones && ./comparaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya ordenado: a mano 49995000, std::sort 166691\nbarajado: a mano 156743, std::sort 156614"
+        }
+      }
+    },
+    {
+      "id": "comparaciones-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 comparaciones.cpp -o comparaciones && ./comparaciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ya ordenado: a mano 49995000, std::sort 166691\nbarajado: a mano 156743, std::sort 156614"
+        }
+      }
+    },
+    {
+      "id": "elegir",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 elegir.cpp -o elegir && ./elegir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sort          160484\npartial_sort   10038  9999 9998 9997\nnth_element    29076  4999"
+        }
+      }
+    },
+    {
+      "id": "elegir-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 elegir.cpp -o elegir && ./elegir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sort          160484\npartial_sort   10038  9999 9998 9997\nnth_element    29076  4999"
+        }
+      }
+    }
+  ]
+}

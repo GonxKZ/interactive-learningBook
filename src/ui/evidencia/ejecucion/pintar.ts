@@ -102,6 +102,8 @@ function nombresDe(datos: readonly DatoEnMemoria[]): string {
   return `${nombres.slice(0, 2).join(', ')} y ${numeroEscrito(nombres.length - 2)} más`;
 }
 
+const DONDE_ESTA_EL_RESTO = { antes: 'arriba', entre: 'en medio', despues: 'abajo' } as const;
+
 function impresoHtml(memoria: Memoria, impreso: Impreso): string {
   const suelto = (clase: string, texto: string): string =>
     `<span class="${clase}" style="${cajaEn(impreso.caja)}">${escapar(texto)}</span>`;
@@ -124,7 +126,7 @@ function impresoHtml(memoria: Memoria, impreso: Impreso): string {
     case 'resto':
       return suelto(
         'ej-resto',
-        `y ${numeroEscrito(impreso.cuantos)} más ${impreso.lugar === 'antes' ? 'arriba' : 'abajo'}`,
+        `y ${numeroEscrito(impreso.cuantos)} más ${DONDE_ESTA_EL_RESTO[impreso.lugar]}`,
       );
     case 'doblez':
       return suelto('ej-resto ej-doblez', nombresDe(impreso.de));

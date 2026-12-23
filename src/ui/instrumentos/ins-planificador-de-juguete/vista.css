@@ -181,6 +181,11 @@
 
   /* — El tiempo ————————————————————————————————————————————————————————— */
 
+  /* Cede hasta que solo se ve una tarea y el principio de la siguiente, para que se note que hay más. */
+  .juguete > .tiempo-rollo {
+    min-block-size: 3.125rem;
+  }
+
   .juguete__renglon {
     position: relative;
     display: grid;
@@ -309,6 +314,17 @@
     }
   }
 
+  /* En una ventana baja, el ábaco se aprieta y el tiempo se queda con lo que sobre. Lo demás se desliza por dentro. */
+  @media (max-height: 36rem) {
+    @container vista (min-width: 12.01rem) and (max-width: 25.99rem) {
+      .juguete {
+        --renglon-escrito: 1rem;
+        --bandeja: var(--dedo);
+        gap: var(--e1);
+      }
+    }
+  }
+
   /* En un papel ancho, cada varilla sigue en su renglón. */
   @container vista (min-width: 26rem) {
     .juguete {
@@ -402,7 +418,7 @@
     }
 
     .juguete > .tiempo-rollo {
-      min-block-size: 4rem;
+      min-block-size: 3.375rem;
     }
 
     .juguete__renglon {

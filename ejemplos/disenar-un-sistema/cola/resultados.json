@@ -1,0 +1,29 @@
+{
+  "id": "disenar-un-sistema/cola",
+  "huella": "6d9bf7d360148adeca4614b8f47306ead85ffb611fe295a149563795d1405c05",
+  "huellas": {
+    "manifiesto": "600ed35bc8264c548b50340b57149a03eb26b46b5d84e272da76089f1fdb4844",
+    "archivos": [
+      {
+        "nombre": "cola.py",
+        "huella": "0e4b51b20cea3834347ba55c242321082eb131b07a17dc59801ead2757d0b648"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:14.141Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cola",
+      "orden": "python3 cola.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200 fotos en un segundo, y diez procesadores para reducirlas\n              le contestan a los   están todas a los\nsin cola                  9.45 s              9.45 s\ncon cola                  0.02 s              9.07 s\n",
+      "errores": ""
+    }
+  ]
+}

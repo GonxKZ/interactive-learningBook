@@ -1,0 +1,74 @@
+{
+  "id": "comportamiento-indefinido/cuatro",
+  "titulo": "Cuatro funciones que se salen de la norma",
+  "archivos": ["casos.c", "casos.h", "prueba.c", "opciones.sh"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "bash opciones.sh gcc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "bash opciones.sh clang",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere"
+        }
+      }
+    },
+    {
+      "id": "ubsan-clang",
+      "titulo": "Con el detector de Clang",
+      "orden": "clang -std=c23 -w -fsanitize=undefined -fno-sanitize-recover=undefined casos.c prueba.c -o prueba\nfor caso in crece da_la_vuelta apaga relee; do\n  echo \"$caso: $(./prueba $caso 2>&1 | head -n 1)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "overflow"
+        }
+      }
+    },
+    {
+      "id": "ubsan-gcc",
+      "titulo": "Con el detector de GCC",
+      "orden": "gcc -std=c23 -w -fsanitize=undefined -fno-sanitize-recover=undefined casos.c prueba.c -o prueba\nfor caso in crece da_la_vuelta apaga relee; do\n  echo \"$caso: $(./prueba $caso 2>&1 | head -n 1)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "null"
+        }
+      }
+    },
+    {
+      "id": "las-tres",
+      "titulo": "Con tres opciones a la vez",
+      "orden": "gcc -std=c23 -O2 -fno-strict-overflow -fno-strict-aliasing \\\n  -fno-delete-null-pointer-checks casos.c prueba.c -o prueba\nfor caso in crece da_la_vuelta apaga relee; do\n  echo \"$caso: $(./prueba $caso)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "apaga: -1"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Los avisos al compilar",
+      "orden": "for cc in gcc clang; do\n  echo \"$cc: $($cc -std=c23 -O2 -Wall -Wextra -c casos.c 2>&1 | grep warning)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "always evaluates to false"
+        }
+      }
+    }
+  ]
+}

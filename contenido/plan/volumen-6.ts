@@ -2978,7 +2978,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'relojes',
           compromiso:
-            'Mide el coste y la resolución real de clock_gettime, rdtsc, rdtscp y APERF, y explica por qué dos rdtsc seguidos pueden diferir en un solo tic.',
+            'Mide lo que cuesta leer clock_gettime, rdtsc y APERF, y explica por qué dos lecturas seguidas de un contador pueden salir al revés y por qué rdtsc no cuenta ciclos.',
         },
         {
           id: 'el-compilador-vacia-el-banco',
@@ -3380,6 +3380,8 @@ export const volumen6: PlanDeVolumen = {
         'panchenko-2019-bolt',
         'llvm-2026-bolt-readme',
         '07-spec-2026-wg21-cpp26-n5050',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
+        'agner-fog-2025-instruction-tables',
       ],
     }),
     planificar({
@@ -3489,6 +3491,11 @@ export const volumen6: PlanDeVolumen = {
         'riscv-2021-rvv-spec',
         'intel-2026-ispc-perfguide',
         'amd-2023-sog-zen4-57647',
+        'intel-2026-sdm-vol1',
+        'arm-2026-aapcs64',
+        'system-v-2025-amd64-psabi',
+        'agner-fog-2025-instruction-tables',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
       ],
     }),
     planificar({

@@ -1,0 +1,37 @@
+{
+  "id": "dibujo-dirigido-por-gpu/piramide",
+  "huella": "c0dfbf533cacc6a7b43bda8eefedf540a6139b6acce4d8a9b95c12e1e4e76382",
+  "huellas": {
+    "manifiesto": "39ae737d4fdf3dc71f4cf3557a1f838d585accc32f277b89c309579de3df2e7f",
+    "archivos": [
+      {
+        "nombre": "piramide.cpp",
+        "huella": "5e1ce10ac19407d8e464b64d69b1992c46ae8dce347a67225ddbf0eb9628387d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:18:00.744Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "piramide",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror piramide.cpp -o piramide && ./piramide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo más lejano de cada casilla, con 8 por 8\n 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00\n 1.00 1.00 1.00 1.00 1.00 0.59 0.77 1.00\n 0.43 1.00 1.00 1.00 1.00 0.37 0.32 0.29\n 0.43 0.51 1.00 1.00 0.45 0.37 0.30 0.30\n 1.00 1.00 0.30 0.30 0.30 0.30 0.64 0.64\n 1.00 1.00 1.00 1.00 0.44 0.30 0.64 0.64\n 1.00 0.26 0.24 0.24 0.59 0.31 1.00 1.00\n 1.00 0.26 0.24 0.24 1.00 1.00 1.00 0.35\n\n100000 cajas, 35985 tapadas del todo\ncon el máximo quita 18406 y se equivoca en 0\ncon la media quita 32460 y se equivoca en 16172\n",
+      "errores": ""
+    },
+    {
+      "id": "fina",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror piramide.cpp -o piramide && ./piramide fina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un nivel más fino y las cuatro esquinas: quita 24800 y se equivoca en 602\nun nivel más fino y las nueve casillas: quita 24478 y se equivoca en 0\n",
+      "errores": ""
+    }
+  ]
+}

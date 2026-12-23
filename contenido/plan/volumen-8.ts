@@ -827,7 +827,7 @@ const c09 = planificar({
   id: 'memoria-unificada',
   titulo: 'Memoria unificada',
   pregunta:
-    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda veinte veces más que el segundo?',
+    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda decenas de veces más que el segundo?',
   promesa:
     'Sabrás qué hace de verdad la memoria unificada (mover páginas cuando alguien las toca), cuánto cuesta cada movimiento en esta máquina, cómo evitarlo con prefetch y consejos, y qué cambia con HMM y con Grace Hopper.',
   bloques: ['Q', 'E'],
@@ -845,27 +845,27 @@ const c09 = planificar({
     {
       id: 'fallos-de-pagina-en-la-gpu',
       compromiso:
-        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda 51,7 ms frente a 2,5.',
+        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda decenas de veces más que el segundo.',
     },
     {
       id: 'paginas-que-van-y-vuelven',
       compromiso:
-        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, y cómo se ve ese ir y venir en la traza de Nsight Systems.',
+        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, cómo se adelanta el controlador (64 KiB, y después cada vez el doble) y qué cuesta tocar unas pocas.',
     },
     {
       id: 'prefetch-y-consejos',
       compromiso:
-        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre (20,7 ms aquí, lo mismo que copiar a mano) y qué indican a la GPU las distintas opciones de `cudaMemAdvise`.',
+        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre, con viajes de 2 MiB, y qué hace cada consejo de `cudaMemAdvise` cuando la CPU y la GPU leen por turnos.',
     },
     {
       id: 'mas-memoria-de-la-que-hay',
       compromiso:
-        'Qué pasa al pedir más memoria gestionada que la que tiene la GPU: 9 GiB con 8 GB funcionan, pero recorrerlos tarda 4,5 s.',
+        'Qué pasa al pedir más memoria gestionada que la que queda en la GPU: funciona, y varias pasadas al mismo vector echan y traen páginas sin parar.',
     },
     {
       id: 'hmm',
       compromiso:
-        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, con un primer recorrido que aquí cuesta 247 ms, y cómo se sabe si una máquina lo tiene.',
+        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, como un árbol hecho con `new`, con un primer recorrido más caro que con memoria gestionada, y cómo se sabe si una máquina lo tiene.',
     },
     {
       id: 'cuatro-clases-de-memoria-unificada',
@@ -900,7 +900,6 @@ const c09 = planificar({
   mitos: [21],
   laminas: ['lam-vida-de-una-pagina-gestionada', 'lam-cuatro-clases-de-memoria-unificada'],
   instrumentos: ['ins-coste-de-no-copiar'],
-  rayosx: ['rx-migraciones-en-nsys'],
   terminos: [
     'memoria-gestionada',
     'migracion-de-paginas-a-la-gpu',
@@ -942,7 +941,7 @@ const c10 = planificar({
     {
       id: 'subir-calcular-y-bajar-a-la-vez',
       compromiso:
-        'Cómo se parte un trabajo en trozos y streams para solapar copias y cálculo, y por qué en este portátil 256 MiB pasan de 44 a 25,2 ms.',
+        'Cómo se parte un trabajo en trozos y streams para solapar copias y cálculo, y por qué en este portátil 256 MiB pasan de 42 a 27 ms.',
     },
     {
       id: 'dos-motores-de-copia',
@@ -962,27 +961,27 @@ const c10 = planificar({
     {
       id: 'kernels-a-la-vez',
       compromiso:
-        'Cuándo dos kernels de streams distintos se ejecutan a la vez (dos kernels de un bloque: 16,3 ms en un stream, 8,0 en dos) y cuándo lo impiden los recursos del SM.',
+        'Cuándo dos kernels de streams distintos se ejecutan a la vez (dos kernels de un bloque: 16,1 ms en un stream, 8,1 en dos) y cuándo lo impiden los recursos del SM.',
     },
     {
       id: 'el-coste-de-lanzar',
       compromiso:
-        'Cuánto cuesta lanzar un kernel (1,55 µs aquí con lanzamientos encadenados) y por qué con kernels de pocos microsegundos el lanzamiento pesa más que el cálculo.',
+        'Cuánto cuesta lanzar un kernel y por qué con kernels de pocos microsegundos el lanzamiento pesa más que el cálculo.',
     },
     {
       id: 'grafos-cuda',
       compromiso:
-        'Cómo un grafo CUDA describe una secuencia de operaciones una vez (a mano o capturando un stream), se instancia y se lanza de golpe, y por qué baja el coste a 0,51 µs por kernel.',
+        'Cómo un grafo CUDA describe una secuencia de operaciones una vez (a mano o capturando un stream), se instancia y se lanza de golpe, y por qué con kernels muy cortos baja el coste a menos de 1 µs.',
     },
     {
       id: 'reservar-en-orden',
       compromiso:
-        'Por qué `cudaFree` sincroniza el dispositivo y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool (89,3 µs frente a 7,8 µs por pareja).',
+        'Por qué `cudaFree` espera a la GPU y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool, y qué pasa con ese pool cuando la CPU espera.',
     },
     {
       id: 'sincronizaciones-escondidas',
       compromiso:
-        'Qué llamadas sincronizan sin decirlo (`cudaMalloc`, `cudaFree`, copias desde memoria paginable, el stream por defecto) y cómo se encuentran en una traza.',
+        'Qué llamadas esperan sin decirlo (`cudaFree`, `cudaMemcpy` con streams normales, copias desde memoria paginable, el stream por defecto) y cómo se encuentran en una traza.',
     },
   ],
   prerrequisitos: ['cruzar-el-bus', 'primer-kernel'],
@@ -993,10 +992,10 @@ const c10 = planificar({
     'varias-gpu',
     'particulas-en-gpu',
   ],
-  laboratorios: ['lab12'],
+  laboratorios: [],
   laminas: ['lam-tres-colas-y-dos-motores'],
   instrumentos: ['ins-lanzar-o-grafo'],
-  rayosx: ['rx-solapamiento-en-nsys'],
+  rayosx: [],
   terminos: [
     'stream-cuda',
     'stream-por-defecto',
@@ -2130,7 +2129,7 @@ const c21 = planificar({
     {
       id: 'cufft-frente-a-fftw',
       compromiso:
-        'Cómo se compara una FFT de 2²⁴ puntos en cuFFT y en FFTW con 1 y 16 hilos, con y sin copias, y por qué la ventaja baja de 13 veces a 2 cuando los datos salen de la CPU.',
+        'Cuánto tarda en cuFFT una FFT de 2²⁴ puntos, cuánto más con las copias, y a qué velocidad tendría que ir una CPU con FFTW para empatar con el bus.',
     },
     {
       id: 'numeros-aleatorios-en-paralelo',
@@ -2377,7 +2376,7 @@ const c23 = planificar({
     {
       id: 'la-cpu-y-la-gpu-a-la-vez',
       compromiso:
-        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el reparto a medias (de 14 a 17 ms) gana a cada procesador por separado (de 19 a 23 y 25 ms).',
+        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el mejor reparto es el que hace que los dos acaben a la vez, contando las copias.',
     },
     {
       id: 'repartir-sobre-la-marcha',

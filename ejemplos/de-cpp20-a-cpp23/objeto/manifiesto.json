@@ -1,0 +1,46 @@
+{
+  "id": "de-cpp20-a-cpp23/objeto",
+  "titulo": "Cuatro funciones o una",
+  "archivos": [
+    "cuatro.cpp",
+    "una.cpp",
+    "usar.hpp",
+    "ver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Por referencia y por valor",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "c vale 1 y d, 11"
+        }
+      }
+    },
+    {
+      "id": "cuatro",
+      "titulo": "Con cuatro funciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "const std::string &&"
+        }
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Con una",
+      "orden": "g++ -std=c++23 -Wall -Wextra una.cpp -o una && ./una",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "const std::string &&"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

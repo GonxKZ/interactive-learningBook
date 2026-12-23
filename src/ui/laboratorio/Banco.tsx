@@ -426,7 +426,7 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       aria-labelledby={titulo}
       data-dos={comparada ? '' : undefined}
       // Un título y una frase: el dibujo les deja sitio en su página.
-      data-breve={prediccion === undefined && !conAjustes ? '' : undefined}
+      data-breve={prediccion === undefined && !conAjustes && dibujo.altoFijo !== true ? '' : undefined}
       ref={lamina}
       onKeyDown={alTeclear}
       onPointerDown={(evento) => {

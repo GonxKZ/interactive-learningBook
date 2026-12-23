@@ -550,4 +550,10 @@ const ajustes: readonly Ajuste<Configuracion>[] = [
   },
 ];
 
-export default registrarVista(mesaDelGuion, { Vista, viajes, ajustes, ajustables: ['no-cabe'] });
+export default registrarVista(mesaDelGuion, {
+  Vista,
+  altoFijo: true,
+  viajes,
+  ajustes,
+  ajustables: ['no-cabe'],
+});

@@ -543,4 +543,4 @@ function Vista(props: Props) {
   );
 }
 
-export default registrarVista(mesaDeAsignadores, { Vista, viajes: viajesDe });
+export default registrarVista(mesaDeAsignadores, { Vista, altoFijo: true, viajes: viajesDe });

@@ -653,6 +653,11 @@
     }
   }
 
+  /* Aquí es lo que sube la ficha con el dedo, y no el alto de la hoja del libro. */
+  .paginas .lamina {
+    --alto-hoja: initial;
+  }
+
   .paginas .lamina__estado {
     order: -1;
   }

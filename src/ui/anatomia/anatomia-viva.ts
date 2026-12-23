@@ -408,6 +408,11 @@ export class AnatomiaViva extends HTMLElement {
       if (suceso.tipo === 'senalar') this.#hacer({ tipo: 'senalar', pieza });
       else if (pieza !== null) this.#hacer({ tipo: 'elegir', pieza });
     });
+    // La ficha y el paso están encima de la página: al pasarla, se quedarían sobre otra.
+    this.closest('[data-libro]')?.addEventListener('libro:antes-de-pasar', () => {
+      this.#hacer({ tipo: 'recorrer', recorrido: null });
+      this.#hacer({ tipo: 'elegir', pieza: null });
+    });
     arrastrarHoja(figura, (cerrar) => {
       if (cerrar) this.#hacer({ tipo: 'elegir', pieza: null });
       else this.#descubrirElegida();

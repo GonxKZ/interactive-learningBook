@@ -133,18 +133,21 @@ for (const movimiento of ['reduce', 'no-preference'] as const) {
     test.setTimeout(90_000);
     await page.emulateMedia({ reducedMotion: movimiento });
     await abrir(page, 'errores-de-memoria', { width: 390, height: 844 });
-    const camara = page.locator('es-ejecucion', {
+    // La hoja que vuela lleva copias de lo que se ve: aquí cuentan solo las páginas del libro.
+    const camara = page.locator('.hojas > .paginas > es-ejecucion', {
       has: page.locator('[data-elemento="ejemplo:errores-de-memoria/camara"]'),
     });
     const lamina = camara.locator('.ej-lamina');
+    const ejecutada = camara.locator('[data-frase] .ej-paso-linea');
     const linea = camara.locator('.ej-listado .ej-linea[data-linea="31"]');
-    // Al listado se llega como el lector, pasando hojas.
-    await page.evaluate(
-      (id) => {
-        location.hash = id ?? '';
-      },
-      await camara.locator('figure').getAttribute('id'),
-    );
+    // Al listado se llega como el lector, pasando hojas. Un ejemplo que ya ha salido en el capítulo no lleva ancla, y sin
+    // ella habría que pasarlas todas.
+    await camara.locator('figure').evaluate((figura) => {
+      if (figura.id === '') figura.id = 'el-de-la-camara';
+      location.hash = figura.id;
+    });
+    const primera = camara.locator('.ej-listado .ej-linea').first();
+    await expect.poll(() => aLaVista(primera), { timeout: 20_000 }).toBe(true);
     while (!(await aLaVista(linea))) {
       await page.keyboard.press('ArrowRight');
       await expect(page.locator('[data-libro]')).not.toHaveAttribute('data-pasando');
@@ -152,11 +155,12 @@ for (const movimiento of ['reduce', 'no-preference'] as const) {
     expect(await aLaVista(lamina)).toBe(false);
     await linea.click();
     await expect.poll(() => aLaVista(lamina), { timeout: 20_000 }).toBe(true);
-    await expect(camara.locator('[data-frase]')).toContainText('línea 31.');
+    // Se ejecuta cuando la hoja ha caído, y con la máquina cargada eso tarda.
+    await expect(ejecutada).toHaveText('línea 31', { timeout: 20_000 });
     // Y en la tira, sin moverse de la página.
     const antes = page.url();
     await camara.locator('.ej-tira [data-actual]').click();
-    await expect(camara.locator('[data-frase]')).toContainText('línea 32.');
+    await expect(ejecutada).toHaveText('línea 32');
     expect(await aLaVista(lamina)).toBe(true);
     expect(page.url()).toBe(antes);
   });

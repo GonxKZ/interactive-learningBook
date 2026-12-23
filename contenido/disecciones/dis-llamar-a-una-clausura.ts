@@ -17,7 +17,7 @@ const diseccion: Diseccion = {
   id: 'dis-llamar-a-una-clausura',
   titulo: 'Llamar a una función, pieza a pieza',
   pregunta: '¿Dónde está escrito que una función ve lo que se veía donde la crearon?',
-  gramatica: 'ts',
+  gramatica: 'typescript',
   texto,
   seLee:
     'Saca de la clausura el código y el entorno. Gasta una unidad. Parte del entorno de la clausura y añade un eslabón por parámetro, cada uno con su valor en una celda nueva. Ejecuta el cuerpo con ese entorno y devuelve lo que salga, o `null` si no sale nada.',

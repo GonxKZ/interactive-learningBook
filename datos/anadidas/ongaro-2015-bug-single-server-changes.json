@@ -1,0 +1,26 @@
+{
+  "id": "ongaro-2015-bug-single-server-changes",
+  "title": "bug in single-server membership changes",
+  "authors": ["Diego Ongaro"],
+  "year": 2015,
+  "first_year": 2015,
+  "edition": "mensaje del 10 de julio de 2015 en la lista raft-dev",
+  "opened": "2026-12-23",
+  "chapters": ["raft"],
+  "category": "guia_curso",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["Raft", "consenso distribuido", "cambio de miembros"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://groups.google.com/g/raft-dev/c/t4xj6dJTP6E",
+  "access_group": "author_or_institutional_repo",
+  "access_type": "Mensaje del autor en una lista de correo pública",
+  "license": "Se lee gratis en el archivo de la lista. No dice con qué licencia",
+  "license_family": "Author-Authorized Free Distribution",
+  "related_ids": [
+    "stanford-2014-ongaro-consensus-bridging-theory-and-practice",
+    "16_pap_2014_ongaro_ousterhout_raft_consensus"
+  ],
+  "why_essential": "Corrige el capítulo 4 de su tesis. Cambiar los servidores de uno en uno se rompe si hay dos cambios a medias, y no basta con esperar a que se confirme el anterior.",
+  "web_ready_summary": "Un grupo de cuatro que se parte en dos al añadir una máquina cada líder, contado paso a paso, y la regla que falta: ningún líder cambia la lista hasta haber confirmado una entrada de su mandato."
+}

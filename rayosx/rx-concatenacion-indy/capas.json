@@ -1,0 +1,24 @@
+{"id":"rx-concatenacion-indy","huella":"0ed017c15046f668c12e563d7e39c13c04f88d2eb58cda659592046087a54cd5","huellas":{"manifiesto":"1c30d1c57f8cae218144542a99f1e32b01a64e2dd45ee8ba70295dc45cce69e0","archivos":[{"nombre":"Frase.java","huella":"51bbd2ea350f9391e06a9f0ce07cce10674a6503f44689cca39a831ddfe5a37f"}]},"generado":"2026-12-23T08:35:36.221Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","javac":"javac 21.0.13.1","javap":"21.0.13.1","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"javac 21","gramatica":"texto","procedencia":{"clase":"generada","orden":"javac Frase.java && javap -c -p *.class"},"lineas":[
+{"texto":"Compiled from \"Frase.java\"","origenes":[]},
+{"texto":"class Frase {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":12}]},
+{"texto":"  Frase();","origenes":[]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[]},
+{"texto":"       1: invokespecial #1                  // Method java/lang/Object.\"<init>\":()V","origenes":[]},
+{"texto":"       4: return","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"  static java.lang.String dice(java.lang.String, int);","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":50}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"       1: iload_1","origenes":[{"linea":3,"columna":32,"lineaFinal":3,"columnaFinal":38}]},
+{"texto":"       2: invokedynamic #7,  0              // InvokeDynamic #0:makeConcatWithConstants:(Ljava/lang/String;I)Ljava/lang/String;","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":44}]},
+{"texto":"       7: areturn","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":45}]},
+{"texto":"","origenes":[]},
+{"texto":"  static java.lang.String fija();","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":25}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: ldc           #11                 // String clave de sol","origenes":[{"linea":7,"columna":16,"lineaFinal":7,"columnaFinal":40}]},
+{"texto":"       2: areturn","origenes":[{"linea":7,"columna":9,"lineaFinal":7,"columnaFinal":41}]},
+{"texto":"}","origenes":[]}
+]}
+]}

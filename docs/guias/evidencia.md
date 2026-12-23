@@ -192,6 +192,23 @@ Lo que demuestra tiene los límites que se le pongan:
 - Los datos que no cumplen un `kani::assume` no se miran.
 - Con hilos no sirve.
 
+## SIMD con Highway o con la biblioteca de Agner Fog
+
+Ninguna de las dos viene con el compilador. Se instalan juntas, una vez:
+
+```sh
+herramientas/evidencia/vectores/vectores --instalar
+```
+
+Van a `~/.cache/estratos`, con las versiones y las huellas fijadas en `herramientas/evidencia/vectores/vectores`, y ocupan 12 MB. En el manifiesto, `$(vectores)` escribe las opciones que necesita el compilador. Va al final, detrás de los archivos, porque una de ellas es la biblioteca con la que se enlaza:
+
+```json
+{ "id": "highway", "titulo": "Con Highway", "orden": "g++ -std=c++23 -O2 suma.cpp -o suma $(vectores) && ./suma",
+  "espera": { "clase": "exito" } }
+```
+
+Highway tarda en compilar, y más si se le piden varios procesadores en el mismo programa. Con `-DHWY_DISABLED_TARGETS` se le quitan los que no hagan falta.
+
 ## Dos ejecuciones, y qué se guarda
 
 `pnpm ejemplos` ejecuta cada ejemplo dos veces, cada una en su copia. Lo que espera cada paso se tiene que cumplir las dos veces; si se cumple solo una, el paso falla con «solo a veces». Si el manifiesto dice `"determinista": true`, las dos ejecuciones tienen que escribir lo mismo y, si no, te dice la primera línea que cambia. Si dice `false`, se guarda la primera. Para enseñar que cada vez sale una cosa distinta, ejecuta el programa varias veces dentro del mismo paso, como en `for i in 1 2 3; do ./carrera; done`: lo guardado tendrá las tres salidas.
@@ -465,7 +482,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
 | `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
-| `usa «cortexm»… y aquí no está instalado`, `usa «miri»…` o `usa «kani»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri), [Kani](#demostrar-con-kani)). |
+| `usa «cortexm»… y aquí no está instalado`, `usa «miri»…`, `usa «kani»…` o `usa «vectores»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri), [Kani](#demostrar-con-kani), [Highway y vectorclass](#simd-con-highway-o-con-la-biblioteca-de-agner-fog)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |

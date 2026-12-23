@@ -1,0 +1,233 @@
+{
+  "id": "representacion-intermedia/ssa",
+  "huella": "58c29a74512a51e6c04c9201e80e778d8c46c003f8df73d790bc4a85d873d037",
+  "huellas": {
+    "manifiesto": "8a08c995b4164cb643f0fdeba74783c0004ed298e5bec6a3a604d22c11aac105",
+    "archivos": [
+      {
+        "nombre": "ir.ts",
+        "huella": "72ab721eab8c2ef7e31f5fc2c0292c3250530aacfe3c1bf0378bba3f6455cf44"
+      },
+      {
+        "nombre": "grafo.ts",
+        "huella": "80f94504241892414a24c6c848a158a7f254e8858b73da908143e4185b58e3cf"
+      },
+      {
+        "nombre": "ssa.ts",
+        "huella": "eac54ce60e1bade7020a8180f4f229fdede672c5f66734869372ed7377cca9f1"
+      },
+      {
+        "nombre": "braun.ts",
+        "huella": "fb9c9e6c714b5dedf967d8cf34944b2f820bb34710ebee05b3415a8054a4a931"
+      },
+      {
+        "nombre": "constantes.ts",
+        "huella": "b5fee034199a9ac1bbe49583da5d7c8fe9c95d8f81366727d6d6da4eaec54050"
+      },
+      {
+        "nombre": "salir.ts",
+        "huella": "b1cc4a6a7b8197ddd18e30928fd342a98fcc55ce1b3f486277d321f846753377"
+      },
+      {
+        "nombre": "ejecuta.ts",
+        "huella": "36965b442f73f5591c2b8da8c23ef7cc3d3c33ce95ef18d8a4a667e0a8e1c5ae"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "fbdc99fcb606b3c0b4ad9968eaae91c78369f64cba96abca7958bfb64448175a"
+      },
+      {
+        "nombre": "suma.ir",
+        "huella": "b8e6aece2efbffdb233859e319b0cf5f58f07be8387ab87506952442f7ef1c0f"
+      },
+      {
+        "nombre": "reparte.ir",
+        "huella": "a21cff2493c5df5eb2bce94c399541aaa7a2668aa95e429d8c76c7d50510f0b7"
+      },
+      {
+        "nombre": "precio.ir",
+        "huella": "e308dded90d15255a339c5df7fb256820e573ea7d9c5091e49077f6b6263bb50"
+      },
+      {
+        "nombre": "enredo.ir",
+        "huella": "527f9e8bf821646c8bbd8f27c5486facc45e46d30095ec397d67cbc5b8c8dd66"
+      },
+      {
+        "nombre": "turnos.ir",
+        "huella": "9ec44f75fc5ba41fbf4c8ff5dff561c5f23d26b4e6f797195399f39d519beb0b"
+      },
+      {
+        "nombre": "penultimo.ir",
+        "huella": "32ed365b802a69acef44061ac4ea1809a0830a4d23d83c84f1c987c5821f5b3e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:55:20.671Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "bloques",
+      "orden": "node ver.ts bloques suma.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_cuadrados(hasta)\nentrada:\n  s = copia 0\n  i.cuenta = copia 1\n  i.limite = copia hasta\n  salta para.1.mira\npara.1.mira:\n  %4 = menor_e i.cuenta, i.limite\n  si %4, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta\n  i = copia i.cuenta\n  %6 = mul_e i, i\n  s = suma_e s, %6\n  i.cuenta = suma_e i.cuenta, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve s\n",
+      "errores": ""
+    },
+    {
+      "id": "flujo",
+      "orden": "node ver.ts flujo reparte.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         se llega desde              sigue en\nentrada        -                           para.1.mira\npara.1.mira    entrada, si.1.fin           para.1.vuelta, para.1.fin\npara.1.vuelta  para.1.mira                 si.1.cierto, si.1.fin\nsi.1.cierto    para.1.vuelta               si.1.fin\nsi.1.fin       para.1.vuelta, si.1.cierto  para.1.mira\npara.1.fin     para.1.mira                 -\n",
+      "errores": ""
+    },
+    {
+      "id": "dominadores",
+      "orden": "node ver.ts dominadores reparte.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         vuelta 1       vuelta 2\npara.1.mira    entrada        entrada\npara.1.fin     para.1.mira    para.1.mira\npara.1.vuelta  para.1.mira    para.1.mira\nsi.1.cierto    para.1.vuelta  para.1.vuelta\nsi.1.fin       para.1.vuelta  para.1.vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "enredo",
+      "orden": "node ver.ts dominadores enredo.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque  vuelta 1  vuelta 2  vuelta 3  vuelta 4\na       entrada   entrada   entrada   entrada\nb       entrada   entrada   entrada   entrada\nc       b         b         entrada   entrada\nd       b         entrada   entrada   entrada\ne       entrada   entrada   entrada   entrada\n",
+      "errores": ""
+    },
+    {
+      "id": "frontera",
+      "orden": "node ver.ts frontera reparte.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque         dominador inmediato  frontera\nentrada        -                    -\npara.1.mira    entrada              para.1.mira\npara.1.fin     para.1.mira          -\npara.1.vuelta  para.1.mira          para.1.mira\nsi.1.cierto    para.1.vuelta        si.1.fin\nsi.1.fin       para.1.vuelta        para.1.mira\n",
+      "errores": ""
+    },
+    {
+      "id": "precio-ssa",
+      "orden": "node ver.ts podada precio.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "precio(n.1, socio.1)\nentrada:\n  descuento.1 = copia 0\n  si socio.1, si.1.cierto, si.1.fin\nsi.1.cierto:\n  descuento.2 = copia 20\n  salta si.1.fin\nsi.1.fin:\n  descuento.3 = phi entrada: descuento.1, si.1.cierto: descuento.2\n  %3 = resta_e n.1, descuento.3\n  devuelve %3\n",
+      "errores": ""
+    },
+    {
+      "id": "precio-constantes",
+      "orden": "node ver.ts constantes precio.ir | grep phi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  descuento.3 = phi entrada: 0, si.1.cierto: 20\n",
+      "errores": ""
+    },
+    {
+      "id": "minima",
+      "orden": "node ver.ts minima reparte.ir | grep phi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  total.2 = phi entrada: total.1, si.1.fin: total.4\n  resto.2 = phi entrada: resto.1, si.1.fin: resto.3\n  tercio.2 = phi entrada: tercio.1, si.1.fin: tercio.3\n  i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3\n  i.1 = phi entrada: indefinido, si.1.fin: i.2\n  total.4 = phi para.1.vuelta: total.2, si.1.cierto: total.3\n",
+      "errores": ""
+    },
+    {
+      "id": "minima-entera",
+      "orden": "node ver.ts minima reparte.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reparte(n.1)\nentrada:\n  total.1 = copia 0\n  resto.1 = copia 0\n  tercio.1 = copia 0\n  i.cuenta.1 = copia 0\n  i.limite.1 = copia n.1\n  salta para.1.mira\npara.1.mira:\n  total.2 = phi entrada: total.1, si.1.fin: total.4\n  resto.2 = phi entrada: resto.1, si.1.fin: resto.3\n  tercio.2 = phi entrada: tercio.1, si.1.fin: tercio.3\n  i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3\n  i.1 = phi entrada: indefinido, si.1.fin: i.2\n  %6 = menor_e i.cuenta.2, i.limite.1\n  si %6, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta\n  i.2 = copia i.cuenta.2\n  resto.3 = mod_e i.2, 3\n  tercio.3 = div_e i.2, 3\n  %8 = igual_e resto.3, 0\n  si %8, si.1.cierto, si.1.fin\nsi.1.cierto:\n  total.3 = suma_e total.2, tercio.3\n  salta si.1.fin\nsi.1.fin:\n  total.4 = phi para.1.vuelta: total.2, si.1.cierto: total.3\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve total.2\n",
+      "errores": ""
+    },
+    {
+      "id": "podada",
+      "orden": "node ver.ts podada reparte.ir | grep phi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  total.2 = phi entrada: total.1, si.1.fin: total.4\n  i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3\n  total.4 = phi para.1.vuelta: total.2, si.1.cierto: total.3\n",
+      "errores": ""
+    },
+    {
+      "id": "suma-ssa",
+      "orden": "node ver.ts podada suma.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_cuadrados(hasta.1)\nentrada:\n  s.1 = copia 0\n  i.cuenta.1 = copia 1\n  i.limite.1 = copia hasta.1\n  salta para.1.mira\npara.1.mira:\n  s.2 = phi entrada: s.1, para.1.vuelta: s.3\n  i.cuenta.2 = phi entrada: i.cuenta.1, para.1.vuelta: i.cuenta.3\n  %4 = menor_e i.cuenta.2, i.limite.1\n  si %4, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta\n  i.1 = copia i.cuenta.2\n  %6 = mul_e i.1, i.1\n  s.3 = suma_e s.2, %6\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve s.2\n",
+      "errores": ""
+    },
+    {
+      "id": "braun",
+      "orden": "node ver.ts braun reparte.ir | grep 'phi\\|i.cuenta.4 ='",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.4\n  total.2 = phi entrada: total.1, si.1.fin: total.4\n  total.4 = phi para.1.vuelta: total.2, si.1.cierto: total.3\n  i.cuenta.4 = suma_e i.cuenta.2, 1\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "node ver.ts iguales reparte.ir 300",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6 formas, de 0 a 300: 0 distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "turnos",
+      "orden": "node ver.ts valores turnos.ir 0 1 2 3 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n  con phi  deprisa  bien\n0  1        1        1\n1  2        2        2\n2  1        2        1\n3  2        2        2\n4  1        2        1\n",
+      "errores": ""
+    },
+    {
+      "id": "turnos-deprisa",
+      "orden": "node ver.ts sin-phi-deprisa turnos.ir | grep -A5 'vuelta:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para.1.vuelta:\n  gasta\n  i.3 = suma_e i.2, 1\n  a.2 = copia b.2\n  b.2 = copia a.2\n  i.2 = copia i.3\n",
+      "errores": ""
+    },
+    {
+      "id": "turnos-bien",
+      "orden": "node ver.ts sin-phi turnos.ir | grep -A7 'vuelta:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para.1.vuelta:\n  gasta\n  i.3 = suma_e i.2, 1\n  i.2 = copia i.3\n  %aparte = copia a.2\n  a.2 = copia b.2\n  b.2 = copia %aparte\n  salta para.1.mira\n",
+      "errores": ""
+    },
+    {
+      "id": "penultimo",
+      "orden": "node ver.ts valores penultimo.ir 1 2 3 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n  con phi  deprisa  bien\n1  0        1        0\n2  1        2        1\n3  2        3        2\n4  3        4        3\n",
+      "errores": ""
+    },
+    {
+      "id": "penultimo-deprisa",
+      "orden": "node ver.ts sin-phi-deprisa penultimo.ir | sed -n '/^bucle:/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bucle:\n  x.3 = suma_e x.2, 1\n  %3 = menor_e x.3, n\n  x.2 = copia x.3\n  si %3, bucle, fin\nfin:\n  devuelve x.2\n",
+      "errores": ""
+    },
+    {
+      "id": "penultimo-bien",
+      "orden": "node ver.ts sin-phi penultimo.ir | sed -n '/^bucle:/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bucle:\n  x.3 = suma_e x.2, 1\n  %3 = menor_e x.3, n\n  si %3, bucle.a.bucle, fin\nbucle.a.bucle:\n  x.2 = copia x.3\n  salta bucle\nfin:\n  devuelve x.2\n",
+      "errores": ""
+    },
+    {
+      "id": "reparte-sin-phi",
+      "orden": "node ver.ts podada reparte.ir > podada.ir\nnode ver.ts sin-phi podada.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reparte(n.1)\nentrada:\n  total.1 = copia 0\n  resto.1 = copia 0\n  tercio.1 = copia 0\n  i.cuenta.1 = copia 0\n  i.limite.1 = copia n.1\n  total.2 = copia total.1\n  i.cuenta.2 = copia i.cuenta.1\n  salta para.1.mira\npara.1.mira:\n  %6 = menor_e i.cuenta.2, i.limite.1\n  si %6, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta\n  i.1 = copia i.cuenta.2\n  resto.2 = mod_e i.1, 3\n  tercio.2 = div_e i.1, 3\n  %8 = igual_e resto.2, 0\n  si %8, si.1.cierto, para.1.vuelta.a.si.1.fin\npara.1.vuelta.a.si.1.fin:\n  total.4 = copia total.2\n  salta si.1.fin\nsi.1.cierto:\n  total.3 = suma_e total.2, tercio.2\n  total.4 = copia total.3\n  salta si.1.fin\nsi.1.fin:\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  total.2 = copia total.4\n  i.cuenta.2 = copia i.cuenta.3\n  salta para.1.mira\npara.1.fin:\n  devuelve total.2\n",
+      "errores": ""
+    }
+  ]
+}

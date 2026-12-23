@@ -1,0 +1,243 @@
+{
+  "id": "representacion-intermedia/ssa",
+  "titulo": "Bloques, dominadores y forma SSA sobre la representación de L",
+  "archivos": [
+    "ir.ts",
+    "grafo.ts",
+    "ssa.ts",
+    "braun.ts",
+    "constantes.ts",
+    "salir.ts",
+    "ejecuta.ts",
+    "ver.ts",
+    "suma.ir",
+    "reparte.ir",
+    "precio.ir",
+    "enredo.ir",
+    "turnos.ir",
+    "penultimo.ir"
+  ],
+  "pasos": [
+    {
+      "id": "bloques",
+      "titulo": "Partido en bloques",
+      "orden": "node ver.ts bloques suma.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salta para.1.mira"
+        }
+      }
+    },
+    {
+      "id": "flujo",
+      "titulo": "De dónde se llega y por dónde se sigue",
+      "orden": "node ver.ts flujo reparte.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para.1.vuelta, si.1.cierto"
+        }
+      }
+    },
+    {
+      "id": "dominadores",
+      "titulo": "El dominador inmediato de cada bloque, vuelta a vuelta",
+      "orden": "node ver.ts dominadores reparte.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 2"
+        }
+      }
+    },
+    {
+      "id": "enredo",
+      "titulo": "Un grafo en el que se entra al bucle por dos sitios",
+      "orden": "node ver.ts dominadores enredo.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 4"
+        }
+      }
+    },
+    {
+      "id": "frontera",
+      "titulo": "Dónde se acaba lo que domina cada bloque",
+      "orden": "node ver.ts frontera reparte.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "frontera"
+        }
+      }
+    },
+    {
+      "id": "precio-ssa",
+      "titulo": "El descuento, en forma SSA",
+      "orden": "node ver.ts podada precio.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "descuento.3 = phi"
+        }
+      }
+    },
+    {
+      "id": "precio-constantes",
+      "titulo": "Y con las constantes en su sitio",
+      "orden": "node ver.ts constantes precio.ir | grep phi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0, si.1.cierto: 20"
+        }
+      }
+    },
+    {
+      "id": "minima",
+      "titulo": "Las phi de la forma mínima",
+      "orden": "node ver.ts minima reparte.ir | grep phi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "resto.2 = phi"
+        }
+      }
+    },
+    {
+      "id": "minima-entera",
+      "titulo": "La forma mínima, entera",
+      "orden": "node ver.ts minima reparte.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total.4 = phi"
+        }
+      }
+    },
+    {
+      "id": "podada",
+      "titulo": "Las phi de la forma podada",
+      "orden": "node ver.ts podada reparte.ir | grep phi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total.4 = phi"
+        }
+      }
+    },
+    {
+      "id": "suma-ssa",
+      "titulo": "suma_cuadrados en forma SSA",
+      "orden": "node ver.ts podada suma.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s.2 = phi"
+        }
+      }
+    },
+    {
+      "id": "braun",
+      "titulo": "Las phi que deja el método de Braun",
+      "orden": "node ver.ts braun reparte.ir | grep 'phi\\|i.cuenta.4 ='",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i.cuenta.4"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Todas las formas, contra el programa sin tocar",
+      "orden": "node ver.ts iguales reparte.ir 300",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 distintos"
+        }
+      }
+    },
+    {
+      "id": "turnos",
+      "titulo": "Los turnos, con las copias puestas de dos maneras",
+      "orden": "node ver.ts valores turnos.ir 0 1 2 3 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "deprisa"
+        }
+      }
+    },
+    {
+      "id": "turnos-deprisa",
+      "titulo": "Las copias, según salen",
+      "orden": "node ver.ts sin-phi-deprisa turnos.ir | grep -A5 'vuelta:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b.2 = copia a.2"
+        }
+      }
+    },
+    {
+      "id": "turnos-bien",
+      "titulo": "Las copias, puestas en fila",
+      "orden": "node ver.ts sin-phi turnos.ir | grep -A7 'vuelta:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "%aparte"
+        }
+      }
+    },
+    {
+      "id": "penultimo",
+      "titulo": "El penúltimo, con las copias puestas de dos maneras",
+      "orden": "node ver.ts valores penultimo.ir 1 2 3 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "deprisa"
+        }
+      }
+    },
+    {
+      "id": "penultimo-deprisa",
+      "titulo": "La copia, antes del salto",
+      "orden": "node ver.ts sin-phi-deprisa penultimo.ir | sed -n '/^bucle:/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x.2 = copia x.3"
+        }
+      }
+    },
+    {
+      "id": "penultimo-bien",
+      "titulo": "La copia, en su propio bloque",
+      "orden": "node ver.ts sin-phi penultimo.ir | sed -n '/^bucle:/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bucle.a.bucle:"
+        }
+      }
+    },
+    {
+      "id": "reparte-sin-phi",
+      "titulo": "reparte, otra vez sin phi",
+      "orden": "node ver.ts podada reparte.ir > podada.ir\nnode ver.ts sin-phi podada.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para.1.vuelta.a.si.1.fin"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

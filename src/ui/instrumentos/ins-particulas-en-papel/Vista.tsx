@@ -517,7 +517,9 @@ function Frase({ estado, pieza, actuar, medio }: Props) {
 
 function Vista(props: Props) {
   const { estado, pieza, escena } = props;
-  const { rebote, conjetura, ahora } = estado;
+  const { rebote, conjetura, probados, ahora } = estado;
+  /** Las siete frases no caben con sus pruebas. Al probar una, lo que se ve es la prueba. */
+  const lamina = useAsomar<HTMLDivElement>('[data-casos]', probados === 0 ? null : probados);
   const margen = escena === 'sin-rebote' ? 1 : 0;
   const medidas: Medidas<'--columnas' | '--margen'> = {
     '--columnas': ahora.ancho + 2 * margen,
@@ -525,6 +527,7 @@ function Vista(props: Props) {
   };
   return (
     <div
+      ref={lamina}
       className="caja-papel banco__desliza"
       data-con={conjetura === null ? 'hoja' : 'frase'}
       style={medidas}

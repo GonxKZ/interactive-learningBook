@@ -12,19 +12,15 @@
     --celda: calc((var(--papel-de-la-caja) - var(--canal) - var(--pared)) / var(--columnas));
     --alto-caja: clamp(3.25rem, calc(var(--alto) * 0.19), 4.75rem);
     --fila: clamp(1.5rem, calc((var(--alto) - 14rem) / 10), 1.75rem);
-    box-sizing: content-box;
     display: grid;
     gap: var(--e2);
-    grid-template: 'regla' auto 'caja' auto 'nota' auto 'hoja' minmax(calc(3 * var(--fila)), auto) / minmax(
+    grid-template: 'regla' auto 'caja' auto 'nota' auto 'hoja' minmax(calc(3 * var(--fila)), 1fr) / minmax(
         0,
         1fr
       );
     align-content: start;
+    box-sizing: content-box;
     max-block-size: var(--alto);
-    margin: -5px;
-    overflow: hidden auto;
-    padding: 5px;
-    scrollbar-width: none;
     line-height: 1.4;
   }
 
@@ -597,7 +593,7 @@
       --al-margen: 7.25rem;
       --papel-de-la-caja: calc(100cqi - var(--al-margen) - var(--e3));
       column-gap: var(--e3);
-      grid-template: 'caja regla' auto 'hoja nota' minmax(calc(3 * var(--fila)), auto) / minmax(0, 1fr) var(
+      grid-template: 'caja regla' auto 'hoja nota' minmax(calc(3 * var(--fila)), 1fr) / minmax(0, 1fr) var(
           --al-margen
         );
     }

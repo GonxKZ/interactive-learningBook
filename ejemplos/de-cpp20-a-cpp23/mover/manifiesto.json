@@ -1,0 +1,30 @@
+{
+  "id": "de-cpp20-a-cpp23/mover",
+  "titulo": "Devolver lo que se va a tirar",
+  "archivos": [
+    "devolver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "veinte",
+      "titulo": "En C++20",
+      "orden": "g++ -std=c++20 -fno-diagnostics-show-caret -c devolver.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind"
+      }
+    },
+    {
+      "id": "veintitres",
+      "titulo": "En C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c devolver.cpp && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

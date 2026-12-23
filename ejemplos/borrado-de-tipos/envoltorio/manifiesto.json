@@ -1,0 +1,33 @@
+{
+  "id": "borrado-de-tipos/envoltorio",
+  "titulo": "Cualquier cosa que se sepa dibujar",
+  "determinista": true,
+  "archivos": [
+    "dibujable.hpp",
+    "documento.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "documento",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra documento.cpp -o documento && ./documento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "documento\n  7\n  «hola»\n  círculo de 3\n  documento\n    «otra cosa»\n    «hola»\n    círculo de 3"
+        }
+      }
+    },
+    {
+      "id": "documento-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra documento.cpp -o documento && ./documento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "documento\n  7\n  «hola»\n  círculo de 3\n  documento\n    «otra cosa»\n    «hola»\n    círculo de 3"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "almacenes-de-hiperescala/memcache",
+  "huella": "e1f04771869ddaf9d0e1714d4be43829bd35ea5301b5968d1d308c4d25814846",
+  "huellas": {
+    "manifiesto": "2a91f607cdbe0800507e4d5238ebb7f35a3872d7715c075d876ac07b8a0ec91c",
+    "archivos": [
+      {
+        "nombre": "arriendos.py",
+        "huella": "873bab09be7e2b46cb9ac827233cd66ca8ddb7838f59acf3173d3396e1106824"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:43:49.286Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "viejos",
+      "orden": "python3 arriendos.py viejos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "órdenes en los que se queda dentro un valor viejo\nuno lee y otro escribe    sin permiso     1 de    10   con permiso 0 de 10\ndos leen y dos escriben   sin permiso  3964 de 25200   con permiso 0 de 25200\n",
+      "errores": ""
+    },
+    {
+      "id": "estampida",
+      "orden": "python3 arriendos.py estampida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en un minuto, con 2000 lecturas por segundo y un cambio cada segundo\n                             consultas a la base  se llevan el viejo\ntodos van a la base                         6000               0.0 %\nuno cada vez                                  60               5.0 %\nuno cada diez segundos                         6              89.7 %\n",
+      "errores": ""
+    }
+  ]
+}

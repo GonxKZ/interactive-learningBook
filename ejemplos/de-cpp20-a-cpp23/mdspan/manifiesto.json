@@ -1,0 +1,28 @@
+{
+  "id": "de-cpp20-a-cpp23/mdspan",
+  "titulo": "Una cabecera de C++23",
+  "archivos": [
+    "tablero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c tablero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mdspan"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c tablero.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mdspan"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,61 @@
+{
+  "id": "streams-y-grafos/lanzar",
+  "huella": "a1d82b62406ab36107f31086e52b661bd45191bffa2ed432146ea17e9db53810",
+  "huellas": {
+    "manifiesto": "7920f234451ea2562c1e1de76fa95c6b114e70afc8a5a0cb8f157b97f3e6bc75",
+    "archivos": [
+      {
+        "nombre": "lanzar.cu",
+        "huella": "8f0cd0974e6985bbe50d55aee9b3a6a7520630bb7ac455dd10698c4ad641802f"
+      },
+      {
+        "nombre": "preparar.cu",
+        "huella": "bae7e25a797b44bef0ef638a81ac5e3fe9dc7e2ba16f60c789f803f2ddd405b3"
+      },
+      {
+        "nombre": "cola-llena.cu",
+        "huella": "662c41a0b07a3b712fc9287a2f874df5cec4449efe3c7eeb888f14f0aa28d225"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:18:15.915Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.92
+  },
+  "pasos": [
+    {
+      "id": "lanzar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 lanzar.cu -o lanzar && ./lanzar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  ciclos esperando a cada uno       seguidos  en un grafo\n       0              7.40 us        4.10 us      0.63 us\n    5000              9.37 us        3.67 us      2.60 us\n   25000             16.60 us       11.05 us     10.59 us\n  125000             57.43 us       51.08 us     50.63 us\n",
+      "errores": ""
+    },
+    {
+      "id": "preparar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 preparar.cu -o preparar && ./preparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " kernels       capturar     instanciar      primera vez        las demas      uno a uno\n       1           2 us           9 us             9 us             7 us           9 us\n      20          22 us          58 us            33 us            22 us          90 us\n     200         257 us         544 us           235 us           157 us        1097 us\n",
+      "errores": ""
+    },
+    {
+      "id": "cola-llena",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cola-llena.cu -o cola-llena && ./cola-llena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el lanzamiento 1022 tarda 93 ms en volver\nel lanzamiento 1022 tarda 93 ms en volver\nel lanzamiento 1022 tarda 93 ms en volver\n",
+      "errores": ""
+    }
+  ]
+}

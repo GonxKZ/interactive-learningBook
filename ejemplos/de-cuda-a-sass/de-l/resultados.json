@@ -1,0 +1,52 @@
+{
+  "id": "de-cuda-a-sass/de-l",
+  "huella": "232749d6c43c98923f069a2422538a252733501b7501b47b94cbdd91f98f904f",
+  "huellas": {
+    "manifiesto": "f0fe8ae5ce7747440eb7f55443ca062a88c752ee8cbaaca3ee06437420e1859c",
+    "archivos": [
+      {
+        "nombre": "mayor.ll",
+        "huella": "f27bfc4892597f2274376d3238d66fbbd4997bf433cfbad7ff201b0f4e9f31a1"
+      },
+      {
+        "nombre": "lanza.cpp",
+        "huella": "3867df9d6bf077b4be69fb54396b1abce9c51c67d171b9cd15ebf090164ed0b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:52:45.256Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "llc": "Ubuntu LLVM version 21.1.8",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "opt": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ptx",
+      "orden": "opt -O2 -S mayor.ll -o - | llc -mcpu=sm_89 -o mayor.ptx\nsed -n '/^.version/,/^.address/p; /entry/,/^}/p' mayor.ptx | grep -v '^$\\|//.*%bb\\|// --'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".version 7.8\n.target sm_89\n.address_size 64\n.visible .entry mayores(\n\t.param .u64 .ptr .align 1 mayores_param_0,\n\t.param .u64 .ptr .align 1 mayores_param_1\n)                                       // @mayores\n{\n\t.reg .b32 \t%r<2>;\n\t.reg .b64 \t%rd<11>;\n\tld.param.b64 \t%rd1, [mayores_param_0];\n\tcvta.to.global.u64 \t%rd2, %rd1;\n\tld.param.b64 \t%rd3, [mayores_param_1];\n\tcvta.to.global.u64 \t%rd4, %rd3;\n\tmov.u32 \t%r1, %tid.x;\n\tmul.wide.u32 \t%rd5, %r1, 8;\n\tadd.s64 \t%rd6, %rd2, %rd5;\n\tadd.s64 \t%rd7, %rd4, %rd5;\n\tld.global.b64 \t%rd8, [%rd6];\n\tld.global.b64 \t%rd9, [%rd7];\n\tmax.s64 \t%rd10, %rd8, %rd9;\n\tst.global.b64 \t[%rd6], %rd10;\n\tret;\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "primera",
+      "orden": "nvcc -std=c++20 lanza.cpp -lcuda -o lanza\nexport CUDA_CACHE_PATH=$PWD/cache\n./lanza mayor.ptx primera.txt\nfind cache -type f | wc -l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 9 -1 41 \n2\n",
+      "errores": ""
+    },
+    {
+      "id": "segunda",
+      "orden": "export CUDA_CACHE_PATH=$PWD/cache\n./lanza mayor.ptx segunda.txt\ncat primera.txt segunda.txt | awk 'NR == 1 { antes = $1 } NR == 2 { print ($1 * 10 < antes ? \"la segunda carga tarda menos de la décima parte\" : \"tardan parecido\") }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 9 -1 41 \nla segunda carga tarda menos de la décima parte\n",
+      "errores": ""
+    }
+  ]
+}

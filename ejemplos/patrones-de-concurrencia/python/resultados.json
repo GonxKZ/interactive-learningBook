@@ -1,0 +1,36 @@
+{
+  "id": "patrones-de-concurrencia/python",
+  "huella": "6105e1783a95ab14e5eff48110a9678d5f69f4b302a621d4b93618df097cdf41",
+  "huellas": {
+    "manifiesto": "17c5ce89cc42ae05832ea9d102060e8d0438c1de655d658bb54feca5e7735aa3",
+    "archivos": [
+      {
+        "nombre": "memoria.py",
+        "huella": "50d8c095eaee3966e84c1a78730d4c67ca1a5d57f94cb55d8ddde4e67aea2de3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:53:55.073Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.56
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "python3 memoria.py hilos && python3 memoria.py corutinas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos: 24.8 KB cada uno\ncorutinas: 0.2 KB cada uno\n",
+      "errores": ""
+    }
+  ]
+}

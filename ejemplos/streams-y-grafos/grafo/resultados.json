@@ -1,0 +1,61 @@
+{
+  "id": "streams-y-grafos/grafo",
+  "huella": "a0dd5c1ea1339e70423205e637289f82be052435ad3da00b6bc79e7e7501e75e",
+  "huellas": {
+    "manifiesto": "795795ab3d2a3b622d1291b63a679f67e6d75d668d4d3ea26bbbe231ce7bf823",
+    "archivos": [
+      {
+        "nombre": "turnarse.cu",
+        "huella": "d7809e058dc9062f90d064a6fd695d3bfb79f3585f4204486853577142851273"
+      },
+      {
+        "nombre": "rombo.cu",
+        "huella": "1b52481f03a92269b2ada74c02a5b8fc6f2f2c2bf23fb3ffada2c34239b5ad68"
+      },
+      {
+        "nombre": "suelto.cu",
+        "huella": "319f837d1b90bc2a03d0228cdfe1b602797a6b7ba5088a755e42ba2d43835534"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:31:51.766Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.18
+  },
+  "pasos": [
+    {
+      "id": "turnarse",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 turnarse.cu -o turnarse && ./turnarse",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno a uno:            10\ngrafo con un paso:     1\ngrafo con dos pasos:  10\n",
+      "errores": ""
+    },
+    {
+      "id": "rombo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 rombo.cu -o rombo && ./rombo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4 nodos y 4 flechas\nkernel 1 -> kernel 2\nkernel 1 -> kernel 3\nkernel 2 -> kernel 4\nkernel 3 -> kernel 4\n",
+      "errores": ""
+    },
+    {
+      "id": "suelto",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 suelto.cu -o suelto && ./suelto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaErrorStreamCaptureUnjoined\ncapturing stream has unjoined work\n",
+      "errores": ""
+    }
+  ]
+}

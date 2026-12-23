@@ -682,16 +682,19 @@
 
     .coh-tabla .coh-tabla__titulo {
       column-gap: 0.4em;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.015em;
+      word-spacing: 0.04em;
     }
 
+    /* Más juntas, la flecha se funde con las letras y «GetM → M» se lee «GetMHM». */
     .coh-casilla {
       padding-inline: 0.12em;
-      letter-spacing: -0.09em;
+      word-spacing: -0.32em;
+      letter-spacing: -0.05em;
     }
 
     .coh-tabla__cabecera {
-      letter-spacing: -0.05em;
+      letter-spacing: -0.02em;
     }
 
     .coh-tabla__cabecera > span {

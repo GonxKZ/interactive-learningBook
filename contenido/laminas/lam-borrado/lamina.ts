@@ -67,7 +67,8 @@ const lamina: Lamina = {
       categoria: 'observacion',
       queEs: 'Una instrucción que comprueba lo que ha devuelto `dame`.',
       porQue: 'El método borrado promete un `Comparable`, y la variable pide un `Integer`.',
-      sinElla: 'La máquina virtual rechazaría el código, porque los tipos no casan.',
+      sinElla:
+        'En cuanto se usara `n` como un `Integer`, la máquina virtual rechazaría la clase entera antes de empezar.',
       cita: GJ,
     },
     {

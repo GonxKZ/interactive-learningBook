@@ -89,7 +89,8 @@ const diseccion: Diseccion = {
       ingles: 'lower bound',
       categoria: 'norma',
       queEs: 'Un tipo que no se dice y en el que cabe un `T`.',
-      porQue: 'Con `T = Integer` admite listas de `Integer`, de `Number` y de `Object`.',
+      porQue:
+        'Con `T = Integer` admite listas de `Integer`, de `Number`, de `Object` y de lo demás que tenga por encima.',
       sinElla: 'No se podría copiar una lista de enteros en una de objetos.',
       detalle: ['De esta lista se puede sacar, pero lo que sale es un `Object`.'],
       cita: { recurso: JLS, lugar: '§4.5.1, p. 76' },

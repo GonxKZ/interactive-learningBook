@@ -68,7 +68,7 @@ Una caja guarda un dato y sabe compararse con otras cajas del mismo tipo:
 
 `T extends Comparable<T>` le pone un límite a `T`. Vale cualquier tipo que se sepa comparar con otro de su mismo tipo, como `Integer` o `String`, y a ese límite se le llama cota. `Comparable` es una interfaz de la biblioteca con un solo método, `compareTo`, que contesta con un número negativo, cero o positivo según quién vaya antes. La caja también la implementa, y su `compareTo` recibe una `Caja<T>`.
 
-Las reglas del borrado caben en un párrafo <F id="09-2026-jls27" en="§4.6, p. 79" />. De un tipo con ángulos se quitan los ángulos, y `Caja<T>` se queda en `Caja`. Una variable de tipo se cambia por su cota, y aquí todas las `T` pasan a ser `Comparable`. Si no tiene cota es `Object`, y si tiene varias, la primera. Lo demás se queda como está.
+Las reglas del borrado caben en un párrafo <F id="09-2026-jls27" en="§4.6, p. 79" />. De un tipo con ángulos se quitan los ángulos, y `Caja<T>` se queda en `Caja`. Una variable de tipo se cambia por su cota, y aquí todas las `T` pasan a ser `Comparable`. Si no tiene cota es `Object`, y si tiene varias, la primera. Un array se borra por sus elementos, así que `T[]` sería aquí `Comparable[]`. Lo demás se queda como está.
 
 Con eso ya se puede escribir la clase que sale:
 
@@ -196,7 +196,7 @@ Las tres parecen decir lo mismo, que no importa de qué sea la lista, y el compi
 
 <Salida ejemplo="genericos-en-java/formas" paso="formas" />
 
-Por la cruda entra, con un aviso. `List<?>` es una lista de un tipo que no se sabe cuál es, y como podría ser de textos no deja meter nada. `List<Object>` es una lista en la que cabe todo. La de títulos no lo es, y se rechaza antes de llegar a usarla. Si un método tiene que admitir listas de cualquier cosa y no va a meter nada, lo suyo es `List<?>`, que no obliga a renunciar a las comprobaciones.
+Por la cruda entra, con un aviso. `List<?>` es una lista de un tipo que no se sabe cuál es, y como podría ser de textos no deja meter nada, salvo `null`, que vale para cualquier tipo. `List<Object>` es una lista en la que cabe todo. La de títulos no lo es, y se rechaza antes de llegar a usarla. Si un método tiene que admitir listas de cualquier cosa y no va a meter nada, lo suyo es `List<?>`, que no obliga a renunciar a las comprobaciones.
 
 Hay una anotación, `@SuppressWarnings("unchecked")`, que calla el aviso. Con ella dices que lo has mirado tú. Si te has equivocado, la garantía de las conversiones ya no vale y nadie te lo va a recordar, así que conviene ponerla en la declaración más pequeña que se pueda y no en la clase entera.
 
@@ -374,7 +374,7 @@ El compilador mira lo que dice el parámetro, que es una lista en la que se pued
 
 <Salida ejemplo="genericos-en-java/comodines" paso="suma-bien" />
 
-La interrogación es un <Define id="comodin">comodín</Define>. `List<? extends Number>` admite una lista de `Integer`, una de `Double` y una de `Number`. A cambio, no se puede meter nada en ella:
+La interrogación es un <Define id="comodin">comodín</Define>. `List<? extends Number>` admite una lista de `Integer`, una de `Double` y una de `Number`. A cambio, no deja meter nada que no sea `null`:
 
 <Codigo ejemplo="genericos-en-java/comodines" archivo="Mete.java" region="uso" />
 
@@ -382,7 +382,7 @@ La interrogación es un <Define id="comodin">comodín</Define>. `List<? extends 
 
 `CAP#1` es el nombre que `javac` le da a ese tipo que existe y no se sabe cuál es. Podría ser `Double`, y en una lista de `Double` no cabe el 1944. Sacar sí se puede, porque sea el que sea es un `Number`.
 
-Para meter está el otro. `List<? super Integer>` es una lista en la que cabe un `Integer`, y puede ser de `Integer`, de `Number` o de `Object`:
+Para meter está el otro. `List<? super Integer>` es una lista en la que cabe un `Integer`, y puede ser, por ejemplo, de `Integer`, de `Number` o de `Object`:
 
 <Codigo ejemplo="genericos-en-java/comodines" archivo="Saca.java" region="uso" />
 
@@ -466,7 +466,7 @@ El de Rust también imprime lo que ocupan, y añade el nombre del tipo de la pri
 
 <Salida ejemplo="genericos-en-java/tres" paso="java" />
 
-En C++ hay tres funciones, y las cajas ocupan 4, 8 y 32 bytes, lo que ocupa lo que llevan dentro. Rust hace igual, y su texto mide 24. En Java hay un `dame` para las tres, y las tres son de la misma clase. Su caja mide siempre 16 bytes, 12 de cabecera y 4 de la referencia, y el entero está fuera, en otro objeto de otros 16.
+En C++ hay tres funciones, y las cajas ocupan 4, 8 y 32 bytes, lo que ocupa lo que llevan dentro. Rust hace igual, y su texto mide 24. En Java hay un `dame` para las tres, y las tres son de la misma clase. Su caja mide lo mismo lleve lo que lleve, y el entero está fuera, en otro objeto. En la máquina virtual de Java 21, con sus opciones de fábrica, son 16 bytes cada uno, 12 de cabecera y 4 de la referencia o del número.
 
 Con una copia por tipo, el compilador sabe en cada una cuánto mide `T` y qué función es `compareTo`, y puede hacer con ella lo que haría con una clase escrita para enteros. A cambio, compila más código y el programa crece con cada tipo. Con una sola copia, `Caja.class` ocupa lo mismo se use con un tipo o con cien, y se puede compilar una biblioteca sin saber con qué la van a usar. .NET mezcla las dos cosas. Hace una copia para `int`, otra para `double`, y una que comparten todas las clases <F id="08-paper-2001-kennedy-syme-clr-generics" en="§4.1, p. 7" />.
 

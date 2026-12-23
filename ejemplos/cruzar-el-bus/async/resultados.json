@@ -1,0 +1,49 @@
+{
+  "id": "cruzar-el-bus/async",
+  "huella": "4e35a6b4758b60936417ed03c59b7b468e63fb748b1ef879d0e9b9fb48424f5c",
+  "huellas": {
+    "manifiesto": "0eca83f6ba1709d842ad2ec0a8a7340bb60c6ae319a4eea1ad1df97e6b8b2b0c",
+    "archivos": [
+      {
+        "nombre": "vuelve.cu",
+        "huella": "74500e8d1f22f686e97a7f6c1c9beea7c6779ef738cc908e23ada7d4e83fdce2"
+      },
+      {
+        "nombre": "pisar.cu",
+        "huella": "fde0a3a0c7e6fb3f3515d211be11e01ceef04d2761b38f92bb1cd775fc6af394"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:20:38.535Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.31
+  },
+  "pasos": [
+    {
+      "id": "vuelve",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vuelve.cu -o vuelve && ./vuelve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 subir,       subir,       bajar,       bajar,\n       KiB       malloc       fijada       malloc       fijada\n         4           28           29        19980           30\n      1024          210           28        20250           25\n      2048          385           23        20463           24\n      4096        20593           40        20896           34\n     65536        32110           28        32594           26\n",
+      "errores": ""
+    },
+    {
+      "id": "pisar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pisar.cu -o pisar && ./pisar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "malloc          a la GPU le llega un 1\ncudaMallocHost  a la GPU le llega un 2\n",
+      "errores": ""
+    }
+  ]
+}

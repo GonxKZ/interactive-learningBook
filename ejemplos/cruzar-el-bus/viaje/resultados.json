@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/viaje",
+  "huella": "a446f2058ca1a6014f8c14a00ac7f73ad1c92badcda7b06274708f2cdd88a55b",
+  "huellas": {
+    "manifiesto": "3ecc66debfb0c41675af4a4fabd2e6eafd8a6322095098f94c19e64394416b99",
+    "archivos": [
+      {
+        "nombre": "viaje.cu",
+        "huella": "29446560c1c0a2d2dc82fa0440fcfddfcfefb0a117a7b8e831565dcffe812ed8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:25:04.392Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.16
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 viaje.cu -o viaje && ./viaje",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  terminos     llevar   calcular      traer       todo   calculando\n         8    20.1 ms     2.6 ms    20.4 ms    43.1 ms          6 %\n        64    20.0 ms     8.0 ms    20.4 ms    48.5 ms         17 %\n       512    20.1 ms    63.6 ms    21.1 ms   104.8 ms         61 %\n      4096    20.1 ms   518.4 ms    21.2 ms   559.7 ms         93 %\n\ndiez kernels de 8 terminos, con los datos de ida y vuelta cada vez    496 ms\nlos mismos diez, sin salir de la GPU                                   71 ms\n",
+      "errores": ""
+    }
+  ]
+}

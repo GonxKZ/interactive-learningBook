@@ -1,0 +1,485 @@
+Estos doce números están en un array. No están en orden.
+
+```
+3 7 12 18 9 40 60 31 45 25 22 50
+```
+
+El menor es el primero, y eso no es casualidad. Se quiere sacarlo y que el siguiente menor quede en su sitio, para que quien venga después también lo encuentre a la primera.
+
+<Predice id="sale-el-tres" pregunta="¿Cuántas casillas hay que tocar para conseguirlo?">
+  <Opcion>Las once que quedan</Opcion>
+  <Opcion>Una, porque el 7 ya es el segundo</Opcion>
+  <Opcion correcta>Cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="colas-de-prioridad/monticulo" paso="sacar" />
+
+La primera fila es el array de arriba, con unas rayas para partirlo. Al salir el 3 cambian de sitio el 7, el 9, el 22 y el 50. Los demás se quedan donde estaban.
+
+  </Respuesta>
+</Predice>
+
+Con un millón de números serían unas veinte casillas, y con ocho millones, veintitrés. Meter uno nuevo cuesta todavía menos. Las rayas de la salida dicen cómo se consigue, y antes conviene ver para qué hace falta.
+
+## Atender siempre lo más urgente
+
+<Desarrolla tema="interfaz-de-cola-de-prioridad" />
+
+Un sistema operativo tiene que darle el procesador al proceso más urgente. Un simulador lleva una lista de lo que va a pasar, y siempre le toca lo que pasa antes. Un router con poco ancho de banda deja salir primero algunos mensajes <F id="mit-6006-2020-lec08" en="p. 1" />. En los tres casos siguen llegando cosas mientras se atienden las que había, y como la que acaba de llegar puede ser la siguiente, no sirve de nada ordenarlas una vez al principio.
+
+Eso es una <Define id="cola-de-prioridad">cola de prioridad</Define>. Se puede meter un elemento, mirar el menor y sacarlo. También se puede empezar con unos cuantos ya dentro. Si interesa el mayor, se compara al revés y todo lo demás es igual. No promete nada más. No contesta si el 40 está dentro ni dice cuál es el tercero.
+
+Con tan poco ya se puede ordenar, metiéndolos todos y sacándolos todos:
+
+<Codigo ejemplo="colas-de-prioridad/tres-colas" archivo="ordenar.cpp" region="ordenar" />
+
+Vale para cualquier cola, y el trabajo de verdad ocurre dentro de ella <F id="mit-6006-2020-lec08" en="p. 1" />. Hay dos muy fáciles de escribir. Una deja los números como llegan y busca el menor cada vez que se saca. La otra los tiene siempre ordenados, y al meter uno aparta a los que hagan falta. Con la primera, `ordenar` es la ordenación por selección. Con la segunda, la ordenación por inserción <F id="mit-6006-2020-lec08" en="p. 2" />. La tercera fila de la tabla es la del array del principio.
+
+<Salida ejemplo="colas-de-prioridad/tres-colas" paso="ordenar" />
+
+De mil números a diez mil, las dos primeras hacen cien veces más comparaciones. La tercera, catorce. Una de las sencillas mete deprisa y saca despacio, y la otra al revés. La del montículo no es la mejor en ninguna de las dos operaciones, y aun así gana con muchísima diferencia porque ninguna de las dos le sale cara.
+
+## Un árbol sin punteros
+
+<Desarrolla tema="monticulo-en-un-array" />
+
+Parte el array en trozos de uno, dos, cuatro y los que queden, como en la salida de la apuesta, y ponlos uno debajo de otro. Si cada trozo es un piso, tienes un árbol en el que de cada número cuelgan dos. Todos los pisos están llenos menos el último, que se llena de izquierda a derecha. Con esa forma no hay que guardar quién cuelga de quién, porque sale de una cuenta:
+
+<Codigo ejemplo="colas-de-prioridad/monticulo" archivo="monticulo.hpp" region="vecinos" />
+
+Un <Define id="monticulo">montículo</Define> es un árbol así en el que ningún número es mayor que los que cuelgan de él <F id="mit-6006-2020-lec08" en="pp. 3 y 4" />. La regla va de padres a hijos y no dice nada entre hermanos. Por eso el 9 puede estar en la quinta casilla y el 12 en la tercera. Lo que sí asegura es que el menor está arriba, porque cualquier otro tiene encima a uno que no es mayor que él. Para comprobarla basta con mirar a cada uno y a su padre:
+
+<Codigo ejemplo="colas-de-prioridad/monticulo" archivo="monticulo.hpp" region="cumple" />
+
+<Lamina id="lam-monticulo-en-array" recorrido="sacar" />
+
+Los árboles de <C id="arboles-equilibrados">Árboles que se equilibran</C> también servirían de cola de prioridad, y con costes parecidos sobre el papel <F id="mit-6006-2020-lec08" en="p. 2" />. Pero llevan punteros en los nodos y alturas o colores que hay que mantener, y dan giros para no torcerse. Aquí tienes uno. Quita varias veces la menor de sus claves y fíjate en cuántos nodos hay que tocar.
+
+<Laboratorio id="lab08" escena="arboles/libre" />
+
+Un montículo no se puede torcer, porque su forma depende solo de cuántos números hay. Con un millón son veinte pisos, sean cuales sean y lleguen como lleguen. Lo que se arregla en cada operación es quién va en cada casilla.
+
+Poner un árbol en fila, piso a piso, se le ocurrió a Michaël Eytzinger en el siglo XVI para numerar antepasados. El montículo es de J. W. J. Williams, de 1964 <F id="morin-ods-2015" en="pp. 222, 312 y 316" />. El nombre inglés, *heap*, quiere decir montón desordenado <F id="morin-ods-2015" en="p. 211" />, y es también el que se le da a la memoria de `malloc`. Son dos cosas sin ninguna relación.
+
+## Subir y bajar
+
+<Desarrolla tema="subir-y-bajar" />
+
+Si llega un número, solo hay una casilla que se pueda ocupar sin estropear la forma, la que sigue a la última. Se pone ahí y se compara con su padre. Si es menor, cambian de sitio, y se repite con el padre nuevo hasta que encuentra a uno que no es mayor o llega a la raíz.
+
+<Codigo ejemplo="colas-de-prioridad/monticulo" archivo="monticulo.hpp" region="subir" />
+
+El cambio no estropea nada por debajo. El padre que baja era menor o igual que todo lo que colgaba de él, y sigue por encima de una parte de lo mismo. Los doce números del principio llegaron en este orden:
+
+<Salida ejemplo="colas-de-prioridad/monticulo" paso="meter" />
+
+Para sacar el menor, el hueco queda arriba y la casilla que sobra está al final. Así que el último pasa a ser el primero, que casi nunca es su sitio, y se le deja caer. En cada piso cambia con el menor de sus dos hijos. Si cambiara con el otro, quedaría un hermano mayor por encima de uno menor.
+
+<Ejecucion id="colas-de-prioridad/un-paso" />
+
+Meter hace una comparación por piso y puede parar en cualquiera. Sacar hace dos, una entre los hermanos y otra con el que baja. Eso es lo peor que puede pasar. Lo que pasa casi siempre es otra cosa.
+
+Supón que se meten un millón de números al azar, de uno en uno. El montículo acaba teniendo veinte pisos.
+
+<Predice id="cuanto-sube" pregunta="¿Cuántos pisos sube cada número, de media, al llegar?">
+  <Opcion>Unos diez, la mitad</Opcion>
+  <Opcion>Casi todos, unos dieciocho</Opcion>
+  <Opcion correcta>Uno y pico</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="colas-de-prioridad/construir" paso="contar" />
+
+Cada intercambio es un piso. La fila es la de «uno a uno, al azar» con un millón, y son 1,28. Las que dicen «de abajo arriba» se explican en la sección siguiente.
+
+  </Respuesta>
+</Predice>
+
+La mitad de las casillas están en el último piso y otra cuarta parte, en el de encima. Los pequeños se van quedando arriba. El que llega es uno cualquiera, y lo normal es que sea mayor que su padre o que su abuelo.
+
+Al sacar pasa lo contrario, porque el que se pone arriba viene del último piso, suele ser de los grandes y baja casi hasta donde estaba. Vaciar un montículo de un millón son 35 comparaciones por número, y si todos llegaran al fondo serían 36.
+
+<Instrumento id="ins-monticulo-paso-a-paso" />
+
+## Los que ya están todos
+
+<Desarrolla tema="construir-en-tiempo-lineal" />
+
+Cuando ya se tienen todos los números no hace falta meterlos de uno en uno. El array se toma como está y se mira como un árbol, que al principio no cumple la regla. Las hojas sí, porque no tienen a nadie debajo. El último padre tiene un hijo o dos, y si se le deja bajar queda un montículo pequeño. Luego el anterior, y así hasta la raíz. Cada vez que le toca a un nodo, lo que cuelga de él ya cumple.
+
+<Codigo ejemplo="colas-de-prioridad/construir" archivo="construir.hpp" region="de-abajo-arriba" />
+
+<Salida ejemplo="colas-de-prioridad/construir" paso="ver" />
+
+Son quince números puestos lo peor posible, y han bastado once intercambios. Parece que tendría que costar lo mismo que meterlos, ya que son los mismos números y los mismos pisos. La diferencia está en quién hace el camino largo. Al meterlos, los que pueden tener que recorrer el árbol entero son los del último piso, que son la mitad, mientras que de abajo arriba solo lo recorre la raíz.
+
+La cuenta se puede hacer entera. En un árbol de h pisos llenos, la raíz baja h − 1 como mucho. Los dos siguientes, h − 2, los cuatro siguientes, h − 3, y las hojas nada. La suma es
+
+S = 1 · (h − 1) + 2 · (h − 2) + 4 · (h − 3) + … + 2ʰ⁻² · 1
+
+Escribe debajo el doble, corrido un sitio, y resta. Cada potencia de dos queda multiplicada por uno, y sale 2 + 4 + … + 2ʰ⁻¹ menos h − 1, que es 2ʰ − 1 − h. En ese árbol hay 2ʰ − 1 números. Son tantos intercambios como números, menos los pisos.
+
+<Ecuacion id="ec-construir-un-monticulo" />
+
+En la tabla de la apuesta se ve con un millón de números al revés, cada uno menor que el anterior. De abajo arriba es un intercambio por número. Uno a uno son casi dieciocho, porque cada recién llegado es el menor de todos y sube hasta la raíz. Al azar las dos se parecen mucho más, porque entonces casi nadie sube y la ventaja de no moverse la tienen todos.
+
+Es una idea de Robert Floyd, también de 1964 <F id="morin-ods-2015" en="pp. 243 y 312" />. En C++ se llama `std::make_heap`, y la norma <Epi c="norma">no le deja hacer más de tres comparaciones por número</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§26.8.8.4, párr. 5" />. Si a un `std::priority_queue` se le da un vector lleno al crearlo, la llama él <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.6.4.2, párr. 2" />.
+
+## Ordenar sin otro sitio
+
+<Desarrolla tema="heapsort" />
+
+`ordenar` necesita una cola aparte, tan grande como el array. Con un montículo se puede ahorrar. Cada vez que sale un número el montículo encoge y deja libre su última casilla. Si el que sale es el mayor, esa casilla es justo la suya. Basta con ponerlo del revés, con el mayor arriba:
+
+<Codigo ejemplo="colas-de-prioridad/heapsort" archivo="heapsort.hpp" region="ordenar" />
+
+Es <Define id="heapsort">heapsort</Define>. Tarda del orden de n log n con cualquier entrada, buena o mala, y no pide más memoria <F id="mit-6006-2020-lec08" en="p. 5" />. Aun así casi nadie lo elige para empezar, por dos motivos. El primero se ve ordenando cinco tareas por su número:
+
+<Salida ejemplo="colas-de-prioridad/heapsort" paso="estable" />
+
+Ana llegó antes que Carla y que Eva, las tres tienen un 2, y ha salido la última. Un solo intercambio puede llevar a alguien de una punta del array a la otra por delante de todos sus iguales, y el montículo no tiene manera de saber quién estaba antes. Una ordenación que respeta el orden de los iguales se llama *estable*. Esta no lo es.
+
+El otro motivo no se ve en el resultado:
+
+<Salida ejemplo="colas-de-prioridad/heapsort" paso="lineas" />
+
+Es un millón de enteros de 4 bytes. La última columna son las <T id="linea-de-cache">líneas</T> que habría que traer a una caché de 32 KiB, como la primera de este ordenador, contadas con un programa que la imita. Heapsort hace la mitad más de comparaciones que `std::sort` y trae doce veces más líneas.
+
+`std::sort` recorre trozos seguidos, así que de cada línea que trae aprovecha los dieciséis números. Heapsort mira dos casillas en un piso, otras dos en el siguiente, que está el doble de lejos, y no vuelve a esa zona hasta mucho después. Los trece primeros pisos caben justos en la caché. En los otros siete, cada piso es una línea nueva de la que se usan ocho bytes, y al número siguiente le tocarán casi siempre otras.
+
+Donde sí se usa es de reserva. <Epi c="implementacion">El `std::sort` de libstdc++ empieza partiendo el array en dos, una y otra vez, y si las particiones le están saliendo muy desiguales acaba ese trozo con un montículo.</Epi> Así, con una entrada malísima tarda algo más de lo normal, en lugar de acabar haciendo tantas comparaciones como la ordenación por selección, y con las demás no se nota. Se cuenta en <C id="ordenar">Ordenar</C>.
+
+## Más hijos y menos pisos
+
+<Desarrolla tema="monticulo-d-ario" />
+
+Un nodo puede tener cuatro hijos en lugar de dos, y los de la casilla i estarían de la 4i + 1 a la 4i + 4. Un millón de números cabe entonces en once pisos. Para subir siempre es mejor, porque en cada piso solo se mira al padre y hay menos pisos. Para bajar no está tan claro, porque en cada uno hay que encontrar al menor de los hermanos y ahora son más:
+
+<Codigo ejemplo="colas-de-prioridad/niveles" archivo="contar.cpp" region="sacar" />
+
+<Salida ejemplo="colas-de-prioridad/niveles" paso="contar" />
+
+Con d hijos, cada piso son d comparaciones, d − 1 entre hermanos y otra con el que baja. Los pisos son log n en base d. Ese producto vale lo mismo con dos hijos que con cuatro, es un poco menor con tres y de ahí en adelante no para de crecer. Es lo que hace la última columna.
+
+Por tanto, cuántos hijos conviene depende de cuántas veces se sube por cada vez que se baja. El caso clásico es el algoritmo de Dijkstra, que encuentra el camino más corto desde un sitio a todos los demás. Se explica en <C id="caminos-y-flujos">Caminos mínimos y flujos</C>, y para este capítulo basta con saber qué le pide a la cola. Saca cada vértice una vez, y por cada arista puede tener que subir a alguien.
+
+{/* sin enlazar: algoritmo de Dijkstra */}
+
+<Ecuacion id="ec-dijkstra-con-d-hijos" />
+
+Con cuatro aristas por vértice, el mínimo está en seis hijos. Con treinta, en diecisiete. Dasgupta, Papadimitriou y Vazirani dan una regla más fácil de recordar, tantos hijos como aristas salen de cada vértice de media, d ≈ |E|/|V| <F id="dpv-2006-ch04" en="p. 125" />. En esos dos casos se queda a un 3 % y a un 6 % del mínimo.
+
+## Cambiar a uno que ya está dentro
+
+<Desarrolla tema="bajar-la-clave" />
+
+Dijkstra lleva apuntado lo lejos que está cada vértice por el mejor camino que conoce. Tiene una esquina a 340 metros, y de pronto encuentra un camino de 290. La esquina ya estaba en la cola con el 340.
+
+La operación se llama <Define id="decrease-key">bajar la clave</Define>, *decrease-key* en inglés. En un montículo es subir, y esa función ya está escrita. Lo que falta es saber desde qué casilla, porque el número puede estar en cualquiera y un montículo no sirve para buscar. Hay que llevar al lado otro array que diga dónde está cada vértice.
+
+<Codigo ejemplo="colas-de-prioridad/posiciones" archivo="con-posiciones.hpp" region="bajar-la-clave" />
+
+Ese segundo array hay que corregirlo cada vez que alguien se mueve, y eso incluye a los que se apartan para dejar paso a otro. Si se olvida uno, el programa sigue como si nada y da una distancia mal mucho después, cuando ya no hay manera de saber de dónde ha salido. Por eso aquí solo escribe en las casillas una función, y las demás pasan por ella:
+
+<Codigo ejemplo="colas-de-prioridad/posiciones" archivo="con-posiciones.hpp" region="poner" />
+
+Dijkstra queda así:
+
+<Codigo ejemplo="colas-de-prioridad/posiciones" archivo="caminos.hpp" region="con-posiciones" />
+
+Toma un grafo de cien mil vértices, con treinta aristas que salen de cada uno hacia otros elegidos al azar. Son tres millones de aristas.
+
+<Predice id="cuantas-bajadas" pregunta="¿Cuántas veces se le baja la clave a alguien?">
+  <Opcion>Casi tres millones, una por arista</Opcion>
+  <Opcion>Alrededor de un millón y medio</Opcion>
+  <Opcion correcta>Unas doscientas mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="colas-de-prioridad/posiciones" paso="contar" />
+
+Quince veces menos que aristas. En las calles son doce veces menos.
+
+  </Respuesta>
+</Predice>
+
+Para que haya que bajar una clave, el camino nuevo tiene que ser mejor que todos los anteriores. Si llegaran en cualquier orden, el segundo mejoraría al primero la mitad de las veces, el tercero sería el mejor un tercio de las veces, y así hasta el treinta. La suma es casi tres por vértice. Salen dos, porque además los últimos llegan cuando el vértice ya está fuera.
+
+`std::priority_queue` no sabe bajar una clave. Con ella se mete el vértice otra vez, con la distancia nueva, y al sacar se tiran los que ya no valen:
+
+<Codigo ejemplo="colas-de-prioridad/posiciones" archivo="caminos.hpp" region="repetidos" />
+
+Son los de la columna «sobran», casi tantos como bajadas. La cola se hace algo más grande, pero nadie tiene que llevar la cuenta de las casillas, y por eso es lo que se suele hacer con la de la biblioteca.
+
+## Dejar el trabajo para luego
+
+<Desarrolla tema="monticulos-binomiales-perezosos" />
+
+El tope de la fórmula cuenta una subida por arista, y cada una puede recorrer todos los pisos. En un grafo con muchas aristas eso es casi todo el gasto. Para quitarlo hay que renunciar a tener un solo árbol.
+
+Empieza por el meter. Un número nuevo es un árbol de un nodo, y se deja suelto en una lista con los demás sin compararlo con ninguno, salvo con el menor de todos, al que señala un puntero aparte.
+
+<Codigo ejemplo="colas-de-prioridad/fibonacci" archivo="fibonacci.hpp" region="meter" />
+
+El trabajo aparece al sacar. El menor se va, y para saber quién es el siguiente hay que pasar por todos los sueltos. Ya que hay que visitarlos a todos, se aprovecha para juntarlos y que la próxima vez sean menos. Si hay dos árboles cuya raíz tiene el mismo número de hijos, el de la raíz mayor se cuelga del otro, y se repite hasta que no queden dos iguales.
+
+<Codigo ejemplo="colas-de-prioridad/fibonacci" archivo="fibonacci.hpp" region="juntar" />
+
+Dos árboles de un nodo hacen uno de dos, y dos de dos, uno de cuatro. Si la raíz tiene k hijos, el árbol tiene 2ᵏ nodos, y esos hijos son a su vez árboles de 1, 2, 4 y así hasta 2ᵏ⁻¹. Se llaman *binomiales* <F id="stanford-cs166-2014-fib" en="transparencias 5 y 6" />. Al quitar la raíz, los hijos quedan sueltos y siguen siendo potencias de dos. Con diecisiete números sale esto. Cada árbol se escribe con su raíz y, entre paréntesis, lo que le cuelga, y el número que sigue a cada salida son las veces que se han juntado dos.
+
+<Salida ejemplo="colas-de-prioridad/fibonacci" paso="sacar" />
+
+Sacar el 3 ha costado quince uniones y sacar el 7, ninguna. Mirando una operación suelta no se puede decir lo que cuesta sacar, y para eso está el <T id="analisis-amortizado">análisis amortizado</T>. Imagina un bote con una moneda por cada árbol suelto. Quien mete un número paga lo suyo y echa una moneda. Quien saca tiene que pasar por los T árboles que haya, y al acabar quedan pocos, como mucho log₂ n + 1, ya que no hay dos iguales y ninguno puede tener más de n nodos. Las monedas de los que han desaparecido pagan la pasada. De su bolsillo pone lo que cuestan los hijos del que se va y los árboles que deja, y las dos cosas son del orden de log n <F id="stanford-cs166-2014-fib" en="transparencias 10 a 12" />.
+
+El bote es lo que en los libros se llama *potencial*. Sacar sale por lo mismo que en un montículo de los de antes, y meter ya no depende de cuántos haya. Como la lista solo se ordena cuando no queda más remedio, a este se le llama *perezoso* <F id="stanford-cs166-2014-fib" en="transparencia 9" />.
+
+## Cortar en lugar de subir
+
+<Desarrolla tema="monticulo-de-fibonacci" />
+
+Ahora se puede bajar una clave sin recorrer pisos. Si el nodo pasa a ser menor que su padre, se corta y se deja suelto con los demás, con todo lo que le cuelgue <F id="stanford-cs166-2014-fib" en="transparencia 43" />. Da igual a qué altura estuviera.
+
+Hecho sin más, estropea la cuenta de antes. Cortando nietos se podría llegar a un árbol con muchos hijos en la raíz y casi ningún nodo, y entonces los árboles que quedan después de juntarlos podrían ser muchos más que log n. Hay que poner un límite. Un nodo puede perder un hijo, y se queda marcado. Si pierde otro, se le corta a él también, y a lo mejor eso hace que se corte su padre <F id="stanford-cs166-2014-fib" en="transparencias 50 y 51" />.
+
+<Codigo ejemplo="colas-de-prioridad/fibonacci" archivo="fibonacci.hpp" region="bajar-la-clave" />
+
+<Salida ejemplo="colas-de-prioridad/fibonacci" paso="bajar" />
+
+El asterisco es la marca. El 71 baja a 5 y se corta, y su padre, el 15, queda marcado. Luego baja el 28, que también colgaba del 15. Es el segundo que pierde, así que el 15 se corta y la marca pasa al 9. Cuando le toca al 22, el 9 ya la tenía y se corta también. Encima está el 7, que es una raíz, y a esas no se las marca.
+
+<Instrumento id="ins-fibonacci-cortes" />
+
+Falta ver cuánto se puede podar un árbol sin saltarse la regla. Este programa los hace de 2ᵏ nodos y le quita a cada uno el hijo que más se lleva:
+
+<Salida ejemplo="colas-de-prioridad/fibonacci" paso="podar" />
+
+1, 2, 3, 5, 8, 13. Cada número es la suma de los dos anteriores. De ahí le viene el nombre al <Define id="monticulo-de-fibonacci">montículo de Fibonacci</Define>.
+
+No se puede podar más. Piensa en los hijos de un nodo en el orden en que se le colgaron. Cuando llegó el número i, el nodo tenía ya por lo menos i − 1, y como solo se juntan iguales, el que llegaba tenía otros tantos. Desde entonces ha perdido uno como mucho, y le quedan i − 2 o más. Llama Sₖ al menor número de nodos que puede tener un árbol con k hijos en la raíz. Es la raíz, uno por el primer hijo, y S₀ + S₁ + … + Sₖ₋₂ por los demás. Al pasar de k − 1 a k solo se añade el último sumando, así que Sₖ = Sₖ₋₁ + Sₖ₋₂ <F id="stanford-cs166-2014-fib" en="transparencias 55 a 58" />. Esos números crecen como las potencias de 1,618. Con n nodos no puede haber una raíz con más de 1,44 · log₂ n hijos, y sacar sigue costando lo de antes.
+
+Los cortes en cadena también se pagan del bote. Quien deja una marca echa dos monedas más. Si algún día ese nodo pierde otro hijo, una paga su corte y la otra se queda por el árbol que aparece en la lista <F id="stanford-cs166-2014-fib" en="transparencias 62 a 65" />. Cada bajada paga un corte y una marca, por larga que sea la cadena que provoca.
+
+Con estos costes, Dijkstra pasa de (|V| + |E|) · log |V| a |V| · log |V| + |E| <F id="dpv-2006-ch04" en="p. 125" />. Para eso los inventaron Michael Fredman y Robert Tarjan, que los publicaron en 1987 <F id="morin-ods-2015" en="pp. 222 y 312" />.
+
+## Lo que pesa un nodo
+
+<Desarrolla tema="fibonacci-en-la-practica" />
+
+<Codigo ejemplo="colas-de-prioridad/fibonacci" archivo="fibonacci.hpp" region="nodo" />
+
+Los hermanos van en corro, con un puntero hacia cada lado, porque al cortar a uno hay que sacarlo de ahí sin ir a buscarlo. El padre solo sabe dónde está uno de sus hijos, y cada hijo sabe quién es su padre. Con la clave, el dato, el número de hijos y la marca son 48 bytes. El montículo con posiciones gasta 12 por vértice.
+
+El curso de Stanford dedica setenta transparencias a explicarlos y después avisa. «In practice, Fibonacci heaps are slower than other heaps». En la práctica son más lentos que los demás, por la memoria que ocupa cada nodo y por lo que cuesta cada operación <F id="stanford-cs166-2014-fib" en="transparencia 72" />. El libro de Dasgupta añade que dan mucho más trabajo de programar <F id="dpv-2006-ch04" en="p. 125" />.
+
+Aquí están los ciclos por vértice de Dijkstra con cuatro colas. Las calles son una cuadrícula de un millón de esquinas. Los otros dos grafos están hechos al azar, uno con un millón de vértices y cuatro aristas en cada uno, y otro con cien mil y cien aristas.
+
+<Salida ejemplo="colas-de-prioridad/caminos" paso="resumen" />
+
+Con cien aristas por vértice, el de Fibonacci tarda casi el doble que el de cuatro hijos. En las calles, más del triple. La fila «repitiendo» es `std::priority_queue` con los vértices repetidos, y aguanta bastante bien mientras las bajadas sean pocas.
+
+Al montículo de Fibonacci la teoría le daba la ventaja en la última columna, y para dársela contaba una bajada por arista. Hay unas pocas por vértice. Con tan pocas no queda casi nada que ahorrar, y lo demás sí se paga. Cada vez que se saca hay que ir de nodo en nodo por la lista de sueltos y después colgar unos de otros, y cada puntero que se sigue lleva a una parte distinta de la memoria.
+
+En las tres columnas gana el de cuatro hijos. Los de Fibonacci siguen dando la mejor cota que puede tener Dijkstra si solo se comparan claves <F id="stanford-cs166-2014-fib" en="transparencias 23 y 73" />, y la idea de cortar y marcar se usa en otras colas de prioridad.
+
+## La de la biblioteca
+
+<Desarrolla tema="priority-queue-por-dentro" />
+
+En C++ la cola de prioridad es `std::priority_queue`. Da el mayor. Para que dé el menor hay que escribir esto:
+
+<Diseccion id="dis-cola-del-menor" />
+
+`push` y `pop` llaman a `std::push_heap` y `std::pop_heap` sobre el contenedor <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.6.4.4, párr. 1 y 6" />. A la segunda se le permiten <Epi c="norma">dos comparaciones por piso</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§26.8.8.3, párr. 5" />, las mismas que hace la bajada de este capítulo. La de GCC hace casi la mitad.
+
+El número que baja viene del último piso y casi siempre acaba volviendo a él. La bajada corriente le pregunta en cada piso si ya ha llegado, y como casi siempre dice que no, aquí no se le pregunta. Primero baja el hueco solo, subiendo en cada piso al menor de los dos hermanos, hasta que llega a una hoja. Allí se coloca el número, y si es demasiado pequeño se le sube.
+
+<Codigo ejemplo="colas-de-prioridad/por-dentro" archivo="contar.cpp" region="al-fondo" />
+
+<Salida ejemplo="colas-de-prioridad/por-dentro" paso="contar" />
+
+<Epi c="implementacion">En libstdc++ lo hace `__adjust_heap`, en el archivo `bits/stl_heap.h`.</Epi> Comparar menos es una gran ventaja si lo que se compara son cadenas largas. Con enteros importa más cómo se compila la elección entre los dos hermanos:
+
+<RayosX id="rx-bajar-sin-comparar" />
+
+GCC elige con un <T id="movimiento-condicional">movimiento condicional</T>, y Clang con un <T id="salto-condicional">salto</T>. El programa es el mismo.
+
+## Ocho millones
+
+<Desarrolla tema="aridad-y-cache" />
+
+Falta saber cuánto se tarda. La prueba es siempre la misma, meter n números al azar y sacarlos todos.
+
+Hay dos montículos de dos hijos con ocho millones de números. Uno es `std::priority_queue`, compilada con GCC. El otro es la bajada del principio, que hace casi el doble de comparaciones y elige entre los dos hermanos con un `if`.
+
+<Predice id="cual-tarda-mas" pregunta="¿Cuál tarda más?">
+  <Opcion>El del `if`, casi el doble</Opcion>
+  <Opcion>Los dos parecido, porque visitan las mismas casillas</Opcion>
+  <Opcion correcta>`std::priority_queue`, más del doble</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="colas-de-prioridad/aridad" paso="resumen" />
+
+Son ciclos por número, contando meterlo y sacarlo. El del `if` es la fila `2-hijos-con-saltos`.
+
+  </Respuesta>
+</Predice>
+
+En la primera columna, con mil números, todo está en la primera caché y pasa lo que cabía esperar. Los saltos se fallan la mitad de las veces, porque cualquiera de los dos hermanos puede ser el menor y no hay nada que lo anuncie, y elegir sin saltar tarda casi la mitad.
+
+En la última el array ocupa 32 MiB, el doble que la caché de tercer nivel, y los pisos de abajo están en la memoria. Eligiendo sin saltar, la casilla siguiente no se sabe hasta que han llegado los dos hermanos, así que la línea de debajo no se pide hasta entonces y las esperas se ponen en fila. Con un salto, el procesador apuesta por uno de los dos y va pidiendo lo que cuelga de él. Es lo que le pasaba a la búsqueda binaria en <C id="arboles-para-la-cache">Árboles para la caché</C>. En un montículo hay además una ventaja que allí no había. Los hijos de un hermano y los del otro están seguidos, cuatro números en 16 bytes que casi siempre van en la misma línea, y por eso la que se trae es la buena aunque se haya apostado por el hermano equivocado.
+
+Pidiendo esas líneas a propósito, el que elige sin saltar deja de esperar en cada piso y alcanza al otro. Es una sola línea de programa, y está en uno de los ejercicios.
+
+Con el mismo programa y otro compilador se ve igual de claro. Clang pone un salto en `std::pop_heap`, y con eso pierde con mil números y tarda menos de la mitad con ocho millones:
+
+<Salida ejemplo="colas-de-prioridad/aridad" paso="clang" />
+
+### Cuatro hijos
+
+Los cuatro hermanos de un nodo están seguidos, y traer uno es traerlos todos. Si se elige sin saltar, cada piso es una espera, y con cuatro hijos hay la mitad de pisos. Con ocho millones son 1232 ciclos en lugar de 2134, y con ocho hijos todavía baja un poco. Con mil números no hay esperas que ahorrar y lo que cuenta son las comparaciones, y ahí gana el de dos.
+
+Con saltos es al revés. El de dos hijos ya no espera en cada piso, y el de cuatro tiene tres `if` por piso que se pueden fallar. Gana el de dos, por 897 a 1074. Que con muchos números convengan cuatro hijos es verdad mientras cada piso obligue a esperar, que es lo que pasa cuando se elige sin saltar, y deja de serlo en cuanto las líneas llegan por adelantado.
+
+La última fila tiene dieciséis hijos, que con números de 4 bytes llenan una línea justa. Este ordenador compara los dieciséis con una instrucción, y encontrar al menor deja de costar quince comparaciones:
+
+<Codigo ejemplo="colas-de-prioridad/aridad" archivo="d-ario.hpp" region="de-golpe" />
+
+Para que los dieciséis estén en la misma línea hay que colocarlos. La raíz no está en un múltiplo de dieciséis, y lo que va detrás de ella sí:
+
+<Codigo ejemplo="colas-de-prioridad/aridad" archivo="d-ario.hpp" region="colocar" />
+
+Con ocho millones son siete pisos y siete líneas. Tarda la cuarta parte que `std::priority_queue`, y también gana con sesenta y cinco mil y con un millón. A cambio solo vale para números de 4 bytes y para procesadores que tengan AVX-512. De esas instrucciones trata <C id="simd">Una instrucción, muchos datos</C>.
+
+Con mil elementos todo lo que hay en la tabla está entre 100 y 240 ciclos. Si tu cola es así de pequeña, quédate con la de la biblioteca.
+
+## Ejercicios
+
+<Ejercicio id="caminos-que-no-se-cruzan" titulo="Caminos que no se cruzan" tipo="lapiz">
+
+La cuenta de construir de abajo arriba se ha hecho con todos los pisos llenos. Demuestra que con n números, sean los que sean, nunca hay más de n − 1 intercambios. Intenta que no haya que sumar nada.
+
+<Pista>
+
+Un árbol de n nodos tiene n − 1 líneas entre padres e hijos. Busca un camino de cada nodo a una hoja, tan largo como lo que puede bajar, de modo que ningún par de caminos use la misma línea.
+
+</Pista>
+
+<Solucion>
+
+Lo más que puede bajar un nodo es lo que hay hasta la hoja más honda de debajo. Como el último piso se llena por la izquierda, a esa hoja se llega yendo siempre a la izquierda.
+
+Dibuja para cada nodo otro camino. Un paso a la derecha y después siempre a la izquierda. Dos de esos caminos no comparten ninguna línea. Una línea que va a la derecha solo puede ser el primer paso de uno, el del nodo del que sale. Una que va a la izquierda es del camino que empezó más arriba, en el último giro a la derecha, y ese también es uno solo. Las líneas que van siempre a la izquierda desde la raíz no son de nadie.
+
+A veces el camino nuevo es un paso más corto de lo que el nodo puede bajar. Pasa cuando la rama derecha tiene un piso menos que la izquierda, y en cada piso hay como mucho un nodo así, el que tiene debajo el final de la última fila. Los pasos que faltan son como mucho tantos como las líneas que bajan desde la raíz por la izquierda, y esas no las había usado nadie.
+
+El máximo exacto es n menos los unos que tiene n escrito en binario. Con 15 son 15 − 4.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-mapa-de-carreteras" titulo="Un mapa de carreteras" tipo="lapiz">
+
+Un mapa tiene un millón de cruces, y de cada uno salen tres carreteras de media. Quieres el camino más corto desde uno a todos los demás. Con los topes del capítulo, calcula cuántas comparaciones hace Dijkstra con un array sin ordenar, con montículos de 2, 3, 4 y 5 hijos y con uno de Fibonacci. ¿Cuál escribirías?
+
+<Pista>
+
+Con el array, cada vez que se saca hay que mirar a todos los que quedan. Para los montículos sirve la fórmula del capítulo. Para el de Fibonacci, |V| · log |V| + |E|.
+
+</Pista>
+
+<Solucion>
+
+Con el array son del orden de |V|², un billón. Con 2, 3, 4 y 5 hijos salen unos 100, 75, 70 y 69 millones. Con el de Fibonacci, 20 + 3 = 23 millones.
+
+En el papel gana el de Fibonacci por el triple. En la tabla de las calles pierde por el triple, y ese grafo se parece mucho a este. La fórmula cuenta comparaciones y supone una bajada por arista. El que hay que escribir es el de cuatro hijos. Con cinco el tope es un pelo menor, pero cuatro es una potencia de dos, y los hermanos se pueden colocar para que no se repartan entre dos líneas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="mas-comparaciones-menos-lineas" titulo="Más comparaciones y menos líneas" tipo="instrumento">
+
+Encuentra unos números con los que sacar uno haga más comparaciones con cuatro hijos que con dos, y toque menos líneas. En una línea caben dieciséis números.
+
+<Instrumento id="ins-monticulo-paso-a-paso" />
+
+<Pista>
+
+Mételos ya en orden. El último es el mayor de todos y bajará hasta el fondo, siempre por el primer hermano.
+
+</Pista>
+
+<Solucion>
+
+Sirven los números del 1 al 64. Al sacar el 1, con dos hijos se hacen 10 comparaciones y se tocan 4 líneas. Con cuatro hijos son 12 comparaciones y 3 líneas.
+
+Los cuatro primeros pisos del de dos hijos están en la misma línea y salen casi gratis. A partir de ahí cada piso es otra. El de cuatro hijos llega al fondo con la mitad de pisos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-comprobarias" titulo="Qué comprobarías después de cada operación" tipo="codigo">
+
+Escribe una función que diga si un montículo con posiciones está bien. Tiene que valer para cualquier número de hijos y encontrar el error de haber movido a alguien sin apuntarlo.
+
+<Pista>
+
+Son dos condiciones por casilla, una con el padre y otra con el array de posiciones.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="colas-de-prioridad/posiciones" archivo="con-posiciones.hpp" region="coherente" />
+
+Mirar solo la regla del montículo no basta, porque los números pueden estar bien puestos y las posiciones, mal. Se llama después de cada operación, con muchas operaciones al azar y un montículo pequeño, de unas decenas de vértices. Si es grande tarda demasiado y casi nunca se dan los casos raros, como quitar al último o bajar la clave a la raíz.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="pedir-a-los-descendientes" titulo="Pedir a los descendientes" tipo="codigo">
+
+En un montículo de dos hijos que elige sin saltar, cada piso espera al anterior. ¿Se puede pedir una línea antes de saber por dónde se va a bajar? Busca qué casillas ocupan los descendientes de la casilla i que están cuatro pisos más abajo, y añade una sola línea a la bajada.
+
+<Pista>
+
+Los hijos van de la 2i + 1 a la 2i + 2. Los nietos, de la 4i + 3 a la 4i + 6. Sigue dos pisos más.
+
+</Pista>
+
+<Solucion>
+
+Son dieciséis, de la 16i + 15 a la 16i + 30. Dejando una casilla sin usar delante de la raíz, empiezan en un múltiplo de dieciséis y llenan una línea:
+
+<Codigo ejemplo="colas-de-prioridad/pedir-antes" archivo="medir.cpp" region="pedir" />
+
+<Salida ejemplo="colas-de-prioridad/pedir-antes" paso="resumen" />
+
+Con un millón de números baja de 628 ciclos a 352, y con ocho, de 1942 a 751. Las esperas se solapan como con el `if`, y aquí no se falla ningún salto. Con mil, la línea está ya en la primera caché, y pedirla no quita ni pone nada.
+
+Es lo mismo que se hacía con el array de Eytzinger en <C id="arboles-para-la-cache">Árboles para la caché</C>, que coloca las claves igual.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-cola" titulo="Qué cola para cada cosa" tipo="diseno">
+
+Di qué usarías en cada caso, y por qué no otra cosa.
+
+1. Quedarse con las cien líneas más largas de un archivo que no cabe en la memoria.
+2. Juntar mil archivos, cada uno ya ordenado, en uno solo.
+3. Los avisos de un servidor con cien mil conexiones, cada una con un plazo que casi siempre se cancela antes de vencer.
+4. Dijkstra en un plano donde todas las calles miden entre 1 y 10.
+
+<Pista>
+
+En el primero, pregúntate a quién hay que echar cuando llega una línea. En el último, cuántas distancias distintas puede haber en la cola a la vez.
+
+</Pista>
+
+<Solucion>
+
+1. Un montículo de cien con la más corta arriba. Cada línea nueva se compara con esa. Si es más larga, ocupa su sitio y se la deja bajar. La mayoría no pasan de la primera comparación.
+2. Un montículo de mil, con la primera línea de cada archivo que quede por escribir. Sale la menor, y entra en su lugar la siguiente de su archivo. Es siempre sacar y meter a la vez, así que se pone la nueva arriba y se baja una sola vez.
+3. Un montículo obliga a quitar de en medio a los cancelados, y para eso hacen falta las posiciones. La otra opción es dejarlos y tirarlos al salir, como los repetidos de Dijkstra, si los plazos son cortos. Si son de horas se acumulan. Entonces convienen las posiciones, o un array de cubos por segundo, donde cancelar es sacar de una lista.
+4. Todas las distancias que hay en la cola a la vez caben en once valores seguidos. Bastan once listas en corro, una por distancia, y meter, sacar y bajar la clave cuestan lo mismo haya los vértices que haya. En el libro de Dasgupta es un ejercicio <F id="dpv-2006-ch04" en="p. 136, ejercicio 4.17" />.
+
+</Solucion>
+</Ejercicio>

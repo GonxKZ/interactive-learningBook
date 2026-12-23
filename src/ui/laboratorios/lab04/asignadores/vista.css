@@ -508,9 +508,104 @@
   /* — En un teléfono ————————————————————————————————————————————————————————— */
 
   @container vista (max-width: 25.99rem) {
+    .reparto__mandos {
+      grid-auto-columns: auto;
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(2.75rem, 1fr)) auto auto;
+    }
+
+    .reparto__mandos > .toque {
+      padding-inline: 0.25rem;
+    }
+
     .reparto__blanco:nth-child(4),
     .reparto__blanco:nth-child(5) {
       display: none;
+    }
+  }
+
+  @container vista (max-width: 16rem) {
+    .reparto__mandos {
+      grid-template-columns: repeat(2, minmax(2.75rem, 1fr)) auto auto;
+    }
+
+    .reparto__blanco:nth-child(2) {
+      display: none;
+    }
+  }
+
+  /* — En un teléfono y con la letra al doble ——————————————————————————————————————— */
+
+  @container vista (max-width: 13.5rem) {
+    .reparto {
+      gap: 0.25rem;
+      grid-template-rows: 1.375rem auto minmax(2.5rem, 1fr);
+      font-size: 0.625rem;
+    }
+
+    .reparto[data-con-mandos] {
+      grid-template-rows: 1.375rem auto minmax(2rem, 1fr) auto;
+    }
+
+    .reparto :is(small, .reparto__orden > em, .reparto__orden > b, .reparto__regla, .reparto__cabecera) {
+      font-size: 0.5625rem;
+    }
+
+    .reparto :is(.reparto__orden, .reparto__recorte, .reparto__recorte > *) {
+      min-block-size: 1.125rem;
+    }
+
+    .reparto :is(.reparto__recorte, .reparto__recorte > [data-material]) {
+      min-inline-size: 1rem;
+    }
+
+    .reparto__recorte > small:first-child {
+      min-block-size: 0;
+    }
+
+    .reparto__una > .reparto__tira {
+      block-size: 1.25rem;
+    }
+
+    .reparto__cuentas {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.0625rem;
+      padding-block-start: 0.125rem;
+    }
+
+    /* Las cuatro que suman el terreno. Las demás están en su nota. */
+    .reparto__cuentas > :nth-child(n + 5) {
+      display: none;
+    }
+
+    .reparto__cabecera,
+    .reparto__fila {
+      grid-template-columns: 2.75rem minmax(0, 1fr) 1.75rem;
+    }
+
+    .reparto__cabecera > :first-child {
+      text-indent: 0;
+    }
+
+    .reparto__cabecera > :nth-child(n + 3),
+    .reparto__fila > :nth-child(n + 4) {
+      display: none;
+    }
+
+    .reparto__fila {
+      min-block-size: 1.125rem;
+    }
+
+    .reparto__fila > .reparto__tira {
+      block-size: 0.875rem;
+    }
+
+    .reparto__mandos {
+      grid-template-columns: repeat(2, minmax(44px, 1fr));
+    }
+
+    .reparto__mandos > button {
+      min-block-size: 44px;
     }
   }
 

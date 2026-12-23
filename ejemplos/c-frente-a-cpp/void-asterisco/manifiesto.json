@@ -1,6 +1,6 @@
 {
   "id": "c-frente-a-cpp/void-asterisco",
-  "titulo": "Lo que se pierde al pasar por void*",
+  "titulo": "Lo que se pierde al pasar por `void*`",
   "archivos": [
     "apagar.c"
   ],

@@ -1,0 +1,34 @@
+{
+  "id": "semantica-de-valor/bloques",
+  "titulo": "Seguir a cada trozo de memoria",
+  "archivos": [
+    "bloques.hpp",
+    "generada.cpp",
+    "cinco.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "generada",
+      "titulo": "Asignar con la función que pone el compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra generada.cpp -o generada && ./generada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nadie ha soltado el bloque 2"
+        }
+      }
+    },
+    {
+      "id": "cinco",
+      "titulo": "Con las cinco funciones escritas",
+      "orden": "g++ -std=c++23 -Wall -Wextra cinco.cpp -o cinco && ./cinco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a tiene el bloque 0, b el 4 y c el 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

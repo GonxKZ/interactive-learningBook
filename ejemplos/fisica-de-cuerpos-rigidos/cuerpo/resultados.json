@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cuerpo",
+  "huella": "acc1a0a0fcc5f3bf82bbb08abcf51d2349e17a777558c27491dbc3c933f32cd4",
+  "huellas": {
+    "manifiesto": "059d09dd14592b3c4695e2d42b525f8c3386c99bea070c2b1ed1e92ed774eca3",
+    "archivos": [
+      {
+        "nombre": "cuerpo.cpp",
+        "huella": "c7aba6911d8aebbea1796fa3fce8ff845fe748adba32ce8126294ca354a14738"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:59:25.460Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuerpo.cpp -o cuerpo && ./cuerpo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el estado 52 bytes, el cuerpo entero 116\nsitio 28, movimiento 24, resistencia 28\n\nlíneas de caché para mil cuerpos      todo junto   por separado\nmover: el estado entero                     1750            813\nresolver: movimiento y resistencia          1813            813\n",
+      "errores": ""
+    }
+  ]
+}

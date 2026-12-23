@@ -1,0 +1,21 @@
+{
+  "id": "virtualizacion/sombra",
+  "titulo": "Vigilar la tabla que escribe el invitado",
+  "archivos": [
+    "sombra.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 sombra.c -o sombra && ./sombra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "512 interrupciones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

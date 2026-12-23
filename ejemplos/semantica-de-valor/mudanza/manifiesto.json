@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/mudanza",
+  "titulo": "Mil notas en un vector que crece",
+  "archivos": [
+    "mudar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las peticiones de memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra mudar.cpp -o mudar && ./mudar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NotaConDestructor"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/defecto",
+  "titulo": "Un valor por defecto en una virtual",
+  "archivos": [
+    "defecto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Por el objeto y por la base",
+      "orden": "g++ -std=c++23 -Wall -Wextra defecto.cpp -o defecto && ./defecto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Numero con 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

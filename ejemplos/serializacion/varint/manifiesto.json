@@ -1,0 +1,55 @@
+{
+  "id": "serializacion/varint",
+  "titulo": "Enteros que ocupan lo que necesitan",
+  "archivos": [
+    "numero.proto",
+    "varint.py"
+  ],
+  "pasos": [
+    {
+      "id": "tres-bytes",
+      "titulo": "Un entero, escrito por Protobuf",
+      "orden": "echo 'normal: 150' | protoc --encode=Numero numero.proto | xxd -g1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "08 96 01"
+        }
+      }
+    },
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa cada número",
+      "orden": "python3 varint.py tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18446744073709551615     10"
+        }
+      }
+    },
+    {
+      "id": "menos-dos",
+      "titulo": "Un -2 con cada uno de los tres tipos",
+      "orden": "for campo in normal zigzag fijo; do echo \"$campo\"; echo \"$campo: -2\" | protoc --encode=Numero numero.proto | xxd -g1; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 03"
+        }
+      }
+    },
+    {
+      "id": "negativos",
+      "titulo": "Lo que ocupan los negativos",
+      "orden": "python3 varint.py negativos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e7 07"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

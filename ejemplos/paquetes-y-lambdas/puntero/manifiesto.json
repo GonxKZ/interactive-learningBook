@@ -1,0 +1,51 @@
+{
+  "id": "paquetes-y-lambdas/puntero",
+  "titulo": "Una lambda donde se pide una función",
+  "archivos": [
+    "ordenar.cpp",
+    "con-captura.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 9]"
+        }
+      }
+    },
+    {
+      "id": "ordenar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ordenar.cpp -o ordenar && ./ordenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 3, 5, 9]"
+        }
+      }
+    },
+    {
+      "id": "con-captura",
+      "titulo": "Con una captura, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c con-captura.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert"
+      }
+    },
+    {
+      "id": "con-captura-clang",
+      "titulo": "Con una captura, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c con-captura.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion from"
+      }
+    }
+  ],
+  "determinista": true
+}

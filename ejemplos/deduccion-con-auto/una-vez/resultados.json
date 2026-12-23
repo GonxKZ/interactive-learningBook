@@ -1,0 +1,71 @@
+{
+  "id": "deduccion-con-auto/una-vez",
+  "huella": "7182e61085a9b62f81c4ac6be4a04b1d01eddf4393fd3ab11f759604548587f9",
+  "huellas": {
+    "manifiesto": "abef160898f2166a1bb8c60ab0a7c3e018746b8a1f48c043b4d73659c89b1ce8",
+    "archivos": [
+      {
+        "nombre": "fijo.cpp",
+        "huella": "b70b3d0459a8a3110b3b38bb415c4e0175ac2aac8e13716ed4ffbf5985e33bc5"
+      },
+      {
+        "nombre": "recorta.cpp",
+        "huella": "886c227d3536ab0f8164485752bcc6bb033895827c75c5033d66e9deb6823da8"
+      },
+      {
+        "nombre": "fijo.py",
+        "huella": "9fda3827c5f8fa959667b3f4c6a574cc6b93a1b4c3843878c2a861857072004f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:43:23.933Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fijo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c fijo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fijo.cpp: In function ‘int main()’:\nfijo.cpp:3:9: error: invalid conversion from ‘const char*’ to ‘int’ [-fpermissive]\n    3 |     x = \"hola\";\n      |         ^~~~~~\n      |         |\n      |         const char*\n"
+    },
+    {
+      "id": "fijo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c fijo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fijo.cpp:3:9: error: assigning to 'int' from incompatible type 'const char[5]'\n    3 |     x = \"hola\";\n      |         ^~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "recorta",
+      "orden": "g++ -std=c++23 -Wall -Wextra recorta.cpp -o recorta && ./recorta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "recorta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recorta.cpp -o recorta && ./recorta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 fijo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int\nstr\n",
+      "errores": ""
+    }
+  ]
+}

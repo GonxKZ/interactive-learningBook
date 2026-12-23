@@ -1,0 +1,42 @@
+{
+  "id": "fallos-de-pagina/pagina-de-guarda",
+  "huella": "48040702c120c6934d364627f506a32402e33d46bd4ef116da29a2d97dd72d52",
+  "huellas": {
+    "manifiesto": "f2c10d56661e8c0f92a1c4e5829476089470674078994effa44f5f4474a995c2",
+    "archivos": [
+      {
+        "nombre": "guarda.c",
+        "huella": "ccb303fd8aeda4c700eade562c0303afb2e3ad6e2c7cbe13a210d66e438f6347"
+      },
+      {
+        "nombre": "pila.c",
+        "huella": "77c601eae444e0b8e501a7fe56b9e8871be939b4dfcbf00db28383277c3e8bd8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:18:47.723Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "pasarse",
+      "orden": "gcc -std=gnu23 -Wall -O2 guarda.c -o guarda && ./guarda",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": "voy por el byte 0\nvoy por el byte 1024\nvoy por el byte 2048\nvoy por el byte 3072\nvoy por el byte 4095\nvoy por el byte 4096\n"
+    },
+    {
+      "id": "pila-de-un-hilo",
+      "orden": "gcc -std=gnu23 -Wall -O2 pila.c -o pila && strace -f -e trace=mmap,madvise -o llamadas.txt ./pila && grep -A1 MAP_STACK llamadas.txt | cut -d' ' -f2-",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola desde el otro hilo\n   mmap(NULL, 8392704, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, -1, 0) = ‹A›\n   madvise(‹A›, 4096, MADV_GUARD_INSTALL) = 0\n",
+      "errores": ""
+    }
+  ]
+}

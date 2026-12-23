@@ -8,6 +8,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Material, Montaje, Solido } from '#dominio/montaje/montaje.ts';
 
 export interface Estado {
@@ -16,7 +18,18 @@ export interface Estado {
 }
 
 export const FIN = 24;
-export const INICIAL: Estado = { ahora: FIN };
+export const REPOSO: Estado = { ahora: FIN };
+
+/** Hasta qué momento está hecho el mapa en cada paso: el del acceso o el borde del que habla, y nada posterior. */
+const AHORA = {
+  'por-el-sitio': [4, 5, 5, 6, 7.5],
+  'por-el-tiempo': [10, 12.5, 16, 18, 20],
+  'los-demas': [3.5, 8, 17, FIN],
+} as const satisfies Readonly<Record<string, readonly number[]>>;
+
+export const estadoDelPaso = ((recorrido, paso) => ({
+  ahora: suPaso<number>(AHORA[suRecorrido(AHORA, recorrido)], paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 /** Media unidad por byte, con el primero del objeto en −6. */
 export const POR_BYTE = 0.5;
@@ -35,6 +48,10 @@ interface Losa {
   readonly tono: number;
   readonly alto: number;
   readonly rotulo: string;
+  /** Cuánto antes de que acabe la losa va su rótulo, para que no lo tape lo que se alza en ese borde. */
+  readonly antes?: number;
+  /** Cuánto se corre hacia un lado, para que no lo tape la bandera que tiene al lado. */
+  readonly lado?: number;
 }
 
 /**
@@ -52,6 +69,8 @@ export const LOSAS: readonly Losa[] = [
     tono: 0.2,
     alto: 0.8,
     rotulo: 'objeto',
+    antes: 1.3,
+    lado: 0.95,
   },
   {
     pieza: 'cabecera',
@@ -63,6 +82,7 @@ export const LOSAS: readonly Losa[] = [
     tono: -0.2,
     alto: 0.5,
     rotulo: '8',
+    lado: -1.2,
   },
   {
     pieza: 'vecino',
@@ -74,6 +94,7 @@ export const LOSAS: readonly Losa[] = [
     tono: -0.1,
     alto: 0.8,
     rotulo: 'vecino',
+    lado: -3.6,
   },
   {
     pieza: 'libre',
@@ -85,6 +106,7 @@ export const LOSAS: readonly Losa[] = [
     tono: 0.2,
     alto: 0.12,
     rotulo: 'libre',
+    antes: 2,
   },
   {
     pieza: 'otro-dueno',
@@ -96,6 +118,8 @@ export const LOSAS: readonly Losa[] = [
     tono: -0.3,
     alto: 0.8,
     rotulo: 'otro dueño',
+    antes: 3.4,
+    lado: 2.9,
   },
   {
     pieza: 'libre',
@@ -107,10 +131,11 @@ export const LOSAS: readonly Losa[] = [
     tono: 0.2,
     alto: 0.12,
     rotulo: 'libre',
+    antes: 2,
   },
   {
     pieza: 'perdido',
-    desde: -40,
+    desde: -32,
     bytes: 24,
     nace: 0,
     muere: null,
@@ -144,7 +169,7 @@ const entre = (minimo: number, valor: number, maximo: number): number =>
   Math.min(maximo, Math.max(minimo, valor));
 
 function losa(
-  { pieza, desde, bytes, nace, muere, material, tono, alto, rotulo }: Losa,
+  { pieza, desde, bytes, nace, muere, material, tono, alto, rotulo, antes = 1, lado = 0 }: Losa,
   ahora: number,
 ): readonly Solido[] {
   const largo = entre(0, ahora, muere ?? FIN) - nace;
@@ -159,7 +184,8 @@ function losa(
       mide: [ancho - 0.1, alto, largo],
       material,
       tono,
-      impresos: [{ texto: rotulo, en: [0, largo / 2 - 1], cuerpo: 0.9 }],
+      // Recién nacida, la losa es tan corta que el rótulo se saldría por detrás.
+      impresos: [{ texto: rotulo, en: [lado, Math.max(0.5 - largo / 2, largo / 2 - antes)], cuerpo: 0.9 }],
       aparte: [0, pieza === 'otro-dueno' ? 6 : pieza === 'objeto' ? 3 : 0, 0],
       turno: 0.5,
     },

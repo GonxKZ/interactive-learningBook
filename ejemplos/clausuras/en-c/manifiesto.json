@@ -1,0 +1,32 @@
+{
+  "id": "clausuras/en-c",
+  "titulo": "Un puntero a función y otro a sus datos",
+  "archivos": [
+    "contexto.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos contadores en C",
+      "orden": "gcc -std=c23 -Wall -Wextra -g contexto.c -o contexto && ./contexto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a va por 3"
+        }
+      }
+    },
+    {
+      "id": "fuga",
+      "titulo": "El contexto que nadie libera",
+      "orden": "valgrind -q --leak-check=full ./contexto 2>&1 | sed 's/^==[0-9]*== //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "definitely lost"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

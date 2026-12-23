@@ -1,0 +1,67 @@
+{
+  "id": "enlazador/copia",
+  "huella": "bc7b9367aa0d177ca16c8378fad285c480bc5e21d381cc7e04f7b98225351b07",
+  "huellas": {
+    "manifiesto": "8235ad7d3b8e5b95515a9a5040516a0ebb9bc90881e042d7c22b67b2f9b67b80",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "accea61fb6f5cf22ccb997a46179e20372221edeb4c5924418fedccee97a90f6"
+      },
+      {
+        "nombre": "fisica.c",
+        "huella": "97054c64889a737ff139a6d6480b0212b75d31691d191b4e9fea4a73844f29cc"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "c5937b5bfc44d1a0e34605de3f51ff3130f35b12dcae67f64fe053cc299306d4"
+      },
+      {
+        "nombre": "donde.c",
+        "huella": "bbe12552b5375cd4469b9e4a60de61f5e8b9a19deb9bd737a7a327b34f11dbf4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:15:34.500Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin-fpic",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpie -c fisica.c\ngcc -shared fisica.o -lm -o libfisica.so",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: fisica.o: warning: relocation against `pasos_dados' in read-only section `.text'\n/usr/bin/x86_64-linux-gnu-ld.bfd: fisica.o: relocation R_X86_64_PC32 against symbol `pasos_dados' can not be used when making a shared object; recompile with -fPIC\n/usr/bin/x86_64-linux-gnu-ld.bfd: final link failed: bad value\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "con-fpic",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared fisica.c -lm -o libfisica.so\ngcc -std=c23 -Wall -Wextra -O2 principal.c -L. -lfisica -Wl,-rpath,'$ORIGIN' -o particulas\n./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paso 1: x=0.2500 y=0.3875 rapidez=2.6462\npaso 2: x=0.5000 y=0.0000 rapidez=4.5220\npaso 3: x=0.7500 y=0.4900 rapidez=2.2004\npasos dados: 3; una partícula ocupa 28 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "donde",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 donde.c -L. -lfisica -Wl,-rpath,'$ORIGIN' -o donde && ./donde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasos dados: 1\nla variable está en el ejecutable\n",
+      "errores": ""
+    },
+    {
+      "id": "notas",
+      "orden": "nm -D libfisica.so | grep pasos_dados; nm -D donde | grep pasos_dados\nreadelf -rW donde | awk '/pasos_dados/ {print $1, $3, $5}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000004014 B pasos_dados\n0000000000004010 B pasos_dados\n0000000000004010 R_X86_64_COPY pasos_dados\n",
+      "errores": ""
+    }
+  ]
+}

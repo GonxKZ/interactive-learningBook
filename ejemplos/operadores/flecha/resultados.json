@@ -1,0 +1,29 @@
+{
+  "id": "operadores/flecha",
+  "huella": "9684cb0ee353515525a769e6df252f9e0ae3968d01f2c919b456e9b10e40b4bf",
+  "huellas": {
+    "manifiesto": "1670d45646de95a3fcbfc6954f473ce0ce0bc021fa8475e1f054eb74bacf18b2",
+    "archivos": [
+      {
+        "nombre": "cadena.cpp",
+        "huella": "3afb24337b3520286d4439accf7f1b7a50f39e58f09bb6389112168416f71b74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:30:33.861Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10\na->altura\n  la flecha de Apuntador\nf->altura\n  la flecha de Ficha\n  la flecha de Apuntador\n10 10\n",
+      "errores": ""
+    }
+  ]
+}

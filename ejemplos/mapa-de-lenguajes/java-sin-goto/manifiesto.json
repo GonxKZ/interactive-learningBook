@@ -1,0 +1,20 @@
+{
+  "id": "mapa-de-lenguajes/java-sin-goto",
+  "titulo": "Java reserva goto y no lo tiene",
+  "archivos": ["Salta.java", "Busca.java"],
+  "pasos": [
+    {
+      "id": "salta",
+      "titulo": "Con goto",
+      "orden": "javac Salta.java",
+      "espera": { "clase": "no-compila", "diagnostico": "illegal start of expression" }
+    },
+    {
+      "id": "busca",
+      "titulo": "Con un break que dice de dónde sale",
+      "orden": "javac Busca.java && java Busca",
+      "espera": { "clase": "exito", "salida": { "contiene": "1, 1" } }
+    }
+  ],
+  "determinista": true
+}

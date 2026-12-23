@@ -1,0 +1,41 @@
+{
+  "id": "errores-y-excepciones/errno",
+  "huella": "f7ad676db4f0681a410f8b62af80367267fc51c10e30bc54c7687848f93f2afc",
+  "huellas": {
+    "manifiesto": "5e3d942a7d7449de5ad91b1957264fbabc62ea1de88595541c2234d856bd4c06",
+    "archivos": [
+      {
+        "nombre": "pisado.cpp",
+        "huella": "94c6f9393752e2de8e026899089f4954dbbfdb91c9c97d09fe9ec9c51e306490"
+      },
+      {
+        "nombre": "hilos.cpp",
+        "huella": "6a3c0cb7b58dc867bdc9e163ccb9698b788a694a08159ee154be2bedd3073d72"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:32:07.930Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pisado",
+      "orden": "g++ -std=c++23 -Wall -Wextra pisado.cpp -o pisado && ./pisado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al fallar, errno valía 2: No such file or directory\ndespués de anotar, 21: Is a directory\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilos.cpp -o hilos && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el otro hilo, 34 (ERANGE)\nen este, 0\n",
+      "errores": ""
+    }
+  ]
+}

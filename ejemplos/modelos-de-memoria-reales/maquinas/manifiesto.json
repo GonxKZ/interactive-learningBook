@@ -1,0 +1,112 @@
+{
+  "id": "modelos-de-memoria-reales/maquinas",
+  "titulo": "La máquina de x86, las flechas y una memoria por llegadas",
+  "archivos": [
+    "prueba.py",
+    "tso.py",
+    "flechas.py",
+    "propaga.py",
+    "compara.py",
+    "pruebas.txt",
+    "con-xchg.txt",
+    "pruebas-arm.txt",
+    "dependencias.txt",
+    "pruebas-power.txt",
+    "quien-espera.txt"
+  ],
+  "pasos": [
+    {
+      "id": "tso",
+      "titulo": "Las pruebas, en la máquina de los búferes",
+      "orden": "python3 -B tso.py pruebas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "n6\\s+r1=1 r2=0 x=1\\s+sí"
+        }
+      }
+    },
+    {
+      "id": "con-xchg",
+      "titulo": "Vaciar el búfer escribiendo",
+      "orden": "python3 -B tso.py con-xchg.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "en la pila\\s+r1=0 r2=0\\s+no"
+        }
+      }
+    },
+    {
+      "id": "flechas",
+      "titulo": "Las mismas pruebas, con flechas",
+      "orden": "python3 -B flechas.py pruebas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "n6.*no\\s+sí\\s+sí"
+        }
+      }
+    },
+    {
+      "id": "compara",
+      "titulo": "Mil pruebas al azar en las dos versiones de x86",
+      "orden": "python3 -B compara.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "dos: 1000 de 1000"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "arm",
+      "titulo": "Las pruebas con las instrucciones de Arm",
+      "orden": "python3 -B flechas.py pruebas-arm.txt Arm",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "ldapr\\s+r1=0 r2=0\\s+sí"
+        }
+      }
+    },
+    {
+      "id": "dependencias",
+      "titulo": "Cuando un acceso depende de otro, en Arm",
+      "orden": "python3 -B flechas.py dependencias.txt Arm",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "se lee\\s+r1=1 r2=0\\s+sí"
+        }
+      }
+    },
+    {
+      "id": "power",
+      "titulo": "Cada escritura, por su cuenta",
+      "orden": "python3 -B propaga.py pruebas-power.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "testigos\\+lwsync.*sí\\s+no"
+        }
+      }
+    },
+    {
+      "id": "quien-espera",
+      "titulo": "A quién ponerle la barrera",
+      "orden": "python3 -B propaga.py quien-espera.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "al que lo oye .* sí +no"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

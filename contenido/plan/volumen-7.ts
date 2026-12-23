@@ -607,7 +607,7 @@ const c05 = planificar({
   ],
   hitos: ['ms-2006-game-loop-physics-bvh'],
   laminas: ['lam-linea-de-tiempo-del-bucle'],
-  instrumentos: ['ins-paso-de-tiempo', 'ins-lockstep-y-prediccion'],
+  instrumentos: ['ins-lockstep-y-prediccion'],
   terminos: [
     'bucle-de-juego',
     'paso-de-tiempo-fijo',
@@ -2106,7 +2106,6 @@ const c18 = planificar({
     'patrones-de-juegos',
   ],
   hitos: ['ms-1995-gof-posa2-design-patterns'],
-  laboratorios: ['lab11'],
   laminas: ['lam-strategy-en-cinco-formas'],
   instrumentos: ['ins-maquina-de-estados', 'ins-historial-de-ordenes'],
   terminos: ['strategy', 'state', 'observer', 'command', 'requisito-de-subtipo', 'oyente-olvidado'],
@@ -2427,7 +2426,7 @@ const c21 = planificar({
   laminas: ['lam-idiomas-en-memoria'],
   instrumentos: ['ins-cortafuegos-de-compilacion', 'ins-arbol-de-una-expresion'],
   rayosx: ['rx-tipos-de-tamano-cero'],
-  terminos: ['guardia-de-ambito', 'tipo-nuevo', 'guardia-raii'],
+  terminos: ['tipo-nuevo', 'guardia-raii'],
   fuentes: [
     '07-book-2016-wikibooks-more-cpp-idioms',
     '07-paper-2021-azman-revzin-p0847r7-deducing-this',
@@ -4031,8 +4030,6 @@ const c34 = planificar({
   hitos: ['ms-1996-lsm-tree-write-optimized-storage'],
   laboratorios: ['lab11'],
   laminas: ['lam-mezcla-rodante'],
-  instrumentos: ['ins-borrado-que-viaja'],
-  rayosx: ['rx-sstable-del-laboratorio'],
   terminos: [
     'arbol-lsm',
     'memtable',
@@ -4047,6 +4044,9 @@ const c34 = planificar({
     '16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree',
     '16_pap_2006_chang_dean_ghemawat_bigtable_osdi',
     '16_gui_2024_cmu_15445_09_indexes2',
+    'arxiv-2019-luo-carey-lsm-survey',
+    'cassandra-2022-compaction-4-1',
+    'vldb-1997-jagadish-incremental-organization',
   ],
   lecturas: [
     '16_com_2019_petrov_database_internals',

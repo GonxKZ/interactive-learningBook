@@ -1,0 +1,548 @@
+c · Adónde va la llamada
+  La dirección que se ha leído para saltar a ella. En la máquina no pasa por ningún registro que se pueda nombrar: la misma instrucción la lee y salta.
+c · C
+  Cada `struct` lleva dentro las direcciones de sus funciones. Se lee una palabra menos en cada llamada, y el objeto crece con cada función.
+c · C
+  Cada `struct` lleva la dirección de una tabla con sus funciones. Lo escribe todo el programador, y el compilador no comprueba que la tabla sea la suya.
+c · C
+  El programa sabe de qué tipo es cada lista y llama a la función por su nombre. Con eso el compilador puede copiar su cuerpo en el bucle.
+c · Campo `altura`
+  Una medida de la figura, en ocho bytes.
+c · Campo `base`
+  Una medida de la figura, en ocho bytes.
+c · Campo `id`
+  El número que distingue a la figura. Es lo que aporta `Nombrado`.
+c · Campo `r`
+  Una medida de la figura, en ocho bytes.
+c · Círculo N
+  Un `struct circulo`: el puntero a su tabla y su medida `r`.
+c · Círculo N
+  Un `struct circulo`: la parte `struct forma` (el puntero a su tabla), la parte `struct nombrado` (el puntero a su tabla y su `id`) y su medida `r`.
+c · Círculo N
+  Un `struct circulo`: la parte `struct forma` (las direcciones de sus 2 funciones), la parte `struct nombrado` (la dirección de su función y su `id`) y su medida `r`.
+c · Círculo N
+  Un `struct circulo`: la parte `struct nombrado` (el puntero a su tabla y su `id`), la parte `struct forma` (el puntero a su tabla) y su medida `r`.
+c · Círculo N
+  Un `struct circulo`: la parte `struct nombrado` (la dirección de su función y su `id`), la parte `struct forma` (las direcciones de sus 2 funciones) y su medida `r`.
+c · Círculo N
+  Un `struct circulo`: las direcciones de sus 2 funciones y su medida `r`.
+c · Dirección de `area`
+  La dirección de la función que le toca a este tipo.
+c · Dirección de `codigo`
+  La dirección de la función que le toca a este tipo.
+c · Dirección de `perimetro`
+  La dirección de la función que le toca a este tipo.
+c · El procesador
+  Lo siguiente es `mov rax,QWORD PTR [r12+rbx*8]`, `mov rdi,rax`.
+c · El procesador
+  Lo siguiente es `mov rax,QWORD PTR [rdi]`.
+c · El procesador
+  Lo siguiente es `mov rdi,QWORD PTR [r12+rbx*8]`.
+c · Elemento N
+  Un puntero de ocho bytes. Dice dónde está la figura.
+c · La lista
+  Una dirección por figura. La lista no dice de qué tipo es cada una.
+c · La suma
+  Cada área vuelve en `xmm0` y se suma después. Mientras dura la llamada, la suma espera en la pila, porque la función puede cambiar los registros de decimales.
+c · La suma
+  Va en un registro de los que guardan decimales durante todo el bucle.
+c · Las cuentas
+  Lo que ha costado en esta llamada averiguar a qué función había que ir. Los campos de la figura se leen aparte.
+c · Lista de `Circulo`
+  Una lista de direcciones que solo lleva a `Circulo`. Por eso no hay que preguntar nada.
+c · Lista de `Triangulo`
+  Una lista de direcciones que solo lleva a `Triangulo`. Por eso no hay que preguntar nada.
+c · Parte `struct forma` del círculo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+c · Parte `struct forma` del triángulo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+c · Parte `struct nombrado` del círculo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+c · Parte `struct nombrado` del triángulo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+c · Puntero a `area`
+  La dirección de una función, repetida en cada objeto.
+c · Puntero a `codigo`
+  La dirección de una función, repetida en cada objeto.
+c · Puntero a `perimetro`
+  La dirección de una función, repetida en cada objeto.
+c · Puntero a la tabla
+  Lo pone a mano quien crea la figura. Si se equivoca de tabla, el compilador no lo nota.
+c · Registro `rax`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+c · Registro `rdi`
+  Lleva la dirección que recibe la función, y se queda ahí hasta que se leen los campos.
+c · Registro `rip`
+  Dice por dónde va el programa. Aquí se ve dónde empieza la función en la que está; dentro de ella avanza instrucción a instrucción.
+c · Sitio de más
+  `malloc` da trozos de dieciséis en dieciséis bytes, de treinta y dos como poco. Esto se queda sin usar.
+c · Tabla de `circulo`
+  Hay una sola, y la comparten todos los objetos de ese tipo.
+c · Tabla de `nombrado`
+  Hay una sola, y la comparten todos los objetos de ese tipo.
+c · Tabla de `triangulo`
+  Hay una sola, y la comparten todos los objetos de ese tipo.
+c · Tamaño del trozo
+  La palabra que `malloc` deja delante de cada trozo con lo que ocupa entero. Su último bit dice que el trozo anterior está en uso.
+c · Triángulo N
+  Un `struct triangulo`: el puntero a su tabla y sus medidas `base` y `altura`.
+c · Triángulo N
+  Un `struct triangulo`: la parte `struct forma` (el puntero a su tabla), la parte `struct nombrado` (el puntero a su tabla y su `id`) y sus medidas `base` y `altura`.
+c · Triángulo N
+  Un `struct triangulo`: la parte `struct forma` (las direcciones de sus 2 funciones), la parte `struct nombrado` (la dirección de su función y su `id`) y sus medidas `base` y `altura`.
+c · Triángulo N
+  Un `struct triangulo`: la parte `struct nombrado` (el puntero a su tabla y su `id`), la parte `struct forma` (el puntero a su tabla) y sus medidas `base` y `altura`.
+c · Triángulo N
+  Un `struct triangulo`: la parte `struct nombrado` (la dirección de su función y su `id`), la parte `struct forma` (las direcciones de sus 2 funciones) y sus medidas `base` y `altura`.
+c · Triángulo N
+  Un `struct triangulo`: las direcciones de sus 2 funciones y sus medidas `base` y `altura`.
+c · `area_circulo`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `struct circulo`.
+c · `area_circulo`
+  Calcula el área. Recibe la dirección de la parte `struct forma` y resta 16 para llegar al principio del `struct circulo`. El compilador junta esa resta con la lectura de cada campo.
+c · `area_triangulo`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `struct triangulo`.
+c · `area_triangulo`
+  Calcula el área. Recibe la dirección de la parte `struct forma` y resta 16 para llegar al principio del `struct triangulo`. El compilador junta esa resta con la lectura de cada campo.
+c · `codigo_nombrado`
+  Otra función de la figura. Esta llamada no la usa.
+c · `perimetro_circulo`
+  Otra función de la figura. Esta llamada no la usa.
+c · `perimetro_triangulo`
+  Otra función de la figura. Esta llamada no la usa.
+c · `sumar_circulos`
+  El bucle que suma las áreas, compilado solo para `Circulo`.
+c · `sumar_triangulos`
+  El bucle que suma las áreas, compilado solo para `Triangulo`.
+c · `sumar`
+  El bucle que recorre la lista y suma las áreas. Hay uno para todas las figuras.
+cpp · Adónde va la llamada
+  La dirección que se ha leído para saltar a ella. En la máquina no pasa por ningún registro que se pueda nombrar: la misma instrucción la lee y salta.
+cpp · Ajuste de `Circulo::area`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Circulo::perimetro`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Circulo::~Circulo + delete`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Circulo::~Circulo`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Triangulo::area`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Triangulo::perimetro`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Triangulo::~Triangulo + delete`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · Ajuste de `Triangulo::~Triangulo`
+  Recibe la dirección de una parte del objeto, le resta lo que falta hasta el principio y sigue en la función de verdad. En inglés se llama *thunk*.
+cpp · C++
+  Cada elemento sabe llamar a su figura y copiarla, y la figura no tiene que heredar de nada. Se paga en la lista: treinta y dos bytes por elemento.
+cpp · C++
+  El compilador mete en cada objeto un puntero a la tabla de su clase. Se paga por objeto, aunque nadie llame a `area`.
+cpp · C++
+  Nadie puede heredar de una clase `final`, así que el compilador sabe a qué función va la llamada y la copia en el bucle. El objeto sigue llevando su puntero a la tabla.
+cpp · C++
+  Sin funciones virtuales. El compilador escribe un bucle para cada tipo, y las figuras van una detrás de otra en la lista. Lo que se pierde es la elección: quien llame a través de una base irá siempre a la función de la base.
+cpp · Campo `altura`
+  Una medida de la figura, en ocho bytes.
+cpp · Campo `base`
+  Una medida de la figura, en ocho bytes.
+cpp · Campo `id`
+  El número que distingue a la figura.
+cpp · Campo `id`
+  El número que distingue a la figura. Es lo que aporta `Nombrado`.
+cpp · Campo `r`
+  Una medida de la figura, en ocho bytes.
+cpp · Círculo N
+  Un `Circulo` sin funciones virtuales: su `id` y su medida `r`. Nada más.
+cpp · Círculo N
+  Un `Circulo` sin funciones virtuales: su medida `r`. Nada más.
+cpp · Círculo N
+  Un objeto `Circulo`: el puntero a su tabla y su medida `r`. El puntero lo añade el compilador.
+cpp · Círculo N
+  Un objeto `Circulo`: la parte `Forma` (el puntero a su tabla), la parte `Nombrado` (el puntero a su tabla y su `id`) y su medida `r`. Los dos punteros los añade el compilador.
+cpp · Círculo N
+  Un objeto `Circulo`: la parte `Nombrado` (el puntero a su tabla y su `id`), la parte `Forma` (el puntero a su tabla) y su medida `r`. Los dos punteros los añade el compilador.
+cpp · Descripción de `Circulo`
+  El nombre del tipo y dónde están las descripciones de sus bases. La usan `typeid` y `dynamic_cast`, con las que el programa pregunta de qué tipo es un objeto, y también las excepciones.
+cpp · Descripción de `Triangulo`
+  El nombre del tipo y dónde están las descripciones de sus bases. La usan `typeid` y `dynamic_cast`, con las que el programa pregunta de qué tipo es un objeto, y también las excepciones.
+cpp · Descripción del tipo
+  Dónde está la descripción del tipo. Con ella puede preguntar el programa de qué tipo es un objeto.
+cpp · Destruir
+  Destruye el objeto y deja su memoria como está. Es lo que se usa con una variable local.
+cpp · Destruir y liberar
+  Destruye el objeto y libera su memoria. Es a la que llama `delete`.
+cpp · Dirección de `_M_invoke<Circulo>`
+  La función que sabe de qué tipo es la figura y calcula su área. El bucle solo conoce su dirección.
+cpp · Dirección de `_M_invoke<Triangulo>`
+  La función que sabe de qué tipo es la figura y calcula su área. El bucle solo conoce su dirección.
+cpp · Dirección de `_M_manager<Circulo>`
+  La función que copia, mueve o destruye lo que hay dentro. Si aquí hay un cero, la `std::function` está vacía, y llamarla lanza `std::bad_function_call`.
+cpp · Dirección de `_M_manager<Triangulo>`
+  La función que copia, mueve o destruye lo que hay dentro. Si aquí hay un cero, la `std::function` está vacía, y llamarla lanza `std::bad_function_call`.
+cpp · Dirección de `area`
+  La dirección de la función que le toca a este tipo.
+cpp · Dirección de `codigo`
+  La dirección de la función que le toca a este tipo.
+cpp · Dirección de `perimetro`
+  La dirección de la función que le toca a este tipo.
+cpp · Distancia al principio
+  Cuánto hay que sumar para llegar al principio del objeto desde donde está el puntero a esta tabla.
+cpp · Dónde está la figura
+  La figura ocupa más de dieciséis bytes y no cabe dentro. Está aparte, en su propio trozo de `malloc`.
+cpp · El procesador
+  Lo siguiente es `cmp QWORD PTR [rbx+0x10],0x0`, `mov rdi,rbx`, `call QWORD PTR [rbx+0x18]`.
+cpp · El procesador
+  Lo siguiente es `mov rdi,QWORD PTR [rbx]`.
+cpp · El procesador
+  Lo siguiente es `mov rdx,QWORD PTR [rax]`.
+cpp · El procesador
+  Lo siguiente es `movsd xmm1,QWORD PTR [rax+0x8]`.
+cpp · El procesador
+  Lo siguiente es `movsd xmm1,QWORD PTR [rax]`.
+cpp · Elemento N
+  Un puntero de ocho bytes. Dice dónde está la figura.
+cpp · La lista
+  Una `std::function` detrás de otra, de treinta y dos bytes cada una.
+cpp · La lista
+  Una dirección por figura. La lista no dice de qué tipo es cada una.
+cpp · La suma
+  Cada área vuelve en `xmm0` y se suma después. Mientras dura la llamada, la suma espera en la pila, porque la función puede cambiar los registros de decimales.
+cpp · La suma
+  Va en un registro de los que guardan decimales durante todo el bucle.
+cpp · Las cuentas
+  Lo que ha costado en esta llamada averiguar a qué función había que ir. Los campos de la figura se leen aparte.
+cpp · Lista de `Circulo`
+  Una lista de direcciones que solo lleva a `Circulo`. Por eso no hay que preguntar nada.
+cpp · Lista de `Circulo`
+  Una lista en la que solo hay `Circulo`, uno detrás de otro.
+cpp · Lista de `Triangulo`
+  Una lista de direcciones que solo lleva a `Triangulo`. Por eso no hay que preguntar nada.
+cpp · Lista de `Triangulo`
+  Una lista en la que solo hay `Triangulo`, uno detrás de otro.
+cpp · Lo que queda del montón
+  Memoria que el sistema ya ha dado al programa y que nadie ha pedido todavía.
+cpp · Parte `Forma` del círculo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+cpp · Parte `Forma` del triángulo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+cpp · Parte `Nombrado` del círculo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+cpp · Parte `Nombrado` del triángulo N
+  Una parte entera del objeto, con su propia dirección. Un puntero a este tipo lleva aquí.
+cpp · Puntero a la tabla
+  Lo añade el compilador y lo escriben los constructores. Mientras trabaja el de la base lleva a la tabla de la base, y al final, a la primera función de la de su clase.
+cpp · Registro `rax`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+cpp · Registro `rdi`
+  Lleva la dirección que recibe la función, y se queda ahí hasta que se leen los campos.
+cpp · Registro `rdx`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+cpp · Registro `rip`
+  Dice por dónde va el programa. Aquí se ve dónde empieza la función en la que está; dentro de ella avanza instrucción a instrucción.
+cpp · Segunda tabla de `Circulo`
+  La que usa un puntero a la segunda base. Está pegada a la primera, y sus funciones reciben una dirección que hay que corregir.
+cpp · Segunda tabla de `Triangulo`
+  La que usa un puntero a la segunda base. Está pegada a la primera, y sus funciones reciben una dirección que hay que corregir.
+cpp · Sin usar
+  Bytes que no guardan nada. Están para que lo que viene detrás empiece en un múltiplo de ocho.
+cpp · Sin usar
+  Nadie ha escrito nunca aquí, y el sistema entrega la memoria a cero.
+cpp · Sitio de más
+  `malloc` da trozos de dieciséis en dieciséis bytes, de treinta y dos como poco. Esto se queda sin usar.
+cpp · Tabla virtual de `Circulo`
+  Hay una sola, y la comparten todos los objetos de ese tipo.
+cpp · Tabla virtual de `Triangulo`
+  Hay una sola, y la comparten todos los objetos de ese tipo.
+cpp · Tamaño del trozo
+  La palabra que `malloc` deja delante de cada trozo con lo que ocupa entero. Su último bit dice que el trozo anterior está en uso.
+cpp · Triángulo N
+  Un `Triangulo` sin funciones virtuales: su `id` y sus medidas `base` y `altura`. Nada más.
+cpp · Triángulo N
+  Un `Triangulo` sin funciones virtuales: sus medidas `base` y `altura`. Nada más.
+cpp · Triángulo N
+  Un objeto `Triangulo`: el puntero a su tabla y sus medidas `base` y `altura`. El puntero lo añade el compilador.
+cpp · Triángulo N
+  Un objeto `Triangulo`: la parte `Forma` (el puntero a su tabla), la parte `Nombrado` (el puntero a su tabla y su `id`) y sus medidas `base` y `altura`. Los dos punteros los añade el compilador.
+cpp · Triángulo N
+  Un objeto `Triangulo`: la parte `Nombrado` (el puntero a su tabla y su `id`), la parte `Forma` (el puntero a su tabla) y sus medidas `base` y `altura`. Los dos punteros los añade el compilador.
+cpp · `Circulo::area`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Circulo`.
+cpp · `Circulo::perimetro`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `Circulo::~Circulo + delete`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `Circulo::~Circulo`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `Nombrado::codigo`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `Triangulo::area`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Triangulo`.
+cpp · `Triangulo::perimetro`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `Triangulo::~Triangulo + delete`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `Triangulo::~Triangulo`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `_M_invoke<Circulo>`
+  Calcula el área. Recibe la dirección de la `std::function` y sabe dónde está la figura: ahí dentro, porque cabe.
+cpp · `_M_invoke<Triangulo>`
+  Calcula el área. Recibe la dirección de la `std::function` y sabe dónde está la figura: ahí dentro, porque cabe.
+cpp · `_M_invoke<Triangulo>`
+  Calcula el área. Recibe la dirección de la `std::function` y sabe dónde está la figura: en la dirección que hay guardada ahí, porque no cabía.
+cpp · `_M_manager<Circulo>`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `_M_manager<Triangulo>`
+  Otra función de la figura. Esta llamada no la usa.
+cpp · `std::function` N
+  Dieciséis bytes para lo que haya que guardar y dos direcciones: la función que lo copia o lo destruye y la que lo llama.
+cpp · `sumar(vector<Circulo*>)`
+  El bucle que suma las áreas, compilado solo para `Circulo`.
+cpp · `sumar(vector<Triangulo*>)`
+  El bucle que suma las áreas, compilado solo para `Triangulo`.
+cpp · `sumar<Circulo>`
+  El bucle que suma las áreas, compilado solo para `Circulo`.
+cpp · `sumar<Triangulo>`
+  El bucle que suma las áreas, compilado solo para `Triangulo`.
+cpp · `sumar`
+  El bucle que recorre la lista y suma las áreas. Hay uno para todas las figuras.
+java · Adónde va la llamada
+  La dirección que se ha leído para saltar a ella. En la máquina no pasa por ningún registro que se pueda nombrar: la misma instrucción la lee y salta.
+java · Campo `altura`
+  Una medida de la figura, en ocho bytes.
+java · Campo `base`
+  Una medida de la figura, en ocho bytes.
+java · Campo `id`
+  El número que distingue a la figura.
+java · Campo `r`
+  Una medida de la figura, en ocho bytes.
+java · Círculo N
+  Un objeto `Circulo`: 12 bytes de cabecera, 4 de relleno y su medida `r`.
+java · Círculo N
+  Un objeto `Circulo`: 12 bytes de cabecera, 4 de relleno, su `id` y su medida `r`.
+java · Dónde empieza `Forma`
+  A cuántos bytes del principio de la clase están los métodos de esa interfaz.
+java · Dónde empieza `Nombrado`
+  A cuántos bytes del principio de la clase están los métodos de esa interfaz.
+java · El procesador
+  Lo siguiente es `mov ecx,DWORD PTR [rsi+r9*4+0x10]`.
+java · El procesador
+  Lo siguiente es `mov r10d,DWORD PTR [r11+rbp*4+0x10]`, `mov rsi,r10`, `shl rsi,0x3`.
+java · El reparto
+  Un trozo de código de la JVM, fuera de `sumar`. Lo usan todas las llamadas a este hueco de la tabla. Busca el método y salta a su código.
+java · El reparto
+  Un trozo de código de la JVM, fuera de `sumar`. Lo usan todas las llamadas al mismo puesto de una tabla de interfaces. Busca el método y salta a su código.
+java · Elemento N
+  Una referencia comprimida: cuatro bytes que, multiplicados por ocho, dan la dirección del objeto.
+java · Entrada al código compilado
+  La dirección del código compilado. Si la JVM vuelve a compilar el método, cambia esta palabra.
+java · Fin de las interfaces
+  Un cero que cierra la lista de interfaces.
+java · Hueco N, `area`
+  Dónde está la ficha del método que le toca a esta clase.
+java · Hueco N, `clone`
+  Uno de los cinco métodos de `Object` que cualquier clase puede redefinir. Aquí nadie lo ha hecho.
+java · Hueco N, `codigo`
+  Dónde está la ficha del método que le toca a esta clase.
+java · Hueco N, `equals`
+  Uno de los cinco métodos de `Object` que cualquier clase puede redefinir. Aquí nadie lo ha hecho.
+java · Hueco N, `finalize`
+  Uno de los cinco métodos de `Object` que cualquier clase puede redefinir. Aquí nadie lo ha hecho.
+java · Hueco N, `hashCode`
+  Uno de los cinco métodos de `Object` que cualquier clase puede redefinir. Aquí nadie lo ha hecho.
+java · Hueco N, `perimetro`
+  Dónde está la ficha del método que le toca a esta clase.
+java · Hueco N, `toString`
+  Uno de los cinco métodos de `Object` que cualquier clase puede redefinir. Aquí nadie lo ha hecho.
+java · Huecos de la tabla
+  Cuántos huecos tiene la tabla de métodos de esta clase.
+java · Interfaz `Forma`
+  De qué interfaz son los métodos. Se compara con la que se busca y, si no es, se pasa a la pareja siguiente.
+java · Interfaz `Nombrado`
+  De qué interfaz son los métodos. Se compara con la que se busca y, si no es, se pasa a la pareja siguiente.
+java · Interfaz de la llamada
+  La interfaz del tipo de la lista. Aquí es la misma. Serían dos si `Forma` hubiera heredado `area` de otra interfaz.
+java · Interfaz que declara el método
+  La interfaz en la que está escrita `area`. De su tabla sale el método.
+java · Java
+  La cabecera de cada objeto dice de qué clase es, y la clase guarda sus tablas. La cabecera también le sirve al recolector y a los candados.
+java · Java
+  La máquina virtual sabe qué método toca y copia su cuerpo en el bucle. La cabecera del objeto sigue ahí.
+java · La clase `Circulo`
+  Lo que la JVM sabe de la clase. Aquí están la tabla de métodos y, pegada detrás, la de interfaces.
+java · La clase `Triangulo`
+  Lo que la JVM sabe de la clase. Aquí están la tabla de métodos y, pegada detrás, la de interfaces.
+java · La interfaz `Forma`
+  Lo que la JVM sabe de la interfaz. En la llamada solo se usa su dirección, para compararla.
+java · La interfaz `Nombrado`
+  Lo que la JVM sabe de la interfaz. En la llamada solo se usa su dirección, para compararla.
+java · La lista
+  Un objeto más, con su cabecera y su longitud, y después una referencia de cuatro bytes por figura.
+java · La suma
+  Cada área vuelve en `xmm0` y se suma después. Mientras dura la llamada, la suma espera en la pila, porque la función puede cambiar los registros de decimales.
+java · La suma
+  Va en un registro de los que guardan decimales durante todo el bucle.
+java · Las cuentas
+  Lo que ha costado en esta llamada averiguar a qué función había que ir. Los campos de la figura se leen aparte.
+java · Lista de `Circulo`
+  Una lista de direcciones que solo lleva a `Circulo`. Por eso no hay que preguntar nada.
+java · Lista de `Triangulo`
+  Una lista de direcciones que solo lleva a `Triangulo`. Por eso no hay que preguntar nada.
+java · Lo que se busca
+  Lo prepara la JVM cuando ve que por esta llamada pasan muchas clases. En la llamada solo va escrita la dirección de este par.
+java · Longitud
+  Cuántos elementos tiene. En Java, una lista siempre lleva encima su longitud.
+java · Método `Circulo.area`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Método `Circulo.codigo`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Método `Circulo.perimetro`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Método `Nombrado.codigo`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Método `Triangulo.area`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Método `Triangulo.codigo`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Método `Triangulo.perimetro`
+  La ficha de un método: dónde está su bytecode, sus contadores y por dónde se entra a su código compilado.
+java · Palabra de marca
+  Ocho bytes para el candado del objeto, su código hash y su edad en el recolector. En uno recién creado valen uno.
+java · Puntero a la clase
+  Cuatro bytes que dicen de qué clase es. Sumados a una dirección fija, llevan a ella.
+java · Registro `rN`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+java · Registro `rax`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+java · Registro `rbx`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+java · Registro `rcx`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+java · Registro `rip`
+  Dice por dónde va el programa. Aquí se ve dónde empieza la función en la que está; dentro de ella avanza instrucción a instrucción.
+java · Registro `rsi`
+  Lleva la dirección que recibe la función, y se queda ahí hasta que se leen los campos.
+java · Relleno
+  Bytes que no guardan nada. Están para que lo que viene detrás empiece en un múltiplo de ocho.
+java · Triángulo N
+  Un objeto `Triangulo`: 12 bytes de cabecera, 4 de relleno y sus medidas `base` y `altura`.
+java · Triángulo N
+  Un objeto `Triangulo`: 12 bytes de cabecera, 4 de relleno, su `id` y sus medidas `base` y `altura`.
+java · `Circulo.area`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Circulo`.
+java · `Circulo.codigo`
+  Otra función de la figura. Esta llamada no la usa.
+java · `Circulo.perimetro`
+  Otra función de la figura. Esta llamada no la usa.
+java · `Nombrado.codigo`
+  Otra función de la figura. Esta llamada no la usa.
+java · `Triangulo.area`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Triangulo`.
+java · `Triangulo.codigo`
+  Otra función de la figura. Esta llamada no la usa.
+java · `Triangulo.perimetro`
+  Otra función de la figura. Esta llamada no la usa.
+java · `area` de `Forma`
+  Dónde está la ficha del método que le toca a esta clase.
+java · `codigo` de `Nombrado`
+  Dónde está la ficha del método que le toca a esta clase.
+java · `perimetro` de `Forma`
+  Dónde está la ficha del método que le toca a esta clase.
+java · `sumar(Circulo[])`
+  El bucle que suma las áreas, compilado solo para `Circulo`.
+java · `sumar(Forma[])`
+  El bucle que recorre la lista y suma las áreas. Hay uno para todas las figuras.
+java · `sumar(Triangulo[])`
+  El bucle que suma las áreas, compilado solo para `Triangulo`.
+rust · Adónde va la llamada
+  La dirección que se ha leído para saltar a ella. En la máquina no pasa por ningún registro que se pueda nombrar: la misma instrucción la lee y salta.
+rust · Alineación
+  En múltiplos de cuántos bytes puede empezar el valor.
+rust · Campo `altura`
+  Una medida de la figura, en ocho bytes.
+rust · Campo `base`
+  Una medida de la figura, en ocho bytes.
+rust · Campo `id`
+  El número que distingue a la figura.
+rust · Campo `r`
+  Una medida de la figura, en ocho bytes.
+rust · Círculo N
+  Un `Circulo`: su `id` y su medida `r`. No hay nada en él que diga de qué tipo es.
+rust · Círculo N
+  Un `Circulo`: su medida `r`. No hay nada en él que diga de qué tipo es.
+rust · Cómo destruirlo
+  Qué función destruye el valor. Una figura hecha de números no necesita ninguna, y `rustc` deja un cero.
+rust · Dirección de `area`
+  La dirección de la función que le toca a este tipo.
+rust · Dirección de `codigo`
+  La dirección de la función que le toca a este tipo.
+rust · Dirección de `perimetro`
+  La dirección de la función que le toca a este tipo.
+rust · El procesador
+  Lo siguiente es `mov rdi,QWORD PTR [r14]`, `mov rax,QWORD PTR [r14+0x8]`.
+rust · El procesador
+  Lo siguiente es `movsd xmm2,QWORD PTR [rax+0x8]`.
+rust · El procesador
+  Lo siguiente es `movsd xmm2,QWORD PTR [rax]`.
+rust · Elemento N
+  La primera mitad de un `Box<dyn Forma>`: dónde están los datos de la figura.
+rust · Elemento N, su tabla
+  La segunda mitad de un `Box<dyn Forma>`: la tabla que dice qué se puede hacer con esos datos.
+rust · La lista
+  Dos palabras por figura: dónde está y qué tabla le corresponde.
+rust · La suma
+  Cada área vuelve en `xmm0` y se suma después. Mientras dura la llamada, la suma espera en la pila, porque la función puede cambiar los registros de decimales.
+rust · La suma
+  Va en un registro de los que guardan decimales durante todo el bucle.
+rust · Las cuentas
+  Lo que ha costado en esta llamada averiguar a qué función había que ir. Los campos de la figura se leen aparte.
+rust · Lista de `Circulo`
+  Una lista en la que solo hay `Circulo`, uno detrás de otro.
+rust · Lista de `Triangulo`
+  Una lista en la que solo hay `Triangulo`, uno detrás de otro.
+rust · Registro `rax`
+  Guarda lo que se acaba de leer hasta que otro paso lo use.
+rust · Registro `rdi`
+  Lleva la dirección que recibe la función, y se queda ahí hasta que se leen los campos.
+rust · Registro `rip`
+  Dice por dónde va el programa. Aquí se ve dónde empieza la función en la que está; dentro de ella avanza instrucción a instrucción.
+rust · Rust
+  El compilador escribe un bucle para cada tipo, y las figuras van una detrás de otra en la lista, sin punteros.
+rust · Rust
+  La figura no sabe de qué tipo es: lo dice el puntero, que lleva al lado la dirección de la tabla. Se paga por cada puntero.
+rust · Sitio de más
+  `malloc` da trozos de dieciséis en dieciséis bytes, de treinta y dos como poco. Esto se queda sin usar.
+rust · Tabla de `Circulo` como `Forma`
+  Una para cada tipo que se usa como `dyn Forma`. Si el programa se compila por partes puede haber copias repetidas: por eso no conviene comparar dos punteros `dyn` para saber si son del mismo tipo.
+rust · Tabla de `Circulo` como `Nombrado`
+  Una para cada tipo que se usa como `dyn Forma`. Si el programa se compila por partes puede haber copias repetidas: por eso no conviene comparar dos punteros `dyn` para saber si son del mismo tipo.
+rust · Tabla de `Triangulo` como `Forma`
+  Una para cada tipo que se usa como `dyn Forma`. Si el programa se compila por partes puede haber copias repetidas: por eso no conviene comparar dos punteros `dyn` para saber si son del mismo tipo.
+rust · Tabla de `Triangulo` como `Nombrado`
+  Una para cada tipo que se usa como `dyn Forma`. Si el programa se compila por partes puede haber copias repetidas: por eso no conviene comparar dos punteros `dyn` para saber si son del mismo tipo.
+rust · Tamaño
+  Cuántos bytes ocupa el valor. Hace falta para liberarlo, porque el puntero no sabe de qué tipo es.
+rust · Tamaño del trozo
+  La palabra que `malloc` deja delante de cada trozo con lo que ocupa entero. Su último bit dice que el trozo anterior está en uso.
+rust · Triángulo N
+  Un `Triangulo`: su `id` y sus medidas `base` y `altura`. No hay nada en él que diga de qué tipo es.
+rust · Triángulo N
+  Un `Triangulo`: sus medidas `base` y `altura`. No hay nada en él que diga de qué tipo es.
+rust · `<Circulo as Forma>::area`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Circulo`.
+rust · `<Circulo as Forma>::perimetro`
+  Otra función de la figura. Esta llamada no la usa.
+rust · `<Circulo as Nombrado>::codigo`
+  Otra función de la figura. Esta llamada no la usa.
+rust · `<Triangulo as Forma>::area`
+  Calcula el área. Da por hecho que la dirección que recibe es la de un `Triangulo`.
+rust · `<Triangulo as Forma>::perimetro`
+  Otra función de la figura. Esta llamada no la usa.
+rust · `<Triangulo as Nombrado>::codigo`
+  Otra función de la figura. Esta llamada no la usa.
+rust · `sumar::<Circulo>`
+  El bucle que suma las áreas, compilado solo para `Circulo`.
+rust · `sumar::<Triangulo>`
+  El bucle que suma las áreas, compilado solo para `Triangulo`.
+rust · `sumar`
+  El bucle que recorre la lista y suma las áreas. Hay uno para todas las figuras.

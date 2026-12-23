@@ -1,0 +1,53 @@
+{
+  "id": "prestamos/fases",
+  "titulo": "Un préstamo que se reserva",
+  "archivos": [
+    "fases.rs",
+    "a-mano.rs",
+    "casilla.rs",
+    "anadir.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Añadir la longitud",
+      "orden": "rustc --edition 2024 fases.rs && ./fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 8, 9, 3]"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Con la referencia escrita a mano",
+      "orden": "rustc --edition 2024 a-mano.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "mir",
+      "titulo": "Lo que lee el comprobador",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 --crate-type=lib -Zdump-mir=anadir anadir.rs && grep -hE '^ +_[0-9]+ = (&|Vec)' mir_dump/anadir.anadir.*.nll.0.mir | sed 's/ -> .*//; s/;.*//; s/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_3 = &mut (*_1)"
+        }
+      }
+    },
+    {
+      "id": "casilla",
+      "titulo": "Cambiar el vector mientras se cambia una casilla",
+      "orden": "rustc --edition 2024 casilla.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    }
+  ],
+  "determinista": true
+}

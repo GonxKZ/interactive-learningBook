@@ -1,0 +1,22 @@
+{
+  "id": "simbolos-y-contexto/ediciones",
+  "titulo": "La primera edición que acepta cada cosa",
+  "determinista": true,
+  "archivos": [
+    "construcciones.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "sh probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "indice de paquete  C++26  C++26"
+        }
+      }
+    }
+  ]
+}

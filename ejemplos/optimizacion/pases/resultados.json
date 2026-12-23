@@ -1,0 +1,273 @@
+{
+  "id": "optimizacion/pases",
+  "huella": "553a2e789142efbfda26d8db1833a639c8cd4b4616df21b4951a7fa87c39921d",
+  "huellas": {
+    "manifiesto": "2b78a8240def14a8869bbf2d8edcd27321348d1efc785c06dd9aafb7da70a911",
+    "archivos": [
+      {
+        "nombre": "alazar.ts",
+        "huella": "2518eae27e03161f35029234323080ea4fe2ff1f5b24f4b8821fac70ccda3b69"
+      },
+      {
+        "nombre": "anidados.ir",
+        "huella": "e437dd83cda340feb7b53d2b984f98b690c28cd4d4373c27312030d56d126da3"
+      },
+      {
+        "nombre": "anidados.l",
+        "huella": "477871c691ffe29014e4794b11cb797e9ba9308f86eda132ebc17d5a9d7db72c"
+      },
+      {
+        "nombre": "area.ir",
+        "huella": "96c6f7fd3656e8b959564ced6112f4f09497ae2a4143b02eab86ec43e01a7657"
+      },
+      {
+        "nombre": "area.l",
+        "huella": "6294e4d8fcb6e8279a1e84d931937c44f319238dd341bd5e782c1679d7a9a69c"
+      },
+      {
+        "nombre": "atajos.diff",
+        "huella": "de4422fe2bdfed5f1dd58b3b7136a93dc94164545adc6b43d0e36733f6372d52"
+      },
+      {
+        "nombre": "bucles.ts",
+        "huella": "3d7e9f919eee9b8a2eb04af49e7e918f4a7dcf0b25708a8889d17eb88e8ddf00"
+      },
+      {
+        "nombre": "caminos.ts",
+        "huella": "1a5c50dae741a86379037d87cf4a0f26b8b670db0925c5a2abead5164a798ea5"
+      },
+      {
+        "nombre": "comun.ts",
+        "huella": "bea9e4228c68dddf649963f18b65e3dcc130b7cc2750730e70a59f47aad25de1"
+      },
+      {
+        "nombre": "constantes.ts",
+        "huella": "8b9e5066a89d2cc4e7c2974f30be54e8cd9d890eb10d3f15c64db8d2476c10bf"
+      },
+      {
+        "nombre": "cuenta.ts",
+        "huella": "f219537874d17d03ba47c923df98b9733897650d2897ddcd8127eb3e48f33941"
+      },
+      {
+        "nombre": "ejecuta.ts",
+        "huella": "e175d59fe34aefe40137179f61ef3380fbba1c513faf535516632e179ededc2a"
+      },
+      {
+        "nombre": "golpes.ir",
+        "huella": "8af2d01af6bf98961973ddfbaa140f5445f6795cbd08ae70daa94baca08e3050"
+      },
+      {
+        "nombre": "golpes.l",
+        "huella": "3dec73049c1e67afbae13a6cded21eaa9e9d129c0e548d8a936b818558eb2081"
+      },
+      {
+        "nombre": "grafo.ts",
+        "huella": "aa06c309dfd9cb2b66d2b93b41512e208bdd4cb72549b3f894084807226f5050"
+      },
+      {
+        "nombre": "ir.ts",
+        "huella": "d90712d9eb6899a580f51a0b524b28b6c69406c314f333647e034f8397eb801c"
+      },
+      {
+        "nombre": "modo.ir",
+        "huella": "06ae79a11f8feb8c3875ef19995438f452a8764fd66724a003eb4f31c11dd1db"
+      },
+      {
+        "nombre": "modo.l",
+        "huella": "b1df80f7be4409f28d3ce9b2cb4352089a36fe9e5aab142be9f18b469d3efc42"
+      },
+      {
+        "nombre": "muertas.ts",
+        "huella": "f8a6628af43c41ef11523ce02feb1d5a8ff5531d0bea839588d4443effaa3595"
+      },
+      {
+        "nombre": "ordenes.ts",
+        "huella": "d2d68132bf48c63280ea428f29dfcaca8b6af4b7dd1c96e005e7c4b701a26455"
+      },
+      {
+        "nombre": "pases.ts",
+        "huella": "60c39096ec02d48dd18cdc6ed2b404038204c5a5b32521d29f3c61d7f832ad34"
+      },
+      {
+        "nombre": "pelada.ir",
+        "huella": "fbf257f73690f5afc2e65233be8e9d207bf2b2bc69a6710e1950e31d10887c30"
+      },
+      {
+        "nombre": "prueba.ts",
+        "huella": "feb4ccc6ebde0c09780e7be2fe4273233c472174b356ee6e6bf14a8c7e50a43e"
+      },
+      {
+        "nombre": "que-vale.ts",
+        "huella": "62b6d4dbd8ca01456c02c9fafaf4f976416f14f4d328d76383bb13ca2319b20f"
+      },
+      {
+        "nombre": "ssa.ts",
+        "huella": "240df439d40124ee913905123542c3a75fd592b539aa2407c6db3d6f4d4341d4"
+      },
+      {
+        "nombre": "tabla.ts",
+        "huella": "df77340903b917932a0de03f74b8dcacc5336a69638fe195c8f21bfb88d247b5"
+      },
+      {
+        "nombre": "turno.ir",
+        "huella": "053004b551729e5e0627378b90c016dd78a8a2eebf6b63a758a1a25d9d500e15"
+      },
+      {
+        "nombre": "turno.l",
+        "huella": "645af5b28f57ac4688e5ce14e9dc726f45a53b202481624b4f6a9083e8d959bc"
+      },
+      {
+        "nombre": "valores.ts",
+        "huella": "8cf07ddb8ee047f3dd8ff1440d032d40a452e5cf13132b6c38f6110f87d39896"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "34463281d550dc89f89efc0c8e9266ecb177033611351072b3883eb601b8368f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:20:53.426Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "golpes",
+      "orden": "cat golpes.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "golpes(n.1, fuerza.1)\nentrada:\n  nivel.1 = copia 1\n  extra.1 = copia 0\n  %4 = mayor_e nivel.1, 5\n  si %4, si.1.cierto, si.1.fin\nsi.1.cierto:\n  extra.2 = copia 10\n  salta si.1.fin\nsi.1.fin:\n  extra.3 = phi entrada: extra.1, si.1.cierto: extra.2\n  total.1 = copia 0\n  i.cuenta.1 = copia 0\n  i.limite.1 = copia n.1\n  salta para.1.mira\npara.1.mira:\n  total.2 = phi si.1.fin: total.1, para.1.vuelta: total.3\n  i.cuenta.2 = phi si.1.fin: i.cuenta.1, para.1.vuelta: i.cuenta.3\n  %8 = menor_e i.cuenta.2, i.limite.1\n  si %8, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta @8\n  i.1 = copia i.cuenta.2\n  mitad.1 = div_e fuerza.1, 2\n  %12 = mod_e i.1, 10\n  critico.1 = igual_e %12, 0\n  %13 = mul_e mitad.1, mitad.1 @11\n  %14 = suma_e total.2, %13 @11\n  %15 = div_e fuerza.1, 2\n  %16 = suma_e %14, %15 @11\n  total.3 = suma_e %16, extra.3 @11\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve total.2\n",
+      "errores": ""
+    },
+    {
+      "id": "constantes",
+      "orden": "node ver.ts golpes.ir constantes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "golpes(n.1, fuerza.1)\nentrada:\n  salta si.1.fin\nsi.1.fin:\n  i.limite.1 = copia n.1\n  salta para.1.mira\npara.1.mira:\n  total.2 = phi si.1.fin: 0, para.1.vuelta: total.3\n  i.cuenta.2 = phi si.1.fin: 0, para.1.vuelta: i.cuenta.3\n  %8 = menor_e i.cuenta.2, i.limite.1\n  si %8, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta @8\n  i.1 = copia i.cuenta.2\n  mitad.1 = div_e fuerza.1, 2\n  %12 = mod_e i.1, 10\n  critico.1 = igual_e %12, 0\n  %13 = mul_e mitad.1, mitad.1 @11\n  %14 = suma_e total.2, %13 @11\n  %15 = div_e fuerza.1, 2\n  %16 = suma_e %14, %15 @11\n  total.3 = suma_e %16, 0 @11\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve total.2\n",
+      "errores": ""
+    },
+    {
+      "id": "modo",
+      "orden": "sed -n '/^para.1.mira/,/^para.1.fin/p' modo.ir | head -n -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para.1.mira:\n  paso.2 = phi entrada: paso.1, si.1.fin: paso.4\n  suma.2 = phi entrada: suma.1, si.1.fin: suma.3\n  i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3\n  %5 = menor_e i.cuenta.2, i.limite.1\n  si %5, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta @4\n  i.1 = copia i.cuenta.2\n  %7 = mayor_e paso.2, 1\n  si %7, si.1.cierto, si.1.fin\nsi.1.cierto:\n  paso.3 = copia 3\n  salta si.1.fin\nsi.1.fin:\n  paso.4 = phi para.1.vuelta: paso.2, si.1.cierto: paso.3\n  suma.3 = suma_e suma.2, paso.4 @8\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\n",
+      "errores": ""
+    },
+    {
+      "id": "que-vale",
+      "orden": "node que-vale.ts modo.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            por todos los caminos  por los que se puede ir\npaso.1      1                      1\nsuma.1      0                      0\ni.cuenta.1  0                      0\npaso.2      varía                  1\n%7          varía                  0\npaso.3      3                      no se llega\npaso.4      varía                  1\n",
+      "errores": ""
+    },
+    {
+      "id": "turno-sin-uso",
+      "orden": "node ver.ts turno.ir sin-uso | grep blancas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  blancas.1 = copia 1\n  blancas.2 = phi entrada: blancas.1, para.1.vuelta: blancas.3\n  blancas.3 = no blancas.2\n",
+      "errores": ""
+    },
+    {
+      "id": "turno-muertas",
+      "orden": "node ver.ts turno.ir muertas | sed -n '/^para.1.mira/,/^para.1.fin/p' | head -n -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para.1.mira:\n  jugadas.2 = phi entrada: jugadas.1, para.1.vuelta: jugadas.3\n  i.cuenta.2 = phi entrada: i.cuenta.1, para.1.vuelta: i.cuenta.3\n  %5 = menor_e i.cuenta.2, i.limite.1\n  si %5, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta @4\n  jugadas.3 = suma_e jugadas.2, 2 @5\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\n",
+      "errores": ""
+    },
+    {
+      "id": "valores",
+      "orden": "node ver.ts golpes.ir constantes valores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "golpes(n.1, fuerza.1)\nentrada:\n  salta si.1.fin\nsi.1.fin:\n  salta para.1.mira\npara.1.mira:\n  total.2 = phi si.1.fin: 0, para.1.vuelta: %16\n  i.cuenta.2 = phi si.1.fin: 0, para.1.vuelta: i.cuenta.3\n  %8 = menor_e i.cuenta.2, n.1\n  si %8, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta @8\n  mitad.1 = div_e fuerza.1, 2\n  %12 = mod_e i.cuenta.2, 10\n  critico.1 = igual_e %12, 0\n  %13 = mul_e mitad.1, mitad.1 @11\n  %14 = suma_e total.2, %13 @11\n  %16 = suma_e %14, mitad.1 @11\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve total.2\n",
+      "errores": ""
+    },
+    {
+      "id": "cero-vueltas",
+      "orden": "node cuenta.ts area.ir 0 4000000000 / bucles-sin-mirar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pase              líneas  ejecutadas  resultado\ncomo estaba       15      7           0\nbucles-sin-mirar  15      4           desbordamiento en la línea 4\n",
+      "errores": ""
+    },
+    {
+      "id": "acabada",
+      "orden": "node ver.ts golpes.ir constantes valores bucles muertas caminos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "golpes(n.1, fuerza.1)\nentrada:\n  mitad.1 = div_e fuerza.1, 2\n  salta para.1.mira\npara.1.mira:\n  total.2 = phi entrada: 0, para.1.vuelta: %16\n  i.cuenta.2 = phi entrada: 0, para.1.vuelta: i.cuenta.3\n  %8 = menor_e i.cuenta.2, n.1\n  si %8, para.1.vuelta, para.1.fin\npara.1.vuelta:\n  gasta @8\n  %13 = mul_e mitad.1, mitad.1 @11\n  %14 = suma_e total.2, %13 @11\n  %16 = suma_e %14, mitad.1 @11\n  i.cuenta.3 = suma_e i.cuenta.2, 1\n  salta para.1.mira\npara.1.fin:\n  devuelve total.2\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "node cuenta.ts golpes.ir 1000 7 / constantes valores bucles muertas caminos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pase         líneas  ejecutadas  resultado\ncomo estaba  28      14011       12000\nconstantes   20      14006       12000\nvalores      16      11005       12000\nbucles       16      10006       12000\nmuertas      14      8006        12000\ncaminos      13      8005        12000\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenes",
+      "orden": "node ordenes.ts golpes.ir 1000 7",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ejecutadas  órdenes  uno de ellos\n8005        40       constantes, valores, bucles, muertas, caminos\n8006        20       bucles, muertas, caminos, constantes, valores\n9005        20       valores, constantes, bucles, muertas, caminos\n9006        40       valores, bucles, muertas, caminos, constantes\n",
+      "errores": ""
+    },
+    {
+      "id": "prueba",
+      "orden": "node prueba.ts 5000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "funciones            5000\nejecuciones          40000\nacaban en error      16811\nno hacen lo mismo    0\ninstrucciones antes  1439097\ny después            1103576\n",
+      "errores": ""
+    },
+    {
+      "id": "prueba-mala",
+      "orden": "node prueba.ts 5000 bucles-sin-mirar | tail -n 6",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "funciones            5000\nejecuciones          40000\nacaban en error      16770\nno hacen lo mismo    330\ninstrucciones antes  1470367\ny después            1362617\n",
+      "errores": ""
+    },
+    {
+      "id": "anidados",
+      "orden": "node que-vale.ts anidados.ir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     por todos los caminos  por los que se puede ir\na.1  4                      4\nb.1  2                      2\n%3   1                      1\nb.4  varía                  no se llega\nb.2  2                      2\na.2  4                      4\na.4  4                      4\nb.5  varía                  2\n%5   varía                  8\na.3  4                      4\nb.3  2                      2\n",
+      "errores": ""
+    },
+    {
+      "id": "anidados-queda",
+      "orden": "node ver.ts anidados.ir constantes muertas caminos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "anidados(n.1)\nentrada:\n  %4 = mayor_e n.1, 0\n  si %4, si.2.cierto, si.2.falso\nsi.2.cierto:\n  salta si.2.fin\nsi.2.falso:\n  salta si.2.fin\nsi.2.fin:\n  devuelve 8\n",
+      "errores": ""
+    },
+    {
+      "id": "pelada",
+      "orden": "for datos in \"0 4000000000\" \"1 4000000000\" \"1000 7\"; do\n  echo \"n y lado: $datos\"\n  for f in area pelada; do\n    echo \"  $f: $(node cuenta.ts $f.ir $datos / constantes valores | tail -n 1 | cut -c22-)\"\n  done\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "n y lado: 0 4000000000\n  area: 4           0\n  pelada: 3           0\nn y lado: 1 4000000000\n  area: 5           desbordamiento en la línea 4\n  pelada: 4           desbordamiento en la línea 4\nn y lado: 1000 7\n  area: 7004        49000\n  pelada: 6003        49000\n",
+      "errores": ""
+    },
+    {
+      "id": "atajos",
+      "orden": "patch -s valores.ts atajos.diff\nnode prueba.ts 5000 valores | grep -E 'error|lo mismo|resultado:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  resultado: 'división por cero en la línea 3',\n  resultado: 'división por cero en la línea 21',\nacaban en error      16770\nno hacen lo mismo    734\n",
+      "errores": ""
+    }
+  ]
+}

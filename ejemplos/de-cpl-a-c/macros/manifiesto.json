@@ -1,0 +1,20 @@
+{
+  "id": "de-cpl-a-c/macros",
+  "titulo": "Un preprocesador que no sabe C",
+  "archivos": ["macros.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "El doble de cinco",
+      "orden": "gcc -std=c23 -Wall -Wextra macros.c -o macros && ./macros",
+      "espera": { "clase": "exito", "salida": { "contiene": "6" } }
+    },
+    {
+      "id": "sustituido",
+      "titulo": "Lo que le llega al compilador",
+      "orden": "gcc -std=c23 -E -P macros.c | tail -n 3",
+      "espera": { "clase": "exito", "salida": { "contiene": "4 + 1 * 2" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,30 @@
+{
+  "id": "unsafe-rust/desde-c",
+  "titulo": "Dos funciones de C, una segura y otra no",
+  "archivos": [
+    "ce.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "rustc --edition 2024 ce.rs -o c && ./c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Some\\(\".+\"\\) None$"
+        }
+      }
+    },
+    {
+      "id": "miri",
+      "titulo": "Con Miri",
+      "orden": "miri ce.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

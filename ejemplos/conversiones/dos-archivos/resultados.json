@@ -1,0 +1,78 @@
+{
+  "id": "conversiones/dos-archivos",
+  "huella": "4282dfe8228b42fe55410e2178abefce6b450ba2209be579680b74ab1e8bc78f",
+  "huellas": {
+    "manifiesto": "8a138aca8279d6b2d8527cdfc03f1543a01d749421cb13f1923ef5daad3c1bef",
+    "archivos": [
+      {
+        "nombre": "nave.hpp",
+        "huella": "b06bba933983b402029395beb31c73f4e540d81e08db1c7db99a29504011f2d6"
+      },
+      {
+        "nombre": "panel.cpp",
+        "huella": "f6b49fe005e51f5c94748bcacce5f73aebd697dfd24f70cc2218f20e157c062a"
+      },
+      {
+        "nombre": "aviso.cpp",
+        "huella": "1b4692cf89b6aada27ed55d2fdeabc5ae7176d801c80bbe88426982f5a9e30ec"
+      },
+      {
+        "nombre": "aviso-con-nombre.cpp",
+        "huella": "6769eea3cec55861663a7ead6c644e81785cf124484ae20873828f92825656e1"
+      },
+      {
+        "nombre": "main.cpp",
+        "huella": "8d6bcf706f11c8f52c86ccad42035b049d82d285356b5f5713277b11d194782f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:54:41.710Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra main.cpp panel.cpp aviso.cpp -o nave && ./nave",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel: 40\naviso: 100\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra main.cpp panel.cpp aviso.cpp -o nave && ./nave",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel: 40\naviso: 100\n",
+      "errores": ""
+    },
+    {
+      "id": "lecturas",
+      "orden": "for f in panel aviso; do echo \"$f: $(g++ -std=c++23 -O2 -masm=intel -S -o - $f.cpp | grep -o \"mov.*rdi.*\")\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "panel: mov\teax, DWORD PTR 4[rdi]\naviso: mov\teax, DWORD PTR [rdi]\n",
+      "errores": ""
+    },
+    {
+      "id": "con-nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c aviso-con-nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "aviso-con-nombre.cpp: In function ‘int en_el_aviso(Nave*)’:\naviso-con-nombre.cpp:5:12: error: invalid ‘static_cast’ from type ‘Nave*’ to type ‘Motor*’\n    5 |     return static_cast<Motor*>(nave)->combustible;\n      |            ^~~~~~~~~~~~~~~~~~~~~~~~~\naviso-con-nombre.cpp:1:8: note: class type ‘Nave’ is incomplete\n    1 | struct Nave;\n      |        ^~~~\n"
+    },
+    {
+      "id": "avisado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wold-style-cast -c aviso.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "aviso.cpp: In function ‘int en_el_aviso(Nave*)’:\naviso.cpp:5:21: warning: use of old-style cast to ‘struct Motor*’ [-Wold-style-cast]\n    5 |     return ((Motor*)nave)->combustible;\n      |                     ^~~~\n      |             ------------\n      |             reinterpret_cast<Motor*> (nave)\n"
+    }
+  ]
+}

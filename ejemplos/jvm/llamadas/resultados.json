@@ -1,0 +1,31 @@
+{
+  "id": "jvm/llamadas",
+  "huella": "d28f9415a1465498e1bfa0d7f3a8d69cd4fb869007caff1f1a77e0e27aa3b4d5",
+  "huellas": {
+    "manifiesto": "a4dd9fd0fd44feed0acd2a52f67b092bdab672706aae18697c73839bad1b561a",
+    "archivos": [
+      {
+        "nombre": "Llamadas.java",
+        "huella": "b69465895586ea427f93e9ff18ded4481ec91c186ae1cf526fbc911b8d8eb931"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:36:20.383Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "javap",
+      "orden": "javac Llamadas.java && java Llamadas && javap -c -p Llamadas | sed -n '/void prueba/,/return/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  void prueba(java.lang.StringBuilder);\n    Code:\n       0: iconst_3\n       1: iconst_4\n       2: invokestatic  #16                 // Method java/lang/Math.max:(II)I\n       5: istore_2\n       6: aload_1\n       7: iload_2\n       8: invokevirtual #22                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;\n      11: pop\n      12: aload_0\n      13: getfield      #10                 // Field lista:Ljava/util/List;\n      16: iload_2\n      17: invokestatic  #28                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n      20: invokeinterface #34,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z\n      25: pop\n      26: invokedynamic #40,  0             // InvokeDynamic #0:applyAsInt:()Ljava/util/function/IntUnaryOperator;\n      31: astore_3\n      32: aload_0\n      33: invokespecial #44                 // Method java/lang/Object.toString:()Ljava/lang/String;\n      36: astore        4\n      38: return\n",
+      "errores": ""
+    }
+  ]
+}

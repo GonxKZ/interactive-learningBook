@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/limites",
+  "titulo": "Lo que se comprueba antes de copiar",
+  "archivos": [
+    "plantilla.cpp",
+    "sin-limite.rs",
+    "no-cumple.rs"
+  ],
+  "pasos": [
+    {
+      "id": "plantilla",
+      "titulo": "Una plantilla de C++ con una errata",
+      "orden": "g++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "sin-limite",
+      "titulo": "La misma idea en Rust, sin límite",
+      "orden": "rustc --edition 2024 sin-limite.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0599]"
+      }
+    },
+    {
+      "id": "no-cumple",
+      "titulo": "Un tipo que no cumple el límite",
+      "orden": "rustc --edition 2024 no-cumple.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    }
+  ],
+  "determinista": true
+}

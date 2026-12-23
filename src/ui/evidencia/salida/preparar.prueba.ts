@@ -95,6 +95,23 @@ describe('lo que imprimió un paso, listo para pintar', () => {
     expect(salida.paso.herramientas).toEqual(['g++ 15.2.0']);
   });
 
+  it.each([
+    [27, false],
+    [28, true],
+  ])('de %i líneas, ¿se pliega? %s: esconder tres ocupa lo mismo que enseñarlas', async (lineas, plegar) => {
+    const larga: Evidencia = {
+      ...evidencia,
+      ejemplo: async (id) => {
+        const comprobado = await evidencia.ejemplo(id);
+        const pasos = comprobado.resultado.pasos.map((paso) => ({ ...paso, salida: 'una\n'.repeat(lineas) }));
+        return { ...comprobado, resultado: { ...comprobado.resultado, pasos } };
+      },
+    };
+    const salida = await prepararSalida(larga, { ejemplo: 'muestras/lista' });
+    expect(salida.flujos[0]?.lineas).toBe(lineas);
+    expect(salida.plegar).toBe(plegar);
+  });
+
   it('avisos y errores se cuentan por separado', async () => {
     expect(
       (await prepararSalida(evidencia, { ejemplo: 'muestras/rust-aviso', paso: 'compilar' })).cuenta,

@@ -103,6 +103,7 @@ const lamina: Lamina = {
   omite: [
     'Las proporciones no son las de ningún chip, y el óxido está dibujado mucho más grueso de lo que le toca para que se vea.',
     'No dibuja cómo se aísla un transistor del otro dentro del silicio ni con qué se fabrica cada zona.',
+    'Cuando cuenta lo que hace un canal, levanta el mando y el óxido, que están siempre encima, para que se vea.',
     'No dibuja la fuga. Un transistor cortado deja escapar un poco de corriente.',
     'El paso de un nivel a otro está simplificado. Mientras la entrada cambia hay un momento en el que conducen los dos.',
   ],
@@ -177,6 +178,7 @@ const lamina: Lamina = {
       verbo: 'alimenta',
       directa: 'lleva corriente a',
       inversa: 'recibe corriente de',
+      detras: { directa: 'adonde va su corriente', inversa: 'de donde viene su corriente' },
       queSignifica: 'Por ahí pasa la carga cuando el camino está cerrado.',
     },
   ],
@@ -230,9 +232,9 @@ const lamina: Lamina = {
         { pieza: 'entrada', texto: 'Llega un 1. Hay que cargar dos mandos.' },
         {
           pieza: 'pmos/canal',
-          texto: 'El canal de arriba se deshace, y la salida deja de estar unida a la alimentación.',
+          texto: 'El canal del pMOS se deshace, y la salida deja de estar unida a la alimentación.',
         },
-        { pieza: 'nmos/canal', texto: 'Se forma el de abajo.' },
+        { pieza: 'nmos/canal', texto: 'Se forma el del nMOS.' },
         { pieza: 'salida', texto: 'La carga que había en la salida se va por él.' },
         { pieza: 'tierra', texto: 'Y acaba aquí. La energía que guardaba ha calentado el nMOS.' },
       ],
@@ -241,9 +243,10 @@ const lamina: Lamina = {
       id: 'entra-un-cero',
       titulo: 'La entrada pasa de 1 a 0',
       pasos: [
-        { pieza: 'entrada', texto: 'Los dos mandos se descargan.' },
-        { pieza: 'nmos/canal', texto: 'El canal de abajo se deshace y la salida se separa de tierra.' },
-        { pieza: 'pmos/canal', texto: 'Se forma el de arriba.' },
+        { pieza: 'nmos', texto: 'En la entrada hay un 1. Conduce el nMOS, y la salida está a 0.' },
+        { pieza: 'entrada', texto: 'Llega un 0, y los dos mandos se descargan.' },
+        { pieza: 'nmos/canal', texto: 'El canal del nMOS se deshace y la salida se separa de tierra.' },
+        { pieza: 'pmos/canal', texto: 'Se forma el del pMOS.' },
         {
           pieza: 'alimentacion',
           texto: 'La carga sale de aquí. La mitad de la energía que da se queda en el pMOS como calor.',

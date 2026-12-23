@@ -1,0 +1,51 @@
+{
+  "id": "historia-de-c/con-y-sin-sistema",
+  "titulo": "Preguntar al compilador si hay un sistema debajo",
+  "archivos": [
+    "alojada.c",
+    "bits.c"
+  ],
+  "pasos": [
+    {
+      "id": "alojada",
+      "titulo": "Alojada",
+      "orden": "gcc -std=c23 -E -P alojada.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "autonoma",
+      "titulo": "Autónoma",
+      "orden": "gcc -std=c23 -ffreestanding -E -P alojada.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    },
+    {
+      "id": "stdbit",
+      "titulo": "Solo con las cabeceras que trae GCC",
+      "orden": "gcc -std=c23 -ffreestanding -nostdinc -isystem \"$(gcc -print-file-name=include)\" -c bits.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "stdbit.h: No such file"
+      }
+    },
+    {
+      "id": "stdbit-clang",
+      "titulo": "Solo con las cabeceras que trae Clang",
+      "orden": "clang -std=c23 -ffreestanding -nostdinc -isystem \"$(clang -print-file-name=include)\" -c bits.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "'stdbit.h' file not found"
+      }
+    }
+  ],
+  "determinista": true
+}

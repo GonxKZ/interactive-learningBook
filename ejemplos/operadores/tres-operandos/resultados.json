@@ -1,0 +1,37 @@
+{
+  "id": "operadores/tres-operandos",
+  "huella": "87d0e4fcda09ffebd511ebc743a25df298d5eb7b360378604ebb0d8e8415e597",
+  "huellas": {
+    "manifiesto": "4b1981d15538c7e3b697ecab8f5b62b1cee0e52c31ec396528cc56569bb4f5aa",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "3ded694e80245ca91f53aa69f0683af31485a150066dc2a2a1d045c17a73fbac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:39.215Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c tres.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tres.cpp:8:10: error: ‘Fraccion operator+(Fraccion, Fraccion, Fraccion)’ must have either one or two arguments\n"
+    },
+    {
+      "id": "enteros",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DENTEROS -c tres.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tres.cpp:6:5: error: ‘int operator+(int, int)’ must have an argument of class or enumerated type\n"
+    }
+  ]
+}

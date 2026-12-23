@@ -3,6 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { enumeracionHtml, escapar, lineaHtml, ordenHtml, trozosHtml } from './html.ts';
 
 describe('el HTML de las líneas de código', () => {
+  it('la flecha de un puntero no se parte entre dos renglones', () => {
+    expect(trozosHtml([{ texto: 'f->ops->area', clase: null }])).toBe(
+      'f<span class="junto">-&gt;</span>ops<span class="junto">-&gt;</span>area',
+    );
+  });
+
   it('escapa lo que el navegador leería como marcado', () => {
     expect(escapar('a < b && c > "d"')).toBe('a &lt; b &amp;&amp; c &gt; &quot;d&quot;');
   });

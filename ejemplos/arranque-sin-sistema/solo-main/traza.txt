@@ -1,0 +1,4 @@
+862604a0af503d96e83186baafb15bfd7cff8613e08ccbc9e751c44b11ecfedb  programa.elf
+encendido 1: pasos = 0x7ed4d57b, huella = 0x293f2e02
+encendido 2: pasos = 0xd5e34cfa, huella = 0x2b491044
+encendido 3: pasos = 0xa02f407c, huella = 0x94b2b8fd

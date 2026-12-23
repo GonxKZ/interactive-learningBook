@@ -1,0 +1,58 @@
+{
+  "id": "colas-de-prioridad/fibonacci",
+  "titulo": "Un montículo hecho de muchos árboles",
+  "archivos": [
+    "fibonacci.hpp",
+    "dibujar.hpp",
+    "ver.cpp",
+    "podar.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sacar",
+      "titulo": "Diecisiete sueltos, y se sacan tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sale el 9, 3        12(25 45(60))  15(28(66) 31(34(50) 40) 71)  18(22)"
+        }
+      }
+    },
+    {
+      "id": "bajar",
+      "titulo": "Bajar tres claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver bajar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "22 baja a 3, 2      3  4(66)  5  7(12(25 45(60)) 18 31(40))  9(34(50))  15"
+        }
+      }
+    },
+    {
+      "id": "podar",
+      "titulo": "Quitar a cada nodo todo lo que se le puede quitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 podar.cpp -o podar && ./podar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "              12    4096                377"
+        }
+      }
+    },
+    {
+      "id": "comprobar",
+      "titulo": "Doscientas mil operaciones al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "siempre ha salido el menor"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

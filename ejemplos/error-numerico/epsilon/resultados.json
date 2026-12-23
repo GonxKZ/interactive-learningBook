@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/epsilon",
+  "huella": "69b45511a761ca03b05197f7b30c73f193f44c6067bac440fd826e5efc37781e",
+  "huellas": {
+    "manifiesto": "09657f81d907f559a32979b2d1b5fa669860f790699bd9b975b228166afe6471",
+    "archivos": [
+      {
+        "nombre": "epsilon.c",
+        "huella": "71dc2a1d140df755d089677abe7325009ae98e8b051b1ccf7344aeb686e4151c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:49.472Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 epsilon.c -o epsilon -lm && ./epsilon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la distancia de 1 al siguiente es 1.19209e-07, tras 23 mitades\nFLT_EPSILON es 1.19209e-07\nun redondeo se equivoca como mucho en 5.96046e-08 del total\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+@layer componentes {
+  .cajas {
+    --dedo: 24px;
+    --renglon: max(1.5rem, var(--dedo));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--e2);
+    max-block-size: var(--alto-de-dibujo);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .cajas p {
+    margin: 0;
+  }
+
+  /* — La cola ——————————————————————————————————————————————————————————— */
+
+  /* Dos filas de cuatro, y con la letra al doble, cuatro de dos. */
+  .cajas__cola {
+    --suyo: max(calc(var(--papelito) * 0.36em + 2px), calc((100% - 3 * var(--e1)) / 4));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--suyo)), 1fr));
+    gap: var(--e1);
+  }
+
+  .cajas__evento {
+    display: grid;
+    gap: 1px;
+    justify-items: center;
+    align-content: start;
+    box-sizing: border-box;
+    min-block-size: 2.375rem;
+    border-block-end: var(--trazo) solid var(--linea);
+    white-space: nowrap;
+  }
+
+  /* El papelito del evento. */
+  .cajas__evento > b {
+    align-content: center;
+    justify-self: stretch;
+    min-block-size: 1.25rem;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    box-shadow: 0 1px 2px var(--sombra-de-papel);
+    font-size: 0.75rem;
+    font-weight: var(--peso-normal);
+    text-align: center;
+  }
+
+  .cajas__evento > span {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 0.875rem;
+  }
+
+  /* El que se está tratando ha dejado su hueco en la cola. */
+  .cajas__evento[data-como='pregunta'] > b {
+    border-style: dashed;
+    background: none;
+    box-shadow: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .cajas__evento[data-como='atendido'] > b {
+    border-color: var(--linea-firme);
+    box-shadow: none;
+    background: none;
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  .cajas__evento[data-olvidado] > span {
+    font-style: italic;
+  }
+
+  /* — Las cajas ————————————————————————————————————————————————————————— */
+
+  .cajas__estados,
+  .caja__dentro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--tapa) * 0.5em + 3.875rem)), 1fr));
+    gap: var(--e1);
+    align-items: start;
+  }
+
+  :is(.cajas__estados, .caja__dentro):has(> [data-contiene]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caja {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    border: var(--trazo-firme) solid var(--linea-firme);
+    border-radius: 0.25rem;
+    padding: 0 0.25rem 0.25rem;
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .caja[data-contiene] {
+    padding-inline: 0.375rem;
+    padding-block-end: 0.375rem;
+  }
+
+  /* Abierta: es donde está la máquina. */
+  .caja[data-activa] {
+    border-color: var(--acento);
+    background: color-mix(in oklab, var(--acento) 11%, var(--papel-elevado));
+    box-shadow: 0 2px 4px var(--sombra-de-papel);
+    color: var(--tinta);
+  }
+
+  .caja[data-pregunta] {
+    outline: var(--trazo-firme) solid var(--tinta);
+    outline-offset: 1px;
+  }
+
+  .caja__tapa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 3px;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: var(--renglon);
+  }
+
+  /* Con la letra al doble, una palabra larga se parte antes que salirse de su caja. */
+  .caja__tapa > b {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Por aquí se empieza al llegar a la caja que lo contiene. */
+  .caja__tapa > [data-empieza]::before {
+    content: '• ';
+  }
+
+  .caja__turno {
+    flex: none;
+    color: var(--tinta);
+    font-size: 0.6875rem;
+    font-style: italic;
+  }
+
+  .caja__regla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    align-items: center;
+    min-block-size: var(--renglon);
+    border-block-start: var(--trazo) solid var(--linea);
+    padding-inline: 2px;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+  }
+
+  .caja__regla > svg {
+    flex: none;
+    inline-size: 0.875rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+  }
+
+  /* La que sabe qué hacer con el evento que se pregunta. */
+  .caja__regla[data-esta] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .cajas__cuenta {
+    justify-self: start;
+    align-content: center;
+    min-block-size: var(--renglon);
+  }
+
+  @media (forced-colors: active) {
+    .caja[data-activa] {
+      border-width: 3px;
+    }
+  }
+}

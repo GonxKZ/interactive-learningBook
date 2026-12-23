@@ -1,0 +1,59 @@
+{
+  "id": "tablas-hash/robin-a-mano",
+  "titulo": "Insertar con la regla de Robin Hood, paso a paso",
+  "archivos": [
+    "robin.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro claves",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 robin.cpp -o robin && ./robin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Robin Hood .* 20 21 30 40 .*suman 3, la peor 1$"
+        }
+      }
+    },
+    {
+      "id": "siete",
+      "titulo": "Las siete claves del ejercicio",
+      "orden": "./robin siete",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^Robin Hood .* 31 32 33 41 42 51 61   suman 14, la peor 3$"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 robin.cpp -o robin",
+    "programa": "./robin",
+    "funciones": [
+      "main",
+      "poner"
+    ],
+    "comentarios": [
+      {
+        "en": "int i = suya(clave);",
+        "texto": "La primera casilla que se prueba es la de la clave."
+      },
+      {
+        "en": "std::swap(tabla[i], clave);",
+        "texto": "La de dentro está más cerca de su casilla que la que llega. Se cambian, y desde aquí la que busca sitio es la que estaba dentro."
+      },
+      {
+        "en": "i = (i + 1) % casillas;",
+        "texto": "Se prueba la siguiente, con la clave que se haya quedado fuera."
+      },
+      {
+        "en": "tabla[i] = clave;",
+        "texto": "Una casilla vacía. Aquí se queda la última que buscaba."
+      }
+    ]
+  }
+}

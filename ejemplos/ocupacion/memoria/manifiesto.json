@@ -1,0 +1,25 @@
+{
+  "id": "ocupacion/memoria",
+  "titulo": "Cuántos bytes hay que pedir a la vez",
+  "archivos": [
+    "leer.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Leer 1 GiB con más warps y con más bytes por hilo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 leer.cu -o leer && ./leer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^un warp por SM, 4 bytes por hilo: cada lectura tarda \\d+ ns$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

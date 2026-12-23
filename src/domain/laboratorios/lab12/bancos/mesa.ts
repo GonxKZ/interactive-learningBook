@@ -187,7 +187,7 @@ export const mesaDeBancos: Mesa<ConfiguracionDeBancos, EstadoDeBancos, AccionDeB
       'Solo hay cargas de 4 bytes. Con 8 y 16 bytes por carril, la carga sin conflictos tarda 2 y 4 ciclos en la RTX 4070 Laptop, y mueve el doble de bytes por ciclo que una de 4. Si los 32 carriles leen el mismo elemento de 16 bytes, tarda 2 en vez de 4, y no hemos encontrado una regla que cubra todos los casos.',
       'Las escrituras: si varios carriles escriben en la misma palabra, solo uno lo consigue, y la guía no dice cuál.',
       'El orden en que un banco atiende a sus palabras no está documentado: aquí va primero la del carril más bajo.',
-      'Con menos warps, los ciclos son otros. Uno solo que repite la misma carga necesita 2 ciclos por pasada, y nunca menos de 4,5. Si además espera cada dato antes de pedir el siguiente, tarda unos 29 ciclos con una pasada, y 2 más por cada pasada de más.',
+      'Con menos warps, los ciclos son otros. Uno solo que repite la misma carga necesita 2 ciclos por pasada, y nunca menos de 4,5. Si además espera cada dato antes de pedir el siguiente, tarda unos 29 ciclos con una pasada, contando la suma que une cada carga con la siguiente, y 2 más por cada pasada de más.',
       'Los carriles inactivos y los otros warps que piden a la vez.',
     ],
     fuentes: [

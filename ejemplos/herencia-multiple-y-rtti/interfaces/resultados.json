@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/interfaces",
+  "huella": "e8e1c926ab6c8dfd8203d576a08d734a22a6cb0377ff79474e23cbbb3caa93b7",
+  "huellas": {
+    "manifiesto": "d11bc3733477381f40f88eaa8b3213d8ef1c8b1758b3c2de09aad69952fec986",
+    "archivos": [
+      {
+        "nombre": "interfaces.cpp",
+        "huella": "ee41f3a9bd0536d8865202c1f3501866ba667d4386c7b9654baf676846660abe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:17.511Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra interfaces.cpp -o interfaces && ./interfaces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8, 16 y 32 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "acquire-y-release/cuesta",
+  "titulo": "Lo que cuesta cada orden",
+  "archivos": [
+    "cuesta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sumas",
+      "titulo": "Cada operación, en sumas",
+      "orden": "g++ -std=c++23 -O2 cuesta.cpp -o cuesta && ./cuesta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^valla seq_cst +\\d+\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

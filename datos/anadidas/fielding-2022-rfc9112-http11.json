@@ -1,0 +1,23 @@
+{
+  "id": "fielding-2022-rfc9112-http11",
+  "title": "HTTP/1.1",
+  "authors": ["R. Fielding", "M. Nottingham", "J. Reschke"],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "RFC 9112",
+  "opened": "2026-12-23",
+  "chapters": ["protocolos-de-la-web"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["HTTP"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define los bytes de HTTP/1.1 y cuándo se puede volver a usar una conexión.",
+  "web_ready_summary": "El formato en texto, cómo se sabe dónde acaba un cuerpo, las conexiones persistentes y las peticiones en tubería."
+}

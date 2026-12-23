@@ -1,0 +1,38 @@
+{
+  "id": "teoria-de-tipos/ramas",
+  "huella": "52e04dfc56b811b9596106fd8f8d9ca5943edea646f183cdfc0dbf29c9ab2077",
+  "huellas": {
+    "manifiesto": "d0bf07ef915ced4857950d31bd775e4fb235dfb58b11e9f3f29da872bfaf4f5b",
+    "archivos": [
+      {
+        "nombre": "ramas.cpp",
+        "huella": "da194a503b6c50f3c83883c98686aab9c1a9c0b5af845bf5a22fe672eb796a48"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:26:39.032Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ramas",
+      "orden": "g++ -std=c++23 -Wall -Wextra ramas.cpp -o ramas && ./ramas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paramétrico: 2 b\ninclusión:   guau guau\nsobrecarga:  un entero, un texto\ncoerción:    3.5\n",
+      "errores": ""
+    },
+    {
+      "id": "ramas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ramas.cpp -o ramas && ./ramas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paramétrico: 2 b\ninclusión:   guau guau\nsobrecarga:  un entero, un texto\ncoerción:    3.5\n",
+      "errores": ""
+    }
+  ]
+}

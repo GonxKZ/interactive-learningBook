@@ -1,0 +1,472 @@
+Una partícula de un juego tiene una posición y una velocidad, y además un color, una edad, una textura y el sonido que hace al chocar. Esta ocupa justo una <T id="linea-de-cache">línea de caché</T>, 64 bytes.
+
+<Codigo ejemplo="datos-y-cache/mover" archivo="mover.cpp" region="juntas" />
+
+Para moverla se suma a cada coordenada lo que avanza en un paso, que es su velocidad por lo que dura ese paso.
+
+<Codigo ejemplo="datos-y-cache/mover" archivo="mover.cpp" region="mover" />
+
+Tenemos un array con cuatro millones. Después las guardamos de otras dos maneras, hacemos las mismas sumas con los mismos números y comparamos los bits de todas las posiciones. Salen idénticos. Lo que cambia es la memoria que ha viajado en un paso:
+
+<Salida ejemplo="datos-y-cache/mover" paso="contar" />
+
+`juntas` es la de arriba. Con cualquiera de las otras dos se lee cuatro veces menos, y con la última se devuelve ocho veces menos. El algoritmo es el mismo y el programa hace las mismas cuentas. Aquí vas a aprender a colocar los datos, a contar de antemano lo que cuesta cada manera y a reconocer los casos en los que la de arriba es la buena.
+
+## Lo que llega y lo que se usa
+
+<Desarrolla tema="bytes-usados-por-linea" />
+
+La memoria viaja en líneas enteras. Para mover una partícula hacen falta `x`, `y`, `vx` y `vy`, que son 16 bytes, y con ellos vienen los otros 48. Se usa la cuarta parte de lo que llega.
+
+Falta la vuelta. Escribir en `x` cambia la línea, y como una línea cambiada hay que devolverla a la memoria, también entera, cada partícula mueve 128 bytes, 64 de ida y 64 de vuelta, para cambiar ocho.
+
+Con eso se predice la tabla sin ejecutar nada. Cuatro millones son aquí $2^{22}$, y $2^{22} \cdot 64$ bytes son 256 MiB que leer y otros 256 que devolver. En `calientes` cada partícula son 16 bytes y sale la cuarta parte. En `columnas` se leen esos mismos 16, pero como las velocidades están en líneas suyas, que nadie cambia y no hay que devolver, solo vuelven los 8 bytes de las posiciones.
+
+La cuenta vale mientras los datos no quepan en la caché. Con mil partículas son 64 000 bytes, que caben de sobra en la L2 de este portátil, y desde el segundo paso no viaja nada desde la memoria. Entonces importa menos cómo estén colocadas.
+
+<Nota titulo="Cómo se ha contado">
+
+Con `callgrind`, que ejecuta el programa instrucción a instrucción y pasa cada acceso por una caché simulada. Le hemos dado las medidas de la L1 y la L2 de este procesador, 32 KiB y 1 MiB. `--toggle-collect='*mueve*'` le pide que cuente solo mientras está dentro de las funciones que se llaman así, y `--simulate-wb=yes`, que cuente también las líneas que se devuelven. No sabe nada de la L3, que aquí no cambiaría la cuenta, porque 64 MiB tampoco caben en ella.
+
+</Nota>
+
+## Los huecos y el principio del array
+
+<Desarrolla tema="relleno-y-alineacion" />
+
+Lo primero es no traer <T id="relleno">relleno</T>. En <C id="structs-por-dentro" a="los-mismos-datos-en-menos-sitio" /> ordenaste los miembros de mayor a menor para quitarlo. Aquí están las dos `struct` una al lado de la otra. Esta vez fíjate en cuántas caben en cada línea.
+
+<Laboratorio id="lab04" escena="struct/mayor-a-menor" />
+
+Lo siguiente es dónde empieza cada elemento. Si su tamaño no divide a 64, unos cuantos quedan a caballo entre dos líneas, y para leer uno de esos hay que traer las dos. Si lo divide, depende de dónde empiece el array.
+
+<Predice
+  id="a-caballo"
+  pregunta="Se pide con malloc sitio para un millón de partículas de 64 bytes. ¿Cuántas quedan repartidas entre dos líneas?"
+>
+  <Opcion>Ninguna</Opcion>
+  <Opcion>Una de cada cuatro</Opcion>
+  <Opcion correcta>Todas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="datos-y-cache/a-caballo" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+`malloc` promete múltiplos de 16, y ha dado uno que cae en el byte 16 de una línea. Desde ahí van todas corridas. Moverlas cuesta lo mismo, porque los cuatro campos que se usan siguen cayendo en una sola línea, pero pintar una suelta, que hace falta entera, cuesta traer dos líneas en lugar de una.
+
+`aligned_alloc(64, bytes)` empieza siempre en una línea. C11 pedía además que los bytes fueran múltiplo de la <T id="alineacion">alineación</T>, y así se sigue contando en muchos sitios <F id="slotin-2022-alg-07_alignment" en="Aligned Allocation" />. C23 ya solo pide que la alineación sea una de las que admite el sistema <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.24.3.1, pp. 364 y 365" />. En C++ es más cómodo decirlo en el tipo, con `alignas(64)` delante de la `struct`, como en la partícula del principio. Desde C++17, `new` y `std::vector` lo tienen en cuenta, y es lo que dice la última línea de la salida.
+
+Con 20 y con 48 bytes no hay principio que valga. Una de cada cuatro, o una de cada dos, estará partida siempre. Se arregla rellenando hasta 32 o hasta 64, a costa de memoria, y solo compensa si los elementos se cogen sueltos. Quien los recorre todos seguidos iba a traer las dos líneas de todas maneras.
+
+## Una struct por partícula o un array por campo
+
+<Desarrolla tema="aos-y-soa" />
+
+El array de partículas enteras es un <Define id="aos">AoS</Define>, de *array of structures*. La tercera manera del principio le da la vuelta. Es un <Define id="soa">SoA</Define>, de *structure of arrays*, una `struct` con un array por campo. Aquí la llamamos también guardar en columnas, porque es lo que se ve si se escriben las partículas en una tabla, una por fila.
+
+<Codigo ejemplo="datos-y-cache/mover" archivo="mover.cpp" region="otras" />
+
+En la línea de una columna hay dieciséis `x` seguidas, y al mover las partículas se usan las dieciséis.
+
+<Lamina id="lam-aos-soa-aosoa" />
+
+Con treinta y dos se ve línea por línea.
+
+<Instrumento id="ins-lineas-por-disposicion" escena="mover" />
+
+Hasta aquí las columnas ganan en todo.
+
+<Predice
+  id="una-suelta"
+  pregunta="El jugador hace clic en una partícula cualquiera y hay que leer sus cuatro campos. ¿Con cuál de las tres maneras se traen más líneas?"
+>
+  <Opcion>Con las partículas enteras</Opcion>
+  <Opcion>Con lo de moverla aparte</Opcion>
+  <Opcion correcta>Con las columnas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="datos-y-cache/recorrer-o-coger" paso="ejecutar" />
+
+Son las líneas que hay que traer, con un millón de partículas, para leer la `x` de todas, los cuatro campos de todas o los cuatro de una suelta. La última columna dice en cuántas páginas está esa suelta. Las dos últimas filas son del apartado que viene.
+
+  </Respuesta>
+</Predice>
+
+Cada campo de esa partícula está en un array distinto. Son cuatro líneas de cuatro páginas, y de cada una se usan cuatro bytes.
+
+Sergey Slotin hizo la prueba con elementos cogidos al azar y un número de campos cada vez mayor. Con los campos juntos se traen hasta dieciséis veces menos líneas, y sumar otros 63 campos le costaba menos que esperar al primero <F id="slotin-2022-alg-02_aos_soa" en="Experiment" />.
+
+Para elegir hay que mirar el bucle que más tarda y ver qué campos usa de cada elemento. Si pasa por muchos y usa pocos campos, columnas. Si coge elementos sueltos y los usa casi enteros, `struct`. Un programa puede tener bucles de las dos clases, y entonces manda el que se lleve más tiempo.
+
+Las columnas tienen otro precio que no sale en la cuenta. Ya no hay una `Particula` que pasarle a una función, para añadir una hay que tocar todos los arrays, y si se ordena uno hay que mover los demás igual.
+
+### Lo que hace el compilador con cada una
+
+Los dos bucles hacen la misma cuenta y están compilados con las mismas opciones.
+
+<RayosX id="rx-integrar-en-soa" />
+
+Con las partículas enteras hay una suma por vuelta. Las dieciséis `x` que harían falta para llenar un registro están repartidas por dieciséis líneas, y con `-O2`, que es la opción que lleva este, GCC no va a juntarlas. Con `-O3` sí lo hace, y para eso añade veintidós instrucciones que recolocan números entre registros. Las dieciséis líneas hay que traerlas igual, así que por ese lado no se gana nada. En columnas las `x` ya vienen juntas.
+
+## Un array de bloques
+
+<Desarrolla tema="aosoa" />
+
+Se pueden juntar las dos ideas. Se agrupan las partículas de dieciséis en dieciséis y, dentro de cada grupo, se pone un campo detrás de otro.
+
+<Codigo ejemplo="datos-y-cache/recorrer-o-coger" archivo="cuantas.cpp" region="bloques" />
+
+Es un array de estas `struct`, y cada una es por dentro una SoA pequeña. De ahí el nombre, <Define id="aosoa">AoSoA</Define>. Intel, en su manual de optimización, lo llama SoA híbrido y le ve otra ventaja. En vez de un array por campo hay uno solo que seguir, y al traer los datos por adelantado hay menos sitios que vigilar <F id="intel-2026-optimization-manual-vol1" en="ejemplo 5-22, p. 5-24" />. Con `K` igual a 16, cada campo de un bloque llena una línea y también un registro `zmm` de los que salían en los rayos X.
+
+Vuelve a la tabla. Al recorrerlas, los bloques de 16 traen lo mismo que las columnas. Al coger una suelta siguen siendo cuatro líneas, pero son vecinas y de una sola página. Con bloques de 4, los cuatro campos caben en una línea y una suelta cuesta lo mismo que con la `struct`. A cambio, leer solo las `x` trae cuatro veces más, porque en cada línea hay cuatro.
+
+El tamaño del bloque lo decide el registro con el que se vaya a trabajar. En <C id="simd" /> verás de cuántas maneras se puede llenar. Para el programa, la partícula `i` es ahora la `i % 16` del bloque `i / 16`, y si el número de partículas no es múltiplo de 16 sobra sitio en el último.
+
+## Apartar lo que casi no se usa
+
+<Desarrolla tema="caliente-y-frio" />
+
+La segunda manera del principio es la que menos cambia el programa. Los cuatro campos que se usan en cada paso siguen en una `struct`, y los demás se van a otro array. A lo primero se le llama <Define id="caliente-y-frio">caliente</Define> y a lo segundo, frío. Como los dos arrays usan el mismo índice, no hace falta guardar en ningún sitio dónde está la otra mitad.
+
+Trishul Chilimbi, Mark Hill y James Larus lo describieron en 2000 para los nodos de listas y árboles. Al buscar, casi todos los nodos se miran por encima, solo para saber si hay que seguir, y el resto de sus campos viaja para nada <F id="chilimbi-2000-cache-conscious" en="p. 5" />. En Java, un compilador podía partir las clases por su cuenta. Ejecutaba antes el programa para ver qué campos se usaban más. En cinco programas, eso y un recolector que ponía juntos los objetos que se usan juntos los hicieron entre un 18 y un 28 % más rápidos <F id="chilimbi-2000-cache-conscious" en="p. 7" />.
+
+El compilador de C o de C++ no puede hacerlo por ti. Cualquier función puede tener la dirección de un miembro y contar con lo que hay a su lado, así que nadie va a mover nada sin que tú lo digas, y lo que está caliente depende de tu bucle. La edad no hace falta para mover, pero si en cada paso hay que quitar las partículas viejas, es de las calientes.
+
+Cuando la parte caliente ya no cabe en una línea, separar sirve de poco. Entonces se reordenan los campos para que los que se usan a la vez caigan en la misma. Con cinco `struct` de SQL Server 7.0, los mismos autores ganaron entre un 2 y un 3 % <F id="chilimbi-2000-cache-conscious" en="p. 7" />.
+
+## Dónde poner los nodos de un árbol
+
+<Desarrolla tema="agrupar-y-colorear" />
+
+En un árbol no se puede cambiar el orden de la búsqueda. Hay que empezar por la raíz e ir bajando. Lo que sí se puede es poner cada nodo donde uno quiera, porque los punteros llevan a él esté donde esté. El artículo propone tres cosas <F id="chilimbi-2000-cache-conscious" en="pp. 3 y 4" />.
+
+*Agrupar* es poner en la misma línea los nodos que se van a visitar seguidos.
+
+<Predice
+  id="arbol-por-niveles"
+  pregunta="Un árbol tiene 20 niveles y en cada línea caben tres nodos. Están guardados por niveles, de arriba abajo y de izquierda a derecha. ¿Cuántas líneas toca una búsqueda desde la raíz hasta el final?"
+>
+  <Opcion>Siete, tres nodos de cada una</Opcion>
+  <Opcion>Diez</Opcion>
+  <Opcion correcta>Diecinueve</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="datos-y-cache/agrupar" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Por niveles, los vecinos de un nodo son sus hermanos, y una búsqueda no pasa nunca por dos hermanos. Solo se ahorra una línea, la de la raíz, que tiene al lado a sus dos hijos. Es casi tan malo como dejarlos donde fueron naciendo. En la última fila cada nodo de un nivel par está con sus dos hijos, y cada línea sirve para bajar dos niveles.
+
+<Codigo ejemplo="datos-y-cache/agrupar" archivo="arbol.cpp" region="grupos" />
+
+Para no obligar a nadie a recolocar árboles, los autores escribieron un `malloc` con un argumento más, un nodo que ya existe y cerca del cual conviene poner el nuevo. Con eso, un programa de verificación formal de 160 000 líneas fue un 27 % más rápido cambiando menos de 300 <F id="chilimbi-2000-cache-conscious" en="p. 8" />.
+
+*Comprimir* es hacer los nodos más pequeños para que quepan más en cada línea. El montón de <C id="colas-de-prioridad" /> lleva la idea hasta el final. Los hijos están en sitios que se calculan y no se guarda ningún puntero <F id="chilimbi-2000-cache-conscious" en="p. 5" />.
+
+*Colorear* es reservar una parte de la caché. Como cada línea solo puede ir a un <T id="asociatividad-de-cache">conjunto</T>, que depende de su dirección, basta con dejar huecos en las direcciones para que la raíz y los nodos de arriba caigan en unos conjuntos y todo lo demás en otros. Así las hojas, que se usan una vez y no vuelven, no echan a los que se usan en todas las búsquedas.
+
+## La novena columna
+
+<Desarrolla tema="potencias-de-dos-en-soa" />
+
+Este programa suma todos los campos de cada partícula, y los campos están en columnas de 4096 `float`.
+
+<Codigo ejemplo="datos-y-cache/nueve-columnas" archivo="suma.c" />
+
+<Predice
+  id="novena-columna"
+  pregunta="Con ocho campos por partícula hay 32 768 accesos y fallan 2049, uno de cada dieciséis. ¿Cuántos fallan de los 36 864 que hay con nueve campos?"
+>
+  <Opcion>Unos 2300, uno de cada dieciséis</Opcion>
+  <Opcion>El doble de los que tocan</Opcion>
+  <Opcion correcta>Todos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="datos-y-cache/nueve-columnas" paso="contar" />
+
+(El que sobra es de la propia función, al volver.)
+
+  </Respuesta>
+</Predice>
+
+Es el problema de los nueve datos de <C id="cache" a="nueve-datos-para-ocho-sitios" />. Una columna mide $4096 \cdot 4$ bytes, 16 384, que es múltiplo de 4096. Los nueve campos de una partícula caen en el mismo conjunto de la L1, que tiene ocho sitios. Cuando le toca otra vez a la primera columna, su línea ya no está, y las quince `x` que quedaban por usar se han ido con ella.
+
+En las dos últimas filas las columnas están separadas por 4112 `float`, una línea más. Cada campo cae en un conjunto distinto y vuelve a fallar solo la primera vez que se toca cada línea.
+
+Slotin se lo encontró en la prueba de antes. En la gráfica de SoA hay picos cuando las columnas miden una potencia de dos grande <F id="slotin-2022-alg-02_aos_soa" en="Experiment" />. Es fácil caer, porque 4096 y 65 536 son los números que uno escribe sin pensar al reservar sitio. `mueve` no lo sufre, porque cada uno de sus bucles usa dos columnas y no nueve.
+
+## Lo que el procesador trae sin que se lo pidan
+
+<Desarrolla tema="prebusqueda-por-hardware" />
+
+Contar líneas no lo dice todo. Una que ya venía de camino cuando se pide apenas se espera. De eso se ocupan los circuitos de <Define id="prebusqueda-por-hardware">prebúsqueda por hardware</Define>, que miran los accesos y piden las líneas que creen que vendrán después. El Zen 4 tiene cinco <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />, y cada manera de guardar le va bien a alguno.
+
+- El de *flujo*, que hay en la L1 y en la L2, ve líneas seguidas, hacia delante o hacia atrás. Es el de las columnas y los bloques.
+- El de *paso fijo* se fija en una instrucción que avanza siempre la misma distancia. Con él se puede leer un campo de un array de `struct`, aunque haya 200 bytes de uno a otro.
+- El de *región* aprende que, después de tocar un sitio, el programa toca otros que están siempre a la misma distancia. Le sirve a quien coge una `struct` suelta de varias líneas.
+- El quinto, en la L2, decide en cada acceso si trae también la línea de al lado, la de arriba o la de abajo.
+
+Dentro de `callgrind` hay uno mucho más sencillo, que solo entiende líneas seguidas. Lo hemos usado para contar cuántas faltan al recorrer 65 536 líneas en cuatro órdenes. En el de dos en dos van primero las pares y después las impares.
+
+<Salida ejemplo="datos-y-cache/adivinar" paso="contar" />
+
+Hacia delante y hacia atrás se arreglan casi todas. De dos en dos ya no ve nada que seguir, y el Zen 4 sí lo habría visto con el de paso fijo. Al azar no hay nada que ver.
+
+Queda el caso en que el programa sabe adónde va y el circuito no puede adivinarlo, como al recorrer una lista de índices. Ahí se puede pedir a mano la línea de dentro de unas vueltas, con `__builtin_prefetch(&particulas[indices[k + 8]])`. Slotin preparó un recorrido al azar en el que la dirección siguiente se puede calcular, y pidiéndola antes tardaba casi la mitad. Avisa también de que en los programas de verdad se falla más veces de las que se acierta <F id="slotin-2022-alg-06_prefetching" en="Software Prefetching" />. Muchas veces basta con ordenar los índices antes de recorrerlos, y entonces el patrón ya se ve.
+
+## Cuántas páginas hay que traducir
+
+<Desarrolla tema="paginas-enormes-en-la-practica" />
+
+Cada línea está en una página, y para traerla hay que traducir su dirección. La <T id="tlb">TLB</T> del Zen 4 guarda 72 traducciones de datos en el primer nivel y 3072 en el segundo <F id="amd-2023-sog-zen4-57647" en="§2.7.2, p. 20" />. Una TLB es una caché cuyas líneas son páginas, así que `callgrind` también sabe contarla. Hay que decirle que las líneas miden 4096 bytes y que caben 72.
+
+Este programa salta cien mil veces a una partícula cualquiera, entre un millón, y suma sus cuatro campos.
+
+<Salida ejemplo="datos-y-cache/paginas" paso="contar" />
+
+El millón de partículas ocupa 16 MiB, 4096 páginas de 4 KiB. En el primer nivel falta casi siempre la traducción. En el segundo faltan una de cada cuatro, que son las 1024 páginas que no caben en 3072 entradas. En columnas hay que traducir cuatro páginas por salto y falta cuatro veces más.
+
+Esta cuenta es la de una página por entrada. El Zen 4 puede guardar en una sola entrada cuatro páginas seguidas, si también van seguidas en la memoria física <F id="amd-2023-sog-zen4-57647" en="§2.7.1, p. 20" />, y entonces las 4096 cabrían en el segundo nivel. Que pueda hacerlo depende de los <T id="marco-de-pagina">marcos de página</T> que haya dado el sistema, y el simulador no sabe cuáles son. A Slotin, con una TLB de 2048 entradas, un recorrido a saltos se le hacía más lento justo al pasar de 8 MiB, que es lo que cubren 2048 páginas <F id="slotin-2022-alg-04_paging_tlb" en="Memory Paging" />.
+
+Con páginas de 2 MiB son ocho páginas y no falta ninguna. Se piden como en <C id="paginas-enormes" />:
+
+<Codigo ejemplo="datos-y-cache/paginas" archivo="saltos.cpp" region="pedir" />
+
+`madvise` es un consejo, y hay que comprobar qué ha dado el sistema. El programa lo mira en `/proc/self/smaps_rollup`. <Epi c="observacion">En dos ejecuciones seguidas, este portátil dio los 16 MiB la primera vez y solo 4 la segunda.</Epi>
+
+Las páginas enormes pueden empeorar lo del apartado anterior. Las cachés grandes eligen el conjunto con la dirección física. Con páginas de 4 KiB, dos columnas separadas por una potencia de dos acaban en marcos cualesquiera, y eso las reparte. Con una de 2 MiB, los 21 bits de abajo son los mismos en la dirección física, y los choques vuelven. A Slotin le bajaban la espera entre un 10 y un 15 % casi siempre, y con 64 columnas su programa tardaba diez veces más <F id="slotin-2022-alg-02_aos_soa" en="Temporary Storage Contention" />.
+
+## Un conjunto que se vacía con una asignación
+
+<Desarrolla tema="conjunto-disperso" />
+
+En cada paso hay que saber qué partículas han chocado. Son números menores que un millón, y suelen ser pocos. Se apuntan, se pregunta si alguno está, se recorren todos y se vacía el conjunto para el paso siguiente.
+
+Lo más corto es un bit por partícula. Apuntar y preguntar es inmediato. Vaciarlo y recorrerlo cuesta pasar por los 128 KiB del millón de bits, aunque dentro haya mil.
+
+Preston Briggs y Linda Torczon publicaron en 1993 otra manera, que Russ Cox cuenta con detalle <F id="cox-2008-sparse-sets" en="el artículo entero" />. El <Define id="conjunto-disperso">conjunto disperso</Define> son dos arrays y un contador.
+
+<Codigo ejemplo="datos-y-cache/conjunto" archivo="conjunto.cpp" region="conjunto" />
+
+En `denso` están los números, seguidos, por orden de llegada. `esparcido[i]` dice en qué casilla de `denso` está `i`. Un número está dentro si las dos casillas se señalan la una a la otra. Para vaciarlo se pone `cuantos` a cero y los arrays se quedan como estén.
+
+El programa llena los dos arrays de unos antes de empezar, para que haya basura. Mete el 5, el 1 y el 4 y pregunta por el 9.
+
+<Salida ejemplo="datos-y-cache/conjunto" paso="ejecutar" />
+
+La casilla del 9 tiene un 1, que es basura y parece buena, porque hay tres dentro. Pero en `denso[1]` está el 1 y no el 9. Para engañar al conjunto tendría que haber un 9 en `denso`, y ahí solo escribe `mete`. En el laboratorio puedes seguir la pregunta casilla a casilla.
+
+<Laboratorio id="lab08" escena="conjunto-disperso/basura-que-no-engana" />
+
+Como la basura no molesta, Cox cuenta que los arrays se pueden dejar sin inicializar, y que eso volvería loco a `valgrind` <F id="cox-2008-sparse-sets" en="Using Uninitialized Memory" />. En C++ no se puede. Un `new std::uint32_t[n]` deja valores indeterminados, y leer uno es comportamiento indefinido aunque después no se use para nada <F id="07-spec-2026-wg21-cpp26-n5050" en="[basic.indet], pp. 83 y 84" />. `std::vector` escribe ceros al crearse, una sola vez. Lo que se quería conseguir, vaciar sin recorrer, sigue costando una asignación.
+
+Comparamos tres conjuntos. Cada ronda lo vacía, mete mil números al azar y los suma recorriéndolos. `tabla` es un `std::unordered_set`.
+
+<Predice
+  id="rondas"
+  pregunta="Los números van de 0 a un millón, 2 elevado a 20. ¿Cuántas instrucciones gasta el mapa de bits en una ronda, comparado con el conjunto disperso?"
+>
+  <Opcion>Menos, porque ocupa mucho menos</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Diez veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="datos-y-cache/disperso-o-bits" paso="contar" />
+
+Son instrucciones por ronda. El exponente dice cuántos números posibles hay.
+
+  </Respuesta>
+</Predice>
+
+El conjunto disperso casi no nota cuántos números puede haber. Al mapa de bits le da igual cuántos hay dentro y paga por los posibles. Con 4096, que son 64 palabras, gana él.
+
+El precio está en la memoria. Son ocho bytes por cada número posible en lugar de un bit, 64 veces más. Con un millón, 8 MiB en vez de 128 KiB, aunque de esos 8 solo se tocan las casillas de los que han entrado. Y `saca` cambia el orden, porque pone el último en el hueco.
+
+## Un número en lugar de una dirección
+
+<Desarrolla tema="handles-con-generacion" />
+
+Para mover los datos de sitio hace falta que nadie de fuera tenga su dirección. Andre Weissflog lo hace así en sus programas. Cada sistema es el único que conoce sus arrays y a los demás les da un número, que solo convierte en puntero cuando hace falta y sin guardarlo <F id="04-guia_curso-2018-floooh-handles" en="The gist is" />.
+
+Ya usaste un <T id="handle-con-generacion">handle con generación</T> en <C id="defensas-de-memoria" />, para que un puntero viejo no llegara a un bloque nuevo. Aquí sirve además para que los valores estén siempre seguidos.
+
+<Codigo ejemplo="datos-y-cache/cambios" archivo="cambios.cpp" region="datos" />
+
+El handle dice qué casilla mirar, y la casilla, en qué lugar de `valores` está ahora. Los 24 bits dan para 16 millones de casillas, y con los otros ocho el handle mide la mitad que un puntero.
+
+<Codigo ejemplo="datos-y-cache/cambios" archivo="cambios.cpp" region="busca" />
+
+Buscar cuesta una lectura más que seguir un puntero, la de la casilla. Recorrerlos todos no la paga, porque se va directamente a `valores`. La generación es de ocho bits, así que una misma casilla da la vuelta al reutilizarla 256 veces, y un handle de entonces volvería a valer.
+
+## Quién sigue encontrando a Carla
+
+<Desarrolla tema="referencias-que-sobreviven" />
+
+Al meter uno se le busca casilla y se pone el último de la fila. Al sacarlo, el último tapa el hueco y hay que corregir su casilla. Es lo mismo que hacía el conjunto disperso, con las generaciones añadidas.
+
+<Codigo ejemplo="datos-y-cache/cambios" archivo="cambios.cpp" region="saca" />
+
+Metemos a Ana, a Bruno y a Carla, y apuntamos dónde está Carla de tres maneras. Guardamos su dirección, su índice, que es el 2, y su handle.
+
+<Predice
+  id="se-va-ana"
+  pregunta="Se saca a Ana, que era la primera. ¿Quién sigue encontrando a Carla?"
+>
+  <Opcion>Los tres</Opcion>
+  <Opcion>El índice y el handle</Opcion>
+  <Opcion correcta>Solo el handle</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="datos-y-cache/cambios" paso="ejecutar" />
+
+Cada fila es a quién encuentra cada uno después de lo que dice la izquierda. «Fuera» quiere decir que el sitio ya no es de ninguno.
+
+  </Respuesta>
+</Predice>
+
+Carla era la última y ha pasado al hueco de Ana. En ese momento la dirección y el índice no llevan a nadie, y todavía se podría notar. En la fila siguiente llega Diego, ocupa el sitio que tenía Carla, y los dos lo encuentran a él. No hay ningún error que saltar. El programa le quita vida a Diego.
+
+Con cien más, el array no cabe donde estaba, así que se pide otro más grande y se copia todo, y la dirección se queda apuntando a memoria que ya se ha devuelto. El índice sobrevive a eso, que es lo que se ganaba al usarlo en <C id="arrays-vectores-y-listas" />, y sigue diciendo Diego. En la última fila se va Carla y su casilla se la queda Elena. El handle lleva la generación de antes y se da cuenta.
+
+Un índice vale si nadie se mueve ni se va. Un puntero, si además el array no crece. Si los elementos entran y salen, hace falta el handle.
+
+## Las mismas partículas, bit a bit
+
+<Desarrolla tema="particulas-caliente-frio-y-soa" />
+
+Las partículas del simulador del libro han llegado hasta aquí enteras, una `struct` con su posición, su velocidad y su número. En <C id="particulas-en-cpu" /> pasan por estas mismas formas, primero con los campos fríos aparte y después en columnas, con la rejilla y los empujones. Aquí solo se mueven, para que se vea la colocación sin nada más alrededor.
+
+Al cambiar de sitio los datos no hay que conformarse con que el resultado se parezca. Cada partícula recibe las mismas operaciones en el mismo orden, así que tiene que salir idéntico. El programa da diez pasos y resume en un número los bits de todas las posiciones.
+
+<Salida ejemplo="datos-y-cache/mover" paso="comprobar" />
+
+Si un día no coinciden, hay un error, y no hace falta decidir cuánta diferencia es aceptable.
+
+Para poder exigirlo, el programa se compila con `-ffp-contract=off`. Sin esa opción, y con permiso para usar todas las instrucciones del procesador, GCC junta la multiplicación y la suma en una sola que redondea una vez. Si lo hiciera en unas versiones y en otras no, los bits cambiarían sin que nadie se hubiera equivocado.
+
+## De los bytes al tiempo
+
+<Desarrolla tema="contar-bytes-movidos" />
+
+En <C id="dram" a="tarda-lo-mismo-y-da-mucho-más" />, un solo hilo que leía seguido llegó a traer 33,73 GB por segundo. Con ese número y los bytes por partícula se sabe más o menos lo que va a tardar un paso, antes de escribirlo.
+
+<Ecuacion id="ec-tiempo-de-mover-datos" />
+
+Mover las de la `struct` entera son 128 bytes por partícula. Con cuatro millones y ese <T id="ancho-de-banda">ancho de banda</T> salen casi 16 ms, y un juego a 60 imágenes por segundo tiene 16,7 para todo. En columnas son 24 bytes y 3 ms.
+
+La cuenta también se hace al revés. Mide lo que tarda tu bucle, divide los bytes que mueve entre ese tiempo y compáralo con lo que da tu memoria. Si se parecen, el bucle está limitado por la memoria y solo irá más rápido moviendo menos <F id="williams-waterman-patterson-2008-roofline" en="p. 4" />. Cambiar las sumas por otras más baratas no servirá de nada. Si te sale mucho menos, el tiempo se va en otra cosa. Puede ser en calcular, y entonces ayudan las instrucciones vectoriales, o en esperar líneas sueltas de una en una, que gastan pocos bytes y mucho tiempo.
+
+La fórmula no sabe nada de eso último. Cuenta bytes, y para ella son iguales mil líneas seguidas que mil al azar.
+
+## Ejercicios
+
+<Ejercicio id="struct-a-la-medida" titulo="Cinco campos en menos sitio" tipo="lapiz">
+
+Una `struct` tiene, en este orden, un `char`, un `double`, un `int`, otro `char` y un `short`.
+
+1. ¿Cuánto ocupa? ¿Y con los miembros bien ordenados?
+2. Un programa recorre un millón. ¿Cuántas líneas trae con cada orden?
+3. Con el orden malo, ¿cuántos elementos de cada ocho quedan partidos entre dos líneas, si el array empieza en una?
+
+<Pista>
+
+Para la tercera, escribe en qué byte empieza cada uno de los ocho primeros y mira cuáles pasan de un múltiplo de 64.
+
+</Pista>
+
+<Solucion>
+
+1. 24 bytes. El `double` empieza en el 8 y deja siete vacíos, el `int` va en el 16, el `char` en el 20 y el `short` en el 22. De mayor a menor son 8, 4, 2, 1 y 1, que suman 16 sin ningún hueco.
+2. 24 millones de bytes entre 64 son 375 000 líneas. Con 16 bytes, 250 000.
+3. Dos. Los que empiezan en el 48 y en el 120 acaban en el 71 y en el 143, y pasan por encima del 64 y del 128. El último empieza en el 168 y acaba justo en el 191. Con 16 bytes no se parte ninguno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="bloques-a-lapiz" titulo="Lo que mueven los bloques" tipo="lapiz">
+
+Cuenta los bytes que se leen y los que se devuelven por partícula al moverlas guardadas en bloques de 16. Repítelo con bloques de 4. ¿A cuál de las tres maneras del principio se parece cada uno?
+
+<Pista>
+
+Una línea se devuelve entera si se ha cambiado un solo byte. ¿Qué hay en cada línea del bloque?
+
+</Pista>
+
+<Solucion>
+
+En los bloques de 16, cada línea es de un solo campo. Se leen las cuatro, 16 bytes por partícula, y se devuelven las de `x` e `y`, 8 bytes. Son 24, como en columnas.
+
+En los de 4, el bloque entero es una línea, con cuatro `x`, cuatro `y` y las ocho velocidades. Al cambiar las posiciones se cambia esa línea y vuelve toda. Son 16 de ida y 16 de vuelta, 32, como en `calientes`.
+
+El error habitual es contar solo lo que se escribe. Las velocidades no cambian, y en los bloques de 4 viajan de vuelta por estar donde están.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-gana-la-struct" titulo="Un trabajo a la medida de la struct" tipo="instrumento">
+
+<Instrumento id="ins-lineas-por-disposicion" escena="libre" />
+
+1. Prueba las cuatro maneras con los cuatro trabajos y apunta las líneas que trae cada combinación.
+2. ¿En qué trabajos traen las partículas enteras menos líneas que las demás?
+3. Inventa un trabajo en el que ganen ellas solas.
+
+<Solucion>
+
+1. Al mover, 32, 8, 8 y 8. Para la `x`, 32, 8, 2 y 2. Con una suelta, 1, 1, 4 y 4. Al pintar, 32, 32, 28 y 28.
+2. En ninguno. Con una suelta empatan con la segunda manera, que tiene los cuatro campos juntos.
+3. Pintar una sola. De la `struct` entera se trae una línea. Con cualquiera de las otras hay que traer la posición de un sitio y lo de pintar de otro. En general, coger elementos sueltos y usarlos casi enteros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribir-los-bloques" titulo="De dieciséis en dieciséis" tipo="codigo">
+
+Copia `mover.cpp` y añade una cuarta manera de guardar, en bloques de 16. Tiene que salir el mismo resumen que en las otras tres.
+
+<Pista>
+
+Haz un bucle por los bloques y, dentro, dos de dieciséis vueltas. Los números al azar tienen que repartirse en el mismo orden que antes, partícula a partícula.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="datos-y-cache/bloques" archivo="bloques.cpp" region="bloques" />
+
+<Codigo ejemplo="datos-y-cache/bloques" archivo="bloques.cpp" region="coger" />
+
+<Salida ejemplo="datos-y-cache/bloques" paso="comprobar" />
+
+Si te sale otro número, mira primero cómo repartes los números al azar. Llenar todas las `x` de un bloque antes que las `y` da partículas distintas. Después, comprueba que compilas con `-ffp-contract=off`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="como-lo-guardarias" titulo="Cuatro programas" tipo="diseno">
+
+Di cómo guardarías los datos y qué te haría cambiar de idea.
+
+1. Un termómetro ha apuntado diez millones de medidas, con la fecha, el sensor, el valor y un comentario. Se pide la media de los valores una y otra vez.
+2. Un juego tiene 200 personajes con 40 campos cada uno. En cada paso se mira a unos pocos, y de esos se usa casi todo.
+3. Unas chispas nacen y mueren sin parar, se mueven todas en cada paso, y la cámara sigue a una hasta que se apaga.
+4. Una hoja de cálculo tiene 65 536 filas y doce columnas de números, y se suma fila a fila.
+
+<Solucion>
+
+1. Una columna por campo. Para la media solo hace falta la del valor, 40 u 80 MB seguidos. Si lo corriente fuera abrir una medida y verla entera, las pondría juntas.
+2. Un array de `struct`. Son pocos y se usan enteros, así que caben en la caché y da igual casi todo. Cambiaría de idea con 200 000, o si un bucle los recorriera todos mirando un solo campo.
+3. Los campos calientes seguidos, en columnas o en una `struct` pequeña, tapando con la última el hueco de cada una que muere. La cámara guarda un handle. Con un índice acabaría siguiendo a otra chispa.
+4. Se suma por filas, así que una fila entera por elemento, 48 o 96 bytes seguidos. Si tienen que ser columnas, no pueden medir 65 536 justos, porque las doce caerían en los mismos conjuntos. Con dieciséis números de más en cada una se reparten.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,23 @@
+{
+  "id": "postel-1981-rfc791-ip",
+  "title": "Internet Protocol",
+  "authors": ["J. Postel"],
+  "year": 1981,
+  "first_year": 1981,
+  "edition": "RFC 791",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["IP", "fragmentación"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc791.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define la cabecera de IPv4, que llevan todos los paquetes del capítulo.",
+  "web_ready_summary": "Cada campo de la cabecera de IPv4, cómo se parte un paquete y cómo se vuelve a juntar."
+}

@@ -1,0 +1,58 @@
+{
+  "id": "prefijos/histograma",
+  "huella": "158a412dc14d6f7154ee05555706fa26044597818f5cec26d366f5c91910f595",
+  "huellas": {
+    "manifiesto": "03d77bc699a044e8350338af6102e4c4e833ecd2100996a4ba6096b196430bb8",
+    "archivos": [
+      {
+        "nombre": "histograma.cu",
+        "huella": "fb4d16933df74b5fa5211a595f4e6f7f85fd1ffc4ebb49e9f76e7bf49e8099c4"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "5f6c85e3de74a71e02c7bcf8e3fabfa580b797e0d468f13f395c36ff0e10048e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:16:39.586Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.18
+  },
+  "pasos": [
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin histograma.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's@^ +/\\*[0-9a-f]+\\*/ +(.*;) .*@\\1@p; s@^.*Function : _Z[0-9]+([a-z_]+)PKh.*@\\1@p' | grep -E '^[a-z]|ATOMS|RED'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de_dos_en_dos\nATOMS.ADD RZ, [R2.X4], R5 ;\nRED.E.ADD.STRONG.GPU [R2.64], R5 ;\nuna_copia_por_bloque\nATOMS.POPC.INC.32 RZ, [R2.X4+URZ] ;\nRED.E.ADD.STRONG.GPU [R2.64], R5 ;\nen_la_global\nRED.E.ADD.STRONG.GPU [R2.64], R7 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "milisegundos                    valores al azar    todos iguales\natomicos en la memoria global             15.20            31.05\nuna copia por bloque                       0.42             0.39\nlo mismo, de dos en dos                    0.42             0.78\nCUB                                        0.33             0.29\n",
+      "errores": ""
+    }
+  ]
+}

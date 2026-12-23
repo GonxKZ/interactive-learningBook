@@ -1,0 +1,53 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/identidad",
+  "huella": "ac976e1f57c00aea8b65c89876516f42dbc07b179f943265b63bcda65127703a",
+  "huellas": {
+    "manifiesto": "55413f5e1de224537adbdd6af4c2f24298f1e497040b9e0a517f77251d431396",
+    "archivos": [
+      {
+        "nombre": "identidad.py",
+        "huella": "6258b017fcbe1534f2bab0d79b006d8abc64eb4336eeb7636f788dbd425b0da5"
+      },
+      {
+        "nombre": "numero.py",
+        "huella": "8fb1a826585b789baf393b5a901d22f2bd35640c9657fbc5033c5127a1afad5e"
+      },
+      {
+        "nombre": "nada.py",
+        "huella": "0a06e3975b0ae1623c99715460c7628f7a37d64287a33e649893aa0b89aff5ef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:50.224Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 identidad.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "p is q: True\np is r: False\np == r: False\nmismos campos: True\n",
+      "errores": ""
+    },
+    {
+      "id": "numero",
+      "orden": "python3 numero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a y b tienen el mismo número: False\nsalen menos de 20 números: True\n",
+      "errores": ""
+    },
+    {
+      "id": "nada",
+      "orden": "python3 nada.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada is nada: True\nnada == nada: False\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "tensor-cores/precision",
+  "huella": "8c59259247d66af9c692e5e1d4808e7a91db51e6c01a861b70ea7ba100993e4b",
+  "huellas": {
+    "manifiesto": "a8aa20492050a914960339b93bf52594c6e0dd058b0d03eecaad2e9b3a4f7b52",
+    "archivos": [
+      {
+        "nombre": "precision.cu",
+        "huella": "d924d9e93b9724aff5f878d6c834c5cb18ac8d5c3b7a3dc1fba5954528fa3440"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:38:05.696Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.66
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 precision.cu -lcublas -lcublasLt -o precision && ./precision > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "con-signo",
+      "orden": "sed -n '2,9p' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números entre -1 y 1                          error, por culpa de\n                         ms  TFLOP/s         todo sumar y nada más\nFP32                   11.7       12      5.6e-06        5.6e-06\nTF32, suma en FP32      6.4       21      1.1e-03        8.4e-05\nBF16, suma en FP32      3.1       44      9.4e-03        3.1e-05\nFP16, suma en FP32      3.2       43      1.1e-03        4.2e-05\nFP16, suma en FP16      1.9       73      2.0e-02        2.0e-02\nFP8, sale en FP16       1.7       83      1.2e-01        1.1e-03\n",
+      "errores": ""
+    },
+    {
+      "id": "positivos",
+      "orden": "sed -n '11,18p' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "números entre 0 y 1                          error, por culpa de\n                         ms  TFLOP/s         todo sumar y nada más\nFP32                   11.4       12      2.7e-06        2.7e-06\nTF32, suma en FP32      6.4       22      6.7e-05        5.4e-05\nBF16, suma en FP32      3.1       45      1.7e-04        3.0e-05\nFP16, suma en FP32      3.2       43      6.2e-05        4.9e-05\nFP16, suma en FP16      1.8       77      9.1e-03        9.1e-03\nFP8, sale en FP16       1.5       89      2.7e-03        1.1e-03\n",
+      "errores": ""
+    }
+  ]
+}

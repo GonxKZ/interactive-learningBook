@@ -1,0 +1,49 @@
+{
+  "id": "enlazador/resuelve",
+  "titulo": "La mitad de un enlazador que empareja nombres",
+  "archivos": [
+    "objetos.py",
+    "resuelve.py",
+    "recuerda.py",
+    "mueve.c",
+    "suelo.c",
+    "choca.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "ciclo",
+      "titulo": "Las dos bibliotecas del ciclo",
+      "orden": "gcc -std=c23 -c mueve.c suelo.c choca.c principal.c\nar rcs libmundo.a mueve.o suelo.o\nar rcs libchoques.a choca.o\npython3 resuelve.py principal.o libmundo.a libchoques.a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "faltan: altura_del_suelo"
+        }
+      }
+    },
+    {
+      "id": "repetida",
+      "titulo": "Con `libmundo.a` dos veces",
+      "orden": "python3 resuelve.py principal.o libmundo.a libchoques.a libmundo.a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entra libmundo.a:suelo.o"
+        }
+      }
+    },
+    {
+      "id": "con-memoria",
+      "titulo": "El que recuerda lo que ha visto",
+      "orden": "python3 recuerda.py libmundo.a libchoques.a principal.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "entra libmundo.a:suelo.o"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

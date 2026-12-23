@@ -1,0 +1,20 @@
+{
+  "id": "sistemas-de-archivos/tramos",
+  "titulo": "El mismo archivo de 8 MiB en ext2 y en ext4",
+  "archivos": ["tramos.sh", "sueltos.sh"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Fabricar los dos discos y mirar el inodo",
+      "orden": "bash tramos.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "EXTENTS:" } }
+    },
+    {
+      "id": "sueltos",
+      "titulo": "Un archivo de cuatro trozos sueltos y otro de diez",
+      "orden": "bash sueltos.sh",
+      "espera": { "clase": "exito", "salida": { "contiene": "(ETB0)" } }
+    }
+  ],
+  "determinista": true
+}

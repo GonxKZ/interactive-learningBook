@@ -1,0 +1,20 @@
+{
+  "id": "arranque-sin-sistema/coma-flotante",
+  "titulo": "Encender la unidad de coma flotante antes de llamar a main",
+  "archivos": ["main.c", "arranque.c", "sin-encender.c", "enlazado.ld", "seguir.py"],
+  "pasos": [
+    {
+      "id": "encendida",
+      "titulo": "Con el permiso puesto, en un Cortex-M4 simulado",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld main.c arranque.c -o programa.elf && cortexm seguir.py programa.elf",
+      "espera": { "clase": "exito", "salida": { "contiene": "area = 2.25" } }
+    },
+    {
+      "id": "apagada",
+      "titulo": "Sin las dos líneas que la encienden",
+      "orden": "clang --target=thumbv7em-none-eabihf -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld main.c sin-encender.c -o apagada.elf && cortexm seguir.py apagada.elf && llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main apagada.elf | tail -n +7",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin haberla encendido" } }
+    }
+  ],
+  "determinista": true
+}

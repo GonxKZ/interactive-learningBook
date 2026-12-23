@@ -1,0 +1,30 @@
+{
+  "id": "historia-de-cpp/sin-copiar",
+  "titulo": "Devolver algo que no se puede copiar ni mover",
+  "archivos": [
+    "cerrojo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "catorce",
+      "titulo": "Con C++14",
+      "orden": "g++ -std=c++14 -Wall -Wextra cerrojo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "diecisiete",
+      "titulo": "Con C++17, en los dos",
+      "orden": "g++ -std=c++17 -Wall -Wextra cerrojo.cpp -o cerrojo && ./cerrojo && clang++ -std=c++17 -Wall -Wextra cerrojo.cpp -o cerrojo && ./cerrojo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cerrada la 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

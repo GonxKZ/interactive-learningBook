@@ -1,0 +1,40 @@
+{
+  "id": "caminos-y-flujos/tiempos",
+  "huella": "e66551f9ab0c1464f96435936a015b4be40a34beaa51521e5ab40006f2e0b3f0",
+  "huellas": {
+    "manifiesto": "7c5140f3a7b2215ee41e3e9f0dd76b74284681fc5e3182947cea3ac068397358",
+    "archivos": [
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "d8996feb60971e2afdde9c7ef39143aacd8a2cc92f9e727719469bacd44cf99b"
+      },
+      {
+        "nombre": "tiempos.cpp",
+        "huella": "ed5db32a467729eb2b846c476191aced89d5710044de0453c8dad194469c1405"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:37:18.593Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 33.46
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tiempos.cpp -o tiempos && ./tiempos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            cerradas  ciclos por cerrada  metidas por cerrada  ciclos en total\nDijkstra     3643071                 422                 1.17         1538 mill.\ncon cota     3643071                 418                 1.17         1521 mill.\nA*           1352908                 533                 1.38          721 mill.\n",
+      "errores": ""
+    }
+  ]
+}

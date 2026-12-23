@@ -182,8 +182,8 @@ function Ejecutable({ estado, sucesos, medio, pieza }: Props) {
   return (
     <Papel cual="ejecutable" rotulo="el ejecutable" medio={medio} pieza={pieza}>
       {[
-        { donde: 'en disco', bytes: disco },
-        { donde: 'en memoria', bytes: memoria },
+        { donde: 'disco', bytes: disco },
+        { donde: 'memoria', bytes: memoria },
       ].map(({ donde, bytes }) => (
         <p key={donde} className="caida__ocupa">
           <span>{donde}</span>

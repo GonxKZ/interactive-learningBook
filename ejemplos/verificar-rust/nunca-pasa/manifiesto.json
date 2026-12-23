@@ -1,0 +1,19 @@
+{
+  "id": "verificar-rust/nunca-pasa",
+  "titulo": "Una rama que no se ejecuta nunca",
+  "archivos": [
+    "nunca.rs"
+  ],
+  "pasos": [
+    {
+      "id": "no-compila",
+      "titulo": "No compila",
+      "orden": "rustc --edition 2024 nunca.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0308]"
+      }
+    }
+  ],
+  "determinista": true
+}

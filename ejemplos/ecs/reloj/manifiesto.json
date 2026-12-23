@@ -1,0 +1,14 @@
+{
+  "id": "ecs/reloj",
+  "titulo": "Recorrer y cambiar, con el reloj",
+  "archivos": ["componentes.hpp", "almacenes.hpp", "tablas.hpp", "reloj.cpp"],
+  "pasos": [
+    {
+      "id": "cruce",
+      "titulo": "Lo que tarda cada uno y cuándo se cruzan",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reloj.cpp -o reloj && ./reloj",
+      "espera": { "clase": "exito", "salida": { "contiene": "1000000" } }
+    }
+  ],
+  "determinista": false
+}

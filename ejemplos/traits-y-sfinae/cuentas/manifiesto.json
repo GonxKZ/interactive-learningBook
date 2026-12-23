@@ -1,0 +1,78 @@
+{
+  "id": "traits-y-sfinae/cuentas",
+  "titulo": "El compilador hace la cuenta",
+  "determinista": true,
+  "archivos": [
+    "factorial.cpp",
+    "potencia.cpp",
+    "corriente.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "factorial",
+      "titulo": "El factorial de 10, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra factorial.cpp -o factorial && ./factorial",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3628800 3628800"
+        }
+      }
+    },
+    {
+      "id": "factorial-clang",
+      "titulo": "El factorial de 10, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra factorial.cpp -o factorial && ./factorial",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3628800 3628800"
+        }
+      }
+    },
+    {
+      "id": "potencia",
+      "titulo": "Las multiplicaciones que quedan, con GCC",
+      "orden": "g++ -std=c++23 -O2 -S potencia.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/ret/p' | grep mulsd",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulsd"
+        }
+      }
+    },
+    {
+      "id": "potencia-clang",
+      "titulo": "Las multiplicaciones que quedan, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -S potencia.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/ret/p' | grep mulsd",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulsd"
+        }
+      }
+    },
+    {
+      "id": "corriente",
+      "titulo": "Con una función corriente, y GCC",
+      "orden": "g++ -std=c++23 -O2 -S corriente.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/^.LFE/p' | grep -E 'mulsd|call|jmp'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
+    },
+    {
+      "id": "corriente-clang",
+      "titulo": "Con una función corriente, y Clang",
+      "orden": "clang++ -std=c++23 -O2 -S corriente.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/^.Lfunc_end/p' | grep -E 'mulsd|call|jmp'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp"
+        }
+      }
+    }
+  ]
+}

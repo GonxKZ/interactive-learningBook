@@ -1,0 +1,479 @@
+Hay que anunciar quién juega la próxima partida. `siguiente` va dando los nombres de una lista, primero Ada y después Blas, y una línea los junta con una «y» en medio:
+
+<Codigo ejemplo="orden-de-evaluacion/turno" archivo="turno.cpp" resalta="6,10" />
+
+<Predice id="quien-juega" pregunta="El mismo archivo se compila con GCC y con Clang. ¿Qué escribe cada uno?">
+  <Opcion>Los dos, «Juegan Ada y Blas»</Opcion>
+  <Opcion>Los dos, «Juegan Blas y Ada»</Opcion>
+  <Opcion correcta>Uno escribe «Ada y Blas» y el otro, «Blas y Ada»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="orden-de-evaluacion/turno" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Los dos compiladores están bien, y ninguno ha avisado de nada. El fallo es de la línea 10, que da por hecho un orden que nadie ha prometido. La suma se lee de izquierda a derecha, y es natural pensar que también se hace así.
+
+## El árbol no dice quién va primero
+
+<Desarrolla tema="arbol-y-orden" />
+
+En `a() + b() * c()` se multiplica antes de sumar. Lo decide la <T id="precedencia">precedencia</T>, que es una manera de ahorrarse los paréntesis de `a() + (b() * c())`. Lo que sale de ella es un árbol, con la suma en la raíz y el producto colgando a su derecha.
+
+Es fácil sacar de ahí más de lo que hay. Que el producto se haga antes que la suma no dice cuándo se llama a `a`. Esta clase tiene su suma y su producto, y las tres funciones avisan al empezar:
+
+<Codigo ejemplo="orden-de-evaluacion/arbol" archivo="numeros.cpp" resalta="8-10,13" />
+
+<Salida ejemplo="orden-de-evaluacion/arbol" paso="numeros" />
+
+GCC ha empezado por `c`. La cuenta sale bien en los dos, porque el árbol es el mismo y cada operación ha esperado a sus dos operandos. El orden en que se preparan esos operandos es otra cosa, y casi siempre está sin decidir <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 10" />.
+
+Con enteros, los mismos dos compiladores coinciden:
+
+<Salida ejemplo="orden-de-evaluacion/arbol" paso="enteros" />
+
+Es la peor situación posible para quien lo quiera aprender probando. Se escribe un ejemplo con `int`, sale de izquierda a derecha en todas partes, y la conclusión parece segura hasta que aparece un `std::string`. La norma admite los seis órdenes en los dos casos.
+
+<Lamina id="lam-arbol-frente-a-orden" recorrido="los-dos-compiladores" />
+
+## La tabla que la norma no trae
+
+<Desarrolla tema="tabla-de-precedencia" />
+
+En los libros hay una tabla de precedencia. La norma no la trae, y una nota dice que se puede deducir de la sintaxis <F id="07-spec-2026-eel-expr" en="[expr.pre], nota 32" />. Cada nivel es una regla de la gramática que está hecha con las del nivel anterior. Una suma se define como una suma, un `+` y un producto, así que dentro de una suma cabe un producto sin paréntesis y al revés no (<C id="gramaticas">Leer cualquier gramática</C>). Puestos en fila, de los que más se agarran a los que menos:
+
+| Nivel | Operadores | Agrupa por |
+|---|---|---|
+| 1 | `a()`, `a[]`, `a.b`, `a->b`, `a++`, `a--` | la izquierda |
+| 2 | `++a`, `--a`, `-a`, `!a`, `~a`, `*a`, `&a`, `sizeof`, `new`, `(T)a` | la derecha |
+| 3 | `a.*b`, `a->*b` | la izquierda |
+| 4 | `*`, `/`, `%` | la izquierda |
+| 5 | `+`, `-` | la izquierda |
+| 6 | `<<`, `>>` | la izquierda |
+| 7 | `<=>` | la izquierda |
+| 8 | `<`, `<=`, `>`, `>=` | la izquierda |
+| 9 | `==`, `!=` | la izquierda |
+| 10 a 12 | `&`, después `^`, después `\|` | la izquierda |
+| 13 y 14 | `&&`, después `\|\|` | la izquierda |
+| 15 | `?:`, `=`, `+=` y las demás asignaciones | la derecha |
+| 16 | `,` | la izquierda |
+
+El lado por el que se agrupa decide entre iguales. `10 - 4 - 3` es 3 porque se agrupa por la izquierda, y `a = b = 5` funciona porque se agrupa por la derecha.
+
+No hace falta saberse la tabla. Basta con haber visto las cinco líneas en las que más gente se equivoca:
+
+<Codigo ejemplo="orden-de-evaluacion/trampas" archivo="trampas.cpp" resalta="10-13,16" />
+
+<Salida ejemplo="orden-de-evaluacion/trampas" paso="ejecutar" />
+
+- `x & 1 == 0` quiere saber si 2 es par y contesta 0. Se compara antes, `1 == 0`, y después se hace `x & 0`. Es una herencia de B que Ritchie lamentó (<C id="de-cpl-a-c">De CPL a C</C>).
+- `1 << 1 + x` es `1 << 3`.
+- `0 < nota < 10` compara 0 con 50, sale `true`, y pregunta si `true` es menor que 10. Es verdad con cualquier nota.
+- `std::cout << vivo ? … : …` manda `vivo` a la pantalla, y con el flujo que devuelve elige uno de los dos textos y lo tira. Por eso se ve un 0.
+- `vivo ? vidas : puntos = 7` solo guarda el 7 si `vivo` es falso, porque lo que va detrás de los dos puntos es la asignación entera.
+
+La última es distinta en C. Allí se agrupa como `(vivo ? vidas : puntos) = 7`, y no compila:
+
+<Salida ejemplo="orden-de-evaluacion/trampas" paso="en-c" />
+
+Con `-Wall`, los dos compiladores avisan de las otras cuatro y no dicen nada de esa. Los paréntesis no cuestan nada, y quien los pone le quita trabajo al que lee.
+
+Otros lenguajes han aprendido de esta lista. En Rust, `&` se agarra con más fuerza que `==`, y dos comparaciones seguidas sin paréntesis no compilan <F id="10-2026-the-rust-reference-print" en="[expr.precedence]" />.
+
+## Dar un valor y cambiar algo
+
+<Desarrolla tema="valor-y-efecto" />
+
+Si `a`, `b` y `c` solo calcularan un número, daría igual a cuál se llama primero. El orden importa cuando evaluar algo cambia algo más. Por eso la norma separa dos partes en cada evaluación <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 7" />:
+
+- el <Define id="calculo-de-valor">cálculo de valor</Define>, que averigua cuánto vale;
+- los <Define id="efecto-secundario">efectos secundarios</Define>, que son los cambios, como modificar un objeto, escribir en un archivo, usar algo `volatile` o llamar a una función que haga algo de esto.
+
+`puntos + 1` solo tiene lo primero. `puntos++` tiene las dos cosas, da el valor de antes y suma 1. Y una llamada puede esconder un efecto que en la línea no se ve:
+
+<Codigo ejemplo="orden-de-evaluacion/puntos" archivo="puntos.cpp" resalta="6,11" />
+
+<Predice id="puntos-y-premio" pregunta="`puntos` empieza en 1 y `premio` lo cambia a 10 antes de devolver 100. ¿Qué escribe?">
+  <Opcion>101 en los dos compiladores</Opcion>
+  <Opcion>110 en los dos compiladores</Opcion>
+  <Opcion correcta>110 con uno y 101 con el otro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="orden-de-evaluacion/puntos" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Clang lee `puntos` y después llama. GCC llama y después lee. Tampoco aquí avisa ninguno, ni cambia nada con `-O2`. Un error así puede vivir años en un programa que siempre se ha compilado con el mismo compilador, y aparecer el día que se prueba con otro.
+
+## Antes, después o sin decidir
+
+<Desarrolla tema="secuenciado-antes" />
+
+La norma lo explica con una relación entre dos evaluaciones del mismo hilo. Si A está <Define id="secuenciado-antes">secuenciada antes</Define> que B, todo lo de A ha terminado cuando empieza B, su valor y sus efectos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 8" />. Entre dos trozos cualesquiera de un programa puede pasar una de estas tres cosas:
+
+| Entre A y B | Lo que se sabe | Un ejemplo |
+|---|---|---|
+| Secuenciadas | Cuál va antes | Dos sentencias seguidas, o los dos lados de `i = 7, i++` |
+| Indeterminadamente secuenciadas | Que una va entera antes que la otra, y no cuál | `puntos` y la llamada a `premio()` en `puntos + premio()` |
+| Sin secuenciar | Nada. Se pueden hasta mezclar | `++i` y `++i` en `++i + ++i` |
+
+Lo que manda por defecto es lo último. Salvo que una regla diga otra cosa, los operandos de un operador están <Define id="evaluacion-sin-secuenciar">sin secuenciar</Define> entre ellos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 10" />. Las llamadas a funciones se libran de lo peor, porque hay una regla que las protege. Mientras se ejecuta una función no se cuela dentro nada de lo que hay fuera <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 11" />.
+
+La diferencia entre la segunda fila y la tercera es la más importante de la tabla. En `puntos + premio()` hay dos respuestas posibles, 101 y 110, y el programa da una de las dos. Con la tercera no hay lista de respuestas.
+
+### Donde todo queda terminado
+
+Una expresión que no es parte de otra se llama *expresión completa*. Lo son la de una sentencia que acaba en punto y coma, la condición de un `if` o de un `while` y el valor inicial de una variable. Todo lo que hace una expresión completa, valores y efectos, está secuenciado antes que la siguiente <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párrs. 5 y 9" />. Es también cuando se destruyen los objetos sin nombre que ha creado por el camino.
+
+Esa es la regla con la que se escribe casi todo el código sin pensar en nada de esto. `i++;` en una línea y `v[i] = 3;` en la de abajo no tienen misterio en ninguna edición. Los problemas aparecen al meter las dos en la misma.
+
+## Dos cambios que se pisan
+
+<Desarrolla tema="efectos-sin-orden" />
+
+Si dos evaluaciones sin secuenciar tocan el mismo objeto y al menos una lo cambia, el <T id="comportamiento-indefinido">comportamiento es indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.1, párr. 10" />.
+
+<Codigo ejemplo="orden-de-evaluacion/sin-orden" archivo="mas.cpp" resalta="5" />
+
+<Predice id="mas-mas-i" pregunta="`i` vale 1 y se incrementa dos veces. Si se hace por partes, 2 más 3 son 5. ¿Qué sale?">
+  <Opcion>5 en los dos</Opcion>
+  <Opcion>6 en los dos</Opcion>
+  <Opcion correcta>5 en uno y 6 en el otro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="orden-de-evaluacion/sin-orden" paso="mas" />
+
+  </Respuesta>
+</Predice>
+
+GCC hace los dos incrementos y después suma `i` consigo misma, 3 y 3. No hay ningún orden de izquierda a derecha ni de derecha a izquierda en el que salga un 6, y por eso esta fila de la tabla no se puede explicar diciendo «una va antes que la otra». Las dos se han mezclado.
+
+Ni siquiera el mismo compilador contesta siempre igual. Aquí la misma función se calcula una vez al compilar y otra al ejecutar:
+
+<Codigo ejemplo="orden-de-evaluacion/sin-orden" archivo="constante.cpp" resalta="5,9,10" />
+
+<Salida ejemplo="orden-de-evaluacion/sin-orden" paso="constante" />
+
+La norma dice que una cuenta con comportamiento indefinido no vale como constante <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.8" />, y el intérprete que lleva dentro el compilador debería rechazarla. <Epi c="observacion">GCC 15.2 no se da cuenta. Clang 21 avisa y también la acepta.</Epi>
+
+### La línea que dejó de estar mal
+
+`i = i++ + 1` ha sido durante años el ejemplo de comportamiento indefinido en todos los cursos. Hay dos cambios de `i`, el del `++` y el del `=`, y hasta C++14 no había nada que los ordenara <F id="07-spec-2014-wg21-cpp14-n4296" en="§1.9, párr. 15" />.
+
+<Diseccion id="dis-i-mas-mas" />
+
+C++17 decidió que el lado derecho de una asignación acaba antes de que empiece el izquierdo, y con eso los dos cambios quedaron ordenados. El ejemplo de la norma pasó de decir que el comportamiento es indefinido a decir que `i` se incrementa <F id="07-spec-2017-wg21-cpp17-n4659" en="§4.6, párr. 17" />. La línea de al lado, `i = i++ + i`, sigue mal en todas las ediciones, porque la segunda `i` se lee dentro del lado derecho sin ningún orden con el `++`.
+
+En C no ha cambiado nada, y las dos son indefinidas <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 2, y §6.5.17.1, párr. 3" />.
+
+Los avisos no siguen del todo a la norma. Esto es cuántos da cada compilador con `-Wall`, siendo `uno.cpp` la línea que se arregló y `dos.cpp` la que no:
+
+<Salida ejemplo="orden-de-evaluacion/sin-orden" paso="avisos" />
+
+Clang ha aprendido la regla nueva y GCC sigue avisando de la primera en C++17. Es un aviso de más y se puede perdonar. Una variable que se cambia dos veces en la misma línea es difícil de leer en cualquier edición.
+
+## Lo que se decidió en C++17
+
+<Desarrolla tema="reglas-de-cpp17" />
+
+El cambio lo pidieron Gabriel Dos Reis, Herb Sutter y Jonathan Caves, con un argumento incómodo. Este código estaba publicado en *The C++ Programming Language*, el libro del autor del lenguaje, y lo habían revisado expertos de todo el mundo. Años después, una herramienta descubrió que dependía de un orden que nadie garantizaba <F id="07-paper-2016-sutter-p0145r3-eval-order" en="p. 2" />:
+
+<Codigo ejemplo="orden-de-evaluacion/frase" archivo="frase.cpp" resalta="7-9" />
+
+<Salida ejemplo="orden-de-evaluacion/frase" paso="ejecutar" />
+
+El problema son los `find`. Están escritos después del primer `replace`, y hasta C++17 se podían ejecutar antes, cuando la frase aún tenía cuatro letras más. Escribiendo a mano ese orden se ve lo que habría salido:
+
+<Codigo ejemplo="orden-de-evaluacion/frase" archivo="pasos.cpp" resalta="7-9" />
+
+<Salida ejemplo="orden-de-evaluacion/frase" paso="pasos" />
+
+La propuesta podía haber pedido un orden fijo para todo. Pidió solo el que da apoyo a las cosas que la gente ya escribía contando con él <F id="07-paper-2016-sutter-p0145r3-eval-order" en="pp. 3 y 4" />:
+
+| Expresión | Desde C++17 |
+|---|---|
+| `a(b1, b2)`, `a.f(b)`, `a->f(b)` | `a` antes que los argumentos |
+| `a[b]` | `a` antes que `b` |
+| `a << b`, `a >> b` | `a` antes que `b` |
+| `a = b`, `a += b` y las demás | `b` antes que `a` |
+
+Las mismas reglas valen cuando el operador es una función escrita por alguien, siempre que se use con su signo <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.3, párr. 2" />. La suma no está en la tabla, y por eso Ada y Blas salen al revés.
+
+La asignación va al contrario que todo lo demás, y es la que resuelve la duda con la que empieza la propuesta. Un mapa crea la casilla que se le pide si no existe:
+
+<Codigo ejemplo="orden-de-evaluacion/mapa" archivo="mapa.cpp" resalta="6" />
+
+<Salida ejemplo="orden-de-evaluacion/mapa" paso="ejecutar" />
+
+El tamaño se mira cuando el mapa aún está vacío, y se guarda un 0. Con el orden contrario se habría creado la casilla antes de contar, y habría un 1.
+
+## Los argumentos se quedaron fuera
+
+<Desarrolla tema="argumentos-de-funcion" />
+
+La propuesta original quería ordenar también los argumentos. Sus autores cambiaron un compilador para hacerlo, compilaron con él el núcleo de Windows y lo arrancaron. De veintiséis pruebas con programas reales falló una, y en las de rendimiento unos programas iban más lentos y otros más deprisa, entre un 4 % menos y un 4 % más <F id="07-paper-2016-sutter-p0145r3-eval-order" en="pp. 6 y 7" />. Aun así, lo que se aprobó fue la versión más prudente. Cada argumento se evalúa entero antes de empezar otro, y no se dice cuál va antes <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7" />.
+
+En este reparto, `coger` da la carta de arriba de un mazo numerado:
+
+<Codigo ejemplo="orden-de-evaluacion/repartir" archivo="repartir.cpp" resalta="4,13,14" />
+
+<Salida ejemplo="orden-de-evaluacion/repartir" paso="ejecutar" />
+
+Con GCC, Ada se lleva la segunda carta. Es que GCC empieza por el último argumento, y se ve en las instrucciones:
+
+<RayosX id="rx-argumentos-en-otro-orden" />
+
+La segunda mano ha salido igual en los dos. Entre llaves el orden está fijado, de izquierda a derecha, aunque lo que se esté llamando sea un constructor <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 4" />. Es una diferencia más entre los paréntesis y las llaves que no se ve en ningún sitio (<C id="inicializacion">Declarar, inicializar, asignar, llamar</C>).
+
+Que cada argumento vaya entero también cambia lo que se puede escribir. Este pasa la misma variable, incrementada, en los dos:
+
+<Codigo ejemplo="orden-de-evaluacion/incrementos" archivo="incrementos.cpp" resalta="7" />
+
+<Salida ejemplo="orden-de-evaluacion/incrementos" paso="ejecutar" />
+
+Hasta C++14 era tan indefinido como la suma de antes. Desde C++17 hay dos respuestas posibles, «2 3» si va primero el de la izquierda y «3 2» si va primero el de la derecha. «3 3» no es ninguna de las dos. Para que salga hay que hacer los dos incrementos y copiar `i` después, es decir, mezclar dos argumentos, que es lo que la regla prohíbe.
+
+<Epi c="observacion">GCC 15.2 lo hace, con `-std=c++14` y con `-std=c++23`.</Epi> Si la misma llamada se calcula al compilar, contesta 2 y 3, así que ni él está de acuerdo consigo mismo:
+
+<Codigo ejemplo="orden-de-evaluacion/incrementos" archivo="constante.cpp" resalta="8,12,13" />
+
+<Salida ejemplo="orden-de-evaluacion/incrementos" paso="constante" />
+
+Que algo esté escrito en la norma no asegura que el compilador lo cumpla. Dos `++` de la misma variable en la misma llamada siguen siendo una mala idea en cualquier edición.
+
+Mezclar los argumentos tenía otro peligro. Hasta C++14 estaba permitido <F id="07-spec-2014-wg21-cpp14-n4296" en="§5.2.2, párr. 8" />, y en `f(std::unique_ptr<A>(new A), g())` cabía hacer el `new`, después `g()` y solo al final dárselo a su dueño. Si `g` lanzaba una excepción, el objeto se quedaba sin nadie que lo liberara. Las guías siguen aconsejando no pedir dos recursos en la misma sentencia <F id="07-guide-2026-isocpp-core-guidelines" en="R.13" />.
+
+<Instrumento id="ins-ordenes-posibles" />
+
+### Los que lo han fijado
+
+En Java, los operandos y los argumentos se evalúan de izquierda a derecha, y lo dice la especificación <F id="09-2026-jls27" en="§15.7" />. En Python y en Rust también, y la línea de los nombres da en los tres lo que todo el mundo espera:
+
+<Salida ejemplo="orden-de-evaluacion/otros" paso="java" />
+
+<Salida ejemplo="orden-de-evaluacion/otros" paso="python" />
+
+<Salida ejemplo="orden-de-evaluacion/otros" paso="rust" />
+
+La especificación de Java añade un consejo en la frase siguiente. Recomienda que el código no dependa de ese orden, y dice que se lee mejor cuando cada expresión tiene como mucho un efecto. Rust pone un aviso parecido para las asignaciones compuestas <F id="10-2026-the-rust-reference-print" en="[expr.compound-assign]" />. Que esté definido y que se entienda son dos cosas distintas.
+
+## Los operadores que sí esperan
+
+<Desarrolla tema="operadores-que-ordenan" />
+
+Hay cuatro que siempre han fijado el orden:
+
+- `a && b` y `a || b` evalúan `a`, y solo evalúan `b` si hace falta para saber el resultado <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.14 y §7.6.15" />;
+- `a ? b : c` evalúa `a` y después una sola de las otras dos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.16, párr. 1" />;
+- `a, b` evalúa `a`, tira su valor y evalúa `b` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.20, párr. 1" />.
+
+De los dos primeros depende una línea que se escribe a todas horas, `if (p != nullptr && *p > 0)`. Si el puntero es nulo, lo de la derecha no llega a ejecutarse. Con `&` se ejecutaría siempre.
+
+Una clase puede dar su propio significado a `&&`, y entonces se pierde la mitad:
+
+<Codigo ejemplo="orden-de-evaluacion/corto" archivo="corto.cpp" resalta="5,19,21" />
+
+<Salida ejemplo="orden-de-evaluacion/corto" paso="ejecutar" />
+
+En la segunda línea se ha mirado la puerta sin tener la llave. Un operador sobrecargado es una función, y una función necesita sus dos argumentos antes de empezar. Desde C++17 conserva el orden, primero la izquierda, y antes ni eso. Quien lea `a && b` va a contar con que la derecha se salte, y es un buen motivo para no sobrecargarlo.
+
+La coma que separa los argumentos de una función no es este operador. En `f(a(), b())` no hay ninguno, solo una lista.
+
+## `*p++`, despacio
+
+<Desarrolla tema="p-mas-mas" />
+
+Con un puntero y un `++` se pueden escribir cuatro cosas que se parecen mucho. Se resuelven con las dos primeras filas de la tabla. Lo que va detrás del nombre se agarra antes que lo que va delante, y lo que va delante se aplica de dentro hacia fuera.
+
+<Diseccion id="dis-p-mas-mas" />
+
+| Se escribe | Se agrupa | Da | Cambia |
+|---|---|---|---|
+| `*p++` | `*(p++)` | El entero en el que estaba `p` | El puntero |
+| `(*p)++` | `(*p)++` | El entero antes de sumar | El entero |
+| `++*p` | `++(*p)` | El entero ya sumado | El entero |
+| `*++p` | `*(++p)` | El entero siguiente | El puntero |
+
+Con un array de tres notas, una detrás de otra:
+
+<Codigo ejemplo="orden-de-evaluacion/punteros" archivo="punteros.cpp" resalta="7,9,11,13" />
+
+<Salida ejemplo="orden-de-evaluacion/punteros" paso="ejecutar" />
+
+Cada línea escribe lo que ha dado la expresión, cómo ha quedado el array y en qué casilla está `p`. La primera es la forma de recorrer una cadena que se ve en cualquier programa de C, `while (*destino++ = *origen++);`. Funciona porque son dos objetos diferentes. En `*p++ = *p` habría un cambio y una lectura del mismo puntero, y hasta C++17 ningún orden entre los dos.
+
+## Una línea de `cout`
+
+<Desarrolla tema="flujos" />
+
+En `std::cout << a << b` no hay ninguna orden especial de escribir. `<<` es el operador de desplazar bits, que la biblioteca ha sobrecargado para los flujos, y como agrupa por la izquierda la línea es una cadena de llamadas. Cada una devuelve el flujo, para que la siguiente pueda seguir.
+
+<Diseccion id="dis-cout-encadenado" />
+
+<Codigo ejemplo="orden-de-evaluacion/flujo" archivo="flujo.cpp" resalta="9,10" />
+
+<Salida ejemplo="orden-de-evaluacion/flujo" paso="ejecutar" />
+
+Hasta C++14, la línea 9 podía escribir «2 1». El orden de las llamadas a `operator<<` estaba claro, porque cada una necesita lo que devuelve la anterior, y el de las llamadas a `siguiente` no. La fila de `<<` de la tabla lo arregló.
+
+La regla va con el signo. Si se escribe la llamada con todas sus letras, `operator<<(x, y)`, son dos argumentos corrientes y no hay orden entre ellos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.3, párr. 7, ejemplo 4" />. `std::print` también es una función corriente. `std::println("{} {}", siguiente(), siguiente())` tiene el problema de las cartas, y al cambiar un programa de `cout` a `print` hay que mirarlo.
+
+## Cómo mirar una línea que no conoces
+
+Con todo lo anterior se puede leer cualquier expresión haciéndole tres preguntas, siempre en este orden. Prueba con esta, en la que `leer` recibe un número y devuelve otro:
+
+```cpp
+tabla[i] = leer(i++) + *p;
+```
+
+La primera es qué se opera con qué, y la contesta la tabla de precedencia. Es una asignación. A la derecha hay una suma, entre una llamada y lo que haya en `*p`, y el argumento de la llamada es `i++`.
+
+La segunda es qué cambia. Hay dos efectos seguros, el `++` sobre `i` y el `=` sobre una casilla de `tabla`, y los que tenga `leer` por dentro, que no se ven.
+
+La tercera es si algo de lo que cambia lo lee o lo cambia otra parte, y si hay una regla que las ordene. `i` se lee también en `tabla[i]`. Desde C++17 el lado derecho va antes, así que se guarda en la casilla de después del incremento, y casi seguro que quien la escribió quería la otra. Hasta C++14 era indefinido. Quedan `leer(i++)` y `*p`, que no tienen orden entre ellos. Si `p` apunta a `i`, o a algo que `leer` cambie, hay un problema, y para saberlo hay que mirar fuera de la línea.
+
+Cuando la tercera pregunta obliga a salir de la línea para contestarla, es más barato partirla en dos.
+
+## Lo que el compilador puede mover
+
+<Desarrolla tema="como-si" />
+
+En esta función las dos sentencias están secuenciadas. `vidas` se escribe antes que `puntos`, y no hay ninguna duda:
+
+<Codigo ejemplo="orden-de-evaluacion/como-si" archivo="perder.cpp" resalta="5,6" />
+
+<Salida ejemplo="orden-de-evaluacion/como-si" paso="gcc" />
+
+GCC ha guardado `puntos` primero. Puede hacerlo porque el resultado es el mismo que si lo hubiera hecho en orden, y a esto se le llama la regla «como si» <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.2, nota 6" />. Un compilador puede saltarse cualquier requisito de la norma mientras no se pueda notar, y lo que se puede notar es poco, lo que el programa lee y escribe fuera, los accesos a lo que sea `volatile` y con qué termina.
+
+Así que la secuenciación no obliga a que las instrucciones salgan en ese orden. Dice qué resultado tiene que parecer que ha salido. Cuando dos cosas están ordenadas, el compilador tiene que respetar lo que se vería desde el mismo hilo. Cuando no lo están, puede elegir lo que se ve.
+
+## Desde otro hilo se nota
+
+<Desarrolla tema="un-hilo-y-varios" />
+
+Si otro hilo mira las dos variables mientras `perder` se ejecuta, puede encontrarse `puntos` a cero y `vidas` sin cambiar todavía. Ha visto un orden que en el código no está. La regla «como si» solo promete que no se note desde dentro, y todo lo de este capítulo habla de un hilo.
+
+Para que un hilo pueda contar con el orden de otro hace falta otra relación, que se llama *ocurre antes* y se construye con cerrojos y con variables atómicas. Si dos hilos tocan la misma variable, uno de ellos la cambia y no hay nada de eso entre los dos, el programa tiene una carrera y vuelve a ser indefinido, por una regla que se parece mucho a la de `++i + ++i`. Está en <C id="ocurre-antes">El modelo de memoria I: ocurre antes</C>.
+
+## Ejercicios
+
+<Ejercicio id="guardar-en-la-casilla" titulo="Un índice que se mueve al guardar" tipo="lapiz">
+
+`v` tiene tres sietes e `i` vale 0. ¿Qué queda en `v` después de `v[i] = i++;` en C++17? ¿Y en C++14? Di qué regla lo decide.
+
+<Pista>
+
+Busca la fila de la asignación en la tabla de C++17, y recuerda que `v[i]` también tiene que leer `i`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="orden-de-evaluacion/ejercicios" paso="indice" />
+
+El lado derecho va antes, con su valor y su efecto. Da un 0 y deja `i` en 1. Después se evalúa `v[i]`, que ya es `v[1]`, y ahí se guarda el 0. Es el §7.6.19, párr. 1, de la norma de C++23, donde pone que el operando derecho está secuenciado antes que el izquierdo.
+
+En C++14 no hay respuesta. `v[i]` lee `i` y `i++` la cambia, sin orden entre las dos, y el comportamiento es indefinido. La propuesta de 2016 lo ponía en su primera página como ejemplo.
+
+Que en C++17 tenga un resultado no quiere decir que haya que escribirlo. Casi todo el que lo lee espera que se guarde en `v[0]`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-ordenes" titulo="Cuántos órdenes caben" tipo="lapiz">
+
+`di` escribe la letra que recibe y devuelve un `Paso`, una clase con su suma y su producto. ¿Cuántas salidas distintas permite la norma para `di('a') * di('b') + di('c') * di('d')`? ¿Y si se cambia el `+` por `<<`, suponiendo que la clase lo tenga?
+
+<Pista>
+
+Con el `+` ninguna llamada tiene que ir antes que otra. Con el `<<` hay dos que van antes que las otras dos.
+
+</Pista>
+
+<Solucion>
+
+Con `+` son cuatro llamadas sin orden entre ellas, y cuatro cosas se ponen en fila de 4 · 3 · 2 · 1 = 24 maneras. Vale incluso «a c b d», que parte los dos productos. Los compiladores usan dos de las veinticuatro:
+
+<Salida ejemplo="orden-de-evaluacion/ejercicios" paso="cuatro" />
+
+Con `<<` el operando izquierdo entero va antes que el derecho. `a` y `b` van delante, en dos órdenes posibles, y `c` y `d` detrás, en otros dos. Quedan 2 · 2 = 4.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arreglar-el-turno" titulo="Que Ada vaya siempre delante" tipo="codigo">
+
+Arregla la línea de `turno` para que diga «Juegan Ada y Blas» con cualquier compilador y en cualquier edición.
+
+<Pista>
+
+Dos sentencias seguidas están siempre en orden.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="orden-de-evaluacion/ejercicios" archivo="turno.cpp" resalta="10-12" />
+
+<Salida ejemplo="orden-de-evaluacion/ejercicios" paso="turno" />
+
+Cada llamada tiene su línea y su nombre. Al final de una sentencia todo lo que ha hecho está terminado, y es la única regla de orden que no hay que recordar.
+
+También valdría `std::cout << siguiente() << " y " << siguiente()`, desde C++17. Con la versión larga nadie tiene que saber desde cuándo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-dos-resultados" titulo="Una expresión con dos resultados" tipo="instrumento">
+
+En el instrumento, escribe una expresión con dos llamadas y busca una en la que GCC y Clang den lo mismo aunque la norma admita dos órdenes. Después cámbiala lo menos posible para que den distinto. ¿Qué pasa si las llamadas van en los dos lados de un `<<`?
+
+<Instrumento id="ins-ordenes-posibles" />
+
+<Pista>
+
+El tipo de los operandos cuenta. Prueba con enteros y con una clase.
+
+</Pista>
+
+<Solucion>
+
+`a() + b()` con enteros da «a b» en los dos. Con una clase que tenga su `operator+`, GCC da «b a». También cambia si se convierte en una llamada, `f(a(), b())`.
+
+En los dos lados de un `<<` solo hay un orden admitido, el de la izquierda primero, y los dos compiladores lo siguen.
+
+Que los dos compiladores coincidan no demuestra que el orden esté garantizado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="reglas-para-un-lenguaje" titulo="Fijarlo todo o dejarlo abierto" tipo="diseno">
+
+Java y Python evalúan siempre de izquierda a derecha. C y C++ lo dejan sin decidir en casi todos los operadores. Estás diseñando un lenguaje para escribir juegos. Decide qué harías y da dos argumentos a favor y dos en contra. Ten en cuenta a quien escribe el compilador, a quien depura y a quien pasa un programa de una máquina a otra.
+
+<Pista>
+
+El experimento con el núcleo de Windows del capítulo da un número sobre lo que cuesta.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende es fijar el orden de izquierda a derecha en todo, incluidas las asignaciones y los argumentos.
+
+A favor, el mismo programa hace lo mismo en todas partes, y un error se puede repetir en otra máquina. También se puede explicar en una línea, mientras que la tabla de C++17 necesita media página y nadie se la sabe entera.
+
+En contra, el compilador pierde libertad. Si calcular primero el operando derecho ahorra un registro, solo podrá hacerlo cuando demuestre que no se nota. El experimento de Microsoft midió entre un 4 % menos y un 4 % más, sin haber adaptado el optimizador, así que el coste existe y es pequeño. El segundo argumento es que un orden fijo anima a escribir líneas que dependen de él, difíciles de leer aunque estén bien definidas.
+
+Quien prefiera dejarlo abierto tendría que obligar al compilador a avisar cuando el orden cambia el resultado. En `puntos + premio()` ninguno de los de ahora lo hace.
+
+</Solucion>
+
+</Ejercicio>

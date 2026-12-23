@@ -1,8 +1,8 @@
 {
   "id": "prestamos/rechaza",
-  "huella": "26332a6b3ef795fd48e150715decf7721f18424b76fb4f64f709ace8cc7130c8",
+  "huella": "7d8e5d90ca68c2275b0a80df7c251bcad9bfdc267b619440a35f8f9e359a942e",
   "huellas": {
-    "manifiesto": "4e2866de5f60b5dfc5a4431e92b8288fb09a7f74da15838ea8f25fff812b8719",
+    "manifiesto": "8e88b604301f688fba373581045dbca077576572c323513afa48cfd17fb2c6fd",
     "archivos": [
       {
         "nombre": "buscar.rs",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:34:44.710Z",
+  "ejecutado": "2026-12-23T05:45:41.479Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -39,7 +39,7 @@
     },
     {
       "id": "polonius",
-      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius buscar.rs && ./buscar",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next buscar.rs && ./buscar",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "10\n",

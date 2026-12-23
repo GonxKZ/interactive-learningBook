@@ -29,7 +29,7 @@
     {
       "id": "polonius",
       "titulo": "El mismo, con Polonius",
-      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius buscar.rs && ./buscar",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next buscar.rs && ./buscar",
       "espera": {
         "clase": "exito",
         "salida": {

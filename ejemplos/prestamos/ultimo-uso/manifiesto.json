@@ -4,7 +4,8 @@
   "archivos": [
     "ultimo.rs",
     "rama.rs",
-    "con-drop.rs"
+    "con-drop.rs",
+    "reasignar.rs"
   ],
   "pasos": [
     {
@@ -36,6 +37,17 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "reasignar",
+      "titulo": "La misma variable, con otra referencia",
+      "orden": "rustc --edition 2024 reasignar.rs && ./reasignar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n2"
+        }
       }
     }
   ],

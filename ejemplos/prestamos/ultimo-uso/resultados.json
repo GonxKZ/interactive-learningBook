@@ -1,8 +1,8 @@
 {
   "id": "prestamos/ultimo-uso",
-  "huella": "424db4483bc854837c9f16f3b65e05a783e9734e1be0991509e1789212e56935",
+  "huella": "216f5e65ea4becf551692bedacf6f3eb00229c6b79fa3a79d881fff090c44562",
   "huellas": {
-    "manifiesto": "058629422dfe858749f23e8e13fe0dfc108c90f55a899f288bc446f0cbadab81",
+    "manifiesto": "27b2a1df8c2d59efcd6a383a2995ddb46a36b1b4edb308399a214695bf0e9a7a",
     "archivos": [
       {
         "nombre": "ultimo.rs",
@@ -15,10 +15,14 @@
       {
         "nombre": "con-drop.rs",
         "huella": "73a589ba5c1f19344a93d9c92c48a7dad3b9f4fb517dfa70da51b7d56f595a12"
+      },
+      {
+        "nombre": "reasignar.rs",
+        "huella": "1b2724532e1992c13e1daa264621089b213096e5ae93459de6ebd128d8dd2e7f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:34:49.433Z",
+  "ejecutado": "2026-12-23T05:41:41.211Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -48,6 +52,14 @@
       "senal": null,
       "salida": "",
       "errores": "error[E0502]: cannot borrow `notas` as mutable because it is also borrowed as immutable\n  --> con-drop.rs:13:5\n   |\n11 |     let vista = Mirando(&notas);\n   |                         ------ immutable borrow occurs here\n12 |     println!(\"miro {}\", vista.0[0]);\n13 |     notas.push(10);\n   |     ^^^^^^^^^^^^^^ mutable borrow occurs here\n14 | }\n   | - immutable borrow might be used here, when `vista` is dropped and runs the `Drop` code for type `Mirando`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "reasignar",
+      "orden": "rustc --edition 2024 reasignar.rs && ./reasignar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n2\n",
+      "errores": ""
     }
   ]
 }

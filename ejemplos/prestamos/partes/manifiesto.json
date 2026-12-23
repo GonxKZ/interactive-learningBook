@@ -3,6 +3,7 @@
   "titulo": "Prestar partes distintas",
   "archivos": [
     "campos.rs",
+    "metodo.rs",
     "casillas.rs",
     "casillas-bien.rs"
   ],
@@ -16,6 +17,15 @@
         "salida": {
           "contiene": "Ada: [9, 10]"
         }
+      }
+    },
+    {
+      "id": "metodo",
+      "titulo": "Un campo, por un método",
+      "orden": "rustc --edition 2024 metodo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
       }
     },
     {

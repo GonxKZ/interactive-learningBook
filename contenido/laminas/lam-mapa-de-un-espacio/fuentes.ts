@@ -12,7 +12,7 @@ const RECURSOS = {
   getrlimit: '03-especificacion-2025-man-man2_getrlimit',
   vdso: '03-especificacion-2025-man-man7_vdso',
   madvise: '03-especificacion-2025-man-man2_madvise',
-  abi: '03-especificacion-2025-amd64-abi',
+  abi: 'system-v-2025-amd64-psabi',
   vma: '03-especificacion-2025-kdoc-mm_process_addrs',
   sysctl: '03-especificacion-2025-kdoc-admin_sysctl_vm',
   pti: '03-especificacion-2025-kdoc-x86_pti',

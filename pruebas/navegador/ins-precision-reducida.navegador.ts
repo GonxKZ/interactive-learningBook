@@ -38,7 +38,7 @@ for (const medida of PAGINAS) {
   test(`a ${medida.ventana} píxeles cabe en su página, no cambia de alto y no se sale a lo ancho`, async ({
     page,
   }) => {
-    for (const escena of ['un-valor-enorme', 'dos-grupos', 'dieciseis-bits', 'libre']) {
+    for (const escena of ['un-valor-enorme', 'dos-grupos', 'sin-escala', 'dieciseis-bits', 'libre']) {
       const banco = await abrirLamina(page, sitio?.url ?? '', escena, medida);
       await mideSiempreLoMismo(banco, '.precision', medida.alto);
     }

@@ -84,7 +84,9 @@
     border-block-end: var(--trazo-firme) solid var(--acento);
   }
 
+  /* Si hay sitio para dos renglones y basta con uno, va en medio, como el resto de la fila. */
   .precision__bits {
+    align-content: center;
     color: var(--tinta-secundaria);
   }
 
@@ -120,8 +122,15 @@
   }
 
   @container vista (max-width: 27.99rem) {
+    /* Lo que sobra se reparte entre las columnas, para que dos números seguidos no se lean como uno. */
     .precision {
+      justify-content: space-between;
       gap: var(--e1);
+      grid-template-columns: repeat(3, auto);
+    }
+
+    .precision[data-escalar] {
+      grid-template-columns: repeat(4, auto);
     }
 
     .precision__cabecera,
@@ -149,7 +158,7 @@
   /* A media página, lo que hay guardado se lee en sus bits: el número está al tocar el valor. */
   @container vista (max-width: 15.99rem) {
     .precision[data-escalar] {
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: repeat(3, auto);
     }
 
     .precision[data-escalar] .precision__cabecera span:last-child {

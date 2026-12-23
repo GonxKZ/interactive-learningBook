@@ -62,8 +62,36 @@ it('sigue las importaciones relativas, las de alias y las de solo tipos, y deja 
   ]);
 });
 
+it('de un componente de Astro lee la cabecera y los guiones, y quita lo que Vite añade a la ruta', () => {
+  const texto = `---
+/** Un ejemplo: import Nada from './comentado.astro' */
+import Dentro from './Dentro.astro';
+import tokens from '#ui/estilo/tokens.css?inline';
+const { a } = Astro.props;
+---
+<p>import Tampoco from './texto.ts'</p>
+<script>import './cliente.ts';</script>
+<script type="module">import { b } from '../b.ts';</script>`;
+  expect(importados('src/ui/a/Uno.astro', texto)).toEqual([
+    'src/ui/a/Dentro.astro',
+    'src/ui/estilo/tokens.css',
+    'src/ui/a/cliente.ts',
+    'src/ui/b.ts',
+  ]);
+});
+
+it('sigue las hojas de estilo que importa otra', () => {
+  const texto = `@import '../../laboratorios/lab02/cache/vista.css';\n@import url("./otra.css") print;\n.a { color: red }`;
+  expect(importados('src/ui/instrumentos/ins-uno/vista.css', texto)).toEqual([
+    'src/ui/laboratorios/lab02/cache/vista.css',
+    'src/ui/instrumentos/ins-uno/otra.css',
+  ]);
+});
+
 describe('con las mesas del libro', () => {
   const todas = [
+    // Las mesas de muestra no están en el registro, y su dibujo también se prueba.
+    ...globSync('src/ui/laboratorio/_muestra/*/Vista.tsx').map((vista) => basename(dirname(vista))),
     ...registro.instrumentos.keys(),
     ...[...registro.laboratorios.values()].flatMap(({ mesas }) => [...mesas.keys()]),
   ].sort();
@@ -74,13 +102,7 @@ describe('con las mesas del libro', () => {
     expect(suyas.length).toBeLessThan(todas.length / 4);
   });
 
-  it('lo que usa el arnés las afecta a todas, con los identificadores del registro', () => {
-    // Las de muestra del banco también se prueban, y no están en el registro porque no son del libro.
-    const deMuestra = globSync('src/ui/laboratorio/_muestra/*/Vista.tsx').map((vista) =>
-      basename(dirname(vista)),
-    );
-    expect(mesasAfectadasPor(['src/application/laboratorio/_pruebas/arnes.ts'])).toEqual(
-      [...todas, ...deMuestra].sort(),
-    );
+  it('lo que usa el arnés las afecta a todas, con los identificadores con los que se prueban', () => {
+    expect(mesasAfectadasPor(['src/application/laboratorio/_pruebas/arnes.ts'])).toEqual(todas);
   });
 });

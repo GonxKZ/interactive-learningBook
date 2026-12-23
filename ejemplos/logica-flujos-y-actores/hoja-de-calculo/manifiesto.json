@@ -1,0 +1,33 @@
+{
+  "id": "logica-flujos-y-actores/hoja-de-calculo",
+  "titulo": "Lo que pasa en una hoja cuando cambia una celda",
+  "archivos": [
+    "celdas.py",
+    "rombos.py"
+  ],
+  "pasos": [
+    {
+      "id": "celdas",
+      "titulo": "Cambiar x de 3 a 5",
+      "orden": "python3 celdas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por_orden"
+        }
+      }
+    },
+    {
+      "id": "rombos",
+      "titulo": "Contar las cuentas repetidas",
+      "orden": "python3 rombos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4194300"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

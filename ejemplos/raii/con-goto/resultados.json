@@ -1,0 +1,46 @@
+{
+  "id": "raii/con-goto",
+  "huella": "b2987a9bacd3ad7ac238d7bf8ec8ea7b9e115edb3a59852205baac00a87cd321",
+  "huellas": {
+    "manifiesto": "db9c5dd93102f5457da6f7afefc03ffb08fb90f31ddd4095fec61a32051f6c96",
+    "archivos": [
+      {
+        "nombre": "guardar.c",
+        "huella": "3a3c548cb37e845bd1c02aba5d8b17ff475930c22847e4cfcb0f2ad15778cf60"
+      },
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "81e8ebc5b4364c20f725ed906842f732a3b2d6419bc5cafc10568afc84f077d2"
+      },
+      {
+        "nombre": "guardar.cpp",
+        "huella": "ab319d62b7328e6bbe506cdc7da1a3be215e1b32e0f2038b8002f773a85118df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:30.340Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra guardar.c -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nube.part: 0\nno/existe.part: -1\n/dev/full: -1\n",
+      "errores": ""
+    },
+    {
+      "id": "en-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardada en nube.part\nno/existe.part: No such file or directory\n/dev/full: No space left on device\n",
+      "errores": ""
+    }
+  ]
+}

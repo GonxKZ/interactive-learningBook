@@ -1,0 +1,45 @@
+{
+  "id": "interprete/enteros",
+  "titulo": "Los enteros de JavaScript no son los de L",
+  "archivos": [
+    "numeros.ts",
+    "grandes.ts",
+    "enteros.py"
+  ],
+  "pasos": [
+    {
+      "id": "numeros",
+      "titulo": "Con los números de siempre",
+      "orden": "node numeros.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9007199254740992"
+        }
+      }
+    },
+    {
+      "id": "grandes",
+      "titulo": "Con bigint",
+      "orden": "node grandes.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9223372036854775808n"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "La división entera de Python",
+      "orden": "python3 enteros.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-4 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

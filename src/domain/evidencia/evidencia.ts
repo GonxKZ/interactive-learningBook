@@ -476,6 +476,8 @@ export interface CapaGeneradaPedida {
   readonly arquitectura?: Arquitectura;
   /** Lo que se añade a la orden: «-O2», «-std=c++23 -O2 -march=x86-64-v3». La depuración la pide la herramienta. */
   readonly opciones?: string;
+  /** En el LLVM IR, qué etiquetas se enseñan, como `tbaa`, con las fichas a las que llevan. Por omisión, ninguna. */
+  readonly fichas?: readonly string[];
 }
 
 /** Las profundidades que no escribe ninguna herramienta: las explica alguien que ha leído el documento. */

@@ -1,0 +1,5 @@
+echo "Soy $(whoami), en la máquina $(uname -n)."
+echo "Mi número de proceso es el $$."
+echo "Veo $(ls -d /proc/[0-9]* | wc -l) procesos en marcha."
+echo "En /home hay: $(ls /home)"
+echo "El núcleo es Linux $(uname -r)."

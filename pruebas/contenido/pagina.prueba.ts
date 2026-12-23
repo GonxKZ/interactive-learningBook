@@ -185,6 +185,19 @@ test('una comparativa con su tabla, y otra sin ella', async () => {
   expect(await revisar(comparativa('Nada.'))).toEqual([
     '1: <Comparativa titulo="Dos">: no tiene ninguna tabla',
   ]);
+  const conExplicacion = comparativa('| A | B |\n|---|---|\n| 1 | 2 |').replace(
+    'titulo',
+    'id="tab-nada" titulo',
+  );
+  expect(await revisar(conExplicacion)).toEqual([
+    '1: <Comparativa id="tab-nada">: no hay ninguna tabla «tab-nada» en contenido/tablas/',
+  ]);
+});
+
+test('una fórmula que no existe', async () => {
+  expect(await revisar('Uno.\n\n<Ecuacion id="ec-nada" />')).toEqual([
+    '3: <Ecuacion id="ec-nada">: no hay ninguna fórmula «ec-nada»',
+  ]);
 });
 
 test('unos dólares que no son una fórmula y una fórmula mal escrita', async () => {
@@ -201,6 +214,12 @@ test('un mito que no está, y uno que sí, dos veces', async () => {
     '5: <Mito n="6">: ya está en esta página',
   ]);
   expect(await revisar('Uno.\n\n<Mito n={9} />')).toEqual(['3: <Mito n="9">: no hay ningún mito 9']);
+});
+
+test('una cronología con un hito que no está', async () => {
+  const [avisos = '', ...otros] = await revisar("Uno.\n\n<Cronologia hitos={['ms-nada']} />");
+  expect(avisos).toBe('3: <Cronologia hitos="ms-nada">: no hay ningún hito «ms-nada»');
+  expect(otros).toEqual([]);
 });
 
 test('un tema reclamado lejos de su titular', async () => {

@@ -57,6 +57,17 @@ export const LECTURAS: Readonly<Record<TipoDeRelacion, LecturaDeRelacion>> = {
 };
 
 /**
+ * Lo que se pone detrás del nombre de la otra pieza, en las dos direcciones. No concuerda con ninguna de las dos, porque
+ * pueden ser varias: «esto» es la pieza de la que se habla.
+ */
+export interface DosLados {
+  /** De origen a destino: «la L1, *adonde van sus datos*». */
+  readonly directa: string;
+  /** De destino a origen: «la L2, *de donde vienen sus datos*». */
+  readonly inversa: string;
+}
+
+/**
  * Nombre propio de un vínculo en su disciplina. En un modelo de memoria no basta «ocurre antes que»:
  * hay que distinguir «está antes en el programa», «lee de» y «se sincroniza con». Cada matiz es un caso
  * particular de un verbo común, así que quien no lo conozca entiende lo esencial.
@@ -69,6 +80,16 @@ export interface Matiz {
   /** «synchronizes-with». */
   readonly ingles?: string;
   readonly queSignifica: string;
+  /** Sin esto, detrás del nombre se dice lo de su verbo común. */
+  readonly detras?: DosLados;
+}
+
+/**
+ * En las láminas, además, se dice qué es la otra pieza para la que se lee: «la alimentación, *de donde viene su
+ * corriente*». El verbo común hablaría de datos.
+ */
+export interface MatizDeLamina extends Matiz {
+  readonly detras: DosLados;
 }
 
 /** De las piezas de un grupo, cuántas tienen que seguir en pie: tres de cinco réplicas, uno de dos caminos. */

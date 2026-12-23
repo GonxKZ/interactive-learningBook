@@ -135,13 +135,30 @@ export function numeroLiteral(texto: string): Numero | null {
   return { clase: 'numero', numero, ...con };
 }
 
-/** El número tal como queda en un sitio de ese tipo, si C dice cómo: un `float` redondea y un `bool` guarda 0 o 1. */
-export function alGuardar(valor: Numero, { tipo }: Pick<DatoEnMemoria, 'tipo'>): Numero {
-  const { clase } = deTipo(tipo);
+/** El resto de dividir entre `vuelta`, sin que baje de cero. */
+const alDerecho = (numero: number, vuelta: number): number => ((numero % vuelta) + vuelta) % vuelta;
+
+/** El número tal como queda en un sitio de ese tipo, si C dice cómo: un `float` redondea, un `bool` guarda 0 o 1. */
+export function alGuardar(valor: Numero, { tipo, bytes }: Pick<DatoEnMemoria, 'tipo' | 'bytes'>): Numero {
+  const { clase, natural } = deTipo(tipo);
   if (clase === 'logico') return entero(valor.numero === 0 ? 0 : 1);
+  // De un entero que no cabe quedan los bits de abajo. Si no tiene signo lo dice C; si lo tiene, GCC y Clang. Los de
+  // Python no tienen tamaño y crecen lo que haga falta.
+  const seRecorta = clase === 'entero' && bytes !== null && valor.real !== true && valor.mezclado !== true;
+  const vuelta = 2 ** bitsDe({ tipo, bytes });
+  if (seRecorta && vuelta <= VUELTA && Number.isSafeInteger(valor.numero)) {
+    const abajo = alDerecho(valor.numero, vuelta);
+    return { ...valor, numero: natural || abajo < vuelta / 2 ? abajo : abajo - vuelta };
+  }
   return clase === 'simple' && valor.cifras === undefined
     ? { clase: 'numero', numero: Math.fround(valor.numero), real: true, simple: true }
     : valor;
+}
+
+/** Los bits de un sitio. Los de un campo de bits van en su tipo: `unsigned int : 3`. */
+function bitsDe({ tipo, bytes }: Pick<DatoEnMemoria, 'tipo' | 'bytes'>): number {
+  const deCampo = / : (\d+)$/u.exec(tipo)?.[1];
+  return deCampo === undefined ? 8 * (bytes !== null && bytes > 0 ? bytes : 4) : Number(deCampo);
 }
 
 /** Si en un sitio de ese tipo queda justo ese número. */
@@ -158,7 +175,7 @@ export function cabe(
   // Con otro nombre puede ser un `float`, que redondea, o un `bool`, que de todo hace un 1.
   if (clase === 'otro' && (!justoEnTodos(numero) || (bytes === 1 && numero !== 0 && numero !== 1)))
     return false;
-  const bits = 8 * (bytes !== null && bytes > 0 ? bytes : 4);
+  const bits = bitsDe({ tipo, bytes });
   if (cifras === undefined && bits < 64) {
     const mitad = 2 ** (bits - 1);
     return natural ? numero >= 0 && numero < 2 * mitad : numero >= -mitad && numero < mitad;
@@ -190,7 +207,7 @@ function convertido(numero: number, { real, simple, natural, largo }: Tipo): num
   if (!Number.isSafeInteger(numero)) return null;
   if (natural === true) {
     if (largo === true) return numero < 0 ? null : numero;
-    return ((numero % VUELTA) + VUELTA) % VUELTA;
+    return alDerecho(numero, VUELTA);
   }
   // Pasarse de un `int` no está definido. Se suma cero para que no quede un −0, que en un entero no existe.
   return largo === true || (numero >= -MAYOR_INT - 1 && numero <= MAYOR_INT) ? numero + 0 : null;
@@ -287,12 +304,42 @@ export function calcular(signo: string, a: Numero, b: Numero): Numero | null {
 
 /** Lo que vale `c ? uno : otro`: C lleva los dos al mismo tipo, aunque solo use uno. */
 export function elegido(uno: Numero, otro: Numero | null): Numero | null {
-  if (otro === null) return { ...uno, mezclado: true, ...(uno.real !== true && { dudoso: true }) };
+  if (otro === null) {
+    if (uno.real !== true && !justoEnTodos(uno.numero)) return null;
+    return { ...uno, mezclado: true, ...(uno.real !== true && { dudoso: true }) };
+  }
   if (uno.cifras !== undefined) return uno.largo === otro.largo && uno.natural === otro.natural ? uno : null;
   const tipo = comun(uno, otro);
   const numero = convertido(uno.numero, tipo);
   if (numero === null) return null;
-  return { clase: 'numero', numero, ...tipo, ...dudasDe(tipo, uno, otro) };
+  const dudas = dudasDe(tipo, uno, otro);
+  // Si la otra rama puede ser un `float`, este número se redondea como uno.
+  if (dudas.mezclado === true && !justoEnTodos(numero)) return null;
+  return { clase: 'numero', numero, ...tipo, ...dudas };
+}
+
+/** Los bytes que ocupa un tipo de número en x86-64, o `null` si no se conoce. */
+export function bytesDe(tipo: string): number | null {
+  const { clase, largo, estrecho } = deTipo(tipo);
+  if (clase === 'otro' || clase === 'otro-real') return null;
+  if (clase === 'doble' || largo) return 8;
+  const exacto = /\bu?int(8|16|32|64)_t\b/u.exec(tipo)?.[1];
+  if (exacto !== undefined) return Number(exacto) / 8;
+  // `int_fast16_t` no dice lo que ocupa.
+  if (/_t\b/u.test(tipo)) return null;
+  if (!estrecho) return 4;
+  return /\bshort\b/u.test(tipo) ? 2 : 1;
+}
+
+/** `(tipo)x`: el número pasado a la fuerza a ese tipo, o `null` si no se sabe en qué queda. */
+export function moldear(valor: Numero, tipo: string): Numero | null {
+  const bytes = bytesDe(tipo);
+  if (bytes === null || valor.cifras !== undefined) return null;
+  const aEntero = valor.real === true && deTipo(tipo).clase === 'entero';
+  // Al pasar a entero se pierden los decimales. Si ni así cabe, C no dice qué queda.
+  const guardado = aEntero ? entero(Math.trunc(valor.numero) + 0) : alGuardar(valor, { tipo, bytes });
+  if (!cabe(guardado, { tipo, bytes })) return null;
+  return numeroDeDato({ tipo, bytes, valor: String(guardado.numero) });
 }
 
 const COMPARACIONES: Readonly<Record<string, (a: number, b: number) => boolean>> = {

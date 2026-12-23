@@ -1,0 +1,21 @@
+{
+  "id": "tablas-hash/dos-cualquiera",
+  "titulo": "Todas las funciones de una familia pequeña, una por una",
+  "archivos": [
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas funciones hacen chocar a cada pareja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +10 +920 +920 +1010\\.0$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

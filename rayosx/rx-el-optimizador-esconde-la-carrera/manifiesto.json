@@ -42,7 +42,6 @@
     },
     {
       "capa": "x86-o2",
-      "de": "contador++;",
       "contiene": "$10000000, contador(%rip)",
       "texto": "Ya no hay bucle. Una instrucción sola que lee, suma y escribe. Lo hace en tres pasos por dentro, y otro procesador puede colarse, pero ahora ocurre una vez y no diez millones."
     }

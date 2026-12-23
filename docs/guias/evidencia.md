@@ -116,7 +116,8 @@ Cada ejecución empieza en una copia nueva de los archivos declarados, montada e
 - no tiene red;
 - ve las mismas herramientas del sistema que tú, en el mismo orden. Rust y Node, si los instalaste en tu carpeta personal, se montan aparte;
 - tiene como mucho 120 s de reloj, 2.048 MiB de memoria (contando lo que escriba en `/tmp`), 512 procesos, archivos de 256 MiB y 1 MiB de salida por canal. Lo que se pase se corta y el paso falla, sin guardar nada;
-- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite.
+- si usa la tarjeta gráfica (un `.cu`, o `nvcc`, `compute-sanitizer` o `nvidia-smi` en una orden), espera su turno en `/tmp/estratos-gpu.lock`. La espera no cuenta en el límite;
+- si algún archivo suyo incluye `<linux/kvm.h>`, ve `/dev/kvm` y puede crear máquinas virtuales. Los demás ejemplos no lo ven. En un equipo sin `/dev/kvm`, o que no deje abrirlo, `pnpm ejemplos` lo salta, dice por qué y deja `resultados.json` como estaba. Con `pnpm ejecuciones` no se puede: el programa que se graba paso a paso no ve `/dev/kvm`.
 
 ## Programas para una placa que no tienes
 
@@ -313,7 +314,7 @@ Viven en su propia carpeta, `rayosx/rx-<nombre>/`, con un solo archivo de códig
 }
 ```
 
-Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Hoy sabe hacer las capas de C y de C++; las de Rust, Java, Python y CUDA tienen el formato fijado y llegan después.
+Con `pnpm rayosx rx-suma` se genera `capas.json`, que se sube con lo demás. Mientras no esté, `pnpm evidencia:comprobar` avisa sin fallar y la página dice que está en obras. Sabe hacer las capas de C, C++, Rust, Java y Python; las de CUDA tienen el formato fijado y llegan después.
 
 Si una nota no encuentra su línea, la orden falla y te enseña las líneas que hay, pero deja escrito `capas.json`: corriges la nota y no hace falta volver a compilar. Cambiar un texto tampoco obliga a generar nada.
 
@@ -335,7 +336,8 @@ Cada capa generada:
 | `genera` | Qué capa (tabla siguiente). |
 | `compilador` | Solo en C y C++: `gcc`, que es el de omisión, o `clang`. El árbol, el LLVM IR, la disposición y todo lo que no es para x86-64 solo lo da Clang, y ahí no hace falta decirlo. |
 | `arquitectura` | `x86-64`, que es la de omisión, `aarch64` o `riscv64`. Solo cuenta en el LLVM IR, el ensamblador, el código máquina y la disposición. |
-| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`: eso lo pone la herramienta según la capa. |
+| `opciones` | Lo que se añade a la orden: `-O2`, `-std=c++23 -O2 -march=x86-64-v3`. En Rust, `-C opt-level=2`, y `--crate-type=lib` si el archivo no tiene `main`. Ni `-g`, ni `-S`, ni `-c`, ni `-o`, ni `--emit`: eso lo pone la herramienta según la capa. |
+| `fichas` | Solo en el LLVM IR: qué etiquetas se enseñan, como `["tbaa"]`. Las instrucciones las llevan detrás (`!tbaa !5`), y al final de la capa salen las fichas a las que apuntan (`!5 = !{…}`). Si no pides ninguna, se quitan todas, que suelen estorbar. |
 
 | `genera` | Profundidad | Lenguajes |
 |---|---|---|
@@ -368,6 +370,16 @@ El compilador señala un punto, como la línea 11, columna 11, donde está el `+
 - Una instrucción no siempre sale de donde esperas. En `int saldo = 100;`, Clang con `-O2` no atribuye el 100 a la declaración, sino a la función entera. Mira la capa antes de decir en `de` de dónde sale algo, o no pongas `de`.
 - Hay líneas sin origen: las etiquetas de los saltos, los textos y los números que el compilador guarda aparte, el relleno entre funciones y un `__asm__` escrito fuera de ellas.
 - Con `-O2` hay además instrucciones que el compilador no sabe de dónde salen, porque las ha creado él al mover o al juntar cuentas. Un depurador diría que son de la línea anterior. Aquí se quedan sin origen. Una nota sobre una de ellas no puede llevar `de`.
+
+### En Rust, en Java y en Python
+
+Se hace igual: una vez como lo pide el autor, y otra pidiendo además de dónde sale cada cosa. Cambia lo que sabe decir cada herramienta.
+
+- **Rust.** En la capa `mir`, rustc dice dónde empieza y dónde acaba el código de cada línea. Más abajo solo dice dónde empieza, y el origen es la expresión más grande que empiece ahí: en `s > 9`, leer `s` también sale de `s > 9`. Con optimización, los saltos de `a && b` se funden, y salen de la condición entera. Lo que se destruye al acabar un bloque sale de su llave de cierre. Lo que viene de una macro de la biblioteca, como `println!`, sale de la llamada en el ensamblador, y de ningún sitio en el MIR. Las funciones de la biblioteca que rustc copia en tu programa se enseñan sin origen: con `--crate-type=lib`, sin `main`, hay muchas menos.
+- **Java.** javac dice de qué sentencia y de qué condición sale cada instrucción. Dentro de ellas, la herramienta recorre las expresiones en el orden en que Java obliga a evaluarlas y reparte las instrucciones. Si no cuadran todas, no reparte ninguna, y la sentencia entera es el origen. En `for (int x : v)`, el índice y la longitud que nadie ha escrito salen de `for (int x : v)`. No tienen origen el constructor que añade javac, lo que genera un `record` ni las comparaciones con `hashCode` de un `switch` sobre textos.
+- **Python.** CPython guarda dónde empieza y dónde acaba el código de cada instrucción, y es lo que enseña el módulo `dis`. Cuando una no sale de ninguna parte, como el `return None` del final o el salto que cierra un bucle, CPython le copia el sitio de la anterior: aquí se queda sin origen. De la salida de `dis` se quitan los números de línea y las direcciones de los objetos, que cambian cada vez.
+
+La capa `bytecode-jvm` lleva todas las clases del archivo, también las que no tienen nombre. La `bytecode-cpython` lleva el módulo y, detrás, cada función y cada clase.
 
 El código no puede llevar la directiva `#line`, porque con ella el compilador cuenta otras líneas. Tampoco vale `-march=native`: compila para el procesador de tu máquina, y quien copie la orden vería otra cosa. Di cuál, como `-march=x86-64-v4`.
 

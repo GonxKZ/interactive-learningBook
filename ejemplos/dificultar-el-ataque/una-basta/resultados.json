@@ -1,0 +1,36 @@
+{
+  "id": "dificultar-el-ataque/una-basta",
+  "huella": "2f25d27dc2f7e2204432a4d801cdc4e8290108d6d0c15ab4b694d39f8d81ce14",
+  "huellas": {
+    "manifiesto": "0242840105f1c4f75be27cab094a74b92c30ae4ef3b785e22632155a360af6a6",
+    "archivos": [
+      {
+        "nombre": "cerca.c",
+        "huella": "aa85fa2782581515d4910421a5c6562a43481aecd20ffe691d8ef74f1790919f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:44:00.112Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 45.74
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra cerca.c -o cerca && ./cerca && ./cerca && ./cerca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puts en ‹A›, exit en ‹B›, a 287456 bytes\nputs en ‹C›, exit en ‹D›, a 287456 bytes\nputs en ‹E›, exit en ‹F›, a 287456 bytes\n",
+      "errores": ""
+    }
+  ]
+}

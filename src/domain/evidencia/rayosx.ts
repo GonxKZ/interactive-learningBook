@@ -59,7 +59,8 @@ const SEGUN_ARQUITECTURA: ReadonlySet<CapaGenerable> = new Set([
 ]);
 
 /** Qué se genera y con cuánta depuración lo decide la clase de la capa. */
-const LAS_PONE_LA_HERRAMIENTA = /^(?:-[cSEo]|-g.*|-emit-llvm|--target=.*|-target|-fsyntax-only)$/u;
+const LAS_PONE_LA_HERRAMIENTA =
+  /^(?:-[cdSEo]|-g.*|-emit-llvm|--emit.*|(?:-C)?debuginfo=.*|-Xjcov|--target=.*|--target|-target|-fsyntax-only)$/u;
 
 /** El procesador de quien genera, que no es el de quien lee. */
 const DE_ESTA_MAQUINA = /^-m(?:arch|tune|cpu)=native$/u;
@@ -129,6 +130,17 @@ function defectosDeLasCapas(manifiesto: ManifiestoDeRayosX, lenguaje: LenguajeDe
     if (nativas.length > 0) {
       defectos.push(
         `la capa «${capa.id}» pasa ${enumerar(nativas, 'y')}, que compila para el procesador de esta máquina, y quien copie la orden verá otra cosa: di cuál, como «-march=x86-64-v4»`,
+      );
+    }
+    if (capa.fichas !== undefined && capa.genera !== 'llvm-ir') {
+      defectos.push(`la capa «${capa.id}» pide fichas, y solo las hay en el LLVM IR: quita «fichas»`);
+    } else if (capa.fichas !== undefined && manifiesto.region !== undefined) {
+      defectos.push(
+        `la capa «${capa.id}» pide fichas, que no salen de ninguna línea del código, y con «region» no se verían: quita una de las dos`,
+      );
+    } else if (capa.fichas?.includes('dbg') === true) {
+      defectos.push(
+        `la capa «${capa.id}» pide las fichas «dbg», que son las de la depuración, y con tus opciones no están: quítala de «fichas»`,
       );
     }
     if (capa.arquitectura !== undefined && !SEGUN_ARQUITECTURA.has(capa.genera)) {

@@ -74,17 +74,45 @@ describe('un nombre con guion', () => {
     ['el k-ésimo', 'el [k-ésimo]'],
     ['DeepSeek-V3', '[DeepSeek-V3]'],
     ['varias TLBs-L1', 'varias [TLBs-L1]'],
+    ['De x86-64/RISC-V a UTF-8', 'De [x86-64]/[RISC-V] a [UTF-8]'],
+    ['el modelo palabra-RAM es NP-completo', 'el modelo [palabra-RAM] es [NP-completo]'],
+    ['unas TLBs-compartidas', 'unas [TLBs-compartidas]'],
   ])('%s', (texto, esperado) => {
     expect(ver(separarNombres(texto))).toBe(esperado);
+  });
+
+  it.each([
+    ...['RV64-I', 'Cortex-M', 'DDR4-3200', 'ISO-8859-1', 'C++-17', 'B+-Tree', 'i7-2600K', 'n-1', 'n-i'],
+    ...['5.60519e-45', '1,5-GHz', 'árbol-B', '-O2', '-Wall', '-j4', '--frozen-lockfile', '-fno-inline'],
+  ])('va entero, y sin lo que lo rodea: %s', (nombre) => {
+    for (const separar of [separarNombres, separarEnTitular]) {
+      expect(ver(separar(nombre))).toBe(`[${nombre}]`);
+      expect(ver(separar(`Con ${nombre}, y (${nombre}).`))).toBe(`Con [${nombre}], y ([${nombre}]).`);
+    }
+  });
+
+  it('el más largo que va entero tiene 24 caracteres', () => {
+    for (const justo of [`x-${'a'.repeat(22)}`, `--${'a'.repeat(22)}`, `1.5-${'a'.repeat(20)}`]) {
+      expect(ver(separarNombres(justo))).toBe(`[${justo}]`);
+      expect(ver(separarNombres(`${justo}a`))).toBe(`${justo}a`);
+    }
   });
 
   it.each([
     'el modelo cliente-servidor',
     'un compilador-enlazador de Floyd-Warshall',
     'copy-on-write',
+    'Lo escribió Kroah-Hartman.',
     'x86-',
-    '-Wall',
+    'x86-64_v3',
     'x86_64-linux-gnu',
+    'Un guion - suelto - y otro-',
+    'alto--bajo',
+    'https://example.org/x86-64/uno-2 y www.example.org/UTF-8',
+    'git-2://example.org',
+    'alguien-2@example.org',
+    'está en /usr/lib/x86-64/libc',
+    'en (~/x86-64/bin), en ./x86-64/a y en ../UTF-8',
     'RISC y nada más',
     'una-composicion-larguisima-de-2026',
   ])('se puede partir: %s', (texto) => {

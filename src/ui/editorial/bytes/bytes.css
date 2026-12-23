@@ -76,9 +76,18 @@
     cursor: pointer;
   }
 
-  /* El valor, y las lengüetas de los tipos sobre el borde de la tira. */
-  .by-cabeza {
+  /*
+   * El valor, y las lengüetas de los tipos sobre el borde de la tira. Van en la misma página que ella: solos, al
+   * pie de la anterior, no se sabe qué se lee. El renglón del error está en medio aunque no diga nada.
+   */
+  .by-cabeza,
+  .by-error,
+  .by-tira {
     break-after: avoid;
+  }
+  .by-cabeza,
+  .by-mitad {
+    break-inside: avoid;
   }
   .by-escribir {
     display: block;
@@ -360,7 +369,10 @@
     overflow-wrap: anywhere;
   }
 
-  /* El trozo de la recta de los números en el que cae este. */
+  /* El trozo de la recta de los números en el que cae este. La nota de encima dice lo que mide: van juntos. */
+  .by-nota:has(+ .by-vecinos:not(:empty)) {
+    break-after: avoid;
+  }
   .by-vecinos {
     display: grid;
     grid-template-columns: 2.5rem minmax(0, 1fr);

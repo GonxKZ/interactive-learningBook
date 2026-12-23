@@ -26,7 +26,10 @@ export function plegar(texto: string): string {
 export interface Palabra {
   /** Plegada, tal como se compara: «swisstable», «cpp20». */
   readonly forma: string;
-  /** Si estaba escrita junta con mayúsculas por dentro, sus trozos: «swiss» y «table». Si no, nada. */
+  /**
+   * Si estaba escrita junta con mayúsculas por dentro, sus trozos: «swiss» y «table». Si no, nada. Cada uno se lee
+   * como si estuviera suelto, así que puede no estar dentro de `forma`: «ColourSpace» da «color» y «space».
+   */
   readonly partes: readonly string[];
   /** Dónde empieza y dónde acaba en el texto original, para poder resaltarla. */
   readonly inicio: number;

@@ -84,7 +84,7 @@ export const mesaDeLasCoordenadas: Mesa<Configuracion, Estado, Accion, Suceso> =
       horizonte: 60,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: 'Al llegar a la línea 2, ¿falta alguien por contar?',
+        pregunta: '¿Falta alguien por contar cuando se llega a la línea 2?',
         opciones: FALTAN,
         correcta: ([{ estado }]) => {
           const faltan = sinContarEn(estado, 2).join(' ');

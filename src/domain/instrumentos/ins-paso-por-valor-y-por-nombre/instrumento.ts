@@ -110,12 +110,12 @@ export const mesaDelPaso: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 6,
       prediccion: {
         segun: 'esta-historia',
-        pregunta: 'Si `i` vale 3 y `v[3]` vale 1, ¿cómo queda todo?',
+        pregunta: '¿Cómo queda todo, si al empezar `i` vale 3 y `v[3]` vale 1?',
         opciones: CAMBIOS,
         correcta: ([{ estado }]) =>
           estado.memoria.variables['i'] === 1 ? (estado.memoria.v[2] === 3 ? 0 : 1) : 2,
-        explicacion: () =>
-          'Cuando toca guardar en `v[i]`, `i` ya vale 1. Se escribe en `v[1]`, que no tenía nada que ver, y `v[3]` se queda como estaba.',
+        explicacion: ([{ estado }]) =>
+          `Cuando toca guardar en \`v[i]\`, \`i\` ya vale ${estado.memoria.variables['i'] ?? 0}. El 3 se escribe en \`v[1]\`, que no tenía nada que ver, y \`v[3]\` se queda con el ${estado.memoria.v[2] ?? 0} que tenía.`,
       },
       fotogramas: [0, 1, 2, 3],
     },

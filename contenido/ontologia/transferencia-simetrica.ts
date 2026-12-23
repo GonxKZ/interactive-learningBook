@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Parar una corutina y seguir con otra directamente, sin que la primera quede en la pila esperando. En C++ se pide devolviendo el mango de la otra en `await_suspend`.',
   frontera:
-    'La norma la describe y no promete que la pila no crezca. GCC 15.2 solo lo consigue si se optimiza.',
+    'La norma la describe y no promete que la pila no crezca. GCC 15.2 solo lo consigue a partir de `-O2`.',
   falsosAmigos: [],
   lenguajes: null,
   vecinos: [

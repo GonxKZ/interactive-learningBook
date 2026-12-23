@@ -55,7 +55,7 @@ No todas las funciones pueden. En una corutina no se puede escribir `return`, po
 
 <Desarrolla tema="sin-pila-propia" />
 
-El sitio en el que se para se llama <Define id="punto-de-suspension">punto de suspensión</Define>. Para poder seguir desde él hay que guardar tres cosas: por dónde iba, sus variables y una copia de los parámetros. Eso es su <Define id="marco-de-corutina">marco de corutina</Define>, y ahí estaba `i`. En general se pide en <T id="memoria-dinamica">memoria dinámica</T> cuando se la llama, y vive hasta que alguien lo destruye.
+El sitio en el que se para se llama <Define id="punto-de-suspension">punto de suspensión</Define>. Para poder seguir desde él hay que guardar tres cosas: por dónde iba, sus variables y una copia de los parámetros. Eso es su <Define id="marco-de-corutina">marco de corutina</Define>, y ahí estaba `i`. En general se pide en <T id="memoria-dinamica">memoria dinámica</T> cuando se la llama, y vive hasta que acaba o hasta que alguien lo destruye.
 
 La <T id="pila">pila</T> la sigue usando, pero solo mientras corre. Cuando `main` la hace seguir se apila un marco de llamada corriente, igual que en cualquier otra función, y al pararse se quita. Lo que la función tenía que recordar no estaba en él.
 
@@ -190,7 +190,7 @@ Para ver por qué muere hay que abrir el marco. Este programa pide la memoria ll
 
 <Salida ejemplo="corutinas-en-cpp/dentro-del-marco" paso="clang" />
 
-<Epi c="abi">Las dos primeras palabras son las direcciones de dos funciones, una para seguir y otra para destruir, y detrás va la promesa.</Epi> `resume` lee la primera palabra y llama a la función que haya ahí, sin saber de qué corutina se trata. Cuando se acaba, esa palabra se pone a cero. Es lo que mira `done`, y hacer un `resume` de más es llamar a la dirección cero.
+<Epi c="implementacion">Las dos primeras palabras son las direcciones de dos funciones, una para seguir y otra para destruir, y detrás va la promesa.</Epi> `resume` lee la primera palabra y llama a la función que haya ahí, sin saber de qué corutina se trata. Cuando se acaba, esa palabra se pone a cero. Es lo que mira `done`, y hacer un `resume` de más es llamar a la dirección cero.
 
 GCC pone lo mismo al principio, y a partir de ahí cada uno se organiza a su manera:
 
@@ -253,7 +253,7 @@ Al esperar hay que poner en marcha la otra, y hay dos maneras de escribirlo:
 Al acabar pasa lo mismo en el otro sentido, con `quien_espera`. Compilando con `CON_RESUME` se usa la primera manera las dos veces, y con mil vueltas suma 1000.
 
 <Predice id="un-millon-de-esperas" pregunta="¿Qué pasa con `CON_RESUME` y un millón de vueltas?">
-  <Opcion>Suma 1000000, igual de bien</Opcion>
+  <Opcion>Suma 1 000 000, igual de bien</Opcion>
   <Opcion>Se queda sin memoria dinámica, con un millón de marcos sin destruir</Opcion>
   <Opcion correcta>Se queda sin pila</Opcion>
   <Opcion>No acaba nunca, porque cada una espera a la otra</Opcion>
@@ -272,9 +272,15 @@ Con la otra manera, `await_suspend` devuelve el mango de la que tiene que seguir
 
 Eso es una <Define id="transferencia-simetrica">transferencia simétrica</Define>. Una corutina le cede el sitio a otra, sin que ninguna de las dos quede esperando debajo. Si no hay a quién cederlo se devuelve `std::noop_coroutine()`, que no hace nada, y el control vuelve a quien llamó al primer `resume`.
 
-La norma lo explica como una llamada a `resume` con una nota, que cualquier número de corutinas se puede hacer seguir así <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.4, párr. 5" />. No pone por escrito que la pila no crezca. En la práctica hace falta que el compilador convierta esa llamada en un salto, una <T id="llamada-de-cola">llamada de cola</T>. Clang lo hace aunque no se le pida que optimice. <Epi c="observacion">GCC 15.2, sin optimizar, no lo hace, y el mismo programa vuelve a morir:</Epi>
+La norma lo explica como una llamada a `resume` con una nota, que cualquier número de corutinas se puede hacer seguir así <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.4, párr. 5" />. No pone por escrito que la pila no crezca. En la práctica hace falta que el compilador convierta esa llamada en un salto, una <T id="llamada-de-cola">llamada de cola</T>. Clang lo hace aunque no se le pida que optimice. <Epi c="observacion">GCC 15.2 lo hace solo a partir de `-O2`. Con `-O1`, el mismo programa vuelve a morir:</Epi>
 
-<Salida ejemplo="corutinas-en-cpp/cadena" paso="sin-optimizar" />
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="con-o1" />
+
+Y no hay que fiarse ni siquiera de `-O2`. Si se le añade el vigilante de memoria, GCC deja de dar el salto:
+
+<Salida ejemplo="corutinas-en-cpp/cadena" paso="vigilada" />
+
+Clang, sin optimizar nada, llega al final:
 
 <Salida ejemplo="corutinas-en-cpp/cadena" paso="clang-sin-optimizar" />
 
@@ -340,7 +346,7 @@ Una tercera cosa que no conviene tener puesta al pararse es un cerrojo. Mientras
 
 <Desarrolla tema="std-generator" />
 
-Con C++20 llegaron las tres palabras, el mango y los dos esperables simples <F id="07-spec-2020-wg21-cpp20-n4861" en="§9.5.4 y §17.12" />, y ningún tipo que se pudiera usar. Había que escribirse el generador, como acabamos de hacer. C++23 trae uno, `std::generator`, y con GCC 15.2 y con Clang 21.1 ya funciona:
+Con C++20 llegaron las tres palabras, el mango y los dos esperables simples <F id="07-spec-2020-wg21-cpp20-n4861" en="§9.5.4 y §17.12" />, y ningún tipo que se pudiera usar. Había que escribirse el generador, como acabamos de hacer. C++23 trae uno, `std::generator`, y ya funciona con GCC 15.2, y también con Clang 21.1 si usa la biblioteca de GCC, que es lo normal en Linux:
 
 <Codigo ejemplo="corutinas-en-cpp/estandar" archivo="fichas.cpp" region="fichas" />
 
@@ -483,7 +489,7 @@ La 2 funciona mientras `notas` viva más que `g`, y deja de funcionar el día qu
 
 La 3 está mal. `nombre + ".txt"` es un temporal, y la vista se queda apuntando a él.
 
-La 4 compila y parece que mueve el vector, pero no lo hace. `v` es una referencia y al marco solo llega ella. Está en el mismo caso que la 2. Si se quiere mover hay que recibirlo por valor, como en la 1.
+La 4 compila y parece que mueve el vector, pero `notas` se queda como estaba. `v` es una referencia y al marco solo llega ella. Está en el mismo caso que la 2. Si se quiere mover hay que recibirlo por valor, como en la 1.
 
 </Solucion>
 </Ejercicio>

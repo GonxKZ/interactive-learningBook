@@ -88,7 +88,7 @@
     {
       "id": "python",
       "titulo": "En Python",
-      "orden": "python3 notas.py 2>&1 | tail -n 1",
+      "orden": "python3 notas.py 2>&1 | tail -n 4 | sed 's|\"/.*/|\"|'",
       "espera": {
         "clase": "exito",
         "salida": {

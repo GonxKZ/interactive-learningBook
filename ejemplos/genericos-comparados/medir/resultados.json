@@ -1,8 +1,8 @@
 {
   "id": "genericos-comparados/medir",
-  "huella": "042a64d52ce5206bf8a89584503c9ead66976f66fde9c222ca0bc35dfe237ec9",
+  "huella": "3f3f95393d1523f1fa5b16d692fb68dfd91124607f2186186bc99e24ee7e444f",
   "huellas": {
-    "manifiesto": "d1777bcd0c9fd9cbe0a82ead93d2839fe7e46a5cbb49cb90e55b7982ede4c550",
+    "manifiesto": "57d111daf68e374117afa86509fc62e7eaf1fb037c71dfe2dd908c31f611f6e0",
     "archivos": [
       {
         "nombre": "pila.c",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "Medir.java",
-        "huella": "889d460e5567ba0aa61b869168f5562bef5e029858d5df0f0cc5e257644495c2"
+        "huella": "a502d95eea78cebbedabb779c28dd1eba2131419adf6f3a111bbdf53e8b53052"
       },
       {
         "nombre": "pila.ts",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:45:35.968Z",
+  "ejecutado": "2026-12-23T17:25:17.334Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
@@ -52,15 +52,15 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 45.59
+    "carga": 33.52
   },
   "pasos": [
     {
       "id": "medir",
-      "orden": "clang -std=c23 -O2 pila.c -o c && gcc -std=c23 -O2 pila.c -o c-gcc && clang++ -std=c++23 -O2 pila.cpp -o cpp && rustc --edition 2024 -O pila.rs -o rs && javac Medir.java && tsc --strict --target es2024 pila.ts nodo.d.ts && (./c; ./c-gcc | sed 's/^C/C,_con_GCC/'; ./cpp; ./rs; java Medir; node --expose-gc pila.js; python3 pila.py) 2>/dev/null | awk 'BEGIN {printf \"%-14s %5s %7s\\n\", \"\", \"bytes\", \"tiempo\"} NR==1 {t = $3} {gsub(\"_\", \" \", $1); printf \"%-14s %5s %7.1f\\n\", $1, $2 ? int($2 + .5) : \"\", $3 / t}'",
+      "orden": "clang -std=c23 -O2 pila.c -o c && gcc -std=c23 -O2 pila.c -o c-gcc && clang++ -std=c++23 -O2 pila.cpp -o cpp && rustc --edition 2024 -O pila.rs -o rs && javac Medir.java && tsc --strict --target es2024 pila.ts nodo.d.ts && (./c; ./c-gcc | sed 's/^C/C,_con_GCC/'; ./cpp; ./rs; java Medir; java Medir otros; node --expose-gc pila.js; python3 pila.py) 2>/dev/null | awk 'BEGIN {printf \"%-14s %5s %7s\\n\", \"\", \"bytes\", \"tiempo\"} NR==1 {t = $3} {gsub(\"_\", \" \", $1); printf \"%-14s %5s %7.1f\\n\", $1, $2 ? int($2 + .5) : \"\", $3 / t}'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "               bytes  tiempo\nC                  4     1.0\nC, con GCC         4     8.2\nC++                4     1.0\nRust               4     1.0\nJava              25    11.8\nsin genérico           12.3\nTypeScript        10    24.7\nPython            40   428.8\n",
+      "salida": "               bytes  tiempo\nC                  4     1.0\nC, con GCC         4     5.9\nC++                4     1.0\nRust               4     1.0\nJava              24    10.9\nsin genérico           11.3\ncon 3 tipos             73.2\nTypeScript        10    24.1\nPython            40   291.7\n",
       "errores": ""
     }
   ]

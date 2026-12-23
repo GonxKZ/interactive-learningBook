@@ -15,7 +15,7 @@
     {
       "id": "medir",
       "titulo": "Lo que ocupa cada número y lo que tarda la búsqueda",
-      "orden": "clang -std=c23 -O2 pila.c -o c && gcc -std=c23 -O2 pila.c -o c-gcc && clang++ -std=c++23 -O2 pila.cpp -o cpp && rustc --edition 2024 -O pila.rs -o rs && javac Medir.java && tsc --strict --target es2024 pila.ts nodo.d.ts && (./c; ./c-gcc | sed 's/^C/C,_con_GCC/'; ./cpp; ./rs; java Medir; node --expose-gc pila.js; python3 pila.py) 2>/dev/null | awk 'BEGIN {printf \"%-14s %5s %7s\\n\", \"\", \"bytes\", \"tiempo\"} NR==1 {t = $3} {gsub(\"_\", \" \", $1); printf \"%-14s %5s %7.1f\\n\", $1, $2 ? int($2 + .5) : \"\", $3 / t}'",
+      "orden": "clang -std=c23 -O2 pila.c -o c && gcc -std=c23 -O2 pila.c -o c-gcc && clang++ -std=c++23 -O2 pila.cpp -o cpp && rustc --edition 2024 -O pila.rs -o rs && javac Medir.java && tsc --strict --target es2024 pila.ts nodo.d.ts && (./c; ./c-gcc | sed 's/^C/C,_con_GCC/'; ./cpp; ./rs; java Medir; java Medir otros; node --expose-gc pila.js; python3 pila.py) 2>/dev/null | awk 'BEGIN {printf \"%-14s %5s %7s\\n\", \"\", \"bytes\", \"tiempo\"} NR==1 {t = $3} {gsub(\"_\", \" \", $1); printf \"%-14s %5s %7.1f\\n\", $1, $2 ? int($2 + .5) : \"\", $3 / t}'",
       "espera": {
         "clase": "exito"
       }

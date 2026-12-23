@@ -60,6 +60,8 @@ Las seis dan 10 si se quita la línea del texto. Con ella ocurre esto:
 
 </Comparativa>
 
+<Epi c="observacion">En C, con `-fpermissive`, GCC 15 deja el error en un aviso y hace el programa.</Epi>
+
 El de Python sale en la línea 12, dentro de `maximo`:
 
 <Salida ejemplo="genericos-comparados/notas" paso="python" />
@@ -126,7 +128,7 @@ Las dos son de la misma clase, y cada objeto lleva apuntado qué se escribió en
 
 En C++, `Pila<int>` y `Pila<std::string>` son dos clases, cada una con sus funciones, y `maximo` se compila dos veces (<C id="instanciacion" />). Como al compilar ya se sabe qué es `T`, los `int` van seguidos en la memoria, y comparar dos es una instrucción. La macro de C hace lo mismo, y es quien la usa el que tiene que acordarse de pedir una copia para cada tipo y ninguna dos veces.
 
-También en C++ se puede escribir una sola función para todos los tipos. Recibe direcciones y otra función que sabe comparar, que es lo que hace `qsort`. En estos rayos X están las dos maneras de contar cuántos números pasan de uno dado:
+También en C++ se puede escribir una sola función para todos los tipos, que recibe direcciones y otra función que sabe comparar. En estos rayos X están las dos maneras de contar cuántos números pasan de uno dado:
 
 <RayosX id="rx-pila-generica-comparada" />
 
@@ -172,7 +174,7 @@ Lo decide según el tipo. La primera vez que alguien usa un `Stack<int>` escribe
 
 El tipo entero va además con cada objeto. En C#, preguntar si algo es un `Stack<string>` tiene respuesta, y si es un `Stack<int>`, la conversión lanza una excepción <F id="08-paper-2001-kennedy-syme-clr-generics" en="§2.2, pág. 3" />. A un genérico así se le llama <Define id="generico-reificado">reificado</Define>, que viene a querer decir convertido en cosa. Como la copia que comparten las clases vale lo mismo para `string` que para `Object`, cuando el código necesita saber con cuál está trabajando lo mira en una tabla que cuelga del objeto, a la que llaman diccionario.
 
-En esta máquina no hay .NET, así que las medidas son las del artículo. Compararon tres pilas, metiendo y sacando números muchas veces. Con `int`, la que los guardaba como `Object`, en cajas, tardaba 8,5 segundos. La genérica, 1,8, y la escrita a mano para `int`, 2,0. Con textos, que ya eran direcciones, casi no había diferencia, 3,5, 2,9 y 3,1 <F id="08-paper-2001-kennedy-syme-clr-generics" en="figura 9, pág. 10" />.
+En el ordenador de este libro no hay .NET, así que las medidas son las del artículo. Compararon tres pilas, metiendo y sacando números muchas veces. Con `int`, la que los guardaba como `Object`, en cajas, tardaba 8,5 segundos. La genérica, 1,8, y la escrita a mano para `int`, 2,0. Con textos, que ya eran direcciones, casi no había diferencia, 3,5, 2,9 y 3,1 <F id="08-paper-2001-kennedy-syme-clr-generics" en="figura 9, pág. 10" />.
 
 ## Lo que unos pueden y otros no
 
@@ -222,7 +224,7 @@ TypeScript no tiene que decidir cuántas copias hacer, porque no hace ninguna. Q
 
 <Salida ejemplo="genericos-comparados/sin-tipos" paso="pila" />
 
-Han desaparecido `<T>`, `private`, los tipos de los parámetros y el `!` de la línea 9, que le decía al compilador que ahí iba a haber un número. No se ha puesto ninguna comprobación en su sitio. Java deja una conversión en cada lugar donde se saca algo, de manera que si dentro hay otra cosa el programa se para, y aquí sigue como si nada.
+Han desaparecido `<T>`, `private`, los tipos de los parámetros y el `!` de la línea 9, que le decía al compilador que ahí iba a haber un número. No se ha puesto ninguna comprobación en su sitio. Java pone una conversión donde hace falta, por ejemplo al guardar en un `int` lo que se saca, y si dentro había otra cosa el programa se para. Aquí sigue como si nada.
 
 <Diseccion id="dis-pila-de-typescript" />
 
@@ -240,7 +242,7 @@ TypeScript compara los tipos por lo que tienen dentro, y no por su nombre (<C id
 
 <Codigo ejemplo="genericos-comparados/sin-tipos" archivo="formas.ts" resalta="1-2,6-7" />
 
-Compila entero. Una nota y un precio son los dos un objeto con un `valor` numérico, así que un precio vale como nota, y una pila de notas, como pila de precios. En los otros lenguajes con tipos habría que declararlo.
+Compila entero. Una nota y un precio son los dos un objeto con un `valor` numérico, así que un precio vale como nota, y una pila de notas, como pila de precios. En Java se puede declarar que un precio es una nota, con `extends`, y entonces la línea 6 vale también allí. La 7 sigue sin compilar, porque una pila de notas no es una pila de precios aunque un precio sea una nota (<C id="genericos-en-java" />).
 
 ### El motor se fija en lo que entra
 
@@ -259,7 +261,7 @@ JavaScript no sabe que en una pila solo va a haber números. V8, el motor que us
   </Respuesta>
 </Predice>
 
-<Epi c="observacion">Una lista de decimales no puede llevar un texto. V8 la ha convertido en una lista de direcciones, y ha tenido que meter en una caja cada uno de los números que ya estaban.</Epi> El tipo `number | string` estaba escrito desde el principio, y si hubiera llegado hasta el motor se habría sabido que podía entrar un texto, pero a él solo le llegan los datos.
+<Epi c="observacion">Una lista de decimales no puede llevar un texto. V8 la ha convertido en una lista de direcciones, y ha tenido que meter en una caja cada uno de los números que ya estaban. Al principio salen 10 bytes por número, y no 8, porque la lista pide sitio de más para poder crecer.</Epi> El tipo `number | string` estaba escrito desde el principio, y si hubiera llegado hasta el motor se habría sabido que podía entrar un texto, pero a él solo le llegan los datos.
 
 ## Apuntarlo y no mirarlo
 
@@ -300,11 +302,15 @@ La primera columna son los bytes de cada número. La segunda, las veces que tard
   </Respuesta>
 </Predice>
 
-La máquina de Java ha visto, al ejecutar, que en esa pila siempre hay `Integer`. Ha copiado `compareTo` dentro del bucle y ha dejado una comparación de enteros, así que aquí el borrado no cuesta tiempo. Cuesta la otra columna. Son 16 bytes de la caja, 4 de la dirección y lo que la lista ha pedido de más para crecer, contra los 4 de C++. Mientras todo quepa en la caché no se nota, y cuando ya no cabe hay que traer de la memoria seis veces más.
+La máquina de Java ha visto, al ejecutar, que en esa pila siempre hay `Integer`. Ha copiado `compareTo` dentro del bucle y ha dejado una comparación de enteros.
 
-La distancia de Java con C++ no viene de los genéricos, y la fila de C con GCC sirve para verlo. Clang y Rust han escrito un bucle que compara varios números a la vez, y GCC, con estas opciones, los compara de uno en uno. Con eso ya tarda casi lo que Java.
+En la fila de los tres tipos, antes de medir se ha llamado a la misma `mayores` con una pila de textos y con otra de decimales. La pila de enteros es igual que antes, con los mismos números, y ahora tarda casi siete veces más. Como hay una sola función, la máquina junta lo que apunta de las tres pilas, y al encontrarse con tres `compareTo` distintos ya no copia ninguno, y llama al que toque en cada vuelta. En C++ y en Rust esto no puede ocurrir, porque cada tipo tiene su copia.
 
-Python tarda cientos de veces más, y tampoco es por los tipos que no mira. Cada vuelta del bucle son varias instrucciones del intérprete, y cada `>` tiene que averiguar qué es lo que compara.
+El precio que se paga siempre es el de la otra columna. Son 16 bytes de la caja, 4 de la dirección y lo que la lista ha pedido de más para crecer, contra los 4 de C++. Mientras todo quepa en la caché no se nota, y cuando ya no cabe hay que traer de la memoria seis veces más.
+
+La distancia de la primera fila de Java con C++ no viene de los genéricos, porque la versión que no los tiene está igual de lejos. La fila de C con GCC enseña de dónde sale una buena parte. Clang y Rust han escrito un bucle que compara varios números a la vez, y GCC, con estas opciones, los compara de uno en uno.
+
+Python tarda cientos de veces más, y tampoco es por los tipos que no mira. Cada vuelta del bucle son varias instrucciones del intérprete, y en cada `>` hay que comprobar que los dos siguen siendo enteros e ir a buscarlos a su dirección.
 
 Con esto se puede hacer la tabla entera. La fila de C# sale del artículo de 2001, y las demás, de los programas:
 
@@ -315,8 +321,8 @@ Con esto se puede hacer la tabla entera. La fila de C# sale del artículo de 200
 | C, con una macro | Al usarla | Una por tipo | 4 bytes, en la pila | Son dos tipos distintos |
 | C++ | Al usarla | Una por tipo | 4 bytes, en la pila | Son dos tipos distintos |
 | Rust | Al escribirla | Una por tipo | 4 bytes, en la pila | Son dos tipos distintos |
-| C# <F id="08-paper-2001-kennedy-syme-clr-generics" en="§1.3 y §4.1" /> | Al escribirla | Una por cada tipo de valor, y otra para todas las clases | En la pila, sin caja | El objeto lo sabe todo |
-| Java | Al escribirla | Una | Una dirección, y la caja | No queda nada |
+| C# <F id="08-paper-2001-kennedy-syme-clr-generics" en="§1.3, §4.1 y §4.6" /> | Al escribirla | Una por cada tipo primitivo, y otra para todas las clases | En la pila, sin caja | El objeto lo sabe todo |
+| Java | Al escribirla | Una | Una dirección, y la caja | En el objeto, nada |
 | TypeScript | Al escribirla | Ninguna, es JavaScript | Lo que decida el motor | No queda nada |
 | Python | No se mira | Una | Una dirección, y el objeto | Queda una nota |
 
@@ -360,7 +366,7 @@ C y C++ escriben un 7. Los dos convierten el decimal al pasarlo como argumento y
 
 <Salida ejemplo="genericos-comparados/ejercicios" paso="medio-cpp-clang" />
 
-Java y Rust no compilan. Java convierte un `int` en `double` cuando hace falta, y nunca al revés sin que se le diga:
+Java y Rust no compilan. Al pasar un argumento, Java convierte un `int` en `double`, y no al revés:
 
 <Salida ejemplo="genericos-comparados/ejercicios" paso="medio-java" />
 

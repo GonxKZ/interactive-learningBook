@@ -33,7 +33,7 @@ export default definirMito({
   verdad:
     'Cada lenguaje decide cuántas copias hace, cuándo mira si están bien, cómo guarda los valores y qué recuerda del tipo. De ahí salen programas que ocupan distinto, tardan distinto y, algunas veces, que en un sitio existen y en otro no.',
   dondeSeRompe:
-    'Para una lista de objetos corriente, la creencia sirve. Una pila de textos ocupa parecido en Java y en C#, se usa igual y da los mismos resultados. Las diferencias salen con números, con muchos tipos o al preguntar por el tipo.',
+    'Para una lista de objetos corriente, la creencia sirve. Una pila de textos se guarda en Java y en C# de la misma manera, con direcciones, se usa igual y da los mismos resultados. Las diferencias salen con números, con muchos tipos o al preguntar por el tipo.',
   citas: [
     { recurso: '08-paper-2001-kennedy-syme-clr-generics', lugar: '§4.1, pág. 7' },
     { recurso: '08-paper-2020-griesemer-wadler-featherweight-go', lugar: '§1, págs. 2 y 3' },

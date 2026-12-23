@@ -71,7 +71,7 @@ const diseccion: Diseccion = {
       nombre: '`datos = []`',
       categoria: 'norma',
       queEs: 'La lista, vacía.',
-      porQue: 'Es lo único que ocupa memoria.',
+      porQue: 'Es lo que ocupa cada pila.',
       sinElla: 'No habría dónde guardar nada.',
     },
     {

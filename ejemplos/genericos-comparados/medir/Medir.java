@@ -38,7 +38,18 @@ class Medir {
         Pila<Integer> pocas = llenar(10_000);
         int[] suelta = pocas.datos.stream().mapToInt(x -> x).toArray();
         long[] mejor = {Long.MAX_VALUE, Long.MAX_VALUE};
-        long suma = 0, fin = System.nanoTime() + 6_000_000_000L;
+        long suma = 0;
+        if (args.length > 0) {
+            Pila<String> textos = new Pila<>();
+            Pila<Double> decimales = new Pila<>();
+            for (int x : suelta) {
+                textos.meter("" + x);
+                decimales.meter(x + 0.5);
+            }
+            for (int i = 0; i < 3000; ++i)
+                suma += mayores(textos, "5") + mayores(decimales, 5e5);
+        }
+        long fin = System.nanoTime() + 6_000_000_000L;
         while (System.nanoTime() < fin) {
             long a = System.nanoTime();
             suma += mayores(pocas, 500_000);
@@ -49,6 +60,10 @@ class Medir {
             mejor[1] = Math.min(mejor[1], c - b);
         }
         System.err.println(suma + muchas.datos.size());
+        if (args.length > 0) {
+            System.out.println("con_3_tipos 0 " + mejor[0] / 1e3);
+            return;
+        }
         System.out.println("Java " + ocupa / 1e6 + " " + mejor[0] / 1e3);
         System.out.println("sin_genérico 0 " + mejor[1] / 1e3);
     }

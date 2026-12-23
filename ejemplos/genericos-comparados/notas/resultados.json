@@ -1,8 +1,8 @@
 {
   "id": "genericos-comparados/notas",
-  "huella": "a8308f6f614e09e61752222215687366d04b22773ff7a934c505f7c0a4d26a39",
+  "huella": "cdbb45f3ac0f947023f42f348445df69911110eddb90e8dc3c44175b1899f6f9",
   "huellas": {
-    "manifiesto": "2382bd279786f1745676a7dedcb5bab342144598b09a876275f7d15d0a786ea0",
+    "manifiesto": "ed8f83614347d3ada6f1bf0f14521ab696482c59dcc7e9336161fb6945508102",
     "archivos": [
       {
         "nombre": "notas.c",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:58:26.360Z",
+  "ejecutado": "2026-12-23T17:08:16.157Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
@@ -111,10 +111,10 @@
     },
     {
       "id": "python",
-      "orden": "python3 notas.py 2>&1 | tail -n 1",
+      "orden": "python3 notas.py 2>&1 | tail -n 4 | sed 's|\"/.*/|\"|'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "TypeError: '>' not supported between instances of 'int' and 'str'\n",
+      "salida": "  File \"notas.py\", line 12, in maximo\n    if x > m:\n       ^^^^^\nTypeError: '>' not supported between instances of 'int' and 'str'\n",
       "errores": ""
     },
     {

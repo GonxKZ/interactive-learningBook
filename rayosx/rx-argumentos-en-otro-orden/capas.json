@@ -1,0 +1,58 @@
+{"id":"rx-argumentos-en-otro-orden","huella":"3af6ea750b1658e5138cbb91164ff684c7c629559d7655fdd44ba2f82a2e5757","huellas":{"manifiesto":"84fa40a32a798e487d6c92e33bbe62a6a7c1115a09ed2899be5a9d6a3b92d99f","archivos":[{"nombre":"llamar.cpp","huella":"abc0b3ab14e29ba2a3fd0da072f5664ea560424589e945d8f6fe2c8b45ec8f12"}]},"generado":"2026-12-23T07:48:07.002Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump llamar.cpp"},"lineas":[
+{"texto":"FunctionDecl used a 'int ()'","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":8}]},
+{"texto":"FunctionDecl used b 'int ()'","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":8}]},
+{"texto":"FunctionDecl used sumar 'int (int, int)'","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":"|-ParmVarDecl 'int'","origenes":[{"linea":3,"columna":11,"lineaFinal":3,"columnaFinal":14}]},
+{"texto":"`-ParmVarDecl 'int'","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":19}]},
+{"texto":"FunctionDecl llamar 'int ()'","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":41}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":5,"columna":14,"lineaFinal":5,"columnaFinal":41}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":5,"columna":16,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"    `-CallExpr 'int'","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"      |-ImplicitCastExpr 'int (*)(int, int)' <FunctionToPointerDecay>","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":28}]},
+{"texto":"      | `-DeclRefExpr 'int (int, int)' lvalue Function 'sumar' 'int (int, int)'","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":28}]},
+{"texto":"      |-CallExpr 'int'","origenes":[{"linea":5,"columna":29,"lineaFinal":5,"columnaFinal":32}]},
+{"texto":"      | `-ImplicitCastExpr 'int (*)()' <FunctionToPointerDecay>","origenes":[{"linea":5,"columna":29,"lineaFinal":5,"columnaFinal":30}]},
+{"texto":"      |   `-DeclRefExpr 'int ()' lvalue Function 'a' 'int ()'","origenes":[{"linea":5,"columna":29,"lineaFinal":5,"columnaFinal":30}]},
+{"texto":"      `-CallExpr 'int'","origenes":[{"linea":5,"columna":34,"lineaFinal":5,"columnaFinal":37}]},
+{"texto":"        `-ImplicitCastExpr 'int (*)()' <FunctionToPointerDecay>","origenes":[{"linea":5,"columna":34,"lineaFinal":5,"columnaFinal":35}]},
+{"texto":"          `-DeclRefExpr 'int ()' lvalue Function 'b' 'int ()'","origenes":[{"linea":5,"columna":34,"lineaFinal":5,"columnaFinal":35}]}
+]},
+{"id":"ir","profundidad":"intermedia","variante":"Clang 21.1 · -O0","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O0 -fno-discard-value-names -S -emit-llvm -o - llamar.cpp"},"lineas":[
+{"texto":"define dso_local noundef i32 @_Z6llamarv() {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":13}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %call = call noundef i32 @_Z1av()","origenes":[{"linea":5,"columna":29,"lineaFinal":5,"columnaFinal":32}]},
+{"texto":"  %call1 = call noundef i32 @_Z1bv()","origenes":[{"linea":5,"columna":34,"lineaFinal":5,"columnaFinal":37}]},
+{"texto":"  %call2 = call noundef i32 @_Z5sumarii(i32 noundef %call, i32 noundef %call1)","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"  ret i32 %call2","origenes":[{"linea":5,"columna":16,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare noundef i32 @_Z5sumarii(i32 noundef, i32 noundef)","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":20}]},
+{"texto":"","origenes":[]},
+{"texto":"declare noundef i32 @_Z1av()","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":8}]},
+{"texto":"","origenes":[]},
+{"texto":"declare noundef i32 @_Z1bv()","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":8}]}
+]},
+{"id":"gcc","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -masm=intel -S -o - llamar.cpp"},"lineas":[
+{"texto":"_Z6llamarv:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":13}]},
+{"texto":"\tpush\trbx","origenes":[{"linea":5,"columna":14,"lineaFinal":5,"columnaFinal":15}]},
+{"texto":"\tcall\t_Z1bv@PLT","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tmov\tebx, eax","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tcall\t_Z1av@PLT","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tmov\tesi, ebx","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tpop\trbx","origenes":[{"linea":5,"columna":40,"lineaFinal":5,"columnaFinal":41}]},
+{"texto":"\tmov\tedi, eax","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tjmp\t_Z5sumarii@PLT","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]}
+]},
+{"id":"clang","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2 -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -masm=intel -fno-verbose-asm -S -o - llamar.cpp"},"lineas":[
+{"texto":"_Z6llamarv:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":13}]},
+{"texto":"\tpush\trbx","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":13}]},
+{"texto":"\tcall\t_Z1av@PLT","origenes":[{"linea":5,"columna":29,"lineaFinal":5,"columnaFinal":32}]},
+{"texto":"\tmov\tebx, eax","origenes":[{"linea":5,"columna":29,"lineaFinal":5,"columnaFinal":32}]},
+{"texto":"\tcall\t_Z1bv@PLT","origenes":[{"linea":5,"columna":34,"lineaFinal":5,"columnaFinal":37}]},
+{"texto":"\tmov\tedi, ebx","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tmov\tesi, eax","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tpop\trbx","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]},
+{"texto":"\tjmp\t_Z5sumarii@PLT","origenes":[{"linea":5,"columna":23,"lineaFinal":5,"columnaFinal":38}]}
+]}
+]}

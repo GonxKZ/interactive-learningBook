@@ -92,7 +92,7 @@ const MODELOS: Readonly<Record<Modelo, string>> = {
 
 /** La fila en la que todos los accesos llegan a la memoria, y lo que ha leído cada lectura. */
 function Fila({ estado, pieza }: ParaDibujar) {
-  const { prueba, modelo, fila } = estado;
+  const { prueba, fila } = estado;
   const tarjetas = tarjetasDe(prueba);
   const cuantas = tarjetas.length;
   const puestas = fila.flatMap((id) => tarjetas.filter((tarjeta) => tarjeta.id === id));
@@ -157,11 +157,6 @@ function Fila({ estado, pieza }: ParaDibujar) {
           </span>
         ))}
       </div>
-      <p className="tor-rotulo">
-        <span>
-          Así llegan a la memoria, en <b>{MODELOS[modelo]}</b>
-        </span>
-      </p>
     </>
   );
 }
@@ -180,6 +175,12 @@ function Tira({ estado, sucesos, pieza }: ParaDibujar & Pick<Props, 'sucesos'>) 
   const registro = recien?.clase === 'lee' ? recien.registro : null;
   return (
     <div className="tor-tira" {...pieza('resultado')}>
+      <p className="tor-tira__dicho" data-acabada={acabada ? '' : undefined}>
+        <span>
+          Así llegan a la memoria, en <b>{MODELOS[estado.modelo]}</b>
+        </span>
+        {acabada && <b>{haSalido ? 'Ha salido lo que se buscaba' : 'No es lo que se buscaba'}</b>}
+      </p>
       {muestras.map((muestra) => (
         <span
           key={muestra.registro}
@@ -195,9 +196,6 @@ function Tira({ estado, sucesos, pieza }: ParaDibujar & Pick<Props, 'sucesos'>) 
           <span className="tor-trozo__busca">se busca {muestra.busca}</span>
         </span>
       ))}
-      <span className="tor-tira__dicho" data-ha-salido={haSalido ? '' : undefined}>
-        {!acabada ? '\u00A0' : haSalido ? 'Ha salido lo que se buscaba' : 'No es lo que se buscaba'}
-      </span>
     </div>
   );
 }

@@ -49,13 +49,13 @@
     position: relative;
     display: grid;
     grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
-    grid-template-rows: 1.5em 2.3em auto;
+    grid-template-rows: 1.5em 2em auto;
   }
 
   .tor-arcos {
     position: absolute;
     inset-block-start: 1.5em;
-    block-size: 2.3em;
+    block-size: 2em;
     pointer-events: none;
   }
 
@@ -137,7 +137,7 @@
     display: grid;
     place-content: start center;
     min-inline-size: 2.4em;
-    block-size: 2.3em;
+    block-size: 2.2em;
     translate: -50% 0;
     z-index: 2;
   }
@@ -161,7 +161,7 @@
   /* — Los cables —————————————————————————————————————————————————————————— */
 
   .tor-cables {
-    block-size: 4.2em;
+    block-size: 3.4em;
   }
 
   .tor-cables path {
@@ -239,13 +239,8 @@
 
   /* Lo que se lee en este paso no se sabe hasta que la lectura está en su lugar. */
   :is(.tor-leido, .tor-fuentes path)[data-ultimo],
-  .tor-tira__dicho {
+  .tor-tira__dicho > span + b {
     opacity: var(--llega);
-  }
-
-  .tor-rotulo {
-    color: var(--tinta-secundaria);
-    text-align: center;
   }
 
   /* — La tira ————————————————————————————————————————————————————————————— */
@@ -253,7 +248,6 @@
   .tor-tira {
     display: flex;
     flex-wrap: wrap;
-    margin-block-start: 0.8em;
   }
 
   .tor-trozo {
@@ -327,14 +321,24 @@
     }
   }
 
+  /* Al acabar, el resultado ocupa el sitio del rótulo. */
   .tor-tira__dicho {
+    display: grid;
     flex: 1 0 100%;
-    padding-block-start: 0.35em;
+    padding-block: 0.2em 0.5em;
     text-align: center;
   }
 
-  .tor-tira__dicho[data-ha-salido] {
-    font-weight: 700;
+  .tor-tira__dicho > * {
+    grid-area: 1 / 1;
+  }
+
+  .tor-tira__dicho > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .tor-tira__dicho[data-acabada] > span {
+    opacity: calc(1 - var(--llega));
   }
 
   /* En un portátil la página es ancha y baja: la letra la marca la altura. */

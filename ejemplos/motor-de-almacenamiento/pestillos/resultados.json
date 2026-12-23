@@ -1,0 +1,42 @@
+{
+  "id": "motor-de-almacenamiento/pestillos",
+  "huella": "cdbb7a05d3d6dac6fd836ff7ac1e2701897b316817b4ce13da0231294398f1bb",
+  "huellas": {
+    "manifiesto": "4ce9972dfed0cdaa74e862cc44910c4b0da2067a19a6c425f48bbdafdacd77d2",
+    "archivos": [
+      {
+        "nombre": "ordenes.py",
+        "huella": "ab4aed2ee52df9e0e21b9441e611a4ef81a610415279b266960de78d61f3ca9b"
+      },
+      {
+        "nombre": "cangrejo.cpp",
+        "huella": "cf69897a0521c527d737b30cdbd6def1baffbd632145c24a98605479c3be1a5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:23:25.407Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ordenes",
+      "orden": "python3 ordenes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     órdenes   sale que no está\ncon nada                  10              6\ncon pestillos            140              0\ncon la de la derecha      13              0\nEl primero que falla: busca, mete, mete, busca, mete\n",
+      "errores": ""
+    },
+    {
+      "id": "cangrejo",
+      "orden": "clang++ -std=c++23 -stdlib=libstdc++ -Wall -Wextra -O1 -g -fsanitize=thread cangrejo.cpp -o cangrejo && setarch -R ./cangrejo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20000 claves entre 4 hilos. No se han encontrado 0 al momento y 0 al acabar.\n",
+      "errores": ""
+    }
+  ]
+}

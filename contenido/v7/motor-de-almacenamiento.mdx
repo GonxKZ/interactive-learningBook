@@ -1,0 +1,514 @@
+En 2007, Joseph Hellerstein, Michael Stonebraker y James Hamilton quisieron contar cómo está hecha una base de datos por dentro. Empezaron por un aeropuerto. Alguien que atiende una puerta de embarque pulsa un botón para ver la lista de pasajeros de un vuelo, y desde ahí van siguiendo lo que pasa <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§1.1, pp. 4-7" />.
+
+Vamos a hacer lo mismo con un archivo de verdad. Tiene un millón de reservas de cinco mil vuelos, ocupa 50 megabytes y lo ha escrito SQLite. Para leerlo no usaremos SQLite. Hemos hecho un programa de 120 líneas que abre el archivo, lee trozos y apunta cuáles, y así se puede ver qué ha tenido que hacer la base de datos para contestar.
+
+## Una reserva entre un millón
+
+<Desarrolla tema="paginas-de-la-base-de-datos" />
+
+La tabla es esta, y las reservas se han metido sin mirar de qué vuelo son, según las iba haciendo la gente:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="reservas.py" region="tabla" />
+
+El archivo está partido en trozos de 4096 bytes, y todos miden lo mismo. Son las páginas de la base de datos. La primera es la 1, y para encontrar cualquier otra basta con multiplicar:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="lector.py" region="lee" />
+
+Queremos la reserva 738 214, y hay 12 352 páginas donde mirar.
+
+<Predice id="cuantas-paginas" pregunta="¿Cuántas páginas hay que leer para encontrarla?" ejemplo="motor-de-almacenamiento/archivo" paso="una">
+  <Opcion>Unas catorce, porque cada una descarta la mitad de las que quedan</Opcion>
+  <Opcion salida="página  6408">Tres</Opcion>
+  <Opcion>Miles, porque los vuelos están mezclados</Opcion>
+  <Respuesta>
+  Tres. Partir por la mitad son catorce veces, y cada página que se lee descarta mucho más que la mitad, porque lleva dentro cientos de claves. La primera reduce las 12 352 a una zona, la segunda reduce la zona a una página, y en la tercera está la reserva.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="motor-de-almacenamiento/archivo" paso="una" />
+
+La página 2 es la raíz de un árbol. Tiene 21 claves que reparten las reservas entre 22 páginas de debajo. En la 6572 hay 397, y en la 6408 están ya las filas. El árbol lleva dentro los números de las páginas y no direcciones de memoria, así que para seguirlo hay que volver cada vez al archivo:
+
+<Lamina id="lam-de-la-consulta-al-byte" />
+
+La palabra página se usa para tres cosas. El disco tiene las suyas, que son lo mínimo que lee o escribe, y casi siempre miden 4096 bytes. El sistema operativo reparte la memoria en otras, que en x86-64 miden lo mismo. Las de la base de datos las elige ella, y van de 1 a 16 kilobytes según cuál sea <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§5, p. 3" />. En este archivo coinciden las tres. Todas las suyas miden igual para que el sitio que deja una sirva para cualquier otra. Las bases de datos con varios archivos no pueden multiplicar sin más, y tienen una tabla que dice en qué archivo y a partir de qué byte está cada número de página.
+
+## Tres semanas para leer una página
+
+<Desarrolla tema="memoria-y-disco" />
+
+La memoria se lee byte a byte y se borra al apagar. En el disco lo escrito se queda, y a cambio hay que leer una página entera aunque solo interese un byte. Lo que más los separa es el tiempo. En el curso de bases de datos de Carnegie Mellon lo cuentan estirándolo. Si leer un dato de la caché más cercana al procesador costara un segundo, leer de un SSD costaría 4,4 horas, y de un disco duro, 3,3 semanas <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§1, p. 2" />. No dicen de qué máquina hablan. Deshaciendo la cuenta, por cada nanosegundo de la caché salen 16 microsegundos en el SSD y 2 milisegundos en el disco.
+
+Con esa diferencia, lo que se cuenta son páginas. Douglas Comer lo dejó dicho en 1979, en el artículo que hizo famosos estos árboles: el número de accesos al disco es una medida razonable de lo que cuesta un índice, y las comparaciones que se hagan con la página ya en la memoria importan mucho menos <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 3" />. De ahí sale la forma del árbol. Un nodo con dos hijos obligaría a leer una página para descartar la mitad, así que se mete en cada nodo todo lo que quepa en una página:
+
+<Ecuacion id="ec-niveles-de-un-indice" />
+
+Con cien millones de reservas en vez de un millón harían falta cuatro páginas en vez de tres. La raíz y los nodos de debajo se usan tanto que casi siempre están ya en la memoria, y entonces solo se va al disco a por la hoja.
+
+## Lo que ocupa Pablo Gil
+
+<Desarrolla tema="una-tupla-por-dentro" />
+
+El programa decía que la reserva está en la ranura 3 y empieza en el byte 3969 de su página. Estos son los bytes que hay ahí:
+
+<Diseccion id="dis-una-fila-en-el-disco" />
+
+De los 28, 18 son letras. El resto dice cómo leerlas, y no lleva el nombre de ninguna columna, porque se repetiría un millón de veces. Está una sola vez en la página 1, que es una tabla con las demás tablas. Los valores van en el orden en que se escribieron en `CREATE TABLE`, que es lo que hacen casi todas <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§8, p. 4" />.
+
+Cada base de datos pone cosas distintas en la cabecera. Las que tienen varias versiones de cada fila apuntan qué transacción la escribió, para saber quién la puede ver, y de eso habla <C id="transacciones" />. Y si una fila no cabe en una página, lo normal es dejar en ella el principio y un número. El número dice en qué otra página sigue <F id="sqlite-2024-documentacion-3-46-1" en="`fileformat2.html`, §1.6" />.
+
+## Mover las filas sin que se entere nadie
+
+<Desarrolla tema="pagina-con-ranuras" />
+
+Las filas no miden todas lo mismo, y dentro de la página hay que saber dónde empieza cada una. En SQLite, y en casi todas las demás, una <Define id="pagina-con-ranuras">página con ranuras</Define> lo resuelve así. Detrás de una cabecera va una lista de números de dos bytes, las ranuras, y cada uno dice dónde empieza una fila. Las filas se ponen desde el final de la página hacia atrás. Lo que queda en medio está libre, y la página se llena cuando las ranuras y las filas se tocan <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§7, p. 4" />.
+
+La nuestra, hecha en Python, guarda en la ranura también lo que ocupa la fila:
+
+<Codigo ejemplo="motor-de-almacenamiento/ranuras" archivo="pagina.py" region="pagina" />
+
+Al borrar no se mueve nada. La ranura se pone a cero y el hueco se queda donde estaba:
+
+<Codigo ejemplo="motor-de-almacenamiento/ranuras" archivo="pagina.py" region="borra" />
+
+En una página nueva caben 169 reservas. Borramos una de cada dos y queremos meter otra.
+
+<Predice id="cabe-una-mas" pregunta="Se han borrado 85 reservas. ¿Cabe una más?" ejemplo="motor-de-almacenamiento/ranuras" paso="llenar">
+  <Opcion>Sí, hay sitio de sobra</Opcion>
+  <Opcion salida="la siguiente no cabe">No</Opcion>
+  <Opcion>Solo si es más corta que alguna de las borradas</Opcion>
+  <Respuesta>
+  No cabe ninguna. Hay más de 1500 bytes sin usar, repartidos en 85 huecos, y `mete` solo mira el sitio que queda entre las ranuras y las filas, donde hay 8.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="motor-de-almacenamiento/ranuras" paso="llenar" />
+
+Al compactar, los 8 bytes libres pasan a ser 1637. La fila 9 se ha ido del byte 3903 al 3994, y quien la conociera como «la 9 de esta página» la sigue encontrando. El número de página y el de ranura juntos son su <Define id="identificador-de-registro">identificador de registro</Define>, y es lo que guardan muchos índices para decir dónde está una fila. Si guardaran el byte habría que cambiarlos cada vez que se compacta una página.
+
+Por eso las ranuras borradas se quedan. La columna de ranuras sigue en 169 después de borrar. Si se quitara la 4, la 5 pasaría a ser la 4, y un índice que apuntara a la 4 daría una reserva que no es. En nuestro archivo de SQLite no hay que tener ese cuidado, porque sus índices no guardan la ranura, y enseguida veremos qué guardan.
+
+El compilador deja la búsqueda de una fila en unas pocas instrucciones. La última suma lo que dice la ranura a la dirección de la página, y por eso la misma página se puede leer en cualquier sitio de la memoria:
+
+<RayosX id="rx-pagina-con-ranuras" />
+
+## En qué página queda sitio
+
+<Desarrolla tema="archivo-sin-orden-y-directorio" />
+
+Falta decidir a qué página va una fila nueva. Lo más sencillo es ponerla en cualquiera donde quepa. Un archivo hecho así se llama en inglés *heap file*, y no tiene nada que ver con la zona de memoria donde se pide con `malloc` ni con el montículo de los algoritmos. Es un archivo sin orden, donde las filas están en la página en la que cayeron <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§6, p. 3" />.
+
+Para no abrir páginas a ver si hay sitio, la base de datos guarda aparte unas cuantas que forman un directorio. Por cada página de datos apuntan dónde está y cuánto le queda libre. Una sola página de 4096 bytes con dos bytes por entrada lleva la cuenta de 2048, así que mirar el directorio es barato. También tiene que estar en el disco, y si se va la luz entre escribir la fila y apuntar el sitio que queda, los dos dicen cosas distintas. En ese caso manda la página. El sitio que queda se puede apuntar mal sin que se pierda nada, porque quien llega a una página que resulta estar llena busca otra. Dónde está cada página, en cambio, no se puede equivocar.
+
+SQLite no hace esto con sus tablas. Las filas de `reservas` están en las hojas de un árbol, ordenadas por su número, y el sitio de una fila nueva lo decide el árbol.
+
+## Todos los pasajeros de un vuelo
+
+<Desarrolla tema="claves-compuestas-y-duplicadas" />
+
+En la puerta de embarque no saben ningún número de reserva. Quieren todas las del EX3520, y son 200. En el árbol de la tabla no se pueden buscar, porque está ordenado por número. Para eso hay otro árbol, un índice, que está ordenado por vuelo:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="consulta.py" region="maneras" />
+
+Hay doscientas reservas con el mismo vuelo, y un árbol necesita poder distinguir sus claves. En cada entrada de este índice están el vuelo y el número de la reserva, `('EX3520', 738214)`, y así no hay dos iguales. El número sirve también para ir a la tabla a por el resto de la fila. Otras bases de datos dejan que se repitan, y las que no caben en la hoja siguen en páginas aparte <F id="16_gui_2024_cmu_15445_08_indexes1" en="§2, p. 3" />.
+
+La tercera manera cambia la tabla. Está en otro archivo, y su clave son dos columnas juntas, el vuelo y el asiento:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="agrupa.py" region="tabla" />
+
+<Predice id="lecturas-por-lista" pregunta="Con el índice se encuentran las 200 reservas del vuelo. ¿Cuántas páginas se leen en total?" ejemplo="motor-de-almacenamiento/archivo" paso="lista">
+  <Opcion>Unas cinco, porque en el índice las 200 están seguidas</Opcion>
+  <Opcion salida="605">Unas seiscientas</Opcion>
+  <Opcion>Unas 8700, las mismas que leyendo toda la tabla</Opcion>
+  <Respuesta>
+  Son 605. En el índice están seguidas y se leen en un momento. Con cada número hay que bajar por el árbol de la tabla, que son tres páginas, y eso se hace 200 veces.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="motor-de-almacenamiento/archivo" paso="lista" />
+
+Para buscar por vuelo y asiento basta con conocer el principio de la clave. Con el vuelo se llega al primero de sus asientos y se sigue leyendo hasta que cambia. Al revés no funciona. Si solo se sabe que el asiento es el 23E hay que leerlo todo, igual que no se puede buscar en un listín por el nombre de pila.
+
+Las 200 reservas se hicieron en momentos distintos y están repartidas por casi 200 hojas. Muchas de las 605 lecturas son la misma raíz una y otra vez, y las páginas diferentes son 226. Si antes de ir a la tabla se ordenan los números por la página en la que están, cada una se lee una sola vez <F id="16_gui_2024_cmu_15445_08_indexes1" en="§2, p. 3" />.
+
+Con la tabla agrupada bastan 6 páginas, porque los 200 pasajeros están juntos. El inconveniente es que una tabla solo se puede guardar en un orden. Quien busque por número de reserva en esa otra tabla necesita un índice, y cada entrada tendría que llevar el vuelo y el asiento para poder encontrar la fila. Y si se lee la mitad de la tabla, el índice deja de compensar. A tres lecturas por reserva, con 3000 ya son más que recorriéndola entera.
+
+## Quedarse con lo que se acaba de leer
+
+<Desarrolla tema="marcos-del-buffer-pool" />
+
+De las 605 lecturas sobraban 379, y la siguiente lista volverá a pedir la raíz. La base de datos tiene una zona de memoria repartida en marcos, trozos que miden lo mismo que una página, y una tabla que dice qué página hay en cada uno. Eso es el <Define id="buffer-pool">buffer pool</Define>. La página se copia en el marco tal como está en el disco, sin traducir nada, y cuando hace falta se vuelve a escribir igual <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§5.3, pp. 74-75" />.
+
+Esa tabla solo existe mientras el programa está en marcha. Dice dónde está cada página en la memoria, y no hay que confundirla con el directorio de antes, que dice dónde está en el disco y no se puede perder.
+
+Este tiene tres marcos, y es lo bastante pequeño para que se note cuándo falla:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="fijar.py" region="marcos" />
+
+Quien pide una página recibe el propio marco, y no una copia, porque copiar 4096 bytes para leer 28 sería tirar el tiempo. Por eso hay que decir cuándo se ha terminado. Mientras alguien la usa la página está <Define id="pagina-fijada">fijada</Define> (*pinned*), y `hueco` no la puede elegir. En la primera mitad de esta prueba la soltamos demasiado pronto:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="fijar.py" region="prueba" />
+
+<Predice id="soltar-demasiado-pronto" pregunta="Después de soltar la página de Pablo Gil se piden otras tres. ¿Qué escribe la línea «Y ahora»?" ejemplo="motor-de-almacenamiento/archivo" paso="fijar">
+  <Opcion>La misma reserva, porque nadie ha tocado la variable `marco`</Opcion>
+  <Opcion salida="Y ahora 691225 EX3262 29E Javi Navarro">La reserva de otra persona</Opcion>
+  <Opcion>Bytes sin sentido, y el programa se para</Opcion>
+  <Respuesta>
+  La variable es la misma, y dentro del marco hay otra página. Como también es una hoja de `reservas`, todo cuadra. Tiene una ranura 3, la ranura señala una fila y la fila se lee bien.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="motor-de-almacenamiento/archivo" paso="fijar" />
+
+No hay ningún error que buscar. En la puerta de embarque sale Javi Navarro, que va en otro vuelo, y pasa solo cuando la memoria está tan llena que el marco se reutiliza en ese instante. En C++ esto se protege con un objeto que fija al construirse y suelta en su destructor, para que nadie tenga que acordarse.
+
+Lo contrario también falla, y en la última línea se ve. Con las tres fijadas no hay dónde poner la cuarta. Si alguien fija páginas y se olvida de soltarlas, la base de datos se va quedando sin marcos.
+
+### Lo que hizo Berkeley DB
+
+<Desarrolla tema="berkeley-db-por-dentro" />
+
+Con esta manera de trabajar, un hijo de un nodo es un número de página. Seguirlo significa buscar en la tabla, fijar el marco y soltar el anterior. En un árbol que estuviera entero en la memoria con punteros normales sería leer una dirección.
+
+Los autores de Berkeley DB cuentan que lo eligieron a sabiendas. Sus páginas tienen en la memoria el mismo formato que en el disco, así que se pueden escribir sin convertir nada, y a cambio recorrer un índice cuesta más. Y lo cuesta también cuando todo cabe en la memoria y no se va a escribir nunca, porque cada acceso fija y suelta igual <F id="16_lib_2011_aosa_v1_bdb" en="§4.6" />. Quien sabe que sus datos van a caber siempre puede hacerlo de otra forma, y eso son las bases de datos en memoria.
+
+## Dejar la escritura para luego
+
+<Desarrolla tema="paginas-sucias" />
+
+Cuando cambia una fila, cambia en el marco. La página queda <Define id="pagina-sucia">sucia</Define>, que quiere decir que lo que hay en el disco se ha quedado viejo. Si cada cambio se escribiera en el momento, cien ventas seguidas en la misma página serían cien escrituras. Esperando es una.
+
+La cuenta llega al necesitar el marco. En `hueco` se ve que una página limpia se tira sin más, porque en el disco hay otra igual, y que una sucia hay que escribirla antes. Quien había pedido solo una lectura se encuentra esperando también a una escritura que no es suya. Para que no pase, muchas bases de datos tienen un hilo que va escribiendo las sucias en los ratos tranquilos y las deja limpias, sin echarlas <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§4, p. 5" />.
+
+Tampoco se pueden escribir en cualquier momento. Antes que la página tiene que estar en el disco el apunte de lo que se cambió, y por qué se cuenta en <C id="registro-y-recuperacion" />. En el laboratorio se ve lo que cuesta un cambio pequeño contando las dos cosas:
+
+<Laboratorio id="lab11" escena="almacenamiento/la-pagina-entera-por-un-byte" />
+
+### La mitad nueva y la mitad vieja
+
+<Desarrolla tema="escrituras-a-medias" />
+
+Un disco promete que cada una de sus páginas se escribe entera o no se escribe. No promete nada sobre dos seguidas. Si la base de datos usa páginas de 8192 bytes sobre un disco de 4096, un corte de luz puede dejar la primera mitad nueva y la segunda vieja <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§5, p. 3" />. En una página con ranuras eso es muy mala noticia. Las ranuras están al principio y las filas al final, y las ranuras nuevas señalarían sitios donde todavía están las filas de antes.
+
+Con una suma de comprobación en la cabecera se nota que está rota, y saberlo no la arregla. Hace falta una copia buena en otro sitio:
+
+<Laboratorio id="lab11" escena="almacenamiento/media-pagina" />
+
+## A qué página se echa
+
+<Desarrolla tema="politicas-de-reemplazo" />
+
+Con todos los marcos ocupados hay que elegir uno. Lo que casi siempre funciona es echar a la página que lleva más tiempo sin usarse, que es la política LRU. Llevar la cuenta exacta obliga a recolocar algo en cada acceso, también cuando la página ya estaba. CLOCK se acerca bastante con un solo bit por marco:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="marcos.py" region="clock" />
+
+Los marcos forman un círculo y una manecilla los recorre. Si el que señala se ha usado, le quita la marca y sigue. La primera página que encuentra sin marca se va, y es una que no se ha usado desde la vuelta anterior.
+
+Para probarlas hemos apuntado las páginas que piden trescientas listas de pasajeros. Hoy salen diez vuelos, y nueve de cada diez listas son de alguno de ellos. Hay 3000 marcos, una cuarta parte de la base de datos. En la segunda columna, cada cincuenta listas alguien hace un informe que lee la tabla entera.
+
+<Predice id="leer-la-tabla-entera" pregunta="Con LRU, una lista lee de media 19 páginas del disco. ¿Cuántas leerá si cada cincuenta listas se recorre la tabla entera, sin contar las del propio recorrido?" ejemplo="motor-de-almacenamiento/archivo" paso="politicas">
+  <Opcion>Las mismas, porque el recorrido solo lee</Opcion>
+  <Opcion salida="42">Más del doble</Opcion>
+  <Opcion>Menos, porque el recorrido deja la tabla en la memoria</Opcion>
+  <Respuesta>
+  Más del doble. El recorrido mete casi 8700 páginas en 3000 marcos, y cuando acaba no queda ninguna de las que se estaban usando. Lo que ha dejado es el final de la tabla, que no le sirve a nadie.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="motor-de-almacenamiento/archivo" paso="politicas" />
+
+Es una <Define id="inundacion-secuencial">inundación secuencial</Define>. LRU supone que lo que se acaba de usar se va a usar pronto, y en un recorrido pasa lo contrario. Cada página se lee una vez y no se vuelve a mirar. CLOCK imita a LRU y falla igual.
+
+LRU-2 mira cuándo fue el penúltimo uso en vez del último. Las páginas del recorrido no tienen penúltimo, y se van las primeras:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="marcos.py" region="lru2" />
+
+Se parece bastante a la manera de las dos listas. Las páginas nuevas entran en una lista de paso, de donde se van pronto, y solo quien se vuelve a usar pasa a la otra <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§4, pp. 4-5" />. En la última fila de la tabla no se ha cambiado la política. Quien recorre la tabla tiene sus propios 32 marcos y da vueltas en ellos. La base de datos lo puede hacer porque sabe que es un recorrido, y lo sabe antes de leer la primera página. También puede decir cuáles importan, por ejemplo que la raíz de un índice se quede.
+
+<Instrumento id="ins-reemplazo-de-paginas" escena="un-recorrido" />
+
+## Por qué no lo hace el sistema operativo
+
+<Desarrolla tema="por-que-no-mmap" />
+
+Todo esto se parece mucho a la memoria virtual, que también tiene marcos, páginas sucias y algo parecido a CLOCK. Con `mmap` se puede ver el archivo como si fuera memoria y dejar que el sistema traiga las páginas cuando se tocan. La idea es antigua. Comer hablaba en 1979 de «virtual B-trees», y entre las ventajas ponía que del movimiento de páginas se ocupa el propio ordenador, y que las de cerca de la raíz se quedan en la memoria porque se usan mucho <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 11" />.
+
+El problema está en que el sistema escribe las páginas sucias cuando le parece. Este programa pasa 30 euros de Ana a Bea, con cada cuenta en una página, y se muere justo en medio:
+
+<Codigo ejemplo="motor-de-almacenamiento/sin-permiso" archivo="traspaso.py" region="maneras" />
+
+<Salida ejemplo="motor-de-almacenamiento/sin-permiso" paso="traspaso" />
+
+Con `mmap` no hay ningún momento en que se diga «ahora se puede escribir». Al restar en la memoria ya se ha cambiado el archivo para todos los demás programas, y el sistema lo llevará al disco cuando quiera. Con marcos propios, lo que no se ha escrito se pierde, que en este caso es lo que hacía falta.
+
+El segundo problema son los errores. Hacemos que la página 2 deje de poderse leer, recortando el archivo mientras está abierto:
+
+<Codigo ejemplo="motor-de-almacenamiento/sin-permiso" archivo="recortado.py" region="lee" />
+
+<Salida ejemplo="motor-de-almacenamiento/sin-permiso" paso="con-pread" />
+
+<Salida ejemplo="motor-de-almacenamiento/sin-permiso" paso="con-mmap" />
+
+Con `pread` se nota que han llegado menos bytes, se avisa y las demás consultas siguen. Con `mmap` no hay ninguna llamada que pueda fallar. Leer una variable se convierte en una señal, `SIGBUS`, y el programa entero se muere, con todos sus clientes. Se puede atrapar la señal, y entonces hay que averiguar desde ahí qué consulta estaba leyendo qué.
+
+Además, un hilo que toca una página que no está se queda parado sin haberlo pedido, y nadie sabe cuáles van a esperar. Y cuando el sistema quita una página tiene que avisar a los demás procesadores para que la olviden de su TLB, cosa que con muchos hilos se nota <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§3, p. 3" />. Existen `madvise`, `mlock` y `msync` para darle instrucciones, y usarlas todas bien da tanto trabajo como tener marcos propios.
+
+El sistema tampoco se queda quieto cuando se lee con `pread`. Guarda su copia, y la misma página acaba dos veces en la memoria. Para evitarlo se abre el archivo con `O_DIRECT`, y así lo hacen casi todas. PostgreSQL es de las que siguen contando con la caché del sistema <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§5, p. 5" />.
+
+## El árbol que está en todas partes
+
+<Desarrolla tema="el-b-tree-de-comer" />
+
+El artículo de Comer se llama «The Ubiquitous B-Tree», y en la primera página dice que estos árboles se habían convertido «de facto» en la forma normal de organizar un archivo. Llevaban menos de diez años existiendo. En una nota cuenta que los autores nunca explicaron de dónde viene la B. Podría ser de *balanced*, de *broad* o de *bushy*, y había quien decía que de Boeing, la empresa donde trabajaban Rudolf Bayer y Edward McCreight cuando los inventaron <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="pp. 1 y 3" />.
+
+En la versión original, cada clave está en un solo sitio, que puede ser un nodo o una hoja. En la variante B+-Tree todas las claves están en las hojas, y las de los nodos solo indican el camino <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 9" />. En nuestro archivo están las dos. La tabla es del segundo tipo, y sus nodos no tienen más que números de fila y de página, y por eso caben unos 392 hijos en cada uno. El índice por vuelo es del primero. En `recorre` se nota, porque cada clave que encuentra en un nodo también cuenta:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="consulta.py" region="recorre" />
+
+Si las claves están todas en las hojas, y cada hoja sabe cuál es la siguiente, para leer un tramo no hay que volver a subir. Con el original sí, y se ve en esa función, que va y viene entre un nodo y sus hijos. Las hojas de las tablas de SQLite no se señalan unas a otras, y también tiene que pasar por el nodo de arriba.
+
+### Cuando la hoja está llena
+
+<Desarrolla tema="dividir-y-fusionar-paginas" />
+
+Al meter una clave en una hoja llena, la hoja se parte. La mitad de la derecha se va a una página nueva, y en el nodo de arriba hay que poner una clave que las separe. Si el nodo también estaba lleno, se parte él:
+
+<Codigo ejemplo="motor-de-almacenamiento/arbol" archivo="arbol.py" region="mete" />
+
+En una hoja la clave que separa se copia arriba y se queda también abajo, porque es de una fila que existe. En un nodo se muda, porque allí solo indicaba el camino y tenerla en los dos sitios no serviría de nada. Cuando se parte la raíz se pone otra encima, y así crece el árbol. Por eso todas las hojas están siempre a la misma distancia.
+
+Cada división deja dos páginas a medio llenar. En el laboratorio se ve cuánto importa el orden en que llegan las claves:
+
+<Laboratorio id="lab11" escena="almacenamiento/claves-en-orden" />
+
+Con 300 000 claves y hojas de 255 pasa lo mismo:
+
+<Salida ejemplo="motor-de-almacenamiento/arbol" paso="llenar" />
+
+Con las claves en orden, cada hoja se queda en la mitad para siempre, porque nada de lo que venga después cae en ella. El truco está en `parte`. Si la que no cabe es la última de todo el árbol, se va ella sola y la hoja se queda llena. Con las claves revueltas el truco no hace nada, y tampoco estorba. En ese caso las hojas están a veces más llenas y a veces menos, según lo que haga desde la última división, y de media se acercan al 69 %. Andrew Yao demostró que es el logaritmo natural de 2 <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 13" />.
+
+Al borrar se hace al revés. Si una hoja baja de la mitad, coge claves de la de al lado, y si a la de al lado tampoco le sobran, las dos se juntan en una y arriba se quita la que las separaba. Muchas bases de datos no lo hacen enseguida. Si justo después llega otra clave habría que volver a partir, así que dejan hojas medio vacías y las juntan más tarde, varias de una vez <F id="16_gui_2024_cmu_15445_08_indexes1" en="§3.2, p. 4" />.
+
+## Que en cada nodo quepan más hijos
+
+<Desarrolla tema="encoger-el-arbol" />
+
+Cuantos más hijos tiene cada nodo, menos niveles hacen falta, y con claves largas caben pocos. Una clave de un nodo solo tiene que servir para saber por dónde seguir. Si a un lado acaba «compilador» y al otro empieza «computador», con «compu» ya se sabe:
+
+<Codigo ejemplo="motor-de-almacenamiento/arbol" archivo="separa.py" region="separa" />
+
+Lo hemos probado con un índice de direcciones de correo inventadas, a cien por hoja:
+
+<Salida ejemplo="motor-de-almacenamiento/arbol" paso="separa" />
+
+Caben casi el doble, y con dos niveles de nodos se llega a más del triple de hojas. Comer lo contaba ya, con «computer» y «electronic», que se separan con una «e» <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="pp. 10-12" />.
+
+En una hoja no se puede recortar así, porque hay que saber si la clave que se busca es la que está. Pero las claves seguidas se parecen, y lo que tienen igual al principio se escribe una vez para toda la página. Si hay muchas filas con la misma clave, tampoco se repite. Se pone una vez, con la lista de filas detrás <F id="16_gui_2024_cmu_15445_08_indexes1" en="§4, p. 6" />.
+
+Otros dos ahorros son de tiempo. Si un hijo está en la memoria, en el nodo se puede poner la dirección de su marco en lugar del número de página, y uno se ahorra preguntar a la tabla. Hay que acordarse de volver a poner el número antes de que el hijo se vaya. Lo llaman *pointer swizzling*. Y para hacer un índice de una tabla que ya existe no se meten las claves de una en una. Se ordenan todas, se llenan las hojas de izquierda a derecha y se construyen los nodos encima. En las hojas del índice por vuelo, que se creó con la tabla ya llena, hay 273 entradas de media. Al 69 % habrían sido 188 <F id="16_gui_2024_cmu_15445_08_indexes1" en="§4.4 y §4.5, pp. 6-7" />.
+
+### Buscar dentro de una página
+
+<Desarrolla tema="buscar-dentro-de-un-nodo" />
+
+En el nodo 6572 hay 397 claves. Se pueden mirar una por una, y con instrucciones que comparan varias a la vez no es tan mala idea. Partiendo por la mitad bastan nueve, y así lo hace nuestro lector:
+
+<Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="lector.py" region="busca" />
+
+Si las claves son números repartidos por igual se puede hasta calcular más o menos dónde estará, como cuando se abre un diccionario por la mitad para buscar la M. Se queda en los artículos, porque las claves de verdad pocas veces son tan regulares <F id="16_gui_2024_cmu_15445_08_indexes1" en="§3.4, p. 5" />.
+
+Lo que se ahorra aquí son nanosegundos, y no se notan al lado de una lectura del disco. Cuando el árbol está en la memoria pasa a ser lo único que cuesta, y entonces conviene que el nodo sea mucho más pequeño que una página del disco y quepa en unas pocas líneas de la caché. De esos árboles trata <C id="arboles-para-la-cache" />. En el otro extremo, para un disco duro que tarda milisegundos en llegar a su sitio, se usan nodos de alrededor de un megabyte, porque ya que se ha llegado sale a cuenta leer más <F id="16_gui_2024_cmu_15445_08_indexes1" en="§3.1, p. 4" />.
+
+## Dos hilos en el mismo árbol
+
+<Desarrolla tema="cerrojos-y-pestillos" />
+
+En una base de datos entran muchos a la vez. Alguien busca la clave 40 mientras otro mete la 35, y resulta que la 35 cae en la misma hoja y la hoja está llena. El que mete tiene que hacer tres cosas, crear la página nueva, recortar la vieja y decírselo a la raíz. El que busca hace dos, mirar la raíz e ir a la hoja que le ha dicho. Entre un paso y otro se puede colar el otro hilo, y hay diez maneras de que se mezclen.
+
+<Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="ordenes.py" region="mete" />
+
+<Predice id="la-clave-que-no-esta" pregunta="La 40 está en el árbol antes, durante y después. Si no se protege nada, ¿en cuántas de las diez contesta que no está?" ejemplo="motor-de-almacenamiento/pestillos" paso="ordenes">
+  <Opcion>En ninguna, porque nadie la borra</Opcion>
+  <Opcion>En una, si coincide justo a la mitad</Opcion>
+  <Opcion salida="con nada                  10              6">En seis</Opcion>
+  <Respuesta>
+  En más de la mitad. Basta con que mire la raíz antes de que se la avise y llegue a la hoja después de que la hayan recortado. Entre las dos cosas puede no pasar ni un microsegundo.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="motor-de-almacenamiento/pestillos" paso="ordenes" />
+
+Lo que hace falta es que nadie mire una página mientras otro la cambia. En los demás capítulos a eso se le llama cerrojo, y en las bases de datos esa palabra ya está ocupada. Un <T id="cerrojo">cerrojo</T> protege datos de otras transacciones, por ejemplo la fila de una cuenta. Se tiene hasta que la transacción acaba, que pueden ser segundos, y si dos se esperan para siempre hay alguien que lo nota y deshace una. Lo de aquí es un <Define id="pestillo">pestillo</Define> (*latch*). Lo coge un hilo para tocar una página, lo suelta en cuanto termina y nadie vigila si se quedan esperando. No hay nada que deshacer, y tampoco se le ofrece a quien usa la base de datos <F id="16_gui_2024_cmu_15445_10_indexconcurrency" en="§2, p. 1" />.
+
+Suele tener dos modos. Para leer pueden cogerlo varios, y para escribir, uno solo. En C++ es `std::shared_mutex`. Cuando se van a tener muy poco rato, algunos prefieren dar vueltas mirando una variable atómica, que no llama al sistema pero gasta procesador mientras espera y hace que la línea de caché vaya de un núcleo a otro <F id="16_gui_2024_cmu_15445_10_indexconcurrency" en="§3, pp. 2-3" />.
+
+### Coger el de abajo antes de soltar el de arriba
+
+<Desarrolla tema="pestillos-en-cangrejo" />
+
+Un pestillo para todo el árbol sería correcto, y solo dejaría entrar a uno. Con uno por página, el que busca coge el de la raíz, coge el del hijo y solo entonces suelta el de la raíz. Así baja sin dejar nunca un momento en que el hijo pueda cambiar sin que él lo sepa. Se llaman <Define id="pestillos-en-cangrejo">pestillos en cangrejo</Define>, por la forma de andar <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.5, p. 92" />.
+
+<Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="cangrejo.cpp" region="esta" />
+
+`suyo` coge el del hijo, y al mover el pestillo a `cogido` se suelta el que había antes. Quien escribe no puede soltar tan pronto, porque la división puede subir. Tiene que mirar si el hijo es seguro, que aquí quiere decir que le queda sitio. Si lo es, lo de abajo no va a llegar más arriba y se sueltan todos los de encima:
+
+<Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="cangrejo.cpp" region="mete" />
+
+<Salida ejemplo="motor-de-almacenamiento/pestillos" paso="cangrejo" />
+
+Está compilado con el detector de carreras de Clang, que no ha encontrado ninguna. Hay un pestillo más de los que parece, `pestillo`, que protege cuál es la raíz. Sin él, alguien podría leer la raíz vieja justo cuando se está poniendo otra encima.
+
+Quien escribe empieza cogiendo la raíz solo para él, y durante ese rato no entra nadie. Las divisiones son raras, y por eso se suele ir con optimismo. Se baja con pestillos de lectura, se coge el de escritura solo en la hoja, y si resulta que está llena se suelta todo y se empieza otra vez de la manera segura <F id="16_gui_2024_cmu_15445_10_indexconcurrency" en="§5, p. 4" />.
+
+<Instrumento id="ins-pestillos-en-cangrejo" escena="partir-una-hoja" />
+
+Nadie se queda esperando para siempre porque todos bajan. Al pasar de una hoja a la de al lado eso se rompe. Uno que recorre hacia la derecha tiene la hoja A y quiere la B. Otro que tiene la B está borrando y quiere la A para juntarlas. Como aquí no hay quien lo detecte, el que no consigue el pestillo no espera. Suelta lo que tenga y empieza otra vez.
+
+En la última fila de la tabla el que busca no coge dos pestillos a la vez. Cada hoja guarda hasta qué clave llega y cuál es la de su derecha. Si al llegar busca una clave que ya no le toca a esa hoja, sabe que la han partido entretanto y pasa a la siguiente:
+
+<Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="ordenes.py" region="busca" />
+
+PostgreSQL usa un esquema de estos en sus índices generalizados, que sirven también para datos sin un orden único, como los de un mapa <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.5, p. 93" />.
+
+## Escribir otro árbol en vez de cambiar este
+
+<Desarrolla tema="arbol-que-no-se-sobrescribe" />
+
+Media página escrita, dos hilos en la misma hoja y las páginas sucias son problemas de cambiar algo en su sitio. DBDB, una base de datos de juguete que se construye en un capítulo de *500 Lines or Less*, no cambia nada. Escribe siempre al final del archivo. Para cambiar un nodo escribe otro, y también hay que escribir otro padre que lo señale, y así hasta la raíz:
+
+<Codigo ejemplo="motor-de-almacenamiento/raiz" archivo="copia.py" region="archivo" />
+
+Los nodos que no están en ese camino se quedan donde estaban, y los usan el árbol viejo y el nuevo. Lo único que se escribe encima es la dirección de la raíz, que está al principio del archivo y cabe en un sector, de modo que se escribe entera o no se escribe. Quien estaba leyendo sigue con la raíz de antes hasta que termina, sin coger ningún pestillo, y ve la base de datos como era cuando empezó <F id="16_lib_2016_aosa_500l_dbdb_dog_bed_database" en="«Characterizing Failure» y «Inserting and Updating»" />.
+
+El orden importa mucho. El disco puede escribir las cosas en otro distinto del que se le han pedido, y si la raíz llega antes que los nodos señala un sitio donde todavía no hay nada. Hemos probado todo lo que puede haber llegado cuando se va la luz:
+
+<Salida ejemplo="motor-de-almacenamiento/raiz" paso="copia" />
+
+Con `fsync` antes de escribir la raíz siempre queda el árbol viejo o el nuevo. Sin él, 7 de las 16 posibilidades dejan un árbol que no se puede leer. El capítulo de DBDB dice que lo llama, y en el código que enseña no está. `commit_root_address` hace `self._f.flush()`, que pasa los datos de Python al sistema y no los lleva al disco <F id="16_lib_2016_aosa_500l_dbdb_dog_bed_database" en="«Inserting and Updating»" />. En un proyecto para aprender no pasa nada. Buscar los `fsync` en el código de lo que uno usa, en vez de fiarse de la explicación, sí merece la pena.
+
+La última línea es lo que se paga. Después de diez mil cambios hay 146 668 nodos en el archivo, y se usan mil. Los demás son de árboles que ya no mira nadie, y para recuperar el sitio hay que copiar los buenos a otro archivo. En una página con ranuras era lo mismo, y se llamaba compactar.
+
+## Cuando los datos son una red
+
+<Desarrolla tema="adyacencia-sin-indice" />
+
+Pregunta por los amigos de los amigos de alguien. Con una tabla de amistades y un índice, cada persona cuesta bajar por el árbol, y si tiene cien amigos se baja cien veces más. Con el doble de gente en la tabla el árbol tarda más en tener otro nivel, y acaba teniéndolo.
+
+Las bases de datos de grafos guardan en cada persona dónde están sus amistades, y en cada amistad dónde están las dos personas. Dar un paso es seguir un puntero, y cuesta lo mismo haya las personas que haya. Se llama <Define id="adyacencia-sin-indice">adyacencia sin índice</Define>. Dagoba, otra de las de *500 Lines or Less*, es así <F id="16_lib_2016_aosa_500l_dagoba_graph_database" en="«Performance»" />. Para encontrar a la primera persona sí usa un índice.
+
+Al explicarlo exagera un poco. Dice que si mirar diez entradas cuesta un milisegundo, mirar diez millones costará casi dos semanas. Si se miran de una en una son un millón de milisegundos, 17 minutos. Sigue siendo mucho para una lista de amigos.
+
+Su intérprete tampoco recorre de más. Si se piden solo diez resultados, cada paso de la consulta le pide al anterior uno cada vez, y para cuando tiene diez <F id="16_lib_2016_aosa_500l_dagoba_graph_database" en="«The Problem with Being Eager»" />. Es la misma idea que usamos en `recorre`, donde el `yield` hace que no se lea ninguna hoja que no se haya pedido.
+
+Seguir un puntero es barato si lo que señala está en la memoria. Si el grafo no cabe, cada amigo puede estar en una página distinta, y vuelve a haber que ir al disco por cada uno. Se arregla poniendo cerca a los que se suelen pedir juntos, como hicimos con los pasajeros de un vuelo.
+
+## De la puerta de embarque a la página
+
+<Desarrolla tema="mapa-de-un-gestor" />
+
+Hellerstein y los otros dos reparten una base de datos en cinco partes, y la consulta del aeropuerto pasa por todas <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§1.1, pp. 4-7" />. La primera habla con el cliente, recuerda quién es y le contesta. La segunda decide qué proceso o qué hilo se ocupa, y si hay demasiados le hace esperar, que es lo que contaba <C id="colas-y-contrapresion" />. La tercera lee el SQL, comprueba que puede preguntar eso y elige cómo hacerlo, por ejemplo si usar el índice o leer la tabla entera, para lo que tiene que calcular algo parecido a nuestras 605 y 8680 lecturas.
+
+La cuarta es la de este capítulo. Tiene los árboles, los marcos y las páginas, y ahí van también los cerrojos y el registro. Los autores dicen que es la única que de verdad es de una pieza, y que en casi todas las bases de datos comerciales se puede separar de la que lee el SQL, y no en trozos <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6, p. 78" />. La política de reemplazo depende de lo que haga la consulta, una página sucia no se puede escribir sin mirar el registro y partir una hoja obliga a coger pestillos. La quinta son las cosas comunes, como el catálogo, la memoria y las copias en otras máquinas.
+
+Al acabar se deshace el camino. Se sueltan los pestillos y las páginas, se confirma la transacción y en la pantalla sale la lista con sus doscientos nombres.
+
+## Ejercicios
+
+<Ejercicio id="mil-millones" titulo="Mil millones de filas" tipo="lapiz">
+
+Una base de datos usa páginas de 8192 bytes. En un índice, cada entrada lleva una clave de 8 bytes y otros 8 que dicen dónde está la fila, y en los nodos, 8 que dicen cuál es la página del hijo. Las páginas están llenas al 69 %. ¿Cuántas páginas hay que leer para encontrar una clave entre mil millones, y cuánta memoria hace falta para tener siempre dentro todos los nodos?
+
+<Pista>
+
+Calcula primero cuántas entradas caben en una página. Después cuántas hojas son, cuántos nodos señalan esas hojas y cuántos señalan esos nodos.
+
+</Pista>
+
+<Solucion>
+
+En una página caben 512 entradas de 16 bytes, sin contar la cabecera, y al 69 % son unas 353. Mil millones entre 353 son 2,8 millones de hojas. Para señalarlas hacen falta unos 8000 nodos, para esos 8000 hacen falta 23, y encima va la raíz. Son cuatro niveles, así que cuatro páginas para llegar a la entrada y una más para leer la fila.
+
+Los nodos son unos 8050, y a 8 kilobytes cada uno ocupan 66 megabytes. Las hojas son 23 gigabytes. Con 66 megabytes de memoria, encontrar cualquiera de mil millones cuesta una lectura del disco, y otra la fila.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="echar-a-la-que-hacia-falta" titulo="Echar a la que hacía falta" tipo="lapiz">
+
+Hay tres marcos vacíos. Escribe una lista de páginas, lo más corta que puedas, en la que CLOCK echa una página que se vuelve a pedir justo después y LRU-2 no la habría echado. Sigue las dos a mano.
+
+<Pista>
+
+LRU-2 echa primero a las que solo se han usado una vez. Haz que una se use dos veces al principio.
+
+</Pista>
+
+<Solucion>
+
+Vale 1, 1, 2, 3, 4, 1. Con las cuatro primeras se llenan los tres marcos, y los tres tienen marca. Al pedir la 4, la manecilla de CLOCK les quita la marca a los tres, da la vuelta y echa a la 1, que es la primera que encuentra sin ella. Y la siguiente que se pide es la 1.
+
+LRU-2 ve que la 2 y la 3 se han usado una vez, y la 1, dos. Se va la 2, y la 1 sigue ahí. Si a la 1 no la hubiera vuelto a pedir nadie, LRU-2 habría guardado una página inútil. No adivina el futuro, y apuesta por que lo que se ha usado dos veces se usará una tercera.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ranuras-libres" titulo="Volver a usar las ranuras" tipo="codigo">
+
+En `Pagina`, cada reserva que se borra deja su ranura para siempre. Si se borra y se mete muchas veces en la misma página, ¿en qué acaba? Cambia `mete` para que use una ranura borrada si la hay. ¿Qué se rompe, y qué tendría que hacer antes la base de datos para que no se rompa?
+
+<Pista>
+
+Piensa en un índice que todavía tiene apuntado «la 4 de esta página», y en lo que encontrará cuando vaya.
+
+</Pista>
+
+<Solucion>
+
+Cada ranura son cuatro bytes, así que después de unas mil la página está llena de ranuras a cero y no cabe ninguna fila.
+
+<Codigo ejemplo="motor-de-almacenamiento/ranuras" archivo="reutilizar.py" region="reutiliza" />
+
+El peligro es el índice. Aquí se borra a Bea sin quitar su entrada, y la ranura pasa a ser de otra persona:
+
+<Codigo ejemplo="motor-de-almacenamiento/ranuras" archivo="reutilizar.py" region="indice" />
+
+<Salida ejemplo="motor-de-almacenamiento/ranuras" paso="reutilizar" />
+
+Quien busca a Bea encuentra a Irene, que va en otro vuelo, igual que nos pasó al soltar el marco demasiado pronto. Antes de volver a usar una ranura hay que estar seguro de que ningún índice la nombra. Una manera es no dar por libres las ranuras al borrar, y hacerlo después, en una pasada que quite primero las entradas de los índices.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-guardar-junto" titulo="Qué guardar junto" tipo="diseno">
+
+La compañía hace estas cuatro consultas, y la primera se hace mucho más que las otras:
+
+1. Los pasajeros de un vuelo, ordenados por asiento.
+2. Una reserva, por su número.
+3. Los vuelos que ha reservado una persona.
+4. Cuántas personas han pedido comida vegana este año.
+
+Decide en qué orden guardas la tabla y qué índices haces. Cuenta, más o menos, las páginas que lee cada consulta.
+
+<Pista>
+
+La tabla solo puede estar en un orden. Y cada índice hay que cambiarlo en cada reserva nueva.
+
+</Pista>
+
+<Solucion>
+
+La tabla, por vuelo y asiento. La primera consulta lee 5 páginas con las del árbol, y salen ya ordenadas.
+
+Para la segunda, un índice por número que lleve el vuelo y el asiento. Son tres páginas del índice y otras tres de la tabla, y casi todos los nodos estarán en la memoria.
+
+Para la tercera, un índice por pasajero, también con el vuelo dentro. Como solo se preguntan los vuelos, la respuesta está entera en el índice y no hay que ir a la tabla. A veces eso se hace a propósito, y se añaden a un índice columnas que no hacen falta para buscar.
+
+Para la cuarta, ninguno. Se hace una vez al año y lee muchas filas, así que recorrer la tabla es lo razonable, con sus propios marcos para no echar a los demás. Un índice por comida costaría una escritura más en cada reserva de todo el año para ahorrarse eso.
+
+</Solucion>
+
+</Ejercicio>

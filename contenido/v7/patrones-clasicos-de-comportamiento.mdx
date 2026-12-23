@@ -22,7 +22,9 @@ La primera fila es la del objeto y la quinta, la de la plantilla. Son 19 instruc
   </Respuesta>
 </Predice>
 
-Lo raro es la segunda fila. Con un puntero a función no hay objeto ni tabla que consultar, y solo se ahorran dos instrucciones. El salto no es lo que cuesta. Cuando el compilador ve la multiplicación dentro del bucle, usa instrucciones que mezclan dieciséis colores de golpe, y con una función que recibe un color y devuelve otro no puede, porque no sabe qué hay dentro. Y la última fila vuelve a ser un objeto con funciones virtuales, y va casi igual de bien que la plantilla. Antes de elegir entre todas estas hay que saber qué pone cada una en la memoria.
+Lo raro es la segunda fila. Con un puntero a función no hay objeto ni tabla que consultar, y solo se ahorran dos instrucciones. Lo demás se va por dos sitios, y la última columna los separa, porque en ella GCC tiene prohibido mezclar varios colores a la vez. De 17 se baja a 9 por no llamar a nadie, y de 9 a 1,3 porque el compilador, cuando tiene la multiplicación delante, usa instrucciones que mezclan dieciséis colores de golpe. Con una función que recibe un color y devuelve otro no puede hacer ni una cosa ni la otra.
+
+La última fila vuelve a ser un objeto con funciones virtuales, y va casi igual de bien que la plantilla. Antes de elegir entre todas estas hay que saber qué pone cada una en la memoria.
 
 ## El catálogo dio nombre a lo que ya se hacía
 
@@ -72,7 +74,7 @@ Hay otras cuatro maneras de decir cómo se mezcla. Esto es lo que ocupa cada una
 
 Un <T id="puntero-a-funcion">puntero a función</T> son 8 bytes y no pide nada. Tampoco lleva datos, y la opacidad habría que pasarla aparte en cada llamada.
 
-`std::function` guarda cualquier cosa que se pueda llamar con esa firma, y siempre ocupa 32 bytes. En la biblioteca de GCC, 16 son un hueco para lo que se guarda, 8 señalan a una función que sabe copiarlo y destruirlo, y los otros 8, a la que sabe llamarlo. La opacidad cabe en el hueco. Una curva de tonos, que es una tabla de 256 bytes, no cabe, y hay que pedir memoria. La norma de C++ solo recomienda no pedirla para cosas pequeñas y no dice cuánto es pequeño <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.2, párr. 15" />.
+`std::function` guarda cualquier cosa que se pueda llamar con esa firma, y siempre ocupa 32 bytes. En la biblioteca de GCC, 16 son un hueco para lo que se guarda, 8 señalan a una función que sabe copiarlo y destruirlo, y los otros 8, a la que sabe llamarlo. La opacidad cabe en el hueco. Una curva de tonos, que es una tabla de 256 bytes, no cabe, y hay que pedir memoria. Tampoco va ahí un `shared_ptr`, que ocupa 16 justos, porque GCC solo usa el hueco para lo que se puede copiar byte a byte, y al copiar un `shared_ptr` hay que sumar uno a su cuenta. La norma de C++ solo recomienda no pedirla para cosas pequeñas y no dice cuánto es pequeño <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.2, párr. 15" />.
 
 La lambda que se pasa a una plantilla ocupa justo lo que ha capturado. Qué función es no hay que guardarlo en ninguna parte, porque lo dice su tipo. El compilador hace una copia del bucle para cada tipo, con la mezcla dentro.
 
@@ -90,7 +92,7 @@ La pregunta está escrita dentro del bucle, y con `-O3` GCC la saca fuera. Mira 
 |---|---|---|---|
 | Objeto virtual | Sí | Cualquiera, sin recompilar el bucle | Los que quiera |
 | Puntero a función | Sí | Cualquiera | No |
-| `std::function` | Sí | Cualquiera | Sí, y si pasan de 16 bytes pide memoria |
+| `std::function` | Sí | Cualquiera | Sí, y pide memoria si pasan de 16 bytes o no se copian byte a byte |
 | `enum` y `switch` | Sí, y se puede guardar en un archivo | Quien pueda tocar el `switch` | Aparte |
 | Lambda y plantilla | No, se decide al compilar | Cualquiera, recompilando el bucle | Sí |
 
@@ -130,11 +132,11 @@ Devuelve el estado nuevo en lugar de ponerlo él porque, si `Apretado` cambiase 
 
 ### Crear un estado en cada cambio pide memoria
 
-En cada trazo se pasa por tres estados, y cada uno es una petición. Hay otras dos maneras. En una, los tres estados viven siempre dentro del ratón y el puntero va de uno a otro. Como ya no se construyen al llegar, conservan lo que tenían la última vez, y hace falta una función que los ponga a punto, lo que se suele llamar una acción de entrada:
+En cada trazo se pasa por tres estados, y cada uno es una petición. Hay otras dos maneras. En una, los tres estados viven siempre dentro del ratón y el puntero va de uno a otro. Como ya no se construyen al llegar, conservan lo que tenían la última vez, y hace falta una función que los ponga a punto, lo que se suele llamar una acción de entrada. Aquí tiene que ir a buscar el primer punto a `apretado`, que es quien lo guardó:
 
 <Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_fijos.hpp" region="trazando" />
 
-La otra es `std::variant`, que tiene sitio para el estado más grande y apunta cuál de ellos hay. Los cuatro ratones hacen exactamente lo mismo, y no cuestan igual:
+La otra es `std::variant`, que tiene sitio para el estado más grande y apunta cuál de ellos hay. Los cuatro ratones dejan los mismos puntos en los mismos trazos, y no cuestan igual:
 
 <Salida ejemplo="patrones-clasicos-de-comportamiento/estados" paso="comparar" />
 
@@ -146,7 +148,7 @@ En Rust, el `enum` lleva los datos dentro y el `match` hace de `switch`:
 
 <Codigo ejemplo="patrones-clasicos-de-comportamiento/rust" archivo="estados.rs" region="raton" />
 
-`desde` solo se puede leer en la rama de `Apretado`. Si mañana se añade un estado y nadie dice qué hacer con él, el compilador no deja pasar el programa. Eso, mientras no se escriban ramas para todo lo demás. Aquí las dos últimas lo son, y con ellas se ha perdido el aviso.
+`desde` solo se puede leer en la rama de `Apretado`. Si mañana se añade un estado y nadie dice qué hacer con él, el compilador no deja pasar el programa. Eso, mientras no se escriban ramas para todo lo demás. Aquí las dos últimas lo son, y con ellas se ha perdido el aviso. Se recupera con un `match` por estado y, dentro de cada uno, otro por suceso.
 
 <Instrumento id="ins-maquina-de-estados" />
 
@@ -260,7 +262,15 @@ Al borrarse la ayuda, la miniatura ocupa su sitio, y el bucle pasa al siguiente.
   </Respuesta>
 </Predice>
 
-Es un fallo muy desagradable, porque quien lo sufre no ha hecho nada. Y si el bucle estuviera escrito con iteradores, borrar en mitad del recorrido sería <T id="comportamiento-indefinido">comportamiento indefinido</T>. La lista enlazada se salva porque mira cuál es el siguiente antes de avisar. Tampoco es perfecta. Si la ayuda, en lugar de borrarse ella, borrase a la miniatura, el siguiente ya no estaría en la lista. Lo más sencillo que aguanta todos los casos es no borrar nada durante el recorrido. Se pone a nulo la casilla de quien se va, el bucle se salta las nulas, y al terminar se quitan.
+Es un fallo muy desagradable, porque quien lo sufre no ha hecho nada. Y si el bucle estuviera escrito con iteradores, borrar en mitad del recorrido sería <T id="comportamiento-indefinido">comportamiento indefinido</T>. Con un vector se arregla sin quitar nada mientras se avisa. Se pone a nulo la casilla de quien se va y el bucle se la salta:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="con_huecos.hpp" region="huecos" />
+
+La cuenta de recorridos está por si alguien, al enterarse de que han pintado, pinta otra vez. Entonces hay un aviso dentro de otro, y si el de dentro quitara los huecos al acabar, le movería las casillas al de fuera. Solo puede quitarlos el último.
+
+En la lista enlazada, lo primero que se ocurre es mirar cuál es el siguiente antes de avisar. Funciona si la ayuda se borra a sí misma. Si borra a la miniatura, que era la siguiente, el bucle va a una miniatura que ya no está en la lista y que se señala a sí misma, y no sale de ella nunca. Por eso `pinta` mete en la lista un nodo suyo, `aqui`, que va siempre justo antes del siguiente. Se borre quien se borre, los enlaces de ese nodo quedan bien.
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/observadores" paso="aguantan" />
 
 ## Un panel cerrado puede seguir trabajando
 
@@ -322,11 +332,11 @@ Para deshacer un trazo hay que saber qué color había debajo. La orden lo apunt
 
 <Codigo ejemplo="patrones-clasicos-de-comportamiento/ordenes" archivo="orden.hpp" region="trazo" />
 
-Eso la ata a un lienzo y a un momento. La orden de una tecla se usa mil veces, y esta sirve para una <F id="15_lib_2014_nystrom_gpp_command" en="«Undo and Redo»" />. Si una macro la repitiera en otro lienzo, `antes` se llenaría con los colores del otro, y al deshacer en el primero saldrían los que no eran. Para una macro se copian las órdenes. El historial es una lista de órdenes y un número que dice cuántas están hechas:
+Eso la ata a un lienzo y a un momento. La orden de una tecla se usa mil veces, y esta sirve para una <F id="15_lib_2014_nystrom_gpp_command" en="«Undo and Redo»" />. Si una macro la repitiera en otro lienzo, `antes` se llenaría con los colores del otro, y al deshacer en el primero saldrían los que no eran. Por eso `repite`, que es la macro, hace una copia de cada orden y usa la copia. El historial es una lista de órdenes y un número que dice cuántas están hechas:
 
 <Codigo ejemplo="patrones-clasicos-de-comportamiento/ordenes" archivo="orden.hpp" region="historial" />
 
-Deshacer baja el número y rehacer lo sube. Si se pinta algo nuevo después de haber deshecho, lo que quedaba por rehacer se tira, porque ya no parte del mismo dibujo. Todo descansa en que cada orden deje el lienzo exactamente como lo encontró, y eso se puede probar sin pensar en casos. Se hacen, se deshacen y se rehacen cosas al azar, y se compara con una copia:
+Deshacer baja el número y rehacer lo sube. Si se pinta algo nuevo después de haber deshecho, lo que quedaba por rehacer se tira, porque ya no parte del mismo dibujo. Todo descansa en que cada orden deje el lienzo exactamente como lo encontró, y eso se puede probar sin pensar en casos. Se hacen, se deshacen y se rehacen cosas al azar, y en cada paso se compara con una foto del lienzo:
 
 <Salida ejemplo="patrones-clasicos-de-comportamiento/ordenes" paso="probar" />
 
@@ -396,7 +406,7 @@ En el diálogo «Nuevo lienzo», el ancho y el alto guardan la proporción de 3 
 
 Alguien escribe 100 y el campo se pone en 99. El ancho ha corregido el alto a 66, y el alto ha corregido el ancho, porque a 66 le corresponden 99. Ninguno sabe cuál de los dos ha escrito la persona. Quien lo sabe es el diálogo, y el patrón Mediator consiste en que los campos solo le hablen a él y sea él quien decida.
 
-Con dos campos parece mucho aparato. Con ocho que dependan todos de todos hay 56 maneras de que uno llame a otro, y con un mediador, ocho. Lo que se ha quitado de los campos no desaparece. Está en el mediador, que conoce a todos y crece con cada regla, y si nadie lo vigila acaba siendo la clase más grande del programa.
+Con dos campos parece mucho aparato. Con ocho que dependan todos de todos hay 56 llamadas posibles, de cada uno a los otros siete. Con un mediador son 16, las ocho de los campos que le avisan y las ocho con las que él escribe. Lo que se ha quitado de los campos no desaparece. Está en el mediador, que conoce a todos y crece con cada regla, y si nadie lo vigila acaba siendo la clase más grande del programa.
 
 El último patrón ya ha salido. La copia del lienzo que se guarda para poder volver es un Memento, un objeto con el estado de otro dentro que nadie más tiene por qué abrir. El historial lo guarda y lo devuelve sin saber qué hay en él. Nystrom avisa de que para deshacer suele salir caro, porque cada orden cambia muy poco y la copia lo guarda todo <F id="15_lib_2014_nystrom_gpp_command" en="«Undo and Redo», al margen" />. Es la cuenta de antes. Sale bien cuando el estado es pequeño, como el de un diálogo que se puede cancelar.
 

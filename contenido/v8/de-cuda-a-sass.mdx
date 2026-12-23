@@ -1,0 +1,607 @@
+Este kernel adelanta un paso mil partículas.
+
+<Codigo ejemplo="de-cuda-a-sass/avanza" archivo="avanza.cu" region="kernel" />
+
+Lo compilamos sin decir para qué tarjeta es:
+
+```bash
+nvcc -std=c++20 avanza.cu -o primero
+```
+
+`nvcc` termina sin quejarse. Todas las partículas empiezan en la posición 1, van a una velocidad de 3 y el paso es de medio segundo, así que tienen que acabar en 2,5. En el portátil hay una GeForce RTX 4070, y otros programas de CUDA van bien en ella.
+
+<Predice id="compila-y-no-arranca" pregunta="¿Qué escribe este programa?">
+<Opcion>Que la última partícula está en 2,5.</Opcion>
+<Opcion>Que sigue en 1, porque el kernel no se ha ejecutado y nadie se ha dado cuenta.</Opcion>
+<Opcion correcta>Un error que habla de las herramientas con las que se ha compilado.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="sin-decir-nada" />
+
+Es un error al cargar el kernel. No ha llegado a moverse ninguna partícula, y el programa se entera porque lo pregunta.
+
+</Respuesta>
+</Predice>
+
+Este es el `main`. Reserva sitio en la GPU, copia las partículas, lanza cuatro bloques de 256 hilos y se trae el resultado. La última pregunta, la de `cudaGetLastError`, vale por todas las llamadas de antes, porque CUDA guarda el error hasta que alguien lo recoge.
+
+<Codigo ejemplo="de-cuda-a-sass/avanza" archivo="avanza.cu" region="anfitrion" />
+
+<Nota titulo="Con qué está hecho">
+
+<Epi c="observacion">El compilador es `nvcc` 13.4. La tarjeta es una GeForce RTX 4070 Laptop, con capacidad de cómputo 8.9, y su controlador es el 595.112.07, que salió para CUDA 13.2.</Epi> Que el controlador sea más viejo que el compilador importa mucho en este capítulo. Los manuales que se citan son los de CUDA 13.5.
+
+</Nota>
+
+La respuesta es el error 222, «the provided PTX was compiled with an unsupported toolchain». El código está bien. Con una opción más funciona sin tocar una letra:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="para-esta" />
+
+Lo que cambia entre los dos es lo que `nvcc` ha guardado dentro para la GPU, y eso se puede listar:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="dentro" />
+
+En los dos hay un archivo PTX, que es de lo que habla el error, y uno arranca y el otro no. Vamos a ver qué son esos archivos y quién los ha puesto ahí.
+
+## Dos caminos que se vuelven a juntar
+
+<Desarrolla tema="las-fases-de-nvcc" />
+
+`avanza.cu` lleva código para dos procesadores, y ninguno de los dos entiende lo del otro. `nvcc` no compila ninguna de las dos mitades. Lo que hace es llamar a otros programas, y con `--dryrun` los escribe en la pantalla sin ejecutarlos. Son líneas de cientos de letras, así que aquí las hemos dejado en lo que lee y lo que escribe cada uno:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="fases" />
+
+Las dos líneas que leen `avanza.cu` lo leen entero, porque cada mitad empieza por su cuenta. Por el lado de la CPU, `gcc` mete las cabeceras y `cudafe++` quita los kernels. Lo que deja es C++ corriente. La línea `avanza<<<4, 256>>>(x, v, n, 0.5f)` ha pasado a ser una llamada que apunta los tamaños y otra a una función corriente que se encarga de lanzar, y `gcc` ya la puede compilar sin saber nada de CUDA.
+
+Por el lado de la GPU, `gcc` vuelve a meter las cabeceras, ahora con la macro `__CUDA_ARCH__` puesta a 890, para que el código pueda preguntar a qué GPU va. Después `cicc` compila el kernel y lo deja en PTX, que es texto. `ptxas` convierte ese texto en las instrucciones de una tarjeta, y el archivo que sale se llama <Define id="cubin">cubin</Define>. `fatbinary` junta los dos en un paquete y lo escribe como un array de C, lleno de números.
+
+Ese array es donde se juntan los caminos. El C++ de la CPU lo incluye, y `gcc` lo compila con lo demás. El kernel viaja dentro del ejecutable como un dato, y el sistema operativo no sabe que está ahí.
+
+Queda `nvlink`, que une código de la GPU repartido en varios archivos. Aquí solo hay uno, y lo que deja es un cubin sin ninguna instrucción. Por eso en la lista de antes salían dos en cada ejecutable.
+
+<Lamina id="lam-camino-de-nvcc" />
+
+Con `--keep`, `nvcc` hace su trabajo y deja en la carpeta todos esos archivos, con los nombres de la lista. Es la manera de mirar en qué se ha convertido algo a mitad de camino. Para pasarle una opción a uno solo de los programas se pone su nombre detrás de una `X`, como en `-Xptxas -v`. <Epi c="implementacion">Los pasos son los de nvcc 13.4. El manual avisa de que pueden cambiar con cada versión, y pide que nadie los copie en un guion <F id="17-2026-nvidia-nvcc-driver-13-5" en="§2.2, pág. 6" />.</Epi>
+
+## Ensamblador para una tarjeta que no existe
+
+<Desarrolla tema="ptx-una-gpu-virtual" />
+
+Un compilador de C++ para CPU acaba en las instrucciones del procesador. `cicc` se queda antes, en un lenguaje que se parece al ensamblador y que no ejecuta ninguna tarjeta. NVIDIA lo describe como el ensamblador de una GPU virtual, que solo está definida por las cosas que sabe hacer <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.4, pág. 58" />. Con la opción `-ptx`, `nvcc` para ahí y deja el archivo. Este es el kernel entero:
+
+<Diseccion id="dis-avanza-en-ptx" />
+
+Las instrucciones se leen por trozos. En `ld.global.f32 %f2, [%rd5]`, `ld` es leer, `global` dice en qué memoria y `f32` que es un `float`. Detrás van el sitio donde se deja y el sitio de donde sale, y los corchetes significan que `%rd5` es una dirección. El trozo de en medio es el <T id="espacio-de-estado">espacio de estado</T>. En `ld.param` es el de los parámetros del kernel, y en `ld.shared` sería la memoria del bloque.
+
+Los registros son <T id="registro-virtual">virtuales</T>. `cicc` coge uno nuevo para cada resultado y no se preocupa de cuántos hay, porque repartirlos le toca al que viene detrás. Tampoco hay ningún `for` ni ningún `if`. Hay etiquetas, saltos y un registro de un bit que dice si se salta.
+
+La primera línea es la versión del lenguaje. Cada CUDA añade algo a PTX y le sube el número, y `nvcc` 13.4 escribe siempre 9.4, aunque el kernel no use nada nuevo. La tabla del manual dice qué versión va con cada CUDA y con cada controlador <F id="17-2026-nvidia-ptx-isa-9-5" en="tabla 79, págs. 977 y 978" />. Aquí el controlador es de CUDA 13.2, y para esa la tabla dice 9.2.
+
+## Lo que ejecuta la tarjeta
+
+<Desarrolla tema="sass-la-gpu-de-verdad" />
+
+A las instrucciones que sí ejecuta una tarjeta NVIDIA las llama SASS. Están en el cubin, y `cuobjdump -sass` las escribe. Así ha quedado `avanza` para una 8.9:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="sass" />
+
+De las veinte instrucciones de PTX han quedado quince. Estas son las que más se repiten en cualquier kernel <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, págs. 31 a 37" />:
+
+| SASS | Qué hace | En `avanza` |
+| --- | --- | --- |
+| `S2R` | Copia un registro especial en uno normal | El número de bloque y el de hilo |
+| `IMAD` | Multiplica dos enteros y suma otro | La cuenta de `i`. Con `.WIDE`, el resultado es de 64 bits, y así salen las direcciones |
+| `ISETP` | Compara enteros y guarda un sí o un no | `i >= n` |
+| `LDG` | Lee de la memoria global | `v[i]` y `x[i]` |
+| `FFMA` | Multiplica dos `float` y suma otro | `v[i] * dt + x[i]` |
+| `STG` | Escribe en la memoria global | `x[i]` |
+| `EXIT` | Acaba el hilo | Las dos salidas |
+
+Comparando las dos listas se ve qué ha hecho `ptxas`. Las lecturas de parámetros no están, porque una instrucción de SASS puede tomar uno de sus operandos directamente del banco de constantes, y ahí es donde llegan (<C id="registros-de-gpu" />). `c[0x0][0x174]` es `dt`, y `c[0x0][0x0]`, los hilos que tiene un bloque. El salto tampoco está. A quien no le toca ninguna partícula le basta con `@P0 EXIT`, que lo saca del kernel ahí mismo. Y los registros ya son de verdad. `[R2.64]` es una dirección de 64 bits que ocupa `R2` y `R3`, y se nombra solo el primero.
+
+Cada instrucción ocupa 16 bytes, y por eso las direcciones de la izquierda van de `10` en `10`, en hexadecimal. `cuobjdump` los escribe a la derecha, en dos mitades:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="en-bits" />
+
+NVIDIA da los nombres de las instrucciones con media línea de explicación, y no cuenta qué significa cada bit. Lo que se sabe de eso lo han sacado otros a base de desensamblar. En Volta, que ya usaba este tamaño, Jia y sus compañeros encontraron que al menos 91 de los 128 bits dicen qué hacer, y que al menos 23 son órdenes para el planificador, como cuánto hay que esperar <F id="17-2018-jia-dissecting-volta" en="§2 y §2.1, págs. 11 y 12" />. NVIDIA da un ensamblador para PTX y ninguno para SASS. Se puede leer, y si alguien lo cambia a mano deja de responder de él <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.1, pág. 18" />.
+
+Además cambia. Este es el mismo kernel, compilado para una tarjeta Turing, para una Ada y para una Blackwell, con las líneas que calculan las direcciones, leen, multiplican y escriben:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="generaciones" />
+
+En Turing las lecturas llevan `.SYS`. En Blackwell llevan delante un `desc[UR4]`, y `dt` ha tenido que pasar antes por un registro, `UR6`. Los números de la izquierda tampoco coinciden, porque hay más instrucciones por delante. Una tarjeta no entiende el cubin de otra generación, igual que un ARM no entiende el código de un x86, y aquí las dos son del mismo fabricante. El manual lo explica diciendo que para prometer lo contrario habría que renunciar a mejoras en las siguientes <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.3, pág. 58" />.
+
+## Lo que necesito y para quién
+
+<Desarrolla tema="arquitecturas-virtuales-y-reales" />
+
+Hemos escrito `-arch=sm_89` y `nvcc` ha entendido dos cosas. Una es la <Define id="arquitectura-virtual">arquitectura virtual</Define>, `compute_89`, para la que `cicc` escribe el PTX. La otra es la <Define id="arquitectura-real">arquitectura real</Define>, `sm_89`, para la que `ptxas` escribe el cubin. Toda compilación usa una de cada. La orden larga es esta, y la corta es una abreviatura suya <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.7.2, pág. 63" />:
+
+```bash
+nvcc -std=c++20 -gencode arch=compute_89,code=[sm_89,compute_89] avanza.cu -o avanza
+```
+
+`arch` dice para qué GPU virtual se compila. `code` es la lista de lo que hay que guardar, y si en ella aparece un nombre con `compute`, se guarda el PTX.
+
+Las dos se eligen al revés. La virtual es una petición, porque dice qué tiene que saber hacer la tarjeta. Si se pide más de lo que se usa, se dejan fuera tarjetas que habrían servido, y por eso conviene la más baja con la que el programa compile. La real dice para qué tarjeta se afina, y ahí conviene la más alta que vaya a haber donde se ejecute <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.4, pág. 58" />.
+
+¿Se pierde algo por pedir poco? Hemos compilado `avanza` para una 8.9 pasando por el PTX de `compute_75`, que es el de Turing, y por el de `compute_89`:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="la-virtual-mas-baja" />
+
+El cubin sale igual, instrucción por instrucción. En este kernel no hay nada que Turing no supiera hacer, y `ptxas` sabe en los dos casos que el destino es Ada. Cuando sí se necesita algo nuevo, el programa puede preguntarlo con `#if __CUDA_ARCH__ >= 890`. Esa macro lleva la arquitectura virtual <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.7.4, pág. 65" />, así que si se compila por `compute_75` valdrá 750 aunque la tarjeta sea una 8.9.
+
+## En qué tarjetas se carga un cubin
+
+<Desarrolla tema="compatibilidad-binaria" />
+
+El nombre de una arquitectura es su capacidad de cómputo sin el punto. El primer número es la generación, y el segundo, las variantes que hay dentro de ella.
+
+| Nombre | Tarjetas |
+| --- | --- |
+| `sm_75` | Turing |
+| `sm_80`, `sm_86`, `sm_87`, `sm_88` | Ampere |
+| `sm_89` | Ada |
+| `sm_90` | Hopper |
+| `sm_100`, `sm_103`, `sm_110`, `sm_120`, `sm_121` | Blackwell |
+| `sm_107` | Rubin |
+
+Los nombres comerciales no siempre coinciden con el primer número. Ampere y Ada son las dos de la 8. Blackwell tiene la 11, la 12 y parte de la 10, que comparte con Rubin <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.1 y §5.2, págs. 57 y 58" />.
+
+Para ver qué admite nuestra tarjeta le hemos dado al controlador varios archivos, uno detrás de otro. Normalmente de cargar se ocupa la biblioteca de CUDA, y lo hace sin que se note. `cuModuleLoadDataEx` es la función del controlador que hay debajo <F id="17-2026-nvidia-cuda-driver-api-13-5" en="«cuModuleLoadDataEx», pág. 501" />. Se le da el contenido del archivo, y en `quejas` deja lo que tenga que decir:
+
+<Codigo ejemplo="de-cuda-a-sass/que-carga" archivo="carga.cpp" region="carga" />
+
+<Predice id="que-cubins-carga" pregunta="Hemos compilado `avanza` para ocho tarjetas, `sm_75`, `sm_80`, `sm_86`, `sm_87`, `sm_88`, `sm_89`, `sm_90` y `sm_100`. ¿Cuáles de esos cubins carga una 8.9?">
+<Opcion>Solo el de `sm_89`.</Opcion>
+<Opcion>El de `sm_89` y todos los que van antes.</Opcion>
+<Opcion correcta>Los cinco que empiezan por 8.</Opcion>
+<Opcion>Todos, y los que no son suyos los traduce.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="de-cuda-a-sass/que-carga" paso="cubins" />
+
+El 209 quiere decir que no hay nada ahí dentro que esta tarjeta pueda ejecutar. El de Turing es más viejo y tampoco vale.
+
+</Respuesta>
+</Predice>
+
+La regla de NVIDIA mira los dos números. El primero tiene que ser el mismo, y el segundo de la tarjeta tiene que ser igual o mayor que el del cubin <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.1, págs. 17 y 18" />. Un cubin `sm_80` se puede cargar en todas las 8. Uno `sm_89` no se carga en una 8.6, aunque sea de la misma generación. Y con cada cambio del primer número hay que volver a compilar.
+
+En la 10 y las siguientes sigue siendo así, con más trabajo del controlador. Sus cubins llevan dentro lo necesario para rehacerlos, y si la tarjeta es otra de la misma familia, los reajusta al cargarlos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.4, págs. 18 y 19" />.
+
+## Traducir el PTX al arrancar
+
+<Desarrolla tema="ptx-hacia-delante-y-jit" />
+
+Con cubins solos, un programa de hoy no serviría en la generación siguiente. Para eso va el PTX en el ejecutable. El controlador también lleva dentro un `ptxas`, y si no encuentra un cubin para su tarjeta, coge el PTX y lo traduce antes de lanzar el kernel. A eso se le llama compilar justo a tiempo, o JIT, como lo que hace una máquina virtual (<C id="compilacion-jit" />). El PTX de una arquitectura virtual vale para cualquier tarjeta que tenga su número o uno mayor, sin importar la generación, con dos excepciones que veremos más adelante <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.2, pág. 18" />.
+
+Lo probamos con una función que no viene de CUDA. En <C id="bajar-a-llvm" /> L convertía sus funciones en representación intermedia de LLVM. Esta es `mayor`, y un kernel que la llama:
+
+<Codigo ejemplo="de-cuda-a-sass/de-l" archivo="mayor.ll" />
+
+LLVM también sabe escribir PTX. El `ptx_kernel` de la definición es lo que en CUDA se dice con `__global__`, y la función de nombre largo lee el número de hilo.
+
+<Salida ejemplo="de-cuda-a-sass/de-l" paso="ptx" />
+
+La comparación y la elección se han convertido en una sola instrucción, `max.s64`. De aquí no sale ningún cubin. Le damos el texto al controlador, y él hace el resto:
+
+<Codigo ejemplo="de-cuda-a-sass/de-l" archivo="lanza.cpp" region="carga" />
+
+<Salida ejemplo="de-cuda-a-sass/de-l" paso="primera" />
+
+Los cuatro hilos han comparado 3 con 8, 9 con 2, −1 con −5 y 40 con 41. La función de L se ha ejecutado en la tarjeta sin que `nvcc` tradujera nada de ella.
+
+El 2 de la última línea son los archivos que ha dejado el controlador en `cache`, la carpeta que le hemos dicho con `CUDA_CACHE_PATH`. Es la <Define id="compute-cache">caché de cómputo</Define>. Traducir tarda, y ahí guarda lo que ha salido. Si se vuelve a ejecutar:
+
+<Salida ejemplo="de-cuda-a-sass/de-l" paso="segunda" />
+
+Si no se dice nada, la carpeta es `~/.nv/ComputeCache` y puede crecer hasta 1 GiB <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.2.2, págs. 528 y 529" />. Al cambiar de controlador deja de valer lo que había, y todo se traduce otra vez con el traductor nuevo, que puede hacerlo mejor <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.3.4.3, pág. 18" />. Quien mida un kernel que se carga así tiene que acordarse de que en la primera vez va incluida la traducción. Con `CUDA_CACHE_DISABLE=1` va incluida en todas.
+
+Hacia atrás no se puede. Este es el PTX de `avanza` para cuatro arquitecturas virtuales, y nuestra tarjeta rechaza el de Hopper:
+
+<Salida ejemplo="de-cuda-a-sass/que-carga" paso="virtuales" />
+
+En esa orden hay un `sed` que cambia el primer renglón de los cuatro archivos. Sin él no se cargaría ninguno.
+
+## Un controlador más viejo que el compilador
+
+<Desarrolla tema="el-controlador-tambien-cuenta" />
+
+Ya se puede explicar el error del principio. Cuando no se le dice nada, `nvcc` 13.4 compila para `sm_75` y guarda también el PTX de `compute_75` <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.7.2.3, pág. 63" />. El cubin es de Turing, y en una 8.9 no se carga. Queda el PTX, que por la arquitectura sí vale. Pero pone `.version 9.4`, y el traductor de este controlador es de la 9.2.
+
+Con `-arch=sm_89` hay un cubin para esta tarjeta, y el controlador no mira nada más. Hay una variable que le hace saltarse los cubins y traducir, `CUDA_FORCE_PTX_JIT`.
+
+<Predice id="obligar-al-jit" pregunta="¿Qué hace el programa que funcionaba si se lanza con `CUDA_FORCE_PTX_JIT=1`?">
+<Opcion>Lo mismo que antes, y tarda más en arrancar.</Opcion>
+<Opcion correcta>Falla con el mismo 222 que el otro.</Opcion>
+<Opcion>Falla con el 209, porque le hemos quitado el cubin.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="forzar" />
+
+El PTX del ejecutable bueno tampoco se puede traducir aquí. Llevaba el problema dentro, y no se notaba.
+
+</Respuesta>
+</Predice>
+
+Los dos ejecutables llevan un PTX 9.4, y el que funciona lo lleva sin que se note. Merece la pena probar así los programas que se van a repartir. Si el PTX no se puede traducir, nadie lo sabrá hasta que los lance en una tarjeta nueva. La variable contraria, `CUDA_DISABLE_PTX_JIT`, prohíbe traducir y sirve para comprobar que hay cubins para todo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.2.2.4 y §5.2.2.5, págs. 529 y 530" />. Con ella, el que no funcionaba da otro error:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="sin-jit" />
+
+¿Qué hay en ese PTX que sea tan nuevo? Hemos cambiado a mano el número de la primera línea y no hemos tocado nada más:
+
+<Salida ejemplo="de-cuda-a-sass/que-carga" paso="versiones" />
+
+Con un 9.2 se carga. En `avanza` no hay ninguna instrucción que PTX 9.2 no tuviera, y el controlador no llega a leerlas, porque se para en el número. En un programa de verdad este arreglo no vale. Quien escribió 9.4 podía estar usando algo de la 9.4, y el error saldría en otra parte.
+
+NVIDIA promete que un programa funciona con un controlador más viejo que su CUDA si los dos son de la misma versión mayor, aquí la 13. Pone dos condiciones. Una es que no se use nada que el controlador todavía no tenga, y la otra, que se compile con `-arch=sm_xx`, para que haya un cubin <F id="17-2026-nvidia-cuda-compatibility" en="§1 y §2.2, págs. 5 y 9" />. Dicho con sus palabras, las aplicaciones que se compilan a PTX no funcionan en controladores más viejos. El programa del principio no cumplía la segunda condición, y `-arch=sm_89` era justo lo que pedía. Al revés no hay requisitos. Un controlador nuevo admite los programas de cualquier CUDA anterior.
+
+Es fácil acabar así sin querer. Hasta hace poco el controlador venía con cada CUDA, y desde la 13.4 en Linux hay que instalarlo aparte <F id="17-2026-nvidia-cuda-13-5-release-notes" en="§2.2" />. Quien actualiza solo el compilador se queda con un controlador de antes.
+
+## Varias traducciones en el mismo programa
+
+<Desarrolla tema="fatbinarios" />
+
+Quien reparte un programa quiere que arranque deprisa en las tarjetas que conoce, y que arranque en las que no conoce. Para lo primero hacen falta cubins y para lo segundo, PTX. Se puede llevar todo a la vez. El paquete que hace `fatbinary` se llama <Define id="fatbinario">fatbinario</Define>, y dentro caben todas las traducciones que se pidan:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="varias" />
+
+Hay cubins para Turing y para Ada, y un PTX de `compute_75`, que vale para Turing y todo lo que ha venido después. Lo hemos lanzado con el JIT prohibido y ha llegado a 2,5, así que ha usado el cubin de `sm_89`. Al lanzar el kernel, el controlador escoge la traducción que más le conviene a su tarjeta <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.6.2, pág. 62" />.
+
+<Lamina id="lam-dentro-de-un-fatbinario" />
+
+Cada traducción ocupa sitio y alarga la compilación. `cicc` trabaja una vez por cada `arch`, y `ptxas`, una por cada cubin. Hay tres abreviaturas para no escribir las listas. `-arch=native` mira qué tarjeta hay en este equipo, `-arch=all-major` hace una por generación y `-arch=all`, todas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.7.3, pág. 133" />. La primera no guarda ningún PTX, así que sirve para trabajar en este equipo y no para repartir el programa.
+
+En este instrumento se elige qué lleva el ejecutable, qué tarjeta hay y qué controlador tiene:
+
+<Instrumento id="ins-que-arranca-donde" escena="cuatro-casos" />
+
+## Los destinos que acaban en «a» y en «f»
+
+<Desarrolla tema="los-sufijos-a-y-f" />
+
+El PTX vale hacia delante porque cada generación sabe hacer todo lo que hacía la anterior y algo más. Pero hay instrucciones que solo existen en una arquitectura. Para usarlas hay que compilar para un nombre que acabe en `a`, como `sm_90a`, que quiere decir «esta y ninguna otra». Desde Blackwell hay también una `f`, que es «esta familia». La familia de `sm_100f` son la 10.0, la 10.3 y la 10.7 <F id="17-2026-nvidia-ptx-isa-9-5" en="§11.1.2, pág. 921" />.
+
+Hemos cogido un kernel que duplica un número y no usa nada raro, lo hemos compilado para ocho arquitecturas virtuales y le hemos pedido a `ptxas` que traduzca cada archivo para once tarjetas:
+
+<Salida ejemplo="de-cuda-a-sass/destinos" paso="tabla" />
+
+Las filas de 75, 80, 90, 100 y 120 hacen un escalón, y a la derecha de cada una está todo lo que viene después. La de `compute_90a` tiene un solo sí. La de `compute_100f` se para antes de la 11.0. El kernel era el mismo en todas las filas y no necesitaba ningún sufijo, así que con la `a` y con la `f` solo se han perdido tarjetas. Los mensajes de `ptxas` lo dicen:
+
+<Salida ejemplo="de-cuda-a-sass/destinos" paso="por-que-no" />
+
+En Hopper son así las instrucciones `wgmma`, con las que un grupo de cuatro warps multiplica matrices en los <T id="tensor-core" adelanto="las unidades de cada SM que multiplican matrices pequeñas">tensor cores</T>, y en Blackwell las `tcgen05`, que dejan los resultados en una memoria aparte <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.17 y §9.7.18" />. Con `wgmma.fence` se ve que ni la generación siguiente ni la misma sin la `a` las quieren:
+
+<Salida ejemplo="de-cuda-a-sass/destinos" paso="de-hopper" />
+
+Las bibliotecas de multiplicar matrices las usan, y llevan una versión del kernel para cada una y otra corriente para las demás (<C id="tensor-cores" />). Quien las escribe a mano tiene que volver a hacerlo con cada generación, y de ahí salen los lenguajes que las escriben por uno (<C id="programar-por-teselas" />).
+
+## Las tarjetas que conoce esta versión
+
+<Desarrolla tema="lo-que-admite-cuda-13-4" />
+
+Cada `nvcc` admite una lista de arquitecturas, y con el tiempo entran unas y salen otras. La del que estamos usando es esta:
+
+<Salida ejemplo="de-cuda-a-sass/destinos" paso="lista" />
+
+Son trece, sin contar las que llevan sufijo. Empieza en Turing. Volta ya no está, y para una tarjeta como la V100 hace falta un CUDA más antiguo:
+
+<Salida ejemplo="de-cuda-a-sass/destinos" paso="volta" />
+
+Los manuales que citamos son los de la 13.5, una versión posterior. Su tabla tiene las mismas trece <F id="17-2026-nvidia-nvcc-driver-13-5" en="§5.5, pág. 60" />. Lo que cambia para este capítulo es el PTX, que en la 13.5 es el 9.5 <F id="17-2026-nvidia-cuda-13-5-release-notes" en="§2.3.2" />. Un programa compilado con ella sin `-arch` tampoco arrancaría en este portátil.
+
+Conviene fiarse de lo que conteste el compilador que se tiene delante. `nvcc --version` dice cuál es, `nvcc --list-gpu-arch` lo que admite, y `nvidia-smi` la versión del controlador y la de CUDA para la que se hizo.
+
+## Compilar un kernel con el programa en marcha
+
+<Desarrolla tema="compilar-en-ejecucion" />
+
+A veces lo que haría corto un kernel no se sabe hasta que alguien usa el programa. Este calcula un polinomio, y los coeficientes los escribe quien lo lanza. El código del kernel va en una cadena de texto, y donde irían los coeficientes hay un nombre sin definir:
+
+<Codigo ejemplo="de-cuda-a-sass/en-marcha" archivo="polinomio.cpp" region="fuente" />
+
+<Define id="nvrtc">NVRTC</Define> es la biblioteca que compila esa cadena sin salir del programa. Hace el trabajo de `cicc` y el de `ptxas`, y no necesita que `nvcc` esté instalado en el equipo, ni siquiera que haya una tarjeta <F id="17-2026-nvidia-nvrtc-13-5" en="cap. 1 y §2.1, págs. 3 y 5" />. Los coeficientes entran como una macro, igual que con `-D` en la línea de órdenes. Si el código está mal, los mensajes del compilador se piden aparte:
+
+<Codigo ejemplo="de-cuda-a-sass/en-marcha" archivo="polinomio.cpp" region="compila" />
+
+Al acabar se le puede pedir PTX o un cubin. Pedimos los dos y se los damos a cargar al controlador:
+
+<Salida ejemplo="de-cuda-a-sass/en-marcha" paso="primero" />
+
+Es el problema de antes. La biblioteca es de CUDA 13.4 y el PTX que devuelve lleva un 9.4. Con el cubin no pasa, y el kernel calcula x² − 2 en 0, 1, 2 y 3. Si el programa compila para la tarjeta que tiene delante, que es lo normal, el cubin es la mejor elección, porque ya está traducido y no depende de la versión del controlador. El PTX interesa cuando lo que sale se va a guardar o a mandar a otro equipo.
+
+Los coeficientes ya no son datos. Están escritos dentro de las instrucciones, y el bucle ha desaparecido:
+
+<Salida ejemplo="de-cuda-a-sass/en-marcha" paso="sass" />
+
+Hay tres `FFMA` porque hay tres coeficientes, y con otros habría salido otro kernel. La primera multiplica por `RZ`, un registro que siempre vale cero, y suma 1. Parece que sobra. `ptxas` no la quita porque si `x` fuera infinito, cero por infinito no sería cero, y el resultado cambiaría (<C id="coma-flotante" />).
+
+Compilar tarda mucho más que lanzar un kernel. Sale a cuenta cuando el kernel se va a usar muchas veces, y desde CUDA 12.9 NVRTC guarda lo que hace en la caché de cómputo <F id="17-2026-nvidia-nvrtc-13-5" en="cap. 11, pág. 63" />.
+
+## Un kernel repartido en varios archivos
+
+<Desarrolla tema="enlazar-codigo-de-dispositivo" />
+
+En C++ es corriente declarar una función en un archivo y escribirla en otro. Aquí `frena` está en `freno.cu`:
+
+<Codigo ejemplo="de-cuda-a-sass/separado" archivo="avanza.cu" />
+
+En la CPU bastaría con enlazar los dos. Con un kernel, `nvcc` ni siquiera termina de compilar el primero:
+
+<Salida ejemplo="de-cuda-a-sass/separado" paso="por-defecto" />
+
+El error lo da `ptxas`. Si no se le dice otra cosa, cada archivo tiene que dar un cubin completo, y para eso necesita todas las funciones. Con `-rdc=true` se le permite dejar huecos, igual que los deja un archivo objeto. `nvlink` los rellena después, mirando todos los archivos juntos:
+
+<Salida ejemplo="de-cuda-a-sass/separado" paso="con-rdc" />
+
+Ahora hay una llamada de verdad. En `00a0` se guarda en `R20` y `R21` la dirección a la que hay que volver, y `CALL` salta a `frena`. Los ceros son huecos, porque esta lista se ha sacado antes de cargar el programa. Llamar tiene un precio, y no es solo el salto. El kernel ha tenido que guardar una dirección en `R16` y `R17`, que son registros que la función no puede cambiar, y hace la multiplicación por 0,98 en otro sitio.
+
+Si se olvida un archivo, el error ya no es de `ptxas`. Es de `nvlink`, y se parece al de cualquier enlazador:
+
+<Salida ejemplo="de-cuda-a-sass/separado" paso="falta" />
+
+La llamada se puede quitar sin volver a juntar los archivos. Con `-dlto`, lo que se guarda en cada archivo objeto es código a medio compilar, y se termina al enlazar, cuando ya se ven todas las funciones <F id="17-2026-nvidia-nvcc-driver-13-5" en="§6.5, pág. 71" />:
+
+<Salida ejemplo="de-cuda-a-sass/separado" paso="dlto" />
+
+De `frena` queda la multiplicación. Es lo mismo que hace la optimización al enlazar en la CPU (<C id="lo-que-hace-el-compilador" />), y hay que ponerla al compilar y al enlazar. También se puede enlazar con el programa en marcha, con otra biblioteca que se llama nvJitLink <F id="17-2026-nvidia-nvcc-driver-13-5" en="§6.5, pág. 71" />. Es lo que hace falta para unir un kernel compilado con NVRTC con una función que viene de una biblioteca.
+
+## PTX escrito dentro de C++
+
+<Desarrolla tema="ptx-en-linea" />
+
+CUDA tiene funciones para casi todo lo que se le puede pedir a la tarjeta, y le faltan algunas. No hay ninguna que diga en qué carril del warp está un hilo. PTX tiene un registro para eso, `%laneid`, y se puede leer con <Define id="ptx-en-linea">PTX en línea</Define>:
+
+<Codigo ejemplo="de-cuda-a-sass/en-linea" archivo="carril.cu" region="carril" />
+
+Dentro de `asm` va una instrucción de PTX tal como saldría en el archivo. `%0` es el primero de los operandos que se apuntan detrás. El `=` quiere decir que la instrucción lo escribe, y la letra, en qué clase de registro va. Son `r` para un entero de 32 bits, `l` para uno de 64, `f` para un `float` y `d` para un `double`. Los punteros van con `l`. Si la instrucción lee el operando y además lo cambia, se pone `+` en lugar de `=` <F id="17-2026-nvidia-inline-ptx-13-5" en="§1.1, págs. 3 a 5" />. Los dos tantos por ciento de `%%laneid` son para que quede uno, porque uno solo ya significa otra cosa.
+
+`cicc` elige el registro, copia el texto y sigue con lo suyo:
+
+<Salida ejemplo="de-cuda-a-sass/en-linea" paso="ptx" />
+
+Lo que se ha escrito a mano no llega así a la tarjeta. Después pasa por `ptxas`, y él decide:
+
+<Salida ejemplo="de-cuda-a-sass/en-linea" paso="sass" />
+
+El `mov` ha pasado a ser un `S2R`, que es como se lee un registro especial, y la multiplicación por 7 con la suma del 1 sale en un `IMAD`.
+
+<RayosX id="rx-ptx-en-linea" />
+
+### Lo que el compilador no sabe de ese texto
+
+Para `cicc`, un `asm` es una caja con entradas y salidas. No sabe qué hay dentro. Este kernel espera hasta que pasan diez mil ciclos, leyendo el reloj del SM en cada vuelta, y por si acaso se para a los diez millones de vueltas:
+
+<Codigo ejemplo="de-cuda-a-sass/en-linea" archivo="reloj.cu" region="reloj" />
+
+<Codigo ejemplo="de-cuda-a-sass/en-linea" archivo="reloj.cu" region="espera" />
+
+`VOLATILE` es una macro que por ahora está vacía.
+
+<Predice id="el-reloj-parado" pregunta="Diez mil ciclos son unos pocos microsegundos. ¿Cuándo acaba el bucle?">
+<Opcion>A los diez mil ciclos.</Opcion>
+<Opcion>En la primera vuelta, porque leer el reloj ya tarda más que eso.</Opcion>
+<Opcion correcta>A los diez millones de vueltas.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="de-cuda-a-sass/en-linea" paso="sin-volatile" />
+
+El reloj solo se lee una vez, antes de empezar. Dentro del bucle, la diferencia es siempre 0.
+
+</Respuesta>
+</Predice>
+
+Mira el bucle en PTX:
+
+<Salida ejemplo="de-cuda-a-sass/en-linea" paso="ptx-sin-volatile" />
+
+Hay dos `asm` con el mismo texto y ninguna entrada. El compilador entiende que darán lo mismo, se queda con uno y le resta a `%r5` el propio `%r5`. Con cualquier cuenta normal habría acertado. Con un reloj, no, y hay que avisarle con `asm volatile`, que quiere decir que cada aparición cuenta y no se puede quitar ni juntar con otra:
+
+<Salida ejemplo="de-cuda-a-sass/en-linea" paso="con-volatile" />
+
+Con la memoria pasa algo parecido. Si el texto lee o escribe a través de un puntero, el compilador no lo ve, y para que no dé por buenos los valores que tenía guardados se añade `"memory"` al final <F id="17-2026-nvidia-inline-ptx-13-5" en="§1.2.3, pág. 9" />.
+
+Tampoco revisa lo que se escribe. En esta función hay una letra de menos, `ad.s32` donde debería poner `add.s32`:
+
+<Codigo ejemplo="de-cuda-a-sass/en-linea" archivo="mal.cu" />
+
+<Salida ejemplo="de-cuda-a-sass/en-linea" paso="mal" />
+
+El PTX se escribe sin una queja, con el fallo dentro, y el que protesta es `ptxas`. Compilando solo a PTX el error lo vería el controlador, en el equipo de otro.
+
+## Leer lo que ha quedado
+
+<Desarrolla tema="leer-el-sass" />
+
+Hay dos programas para abrir un cubin. `cuobjdump` admite también ejecutables y archivos objeto, y con `-ptx` y `-sass` saca lo que llevan dentro. `nvdisasm` solo admite cubins, y a cambio sabe seguir los saltos, dibujar el grafo del kernel y decir en qué instrucción está ocupado cada registro <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§1.2, págs. 3 y 4" />. Lo corriente es mirar primero con `cuobjdump` y pasar al otro cuando hace falta saber más. Lo que ayuda a leer el ensamblador de una CPU, como buscar primero los bucles y las lecturas, sirve aquí también (<C id="leer-ensamblador" />).
+
+Lo que gasta un kernel también está en el cubin:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="recursos" />
+
+`REG` son los registros de cada hilo, y `STACK`, `SHARED` y `LOCAL`, los bytes de pila, de memoria compartida y de memoria local. De constantes hay 376 bytes, que en hexadecimal son `0x178`. Es justo donde acaba `dt`, que está en `0x174` y ocupa cuatro. Los registros son 10, y en la lista no se pasa de `R7`. El manual no explica los otros dos.
+
+Para saber por qué hacen falta tantos está `nvdisasm`. Detrás de cada instrucción pone cuántos hay ocupados y una columna para cada uno, desde `R0`. Un `^` es que se escribe, una `v`, que se lee, una `x`, las dos cosas, y los dos puntos, que está guardando algo para más tarde:
+
+<Salida ejemplo="de-cuda-a-sass/avanza" paso="vidas" />
+
+El peor momento son las direcciones, con cinco. En `R2` y `R3` está la de la velocidad y en `R4` y `R5` la de la posición, y además `R1`, que lleva la pila y aquí no la usa nadie. En un kernel grande, la fila con el número más alto dice qué hay que tocar para bajar la <T id="presion-de-registros">presión de registros</T>.
+
+### Una lectura que no está
+
+El SASS es también lo único que dice qué se ha hecho de verdad con la memoria. Vamos a leer uno para encontrar un problema.
+
+Un hilo escribe una carta y después deja un aviso. Otro, en un bloque distinto, mira la carta, sigue una lista de tres saltos que solo sirve para que pase el tiempo, mira el aviso y vuelve a mirar la carta:
+
+<Codigo ejemplo="de-cuda-a-sass/carta" archivo="carta.cu" region="quien-escribe" />
+
+<Codigo ejemplo="de-cuda-a-sass/carta" archivo="carta.cu" region="quien-lee" />
+
+Las cuatro funciones son PTX en línea. La carta se escribe y se lee con instrucciones corrientes. El aviso se escribe con `.release.gpu` y se lee con `.acquire.gpu`. Quien lee el aviso que se ha dejado con `release` tiene que ver todo lo que se había escrito antes, y las cartas se escriben antes (<C id="modelo-de-memoria-de-gpu" />).
+
+<Codigo ejemplo="de-cuda-a-sass/carta" archivo="carta.cu" region="leer" />
+
+La carta puede estar en 0 la primera vez que se mira. Pero si el aviso está en 1, la segunda vez tiene que haber un 1. El kernel lo repite unos trece millones de veces y cuenta cada combinación.
+
+<Predice id="una-carta-vieja" pregunta="¿Cuántas veces sale un 0 en la primera lectura, un 1 en el aviso y otro 0 en la segunda lectura?">
+<Opcion>Ninguna. El manual de PTX no lo permite.</Opcion>
+<Opcion>Dos o tres, por alguna casualidad rara.</Opcion>
+<Opcion correcta>Decenas de miles.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="cuentas" />
+
+La segunda fila es la que no debería existir. La cuenta cambia de una vez a otra, y no baja a cero.
+
+</Respuesta>
+</Predice>
+
+En el PTX están las dos lecturas de la carta, con el mismo registro de dirección, una a cada lado del `acquire`:
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="ptx" />
+
+Y esto es lo que ha dejado `ptxas`:
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="sass" />
+
+La primera línea lee la carta. Las tres siguientes son los saltos de la lista, y la de `.STRONG.GPU`, el aviso. Las tres del final son las del que escribe. Después de leer el aviso viene `CCTL.IVALL`, que tira lo que hay en la caché del SM para que las lecturas siguientes vayan a por datos frescos (<C id="memoria-global-de-gpu" />). Y no hay ninguna lectura siguiente. La segunda de la carta ha desaparecido, y en su sitio se usa el valor de la primera. Cuando el aviso ha llegado entre medias, ese valor es viejo.
+
+Juntar dos lecturas de la misma dirección es una optimización corriente, y vale mientras no haya nada en medio que obligue a volver a mirar. Un `acquire` obliga. El capítulo 8 del manual de PTX pone las reglas, y la de causalidad no deja que una lectura que va detrás del `acquire` se salte lo que se escribió antes del `release` <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.10.6, pág. 118" />. También dice que sus reglas valen aunque dos hilos usen la misma dirección a la vez sin ponerse de acuerdo, si los accesos son del mismo tamaño <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.7.2, pág. 109" />. Tal como lo leemos, esta traducción no lo cumple.
+
+Hemos probado con `nvcc` 13.1 y con el traductor que lleva el controlador. La primera tabla es de uno y la segunda, del otro:
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="otras-versiones" />
+
+Las notas de la versión 13.5 no dicen nada de esto, y no hemos podido probar con ella. Tampoco sabemos si pasa en otras tarjetas.
+
+El arreglo es decir la verdad sobre la carta. La leen y la escriben hilos distintos a la vez, y a esas lecturas les corresponde `.relaxed.gpu`, que no ordena nada pero avisa de que el valor puede cambiar por el camino. Con ellas, `ptxas` deja la segunda:
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="sass-relajada" />
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="cuentas-relajada" />
+
+Ya no sale ninguna carta vieja detrás de un aviso. En C++ habría que haberlo hecho así desde el principio, porque leer una variable normal mientras otro hilo la escribe es una carrera, y deja el programa sin ningún significado. No hace falta PTX para escribirlo bien. Con `cuda::atomic_ref` se dice que esa variable la comparten varios hilos, y sale la misma instrucción:
+
+<Codigo ejemplo="de-cuda-a-sass/carta" archivo="referencia.cu" />
+
+<Salida ejemplo="de-cuda-a-sass/carta" paso="referencia" />
+
+## Otros compiladores que escriben PTX
+
+<Desarrolla tema="clang-tambien-compila-cuda" />
+
+La función de L ya había llegado a la tarjeta sin pasar por `cicc`. Clang puede hacer eso con C++ y con CUDA. Entiende `__global__` y los tres ángulos, compila las dos mitades y usa LLVM para escribir el PTX. Para traducirlo llama al `ptxas` de NVIDIA.
+
+El problema son las cabeceras. `cudaMalloc`, `threadIdx` y las funciones matemáticas vienen con CUDA, y cada versión las cambia. Clang 21 con las de la 13.4 no pasa de la primera línea:
+
+<Salida ejemplo="de-cuda-a-sass/con-clang" paso="con-cabeceras" />
+
+Dice que la última que conoce es la 12.8, y busca un archivo que ya no existe. Hasta que se ponga al día, quien quiera Clang tiene que quedarse en una versión de CUDA más vieja. Lo que sabe hacer él solo sigue funcionando. Este kernel no incluye ninguna cabecera, y se apaña con una función que Clang trae de casa para leer el número de hilo:
+
+<Codigo ejemplo="de-cuda-a-sass/con-clang" archivo="sin-cabeceras.cu" />
+
+<Salida ejemplo="de-cuda-a-sass/con-clang" paso="sin-cabeceras" />
+
+Fíjate en el número de la primera línea. Es un PTX 8.7, y nuestro controlador lo admite. En la tabla del manual, 8.7 es la de CUDA 12.8, la última que conoce este Clang. `llc` ponía 7.8, que es la primera en la que existe `sm_89` <F id="17-2026-nvidia-ptx-isa-9-5" en="§11.1.2 y tabla 79, págs. 925 y 977" />. Otros lenguajes que usan LLVM pueden llegar a la tarjeta de la misma manera. Les basta con escribir un PTX que los controladores ya entiendan, y la traducción a cada generación la hace el programa de NVIDIA.
+
+{/* sin enlazar: carrera */}
+
+## Ejercicios
+
+<Ejercicio id="que-pongo-en-gencode" titulo="Un programa para repartir" tipo="lapiz">
+
+Vas a repartir un programa. Tus usuarios tienen tarjetas Turing (7.5) y Ada (8.9), y quieres que siga arrancando en las que salgan dentro de unos años. El kernel no usa nada especial. Escribe el `-gencode` y di qué usará cada una. ¿Qué más les tienes que pedir a los usuarios de las tarjetas nuevas?
+
+<Pista>
+
+Un cubin por cada tarjeta que conoces, y algo para las que no. Mira qué arquitectura virtual vale para todas.
+
+</Pista>
+
+<Solucion>
+
+Basta con una sola opción, `-gencode arch=compute_75,code=[sm_75,sm_89,compute_75]`. La arquitectura virtual tiene que ser la 7.5, porque el cubin de Turing sale de su PTX y no puede pedir nada que Turing no tenga. En la 7.5 se carga el cubin de `sm_75`, en la 8.9 el de `sm_89`, y en las siguientes se traduce el PTX al arrancar.
+
+En una Ampere 8.6 no vale ninguno de los dos cubins. El de `sm_89` es de la misma generación y tiene un segundo número mayor. Se traduciría el PTX, y si hubiera usuarios con una, convendría añadir `sm_80`, que cubre a todas las de la 8.
+
+A los de las tarjetas nuevas hay que pedirles un controlador que sea como poco de la CUDA con la que has compilado. Una tarjeta nueva ya obliga a tener un controlador que la conozca, así que en la práctica lo tendrán.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arranca-o-no" titulo="Qué arranca en cada tarjeta" tipo="instrumento">
+
+Con el instrumento `ins-que-arranca-donde`, prueba estos cuatro ejecutables, compilados con CUDA 13.4: uno con solo un cubin `sm_80`, otro con solo un cubin `sm_89`, otro con solo el PTX de `compute_80` y otro con solo el PTX de `compute_90a`. Mira en cuáles de las tarjetas 7.5, 8.0, 8.6, 8.9 y 9.0 arrancan, primero con un controlador de CUDA 13.4 y después con uno de la 13.2. Antes de mover nada, haz la tabla a mano.
+
+<Pista>
+
+Con los cubins no importa la versión del controlador, mientras sea de la 13. Con el PTX importan dos números, y tienen que valer los dos.
+
+</Pista>
+
+<Solucion>
+
+| Lleva | 7.5 | 8.0 | 8.6 | 8.9 | 9.0 |
+| --- | --- | --- | --- | --- | --- |
+| cubin `sm_80` | no | sí | sí | sí | no |
+| cubin `sm_89` | no | no | no | sí | no |
+| PTX `compute_80` | no | sí | sí | sí | sí |
+| PTX `compute_90a` | no | no | no | no | sí |
+
+Con el controlador de la 13.2, las dos filas de cubins se quedan como están y las dos de PTX pasan a ser «no» en todas, porque llevan un 9.4 en la primera línea.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-mayoria-a-mano" titulo="La mayoría, con una sola instrucción" tipo="codigo">
+
+La mayoría de tres bits es 1 si al menos dos lo son, y para 32 a la vez se escribe `(a & b) | (b & c) | (a & c)`. PTX tiene `lop3.b32 d, a, b, c, tabla`, que hace cualquier operación lógica con tres entradas. La tabla son ocho bits, y sale de hacer la misma operación con `0xF0`, `0xCC` y `0xAA` en lugar de `a`, `b` y `c` <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.9.6, pág. 264" />. Calcula la tabla, escribe la función con `asm` y compara el SASS con el de la versión en C++. ¿Has ganado algo?
+
+<Pista>
+
+Hazlo con los bits en columna. `0xF0` es 11110000, `0xCC` es 11001100 y `0xAA` es 10101010. En cada columna hay una de las ocho combinaciones de `a`, `b` y `c`.
+
+</Pista>
+
+<Solucion>
+
+En las columnas primera, segunda, tercera y quinta hay al menos dos unos, y sale 11101000, que es `0xE8`.
+
+<Codigo ejemplo="de-cuda-a-sass/mayoria" archivo="mayoria.cu" />
+
+<Salida ejemplo="de-cuda-a-sass/mayoria" paso="sass" />
+
+No se ha ganado nada. `ptxas` ha visto que las operaciones de la versión en C++ caben en una `LOP3` y ha calculado la misma tabla. Solo cambia el orden en el que lee los registros, y con la mayoría da igual. El `asm` ha quedado peor de leer y hace lo mismo.
+
+Antes de escribir PTX a mano conviene mirar si ya lo hace el compilador. Merece la pena para lo que no se puede decir en C++, como el número de carril.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="ptx-o-cubin" titulo="Un programa que compila en casa de otro" tipo="diseno">
+
+Un programa de imagen deja que el usuario escriba una fórmula para cada píxel. La convierte en CUDA y la compila con NVRTC, que va incluida con el programa. No sabes qué tarjeta tendrá cada usuario, ni si actualiza el controlador. Decide si le pides PTX o cubin a NVRTC, qué arquitectura le dices, qué haces la segunda vez que se usa la misma fórmula y qué pasa cuando salga una generación que tu NVRTC no conoce.
+
+<Pista>
+
+El programa ya está en marcha en el equipo del usuario, así que se le puede preguntar a CUDA qué tarjeta hay. Lo que no se puede cambiar es la lista de arquitecturas de la versión de NVRTC que has incluido.
+
+</Pista>
+
+<Solucion>
+
+Lo mejor es un cubin para la tarjeta que haya. Se pregunta la capacidad de cómputo con `cudaGetDeviceProperties` y se pasa en `-arch=sm_xx`. Funciona con cualquier controlador de la misma versión mayor, aunque sea más viejo que tu NVRTC, y con el PTX no.
+
+La segunda vez no hay que volver a compilar. Desde la 12.9 lo resuelve la caché de cómputo. Si se quiere guardar algo propio, lo que distingue a un cubin de otro es la fórmula, la arquitectura, las opciones y la versión de NVRTC, y si falta una de las cuatro se acabará cargando uno que no toca.
+
+Queda la tarjeta que NVRTC no conoce. Pedirle un cubin para ella da un error, y ahí sí conviene el PTX, con la arquitectura virtual más alta que conozca. Para una generación nueva hace falta un controlador nuevo, así que entenderá un PTX antiguo. Es el único caso en que el PTX es mejor, y con él el programa sigue funcionando sin que hayas publicado otra versión.
+
+Hay que pensar además en la fórmula mal escrita. `nvrtcCompileProgram` devuelve un error y el registro dice la línea, que será la del código que has generado y no la del usuario.
+
+</Solucion>
+
+</Ejercicio>

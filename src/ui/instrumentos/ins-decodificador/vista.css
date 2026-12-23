@@ -57,11 +57,16 @@
 
   /* — Lo leído ——————————————————————————————————————————————————————————— */
 
-  /* El sitio de los renglones que faltan está desde el principio. */
+  /* El sitio de los renglones que faltan está desde el principio, con el papel pautado. */
   .deco-lectura {
     box-sizing: content-box;
     min-block-size: calc(var(--renglones) * var(--renglon));
     border-block: var(--trazo-firme) solid var(--linea-firme);
+    background: repeating-linear-gradient(
+        transparent 0 calc(var(--renglon) - 1px),
+        var(--linea) calc(var(--renglon) - 1px) var(--renglon)
+      )
+      content-box;
   }
 
   .deco-trozo {
@@ -120,11 +125,16 @@
     .deco-reglamento,
     .deco-bytes,
     .deco-lectura {
-      --rayas: calc(2 * var(--e1) + 6px + 2px * var(--filas));
+      --rayas: calc(var(--rotulo, 0px) + 2 * var(--e1) + 6px + 2px * var(--filas));
       --todos: calc(1 + var(--filas) + var(--renglones-estrecho));
       --renglon: clamp(24px, (var(--alto-de-dibujo, 30rem) - var(--rayas)) / var(--todos), 1.5rem);
       font-size: min(9cqi, 0.68 * var(--renglon));
       line-height: var(--renglon);
+    }
+
+    /* Con dos historias, el nombre de cada una se parte en dos líneas y le quita sitio al dibujo. */
+    .banco__historias[data-dos] .deco {
+      --rotulo: 1.25rem;
     }
 
     .deco-lectura {

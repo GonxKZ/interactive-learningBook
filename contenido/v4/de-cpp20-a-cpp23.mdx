@@ -48,7 +48,7 @@ Todas estas cosas mejoran algo que ya se usaba y se quedaba corto, y se entiende
 |---|---|---|---|
 | C++11 | `auto` en una variable <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" /> | Escribir el tipo entero, aunque el compilador ya lo supiera | <C id="deduccion-con-auto">Lo que deducen auto y decltype</C> |
 | C++11 | Mover un objeto <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.3" /> | Copiarlo y destruir el original | <C id="mover">Mover un objeto</C> |
-| C++11 | `constexpr` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.3" /> | Las constantes enteras de C y las macros | <C id="evaluar-al-compilar">Calcular al compilar</C> |
+| C++11 | `constexpr` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.7" /> | Las constantes enteras de C y las macros | <C id="evaluar-al-compilar">Calcular al compilar</C> |
 | C++11 | Lambdas <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.1" /> | Una clase aparte con `operator()` | <C id="paquetes-y-lambdas">Paquetes y lambdas</C> |
 | C++11 | Paquetes de parámetros <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2" /> | Una plantilla para un parámetro, otra para dos y así | <C id="paquetes-y-lambdas">Paquetes y lambdas</C> |
 | C++14 | Variables y bucles en `constexpr` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§5.5" /> | Un solo `return` | <C id="evaluar-al-compilar">Calcular al compilar</C> |
@@ -179,7 +179,7 @@ Ni `<vector>`, ni `<string>`, ni `<print>`. Con GCC 15.2 y `-std=c++23` no compi
 
 <Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="gcc-sin-opcion" />
 
-El propio mensaje dice qué falta. Con `-fmodules` tampoco:
+El propio mensaje dice qué falta. (Nombra C++20 porque de ahí vienen los `import`, aunque se haya pedido C++23.) Con `-fmodules` tampoco:
 
 <Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="gcc-sin-preparar" />
 
@@ -205,7 +205,7 @@ Lo traducido no se puede llevar de un compilador a otro, y tampoco de una edici�
 
 <Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="texto" />
 
-Las cincuenta mil siguen existiendo, pero se leyeron el día que se preparó el módulo, y como un `import` no añade texto al archivo, da igual traer la biblioteca entera para usar solo dos cosas de ella.
+Las cincuenta mil siguen existiendo, pero se leyeron el día que se preparó el módulo. Un `import` no añade texto al archivo, así que da igual traer la biblioteca entera para usar solo dos cosas de ella.
 
 Las macros no salen de un módulo, así que `assert` sigue necesitando `#include <cassert>`. Hay otro módulo, `std.compat`, para el código que llama a `printf` o a `strlen` sin el `std::` delante. Ofrece lo mismo que `std` y además esos nombres sueltos <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.2.4, párr. 3" />.
 
@@ -355,7 +355,7 @@ En `a` hay un `const` detrás de los paréntesis. Ese `const` hablaba del objeto
 
 `c` es `virtual`. Las virtuales se eligen por el tipo que tiene el objeto al ejecutar, y casi todos los usos de esto son plantillas, que se eligen al compilar. A los autores no les pareció urgente y lo dejaron fuera, sin cerrar la puerta a añadirlo más adelante <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§4.3.2" />.
 
-`d` usa `x` sin decir de quién, y `e` pone el objeto en segundo lugar. Las reglas están juntas en un párrafo de la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 6" />. Hay una más en otro sitio, y es que un constructor tampoco puede llevarlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.1, párr. 8" />. Se le llama para que haya un objeto, y antes no hay ninguno que darle.
+`d` usa `x` sin decir de quién, y `e` pone el objeto en segundo lugar. Las reglas de todas menos `d` están juntas en un párrafo de la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 6" />, y la de `d`, donde se dice cuándo se puede usar un miembro a secas <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.4.1, párr. 3" />. Hay una más en otro sitio, y es que un constructor tampoco puede llevarlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.1, párr. 8" />. Se le llama para que haya un objeto, y antes no hay ninguno que darle.
 
 ### Un puntero corriente
 
@@ -445,7 +445,7 @@ Al escribir `return caja;` con una variable de la función, C++ la mueve sin que
 
 <Salida ejemplo="de-cpp20-a-cpp23/mover" paso="veinte" />
 
-`uno` tiene nombre, y una cosa con nombre no se podía dar como si estuviera a punto de irse, salvo que se devolviera por valor. En C++23, si lo que va detrás de `return` es una variable de la función o un parámetro `&&`, cuenta siempre como algo que se va <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.4.2, párr. 4" />. La misma línea compila:
+`uno` tiene nombre, y una cosa con nombre no se podía dar como si estuviera a punto de irse, salvo que se devolviera por valor. En C++23, si lo que va detrás de `return` es un parámetro `&&` o una variable de la función que no sea `static`, cuenta como algo que se va <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.4.2, párr. 4" />. La misma línea compila:
 
 <Salida ejemplo="de-cpp20-a-cpp23/mover" paso="veintitres" />
 
@@ -522,7 +522,7 @@ Hay dos renglones raros. Acabamos de ver los módulos y `import std` funcionando
 
 <Salida ejemplo="de-cpp20-a-cpp23/rasgos" paso="gcc-modulos" />
 
-Y aun entonces, con un número más bajo que el de la norma, que es 201907 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Es su manera de decir que le falta algo. Clang los compila y no define la macro. Que la macro falte quiere decir «no cuentes con ello», y a veces es solo prudencia.
+Y aun entonces, con un número más bajo que el de la norma, que es 201907 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Es su manera de decir que le falta algo. A Clang 21.1 también le falta. En la tabla de Clang, una parte de los módulos no llega hasta la versión 23 <F id="07-spec-2026-clang-cxx-status" en="«Modules», P1857R3" />. Hasta entonces los compila y no define la macro. Cuando falta la macro puede haber una parte hecha, pero no se puede contar con el resto.
 
 El número también sirve. Una novedad que se amplía sube de fecha. `__cpp_lib_ranges` vale 202302, de febrero de 2023, y en un compilador que solo tuviera los rangos de C++20 valdría menos. Por eso se compara con `>=` en vez de mirar solo si existe:
 
@@ -538,7 +538,7 @@ La alternativa sería preguntar por la versión del compilador, y no dice lo que
 
 <Desarrolla tema="tablas-de-soporte" />
 
-Antes de empezar un proyecto se quiere saber sin instalar nada. Para eso hay tablas. GCC <F id="07-spec-2026-gcc-cxx-status" en="«C++ Standards Support in GCC»" /> y Clang <F id="07-spec-2026-clang-cxx-status" en="«C++ Support in Clang»" /> tienen cada uno la suya, y las dos hablan solo del lenguaje. Para la biblioteca, la más cómoda es la de cppreference, que junta a todos <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" />. Estas son cuatro de sus filas:
+Antes de empezar un proyecto se quiere saber sin instalar nada. Para eso hay tablas. GCC <F id="07-spec-2026-gcc-cxx-status" en="«C++ Standards Support in GCC»" /> y Clang <F id="07-spec-2026-clang-cxx-status" en="«C++ Support in Clang»" /> tienen cada uno la suya, y las dos hablan solo del lenguaje. Para la biblioteca, la más cómoda es la de cppreference, que junta a todos <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" />. Estas son cuatro de sus filas, sin la columna de Apple, que lleva otros números de versión:
 
 <Comparativa titulo="Cuatro filas de cppreference">
 

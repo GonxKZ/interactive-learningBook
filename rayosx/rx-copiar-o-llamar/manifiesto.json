@@ -3,10 +3,61 @@
   "titulo": "Una sola copia o una en cada sitio",
   "archivo": "cuadrados.c",
   "capas": [
-    { "id": "llamada", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O1 -fno-inline" },
-    { "id": "bytes-llamada", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O1 -fno-inline" },
-    { "id": "copia", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
-    { "id": "bytes-copia", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c23 -O2" }
+    {
+      "id": "llamada",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O1 -fno-inline"
+    },
+    {
+      "id": "bytes-llamada",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O1 -fno-inline"
+    },
+    {
+      "id": "copia",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "bytes-copia",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    }
   ],
-  "notas": []
+  "notas": [
+    {
+      "capa": "llamada",
+      "de": "cuadrado(a)",
+      "contiene": "call",
+      "texto": "Salta a `cuadrado` y deja en la pila la dirección de la instrucción siguiente. Es la vuelta, y cada llamada tiene la suya."
+    },
+    {
+      "capa": "llamada",
+      "de": "cuadrado(a)",
+      "contiene": "movl %eax, %ebx",
+      "texto": "El primer cuadrado se aparta en `ebx`, porque la segunda llamada va a escribir encima de `eax`."
+    },
+    {
+      "capa": "bytes-llamada",
+      "de": "cuadrado(b)",
+      "contiene": "call",
+      "texto": "Cinco bytes: `e8`, que es la orden de llamar, y cuatro que dicen a qué distancia está `cuadrado`."
+    },
+    {
+      "capa": "copia",
+      "de": "cuadrado(a)",
+      "contiene": "imull",
+      "texto": "El trabajo de `cuadrado`, puesto en el sitio de la llamada. No hay salto ni vuelta."
+    },
+    {
+      "capa": "copia",
+      "de": "cuadrado(a) + cuadrado(b)",
+      "contiene": "leal",
+      "texto": "`lea` está pensada para calcular direcciones. Aquí suma los dos cuadrados y deja el resultado en `eax`."
+    }
+  ]
 }

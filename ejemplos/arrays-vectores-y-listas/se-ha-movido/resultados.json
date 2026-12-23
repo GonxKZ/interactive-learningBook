@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/se-ha-movido",
+  "huella": "bab89e4fbe1ef20fa3010b32a89e0a59e7a832142eacad8d89e1af6013454fd4",
+  "huellas": {
+    "manifiesto": "739bc3088033cc7ecbbe0de8e5451c5075fc545d0058d486e80f97f55a273dc0",
+    "archivos": [
+      {
+        "nombre": "movido.cpp",
+        "huella": "7203db8f82c82388260845ac9908536420cad7115931c0eb50f991b59a8d74be"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:20:08.967Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "vigilado",
+      "orden": "set -o pipefail; g++ -std=c++23 -g -fsanitize=address movido.cpp -o vigilado && ./vigilado 2>&1 >/dev/null | grep -E 'ERROR|READ|movido.cpp:|freed by|located' >&2",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in main movido.cpp:9\n‹A› is located 0 bytes inside of 16-byte region [‹A›,‹A+0x10›)\nfreed by thread T0 here:\n    #9 ‹B-0x4c› in main movido.cpp:8\npreviously allocated by thread T0 here:\n    #7 ‹B-0x129› in main movido.cpp:5\nSUMMARY: AddressSanitizer: heap-use-after-free movido.cpp:9 in main\n"
+    }
+  ]
+}

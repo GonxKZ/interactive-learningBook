@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/arbol",
+  "huella": "21043672918bb3fee0040b3483c676c0c357eb42724e169b39851c48637931a8",
+  "huellas": {
+    "manifiesto": "16718bcdd1785cea5fce89219a8051c596852b6ac2c21bbd95c1e849715c4f4f",
+    "archivos": [
+      {
+        "nombre": "arbol.py",
+        "huella": "a624320020a244dae62c75693e5fdbee245a3ca715a1fead9316d0636307ef74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:16:45.964Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 arbol.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a mano:        [1, 2, 3, 4, 5]\ncon generador: [1, 2, 3, 4, 5]\n",
+      "errores": ""
+    }
+  ]
+}

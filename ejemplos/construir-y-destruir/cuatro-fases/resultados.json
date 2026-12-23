@@ -1,0 +1,45 @@
+{
+  "id": "construir-y-destruir/cuatro-fases",
+  "huella": "44b291a50c30eaad0b691090af4627b104ed8208aeb38faf431b14f7abde5546",
+  "huellas": {
+    "manifiesto": "4a91233d17656816449e3169ed6e8060c70ee1fff01d8009520f99b7246dbaf0",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "48daefe627fc6bcb206a832faac274acc4849030f72b4e1d04d0ff6e63554807"
+      },
+      {
+        "nombre": "juntas.cpp",
+        "huella": "addbcccb076636a472a4487c0eb06089798a95f2206e40b81ba583196510546a"
+      },
+      {
+        "nombre": "separadas.cpp",
+        "huella": "9a48f87c01596524a3bc26f474ae1755893bc9d0ee86472f394e4cc0e6946a14"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:18.104Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "juntas",
+      "orden": "g++ -std=c++23 -Wall -Wextra juntas.cpp -o juntas && ./juntas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "new\n  pide 8 bytes\n  construye\nx vale 1\ndelete\n  destruye\n  libera 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "separadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra separadas.cpp -o separadas && ./separadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "operator new\n  pide 8 bytes\nnew (sitio)\n  construye\nx vale 1\np->~Particula()\n  destruye\noperator delete\n  libera\n",
+      "errores": ""
+    }
+  ]
+}

@@ -185,6 +185,13 @@ test('una comparativa con su tabla, y otra sin ella', async () => {
   expect(await revisar(comparativa('Nada.'))).toEqual([
     '1: <Comparativa titulo="Dos">: no tiene ninguna tabla',
   ]);
+  const conExplicacion = comparativa('| A | B |\n|---|---|\n| 1 | 2 |').replace(
+    'titulo',
+    'id="tab-nada" titulo',
+  );
+  expect(await revisar(conExplicacion)).toEqual([
+    '1: <Comparativa id="tab-nada">: no hay ninguna tabla «tab-nada» en contenido/tablas/',
+  ]);
 });
 
 test('una fórmula que no existe', async () => {

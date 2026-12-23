@@ -1,0 +1,65 @@
+{
+  "id": "tipos-con-significado/duraciones",
+  "titulo": "Tiempos con la unidad en el tipo",
+  "determinista": true,
+  "archivos": [
+    "sumar.cpp",
+    "pierde.cpp",
+    "cortar.cpp",
+    "instantes.cpp",
+    "desborda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sumar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra sumar.cpp -o sumar && ./sumar; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000ms\n1500ms\n1.5s\n60\n2000ms\n1500ms\n1.5s\n60"
+        }
+      }
+    },
+    {
+      "id": "pierde",
+      "titulo": "De milisegundos a segundos",
+      "orden": "g++ -std=c++23 -Wall -Wextra pierde.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "requested"
+      }
+    },
+    {
+      "id": "cortar",
+      "titulo": "Tres maneras de quedarse sin los milisegundos",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra cortar.cpp -o cortar && ./cortar; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cast"
+        }
+      }
+    },
+    {
+      "id": "instantes",
+      "titulo": "Sumar dos instantes",
+      "orden": "g++ -std=c++23 -fmax-errors=1 -c instantes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for"
+      }
+    },
+    {
+      "id": "desborda",
+      "titulo": "Tres segundos en nanosegundos de 32 bits",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra desborda.cpp -o desborda && ./desborda; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1294967296ns"
+        }
+      }
+    }
+  ]
+}

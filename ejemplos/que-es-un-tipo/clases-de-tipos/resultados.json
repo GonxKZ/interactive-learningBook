@@ -1,0 +1,70 @@
+{
+  "id": "que-es-un-tipo/clases-de-tipos",
+  "huella": "54349d5ecd92a618ab42f0477df427c3526696e27cdfa91c855a17dd481800ab",
+  "huellas": {
+    "manifiesto": "83f42662e49539b9021679de97a7743fb39054343d32359d356ff7ab8d45c059",
+    "archivos": [
+      {
+        "nombre": "fichas.cpp",
+        "huella": "68deec3fccc05afe6582198f38a0fe91fc279c3b706a09cb2c84bfd64087d3a2"
+      },
+      {
+        "nombre": "copiar.cpp",
+        "huella": "2dc28ad878e18ff0851ce414e576ce9a2b5a13ef80b43bf7ffad38586ffe340b"
+      },
+      {
+        "nombre": "trivial.cpp",
+        "huella": "13087ed84319adf786bfe6191776b34b847799e8d15ed559811ce7d05d9080bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:58:34.893Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fichas",
+      "orden": "g++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int          fundamental de objeto escalar\ndouble       fundamental de objeto escalar\nnullptr_t    fundamental de objeto escalar\nvoid         fundamental -         -\nint*         compuesto   de objeto escalar\nint&         compuesto   -         -\nint[3]       compuesto   de objeto -\nint(double)  compuesto   -         -\nParticula    compuesto   de objeto -\nstd::string  compuesto   de objeto -\n",
+      "errores": ""
+    },
+    {
+      "id": "fichas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int          fundamental de objeto escalar\ndouble       fundamental de objeto escalar\nnullptr_t    fundamental de objeto escalar\nvoid         fundamental -         -\nint*         compuesto   de objeto escalar\nint&         compuesto   -         -\nint[3]       compuesto   de objeto -\nint(double)  compuesto   -         -\nParticula    compuesto   de objeto -\nstd::string  compuesto   de objeto -\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int          copiable true  estándar true  agregado false\nint[3]       copiable true  estándar true  agregado true\nParticula    copiable true  estándar true  agregado true\nContador     copiable true  estándar true  agregado false\nstd::string  copiable false estándar true  agregado false\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int          copiable true  estándar true  agregado false\nint[3]       copiable true  estándar true  agregado true\nParticula    copiable true  estándar true  agregado true\nContador     copiable true  estándar true  agregado false\nstd::string  copiable false estándar true  agregado false\n",
+      "errores": ""
+    },
+    {
+      "id": "trivial-26",
+      "orden": "g++ -std=c++26 -Wall -c trivial.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "trivial.cpp:3:20: warning: ‘std::is_trivial_v<int>’ is deprecated: use 'is_trivially_default_constructible_v && is_trivially_copyable_v' instead [-Wdeprecated-declarations]\n    3 | static_assert(std::is_trivial_v<int>);\n      |                    ^~~~~~~~~~~~~~~~~\nIn file included from trivial.cpp:1:\n/usr/include/c++/15/type_traits:3532:25: note: declared here\n 3532 |   inline constexpr bool is_trivial_v = __is_trivial(_Tp);\n      |                         ^~~~~~~~~~~~\n"
+    }
+  ]
+}

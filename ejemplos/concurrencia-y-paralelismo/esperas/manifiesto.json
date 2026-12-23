@@ -1,0 +1,32 @@
+{
+  "id": "concurrencia-y-paralelismo/esperas",
+  "titulo": "Pedir un dato que no ha llegado",
+  "archivos": [
+    "esperas.c"
+  ],
+  "pasos": [
+    {
+      "id": "esperar",
+      "titulo": "Bloquear, preguntar o encargar",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra esperas.c -o esperas && ./esperas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "texto: listo"
+        }
+      }
+    },
+    {
+      "id": "quien-lee",
+      "titulo": "Lo que hace el último hilo que se crea",
+      "orden": "strace -ff -o t -e trace=clone3,read,pread64 ./esperas > salida.txt; cat $(ls t.* | sort -t. -k2 -n | tail -1) | grep -o 'read([0-9]*, \"listo\"'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^read\\(\\d+, \"listo\"$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

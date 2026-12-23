@@ -1,0 +1,33 @@
+{
+  "id": "raii/asignar-vector",
+  "huella": "6c031a4d414fb7dc20805ab83e4b48703d897be905966c31c56720b5ee0cd64b",
+  "huellas": {
+    "manifiesto": "351c7db3902a3a46972f78681085c66c722249b27dbd5bf23398faa123776124",
+    "archivos": [
+      {
+        "nombre": "falla.hpp",
+        "huella": "a39445f01fd4ea48a2aeca926f3e4807bbfb6d1e5deefa7de4bfc3913f3c5141"
+      },
+      {
+        "nombre": "vector.cpp",
+        "huella": "7e56512c121cc28f49406e0b9b008e5ae91c5a1df5539ac99f981f1c678abcef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:06.274Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra vector.cpp -o vector && ./vector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no había memoria para todo\n[\"un texto que no cabe dentro\", \"b\", \"c\"]\n",
+      "errores": ""
+    }
+  ]
+}

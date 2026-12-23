@@ -1,0 +1,54 @@
+{
+  "id": "historia-de-c/dos-ediciones",
+  "huella": "feb6148b7dd5b3a9911ef79bab5651b4f5f613eead4fcce234198ebbc760381e",
+  "huellas": {
+    "manifiesto": "538c5bd3623a7637ddda576485c0e23ec9a8951e801a698c56f256ce1071ff79",
+    "archivos": [
+      {
+        "nombre": "area.c",
+        "huella": "5f7288d4853abcf410f40553263690010fd8c3c69dbf43d94295ace6679a23dd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:58.600Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc area.c -o area && ./area",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "area.c: In function ‘main’:\narea.c:8:20: error: too many arguments to function ‘area’; expected 0, have 2\n    8 |     printf(\"%d\\n\", area(3, 4));\n      |                    ^~~~ ~\narea.c:3:5: note: declared here\n    3 | int area() {\n      |     ^~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang area.c -o area && ./area",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12\n",
+      "errores": "area.c:8:29: warning: too many arguments in call to 'area'\n    8 |     printf(\"%d\\n\", area(3, 4));\n      |                    ~~~~     ^\narea.c:8:24: warning: passing arguments to 'area' without a prototype is deprecated in all versions of C and is not supported in C23 [-Wdeprecated-non-prototype]\n    8 |     printf(\"%d\\n\", area(3, 4));\n      |                        ^\n2 warnings generated.\n"
+    },
+    {
+      "id": "gcc-c17",
+      "orden": "gcc -std=c17 -Wall -Wextra area.c -o area && ./area",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-c23",
+      "orden": "clang -std=c23 area.c -o area && ./area",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "area.c:8:25: error: too many arguments to function call, expected 0, have 2\n    8 |     printf(\"%d\\n\", area(3, 4));\n      |                    ~~~~ ^~~~\narea.c:3:5: note: 'area' declared here\n    3 | int area() {\n      |     ^\n1 error generated.\n"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": "prefijos/versiones",
+  "huella": "da31423b0d1bd6c6e9dd4bbb7d6fbfdd53295720e22204e020991eeaa2b19a63",
+  "huellas": {
+    "manifiesto": "7a939aa97f7846b827a3876d1722bcff2eb9570174bd2da00bb81b439a39c513",
+    "archivos": [
+      {
+        "nombre": "tesela.h",
+        "huella": "f2426cf77ff1c5105e3cb9da30fc248bfabfd90f5d7818e563aa48ae4edae645"
+      },
+      {
+        "nombre": "bloque.h",
+        "huella": "c791ba9cb2953be1f95deebdba2f01417a06a6ed068251f70d932a0f7b54144b"
+      },
+      {
+        "nombre": "trozo.h",
+        "huella": "1709e2c72e8533c753aa5abdba942016e1f3fbbc5d6267f9c6ea076ee3de07c1"
+      },
+      {
+        "nombre": "hillis.cu",
+        "huella": "a0c95ea0340c5ee90f4131c13079a336a8fc6c9a3455d481261a05d58008c866"
+      },
+      {
+        "nombre": "blelloch.cu",
+        "huella": "29c5a94e483e305e888de7e78af7b862274d96ce196a62760ac1666f4e6be00f"
+      },
+      {
+        "nombre": "saltos.cu",
+        "huella": "30d439182b9047d7aa913c849c3c57ec343e0e0305356629d77958e63a81c1a3"
+      },
+      {
+        "nombre": "barajado.cu",
+        "huella": "1702de9bbb7c65e1251e1e3a0f79cc1ab88eef9910a14fc902c2df8a55e0356c"
+      },
+      {
+        "nombre": "tres-lanzamientos.cu",
+        "huella": "a5c0ac9f477f07b6b94101ec250b3624e5a918d60c38ee7317aceec063ddad3d"
+      },
+      {
+        "nombre": "un-paso.cu",
+        "huella": "b0dac8f6fc0b703d898856073846263f822a1dff52242c0ef1cff86801c41237"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "a69258be6c9c3370e17b89be6b244b2267af75c8d97ba86cf6f68579c9840498"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:46:48.463Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1550,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.22
+  },
+  "pasos": [
+    {
+      "id": "saltos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin saltos.cu -o v.cubin && cuobjdump -sass v.cubin | awk '/Function :/ { nombre = $NF; sub(/.*ILi/, \"\", nombre); sub(/E.*/, \"\", nombre) } /^ +\\/\\*[0-9a-f]+\\*\\/ / { cuantas[nombre]++; if (/ BRA /) saltos[nombre]++ } END { printf \"%-26s %4d instrucciones, %2d saltos\\n\", \"sin huecos\", cuantas[0], saltos[0]; printf \"%-26s %4d instrucciones, %2d saltos\\n\", \"con la cuenta y sin huecos\", cuantas[1024], saltos[1024]; printf \"%-26s %4d instrucciones, %2d saltos\\n\", \"con huecos\", cuantas[32], saltos[32] }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin huecos                  168 instrucciones,  1 saltos\ncon la cuenta y sin huecos  416 instrucciones, 21 saltos\ncon huecos                  416 instrucciones, 21 saltos\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "milisegundos                      8 MiB, en la L2      256 MiB\ncopiar el vector                            0.024         2.37\nteselas, Hillis y Steele                    0.123         2.94\nteselas, Blelloch                           0.115         2.27\n  con la cuenta y sin huecos                0.087         2.33\n  con huecos                                0.066         2.37\nteselas, con barajados                      0.060         2.26\nentero, en tres lanzamientos                0.081         3.40\nentero, en un paso                          0.072         2.24\nentero, CUB                                 0.035         2.34\nentero, Thrust                              0.056         2.41\n",
+      "errores": ""
+    }
+  ]
+}

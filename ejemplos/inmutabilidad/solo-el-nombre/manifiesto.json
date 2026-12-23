@@ -1,0 +1,53 @@
+{
+  "id": "inmutabilidad/solo-el-nombre",
+  "titulo": "Qué protege final",
+  "archivos": [
+    "Final.java",
+    "Ajeno.java",
+    "nombre.rs",
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "Lo que se puede hacer con una lista final",
+      "orden": "javac Final.java && java Final",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la vista: [1, 2, 3, 4, 5]"
+        }
+      }
+    },
+    {
+      "id": "java-otra-vez",
+      "titulo": "Darle otro valor al nombre",
+      "orden": "javac Ajeno.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot assign a value to final variable puntos"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Añadir en Rust sin mut",
+      "orden": "rustc --edition 2024 nombre.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0596"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Dos const que ven cambios",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la vista: 4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

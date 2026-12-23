@@ -1,0 +1,57 @@
+{
+  "id": "pyobject/recolector",
+  "titulo": "El recolector de ciclos",
+  "archivos": [
+    "siguen.py",
+    "vecinos.py",
+    "a_mano.py",
+    "cuando.py"
+  ],
+  "pasos": [
+    {
+      "id": "siguen",
+      "titulo": "A quién sigue",
+      "orden": "python3 siguen.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "False  un par de números\nTrue   un número y una lista"
+        }
+      }
+    },
+    {
+      "id": "vecinos",
+      "titulo": "La lista de los que sigue",
+      "orden": "python3 vecinos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "detrás de a va b: True\ndelante de b, a:  True"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "El algoritmo, a mano",
+      "orden": "python3 a_mano.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sobran:    ['d', 'e']\ngc.collect() se lleva 2"
+        }
+      }
+    },
+    {
+      "id": "cuando",
+      "titulo": "Cuándo se pone en marcha",
+      "orden": "python3 cuando.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "umbrales (2000, 10, 0)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

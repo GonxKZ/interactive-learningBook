@@ -17,11 +17,14 @@ const EXTENSIONES = ['.mdx', '.md', '.ts', '.jsonl'];
 const CARPETAS = [
   'contenido',
   'datos/textos',
+  'datos/anadidas',
   'ejemplos',
   'src/domain/instrumentos',
   'src/domain/laboratorios',
   'src/ui/laboratorio',
 ];
+/** Las obras que no están en la biblioteca: un archivo JSON cada una. */
+const OBRA_ANADIDA = /(?:^|\/)datos\/anadidas\/[^/]+\.json$/u;
 /** De un ejemplo se lee el manifiesto. Lo demás son programas y lo que imprimieron. */
 const MANIFIESTO = 'manifiesto.json';
 /** De un laboratorio, los archivos donde están sus frases. Los demás son el motor y sus estados. */
@@ -41,7 +44,7 @@ const ARREGLOS: ReadonlyMap<string, string> = new Map([
 /** Si un archivo encontrado dentro de una carpeta tiene texto para el lector. La ruta es la del libro. */
 function seRevisa(ruta: string): boolean {
   const carpetas = ruta.split('/');
-  if (basename(ruta) === MANIFIESTO) return true;
+  if (basename(ruta) === MANIFIESTO || OBRA_ANADIDA.test(ruta)) return true;
   if (carpetas.includes('ejemplos')) return false;
   if (carpetas.includes('src') && ruta.endsWith('.ts')) return TEXTOS_DE_LABORATORIO.test(ruta);
   return (
@@ -119,8 +122,8 @@ export interface Resultado {
 const USO = [
   'Uso: pnpm prosa [--json] [--todo | archivo o carpeta…]',
   'Sin rutas revisa los textos que cambia esta rama. Con --todo, el libro entero: contenido/, las fichas de',
-  'datos/textos/, los manifiestos de ejemplos/ y los textos de laboratorios e instrumentos. Con --json da el',
-  'resultado en JSON.',
+  'datos/textos/ y de datos/anadidas/, los manifiestos de ejemplos/ y los textos de laboratorios e instrumentos.',
+  'Con --json da el resultado en JSON.',
 ].join('\n');
 
 const OPCIONES = ['json', 'todo'];

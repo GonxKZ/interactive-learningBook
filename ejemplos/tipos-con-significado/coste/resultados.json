@@ -1,0 +1,55 @@
+{
+  "id": "tipos-con-significado/coste",
+  "huella": "acf6750f358fba24711214dfe289decd9fb77e35e64db1f089a0a1ab2c4a736e",
+  "huellas": {
+    "manifiesto": "7644bbd2e5ab01681016bb4f6971ca888834c8a116aa13fa0b6e636b62b3830c",
+    "archivos": [
+      {
+        "nombre": "coste.cpp",
+        "huella": "633ee401c8e4983de6baf1c58b0161ee0b0098841e45ab197b8327877a2cb1a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:25:09.789Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-stack-protector -c coste.cpp -o coste.o && objdump -d -C --no-show-raw-insn -M intel coste.o | grep -E '^ +[0-9a-f]+:|<siguiente.*>:$' | grep -vE 'nop' | sed -E 's/^[0-9a-f]+ //; s/^ +[0-9a-f]+:/   /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<siguiente(int)>:\n   \tlea    eax,[rdi+0x1]\n   \tret\n<siguiente(IdUsuario)>:\n   \tlea    eax,[rdi+0x1]\n   \tret\n<siguiente(ConDestructor)>:\n   \tmov    eax,DWORD PTR [rsi]\n   \tadd    eax,0x1\n   \tmov    DWORD PTR [rdi],eax\n   \tmov    rax,rdi\n   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O2 -fcf-protection=none -fno-stack-protector -c coste.cpp -o coste.o && objdump -d -C --no-show-raw-insn -M intel coste.o | grep -E '^ +[0-9a-f]+:|<siguiente.*>:$' | grep -vE 'nop' | sed -E 's/^[0-9a-f]+ //; s/^ +[0-9a-f]+:/   /'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<siguiente(int)>:\n   \tlea    eax,[rdi+0x1]\n   \tret\n<siguiente(IdUsuario)>:\n   \tlea    eax,[rdi+0x1]\n   \tret\n<siguiente(ConDestructor)>:\n   \tmov    rax,rdi\n   \tmov    ecx,DWORD PTR [rsi]\n   \tinc    ecx\n   \tmov    DWORD PTR [rdi],ecx\n   \tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n -e '/^siguiente(int):/,/ret/p' -e '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siguiente(int):\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tdword ptr [rbp - 4], edi\n\tmov\teax, dword ptr [rbp - 4]\n\tadd\teax, 1\n\tpop\trbp\n\tret\nsiguiente(IdUsuario):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 16\n\tmov\tdword ptr [rbp - 8], edi\n\tmov\tesi, dword ptr [rbp - 8]\n\tadd\tesi, 1\n\tlea\trdi, [rbp - 4]\n\tcall\tIdUsuario::IdUsuario(int)\n\tmov\teax, dword ptr [rbp - 4]\n\tadd\trsp, 16\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar-gcc",
+      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n -e '/^siguiente(int):/,/ret/p' -e '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siguiente(int):\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tDWORD PTR -4[rbp], edi\n\tmov\teax, DWORD PTR -4[rbp]\n\tadd\teax, 1\n\tpop\trbp\n\tret\nsiguiente(IdUsuario):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 32\n\tmov\tDWORD PTR -20[rbp], edi\n\tmov\teax, DWORD PTR -20[rbp]\n\tlea\tedx, 1[rax]\n\tlea\trax, -4[rbp]\n\tmov\tesi, edx\n\tmov\trdi, rax\n\tcall\tIdUsuario::IdUsuario(int)\n\tmov\teax, DWORD PTR -4[rbp]\n\tleave\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

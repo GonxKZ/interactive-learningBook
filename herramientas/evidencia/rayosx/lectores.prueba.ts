@@ -4,7 +4,7 @@ import { tiposDe } from '#dominio/evidencia/tipos.ts';
 import { leerArbol, lineasDelArbol, limpiarLinea } from './arbol.ts';
 import { queHace } from './capas.ts';
 import { leerDisposicion } from './disposicion.ts';
-import { leerIntermedia } from './intermedia.ts';
+import { leerIntermedia, sinNumerarFichas } from './intermedia.ts';
 import { basesDe, guionDeEnlace, leerListado, marcar, sinNumerar, sinSituar } from './listado.ts';
 import { contenidoDe, leerObjeto } from './objeto.ts';
 
@@ -378,6 +378,60 @@ attributes #0 = { nounwind }
     ]);
     expect(lineas[8]).toMatchObject({ hace: 'llama', puntos: [{ archivo: 'a.c', linea: 14, columna: 5 }] });
     expect(lineas[9]).toMatchObject({ hace: 'otra', puntos: [{ archivo: 'a.c', linea: 0, columna: 0 }] });
+  });
+
+  describe('las fichas que se piden', () => {
+    const conFichas = (primera: number, dbg = ''): string => `source_filename = "a.c"
+define void @f(ptr %p) #0${dbg} {
+  store i32 1, ptr %p, align 4${dbg}, !tbaa !${String(primera)}, !srcloc !1
+  store i8 33, ptr %p, align 1, !tbaa !${String(primera + 3)}
+}
+!llvm.ident = !{!0}
+!0 = !{!"clang !tbaa !9"}
+!1 = !{i64 7}
+!${String(primera)} = !{!${String(primera + 1)}, !${String(primera + 1)}, i64 0}
+!${String(primera + 1)} = !{!"int !1", !${String(primera + 2)}, i64 0}
+!${String(primera + 2)} = !{!"omnipotent char"}
+!${String(primera + 3)} = !{!${String(primera + 2)}, !${String(primera + 2)}, i64 0}
+`;
+    const textos = (escrito: string, ...fichas: string[]): readonly string[] =>
+      leerIntermedia(escrito, fichas).map(({ texto }) => texto);
+
+    it('se enseñan con su etiqueta, y al final aquellas a las que llevan', () => {
+      expect(textos(conFichas(5), 'tbaa')).toEqual([
+        'define void @f(ptr %p) {',
+        '  store i32 1, ptr %p, align 4, !tbaa !5',
+        '  store i8 33, ptr %p, align 1, !tbaa !8',
+        '}',
+        '',
+        '!5 = !{!6, !6, i64 0}',
+        '!6 = !{!"int !1", !7, i64 0}',
+        '!7 = !{!"omnipotent char"}',
+        '!8 = !{!7, !7, i64 0}',
+      ]);
+    });
+
+    it('sin pedirlas, no sale ninguna', () => {
+      expect(textos(conFichas(5))).toEqual([
+        'define void @f(ptr %p) {',
+        '  store i32 1, ptr %p, align 4',
+        '  store i8 33, ptr %p, align 1',
+        '}',
+      ]);
+    });
+
+    it('con depuración llevan otro número y son las mismas', () => {
+      const [limpio, depurado] = [conFichas(5), conFichas(21, ' !dbg !1')].map((uno) =>
+        leerIntermedia(uno, ['tbaa']),
+      );
+      expect(sinNumerarFichas(limpio ?? [])).toEqual(sinNumerarFichas(depurado ?? []));
+      expect(sinNumerarFichas(limpio ?? [])[6]).toBe('!2 = !{!"int !1", !3, i64 0}');
+      const otra = leerIntermedia(
+        conFichas(5).replace('i8 33, ptr %p, align 1, !tbaa !8', 'i8 33, ptr %p, align 1, !tbaa !5'),
+        ['tbaa'],
+      );
+      expect(sinNumerarFichas(limpio ?? [])).not.toEqual(sinNumerarFichas(otra));
+    });
   });
 
   it('una instrucción de varias líneas tiene en todas el sitio de la última', () => {

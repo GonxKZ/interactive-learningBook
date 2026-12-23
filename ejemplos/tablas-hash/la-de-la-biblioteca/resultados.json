@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/la-de-la-biblioteca",
+  "huella": "ef0967b54028077f40cfea00c3915c4a22a2414d44347e88f06f42af9a3eb36d",
+  "huellas": {
+    "manifiesto": "e13145b16b764c432a72cf18da469b9f0d434a9a8457e6852935151366b56683",
+    "archivos": [
+      {
+        "nombre": "cubetas.cpp",
+        "huella": "637e53781713d841a0bf9bfcd5109044333fa40f87592d091117e93c499f24d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:03:51.372Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cubetas.cpp -o cubetas && ./cubetas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el hash de 12345 es 12345\ncasillas: 13 29 59 127 257 541 1109 2357 5087 10273 20753 42043 85229 172933\nel valor de la clave 7 sigue en su sitio\nnodo de long a long: 24 bytes\nnodo de string a long: 56 bytes, y el string y el long son 40\n",
+      "errores": ""
+    }
+  ]
+}

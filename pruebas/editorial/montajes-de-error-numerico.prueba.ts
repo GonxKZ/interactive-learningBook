@@ -88,9 +88,10 @@ const seMeten = (una: Caja, otra: Caja): boolean =>
   );
 
 describe.each(LAMINAS)('el montaje de %s', (_, lamina, recorridos, pasos, dibujar) => {
-  it('tiene algún sólido de cada pieza de la lámina y ninguno de otra', () => {
+  it('tiene algún sólido de cada pieza de la lámina, y ninguno de otra ni suelto, salvo los de muestra', () => {
     for (const { solidos } of pasos) {
-      expect(new Set(solidos.map(({ pieza }) => pieza))).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
+      const suyos = solidos.filter(({ id }) => !id.startsWith('muestra-de-'));
+      expect(new Set(suyos.map(({ pieza }) => pieza))).toEqual(new Set(lamina.piezas.map(({ id }) => id)));
     }
   });
   it('conserva los mismos sólidos en todos los pasos, sin repetir nombres', () => {
@@ -273,10 +274,19 @@ describe('los dos caminos de x · x − 1', () => {
     deLaFma;
   const paso = (recorrido: string, cual: number): Montaje => montaje(PASOS[recorrido]?.[cual] ?? REPOSO);
   const REPOSO_MONTADO = montaje();
+  const altoDe = (solidos: readonly Solido[], cual: string): number | undefined => {
+    const uno = solidos.find(({ id }) => id === cual);
+    return uno !== undefined && 'mide' in uno ? uno.mide[1] : undefined;
+  };
+  /** Las cifras de una fila, por el alto de sus tacos. Donde no hay cifra, un punto. */
   const fila = ({ solidos }: Montaje, cual: string): string =>
     Array.from({ length: DECIMALES + 1 }, (_, columna) => {
-      const taco = solidos.find(({ id }) => id === `${cual}-${String(columna)}`);
-      return taco?.impresos?.[0]?.texto ?? '.';
+      const alto = altoDe(solidos, `${cual}-${String(columna)}`);
+      return alto === altoDe(solidos, 'muestra-de-un-1')
+        ? '1'
+        : alto === altoDe(solidos, 'muestra-de-un-0')
+          ? '0'
+          : '.';
     }).join('');
 
   it('parte del `float` más cercano a 1,0008 y hace las cuentas del capítulo', () => {

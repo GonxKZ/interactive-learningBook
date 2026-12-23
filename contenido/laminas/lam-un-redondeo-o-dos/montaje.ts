@@ -1,8 +1,9 @@
 /**
  * x² − 1 por dos caminos, cifra a cifra.
  *
- * Hay un taco por cifra binaria, y en todas las filas la misma columna pesa lo mismo. Al fondo está el producto
- * entero. Delante, a un lado de cada paso, lo que guarda una instrucción de multiplicar y lo que deja la resta. La
+ * Hay un taco por cifra binaria, alto si es un 1 y bajo si es un 0, y en todas las filas la misma columna pesa lo
+ * mismo. No llevan la cifra escrita, porque con 47 en fila no se leería en un teléfono. La dicen dos de muestra, a la
+ * izquierda. Al fondo está el producto entero. Delante, a un lado de cada paso, lo que guarda una instrucción de multiplicar y lo que deja la resta. La
  * última fila es la de la FMA. Los bits salen de `src/domain/numeros` con x = 1,0008, el ejemplo del capítulo.
  */
 import { suPaso, suRecorrido } from '#dominio/montaje/contrato.ts';
@@ -101,10 +102,8 @@ const PASO = 0.68;
 const PEANA = 0.22;
 const Z = { producto: -12.6, redondeado: -5.8, dos: 0.6, fma: 9.4 } as const;
 export const xDe = (columna: number): number => (columna - (COLUMNAS - 1) / 2) * PASO;
-const X_DEL_ROTULO = xDe(COLUMNAS - 1) + 5.2;
-
-/** El cuerpo de letra con el que un texto cabe en su rótulo. */
-const queCabe = (texto: string, mayor: number): number => Math.min(mayor, 8 / (0.6 * texto.length));
+/** El rótulo va delante de su fila, y a la derecha deja sitio a los hilos. */
+const ROTULO = { ancho: 19, fondo: 3.6, x: xDe(0) + 9.6, delante: 3, cuerpo: 1.42 } as const;
 
 type Fila = keyof typeof Z;
 interface ComoVa {
@@ -161,32 +160,24 @@ function fila({
         luz: esta ? cifra : 0,
         aparte: [0, sube + 0.6 + (aparte !== undefined && columna >= aparte.desde ? 1.2 : 0), 0],
         turno: turno + 0.001 * columna,
-        impresos: esta ? [{ texto: String(cifra), en: [0, 0], cuerpo: 0.8, letra: 'codigo' }] : [],
       };
     }),
     {
       id: `rotulo-${cual}`,
       pieza,
       forma: 'caja',
-      en: [X_DEL_ROTULO, 0, Z[cual]],
-      mide: [8.6, 0.2, 3.6],
+      en: [ROTULO.x, 0, Z[cual] + ROTULO.delante],
+      mide: [ROTULO.ancho, 0.2, ROTULO.fondo],
       material: 'papel',
       luz: puesta ? 0.3 : 0,
-      aparte: [0.6, sube, 0],
+      aparte: [0, sube, 0],
       turno,
-      impresos: [
-        { texto: rotulo, en: [0, -0.8], cuerpo: queCabe(rotulo, 0.9), letra: 'codigo' },
-        ...(puesta
-          ? [
-              {
-                texto: escrito,
-                en: [0, 0.75] as const,
-                cuerpo: queCabe(escrito, 1.1),
-                letra: 'codigo' as const,
-              },
-            ]
-          : []),
-      ],
+      impresos: [rotulo, ...(puesta ? [escrito] : [])].map((texto, renglon) => ({
+        texto,
+        en: [0, renglon === 0 ? -0.85 : 0.85],
+        cuerpo: ROTULO.cuerpo,
+        letra: 'codigo',
+      })),
     },
   ];
 }
@@ -220,6 +211,19 @@ const SUBE = { producto: 0.6, redondeado: 1.2, dos: 1.8, fma: 2.4 } as const;
 const SUBE_LA_FICHA = 1.6;
 
 const X_IZQUIERDA = xDe(0) - 3.6;
+
+/** Un taco alto y uno bajo con su cifra. No son de ninguna pieza, porque valen para las cuatro filas. */
+const muestras: readonly Solido[] = ([1, 0] as const).map((cifra, i) => ({
+  id: `muestra-de-un-${String(cifra)}`,
+  forma: 'caja',
+  en: [X_IZQUIERDA + (i === 0 ? -1.3 : 1.3), 0, Z.redondeado],
+  mide: [2.2, cifra === 1 ? TACO.uno : TACO.cero, 2.2],
+  material: 'papel',
+  luz: cifra,
+  aparte: [-0.8, SUBE.redondeado, 0],
+  turno: 0.3,
+  impresos: [{ texto: String(cifra), en: [0, 0], cuerpo: 1.9, letra: 'codigo' }],
+}));
 
 /** La ficha de x, a la izquierda del producto, y la del número que se resta, entre los dos caminos. */
 const fichas = (uno: Estado): readonly Solido[] => [
@@ -329,8 +333,9 @@ export function montaje(uno: Estado = REPOSO): Montaje {
   const mismo = uno.resta === 'el-mismo';
   return {
     metros: 0.01,
-    pose: { mira: [2, 0, -1.4], distancia: 90, grados: -6, altura: 54 },
+    pose: { mira: [-2.7, 0, 0.4], distancia: 80, grados: -6, altura: 54 },
     solidos: [
+      ...muestras,
       ...fichas(uno),
       ...fila({
         fila: 'producto',

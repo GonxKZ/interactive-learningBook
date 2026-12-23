@@ -1,0 +1,29 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/hash",
+  "huella": "742fba4d1e8736023a6635fd965c4b7d0faa364d2b5201640628d7851956b922",
+  "huellas": {
+    "manifiesto": "0eff6e03e9244a8f3036d45f1951b5a51a3d0e9be1d6a32a3fe61b140bf327b2",
+    "archivos": [
+      {
+        "nombre": "hash.py",
+        "huella": "4157a2d70c6ec2f1f8385d8cd34d0e9fd4bbf549b9111af8195a909105c068d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:03:48.158Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 hash.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "True False\n",
+      "errores": "Traceback (most recent call last):\n  File \"hash.py\", line 16, in <module>\n    print({p})\n          ^^^\nTypeError: cannot use 'Particula' as a set element (unhashable type: 'Particula')\n"
+    }
+  ]
+}

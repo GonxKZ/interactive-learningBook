@@ -1,0 +1,14 @@
+{
+  "id": "objetos-y-valores/bytes",
+  "titulo": "Los bytes de los dos ceros y de un entero",
+  "archivos": ["bytes.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra bytes.c -o bytes && ./bytes",
+      "espera": {"clase": "exito", "salida": {"contiene": "-0.0  00 00 00 00 00 00 00 80"}}
+    }
+  ],
+  "determinista": true
+}

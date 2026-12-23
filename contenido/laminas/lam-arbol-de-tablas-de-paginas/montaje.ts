@@ -5,10 +5,12 @@
  * 512 líneas contadas, en 16 filas de 32. La línea que toca se levanta y enseña sus 64 bits. Lo único que brilla son
  * los unos. Las tablas van bajando de izquierda a derecha en el orden de la bajada, y no en el de sus direcciones.
  */
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { bloquesDe, centroDe } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
 import type { Grupo } from '../lam-entrada-de-tabla-de-paginas/bits.ts';
-import lamina from './lamina.ts';
+import lamina, { PISOS } from './lamina.ts';
 
 export const RECORRIDOS = ['la-bajada', 'los-permisos'] as const;
 
@@ -18,7 +20,13 @@ export interface Estado {
   readonly paso: number | null;
 }
 
-export const INICIAL: Estado = { recorrido: 'la-bajada', paso: null };
+export const REPOSO: Estado = { recorrido: 'la-bajada', paso: null };
+
+/** Cada paso de los recorridos de la lámina, contado desde 0. */
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 const DE_PIE: V3 = [90, 0, 0];
 /** Lo que se lee va inclinado hacia quien mira. */
@@ -26,13 +34,28 @@ const INCLINADO: V3 = [50, 0, 0];
 const ACCEDIDA = 1n << 5n;
 const MODIFICADA = 1n << 6n;
 
-const TABLAS = [
-  { id: 'pml4', texto: 'PML4', linea: 170, valor: 0x4007n, x: -24, y: 24 },
-  { id: 'pdpt', texto: 'PDPT', linea: 341, valor: 0x2007n, x: -8, y: 16 },
-  { id: 'pd', texto: 'PD', linea: 170, valor: 0x7007n, x: 8, y: 8 },
-  { id: 'pt', texto: 'PT', linea: 344, valor: 0x800000000009a007n, x: 24, y: 0 },
-] as const;
+/** Dónde va cada tabla y dónde se escriben su línea y su dirección, para que ningún hilo pase por encima de una letra. */
+const SITIOS = {
+  pml4: { x: -24, y: 24, rotulo: { linea: -4.5, siguiente: 2.1 } },
+  pdpt: { x: -8, y: 16, rotulo: { linea: -9.4, siguiente: 0 } },
+  pd: { x: 8, y: 8, rotulo: { linea: -4.5, siguiente: 2.1 } },
+  pt: { x: 24, y: 0, rotulo: { linea: -8.3, siguiente: 2 } },
+} as const;
+const TABLAS = PISOS.map(({ id, siglas, indice, entrada, donde, siguiente }) => ({
+  id,
+  texto: siglas,
+  linea: indice,
+  valor: BigInt(entrada),
+  donde,
+  siguiente,
+  ...SITIOS[id],
+}));
 type Tabla = (typeof TABLAS)[number];
+/** La que lleva a la página. */
+const ULTIMA = PISOS[3];
+/** La dirección que se traduce, y el byte de la página al que va. */
+const VIRTUAL = '0x555555558010';
+const BYTE = 16;
 
 /** 16 filas de 32 líneas: las 512. */
 const COLUMNAS = 32;
@@ -70,7 +93,7 @@ const gruposDe = ({ id }: Tabla): readonly Grupo[] => {
 const PASO_DE_BIT = 0.4;
 /**
  * La tira con los 64 bits va por encima de su tabla, hacia el fondo. Es más ancha que la tabla, para que cada bit se
- * pueda tocar, y lo que sobra asoma hacia la derecha, donde la escalera ya ha bajado un piso.
+ * pueda tocar cuando la cámara se acerca, y lo que sobra asoma hacia la derecha, donde la escalera ya ha bajado un piso.
  */
 const TIRA = { x: 7, sube: 3.4, z: -6.8, ancho: 64 * PASO_DE_BIT + 0.8 } as const;
 
@@ -81,7 +104,7 @@ const BITS_DE = { ninguna: 0n, accedida: ACCEDIDA, modificada: ACCEDIDA | MODIFI
 
 /** Lo que no cambia de una tabla: el silicio, sus líneas, y la que toca. */
 const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
-  const { id, texto, linea, x, y } = tabla;
+  const { id, texto, linea, x, y, siguiente, rotulo } = tabla;
   const [lx, ly, lz] = sitioDeLinea(tabla);
   const ancho = COLUMNAS * CELDA;
   return [
@@ -150,9 +173,9 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
       material: 'papel',
       tono: 0.6,
       impresos: [
-        { texto: `línea ${linea}`, en: [-9.4, 0], cuerpo: 1.4 },
+        { texto: `línea ${linea}`, en: [rotulo.linea, 0], cuerpo: 1.4 },
         // La dirección va debajo de sus bits.
-        { texto: SIGUIENTE[id], en: [0, 0], cuerpo: 1.4, letra: 'codigo' },
+        { texto: siguiente, en: [rotulo.siguiente, 0], cuerpo: 1.4, letra: 'codigo' },
       ],
     },
     {
@@ -160,7 +183,7 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
       pieza: `${id}/linea`,
       forma: 'hilo',
       en: [lx, ly + 0.35, lz],
-      hasta: [x + TIRA.x - 9.4, y + TIRA.sube - 1.4, TIRA.z + 2.3],
+      hasta: [x + TIRA.x + rotulo.linea, y + TIRA.sube - 1.4, TIRA.z + 2.3],
       radio: 0.05,
       arco: 0.6,
       material: 'papel',
@@ -168,17 +191,12 @@ const fijo = (tabla: Tabla, i: number): readonly Solido[] => {
   ];
 };
 
-const SIGUIENTE = { pml4: '0x4000', pdpt: '0x2000', pd: '0x7000', pt: '0x9a000' } as const;
-
 /** Los trozos de la dirección, cada uno encima de la tabla en la que elige. */
 const TROZOS = [
   { id: 'altos', texto: '0000', x: -38, ancho: 7 },
-  { id: 'pml4', texto: '170', x: -24, ancho: 9 },
-  { id: 'pdpt', texto: '341', x: -8, ancho: 9 },
-  { id: 'pd', texto: '170', x: 8, ancho: 9 },
-  { id: 'pt', texto: '344', x: 24, ancho: 9 },
-  { id: 'byte', texto: '16', x: 37, ancho: 7 },
-] as const;
+  ...TABLAS.map(({ id, linea, x }) => ({ id, texto: String(linea), x, ancho: 9 })),
+  { id: 'byte', texto: String(BYTE), x: 37, ancho: 7 },
+];
 const ARRIBA = { y: 36, z: -6 } as const;
 const MARCO: V3 = [37, -7, 0];
 
@@ -193,7 +211,19 @@ const DIRECCION: readonly Solido[] = [
     material: 'carton',
     aparte: [0, 2, -2],
     turno: 0,
-    impresos: [{ texto: '0x555555558010', en: [0, 1.9], cuerpo: 1.3, letra: 'codigo' }],
+  },
+  {
+    id: 'direccion/entera',
+    pieza: 'direccion',
+    forma: 'caja',
+    en: [0, ARRIBA.y - 1.9, ARRIBA.z + 0.25],
+    mide: [13.6, 0.25, 1.9],
+    giro: DE_PIE,
+    material: 'papel',
+    tono: 0.4,
+    aparte: [0, 2, -2],
+    turno: 0,
+    impresos: [{ texto: VIRTUAL, en: [0, 0], cuerpo: 1.3, letra: 'codigo' }],
   },
   ...TROZOS.map(({ id, texto, x, ancho }, i): Solido => ({
     id: `direccion/${id}`,
@@ -233,7 +263,7 @@ const SALTOS: readonly Solido[] = TABLAS.map((tabla, i): Solido => {
     pieza: `${tabla.id}/linea/direccion`,
     forma: 'hilo',
     // Sale del final de la dirección escrita, que es la que lleva a la tabla siguiente.
-    en: [tabla.x + TIRA.x + 2.6, tabla.y + TIRA.sube - 1, TIRA.z + 2.1],
+    en: [tabla.x + TIRA.x + tabla.rotulo.siguiente + 2.6, tabla.y + TIRA.sube - 1, TIRA.z + 2.1],
     hasta,
     radio: 0.1,
     arco: 1.5,
@@ -258,7 +288,8 @@ const EXTREMOS: readonly Solido[] = [
     en: [-38, 26, -1],
     mide: [6.4, 0.5, 2.4],
     material: 'cobre',
-    impresos: [{ texto: 'CR3 0x1000', en: [0, 0], cuerpo: 0.95, letra: 'codigo' }],
+    // El número lo dice la ficha del segundo paso. Aquí no cabe a un tamaño que se lea.
+    impresos: [{ texto: 'CR3', en: [0, 0], cuerpo: 1.7, letra: 'codigo' }],
   },
   {
     id: 'cr3/hilo',
@@ -297,7 +328,7 @@ const EXTREMOS: readonly Solido[] = [
     mide: [7, 0.2, 2],
     giro: INCLINADO,
     material: 'carton',
-    impresos: [{ texto: SIGUIENTE.pt, en: [0, 0], cuerpo: 1.4, letra: 'codigo' }],
+    impresos: [{ texto: ULTIMA.siguiente, en: [0, 0], cuerpo: 1.4, letra: 'codigo' }],
   },
   {
     id: 'marco/x',
@@ -331,31 +362,25 @@ interface Ficha {
 
 /** Lo que sabe la MMU en cada paso de la bajada. */
 const BAJADA: readonly Ficha[] = [
-  { texto: '0x555555558010', en: [0, ARRIBA.y - 1.9, ARRIBA.z + 1] },
-  { texto: '0x1000', en: [-38, 24, 6.5] },
-  ...['0x1550', '0x4aa8', '0x2550', '0x7ac0'].flatMap((texto, i): readonly Ficha[] => {
-    const tabla = TABLAS[i];
-    return tabla === undefined ? [] : [{ texto, en: [tabla.x + 3, tabla.y - 0.6, 7] }];
-  }),
-  { texto: '0x9a010', en: [37, -9.4, 7.2] },
+  { texto: VIRTUAL, en: [0, ARRIBA.y - 1.9, ARRIBA.z + 0.5] },
+  { texto: PISOS[0].tabla, en: [-38, 24, 6.5] },
+  ...TABLAS.map(({ donde, x, y }): Ficha => ({ texto: donde, en: [x + 3, y - 0.6, 7] })),
+  { texto: `0x${(Number(ULTIMA.siguiente) + BYTE).toString(16)}`, en: [37, -9.4, 7.2] },
 ];
 
-/** En el otro recorrido se posa encima del bit que se está mirando. */
-const encimaDelBit = (texto: string, { x, y }: Tabla, bit: number): Ficha => ({
+/** En el otro recorrido se posa encima del bit que se está mirando. `aparta` la corre a la derecha si la cruza un hilo. */
+const encimaDelBit = (texto: string, { x, y }: Tabla, bit: number, aparta = 0): Ficha => ({
   texto,
   en: [
-    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT),
+    centroDe({ pieza: '', alto: bit, bajo: bit }, x + TIRA.x, PASO_DE_BIT) + aparta,
     y + TIRA.sube + 2.6,
     TIRA.z - 0.6,
   ],
 });
 const PERMISOS: readonly Ficha[] = [
-  ...TABLAS.map((tabla) => encimaDelBit('W = 1', tabla, 1)),
-  encimaDelBit('D = 1', TABLAS[3], 6),
+  ...TABLAS.map((tabla) => encimaDelBit('W = 1', tabla, 1, 3)),
+  ...TABLAS.slice(-1).map((tabla) => encimaDelBit('D = 1', tabla, 6)),
 ];
-
-const pasosDe = (recorrido: Estado['recorrido']) =>
-  lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
 
 function fichaDe({ recorrido, paso }: Estado): Ficha & { readonly pieza: string } {
   const lugar = paso ?? 0;
@@ -364,7 +389,7 @@ function fichaDe({ recorrido, paso }: Estado): Ficha & { readonly pieza: string 
   return {
     texto: ficha?.texto ?? '',
     en: ficha?.en ?? [0, 0, 0],
-    pieza: paso === null ? 'direccion' : (pasosDe(recorrido)[lugar]?.pieza ?? 'direccion'),
+    pieza: paso === null ? 'direccion' : (pasosDe(lamina, recorrido)[lugar]?.pieza ?? 'direccion'),
   };
 }
 
@@ -389,7 +414,8 @@ export function montaje(estado: Estado): Montaje {
     metros: 0.01,
     pose: poseDe(estado),
     solidos: [
-      ...FIJO,
+      // Mientras la ficha está posada en su sitio de la dirección, la tarjeta de debajo sobra.
+      ...FIJO.filter(({ id }) => id !== 'direccion/entera' || texto !== VIRTUAL),
       ...TABLAS.flatMap((tabla, i) =>
         gruposDe(tabla).map((grupo, j): Solido => {
           const marca = marcaDe(estado, i);

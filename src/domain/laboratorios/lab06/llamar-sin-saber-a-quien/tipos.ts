@@ -9,8 +9,6 @@
 import type { IdPieza } from '../../../compartido/identificadores.ts';
 import type { Figura, TipoDeFigura } from '../comun/figuras.ts';
 
-export type Lenguaje = 'c' | 'cpp' | 'java' | 'rust';
-
 /** Cómo se escribe la llamada en cada lenguaje. La última de cada uno es la que no pregunta nada. */
 export type Modo =
   | { readonly lenguaje: 'c'; readonly llamada: 'funcion-en-el-objeto' | 'tabla' | 'directa' }

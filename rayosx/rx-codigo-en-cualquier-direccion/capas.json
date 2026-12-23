@@ -1,0 +1,54 @@
+{"id":"rx-codigo-en-cualquier-direccion","huella":"5794d4374b4de9343497263f49dd37d17df1f6b8cae1612db63d9509e0167522","huellas":{"manifiesto":"9bd1e574c4a958d56af212f676743adcceaabaaeaec461f112752f108763c05e","archivos":[{"nombre":"contador.c","huella":"bec4be8a6863d9271f151961b6aeae9b00449873483083903a1f92a8d6a296a5"}]},"generado":"2026-12-22T15:35:32.999Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"pie","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fpie","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fpie -S -o - contador.c"},"lineas":[
+{"texto":"leer:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"\tendbr64","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmovl\tcontador(%rip), %eax","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"donde:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":17}]},
+{"texto":"\tendbr64","origenes":[{"linea":7,"columna":18,"lineaFinal":7,"columnaFinal":19}]},
+{"texto":"\tleaq\tcontador(%rip), %rax","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"contador:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":18}]},
+{"texto":"\t.long\t42","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":18}]}
+]},
+{"id":"fija","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fno-pie","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fno-pie -S -o - contador.c"},"lineas":[
+{"texto":"leer:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"\tendbr64","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"\tmovl\tcontador(%rip), %eax","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"donde:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":17}]},
+{"texto":"\tendbr64","origenes":[{"linea":7,"columna":18,"lineaFinal":7,"columnaFinal":19}]},
+{"texto":"\tmovl\t$contador, %eax","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
+{"texto":"","origenes":[]},
+{"texto":"contador:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":18}]},
+{"texto":"\t.long\t42","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":18}]}
+]},
+{"id":"bytes-pie","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2 -fpie","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fpie -c -o contador.o contador.c && objdump -drw contador.o"},"lineas":[
+{"texto":"0000000000000000 <leer>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"   4:\t8b 05 00 00 00 00    \tmov    0x0(%rip),%eax        # a <leer+0xa>\t6: R_X86_64_PC32\tcontador-0x4","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"   a:\tc3                   \tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"   b:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <donde>:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":17}]},
+{"texto":"  10:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":7,"columna":18,"lineaFinal":7,"columnaFinal":19}]},
+{"texto":"  14:\t48 8d 05 00 00 00 00 \tlea    0x0(%rip),%rax        # 1b <donde+0xb>\t17: R_X86_64_PC32\tcontador-0x4","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
+{"texto":"  1b:\tc3                   \tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]}
+]},
+{"id":"bytes-fija","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2 -fno-pie","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -fno-pie -c -o contador.o contador.c && objdump -drw contador.o"},"lineas":[
+{"texto":"0000000000000000 <leer>:","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":3,"columna":16,"lineaFinal":3,"columnaFinal":17}]},
+{"texto":"   4:\t8b 05 00 00 00 00    \tmov    0x0(%rip),%eax        # a <leer+0xa>\t6: R_X86_64_PC32\tcontador-0x4","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"   a:\tc3                   \tret","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"   b:\t0f 1f 44 00 00       \tnopl   0x0(%rax,%rax,1)","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"0000000000000010 <donde>:","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":17}]},
+{"texto":"  10:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":7,"columna":18,"lineaFinal":7,"columnaFinal":19}]},
+{"texto":"  14:\tb8 00 00 00 00       \tmov    $0x0,%eax\t15: R_X86_64_32\tcontador","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
+{"texto":"  19:\tc3                   \tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]}
+]}
+]}

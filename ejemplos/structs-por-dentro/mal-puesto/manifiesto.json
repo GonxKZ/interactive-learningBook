@@ -1,0 +1,20 @@
+{
+  "id": "structs-por-dentro/mal-puesto",
+  "titulo": "Leer un double que puede estar en cualquier sitio",
+  "archivos": ["leer.c"],
+  "pasos": [
+    {
+      "id": "riscv",
+      "titulo": "Lo que hace Clang para un RISC-V de 64 bits",
+      "orden": "clang -std=c23 -O2 --target=riscv64-linux-gnu -S leer.c && grep -E '^[a-z]+:|^[[:blank:]][a-z]' leer.s | sed 's/ *#.*//'",
+      "espera": { "clase": "exito", "salida": { "contiene": "lbu" } }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Instrucciones en cada función, sin contar la vuelta",
+      "orden": "awk '/^[a-z]+:/ { f = $1 } /^\\t[a-z]/ && !/ret/ { n[f]++ } END { print \"normal\", n[\"normal:\"]; print \"empaquetada\", n[\"empaquetada:\"] }' leer.s",
+      "espera": { "clase": "exito", "salida": { "contiene": "normal 1" } }
+    }
+  ],
+  "determinista": true
+}

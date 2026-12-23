@@ -70,7 +70,7 @@
     display: inline-flex;
     gap: 0.25rem;
     align-items: center;
-    min-block-size: 1.5rem;
+    min-block-size: 1.5625rem;
     padding-inline: 0.25rem;
     white-space: nowrap;
   }
@@ -290,7 +290,7 @@
   }
 
   .reparto__fila {
-    min-block-size: 1.5rem;
+    min-block-size: 1.5625rem;
   }
 
   .reparto__fila > strong {
@@ -340,8 +340,8 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    min-inline-size: 1.5rem;
-    min-block-size: 1.5rem;
+    min-inline-size: 1.5625rem;
+    min-block-size: 1.5625rem;
     white-space: nowrap;
   }
 
@@ -355,7 +355,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-block-size: 1.5rem;
+    min-block-size: 1.5625rem;
     padding-inline: 0.25rem;
     border-block: 1px solid var(--linea-firme);
     background: var(--papel-elevado);
@@ -370,7 +370,7 @@
   }
 
   .reparto__recorte > [data-material] {
-    min-inline-size: 1.5rem;
+    min-inline-size: 1.5625rem;
     print-color-adjust: exact;
   }
 
@@ -455,7 +455,7 @@
 
   .reparto__mandos > button {
     order: 1000;
-    min-block-size: 2.75rem;
+    min-block-size: 2.8125rem;
     padding: 0;
   }
 
@@ -605,7 +605,7 @@
     }
 
     .reparto__mandos > button {
-      min-block-size: 44px;
+      min-block-size: 45px;
     }
   }
 

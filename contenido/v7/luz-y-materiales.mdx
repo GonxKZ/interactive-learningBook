@@ -44,7 +44,7 @@ El flujo es toda la que sale de la bombilla, y se mide en lúmenes. La intensida
 
 <Predice
   id="del-sol-a-la-bombilla"
-  pregunta="Una hoja está al sol del mediodía. Por la noche, la misma hoja está a dos metros de una bombilla de 800 lúmenes. ¿Cuántas veces más luz salía de ella por la mañana?"
+  pregunta="Una hoja está al sol. Por la noche, la misma hoja está a dos metros de una bombilla de 800 lúmenes. ¿Cuántas veces más luz salía de ella a mediodía?"
   ejemplo="luz-y-materiales/unidades"
   paso="ejecutar"
 >
@@ -114,11 +114,11 @@ Faltan dos cosas. Una es que unos espejitos hacen sombra a otros, y más cuanto 
 
 <Codigo ejemplo="luz-y-materiales/material" archivo="luz.hpp" region="tapados" />
 
-La otra es que ninguno refleja toda la luz, porque una parte entra en el material. Esa parte cambia con el ángulo. De frente, el plástico, la madera y la piedra reflejan alrededor de un 4 %, y el agua, la mitad. Rozando, reflejan casi todo. Por eso en un lago ves el fondo a tus pies y el cielo a lo lejos. Lo descubrió Fresnel, y los juegos usan una aproximación de Schlick:
+La otra es que ninguno refleja toda la luz, porque una parte entra en el material. Esa parte cambia con el ángulo. De frente, el plástico, la madera y la piedra reflejan alrededor de un 4 %, y el agua, la mitad. Rozando, reflejan casi todo. Por eso en un lago ves el fondo a tus pies y el cielo a lo lejos. La fórmula exacta es de Fresnel, y los juegos usan una aproximación de Schlick:
 
 <Ecuacion id="ec-fresnel" />
 
-Los metales reflejan mucho más de la mitad también de frente, y cada color en distinta medida. El oro refleja casi todo el rojo y menos de un tercio del azul <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 43, p. 390" />.
+Los metales reflejan mucho más, también de frente, y cada color en distinta medida. El oro refleja casi todo el rojo y menos de un tercio del azul <F id="15_lib_2020_de_vries_learnopengl_complete_book" en="cap. 43, p. 390" />.
 
 Este es el programa que hace la cuenta para una lámpara, escrito como se escribe en un sombreador. Tócalo por partes:
 

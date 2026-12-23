@@ -311,21 +311,25 @@ function tarjetas({ norma, lector, llegada, sinLista }: Estado) {
 
 export const REPOSO: Estado = { norma: 'c', lector: null, llegada: 0 };
 
-/** A la mitad de su camino, una tarjeta que pasa está en su ventana. La que no pasa se queda, al final, en el cartón. */
+/**
+ * A la mitad de su camino, una tarjeta que pasa está en su ventana. Se para un poco antes, porque ahí la solapa abierta
+ * la taparía y no se leería cuál de las dos es. La que no pasa se queda, al final, en el cartón.
+ */
+const ANTE_SU_VENTANA = 0.36;
 const PASOS = {
   desmontar: [
     { ...REPOSO, sinLista: true },
     { ...REPOSO, sinLista: true },
     { ...REPOSO, sinLista: true },
     REPOSO,
-    { norma: 'c', lector: 'lee-int', llegada: 0.5 },
-    { norma: 'c', lector: 'lee-bytes', llegada: 0.5 },
+    { norma: 'c', lector: 'lee-int', llegada: ANTE_SU_VENTANA },
+    { norma: 'c', lector: 'lee-bytes', llegada: ANTE_SU_VENTANA },
     { ...REPOSO, norma: 'cpp' },
   ],
   'como-unsigned': [
     { norma: 'c', lector: 'lee-unsigned', llegada: 0 },
     { norma: 'c', lector: 'lee-unsigned', llegada: 0 },
-    { norma: 'c', lector: 'lee-unsigned', llegada: 0.5 },
+    { norma: 'c', lector: 'lee-unsigned', llegada: ANTE_SU_VENTANA },
     { norma: 'c', lector: 'lee-unsigned', llegada: 1 },
   ],
   'como-float': [

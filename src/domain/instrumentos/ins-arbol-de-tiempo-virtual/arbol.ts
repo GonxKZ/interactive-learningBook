@@ -71,3 +71,9 @@ export function alturaNegra<Valor>(arbol: Arbol<Valor>): number | null {
   const altura = alturaNegra(izquierdo);
   return altura === null || altura !== alturaNegra(derecho) ? null : altura + (rojo ? 0 : 1);
 }
+
+/** La raíz es negra, se cumplen las demás reglas y las claves van de menor a mayor. */
+export const cumpleSusReglas = <Valor>(arbol: Arbol<Valor>): boolean =>
+  arbol?.rojo !== true &&
+  alturaNegra(arbol) !== null &&
+  enOrden(arbol).every(({ clave }, lugar, todos) => clave >= (todos[lugar - 1]?.clave ?? clave));

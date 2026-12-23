@@ -4,6 +4,7 @@ import { debeIgnorarAtajo } from '#aplicacion/lectura/preferencias.ts';
 import { girar, RUEDA_QUIETA } from '#aplicacion/lectura/rueda.ts';
 import type { Rueda } from '#aplicacion/lectura/rueda.ts';
 import { canal } from './canal.ts';
+import { hayDialogoEncima } from './encima.ts';
 
 const TECLAS: Readonly<Record<string, Paso>> = {
   ArrowRight: 'siguiente',
@@ -19,7 +20,7 @@ const CON_FLECHAS = '[role="slider"], [data-pieza], [popover]';
 
 function atenderTeclado(pasar: (paso: Paso) => void): void {
   document.addEventListener('keydown', (evento) => {
-    if (evento.defaultPrevented) return;
+    if (evento.defaultPrevented || hayDialogoEncima()) return;
     const { ctrlKey, metaKey, altKey, key } = evento;
     const foco = evento.target instanceof HTMLElement ? evento.target : null;
     const editable = foco !== null && (foco.isContentEditable || foco.closest(CON_FLECHAS) !== null);

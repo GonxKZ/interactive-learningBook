@@ -1,0 +1,41 @@
+{
+  "id": "sin-sistema-operativo/sin-std",
+  "huella": "49a06b5466e2f18733fe5f20272018946a1f31fc6e52b16f1696447843af39a3",
+  "huellas": {
+    "manifiesto": "b6ec193bed40345a722a3d24c19ae850972986cff6ad68068f053986949b2016",
+    "archivos": [
+      {
+        "nombre": "buscar.rs",
+        "huella": "377cb658150ff516c242a55d52563779d9fe8cf984c0546b0a4d65d88598e0f8"
+      },
+      {
+        "nombre": "texto.rs",
+        "huella": "90b20ab7da69f4d2fc74b1f077dcdebe195011b5048d5c67eb5cc895699a9310"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T22:58:40.546Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "rustc --edition 2024 --crate-type lib -O buscar.rs && echo 'compila'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "rustc --edition 2024 --crate-type lib -O texto.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0425]: cannot find type `String` in this scope\n --> texto.rs:3:20\n  |\n3 | pub fn saludo() -> String {\n  |                    ^^^^^^ not found in this scope\n\nerror[E0433]: cannot find type `String` in this scope\n --> texto.rs:4:5\n  |\n4 |     String::from(\"hola\")\n  |     ^^^^^^ use of undeclared type `String`\n\nerror: aborting due to 2 previous errors\n\nSome errors have detailed explanations: E0425, E0433.\nFor more information about an error, try `rustc --explain E0425`.\n"
+    }
+  ]
+}

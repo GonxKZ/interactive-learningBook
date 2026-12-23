@@ -3,6 +3,7 @@ import type { Configuracion } from '#dominio/instrumentos/ins-guion-de-enlazado/
 import { SIN_AT, TRAS_LAS_INSTRUCCIONES } from '#dominio/instrumentos/ins-guion-de-enlazado/guiones.ts';
 import { examinar } from '#dominio/instrumentos/ins-guion-de-enlazado/piezas.ts';
 import { historia } from './_pruebas/historia.ts';
+import { dondeMirar } from './viajes.ts';
 
 /** Lo que viaja al llegar a una fase, escrito «de → a: qué». */
 const alLlegar = (fase: string, cambios?: Partial<Configuracion>): readonly string[] =>
@@ -54,6 +55,26 @@ describe('lo que se mueve en cada paso', () => {
   it('el procesador pone los ceros y después deja el resultado', () => {
     expect(alLlegar('borrada')).toEqual(['procesador → pasos: 0', 'procesador → huella: 0']);
     expect(alLlegar('en-marcha').at(-1)).toBe('procesador → huella: 0x3bd5f');
+  });
+
+  it('lo que tiene que quedar a la vista es lo que acaba de cambiar', () => {
+    const alMirar = historia().map(({ estado }) => dondeMirar(estado));
+    expect(alMirar).toEqual([
+      [],
+      ['flash/vectores'],
+      ['flash/text'],
+      ['flash/data', 'sram/data'],
+      ['sram/bss'],
+      [],
+      ['flash/vectores'],
+      ['flash/vectores'],
+      ['flash/data', 'caja'],
+      ['pasos', 'huella'],
+      ['caja', 'pasos', 'huella'],
+    ]);
+    for (const { estado } of historia({ programa: 'con-paredes', guion: TRAS_LAS_INSTRUCCIONES })) {
+      for (const id of dondeMirar(estado)) expect(examinar(estado, id)).not.toBeNull();
+    }
   });
 
   it('todo sale de una pieza que existe y llega a otra, y en orden', () => {

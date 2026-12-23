@@ -23,7 +23,7 @@ import { plano, renglonesDe } from './geometria.ts';
 import type { Franja, Memoria, Plano } from './geometria.ts';
 import { hojaDe } from './hoja.ts';
 import type { Nombre } from './hoja.ts';
-import { escribirParticula, viajes } from './viajes.ts';
+import { dondeMirar, escribirParticula, viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDelGuion>;
 type Trozos = Pick<Props, 'estado' | 'pieza'>;
@@ -96,19 +96,24 @@ function Arranque({ estado }: Pick<Props, 'estado'>) {
 
 /* — El guion ————————————————————————————————————————————————————————————————— */
 
-/** Deja a la vista la primera línea encendida, moviendo la hoja y no la página. */
-function useALaVista(deQue: unknown) {
+/**
+ * Deja a la vista lo que acaba de cambiar moviendo el trozo que se desliza, y no la página. Lo que lleva pegado arriba
+ * y abajo tapa, y lo que tapa lo dice su `scroll-padding`. Si no cabe todo, se ve el principio.
+ */
+function useALaVista(cuales: string, deQue: unknown) {
   const caja = useRef<HTMLDivElement>(null);
   useEfectoDeDibujo(() => {
-    const hoja = caja.current;
-    const lineas = hoja?.querySelectorAll('[data-activa], [data-falla]');
-    const [primera, ultima] = [lineas?.[0], lineas?.[lineas.length - 1]];
-    if (hoja === null || primera === undefined || ultima === undefined) return;
-    const ventana = hoja.getBoundingClientRect();
-    const [arriba, abajo] = [primera.getBoundingClientRect().top, ultima.getBoundingClientRect().bottom];
-    const baja = Math.max(0, abajo - ventana.bottom);
-    hoja.scrollTop += arriba - baja < ventana.top ? arriba - ventana.top : baja;
-  }, [deQue]);
+    const suya = caja.current;
+    const cosas = [...(suya?.querySelectorAll(cuales) ?? [])].map((una) => una.getBoundingClientRect());
+    if (suya === null || cosas.length === 0) return;
+    const { scrollPaddingBlockStart, scrollPaddingBlockEnd } = getComputedStyle(suya);
+    const ventana = suya.getBoundingClientRect();
+    const techo = ventana.top + (Number.parseFloat(scrollPaddingBlockStart) || 0);
+    const suelo = ventana.bottom - (Number.parseFloat(scrollPaddingBlockEnd) || 0);
+    const arriba = Math.min(...cosas.map(({ top }) => top));
+    const baja = Math.max(0, Math.max(...cosas.map(({ bottom }) => bottom)) - suelo);
+    suya.scrollTop += arriba - baja < techo ? arriba - techo : baja;
+  }, [cuales, deQue]);
   return caja;
 }
 
@@ -118,7 +123,7 @@ function ValorDeNombre({ nombre }: { readonly nombre: Nombre }) {
 
 function Guion({ estado, pieza, medio }: Trozos & Pick<Props, 'medio'>) {
   const { lineas, deLosArchivos } = hojaDe(estado);
-  const caja = useALaVista(estado);
+  const caja = useALaVista('[data-activa], [data-falla]', estado);
   const enPapel = medio === 'papel';
   return (
     <div className="enlazado-guion" {...pieza('guion')}>
@@ -256,7 +261,6 @@ function Contenido({ estado, pieza, una, y, alto }: Trozos & Sitio & { readonly 
   const deTrozos = renglonesDe(trozos.map(({ id }) => id));
   const deVariables = partes.filter((id) => !id.startsWith('trozo/'));
   if (partes.length === 0) return null;
-  let siguiente = y + deTrozos;
   return (
     <>
       {trozos.length > 0 && (
@@ -266,9 +270,8 @@ function Contenido({ estado, pieza, una, y, alto }: Trozos & Sitio & { readonly 
           ))}
         </div>
       )}
-      {deVariables.map((id) => {
-        const suyo = siguiente;
-        siguiente += renglonesDe([id]);
+      {deVariables.map((id, i) => {
+        const suyo = y + deTrozos + renglonesDe(deVariables.slice(0, i));
         return id === 'caja' ? (
           <Caja key={id} estado={estado} pieza={pieza} y={suyo} />
         ) : (
@@ -436,6 +439,12 @@ function Vista({ estado, configuracion, pieza, relacion, medio, actuar }: Props)
   const alto = Math.max(planos.flash.alto, planos.sram.alto);
   const encendido = estaEncendido(estado);
   const medidas: Medidas = { '--renglones': alto };
+  const lamina = useALaVista(
+    dondeMirar(estado)
+      .map((id) => `.enlazado-memorias [data-pieza="${id}"]`)
+      .join(', ') || ':not(*)',
+    estado,
+  );
   return (
     <div
       className="enlazado"
@@ -443,7 +452,7 @@ function Vista({ estado, configuracion, pieza, relacion, medio, actuar }: Props)
       data-encendido={encendido ? '' : undefined}
       style={medidas}
     >
-      <div className="enlazado-lamina banco__desliza">
+      <div className="enlazado-lamina banco__desliza" ref={lamina}>
         <div className="enlazado-ordenador">
           {encendido ? <Arranque estado={estado} /> : <Archivos estado={estado} pieza={pieza} />}
           <Guion estado={estado} pieza={pieza} medio={medio} />

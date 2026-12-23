@@ -3,6 +3,7 @@ import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { FLASH, simboloDe, variables } from '#dominio/instrumentos/ins-guion-de-enlazado/arranque.ts';
 import type { Particula } from '#dominio/instrumentos/ins-guion-de-enlazado/arranque.ts';
 import {
+  colocadas,
   deLaFlash,
   deLaSram,
   enOtroSitio,
@@ -10,6 +11,7 @@ import {
   seccionEn,
   sitioDe,
 } from '#dominio/instrumentos/ins-guion-de-enlazado/colocadas.ts';
+import type { ConId } from '#dominio/instrumentos/ins-guion-de-enlazado/colocadas.ts';
 import type { SeccionColocada } from '#dominio/instrumentos/ins-guion-de-enlazado/enlace.ts';
 import type { Estado, Suceso } from '#dominio/instrumentos/ins-guion-de-enlazado/estado.ts';
 import { enHexadecimal } from '#dominio/instrumentos/ins-guion-de-enlazado/rotulos.ts';
@@ -37,11 +39,46 @@ const tramo = (cual: number, cuantos: number): readonly [number, number] => {
 const seguidos = (viajes: readonly Omit<Viaje, 'tramo'>[]): readonly Viaje[] =>
   viajes.map((viaje, i) => ({ ...viaje, tramo: tramo(i, viajes.length) }));
 
+/** Los sitios de una sección. `.data` tiene dos: donde viaja y donde se usa. */
+const sitiosDe = (estado: Estado, { nombre, vma }: SeccionColocada): readonly ConId[] =>
+  [...deLaFlash(estado), ...deLaSram(estado), ...enOtroSitio(estado)].filter(
+    ({ seccion }) => seccion.nombre === nombre && seccion.vma === vma,
+  );
+
 /** Del guion sale la dirección de cada sección. Si tiene dos, salen dos. */
-function alColocar(estado: Estado, { nombre, vma }: SeccionColocada): readonly Viaje[] {
-  return [...deLaFlash(estado), ...deLaSram(estado), ...enOtroSitio(estado)]
-    .filter(({ seccion }) => seccion.nombre === nombre && seccion.vma === vma)
-    .map((una) => ({ desde: 'guion', hacia: una.id, que: enHexadecimal(sitioDe(una)), tramo: [0, 0.6] }));
+const alColocar = (estado: Estado, seccion: SeccionColocada): readonly Viaje[] =>
+  sitiosDe(estado, seccion).map((una) => ({
+    desde: 'guion',
+    hacia: una.id,
+    que: enHexadecimal(sitioDe(una)),
+    tramo: [0, 0.6],
+  }));
+
+/** Dónde se nota el último paso. Si las memorias no caben enteras, es lo que tiene que quedar a la vista. */
+export function dondeMirar(estado: Estado): readonly IdPieza[] {
+  const { fase, escrito } = estado;
+  switch (fase.tipo) {
+    case 'colocando': {
+      const ultima = colocadas(estado).at(-1);
+      return ultima === undefined ? [] : sitiosDe(estado, ultima).map(({ id }) => id);
+    }
+    case 'grabado':
+    case 'leida':
+      return [seccionEn(estado, FLASH.desde)?.id ?? 'flash'];
+    case 'copiada': {
+      const sale = escrito.copia === null ? null : seccionEn(estado, escrito.copia.origen);
+      return sale === null ? ['caja'] : [sale.id, 'caja'];
+    }
+    case 'borrada':
+      return ['pasos', 'huella'];
+    case 'en-marcha':
+      return ['caja', 'pasos', 'huella'];
+    case 'escrito':
+    case 'enlazado':
+    case 'no-enlaza':
+    case 'perdido':
+      return [];
+  }
 }
 
 const PARTICULAS = [0, 1, 2, 3];
@@ -110,7 +147,14 @@ export function viajes({
           },
         ]);
       }
-      default:
+      // Aquí no se mueve nada, o lo que se mueve son los trozos y lo mueve el banco.
+      case 'enlaza':
+      case 'se-queja':
+      case 'graba':
+      case 'falla':
+      case 'guion-nuevo':
+      case 'programa-nuevo':
+      case 'no-queda-nada':
         return [];
     }
   });

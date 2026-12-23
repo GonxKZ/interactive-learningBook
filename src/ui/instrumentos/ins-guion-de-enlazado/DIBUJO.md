@@ -2,7 +2,7 @@
 
 Una lámina con tres archivos objeto arriba, el guion en medio y el chip debajo: la flash a la izquierda, la SRAM a la derecha y los nombres del guion entre las dos. Lo que hay que entender son las dos direcciones de `.data`.
 
-## Lo que falta en el motor (`piezas.ts`)
+## Las piezas
 
 - `objeto/<archivo>`: un archivo compilado. Existe hasta que se graba la flash, porque se queda en el ordenador. Sus partes son los trozos que aún no se ha llevado nadie.
 - `trozo/<archivo>/<seccion>`: la sección de un archivo. Conserva su id toda la vida y cambia de `padre`: del archivo a `flash/…`, `sram/…` o `fuera/…`. Así el banco la mueve sola, y se ve salir del archivo y caer en su sitio. `.ARM.exidx` queda descartada.
@@ -11,16 +11,16 @@ Una lámina con tres archivos objeto arriba, el guion en medio y el chip debajo:
 - `caja`, `pasos` y `huella` tienen de padre la sección en la que están.
 - Cada nombre `apunta` a la sección en la que cae, o a la memoria si no cae en ninguna.
 
-`rotulos.ts` y `colocadas.ts` ya están separados de `piezas.ts`, que todavía no los usa.
-
 ## Cómo se reparte el sitio
 
-Todo se mide en renglones (`--r`, de 24 px o más), y las cuentas van en `geometria.ts`. El dibujo ocupa `--alto-de-dibujo`; si no cabe, se desplaza entero por dentro. Las tiras no se desplazan solas: recortarían el trozo que vuela.
+Todo se mide en renglones (`--r`, de 24 px o más), y las cuentas van en `geometria.ts`. El dibujo ocupa `--alto-de-dibujo`; si no cabe, se desplaza la lámina entera. Las tiras no se desplazan solas: recortarían el trozo que vuela.
 
-- En estrecho (230 × 494 es lo normal con dos historias en una página de 516): archivos 3, guion 4, memorias 11, procesador 2.
-- Desde 30 rem: archivos, guion y procesador a la izquierda; memorias a la derecha.
-- Dentro de una tira, cabecera de sección 1 renglón y cada trozo 1. La caja son 2 × 2 casillas. Secciones, trozos y variables son hermanos colocados por renglón: una sección nueva entra con opacidad, y un trozo que fuera hijo suyo no se vería volar.
-- Los nombres que pide el arranque van en la columna de en medio, con una línea hasta su dirección. Los demás, al final de la hoja del guion, que se desplaza.
+- En estrecho, el ordenador (archivos y guion) se queda pegado arriba y el procesador, pegado abajo: de uno salen las cosas y a otro llegan. Las memorias pasan por debajo, y la lámina se desliza sola hasta lo que acaba de cambiar (`dondeMirar`).
+- Desde 28 rem: archivos, guion y procesador a la izquierda; memorias a la derecha.
+- Dentro de una memoria, la cabecera de cada sección ocupa un renglón, y sus trozos, uno al lado de otro, otro más. La caja son 2 × 2 casillas. Secciones, trozos y variables son hermanos colocados por renglón: una sección nueva entra con opacidad, y un trozo que fuera hijo suyo no se vería volar.
+- El sitio de cada sección se calcula con el programa ya enlazado, así que nada se mueve cuando llega la siguiente.
+- Los nombres que usa el arranque son una marca de 0,6 renglones en la dirección que valen. Todos los nombres, con su valor, están en su línea del guion.
+- En estrecho, de una dirección se escriben las cuatro últimas cifras. Las que comparten todas están en la cabecera de su memoria.
 - Direcciones bajas arriba. No está a escala, y el hueco libre dice cuántos bytes son.
 
 ## Qué se ve en cada paso

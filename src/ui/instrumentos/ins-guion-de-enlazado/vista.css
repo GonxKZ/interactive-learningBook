@@ -7,7 +7,6 @@
     /* Lo que mide un renglón. Todo lo que hay en una memoria se coloca con él. */
     --r: 1.5rem;
     --letra: 0.625rem;
-    /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
     position: relative;
     font-size: var(--letra);
     line-height: 1.2;
@@ -33,7 +32,8 @@
     align-content: start;
     gap: 6px;
     max-block-size: var(--alto-de-dibujo);
-    scroll-padding-block: 10rem 3rem;
+    /* Lo que tapan el ordenador, pegado arriba, y el procesador, pegado abajo. */
+    scroll-padding-block: calc(3 * var(--r) + 5.5rem + 10px) calc(2.75rem + 6px);
   }
 
   .enlazado[data-en-papel] .enlazado-lamina {
@@ -239,7 +239,6 @@
     cursor: pointer;
   }
 
-  .enlazado:not([data-en-papel]) .enlazado-lineas:has(+ *),
   .enlazado:has(.enlazado-cambiar) .enlazado-lineas {
     padding-inline-end: 3.75rem;
   }
@@ -551,6 +550,7 @@
         'ordenador chip' minmax(0, 1fr)
         'procesador chip' auto / minmax(0, 1fr) minmax(0, 1.05fr);
       column-gap: 14px;
+      scroll-padding-block: 0;
     }
 
     .enlazado-ordenador {

@@ -158,7 +158,7 @@ El operador iba a ser un solo `^`. Clang usa ese signo desde hace años para otr
 
 <Salida ejemplo="reflexion/hoy" paso="clang-operador" />
 
-Un `info` no sabe solo de qué tipo se trata. También recuerda con qué nombre se le preguntó.
+Dos reflejos se pueden comparar, y no siempre sale lo que uno espera:
 
 <Codigo ejemplo="reflexion/con-reflexion" archivo="alias.cpp" region="alias">
 
@@ -177,7 +177,7 @@ GCC 16.0.1 dice que `true` y `false`. En todo lo que conocías hasta ahora, un a
   </Respuesta>
 </Predice>
 
-Es útil cuando se quiere escribir el tipo como lo puso su autor, y una trampa si se comparan dos reflejos sin acordarse.
+Un `info` recuerda con qué nombre se le preguntó. Es útil cuando se quiere escribir el tipo como lo puso su autor, y una trampa si se comparan dos reflejos sin acordarse.
 
 Falta la condición que lo sostiene todo. Un `info` solo existe mientras se compila, y la norma lo llama un tipo *consteval-only*. Puede estar en una variable `constexpr`, en un argumento de plantilla o dentro de una cuenta que empiece y acabe al compilar <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.9.1, párr. 12" />. Con `auto r = ^^int;` dentro de `main`, GCC 16.0.1 responde que `r` no se ha declarado `constexpr`, y sugiere ponerlo. Lo mismo le pasa a todo lo que lleve un `info` dentro, como un `std::vector<std::meta::info>`, y de ahí salen muchos de los errores que da el compilador al empezar.
 
@@ -209,7 +209,7 @@ Con GCC 16.0.1 escribe `3 partículas, y la primera pesa 8`. Tócalo por partes,
 
 Se parece a una macro, porque en los dos casos se pone algo donde no estaba. Una macro pega palabras, y lo que signifiquen depende de lo que haya alrededor. El empalme designa una cosa concreta, el campo `masa` de `Particula`, y le da igual que cerca haya otra variable llamada `masa`.
 
-El compilador tiene que saber qué clase de cosa espera antes de haber calculado cuál es. Por eso, según lo que haya dentro, el empalme lleva una palabra delante <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.2" />. Estos cinco son del mismo programa:
+El compilador tiene que saber qué clase de cosa espera antes de haber calculado cuál es. Por eso, según lo que haya dentro, el empalme lleva una palabra delante <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.2" />. Estos cinco son del mismo programa, en el que `Duende` tiene una función `vidas()` que devuelve 3:
 
 <Codigo ejemplo="reflexion/con-reflexion" archivo="cinco-empalmes.cpp" region="reflejos">
 
@@ -291,7 +291,11 @@ El permiso se comprueba solo al pedir la lista. Una biblioteca que guarde objeto
 
 <Desarrolla tema="sentencias-de-expansion" />
 
-Con esto ya se puede escribir la ficha de una partícula. La lista de campos se tiene, y un `for` corriente parece lo natural:
+Con esto ya se puede escribir la ficha de una partícula:
+
+<Codigo ejemplo="reflexion/a-mano" archivo="ficha.cpp" region="particula" />
+
+La lista de campos se tiene, y un `for` corriente parece lo natural:
 
 ```cpp
 for (auto m : nonstatic_data_members_of(^^Particula, permiso))
@@ -350,7 +354,7 @@ Solo con GCC 16 y `-freflection`.
 
 </Codigo>
 
-En el último, `n` es `constexpr`, y se puede usar en el tipo de un array.
+GCC 16.0.1 escribe `4 8 1` para la tupla, `4 8` para el `Punto` y `1 2 3` para los números. En ese último, `n` es `constexpr`, y se puede usar en el tipo de un array.
 
 Aunque no sea un bucle, `break` y `continue` funcionan. `continue` salta al bloque siguiente y `break` a lo que haya después del último. Lo mismo pasa con `return`, y esa es una de las ventajas sobre lo que se hacía antes, que era <C id="paquetes-y-lambdas">plegar</C> una llamada a una lambda. Un `return` dentro de la lambda sale de la lambda, y no de la función en la que está <F id="08-paper-2025-katz-p1306r5-expansion-statements" en="«Introduction»" />.
 
@@ -553,7 +557,9 @@ En todos los programas de este capítulo, GCC 16.0.1 hizo lo que dicen los docum
 - N5050 permite anotar un parámetro, y dice que `annotations_of` acepta su reflejo <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.13, párr. 3" />. GCC 16.0.1 compila la anotación, y al preguntar por ella lanza la excepción de las cosas que no se pueden anotar. Falla así el ejemplo que trae N5050 en §9.13.12.
 - Un ejemplo de N5050 compara el reflejo de una plantilla ya con sus argumentos, `^^X<true> < xv`, y lo da por bueno <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10, ejemplo 1" />. GCC 16.0.1 lo rechaza y dice que `X<true>` no es una plantilla. Con paréntesis, `(^^X<true>) < xv`, no hay duda posible.
 
-Las dos se entienden si se mira la fecha. Un programa puede preguntar qué tiene delante con `__cpp_impl_reflection`. En N5050 vale `202603L` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, tabla 22" />, y en esta versión previa, `202506L`, así que sigue un texto nueve meses anterior. Con esa macro se puede tener hoy la versión a mano y dejar preparada la otra:
+La primera puede ser cosa de fechas. Un programa pregunta qué reflexión tiene delante con `__cpp_impl_reflection`. En N5050 vale `202603L` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, tabla 22" />, y en esta versión previa, `202506L`, así que sigue un texto nueve meses anterior. La segunda no lo es, porque ese ejemplo estaba ya en P2996R13 <F id="08-paper-2025-childers-p2996r13-reflection" en="§5.1, [expr.reflect]" />.
+
+La misma macro sirve para tener hoy la versión a mano y dejar preparada la otra:
 
 ```cpp
 #if __cpp_impl_reflection >= 202506L
@@ -567,7 +573,7 @@ Las dos se entienden si se mira la fecha. Un programa puede preguntar qué tiene
 
 <Desarrolla tema="inyeccion-de-codigo" />
 
-La reflexión de C++26 mira mucho y fabrica poco. Puede leer cualquier función y no puede escribir ninguna, y lo que se quiere generar muchas veces es eso, como un `vida()` y un `poner_vida()` para cada campo.
+La reflexión de C++26 mira mucho y fabrica poco. Puede preguntar por cualquier función y no puede escribir ninguna, y lo que se quiere generar muchas veces es eso, como un `vida()` y un `poner_vida()` para cada campo.
 
 Hay una propuesta para hacerlo, P3294, de la que tengo delante la versión de octubre de 2024. Su idea es que un trozo de código sin compilar también sea un valor. Se escribe entre `^{` y `}`, y dentro hay huecos que se rellenan:
 

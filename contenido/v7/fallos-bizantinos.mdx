@@ -154,7 +154,7 @@ Un teniente que recibe una orden que no conocía añade su firma y se la pasa a 
 
 <Salida ejemplo="fallos-bizantinos/generales" paso="firmados" />
 
-Aquí están probadas todas las historias, también con tres generales, que sin firmas era imposible. Se rompe cuando hay tantas rondas como traidores, y con una ronda más ya no.
+Aquí están probadas todas las historias en las que cada cadena llega en su ronda, con tantas firmas como rondas van, y también con tres generales, que sin firmas era imposible. Se rompe cuando hay tantas rondas como traidores, y con una ronda más ya no.
 
 No hay un máximo de traidores, y eso se puede entender mal. Con el comandante y dos tenientes traidores de cinco, lo que se consigue es que los otros dos hagan lo mismo. Nadie ha dicho que sea lo que les convenía. Y sigue haciendo falta que se note cuándo falta un mensaje, que es lo primero que se pierde en una red corriente.
 
@@ -403,7 +403,7 @@ Lo compararon con el banco de pruebas de Andrew, que crea directorios, copia un 
 
 </Comparativa>
 
-Con cuatro réplicas que se vigilan tarda un 3 % más que el servidor normal, y dan ganas de quedarse con eso. La tercera fila lo explica mejor. Frente al mismo programa sin réplicas tarda un 26 % más. Contra el NFS normal casi empata porque aquel escribe en el disco antes de contestar y BFS no lo hace, ya que cuenta con que, si una réplica se apaga, lo tienen las otras <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§7.3, pp. 12-13" />.
+Con cuatro réplicas que se vigilan tarda un 3 % más que el servidor normal, y dan ganas de quedarse con eso. La tercera fila lo explica mejor. Frente al mismo programa sin réplicas tarda un 26 % más. Y ese programa no es un servidor que se pueda usar, porque contesta antes de haber escrito en el disco y NFS no lo permite <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§7.3, p. 12" />. Contra el NFS normal casi empata porque aquel escribe en el disco antes de contestar y BFS no lo hace, ya que cuenta con que, si una réplica se apaga, lo tienen las otras <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§7.3, pp. 12-13" />.
 
 Además el cliente pasa buena parte del tiempo haciendo sus cuentas, y ahí se diluye lo que tarda el servidor. Una operación que no hace nada tarda 3,35 milisegundos con réplicas y 0,82 sin ellas, cuatro veces más <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§7.2, p. 11" />.
 

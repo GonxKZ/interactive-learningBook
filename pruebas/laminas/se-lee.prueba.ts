@@ -42,18 +42,6 @@ const guiones = import.meta.glob<Guion>('/contenido/laminas/*/guion.ts', { eager
  * no es un fallo, porque el dibujo se arregla en otra rama.
  */
 const PENDIENTES: Readonly<Record<string, readonly string[]>> = {
-  'lam-anatomia-de-una-instruccion': ['320 cuanto-mide 2'],
-  'lam-banderas-y-saltos': [
-    '320 con-signo 1',
-    '320 con-signo 3',
-    '320 desborde 1',
-    '320 sin-banderas 1',
-    '320 sin-signo 1',
-    '390 con-signo 3',
-  ],
-  'lam-isa-frente-a-microarquitectura': ['320 dos-ritmos 1', '320 dos-ritmos 2'],
-  'lam-pila-en-una-llamada': ['320 desbordar 3'],
-  'lam-tres-puertas-al-nucleo': ['320 un-fallo-con-arreglo 6'],
   // Los ocho chips se levantan a la vez, y de cerca no se vería. Lo que llevan escrito está en su ficha.
   'lam-organizacion-de-la-dram': ['1366 el hilo 5', '320 el hilo 5', '390 el hilo 5', '768 el hilo 5'],
 };

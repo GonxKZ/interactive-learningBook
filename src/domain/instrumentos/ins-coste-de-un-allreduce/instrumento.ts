@@ -72,13 +72,14 @@ export const mesaDelAllreduce: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'vector-corto',
       titulo: 'Un vector de 4 KiB',
-      invitacion: 'Las mismas ocho tarjetas suman de dos maneras. Mira qué parte del tiempo es fija.',
+      invitacion:
+        'Las mismas ocho tarjetas suman de dos maneras. En el anillo cada mensaje lleva 512 bytes, y en el árbol, los 4 KiB.',
       configuracion: CORTO,
       comparar: { rotulos: ['En anillo', 'En árbol'], configuracion: { ...CORTO, manera: 'arbol' } },
       horizonte: 20,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'En el anillo cada mensaje lleva 512 bytes, y en el árbol, los 4 KiB. ¿Quién acaba antes?',
+        pregunta: '¿Quién acaba antes con un vector tan corto?',
         opciones: ['El anillo', 'El árbol', 'Acaban a la vez'],
         correcta: ([anillo, arbol]) => (dura(anillo) < dura(arbol) ? 0 : dura(arbol) < dura(anillo) ? 1 : 2),
         explicacion: ([anillo, arbol]) =>
@@ -89,13 +90,14 @@ export const mesaDelAllreduce: Mesa<Configuracion, Estado, Accion, Suceso> = {
     {
       id: 'vector-largo',
       titulo: 'Un vector de 16 MiB',
-      invitacion: 'Lo mismo que antes, con un vector cuatro mil veces más largo.',
+      invitacion:
+        'El vector es ahora cuatro mil veces más largo. El árbol sigue dando 6 rondas, y el anillo, 14.',
       configuracion: LARGO,
       comparar: { rotulos: ['En anillo', 'En árbol'], configuracion: { ...LARGO, manera: 'arbol' } },
       horizonte: 20,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'El árbol da 6 rondas, y el anillo, 14. ¿Cuánto tarda el anillo con un vector largo?',
+        pregunta: '¿Cuánto tarda ahora el anillo?',
         opciones: [
           'Más del doble que el árbol',
           'Lo mismo, poco más o menos',
@@ -114,13 +116,13 @@ export const mesaDelAllreduce: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'enlace-rapido',
       titulo: 'Un enlace 34 veces más rápido',
       invitacion:
-        'El mismo anillo y el mismo vector de 1 MiB, por los NVLink de una H100 y por el PCIe de un portátil.',
+        'El mismo anillo y el mismo vector de 1 MiB. Por los NVLink de una H100 pasan 450 GB cada segundo, y por el PCIe de este portátil, 13,4.',
       configuracion: { ...DOS_ENLACES, caudal: NVLINK },
       comparar: { rotulos: ['Por NVLink', 'Por PCIe'], configuracion: DOS_ENLACES },
       horizonte: 20,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'Por NVLink pasan 450 GB cada segundo, y por este PCIe, 13,4. ¿Cuánto se gana?',
+        pregunta: '¿Cuánto se gana con un enlace 34 veces más rápido?',
         opciones: ['Tarda unas 34 veces menos', 'Tarda unas 10 veces menos', 'Tarda más o menos la mitad'],
         correcta: ([nvlink, pcie]) => {
           const veces = dura(pcie) / dura(nvlink);

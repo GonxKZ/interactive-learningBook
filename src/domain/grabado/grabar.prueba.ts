@@ -289,9 +289,10 @@ describe('una cara muy oscura', () => {
 
   it('se cruza con otra serie de líneas, que en oscuro no se imprime: ahí la línea es luz, y sería la cara más clara', () => {
     const { svg } = estampar([caja('una', [0, -4, 0], [10, 8, 10])]);
-    // Con un tono tan pequeño, en oscuro saldrían gruesas. La cara más clara no baja de 0,12.
+    // Con un tono tan pequeño, en oscuro saldrían gruesas. Las que sí se imprimen son las de sus tres caras: la de arriba,
+    // con 0,04, y las otras dos, de 0,12 para arriba.
     expect(Math.max(...tonos(svg, 'r s'))).toBeLessThan(0.15);
-    expect(Math.min(...tonos(svg, 'r'))).toBeGreaterThanOrEqual(0.12);
+    expect(tonos(svg, 'r').filter((tono) => tono > 0.04 && tono < 0.12)).toEqual([]);
     const { svg: dePapel } = estampar([caja('una', [0, -4, 0], [10, 8, 10], { material: 'papel' })]);
     expect(deClase(dePapel, 'r s')).toEqual([]);
   });
@@ -616,7 +617,7 @@ describe('la estampa de referencia', () => {
     await expect(`${suelta.replaceAll('<g', '\n<g').replaceAll('<path', '\n<path')}\n`).toMatchFileSnapshot(
       './_pruebas/estampa.svg',
     );
-    expect(trazos).toMatchInlineSnapshot(`2178`);
+    expect(trazos).toMatchInlineSnapshot(`2250`);
     expect(silueta).toHaveLength(9);
   });
 });

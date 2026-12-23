@@ -99,6 +99,11 @@ function apuntar(manojos: Manojos, tono: number, separacion: number, d: string, 
   );
 }
 
+/** Por debajo de este tono la cara es papel limpio, en los dos temas. El motor deja de rayar en el mismo sitio. */
+const SIN_RAYAS = 0.015;
+/** Lo que ocupa cada línea en oscuro, respecto a lo que se separan. Es la cuenta de la hoja de estilos y la del motor. */
+const grosorEnOscuro = (tono: number): number => Math.min(0.42, Math.max(0.015, 0.4 - tono * 0.62));
+
 /** Junta tramos que se pisan, para que dos sombras superpuestas no dibujen dos veces la misma línea. */
 function unir(tramos: readonly (readonly [number, number])[]): readonly (readonly [number, number])[] {
   const salida: [number, number][] = [];
@@ -138,7 +143,7 @@ function rayarCara(
     /** Oscurece lo que ya está rayado. En oscuro, donde la línea es la luz, no se imprime. */
     oscurece = false,
   ): void => {
-    if (t < 0.015 || hondo <= 0) return;
+    if (t < SIN_RAYAS || hondo <= 0) return;
     const en = (alLargo: number, reparto: number): Punto =>
       proyectar(c, mas(mas(centro, u, alLargo), v, reparto));
     /** Puntos de la estampa que separan dos líneas que distan una unidad, medidos en ese sitio de la cara. */
@@ -162,7 +167,8 @@ function rayarCara(
       // La luz se va perdiendo hacia el pie de las paredes.
       const pie = zonas === null && deLado ? 0.08 * (1 - altura) : 0;
       const s = (separacion / (1 + nuevas)) * (gruesa ? 1 : nuevas);
-      if (s * (t + pie) < 0.1) continue;
+      // En oscuro la línea es la luz: la que en claro sería un pelo es la más gruesa.
+      if (s * Math.max(t + pie, oscurece ? 0 : grosorEnOscuro(t + pie)) < 0.1) continue;
       const [a, b] = [en(-ancho / 2, reparto), en(ancho / 2, reparto)];
       const tramos = (zonas ?? contornos).flatMap((zona) => dentroDe(zona, a, b));
       const m = (k: number): Punto => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];

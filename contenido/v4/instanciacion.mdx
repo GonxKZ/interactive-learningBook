@@ -18,7 +18,7 @@ Se compila cada uno por su lado y después se juntan todos en un programa.
   </Respuesta>
 </Predice>
 
-El mismo trabajo se ha hecho once veces y diez se han tirado. En este capítulo se sigue una plantilla desde que alguien la usa hasta que hay instrucciones en un archivo, y se mide lo que cuesta. Por el camino salen dos cosas que extrañan al empezar. Una es que el error aparezca donde se usa la plantilla y no donde está escrita. La otra es que dos compiladores buenos no se pongan de acuerdo sobre si una plantilla está bien.
+El mismo trabajo se ha hecho once veces y diez se han tirado. Para saber por qué hay que seguir a la plantilla desde que alguien la usa hasta que hay instrucciones en un archivo. Por el camino se explican dos cosas que extrañan al empezar, que el error salga dentro de una biblioteca que está bien, y que dos compiladores buenos no se pongan de acuerdo sobre si una plantilla está bien escrita.
 
 ## El compilador escribe funciones
 
@@ -152,6 +152,24 @@ Volvamos a los once archivos. Cada uno se compila sin saber nada de los demás, 
 
 La `W` es de *weak*, un <T id="simbolo-debil">símbolo débil</T>, y cada copia va en su propia sección, dentro de un grupo COMDAT que lleva su nombre. Cómo se reparten las secciones de un objeto se vio en <C id="archivos-objeto">Archivos objeto</C>. La ABI que siguen GCC y Clang manda ponerlas así para que se puedan quitar las repetidas <F id="06-2026-itanium-cxx-abi" en="§5.2" />, y el enlazador se queda con una y tira las otras diez.
 
+Al quedarse con una junta también lo que la función guarda. Aquí dos archivos incluyen el contador de antes, y cada uno tiene en su objeto una copia de `veces<int>` con su variable:
+
+<Codigo ejemplo="instanciacion/compartida" archivo="uno.cpp" resalta="1,4,7-9" />
+
+<Codigo ejemplo="instanciacion/compartida" archivo="dos.cpp" />
+
+<Predice id="contador-compartido" pregunta="¿Qué escribe el programa?" ejemplo="instanciacion/compartida" paso="compartida">
+  <Opcion salida="1 1 2">`1 1 2`, porque cada archivo lleva su cuenta</Opcion>
+  <Opcion salida="1 2 3">`1 2 3`, porque solo hay una cuenta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="instanciacion/compartida" paso="compartida" />
+
+  </Respuesta>
+</Predice>
+
+Es lo que pide la norma, que en todo el programa cuenta una función y una variable, por muchos archivos que la incluyan <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 15" />. Por eso se puede poner en una cabecera algo que tenga que ser único, sin elegir en qué `.cpp` va.
+
 Se queda con una sin comprobar que sean iguales. Aquí hay una cabecera que hace una cosa u otra según una macro, y un archivo de los dos la define:
 
 <Codigo ejemplo="instanciacion/odr" archivo="maximo.hpp" resalta="5-9" />
@@ -236,7 +254,7 @@ Este archivo ordena vectores de fichas. Las fichas son todas iguales, pero cada 
 
 <Salida ejemplo="instanciacion/tamano" paso="ordenar" />
 
-Con un tipo, el código ocupa 1798 bytes. Con ocho, 13960. Son ocho veces el mismo algoritmo, instrucción por instrucción, y se han escrito todas porque los nombres son distintos. Stroustrup avisaba de esto en su propuesta, con `vector<int>` y `vector<unsigned>`, y lo dejaba en manos de quien programa <F id="08-paper-1988-stroustrup-parameterized-types" en="§4, pág. 4" />.
+Con un tipo, el código ocupa 1798 bytes. Con ocho, 13960. Son ocho veces el mismo algoritmo, instrucción por instrucción, y se han escrito todas porque son ocho tipos. Stroustrup avisaba de esto en su propuesta, con `vector<int>` y `vector<unsigned>`, y lo dejaba en manos de quien programa <F id="08-paper-1988-stroustrup-parameterized-types" en="§4, pág. 4" />.
 
 La solución de siempre es separar lo que depende del tipo de lo que no. A una lista de punteros le da igual a qué apunten, porque todos miden ocho bytes. Todo el trabajo se puede hacer con `void*` en una clase corriente, y dejar en la plantilla solo las conversiones:
 
@@ -258,7 +276,7 @@ El tiempo es lo que más se nota. Tres archivos, compilados con `-O2`. Uno está
 
 <Salida ejemplo="instanciacion/tiempo" paso="tres" />
 
-<Epi c="observacion">Son segundos de procesador en un ordenador que estaba haciendo otras cosas, y en el tuyo serán menos. Lo que se repite es la proporción.</Epi> Leer la cabecera cuesta muchísimo más que compilar el programa vacío, y una sola llamada multiplica eso otra vez, por más de cuatro. En esa cabecera casi todo son plantillas, y hasta que alguien no las usa no se instancia casi nada.
+<Epi c="observacion">Son segundos de procesador en un ordenador que estaba haciendo otras cosas, y en el tuyo serán menos. Lo que se repite es la proporción.</Epi> Leer la cabecera cuesta muchísimo más que compilar el programa vacío, y una sola llamada multiplica eso otra vez, por más de cuatro en GCC y por más de dos en Clang. En esa cabecera casi todo son plantillas, y hasta que alguien no las usa no se instancia casi nada.
 
 GCC dice en qué se le va con `-ftime-report`, y Clang, con `-ftime-trace`, que deja un archivo con todo lo que ha hecho. Estas son las partidas mayores de cada uno:
 
@@ -285,6 +303,14 @@ GCC da 29 líneas y Clang, 38. Casi todas son el camino que han seguido hasta ll
 Se lee así. La última línea es el error, una resta entre dos posiciones de la lista en la línea 1907 de un archivo de la biblioteca, que no has escrito tú y que está bien. Encima está la pila, y se busca en ella la primera línea que sea de un archivo tuyo. Es la que dice `lista.cpp:4`, y acaba en «required from here». Ahí está la llamada. Clang lo ordena al revés, con el error primero y la pila debajo.
 
 Con las dos juntas se entiende. Has llamado a `std::sort` con algo cuyas posiciones no se pueden restar. El compilador no podía avisar antes, porque hasta que le has dado una lista no había nada mal, y no sabe que la resta es algo que `std::sort` *pide*, porque en su firma no lo pone. En 1988, el ejemplo de cómo tenían que ser estos mensajes ocupaba una línea, `operator<= applied to glob in vector<glob>::sort()` <F id="08-paper-1988-stroustrup-parameterized-types" en="§7.1, pág. 9" />. Para volver a algo parecido hubo que esperar a los <C id="conceptos">Conceptos</C>.
+
+Mientras tanto se puede poner la condición en una función propia, con el mensaje que quieras que lea quien se equivoque:
+
+<Codigo ejemplo="instanciacion/pila" archivo="protegida.cpp" resalta="7" />
+
+<Salida ejemplo="instanciacion/pila" paso="protegida" />
+
+<Epi c="observacion">GCC dice eso, añade por qué no se cumple y se para. Clang lo dice lo primero y después sigue instanciando, así que detrás vienen los mismos errores de antes, y entre todo son 59 líneas.</Epi> En los dos, el primer error es ya el tuyo, y el primer error es el que hay que leer.
 
 ## Una plantilla dentro de un módulo
 
@@ -314,7 +340,7 @@ Lo que sí cambia es lo que se ve. `maximo` llama a `va_antes`, que no está exp
 
 En una cabecera no hay manera de hacer eso. Todo lo que una plantilla necesita está a la vista, y las bibliotecas lo meten en espacios de nombres llamados `detail` y piden por favor que no se use. El resto sobre módulos está en <C id="unidades-de-traduccion">Unidades de traducción</C>.
 
-## Java compila una sola
+## Java compila una y Rust comprueba una
 
 <Desarrolla tema="una-sola-copia-en-java" />
 
@@ -326,7 +352,21 @@ No todos los lenguajes lo hacen así. En Java, el mismo `maximo` se compila una 
 
 Hay un solo método `maximo`, y lo que recibe son dos `Comparable`, sin rastro de `T`. En `enteros` y en `textos` se llama al mismo, y detrás hay un `checkcast` que comprueba que lo que ha vuelto es del tipo esperado. El compilador lo ha puesto por su cuenta. Los enteros han tenido que convertirse antes en objetos, con `Integer.valueOf`.
 
-El cuerpo se comprueba también una sola vez, al escribirlo. `compareTo` se puede usar porque en la firma pone `T extends Comparable<T>`, y sin eso no compilaría, aunque nadie llegara a llamar a `maximo`. A cambio de no saber con qué tipo trabaja, Java gana en tamaño, en tiempo de compilación y en que los errores salen donde están. Pierde la versión hecha a medida para `int`. Cómo lo resuelve cada lenguaje se compara en <C id="genericos-comparados">Genéricos en otros lenguajes</C>.
+El cuerpo se comprueba también una sola vez, al escribirlo. `compareTo` se puede usar porque en la firma pone `T extends Comparable<T>`, y sin eso no compilaría, aunque nadie llegara a llamar a `maximo`. A cambio de no saber con qué tipo trabaja, Java gana en tamaño, en tiempo de compilación y en que los errores salen donde están. Pierde la versión hecha a medida para `int`.
+
+Las dos cosas van por separado, y Rust es la prueba. Escribe una versión por cada tipo, como C++:
+
+<Codigo ejemplo="instanciacion/rust" archivo="maximo.rs" resalta="1-4,7" />
+
+<Salida ejemplo="instanciacion/rust" paso="maximo" />
+
+Y comprueba el cuerpo una sola vez, como Java. Si en la firma no se pide que `T` se pueda comparar, el error sale en la función, sin que nadie la haya llamado:
+
+<Codigo ejemplo="instanciacion/rust" archivo="sin-pedir.rs" />
+
+<Salida ejemplo="instanciacion/rust" paso="sin-pedir" />
+
+El compilador propone hasta lo que hay que escribir. En C++, esa misma plantilla sin ningún requisito es correcta, y el error espera a que alguien pase dos cosas que no se comparan. Cómo lo resuelve cada lenguaje se compara en <C id="genericos-comparados">Genéricos en otros lenguajes</C>.
 
 <Lamina id="lam-de-plantilla-a-instancias" recorrido="de-las-llamadas-al-programa" />
 
@@ -390,17 +430,17 @@ Escribe una plantilla que nadie use, que GCC 15 acepte y Clang 21 rechace, disti
 
 <Pista>
 
-Tiene que haber dentro una línea que esté mal sin que intervenga `T`, y que no sea un nombre sin declarar, porque eso lo ven los dos.
+Tiene que haber dentro una línea que esté mal sin que intervenga `T`. Un nombre sin declarar no sirve, porque eso lo ven los dos.
 
 </Pista>
 
 <Solucion>
 
-<Codigo ejemplo="instanciacion/ejercicios" archivo="solo-clang.cpp" resalta="7" />
+<Codigo ejemplo="instanciacion/ejercicios" archivo="solo-clang.cpp" resalta="6,9-10,12" />
 
 <Salida ejemplo="instanciacion/ejercicios" paso="solo-clang" />
 
-La línea 7 llama a una función con un argumento de menos, y no hay ningún `T` que lo arregle. De la plantilla no puede salir nada válido, así que el programa está mal y no es obligatorio decirlo. Clang mira más cosas en la primera lectura que GCC, y los dos hacen lo que la norma permite. Es una buena razón para compilar con los dos.
+La línea 12 lee un dato privado de `Hucha` desde fuera, y no hay ningún `T` que lo arregle. De la plantilla no puede salir nada válido, así que el programa está mal y no es obligatorio decirlo. Clang mira más cosas en la primera lectura que GCC, y los dos hacen lo que la norma permite. <Epi c="observacion">GCC tampoco dice nada de un `return "siete"` en una función que devuelve un entero, ni de `std::string s = 7`, y Clang rechaza las dos.</Epi> Es una buena razón para compilar con los dos.
 
 </Solucion>
 

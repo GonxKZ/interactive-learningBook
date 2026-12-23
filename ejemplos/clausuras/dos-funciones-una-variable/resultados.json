@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/dos-funciones-una-variable",
+  "huella": "0d72737f86aa88ddd35bff23e8d6bba97bdc804bfbbf147ca91d43b88b7a2d54",
+  "huellas": {
+    "manifiesto": "12fcb53db3fb4133b4911d30b8a089ab3ac930ca8691997759d219adc6502094",
+    "archivos": [
+      {
+        "nombre": "contador.py",
+        "huella": "d00c0762b777bd7c9d0d32f04468b0f28ab46b58d9d34fc612be7d5d83e01b4e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:30:56.578Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 contador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee() da 2\notra_lee() da 0\n",
+      "errores": ""
+    }
+  ]
+}

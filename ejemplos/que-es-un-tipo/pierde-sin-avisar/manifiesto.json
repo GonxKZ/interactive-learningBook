@@ -1,0 +1,49 @@
+{
+  "id": "que-es-un-tipo/pierde-sin-avisar",
+  "titulo": "Cuatro conversiones que nadie ha pedido",
+  "archivos": [
+    "pierde.cpp",
+    "numeros.rs"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con todos los avisos corrientes de GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra pierde.cpp -o pierde && ./pierde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 true 4294967295 -24"
+        }
+      }
+    },
+    {
+      "id": "conversion",
+      "titulo": "Pidiéndole que avise de las conversiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -Wsign-conversion pierde.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wfloat-conversion"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pierde.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wliteral-conversion"
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Las mismas confianzas en Rust",
+      "orden": "rustc --edition 2024 numeros.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0308]"
+      }
+    }
+  ],
+  "determinista": true
+}

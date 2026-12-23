@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/enterrado",
+  "huella": "6611760c1917e741694e38a7939ad75d45c5713da57600c3476d67ce5a2506ad",
+  "huellas": {
+    "manifiesto": "64db3dea817fb2adf2bde421767c50e5ebb81440288c5caeab08cc01d9d44743",
+    "archivos": [
+      {
+        "nombre": "enterrado.cpp",
+        "huella": "22122b1044ad12e7dff84519f144318fa0616d5a6014ed8d3885629df8ed2ed8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:08.904Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror enterrado.cpp -o enterrado && ./enterrado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            con Baumgarte      con velocidad aparte\npaso  0:   -0.50 m a  0.00 m/s    -0.50 m a  0.00 m/s\npaso  1:   -0.40 m a  6.00 m/s    -0.40 m a  0.00 m/s\npaso  2:   -0.30 m a  5.84 m/s    -0.32 m a  0.00 m/s\npaso  3:   -0.21 m a  5.67 m/s    -0.26 m a  0.00 m/s\npaso  4:   -0.12 m a  5.51 m/s    -0.20 m a  0.00 m/s\npaso  5:   -0.03 m a  5.35 m/s    -0.16 m a  0.00 m/s\npaso 15:    0.71 m a  3.71 m/s    -0.02 m a  0.00 m/s\npaso 30:    1.32 m a  1.26 m/s    -0.00 m a  0.00 m/s\npaso 45:    1.31 m a -1.19 m/s    -0.00 m a  0.00 m/s\npaso 60:    0.68 m a -3.64 m/s    -0.00 m a  0.00 m/s\nlo más alto: 1.39 m y -0.00 m\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "que-es-un-tipo/clases-de-tipos",
+  "titulo": "A qué clase pertenece cada tipo, según el compilador",
+  "archivos": [
+    "fichas.cpp",
+    "copiar.cpp",
+    "trivial.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fichas",
+      "titulo": "Fundamentales, de objeto y escalares",
+      "orden": "g++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int(double)  compuesto   -         -"
+        }
+      }
+    },
+    {
+      "id": "fichas-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fichas.cpp -o fichas && ./fichas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int(double)  compuesto   -         -"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Lo que se puede hacer con sus bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::string  copiable false estándar true  agregado false"
+        }
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::string  copiable false estándar true  agregado false"
+        }
+      }
+    },
+    {
+      "id": "trivial-26",
+      "titulo": "Preguntar por los triviales en C++26",
+      "orden": "g++ -std=c++26 -Wall -c trivial.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wdeprecated-declarations"
+      }
+    }
+  ],
+  "determinista": true
+}

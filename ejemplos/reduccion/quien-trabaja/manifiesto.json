@@ -1,0 +1,43 @@
+{
+  "id": "reduccion/quien-trabaja",
+  "titulo": "Cuántos warps, carriles y pasadas gasta cada versión en un bloque de 128 hilos",
+  "archivos": [
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "version-1",
+      "titulo": "Versión 1: warps, carriles por warp y pasadas en cada vuelta",
+      "orden": "g++ -std=c++20 -Wall -Wextra -O1 contar.cpp -o contar && ./contar 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasadas en total             23"
+        }
+      }
+    },
+    {
+      "id": "version-2",
+      "titulo": "Versión 2: warps, carriles por warp y pasadas en cada vuelta",
+      "orden": "./contar 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasadas en total             23"
+        }
+      }
+    },
+    {
+      "id": "version-3",
+      "titulo": "Versión 3: warps, carriles por warp y pasadas en cada vuelta",
+      "orden": "./contar 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasadas en total              8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

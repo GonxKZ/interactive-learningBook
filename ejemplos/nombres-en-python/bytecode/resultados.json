@@ -1,0 +1,29 @@
+{
+  "id": "nombres-en-python/bytecode",
+  "huella": "3d25794cf2ee561489849da5003da191840b6ccc3b8552f625e1ecefadcda02e",
+  "huellas": {
+    "manifiesto": "8c910c650f97feee7abfd667500f62cb9ea74db71020e118fc5fc8c9c1e6de0b",
+    "archivos": [
+      {
+        "nombre": "ver.py",
+        "huella": "2095f0247ec6acf2c92ecde210eee4d1b9f3d92be8c8dc7d5d57744f43272b3f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:24.748Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "python3 ver.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "b = a\n    LOAD_NAME a\n    STORE_NAME b\nb += 1\n    LOAD_NAME b\n    LOAD_SMALL_INT 1\n    BINARY_OP +=\n    STORE_NAME b\nb.append(1)\n    LOAD_NAME b\n    LOAD_ATTR append + NULL|self\n    LOAD_SMALL_INT 1\n    CALL 1\n    POP_TOP \nb[0] = 1\n    LOAD_SMALL_INT 1\n    LOAD_NAME b\n    LOAD_SMALL_INT 0\n    STORE_SUBSCR \n",
+      "errores": ""
+    }
+  ]
+}

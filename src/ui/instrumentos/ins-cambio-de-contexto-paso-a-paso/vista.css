@@ -311,6 +311,13 @@
     text-decoration: line-through;
   }
 
+  /* Al lado de lo que tiene dentro un trapframe solo cabe la flecha. */
+  @container vista (max-width: 46rem) {
+    .cdc-hoja:not(:last-child) .cdc-hoja__marca span {
+      display: none;
+    }
+  }
+
   /* En el sitio más estrecho, la flecha basta. */
   @container vista (max-width: 15.5rem) {
     :is(.cdc-de, .cdc-hoja__marca span) {
@@ -332,6 +339,25 @@
       gap: 1em;
       align-items: start;
       font-size: clamp(0.6875rem, 2.3cqi, 0.9375rem);
+    }
+
+    /* Uno al lado del otro sobra altura: se le da a los registros y a las hojas. */
+    .cdc-procesador {
+      gap: 0.4em;
+      padding-block: 0.55em 0.6em;
+    }
+
+    .cdc-registro {
+      block-size: 2.75em;
+    }
+
+    .cdc-memoria {
+      gap: 0.75em;
+    }
+
+    .cdc-hoja {
+      padding-block: 0.2em 0.35em;
+      line-height: 1.4;
     }
 
     .cdc-de {

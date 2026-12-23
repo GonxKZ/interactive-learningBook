@@ -1,0 +1,74 @@
+{
+  "id": "modelo-de-memoria-de-gpu/tornasol",
+  "titulo": "Cuatro pruebas de tornasol en esta GPU",
+  "archivos": [
+    "pruebas.cu",
+    "tornasol.cu",
+    "juntas.cu",
+    "variantes.cu",
+    "ver.cu"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Cuántas veces sale lo raro, con cada valla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tornasol.cu -o tornasol && ./tornasol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dos veces +0 +0 +0 +0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "juntas",
+      "titulo": "El dato y el aviso, en la misma línea o en dos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 juntas.cu -o juntas && ./juntas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  las dos en la misma línea +0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "variantes",
+      "titulo": "El aviso con volatile, y el adelanto con una línea cambiada de sitio",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 variantes.cu -o variantes && ./variantes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^adelanto, apuntando antes +0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Lo que ejecuta quien mira el aviso",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin ver.cu -o ver.cubin && cuobjdump -sass -fun '_Z10aviso_otroPiS_i' ver.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LD.E.STRONG.GPU"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

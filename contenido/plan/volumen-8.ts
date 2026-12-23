@@ -1155,12 +1155,12 @@ const c12 = planificar({
     {
       id: 'lo-que-se-ve-en-ada',
       compromiso:
-        'Qué dieron esas pruebas en esta RTX 4070 (ningún resultado débil del hardware en millones de intentos) y por qué eso no convierte en correcto un programa con carreras.',
+        'Qué dieron esas pruebas en esta RTX 4070 (el aviso sin el dato, el cruce y el adelanto salen de cuando en cuando sin que el compilador haya movido nada, y dos lecturas de la misma variable no van hacia atrás) y por qué un cero no demuestra que algo esté prohibido.',
     },
     {
       id: 'el-compilador-tambien-reordena',
       compromiso:
-        'Cómo ptxas, al juntar dos lecturas débiles de la misma dirección, produjo el resultado prohibido más de cien mil veces de dos millones, y qué se ve en el PTX y en el SASS.',
+        'Cómo ptxas adelanta la lectura corriente del dato a la lectura `relaxed` del aviso, cómo se queda en un salto a sí mismo un bucle que espera con una lectura corriente, y por qué lo primero se ve en el SASS y no en el PTX.',
     },
     {
       id: 'operaciones-debiles-y-fuertes',

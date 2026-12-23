@@ -1,0 +1,544 @@
+Para que varios hilos sumen en la misma variable sin pisarse se pone un <T id="cerrojo-giratorio">cerrojo</T>. Este es el de siempre. Quien consigue cambiar el 0 por un 1 entra, y al salir deja otra vez el 0:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/cerrojo" archivo="cerrojo.cu" region="cerrojo" />
+
+Con él, 32 bloques de un solo hilo suman uno al mismo total, 3125 veces cada uno. Son cien mil sumas:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/cerrojo" archivo="cerrojo.cu" region="kernel" />
+
+<Predice id="cien-mil-con-cerrojo" pregunta="¿En cuánto queda el total?">
+  <Opcion>En 100 000</Opcion>
+  <Opcion>En algo menos de 100 000, porque alguna suma se pierde</Opcion>
+  <Opcion correcta>En unos 3000</Opcion>
+  <Opcion>En nada, porque el kernel se cuelga</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/cerrojo" paso="cien-mil" />
+
+El cerrojo funciona. En ningún momento ha habido dos hilos dentro, y aun así se han perdido 97 de cada 100 sumas.
+
+  </Respuesta>
+</Predice>
+
+El número se parece mucho a las 3125 veces que suma cada bloque. El kernel guarda también lo último que ha escrito cada uno. Al lanzarlo otra vez y mirarlo sale esto:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/cerrojo" paso="por-bloque" />
+
+Cada bloque ha llegado por su cuenta a tres mil y pico, como si tuviera un total para él solo. Lo que ha quedado en la memoria es la cuenta del último que ha escrito.
+
+En <C id="comunicacion-entre-hilos-de-gpu">el capítulo anterior</C> los hilos se estorbaban porque iban a la vez. Aquí van por turnos, y aun así lo que uno escribe no lo ve el siguiente. Este capítulo trata de cuándo un hilo tiene derecho a ver lo que ha escrito otro, porque en una GPU no basta con que haya pasado tiempo, y de lo que hay que poner para que ocurra.
+
+<Nota titulo="Cómo está medido">
+
+<Epi c="observacion">Es la GeForce RTX 4070 Laptop de este portátil, con nvcc 13.4 y `-O3`.</Epi> Las pruebas que cuentan casos raros dan cada vez un número distinto, y a veces cambia en varios cientos. Los ciclos los cuenta la propia GPU, con un solo hilo que repite lo mismo 256 veces, y cada cifra es la menor de cincuenta.
+
+</Nota>
+
+## Las L1 no se ponen de acuerdo
+
+<Desarrolla tema="l1-sin-coherencia" />
+
+Cada <T id="sm">SM</T> tiene su L1. La primera vez que un bloque lee el total, la línea se queda ahí, y las lecturas siguientes se sirven de esa copia. Lo que escribe otro bloque llega a la L2, que es la misma para todos, y no a las L1 de los demás. El manual de PTX avisa de que las L1 no son coherentes entre sí y de que un hilo puede leer de la suya un dato viejo <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.1, tabla 30" />.
+
+<Lamina id="lam-l1-sin-coherencia" recorrido="se-pierde-una" />
+
+Lo que escribe uno mismo sí lo ve, y por eso cada bloque sube de uno en uno su propia cuenta.
+
+En una CPU este cerrojo daría cien mil. Allí, cuando un núcleo escribe, las copias que tienen los demás <C id="coherencia">dejan de valer</C>. Con una caché única para todos el problema no existe, y es lo que pasa en la L2 <F id="17-2023-cmu-15418-lec10-coherence" en="pág. 19" />. A las L1 de una GPU nadie las avisa, y casi nunca se echa en falta, porque en un kernel corriente cada bloque trabaja en lo suyo y entre un kernel y el siguiente el controlador vacía todas las L1 <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.1, tabla 30" />. Quien escribe en un kernel y lee en otro no tiene que hacer nada. El problema aparece cuando dos bloques del mismo kernel se hablan. En <C id="memoria-global-de-gpu">el capítulo de la memoria global</C> salía con un bloque que releía mil veces la misma variable y nunca veía el cambio.
+
+Si el total está cerca del cerrojo pasa algo curioso:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/cerrojo" paso="distancia" />
+
+A 124 bytes la cuenta sale perfecta, y a 128, que es lo que mide una línea de caché, vuelve a salir mal. Mientras los dos van en la misma línea, <Epi c="observacion">el atómico del cerrojo hace que salga de la L1</Epi> con el total dentro, y la lectura que viene después tiene que ir a la L2.
+
+El programa que acierta está igual de mal que el otro. Si alguien añade unos cuantos campos a la estructura donde van las dos variables, empieza a fallar sin que se haya tocado ni una línea del cerrojo. Por eso probar no basta, y hacen falta reglas que digan qué se puede dar por hecho.
+
+## Una variable o varias
+
+<Desarrolla tema="coherencia-y-consistencia" />
+
+Hay dos preguntas distintas, y conviene separarlas.
+
+La <T id="coherencia-de-cache">coherencia</T> habla de una sola dirección. Una memoria es coherente si todos los accesos a esa dirección se pueden poner en fila, con los de cada hilo en su orden, de forma que cada lectura devuelva lo último que se escribió antes que ella en la fila <F id="17-2023-cmu-15418-lec10-coherence" en="pág. 14" />. El total del cerrojo no la cumplía.
+
+La <T id="consistencia-de-memoria">consistencia</T> habla de varias direcciones, y de en qué orden se ven desde fuera los accesos que hace un hilo <F id="17-2025-stanford-cs149-memory-consistency" en="págs. 22 y 24" />. Un hilo escribe una carta y después pone un aviso para que se sepa que está. Son dos variables, y aunque todas las lecturas fueran a la L2 y nadie tuviera copias, faltaría saber si otro hilo puede ver el aviso antes que la carta.
+
+En el cerrojo están las dos cosas. El total es la carta y el 0 con el que se suelta es el aviso. Si quien entra ve el 0 y no ve el total nuevo, da igual cuál de las dos haya fallado.
+
+Que el orden se pierda no es un defecto. Un hilo de la GPU no espera a que una escritura llegue a la L2 para hacer la siguiente, porque cada una le costaría cientos de ciclos y casi siempre daría igual en qué orden llegaran. Solo importa cuando alguien está mirando, y eso el hardware no lo sabe si no se lo dice el programa.
+
+## Cuatro preguntas para la tarjeta
+
+<Desarrolla tema="pruebas-de-tornasol-en-la-gpu" />
+
+Para saber si algo ocurre de verdad se usan <T id="prueba-de-tornasol">pruebas de tornasol</T>, programas de tres o cuatro líneas con una pregunta concreta. Ya salieron en <C id="modelos-de-memoria-reales">los modelos de memoria de los procesadores</C>. Cada una tiene dos hilos, aquí `uno` y `otro`, y dos variables. La primera es la del aviso, y la carta se llama `dato`:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/tornasol" archivo="pruebas.cu" region="aviso" />
+
+`pon` y `mira` son atómicos con el orden más flojo que hay, `relaxed`:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/tornasol" archivo="pruebas.cu" region="accesos" />
+
+Lo que se guarda es el número de la vuelta, de modo que lo que haya de antes se reconoce como viejo. `V::valla()` está vacía de momento.
+
+En la segunda, cada hilo escribe su variable y mira la del otro. Es lo que hacen dos que quieren entrar en el mismo sitio y levantan la mano antes de mirar si el otro la ha levantado:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/tornasol" archivo="pruebas.cu" region="cruce" />
+
+Haya pasado lo que haya pasado, alguno de los dos ha tenido que escribir primero, y el otro debería verlo. Lo raro es que no lo vea ninguno.
+
+La tercera es el adelanto. Cada hilo lee una variable y después escribe la otra, y lo raro es que los dos lean lo nuevo, porque eso lo escribe el otro después de haber leído. La cuarta es la más simple. Uno escribe, el otro lee la misma variable dos veces seguidas, y lo raro es que vea primero lo nuevo y después lo viejo.
+
+Con dos hilos solos casi nunca sale nada. El kernel lanza 65 536 a la vez, y cada uno hace de `uno` en su pareja y de `otro` en la de alguien que casi siempre está en otro bloque y que cambia en cada vuelta:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/tornasol" archivo="pruebas.cu" region="kernel" />
+
+La memoria va cargada todo el tiempo, y es lo que hace falta. En el trabajo de 2015 del que hablaremos luego, las pruebas no daban nada raro en las tarjetas de NVIDIA sin algún truco para provocarlo, y uno de los que más servían era tener a otros hilos leyendo y escribiendo sin parar <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="§4.3" />.
+
+También hay que mirar qué ha hecho el compilador, porque si cambia de sitio dos lecturas la prueba le está preguntando a él y no a la tarjeta. En el SASS están en el mismo orden que en el programa, primero el aviso, que va 128 bytes más allá, y después la carta:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/tornasol" paso="sass" />
+
+<Predice id="cual-no-sale" pregunta="¿Cuál de las cuatro cosas raras no sale nunca en esta tarjeta?">
+  <Opcion>Ver el aviso sin la carta</Opcion>
+  <Opcion>Que ninguno de los dos vea la mano del otro</Opcion>
+  <Opcion>Que los dos lean lo que el otro escribe después de leer</Opcion>
+  <Opcion correcta>Leer lo nuevo y después lo viejo en la misma variable</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/tornasol" paso="tabla" />
+
+De momento interesa la primera columna. Las otras tres llevan vallas, y volveremos a ellas.
+
+  </Respuesta>
+</Predice>
+
+<Instrumento id="ins-prueba-de-tornasol" />
+
+## Lo que sale en esta tarjeta
+
+<Desarrolla tema="lo-que-se-ve-en-ada" />
+
+<Epi c="observacion">Tres de las cuatro salen, y las tres son cosa del hardware, porque el SASS tiene los accesos en su sitio.</Epi> Ocurren entre una vez de cada cincuenta mil y una de cada doscientas mil. Un programa que mandara mil cartas por segundo se encontraría con un aviso sin carta cada dos o tres minutos, y no habría manera de repetirlo a propósito.
+
+El adelanto es el que más extraña, porque parece que un hilo lee el futuro. Lo que ocurre es que el hilo manda la lectura y, sin esperar a que vuelva, manda la escritura. Son dos peticiones a sitios distintos, y la segunda puede llegar antes que la primera.
+
+Con las dos variables en la misma línea, el aviso sin carta no sale:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/tornasol" paso="juntas" />
+
+Encaja con la misma explicación. Dos peticiones a la misma línea van al mismo sitio, y una detrás de otra. No hemos encontrado ningún documento de NVIDIA que lo prometa, así que no hay que contar con ello.
+
+Con los ceros hay que tener más cuidado que con los demás números. Esta es la prueba del adelanto con una línea cambiada de sitio. Cada hilo apunta lo que ha leído antes de escribir, en lugar de después:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/tornasol" archivo="variantes.cu" region="apuntando" />
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/tornasol" paso="variantes" />
+
+De mil casos a ninguno. Para apuntar lo que ha leído, el hilo tiene que esperar a que llegue, y cuando manda la escritura la lectura ya ha terminado. La tarjeta es la misma y la prueba ha dejado de ver lo que buscaba. Un cero así solo dice que con este programa no sale, y no que esté prohibido. En este caso <Epi c="norma">el modelo de PTX lo permite a propósito</Epi> <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.10.4, pág. 117" />.
+
+La cuarta prueba también da cero, y ese sí tiene una regla detrás. Dos lecturas `relaxed` de la misma variable no pueden ir hacia atrás <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.10.5, pág. 117" />.
+
+## Lo que salió en 2015
+
+<Desarrolla tema="lo-que-encontro-alglave" />
+
+Hace diez años no había reglas escritas con precisión, y mucha gente creía que las GPU no hacían estas cosas. Jade Alglave y otros siete investigadores generaron miles de pruebas como las de antes y las pasaron por tarjetas de NVIDIA y de AMD <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="§1 y tabla 1" />. En la tabla están las cinco de NVIDIA en las que encontraron algo. Cada número es cuántas veces de cada 100 000 salía lo raro:
+
+<Comparativa titulo="Casos raros de cada 100 000, en 2015">
+
+| Tarjeta | Leer lo nuevo y después lo viejo | Aviso sin carta | Lo mismo, con vallas de GPU | Cerrojo sin vallas |
+| --- | --- | --- | --- | --- |
+| GTX 540M, Fermi | 11 642 | 4979 | 0 | 0 |
+| Tesla C2075, Fermi | 8879 | 10 581 | 187 | 47 |
+| GTX 660, Kepler | 9599 | 3635 | 0 | 43 |
+| GTX Titan, Kepler | 9787 | 6011 | 0 | 512 |
+| GTX 750, Maxwell | 0 | 3 | 0 | 0 |
+
+</Comparativa>
+
+Las cifras están en sus figuras 1, 3 y 9 <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="figuras 1, 3 y 9" />. Que una lectura vaya hacia atrás no lo permite casi ninguna CPU <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="§3.1.1" />, y pasaba en las cuatro primeras una vez de cada diez. En la Tesla C2075 ni siquiera servían las vallas, porque las lecturas podían encontrar en la L1 un valor viejo aunque la valla estuviera bien puesta. Hubo que pedirle al compilador que se saltara la L1 <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="§3.1.2" />.
+
+El cerrojo de la última columna es el del principio de este capítulo. Venía así en un libro para aprender CUDA, y allí servía para juntar las sumas parciales de un producto escalar. NVIDIA publicó después una corrección en la que decía que le faltaban las llamadas a `__threadfence()` <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="§1 y §3.2.2" />. Sus 512 casos no se pueden comparar con nuestras 97 sumas perdidas de cada 100. En su prueba, el que entra lee el dato por primera vez. En la nuestra lo ha leído antes, y tiene la copia en su L1.
+
+Las reglas llegaron con la arquitectura Volta y la versión 6.0 de PTX, que trajeron una descripción detallada del <Hito id="ms-2015-gpu-memory-model-ptx-formal">modelo de memoria</Hito> <F id="17-2019-lustig-formal-analysis-ptx-memory-model-asplos" en="§1" />. En una tarjeta actual, dos lecturas fuertes de la misma variable ya no van hacia atrás.
+
+## El compilador cambia el orden sin que se note
+
+<Desarrolla tema="el-compilador-tambien-reordena" />
+
+El hardware es solo la mitad. Este programa reparte cartas. Quien manda lo hace bien, con un `release` en el aviso, que ya veremos que obliga a que la carta esté antes:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/adelantar" archivo="correo.cu" region="manda" />
+
+Quien recoge mira el aviso con un atómico y lee la carta como cualquier otra variable:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/adelantar" archivo="correo.cu" region="recoge" />
+
+Cada carta tiene una línea entera para ella y nadie la ha leído antes en ese kernel, así que en la L1 no hay copias viejas.
+
+<Predice id="cartas-viejas" pregunta="¿Cuántas cartas viejas salen con el aviso puesto, si se mira con `relaxed`?">
+  <Opcion>Ninguna, porque el aviso se mira con un atómico</Opcion>
+  <Opcion correcta>Una de cada tres mil</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion>Casi todas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/adelantar" paso="correo" />
+
+Con `acquire`, ninguna. Con `relaxed` solo falla cuando la carta se escribe justo entre las dos lecturas de quien la recoge, y por eso son pocas.
+
+  </Respuesta>
+</Predice>
+
+Estos son los accesos a la memoria de la versión con `relaxed`, en SASS. Las cinco primeras líneas son de quien recoge y las otras, de quien manda:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/adelantar" paso="sass" />
+
+La primera lectura, `LDG.E`, es la de la carta, y la del aviso, `LD.E.STRONG.GPU`, va después. El compilador les ha dado la vuelta. Para saber dónde está el aviso hay que hacer una multiplicación más, y la dirección de la carta está lista antes, así que `ptxas` adelanta lo que ya se puede hacer. Tiene permiso, porque una lectura corriente y otra `relaxed` de una dirección distinta no están ordenadas entre sí. Con `acquire` la carta no puede pasar por delante.
+
+En PTX las dos lecturas están en el orden en que las escribimos. Quien mire solo el PTX no lo ve.
+
+Una espera escrita con una lectura corriente sale todavía peor:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/espera" archivo="espera.cu" region="corriente" />
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/espera" paso="sass" />
+
+Hay una sola lectura. Si da un 0, el programa llega a `BRA 0xb0`, que está en la posición `00b0` y salta a sí mismo. No vuelve a mirar nunca, porque el compilador ha dado por hecho que nadie más toca esa variable, y entonces leerla otra vez no puede dar otra cosa. La guía permite suponer que todo hilo de la GPU acabará haciendo alguna de unas pocas cosas, como terminar o leer con un atómico, y este bucle no hace ninguna <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.9.2" />. Con un atómico, el salto vuelve a la lectura:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/espera" paso="sass-atomica" />
+
+En <C id="de-cuda-a-sass">el capítulo sobre el SASS</C> hay otro caso, con dos lecturas de la misma variable que `ptxas` junta en una aunque en medio haya un `acquire`.
+
+## Débiles y fuertes
+
+<Desarrolla tema="operaciones-debiles-y-fuertes" />
+
+PTX divide los accesos en dos clases. Los `ld` y `st` corrientes son débiles, y es lo que sale de `*total += 1`. Son fuertes los que llevan `.relaxed`, `.acquire`, `.release` o `.volatile`, y todas las vallas <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.4, tabla 20" />.
+
+Con un acceso débil, el programa está diciendo que en ese momento nadie más toca esa variable. A cambio sale barato, porque se puede servir de la L1 y porque el compilador tiene permiso para moverlo, juntarlo con otro o quitarlo. Con uno fuerte avisa de que puede haber alguien más. <Epi c="observacion">En esta tarjeta, una lectura fuerte de ámbito de GPU va siempre a la L2</Epi>, y en la tabla de los ciclos se verá lo que cuesta.
+
+Que un acceso sea fuerte no basta. Tiene que serlo también el del otro hilo, y los dos tienen que alcanzarse. Cuando se cumple se dice que son <Define id="operacion-moralmente-fuerte">moralmente fuertes</Define> el uno respecto al otro. O los hace el mismo hilo, o los dos son fuertes y el ámbito de cada uno incluye al otro hilo. Además tienen que caer exactamente en los mismos bytes, así que si uno lee cuatro y el otro escribe solo el primero, no vale. Y tienen que ir por el mismo proxy, que es algo de las tarjetas nuevas y lo dejamos para el final <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.7" />.
+
+Si dos hilos tocan la misma variable, al menos uno escribe, nada los ordena y no son moralmente fuertes, hay una <T id="carrera-de-datos">carrera</T> <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.7.1" />. La espera que se colgaba es una.
+
+En código antiguo se ven otras palabras detrás de `ld` y `st`, como `.ca` y `.cg`, que dicen en qué cachés guardar el dato. En 2015, `.cg` era la manera de arreglar la Tesla C2075. Ahora <Epi c="norma">son consejos sobre velocidad y no cambian qué puede ver cada hilo</Epi> <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.1" />.
+
+## Para quién vale la promesa
+
+<Desarrolla tema="ambitos" />
+
+El segundo argumento de `cuda::atomic_ref` es el <Define id="ambito-de-hilos">ámbito</Define>, el conjunto de hilos con los que vale lo que se promete. En el capítulo anterior lo llamábamos alcance.
+
+<Lamina id="lam-ambitos-de-hilos" recorrido="cada-vez-mas-lejos" />
+
+A cada ámbito le corresponde un sitio donde sus hilos se encuentran, que la guía llama punto de coherencia. Para el bloque es la L1, y para la GPU, la L2 <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.3" />. El warp no es un ámbito. El más pequeño es el bloque <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.5, tabla 21" />.
+
+De ahí viene la diferencia de precio, y la tentación de quedarse corto. Le ponemos al cerrojo las vallas que cuestan menos, las de bloque:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/cerrojo" archivo="cerrojos.cu" region="vallas" />
+
+<Predice id="cerrojo-con-vallas-de-bloque" pregunta="¿En cuánto queda el total con las vallas de bloque?">
+  <Opcion>En 100 000</Opcion>
+  <Opcion>En unos 50 000</Opcion>
+  <Opcion correcta>En unos 3000, igual que sin vallas</Opcion>
+  <Opcion>En menos que sin vallas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/cerrojo" paso="arreglos" />
+
+Son la segunda línea. No arreglan nada, porque prometen algo a los hilos del mismo bloque y aquí cada bloque tiene uno solo. En la tercera, con las de GPU, salen las cien mil.
+
+  </Respuesta>
+</Predice>
+
+Tienen que alcanzarse los dos. Si quien escribe usa el ámbito de la GPU y quien lee, el de su bloque, tampoco hay promesa. La guía pone un ejemplo con un aviso escrito en ámbito de bloque para un hilo de otro bloque y lo marca como error <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.8.5" />.
+
+En la tabla de las cuatro pruebas, las vallas de bloque dejan menos casos raros y no los quitan. Un programa con ese error tarda más en fallar, y cuesta más darse cuenta de que lo tiene.
+
+## Las tres vallas
+
+<Desarrolla tema="vallas-en-la-gpu" />
+
+Una <T id="valla-de-memoria">valla</T> ordena lo que hay antes con lo que hay después. CUDA tiene tres desde hace años, una por ámbito <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.3" />. Todas aseguran que nadie de su ámbito verá una escritura de después de la valla sin poder ver las de antes. Estas funciones escriben una variable, ponen una valla y escriben otra. En el SASS queda esto:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/vallas" paso="sass" />
+
+`MEMBAR` es la barrera, y lleva el ámbito en el nombre. `CCTL.IVALL` tira la L1. En la de bloque no está, porque los hilos del bloque comparten la misma y no hay copias que puedan discrepar. Las siglas de `ERRBAR` son de «Error Barrier» <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, tabla 7" />, y no hemos encontrado dónde explica NVIDIA qué espera.
+
+<RayosX id="rx-vallas-en-sass" />
+
+Con un solo hilo y nada pendiente, cuestan esto:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/vallas" paso="coste" />
+
+La de bloque sale casi gratis. La de GPU cuesta más de 200 ciclos, cerca de lo que tarda una lectura en ir a la L2 y volver. La de sistema pasa de 2000 y cambia de una vez a otra, porque tiene que valer también para la CPU, que está al otro lado <C id="cruzar-el-bus">del bus</C>. Solo se usa cuando la CPU u otra tarjeta están mirando mientras el kernel sigue en marcha.
+
+En C++ se escriben con `cuda::atomic_thread_fence`, que pide un orden y un ámbito. `__threadfence()` equivale a la de orden `seq_cst` y ámbito de GPU <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.3" />.
+
+## Coger con `acquire` y soltar con `release`
+
+<Desarrolla tema="release-y-acquire-en-la-gpu" />
+
+Las vallas del cerrojo hacen de más. Al coger solo hace falta que lo que venga después lea datos frescos, y al soltar, que lo de antes ya se vea. Es lo que dicen <T id="release-y-acquire">`acquire` y `release`</T>, cada uno por su lado, igual que en <C id="acquire-y-release">la CPU</C>:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/cerrojo" archivo="cerrojos.cu" region="orden" />
+
+Da las cien mil y tarda menos que con las vallas, como se ve en la cuarta línea de la salida de antes. En SASS, una vuelta entera es esto:
+
+<Diseccion id="dis-cerrojo-en-sass" />
+
+`release` pone la barrera delante de la escritura. `acquire` tira la L1 detrás de la lectura. Cuando el que lee encuentra lo que dejó el que escribió, los dos quedan enlazados, y todo lo que uno hizo antes del `release` lo tiene que ver el otro después del `acquire` <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.8 y §8.10.6" />. Da igual que las cartas se lean y se escriban con accesos corrientes, porque ya están ordenadas y no hay carrera.
+
+Si no encuentra ese valor no hay enlace. Un `acquire` que lee un 0 no asegura nada sobre lo que el otro esté haciendo.
+
+En la tabla de los ciclos, leer con `acquire` cuesta lo mismo que leer con `relaxed`. El precio está en otra parte.
+
+<Predice id="despues-del-acquire" pregunta="¿Cuántos ciclos más cuesta leer `x` con `acquire` y después `y` sin nada, comparado con leer `x` con `relaxed` y después `y`?">
+  <Opcion>Ninguno</Opcion>
+  <Opcion>Unos 10</Opcion>
+  <Opcion correcta>Unos 200</Opcion>
+  <Opcion>Unos 2000</Opcion>
+  <Respuesta>
+
+Son las dos últimas líneas de la tabla de los ciclos. `y` estaba en la L1 y leerla costaba 40, pero el `acquire` ha tirado la L1 entera y hay que volver a traerla de la L2.
+
+  </Respuesta>
+</Predice>
+
+La L1 es de todo el SM. Un hilo que espera un aviso preguntando con `acquire` la tira en cada vuelta, y los demás hilos del SM se quedan sin caché mientras él espera. En los ejercicios hay una manera de evitarlo.
+
+`atomicAdd` y las demás funciones de siempre son `relaxed` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.5.1" />. Un contador que además sirve de aviso necesita una valla o `fetch_add` con el orden puesto. Hay una trampa más, y es que <Epi c="norma">un atómico que no devuelve nada, un `red`, no cuenta como lectura y no puede hacer de `acquire` aunque detrás haya una valla</Epi> <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.11.1, pág. 120" />.
+
+## `volatile` no ordena
+
+<Desarrolla tema="volatile-no-ordena" />
+
+En la salida de los arreglos, la última línea dice que con el total declarado `volatile` también salen cien mil, y sin gastar nada en vallas. Hay código de CUDA escrito así. En 2015, el grupo de Alglave encontró en un libro una cola de trabajo que se fiaba de `volatile`, y podía perder tareas <F id="17-2015-alglave-gpu-concurrency-weak-behaviours-asplos" en="§3.2.1" />.
+
+`volatile` obliga al compilador a hacer todas las lecturas y escrituras, y en ese orden. En PTX es un acceso `relaxed` de ámbito de sistema <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.4.2" />. Es fuerte, así que no se sirve de la L1, y con eso desaparece lo que rompía la suma.
+
+Lo que no hace es ordenar una variable con otra. El mismo apartado aclara que las instrucciones no cambian de sitio, pero que lo que hacen en la memoria sí puede hacerlo. En la salida de las variantes, el aviso con `volatile` falla más o menos lo mismo que con `relaxed`.
+
+El cerrojo con el total `volatile` tiene ese mismo problema, porque el 0 con el que se suelta puede adelantar por el camino al total recién escrito. En la prueba del aviso ocurre más o menos una vez de cada cien mil, así que en cien mil sumas es fácil no verlo. NVIDIA recomienda usar los atómicos `relaxed` en su lugar, que además pueden ser más rápidos <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.4.2" />. Lo que `volatile` hace y no hace en C++ está en <C id="registros-del-hardware">el capítulo sobre hablar con el hardware</C>.
+
+## Lo que dicen las reglas
+
+<Desarrolla tema="el-modelo-formal-de-ptx" />
+
+El modelo de PTX no describe cachés ni colas. Se mira una ejecución ya terminada, con lo que ha leído cada lectura, y se dibujan flechas entre los accesos. De una escritura a quien la ha leído, de cada escritura a la que la tapó después, de un `release` al `acquire` que lo encuentra. La ejecución está permitida si cumple seis reglas <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.10" />:
+
+<Comparativa titulo="Las seis reglas del modelo de PTX">
+
+| Regla | Qué pide | Dónde ha salido |
+| --- | --- | --- |
+| Coherencia | Si una escritura va antes que otra de la misma variable, quedan guardadas en ese orden | El total del cerrojo |
+| Vallas `sc` | Las vallas `seq_cst` se pueden poner en fila sin contradecir lo demás | El cruce |
+| Atomicidad | Nadie escribe entre la lectura y la escritura de un atómico, si son moralmente fuertes | El 1 del cerrojo |
+| Nada sale del aire | Un valor no se puede justificar a sí mismo | El adelanto, cuando lo que se escribe depende de lo leído |
+| Orden en cada variable | Los accesos moralmente fuertes a una variable no van hacia atrás | Leerla dos veces |
+| Causalidad | No se puede leer un valor viejo si el nuevo iba antes | El aviso y la carta |
+
+</Comparativa>
+
+«Antes» quiere decir aquí que hay un camino. Dentro de un hilo, lo que va primero en el programa. Entre dos hilos, un `release` encontrado por un `acquire`, una barrera del bloque o dos vallas `sc`. Los caminos se encadenan, y si A avisa a B y B avisa a C, C ve lo de A.
+
+Con el cruce hay una sorpresa. Vuelve a la tabla de las cuatro pruebas y mira las dos últimas columnas. Con vallas de GPU no sale nunca, tanto si son de orden `acq_rel` como si son `seq_cst`. En las reglas sí hay diferencia. Con `acq_rel` está permitido que ninguno de los dos vea la mano del otro, y solo lo prohíben dos vallas `seq_cst`, una en cada hilo <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.10.6, pág. 119" />. <Epi c="observacion">Esta tarjeta da más de lo que se le pide.</Epi> Quien se apoye en eso tiene un programa que funciona hasta que llegue otra que dé lo justo.
+
+PTX se diferencia de C++ en qué hace con las carreras. En PTX, un programa con carreras sigue teniendo significado, siempre que los accesos sean del mismo tamaño <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.7.2" />. En C++ no significa nada, y la guía dice que en CUDA C++ tampoco, y que también es una carrera usar un atómico de ámbito demasiado corto <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.8.4" />. Si escribes en C++ manda la regla del C++, porque entre tu programa y el PTX hay un compilador que se la cree. El bucle que no volvía a leer es un ejemplo.
+
+Que las dos cosas encajen no es evidente. En 2019, Daniel Lustig, Sameer Sahasrabuddhe y Olivier Giroux pusieron el modelo de PTX en fórmulas y demostraron, con un programa que comprueba demostraciones, que traducir a PTX un C++ con ámbitos es correcto. Si el programa no tiene carreras, todo lo que puede salir en PTX podía salir en C++ <F id="17-2019-lustig-formal-analysis-ptx-memory-model-asplos" en="§5.2 y §6.2" />. Probar todos los casos pequeños con un ordenador no habría bastado. Encontraron que quitar un `.release` que parecía sobrar, porque delante ya hay una valla `sc`, estropea un programa de tres hilos, y eso solo apareció al hacer la demostración <F id="17-2019-lustig-formal-analysis-ptx-memory-model-asplos" en="§4.2, figura 12" />.
+
+## Que el otro llegue a escribir
+
+<Desarrolla tema="progreso-entre-bloques" />
+
+Todo lo anterior habla de qué se lee cuando el otro ya ha escrito. Un hilo que espera un aviso necesita además que el otro llegue a ejecutarse, y las reglas de memoria no dicen nada de eso.
+
+La guía promete que, en cuanto avanza un hilo, acabarán avanzando todos los de su bloque, y los de su clúster si lo hay. Con un lanzamiento cooperativo, los de toda la rejilla. De los demás bloques dice que no está garantizado <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.9.2" />. En <C id="comunicacion-entre-hilos-de-gpu">el capítulo anterior</C> se veía qué pasa. Con 217 bloques, el que tenía que avisar no cabía en la tarjeta, y los otros 216 no se iban hasta que avisara.
+
+El cerrojo del principio es menos peligroso, porque quien lo tiene ya está dentro de la tarjeta y le quedan pocas instrucciones para soltarlo. Aun así, se apoya en algo que la guía no promete. Lo más seguro es que cada bloque deje su trabajo hecho sin esperar a nadie y que lo recoja todo el último que acabe, como en uno de los ejercicios.
+
+La CPU tampoco puede esperar de cualquier manera. Si lanza un kernel y se queda dando vueltas hasta que una variable cambie, sin llamar a ninguna función de CUDA, <Epi c="norma">el kernel puede no empezar nunca</Epi>. La garantía de que arranque va con las llamadas, como `cudaDeviceSynchronize` o `cudaStreamQuery` repetida dentro del bucle <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.9.3" />.
+
+## Otro camino hasta la memoria
+
+<Desarrolla tema="proxies-y-copias-asincronas" />
+
+Desde la arquitectura Hopper, un kernel puede encargar una copia entre la memoria global y la compartida y seguir con lo suyo. La hace una unidad aparte, el TMA. También van por su cuenta algunas operaciones de <C id="tensor-cores">las unidades de multiplicar matrices</C>.
+
+Las vallas que hemos visto ordenan las lecturas y escrituras de los hilos, y esa copia no es ni lo uno ni lo otro. El modelo le da un nombre a cada manera de llegar a la memoria. Los accesos corrientes van por el proxy genérico, y los del TMA, por el <Define id="proxy-asincrono">proxy asíncrono</Define> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.3.1" />. Para ordenar un acceso de uno con otro del otro hace falta una valla de proxy <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.6" />.
+
+El caso típico es un bloque que prepara datos en la memoria compartida y encarga que se copien a la global. Los hilos escriben, se esperan en la barrera y uno de ellos lanza la copia. Parece bien, porque después de `__syncthreads()` todos los hilos ven lo escrito, pero el TMA no es un hilo del bloque y puede llevarse lo que había antes. En la guía, delante de la barrera va una llamada a `cuda::ptx::fence_proxy_async` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.2.1" />.
+
+La RTX 4070 no tiene TMA, y esto no lo hemos podido ejecutar. Quien escriba para una H100 se lo va a encontrar en cuanto deje de copiar a mano.
+
+<Comparativa titulo="Qué poner según con quién se hable">
+
+| Quién lee | Qué se pone | Lo que cuesta |
+| --- | --- | --- |
+| Otro kernel, después de este | Nada | Lo que cueste lanzar |
+| Otro hilo del bloque, tras una barrera | `__syncthreads()` | Esperar al más lento |
+| Otro hilo del bloque, sin barrera | `release` y `acquire` con ámbito de bloque | La valla de bloque son unos 7 ciclos |
+| Un hilo de otro bloque | `release` y `acquire` con ámbito de GPU | Unos 200 ciclos al avisar, y la L1 al recoger |
+| Dos que levantan la mano y miran | Vallas `seq_cst` en los dos | Una valla de GPU cada uno |
+| La CPU, con el kernel en marcha | Ámbito de sistema | Miles de ciclos |
+| El TMA | Una valla de proxy, además de lo otro | No lo hemos medido |
+
+</Comparativa>
+
+## Ejercicios
+
+<Ejercicio id="dos-manos-levantadas" titulo="Dos manos levantadas" tipo="lapiz">
+
+Dos bloques comparten un trozo de memoria que solo puede tocar uno. Cada bloque pone a 1 su variable `quiero` con `release`, y después lee la del otro con `acquire`. Si está a 0, entra. ¿Pueden entrar los dos a la vez? ¿Qué habría que añadir, y dónde?
+
+<Pista>
+
+¿Qué tiene que leer un `acquire` para que haya enlace con el otro hilo?
+
+</Pista>
+
+<Solucion>
+
+Pueden entrar los dos. El `acquire` enlaza cuando encuentra lo que ha escrito el otro. Aquí el caso malo es que cada uno encuentre un 0, así que no hay ningún enlace y el modelo no prohíbe nada.
+
+Hace falta una valla `seq_cst` de ámbito de GPU entre la escritura y la lectura, en los dos bloques. Las dos vallas quedan en fila, y el que tenga la segunda ve lo que escribió el que tiene la primera. Con una sola valla no hay pareja que poner en fila.
+
+Con vallas `acq_rel` este programa pasaría todas las pruebas en la RTX 4070, porque en la tabla la tercera columna es cero. Sigue estando mal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-aviso-de-bloque" titulo="Un aviso con el ámbito corto" tipo="lapiz">
+
+El hilo 0 del bloque 0 escribe `carta = 42` y pone el aviso a 1 con `release` y `thread_scope_block`. Otro hilo espera el aviso con `acquire` y `thread_scope_device`, y luego lee la carta. ¿Está bien si el que espera es del bloque 1? ¿Y si es el hilo 40 del bloque 0? En el caso que esté bien, ¿qué se podría abaratar?
+
+<Solucion>
+
+Desde el bloque 1 es una carrera. El ámbito de quien escribe no incluye a quien lee, y basta con que falle uno de los dos. Que el lector pida el ámbito de toda la GPU no lo arregla.
+
+Dentro del bloque 0 está bien. El ámbito del que escribe es su bloque, donde está el hilo 40, y el del que lee es toda la tarjeta, donde está el hilo 0. No tienen que ser iguales. El lector paga de más, porque con ámbito de GPU el `acquire` tira la L1. Con `thread_scope_block` en los dos no haría falta, ya que comparten la misma.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="esperar-sin-molestar" titulo="Esperar sin molestar" tipo="codigo">
+
+Un hilo espera un aviso con un bucle que lo lee con `acquire`, y pasa ahí 10 000 ciclos. En el mismo SM, otros hilos consultan una tabla que cabe en la L1. Con los ciclos de la salida de las vallas, ¿cuántas veces se tira la L1 mientras espera? Escribe la espera de otra forma, para que se tire una sola vez.
+
+<Pista>
+
+El `acquire` solo hace falta en la lectura que encuentra el aviso puesto. Una valla vale para la lectura que tiene delante.
+
+</Pista>
+
+<Solucion>
+
+Cada lectura con `acquire` cuesta unos 260 ciclos, así que en 10 000 caben 38. Son 38 veces que la tabla sale de la L1, y después de cada una los otros hilos pagan más de 250 ciclos por lo que costaba 40.
+
+Se espera con `relaxed`, y la valla va detrás del bucle:
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/espera" archivo="espera.cu" region="recoge" />
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/espera" paso="sass-valla" />
+
+El bucle son las líneas de `0040` a `0060`, y `CCTL.IVALL` ha quedado fuera. Una lectura fuerte seguida de una valla hace lo mismo que un `acquire` <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.8" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-ultimo-recoge" titulo="El último recoge" tipo="codigo">
+
+Escribe un kernel que sume un vector entero de una vez, sin lanzar otro para juntar los trozos. Cada bloque suma el suyo, lo deja en la memoria global y se va. El que acaba el último suma lo que han dejado todos. ¿Cómo sabe un bloque que es el último? ¿Qué orden necesita ese atómico?
+
+<Pista>
+
+`fetch_add` devuelve lo que había. Con ese número, cada bloque hace a la vez de quien avisa y de quien recoge.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="modelo-de-memoria-de-gpu/ultimo" archivo="ultimo.cu" region="kernel" />
+
+El orden tiene que ser `acq_rel`. La parte de `release` hace que la suma del bloque se vea antes que su apunte en el contador, y la de `acquire`, que el último lea las sumas de los demás y no lo que hubiera en su L1. El último solo encuentra lo que dejó el penúltimo, pero cada apunte se hace encima del anterior y la cadena llega hasta el primero.
+
+Nadie espera a nadie, así que funciona con cualquier número de bloques. Lo hemos lanzado dos mil veces con cada orden:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/ultimo" paso="sumar" />
+
+Con `relaxed` tampoco ha fallado. El último lee los parciales por primera vez, así que en su L1 no hay copias, y cuando los lee hace rato que casi todos están escritos. Es un error que podría pasar años sin salir.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuenta-bien-y-esta-mal" titulo="Cuenta bien" tipo="lapiz">
+
+Alguien cuenta con `atomicAdd_block` en una variable de la memoria global a la que suman 100 000 bloques. Lo prueba y sale perfecto:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/alcance" paso="sumas" />
+
+Mira también el SASS, y dice que como solo cambia una palabra lo va a dejar así:
+
+<Salida ejemplo="modelo-de-memoria-de-gpu/alcance" paso="sass" />
+
+¿Qué promete PTX en este caso? ¿Qué gana y qué arriesga?
+
+<Solucion>
+
+No promete nada. Dos atómicos de ámbito de bloque hechos desde bloques distintos no son moralmente fuertes, y la regla de la atomicidad solo vale para los que lo son. El manual pone este mismo ejemplo con dos sumas, una de ámbito de bloque y otra de GPU, y dice que el resultado puede ser 2 o 1 <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.10.3, pág. 115" />.
+
+En esta tarjeta las sumas a la memoria global salen bien de las dos maneras. `RED.E.ADD.STRONG.SM` le permite al hardware quedarse dentro del SM, y otra tarjeta podría aprovecharlo. Arriesga que un día el contador salga corto, a cambio de nada, porque aquí ni siquiera falta una valla que se pudiera ahorrar.
+
+Sirve cuando el contador es de un solo bloque, y ahí es lo que hay que poner.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="busca-lo-raro" titulo="Busca lo raro" tipo="instrumento">
+
+En el instrumento de las pruebas, elige el cruce y ve cambiando la valla. ¿Con cuál deja de salir en la tarjeta? ¿Con cuál pasa a estar prohibido? Haz lo mismo con el aviso. ¿Por qué en uno coinciden las dos respuestas y en el otro no?
+
+<Instrumento id="ins-prueba-de-tornasol" />
+
+<Solucion>
+
+El cruce deja de salir con la valla `acq_rel` de GPU, y solo está prohibido con la `seq_cst` de GPU. En el aviso las dos cosas llegan a la vez, con la `acq_rel` de GPU.
+
+En el aviso, cuando el segundo hilo ve el aviso puesto ya ha leído algo que escribió el primero, y ahí se enlazan. En el cruce lo raro es que nadie vea nada del otro. Sin enlace, lo único que puede poner orden es la fila de las vallas `seq_cst`. Con las vallas de bloque lo raro sigue saliendo en las dos pruebas, aunque menos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="por-donde-va" titulo="Por dónde va" tipo="diseno">
+
+Un kernel de simulación dura diez segundos. La persona que lo usa quiere ver en la pantalla el tanto por ciento y, de vez en cuando, una imagen a medias de 8 MB. La CPU puede leer mientras el kernel trabaja. Diseña cómo se pasan las dos cosas. Di dónde está cada una, qué ámbito y qué orden lleva cada escritura, cada cuánto se hace y qué pasa si la CPU está leyendo la imagen cuando llega la siguiente.
+
+<Pista>
+
+Un porcentaje viejo no molesta a nadie. ¿Una imagen con la mitad de cada una, tampoco?
+
+</Pista>
+
+<Solucion>
+
+El porcentaje es un entero en memoria de la CPU que la GPU ve sin copiar (<C id="cruzar-el-bus" />). Cada bloque cuenta lo suyo en un contador de la tarjeta, y solo el que hace redondo el siguiente uno por ciento escribe, con `relaxed` y ámbito de sistema. La CPU lo lee cuando quiere. Como no hay nada más que tenga que ir con él, no necesita vallas. Son cien escrituras en diez segundos.
+
+La imagen es una carta con su aviso. Hacen falta dos sitios para que la CPU lea uno mientras el kernel llena el otro. El último bloque que acaba de escribirla pone el número de imagen con `release` y ámbito de sistema. La CPU lee el número con `acquire`, copia la imagen y vuelve a leer el número. Si ha subido en dos o más, puede que mientras copiaba le hayan escrito encima, y la tira. También se puede hacer que la CPU conteste con otro aviso cuando termina, y que el kernel no reutilice el sitio hasta verlo. En ese caso el kernel no debe quedarse esperando. Si no hay contestación, se salta esa imagen y sigue simulando.
+
+Cada aviso de sistema cuesta miles de ciclos, que es poco si hay unos cuantos por segundo. La imagen por el bus son 8 MB, menos de un milisegundo si va a más de 8 GB/s. Con dos por segundo no se nota. Donde no hay que ponerlo es en el bucle de cada hilo.
+
+El kernel tiene que haber empezado para que la CPU vea algo, así que después de lanzarlo conviene que el bucle de la pantalla llame a `cudaStreamQuery` en cada vuelta. De paso se entera de cuándo ha terminado.
+
+</Solucion>
+
+</Ejercicio>

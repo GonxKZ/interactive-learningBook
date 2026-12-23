@@ -103,6 +103,12 @@ const diseccion: Diseccion = {
   relaciones: [
     {
       tipo: 'describe',
+      desde: 'sitio/archivo',
+      hacia: 'sitio/linea-y-columna',
+      explicacion: 'Dice en qué archivo hay que buscar esa línea.',
+    },
+    {
+      tipo: 'describe',
       desde: 'clase',
       hacia: 'resultado',
       explicacion: 'Avisa de que lo que viene es algo que no se ha hecho.',

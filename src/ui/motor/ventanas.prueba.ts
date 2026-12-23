@@ -63,9 +63,7 @@ describe('repartir una retícula entre lo fino y lo basto', () => {
 
 describe('dejar fuera las copias que nadie va a ver', () => {
   // Un plano mira hacia algún sitio: con números de trescientos ceros detrás de la coma no hay cuenta que valga.
-  const numero = fc
-    .double({ min: -3, max: 3, noNaN: true })
-    .map((uno) => (Math.abs(uno) < 1e-9 ? 0 : uno));
+  const numero = fc.double({ min: -3, max: 3, noNaN: true }).map((uno) => (Math.abs(uno) < 1e-9 ? 0 : uno));
   const plano: fc.Arbitrary<Plano> = fc.tuple(
     numero,
     numero,

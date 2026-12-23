@@ -11,23 +11,24 @@ const diseccion: Diseccion = {
   titulo: 'La regla de la suma, símbolo a símbolo',
   pregunta: '¿Qué dice exactamente esta escritura, y qué le pide a quien la programe?',
   gramatica: 'txt',
-  texto: `Γ ⊢ a : T    Γ ⊢ b : T    T ∈ {Ent, Num}
-────────────────────────────────────────
-             Γ ⊢ a + b : T
+  texto: `Γ ⊢ a : T   Γ ⊢ b : T
+   T ∈ {Ent, Num}
+─────────────────────
+    Γ ⊢ a + b : T
 `,
   seLee:
     'Si, con lo que se sabe de las variables, a y b son del mismo tipo, y ese tipo es Ent o Num, entonces a + b es también de ese tipo.',
   tramos: {
-    premisas: [en(1, 1, 41)],
+    premisas: [en(1, 1, 22), en(2, 4, 18)],
     'premisas/izquierda': [en(1, 1, 10)],
-    'premisas/derecha': [en(1, 14, 23)],
-    'premisas/clase': [en(1, 27, 41)],
-    raya: [en(2, 1, 41)],
-    conclusion: [en(3, 14, 27)],
-    'conclusion/gamma': [en(3, 14, 15)],
-    'conclusion/torniquete': [en(3, 16, 17)],
-    'conclusion/expresion': [en(3, 18, 23)],
-    'conclusion/tipo': [en(3, 24, 27)],
+    'premisas/derecha': [en(1, 13, 22)],
+    'premisas/clase': [en(2, 4, 18)],
+    raya: [en(3, 1, 22)],
+    conclusion: [en(4, 5, 18)],
+    'conclusion/gamma': [en(4, 5, 6)],
+    'conclusion/torniquete': [en(4, 7, 8)],
+    'conclusion/expresion': [en(4, 9, 14)],
+    'conclusion/tipo': [en(4, 15, 18)],
   },
   piezas: [
     {

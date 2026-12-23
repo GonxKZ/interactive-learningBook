@@ -9,6 +9,7 @@ import type {
 import {
   callesDe,
   claveDe,
+  codigoALaVista,
   columnaPedida,
   datoPedido,
   direccionDe,
@@ -156,6 +157,28 @@ describe('lo que se ha usado de cada línea', () => {
     ({ estado } = motor.reducir(estado, { tipo: 'leer', carril: 0, direccion: 64 }));
     const [calle] = callesDe(estado, null);
     expect(calle === undefined ? null : usadosDe(calle).size).toBe(0);
+  });
+});
+
+describe('una calle estrecha, que comparte la página con otras', () => {
+  const estrecha = escena('cuatro-recorridos');
+
+  it('enseña solo el renglón que lee, y entera los enseña todos', () => {
+    const { calle } = estrecha(3);
+    expect(codigoALaVista(calle, false)).toEqual([{ linea: 4, texto: '    suma += a[f][c];' }]);
+    expect(codigoALaVista(calle, true)).toHaveLength(calle.preparado.codigo.length);
+    const ancha = escena('por-filas-o-por-columnas')(3).calle;
+    expect(codigoALaVista(ancha, false)).toEqual(codigoALaVista(ancha, true));
+  });
+
+  it('dice con menos palabras quién entra y quién sale', () => {
+    const relevo = (pasos: number): string | null => {
+      const { calle, sucesos } = estrecha(pasos);
+      return relevoDe(calle, sucesos, 0);
+    };
+    expect(relevo(1)).toBe('entra la 0');
+    // El reloj es el mismo para los cuatro, y en el paso 29 el primero llega a su tercera línea.
+    expect(relevo(29)).toBe('entra la 2, sale la 0');
   });
 });
 

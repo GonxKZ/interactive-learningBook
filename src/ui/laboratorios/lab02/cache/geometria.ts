@@ -96,6 +96,19 @@ const reparto = (calle: Calle): ReadonlyMap<number, readonly number[]> =>
 /** Los datos del programa que hay en una línea, en orden de dirección. */
 export const datosDe = (calle: Calle, linea: number): readonly number[] => reparto(calle).get(linea) ?? [];
 
+// — El programa ———————————————————————————————————————————————————————————————————————————————————
+
+/** Los renglones que se enseñan. En una calle estrecha, solo los que leen o escriben: los demás no caben. */
+export function codigoALaVista(
+  { estrecha, preparado: { codigo, pasos } }: Calle,
+  entero: boolean,
+): readonly { readonly linea: number; readonly texto: string }[] {
+  const acceden = new Set(pasos.map(({ linea }) => linea));
+  return codigo
+    .map(({ texto }, linea) => ({ linea, texto }))
+    .filter(({ linea }) => entero || !estrecha || acceden.has(linea));
+}
+
 // — La regla —————————————————————————————————————————————————————————————————————————————————————
 
 /** Cómo se dibuja una línea en esta calle. Todas miden lo mismo, así que sus bytes caen unos debajo de otros. */
@@ -505,8 +518,10 @@ export function relevoDe(calle: Calle, sucesos: readonly SucesoDeMesa[], indice:
     return `entran ${entran.length} líneas${salen.length === 0 ? '' : ` y ${salen.length === 1 ? 'sale' : 'salen'} ${salen.length}`}`;
   }
   return salen.length === 0
-    ? `entra la línea ${entran.join('')}`
-    : `la línea ${entran.join('')} echa a la ${salen.join('')}`;
+    ? `entra la ${calle.estrecha ? '' : 'línea '}${entran.join('')}`
+    : calle.estrecha
+      ? `entra la ${entran.join('')}, sale la ${salen.join('')}`
+      : `la línea ${entran.join('')} echa a la ${salen.join('')}`;
 }
 
 /** Cómo ha acabado lo que se ha pedido: «acierto», «fallo de conflicto» o, en una vuelta, cuántos fallos. */

@@ -20,6 +20,8 @@
   }
 
   .cache-calle {
+    --columnas: var(--casillas);
+    --renglones: var(--pisos);
     --canto: max(18px, min(1.5rem, 6cqi));
     --puesto: max(22px, min(2.25rem, 9cqi));
     --cifra: min(0.875rem, calc((100cqi - 40px) / var(--columnas) * 0.44));
@@ -27,12 +29,29 @@
     --rotulo: clamp(11px, 5cqi, var(--cuerpo-rotulo));
     --renglon-de-codigo: max(25px, calc(1.35 * var(--rotulo)));
     --titulo: calc(1.2 * var(--rotulo));
+    --alto-del-veredicto: calc(1.3 * var(--rotulo));
+    --alto-de-linea: calc(var(--fila) * var(--renglones) + 1px * (var(--renglones) - 1));
     display: flex;
     flex: 0 1 auto;
     flex-direction: column;
     gap: 3px;
     min-block-size: 0;
     min-inline-size: 0;
+    /* Todo cabe y no hay nada que desplazar. Es para que el libro lo encoja en vez de partirlo entre dos páginas. */
+    overflow: auto;
+    scrollbar-width: none;
+  }
+
+  /* Con la letra al doble en un teléfono, ocho casillas serían más estrechas que un dedo: van cuatro, en dos pisos. */
+  @container vista (max-width: 227px) {
+    .cache-calle:not([data-estrecha]) {
+      --columnas: min(4, var(--casillas));
+      --renglones: calc(var(--pisos) * max(1, var(--casillas) / 4));
+    }
+
+    .cache-calle:not([data-estrecha]) .cache-titulo[data-regla] i:nth-of-type(n + 5) {
+      display: none;
+    }
   }
 
   /* Sin conjuntos no hay nada que numerar: basta un filo. */
@@ -66,7 +85,7 @@
   /* Miden siempre filas enteras: ninguna se ve a medias. */
   .cache-ventana {
     align-self: start;
-    max-block-size: round(down, 100%, calc(var(--fila) * var(--renglones)));
+    max-block-size: round(down, 100%, var(--alto-de-linea));
   }
 
   .cache-codigo {
@@ -112,7 +131,7 @@
     display: grid;
     gap: 0 var(--e4);
     grid-template: minmax(var(--renglon-de-codigo), 1fr) auto auto / minmax(0, 1fr);
-    min-block-size: calc(24px + var(--renglon-de-codigo) + 2.5 * var(--rotulo));
+    min-block-size: calc(24px + var(--renglon-de-codigo) + var(--alto-del-veredicto));
   }
 
   /* Con sitio, el programa va a la izquierda y el núcleo que lo ejecuta, a la derecha. */
@@ -131,7 +150,7 @@
     align-content: start;
     display: grid;
     font-size: var(--rotulo);
-    line-height: 1.35;
+    line-height: var(--renglon-de-codigo);
   }
 
   .cache-codigo code {
@@ -187,7 +206,7 @@
     justify-content: space-between;
     align-items: center;
     gap: var(--e2);
-    min-block-size: 1.3em;
+    min-block-size: var(--alto-del-veredicto);
     white-space: nowrap;
     color: var(--tinta-secundaria);
     font-size: var(--rotulo);
@@ -198,8 +217,8 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .cache-calle:has(> .cache-camino) .cache-veredicto {
-    min-block-size: 24px;
+  .cache-calle:has(> .cache-camino) {
+    --alto-del-veredicto: 24px;
   }
 
   .cache-sube {
@@ -291,7 +310,7 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     flex: 0 1 auto;
-    min-block-size: calc(var(--titulo) + var(--a-la-vista, 1) * var(--fila));
+    min-block-size: calc(var(--titulo) + var(--a-la-vista, 1) * var(--alto-de-linea));
   }
 
   .cache-nivel {
@@ -305,8 +324,10 @@
   /* Un nivel con plano necesita sitio también para él. */
   .cache-nivel[data-con-plano] {
     grid-template-rows: auto auto minmax(0, 1fr);
-    --alto-de-plano: calc(var(--filas) * 2.75px);
-    min-block-size: calc(var(--titulo) + var(--alto-de-plano) + 4px + var(--a-la-vista) * var(--fila));
+    --alto-de-plano: calc(var(--filas) * clamp(2px, 0.75cqi, 2.75px));
+    min-block-size: calc(
+      var(--titulo) + var(--alto-de-plano) + 4px + var(--a-la-vista) * var(--alto-de-linea)
+    );
   }
 
   .cache-memoria[data-con-nombres] {
@@ -318,15 +339,19 @@
     flex-direction: column;
     flex: 0 1000 auto;
     gap: 4px;
-    min-block-size: calc(var(--titulo) + var(--fila));
+    min-block-size: calc(var(--titulo) + var(--alto-de-linea));
+  }
+
+  .cache-abajo:has([data-forma='mapa']) {
+    --alto-de-linea: 26px;
   }
 
   .cache-abajo:has(.cache-nombres) {
-    min-block-size: calc(2 * var(--titulo) + var(--fila));
+    min-block-size: calc(2 * var(--titulo) + var(--alto-de-linea));
   }
 
   .cache-abajo[data-con-gemela] {
-    min-block-size: calc(var(--titulo) + var(--fila) + 28px);
+    min-block-size: calc(var(--titulo) + var(--alto-de-linea) + 28px);
   }
 
   .cache-titulo {
@@ -418,7 +443,7 @@
     display: grid;
     grid-template-columns: var(--puesto) minmax(0, 1fr);
     box-sizing: border-box;
-    min-block-size: calc(var(--fila) * var(--renglones));
+    min-block-size: var(--alto-de-linea);
     border-block-end: var(--trazo) solid var(--linea);
   }
 
@@ -491,7 +516,11 @@
     font-size: var(--cifra);
   }
 
+  /* Cada una, en la columna de su byte. La que no cabe en un renglón sigue en el de debajo. */
   .cache-casilla {
+    grid-area: calc(round(down, var(--lugar) / var(--columnas), 1) + 1) /
+      calc(mod(var(--lugar), var(--columnas)) + 1) / span round(up, var(--ancho) / var(--columnas), 1) / span
+      min(var(--ancho), var(--columnas));
     display: grid;
     place-content: center;
     min-inline-size: 0;
@@ -566,7 +595,7 @@
     flex: none;
     display: grid;
     align-content: start;
-    block-size: calc(var(--fila) * var(--renglones) + 2px);
+    block-size: calc(var(--alto-de-linea) + 2px);
     padding-inline-start: var(--canto);
     overflow: hidden auto;
     scrollbar-width: none;
@@ -641,9 +670,10 @@
 
   .cache-memoria[data-forma='mapa'] {
     --bloque: 49px;
-    --renglones: 1;
+    --columnas: var(--casillas);
     --puesto: 22px;
     --fila: 26px;
+    --alto-de-linea: 26px;
   }
 
   .cache-memoria[data-forma='mapa'] :is(.cache-ventana, .cache-nombres) {
@@ -666,7 +696,7 @@
 
   .cache-memoria[data-forma='mapa'] [data-bloques='1'] > .cache-bloque,
   .cache-memoria[data-forma='fichas'] .cache-bloque {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bloque, 66px)), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bloque)), 1fr));
   }
 
   .cache-memoria[data-forma='mapa'] .cache-linea {
@@ -719,7 +749,7 @@
       display: grid;
       grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
       column-gap: 0;
-      min-block-size: calc(var(--titulo) + var(--fila));
+      min-block-size: calc(var(--titulo) + var(--alto-de-linea));
       padding-inline-start: var(--canto);
     }
 
@@ -804,24 +834,35 @@
   /* — Un dato por línea: fichas en vez de tiras ————————————————————————————————————————— */
 
   .cache-calle[data-forma='fichas'] {
-    --cifra: min(0.8125rem, 4.4cqi);
+    --cifra: clamp(11px, 4.4cqi, 0.8125rem);
     --puesto: max(20px, min(1.75rem, 8cqi));
   }
 
   .cache-memoria[data-forma='fichas'] {
-    --puesto: 28px;
+    --bloque: max(66px, calc(5.2 * var(--rotulo)));
+    --puesto: max(28px, calc(2.1 * var(--rotulo)));
   }
 
   .cache-calle[data-forma='fichas'] .cache-vias {
     grid-template-columns: repeat(var(--fichas), minmax(0, 1fr));
   }
 
+  /* En un hueco estrecho, un puntero ocupa la mitad del renglón. */
+  @container vista (max-width: 250px) {
+    .cache-calle[data-forma='fichas'] .cache-vias {
+      grid-template-columns: repeat(min(2, var(--fichas)), minmax(0, 1fr));
+    }
+  }
+
   /* — Varias a la vez ————————————————————————————————————————————————————————————— */
+
+  .cache[data-varias] {
+    gap: var(--e1);
+  }
 
   .cache-carrera {
     flex: none;
     display: grid;
-    gap: 2px;
   }
 
   .cache-corredor {
@@ -842,36 +883,135 @@
     white-space: nowrap;
   }
 
+  /* En una página pequeña se ve la caché de uno. Las demás van a su lado, y asoma el borde de la siguiente. */
   .cache-calles {
     display: grid;
-    gap: var(--e4) var(--e3);
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 7rem), 1fr));
-    grid-auto-rows: max-content;
+    flex: 0 1 auto;
+    grid-auto-columns: calc(100% - var(--e4));
+    grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--e2);
+    min-block-size: 0;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+  }
+
+  .cache-calle[data-estrecha] {
+    --puesto: 22px;
+    gap: 2px;
+    container-type: inline-size;
+  }
+
+  .cache-calle[data-estrecha] > .cache-arriba {
+    flex: none;
+    grid-template: auto auto auto / minmax(0, 1fr);
     min-block-size: 0;
   }
 
-  .cache-calles > .cache-calle {
-    container-type: inline-size;
-    min-block-size: max-content;
-  }
-
-  /* En una calle estrecha la L2 va de dos en dos, y la memoria también. */
-  .cache-calle[data-estrecha] .cache-nivel:not([data-nivel='1']) .cache-vias {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cache-calle[data-estrecha] .cache-memoria [data-bloques='1'] > .cache-bloque {
-    column-gap: 4px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .cache-calle[data-estrecha] :is(.cache-ventana, .cache-codigo) {
-    overflow: visible;
-  }
-
   .cache-calle[data-estrecha] .cache-codigo {
-    block-size: var(--renglon-de-codigo);
-    overflow: hidden auto;
+    grid-row: auto;
+  }
+
+  .cache-calle[data-estrecha] .cache-nivel {
+    --a-la-vista: 1;
+  }
+
+  .cache-calle[data-estrecha] .cache-codigo code {
+    padding-inline-start: 0.25em;
+  }
+
+  /* Los huecos, de dos en dos, y los de la L2 y las líneas de la memoria, de cuatro en cuatro. */
+  .cache-calle[data-estrecha] .cache-vias {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cache-calle[data-estrecha] .cache-nivel:not([data-nivel='1']) .cache-vias {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @container (min-width: 13rem) {
+    .cache-calle[data-estrecha] .cache-direccion {
+      grid-template-columns: auto repeat(var(--partes), minmax(max-content, 1fr));
+    }
+
+    .cache-calle[data-estrecha] .cache-hexadecimal {
+      grid-column: auto;
+      display: grid;
+      align-content: center;
+    }
+  }
+
+  /* En una calle que no llega a un tercio de página, todo lo que iba en un renglón va en dos. */
+  @container (max-width: 12.99rem) {
+    .cache-calle[data-estrecha] :is(.cache-nucleo, .cache-veredicto) {
+      display: grid;
+      gap: 0;
+      justify-items: start;
+      grid-template-rows: repeat(2, calc(1.2 * var(--rotulo)));
+      font-size: var(--rotulo);
+    }
+
+    .cache-calle[data-estrecha] .cache-memoria > .cache-titulo {
+      display: grid;
+      gap: 0;
+      grid-template-rows: repeat(2, calc(1.2 * var(--rotulo)));
+    }
+
+    .cache-calle[data-estrecha] .cache-nivel {
+      --a-la-vista: 2;
+    }
+
+    .cache-calle[data-estrecha] .cache-nivel[data-nivel='1'] .cache-vias {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cache-calle[data-estrecha] .cache-nivel:not([data-nivel='1']) .cache-vias {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cache-calle[data-estrecha] .cache-memoria [data-bloques='1'] > .cache-bloque {
+      column-gap: 4px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* En la página de un portátil hay más ancho que alto: el programa a la izquierda, y a la derecha las cachés. */
+  @container vista (min-width: 27rem) {
+    .cache-calle[data-estrecha] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 3px var(--e4);
+      align-content: start;
+    }
+
+    .cache-calle[data-estrecha] > .cache-arriba {
+      grid-area: 1 / 1 / span 2;
+    }
+
+    .cache-calle[data-estrecha] > .cache-direccion {
+      grid-area: 3 / 1;
+      align-content: start;
+    }
+
+    .cache-calle[data-estrecha] > :is(.cache-nivel, .cache-abajo) {
+      grid-column: 2;
+    }
+  }
+
+  /* Y si la página es ancha y alta, las cuatro a la vez. */
+  @media (height >= 52rem) {
+    @container vista (min-width: 29rem) {
+      .cache-calles {
+        grid-auto-columns: minmax(0, 1fr);
+        column-gap: var(--e3);
+        overflow: visible;
+      }
+
+      .cache-calle[data-estrecha] {
+        display: flex;
+      }
+    }
   }
 
   /* — En papel no hay ventanas: se imprime entero ————————————————————————————————————————————— */
@@ -880,6 +1020,108 @@
   .cache[data-medio='papel'] :is(.cache-calle, .cache-ventana, .cache-codigo, .cache-calles) {
     max-block-size: none;
     overflow: visible;
+  }
+
+  .cache[data-medio='papel'] .cache-numero > b {
+    position: static;
+  }
+
+  /* — Dos historias en un portátil ————————————————————————————————————————————————— */
+
+  /* Cada una tiene unos 215 px de ancho. Se toca con el ratón, y las ocho casillas caben en un piso. */
+  @media (width >= 64rem) {
+    @container vista (max-width: 227px) {
+      .cache-calle:not([data-estrecha]) {
+        --canto: 14px;
+        --columnas: var(--casillas);
+        --puesto: 18px;
+        --renglones: var(--pisos);
+      }
+
+      .cache-calle:not([data-estrecha]) .cache-titulo[data-regla] i:nth-of-type(n + 5) {
+        display: block;
+      }
+    }
+  }
+
+  /* — Páginas bajas: un portátil con la ventana del navegador puesta, un teléfono pequeño, la letra al doble ————————— */
+
+  /* Se quedan el programa, el núcleo y las líneas. El plano y la dirección en hexadecimal los cuenta la nota de su pieza. */
+  @media screen and (height < 45rem) {
+    .cache {
+      gap: 4px;
+    }
+
+    .cache-calle,
+    .cache-abajo {
+      gap: 2px;
+    }
+
+    .cache-nivel {
+      --a-la-vista: 1;
+    }
+
+    .cache-nivel[data-con-plano] {
+      min-block-size: calc(var(--titulo) + var(--alto-de-linea));
+    }
+
+    .cache-plano {
+      display: none;
+    }
+
+    @container vista (max-width: 17rem) {
+      .cache-hexadecimal {
+        display: none;
+      }
+    }
+
+    /* Con otra historia al lado, con dos niveles o con cuatro programas tampoco caben los bits. */
+    :is(.banco__historias[data-dos], .cache-calle:has(.cache-nivel ~ .cache-nivel)) .cache-parte {
+      box-sizing: border-box;
+      min-block-size: 24px;
+    }
+
+    :is(.banco__historias[data-dos], .cache-calle:has(.cache-nivel ~ .cache-nivel)) .cache-parte i {
+      display: none;
+    }
+
+    /* Con cuatro programas, el nombre de cada caché va a la izquierda de sus líneas y no encima. */
+    .cache .cache-calle[data-estrecha] :is(.cache-nivel, .cache-abajo, .cache-memoria) {
+      min-block-size: var(--alto-de-linea);
+    }
+
+    .cache .cache-calle[data-estrecha] :is(.cache-nivel, .cache-memoria) {
+      grid-template: minmax(0, 1fr) / 1.75rem minmax(0, 1fr);
+    }
+
+    .cache .cache-calle[data-estrecha] .cache-memoria {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+
+    .cache .cache-calle[data-estrecha] .cache-titulo {
+      display: grid;
+      align-content: center;
+      grid-template-rows: none;
+    }
+
+    .cache .cache-calle[data-estrecha] .cache-titulo > :not(b) {
+      display: none;
+    }
+  }
+
+  /* En el teléfono más pequeño, ni un píxel entre fila y fila. */
+  @media screen and (height < 36rem) {
+    .cache-calle,
+    .cache-abajo {
+      gap: 0;
+    }
+  }
+
+  /* Con la letra al doble, el rótulo de una historia ocupa dos renglones de la página. */
+  @media (width < 14rem) {
+    .banco__historias[data-dos] .cache {
+      max-block-size: calc(var(--alto-de-dibujo) - 1.5rem);
+    }
   }
 
   /* — Al tocar un trozo de la dirección se enciende lo que elige ———————————————————————————————— */

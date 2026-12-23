@@ -4,7 +4,7 @@
  * compara, el conjunto en el que se busca y el byte por el que se empieza.
  */
 import { useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, PropsWithChildren } from 'react';
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { mesaDeCache } from '#dominio/laboratorios/lab02/cache/mesa.ts';
 import { conjuntosDe } from '#dominio/laboratorios/lab02/comun/cache.ts';
@@ -20,6 +20,7 @@ import {
   FICHAS_POR_RENGLON,
   callesDe,
   claveDe,
+  codigoALaVista,
   colmoDe,
   columnaPedida,
   datoPedido,
@@ -102,12 +103,13 @@ function useALaVista(clave: string) {
 
 // — El programa y el núcleo ———————————————————————————————————————————————————————————————————————
 
-function Programa({ calle: { prefijo, carril, preparado }, pieza }: Omit<DeCalle, 'regla'>) {
+function Programa({ calle, medio, pieza }: Omit<DeCalle, 'regla'> & Pick<Props, 'medio'>) {
+  const { prefijo, carril, preparado } = calle;
   const actual = carril.empezados === 0 ? -1 : (preparado.pasos[carril.empezados - 1]?.linea ?? -1);
   const ventana = useALaVista(String(actual));
   return (
     <div className="cache-codigo banco__desliza" ref={ventana} {...pieza(`${prefijo}programa`)}>
-      {preparado.codigo.map(({ texto }, linea) => (
+      {codigoALaVista(calle, medio === 'papel').map(({ linea, texto }) => (
         <code
           key={linea}
           data-ahora={puesto(linea === actual)}
@@ -154,13 +156,13 @@ function Accesos({ calle }: { readonly calle: Calle }) {
 }
 
 function Nucleo({ calle, pieza }: Omit<DeCalle, 'regla'>) {
-  const { prefijo, carril, preparado, estrecha } = calle;
+  const { prefijo, carril, configurado, preparado, estrecha } = calle;
   const sube = datoPedido(calle);
   const guarda =
     preparado.resultado === 'suma'
       ? numeroEscrito(carril.suma)
       : preparado.resultado === 'p'
-        ? hexadecimal(carril.guardado, cifrasDe(calle.configurado))
+        ? hexadecimal(carril.guardado, cifrasDe(configurado))
         : numeroEscrito(carril.guardado);
   const veredicto = veredictoDe(calle);
   return (
@@ -172,7 +174,7 @@ function Nucleo({ calle, pieza }: Omit<DeCalle, 'regla'>) {
         <span className="cache-ciclos">{contar(carril.ciclos, 'ciclo')}</span>
       </div>
       <div className="cache-veredicto">
-        {!estrecha && <Accesos calle={calle} />}
+        {estrecha ? <b>{configurado.nombre}</b> : <Accesos calle={calle} />}
         <span data-falla={puesto(veredicto?.includes('fallo') === true)}>{veredicto}</span>
         {sube !== null && (
           <span className="cache-sube" {...pieza(`${prefijo}dato-pedido`)}>
@@ -236,12 +238,11 @@ function Direccion({ calle, pieza }: Omit<DeCalle, 'regla'>) {
 /** Las casillas de una línea, cada una en la columna de su byte. En pequeño no se leen: solo se ve cuánto valen. */
 function Casillas({
   calle,
-  regla,
   casillas,
   de,
   pequenas = false,
   pieza,
-}: DeCalle & {
+}: Omit<DeCalle, 'regla'> & {
   readonly casillas: readonly Casilla[];
   /** La línea a la que pertenecen, si sus datos se tocan uno a uno. */
   readonly de: IdPieza | null;
@@ -259,8 +260,8 @@ function Casillas({
           data-nueva={puesto(nuevo)}
           data-valor={puesto(!pequenas && de !== null)}
           style={medidas({
-            gridColumn: `${(lugar % regla.columnas) + 1} / span ${ancho}`,
-            gridRow: Math.floor(lugar / regla.columnas) + 1,
+            '--lugar': lugar,
+            '--ancho': ancho,
             '--colmo': pequenas ? colmoDe(calle, valor) : 0,
           })}
           {...(de === null ? {} : pieza(`${de}/dato-${dato}`))}
@@ -396,7 +397,7 @@ function Nivel({ nivel, ...calle }: DeCalle & { readonly nivel: NivelDibujado })
         ) : (
           <span>
             {contesta !== null && nivel.nivel > 0 && `${contesta} · `}
-            {numeroEscrito(dentro)} de {contar(caben, 'línea')}
+            {numeroEscrito(dentro)} de {calle.calle.estrecha ? numeroEscrito(caben) : contar(caben, 'línea')}
           </span>
         )}
       </p>
@@ -546,19 +547,21 @@ function CalleDibujada({
   relevo,
   conCamino,
   conGemela,
+  medio,
   pieza,
-}: Repartir & {
-  readonly calle: Calle;
-  readonly relevo: string | null;
-  readonly conCamino: boolean;
-  readonly conGemela: boolean;
-}) {
+}: Repartir &
+  Pick<Props, 'medio'> & {
+    readonly calle: Calle;
+    readonly relevo: string | null;
+    readonly conCamino: boolean;
+    readonly conGemela: boolean;
+  }) {
   const regla = reglaDe(calle);
   const [primero, ...demas] = nivelesDe(calle);
   const comun = { calle, regla, pieza };
   const anchos: Medidas = {
-    '--columnas': regla.columnas,
-    '--renglones': regla.renglones,
+    '--casillas': regla.columnas,
+    '--pisos': regla.renglones,
     '--niveles': demas.length + 1,
   };
   return (
@@ -571,7 +574,7 @@ function CalleDibujada({
       style={anchos}
     >
       <div className="cache-arriba">
-        <Programa calle={calle} pieza={pieza} />
+        <Programa calle={calle} medio={medio} pieza={pieza} />
         <Nucleo calle={calle} pieza={pieza} />
       </div>
       <Direccion calle={calle} pieza={pieza} />
@@ -616,6 +619,36 @@ function Carrera({ calles, pieza }: Repartir & { readonly calles: readonly Calle
   );
 }
 
+/**
+ * Las cachés de todos los programas. Si caben, una al lado de otra. En una página pequeña se ve una y las demás se
+ * pasan de lado, y al tocar a quien corre arriba se pasa a la suya.
+ */
+function Calles({ cuantas, pieza, children }: Repartir & PropsWithChildren<{ readonly cuantas: number }>) {
+  const ventana = useRef<HTMLDivElement>(null);
+  const elegida = Array.from({ length: cuantas }, (_, indice) => pieza(`carril-${indice + 1}`)).findIndex(
+    (una) => una['data-elegida'] !== undefined,
+  );
+  useEfectoDeDibujo(() => {
+    const caja = ventana.current;
+    const suya = caja?.children.item(elegida) ?? null;
+    if (caja === null || suya === null) return;
+    caja.scrollLeft += suya.getBoundingClientRect().left - caja.getBoundingClientRect().left;
+  }, [elegida]);
+  return (
+    <div className="cache-calles banco__desliza" ref={ventana}>
+      {children}
+    </div>
+  );
+}
+
+/** Los renglones del programa que no caben en una calle estrecha se leen al tocar el programa. */
+const guardadaEn = (id: IdPieza, estado: Props['estado']): IdPieza | null => {
+  const [, programa, renglon] = /^(carril-\d+\/programa)\/linea-(\d+)$/u.exec(id) ?? [];
+  const calle = callesDe(estado, null).find(({ prefijo }) => `${prefijo}programa` === programa);
+  if (programa === undefined || calle === undefined) return null;
+  return codigoALaVista(calle, false).some(({ linea }) => linea + 1 === Number(renglon)) ? null : programa;
+};
+
 /** La usa también `ins-simulador-de-cache`, que lleva el mismo motor con otras cachés. */
 export function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
   const calles = callesDe(estado, anterior);
@@ -627,6 +660,7 @@ export function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
       relevo={relevoDe(calle, sucesos, indice)}
       conCamino={ritmo === 'movimiento'}
       conGemela={gemela}
+      medio={medio}
       pieza={pieza}
     />
   ));
@@ -640,9 +674,11 @@ export function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
   return (
     <div className="cache" data-varias="" data-medio={medio}>
       <Carrera calles={calles} pieza={pieza} />
-      <div className="cache-calles">{dibujadas}</div>
+      <Calles pieza={pieza} cuantas={calles.length}>
+        {dibujadas}
+      </Calles>
     </div>
   );
 }
 
-export default registrarVista(mesaDeCache, { Vista, viajes, ajustes, acciones });
+export default registrarVista(mesaDeCache, { Vista, viajes, ajustes, acciones, guardadaEn });

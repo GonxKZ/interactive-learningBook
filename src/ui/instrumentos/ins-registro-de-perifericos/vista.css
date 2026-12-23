@@ -6,6 +6,8 @@
   .registro {
     /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
     --llega: clamp(0, (var(--paso) - var(--este-paso) + 0.1) * 10, 1);
+    /* Lo que no cabe en la página se recorre por dentro. */
+    max-block-size: var(--alto-de-dibujo);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;

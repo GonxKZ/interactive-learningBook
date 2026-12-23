@@ -281,7 +281,7 @@ function Fuera({ estado, configuracion, pieza }: Trozo & Pick<Props, 'configurac
 function Vista({ estado, anterior, paso, configuracion, medio, pieza }: Props) {
   const medidas: Medidas = { '--este-paso': paso };
   return (
-    <div className="registro" style={medidas}>
+    <div className="registro banco__desliza" style={medidas}>
       <Programa estado={estado} anterior={anterior} pieza={pieza} />
       <Procesador estado={estado} pieza={pieza} />
       <Bus estado={estado} medio={medio} pieza={pieza} />

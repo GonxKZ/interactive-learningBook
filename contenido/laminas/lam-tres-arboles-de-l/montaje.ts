@@ -232,8 +232,8 @@ const hilosDelArray: readonly Solido[] = NODOS.flatMap(({ izquierda }, cual): re
   ];
 });
 
-/** La tabla de los signos está detrás, y los tres la señalan. */
-const EN_LA_TABLA: V3 = [CENTROS.objetos - 6.2, BASE, -ESCALON];
+/** La tabla de los signos está detrás y a un lado, donde no la tapa ningún montón, y los tres la señalan. */
+const EN_LA_TABLA: V3 = [CENTROS.objetos - 7.9, BASE, -ESCALON - 0.6];
 const LA_TABLA: readonly Solido[] = [
   {
     id: 'tabla-de-binaria',

@@ -6,10 +6,10 @@ import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 const unaRonda: Configuracion = {
   lineas: 16,
   secreto: 11,
-  acierto: 200,
-  fallo: 880,
+  acierto: 280,
+  fallo: 1080,
   ruido: 0,
-  umbral: 540,
+  umbral: 680,
   ajenas: [],
   vaciar: true,
   rondas: 1,

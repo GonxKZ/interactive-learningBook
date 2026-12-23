@@ -19,7 +19,7 @@ El programa cronometra una lectura de cada casilla, y repite todo mil una veces.
 
 <Salida ejemplo="especulacion-y-spectre/la-casilla-tocada" paso="ejecutar" />
 
-La 11 tarda más de cuatro veces menos que las otras quince. La habían llamado con un 11.
+La 11 se lee más de tres veces más deprisa que las otras quince. La habían llamado con un 11.
 
   </Respuesta>
 </Predice>
@@ -32,7 +32,7 @@ Hasta aquí es una curiosidad. En el capítulo anterior, el procesador ejecutaba
 
 <Desarrolla tema="enero-de-2018" />
 
-En los primeros días de enero de 2018 se publicaron dos ataques con nombre propio, <Hito id="ms-2018-meltdown-spectre">Meltdown y Spectre</Hito>. Con el primero, un programa cualquiera leía la memoria del sistema operativo. Con el segundo, conseguía que otro programa le dejara ver la suya.
+En los primeros días de enero de 2018 se publicaron dos ataques con nombre propio, <Hito id="ms-2018-meltdown-spectre">Meltdown y Spectre</Hito>. Con el primero, un programa cualquiera leía la memoria del <T id="sistema-operativo" adelanto="el programa que manda sobre la máquina y reparte el procesador y la memoria entre los demás">sistema operativo</T>. Con el segundo, conseguía que otro programa le dejara ver la suya.
 
 Hasta entonces, un ataque así solía empezar por un fallo de programación. Un array se escribe más allá de su final, un bloque de memoria se usa después de liberarlo, y por ahí se entra. Se corrige el fallo y se acabó. Estos dos no necesitaban ninguno. Los autores de Spectre escriben que sus técnicas no requieren ningún defecto en los programas atacados, y que permiten leer memoria privada de otros procesos <F id="kocher-2019-spectre" en="§VIII, pág. 13" />.
 
@@ -44,7 +44,7 @@ Este capítulo explica cómo funcionan y cómo nos defendemos de ellos. Los prog
 
 <Desarrolla tema="lo-que-se-deshace" />
 
-En <C id="fuera-de-orden" a="ejecutar-lo-predicho">Ejecutar fuera de orden</C> quedó una frase sin explicar del todo. Cuando un salto se predice mal, el núcleo descarta lo que había detrás, y el programa no puede saber que esas instrucciones existieron. A eso, ejecutar un trabajo antes de saber si hará falta y tirarlo si no, se le llama <Define id="ejecucion-especulativa">ejecución especulativa</Define> (*speculative execution*) <F id="agner-fog-2026-microarchitecture" en="§3, pág. 14" />.
+En <C id="fuera-de-orden" a="seguir-por-un-camino-que-quizá-no-era">Ejecutar fuera de orden</C> quedó una frase sin explicar del todo. Cuando un salto se predice mal, el núcleo descarta lo que había detrás, y el programa no puede saber que esas instrucciones existieron. A eso, ejecutar un trabajo antes de saber si hará falta y tirarlo si no, se le llama <Define id="ejecucion-especulativa">ejecución especulativa</Define> (*speculative execution*) <F id="agner-fog-2026-microarchitecture" en="§3, pág. 14" />.
 
 Hay que mirar con cuidado qué se tira:
 
@@ -88,7 +88,7 @@ Para medir la huella hacen falta dos cosas, borrar la caché y un reloj muy fino
 
 <Codigo ejemplo="especulacion-y-spectre/en-la-cache-o-fuera" archivo="huella.c" region="reloj" />
 
-Los nombres que empiezan por `_mm_` y por `__` son **funciones intrínsecas**. Parecen funciones, y el compilador pone en su lugar una instrucción concreta. `volatile` obliga a que la lectura se haga de verdad, aunque nadie use el valor. Y `(void)*p` lee el byte y lo tira.
+Los nombres que empiezan por `_mm_` y por `__` son <T id="funcion-intrinseca" adelanto="se escribe como una función, y el compilador pone en su lugar una instrucción concreta">funciones intrínsecas</T>. Parecen funciones, y el compilador pone en su lugar una instrucción concreta. `volatile` obliga a que la lectura se haga de verdad, aunque nadie use el valor. Y `(void)*p` lee el byte y lo tira.
 
 Lo más delicado son las barreras. Ya sabes que el núcleo adelanta instrucciones, y un cronómetro que se pone en marcha antes o después de lo que debería no sirve de nada. `mfence` espera a que terminen los accesos anteriores. `rdtscp` espera a que se hayan ejecutado las instrucciones de delante y sus lecturas tengan el dato <F id="intel-2026-sdm-vol3a" en="§2.8.9" />, así que la segunda no se lee hasta que el byte ha llegado. De lo que viene detrás no dice nada, y la lectura podría salir antes que el reloj. Para impedirlo, la primera lleva pegado un `lfence`. Detrás de un `lfence` no empieza nada hasta que ha terminado todo lo de delante <F id="intel-2025-sdm-vol2a" en="entrada «LFENCE»" />. Es el manual de Intel, y en los procesadores de AMD hay un matiz que verás al hablar de las defensas.
 
@@ -100,7 +100,7 @@ El programa mide primero un byte recién leído y luego el mismo byte recién ex
 
 Los dos intervalos no se tocan. Con una sola medida, casi siempre se acierta.
 
-Las cifras son ciclos del contador, que en este ordenador sube <Epi c="observacion">casi cuatro veces por nanosegundo</Epi>, vaya como vaya el núcleo. Mil ciclos suyos son unos 250 ns. Hoy el portátil está en el modo de bajo consumo y el núcleo va despacio. Otro día, con el reloj a 4 GHz, la misma medida dio 120 y 480. Lo que no cambia es que hay una lectura rápida y una lenta, y sitio de sobra entre las dos para poner una raya.
+Las cifras son ciclos del contador, que en este ordenador sube <Epi c="observacion">casi cuatro veces por nanosegundo</Epi>, vaya como vaya el núcleo. Mil ciclos suyos son unos 250 ns. Al medir, el portátil estaba en modo de ahorro y el núcleo iba a 1,4 GHz. Con otra velocidad saldrán otros números. Lo que hace falta es que haya una lectura rápida y una lenta, y sitio de sobra entre las dos para poner una raya.
 
 Con esto está completa la técnica que se usó al principio del capítulo. Se llama **Flush+Reload**, vaciar y volver a leer, y tiene tres pasos <F id="kocher-2019-spectre" en="§II.E, págs. 4 y 5" />. Se echa de la caché una línea que se comparte con la víctima. Se deja que la víctima trabaje. Se cronometra una lectura de la línea. Si es rápida, la víctima la ha tocado.
 
@@ -147,7 +147,7 @@ Hacen falta varias coincidencias. La función tiene que existir en la víctima, 
 
 <Desarrolla tema="spectre-variante-2" />
 
-La variante 1 aprovecha un salto que solo tiene dos salidas. Otros tienen muchas. Una llamada a través de un puntero a función, o a un método que se decide al ejecutar, salta a la dirección que haya en un registro. Es un **salto indirecto**, y para esos el predictor guarda la última dirección a la que fueron, en una tabla llamada BTB (*branch target buffer*).
+La variante 1 aprovecha un salto que solo tiene dos salidas. Otros tienen muchas. Una llamada a través de un <T id="puntero-a-funcion" adelanto="una variable que guarda la dirección de una función, para llamarla sin saber cuál es">puntero a función</T>, o a un método que se decide al ejecutar, salta a la dirección que haya en un registro. Es un **salto indirecto**, y para esos el predictor guarda la última dirección a la que fueron, en una tabla llamada BTB (*branch target buffer*).
 
 La tabla es del núcleo, y la usan por turnos todos los programas que pasan por él. Para ahorrar sitio no apunta la dirección completa del salto, solo una parte. Dos saltos de dos programas distintos pueden caer en la misma entrada.
 
@@ -167,7 +167,7 @@ Una comprobación de límites es justo lo que se salta la variante 1. El artícu
 
 ¿Cómo se cronometra una casilla desde JavaScript? Nuestro programa usa `clflush` y `rdtscp`, y ninguna de las dos se puede escribir ahí. No bastó con eso. Una línea también se va de la caché cuando otras ocupan su sitio, y dos hilos que compartan memoria hacen un reloj, uno contando sin parar y otro mirando por qué número va. Los autores se arreglaron con esas dos cosas.
 
-La respuesta de los navegadores fue quitar por un tiempo la memoria compartida, `SharedArrayBuffer`, y redondear más la hora <F id="kocher-2019-spectre" en="§VII.D, pág. 13" />. Con un reloj peor se tarda más, y se llega igual. Nuestro tablero necesitó mil una rondas con uno bueno. Con uno malo harían falta más. La solución de fondo fue otra. Chrome ejecuta cada sitio web en su propio proceso, de manera que en la memoria que se pueda llegar a leer no haya nada de nadie más <F id="kocher-2019-spectre" en="§VII.B, pág. 12" />.
+La respuesta de los navegadores fue quitar por un tiempo la memoria compartida, `SharedArrayBuffer`, y redondear más la hora <F id="kocher-2019-spectre" en="§VII.D, pág. 13" />. Con un reloj peor se tarda más, y se llega igual. Nuestro programa hizo mil una rondas con uno bueno, y no se equivocó en ninguna. Con uno malo hacen falta muchas para estar seguro. La solución de fondo fue otra. Chrome ejecuta cada sitio web en su propio proceso, de manera que en la memoria que se pueda llegar a leer no haya nada de nadie más <F id="kocher-2019-spectre" en="§VII.B, pág. 12" />.
 
 ## Leer antes de que digan que no
 
@@ -204,7 +204,9 @@ Spectre y Meltdown se confunden mucho, porque salieron el mismo día y comparten
 
 Un ataque de estos es una cadena. Hay que conseguir que el núcleo se adelante, que lea el secreto, que ese valor cambie la caché y que alguien pueda medir el cambio. Las defensas cortan por un eslabón o por otro, y todas quitan algo que estaba ahí para ir deprisa.
 
-**Tablas de páginas separadas.** Contra Meltdown, la solución fue sacar del mapa de los programas casi todas las páginas del sistema operativo. Si no hay dirección que leer, no hay carrera que ganar. Se quedan unas pocas, las que hacen falta para entrar en el sistema y salir de él. No guardan claves, aunque pueden delatar en qué direcciones está lo demás <F id="lipp-2018-meltdown" en="§7.2, pág. 14" />. La técnica se había propuesto en 2017 con el nombre de KAISER, para otro ataque más leve, y Linux la adoptó como KPTI. A partir de entonces, en cada llamada al sistema hay que cambiar de mapa al entrar y al salir. Los autores de KAISER midieron un coste medio del 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen, pág. 1" />, y en LWN, la revista que sigue de cerca el desarrollo de Linux, se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Depende de cuántas veces por segundo entre el programa en el sistema. Un procesador sin el fallo no lo paga. <Epi c="implementacion">Linux mira al arrancar si el procesador es de los afectados, y si no lo es, deja el mapa como estaba.</Epi> No lo son los de AMD, ni los de Intel que salieron con el fallo corregido y lo anuncian con un bit.
+{/* sin enlazar: como si, memoria compartida, Tablas de páginas */}
+
+**Tablas de páginas separadas.** Contra Meltdown, la solución fue sacar del mapa de los programas casi todas las páginas del sistema operativo. Si no hay dirección que leer, no hay carrera que ganar. Se quedan unas pocas, las que hacen falta para entrar en el sistema y salir de él. No guardan claves, aunque pueden delatar en qué direcciones está lo demás <F id="lipp-2018-meltdown" en="§7.2, pág. 14" />. La técnica se había propuesto en 2017 con el nombre de KAISER, para otro ataque más leve, y Linux la adoptó como KPTI. A partir de entonces, en cada <T id="llamada-al-sistema" adelanto="la manera de pedirle algo al sistema operativo, como leer un archivo">llamada al sistema</T> hay que cambiar de mapa al entrar y al salir. Los autores de KAISER midieron un coste medio del 0,28 % <F id="03-paper-2017-gruss-kaiser-2017" en="resumen, pág. 1" />, y en LWN, la revista que sigue de cerca el desarrollo de Linux, se hablaba de un 5 % <F id="03-guia_curso-2017-lwn-pti" en="20 de diciembre de 2017" />. Depende de cuántas veces por segundo entre el programa en el sistema. Un procesador sin el fallo no lo paga. <Epi c="implementacion">Linux mira al arrancar si el procesador es de los afectados, y si no lo es, deja el mapa como estaba.</Epi> No lo son los de AMD, ni los de Intel que salieron con el fallo corregido y lo anuncian con un bit.
 
 **Barreras.** Contra la variante 1 se puede poner un `lfence` detrás de la comprobación. Intel y AMD lo recomiendan <F id="kocher-2019-spectre" en="§VII.A, pág. 12" />. Nada de lo que hay detrás empieza hasta que lo de delante ha terminado, así que cuando se hace la lectura ya se sabe si el índice era bueno. Eso es lo que promete Intel. <Epi c="implementacion">En muchos procesadores de AMD, `lfence` solo frena si el sistema operativo ha encendido un bit, y Linux lo enciende al arrancar.</Epi> <Epi c="observacion">El de este ordenador no lo necesita. Si se le pregunta con la instrucción `cpuid`, contesta que frena siempre.</Epi>
 
@@ -231,7 +233,7 @@ Este programa hace mil lecturas con índices al azar, todos buenos, y mide cuán
 
 <Salida ejemplo="especulacion-y-spectre/lo-que-cuesta-la-barrera" paso="ejecutar" />
 
-`lfence` hace poco por sí misma. Lo caro es lo que impide. Sin ella, el núcleo tenía en marcha decenas de vueltas del bucle a la vez. Con ella, cada lectura espera a que se vacíe todo lo anterior, y se pierde lo que se ganó en los tres capítulos anteriores. La máscara añade menos de dos ciclos. Son tres instrucciones más en cada vuelta, y no paran a nadie.
+`lfence` hace poco por sí misma. Lo caro es lo que impide. Sin ella, el núcleo tenía en marcha decenas de vueltas del bucle a la vez. Con ella, cada lectura espera a que se vacíe todo lo anterior, y se pierde lo que se ganó en los tres capítulos anteriores. La máscara añade unos dos ciclos. Son tres instrucciones más en cada vuelta, y no paran a nadie.
 
   </Respuesta>
 </Predice>
@@ -392,7 +394,7 @@ El contador de este ordenador no sube de uno en uno. Mira de cuánto en cuánto 
 
 <Salida ejemplo="especulacion-y-spectre/cuatro-distancias" paso="ejecutar" />
 
-Con una sola lectura, las dos primeras filas no se distinguen. Las medidas de este contador van de 40 en 40, y la diferencia entre la primera caché y la segunda es menor.
+Con una sola lectura, las dos primeras filas se llevan 40, y las medidas de este contador van de 40 en 40. La diferencia de verdad entre la primera caché y la segunda es menor, y hay veces en que salen iguales.
 
 En la otra columna se leen dieciséis líneas en cadena, cada una con la dirección de la siguiente, para que el núcleo no pueda pedirlas a la vez. Las diferencias se suman dieciséis veces y aparecen los cuatro escalones. La primera fila es la primera caché. Tras leer 256 KiB, que ya no caben en ella, las líneas salen de la segunda. Tras leer 2 MiB tampoco caben en la segunda, y hay que ir a la tercera, que la comparten todos los núcleos, y a veces a la memoria. `clflush` las echa de todas, y la última fila es la memoria principal. En <C id="jerarquia-de-caches">Cachés de verdad</C> se miden una por una.
 
@@ -438,4 +440,4 @@ También se puede mover la clave a otro proceso. Es la solución más cara de es
 
 ## Una memoria que se acuerda
 
-En todo el capítulo hemos usado la caché como si fuera una luz que se enciende al leer. Hemos dicho que guarda líneas, que hay varias, que se llenan y que lo que no cabe se va, y no hemos explicado nada de eso. Una lectura que encuentra su dato allí tarda más de cuatro veces menos que una que no. Merece más que un cronómetro. Por qué hace falta y cómo decide qué guarda es el asunto de <C id="cache">El muro de memoria</C>.
+En todo el capítulo hemos usado la caché como si fuera una luz que se enciende al leer. Hemos dicho que guarda líneas, que hay varias, que se llenan y que lo que no cabe se va, y no hemos explicado nada de eso. Una lectura que encuentra su dato allí tarda más de tres veces menos que una que no. Merece más que un cronómetro. Por qué hace falta y cómo decide qué guarda es el asunto de <C id="cache">El muro de memoria</C>.

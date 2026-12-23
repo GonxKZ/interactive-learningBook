@@ -761,16 +761,25 @@
 
   /* — Al pie, lo que no puede fallar —————————————————————————————————————— */
 
+  /*
+   * En bloque y sin atar unas a otras: si todas tuvieran que ir juntas, saltarían de página y dejarían la anterior casi en
+   * blanco. Cada una sí va entera.
+   */
   .banco__invariantes {
-    display: grid;
-    break-inside: avoid;
-    gap: var(--e1);
     align-content: end;
     padding-block-start: var(--e2);
     color: var(--tinta-secundaria);
     font-size: 0.9em;
     /* El filete corto de las notas al pie. */
     background: linear-gradient(var(--linea-firme) 0 0) 0 0 / 5rem 1px no-repeat;
+  }
+
+  .banco__invariantes > li {
+    break-inside: avoid;
+  }
+
+  .banco__invariantes > li + li {
+    margin-block-start: var(--e1);
   }
 
   .banco__sello::after {

@@ -116,19 +116,23 @@ test('tocarla cuenta de dónde viene, y su camino se dibuja en la hoja', async (
   await expect(caja.locator('.caja-papel__caminos [data-de="C"]')).toHaveCount(3);
 });
 
-test('en la nota, cada número está en el renglón de su rótulo', async ({ page }) => {
-  const caja = await abrir(page, 'la-caja');
-  const nota = caja.locator('.caja-papel__nota');
-  for (const [rotulo, id] of [
-    ['x', 'particula-a/x'],
-    ['v', 'particula-d/v'],
-  ] as const) {
-    const suyo = await centro(nota.locator('> i', { hasText: rotulo }));
-    const numero = await centro(pieza(caja, id));
-    expect(Math.abs(suyo.y - numero.y)).toBeLessThan(6);
-    expect(suyo.x).toBeLessThan(numero.x);
-  }
-});
+/** En la página de un teléfono los números van en renglones, y en media página de un libro abierto, en columnas. */
+for (const [ancho, eje] of [
+  [390, 'y'],
+  [1024, 'x'],
+] as const)
+  test(`a ${ancho} píxeles, en la nota, cada número está en línea con su rótulo`, async ({ page }) => {
+    const caja = await abrir(page, 'la-caja', ancho);
+    const nota = caja.locator('.caja-papel__nota');
+    for (const [rotulo, id] of [
+      ['x', 'particula-a/x'],
+      ['v', 'particula-d/v'],
+    ] as const) {
+      const suyo = await centro(nota.locator('> i', { hasText: rotulo }));
+      const numero = await centro(pieza(caja, id));
+      expect(Math.abs(suyo[eje] - numero[eje])).toBeLessThan(eje === 'y' ? 6 : 16);
+    }
+  });
 
 test('en un teléfono, el último instante no toca a la primera partícula', async ({ page }) => {
   const caja = await abrir(page, 'la-caja', 320);

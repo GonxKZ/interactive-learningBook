@@ -1,0 +1,49 @@
+{
+  "id": "asincronia/espera",
+  "huella": "30f0d8e031267b92a95cfc1b886e5af15323af4126dca45df7dc124d9fc2ff55",
+  "huellas": {
+    "manifiesto": "53da96fa2bb4d1677e9c27c8e69e947e125e0080102966f1fa024df17c2b4691",
+    "archivos": [
+      {
+        "nombre": "tareas.py",
+        "huella": "f7d4a2043750f069500d10041073016d507fe684e4d9158e02a8e50386bd0afb"
+      },
+      {
+        "nombre": "Virtuales.java",
+        "huella": "9ca81a685c173870643bdd9044822f04e134ba9d2d8df7aa6932705bd7cfac28"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:25:57.613Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.36
+  },
+  "pasos": [
+    {
+      "id": "asyncio",
+      "orden": "python3 tareas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "asyncio: 1040 bytes por tarea\n",
+      "errores": ""
+    },
+    {
+      "id": "virtuales",
+      "orden": "java Virtuales.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a 0 llamadas de profundidad: 756 bytes por hilo virtual\na 10 llamadas de profundidad: 998 bytes por hilo virtual\na 50 llamadas de profundidad: 1650 bytes por hilo virtual\n",
+      "errores": ""
+    }
+  ]
+}

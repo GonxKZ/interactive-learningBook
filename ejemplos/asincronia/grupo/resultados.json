@@ -1,0 +1,54 @@
+{
+  "id": "asincronia/grupo",
+  "huella": "ba69485cc3d5f5bf1ea48e8b6c5f6622a0140b4bb9eb09009087b6be75abbe09",
+  "huellas": {
+    "manifiesto": "f4e4362146fe9f7d22f8945675f4ac404ca7f4c74e26d101ad0b96d25b91b75e",
+    "archivos": [
+      {
+        "nombre": "sueltas.py",
+        "huella": "084434eb615633ef94069f2823bc3413a35635a149d537a3b723bad043f4ccd4"
+      },
+      {
+        "nombre": "juntas.py",
+        "huella": "1adb578a60e09b321ad00292ec9ad732a2a0e7d8427c077d6e9042179db39402"
+      },
+      {
+        "nombre": "Bloque.java",
+        "huella": "03e49a5e9583d0edbf99a7bab969526bf69b5d1e336a53b4290cf0a3921a56ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:24:40.458Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sueltas",
+      "orden": "python3 sueltas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compra anulada: la tienda no contesta\n  reserva hecha\n",
+      "errores": ""
+    },
+    {
+      "id": "juntas",
+      "orden": "python3 juntas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compra anulada: la tienda no contesta\n",
+      "errores": ""
+    },
+    {
+      "id": "bloque",
+      "orden": "java Bloque.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  reserva hecha\ncompra anulada: la tienda no contesta\n",
+      "errores": ""
+    }
+  ]
+}

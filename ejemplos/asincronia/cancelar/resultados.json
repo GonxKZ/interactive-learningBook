@@ -1,0 +1,54 @@
+{
+  "id": "asincronia/cancelar",
+  "huella": "2d683ac38507279ecfe84a847094d6a4d40fc43e48e32f6ee661955f6f2a071c",
+  "huellas": {
+    "manifiesto": "822144da4282316c56482b0798ff0de6d956e0d3fdaed8e894c468ae7afaec28",
+    "archivos": [
+      {
+        "nombre": "limpia.py",
+        "huella": "abc4fdd38faf126c2c322fcffcbde6e9a850126d592b1e8d186d01017dcb4f73"
+      },
+      {
+        "nombre": "mal.py",
+        "huella": "acf04017bc449b5ae0ead92c68bd9d5f0de32907d87e70621163b359be362241"
+      },
+      {
+        "nombre": "Interrumpe.java",
+        "huella": "70b9ed7d3555dc500b8ee51f8097338ff8c6cef21f0fdb9297bdae51a32ef9b4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:24:18.532Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "limpia",
+      "orden": "python3 limpia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A: abre la conexión\nA: la cierra\nA: cancelada\nB: abre la conexión\nB: la cierra\nB: se ha acabado el plazo\n",
+      "errores": ""
+    },
+    {
+      "id": "mal",
+      "orden": "python3 mal.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "intento 0 fallido, a por otro\nintento 1 hecho\nintento 2 hecho\ninsiste acaba como si nada\nguarda cancelada\nel otro hilo ha escrito el archivo\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "java Interrumpe.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abre la conexión\ninterrumpida mientras dormía\nla cierra\nla cuenta ha llegado al final, y da 250000000\n¿le habían avisado? true\n",
+      "errores": ""
+    }
+  ]
+}

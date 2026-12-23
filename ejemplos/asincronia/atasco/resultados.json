@@ -1,0 +1,72 @@
+{
+  "id": "asincronia/atasco",
+  "huella": "cc8b8652cb73456f92d23de89fd6eb75de8f9c45636a58e590faadd3a6f7081f",
+  "huellas": {
+    "manifiesto": "1e3bf83acc7fb5dd57a68a1d3089352a2edf72e9c6f019758b8df40aa9859c9e",
+    "archivos": [
+      {
+        "nombre": "atasco.py",
+        "huella": "df320b7abb4066dfe3bfd3122dca2faab09d1c48ca4e66759c9b7c3b5a8d5025"
+      },
+      {
+        "nombre": "cuentas.py",
+        "huella": "404f7cfe3fe1832b655d2eb51ce6e0e6f5573da9c092f4371e44f21712578f73"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:27:48.120Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.44
+  },
+  "pasos": [
+    {
+      "id": "atascada",
+      "orden": "python3 atasco.py atascada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\nempieza el resumen\nresumen: 23\ntic 2\ntic 3\ntic 4\n",
+      "errores": ""
+    },
+    {
+      "id": "aparte",
+      "orden": "python3 atasco.py aparte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\nempieza el resumen\ntic 2\ntic 3\ntic 4\nresumen: 23\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "python3 atasco.py atascada depura 2>&1 | grep -oE \"Executing <Task [a-z]+ name=.[^ ]+|took [0-9.]+ seconds\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Executing <Task finished name='Task-3'\ntook 0.501 seconds\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "python3 cuentas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuenta hecha\ntic 1\ntic 2\ntic 3\ntic 4\n",
+      "errores": ""
+    },
+    {
+      "id": "cede",
+      "orden": "python3 cuentas.py cede",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tic 1\ntic 2\ntic 3\ntic 4\ncuenta hecha\n",
+      "errores": ""
+    }
+  ]
+}

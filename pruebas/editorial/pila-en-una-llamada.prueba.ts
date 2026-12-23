@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import lamina from '#contenido/laminas/lam-pila-en-una-llamada/lamina.ts';
 import {
   estadoDelPaso,
@@ -10,8 +10,9 @@ import {
 } from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
 import type { Estado } from '#contenido/laminas/lam-pila-en-una-llamada/montaje.ts';
 import { valorDe } from '#dominio/instrumentos/ins-paso-a-paso/maquina.ts';
-import { TECHO } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
+import { mesaDeLaPila, TECHO } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import { RSP } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
+import { SALUDA_CON_CANARIO } from '#dominio/instrumentos/ins-pila-paso-a-paso/programas.ts';
 import type { Solido } from '#dominio/montaje/montaje.ts';
 
 const todos: readonly Estado[] = Object.values(PASOS).flat();
@@ -229,6 +230,26 @@ describe('lo que se ve', () => {
     );
     expect(nombres).toEqual(['_start', 'main', 'saluda', 'lee', 'aborta']);
   });
+  it('el programa se ensambla una vez con cada entrada, y no una por paso', () => {
+    const { motor } = mesaDeLaPila;
+    const enciende = vi.spyOn(motor, 'iniciar');
+    const [corta, larga] = [trasEjecutar('Grace', 6), trasEjecutar('Grace', 9)];
+    expect(trasEjecutar('Grace', 6)).toBe(corta);
+    expect(corta).not.toEqual(larga);
+    expect(enciende).toHaveBeenCalledOnce();
+    enciende.mockRestore();
+  });
+  it.each(['Ada', 'A'.repeat(48)])(
+    'ir deprisa lleva a lo mismo que ir contándolo todo (con «%s»)',
+    (entrada) => {
+      const { motor } = mesaDeLaPila;
+      let contada = motor.iniciar({ programa: SALUDA_CON_CANARIO, entrada, sinRed: true });
+      for (let hechas = 0; hechas < 60; hechas += 1) {
+        expect(trasEjecutar(entrada, hechas)).toEqual(contada);
+        contada = motor.reducir(contada, { tipo: 'ejecutar' }).estado;
+      }
+    },
+  );
   it('cuando el programa acaba, ninguna instrucción toca', () => {
     const acabado = trasEjecutar('Ada', 60);
     expect(acabado.maquina.final).toEqual({ tipo: 'termina', codigo: 0 });

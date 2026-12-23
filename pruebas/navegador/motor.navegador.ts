@@ -24,6 +24,8 @@ declare global {
     enlaces: number;
     /** Lo que se le ha encargado a la tarjeta en cada fotograma. */
     trabajo: number[];
+    /** Si lo que se encargue ahora es del mismo rato que lo anterior. */
+    enUnRato?: boolean;
     /** Lo que se ha creado en la tarjeta y no se ha borrado. */
     sinBorrar: number;
     /** Por donde el navegador avisa de que ha cambiado la densidad. */
@@ -573,9 +575,9 @@ test('abierto y sin nada levantado ya compila, para que la primera imagen no esp
   );
   await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
   // Todos, también los del corte, y ahí se para.
-  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(14);
+  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(15);
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([14, 0]);
+  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([15, 0]);
 });
 
 test('no encarga otra imagen a una tarjeta que no ha acabado la anterior', async ({ page }) => {
@@ -884,18 +886,23 @@ async function conRelojLento(pagina: Page): Promise<void> {
   });
 }
 
-test('crear el motor y preparar la primera imagen se reparte en muchos fotogramas', async ({ page }) => {
+test('crear el motor y preparar la primera imagen se reparte en muchos ratos, y la página sigue entre uno y otro', async ({
+  page,
+}) => {
   await conRelojLento(page);
   await page.addInitScript(() => {
-    window.trabajo = [0];
-    const otro = (): void => {
-      window.trabajo.push(0);
-      requestAnimationFrame(otro);
-    };
-    requestAnimationFrame(otro);
+    window.trabajo = [];
   });
   for (const encargo of ['bufferData', 'createVertexArray', 'texStorage2D', 'texSubImage2D', 'linkProgram'])
     await cambiar(page, ['WebGL2RenderingContext', encargo], (hacer, ...orden) => {
+      // Lo que se encarga de una vez, hasta que se devuelve el turno a la página, es un rato.
+      if (window.enUnRato !== true) {
+        window.enUnRato = true;
+        window.trabajo.push(0);
+        queueMicrotask(() => {
+          window.enUnRato = false;
+        });
+      }
       window.trabajo.push((window.trabajo.pop() ?? 0) + 1);
       return hacer(...orden);
     });
@@ -905,19 +912,61 @@ test('crear el motor y preparar la primera imagen se reparte en muchos fotograma
     const encargos = (): number => window.trabajo.reduce((a, b) => a + b, 0);
     const { trabajo } = window;
     const figura = document.querySelector<HTMLElement>('#lamina');
-    const [antes, repartido] = [encargos(), trabajo.filter((cuanto) => cuanto > 0)];
+    const [antes, ratos, elMayor] = [encargos(), trabajo.length, Math.max(...trabajo)];
     window.escena.retirar();
     if (figura !== null) window.escena = window.motor.montar(figura, window.montaje(1));
     return {
       alLevantar: encargos() - antes,
-      fotogramas: repartido.length,
-      elMayor: Math.max(...repartido),
+      ratos,
+      elMayor,
       total: antes,
     };
   });
   expect(visto.alLevantar, 'levantarla no le encarga nada a la tarjeta en ese momento').toBe(0);
-  expect(visto.fotogramas).toBeGreaterThan(30);
+  expect(visto.ratos).toBeGreaterThan(30);
   expect(visto.elMayor, `de ${String(visto.total)}`).toBeLessThan(visto.total / 8);
+});
+
+test('con la lámina ya tocada, prepararla no espera a que pase cada fotograma', async ({ page }) => {
+  await conRelojLento(page);
+  await abrir(page);
+  await pinta(page, 0);
+  const visto = await page.evaluate(async () => {
+    const { motor } = window;
+    const figura = document.querySelector<HTMLElement>('#lamina');
+    if (figura === null) return null;
+    window.escena.retirar();
+    const deVerdad = requestAnimationFrame;
+    // Que pase el que ya estuviera pedido.
+    for (let i = 0; i < 3; i += 1) await new Promise((seguir) => void deVerdad(seguir));
+    const parados: FrameRequestCallback[] = [];
+    const suelta = (): void => {
+      for (const uno of parados.splice(0)) uno(0);
+    };
+    window.requestAnimationFrame = (hacer) => parados.push(hacer);
+    const [imagenes, trozos] = [motor.cuentas.imagenes, motor.cuentas.trozos];
+    window.escena = motor.montar(figura, window.montaje(1), { margen: 0.2 });
+    await new Promise((seguir) => setTimeout(seguir, 300));
+    const sinFotogramas = motor.cuentas.trozos - trozos;
+    // Con uno solo empieza a preparar, y acaba.
+    suelta();
+    for (let antes = -1; antes !== motor.cuentas.trozos;) {
+      antes = motor.cuentas.trozos;
+      await new Promise((seguir) => setTimeout(seguir, 200));
+    }
+    const [preparados, sinPintar] = [motor.cuentas.trozos - trozos, motor.cuentas.imagenes - imagenes];
+    // La tarjeta puede estar todavía con lo último de la de antes, y entonces espera a otro.
+    for (let i = 0; i < 50 && motor.cuentas.imagenes === imagenes; i += 1) {
+      suelta();
+      await new Promise((seguir) => setTimeout(seguir, 100));
+    }
+    window.requestAnimationFrame = deVerdad;
+    suelta();
+    return { sinFotogramas, preparados, sinPintar };
+  });
+  expect(visto).toMatchObject({ sinFotogramas: 0, sinPintar: 0 });
+  expect(visto?.preparados).toBeGreaterThan(10);
+  await pinta(page, await imagenes(page));
 });
 
 test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se puede levantar otra', async ({
@@ -932,6 +981,13 @@ test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se p
     const figura = document.querySelector<HTMLElement>('#lamina');
     if (figura === null) return null;
     const fotograma = (): Promise<number> => new Promise((seguir) => void requestAnimationFrame(seguir));
+    /** Lo que tarda en volver el turno: entre dos ratos de los del motor cabe uno de estos. */
+    const { port1, port2 } = new MessageChannel();
+    const turno = (): Promise<unknown> =>
+      new Promise((seguir) => {
+        port1.onmessage = seguir;
+        port2.postMessage(null);
+      });
     const levantar = (): Escena => motor.montar(figura, window.montaje(1), { margen: 0.2 });
     window.escena.retirar();
     // Lo que falte por compilar es de todas, y sigue aunque no haya nada levantado: se espera a que acabe.
@@ -950,7 +1006,7 @@ test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se p
     // Y se cierra después de cada uno de ellos.
     for (let cuantos = 0; cuantos < trozos; cuantos += 1) {
       const [escena, inicio] = [levantar(), motor.cuentas.trozos];
-      while (motor.cuentas.trozos - inicio < cuantos) await fotograma();
+      while (motor.cuentas.trozos - inicio < cuantos) await turno();
       escena.retirar();
       const alCerrar = motor.cuentas.trozos;
       await fotograma();

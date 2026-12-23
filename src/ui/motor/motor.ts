@@ -57,8 +57,8 @@ const LO_QUE_SE_AFINA = 2500;
 /** Píxeles del lienzo por píxel de la página con los que se empieza a mover algo. */
 const NITIDEZ = 2;
 /**
- * Milisegundos de cada fotograma que se dedican a preparar lo que falta. Un trozo puede empezar justo antes de que se
- * acaben, y entre los dos no deben pasar de ocho: quien toca otra cosa mientras tanto no lo nota.
+ * Milisegundos que se dedican de una vez a preparar lo que falta. Un trozo puede empezar justo antes de que se acaben, y
+ * entre los dos no deben pasar de ocho: quien toca otra cosa mientras tanto no lo nota.
  */
 const UN_RATO = 4;
 /** Milisegundos en los que una tarjeta rápida acaba una imagen, contando lo que se tarda en saberlo. */
@@ -179,6 +179,8 @@ export class Motor implements Pintor {
   private readonly preparandoUtiles: Generator<undefined, Utiles>;
   /** Lo que falta para la primera imagen de la escena. Si se suelta antes, aquí se queda. */
   private preparando: Generator<undefined, void> | null = null;
+  /** Por aquí se pide otro rato, que llega cuando la página ha atendido lo que tuviera pendiente. */
+  private readonly otroRato = new MessageChannel();
   private readonly unico = new Float32Array(POR_SOLIDO);
   private readonly reajuste: ResizeObserver;
   /** La última escena a la que se le ha tomado la medida, y el estilo con el que ha quedado el lienzo. */
@@ -234,6 +236,7 @@ export class Motor implements Pintor {
       },
       { signal, capture: true, passive: true },
     );
+    this.otroRato.port1.onmessage = this.entreFotogramas;
     this.vigilarDensidad();
     this.calma.addEventListener('change', () => this.pedir(), { signal });
     document.addEventListener('visibilitychange', () => this.agendar(), { signal });
@@ -305,6 +308,7 @@ export class Motor implements Pintor {
     this.reajuste.disconnect();
     this.cercania.disconnect();
     cancelAnimationFrame(this.pendiente);
+    this.otroRato.port1.close();
     if (motorDeLaPagina === this) motorDeLaPagina = queda;
     escena?.perder();
   }
@@ -460,7 +464,7 @@ export class Motor implements Pintor {
   /**
    * Adelanta durante un rato lo que falta para pintar, y dice si todavía falta algo. Mientras tanto se ve la estampa, y la
    * página no se para. Sin nada levantado prepara lo que usan todas las escenas, también lo del corte: así, la primera
-   * imagen llega antes.
+   * imagen llega antes. Con una lámina ya tocada, un rato sigue a otro sin esperar al siguiente fotograma.
    */
   private falta(escena: Escena | null): boolean {
     const usa = escena === null ? TODOS : this.loQueUsa(escena);
@@ -481,9 +485,17 @@ export class Motor implements Pintor {
     for (let hecho = !compilado; ; hecho = true) {
       if (!this.unTrozo()) return hecho;
       contar();
-      if (ahora >= hasta) return true;
+      if (ahora < hasta) continue;
+      if (escena !== null) this.otroRato.port2.postMessage(null);
+      return true;
     }
   }
+
+  /** Otro rato antes del fotograma que ya está pedido. Si no lo hay, es que la escena se ha ido o no se ve. */
+  private readonly entreFotogramas = (): void => {
+    if (this.pendiente !== 0 && this.escena !== null && !this.detenida && !this.gl.isContextLost())
+      this.falta(this.escena);
+  };
 
   /** Los programas de aparte que hacen falta para esta escena. */
   private loQueUsa(escena: Escena): readonly Aparte[] {

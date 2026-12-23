@@ -48,6 +48,17 @@
           "contiene": "Pause Young (System.gc())"
         }
       }
+    },
+    {
+      "id": "parallel-25",
+      "titulo": "Lo mismo, con Java 25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseParallelGC -Xms512m -Xmx512m -Xlog:gc Orden entera 2>/dev/null | grep -E 'Pause|tras' | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9.,]+ms$//; s/ [0-9]+M->.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras recoger:   0"
+        }
+      }
     }
   ],
   "determinista": false

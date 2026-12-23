@@ -1,8 +1,8 @@
 {
   "id": "mover-lo-vivo/orden",
-  "huella": "c0d10a26d5ef911c50cf31d0e9402aeac03f5f08e9b08363d834a6a9a93c706e",
+  "huella": "207011ef7bf05fa3d150a0225fc4629d7a0671d3e98889dca18f7a87fffd162c",
   "huellas": {
-    "manifiesto": "837e3c8c014c86e94069cb19ef2796f8db1210a26d3c3f51c80c74d52d618719",
+    "manifiesto": "898f082c98c78b9295eae910d182ca9a084f0acbaeaa7186fc6b4dc5b6c61497",
     "archivos": [
       {
         "nombre": "Orden.java",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:33:57.547Z",
+  "ejecutado": "2026-12-23T13:37:57.219Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -22,7 +22,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 50.43
+    "carga": 36.42
   },
   "pasos": [
     {
@@ -46,7 +46,7 @@
       "orden": "for cual in Serial Parallel G1; do for que in nueva entera; do java -XX:+Use\"$cual\"GC -Xms512m -Xmx512m Orden $que 2>/dev/null | tail -1 | sed \"s/tras recoger: */$cual, $que: /\"; done; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Serial, nueva: 1000\nSerial, entera: 0\nParallel, nueva: 979\nParallel, entera: 969\nG1, nueva: 995\nG1, entera: 0\n",
+      "salida": "Serial, nueva: 1000\nSerial, entera: 0\nParallel, nueva: 987\nParallel, entera: 962\nG1, nueva: 993\nG1, entera: 0\n",
       "errores": ""
     },
     {
@@ -55,6 +55,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "GC(0) Pause Young (System.gc())\nGC(1) Pause Full (System.gc())\n",
+      "errores": ""
+    },
+    {
+      "id": "parallel-25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseParallelGC -Xms512m -Xmx512m -Xlog:gc Orden entera 2>/dev/null | grep -E 'Pause|tras' | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9.,]+ms$//; s/ [0-9]+M->.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Full (System.gc())\ntras recoger:   0\n",
       "errores": ""
     }
   ]

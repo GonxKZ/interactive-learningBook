@@ -32,11 +32,11 @@
     }
   }
 
-  .flotante :is(p, figure) {
+  .flotante :where(p, figure) {
     margin: 0;
   }
 
-  .flotante b {
+  .flotante :where(b) {
     font-weight: inherit;
   }
 

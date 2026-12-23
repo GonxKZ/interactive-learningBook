@@ -1,16 +1,16 @@
 {
   "id": "pruebas-que-buscan/diferencial",
-  "huella": "9bcecee221e3727a22ba5bb4f95aca96487a15d1d4c233b60acb57432ed97938",
+  "huella": "03d60fabfbc52be715b8dbe39fbdbee141fe4110433e6f299749eb16be4c2a42",
   "huellas": {
-    "manifiesto": "9c188a416120eda559bf22752896ac77171e881be6abb71bcea2275851bdc9d2",
+    "manifiesto": "004ca4c5de621e0aea78d1d765e494dbfc9166c7116041cb5945ef6e7603421e",
     "archivos": [
       {
         "nombre": "diferencial.py",
-        "huella": "a907dca16fe9f1c71c8575a32ae9dd1eb717bc48bfd60a68d5709e5bbfe77e10"
+        "huella": "89ed54bb60e73d92ad2edf89e5ac92e119ec81cec87f150ff504f57fef0009e9"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:00:10.542Z",
+  "ejecutado": "2026-12-23T16:01:10.370Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -18,11 +18,19 @@
   },
   "pasos": [
     {
+      "id": "a-medias",
+      "orden": "python3 diferencial.py a-medias 150",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-medias: 150 programas, 0 con salidas distintas\nUBSan se queja de 59\n",
+      "errores": ""
+    },
+    {
       "id": "sin-signo",
       "orden": "python3 diferencial.py sin-signo 150",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sin-signo: 150 programas, 0 con salidas distintas\n",
+      "salida": "sin-signo: 150 programas, 0 con salidas distintas\nUBSan se queja de 0\n",
       "errores": ""
     },
     {
@@ -30,7 +38,7 @@
       "orden": "python3 diferencial.py con-signo 150",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con-signo: 150 programas, 14 con salidas distintas\nde esos, UBSan se queja de 14\n",
+      "salida": "con-signo: 150 programas, 14 con salidas distintas\nUBSan se queja de 111\nde los distintos, se queja de 14\n",
       "errores": ""
     },
     {

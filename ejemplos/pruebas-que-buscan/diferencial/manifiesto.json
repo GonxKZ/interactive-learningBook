@@ -6,14 +6,31 @@
   ],
   "pasos": [
     {
-      "id": "sin-signo",
-      "titulo": "Con números sin signo",
-      "orden": "python3 diferencial.py sin-signo 150",
+      "id": "a-medias",
+      "titulo": "Solo las variables son `unsigned`",
+      "orden": "python3 diferencial.py a-medias 150",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "150 programas, 0 con"
         }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "sin-signo",
+      "titulo": "También los números y las comparaciones",
+      "orden": "python3 diferencial.py sin-signo 150",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UBSan se queja de 0"
+        }
+      },
+      "limites": {
+        "segundos": 600
       }
     },
     {
@@ -23,8 +40,11 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "UBSan se queja"
+          "contiene": "de los distintos"
         }
+      },
+      "limites": {
+        "segundos": 600
       }
     },
     {

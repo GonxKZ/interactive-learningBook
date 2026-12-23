@@ -68,9 +68,11 @@ Un entero de 64 bits cogido al azar es casi con seguridad enorme. El producto de
 
 Sus autores ya avisaban de esto. No tiene sentido hablar de casos al azar sin decir cómo se reparten, y QuickCheck deja que lo decida quien escribe la prueba <F id="06-2000-claessen-hughes-quickcheck" en="§1, p. 1" />. En uno de sus ejemplos, el 43 % de los casos era la lista vacía <F id="06-2000-claessen-hughes-quickcheck" en="§2.4, p. 3" />. Pasar muchas pruebas triviales da una seguridad que no se tiene.
 
-Los programas se equivocan sobre todo en los bordes. Donde un número deja de caber, donde cambia de signo, donde una lista se queda vacía. Este otro generador saca la mitad de las veces un número de los bordes, y la otra mitad primero elige al azar cuántos bits va a tener y luego el número, de manera que los pequeños salen tan a menudo como los enormes:
+Los programas se equivocan sobre todo en los bordes. Donde un número deja de caber, donde cambia de signo, donde una lista se queda vacía. Este otro generador saca la mitad de las veces un número de los bordes, y la otra mitad primero elige al azar cuántos bits puede tener y luego el número:
 
 <Codigo ejemplo="pruebas-que-buscan/cuentas" archivo="busca.py" region="generadores" />
+
+(Tampoco este reparte como parece. Saca un tamaño para el lado de los negativos y otro para el de los positivos, y casi siempre manda el mayor. Los números de menos de 16 bits son un 7 % de esa mitad, y los de más de 48, un 41 %. Para lo de aquí sobra.)
 
 <Salida ejemplo="pruebas-que-buscan/cuentas" paso="bordes" />
 
@@ -142,11 +144,11 @@ Una manera es hacer lo de antes, pero en serio. Se cambia una cosa del programa 
 
 <Salida ejemplo="pruebas-que-buscan/cuentas" paso="mutantes" />
 
-Las catorce pruebas a mano parecían muchas y dejan vivos a cinco de veintitrés. Los tres últimos los cazan las otras, y cada uno señala una prueba que faltaba.
+Las catorce pruebas a mano parecían muchas y dejan vivos a cinco de veintitrés. Los tres últimos los cazan las otras, y entre los tres señalan dos pruebas que faltaban.
 
 Con `||` en la línea 28, dividir cualquier número entre −1 da un desbordamiento. Nadie lo notó porque la única división entre −1 de la lista era justo la que se tiene que desbordar. Hace falta también una que salga bien, `7 / -1`.
 
-El último quita entera la línea que arregla el resto. Es el programa del principio. Si alguien la borra dentro de un año porque no entiende para qué sirve, las catorce pruebas seguirán pasando.
+El último quita entera la línea que arregla el resto, y el de antes la deja puesta para el 1, que no la necesita. En los dos queda sin proteger el −1. Es el programa del principio. Si alguien la borra dentro de un año porque no entiende para qué sirve, las catorce pruebas seguirán pasando.
 
 Los mutantes sirven para encontrar errores en las pruebas, y a veces sale además uno del programa. Alex Groce y otros mutaron el código de RCU, una parte del núcleo de Linux que tiene su propia colección de pruebas. Encontraron varios huecos, y en uno de ellos se escondía un error de verdad <F id="mckenney-2026-perfbook" en="§9.5.5.3, p. 192" />. Cuestan caros, eso sí. Cada uno es compilar otra vez y volver a pasarlo todo, y en un programa grande salen miles.
 
@@ -189,7 +191,7 @@ Un <Define id="fuzzing">fuzzer</Define> guiado por cobertura no va a ciegas. El 
   <Respuesta>
   <Salida ejemplo="pruebas-que-buscan/cabecera" paso="busca" />
 
-  El número que va detrás de `#` es el último intento que apuntó antes de dar con él.
+  El número que va detrás de `#` es el último intento que apuntó antes de dar con él. Con otra semilla sale otro, y en unas cuantas que he probado iba de 3600 a 26 000.
 
   </Respuesta>
 </Predice>
@@ -200,7 +202,7 @@ En lo que ha guardado se ve cómo ha subido:
 
 Alguna vez salió una `f`, y con ella el programa pasó de la primera pregunta. Eso era nuevo, y desde ahí ya no había que acertar cuatro letras a la vez, porque bastaba con una más detrás de la `f`, y luego con otra. Acertar cuatro veces seguidas una entre 256 cuesta muchísimo menos que acertar una entre cuatro mil millones.
 
-Para que funcione tiene que haber escalones. Si el programa comparase las cuatro letras de golpe, acertar tres no movería ningún contador nuevo. Para eso libFuzzer tiene otro recurso, que es mirar qué dos valores se han comparado y tenerlo en cuenta en el siguiente cambio <F id="06-2026-llvm-libfuzzer-documentation" en="«Tracing CMP instructions»" />.
+Para que funcione tiene que haber escalones. Si el programa comparase las cuatro letras de golpe, acertar tres no movería ningún contador nuevo. Para eso libFuzzer tiene otro recurso, que viene puesto y es mirar qué dos valores se han comparado y tenerlo en cuenta en el siguiente cambio <F id="06-2026-llvm-libfuzzer-documentation" en="«Tracing CMP instructions»" />.
 
 ## Un objetivo y lo que devuelve
 
@@ -232,11 +234,17 @@ A veces no hay modelo y no hay regla. Nadie tiene una versión sencilla de un co
 
 Xuejun Yang, Yang Chen, Eric Eide y John Regehr escribieron un generador de programas de C, Csmith, y estuvieron tres años con él. Encontraron más de 325 errores que nadie conocía. Todos los compiladores que probaron se cayeron alguna vez, y todos tradujeron mal en silencio algún programa correcto <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="Resumen, p. 1" />.
 
-He hecho uno pequeño, con sumas, productos, comparaciones y algún `if`. Primero con números sin signo:
+He hecho uno pequeño, con sumas, productos, comparaciones y algún `if`. Las variables eran `unsigned`, que al desbordarse dan la vuelta y tienen siempre un resultado decidido:
+
+<Salida ejemplo="pruebas-que-buscan/diferencial" paso="a-medias" />
+
+Ninguna diferencia, y así estuvo escrito este apartado hasta que la revisora le pasó UBSan. Se queja de 59 programas de los 150. Las variables no tienen signo, pero un `2147483647` escrito sin más es un `int`, y lo que da `a < b` también. `2147483647 + 2147483647` se desborda con signo aunque luego se guarde en una variable que no lo tiene. Esos 59 podían dar cualquier cosa, y los dos compiladores daban la misma.
+
+Con una `u` detrás de cada número y las comparaciones convertidas a `unsigned` ya no se queja de nada:
 
 <Salida ejemplo="pruebas-que-buscan/diferencial" paso="sin-signo" />
 
-Y luego los mismos programas, cambiando `unsigned` por `int`:
+Y luego los mismos programas, con todo en `int`:
 
 <Salida ejemplo="pruebas-que-buscan/diferencial" paso="con-signo" />
 
@@ -246,7 +254,7 @@ Y luego los mismos programas, cambiando `unsigned` por `int`:
   <Opcion correcta>Ninguna</Opcion>
   <Respuesta>
 
-La segunda línea de la salida lo dice. En todos los que no coinciden, UBSan ha visto un <T id="comportamiento-indefinido">comportamiento indefinido</T>. La norma permite cualquier resultado, y cada compilador ha dado uno.
+La última línea de la salida lo dice. En todos los que no coinciden, UBSan ha visto un <T id="comportamiento-indefinido">comportamiento indefinido</T>. La norma permite cualquier resultado, y cada compilador ha dado uno. Se queja de 111 programas, y en los otros 97 los dos han coincidido y no se habría notado.
 
   </Respuesta>
 </Predice>
@@ -269,7 +277,7 @@ Tiene un punto ciego. Antes estropeé la división para que redondeara hacia aba
 
 <Salida ejemplo="pruebas-que-buscan/cuentas" paso="coincide" />
 
-Más de ciento setenta mil cuentas, y coinciden en todas. Para L, las dos están mal. Que dos programas coincidan dice que coinciden. Si los ha escrito la misma persona, o si han copiado la misma tabla, o si los dos han entendido mal la misma frase, se equivocarán a la vez y nadie lo notará.
+Son más de ciento setenta mil cuentas, sin las que dividen entre 0 y entre −1, y coinciden en todas. Para L, las dos están mal. Que dos programas coincidan dice que coinciden. Si los ha escrito la misma persona, o si han copiado la misma tabla, o si los dos han entendido mal la misma frase, se equivocarán a la vez y nadie lo notará.
 
 En este libro pasa. El intérprete de L y su máquina virtual hacen las cuentas con las mismas funciones. Un error ahí no lo encontraría la comparación, y por eso esas funciones tienen sus propias pruebas, con el resultado de cada cuenta escrito a mano.
 
@@ -295,7 +303,7 @@ Es la <Define id="ejecucion-simbolica">ejecución simbólica</Define>. Al final 
 
 <Salida ejemplo="pruebas-que-buscan/caminos" paso="envio" />
 
-Cuatro caminos. En el primero, `g` vale 413189 y la función falla. En el tercero tendría que pesar más de 400 kilos y a la vez menos de 20, así que por ahí no va nadie. No ha hecho falta probar ningún número.
+Cuatro caminos. En el primero, `g` vale 413189 y la función falla. Por el tercero no va nadie. Con menos de 20 kilos no se pasa de 60 000, y además ningún número por 3 da 1 234 567. No ha hecho falta probar ningún número.
 
 Las condiciones de aquí son tan sencillas que las resuelve un trozo de Python. Cuando hay varias incógnitas, y además desbordamientos y memoria, se le pasan a un *resolutor*, que es un programa hecho para decir si unas ecuaciones tienen solución y cuál es. Chris Lattner recomienda dos de ellas para cazar errores en C, KLEE y el analizador estático de Clang <F id="06-2011-lattner-what-every-c-programmer-should-know-ub-3" en="«Clang's Approach to Handling Undefined Behavior»" />. El segundo ya lo tienes, si tienes Clang. Le he dado dos funciones que acaban dividiendo por cero, una después de un bucle de tres vueltas y otra después de uno de diez:
 
@@ -337,7 +345,7 @@ Y con una más:
 
 <Salida ejemplo="pruebas-que-buscan/estados" paso="id-corto-9" />
 
-El 0 y el 8 tienen los tres últimos bits iguales. Quien se hubiera quedado en ocho habría dicho que estaba demostrado. En los sistemas de verdad se confía en que los errores salgan con pocos elementos, y casi siempre es así, pero eso no lo demuestra el modelo.
+El 0 y el 8 tienen los tres últimos bits iguales. Quien se hubiera quedado en ocho habría dicho que estaba demostrado. En los sistemas de verdad se confía en que los errores salgan con pocos elementos, y esa confianza no la da el modelo.
 
 Alive2 hace algo parecido con las optimizaciones de LLVM. Le das una función antes y después de optimizarla, y con un resolutor comprueba que no hay ninguna entrada con la que la segunda haga algo que la primera no podía hacer. Es *acotada*, dicen sus autores en el título. Los bucles los desenrolla hasta un número de vueltas, y lo que pase después se le puede escapar. Aun así encontró 47 errores nuevos <F id="06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm" en="Resumen, p. 1" />. Con dos hilos que se estorban el número de estados crece muy deprisa <F id="lee-seshia-2025-embedded-systems-2ed" en="§15.2.2, p. 407" />, y aun así compensa, porque los fallos que dependen del orden casi no se dejan ver de otra manera. Así se hace en <C id="exclusion-mutua" />.
 

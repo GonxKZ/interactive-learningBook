@@ -1,21 +1,26 @@
-"""python3 diferencial.py sin-signo|con-signo cuantos
+"""python3 diferencial.py a-medias|sin-signo|con-signo cuantos
 
-Escribe programas de C al azar, los compila con GCC y con Clang y compara lo que dicen."""
+Escribe programas de C al azar, los compila con GCC y con Clang, compara lo que dicen y le pasa UBSan a cada uno."""
 
 import random
 import subprocess
 import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 como, cuantos = sys.argv[1], int(sys.argv[2])
-TIPO = {"sin-signo": "unsigned", "con-signo": "int"}[como]
+TIPO = "int" if como == "con-signo" else "unsigned"
+U = "u" if como == "sin-signo" else ""  # detrás de un número, para que sea `unsigned`
 
 
 # region: escribe
 def expresion(azar, hondo):
     if hondo == 0:
-        return azar.choice(["a", "b", "c", str(azar.randrange(10)), "2147483647"])
+        return azar.choice(["a", "b", "c", str(azar.randrange(10)) + U, "2147483647" + U])
     x, y = expresion(azar, hondo - 1), expresion(azar, hondo - 1)
-    return f"({x} {azar.choice(['+', '-', '*', '<', '>', '=='])} {y})"
+    signo = azar.choice(["+", "-", "*", "<", ">", "=="])
+    compara = signo in ("<", ">", "==")  # lo que da una comparación es un `int`
+    return f"{'(unsigned)' if U and compara else ''}({x} {signo} {y})"
 
 
 def programa(azar):
@@ -36,23 +41,28 @@ int main(int cuantos, char *[]) {{
 # endregion
 
 
-def dice(compilador, *opciones):
+def dice(donde, compilador, *opciones):
     orden = [compilador, "-std=c23", "-w", "-O2", *opciones, "prueba.c", "-o", "prueba"]
-    subprocess.run(orden, check=True)
-    hecho = subprocess.run(["./prueba"], capture_output=True, text=True)
+    subprocess.run(orden, check=True, cwd=donde)
+    hecho = subprocess.run([f"{donde}/prueba"], capture_output=True, text=True)
     return hecho.stdout, hecho.stderr
 
 
+def compara(texto):
+    """Si dicen cosas distintas, y si UBSan se queja."""
+    with tempfile.TemporaryDirectory() as donde:
+        open(f"{donde}/prueba.c", "w").write(texto)
+        distintos = dice(donde, "gcc")[0] != dice(donde, "clang")[0]
+        return distintos, "runtime error" in dice(donde, "clang", "-fsanitize=undefined")[1]
+
+
 azar = random.Random(7)
-distintos = con_queja = 0
-for _ in range(cuantos):
-    texto = programa(azar)
-    open("prueba.c", "w").write(texto)
-    if dice("gcc")[0] != dice("clang")[0]:
-        distintos += 1
-        con_queja += "runtime error" in dice("clang", "-fsanitize=undefined")[1]
-        if distintos == 1:
-            open("primero.c", "w").write(texto)
-print(f"{como}: {cuantos} programas, {distintos} con salidas distintas")
+programas = [programa(azar) for _ in range(cuantos)]
+with ThreadPoolExecutor(4) as cuatro_a_la_vez:
+    vistos = list(cuatro_a_la_vez.map(compara, programas))
+distintos = [texto for texto, (son_distintos, _) in zip(programas, vistos) if son_distintos]
+print(f"{como}: {cuantos} programas, {len(distintos)} con salidas distintas")
+print(f"UBSan se queja de {sum(queja for _, queja in vistos)}")
 if distintos:
-    print(f"de esos, UBSan se queja de {con_queja}")
+    print(f"de los distintos, se queja de {vistos.count((True, True))}")
+    open("primero.c", "w").write(distintos[0])

@@ -8,9 +8,10 @@ import { crearResorte, evaluar } from '#dominio/fisica/resorte.ts';
 import type { Resorte } from '#dominio/fisica/resorte.ts';
 import {
   alReves,
-  encadenar,
   cuaternion,
+  encadenar,
   girar,
+  largo,
   limitar,
   mezcla,
   mezclaV,
@@ -755,10 +756,6 @@ export class Escena {
     return null;
   }
 
-  /**
-   * Lo que alumbra el dato: los sólidos encendidos más fuertes, como puntos de luz vistos desde el ojo. Los alargados
-   * se reparten en varios puntos. Cada uno, x, y, z y fuerza.
-   */
   /** De 0 a 1, cuánto le queda a una señal por apagarse. Lo que no es una señal vale siempre 1. */
   private seNotaLaSenal({ solido, ahora }: Vivo, escala: number): number {
     if (solido.senal !== true || solido.minimo === undefined) return 1;
@@ -767,6 +764,10 @@ export class Escena {
     return 1 - suave(SENAL_DESDE, SENAL_HASTA, (fino * escala * alto) / (semi[1] * solido.minimo));
   }
 
+  /**
+   * Lo que alumbra el dato: los sólidos encendidos más fuertes, como puntos de luz vistos desde el ojo. Los alargados
+   * se reparten en varios puntos. Cada uno, x, y, z y fuerza.
+   */
   luces(tope: number): Float32Array {
     const puntos: { p: V3; fuerza: number }[] = [];
     this.niveles.forEach((nivel, k) => {
@@ -774,23 +775,26 @@ export class Escena {
       const { d, s, q } = this.situacion.niveles[k] ?? SIN_SITIO;
       for (const vivo of nivel.vivos.values()) {
         const suya = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
+        if (suya < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
         const luz = suya * this.seNotaLaSenal(vivo, s);
-        if (luz < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
-        const [o, x, y, , z] = nivel
-          .esquinas(vivo, this.despieceDe(k))
-          .map((p) => suma(girar(por(this.conMano(p, vivo.pieza), s), q), d));
-        if (o === undefined || x === undefined || y === undefined || z === undefined) continue;
-        const lados = [resta(x, o), resta(y, o), resta(z, o)].sort((a, b) => punto(b, b) - punto(a, a));
-        const [largo = o, ancho = o, fino = o] = lados;
-        const [l, w] = [Math.hypot(...largo), Math.hypot(...ancho)];
-        const desde = suma(o, por(suma(ancho, fino), 0.5));
+        if (luz < 0.02) continue;
+        const [esquina, x, y, z] = nivel.ocupa(vivo, this.despieceDe(k));
+        let [mayor, ancho, fino] = [x, y, z];
+        if (punto(mayor, mayor) < punto(ancho, ancho)) [mayor, ancho] = [ancho, mayor];
+        if (punto(ancho, ancho) < punto(fino, fino)) [ancho, fino] = [fino, ancho];
+        if (punto(mayor, mayor) < punto(ancho, ancho)) [mayor, ancho] = [ancho, mayor];
+        const alOjo = (lado: V3): V3 => girar(por(lado, s), q);
+        const eje = alOjo(mayor);
+        const [l, w] = [largo(eje), largo(ancho) * s];
+        const enElEje = suma(esquina, por(suma(ancho, fino), 0.5));
+        const desde = suma(alOjo(this.conMano(enElEje, vivo.pieza)), d);
         // De lo que es más largo que el cuadro solo cuenta el trozo que se ve.
-        const enMedio = punto(resta(this.situacion.ejes.adelante, desde), largo) / (l * l || 1);
+        const enMedio = punto(resta(this.situacion.ejes.adelante, desde), eje) / (l * l || 1);
         const [t0, t1] = [limitar(enMedio - 0.9 / l), limitar(enMedio + 0.9 / l)];
         if (t1 <= t0) continue;
         const trozos = (t1 - t0) * l > w * 3 ? 5 : 1;
         for (let i = 0; i < trozos; i += 1) {
-          const p = suma(desde, por(largo, t0 + ((t1 - t0) * (i + 0.5)) / trozos));
+          const p = suma(desde, por(eje, t0 + ((t1 - t0) * (i + 0.5)) / trozos));
           const fuerza = (luz * (t1 - t0) * l * limitar(w, 0.006, 0.3)) / trozos;
           if (punto(p, p) < 9) puntos.push({ p, fuerza });
         }

@@ -27,6 +27,8 @@ export const CAPAS = {
   entera: 2,
   /** Donde no hay copias con cuerpo que den sombra. */
   sombra: 3,
+  /** El fondo de las rendijas donde se desvanece. */
+  fondo: 4,
 } as const;
 /** El número con el que se apunta en cada píxel de qué cuerpo es, en dos partes. Es su orden: también dice cuál va encima. */
 const NUMERO_DE_CUERPO = `vec2 numeroDe(uint orden){ uint n = min(orden, 65535u); return vec2(n >> 8, n & 255u) / 255.; }`;
@@ -140,7 +142,7 @@ flat in vec3 v_semi; flat in vec4 v_hechura; flat in vec4 v_dato; flat in float 
 uniform vec4 u_corte;                  // plano visto desde el ojo; la normal mira hacia lo que se quita
 uniform mat4 u_vp;
 uniform vec4 u_rayo;                   // hacia la luz, con w = 1, al hacer su sombra; si no, los rayos salen del ojo
-uniform int u_capa; uniform float u_abre; uniform bool u_sinTapa; uniform vec3 u_paso; uniform ivec3 u_menos; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
+uniform int u_capa; uniform vec4 u_nivel; uniform float u_abre; uniform bool u_sinTapa; uniform vec3 u_paso; uniform ivec3 u_menos; uniform ivec4 u_ventana; uniform vec4 u_losa;   // en una losa: esquina x, esquina z, semiancho y semifondo (negativo si es redonda)
 vec3 g_p; vec3 g_n; bool g_tapa; float g_queda;
 /* Si un punto, en los ejes del sólido, cae en su materia. El hueco de un vaso no lo es. */
 bool dentro(vec3 q){
@@ -176,8 +178,13 @@ void cortar(){
     bool aqui = u_borde.z > 0. && all(greaterThan(c, vec2(u_ventana.xy) - .5)) && all(lessThan(c, vec2(u_ventana.xy + u_ventana.zw) - .5));
     if(u_capa == 3){ if((aqui && enElOvalo(floor(c + .5), 0.) <= 1.) || !paraLaLuz(w)) discard; }
     else {
-      if(aqui) g_queda = max(1. - u_abre, smoothstep(.4, 1., enElOvalo(c, ${FILAS_DE_MARGEN}.)));
-      if(u_capa == 0 ? g_queda < 1. : u_capa == 1 ? g_queda <= 0. || g_queda >= 1. : g_queda < .5) discard;
+      // La tarjeta mira lo que cambia de un píxel a otro de dos en dos. Si el borde parte uno de esos cuadros, el dibujo sale
+      // sin suavizar en lo que queda de él: el cuadro entero es de la superficie que tapa o de la que se mezcla.
+      float e = enElOvalo(c, ${FILAS_DE_MARGEN}.); vec2 alCentro = floor(gl_FragCoord.xy * .5) * 2. + 1. - gl_FragCoord.xy;
+      float delCuadro = e + dot(vec2(dFdx(e), dFdy(e)), alCentro);
+      if(aqui) g_queda = max(1. - u_abre, smoothstep(.4, 1., e));
+      bool tapa = !aqui || max(1. - u_abre, smoothstep(.4, 1., delCuadro)) >= 1.;
+      if(u_capa == 0 ? !tapa : u_capa == 2 ? g_queda < .5 : tapa || g_queda <= 0.) discard;
     }
   }
   g_p = v_rel; g_n = normalize(v_normal); g_tapa = false;
@@ -189,6 +196,9 @@ void cortar(){
     if(v_forma == 7 && u_sinTapa) discard;                       // las filas del corte se dibujan con sus copias
     if(dentro(v_c + v_rayo * t)){ g_tapa = true; g_p = v_rel + rayo * t; g_n = u_corte.xyz; }
   }
+  // Entre dos copias se ve lo que hay debajo, y de lo hondo que está salen los rincones en sombra. La superficie no tiene
+  // rendijas: donde se desvanece, el fondo sube hasta ella poco a poco, y así no se nota dónde empieza.
+  if(u_capa == 4){ if(v_nl.y < .7) discard; float a = -dot(g_n, v_rel); g_p *= 1. + (1. - g_queda) * v_semi.y * 2. * u_nivel.w / max(a, 1e-4); }
   vec4 q = u_vp * vec4(g_p, 1.);
   // Dos sólidos encajados comparten el plano del corte: gana el que se declara después, que es el de dentro.
   float z = q.z / q.w * .5 + .5;
@@ -201,6 +211,12 @@ void cortar(){
 
 export const SOMBRA = `${COMUN}
 void main(){ cortar(); }`;
+
+/** Donde una superficie se desvanece, a qué profundidad queda el fondo de sus rendijas y de quién es. No lleva color. */
+export const FONDO = `${COMUN}
+layout(location=1) out vec4 o_marca;
+${NUMERO_DE_CUERPO}
+void main(){ cortar(); vec2 cuerpo = numeroDe(v_orden); o_marca = vec4(v_resalte, cuerpo.x, 0., cuerpo.y); }`;
 
 /** Lo que tapa la luz a la página. Se pinta visto de frente y corrido hacia donde cae la sombra. */
 export const SILUETA = `${COMUN}
@@ -221,6 +237,7 @@ uniform mat4 u_solVp; uniform mat4 u_domoVp; uniform sampler2DShadow u_sol; unif
 uniform vec3 u_solDir; uniform vec3 u_domoDir; uniform vec3 u_alto; uniform float u_sesgo; uniform float u_sesgoDomo;
 uniform float u_revela;                // 0: en movimiento; 1: una de las muestras que se suman en reposo
 uniform vec3 u_solLuz; uniform vec3 u_cielo; uniform vec3 u_rebote;
+uniform mat4 u_lejosVp; uniform sampler2DShadow u_lejos; uniform float u_conLejos; uniform float u_sesgoLejos;
 float mirar(sampler2DShadow mapa, mat4 vp, vec3 p, float ancho){
   vec3 s = (vp * vec4(p, 1.)).xyz * .5 + .5;
   if(any(lessThan(s, vec3(0.))) || any(greaterThan(s, vec3(1.)))) return 1.;
@@ -228,11 +245,18 @@ float mirar(sampler2DShadow mapa, mat4 vp, vec3 p, float ancho){
   for(int y = -1; y <= 1; y++) for(int x = -1; x <= 1; x++) suma += texture(mapa, vec3(s.xy + vec2(x, y) * t, s.z));
   return suma / 9.;
 }
-float directa(vec3 p, vec3 n){ return mirar(u_sol, u_solVp, p + n * u_sesgo, mix(1.7, 1., u_revela)); }
+/* Fuera de un mapa no se sabe qué da sombra, y entre las copias de una retícula se vería el suelo iluminado. Ahí manda el
+   de lejos, donde la retícula es maciza. */
+float aLoLejos(float cerca, mat4 vp, vec3 p, vec3 n){
+  if(u_conLejos < .5) return cerca;
+  vec2 s = abs((vp * vec4(p, 1.)).xy); float fuera = smoothstep(.8, .98, max(s.x, s.y));
+  return fuera > 0. ? mix(cerca, mirar(u_lejos, u_lejosVp, p + n * u_sesgoLejos, 1.), fuera) : cerca;
+}
+float directa(vec3 p, vec3 n){ return aLoLejos(mirar(u_sol, u_solVp, p + n * u_sesgo, mix(1.7, 1., u_revela)), u_solVp, p, n); }
 vec3 ambiente(vec3 p, vec3 n){
   float h = dot(n, u_alto); vec3 suelo = u_rebote * (.5 - .5 * h);
   if(u_revela < .5) return u_cielo * (.5 + .5 * h) + suelo;
-  return u_cielo * 2. * max(dot(n, u_domoDir), 0.) * mirar(u_domo, u_domoVp, p + n * u_sesgoDomo, 1.) + suelo;
+  return u_cielo * 2. * max(dot(n, u_domoDir), 0.) * aLoLejos(mirar(u_domo, u_domoVp, p + n * u_sesgoDomo, 1.), u_domoVp, p, n) + suelo;
 }
 vec3 aPantalla(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
 vec3 neutro(vec3 c){                   // Khronos PBR Neutral: comprime las luces sin virar el color
@@ -282,7 +306,7 @@ ${LUZ}
 ${MATERIA}
 uniform sampler2D u_luces; uniform bool u_conLuces; uniform ivec3 u_cuantas;
 uniform vec3 u_acento; uniform vec3 u_seccion; uniform vec3 u_papel; uniform vec3 u_tinta;
-uniform float u_pixel; uniform float u_mm; uniform vec4 u_nivel; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform bool u_oscuro;
+uniform float u_pixel; uniform float u_mm; uniform vec2 u_niebla; uniform float u_materia; uniform float u_foco; uniform bool u_oscuro;
 uniform float u_punto;                 // píxeles del lienzo por punto de la estampa
 layout(location=0) out vec4 o_color; layout(location=1) out vec4 o_marca;
 ${NUMERO_DE_CUERPO}

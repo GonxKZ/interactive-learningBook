@@ -27,6 +27,16 @@ describe('dónde responde cada trozo al dedo', () => {
     ]);
   });
 
+  it('detrás del último solo hay sitio para un dedo', () => {
+    expect(zonasDe(seguidos(20, 20, 1, 1, 1), 5)).toEqual([
+      { desde: 0, hasta: 20 },
+      { desde: 20, hasta: 33 },
+      { desde: 33, hasta: 38 },
+      { desde: 38, hasta: 43 },
+      { desde: 43, hasta: 48 },
+    ]);
+  });
+
   test.prop([
     fc.array(fc.integer({ min: 1, max: 40 }), { minLength: 1, maxLength: 30 }),
     fc.integer({ min: 1, max: 12 }),
@@ -54,6 +64,17 @@ describe('a qué escala va el tiempo', () => {
     expect(estrecha.minima).toBeLessThanOrEqual(DEDO);
     expect(estrecha.ventana).toBe(100);
   });
+
+  test.prop([fc.array(fc.integer({ min: 1, max: 40 }), { minLength: 1, maxLength: 12 })])(
+    'si cabe un dedo por trozo, el último tampoco se sale de su sitio',
+    (duran) => {
+      const una = historia(...duran);
+      const { minima } = escalaPara([una]);
+      fc.pre(minima < DEDO);
+      const dedo = DEDO / minima;
+      expect(zonasDe(una.trozos, dedo).at(-1)?.hasta).toBeLessThanOrEqual(una.hasta + dedo + 1e-6);
+    },
+  );
 
   it('aunque no haya nada escrito, o haya muchísimo', () => {
     expect(escalaPara([historia()])).toEqual({ minima: 0.5, ventana: 10, salto: 2 });

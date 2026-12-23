@@ -477,8 +477,10 @@
   .puertas__palanca {
     position: absolute;
     inset-block-start: calc((var(--y) - 26) * var(--u));
-    inset-inline-start: calc((var(--x) - 20) * var(--u));
-    inline-size: calc(40 * var(--u));
+    /* En el teléfono más pequeño, 40 unidades se quedan a unas décimas de los 24 píxeles que necesita un dedo. */
+    --mide: max(40 * var(--u), 1.5rem);
+    inset-inline-start: calc(var(--x) * var(--u) - var(--mide) / 2);
+    inline-size: var(--mide);
     block-size: calc(52 * var(--u));
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);

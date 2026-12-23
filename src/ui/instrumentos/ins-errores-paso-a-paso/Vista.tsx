@@ -3,7 +3,7 @@ import { mesaDeErrores } from '#dominio/instrumentos/ins-errores-paso-a-paso/ins
 import { textoDe } from '#dominio/instrumentos/ins-errores-paso-a-paso/programa.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
-import { useALaVista } from './a-la-vista.ts';
+import { useALaVista } from '../comun/a-la-vista.ts';
 import { montonDe, tiempoDe } from './geometria.ts';
 import type { Bloque, Byte, Monton, Tiempo, Vida } from './geometria.ts';
 import { lecturaDe } from './historia.ts';
@@ -143,43 +143,27 @@ function Renglon({ estado: { programa, hechas } }: Pick<Props, 'estado'>) {
 const conCodigo = (texto: string) =>
   texto.split('`').map((trozo, i) => (i % 2 === 1 ? <code key={i}>{trozo}</code> : trozo));
 
-/** El programa entero, en una hoja ancha. Tocar una línea lleva la historia hasta ella. */
+/** El programa entero, en una hoja ancha. Sus líneas se tocan en la regla, que está encima en todos los tamaños. */
 function Listado({
   estado: { programa, hechas },
   tiempo,
-  irA,
-  llega,
-}: Pick<Props, 'estado' | 'irA'> & { readonly tiempo: Tiempo; readonly llega: number }) {
+}: Pick<Props, 'estado'> & { readonly tiempo: Tiempo }) {
   const trozo = useALaVista<HTMLOListElement>('[data-cuando="ahora"]', hechas);
   return (
     <ol className="errores-listado banco__desliza" ref={trozo}>
       {textoDe(programa).map((codigo, i) => {
         const numero = i + 1;
         const marca = tiempo.lineas[i]?.marca ?? null;
-        const dentro = (
-          <>
+        return (
+          <li
+            key={numero}
+            className="errores-orden"
+            data-cuando={tiempo.lineas[i]?.momento}
+            aria-current={numero === hechas ? 'step' : undefined}
+          >
             <span className="errores-numero">{numero}</span>
             <code>{codigo}</code>
             {marca !== null && <Marca cual={marca} />}
-          </>
-        );
-        return (
-          <li key={numero} data-cuando={tiempo.lineas[i]?.momento}>
-            {irA === null || numero > llega ? (
-              <span className="errores-orden">{dentro}</span>
-            ) : (
-              <button
-                type="button"
-                className="errores-orden"
-                aria-current={numero === hechas ? 'step' : undefined}
-                onClick={(evento) => {
-                  evento.preventDefault();
-                  irA(numero);
-                }}
-              >
-                {dentro}
-              </button>
-            )}
           </li>
         );
       })}
@@ -308,7 +292,7 @@ function MontonDibujado({
   );
 }
 
-function Vista({ estado, anterior, pieza, irA, medio }: Props) {
+function Vista({ estado, anterior, pieza }: Props) {
   const { programa, hechas } = estado;
   const tiempo = tiempoDe(programa, hechas);
   const monton = montonDe(programa, hechas, anterior !== null);
@@ -316,7 +300,7 @@ function Vista({ estado, anterior, pieza, irA, medio }: Props) {
     <div className="errores banco__desliza">
       <Tiempos tiempo={tiempo} pieza={pieza} />
       <Renglon estado={estado} />
-      <Listado estado={estado} tiempo={tiempo} irA={medio === 'papel' ? null : irA} llega={programa.length} />
+      <Listado estado={estado} tiempo={tiempo} />
       {monton !== null && <MontonDibujado monton={monton} hechas={hechas} pieza={pieza} />}
     </div>
   );

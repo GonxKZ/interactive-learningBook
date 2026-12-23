@@ -60,5 +60,5 @@ export default definirTermino({
         'Con una capacidad potencia de dos, quedarse con los bits bajos da la casilla sin dividir.',
     },
   ],
-  citas: [{ recurso: 'morin-ods-2015', lugar: '§2.3, pp. 51 a 53' }],
+  citas: [{ recurso: 'morin-ods-2015', lugar: '§2.3, pp. 37 a 39' }],
 });

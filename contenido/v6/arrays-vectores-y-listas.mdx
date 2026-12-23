@@ -44,7 +44,7 @@ Todo eso es la interfaz, lo que se puede pedir y lo que significa la respuesta. 
 
 La estructura más sencilla es el <T id="array">array</T>, con todos los elementos seguidos en la memoria. Si el primero está en la dirección `b` y cada uno ocupa `t` bytes, el de la posición `i` está en `b + i · t`. Con números de 8 bytes en un array que empieza en la dirección 1000, el de la posición 5 está en 1000 + 5 · 8, la 1040. Son una multiplicación y una suma tanto si `i` vale 5 como si vale cinco millones, así que leer y cambiar cuestan Θ(1).
 
-Fíjate en lo que esa cuenta no necesita. Para saber dónde está el de la posición 5 no hay que haber leído el 4 ni ningún otro. El procesador puede calcular muchas direcciones seguidas y pedirlas todas sin que haya llegado la primera. Dentro de unas páginas será lo que separe trescientos ciclos de uno.
+Fíjate en lo que esa cuenta no necesita. Para saber dónde está el de la posición 5 no hay que haber leído el 4 ni ningún otro. El procesador puede calcular muchas direcciones seguidas y pedirlas todas sin que haya llegado la primera. En [Muchos viajes a la vez](#muchos-viajes-a-la-vez) será lo que separe trescientos ciclos de uno.
 
 La memoria tampoco entrega números sueltos. Entrega <T id="linea-de-cache">líneas</T> de 64 bytes, y en una caben ocho de estos. Cuando el recorrido pide el primero de la línea, los otros siete vienen con él. Como las líneas se van pidiendo por orden, la <T id="prebusqueda">prebúsqueda</T> se adelanta y las trae antes de que hagan falta.
 
@@ -200,7 +200,7 @@ Al sacar uno quedan 1024, la mitad, y el vector se muda a 1024 casillas. Ha qued
   </Respuesta>
 </Predice>
 
-El problema es que se crece y se encoge en la misma frontera, y basta con cruzarla en los dos sentidos. Las notas del MIT la separan. Se espera a que quede ocupado un cuarto y entonces se reduce a la mitad <F id="mit-6046j-2015-lec05" en="p. 3" />. El trozo nuevo queda medio lleno, con mucho que meter para llenarlo y mucho que sacar para bajar otra vez al cuarto. Entre dos mudanzas hay por fuerza muchas operaciones baratas que las pagan. El cuarto no tiene nada de especial. Morin encoge cuando la capacidad llega al triple de lo ocupado y la deja en el doble <F id="morin-ods-2015" en="§2.1, pp. 46 a 49" />, y también le vale.
+El problema es que se crece y se encoge en la misma frontera, y basta con cruzarla en los dos sentidos. Las notas del MIT la separan. Se espera a que quede ocupado un cuarto y entonces se reduce a la mitad <F id="mit-6046j-2015-lec05" en="p. 3" />. El trozo nuevo queda medio lleno, con mucho que meter para llenarlo y mucho que sacar para bajar otra vez al cuarto. Entre dos mudanzas hay por fuerza muchas operaciones baratas que las pagan. El cuarto no tiene nada de especial. Morin encoge cuando la capacidad llega al triple de lo ocupado y la deja en el doble <F id="morin-ods-2015" en="§2.1, pp. 32 a 35" />, y también le vale.
 
 La hucha se arregla igual. Por debajo de la mitad se usa otra fórmula, Φ = m/2 − n, que vale 0 a la mitad y va subiendo según se vacía. En el primer ejercicio demostrarás con ella que sacar también cuesta Θ(1) amortizado.
 
@@ -333,7 +333,7 @@ Una estructura así falla en los bordes, cuando está llena, cuando se vacía o 
 
 <Salida ejemplo="arrays-vectores-y-listas/circular" paso="ejecutar" />
 
-Morin construye la suya con el resto de la división, que vale para cualquier capacidad, y la muda a un array mayor cuando se llena <F id="morin-ods-2015" en="§2.3, pp. 51 a 53" />. Es el tercer ejercicio. Las colas entre una interrupción y el programa principal que viste en <C id="interrupciones">Que el hardware te avise</C> eran búferes circulares y no crecían, porque quien mete no puede pararse a pedir memoria.
+Morin construye la suya con el resto de la división, que vale para cualquier capacidad, y la muda a un array mayor cuando se llena <F id="morin-ods-2015" en="§2.3, pp. 37 a 39" />. Es el tercer ejercicio. Las colas entre una interrupción y el programa principal que viste en <C id="interrupciones">Que el hardware te avise</C> eran búferes circulares y no crecían, porque quien mete no puede pararse a pedir memoria.
 
 ## Bloques que no se mudan
 
@@ -349,19 +349,19 @@ Ahí están los bloques en la última línea, de 64 en 64. Cuando se llena el ú
 
 Un bloque fijo de 512 bytes es mucho si la secuencia tiene tres elementos. Con diez millones hacen falta más de ciento cincuenta mil bloques. La **RootishArrayStack** que cuenta Morin hace que crezcan. El primero tiene una casilla, el segundo dos, el tercero tres. Con `r` bloques caben 1 + 2 + … + r, que es `r(r + 1)/2`, así que para `n` elementos hacen falta alrededor de √(2n). Las primeras líneas de la salida son de una de esas. El elemento 7 está en el bloque 3, casilla 1.
 
-Lo que se gana es sitio. Como mucho hay dos bloques sin llenar, y ninguno pasa de √(2n) casillas más o menos. El programa necesitó 4472 bloques para diez millones de elementos. Entre las casillas de los dos últimos y una dirección por bloque no llegan a 14 000 huecos. Un vector que acabara de doblar con ese tamaño tendría millones de casillas vacías. Morin demuestra además que no se puede bajar de ahí. Cualquier estructura que crezca de uno en uno desperdicia en algún momento del orden de √n <F id="morin-ods-2015" en="§2.6.2, p. 69" />.
+Lo que se gana es sitio. Como mucho hay dos bloques sin llenar, y ninguno pasa de √(2n) casillas más o menos. El programa necesitó 4472 bloques para diez millones de elementos. Entre las casillas de los dos últimos y una dirección por bloque no llegan a 14 000 huecos. Un vector que acabara de doblar con ese tamaño tendría millones de casillas vacías. Morin demuestra además que no se puede bajar de ahí. Cualquier estructura que crezca de uno en uno desperdicia en algún momento del orden de √n <F id="morin-ods-2015" en="§2.6.2, p. 55" />.
 
 Encontrar el bloque del elemento `i` cuesta una raíz cuadrada. Desde el principio hasta el final del bloque `b` hay `(b + 1)(b + 2)/2` casillas, y se busca el primer `b` para el que esa cantidad pasa de `i`. Despejando sale la fórmula del programa, que la ha comprobado con diez millones de índices.
 
 <Codigo ejemplo="arrays-vectores-y-listas/por-bloques" archivo="bloques.cpp" region="bloque" />
 
-Queda la lista de bloques. Es una lista doblemente enlazada en la que cada nodo lleva un array pequeño. Morin deja que cada uno tenga entre `b − 1` y `b + 1` elementos, menos el último <F id="morin-ods-2015" en="§3.3, pp. 86 a 89" />. Para meter uno en medio se corren unos pocos en los bloques de al lado, y para llegar a la posición `i` se leen unos `i/b` punteros en lugar de `i`. Todas estas estructuras pagan lo mismo, algunas casillas vacías, para que casi siempre el siguiente elemento esté al lado del anterior.
+Queda la lista de bloques. Es una lista doblemente enlazada en la que cada nodo lleva un array pequeño. Morin deja que cada uno tenga entre `b − 1` y `b + 1` elementos, menos el último <F id="morin-ods-2015" en="§3.3, pp. 72 a 75" />. Para meter uno en medio se corren unos pocos en los bloques de al lado, y para llegar a la posición `i` se leen unos `i/b` punteros en lugar de `i`. Todas estas estructuras pagan lo mismo, algunas casillas vacías, para que casi siempre el siguiente elemento esté al lado del anterior.
 
 ## Un modelo en el que todo queda igual de lejos
 
 <Desarrolla tema="modelo-ram-frente-a-jerarquia" />
 
-Volvamos a los tres recorridos del principio. En el modelo que usan los libros de algoritmos, la memoria es una fila de celdas y <Epi c="ilustracion">leer una cualquiera cuesta un paso</Epi> <F id="morin-ods-2015" en="§1.4, p. 33" />. El vector lee dos millones de celdas. Las listas, cuatro, porque además del número hay que leer el puntero. Las dos listas empatan, y el vector gana por el doble.
+Volvamos a los tres recorridos del principio. En el modelo que usan los libros de algoritmos, la memoria es una fila de celdas y <Epi c="ilustracion">leer una cualquiera cuesta un paso</Epi> <F id="morin-ods-2015" en="§1.4, p. 19" />. El vector lee dos millones de celdas. Las listas, cuatro, porque además del número hay que leer el puntero. Las dos listas empatan, y el vector gana por el doble.
 
 En la máquina, un paso de esos puede durar muy distinto. <Epi c="implementacion">En un Zen 4, un dato que está en la L1 llega en 4 o 5 ciclos, uno de la L2 en 14 o más, y uno de la L3 en unos 50 de media</Epi> <F id="amd-2023-sog-zen4-57647" en="§2.6, pp. 17 y 19" />. Si hay que ir a la memoria son cientos. Los nodos de cada lista ocupan 64 millones de bytes y no caben en ninguna de las tres cachés, y sin embargo una se recorre como si toda ella estuviera en la L1.
 
@@ -425,6 +425,8 @@ Los saltos son los mismos y casi todos fallan, como antes. Lo que ha cambiado es
 
 Eso es el <T id="paralelismo-de-memoria">paralelismo de memoria</T>, y tiene un tope. Cada carga que falla en la L1 ocupa una entrada de una tabla del procesador hasta que llega su línea. <Epi c="implementacion">En el Zen 4 se pueden seguir 24 fallos a la vez</Epi> <F id="amd-2023-sog-zen4-57647" en="p. 40" />. En la salida se nota al final. De 8 listas a 16 el salto cuesta casi la mitad, y de 16 a 32 apenas baja. Que el freno sea esa tabla es lo más probable. Con este experimento no se puede asegurar, porque también hay un límite para las traducciones de páginas que se pueden buscar a la vez.
 
+Queda un número que nada de esto explica. Esperar por dos líneas a la vez puede dejar el salto en la mitad, y por ocho, en la octava parte. Aquí baja más, a 173 ciclos con dos listas y a 37 con ocho. Al repetir la prueba en el orden contrario y con páginas de 2 MiB ha vuelto a pasar. Parece que un viaje suelto a la memoria sale más caro que el mismo viaje cuando hay otros en camino, y con lo que mide este programa no se puede saber por qué.
+
 Ya se puede explicar la primera fila del programa del principio. El vector también lee números que están en la memoria. Pero sus direcciones salen de una suma, y se conocen todas desde el primer momento. El procesador y la prebúsqueda van pidiendo muchas líneas por delante, y cuando el bucle llega a un número lo normal es que ya esté ahí.
 
 ## Una lista recién hecha engaña
@@ -467,7 +469,7 @@ A cambio del espacio se pierde la comprobación del compilador. Un puntero a nod
 
 <Desarrolla tema="algoritmos-para-el-hardware-real" />
 
-Dasgupta, Papadimitriou y Vazirani avisaron de todo esto en el prólogo de su libro, de 2006. Cuentan pasos, dicen, porque lo que tarda cada uno depende del procesador y hasta de cómo use la caché, y tenerlo en cuenta sería una tarea de pesadilla cuyo resultado no serviría para el ordenador de al lado <F id="dpv-2006-ch00" en="p. 5" />. Un par de páginas después piden que no se tome por desprecio, porque quienes programan pasarían noches en vela por ir el doble de deprisa <F id="dpv-2006-ch00" en="p. 7" />. El libro abierto de Morin, de 2015, declara su modelo de memoria al empezar, con las celdas que cuestan todas lo mismo. El de Jeff Erickson, de 2019, menciona los fallos de caché como otra cosa que a veces interesa contar <F id="erickson-algorithms-2019" en="p. 35" />.
+Dasgupta, Papadimitriou y Vazirani avisaron de todo esto en el prólogo de su libro, de 2006. Cuentan pasos, dicen, porque lo que tarda cada uno depende del procesador y hasta de cómo use la caché, y tenerlo en cuenta sería una tarea de pesadilla cuyo resultado no serviría para el ordenador de al lado <F id="dpv-2006-ch00" en="p. 15" />. Un par de páginas después piden que no se tome por desprecio, porque quienes programan pasarían noches en vela por ir el doble de deprisa <F id="dpv-2006-ch00" en="p. 17" />. El libro abierto de Morin, de 2015, declara su modelo de memoria al empezar, con las celdas que cuestan todas lo mismo. El de Jeff Erickson, de 2019, menciona los fallos de caché como otra cosa que a veces interesa contar <F id="erickson-algorithms-2019" en="p. 17" />.
 
 <Hito id="ms-2022-erickson-morin-slotin-algorithms-modern-hw">Sergey Slotin</Hito> empezó por el otro lado. *Algorithms for Modern Hardware* se dirige, entre otros, a quien acaba de terminar un curso de algoritmos y quiere maneras de acelerar un programa más prácticas que bajar de `n log n` a `n log log n` <F id="slotin-2022-alg-00_index" en="presentación" />. Toma problemas que ya están en los otros libros, como buscar por mitades o recorrer un árbol, los programa pensando en las líneas y en lo que se puede pedir a la vez, y mide el resultado en un procesador concreto. Sus tiempos no valen para otra máquina, tal como habían avisado los de 2006. Lo que sí se puede llevar a otra es la explicación de por qué salen.
 
@@ -554,6 +556,12 @@ Alguien ha leído que `reserve` evita mudanzas y lo ha puesto delante de cada in
 
 Di cuántas mudanzas hay al meter diez mil números con esa línea y cuántas sin ella. ¿En qué se parece a la primera columna de la tabla de copias?
 
+<Pista>
+
+La capacidad después de cada vuelta es justo la que se ha pedido. Mira cuántas casillas libres se encuentra la vuelta siguiente.
+
+</Pista>
+
 <Solucion>
 
 <Salida ejemplo="arrays-vectores-y-listas/reservar" paso="ejecutar" />
@@ -568,6 +576,12 @@ Di cuántas mudanzas hay al meter diez mil números con esa línea y cuántas si
 Un servidor guarda en memoria las cien mil páginas pedidas más recientemente. Cuando alguien pide una que ya está, pasa a ser la primera. Cuando llega una nueva y no hay sitio, se va la última. Una tabla aparte dice, para cada página, dónde está su elemento en la secuencia, y ese dato tiene que seguir valiendo aunque el elemento cambie de puesto.
 
 Elige entre una `std::list`, un `std::vector` ordenado de la más reciente a la más antigua y un array de cien mil nodos con índices de 32 bits a anterior y siguiente. Di qué cuesta cada operación y qué guarda la tabla en cada caso.
+
+<Pista>
+
+Empieza por lo que tiene apuntado la tabla. Cuando una página pasa a ser la primera, ¿a cuántas de las otras les cambia el dato?
+
+</Pista>
 
 <Solucion>
 

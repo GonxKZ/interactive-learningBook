@@ -109,7 +109,7 @@ La fuente es la misma las tres veces. A `uno` lo ha escrito clang, y sus bytes s
 
 La última línea compara `tres` con el que se escribió a mano. También son iguales. gcc no guarda los comentarios, ni si el 10 lo puso una persona o salió de un `@n`, y de dos fuentes distintas ha sacado el mismo archivo.
 
-Si no coinciden hay dos sospechosos. Puede que el compilador traduzca mal su propio código, y entonces el de la segunda etapa ya no hace lo mismo que el de la primera. O puede que no escriba siempre lo mismo con la misma entrada, porque mire la hora, una dirección de memoria o un dato que nadie ha inicializado. El manual de GCC lo resume en que los archivos tienen que ser los mismos sin importar cómo se compiló él <F id="06-2026-gcc-internals-manual-gccint" en="p. 70" />. En Rust también hay una tercera etapa, que es optativa y se llama la prueba del mismo resultado <F id="10-2026-rustc-dev-guide-print" en="«Stage 3: the same-result test»" />.
+Si `dos` y `tres` no coinciden hay dos sospechosos. Puede que el compilador traduzca mal su propio código, y entonces el de la segunda etapa ya no hace lo mismo que el de la primera. O puede que no escriba siempre lo mismo con la misma entrada, porque mire la hora, una dirección de memoria o un dato que nadie ha inicializado. El manual de GCC lo resume en que los archivos tienen que ser los mismos sin importar cómo se compiló él <F id="06-2026-gcc-internals-manual-gccint" en="p. 70" />. En Rust también hay una tercera etapa, que es optativa y se llama la prueba del mismo resultado <F id="10-2026-rustc-dev-guide-print" en="«Stage 3: the same-result test»" />.
 
 Coincidir no quiere decir que esté bien. Si el compilador traduce mal algo que él no usa, las tres etapas salen perfectas.
 

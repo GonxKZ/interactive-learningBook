@@ -55,6 +55,8 @@ interface Vuelo {
 interface Marca {
   readonly nodo: Node;
   readonly lugar: number;
+  /** En la página no hay letras: es el principio de su bloque, que puede estar en una de antes. */
+  readonly enBlanco?: true;
 }
 
 export interface DetalleAntesDePasar {
@@ -228,7 +230,8 @@ export function abrirLibro(libro: HTMLElement): void {
       return;
     }
     const bloque = bloques.find(({ hasta }) => hasta >= pagina);
-    marca = primeraLetra() ?? (bloque === undefined ? null : { nodo: bloque.elemento, lugar: 0 });
+    marca =
+      primeraLetra() ?? (bloque === undefined ? null : { nodo: bloque.elemento, lugar: 0, enBlanco: true });
   }
 
   function paginaDeLaMarca({ nodo, lugar }: Marca): number | null {
@@ -617,10 +620,13 @@ export function abrirLibro(libro: HTMLElement): void {
     // Al imprimir no hay columnas que contar. Cuando acaba, el tamaño vuelve a cambiar y se pasa por aquí.
     if (enPapel.matches) return;
     vuelo?.acabar(cumplida(vuelo));
+    const deOtroTamano = cambiaDeTamano || haCambiado();
+    cambiaDeTamano = false;
     componer();
     // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
-    // volver a girarlo iría llevando la lectura hacia atrás.
-    const suya = marca === null ? null : paginaDeLaMarca(marca);
+    // volver a girarlo iría llevando la lectura hacia atrás. La de una página en blanco solo sirve si todo ha cambiado
+    // de sitio. Si no, llevaría a una página de antes, y como esto pasa con cada letra que llega, no se podría pasar.
+    const suya = marca === null || (marca.enBlanco === true && !deOtroTamano) ? null : paginaDeLaMarca(marca);
     quedarse(pliegoDe(suya ?? Math.min(pagina, total), hojas), {
       enDireccion: false,
       enMarca: suya !== null,
@@ -634,6 +640,8 @@ export function abrirLibro(libro: HTMLElement): void {
   vara.className = 'vara';
   hojasDelLibro.append(vara);
   let letra = vara.offsetWidth;
+  /** Desde la última vez que se compuso. */
+  let cambiaDeTamano = false;
   function haCambiado(): boolean {
     return (
       paginas.clientWidth !== ancho * hojas || paginas.clientHeight !== alto || vara.offsetWidth !== letra
@@ -642,6 +650,7 @@ export function abrirLibro(libro: HTMLElement): void {
   const medidor = new ResizeObserver(() => {
     if (!haCambiado()) return;
     letra = vara.offsetWidth;
+    cambiaDeTamano = true;
     pedirRecomponer();
   });
   medidor.observe(paginas);

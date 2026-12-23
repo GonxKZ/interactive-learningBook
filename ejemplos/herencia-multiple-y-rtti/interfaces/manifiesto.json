@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/interfaces",
+  "titulo": "Lo que ocupa cada interfaz",
+  "archivos": [
+    "interfaces.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una, dos y cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra interfaces.cpp -o interfaces && ./interfaces",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

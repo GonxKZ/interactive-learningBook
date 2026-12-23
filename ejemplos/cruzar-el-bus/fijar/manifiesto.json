@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/fijar",
+  "titulo": "Lo que cuesta fijar memoria",
+  "archivos": [
+    "fijar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Pedirla y estrenarla, fijar la que ya hay y pedirla fijada",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fijar.cu -o fijar && ./fijar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +256 +\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/trozos",
+  "titulo": "Mil copias pequeñas o una grande",
+  "archivos": [
+    "trozos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "1024 trozos de 4 KiB, uno a uno y juntos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 trozos.cu -o trozos && ./trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "juntarlas y copiar 4 MiB"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

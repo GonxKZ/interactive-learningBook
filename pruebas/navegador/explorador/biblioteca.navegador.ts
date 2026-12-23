@@ -35,8 +35,6 @@ const OBRAS_EXTREMAS = [
   '17-2022-dao-flashattention',
 ] as const;
 
-test.describe.configure({ mode: 'serial' });
-
 test.beforeAll(async () => {
   test.setTimeout(600_000);
   const { bien, avisos } = await construir('biblioteca', {}, SIN_BIBLIOTECA);

@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/traza",
+  "huella": "d20dd15d554d481a38649f35c0ff075f5a7dc9e6f0d33c3fb5b048797004115f",
+  "huellas": {
+    "manifiesto": "f0603d89de11c4bfca0f590182d786530426ec094322ad8282280b579a978e4f",
+    "archivos": [
+      {
+        "nombre": "traza.cu",
+        "huella": "1dd916e30ce1f2e16ae616c410eb33cfc9a5c83c9333a782450fb03f4a8c2044"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:17:19.460Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.6
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 traza.cu -o traza && nsys profile -t cuda -o copias ./traza > /dev/null 2>&1 && nsys stats -q --report cuda_gpu_trace --format csv copias.nsys-rep 2> /dev/null | LC_ALL=C awk -F, 'NR == 1 { printf \"%10s %10s %12s %10s %8s\\n\", \"ms\", \"MB\", \"MB/s\", \"origen\", \"destino\" } NR > 1 && $15 != \"\" { printf \"%10.2f %10s %12s %10s %8s\\n\", $2 / 1e6, $13, $14, $15, $16 }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "        ms         MB         MB/s     origen  destino\n     14.47     67.109     4630.512   Pageable   Device\n      5.31     67.109    12616.466     Pinned   Device\n     13.30     67.109     5033.165   Pageable   Device\n      4.99     67.109    13421.773     Pinned   Device\n     12.54     67.109     5301.600   Pageable   Device\n      5.02     67.109    13354.664     Pinned   Device\n",
+      "errores": ""
+    }
+  ]
+}

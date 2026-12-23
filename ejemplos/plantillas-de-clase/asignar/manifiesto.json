@@ -1,0 +1,55 @@
+{
+  "id": "plantillas-de-clase/asignar",
+  "titulo": "Dos vectores que no se pueden mezclar",
+  "determinista": true,
+  "archivos": [
+    "asignar.cpp",
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "asignar",
+      "titulo": "Asignar un `vector<int>` a un `vector<long>`, con GCC",
+      "orden": "g++ -std=c++23 -c asignar.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no match for ‘operator=’"
+        }
+      }
+    },
+    {
+      "id": "asignar-clang",
+      "titulo": "Asignar un `vector<int>` a un `vector<long>`, con Clang",
+      "orden": "clang++ -std=c++23 -c asignar.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no viable overloaded '='"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Copiar los elementos uno a uno, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 9, 4]"
+        }
+      }
+    },
+    {
+      "id": "copiar-clang",
+      "titulo": "Copiar los elementos uno a uno, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 9, 4]"
+        }
+      }
+    }
+  ]
+}

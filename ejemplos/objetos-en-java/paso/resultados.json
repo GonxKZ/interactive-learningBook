@@ -1,0 +1,84 @@
+{
+  "id": "objetos-en-java/paso",
+  "huella": "b9f35ffc23da7b7ebb7a256476f5eccf75a4650d1a68519d002c869dd7c4190f",
+  "huellas": {
+    "manifiesto": "50654558fc581ca1f1695422198b752e8e78f864db63c7681f621fe95d549a01",
+    "archivos": [
+      {
+        "nombre": "Particula.java",
+        "huella": "0ecdbf496896f5b0c1d3692d6a064380cff23025dde3414bae1c4686db329a80"
+      },
+      {
+        "nombre": "Mueve.java",
+        "huella": "6d9a8ff85a1fdfb811e4a448c7ec5ee13b47e4fbcb7ba55ae9dbfdc908e07175"
+      },
+      {
+        "nombre": "Intercambia.java",
+        "huella": "4c658a919f972b65107fa0687bd174f2de752f013f48cc93471a5056e4eb78f6"
+      },
+      {
+        "nombre": "Parecidos.java",
+        "huella": "94bcd48d66f685aea65f49cc3661ddc717b072745a7e9f7d4fd019b71c841b69"
+      },
+      {
+        "nombre": "intercambia.cpp",
+        "huella": "b8ee5b4467eb0d4c50aae4bcb5d2704abe6583be747dbab9a2b20eea9c8757ca"
+      },
+      {
+        "nombre": "intercambia.py",
+        "huella": "de1018970c705b609167f9107dbd3eb69456f3adae7546a4cf90c78f7655e0dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:45:53.191Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mueve",
+      "orden": "javac Mueve.java && java Mueve",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a está en 11\n",
+      "errores": ""
+    },
+    {
+      "id": "intercambia",
+      "orden": "javac Intercambia.java && java Intercambia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a está en 10\nb está en 20\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra intercambia.cpp -o intercambia && ./intercambia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a está en 20\nb está en 10\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 intercambia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a está en 10\nb está en 20\n",
+      "errores": ""
+    },
+    {
+      "id": "parecidos",
+      "orden": "javac Parecidos.java && java Parecidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "reasigna: 10\ndobla:    [2, 4, 6]\nsuma:     5\nsaluda:   Ada\n",
+      "errores": ""
+    }
+  ]
+}

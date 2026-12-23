@@ -1,0 +1,55 @@
+{
+  "id": "type-id-y-const/dividir",
+  "titulo": "Dividir una lista entre su primer elemento",
+  "determinista": true,
+  "archivos": [
+    "dividir.cpp",
+    "copia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "puntero",
+      "titulo": "Con un puntero al primero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 20 30 40"
+        }
+      }
+    },
+    {
+      "id": "puntero-clang",
+      "titulo": "Con un puntero al primero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 20 30 40"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Con una copia, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 3 4"
+        }
+      }
+    },
+    {
+      "id": "copia-clang",
+      "titulo": "Con una copia, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 2 3 4"
+        }
+      }
+    }
+  ]
+}

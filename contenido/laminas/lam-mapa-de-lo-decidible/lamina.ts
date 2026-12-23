@@ -8,6 +8,7 @@ const lamina: Lamina = {
   pregunta: '¿Qué puede prometer un programa cuando le haces una pregunta sobre otro programa?',
   omite: [
     'El tamaño de cada terreno no mide nada. En los tres hay infinitas preguntas.',
+    'En las dos preguntas de abajo se puede confirmar el no. Hay otras en las que no se puede confirmar ninguna de las dos respuestas, como si un programa se para con todas las entradas.',
     'Por debajo del último hay más escalones, cada uno más difícil que el anterior, y no están dibujados.',
     'Decidible no quiere decir rápido. El mapa no dice cuánto se tarda.',
   ],
@@ -62,7 +63,7 @@ const lamina: Lamina = {
       nombre: 'Semidecidible',
       categoria: 'ilustracion',
       queEs:
-        'Hay un programa que confirma todos los síes. Cuando la respuesta es no, puede quedarse esperando.',
+        'Hay un programa que confirma todos los síes. Cuando la respuesta es no, puede quedarse esperando. Las decidibles también lo cumplen, y aquí están las que no lo son.',
       porQue:
         'Muchas preguntas se contestan con un «ha ocurrido», y para eso basta con mirar el tiempo suficiente.',
       termino: 'decidible',
@@ -86,7 +87,7 @@ const lamina: Lamina = {
       nombre: '¿Escribirá algo en la pantalla?',
       categoria: 'ilustracion',
       queEs: 'Una pregunta que parece más fácil que la de la parada.',
-      porQue: 'Con dos cambios en el programa, quien la contestara contestaría también la de la parada.',
+      porQue: 'Con tres cambios en el programa, quien la contestara contestaría también la de la parada.',
     },
     {
       id: 'semidecidible/sin-valor',
@@ -105,7 +106,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Ningún programa confirma todos los síes.',
       porQue:
-        'Son preguntas cuya respuesta es que algo no ocurrirá nunca. Para verlo habría que esperar hasta el final, y no hay final.',
+        'En las dos de aquí, el sí quiere decir que algo no ocurrirá nunca. Para verlo habría que esperar hasta el final, y no hay final.',
       cita: erickson('§7.3, lema 5, p. 3'),
     },
     {
@@ -128,26 +129,37 @@ const lamina: Lamina = {
       termino: 'falso-positivo',
     },
   ],
+  matices: [
+    {
+      id: 'con-limite',
+      verbo: 'copia',
+      directa: 'le pone un límite a',
+      inversa: 'tiene una versión con límite en',
+      detras: { directa: 'la misma pregunta con un límite', inversa: 'la misma pregunta sin el límite' },
+      queSignifica: 'La misma pregunta, hecha solo sobre los programas que respetan un límite.',
+    },
+  ],
   relaciones: [
     {
       tipo: 'transforma',
       desde: 'parada',
       hacia: 'semidecidible/escribe',
       explicacion:
-        'Se quitan los `printf` del programa y se añade uno al final. Escribe algo si el programa del principio se para.',
+        'Se quitan los `printf` del programa y se pone uno al final y otro delante de cada `exit`. Escribe algo si el programa del principio se para.',
       cita: erickson('§7.9, pp. 8 y 9'),
     },
     {
       tipo: 'transforma',
       desde: 'parada',
       hacia: 'semidecidible/sin-valor',
-      explicacion: 'Se pone detrás del programa una variable sin valor. Se usa si el programa se para.',
+      explicacion:
+        'Se da un valor a todas las variables del programa. Al final y delante de cada `exit` se usa una nueva que no lo tiene, y eso ocurre solo si el programa se para.',
     },
     {
       tipo: 'transforma',
       desde: 'ni-eso/no-se-para',
       hacia: 'ni-eso/nunca-sin-valor',
-      explicacion: 'Con el mismo cambio, nunca se usa si el programa no se para.',
+      explicacion: 'Con los mismos cambios, la variable sin valor no se usa nunca si el programa no se para.',
     },
     {
       tipo: 'necesita',
@@ -168,10 +180,12 @@ const lamina: Lamina = {
       explicacion: 'En las dos se sabe de antemano cuánto hay que mirar, un texto entero o mil pasos.',
     },
     {
-      tipo: 'transforma',
-      desde: 'parada',
-      hacia: 'decidible/un-kib',
-      explicacion: 'Al ponerle un límite a la memoria, la misma pregunta cambia de terreno.',
+      tipo: 'copia',
+      matiz: 'con-limite',
+      desde: 'decidible/un-kib',
+      hacia: 'parada',
+      explicacion:
+        'Es la misma pregunta con un límite de memoria, y el límite la cambia de terreno. Saber contestar esta no sirve para la otra, que también habla de los programas que piden más.',
     },
   ],
   recorridos: [
@@ -205,7 +219,7 @@ const lamina: Lamina = {
         {
           pieza: 'ni-eso/nunca-sin-valor',
           texto:
-            'De `abrigo` queremos oír que está bien. Es la pregunta contraria, y está un escalón más abajo.',
+            'De `abrigo` queremos oír que sí, que está libre. Ese sí no hay programa que lo confirme siempre. Se puede confirmar el no, y por eso está un escalón más abajo.',
         },
       ],
     },

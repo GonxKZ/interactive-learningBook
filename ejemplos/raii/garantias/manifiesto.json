@@ -1,0 +1,34 @@
+{
+  "id": "raii/garantias",
+  "titulo": "Negar la memoria en cada sitio donde se pide",
+  "archivos": [
+    "falla.hpp",
+    "lote.cpp",
+    "con-guarda.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "lote",
+      "titulo": "Cuatro operaciones que fallan",
+      "orden": "g++ -std=c++23 -Wall -Wextra lote.cpp -o lote && ./lote",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "meter_a_medias"
+        }
+      }
+    },
+    {
+      "id": "con-guarda",
+      "titulo": "Las del ejercicio",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-guarda.cpp -o con-guarda && ./con-guarda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "va bien  4 masas y 4 nombres"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

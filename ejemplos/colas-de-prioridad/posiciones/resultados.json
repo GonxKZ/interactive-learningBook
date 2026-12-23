@@ -1,0 +1,53 @@
+{
+  "id": "colas-de-prioridad/posiciones",
+  "huella": "d7eff495858c0942b04ceacc7fb8e6ee9d77ebb3155ee4a1daded3b6d1783e2c",
+  "huellas": {
+    "manifiesto": "225cad722fa7f4b9baab658064b1d6dfeaa20da871483eabd8129542d6fc7b81",
+    "archivos": [
+      {
+        "nombre": "con-posiciones.hpp",
+        "huella": "b2ef5b4865d5e4662c64d56477c27fc382459c34b57327ba6b0852fe2993a736"
+      },
+      {
+        "nombre": "grafo.hpp",
+        "huella": "c48aa74b2c2e36839d4bafdd7ddce465043adb5dda264574abc8975d02a0f69a"
+      },
+      {
+        "nombre": "caminos.hpp",
+        "huella": "fe50231b07fb9a056815797f39405ec1e2b6c561cfa7c641f5ae5fba08fb31a5"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "e8c7ab7c74c62394282de80034de4be2c580ff5344fb97630e752cfc6c58d11a"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "1538d3c7da19acb66bf5a21e80971afd799ec4e2e18122eb1be96285182f3523"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:04:50.432Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                              con posiciones     repitiendo\ngrafo                  vértices   aristas    salen   bajadas    sobran\ncalles                    90000    358800     90000     29430     29432\nal azar, 3 salidas       100000    300000    100000     20111     20120\nal azar, 30 salidas      100000   3000000    100000    200405    200464\nal azar, 100 salidas      20000   2000000     20000     63011     63005\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doscientas mil operaciones, mirando después de cada una que las posiciones son las de verdad\n",
+      "errores": ""
+    }
+  ]
+}

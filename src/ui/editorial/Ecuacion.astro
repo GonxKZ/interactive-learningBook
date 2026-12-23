@@ -1,8 +1,256 @@
 ---
+/**
+ * Una fórmula impresa como una lámina: de cada símbolo baja una línea hasta su nombre. Al tocarlo se enciende
+ * en todas partes y se lee qué es, y al tirar de él cambia su valor y se ve moverse el resultado. Debajo, una
+ * tira por símbolo enseña qué le pasa al resultado en todo su recorrido, todas con la misma escala.
+ *
+ * Sin JavaScript queda la fórmula, la misma con números, qué es cada símbolo, un caso resuelto y los límites.
+ */
+import type { IdTermino } from '#dominio/compartido/identificadores.ts';
+import {
+  alturaDe,
+  escalaDe,
+  inicialesDe,
+  perfilesDe,
+  rayasDeAltura,
+} from '#dominio/explicaciones/formula/perfil.ts';
+import { pasoDe, pasosDe, rayasDe, sitioDe } from '#dominio/explicaciones/formula/recorrido.ts';
+import { masLargosDe } from '#dominio/explicaciones/formula/sitio.ts';
+import { anclaDe } from '#aplicacion/direcciones.ts';
+import { Marcado } from '#ui/texto/Marcado.tsx';
+import hojaDeFormulas from '#ui/estilo/formulas.css?url';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
+import { alcanceDe } from './alcance.ts';
+import { nombrador } from './consultas.ts';
+import {
+  conUnidad,
+  curvaDe,
+  deUnaPuntaAOtra,
+  enFormula,
+  junto,
+  loQueDiceUnaRaya,
+  partible,
+  rayasEnElDibujo,
+  valorConUnidad,
+} from './ecuacion/dibujo.ts';
+import { conValores, dibujarSimbolo, medidasDe, moldeDe, RESULTADO } from './ecuacion/formula.ts';
+import { prepararEcuacion } from './ecuacion/preparar.ts';
+import F from './en-linea/F.astro';
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   id: string;
 }
 const { id } = Astro.props;
+const alcance = alcanceDe(Astro.locals);
+const preparada = alcance === null ? null : prepararEcuacion(alcance, id);
+const [ecuacion, dibujada] = [preparada?.ecuacion ?? null, preparada?.dibujada ?? null];
+
+const valores = ecuacion === null ? {} : inicialesDe(ecuacion);
+const resultado = ecuacion === null ? 0 : ecuacion.calcular(valores);
+const perfiles = ecuacion === null ? [] : perfilesDe(ecuacion, valores);
+const escala = escalaDe(perfiles, ecuacion?.resultado ?? {});
+const rayas = rayasDeAltura(escala);
+const altura = 100 * (alturaDe(escala, resultado) ?? 0);
+/** Lo más largo que se va a leer en cada sitio: el hueco se guarda desde el principio y al mover no se corre nada. */
+const escribirLargos = (como: 'en la fórmula' | 'en la tira') =>
+  ecuacion === null
+    ? { valores: {}, resultado: '' }
+    : masLargosDe(ecuacion, {
+        valor: (numero, suyo) => {
+          const simbolo = ecuacion.simbolos.find((uno) => uno.id === suyo);
+          if (simbolo === undefined) return '';
+          return como === 'en la tira'
+            ? valorConUnidad(numero, simbolo)
+            : enFormula(numero, simbolo, ecuacion);
+        },
+        resultado: (numero) => conUnidad(numero, ecuacion.resultado.unidad),
+      });
+const [largos, largosEnLaFormula] = [escribirLargos('en la tira'), escribirLargos('en la fórmula')];
+/** Las tiras que se mueven. Un símbolo que solo puede valer una cosa no tiene por dónde tirar de él. */
+const tiras = (ecuacion?.simbolos ?? []).map((simbolo, lugar) => {
+  const perfil = perfiles[lugar];
+  return {
+    simbolo,
+    largo: partible(largos.valores[simbolo.id] ?? ''),
+    regla:
+      perfil === undefined || pasosDe(simbolo) === 0
+        ? null
+        : {
+            curva: curvaDe(perfil, escala),
+            sitio: 100 * sitioDe(simbolo, simbolo.inicial),
+            paso: pasoDe(simbolo, simbolo.inicial),
+            ultimo: pasosDe(simbolo),
+            marcas: rayasDe(simbolo)
+              .map(({ sitio, larga }) => `M${(100 * sitio).toFixed(2)} 100V${larga ? 84 : 92}`)
+              .join(''),
+            puntas: [simbolo.minimo, simbolo.maximo].map((punta) =>
+              valorConUnidad(punta, { ...simbolo, unidad: null }),
+            ),
+            alcance: deUnaPuntaAOtra(perfil, ecuacion?.resultado.unidad ?? null),
+          },
+  };
+});
+const nombrar = (termino: IdTermino): string =>
+  alcance === null ? termino : nombrador(alcance.libro)(termino);
+const plano = (texto: string): string => aTextoPlano(texto, nombrar);
+const numeros = {
+  ...Object.fromEntries(
+    (ecuacion?.simbolos ?? []).map((uno) => [
+      uno.id,
+      ecuacion === null ? '' : enFormula(uno.inicial, uno, ecuacion),
+    ]),
+  ),
+  [RESULTADO]: conUnidad(resultado, ecuacion?.resultado.unidad ?? null),
+};
+/** «f = 0,9 y n = 9», de una pieza para que ningún espacio se cuele antes de una coma. */
+const conValoresDelEjemplo = (ecuacion?.simbolos ?? []).map(
+  (uno) =>
+    `${dibujarSimbolo(uno.tex, 'htmlAndMathml')}\u00a0=\u00a0${valorConUnidad(ecuacion?.ejemplo.valores[uno.id] ?? NaN, { ...uno, unidad: null })}`,
+);
+const delEjemplo = [conValoresDelEjemplo.slice(0, -1).join(', '), ...conValoresDelEjemplo.slice(-1)]
+  .filter((parte) => parte !== '')
+  .join(' y ');
+const numerosLargos = { ...largosEnLaFormula.valores, [RESULTADO]: largos.resultado };
+const medidas = ecuacion === null ? {} : medidasDe(ecuacion, numerosLargos);
 ---
 
-<figure data-ecuacion={id}></figure>
+{alcance === null && (
+  <EnObras
+    frase="Aquí irá una fórmula para tocar símbolo a símbolo, que todavía se está componiendo."
+    data-ecuacion={id}
+  />
+)}
+{ecuacion !== null && dibujada !== null && (
+  <ed-ecuacion>
+    {/* Astro pondría en todos los capítulos la hoja que importe un componente: esta va solo con las fórmulas. */}
+    {alcance?.estrenar('hoja:formulas') === true && <link rel="stylesheet" href={hojaDeFormulas} />}
+    <figure
+      class="ec"
+      id={anclaDe(`ecuacion:${ecuacion.id}`) ?? ecuacion.id}
+      data-ecuacion={ecuacion.id}
+      data-elemento={`ecuacion:${ecuacion.id}`}
+      style={medidas}
+    >
+      <figcaption class="ec-titulo">
+        <Marcado texto={ecuacion.titulo} nombrar={nombrar} />
+      </figcaption>
+      <div class="ec-lamina" data-lamina>
+        <div class="ec-formula" data-formula set:html={dibujada.letras} />
+        <div class="ec-rotulos" aria-hidden="true" data-rotulos></div>
+        <div class="ec-cuenta" aria-hidden="true">
+          <div class="ec-numeros" set:html={conValores(dibujada.numeros, numeros)} />
+          <div class="ec-numeros ec-molde" set:html={moldeDe(dibujada.numeros, numerosLargos)} />
+        </div>
+      </div>
+      <div class="ec-dicho">
+        <p class="ec-lee" data-lee>
+          <Marcado texto={ecuacion.seLee} nombrar={nombrar} abre />
+        </p>
+        {[...ecuacion.simbolos, { ...ecuacion.resultado, id: RESULTADO }].map((uno) => (
+          <p id={`${ecuacion.id}-${uno.id}`} data-de={uno.id}>
+            {/* En una lista: entre dos trozos sueltos, un salto de línea al dar formato se vería como un espacio. */}
+            {[
+              <b>{[<Marcado texto={uno.nombre} nombrar={nombrar} />]}</b>,
+              ', que se lee «',
+              <Marcado texto={uno.seLee} nombrar={nombrar} />,
+              '».',
+            ]}{' '}
+            <Marcado texto={uno.queEs} nombrar={nombrar} abre />
+          </p>
+        ))}
+      </div>
+      <ul class="ec-tiras">
+        {tiras.map(({ simbolo, regla, largo }) => (
+          <li
+            class="ec-tira"
+            data-simbolo={simbolo.id}
+            data-nombre={plano(simbolo.nombre)}
+            data-fija={regla === null ? '' : undefined}
+          >
+            <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(simbolo.tex)} />
+            <span class="ec-nombre">
+              <Marcado texto={simbolo.nombre} nombrar={nombrar} />
+            </span>
+            {regla !== null && (
+              <span class="ec-regla" style={`--sitio:${regla.sitio}%;--altura:${altura}%`}>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path class="ec-relleno" d={regla.curva.relleno} data-relleno />
+                  <path class="ec-alturas" d={rayasEnElDibujo(rayas)} data-alturas />
+                  <path class="ec-marcas" d={regla.marcas} />
+                  <path class="ec-curva" d={regla.curva.linea} data-curva />
+                </svg>
+                <input
+                  type="range"
+                  min="0"
+                  max={regla.ultimo}
+                  step="1"
+                  value={regla.paso}
+                  disabled
+                  autocomplete="off"
+                  aria-label={plano(simbolo.nombre)}
+                  aria-describedby={`${ecuacion.id}-${simbolo.id}`}
+                  aria-valuetext={valorConUnidad(simbolo.inicial, simbolo)}
+                  data-mando={simbolo.id}
+                />
+              </span>
+            )}
+            <span class="ec-valor" data-mas-largo={largo}>
+              <span data-valor>{partible(valorConUnidad(simbolo.inicial, simbolo))}</span>
+            </span>
+            {regla !== null && (
+              <span class="ec-pie">
+                <span class="ec-puntas">
+                  {regla.puntas.map((punta) => (
+                    <span>{punta}</span>
+                  ))}
+                </span>
+                <span class="ec-alcance">
+                  <span aria-hidden="true" set:html={dibujarSimbolo(ecuacion.resultado.tex)} />{' '}
+                  <span data-alcance>{regla.alcance}</span>
+                </span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="ec-resultado" data-simbolo={RESULTADO} data-nombre={plano(ecuacion.resultado.nombre)}>
+        <span class="ec-letra" aria-hidden="true" set:html={dibujarSimbolo(ecuacion.resultado.tex)} />
+        <span class="ec-nombre">
+          <Marcado texto={ecuacion.resultado.nombre} nombrar={nombrar} />
+        </span>
+        <span class="ec-valor" data-mas-largo={partible(largos.resultado)}>
+          <output data-salida>{junto(resultado, ecuacion.resultado.unidad)}</output>
+        </span>
+      </p>
+      {rayas !== null && (
+        <p class="ec-escala">
+          La altura va por órdenes de magnitud: de una raya a la siguiente, el resultado es{' '}
+          <span data-raya>{loQueDiceUnaRaya(rayas)}</span>.
+        </p>
+      )}
+      <div class="ec-letra-pequena">
+        <div class="ec-caso">
+          <p>
+            Con <Fragment set:html={delEjemplo} />:
+          </p>
+          <ol>
+            {ecuacion.ejemplo.desarrollo.map((paso) => (
+              <li>
+                <Marcado texto={paso} nombrar={nombrar} abre />
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p>
+          <Marcado texto={ecuacion.limites} nombrar={nombrar} abre />
+          <F id={ecuacion.cita.recurso} en={ecuacion.cita.lugar} />
+        </p>
+      </div>
+    </figure>
+  </ed-ecuacion>
+)}
+
+<script>
+  import './cliente/ecuacion.ts';
+</script>

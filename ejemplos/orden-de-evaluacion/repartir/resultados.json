@@ -1,0 +1,28 @@
+{
+  "id": "orden-de-evaluacion/repartir",
+  "huella": "f11461a63a0a4c8ea17cb3127020390141c29f438442a79c73d1d5d6352022dc",
+  "huellas": {
+    "manifiesto": "7f76419c30293dd43e76fba0f5a63f6e9f0f3b40d11e45c75a535dc088f1d41f",
+    "archivos": [
+      {
+        "nombre": "repartir.cpp",
+        "huella": "a0534dcbbeb4358f0fdadc6674a0ad9682540d5cfae335443942724075473949"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:50:01.054Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 repartir.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: Ada 2 Blas 1 | Ada 3 Blas 4\nclang++: Ada 1 Blas 2 | Ada 3 Blas 4\n",
+      "errores": ""
+    }
+  ]
+}

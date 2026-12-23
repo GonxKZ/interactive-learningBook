@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/bytes",
+  "huella": "4f1a04812e5320c8f8bfb892b09025f02be9b0cf1f7395deb23015199a04c9d4",
+  "huellas": {
+    "manifiesto": "217e219a75bfd072f71df6efac3bcfc96593439803914a661570a7b367b5732e",
+    "archivos": [
+      {
+        "nombre": "bytes.c",
+        "huella": "d555f32c2599f4488b648bf842f0e02716d2656a7167f8fa8ef2542387891b98"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:52:38.441Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra bytes.c -o bytes && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.0   00 00 00 00 00 00 00 00\n-0.0  00 00 00 00 00 00 00 80\n1     01 00 00 00\n0.0 == -0.0 da 1\nmemcmp da -128\nprintf escribe 0 y -0\n",
+      "errores": ""
+    }
+  ]
+}

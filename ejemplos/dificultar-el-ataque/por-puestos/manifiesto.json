@@ -1,0 +1,21 @@
+{
+  "id": "dificultar-el-ataque/por-puestos",
+  "titulo": "Qué se rompe según dónde caiga la escritura",
+  "archivos": [
+    "puestos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar con canario y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fstack-protector-strong puestos.c -o puestos && ./puestos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ABRT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

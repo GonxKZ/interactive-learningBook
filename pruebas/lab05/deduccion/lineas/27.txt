@@ -1,0 +1,371 @@
+template <class T> struct Caja { Caja(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { Caja(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(k);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(ck);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Preparar la pareja `T x` sobre `ck`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `ck`] `ck` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { Caja(Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(k);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(ck);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Preparar la pareja `T x` sobre `ck`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `ck`] `ck` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { explicit Caja(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(k);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(ck);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Preparar la pareja `T x` sobre `ck`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `ck`] `ck` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { Caja(const volatile Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja<T> *otra; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(k);
+  => sale: void
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+
+template <class T> struct Caja { Caja<T> *otra; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(ck);
+  => sale: void
+  [Preparar la pareja `T x` sobre `ck`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `ck`] `ck` llega a `Caja<int>` tal como es.
+
+template <class T> struct Caja { Caja<T> *otra; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { Caja<T> *otra; T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => sale: void
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+
+template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(k);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(ck);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Preparar la pareja `T x` sobre `ck`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `ck`] `ck` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { Caja &operator=(Caja &&); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(k);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `k`] `k` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(ck);
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Preparar la pareja `T x` sobre `ck`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `ck`] `ck` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile Caja<int>` se convierte en `Caja<int>`.
+
+template <class T> struct Caja { Caja &operator=(const Caja &); T x; }; extern Caja<int> k; extern const Caja<int> ck; extern volatile Caja<int> vk; template <class T> void f(T x);
+f(std::move(k));
+  => limite: Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+  [Apoyar `T` sobre `Caja<int>`] `T` sobre `Caja<int>`. El hueco se queda con lo que hay debajo: `Caja<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `Caja<int>`.
+  [Escribir la función que sale] Con `T = Caja<int>`, los parámetros quedan así: `f(Caja<int>)`.
+  [Pasar `std::move(k)`] `std::move(k)` llega a `Caja<int>` tal como es.
+  [Usar la que se ha elegido] Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
+
+struct V { V(const V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(k);
+  => sale: void
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `k`] `k` llega a `V` tal como es.
+
+struct V { V(const V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile V` se convierte en `V`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile V` se convierte en `V`.
+
+struct V { V(const volatile V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(k);
+  => sale: void
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `k`] `k` llega a `V` tal como es.
+
+struct V { V(const volatile V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile V` se convierte en `V`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile V` se convierte en `V`.
+
+struct V { V(volatile V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(k);
+  => sale: void
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `k`] `k` llega a `V` tal como es.
+
+struct V { V(volatile V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile V` se convierte en `V`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile V` se convierte en `V`.
+
+struct V { explicit V(const V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(k);
+  => error: El constructor de `V` que haría falta es `explicit`: solo se usa cuando se escribe `V` para pedirlo, y aquí nadie lo escribe.
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `k`] `k` llega a `V` tal como es.
+  [Usar la que se ha elegido] El constructor de `V` que haría falta es `explicit`: solo se usa cuando se escribe `V` para pedirlo, y aquí nadie lo escribe. Lo dice `[class.conv.ctor]` ¶2.
+
+struct V { explicit V(const V &); }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(vk);
+  => limite: Esta mesa no sabe si un `volatile V` se convierte en `V`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `vk`] Esta mesa no sabe si un `volatile V` se convierte en `V`.
+
+struct V { int n; }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(k);
+  => sale: void
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `k`] `k` llega a `V` tal como es.
+
+struct V { int n; }; extern V k; extern volatile V vk; template <class T> void f(T x);
+f(vk);
+  => error: `vk` es un lvalue de tipo `volatile V`, y no se convierte en `V`.
+  [Preparar la pareja `T x` sobre `vk`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `volatile` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `T` sobre `V`] `T` sobre `V`. El hueco se queda con lo que hay debajo: `V`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `V`.
+  [Escribir la función que sale] Con `T = V`, los parámetros quedan así: `f(V)`.
+  [Pasar `vk`] `vk` es un lvalue de tipo `volatile V`, y no se convierte en `V`. Lo dice `[over.match.viable]` ¶4.
+
+template <class T> void f(T x); void f(int x) = delete;
+f(3);
+  => error: La función que toca, `f(int)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Mirar la pareja `int x` sobre `3`] En `int x` no queda ningún hueco, así que de `3` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `void f(int x)`. Reciben los argumentos igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+  [Usar la que se ha elegido] La función que toca, `f(int)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. Lo dice `[dcl.fct.def.delete]` ¶2.
+
+template <class T> void f(T x); void f(int x) = delete;
+f(2.5);
+  => sale: void
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double)`.
+  [Pasar `2.5`] `2.5` llega a `double` tal como es.
+  [Mirar la pareja `int x` sobre `2.5`] En `int x` no queda ningún hueco, así que de `2.5` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `2.5`] `2.5` se convierte en `int`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `2.5`: aquí llega sin cambiar de tipo, y en la otra se convierte en `int`. Lo dice `[over.match.best.general]` ¶2.1.
+
+template <class T> void f(T x); void f(int x) = delete;
+f('a');
+  => sale: void
+  [Apoyar `T` sobre `char`] `T` sobre `char`. El hueco se queda con lo que hay debajo: `char`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `char`.
+  [Escribir la función que sale] Con `T = char`, los parámetros quedan así: `f(char)`.
+  [Pasar `'a'`] `'a'` llega a `char` tal como es.
+  [Mirar la pareja `int x` sobre `'a'`] En `int x` no queda ningún hueco, así que de `'a'` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `'a'`] `'a'` se convierte en `int`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `'a'`: aquí llega sin cambiar de tipo, y en la otra se agranda a `int`. Lo dice `[over.match.best.general]` ¶2.1.
+
+template <class T> void f(T x) = delete; void f(int x);
+f(3);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Mirar la pareja `int x` sobre `3`] En `int x` no queda ningún hueco, así que de `3` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `void f(int x)`. Reciben los argumentos igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.

@@ -1,0 +1,748 @@
+El programa de las partículas del capítulo anterior funciona. Son tres pasos de una partícula que cae, bota y vuelve a subir.
+
+<Salida ejemplo="unidades-de-traduccion/a-medias" paso="antes" />
+
+Alguien abre `particulas.h` y cambia de sitio dos líneas de la `struct`. Prefiere tener la velocidad delante de la posición.
+
+<Codigo ejemplo="unidades-de-traduccion/a-medias" archivo="particulas-nueva.h" resalta="7-8" />
+
+Después compila `fisica.c`, que es el archivo en el que estaba trabajando, y enlaza con el `principal.o` que ya tenía.
+
+<Predice id="a-medias" pregunta="`fisica.o` está hecho con la cabecera nueva y `principal.o`, con la de antes. ¿Qué pasa al enlazarlos y ejecutar el programa?">
+  <Opcion>El enlazador se niega, porque la `struct` no es la misma en los dos</Opcion>
+  <Opcion>Se enlaza, y el programa escribe lo mismo que antes</Opcion>
+  <Opcion correcta>Se enlaza, y el programa escribe otros números</Opcion>
+  <Opcion>Se enlaza, y el programa se cae al empezar</Opcion>
+  <Respuesta>
+
+La partícula ya no va hacia la derecha, y en el primer paso sube en vez de caer.
+
+<Salida ejemplo="unidades-de-traduccion/a-medias" paso="a-medias" />
+
+Los avisos de `-Wall -Wextra` estaban puestos, y no ha salido ninguno.
+
+  </Respuesta>
+</Predice>
+
+Cada archivo, mirado por su cuenta, está bien. `principal.o` guarda la posición en los bytes 4 y 8 de la `struct`, y `fisica.o` espera encontrar allí la velocidad. Ninguna herramienta los ha visto juntos antes de enlazarlos, y por eso el programa sale sin un solo aviso y mueve mal las partículas. Con volver a compilar `principal.c` se arregla.
+
+Los dos programas que podían haberlo visto no estaban en condiciones de verlo. El compilador sabe qué es una `struct`, pero leyó los archivos en dos llamadas distintas. El enlazador tuvo los dos delante, y él solo mira los nombres (<C id="compilar-un-programa-en-c" />).
+
+## El compilador mira una unidad cada vez
+
+<Desarrolla tema="que-ve-el-compilador" />
+
+La norma de C no obliga a traducir un programa entero de una vez. Lo divide en archivos fuente, y a un archivo fuente con todo lo que mete en él `#include` lo llama, cuando ya se ha hecho esa mezcla, <Define id="unidad-de-traduccion">unidad de traducción</Define> <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.1, p. 11" />. De cada unidad sale un objeto. Nuestro programa tiene dos, la de `principal.c` y la de `fisica.c`, y el texto de `particulas.h` está copiado en las dos.
+
+Mientras traduce una, el compilador no sabe que existe la otra. Da igual que las hayas escrito en la misma orden, porque el controlador las compila una detrás de otra y entre medias no se guarda nada. De `avanza`, cuando está con `principal.c`, sabe lo que pone en su declaración. Que recibe un puntero y un `float`, y que alguien la tendrá.
+
+Las unidades se comunican por los nombres con <T id="enlace">enlace externo</T>. Una llama a una función que define la otra, o usa una variable suya. Por ese camino solo pasa el nombre. El tipo de los parámetros no viaja, y el orden de los campos de una `struct` tampoco.
+
+<Lamina id="lam-una-unidad-de-traduccion" />
+
+La ventaja es que un cambio en `fisica.c` obliga a rehacer un objeto y no el programa. El precio lo acabas de ver. Dos unidades pueden entender cosas distintas de lo mismo, y conseguir que no pase queda en manos de quien organiza los archivos y de quien decide qué se vuelve a compilar.
+
+## El orden en que se lee un archivo
+
+<Desarrolla tema="ocho-fases" />
+
+Este programa compila sin errores. Antes de seguir, decide qué escribe.
+
+<Codigo ejemplo="unidades-de-traduccion/fases" archivo="fases.c" />
+
+<Predice id="barra-al-final" pregunta="¿Qué número escribe la línea 8?">
+  <Opcion correcta>1</Opcion>
+  <Opcion>2</Opcion>
+  <Opcion>Ninguno, porque la línea 6 está mal escrita</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/fases" paso="ejecutar" />
+
+El `pasos++` de la línea 7 no se ha ejecutado, porque es parte del comentario. Con `-Wall`, GCC avisa.
+
+<Salida ejemplo="unidades-de-traduccion/fases" paso="aviso" />
+
+  </Respuesta>
+</Predice>
+
+La clave es la barra invertida que hay al final de la línea 6. Une esa línea con la de debajo, y eso se hace antes de que nadie busque comentarios. Cuando le toca al `//`, las líneas 6 y 7 ya son una, y `pasos++` se ha quedado dentro del comentario. La norma reparte el trabajo en ocho fases y dice en qué orden van <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, p. 11 y 12" />.
+
+<Comparativa titulo="Las ocho fases de la traducción, con `fases.c`">
+
+| Fase | Qué se hace | Qué cambia en `fases.c` |
+|---|---|---|
+| 1 | Los bytes del archivo se convierten en caracteres | `¿` y `é` pasan a ser caracteres |
+| 2 | Se borra cada `\` que tenga detrás un salto de línea, y las dos líneas quedan en una | La 7 se une a la 6 |
+| 3 | El texto se corta en fichas, y cada comentario se cambia por un espacio | Desaparece el comentario, con `pasos++;` dentro |
+| 4 | Se cumplen las líneas que empiezan por `#` y se sustituyen las macros | Entra `<stdio.h>`, y `UNIDAD` se cambia por `" m/s"` |
+| 5 | Dentro de los textos, `\n` o `\x32` se convierten en el carácter que representan | `"\x32"` pasa a ser `"2"` |
+| 6 | Los textos que van seguidos se juntan en uno | Queda `"9,8 m/s2"` |
+| 7 | Las fichas se analizan y se traducen | Sale el objeto |
+| 8 | Se une con las demás unidades y con la biblioteca | Aparecen `printf` y `puts` |
+
+</Comparativa>
+
+`9,8 m/s2` es obra de las fases 4, 5 y 6. En el archivo son tres trozos, y al programa llega un solo texto. El orden entre la 5 y la 6 tiene su utilidad. Detrás de `\x` se toman como cifras hexadecimales todas las que haya seguidas, y para que un número que venga después no se cuele entre ellas basta con cerrar las comillas y abrirlas otra vez.
+
+En la tercera, el texto se corta en <T id="token">fichas</T>, y cada una es la más larga que se pueda formar <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4, párr. 4, p. 52" />. Se nota cuando se quitan los espacios.
+
+<Codigo ejemplo="unidades-de-traduccion/fases" archivo="juntos.c" />
+
+<Salida ejemplo="unidades-de-traduccion/fases" paso="juntos" />
+
+Los cinco signos de la primera función se cortan en `++`, `++` y `+`. Con `a++ + ++b` habría sido una suma correcta, pero quien corta no sabe sumar y no vuelve atrás. En la segunda función cada comentario deja un espacio en su sitio, y con dos espacios la cuenta se entiende.
+
+Las fases dicen qué tiene que parecer que ha pasado. Un compilador las puede mezclar mientras el resultado sea el mismo, y la norma cuenta con que casi todos lo hacen <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, nota 3, p. 11" />. Las siete primeras son suyas. La octava es del enlazador. En C++ hay nueve, porque antes de enlazar hay una dedicada a las plantillas <F id="07-spec-2023-wg21-cpp23-n4950" en="§5.2" />.
+
+## Un programa que no sabe C
+
+<Desarrolla tema="el-preprocesador-es-texto" />
+
+De la fase 4 se encarga el <Define id="preprocesador">preprocesador</Define>. Dennis Ritchie cuenta que llegó al lenguaje entre 1972 y 1973, en parte por insistencia de Alan Snyder, y que al principio solo sabía incluir archivos y sustituir nombres sin parámetros. Se consideraba un añadido que se podía no usar. Durante unos años ni siquiera se ponía en marcha si el archivo no llevaba una marca especial al empezar <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pág. 8" />. De entonces le queda tener una sintaxis propia, distinta de la del resto de C.
+
+`#include` pega un archivo en el sitio donde está escrito. No mira cómo se llama ni si lo que trae es C. Este programa incluye un `.txt` a mitad de un array.
+
+<Codigo ejemplo="unidades-de-traduccion/texto" archivo="puntos.txt" />
+
+<Codigo ejemplo="unidades-de-traduccion/texto" archivo="tabla.c" resalta="6" />
+
+<Salida ejemplo="unidades-de-traduccion/texto" paso="tabla-pegada" />
+
+Lo de arriba es lo que recibe el compilador. Para verlo se le pide a GCC o a Clang que paren después del preprocesador, con `-E` <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 37" />. `-P` quita unas líneas de servicio que dicen de qué archivo sale cada trozo.
+
+C23 trajo otra directiva parecida, `#embed`. Mete los bytes de un archivo cualquiera, una imagen o un sonido, como una lista de números <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.4.1" />. Con `limit(8)` se queda en los ocho primeros.
+
+<Codigo ejemplo="unidades-de-traduccion/texto" archivo="incrusta.c" resalta="4" />
+
+<Salida ejemplo="unidades-de-traduccion/texto" paso="incrusta-pegada" />
+
+`#if` quita trozos. Si la condición no se cumple, el compilador no llega a ver lo que hay hasta el `#endif`. Con eso, un mismo archivo sirve para dos sistemas. Vamos a preguntarle por el tamaño de un `int`.
+
+<Codigo ejemplo="unidades-de-traduccion/texto" archivo="tamano.c" />
+
+<Predice id="sizeof-en-if" pregunta="Lo compilamos para x86-64, donde un `int` ocupa cuatro bytes. ¿Qué pasa con la variable de la línea 2?">
+  <Opcion>Se define</Opcion>
+  <Opcion>No se define, y nadie dice nada</Opcion>
+  <Opcion correcta>No se llega a saber, porque la línea 1 da un error</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/texto" paso="tamano" />
+
+El preprocesador no ha entendido `sizeof`. Para él es un nombre cualquiera, y dos paréntesis detrás no le dicen nada.
+
+  </Respuesta>
+</Predice>
+
+En la fase 4 todavía no hay palabras clave, ni tipos, ni variables. Hay fichas, y unas son nombres de macros y otras no. La norma manda que, después de sustituir las macros, cualquier nombre que quede en la condición, salvo `true`, se cambie por un 0 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.2, párr. 13 y nota 197, p. 166 y 167" />. `sizeof(int) == 4` se convierte en `0(0) == 4`, y GCC se queja de que entre el 0 y el paréntesis falta un operador.
+
+Esa regla del 0 tiene otra cara, menos ruidosa.
+
+<Codigo ejemplo="unidades-de-traduccion/texto" archivo="ausente.c" />
+
+<Salida ejemplo="unidades-de-traduccion/texto" paso="ausente" />
+
+Nadie ha definido `GRAVEDAD` en este archivo. Quizá falta un `#include`, o está mal escrita. El preprocesador pone un 0, la condición se cumple y el programa se compila en su versión sin gravedad. `-Wundef` avisa de estos casos, y no viene con `-Wall` ni con `-Wextra` <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.9, p. 150" />.
+
+Para saber cuánto ocupa un `int` hay dos caminos. Uno es `static_assert(sizeof(int) == 4);`, que no es del preprocesador y se comprueba en la fase 7, cuando `sizeof` ya significa algo. El otro es preguntarlo con una macro que el compilador trae puesta.
+
+<Salida ejemplo="unidades-de-traduccion/texto" paso="predefinidas" />
+
+Son 413 antes de haber escrito una línea. `-dM` las enseña todas, y con ellas distingue el código si está en Linux, en qué procesador y en qué edición de C.
+
+## Una macro no calcula nada
+
+<Desarrolla tema="macros-y-sus-trampas" />
+
+Una <Define id="macro">macro</Define> es un nombre que el preprocesador sustituye por otras fichas. Si tiene parámetros se usa como si fuera una función, y ahí empiezan los problemas.
+
+<Codigo ejemplo="unidades-de-traduccion/macros" archivo="cuadrado.c" />
+
+<Predice id="cuadrado" pregunta="¿Qué escribe la línea 7?">
+  <Opcion>9</Opcion>
+  <Opcion correcta>5</Opcion>
+  <Opcion>6</Opcion>
+  <Opcion>7</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="cuadrado" />
+
+La segunda macro, con sus paréntesis, sí da 9.
+
+  </Respuesta>
+</Predice>
+
+Nadie ha sumado 1 y 2 antes de entrar en la macro. Donde estaba `x` se han puesto las tres fichas `1`, `+` y `2`, tal como se escribieron, y el compilador se ha encontrado con esto.
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="cuadrado-pegado" />
+
+La multiplicación se hace antes que las sumas, y $1 + 2 \cdot 1 + 2$ son 5. Por eso en una macro se pone cada parámetro entre paréntesis, y otro par alrededor de todo, para que lo que haya a los lados tampoco se meta dentro.
+
+Los paréntesis no arreglan lo siguiente. Aquí hay una macro bien escrita y una función que hacen lo mismo.
+
+<Codigo ejemplo="unidades-de-traduccion/macros" archivo="mayor.c" llamadas={['#define MAYOR(a, b)', 'static inline int mayor', 'MAYOR(edad++, 3)', 'mayor(edad++, 3)']}>
+  1. Cada parámetro entre paréntesis. No le falta ninguno.
+  2. La misma cuenta en una función.
+  3. El argumento, además de tener un valor, cambia una variable.
+  4. El mismo argumento, con la edad otra vez en 5.
+</Codigo>
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="mayor" />
+
+La función recibe un 5, y la edad aumenta una vez. La macro recibe las fichas `edad++` y las pone en los dos sitios donde aparece `a`. La primera compara y la segunda da el resultado, así que la edad aumenta dos veces.
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="mayor-pegado" />
+
+En `MAYOR` por lo menos está claro qué va antes, porque la condición de un `?:` se calcula primero. En `CUADRADO_BIEN((*edad)++)` quedan dos incrementos de la misma variable a los lados de un producto, sin nada que diga cuál va antes, y eso es <T id="comportamiento-indefinido">comportamiento indefinido</T>.
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="efectos" />
+
+Con una función no pasa nada de esto, y tampoco se pierde velocidad. Con `-O2`, GCC pone el cuerpo de `mayor` en el lugar de la llamada y escribe tres instrucciones y un `ret`, igual que para la macro.
+
+<Codigo ejemplo="unidades-de-traduccion/macros" archivo="iguales.c" />
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="iguales" />
+
+La función va con `static inline`. `static` hace que cada unidad se quede con la suya y no choquen al enlazar. `inline` sugiere que las llamadas sean lo más rápidas posible <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.5, párr. 6, p. 124" />, y de paso GCC no avisa si una unidad no la usa. Para casi todo lo que antes se hacía con macros, es lo que conviene en C. En C++ hay además constantes `constexpr` y plantillas, y las guías del lenguaje piden no usar macros ni para constantes ni en lugar de funciones <F id="07-guide-2026-isocpp-core-guidelines" en="ES.31" />.
+
+Quedan cosas que ninguna función puede hacer.
+
+<Codigo ejemplo="unidades-de-traduccion/macros" archivo="comprueba.c" llamadas={['no se cumple', '__FILE__, __LINE__', 'COMPRUEBA(y >= 0)']}>
+  1. Una macro acaba al final de su línea. Con `\` sigue en la de debajo, y las cuatro son una.
+  2. `__FILE__` y `__LINE__` son el archivo y la línea de quien usa la macro. `#condicion` es el argumento convertido en texto, con las mismas letras.
+  3. Esta no se cumple.
+</Codigo>
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="comprueba" />
+
+A una función le llegaría un 0, y no sabría desde qué línea la llaman ni qué se estaba comparando. El `assert` de la biblioteca es una macro por el mismo motivo. Hay otro operador, `##`, que pega dos fichas y hace una, y sirve para fabricar nombres.
+
+Las macros no entienden de llaves ni de ámbitos. Desde su `#define`, cambian el nombre en todo lo que venga detrás, aunque en ese sitio fuera un campo o una variable local.
+
+<Codigo ejemplo="unidades-de-traduccion/macros" archivo="envuelve.c" />
+
+<Salida ejemplo="unidades-de-traduccion/macros" paso="envuelve" />
+
+En este ejemplo se hace a propósito, para dar a `avanza` un segundo argumento fijo. No se repite sin fin porque, mientras se está sustituyendo una macro, su propio nombre ya no se sustituye <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.5.4, párr. 2, p. 182" />. Cuando ocurre sin querer, el compilador señala una línea que tú no has escrito así. De ahí la costumbre de poner las macros en mayúsculas y no usar mayúsculas para nada más.
+
+En el instrumento puedes escribir tus propias macros y ver las sustituciones de una en una.
+
+<Instrumento id="ins-preprocesador-paso-a-paso" />
+
+## Una cabecera se copia en muchos sitios
+
+<Desarrolla tema="cabeceras" />
+
+Una <Define id="cabecera">cabecera</Define> es el archivo que se incluye en varios `.c` para que todos partan del mismo texto. El compilador no le pone condiciones. Lo que se puede poner en ella y lo que no sale de que ese texto se va a copiar en muchas unidades.
+
+Aquí `principal.c` y `fisica.c` incluyen los dos esta cabecera.
+
+<Codigo ejemplo="unidades-de-traduccion/cabeceras" archivo="contador.h" />
+
+<Predice id="variable-en-cabecera" pregunta="Compilamos los dos y los enlazamos. ¿Quién protesta?">
+  <Opcion>El compilador, al llegar al segundo archivo</Opcion>
+  <Opcion correcta>El enlazador</Opcion>
+  <Opcion>Nadie, y los dos archivos comparten la variable</Opcion>
+  <Opcion>Nadie, y cada archivo tiene la suya</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/cabeceras" paso="repetida" />
+
+Los dos objetos se han compilado sin problemas. Quien se queja es `ld`, cuando encuentra el mismo nombre definido en los dos.
+
+  </Respuesta>
+</Predice>
+
+`int pasos_dados = 0;` es una definición. Reserva sitio para la variable, y en el programa entero tiene que haber exactamente una por cada nombre con enlace externo que se use <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.9.1, párr. 5, p. 159" />. Copiada en dos unidades hay dos, y quien se da cuenta es el enlazador. El compilador no puede avisar, porque en cada unidad solo ve una.
+
+Hay quien evita el error de enlazado poniendo `static` delante.
+
+<Codigo ejemplo="unidades-de-traduccion/cabeceras" archivo="estatico.h" />
+
+<Salida ejemplo="unidades-de-traduccion/cabeceras" paso="estatico" />
+
+El programa llama a `avanza` una vez y dice que se han dado 0 pasos. `static` ha hecho lo que se le pide fuera de una función, que es dejar el nombre dentro de su unidad. Ahora hay dos variables. `fisica.o` suma en la suya y `principal.o` escribe la otra. `nm` las enseña con una `b` minúscula, la de los nombres que no salen del archivo.
+
+<Salida ejemplo="unidades-de-traduccion/cabeceras" paso="estatico-nombres" />
+
+La solución es la que tenía `particulas.h` desde el principio. En la cabecera va `extern int pasos_dados;`, que solo la presenta, y la definición se escribe en uno de los `.c`.
+
+<Comparativa titulo="Qué se puede copiar en muchas unidades">
+
+| Qué es | ¿En la cabecera? | Por qué |
+|---|---|---|
+| `void avanza(struct particula *p, float dt);` | Sí | Una declaración se puede repetir y no reserva nada <F id="07-guide-2026-isocpp-core-guidelines" en="SF.2" /> |
+| `extern int pasos_dados;` | Sí | También es solo una declaración |
+| `int pasos_dados = 0;` | No | Cada unidad definiría la suya, y al enlazar sobran |
+| `struct`, `enum` y `typedef` | Sí | El compilador necesita saber cuánto ocupa una partícula. No dejan nada en el objeto |
+| Una función con su cuerpo | Con `static inline` en C, o con `inline` en C++ | Sin eso sobrarían definiciones al enlazar. En C++, `inline` permite una por unidad y cuentan como una sola <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.8, párr. 6" /> |
+| Macros | Las que haga falta compartir | Se cuelan en todo lo que se incluya después |
+
+</Comparativa>
+
+Una cabecera promete cosas que están en otro archivo, y nadie comprueba que sean verdad. Salvo que ese otro archivo también la incluya. Entonces el compilador tiene en la misma unidad la declaración y la definición, y si no coinciden lo dice.
+
+<Codigo ejemplo="unidades-de-traduccion/cabeceras" archivo="distinta.c" />
+
+<Salida ejemplo="unidades-de-traduccion/cabeceras" paso="distinta" />
+
+Por eso `fisica.c` incluye `particulas.h` aunque pudiera pasar sin ella. Las guías de C++ lo ponen como regla <F id="07-guide-2026-isocpp-core-guidelines" en="SF.5" />. En C++ protege algo menos. Dos funciones pueden llamarse igual si reciben cosas distintas, y si te equivocas en un parámetro el compilador entiende que has definido otra.
+
+## La misma cabecera, dos veces
+
+<Desarrolla tema="guardas-de-inclusion" />
+
+Las cabeceras incluyen otras cabeceras. Si `fisica.h` y `dibujo.h` necesitan las dos `particula.h`, un archivo que use las dos la recibe dos veces sin haberlo pedido. Para verlo de cerca, la incluimos dos veces a mano.
+
+<Codigo ejemplo="unidades-de-traduccion/guardas" archivo="particula.h" />
+
+<Codigo ejemplo="unidades-de-traduccion/guardas" archivo="dos-veces.c" />
+
+<Predice id="struct-repetida" pregunta="¿Compila `dos-veces.c`?">
+  <Opcion>No, porque `struct particula` está definida dos veces</Opcion>
+  <Opcion>Sí, porque las dos veces dice lo mismo</Opcion>
+  <Opcion correcta>Depende de la edición de C</Opcion>
+  <Opcion>Depende del compilador</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/guardas" paso="ediciones" />
+
+GCC y Clang están de acuerdo en las dos ediciones.
+
+  </Respuesta>
+</Predice>
+
+Hasta C17 había una restricción que decía que a un tipo se le da contenido una vez como mucho, y repetirlo era un error aunque fuera letra por letra <F id="07-spec-2018-wg14-c17-n2310" en="§6.7.2.3, párr. 1" />. C23 lo permite dentro de la misma unidad. Pide que las dos veces haya los mismos miembros, con el mismo nombre, el mismo tipo y el mismo orden <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.4, párr. 1, p. 115, y §6.2.7, párr. 1" />.
+
+<RayosX id="rx-una-cabecera-dos-veces" />
+
+Si las dos `struct` fueran distintas, el compilador lo diría. Al programa del principio esto no le sirve, porque allí las dos versiones estaban en unidades distintas.
+
+Parece que en C23 una cabecera se pueda incluir dos veces sin más. Le añadimos una función pequeña y volvemos a probar.
+
+<Codigo ejemplo="unidades-de-traduccion/guardas" archivo="suelo.h" />
+
+<Salida ejemplo="unidades-de-traduccion/guardas" paso="suelo" />
+
+El permiso es para los tipos. Una función con su cuerpo, aunque lleve `static inline`, se puede definir una vez por unidad, y lo mismo pasa con una variable. La mayoría de las cabeceras acaban teniendo algo así, y por eso siguen llevando una <Define id="guarda-de-inclusion">guarda de inclusión</Define>.
+
+<Codigo ejemplo="unidades-de-traduccion/guardas" archivo="con-guarda.h" llamadas={['#ifndef ESTRATOS_SUELO_H', '#define ESTRATOS_SUELO_H', '#endif']}>
+  1. Si la macro no existe todavía, se sigue leyendo.
+  2. Ahora ya existe. No hace falta que valga nada.
+  3. La segunda vez, el `#ifndef` salta hasta aquí y no queda ni una línea.
+</Codigo>
+
+El nombre tiene que ser distinto en cada cabecera del programa, contando las de las bibliotecas que uses. Por eso se le pone delante el del proyecto <F id="07-guide-2026-isocpp-core-guidelines" en="SF.8" />.
+
+La guarda vale para una unidad. En la siguiente la macro no existe y la cabecera entra entera otra vez, como tiene que ser. Con una guarda, `contador.h` habría dado el mismo error al enlazar.
+
+Muchos programas ponen en su lugar una sola línea, `#pragma once`. GCC, Clang y otros la entienden, pero la norma deja lo que haga cada `#pragma` en manos del compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.8, párr. 1" />. La duda está en qué significa *once*, una vez. Si hay dos copias del mismo archivo en dos carpetas, ¿es el mismo? Hemos puesto en las dos una definición, para que se note si entran.
+
+<Codigo ejemplo="unidades-de-traduccion/guardas" archivo="copiada.c" />
+
+<Salida ejemplo="unidades-de-traduccion/guardas" paso="copiada" />
+
+<Epi c="observacion">GCC 15.2 da por iguales dos archivos con el mismo contenido y la misma fecha de modificación, y si cambia la fecha los trata como distintos. Clang 21 los distingue en los dos casos.</Epi> El mismo programa compila o no según cuándo se copió un archivo. Con una guarda corriente no hay duda, porque las dos copias llevan la misma macro. Las guías de C++ prefieren las guardas por esto, porque `#pragma once` hace que el programa dependa del sistema de archivos de la máquina donde se compila <F id="07-guide-2026-isocpp-core-guidelines" en="SF.8" />.
+
+## Lo que hay que leer para llamar a `printf`
+
+<Desarrolla tema="cuanto-texto-entra" />
+
+`principal.c` tiene 13 líneas. Lo que lee el compilador tiene bastantes más.
+
+<Salida ejemplo="unidades-de-traduccion/cuanto-texto" paso="lineas" />
+
+`-H` enseña de dónde vienen. Escribe una línea por cada cabecera, con tantos puntos como `#include` haya que atravesar para llegar a ella <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.14, p. 276" />. Con `principal.c` salen 33, y estas son las diez primeras y la última.
+
+<Salida ejemplo="unidades-de-traduccion/cuanto-texto" paso="arbol" />
+
+`wordsize.h` ha salido tres veces entre las diez, y no pasa nada, porque solo define unas macros. Quitando las líneas vacías quedan 240, repartidas así.
+
+<Salida ejemplo="unidades-de-traduccion/cuanto-texto" paso="reparto" />
+
+Veinte son nuestras, diez de `particulas.h` y diez de `principal.c`. Las otras 220 están para que se pueda usar `printf`. En `fisica.c` se repite buena parte del trabajo, y trece archivos se abren para las dos unidades.
+
+En C son cientos de líneas. En C++ la cuenta sale más cara, porque las plantillas y las funciones pequeñas van enteras en las cabeceras. Este es el programa que saluda.
+
+<Codigo ejemplo="unidades-de-traduccion/cuanto-texto" archivo="hola.cpp" />
+
+<Salida ejemplo="unidades-de-traduccion/cuanto-texto" paso="hola" />
+
+Los 63 caracteres se convierten en 1 808 550 después de incluir 285 veces una cabecera u otra. Bjarne Stroustrup hizo la misma cuenta en 2020 y le salieron 419 909. Calculaba que en los primeros años de C++ un 10 % del texto que se compilaba venía de las cabeceras, y que en 2020 era el 90 % o el 99 % <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1, p. 70:113" />.
+
+Y se paga por unidad. Con cien archivos que incluyan `<iostream>`, el compilador lee $100 \cdot 1{,}8 = 180$ millones de caracteres, y los mismos cien veces.
+
+Hay maneras de gastar menos sin salir de las cabeceras. La primera es no incluir lo que no se usa. La segunda es darse cuenta de que para manejar punteros a una `struct` no hace falta saber qué tiene dentro. Con escribir `struct particula;` queda declarada como <T id="tipo-incompleto" adelanto="un tipo que existe pero del que aún no se sabe qué tiene dentro ni cuánto ocupa">tipo incompleto</T>, y una cabecera que solo tenga funciones con `struct particula *` se puede ahorrar el `#include`.
+
+El tamaño no es el único problema del texto. Una macro de una cabecera puede cambiar lo que dice la siguiente, y entonces el orden de los `#include` importa. Además, quien incluye ve todo lo que lleva la cabecera, también lo que solo estaba ahí porque hacía falta para otra cosa.
+
+## Un módulo dice qué ofrece
+
+<Desarrolla tema="modulos-de-cpp" />
+
+C++20 añadió otra manera de repartir un programa. Un <Define id="modulo">módulo</Define> es un grupo de unidades de traducción con un nombre, y una de ellas es su interfaz. Lo que la interfaz no marca con `export` se queda dentro <F id="07-spec-2023-wg21-cpp23-n4950" en="§10.1 y §10.2" />.
+
+<Diseccion id="dis-interfaz-de-un-modulo" />
+
+Con esa forma, nuestras partículas quedan en tres archivos. El primero es la interfaz, que Clang prefiere que acabe en `.cppm`.
+
+<Codigo ejemplo="unidades-de-traduccion/modulo" archivo="fisica.cppm" />
+
+El segundo es una unidad de implementación. Empieza por `module fisica;`, sin `export`, y ve toda la interfaz, incluida `GRAVEDAD`.
+
+<Codigo ejemplo="unidades-de-traduccion/modulo" archivo="fisica.cpp" />
+
+El tercero no es del módulo. Lo importa.
+
+<Codigo ejemplo="unidades-de-traduccion/modulo" archivo="principal.cpp" resalta="2" />
+
+Desde fuera, `GRAVEDAD` no existe.
+
+<Codigo ejemplo="unidades-de-traduccion/modulo" archivo="gravedad.cpp" />
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="sin-exportar" />
+
+Dentro de `fisica.cppm` hay también un `#include <cmath>`, que hacía falta para `std::hypot`.
+
+<Codigo ejemplo="unidades-de-traduccion/modulo" archivo="raiz.cpp" />
+
+<Predice id="cmath-de-otro" pregunta="`raiz.cpp` importa `fisica` y no incluye nada. ¿Puede usar `std::hypot`?">
+  <Opcion>Sí, `<cmath>` llega con el módulo</Opcion>
+  <Opcion correcta>No, y el compilador pide que se incluya `<cmath>`</Opcion>
+  <Opcion>Sí, pero avisa de que `<cmath>` es de otro archivo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="cmath" />
+
+Clang sabe dónde está `hypot`, porque la ha leído con el módulo, y aun así no deja usarla.
+
+  </Respuesta>
+</Predice>
+
+Importar da permiso para usar unos nombres. No copia nada en tu archivo. Con cabeceras, el `<cmath>` de `fisica.h` habría entrado también en `raiz.cpp`, y el día que `fisica.h` dejara de incluirlo, `raiz.cpp` dejaría de compilar sin que nadie lo hubiera tocado.
+
+Las macros tampoco salen de un módulo. `GRAVEDAD` es ahora una constante `constexpr`, con su tipo, y si se quisiera ofrecer bastaría un `export` delante. A cambio, dos `import` se pueden escribir en cualquier orden. No salió sin discusión. En Google querían que un módulo pudiera exportar macros, y Gabriel Dos Reis y Stroustrup sostenían que con ellas el orden volvería a importar <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1, p. 70:113 y 70:114" />.
+
+El módulo llega hasta los objetos. `nm -C` enseña los nombres que `principal.o` busca.
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="nombres" />
+
+Detrás de cada uno pone a qué módulo pertenece, y con eso una `avanza` de otro módulo sería otra función. Cómo se escribe eso en un objeto lo cuenta <C id="archivos-objeto" />.
+
+## Primero la interfaz
+
+<Desarrolla tema="interfaz-construida" />
+
+Con cabeceras, los `.c` se pueden compilar en cualquier orden, y también todos a la vez. Con módulos, no. Este es el primer intento de compilar `principal.cpp` en una carpeta en la que solo está el código.
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="sin-interfaz" />
+
+GCC lo explica con más palabras, y se despide con una broma de aeropuerto.
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="sin-interfaz-gcc" />
+
+`import` no busca `fisica.cppm`. Busca lo que ha dejado el compilador al traducirlo, un archivo que en Clang se llama *interfaz construida*, *built module interface* o BMI <F id="06-2026-clang-standard-cpp-modules" en="«Built Module Interface»" />. En GCC se llama CMI, *compiled module interface*. Lleva dentro las declaraciones ya analizadas, para no tener que volver a leer el texto. Alguien tiene que haberla hecho antes.
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="clang" />
+
+Son cuatro órdenes. La primera hace la interfaz construida, y la segunda saca de ella un objeto, porque la interfaz también tiene código. La función `rapidez` está escrita ahí entera. Las otras dos compilan lo que falta y lo enlazan todo.
+
+A eso Clang lo llama compilar en dos fases. También se puede hacer de una, con una sola orden que deja a la vez la interfaz construida y el objeto.
+
+<Salida ejemplo="unidades-de-traduccion/modulo" paso="una-fase" />
+
+La diferencia se nota cuando hay módulos que dependen de otros. Si `dibujo` importa `fisica`, en una fase `dibujo` espera a que `fisica` esté traducido hasta el final. En dos, espera solo a su interfaz, y mientras se termina el objeto de `fisica` ya se puede ir compilando `dibujo`. Es más rápido si hay núcleos libres, y a cambio quien reparte el trabajo tiene que manejar un paso más <F id="06-2026-clang-standard-cpp-modules" en="«How to produce a BMI»" />.
+
+Hemos pesado las tres interfaces de `fisica` que han salido en estas pruebas.
+
+<Comparativa titulo="El mismo módulo, en tres interfaces construidas">
+
+| Quién la ha hecho | Tamaño | Qué guarda |
+|---|---|---|
+| Clang, en dos fases | <Epi c="observacion">unos 4 MB</Epi> | Todo lo que hace falta para sacar de ella el objeto, con `<cmath>` incluida <F id="06-2026-clang-standard-cpp-modules" en="«Reduced BMI»" /> |
+| Clang, en una fase y con `-fmodules-reduced-bmi` | <Epi c="observacion">unos 1,2 MB</Epi> | Lo que necesita quien la importa <F id="06-2026-clang-standard-cpp-modules" en="«Reduced BMI»" /> |
+| GCC | <Epi c="observacion">unos 2,4 KB</Epi> | Las declaraciones del módulo, exportadas o no, sin lo que no usa de `<cmath>` |
+
+</Comparativa>
+
+No sirven para repartir una biblioteca. La de GCC no la entiende Clang, y ni siquiera Clang acepta la suya si se compila con otra edición de C++ <F id="06-2026-clang-standard-cpp-modules" en="«Options consistency»" />. Son archivos de trabajo, como los objetos, y lo que se reparte es el `.cppm`.
+
+¿Compila todo esto más deprisa? La cuenta que se suele hacer es que $m$ archivos que incluyen $n$ cabeceras obligan a leer $n \cdot m$ veces, y con módulos se traducen $n$ interfaces y $m$ archivos, $n + m$. La propia documentación de Clang lo enfría. Con `-O2`, el compilador mira dentro de las funciones importadas para optimizar, y ese trabajo se repite en cada archivo que las importa <F id="06-2026-clang-standard-cpp-modules" en="«How modules speed up compilation»" />. Además hay que esperar a las interfaces. Lo que se gane depende de cuánto se repetía antes, y hay que medirlo en cada programa.
+
+## Importar una cabecera
+
+<Desarrolla tema="unidades-de-cabecera" />
+
+Hay demasiado código con cabeceras para convertirlo en módulos de un día para otro. C++20 dejó un paso intermedio, que es importar una cabecera sin cambiarla. El compilador la traduce por su cuenta, como si fuera un archivo entero, y el resultado se llama *unidad de cabecera* <F id="07-spec-2023-wg21-cpp23-n4950" en="§10.3, párr. 5" />.
+
+Esta cabecera dice cuánto cae algo en `t` segundos, con la gravedad que se le haya dado antes o con la de la Tierra.
+
+<Codigo ejemplo="unidades-de-traduccion/cabecera-importada" archivo="ajustes.h" />
+
+El programa pone la de la Luna y después la incluye.
+
+<Codigo ejemplo="unidades-de-traduccion/cabecera-importada" archivo="incluye.cpp" resalta="2-3" />
+
+<Salida ejemplo="unidades-de-traduccion/cabecera-importada" paso="incluye" />
+
+<Predice id="import-luna" pregunta="En la línea 3 cambiamos el `#include` por un `import` de la misma cabecera, y dejamos lo demás igual. ¿Qué escribe?">
+  <Opcion>`0.8 metros`, lo mismo que antes</Opcion>
+  <Opcion correcta>`4.9 metros`</Opcion>
+  <Opcion>No compila, porque `GRAVEDAD` queda definida dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="unidades-de-traduccion/cabecera-importada" paso="importa" />
+
+Se ha calculado con la gravedad de la Tierra, y sin ningún aviso.
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="unidades-de-traduccion/cabecera-importada" archivo="importa.cpp" resalta="3" />
+
+La cabecera se había traducido sola, antes de compilar `importa.cpp`. En ese momento nadie había definido `GRAVEDAD`, y valió la de la Tierra. Lo que se escriba delante del `import` ya no la puede cambiar. En la otra dirección sí pasan, y las macros que define la cabecera llegan a quien la importa. Es lo que la distingue de un módulo. Este programa se libra porque no vuelve a nombrar `GRAVEDAD`. Si lo hiciera, tendría a la vez dos definiciones distintas, la suya y la de la cabecera, y la norma no lo permite <F id="07-spec-2023-wg21-cpp23-n4950" en="§15.5, párr. 7" />.
+
+La idea de no releer una cabecera es más vieja. GCC y Clang pueden guardar una ya leída, la *cabecera precompilada*. GCC la usa cuando ve su `#include`. A Clang hay que nombrársela en la orden, con `-include` o con `-include-pch` <F id="06-2026-clang-users-manual" en="«Precompiled Headers»" />. Es un atajo del compilador y no cambia el lenguaje, así que solo sirve si el resultado va a ser el mismo. En GCC, cada archivo puede usar una, y tiene que ir delante de cualquier otra línea de C <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.22, p. 566" />.
+
+<Salida ejemplo="unidades-de-traduccion/cabecera-importada" paso="precompilada" />
+
+El `!` marca una cabecera precompilada que se ha podido usar. En `segunda.cpp` va detrás de `<cstdio>`, que ya ha traído código, y GCC vuelve a leer la original sin decir nada.
+
+<Comparativa titulo="Lo que entra y lo que sale con cada manera de traer un archivo">
+
+| | Cuántas veces se traduce | Las macros de antes | Las macros de dentro |
+|---|---|---|---|
+| `#include` | Una por unidad | Entran | Salen |
+| Cabecera precompilada, en GCC | Una, y se reutiliza si se puede <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.22, p. 565 y 566" /> | Si cambiarían algo, no se usa | Salen |
+| `import "ajustes.h";` | Una <F id="07-spec-2023-wg21-cpp23-n4950" en="§10.3, párr. 5" /> | No entran | Salen <F id="07-spec-2023-wg21-cpp23-n4950" en="§15.5" /> |
+| `import fisica;` | Una <F id="06-2026-clang-standard-cpp-modules" en="«Built Module Interface»" /> | No entran | No salen <F id="07-spec-2023-wg21-cpp23-n4950" en="§15.5, párr. 2" /> |
+
+</Comparativa>
+
+Con las unidades de cabecera conviene esperar un poco. <Epi c="observacion">Clang 21 avisa al importarlas de que las tiene en fase experimental.</Epi>
+
+## Compilar otra vez lo justo
+
+<Desarrolla tema="dependencias" />
+
+Volvamos a la partícula que subía. Compilarlo todo cada vez habría evitado el error, y con dos archivos no cuesta nada. Con dos mil se tarda demasiado para hacerlo por una línea. Hace falta que alguien lleve la cuenta de qué depende de qué.
+
+`make` la lleva con una lista de reglas.
+
+<Codigo ejemplo="unidades-de-traduccion/con-make" archivo="a-mano.mk" />
+
+<Diseccion id="dis-regla-de-make" />
+
+Para cada regla, `make` compara fechas. Si un archivo del que depende el objetivo es más nuevo que él, ejecuta la orden. La primera vez no hay nada y lo hace todo. La segunda no hace nada.
+
+<Salida ejemplo="unidades-de-traduccion/con-make" paso="a-mano" />
+
+Si se cambia `fisica.c`, rehace un objeto y enlaza. `touch` le pone a un archivo la fecha de ahora, que para `make` es lo mismo que haberlo cambiado.
+
+<Salida ejemplo="unidades-de-traduccion/con-make" paso="a-mano-fisica" />
+
+Pero a este archivo le falta algo, y es justo lo del principio.
+
+<Salida ejemplo="unidades-de-traduccion/con-make" paso="a-mano-cabecera" />
+
+La cabecera ha cambiado y `make` dice que está todo al día. Nadie le ha contado que los dos objetos dependen de ella. Se puede añadir a mano, y durará hasta que alguien ponga otro `#include` y se olvide de apuntarlo.
+
+El que sabe qué cabeceras se han leído es el compilador, porque acaba de leerlas. Con `-MMD` las escribe, en forma de regla de `make`, en un archivo acabado en `.d` al lado del objeto. No apunta las del sistema, que casi nunca cambian <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.14, p. 272" />.
+
+<Codigo ejemplo="unidades-de-traduccion/con-make" archivo="solas.mk" llamadas={['-MMD -MP', '$(CC) $^ -lm -o $@', '-include principal.d fisica.d']}>
+  1. Que cada compilación deje escritas sus dependencias.
+  2. `$^` son las dependencias de la regla y `$@`, su objetivo. Para pasar de un `.c` a un `.o` no hay regla porque `make` ya trae una, que usa `CC` y `CFLAGS`.
+  3. Lee esas dependencias como si estuvieran escritas aquí. El guion de delante es para que no proteste si aún no existen.
+</Codigo>
+
+<Salida ejemplo="unidades-de-traduccion/con-make" paso="solas" />
+
+La primera vez no hay ningún `.d`, y no importa, porque hay que compilarlo todo de todas formas. Desde la segunda están ahí, y si se toca la cabecera se rehacen los dos objetos.
+
+<Salida ejemplo="unidades-de-traduccion/con-make" paso="solas-cabecera" />
+
+En `fisica.d` había una segunda regla, `particulas.h:`, sin nada detrás. La pone `-MP`, y es para el día que esa cabecera se borre o cambie de nombre. Sin ella, el `.d` viejo sigue pidiendo un archivo que ya no está, y `make` se para antes de compilar nada.
+
+<Salida ejemplo="unidades-de-traduccion/con-make" paso="sin-mp" />
+
+Quedan cambios que las fechas no ven. Si pones `-O2` en `CFLAGS`, ningún archivo del que dependan los objetos se ha hecho más nuevo, y `make` no compila. Ninja, que viene ahora, apunta con qué orden se hizo cada cosa y la compara con la de ahora <F id="16_lib_2013_posa_ninja" en="«Build Log»" />.
+
+## Quién escribe las reglas
+
+<Desarrolla tema="sistemas-de-construccion" />
+
+`make` es un <Define id="sistema-de-construccion">sistema de construcción</Define>. Evan Martin, que escribió otro mientras trabajaba en el navegador Chrome, resume en tres pasos lo que hacen todos. Leer qué se quiere, averiguar qué falta por hacer y hacerlo <F id="16_lib_2013_posa_ninja" en="«The Design of Ninja»" />. El segundo paso es recorrer un grafo. Los archivos son los puntos, y cada orden une los que lee con los que escribe. Se empieza por el programa que se quiere y se va hacia atrás hasta los que no salen de ningún otro.
+
+El suyo se llama Ninja, y este es nuestro programa en su idioma.
+
+<Codigo ejemplo="unidades-de-traduccion/construccion" archivo="build.ninja" />
+
+No hay patrones ni condiciones. Cada archivo que se construye tiene su línea. Martin quería que empezar fuera rápido. Chrome tenía unos 40 000 archivos de C++, y cada vez que olvidaba un punto y coma esperaba tanto a que `make` averiguara qué hacer que se le iba de la cabeza en qué estaba. La solución fue que ese archivo lo escribiera otro programa, que hace una vez el trabajo de pensar. «Otros sistemas de construcción son compiladores, y Ninja es un ensamblador», dice <F id="16_lib_2013_posa_ninja" en="«A Small History of Chrome» y «The Design of Ninja»" />.
+
+Ese otro programa suele ser CMake o Meson. En ellos se escribe qué se quiere, y no cómo.
+
+<Codigo ejemplo="unidades-de-traduccion/construccion" archivo="CMakeLists.txt" />
+
+<Salida ejemplo="unidades-de-traduccion/construccion" paso="cmake" />
+
+De cinco líneas han salido 151 para Ninja. El mismo `CMakeLists.txt` puede dar también archivos para `make` o para Visual Studio. Meson hace algo parecido con otro lenguaje.
+
+<Codigo ejemplo="unidades-de-traduccion/construccion" archivo="meson.build" />
+
+<Comparativa titulo="Qué hace cada uno con nuestros dos archivos">
+
+| | Qué le escribes | Quién decide qué se rehace | Quién llama al compilador |
+|---|---|---|---|
+| `make` | Reglas, con variables y patrones | `make`, por las fechas | `make` |
+| Ninja | Cada archivo y cada orden, casi siempre desde otro programa <F id="16_lib_2013_posa_ninja" en="«The Design of Ninja»" /> | Ninja, por las fechas y por la orden usada <F id="16_lib_2013_posa_ninja" en="«Build Log»" /> | Ninja |
+| CMake | Qué programas hay y de qué archivos salen | El sistema para el que genera | El sistema para el que genera |
+| Meson | Lo mismo, en otro lenguaje | Ninja, en nuestra prueba | Ninja, en nuestra prueba |
+
+</Comparativa>
+
+Con cabeceras bastaba apuntar las dependencias después de compilar. La primera vez el orden daba igual. Con módulos eso ya no vale, porque para compilar `principal.cpp` tiene que existir la interfaz de `fisica`, y que la necesita solo se sabe abriendo `principal.cpp`. Hay que mirar los archivos antes de empezar. Así lo hace CMake con el módulo de antes.
+
+<Codigo ejemplo="unidades-de-traduccion/modulo-con-cmake" archivo="CMakeLists.txt" />
+
+<Salida ejemplo="unidades-de-traduccion/modulo-con-cmake" paso="construye" />
+
+Ocho pasos para tres archivos. Los tres primeros los leen sin compilarlos. Hay que preprocesarlos, porque un `import` puede estar dentro de un `#if`. De `principal.cpp` se apunta esto.
+
+<Salida ejemplo="unidades-de-traduccion/modulo-con-cmake" paso="necesita" />
+
+El cuarto junta lo que han dicho los tres y escribe el orden que faltaba.
+
+<Salida ejemplo="unidades-de-traduccion/modulo-con-cmake" paso="orden" />
+
+Ninja lee ese archivo cuando ya está en marcha y lo añade al grafo. Fíjate en que `fisica.cppm` se ha compilado el primero de los tres, aunque en `CMakeLists.txt` estaba escrito el último. Mientras se diseñaban los módulos hubo quien temía que los sistemas de construcción no pudieran con esto <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1, p. 70:115" />. Algunos siguen sin poder. <Epi c="observacion">A CMake 4.2 se le pide que construya este mismo programa con `make` y se niega.</Epi>
+
+<Salida ejemplo="unidades-de-traduccion/modulo-con-cmake" paso="con-make" />
+
+En el instrumento hay un proyecto pequeño en dos versiones, con cabeceras y con módulos. Toca un archivo y mira qué se vuelve a hacer y en qué orden.
+
+<Instrumento id="ins-grafo-de-construccion" />
+
+## Ejercicios
+
+<Ejercicio id="a-mano" titulo="Haz tú de preprocesador" tipo="lapiz">
+
+Con estas dos macros, escribe lo que recibe el compilador en cada línea y di cuánto vale, o por qué no se puede saber. `edad` vale 5 al empezar cada una.
+
+```c
+#define DOBLE(x) x + x
+#define MEDIA(a, b) (a + b) / 2
+
+int a = 3 * DOBLE(2);
+int b = MEDIA(4, 10) * 3;
+int c = 60 / MEDIA(4, 6);
+int d = DOBLE(edad++);
+```
+
+Después, corrige las dos macros. ¿Qué línea sigue mal?
+
+<Pista>
+
+Copia las fichas sin calcular nada, y solo entonces piensa en qué operación va primero. En la tercera, fíjate en lo que queda a la izquierda del paréntesis.
+
+</Pista>
+
+<Solucion>
+
+`a` es `3 * 2 + 2`, que vale 8 y no 12. `b` es `(4 + 10) / 2 * 3`. Se calcula de izquierda a derecha y da 21, que es lo que se quería. `c` es `60 / (4 + 6) / 2`. También va de izquierda a derecha, primero 60 entre 10 y luego 6 entre 2, y da 3 en vez de 12. Que `b` saliera bien es una casualidad de esa línea.
+
+`d` es `edad++ + edad++`. Los dos incrementos tocan la misma variable y nada dice cuál va antes, así que es comportamiento indefinido y no tiene un valor que calcular.
+
+Corregidas quedan `((x) + (x))` y `(((a) + (b)) / 2)`. Con eso `a` da 12 y `c` da 12. `d` sigue mal, porque los paréntesis no quitan el segundo `edad++`. Para esa hace falta una función `static inline`, que recibe el valor ya calculado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="misma-guarda" titulo="Una declaración que ha desaparecido" tipo="codigo">
+
+Este programa no compila. `abre_archivo` está declarada en `disco.h`, y `disco.h` está incluida.
+
+<Codigo ejemplo="unidades-de-traduccion/misma-guarda" archivo="principal.c" />
+
+<Salida ejemplo="unidades-de-traduccion/misma-guarda" paso="compila" />
+
+Estas son las dos cabeceras.
+
+<Codigo ejemplo="unidades-de-traduccion/misma-guarda" archivo="red.h" />
+
+<Codigo ejemplo="unidades-de-traduccion/misma-guarda" archivo="disco.h" />
+
+¿Qué ha pasado? ¿Cómo lo habrías averiguado sin leer las cabeceras? ¿Qué pasaría si se cambia el orden de los dos `#include`?
+
+<Pista>
+
+Pide el texto que recibe el compilador y busca en él las dos declaraciones.
+
+</Pista>
+
+<Solucion>
+
+Las dos cabeceras usan la misma guarda, `UTILES_H`. Al incluir `red.h` queda definida, y cuando llega `disco.h` su `#ifndef` no se cumple. Se salta entera.
+
+Con `-E` se ve que solo está una de las dos.
+
+<Salida ejemplo="unidades-de-traduccion/misma-guarda" paso="pistas" />
+
+`-H` no habría bastado. `disco.h` sale en la lista, porque el archivo se abre y se lee. Lo que no deja es ninguna línea.
+
+Con los `#include` al revés, la que desaparece es `red.h` y el error señala a `abre_conexion`. El arreglo es dar a cada guarda un nombre propio, como `ESTRATOS_RED_H` y `ESTRATOS_DISCO_H`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-modulos" titulo="Quién espera a quién" tipo="instrumento">
+
+Un programa tiene cuatro módulos y un `principal.cpp`. `vector` no importa nada. `fisica` y `dibujo` importan `vector`. `escena` importa `fisica` y `dibujo`, y `principal.cpp` importa `escena`.
+
+Escribe un orden en el que se puedan compilar las interfaces. ¿Hay más de uno? Si hacer una interfaz construida cuesta 2 segundos y sacar de ella el objeto, otros 3, y `principal.cpp` cuesta 5 cuando tiene la que necesita, ¿cuánto se tarda como mínimo con todos los núcleos que quieras, en una fase y en dos? Monta el grafo en el instrumento y compruébalo.
+
+<Pista>
+
+En una fase, quien importa espera los 5 segundos enteros. En dos, solo los 2 de la interfaz, y el objeto se va haciendo mientras. Busca la cadena más larga de esperas.
+
+</Pista>
+
+<Solucion>
+
+Hay dos órdenes, `vector`, `fisica`, `dibujo`, `escena` y el mismo con `fisica` y `dibujo` cambiados. Esos dos no dependen el uno del otro y pueden ir a la vez.
+
+En una fase, la cadena más larga es `vector`, uno de los dos de en medio, `escena` y `principal.cpp`. Son $5 + 5 + 5 + 5 = 20$ segundos. En dos fases se espera solo a las interfaces, y son $2 + 2 + 2 + 5 = 11$. El objeto de `escena` empieza en el segundo 6 y acaba en el 9, a tiempo para enlazar.
+
+Con cabeceras no habría esperas, y con cinco núcleos todo iría a la vez. A cambio, cada unidad volvería a leer el texto de las demás. Con un solo núcleo las dos maneras de compilar módulos tardan lo mismo, 25 segundos, porque el trabajo es el mismo y solo cambia el orden.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-cabecera-de-todos" titulo="La cabecera que incluye todo el mundo" tipo="diseno">
+
+Un juego escrito en C++ tiene 400 archivos `.cpp`. Una cabecera, `motor.h`, reúne los tipos y las funciones de todas las partes, y la incluyen 380 de ellos. Cada vez que alguien añade un campo a la partícula hay que esperar once minutos.
+
+Te piden que el cambio de una línea en la partícula cueste menos de uno. Di qué harías esta semana y qué dejarías para más adelante, y cómo comprobarías que ha servido. Ten en cuenta que otras seis personas están trabajando en el mismo código.
+
+<Pista>
+
+Hay dos cosas que se pueden bajar, cuántos archivos se recompilan y cuánto cuesta cada uno. ¿Cuántos de los 380 usan de verdad la partícula? Los `.d` y `-H` te dicen quién incluye qué, y no quién lo necesita.
+
+</Pista>
+
+<Solucion>
+
+Lo primero es partir `motor.h`. Con `particula.h` aparte, y cada `.cpp` incluyendo lo que usa, el cambio llega solo a los que la usan. `motor.h` se puede dejar un tiempo, incluyendo a las nuevas, para que nadie tenga que cambiar sus archivos el mismo día. Mientras un `.cpp` la siga usando no gana nada, así que conviene empezar por los que menos necesitan.
+
+Dentro de las cabeceras que quedan, donde solo se manejen punteros o referencias a una partícula basta `struct Particula;`. Eso quita dependencias que nadie veía.
+
+Una cabecera precompilada con la biblioteca estándar baja lo que cuesta cada unidad y se pone en una tarde. No conviene meter en ella `motor.h`. Cada cambio obligaría a rehacerla, y detrás a los 380.
+
+Los módulos arreglarían además lo de que todos vean todo, pero hay que cambiar los 400 archivos y quizá el sistema de construcción. Es una decisión para más adelante, y se puede probar con una parte que no dependa de las demás.
+
+Para saber si ha servido, haz el mismo cambio antes y después y apunta dos números, cuántos archivos se recompilan y cuánto se tarda. Si baja el primero y no el segundo, lo que cuesta está en pocos archivos muy lentos o en enlazar, y hay que mirar ahí.
+
+</Solucion>
+
+</Ejercicio>

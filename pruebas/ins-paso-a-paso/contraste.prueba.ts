@@ -33,6 +33,47 @@ describe('el ensamblador contra el de GNU', () => {
   });
 });
 
+/** Lo que GNU admite y aquí no: lo que el motor no sabe hacer. Los números que GNU recorta van aparte. */
+const FUERA = [
+  ...['%ax', '%bx'].flatMap((registro) => [`push ${registro}`, `pop ${registro}`]),
+  ...['pop (%rcx)', 'popq (%rcx)', 'nop %rax'],
+  ...['movsx %al, %ebx', 'movzb %al, %ebx', 'movabs $5, %rbx', 'movabs $1099511627776, %rbx'],
+  ...['movabs $-1, %rbx', 'cbtw', 'cwtd'],
+];
+
+describe('cada nombre con cada clase de operandos, contra el ensamblador de GNU', () => {
+  const [version = '', ...casos] = lineasDe('rejilla.txt', 'REJILLA');
+
+  it('la muestra dice qué versión ha contestado', () => {
+    expect(version).toMatch(/^# GNU assembler .*\d\.\d+.*, as -march=/u);
+    expect(casos.length).toBeGreaterThan(5000);
+  });
+  // Se ensambla todo dentro de la prueba. Fuera, la mutación tendría que recargar el archivo con cada mutante.
+  it('lo que se admite aquí también lo admite GNU, con los mismos bytes, y cada rechazo se explica', () => {
+    const distintas: string[] = [];
+    const fuera: string[] = [];
+    const mudos: string[] = [];
+    for (const caso of casos) {
+      const espacio = caso.indexOf(' ');
+      const [gnu, texto] = [caso.slice(0, espacio), caso.slice(espacio + 1)];
+      const aqui = ensamblar(texto.replaceAll(' ; ', '\n'), 0);
+      if (aqui.tipo === 'listo') {
+        const bytes = enTexto(aqui.lineas[0]?.bytes ?? []);
+        if (bytes !== gnu) distintas.push(`${texto}: ${bytes}, y GNU ${gnu}`);
+        continue;
+      }
+      const motivos = aqui.errores.map(({ motivo }) => motivo);
+      if (!motivos.every((motivo) => /^\S+ .*\S\.$/u.test(motivo))) mudos.push(texto);
+      if (gnu !== '-' && !motivos.some((motivo) => motivo.includes('no cabe'))) fuera.push(texto);
+    }
+    expect({ distintas, mudos, fuera: fuera.toSorted() }).toEqual({
+      distintas: [],
+      mudos: [],
+      fuera: FUERA.toSorted(),
+    });
+  });
+});
+
 const DATOS = 0x1000_0000;
 const CODIGO = 0x6800_0000;
 const relleno = Array.from({ length: 4096 }, (_, lugar) => (lugar * 37 + (lugar >> 3) + 11) & 0xff);

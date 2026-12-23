@@ -7,13 +7,16 @@
  *    falsas, cada una con su motivo y, si es de contenido, con la obra que lo demuestra. Sustituyen el
  *    texto entero y mandan sobre la ortografía del mismo campo.
  *
- * 158 aristas se escribieron juntando textos de sus dos hitos (`componer`). No se corrigen aparte: se
- * vuelven a componer con los textos ya corregidos, así que una corrección en un hito llega sola a ellas.
+ * 158 aristas se escribieron juntando textos de sus dos hitos (`componer`), que van seguidos en la lista de su
+ * tema. Eso no hace a uno causa del otro. La tabla de correcciones dice cuáles solo son vecinos, y entonces se lee
+ * eso, y a las que sí son causa les escribe su razón. Las demás se vuelven a componer con los textos ya corregidos.
  *
  * Los archivos originales no se tocan. Cada corrección de contenido queda anotada en su elemento, y en
  * las aristas que repiten su texto, para que su página pueda decir qué se ha corregido y por qué.
  */
 import type { IdRecurso } from '../compartido/identificadores.ts';
+import { esTipoDeArista, TIPOS_DE_ARISTA } from './hipergrafo.ts';
+import type { TipoDeArista } from './hipergrafo.ts';
 import { dondeDifieren, respetaElOriginal } from './ortografia.ts';
 import type { AristaOriginal, DatosOriginales, HitoOriginal } from './original.ts';
 
@@ -22,7 +25,7 @@ export type TextosDelGrafo = ReadonlyMap<string, ReadonlyMap<string, string>>;
 
 export interface CorreccionDeContenido {
   readonly id: string;
-  /** El campo original, en inglés: `new_limit_or_cost`. */
+  /** El campo original, en inglés: `new_limit_or_cost`. Además de los textos, el `type` de una arista. */
   readonly campo: string;
   /** Una errata cambia letras; una corrección de contenido cambia lo que se afirma. */
   readonly clase: 'errata' | 'contenido';
@@ -30,7 +33,7 @@ export interface CorreccionDeContenido {
   readonly dice: string;
   readonly debeDecir: string;
   readonly motivo: string;
-  /** Obras del catálogo que lo demuestran. Una errata no necesita ninguna. */
+  /** Obras del catálogo que lo demuestran. No la necesita una errata, ni decir que dos vecinos de lista solo lo son. */
   readonly fuentes: readonly IdRecurso[];
 }
 
@@ -54,6 +57,9 @@ export interface TextosCorregidos {
 export function componer(arco: string, limite: string, mecanismo: string): string {
   return `[${arco}] ${limite} -> ${mecanismo}`;
 }
+
+/** Lo que se lee de dos hitos que solo van seguidos en la lista de su tema. */
+export const vecinos = (arco: string): string => `Van seguidos en la lista «${arco}».`;
 
 interface Texto {
   readonly original: string;
@@ -122,6 +128,9 @@ export function corregirTextos(
   const originales = textosOriginales(datos);
   const compuestas = aristasCompuestas(datos);
   const obras = new Set(datos.obras.map((obra) => obra.id));
+  const tipos = new Map<string, Texto>(
+    datos.aristas.map((arista) => [arista.id, { original: arista.type, nombre: 'tipo' }]),
+  );
   const finales = new Map<string, Map<string, string>>();
   const fijar = (id: string, campo: string, texto: string): void => {
     const campos = finales.get(id) ?? new Map<string, string>();
@@ -170,17 +179,22 @@ export function corregirTextos(
     if (vistas.has(donde)) continue;
     vistas.add(donde);
     const textos = originales.get(fila.id);
-    const texto = textos?.get(fila.campo);
+    const deTipo = fila.campo === 'type';
+    const texto = deTipo ? tipos.get(fila.id) : textos?.get(fila.campo);
+    const compuesta = compuestas.has(fila.id);
+    const soloVecinos = compuesta && deTipo && fila.debeDecir === 'related_topic';
     const rotas = fila.fuentes.filter((fuente) => !obras.has(fuente));
     if (textos === undefined) problemas.push(`${donde} apunta a algo que no está en el grafo.`);
     else if (texto === undefined) problemas.push(`${donde} apunta a algo que no es un texto para el lector.`);
-    else if (compuestas.has(fila.id)) {
+    else if (compuesta && !deTipo && fila.debeDecir.startsWith('[')) {
       problemas.push(`${donde} va en los hitos: la arista repite sus textos y se corrige con ellos.`);
     } else if (texto.original !== fila.dice) {
       problemas.push(`${donde} ya no corresponde: el grafo dice «${texto.original}».`);
+    } else if (deTipo && !esTipoDeArista(fila.debeDecir)) {
+      problemas.push(`${donde} pone «${fila.debeDecir}», y los tipos son ${TIPOS_DE_ARISTA.join(', ')}.`);
     } else if (respetaElOriginal(fila.dice, fila.debeDecir)) {
       problemas.push(`${donde} solo pone tildes, eñes o diéresis: va en la ortografía.`);
-    } else if (fila.clase === 'contenido' && fila.fuentes.length === 0) {
+    } else if (fila.clase === 'contenido' && fila.fuentes.length === 0 && !soloVecinos) {
       problemas.push(`${donde} es de contenido y no cita la obra que lo demuestra.`);
     } else if (rotas.length > 0) {
       for (const rota of rotas) problemas.push(`${donde} cita «${rota}», que no está en el catálogo.`);
@@ -205,10 +219,17 @@ export function corregirTextos(
     new_limit_or_cost: final(hito.id, 'new_limit_or_cost', hito.new_limit_or_cost),
   });
 
+  function tipoDe({ id, type }: AristaOriginal): TipoDeArista {
+    const corregido = porCampo.get(`${id}\ntype`)?.debeDecir;
+    return corregido !== undefined && esTipoDeArista(corregido) ? corregido : type;
+  }
+
   function porQue(arista: AristaOriginal): string {
     const compuesta = compuestas.get(arista.id);
-    if (compuesta === undefined) return final(arista.id, 'rationale', arista.rationale);
+    if (compuesta === undefined || porCampo.has(`${arista.id}\nrationale`))
+      return final(arista.id, 'rationale', arista.rationale);
     const [origen, destino] = [corregirHito(compuesta.origen), corregirHito(compuesta.destino)];
+    if (tipoDe(arista) === 'related_topic') return vecinos(origen.evolutionary_arc);
     const repetidos = [
       porCampo.get(`${origen.id}\nevolutionary_arc`),
       porCampo.get(`${origen.id}\nnew_limit_or_cost`),
@@ -226,7 +247,11 @@ export function corregirTextos(
   const corregidos: DatosOriginales = {
     obras: datos.obras,
     hitos: datos.hitos.map(corregirHito),
-    aristas: datos.aristas.map((arista) => ({ ...arista, rationale: porQue(arista) })),
+    aristas: datos.aristas.map((arista) => ({
+      ...arista,
+      type: tipoDe(arista),
+      rationale: porQue(arista),
+    })),
     hiperaristas: datos.hiperaristas.map((he) => ({
       ...he,
       title: final(he.id, 'title', he.title),

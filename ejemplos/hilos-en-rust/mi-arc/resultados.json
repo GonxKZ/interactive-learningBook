@@ -1,0 +1,29 @@
+{
+  "id": "hilos-en-rust/mi-arc",
+  "huella": "d24bfe5bf3ca3368d987c54eff858bd451ed2a24b40af0a209372120e2a20e9e",
+  "huellas": {
+    "manifiesto": "c0b0cb6a5363b7ea5e37340f2d5cc705abb7ca3567b28d53a932b4aadcbbb157",
+    "archivos": [
+      {
+        "nombre": "mi-arc.rs",
+        "huella": "849abccae14fe7cfd374bd15edf9e6545a3560d28d9dba46268f5e4f88b58209"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:37:13.867Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "mi-arc",
+      "orden": "rustc --edition 2024 mi-arc.rs && ./mi-arc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "32 letras, 1 dueño\nse destruye la playa\n",
+      "errores": ""
+    }
+  ]
+}

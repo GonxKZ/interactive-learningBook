@@ -3,11 +3,10 @@
  *
  *   node pruebas/ins-paso-a-paso/generar-ensamblado.ts [cuantas] [archivo]
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { crearAzar, tirarEntero } from '#dominio/azar/azar.ts';
+import { preguntarAGnu } from './preguntar-a-gnu.ts';
 
 const cuantas = Number(process.argv[2] ?? 1500);
 const destino = process.argv[3] ?? path.join(import.meta.dirname, 'gnu.txt');
@@ -107,25 +106,6 @@ while (lineas.size < cuantas) {
   if (!(antiguo(linea) && pideRex(linea))) lineas.add(linea);
 }
 
-const carpeta = mkdtempSync(path.join(tmpdir(), 'ensamblado-'));
-try {
-  const fuente = path.join(carpeta, 'a.s');
-  const objeto = path.join(carpeta, 'a.o');
-  writeFileSync(fuente, `${[...lineas].join('\n')}\n`);
-  // La lista de as dice qué bytes salen de cada línea, y así no hay que adivinar dónde se parte.
-  const lista = execFileSync('as', [`-aln=${objeto}.lst`, '--listing-lhs-width=8', fuente, '-o', objeto], {
-    encoding: 'utf8',
-  });
-  if (lista !== '') process.stderr.write(lista);
-  const porLinea = new Map<number, string>();
-  for (const renglon of readFileSync(`${objeto}.lst`, 'utf8').split('\n')) {
-    const [, cual = '', bytes = ''] = /^\s*(\d+) [\da-f?]{4} ([\dA-F ]+?)(?:\s+\t|\t|$)/u.exec(renglon) ?? [];
-    if (cual !== '') porLinea.set(Number(cual), bytes.replaceAll(' ', '').toLowerCase());
-  }
-  writeFileSync(
-    destino,
-    `${[...lineas].map((linea, lugar) => `${porLinea.get(lugar + 1) ?? '?'} ${linea}`).join('\n')}\n`,
-  );
-} finally {
-  rmSync(carpeta, { recursive: true });
-}
+const lista = [...lineas];
+const dichos = preguntarAGnu(lista);
+writeFileSync(destino, `${lista.map((linea, cual) => `${dichos[cual] ?? '?'} ${linea}`).join('\n')}\n`);

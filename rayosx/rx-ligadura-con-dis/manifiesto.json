@@ -1,0 +1,20 @@
+{
+  "id": "rx-ligadura-con-dis",
+  "titulo": "Poner un nombre y cambiar un objeto, en CPython",
+  "archivo": "ligar.py",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-cpython" }],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "b = a",
+      "contiene": "STORE_FAST",
+      "texto": "Liga `b` al objeto que tenía `a`. Del objeto no se copia nada."
+    },
+    {
+      "capa": "bytecode",
+      "de": "b += 1",
+      "contiene": "BINARY_OP",
+      "texto": "Le pide la suma al objeto de `b`. De un número sale otro objeto. Una lista no sabe sumarse un 1, y se lanzaría un `TypeError`."
+    }
+  ]
+}

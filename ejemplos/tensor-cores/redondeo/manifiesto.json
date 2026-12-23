@@ -1,0 +1,42 @@
+{
+  "id": "tensor-cores/redondeo",
+  "titulo": "Una suma en FP32, con FMA y con un Tensor Core",
+  "archivos": [
+    "una-mma.cuh",
+    "redondeo.cu",
+    "regla.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Unos pocos productos sobre 8 388 608",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 redondeo.cu -o redondeo && ./redondeo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^dieciseis de 0,96 +15\\.\\d+ +16 +8$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "regla",
+      "titulo": "Dos maneras de cortar, contra la GPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 regla.cu -o regla && ./regla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^productos de tama.* +4000 +\\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

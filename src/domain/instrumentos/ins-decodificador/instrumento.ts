@@ -198,10 +198,18 @@ const examinarLectura = (estado: Estado): PiezaViva => ({
   relaciones: [],
 });
 
+/** En qué bytes está algo. Va en su nombre: dos instrucciones pueden escribirse igual y tener los mismos campos. */
+const enSuSitio = (nombre: string, primero: number, ultimo: number): string =>
+  `${nombre}, ${primero === ultimo ? `byte ${primero + 1}` : `bytes ${primero + 1} a ${ultimo + 1}`}`;
+
 const examinarTrozo = (estado: Estado, trozo: Trozo): PiezaViva => ({
   id: idDeTrozo(trozo),
   padre: 'lectura',
-  nombre: trozo.texto === null ? 'Sin leer' : `\`${trozo.texto}\``,
+  nombre: enSuSitio(
+    trozo.texto === null ? 'Sin leer' : `\`${trozo.texto}\``,
+    trozo.lugar,
+    trozo.lugar + trozo.largo - 1,
+  ),
   valor: cuantosBytes(trozo.largo),
   explicacion: trozo.explicacion,
   termino: 'instruccion',
@@ -212,10 +220,16 @@ const examinarTrozo = (estado: Estado, trozo: Trozo): PiezaViva => ({
 const enTramos = ({ tramos }: Campo): string =>
   tramos.map(({ alto, bajo }) => (alto === bajo ? String(alto) : `${alto} a ${bajo}`)).join(' y ');
 
+/** El primer byte en el que tiene algún bit y el último. */
+function bytesDelCampo({ lugar }: Trozo, { tramos }: Campo): readonly [number, number] {
+  const suyos = tramos.flatMap(({ alto, bajo }) => [Math.floor(bajo / 8), Math.floor(alto / 8)]);
+  return [lugar + Math.min(...suyos), lugar + Math.max(...suyos)];
+}
+
 const examinarCampo = (trozo: Trozo, campo: Campo): PiezaViva => ({
   id: `${idDeTrozo(trozo)}/${campo.id}`,
   padre: idDeTrozo(trozo),
-  nombre: campo.nombre,
+  nombre: enSuSitio(campo.nombre, ...bytesDelCampo(trozo, campo)),
   valor: `\`${campo.bits}\``,
   explicacion: campo.significa,
   cifras: [{ nombre: 'Bits', valor: enTramos(campo), categoria: 'norma' }],
@@ -237,12 +251,13 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   return campo === undefined ? null : examinarCampo(trozo, campo);
 }
 
+/** Las piezas que se ven. Las instrucciones que ya no caben en la página siguen leídas, pero no se citan. */
 const todas = (estado: Estado): readonly IdPieza[] => [
   'reglamento',
   'bytes',
   ...estado.bytes.map((_, lugar) => `byte-${lugar}`),
   'lectura',
-  ...estado.trozos.flatMap((trozo) => [
+  ...trozosALaVista(estado).flatMap((trozo) => [
     idDeTrozo(trozo),
     ...camposALaVista(estado, trozo).map(({ id }) => `${idDeTrozo(trozo)}/${id}`),
   ]),

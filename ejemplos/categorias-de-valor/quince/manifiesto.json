@@ -1,0 +1,21 @@
+{
+  "id": "categorias-de-valor/quince",
+  "titulo": "Quince expresiones de un programa",
+  "archivos": [
+    "quince.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntárselo al compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra quince.cpp -o quince && ./quince",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::move(nuevo).nombre    xvalue"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

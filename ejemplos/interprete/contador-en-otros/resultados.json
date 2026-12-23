@@ -1,0 +1,80 @@
+{
+  "id": "interprete/contador-en-otros",
+  "huella": "0501fd29b535522a1dbf9a81b67971683203d47d28f9939156c85f446cf96820",
+  "huellas": {
+    "manifiesto": "4f7cdd8f3767e431478e15b728b627e93c6c6bd68434c8fdc6551fcc2ff732a8",
+    "archivos": [
+      {
+        "nombre": "contador.js",
+        "huella": "dcc0a2583e4809451467868d19c8c89e57cac3cd7ec539e2fd091fe2866f988b"
+      },
+      {
+        "nombre": "contador.py",
+        "huella": "4f85f4cdc916bdeb678cf00e55a0568ab170c5c11ce5fe2d5aac3b4305e1d718"
+      },
+      {
+        "nombre": "contador.rb",
+        "huella": "b982d6463a0078a0faa664c1ca7794fcfc4aa37f97dc3e5da1f0fd7d5d61233c"
+      },
+      {
+        "nombre": "contador.cpp",
+        "huella": "cc93cdbfef8aa6e4cc3ff4fdd4ff34d87d47776a3ea62318ce814817db79d410"
+      },
+      {
+        "nombre": "Contador.java",
+        "huella": "0a0a2d232f9434ea2f3beea653797911ab3a68ccc0f6ff86666c87b027a54044"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:36.698Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "javascript",
+      "orden": "node contador.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: 3, b: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 contador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: 3, b: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ruby",
+      "orden": "ruby contador.rb",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: 3, b: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: 4, c: 3\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Contador.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Contador.java:7: error: local variables referenced from a lambda expression must be final or effectively final\n            n = n + 1;\n                ^\nContador.java:7: error: local variables referenced from a lambda expression must be final or effectively final\n            n = n + 1;\n            ^\nContador.java:8: error: local variables referenced from a lambda expression must be final or effectively final\n            return n;\n                   ^\n3 errors\n"
+    }
+  ]
+}

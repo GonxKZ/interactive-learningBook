@@ -1,0 +1,33 @@
+{
+  "id": "esperar-y-avisar/cola",
+  "huella": "9197cdd0e16a8a72c75dadf7a5a38916667ac65af2f874d95c785096b9fc0ca2",
+  "huellas": {
+    "manifiesto": "16f77f75fcb14da41a04b8251666bd0eac86ef52a0c8f75783677d8a991b062e",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "49fe21b9e35bd6703eee3c850a4f85a091443526d6f8b0b3a76ae6f7e127853e"
+      },
+      {
+        "nombre": "trabajo.cpp",
+        "huella": "b0e251694369440c4b9c916ba31f603629287c1cc8b9a77f94fb455ec47ae7f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:51.212Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra trabajo.cpp -o trabajo && ./trabajo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibidos 300000, suman 15000150000\n",
+      "errores": ""
+    }
+  ]
+}

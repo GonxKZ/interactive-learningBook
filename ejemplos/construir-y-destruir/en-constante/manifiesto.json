@@ -1,0 +1,51 @@
+{
+  "id": "construir-y-destruir/en-constante",
+  "titulo": "Construir mientras se compila",
+  "archivos": [
+    "construir.cpp",
+    "copiar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Comprobarlo al compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir && echo compila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila"
+        }
+      }
+    },
+    {
+      "id": "sin-destruir",
+      "titulo": "Olvidar la mitad del trabajo",
+      "orden": "g++ -std=c++23 -DSIN_DESTRUIR -c construir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "allocated storage has not been deallocated"
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Leer antes de construir",
+      "orden": "g++ -std=c++23 -DANTES_DE_CONSTRUIR -c construir.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "the content of uninitialized storage is not usable"
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Copiar cuatro y fallar en la tercera",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no se deja copiar"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

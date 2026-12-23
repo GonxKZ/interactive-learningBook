@@ -1,0 +1,66 @@
+{
+  "id": "unidades-de-traduccion/modulo-con-cmake",
+  "huella": "611ce91523cc97f69ec4c529144bc4f14d53fd656c55149114f27712eee911eb",
+  "huellas": {
+    "manifiesto": "fe2521e76f57ecbe8fb191e03a61bd66cafd6a774310da453191cf471dff1d92",
+    "archivos": [
+      {
+        "nombre": "CMakeLists.txt",
+        "huella": "e7f3253ad1b48db2c7dc96f2639731a4edf38caa1156706eae93f5cedb8049fd"
+      },
+      {
+        "nombre": "fisica.cppm",
+        "huella": "574be3e7d963a7da626486b17663a36cb2a9b9e88202797717b9151bc1f593ed"
+      },
+      {
+        "nombre": "fisica.cpp",
+        "huella": "f361010534480c373e7db54f8e6788b7d698a975ca586f12b0315d0ac207280b"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "8fd04de3843cc1db242f8fde75a7bdc6566a266ddfa50b7d85945b802da81cce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:46:49.796Z",
+  "herramientas": {
+    "cmake": "cmake version 4.2.3",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "ninja": "1.13.2"
+  },
+  "pasos": [
+    {
+      "id": "construye",
+      "orden": "CXX=clang++ cmake -G Ninja -B obra > /dev/null\nninja -j1 -C obra | sed \"s|$PWD/||\"\n./obra/particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninja: Entering directory `obra'\n[1/8] Scanning principal.cpp for CXX dependencies\n[2/8] Scanning fisica.cpp for CXX dependencies\n[3/8] Scanning fisica.cppm for CXX dependencies\n[4/8] Generating CXX dyndep file CMakeFiles/particulas.dir/CXX.dd\n[5/8] Building CXX object CMakeFiles/particulas.dir/fisica.cppm.o\n[6/8] Building CXX object CMakeFiles/particulas.dir/principal.cpp.o\n[7/8] Building CXX object CMakeFiles/particulas.dir/fisica.cpp.o\n[8/8] Linking CXX executable particulas\nx=0.2500 y=1.3875 rapidez=2.6462\n",
+      "errores": ""
+    },
+    {
+      "id": "necesita",
+      "orden": "cat obra/CMakeFiles/particulas.dir/principal.cpp.o.ddi",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{\n  \"revision\": 0,\n  \"rules\": [\n    {\n      \"primary-output\": \"CMakeFiles/particulas.dir/principal.cpp.o\",\n      \"requires\": [\n        {\n          \"logical-name\": \"fisica\"\n        }\n      ]\n    }\n  ],\n  \"version\": 1\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "grep -v '^$\\|version\\|restat' obra/CMakeFiles/particulas.dir/CXX.dd | sed 's|CMakeFiles/particulas.dir/||g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "build principal.cpp.o: dyndep | fisica.pcm\nbuild fisica.cpp.o: dyndep | fisica.pcm\nbuild fisica.cppm.o | fisica.pcm: dyndep\n",
+      "errores": ""
+    },
+    {
+      "id": "con-make",
+      "orden": "CXX=clang++ cmake -G \"Unix Makefiles\" -B otra 2>&1 | grep -A9 'Error' ",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "CMake Error in CMakeLists.txt:\n  The target named \"particulas\" has C++ sources that may use modules, but\n  modules are not supported by this generator:\n\n    Unix Makefiles\n\n  Modules are supported only by Ninja, Ninja Multi-Config, and Visual Studio\n  generators for VS 17.4 and newer.  See the cmake-cxxmodules(7) manual for\n  details.  Use the CMAKE_CXX_SCAN_FOR_MODULES variable to enable or disable\n  scanning.\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "mutabilidad-interior/rc",
+  "huella": "e07012aa640978c299b0db2d3ea157618eea75ea1c2ce5a2aaf06bfc6cf8e557",
+  "huellas": {
+    "manifiesto": "8e25e5fecf4296cd0bd78e8fd4e22106341c2e9f37032d03ec60f67c07a305d5",
+    "archivos": [
+      {
+        "nombre": "contar.rs",
+        "huella": "1a0b43e89b96fb38f0ef3b086f4473ee33bb84cbefb5379b91143fbf7107af0f"
+      },
+      {
+        "nombre": "cambiar.rs",
+        "huella": "5eaadda331bb8d643f4eb34ae2ffc943300d2c3a49b95a4d60eacc6a46d72a7b"
+      },
+      {
+        "nombre": "compartida.rs",
+        "huella": "5fedf9319060a435398b03b0ceed2a533ee7fc2e71f20aeb8b63fa539a937130"
+      },
+      {
+        "nombre": "copiar.rs",
+        "huella": "feb9bbe13fe6a63891b8c551946d2de61356f178f484c93fea8873fc862ac7cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:03:43.333Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "rustc --edition 2024 contar.rs && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al crear 1\ncon otra 2, el mismo sitio: true\nal salir 1, 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiar",
+      "orden": "rustc --edition 2024 cambiar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0596]: cannot borrow data in an `Rc` as mutable\n --> cambiar.rs:6:5\n  |\n6 |     notas.push(9);\n  |     ^^^^^ cannot borrow as mutable\n  |\n  = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Rc<Vec<i32>>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0596`.\n"
+    },
+    {
+      "id": "compartida",
+      "orden": "rustc --edition 2024 compartida.rs && ./compartida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[\"Ada\", \"Grace\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "copiar",
+      "orden": "rustc --edition 2024 copiar.rs && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "None\n[7, 8, 9, 10] [7, 8, 9]\n",
+      "errores": ""
+    }
+  ]
+}

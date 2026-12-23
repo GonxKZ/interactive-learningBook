@@ -1,0 +1,67 @@
+{
+  "id": "referencias/envoltorio",
+  "titulo": "std::reference_wrapper y std::ref",
+  "determinista": true,
+  "archivos": [
+    "envoltorio.cpp",
+    "vector.cpp",
+    "hilo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres marcadores en un vector, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra envoltorio.cpp -o envoltorio && ./envoltorio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 20 20 | 11 20"
+        }
+      }
+    },
+    {
+      "id": "ejecutar-clang",
+      "titulo": "Tres marcadores en un vector, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra envoltorio.cpp -o envoltorio && ./envoltorio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11 20 20 | 11 20"
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "titulo": "Un vector de referencias",
+      "orden": "g++ -std=c++23 -c vector.cpp 2>&1 | grep -om1 \"error: .*\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "forming pointer to reference type"
+        }
+      }
+    },
+    {
+      "id": "hilo",
+      "titulo": "Un hilo que suma fuera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    },
+    {
+      "id": "hilo-clang",
+      "titulo": "Un hilo que suma fuera, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5"
+        }
+      }
+    }
+  ]
+}

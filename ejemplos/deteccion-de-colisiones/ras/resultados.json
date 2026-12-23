@@ -1,0 +1,53 @@
+{
+  "id": "deteccion-de-colisiones/ras",
+  "huella": "cc6b58a73d802e6343b4eb590c9d9b7a45f34acf350e216d229c00d401e8b22d",
+  "huellas": {
+    "manifiesto": "d4d0f270fc6da62fb7f1aa2e62c6845d713672890d44dc6538b94630742277b6",
+    "archivos": [
+      {
+        "nombre": "caja.hpp",
+        "huella": "9f885399de9710bdb4701af47b48bee96c30f73a571d37b3a1f43dd2a6d6881f"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "34f9717296b0455783dd120c20383341c093f13ddb9d3b33dacb02d50714f837"
+      },
+      {
+        "nombre": "solapar.cpp",
+        "huella": "e7a9485ecc3073bf1daaa8dfb8fe879e31400e0265ebab7450145825593ed555"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "8e95d393c9a0544a07be1f6c317fce714599191c9ad69cc81d99184e01fabaac"
+      },
+      {
+        "nombre": "ras.cpp",
+        "huella": "7e4737874da22c5572f18b05bf44655e1f1672b8803529d0d43e7ffac93ac4d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:48:55.868Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "saltos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -c solapar.cpp && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_y: 23 instrucciones, 5 saltos\nsin_saltos: 25 instrucciones, 0 saltos\n",
+      "errores": ""
+    },
+    {
+      "id": "ras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ras.cpp -o ras && ./ras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a -0.1 de altura: no la toca\na    0 de altura: la toca\na  0.5 de altura: la toca\na    1 de altura: no la toca\na  1.1 de altura: no la toca\n",
+      "errores": ""
+    }
+  ]
+}

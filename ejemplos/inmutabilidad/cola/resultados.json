@@ -1,0 +1,41 @@
+{
+  "id": "inmutabilidad/cola",
+  "huella": "444425bcded5e1baecf1a294547c0d2c67ef39517c8883c71947a83edb1fee22",
+  "huellas": {
+    "manifiesto": "9d7de10102eb36da84e725ca2115fca36f7014c216a17dcbe0f08b0e92c8b7fe",
+    "archivos": [
+      {
+        "nombre": "cola.py",
+        "huella": "ef175ce118475b2b42e748e348241de012b4eef115afea5a812316f03aa1ad87"
+      },
+      {
+        "nombre": "perezosa.py",
+        "huella": "10d4ab11b724cf26fc2dbb3621df134e953eb08ea239430b9d9ffdbcf479b71b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:25.155Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dos-listas",
+      "orden": "python3 cola.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vaciarla entera: 999 pasos\nquitar mil veces el primero de la misma versión: 999000 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "perezosa",
+      "orden": "python3 perezosa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vaciarla entera: 2000 pasos\nquitar mil veces el primero de la misma versión, como mucho: 490 pasos\n",
+      "errores": ""
+    }
+  ]
+}

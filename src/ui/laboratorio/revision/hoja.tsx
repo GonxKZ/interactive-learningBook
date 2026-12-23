@@ -49,7 +49,7 @@ const sinHacerNada = (): void => undefined;
 
 /** Los momentos en los que alguna pieza está de otra manera, cada uno con sus dos dibujos. */
 function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
-  return usar(({ motor, escenarios }, { Vista, acciones }) => {
+  return usar(({ motor, escenarios }, { Vista, acciones, guardadaEn }) => {
     const examinador = crearExaminador(motor);
     const distintos = new Map<string, MomentoDibujado>();
     for (const escena of escenarios) {
@@ -61,10 +61,13 @@ function dibujar({ usar }: VistaRegistrada): readonly MomentoDibujado[] {
         ESTADOS,
       )) {
         const { configuracion, estado, anterior, sucesos, paso, pasos } = instante;
-        const piezas = examinador.todas(estado).map(({ explicacion: _, relaciones, ...pieza }) => ({
-          ...pieza,
-          relaciones: relaciones.map(({ tipo, hacia, enLamina, matiz }) => [tipo, hacia, enLamina, matiz]),
-        }));
+        const piezas = examinador
+          .todas(estado)
+          .filter(({ id }) => (guardadaEn?.(id, estado) ?? null) === null)
+          .map(({ explicacion: _, relaciones, ...pieza }) => ({
+            ...pieza,
+            relaciones: relaciones.map(({ tipo, hacia, enLamina, matiz }) => [tipo, hacia, enLamina, matiz]),
+          }));
         const comoEsta = JSON.stringify([comparada, piezas]);
         if (distintos.has(comoEsta)) continue;
         const pintar = (medio: Medio): string => {
@@ -151,6 +154,13 @@ function Hoja({
       ))}
     </main>
   );
+}
+
+/** Las escenas de una mesa con dibujo, en el orden en que las da. */
+export async function escenasDe(id: IdMotor): Promise<readonly string[]> {
+  const registrada = await cargarVista(id);
+  if (registrada === null) throw new Error(`«${id}» no tiene dibujo`);
+  return registrada.usar(({ escenarios }) => escenarios.map((escena) => escena.id));
 }
 
 /**

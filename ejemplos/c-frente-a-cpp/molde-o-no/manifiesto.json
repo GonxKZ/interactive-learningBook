@@ -1,0 +1,43 @@
+{
+  "id": "c-frente-a-cpp/molde-o-no",
+  "titulo": "Pedir sitio para double con el tamaño de un int",
+  "archivos": [
+    "sin.c",
+    "con.c",
+    "mejor.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin molde",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra -c sin.c && echo \"$c no dice nada\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang no dice nada"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con el molde",
+      "orden": "gcc -std=c23 -Wall -Wextra -c con.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "returning ‘int *’ from a function with incompatible return type"
+      }
+    },
+    {
+      "id": "mejor",
+      "titulo": "Con el tamaño de lo que se señala",
+      "orden": "gcc -std=c23 -Wall -Wextra -c mejor.c && echo \"gcc no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gcc no dice nada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

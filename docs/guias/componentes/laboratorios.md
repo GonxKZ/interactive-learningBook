@@ -230,6 +230,8 @@ probarAccionesDelLector(mesaDelTurno, fc.record({ hilo: fc.integer({ min: -1, ma
 
 Incluye acciones que no proceden (un hilo que no existe, un valor fuera de rango): `reducir` tiene que aceptarlas.
 
+Se prueban cien historias, o las que diga la mesa en `historias`. Si las pides con `CASOS=1000 pnpm pruebas <archivo>`, son mil en todas, y es lo que hace la CI con las propiedades que cambian en un PR.
+
 ### Las del dibujo
 
 Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan los momentos de todas sus escenas y se comparan con lo que dice el motor. Las hacen `pruebas/laboratorio/vistas.prueba.ts`, sin navegador, y `pruebas/navegador/vistas.navegador.ts`, que mide en Chrome.
@@ -237,7 +239,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 | Regla | Qué se exige |
 |---|---|
 | `dibujo` | Se dibuja en cualquier estado, también si es el de partida o si la pregunta está sin contestar, y siempre igual. No cambia lo que recibe. |
-| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. |
+| `piezas` | Cada pieza que existe, también las partes, está en un elemento y solo en uno, con todos los atributos de `pieza(id)`. No se dibuja ninguna que no exista. Una pieza que lleva dentro otra, o un mando, declara sus `partes`: si no, con el teclado no se llega a lo de dentro. Si algo no se ve hasta abrir su caja, dilo con `guardadaEn`, y la caja tiene que verse. |
 | `relaciones` | Cada flecha es una relación que declara la pieza de la que sale. |
 | `cambios` | Dos estados en los que alguna pieza está distinta no se dibujan igual, ni en pantalla ni en papel. El número del paso no cuenta. |
 | `valores` | Hay como mucho un `data-valor` por pieza, y empieza por un texto. Si el valor de la pieza ha cambiado, ella se dibuja de otra manera: no basta con que cambie el resto. |
@@ -250,6 +252,7 @@ Tampoco hay que pedirlas: en cuanto una mesa tiene su `Vista.tsx`, se dibujan lo
 En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que se vea y se pueda tocar cada pieza. Lo que más tarda (los rótulos, los colores, la accesibilidad y si dos momentos se distinguen) se mira en 16: los que más texto llevan, los que tienen algo donde no está en ningún otro, y otros repartidos. Cada fallo dice en qué momento está. Cada dibujo se mide en el sitio que le deja el banco: la hoja entera o, si la escena compara dos historias y hay ancho, la mitad.
 
 - **Cabe en su página.** En una página de 516 × 670 px y en la de un teléfono, de 310 × 480, el dibujo no pasa del ancho ni de `--alto-de-dibujo`. Tampoco cambia de alto de un paso a otro de la misma historia, porque movería lo que hay debajo.
+- **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, ningún renglón pisa al siguiente, y no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844 y 1366 × 768, y otra vez a 390 con la letra al doble.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
 - **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
 - **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
@@ -258,7 +261,32 @@ Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una 
 
 De lo que el lector puede elegir se dibujan 60 estados por escena; la historia que se cuenta sola, entera. En Chrome se mide el dibujo tal como sale del servidor, sin tocar nada: no se ve un fallo de un `useEffect` ni una pieza que al tocarla crece y se sale.
 
+El sitio que hay para el dibujo está en `--alto-de-dibujo`, y cambia con la ventana y con la letra. Ponle a tu dibujo `max-block-size: var(--alto-de-dibujo)` y no midas nada en píxeles.
+
+Lo que no cabe se enseña por partes: el trozo que se mueve lleva la clase `banco__desliza` y la medida que le dé tu hoja. Al ir de pieza en pieza con el teclado, se desliza solo. Si dentro no hay piezas, ponle `tabIndex={0}`, `role="group"` y un `aria-label`. La cabecera de una tabla se queda arriba con `position: sticky; inset-block-start: 0` y un fondo opaco. Dale entonces al trozo un `scroll-padding-block-start` del alto de esa cabecera: sin él, tapa la pieza a la que se llega con el teclado. En papel sale entero.
+
 No se comprueba que el dibujo explique bien la idea, ni que un color signifique lo mismo en toda la mesa. Eso lo mira una persona.
+
+### Pasarlas para una sola vista
+
+Mientras dibujas `ins-turno`, estas dos órdenes miran solo lo suyo:
+
+```sh
+pnpm pruebas pruebas/laboratorio/vistas.prueba.ts -t 'ins-turno '
+pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
+```
+
+La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
+
+No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
+
+Para mirar varias en Chrome, dilas en `DIBUJOS`:
+
+```sh
+DIBUJOS=ins-turno,lab02/canal pnpm navegador vistas.navegador
+```
+
+En un PR lo pone la CI. `herramientas/calidad/dibujos-afectados.ts` sigue las importaciones y elige los dibujos que usan algo de lo que cambia. Si cambia algo que usan todos, como el banco, el arnés o los estilos comunes, o algo que no se sabe a cuáles afecta, como `package.json`, los mira todos. En `main` se miran siempre todos. Entre los resultados hay una línea con cuántos se han mirado y por qué, y los demás salen como saltados.
 
 ### Cómo se lee un fallo
 

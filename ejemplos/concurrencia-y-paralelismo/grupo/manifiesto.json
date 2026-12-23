@@ -1,0 +1,21 @@
+{
+  "id": "concurrencia-y-paralelismo/grupo",
+  "titulo": "Cuatro hilos y diez mil tareas",
+  "archivos": [
+    "grupo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "repartir",
+      "titulo": "Con cada manera de pedir la siguiente",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra grupo.cpp -o grupo && ./grupo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con fetch_add +: una vez 10000, ninguna 0, repetidas 0$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

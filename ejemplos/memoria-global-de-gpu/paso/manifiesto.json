@@ -1,0 +1,25 @@
+{
+  "id": "memoria-global-de-gpu/paso",
+  "titulo": "Leer un elemento de cada tantos",
+  "archivos": [
+    "paso.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Los sectores que toca cada warp y lo que se tarda, según el paso",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 paso.cu -o paso && ./paso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8 +32\\.0 +2\\.\\d+ +5\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

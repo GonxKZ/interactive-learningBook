@@ -1,0 +1,41 @@
+{
+  "id": "memoria-compartida-de-gpu/bancos",
+  "titulo": "Ciclos que ocupa una carga de la memoria compartida según el paso",
+  "archivos": [
+    "bancos.cu",
+    "al-azar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "al-azar",
+      "titulo": "La misma cuenta con peticiones al azar, según los carriles que se atienden juntos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 al-azar.cu -o al-azar && ./al-azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno si y otro no"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Las pasadas calculadas y los ciclos medidos, con cargas de 4, 8 y 16 bytes",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bancos.cu -o bancos && ./bancos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8 +8 +8\\.0 +16 +16\\.0 +32 +32\\.0"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

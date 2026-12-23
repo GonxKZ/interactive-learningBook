@@ -1,0 +1,32 @@
+{
+  "id": "paradigmas/mismas-instrucciones",
+  "huella": "c7f05c58c74f7a8e587c5c7b9bf7c0e0afa7dd8c5289c441d46bbe5d018b29ba",
+  "huellas": {
+    "manifiesto": "86ff0815859580e1b31a4b05a9374ca32f73e979a2e9c8c94be291d070d2571b",
+    "archivos": [
+      {
+        "nombre": "saltos.c",
+        "huella": "2d33bed4458112b46e449691e3b3a2c40c9abfa7abd7dea20fcada2006d7c325"
+      },
+      {
+        "nombre": "bucle.c",
+        "huella": "e29f913bdc90e0b680cb7e0ec535deab07abcb2599297bad7d8a7e23e5d9da81"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:18.653Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "for f in saltos bucle; do gcc -std=c23 -Wall -O1 -c $f.c -o $f.o; objcopy -O binary --only-section=.text $f.o $f.bin; echo \"$f.c: $(stat -c %s $f.bin) bytes de instrucciones\"; done; cmp saltos.bin bucle.bin && echo \"son los mismos bytes\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saltos.c: 65 bytes de instrucciones\nbucle.c: 65 bytes de instrucciones\nson los mismos bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "mover/descriptor",
+  "titulo": "Un archivo que cambia de dueño",
+  "archivos": [
+    "descriptor.hpp",
+    "relevo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Abrir en una función y guardar en un vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address,undefined relevo.cpp -o relevo && ./relevo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno tiene ahora el -1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

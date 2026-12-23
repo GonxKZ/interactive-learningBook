@@ -1,5 +1,5 @@
 import { fc, test } from '@fast-check/vitest';
-import { expect } from 'vitest';
+import { expect, it } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
 import { mesaDelBanco } from './instrumento.ts';
 import { DDR3, iniciar, reducir, siguiente } from './motor.ts';
@@ -102,12 +102,27 @@ test.prop([cola])('lo que tardan las peticiones suma lo que tarda la cola entera
   expect(atendidas.reduce((suma, { tardo }) => suma + tardo, 0)).toBe(momento);
 });
 
-test.prop([cola])('juntar las peticiones de cada fila nunca tarda más ni abre más', (filas) => {
+const juntas = (filas: readonly number[]): readonly number[] => filas.toSorted((a, b) => a - b);
+
+test.prop([cola])('juntar las peticiones de cada fila nunca abre más, y casi nunca tarda más', (filas) => {
   const mezclada = atender({ ...BASE, cola: filas });
-  const junta = atender({ ...BASE, cola: filas.toSorted((a, b) => a - b) });
+  const junta = atender({ ...BASE, cola: juntas(filas) });
   expect(junta.aperturas).toBe(new Set(filas).size);
   expect(junta.aperturas).toBeLessThanOrEqual(mezclada.aperturas);
-  expect(junta.momento).toBeLessThanOrEqual(mezclada.momento);
+  // La última fila se queda abierta. Si se lee una sola vez, no espera a rellenarse, y al juntar puede acabar otra.
+  const loQueSeAhorraLaUltima = DDR3.rellenar - DDR3.abrir - DDR3.leer;
+  expect(junta.momento).toBeLessThanOrEqual(mezclada.momento + loQueSeAhorraLaUltima);
+});
+
+test.prop([cola])('si cada fila se pide dos veces o más, juntarlas nunca tarda más', (filas) => {
+  const dobles = [...filas, ...filas];
+  const mezclada = atender({ ...BASE, cola: dobles });
+  expect(atender({ ...BASE, cola: juntas(dobles) }).momento).toBeLessThanOrEqual(mezclada.momento);
+});
+
+it('juntarlas puede tardar 5 ns más si la última se leía una sola vez', () => {
+  const tarda = (filas: readonly number[]): number => atender({ ...BASE, cola: filas }).momento;
+  expect([tarda([1995, 1995, 0]), tarda([0, 1995, 1995])]).toEqual([90, 95]);
 });
 
 test.prop([cola])('un búfer por subarray nunca tarda más que uno para todo el banco', (filas) => {

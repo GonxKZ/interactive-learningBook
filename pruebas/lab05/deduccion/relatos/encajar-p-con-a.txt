@@ -1,0 +1,64 @@
+Un molde con dos huecos
+El parámetro es un puntero a función, y los huecos están en sitios distintos. El molde baja por las capas como cuando se lee la declaración: primero el `*`, luego los paréntesis.
+
+── La historia
+1. [Preparar la pareja `R (*x)(const A &)` sobre `media`] Se pide un valor, y las funciones no se copian: llega un puntero, `double (*)(const int &)`. Lo dice `[temp.deduct.call]` ¶2.2.
+     · pareja-1-1 linea
+2. [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+     · capa-1-1-1 linea
+3. [Apoyar `(const A &)` sobre `(const int &)`] `(const A &)` sobre `(const int &)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
+     · capa-1-1-2 linea
+4. [Apoyar `R` sobre `double`] `R` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+     · capa-1-1-3 hueco-1-1 linea
+5. [Apoyar `&` sobre `&`] `&` sobre `&`. Los dos llevan `&` aquí. Se quita de los dos y se sigue por dentro.
+     · capa-1-1-4 linea
+6. [Apoyar `const A` sobre `const int`] `const A` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-5 hueco-1-2 linea
+7. [Decidir `R`] De `R` solo habla una pareja, y dice `double`.
+     · hueco-1-1 linea
+8. [Decidir `A`] De `A` solo habla una pareja, y dice `int`.
+     · hueco-1-2 linea
+9. [Escribir la función que sale] Con `R = double` y `A = int`, los parámetros quedan así: `f(double (*)(const int &))`.
+     · funcion-1 linea
+10. [Pasar `media`] De `media` llega un puntero: `double (*)(const int &)`.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `f(media);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class R, class A> void f(R (*x)(const A &))` = Vale
+    Tiene 2 huecos: `R`, `A`.
+    pareja-1-1 · `R (*x)(const A &)` sobre `media` = Encaja
+      `media` es un lvalue de tipo `double (const int &)`. Se pide un valor, y las funciones no se copian: llega un puntero, `double (*)(const int &)`. Lo dice `[temp.deduct.call]` ¶2.2. Se pone `R (*)(const A &)` encima de `double (*)(const int &)`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → habla hueco-1-2: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `*` sobre `*` = Coinciden
+        `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+        capa-1-1-2 · `(const A &)` sobre `(const int &)` = Coinciden
+          `(const A &)` sobre `(const int &)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
+          capa-1-1-3 · `R` sobre `double` = `R = double`
+            `R` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+            → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+          capa-1-1-4 · `&` sobre `&` = Coinciden
+            `&` sobre `&`. Los dos llevan `&` aquí. Se quita de los dos y se sigue por dentro.
+            capa-1-1-5 · `const A` sobre `const int` = `A = int`
+              `const A` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+              → dice hueco-1-2: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `R` = `double`
+      De `R` solo habla una pareja, y dice `double`.
+    hueco-1-2 · El hueco `A` = `int`
+      De `A` solo habla una pareja, y dice `int`.
+    funcion-1 · Lo que sale del molde = `f(double (*)(const int &))`
+      Con `R = double` y `A = int`, los parámetros quedan así: `f(double (*)(const int &))`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+      → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `media` en `R (*x)(const A &)` = Llega
+      De `media` llega un puntero: `double (*)(const int &)`.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+¿Qué vale `A` en `f(media)`?
+(x) `int`
+( ) `const int`
+( ) `const int&`
+`A = int` y `R = double`. El `const` y el `&` están escritos en el molde y también en `media`, así que se tapan. Si en el molde pusiera solo `A`, el hueco se quedaría con `const int&` entero.

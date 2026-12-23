@@ -1,0 +1,29 @@
+{
+  "id": "inmutabilidad/arbol",
+  "huella": "471e82dd98a090e42486c657ef7fd53092e1834baf711ac3d7b0645dd54e9635",
+  "huellas": {
+    "manifiesto": "a597a8a052693aa89da93ce0dc6ded5d23bca7fa9e31db54357badf148bc1d44",
+    "archivos": [
+      {
+        "nombre": "arbol.py",
+        "huella": "1441cdc80dbe5f0858c085838e148a9ae00588eaccea4408d2326375c5ddc6d0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:28:19.368Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 arbol.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el viejo tiene 15 nodos y el nuevo 16, y comparten 11\ncon 1000 claves barajadas, cada clave nueva crea 14.3 nodos\ncon 100000 claves barajadas, cada clave nueva crea 23.5 nodos\ncon 900 claves en orden, la siguiente crea 901\n",
+      "errores": ""
+    }
+  ]
+}

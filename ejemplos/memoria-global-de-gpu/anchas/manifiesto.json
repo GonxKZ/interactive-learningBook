@@ -1,0 +1,48 @@
+{
+  "id": "memoria-global-de-gpu/anchas",
+  "titulo": "Cargas de 4 y de 16 bytes",
+  "archivos": [
+    "copiar.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sass-de-4",
+      "titulo": "La copia con float",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z10de_4_bytesPKfPf' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E.CONSTANT"
+        }
+      }
+    },
+    {
+      "id": "sass-de-16",
+      "titulo": "La copia con float4",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin copiar.cu -o copiar.cubin && cuobjdump -sass -fun '_Z11de_16_bytesPK6float4PS_' copiar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E.128.CONSTANT"
+        }
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El caudal de lectura desde la L1, la L2 y la DRAM",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^la DRAM"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

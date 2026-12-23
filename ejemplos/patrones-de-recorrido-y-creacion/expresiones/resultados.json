@@ -1,0 +1,110 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/expresiones",
+  "huella": "d6cf569eb899719bb7a822c29c19c689be5990aac824adcd2cae654dfa2e19ec",
+  "huellas": {
+    "manifiesto": "69af8e747188872879b9b25ebf41a36325f47e5c6281f73551c41c00514512e7",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "objetos.hpp",
+        "huella": "00254a8e0b1047b5d6b981632172050e73cf021d4a362a39bb0a9e369662083b"
+      },
+      {
+        "nombre": "visitante.hpp",
+        "huella": "e53c15a5520bc566c21739bcd6a292aa1671eee3e2c5d627b9a51edbb7b4573d"
+      },
+      {
+        "nombre": "variante.hpp",
+        "huella": "920a252c1474814cbb1ff33fbf58b482480c454cd31ff40a2ffdab2d0d496bac"
+      },
+      {
+        "nombre": "seguido.hpp",
+        "huella": "e0b17337152274319778c9d77fa9f979cf8c5e8faee96520050dfc993a29308b"
+      },
+      {
+        "nombre": "todas.hpp",
+        "huella": "b5ffcee6d29dbcf7ba7684db2a3f59ff75de5c90600f20e6013264120ac95d39"
+      },
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "874a28f9994daa6dc642f996eae6f383e2508fc778629243738ff6906426b5c7"
+      },
+      {
+        "nombre": "en32.cpp",
+        "huella": "d1c370f6d20ef9624686f03cde11e7ef693f83694028db402399ec4499271129"
+      },
+      {
+        "nombre": "iguales.cpp",
+        "huella": "9c454559d7c19f7c6a4bc504ee96ebe44ba83ab70f151ab64f9aeea896911c53"
+      },
+      {
+        "nombre": "hondo.cpp",
+        "huella": "edc8e8049c39baa82e21ba6a001c532565f5627c6f4986583c9b1d94daa23ee9"
+      },
+      {
+        "nombre": "hondo.sh",
+        "huella": "23bd4ff903ea2bfaaee0297fd9d6beae00fec31a74491bbeb37e130f851d8541"
+      },
+      {
+        "nombre": "una.cpp",
+        "huella": "5a70e577678cd0cfd469bab3299253b96b529b192c7427b977b9bea571535686"
+      },
+      {
+        "nombre": "nodos.sh",
+        "huella": "96be5ea5b070854c7d776d774611e454b71c495e9fb00e8acc12cd0b40fd9c45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:38:23.264Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ocupa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(1 + 2) * (3 - 4)  bytes    peticiones\ncon objetos              160             7\ncon variant              224             7\nen un array              112             1\ncomo órdenes              39             1\nvalen -3, -3, -3 y -3\nun número ocupa 16 con objetos, 32 con variant y 16 en el array\nuna operación,  32, 32 y 16\n",
+      "errores": ""
+    },
+    {
+      "id": "en32",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -m32 -fsyntax-only en32.cpp && echo \"las tres comprobaciones se cumplen\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las tres comprobaciones se cumplen\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 iguales.cpp -o iguales && ./iguales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10000 expresiones, 398164 nodos, cinco resultados iguales bit a bit\nuna de ellas: ((-9 - y) + ((y + (9 + x)) + -9))\n",
+      "errores": ""
+    },
+    {
+      "id": "hondo",
+      "orden": "bash hondo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "array    vale 500001\nobjetos  acaba con la señal SEGV\nvariant  acaba con la señal SEGV\n",
+      "errores": ""
+    },
+    {
+      "id": "nodos",
+      "orden": "bash nodos.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           instrucciones  saltos leídos  líneas\nobjetos             13,4            1,0    0,63\nvisitante           23,7            2,0    0,63\nvariant             22,6            0,0    0,76\narray               15,0            0,0    0,38\nórdenes             17,1            0,0    0,05\n",
+      "errores": ""
+    }
+  ]
+}

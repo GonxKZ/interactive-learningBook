@@ -114,6 +114,7 @@ const lamina: Lamina = {
       queEs: 'La que se compara con la buscada.',
       porQue:
         'Dos claves distintas pueden estar en la misma casilla. Que coincida la casilla no basta, y hay que comparar.',
+      sinElla: 'La búsqueda daría por buena cualquier clave que cayera en la misma casilla.',
       detalle: ['También sirve para saber dónde acaba la casilla. Se vuelve a dividir y se mira si da otra.'],
       ocupa: { regla: 'bytes del nodo', desde: 8, hasta: 15 },
     },

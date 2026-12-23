@@ -7,11 +7,13 @@
 
 using namespace std::string_view_literals;
 
+// region: mapa
 constexpr std::array mapa{
     "################"sv, "#......#.......#"sv, "#......#.......#"sv,
     "#..............#"sv, "#......#...##..#"sv, "####.###...##..#"sv,
     "#......#.......#"sv, "#......#.......#"sv, "#..##..#.....#.#"sv,
     "#..............#"sv, "################"sv};
+// endregion
 constexpr int ANCHO = 64, ALTO = 20;
 
 constexpr double PARED = 1.7;  // lo que mide de alto, en casillas

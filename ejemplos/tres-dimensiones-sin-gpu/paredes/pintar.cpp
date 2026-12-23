@@ -110,8 +110,10 @@ int main() {
         return salen;
     };
     Vista v{{0.5, 6.7}, 0.3};
-    ensenar(pintor(ordenar(v), v));
-    std::cout << '\n';
+    Veces vista = pintor(ordenar(v), v);
+    ensenar(vista);
+    std::cout << "de media, " << suma(vista) / (ANCHO * ALTO / 10) / 10.0
+              << " veces cada letra\n\n";
 
     std::array<int, 2> mas{}, menos{1 << 30, 1 << 30};
     std::array<long, 2> todas{};

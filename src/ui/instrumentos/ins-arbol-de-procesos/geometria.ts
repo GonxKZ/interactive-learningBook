@@ -82,10 +82,11 @@ export const centroDeArchivo = ({ archivos }: Papel, lugar: number): number =>
 
 /* — A lo alto ————————————————————————————————————————————————————————————————— */
 
-export const ALTO_DE_HOJA = 4.125;
+/** Con la llamada en un renglón de 44 px, que es un botón. */
+export const ALTO_DE_HOJA = 5.375;
 const TERMINAL = 2.875;
-const ALTO_DE_TUBO = 1.75;
-const ALTO_DE_ARCHIVO = 3.5;
+const ALTO_DE_TUBO = 2;
+const ALTO_DE_ARCHIVO = 3.75;
 
 export interface Alturas {
   readonly bash: number;

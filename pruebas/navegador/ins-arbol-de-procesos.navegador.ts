@@ -84,10 +84,11 @@ test('cada hilo va de su descriptor a lo que tiene abierto, en todos los pasos',
 test('la línea y la carpeta se escriben a mano, y si algo no se entiende se dice', async ({ page }) => {
   const banco = await abrir(page, 'libre');
   const linea = banco.getByRole('textbox', { name: 'La línea' });
+  const empezar = banco.getByRole('button', { name: 'Empezar con esto' }).first();
   await linea.fill('cat |');
-  await linea.blur();
+  await empezar.click();
   await expect(banco.getByText('Falta una orden a un lado de |.')).toBeVisible();
   await linea.fill('echo hola | cat > saludo.txt');
-  await linea.blur();
+  await empezar.click();
   await expect(banco.locator('.prc-hueco').first()).toContainText('echo hola');
 });

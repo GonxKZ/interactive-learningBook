@@ -24,6 +24,7 @@ import {
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
+  ALTO_DE_HOJA,
   alturasDe,
   anchoDeHoja,
   bocasDe,
@@ -260,7 +261,7 @@ function Archivos({ estado, papel, pieza }: Pick<Props, 'estado' | 'pieza'> & { 
           {suyas.length === 0 ? 'vacío' : corta ? `pone ${primera}` : lineas(suyas.length)}
         </small>
         <span className="prc-rayas">
-          {suyas.slice(0, RAYAS_COMO_MUCHO).map((linea, cual) => {
+          {(corta ? [] : suyas).slice(0, RAYAS_COMO_MUCHO).map((linea, cual) => {
             const raya: Medidas = { '--letras': Math.min(linea.length, 16) };
             return <i key={cual} style={raya} />;
           })}
@@ -338,7 +339,7 @@ function Hilos({
           <path
             key={`espera-${String(proceso.pid)}`}
             className="prc-espera"
-            d={`M${String(x)} ${String(alto.hijos + 4.125)}V${String(alto.tubos)}`}
+            d={`M${String(x)} ${String(alto.hijos + ALTO_DE_HOJA)}V${String(alto.tubos)}`}
             {...relacion(idDe(proceso.pid), espera.tuberia)}
           />,
         ];

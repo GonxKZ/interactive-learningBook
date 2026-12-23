@@ -83,8 +83,8 @@ describe('dónde va cada cosa', () => {
 
   it('solo se guarda sitio para las tuberías y los archivos si va a haberlos', () => {
     const { bash, hijos, tubos, archivos, entero } = alturasDe(papel);
-    expect([bash, hijos, tubos, archivos, entero]).toEqual([3.25, 8.25, 13.5, 16.25, 19.75]);
-    expect(alturasDe({ ...papel, archivos: 0 }).entero).toBe(15.25);
+    expect([bash, hijos, tubos, archivos, entero]).toEqual([3.25, 9.5, 16, 19, 22.75]);
+    expect(alturasDe({ ...papel, archivos: 0 }).entero).toBe(18);
     expect(alturasDe({ ...papel, ordenes: ['ls'] }).archivos).toBe(hijos + ALTO_DE_HOJA + 1);
   });
 
@@ -94,9 +94,9 @@ describe('dónde va cada cosa', () => {
   });
 
   it('la rama sale de la hoja de bash y llega a la del hijo', () => {
-    expect(ramaDe({ ...papel, ordenes: ['ls'] }, 0)).toBe('M50 7.38C50 7.81 50 7.81 50 8.25');
-    expect(ramaDe(papel, 0)).toMatch(/^M30\.5 7\.38C.* 30\.5 8\.25$/u);
-    expect(ramaDe(papel, 1)).toMatch(/^M69\.5 7\.38C.* 69\.5 8\.25$/u);
+    expect(ramaDe({ ...papel, ordenes: ['ls'] }, 0)).toBe('M50 8.63C50 9.06 50 9.06 50 9.5');
+    expect(ramaDe(papel, 0)).toMatch(/^M30\.5 8\.63C.* 30\.5 9\.5$/u);
+    expect(ramaDe(papel, 1)).toMatch(/^M69\.5 8\.63C.* 69\.5 9\.5$/u);
   });
 });
 

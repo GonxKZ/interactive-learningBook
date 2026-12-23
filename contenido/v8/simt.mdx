@@ -1,0 +1,493 @@
+Este kernel hace con cada elemento de un array una de dos cuentas. `i` es el número del hilo dentro de toda la rejilla, y la condición reparte a los hilos por grupos.
+
+<Codigo ejemplo="simt/anchos" archivo="anchos.cu" region="kernel" />
+
+`sube` y `baja` están escritas para que cuesten lo mismo:
+
+<Codigo ejemplo="simt/anchos" archivo="anchos.cu" region="caminos" />
+
+Las dos dan cien mil vueltas, y en cada una multiplican y suman. `#pragma unroll 1` le pide al compilador que deje el bucle como está, sin copiar el cuerpo varias veces para ahorrarse saltos.
+
+Con `ancho` igual a 1, los hilos se alternan y uno sube, el siguiente baja, el siguiente sube. Con `ancho` igual a 8, suben los ocho primeros, bajan los ocho siguientes y así hasta el final. Valga lo que valga `ancho`, la mitad de los hilos sube y la otra mitad baja, y cada hilo da sus cien mil vueltas.
+
+<Predice
+  id="desde-que-ancho"
+  pregunta="Lo lanzamos con 216 bloques de 256 hilos y probamos con anchos de 1, 2, 4, 8, 16, 32, 64 y 128. ¿Cambia lo que tarda?"
+  ejemplo="simt/anchos"
+  paso="ejecutar"
+>
+  <Opcion>No, porque todos los hilos trabajan lo mismo con cualquier ancho</Opcion>
+  <Opcion>Sí. Baja poco a poco según crecen los grupos</Opcion>
+  <Opcion>Sí. Con 2 ya tarda la mitad que con 1</Opcion>
+  <Opcion salida="tarda la mitad desde ancho 32">Sí. Con 32 tarda la mitad que con 16</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simt/anchos" paso="ejecutar" />
+
+De 1 a 16 da igual, y en 32 cae de golpe a poco más de la mitad. Después vuelve a dar igual.
+
+  </Respuesta>
+</Predice>
+
+En el programa no sale ningún 32. Lo pone la GPU, y para saber de dónde viene hay que seguir a los hilos desde que se lanza el kernel.
+
+<Nota titulo="Cómo está medido">
+
+<Epi c="observacion">Es la GeForce RTX 4070 Laptop de este portátil, con el código de nvcc 13.4 y `-O3`.</Epi> Cada tiempo es el menor de cuarenta. El programa recorre los ocho anchos y vuelve a empezar, porque el reloj de la GPU sube y baja según lo que gasta y lo caliente que está, y si se midieran las cuarenta veces seguidas podría tocarle siempre la peor parte al mismo ancho.
+
+</Nota>
+
+## Un bloque entero va a parar a un solo SM
+
+<Desarrolla tema="del-bloque-al-sm" />
+
+En <C id="primer-kernel">CUDA desde C++</C>, los hilos se lanzaban en bloques, y los bloques, en una rejilla. No hacía falta saber dónde se ejecutaba cada uno. Ahora sí, y un hilo se lo puede preguntar a la GPU:
+
+<Codigo ejemplo="simt/donde-cae-cada-hilo" archivo="donde.cu" region="kernel" />
+
+`asm` mete en el kernel una instrucción escrita a mano. Aquí es de PTX, el ensamblador intermedio de NVIDIA. `mov.u32` copia 32 bits, `%0` es el hueco donde el compilador pondrá la variable que va detrás de los dos puntos, y `"=r"` le avisa de que esa variable se va a escribir y tiene que estar en un registro. Como `%` marca los huecos, un `%` de verdad se escribe doble. `%smid`, `%warpid` y `%laneid` son registros especiales, que la GPU rellena y el programa solo puede leer.
+
+Con 3 bloques de 40 hilos, y enseñando cinco hilos de cada bloque, sale esto:
+
+<Salida ejemplo="simt/donde-cae-cada-hilo" paso="ejecutar" />
+
+De momento, mira solo la columna del SM. Los hilos de un mismo bloque están todos en el mismo, y cada bloque ha caído en uno distinto. Un <Define id="sm">SM</Define>, *streaming multiprocessor*, es la parte de la GPU que recibe bloques y ejecuta sus hilos. Esta GPU tiene 36, iguales entre sí.
+
+<Epi c="norma">La guía de CUDA garantiza que todos los hilos de un bloque se ejecutan en un solo SM.</Epi> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.2.1" /> No podría ser de otra manera. Los hilos de un bloque comparten una memoria pequeña y se esperan en una barrera, y las dos cosas están dentro del SM. A un bloque partido entre dos le faltaría medio bloque en cada barrera.
+
+De un bloque a otro no se garantiza nada. No se sabe cuál empezará antes ni se puede elegir en qué SM cae <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />. Hasta el número que hemos leído hay que tomarlo con cuidado. El manual de PTX avisa de que los números de SM pueden tener huecos (aquí han salido el 0, el 2 y el 4) y de que `%smid` puede cambiar a mitad de un kernel, si la GPU lo aparta para atender otra cosa <F id="17-2026-nvidia-ptx-isa-9-5" en="§10.8" />. Vale para curiosear, y no para decidir nada en un programa.
+
+Como ningún bloque puede contar con otro, la GPU los va metiendo en los SM según encuentra sitio, y cuando uno acaba entra el siguiente. Eso funciona igual con 36 SM que con los 144 que tiene completo el AD102, el chip más grande de esta misma familia <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 7" />. Con cuatro veces más SM se vacía antes la cola de bloques, y el programa es el mismo hasta la última letra. En las clases de programación paralela de Stanford lo hacen notar enseñando el código y preguntando dónde está el número de núcleos. No está <F id="17-2025-stanford-cs149-gpuarch" en="diap. 41" />.
+
+## El SM coge los hilos de 32 en 32
+
+<Desarrolla tema="el-warp" />
+
+Vuelve a la salida de antes y mira las otras dos columnas. El hilo 31 está en el warp 0. El 32 ya está en el warp 1, y su carril vuelve a ser el 0.
+
+Un <Define id="warp">warp</Define> es un grupo de 32 hilos seguidos del mismo bloque. El **carril** es el sitio que ocupa cada hilo en él, del 0 al 31. El SM parte cada bloque en warps en cuanto lo recibe, y siempre lo hace igual, con el hilo 0 en el primer carril del primer warp <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.2" />. *Warp* es en inglés la urdimbre, los hilos que se tensan en paralelo en un telar. La guía de CUDA lo recuerda con una broma y dice que tejer fue «the first parallel thread technology» <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.1" />. En los manuales de AMD, el grupo se llama *wavefront* <F id="17-2024-eth-mutlu-gpu-architecture" en="diap. 18" />.
+
+Con 40 hilos por bloque, el segundo warp lleva ocho hilos y tiene 24 carriles vacíos. No se rellenan con hilos del bloque siguiente, porque ese puede estar en otro SM. El warp cuesta lo mismo que uno lleno, así que a 24 de cada 64 carriles se les paga por no hacer nada. Por eso casi todos los kernels piden 64, 128 o 256 hilos por bloque. No es obligatorio, y la guía lo recomienda por este motivo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.2.2" />.
+
+En esta mesa se ve el reparto entero, desde la rejilla hasta el carril. Es una GPU en pequeño, con dos SM, y puedes cambiar los hilos de cada bloque y ver cuántos warps salen.
+
+<Laboratorio id="lab12" escena="simt/de-la-rejilla-al-hilo" />
+
+Con eso ya se sabe algo más de la medida del principio. Con `ancho` igual a 32, 64 o 128, todos los hilos de un warp van por la misma función. Con 16 o menos, en todos los warps hay hilos que suben e hilos que bajan. El tiempo cambia justo en esa frontera, y lo que falta por averiguar es qué le pasa a un warp cuando sus hilos no se ponen de acuerdo.
+
+## Una sola instrucción para los treinta y dos
+
+<Desarrolla tema="simt-frente-a-simd" />
+
+El SM no lee el programa de cada hilo. Lee el de un warp, y cada instrucción que lanza la ejecutan los 32 carriles a la vez, cada uno con sus propios registros. Si la instrucción dice «multiplica `R5` por `R0`», hay 32 `R5` distintos y salen 32 productos. A esta manera de trabajar NVIDIA la llamó <Define id="simt">SIMT</Define>, *single instruction, multiple threads*, y la estrenó en noviembre de 2006 con el G80, el primero de sus chips que se pudo programar en C <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 4" />. De ahí salió <Hito id="ms-2008-cuda-simt-fermi-volkov">CUDA</Hito>.
+
+<Laboratorio id="lab12" escena="simt/una-orden-para-treinta-y-dos" />
+
+Una instrucción para muchos números a la vez ya la conoces de <C id="simd">las instrucciones vectoriales</C>, donde `_mm512_mul_ps` multiplica dieciséis parejas de una vez. Eso es SIMD, *single instruction, multiple data*. El ahorro es el mismo. Leer una instrucción, descifrarla y decidir cuándo sale cuesta igual para una cuenta que para 32, así que cuantas más cuentas haga cada una, más parte del chip se puede dedicar a calcular. Lo que cambia es qué tiene que escribir quien programa.
+
+<Comparativa titulo="La misma idea, vista desde el programa">
+
+| | SIMD, en un núcleo Zen 4 | SIMT, en un SM de Ada |
+| --- | --- | --- |
+| Qué se escribe | Cuentas entre registros de 8 o 16 números | El programa de un hilo, con números sueltos |
+| Dónde está el ancho | En cada instrucción y en cada tipo (`zmm0`, `__m512`) | En ninguna parte |
+| Si cada número pide una cuenta distinta | Se calculan las dos y se elige con una máscara, a mano | Se escribe un `if` |
+| De dónde lee cada carril | De direcciones seguidas, salvo con instrucciones especiales | De la dirección que calcule su hilo |
+| Qué hacer si sobran datos | Otro bucle para los que no llenan un registro | Nada. Quedan carriles vacíos |
+
+</Comparativa>
+
+Con las instrucciones vectoriales de x86-64, si mañana los registros son el doble de anchos hay que volver a escribir el código. En un kernel no hay ancho que cambiar. Para que el resultado sea correcto, la guía dice que te puedes olvidar de los warps, y los compara con las líneas de caché, que tampoco salen en el programa y se notan en lo que tarda <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.1" />. Más adelante verás un programa en el que olvidarse de ellos da un resultado mal.
+
+## Las cuatro particiones de un SM
+
+<Desarrolla tema="un-sm-de-ada-por-dentro" />
+
+La GPU de este portátil es de la familia Ada, que NVIDIA sacó en 2022. Un SM de Ada está dividido en cuatro partes iguales, que NVIDIA llama particiones. Esto es lo que hay en cada una <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />:
+
+- una caché de instrucciones pequeña, la L0;
+- un planificador y una unidad de despacho, que entre los dos eligen una instrucción y la mandan;
+- 64 KB de registros;
+- 16 unidades que hacen cuentas de coma flotante de 32 bits y otras 16 que en cada ciclo hacen o de esas o de enteros;
+- un <T id="tensor-core" adelanto="unidad que multiplica matrices pequeñas de una sola vez">Tensor Core</T>, que multiplica matrices pequeñas;
+- cuatro unidades para leer y escribir memoria, y una más para senos, exponenciales y funciones parecidas.
+
+Fuera de las particiones, y para las cuatro, hay 128 KB que se reparten entre la memoria compartida y la caché L1, cuatro unidades de textura y un RT Core, que busca con qué choca un rayo de luz.
+
+Hay dos números que merece la pena juntar. Dieciséis y dieciséis son 32 unidades de coma flotante por partición, las que hacen falta para que un warp entero multiplique y sume en un ciclo. Y los registros suman 256 KB, el doble que la memoria compartida y la L1 juntas. En x86-64, los que ve un hilo son dieciséis de 8 bytes y, con AVX-512, otros 32 de 64 bytes, poco más de 2 KB en total. El motivo de gastar aquí tantos sale un poco más abajo.
+
+<Lamina id="lam-sm-de-ada" recorrido="una-cuenta" />
+
+Un warp entra en una partición y no sale de ella. En Volta, la familia de 2017, le toca la que da el resto de dividir su número entre cuatro. NVIDIA no lo cuenta. Lo averiguaron Zhe Jia y sus compañeros de Citadel poniendo a calcular dos warps a la vez y probando dieciséis parejas. Cuando los dos números daban el mismo resto, el SM hacía más de un tercio menos de cuentas <F id="17-2018-jia-dissecting-volta" en="§2.2, pág. 14" />.
+
+## Qué se cuenta cuando se cuentan núcleos
+
+<Desarrolla tema="que-cuenta-como-nucleo" />
+
+En la ficha de esta GPU pone que tiene 4608 «núcleos CUDA», y en la de la CPU que va a su lado, 8 núcleos. Si divides, sale que la GPU es 576 veces más grande, pero cada ficha está contando una cosa.
+
+Un <Define id="nucleo-cuda">núcleo CUDA</Define> es una de esas unidades de coma flotante que acabas de ver, 32 en cada partición, 128 en cada SM. Hace cuentas y nada más. No busca instrucciones ni sabe qué programa está ejecutando, porque de eso se encarga la partición, para las 32 a la vez.
+
+Cuenta lo mismo en la CPU. Un núcleo Zen 4 tiene dos unidades que multiplican y suman, de 256 bits cada una <F id="amd-2023-sog-zen4-57647" en="§2.11.1, pág. 36" />. Son ocho números de 32 bits por unidad y dieciséis por núcleo. Este Ryzen tiene entonces 128 «núcleos CUDA», los mismos que un solo SM. También se puede contar al revés, y preguntar cuántas piezas de la GPU buscan y lanzan sus propias instrucciones. Son los 36 SM, o las 144 particiones si se quiere ser generoso.
+
+Con la palabra «hilo» pasa algo parecido. Esta tabla pone juntas todas las cosas de este portátil que se llaman de una de las dos maneras.
+
+<Comparativa titulo="Las cosas de este portátil que se llaman núcleo o hilo">
+
+| Qué es | Cuántos hay | Qué hace |
+| --- | --- | --- |
+| Núcleo de la CPU | 8 | Busca sus instrucciones, las reordena, adivina los saltos y las ejecuta |
+| Hilo de la CPU | 16, dos por núcleo | Tiene sus registros dentro del núcleo y comparte las unidades con el otro |
+| Hilo del sistema operativo | Los que pidas | Espera a que Linux lo ponga en uno de los 16 |
+| SM | 36 | Recibe bloques, busca instrucciones y las lanza |
+| «Núcleo CUDA» | 4608, 128 por SM | Una multiplicación y una suma por ciclo |
+| Warp | 1728, 48 por SM | Treinta y dos hilos que reciben juntos cada instrucción |
+| Hilo de CUDA | 55 296, 1536 por SM | Un carril de un warp |
+
+</Comparativa>
+
+Las cifras de warps y de hilos son las que caben a la vez. Un kernel puede tener millones de hilos, y los que no caben esperan a que acabe algún bloque. Puestos a emparejar, un hilo de la CPU se parece más a un warp que a un hilo de CUDA. Los dos tienen sus registros siempre dentro del chip, y los dos están ahí para que haya algo que hacer mientras otro espera.
+
+<Lamina id="lam-cosas-que-se-llaman-nucleo-o-hilo" recorrido="contar-lo-mismo" />
+
+## Cada ciclo sale un warp que esté listo
+
+<Desarrolla tema="el-planificador-de-warps" />
+
+En cada partición hay un <Define id="planificador-de-warps">planificador de warps</Define>. En cada ciclo mira cuáles de sus warps tienen lista la siguiente instrucción, elige uno y la lanza para sus hilos activos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.2" />. Comparado con lo que hace un núcleo de CPU, es muy poco. Lanza las instrucciones de cada warp en el orden en que están escritas. No adivina los saltos y no empieza nada que luego haya que deshacer <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2" />.
+
+Para saber si una instrucción está lista, ni siquiera tiene que mirar si sus datos han llegado. Las cuentas tardan siempre lo mismo, y es el compilador quien escribe dentro de cada instrucción cuántos ciclos hay que esperar hasta la siguiente. En las lecturas de memoria no se sabe de antemano. Ahí el compilador apunta qué aviso hay que esperar, y tiene seis para elegir <F id="17-2018-jia-dissecting-volta" en="§2.1, pág. 13" />. <Epi c="implementacion">Eso se averiguó en Volta, y NVIDIA no lo documenta.</Epi>
+
+Lo que sí hace, y en una CPU cuesta mucho, es cambiar de warp en cada ciclo. Cuando Linux pone un hilo en el sitio de otro, guarda en memoria los registros del que sale y carga los del que entra. En un SM no se guarda nada. Los registros y el contador de programa de todos los warps están siempre dentro, desde que su bloque llega hasta que se va. Cambiar es leer otra fila de los registros. En eso se gastan los 256 KB.
+
+Para ver al planificador en marcha, este kernel hace una cadena de cuentas, en la que cada una necesita el resultado de la anterior:
+
+<Codigo ejemplo="simt/turnos" archivo="turnos.cu" region="kernel" />
+
+`clock64()` lee un contador del SM que sube uno en cada ciclo. `__syncthreads()` es la barrera del bloque, y aquí sirve para que todos empiecen a contar a la vez.
+
+Con un solo warp en cada SM, cada cuenta tarda cuatro ciclos. Es la <T id="latencia">latencia</T> de multiplicar y sumar, y en una cadena no hay manera de bajar de ahí. El planificador lanza una, se queda tres ciclos mirando y lanza la siguiente.
+
+<Predice
+  id="dieciseis-warps"
+  pregunta="Ahora metemos 16 warps en cada SM, y cada uno hace su propia cadena de 20 000 cuentas. ¿Cuánto tarda cada cuenta?"
+  ejemplo="simt/turnos"
+  paso="ejecutar"
+>
+  <Opcion salida="nadie se retrasa hasta los 16 warps por SM">Lo mismo, cuatro ciclos</Opcion>
+  <Opcion>Dieciséis ciclos, porque los cuatro planificadores se reparten los warps</Opcion>
+  <Opcion>Sesenta y cuatro ciclos, porque hay dieciséis veces más trabajo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simt/turnos" paso="ejecutar" />
+
+Con dieciséis veces más trabajo se tarda lo mismo. Hay cuatro warps por planificador, y mientras uno espera sus cuatro ciclos salen los otros tres.
+
+  </Respuesta>
+</Predice>
+
+Con 16 warps, los cuatro planificadores lanzan una instrucción en casi todos los ciclos, y el SM hace 3,9 cuentas de warp en cada uno. Son 125 multiplicaciones y sumas por ciclo, de las 128 que podrían hacer sus unidades. A partir de ahí no queda ningún hueco. Con 32 warps, cada uno sale la mitad de veces y tarda el doble, y el total no se mueve.
+
+## Con más warps no se ve la espera
+
+<Desarrolla tema="tapar-la-espera-con-warps" />
+
+Cuatro ciclos se tapan con cuatro warps. Un dato que viene de la memoria de la tarjeta tarda cientos.
+
+El siguiente programa ata las lecturas igual que antes las cuentas. `siguiente` es un array de 256 MiB en el que cada casilla dice cuál hay que leer después, y la siguiente siempre está lejos. Es la persecución de punteros de <C id="latencia-o-caudal">Dos maneras de ir rápido</C>. Aquí los 32 hilos de un warp siguen la misma cadena, así que cada warp tiene una sola lectura en camino.
+
+<Codigo ejemplo="simt/cadenas" archivo="cadenas.cu" region="kernel" />
+
+<Salida ejemplo="simt/cadenas" paso="ejecutar" />
+
+Mira la columna del medio en las cinco primeras filas. Con un warp en cada SM, una lectura tarda 300 ns. Con dieciséis tarda 347. La memoria no ha ganado velocidad en ningún momento, y sin embargo la GPU entera ha pasado de 120 millones de lecturas por segundo a 1662 millones, casi catorce veces más. Mientras un warp espera, lanzan los otros quince.
+
+La CPU ataca el mismo problema por otro lado. Pone cachés grandes para que el dato esté cerca, adivina cuál se va a pedir, y con <C id="fuera-de-orden">la ejecución fuera de orden</C> busca en el mismo programa algo que se pueda adelantar. Todo eso sirve para que un hilo no espere. Un SM deja que esperen todos y se asegura de que siempre haya alguno listo.
+
+Las dos últimas filas enseñan el límite. De 16 a 32 warps, el trabajo se dobla y las lecturas por segundo solo crecen un 40 %. De 32 a 48, un 7 %. Lo que sube es la espera, que llega a 698 ns, porque las peticiones ya hacen cola unas detrás de otras. La cuenta cuadra. Con 48 warps en 36 SM hay 1728 lecturas en camino, y 2474 millones por segundo durante 698 ns son 1727. Cuando el <T id="caudal">caudal</T> no puede subir más, lo que añadas solo alarga la espera.
+
+En esta mesa la memoria tarda 100 ciclos y puedes elegir cuántos warps hay.
+
+<Laboratorio id="lab12" escena="simt/latencia-oculta" />
+
+## Los dos caminos, uno detrás de otro
+
+<Desarrolla tema="divergencia" />
+
+Ya se puede contestar a la medida del principio. Un warp recibe una instrucción cada vez, y con `ancho` igual a 1 la mitad de sus hilos quiere las de `sube` y la otra mitad las de `baja`. No hay manera de contentar a los dos grupos en el mismo ciclo. El SM lanza primero las de un camino y después las del otro.
+
+Mientras ejecuta uno, los hilos del otro no deben escribir nada en sus registros. Para eso cada warp lleva una <Define id="mascara-de-activos">máscara de activos</Define>, 32 bits que dicen qué carriles hacen caso a la instrucción. Durante `sube` están encendidos los pares, y durante `baja`, los impares. Un carril apagado no aprovecha el rato para otra cosa. Sus unidades de cálculo pasan el ciclo sin hacer nada.
+
+Que los hilos de un warp vayan por caminos distintos se llama <Define id="divergencia-de-warp">divergencia</Define>. Aquí obliga a cada warp a dar doscientas mil vueltas en lugar de cien mil, y por eso el kernel tarda casi el doble. Da igual que el reparto sea de 16 y 16 o de 31 y 1, porque el camino hay que recorrerlo entero aunque sea para un solo hilo.
+
+Con `ancho` igual a 32 también hay warps que suben y warps que bajan, a la vez y en el mismo SM. Pero son warps distintos, y cada uno va por su instrucción. Entre warps no hay nada que esperar <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.2.1" />. En esta mesa están los dos casos, uno al lado del otro.
+
+<Laboratorio id="lab12" escena="simt/pares-e-impares" />
+
+El `if` es el caso que todo el mundo mira, y muchas veces el que cuesta es un bucle. Si cada hilo da un número de vueltas distinto, los que acaban se apagan y el warp sigue hasta que termina el último.
+
+<Laboratorio id="lab12" escena="simt/el-bucle-del-mas-lento" />
+
+En una CPU, un `if` como el nuestro casi no se notaría. Con `ancho` igual a 1 se alterna siempre igual, y <C id="prediccion-de-saltos">el predictor de saltos</C> lo aprende enseguida. En la GPU es el peor caso. Al revés, un salto que en la CPU va a cara o cruz y falla la mitad de las veces no cuesta nada en la GPU si los 32 hilos de cada warp sacan la misma cara. Lo que importa es quiénes van juntos.
+
+## La cita está escrita en el código máquina
+
+<Desarrolla tema="volver-a-juntarse" />
+
+Después del `if` queda una línea que hacen todos, la que guarda el resultado en `v[i]`. Sería una pena que cada mitad la hiciera por separado, y para que no pase, los carriles tienen que volver a juntarse. A eso se le llama <Define id="reconvergencia">reconvergencia</Define>, y la prepara el compilador.
+
+Se ve en el SASS, las instrucciones que de verdad ejecuta la GPU. Este es el trozo del `if`, en una versión del kernel en la que `sube` y `baja` están escritas dentro. Toca cada línea para ver qué hace.
+
+<Diseccion id="dis-if-en-sass" />
+
+De `BSSY` y `BSYNC`, NVIDIA solo publica el nombre completo, «Barrier Set Convergence Synchronization Point» y «Synchronize Threads on a Convergence Barrier» <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, tabla 7" />. La primera apunta quiénes entran, y la segunda es la cita donde se esperan.
+
+Cuando las ramas son cortas, saltar no compensa. Este otro kernel también separa a los pares de los impares:
+
+<Codigo ejemplo="simt/en-sass" archivo="ramas.cu" region="cortas" />
+
+<Salida ejemplo="simt/en-sass" paso="cortas" />
+
+No hay ningún salto ni ninguna cita. La línea `0080` le resta 5 al número y la hacen todos, también los pares. La `0090` lleva delante `@P0`, y solo escribe en los carriles donde `P0` es verdadero, que son los pares. Ellos machacan la resta con su producto. Son las dos ramas completas, pero cada una es una instrucción, y así salen más baratas que un salto.
+
+Por eso un `if` con una cuenta sencilla dentro no tiene por qué preocupar a nadie. El que hay que vigilar es el que esconde un bucle, muchas cuentas o lecturas de memoria.
+
+<Nota titulo="Verlo en tu kernel">
+
+Se compila solo la parte de la GPU con `nvcc -arch=sm_89 -cubin ramas.cu -o ramas.cubin` y se desensambla con `cuobjdump -sass ramas.cubin`. Si buscas `BSSY`, encuentras los sitios donde el compilador cree que los hilos se pueden separar.
+
+</Nota>
+
+## Desde Volta, cada hilo sabe por dónde va
+
+<Desarrolla tema="planificacion-independiente" />
+
+Hasta Pascal, la familia de 2016, los 32 hilos de un warp tenían entre todos un solo <T id="contador-de-programa">contador de programa</T>. En una bifurcación, el SM guardaba la máscara, hacía una rama entera, después la otra, y al final recuperaba la máscara guardada <F id="17-2017-nvidia-volta-v100-whitepaper" en="pág. 26" />. Funciona mientras ninguna rama necesite algo de la otra. Este kernel lo necesita:
+
+<Codigo ejemplo="simt/cerrojo" archivo="cerrojo.cu" region="kernel" />
+
+Es un cerrojo hecho con un `int`, que vale 0 cuando está libre. `atomicCAS(cerrojo, 0, 1)` mira si vale 0 y, si es así, escribe un 1, las dos cosas de una vez y sin que nadie se pueda meter en medio. Devuelve lo que había, así que quien recibe un 0 es el que lo ha cogido. Los demás se quedan dando vueltas en el `while`. `__threadfence()` obliga a que la suma se vea desde fuera antes que lo que venga detrás, y `atomicExch` vuelve a poner el 0.
+
+Supón que los 32 hilos de un warp llegan a la vez y el carril 7 coge el cerrojo. Sale del `while` y se tiene que apagar, porque ese bucle es una rama como cualquier otra y no se acaba hasta que salgan todos. Los otros 31 no van a salir mientras el 7 no suelte el cerrojo, y el 7 no puede soltarlo porque está apagado. El kernel se queda ahí para siempre.
+
+En Volta, de 2017, cada hilo pasó a tener su contador de programa y su pila de llamadas. El SM puede dejar a los 31 a mitad de su bucle, encender el carril 7, que suelte el cerrojo, y volver. NVIDIA lo llama <Define id="planificacion-independiente-de-hilos">planificación independiente de hilos</Define> <F id="17-2017-nvidia-volta-v100-whitepaper" en="pág. 27" />. En esta GPU, el kernel de arriba acaba, y la cuenta sale bien:
+
+<Salida ejemplo="simt/cerrojo" paso="ejecutar" />
+
+Aquí están las dos máquinas con un kernel en el que las dos ramas de un `if` se esperan la una a la otra.
+
+<Laboratorio id="lab12" escena="simt/esperarse-unos-a-otros" />
+
+Lo de «independiente» se puede entender mal. En cada ciclo el warp sigue lanzando una sola instrucción, y si sus hilos van por dos caminos siguen haciendo falta dos turnos. Por eso el `if` del principio cuesta el doble en una GPU de 2023. Lo que cambia es que los dos caminos se pueden mezclar, un rato uno y un rato el otro. El SM procura llevar juntos a los hilos que van por la misma instrucción, y así el código que no se espera por nadie va igual de rápido que antes.
+
+Que el cerrojo acabe tampoco lo hace buena idea. Con 55 296 hilos detrás del mismo `int`, solo trabaja uno.
+
+## Contar con que el warp va junto
+
+<Desarrolla tema="codigo-que-suponia-el-warp-unido" />
+
+En 2009, el documento con el que NVIDIA presentó Fermi decía ya que para que un programa fuera correcto se podía «generally ignore warp execution» <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 7" />. Mucha gente hizo lo contrario, porque sabía que los 32 iban siempre juntos y era una lástima no usarlo. Si todos ejecutan la misma instrucción a la vez, lo que se escribe en una línea lo tienen escrito los 32 antes de llegar a la siguiente. Se podían pasar datos sin ninguna barrera.
+
+Este kernel lo intenta. Cada hilo coge unos cuantos números de un contador común con `atomicAdd`, que suma 1 y devuelve lo que había. El carril 0 coge uno, el 1 dos, el 2 tres, el 3 cuatro, y vuelta a empezar. Cada uno apunta el último en su casilla de `hoja`, un array de la memoria compartida del bloque, y después lee la casilla de su vecino de la derecha.
+
+<Codigo ejemplo="simt/el-de-al-lado" archivo="vecino.cu" region="kernel" />
+
+Las casillas empiezan valiendo −1, y la barrera hace que ese −1 esté puesto en todas antes de seguir. El último carril lee la del primero. Lo que hay entre `#ifdef` y `#endif` solo se compila si se pide, y primero lo dejamos fuera.
+
+<Predice
+  id="el-numero-del-vecino"
+  pregunta="Sin las líneas del `#ifdef`, ¿cuántos de los 32 hilos leen el número que ha apuntado su vecino?"
+  ejemplo="simt/el-de-al-lado"
+  paso="sin-esperar"
+>
+  <Opcion>Los 32, porque todos escriben antes de leer</Opcion>
+  <Opcion>Ninguno, porque leen a la vez que el vecino escribe</Opcion>
+  <Opcion salida="leen bien 8">Ocho</Opcion>
+  <Opcion>Veinticuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simt/el-de-al-lado" paso="sin-esperar" />
+
+Aciertan los carriles 3, 7, 11 y así hasta el 31. Son los que dan cuatro vueltas, y su vecino solo da una, así que ya había escrito hacía rato. Los otros 24 tienen un vecino que da una vuelta más que ellos. Llegan, miran la casilla y todavía está el −1.
+
+  </Respuesta>
+</Predice>
+
+Los hilos que salen antes del bucle no esperan a los demás. Siguen por su cuenta, escriben y leen. En Pascal, tal como lo describe NVIDIA, el warp se juntaba al acabar el bucle, y los 32 habrían leído bien sin que nada en el programa lo pidiera.
+
+Y hay algo más incómodo. Este otro kernel también da más vueltas en unos carriles que en otros, pero el bucle solo hace cuentas y no toca nada que sea de todos:
+
+<Codigo ejemplo="simt/el-de-al-lado" archivo="cuentas.cu" region="kernel" />
+
+Tampoco espera a nadie, y sale bien.
+
+<Salida ejemplo="simt/el-de-al-lado" paso="solo-cuentas" />
+
+En los dos programas el compilador pone la cita después del bucle. En el segundo se respeta, y en el primero no. El documento de Volta explica por qué. Cuando en la parte separada hay operaciones con las que un hilo podría estar avisando a otro, juntarlos a la fuerza puede dejarlos bloqueados, así que la GPU no se arriesga <F id="17-2017-nvidia-volta-v100-whitepaper" en="pág. 28" />. Un kernel que cuenta con que el warp va junto puede funcionar durante años y romperse el día que alguien le mete un contador en el bucle.
+
+<Nota titulo="La cita que no se respeta, en SASS">
+
+Estas son las líneas del primer programa en las que se salta, se espera o se toca la memoria:
+
+<Salida ejemplo="simt/el-de-al-lado" paso="en-sass" />
+
+`STS` escribe en la memoria compartida y `LDS` la lee. Entre el bucle, que acaba en `0200`, y la escritura de `0240` están las dos citas, `BSYNC B1` y `BSYNC B0`. Dentro del bucle está `YIELD`, que NVIDIA describe como «Yield Control», ceder el control <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, tabla 7" />. En el programa que solo hace cuentas no lo hay.
+
+</Nota>
+
+Lo que se hace es pedirlo. `__syncwarp()` espera a que lleguen los 32 carriles del warp, y además garantiza que lo que escribió cada uno antes lo ven los demás después <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.2" />. Es la línea que estaba dentro del `#ifdef`. Con ella:
+
+<Salida ejemplo="simt/el-de-al-lado" paso="con-syncwarp" />
+
+Para pasarse un número entre carriles ni siquiera hace falta la hoja. `__shfl_sync(0xffffffff, numero, carril + 1)` devuelve el `numero` que tiene el carril de al lado, de registro a registro. El primer argumento es una máscara que escribe quien programa, y dice qué carriles van a participar. La GPU los espera a todos antes de hacer nada <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.6" />. Todas las funciones que acaban en `_sync` llevan esa máscara, y si uno de los que has nombrado no llega nunca, el kernel se puede quedar colgado. En <C id="comunicacion-entre-hilos-de-gpu">el capítulo de la comunicación entre hilos</C> se usan para sumar, votar y repartir trabajo.
+
+<Nota titulo="`__activemask()` no sirve para esto">
+
+Hay una función que devuelve la máscara de activos del momento, y es tentador pasársela a las demás para no pensar quién participa. La guía pone ese caso como ejemplo de lo que no hay que hacer. Los hilos que la leen juntos pueden no seguir juntos en la línea siguiente, y dentro de una rama puede devolver solo una parte de los que entraron <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.1" />.
+
+</Nota>
+
+## Cuarenta y ocho warps, si hay registros
+
+<Desarrolla tema="cuantos-warps-caben" />
+
+Si tener muchos warps tapa las esperas, interesa saber cuántos se pueden meter. La GPU lo dice:
+
+<Salida ejemplo="simt/cuanto-cabe" paso="ejecutar" />
+
+En un SM caben 1536 hilos, que son 48 warps, doce para cada planificador. También hay un tope de 24 bloques. Con bloques de 64 hilos se llega a los dos a la vez. Con bloques de 32 solo entran 24, y el SM se queda con la mitad de los warps que podría tener. Con bloques de 1024 entra uno, y sobran 512 sitios en los que no cabe otro entero.
+
+El tercer límite es el más fácil de pasar por alto. Los registros de todos los warps están siempre dentro, y hay 65 536. Repartidos entre 1536 hilos, tocan a 42 cada uno. Un kernel que use 64 registros por hilo solo puede tener 1024 hilos en cada SM, aunque haya sitio para apuntar más. Uno que use 128 se queda en 512, que son cuatro warps por planificador. Para una cadena de cuentas bastan. Para tapar 300 ns de memoria, se queda muy corto.
+
+Quien escribe el kernel no elige cuántos registros usa. Lo decide el compilador, con el código que le das, y si se queda sin ellos empieza a guardar cosas en una memoria mucho más lenta. En <C id="registros-de-gpu">Registros y memorias pequeñas</C> se ve cómo contarlos, y qué pasa cuando se intenta meter más hilos quitándole registros a cada uno.
+
+## Ejercicios
+
+<Ejercicio id="mascaras-de-cien-hilos" titulo="Las máscaras de un bloque de cien hilos" tipo="lapiz">
+
+Un kernel se lanza con bloques de 100 hilos y tiene dentro un `if (threadIdx.x < 50)` con un bucle largo en cada rama. ¿Cuántos warps hay en cada bloque y cuántos carriles van vacíos? Escribe en hexadecimal la máscara de activos de cada warp en cada rama, y di cuáles divergen. El carril 0 es el bit de menos peso.
+
+<Pista>
+
+Apunta primero qué hilos lleva cada warp. Después, busca en cuál cae el 50.
+
+</Pista>
+
+<Solucion>
+
+Hacen falta cuatro warps, con los hilos 0 a 31, 32 a 63, 64 a 95 y 96 a 99. El último lleva cuatro hilos y 28 carriles vacíos.
+
+| Warp | Hilos | En el `if` | En el `else` |
+| --- | --- | --- | --- |
+| 0 | 0 a 31 | `0xffffffff` | no entra |
+| 1 | 32 a 63 | `0x0003ffff` | `0xfffc0000` |
+| 2 | 64 a 95 | no entra | `0xffffffff` |
+| 3 | 96 a 99 | no entra | `0x0000000f` |
+
+Solo diverge el warp 1. Sus hilos 32 a 49 son los carriles 0 a 17, que son 18 bits encendidos. Entre las dos máscaras suman los 32.
+
+El warp 3 no diverge, aunque lleve casi todos los carriles apagados. Los que tiene van todos por el mismo sitio. Es el error más frecuente en este ejercicio, confundir ir medio vacío con ir dividido. Lo primero desperdicia carriles y lo segundo, además, instrucciones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="warps-para-no-esperar" titulo="¿Cuántos warps harían falta?" tipo="lapiz">
+
+Una lectura de memoria tarda 300 ns. Supón que el SM va a 2 GHz y que tu kernel lanza 20 instrucciones por cada lectura, contando la propia lectura, y no puede seguir hasta que llega el dato. ¿Cuántos warps necesita cada planificador para no parar nunca? ¿Qué parte del tiempo trabaja si tiene los doce que caben? ¿Cuántas instrucciones por lectura harían falta para que con doce bastara?
+
+<Pista>
+
+Sigue a un solo warp. Lanza sus 20 instrucciones, espera, y vuelve a empezar. Cuenta los ciclos de una vuelta entera y cuántos de ellos ocupa él.
+
+</Pista>
+
+<Solucion>
+
+A 2 GHz, 300 ns son 600 ciclos. Una vuelta de un warp dura 20 + 600 = 620 ciclos, y ocupa el planificador durante 20. Para llenar los otros 600 hacen falta otros 30 warps, 31 en total.
+
+Con doce, el planificador trabaja 240 ciclos de cada 620, el 39 %. El resto del tiempo no tiene a nadie listo.
+
+Para que basten doce, los once compañeros tienen que llenar los 600 ciclos de espera. Con `n` instrucciones por lectura, 11 `n` tiene que llegar a 600, así que `n` es 55.
+
+La cuenta supone que la memoria aguanta todas esas lecturas a la vez, y que las otras 19 instrucciones no se esperan entre ellas. Las dos cosas son optimistas. La primera ya has visto que falla con muchos warps, porque las lecturas empiezan a tardar más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-cuartos-y-uno" titulo="El mismo reparto, con y sin divergencia" tipo="instrumento">
+
+Elige el kernel `pares`, con un bloque de 64 hilos. Lanza 20 instrucciones entre los dos warps. Cambia la condición del `if` para que 48 hilos vayan por una rama y 16 por la otra, de dos maneras: una que siga lanzando 20 y otra que lance 17. ¿Se puede bajar de 17 sin cambiar ese reparto?
+
+<Laboratorio id="lab12" escena="simt/libre" />
+
+<Pista>
+
+Un warp que va entero por una rama lanza 7 instrucciones. Uno dividido, 10.
+
+</Pista>
+
+<Solucion>
+
+Con `i % 4 == 0` entran en el `if` 16 hilos, ocho de cada warp. Los dos warps se dividen y salen 10 + 10 = 20.
+
+Con `i < 48`, el primer warp va entero por el `if`. El segundo lleva los hilos 32 a 63, y se divide por la mitad. Son 7 + 10 = 17.
+
+No se puede bajar. Para llegar a 14, los dos warps tendrían que ir enteros, y entonces por cada rama irían 0, 32 o 64 hilos. Ni 48 ni 16 son múltiplos de 32, así que siempre queda al menos un warp dividido.
+
+El reparto es el mismo en los dos casos, y lo que cambia es con quién va cada hilo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="grupos-corridos" titulo="Corre los grupos dieciséis sitios" tipo="codigo">
+
+En `por_grupos`, cambia la condición por `(i + 16) / ancho % 2 == 0` y vuelve a medir. La mitad de los hilos sigue subiendo y la otra mitad bajando. Antes de ejecutarlo, di qué anchos tardarán lo mismo que antes y cuáles no.
+
+<Pista>
+
+Con `ancho` igual a 32, dibuja los hilos del 0 al 63 y marca dónde empieza cada grupo. Después haz lo mismo con 64 y con 128.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="simt/grupos-corridos" paso="ejecutar" />
+
+De 1 a 16 no cambia nada, porque todos los warps ya estaban divididos. Con 32, cada grupo empieza ahora a mitad de un warp. Los grupos siguen siendo de 32 hilos, pero cada warp coge medio grupo de cada, y se vuelve a pagar el doble.
+
+Con 64 y con 128 hay warps enteros y warps partidos. Los cambios de grupo caen en los hilos 48, 112, 176 y 240, o solo en el 112 y el 240, así que se parten cuatro de los ocho warps de cada bloque, o dos. El tiempo baja menos de lo que esa cuenta hace esperar. El kernel no termina hasta que termina su último warp, y los partidos dan el doble de vueltas que los demás.
+
+El fallo habitual es fijarse en el tamaño de los grupos. Hace falta también que empiecen donde empieza un warp.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="registros-de-dos-tipos" titulo="Un millón de fichas de dos clases" tipo="diseno">
+
+Tienes un millón de fichas en un array, mezcladas al azar. A las de clase A les toca un cálculo de unas 200 instrucciones y a las de clase B otro distinto, también de unas 200. Tu kernel tiene un `if` y cada hilo trata una ficha. ¿Qué parte del trabajo se pierde por la divergencia? Propón dos maneras de evitarla y di cuánto cuesta cada una y cuándo no merece la pena.
+
+<Pista>
+
+Con las clases a cara o cruz, ¿qué probabilidad hay de que a 32 hilos seguidos les toque la misma?
+
+</Pista>
+
+<Solucion>
+
+Si hay la mitad de cada clase, la probabilidad de que un warp salga entero es de 2 entre 2³². Se dividen todos. Cada warp lanza 400 instrucciones y en cada una trabajan, de media, 16 carriles. Se pierde la mitad.
+
+Una manera es ordenar antes los números de las fichas, primero los de las A y después los de las B. Todos los warps van enteros menos, como mucho, el que cae en la frontera. A cambio hay que recorrer las fichas una vez para clasificarlas, contar cuántas hay de cada clase antes de cada posición y escribir la lista. Son unas cuantas lecturas y escrituras por ficha. Contra 200 instrucciones de cálculo suele salir a cuenta. Contra cinco, no.
+
+Otra es hacer dos listas y lanzar dos kernels, uno por clase. El reparto cuesta lo mismo, los kernels salen sin `if` y el compilador puede ajustar los registros de cada uno. Si la clase A usa 20 registros y la B usa 100, con un solo kernel todos los hilos reservan 100. Con dos, los de la A caben de sobra. A cambio hay dos lanzamientos, que se notan si hay pocas fichas.
+
+Las dos tienen un coste que no se ve en las instrucciones. El hilo 0 ya no trabaja con la ficha 0, y dos hilos vecinos leen fichas que están lejos una de otra. Si las lecturas pesan más que las cuentas, puede salir más caro que la divergencia. Para evitarlo hay que mover las fichas y no solo sus números, y eso son más escrituras.
+
+No merece la pena si el `if` es corto, si las fichas ya vienen agrupadas o si una de las dos clases casi no sale. Con una ficha B de cada mil, el 97 % de los warps van enteros sin tocar nada.
+
+</Solucion>
+
+</Ejercicio>

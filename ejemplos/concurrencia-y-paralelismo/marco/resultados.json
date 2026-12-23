@@ -1,0 +1,57 @@
+{
+  "id": "concurrencia-y-paralelismo/marco",
+  "huella": "fe9ca87314e43d64b71338420c849410b1a35ad27c0eeb289db4867e0d6de76a",
+  "huellas": {
+    "manifiesto": "b21ad0361bde8c45843a72b9106980b7dea4b1809e4297d767ceb7affee6401c",
+    "archivos": [
+      {
+        "nombre": "marco.cpp",
+        "huella": "ae24b8cf97825f720203a831930c0fc35397c34be4f212ebe3d4a0a748c2e06f"
+      },
+      {
+        "nombre": "reanudar.cpp",
+        "huella": "cd7e947f9d42381f598ad348fb74e773106bb39601a012a0c4af4393f115365b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:08:57.080Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.63
+  },
+  "pasos": [
+    {
+      "id": "con-gcc",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra marco.cpp -o marco && ./marco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pares:\n  pide 40 bytes\ncon_tabla:\n  pide 1064 bytes\ncon_tabla_de_paso:\n  pide 1096 bytes\n0 2 4 \n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra marco.cpp -o marco && ./marco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pares:\n  pide 32 bytes\ncon_tabla:\n  pide 1056 bytes\ncon_tabla_de_paso:\n  pide 40 bytes\n0 2 4 \n",
+      "errores": ""
+    },
+    {
+      "id": "reanudar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra reanudar.cpp -o reanudar && ./reanudar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una ida y vuelta: 7.5 ns\n",
+      "errores": ""
+    }
+  ]
+}

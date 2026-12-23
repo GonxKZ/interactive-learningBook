@@ -2,6 +2,8 @@ import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 
 const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
 const OPERACIONES = '[atomics.types.operations]';
+/** En la nota de una pieza el lugar lleva marcas, y un corchete suelto se escapa. */
+const EN_LA_NOTA = '\\[atomics.types.operations\\]';
 
 const texto = `int visto = record.load();
 while (puntos > visto &&
@@ -53,7 +55,7 @@ const diseccion: Diseccion = {
       detalle: [
         'El intento lo recibe por referencia. Si falla, escribe en él el valor que ha encontrado, así que no hace falta volver a llamar a `load`.',
       ],
-      cita: { recurso: CPP23, lugar: `${OPERACIONES}, párr. 23` },
+      cita: { recurso: CPP23, lugar: `${EN_LA_NOTA}, párr. 23` },
     },
     {
       id: 'condicion',
@@ -85,7 +87,7 @@ const diseccion: Diseccion = {
       sinElla: 'Con un `store` se escribiría encima de lo que hubiera puesto otro.',
       detalle: ['Devuelve `true` si ha guardado.'],
       termino: 'comparar-e-intercambiar',
-      cita: { recurso: CPP23, lugar: `${OPERACIONES}, párr. 23` },
+      cita: { recurso: CPP23, lugar: `${EN_LA_NOTA}, párr. 23` },
     },
     {
       id: 'condicion/intento/debil',
@@ -96,7 +98,7 @@ const diseccion: Diseccion = {
       porQue:
         'En procesadores que lo hacen con una pareja de instrucciones, la segunda puede fallar por motivos que no tienen que ver con el valor. Aquí da igual, porque ya hay un bucle.',
       sinElla: 'Con `_strong`, en esos procesadores habría un bucle dentro de otro.',
-      cita: { recurso: CPP23, lugar: `${OPERACIONES}, párr. 27 y nota 5` },
+      cita: { recurso: CPP23, lugar: `${EN_LA_NOTA}, párr. 27 y nota 5` },
     },
     {
       id: 'condicion/intento/nuevo',

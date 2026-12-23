@@ -1,0 +1,62 @@
+{
+  "id": "lisp/eval-de-1960",
+  "titulo": "El eval de McCarthy, escrito en Python",
+  "archivos": [
+    "lisp.py",
+    "eval.py",
+    "primeras.lisp",
+    "recursivas.lisp",
+    "impreso.py",
+    "ambito.lisp",
+    "funarg.py",
+    "slagle.lisp",
+    "macros.py",
+    "captura.lisp",
+    "con-nombre-nuevo.lisp"
+  ],
+  "pasos": [
+    {
+      "id": "primeras",
+      "titulo": "Cinco expresiones y lo que valen",
+      "orden": "python3 eval.py primeras.lisp",
+      "espera": { "clase": "exito", "salida": { "contiene": "(A C D)" } }
+    },
+    {
+      "id": "recursivas",
+      "titulo": "FF y APPEND, que se llaman a sí mismas",
+      "orden": "python3 eval.py recursivas.lisp",
+      "espera": { "clase": "exito", "salida": { "contiene": "(A B C D E)" } }
+    },
+    {
+      "id": "impreso",
+      "titulo": "Las mismas dos, con la regla tal como está impresa",
+      "orden": "python3 impreso.py recursivas.lisp",
+      "espera": { "clase": "exito", "salida": { "contiene": "error: A no está en la lista" } }
+    },
+    {
+      "id": "ambito",
+      "titulo": "Una función con una X que no es suya",
+      "orden": "python3 eval.py ambito.lisp",
+      "espera": { "clase": "exito", "salida": { "contiene": "DE-QUIEN-LLAMA" } }
+    },
+    {
+      "id": "funarg",
+      "titulo": "El programa de Slagle, sin la lista y con ella",
+      "orden": "python3 funarg.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "(ESTA . C)" } }
+    },
+    {
+      "id": "captura",
+      "titulo": "Una macro que pisa un nombre",
+      "orden": "python3 macros.py captura.lisp",
+      "espera": { "clase": "exito", "salida": { "contiene": "→ NIL" } }
+    },
+    {
+      "id": "con-nombre-nuevo",
+      "titulo": "La misma macro, con un nombre que no usa nadie",
+      "orden": "python3 macros.py con-nombre-nuevo.lisp",
+      "espera": { "clase": "exito", "salida": { "contiene": "→ EL-SEGUNDO" } }
+    }
+  ],
+  "determinista": true
+}

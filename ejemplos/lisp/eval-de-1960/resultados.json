@@ -1,0 +1,117 @@
+{
+  "id": "lisp/eval-de-1960",
+  "huella": "7d7cba2247d48edf331d8ab5363b757ab37eae3c61e9cce14aa348acbb4aeb70",
+  "huellas": {
+    "manifiesto": "ccb79aa2e8272c885935f8324dd8a2bcf24c2c7505669ac18ba5945caa52d0ac",
+    "archivos": [
+      {
+        "nombre": "lisp.py",
+        "huella": "8e8422bcdc8fd820424e8b3d290d99d482bb9d23238f54fbed4638c412aab986"
+      },
+      {
+        "nombre": "eval.py",
+        "huella": "d32be0a7fa4b57a1780f5ce0a8ef3144ec743595064d79fcc0f98066a44952e9"
+      },
+      {
+        "nombre": "primeras.lisp",
+        "huella": "935fbf2b150b7d94b21bd00c09a9b100302617eeb00f2a6264ac0670ec43e70f"
+      },
+      {
+        "nombre": "recursivas.lisp",
+        "huella": "3361ce62682a65d43b8abd246cdc70b88a06d88010ee4f143f667f9eec248294"
+      },
+      {
+        "nombre": "impreso.py",
+        "huella": "ef71da644ea553993a1d79a3d17b21e7a2d8eb403c73ffc58c38b20f1906d95b"
+      },
+      {
+        "nombre": "ambito.lisp",
+        "huella": "938c19c494a8bdc25f6d57f3e76f7d0223f062e7eb39490b93154d3ebd80be0f"
+      },
+      {
+        "nombre": "funarg.py",
+        "huella": "be0543b1a3538abd465688ab04e3763d8f399df56ca13b6c8affa167dd4e288a"
+      },
+      {
+        "nombre": "slagle.lisp",
+        "huella": "4eee153347269e1ef7e891ddf00fcda14d1da38e0954fbc0c265ac98f5dfc619"
+      },
+      {
+        "nombre": "macros.py",
+        "huella": "ded3c2395a9a2141f3e6c787139bb3dac3a5dda23b547cf6be39dbcf83bbc7ea"
+      },
+      {
+        "nombre": "captura.lisp",
+        "huella": "73e56f7f17d0ae5de48020be09083d536579ae216d5c242198f652f50c14a31b"
+      },
+      {
+        "nombre": "con-nombre-nuevo.lisp",
+        "huella": "1e175de93a5f42a5831f83ff430aad6d267eb28610fa361f39085a1c60cfed55"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:20:04.569Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "primeras",
+      "orden": "python3 eval.py primeras.lisp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(A B C)\nA\n(B C)\n(A B C)\n(A C D)\n",
+      "errores": ""
+    },
+    {
+      "id": "recursivas",
+      "orden": "python3 eval.py recursivas.lisp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "A\n(A B C D E)\n",
+      "errores": ""
+    },
+    {
+      "id": "impreso",
+      "orden": "python3 impreso.py recursivas.lisp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "error: A no está en la lista\nerror: B no está en la lista\n",
+      "errores": ""
+    },
+    {
+      "id": "ambito",
+      "orden": "python3 eval.py ambito.lisp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "DE-QUIEN-LLAMA\n",
+      "errores": ""
+    },
+    {
+      "id": "funarg",
+      "orden": "python3 funarg.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "QUOTE\n  (C . B)        error: B no tiene car\n  (A . B)        error: B no tiene car\n  ((A . C) . B)  error: B no tiene car\nFUNCTION\n  (C . B)        (ESTA . C)\n  (A . B)        NO-ESTA\n  ((A . C) . B)  (ESTA . C)\n",
+      "errores": ""
+    },
+    {
+      "id": "captura",
+      "orden": "python3 macros.py captura.lisp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(MACRO OR (LAMBDA (UNO OTRO) (LIST (LIST (QUOTE LAMBDA) (QUOTE (V)) (LIST (QUOTE COND) (QUOTE (V V)) (LIST (QUOTE T) OTRO))) UNO)))\n  → OR\n(OR (ATOM (QUOTE (A B))) (QUOTE EL-SEGUNDO))\n  se convierte en ((LAMBDA (V) (COND (V V) (T (QUOTE EL-SEGUNDO)))) (ATOM (QUOTE (A B))))\n  → EL-SEGUNDO\n((LAMBDA (V) (OR (ATOM (QUOTE (A B))) V)) (QUOTE EL-SEGUNDO))\n  se convierte en ((LAMBDA (V) (COND (V V) (T V))) (ATOM (QUOTE (A B))))\n  → NIL\n",
+      "errores": ""
+    },
+    {
+      "id": "con-nombre-nuevo",
+      "orden": "python3 macros.py con-nombre-nuevo.lisp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(MACRO OR (LAMBDA (UNO OTRO) ((LAMBDA (N) (LIST (LIST (QUOTE LAMBDA) (LIST N) (LIST (QUOTE COND) (LIST N N) (LIST (QUOTE T) OTRO))) UNO)) (NUEVO))))\n  → OR\n((LAMBDA (V) (OR (ATOM (QUOTE (A B))) V)) (QUOTE EL-SEGUNDO))\n  se convierte en ((LAMBDA (V1) (COND (V1 V1) (T V))) (ATOM (QUOTE (A B))))\n  → EL-SEGUNDO\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "lisp/celdas-de-la-704",
+  "titulo": "Celdas de 36 bits, lista libre y recuperación",
+  "archivos": ["celdas.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos listas que comparten celdas, y un ciclo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 celdas.c -o celdas && ./celdas",
+      "espera": { "clase": "exito", "salida": { "contiene": "ciclo 1: vuelven 5 de 8" } }
+    }
+  ],
+  "determinista": true
+}

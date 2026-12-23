@@ -27,8 +27,8 @@ function Direccion({ estado, pieza }: SoloEstado) {
   const tomadas = lineasTomadas(estado);
   return (
     <div className="rec-direccion" {...pieza('direccion')}>
-      <span>{paginas.length === 1 ? 'página' : `página ${cual + 1} de ${paginas.length}`}</span>
-      <code data-valor>
+      <span data-valor>{paginas.length === 1 ? 'página' : `página ${cual + 1} de ${paginas.length}`}</span>
+      <code>
         {(paginas[cual] ?? []).map((linea, nivel) => (
           <span key={nivel} data-tomada={si(nivel < tomadas)}>
             {linea}
@@ -52,7 +52,7 @@ function LaCasilla({ casilla, pieza }: { readonly casilla: Casilla } & Pick<Prop
       data-toca={si(toca)}
       {...pieza(id)}
     >
-      <span data-valor>{linea ?? ''}</span>
+      {linea !== null && <span data-valor>{linea}</span>}
     </span>
   );
 }
@@ -67,7 +67,7 @@ function LaFila({
     <div className="rec-fila" data-sobra={si(sobra)} {...pieza(id)}>
       <span className="rec-que">{nombre}</span>
       <span className="rec-donde">
-        <b data-valor>{fisica === null ? '' : marco === null ? fisica : `${fisica} → ${marco}`}</b>
+        {fisica !== null && <b data-valor>{marco === null ? fisica : `${fisica} → ${marco}`}</b>}
       </span>
       {casillas.map((casilla) => (
         <LaCasilla key={casilla.id} casilla={casilla} pieza={pieza} />

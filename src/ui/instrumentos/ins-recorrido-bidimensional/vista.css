@@ -42,6 +42,7 @@
   }
 
   .rec-direccion > code {
+    font-size: 0.75rem;
     display: flex;
     gap: 0.375rem;
     color: var(--tinta-secundaria);
@@ -261,6 +262,7 @@
 
     .rec :is(.rec-casilla, .rec-dato) {
       grid-row: 3;
+      min-inline-size: 0;
     }
 
     .rec :is(.rec-guardado, .rec-cuenta) {

@@ -16,7 +16,7 @@ export function casillasDe({ texto }: Pick<Maquina | Hilo, 'texto'>, van: number
 }
 
 /** Los mensajes que puede escribir quien lee: cifras y letras minúsculas, sin la eñe, que son dos bytes. */
-const COMO_MUCHO = 24;
+const COMO_MUCHO = 18;
 export function leerBytes(escrito: string): string | { readonly error: string } {
   const bytes = escrito.replaceAll(/\s+/gu, '');
   if (bytes === '') return { error: 'Escribe algún byte, como 4hola.' };

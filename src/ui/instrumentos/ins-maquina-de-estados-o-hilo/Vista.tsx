@@ -5,6 +5,7 @@
  */
 import { mesaDeEstadosOHilo } from '#dominio/instrumentos/ins-maquina-de-estados-o-hilo/instrumento.ts';
 import type { Conversacion } from '#dominio/instrumentos/ins-maquina-de-estados-o-hilo/motor.ts';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
@@ -18,14 +19,34 @@ type De = Tocar & { readonly raiz: string; readonly conversacion: Conversacion }
 
 /* — Lo que hay en las dos hojas ————————————————————————————————————————————— */
 
-/** Dos renglones, y una mano que señala uno: el valor de `estado` o la línea en la que está parado. */
-function Dos({ cual, renglones }: { readonly cual: 0 | 1; readonly renglones: readonly [string, string] }) {
-  return renglones.map((renglon, lugar) => (
-    <code key={renglon} data-aqui={lugar === cual ? '' : undefined}>
-      <span data-valor={lugar === cual ? '' : undefined}>{renglon}</span>
+interface Renglon {
+  readonly codigo: string;
+  /** Lo que se escribe si el código no cabe. */
+  readonly corto?: string;
+}
+
+/** Dos renglones, y una marca en uno: el valor de `estado` o la línea en la que está parado. */
+const Dos = ({
+  cual,
+  renglones,
+}: {
+  readonly cual: 0 | 1;
+  readonly renglones: readonly [Renglon, Renglon];
+}) =>
+  renglones.map(({ codigo, corto }, lugar) => (
+    <code key={codigo} data-aqui={lugar === cual ? '' : undefined}>
+      <span data-valor={lugar === cual ? '' : undefined}>
+        <span className={corto === undefined ? undefined : 'par__largo'}>{codigo}</span>
+        {corto !== undefined && <span className="par__corto">{corto}</span>}
+      </span>
     </code>
   ));
-}
+
+const ESTADOS: readonly [Renglon, Renglon] = [{ codigo: 'ESPERA_CIFRA' }, { codigo: 'ESPERA_LETRA' }];
+const LINEAS: readonly [Renglon, Renglon] = [
+  { codigo: 'read(…, &cifra, 1)', corto: 'primer read' },
+  { codigo: 'read(…, &texto[i], 1)', corto: 'segundo read' },
+];
 
 function Texto({ casillas, rota }: { readonly casillas: readonly Casilla[]; readonly rota: boolean }) {
   return (
@@ -43,16 +64,28 @@ function Texto({ casillas, rota }: { readonly casillas: readonly Casilla[]; read
   );
 }
 
-const Entregados = ({ mensajes }: { readonly mensajes: readonly string[] }) =>
-  mensajes.length === 0 ? (
-    <span className="par__nada">nada todavía</span>
-  ) : (
-    mensajes.map((mensaje, lugar) => (
-      <b key={lugar} data-vacio={mensaje === '' ? '' : undefined}>
-        {mensaje === '' ? 'vacío' : mensaje}
-      </b>
-    ))
+/** Los mensajes, en fila. Si no caben, se desliza hasta el último, que es el nuevo. */
+function Entregados({
+  mensajes,
+  id,
+  pieza,
+}: Pick<Props, 'pieza'> & { readonly mensajes: readonly string[]; readonly id: string }) {
+  const fila = useRef<HTMLDivElement>(null);
+  const cuantos = mensajes.length;
+  useLayoutEffect(() => {
+    if (cuantos > 0) fila.current?.scrollTo({ left: fila.current.scrollWidth, behavior: 'instant' });
+  }, [cuantos]);
+  return (
+    <div className="par__entregados banco__desliza" ref={fila} {...pieza(`${id}/entregados`)}>
+      {cuantos === 0 && <span className="par__nada">nada todavía</span>}
+      {mensajes.map((mensaje, lugar) => (
+        <b key={lugar} data-vacio={mensaje === '' ? '' : undefined}>
+          {mensaje === '' ? 'vacío' : mensaje}
+        </b>
+      ))}
+    </div>
   );
+}
 
 /** Una variable con su valor. Si ahora no existe, queda su hueco. */
 function Variable({
@@ -64,7 +97,7 @@ function Variable({
   if (valor === null) {
     return (
       <span className="par__variable" data-no-existe="" aria-hidden>
-        <code>{nombre}</code>
+        <code>{nombre}</code> <b>0</b>
       </span>
     );
   }
@@ -90,7 +123,7 @@ function LaMaquina({ raiz, conversacion: { maquina }, pieza }: De) {
         La máquina, en su <code>struct</code>
       </p>
       <div className="par__dos" {...pieza(`${id}/estado`)}>
-        <Dos cual={estado === 'ESPERA_CIFRA' ? 0 : 1} renglones={['ESPERA_CIFRA', 'ESPERA_LETRA']} />
+        <Dos cual={estado === 'ESPERA_CIFRA' ? 0 : 1} renglones={ESTADOS} />
       </div>
       <div className="par__variables">
         <Variable nombre="faltan" valor={String(faltan)} id={`${id}/faltan`} pieza={pieza} />
@@ -99,9 +132,7 @@ function LaMaquina({ raiz, conversacion: { maquina }, pieza }: De) {
       <div className="par__texto" {...pieza(`${id}/texto`)}>
         <Texto casillas={casillas} rota={rota} />
       </div>
-      <div className="par__entregados banco__desliza" {...pieza(`${id}/entregados`)}>
-        <Entregados mensajes={entregados} />
-      </div>
+      <Entregados mensajes={entregados} id={id} pieza={pieza} />
     </div>
   );
 }
@@ -113,7 +144,7 @@ function ElHilo({ raiz, conversacion: { hilo }, pieza }: De) {
     <div className="par__lado" {...pieza(id)}>
       <p className="par__titulo">El hilo, en su pila</p>
       <div className="par__dos" {...pieza(`${id}/linea`)}>
-        <Dos cual={espera === 'cifra' ? 0 : 1} renglones={['read(…, &cifra, 1)', 'read(…, &texto[i], 1)']} />
+        <Dos cual={espera === 'cifra' ? 0 : 1} renglones={LINEAS} />
       </div>
       <div className="par__variables">
         <Variable
@@ -128,9 +159,7 @@ function ElHilo({ raiz, conversacion: { hilo }, pieza }: De) {
       <div className="par__texto" {...pieza(`${id}/texto`)}>
         <Texto casillas={casillasDe(hilo, i)} rota={rota} />
       </div>
-      <div className="par__entregados banco__desliza" {...pieza(`${id}/entregados`)}>
-        <Entregados mensajes={entregados} />
-      </div>
+      <Entregados mensajes={entregados} id={id} pieza={pieza} />
     </div>
   );
 }
@@ -163,10 +192,12 @@ function Par(props: De) {
     <div className="par">
       <p className="par__llegan" {...pieza(raiz)}>
         <span>Por llegar</span>
-        {[...conversacion.pendientes].map((byte, lugar, { length }) => (
-          // El último es siempre el mismo: al coger uno, los demás se adelantan.
-          <i key={length - lugar}>{byte}</i>
-        ))}
+        <span className="par__cola banco__desliza">
+          {[...conversacion.pendientes].map((byte, lugar, { length }) => (
+            // El último es siempre el mismo: al coger uno, los demás se adelantan.
+            <i key={length - lugar}>{byte}</i>
+          ))}
+        </span>
         {conversacion.pendientes === '' && <span className="par__nada">nada más</span>}
       </p>
       <LaMaquina {...props} />

@@ -74,7 +74,7 @@ describe('los bytes escritos', () => {
     ['  ', /algún byte/u],
     ['3año', /La eñe no/u],
     ['4Hola', /letras minúsculas/u],
-    ['9'.repeat(25), /24 bytes/u],
+    ['9'.repeat(19), /18 bytes/u],
   ])('de «%s» se dice qué hay que corregir', (escrito, error) => {
     const leidos = leerBytes(escrito);
     expect(typeof leidos === 'string' ? '' : leidos.error).toMatch(error);

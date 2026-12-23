@@ -1,6 +1,7 @@
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 
 const CYTRON = '06-1991-cytron-et-al-efficiently-computing-ssa';
+const LIBRO_DE_SSA = '06-2015-rastello-et-al-static-single-assignment-book';
 
 const texto = `para.1.mira:
   total.2 = phi entrada: total.1, si.1.fin: total.4
@@ -98,10 +99,11 @@ const diseccion: Diseccion = {
       categoria: 'implementacion',
       queEs: 'Lo mismo con el número de la vuelta, que empieza en 0 y al volver vale uno más.',
       porQue: 'La cuenta también se asigna antes del bucle y dentro.',
-      sinElla: 'La comparación leería siempre el 0 del principio, y el bucle no acabaría.',
+      sinElla:
+        'La comparación leería siempre el 0 del principio, y la condición se cumpliría en todas las vueltas.',
       termino: 'funcion-phi',
       detalle: ['Las dos φ se leen a la vez. Da igual cuál esté escrita primero.'],
-      cita: { recurso: CYTRON, lugar: 'p. 458' },
+      cita: { recurso: LIBRO_DE_SSA, lugar: '§1.2, p. 8' },
     },
     {
       id: 'compara',
@@ -197,7 +199,10 @@ const diseccion: Diseccion = {
       ],
     },
   ],
-  fuentes: [{ recurso: CYTRON, lugar: 'p. 458' }],
+  fuentes: [
+    { recurso: CYTRON, lugar: 'p. 458' },
+    { recurso: LIBRO_DE_SSA, lugar: '§1.2, p. 8' },
+  ],
 };
 
 export default diseccion;

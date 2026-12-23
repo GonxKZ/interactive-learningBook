@@ -94,7 +94,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: '`i.cuenta.2 = phi entrada: i.cuenta.1, si.1.fin: i.cuenta.3`.',
       porQue: 'La cuenta se asigna en `si.1.fin`, que tiene este bloque en su frontera.',
-      sinElla: 'La comparación leería siempre 0 y el bucle no acabaría.',
+      sinElla: 'La comparación leería siempre 0 y la condición se cumpliría en todas las vueltas.',
       termino: 'funcion-phi',
     },
     {

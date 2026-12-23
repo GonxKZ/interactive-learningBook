@@ -232,11 +232,11 @@ El 5 está en su sitio. En la φ han entrado el 0 y el 20, cada uno por su camin
 
 `constantes.ts` no habla de caminos en ninguna línea, y tampoco le importa en qué orden estén los bloques. Para saber cuánto vale un nombre va a la única instrucción que lo asigna, esté donde esté. Esa es la ventaja de la forma SSA, y se nota en el tamaño de los compiladores. Cuando GCC empezó a usarla, la parte que borra instrucciones inútiles se quedó en el 40 % de las líneas que tenía <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§1.5.1, p. 13" />.
 
-También hay menos que guardar. Una variable que se asigna en 10 sitios y se lee en otros 10 puede dar 100 parejas de quién la escribe y quién la lee. En forma SSA las parejas no pasan del número de flechas del grafo <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 452" />.
+También hay menos que guardar. Una variable que se asigna en 10 sitios y se lee en otros 10 puede dar 100 parejas de quién la escribe y quién la lee. En forma SSA cada lectura tiene un solo sitio donde mirar, así que hay una pareja por lectura, contando las casillas de las φ.
 
 <Hito id="ms-1991-cytron-ssa-form" />
 
-Las φ van al principio del bloque. Se leen todas a la vez, con los valores que había al salir del bloque anterior, y antes de ejecutar ninguna otra instrucción <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 458" />. Esta es la cabecera del bucle de `reparte` en forma SSA.
+Las φ van al principio del bloque. Se leen todas a la vez, con los valores que había al salir del bloque anterior, y antes de ejecutar ninguna otra instrucción <F id="06-2015-rastello-et-al-static-single-assignment-book" en="§1.2, p. 8" />. Esta es la cabecera del bucle de `reparte` en forma SSA, sin las φ que no lee nadie.
 
 <Diseccion id="dis-cabecera-con-phi" />
 
@@ -311,7 +311,7 @@ GCC, también. Separa el nombre y la versión con un guion bajo, y pone entre pa
 
 <Salida ejemplo="representacion-intermedia/otros" paso="gcc-ssa" />
 
-Una φ de más es trabajo para todas las etapas que vienen detrás, y hace creer que `resto` llega con algo útil a cada vuelta. Aun así, a los autores de 1991 les parecía mejor dejarlas. En algunas optimizaciones, una φ que nadie lee sirve para darse cuenta de que otra cuenta de más abajo da lo mismo y se puede quitar <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 479, fig. 16" />.
+Una φ de más es trabajo para todas las etapas que vienen detrás, y hace creer que `resto` llega con algo útil a cada vuelta. Aun así, a los autores de 1991 les parecía mejor dejarlas. En algunas optimizaciones, una φ que nadie lee sirve para darse cuenta de que otra cuenta de más abajo da lo mismo y se puede quitar <F id="06-1991-cytron-et-al-efficiently-computing-ssa" en="p. 478 y 479, fig. 16" />.
 
 ## Poner las φ mientras se traduce
 
@@ -379,7 +379,7 @@ El intercambio se ha quedado en las dos φ. Cada una lee lo que valía la otra e
 
 <Salida ejemplo="representacion-intermedia/ssa" paso="turnos" />
 
-La primera columna de resultados ejecuta las φ. La segunda, las copias tal como las hemos puesto.
+La primera columna de resultados ejecuta las φ. La segunda, las copias tal como las hemos puesto. La tercera, las mismas copias en otro orden, que es lo que viene ahora.
 
   </Respuesta>
 </Predice>

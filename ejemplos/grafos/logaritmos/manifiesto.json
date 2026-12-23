@@ -1,0 +1,21 @@
+{
+  "id": "grafos/logaritmos",
+  "titulo": "Logaritmos de logaritmos",
+  "archivos": [
+    "logaritmos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas veces hasta llegar a 2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 logaritmos.cpp -o logaritmos && ./logaritmos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un 1 con 80 ceros          265.8      4       2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,73 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/mapreduce",
+  "huella": "e0a601a6e56c6edd5ad585b2e478f5a85a7d9af9ed8af762c639dd4d9ae2508c",
+  "huellas": {
+    "manifiesto": "ef3cf36ce590efa0281479069fdbfc54affa08306efc3b95d664d53acdc4acc8",
+    "archivos": [
+      {
+        "nombre": "mapreduce.py",
+        "huella": "e109edb61bdea467680c87305cfbfdb2ff37fca67de64745c962f41ff8ba4311"
+      },
+      {
+        "nombre": "respaldo.py",
+        "huella": "a182fafe5525196b67e4c008240a098cd68366fa9ccc467d7c252b3eeb0a5d4e"
+      },
+      {
+        "nombre": "fallos.py",
+        "huella": "113120d6afcab502d6d6d08b17d1d3a308a1f4256544edcff4da0b7737d1ab85"
+      },
+      {
+        "nombre": "orden.py",
+        "huella": "40ef34cb24044ffdaa86bf762c40e9a3dc93bcbd0cbbf240414ef39c5e3e3ae2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:18:11.439Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "python3 mapreduce.py cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de palabras, 20 tareas map y 5 reduce\nsin combinador:  11.4 MB de map a reduce\ncon combinador:   2.7 MB de map a reduce\nel mismo resultado: True\npalabras que recibe cada reduce: 194935 242352 147688 172616 242409\n«de» sale 95403\n",
+      "errores": ""
+    },
+    {
+      "id": "enlaces",
+      "orden": "python3 mapreduce.py enlaces",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "archivo 0: ana.es <- bea.es, blog.org\narchivo 1: bea.es <- ana.es, blog.org\narchivo 1: blog.org <- ana.es\n",
+      "errores": ""
+    },
+    {
+      "id": "respaldo",
+      "orden": "python3 respaldo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1700 máquinas, y cinco van más despacio\n cuántas veces  sin respaldo  con respaldo  se gasta\n             1         823 s         823 s    +0.1 %\n             2         881 s         881 s    +0.1 %\n             3         925 s         906 s    +0.1 %\n            10        2553 s        1037 s    -0.4 %\n            30        7659 s        1037 s    -2.4 %\n",
+      "errores": ""
+    },
+    {
+      "id": "fallos",
+      "orden": "python3 fallos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en cada documento, luna sale 3 veces, sol 2 y mar 1\ncontando todos:       {'sol': 16, 'luna': 24, 'mar': 8}\ncontando uno de dos:  {'sol': 8, 'luna': 15, 'mar': 5}\ncontando uno de dos:  {'sol': 6, 'luna': 9, 'mar': 3}\ncontando uno de dos:  {'sol': 12, 'luna': 15, 'mar': 5}\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contar palabras: sale lo mismo\ncontar palabras, combinando: sale lo mismo\nlargo medio: sale lo mismo\nlargo medio, combinando: cambia en la vuelta 1\n",
+      "errores": ""
+    }
+  ]
+}

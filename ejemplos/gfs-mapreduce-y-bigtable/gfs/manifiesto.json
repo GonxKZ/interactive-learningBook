@@ -1,0 +1,87 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/gfs",
+  "titulo": "Un archivo en tres copias",
+  "archivos": [
+    "anadir.py",
+    "regiones.py",
+    "sumas.py"
+  ],
+  "pasos": [
+    {
+      "id": "tira",
+      "titulo": "Una escritura que falla en una copia",
+      "orden": "python3 anadir.py tira",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b1b1b1b1 b1b1b1b1"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "muchos",
+      "titulo": "Cuatro programas añadiendo a la vez",
+      "orden": "python3 anadir.py muchos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000 "
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Añadir por su cuenta",
+      "orden": "python3 anadir.py cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de 2000 se leen"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "regiones",
+      "titulo": "Dos escrituras en el mismo sitio",
+      "orden": "python3 regiones.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "....BBBB AAAA...."
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "sumas",
+      "titulo": "Un bit que cambia en el disco",
+      "orden": "python3 sumas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ee ef f1 f1"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,570 @@
+Para hacer un buscador hay que leerse la web entera y apuntar en qué páginas sale cada palabra. En 2004, la copia de la web que Google guardaba para eso pasaba de 20 TB <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§6.1, p. 11" />. Un disco de entonces leía unos 30 MB por segundo <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.6, p. 6" />, y con uno solo se tardaría más de una semana en leerla, sin hacer nada más con ella. Con mil discos en mil máquinas son once minutos.
+
+Lo malo es tener mil máquinas.
+
+<Predice id="cada-cuanto-cae-una" pregunta="En los ordenadores de Yahoo! se estropeaba cada mes el 0,8 % de las máquinas. En un grupo de 4000, ¿cada cuánto deja de funcionar una?">
+  <Opcion>Más o menos una vez al mes</Opcion>
+  <Opcion>Una vez por semana</Opcion>
+  <Opcion correcta>Todos los días</Opcion>
+  <Respuesta>
+  Todos los días cae una o dos. El 0,8 % parece poco, y de 4000 son 32 al mes <F id="16_lib_2011_aosa_v1_hdfs" en="§8.4.1" />.
+  </Respuesta>
+</Predice>
+
+Un programa que tarde varias horas en todas esas máquinas va a perder alguna por el camino casi siempre. Entre 2003 y 2006 Google contó en <Hito id="ms-2006-gfs-mapreduce-bigtable-kafka">tres artículos</Hito> cómo vivía con ello. El primero explica cómo guardaban los archivos, el segundo cómo hacían las cuentas y el tercero cómo tenían las tablas. Los tres sistemas han cambiado mucho desde entonces, y todo lo que sigue es lo que cuentan los artículos.
+
+## Con algo siempre roto
+
+<Desarrolla tema="fallos-como-norma" />
+
+El sistema de archivos se llama GFS, de *Google File System*. En 2003 el grupo más grande pasaba de mil máquinas, y eran ordenadores baratos con Linux. Sus autores habían visto fallar los programas, el sistema operativo, los discos, la memoria, los conectores, la red y la corriente, y a las personas que lo manejaban <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§1, p. 1" />. Con tantas piezas siempre hay alguna que no va, y alguna que no va a volver, de modo que en lugar de esperar a que alguien avise de una avería el sistema se vigila a sí mismo todo el rato y se arregla sin que nadie lo toque.
+
+También miraron qué se guardaba. Eran unos pocos millones de archivos, casi todos de más de 100 MB, y muchos de varios gigabytes. Se escribían una vez, añadiendo por el final, y luego se leían de punta a punta. Cambiar algo en medio de un archivo no lo hacía casi nadie. Y a los programas que los leían les importaba acabar pronto con todo, y les daba igual que un trozo suelto tardara un poco más <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.1, p. 2" />.
+
+Un <C id="sistemas-de-archivos">sistema de archivos</C> corriente está pensado para lo contrario, muchos archivos pequeños que se abren, se cambian y se cierran. Los de Google hacían a la vez los programas y el sistema, así que podían quitarle a uno lo que el otro no necesitara, y por eso GFS no tiene las mismas operaciones que Linux y promete menos.
+
+## Uno que sabe y muchos que guardan
+
+<Desarrolla tema="un-maestro-y-muchos-servidores" />
+
+Cada archivo se corta en <Define id="trozo-de-gfs">trozos</Define> de 64 MB. Cada trozo tiene un número de 64 bits que no se repite nunca, y está guardado en tres máquinas, como un archivo de Linux normal. A esas máquinas las llaman servidores de trozos, y suele haber cientos. Además hay una, el maestro, que sabe qué trozos forman cada archivo y en qué servidores está cada uno <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.3, p. 2" />.
+
+Leer es preguntarle a uno e ir a buscar al otro. Pon que un programa quiere el byte 150 millones de un archivo. Como todos los trozos miden lo mismo, divide y sabe que cae en el tercero. Le pregunta al maestro por el tercer trozo de ese archivo, y él le contesta con su número y los tres servidores que lo tienen. El programa se lo pide al que esté más cerca, y se guarda la respuesta del maestro para las próximas veces <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.4, p. 3" />.
+
+Tener un maestro solo lo hace todo más fácil, porque ve el conjunto y puede decidir dónde va cada cosa. Pero mil programas leyendo a la vez son muchos gigabytes por segundo, y como ninguna máquina los puede dar ella sola, por el maestro no pasa ningún dato. Contesta con unos pocos bytes, y los megabytes van directamente del servidor al programa. Nadie guarda los datos en una caché propia, porque se leen archivos enormes una sola vez, y así tampoco hay copias viejas de las que preocuparse <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.3, p. 2" />.
+
+### Sesenta y cuatro megabytes
+
+<Desarrolla tema="trozos-de-64-mb" />
+
+Un bloque de un sistema de archivos normal son 4 KB, y aquí un trozo es dieciséis mil veces más grande. Con eso se le pregunta mucho menos al maestro. Quien lee un gigabyte seguido necesita saber dónde están dieciséis trozos, y le caben en una sola pregunta. Además puede hacer muchas lecturas con la misma conexión abierta. Y el maestro tiene menos que recordar <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.5, p. 3" />.
+
+El desperdicio que uno teme no existe, porque del último trozo solo ocupa disco lo que se ha escrito. El problema está en los archivos pequeños. Si un archivo es de un trozo, todo el que lo quiera va a las mismas tres máquinas. Les pasó con un sistema que lanzaba trabajos. Guardaba el programa en GFS y lo arrancaba en cientos de máquinas a la vez, y los tres servidores que lo tenían no daban abasto porque todas les pedían lo mismo en el mismo segundo. Lo arreglaron haciendo más copias de esos archivos y arrancando las máquinas poco a poco <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.5, p. 3" />.
+
+### Todo en la memoria del maestro
+
+<Desarrolla tema="metadatos-en-memoria" />
+
+El maestro contesta deprisa porque lo tiene todo en la memoria. Por cada trozo gasta menos de 64 bytes, y por cada archivo, otros tantos, porque los nombres se guardan sin repetir lo que tienen en común <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.6.1, p. 4" />. Uno de sus grupos tenía 227 servidores, 155 TB ocupados y millón y medio de trozos, y al maestro le bastaba con 60 MB <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="tabla 2, p. 11" />.
+
+Si se apaga, la memoria se pierde. Los nombres de los archivos y los trozos de cada uno no se pueden averiguar de otra manera, así que cada cambio se apunta en el <Define id="registro-de-operaciones">registro de operaciones</Define>, en su disco y en el de otras máquinas, y no se contesta al programa hasta que está en todos. Al arrancar se repite el registro desde el principio. Para que no sea eterno, cada cierto tiempo se guarda una foto de la memoria en un formato que se puede usar tal cual, y basta con repetir lo que vino después <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.6.3, p. 4" />. Es lo mismo que hace una <C id="registro-y-recuperacion">base de datos</C>.
+
+Dónde está cada trozo, en cambio, no lo apunta en ningún sitio. Al principio lo hacían, y se les desajustaba continuamente, porque las máquinas entran, se van, cambian de nombre y pierden discos, y quien sabe de verdad lo que hay en un disco es la máquina que lo tiene. Ahora el maestro se lo pregunta a todas cuando arranca, y después va al día con los mensajes que se mandan cada poco <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.6.2, p. 4" />. Volver a tener la memoria llena le lleva unos segundos, y entre medio minuto y un minuto más, enterarse de lo que hay en cada servidor <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§6.2.2, p. 11" />.
+
+La memoria nunca les faltó, y lo que alguna vez se quedó corto fue el procesador. En una versión anterior el maestro se pasaba el tiempo recorriendo directorios de cientos de miles de archivos para encontrar uno. Los ordenaron para poder buscar por mitades, y pasó a aguantar miles de peticiones por segundo <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§6.2.4, p. 12" />.
+
+## Quién va primero
+
+<Desarrolla tema="arrendamientos-y-orden" />
+
+Escribir es más difícil que leer, porque hay que hacerlo en tres sitios, y puede haber varios programas escribiendo a la vez. Las tres copias tienen que aplicar los cambios en el mismo orden, y si lo decidiera el maestro en cada escritura volvería a ser el cuello de botella que se quería evitar.
+
+Lo que hace es delegar. Elige una de las tres y le da un <T id="arrendamiento">arrendamiento</T> de 60 segundos. Mientras lo tenga, esa copia es la primaria de ese trozo, y el orden lo pone ella. Si se sigue escribiendo pide que se lo alarguen, y la petición va dentro de los mensajes que ya se mandaban de todas maneras. Si el maestro deja de oírla no puede nombrar a otra enseguida, porque a lo mejor sigue mandando y es la red la que falla, así que espera a que se acaben los 60 segundos y entonces se lo da a otra <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.1, p. 5" />.
+
+<Lamina id="lam-escritura-en-gfs" />
+
+Los datos y la orden de escribirlos viajan por separado. Primero van los datos a las tres máquinas, que se los guardan en la memoria sin escribirlos. Cuando las tres han dicho que los tienen, el cliente pide a la primaria que los escriba. La primaria le da un número a esa escritura, la hace en su disco y manda a las otras que hagan lo mismo con el mismo número. Si una falla, al cliente se le dice que ha fallado y lo vuelve a intentar <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.1, p. 6" />.
+
+Que vayan aparte deja elegir el mejor camino para lo que pesa. Si el cliente mandara los datos a las tres, su conexión se repartiría entre tres. Los manda a la que tiene más cerca, esa los va pasando a la siguiente, y esa a la última. Cada máquina usa toda su salida para una sola copia, y como la red va en los dos sentidos a la vez, empieza a reenviar en cuanto le llega algo. Entre dos armarios se cruza una sola vez <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.2, p. 6" />.
+
+<Ecuacion id="ec-datos-en-cadena" />
+
+Un megabyte a tres copias salía por unos 80 ms con la red de entonces. Eso era en teoría. Cuando lo midieron, un cliente solo escribía a 6,3 MB por segundo, la mitad de lo que daba su conexión, porque la parte del sistema que maneja la red no se llevaba bien con ir reenviando <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§6.1.2, p. 11" />.
+
+### Iguales y sin sentido
+
+<Desarrolla tema="modelo-de-consistencia-de-gfs" />
+
+La primaria pone orden en un trozo. Una escritura larga puede empezar en un trozo y acabar en el siguiente, y el siguiente tiene otra primaria.
+
+<Predice id="dos-en-la-frontera" pregunta="Un trozo se acaba y empieza otro. Dos programas escriben a la vez ocho letras justo ahí, uno AAAAAAAA y otro BBBBBBBB, y a los dos se les dice que ha salido bien. ¿Qué queda?" ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="regiones">
+  <Opcion>Las ocho de uno de los dos, el que llegara más tarde</Opcion>
+  <Opcion>Las de uno en unas copias y las del otro en otras</Opcion>
+  <Opcion salida="copia 1: ....BBBB AAAA....">Puede quedar BBBBAAAA, y en todas las copias</Opcion>
+  <Respuesta>
+  Puede quedar BBBBAAAA. Cada trozo tiene su primaria, y no se hablan. En el primero llegó antes A, y en el segundo, B. Las tres copias están de acuerdo en algo que no ha escrito nadie.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="regiones" />
+
+El artículo pone nombre a cada caso. Una <Define id="region-definida">región definida</Define> es la que se lee igual en todas las copias y tiene dentro entero lo que alguien escribió. Es lo que queda en el primer caso, el de A sola. En el segundo la región es consistente, porque todos leen lo mismo, y no está definida. En el tercero ni siquiera es consistente, y lo que se lea depende de la copia que toque <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.7.1 y tabla 1, p. 4" />.
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/gfs" archivo="regiones.py" region="escribe" />
+
+Una base de datos no podría vivir así. Los programas de Google sí, porque los escribían ellos y tenían costumbres que lo evitaban. Un programa que prepara un archivo él solo lo escribe con otro nombre, y se lo cambia por el bueno cuando ha terminado. Cambiar el nombre lo hace el maestro, de una vez. Si el archivo es muy largo, va apuntando hasta dónde ha llegado, y quien lee no pasa de ahí. Y cuando son muchos los que escriben en el mismo archivo, usan otra operación, la de añadir <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.7.2, p. 5" />.
+
+### Añadir sin preguntar dónde
+
+<Desarrolla tema="anadir-registros" />
+
+Muchas máquinas dejando resultados en el mismo archivo es de lo más normal. Cada una quiere poner lo suyo al final, y para eso hay que saber dónde está el final.
+
+<Predice id="cada-uno-por-su-cuenta" pregunta="Cuatro programas añaden 500 registros cada uno al mismo archivo. Antes de escribir, cada uno mira cuánto mide el archivo y escribe en ese sitio. De los 2000, ¿cuántos se pueden leer al acabar?" ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="cuenta">
+  <Opcion>Casi todos, unos 1950</Opcion>
+  <Opcion>Unos 1500</Opcion>
+  <Opcion salida="de 2000 se leen 810">Menos de la mitad</Opcion>
+  <Respuesta>
+  810. Entre que uno mira y escribe, los otros tres también han mirado, y han visto el mismo final. Escriben unos encima de otros.
+  </Respuesta>
+</Predice>
+
+GFS tiene una operación para esto, el <Define id="anadido-atomico">añadido atómico</Define>. El programa manda los datos y no dice dónde van. Lo decide la primaria, que sabe por dónde va el trozo, y cuando está escrito en las tres copias contesta en qué sitio ha quedado. Si en el trozo ya no cabe, lo rellena hasta el final, manda a las otras rellenarlo y le dice al cliente que pruebe en el siguiente. Para que no se tire mucho sitio así, un registro no puede pasar de la cuarta parte de un trozo <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.3, p. 7" />.
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/gfs" archivo="anadir.py" region="anade" />
+
+Lo delicado es que falle una copia. La primaria ya lo ha escrito y no puede volver atrás, porque detrás puede haber otros. El cliente repite, y su registro se escribe otra vez más adelante. Aquí los trozos son de 32 letras y la copia 2 ha fallado con el primer `b1`:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="tira" />
+
+En dos copias `b1` está dos veces, y en la otra hay un hueco donde nadie escribió. Las copias no son iguales byte a byte, y GFS no promete que lo sean. Lo que promete es que cada registro del que se ha dicho que está bien está entero, en el mismo sitio, en las tres. Al menos una vez.
+
+De lo demás se encarga quien lee. Cada registro lleva una suma que permite saber si está entero, y si repetirlo hace daño, también un número. Todo eso venía en una biblioteca que usaban casi todos los programas, menos lo de quitar repetidos, que lo hacía cada uno <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.7.2, p. 5" />:
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/gfs" archivo="anadir.py" region="lee" />
+
+Los cuatro programas de antes, añadiendo así y con una de cada cincuenta escrituras perdida en una copia:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="muchos" />
+
+Están los 2000 en las tres copias. Sobran unos cuantos repetidos, y cuántos depende de la copia. Es un precio pequeño comparado con ponerse de acuerdo entre cuatro máquinas para cada registro. En uno de los grupos que servían a los productos de Google, de cada 4,7 bytes que se escribían uno se escribía así, y lo que se cambiaba en medio de un archivo era el 0,05 %. Casi todo eran clientes repitiendo una escritura que había fallado <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§6.3.3, p. 13" />.
+
+### Una copia que no copia nada
+
+<Desarrolla tema="instantaneas-en-gfs" />
+
+Antes de probar algo con un archivo de varios terabytes conviene guardarlo como está. Copiarlo tardaría horas, y casi todo lo copiado sería igual para siempre. GFS lo hace con <T id="copia-en-escritura">copia en escritura</T>. El maestro apunta que hay un archivo nuevo hecho de los mismos trozos, y a cada trozo le suma uno en una cuenta de cuántos archivos lo usan. No se ha movido ni un byte.
+
+Hay que tener cuidado con los que estén escribiendo en ese momento. Lo primero que hace el maestro es quitarles los arrendamientos a esos trozos, para que el que quiera seguir tenga que volver a preguntarle. Cuando alguien pregunta por un trozo que usan dos archivos, el maestro no contesta todavía. Pide a las tres máquinas que hagan una copia de ese trozo con otro número, y le da al cliente el nuevo. La copia se hace dentro de cada máquina, sin pasar por la red, porque entonces un disco era unas tres veces más rápido que la conexión <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§3.4, p. 7" />. El cliente no se entera de nada, salvo de que esa vez ha tardado más.
+
+## Cuando una copia falta o miente
+
+<Desarrolla tema="colocar-y-replicar-trozos" />
+
+Tres copias en tres máquinas no bastan si las tres están enchufadas al mismo cable. El maestro procura que no estén todas en el mismo armario, para que un conmutador roto o una avería de corriente no se lleven el trozo entero. Leer sale ganando, porque se puede tirar de la red de varios armarios. Escribir sale perdiendo, porque los datos tienen que cruzar de uno a otro <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§4.2, p. 8" />. También mira que los discos se llenen parecido, y que a una máquina recién puesta no le caigan todos los trozos nuevos a la vez. Un trozo nuevo casi siempre quiere decir que alguien va a ponerse a escribir en él <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§4.3, p. 8" />.
+
+Cuando se apaga una máquina, todos sus trozos se quedan con dos copias, y hay que hacer otra antes de que falle algo más.
+
+<Predice id="rehacer-seiscientos-gigas" pregunta="Apagaron a propósito un servidor que tenía 600 GB. Para no molestar, cada copia de un trozo iba como mucho a 6,25 MB por segundo. ¿Cuánto tardaron en estar otra vez todos con tres copias?">
+  <Opcion>Algo más de un día</Opcion>
+  <Opcion>Unas cinco horas</Opcion>
+  <Opcion correcta>Menos de media hora</Opcion>
+  <Respuesta>
+  Unos 23 minutos. A 6,25 MB por segundo serían 27 horas si las hiciera una sola máquina. Pero cada trozo tenía sus otras copias en máquinas distintas, y se copiaban hasta 91 a la vez, de unas a otras <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§6.2.5, p. 12" />.
+  </Respuesta>
+</Predice>
+
+Tienen prioridad los que están peor. En otra prueba apagaron dos servidores de golpe, y 266 trozos se quedaron con una sola copia. En dos minutos todos tenían por lo menos dos <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§6.2.5, p. 12" />.
+
+Borrar se hace sin prisa. Cuando un programa borra un archivo, el maestro le cambia el nombre por uno escondido, y pasados tres días lo quita de verdad. Hasta entonces se puede recuperar. Los trozos se quedan sin dueño, y cuando un servidor cuenta los que tiene, el maestro le contesta cuáles puede tirar <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§4.4.1, p. 8" />. Podría mandar borrarlos en el momento, pero esa orden se puede perder o llegar a un servidor apagado, mientras que así da igual lo que se pierda, porque la próxima vez que el servidor cuente lo que tiene volverá a salir lo que sobra.
+
+Falta la máquina que vuelve. Ha estado apagada una hora, en ese rato se ha escrito en uno de sus trozos, y lo que tiene es viejo. Cada trozo lleva un número de versión, que sube cada vez que el maestro da un arrendamiento, y lo apuntan las copias que estén vivas antes de que nadie escriba. La que estaba apagada se queda con el de antes. Al encenderse le dice al maestro lo que tiene, y a él no le cuadra <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§4.5, p. 9" />.
+
+### Un bit que cambia
+
+<Desarrolla tema="integridad-de-los-trozos" />
+
+A veces el disco devuelve otra cosa y no avisa. A Google le pasó con discos que decían entender varias versiones del protocolo con el que se les habla, y solo funcionaban bien con las últimas. Casi siempre iba bien, y de vez en cuando el disco y Linux se entendían mal y se estropeaban los datos sin que saliera ningún error <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§7, p. 14" />.
+
+Comparar las copias entre sí no sirve, porque ya hemos visto que pueden ser distintas sin que haya nada mal. Cada servidor comprueba lo suyo. Divide el trozo en bloques de 64 KB, y de cada uno guarda aparte una suma de 32 bits. Antes de dar un dato lee entero el bloque en el que está y comprueba que la suma sale. Si no sale, contesta con un error y se lo dice al maestro. El cliente se va a otra copia, y el maestro manda hacer una nueva a partir de una buena <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§5.2, p. 10" />.
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/gfs" archivo="sumas.py" region="copia" />
+
+Le hemos cambiado un bit a uno de los bytes, que era `f0`, y hemos probado a leer y a escribir:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/gfs" paso="sumas" />
+
+Leer diez bytes cuesta leer 65 536. Los programas de Google leían casi siempre varios bloques seguidos, y se notaba poco. Añadir es más barato, porque la suma se puede continuar por donde iba sin leer nada. Si en ese bloque ya había algo mal, se sigue notando después. Escribir encima es distinto, porque hay que calcular la suma de nuevo a partir de lo que hay en el disco, y si no se ha mirado antes, la suma nueva da por bueno el bit cambiado. Es la penúltima línea, en la que se lee `f1` y nadie protesta. Por eso, antes de escribir encima, GFS comprueba el primer bloque y el último, que son los que se cambian a medias <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§5.2, p. 10" />.
+
+Los trozos que nadie lee son los más peligrosos, porque se pueden estropear las tres copias sin que nadie se entere, y por eso cuando un servidor no tiene nada que hacer los va repasando.
+
+## El mismo plano, con otro nombre
+
+<Desarrolla tema="hdfs" />
+
+Google contó cómo era GFS y no lo dio. En Yahoo! hicieron uno parecido, HDFS, que forma parte de Hadoop y es de código abierto. Al maestro lo llaman NameNode y a los servidores de trozos, DataNodes. El NameNode también lo tiene todo en la memoria, y a eso lo llaman la imagen. De ella guarda una foto en el disco, y los cambios los va apuntando en un diario. Tampoco apunta dónde está cada bloque <F id="16_lib_2011_aosa_v1_hdfs" en="§8.2.2" />. Se lo cuentan los DataNodes al arrancar, y otra vez cada hora. Cada tres segundos mandan además un mensaje para decir que siguen ahí. Si en diez minutos no llega ninguno, sus bloques se dan por perdidos y se copian <F id="16_lib_2011_aosa_v1_hdfs" en="§8.2.3" />.
+
+Al hacerlo de nuevo cambiaron algunas cosas:
+
+<Comparativa titulo="Lo que se repitió y lo que no">
+
+| | GFS, en 2003 | HDFS, en 2011 |
+|---|---|---|
+| Lo que mide cada parte | 64 MB <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.5, p. 3" /> | 128 MB, y se puede elegir <F id="16_lib_2011_aosa_v1_hdfs" en="§8.2.1" /> |
+| Quién escribe en un archivo | Varios a la vez <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§2.1, p. 2" /> | Uno solo, con un arrendamiento <F id="16_lib_2011_aosa_v1_hdfs" en="§8.3.1" /> |
+| Dónde van las copias | Repartidas entre armarios <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§4.2, p. 8" /> | Una donde está quien escribe y dos en otro armario <F id="16_lib_2011_aosa_v1_hdfs" en="§8.3.2" /> |
+| Quién comprueba las sumas al leer | El servidor <F id="16_pap_2003_ghemawat_gobioff_leung_google_file_system_sosp" en="§5.2, p. 10" /> | El cliente <F id="16_lib_2011_aosa_v1_hdfs" en="§8.3.1" /> |
+
+</Comparativa>
+
+Con un solo programa escribiendo en cada archivo, desaparecen las mezclas y los repetidos de antes. A cambio, si muchos quieren dejar sus resultados juntos, cada uno tiene que escribir en su archivo y alguien tiene que unirlos después.
+
+Los grupos grandes de Yahoo! tenían unas 4000 máquinas y 11 PB, que con tres copias de todo son 3,7 PB de datos. En cada uno había 65 millones de archivos y 80 millones de bloques, con todos sus nombres en la memoria de un solo ordenador <F id="16_lib_2011_aosa_v1_hdfs" en="§8.4" />. Cada máquina tenía unos 60 000 bloques, y cuando una se estropeaba, las demás rehacían los suyos en unos dos minutos. Los números de las averías también los dieron. El repaso de todos los discos, que llevaba dos semanas, encontraba unas 20 copias malas. Y si se iba la luz de todo el grupo, al volver no se encendían entre 20 y 40 máquinas, y con ellas se perdía algún bloque <F id="16_lib_2011_aosa_v1_hdfs" en="§8.4.1" />.
+
+## Dos funciones
+
+<Desarrolla tema="modelo-map-reduce" />
+
+Ya están los archivos. Ahora hay que leerlos y hacer algo con ellos. En Google cada equipo tenía sus programas para eso, y se parecían mucho. Todos repartían el trabajo, movían datos de unas máquinas a otras y volvían a hacer lo que se había quedado a medias por una avería, y entre todo eso casi no se encontraba la cuenta que hacían <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§1, p. 1" />.
+
+Jeffrey Dean y Sanjay Ghemawat se fijaron en que las cuentas tenían la misma forma. Primero se mira cada registro por separado, y de él se sacan unas parejas de clave y valor. Después se juntan todos los valores que tienen la misma clave, y se hace algo con ellos. Si el programador escribe solo esas dos funciones, lo demás se puede hacer una vez para todos. A eso lo llamaron <Define id="map-reduce">MapReduce</Define>, por dos funciones de Lisp <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§1, p. 1" />.
+
+El ejemplo que ponen es contar cuántas veces sale cada palabra en muchos documentos. La primera función, map, recibe un documento, y por cada palabra que encuentra da la palabra y un 1. La segunda, reduce, recibe una palabra y todos sus unos, y los suma:
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/mapreduce" archivo="mapreduce.py" region="palabras" />
+
+Con otras dos funciones se le da la vuelta a los enlaces de la web. En una página se ve a cuáles enlaza, y a un buscador le interesa lo contrario, qué páginas enlazan a esta:
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/mapreduce" archivo="mapreduce.py" region="enlaces" />
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="enlaces" />
+
+Ninguna de las cuatro funciones sabe que hay más de una máquina. Una parte del programa que preparaba el índice de Google pasó de unas 3800 líneas a unas 700 cuando la escribieron así <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§6.1, p. 11" />.
+
+### Lo que hay en medio
+
+<Desarrolla tema="ejecutar-un-map-reduce" />
+
+La entrada se corta en M partes de entre 16 y 64 MB, y cada una es una tarea map. La salida se divide en R, y cada parte es una tarea reduce. Uno de los programas hace de maestro, y va dando tareas a los que estén libres <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.1, p. 4" />.
+
+El que hace una tarea map no sabe cuántas máquinas más hay, ni qué claves van a encontrar. Lo único que hace falta es que todos manden la misma palabra al mismo reduce, y para eso basta con un hash de la clave dividido entre R. Cada tarea map deja en el disco de su máquina R montones, uno para cada reduce, y le dice al maestro dónde están. Cada reduce recoge el suyo de todas las máquinas, y los ordena por clave para tener juntos los que son iguales. Entonces llama a la función una vez por cada clave distinta <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.1, p. 4" />.
+
+Todo eso cabe en unas líneas si se hace en una sola máquina:
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/mapreduce" archivo="mapreduce.py" region="motor" />
+
+Las tareas son muchas más que las máquinas. Era habitual tener 200 000 tareas map y 5000 reduce para 2000 máquinas. Así, quien va más deprisa hace más, y cuando se apaga una máquina lo suyo se reparte entre muchas. El límite lo pone el maestro, que tiene que apuntar cómo va cada montón. Son mil millones de montones, y gasta un byte en cada uno <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.5, pp. 5-6" />.
+
+### Volver a hacerlo
+
+<Desarrolla tema="tolerar-fallos-en-map-reduce" />
+
+El maestro pregunta cada poco a cada máquina si sigue ahí. Si una no contesta, sus tareas se le dan a otra. Las reduce que ya había terminado valen, porque lo que escribieron está en GFS, pero las map terminadas hay que repetirlas, porque lo que dejaron estaba en el disco de la máquina que no contesta. En una ocasión estaban cambiando algo en la red, y se iban quedando sin conexión 80 máquinas de golpe, durante varios minutos. El maestro volvió a repartir lo que hacían, y el trabajo terminó <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.3, pp. 4-5" />.
+
+Repetir una tarea solo es inofensivo si la segunda vez sale lo mismo.
+
+<Predice id="contar-la-mitad" pregunta="Para ir más deprisa, map cuenta solo la mitad de los documentos, elegidos al azar. En cada uno, «luna» sale 3 veces y «sol» 2. Un reduce lee lo que hizo una map, la máquina se apaga, la tarea se repite, y el otro reduce lee lo de la segunda vez. ¿Qué puede salir?" ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="fallos">
+  <Opcion>Un total más bajo de lo normal, porque se ha perdido una parte</Opcion>
+  <Opcion>Lo mismo que si no se hubiera apagado nada, porque se ha repetido entera</Opcion>
+  <Opcion salida="{'sol': 8, 'luna': 15, 'mar': 5}">Una cuenta que no sale con ningún grupo de documentos</Opcion>
+  <Respuesta>
+  Una cuenta imposible. En la primera prueba hay 8 soles, que son cuatro documentos, y 15 lunas, que son cinco. Cada reduce ha visto un sorteo distinto.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="fallos" />
+
+En la segunda prueba los dos sorteos eligieron el mismo número de documentos, y no se nota nada. Con funciones que siempre hacen lo mismo con la misma entrada, el resultado es el de un programa que lo hubiera hecho todo seguido en una máquina sin averías, y los autores lo prometen solo en ese caso, que era el de casi todas las suyas <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.3, p. 5" />. Se arregla decidiendo si se cuenta un documento con un hash de su nombre, que da lo mismo las dos veces.
+
+También hay que evitar que una tarea a medias deje un archivo a medias. Cada reduce escribe en un archivo temporal, y al acabar le cambia el nombre. Si dos máquinas han hecho la misma, las dos le ponen el nombre definitivo y se queda uno de los dos, entero <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.3, p. 5" />.
+
+Si se apaga el maestro, el trabajo se abandona y hay que lanzarlo otra vez. Es una máquina sola, y no les pareció que valiera la pena <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.3, p. 5" />.
+
+### Llevar el programa a los datos
+
+<Desarrolla tema="localidad-de-los-datos" />
+
+Las máquinas que hacen las cuentas son las mismas que guardan los archivos. El maestro pregunta a GFS dónde está cada trozo, e intenta que cada tarea map la haga una de las tres máquinas que lo tienen en su disco. Si están ocupadas, busca otra que esté en el mismo conmutador <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.4, p. 5" />. Como un programa ocupa muy poco y un trozo son 64 MB, sale mucho más barato mover el programa.
+
+Se ve en una de sus medidas. Buscando un texto en un terabyte llegaron a leer más de 30 GB por segundo, con 1764 máquinas <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.2, p. 8" />. Por el centro de aquella red cabían entre 100 y 200 Gb/s <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.1, p. 8" />, que son 25 GB por segundo como mucho. Casi nada de lo que se leía pasaba por la red.
+
+### El último de la fila
+
+<Desarrolla tema="tareas-de-respaldo" />
+
+Hay averías que no lo parecen. Un disco que empieza a fallar corrige los errores él solo, y cada vez que corrige uno tarda. La máquina sigue contestando que está bien, y lee a 1 MB por segundo en lugar de a 30. Otra vez fue un error en el programa que preparaba las máquinas, que dejaba apagadas las cachés del procesador, y esas iban cien veces más despacio <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§3.6, p. 6" />.
+
+<Predice id="cinco-de-mil-setecientas" pregunta="En un trabajo con 1700 máquinas, cinco van treinta veces más despacio que las demás. Las tareas se dan a quien se queda libre. ¿Cuánto tarda el trabajo, comparado con tenerlas todas bien?" ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="respaldo">
+  <Opcion>Casi lo mismo, porque las lentas hacen menos tareas</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion salida="7659 s">Nueve veces más</Opcion>
+  <Respuesta>
+  Nueve veces más. Cada lenta hace una sola tarea reduce, y esa tarda treinta veces lo normal. Las otras 1695 acaban y se quedan esperando.
+  </Respuesta>
+</Predice>
+
+La solución es de las que parecen demasiado sencillas. Cuando el trabajo está a punto de terminar, el maestro da otra vez las tareas que siguen a medias, a máquinas que ya no tienen nada que hacer. Vale la que acabe antes, y a la otra se la para. Son las <Define id="tarea-de-respaldo">tareas de respaldo</Define>. No hace falta averiguar quién va lento ni por qué:
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/mapreduce" archivo="respaldo.py" region="fase" />
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="respaldo" />
+
+Es una simulación con 15 000 tareas map, de 15 a 25 segundos, y 4000 reduce, de 150 a 250. Empezamos a repetir cuando queda por acabar el 2 % de las tareas de cada fase, y ese número lo hemos puesto nosotros. La última columna es lo que cambia el tiempo total de máquina, y sale menor cuando se deja de esperar a las lentas. Si una máquina va solo el doble de despacio no sirve de nada, porque cuando empieza la copia a la primera le queda poco.
+
+A Google le salía la cuenta. Ordenando un terabyte en unas 1700 máquinas tardaban 891 segundos. Sin tareas de respaldo, a los 960 solo faltaban cinco reduce de 4000, y esas cinco tardaron otros 300. En total fueron 1283 segundos, un 44 % más <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§5.4, p. 10" />. Es la misma idea que mandar una petición a dos servidores para <C id="fiabilidad">quedarse con el que conteste antes</C>.
+
+<Instrumento id="ins-map-reduce-con-rezagados" />
+
+### Lo que se añadió después
+
+<Desarrolla tema="refinamientos-de-map-reduce" />
+
+Contando palabras, cada tarea map da miles de veces la pareja «de» y 1. Todas cruzan la red hacia el mismo reduce, que las suma. Es mejor sumarlas antes de salir. A la función que lo hace se le llama <Define id="combinador">combinador</Define>, y muchas veces es la misma que se usa de reduce <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§4.3, p. 6" />. Con un millón de palabras repartidas como en un idioma, unas pocas muy repetidas y casi todas raras, sale esto:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="cuenta" />
+
+Por la red va la cuarta parte. Fíjate también en la penúltima línea. A dos de los reduce les tocan 242 000 palabras, y a otro 148 000. El hash reparte bien las claves, y las claves no pesan lo mismo.
+
+La función que reparte se puede cambiar. Si las claves son direcciones de la web y se usa el hash del nombre de la máquina en lugar del de la dirección entera, todas las páginas de un sitio acaban en el mismo archivo <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§4.1, p. 6" />. Y dentro de cada archivo las claves salen en orden, así que luego se pueden buscar.
+
+Otro añadido es para los programas con fallos. A veces hay un registro con el que map se cae siempre, y el fallo está en una biblioteca que no se puede arreglar, así que la tarea se repite, se vuelve a caer en el mismo sitio y el trabajo no acaba nunca. Antes de mirar cada registro, el sistema apunta su número. Si el programa se cae, manda un último mensaje al maestro con ese número, y cuando el maestro lo ha visto más de una vez, ordena saltárselo <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§4.6, p. 7" />. Si estás haciendo una estadística con miles de millones de páginas, que falte una da igual.
+
+También se pueden llevar cuentas que suman todas las máquinas, como cuántos documentos estaban en alemán. El maestro procura no contar dos veces lo de una tarea que se ha repetido <F id="16_pap_2004_dean_ghemawat_mapreduce_osdi" en="§4.9, pp. 7-8" />.
+
+## Una tabla casi vacía
+
+<Desarrolla tema="mapa-ordenado-y-disperso" />
+
+Con archivos enormes y programas que se los leen enteros se prepara el índice. No sirve para preguntar cuándo se leyó por última vez una página, o para cambiar solo esa. Para eso hicieron en Google Bigtable, que en 2006 usaban ya más de sesenta productos <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§1, p. 1" />.
+
+Es una tabla, y lo que tiene de rara es que casi todas las casillas están vacías. En la de las páginas web hay una fila por página. Una columna es el contenido, y otra, el idioma. Y hay una columna por cada sitio que la enlaza, con el texto del enlace. Los sitios son millones y a una página normal la enlazan unos pocos, con lo que una tabla con todas esas columnas dibujadas sería absurda, y aquí no cuesta nada porque lo que no está no se guarda <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§2, p. 2" />.
+
+Por dentro es una lista ordenada. A cada casilla con algo dentro se llega con la fila, la columna y una fecha, y las tres juntas forman la clave. Si la página se ha leído tres veces, hay tres entradas que solo se distinguen en la fecha, y la más reciente va delante. Las columnas se agrupan en familias, que se declaran antes de usarlas y son pocas. Dentro de una familia se puede inventar una columna en cualquier momento, y así cada enlace tiene la suya, `anchor:` y el nombre del sitio. Los programas solo pueden cambiar de una vez una fila. Dentro de ella pueden tocar todas las columnas que quieran, y nadie ve el cambio a medias <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§2, pp. 2-3" />.
+
+Como está ordenada, lo que empieza igual queda junto. Eso convierte la clave de la fila en la decisión más importante de la tabla. Con las direcciones tal como se escriben, `maps.google.com` y `google.com` caen cada una por su lado. En la tabla de Google el nombre de la máquina va del revés:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/bigtable" paso="filas" />
+
+Ahora las de un mismo dueño están seguidas, y un programa que quiera todas las de `google.com` lee un tramo. A nadie se le ocurre leer una dirección así, y la tabla no es para que la lea una persona.
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/bigtable" archivo="claves.py" region="clave" />
+
+El artículo no dice cómo se guardan las claves en bytes, y esta manera es nuestra. Vale mientras no haya un byte a cero dentro de los nombres. Para que al comparar los bytes salga delante lo más reciente, a la fecha se le da la vuelta. Se guarda lo que le falta para el número más grande posible:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/bigtable" paso="celdas" />
+
+Buscar algo en la tabla, o juntar varios archivos en uno, es comparar claves muchísimas veces. Si se guarda cada parte por su lado, hay que ir mirándolas de una en una:
+
+<RayosX id="rx-fila-de-bigtable" />
+
+Son dos llamadas a `memcmp`, y entre ellas, unos cuantos saltos. Con la clave entera en bytes se hace con una sola, y a cambio hay que darle la vuelta a la fecha al escribirla. Es la función del final, y lo que cuesta son dos instrucciones.
+
+### Quién tiene cada fila
+
+<Desarrolla tema="tabletas" />
+
+La tabla empieza siendo una pieza. Cuando crece se parte por una fila de en medio, y cada parte es una <Define id="tableta">tableta</Define>, de entre 100 y 200 MB. Cada tableta la atiende un servidor, y cada servidor atiende entre diez y mil <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5, p. 4" />. Por dentro son una tabla en la memoria y unas cuantas <T id="sstable">SSTables</T>, que es como funcionan los <C id="arboles-lsm">árboles LSM</C>.
+
+Los archivos están en GFS, con sus tres copias, así que si el servidor se apaga no se pierde nada, y dar la tableta a otro consiste en decirle qué archivos tiene que abrir y qué parte del registro tiene que repetir <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.3, p. 6" />.
+
+Un cliente que quiere una fila tiene que averiguar qué servidor la tiene. La respuesta está en otra tabla, que también está partida en tabletas. Cada una de sus filas ocupa 1 KB más o menos y dice dónde está una tableta. Encima hay una sola, la raíz, que dice dónde están las de esa tabla y que no se parte nunca. Y dónde está la raíz lo dice un archivo de Chubby, el <C id="raft">servicio de cerrojos</C> de Google.
+
+<Predice id="tres-lecturas" pregunta="Una lectura en Chubby, una en la tableta raíz y otra en una de las de en medio. Si las tabletas de esos dos pisos son de 128 MB y cada fila ocupa 1 KB, ¿cuántas tabletas se pueden encontrar con esas tres lecturas?">
+  <Opcion>Unas 260 000</Opcion>
+  <Opcion>Unos cien millones</Opcion>
+  <Opcion correcta>Diecisiete mil millones</Opcion>
+  <Respuesta>
+  Unos diecisiete mil millones. En 128 MB caben 131 072 filas de 1 KB. La raíz señala a 131 072 tabletas, y cada una de ellas, a otras tantas <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.1, p. 5" />.
+  </Respuesta>
+</Predice>
+
+Se parece a un <C id="motor-de-almacenamiento">árbol B+</C> de tres pisos, con pisos muy anchos. El cliente se guarda lo que va averiguando, y lo normal es que no tenga que preguntar. Si lo que recuerda es viejo, se entera al llegar y ver que la tableta ya no está allí, y con lo que tarda en volver a subir y bajar pueden ser hasta seis viajes <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.1, p. 5" />.
+
+También aquí hay un maestro, que da tabletas a los servidores y las cambia de sitio. Para saber quién está vivo usa cerrojos. Cada servidor, al arrancar, crea un archivo en Chubby y coge su cerrojo, y si lo pierde deja de atender. Cuando el maestro no consigue hablar con un servidor, intenta coger él ese cerrojo, y si lo consigue es que el servidor ya no lo tiene. Entonces borra el archivo, con lo que ese servidor no podrá volver aunque quiera, y reparte sus tabletas <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.2, p. 5" />. Así no hace falta estar seguro de si se ha apagado o es la red. Los clientes casi nunca hablan con el maestro, ni siquiera para buscar una tableta, y por eso tiene muy poco que hacer <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5, p. 4" />.
+
+### Lo que no se lee junto
+
+<Desarrolla tema="grupos-de-localidad" />
+
+Un programa quiere contar cuántas páginas hay en cada idioma. El idioma son dos letras y la página, miles de bytes, y si van en el mismo archivo hay que pasar por todo. Quien diseña la tabla puede decir qué familias se leen juntas. Cada <Define id="grupo-de-localidad">grupo de localidad</Define> va en sus propias SSTables <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§6, p. 6" />. Con dos mil páginas inventadas de unos 7 KB:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/bigtable" paso="grupos" />
+
+Se lee unas 115 veces menos. Un grupo pequeño que se use mucho se puede tener además entero en la memoria, y es lo que hacen con la columna que dice dónde está cada tableta <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§6, p. 7" />.
+
+Tener junto lo parecido sirve también para que ocupe menos. Las páginas de un sitio comparten la cabecera, el menú y el pie. Un compresor encuentra lo repetido si está cerca, y el orden de las filas decide lo que está cerca:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/bigtable" paso="comprime" />
+
+Las páginas y el programa que las comprime son los mismos en las dos líneas. En la primera están ordenadas por la dirección del revés, y en la segunda, barajadas. En Google, con páginas de verdad y un compresor que busca repeticiones más lejos, quedaban en la décima parte, cuando lo corriente con HTML es la tercera o la cuarta <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§6, p. 7" />. Se comprime cada bloque de 64 KB por su lado. Algo se pierde, y a cambio se puede leer uno sin descomprimir los demás.
+
+### Lo que les enseñó
+
+<Desarrolla tema="lecciones-de-bigtable" />
+
+El artículo acaba con lo que habían aprendido. Lo primero es que las averías de verdad no se parecen a las de los libros, en los que una máquina funciona o está apagada. Vieron memorias que cambiaban datos, relojes muy desajustados, máquinas colgadas que ni contestaban ni se morían, y redes cortadas en un solo sentido, en las que A oía a B y B no oía a A. Vieron fallos en los otros sistemas que usaban, como Chubby. Lo fueron arreglando a base de dar por hechas menos cosas. Una de las primeras que dejaron de creerse fue que por la red llega lo mismo que se manda, y le pusieron una suma a cada mensaje <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§9, pp. 11-12" />.
+
+Lo segundo es esperar. Pensaban ofrecer transacciones que cambiaran varias filas, y lo dejaron para más adelante porque nadie las necesitaba todavía. Cuando hubo muchos programas usándolo miraron qué hacían, y a casi todos les bastaba con cambiar una fila de una vez. Los que pedían más querían sobre todo tener índices por otra columna <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§9, p. 12" />. Las transacciones entre máquinas llegaron después, en otro sistema, <C id="transacciones-distribuidas">Spanner</C>.
+
+Lo que más valoraban al final era que las cosas fueran sencillas. La primera manera de saber qué servidores seguían vivos era un arrendamiento normal, y se quedaban sin servicio en cuanto la red iba mal. La fueron mejorando hasta que funcionó bien y se volvió demasiado complicada. Como dependía de detalles de Chubby que casi no usaba nadie más, se les iba el tiempo persiguiendo casos rarísimos en los dos programas, y al final la tiraron e hicieron la de los cerrojos, que solo usa lo que usa todo el mundo <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§9, p. 12" />.
+
+## Una pregunta sobre todo lo que ha pasado
+
+<Desarrolla tema="consultas-analiticas-repartidas" />
+
+¿Cuánto se ha vendido de cada categoría en los últimos dos años? Se puede contestar con un MapReduce, y también hay bases de datos hechas a propósito, en las que se escribe la pregunta en SQL y ellas deciden cómo repartirla. Los datos se sacan cada cierto tiempo de las bases de datos de las tiendas y se cargan en esa <F id="16_gui_2024_cmu_15445_24_distributedolap" en="§1, p. 1" />.
+
+Suelen estar ordenados en un <Define id="esquema-en-estrella">esquema en estrella</Define>. En el centro hay una tabla con una fila por cada cosa que ha pasado, en este caso una venta, y es enorme. Lleva unos cuantos números, el producto, el cliente, la tienda y el día. Alrededor hay una tabla para cada uno, con todo lo que se sabe de ese producto o de ese cliente, y son mucho más pequeñas. En la de productos pone de cada uno su categoría, y la misma categoría está repetida muchas veces. Si se saca a una tabla aparte para no repetirla, queda un esquema en copo de nieve, que ocupa menos y obliga a dar un salto más en cada pregunta <F id="16_gui_2024_cmu_15445_24_distributedolap" en="§1, p. 1" />.
+
+Hay que elegir si se mandan los datos a donde está la pregunta o la pregunta a donde están los datos. Lo segundo ya lo hemos visto, y suele ser lo barato, porque cada máquina suma lo suyo y manda unos pocos números <F id="16_gui_2024_cmu_15445_24_distributedolap" en="§2, p. 2" />. El problema son las uniones. Para saber la categoría de una venta hacen falta su fila y la del producto, y tienen que estar en la misma máquina.
+
+Con cuatro máquinas, 200 000 ventas, 500 productos y 40 000 clientes, esto es lo que viaja:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/uniones" paso="uniones" />
+
+En los dos primeros casos no viaja nada, porque alguien lo pensó antes. O cada máquina tiene una copia de los productos, o las dos tablas están partidas por el producto y cada venta está con el suyo. En el tercero las ventas están partidas de otra manera y la tabla de productos es pequeña, así que se manda entera a todas las máquinas. Se llama <Define id="union-por-difusion">unión por difusión</Define>. El peor caso es el de las ventas por provincia, en el que las dos están partidas por algo que no sirve y ninguna es pequeña. Entonces se redistribuyen las dos por la columna que las une, y cruza la red casi todo <F id="16_gui_2024_cmu_15445_24_distributedolap" en="§4, p. 4" />.
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/uniones" archivo="uniones.py" region="mueve" />
+
+Aquí difundir los clientes todavía sale mejor que redistribuir, porque son cuatro máquinas. Con más dejaría de compensar.
+
+Redistribuir por una clave, para que todo lo que tiene la misma acabe en la misma máquina, es lo que hay entre map y reduce. En las dos cosas es la parte cara.
+
+La línea que dice «MAL» es la que da miedo. Si cada máquina une lo que tiene sin mover nada, no sale ningún error. Salen menos ventas de las que hubo.
+
+En lo que más se diferencian es en las averías. MapReduce guarda en disco lo que hace cada tarea, y puede repetir solo lo que falta. Casi todas estas bases de datos suponen que no se va a apagar nada mientras dure la pregunta, y si se apaga una máquina empiezan de nuevo. Con una de unos segundos da igual, y hay algunas que duran días <F id="16_gui_2024_cmu_15445_24_distributedolap" en="§2, p. 2" />.
+
+## A la hora en punto
+
+<Desarrolla tema="tuberias-periodicas" />
+
+Un trabajo así no se hace una vez. Se lanza cada noche, o cada hora, y lo que saca uno es lo que lee el siguiente. Los que se encargan de que los servicios de Google no se caigan dedican un capítulo de su libro a esto. Recién puestos funcionan bien, y según van creciendo los datos empiezan a romperse <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Challenges with the Periodic Pipeline Pattern»" />.
+
+Una manera de romperse es que el trabajo esté mal repartido. Si se parte por cliente, y un cliente tiene la mitad de los datos, se tarda lo que tarde ese. Las tareas de respaldo no arreglan nada, porque la máquina va bien y lo que pasa es que la tarea es enorme, y otra máquina tardaría lo mismo. Y si alguien lo ve atascado y lo reinicia, se pierde lo que llevaba y empieza de cero <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Trouble Caused By Uneven Work Distribution»" />.
+
+Otra es que todos empiecen a la vez. A la hora en punto arrancan miles de programas, y todos piden lo mismo a los mismos servidores. Es una forma del <T id="efecto-manada">efecto manada</T>. Lo empeora la reacción más natural, que es poner más máquinas cuando no acaba a tiempo <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«“Thundering Herd” Problems»" />.
+
+La tercera es más difícil de ver. Aquí hay tres trabajos que no tienen nada que ver entre sí. Uno se lanza cada 60 minutos, otro cada 45 y otro cada 100, y cada uno pide a un mismo servicio unas 400 cosas por segundo durante un rato:
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/tuberias" paso="moire" />
+
+Cada quince horas coinciden los tres, y durante diez minutos el servicio recibe más de cinco veces lo normal. Un día es a las tres de la tarde, y al siguiente, a las seis de la mañana. Quien busque la causa en la lista de tareas programadas no va a encontrar ninguna que se lance cada quince horas. En el libro lo llaman patrón de moiré, como las ondas que salen al poner una rejilla fina encima de otra <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Moiré Load Pattern»" />.
+
+Tampoco se arregla todo lanzándolos más a menudo. Estos trabajos van en las máquinas que sobran, y a veces esperan un buen rato a que haya sitio. En el ejemplo del libro, uno que tarda 20 minutos no se puede lanzar mucho más a menudo que cada 40, porque podría empezar el siguiente sin que hubiera acabado el anterior <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Drawbacks of Periodic Pipelines in Distributed Environments»" />.
+
+Google hizo para esto en 2003 un sistema que está siempre en marcha y se llama Workflow <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Introduction to Google Workflow»" />. Un maestro tiene en la memoria la lista de encargos, y la apunta en un diario. Los trabajadores le piden uno, lo hacen y lo entregan, y lo que sale de una etapa son encargos para la siguiente. Los trabajadores no recuerdan nada, y se puede apagar cualquiera <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Workflow as Model-View-Controller Pattern»" />. Entonces vuelve la pregunta de qué pasa si uno al que se daba por apagado seguía trabajando.
+
+<Predice id="dos-con-el-mismo-encargo" pregunta="A Ana se le da un encargo. No contesta, se la da por perdida y se le da a Bea. Bea lo termina y lo entrega. Ana seguía viva, entrega después, y el maestro no se lo admite. ¿Está bien el resultado?" ejemplo="gfs-mapreduce-y-bigtable/tuberias" paso="encargos">
+  <Opcion>Sí, porque solo vale la entrega de Bea</Opcion>
+  <Opcion salida="lo que hay en el archivo que vale: a medias, de ana">Depende de cómo se llame el archivo que escriben</Opcion>
+  <Opcion>No, hay que hacer el encargo una tercera vez</Opcion>
+  <Respuesta>
+  Depende del nombre. Si las dos escriben en `salida-7`, el maestro ha rechazado la entrega de Ana, y para entonces ella ya ha escrito encima de lo de Bea.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/tuberias" paso="encargos" />
+
+Hacen falta las dos cosas. Un encargo se da con un arrendamiento, y solo se puede entregar si sigue valiendo. Y cada trabajador escribe en un archivo con un nombre que no usa nadie más:
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/tuberias" archivo="encargos.py" region="maestro" />
+
+Workflow comprueba dos cosas más. Que la configuración con la que se ha hecho el trabajo sigue siendo la de ahora, y que el maestro con el que se habla es el que era y no otro que tenga su misma dirección <F id="16_lib_2016_google_sre_25_data_processing_pipelines" en="«Workflow Correctness Guarantees»" />.
+
+### Sin esperar a la noche
+
+<Desarrolla tema="del-lote-al-flujo" />
+
+Si un trabajo se lanza cada hora, lo que acaba de pasar puede tardar más de una hora en verse. En LinkedIn tenían los clics y las visitas, y los querían para dos cosas. Unos programas los cargaban en Hadoop para analizarlos con calma, y otros los necesitaban a los pocos segundos <F id="16_pap_2011_kreps_narkhede_rao_kafka_distributed_log" en="§1, p. 1" />. En vez de tener dos caminos pusieron uno, <C id="colas-y-contrapresion">Kafka</C>, y cada uno lee a su ritmo.
+
+Casi todo lo que tiene dentro lo hemos visto ya. Un tema se divide en particiones, y cada partición es un archivo al que solo se añade por el final, partido en trozos. Dentro de un grupo, cada partición la lee uno solo, así que no hay que ponerse de acuerdo en cada mensaje. Un mensaje puede llegar dos veces si quien lee se cae antes de apuntar por dónde iba, y si eso hace daño, los repetidos los quita quien los recibe, con un número que lleve cada uno <F id="16_pap_2011_kreps_narkhede_rao_kafka_distributed_log" en="§3.3, p. 4" />.
+
+Lo que cambia es que no hay un final. Un trabajo por lotes sabe cuándo ha leído toda la entrada, y entonces contesta. Cuando los datos no paran de llegar, la cuenta de las palabras de hoy no está terminada nunca, y hay que decidir cada cuánto se enseña y qué se hace con lo que llega tarde. A cambio, si el programa tenía un error es fácil repetir. Los mensajes se guardan una semana, y se vuelve a leer desde donde haga falta <F id="16_pap_2011_kreps_narkhede_rao_kafka_distributed_log" en="§3.1, p. 3" />. Los trabajos por lotes tampoco desaparecieron. En LinkedIn, el MapReduce que cargaba Hadoop leía directamente de Kafka <F id="16_pap_2011_kreps_narkhede_rao_kafka_distributed_log" en="§4, p. 5" />.
+
+Los tres artículos dan por hecho que las cosas son grandes. Un archivo de 64 MB cuesta un apunte en la memoria del maestro, y uno de 64 KB, lo mismo. Una foto ocupa eso, y una red social tiene miles de millones. Esos apuntes son <C id="almacenes-de-hiperescala">lo que no cabe</C>.
+
+## Ejercicios
+
+<Ejercicio id="un-petabyte-en-la-memoria" titulo="Un petabyte en la memoria" tipo="lapiz">
+
+Un maestro como el de GFS gasta 64 bytes por cada trozo y otros 64 por cada archivo. Tienes un petabyte de datos, mil billones de bytes, sin contar las copias.
+
+1. ¿Cuánta memoria hace falta si son archivos de 6,4 GB, con trozos de 64 MB?
+2. ¿Y si son archivos de 100 KB?
+3. Alguien propone trozos de 1 MB para los archivos grandes, porque así un archivo muy leído se reparte entre más máquinas. ¿Qué cambia?
+
+<Pista>
+
+Un archivo de 100 KB tiene un trozo, aunque ocupe muy poco de él.
+
+</Pista>
+
+<Solucion>
+
+1. Mil billones entre 64 millones son 15 625 000 trozos, que a 64 bytes son 1 GB justo. Los archivos son 156 250, y suman 10 MB más. Cabe en un portátil.
+
+2. Son diez mil millones de archivos, cada uno con su trozo. A 128 bytes cada pareja son 1280 GB. Los datos son los mismos, y la memoria se ha multiplicado por más de mil.
+
+3. Los trozos son 64 veces más, y pasan de 1 GB a 64. Además, un programa que lea un archivo entero tiene que averiguar dónde están 6400 trozos en lugar de 100, y abrir muchas más conexiones. Para un archivo muy leído es mejor lo que hicieron ellos, pedir más copias de ese.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="depende-del-orden" titulo="¿Depende del orden?" tipo="codigo">
+
+Con el MapReduce del capítulo, escribe una prueba que diga si un trabajo da siempre lo mismo. Tiene que barajar los documentos y cambiar M y R en cada vuelta.
+
+Pásala por la cuenta de palabras, con combinador y sin él. Después calcula el largo medio de las palabras que empiezan por cada letra, usando la misma función de reduce y de combinador. ¿Qué pasa, y cómo se arregla?
+
+<Pista>
+
+La media de 1, 2 y 9 es 4. Haz primero la media de 1 y 2.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="gfs-mapreduce-y-bigtable/mapreduce" archivo="orden.py" region="prueba" />
+
+<Salida ejemplo="gfs-mapreduce-y-bigtable/mapreduce" paso="orden" />
+
+Una suma se puede hacer por partes y en cualquier orden. Una media de medias da el mismo peso a una tarea con dos palabras que a otra con mil, y según cómo se repartan los documentos sale una cosa u otra. Sin combinador no pasa nada.
+
+Se arregla mandando otra cosa. Map da el largo y un 1, el combinador suma los dos por separado, y solo reduce divide. Entonces ya no son la misma función.
+
+La prueba comprueba además que ninguna clave salga en dos partes. Si pones un hash que cambie de una máquina a otra, como el que trae Python para los textos, eso es lo que falla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elige-la-fila" titulo="Elige la fila" tipo="diseno">
+
+Vas a guardar en una tabla como la de Bigtable las visitas a miles de sitios web. De cada una se apunta el sitio, la hora, la página y de dónde venía. Casi siempre se pregunta por las visitas de un sitio en una semana.
+
+Un compañero propone que la clave de la fila sea la hora, porque así quedan en orden. ¿Qué pasa cuando haya diez mil visitas por segundo? Propón una clave mejor, y di qué pregunta se vuelve cara con la tuya.
+
+<Pista>
+
+¿En qué tableta cae una visita que acaba de llegar?
+
+</Pista>
+
+<Solucion>
+
+Con la hora, todas las visitas nuevas van al final de la tabla, que es una sola tableta en un solo servidor. Las demás máquinas no hacen nada. Además, para ver una semana de un sitio hay que leer la de todos.
+
+Es mejor empezar por el sitio, con el nombre del revés, y seguir con la hora, `com.ejemplo.www/2006-11-06T10:15`. Las escrituras se reparten entre muchas tabletas, y la semana de un sitio es un tramo seguido. En Google Analytics hacían algo así, con una fila por cada sesión, que empezaba por el nombre del sitio y seguía por la hora a la que se abrió <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§8.1, p. 10" />.
+
+La que se vuelve cara es la contraria, qué ha pasado en todos los sitios en los últimos cinco minutos, porque hay que mirar en todas las tabletas. Si se pregunta a menudo se puede guardar otra tabla con el resumen por horas, y que la vaya llenando un MapReduce. Y si un solo sitio recibe la mitad de las visitas, su final vuelve a ser una tableta que se lleva la mitad.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mandar-una-o-mover-las-dos" titulo="Mandar una o mover las dos" tipo="lapiz">
+
+En el capítulo, difundir los 40 000 clientes a cuatro máquinas movía 120 000 filas, y redistribuir las dos tablas, unas 180 000. Las ventas son 200 000.
+
+1. Escribe lo que cuesta cada manera con n máquinas.
+2. ¿Con cuántas máquinas empieza a ser mejor redistribuir?
+3. Con las ventas de diez años, 2 000 000, ¿cambia la respuesta?
+
+<Pista>
+
+Al redistribuir, de cada n filas hay una que ya está donde tiene que estar.
+
+</Pista>
+
+<Solucion>
+
+1. Al difundir se mandan los clientes a las otras n − 1 máquinas, y eso son 40 000 por n − 1. Al redistribuir se mueven todas las filas menos las que ya están en su sitio, 240 000 por n − 1 y entre n.
+
+2. Son iguales cuando 40 000 es 240 000 entre n, es decir, con seis. Con cinco o menos es mejor difundir, y con siete o más, redistribuir.
+
+3. Ahora son 2 040 000 filas, y se igualan con 51 máquinas. Cuanto más grande es la tabla que no se quiere mover, más compensa repetir la otra. Lo que decide es cuántas veces cabe la pequeña en la suma de las dos, comparado con el número de máquinas.
+
+</Solucion>
+
+</Ejercicio>

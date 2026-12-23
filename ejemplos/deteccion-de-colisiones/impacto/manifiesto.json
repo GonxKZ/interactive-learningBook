@@ -1,0 +1,21 @@
+{
+  "id": "deteccion-de-colisiones/impacto",
+  "titulo": "El momento en que un palo toca el suelo",
+  "archivos": [
+    "impacto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Avanzando con cuidado y partiendo por la mitad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror impacto.cpp -o impacto && ./impacto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "401"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

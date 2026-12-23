@@ -1,0 +1,44 @@
+{
+  "id": "c-frente-a-cpp/una-letra",
+  "titulo": "Cuánto mide una letra entre comillas simples",
+  "archivos": [
+    "letra.c",
+    "escribir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Como C",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra letra.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ letra.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "escribir",
+      "titulo": "Dos funciones con el mismo nombre",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra escribir.cpp -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la letra x\nel número 120"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

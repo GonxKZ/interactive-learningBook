@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Trozo } from '#dominio/anatomia/trocear.ts';
 import type { LineaColoreada } from '../evidencia/codigo/colorear.ts';
-import { listadoHtml } from './listado.ts';
+import { cortesDe, listadoHtml, PALABRA_LARGA } from './listado.ts';
 
 /** `int a;` y, en la línea de abajo, `a < 1`. */
 const LINEAS: readonly LineaColoreada[] = [
@@ -116,6 +116,16 @@ describe('listadoHtml', () => {
       'valor_de_la_izquierda&lt;&lt;=desplazamiento&lt;=que_cabe',
     );
     expect(partida('/usr/lib/crti.o -> f(1)')).toBe('/usr/lib/crti.o ·-&gt; ·f(1)');
+  });
+
+  it('una palabra que cabe justa se parte también si la línea empieza muy adentro', () => {
+    const palabra = '!record.compare_exchange_weak(visto,';
+    const cortes = (sangria: string): readonly number[] =>
+      [...cortesDe(`a\n${sangria}${palabra}`)].filter((corte) => corte > sangria.length + 2);
+    expect(palabra).toHaveLength(PALABRA_LARGA);
+    expect(cortes('    ')).toEqual([]);
+    expect(cortes('       ')).toEqual([9 + palabra.indexOf('visto')]);
+    expect(cortes('\t\t')).toEqual([4 + palabra.indexOf('visto')]);
   });
 
   it('no parte una línea por la sangría, y cuenta un tabulador como cuatro', () => {

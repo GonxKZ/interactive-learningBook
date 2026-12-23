@@ -1,0 +1,30 @@
+{
+  "id": "operadores/izquierda",
+  "titulo": "Sumar uno por cada lado",
+  "archivos": [
+    "miembro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "derecho",
+      "titulo": "A la derecha",
+      "orden": "g++ -std=c++23 -Wall -Wextra miembro.cpp -o miembro && ./miembro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3/2"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "A la izquierda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DAL_REVES -c miembro.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator+’"
+      }
+    }
+  ],
+  "determinista": true
+}

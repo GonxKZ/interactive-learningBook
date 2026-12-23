@@ -449,7 +449,7 @@ const c05 = planificar({
   id: 'registros-de-gpu',
   titulo: 'Registros y memorias pequeñas',
   pregunta:
-    '¿Por qué mi kernel va ocho veces más lento cuando le dejo usar menos registros para que quepan más hilos?',
+    '¿Por qué mi kernel va doce veces más lento cuando le dejo usar menos registros para que quepan más hilos?',
   promesa:
     'Sabrás cuántos registros usa tu kernel y qué pasa si se le acaban, dónde vive de verdad cada variable que declaras y cuándo te ayudan la memoria de constantes, la ruta de solo lectura y las texturas.',
   bloques: ['Q'],
@@ -477,7 +477,7 @@ const c05 = planificar({
     {
       id: 'derrames-en-la-gpu',
       compromiso:
-        'Qué ocurre cuando no hay registros suficientes: el compilador escribe y lee valores en la memoria local, y en el ejemplo medido el kernel tarda ocho veces más con el triple de ocupación.',
+        'Qué ocurre cuando no hay registros suficientes: el compilador escribe y lee valores en la memoria local, y en el ejemplo medido el kernel tarda doce veces más con el doble de ocupación.',
     },
     {
       id: 'memoria-local',
@@ -492,7 +492,7 @@ const c05 = planificar({
     {
       id: 'memoria-de-constantes',
       compromiso:
-        'Cómo funciona la memoria de constantes: 64 KB de solo lectura con caché que reparte un valor a todo el warp en una lectura y atiende de una en una las direcciones distintas (6,3 veces más lento con 32 direcciones, medido).',
+        'Cómo funciona la memoria de constantes: 64 KB de solo lectura con caché que reparte un valor a todo el warp en una lectura y atiende de una en una las direcciones distintas (25 veces más lento con 32 direcciones, medido).',
     },
     {
       id: 'parametros-en-el-banco-de-constantes',
@@ -525,7 +525,6 @@ const c05 = planificar({
   ],
   laminas: ['lam-donde-vive-cada-variable', 'lam-memorias-pequenas-del-sm'],
   instrumentos: ['ins-registros-y-ocupacion'],
-  rayosx: ['rx-derrame-en-sass'],
   terminos: [
     'presion-de-registros',
     'ocupacion',

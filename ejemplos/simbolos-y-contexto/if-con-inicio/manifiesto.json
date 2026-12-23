@@ -1,0 +1,32 @@
+{
+  "id": "simbolos-y-contexto/if-con-inicio",
+  "titulo": "Un if con dos partes",
+  "determinista": true,
+  "archivos": [
+    "inicio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra inicio.cpp -o inicio && ./inicio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuesta 120"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra inicio.cpp -o inicio && ./inicio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuesta 120"
+        }
+      }
+    }
+  ]
+}

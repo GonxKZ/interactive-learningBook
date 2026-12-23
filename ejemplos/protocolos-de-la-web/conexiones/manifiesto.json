@@ -1,0 +1,58 @@
+{
+  "id": "protocolos-de-la-web/conexiones",
+  "titulo": "Cuántas conexiones hacen falta y quién espera a quién",
+  "archivos": [
+    "contar.py",
+    "cuenta.py",
+    "tuberia.py",
+    "seis.py",
+    "chrome.txt"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Tres peticiones de curl",
+      "orden": "python3 contar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "conexión 1: /uno, /dos, /tres"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Una página y sus estilos",
+      "orden": "python3 cuenta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "172 ms"
+        }
+      }
+    },
+    {
+      "id": "tuberia",
+      "titulo": "Tres peticiones en un envío",
+      "orden": "python3 tuberia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llega /lenta"
+        }
+      }
+    },
+    {
+      "id": "seis",
+      "titulo": "Ocho peticiones de Chrome",
+      "orden": "python3 seis.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "236 y 241"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/dos-bibliotecas",
+  "huella": "c66fc950185979e1672e72d079b3dd3eff9ee2bf1ac61a1b94d28edfcfdca901",
+  "huellas": {
+    "manifiesto": "e711f11aa2270c17c4c94998df37c597e380e24fec38065ce20d15e2074e88d4",
+    "archivos": [
+      {
+        "nombre": "juego.cpp",
+        "huella": "19fc27b488b522399823a683ba4195e03c6924c4c900b169fa95419052e55a5c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:40:28.054Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra juego.cpp -o juego && ./juego",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suena tambor.wav\nse lee nivel-1.txt\nse lee nivel-2.txt\n4000 4000\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra juego.cpp -o juego && ./juego",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suena tambor.wav\nse lee nivel-1.txt\nse lee nivel-2.txt\n4000 4000\n",
+      "errores": ""
+    }
+  ]
+}

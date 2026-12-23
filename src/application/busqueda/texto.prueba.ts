@@ -56,6 +56,8 @@ describe('palabras de un texto', () => {
     ]);
     expect(palabrasDe('XMLHttpRequest')[0]?.partes).toEqual(['xml', 'http', 'request']);
     expect(palabrasDe('AArch64')[0]?.partes).toEqual(['a', 'arch64']);
+    // Cada trozo se lee como una palabra suelta: a «ColourSpace» se llega también con «color space».
+    expect(palabrasDe('ColourSpace')[0]).toMatchObject({ forma: 'colourspace', partes: ['color', 'space'] });
   });
 
   it.each([

@@ -1,0 +1,8 @@
+breakpoint set --file sigue.c --line 6
+run
+watchpoint set expression -s 4 -- &sigo->x
+watchpoint modify -c 'mundo[2].x > 30'
+continue
+thread backtrace
+frame variable cual
+expression mundo[cual].id

@@ -42,21 +42,23 @@
     padding: var(--renglon) 0 0;
     text-align: start;
     list-style: none;
+    break-inside: avoid;
   }
   .his-epocas li {
     margin: 0;
     border-block-start: var(--trazo) solid;
   }
   .his-epocas a {
-    display: block;
-    padding-block: 0.4em;
-    font-size: 0.94em;
+    display: grid;
+    grid-template-columns: 5.4rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.35em;
+    font-size: 0.9em;
     line-height: 1.3;
     text-decoration: none;
   }
   .his-epocas b {
-    display: block;
-    font: 600 0.8em / 1.4 var(--letra-interfaz);
+    font: 600 0.84em / 1.3 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
   }
   .his-epoca {

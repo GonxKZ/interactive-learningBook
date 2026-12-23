@@ -8,7 +8,7 @@ export default definirTermino({
   necesidad:
     'Un `Particula*` lleva a una partícula y no dice si hay que liberarla, quién lo hace ni si todavía existe. Todo eso está en un comentario, o en la cabeza de alguien.',
   definicion:
-    'Objeto que se usa como un puntero, con `*` y con `->`, y que además se ocupa de lo que hay al otro lado. En C++ los de la biblioteca son `std::unique_ptr`, `std::shared_ptr` y `std::weak_ptr`.',
+    'Objeto que se usa como un puntero, con `*` y con `->`, y que además se ocupa de lo que hay al otro lado. En C++ son `std::unique_ptr` y `std::shared_ptr`. Con ellos va `std::weak_ptr`, que no tiene `*` ni `->` y solo sirve para preguntar.',
   frontera:
     'Es un objeto corriente con un destructor, sin nada especial del lenguaje. No protege de todo. Un puntero crudo sacado con `get()` cuelga igual que cualquier otro.',
   falsosAmigos: [

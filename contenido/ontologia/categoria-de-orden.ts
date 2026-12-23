@@ -17,7 +17,7 @@ export default definirTermino({
   definicion:
     'El tipo de lo que devuelve `<=>`. `strong_ordering` si lo que sale igual es intercambiable, `weak_ordering` si puede haber cosas equivalentes que se distinguen, y `partial_ordering` si además puede haber parejas sin orden.',
   frontera:
-    'No es un número. Se compara con un 0 escrito tal cual, `(a <=> b) < 0`, y con nada más. La categoría la promete quien escribe el operador, y el compilador no puede comprobar que sea verdad.',
+    'No es un número. El único número con el que se compara es un 0 escrito tal cual, `(a <=> b) < 0`. También se puede preguntar por una respuesta concreta, `== std::partial_ordering::unordered`. La categoría la promete quien escribe el operador, y el compilador no puede comprobar que sea verdad.',
   falsosAmigos: [
     {
       palabra: 'strcmp',

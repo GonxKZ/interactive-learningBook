@@ -16,7 +16,7 @@ export default definirTermino({
   definicion:
     'Escribir una función con nombre de operador, como `operator+`, para decir qué hace ese signo con un tipo propio. La expresión `a + b` se convierte en una llamada a ella.',
   frontera:
-    'Solo se le da significado al signo. Cuántos operandos tiene, con qué se agrupa y en qué orden siguen siendo los de siempre, y al menos uno de los operandos tiene que ser de un tipo tuyo.',
+    'Solo se le da significado al signo. Cuántos operandos tiene, con qué se agrupa y en qué orden siguen siendo los de siempre, y al menos uno de los operandos tiene que ser de una clase o de una enumeración.',
   falsosAmigos: [
     {
       palabra: 'sobrecarga',

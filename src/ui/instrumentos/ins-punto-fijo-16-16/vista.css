@@ -1,0 +1,115 @@
+@layer componentes {
+  .fijo {
+    --rotulo: clamp(11px, 3.6cqi, var(--cuerpo-rotulo));
+    /* Seis filas de bits que se tocan con el dedo, y un renglón de letra encima de cada una. */
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 9.5rem) / 6), 32px);
+    display: grid;
+    gap: 5px;
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fijo p {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6em;
+    margin: 0;
+    padding: 0;
+  }
+
+  .fijo p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .fijo p > b {
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+
+  .fijo-fila {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: var(--renglon);
+  }
+
+  .fijo-casilla {
+    display: grid;
+    place-content: center;
+    border: var(--trazo) solid var(--linea-firme);
+    margin-inline-end: -1px;
+    outline-offset: -2px;
+    background: var(--papel-elevado);
+    font-family: var(--letra-codigo);
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
+
+  .fijo-casilla[data-entera] {
+    background: var(--acento-suave);
+  }
+
+  .fijo-casilla[data-vacia] {
+    background: transparent;
+    border-style: dashed;
+  }
+
+  /* La coma. */
+  .fijo-casilla[data-coma] {
+    border-inline-end: 4px solid var(--acento);
+  }
+
+  .fijo-no-hay {
+    block-size: var(--renglon);
+    background: repeating-linear-gradient(135deg, transparent 0 7px, var(--linea) 7px 8px);
+  }
+
+  .fijo-numero[data-cual='resultado'] {
+    padding-block-start: 4px;
+    border-block-start: 2px solid var(--tinta);
+  }
+
+  /* Lo que se cae queda a la derecha, debajo de donde estaba. */
+  .fijo-caidos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    min-block-size: var(--renglon);
+  }
+
+  .fijo-caidos > p {
+    display: block;
+  }
+
+  .fijo-caidos > .fijo-fila {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .fijo-caidos .fijo-casilla {
+    border-style: dotted;
+    background: transparent;
+    color: var(--tinta-secundaria);
+  }
+
+  .fijo-cuentas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e2);
+  }
+
+  .fijo-cuentas > p {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    min-block-size: 24px;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .fijo-cuentas > p > b {
+    text-align: start;
+  }
+
+  .fijo[data-medio='papel'] {
+    --renglon: 18px;
+  }
+}

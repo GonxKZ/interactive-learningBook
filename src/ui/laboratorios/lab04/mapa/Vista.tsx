@@ -526,4 +526,4 @@ function Vista(props: Props) {
   );
 }
 
-export default registrarVista(mesaDeMapa, { Vista, viajes: viajesDe });
+export default registrarVista(mesaDeMapa, { Vista, altoFijo: true, viajes: viajesDe });

@@ -118,7 +118,7 @@ Si la explicación es buena, una vuelta muy corta tendría que encontrar sus dat
 
 <Salida ejemplo="jerarquia-de-caches/tres-escalones" paso="ejecutar" />
 
-Con la primera separación caben en la L1. Con la segunda, solo en la L2, y contesta en 17 ciclos, tres más que en la curva. AMD ya avisaba de que los 14 son un mínimo. Con la tercera hay que ir a la L3 en todos los pasos, y tarda 45. La L3 es de todos, y lo que tarda depende de lo que le estén pidiendo los demás. En otra prueba han sido 64. Una vuelta dura medio microsegundo, y en ese tiempo a los demás casi nunca les da tiempo a echar algo.
+Con la primera separación caben en la L1. Con la segunda, solo en la L2, y contesta en 17 ciclos, tres más que en la curva. AMD ya avisaba de que los 14 son un mínimo. Con la tercera hay que ir a la L3 en todos los pasos, y tarda 45. La L3 es de todos, y lo que tarda depende de lo que le estén pidiendo los demás. En otras pruebas hemos visto desde 39 hasta 64. Una vuelta dura medio microsegundo, y en ese tiempo a los demás casi nunca les da tiempo a echar algo.
 
   </Respuesta>
 </Predice>
@@ -240,9 +240,9 @@ Como toda caché, tiene un tamaño. En el Zen 4, la de datos de primer nivel gua
 
 Con páginas de 4 KiB, las 72 primeras cubren 288 KiB, y las 3072, 12 MiB. Puede ser algo más, porque cuatro páginas seguidas que hayan caído también seguidas en la memoria caben en una sola entrada. A eso se le llama <T id="alcance-de-la-tlb" adelanto="cuánta memoria cubren juntas todas las traducciones que caben en la TLB">alcance de la TLB</T>. Linux puede dar también páginas de 2 MiB, y con ellas 72 traducciones cubren 144 MiB.
 
-Quien mida la memoria con páginas de 4 KiB está midiendo dos cosas a la vez, el viaje a por el dato y parte del viaje a por su traducción. A nuestra curva le pasa a partir de los 12 MiB. Es otra de las maneras en las que un programa de estos puede engañarte.
+Quien mida la memoria con páginas de 4 KiB está midiendo dos cosas a la vez, el viaje a por el dato y parte del viaje a por su traducción. A nuestra curva le pasa desde los 288 KiB, en cuanto las 72 traducciones no la cubren entera, y desde los 12 MiB le pasa más, porque hay que leer la tabla. Es otra de las maneras en las que un programa de estos puede engañarte.
 
-Las páginas de 2 MiB hacían falta en el experimento de los dieciséis datos. Los bits que eligen el conjunto de la L2 llegan hasta el 16, y Linux solo respeta los doce de abajo cuando coloca una página de 4 KiB, mientras que con las de 2 MiB respeta veintiuno. Por lo mismo, la curva empieza a subir en 512 KiB, antes de que se llene la L2. Las páginas pequeñas caen en cualquier sitio, y unos conjuntos reciben más líneas de las que les caben mientras a otros les sobra sitio.
+Las páginas de 2 MiB hacían falta en el experimento de los dieciséis datos. Los bits que eligen el conjunto de la L2 llegan hasta el 16, y Linux solo respeta los doce de abajo cuando coloca una página de 4 KiB, mientras que con las de 2 MiB respeta veintiuno. Por lo mismo, la curva empieza a subir antes de que se llene la L2. Las páginas pequeñas caen en cualquier sitio, y unos conjuntos reciben más líneas de las que les caben mientras a otros les sobra sitio. A 512 KiB, donde ya se nota, se suma además lo que cuesta preguntar a la segunda TLB.
 
 <Nota titulo="Dos cachés más, que no guardan datos">
 
@@ -375,9 +375,9 @@ Con bloques de lado $b$ la misma cuenta da $n^3/(4b)$, siempre que quepan tres a
 | ------------- | ------ | ------- | ------------------------------- |
 | Entera        | 15 552 | 14 830  |                                 |
 | Bloques de 8  | 432    | 456     | 192                             |
-| Bloques de 16 | 216    | 258     | 768                             |
-| Bloques de 24 | 144    | 250     | 1728, no caben                  |
-| Bloques de 40 | 86     | 1840    | 4800, no caben                  |
+| Bloques de 16 | 216    | 262     | 768                             |
+| Bloques de 24 | 144    | 259     | 1728, no caben                  |
+| Bloques de 40 | 86     | 1849    | 4800, no caben                  |
 
 </Comparativa>
 

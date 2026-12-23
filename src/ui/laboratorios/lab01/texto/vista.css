@@ -47,7 +47,7 @@
     block-size: calc(min(var(--alto-de-dibujo, 28rem), 21rem) + 10px);
   }
 
-  .texto :is(b, i) {
+  .texto :where(b, i) {
     font-style: normal;
     font-weight: inherit;
   }

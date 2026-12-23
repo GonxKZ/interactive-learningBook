@@ -493,6 +493,40 @@ class Caja:
     PACIENCIA,
   );
 
+  it.skipIf(!hay('python3', '-c', 'import sys; assert sys.version_info >= (3, 13)'))(
+    'de una instrucción de CPython que junta dos nombres, cuál es el segundo',
+    async () => {
+      const codigo = `def f(v, a, b):
+    c = any(x > 3 for x in v) and all(x < 9 for x in v)
+    a += b; b += a
+    a, b = b, a
+    v.z = a; v.w = 3
+    if a is None: return c
+    return b
+`;
+      await generar('rx-dobles', 'dobles.py', codigo, {
+        capas: [{ id: 'bytecode', genera: 'bytecode-cpython' }],
+      });
+      const bytecode = (await capas('rx-dobles')).get('bytecode');
+      const donde = (contiene: RegExp): readonly (readonly string[])[] =>
+        (bytecode?.lineas ?? [])
+          .filter(({ texto }) => contiene.test(texto))
+          .map(({ origenes }) => origenes.map(({ linea, columna }) => `${String(linea)}:${String(columna)}`));
+      // La «x» que se carga es la de su comparación, que está escrita antes, y no la del generador de al lado.
+      expect(donde(/STORE_FAST_LOAD_FAST.*\(x, x\)/u)).toEqual([
+        ['2:27', '2:17'],
+        ['2:53', '2:43'],
+      ]);
+      expect(donde(/STORE_FAST_LOAD_FAST.*\(a, b\)/u)).toEqual([['3:5', '3:13']]);
+      expect(donde(/STORE_FAST_STORE_FAST.*\(b, a\)/u)).toEqual([['4:8', '4:5']]);
+      expect(donde(/LOAD_FAST\w* .*\(a, v\)/u)).toEqual([['5:11', '5:5']]);
+      // La que mira si es None compara; el «return» de la misma línea es suyo.
+      expect(conTexto(codigo, bytecode, 'POP_JUMP_IF_NOT_NONE')).toEqual([['a is None']]);
+      expect(conTexto(codigo, bytecode, 'RETURN_VALUE')).toContainEqual(['return c']);
+    },
+    PACIENCIA,
+  );
+
   it.skipIf(!hay('javac', '-version'))(
     'el bytecode de Java, con los rangos que apunta javac',
     async () => {

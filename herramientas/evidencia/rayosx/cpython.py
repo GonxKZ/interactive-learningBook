@@ -50,7 +50,8 @@ NODOS = {}
 for _nodo in ast.walk(ARBOL):
     if sitio_de(_nodo) is not None:
         NODOS.setdefault(sitio_de(_nodo), []).append(_nodo)
-NOMBRES = [nodo for nodo in ast.walk(ARBOL) if isinstance(nodo, ast.Name)]
+#: De un «return», dónde está lo que devuelve: a veces CPython apunta eso y no la sentencia.
+DEVUELVEN = {sitio_de(nodo.value): sitio_de(nodo) for nodo in ast.walk(ARBOL) if isinstance(nodo, ast.Return) and nodo.value is not None}
 FICHAS = [ficha for ficha in tokenize.tokenize(io.BytesIO(FUENTE).readline)]
 LINEAS = FUENTE.decode('utf-8-sig').split('\n')
 
@@ -101,21 +102,125 @@ def escribe(sitio, nombre):
     return any(getattr(nodo, 'name', None) == nombre for nodo in NODOS.get(sitio, []) if isinstance(nodo, ABREN_BLOQUE))
 
 
-def la_otra(sitio, nombre, clase):
+class EnOrden(ast.NodeVisitor):
     """
-    El segundo nombre de una instrucción que junta dos, como LOAD_FAST_LOAD_FAST: de él no dice el sitio. Es el
-    siguiente de su línea y, si no hay ninguno, el único que haya en la misma sentencia.
+    Qué nombres se leen y se escriben, en el orden en que lo hace CPython, que no es el de lo escrito: «x > 3 for x in v»
+    da valor a «x» y después la lee. Cada función y cada generador, en su lista.
     """
-    suyos = [sitio_de(nodo) for nodo in NOMBRES if nodo.id == nombre and isinstance(nodo.ctx, clase)]
-    detras = sorted(uno for uno in suyos if uno[0] == sitio[0] and uno[:2] >= sitio[2:])
-    if detras:
-        return detras[0]
-    fuera = [
+
+    def __init__(self, arbol):
+        self.listas = [[]]
+        self.ahora = self.listas[0]
+        self.visit(arbol)
+
+    def apuntar(self, hace, nombre, nodo):
+        self.ahora.append((hace, nombre, sitio_de(nodo)))
+
+    def todos(self, *nodos):
+        for nodo in nodos:
+            if isinstance(nodo, list):
+                self.todos(*nodo)
+            elif nodo is not None:
+                self.visit(nodo)
+
+    def aparte(self, *nodos):
+        de_fuera, self.ahora = self.ahora, []
+        self.listas.append(self.ahora)
+        self.todos(*nodos)
+        self.ahora = de_fuera
+
+    def visit_Name(self, nodo):
+        self.apuntar({ast.Load: 'LOAD', ast.Store: 'STORE', ast.Del: 'DELETE'}[type(nodo.ctx)], nodo.id, nodo)
+
+    def visit_Assign(self, nodo):
+        self.todos(nodo.value, nodo.targets)
+
+    def visit_NamedExpr(self, nodo):
+        self.todos(nodo.value, nodo.target)
+
+    def visit_AnnAssign(self, nodo):
+        if nodo.value is not None:
+            self.todos(nodo.value, nodo.target)
+
+    def visit_AugAssign(self, nodo):
+        if not isinstance(nodo.target, ast.Name):
+            self.todos(nodo.target, nodo.value)
+            return
+        self.apuntar('LOAD', nodo.target.id, nodo.target)
+        self.todos(nodo.value, nodo.target)
+
+    def visit_For(self, nodo):
+        self.todos(nodo.iter, nodo.target, nodo.body, nodo.orelse)
+
+    visit_AsyncFor = visit_For
+
+    def visit_Dict(self, nodo):
+        self.todos(*(uno for par in zip(nodo.keys, nodo.values) for uno in par))
+
+    def recorrer(self, nodo, *da):
+        primero, *demas = nodo.generators
+        self.visit(primero.iter)
+        dentro = [primero.target, primero.ifs, *(uno for otro in demas for uno in (otro.iter, otro.target, otro.ifs)), *da]
+        # Desde CPython 3.12, solo un generador es una función aparte.
+        (self.aparte if isinstance(nodo, ast.GeneratorExp) else self.todos)(*dentro)
+
+    def visit_ListComp(self, nodo):
+        self.recorrer(nodo, nodo.elt)
+
+    visit_SetComp = visit_GeneratorExp = visit_ListComp
+
+    def visit_DictComp(self, nodo):
+        self.recorrer(nodo, nodo.key, nodo.value)
+
+    def visit_FunctionDef(self, nodo):
+        self.todos(nodo.decorator_list, nodo.args.defaults, nodo.args.kw_defaults)
+        self.aparte(nodo.body)
+        self.apuntar('STORE', nodo.name, nodo)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_Lambda(self, nodo):
+        self.todos(nodo.args.defaults, nodo.args.kw_defaults)
+        self.aparte(nodo.body)
+
+    def visit_ClassDef(self, nodo):
+        self.todos(nodo.decorator_list, nodo.bases, nodo.keywords)
+        self.aparte(nodo.body)
+        self.apuntar('STORE', nodo.name, nodo)
+
+    def visit_ExceptHandler(self, nodo):
+        self.todos(nodo.type)
+        if nodo.name is not None:
+            self.apuntar('STORE', nodo.name, nodo)
+        self.todos(nodo.body)
+
+    def visit_alias(self, nodo):
+        self.apuntar('STORE', nodo.asname or nodo.name.split('.')[0], nodo)
+
+
+EN_ORDEN = EnOrden(ARBOL).listas
+
+
+def la_otra(sitio, juntas, nombres):
+    """
+    El segundo nombre de una instrucción que junta dos, como LOAD_FAST_LOAD_FAST: de él no dice el sitio. Es el que se
+    usa a continuación. A veces CPython cambia el orden, como en «a, b = b, a»: entonces vale el único que haya en la
+    misma sentencia, y si hay varios no se sabe.
+    """
+    primero, segundo = zip(juntas, nombres)
+    for lista in EN_ORDEN:
+        for uno, siguiente in zip(lista, lista[1:]):
+            if uno == (*primero, sitio) and siguiente[:2] == segundo:
+                return siguiente[2]
+    sentencias = [
         suyo for suyo, nodos in NODOS.items()
         if contiene(suyo, sitio) and any(isinstance(nodo, ast.stmt) and not isinstance(nodo, ABREN_BLOQUE) for nodo in nodos)
     ]
-    dentro = [uno for uno in suyos if fuera and contiene(fuera[0], uno) and uno != sitio]
-    return dentro[0] if len(dentro) == 1 else None
+    dentro = {
+        suyo for lista in EN_ORDEN for *que, suyo in lista
+        if tuple(que) == segundo and suyo != sitio and sentencias and contiene(sentencias[0], suyo)
+    }
+    return dentro.pop() if len(dentro) == 1 else None
 
 
 def lo_que_dice(instruccion):
@@ -135,7 +240,7 @@ def sale_de(instruccion, sitio, en_lambda):
     if nombre in SALTAN_SIEMPRE:
         return el_que_cuadra(sitio, ast.Continue, ast.Break) is not None
     if nombre == 'RETURN_VALUE':
-        return en_lambda or el_que_cuadra(sitio, ast.Return) is not None
+        return en_lambda or sitio in DEVUELVEN or el_que_cuadra(sitio, ast.Return) is not None
     if nombre == 'POP_TOP':
         return el_que_cuadra(sitio, ast.Expr) is not None
     if nombre == 'LOAD_CONST' and instruccion.argval is None:
@@ -154,8 +259,9 @@ def origenes_de(instrucciones, en_lambda):
     todos = []
     for instruccion in instrucciones:
         nombre, sitio = instruccion.opname, lo_que_dice(instruccion)
-        if nombre.startswith('POP_JUMP_IF_') or nombre == 'NOT_TAKEN':
-            # Salta según lo que ha dejado la anterior, y CPython no siempre le da el mismo sitio.
+        if nombre in ('POP_JUMP_IF_TRUE', 'POP_JUMP_IF_FALSE', 'NOT_TAKEN'):
+            # Salta según lo que ha dejado la anterior, y CPython no siempre le da el mismo sitio. En cambio,
+            # POP_JUMP_IF_NONE es la que compara.
             todos.append(todos[-1] if todos else [])
             continue
         if sitio is None or not sale_de(instruccion, sitio, en_lambda):
@@ -164,11 +270,13 @@ def origenes_de(instrucciones, en_lambda):
             if nombre.startswith('STORE_') and len(todos) > 1 and instrucciones[len(todos) - 2].opname.startswith('LOAD_'):
                 todos[-2] = []
             continue
+        if nombre == 'RETURN_VALUE' and not en_lambda:
+            sitio = DEVUELVEN.get(sitio, sitio)
         bloque = el_que_cuadra(sitio, *ABREN_BLOQUE)
         suyos = [sitio if bloque is None else cabecera(bloque)]
         junta = re.fullmatch(r'(LOAD|STORE)_FAST(?:_BORROW)?_(LOAD|STORE)_FAST(?:_BORROW)?', nombre)
         if junta is not None:
-            otra = la_otra(sitio, instruccion.argval[1], ast.Load if junta[2] == 'LOAD' else ast.Store)
+            otra = la_otra(sitio, junta.groups(), instruccion.argval)
             suyos += [] if otra is None else [otra]
         todos.append(suyos)
     return todos

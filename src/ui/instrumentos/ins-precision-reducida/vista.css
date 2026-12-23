@@ -159,6 +159,15 @@
     .precision__guardado {
       display: none;
     }
+
+    .precision__valor {
+      font-size: 0.7em;
+    }
+
+    /* Entre el signo, el exponente y la fracción basta con medio hueco. */
+    .precision__bits {
+      word-spacing: -0.3em;
+    }
   }
 
   /* Con la letra al doble en un teléfono, cada valor ocupa varios renglones. */

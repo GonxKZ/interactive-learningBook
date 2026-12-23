@@ -1,0 +1,654 @@
+Vamos a escribir la misma cuenta en tres programas, un menos, un 2 y un cuadrado. En Python y en JavaScript, donde `**` es elevar, queda `-2 ** 2`. En `bc`, la calculadora de la terminal, es `-2 ^ 2`.
+
+<Predice
+  id="menos-dos-al-cuadrado"
+  pregunta="Dos de los tres contestan con un número. ¿Con cuál?"
+  ejemplo="analisis-sintactico/cuentas"
+  paso="bc"
+>
+  <Opcion>Los dos dicen 4</Opcion>
+  <Opcion>Los dos dicen −4</Opcion>
+  <Opcion correcta>Uno dice 4 y el otro −4</Opcion>
+  <Respuesta>
+
+El de arriba es `bc`. Python dice lo contrario:
+
+<Salida ejemplo="analisis-sintactico/cuentas" paso="python" />
+
+JavaScript no quiere elegir y pide paréntesis:
+
+<Salida ejemplo="analisis-sintactico/cuentas" paso="node" />
+
+  </Respuesta>
+</Predice>
+
+En los tres casos hay las mismas cuatro fichas. Lo que hay que decidir es quién se queda con el primer 2, si el menos o el signo de elevar. Pasa en todas las cuentas con más de un operador. Cuando escribes `a - b - c` das por hecho que es `(a - b) - c`, y en algún sitio del compilador hay unas líneas que lo deciden. En este capítulo se escriben esas líneas, de tres maneras distintas, y con una de ellas se construye el analizador entero de L.
+
+## Entran fichas y sale un árbol
+
+<Desarrolla tema="que-hace-un-analizador" />
+
+El <Define id="analizador-sintactico">analizador sintáctico</Define> (*parser*) recibe la fila de <T id="token">fichas</T> que ha sacado el <T id="analizador-lexico">analizador léxico</T>. Si las fichas forman un programa, entrega un árbol que dice qué contiene a qué, y si no lo forman entrega una lista de errores, cada uno con la línea y la columna en la que está.
+
+Esto es lo que saca de la quinta línea de `suelo.l`, que es `si p.y < 0.0 y p.vy < 0.0 {`.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="condicion" />
+
+Cada renglón es un nodo, y sus hijos están debajo, más a la derecha. El nodo `binaria y` tiene dos hijos, que son las dos comparaciones. A la derecha del todo está el sitio de la ficha que lo ha creado, que para una operación es el del operador.
+
+De la <T id="gramatica">gramática</T> sale qué frases son correctas, y falta un método para encontrar el árbol. En el capítulo anterior se buscaba probando todos los trozos de la frase, y tardaba demasiado con un archivo grande. Aquí se va a leer el programa de izquierda a derecha, una sola vez, y a decidir en cada ficha qué se está leyendo.
+
+## Lo que no llega al árbol
+
+<Desarrolla tema="arbol-concreto-y-abstracto" />
+
+El árbol del capítulo anterior tenía un nodo por cada regla usada. Para llegar al `10` de `10 - 2` había que bajar por `expresion`, `termino` y `factor`, tres escalones que le hacían falta a la gramática para que solo hubiera un árbol y que a quien calcula la resta no le sirven de nada.
+
+El que se construye ahora se llama <Define id="arbol-de-sintaxis-abstracta">árbol de sintaxis abstracta</Define>, o AST por sus siglas en inglés. Tiene un nodo por cada cosa que hay que hacer, y desaparece lo que solo servía para leer:
+
+- Los escalones por los que se pasa sin más.
+- Los paréntesis. `(a - b) - c` y `a - b - c` dan el mismo árbol, porque quien está debajo de quién ya lo dice la forma.
+- Los puntos y coma, las comas y las llaves, que separan unas cosas de otras.
+
+Lo que sí hay que guardar aparte es el sitio, porque cuando el programa falle al ejecutarse el mensaje tendrá que decir en qué línea ha sido, y para entonces las fichas ya no están. En nuestro analizador todos los nodos tienen la misma forma:
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="arbol.ts" region="nodo" />
+
+Muchos compiladores usan un tipo distinto para cada clase de nodo, con su propio nombre para cada hijo. Así, si alguien pide el segundo operando de una operación que solo tiene uno, el error sale al compilar el compilador <F id="06-2021-nystrom-crafting-interpreters-05-representing-code" en="§5.2" />. El <C id="interprete">intérprete</C> de L lo hace así. Aquí todos son iguales para que quepan en una pantalla las funciones que los recorren.
+
+Hasta dónde se quita lo decide cada compilador. Clang guarda un nodo para los paréntesis, `ParenExpr`, y así puede señalarlos cuando avisa de algo.
+
+<RayosX id="rx-arbol-de-clang-para-una-resta" />
+
+En la primera función, el hijo izquierdo de la resta es otra resta. Que en C se agrupa por la izquierda se ve ahí sin haber ejecutado nada. En el ensamblador ya no queda ninguno de los dos árboles, porque el optimizador ha hecho otras cuentas que dan lo mismo.
+
+## Una función por cada regla
+
+<Desarrolla tema="descenso-recursivo" />
+
+El método más directo consiste en copiar la gramática. Cada regla se convierte en una función que lee lo que la regla describe y devuelve su nodo. Primero hacen falta unas pocas órdenes para moverse por las fichas.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="lector.ts" region="lector" />
+
+Con ellas, la regla del `si` se copia de izquierda a derecha. La regla dice `"si" , condicion , bloque , [ "sino" , ( si | bloque ) ]`. Donde pone una ficha se pide, donde pone un nombre se llama a su función, y un corchete es un `if`.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="sentencias.ts" region="si" />
+
+Unas llaves de la gramática, que quieren decir cero o más veces, son un `while`.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="sentencias.ts" region="bloque" />
+
+(`intenta` lee una sentencia y se ocupa de lo que pasa si está mal. Más abajo se ve cómo.)
+
+`bloque` llama a `sentencia`, `sentencia` puede llamar a `si`, y `si` vuelve a llamar a `bloque`. Como las reglas se nombran unas a otras, las funciones también, y por eso el método se llama <Define id="descenso-recursivo">descenso recursivo</Define> (*recursive descent*). Mientras se lee, la pila de llamadas del programa dice en qué regla se está y por dónde se ha llegado. Por ejemplo, si estamos en la condición de un `si` que está dentro de un `para`, en la pila están `para`, `bloque`, `sentencia`, `si` y `expresion`, y no ha hecho falta apuntarlo en ningún sitio.
+
+<Instrumento id="ins-descenso-recursivo-de-l" escena="la-regla-suelo" />
+
+Donde la gramática tiene varias formas, la función tiene que elegir una, y lo hace mirando la ficha que toca.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="sentencias.ts" region="sentencia" />
+
+En una asignación mira también la siguiente, y en el apartado que viene se ve por qué.
+
+Los analizadores de este tipo se escriben a mano, y no son cosa de principiantes. GCC, el motor de JavaScript de Chrome y el compilador de C# usan descenso recursivo <F id="06-2021-nystrom-crafting-interpreters-06-parsing-expressions" en="§6.2" />.
+
+## ¿Basta con mirar una ficha?
+
+<Desarrolla tema="first-y-follow" />
+
+`sentencia` funciona porque una ligadura empieza por `sea` o por `var` y ninguna otra sentencia empieza así. Eso se puede comprobar para la gramática entera antes de escribir el analizador, y hacen falta dos conjuntos por cada regla.
+
+FIRST de una regla son las fichas por las que puede empezar algo descrito por ella. Si en un sitio hay dos formas posibles y sus FIRST no tienen nada en común, mirando una ficha se sabe cuál es.
+
+Queda el caso de lo que puede no estar. Al llegar al `sino` opcional, si la ficha que toca es `sino` hay que leerlo, y si es otra hay que seguir. Para estar seguros hay que saber qué puede venir detrás del `si`, porque si ahí también pudiera haber un `sino` que fuera de otro, no sabríamos de quién es. FOLLOW de una regla son las fichas que pueden ir justo detrás de ella <F id="06-2012-stanford-cs143-09-top-down-parsing" en="pág. 6 y 7" />.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="conjuntos-sentencia" />
+
+`empieza` es FIRST y `detrás` es FOLLOW. Detrás de un `si` puede ir la llave que cierra el bloque o cualquier cosa que empiece una sentencia, y `sino` no está.
+
+FIRST se calcula mirando la regla de izquierda a derecha.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="conjuntos.ts" region="primeros" />
+
+Al calcular el FIRST de `expresion` hace falta el de `conjuncion`, que está más abajo y todavía no se sabe. Y con FOLLOW hay reglas que se necesitan unas a otras en círculo. Lo que se hace es empezar con todos los conjuntos vacíos y repetir la cuenta con todas las reglas hasta que una vuelta entera no añada nada. Tiene que parar, porque los conjuntos solo crecen y las fichas son las que son. Todo esto se hace una vez, con la gramática delante y sin ningún programa <F id="06-2014-cmu-15411-pfenning-09-predictive-parsing" en="§2, pág. L9.2" />.
+
+FOLLOW se calcula igual, llevando la cuenta de lo que hay a la derecha de cada nombre. En el mismo recorrido se puede mirar si algún sitio tiene dos caminos para la misma ficha.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="conjuntos.ts" region="siguientes" />
+
+<Predice
+  id="cuantos-choques"
+  pregunta="¿En cuántos sitios de la gramática de L no basta con mirar una ficha para decidir?"
+  ejemplo="analisis-sintactico/de-l"
+  paso="choques"
+>
+  <Opcion>En ninguno</Opcion>
+  <Opcion correcta>En cuatro</Opcion>
+  <Opcion>En unos cuarenta, casi todos en los operadores</Opcion>
+  <Respuesta>
+
+Tres son la coma que se puede dejar al final de una lista. Detrás de `x: 1.0 ,` puede haber otro campo o puede haber acabado la estructura, y con la coma delante no se sabe. El cuarto es el de `sentencia`. Un nombre puede empezar una asignación, `x = 1;`, y también una expresión suelta, `x(1);`.
+
+En los operadores, que parecían lo difícil, no hay ninguno.
+
+  </Respuesta>
+</Predice>
+
+Si no hay ningún sitio así, la gramática es *LL(1)*. La primera L quiere decir que el texto se lee de izquierda a derecha, la segunda que la derivación cambia siempre el nombre de más a la izquierda, y el 1 es el número de fichas que se miran <F id="06-2012-stanford-cs143-09-top-down-parsing" en="pág. 3" />. Una gramática LL(1) no puede ser ambigua, porque en cada sitio hay como mucho una cosa que hacer.
+
+Cuando dos formas chocan, casi siempre es porque empiezan igual. Se puede sacar lo que tienen en común a una regla y dejar la diferencia para después, lo que en inglés se llama *left factoring* <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§8.2.5.2" />. Y si se escribe a mano, a veces es más corto mirar otra ficha, que es lo que hace `sentencia` con la asignación. En las listas, el lector pasa la coma y después mira si lo que hay es el cierre.
+
+En el capítulo anterior, la gramática tenía una regla aparte para la condición de un `si`, en la que un nombre no puede llevar detrás las llaves de una estructura. Si se quita y se pone una `expresion` corriente, aparece este choque:
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="sin-restriccion" />
+
+En FOLLOW de `primario` ha entrado la llave que abre el bloque del `si`, y ya no se distingue de la que abre una estructura.
+
+## La función que se llama a sí misma antes de leer nada
+
+<Desarrolla tema="recursion-por-la-izquierda" />
+
+En la gramática por niveles del capítulo anterior, la regla de la resta empezaba por ella misma. Una resta era una resta, un menos y otra cosa. Gracias a eso `10 - 2 - 5` se agrupaba por la izquierda. Vamos a copiarla.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="cuelga.ts" region="cuelga" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="cuelga" />
+
+Para leer una resta hay que leer primero una resta, y entre una llamada y la siguiente no se ha pasado ninguna ficha. La función se llama con el lector en el mismo sitio hasta que se acaba la pila. Le pasa a cualquier analizador que vaya de arriba abajo <F id="06-2012-stanford-cs143-09-top-down-parsing" en="pág. 8" />, y se llama *recursión por la izquierda*.
+
+Dándole la vuelta a la regla, `resta = NOMBRE , "-" , resta | NOMBRE`, ya se puede leer, y entonces se agrupa por la derecha. `10 - 2 - 5` valdría 13.
+
+La solución está en cómo se escribe la gramática de L, con llaves. Una `suma` es un `producto` y, cero o más veces, un signo y otro `producto`. Se lee con un bucle.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="niveles.ts" region="suma" />
+
+Mira lo que hace `suma` con `a - b - c`. Lee `a` y la guarda en `izquierda`. Ve un menos, lee `b`, y guarda en `izquierda` la resta de las dos. Ve otro menos, lee `c`, y crea una resta cuyo hijo izquierdo es la que ya tenía. El árbol crece hacia arriba, con lo más antiguo cada vez más hondo, y eso es `(a - b) - c`. La regla no decía de qué lado se agrupa y el bucle sí, en la línea en la que `izquierda` pasa a ser hija del nodo nuevo.
+
+## Una función por cada nivel de precedencia
+
+<Desarrolla tema="un-nivel-por-precedencia" />
+
+La <Define id="precedencia">precedencia</Define> de un operador dice si se queda con sus operandos antes o después que sus vecinos. En `a + b * c`, el producto tiene más y se queda con `b`. En una gramática por niveles eso está en qué regla llama a cuál. `suma` llama a `producto`, así que cuando `suma` recibe un operando, dentro ya van todos los productos.
+
+Es la manera en la que lo hace el libro *Crafting Interpreters* en su primer intérprete <F id="06-2021-nystrom-crafting-interpreters-06-parsing-expressions" en="§6.2.1" />, y se entiende bien. Lo que no gusta tanto es ver diez funciones casi iguales. Estas son las cuatro de arriba:
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="niveles.ts" region="arriba" />
+
+Solo hay tres moldes. Cuatro de las diez son un bucle como el de `suma`, dos leen como mucho un operador, dos leen un prefijo, y quedan `sufijo` y `primario`. Y se ejecutan todas, también cuando no hay nada que decidir. Esto es lo que pasa para leer un número suelto:
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="cuatro-dos" />
+
+Nueve de las diez llamadas solo sirven para comprobar que la ficha siguiente no es de ellas. Como en un programa hay muchísimas expresiones que son un nombre o un número y nada más, cada escalón que se añade al lenguaje se paga en todas ellas, aunque no usen el operador nuevo. C tiene más escalones que L <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3 a §6.5.18" />.
+
+## Un número por cada operador
+
+<Desarrolla tema="analizador-de-pratt" />
+
+En 1973, Vaughan Pratt propuso ponerle a cada operador un número que dice con cuánta fuerza atrae a lo que tiene al lado (*binding power*), porque con esos números ya no hace falta una función por escalón. En `a - b * c`, el menos y el asterisco tiran los dos de `b`, y se la lleva el que tenga el número mayor. La idea de los números era de Robert Floyd, de diez años antes <F id="06-1973-pratt-top-down-operator-precedence" en="§2.2" />.
+
+La tabla de L se queda en esto:
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="expresiones.ts" region="tabla" />
+
+Los números no significan nada por sí solos. Solo se comparan, y van de diez en diez para poder meter otro en medio. El analizador del tutorial de LLVM lleva una tabla igual, con un número por cada carácter <F id="06-2026-llvm-kaleidoscope-02-parser-ast" en="§2.5" />.
+
+Pratt añadió otra cosa. Cada ficha puede hacer dos papeles, según llegue al principio de una expresión o cuando ya hay algo leído delante. Un `-` al principio cambia el signo, y detrás de una expresión resta. Un `(` al principio agrupa, y detrás de un nombre llama a una función. Al primer papel lo llamó *nud*, de *null denotation*, y al segundo *led*, de *left denotation* <F id="06-1973-pratt-top-down-operator-precedence" en="§3" />.
+
+Con la tabla y los dos papeles, todos los escalones caben en un bucle. Primero, una versión corta, que solo sabe de operaciones.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="pratt.ts" region="pratt" />
+
+`expresion(minimo)` lee una expresión y se para en cuanto llega un operador que atrae menos que `minimo`. Lo que ha leído se lo devuelve a quien la llamó, que es el operador de la izquierda, y ese es quien se lo lleva. La comparación está en `siguiente`.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="pratt.ts" region="siguiente" />
+
+Aquí está leyendo `a - b - c`. Lo sangrado es lo que pasa dentro de cada llamada.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="pratt" />
+
+El primer menos pide su lado derecho con `expresion(61)`, uno más que su propia fuerza. Esa llamada lee `b` y se encuentra con el segundo menos, que tiene 60 y no llega. Devuelve `b` sola, la resta de `a` y `b` queda hecha, y el segundo menos la recibe entera como lado izquierdo.
+
+Para leer un número suelto hay una sola llamada a `expresion`, tenga el lenguaje los operadores que tenga. Y como la fuerza es un dato, el programa que se está compilando puede cambiarla. En el lenguaje del tutorial de LLVM, quien escribe el programa inventa sus propios operadores y les pone la precedencia, y al analizador le basta con apuntarla en la tabla <F id="06-2026-llvm-kaleidoscope-06-user-operators" en="§6.3" />. Con una función por escalón habría que escribir otra cada vez.
+
+<Hito id="ms-1975-pratt-yacc-parsing">El artículo de Pratt</Hito> empieza quejándose de que todo el mundo estuviera pendiente de las gramáticas BNF y de sus parientes <F id="06-1973-pratt-top-down-operator-precedence" en="§1" />. En los libros se siguió hablando de gramáticas. Robert Nystrom escribe que el método pasa de boca en boca entre quienes hacen compiladores y que no lo ha visto en ningún libro de los que ha leído <F id="06-2021-nystrom-crafting-interpreters-17-compiling-expressions" en="introducción" />. Douglas Crockford lo rescató en 2007 para leer JavaScript <F id="06-2007-crockford-top-down-operator-precedence" en="introducción" />.
+
+## Quién tira más y hacia qué lado
+
+<Desarrolla tema="precedencia-y-asociatividad" />
+
+Cuando los dos operadores que se pelean por un operando atraen lo mismo, hace falta otra regla. Se llama <Define id="asociatividad">asociatividad</Define>. Un operador es asociativo por la izquierda si se lo queda el que está a la izquierda, como la resta, y por la derecha si se lo queda el otro.
+
+En el analizador es la diferencia entre `fuerza + 1` y `fuerza`. Si el menos pidiera su lado derecho con 60, el segundo menos entraría en esa llamada. Se puede probar cambiando su renglón de la tabla.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="derecha" />
+
+En Python, la potencia se agrupa por la derecha, como en matemáticas. Se puede ver, porque Python enseña los árboles que construye.
+
+<Codigo ejemplo="analisis-sintactico/python" archivo="arboles.py" />
+
+<Salida ejemplo="analisis-sintactico/python" paso="arboles" />
+
+`BinOp` es una operación con dos operandos, `UnaryOp` una con uno, y `USub` es el cambio de signo. En el segundo árbol, `2 ** 3 ** 2`, el lado derecho es otra potencia. Es 2⁹. Agrupando por la izquierda habría salido 8², que es 64.
+
+En la cuenta del principio, `-2 ** 2`, el cambio de signo está por encima de la potencia. El operador atrae más que el menos, y la cuenta es −(2²). Python copia lo que se hace en matemáticas. En `bc` el menos atrae más.
+
+En L no hay potencias, pero el `no` da el mismo problema. En `no a == b`, ¿se niega `a` o se niega la comparación? En C, donde se escribe `!a == b`, se niega `a` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, nota 82" />. En L, `no` tiene fuerza 30 y `==` tiene 40.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="no-igual" />
+
+`no` pide su operando con `expresion(30)`, así que la comparación entra entera. Python también lo hace así, con su `not` <F id="06-2026-python-full-grammar-specification" en="regla `inversion`" />.
+
+<Instrumento id="ins-pratt-de-l" escena="no-a-igual-b" />
+
+## Comparaciones que no se encadenan
+
+<Desarrolla tema="operadores-no-asociativos" />
+
+En `a < b < c` hay dos operadores con la misma fuerza, y ninguna de las dos maneras de agruparlos sirve. Lo que da `a < b` es un sí o un no, y compararlo con `c` no tiene sentido. Cada lenguaje sale de ahí como puede.
+
+<Comparativa titulo="Qué hace cada uno con 3 > 2 > 1">
+
+| | Qué contesta | Cómo lo lee |
+|---|---|---|
+| C, con GCC 15 | 0, y un aviso | `(3 > 2) > 1`. La primera da 1, y 1 no es mayor que 1 |
+| Python 3.14 | `True` | Un solo nodo con dos comparaciones, que se tienen que cumplir las dos |
+| L | Un error | No lo lee |
+
+</Comparativa>
+
+La fila de Python está en el tercer árbol de antes, en el nodo `Compare`. La de C sale de este programa.
+
+<Codigo ejemplo="analisis-sintactico/c" archivo="comparadas.c" />
+
+<Salida ejemplo="analisis-sintactico/c" paso="comparadas" />
+
+La norma de C lo explica en una nota, que dice que esa expresión no se lee como en matemáticas <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.9, ¶7, nota 106" />. Clang 21 ya no espera a que alguien lea los avisos, y con el mismo archivo da un error.
+
+<Salida ejemplo="analisis-sintactico/c" paso="comparadas-clang" />
+
+En L, las comparaciones no son asociativas por ningún lado. En la gramática eso está en los corchetes de `orden`, que dejan poner un operador y no dos. En el analizador de Pratt hay que mirarlo a propósito. Una vez leído el lado derecho, la ficha que toca no puede ser otro operador de la misma fuerza.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="expresiones.ts" region="binaria" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="encadenadas" />
+
+La última es otra cosa que la gramática prohíbe y el bucle de Pratt aceptaría. Al lado derecho de una suma le corresponde un `producto`, y `no b` está cuatro escalones más arriba. Con una tabla de números es fácil dejar pasar frases que no están en la gramática, porque ya no se la está copiando regla por regla, así que hay que comprobarlo aparte. Al final del capítulo se cuenta cómo.
+
+## Agrupar no es calcular
+
+<Desarrolla tema="precedencia-no-es-orden" />
+
+Este programa llama a tres funciones que escriben su nombre antes de devolver un número.
+
+<Codigo ejemplo="analisis-sintactico/c" archivo="orden.c" />
+
+<Predice
+  id="f-mas-g-por-h"
+  pregunta="En la primera línea de `main`, el producto tiene más precedencia que la suma. ¿Qué se escribe?"
+  ejemplo="analisis-sintactico/c"
+  paso="orden-gcc"
+>
+  <Opcion>`g h f vale 7`, porque el producto va antes</Opcion>
+  <Opcion correcta>`f g h vale 7`</Opcion>
+  <Opcion>`h g f vale 7`</Opcion>
+  <Respuesta>
+
+La precedencia hace que `g() * h()` sea un operando de la suma. Para sumar hacen falta los dos operandos, y nada obliga a empezar por el que es un producto. GCC ha empezado por el otro. En la segunda línea, con las dos llamadas que son argumentos, ha empezado por el final.
+
+Clang, con el mismo archivo, hace esto:
+
+<Salida ejemplo="analisis-sintactico/c" paso="orden-clang" />
+
+  </Respuesta>
+</Predice>
+
+El árbol dice que la multiplicación necesita lo que devuelvan `g` y `h`, y que la suma necesita la multiplicación. De `f` solo dice que hace falta para la suma. Puede llamarse la primera, la última o entre las otras dos, y el resultado es el mismo mientras las funciones no hagan nada más que devolver un número.
+
+En C el orden queda *sin especificar*. La norma dice que los operandos se pueden calcular en cualquier orden, menos en unos pocos operadores <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, ¶3" />, y en su ejemplo con cuatro llamadas a funciones dice que pueden ir en el orden que sea <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.3, ¶10" />. Dos compiladores buenos pueden escribir cosas distintas con el mismo programa. En Java y en L está fijado, y se calcula primero el operando de la izquierda <F id="09-2026-jls27" en="§15.7.1" />. Es una regla del lenguaje que hay que decir con palabras, porque en la gramática no sale. En el volumen 4 hay un capítulo sobre <C id="orden-de-evaluacion">los errores que da</C>.
+
+## Probar una forma y, si no, la siguiente
+
+<Desarrolla tema="gramaticas-de-expresiones-de-analisis" />
+
+Hasta aquí el analizador nunca vuelve atrás. También se puede escribir uno que pruebe. Coge la primera forma de la regla y, si no encaja, vuelve al sitio en el que estaba y prueba la siguiente. En 2004, Bryan Ford le dio a esa manera de leer su propia notación, las *gramáticas de expresiones de análisis*, o PEG <F id="06-2004-ford-parsing-expression-grammars" en="pág. 1" />. Se parecen mucho a la EBNF, con `<-` en lugar de `=` y una barra inclinada entre las formas.
+
+La barra no significa lo mismo. En una gramática corriente, `a | a b` dice que valen las dos cosas. En una PEG, `a / a b` es una orden de probar la primera y pasar a la segunda solo si falla. Este es el trozo del programa que la ejecuta. Devuelve hasta dónde ha llegado, o `null` si no encaja.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="peg.ts" region="prueba" />
+
+<Predice
+  id="a-o-a-b"
+  pregunta="Con la regla `A <- 'a' / 'a' 'b'` y el texto `ab`, ¿hasta dónde llega?"
+  ejemplo="analisis-sintactico/de-l"
+  paso="a-ab"
+>
+  <Opcion>Lee las dos letras</Opcion>
+  <Opcion correcta>Lee la `a` y se queda ahí</Opcion>
+  <Opcion>No encaja, porque el texto no se ha acabado</Opcion>
+  <Respuesta>
+
+La primera forma, `'a'`, encaja, así que la segunda no se prueba. Con ningún texto se llega a usar, porque para que encaje `'a' 'b'` tiene que haber una `a`, y con ella ya habría encajado la primera. Al revés, `'a' 'b' / 'a'`, funciona:
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="ab-a" />
+
+  </Respuesta>
+</Predice>
+
+Ford pone ese mismo ejemplo en la primera página <F id="06-2004-ford-parsing-expression-grammars" en="pág. 1" />. Una PEG no puede ser ambigua, porque de cada regla sale un solo resultado. Eso quita un problema y trae otro. Si en una gramática corriente dos formas se pisan, se puede buscar una frase con dos árboles. En una PEG gana la que está antes, y nadie avisa de que la otra no se usa nunca.
+
+Hay también dos signos para mirar sin leer. `&x` encaja si lo que viene es `x`, y `!x` si no lo es, y en los dos casos el lector se queda donde estaba. Con `!` se dice que un nombre no es una palabra reservada, o que después de un número no puede haber una letra. Como lo que se mira puede ser tan largo como haga falta y las repeticiones cogen todo lo que pueden, con una PEG no hace falta un analizador léxico aparte <F id="06-2004-ford-parsing-expression-grammars" en="§2.1, pág. 3" />.
+
+## Apuntar lo que ya se sabe
+
+<Desarrolla tema="memoizacion-y-tiempo-lineal" />
+
+Volver atrás tiene un precio que ya vimos con las expresiones regulares. Estas reglas están escritas como las de la gramática de Python, con menos escalones.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="niveles.peg" />
+
+Las tres primeras tienen dos formas que empiezan igual. Para leer un `1`, `disyuncion` lee una `conjuncion`, no encuentra ningún `or`, tira lo que ha leído y vuelve a leer la misma `conjuncion` con la segunda forma. Cada una de esas dos lecturas hace lo mismo con la regla de debajo. Un `1` suelto cuesta 23 llamadas, y un `(1)`, con todo ese trabajo repetido dentro del paréntesis, 207.
+
+<Predice
+  id="seis-parentesis"
+  pregunta="¿Cuántas llamadas hacen falta para leer un `1` metido en seis paréntesis?"
+  ejemplo="analisis-sintactico/de-l"
+  paso="cuantas"
+>
+  <Opcion>Unas 1300, seis veces lo de un paréntesis</Opcion>
+  <Opcion>Unas 40 000</Opcion>
+  <Opcion correcta>Casi siete millones</Opcion>
+  <Respuesta>
+
+Con cada paréntesis se multiplican por algo más de ocho. Hay tres reglas que leen dos veces lo que tienen dentro, y con las tres seguidas son ocho veces. La última columna es el programa del que se habla ahora.
+
+  </Respuesta>
+</Predice>
+
+Lo que se repite es siempre la misma pregunta. Si `comparacion` ya se ha probado en la letra 3, volver a probarla ahí dará lo mismo, porque el texto no ha cambiado, así que basta con apuntar el resultado la primera vez.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="peg.ts" region="memoria" />
+
+Con los apuntes, el `1` entre seis paréntesis se lee con 35 llamadas. Cada regla se ejecuta como mucho una vez en cada letra, así que el trabajo crece como el largo del texto <F id="06-2004-ford-parsing-expression-grammars" en="pág. 2" />. Los analizadores que lo hacen se llaman *packrat*, que es el nombre en inglés de una rata que se lleva a su nido todo lo que encuentra.
+
+El precio es la memoria. Hay un apunte por cada regla que se ha probado en cada letra, y hay que guardarlos hasta el final, porque nunca se sabe si se va a volver. Un analizador de descenso recursivo que no vuelve atrás solo necesita la pila.
+
+<Instrumento id="ins-peg-y-memoizacion" escena="parentesis-dentro-de-parentesis" />
+
+## Los tres métodos con la misma línea
+
+`p.vy - G * dt` es la velocidad de una partícula después de que la gravedad actúe un momento. Para leerla con una función por escalón hacen falta 17 llamadas.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="por-niveles" />
+
+Con el método de Pratt son tres llamadas a `expresion` y dos comparaciones.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="pratt-lamina" />
+
+La PEG con memoria va letra a letra y no usa fichas. Esto es lo que le queda apuntado de cinco de sus reglas. En cada casilla está hasta dónde llega esa regla si empieza en esa letra.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="apuntes" />
+
+El `13` de la fila `producto`, en la columna 7, dice que desde la `G` hasta el final hay un producto. En la columna 0 hay un `5`, que es `p.vy` con el espacio de detrás. La `suma` está hecha de esos dos trozos.
+
+<Lamina id="lam-un-arbol-tres-metodos" pieza="nodo-resta" />
+
+Para comprobar que los tres dan siempre el mismo árbol, hemos inventado mil expresiones al azar y las hemos leído con cada uno.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="tres" />
+
+## La gramática que usa Python
+
+<Desarrolla tema="python-y-su-peg" />
+
+Desde la versión 3.9, el analizador de Python es una PEG, aunque lee fichas y no letras <F id="09-2026-cpython-compiler" en="«Parsing»" />. Su documentación publica la gramática entera, sacada del archivo con el que se genera el analizador <F id="06-2026-python-full-grammar-specification" en="principio" />. Con lo de este capítulo se entienden varias cosas que tiene dentro.
+
+Las palabras entre comillas simples son reservadas y las que van entre comillas dobles son blandas, como `match`. En una sentencia simple, la asignación está puesta antes que la expresión, y un comentario en mayúsculas avisa de que tiene que ser así <F id="06-2026-python-full-grammar-specification" en="regla `simple_stmt`" />. Con el orden cambiado, en `x = 1` encajaría la expresión `x`, y el `=` se quedaría suelto.
+
+La regla `sum` empieza por `sum`. Ford no lo permite, porque es la recursión por la izquierda que colgaba nuestro analizador <F id="06-2004-ford-parsing-expression-grammars" en="pág. 4" />. El generador de Python tiene que hacer con ella algo más que lo que hace `prueba`.
+
+Las que empiezan por `invalid_` describen programas mal escritos. Si el programa se lee bien, no se usan. Si no, Python lo lee otra vez entero, ahora con ellas <F id="06-2026-python-full-grammar-specification" en="comentario del principio" />. Cuando encaja una, se sabe qué quería escribir la persona, y el mensaje puede decírselo.
+
+<Salida ejemplo="analisis-sintactico/python" paso="errores" />
+
+El último programa no se parece a ninguno de los previstos, y solo dice que la sintaxis no es válida.
+
+## Seguir leyendo después de un error
+
+<Desarrolla tema="recuperarse-de-un-error" />
+
+Un compilador que se para en el primer error te obliga a compilar tantas veces como errores tengas. Para dar más de uno hay que seguir, y el analizador ya no sabe dónde está. Esperaba una cosa, había otra, y la pila está llena de funciones a medias.
+
+A este programa le faltan dos paréntesis de cerrar.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="dos-errores.l" />
+
+<Predice
+  id="dos-parentesis-que-faltan"
+  pregunta="Si después de cada error se empieza a leer otra cosa en la misma ficha, sin saltar nada, ¿cuántos errores salen?"
+  ejemplo="analisis-sintactico/de-l"
+  paso="seguir"
+>
+  <Opcion>2, uno por cada paréntesis</Opcion>
+  <Opcion>4, dos por cada paréntesis</Opcion>
+  <Opcion correcta>12</Opcion>
+  <Respuesta>
+
+El segundo mensaje ya no habla del programa. Después del primer error se busca una declaración, y lo que hay es `->`. Cada ficha que sigue da otro error igual, hasta que aparece un `fn` y se vuelve a saber dónde se está.
+
+  </Respuesta>
+</Predice>
+
+A los errores que solo existen porque hubo otro antes se les llama *en cascada*, y hacen creer que el programa está mucho peor de lo que está <F id="06-2021-nystrom-crafting-interpreters-06-parsing-expressions" en="§6.3" />. Para evitarlos se tiran las fichas que vengan detrás del error hasta encontrar un sitio en el que se pueda empezar de cero, y a eso se le llama *modo pánico* (*panic mode*).
+
+En L hay dos clases de sitios buenos. Uno es detrás de un punto y coma, donde acaba una sentencia. El otro es delante de una palabra como `sea`, `para` o `regla`, que solo pueden estar al principio de algo. Las palabras reservadas sirven también para esto. Además se para en la llave que cierra el bloque en el que estaba.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="recupera.ts" region="salta" />
+
+`dentro` cuenta las llaves que se abren mientras se salta. Si no, un punto y coma del cuerpo de `area` parecería el final de lo que se estaba leyendo, y se seguiría en mitad de una función.
+
+Quien llama a `salta` es `intenta`, la función que vimos en `bloque`. El error se lanza como una excepción, que deshace todas las llamadas que estaban a medias y se recoge donde se leen sentencias o declaraciones. Al llegar ahí, la pila y las fichas vuelven a estar de acuerdo.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="recupera.ts" region="intenta" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="saltar" />
+
+Los sitios donde se para los elige quien escribe el analizador, y con unos pocos bien elegidos se recupera muchas veces, aunque también se pierde algo, porque lo que se salta no se mira <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§10.7.1" />. El cuerpo de `area` se ha saltado entero, y si dentro hubiera otro error no saldría hasta la próxima vez que se compile.
+
+## Qué decir y dónde señalar
+
+<Desarrolla tema="buenos-mensajes-de-error" />
+
+En este archivo falta un punto y coma al final de la segunda línea.
+
+<Codigo ejemplo="analisis-sintactico/c" archivo="falta.c" />
+
+El analizador se da cuenta en la tercera, al ver el `return`. GCC lo cuenta desde ahí:
+
+<Salida ejemplo="analisis-sintactico/c" paso="falta-gcc" />
+
+Clang señala el sitio en el que hay que escribirlo:
+
+<Salida ejemplo="analisis-sintactico/c" paso="falta-clang" />
+
+Los dos han encontrado lo mismo, y con el segundo se va derecho a la línea que hay que arreglar. Para hacerlo basta con recordar la ficha anterior, porque si la que toca está en otra línea, lo que falta casi siempre va al final de la de antes.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="lector.ts" region="falta" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="falta-uno" />
+
+Decir qué falta y qué había sale solo de `pide`. Con algunos errores se puede decir más, porque se sabe cómo se llega a ellos. En L, la llave de una condición abre siempre el bloque, y tarde o temprano alguien escribe esto:
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="en-la-condicion.l" />
+
+Si se siguieran las reglas al pie de la letra, el bloque del `si` sería `{ x: 0.0, y: 0.0 }` y el mensaje diría que detrás de `x` falta un punto y coma. Quien lo lea no entenderá nada, porque su línea parece correcta. El analizador lo mira antes. Si detrás de la llave hay un nombre y dos puntos, eso no puede ser una sentencia.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="expresiones.ts" region="estructura" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="en-la-condicion" />
+
+`avisa` apunta el error y no lanza nada. Como se sabe qué quería escribir la persona, se lee la estructura como si tuviera los paréntesis y se sigue, sin pánico y sin saltarse el resto. Es lo mismo que hace Python con sus reglas `invalid_`. En los analizadores que llevan años en uso, de esas hay muchas <F id="06-2021-nystrom-crafting-interpreters-06-parsing-expressions" en="§6.3.2" />.
+
+## El analizador entero
+
+<Desarrolla tema="analizador-de-l" />
+
+Las declaraciones y las sentencias de L se leen con una función por regla. Ya has visto tres, y las demás se parecen. Para las expresiones se usa el método de Pratt, que con diez escalones se nota.
+
+La versión corta solo sabía de operaciones. En la completa, lo que hace cada ficha cuando tiene algo delante está en una tabla.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="expresiones.ts" region="en-medio" />
+
+Una llamada es un `(` que tiene delante una función, y atrae con fuerza 90, más que ningún operador. Por eso en `-f(x)` se llama a `f` y después se cambia el signo. El punto y el `con` son iguales. Pratt quería justo eso, que el significado estuviera en cada ficha para poder añadir una sin tocar las demás <F id="06-1973-pratt-top-down-operator-precedence" en="§2.1" />. El bucle queda así.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="expresiones.ts" region="bucle" />
+
+El parámetro `llaves` es la regla de las condiciones. Para el analizador, `condicion` es una `expresion` que se lee con `llaves` en falso, y no hacen falta las diez reglas repetidas que tenía la gramática. Dentro de unos paréntesis se llama a `expresion(l)` sin más, y las llaves vuelven a valer.
+
+El otro papel de cada ficha está en `alPrincipio`.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="expresiones.ts" region="al-principio" />
+
+De las palabras blandas ya no hay que ocuparse. `y` está en la tabla `EN_MEDIO`, que solo se mira cuando hay una expresión leída delante. Si la expresión empieza por `y`, quien la recibe es `alPrincipio`, y ahí es un nombre. En `y y y`, la segunda es el operador y las otras dos son variables.
+
+¿Y está bien? Los errores de un analizador se esconden en las combinaciones raras, y con unos pocos ejemplos no se ven. Hay otro analizador de L, más largo, que es el que usan los instrumentos, y hemos leído con los dos 3467 programas inventados al azar. Cuatro de cada cinco están estropeados a propósito, quitando, cambiando o repitiendo una ficha. Los dos aceptan los mismos 1510, y con ellos construyen el mismo árbol.
+
+Los dos métodos del capítulo van de arriba abajo, desde la regla del programa hasta las fichas. El capítulo siguiente lo hace al revés, y de paso le deja a un programa el trabajo de escribir el analizador.
+
+## Ejercicios
+
+<Ejercicio id="la-coma-de-la-lista" titulo="La coma del final" tipo="lapiz">
+
+Esta gramática describe listas de nombres, que pueden llevar otras listas dentro y una coma de más al final.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="lista.ebnf" />
+
+Calcula FIRST y FOLLOW de `lista` y de `elemento`. Busca el sitio en el que no basta con mirar una ficha, y escribe otra gramática que describa las mismas listas y sea LL(1).
+
+<Pista>
+
+Para FOLLOW de `lista` no olvides que una lista puede ser un elemento de otra.
+
+</Pista>
+
+<Pista>
+
+La coma aparece dos veces, una para separar y otra para acabar. Junta las dos en un solo sitio, y que lo que pueda faltar sea lo de detrás.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="lista" />
+
+`fin` está en FOLLOW de `lista` porque detrás de la primera no hay nada. El choque está en la coma, con la que se puede empezar otra vuelta de las llaves o acabar.
+
+En la otra gramática, después de un elemento puede venir una coma, y después de la coma pueden venir más elementos o no venir ninguno.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="lista-arreglada.ebnf" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="lista-arreglada" />
+
+Al ver la coma se lee siempre, y la decisión pasa a la ficha siguiente. Si es un nombre o un corchete que abre, hay otro elemento. Si es el que cierra, se ha acabado. Es lo que hace `lista` en `lector.ts`, que pasa la coma y mira si lo que toca es el cierre.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="juntar-textos-por-la-derecha" titulo="Juntar textos por la derecha" tipo="instrumento">
+
+`++` junta dos textos y se agrupa por la izquierda. Cámbialo en el instrumento para que se agrupe por la derecha y mira el árbol de `"a" ++ "b" ++ "c"`. ¿Cambia lo que vale? ¿Podría cambiar otra cosa? Prueba después `"a" ++ "b" - "c"`, que no tiene sentido, y fíjate en el árbol.
+
+<Instrumento id="ins-pratt-de-l" escena="juntar-textos" />
+
+<Pista>
+
+Busca una operación de L en la que `(a ? b) ? c` y `a ? (b ? c)` valgan lo mismo, y otra en la que no.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="concatena" />
+
+El árbol cambia y el valor no, porque juntar textos es asociativo. `("a" ++ "b") ++ "c"` y `"a" ++ ("b" ++ "c")` son los dos `"abc"`. Con enteros, la suma también lo sería si no hubiera un máximo. En L, si `a + b` no cabe, el programa falla aunque `b + c` sea pequeño y la cuenta entera cupiera. Con números reales ni siquiera hace falta eso, porque <C id="coma-flotante">cada suma redondea</C>.
+
+Puede cambiar lo que cuesta. Si cada `++` copia sus dos textos en uno nuevo y el primero es muy largo, conviene copiarlo una sola vez, y agrupando por la derecha es lo que pasa.
+
+En las otras dos líneas, un operador que se agrupa por la derecha tiene la misma fuerza que otro que se agrupa por la izquierda. `a ++ b - c` se va a la derecha y `a - b ++ c` a la izquierda, según cuál esté delante. Pratt avisa de que hacerlo con unos operadores de una clase y no con todos da líos <F id="06-1973-pratt-top-down-operator-precedence" en="§2.2" />. Si de verdad se quiere `++` por la derecha, hay que darle otro número.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-si-dentro-de-una-cuenta" titulo="Un si dentro de una cuenta" tipo="codigo">
+
+En Python se puede escribir `a if c else b`, que vale `a` si se cumple `c` y `b` si no. Añádele a `expresiones.ts` lo mismo con las palabras de L, `a si c sino b`, sin tocar lo que ya hay. `1 si a sino 2 si b sino 3` tiene que ser `1 si a sino (2 si b sino 3)`, y `a o b si c sino d` tiene que ser `(a o b) si c sino d`.
+
+<Pista>
+
+El `si` llega cuando ya hay una expresión leída. ¿En qué tabla va?
+
+</Pista>
+
+<Pista>
+
+La condición está encerrada entre `si` y `sino`, como si fueran paréntesis. ¿Con qué mínimo se lee? ¿Y lo que va detrás de `sino`?
+
+</Pista>
+
+<Solucion>
+
+Basta con una entrada más en `EN_MEDIO`.
+
+<Codigo ejemplo="analisis-sintactico/de-l" archivo="con-si.ts" region="con-si" />
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="con-si" />
+
+La fuerza es 5, menos que la de `o`, para que `a o b` esté ya entero cuando llegue el `si`. Lo de detrás de `sino` se lee con 5, y así otro `si` entra ahí dentro. La condición se lee desde 0, porque el `sino` que la cierra no está en la tabla y el bucle se para en él.
+
+Si L lo tuviera de verdad, se perdería un error. En `sea x = y` seguido en otra línea de `si c { … }`, hoy el analizador ve que falta un punto y coma. Con este cambio leería `y si c`, y se quejaría en la llave de que falta un `sino`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-puntos-y-coma" titulo="L sin puntos y coma" tipo="diseno">
+
+Alguien propone quitar los puntos y coma del final de las sentencias, porque casi siempre van al final de una línea y ahí ya se ve que la sentencia se ha acabado. Averigua qué deja de funcionar en la gramática, busca programas correctos que cambien de significado sin que nadie avise, y propón una manera de hacerlo.
+
+<Pista>
+
+Puedes borrar los `";"` de `l-sentencias.ebnf` y dejar que `conjuntos.ts` busque los choques.
+
+</Pista>
+
+<Pista>
+
+Un choque en `suma` con `"-"` quiere decir que hay sentencias que empiezan por un menos. Escribe dos líneas en las que eso pase.
+
+</Pista>
+
+<Solucion>
+
+Salen catorce choques más de los que había.
+
+<Salida ejemplo="analisis-sintactico/de-l" paso="sin-punto-y-coma" />
+
+Diez son de `devuelve`, porque ya no se sabe si lo que hay detrás es lo que devuelve o la sentencia siguiente. Los otros cuatro son de fichas que pueden seguir una expresión y también empezar una sentencia. `(` y `-` son los más peligrosos.
+
+```txt
+sea total = precio
+(avisa)(total)
+```
+
+Con las reglas de hoy, la segunda línea seguiría a la primera, y se llamaría a `precio` con `avisa`. Los dos que dicen `NOMBRE` vienen de las palabras blandas. Si una línea empieza por `y = 3`, esa `y` se tomaría por el operador.
+
+Una solución es que el salto de línea sea una ficha, como en Python, y que acabe la sentencia. Entonces hay que decidir cómo se parte en dos una expresión larga. Se puede decir que dentro de unos paréntesis el salto no cuenta, y que tampoco cuenta si la línea acaba en un operador. Con eso, `sea a = b +` y en la siguiente `c` sigue siendo una suma, y `sea a = b` seguido de `- c` son dos sentencias. Eso último es un cambio de significado para quien pone los operadores al principio de la línea, y a esa persona hay que avisarla.
+
+Hay otra pérdida que la gramática no enseña. El punto y coma es uno de los dos sitios en los que se para `salta`. El salto de línea lo puede sustituir, y es peor cuando el error es precisamente haber partido mal una línea.
+
+L se queda con los suyos. Con ellos, una sentencia acaba donde lo dice quien la escribe, y el analizador no tiene que adivinar.
+
+</Solucion>
+
+</Ejercicio>

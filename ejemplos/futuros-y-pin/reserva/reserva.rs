@@ -46,6 +46,10 @@ async fn en_cajas() -> u8 {
     Box::pin(lee()).await + Box::pin(lee()).await
 }
 
+async fn envuelve(otro: impl Future<Output = u8>) -> u8 {
+    otro.await
+}
+
 fn ejecuta<T>(nombre: &str, futuro: impl Future<Output = T>) {
     let mide = size_of_val(&futuro);
     let antes = PEDIDAS.load(Relaxed);
@@ -59,4 +63,5 @@ fn main() {
     ejecuta("lee", lee());
     ejecuta("suma", suma());
     ejecuta("en_cajas", en_cajas());
+    ejecuta("envuelve", envuelve(lee()));
 }

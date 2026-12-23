@@ -1,12 +1,12 @@
 {
   "id": "futuros-y-pin/reserva",
-  "huella": "e8fad70271476b73c8fedb713a515f66d3182a6cd93d22d1fae8381b21f23971",
+  "huella": "8e0f0d6ff51c2d07d3c5e158c4db6a1c672bc2bbaf5d02705af0b09d075856c2",
   "huellas": {
     "manifiesto": "7e781558ca2ed308d75bb18548390a9812b43656c74faf8e27dc1be1853a71de",
     "archivos": [
       {
         "nombre": "reserva.rs",
-        "huella": "310603cc6d26148fae94fc5139c50a68bcd3c01569dc2f1dbb7be84ec0a50a06"
+        "huella": "129c47e1be99dbaf306c19642d377da90ac1412cb5f3fbfc02ca52cc69926b07"
       },
       {
         "nombre": "recursiva.rs",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:11:16.526Z",
+  "ejecutado": "2026-12-23T08:47:29.090Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -26,7 +26,7 @@
       "orden": "rustc --edition 2024 reserva.rs && ./reserva",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "lee: 1002 bytes, y pide memoria 0 veces\nsuma: 1004 bytes, y pide memoria 0 veces\nen_cajas: 16 bytes, y pide memoria 2 veces\n",
+      "salida": "lee: 1002 bytes, y pide memoria 0 veces\nsuma: 1004 bytes, y pide memoria 0 veces\nen_cajas: 16 bytes, y pide memoria 2 veces\nenvuelve: 2005 bytes, y pide memoria 0 veces\n",
       "errores": ""
     },
     {

@@ -21,7 +21,7 @@ import {
 } from '#dominio/catalogo/original.ts';
 import type { ObraOriginal } from '#dominio/catalogo/original.ts';
 import { BLOQUES, CARPETAS } from '#dominio/compartido/identificadores.ts';
-import { TIPOS_DE_ARISTA } from '#dominio/hipergrafo/hipergrafo.ts';
+import { TIPOS_DEL_ORIGINAL } from '#dominio/hipergrafo/hipergrafo.ts';
 import { CLASES_DE_EXTREMO, DIRECCIONES_DEL_GRAFO, NIVELES_DE_RUTA } from '#dominio/hipergrafo/original.ts';
 import type {
   AristaOriginal,
@@ -115,7 +115,7 @@ export const esquemaDeArista = z.strictObject({
   source_type: z.enum(CLASES_DE_EXTREMO),
   target: extremo,
   target_type: z.enum(CLASES_DE_EXTREMO),
-  type: z.enum(TIPOS_DE_ARISTA),
+  type: z.enum(TIPOS_DEL_ORIGINAL),
   rationale: texto,
 }) satisfies z.ZodType<AristaOriginal>;
 
@@ -261,7 +261,7 @@ export const esquemaDelGrafo = z.strictObject({
     folder_nodes: entero,
     causal_milestones: entero,
     directed_edges: entero,
-    edges_by_type: z.record(z.enum(TIPOS_DE_ARISTA), entero),
+    edges_by_type: z.record(z.enum(TIPOS_DEL_ORIGINAL), entero),
     transversal_hyperedges: entero,
     reading_tracks: entero,
     year_span: intervalo,
@@ -313,18 +313,25 @@ export const esquemaDePrerrequisitos = z.record(
     }),
 );
 
-/** `datos/correcciones/grafo.json`: erratas y errores de contenido del grafo. */
-export const esquemaDeCorrecciones = z.array(
-  z.strictObject({
-    id: texto,
-    campo: texto,
-    clase: z.enum(['errata', 'contenido']),
-    dice: texto,
-    debeDecir: texto,
-    motivo: texto,
-    fuentes: z.array(idObra),
-  }) satisfies z.ZodType<CorreccionDeContenido>,
-);
+/**
+ * `datos/correcciones/grafo.json`: erratas y errores de contenido del grafo. Una fila vale para varios elementos si
+ * todos dicen lo mismo y se corrigen por lo mismo: entonces `id` es una lista.
+ */
+export const esquemaDeCorrecciones = z
+  .array(
+    z.strictObject({
+      id: z.union([texto, z.array(texto).min(2)]),
+      campo: texto,
+      clase: z.enum(['errata', 'contenido']),
+      dice: texto,
+      debeDecir: texto,
+      motivo: texto,
+      fuentes: z.array(idObra),
+    }),
+  )
+  .transform((filas): readonly CorreccionDeContenido[] =>
+    filas.flatMap(({ id, ...fila }) => [id].flat().map((uno) => ({ id: uno, ...fila }))),
+  );
 
 /** Una fila de `datos/correcciones/catalogo.json`: un campo del catálogo, lo que dice y lo que debe decir. */
 const filaDelCatalogo = <

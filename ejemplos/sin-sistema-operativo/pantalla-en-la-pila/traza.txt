@@ -1,0 +1,4 @@
+abc3d568b2c674be4872e493af8f03964987d3c11fab41b4534fae8a7d23e311  caja.elf
+quietas, en 0x20000800: 0x1
+caja+2040, en 0x200007f8: 0x1
+caja+2044, en 0x200007fc: 0x0

@@ -1,0 +1,804 @@
+`T * x;`
+
+Son tres símbolos y un punto y coma. ¿Qué hace esta línea? Aquí está en dos programas que solo se diferencian en la primera línea.
+
+<Codigo ejemplo="simbolos-y-contexto/asterisco-x" archivo="tipo.cpp" resalta="4" />
+
+<Codigo ejemplo="simbolos-y-contexto/asterisco-x" archivo="variable.cpp" resalta="4" />
+
+Compilan los dos, y los dos con un aviso. Los avisos no hablan de lo mismo. Con el primero, GCC echa de menos que alguien use `x`:
+
+<Salida ejemplo="simbolos-y-contexto/asterisco-x" paso="tipo" />
+
+Con el segundo se queja de una cuenta que no sirve para nada:
+
+<Salida ejemplo="simbolos-y-contexto/asterisco-x" paso="variable" />
+
+En el primero, la línea declara un puntero que se llama `x`, y en el segundo multiplica `T` por `x` y tira el resultado. No hay nada en `T * x;` que diga cuál de las dos cosas es, porque eso depende de lo que se haya leído antes.
+
+Casi todos los símbolos de C++ tienen varios oficios, y este capítulo los recorre uno a uno. Es de los que se leen una vez y se consultan muchas.
+
+## La misma línea, dos árboles
+
+<Desarrolla tema="mismo-texto-dos-arboles" />
+
+El compilador convierte el texto en un <T id="arbol-de-sintaxis-abstracta">árbol</T> antes de hacer nada con él. Clang lo enseña si se le pide con `-Xclang -ast-dump` <F id="06-2026-clang-introduction-to-ast" en="«Examining the AST»" />. Aquí están las dos lecturas en un solo archivo. Señala cada `T * x;` y mira qué le corresponde.
+
+<RayosX id="rx-asterisco-segun-busqueda" />
+
+La primera ha dado un `VarDecl`, la declaración de una variable de tipo `T *`. La segunda, un `BinaryOperator`, una operación con dos operandos, y debajo cuelgan los dos. En la otra capa, el código intermedio, la primera reserva sitio para un puntero y la segunda carga dos números y los multiplica.
+
+Con otros lenguajes esto no pasa. Si en Python lees `a * b`, es un producto, o lo que hagan `a` y `b` cuando se multiplican, y se sabe sin mirar más arriba. La gramática de C y la de C++ tienen un agujero, y la norma lo deja escrito. Cada `typedef`, cada clase, cada enumeración, cada plantilla y cada espacio de nombres que declaras añade al lenguaje «palabras clave que dependen del contexto» <F id="07-spec-2023-wg21-cpp23-n4950" en="§A.2, párr. 1" />. En el primer programa, desde la línea 1, `T` es una palabra más, como `int`.
+
+<Laboratorio id="lab05" escena="declaraciones/asterisco-segun-el-nombre" />
+
+## Buscar el nombre es parte de leer
+
+<Desarrolla tema="busqueda-decide-la-lectura" />
+
+Cada vez que el compilador encuentra un nombre lo busca. Empieza por el bloque en el que está, y si no aparece sigue por el que lo contiene, y así hasta salir de todo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.3, párrs. 2 y 3" />. Dentro de una función solo ve lo que está escrito más arriba. Con lo que encuentra decide cómo seguir leyendo la línea, y si no encuentra nada, se para:
+
+<Salida ejemplo="simbolos-y-contexto/asterisco-x" paso="nada-clang" />
+
+Clang ha tenido que elegir una explicación, y dice que `T` es «un tipo desconocido». GCC, con el mismo programa, dice que no se ha declarado ni `T` ni `x`, como si fuera un producto. Los dos adivinan, así que cuando un error hable de una línea que a ti te parece bien, mira primero si el compilador sabe qué es cada uno de los nombres que hay en ella.
+
+Buscar de dentro afuera tiene una consecuencia. Un nombre de dentro tapa a uno de fuera, aunque uno sea un tipo y el otro una variable.
+
+<Codigo ejemplo="simbolos-y-contexto/nombre-tapado" archivo="tapado.cpp" resalta="8,9,11" />
+
+<Predice id="punto-tapado" pregunta="`Punto a{1, 2};` compila. ¿Y `Punto b{3, 4};`, tres líneas después?">
+  <Opcion>También, son la misma clase de línea</Opcion>
+  <Opcion correcta>No, porque ahí `Punto` ya es un número</Opcion>
+  <Opcion>No compila ninguna, no se puede repetir el nombre</Opcion>
+  <Respuesta>
+
+Repetirlo se puede, y desde la línea 9 `Punto` nombra una variable.
+
+<Salida ejemplo="simbolos-y-contexto/nombre-tapado" paso="clang" />
+
+  </Respuesta>
+</Predice>
+
+### Cuando no se puede buscar
+
+Hay un sitio donde el compilador lee una línea sin poder saber qué son sus nombres, el interior de una plantilla. Esta función recibe cualquier colección, y `C` puede ser un tipo que todavía no se ha escrito:
+
+<Codigo ejemplo="simbolos-y-contexto/plantilla" archivo="recorrer.cpp" resalta="5" />
+
+`C::iterator` podría ser un tipo o podría ser una constante. En `std::vector` es un tipo, pero nadie ha dicho que `C` vaya a ser un `std::vector`. La norma manda leerlo como si no lo fuera, salvo en los sitios donde no cabe otra cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párrs. 4 y 5" />, y entonces el asterisco multiplica y `q` es una variable que falta:
+
+<Salida ejemplo="simbolos-y-contexto/plantilla" paso="clang" />
+
+La solución es decirlo. Con `typename` delante, `typename C::iterator * q`, la línea es una declaración. En <C id="nombres-dependientes">Nombres que dependen</C> está cuándo hace falta y cuándo no.
+
+### Tres preguntas para leer un símbolo
+
+Tú puedes hacer lo mismo que el compilador, y en el mismo orden:
+
+1. ¿Qué son los nombres que hay a los lados? Un tipo, una variable, una función, una plantilla.
+2. ¿La línea presenta un nombre o lo usa? Si empieza por un tipo, presenta. Si no, usa.
+3. ¿Qué hay justo a la izquierda del símbolo? Con un valor delante, el símbolo une dos cosas. Sin nada delante, se aplica a lo que viene detrás.
+
+Con `*` y `&`, estas tres preguntas bastan casi siempre. Con los corchetes, las llaves y los paréntesis cuenta sobre todo la tercera.
+
+## El asterisco
+
+<Desarrolla tema="asterisco" />
+
+Este programa usa los cinco oficios de `*`. Antes de mirar la tabla, busca cuáles están en la línea 18.
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="asterisco.cpp" resalta="5,9,15-18,21" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="asterisco" />
+
+<Comparativa titulo="Los oficios del asterisco">
+
+| En el programa | Qué hace | Cómo se lee |
+|---|---|---|
+| `int* p` | Declara un puntero | p es un puntero a int |
+| `*p` | Va adonde señala | lo que hay donde señala p |
+| `n * 7` | Multiplica | n por 7 |
+| `a * b`, con dos `Flecha` | Llama a la función `operator*` de `Flecha` | a por b, como lo entienda Flecha |
+| `*this` | Es el segundo oficio, aplicado a `this` | este objeto |
+
+</Comparativa>
+
+En `n * *p` hay dos. El de la izquierda tiene un valor delante, así que multiplica. El segundo no tiene ningún valor delante, porque lo que tiene es otro operador, y va adonde señala `p`.
+
+`*this` sale en funciones que devuelven el propio objeto, y permite escribir `a.doblar().doblar()`, porque si `doblar` devolviera una copia, la segunda llamada doblaría la copia y `a` se quedaría a medias.
+
+Al escribir una división con un puntero hay un tropiezo que no tiene que ver con la gramática. Este programa reparte un total entre lo que hay donde señala `personas`:
+
+<Codigo ejemplo="simbolos-y-contexto/comentario" archivo="comentario.cpp" resalta="2" />
+
+<Salida ejemplo="simbolos-y-contexto/comentario" paso="gcc" />
+
+`/*` empieza un comentario, y se come el nombre del puntero, el punto y coma y lo que venga. En un editor con colores se ve enseguida. Con un espacio, `total / *personas`, se arregla.
+
+Cómo se combinan los asteriscos con los corchetes y los paréntesis de una declaración, y por qué en `int* p, q;` solo uno es un puntero, es el asunto de <C id="declaradores">Base más declarador</C>.
+
+## Uno y dos signos `&`
+
+<Desarrolla tema="ampersand" />
+
+Entre el de un signo y el de dos se reparten ocho oficios, y uno de ellos existe en las dos formas.
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="ampersand.cpp" resalta="5,6,10,16-18,22,24" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="ampersand" />
+
+<Comparativa titulo="Los oficios de & y &&">
+
+| En el programa | Qué hace | Cómo se lee |
+|---|---|---|
+| `int& alias = n` | Declara una referencia | alias es otro nombre de n |
+| `&n` | Da la dirección | la dirección de n |
+| `n & 10` | Deja los bits que comparten los dos números | los bits comunes de n y 10 |
+| `n > 0 && n < 10` | Pregunta si las dos cosas son ciertas | n es mayor que 0 y además menor que 10 |
+| `int&& temporal` | Declara una referencia que acepta algo que está de paso | temporal es una referencia de rvalue a int |
+| `T&& nota`, con la `T` recién deducida | Acepta cualquier objeto y recuerda cómo ha llegado | nota, venga como venga |
+| `void usar() &` y `void usar() &&` | Dicen con qué objetos se puede llamar | usar, para uno con nombre; usar, para uno de paso |
+| `[&]` | Deja que la lambda use las variables de fuera | usando lo de fuera tal como está |
+
+</Comparativa>
+
+`n & 10` da 8 porque 12 es `1100` en binario, 10 es `1010`, y solo coinciden en el bit de la izquierda. Los oficios de `&&` como referencia tienen dos capítulos, <C id="mover">Mover un objeto</C> y <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>. De momento, quédate con que ver `&&` en un tipo no dice que algo se mueva.
+
+Aquí un número guarda dos permisos, leer en el bit del 1 y escribir en el del 4. Hay uno que tiene solo el de escribir.
+
+<Codigo ejemplo="simbolos-y-contexto/mascara" archivo="mascara.cpp" resalta="8,13" />
+
+<Predice id="mascara" pregunta="Los dos `if` preguntan si puede escribir. ¿Qué contestan?">
+  <Opcion>Los dos que sí</Opcion>
+  <Opcion correcta>El primero que no y el segundo que sí</Opcion>
+  <Opcion>El primero que sí y el segundo que no</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simbolos-y-contexto/mascara" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+`==` se agarra más que `&`. En la línea 8 se compara primero `escribir == escribir`, que es cierto y vale 1, y luego se mira el bit del 1, que es el de leer. Si ese usuario pudiera leer, el programa diría que puede escribir. La norma no tiene una tabla de precedencias. Lo dice ella misma en una nota al pie, y añade que se deducen de la gramática <F id="07-spec-2026-eel-expr" en="[expr.pre], nota 32" />. Allí, los dos lados de un `&` pueden ser comparaciones enteras, así que cada comparación se junta antes <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.11" />. Los paréntesis de la línea 13 lo arreglan, y con `-Wall` los dos compiladores lo avisan.
+
+## Los ángulos
+
+<Desarrolla tema="angulos" />
+
+`<` y `>` comparan. Por parejas, `<<` y `>>` mueven bits. Y alrededor de una lista son los paréntesis de las plantillas.
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="angulos.cpp" resalta="5,11,13,17-19" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="angulos" />
+
+<Comparativa titulo="Los oficios de los ángulos">
+
+| En el programa | Qué hacen | Cómo se lee |
+|---|---|---|
+| `2 < 3` | Comparan | 2 es menor que 3 |
+| `1 << 4`, `40 >> 2` | Mueven los bits de un entero | 1, cuatro sitios a la izquierda |
+| `std::vector<int>` | Encierran los argumentos de una plantilla | un vector de int |
+| `template <typename T>` | Encierran sus parámetros | para cualquier tipo T |
+| `caja.template multiplicar<3>(n)` | Lo mismo, avisando antes | la plantilla multiplicar de caja, con un 3 |
+
+</Comparativa>
+
+El compilador decide igual que con el asterisco, buscando el nombre de la izquierda. Si es una plantilla, el `<` abre una lista. Si no, compara <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, párr. 3" />. La palabra `template` de la línea 13 está porque dentro de una plantilla no se sabe qué miembros tiene `caja`, y sin ella el `<` compararía.
+
+### El espacio que sobraba
+
+Durante años, en C++ había que escribir un vector de vectores con un espacio entre los dos cierres. Esto es lo que pasa si se compila como en 1998 una línea que hoy parece normal:
+
+<Salida ejemplo="simbolos-y-contexto/mayor-mayor" paso="tablero-98" />
+
+El analizador coge siempre el símbolo más largo que puede (<C id="gramaticas">Leer cualquier gramática</C>), así que `>>` era un desplazamiento y nadie había cerrado nada. Stroustrup lo puso en 2007 entre las vergüenzas del lenguaje. Había buenas razones técnicas para la regla, y el grupo del comité que estudia las ampliaciones le rechazó dos veces la idea de arreglarlo, pero a quien está empezando esas razones no le dicen nada. El arreglo es de David Vandevoorde y se votó en Lillehammer en 2005 <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 48" />. Desde C++11, cuando hay una lista abierta, `>>` cuenta como dos cierres <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, párr. 4" />.
+
+<Diseccion id="dis-mayor-mayor" />
+
+Arreglarlo rompió algo. Este programa es correcto en C++98:
+
+<Codigo ejemplo="simbolos-y-contexto/mayor-mayor" archivo="desplazar.cpp" resalta="9" />
+
+<Predice id="desplazar-en-la-lista" pregunta="Con `-std=c++98` escribe 10, que es 40 desplazado dos sitios. ¿Y con `-std=c++11`?">
+  <Opcion>Lo mismo</Opcion>
+  <Opcion>Escribe otro número</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+El primer `>` cierra la lista, así que la plantilla es `Caja<40>`. Lo que sigue, `> 2>::cuantas`, no se entiende.
+
+<Salida ejemplo="simbolos-y-contexto/mayor-mayor" paso="desplazar-11" />
+
+  </Respuesta>
+</Predice>
+
+Con paréntesis, `Caja<(40 >> 2)>`, vale en todas las ediciones. El caso está en la lista de incompatibilidades de la propia norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.5.6, párr. 2" />.
+
+## Los corchetes
+
+<Desarrolla tema="corchetes" />
+
+En el primer C tenían que ver con arrays y nada más. En C++ no han dejado de ganar oficios desde 2011.
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="corchetes.cpp" resalta="5,8,11,12,15,18,21,24,26" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="corchetes" />
+
+<Comparativa titulo="Los oficios de los corchetes">
+
+| En el programa | Qué hacen | Cómo se lee |
+|---|---|---|
+| `int notas[3]` | Declaran un array | notas es un array de tres int |
+| `notas[1]` | Eligen un elemento | la nota 1 |
+| `tablero[1, 2]` | Eligen con dos índices, si la clase lo permite | la casilla de la fila 1 y la columna 2 |
+| `[](int a, int b) { … }` | Empiezan una lambda | una función que recibe dos int |
+| `[[nodiscard]]` | Añaden un atributo | quien la llame debería usar lo que devuelve |
+| `auto [primera, segunda, tercera] = notas` | Reparten un objeto en varios nombres | llama así a cada una de las tres |
+| `new int[4]`, `delete[] pedidos` | Piden y liberan sitio para varios objetos | cuatro int nuevos |
+
+</Comparativa>
+
+Aquí decide lo que hay a la izquierda. Detrás de una expresión, los corchetes eligen. Detrás del nombre que se está declarando, cuentan. Donde se esperaba un valor y todavía no hay nada, empieza una lambda. Detrás de `auto`, reparten. Y dos corchetes seguidos son siempre un atributo, tanto que `v[[]{ return 0; }()]`, que podría ser un índice calculado por una lambda, está prohibido <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.12.1, párr. 7" />.
+
+La coma de `tablero[1, 2]` es una historia parecida a la de `>>`. Este array es de los de siempre, dos filas de tres.
+
+<Codigo ejemplo="simbolos-y-contexto/indices" archivo="coma.cpp" />
+
+<Predice id="coma-en-los-corchetes" pregunta="`notas[1, 0]`, compilado con C++17. ¿Qué escribe?">
+  <Opcion>4, el primero de la fila 1</Opcion>
+  <Opcion correcta>1, el primero de la fila 0</Opcion>
+  <Opcion>No compila</Opcion>
+  <Respuesta>
+
+Aquí la coma era un operador que calcula el valor de la izquierda, lo tira y se queda con el de la derecha. `notas[1, 0]` era `notas[0]`, y salía esto sin un aviso:
+
+<Salida ejemplo="simbolos-y-contexto/indices" paso="cpp17" />
+
+  </Respuesta>
+</Predice>
+
+Casi nadie quería decir eso. C++20 lo declaró obsoleto, y C++23 usó el sitio para otra cosa. Ahora lo de dentro es una lista de índices, y un array corriente solo admite uno <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.2, párrs. 1 y 2" />.
+
+<Salida ejemplo="simbolos-y-contexto/indices" paso="cpp23" />
+
+<Epi c="observacion">GCC 15.2 sigue compilándolo como antes en C++23, con un aviso que dice que ha cambiado de significado.</Epi> En los arrays, cada índice lleva sus corchetes, `notas[1][0]`.
+
+## Los paréntesis
+
+<Desarrolla tema="parentesis" />
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="parentesis.cpp" resalta="4,8,11-14,16,17" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="parentesis" />
+
+<Comparativa titulo="Los oficios de los paréntesis">
+
+| En el programa | Qué hacen | Cómo se lee |
+|---|---|---|
+| `triple(a)` | Llaman | triple de a |
+| `(a + 1) * 2` | Agrupan | a más 1, todo por 2 |
+| `int triple(int n);` | Declaran una función | triple recibe un int y devuelve un int |
+| `int a(2);` | Dan el primer valor | a empieza en 2 |
+| `(int)3.9` | Convierten, como en C | 3,9 convertido en int |
+| `decltype((a))` | Preguntan por la expresión y no por el nombre | el tipo de la expresión a |
+| `requires(T a, T b)` | Presentan objetos imaginarios con los que probar | suponiendo dos T |
+
+</Comparativa>
+
+El de `decltype` es el más raro. `decltype(a)` da el tipo con el que se declaró `a`, que es `int`. Con otro par de paréntesis pregunta por la expresión, y como `a` es algo que tiene sitio en la memoria, sale `int&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.5, párrs. 1.3 y 1.5" />. Por eso en el programa `copia` se queda en 2 y `alias = 8` cambia `a`. Vuelve a salir en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
+
+### Si puede ser una declaración, lo es
+
+Un <T id="mutex" adelanto="un objeto que solo puede tener cogido un hilo a la vez, y que se usa para que dos no toquen lo mismo al mismo tiempo">`std::mutex`</T> se coge y se suelta, y para no olvidarse de soltarlo se deja en manos de un `std::unique_lock`, que lo coge al nacer y lo suelta al morir. Aquí se hace dos veces, y después de cada una se pregunta desde otro hilo si está cogido.
+
+<Codigo ejemplo="simbolos-y-contexto/cerrojo" archivo="cerrojo.cpp" resalta="17,21" />
+
+<Predice id="cerrojo" pregunta="Compila con los dos compiladores. ¿Qué escribe?">
+  <Opcion>«está echado» las dos veces</Opcion>
+  <Opcion correcta>«está libre» y luego «está echado»</Opcion>
+  <Opcion>«está libre» las dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simbolos-y-contexto/cerrojo" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+La línea 17 parece construir un `unique_lock` con `cerrojo`. Pero `T(x);` también es una manera de escribir `T x;`, con unos paréntesis que sobran, y eso es lo que entiende el compilador. Declara una variable nueva, que se llama `cerrojo`, tapa a la de fuera y no guarda ningún mutex, así que el programa trabaja sin protección y nadie se entera hasta que dos hilos coinciden.
+
+La norma lo resuelve en una frase. Cuando una línea se puede leer como declaración y como expresión, «la sentencia es una declaración» <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.9, párr. 1" />. Clang avisa aunque no se le pida nada, y GCC, con `-Wall`:
+
+<Salida ejemplo="simbolos-y-contexto/cerrojo" paso="con-avisos" />
+
+La misma regla convierte `std::string vacia();` en la declaración de una función que no recibe nada y devuelve un `string`. Lo que lo evita es ponerle nombre a la variable, como en la línea 21, o usar llaves, que no pueden ser los parámetros de una función.
+
+## Las llaves
+
+<Desarrolla tema="llaves" />
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="llaves.cpp" resalta="5,6,13,15,16,18,20,27" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="llaves" />
+
+<Comparativa titulo="Los oficios de las llaves">
+
+| En el programa | Qué encierran | Cómo se lee |
+|---|---|---|
+| `namespace taller { … }` | Declaraciones que comparten apellido | dentro de taller |
+| `struct Pieza { … };` | Los miembros de una clase | una pieza tiene |
+| `int main() { … }`, `[&] { … }` | Lo que hace una función o una lambda | y lo que hace es |
+| `for (…) { … }`, `{ int n = 2; … }` | Un bloque de sentencias, con su ámbito | todo esto, junto |
+| `{{"tuerca", 12}, {"muelle", 3}}` | Los valores con los que empieza algo | con una tuerca de 12 y un muelle de 3 |
+| `requires(T t) { t.nombre; }` | Lo que tiene que compilar | tiene que tener un nombre |
+
+</Comparativa>
+
+De las seis filas, cinco encierran declaraciones, sentencias o requisitos, y una sola encierra valores. Esa va detrás de un nombre, de un tipo, de un `=` o de un `return`, o es el argumento de una llamada.
+
+En el bloque de la línea 27 hay otra `n`, que vive hasta la llave de cierre. Al salir, la de fuera sigue valiendo 1.
+
+Dar un valor con llaves o con paréntesis suele ser lo mismo. Con un `std::vector` no:
+
+<Codigo ejemplo="simbolos-y-contexto/llaves-o-parentesis" archivo="vectores.cpp" />
+
+<Salida ejemplo="simbolos-y-contexto/llaves-o-parentesis" paso="vectores" />
+
+Entre paréntesis son los argumentos de un constructor, «tres veces un 1». Entre llaves es la lista de lo que hay dentro. Si la clase tiene un constructor que acepta una lista, las llaves lo prefieren <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.8, párr. 1" />.
+
+La otra diferencia es que las llaves no dejan perder decimales sin decirlo:
+
+<Codigo ejemplo="simbolos-y-contexto/llaves-o-parentesis" archivo="estrecha.cpp" resalta="3,4" />
+
+<Salida ejemplo="simbolos-y-contexto/llaves-o-parentesis" paso="estrecha" />
+
+La línea 3 pasa y la 4 no. <Epi c="observacion">Clang la rechaza, y GCC 15.2 la compila con un aviso.</Epi> Todas las formas de dar el primer valor están en <C id="inicializacion">Declarar, inicializar, asignar, llamar</C>.
+
+## Los dos puntos, dobles y sencillos
+
+<Desarrolla tema="dos-puntos" />
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="dos-puntos.cpp" resalta="7,10-12,17,20,21,25" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="dos-puntos" />
+
+<Comparativa titulo="Los oficios de : y ::">
+
+| En el programa | Qué hacen | Cómo se lee |
+|---|---|---|
+| `std::println` | Dicen dónde buscar el nombre | el println de std |
+| `::turno` | Lo buscan fuera de todo | el turno global |
+| `struct Peon : Pieza` | Dicen de qué clase se parte | Peon parte de Pieza |
+| `Pieza(int f) : fila{f}` | Empiezan los miembros de un constructor | con fila empezando en f |
+| `unsigned movido : 1` | Dicen cuántos bits ocupa un miembro | movido, de un bit |
+| `for (const Peon& peon : peones)` | Separan el elemento de lo que se recorre | para cada peón de peones |
+| `… ? "en su casa" : "ha salido"` | Separan el valor del sí y el del no | y si no, ha salido |
+| `case 1:`, `public:` | Marcan un sitio | si es 1, desde aquí |
+
+</Comparativa>
+
+En C, el punto servía para los miembros de un objeto y no hacía falta más. En el primer C++ también se usaba para «miembro de esta clase», y como eso producía líneas con dos lecturas se inventó `::` <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 21" />. A la izquierda de `::` va siempre el nombre de un sitio, y a la izquierda de un punto, un objeto.
+
+El último oficio, el de etiqueta, da para una adivinanza clásica.
+
+<Codigo ejemplo="simbolos-y-contexto/direccion-web" archivo="enlace.cpp" resalta="4" />
+
+<Predice id="direccion-web" pregunta="Alguien ha pegado una dirección de internet en mitad de `main`. ¿Qué pasa?">
+  <Opcion>No compila, es un disparate</Opcion>
+  <Opcion correcta>Compila y escribe «hola»</Opcion>
+  <Opcion>Compila, y al ejecutarlo se conecta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simbolos-y-contexto/direccion-web" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+`https:` es una etiqueta de las de `goto`, y desde `//` hasta el final de la línea hay un comentario. Con `-Wall`, el aviso dice que nadie usa la etiqueta `https`. Con menos gracia pasa lo mismo al olvidarse un signo. `std:cout` empieza una etiqueta que se llama `std`.
+
+## La flecha
+
+<Desarrolla tema="flecha" />
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="flecha.cpp" resalta="13,22,25,32,36,42,46" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="flecha" />
+
+<Comparativa titulo="Los oficios de la flecha">
+
+| En el programa | Qué hace | Cómo se lee |
+|---|---|---|
+| `p->x` | Llega a un miembro a través de un puntero | la x de lo que señala p |
+| `prestada->x` | Llama a `operator->` hasta dar con un puntero | la x de lo que hay detrás de prestada |
+| `auto media(int a, int b) -> double` | Dice qué devuelve la función | recibe dos int y devuelve un double |
+| `Par(const char*, const char*) -> Par<std::string>` | Dice con qué tipo rellenar la plantilla | con dos textos, un Par de string |
+| `{ t.size() } -> std::convertible_to<…>` | Dice qué tiene que dar esa expresión | y tiene que dar algo que valga como tamaño |
+
+</Comparativa>
+
+Los tres últimos tienen algo en común. La flecha dice qué tipo sale de lo que hay a su izquierda.
+
+`prestada->x` esconde dos llamadas. `prestada` no es un puntero, así que el compilador llama a su `operator->`, que devuelve un `Contada`. Eso tampoco es un puntero, y vuelve a llamar. Lo que devuelve ahora sí lo es, y ahí busca `x`. La norma define `x->m` como `(x.operator->())->m`, y al leer la segunda flecha se vuelve a aplicar la regla <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.6, párr. 1" />. El contador dice 2 porque se ha escrito la flecha dos veces, una para `x` y otra para `y`.
+
+Ese encadenamiento es lo que usan los <T id="puntero-inteligente" adelanto="un objeto que se usa como un puntero y que además se encarga de destruir lo que señala">punteros inteligentes</T>. En ellos conviven el punto y la flecha, y confundirlos es corriente:
+
+<Codigo ejemplo="simbolos-y-contexto/punto-o-flecha" archivo="punto.cpp" resalta="10,11" />
+
+<Salida ejemplo="simbolos-y-contexto/punto-o-flecha" paso="clang" />
+
+El punto se dirige al `std::unique_ptr`, que tiene `get` y `reset` pero no tiene `x`. La flecha se dirige al `Punto`.
+
+## Los puntos suspensivos
+
+<Desarrolla tema="puntos-suspensivos" />
+
+<Codigo ejemplo="simbolos-y-contexto/atlas" archivo="puntos.cpp" resalta="4,13,14,16,19-21,30" />
+
+<Salida ejemplo="simbolos-y-contexto/atlas" paso="puntos" />
+
+`sumar_como_en_c` es como `printf`. Acepta lo que le echen, y no sabe ni cuántos argumentos han llegado ni de qué tipo son. Se lo tiene que decir quien llama, y por eso el primer argumento es un 3. Si alguien pone un 4, o pasa un `20.5`, `va_arg` lee lo que no es y el comportamiento es indefinido.
+
+`sumar` recibe un *paquete*. Sabe cuántos hay, con `sizeof...`, y de qué tipo es cada uno. Le han llegado un `int`, un `double` y un `long`, y la suma ha salido con su decimal.
+
+<Diseccion id="dis-puntos-suspensivos" />
+
+La regla que lo ordena es corta. A la izquierda del nombre, los puntos juntan. A la derecha, reparten, y lo que se repite es todo lo que tienen a su izquierda. En `sumar(2 * valores...)` se repite `2 * valores`, una vez por valor.
+
+<Comparativa titulo="Los oficios de los puntos suspensivos">
+
+| En el programa | Qué hacen | Cómo se lee |
+|---|---|---|
+| `int sumar_como_en_c(int cuantos, ...)` | Aceptan más argumentos, sin mirarlos | y lo que venga detrás |
+| `typename... Ts` | Juntan varios tipos en un nombre | unos tipos, Ts |
+| `Ts... valores` | Juntan varios parámetros en un nombre | un valor de cada tipo |
+| `sizeof...(valores)` | Cuentan los que hay | cuántos valores |
+| `(valores + ...)` | Ponen el operador entre todos | la suma de los valores |
+| `2 * valores...` | Repiten la expresión para cada uno | el doble de cada valor |
+| `catch (...)` | Atrapan cualquier excepción | sea lo que sea |
+
+</Comparativa>
+
+C++26 añade uno. Hasta ahora, sacar un elemento de un paquete exigía escribir una plantilla auxiliar o meterlos todos en una tupla. Ahora se pide por su posición <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.5.5.4 y §9.2.9.4" />:
+
+<Codigo ejemplo="simbolos-y-contexto/indexar-paquete" archivo="primero.cpp" resalta="4,8" />
+
+<Salida ejemplo="simbolos-y-contexto/indexar-paquete" paso="gcc" />
+
+`Ts...[0]` es el primero de los tipos y `valores...[0]`, el primero de los valores. Los puntos dicen que `Ts` es un paquete y los corchetes, cuál se quiere. El resto de lo que se hace con paquetes está en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>.
+
+## El atlas entero
+
+<Desarrolla tema="ficha-del-atlas" />
+
+Cada oficio de cada símbolo tiene en esta lámina su ficha. Dice qué hace, cómo se lee en voz alta, un ejemplo de una línea, con qué se confunde o qué pasa si se escribe donde no toca, desde qué edición existe y dónde lo cuenta la norma.
+
+<Lamina id="lam-atlas-de-simbolos" recorrido="declarar-o-usar" />
+
+Leer en voz alta es más útil de lo que parece. Quien dice «asterisco p igual a cinco» está nombrando símbolos, y quien dice «lo que hay donde señala p pasa a ser cinco» ha tenido que decidir antes qué oficio tiene el asterisco. Si no sabes cómo leer una línea, es que hay algún símbolo del que no estás seguro.
+
+La edición importa cuando un programa no compila en otra máquina. Hemos escrito cada construcción en un archivo mínimo y la hemos compilado con las siete ediciones, de la más vieja a la más nueva, sin permitir añadidos de los compiladores. Esta es la primera que la acepta, según GCC y según Clang:
+
+<Salida ejemplo="simbolos-y-contexto/ediciones" paso="probar" />
+
+Coinciden en las veinte. Doce llegaron de golpe en 2011, y por eso cuesta leer el C++ moderno a quien aprendió el de antes.
+
+Cuando te salga uno que no esté, haz tú la ficha. Escribe un programa de tres líneas que lo use, otro en el que falle, y la frase con la que lo leerías.
+
+<Instrumento id="ins-buscador-del-atlas" />
+
+## Nombres con apellido
+
+<Desarrolla tema="espacios-de-nombres" />
+
+`::` lleva todo el capítulo saliendo y casi siempre detrás de `std`. Este programa usa dos bibliotecas que tienen las dos una función `abrir`:
+
+<Codigo ejemplo="simbolos-y-contexto/dos-bibliotecas" archivo="juego.cpp" resalta="3,7,10,17,20,21" />
+
+<Salida ejemplo="simbolos-y-contexto/dos-bibliotecas" paso="gcc" />
+
+En C no pueden convivir dos funciones con el mismo nombre si las dos se ven desde otros archivos, así que cada biblioteca pone un prefijo a las suyas. C++ votó en Múnich, en julio de 1993, los <Define id="espacio-de-nombres">espacios de nombres</Define>, y cuatro meses después se decidió meter en uno la biblioteca entera <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 21" />. De ahí viene el `std::`.
+
+`sonido::abrir` es un <Define id="nombre-calificado">nombre calificado</Define>. El compilador busca `sonido` de dentro afuera, como siempre, y a `abrir` ya solo lo busca dentro de `sonido` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.5.1, párr. 3" />. Dentro del propio espacio no hace falta el apellido, y por eso `copiar` llama a `abrir` a secas y encuentra la suya.
+
+Hay dos detalles más en el programa. `namespace juego::red { … }` abre dos de una vez, uno dentro de otro, y `namespace red = juego::red;` le pone un nombre más corto al de dentro.
+
+### Escribir el nombre sin el apellido
+
+Este programa tiene dos variables que se llaman `pasos`, una global y otra en `fisica`.
+
+<Codigo ejemplo="simbolos-y-contexto/using-y-using" archivo="declaracion.cpp" resalta="4,8,11" />
+
+La línea 11 es una <Define id="declaracion-using">declaración `using`</Define>. Trae un nombre a este bloque, como si se hubiera declarado aquí, y tapa al de fuera. Escribe 60.
+
+Una <Define id="directiva-using">directiva `using`</Define> es otra cosa, aunque se escriba parecido:
+
+<Codigo ejemplo="simbolos-y-contexto/using-y-using" archivo="directiva.cpp" resalta="11-13" />
+
+<Predice id="using-namespace" pregunta="`gravedad` se encuentra sin problema. ¿Y `pasos`?">
+  <Opcion>Vale 60, el de `fisica`, que se acaba de traer</Opcion>
+  <Opcion>Vale 1000, el global</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simbolos-y-contexto/using-y-using" paso="directiva" />
+
+  </Respuesta>
+</Predice>
+
+La directiva no trae nada. Hace que, al buscar, los nombres de `fisica` aparezcan como si estuvieran declarados en el espacio que contiene a los dos, el global en este caso <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.8.4, párrs. 2 y 3" />. Allí ya había un `pasos`, y como los dos quedan a la misma distancia, el compilador no puede elegir.
+
+<Comparativa titulo="Las dos formas de using con espacios de nombres">
+
+| | `using fisica::pasos;` | `using namespace fisica;` |
+|---|---|---|
+| **Qué hace** | Declara el nombre aquí | Deja ver todos los de `fisica` |
+| **Con una global que se llama igual** | La tapa | Es ambiguo si se usa |
+| **Con una local que se llama igual** | Error, dos declaraciones en el mismo sitio | Gana la local |
+| **Si mañana `fisica` crece** | No cambia nada | Puede aparecer un choque nuevo |
+
+</Comparativa>
+
+### Lo que pasa si está en una cabecera
+
+La última fila parece poca cosa. Esta cabecera tiene una función para mover una puerta poco a poco de un sitio a otro, y para ahorrarse cinco caracteres lleva un `using namespace std;`:
+
+<Codigo ejemplo="simbolos-y-contexto/lerp" archivo="utiles.h" resalta="5,8" />
+
+<Codigo ejemplo="simbolos-y-contexto/lerp" archivo="puerta.cpp" resalta="6" />
+
+Con `t` igual a 2 se queda en el final, como dice el comentario. Compilado con C++17, la puerta está al 100 %.
+
+<Predice id="lerp-en-cpp20" pregunta="Pasamos el proyecto a C++20 sin tocar ni una línea, con `-Wall -Wextra`. ¿Dónde está la puerta?">
+  <Opcion>Al 100 %, el programa es el mismo</Opcion>
+  <Opcion correcta>Al 200 %, y sin ningún aviso</Opcion>
+  <Opcion>No compila, `lerp` es ambigua</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="simbolos-y-contexto/lerp" paso="cpp20" />
+
+  </Respuesta>
+</Predice>
+
+C++20 añadió `std::lerp` a `<cmath>` <F id="07-spec-2023-wg21-cpp23-n4950" en="§28.7.4" />, que hace la misma cuenta sin quedarse en el final. Los números de `puerta.cpp` son `double`. La función de la cabecera pide `float` y habría que convertirlos, y la de `std` los acepta tal cual, así que gana la de `std`. Sin la directiva, a `std::lerp` no la habría visto nadie.
+
+Por eso las guías de C++ piden no escribir `using namespace` en una cabecera fuera de una función <F id="07-guide-2026-isocpp-core-guidelines" en="SF.7" />. Quien la incluye no sabe que lo ha hecho y no puede deshacerlo, mientras que en un `.cpp` tuyo, y más si va dentro de una función, el riesgo te lo quedas tú. En este libro escribimos siempre `std::`.
+
+Hay una tercera manera de que aparezca una función sin apellido, y es la que hace que `std::cout << x` encuentre el operador que toca. El compilador mira también en el espacio de nombres de los argumentos. Se explica en <C id="nombres-dependientes">Nombres que dependen</C>.
+
+### Sin nombre y con versiones
+
+Un espacio de nombres puede no tener nombre. Aquí dos archivos llevan cada uno su cuenta de veces, y las dos se llaman `veces`:
+
+<Codigo ejemplo="simbolos-y-contexto/anonimo" archivo="menu.cpp" resalta="3" />
+
+<Codigo ejemplo="simbolos-y-contexto/anonimo" archivo="tienda.cpp" resalta="3" />
+
+Cada uno compila. Al juntarlos, el <T id="enlazador">enlazador</T> encuentra dos variables globales con el mismo nombre:
+
+<Salida ejemplo="simbolos-y-contexto/anonimo" paso="chocan" />
+
+Si en cada archivo la variable va dentro de `namespace { … }`, el compilador le inventa al espacio un nombre distinto en cada uno y lo deja abierto ahí <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.8.2.2, párr. 1" />. Se escribe `veces` como siempre, y desde otro archivo no hay forma de nombrarla.
+
+<Salida ejemplo="simbolos-y-contexto/anonimo" paso="anonimos" />
+
+Es la forma recomendada de guardar lo que solo usa un archivo <F id="07-guide-2026-isocpp-core-guidelines" en="SF.22" />. En una cabecera no sirve, porque cada archivo que la incluya tendría su copia.
+
+La otra variante es `inline`. Los nombres de un espacio `inline` se encuentran también desde el que lo contiene, y las bibliotecas la usan para tener dos versiones a la vez:
+
+<Codigo ejemplo="simbolos-y-contexto/versiones" archivo="versiones.cpp" resalta="7,14,15" />
+
+<Salida ejemplo="simbolos-y-contexto/versiones" paso="gcc" />
+
+Quien escribe `dibujo::linea()` tiene la versión de hoy. Quien necesita la vieja la pide por su nombre. Al enlazar son dos funciones distintas, `v1::linea` y `v2::linea`, así que un programa compilado hace un año no se encuentra con la nueva por sorpresa.
+
+## Preguntarle a la gramática
+
+<Desarrolla tema="consultar-la-gramatica" />
+
+A veces ninguna ficha contesta. En un programa ajeno aparece un `if` con un punto y coma dentro:
+
+<Codigo ejemplo="simbolos-y-contexto/if-con-inicio" archivo="inicio.cpp" resalta="7" />
+
+Para saber qué es, se puede ir a la gramática. El anexo A de la norma la tiene entera, en veintidós páginas ordenadas por temas. No está para leerla seguida. Se entra por la palabra que ya conoces, `if`, que está en las sentencias, el apartado A.6. Estas son dos de sus formas:
+
+```text
+selection-statement :
+    if constexpr(opt) ( init-statement(opt) condition ) statement
+    if constexpr(opt) ( init-statement(opt) condition ) statement else statement
+```
+
+Hacen falta tres convenios. A la izquierda de `:` está lo que se define, y debajo, sus formas. `if`, `else` y los paréntesis se escriben tal cual, y las demás palabras son otras reglas, que se buscan aparte y que la norma pone en cursiva. Lo que lleva *opt*, allí en letra pequeña, puede faltar.
+
+Con eso se lee que, dentro de los paréntesis y antes de la condición, cabe algo que se llama *init-statement*. Un paso más, y la propia gramática dice qué puede ser, una expresión, una declaración sencilla o un alias, y las tres acaban en punto y coma:
+
+```text
+init-statement :
+    expression-statement
+    simple-declaration
+    alias-declaration
+```
+
+La línea 7 declara `sitio`, y luego pregunta por él. El *init-statement* es la declaración, y `sitio` solo existe dentro del `if`.
+
+El anexo empieza avisando de lo que no es. Es una ayuda para entender, acepta más programas de los correctos, y las reglas para deshacer ambigüedades y las de los tipos van aparte <F id="07-spec-2023-wg21-cpp23-n4950" en="§A.1, párr. 1" />. Esta función cumple la gramática letra por letra, porque `break ;` es una sentencia:
+
+<Codigo ejemplo="simbolos-y-contexto/break-suelto" archivo="suelto.cpp" />
+
+<Salida ejemplo="simbolos-y-contexto/break-suelto" paso="gcc" />
+
+Que `break` tenga que estar dentro de un bucle o de un `switch` lo dice el texto de su apartado <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.7.2, párr. 1" />, y la gramática no lo sabe. Si algo no aparece en el anexo, no es C++. Si aparece, todavía hay que leer el apartado.
+
+`T * x;` cumple dos reglas distintas del mismo anexo, *simple-declaration* y *expression-statement*. Para saber cuál, hay que mirar qué es `T`.
+
+<Diseccion id="dis-t-asterisco-x" />
+
+## Ejercicios
+
+<Ejercicio id="dos-oficios" titulo="Un oficio por cada símbolo" tipo="lapiz">
+
+En cada línea hay al menos un símbolo que sale dos veces con oficios distintos, o dos símbolos fáciles de confundir. Di qué hace cada uno. `g` y `h` son funciones, `p` y `b` son punteros a `int`, y `a` y `n` son `int`.
+
+1. `int (*f)(int&&);`
+2. `auto [x, y] = g(*p);`
+3. `int z = a * *b;`
+4. `h(&m[1]);`
+5. `[&](auto&&... xs) { return n + (xs + ...); }`
+
+<Pista>
+
+Para cada símbolo, mira qué tiene justo a la izquierda. ¿Un valor, un tipo, un operador, nada?
+
+</Pista>
+
+<Solucion>
+
+1. El asterisco declara un puntero, y los paréntesis que lo rodean agrupan. Los otros paréntesis llevan los parámetros. `&&` es una referencia a algo de paso. Entero, `f` es un puntero a una función que recibe un `int&&` y devuelve un `int`.
+2. Los corchetes reparten el resultado en `x` e `y`. Los paréntesis llaman a `g`. El asterisco va adonde señala `p`, porque no tiene ningún valor delante.
+3. El primer asterisco multiplica y el segundo va adonde señala `b`.
+4. `&` da una dirección, la de `m[1]`, porque los corchetes se agarran más que él. Los paréntesis llaman.
+5. Los corchetes empiezan una lambda y el `&` de dentro captura por referencia. `auto&&` acepta cualquier objeto. Los primeros puntos juntan los parámetros en `xs` y los segundos los suman. Los paréntesis de `(xs + ...)` no agrupan, son parte del pliegue y no se pueden quitar.
+
+El fallo más frecuente está en la 1, leer `*f` como «lo que señala f». La línea empieza por un tipo, así que presenta un nombre y todavía no usa nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="a-menor-que-b" titulo="Una expresión con dos significados" tipo="codigo">
+
+Escribe dos programas que contengan la expresión `a < b > (c)`. En el primero tiene que ser una llamada a una función, y en el segundo, dos comparaciones. Compílalos con `-Wall` en los dos compiladores.
+
+<Pista>
+
+En el primero, `a` tiene que ser algo que admita una lista entre ángulos. ¿Qué puede ser `b` entonces?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="simbolos-y-contexto/dos-lecturas" archivo="plantilla.cpp" resalta="3,4,11" />
+
+<Codigo ejemplo="simbolos-y-contexto/dos-lecturas" archivo="variables.cpp" resalta="4,7" />
+
+El primero escribe 42, porque llama a `a<40>` con un 2. `b` tiene que ser `const` para poder ir entre los ángulos.
+
+El segundo compara `1 < 40`, que es cierto, y luego `true > 2`, que es falso. GCC avisa de que eso no es lo que parece en matemáticas, y Clang 21 ni siquiera lo compila:
+
+<Salida ejemplo="simbolos-y-contexto/dos-lecturas" paso="variables-clang" />
+
+El tropiezo habitual es declarar `b` sin `const` en el primero. El error se queja entonces de que el valor de `b` no se sabe al compilar, y es buena señal. Quiere decir que ya ha leído los ángulos como una lista.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-regla-de-t-de-a" titulo="Encontrar la regla en el anexo" tipo="lapiz">
+
+`unique_lock<mutex>(cerrojo);` se lee como una declaración. Busca en el apartado A.7 las reglas por las que `T(a);` cumple la gramática de *simple-declaration*, y escribe el camino.
+
+<Pista>
+
+Empieza por *simple-declaration* y sigue por lo que va detrás del tipo. Buscas una regla que admita unos paréntesis alrededor de un nombre.
+
+</Pista>
+
+<Solucion>
+
+Una *simple-declaration* es *decl-specifier-seq init-declarator-list(opt)* y un punto y coma. `T` es el *decl-specifier-seq*. Para `(a)`:
+
+- *init-declarator-list* es un *init-declarator*, y este, un *declarator* con un valor inicial que puede faltar;
+- *declarator* puede ser un *ptr-declarator*;
+- *ptr-declarator* puede ser un *noptr-declarator*;
+- y *noptr-declarator* tiene entre sus formas `( ptr-declarator )`.
+
+Dentro de los paréntesis se da otra vuelta y se llega a `a`, que es un *declarator-id*.
+
+Esa forma está en la gramática porque hace falta en otros sitios. En `int (*p)[3];` los paréntesis cambian el significado. En `T(a);` no cambian nada, y la gramática no lo prohíbe.
+
+Quien se queda en que «el anexo dice que es una declaración» se salta un paso. El anexo la acepta de las dos maneras. Quien decide es el §8.9.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arreglar-la-cabecera" titulo="Quitar la directiva de la cabecera" tipo="codigo">
+
+Arregla `utiles.h` para que la puerta se quede al 100 % con todas las ediciones. Hazlo de dos maneras, una que cambie una línea y otra que además evite que esto le pase a la siguiente función. ¿Qué puede dejar de compilar en los archivos que incluían la cabecera?
+
+<Pista>
+
+`min` también viene de `std`.
+
+</Pista>
+
+<Solucion>
+
+La corta es borrar `using namespace std;` y escribir `std::min(t, 1.0f)`. Sin la directiva, `lerp(0.0, 100.0, tiempo)` solo encuentra la de la cabecera, y vuelve a dar 100.
+
+La otra es meter `lerp` en un espacio de nombres propio y llamarla con el apellido. Así da igual que alguien abra `std` en su archivo, como en la línea 5.
+
+<Codigo ejemplo="simbolos-y-contexto/lerp-con-apellido" archivo="utiles.h" resalta="4" />
+
+<Codigo ejemplo="simbolos-y-contexto/lerp-con-apellido" archivo="puerta.cpp" resalta="5,9" />
+
+<Salida ejemplo="simbolos-y-contexto/lerp-con-apellido" paso="cpp20" />
+
+Dejarán de compilar los archivos que escribían `vector` o `string` sin apellido y lo tenían gracias a esta cabecera, sin saberlo. Ese es el motivo por el que cuesta tanto quitar una de estas líneas de un proyecto grande, y el motivo para no ponerla.
+
+Quien intenta arreglarlo desde `puerta.cpp`, poniendo todos los números en `float`, se lleva otra sorpresa. `std::lerp` tiene también una versión para `float`, idéntica a la nuestra por fuera, y en C++20 deja de compilar:
+
+<Salida ejemplo="simbolos-y-contexto/lerp" paso="floats" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mirar-el-arbol" titulo="Lo que cuelga de un asterisco" tipo="instrumento">
+
+En los rayos X del principio del capítulo, mira la capa del árbol y la del código intermedio.
+
+1. Bajo el `VarDecl` de `x` no cuelga nada. Bajo el `BinaryOperator` cuelgan cuatro nodos. ¿Por qué?
+2. ¿En qué capa deja de verse que `x` era un puntero a `T` y no a otra cosa?
+3. Si compilaras `multiplica` con `-O2`, ¿qué quedaría de la multiplicación?
+
+<Pista>
+
+Para la 3, piensa en qué hace alguien con el resultado.
+
+</Pista>
+
+<Solucion>
+
+1. Una declaración sin valor inicial no calcula nada. Una multiplicación necesita dos valores, y cada uno está hecho de dos nodos, el que nombra la variable y el que lee lo que hay en ella (`LValueToRValue`).
+2. En el código intermedio. Allí es `ptr`, un puntero a secas, y da igual a qué señale.
+3. Nada. El resultado no se usa y leer un `int` corriente no tiene efectos, así que la función queda en un `ret`. Es lo que ya decía el aviso de GCC, «statement has no effect».
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="nombres-para-un-motor" titulo="Espacios de nombres para un motor de juegos" tipo="diseno">
+
+Escribes un motor con partes de sonido, física y dibujo, que se distribuye como biblioteca. Dentro de un año cambiará la función que calcula choques, y habrá juegos que no puedan actualizarse. Decide qué espacios de nombres pones, cuáles son `inline`, dónde van las funciones auxiliares y qué dices a quien lo use sobre `using namespace`.
+
+<Pista>
+
+Piensa en tres personas distintas, la que usa el motor, la que lo escribe y la que tiene un juego compilado hace un año.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende bien:
+
+- Uno de fuera con el nombre del motor, poco corriente, para no chocar con nadie. Dentro, uno por parte, `motor::sonido`, `motor::fisica` y `motor::dibujo`.
+- En `fisica`, `inline namespace v1`. Cuando cambie el choque se añade `v2`, el `inline` pasa a esa y `v1` se queda. Los juegos compilados hace un año siguen enlazando con `v1`, porque su nombre está en el símbolo.
+- Las funciones auxiliares de un solo `.cpp`, en un espacio sin nombre. Las que necesitan varios archivos y no son para fuera, en `motor::fisica::interno`, que no esconde nada pero avisa.
+- Ningún `using namespace` en las cabeceras. A quien lo use se le propone un alias, `namespace fis = motor::fisica;`.
+
+Poner un espacio por clase, `motor::fisica::choques::Choque`, es el exceso contrario. Los apellidos cuestan de escribir, y si dos cosas no se van a confundir no lo necesitan.
+
+Hacer `inline` las tres partes tampoco es buena idea. `motor::abrir` podría ser la de sonido o la de dibujo, y se perdería lo que se buscaba.
+
+</Solucion>
+
+</Ejercicio>

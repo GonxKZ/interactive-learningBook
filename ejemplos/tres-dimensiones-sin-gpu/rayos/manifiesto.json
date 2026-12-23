@@ -2,7 +2,8 @@
   "id": "tres-dimensiones-sin-gpu/rayos",
   "titulo": "Un laberinto dibujado con letras, un rayo por columna",
   "archivos": [
-    "rayos.cpp"
+    "rayos.cpp",
+    "tablas.cpp"
   ],
   "pasos": [
     {
@@ -24,6 +25,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "64 rayos, 341 casillas"
+        }
+      }
+    },
+    {
+      "id": "tablas",
+      "titulo": "Con las paredes de tablas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tablas.cpp -o tablas && ./tablas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "##::##::#::#:#:###::#::#::##:##::#::####:#:#######:::::#####::::|"
         }
       }
     }

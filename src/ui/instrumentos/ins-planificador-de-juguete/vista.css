@@ -22,8 +22,22 @@
     font-style: normal;
   }
 
+  /* Los dos llevan ancho propio: que quepan en un renglón o en dos no depende de sus cifras. */
+  .juguete__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--e2);
+  }
+
+  .juguete__cambios {
+    flex: 1 0 9.5rem;
+    color: var(--tinta-secundaria);
+  }
+
   .juguete__reloj {
-    justify-self: start;
+    flex: none;
+    min-inline-size: 4rem;
     min-block-size: var(--cabeza);
     align-content: center;
     border-inline-start: var(--trazo-firme) solid var(--acento);
@@ -166,7 +180,9 @@
     display: grid;
     place-items: center;
     inline-size: calc(var(--cuenta) - 2px);
-    block-size: 100%;
+    /* Dos píxeles más arriba, para tapar también la punta de los avisos que pasan por debajo. */
+    block-size: calc(100% + 2px);
+    margin-block-start: -2px;
     background: var(--papel-elevado);
   }
 

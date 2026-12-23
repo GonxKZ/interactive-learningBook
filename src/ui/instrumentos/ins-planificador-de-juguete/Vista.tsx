@@ -147,7 +147,7 @@ function Renglon({ estado, pieza, cual, dedo }: DeUna & { readonly dedo: number 
 }
 
 function Vista({ estado, anterior, escena, configuracion, paso, medio, pieza }: Props) {
-  const { politica, ahora } = estado;
+  const { politica, ahora, cambios } = estado;
   const escala = laEscala(escena, configuracion);
   const enPapel = medio === 'papel';
   const ancho = Math.max(ahora, enPapel ? 1 : escala.ventana);
@@ -162,9 +162,14 @@ function Vista({ estado, anterior, escena, configuracion, paso, medio, pieza }: 
   };
   return (
     <div className="tiempo juguete banco__desliza" data-politica={politica} style={medidas}>
-      <p className="juguete__reloj" {...pieza('reloj')}>
-        <b data-valor>{ahora} ms</b>
-      </p>
+      <div className="juguete__cabecera">
+        <p className="juguete__reloj" {...pieza('reloj')}>
+          <b data-valor>{ahora} ms</b>
+        </p>
+        <p className="juguete__cambios">
+          <b>{cambios}</b> {cambios === 1 ? 'cambio' : 'cambios'} de tarea
+        </p>
+      </div>
       <Abaco estado={estado} anterior={anterior} pieza={pieza} />
       <Rollo ancho={ancho}>
         <i className="tiempo-ahora" style={enElInstante(ahora)} />

@@ -1,0 +1,73 @@
+{
+  "id": "traits-y-sfinae/preguntar",
+  "titulo": "Una pregunta sobre un tipo",
+  "determinista": true,
+  "archivos": [
+    "tamano.cpp",
+    "preguntas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tamano",
+      "titulo": "Un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "tamano-clang",
+      "titulo": "Un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "numero",
+      "titulo": "Un número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNUMERO tamano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "request for member ‘size’ in ‘x’, which is of non-class type"
+      }
+    },
+    {
+      "id": "numero-clang",
+      "titulo": "Un número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNUMERO tamano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a structure or union"
+      }
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Cinco respuestas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra preguntas.cpp -o preguntas && ./preguntas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false true\ntrue\nfalse\ntrue\ntrue"
+        }
+      }
+    },
+    {
+      "id": "preguntas-clang",
+      "titulo": "Cinco respuestas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra preguntas.cpp -o preguntas && ./preguntas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false true\ntrue\nfalse\ntrue\ntrue"
+        }
+      }
+    }
+  ]
+}

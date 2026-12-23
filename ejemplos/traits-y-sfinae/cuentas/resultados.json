@@ -1,0 +1,78 @@
+{
+  "id": "traits-y-sfinae/cuentas",
+  "huella": "bf68aed8e4aef593ce6645946ec13b6cdf7b6f1d3736f6f6f6b40e1a41b70cea",
+  "huellas": {
+    "manifiesto": "ffc132dca6fd067acf9f6d7c630cbe0c2166011251267b0f9c6d88788e6ec057",
+    "archivos": [
+      {
+        "nombre": "factorial.cpp",
+        "huella": "4b8ee3ebb8769a54deb8f981216dfe40868cc58d23c2e5051f03a030fe9c2ede"
+      },
+      {
+        "nombre": "potencia.cpp",
+        "huella": "d0cdde72bdffdb02595daae9f633ecd5f11818b0520d80c5faa0ceb941aaa10a"
+      },
+      {
+        "nombre": "corriente.cpp",
+        "huella": "163eb120550bde95e51b8ba839be7289d9dd9ff47b68e8e8a98fa672bfe74634"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:58:56.672Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "factorial",
+      "orden": "g++ -std=c++23 -Wall -Wextra factorial.cpp -o factorial && ./factorial",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3628800 3628800\n",
+      "errores": ""
+    },
+    {
+      "id": "factorial-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra factorial.cpp -o factorial && ./factorial",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3628800 3628800\n",
+      "errores": ""
+    },
+    {
+      "id": "potencia",
+      "orden": "g++ -std=c++23 -O2 -S potencia.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/ret/p' | grep mulsd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmulsd\t%xmm0, %xmm0\n\tmulsd\t%xmm0, %xmm0\n\tmulsd\t%xmm1, %xmm0\n\tmulsd\t%xmm0, %xmm0\n",
+      "errores": ""
+    },
+    {
+      "id": "potencia-clang",
+      "orden": "clang++ -std=c++23 -O2 -S potencia.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/ret/p' | grep mulsd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmulsd\t%xmm0, %xmm1\n\tmulsd\t%xmm1, %xmm1\n\tmulsd\t%xmm1, %xmm0\n\tmulsd\t%xmm0, %xmm0\n",
+      "errores": ""
+    },
+    {
+      "id": "corriente",
+      "orden": "g++ -std=c++23 -O2 -S corriente.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/^.LFE/p' | grep -E 'mulsd|call|jmp'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tcall\t_Z8potenciadi\n\tmulsd\t%xmm0, %xmm0\n\tmulsd\t%xmm0, %xmm0\n\tmulsd\t%xmm2, %xmm0\n\tmulsd\t%xmm0, %xmm0\n",
+      "errores": ""
+    },
+    {
+      "id": "corriente-clang",
+      "orden": "clang++ -std=c++23 -O2 -S corriente.cpp -o - | sed -n '/^_Z9a_la_diezd:/,/^.Lfunc_end/p' | grep -E 'mulsd|call|jmp'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tjmp\t_Z8potenciadi                   # TAILCALL\n",
+      "errores": ""
+    }
+  ]
+}

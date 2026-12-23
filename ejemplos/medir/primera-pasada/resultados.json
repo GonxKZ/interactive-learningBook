@@ -1,0 +1,40 @@
+{
+  "id": "medir/primera-pasada",
+  "huella": "13572d3970aa5dc15df0b0875fb92865cb9ccd10a2fae439755b295e167b6863",
+  "huellas": {
+    "manifiesto": "a24af5c0a2cd9bb2eff2c679225ec475ac539f685a7549fee027c00f23412255",
+    "archivos": [
+      {
+        "nombre": "pasadas.cpp",
+        "huella": "5122404c52af390894557d9dd5e7841443d1efa9a29e2738a13d3dd928679711"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:40.951Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.31
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasadas.cpp -o pasadas && ./pasadas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pasada    fallos  ciclos por linea\n     1      4095             170.7\n     2         0              15.0\n     3         0              13.2\n     4         0              10.6\n     5         0               6.9\n     6         0               7.8\n",
+      "errores": ""
+    }
+  ]
+}

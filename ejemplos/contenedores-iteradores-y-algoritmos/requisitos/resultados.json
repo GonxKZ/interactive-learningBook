@@ -1,0 +1,85 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/requisitos",
+  "huella": "5a805c06c8f26f8ba9536de19807e1ee2611e67eee78d39478371e9c6bb9e536",
+  "huellas": {
+    "manifiesto": "8ef02031f07618874748646b03b64feeb99afd2e9a8f2dcddedf89f512984888",
+    "archivos": [
+      {
+        "nombre": "binaria.cpp",
+        "huella": "1ffa1008f3f3560c1a5917e1c0fe7cf376db346a322b91f2e74b7c615a511b29"
+      },
+      {
+        "nombre": "miembro.cpp",
+        "huella": "9cdf0ada57a27a380e8578b3a6798a1d2fba4fece3fa5b0e8b951c761f5c4421"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "a8045c53bad0ac357375deca8f43babcb7f7d8802b6cb60761d4a61a5645a6b4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:33:41.972Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.54
+  },
+  "pasos": [
+    {
+      "id": "binaria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 binaria.cpp -o binaria && ./binaria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector: 700000, 20 comparaciones\nlista:  700000, 20 comparaciones y 1999992 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "binaria-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 binaria.cpp -o binaria && ./binaria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector: 700000, 20 comparaciones\nlista:  700000, 20 comparaciones y 1999992 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "miembro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 miembro.cpp -o miembro && ./miembro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::find: 700000, 700001 comparaciones\ns.find:    700000, 22 comparaciones\n",
+      "errores": ""
+    },
+    {
+      "id": "miembro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 miembro.cpp -o miembro && ./miembro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::find: 700000, 700001 comparaciones\ns.find:    700000, 22 comparaciones\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-asan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address orden.cpp -o orden && ./orden 2>&1 | grep -E \"ERROR|READ of\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: heap-buffer-overflow on address ‹A›\nREAD of size 4 at ‹A› thread T0\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG orden.cpp -o orden && ./orden 2>&1 | grep -E \"^Error|assert\" | sed -E \"s/^==[0-9]+==//; s/ at pc .*//\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Error: comparison doesn't meet irreflexive requirements, assert(!(a < a)).\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "contratos/hoy",
+  "huella": "a62debbad72931572ae98b27f2afa540566a84238ad3ee062a0ecef0515ea723",
+  "huellas": {
+    "manifiesto": "7b2e116e7f0eb796cb5a0f4bfb31865443ac330fe78663ee99b5f270b8a221a0",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "2d219d7cecc437a765a803c9726a9fdac8ad25831edcdc78065952d811335d42"
+      },
+      {
+        "nombre": "manejador.cpp",
+        "huella": "65fcd94af640a15e073f0f732f24052030ceed32bd9b11893d518dca5aa4fd90"
+      },
+      {
+        "nombre": "antigua.cpp",
+        "huella": "57cb8cc9df9f2fb3d5171633df6b6b88513a339e35739ac1633602edd5a9977e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:21:17.480Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++26 -fcontracts -fno-diagnostics-show-caret cuenta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cuenta.cpp:5:5: error: expected initializer before ‘pre’\ncuenta.cpp: In function ‘int main()’:\ncuenta.cpp:15:41: error: ‘descontar’ was not declared in this scope\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics cuenta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cuenta.cpp:5:5: error: expected function body after function declarator\n"
+    },
+    {
+      "id": "clang-antigua",
+      "orden": "clang++ -std=c++26 -fno-caret-diagnostics antigua.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "antigua.cpp:5:10: error: expected ','\nantigua.cpp:6:11: error: expected ','\nantigua.cpp:5:7: warning: unknown attribute 'pre' ignored [-Wunknown-attributes]\nantigua.cpp:6:7: warning: unknown attribute 'post' ignored [-Wunknown-attributes]\n"
+    },
+    {
+      "id": "cabecera",
+      "orden": "g++ -std=c++26 -fcontracts -fno-diagnostics-show-caret -c manejador.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "manejador.cpp:1:10: fatal error: contracts: No such file or directory\ncompilation terminated.\n"
+    }
+  ]
+}

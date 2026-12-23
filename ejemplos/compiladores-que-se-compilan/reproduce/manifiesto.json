@@ -1,0 +1,11 @@
+{
+  "id": "compiladores-que-se-compilan/reproduce",
+  "titulo": "Un programa que escribe su propio código",
+  "archivos": ["copia.c", "equipaje.c"],
+  "pasos": [
+    {"id": "copia", "titulo": "Lo que escribe, comparado con lo que se ha compilado", "orden": "gcc copia.c -o copia && ./copia > otra.c && cmp copia.c otra.c && echo \"son iguales, y miden $(wc -c < otra.c) bytes\"", "espera": {"clase": "exito", "salida": {"contiene": "son iguales"}}},
+    {"id": "generaciones", "titulo": "La copia de la copia", "orden": "clang otra.c -o copia && ./copia | cmp - copia.c && echo iguales", "espera": {"clase": "exito", "salida": {"contiene": "iguales"}}},
+    {"id": "equipaje", "titulo": "Con un comentario dentro", "orden": "gcc equipaje.c -o copia && ./copia > otra.c && cmp otra.c equipaje.c && head -1 otra.c", "espera": {"clase": "exito", "salida": {"contiene": "// Con equipaje."}}}
+  ],
+  "determinista": true
+}

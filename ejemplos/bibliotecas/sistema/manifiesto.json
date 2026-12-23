@@ -1,0 +1,65 @@
+{
+  "id": "bibliotecas/sistema",
+  "titulo": "Resolver sistemas de ecuaciones",
+  "archivos": [
+    "sistema.cu",
+    "reloj.h"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con cuSOLVER",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sistema.cu -lcusolver -lcublas -o sistema",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Resolver los cuatro",
+      "orden": "./sistema > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "pequenos",
+      "titulo": "Dos ecuaciones",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^sin solucion +info = 2$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "grande",
+      "titulo": "Ocho mil ecuaciones",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^float, y se corrige +\\d+ +\\de-1\\d +\\(\\d+ vueltas\\)$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

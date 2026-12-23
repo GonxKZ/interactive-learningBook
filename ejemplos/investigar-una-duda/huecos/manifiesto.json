@@ -1,0 +1,46 @@
+{
+  "id": "investigar-una-duda/huecos",
+  "titulo": "Los huecos de una partícula",
+  "archivos": [
+    "particulas.h",
+    "usa.c",
+    "no-usa.c",
+    "al-final.c"
+  ],
+  "pasos": [
+    {
+      "id": "pahole",
+      "titulo": "Lo que dice pahole",
+      "orden": "clang -std=c23 -g -c usa.c && pahole -C particula usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 bytes hole"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Quién avisa del hueco y cuándo",
+      "orden": "for f in usa.c no-usa.c; do for c in gcc clang; do for modo in -fsyntax-only -c; do\n  $c -std=c23 -Wpadded $modo $f 2> avisos\n  printf '%-9s %-5s %-14s %s\\n' $f $c $modo $(grep -c warning: avisos)\ndone; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "usa.c     clang -c"
+        }
+      }
+    },
+    {
+      "id": "al-final",
+      "titulo": "Con viva al final",
+      "orden": "clang -std=c23 -g -c al-final.c && pahole -C particula al-final.o | tail -n 8",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "padding: 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

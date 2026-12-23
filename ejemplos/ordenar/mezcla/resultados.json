@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/mezcla",
+  "huella": "117c1f1b308e7e681501c01703280251a3d1b9e60e7516ac3d05121fd2c7f588",
+  "huellas": {
+    "manifiesto": "a0766dadc99702548d510653ff726864f3f93075983262264044ca1c08fb19b2",
+    "archivos": [
+      {
+        "nombre": "mezcla.cpp",
+        "huella": "2805b6a663517d25a61120b958044ad2b3f754949f495b623d967b9f494ca587"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:58:09.217Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 mezcla.cpp -o mezcla && ./mezcla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "52a  47b  61c  47d  58e  49f  47g  55h  \n47b  52a  47d  61c  49f  58e  47g  55h  \n47b  47d  52a  61c  47g  49f  55h  58e  \n47b  47d  47g  49f  52a  55h  58e  61c  \n\n       n    comparaciones    n·log2 n\n    1024             8948       10240\n   32768           450250      491520\n 1048576         19644962    20971520\n",
+      "errores": ""
+    }
+  ]
+}

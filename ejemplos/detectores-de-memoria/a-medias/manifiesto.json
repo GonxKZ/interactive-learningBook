@@ -1,0 +1,52 @@
+{
+  "id": "detectores-de-memoria/a-medias",
+  "titulo": "Un entero que empieza dentro y acaba fuera",
+  "archivos": [
+    "caja.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con AddressSanitizer de GCC",
+      "orden": "gcc -std=c23 -g -fsanitize=address caja.c -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escritos los bytes 6 a 9"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con AddressSanitizer de Clang",
+      "orden": "clang -std=c23 -g -fsanitize=address caja.c -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "escritos los bytes 6 a 9"
+        }
+      }
+    },
+    {
+      "id": "con-ubsan",
+      "titulo": "Con UndefinedBehaviorSanitizer",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined caja.c -o caja && ./caja 2>&1 | grep 'runtime error' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "misaligned address"
+      }
+    },
+    {
+      "id": "con-memcheck",
+      "titulo": "Con Memcheck",
+      "orden": "gcc -std=c23 -g caja.c -o caja && valgrind ./caja 2>&1 | grep -E 'Invalid|caja.c|Address|SUMMARY' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "valgrind",
+        "aviso": "Invalid write of size 4"
+      }
+    }
+  ],
+  "determinista": true
+}

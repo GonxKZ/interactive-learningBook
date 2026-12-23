@@ -1,0 +1,40 @@
+{
+  "id": "ordenar/sin-saltos",
+  "huella": "2b1e95db540fedd01f6982230c1aac95cfef72d3b40ded0e2cd38be468ad588c",
+  "huellas": {
+    "manifiesto": "bfe6154961d18a92637fee32d8753350b90b9b9203e65f37814857bd5ada5c10",
+    "archivos": [
+      {
+        "nombre": "particion.hpp",
+        "huella": "92420df28ccd810e0bb4c0c384c63ba9a1855f93625f0893a51f8cf618447e37"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "8888d364614c335edec4ad916fb6b9b6bad37177e958220a6edb1ad064189916"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:00:02.117Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.12
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && cuenta() { valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./contar $1 $2 2>&1 | awk '{ gsub(\",\", \"\") } / I +refs/ { i = $NF } /Mispredicts/ { m = $3 } END { print i, m }'; }; echo 'por cada mil números     instrucciones  saltos mal adivinados'; for e in al-azar en-orden; do set -- $(cuenta nada $e); i0=$1 m0=$2; for c in con sin; do set -- $(cuenta $c $e); printf '%s, %-3s salto %*d %22d\\n' $e $c 10 $((($1-i0)/1000)) $((($2-m0+500)/1000)); done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por cada mil números     instrucciones  saltos mal adivinados\nal-azar, con salto       8499                    500\nal-azar, sin salto      10999                      0\nen-orden, con salto       8489                      0\nen-orden, sin salto      10989                      0\n",
+      "errores": ""
+    }
+  ]
+}

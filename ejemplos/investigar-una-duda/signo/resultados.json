@@ -1,0 +1,45 @@
+{
+  "id": "investigar-una-duda/signo",
+  "huella": "f8da43c73fed846781e2847fa28b0e9db481b0eaa22416eb51db4d6b1d45ff25",
+  "huellas": {
+    "manifiesto": "e87105d4ea64a92ad02317835c747278f3cd56832840a09b43d8c79ee080af38",
+    "archivos": [
+      {
+        "nombre": "signo.c",
+        "huella": "71f023a87491280c497b47f5acc1e54950aa6175b986ccca3042350df0c34dfd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:24:16.035Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "aqui",
+      "orden": "clang -std=c23 signo.c -o signo && ./signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-1\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiado",
+      "orden": "clang -std=c23 -funsigned-char signo.c -o signo && ./signo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "255\n",
+      "errores": ""
+    },
+    {
+      "id": "macro",
+      "orden": "for t in x86_64-linux-gnu aarch64-linux-gnu; do\n  echo \"$t: $(clang --target=$t -dM -E -x c /dev/null | grep -cw __CHAR_UNSIGNED__)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-linux-gnu: 0\naarch64-linux-gnu: 1\n",
+      "errores": ""
+    }
+  ]
+}

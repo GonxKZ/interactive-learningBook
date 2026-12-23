@@ -1,0 +1,46 @@
+{
+  "id": "rx-asan-nombra-el-error",
+  "titulo": "Escribir un byte, sin AddressSanitizer y con él",
+  "archivo": "apuntar.c",
+  "capas": [
+    { "id": "sin-asan", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    {
+      "id": "con-asan",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -fsanitize=address"
+    },
+    {
+      "id": "con-asan-gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fsanitize=address"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sin-asan",
+      "de": "*donde = 'x';",
+      "contiene": "120",
+      "texto": "Es toda la función. `120` es el código de la letra `x`."
+    },
+    {
+      "capa": "con-asan",
+      "de": "*donde = 'x';",
+      "contiene": "shr",
+      "texto": "Quita tres bits, que es dividir la dirección entre ocho."
+    },
+    {
+      "capa": "con-asan",
+      "de": "*donde = 'x';",
+      "contiene": "2147450880",
+      "texto": "Suma `0x7fff8000`, que en decimal es ese número, y lee un byte de esa dirección."
+    },
+    {
+      "capa": "con-asan",
+      "de": "*donde = 'x';",
+      "contiene": "__asan_report_store1",
+      "texto": "Solo se llega aquí si el byte dice que no. Es la función que escribe el informe, y no vuelve."
+    }
+  ]
+}

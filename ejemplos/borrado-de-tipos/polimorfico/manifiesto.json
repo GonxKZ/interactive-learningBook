@@ -1,0 +1,32 @@
+{
+  "id": "borrado-de-tipos/polimorfico",
+  "titulo": "Una copia que sabe qué está copiando",
+  "determinista": true,
+  "archivos": [
+    "polimorfico.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "polimorfico",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 36\nesta biblioteca no tiene std::indirect\nni std::polymorphic"
+        }
+      }
+    },
+    {
+      "id": "polimorfico-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra polimorfico.cpp -o polimorfico && ./polimorfico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9 36\nesta biblioteca no tiene std::indirect\nni std::polymorphic"
+        }
+      }
+    }
+  ]
+}

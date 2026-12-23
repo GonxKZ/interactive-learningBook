@@ -1,0 +1,41 @@
+{
+  "id": "dibujo-dirigido-por-gpu/luz",
+  "huella": "f3523e4cf7db940bca76579d502703acde8845b47ff25b0d01cda0cb1f2dfa41",
+  "huellas": {
+    "manifiesto": "715e68d97deb6fbc853b83524680dc1d2cb7bb1d8417f70305c5bf6a63d2bbd6",
+    "archivos": [
+      {
+        "nombre": "cache.cpp",
+        "huella": "c7845c28009a0a1cfd7deb274c20a93c2f837b5512fb33212368ba1eadf0ee83"
+      },
+      {
+        "nombre": "sondas.cpp",
+        "huella": "9f9a562a482c7c3d796b9259a11f2e28150a3e5a7ccbdfcaf99a93604199c6cc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:49:22.867Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cache",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cache.cpp -o cache && ./cache",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rehace 128 de 4096 por fotograma y se usan 512\npor turno:         la luz que se ve tiene 15.4 fotogramas de media y 31 como mucho\npor lo que se usa: la luz que se ve tiene  1.5 fotogramas de media y 4 como mucho\n",
+      "errores": ""
+    },
+    {
+      "id": "sondas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror sondas.cpp -o sondas && ./sondas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           por píxel        error tras el poste\ncon 400 rayos                 400.00          0 %         0.003\ncon uno                         1.00        559 %         0.000\n64 en cada sonda                0.25         34 %         0.013\n",
+      "errores": ""
+    }
+  ]
+}

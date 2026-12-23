@@ -129,11 +129,11 @@ const tabla: TablaExplicada = {
           causa: 'Un color con su alfa. Si quiere, también otra profundidad.',
           casos: [
             {
-              cuando: 'Escribe la profundidad',
-              pasa: 'Se tiene que ejecutar en todos los fragmentos, también en los tapados.',
+              cuando: 'Solo copia el color que le llega mezclado',
+              pasa: 'Sale el mismo que en nuestro programa, con 1 de diferencia como mucho.',
               visto: {
-                ejemplo: 'del-triangulo-al-pixel/profundidad',
-                linea: 'escribe la profundidad  de cerca a lejos  655360, de lejos a cerca  655360',
+                ejemplo: 'del-triangulo-al-pixel/cauce',
+                linea: 'la mayor diferencia de color es de 1 entre 255',
               },
             },
           ],

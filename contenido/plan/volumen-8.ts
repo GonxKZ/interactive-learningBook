@@ -941,7 +941,7 @@ const c10 = planificar({
     {
       id: 'subir-calcular-y-bajar-a-la-vez',
       compromiso:
-        'Cómo se parte un trabajo en trozos y streams para solapar copias y cálculo, y por qué en este portátil 256 MiB pasan de 44 a 25,2 ms.',
+        'Cómo se parte un trabajo en trozos y streams para solapar copias y cálculo, y por qué en este portátil 256 MiB pasan de 42 a 27 ms.',
     },
     {
       id: 'dos-motores-de-copia',
@@ -961,27 +961,27 @@ const c10 = planificar({
     {
       id: 'kernels-a-la-vez',
       compromiso:
-        'Cuándo dos kernels de streams distintos se ejecutan a la vez (dos kernels de un bloque: 16,3 ms en un stream, 8,0 en dos) y cuándo lo impiden los recursos del SM.',
+        'Cuándo dos kernels de streams distintos se ejecutan a la vez (dos kernels de un bloque: 16,1 ms en un stream, 8,1 en dos) y cuándo lo impiden los recursos del SM.',
     },
     {
       id: 'el-coste-de-lanzar',
       compromiso:
-        'Cuánto cuesta lanzar un kernel (1,55 µs aquí con lanzamientos encadenados) y por qué con kernels de pocos microsegundos el lanzamiento pesa más que el cálculo.',
+        'Cuánto cuesta lanzar un kernel y por qué con kernels de pocos microsegundos el lanzamiento pesa más que el cálculo.',
     },
     {
       id: 'grafos-cuda',
       compromiso:
-        'Cómo un grafo CUDA describe una secuencia de operaciones una vez (a mano o capturando un stream), se instancia y se lanza de golpe, y por qué baja el coste a 0,51 µs por kernel.',
+        'Cómo un grafo CUDA describe una secuencia de operaciones una vez (a mano o capturando un stream), se instancia y se lanza de golpe, y por qué con kernels muy cortos baja el coste a menos de 1 µs.',
     },
     {
       id: 'reservar-en-orden',
       compromiso:
-        'Por qué `cudaFree` sincroniza el dispositivo y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool (89,3 µs frente a 7,8 µs por pareja).',
+        'Por qué `cudaFree` espera a la GPU y cómo `cudaMallocAsync` y `cudaFreeAsync` piden memoria en el orden del stream con un pool, y qué pasa con ese pool cuando la CPU espera.',
     },
     {
       id: 'sincronizaciones-escondidas',
       compromiso:
-        'Qué llamadas sincronizan sin decirlo (`cudaMalloc`, `cudaFree`, copias desde memoria paginable, el stream por defecto) y cómo se encuentran en una traza.',
+        'Qué llamadas esperan sin decirlo (`cudaFree`, `cudaMemcpy` con streams normales, copias desde memoria paginable, el stream por defecto) y cómo se encuentran en una traza.',
     },
   ],
   prerrequisitos: ['cruzar-el-bus', 'primer-kernel'],
@@ -992,10 +992,10 @@ const c10 = planificar({
     'varias-gpu',
     'particulas-en-gpu',
   ],
-  laboratorios: ['lab12'],
+  laboratorios: [],
   laminas: ['lam-tres-colas-y-dos-motores'],
   instrumentos: ['ins-lanzar-o-grafo'],
-  rayosx: ['rx-solapamiento-en-nsys'],
+  rayosx: [],
   terminos: [
     'stream-cuda',
     'stream-por-defecto',
@@ -2376,7 +2376,7 @@ const c23 = planificar({
     {
       id: 'la-cpu-y-la-gpu-a-la-vez',
       compromiso:
-        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el reparto a medias (de 14 a 17 ms) gana a cada procesador por separado (de 19 a 23 y 25 ms).',
+        'Cómo se reparte un trabajo entre la CPU y la GPU de esta máquina con los datos en la memoria del anfitrión, y por qué el mejor reparto es el que hace que los dos acaben a la vez, contando las copias.',
     },
     {
       id: 'repartir-sobre-la-marcha',

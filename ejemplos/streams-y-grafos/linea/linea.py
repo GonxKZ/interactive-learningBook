@@ -10,10 +10,14 @@ filas = {
 }
 principio = min(desde for fila in filas.values() for desde, _ in fila)
 final = max(hasta for fila in filas.values() for _, hasta in fila)
+# Un carácter por milisegundo. El número dice qué trozo empieza ahí.
+mitades = range(principio + 500_000, final, 1_000_000)
 for nombre, fila in filas.items():
     dibujo = ""
-    for trozo, (desde, hasta) in enumerate(fila, 1):
-        # Un carácter por milisegundo.
-        dibujo = dibujo.ljust(round((desde - principio) / 1e6)) + str(trozo) * round((hasta - desde) / 1e6)
-    print(f"{nombre:8}|{dibujo}")
+    antes = 0
+    for ahora in mitades:
+        trozo = next((t for t, (desde, hasta) in enumerate(fila, 1) if desde <= ahora < hasta), 0)
+        dibujo += " " if trozo == 0 else "=" if trozo == antes else str(trozo)
+        antes = trozo
+    print(f"{nombre:8}|{dibujo.rstrip()}")
 print(f"total: {(final - principio) / 1e6:.0f} ms")

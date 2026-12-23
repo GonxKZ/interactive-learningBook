@@ -1,6 +1,6 @@
 {
   "id": "streams-y-grafos/linea",
-  "huella": "0e09de8d220c5f49a96955770fc83a1c4b9c8e7977e364807c82a11a4b821076",
+  "huella": "880d28638f64e816b8f6337641f660f43d2a51cbd1422ff670f9ca9bdea723bd",
   "huellas": {
     "manifiesto": "1912779d41a69898930f7d50b648ebf2b463aaf182459b840096cf6ed14cc0f0",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "linea.py",
-        "huella": "370315df2f45d581d8fdfc02b0b6c0159c97a61a2a928508cbb7cdfe68df503b"
+        "huella": "fea00fc3d19946fff1a38d60fd47bd6b770d7345849b39e17c88215c039dd45f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:10:09.901Z",
+  "ejecutado": "2026-12-23T14:18:48.442Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -27,7 +27,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 25.97
+    "carga": 53.34
   },
   "pasos": [
     {
@@ -43,7 +43,7 @@
       "orden": "nsys profile -t cuda -f true -o registro ./linea 1 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sube    |11111           22222           33333            44444\ncalcula |     111111          222222          333333           444444\nbaja    |           11111           22222           333333           44444\ntotal: 65 ms\n",
+      "salida": "sube    |1=====            2=====            3====            4=====\ncalcula |      1=====            2=====           3=====            4=====\nbaja    |            1=====            2=====           3=====            4=====\ntotal: 71 ms\n",
       "errores": ""
     },
     {
@@ -51,7 +51,7 @@
       "orden": "nsys profile -t cuda -f true -o registro ./linea 2 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sube    |11111122222       333333344444\ncalcula |      1111111222222     33333344444444\nbaja    |            11111 222222      333333  44444\ntotal: 43 ms\n",
+      "salida": "sube    |1=====2=====      3======4=====\ncalcula |      1=====2=====       3=====4=====\nbaja    |            1=====2======      3=====4=====\ntotal: 43 ms\n",
       "errores": ""
     },
     {
@@ -59,7 +59,7 @@
       "orden": "nsys profile -t cuda -f true -o registro ./linea 3 > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 linea.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "sube    |1111122222333333  4444444\ncalcula |     1111111222222333333 444444\nbaja    |            111111222222 33333 44444\ntotal: 36 ms\n",
+      "salida": "sube    |1====2=====3======4======\ncalcula |     1=====2===== 3===== 4=====\nbaja    |           1======2=====3====  4====\ntotal: 36 ms\n",
       "errores": ""
     }
   ]

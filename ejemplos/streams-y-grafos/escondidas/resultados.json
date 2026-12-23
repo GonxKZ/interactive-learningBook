@@ -1,12 +1,12 @@
 {
   "id": "streams-y-grafos/escondidas",
-  "huella": "2863f59daa888af1cb881f6298c4aaca24ab931b65e44475f58f34a7a4fb5625",
+  "huella": "6fbb1179dc9263db116033a2af184ff22d010b524178cd7d489c37bd1cbe31c9",
   "huellas": {
     "manifiesto": "658294a2567e66009ca93c517581d425df44e360579d379524384da27bd25dfb",
     "archivos": [
       {
         "nombre": "escondidas.cu",
-        "huella": "ed6798dc2b26f7009a05da958fdc6a99dbdd89a919174bf19b55f077b392ef78"
+        "huella": "7fc748700bbf27c71ba592f3071bbd063c92a6458fe98b32f13c7fc7b9151b0a"
       },
       {
         "nombre": "bucle.cu",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:24:11.377Z",
+  "ejecutado": "2026-12-23T14:09:35.633Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -23,10 +23,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 71.48
+    "carga": 66.51
   },
   "pasos": [
     {
@@ -34,7 +34,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 escondidas.cu -o escondidas && ./escondidas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                          GPU libre    NonBlocking         normal\nun kernel en otro stream                    0.01 ms        0.01 ms        0.01 ms\nun kernel sin decir stream                  0.01 ms        0.01 ms        0.02 ms\ncudaMemcpyAsync, fijada                     0.01 ms        0.02 ms        0.04 ms\ncudaMemcpyAsync, malloc                     2.94 ms        3.12 ms        3.16 ms\ncudaMemcpy, fijada                          1.51 ms        1.52 ms       21.47 ms\ncudaMemset                                  0.01 ms        0.01 ms        0.03 ms\ncudaMalloc                                  0.20 ms        0.30 ms        0.53 ms\ncudaMalloc y cudaFree                       0.47 ms       20.42 ms       20.46 ms\ncudaMallocAsync y cudaFreeAsync             0.59 ms        0.43 ms        0.53 ms\ncudaMallocHost y cudaFreeHost              57.64 ms       52.49 ms       41.23 ms\ncudaStreamCreate                            0.01 ms        0.01 ms        0.04 ms\n",
+      "salida": "                                          GPU libre    NonBlocking         normal\nun kernel en otro stream                    0.01 ms        0.01 ms        0.01 ms\nun kernel sin decir stream                  0.01 ms        0.01 ms        0.02 ms\ncudaMemcpyAsync, fijada                     0.01 ms        0.02 ms        0.04 ms\ncudaMemcpyAsync, malloc                     3.20 ms        3.28 ms        3.01 ms\ncudaMemcpy, fijada                          1.51 ms        1.52 ms      101.32 ms\ncudaMemset                                  0.01 ms        0.01 ms        0.04 ms\ncudaMalloc                                  0.20 ms        0.28 ms        0.46 ms\ncudaFree                                    0.16 ms      100.32 ms      100.28 ms\ncudaMallocAsync y cudaFreeAsync             0.59 ms        0.52 ms        0.49 ms\ncudaMallocHost                             35.75 ms       35.34 ms       34.25 ms\ncudaFreeHost                                8.83 ms      111.40 ms      111.65 ms\ncudaStreamCreate                            0.01 ms        0.01 ms        0.03 ms\n",
       "errores": ""
     },
     {
@@ -42,7 +42,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bucle.cu -o bucle && nsys profile -t cuda -f true -o registro ./bucle > /dev/null 2>&1 && nsys stats -q --report cuda_api_sum --format csv registro.nsys-rep 2> /dev/null | LC_ALL=C awk -F, 'NR == 1 { printf \"%-18s %10s %12s\\n\", \"llamada\", \"veces\", \"ms en total\" } $3 == 100 && /Launch|Malloc|Free/ { printf \"%-18s %10d %12.1f\\n\", $NF, $3, $2 / 1e6 }'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "llamada                 veces  ms en total\ncudaFree                  100        333.1\ncudaMalloc                100         44.7\ncudaLaunchKernel          100          9.8\n",
+      "salida": "llamada                 veces  ms en total\ncudaFree                  100        332.0\ncudaMalloc                100         43.3\ncudaLaunchKernel          100          9.0\n",
       "errores": ""
     }
   ]

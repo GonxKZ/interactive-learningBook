@@ -1,16 +1,20 @@
 {
   "id": "streams-y-grafos/reservar",
-  "huella": "5d10c5b74477d3e8f9fdf059cb67c9d7f9898daf8c28487d1031e634ca1fb525",
+  "huella": "eb87cdc1b04d6a88a1a419954d54d89287c0ca96a3c7dd9d1ce0e5bda6b1f793",
   "huellas": {
-    "manifiesto": "99c66d9c4eb22d405201752f08692e7c72300b6755037beee3f3906c01a1b4f5",
+    "manifiesto": "92cd06dcdc4a1160d1abce5ea6ba43d6a45b2a08438b104885d0ce63afc00eef",
     "archivos": [
       {
         "nombre": "reservar.cu",
         "huella": "793f4b87f83085b1034adb1eba428a9bb75ada62669d07bf7840403614380280"
+      },
+      {
+        "nombre": "partes.cu",
+        "huella": "8a2ea5ebaa165bed69c2f175d268f1434d89c30ddfefa4e855d1f034428943a7"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:22:29.955Z",
+  "ejecutado": "2026-12-23T14:16:21.294Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -19,10 +23,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 42.87
+    "carga": 70.21
   },
   "pasos": [
     {
@@ -30,8 +34,16 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reservar.cu -o reservar && ./reservar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                             Async, esperando     Async, esperando\n   MiB       cudaMalloc            Async       en cada vuelta         y con umbral\n     1         331.5 us          20.0 us             923.4 us              15.4 us\n    16         482.6 us          17.0 us             892.1 us              14.8 us\n   256        5005.8 us          77.1 us            7929.1 us              16.5 us\n",
+      "salida": "                                             Async, esperando     Async, esperando\n   MiB       cudaMalloc            Async       en cada vuelta         y con umbral\n     1         328.8 us          18.8 us             884.7 us              13.0 us\n    16         494.2 us          15.4 us             896.2 us              14.2 us\n   256        4997.9 us          75.7 us            7296.6 us              17.9 us\n",
       "errores": ""
+    },
+    {
+      "id": "partes",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 partes.cu -o partes && ./partes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  pedir       lanzar       soltar      esperar\ncudaMalloc     284.0 us      32.2 us     285.1 us       8.9 us\nAsync         1102.3 us      30.5 us       6.2 us     339.2 us\n",
+      "errores": "partes.cu(18): warning #549-D: variable \"partes\" is used before its value is set\n          partes[parte] += t.count();\n          ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\npartes.cu(18): warning #549-D: variable \"partes\" is used before its value is set\n          partes[parte] += t.count();\n          ^\n\nRemark: The warnings can be suppressed with \"-diag-suppress <warning-number>\"\n\n"
     }
   ]
 }

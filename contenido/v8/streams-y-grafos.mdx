@@ -1,10 +1,10 @@
-Un programa sube 256 MiB a la GPU, calcula con ellos y baja el resultado. Los hemos partido en cuatro trozos y le hemos pedido a Nsight Systems que apunte cuándo se hace cada cosa. Cada carácter es un milisegundo, y el número dice de qué trozo se trata:
+Un programa sube 256 MiB a la GPU, calcula con ellos y baja el resultado. Los hemos partido en cuatro trozos y le hemos pedido a Nsight Systems que apunte cuándo se hace cada cosa. Cada carácter es un milisegundo, y el número dice qué trozo empieza ahí:
 
 <Salida ejemplo="streams-y-grafos/linea" paso="uno" />
 
 Siempre hay dos filas paradas. Mientras sube el trozo 2 no se calcula ni se baja nada, y eso que los núcleos de la GPU están libres y el cable de vuelta también, porque <C id="cruzar-el-bus">el bus</C> tiene unos cables para ir y otros para volver.
 
-El segundo trozo no necesita nada del primero. Podría ir subiendo mientras el otro se calcula, y los 65 milisegundos se quedarían en poco más de la mitad. El bucle que lo consigue es casi el mismo, con un argumento más en cada línea.
+El segundo trozo no necesita nada del primero. Podría ir subiendo mientras el otro se calcula, y los 71 milisegundos se quedarían en poco más de la mitad. El bucle que lo consigue es casi el mismo, con un argumento más en cada línea.
 
 ## Una cola para cada cosa
 
@@ -30,7 +30,7 @@ Que dos colas se puedan solapar no quiere decir que se vayan a solapar. Eso depe
   <Opcion>Cuatro, una por trozo</Opcion>
   <Respuesta>
 
-Con dos nunca llegan a trabajar las tres filas:
+Con dos nunca llegan a trabajar las tres filas. Solo hay dos trozos en marcha, y cada uno está en un sitio:
 
 <Salida ejemplo="streams-y-grafos/linea" paso="dos" />
 
@@ -38,7 +38,7 @@ El trozo 3 va detrás del 1, en la misma cola, y no puede empezar a subir hasta 
 
 <Salida ejemplo="streams-y-grafos/linea" paso="tres" />
 
-En la GPU hay tres partes que trabajan por separado, una que sube, otra que calcula y otra que baja. Hace falta una cola para cada una. Antes del 4 queda un hueco pequeño, porque va detrás del 1 y todavía no ha acabado de bajar.
+En la GPU hay tres partes que trabajan por separado, una que sube, otra que calcula y otra que baja. Hace falta una cola para cada una. El 4 va detrás del 1, y empieza a subir en cuanto el 1 acaba de bajar.
 
   </Respuesta>
 </Predice>
@@ -61,7 +61,7 @@ La otra columna de la tabla es con un kernel de unos 2 milisegundos. Las copias 
 
 Lo que se solapa es subir con bajar. Esta GPU tiene dos <T id="motor-de-copia">motores de copia</T>, y mientras uno trae un trozo el otro se lleva los resultados de otro. Con un solo motor, las subidas y las bajadas se turnarían, y las copias seguirían siendo 40 milisegundos por muchos streams que hubiera.
 
-En 2012 Mark Harris hizo esta misma prueba en dos tarjetas de NVIDIA <F id="17-2012-harris-overlap-data-transfers" en="§Overlapping Kernel Execution and Data Transfers" />. La Tesla C1060 tenía un motor. Con el bucle de antes no ganaba nada, 13,6 milisegundos contra los 12,9 del programa sin streams. La C2050 ya tenía dos, y pasaba de 10 a 5,7.
+En 2012 Mark Harris hizo esta misma prueba en dos tarjetas de NVIDIA <F id="17-2012-harris-overlap-data-transfers" en="§Overlapping Kernel Execution and Data Transfers" />. La C2050 ya tenía dos motores, y con el bucle de antes pasaba de 10 milisegundos a 5,7. La C1060 tenía uno, y no ganaba nada, 13,6 contra los 12,9 del programa sin streams. Un motor hace las copias en el orden en que se le piden. La bajada del primer trozo estaba delante de la subida del segundo, y mientras esperaba a su kernel no subía nadie. Harris cambió el orden del bucle, pidió primero todas las subidas, después los kernels y al final las bajadas, y la misma tarjeta tardó 8,8.
 
 ## En cuántos trozos
 
@@ -71,7 +71,7 @@ Queda por ver el otro número, el de los trozos. Aquí las colas son siempre cua
 
 <Salida ejemplo="streams-y-grafos/solapar" paso="trozos" />
 
-Con uno solo no hay nada que solapar. Cuantos más trozos, menos tiempo pasa la GPU con una sola cosa al principio y al final, y hacia los dieciséis ya se ha ganado casi todo. Con 4096 cada uno es de 64 KiB, y el tiempo vuelve a subir. La CPU tiene que dar tres órdenes por trozo, y <C id="cruzar-el-bus">copiar 64 KiB</C> cuesta más por la orden que por los bytes.
+Con uno solo no hay nada que solapar. Cuantos más trozos, menos tiempo pasa la GPU con una sola cosa al principio y al final, y hacia los dieciséis ya se ha ganado casi todo. De ahí a los 1024 se mueve entre 27 y 31 sin ningún orden, y si se repite la prueba cambia. Con 4096 cada uno es de 64 KiB, y el tiempo vuelve a subir. La CPU tiene que dar tres órdenes por trozo, y <C id="cruzar-el-bus">copiar 64 KiB</C> cuesta más por la orden que por los bytes.
 
 Se puede calcular sin probar. El primer trozo hace el recorrido entero, y después sale uno cada vez que acaba la etapa más larga, que es a la que todos acaban esperando:
 
@@ -116,7 +116,7 @@ El nombre de esa opción despista. Un stream creado sin ella tampoco para a la C
 
 Es un error difícil de ver, porque los resultados están bien y lo único que se nota es que las cosas no se solapan. Basta con que una función de una biblioteca lance un kernel sin decir dónde, o con que haya un `cudaMemcpy` de los de siempre, que también va por ahí.
 
-En 2015, CUDA 7 añadió otra salida. Cada hilo de la CPU puede tener un stream por defecto para él, que es como uno cualquiera y no espera a los demás <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.6.2" />. Se pide al compilar, con `-default-stream per-thread`. El programa es el mismo de antes, sin cambiar una letra:
+En 2015, CUDA 7 añadió otra salida. Cada hilo de la CPU puede tener un stream por defecto para él, que es como uno cualquiera y no espera a los demás <F id="17-2012-harris-overlap-data-transfers" en="§The default stream" /> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.6.2" />. Se pide al compilar, con `-default-stream per-thread`. El programa es el mismo de antes, sin cambiar una letra:
 
 <Salida ejemplo="streams-y-grafos/defecto" paso="por-hilo" />
 
@@ -177,7 +177,7 @@ Con 71 queda un hueco, y el segundo kernel entra como si estuviera solo. Con 72 
   </Respuesta>
 </Predice>
 
-La GPU no saca un bloque que ya ha empezado para meter otro. Se puede crear un stream con más prioridad, y sus kernels pasarán antes en cuanto haya un hueco, aunque la guía solo lo da como una sugerencia y aclara que no interrumpe lo que esté en marcha <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.9.1" />.
+La GPU no saca un bloque que ya ha empezado para meter otro de otro stream de tu programa. Se puede crear un stream con más prioridad, y sus kernels pasarán antes en cuanto haya un hueco, aunque la guía solo lo da como una sugerencia y aclara que no interrumpe lo que esté en marcha <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.5.9.1" />.
 
 Un kernel normal tiene miles de bloques y llena la GPU él solo. Con dos de esos, un segundo stream no ahorra nada. Se gana con los pequeños, los que no dan para llenarla.
 
@@ -280,7 +280,11 @@ CUDA 11.2 trajo un <Define id="asignador-ordenado-por-stream">asignador ordenado
 
 Compara las dos primeras columnas. Con `cudaMalloc` son cientos de microsegundos por vuelta, y con 256 MiB, varios milisegundos. Con la reserva son unas decenas, y eso contando que la primera petición de cada tanda sí tiene que ir al sistema.
 
-La tercera es el mismo código con un `cudaStreamSynchronize` al final de cada vuelta, y sale peor que con `cudaMalloc`. Cada vez que la CPU espera a la GPU, el controlador aprovecha para devolverle al sistema lo que sobra en la reserva, y en la vuelta siguiente hay que volver a pedirlo. Lo que se puede quedar es un umbral que de fábrica vale cero <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.3.4.2" />:
+La tercera es el mismo código con un `cudaStreamSynchronize` al final de cada vuelta, y sale peor que con `cudaMalloc`. Cada vez que la CPU espera a la GPU, el controlador aprovecha para devolverle al sistema lo que sobra en la reserva, y en la vuelta siguiente hay que volver a pedirlo. Con `cudaMalloc` también se pide y se devuelve en cada vuelta, pero hacerlo a través de la reserva cuesta más. Con 1 MiB, llamada por llamada, sale esto:
+
+<Salida ejemplo="streams-y-grafos/reservar" paso="partes" />
+
+Pedir tarda casi cuatro veces más, y lo que `cudaFreeAsync` parece ahorrar lo paga después la espera. Lo que la reserva se puede quedar es un umbral que de fábrica vale cero <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.3.4.2" />:
 
 <Codigo ejemplo="streams-y-grafos/reservar" archivo="reservar.cu" region="umbral" />
 
@@ -290,15 +294,15 @@ Con eso sale la última columna, unos 15 microsegundos sea cual sea el tamaño. 
 
 <Desarrolla tema="sincronizaciones-escondidas" />
 
-`cudaFree` espera sin que su nombre lo diga. Hemos probado otras llamadas, primero con la GPU libre y después con un kernel de 20 milisegundos en marcha en un stream de cada clase. Lo que se mide es cuánto tarda cada una en volver:
+`cudaFree` espera sin que su nombre lo diga. Hemos probado otras llamadas, primero con la GPU libre y después con un kernel de 100 milisegundos en marcha en un stream de cada clase. Lo que se mide es cuánto tarda cada una en volver:
 
 <Salida ejemplo="streams-y-grafos/escondidas" paso="probar" />
 
-Donde pone 20 o algo más, la CPU se ha quedado esperando a un kernel con el que no tenía nada que ver. `cudaFree` lo hace siempre. `cudaMemcpy` va por el stream por defecto, así que solo espera a los streams normales. Con uno `NonBlocking` tarda milisegundo y medio, que es lo que dura su copia.
+Donde pone 100 o algo más, la CPU se ha quedado esperando a un kernel con el que no tenía nada que ver. `cudaFree` lo hace siempre, y `cudaFreeHost`, que suelta la memoria fijada, también. `cudaMemcpy` va por el stream por defecto, así que solo espera a los streams normales. Con uno `NonBlocking` tarda milisegundo y medio, que es lo que dura su copia.
 
 El kernel lanzado sin decir stream vuelve enseguida en los tres casos. Ahí quien espera es la GPU, y desde la CPU no se nota.
 
-`cudaMalloc` no ha esperado en ninguno, aunque la guía habla de las dos juntas cuando dice que evitarlas ahorra esperas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.3.2" />, y no conviene contar con ello. Fijar memoria tampoco ha esperado a la GPU. Tarda lo suyo aunque no haya nada en marcha, así que mejor fuera del bucle.
+`cudaMalloc` no ha esperado en ninguno, aunque la guía habla de las dos juntas cuando dice que evitarlas ahorra esperas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.3.2" />, y no conviene contar con ello. Fijar tampoco ha esperado, pero tarda lo suyo aunque no haya nada en marcha. Entre lo que cuesta pedirla y lo que espera al soltarla, la memoria fijada va fuera del bucle.
 
 En un programa grande no se va llamada por llamada. Se le pide a Nsight Systems el tiempo que pasa la CPU en cada función, y se busca alguna que tarde lo que tarda un kernel. Este bucle tiene una:
 
@@ -316,7 +320,7 @@ Los streams ponen en orden trabajos enteros. Dentro de un kernel hay miles de hi
 
 <Ejercicio id="con-un-solo-motor" titulo="Una GPU con un solo motor" tipo="lapiz">
 
-Una GPU tiene un único motor de copia, que sube y baja por turnos. Subir todos los datos son 20 milisegundos, bajarlos, otros 20, y el kernel tarda 24. ¿Cuánto tardaría como poco con muchos trozos? ¿Y con dos, como la de este portátil? ¿Cambiaría algo si el kernel tardara 60?
+Una GPU tiene un único motor de copia, que sube y baja por turnos. Subir todos los datos son 20 milisegundos, bajarlos, otros 20, y el kernel tarda 24. ¿Cuánto tardaría como poco con muchos trozos? ¿Le valdría el bucle del capítulo? ¿Y con dos motores, como la de este portátil? ¿Cambiaría algo si el kernel tardara 60?
 
 <Pista>
 
@@ -326,7 +330,9 @@ Con un solo motor, subir y bajar son la misma etapa.
 
 <Solucion>
 
-Con un motor hay dos etapas, una de 40 milisegundos de copias y otra de 24 de cálculo. Con muchos trozos el total se acerca a la más larga, 40. En serie serían 64, así que aun así se gana.
+Con un motor hay dos etapas, una de 40 milisegundos de copias y otra de 24 de cálculo. Con muchos trozos el total se acerca a la más larga, 40, y en serie serían 64.
+
+Con el bucle del capítulo no se llega. Pide la bajada del trozo 1 antes que la subida del 2, y el motor las hace en ese orden, así que la subida se queda detrás de una copia que está esperando a su kernel. Es lo que le pasaba a la C1060. Hay que pedir primero todas las subidas, después los kernels y al final las bajadas. Entonces se calcula mientras se sube, y cuando le toca bajar a cada trozo ya está hecho.
 
 Con dos motores las etapas son de 20, 24 y 20, y el total se acerca a 24.
 

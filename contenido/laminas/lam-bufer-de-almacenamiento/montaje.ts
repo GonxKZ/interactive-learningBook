@@ -380,7 +380,7 @@ function barrera(nucleo: Nucleo, puesta: boolean): Solido {
     tono: -0.1,
     aparte: [0, 2.6, 0.6],
     turno: 0.6,
-    impresos: impreso('barrera', 1),
+    impresos: impreso('barrera', 1.25),
   };
 }
 

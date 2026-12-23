@@ -355,23 +355,23 @@ function tarjetaDeEtiquetas(estado: Estado, guion: Guion): readonly Solido[] {
       ),
       pegado(
         `etiqueta-guardada/${String(via)}`,
-        'etiqueta-guardada',
+        mia ? 'etiqueta-elegida' : 'etiqueta-guardada',
         [x, y + 2.9, cara],
         1.5,
         0.9,
         nueva ? pedida.etiqueta : (etiquetas[via] ?? ''),
         { luz: coincide || nueva ? 0.6 : 0, aparte: [-3, 9, 8], turno: 0.4 },
       ),
-      pegado(`bit-de-valido/${String(via)}`, 'bit-de-valido', [x - 0.4, y + 1.3, cara], 0.6, 0.8, '1', {
+      pegado(`bit-de-valido/${String(via)}`, 'bit-de-valido', [x - 0.42, y + 1.3, cara], 0.76, 1.1, '1', {
         aparte: [-3, 9, 11],
         turno: 0.3,
       }),
       pegado(
         `bit-de-sucio/${String(via)}`,
         'bit-de-sucio',
-        [x + 0.4, y + 1.3, cara],
-        0.6,
-        0.8,
+        [x + 0.42, y + 1.3, cara],
+        0.76,
+        1.1,
         sucias.includes(via) ? '1' : '0',
         {
           luz: mia && estado.saliente === 'sucio' ? 1 : 0,

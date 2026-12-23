@@ -72,7 +72,7 @@ El tipo se pierde en la línea 24. Ahí se sabe qué es `T` y también dónde va
 
 <Lamina id="lam-concepto-y-modelo" recorrido="dibujar-un-circulo" />
 
-La copia funciona porque `copiar` es virtual y cada modelo sabe hacer otro igual que él. Al asignar un texto donde había un número se cambia el modelo entero, y por eso el mismo `Dibujable` puede ir teniendo cosas de tipos distintos.
+La copia funciona porque `copiar` es virtual y cada modelo sabe hacer otro igual que él. Al asignar un texto donde había un número se cambia el modelo entero, y por eso el mismo `Dibujable` puede ir teniendo cosas de tipos distintos. Después de mover un `Dibujable` a otro sitio, el de antes se queda con un puntero nulo, y solo se le puede asignar algo o dejar que se destruya.
 
 ### El constructor que lo acepta todo
 
@@ -80,7 +80,7 @@ La línea 24 recibe cualquier `T`. Al copiar un `Dibujable` podría parecer que 
 
 ### La cabecera va en la línea 16
 
-`documento.cpp` incluye `dibujable.hpp` detrás de las funciones `dibujar`, y tiene un motivo. `Modelo` llama a `dibujar` con un `T`, y ese nombre se busca dos veces (<C id="nombres-dependientes">Nombres que dependen</C>). Al leer la plantilla se encuentran las funciones que ya estaban escritas. Al rellenarla se añaden las que estén en el mismo espacio de nombres que el argumento, y así aparece la de `Documento`, que se escribe después.
+`documento.cpp` incluye `dibujable.hpp` detrás de las funciones `dibujar`, y tiene un motivo. `Modelo` llama a `dibujar` con un `T`, y ese nombre se busca dos veces (<C id="nombres-dependientes">Nombres que dependen</C>). Al leer la plantilla se encuentran las funciones que ya estaban escritas. Al rellenarla se añaden las que estén en el mismo espacio de nombres que el argumento, o que los argumentos de su plantilla. `Documento` es un `std::vector<Dibujable>`, y su función aparece gracias a `Dibujable`, aunque se escriba después.
 
 Un `int` no es de ningún espacio de nombres, y `std::string` es de `std`. Con la cabecera arriba del todo, que es donde se suele poner, `dibujar(7, 0)` no se encontraría y el programa no compilaría. Con tus propios tipos no hay que pensar en ello, porque su función está a su lado.
 
@@ -192,7 +192,7 @@ C++26 añade dos más, y con ellas son cuatro:
 
 El tipo se borra en la línea 19. La lambda que se escribe ahí sabe qué es `F` y convierte el `void*` en lo que era, y como no captura nada se puede guardar como un puntero a función corriente. La 15 es la exclusión de la que hablábamos, porque aquí el parámetro es `F&&` y al copiar una `Prestada` ganaría la plantilla.
 
-No pide memoria nunca, sea cual sea el tamaño de la lambda. El precio es que el objeto tiene que seguir vivo. Guardar una `Prestada` en un miembro, o devolverla, es guardar la dirección de algo que ya se ha ido.
+No pide memoria nunca, sea cual sea el tamaño de la lambda. A esta le falta aceptar una función corriente, porque la dirección de una función no se convierte en un `void*` como la de un objeto. `std::function_ref` sí la acepta. El precio es que el objeto tiene que seguir vivo. Guardar una `Prestada` en un miembro, o devolverla, es guardar la dirección de algo que ya se ha ido.
 
 ## La tabla, escrita a mano
 
@@ -220,7 +220,9 @@ Para medir una llamada hace falta que la función no haga casi nada. Aquí hay m
 
 <Salida ejemplo="borrado-de-tipos/medir" paso="llamar-clang" />
 
-Son tiempos divididos entre el de la llamada virtual. Las cajas están todas cerca de ella, un poco por encima o un poco por debajo. La que se escapa es la primera, que no ha borrado nada. El compilador sabe qué función es, la copia en el bucle y ya no hay llamada.
+Son tiempos divididos entre el de la llamada virtual. Las cajas salen cerca de ella, y la que más se aparta es `std::function` con Clang. La que se escapa es la primera, que no ha borrado nada. El compilador sabe qué función es, la copia en el bucle y ya no hay llamada. Lo que queda es una suma de mil números, y Clang hace varias a la vez.
+
+Este es el mejor caso para las cuatro que llaman. Casi todos los objetos son del mismo tipo, y el procesador acierta siempre a dónde va a saltar. Con varios tipos mezclados fallaría, y todas tardarían bastante más, como la lista desordenada de <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
 
 Lo que `std::function` hace de más se ve en las instrucciones:
 
@@ -236,7 +238,7 @@ Crear la caja es otra cuenta. Se compara una lambda con dos `long`, que cabe en 
 
 <Salida ejemplo="borrado-de-tipos/medir" paso="crear-clang" />
 
-Por 8 bytes de más se ha pasado a pedir memoria y a devolverla. En una caja que se crea al arrancar y se llama todo el día eso no se nota. En una que se crea en cada vuelta de un bucle, sí, y se arregla capturando menos o recibiendo la función en una plantilla o en un `function_ref`.
+Por 8 bytes de más se ha pasado a pedir memoria y a devolverla. Y es una petición de las baratas, porque el bloque se devuelve enseguida y en el mismo hilo. En una caja que se crea al arrancar y se llama todo el día eso no se nota. En una que se crea en cada vuelta de un bucle, sí, y se arregla capturando menos o recibiendo la función en una plantilla o en un `function_ref`.
 
 Todo esto es para funciones que casi no hacen nada. Si la de dentro abre un archivo, ninguna de estas cifras importa.
 
@@ -266,7 +268,7 @@ Ahora se añade el autor, que es la línea 11 de `informe.cpp`. Se compila solo 
 
 <Codigo ejemplo="borrado-de-tipos/pimpl" archivo="junto.hpp" resalta="11-16" />
 
-<Predice id="el-cliente-de-antes" pregunta="Se añade `autor_` a la clase `Junto`, se compila `junto.cpp` y se enlaza con el cliente de antes, sin volver a compilarlo. ¿Qué ocurre?">
+<Predice id="el-cliente-de-antes" pregunta="Se añade `autor_` a la clase `Junto`, se compila `junto.cpp` con GCC y se enlaza con el cliente de antes, sin volver a compilarlo. ¿Qué ocurre?">
   <Opcion>No enlaza, porque la clase ya no es la misma</Opcion>
   <Opcion>Funciona igual, porque el cliente no usa `autor_`</Opcion>
   <Opcion correcta>Escribe bien la media y se muere al terminar</Opcion>
@@ -277,7 +279,15 @@ Ahora se añade el autor, que es la línea 11 de `informe.cpp`. Se compila solo 
   </Respuesta>
 </Predice>
 
-El cliente reservó 56 bytes, y la biblioteca cree que tiene 88 y escribe hasta el final. La media sale bien porque la calcula la biblioteca, que está de acuerdo consigo misma. El destructor lo generó el compilador dentro del cliente, con las posiciones de antes. Va a donde estaba el vector para liberarlo, y allí hay ahora un texto. El enlazador no puede avisar, porque en los nombres de las funciones no pone cuánto mide la clase.
+El cliente reservó 56 bytes, y la biblioteca cree que tiene 88. Los 32 que van detrás son de otra cosa del cliente, y la biblioteca los lee y los escribe como si fueran suyos. Desde la primera llamada es <T id="comportamiento-indefinido">comportamiento indefinido</T>. <Epi c="observacion">Con GCC esos bytes no los usaba nadie más, y la media sale bien porque la calcula la biblioteca, que está de acuerdo consigo misma. El destructor lo generó el compilador dentro del cliente, con las posiciones de antes. Va a donde estaba el vector para liberarlo, y allí hay ahora un texto.</Epi>
+
+Con Clang no llega tan lejos:
+
+<Salida ejemplo="borrado-de-tipos/pimpl" paso="junto-cambio-clang" />
+
+<Epi c="observacion">Detrás de los 56 bytes, Clang había puesto otra variable del cliente, justo donde la biblioteca tiene ahora su vector.</Epi> Al apuntar la primera nota, `push_back` encuentra números cualesquiera donde debería haber direcciones, y pide una cantidad de memoria que no existe.
+
+El enlazador no puede avisar, porque en los nombres de las funciones no pone cuánto mide la clase.
 
 Se dice entonces que la biblioteca ha cambiado su <T id="abi">ABI</T> (<C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>). Con PImpl, el cliente solo sabe que hay un puntero, y eso no cambia.
 

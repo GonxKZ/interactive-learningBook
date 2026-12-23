@@ -20,10 +20,11 @@ test('después de `fork` los dos miran los mismos marcos, y al escribir se copia
   const suya = historia(lamina, 0);
   const marcos = (proceso: string) => suya.locator(`[data-pieza^="proceso-${proceso}/datos/pagina-"] b`);
   const ocupados = pieza(suya, 'ram').locator('[data-valor]');
-  await alPaso(lamina, 5);
+  // La escena empieza con las tres páginas ya escritas: lo primero es el `fork`, y lo último, la escritura de A.
+  await alPaso(lamina, 1);
   await expect(marcos('b')).toHaveText(await marcos('a').allTextContents());
   const antes = await ocupados.textContent();
-  await alPaso(lamina, 7);
+  await alPaso(lamina, 5);
   await expect(marcos('a')).toHaveText(['0', '1', '2', '']);
   await expect(marcos('b')).toHaveText(['3', '1', '2', '']);
   await expect(ocupados).not.toHaveText(antes ?? '');

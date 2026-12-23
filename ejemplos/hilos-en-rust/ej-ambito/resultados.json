@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/ej-ambito",
+  "huella": "f49e2bf5af454281f14668a03593d7acb96b319ca4bfa90bd0fe467cac39dc0b",
+  "huellas": {
+    "manifiesto": "dc8671609633a4c2dfd5cfe2108c9d9aad20163f7425fa2c4d7a313ac97a5e74",
+    "archivos": [
+      {
+        "nombre": "original.rs",
+        "huella": "737d19aeb487f27b66611d3fb5082e4a994ff7526f40a986281f558383278c74"
+      },
+      {
+        "nombre": "arreglada.rs",
+        "huella": "1408fb6fdfa30fc27d16a337a1bcd373359b78144e018ad579b980a1de9459bb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:49.015Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 original.rs && ./original",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "chocolate\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "chocolate\n",
+      "errores": ""
+    }
+  ]
+}

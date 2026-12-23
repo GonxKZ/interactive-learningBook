@@ -1,0 +1,41 @@
+{
+  "id": "mutabilidad-interior/fantasma",
+  "titulo": "La ficha y las celdas",
+  "archivos": [
+    "ficha.rs",
+    "dos-a-la-vez.rs",
+    "otra-ficha.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ficha",
+      "titulo": "Dos estaciones y una ficha",
+      "orden": "rustc --edition 2024 ficha.rs && ./ficha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8 y 0 bytes"
+        }
+      }
+    },
+    {
+      "id": "dos-a-la-vez",
+      "titulo": "Cambiar dos a la vez",
+      "orden": "rustc --edition 2024 dos-a-la-vez.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "otra-ficha",
+      "titulo": "Con la ficha de otras",
+      "orden": "rustc --edition 2024 otra-ficha.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0521]"
+      }
+    }
+  ],
+  "determinista": true
+}

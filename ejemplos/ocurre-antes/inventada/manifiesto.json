@@ -1,0 +1,55 @@
+{
+  "id": "ocurre-antes/inventada",
+  "titulo": "Sumar en una variable que el otro hilo no toca",
+  "archivos": [
+    "pierde.cpp",
+    "cuenta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-o2",
+      "titulo": "Con las optimizaciones de siempre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pierde.cpp cuenta.cpp -o pierde && ./pierde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^10000000 de 10000000$"
+        }
+      }
+    },
+    {
+      "id": "con-ofast",
+      "titulo": "Con -Ofast",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Ofast pierde.cpp cuenta.cpp -o pierde && ./pierde",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^(?!10000000 )\\d+ de 10000000$"
+        }
+      }
+    },
+    {
+      "id": "sin-permiso",
+      "titulo": "Lo que escribe GCC con -O2",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - cuenta.cpp | sed -n '/^_Z6/,/ret/p' | grep -v '\\.p2align\\|^\\.LF'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "test\tcl, cl"
+        }
+      }
+    },
+    {
+      "id": "con-permiso",
+      "titulo": "Si se le permite añadir carreras",
+      "orden": "g++ -std=c++23 -O2 -fallow-store-data-races -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - cuenta.cpp | sed -n '/^_Z6/,/ret/p' | grep -v '\\.p2align\\|^\\.LF'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "mov\tDWORD PTR total\\[rip\\], eax"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

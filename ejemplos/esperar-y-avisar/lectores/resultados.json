@@ -1,0 +1,40 @@
+{
+  "id": "esperar-y-avisar/lectores",
+  "huella": "2036cb68dfac9f3b85a0766770f08ac3a41c90366a678a6eb6d729c53219cec8",
+  "huellas": {
+    "manifiesto": "6780fc5e4a06fc69f84b147db5c40c331c6f8f615a077eee46fa21ed92d55939",
+    "archivos": [
+      {
+        "nombre": "lectores.h",
+        "huella": "d6e3ed3c0a488583d50d65b41c07513459f07f6b9f8cd6e4cf0916cf51f8a88d"
+      },
+      {
+        "nombre": "esperando.cpp",
+        "huella": "5f7142046235136d2bb53cc122c8c280e2e79fef92be0d34f21d676de83fa120"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:06:01.353Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.87
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra esperando.cpp -o esperando && ./esperando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el primero             en un segundo no ha entrado\nel escritor, antes            0 lecturas\nstd::shared_mutex      en un segundo no ha entrado\n",
+      "errores": ""
+    }
+  ]
+}

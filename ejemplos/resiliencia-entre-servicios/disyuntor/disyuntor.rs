@@ -41,8 +41,9 @@ impl Disyuntor {
     // endregion
 
     // region: apunta
-    pub fn sale_bien(&self) {
-        if self.fallos.load(Ordering::Relaxed) != 0 {
+    /// Si la llamada salió antes del último fallo, no dice nada de ahora.
+    pub fn sale_bien(&self, salio: u64) {
+        if self.fallos.load(Ordering::Acquire) != 0 && salio >= self.desde.load(Ordering::Relaxed) {
             self.fallos.store(0, Ordering::Relaxed);
         }
     }

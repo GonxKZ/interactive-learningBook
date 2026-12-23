@@ -1,20 +1,20 @@
 {
   "id": "resiliencia-entre-servicios/disyuntor",
-  "huella": "92b874530e973457143d834605ca41fa7838043868a7524aa2e8ba216a6d77c3",
+  "huella": "8e9c012211566b967683e74ff70397ad808ecb820487338b1c6371d097b59de1",
   "huellas": {
     "manifiesto": "f767d14097bb2fe9491516f65012777073af80a9d98e49acc3db917cc1a9f034",
     "archivos": [
       {
         "nombre": "disyuntor.rs",
-        "huella": "315ed55bbd7c6abcd9ee6f8f23cabc41a2a1506a32b58d009ed5f8e24e2aca35"
+        "huella": "b1a421ed46851c7bf3eea10dba49ee178aa8f0b9147eeea16964c83e10e331db"
       },
       {
         "nombre": "historia.rs",
-        "huella": "2b690e18873db2707efa4e904df00eb681719ca97536316d4bde9a5f3c8e17e7"
+        "huella": "6b90e98740dd9fe328dea107b55626121e4b54b95f9758807eecb4f9c276521f"
       },
       {
         "nombre": "hilos.rs",
-        "huella": "32c605faf581ab9a0692482b608307c9975ab2ff83c9572ec15ce5c3dc44c093"
+        "huella": "75e156ac77f63a64d1823757aaa020dea34cf85264502d3593b6b711ca13a67b"
       },
       {
         "nombre": "ventana.py",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:49:03.373Z",
+  "ejecutado": "2026-12-23T11:11:54.769Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -43,7 +43,7 @@
       "orden": "rustc --edition 2024 -O hilos.rs && ./hilos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "mirando el estado, pasan 8 de 8\ncambiando la hora, pasa 1\n",
+      "salida": "mirando el estado, pasan 8 de 8\ncambiando la hora, pasa 1\ntras contestar una vieja, está Abierto\n",
       "errores": ""
     },
     {

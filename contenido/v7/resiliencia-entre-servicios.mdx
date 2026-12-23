@@ -16,12 +16,12 @@ Diez servidores atienden entre todos 10 000 peticiones por segundo, mil cada u
 
 A los quince segundos no queda ninguno en marcha, y no se recuperan nunca. El primero que arranca se encuentra solo con la carga de los diez, y dura menos de un segundo. Es un <Define id="fallo-en-cascada">fallo en cascada</Define>, que en <Hito id="ms-2016-google-sre-cloud-reliability">el libro donde Google contó en 2016 cómo mantiene en marcha sus servicios</Hito> se define como un fallo que crece porque se alimenta a sí mismo <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Addressing Cascading Failures»" />.
 
-<Predice id="quitar-carga-a-la-cascada" pregunta="A los dos minutos se le quita carga al conjunto. ¿Con cuánta vuelven a levantarse los diez siempre?" ejemplo="resiliencia-entre-servicios/caen" paso="bajar">
+<Predice id="quitar-carga-a-la-cascada" pregunta="A los dos minutos se le quita carga al conjunto. ¿Con cuánta vuelven a levantarse los diez en las veinte pruebas?" ejemplo="resiliencia-entre-servicios/caen" paso="bajar">
   <Opcion>Con 9000 por segundo, que antes del apagón les sobraba</Opcion>
   <Opcion>Con 5000, la mitad</Opcion>
   <Opcion salida="3000/s               20 de 20 veces">Hay que bajar hasta 3000</Opcion>
   <Respuesta>
-  Hay que bajar hasta 3000. La carga que aguantan diez servidores no les sirve de nada a los dos que hay en marcha en un momento dado. Con 4000 depende de la suerte, de que coincidan tres o cuatro recién arrancados.
+  Hay que bajar hasta 3000. La carga que aguantan diez servidores no les sirve de nada a los dos que hay en marcha en un momento dado. Con 4000 depende de la suerte, de que coincidan tres o cuatro recién arrancados. Con mil pruebas en vez de veinte, alguna falla también con 3000.
   </Respuesta>
 </Predice>
 
@@ -55,7 +55,7 @@ Para una carga que no varía mucho, Google aconseja que en la cola quepan como m
 
 Quien llama a otro ordenador le pone un <T id="plazo">plazo</T>. Sin él, una llamada que no vuelve se queda con su hilo y su memoria hasta que alguien reinicie el programa. Con uno demasiado corto, las peticiones que de verdad cuestan fallan siempre.
 
-Al que recibe la llamada también le interesa ese plazo. Si una petición ha pasado once segundos en la cola y quien la mandó esperaba diez, contestarla es trabajar para nadie. Y lo normal es que por debajo haya más servicios. Imagina que A le pide algo a B y esperará diez segundos. B tarda ocho en ponerse con ello y llama a C:
+Al que recibe la llamada también le interesa ese plazo. Si una petición ha pasado once segundos en la cola y quien la mandó esperaba diez, contestarla es trabajar para nadie. Y lo normal es que por debajo haya más servicios. Imagina que A le pide algo a B y esperará diez segundos. B la tiene siete en la cola, trabaja uno y llama a C:
 
 <Codigo ejemplo="resiliencia-entre-servicios/plazos" archivo="plazos.py" region="servicio" />
 
@@ -166,7 +166,9 @@ Google pone dos límites. Una petición se intenta tres veces como mucho. Y cada
 
 <Codigo ejemplo="resiliencia-entre-servicios/atasco" archivo="atasco.py" region="clientes" />
 
-Un fallo suelto gasta una ficha y se reintenta enseguida. Cuando falla todo, la cubeta se vacía y solo se reintenta lo que va goteando. Los clientes que Amazon da para usar sus servicios llevan una cubeta parecida desde 2016 <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />.
+Aquí el cliente es un programa que pide en nombre de ochenta personas por segundo, y la cubeta es una para todas. Con una para cada persona no se acabarían nunca las fichas. Un fallo suelto gasta una ficha y se reintenta enseguida. Cuando falla todo, la cubeta se vacía y solo se reintenta lo que va goteando.
+
+Esas gotas tienen que caber en lo que le sobra al servidor. Con ochenta por segundo, un 10 % más son 88, y puede con cien. Si llegan 95 ya no caben, y con esta misma cubeta no se recupera ni en cuatro minutos. Las bibliotecas que Amazon da para usar sus servicios llevan una cubeta parecida desde 2016 <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />.
 
 Las dos últimas líneas de la tabla son otro remedio, puesto en el servidor. Tirar las peticiones que ya han vencido casi no ayuda, porque empieza las que están a punto de vencer y las acaba tarde. Si mira además si le da tiempo a terminar, se recupera en cuanto vuelve. Es la comprobación que hacía C en la prueba de los plazos.
 
@@ -234,6 +236,8 @@ Si el hilo que ha ido a probar se muere sin contestar no se queda nada bloqueado
 
 En `sale_bien` hay una comprobación que parece que sobra. Poner un cero donde ya hay un cero no cambia el valor, pero para escribir hay que tener la <T id="linea-de-cache">línea de caché</T> en exclusiva, y con miles de llamadas buenas por segundo en ocho núcleos la línea estaría todo el día yendo de uno a otro. Leyendo antes, mientras todo va bien no escribe nadie.
 
+La otra comprobación es por las llamadas que tardan. Una que salió antes de que se abriera puede contestar bien un rato después, y si borrase la cuenta lo cerraría sin pausa y sin prueba. Por eso `sale_bien` pide la hora a la que salió, y las que son de antes del último fallo no cuentan.
+
 <RayosX id="rx-estado-de-un-disyuntor" />
 
 La guía de Microsoft cuenta de otra manera. Los fallos se borran cada cierto tiempo, para que cuatro errores repartidos en una semana no lo abran, y medio abierto tiene otro contador, el de las pruebas que han salido bien seguidas <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Solution»" />. Escribir ese es uno de los ejercicios.
@@ -266,7 +270,7 @@ Pongamos ocho servidores. Si todos atienden a todos, un cliente cuyas peticiones
 
 <Salida ejemplo="resiliencia-entre-servicios/barajar" paso="barajar" />
 
-Hay 28 parejas. El cliente malo tumba la suya, y solo lo pierden todo los que tengan esa misma, uno de cada 28. Otros doce de cada 28 comparten un servidor con él y les queda el otro. Para que eso les valga tienen que volver a intentarlo cuando el primero no conteste, así que esta idea necesita que los clientes reintenten.
+Hay 28 parejas. El cliente malo tumba la suya, y solo lo pierden todo los que tengan esa misma, uno de cada 28 a la larga. En la prueba son algunos más, 46 de 999, porque al repartir al azar unas parejas tocan más que otras. Otros doce de cada 28 comparten un servidor con él y les queda el otro. Para que eso les valga tienen que volver a intentarlo cuando el primero no conteste, así que esta idea necesita que los clientes reintenten.
 
 Al crecer mejora mucho. Con 64 servidores y cuatro para cada uno, ninguno de los mil clientes de la prueba se queda sin servicio. Route 53 tiene 2048 servidores virtuales y le da cuatro a cada dominio. Salen unos 730 000 millones de combinaciones, y sobra tanto sitio que se aseguran de que dos dominios no compartan nunca más de dos <F id="16_gui_2019_aws_builders_library_shuffle_sharding_workload_isolation" en="p. 6" />.
 

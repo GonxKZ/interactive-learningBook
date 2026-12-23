@@ -19,7 +19,7 @@ fn main() {
         let pasa = if !d.deja_pasar(ahora) {
             "error en el acto, sin llamar"
         } else if contesta(ahora) {
-            d.sale_bien();
+            d.sale_bien(ahora);
             "llama y le contestan"
         } else {
             d.sale_mal(ahora);

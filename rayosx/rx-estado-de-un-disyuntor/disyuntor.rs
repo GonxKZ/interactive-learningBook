@@ -28,8 +28,8 @@ pub fn deja_pasar(d: &Disyuntor, ahora: u64) -> bool {
 }
 
 #[unsafe(no_mangle)]
-pub fn sale_bien(d: &Disyuntor) {
-    if d.fallos.load(Ordering::Relaxed) != 0 {
+pub fn sale_bien(d: &Disyuntor, salio: u64) {
+    if d.fallos.load(Ordering::Acquire) != 0 && salio >= d.desde.load(Ordering::Relaxed) {
         d.fallos.store(0, Ordering::Relaxed);
     }
 }

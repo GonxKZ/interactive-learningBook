@@ -37,6 +37,10 @@ fn main() {
     let d = Disyuntor::nuevo(1, 5_000);
     d.sale_mal(0);
     assert!(d.deja_pasar(5_000) && !d.deja_pasar(5_001));
-    d.sale_bien(); // le han contestado, y pasan todos otra vez
+    d.sale_bien(5_000); // le han contestado, y pasan todos otra vez
     assert!((0..8).all(|_| d.deja_pasar(5_002)));
+
+    d.sale_mal(6_000);
+    d.sale_bien(5_500); // salió antes del fallo y ha tardado mucho
+    println!("tras contestar una vieja, está {:?}", d.estado(6_001));
 }

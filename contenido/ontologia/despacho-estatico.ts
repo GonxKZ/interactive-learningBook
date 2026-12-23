@@ -12,7 +12,7 @@ export default definirTermino({
     'Que sea estático no quiere decir que haya una sola función. Con sobrecargas o plantillas puede haber muchas, y el compilador elige en cada llamada.',
   falsosAmigos: [
     {
-      palabra: 'función `static`',
+      palabra: 'función static',
       idioma: 'es',
       aclaracion: 'La que no necesita un objeto, o la que no se ve desde otro archivo. Es otra cosa.',
     },

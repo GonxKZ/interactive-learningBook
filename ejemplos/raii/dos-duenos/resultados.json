@@ -1,0 +1,45 @@
+{
+  "id": "raii/dos-duenos",
+  "huella": "c186b0521524f776e05b8fe6f4bd251034a0f3eca9f752f5e8426d643a7809c8",
+  "huellas": {
+    "manifiesto": "89a79fb1e8da3c60a04cc71aaffa4a095e49bd5d9f56b6b2b1683237a0bef031",
+    "archivos": [
+      {
+        "nombre": "con-copia.cpp",
+        "huella": "f8b5318fdab335ccfba4d2d76271a3a7051d267269332dcca90770445a0f16e4"
+      },
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "81e8ebc5b4364c20f725ed906842f732a3b2d6419bc5cafc10568afc84f077d2"
+      },
+      {
+        "nombre": "sin-copia.cpp",
+        "huella": "81484a4afbc9be048b0e6b9a2bb6ed7a2774b5b3a2d90ffb702ed8602a15e9b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:08.782Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "con-copia",
+      "orden": "g++ -std=c++23 -w con-copia.cpp -o con-copia && ./con-copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escribo por el 3\nel diario es el 3\nnotas.txt: «»\ndiario.txt: «comprar pan»\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-copia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-copia.cpp: In function ‘int main()’:\nsin-copia.cpp:10:13: error: use of deleted function ‘Descriptor::Descriptor(const Descriptor&)’\n   10 |     anunciar(notas);\n      |     ~~~~~~~~^~~~~~~\nIn file included from sin-copia.cpp:2:\ndescriptor.hpp:17:5: note: declared here\n   17 |     Descriptor(const Descriptor&) = delete;\n      |     ^~~~~~~~~~\nsin-copia.cpp:10:13: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n   10 |     anunciar(notas);\n      |     ~~~~~~~~^~~~~~~\nsin-copia.cpp:4:26: note: initializing argument 1 of ‘void anunciar(Descriptor)’\n    4 | void anunciar(Descriptor archivo) {\n      |               ~~~~~~~~~~~^~~~~~~\n"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "virtualizacion/tres-direcciones",
+  "titulo": "La misma variable con tres direcciones, y una mudanza en marcha",
+  "archivos": [
+    "maquina.h",
+    "invitado.s",
+    "direcciones.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && gcc -std=c23 -Wall -O2 direcciones.c -o direcciones && ./direcciones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue sumando: 43"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

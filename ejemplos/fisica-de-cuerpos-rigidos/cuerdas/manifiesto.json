@@ -1,0 +1,23 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/cuerdas",
+  "titulo": "Las partículas de siempre, unidas en cuerdas de diez",
+  "archivos": [
+    "cuerdas.cpp",
+    "rejilla.hpp",
+    "comun.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y contar líneas de caché",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuerdas.cpp -o cuerdas && ./cuerdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en líneas distintas: 34 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

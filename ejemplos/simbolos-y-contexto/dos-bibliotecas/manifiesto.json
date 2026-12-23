@@ -1,0 +1,32 @@
+{
+  "id": "simbolos-y-contexto/dos-bibliotecas",
+  "titulo": "Dos funciones que se llaman igual",
+  "determinista": true,
+  "archivos": [
+    "juego.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra juego.cpp -o juego && ./juego",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suena tambor.wav\nse lee nivel-1.txt\nse lee nivel-2.txt\n4000 4000"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra juego.cpp -o juego && ./juego",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suena tambor.wav\nse lee nivel-1.txt\nse lee nivel-2.txt\n4000 4000"
+        }
+      }
+    }
+  ]
+}

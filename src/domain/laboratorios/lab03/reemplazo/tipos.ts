@@ -62,6 +62,8 @@ export interface ConfiguracionDeReemplazo {
   readonly nsDisco: number;
   /** Semilla de la política al azar. */
   readonly semilla: number;
+  /** Si el lector puede pedir páginas por su cuenta. */
+  readonly sePide: boolean;
 }
 
 /** Una página concreta: la número `pagina` del espacio de direcciones de `proceso`. */
@@ -116,6 +118,15 @@ export interface Atendida extends PeticionEnCurso {
   readonly instante: number;
 }
 
+/** El tiempo que una página pasa en un marco, contado en peticiones entre todos los procesos. */
+export interface Estancia extends Pagina {
+  readonly marco: number;
+  /** La petición con la que llegó. */
+  readonly desde: number;
+  /** La petición con la que salió. `null` si sigue dentro. */
+  readonly hasta: number | null;
+}
+
 interface FalloComun {
   readonly peticion: PeticionEnCurso;
   readonly instante: number;
@@ -160,6 +171,8 @@ export interface EstadoDeReemplazo {
   readonly escrituras: Readonly<Record<string, number>>;
   readonly enCurso: FalloEnCurso | null;
   readonly atendidas: readonly Atendida[];
+  /** Por orden de llegada. */
+  readonly estancias: readonly Estancia[];
   /** Peticiones empezadas, entre todos los procesos. */
   readonly instante: number;
   readonly cuentas: Cuentas;
@@ -285,6 +298,7 @@ export interface OpcionesDeReemplazo {
   readonly nsMemoria?: number;
   readonly nsDisco?: number;
   readonly semilla?: number;
+  readonly sePide?: boolean;
 }
 
 /**
@@ -306,6 +320,7 @@ export function configurar({
   nsMemoria = NS_MEMORIA,
   nsDisco = NS_DISCO,
   semilla = 1,
+  sePide = false,
   ...resto
 }: OpcionesDeReemplazo): ConfiguracionDeReemplazo {
   return {
@@ -320,5 +335,6 @@ export function configurar({
     nsMemoria,
     nsDisco,
     semilla,
+    sePide,
   };
 }

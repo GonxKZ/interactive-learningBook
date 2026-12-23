@@ -1,0 +1,33 @@
+{
+  "id": "propiedad-en-rust/ej-canal",
+  "titulo": "El mismo canal en C++ y en Rust",
+  "archivos": [
+    "canal.cpp",
+    "canal.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra canal.cpp -o canal && ./canal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b tiene el 3\ncierra el 3"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 canal.rs && ./canal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b tiene el 3\ncierra el 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

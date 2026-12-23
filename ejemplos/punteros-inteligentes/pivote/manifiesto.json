@@ -1,0 +1,21 @@
+{
+  "id": "punteros-inteligentes/pivote",
+  "titulo": "Un algoritmo que copia un auto_ptr",
+  "archivos": [
+    "pivote.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar menores",
+      "orden": "g++ -std=c++98 -w pivote.cpp -o pivote && ./pivote",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 nada 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

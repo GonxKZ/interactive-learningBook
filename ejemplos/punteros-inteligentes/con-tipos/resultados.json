@@ -1,0 +1,37 @@
+{
+  "id": "punteros-inteligentes/con-tipos",
+  "huella": "fcb55eb2d5795d8cf068904f94878078259ae1d684afc4365d04b74adfb3bfb3",
+  "huellas": {
+    "manifiesto": "0991ae6a930f8e1846a4b04fe0690eb3bab41874d3ffdc0332f76467dbe0b662",
+    "archivos": [
+      {
+        "nombre": "tipos.cpp",
+        "huella": "600050d224c42482cbd4b06bd61c5a3669f8e9f8132f520e00fae93c0a5a3000"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:47.331Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fsanitize=address tipos.cpp -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 y 1\n",
+      "errores": ""
+    },
+    {
+      "id": "crudo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DCRUDO -c tipos.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "tipos.cpp:29:26: error: cannot convert ‘std::unique_ptr<Particula>’ to ‘Particula*’ in initialization\n",
+      "errores": ""
+    }
+  ]
+}

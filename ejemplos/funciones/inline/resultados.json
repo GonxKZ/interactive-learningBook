@@ -1,0 +1,62 @@
+{
+  "id": "funciones/inline",
+  "huella": "912de801592625fe036cbb67b0a11f1b2d0563789efcc8ae7cef940b4bb0e930",
+  "huellas": {
+    "manifiesto": "3021a1fe771ff59cff0f811d888564836ccdfbb8ae096a4aa6650a2aa92f8b4a",
+    "archivos": [
+      {
+        "nombre": "reglas.h",
+        "huella": "2a3b72b7518247e5123e062a1eea1fc54491b707c5deedfe322f2152a35b061b"
+      },
+      {
+        "nombre": "juego.cpp",
+        "huella": "d8c3e526da624c73426b0b1bddb121d7c065206329e3f4ca485e8430ec9dd37c"
+      },
+      {
+        "nombre": "sala.cpp",
+        "huella": "072b750fd5781054c00eef3393c58a92b5cd87dce716e5ce671cbc38bbaade2c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:15:20.867Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "g++ juego.cpp sala.cpp -o juego",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o: in function `vidas_iniciales()':\nsala.cpp:(.text+0x0): multiple definition of `vidas_iniciales()'; ‹temporal 2›.o:juego.cpp:(.text+0x0): first defined here\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "con-inline",
+      "orden": "sed -i 's/^int/inline int/' reglas.h && cat reglas.h && g++ juego.cpp sala.cpp -o juego && ./juego",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "inline int vidas_iniciales() { return 3; }\n3 3\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "sed -i 's/^int/inline int/' reglas.h && g++ -c juego.cpp sala.cpp && nm -C juego.o | grep vidas && nm -C sala.o | grep vidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W vidas_iniciales()\n                 U vidas_en_la_sala()\n0000000000000000 W vidas_iniciales()\n0000000000000000 T vidas_en_la_sala()\n",
+      "errores": ""
+    },
+    {
+      "id": "distintas",
+      "orden": "sed -i 's/^int/inline int/' reglas.h && for o in -O0 -O2; do sed -i 's/[35];/3;/' reglas.h; g++ -Wall -Wextra $o -c juego.cpp; sed -i 's/3;/5;/' reglas.h; g++ -Wall -Wextra $o -c sala.cpp; g++ juego.o sala.o -o a && echo \"$o, juego primero: $(./a)\"; g++ sala.o juego.o -o a && echo \"$o, sala primero:  $(./a)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0, juego primero: 3 3\n-O0, sala primero:  5 5\n-O2, juego primero: 3 5\n-O2, sala primero:  3 5\n",
+      "errores": ""
+    }
+  ]
+}

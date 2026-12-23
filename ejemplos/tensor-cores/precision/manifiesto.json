@@ -1,0 +1,52 @@
+{
+  "id": "tensor-cores/precision",
+  "titulo": "La misma multiplicación en seis formatos, contra double",
+  "archivos": [
+    "precision.cu"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 precision.cu -lcublas -lcublasLt -o precision && ./precision > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "con-signo",
+      "titulo": "Números entre −1 y 1",
+      "orden": "sed -n '2,9p' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^FP8, sale en FP16 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "positivos",
+      "titulo": "Números entre 0 y 1",
+      "orden": "sed -n '11,18p' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^FP8, sale en FP16 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

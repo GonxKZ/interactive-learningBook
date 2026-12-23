@@ -1,0 +1,31 @@
+{
+  "id": "prestamos/mirar",
+  "titulo": "Prestar para mirar y prestar para cambiar",
+  "archivos": [
+    "mirar.rs",
+    "sin-mut.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos préstamos",
+      "orden": "rustc --edition 2024 mirar.rs && ./mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay 3\nahora, [7, 8, 9, 10]\nuna referencia ocupa 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "sin-mut",
+      "titulo": "Prestar para cambiar lo que no se puede cambiar",
+      "orden": "rustc --edition 2024 sin-mut.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0596]"
+      }
+    }
+  ],
+  "determinista": true
+}

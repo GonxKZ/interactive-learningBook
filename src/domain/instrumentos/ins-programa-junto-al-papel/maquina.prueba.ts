@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arrancar, avanzar, terminada, valorDe } from './maquina.ts';
+import { arrancar, avanzar, loQueLee, nombreDe, terminada, valorDe } from './maquina.ts';
 import type { Hecho, Maquina } from './maquina.ts';
 import { leerPrograma } from './sintaxis.ts';
 
@@ -294,5 +294,59 @@ describe('leer el programa', () => {
     ['int main(void) {\n  return 0;\n', 'línea 3: el programa se acaba y esperaba `}`'],
   ])('dice en qué línea no lo entiende', (fuente, mensaje) => {
     expect(() => leerPrograma(fuente)).toThrow(mensaje);
+  });
+});
+
+describe('lo que lee cada sentencia', () => {
+  const PROGRAMA = dentroDeMain(`  int a[3] = {5, 6, 7};
+  int i = 2;
+  int *p = &a[1];
+  a[i] = *p + i;
+  i++;
+  int n = sizeof a;
+  int s;
+  s = a[i];`);
+  const programa = leerPrograma(PROGRAMA);
+
+  /** Lo que lee la sentencia número `cual`, contando desde 0: el lugar, su valor y si solo sirve de camino. */
+  function leido(cual: number): readonly string[] {
+    let maquina = arrancar(programa);
+    for (let paso = 0; paso < cual; paso += 1) ({ maquina } = avanzar(programa, maquina));
+    const antes = structuredClone(maquina);
+    const lecturas = loQueLee(programa, maquina);
+    expect(maquina).toEqual(antes);
+    return lecturas.map(
+      ({ lugar, valor, para }) =>
+        `${nombreDe(maquina.objetos, lugar)}=${valor}${para === 'camino' ? ' de camino' : ''}`,
+    );
+  }
+
+  it('un valor escrito en el programa no se lee de ninguna parte', () => {
+    expect(leido(0)).toEqual([]);
+    expect(leido(1)).toEqual([]);
+  });
+
+  it('una dirección no lee lo que señala', () => {
+    expect(leido(2)).toEqual([]);
+  });
+
+  it('distingue el dato de lo que solo dice dónde está', () => {
+    expect(leido(3)).toEqual(['p=&a[1] de camino', 'a[1]=6', 'i=2', 'i=2 de camino']);
+  });
+
+  it('para sumar uno hay que leer', () => {
+    expect(leido(4)).toEqual(['i=2']);
+  });
+
+  it('`sizeof` no lee', () => {
+    expect(leido(5)).toEqual([]);
+  });
+
+  it('si la sentencia se va a parar, da lo que ha llegado a leer', () => {
+    expect(leido(7)).toEqual(['i=3 de camino']);
+  });
+
+  it('cuando ha terminado no lee nada', () => {
+    expect(leido(9)).toEqual([]);
   });
 });

@@ -1,0 +1,54 @@
+{
+  "id": "funciones/por-defecto",
+  "huella": "f85ec83d90efdfa4d13ba1d380593f0cb97cc9b3e28cfeddfd2cae716e5126fe",
+  "huellas": {
+    "manifiesto": "3ec88258a954135a9ea951512a6d3edda30784e5974512bcc33212f7b573bfda",
+    "archivos": [
+      {
+        "nombre": "turno.cpp",
+        "huella": "0c25f1b18bdbfe17ea507ab94de0e678bf5b8ce07f4ec40e06a491522f9ab9be"
+      },
+      {
+        "nombre": "ambigua.cpp",
+        "huella": "f69f19d703b167b0a0588fe1c014780528009dbe213e80e5c1c4d8adde5b09ef"
+      },
+      {
+        "nombre": "puntero.cpp",
+        "huella": "de24a9f52c7db642880e21ef8352b79681cfa85db4214ac4942cb970c2f3921c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:15:46.463Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra turno.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra turno.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n9\n2\n1\n9\n2\n",
+      "errores": ""
+    },
+    {
+      "id": "ambigua",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c ambigua.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambigua.cpp: In function ‘void casa()’:\nambigua.cpp:6:11: error: call of overloaded ‘pintar(int)’ is ambiguous\n    6 |     pintar(3);\n      |     ~~~~~~^~~\nambigua.cpp:6:11: note: there are 2 candidates\nambigua.cpp:1:6: note: candidate 1: ‘void pintar(int)’\n    1 | void pintar(int color);\n      |      ^~~~~~\nambigua.cpp:2:6: note: candidate 2: ‘void pintar(int, int)’\n    2 | void pintar(int color, int grosor = 1);\n      |      ^~~~~~\n"
+    },
+    {
+      "id": "puntero",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c puntero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "puntero.cpp:5:17: error: too few arguments to function call, expected 1, have 0\n    5 |     return otro();\n      |            ~~~~ ^\n1 error generated.\n"
+    }
+  ]
+}

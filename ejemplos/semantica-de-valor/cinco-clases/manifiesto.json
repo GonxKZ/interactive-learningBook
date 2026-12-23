@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/cinco-clases",
+  "titulo": "Preguntar por las cinco clases del ejercicio",
+  "archivos": [
+    "clases.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Qué se puede hacer con cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra clases.cpp -o clases && ./clases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Cursor"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

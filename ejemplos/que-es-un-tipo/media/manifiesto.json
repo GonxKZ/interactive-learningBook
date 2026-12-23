@@ -1,0 +1,33 @@
+{
+  "id": "que-es-un-tipo/media",
+  "titulo": "La división se hace antes de llegar al double",
+  "archivos": [
+    "media.cpp",
+    "sola.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La media de 7 y 8",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "El tipo de cada expresión, según Clang",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump -Xclang -ast-dump-filter=main -fno-color-diagnostics sola.cpp | sed -E 's/ 0x[0-9a-f]+//; s/ <[^<>]*(line|col):[^<>]*>//; s/ (line|col):[0-9:]+//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "'int' '/'"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

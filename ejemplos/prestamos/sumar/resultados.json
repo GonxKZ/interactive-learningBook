@@ -1,0 +1,54 @@
+{
+  "id": "prestamos/sumar",
+  "huella": "c3c74abb577c819379f2e73d870f34036c27b9e4897a5d0a609d5805a995b8e8",
+  "huellas": {
+    "manifiesto": "21cf99837de67f35b2add5de112592d050329f13505d778bc714c08c5b351caf",
+    "archivos": [
+      {
+        "nombre": "sumar.rs",
+        "huella": "d0ee2a07fe8f585a9bf8bc1e8fcf43bbdc62eb3767d43c276acdfe7fcdb71eca"
+      },
+      {
+        "nombre": "sumar.cpp",
+        "huella": "c1e336704c47c8003f55a605a825dddff51adf039b72716adbe8ba3da0ffe35d"
+      },
+      {
+        "nombre": "main.cpp",
+        "huella": "8befb5e02a33a4a5a79497edcea74b0712cc9d29b192e46770d89811834889fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:47.893Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -S sumar.cpp && sed -n '/^sumar_dos_veces:/,/ret/p' sumar.s | grep -v '^[[:space:]]*\\.\\|^\\.L'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar_dos_veces:\n\tmovl\t(%rsi), %eax\n\taddl\t(%rdi), %eax\n\tmovl\t%eax, (%rdi)\n\taddl\t(%rsi), %eax\n\tmovl\t%eax, (%rdi)\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 --crate-type=lib -O --emit=asm sumar.rs && sed -n '/^sumar_dos_veces:/,/ret/p' sumar.s | grep -v '^[[:space:]]*\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sumar_dos_veces:\n\tmovl\t(%rsi), %eax\n\taddl\t%eax, %eax\n\taddl\t%eax, (%rdi)\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "el-mismo",
+      "orden": "g++ -std=c++23 -O2 sumar.cpp main.cpp -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n",
+      "errores": ""
+    }
+  ]
+}

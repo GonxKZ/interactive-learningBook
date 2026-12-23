@@ -1,0 +1,21 @@
+{
+  "id": "objetos/peaje",
+  "titulo": "Un peaje contado proceso a proceso",
+  "archivos": [
+    "peaje.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La tarde en el peaje",
+      "orden": "python3 peaje.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "35 s: pasa el autobús, que ha estado 32 s"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

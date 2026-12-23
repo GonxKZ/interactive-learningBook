@@ -1,0 +1,21 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/caida",
+  "titulo": "La misma caída con dos maneras de sumar",
+  "archivos": [
+    "caida.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caida.cpp -o caida && ./caida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "450.0 m          550.0 m"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

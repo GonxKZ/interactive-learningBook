@@ -1,0 +1,38 @@
+{
+  "id": "tipos-con-significado/dos-tipos",
+  "huella": "5e6da0064244709bbb2f0f77f0c19f0cdc637a445e661dab43c8ce48f01e9a2b",
+  "huellas": {
+    "manifiesto": "6df4ccb1a8103a67d3d2bd3ff676f76891e907292da355464c07c3164a70b24d",
+    "archivos": [
+      {
+        "nombre": "fuerte.cpp",
+        "huella": "ade229e197a993326f397f074a7d5cb255d89de95e0a209a50e203211c5006fa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:49:53.919Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra fuerte.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuerte.cpp: In function ‘int main()’:\nfuerte.cpp:19:22: error: could not convert ‘proyecto’ from ‘IdProyecto’ to ‘IdUsuario’\n   19 |     eliminar_usuario(proyecto);\n      |                      ^~~~~~~~\n      |                      |\n      |                      IdProyecto\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fuerte.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fuerte.cpp:19:5: error: no matching function for call to 'eliminar_usuario'\n   19 |     eliminar_usuario(proyecto);\n      |     ^~~~~~~~~~~~~~~~\nfuerte.cpp:13:6: note: candidate function not viable: no known conversion from 'IdProyecto' to 'IdUsuario' for 1st argument\n   13 | void eliminar_usuario(IdUsuario usuario) {\n      |      ^                ~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

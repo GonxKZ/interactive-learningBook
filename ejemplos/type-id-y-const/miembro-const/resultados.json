@@ -1,0 +1,78 @@
+{
+  "id": "type-id-y-const/miembro-const",
+  "huella": "ed8e9efb52ba8d77044a74761d3d4d134fb8370c591c4ea5084ab02da16b6825",
+  "huellas": {
+    "manifiesto": "062e77ae4de90fb43ff16e9dbbc5873c023e531af274f0ba498a4bbabf4e0ff0",
+    "archivos": [
+      {
+        "nombre": "marcador.cpp",
+        "huella": "7027b44c6eda55102083e1acddb7c3697e2d9a46ea97e4679fd6adee91a7c446"
+      },
+      {
+        "nombre": "olvido.cpp",
+        "huella": "74ffa59e41e5c35089c9ef4e690fa681b44ac52cdd93179bc6de40384daca633"
+      },
+      {
+        "nombre": "dentro.cpp",
+        "huella": "77150815cf014e2771346342deccc2b02968f86ce8a6a294dbf8d4a99238d5fe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:52:06.952Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "marcador",
+      "orden": "g++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "marcador-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "olvido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp: In function ‘int leer(const Marcador&)’:\nolvido.cpp:10:27: error: passing ‘const Marcador’ as ‘this’ argument discards qualifiers [-fpermissive]\n   10 |     return marcador.puntos();\n      |            ~~~~~~~~~~~~~~~^~\nolvido.cpp:6:9: note:   in call to ‘int Marcador::puntos()’\n    6 |     int puntos() { return puntos_; }\n      |         ^~~~~~\n"
+    },
+    {
+      "id": "olvido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c olvido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "olvido.cpp:10:12: error: 'this' argument to member function 'puntos' has type 'const Marcador', but function is not marked const\n   10 |     return marcador.puntos();\n      |            ^~~~~~~~\nolvido.cpp:6:9: note: 'puntos' declared here\n    6 |     int puntos() { return puntos_; }\n      |         ^\n1 error generated.\n"
+    },
+    {
+      "id": "dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp: In member function ‘int Marcador::puntos() const’:\ndentro.cpp:6:11: error: increment of member ‘Marcador::puntos_’ in read-only object\n    6 |         ++puntos_;\n      |           ^~~~~~~\n"
+    },
+    {
+      "id": "dentro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp:6:9: error: cannot assign to non-static data member within const member function 'puntos'\n    6 |         ++puntos_;\n      |         ^ ~~~~~~~\ndentro.cpp:5:9: note: member function 'Marcador::puntos' is declared const here\n    5 |     int puntos() const {\n      |     ~~~~^~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

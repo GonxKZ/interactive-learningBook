@@ -400,9 +400,9 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
         };
   const cambiada = reproduccion.anteriores.length > 0 || reproduccion.aMedida;
   const seCorta = pistas.some(({ cierre }) => cierre === 'cortada');
+  const conAjustes = dibujo.ajustes !== undefined && ajustables.includes(escena.id);
   const cambiable =
-    (dibujo.ajustes !== undefined && ajustables.includes(escena.id)) ||
-    porContar.some((suyos) => suyos.some(({ posibles }) => posibles.length > 0));
+    conAjustes || porContar.some((suyos) => suyos.some(({ posibles }) => posibles.length > 0));
   let recado = cambiada ? ESTA_ES_TU_HISTORIA : null;
   if (aviso?.clase === 'futuro-cambiado') recado = avisoDeFuturo(aviso.decisiones);
   if (aviso?.clase === 'no-procede')
@@ -425,6 +425,8 @@ function Escena<Configuracion, Estado, Accion, Suceso>({
       role="group"
       aria-labelledby={titulo}
       data-dos={comparada ? '' : undefined}
+      // Un título y una frase: el dibujo les deja sitio en su página.
+      data-breve={prediccion === undefined && !conAjustes ? '' : undefined}
       ref={lamina}
       onKeyDown={alTeclear}
       onPointerDown={(evento) => {

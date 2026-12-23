@@ -1,0 +1,57 @@
+{
+  "id": "clausuras/recorrer-vecinas",
+  "titulo": "Tres bucles que se parecen",
+  "archivos": [
+    "primero.py",
+    "segundo.py",
+    "umbral.py",
+    "compon.py"
+  ],
+  "pasos": [
+    {
+      "id": "primero",
+      "titulo": "Tres funciones con un bucle cada una",
+      "orden": "python3 primero.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "25.0"
+        }
+      }
+    },
+    {
+      "id": "segundo",
+      "titulo": "Los mismos bucles, escritos una vez",
+      "orden": "python3 segundo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[12.5, 8.0, 4.5]"
+        }
+      }
+    },
+    {
+      "id": "umbral",
+      "titulo": "Una función que fabrica condiciones",
+      "orden": "python3 umbral.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[4.0, 5.0]"
+        }
+      }
+    },
+    {
+      "id": "compon",
+      "titulo": "Una función hecha de otras tres",
+      "orden": "python3 compon.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "funciones-que-recuerdan"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

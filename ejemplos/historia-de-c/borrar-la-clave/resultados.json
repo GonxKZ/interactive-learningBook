@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-c/borrar-la-clave",
+  "huella": "10e2372cec30bb519700a210640ec55d384136d29a422c0902a3118efbbdf701",
+  "huellas": {
+    "manifiesto": "05dfa176edd17f2ea283af037a21cf88c15b489f184f6ad3305166a766256084",
+    "archivos": [
+      {
+        "nombre": "borrar.c",
+        "huella": "07337e8fdafc4435b2e94080d2b4dd1cbbd3babf4c91a425b3113331b722eb91"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:48.515Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 -S -masm=intel borrar.c -o - | grep -E '^con_|call'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_memset:\n\tcall\tpedir_clave@PLT\n\tcall\tentrar@PLT\n\tcall\t__stack_chk_fail@PLT\ncon_memset_explicit:\n\tcall\tpedir_clave@PLT\n\tcall\tentrar@PLT\n\tcall\t__memset_explicit_chk@PLT\n\tcall\t__stack_chk_fail@PLT\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -O2 -S -masm=intel borrar.c -o - | grep -E '^con_|call'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_memset:                             # @con_memset\n\tcall\tpedir_clave@PLT\n\tcall\tentrar@PLT\ncon_memset_explicit:                    # @con_memset_explicit\n\tcall\tpedir_clave@PLT\n\tcall\tentrar@PLT\n\tcall\tmemset_explicit@PLT\n",
+      "errores": ""
+    }
+  ]
+}

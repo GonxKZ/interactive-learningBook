@@ -1,0 +1,33 @@
+{
+  "id": "clausuras/a-medio-llamar",
+  "titulo": "Dar los argumentos por partes",
+  "archivos": [
+    "medio.py",
+    "Medio.java"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 medio.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11.5 11.5 11.5"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Medio.java && java Medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "56 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

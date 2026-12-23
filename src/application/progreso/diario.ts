@@ -68,6 +68,9 @@ export function crearAlmacenConDiario({ diario, abrir, alRato, alPerderse }: Pie
     ultimos.set(clave, apunte);
     const apuntado = diario.apuntar(apunte);
     const almacen = await traer();
+    // Mientras se abría ha llegado otro, que es el que vale. Al abrirse, el almacén ya ha tomado del diario el último, y
+    // escribir encima uno viejo lo perdería si la página se cierra antes de que le toque otra vez.
+    if (ultimos.get(clave) !== apunte) return true;
     await operacion(almacen);
     if (!(await almacen.persistente())) return apuntado;
     if (ultimos.get(clave) === apunte) diario.tachar(apunte);

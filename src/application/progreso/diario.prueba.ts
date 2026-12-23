@@ -69,7 +69,12 @@ describe('almacén con diario', () => {
       const { diario, apuntes } = diarioDePrueba();
       const pagina = crearAlmacenConDiario({
         diario,
-        abrir: () => Promise.resolve(almacenQueSeCierra(disco, turnos)),
+        // Como el de verdad: al abrirse toma lo que haya en el diario, que es también lo que se acaba de hacer.
+        abrir: async () => {
+          const almacen = almacenQueSeCierra(disco, turnos);
+          await recuperar(almacen, diario);
+          return almacen;
+        },
         alRato: Promise.resolve(),
         alPerderse: () => undefined,
       });

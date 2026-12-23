@@ -1,0 +1,50 @@
+{
+  "id": "que-es-un-tipo/mismos-campos",
+  "titulo": "Dos tipos con los mismos campos, en C++ y en TypeScript",
+  "archivos": [
+    "campos.cpp",
+    "campos.ts",
+    "otro.ts"
+  ],
+  "pasos": [
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra campos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conversion from"
+      }
+    },
+    {
+      "id": "cpp-clang",
+      "titulo": "En C++ con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra campos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion"
+      }
+    },
+    {
+      "id": "typescript",
+      "titulo": "En TypeScript",
+      "orden": "tsc --noEmit --strict --target es2024 campos.ts && node campos.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está en 3"
+        }
+      }
+    },
+    {
+      "id": "typescript-otro",
+      "titulo": "Con otro nombre de campo",
+      "orden": "tsc --noEmit --strict --target es2024 otro.ts",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "TS2741"
+      }
+    }
+  ],
+  "determinista": true
+}

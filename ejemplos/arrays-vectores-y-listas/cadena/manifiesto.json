@@ -1,0 +1,46 @@
+{
+  "id": "arrays-vectores-y-listas/cadena",
+  "titulo": "Lo que cuesta seguir un puntero según lo que ocupa la lista",
+  "archivos": [
+    "cadena.cpp",
+    "medir.hpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cuarenta tandas de veinte mil saltos por tamaño",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadena.cpp -o cadena && ./cadena | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^262144( \\d+\\.\\d){40}$"
+        }
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada tamaño",
+      "orden": "awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +262144 +[1-9]\\d{2,}\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Cuánto cuesta un salto que depende del anterior?",
+    "magnitud": "Ciclos por salto",
+    "unidad": "ciclos",
+    "variable": "Lo que ocupa la lista, en KiB",
+    "amenazas": [
+      "El procesador iba a 1,4 GHz, en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. De cada tamaño se dan todas las repeticiones, y en el texto se usa la más corta.",
+      "Con páginas de 4 KiB, a partir de unos cientos de kibibytes se pagan también fallos de la TLB."
+    ]
+  }
+}

@@ -4,6 +4,7 @@
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import type { Falta } from '#dominio/anatomia/falta.ts';
 import type { Montaje } from '#dominio/montaje/montaje.ts';
 import type { Escena, Motor } from '#ui/motor/motor.ts';
 import { abrirConModulos, cambiar, conElProcesador } from './modulos.ts';
@@ -24,6 +25,8 @@ declare global {
     enlaces: number;
     /** Lo que se le ha encargado a la tarjeta en cada fotograma. */
     trabajo: number[];
+    /** Si lo que se encargue ahora es del mismo rato que lo anterior. */
+    enUnRato?: boolean;
     /** Lo que se ha creado en la tarjeta y no se ha borrado. */
     sinBorrar: number;
     /** Por donde el navegador avisa de que ha cambiado la densidad. */
@@ -573,9 +576,9 @@ test('abierto y sin nada levantado ya compila, para que la primera imagen no esp
   );
   await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
   // Todos, también los del corte, y ahí se para.
-  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(14);
+  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(15);
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([14, 0]);
+  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([15, 0]);
 });
 
 test('no encarga otra imagen a una tarjeta que no ha acabado la anterior', async ({ page }) => {
@@ -884,18 +887,23 @@ async function conRelojLento(pagina: Page): Promise<void> {
   });
 }
 
-test('crear el motor y preparar la primera imagen se reparte en muchos fotogramas', async ({ page }) => {
+test('crear el motor y preparar la primera imagen se reparte en muchos ratos, y la página sigue entre uno y otro', async ({
+  page,
+}) => {
   await conRelojLento(page);
   await page.addInitScript(() => {
-    window.trabajo = [0];
-    const otro = (): void => {
-      window.trabajo.push(0);
-      requestAnimationFrame(otro);
-    };
-    requestAnimationFrame(otro);
+    window.trabajo = [];
   });
   for (const encargo of ['bufferData', 'createVertexArray', 'texStorage2D', 'texSubImage2D', 'linkProgram'])
     await cambiar(page, ['WebGL2RenderingContext', encargo], (hacer, ...orden) => {
+      // Lo que se encarga de una vez, hasta que se devuelve el turno a la página, es un rato.
+      if (window.enUnRato !== true) {
+        window.enUnRato = true;
+        window.trabajo.push(0);
+        queueMicrotask(() => {
+          window.enUnRato = false;
+        });
+      }
       window.trabajo.push((window.trabajo.pop() ?? 0) + 1);
       return hacer(...orden);
     });
@@ -905,19 +913,61 @@ test('crear el motor y preparar la primera imagen se reparte en muchos fotograma
     const encargos = (): number => window.trabajo.reduce((a, b) => a + b, 0);
     const { trabajo } = window;
     const figura = document.querySelector<HTMLElement>('#lamina');
-    const [antes, repartido] = [encargos(), trabajo.filter((cuanto) => cuanto > 0)];
+    const [antes, ratos, elMayor] = [encargos(), trabajo.length, Math.max(...trabajo)];
     window.escena.retirar();
     if (figura !== null) window.escena = window.motor.montar(figura, window.montaje(1));
     return {
       alLevantar: encargos() - antes,
-      fotogramas: repartido.length,
-      elMayor: Math.max(...repartido),
+      ratos,
+      elMayor,
       total: antes,
     };
   });
   expect(visto.alLevantar, 'levantarla no le encarga nada a la tarjeta en ese momento').toBe(0);
-  expect(visto.fotogramas).toBeGreaterThan(30);
+  expect(visto.ratos).toBeGreaterThan(30);
   expect(visto.elMayor, `de ${String(visto.total)}`).toBeLessThan(visto.total / 8);
+});
+
+test('con la lámina ya tocada, prepararla no espera a que pase cada fotograma', async ({ page }) => {
+  await conRelojLento(page);
+  await abrir(page);
+  await pinta(page, 0);
+  const visto = await page.evaluate(async () => {
+    const { motor } = window;
+    const figura = document.querySelector<HTMLElement>('#lamina');
+    if (figura === null) return null;
+    window.escena.retirar();
+    const deVerdad = requestAnimationFrame;
+    // Que pase el que ya estuviera pedido.
+    for (let i = 0; i < 3; i += 1) await new Promise((seguir) => void deVerdad(seguir));
+    const parados: FrameRequestCallback[] = [];
+    const suelta = (): void => {
+      for (const uno of parados.splice(0)) uno(0);
+    };
+    window.requestAnimationFrame = (hacer) => parados.push(hacer);
+    const [imagenes, trozos] = [motor.cuentas.imagenes, motor.cuentas.trozos];
+    window.escena = motor.montar(figura, window.montaje(1), { margen: 0.2 });
+    await new Promise((seguir) => setTimeout(seguir, 300));
+    const sinFotogramas = motor.cuentas.trozos - trozos;
+    // Con uno solo empieza a preparar, y acaba.
+    suelta();
+    for (let antes = -1; antes !== motor.cuentas.trozos;) {
+      antes = motor.cuentas.trozos;
+      await new Promise((seguir) => setTimeout(seguir, 200));
+    }
+    const [preparados, sinPintar] = [motor.cuentas.trozos - trozos, motor.cuentas.imagenes - imagenes];
+    // La tarjeta puede estar todavía con lo último de la de antes, y entonces espera a otro.
+    for (let i = 0; i < 50 && motor.cuentas.imagenes === imagenes; i += 1) {
+      suelta();
+      await new Promise((seguir) => setTimeout(seguir, 100));
+    }
+    window.requestAnimationFrame = deVerdad;
+    suelta();
+    return { sinFotogramas, preparados, sinPintar };
+  });
+  expect(visto).toMatchObject({ sinFotogramas: 0, sinPintar: 0 });
+  expect(visto?.preparados).toBeGreaterThan(10);
+  await pinta(page, await imagenes(page));
 });
 
 test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se puede levantar otra', async ({
@@ -932,6 +982,13 @@ test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se p
     const figura = document.querySelector<HTMLElement>('#lamina');
     if (figura === null) return null;
     const fotograma = (): Promise<number> => new Promise((seguir) => void requestAnimationFrame(seguir));
+    /** Lo que tarda en volver el turno: entre dos ratos de los del motor cabe uno de estos. */
+    const { port1, port2 } = new MessageChannel();
+    const turno = (): Promise<unknown> =>
+      new Promise((seguir) => {
+        port1.onmessage = seguir;
+        port2.postMessage(null);
+      });
     const levantar = (): Escena => motor.montar(figura, window.montaje(1), { margen: 0.2 });
     window.escena.retirar();
     // Lo que falte por compilar es de todas, y sigue aunque no haya nada levantado: se espera a que acabe.
@@ -950,7 +1007,7 @@ test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se p
     // Y se cierra después de cada uno de ellos.
     for (let cuantos = 0; cuantos < trozos; cuantos += 1) {
       const [escena, inicio] = [levantar(), motor.cuentas.trozos];
-      while (motor.cuentas.trozos - inicio < cuantos) await fotograma();
+      while (motor.cuentas.trozos - inicio < cuantos) await turno();
       escena.retirar();
       const alCerrar = motor.cuentas.trozos;
       await fotograma();
@@ -968,4 +1025,157 @@ test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se p
   expect(visto).toMatchObject({ restos: [], pintadas: 0 });
   await pinta(page, await imagenes(page));
   expect(await page.evaluate(() => window.motor.gl.getError())).toBe(0);
+});
+
+test.describe('al quitar una pieza', () => {
+  /** El chip se va con su dado; el bote lo necesita, y la bola necesita al bote. A la fila solo le daba datos. */
+  const FALTA: Falta = {
+    seVan: ['chip', 'dado'],
+    sueltas: [
+      { relacion: 0, tipo: 'necesita', queda: 'bote', falta: 'chip' },
+      { relacion: 2, tipo: 'alimenta', queda: 'fila', falta: 'chip' },
+    ],
+    caidas: [
+      { pieza: 'bote', orden: 1, causa: { tipo: 'necesita', de: 'chip', relacion: 0 } },
+      { pieza: 'bola', orden: 2, causa: { tipo: 'necesita', de: 'bote', relacion: 1 } },
+    ],
+  };
+  /** Lo que hay puesto en el nivel de fuera, y lo apagada que está cada pieza. */
+  const comoEsta = (pagina: Page): Promise<{ solidos: string[]; niveles: number; apagadas: number[] }> =>
+    pagina.evaluate(() => {
+      const { escena } = window;
+      const apagada = (pieza: string): number =>
+        Math.round((escena.cambiosDePiezas(true)?.[(escena.piezas.get(pieza) ?? 0) * 4 + 1] ?? 0) * 100) /
+        100;
+      return {
+        solidos: [...(escena.vivos[0]?.vivos.values() ?? [])].flatMap(({ solido, sobra }) =>
+          sobra ? [] : [solido.id],
+        ),
+        niveles: escena.vivos.length,
+        apagadas: ['bote', 'bola', 'fila'].map(apagada),
+      };
+    });
+  /** Deja pasar unos segundos de la lámina, sin esperarlos. */
+  const pasan = (pagina: Page, segundos: number): Promise<void> =>
+    pagina.evaluate((cuantos) => {
+      window.escena.detener();
+      for (let i = 0; i < cuantos * 60; i += 1) window.escena.avanzar(1 / 60);
+    }, segundos);
+
+  test('salen los hilos, se va con lo de dentro, y lo que la necesitaba se apaga por orden', async ({
+    page,
+  }) => {
+    await abrir(page);
+    await page.evaluate((falta) => {
+      window.escena.quitar(falta);
+      window.escena.detener();
+    }, FALTA);
+    await pasan(page, 0.5);
+    const unida = await comoEsta(page);
+    expect(unida.solidos).toEqual(expect.arrayContaining(['chip', 'dado', 'hilo-suelto/bote/chip']));
+    expect(unida).toMatchObject({ niveles: 2, apagadas: [0, 0, 0] });
+    await pasan(page, 0.7);
+    const ida = await comoEsta(page);
+    expect(ida.solidos).not.toEqual(expect.arrayContaining(['chip']));
+    expect(ida.solidos).not.toEqual(expect.arrayContaining(['dado']));
+    expect(ida.solidos).toEqual(
+      expect.arrayContaining(['bote', 'hilo-suelto/bote/chip', 'hilo-suelto/fila/chip']),
+    );
+    expect(ida).toMatchObject({ niveles: 1, apagadas: [0, 0, 0] });
+    await pasan(page, 0.6);
+    const [bote = 0, bola = 1] = (await comoEsta(page)).apagadas;
+    expect(bote).toBeGreaterThan(bola);
+    await pasan(page, 3);
+    expect((await comoEsta(page)).apagadas).toEqual([1, 1, 0]);
+  });
+
+  test('al devolverla vuelve todo, y si cambia el montaje mientras falta, sigue faltando', async ({
+    page,
+  }) => {
+    await abrir(page);
+    const alEmpezar = await comoEsta(page);
+    await page.evaluate((falta) => window.escena.quitar(falta), FALTA);
+    await pasan(page, 5);
+    await page.evaluate(() => window.escena.poner(window.montaje(0.4)));
+    await pasan(page, 5);
+    expect((await comoEsta(page)).solidos).not.toEqual(expect.arrayContaining(['chip']));
+    await page.evaluate(() => window.escena.quitar(null));
+    await pasan(page, 5);
+    const alFinal = await comoEsta(page);
+    expect(alFinal.solidos.toSorted()).toEqual(alEmpezar.solidos.toSorted());
+    expect(alFinal).toMatchObject({ niveles: 2, apagadas: [0, 0, 0] });
+  });
+
+  test('si se está mirando dentro, primero se sale', async ({ page }) => {
+    await abrir(page);
+    await page.evaluate((falta) => {
+      window.escena.fijar({ hondura: 1 });
+      window.escena.quitar(falta);
+      window.escena.detener();
+    }, FALTA);
+    await pasan(page, 1);
+    // Han pasado más segundos de los que tarda en levantarse, y todavía se está saliendo.
+    expect(await comoEsta(page)).toMatchObject({ niveles: 2 });
+    await pasan(page, 8);
+    expect(await comoEsta(page)).toMatchObject({ niveles: 1, apagadas: [1, 1, 0] });
+    expect(await page.evaluate(() => window.escena.mando('hondura'))).toMatchObject({ valor: 0, destino: 0 });
+  });
+
+  test('con menos movimiento, todo de una vez', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await abrir(page);
+    await page.evaluate((falta) => {
+      window.escena.quitar(falta);
+      window.escena.avanzar(1 / 60);
+    }, FALTA);
+    const visto = await comoEsta(page);
+    expect(visto.solidos).not.toEqual(expect.arrayContaining(['chip']));
+    expect(visto).toMatchObject({ niveles: 1, apagadas: [1, 1, 0] });
+  });
+
+  test('lo que se apaga pierde el color', async ({ page }) => {
+    await abrir(page);
+    // Hasta la primera imagen no se sabe qué hay en cada punto.
+    await pinta(page, 0);
+    const color = (): Promise<number> =>
+      page.evaluate(() => {
+        const { escena, motor } = window;
+        const { gl } = motor;
+        escena.pintar({ muestras: 1 });
+        const caja = escena.cajaDe('hilo');
+        const marco = motor.lienzo.getBoundingClientRect();
+        if (caja === null) return -1;
+        const puntos = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, puntos);
+        const escala = gl.drawingBufferWidth / marco.width;
+        let mayor = -1;
+        // Solo donde se ve el hilo: en su caja también caben las piezas de al lado.
+        for (let i = 1; i < 24; i += 1)
+          for (let j = 1; j < 24; j += 1) {
+            const [x, y] = [caja.left + (caja.width * i) / 24, caja.top + (caja.height * j) / 24];
+            if (escena.piezaEn(x, y)?.pieza !== 'hilo') continue;
+            const fila = gl.drawingBufferHeight - 1 - Math.round((y - marco.top) * escala);
+            const en = (fila * gl.drawingBufferWidth + Math.round((x - marco.left) * escala)) * 4;
+            const rgb = [puntos[en] ?? 0, puntos[en + 1] ?? 0, puntos[en + 2] ?? 0];
+            mayor = Math.max(mayor, Math.max(...rgb) - Math.min(...rgb));
+          }
+        return mayor;
+      });
+    await page.evaluate(() => window.escena.fijar({ levanta: 1, materia: 1 }));
+    await pasan(page, 1);
+    const encendido = await color();
+    await page.evaluate(() =>
+      window.escena.quitar({
+        seVan: ['bola'],
+        sueltas: [],
+        caidas: [{ pieza: 'hilo', orden: 1, causa: { tipo: 'necesita', de: 'bola', relacion: 0 } }],
+      }),
+    );
+    await pasan(page, 5);
+    const apagado = await color();
+    expect(encendido).toBeGreaterThan(80);
+    expect(apagado).toBeGreaterThanOrEqual(0);
+    expect(apagado).toBeLessThan(encendido * 0.4);
+  });
 });

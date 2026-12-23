@@ -1,0 +1,58 @@
+{
+  "id": "historia-de-cpp/como-te-llamas",
+  "huella": "ef97b0e5752e04aa613aa4edf4b411eebed4914c94da3c03425b05cd9f80ac44",
+  "huellas": {
+    "manifiesto": "ae339aa58b7e211e2e04fb290082ff1419205b2e195d3118d6e9564876621e14",
+    "archivos": [
+      {
+        "nombre": "nombre.c",
+        "huella": "fe6c30b6c65f6a5d5e2b99a725bf600cbda41c6f4ec06ab5e28c6a3dc202999c"
+      },
+      {
+        "nombre": "nombre.cpp",
+        "huella": "246b064d4717a73c2f00ea536dc941fbc92b9ffd974920bf34f92e2cbfaeb737"
+      },
+      {
+        "nombre": "corto.txt",
+        "huella": "60fe21ff85f08708838dfcd777c1897095be796475d25ad84ce8ace0bbc7b65b"
+      },
+      {
+        "nombre": "largo.txt",
+        "huella": "ea2b630ec8978f201cc2fad7ad75de8e8a23ce88867740763d0bf77f8c56e6d3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:53:50.648Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c-corto",
+      "orden": "gcc -std=c23 -Wall -Wextra nombre.c -o nombre && ./nombre < corto.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola, Hubert\n",
+      "errores": ""
+    },
+    {
+      "id": "c-largo",
+      "orden": "gcc -std=c23 -Wall -Wextra nombre.c -o nombre && exec ./nombre < largo.txt",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "*** stack smashing detected ***: terminated\n"
+    },
+    {
+      "id": "cpp-largo",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombre.cpp -o nombre && ./nombre < largo.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Hola, Wolfeschlegelsteinhausenbergerdorff\n",
+      "errores": ""
+    }
+  ]
+}

@@ -8,6 +8,7 @@
  * Lo que ya ha dicho la lectura del libro no se repite. Que ningún componente se quede fuera lo vigila
  * pruebas/contenido/pagina.prueba.ts.
  */
+import { readdir } from 'node:fs/promises';
 import { unified } from '@astrojs/markdown-remark';
 import type { ElementContent, Root, RootContent } from 'hast';
 import remarkFrontmatter from 'remark-frontmatter';
@@ -18,6 +19,7 @@ import type { Biblioteca, EjemploComprobado, Evidencia, Libro } from '#aplicacio
 import type { IdEjemplo } from '#dominio/compartido/identificadores.ts';
 import type { ValorDeAtributo } from '#dominio/conexiones/capitulo.ts';
 import { capitulosDe } from '#dominio/curriculo/capitulo.ts';
+import type { TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import type { CapituloLeido, Lectura } from '#infra/contenido/contenido.ts';
 import { atributosDe } from '#infra/contenido/lector.ts';
@@ -30,6 +32,7 @@ import {
   citarObra,
   clasificar,
   comprobarComparativa,
+  comprobarExplicacion,
   comprobarPrediccion,
   construirTermino,
   enlazarCapitulo,
@@ -45,8 +48,11 @@ import { comprobarEjercicio } from '#ui/editorial/ejercicios.ts';
 import { prepararMito } from '#ui/editorial/mitos.ts';
 import { dejarPieza, enBloque, recogerPiezas, separarPiezas } from '#ui/editorial/piezas.ts';
 import { temasFueraDeSitio } from '#ui/editorial/rematar.ts';
+import { rotularTabla } from '#ui/editorial/tablas.ts';
 import { comprobarLeyenda, elegirTrozo, idDeEjemplo } from '#ui/evidencia/codigo/preparar.ts';
+import { prepararEjecucion } from '#ui/evidencia/ejecucion/preparar.ts';
 import { prepararMedicion } from '#ui/evidencia/medicion/preparar.ts';
+import { prepararRadiografia } from '#ui/evidencia/rayosx/preparar.ts';
 import { elegirPaso } from '#ui/evidencia/salida/preparar.ts';
 import { MARKDOWN } from '../../integraciones/markdown.ts';
 
@@ -65,6 +71,35 @@ interface Uso {
 
 type Dibujante = (uso: Uso) => string | Promise<string>;
 
+const TABLAS = new URL('../../contenido/tablas/', import.meta.url);
+let leidas: Promise<ReadonlyMap<string, TablaExplicada>> | null = null;
+
+const conCampos = (valor: unknown): valor is Readonly<Record<string, unknown>> =>
+  typeof valor === 'object' && valor !== null;
+
+/** Lo que lleva dentro ya lo miran los tipos: aquí basta con saber que el archivo es de una tabla. */
+const traeTabla = (modulo: unknown): modulo is { readonly default: TablaExplicada } =>
+  conCampos(modulo) &&
+  conCampos(modulo['default']) &&
+  typeof modulo['default']['id'] === 'string' &&
+  Array.isArray(modulo['default']['filas']);
+
+/** Las mismas que `registro-de-tablas.ts`, que las pide a Vite y aquí no lo hay. */
+function tablasDelLibro(): Promise<ReadonlyMap<string, TablaExplicada>> {
+  leidas ??= (async () => {
+    const archivos = (await readdir(TABLAS)).filter((archivo) => /^tab-.*\.ts$/u.test(archivo));
+    const tablas = await Promise.all(
+      archivos.map(async (archivo) => {
+        const modulo: unknown = await import(new URL(archivo, TABLAS).href);
+        if (!traeTabla(modulo)) throw new Error(`contenido/tablas/${archivo} no exporta una tabla`);
+        return modulo.default;
+      }),
+    );
+    return new Map(tablas.map((tabla) => [tabla.id, tabla]));
+  })();
+  return leidas;
+}
+
 /** A un componente le falta un atributo o no es lo que tiene que ser. Eso ya lo dice la lectura. */
 class NoSePuedeMirar extends Error {}
 
@@ -81,6 +116,12 @@ function textoOpcional(atributos: Atributos, nombre: string): string | undefined
 function numeroOTexto(atributos: Atributos, nombre: string): number | string | undefined {
   const valor = atributos[nombre];
   return typeof valor === 'number' ? valor : textoOpcional(atributos, nombre);
+}
+
+function numeroOpcional(atributos: Atributos, nombre: string): number | undefined {
+  const valor = atributos[nombre];
+  if (valor !== undefined && typeof valor !== 'number') throw new NoSePuedeMirar();
+  return valor;
 }
 
 const enlace = (dentro: string): string => `<a>${dentro}</a>`;
@@ -181,8 +222,10 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
     prepararCronologia(alcance, hitos.map(String));
     return '<x-cronologia></x-cronologia>';
   },
-  Comparativa: ({ atributos, alcance, dentro }) => {
+  Comparativa: async ({ atributos, alcance, dentro }) => {
     comprobarComparativa(alcance, texto(atributos, 'titulo'), dentro);
+    const id = textoOpcional(atributos, 'id');
+    if (id !== undefined) comprobarExplicacion(alcance, id, rotularTabla(dentro), await tablasDelLibro());
     return `<figure>${dentro}</figure>`;
   },
   Codigo: async ({ atributos, evidencia, dentro, vacio }) => {
@@ -211,6 +254,22 @@ export const DIBUJANTES: Readonly<Record<string, Dibujante>> = {
   Salida: async ({ atributos, evidencia }) => {
     const peticion = { ejemplo: texto(atributos, 'ejemplo'), paso: textoOpcional(atributos, 'paso') };
     elegirPaso(await evidencia.ejemplo(idDeEjemplo(peticion.ejemplo)), peticion);
+    return '<figure></figure>';
+  },
+  Ejecucion: async ({ atributos, evidencia }) => {
+    await prepararEjecucion(evidencia, {
+      id: texto(atributos, 'id'),
+      desde: numeroOpcional(atributos, 'desde'),
+      hasta: numeroOpcional(atributos, 'hasta'),
+    });
+    return '<figure></figure>';
+  },
+  RayosX: async ({ atributos, evidencia }) => {
+    const { capas } = atributos;
+    await prepararRadiografia(evidencia, {
+      id: texto(atributos, 'id'),
+      capas: Array.isArray(capas) ? capas.map(String) : undefined,
+    });
     return '<figure></figure>';
   },
   Medicion: async ({ atributos, evidencia }) => {

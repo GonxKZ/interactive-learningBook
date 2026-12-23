@@ -1,0 +1,678 @@
+Las partículas de una simulación se guardan en un archivo. Los cuatro primeros bytes son una marca, `PART`, y los cuatro siguientes dicen cuántas hay. Esta función de C lee ese número y se protege de los archivos que no valen:
+
+<Codigo ejemplo="raii/archivos-malos" archivo="leer.c" region="leer" />
+
+`open` da un número, el <T id="descriptor-de-archivo">descriptor</T>, y ese número se usa para leer y para cerrar. `memcmp` compara bytes y da 0 si son iguales. Si algo no cuadra, la función devuelve −1.
+
+El programa la llama con un archivo bueno, después cien veces con uno que tiene otra marca y al final otra vez con el bueno. Se ejecuta en una terminal que solo deja tener abiertos 64 archivos a la vez:
+
+<Codigo ejemplo="raii/archivos-malos" archivo="leer.c" region="probar" />
+
+<Predice
+  id="cien-archivos-malos"
+  pregunta="El archivo bueno no lo ha tocado nadie. ¿Qué escriben las dos primeras líneas?"
+  ejemplo="raii/archivos-malos"
+  paso="con-tope"
+>
+  <Opcion salida={'buena.part: 1000\nbuena.part: 1000'}>1000 y 1000</Opcion>
+  <Opcion salida={'buena.part: 1000\nbuena.part: -1'}>1000 y −1</Opcion>
+  <Opcion salida={'buena.part: 1000\nbuena.part: 0'}>1000 y 0</Opcion>
+  <Respuesta>
+
+El archivo que se leía bien hace un momento ya no se puede leer.
+
+<Salida ejemplo="raii/archivos-malos" paso="con-tope" />
+
+Vuelve a mirar la función. Tiene dos `return -1` entre el `open` y el `close`, y por ellos se sale sin cerrar. Con cada archivo malo se ha quedado uno abierto, hasta que el sistema ha dicho que ese programa ya tiene demasiados.
+
+  </Respuesta>
+</Predice>
+
+El fallo aparece un rato después del error, al abrir un archivo que no tiene nada malo, y puede que en otra parte del programa que ha escrito otra persona. A un servidor que pase meses en marcha le basta con que llegue un archivo malo de vez en cuando para acabar así.
+
+Y el detector que en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C> encontraba cada `free` olvidado no dice aquí ni una palabra, porque no se ha perdido memoria.
+
+## Todo lo que se pide y hay que liberar
+
+<Desarrolla tema="que-es-un-recurso" />
+
+A lo que un programa consigue de otro y tiene que liberar cuando acaba se le llama <Define id="recurso">recurso</Define>. La memoria es el más conocido, pero hay muchos más, y cada uno tiene su pareja de funciones y su manera de hacer daño si se olvida la segunda:
+
+| Recurso | Se consigue con | Se libera con | Si se olvida |
+|---|---|---|---|
+| Memoria dinámica | `malloc` | `free` | El programa crece hasta que no hay más |
+| Archivo o conexión | `open`, `socket` | `close` | No se puede abrir ninguno más |
+| Cerrojo entre hilos | `mtx_lock` | `mtx_unlock` | Los demás hilos esperan para siempre |
+| Transacción de una base de datos | `BEGIN` | `COMMIT` o `ROLLBACK` | Otros esperan a que acabe, y al final no se guarda |
+| Memoria de la GPU | `cudaMalloc` | `cudaFree` | La tarjeta se queda sin sitio para el siguiente cálculo |
+
+Casi todos vuelven solos cuando el proceso termina, porque el sistema operativo cierra lo que estuviera abierto, y por eso un programa que dura un segundo puede olvidarse de todo sin que se note. Los problemas empiezan con los que duran.
+
+## La limpieza en C
+
+<Desarrolla tema="limpieza-en-c" />
+
+Para guardar la nube de partículas hacen falta tres recursos a la vez. Uno es un <T id="cerrojo" adelanto="algo que solo un hilo puede tener echado en cada momento, y los demás esperan a que lo abra">cerrojo</T>, para que dos hilos no escriban a la vez en el mismo archivo. Los otros son un búfer con todos los bytes seguidos y el propio archivo. Con el `goto` que ya conoces queda así:
+
+<Codigo ejemplo="raii/con-goto" archivo="guardar.c" region="guardar" resalta="19,20,21,22,23,24" />
+
+(`fsync` espera hasta que los datos están en el disco. `write` solo se los deja al sistema operativo, que los escribirá cuando le venga bien <F id="03-libro-2023-ostep-39-file-intro" en="§39.7, pág. 12" />.)
+
+Hay seis maneras de salir de esta función, y cuanto más lejos se ha llegado, más cosas hay que liberar:
+
+| Se sale porque | Cerrojo | Búfer | Archivo | Limpiezas |
+|---|---|---|---|---|
+| no se ha podido echar el cerrojo | | | | 0 |
+| no hay memoria | sí | | | 1 |
+| el archivo no se abre | sí | sí | | 2 |
+| `write` no escribe todo | sí | sí | sí | 3 |
+| `fsync` falla | sí | sí | sí | 3 |
+| ha ido bien | sí | sí | sí | 3 |
+
+Con un `return` en cada sitio habría que escribir doce limpiezas. Las etiquetas las dejan en tres, y a cambio hay que mantener de acuerdo dos listas, la de los recursos, arriba, y la de las etiquetas, abajo y al revés, de modo que quien añada un cuarto recurso tiene que tocar las dos y repasar todos los `goto`. Un `goto liberar` donde tenía que decir `goto cerrar` compila sin avisos.
+
+En C, hoy, no hay nada mucho mejor sin salirse de la norma. En C++ además no basta, porque hay salidas que no se ven. Cualquier función a la que se llame en medio puede lanzar una excepción, y una excepción no pasa por las etiquetas.
+
+<Instrumento id="ins-caminos-de-salida" />
+
+## Dárselo a un objeto
+
+<Desarrolla tema="la-idea" />
+
+En los dos capítulos anteriores se ha visto que el compilador lleva una cuenta. Sabe qué objetos se han construido en cada bloque y al salir los destruye en orden contrario, se salga como se salga <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.7.1, párr. 2" />. Es la misma lista que en C llevábamos a mano con las etiquetas.
+
+Se puede aprovechar esa cuenta para limpiar. Hace falta un objeto que consiga el recurso en su constructor y lo libere en su destructor, y entonces el recurso durará exactamente lo mismo que el objeto.
+
+A esto se le llama <Define id="raii">RAII</Define>, por *resource acquisition is initialization*, «conseguir el recurso es inicializar». El nombre habla de la mitad fácil. La que resuelve el problema es la otra, que liberar el recurso es destruir el objeto.
+
+La idea nació con las excepciones. Andrew Koenig y Bjarne Stroustrup las propusieron para C++ en un artículo de 1989, y ya se preguntaban qué hacer con un constructor que necesita dos recursos y falla al pedir el segundo. Su respuesta fue representar cada uno con un objeto <F id="07-paper-1989-koenig-stroustrup-exceptions" en="§6, pp. 11 y 12" />. Stroustrup contó después que se había fijado en que muchos recursos se liberan en el orden contrario al que se consiguen, y que eso se parecía mucho a lo que ya hacían los constructores y los destructores <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§6.4, pág. 45" />.
+
+## Una clase para un descriptor
+
+<Desarrolla tema="clase-para-un-descriptor" />
+
+Esta es la clase entera para los archivos que se abren con `open`:
+
+<Codigo ejemplo="raii/descriptor" archivo="descriptor.hpp" region="clase" resalta="4,8" />
+
+El constructor abre el archivo y, si no puede, lanza un `std::system_error`, que lleva el número de error del sistema, `errno`, y con él el mensaje que le corresponde. `std::generic_category()` dice que ese número es de los de POSIX. El `0644` son los permisos con los que se crea el archivo si no existía, y al abrir para leer no se usa. De las dos líneas con `= delete` se habla enseguida.
+
+La invariante de esta clase es que mientras hay un `Descriptor` hay un archivo abierto. No hace falta preguntar si está bien, porque cuando no se ha podido abrir el constructor lanza y no llega a haber objeto. Tampoco se ejecuta entonces el destructor, que es lo que conviene, ya que no hay nada que cerrar.
+
+La función del principio, con esta clase, se queda sin el `close`:
+
+<Codigo ejemplo="raii/descriptor" archivo="leer.cpp" region="leer" />
+
+<Salida ejemplo="raii/descriptor" paso="con-tope" />
+
+Han pasado cien archivos malos con el mismo tope de 64, y el bueno se sigue leyendo. Los dos `return -1` están donde estaban, pero ahora salir por ellos destruye `archivo`, y al destruirse se cierra.
+
+Con tres recursos, la función de C entera pasa a ser esta:
+
+<Codigo ejemplo="raii/con-goto" archivo="guardar.cpp" region="guardar" />
+
+`std::vector` ya es una clase así para la memoria, y `std::lock_guard`, para un cerrojo. No queda ninguna línea de limpieza. Las seis salidas siguen estando, y quien añada otra no tendrá que pensar en qué hay abierto en ese punto, porque de eso se ocupa cada objeto.
+
+(`std::ssize` es el tamaño como número con signo, para poder compararlo con lo que da `write`, que puede ser −1.)
+
+### Los `close` que ha escrito el compilador
+
+El cierre tiene que estar en algún sitio. Esta es una función más corta, con tres salidas y una llamada que puede lanzar. Señala la última llave y mira qué se enciende:
+
+<RayosX id="rx-destructor-en-cada-salida" />
+
+Hay dos `call close`. El primero es de los tres `return`, que el compilador ha juntado porque acababan igual, como habría hecho una persona con una etiqueta. El segundo está apartado, en un trozo que se llama `procesar.cold`, y solo se llega a él si `avisar` lanza. Después de cerrar, `_Unwind_Resume` deja que la excepción siga subiendo.
+
+A mano habrían hecho falta una etiqueta y un `catch`, y acordarse de los dos cada vez que se toca la función.
+
+## Si alguien copia al dueño
+
+Esta otra clase es igual que la de antes y le faltan las dos líneas con `= delete`. Un programa la usa para tener dos archivos abiertos. `anunciar` recibe el objeto por valor, así que trabaja con una copia:
+
+<Codigo ejemplo="raii/dos-duenos" archivo="con-copia.cpp" region="usar" />
+
+<Predice
+  id="copiar-al-dueno"
+  pregunta="La última línea escribe en `notas`. ¿Dónde acaba la frase?"
+  ejemplo="raii/dos-duenos"
+  paso="con-copia"
+>
+  <Opcion salida={'notas.txt: «comprar pan»\ndiario.txt: «»'}>En `notas.txt`</Opcion>
+  <Opcion salida={'notas.txt: «»\ndiario.txt: «comprar pan»'}>En `diario.txt`</Opcion>
+  <Opcion salida={'notas.txt: «»\ndiario.txt: «»'}>En ninguno de los dos</Opcion>
+  <Opcion salida={'notas.txt: «comprar pan»\ndiario.txt: «comprar pan»'}>En los dos</Opcion>
+  <Respuesta>
+
+En el diario.
+
+<Salida ejemplo="raii/dos-duenos" paso="con-copia" />
+
+La copia lleva el mismo número, el 3, y cuando `anunciar` termina se destruye y lo cierra, aunque `notas` sigue creyendo que es suyo. El siguiente archivo que se abre recibe el número más bajo que esté libre, otra vez el 3, y desde entonces quien escribe en `notas` escribe en el diario.
+
+  </Respuesta>
+</Predice>
+
+Al acabar `trabajar`, los dos objetos cierran el 3. El segundo cierre falla y nadie mira el resultado, pero si entre los dos otro hilo hubiera abierto algo, le habría tocado ese número y habría perdido su archivo sin saber por qué.
+
+Con memoria, este error se llama <T id="doble-liberacion">doble liberación</T> y suele acabar en un aborto. Con un descriptor no hay nadie que se queje, porque el número vale y los permisos están bien. Los datos acaban en otro sitio y el programa sigue tan tranquilo.
+
+El compilador, si no se le dice otra cosa, copia una clase copiando sus miembros, y copiar un número no abre otro archivo. Para esta clase, la copia no tiene sentido y se prohíbe:
+
+```cpp
+Descriptor(const Descriptor&) = delete;
+Descriptor& operator=(const Descriptor&) = delete;
+```
+
+La primera es la función que crea un objeto copiando otro. La segunda, la que se ejecuta con `a = b`. `= delete` dice que no existen, y usarlas es un error al compilar:
+
+<Salida ejemplo="raii/dos-duenos" paso="sin-copia" />
+
+`anunciar` tiene que recibir una referencia, `const Descriptor&`, y así mira sin quedarse con nada. Hay clases en las que copiar sí tiene sentido, y entonces hay que escribir qué significa, como hace `std::vector`, que pide otro trozo de memoria y copia los elementos. De cómo elegir trata <C id="semantica-de-valor">Copiar un objeto</C>, y de cómo pasarle el archivo a otro dueño, <C id="mover">Mover un objeto</C>.
+
+Una clase que guarda ella misma el número o el puntero de un recurso y no dice nada de su copia está mal, aunque funcione el primer día.
+
+## Lo que se destruye mientras sube una excepción
+
+<Desarrolla tema="desenrollado-de-pila" />
+
+Un `return` sale de una función, y una excepción puede salir de seis de golpe. Aquí `main` llama a `paso`, `paso` llama a `mover`, y `mover` se encuentra una partícula sin masa. Hay un `Aviso` en cada sitio interesante, que dice cuándo nace y cuándo muere:
+
+<Codigo ejemplo="raii/desenrollado" archivo="subir.cpp" region="funciones" />
+
+<Predice
+  id="orden-al-subir"
+  pregunta="Desde que se lanza la excepción, ¿qué se escribe?"
+  ejemplo="raii/desenrollado"
+  paso="ejecutar"
+>
+  <Opcion salida={'nace fuerza\ncapturada: una partícula sin masa\nmuere fuerza\nmuere rejilla\nmuere simulación\nmuere ventana'}>Primero «capturada» y después las cuatro muertes</Opcion>
+  <Opcion salida={'muere fuerza\nmuere rejilla\nmuere simulación\ncapturada: una partícula sin masa\nmuere ventana'}>Tres muertes, «capturada» y la última muerte</Opcion>
+  <Opcion salida={'muere fuerza\nmuere rejilla\nmuere simulación\nmuere ventana\ncapturada: una partícula sin masa'}>Las cuatro muertes y después «capturada»</Opcion>
+  <Opcion salida={'nace fuerza\nmuere fuerza\ncapturada: una partícula sin masa'}>Muere `fuerza`, «capturada» y después las demás</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="raii/desenrollado" paso="ejecutar" />
+
+Cuando el `catch` empieza ya está recogido todo lo que nació después de entrar en el `try`. `ventana` se salva porque nació antes.
+
+  </Respuesta>
+</Predice>
+
+Sigue el programa línea a línea y mira la pila. Los marcos de llamada van desapareciendo desde el último, y antes de irse cada uno se vacía:
+
+<Ejecucion id="raii/desenrollado" />
+
+Este recorrido se llama <Define id="desenrollado-de-pila">desenrollado de la pila</Define>. Se destruyen los objetos automáticos que se habían terminado de construir desde que se entró en el `try`, en el orden contrario al de su construcción <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 1 y 2" />. `aceleracion` y `resumen` no salen en la lista porque sus líneas no llegaron a ejecutarse.
+
+`paso` no tiene ningún `try` ni sabe que por ella puede pasar una excepción, y aun así deja todo en orden. Cuando se diseñó, se quería que la inmensa mayoría de las funciones no tuvieran que decir nada de los errores que solo pasan por ellas <F id="07-paper-1989-koenig-stroustrup-exceptions" en="§1, p. 1" />.
+
+<Lamina id="lam-desenrollado-de-pila" />
+
+Fíjate en lo que no está en esa lista. Aquí hay dos avisos, uno pedido con `new` y otro dentro de un vector:
+
+<Codigo ejemplo="raii/puntero-suelto" archivo="puntero.cpp" region="tramo" />
+
+<Salida ejemplo="raii/puntero-suelto" paso="ejecutar" />
+
+`suelto` es una variable automática y ha muerto como las demás, pero es un puntero, y al morir un puntero no le pasa nada a lo que señala. El `delete` estaba escrito y no se ha llegado a él, porque la excepción ha salido antes. El vector, en cambio, sí tiene un destructor que se ocupa de lo suyo.
+
+De ahí sale la costumbre de no dejar nunca el resultado de un `new` en un puntero corriente. La memoria va en un `std::vector`, en un `std::string` o en uno de los <C id="punteros-inteligentes">Punteros inteligentes</C>.
+
+## Las salidas que no pasan por la llave
+
+El destructor se ejecuta al salir del bloque, y hay maneras de acabar un programa sin salir de los bloques en los que está. Esta función tiene un objeto, y fuera hay otro que dura todo el programa:
+
+<Codigo ejemplo="raii/salir-de-golpe" archivo="salir.cpp" region="salir" />
+
+`argumentos[1]` es la palabra que se escribe detrás del nombre del programa. Con `return` se sueltan los dos:
+
+<Salida ejemplo="raii/salir-de-golpe" paso="return" />
+
+Con `std::exit` se suelta el de fuera, y del archivo no se acuerda nadie:
+
+<Salida ejemplo="raii/salir-de-golpe" paso="exit" />
+
+`std::exit` destruye los objetos estáticos y no toca los automáticos <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.5, párr. 9" />. `std::abort` no destruye nada. Y falta la que más sorprende:
+
+<Predice
+  id="sin-catch"
+  pregunta="Con `throw`, no hay ningún `catch` en todo el programa. ¿Qué se suelta?"
+  ejemplo="raii/salir-de-golpe"
+  paso="throw"
+>
+  <Opcion>El archivo y el registro</Opcion>
+  <Opcion>Solo el archivo</Opcion>
+  <Opcion>Solo el registro</Opcion>
+  <Opcion correcta>Ninguno de los dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="raii/salir-de-golpe" paso="throw" />
+
+Si nadie atiende la excepción se llama a `std::terminate`. La norma deja que cada compilador decida si antes desenrolla la pila <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.6.2, párr. 2" />. <Epi c="implementacion">GCC y Clang en Linux no lo hacen</Epi>, porque antes de destruir nada buscan si hay algún `catch`, y como no lo hay, ni empiezan.
+
+  </Respuesta>
+</Predice>
+
+El sistema operativo cerrará el archivo de todas formas, pero no borrará un temporal que se quedó a medias ni mandará por la red el mensaje de despedida que hubiera en un destructor. Los programas que necesitan eso ponen un `catch` en `main` que atienda cualquier cosa que llegue, y así la pila se desenrolla.
+
+Hay una más, heredada de C. `longjmp` salta de golpe a una función de más arriba. Si por el camino había algún objeto con un destructor que haga algo, el comportamiento es indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.13.3, párr. 2" />.
+
+## Un cerrojo que se queda echado
+
+<Desarrolla tema="cerrojos" />
+
+Olvidar un archivo se paga tarde, y olvidar un cerrojo se paga en cuanto otro hilo lo quiere. Estas dos funciones hacen lo mismo, y llaman a una tercera que a veces lanza:
+
+<Codigo ejemplo="raii/cerrojos" archivo="cerrojos.cpp" region="dos" />
+
+El programa llama a cada una con un número malo, atiende la excepción y después hace que otro hilo pruebe si el cerrojo está libre, con `try_lock`, que da `false` si no puede echarlo en vez de quedarse esperando.
+
+<Salida ejemplo="raii/cerrojos" paso="ejecutar" />
+
+El `unlock()` de `a_mano` está bien puesto, en la última línea, y no se ha llegado a él. Si el otro hilo hubiera usado `lock()` se habría quedado parado para siempre, mucho después de que alguien atendiera la excepción que lo causó y la diera por resuelta.
+
+`std::lock_guard` es de las clases más pequeñas de la biblioteca. Su constructor llama a `lock()`, su destructor llama a `unlock()`, y no ofrece ninguna función a la que llamar <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.6.5.2" />. Hay otras dos de la misma familia:
+
+- `std::unique_lock` se puede abrir antes de tiempo y volver a echar, y puede pasar de unas manos a otras. Es la que piden las <T id="variable-de-condicion" adelanto="la manera de dormir hasta que otro hilo avise de que algo ha cambiado">variables de condición</T>, que tienen que abrirlo mientras esperan.
+- `std::scoped_lock` admite varios cerrojos a la vez y los echa de manera que dos hilos no se queden esperándose el uno al otro. Con uno solo hace lo mismo que `std::lock_guard`.
+
+Las Core Guidelines piden usar siempre alguna de ellas y no escribir nunca `lock()` y `unlock()` a mano <F id="07-guide-2026-isocpp-core-guidelines" en="CP.20" />.
+
+### El guardián sin nombre
+
+El nombre `guardian` no se usa en ninguna otra línea, y parece que sobra. En estos tres bloques se intenta echar el cerrojo de tres maneras, y otro hilo lo mira justo después:
+
+<Codigo ejemplo="raii/sin-nombre" archivo="sin-nombre.cpp" region="tres" />
+
+<Salida ejemplo="raii/sin-nombre" paso="ejecutar" />
+
+Solo el tercero protege algo. Los otros dos compilan, y el programa irá bien hasta el día en que dos hilos entren a la vez.
+
+<Diseccion id="dis-lock-guard-sin-nombre" />
+
+GCC y Clang avisan de los dos si se les pide con `-Wall`. En Clang el segundo aviso hasta propone el arreglo:
+
+<Salida ejemplo="raii/sin-nombre" paso="clang" />
+
+La regla de las Core Guidelines es corta, «acuérdate de ponerles nombre» <F id="07-guide-2026-isocpp-core-guidelines" en="CP.44" />. Vale para cualquier clase de este capítulo, porque `Descriptor{"notas.txt"};` también abre un archivo y lo cierra en la misma línea.
+
+## Qué queda cuando algo falla a medias
+
+<Desarrolla tema="garantias-ante-excepciones" />
+
+Cuando una función falla, no perder recursos es solo una parte de lo que se le puede pedir. Un `Lote` guarda partículas en dos vectores, uno con las masas y otro con los nombres. La <T id="invariante">invariante</T> es que los dos miden lo mismo, y meter una partícula son dos pasos:
+
+<Codigo ejemplo="raii/garantias" archivo="lote.cpp" region="lote" />
+
+La memoria puede faltar en cualquiera de esas líneas, y para ver qué pasa en cada una no hace falta llenar el ordenador. Se cambia `operator new` por otro que se niega cuando se le ha dicho, y se repite la operación negando primero la primera petición, luego la segunda, y así hasta que no falle ninguna:
+
+<Codigo ejemplo="raii/garantias" archivo="lote.cpp" region="probar" />
+
+<Salida ejemplo="raii/garantias" paso="lote" />
+
+Mira `meter_a_medias`. Hay dos momentos en los que falla y deja tres masas y dos nombres. No se ha perdido ni un byte, pero el lote está roto, y la próxima función que lo recorra buscará un nombre que no existe.
+
+Las otras tres operaciones dan cada una una promesa distinta:
+
+- `meter_varias` mete una partícula tras otra, y si falla en la segunda, la primera se queda dentro. El lote está bien, aunque no es el que había. Es la <Define id="garantia-basica">garantía básica</Define>, que promete que las invariantes se cumplen y que no se pierde nada, sin decir con qué valores se queda uno.
+- `meter` atiende la excepción, quita la masa que ya había puesto y vuelve a lanzar, así que o entra la partícula o no ha pasado nada. Es la <Define id="garantia-fuerte">garantía fuerte</Define>.
+- `intercambiar` siempre acaba bien, porque los vectores solo cambian entre sí las direcciones de sus elementos y no piden memoria. Es la <Define id="garantia-sin-fallo">garantía de no lanzar</Define>, y se escribe con `noexcept`.
+
+Son las promesas con las que se describe la biblioteca estándar. Stroustrup cuenta que en estas ideas trabajó mucha gente, y nombra sobre todo a Dave Abrahams, Matt Austern y Greg Colvin. En su resumen, todas las operaciones de la biblioteca dan por lo menos la básica, unas cuantas importantes, como `push_back`, dan la fuerte, y unas pocas muy simples, como `swap` y `pop_back`, no lanzan <F id="07-paper-2001-stroustrup-exception-safety" en="§2, p. 2, y §5, p. 17" />.
+
+La promesa tiene condiciones. Vale si los destructores de lo que hay dentro no lanzan, y en un vector `push_back` deja de ser todo o nada con un tipo que no se pueda copiar y cuyo movimiento pueda lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.2.2, párr. 66, y §24.3.11.5, párr. 2" />.
+
+¿Y por qué no pedir siempre la fuerte? En el mismo artículo se explica que obligaría a cada operación a poder volver atrás, y ese coste lo pagarían también los programas a los que les da igual. En una simulación con un millón de partículas, para poder deshacer un paso que las mueve todas hay que guardar cómo estaban.
+
+(Con el `Lote` hay una salida mejor. Si cada partícula fuera una `struct` con su masa y su nombre, habría un solo vector, un solo `push_back` y nada que deshacer. Muchas veces el código que cuesta proteger está diciendo que los datos se han repartido mal.)
+
+## Preparar aparte y cambiar al final
+
+<Desarrolla tema="copiar-e-intercambiar" />
+
+La clase `Nube` guarda sus posiciones en un trozo de memoria que pide ella misma. Asignar una nube a otra parece fácil, porque basta con liberar lo viejo, pedir sitio para lo nuevo y copiar:
+
+```cpp
+Nube& operator=(const Nube& otra) {
+    delete[] x_;
+    n_ = otra.n_;
+    x_ = new double[n_];
+    std::copy_n(otra.x_, n_, x_);
+    return *this;
+}
+```
+
+(`operator=` es la función que se ejecuta con `hoy = manana`. Recibe la de la derecha y devuelve la de la izquierda, que es `*this`.)
+
+La prueba hace que no haya memoria justo entonces:
+
+<Codigo ejemplo="raii/asignar" archivo="nube.cpp" region="probar" />
+
+<Salida ejemplo="raii/asignar" paso="borrar-primero" />
+
+Cuando `new` ha lanzado, lo viejo ya estaba liberado y `x_` seguía señalándolo, así que `primera` lee lo que haya ahora ahí y el destructor lo libera por segunda vez. Esta función ni siquiera da la garantía básica. Y tiene otro fallo que no necesita excepciones, porque con `hoy = hoy` libera lo que va a copiar.
+
+Se podría reordenar con cuidado. Hay una manera de escribirlo que no deja sitio para el error:
+
+```cpp
+Nube& operator=(Nube otra) {
+    std::swap(n_, otra.n_);
+    std::swap(x_, otra.x_);
+    return *this;
+}
+```
+
+El argumento ha perdido la `&`. Llega por valor, así que cuando empieza la función la copia ya está hecha, y si no había memoria la excepción ha salido antes de tocar nada. Lo que queda es intercambiar dos números y dos punteros, que no puede fallar. Al terminar, `otra` se destruye y se lleva la memoria vieja, que ahora es la suya.
+
+<Salida ejemplo="raii/asignar" paso="intercambiar" />
+
+Se le llama copiar e intercambiar. El orden es el que recomienda Stroustrup para cualquier función, no destruir un dato antes de tener listo el que lo sustituye <F id="07-paper-2001-stroustrup-exception-safety" en="§3, p. 3" />. Todo lo que puede fallar se hace aparte, y el cambio, al final, se hace con lo que no falla.
+
+Eso se paga en memoria, porque mientras dura la asignación están las dos nubes y se pide sitio nuevo aunque el viejo hubiera servido. Aquí se asigna de las dos maneras un vector de mil números a otro que ya tiene mil:
+
+<Salida ejemplo="raii/asignar" paso="coste" />
+
+`std::vector` aprovecha el sitio que tiene, y a cambio su asignación solo da la garantía básica <F id="07-paper-2001-stroustrup-exception-safety" en="§3.3, p. 10" />. Se puede ver a qué se parece eso con un vector de tres textos cortos al que se le asignan tres largos, cuando la memoria se acaba en el segundo:
+
+<Codigo ejemplo="raii/asignar-vector" archivo="vector.cpp" region="probar" />
+
+<Salida ejemplo="raii/asignar-vector" paso="ejecutar" />
+
+El vector está sano y se puede recorrer y destruir, pero no es ni el de antes ni el de después. Si a tu programa eso no le vale, haz tú la copia y el `swap`.
+
+## Deshacer si no se llega al final
+
+<Desarrolla tema="guardas-de-ambito" />
+
+Un juego que guarda la partida escribiendo encima de la anterior puede quedarse sin las dos, si el programa muere a la mitad. La manera segura es la misma de antes, llevada al disco. Se escribe un archivo aparte, se espera con `fsync` a que esté entero y solo entonces se le cambia el nombre. `rename` pone el nuevo en el sitio del viejo de una vez, y aunque el ordenador se apague en ese momento queda entero uno de los dos <F id="03-libro-2023-ostep-39-file-intro" en="§39.8, pág. 13 y 14" />.
+
+Si algo falla por el camino hay que borrar ese otro archivo. Es una limpieza que solo se hace en este sitio, y para no escribir una clase entera cada vez que aparece una así se puede hacer una que sirva para cualquier cosa que haya que deshacer:
+
+<Codigo ejemplo="raii/relevo" archivo="guarda.hpp" region="guarda" />
+
+La primera línea dice que `Guarda` tiene un hueco, `Accion`, que se rellena al usarla, como `std::vector` tiene uno para el tipo de sus elementos. La explicación completa está en <C id="plantillas-de-clase">Familias de tipos</C>. Lo demás ya lo conoces. El constructor se queda con una acción y el destructor la ejecuta, salvo que alguien haya desactivado la guarda antes.
+
+<Codigo ejemplo="raii/relevo" archivo="relevo.cpp" region="guardar" />
+
+Entre las llaves de `borrar` hay una función entera, sin nombre. Es una <T id="expresion-lambda" adelanto="una función escrita en el mismo sitio donde se usa, que se puede guardar en una variable">lambda</T>:
+
+<Diseccion id="dis-guarda-de-ambito" />
+
+El programa guarda una partida buena y después intenta guardar una vacía, que `escribir` rechaza con una excepción cuando el temporal ya está creado:
+
+<Salida ejemplo="raii/relevo" paso="ejecutar" />
+
+El bloque de dentro está para que el archivo se cierre antes de cambiarle el nombre, porque unas llaves sueltas bastan para decidir dónde muere un objeto.
+
+Un objeto así es una <Define id="guarda-de-ambito">guarda de ámbito</Define>. La contaron Andrei Alexandrescu y Petru Marginean en un artículo del año 2000, que empieza por una función de dos líneas que mete a un amigo en una base de datos y en un vector y enseña que con `try` y `catch` se convierte en una de diez. Después prueba con una clase que deshace en su destructor, salvo que se haya llamado a `Commit`. Funciona, y tampoco les convence, porque hay que escribir una clase nueva para cada cosa que se quiera deshacer. Lo que piden es algo que se escriba bien una vez y se pueda reutilizar <F id="07-paper-2000-alexandrescu-marginean-scopeguard" en="«Solution 1», «Solution 2» y «Solution 3»" />. La `Guarda` de arriba es eso.
+
+Hay una propuesta para traer tres guardas a la biblioteca de C++ <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 18" />. No están en C++23 ni en C++26. <Epi c="implementacion">libstdc++ las trae aparte, en `<experimental/scope>`</Epi>:
+
+<Codigo ejemplo="raii/guardas-de-la-biblioteca" archivo="tres.cpp" region="tres" />
+
+<Salida ejemplo="raii/guardas-de-la-biblioteca" paso="ejecutar" />
+
+`scope_fail` y `scope_success` tienen que saber si se está saliendo por una excepción, y lo averiguan contando. `std::uncaught_exceptions()` dice cuántas hay subiendo, y si al destruirse la guarda hay más que cuando nació, es que ha fallado algo.
+
+En C, el papel de `scope_exit` lo hará `defer`, el de la especificación técnica que se vio en <C id="pedir-y-devolver-memoria">Pedir y liberar memoria</C> <F id="04-especificacion-2026-wg14-defer-n3928" en="p. 7 y 8" />. La diferencia con un destructor está en quién se acuerda. `defer` hay que escribirlo en cada función que abra un archivo, mientras que un `Descriptor` cierra el suyo aunque quien lo usa no sepa que hay algo que cerrar. Por eso las Core Guidelines dejan las guardas para cuando no hay una clase mejor <F id="07-guide-2026-isocpp-core-guidelines" en="E.19" />.
+
+## Cuando liberar sale mal
+
+<Desarrolla tema="liberar-que-falla" />
+
+`/dev/full` es un archivo de Linux que siempre está lleno. Se deja abrir, y cualquier cosa que se escriba en él falla por falta de sitio. Estas dos funciones escriben ahí con un `std::ofstream`, que es otra clase que cierra su archivo al destruirse:
+
+<Codigo ejemplo="raii/disco-lleno" archivo="lleno.cpp" region="callado" />
+
+<Codigo ejemplo="raii/disco-lleno" archivo="lleno.cpp" region="preguntando" />
+
+<Salida ejemplo="raii/disco-lleno" paso="ejecutar" />
+
+La primera dice que lo ha escrito, y no hay nada escrito. Un `std::ofstream` va juntando las letras en su memoria y las manda de golpe, cuando tiene muchas o al cerrarse, así que al preguntar `if (archivo)` todavía no lo había intentado. El error ha llegado en el destructor, que no tiene a quién decírselo. No devuelve nada y, como vimos en <C id="construir-y-destruir">Construir y destruir</C>, si lanza termina el programa. La norma manda que este se calle <F id="07-spec-2023-wg21-cpp23-n4950" en="§31.10.2.2, párr. 5" />.
+
+La segunda función cierra ella misma. Mientras sigue dentro del bloque todavía puede mirar el resultado y avisar.
+
+Con `close` pasa algo parecido. El manual de Linux (`man 2 close`) avisa de que un error de una escritura anterior puede no aparecer hasta entonces, sobre todo en un disco de red. Y dice que no hay que repetir el `close`, porque el número ha quedado libre aunque haya fallado y para entonces puede ser de otro.
+
+Lo que se suele hacer es dar las dos cosas, una función para quien quiere enterarse y el destructor por si no la llama nadie:
+
+<Codigo ejemplo="raii/disco-lleno" archivo="registro.cpp" region="registro" />
+
+`cerrar` apunta el −1 antes de mirar si ha ido bien. Si lo hiciera después y lanzara, el destructor cerraría otra vez el mismo número.
+
+La clase ha perdido algo, porque ahora puede haber un `Registro` sin archivo y cada función nueva tendrá que pensar en eso. Merece la pena solo cuando el error de cerrar importa. Si el archivo se abrió para leer no hay nada que perder, y con un cerrojo o un trozo de memoria liberar no falla si el programa está bien escrito.
+
+## El dueño decide, los demás miran
+
+<Desarrolla tema="raii-y-propiedad" />
+
+RAII contesta a quién libera y cuándo, y no dice nada de los demás. Esta función prepara un saludo en un `std::string` y devuelve un `std::string_view`, que es un puntero a unas letras y cuántas son:
+
+<Codigo ejemplo="raii/vista-colgante" archivo="vista.cpp" region="vista" />
+
+El texto se destruye en la llave, puntual, como tiene que ser. La vista sale con la dirección de lo que se acaba de liberar:
+
+<Salida ejemplo="raii/vista-colgante" paso="vigilante" />
+
+Aquí nadie se ha olvidado de nada. Hay un <T id="puntero-colgante">puntero colgante</T> porque el dueño ha hecho su trabajo y alguien seguía mirando. Con un descriptor ya lo has visto, cuando `notas` se quedó con un 3 que era de otro.
+
+Ningún mecanismo de este capítulo lo impide. Lo que se puede hacer es dejar claro quién es dueño y quién mira.
+
+### Escribir quién es el dueño
+
+<Desarrolla tema="modelo-de-recursos" />
+
+Un `int*` puede ser las dos cosas. En 2015, Stroustrup, Herb Sutter y Gabriel Dos Reis propusieron separarlas <F id="07-paper-2015-stroustrup-resource-model" en="§3.1 y §3.3, pp. 6 a 8" />:
+
+- cada cosa que se pide con `new` tiene un único dueño;
+- un puntero corriente mira y nunca libera;
+- el dueño se nota en el tipo. Lo normal es que sea una clase como las de este capítulo. Donde no se pueda, el puntero se escribe `owner<int*>`, que para el compilador es lo mismo que `int*` y para quien lee, y para una herramienta, es una señal.
+
+Con eso escrito, un programa puede repasar otro sin ejecutarlo. Mira función a función si algún dueño se pierde, si alguien libera sin ser dueño o si una vista dura más que lo que mira. Los autores sostienen que así se puede escribir C++ sin fugas ni punteros colgantes <F id="07-paper-2015-stroustrup-resource-model" en="p. 1" />. Es una afirmación fuerte, y depende de que las reglas se cumplan en todo el programa. Las herramientas que hay hoy cubren una parte.
+
+Una parte ya viene con el compilador. Clang ve la vista de antes:
+
+<Salida ejemplo="raii/vista-colgante" paso="clang" />
+
+Y el análisis de GCC, `-fanalyzer`, encuentra el archivo del principio del capítulo, el que ningún detector había visto en marcha:
+
+<Salida ejemplo="raii/archivos-malos" paso="analizador" />
+
+Rust llevó la idea al lenguaje entero. Allí el compilador rechaza el programa si una vista puede durar más que su dueño, y de eso va <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>.
+
+## Quién se acuerda en cada lenguaje
+
+<Desarrolla tema="otros-lenguajes" />
+
+El problema es el mismo en todos. Aquí hay dos puertas, `a` y `b`, y entre abrirlas y cerrarlas algo falla. En Java:
+
+<Codigo ejemplo="raii/otros-lenguajes" archivo="Recursos.java" region="puerta" />
+
+<Salida ejemplo="raii/otros-lenguajes" paso="java" />
+
+El `try` con paréntesis llama a `close()` al salir, en orden contrario <F id="09-2026-jls27" en="§14.20.3, pp. 558 a 560" />. En Java `close()` sí puede lanzar, y si ya venía otra excepción, la nueva se guarda dentro de la primera y las dos llegan juntas al `catch`. La puerta `c` se ha abierto fuera de un `try`, y nadie la ha cerrado.
+
+En Python es `with`, que llama a `__exit__` <F id="08-guide-2026-python-datamodel" en="§3.3.9" />:
+
+<Codigo ejemplo="raii/otros-lenguajes" archivo="recursos.py" region="puerta" />
+
+<Salida ejemplo="raii/otros-lenguajes" paso="python" />
+
+En Rust el tipo dice cómo se cierra, con el rasgo `Drop`, y no hay que pedirlo al usarlo:
+
+<Codigo ejemplo="raii/otros-lenguajes" archivo="recursos.rs" region="puerta" />
+
+<Salida ejemplo="raii/otros-lenguajes" paso="rust" />
+
+El `?` sale de la función si hay un error, y es una salida como cualquier otra. Hay dos detalles en esa salida. `let _ = …` cierra en la misma línea, como el guardián sin nombre, mientras que `_a` dura hasta la llave. Y `std::mem::forget` se queda con un valor sin cerrarlo. Es una función segura, porque perder algo no rompe la memoria, así que en Rust tampoco se puede contar con que un `drop` se ejecute siempre <F id="10-2026-rustonomicon-print" en="«Leaking»" />.
+
+| Lenguaje | Se libera | Quién tiene que acordarse |
+|---|---|---|
+| C | donde se escriba | quien lo usa, en cada salida |
+| C, con `defer` | al salir del bloque | quien lo usa, cada vez |
+| Go, con `defer` | al volver de la función | quien lo usa, cada vez |
+| Java, con `try` | al salir del `try` | quien lo usa, cada vez |
+| Python, con `with` | al salir del `with` | quien lo usa, cada vez |
+| C++ | al salir del bloque | quien escribe la clase, una vez |
+| Rust | al salir del bloque | quien escribe el tipo, una vez |
+
+En Go se escribe `defer archivo.Close()` y la llamada se hace al volver de la función. Su especificación la ata a la función y no al bloque, de modo que un bucle que abra mil archivos con un `defer` en cada vuelta los tiene los mil abiertos hasta el final.
+
+Java, Python y Go recogen solos la memoria, y por eso el problema se nota menos. Con los archivos y los cerrojos eso no ayuda, porque un recolector trabaja cuando hace falta memoria y no cuando hacen falta descriptores. <C id="limites-del-recolector">Lo que el recolector no hace</C> cuenta qué pasa cuando se le encarga.
+
+La función del principio de todo, la de los dos `return -1`, no estaba escrita por alguien que supiera poco C. En C hay que acordarse en cada salida, y en los demás lenguajes de la tabla se ha ido buscando un sitio donde decirlo una sola vez.
+
+## Ejercicios
+
+<Ejercicio id="copiar-un-archivo" titulo="Una copia sin etiquetas" tipo="codigo">
+
+Esta función de C copia un archivo en otro. Cuenta sus salidas y las limpiezas que haría falta escribir sin `goto`. Después escríbela en C++ con `Descriptor` y sin ninguna línea de limpieza.
+
+<Codigo ejemplo="raii/copiar" archivo="copiar.c" region="copiar" />
+
+<Pista>
+
+El bucle tiene dos maneras de acabar mal, y una de ellas no lleva `goto`. Mira qué pasa cuando `read` da −1.
+
+</Pista>
+
+<Solucion>
+
+Hay seis salidas. Si no se abre el origen, no hay nada que liberar. Si no se abre el destino, una limpieza. Si no hay memoria, dos. Las otras tres, que falle `write`, que falle `read` y que todo vaya bien, tienen los tres recursos. Son 0 + 1 + 2 + 3 + 3 + 3, otra vez doce.
+
+<Codigo ejemplo="raii/copiar" archivo="copiar.cpp" region="copiar" />
+
+<Salida ejemplo="raii/copiar" paso="en-cpp" />
+
+En C los dos errores del bucle daban el mismo −1, y ahora cada uno lleva su motivo y el nombre del archivo que ha fallado. Eso lo dan las excepciones, que se pueden lanzar desde dentro del bucle con tranquilidad porque los tres recursos tienen dueño.
+
+Las dos versiones tienen el mismo hueco. Si el error aparece al cerrar el destino, nadie se entera. Con un disco de red, conviene un `fsync` antes de salir y mirar qué dice.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-que-orden" titulo="Qué se abre primero" tipo="lapiz">
+
+Dos personas escriben la misma función. Una declara el guardián del cerrojo y después el archivo. La otra, al revés:
+
+```cpp
+// una
+std::lock_guard<std::mutex> guardian{cerrojo};
+Descriptor archivo{"registro.log", O_WRONLY};
+// …
+
+// otra
+Descriptor archivo{"registro.log", O_WRONLY};
+std::lock_guard<std::mutex> guardian{cerrojo};
+// …
+```
+
+¿En qué orden se liberan las dos cosas en cada una? ¿Qué puede ver otro hilo en la segunda que no vería en la primera?
+
+<Pista>
+
+Escribe las dos listas de destructores, una debajo de otra, y busca el momento en que el cerrojo ya está libre. Mira qué le queda por hacer entonces a cada función.
+
+</Pista>
+
+<Solucion>
+
+Se liberan al revés de como se declaran.
+
+<Salida ejemplo="raii/orden-de-los-guardianes" paso="ejecutar" />
+
+En la primera se cierra el archivo y después se abre el cerrojo. Cuando otro hilo consigue el cerrojo, el archivo ya está cerrado.
+
+En la segunda el cerrojo se abre antes. Hay un momento en el que otro hilo puede entrar y abrir `registro.log` mientras el nuestro todavía no lo ha cerrado. A veces da igual. No da igual si cerrar escribe lo que quedaba pendiente, como hace un `std::ofstream`, porque entonces los dos escriben a la vez y el cerrojo no ha servido de nada.
+
+La regla que sale de aquí es declarar primero lo que tiene que durar más.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-garantia" titulo="Qué promete cada una" tipo="lapiz">
+
+Di qué garantía da cada operación si falta memoria, y por qué.
+
+1. `v.push_back(x)`, con un vector de `std::string`.
+2. `v = w`, con dos vectores de `std::string`.
+3. `v.swap(w)`.
+4. `for (const auto& x : w) v.push_back(x);`
+5. `auto copia = v; for (const auto& x : w) copia.push_back(x); v.swap(copia);`
+
+<Pista>
+
+En la 4, cada vuelta por separado es de todo o nada. Pregúntate qué hay en `v` si falla la tercera.
+
+</Pista>
+
+<Solucion>
+
+1. La fuerte. O está el texto nuevo o el vector es el de antes.
+2. La básica. Es el ejemplo del vector que se quedó con un texto nuevo y dos viejos.
+3. No lanza. Solo cambia direcciones de sitio.
+4. La básica. Una serie de pasos de todo o nada no es de todo o nada, porque los que ya se dieron se quedan.
+5. La fuerte. Todo lo que puede fallar ocurre en `copia`. Hasta el `swap`, que no falla, `v` no se ha tocado. A cambio, durante un rato hay dos copias de todos los textos.
+
+La 5 es copiar e intercambiar, y convierte en fuerte cualquier operación básica sobre algo que se pueda copiar. Que se pueda no quiere decir que salga a cuenta.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="lote-con-guarda" titulo="El lote, sin try" tipo="codigo">
+
+`Lote::meter` deshacía a mano, con un `try` y un `catch`. Escríbela con la `Guarda` del capítulo. Después haz que `meter_varias` dé la garantía fuerte.
+
+<Pista>
+
+La acción tiene que usar `masas_`, que no está dentro de la lambda. Con `[&]` puede usar todo lo que se ve desde donde está escrita.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="raii/garantias" archivo="con-guarda.cpp" region="lote" />
+
+<Salida ejemplo="raii/garantias" paso="con-guarda" />
+
+La guarda se pone después de meter la masa. Si se pusiera antes y fallara ese primer paso, al salir quitaría una masa que era de otro.
+
+En `meter_varias` no hace falta deshacer nada. Se trabaja con una copia del lote, y si algo falla la copia se destruye y el lote no se ha enterado. En la prueba se ve lo que cuesta. Antes podía fallar en cuatro peticiones de memoria, y la última dejaba dentro una partícula. Ahora puede fallar en ocho y nunca deja ninguna, porque también se copia lo que ya estaba.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="la-marca-que-se-queda" titulo="El programa que no vuelve a arrancar" tipo="codigo">
+
+Este programa crea un archivo vacío mientras funciona, para que no se arranquen dos copias a la vez. `O_EXCL` hace que `open` falle si el archivo ya existía.
+
+<Codigo ejemplo="raii/salir-limpio" archivo="salir.cpp" region="marca" />
+
+<Codigo ejemplo="raii/salir-limpio" archivo="salir.cpp" region="exit" />
+
+Un día termina con el código 3, y desde entonces no arranca. ¿Qué ha pasado? Cámbialo para que pueda seguir terminando con ese código desde cualquier función.
+
+<Pista>
+
+Mira qué hace `std::exit` con `marca`.
+
+</Pista>
+
+<Solucion>
+
+`marca` es una variable de `main`, y `std::exit` no destruye las variables automáticas. El archivo se queda en la carpeta:
+
+<Salida ejemplo="raii/salir-limpio" paso="exit" />
+
+Hay que salir de `main` por su llave. Una excepción lleva hasta allí desde cualquier función, y puede llevar el código dentro:
+
+<Codigo ejemplo="raii/salir-limpio" archivo="salir.cpp" region="excepcion" />
+
+<Salida ejemplo="raii/salir-limpio" paso="excepcion" />
+
+La propia norma lo sugiere en una nota al pie de `std::exit` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.5, nota 197" />.
+
+Queda un caso sin arreglo. Si alguien mata el programa con `kill -9` o se va la luz, no se ejecuta ningún destructor y la marca se queda. Los programas que se toman esto en serio usan un cerrojo de archivo del sistema operativo, que desaparece con el proceso.
+
+</Solucion>
+</Ejercicio>

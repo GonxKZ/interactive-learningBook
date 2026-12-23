@@ -8,8 +8,8 @@
  */
 import { valorDe } from '#dominio/instrumentos/ins-paso-a-paso/maquina.ts';
 import { comoDireccion, deHex } from '#dominio/instrumentos/ins-paso-a-paso/numeros.ts';
-import { funcionesDe, idDeLinea, lineaEn } from '#dominio/instrumentos/ins-paso-a-paso/programa.ts';
-import { mesaDeLaPila, TECHO } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
+import { idDeLinea, lineaEn } from '#dominio/instrumentos/ins-paso-a-paso/programa.ts';
+import { avanzar, mesaDeLaPila, TECHO } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import type { Estado as Ejecucion } from '#dominio/instrumentos/ins-pila-paso-a-paso/instrumento.ts';
 import { marcoDe, RSP, zonaDeLaPila } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
 import type { Marco, Nota } from '#dominio/instrumentos/ins-pila-paso-a-paso/marcos.ts';
@@ -26,14 +26,25 @@ export interface Estado {
 /** Sin nada que acabe de cambiar. */
 export const quieto = (ahora: Ejecucion): Estado => ({ ahora, antes: ahora });
 
-/** El programa después de tantas instrucciones, con esa entrada. */
+/** Lo que ya se ha ejecutado con cada entrada, de instrucción en instrucción. */
+const EJECUCIONES = new Map<string, Ejecucion[]>();
+/**
+ * El programa después de tantas instrucciones, con esa entrada. Se ensambla y se ejecuta una sola vez: la página espera
+ * a que esto acabe, y casi todos los pasos son un tramo de la misma ejecución.
+ */
 export function trasEjecutar(entrada: string, instrucciones: number): Ejecucion {
-  const { motor } = mesaDeLaPila;
-  let estado = motor.iniciar({ programa: SALUDA_CON_CANARIO, entrada, sinRed: true });
-  for (let hechas = 0; hechas < instrucciones; hechas += 1) {
-    estado = motor.reducir(estado, { tipo: 'ejecutar' }).estado;
+  const hechas = EJECUCIONES.get(entrada) ?? [];
+  let ultima =
+    hechas.at(-1) ?? mesaDeLaPila.motor.iniciar({ programa: SALUDA_CON_CANARIO, entrada, sinRed: true });
+  if (hechas.length === 0) {
+    hechas.push(ultima);
+    EJECUCIONES.set(entrada, hechas);
   }
-  return estado;
+  while (hechas.length <= instrucciones) {
+    ultima = avanzar(ultima);
+    hechas.push(ultima);
+  }
+  return hechas[instrucciones] ?? ultima;
 }
 
 /** Los pasos de un recorrido, por las instrucciones que se han ejecutado en cada uno. */
@@ -239,9 +250,7 @@ interface Tira {
   readonly abre: string | null;
 }
 const TIRAS = ((): readonly Tira[] => {
-  const funciones = funcionesDe(trasEjecutar('', 0).programa).filter(
-    ({ nombre }) => nombre !== 'nadie_la_llama',
-  );
+  const funciones = REPOSO.ahora.funciones.filter(({ nombre }) => nombre !== 'nadie_la_llama');
   const cuantas = funciones.reduce((suma, { lineas }) => suma + lineas.length, 0);
   const fondo = (cuantas - 1) * LINEA.paso + (funciones.length - 1) * LINEA.entreFunciones;
   return funciones

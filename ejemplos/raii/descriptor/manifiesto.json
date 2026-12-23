@@ -1,0 +1,22 @@
+{
+  "id": "raii/descriptor",
+  "titulo": "Un descriptor con dueño",
+  "archivos": [
+    "descriptor.hpp",
+    "leer.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-tope",
+      "titulo": "Con 64 archivos abiertos como mucho",
+      "orden": "g++ -std=c++23 -Wall -Wextra leer.cpp -o leer && (ulimit -n 64; ./leer)",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no-existe.part: No such file or directory"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

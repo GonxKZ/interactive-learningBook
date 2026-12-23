@@ -91,14 +91,12 @@ function afectadas(suceso: Suceso): readonly IdPieza[] {
         suceso.quedan === 0 ? `camino/${suceso.escalon + 1}` : `camino/${suceso.escalon}/contenido`,
       ];
     case 'sigue-enlace': {
-      const { escalon, escalones } = suceso;
-      const nuevos = Array.from({ length: escalones - escalon - 1 }, (_, i) => `camino/${escalon + 1 + i}`);
       return [
         'nucleo',
         `bloque-${suceso.bloque}`,
         'camino',
-        `camino/${escalon}/contenido`,
-        ...nuevos.flatMap((id) => [id, `${id}/contenido`]),
+        `camino/${suceso.escalon}/contenido`,
+        ...suceso.cambian.flatMap((lugar) => [`camino/${lugar}`, `camino/${lugar}/contenido`]),
       ];
     }
     case 'ya-en-memoria':

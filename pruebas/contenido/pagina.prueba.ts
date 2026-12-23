@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { buscarEscena, buscarEscenaDeInstrumento } from '#aplicacion/laboratorio/registro.ts';
 import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
-import type { Medicion } from '#dominio/evidencia/evidencia.ts';
+import type { Medicion, RayosX } from '#dominio/evidencia/evidencia.ts';
 import { DIBUJANTES, revisarPaginas } from '#herramientas/contenido/pagina.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
 import { leerCapitulo } from '#infra/contenido/lector.ts';
@@ -65,10 +65,25 @@ const TIEMPOS: Medicion = {
   series: [{ nombre: 'una', puntos: [{ x: 1, repeticiones: [1] }] }],
   amenazas: ['Una sola medida.'],
 };
+const DEL_CODIGO = { linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 7 };
+const NOMBRE: RayosX = {
+  id: 'rx-nombre',
+  huella: '0'.repeat(64),
+  generado: '2026-01-01T00:00:00Z',
+  herramientas: {},
+  capas: (['fuente', 'ensamblador'] as const).map((profundidad) => ({
+    id: profundidad,
+    profundidad,
+    variante: 'n.c',
+    gramatica: 'texto',
+    procedencia: { clase: 'generada', orden: 'gcc -S n.c' },
+    lineas: [{ texto: 'int n;', origenes: [DEL_CODIGO] }],
+  })),
+};
 const evidencia: Evidencia = {
   ejemplo: (id) => (id === 'ambito/colgante' ? Promise.resolve(COLGANTE) : no(id)),
   ejecucion: no,
-  rayosX: no,
+  rayosX: (id) => (id === 'rx-nombre' ? Promise.resolve(NOMBRE) : no(id)),
   medicion: (id) => {
     if (id === 'ambito/tiempos') return Promise.resolve(TIEMPOS);
     return id === 'ambito/sin-medir'
@@ -116,6 +131,12 @@ test('lo que falta por generar no detiene la página, pero queda por hacer', asy
   expect(hallazgos.map(({ clase, linea, que }) => [clase, linea, que])).toEqual([
     ['por-hacer', 3, '<Medicion>: La medición de «ambito/sin-medir» está pendiente'],
     ['error', 5, '<Medicion>: El ejemplo «ambito/nada» no se puede mostrar'],
+  ]);
+});
+
+test('una ejecución que no se puede enseñar, con su línea', async () => {
+  expect(await revisar('Uno.\n\n<Ejecucion id="ambito/nada" />')).toEqual([
+    '3: <Ejecucion>: El ejemplo «ambito/nada» no se puede mostrar',
   ]);
 });
 
@@ -228,6 +249,13 @@ test('una comparativa con su tabla, y otra sin ella', async () => {
   expect(await revisar(comparativa('| A | B |\n|---|---|\n| 1 | 2 |'))).toEqual([]);
   expect(await revisar(comparativa('Nada.'))).toEqual([
     '1: <Comparativa titulo="Dos">: no tiene ninguna tabla',
+  ]);
+  const conExplicacion = comparativa('| A | B |\n|---|---|\n| 1 | 2 |').replace(
+    'titulo',
+    'id="tab-nada" titulo',
+  );
+  expect(await revisar(conExplicacion)).toEqual([
+    '1: <Comparativa id="tab-nada">: no hay ninguna tabla «tab-nada» en contenido/tablas/',
   ]);
 });
 

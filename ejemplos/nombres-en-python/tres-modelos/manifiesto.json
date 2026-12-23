@@ -1,0 +1,45 @@
+{
+  "id": "nombres-en-python/tres-modelos",
+  "titulo": "La misma asignación en tres lenguajes",
+  "archivos": [
+    "asigna.c",
+    "Asigna.java",
+    "asigna.py"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall asigna.c -o asigna && ./asigna",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p.x = 0, q.x = 9\nn = 5, m = 6"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "javac Asigna.java && java Asigna",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p.x = 9, q.x = 9\nn = 5, m = 6"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 asigna.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p.x = 9, q.x = 9\nn = 5, m = 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

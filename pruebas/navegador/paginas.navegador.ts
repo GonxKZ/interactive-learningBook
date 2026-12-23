@@ -219,8 +219,9 @@ test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libr
   await expect(ficha).toBeVisible();
   await palabra.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(ficha).toBeHidden();
+  // La hoja que pasa lleva su copia de la ficha.
   await expect(page.locator('.vuelo')).toHaveCount(0);
+  await expect(ficha).toBeHidden();
   const despues = (await lugar.textContent()) ?? '';
   await page.keyboard.press('Escape');
   await expect(palabra).not.toBeInViewport();

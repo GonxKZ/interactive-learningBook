@@ -1,0 +1,19 @@
+{
+  "id": "optimizacion/escrituras",
+  "titulo": "Escribir dos veces en el mismo sitio",
+  "archivos": ["coloca.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Lo que genera GCC",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - coloca.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret"
+        }
+      }
+    }
+  ]
+}

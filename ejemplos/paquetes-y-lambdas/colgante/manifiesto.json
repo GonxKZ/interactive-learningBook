@@ -1,0 +1,75 @@
+{
+  "id": "paquetes-y-lambdas/colgante",
+  "titulo": "Lambdas para después",
+  "archivos": [
+    "tareas.cpp",
+    "arreglada.cpp",
+    "devuelta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tareas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tareas-o2",
+      "titulo": "Con GCC y -O2",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tareas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "vigilada",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address tareas.cpp -o tareas && ./tareas 2>&1 | grep -m1 -o \"AddressSanitizer: stack-use-after-scope\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AddressSanitizer: stack-use-after-scope"
+        }
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Con una copia de i",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 2 "
+        }
+      }
+    },
+    {
+      "id": "devuelta",
+      "titulo": "Devuelta por la función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c devuelta.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "devuelta-clang",
+      "titulo": "Devuelta por la función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c devuelta.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "address of stack memory associated with local variable 'n' returned"
+      }
+    }
+  ],
+  "determinista": false
+}

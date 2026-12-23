@@ -22,6 +22,7 @@ import type {
   Ejecucion,
   ManifiestoDeEjemplo,
   ManifiestoDeRayosX,
+  Medicion,
   RayosX,
   ResultadoDeEjemplo,
 } from '#dominio/evidencia/evidencia.ts';
@@ -237,6 +238,34 @@ export const esquemaDeEjecucion = z.strictObject({
   desenlace: z.exactOptional(desenlace),
 });
 
+const punto = z.strictObject({
+  x: z.union([z.number(), algo]),
+  repeticiones: z.tuple([z.number()], z.number()),
+});
+const serie = z.strictObject({ nombre: algo, puntos: z.tuple([punto], punto) });
+
+export const esquemaDeMedicion = z.strictObject({
+  id: idEjemplo,
+  huella: algo,
+  huellas: z.exactOptional(huellas),
+  pregunta: algo,
+  magnitud: algo,
+  unidad: algo,
+  variable: algo,
+  entorno: z.strictObject({
+    procesador: algo,
+    sistema: algo,
+    compilador: algo,
+    opciones: z.string(),
+    aislamiento: algo,
+    megahercios: z.exactOptional(z.number().positive()),
+    cargaInicial: z.number().nonnegative(),
+    fecha: z.iso.date(),
+  }),
+  series: z.tuple([serie], serie),
+  amenazas: textos('di al menos una amenaza'),
+});
+
 const idRayosX = z.custom<IdRayosX>(
   (valor) => typeof valor === 'string' && valor.startsWith('rx-'),
   'unos rayos X se nombran «rx-nombre»',
@@ -357,6 +386,13 @@ export function leerResultado(datos: unknown): Lectura<ResultadoDeEjemplo> {
   return leido.success
     ? { bien: true, valor: leido.data }
     : { bien: false, motivo: explicarFallo(leido.error) };
+}
+
+export function leerMedidas(datos: unknown): Lectura<Medicion> {
+  const leidas = esquemaDeMedicion.safeParse(datos, enCastellano);
+  return leidas.success
+    ? { bien: true, valor: leidas.data }
+    : { bien: false, motivo: explicarFallo(leidas.error) };
 }
 
 export function leerManifiestoDeRayosX(datos: unknown): Lectura<ManifiestoDeRayosX> {

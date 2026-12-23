@@ -1,0 +1,59 @@
+{
+  "id": "orden-de-evaluacion/trampas",
+  "huella": "48549e8a9ef19c880f37bcc530c289debf7b97330dde9a0b96a125707fe5581c",
+  "huellas": {
+    "manifiesto": "f13fe85b0c32446a68216d9421fe09b33a100632512b50aaa53bbd326a331d2f",
+    "archivos": [
+      {
+        "nombre": "trampas.cpp",
+        "huella": "df9c259f3d4965aeb7fd3af515c710e3fddf0d5b22a699f24637e74c22124fc5"
+      },
+      {
+        "nombre": "ternario.c",
+        "huella": "03cde58af682657a5275a5740c3155c1bc2fb59ac56f140dd9a3ca585ebdb35e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:52:39.581Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -c ternario.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ternario.c: In function ‘main’:\nternario.c:3:27: error: lvalue required as left operand of assignment\n    3 |     vivo ? vidas : puntos = 7;\n      |                           ^\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -w trampas.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n8\n1\n0\n0 7\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -Wall -c trampas.cpp 2>&1 | grep warning",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trampas.cpp:10:25: warning: suggest parentheses around comparison in operand of ‘&’ [-Wparentheses]\ntrampas.cpp:11:26: warning: suggest parentheses around ‘+’ inside ‘<<’ [-Wparentheses]\ntrampas.cpp:12:28: warning: comparison of constant ‘10’ with boolean expression is always true [-Wbool-compare]\ntrampas.cpp:12:21: warning: comparisons like ‘X<=Y<=Z’ do not have their mathematical meaning [-Wparentheses]\ntrampas.cpp:13:25: warning: second operand of conditional expression has no effect [-Wunused-value]\ntrampas.cpp:13:37: warning: third operand of conditional expression has no effect [-Wunused-value]\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos-clang",
+      "orden": "clang++ -std=c++23 -Wall -c trampas.cpp 2>&1 | grep warning:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trampas.cpp:10:21: warning: & has lower precedence than ==; == will be evaluated first [-Wparentheses]\ntrampas.cpp:11:26: warning: operator '<<' has lower precedence than '+'; '+' will be evaluated first [-Wshift-op-parentheses]\ntrampas.cpp:13:23: warning: operator '?:' has lower precedence than '<<'; '<<' will be evaluated first [-Wparentheses]\ntrampas.cpp:12:28: warning: result of comparison of constant 10 with expression of type 'bool' is always true [-Wtautological-constant-out-of-range-compare]\ntrampas.cpp:13:37: warning: expression result unused [-Wunused-value]\n",
+      "errores": ""
+    }
+  ]
+}

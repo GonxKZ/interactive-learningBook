@@ -6,6 +6,8 @@ import type { ArchivoConPeso, Limites } from './reparto.ts';
 
 /** Unas 250 líneas de código dan entre tres y seis minutos de mutación. */
 export const LIMITES: Limites = { porParte: 250, maximo: 6 };
+/** Para medir de una vez el libro entero o lo que ha entrado en varios días. */
+export const LIMITES_DE_TODO: Limites = { porParte: 2500, maximo: 100 };
 
 const lineas = (orden: readonly string[]): readonly string[] =>
   execFileSync('git', ['-c', 'core.quotepath=off', ...orden], { encoding: 'utf8' })

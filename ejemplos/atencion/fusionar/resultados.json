@@ -1,0 +1,81 @@
+{
+  "id": "atencion/fusionar",
+  "huella": "4b01cda83f5dfc1f6e3d8a1cf22367fa015f3f7df58bc6a6a477118af488ad7e",
+  "huellas": {
+    "manifiesto": "d013b9016f46df63811226abe9e7738725a415424abaa76e69a083c94299a54e",
+    "archivos": [
+      {
+        "nombre": "entera.cu",
+        "huella": "88787e959a7fdf582f96ff3c7efa7cd8b78d962f2cb6b69282f73abe714f7313"
+      },
+      {
+        "nombre": "sencilla.cu",
+        "huella": "5f2deddb7708b4fdf4dc157b7db6b17d9a82276a275f02d8a3b57cc399631fd0"
+      },
+      {
+        "nombre": "con-tensor-cores.cu",
+        "huella": "56e5383c42d2c174409263476e028506e94352d5bb8e7e6ada5576467556d695"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "b8c880a0529564aa1e66c21ef2d24b721c98583d005950e56c0e54288cc6d152"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:47:04.105Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 23.19
+  },
+  "pasos": [
+    {
+      "id": "pasos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir && ./medir pasos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     N     matriz    Q · Kt    softmax     S · V       todo\n              MiB         ms         ms         ms         ms\n  1024          2      0.012      0.012      0.011      0.031\n  4096         32      0.080      0.122      0.085      0.404\n 16384        512      2.161      4.908      2.276      9.461\n 32768       2048      8.876     19.866      8.859     37.520\n",
+      "errores": ""
+    },
+    {
+      "id": "fusionada",
+      "orden": "./medir fusionada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      N  con la matriz, ms       sencilla, ms        error\n   1024               0.04               0.27      2.1e-04\n   4096               0.41               1.06      2.1e-04\n  16384               9.48              13.25      2.0e-04\n  32768              37.46              47.90      2.1e-04\n  65536            no cabe             180.53      2.1e-04\n",
+      "errores": ""
+    },
+    {
+      "id": "tensor-cores",
+      "orden": "./medir tensor-cores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      N          hojas sin mas          hojas con XOR        error\n                 ms    TFLOP/s          ms    TFLOP/s\n   1024       0.037        7.3       0.024       11.4      2.8e-04\n   4096       0.229       18.7       0.125       34.4      2.8e-04\n  16384       3.496       19.7       1.895       36.3      2.9e-04\n  65536      50.394       21.8      27.802       39.5      3.2e-04\n 131072     198.198       22.2     113.887       38.6      3.7e-04\n",
+      "errores": ""
+    },
+    {
+      "id": "softmax",
+      "orden": "./medir softmax",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 32768 posiciones, las dos multiplicaciones y la softmax   7.07 ms\nsolo las dos multiplicaciones                                 6.68 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "cabezas",
+      "orden": "./medir cabezas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " cabezas  bloques         ms    TFLOP/s\n       1       16      0.025       10.9\n       2       32      0.026       21.0\n       4       64      0.036       30.0\n       8      128      0.068       31.8\n      16      256      0.129       33.3\n      32      512      0.232       37.0\n",
+      "errores": ""
+    }
+  ]
+}

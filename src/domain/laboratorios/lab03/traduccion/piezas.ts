@@ -11,13 +11,15 @@ import { enumerar, unaOVarias } from '../comun/numeros.ts';
 import { esCanonica, LINEAS_POR_TABLA, mirarLinea, tieneBit } from './arquitecturas.ts';
 import type { IdDeArquitectura, Lectura, Permisos } from './arquitecturas.ts';
 import {
+  abiertaPor,
   arquitecturaDe,
+  elCamino,
+  escritasEn,
   identificadorDe,
   lineaEn,
   nivelesDeLasTablas,
   primeraTabla,
   procesoLlamado,
-  recorrer,
   reglasDe,
 } from './consultas.ts';
 import { leerTrozo, trozosDe, type Trozo } from './lector.ts';
@@ -75,8 +77,7 @@ const QUE_DICE: Readonly<Record<'altos' | 'indice' | 'desplazamiento', string>> 
 
 function trozoDeLaDireccion(estado: EstadoDeTraduccion, trozo: Trozo): PiezaViva {
   const { id, nombre, bit, ancho } = trozo;
-  const proceso = estado.nucleos[0]?.proceso ?? '';
-  const { leidas, final } = recorrer(estado, proceso, estado.direccion);
+  const { leidas, final } = elCamino(estado);
   const nivel = arquitecturaDe(estado).niveles.findIndex(
     (uno) => id !== 'direccion/altos' && uno.bit === bit,
   );
@@ -286,10 +287,10 @@ function tareaDelNucleo(estado: EstadoDeTraduccion, indice: number, tarea: Tarea
       explicacion: 'Es la próxima tabla que tiene que leer.',
     });
   }
-  if (traduccion !== null && estado.marcos[String(traduccion.fisica >> 12n)] !== undefined) {
+  if (traduccion !== null && estado.marcos[traduccion.marco] !== undefined) {
     relaciones.push({
       tipo: 'necesita',
-      hacia: idDeMarco(traduccion.fisica >> 12n),
+      hacia: idDeMarco(traduccion.marco),
       explicacion: 'Ahí está lo que busca.',
     });
   }
@@ -580,6 +581,13 @@ const BITS_DE: Readonly<Record<IdDeArquitectura, readonly BitDeLinea[]>> = {
   aarch64: BITS_DE_AARCH64,
 };
 
+/** Qué bit de los 64 es el que se llama así: el 1, si es el `rw` de x86-64. */
+export const bitLlamado = (arquitectura: IdDeArquitectura, nombre: string): number =>
+  BITS_DE[arquitectura].find(({ id }) => id === nombre)?.bit ?? 0;
+
+/** Los que casi siempre están apagados y solo cuentan algo encendidos: la línea los enseña si lo están. */
+const SOLO_ENCENDIDOS: readonly string[] = ['ps', 'g'];
+
 /** Los bits que significan algo en esta línea. Una línea que no vale solo tiene uno: el que lo dice. */
 function bitsDe(
   {
@@ -587,9 +595,11 @@ function bitsDe(
     niveles,
   }: { readonly id: IdDeArquitectura; readonly niveles: readonly { readonly pagina: number | null }[] },
   nivel: number,
-  lectura: Lectura,
+  { valor, lectura }: { readonly valor: bigint; readonly lectura: Lectura },
 ): readonly BitDeLinea[] {
-  const todos = BITS_DE[id];
+  const todos = BITS_DE[id].filter(
+    ({ id: cual, bit }) => !SOLO_ENCENDIDOS.includes(cual) || tieneBit(valor, bit),
+  );
   if (lectura.clase === 'ausente') return todos.slice(0, id === 'aarch64' ? 2 : 1);
   if (lectura.clase === 'pagina') {
     const esLaUltima = niveles[nivel]?.pagina === 12;
@@ -597,8 +607,8 @@ function bitsDe(
   }
   if (lectura.clase === 'reservada') return todos;
   const deTabla: Readonly<Record<IdDeArquitectura, readonly string[]>> = {
-    'x86-64': ['p', 'rw', 'us', 'a', 'ps', 'xd'],
-    'x86-64-5': ['p', 'rw', 'us', 'a', 'ps', 'xd'],
+    'x86-64': ['p', 'rw', 'us', 'a', 'xd'],
+    'x86-64-5': ['p', 'rw', 'us', 'a', 'xd'],
     sv39: ['v', 'r', 'w', 'x'],
     aarch64: ['valida', 'tipo'],
   };
@@ -622,12 +632,29 @@ interface Fila {
   readonly marco: number;
   readonly nivel: number;
   readonly linea: number;
+  /** Es la que mira la dirección que se está usando: se enseña bit a bit. */
+  readonly mirada: boolean;
 }
 
 const loQueCubre = (estado: EstadoDeTraduccion, nivel: number): string =>
   tamano(2 ** (arquitecturaDe(estado).niveles[nivel]?.bit ?? 0));
 
-function lineaDeLaTabla(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fila): PiezaViva {
+/** Los bits que se enseñan de una línea: los de la que se lee, si las tablas se ven por dentro. */
+function bitsALaVista(
+  estado: EstadoDeTraduccion,
+  { marco, nivel, linea, mirada }: Fila,
+): readonly BitDeLinea[] {
+  if (!mirada || !estado.configuracion.tablasPorDentro) return [];
+  const arquitectura = arquitecturaDe(estado);
+  const valor = lineaEn(estado.tablas, marco, linea);
+  return bitsDe(arquitectura, nivel, {
+    valor,
+    lectura: mirarLinea(arquitectura, valor, nivel, reglasDe(estado)),
+  });
+}
+
+function lineaDeLaTabla(estado: EstadoDeTraduccion, fila: Fila): PiezaViva {
+  const { marco, nivel, linea } = fila;
   const arquitectura = arquitecturaDe(estado);
   const valor = lineaEn(estado.tablas, marco, linea);
   const lectura = mirarLinea(arquitectura, valor, nivel, reglasDe(estado));
@@ -653,16 +680,15 @@ function lineaDeLaTabla(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fil
     `Línea ${linea} del marco ${hex(marco)}`,
     `${valorDeLinea(lectura)} (${hex(valor)})`,
     `Son 64 bits en la dirección física ${hex(marco * 4096 + linea * 8)}, y valen para ${loQueCubre(estado, nivel)} de direcciones.`,
-    { partes: bitsDe(arquitectura, nivel, lectura).map((bit) => `${id}/bit-${bit.id}`), relaciones },
+    { partes: bitsALaVista(estado, fila).map((bit) => `${id}/bit-${bit.id}`), relaciones },
   );
 }
 
-function bitsDeLaLinea(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fila): readonly PiezaViva[] {
-  const arquitectura = arquitecturaDe(estado);
+function bitsDeLaLinea(estado: EstadoDeTraduccion, fila: Fila): readonly PiezaViva[] {
+  const { marco, linea } = fila;
   const valor = lineaEn(estado.tablas, marco, linea);
-  const lectura = mirarLinea(arquitectura, valor, nivel, reglasDe(estado));
   const padre = idDeLinea({ marco, linea });
-  return bitsDe(arquitectura, nivel, lectura).map(({ bit, id, nombre, encendido, apagado }) =>
+  return bitsALaVista(estado, fila).map(({ bit, id, nombre, encendido, apagado }) =>
     pieza(
       `${padre}/bit-${id}`,
       padre,
@@ -673,28 +699,13 @@ function bitsDeLaLinea(estado: EstadoDeTraduccion, { marco, nivel, linea }: Fila
   );
 }
 
-/** De cada tabla se enseñan las líneas que no están a cero y la que mira la dirección que se está usando. */
 function filasDe(estado: EstadoDeTraduccion, marco: number, nivel: number): readonly Fila[] {
-  const lineas = new Set(
-    Object.entries(estado.tablas[marco] ?? {}).flatMap(([linea, valor]) =>
-      valor === 0n ? [] : [Number(linea)],
-    ),
-  );
-  const miradas = [
-    { proceso: estado.nucleos[0]?.proceso ?? '', mirada: estado.direccion },
-    ...estado.nucleos.map(({ proceso, tarea }) => ({
-      proceso,
-      mirada: tarea?.orden.direccion ?? estado.direccion,
-    })),
-  ];
-  for (const { proceso, mirada } of miradas) {
-    for (const leida of recorrer(estado, proceso, mirada).leidas)
-      if (leida.marco === marco) lineas.add(leida.linea);
-  }
-  const iniciales = Object.keys(estado.configuracion.tablas[marco] ?? {}).map(Number);
-  return [...new Set([...lineas, ...iniciales])]
+  const abierta = abiertaPor(estado, marco);
+  if (abierta === null) return [];
+  const { laSuya, vecinas } = abierta;
+  return [laSuya, ...vecinas]
     .toSorted((a, b) => a - b)
-    .map((linea) => ({ marco, nivel, linea }));
+    .map((linea) => ({ marco, nivel, linea, mirada: linea === laSuya }));
 }
 
 function tabla(estado: EstadoDeTraduccion, marco: number, nivel: number, filas: readonly Fila[]): PiezaViva {
@@ -704,13 +715,19 @@ function tabla(estado: EstadoDeTraduccion, marco: number, nivel: number, filas: 
     ({ raiz, raizAlta }) => raiz === marco || raizAlta === marco,
   );
   const deQuienEs = duenos.length === 0 ? '' : ` de ${enumerar(duenos.map((uno) => uno.nombre))}`;
-  const llenas = filas.filter(({ linea }) => lineaEn(estado.tablas, marco, linea) !== 0n).length;
+  const llenas = escritasEn(estado, marco).length;
+  const loQueSeVe =
+    filas.length === 0
+      ? 'Está cerrada porque la dirección que se está mirando no pasa por ella.'
+      : estado.configuracion.tablasPorDentro
+        ? 'Solo se ven las líneas escritas y la que se está buscando.'
+        : 'Aquí solo se ve la línea que se está buscando.';
   return pieza(
     idDeTabla(marco),
     null,
     `${nombre.startsWith('Nivel') ? `Tabla de ${nombre.toLowerCase()}` : nombre}${deQuienEs}`,
     `En el marco ${hex(marco)}, con ${unaOVarias(llenas, 'línea escrita', 'líneas escritas')} de ${LINEAS_POR_TABLA}`,
-    `Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre ${loQueCubre(estado, nivel)} de direcciones. Solo se ven las líneas escritas y la que se está buscando.`,
+    `Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre ${loQueCubre(estado, nivel)} de direcciones. ${loQueSeVe}`,
     { partes: filas.map(idDeLinea), cita: CITA_DEL_RECORRIDO[id] },
   );
 }
@@ -760,6 +777,10 @@ function piezasDeLaRam(estado: EstadoDeTraduccion): readonly PiezaViva[] {
 function cuentas(estado: EstadoDeTraduccion): PiezaViva {
   const { cuentas: hechas } = estado;
   const alDato = hechas.datos === 0 ? 'ningún dato' : unaOVarias(hechas.datos, 'dato', 'datos');
+  const ahorradas = estado.hechos.reduce(
+    (suma, { sinAtajos, lecturas }) => suma + Math.max(0, sinAtajos - lecturas),
+    0,
+  );
   return pieza(
     'cuentas',
     null,
@@ -770,6 +791,7 @@ function cuentas(estado: EstadoDeTraduccion): PiezaViva {
       cifras: [
         cifra('Accesos pedidos', hechas.accesos),
         cifra('Líneas de tablas leídas', hechas.lecturasDeTablas),
+        cifra('Líneas que no ha hecho falta leer', ahorradas),
         cifra('Datos leídos o escritos', hechas.datos),
         cifra('Aciertos en la TLB pequeña', hechas.aciertosEnTlb1),
         cifra('Aciertos en la TLB grande', hechas.aciertosEnTlb2),

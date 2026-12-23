@@ -1,0 +1,61 @@
+{
+  "id": "paxos/replicas",
+  "titulo": "Copias que hacen lo mismo",
+  "archivos": [
+    "parejas.py",
+    "ordenes.py",
+    "cuantas.py",
+    "latencia.py"
+  ],
+  "pasos": [
+    {
+      "id": "parejas",
+      "titulo": "Dos que se vigilan",
+      "orden": "python3 parejas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no queda ninguno"
+        }
+      }
+    },
+    {
+      "id": "ordenes",
+      "titulo": "Las mismas órdenes en otro orden",
+      "orden": "python3 ordenes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 3 2"
+        }
+      }
+    },
+    {
+      "id": "cuantas",
+      "titulo": "Cuántas máquinas",
+      "orden": "python3 cuantas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5,2 minutos"
+        }
+      }
+    },
+    {
+      "id": "latencia",
+      "titulo": "De qué está hecho el tiempo",
+      "orden": "python3 latencia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "solo la segunda"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

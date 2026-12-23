@@ -1,0 +1,74 @@
+{
+  "id": "referencias/arrays",
+  "titulo": "Referencias a arrays y a funciones",
+  "determinista": true,
+  "archivos": [
+    "arrays.cpp",
+    "otro-tamano.cpp",
+    "funcion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "arrays",
+      "titulo": "Qué sabe cada función del array, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un puntero de 8 bytes\nun array de 12 bytes\nun array de 3 elementos"
+        }
+      }
+    },
+    {
+      "id": "arrays-clang",
+      "titulo": "Qué sabe cada función del array, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arrays.cpp -o arrays && ./arrays",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un puntero de 8 bytes\nun array de 12 bytes\nun array de 3 elementos"
+        }
+      }
+    },
+    {
+      "id": "otro-tamano",
+      "titulo": "Con un array de cuatro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c otro-tamano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid initialization of reference"
+      }
+    },
+    {
+      "id": "otro-tamano-clang",
+      "titulo": "Con un array de cuatro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c otro-tamano.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call"
+      }
+    },
+    {
+      "id": "funcion",
+      "titulo": "Otro nombre para una función, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42 true"
+        }
+      }
+    },
+    {
+      "id": "funcion-clang",
+      "titulo": "Otro nombre para una función, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42 true"
+        }
+      }
+    }
+  ]
+}

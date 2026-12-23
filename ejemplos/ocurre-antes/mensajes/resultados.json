@@ -1,0 +1,33 @@
+{
+  "id": "ocurre-antes/mensajes",
+  "huella": "dfff742561e3725a1354280fe6c41f2cf01bc3b444d980d87c3e7bca9271e5c8",
+  "huellas": {
+    "manifiesto": "aca7b2626f35244b7c20cd0c7459f974ed39afefd9945bb7bf79a1c90599bded",
+    "archivos": [
+      {
+        "nombre": "antes.py",
+        "huella": "d2bb37f2226d1653ad1e7066eecd78bbb2fbfcba3613f6535b56ff680e371db7"
+      },
+      {
+        "nombre": "tres.txt",
+        "huella": "fc8e91dfc3abfa69dd5bf85927daba7018cf4c585865a96d6eb90138764e0fb8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:01:43.671Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "python3 antes.py tres.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 sucesos, 21 parejas, 7 sin relación:\n  10:00 ana   abre        10:03 carla envía tres\n  10:02 ana   envía uno   10:03 carla envía tres\n  10:04 bruno recibe uno  10:08 ana   recibe tres\n  10:06 bruno envía dos   10:08 ana   recibe tres\n  10:07 carla recibe dos  10:08 ana   recibe tres\n  10:03 carla envía tres  10:04 bruno recibe uno\n  10:03 carla envía tres  10:06 bruno envía dos\n",
+      "errores": ""
+    }
+  ]
+}

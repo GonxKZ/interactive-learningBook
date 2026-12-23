@@ -1,5 +1,5 @@
 Cambia el bit 0 de la dirección (0 accesos a la RAM)
-  El bit 0 es del trozo «desplazamiento», que ahora vale 1. La dirección es 0x1. [direccion/desplazamiento]
+  El bit 0 es del trozo «desplazamiento», que ahora vale 1 (0x1). La dirección es 0x1. [direccion/desplazamiento]
 Cambia el bit 12 de la dirección (0 accesos a la RAM)
   El bit 12 es del trozo «índice en la tabla de nivel 3», que ahora vale 1. La dirección es 0x1001. [direccion/indice-3]
 Cambia el bit 21 de la dirección (0 accesos a la RAM)
@@ -30,5 +30,5 @@ direccion/indice-2 · Índice en la tabla de nivel 2: 1
   Bits 21 a 29. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
 direccion/indice-3 · Índice en la tabla de nivel 3: 1
   Bits 12 a 20. Dice qué línea hay que leer en esa tabla. Son nueve bits, y por eso cada tabla tiene 512 líneas.
-direccion/desplazamiento · Desplazamiento: 1
+direccion/desplazamiento · Desplazamiento: 1 (0x1)
   Bits 0 a 11. Dice qué byte de la página es. No se traduce: pasa tal cual a la dirección física. Son doce bits, y por eso la página mide 4096 bytes.

@@ -262,7 +262,7 @@ test('dice lo que ocupa cada cosa, también doblada, girada, en fila o vacía', 
       hilo: caja(hilo),
       cuelga: caja({ ...hilo, arco: -3 }),
       alto: (caja(papel)[1] ?? [])[1] ?? NaN,
-      nube: caja(nube([...Array.from({ length: 16 }, () => [0, 0, 0, 1]).flat(), 30, 0, 0, 1])),
+      nube: caja(nube([...Array.from({ length: 16 }, () => [0, 0, 0, 1]).flat(), 30, 0, 0, 3])),
       vacia: caja(nube([])),
     };
   });
@@ -288,9 +288,9 @@ test('dice lo que ocupa cada cosa, también doblada, girada, en fila o vacía', 
       [-1, 1],
     ],
     nube: [
-      [-1, 31],
-      [-1, 1],
-      [-1, 1],
+      [-1, 33],
+      [-3, 3],
+      [-3, 3],
     ],
   });
   expect(visto.alto).toBeGreaterThan(0.9);

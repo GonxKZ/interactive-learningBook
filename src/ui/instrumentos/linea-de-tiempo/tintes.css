@@ -1,0 +1,25 @@
+/* El tinte de cada tarea. Son cuatro cargas de la misma tinta, que se distinguen también sin color. */
+@layer componentes {
+  .tiempo [data-tinte] {
+    --suya: color-mix(in oklab, var(--acento) var(--carga), var(--papel-elevado));
+    --sobre-la-suya: var(--tinta);
+  }
+
+  .tiempo [data-tinte='0'] {
+    --carga: 100%;
+    --sobre-la-suya: var(--sobre-acento);
+  }
+
+  .tiempo [data-tinte='1'] {
+    --carga: 40%;
+  }
+
+  .tiempo [data-tinte='2'] {
+    --carga: 14%;
+  }
+
+  .tiempo [data-tinte='3'] {
+    --carga: 88%;
+    --sobre-la-suya: var(--sobre-acento);
+  }
+}

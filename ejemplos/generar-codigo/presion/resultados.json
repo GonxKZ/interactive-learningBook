@@ -1,0 +1,58 @@
+{
+  "id": "generar-codigo/presion",
+  "huella": "96a8504fb48024bdaedaae1810abb48bcc3b76c384e71a775f4022f4b3189441",
+  "huellas": {
+    "manifiesto": "8af5885fb9ea42984f2f0d2a2d21edd86a07f5c4b69df63c20cbe39e3f72116a",
+    "archivos": [
+      {
+        "nombre": "presion.c",
+        "huella": "6e97d8a49c89b6555c837b434efb9dcdccf0644d3de0274af7f702e5a1c84515"
+      },
+      {
+        "nombre": "vive.c",
+        "huella": "36354f9d0f1ad61d9ed313647d77e749747c7be174f241c323ee37681d103272"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:50.025Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llc": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "llamada",
+      "orden": "clang -std=gnu23 -O2 -S vive.c -o - | sed 's/ *#.*//' | grep '^[a-z]\\|^\\s[a-z]'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:\n\tmovq\t%rdi, %rax\n\timulq\t%rsi, %rax\n\tretq\ndespues:\n\tpushq\t%rbx\n\tmovq\t%rsi, %rbx\n\tcallq\totra@PLT\n\taddq\t%rbx, %rax\n\tpopq\t%rbx\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm presion.c -o presion.ll\nfor cual in fast basic greedy pbqp; do\n  llc -regalloc=$cual presion.ll -o presion.s\n  echo \"$cual: guarda $(grep -c Spill presion.s), carga $(grep -c Reload presion.s), salva $(grep -c pushq presion.s) registros\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fast: guarda 9, carga 9, salva 4 registros\nbasic: guarda 8, carga 7, salva 6 registros\ngreedy: guarda 7, carga 7, salva 6 registros\npbqp: guarda 7, carga 7, salva 6 registros\n",
+      "errores": ""
+    },
+    {
+      "id": "greedy",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm presion.c -o - | llc | sed -n '/callq/,/retq/p' | sed 's/ *# 8-byte/  # 8-byte/' | grep '^\\s[a-z]' | head -20",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tcallq\totra@PLT\n\tmovq\t%r12, (%rbx)\n\tmovq\t%r13, 8(%rbx)\n\tmovq\t%r14, 16(%rbx)\n\tmovq\t%rbp, 24(%rbx)\n\tmovq\t(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 32(%rbx)\n\tmovq\t%r15, 40(%rbx)\n\tmovq\t8(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 48(%rbx)\n\tmovq\t16(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 56(%rbx)\n\tmovq\t24(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 64(%rbx)\n\tmovq\t32(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 72(%rbx)\n\tmovq\t40(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 80(%rbx)\n\tmovq\t48(%rsp), %rax  # 8-byte Reload\n\tmovq\t%rax, 88(%rbx)\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-linearscan",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm presion.c -o presion.ll\nllc -regalloc=linearscan presion.ll 2>&1 | sed 's/^.*llc: //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "for the --regalloc option: Cannot find option named 'linearscan'!\n",
+      "errores": ""
+    }
+  ]
+}

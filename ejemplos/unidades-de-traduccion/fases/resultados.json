@@ -1,0 +1,57 @@
+{
+  "id": "unidades-de-traduccion/fases",
+  "huella": "546d934a6fa5c0fac023bdd86da2cdd3b1557d31a2cf8dfea004f272e3df1486",
+  "huellas": {
+    "manifiesto": "6636c0f1638fb436136591c1f546a7c4a0c7ea427772866f7e4e4a5e11b5ae70",
+    "archivos": [
+      {
+        "nombre": "fases.c",
+        "huella": "2f43315296a6d6bb89f73d471ace21ecd6d7bb0dc0355ec3d0fb746154fa8385"
+      },
+      {
+        "nombre": "juntos.c",
+        "huella": "7b73f658729f6dc32b386a37ce00b614053992e5888c658be56aed041283e5c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:44:41.448Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 fases.c -o fases && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n9,8 m/s2\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "gcc -std=c23 -Wall -c fases.c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "fases.c: In function ‘main’:\nfases.c:6:5: warning: multi-line comment [-Wcomment]\n    6 |     // ¿Se cuenta también el primero? \\\n      |     ^\n"
+    },
+    {
+      "id": "sin-comentarios",
+      "orden": "gcc -std=c23 -E -P fases.c | tail -n 5",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int main(void) {\n    int pasos = 1;\n    printf(\"%d\\n\", pasos);\n    puts(\"9,8\" \" m/s\" \"\\x32\");\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "juntos",
+      "orden": "gcc -std=c23 -c juntos.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "juntos.c: In function ‘suma’:\njuntos.c:1:36: error: lvalue required as increment operand\n    1 | int suma(int a, int b) { return a+++++b; }\n      |                                    ^~\n"
+    }
+  ]
+}

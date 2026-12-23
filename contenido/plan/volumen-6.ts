@@ -2167,13 +2167,13 @@ export const volumen6: PlanDeVolumen = {
       pregunta:
         '¿Cómo espera un hilo a que otro termine algo sin gastar un núcleo dando vueltas, y por qué un aviso puede perderse?',
       promesa:
-        'Sabrás usar variables de condición sin despertares perdidos, semáforos, monitores, barreras y esperas sobre un atómico, medir lo que cuesta despertar a un hilo en esta máquina, y elegir entre un mutex, un cerrojo de lectores y escritores y un seqlock para datos que casi solo se leen.',
+        'Sabrás usar variables de condición sin despertares perdidos, semáforos, monitores, barreras y esperas sobre un atómico, contar cuándo se duerme un hilo y cuánto procesador gasta quien espera, y elegir entre un mutex, un cerrojo de lectores y escritores y un seqlock para datos que casi solo se leen.',
       bloques: ['N'],
       temas: [
         {
           id: 'cuatro-formas-de-esperar',
           compromiso:
-            'Mide una ida y vuelta girando, con un semáforo, con una espera sobre un atómico y con una variable de condición, y cuenta cuántas veces se duerme cada hilo.',
+            'Compara esperar girando, con un semáforo, sobre un atómico y con una variable de condición, y cuenta cuánto procesador gasta quien espera y cuántas veces se duerme.',
         },
         {
           id: 'variables-de-condicion',
@@ -2222,12 +2222,12 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'lectores-y-escritores',
           compromiso:
-            'Construye un cerrojo de lectores y escritores, explica cómo puede dejar sin turno al escritor y mide cuándo pierde frente a un mutex.',
+            'Construye un cerrojo de lectores y escritores, explica cómo puede dejar sin turno al escritor y cuándo no gana nada frente a un mutex.',
         },
         {
           id: 'seqlock',
           compromiso:
-            'Construye un seqlock correcto en C++ y mide cómo crece la lectura con el número de lectores frente a un cerrojo.',
+            'Construye un seqlock correcto en C++, comprueba que no da por buena ninguna lectura a medias y compara lo que cuesta leer con él y con un cerrojo.',
         },
         {
           id: 'lo-que-cuesta-despertar',

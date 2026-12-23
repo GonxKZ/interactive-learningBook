@@ -30,12 +30,14 @@ def servidor(leen, suben, segundos=60):
 # endregion
 
 
-print("lecturas y subidas que se quedan fuera, con 2000 lecturas/s")
-print(f"{'':22}{'un servidor para todo':>24}{'uno para cada cosa':>22}")
-print(f"{'':22}{'leer':>14}{'subir':>10}{'leer':>14}{'subir':>8}")
-for suben in 50, 200, 300, 400:
-    leer, subir = servidor(2000, suben)
-    solo_leer, _ = servidor(2000, 0)
-    _, solo_subir = servidor(0, suben)
-    print(f"{suben:4} subidas/s        {leer:12.1f} %{subir:8.1f} %"
-          f"{solo_leer:12.1f} %{solo_subir:6.1f} %")
+print("de cada cien, cuántas se quedan fuera, con 2000 lecturas/s")
+print(f"{'':17}{'un servidor':^16}{'dos para todo':^18}"
+      f"{'uno para cada cosa':^20}".rstrip())
+print(f"{'':17}" + (f"{'leer':>7}{'subir':>7}    " * 3).rstrip())
+for suben in 50, 200, 400, 600, 800:
+    uno = servidor(2000, suben)
+    dos = servidor(2000 / 2, suben / 2)      # a cada uno, la mitad de todo
+    aparte = servidor(2000, 0)[0], servidor(0, suben)[1]
+    print(f"{suben:4} subidas/s  "
+          + "".join(f"{leer:7.1f}{subir:7.1f}    "
+                    for leer, subir in (uno, dos, aparte)).rstrip())

@@ -8,12 +8,12 @@
   "pasos": [
     {
       "id": "estampida",
-      "titulo": "Mil que piden lo mismo",
+      "titulo": "Cien que piden lo mismo",
       "orden": "python3 estampida.py",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "sin juntar   1000 lecturas del disco"
+          "contiene": "sin juntar    100 lecturas del disco"
         }
       }
     },

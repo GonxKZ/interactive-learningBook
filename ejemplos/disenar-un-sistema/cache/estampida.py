@@ -1,4 +1,4 @@
-"""Mil personas piden a la vez una foto que acaba de salir de la caché."""
+"""Cien personas piden a la vez una foto que acaba de salir de la caché."""
 
 import asyncio
 
@@ -57,7 +57,7 @@ def junta_vecinos(trozos):
 # endregion
 
 
-async def prueba(tipo, cuantos=1000):
+async def prueba(tipo, cuantos=100):
     almacen = Almacen()
     cache = tipo(almacen)
     respuestas = await asyncio.gather(

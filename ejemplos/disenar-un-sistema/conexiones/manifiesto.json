@@ -7,12 +7,12 @@
   "pasos": [
     {
       "id": "juntas",
-      "titulo": "Leer y subir, juntos y separados",
+      "titulo": "Con una máquina y con dos",
       "orden": "python3 conexiones.py",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "300 subidas/s                14.1 %    14.0 %         0.0 %   1.1 %"
+          "contiene": "600 subidas/s     52.3   52.3        6.3    6.4        0.0   47.1"
         }
       }
     }

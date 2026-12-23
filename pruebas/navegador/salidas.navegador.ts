@@ -7,9 +7,13 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import { z } from 'zod';
 import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
+
+/** Lo que hace falta de lo que guardó cada ejemplo. */
+const GUARDADO = z.object({ pasos: z.array(z.object({ id: z.string(), salida: z.string().optional() })) });
 
 const RAIZ = new URL('../../', import.meta.url);
 /** De todas las formas: con pestañas, con un párrafo encima, con renglones vacíos, larga, de tres letras y de doscientas. */
@@ -162,8 +166,9 @@ test('al copiar una tabla sale lo que escribió el programa, con todos sus blanc
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await abrir(page, { width: 390, height: 844 });
   for (const [ejemplo, paso] of SALIDAS) {
-    const guardado: { readonly pasos: readonly { readonly id: string; readonly salida: string }[] } =
-      JSON.parse(await readFile(new URL(`ejemplos/${ejemplo}/resultados.json`, RAIZ), 'utf8'));
+    const guardado = GUARDADO.parse(
+      JSON.parse(await readFile(new URL(`ejemplos/${ejemplo}/resultados.json`, RAIZ), 'utf8')),
+    );
     const { salida = '' } = guardado.pasos.find(({ id }) => id === paso) ?? {};
     const texto = page.locator(`.hojas > .paginas .salida[data-ejemplo="${ejemplo}"] .salida-texto`).first();
     const lineas = await texto.locator('.sl').count();

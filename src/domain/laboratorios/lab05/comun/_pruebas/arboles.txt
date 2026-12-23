@@ -14,7 +14,10 @@ cpp: template <class T> struct V; template <class U = V<int>> void f(U);
     sentencia declaracion
       especificador nombre V struct «struct V»
   sentencia plantilla
-    parametro-de-plantilla tipo U «class U = V<int>»
+    parametro-de-plantilla tipo U
+      id-de-tipo
+        especificador nombre V<int> «V<int>»
+        declarador hueco «»
     sentencia declaracion
       especificador tipo void «void»
       declarador-completo
@@ -43,8 +46,14 @@ cpp: template <class T> struct V; extern V<int> *p; static_cast<V<int>>(*p); tem
       expresion unaria *
         expresion nombre p «p»
   sentencia plantilla
-    parametro-de-plantilla tipo U «class U = V<int>»
-    parametro-de-plantilla tipo W «class W = V<V<int>>»
+    parametro-de-plantilla tipo U
+      id-de-tipo
+        especificador nombre V<int> «V<int>»
+        declarador hueco «»
+    parametro-de-plantilla tipo W
+      id-de-tipo
+        especificador nombre V<V<int>> «V<V<int>>»
+        declarador hueco «»
     sentencia declaracion
       especificador tipo void «void»
       declarador-completo
@@ -60,7 +69,10 @@ cpp: template <class T> struct V; template <class U = V<V<int>>> void f(U);
     sentencia declaracion
       especificador nombre V struct «struct V»
   sentencia plantilla
-    parametro-de-plantilla tipo U «class U = V<V<int>>»
+    parametro-de-plantilla tipo U
+      id-de-tipo
+        especificador nombre V<V<int>> «V<V<int>>»
+        declarador hueco «»
     sentencia declaracion
       especificador tipo void «void»
       declarador-completo

@@ -60,6 +60,17 @@ export interface Tramo {
   readonly hasta: number;
   /** En qué reparto cogió el procesador: dos tramos seguidos de una tarea pueden ser dos trabajos. */
   readonly reparto: number;
+  /** Cuándo le tocaba hacer ese trabajo. */
+  readonly tocaba: number;
+  /** Por qué soltó el procesador, si fue cosa suya. `null` si sigue o si se lo quitaron. */
+  readonly fin: 'acaba' | 'apartada' | null;
+}
+
+/** Un rato seguido en la lista, con trabajo por hacer y sin el procesador. */
+export interface Espera {
+  readonly tarea: number;
+  readonly desde: number;
+  readonly hasta: number;
 }
 
 export interface Estado {
@@ -78,6 +89,7 @@ export interface Estado {
   readonly cambios: number;
   readonly ocioso: number;
   readonly diario: readonly Tramo[];
+  readonly esperas: readonly Espera[];
 }
 
 export type Accion =
@@ -157,6 +169,7 @@ export function iniciar({ politica, turnos, tic, tareas }: Configuracion): Estad
     cambios: 0,
     ocioso: 0,
     diario: [],
+    esperas: [],
   };
 }
 
@@ -255,22 +268,36 @@ export function proximo(estado: Estado): number | null {
   return momentos.length === 0 ? null : Math.min(...momentos);
 }
 
+/** Alarga la espera de las que están en la lista, o la abre si acaban de llegar. */
+function esperar({ esperas, tareas }: Estado, desde: number, hasta: number): readonly Espera[] {
+  const quietas = (tarea: number): boolean => tareas[tarea]?.estado === 'lista';
+  const sigue = (espera: Espera): boolean => espera.hasta === desde && quietas(espera.tarea);
+  const siguen = new Set(esperas.filter(sigue).map(({ tarea }) => tarea));
+  return [
+    ...esperas.map((espera) => (sigue(espera) ? { ...espera, hasta } : espera)),
+    ...tareas.flatMap((_, tarea) => (quietas(tarea) && !siguen.has(tarea) ? [{ tarea, desde, hasta }] : [])),
+  ];
+}
+
 /** Pasa el tiempo hasta `hasta`, y se lo apunta quien corre. */
-function correr(estado: Estado, hasta: number): Paso {
-  const { ahora: desde, actual, diario } = estado;
+function correr(anterior: Estado, hasta: number): Paso {
+  const { ahora: desde, actual, diario } = anterior;
+  const estado = { ...anterior, esperas: esperar(anterior, desde, hasta) };
   if (actual === null) {
     return {
       estado: { ...estado, ahora: hasta, ocioso: estado.ocioso + hasta - desde },
       sucesos: [{ tipo: 'descansa', desde, hasta }],
     };
   }
-  const anterior = diario.at(-1);
-  const sigue = anterior?.reparto === estado.repartos;
+  const ultimo = diario.at(-1);
+  const sigue = ultimo?.reparto === estado.repartos;
   const tramo: Tramo = {
     tarea: actual,
-    desde: sigue ? anterior.desde : desde,
+    desde: sigue ? ultimo.desde : desde,
     hasta,
     reparto: estado.repartos,
+    tocaba: estado.tareas[actual]?.vencidas[0] ?? desde,
+    fin: null,
   };
   return {
     estado: {
@@ -285,6 +312,10 @@ function correr(estado: Estado, hasta: number): Paso {
     sucesos: [{ tipo: 'corre', quien: quien(estado, actual), desde, hasta }],
   };
 }
+
+/** Apunta por qué ha soltado el procesador la que lo tenía, si ha llegado a correr. */
+const soltar = ({ diario, repartos }: Estado, fin: Tramo['fin']): readonly Tramo[] =>
+  diario.map((tramo) => (tramo.reparto === repartos ? { ...tramo, fin } : tramo));
 
 /** El trabajo que se acaba de quedar en cero sale de la cuenta, y la tarea se duerme o va a por el siguiente. */
 function acabar({ estado, sucesos }: Paso): Paso {
@@ -301,7 +332,7 @@ function acabar({ estado, sucesos }: Paso): Paso {
     hechas: hechas + 1,
   }));
   return {
-    estado: { ...estado, tareas, actual: null },
+    estado: { ...estado, tareas, actual: null, diario: soltar(estado, 'acaba') },
     sucesos: [...sucesos, { tipo: 'acaba', quien: quien(estado, actual), ahora, atrasadas: vencidas.length }],
   };
 }
@@ -419,7 +450,8 @@ function avisar(estado: Estado, cual: number, tarea: TareaViva): Paso {
 function suspender(estado: Estado, cual: number, tarea: TareaViva): Paso {
   const este = quien(estado, cual);
   if (tarea.estado === 'suspendida') return { estado, sucesos: [{ tipo: 'ya-suspendida', quien: este }] };
-  const resto = estado.actual === cual ? { actual: null, turnoAcabado: false } : {};
+  const resto =
+    estado.actual === cual ? { actual: null, turnoAcabado: false, diario: soltar(estado, 'apartada') } : {};
   return con(
     estado,
     cual,

@@ -303,3 +303,73 @@ describe('los miembros llamados por su nombre completo', () => {
     expect(errores).not.toEqual([]);
   });
 });
+
+describe('lo que no se conoce de la biblioteca', () => {
+  it.each([
+    ['template <class T> void f(T x) requires std::three_way_comparable<T>;', 'std::three_way_comparable'],
+    ['template <class T> void f(T x) requires std::is_integral<T>::value;', 'std::is_integral'],
+    ['template <class T> std::enable_if_t<true, T> f(T x);', 'std::enable_if_t'],
+    ['template <class T> void f(std::common_type_t<T, int> x);', 'std::common_type_t'],
+    ['template <std::regular_invocable T> void f(T x);', 'std::regular_invocable'],
+    ['void f(std::regular_invocable auto x);', 'std::regular_invocable'],
+    ['std::barrier b;', 'std::barrier'],
+    ['int a = std::numeric_limits<int>::max();', 'std::numeric_limits'],
+  ])('`%s` puede estar bien, y dice que no conoce `%s`', (texto, nombre) => {
+    const [error] = analizar(texto, 'cpp').errores;
+    expect(error?.mensaje).toContain(`Esta mesa no conoce \`${nombre}\``);
+    expect(error?.limite).toBe(true);
+  });
+
+  it('lo que no es de la biblioteca sí tiene que estar declarado', () => {
+    for (const texto of ['Barrera b;', 'void f(Entero auto x);']) {
+      const [error] = analizar(texto, 'cpp').errores;
+      expect(error?.mensaje).toContain('no está declarado');
+      expect(error).not.toHaveProperty('limite');
+    }
+  });
+});
+
+describe('la última `,`', () => {
+  it.each(['int a = f(1,);', 'int a = f(1, );', 'int a(1,);'])('en `%s` falta un argumento', (texto) => {
+    expect(analizar(texto, 'cpp').errores.map(({ mensaje }) => mensaje)).toEqual([
+      'Detrás de la última `,` falta un argumento.',
+    ]);
+  });
+
+  it('entre llaves puede quedarse suelta', () => {
+    expect(analizar('int a[] = {1, 2,};', 'cpp').errores).toEqual([]);
+    expect(analizar('int a[] = {1, 2,};', 'c').errores).toEqual([]);
+  });
+});
+
+describe('una declaración que no es de una función', () => {
+  const S = 'struct S { S(int); S(S); }; template <class T> struct Caja { Caja(T); };';
+  it.each([
+    ['S x(S{1});', 'variable'],
+    ['Caja<int> x(int(3));', 'variable'],
+    ['Caja<Caja<int>> x(Caja<int>{1});', 'variable'],
+    ['S x(int);', 'funcion'],
+    ['S x(S (*)(int));', 'funcion'],
+    ['Caja<int> x(Caja<int>);', 'funcion'],
+  ])('`%s` declara una %s', (texto, esperado) => {
+    const [, , ultima] = sentencias(analizar(`${S} ${texto}`, 'cpp'));
+    const [primero] = ultima?.clase === 'declaracion' ? ultima.declaradores : [];
+    expect(primero?.declarador.forma === 'funcion' ? 'funcion' : 'variable').toBe(esperado);
+  });
+});
+
+describe('el nombre de una plantilla dentro de su propia clase', () => {
+  it.each([
+    'template <class T> struct Caja { Caja(const Caja<T> &); };',
+    'template <class T> struct Caja { Caja(const Caja &); Caja<T> *otra; Caja<int> de; };',
+    'template <class T> struct Caja { struct Dentro { Caja<T> *fuera; }; };',
+  ])('%s', (texto) => {
+    expect(analizar(texto, 'cpp').errores).toEqual([]);
+  });
+
+  it('en una clase corriente no lleva argumentos', () => {
+    expect(analizar('struct Caja { Caja(const Caja<int> &); };', 'cpp').errores).not.toEqual([]);
+    const despues = 'template <class T> void f(T x); struct Caja { Caja(const Caja<int> &); };';
+    expect(analizar(despues, 'cpp').errores).not.toEqual([]);
+  });
+});

@@ -1,0 +1,73 @@
+Lo que `auto` tira
+`auto` es el hueco de un molde que no se ve. En la primera línea la variable es una copia. En la segunda lleva un `&`.
+
+── `auto a = limite;`
+1. [Preparar la pareja `auto a` sobre `limite`] `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+     · pareja-1-1 linea
+2. [Apoyar `auto` sobre `int`] `auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
+     · hueco-1-1 linea
+4. [Escribir el tipo que sale] Con `auto = int`, `a` es de tipo `int`.
+     · funcion-1 linea
+5. [Pasar `limite`] `limite` llega a `int` tal como es.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `auto a = limite;`. El compilador trata `auto` como el hueco de una plantilla, y lo que hay detrás del `=`, como su argumento.
+  molde-1 · `auto a` = Vale
+    Tiene un hueco: `auto`.
+    pareja-1-1 · `auto a` sobre `limite` = Encaja
+      `limite` es un lvalue de tipo `const int`. `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3. Se pone `auto` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `auto` sobre `int` = `auto = int`
+        `auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `auto` = `int`
+      De `auto` solo habla una pareja, y dice `int`.
+    funcion-1 · Lo que sale del molde = `int a`
+      Con `auto = int`, `a` es de tipo `int`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `limite` en `auto a` = Llega
+      `limite` llega a `int` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── `auto& a = limite;`
+1. [Preparar la pareja `auto &a` sobre `limite`] `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+     · pareja-1-1 linea
+2. [Apoyar `auto` sobre `const int`] `auto` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+     · pareja-1-1 capa-1-1-1 hueco-1-1 linea
+3. [Decidir `auto`] De `auto` solo habla una pareja, y dice `const int`.
+     · hueco-1-1 linea
+4. [Escribir el tipo que sale] Con `auto = const int`, `a` es de tipo `const int &`.
+     · funcion-1 linea
+5. [Pasar `limite`] `const int &` se liga a `limite`, sin copiar nada.
+     · llegada-1-1 linea
+
+linea · La línea = Compila
+  `auto& a = limite;`. El compilador trata `auto` como el hueco de una plantilla, y lo que hay detrás del `=`, como su argumento.
+  molde-1 · `auto &a` = Vale
+    Tiene un hueco: `auto`.
+    pareja-1-1 · `auto &a` sobre `limite` = Encaja
+      `limite` es un lvalue de tipo `const int`. `limite` se declaró como `const int &`. Al usarla se habla de lo que hay detrás, que es de tipo `const int`. Lo dice `[expr.type]` ¶1. Se pide una referencia. Se compara `auto`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Se pone `auto` encima de `const int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `auto` sobre `const int` = `auto = const int`
+        `auto` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `auto` = `const int`
+      De `auto` solo habla una pareja, y dice `const int`.
+    funcion-1 · Lo que sale del molde = `const int &a`
+      Con `auto = const int`, `a` es de tipo `const int &`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `limite` en `auto &a` = Llega
+      `const int &` se liga a `limite`, sin copiar nada.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+── La pregunta
+¿De qué tipo es `a` en cada línea?
+( ) `const int&` en las dos
+( ) `int` en la primera y `int&` en la segunda
+(x) `int` en la primera y `const int&` en la segunda
+`int` y `const int&`. `limite` es una referencia, y al usarla se habla de lo que hay detrás, un `const int`: el `&` se queda fuera en las dos líneas. La copia es una variable nueva, que puede cambiar aunque el original no, y el `const` sobra. Con `&` no hay copia. Si `auto` tirara el `const`, por `a` se podría cambiar `limite`, y por eso se lo queda.

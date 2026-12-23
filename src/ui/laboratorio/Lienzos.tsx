@@ -6,7 +6,8 @@ import type { Examinador } from '#aplicacion/laboratorio/examen.ts';
 import { estadoEn } from '#aplicacion/laboratorio/pista.ts';
 import { instantes } from '#aplicacion/laboratorio/reproductor.ts';
 import type { Reproduccion } from '#aplicacion/laboratorio/reproductor.ts';
-import { repartir } from './atributos.ts';
+import { Marcado } from '../texto/Marcado.tsx';
+import { repartir, sinMarcas } from './atributos.ts';
 import type { Atencion } from './atributos.ts';
 import { Pelicula } from './pelicula.ts';
 import type { Lienzo } from './pelicula.ts';
@@ -191,12 +192,16 @@ export function Lienzos<Configuracion, Estado, Accion, Suceso>({
           const rotulo = rotulos?.[cual];
           return (
             <div key={cual} className="banco__historia">
-              {rotulo !== undefined && <p className="banco__rotulo">{rotulo}</p>}
+              {rotulo !== undefined && (
+                <p className="banco__rotulo">
+                  <Marcado texto={rotulo} />
+                </p>
+              )}
               <div
                 className="banco__dibujo"
                 role="group"
                 tabIndex={0}
-                aria-label={`Dibujo${rotulo === undefined ? '' : ` de «${rotulo}»`}. Con las flechas se va a la pieza de al lado; con Av Pág y Re Pág se recorren todas.`}
+                aria-label={`Dibujo${rotulo === undefined ? '' : ` de «${sinMarcas(rotulo)}»`}. Con las flechas se va a la pieza de al lado; con Av Pág y Re Pág se recorren todas.`}
                 data-cerrado={cerrada ? '' : undefined}
                 style={enElPaso(alPrincipio[cual] ?? 0)}
                 ref={(elemento) => {

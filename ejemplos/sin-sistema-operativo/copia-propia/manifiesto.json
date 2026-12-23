@@ -1,0 +1,20 @@
+{
+  "id": "sin-sistema-operativo/copia-propia",
+  "titulo": "La misma copia, con un memcpy escrito a mano",
+  "archivos": ["memoria.c", "copia.c"],
+  "pasos": [
+    {
+      "id": "enlazar",
+      "titulo": "Compilar los dos archivos y enlazarlos",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c copia.c memoria.c && ld.lld -e guardar copia.o memoria.o -o copia.elf && llvm-nm copia.elf | grep ' T '",
+      "espera": { "clase": "exito", "salida": { "contiene": "__aeabi_memcpy4" } }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Cuántos bytes ocupa cada función",
+      "orden": "llvm-nm --print-size --radix=d copia.elf | awk '$3 == \"T\" { print $4 \": \" $2 + 0 \" bytes\" }'",
+      "espera": { "clase": "exito", "salida": { "patron": "^memcpy: \\d+ bytes$" } }
+    }
+  ],
+  "determinista": true
+}

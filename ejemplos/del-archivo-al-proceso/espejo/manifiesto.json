@@ -1,0 +1,14 @@
+{
+  "id": "del-archivo-al-proceso/espejo",
+  "titulo": "En qué región cae cada cosa de un programa",
+  "archivos": ["espejo.c", "donde.h"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y preguntar por siete direcciones",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 espejo.c -o espejo && setarch -R ./espejo",
+      "espera": { "clase": "exito", "salida": { "contiene": "[heap]" } }
+    }
+  ],
+  "determinista": false
+}

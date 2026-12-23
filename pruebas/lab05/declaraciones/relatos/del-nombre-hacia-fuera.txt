@@ -1,0 +1,61 @@
+Del nombre hacia fuera
+Busca el nombre y elige qué pieza se lee después, y después, hasta llegar a `const int`. Si te adelantas, la mesa te dice qué regla te lo impide.
+
+── La historia
+1. [Leer `(int)` (pieza 1)] Lee `(int)`: `crear` es una función que recibe un `int` y devuelve…
+     · nombre nodo-9 lectura-gramatica lectura-gramatica/1
+2. [Leer `*` (pieza 2)] Lee `*`: `crear` es una función que recibe un `int` y devuelve un puntero a…
+     · nodo-9 nodo-7 lectura-gramatica lectura-gramatica/2
+3. [Leer `(double)` (pieza 3)] Lee `(double)`: `crear` es una función que recibe un `int` y devuelve un puntero a una función que recibe un `double` y devuelve…
+     · nodo-7 nodo-13 lectura-gramatica lectura-gramatica/3
+4. [Leer `*` (pieza 4)] Lee `*`: `crear` es una función que recibe un `int` y devuelve un puntero a una función que recibe un `double` y devuelve un puntero a…
+     · nodo-13 nodo-5 lectura-gramatica lectura-gramatica/4
+5. [Leer el tipo base, `const int`] Llega al tipo base, `const int`. `crear` es una función que recibe un `int` y devuelve un puntero a una función que recibe un `double` y devuelve un puntero a `const int`.
+     · nodo-5 base lectura-gramatica tipo lectura-gramatica/5
+
+declaracion · La declaración = `int const *(*crear(int))(double);`
+  Se lee desde `crear` hacia fuera. Van 5 piezas de 5.
+  nombre · El nombre, `crear` = Punto de partida
+    La lectura empieza siempre aquí.
+    → precede nodo-9: Es la pieza pegada al nombre.
+  nodo-9 · Función `(int)` (pieza 1) = Leída en el puesto 1
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede nodo-7: Está más cerca del nombre, así que se lee antes.
+  nodo-7 · Puntero `*` (pieza 2) = Leída en el puesto 2
+    Va a la izquierda del nombre. Espera a que se acabe lo que hay a la derecha.
+    → precede nodo-13: Está más cerca del nombre, así que se lee antes.
+  nodo-13 · Función `(double)` (pieza 3) = Leída en el puesto 3
+    Va a la derecha del nombre. Dentro de su paréntesis se lee antes que cualquier `*`.
+    → precede nodo-5: Está más cerca del nombre, así que se lee antes.
+  nodo-5 · Puntero `*` (pieza 4) = Leída en el puesto 4
+    Va a la izquierda del nombre. Espera a que se acabe lo que hay a la derecha.
+    → precede base: Está más cerca del nombre, así que se lee antes.
+  base · Tipo base `const int` (pieza 5) = Leída en el puesto 5
+    Lo que hay al final de la cadena. Se lee cuando ya no queda ninguna capa.
+lectura-gramatica · Del nombre hacia fuera = `crear` es una función que recibe un `int` y devuelve un puntero a una función que recibe un `double` y devuelve un puntero a `const int`.
+  Dentro de cada paréntesis, primero lo que hay a la derecha del nombre y después lo que hay a la izquierda. Es lo que hace el compilador.
+  lectura-gramatica/1 · Del nombre hacia fuera, pieza 1 = una función que recibe un `int` y devuelve
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-9: Estas palabras salen de esa pieza.
+  lectura-gramatica/2 · Del nombre hacia fuera, pieza 2 = un puntero a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-7: Estas palabras salen de esa pieza.
+  lectura-gramatica/3 · Del nombre hacia fuera, pieza 3 = una función que recibe un `double` y devuelve
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-13: Estas palabras salen de esa pieza.
+  lectura-gramatica/4 · Del nombre hacia fuera, pieza 4 = un puntero a
+    Dice lo mismo que entiende el compilador.
+    → dice nodo-5: Estas palabras salen de esa pieza.
+  lectura-gramatica/5 · Del nombre hacia fuera, pieza 5 = `const int`
+    Dice lo mismo que entiende el compilador.
+    → dice base: Estas palabras salen de esa pieza.
+tipo · El tipo de `crear` = `const int *(*(int))(double)`
+  El tipo que ve el compilador cuando ha aplicado todas las capas sobre la base.
+  → transforma lectura-gramatica: La frase dice este mismo tipo con palabras.
+
+── La pregunta
+¿Qué es `crear`?
+( ) Un puntero a una función
+(x) Una función
+( ) Un puntero a `const int`
+Pegado al nombre está `(int)`, y a la derecha se lee antes que a la izquierda. `crear` es una función que recibe un `int` y devuelve un puntero a una función que recibe un `double` y devuelve un puntero a `const int`. El `*` que parece ir con `crear` se lee después de sus parámetros.

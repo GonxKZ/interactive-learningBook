@@ -1,0 +1,14 @@
+{
+  "id": "formas-de-llegar-a-un-objeto/indice",
+  "titulo": "Un índice que acaba en otra partícula",
+  "archivos": ["indice.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra indice.c -o indice && ./indice",
+      "espera": {"clase": "exito", "salida": {"contiene": "e va a 0"}}
+    }
+  ],
+  "determinista": true
+}

@@ -1,8 +1,10 @@
 ---
+import EnObras from '#ui/texto/EnObras.astro';
+
 interface Props {
   hitos: readonly string[];
 }
 const { hitos } = Astro.props;
 ---
 
-<figure data-hitos={hitos.join(' ')}></figure>
+<EnObras frase="Aquí irá una línea del tiempo que todavía se está dibujando." data-hitos={hitos.join(' ')} />

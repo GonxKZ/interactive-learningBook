@@ -1,31 +1,37 @@
-#include <cuda_fp16.h>
-
 #include <cmath>
 #include <cstdio>
 
-// Una mma con un solo producto distinto de cero, x · 1, sobre una suma que ya vale `de_partida`.
-__global__ void una_mma(half x, float de_partida, float *salida) {
-    const int carril = threadIdx.x;
-    alignas(4) half a[8] = {}, b[4];
-    if (carril % 4 == 0) a[0] = x;
-    for (half &uno : b) uno = __float2half(1);
-    float c[4] = {de_partida, de_partida, de_partida, de_partida};
-    const unsigned *a_2 = reinterpret_cast<const unsigned *>(a), *b_2 = reinterpret_cast<const unsigned *>(b);
-    asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32 "
-                 "{%0,%1,%2,%3}, {%4,%5,%6,%7}, {%8,%9}, {%0,%1,%2,%3};"
-                 : "+f"(c[0]), "+f"(c[1]), "+f"(c[2]), "+f"(c[3])
-                 : "r"(a_2[0]), "r"(a_2[1]), "r"(a_2[2]), "r"(a_2[3]), "r"(b_2[0]), "r"(b_2[1]));
-    if (carril == 0) *salida = c[0];
-}
+#include "una-mma.cuh"
 
 int main() {
-    float *salida, leido;
+    half *a, *b;
+    float *partida, *salida;
+    cudaMalloc(&a, 16 * sizeof(half));
+    cudaMalloc(&b, 16 * sizeof(half));
+    cudaMalloc(&partida, sizeof(float));
     cudaMalloc(&salida, sizeof(float));
-    std::printf("%8s %20s %20s\n", "x", "8388608 + x, FMA", "Tensor Core");
-    for (const float x : {0.25f, 0.75f, 0.99f, 1.0f, 1.75f, 2.0f, 2.99f}) {
-        const half corto = __float2half(x);
-        una_mma<<<1, 32>>>(corto, 8388608, salida);
+    std::printf("%-22s %12s %12s %12s\n", "a 8388608 se le suman", "exacto", "con FMA", "Tensor Core");
+    auto probar = [&](const char *nombre, int cuantos, float x) {
+        const float grande = 8388608;
+        half productos[16] = {}, unos[16];
+        double exacto = 0;
+        float con_fma = grande, leido;
+        for (half &uno : unos) uno = __float2half(1);
+        for (int k = 0; k < cuantos; k++) {
+            productos[k] = __float2half(x);
+            exacto += __half2float(productos[k]);
+            con_fma = std::fma(__half2float(productos[k]), 1.0f, con_fma);
+        }
+        cudaMemcpy(a, productos, sizeof(productos), cudaMemcpyHostToDevice);
+        cudaMemcpy(b, unos, sizeof(unos), cudaMemcpyHostToDevice);
+        cudaMemcpy(partida, &grande, sizeof(float), cudaMemcpyHostToDevice);
+        una_mma<<<1, 32>>>(a, b, partida, salida);
         cudaMemcpy(&leido, salida, sizeof(leido), cudaMemcpyDeviceToHost);
-        std::printf("%8.2f %20.0f %20.0f\n", x, std::fma(__half2float(corto), 1.0f, 8388608.0f), leido);
-    }
+        std::printf("%-22s %12.2f %12.0f %12.0f\n", nombre, exacto, con_fma - grande, leido - grande);
+    };
+    probar("un producto de 0,99", 1, 0.99f);
+    probar("dos de 0,5", 2, 0.5f);
+    probar("cuatro de 0,25", 4, 0.25f);
+    probar("dieciseis de 0,5", 16, 0.5f);
+    probar("dieciseis de 0,96", 16, 0.96f);
 }

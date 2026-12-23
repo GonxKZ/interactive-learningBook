@@ -22,19 +22,22 @@ int main() {
     float *salida, leido;
     cudaMalloc(&fila, 16 * sizeof(half));
     cudaMalloc(&salida, sizeof(float));
-    auto probar = [&](const char *nombre, auto producto) {
+    auto probar = [&](const char *nombre, float de_partida, auto producto) {
         half h[16];
+        float suman = 0;
         std::printf("%-22s", nombre);
-        for (int k = 0; k < 16; k++) h[k] = __float2half(producto(k)), std::printf("%2.0f", __half2float(h[k]));
+        for (int k = 0; k < 16; k++) h[k] = __float2half(producto(k)), suman += producto(k), std::printf("%2.0f", producto(k));
         cudaMemcpy(fila, h, sizeof(h), cudaMemcpyHostToDevice);
-        una_mma<<<1, 32>>>(fila, 16384, salida);
+        una_mma<<<1, 32>>>(fila, de_partida, salida);
         cudaMemcpy(&leido, salida, sizeof(leido), cudaMemcpyDeviceToHost);
-        std::printf("   16384 + 16 = %.0f\n", leido);
+        std::printf("   %.0f + %2.0f = %.0f\n", de_partida, suman, leido);
     };
     // region: pruebas
-    probar("dieciseis unos", [](int) { return 1.0f; });
-    probar("doses alternos", [](int k) { return k % 2 == 0 ? 2.0f : 0.0f; });
-    probar("doses al principio", [](int k) { return k < 8 ? 2.0f : 0.0f; });
-    probar("doses al final", [](int k) { return k >= 8 ? 2.0f : 0.0f; });
+    probar("dieciseis unos", 16384, [](int) { return 1.0f; });
+    probar("doses alternos", 16384, [](int k) { return k % 2 == 0 ? 2.0f : 0.0f; });
+    probar("doses al principio", 16384, [](int k) { return k < 8 ? 2.0f : 0.0f; });
+    probar("doses al final", 16384, [](int k) { return k >= 8 ? 2.0f : 0.0f; });
+    probar("ocho unos", 16384, [](int k) { return k < 8 ? 1.0f : 0.0f; });
+    probar("ocho unos", 16400, [](int k) { return k < 8 ? 1.0f : 0.0f; });
     // endregion
 }

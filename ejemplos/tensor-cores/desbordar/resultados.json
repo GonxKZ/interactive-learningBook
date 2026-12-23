@@ -1,6 +1,6 @@
 {
   "id": "tensor-cores/desbordar",
-  "huella": "efad1a741f3e35899aa5c6fd35f560832dc26659fc9e0897a41059a9cd1aabed",
+  "huella": "294272ab05955d3762e370b0881fa9f2be01fe46cc8d05986e84b915bcdd2fa9",
   "huellas": {
     "manifiesto": "d7039b5572d8786bdd538bb3d5ef406aed6f0c8bebafab349dbb52a337e96990",
     "archivos": [
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "por-la-mitad.cu",
-        "huella": "3b1ce832da2cc2163556af0ef649308bc9ff24dfaf9b99a17cbc0fba4d9820ca"
+        "huella": "6f75f760653ab83b40cd1c8e54ee382b865c1ffb2d5a51eb3ad1c680a51bdff7"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:17:44.944Z",
+  "ejecutado": "2026-12-23T07:07:21.371Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -35,7 +35,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-la-mitad.cu -lcublas -o por-la-mitad && ./por-la-mitad",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "tal cual                           el primero vale inf, y hay 65536 inf de 65536\nsin juntar las partes en FP16      el primero vale   0, y hay     0 inf de 65536\n",
+      "salida": "                                               inf  el primero\n128 x 128, tal cual                              0 -0.00390625\n256 x 256, tal cual                          65536         inf\n256 x 256, sin juntar las partes en FP16         0           0\n",
       "errores": ""
     }
   ]

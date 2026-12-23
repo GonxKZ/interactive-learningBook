@@ -22,19 +22,22 @@ int main() {
     cudaMemcpy(B, b.data(), b.size() * sizeof(half), cudaMemcpyHostToDevice);
     cublasHandle_t cublas;
     cublasCreate(&cublas);
-    auto multiplicar = [&](const char *nombre) {
+    auto multiplicar = [&](const char *nombre, int lado) {
         const float uno = 1, cero = 0;
-        cublasGemmEx(cublas, CUBLAS_OP_N, CUBLAS_OP_N, M, M, K, &uno, A, CUDA_R_16F, M, B, CUDA_R_16F, K, &cero, C,
+        cublasGemmEx(cublas, CUBLAS_OP_N, CUBLAS_OP_N, lado, lado, K, &uno, A, CUDA_R_16F, M, B, CUDA_R_16F, K, &cero, C,
                      CUDA_R_16F, M, CUBLAS_COMPUTE_32F, CUBLAS_GEMM_DEFAULT);
         cudaMemcpy(c.data(), C, c.size() * sizeof(half), cudaMemcpyDeviceToHost);
         int infinitos = 0;
-        for (half r : c) infinitos += std::isinf(__half2float(r));
-        std::printf("%-34s el primero vale %3g, y hay %5d inf de %d\n", nombre, __half2float(c[0]), infinitos, M * M);
+        for (int j = 0; j < lado; j++)
+            for (int i = 0; i < lado; i++) infinitos += std::isinf(__half2float(c[j * M + i]));
+        std::printf("%3d x %3d, %-32s %6d %11g\n", lado, lado, nombre, infinitos, __half2float(c[0]));
     };
-    multiplicar("tal cual");
+    std::printf("%-43s %6s %11s\n", "", "inf", "el primero");
+    multiplicar("tal cual", 128);
+    multiplicar("tal cual", M);
     // region: modo
     cublasSetMathMode(
         cublas, static_cast<cublasMath_t>(CUBLAS_DEFAULT_MATH | CUBLAS_MATH_DISALLOW_REDUCED_PRECISION_REDUCTION));
     // endregion
-    multiplicar("sin juntar las partes en FP16");
+    multiplicar("sin juntar las partes en FP16", M);
 }

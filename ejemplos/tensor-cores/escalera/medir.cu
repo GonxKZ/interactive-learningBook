@@ -83,5 +83,5 @@ int main() {
     std::printf("%-30s %6s %10s %10s\n", "", "ms", "TFLOP/s", "error");
     for (const Version &v : versiones)
         std::printf("%-30s %6.1f %10.1f %10.1e\n", v.nombre, v.ms, 2e-9 * N * N * N / v.ms, v.error / std::sqrt(tipico));
-    std::printf("%s\n", cudaGetErrorString(cudaGetLastError()));
+    if (cudaGetLastError() != cudaSuccess) return 1;
 }

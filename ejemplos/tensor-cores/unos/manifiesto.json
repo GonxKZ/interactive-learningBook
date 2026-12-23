@@ -28,7 +28,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^doses al final .* = 16400$"
+          "patron": "^ocho unos .* 16400 \\+ +8 = 16416$"
         }
       },
       "limites": {

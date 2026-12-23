@@ -28,7 +28,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^sin juntar las partes en FP16 +el primero vale +0"
+          "patron": "^256 x 256, sin juntar las partes en FP16 +0 +0$"
         }
       },
       "limites": {

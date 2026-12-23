@@ -1,6 +1,6 @@
 {
   "id": "tensor-cores/caudal",
-  "huella": "e96f7d00feabe8143d0a75a71ff3ac424d1a8141386f6f1ea5f6d7c33f8caa88",
+  "huella": "b8839aca575f4d9c1b7a66d3dc95103448ce71cd3334916309dbdfcfcdb3f06c",
   "huellas": {
     "manifiesto": "c398dba07bcea3e8cae0ebea9417661c783d5006e7615d9d567ede5684c7e5c1",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "caudal.cu",
-        "huella": "24c59c3947cd2d90242d71a86f7fd290e9d9b32805541dde96ad847ecf04999f"
+        "huella": "4e75e395cdecad4b7838f76c917428868e69e50c1592e1773e7cefb7035bdcd9"
       },
       {
         "nombre": "latencia.cu",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:18:46.483Z",
+  "ejecutado": "2026-12-23T07:08:23.674Z",
   "herramientas": {
     "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -28,10 +28,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 56.67
+    "carga": 41.88
   },
   "pasos": [
     {
@@ -47,7 +47,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caudal.cu -o caudal && ./caudal",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                         billones/s veces FFMA\nFFMA de FP32                   20.7        1.0\nTF32, suma en FP32             22.9        1.1\nBF16, suma en FP32             46.1        2.2\nFP16, suma en FP32             46.0        2.2\nFP16, suma en FP16             91.7        4.4\nFP8, suma en FP32              91.5        4.4\nFP8, suma en FP16             182.8        8.8\nINT8, suma en INT32           182.6        8.8\nno error\n",
+      "salida": "                         billones/s veces FFMA\nFFMA de FP32                   20.6        1.0\nTF32, suma en FP32             23.0        1.1\nBF16, suma en FP32             45.9        2.2\nFP16, suma en FP32             45.6        2.2\nFP16, suma en FP16             91.3        4.4\nFP8, suma en FP32              92.1        4.5\nFP8, suma en FP16             180.6        8.8\nINT8, suma en INT32           181.0        8.8\n",
       "errores": ""
     },
     {

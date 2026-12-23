@@ -34,7 +34,8 @@ const lamina: Lamina = {
       queEs: 'Los 32 hilos que ejecutan la instrucción. Tienen que llegar todos.',
       porQue:
         'Ninguno tiene una fila entera de A ni una columna entera de B. Las tres matrices solo están completas entre todos.',
-      sinElla: 'Con 31 hilos la instrucción no empieza. Faltan números en las tres matrices.',
+      sinElla:
+        'Faltarían números en las tres matrices. El manual deja sin definir lo que pasa si alguno ha terminado ya.',
       cifras: [
         {
           nombre: 'Hilos',

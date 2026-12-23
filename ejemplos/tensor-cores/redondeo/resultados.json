@@ -1,16 +1,24 @@
 {
   "id": "tensor-cores/redondeo",
-  "huella": "32f17864cb7cadcbb84c6c55d868b8369c076626a13c1e7188962ecac75f7424",
+  "huella": "2ba20acc9b261461507cd5958065f6028aadda5df992a60dacfc3aefe1e00837",
   "huellas": {
-    "manifiesto": "f58e1c4d5358bb4920d14a366147f5d64b8e425a6c888efd9cfda86b187af4a2",
+    "manifiesto": "a0314b6272470a174171d39f8f3697274cfb7de93f9a93319b4bf8f5965f0a64",
     "archivos": [
       {
+        "nombre": "una-mma.cuh",
+        "huella": "5750ed9af8820ad44f9eabfc2e7a83b488966cefc2faa14f05d68d3eb8a3c8cd"
+      },
+      {
         "nombre": "redondeo.cu",
-        "huella": "034e6a1ef6c4dd8e20514fa8f146393d282482068c8154ff29e4002c3d209b7a"
+        "huella": "a3b08ed12aa5d0490c3992b3052426481171c919594c884bef8df7ed55d0b8f5"
+      },
+      {
+        "nombre": "regla.cu",
+        "huella": "859ace5c50fe01796b8fd4a99064e89124a0b65408fe55ed788126136765428f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:47:27.044Z",
+  "ejecutado": "2026-12-23T07:03:47.913Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
@@ -23,7 +31,15 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 redondeo.cu -o redondeo && ./redondeo",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "       x     8388608 + x, FMA          Tensor Core\n    0.25              8388608              8388608\n    0.75              8388609              8388608\n    0.99              8388609              8388608\n    1.00              8388609              8388609\n    1.75              8388610              8388609\n    2.00              8388610              8388610\n    2.99              8388611              8388610\n",
+      "salida": "a 8388608 se le suman        exacto      con FMA  Tensor Core\nun producto de 0,99            0.99            1            0\ndos de 0,5                     1.00            0            1\ncuatro de 0,25                 1.00            0            0\ndieciseis de 0,5               8.00            0            8\ndieciseis de 0,96             15.36           16            8\n",
+      "errores": ""
+    },
+    {
+      "id": "regla",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 regla.cu -o regla && ./regla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                         aciertos de 4000, cortando\n                                          cada producto   solo la suma\npositivos, sobre una suma grande                   4000              0\nde los dos signos, sobre una grande                4000           1190\nla suma, del tamaño de los productos              4000           2967\nproductos de tamaños muy distintos                4000           1868\n",
       "errores": ""
     }
   ]

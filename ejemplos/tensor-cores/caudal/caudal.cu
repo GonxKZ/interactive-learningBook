@@ -82,5 +82,5 @@ int main() {
     }
     std::printf("%-22s %12s %10s\n", "", "billones/s", "veces FFMA");
     for (const Medida &x : m) std::printf("%-22s %12.1f %10.1f\n", x.nombre, x.mejor, x.mejor / m[0].mejor);
-    std::printf("%s\n", cudaGetErrorString(cudaGetLastError()));
+    if (cudaGetLastError() != cudaSuccess) return 1;
 }

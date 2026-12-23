@@ -1,0 +1,66 @@
+{
+  "id": "corutinas-en-cpp/cadena",
+  "huella": "8d16044c78a230ee41d29989849a2119bf16e560f092107a7a7bfe553e33e414",
+  "huellas": {
+    "manifiesto": "5a4401c4e1f1b8581e54840957ea002080af34433155978d13edc48b6dc6f893",
+    "archivos": [
+      {
+        "nombre": "tarea.hpp",
+        "huella": "c9cfc611412fd4782d10dd883cdae8ef0f7f6e3117251d1c2379aa2096cc0cfc"
+      },
+      {
+        "nombre": "cadena.cpp",
+        "huella": "f26d27f62b2f95a50581672ee02fab1a03cee2b5b66c73ce218d286bf567f434"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:19:05.621Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mil",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -DCON_RESUME cadena.cpp -o cadena && ./cadena 1000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000\n",
+      "errores": ""
+    },
+    {
+      "id": "millon",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -DCON_RESUME cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "simetrica",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000\n",
+      "errores": ""
+    }
+  ]
+}

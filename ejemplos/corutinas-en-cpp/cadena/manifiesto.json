@@ -1,0 +1,62 @@
+{
+  "id": "corutinas-en-cpp/cadena",
+  "titulo": "Un millón de esperas seguidas",
+  "archivos": [
+    "tarea.hpp",
+    "cadena.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mil",
+      "titulo": "Con resume, mil",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -DCON_RESUME cadena.cpp -o cadena && ./cadena 1000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000"
+        }
+      }
+    },
+    {
+      "id": "millon",
+      "titulo": "Con resume, un millón",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -DCON_RESUME cadena.cpp -o cadena && ./cadena 1000000",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "simetrica",
+      "titulo": "Devolviendo el mango, un millón",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadena.cpp -o cadena && ./cadena 1000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Lo mismo, con GCC sin optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "titulo": "Lo mismo, con Clang sin optimizar",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O0 cadena.cpp -o cadena && ./cadena 1000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

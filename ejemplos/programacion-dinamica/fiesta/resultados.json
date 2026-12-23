@@ -1,0 +1,29 @@
+{
+  "id": "programacion-dinamica/fiesta",
+  "huella": "c9d91eb4eb95670365379a11ec4e015364f099a1e4e137cc73ccaaefed49b9db",
+  "huellas": {
+    "manifiesto": "0c4cab81c56961912a6185438ddc18ebc264f1d481d826712c38f9cd79b90377",
+    "archivos": [
+      {
+        "nombre": "fiesta.py",
+        "huella": "47cbb285d169d67b008f760b214cfe436f23546cc521ef68d570921ac20c5794"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:08:13.956Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "fiesta",
+      "orden": "python3 fiesta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si va Alba, 7: Alba, Elena, Hugo, Inés, Jaime, Karen, Luis\nsi no va, 8: Bruno, Carla, Diego, Hugo, Inés, Jaime, Karen, Luis\nprobando todos los grupos sale 8\n",
+      "errores": ""
+    }
+  ]
+}

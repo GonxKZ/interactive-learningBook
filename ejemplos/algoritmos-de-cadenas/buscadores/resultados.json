@@ -1,0 +1,104 @@
+{
+  "id": "algoritmos-de-cadenas/buscadores",
+  "huella": "b3548cde3e54e1992d2abb9158b0b1323b7efa5b1f4cb9ac186a87639de424ac",
+  "huellas": {
+    "manifiesto": "d716aa495e7ff8fa88b9b54df4e9aa9228d8955881727fbec11bf4148f8e999e",
+    "archivos": [
+      {
+        "nombre": "buscar.hpp",
+        "huella": "1812f4600f468e1da48cf209a48941edb9b07c6986ab0d066d353cdb87836a71"
+      },
+      {
+        "nombre": "tabla.cpp",
+        "huella": "b7f5266b9070c26053c7b496043f64930854430470c26a81a349d537f268a6ab"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "67c18f84698a16fc21f89b7180a9f7bf1be6e9d42e854f8395349cbb78153277"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "c430a777912d14426b657162faa7a35359828f09916a5b5198cb923ca494520a"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "27c23435f74b670ea8e7b77f06ee90b0fb1f3d3fbb417179405fcdb945161484"
+      },
+      {
+        "nombre": "textos.hpp",
+        "huella": "35572a5c0423e6394aee79f79993fa67e285ef819e72d9e8a02e92bdb3eeef1a"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "4a477b4b7c8e05644ec265395426a7e26faeb32cb8962380714d0ffb8a7fb02a"
+      },
+      {
+        "nombre": "libro.txt",
+        "huella": "240874cb558fd5307f79596fbc7dc12dd77e92ca75ed34a8edb4f308d9e9b478"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:00:04.331Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.26
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " j  casan ya    empieza y acaba por  fallo\n 0                                      -1\n 1  a                                    0\n 2  ab                                   0\n 3  aba         a                        1\n 4  abac                                 0\n 5  abaca       a                        1\n 6  abacab      ab                       2\n 7  abacaba     aba                      3\n 8  abacabab    ab                       2\n\ncon una letra se pasa a\ncasan ya   a   b   c\n       0   1   0   0\n       1   1   2   0\n       2   3   0   0\n       3   1   2   4\n       4   5   0   0\n       5   1   6   0\n       6   7   0   0\n       7   1   8   4\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200000 búsquedas al azar, 113411 con el patrón dentro\nrespuestas distintas de las de find: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 contar.cpp -o contar && ./contar dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            ingenua       KMP          \n26 letras al azar              1.04      1.04\neste libro                     1.06      1.04\n4 letras al azar               1.33      1.25\naaaa, y buscar a...ab         16.00      2.00\naaaa, y buscar ba...a          1.00      1.00\naaaa, y buscar a..b..a         9.00      2.00\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                            ingenua       KMP  Horspool\n26 letras al azar              1.04      1.04      0.17\neste libro                     1.06      1.04      0.20\n4 letras al azar               1.33      1.25      0.51\naaaa, y buscar a...ab         16.00      2.00      2.00\naaaa, y buscar ba...a          1.00      1.00     17.00\naaaa, y buscar a..b..a         9.00      2.00      9.00\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 medir.cpp -o medir && ./medir dos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por letra  el libro\ningenua               3.13\nKMP                   6.10\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 medir.cpp -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por letra 26 letras  el libro  4 letras    a...ab    ba...a   a..b..a\ningenua               2.73      2.65      5.83     20.94      2.73     13.08\nKMP                   4.66      5.58      8.59      4.84      3.92      5.31\nKMP con bucle         2.16      1.97      6.84      4.17      1.97      5.18\nRabin-Karp            5.69      7.26      9.74      8.83      9.35      9.69\nHorspool              0.71      0.72      3.03      6.82     17.88      8.64\nfind                  0.51      0.47      2.71     13.76      0.02     10.25\nmemmem                0.13      0.21      0.84      8.94      9.71      6.93\nfiltro                0.10      0.13      0.55      0.11      0.09      7.40\nfiltro y KMP          0.14      0.15      0.70      0.13      0.14      4.50\n",
+      "errores": ""
+    }
+  ]
+}

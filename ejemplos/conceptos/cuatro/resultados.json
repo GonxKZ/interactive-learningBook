@@ -1,0 +1,74 @@
+{
+  "id": "conceptos/cuatro",
+  "huella": "7a4f72bf1e17878699e36a0585941888a4d0437b0d373e0400e5f3285c99fb60",
+  "huellas": {
+    "manifiesto": "ec804c77eac6f82eb081c0c3f6bd1b7751c44f9d2f5feaac73c6b0aed00347ee",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "fe2d1246321fdd4d946d27afd7c2cd31b18515edbca831924e34537af6092b43"
+      },
+      {
+        "nombre": "casillas.cpp",
+        "huella": "0f81976300b738b664ed35e699d865f7f246a231debb61cef6bfcd34e3323ff4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:59:23.675Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector<int>              true\narray<int, 3>            true\nlist<int>                false\nint[3]                   false\nvector<unique_ptr<int>>  false\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector<int>              true\narray<int, 3>            true\nlist<int>                false\nint[3]                   false\nvector<unique_ptr<int>>  false\n",
+      "errores": ""
+    },
+    {
+      "id": "casillas",
+      "orden": "g++ -std=c++23 -Wall -Wextra casillas.cpp -o casillas && ./casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false true\n",
+      "errores": ""
+    },
+    {
+      "id": "casillas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra casillas.cpp -o casillas && ./casillas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false true\n",
+      "errores": ""
+    },
+    {
+      "id": "exigir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DEXIGIR casillas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "casillas.cpp: In function ‘int main()’:\ncasillas.cpp:19:19: error: static assertion failed\n   19 |     static_assert(DeEnteros<Lista>);\n      |                   ^~~~~~~~~~~~~~~~\ncasillas.cpp:19:19: note: constraints not satisfied\ncasillas.cpp:6:9:   required by the constraints of ‘template<class L> concept DeEnteros’\ncasillas.cpp:6:21:   in requirements with ‘L l’ [with L = std::vector<int, std::allocator<int> >]\ncasillas.cpp:7:7: note: ‘l[0]’ does not satisfy return-type-requirement\n    7 |     { l[0] } -> std::same_as<int>;\n      |     ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~\ncc1plus: note: set ‘-fconcepts-diagnostics-depth=’ to at least 2 for more detail\n"
+    },
+    {
+      "id": "exigir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DEXIGIR casillas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "casillas.cpp:19:19: error: static assertion failed\n   19 |     static_assert(DeEnteros<Lista>);\n      |                   ^~~~~~~~~~~~~~~~\ncasillas.cpp:19:19: note: because 'Lista' (aka 'vector<int>') does not satisfy 'DeEnteros'\ncasillas.cpp:7:17: note: because type constraint 'std::same_as<int &, int>' was not satisfied:\n    7 |     { l[0] } -> std::same_as<int>;\n      |                 ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:65:9: note: because '__detail::__same_as<int &, int>' evaluated to false\n   65 |       = __detail::__same_as<_Tp, _Up> && __detail::__same_as<_Up, _Tp>;\n      |         ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/concepts:59:27: note: because 'std::is_same_v<int &, int>' evaluated to false\n   59 |       concept __same_as = std::is_same_v<_Tp, _Up>;\n      |                           ^\n1 error generated.\n"
+    }
+  ]
+}

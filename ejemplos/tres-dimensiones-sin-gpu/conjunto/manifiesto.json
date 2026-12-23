@@ -1,0 +1,21 @@
+{
+  "id": "tres-dimensiones-sin-gpu/conjunto",
+  "titulo": "Lo que se puede ver desde cada una de mil habitaciones",
+  "archivos": [
+    "conjunto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los bytes y un trozo del nivel",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror conjunto.cpp -o conjunto && ./conjunto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "131072 bytes, y comprimidos, 18741"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,49 @@
+{
+  "id": "rx-microbloque-en-registros",
+  "titulo": "El resultado en la memoria y el resultado en los registros",
+  "archivo": "micronucleo.c",
+  "capas": [
+    {
+      "id": "gcc-o3",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O3 -march=x86-64-v3 -ffp-contract=off -fno-stack-protector"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "c[j] += a * b[j];",
+      "texto": "Por cada número de `b` hay que traer uno de `c` y volver a guardarlo."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "r[i][0] += a[i] * b0;",
+      "texto": "`r` es un trozo de `c` de cuatro filas por ocho columnas. Se trae una vez antes del bucle y se guarda una vez después."
+    },
+    {
+      "capa": "gcc-o3",
+      "de": "c[j] += a * b[j];",
+      "contiene": "vmulpd",
+      "texto": "Cuatro multiplicaciones, y los cuatro números de `b` se leen de la memoria."
+    },
+    {
+      "capa": "gcc-o3",
+      "de": "c[j] += a * b[j];",
+      "contiene": "vaddpd",
+      "texto": "Cuatro sumas. Los números de `c` también se leen de la memoria."
+    },
+    {
+      "capa": "gcc-o3",
+      "de": "c[j] += a * b[j];",
+      "contiene": "vmovup",
+      "texto": "Y aquí vuelven a ella. En la vuelta siguiente de `k` se leerán otra vez."
+    },
+    {
+      "capa": "gcc-o3",
+      "de": "r[i][0] += a[i] * b0;",
+      "contiene": "vaddpd %ymm2, %ymm10, %ymm10",
+      "texto": "La suma va de registro a registro. No toca la memoria."
+    }
+  ]
+}

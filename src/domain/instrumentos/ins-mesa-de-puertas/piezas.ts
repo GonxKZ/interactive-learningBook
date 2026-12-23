@@ -7,17 +7,20 @@
  */
 import type { Cifra } from '../../anatomia/anatomia.ts';
 import {
+  asentar,
   bitDe,
   comoEsta,
   gastaEnReposo,
+  sinTension,
   TENSIONES,
   type Averia,
+  type Bit,
   type Lectura,
 } from '../../circuitos/conduccion.ts';
 import {
   GND,
   VDD,
-  type Cajon,
+  type CajaPuesta,
   type Interruptor,
   type Nodo,
   type PiezaPuesta,
@@ -29,10 +32,23 @@ import { entradasDeFila, filasDe } from '../../circuitos/tabla.ts';
 import { voltios } from '../../circuitos/tension.ts';
 import type { PiezaViva, RelacionViva } from '../../laboratorios/nucleo/motor.ts';
 import { cajonDe, ENTRADAS_CON_TABLA, redDe } from './circuito.ts';
+import {
+  cifraDe,
+  conDe,
+  decirPieza,
+  nivelDeHilo,
+  nombrarHilo,
+  padreDe,
+  tableroEn,
+  terminalesDeCadaHilo,
+  titularHilo,
+} from './nombres.ts';
 import { cifra, decirLectura, enumerar, nombreDeClase } from './textos.ts';
 import type { Estado } from './tipos.ts';
 
 export const TABLA = 'tabla';
+/** Pasos que se esperan antes de dar un circuito por inquieto. */
+export const PACIENCIA = 64;
 
 /** Lo que se mira a menudo de una red, ya buscado. */
 interface Indice {
@@ -41,7 +57,6 @@ interface Indice {
   /** Los hilos de cada nivel: los del tablero, con la clave vacía, y los de dentro de cada caja. */
   readonly hilosEn: ReadonlyMap<string, readonly Nodo[]>;
   readonly nodos: ReadonlySet<Nodo>;
-  readonly terminales: ReadonlyMap<Nodo, number>;
   /** Los interruptores que tienen el mando en cada hilo. */
   readonly mandados: ReadonlyMap<Nodo, readonly Interruptor[]>;
   /** Cuántos interruptores hay dentro de cada caja, contando los de las cajas que lleva dentro. */
@@ -51,19 +66,9 @@ interface Indice {
 
 const indices = new WeakMap<Red, Indice>();
 
-const padreDe = (ruta: string): string | null => {
-  const corte = ruta.lastIndexOf('/');
-  return corte === -1 ? null : ruta.slice(0, corte);
-};
-
-/** El nivel en el que está cableado un hilo: su terminal pertenece a una pieza, y la pieza, a un nivel. */
-const nivelDeHilo = (nodo: Nodo): string => nodo.split('/').slice(0, -2).join('/');
-
 function indiceDe(red: Red): Indice {
   const guardado = indices.get(red);
   if (guardado !== undefined) return guardado;
-  const terminales = new Map<Nodo, number>();
-  for (const nodo of Object.values(red.nodoDe)) terminales.set(nodo, (terminales.get(nodo) ?? 0) + 1);
   const transistores = new Map<string, number>();
   for (const { id } of red.interruptores)
     for (let ruta = padreDe(id); ruta !== null; ruta = padreDe(ruta))
@@ -73,25 +78,12 @@ function indiceDe(red: Red): Indice {
     resistencias: new Map(red.resistencias.map((resistencia) => [resistencia.id, resistencia])),
     hilosEn: Map.groupBy(red.nodos, nivelDeHilo),
     nodos: new Set(red.nodos),
-    terminales,
     mandados: Map.groupBy(red.interruptores, ({ mando }) => mando),
     transistores,
     puertos: new Map(red.cajas.map(({ ruta, puertos }) => [ruta, puertos])),
   };
   indices.set(red, indice);
   return indice;
-}
-
-/** El tablero que hay dentro de una ruta: «» es la mesa, y «m1/nand-3», la tercera NAND de la caja m1. */
-function tableroEn(estado: Estado, ruta: string): Tablero | null {
-  const cajon = cajonDe(estado.cajas);
-  let tablero: Tablero | null = estado.tablero;
-  if (ruta === '') return tablero;
-  for (const id of ruta.split('/')) {
-    const clase: string | undefined = tablero?.piezas.find((pieza) => pieza.id === id)?.clase;
-    tablero = clase === undefined ? null : (cajon[clase]?.tablero ?? null);
-  }
-  return tablero;
 }
 
 const contenidoDe = (estado: Estado, ruta: string): readonly string[] => {
@@ -109,28 +101,26 @@ export const piezas = (estado: Estado): readonly string[] => [
   ...(conTabla(estado) ? [TABLA] : []),
 ];
 
-/** «nand-3 de m1»: primero lo que se señala y luego dónde está. */
-const conSuSitio = (ruta: string): string => {
+/** «p1 de la NAND 3 de `m1`»: primero lo que se señala y luego dónde está. */
+function conSuSitio(estado: Estado, ruta: string): string {
   const padre = padreDe(ruta);
-  return padre === null ? ruta : `${ruta.slice(padre.length + 1)} de ${padre}`;
-};
-
-/** «NAND 1» para `nand-1`, y «NAND m1» para una que se llama de otra manera. */
-function rotuloDeCaja(clase: string, cajon: Cajon, ruta: string): string {
-  const sitio = conSuSitio(ruta);
-  const corto = sitio.startsWith(`${clase}-`) ? sitio.slice(clase.length + 1) : sitio;
-  return `${nombreDeClase(clase, cajon)} ${corto}`;
+  return padre === null ? ruta : `${ruta.slice(padre.length + 1)} ${conDe(decirPieza(estado, padre))}`;
 }
 
-const nombreDeHilo: Readonly<Record<string, string>> = { [VDD]: 'la alimentación', [GND]: 'tierra' };
-export const decirHilo = (nodo: Nodo): string => nombreDeHilo[nodo] ?? `\`${nodo}\``;
+/** «NAND 1» para `nand-1`, y «NAND m1» para una que se llama de otra manera. */
+function rotuloDeCaja(estado: Estado, clase: string, ruta: string): string {
+  const nombre = nombreDeClase(clase, cajonDe(estado.cajas));
+  const cifra = cifraDe(ruta);
+  if (cifra !== undefined) return `${nombre} de la ${cifra} cifra`;
+  const sitio = conSuSitio(estado, ruta);
+  return `${nombre} ${sitio.startsWith(`${clase}-`) ? sitio.slice(clase.length + 1) : sitio}`;
+}
 
-function rotuloDeHilo(red: Red, nodo: Nodo): string {
-  if (nodo === VDD) return 'Alimentación';
-  if (nodo === GND) return 'Tierra';
+function rotuloDeHilo(estado: Estado, red: Red, nodo: Nodo): string {
   if (red.entradas.includes(nodo)) return `Entrada ${nodo}`;
   if (red.salidas.includes(nodo)) return `Salida ${nodo}`;
-  return indiceDe(red).terminales.get(nodo) === 1 ? `Extremo suelto ${nodo}` : `Hilo ${nodo}`;
+  const suelto = terminalesDeCadaHilo(red).get(nodo)?.length === 1;
+  return `${titularHilo(estado, nodo)}${suelto ? ', sin unir a nada' : ''}`;
 }
 
 /** ¿Conduce hasta aquí algún interruptor desde un hilo con tensión, aunque ya no llegue a mover este? */
@@ -172,7 +162,7 @@ function hilo(estado: Estado, red: Red, nodo: Nodo): PiezaViva {
   return {
     id: nodo,
     padre: nivelDeHilo(nodo) || null,
-    nombre: rotuloDeHilo(red, nodo),
+    nombre: rotuloDeHilo(estado, red, nodo),
     valor: decirLectura(lectura),
     explicacion: explicarHilo(estado, nodo, lectura),
     partes: [],
@@ -221,13 +211,19 @@ function interruptor(estado: Estado, pieza: Interruptor): PiezaViva {
   return {
     id,
     padre: padreDe(id),
-    nombre: `${nombreDeClase(clase, {})} ${conSuSitio(id)}`,
+    nombre: `${nombreDeClase(clase, {})} ${conSuSitio(estado, id)}`,
     valor,
     explicacion,
     partes: [],
     relaciones:
       como === 'conduce' && desde !== hacia
-        ? [{ tipo: 'alimenta', hacia, explicacion: `Mientras conduce, lo une con ${decirHilo(desde)}.` }]
+        ? [
+            {
+              tipo: 'alimenta',
+              hacia,
+              explicacion: `Mientras conduce, lo une con ${nombrarHilo(estado, desde)}.`,
+            },
+          ]
         : [],
   };
 }
@@ -238,13 +234,53 @@ function resistencia({ id, arriba, abajo }: Resistencia, estado: Estado): PiezaV
   return {
     id,
     padre: padreDe(id),
-    nombre: `Resistencia ${conSuSitio(id)}`,
+    nombre: `Resistencia ${conSuSitio(estado, id)}`,
     valor: pasa ? 'pasa corriente' : 'no pasa corriente',
     explicacion:
       'Une sus dos extremos con poca fuerza: cualquier interruptor que conduzca le gana. Mientras haya un 1 en un lado y un 0 en el otro, la atraviesa corriente y se calienta.',
     partes: [],
     relaciones: [],
   };
+}
+
+/** Lo que da cada caja con unas entradas, ya calculado. */
+const respuestas = new WeakMap<Tablero, Map<string, readonly (Bit | null)[]>>();
+
+/** Lo que saldrá de una caja con lo que tiene ahora en las entradas, si se la deja asentarse. */
+function loQueDara(estado: Estado, ruta: string, dentro: Tablero, puertos: CajaPuesta['puertos']) {
+  const entradas = Object.fromEntries(
+    dentro.entradas.flatMap((entrada) => {
+      const mv = estado.lecturas[puertos[entrada] ?? '']?.mv ?? null;
+      return mv === null ? [] : [[entrada, mv] as const];
+    }),
+  );
+  const averias = Object.fromEntries(
+    Object.entries(estado.averias)
+      .filter(([pieza]) => pieza.startsWith(`${ruta}/`))
+      .map(([pieza, averia]) => [pieza.slice(ruta.length + 1), averia]),
+  );
+  const clave = JSON.stringify([entradas, averias]);
+  const suyas = respuestas.get(dentro) ?? new Map<string, readonly (Bit | null)[]>();
+  respuestas.set(dentro, suyas);
+  const guardada = suyas.get(clave);
+  if (guardada !== undefined) return guardada;
+  const red = redDe({ tablero: dentro, cajas: estado.cajas });
+  const { lecturas } = asentar(red, entradas, sinTension(red, entradas), PACIENCIA, averias);
+  const dara = dentro.salidas.map((salida) => bitDe(lecturas[red.nodoDe[salida] ?? salida]));
+  suyas.set(clave, dara);
+  return dara;
+}
+
+/** Las salidas de una caja que todavía no son las que tocan: aún no les ha dado tiempo a cambiar. */
+export function salidasPorLlegar(estado: Estado, ruta: string): readonly string[] {
+  const dentro = tableroEn(estado, ruta);
+  const puertos = indiceDe(redDe(estado)).puertos.get(ruta);
+  if (dentro === null || puertos === undefined) return [];
+  const dara = loQueDara(estado, ruta, dentro, puertos);
+  return dentro.salidas.filter((salida, lugar) => {
+    const toca = dara[lugar] ?? null;
+    return toca !== null && toca !== bitDe(estado.lecturas[puertos[salida] ?? '']);
+  });
 }
 
 function caja(estado: Estado, red: Red, ruta: string, { clase }: PiezaPuesta): PiezaViva {
@@ -263,8 +299,8 @@ function caja(estado: Estado, red: Red, ruta: string, { clase }: PiezaPuesta): P
   return {
     id: ruta,
     padre: padreDe(ruta),
-    nombre: rotuloDeCaja(clase, cajon, ruta),
-    valor: `${decir(entradas)} → ${decir(salidas)}`,
+    nombre: rotuloDeCaja(estado, clase, ruta),
+    valor: `${decir(entradas)} → ${salidasPorLlegar(estado, ruta).length > 0 ? 'todavía ' : ''}${decir(salidas)}`,
     explicacion: `Una caja con ${transistores} transistores dentro. Por fuera solo se ven sus entradas y ${salidas.length === 1 ? 'su salida' : 'sus salidas'}.`,
     cifras,
     partes: contenidoDe(estado, ruta),

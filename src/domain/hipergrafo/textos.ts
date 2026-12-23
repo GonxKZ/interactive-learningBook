@@ -59,7 +59,7 @@ export function componer(arco: string, limite: string, mecanismo: string): strin
 }
 
 /** Lo que se lee de dos hitos que solo van seguidos en la lista de su tema. */
-const vecinos = (arco: string): string => `Van seguidos en la lista «${arco}».`;
+export const vecinos = (arco: string): string => `Van seguidos en la lista «${arco}».`;
 
 interface Texto {
   readonly original: string;

@@ -1,0 +1,33 @@
+{
+  "id": "nombres-en-python/alias",
+  "titulo": "Dos nombres para el mismo objeto",
+  "archivos": [
+    "antes.py",
+    "elegida.py"
+  ],
+  "pasos": [
+    {
+      "id": "antes",
+      "titulo": "Guardar cómo estaba",
+      "orden": "python3 antes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iguales: True"
+        }
+      }
+    },
+    {
+      "id": "elegida",
+      "titulo": "Quedarse con una partícula",
+      "orden": "python3 elegida.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[3, 0, 0]\nla misma: True"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

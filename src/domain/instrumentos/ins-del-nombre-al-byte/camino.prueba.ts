@@ -80,12 +80,22 @@ describe('los enlaces', () => {
     expect(estado.lecturas).toBe(6);
     expect(sucesos).toContainEqual({
       tipo: 'sigue-enlace',
+      escalon: 1,
+      cambian: [2, 3, 4],
       inodo: 15,
       ruta: 'apuntes/nota.txt',
       bloque: 4,
       delDisco: false,
     });
     expect(estado.desenlace).toMatchObject({ clase: 'encontrado', bloque: 12 });
+  });
+
+  test('donde ya ponía ese nombre no cambia nada', () => {
+    const { sucesos } = recorrer('con-enlaces', '/hoy/apuntes/apuntes');
+    expect(sucesos.find(({ tipo }) => tipo === 'sigue-enlace')).toMatchObject({
+      escalon: 1,
+      cambian: [2, 4, 5, 6],
+    });
   });
 
   test('lo que venía detrás del enlace se busca después', () => {
@@ -158,6 +168,14 @@ describe('leer sin saber por qué', () => {
     expect(otra.sucesos).toEqual([{ tipo: 'ya-en-memoria', bloque: 40 }]);
   });
 
+  test('volver a abrir uno que está en la memoria no cuesta nada ni cambia lo que se busca', () => {
+    const { estado } = reducir(reducir(inicio, leer(40)).estado, leer(41));
+    const { estado: otra, sucesos } = reducir(estado, leer(40));
+    expect(sucesos).toEqual([{ tipo: 'ya-en-memoria', bloque: 40 }]);
+    expect(otra).toEqual({ ...estado, abierto: 40 });
+    expect(estado.abierto).toBe(41);
+  });
+
   test.each([-1, 64, 1.5, Number.NaN])('el bloque %s no existe', (bloque) => {
     const { estado, sucesos } = reducir(inicio, leer(bloque));
     expect(estado).toBe(inicio);
@@ -171,6 +189,8 @@ describe('leer sin saber por qué', () => {
     const { sucesos, estado: igual } = reducir(estado, leer(3));
     expect(igual).toBe(estado);
     expect(sucesos).toEqual([{ tipo: 'terminado' }]);
+    // Lo que ya está en la memoria se puede seguir abriendo.
+    expect(reducir(estado, leer(0)).estado).toEqual({ ...estado, abierto: 0 });
   });
 });
 
@@ -179,22 +199,33 @@ test('cada paso cuenta lo que ha averiguado', () => {
   expect(sucesos).toEqual([
     { tipo: 'monta', bloque: 0, delDisco: true, bytesPorBloque: 4096, bytesPorInodo: 256 },
     { tipo: 'situa-tabla', bloque: 1, delDisco: true, tabla: 4 },
-    { tipo: 'abre-inodo', bloque: 4, delDisco: true, inodo: 2, nombre: '/', clase: 'directorio', primero: 6 },
-    { tipo: 'encuentra', bloque: 6, delDisco: true, nombre: 'apuntes', inodo: 12 },
+    {
+      tipo: 'abre-inodo',
+      escalon: 0,
+      bloque: 4,
+      delDisco: true,
+      inodo: 2,
+      nombre: '/',
+      clase: 'directorio',
+      primero: 6,
+    },
+    { tipo: 'encuentra', escalon: 1, bloque: 6, delDisco: true, nombre: 'apuntes', inodo: 12 },
     {
       tipo: 'abre-inodo',
       bloque: 4,
       delDisco: false,
+      escalon: 1,
       inodo: 12,
       nombre: 'apuntes',
       clase: 'directorio',
       primero: 11,
     },
-    { tipo: 'encuentra', bloque: 11, delDisco: true, nombre: 'nota.txt', inodo: 13 },
+    { tipo: 'encuentra', escalon: 2, bloque: 11, delDisco: true, nombre: 'nota.txt', inodo: 13 },
     {
       tipo: 'abre-inodo',
       bloque: 4,
       delDisco: false,
+      escalon: 2,
       inodo: 13,
       nombre: 'nota.txt',
       clase: 'archivo',

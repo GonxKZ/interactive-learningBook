@@ -6,7 +6,7 @@ Propuesta escrita para una lámina desplegable del libro. Un cauce no se puede t
 
 El cuadro de instrucciones por ciclos y el cauce son el mismo dibujo. La columna del ciclo actual es la máquina, grande y con todo su detalle. A su izquierda, los ciclos que ya pasaron, encogidos a una celda por instrucción y etapa. Con cada golpe de reloj la columna se comprime hasta quedar en una celda impresa y la máquina avanza un sitio a la derecha. Quien ha mirado diez ciclos ha visto dibujarse el cuadro de los libros y sabe de qué está hecho.
 
-Las cinco etapas se apilan de arriba abajo en el orden WB, MEM, EX, ID, IF: la instrucción más vieja arriba y la más joven abajo, como en las filas del cuadro. Cada instrucción entra en la máquina por la altura de su propia fila.
+Las cinco etapas se apilan de arriba abajo en el orden WB, MEM, EX, ID, IF: la instrucción más vieja arriba y la más joven abajo, como en las filas del cuadro. Una fila del cuadro mide 28 px y una etapa, 92, así que cada fila se une a su etapa con una cinta de papel que se ensancha. Las cintas no se cruzan nunca, porque el orden es el mismo a los dos lados. Donde hay un hueco, se separan.
 
 Un hueco es un hueco. Cuando una instrucción repite ID, las que van por delante suben y ella se queda: entre las dos se abre una franja vacía del alto de una etapa. Esa franja sube con las demás hasta salir por WB, y en el cuadro queda como una diagonal blanca. El riesgo de datos se ve antes de leer su nombre, porque separa el papel.
 
@@ -44,11 +44,11 @@ Un salto que se toma tira lo que hay detrás: las palabras de IF e ID se quedan 
 
 ## Medidas
 
-**1.440 px**, el libro abierto. El texto y el programa van en la página izquierda, y la lámina se despliega desde la derecha hasta 1.280 × 720. Programa al margen, 216 px. Cuadro: hasta 14 ciclos de 36 px, filas de 28 px. Máquina: 440 px de ancho, cinco etapas de 92 px y compuertas de 12. Banco y memoria debajo, dos filas de casillas de 88 × 32 px. En una comparación A/B, dos bloques de 628 px con cuadros de 6 ciclos y las máquinas de 340 px, alineados por ciclo.
+**1.440 px**, el libro abierto. El texto y el programa van en la página izquierda, y la lámina se despliega desde la derecha hasta 1.280 × 720. Programa al margen, 216 px. Cuadro: hasta 14 ciclos de 36 px, filas de 28 px. Cintas: 60 px. Máquina: 440 px de ancho, cinco etapas de 92 px y compuertas de 12. Banco y memoria debajo, dos filas de casillas de 88 × 32 px. En una comparación A/B, dos bloques de 628 px con cuadros de 6 ciclos y las máquinas de 340 px, alineados por ciclo.
 
 **768 px.** Una página cada vez, y la lámina ocupa la suya. El programa pasa encima, plegado a la instrucción que entra. Cuadro de 8 ciclos.
 
-**320 px** (296 útiles). Máquina de 236 px y cuadro de dos ciclos, de 28 px, a su izquierda: basta para ver la diagonal. Etapas de 84 px con una sola línea de números; los 32 bits se agrupan en hexadecimal y se abren al tocar la etapa. Banco en dos columnas de 144 px con los registros que usa el programa. El cuadro entero está en la página siguiente, girado: los ciclos bajan y las instrucciones van en columnas de 32 px. La comparación se reparte en dos páginas, y al pasar de una a otra se conserva el ciclo.
+**320 px** (296 útiles). Máquina de 220 px, cintas de 20 y un cuadro de dos ciclos, de 28 px, a su izquierda. Con las cintas, basta para ver el hueco. Etapas de 84 px con una sola línea de números; los 32 bits se agrupan en hexadecimal y se abren al tocar la etapa. Banco en dos columnas de 144 px con los registros que usa el programa. El cuadro entero está en la página siguiente, girado: los ciclos bajan y las instrucciones van en columnas de 32 px. La comparación se reparte en dos páginas, y al pasar de una a otra se conserva el ciclo.
 
 ## Sin color, sin pantalla y sin JavaScript
 

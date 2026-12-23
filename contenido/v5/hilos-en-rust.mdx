@@ -1,0 +1,461 @@
+Cuatro hilos comparten un número y cada uno le suma un millón de unos. En Java se escribe así, y se intenta tres veces:
+
+<Codigo ejemplo="hilos-en-rust/tres" archivo="Contador.java" />
+
+<Salida ejemplo="hilos-en-rust/tres" paso="java" />
+
+Falta cerca de la mitad, y cada vez sale un número distinto. `total++` son tres pasos, leer, sumar y guardar, y como entre el primero y el último se puede meter otro hilo que ha leído lo mismo, los dos guardan el mismo número y una de las sumas se pierde.
+
+Lo he ejecutado con `-Xint`, que apaga el compilador de la máquina virtual. Con él encendido se pierden menos, y algunas veces ninguna, que para encontrar el fallo es peor.
+
+## El mismo programa tres veces
+
+<Desarrolla tema="una-carrera-en-tres-lenguajes" />
+
+En C++ es casi igual. Los `std::jthread` del vector se esperan solos al cerrar el bloque:
+
+<Codigo ejemplo="hilos-en-rust/tres" archivo="contador.cpp" />
+
+Compilado sin optimizar, también pierde:
+
+<Salida ejemplo="hilos-en-rust/tres" paso="cpp" />
+
+<Predice id="optimizado" pregunta="¿Y si se compila con -O2?">
+  <Opcion>Pierde menos, porque va más rápido</Opcion>
+  <Opcion>Pierde más</Opcion>
+  <Opcion correcta>Da 4000000 las tres veces</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="hilos-en-rust/tres" paso="cpp-o2" />
+
+  Esto es todo lo que queda del bucle:
+
+  <Salida ejemplo="hilos-en-rust/tres" paso="cpp-ensamblador" />
+
+  </Respuesta>
+</Predice>
+
+Cada hilo suma el millón de una vez, y para que se pierda algo tendrían que coincidir en un instante. El fallo sigue ahí. Es una <T id="carrera-de-datos" adelanto="dos hilos que usan a la vez la misma variable, y al menos uno la cambia">carrera de datos</T>, y en C++ un programa con una carrera es <T id="comportamiento-indefinido">comportamiento indefinido</T>. El compilador podía sumar así porque da por hecho que nadie más toca `total`. ThreadSanitizer, que vigila los accesos mientras el programa se ejecuta, sí la encuentra:
+
+<Salida ejemplo="hilos-en-rust/tres" paso="cpp-detector" />
+
+Ahora en Rust. Los hilos creados con `ambito.spawn` pueden usar las variables de fuera, y de por qué se habla más adelante:
+
+<Codigo ejemplo="hilos-en-rust/tres" archivo="contador.rs" />
+
+<Salida ejemplo="hilos-en-rust/tres" paso="rust" />
+
+No hay programa que ejecutar. Y el error no habla de hilos. Dice que `total` ya está prestada para cambiarla y se quiere prestar otra vez, que es lo mismo que diría de dos `&mut` en un programa corriente. Una carrera necesita dos que lleguen al mismo sitio y uno que cambie, y eso es justo lo que la regla de los préstamos no deja.
+
+El instrumento enseña lo que pasó de verdad en los tres lenguajes, y qué dijo cada compilador.
+
+<Instrumento id="ins-una-carrera-en-tres-lenguajes" escena="tres-contadores" />
+
+### Cruzar los hilos a mano
+
+<Desarrolla tema="escena-de-hilos" />
+
+En el laboratorio, el reloj eres tú. Son dos hilos de C++ que suman uno cada uno, y en cada momento decides cuál avanza. Prueba primero a que los dos lean antes de que ninguno guarde, que es el cruce que pierde una suma, y después a que uno acabe del todo antes de que empiece el otro.
+
+<Laboratorio id="lab09" escena="intercalar/sumar-sin-atomicos" />
+
+Si se cuentan los cruces en un papel, el total es 1 o 2. La mesa no enseña ninguno de los dos cuando hay carrera, porque la norma de C++ no dice que tenga que salir uno de ellos, y ya has visto que el compilador cambia tres pasos por uno cuando le conviene. En la otra historia hay un `mutex`, y se cruce como se cruce, el final es siempre el mismo.
+
+## Hasta dónde puede fallar en Java
+
+<Desarrolla tema="modelo-de-memoria-de-java" />
+
+Los totales de Java están mal, pero son números que alguien ha calculado. El total no puede pasar de cuatro millones ni salir negativo, y ninguna otra variable se estropea. Eso no es suerte. Está escrito.
+
+Las primeras reglas de Java sobre los hilos tenían problemas serios. En 2005, Jeremy Manson, William Pugh y Sarita Adve publicaron las que las sustituyeron <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="§1.1 y §1.2" />. La primera mitad se parece a la que después tomaría C++. Si un programa no tiene carreras, se comporta como si las instrucciones de todos los hilos se fueran ejecutando de una en una, en un orden que respeta el de cada hilo. Es la <T id="consistencia-secuencial">consistencia secuencial</T>.
+
+La otra mitad es la que costó. Qué pasa si hay carreras. Una salida era decir que cualquier cosa, y los autores la descartan porque no casa con la seguridad que Java promete. Los programas tienen fallos, y quien ataca los aprovecha, así que también los que están mal hechos tienen que significar algo <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="§2.2" />. Este es el ejemplo del artículo, con `x` e `y` a cero al empezar:
+
+| Hilo 1 | Hilo 2 |
+|---|---|
+| `r1 = x;` | `r2 = y;` |
+| `y = r1;` | `x = r2;` |
+
+Los dos copian. Nadie escribe un 42 en ningún sitio, y las reglas prohíben que salga. Parece una obviedad, pero hay que decirlo, porque un procesador podría apostar a que `x` va a valer 42, escribirlo en `y`, y que el otro hilo lo copiara en `x` y le diera la razón. Los autores reconocen que ninguna optimización de entonces lo hacía. Lo que querían era que no lo hiciera ninguna futura.
+
+| Con una carrera | Java | C++ | Rust sin `unsafe` |
+|---|---|---|---|
+| ¿Compila? | Sí | Sí | No |
+| Qué se lee | Algo que alguien escribió | No hay regla | |
+| El resto del programa | Sigue teniendo sentido | No hay regla | |
+| Quién avisa | Nadie | ThreadSanitizer, si pasa por ahí | El compilador |
+
+Que el fallo tenga un significado no lo arregla. El total sigue mal, y el programa sigue adelante con él.
+
+## Lo que no se puede mandar
+
+<Desarrolla tema="send" />
+
+En <C id="mutabilidad-interior">el capítulo anterior</C>, `Rc` llevaba un contador corriente. Aquí se intenta dar una copia a otro hilo:
+
+<Codigo ejemplo="hilos-en-rust/send" archivo="rc.rs" />
+
+<Salida ejemplo="hilos-en-rust/send" paso="rc" />
+
+Cada hilo tendría su `Rc`, y los dos llevarían al mismo contador. Es el programa del principio, con una consecuencia peor. Si se pierde una suma, el contador llega a cero antes de tiempo, y se libera un texto que alguien está leyendo.
+
+Lo que lo impide es <Define id="send">`Send`</Define>, un rasgo sin métodos. Un tipo es `Send` si sus valores se pueden mandar a otro hilo, y `Rc` es el ejemplo de los que no que pone la documentación <F id="10-2026-rust-std-send" en="Descripción de Send" />. `thread::spawn` lo pide en su firma, y ahí se acaba la magia. El compilador no sabe nada de hilos. Sabe que una función pide un rasgo y que `Rc` no lo cumple.
+
+Cambiando `Rc` por `Arc`, compila:
+
+<Salida ejemplo="hilos-en-rust/send" paso="arc" />
+
+## Lo que no se puede mirar entre dos
+
+<Desarrolla tema="sync" />
+
+`Cell` también da problemas, y son otros. Cambiarla de hilo está bien, porque quien la manda se queda sin ella. Lo malo es que dos hilos miren la misma:
+
+<Codigo ejemplo="hilos-en-rust/sync" archivo="celda.rs" />
+
+<Salida ejemplo="hilos-en-rust/sync" paso="celda" />
+
+El otro rasgo es <Define id="sync">`Sync`</Define>, y lo tienen los tipos que varios hilos pueden mirar a la vez. Lee la segunda nota del error. Dice que se necesita para que `&Cell<i32>` sea `Send`. Esa es la definición. Un tipo es `Sync` cuando una referencia a él se puede mandar <F id="10-2026-rust-std-sync" en="Descripción de Sync" />. No hicieron falta dos ideas, porque compartir algo es mandar su dirección.
+
+La regla no estuvo desde el principio. Al buscar cómo prestar variables a otros hilos, una propuesta de 2014 vio que faltaba, y que sin ella un `Mutex` con una `&Cell` dentro no protegía nada, porque la celda se podía cambiar por fuera <F id="10-2014-rfc-0458-send-improvements" en="«Summary» y «Detailed Design»" />.
+
+El propio error propone el arreglo, un número que se cambia con <T id="operacion-atomica" adelanto="una operación que los demás hilos ven hecha del todo o sin hacer">operaciones atómicas</T>:
+
+<Codigo ejemplo="hilos-en-rust/sync" archivo="atomico.rs" />
+
+<Salida ejemplo="hilos-en-rust/sync" paso="atomico" />
+
+`fetch_add` lee, suma y guarda sin que nadie se meta en medio. Lo que quiere decir `Relaxed` se cuenta en <C id="acquire-y-release">El modelo de memoria II: acquire, release y compañía</C>. Para un contador al que nadie mira hasta el final es lo que hace falta.
+
+Este programa le pregunta al compilador por unos cuantos tipos:
+
+<Codigo ejemplo="hilos-en-rust/tipos" archivo="tipos.rs" region="tipos" />
+
+<Salida ejemplo="hilos-en-rust/tipos" paso="tipos" />
+
+Las filas que más cuesta creer son las de `Cell`. La celda se puede mandar, su `&` no y su `&mut` sí. Con una `&mut` no hay nadie más mirando, así que mandarla es como mandar la celda. En la lámina está el porqué de cada una:
+
+<Lamina id="lam-send-y-sync" />
+
+## Basta un campo
+
+<Desarrolla tema="rasgos-automaticos" />
+
+En ningún programa de estos hay un `impl Send`. Son <Define id="rasgo-automatico">rasgos automáticos</Define>. El compilador los pone en un tipo si los tienen todos sus campos <F id="10-2023-bos-basics" en="«Thread Safety: Send and Sync»" />. Si dentro de una estructura, a cinco niveles de profundidad, alguien mete un `Rc`, la estructura deja de ser `Send` y el error sale donde se quería mandar.
+
+Los <T id="puntero-crudo" adelanto="un puntero como los de C, del que Rust no se ocupa">punteros crudos</T> no son ninguna de las dos cosas. El compilador no sabe a quién pertenece lo que hay al otro lado, y ante la duda dice que no. Esta imagen se reserva su propia memoria:
+
+<Codigo ejemplo="hilos-en-rust/automaticos" archivo="puntero.rs" />
+
+<Salida ejemplo="hilos-en-rust/automaticos" paso="puntero" />
+
+Aquí quien escribe el tipo sabe algo que el compilador no puede ver, que ese puntero es solo suyo. Puede decirlo, con `unsafe` porque nadie se lo va a comprobar:
+
+<Codigo ejemplo="hilos-en-rust/automaticos" archivo="con-promesa.rs" region="promesa" />
+
+<Salida ejemplo="hilos-en-rust/automaticos" paso="con-promesa" />
+
+Es una promesa, y si es mentira, quien se encuentra la carrera es otro, en un programa que no tiene ningún `unsafe`. Por eso se escribe encima en qué se basa, para que quien cambie el tipo dentro de un año sepa qué está rompiendo.
+
+## Prestarle algo a un hilo
+
+<Desarrolla tema="capturar-en-un-hilo" />
+
+Un hilo creado con `thread::spawn` no puede mirar las variables de quien lo crea, aunque solo quiera leerlas:
+
+<Codigo ejemplo="hilos-en-rust/capturar" archivo="prestar.rs" />
+
+<Salida ejemplo="hilos-en-rust/capturar" paso="prestar" />
+
+Se ve que `main` espera al hilo en la línea siguiente. El compilador no lo tiene en cuenta, porque ni en la firma de `spawn` ni en la de `join` se dice que uno acabe antes que otro. Lo que `spawn` pide es `'static`, que lo que se lleve el hilo pueda durar todo el programa. Con `move`, como propone el mensaje, el vector pasa al hilo y `main` se queda sin él.
+
+Si lo que se quiere es prestar, están los <Define id="hilo-con-ambito">hilos con ámbito</Define>. `thread::scope` no vuelve hasta que han terminado todos los que se crean dentro, así que pueden usar lo de fuera:
+
+<Codigo ejemplo="hilos-en-rust/capturar" archivo="ambito.rs" />
+
+<Salida ejemplo="hilos-en-rust/capturar" paso="ambito" />
+
+Cada hilo tiene una `&mut` a su mitad. `split_at_mut` da dos trozos que no se tocan, y al cerrarse el ámbito el vector vuelve a estar libre para el `push`.
+
+La biblioteca tuvo una función parecida antes de la versión 1.0. Devolvía un valor que esperaba al hilo en su destructor, y se quitó a última hora, cuando se fue viendo que un destructor puede no ejecutarse nunca. Bastaba con meter ese valor en un ciclo de `Rc` como el del capítulo anterior para que nadie esperase al hilo, que seguía leyendo variables que ya no existían. De ahí salió la decisión de que dejar memoria sin liberar es seguro, y de que ningún tipo puede apoyar su seguridad en que se le destruya. La versión de ahora, que no depende de ningún destructor, llegó en la 1.63 <F id="10-2023-bos-basics" en="«The Leakpocalypse»" />.
+
+## Un dueño en cada hilo
+
+<Desarrolla tema="arc" />
+
+Con ámbito, el dueño se queda fuera. Cuando los hilos tienen que durar lo que quieran, como los que atienden a los clientes de un servidor, no hay un sitio que dure más que todos. Para eso está `Arc`, que es un `Rc` con el contador atómico:
+
+<RayosX id="rx-clonar-arc" />
+
+La diferencia es el `lock`. La documentación recuerda que las operaciones atómicas cuestan más que las corrientes, y aconseja `Rc` mientras no haya hilos de por medio, porque el compilador ya avisará cuando los haya <F id="10-2026-rust-std-arc" en="«Thread Safety»" />.
+
+`Arc` se ocupa del contador y de nada más. El valor lo miran todos, así que no se puede cambiar:
+
+<Codigo ejemplo="hilos-en-rust/arc" archivo="solo.rs" />
+
+<Salida ejemplo="hilos-en-rust/arc" paso="solo" />
+
+Con un hilo, el paso siguiente era una `RefCell`. Aquí no sirve, porque su cuenta de préstamos es otro contador corriente:
+
+<Codigo ejemplo="hilos-en-rust/arc" archivo="con-refcell.rs" />
+
+<Salida ejemplo="hilos-en-rust/arc" paso="con-refcell" />
+
+Fíjate en que el error está en la `RefCell` y lo que falla es el `Arc`. Un `Arc<T>` se puede mandar si `T` es `Send` y `Sync`. Poner un `Arc` alrededor de algo no lo hace seguro.
+
+## El dato, dentro del cerrojo
+
+<Desarrolla tema="mutex-y-rwlock" />
+
+Un `Mutex` es un <T id="cerrojo" adelanto="algo que solo un hilo puede tener echado en cada momento, y los demás esperan a que lo abra">cerrojo</T>. En C++ y en Java, el cerrojo y lo que protege son dos cosas, y acordarse de echarlo es cosa de cada uno. Este programa de C++ compila sin avisos, y `cuantas` lee el vector sin echar nada:
+
+<Codigo ejemplo="hilos-en-rust/mutex" archivo="olvido.cpp" />
+
+En Rust el dato está dentro. No hay más camino hasta él que `lock`:
+
+<Codigo ejemplo="hilos-en-rust/mutex" archivo="total.rs" />
+
+<Salida ejemplo="hilos-en-rust/mutex" paso="total" />
+
+`lock` devuelve un guardián, que se usa como si fuera una `&mut` al dato. Al desaparecer, abre. Tampoco se puede salir con una referencia escondida, porque el préstamo depende del guardián:
+
+<Codigo ejemplo="hilos-en-rust/mutex" archivo="se-escapa.rs" />
+
+<Salida ejemplo="hilos-en-rust/mutex" paso="se-escapa" />
+
+Es la regla de siempre, hecha para otra cosa, y protege de un fallo que en C++ solo se ve leyendo.
+
+`RwLock` deja entrar a varios lectores a la vez:
+
+<Codigo ejemplo="hilos-en-rust/mutex" archivo="lectores.rs" />
+
+<Salida ejemplo="hilos-en-rust/mutex" paso="lectores" />
+
+Suena a que siempre es mejor si se lee mucho, y no lo es. También los lectores tienen que apuntarse al entrar y borrarse al salir, y eso es escribir en un sitio común. En la prueba de GhostCell del capítulo anterior, donde cuatro hilos solo leían, el `Mutex` ganó al `RwLock`. Cada uno entraba, leía un número y salía, y con una visita tan corta casi todo el tiempo se va en el propio cerrojo, que en el `Mutex` es más sencillo <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§5.1" />. `RwLock` puede compensar cuando los que leen se quedan un buen rato.
+
+## Un cerrojo con marca
+
+<Desarrolla tema="envenenamiento" />
+
+Un traspaso quita cien de una cuenta y los pone en otra. Entre las dos líneas, algo falla:
+
+<Codigo ejemplo="hilos-en-rust/veneno" archivo="veneno.rs" />
+
+<Salida ejemplo="hilos-en-rust/veneno" paso="veneno" />
+
+El pánico destruye el guardián, y el cerrojo se abre, porque si no se abriera, los demás esperarían para siempre. Pero las cuentas se han quedado a medias, y quien entre después no tiene por qué saberlo. El `Mutex` lo apunta. Es el <Define id="envenenamiento-de-cerrojo">envenenamiento</Define>, y hace que `lock` devuelva un error a todos los que lleguen.
+
+Por eso se ve tanto `lock().unwrap()`. Quiere decir que, si otro hilo se rompió con esto en las manos, este también se rompe. Con `into_inner` se puede coger el dato y arreglarlo, si se sabe cómo. En la práctica casi nadie lo hace, según cuenta Mara Bos en su libro sobre atómicos y cerrojos <F id="10-2023-bos-basics" en="«Lock Poisoning»" />. En C++ con `lock_guard` y en Java con `synchronized`, una excepción también abre el cerrojo, y no queda ninguna marca.
+
+## Un canal y un Arc hechos a mano
+
+<Desarrolla tema="construir-un-canal-y-un-arc" />
+
+Para ver qué promete quien escribe estos tipos, lo mejor es escribir uno. En el libro de Bos se construyen varios, paso a paso. Aquí van dos versiones cortas de los suyos <F id="10-2023-bos-building-channels" en="«An Unsafe One-Shot Channel» y «Safety Through Types»" />.
+
+El primero es un canal para un solo mensaje. Hay un hueco con sitio para él y un aviso de que ya está:
+
+<Codigo ejemplo="hilos-en-rust/canal" archivo="canal.rs" />
+
+<Salida ejemplo="hilos-en-rust/canal" paso="canal" />
+
+Ha viajado el `String`, que son 24 bytes, y las letras no se han movido.
+
+La `UnsafeCell` hace que `Hueco` no sea `Sync`, y sin la línea del `unsafe impl` no se puede repartir entre dos hilos. Lo que se promete ahí es que nunca lo tocan los dos a la vez. Casi todo el trabajo de cumplirlo lo hacen los tipos. `enviar` y `recibir` reciben `self`, se quedan con su mitad del canal, y no se puede llamar dos veces:
+
+<Codigo ejemplo="hilos-en-rust/canal" archivo="dos-veces.rs" region="uso" />
+
+<Salida ejemplo="hilos-en-rust/canal" paso="dos-veces" />
+
+Queda el orden. El mensaje tiene que estar escrito antes de que el otro hilo vea el aviso, y de eso se encargan `Release` al ponerlo y `Acquire` al mirarlo. El aviso lo pone el `drop` del emisor, que se ejecuta también si se va sin enviar nada. Si solo lo pusiera `enviar`, el receptor de un emisor que se ha roto por el camino esperaría para siempre.
+
+El `T: Send` de la promesa importa tanto como lo demás. Sin él, el canal serviría para colar un `Rc` en otro hilo:
+
+<Codigo ejemplo="hilos-en-rust/canal" archivo="con-rc.rs" region="uso" />
+
+<Salida ejemplo="hilos-en-rust/canal" paso="con-rc" />
+
+El segundo es un `Arc` <F id="10-2023-bos-building-arc" en="«Basic Reference Counting»" />. Un puntero a una caja con el valor y el contador:
+
+<Codigo ejemplo="hilos-en-rust/mi-arc" archivo="mi-arc.rs" />
+
+<Salida ejemplo="hilos-en-rust/mi-arc" paso="mi-arc" />
+
+Pide a `T` las dos cosas. `Sync`, porque todos los dueños miran el mismo valor. Y `Send`, que parece de más, porque el último que se vaya lo destruye, y puede ser cualquiera. Un valor creado en un hilo acaba destruyéndose en otro, y eso es mandarlo.
+
+Al restar se usa `Release`, y el último hace además un `Acquire`. Así, cuando destruye el valor, todo lo que los demás hicieron con él ya ha terminado. El tope de `clone` es por si alguien clona y olvida en un bucle hasta dar la vuelta al contador. El programa se para antes.
+
+## Cien mil partículas
+
+<Desarrolla tema="particulas-en-paralelo" />
+
+Las partículas del libro se mueven cada una por su cuenta. Para repartirlas entre hilos no hace falta ni `Arc` ni `Mutex`:
+
+<Codigo ejemplo="hilos-en-rust/particulas" archivo="particulas.rs" />
+
+<Salida ejemplo="hilos-en-rust/particulas" paso="particulas" />
+
+`chunks_mut` parte el vector en trozos que no se pisan, y cada hilo se lleva la `&mut` del suyo. Sale lo mismo que con un hilo, bit a bit, porque cada partícula se calcula con las mismas cuentas y en el mismo orden. Aquí solo se mira eso, que salga lo mismo. Que se gane tiempo depende de cuántas haya, porque crear ocho hilos en cada paso también cuesta, y mover una partícula son unas pocas sumas. No lo he medido con el equipo tranquilo, así que no des por hecho que con cien mil compense.
+
+Si cada una dependiera de la siguiente, el reparto no valdría. Esta función suaviza una fila de alturas, y en el borde de cada trozo necesita la primera del trozo de al lado:
+
+<Codigo ejemplo="hilos-en-rust/particulas" archivo="vecinas.rs" />
+
+<Salida ejemplo="hilos-en-rust/particulas" paso="vecinas" />
+
+El compilador ha encontrado la carrera del borde. Hay que escribir en otro vector y dejar que todos lean el viejo, que es lo que se haría también en C++ después de haber visto el fallo.
+
+## Lo que compila y está mal
+
+<Desarrolla tema="lo-que-rust-no-impide" />
+
+Se oye que en Rust, si compila, no hay errores de concurrencia. Lo que no hay son carreras de datos, mientras no haya un `unsafe` equivocado. Lo demás sigue pudiendo pasar.
+
+Este programa hace dos traspasos cruzados. Cada hilo echa el cerrojo de la cuenta de la que saca y después el de la otra:
+
+<Codigo ejemplo="hilos-en-rust/no-impide" archivo="interbloqueo.rs" />
+
+<Salida ejemplo="hilos-en-rust/no-impide" paso="interbloqueo" />
+
+Cada uno tiene lo que el otro espera, y se quedan así hasta que `timeout` los corta. La barrera está para que coincidan siempre. Sin ella pasaría una vez de muchas. Es un <T id="interbloqueo" adelanto="varios hilos esperándose unos a otros en círculo, sin que ninguno pueda seguir">interbloqueo</T>, y se evita echando los cerrojos siempre en el mismo orden.
+
+En el segundo, dos hilos quieren sacar 80 de una cuenta donde hay 100:
+
+<Codigo ejemplo="hilos-en-rust/no-impide" archivo="saldo.rs" />
+
+<Salida ejemplo="hilos-en-rust/no-impide" paso="saldo" />
+
+Todos los accesos van con su cerrojo, así que no hay ninguna carrera de datos. El fallo está entre los dos, porque el cerrojo se abre después de mirar, y lo que se vio ya no es verdad cuando se saca. Mirar y sacar tienen que ir con el cerrojo echado de principio a fin:
+
+<Codigo ejemplo="hilos-en-rust/no-impide" archivo="saldo-bien.rs" />
+
+<Salida ejemplo="hilos-en-rust/no-impide" paso="saldo-bien" />
+
+El compilador no sabe que las dos líneas van juntas, porque eso no está en ningún tipo. Se puede poner. Si la cuenta tiene un método `sacar` que mira y resta, y no deja tocar el número de otra manera, ya no hay cómo hacerlo mal.
+
+Y las fugas de los ciclos valen igual para `Arc` que para `Rc`.
+
+## Ejercicios
+
+<Ejercicio id="diez-tipos" titulo="Diez tipos" tipo="lapiz">
+
+Di de cada uno si es `Send` y si es `Sync`, y por qué:
+
+1. `Vec<Rc<i32>>`
+2. `Option<Arc<String>>`
+3. `(i32, Cell<u8>)`
+4. `&RefCell<i32>`
+5. `&mut Vec<Cell<i32>>`
+6. `Arc<Mutex<Vec<u8>>>`
+7. `Arc<RefCell<i32>>`
+8. `Box<dyn Fn()>`
+9. `Box<dyn Fn() + Send>`
+10. `Receiver<i32>`, la mitad de un canal de la biblioteca por la que se recibe. Guarda sus mensajes sin protegerse de otros receptores.
+
+<Pista>
+
+Para los que son referencias hay una regla con dos casos. Para los demás, mira qué llevan dentro.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="hilos-en-rust/ej-tipos" paso="tipos" />
+
+El 1 lleva `Rc`, y basta con uno. El 2 lleva un `Arc` de algo que es las dos cosas. En el 3, la celda se puede mandar y no compartir, y la pareja hereda lo peor de cada uno.
+
+El 4 es una `&`, así que es `Send` si `RefCell` es `Sync`, y no lo es. El 5 es una `&mut`, y ahí lo que cuenta es que `Vec<Cell<i32>>` sea `Send`. Lo es.
+
+El 6 es la pareja de siempre. El 7 es la trampa, un `Arc` alrededor de algo que no aguanta.
+
+En el 8 no se sabe qué ha capturado la función, y el compilador no lo supone. Si se quiere mandar, hay que escribirlo en el tipo, como en el 9. El 10 se puede mandar a otro hilo, y no puede haber dos recibiendo.
+
+El error más probable es dar por bueno el 7. `Arc` arregla el contador, y dentro sigue habiendo una `RefCell`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-arc" titulo="Sin Arc" tipo="codigo">
+
+Este programa busca la palabra más larga entre dos hilos:
+
+<Codigo ejemplo="hilos-en-rust/ej-ambito" archivo="original.rs" />
+
+Funciona. Reescríbelo sin `Arc` ni `Mutex`.
+
+<Pista>
+
+Los hilos acaban antes que `main`. Y cada uno puede devolver algo al terminar.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="hilos-en-rust/ej-ambito" archivo="arreglada.rs" />
+
+<Salida ejemplo="hilos-en-rust/ej-ambito" paso="arreglada" />
+
+Con ámbito, las palabras se prestan y sobra el primer `Arc`. El segundo y el `Mutex` estaban para ir apuntando la mejor de todas. Si cada hilo busca la mejor de las suyas y la devuelve, solo hay que comparar dos al final, y mientras trabajan no se esperan nunca.
+
+El error más probable es cambiar `spawn` por `scope` y dejar el `Mutex`. Compila, y los hilos siguen haciendo cola en cada palabra.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-arreglos" titulo="Tres arreglos" tipo="instrumento">
+
+En el instrumento, arregla el contador en cada lenguaje con el cambio más pequeño que puedas. Después quita el arreglo de uno en uno, y apunta quién te avisa y cuándo. En Java prueba también con `volatile`.
+
+<Pista>
+
+`volatile` hace que todos vean lo último que se ha escrito. ¿Cuántas operaciones hay en `total++`?
+
+</Pista>
+
+<Solucion>
+
+En los tres vale un número atómico, `AtomicInteger` en Java, `std::atomic<int>` en C++ y `AtomicU32` en Rust. También un cerrojo.
+
+Al quitarlo, Java compila y da un número menor. C++ compila, y según cómo se compile da un número menor o el bueno. En Rust no compila.
+
+`volatile` no arregla nada:
+
+<Salida ejemplo="hilos-en-rust/ej-arreglos" paso="arreglos" />
+
+Con él deja de haber carrera de datos, porque las lecturas y las escrituras quedan ordenadas. Las sumas se siguen perdiendo, porque leer y escribir son dos operaciones y otro hilo cabe en medio. Es la misma clase de fallo que el del saldo.
+
+El error más probable es fiarse de una ejecución. Con el compilador de Java encendido o con `-O2`, el programa roto da a veces el número bueno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="visitas" titulo="Las visitas de cada página" tipo="diseno">
+
+Un servidor con dieciséis hilos cuenta las visitas de cada página. Hay unas mil páginas, casi nunca aparece una nueva, y una vez por minuto se escribe un resumen.
+
+Propón dos maneras de guardar los contadores, y di cuál pondrías y qué tendría que cambiar en el problema para que pusieras la otra.
+
+<Pista>
+
+Hay dos cosas que cambian, los números y la lista de páginas, y no cambian igual de a menudo.
+
+</Pista>
+
+<Solucion>
+
+La primera que se ocurre es un `Mutex` con un diccionario dentro. Es corta y está bien, y todos los hilos hacen cola en el mismo cerrojo para sumar uno. Con pocas visitas no se nota.
+
+Otra separa las dos cosas. Un `RwLock` con un diccionario de contadores atómicos. Para sumar basta con entrar a leer, y solo se entra a escribir si la página es nueva. Los hilos coinciden solo en el apunte de los lectores y en la página de moda.
+
+La tercera es que cada hilo lleve su diccionario y los junte quien hace el resumen. Al sumar no se comparte nada. A cambio, el resumen tiene que pasar por los dieciséis, y entre resumen y resumen nadie sabe el total.
+
+Yo empezaría por el `Mutex` y mediría. Si aparece en la medida, la segunda, porque el código que la usa no cambia. La tercera la dejaría para cuando el resumen pueda llegar tarde y haya tantas visitas que hasta el apunte de los lectores se note.
+
+El error más probable es elegir la tercera porque es la más rápida, sin haber mirado si contar visitas es lo que hace lento al servidor.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,39 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/cadena",
+  "titulo": "A quién le toca un clic",
+  "archivos": [
+    "cadena.cpp",
+    "dialogo.py"
+  ],
+  "pasos": [
+    {
+      "id": "cadena",
+      "titulo": "Preguntar de arriba abajo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nadie"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "dialogo",
+      "titulo": "Dos campos atados, y un mediador",
+      "orden": "python3 dialogo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "99 x 66"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "contenedores/filtro",
+  "huella": "82f1e47f37999f619ec933edcecf7c3116475631d56fc858486be3fa994eb94c",
+  "huellas": {
+    "manifiesto": "f4e415bf768cbb5969812b5e9aaba0ed93be180cdfbe4cabe5686dafb29c73e3",
+    "archivos": [
+      {
+        "nombre": "filtro.c",
+        "huella": "7da64140b074c147bed1c2ec49b4819657aa9f2400c999879e59ab2e5aaa3ed2"
+      },
+      {
+        "nombre": "red.c",
+        "huella": "0a09fd8020819d25b90fc50b983096d16f3c12a090c7edd11d0474a4c858a3d2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:13.371Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "gcc -std=c23 -Wall -O2 red.c -o red && ./red",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "red: tengo un socket\nNoNewPrivs:\t1\nSeccomp:\t0\nSeccomp_filters:\t0\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "gcc -std=c23 -Wall -O2 red.c -o red && gcc -std=c23 -Wall -O2 filtro.c -o filtro && ./filtro 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "red: Operation not permitted\nNoNewPrivs:\t1\nSeccomp:\t2\nSeccomp_filters:\t1\n",
+      "errores": ""
+    }
+  ]
+}

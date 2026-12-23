@@ -1,0 +1,42 @@
+{
+  "id": "rasgos-en-rust/formas",
+  "titulo": "Sumar áreas de dos maneras",
+  "archivos": [
+    "formas.rs",
+    "mezcla.rs"
+  ],
+  "pasos": [
+    {
+      "id": "formas",
+      "titulo": "Genérica y con dyn",
+      "orden": "rustc --edition 2024 formas.rs && ./formas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "11\n11"
+        }
+      }
+    },
+    {
+      "id": "simbolos",
+      "titulo": "Las funciones que hay en el ejecutable y sus bytes",
+      "orden": "rustc --edition 2024 formas.rs && nm -C -S -t d formas | awk '/formas::total/ {print $2+0, $4}' | sort -k 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "formas::total_dyn"
+        }
+      }
+    },
+    {
+      "id": "mezcla",
+      "titulo": "Mezclar tipos con la genérica",
+      "orden": "rustc --edition 2024 mezcla.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0308]"
+      }
+    }
+  ],
+  "determinista": true
+}

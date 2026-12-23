@@ -1,0 +1,41 @@
+{
+  "id": "prestamos/reglas",
+  "huella": "3cad64e1505b8c9b98c88f57556ab32301748ae156f1e425f243627f58738ffc",
+  "huellas": {
+    "manifiesto": "d269ecf24993625db4f3e1b493b9d70046380acc8cb4f425c2014fa217444ace",
+    "archivos": [
+      {
+        "nombre": "dos-mut.rs",
+        "huella": "ed0493d7f83c85d370f3e6d17e5797d3b224c3cd1de7d14d304f4db27242eac5"
+      },
+      {
+        "nombre": "mover.rs",
+        "huella": "23eebb7a84e78a76cb1ba5f346f0773adfe56032071f5c667fa1d769e7639078"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:44.575Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "dos-mut",
+      "orden": "rustc --edition 2024 dos-mut.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `notas` as mutable more than once at a time\n --> dos-mut.rs:4:16\n  |\n3 |     let una = &mut notas;\n  |               ---------- first mutable borrow occurs here\n4 |     let otra = &mut notas;\n  |                ^^^^^^^^^^ second mutable borrow occurs here\n5 |     una.push(10);\n  |     --- first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "mover",
+      "orden": "rustc --edition 2024 mover.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0505]: cannot move out of `notas` because it is borrowed\n --> mover.rs:4:10\n  |\n2 |     let notas = vec![7, 8, 9];\n  |         ----- binding `notas` declared here\n3 |     let primera = &notas[0];\n  |                    ----- borrow of `notas` occurs here\n4 |     drop(notas);\n  |          ^^^^^ move out of `notas` occurs here\n5 |     println!(\"{primera}\");\n  |                ------- borrow later used here\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let primera = &notas.clone()[0];\n  |                         ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0505`.\n"
+    }
+  ]
+}

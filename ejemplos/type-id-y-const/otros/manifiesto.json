@@ -1,0 +1,31 @@
+{
+  "id": "type-id-y-const/otros",
+  "titulo": "El mismo reparto en Rust y en Java",
+  "determinista": true,
+  "archivos": [
+    "dividir.rs",
+    "Lista.java"
+  ],
+  "pasos": [
+    {
+      "id": "rust",
+      "titulo": "La división, en Rust",
+      "orden": "rustc --edition 2024 dividir.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot borrow `notas[_]` as immutable because it is also borrowed as mutable"
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Un `final`, en Java",
+      "orden": "javac Lista.java && java Lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[10]"
+        }
+      }
+    }
+  ]
+}

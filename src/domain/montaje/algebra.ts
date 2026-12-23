@@ -10,7 +10,7 @@ export const cruz = (a: V3, b: V3): V3 => [
   a[2] * b[0] - a[0] * b[2],
   a[0] * b[1] - a[1] * b[0],
 ];
-export const largo = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+export const largo = (a: V3): number => Math.sqrt(punto(a, a));
 export const unidad = (a: V3): V3 => por(a, 1 / (largo(a) || 1));
 export const mezcla = (a: number, b: number, t: number): number => a + (b - a) * t;
 export const mezclaV = (a: V3, b: V3, t: number): V3 => [

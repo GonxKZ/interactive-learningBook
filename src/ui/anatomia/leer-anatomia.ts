@@ -16,7 +16,7 @@ import type { IdLamina } from '#dominio/compartido/identificadores.ts';
 import { CATEGORIAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
 import type { CategoriaEpistemica } from '#dominio/epistemologia/categoria.ts';
 
-export const esTipo = (texto: string | undefined): texto is TipoDeRelacion =>
+const esTipo = (texto: string | undefined): texto is TipoDeRelacion =>
   TIPOS_DE_RELACION.some((tipo) => tipo === texto);
 const esIdLamina = (texto: string | undefined): texto is IdLamina => texto?.startsWith('lam-') === true;
 const esCategoria = (texto: string | undefined): texto is CategoriaEpistemica =>
@@ -83,11 +83,11 @@ function leerRelacion(elemento: HTMLElement): Relacion | null {
 
 function leerRecorrido(recorrido: HTMLElement): readonly Recorrido[] {
   const [primero, segundo, ...resto] = [...recorrido.querySelectorAll<HTMLElement>('li[data-pieza]')].map(
-    (paso): PasoDeRecorrido => ({ pieza: paso.dataset['pieza'] ?? '', texto: paso.textContent.trim() }),
+    (paso): PasoDeRecorrido => ({ pieza: paso.dataset['pieza'] ?? '', texto: textoDe(paso, '.hilo__texto') }),
   );
   const id = recorrido.dataset['recorrido'];
   if (id === undefined || primero === undefined || segundo === undefined) return [];
-  return [{ id, titulo: textoDe(recorrido, '.recorrido__titulo'), pasos: [primero, segundo, ...resto] }];
+  return [{ id, titulo: textoDe(recorrido, '.hilo__titulo'), pasos: [primero, segundo, ...resto] }];
 }
 
 export function leerAnatomia(raiz: Element): Anatomia {
@@ -100,6 +100,6 @@ export function leerAnatomia(raiz: Element): Anatomia {
   return {
     piezas: [...raiz.querySelectorAll<HTMLElement>('.ficha[data-pieza]')].flatMap(leerPieza),
     relaciones: [...relaciones].sort(([a], [b]) => a - b).map(([, relacion]) => relacion),
-    recorridos: [...raiz.querySelectorAll<HTMLElement>('.recorrido[data-recorrido]')].flatMap(leerRecorrido),
+    recorridos: [...raiz.querySelectorAll<HTMLElement>('.hilo[data-recorrido]')].flatMap(leerRecorrido),
   };
 }

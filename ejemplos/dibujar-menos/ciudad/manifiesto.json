@@ -1,0 +1,101 @@
+{
+  "id": "dibujar-menos/ciudad",
+  "titulo": "Una ciudad de diez millones de triángulos y lo que se ve de ella",
+  "archivos": [
+    "gl.hpp",
+    "entorno.sh",
+    "ciudad.hpp",
+    "pintor.hpp",
+    "precios.hpp",
+    "frustum.cpp",
+    "capas.cpp",
+    "consultas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "capas",
+      "titulo": "Lo que queda después de cada capa",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror capas.cpp -o capas && ./capas quedan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "126"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "frustum",
+      "titulo": "Contra los seis planos, de uno en uno y por ramas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror frustum.cpp -o frustum && ./frustum",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1691"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "calle",
+      "titulo": "Cinco maneras de preguntar qué está tapado, en la calle",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror consultas.cpp -o consultas && ./consultas calle",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CPU parada"
+        }
+      },
+      "limites": {
+        "segundos": 1200
+      }
+    },
+    {
+      "id": "vueltas",
+      "titulo": "Lo mismo con una vuelta cada vez más larga",
+      "orden": ". ./entorno.sh && ./consultas vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20,7"
+        }
+      },
+      "limites": {
+        "segundos": 1800
+      }
+    },
+    {
+      "id": "aire",
+      "titulo": "Las mismas preguntas desde el aire",
+      "orden": ". ./entorno.sh && ./consultas aire",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CPU parada"
+        }
+      },
+      "limites": {
+        "segundos": 1800
+      }
+    },
+    {
+      "id": "cuesta",
+      "titulo": "Lo que cuesta decidir y lo que se ahorra",
+      "orden": ". ./entorno.sh && ./capas cuesta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "decidir"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,34 @@
+{
+  "id": "arboles-para-la-cache/radix",
+  "titulo": "Un árbol que baja byte a byte",
+  "archivos": [
+    "radix.hpp",
+    "palabras.cpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "palabras",
+      "titulo": "Siete palabras",
+      "orden": "g++ -std=c++23 -Wall -Wextra palabras.cpp -o palabras && ./palabras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salta «oja»"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cien mil claves de tres maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rutas "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

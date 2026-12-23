@@ -1,0 +1,370 @@
+{
+  "id": "bajar-a-llvm/de-l",
+  "titulo": "Un emisor de LLVM IR para L",
+  "archivos": [
+    "arbol.ts",
+    "leer.ts",
+    "fallo.ts",
+    "emisor.ts",
+    "emite.ts",
+    "preludio.ll",
+    "l_rt.c",
+    "interprete.ts",
+    "azar.ts",
+    "compara.ts",
+    "nsw.diff",
+    "pliega.diff",
+    "suma.l",
+    "hola.l",
+    "desborda.l",
+    "contador.l",
+    "punto.l",
+    "mil.l",
+    "poco.l",
+    "mayor.l",
+    "junta.l",
+    "ambos.l",
+    "dias.l"
+  ],
+  "pasos": [
+    {
+      "id": "cuadrado-ir",
+      "titulo": "Una función de una línea",
+      "orden": "node emite.ts suma.l --solo cuadrado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llvm.smul.with.overflow"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-ir",
+      "titulo": "La función del bucle",
+      "orden": "node emite.ts suma.l --solo cuadrados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "alloca i64"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-mem2reg",
+      "titulo": "Después de mem2reg",
+      "orden": "node emite.ts suma.l | opt -S -passes=mem2reg | sed -n '/@f.cuadrados(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "phi i64"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-o2",
+      "titulo": "Después de -O2",
+      "orden": "node emite.ts suma.l | opt -S -O2 | sed -n '/@f.cuadrados(ptr/,/^}/p' | sed 's/ *; preds.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "phi i64"
+        }
+      }
+    },
+    {
+      "id": "mil-o2",
+      "titulo": "Con el límite a la vista",
+      "orden": "node emite.ts mil.l | opt -S -O2 | sed -n '/@f.mil(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret i64 332833500"
+        }
+      }
+    },
+    {
+      "id": "poco-o2",
+      "titulo": "Con el número acotado",
+      "orden": "node emite.ts poco.l | opt -S -O2 | sed -n '/@f.poco(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mul nuw nsw"
+        }
+      }
+    },
+    {
+      "id": "cuadrado-x86",
+      "titulo": "Una función de una línea, en x86-64",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false | sed -n '/^f.cuadrado:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imulq"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-x86",
+      "titulo": "El bucle, en x86-64",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false | sed -n '/^f.cuadrados:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imulq"
+        }
+      }
+    },
+    {
+      "id": "cuadrado-aarch64",
+      "titulo": "La misma, para AArch64",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false -mtriple=aarch64 | sed -n '/^f.cuadrado:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "smulh"
+        }
+      }
+    },
+    {
+      "id": "cuadrado-riscv64",
+      "titulo": "La misma, para RISC-V",
+      "orden": "node emite.ts suma.l | opt -O2 | llc --asm-verbose=false -mtriple=riscv64 -mattr=+m | sed -n '/^f.cuadrado:/,/^.Lfunc/p' | grep -v '^.Lfunc\\|cfi\\|p2align'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulh"
+        }
+      }
+    },
+    {
+      "id": "en-caliente",
+      "titulo": "Sin crear ningún ejecutable",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\nnode emite.ts hola.l > hola.ll\nlli -load=./l_rt.so hola.ll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suma de cuadrados: 385"
+        }
+      }
+    },
+    {
+      "id": "ejecutable",
+      "titulo": "Un ejecutable",
+      "orden": "node emite.ts suma.l > suma.ll\nclang -w -O2 suma.ll l_rt.c -lm -o suma\n./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "332833500"
+        }
+      }
+    },
+    {
+      "id": "desborda",
+      "titulo": "El fallo, con su sitio",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\nnode emite.ts desborda.l > desborda.ll\nlli -load=./l_rt.so desborda.ll",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "contador-ir",
+      "titulo": "Una función que se lleva una variable",
+      "orden": "node emite.ts contador.l --solo 1\necho\nnode emite.ts contador.l --solo contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "insertvalue"
+        }
+      }
+    },
+    {
+      "id": "contador",
+      "titulo": "Los dos contadores",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\nnode emite.ts contador.l > contador.ll\nlli -load=./l_rt.so contador.ll",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "punto-ir",
+      "titulo": "Una copia con un campo cambiado",
+      "orden": "node emite.ts punto.l | grep '^%r.Punto'\necho\nnode emite.ts punto.l --solo principal | sed -n '/%4 = /,/ptr %b/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "getelementptr"
+        }
+      }
+    },
+    {
+      "id": "mayor-ir",
+      "titulo": "La solución",
+      "orden": "node emite.ts mayor.l --solo mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "icmp sgt"
+        }
+      }
+    },
+    {
+      "id": "junta-ir",
+      "titulo": "La suma con nsw",
+      "orden": "patch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l --solo junta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "add nsw"
+        }
+      }
+    },
+    {
+      "id": "junta-sin",
+      "titulo": "Tal como sale del emisor",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\npatch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l > junta.ll\nlli -load=./l_rt.so junta.ll",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "junta-con",
+      "titulo": "El mismo módulo, después de -O2",
+      "orden": "clang -O2 -shared -fPIC l_rt.c -o l_rt.so -lm\npatch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l | opt -O2 -o junta.bc\nlli -load=./l_rt.so junta.bc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-9223372036854775808"
+        }
+      }
+    },
+    {
+      "id": "junta-o2",
+      "titulo": "Lo que queda de la función",
+      "orden": "patch -s -o nsw.ts emisor.ts nsw.diff\nEMISOR=nsw.ts node emite.ts junta.l | opt -S -O2 | sed -n '/@f.junta(ptr/,/^}/p' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret i64"
+        }
+      }
+    },
+    {
+      "id": "compara",
+      "titulo": "Contra el intérprete",
+      "orden": "node compara.ts 5000 emisor.ts -O2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: 0"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "compara-nsw",
+      "titulo": "Con nsw, sin optimizar y optimizado",
+      "orden": "patch -s -o nsw.ts emisor.ts nsw.diff\nnode compara.ts 1000 nsw.ts -O0\nnode compara.ts 1000 nsw.ts -O2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: 0"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "ambos-ir",
+      "titulo": "Un `y` en IR",
+      "orden": "node emite.ts ambos.l --solo dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "phi i1"
+        }
+      }
+    },
+    {
+      "id": "ambos-o2",
+      "titulo": "El mismo `y`, optimizado",
+      "orden": "node emite.ts ambos.l | opt -S -O2 | sed -n '/@f.dentro(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "select"
+        }
+      }
+    },
+    {
+      "id": "dias-ir",
+      "titulo": "Dos productos que se podían haber hecho antes",
+      "orden": "node emite.ts dias.l --solo segundos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64 24, i64 60"
+        }
+      }
+    },
+    {
+      "id": "dias-pliega",
+      "titulo": "Con las cuentas ya hechas",
+      "orden": "patch -s -o pliega.ts emisor.ts pliega.diff\nEMISOR=pliega.ts node emite.ts dias.l --solo segundos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64 86400"
+        }
+      }
+    },
+    {
+      "id": "dias-o2",
+      "titulo": "Lo que hace opt con el emisor de siempre",
+      "orden": "node emite.ts dias.l | opt -S -O2 | sed -n '/@f.segundos(ptr/,/^}/p' | sed 's/ *; preds.*//' | sed '/^}/q'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i64 86400"
+        }
+      }
+    },
+    {
+      "id": "compara-pliega",
+      "titulo": "El emisor que hace cuentas, comparado",
+      "orden": "patch -s -o pliega.ts emisor.ts pliega.diff\nnode compara.ts 1000 pliega.ts -O0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: 0"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "compara-pliega-mal",
+      "titulo": "Si además pliega lo que no cabe",
+      "orden": "patch -s -o pliega.ts emisor.ts pliega.diff\nsed 's/const r = \\(.*\\);/const r = BigInt.asIntN(64, \\1);/' pliega.ts > mal.ts\nnode compara.ts 1000 mal.ts -O0",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el más corto"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,30 @@
+{
+  "id": "reduccion/por-niveles",
+  "huella": "0a9c6b73a7933ee5e8b5adcd6447e8cff6ce2bedd3969444f73eb0f90a68b5aa",
+  "huellas": {
+    "manifiesto": "7bf35222aa1f0486599e71647196f86ba8d35586c705d348d8ebc9edc6a292d7",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "9c251cadfe7b8e0ddb84b64ea113723354b3518277798ca33f52edcf58cb7a87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:51.351Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 suma.cu -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "67108864 numeros, 524288 bloques\n  524288 numeros,   4096 bloques\n    4096 numeros,     32 bloques\n      32 numeros,      1 bloques\nsuma 301989876, en la CPU 301989876\n",
+      "errores": ""
+    }
+  ]
+}

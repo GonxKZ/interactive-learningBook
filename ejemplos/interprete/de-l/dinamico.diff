@@ -1,0 +1,16 @@
+--- interprete.ts
++++ dinamico.ts
+@@ -85,3 +85,3 @@
+       for (const a of e.argumentos) valores.push(evaluar(a, entorno));
+-      return llamar(quien, valores, e.sitio);
++      return llamar(quien, valores, e.sitio, entorno);
+     }
+@@ -192,2 +192,3 @@
+   sitio: Sitio,
++  quienLlama: Entorno | null = null,
+ ): Valor {
+@@ -196,3 +197,3 @@
+   gasta(1, sitio);
+-  let dentro = entorno;
++  let dentro = quienLlama ?? entorno;
+   for (const [i, valor] of valores.entries()) {

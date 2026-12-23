@@ -1,0 +1,19 @@
+{
+  "id": "dificultar-el-ataque/pila-aparte",
+  "titulo": "Una segunda copia de las direcciones de vuelta",
+  "archivos": [
+    "sombra.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fstack-protector-strong -finstrument-functions sombra.c -o sombra && exec ./sombra",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": true
+}

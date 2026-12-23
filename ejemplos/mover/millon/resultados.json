@@ -1,0 +1,33 @@
+{
+  "id": "mover/millon",
+  "huella": "39419510b22f683a9753c31eee58858994bc1c9b5901adf988dcd86d8e14cd7b",
+  "huellas": {
+    "manifiesto": "271052fda0fb763973c827a80211e51543c955e96a6416e2b29bbc4af2dabfdd",
+    "archivos": [
+      {
+        "nombre": "pedir.hpp",
+        "huella": "0a7958312912b5465861d7c15d462b373efb94f0d51ea5820d902742d35bb69b"
+      },
+      {
+        "nombre": "millon.cpp",
+        "huella": "f15189940d423fe59948d4899e08a97eb81168c07d973dd3d17e09e33791ce9a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:23.429Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra millon.cpp -o millon && ./millon",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a  8000000 bytes\nb  0 bytes\nc  0 bytes\nd  8000000 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/otro-tipo",
+  "huella": "f0e999eb9cf4174be1485bd6e4b69a857b881255404919f9722998b8387065f6",
+  "huellas": {
+    "manifiesto": "a64dddaf1cf26e0fb801310b1223bf6619e99225aac944d2757523d552d1e255",
+    "archivos": [
+      {
+        "nombre": "otro.cpp",
+        "huella": "0f40e228228e7bb4ae43f18bc95eaa03d95799751330dd1f2dbef0d28a80846b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:28:09.554Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "largo",
+      "orden": "g++ -std=c++23 -Wall -Wextra otro.cpp -o otro && ./otro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n",
+      "errores": ""
+    },
+    {
+      "id": "doble",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOBLE otro.cpp -o otro && ./otro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 7.5\n",
+      "errores": ""
+    }
+  ]
+}

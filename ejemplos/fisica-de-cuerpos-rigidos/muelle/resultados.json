@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/muelle",
+  "huella": "08f1b99cc9dbecc4fb9315175ed8aa40f3d2d71e898b4d199f6ae10c2229a58e",
+  "huellas": {
+    "manifiesto": "06f9430c13056872dc7a8032ea61705fd8ff370f0a7443c9d8be7cf6779db5c8",
+    "archivos": [
+      {
+        "nombre": "muelle.cpp",
+        "huella": "14e53fcbab5087188f15741c3ec43853ed8138f9bfc862878427d35e25f42e51"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:45:44.400Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror muelle.cpp -o muelle && ./muelle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       explícito  semiimplícito     RK4\n   0 s      20 J        20.00 J  20.00 J\n   1 s   38.81 J        19.91 J  20.00 J\n  10 s 1.515e+04 J        19.20 J  20.00 J\n1000 s 1.714e+289 J        19.38 J  19.98 J\n",
+      "errores": ""
+    }
+  ]
+}

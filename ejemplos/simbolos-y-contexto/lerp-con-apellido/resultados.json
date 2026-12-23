@@ -1,0 +1,86 @@
+{
+  "id": "simbolos-y-contexto/lerp-con-apellido",
+  "huella": "70245a7076ddc3fd2d346bd46579ad46c8ee933fa0f24b37ae1e1f2e09b869fc",
+  "huellas": {
+    "manifiesto": "8fdd242cfa3decd7859f5c9826f01663b7b201c4385476a7fed7c63f8e127af7",
+    "archivos": [
+      {
+        "nombre": "utiles.h",
+        "huella": "204462938537b771aac13264f3d381885e53bb0aed9cba20d19ca7447a3cdf06"
+      },
+      {
+        "nombre": "puerta.cpp",
+        "huella": "5325021186161850b9fdf4fd054f5aeb0fec08d160b3905d1a123bdf84b516be"
+      },
+      {
+        "nombre": "corta.cpp",
+        "huella": "1f57206bedc9c90045beefce7af82fff76ed757573b63137a587ee40ca587d3a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:12:29.397Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp17",
+      "orden": "g++ -std=c++17 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp17-clang",
+      "orden": "clang++ -std=c++17 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp20-clang",
+      "orden": "clang++ -std=c++20 -Wall -Wextra puerta.cpp -o puerta && ./puerta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la puerta está al 100 %\n",
+      "errores": ""
+    },
+    {
+      "id": "corta-17",
+      "orden": "g++ -std=c++17 -Wall -Wextra -c corta.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "corta-20",
+      "orden": "g++ -std=c++20 -c corta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corta.cpp:4:44: error: ‘float lerp(float, float, float)’ conflicts with a previous declaration\n    4 | inline float lerp(float a, float b, float t) {\n      |                                            ^\nIn file included from /usr/include/c++/15/math.h:36,\n                 from corta.cpp:2:\n/usr/include/c++/15/cmath:3857:3: note: previous declaration ‘constexpr float std::lerp(float, float, float)’\n 3857 |   lerp(float __a, float __b, float __t) noexcept\n      |   ^~~~\n"
+    },
+    {
+      "id": "corta-20-clang",
+      "orden": "clang++ -std=c++20 -c corta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "corta.cpp:4:14: error: declaration conflicts with target of using declaration already in scope\n    4 | inline float lerp(float a, float b, float t) {\n      |              ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/cmath:3857:3: note: target of using declaration\n 3857 |   lerp(float __a, float __b, float __t) noexcept\n      |   ^\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/math.h:183:12: note: using declaration\n  183 | using std::lerp;\n      |            ^\n1 error generated.\n"
+    }
+  ]
+}

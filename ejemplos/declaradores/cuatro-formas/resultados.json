@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/cuatro-formas",
+  "huella": "8b7995d42c5ee2340836ca00724ab6dd5f2e250e4a38dbdceae2ff8a485bf7d0",
+  "huellas": {
+    "manifiesto": "087fe6b6f015108f65d772dcdbe908000d6778303268416cb5b1447e26489344",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "b4e725a5f4bc80c15812c2543d574a30fb58f1c0508db00f956c7ade35b10862"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:29.042Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\naviso 10\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\naviso 10\n",
+      "errores": ""
+    }
+  ]
+}

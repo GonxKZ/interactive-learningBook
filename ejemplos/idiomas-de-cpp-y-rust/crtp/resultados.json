@@ -1,8 +1,8 @@
 {
   "id": "idiomas-de-cpp-y-rust/crtp",
-  "huella": "e3d5b4cb20d9d0beedf6ce869328db0e326c9bb1ae0d94f266bdfd2f05f1909e",
+  "huella": "542f29b6e71f798c7d48eea09fa25de01af21ad8069c4c7edd7a908dc43fdaa8",
   "huellas": {
-    "manifiesto": "d27f77ac3a53993254a39b641aba9836d49971f7ddcecff5c5c386b895d4c837",
+    "manifiesto": "9d9b6fe5f57fdbdf1c51aa9b54c801cc0ca26c5c9f08ea27ccfd05cf0274bc84",
     "archivos": [
       {
         "nombre": "curvas.hpp",
@@ -10,11 +10,15 @@
       },
       {
         "nombre": "tres.cpp",
-        "huella": "c63add556a1d5a47b79917c3a29c9c891e0f3470ae289c154184714b86c0bf0b"
+        "huella": "5a9d67c733b0a9eb6c20b7a667824ff1aedc832271af69794d19ab5fcbab94e8"
       },
       {
         "nombre": "cuesta.sh",
         "huella": "f13dfe4f85569fb5416968554facc7826ba3c650b198caef53b0f5d3bcd46dd7"
+      },
+      {
+        "nombre": "juntas.sh",
+        "huella": "1f1bbd3b842cb6e5a8b811eddc7e19e89a4cc29d14d8aa2af66fbb60a9ee7f3d"
       },
       {
         "nombre": "equivocada.cpp",
@@ -38,7 +42,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:30:00.466Z",
+  "ejecutado": "2026-12-23T09:45:51.549Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -53,6 +57,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "                     sizeof  medias  bytes de código  instrucciones por valor\nfunciones virtuales      16       1              219                     21,0\nCRTP                      4       3              539                      5,6\nobjeto explícito         4       3              539                      5,6\n",
+      "errores": ""
+    },
+    {
+      "id": "juntas",
+      "orden": "bash juntas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     instrucciones por valor\nfunciones virtuales                      5,4\nCRTP                                     5,4\nobjeto explícito                         5,4\n",
       "errores": ""
     },
     {

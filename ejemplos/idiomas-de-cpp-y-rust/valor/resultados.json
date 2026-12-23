@@ -1,6 +1,6 @@
 {
   "id": "idiomas-de-cpp-y-rust/valor",
-  "huella": "a4ca859f46f6dfb6990c31e462f970fdb793bf1927bbc48824006f53c41bbb91",
+  "huella": "cb4427ed91bef1602a56a07b12c24af2f1ff11237546a10d7aca1df6daf03f93",
   "huellas": {
     "manifiesto": "e38d8b809ccd32ed22287645d0de6dd5e32c88b67f4337b2d9908f34bb125f79",
     "archivos": [
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "indirecto.hpp",
-        "huella": "1d2a9c75ccdaac8bce2453dbb86cee6a5eb92e284152b1f2f60b6db9e12153be"
+        "huella": "68160229c2e80900ef6250623e526d1559654af19700a24956beeda8e0b1bf1e"
       },
       {
         "nombre": "emisor.hpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:10:07.096Z",
+  "ejecutado": "2026-12-23T09:45:48.319Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

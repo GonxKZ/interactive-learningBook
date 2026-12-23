@@ -2,7 +2,7 @@ import type { Lamina } from '#dominio/anatomia/lamina.ts';
 
 const lamina: Lamina = {
   id: 'lam-idiomas-en-memoria',
-  titulo: 'Ocho objetos por dentro, byte a byte',
+  titulo: 'Nueve objetos por dentro, byte a byte',
   pregunta: '¿Qué hay en la memoria de verdad cuando se usa cada uno?',
   omite: [
     'En el dibujo, los bloques del montón están al lado de quien los señala. En un programa están donde el asignador los haya puesto.',

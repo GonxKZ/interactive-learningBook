@@ -96,7 +96,7 @@ La segunda fila separa las dos causas. Tiene los datos a la vista y solo ha movi
   </Respuesta>
 </Predice>
 
-Lo que más se nota en las instrucciones es que el compilador ha dejado de ver el cuerpo de la función. Si lo ve, copia el `return y` en el bucle y suma varias chispas por vuelta. Si no, tiene que llamar, y volver, cien mil veces.
+Lo que más se nota en las instrucciones es que el compilador ha dejado de ver el cuerpo de la función. Si lo ve, copia el `return y` en el bucle y suma dos chispas en cada vuelta, con cinco instrucciones. Si no, tiene que llamar, y volver, cien mil veces.
 
 El puntero se nota en la última columna, la de las líneas de 64 bytes que hay que traer a una caché de 32 KB. Pasan de 0,31 a 0,63 por chispa, y eso que las cien mil se han pedido una detrás de otra y están seguidas en la memoria. Al barajarlas, que con punteros es lo que ocurre en cuanto se ordenan, sale 1,12. Es una línea para cada chispa, más el octavo de línea que ocupa su puntero.
 
@@ -241,7 +241,7 @@ El brillo de una chispa cambia mientras vive, y cada textura lo quiere distinto.
 
 <Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="cuesta" />
 
-Cada curva pierde los 8 bytes de la dirección de la tabla y los 4 de relleno, y se queda en los 4 de su `float`. Por cada valor se ejecutan 5,6 instrucciones en vez de 21. Lo que ha crecido es el código. Con funciones virtuales hay una sola `media`, y ahora el compilador escribe una por curva, con lo que se pasa de 219 bytes a 539. Con tres da igual. Con una base grande y cincuenta clases que heredan de ella son cincuenta copias, que hay que compilar y que luego compiten por la caché de instrucciones.
+Las tres medias se piden desde una función compilada aparte, que con las virtuales no puede saber qué curva le va a llegar. Cada curva pierde los 8 bytes de la dirección de la tabla y los 4 de relleno, y se queda en los 4 de su `float`. Por cada valor se ejecutan 5,6 instrucciones en vez de 21. Lo que ha crecido es el código. Con funciones virtuales hay una sola `media`, y ahora el compilador escribe una por curva, con lo que se pasa de 219 bytes a 539. Con tres da igual. Con una base grande y cincuenta clases que heredan de ella son cincuenta copias, que hay que compilar y que luego compiten por la caché de instrucciones.
 
 También se pierde poder juntarlas. `Curva<Recta>` y `Curva<Suave>` son dos clases sin nada en común, y no hay un vector en el que quepan las dos. Si la curva se elige en un menú, con el juego en marcha, hacen falta las virtuales.
 
@@ -323,7 +323,7 @@ Un `Modelo<Peso>` es la dirección de una tabla y un `float`, que es lo mismo qu
 
 La diferencia está en lo que se puede hacer con ellas. Un `Peso` suelto ocupa 4 bytes, va en la pila y se prueba sin montar nada, y el mismo tipo puede entrar mañana en otra clase parecida que pida otras funciones. Y el vector se copia con `=`, porque cada modelo sabe hacer una copia de lo suyo. Un vector de punteros a la base no se puede copiar sin escribir una función `clona` en cada clase derivada.
 
-Al llamar se paga lo mismo que con cualquier función virtual, dos lecturas y un salto que el compilador no ve. Un `std::function` sigue la misma idea y añade un búfer para no pedir memoria si lo de dentro es pequeño.
+Al llamar se paga lo mismo que con un puntero a la base. Son tres lecturas, la del puntero que hay en la `Fuerza`, la de la dirección de la tabla y la de la función, y un salto que el compilador no ve. Un `std::function` sigue la misma idea y añade un búfer para no pedir memoria si lo de dentro es pequeño.
 
 ## Lo que se comparte sin querer
 
@@ -369,7 +369,7 @@ Son veinte punteros de 16 bytes y el redondeo de `malloc`. Los mapas son los mis
   </Respuesta>
 </Predice>
 
-Cambiar la séptima fuerza crea una nueva, y la versión de antes sigue señalando a la suya. Al deshacer se tira un vector de punteros, y con él se va lo que solo tenía esa versión.
+Cambiar la fuerza 7 crea una nueva, y la versión de antes sigue señalando a la suya. Al deshacer se tira un vector de punteros, y con él se va lo que solo tenía esa versión.
 
 <Secuencia id="sec-dos-versiones-de-un-campo" />
 
@@ -443,7 +443,7 @@ La <T id="guarda-de-ambito">guarda de ámbito</T> de <C id="raii">Liberar al sal
 
 <Salida ejemplo="idiomas-de-cpp-y-rust/guarda" paso="ocupa" />
 
-`scope_exit` lleva un `bool`, y con el relleno son 8 bytes. `scope_fail` lleva además un entero, el número de excepciones que había en marcha cuando nació, y cabe en el mismo hueco <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 17" />. Todo está en la pila. Si en vez de una plantilla se usa una clase corriente con un `std::function` dentro, ocupa siempre 32, y en cuanto lo capturado pasa de 16 bytes hay que pedir memoria. Es una petición que puede fallar, hecha precisamente para tratar un fallo.
+`scope_exit` lleva un `bool`, y con el relleno son 8 bytes. `scope_fail` lleva además un entero, el número de excepciones que había en marcha cuando nació, y cabe en el mismo hueco <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 17" />. Todo está en la pila. Si en vez de una plantilla se usa una clase corriente con un `std::function` dentro, <Epi c="implementacion">en la biblioteca de GCC ocupa siempre 32, y en cuanto lo capturado pasa de 16 bytes hay que pedir memoria</Epi>. Es una petición que puede fallar, hecha precisamente para tratar un fallo.
 
 El camino en el que no falla nada es el que se recorre casi siempre. Aquí hay tres maneras de llevar la cuenta de los archivos abiertos:
 
@@ -451,7 +451,7 @@ El camino en el que no falla nada es el que se recorre casi siempre. Aquí hay t
 
 <Salida ejemplo="idiomas-de-cpp-y-rust/guarda" paso="camino" />
 
-La guarda con su `release` al final se compila en ese camino a lo mismo que el `try` y `catch`, instrucción por instrucción. El `bool` ha desaparecido, porque el compilador sabe cuánto vale en cada sitio. `scope_fail` se escribe mejor, sin nada que recordar, y paga dos llamadas para preguntar cuántas excepciones hay, una al entrar y otra al salir. Para abrir un archivo no se nota. Dentro de un bucle que da un millón de vueltas, sí.
+La guarda con su `release` al final se compila en ese camino a lo mismo que el `try` y `catch`, instrucción por instrucción. El `bool` ha desaparecido, porque el compilador sabe cuánto vale en cada sitio. `scope_fail` se escribe mejor, sin nada que recordar, y paga dos llamadas para preguntar cuántas excepciones hay, una al entrar y otra al salir. Son once instrucciones más. Al lado de abrir un archivo no son nada, y al lado de sumar un número son casi todo.
 
 Sobra cuando lo que se deshace tiene su propia clase. Un `unique_ptr` ya sabe liberar lo suyo.
 
@@ -597,7 +597,7 @@ Con las cuentas de todo el capítulo sale esta tabla. Los bytes y los saltos son
 | Plantillas de expresión | Nada que quede | Nada, y más tiempo compilando | Las cuentas son cortas |
 | Guarda de ámbito | 8 bytes en la pila, si el compilador no los quita | Nada, o dos llamadas con `scope_fail` | Lo que se deshace ya tiene su clase |
 | Tipo nuevo | Nada | Nada, y escribir las funciones de paso | El número no sale de una función |
-| Estado de tipo | Nada en Rust, y un byte con su relleno en C++ | Nada | El estado se decide al ejecutar |
+| Estado de tipo | Nada en Rust. En C++, un byte con su relleno si no se pone el atributo | Nada | El estado se decide al ejecutar |
 | Guardián | 8 bytes en la pila | Lo que haga al morir | Se puede hacer en cada cambio y no cuesta |
 
 </Comparativa>
@@ -605,12 +605,16 @@ Con las cuentas de todo el capítulo sale esta tabla. Los bytes y los saltos son
 Ninguna fila sale de saber C++ o Rust, y todas se pueden volver a sacar en otro programa con cinco herramientas:
 
 - `sizeof`, o `size_of` en Rust, dice cuánto ocupa, y `pahole`, dónde está cada cosa y cuánto es relleno.
-- Con un `operator new` propio, que solo sume uno y llame a `malloc`, se cuentan las peticiones. Es el `contar.hpp` de los ejemplos, 25 líneas.
+- Con un `operator new` propio, que sume uno y llame a `malloc`, se cuentan las peticiones. Es lo que hace el `contar.hpp` de los ejemplos, que cuenta además los bytes.
 - `objdump -d` enseña si la llamada sigue ahí. Se compila con las opciones de entregar, porque sin optimizar ninguno de estos idiomas desaparece.
 - `valgrind --tool=cachegrind` cuenta las instrucciones y las líneas de caché. Da lo mismo cada vez, aunque la máquina esté ocupada. A cambio, es una caché imaginaria y no son segundos.
 - `g++ -E` enseña lo que lee el compilador en cada archivo, y `make -n`, qué volvería a compilar.
 
-Al medir se compara siempre con algo, y ese algo decide el resultado. CRTP gana por mucho a una función virtual que el compilador no puede adivinar. Si la función que usa la curva y la curva están en el mismo archivo, muchas veces el compilador lo averigua solo y las dos versiones quedan iguales, así que conviene probar con el programa de verdad delante. Estas técnicas se escriben una vez y se leen muchas, y la que no cambia ninguna cifra que importe solo está dando que leer.
+Al medir se compara siempre con algo, y ese algo decide el resultado. En la tabla de las curvas, la función que pide la media estaba compilada aparte, y al compilarla no se podía saber qué curva le iba a llegar. Con todo en un solo archivo, GCC lo averigua y la diferencia desaparece:
+
+<Salida ejemplo="idiomas-de-cpp-y-rust/crtp" paso="juntas" />
+
+Por eso conviene probar con el programa de verdad delante. Estas técnicas se escriben una vez y se leen muchas, y la que no cambia ninguna cifra que importe solo está dando que leer.
 
 <Ejercicio id="un-campo-con-cuatro" titulo="Un campo con cuatro fuerzas" tipo="lapiz">
 

@@ -22,7 +22,7 @@ export default definirTermino({
   lenguajes: {
     c: { noExiste: 'Se llama a la segunda función a mano, en cada salida.' },
     cpp: {
-      como: '`std::lock_guard` es el más conocido. No impide quedarse con una referencia a lo que protege el cerrojo.',
+      como: '`std::lock_guard` hace la mitad. Suelta el cerrojo al morir, y a lo que protege se llega sin pasar por él, así que nadie avisa de que falta.',
       codigo: 'std::lock_guard guardian{cerrojo};',
     },
     java: { noExiste: 'El `try` con recursos llama a `close()`, si quien lo usa lo escribe.' },

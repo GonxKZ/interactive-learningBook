@@ -22,8 +22,9 @@ const secuencia: Secuencia = {
     },
     {
       id: 'mapa',
-      nombre: 'El mapa número 7',
-      queEs: 'Una de las veinte fuerzas, con sus 32 KB de flechas. Está una sola vez en la memoria.',
+      nombre: 'El mapa de la fuerza 7',
+      queEs:
+        'Las fuerzas van de la 0 a la 19, y esta lleva 32 KB de flechas. Está una sola vez en la memoria.',
     },
   ],
   intercambios: [
@@ -52,7 +53,8 @@ const secuencia: Secuencia = {
       sale: 4,
       llega: 5,
       texto: 'h.back()[7] = Peso{}',
-      explicacion: 'Se crea una fuerza nueva, de 48 bytes con sus cuentas, y el séptimo puntero pasa a ella.',
+      explicacion:
+        'Se crea una fuerza nueva, de 48 bytes con sus cuentas, y el puntero de la casilla 7 pasa a ella.',
     },
     {
       id: 'uno-menos',

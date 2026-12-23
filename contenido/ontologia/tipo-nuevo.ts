@@ -25,7 +25,7 @@ export default definirTermino({
       codigo: 'struct kilometros { double valor; };',
     },
     cpp: {
-      como: 'Con una `struct` de un miembro y el constructor `explicit`.',
+      como: 'Con una `struct` de un miembro. Se escribe `Kilometros{19.6}`, y un `double` suelto no vale.',
       codigo: 'struct Kilometros { double valor; };',
     },
     java: {

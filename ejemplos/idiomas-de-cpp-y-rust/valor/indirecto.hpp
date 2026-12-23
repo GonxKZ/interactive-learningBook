@@ -7,8 +7,9 @@
 template <class T>
 class Indirecto {
 public:
+    Indirecto() : p{new T{}} {}
     template <class... Datos>
-    explicit Indirecto(Datos&&... datos)
+    explicit Indirecto(std::in_place_t, Datos&&... datos)
         : p{new T{std::forward<Datos>(datos)...}} {}
     Indirecto(const Indirecto& otro) : p{new T(*otro)} {}
     Indirecto(Indirecto&&) noexcept = default;

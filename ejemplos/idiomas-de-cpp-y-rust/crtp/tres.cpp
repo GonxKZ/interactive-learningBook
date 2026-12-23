@@ -1,5 +1,5 @@
 // Las tres curvas, usadas de la misma manera. VERSION la pone quien compila.
-// `noipa` hace que la suma se compile como si estuviera en otro archivo.
+// APARTE hace que la suma se compile como si estuviera en otro archivo.
 #include <cstdio>
 #include <cstring>
 
@@ -7,10 +7,16 @@
 
 using namespace VERSION;
 
+#ifdef TODO_JUNTO
+#define APARTE
+#else
+#define APARTE [[gnu::noipa]]
+#endif
+
 #ifdef BASE_COMUN  // una función para todas las curvas
-[[gnu::noipa]] float media(const Curva& c) { return c.media(); }
+APARTE float media(const Curva& c) { return c.media(); }
 #else  // una función por curva
-[[gnu::noipa]] float media(const auto& c) { return c.media(); }
+APARTE float media(const auto& c) { return c.media(); }
 #endif
 
 int main(int, char** argv) {

@@ -209,6 +209,32 @@ test('en móvil la hoja inferior no tapa la pieza elegida ni sale de la ventana'
   }
 });
 
+test('en móvil, el paso de un recorrido puesto de antemano solo sale con su dibujo delante', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const lamina = (await cuerpoDeLamina()).replace(
+    'data-modo="pagina"',
+    'data-modo="incrustada" data-recorrido-inicial="acierto"',
+  );
+  const texto = '<p style="block-size: 2000px">El capítulo.</p>';
+  await abrirConModulos(page, texto + lamina + texto);
+  const panel = page.locator('.lamina__paso');
+  await expect(panel).toContainText('Paso 1 de 6');
+  await expect(panel).not.toBeInViewport();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+  await page.locator('.lamina__dibujo').evaluate((dibujo) => {
+    dibujo.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  await expect(panel).toBeInViewport({ ratio: 1 });
+
+  await page.locator('.lamina__leyenda').evaluate((leyenda) => {
+    leyenda.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
+  await expect(panel).not.toBeInViewport();
+});
+
 test('sin JavaScript y en impresión la leyenda completa es visible y legible', async ({ browser }) => {
   const contexto = await browser.newContext({
     javaScriptEnabled: false,

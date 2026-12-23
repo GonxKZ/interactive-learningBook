@@ -1,0 +1,29 @@
+{
+  "id": "sumar-con-puertas/sin-el-signo-mas",
+  "huella": "6bdddcca87a751b688aa88124b35ffb5f01b9a4e875932ae143669e43f3f0b54",
+  "huellas": {
+    "manifiesto": "8569b509180d01b39489a8c8d51f6f418799534d21d753a54c92445a2e6f515b",
+    "archivos": [
+      {
+        "nombre": "sumar.c",
+        "huella": "523b3972b3491818aec14ba073bb8a437a93046f3d1b0a86686ebfff6fae2cd9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:39:26.895Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra sumar.c -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 + 3 = 8 en 4 vueltas\ntodo unos + 1: 64 vueltas\ndiez millones al azar: 6.3 vueltas de media, 30 la peor\n",
+      "errores": ""
+    }
+  ]
+}

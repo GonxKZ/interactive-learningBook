@@ -1,16 +1,20 @@
 {
   "id": "corutinas/media",
-  "huella": "c8f8cfc7fde78a2764a1bb87cd0a7a94eba9efe9ae9a09505ad875c92af3fcc5",
+  "huella": "7a735253d7c8e264a1ac435b4d7f92d18d6b9965ddbaed0fc2bba6cd8a8882af",
   "huellas": {
-    "manifiesto": "461d350ff0290156247e90e2d4dac2100e37c3a9b40f6a81cc938ee93b719508",
+    "manifiesto": "cda31ed8b58308bd11b097877a08da1243a53dde9f722f39cc4142b501e309eb",
     "archivos": [
       {
         "nombre": "media.py",
         "huella": "61ef2bc485e2124b625e241d3ff86f1da3209ac7cc44bc6ca0b38b55e9ad289f"
+      },
+      {
+        "nombre": "dos.py",
+        "huella": "667907e29e2ef10bd6d5b3277b08a043165f247f0a99bc6cf946b1388c565dc8"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:50:52.915Z",
+  "ejecutado": "2026-12-23T04:54:38.019Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -23,6 +27,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "le mando 10 y me da 10.0\nle mando 20 y me da 15.0\nle mando 60 y me da 30.0\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "python3 dos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suman 3\nsuman 70\n",
       "errores": ""
     }
   ]

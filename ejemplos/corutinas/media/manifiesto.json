@@ -2,7 +2,8 @@
   "id": "corutinas/media",
   "titulo": "Mandarle datos a una función parada",
   "archivos": [
-    "media.py"
+    "media.py",
+    "dos.py"
   ],
   "pasos": [
     {
@@ -13,6 +14,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "30.0"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Un generador que usa el resultado de otro",
+      "orden": "python3 dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suman 70"
         }
       }
     }

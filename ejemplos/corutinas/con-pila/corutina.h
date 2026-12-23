@@ -68,4 +68,9 @@ void cede(int valor) {           // se puede llamar desde cualquier función
     actual->valor = valor;
     cambia(&actual->suya, actual->de_quien_llama);
 }
+
+void tira(corutina *c) {
+    munmap(c->memoria, PILA);
+    free(c);
+}
 // endregion

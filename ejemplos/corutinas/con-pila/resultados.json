@@ -1,20 +1,20 @@
 {
   "id": "corutinas/con-pila",
-  "huella": "930aa3e78d50f4cf5466be9b56e1e59c49a0c7cfa86692408208fa7f04ca5cef",
+  "huella": "2f1d693f0bbb986d8f2cfbb788b33d5893b3347c65c83a84742d64469b4d1cf0",
   "huellas": {
     "manifiesto": "62a5b3da61fba6b1b79c15297ef4d103eb84c8c70c449a28f78afa6cbfebd247",
     "archivos": [
       {
         "nombre": "corutina.h",
-        "huella": "51487dfd4ae9b509b22dc0f97860bfa37956c794f58ed46059609f877dfb66f5"
+        "huella": "0a7d3a5a6138153a3a4ec750f2c77e9e4b578018399c1a2d227c9f4f27e836cc"
       },
       {
         "nombre": "arbol.c",
-        "huella": "d88f2b6722cfc6e9cbcf58933c299c634f25236d574c6f9b73130d69b54ecb79"
+        "huella": "a8cc328972627fb10e07b09b3b747669cd802afbb80d2f6cc40ada68cce38823"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:50:46.180Z",
+  "ejecutado": "2026-12-23T04:56:24.932Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

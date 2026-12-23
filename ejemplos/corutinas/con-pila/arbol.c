@@ -19,6 +19,7 @@ int main(void) {
     corutina *c = crea(recorre, &cuatro);
     while (sigue(c)) printf("%d ", c->valor);
     puts("");
+    tira(c);
 // endregion
 
     enum { CUANTAS = 1000 };
@@ -29,6 +30,7 @@ int main(void) {
         unsigned char estan[PILA / 4096];
         mincore(d->memoria, PILA, estan);
         for (int p = 0; p < PILA / 4096; p++) paginas += estan[p] & 1;
+        tira(d);
     }
     printf("%d corutinas paradas: %zu bytes de pila cada una\n", CUANTAS, paginas * 4096 / CUANTAS);
 }

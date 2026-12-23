@@ -1,0 +1,485 @@
+El 6 de marzo de 2012 una persona escribió a Google porque algunas de sus canciones habían dejado de sonar. El programa se las saltaba y pasaba a la siguiente. Al día siguiente un ingeniero miró una de ellas y vio que en la base de datos seguían sus datos y faltaba la referencia al audio. La había quitado un programa que limpiaba las canciones que la gente borraba, reescrito hacía poco para que fuera más deprisa. Llevaba un mes en marcha y se había llevado unas 600 000 que nadie quería borrar, de 21 000 personas <F id="16_lib_2016_google_sre_26_data_integrity" en="«Discovering the problem» y «Assessing the damage»" />.
+
+El servicio no estaba caído. Las demás canciones sonaban, y el día que se puso en marcha el programa nuevo nadie vio nada raro. A un servicio grande le pasan cosas así mucho antes que quedarse a oscuras. Una petición tarda cien veces más que las otras, un correo que sale cada noche sale dos veces, se borra algo que no tocaba. Mirando si las máquinas están encendidas no se ve ninguna de las tres.
+
+## Cuánto puede fallar
+
+<Desarrolla tema="objetivos-de-servicio" />
+
+Una tienda que tarda cinco segundos en abrir una página está en marcha para unos, y para otros no. Con treinta segundos, casi todos dirían que no. Martin Kleppmann cuenta en sus notas de clase que esa frontera es bastante arbitraria, y que por eso se escribe <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="p. 22" />. El <Define id="objetivo-de-servicio">objetivo de servicio</Define>, SLO en inglés, es el porcentaje de peticiones que tienen que recibir una respuesta correcta antes de un plazo, contado por un cliente concreto durante un periodo. Si además hay un contrato que dice qué pasa cuando no se cumple, por ejemplo que se devuelve parte del dinero, se llama <Define id="acuerdo-de-servicio">acuerdo de servicio</Define>, o SLA.
+
+El porcentaje se entiende mejor en minutos, los que el servicio puede pasarse caído sin incumplir:
+
+<Codigo ejemplo="fiabilidad/servicio" archivo="objetivo.py" region="minutos" />
+
+<Salida ejemplo="fiabilidad/servicio" paso="tabla" />
+
+Con un 99,99 % quedan 52,6 minutos en todo un año. El libro de Google lo redondea a una hora y dice que seguramente es más de lo que espera casi todo el mundo <F id="16_lib_2016_google_sre_26_data_integrity" en="«Data Integrity’s Strict Requirements»" />. Con otro nueve son cinco minutos. En ese tiempo a quien está de guardia le da justo para despertarse y encender el ordenador, así que lo que falle se tiene que arreglar solo.
+
+<Instrumento id="ins-objetivo-de-servicio" />
+
+El número depende también de las otras palabras de la definición, de quién cuenta y de cuánto está dispuesto a esperar. Este programa se inventa un día entero de un servicio, con una petición por segundo. Por la mañana el servidor está apagado cuatro minutos. Por la tarde, durante veinte, la red pierde tres de cada diez peticiones por el camino. Y a cualquier hora, cuatro de cada mil respuestas tardan más de un segundo. El mismo día se mide de tres maneras:
+
+<Codigo ejemplo="fiabilidad/servicio" archivo="objetivo.py" region="medidas" />
+
+<Predice id="el-mismo-dia-medido-por-el-servidor" pregunta="¿Qué porcentaje de respuestas correctas sale si se miran los apuntes del servidor?" ejemplo="fiabilidad/servicio" paso="mide">
+  <Opcion>Un 98,87 %, porque ha habido de todo</Opcion>
+  <Opcion salida="según el servidor            99.98 %">Un 99,98 %</Opcion>
+  <Opcion>Un 99,72 %, porque se le restan los cuatro minutos que estuvo apagado</Opcion>
+  <Respuesta>
+  Un 99,98 %. Mientras estuvo apagado no apuntó nada, y de las que se perdieron en la red no supo nunca. Solo cuenta las que le llegaron, y de esas contestó mal muy pocas.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fiabilidad/servicio" paso="mide" />
+
+Si todos los días fueran como ese, el servidor diría que falla nueve minutos al mes. El cliente que solo espera un segundo diría que falla ocho horas. Los dos han contado bien.
+
+### Un byte de cada diez mil
+
+<Desarrolla tema="integridad-y-disponibilidad-de-los-datos" />
+
+Con los datos, el mismo porcentaje es otra cosa. Si en un archivo de 2 GB está bien el 99,99 % de los bytes, hay 200 KB estropeados, y lo normal es que el programa no arranque o que la base de datos no se abra <F id="16_lib_2016_google_sre_26_data_integrity" en="«Data Integrity’s Strict Requirements»" />. Una hora mala al año se perdona, y con un byte malo de cada diez mil casi ningún archivo sirve.
+
+Tampoco basta con que estén bien. El libro habla de un proveedor de correo que estuvo días sin servicio, anunció que lo había perdido todo y poco después dijo que no, que los mensajes se podían recuperar. No faltaba ni uno. Para entonces mucha gente se había buscado otra dirección. La conclusión de los autores es que cuidar los datos es el medio, y que lo que se busca es que la gente los tenga cuando los necesita <F id="16_lib_2016_google_sre_26_data_integrity" en="«Data Integrity Is the Means; Data Availability Is the Goal»" />.
+
+De ahí sale una cuenta que ayuda a decidir en qué gastar el esfuerzo. Un archivo que se estropea una vez al año, y que se detecta y se arregla en media hora, ha estado bien el 99,99 % del tiempo. El mismo archivo, si nadie se da cuenta hasta que lo va a abrir y no hay de dónde sacarlo, no vuelve a estar bien nunca.
+
+## El mismo trabajo, cien veces más lento
+
+<Desarrolla tema="de-donde-sale-la-variabilidad" />
+
+Hay servidores que contestan casi siempre en 10 ms y que alguna vez, con la misma petición, tardan un segundo. Jeffrey Dean y Luiz André Barroso, de Google, hicieron la lista de las causas en 2013 <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="pp. 1 y 3" />. En la misma máquina hay más programas, y se quitan unos a otros el procesador, la caché o la red. Hay procesos de fondo que apenas gastan, pero que cuando les toca lo paran todo unos milisegundos. Hay limpiezas que no se pueden saltar, como la compactación de <C id="arboles-lsm" /> o el <C id="recolectar-basura">recolector de basura</C>. Y hay colas en cada servidor y en cada conmutador de la red, que alargan lo que ya venía largo.
+
+El hardware pone lo suyo. Un procesador puede ir un rato por encima de la potencia que aguanta, y si el rato se alarga frena para no calentarse. Los ahorros de energía hacen esperar a que algo despierte. Un SSD tiene que ir juntando los bloques que ya no valen, y mientras lo hace una lectura puede tardar cien veces más.
+
+Ninguna de esas cosas es una avería, y no se pueden quitar todas. Las peticiones a las que les toca una forman la <Define id="cola-de-latencia">cola de latencias</Define>, las más lentas, las que quedan al final cuando se ordenan todas por lo que han tardado. La media no las enseña. Con 99 peticiones de 10 ms y una de un segundo sale una media de 20 ms, y 20 ms no ha tardado ninguna. Por eso se dan percentiles. El percentil 99 es el tiempo en el que habían terminado 99 de cada cien, y el 99,9, el de 999 de cada mil.
+
+## El último en contestar
+
+<Desarrolla tema="el-abanico-amplifica-la-cola" />
+
+Una lenta de cada cien no parece mucho. Pero una búsqueda en la web no se le hace a un servidor. El índice está repartido entre muchísimos, a todos se les pregunta a la vez y hay que esperar al último.
+
+<Codigo ejemplo="fiabilidad/cola" archivo="abanico.py" region="abanico" />
+
+<Predice id="una-lenta-de-cada-cien" pregunta="Cada servidor es lento en una de cada cien respuestas. De las peticiones que preguntan a cien servidores, ¿cuántas dan con alguno lento?" ejemplo="fiabilidad/cola" paso="abanico">
+  <Opcion>Una de cada cien, igual que antes</Opcion>
+  <Opcion salida="100      63.4 % (63.4)">Casi dos de cada tres</Opcion>
+  <Opcion>Todas, porque de cada cien respuestas una es lenta</Opcion>
+  <Respuesta>
+  El 63 %. Basta con que falle uno de los cien. No son todas porque la suerte no reparte tan igual, y hay peticiones en las que no toca ninguno y otras en las que tocan dos o tres.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fiabilidad/cola" paso="abanico" />
+
+Entre paréntesis está lo que ha salido probando veinte mil veces, y al lado, lo que da la cuenta:
+
+<Ecuacion id="ec-abanico" />
+
+Con servidores diez veces más cuidadosos se gana menos de lo que parece, porque basta con preguntar a más. Si es lenta una de cada diez mil y hay dos mil servidores, casi una de cada cinco peticiones se queda esperando <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3" />. En un servicio de Google medido de verdad, cualquiera de los servidores del final contestaba antes de 10 ms 99 de cada cien veces. Para tener las respuestas de todos, el percentil 99 era de 140 ms. Y si se conformaban con el 95 % de ellos, 70 <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3 y tabla 1, p. 4" />. La mitad de la espera era por los pocos que faltaban.
+
+Una caché no lo arregla, a no ser que quepa en ella todo lo que se puede pedir. Las que contesta la caché ya eran las rápidas <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3" />.
+
+<Instrumento id="ins-abanico-y-cola" />
+
+### Limpiar todos a la vez
+
+<Desarrolla tema="menos-variabilidad-en-cada-componente" />
+
+Dentro de cada servidor se puede hacer algo <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 3" />. Lo primero, no poner en la misma cola lo que espera una persona y lo que se está haciendo para mañana. Para que eso funcione, las colas de debajo, como la del disco, tienen que ser cortas, porque lo que ya ha entrado en ellas no se puede adelantar. Los servidores de archivos de Google le dan al sistema operativo muy pocas lecturas cada vez y guardan las demás en sus propias colas, ordenadas por prisa.
+
+Lo segundo, partir en trozos las peticiones muy largas, para que entre trozo y trozo pasen las cortas. Y lo tercero, las limpiezas. También se parten, se frenan y se dejan para las horas tranquilas. Queda decidir quién limpia cuándo. Parece prudente hacerlo por turnos, y que nunca haya muchas máquinas ocupadas a la vez:
+
+<Codigo ejemplo="fiabilidad/cola" archivo="abanico.py" region="limpieza" />
+
+<Salida ejemplo="fiabilidad/cola" paso="limpieza" />
+
+Todas limpian lo mismo en los dos casos. Por turnos, casi dos de cada tres segundos hay alguna limpiando, y como hay que esperar a la última, esos segundos son lentos para todo el mundo. Haciéndolo a la vez, lo pasa mal quien pregunte en ese segundo, y los otros 99 no hay ninguna ocupada.
+
+## Preguntar a dos
+
+<Desarrolla tema="peticiones-cubiertas" />
+
+De los datos suele haber varias copias, por si se pierde una. Si una copia está tardando, se puede preguntar en otra. Una <Define id="peticion-cubierta">petición cubierta</Define> se manda a una y, si a los pocos milisegundos no ha contestado, también a otra. Se usa la respuesta que llegue antes, y la que queda se anula <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 4" />.
+
+<Codigo ejemplo="fiabilidad/cola" archivo="cubiertas.py" region="cubierta" />
+
+<Predice id="otra-copia-a-los-diez-milisegundos" pregunta="En este modelo casi todas las respuestas tardan unos 5 ms, y una de cada cien, entre 50 y 1000. Reunir las cien que hacen falta lleva 345 ms de mediana. ¿En cuánto se queda si a los 10 ms se le pregunta a otra copia?" ejemplo="fiabilidad/cola" paso="cubiertas">
+  <Opcion>En la mitad, porque ahora hay dos copias trabajando</Opcion>
+  <Opcion salida="otra copia a los 10 ms            14">En unos 14 ms</Opcion>
+  <Opcion>En unos 100 ms, y hay que mandar el doble de peticiones</Opcion>
+  <Respuesta>
+  En unos 14, los 10 de espera y los 4 o 5 que tarda la segunda. De más solo se ha mandado un 3 %, porque a los 10 ms ya habían contestado casi todas.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fiabilidad/cola" paso="cubiertas" />
+
+Si se espera hasta los 20 ms se manda solo un 1 % de más, y la mediana sube a 24. Preguntando a las dos desde el principio baja a 8, a cambio de que los servidores tengan que hacer el doble, y eso los haría a todos más lentos, cosa que este modelo no cuenta. Dean y Barroso aconsejan esperar lo que tardan 95 de cada cien, y así la carga no sube más de un 5 %. Leyendo mil claves repartidas en cien servidores de BigTable, y preguntando a la segunda a los 10 ms, a ellos el percentil 99,9 les bajó de 1800 ms a 74, con un 2 % más de peticiones <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 4" />.
+
+El nuestro no baja tanto. De cada cien veces, en una son lentas las dos copias de alguna de las respuestas, y a la segunda no la cubre nadie.
+
+La última fila es el caso en que no sirve de nada. Si lo que se atasca es la petición, porque da con un error del programa o porque pide muchísimo, la otra copia se atasca igual, y se ha hecho dos veces lo que más cuesta <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 5" />. Pasa lo mismo el día en que van lentos todos los servidores. Ninguna contesta a los 10 ms, se pregunta todo dos veces y van más lentos todavía, así que hace falta un tope como los de <C id="resiliencia-entre-servicios" />. Y lo que se manda dos veces se puede hacer dos veces, de modo que tiene que ser una lectura o una <T id="operacion-idempotente">operación idempotente</T>.
+
+### En dos colas
+
+<Desarrolla tema="peticiones-atadas" />
+
+Para saber que la primera va lenta se han gastado 10 ms en esperarla. Se podría elegir mejor desde el principio si se supiera dónde se tarda. Muchas veces es en la cola, y una petición que ya ha empezado suele tardar más o menos lo previsto <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 4" />. Preguntar antes a varios servidores cuál tiene la cola más corta ayuda algo. Pero la cola cambia entre que se pregunta y se llega, no se sabe cuánto va a costar lo que hay dentro, y si preguntan muchos a la vez acaban todos en la misma <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 5" />.
+
+La <Define id="peticion-atada">petición atada</Define> se pone en las dos, y en cada una va escrito dónde está la otra. El servidor que la empieza avisa al otro, que la quita de su cola:
+
+<Codigo ejemplo="fiabilidad/cola" archivo="atadas.py" region="discos" />
+
+<Salida ejemplo="fiabilidad/cola" paso="atadas" />
+
+Con los discos al 60 %, la mediana baja casi a la mitad y el percentil 99,9 pasa de 216 a 73 ms. Son mejores tiempos que los de una sola copia con los discos al 30 %. Cuesta un 2 % más de disco, el de las lecturas que han empezado en los dos sitios antes de que llegara el aviso. Pasaría mucho más si las dos salieran a la vez y encontraran las colas vacías, así que la segunda se manda un poco después, lo que tardan dos mensajes.
+
+En el sistema de archivos de Google bajaron un 16 % la mediana y casi un 40 % el percentil 99,9, con menos de un 1 % más de disco. Además, con un trabajo de ordenación enorme en las mismas máquinas, las lecturas atadas tardaban casi lo mismo que sin atar en un grupo casi parado <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 5 y tabla 2" />. Eso les permitía juntar en un solo grupo de máquinas lo que antes tenían en dos.
+
+### Cuando siempre es la misma
+
+<Desarrolla tema="adaptarse-a-la-larga" />
+
+Las dos ideas de antes deciden en milisegundos. Hay sitios que van lentos durante horas, y para esos conviene otra cosa. Si se corta la información en tantas particiones como máquinas hay, a una le tocará lo que todos piden, y no hay manera de aliviarla sin partirlo de nuevo. BigTable hace muchas más particiones que máquinas. Con unas veinte en cada una, mover una quita un 5 % del trabajo, y si la máquina se apaga, las suyas se reparten entre muchas y vuelven antes. De lo más pedido se hacen además más copias, como con las páginas famosas en el buscador <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="pp. 5-6" />.
+
+Y a veces se va mejor con una máquina menos. Cuando una contesta tarde una y otra vez, se deja de contar con ella. Suele ser algo pasajero, otro programa que está gastando su procesador o su red, así que se le siguen mandando peticiones de prueba, sin esperar la respuesta, para saber cuándo vuelve a estar bien <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 6" />. Suele pasar cuando hay mucha carga, y entonces se está quitando un servidor justo cuando más falta parece que hace.
+
+### Contestar sin que hayan llegado todas
+
+<Desarrolla tema="resultados-suficientes" />
+
+Un banco no puede enseñar el saldo a falta de un servidor. Un buscador sí puede contestar cuando ha mirado casi todo. La probabilidad de que justo el servidor que falta tenga el mejor resultado es de menos de una entre mil, y todavía menor porque de los documentos importantes hay varias copias. Google lo hace alguna vez, cuidando de que sea raro, y con lo que no es la búsqueda es menos estricto. Si los anuncios o el corrector ortográfico no llegan a tiempo, la página sale sin ellos <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="p. 6" />.
+
+Preguntar a miles tiene otro peligro. Si una petición concreta da con un error que nadie había visto, tumba los miles a la vez. Por eso algunas búsquedas van primero a uno o dos servidores, que hacen de canarios como los que se bajaban a las minas. Si contestan bien en un tiempo razonable, se pregunta a los demás. Hay que esperarlos, y aun así apenas se nota, porque esperar a uno es mucho menos que esperar al último de mil <F id="16_pap_2013_dean_barroso_the_tail_at_scale_cacm" en="pp. 6-7" />.
+
+## ¿Quién ha tardado?
+
+<Desarrolla tema="por-que-trazar" />
+
+Todo lo anterior cuenta con que se sabe dónde está lo lento. En 2010 una búsqueda de Google podía pasar por miles de máquinas y por muchos servicios. El ingeniero que ve que una ha tardado demasiado no sabe con seguridad qué servicios ha usado, porque se añaden y se cambian de una semana a otra. Casi todos los llevan otros equipos y no los conoce por dentro. Y las máquinas trabajan para más gente a la vez, así que la culpa puede ser de un programa que no tiene nada que ver <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 1" />.
+
+Cada máquina apunta lo que hace en su propio archivo, mezclado con las otras mil peticiones que estaba atendiendo. Para juntar lo de una sola hay dos caminos. Uno es mirar desde fuera qué mensajes van y vienen y deducir con estadística cuáles van juntos. Vale para cualquier programa, y necesita muchos datos para acertar. El otro es que cada apunte lleve escrito de qué petición es, y para eso los programas tienen que pasárselo de unos a otros <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 3" />. Es lo que hace Dapper, el sistema de Google.
+
+### Cinco máquinas y cinco relojes
+
+<Desarrolla tema="arbol-de-tramos" />
+
+Una petición entra por A. A les pide algo a la vez a B y a C, y C, antes de contestar, llama a D y cuando la tiene llama a E:
+
+<Codigo ejemplo="fiabilidad/traza" archivo="cinco.py" region="servicios" />
+
+Las cinco apuntan cuándo piden, reciben, contestan y tienen la respuesta, y cada una lo hace con la hora de su reloj.
+
+<Predice id="ordenar-los-apuntes-por-la-hora" pregunta="Se juntan los apuntes de las cinco máquinas y se ordenan por la hora que pone en cada uno. ¿Cuál sale el primero?" ejemplo="fiabilidad/traza" paso="apuntes">
+  <Opcion>El de A cuando recibe la petición</Opcion>
+  <Opcion salida="-37  C recibe   C.ficha">Uno de C, 37 ms antes de que la petición haya llegado</Opcion>
+  <Opcion>El de A cuando llama a B, porque el primero se escribe al terminar</Opcion>
+  <Respuesta>
+  Uno de C. Su reloj va 40 ms atrasado, y según las horas ha contestado a una pregunta que aún no le habían hecho.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fiabilidad/traza" paso="apuntes" />
+
+Con <C id="relojes-logicos">relojes que no van a la par</C> el orden no se puede sacar de las horas. Lo que se apunta es quién ha llamado a quién. Todo lo de una petición lleva el mismo número, sacado al azar al llegar, y es su <Define id="traza-distribuida">traza</Define>. Cada llamada es un <Define id="tramo-de-traza">tramo</Define>, con un número suyo y el del tramo desde el que se ha hecho, que es su padre. Son enteros de 64 bits, y nadie comprueba que no se repitan, porque es muy poco probable <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 3" />. Los tres viajan en la cabecera de la llamada:
+
+<Codigo ejemplo="fiabilidad/traza" archivo="trazas.py" region="llamar" />
+
+Con eso se vuelve a montar el árbol, y las horas ya solo sirven para saber cuánto ha durado cada cosa. Las dos del servidor son del mismo reloj, así que su diferencia es buena. Para colocarlas al lado de las de quien llama se usa que nadie recibe antes de que le pidan ni contesta después de que tengan la respuesta. Entre esos dos límites está lo que se llevan los relojes <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 4" />. Nosotros cogemos la mitad:
+
+<Codigo ejemplo="fiabilidad/traza" archivo="cinco.py" region="arbol" />
+
+<Salida ejemplo="fiabilidad/traza" paso="arbol" />
+
+Donde hay un asterisco, A estaba esperando a ese tramo. Más adelante se ve cómo se calcula.
+
+<Lamina id="lam-arbol-de-tramos" />
+
+### Sin que el programa se entere
+
+<Desarrolla tema="instrumentar-sin-tocar-la-aplicacion" />
+
+`buscar`, `ficha` y los demás no dicen nada de trazas. Si hiciera falta que cada equipo añadiera algo a su programa, y que no se equivocara nunca, faltaría justo el trozo que se quiere mirar. En Dapper lo hacen las bibliotecas que ya usa todo el mundo. La petición en curso se guarda en el <T id="almacenamiento-local-de-hilo">almacenamiento local de cada hilo</T>, y la biblioteca de <T id="llamada-a-procedimiento-remoto">llamadas remotas</T> la mira cuando el programa llama a otro <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 4" />:
+
+<Codigo ejemplo="fiabilidad/traza" archivo="trazas.py" region="contexto" />
+
+Eso sirve mientras el trabajo no cambie de hilo. Cuando se deja una tarea para que la haga otro, el contexto se queda en el primero. En Google las retrollamadas las crea también una biblioteca común, que guarda el contexto de quien las crea y lo pone en el hilo que las ejecuta <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 4" />. Escribirla es uno de los ejercicios.
+
+Todo ello son menos de mil líneas en C++ y menos de ochocientas en Java. A los programas viejos les bastó con compilarse otra vez. De los miles que había, a 40 en C++ y a 33 en Java hubo que pasarles el contexto a mano, porque repartían el trabajo a su manera <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="pp. 5-6 y 12" />.
+
+### De cada máquina a una fila
+
+<Desarrolla tema="recoger-las-trazas" />
+
+Cada máquina escribe sus tramos en un archivo suyo. Un programa que está siempre en marcha los va leyendo y los lleva a BigTable, donde cada traza es una fila y cada tramo una columna. La mitad de las veces un tramo tarda menos de quince segundos en llegar. El percentil 98 es de menos de dos minutos tres cuartas partes del tiempo, y el resto puede ser de horas <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 5" />.
+
+Parecería más fácil que cada servidor mandara su trozo de la traza con la respuesta. En Google hay trazas con miles de tramos, y muchas respuestas ocupan menos de diez kilobytes, así que la traza sería casi todo lo que viaja y cambiaría lo que se quiere medir. Tampoco lleva lo que se ha preguntado ni lo que se ha contestado, solo el nombre del método. Quien busca un servidor lento no tiene por qué leer las búsquedas de nadie <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 5" />.
+
+### Una de cada mil
+
+<Desarrolla tema="cuanto-cuesta-trazar" />
+
+Un tramo ocupa poco, y no guardarlo cuesta casi nada. Este es como los nuestros, escrito en Rust. La función `anota` mira primero si la traza de este hilo se guarda:
+
+<RayosX id="rx-tramo-de-dapper" />
+
+En un servidor de 2,2 GHz de los de 2010, crear y cerrar el primer tramo de una traza llevaba 204 ns, y los demás, 176, porque no tienen que inventarse el número de la traza. Una anotación costaba 40 ns si se guardaba y 9 si no. En el almacén cada tramo ocupaba 426 bytes de media <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="pp. 6-7" />. A los 72 del nuestro les faltan el nombre de la máquina, las anotaciones y casi todo lo que sirve para buscar después.
+
+Son números muy pequeños, y aun así, trazando todas las búsquedas, cada una tardaba un 16 % más. Trazando una de cada dieciséis, un 2 %, que ya no se distinguía del error de la medida <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 7 y tabla 2" />. Dapper empezó con una de cada 1024. En un servicio con miles de peticiones por segundo, lo que pasa a menudo acaba saliendo en alguna. En uno que recibe diez por minuto, no, y por eso cuando escribieron el artículo estaban cambiando la regla, para fijar el número de trazas por unidad de tiempo en lugar de la proporción <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 7" />.
+
+Si la petición no es de las elegidas, no tiene que apuntarla nadie, y eso lo tienen que saber todas las máquinas por las que pasa.
+
+<Predice id="cada-maquina-por-su-cuenta" pregunta="Hay cien mil trazas de veinte tramos, cada uno en una máquina. Si cada máquina decide por su cuenta guardar uno de cada dieciséis, ¿cuántas trazas quedan enteras?" ejemplo="fiabilidad/traza" paso="muestreo">
+  <Opcion>Unas seis mil, una de cada dieciséis</Opcion>
+  <Opcion>Unas trescientas</Opcion>
+  <Opcion salida="cada uno decide     6.3 %     72798        0">Ninguna</Opcion>
+  <Respuesta>
+  Ninguna. Tendría que tocarle a cada una de las veinte. De casi tres de cada cuatro queda algún trozo suelto, y con un trozo no se sabe quién hacía esperar a quién.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="fiabilidad/traza" archivo="muestreo.py" region="decide" />
+
+<Salida ejemplo="fiabilidad/traza" paso="muestreo" />
+
+La segunda manera no necesita que las máquinas se hablen. Calculan una <T id="funcion-hash">función hash</T> del número de la traza, y a todas les sale lo mismo. Dapper decide al empezar la petición, y solo en las elegidas van los números con cada llamada <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 4" />. La función hash la usa después, a la entrada del almacén, para tirar trazas enteras cuando llega más de lo que se puede escribir. Entre todas las máquinas salía más de un terabyte al día <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 8" />.
+
+### Dónde merece la pena
+
+<Desarrolla tema="lo-que-ensenan-las-trazas" />
+
+En nuestro árbol B tarda 30 ms, y hacerlo más rápido no serviría de nada. Cuando acaba, C no ha terminado todavía. Los tramos con asterisco son el camino crítico, los que había que esperar para poder contestar. Se saca desde el final hacia atrás:
+
+<Codigo ejemplo="fiabilidad/traza" archivo="cinco.py" region="critico" />
+
+En Google un ingeniero escribió algo así para las búsquedas más lentas, y se encontró con que la mayoría habían tenido problemas de red justo en ese camino. Hasta entonces, gente con mucha experiencia se equivocaba una y otra vez sobre la causa <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 11" />. El equipo que revisa los anuncios vio en las suyas llamadas que se hacían una detrás de otra sin necesidad, como la de D y la de E aquí, y preguntas que iban a la base de datos principal y podían haber ido a una copia. Calculan que al terminar tardaban cien veces menos <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 10" />.
+
+Juntando muchas trazas sale también qué servicio depende de cuál, que en un sitio así no está escrito en ninguna parte, y quién está cargando un almacén que usan todos <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="pp. 11-12" />.
+
+Lo que se ve en una traza es dónde se ha ido el tiempo. Por qué, muchas veces no. Si un tramo es lento porque tenía otras peticiones delante, en el árbol sale largo y ya está. Y si un programa junta diez escrituras de diez personas en una sola, se la apuntan entera a una de ellas <F id="16_pap_2010_sigelman_barroso_burrows_dapper_tracing_google" en="p. 12" />.
+
+## Lo que se hace cada noche
+
+<Desarrolla tema="tareas-periodicas" />
+
+En Unix, `cron` tiene una lista de órdenes con la hora a la que toca cada una y las va lanzando. Lanza y se olvida. Si el ordenador estaba apagado a las tres de la mañana, lo de las tres no se hace ese día, a no ser que esté instalado `anacron`, que apunta cuándo fue la última vez y recupera lo que se saltó <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Reliability Perspective»" />.
+
+Para saber si eso está bien hay que mirar qué tarea es. Una limpieza de archivos viejos se puede repetir, y si un día no se hace, la siguiente lo arregla. Una nómina no se puede saltar. Un boletín para miles de personas no se puede mandar dos veces, porque no hay manera de traerlo de vuelta. Google, si no puede saber si algo se ha lanzado, prefiere no lanzarlo. Lo que falta lo ve el dueño de la tarea y lo manda a mano, y lo que se ha hecho dos veces a menudo no tiene arreglo <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Cron Jobs and Idempotency»" />.
+
+### Cuando se apaga el que lanza
+
+<Desarrolla tema="cron-repartido" />
+
+En un centro de datos con mil máquinas, si `cron` está en una y esa se estropea, se quedan sin tareas las mil. Google tiene varias copias del programa en máquinas distintas, de acuerdo entre ellas con <C id="paxos" />. Una es la que manda y la única que lanza. Antes de cada lanzamiento lo anuncia, y espera a que lo sepa la mayoría. Al acabar lo anuncia otra vez <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«The leader»" />. Si se apaga, se elige otra en menos de un minuto, y la nueva sabe qué se había empezado y no se había terminado <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«The follower»" />.
+
+Lanzar una tarea son varias llamadas al planificador del centro de datos, y puede que se haya quedado a la mitad:
+
+<Codigo ejemplo="fiabilidad/cron" archivo="relevo.py" region="lider" />
+
+<Predice id="lo-que-hace-la-que-releva" pregunta="La nueva encuentra una tarea de tres trabajos empezada y sin terminar. ¿Qué tiene que hacer para que cada uno salga una sola vez, se apagara donde se apagara la otra?" ejemplo="fiabilidad/cron" paso="tabla">
+  <Opcion>Lanzar los tres otra vez, y así no falta ninguno</Opcion>
+  <Opcion>No lanzar nada, porque el anuncio estaba hecho</Opcion>
+  <Opcion salida="mirando           1 1 1    1 1 1    1 1 1    1 1 1    1 1 1">Mirar cuáles existen y lanzar los que falten</Opcion>
+  <Respuesta>
+  Mirar cuáles existen. El anuncio dice que se empezó, y no hasta dónde se llegó. Eso solo lo sabe quien recibió las llamadas.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="fiabilidad/cron" archivo="relevo.py" region="relevo" />
+
+<Salida ejemplo="fiabilidad/cron" paso="tabla" />
+
+Para mirar si un trabajo existe hay que saber cómo se llama antes de haberlo lanzado. Los nombres se deciden al anunciarlo y se reparten con el anuncio <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Resolving partial failures»" />. Si se llamaran igual todas las noches, pasaría esto cuando la segunda noche se apaga justo después de anunciar:
+
+<Codigo ejemplo="fiabilidad/cron" archivo="relevo.py" region="ayer" />
+
+<Salida ejemplo="fiabilidad/cron" paso="ayer" />
+
+Ve los de ayer, cree que son los de hoy y no lanza ninguno. Con la hora prevista en el nombre no se confunden.
+
+La que ha dejado de mandar tiene que dejar de lanzar en ese mismo momento, aunque ella se encuentre bien. A veces no se ha apagado y solo se ha quedado sin red, y con dos mandando se vuelve a lanzar todo dos veces <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«The leader»" />.
+
+Los apuntes de Paxos están en el disco de cada copia, y no en el sistema de archivos repartido. Son escrituras muy pequeñas, que allí salen caras, y un servicio del que dependen tantos no debe caerse porque se caiga otro. De vez en cuando guardan una foto del estado entero, y esa sí se copia fuera. Suele haber tres, y si se perdieran a la vez los tres discos faltaría lo último desde la foto <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Tracking the State of Cron Jobs» y «Storing the State»" />.
+
+Queda algo más tonto. Casi todo el mundo, para una tarea diaria, escribe `0 0 * * *`, a medianoche en punto. Si son treinta equipos y cada tarea pone en marcha miles de procesos, la medianoche es la peor hora del centro de datos. En Google se puede poner una interrogación en lugar del número, que quiere decir que da igual, y el programa elige con una función hash de la tarea <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Running Large Cron»" />:
+
+<Codigo ejemplo="fiabilidad/cron" archivo="medianoche.py" region="interrogante" />
+
+<Salida ejemplo="fiabilidad/cron" paso="medianoche" />
+
+## De dónde se saca lo borrado
+
+<Desarrolla tema="defensa-por-capas-de-los-datos" />
+
+Los datos se pierden de muchas maneras. Los puede borrar quien los usa, quien lleva el servicio, un error de la aplicación, uno de los programas de debajo, un disco o un incendio. Puede perderse todo o lo de unos pocos. Y puede ser de golpe o ir faltando un poco cada día. Seis por dos y por dos, el libro cuenta 24 combinaciones <F id="16_lib_2016_google_sre_26_data_integrity" en="«Types of Failures That Lead to Data Loss»" />. De 19 recuperaciones que hubo que hacer en Google, lo más común era un error de un programa que borraba cosas o las dejaba apuntando a otras que ya no estaban. Y las más difíciles, las de un goteo que se descubrió semanas o meses después.
+
+Tener varias copias del servicio en marcha no sirve para eso. Una réplica está para repetir enseguida lo que se hace en la otra, y repite también el borrado <F id="16_lib_2016_google_sre_26_data_integrity" en="«Scaling issues: Fulls, incrementals, and the competing forces of backups and restores»" />. Lo primero que sirve es la papelera. Con el <Define id="borrado-suave">borrado suave</Define> lo borrado se marca, la aplicación deja de verlo y se destruye pasadas unas semanas, entre 15 y 60 días según el servicio. La mayoría de los errores se notan antes <F id="16_lib_2016_google_sre_26_data_integrity" en="«First Layer: Soft Deletion»" />. No puede ser mucho más largo, porque quien borra algo suyo tiene derecho a que se borre.
+
+Detrás están las copias de seguridad, que en muchos servicios de Google llegan entre 30 y 90 días atrás <F id="16_lib_2016_google_sre_26_data_integrity" en="«Second Layer: Backups and Their Related Recovery Methods»" />. Y tienen que estar en otro tipo de almacén, porque un fallo del que se está usando se llevaría las dos cosas. Este es un programa que borra sin querer veinte canciones al día, y una de cada cinco la acababan de subir:
+
+<Codigo ejemplo="fiabilidad/datos" archivo="capas.py" region="rescata" />
+
+<Predice id="a-los-cuarenta-y-cinco-dias" pregunta="La papelera guarda 30 días, y las copias de cada noche, 60. Alguien lo nota a los 45 y para el programa. ¿Cuántas de las 900 canciones se han perdido?" ejemplo="fiabilidad/datos" paso="capas">
+  <Opcion>Ninguna, porque las copias llegan a 60 días</Opcion>
+  <Opcion salida="45 días        900        600     235         65">Unas 65</Opcion>
+  <Opcion>Unas 300, las que ya no están en la papelera</Opcion>
+  <Respuesta>
+  Unas 65. Las 600 últimas siguen en la papelera. Casi todas las demás están en la copia de la noche anterior a que se borraran, y las que se subieron y se borraron el mismo día no llegaron a ninguna.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fiabilidad/datos" paso="capas" />
+
+En la tabla lo que más cambia el resultado es la primera columna. Por eso la tercera defensa es enterarse pronto. Son programas que recorren los datos y comprueban lo que no puede dejar de cumplirse, como que cada canción que sale en una lista tenga su audio. Los de Gmail pasan casi todos una vez al día, y gastan una parte considerable de sus máquinas. A cambio, quien cambia el código sabe que si estropea algo se verá en 24 horas. Si comprueban demasiadas cosas, fallan con cualquier cambio inofensivo y la gente acaba quitándolos, así que solo se mira lo que sería un desastre <F id="16_lib_2016_google_sre_26_data_integrity" en="«Out-of-band data validation»" />.
+
+### Una copia hay que abrirla
+
+<Desarrolla tema="recuperar-no-solo-copiar" />
+
+Una tienda guarda sus pedidos en SQLite, y cada noche alguien copia el archivo. Aquí hay 9500 pedidos, todos confirmados:
+
+<Codigo ejemplo="fiabilidad/datos" archivo="restaurar.py" region="escribe" />
+
+<Predice id="abrir-la-copia" pregunta="Se copia el archivo con la tienda abierta, se abre la copia y SQLite dice que está bien. ¿Cuántos pedidos tiene?" ejemplo="fiabilidad/datos" paso="restaurar">
+  <Opcion>9500</Opcion>
+  <Opcion salida="copiando el archivo     126976  ok           9000">9000</Opcion>
+  <Opcion>Ninguno, porque a una base de datos abierta no se le puede copiar el archivo</Opcion>
+  <Respuesta>
+  9000. Los 500 últimos estaban confirmados, pero seguían en el <T id="registro-de-escritura-anticipada">registro de escritura anticipada</T>, que es otro archivo, y ese no se ha copiado.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fiabilidad/datos" paso="restaurar" />
+
+La orden de copiar no dio ningún error, y la base de datos copiada está sana. Lo único que lo descubre es abrirla y contar. La documentación de SQLite avisa de que ese otro archivo es parte de la base de datos, y de que sin él se pueden perder transacciones confirmadas <F id="sqlite-2024-documentacion-3-46-1" en="«Write-Ahead Logging», §4" />. La copia buena se le pide a SQLite, que sabe dónde está cada cosa.
+
+En el libro lo dicen con un chiste conocido, que nadie quiere hacer copias y lo que la gente quiere son restauraciones <F id="16_lib_2016_google_sre_26_data_integrity" en="«Backups Versus Archives»" />. De lo que se pueda restaurar, y de cuánto se tarde, depende todo lo demás. Una copia completa cada mucho tiempo y muchas pequeñas después es barata de hacer, y para volver hay que pasar por todas. Lo que se guarda para dentro de siete años por si lo pide un juez puede tardar una semana en aparecer, y con lo que necesita el servicio para funcionar eso no vale. Así que la restauración se prueba entera y todo el rato, con un programa, y avisa si un día no ha terminado bien <F id="16_lib_2016_google_sre_26_data_integrity" en="«Knowing That Data Recovery Will Work»" />.
+
+En febrero de 2011 desapareció una parte del correo de Gmail, y las defensas de dentro no pudieron con ello. Quedaban las cintas, que hasta entonces no se habían usado para algo tan grande con datos de clientes. Como lo habían ensayado muchas veces, supieron decir cuánto tardarían. Recuperaron más del 99 % antes de la hora anunciada <F id="16_lib_2016_google_sre_26_data_integrity" en="«Sunday, February 27, 2011, late in the evening»" />.
+
+Las canciones de 2012 costaron más. Las cintas estaban en otro sitio y hubo que traer más de 5000 en camiones. Eran 1,5 petabytes. El ensayo anual lo habían hecho pocas semanas antes. En él habían probado la herramienta que usaron, y por otros ensayos sabían que cargar tantas cintas a mano es cientos de veces más rápido que con los robots. En siete días volvieron a sonar 436 223 canciones. Otras 161 000 no estaban en ninguna cinta, porque se habían borrado antes de la primera copia. La mayoría eran compradas o de promoción y seguían en la tienda, y las que había subido la gente se le pidieron al programa de cada uno, que las mandó otra vez <F id="16_lib_2016_google_sre_26_data_integrity" en="«First wave of recovery» y «Second wave of recovery»" />.
+
+El error estaba entre dos partes del borrado, que tenían que ir una detrás de otra. Se habían hecho con mucho margen entre las dos. Los datos crecieron, la primera empezó a tardar más, se hicieron arreglos para que diera tiempo, y al reescribirlo todo el margen dejó de bastar. Cada vez había más canciones que la segunda miraba antes de que la primera hubiera terminado <F id="16_lib_2016_google_sre_26_data_integrity" en="«Addressing the root cause»" />. Es una <T id="condicion-de-carrera">condición de carrera</T>, aunque los que corran sean dos programas y no dos hilos.
+
+## Volver a un sitio conocido
+
+<Desarrolla tema="disenar-para-recuperarse" />
+
+Otro libro de Google, sobre sistemas seguros, separa cuatro clases de errores de los que hay que saber volver <F id="16_lib_2020_google_bsrs_09_design_recovery" en="«What Are We Recovering From?»" />. Los hay al azar, como un bit que cambia solo o un disco que se rompe. Los hay sin querer, de alguien que hacía su trabajo. Están los del software, que son de estos últimos pero hechos meses antes. Y están los que alguien hace adrede. Cuando ocurre algo a menudo no se sabe de cuál se trata, así que conviene que el camino de vuelta sea el mismo para todos.
+
+Para volver a un sitio hay que saber cuál es. Si lo que tiene que haber en cada máquina está escrito, qué programas, en qué versión, con qué ajustes y con qué resumen criptográfico cada archivo, se puede comparar con lo que hay de verdad y corregir la diferencia, venga de donde venga <F id="16_lib_2020_google_bsrs_09_design_recovery" en="«Know Your Intended State, Down to the Bytes»" />. Si una parte está solo en la cabeza de quien la instaló, no hay con qué comparar.
+
+Lo que suele arreglar un problema más deprisa es volver a la versión de ayer. Lo malo es cuando la de ayer tenía un agujero de seguridad, porque quien quiera aprovecharlo solo necesita que la máquina vuelva atrás. Tampoco se puede prohibir del todo, porque el arreglo es también código nuevo y puede salir mal. El libro propone que cada versión lleve dos números. Uno sube cuando se tapa un agujero. El otro es el mínimo que esa versión va a admitir desde que arranque, y se sube más tarde, cuando el arreglo lleva un tiempo funcionando <F id="16_lib_2020_google_bsrs_09_design_recovery" en="«Minimum Acceptable Security Version Numbers»" />:
+
+<Codigo ejemplo="fiabilidad/recuperar" archivo="versiones.py" region="maquina" />
+
+<Salida ejemplo="fiabilidad/recuperar" paso="versiones" />
+
+La 8 tapa el agujero y todavía deja volver a la 7. La 9 ya no.
+
+El camino de vuelta no puede depender de lo que se ha roto. Para arreglar la red hace falta entrar en las máquinas, y si se entra por la red, y con una contraseña que comprueba un servidor de esa misma red, no hay por dónde empezar. Tiene que haber otra entrada, con lo mínimo, y hay que usarla de vez en cuando para saber que va <F id="16_lib_2020_google_bsrs_09_design_recovery" en="«Emergency Access»" />. Con la hora pasa algo parecido. Al repetir los apuntes de hace un año, los certificados con los que se firmaron están caducados, y si el programa los compara con la fecha de hoy los rechaza todos. El libro aconseja no fiarse de fechas, y usar números que alguien sube o una lista de lo que ya no vale <F id="16_lib_2020_google_bsrs_09_design_recovery" en="«Limit Your Dependencies on External Notions of Time»" />.
+
+Y las prisas se dejan preparadas. Un sistema que reparte versiones despacio, a unas pocas máquinas cada hora, tiene que saber hacerlo también a toda velocidad, cambiando un número. Si para las urgencias hay otro aparte, el día que hace falta es la primera vez que se usa en serio <F id="16_lib_2020_google_bsrs_09_design_recovery" en="«Design to Go as Quickly as Possible (Guarded by Policy)»" />.
+
+## Ejercicios
+
+<Ejercicio id="los-minutos-de-un-mes" titulo="Los minutos de un mes" tipo="lapiz">
+
+Un servicio promete un 99,95 % en 30 días. El día 4 está 9 minutos caído, y el día 11, otros 7.
+
+¿Cuánto le queda? El 20 quieren cambiar de base de datos, y calculan que habrá que parar 10 minutos. ¿Qué harías? Además, para contestar, el servicio necesita otros dos que prometen lo mismo y que fallan cada uno por su lado. ¿Puede prometer un 99,95 %?
+
+<Pista>
+
+Para que conteste tienen que estar bien los tres a la vez.
+
+</Pista>
+
+<Solucion>
+
+En 30 días hay 43 200 minutos, y el 0,05 % son 21,6. Se han gastado 16 y quedan 5,6. Los 10 minutos no caben. Se puede esperar al mes siguiente, o buscar una manera de cambiar que no pare el servicio, y es lo que haría yo si va a haber más cambios.
+
+Si los otros dos cumplen justo lo que prometen, están bien los dos a la vez el 99,95 % del 99,95 %, un 99,90 %. Aunque el nuestro no fallara nunca, saldría a 43 minutos al mes. Puede prometer menos, o seguir contestando algo cuando falte uno de los otros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-mil-servidores" titulo="Dos mil servidores muy buenos" tipo="lapiz">
+
+Cada servidor es lento una vez de cada 10 000, y cada petición pregunta a 2000.
+
+¿Cuántas peticiones son lentas? Si se manda una segunda copia de lo que tarda, y las dos copias son lentas cada una por su lado, ¿en cuántas queda? ¿Y si es la petición la que atasca a las dos?
+
+<Pista>
+
+Con la segunda copia, una respuesta es lenta solo si lo son las dos.
+
+</Pista>
+
+<Solucion>
+
+0,9999 elevado a 2000 es 0,819. Es lento el 18 % de las peticiones, casi una de cada cinco.
+
+Con dos copias una respuesta es lenta una vez de cada 10 000 × 10 000, cien millones. Con dos mil respuestas, 2000 entre cien millones son dos de cada cien mil peticiones. Las demás esperan unos milisegundos más, lo que se tarda en mandar la segunda.
+
+Si la culpa es de la petición, se queda en el 18 %, y se ha trabajado de más. En los sistemas de verdad hay un poco de cada cosa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-merece-la-pena-acelerar" titulo="Qué merece la pena acelerar" tipo="lapiz">
+
+Con el árbol de los cinco tramos. A trabaja 2 ms, llama a la vez a B y a C, y al tener las dos trabaja 3 más. B trabaja 30. C trabaja 4, llama a D, que trabaja 9, después a E, que trabaja 21, y termina con 2 más. Cada viaje por la red dura 1 ms.
+
+¿Cuánto tarda A si B se hace el doble de rápido? ¿Y si E tarda 10 ms menos? ¿Y si C llama a D y a E a la vez? En cada caso, ¿por dónde va el camino crítico?
+
+<Pista>
+
+Una llamada le cuesta a quien la hace lo que tarde el otro, más 2 ms de red.
+
+</Pista>
+
+<Solucion>
+
+Ahora B le cuesta a A 32 ms, y C, 42, porque dentro hay 4 + 11 + 23 + 2, que son 40. En total, 2 + 42 + 3 = 47.
+
+Con B en 15 ms sigue en 47. Se estaba esperando a C.
+
+Con E en 11, C baja a 30 y le cuesta 32, lo mismo que B. A tarda 37, y a partir de ahí da igual acelerar E si no se acelera también B.
+
+Llamando a la vez, C tarda 4 + 23 + 2 = 29 y le cuesta 31. A tarda 2 + 32 + 3 = 37, y ahora se espera a B. La misma mejora, sin que ninguna máquina vaya más rápido. Es lo que encontró el equipo de los anuncios.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-traza-que-se-pierde" titulo="La traza que se pierde" tipo="codigo">
+
+Con la biblioteca de trazas del capítulo, manda una tarea a un grupo de hilos y mira qué traza tiene dentro. Escribe después una función que envuelva la tarea para que se lleve la de quien la manda. Comprueba también qué traza ve la siguiente tarea que haga ese mismo hilo.
+
+<Pista>
+
+El contexto hay que leerlo cuando se envuelve la tarea, y no cuando se ejecuta. Al acabar hay que dejar el hilo como estaba.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="fiabilidad/traza" archivo="hilos.py" region="envuelve" />
+
+<Codigo ejemplo="fiabilidad/traza" archivo="hilos.py" region="prueba" />
+
+<Salida ejemplo="fiabilidad/traza" paso="hilos" />
+
+Sin envolverla la tarea no es de ninguna traza, y si llamara a otro servicio empezaría una nueva. En el almacén se verían dos árboles que no tienen nada que ver.
+
+La última línea es la que se suele olvidar. Los hilos de un grupo no se acaban, pasan de una tarea a otra, y sin el `finally` la siguiente petición seguiría en la traza de la anterior. Ese error es peor que perderla, porque el árbol parece bueno.
+
+</Solucion>
+
+</Ejercicio>

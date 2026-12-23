@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Las peticiones más lentas de un servicio, las que quedan al final cuando se ordenan todas por lo que han tardado. Se mira con percentiles, como el 99 o el 99,9.',
   frontera:
-    'No es una cola donde se espera turno. Es cola por la forma de la gráfica, que hacia la derecha se alarga y se queda muy baja.',
+    'Se llama así por la forma de la gráfica, que hacia la derecha se alarga y se queda muy baja. La cola en la que se espera turno es otra, aunque a menudo sea la causa de esta.',
   falsosAmigos: [
     {
       palabra: 'queue',

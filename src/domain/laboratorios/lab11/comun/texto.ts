@@ -1,16 +1,15 @@
 /** Números y listas como se escriben en el libro. */
+import { escritor } from '#dominio/texto/numeros.ts';
 
-/** Espacio fino que no se parte: separa los millares a partir de cinco cifras. */
-const ESPACIO_FINO = '\u202f';
+const conDecimales = (decimales: number): ((valor: number) => string) =>
+  escritor({ minimumFractionDigits: decimales, maximumFractionDigits: decimales });
 
-/** Un número con coma decimal. Los millares se separan a partir de 10 000, como pide la ortografía de la RAE. */
-export function numero(valor: number, decimales = 0): string {
-  const [entera = '', decimal] = Math.abs(valor).toFixed(decimales).split('.');
-  const agrupada = entera.length > 4 ? entera.replace(/\B(?=(?:\d{3})+$)/gu, ESPACIO_FINO) : entera;
-  const cifras = decimal === undefined ? agrupada : `${agrupada},${decimal}`;
-  const esCero = /^[0,]*$/u.test(cifras);
-  return valor < 0 && !esCero ? `−${cifras}` : cifras;
-}
+/** Los que se usan a todas horas, ya preparados: sin decimales, con uno y con dos. */
+const PREPARADOS = [0, 1, 2].map(conDecimales);
+
+/** Un número con los decimales que se pidan, aunque sean ceros: «1024», «16 384», «3,0». */
+export const numero = (valor: number, decimales = 0): string =>
+  (PREPARADOS[decimales] ?? conDecimales(decimales))(valor);
 
 /** Una parte de un todo como porcentaje: «20 %», «8,9 %». Con un todo vacío, 0 %. */
 export function porcentaje(parte: number, todo: number, decimales = 0): string {

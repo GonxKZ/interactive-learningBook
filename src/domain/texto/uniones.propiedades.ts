@@ -20,6 +20,9 @@ const trozo = fc.constantFrom(
   'día',
   'x86-64',
   'alto-bajo',
+  '-O2',
+  'C++-17',
+  '/usr/x86-64',
   '×',
   'n',
 );
@@ -49,4 +52,22 @@ test.prop([textos])('los trozos, juntos, son el texto tal cual', (texto) => {
         .map((trozo) => trozo.texto)
         .join(''),
     ).toBe(texto);
+});
+
+const conSignos = fc
+  .array(
+    fc.constantFrom('x86', '64', 'UTF', 'V', 'árbol', '-', '--', '+', '.', '/', ' ', '\n', '(', '@', '_'),
+    {
+      maxLength: 30,
+    },
+  )
+  .map((partes) => partes.join(''));
+
+test.prop([conSignos])('un nombre entero lleva guion, no lleva espacios y cabe en un teléfono', (texto) => {
+  for (const trozo of separarNombres(texto)) {
+    expect(trozo.texto).not.toBe('');
+    if (!trozo.junto) continue;
+    expect(trozo.texto).toMatch(/^(?=.*-)\S{2,24}$/u);
+    expect(separarNombres(trozo.texto)).toEqual([trozo]);
+  }
 });

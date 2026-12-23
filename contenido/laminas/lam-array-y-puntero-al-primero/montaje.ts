@@ -76,13 +76,14 @@ const FIJOS: readonly Solido[] = [
     id: 'tira',
     pieza: 'array',
     forma: 'caja',
-    en: [0, 0, 0.15],
-    mide: [ARRAY * BYTE + 0.3, MESA, 2.1],
+    en: [0, 0, 0.32],
+    mide: [ARRAY * BYTE + 0.3, MESA, 2.44],
     material: 'carton',
     impresos: LUGARES.map((i) => ({
       texto: String(INT * i),
-      en: [xDe(INT * i) + 0.24, 0.8],
-      cuerpo: 0.26,
+      // Empieza un poco después que su byte, tenga una cifra o dos: por ahí baja el hilo de `v`.
+      en: [xDe(INT * i) + 0.22 + String(INT * i).length * 0.19, 0.78],
+      cuerpo: 0.62,
       letra: 'codigo',
     })),
   },
@@ -102,8 +103,8 @@ const FIJOS: readonly Solido[] = [
       contorno: [
         [-1.1, -0.9],
         [0.8, -0.9],
-        [0.8, 1.2],
-        [-1.1, 1.2],
+        [0.8, 1.54],
+        [-1.1, 1.54],
       ],
       huecos: [
         [
@@ -113,7 +114,7 @@ const FIJOS: readonly Solido[] = [
           [-1, 0.5],
         ],
       ],
-      impresos: [{ texto: String(ARRAY), en: [-0.1, 0.92], cuerpo: 0.26, letra: 'codigo' }],
+      impresos: [{ texto: String(ARRAY), en: [-0.1, 1.1], cuerpo: 0.6, letra: 'codigo' }],
     },
   },
   {
@@ -242,7 +243,7 @@ function cinta({ mirada }: Estado): Solido {
     id: 'cinta',
     forma: 'caja',
     // Sin nada que medir, se queda guardada dentro del cartón.
-    en: bytes === 0 ? [0, 0.1, 0] : [xDe((desde + hasta) / 2), 0, 1.6],
+    en: bytes === 0 ? [0, 0.1, 0] : [xDe((desde + hasta) / 2), 0, 1.92],
     mide: [Math.max(bytes * BYTE - 0.1, 0.02), 0.1, 0.55],
     material: 'papel',
     luz: bytes === 0 ? 0 : 0.8,
@@ -264,7 +265,7 @@ const hiloDelParametro = ({ mirada }: Estado): Solido => ({
 
 export const montaje = (estado: Estado): Montaje => ({
   metros: 1e-2,
-  pose: { mira: [-1, 0.6, 2.75], distancia: 30.6, grados: -14, altura: 44 },
+  pose: { mira: [-1, 0.6, 2.75], distancia: 31.2, grados: -14, altura: 44 },
   solidos: [
     ...FIJOS,
     ...LUGARES.map((i) => elemento(i, estado)),

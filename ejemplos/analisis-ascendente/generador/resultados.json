@@ -1,8 +1,8 @@
 {
   "id": "analisis-ascendente/generador",
-  "huella": "0492099cc7c4f78c62166e53f57b7df9c411c2c6f05259fc9e2c784103bf94af",
+  "huella": "fcb9e204fa17515044d36af7988f70af77cca1ad5771b55744eb979d75d14004",
   "huellas": {
-    "manifiesto": "fc8bf3065aae4421831039773f987924127b7e2587962497356f1c15d0fee5e0",
+    "manifiesto": "a926ce8e574faefaec1dc83781f39e2f6596fc1eb5eb4789619064d36c562d80",
     "archivos": [
       {
         "nombre": "ambigua.y",
@@ -70,7 +70,7 @@
       },
       {
         "nombre": "gramatica.ts",
-        "huella": "ff21681fe11edfcf2b49fe786c12e4a427ae8e0b94cf23b00f2e4936b61056fc"
+        "huella": "1ba4b4211d86a68c17fa306713ae26630a79c8808051f4271ef363cbf2600d5e"
       },
       {
         "nombre": "l.y",
@@ -122,7 +122,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:09:23.966Z",
+  "ejecutado": "2026-12-23T08:18:25.869Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -327,6 +327,14 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "            if c otra else otra $   desplaza\nif          c otra else otra $      desplaza\nif c        otra else otra $        desplaza\nif c otra   else otra $             reduce S → otra\nif c S      else otra $             reduce S → if c S\nS           else otra $             error\n",
+      "errores": ""
+    },
+    {
+      "id": "si-al-reves-lr1",
+      "orden": "node ver.ts pila si-al-reves.y lr1 'if c if c otra else otra'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                   if c if c otra else otra $   desplaza\nif                 c if c otra else otra $      desplaza\nif c               if c otra else otra $        desplaza\nif c if            c otra else otra $           desplaza\nif c if c          otra else otra $             desplaza\nif c if c otra     else otra $                  reduce S → otra\nif c if c S        else otra $                  reduce S → if c S\nif c S             else otra $                  desplaza\nif c S else        otra $                       desplaza\nif c S else otra   $                            reduce S → otra\nif c S else S      $                            reduce S → if c S else S\nS                  $                            acepta\n",
       "errores": ""
     },
     {

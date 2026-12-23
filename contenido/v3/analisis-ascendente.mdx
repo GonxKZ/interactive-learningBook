@@ -373,12 +373,12 @@ En la primera línea mala no hay que tirar nada, porque la ficha que sobraba es 
 
 <Salida ejemplo="analisis-ascendente/generador" paso="calla" />
 
-Entre el primer error y el segundo solo ha pasado una ficha buena, el punto y coma. El segundo se corrige igual, tirando fichas, y nadie se entera.
+Entre el primer error y el segundo solo ha pasado una ficha buena, el punto y coma. El segundo se corrige igual, tirando fichas, y nadie se entera. La regla se ha comido un error de verdad.
 
   </Respuesta>
 </Predice>
 
-La regla está hecha para los errores en cascada, los que solo existen porque hubo otro antes, y de vez en cuando se come uno de verdad. Quien escribe la gramática puede poner `yyerrok` en una acción, y eso le dice al analizador que ya se puede fiar <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§7" />.
+La regla está hecha para los errores en cascada, los que solo existen porque hubo otro antes. Quien escribe la gramática puede poner `yyerrok` en una acción, y eso le dice al analizador que ya se puede fiar <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§7" />.
 
 Dónde se pone `error` importa mucho. Si la regla fuera `linea : error`, sin el punto y coma, valdría cualquier ficha con la que pueda empezar algo. Con `a = 2 ) x = 3 ; b = 3 * 4;`, el analizador tiraría el paréntesis y seguiría en la `x`.
 
@@ -421,12 +421,12 @@ La segunda los tiene con los cuatro métodos.
 
 <Salida ejemplo="analisis-ascendente/generador" paso="capicuas" />
 
+Con la `c`, el analizador sabe que ha llegado a la mitad en cuanto la ve. Sin ella no lo sabe hasta el final, y mirar `k` fichas no ayuda, porque siempre hay un texto en el que después del centro quedan más de `k`.
+
   </Respuesta>
 </Predice>
 
-Para leer un texto así de una pasada hay que saber cuándo se ha llegado a la mitad, y a partir de ahí reducir. Con la `c` se sabe al verla. Sin ella no se sabe hasta el final, y mirar `k` fichas no ayuda, porque siempre hay un texto en el que después del centro quedan más de `k`.
-
-Para estas gramáticas hay métodos que no eligen. El de Earley guarda en cada ficha todas las reglas que podrían ir a medias, y en cuál empezó cada una. Se parece a los estados de antes, solo que los calcula mientras lee.
+Para leer un texto así de una pasada hay que saber cuándo se ha llegado a la mitad, y a partir de ahí reducir. Cuando eso no se puede saber hay métodos que no eligen. El de Earley guarda en cada ficha todas las reglas que podrían ir a medias, y en cuál empezó cada una. Se parece a los estados de antes, solo que los calcula mientras lee.
 
 <Codigo ejemplo="analisis-ascendente/generador" archivo="earley.ts" region="earley" />
 
@@ -438,7 +438,7 @@ No hay conflictos, y tampoco hay tabla que construir. Lo que hay es más trabajo
 
 <Salida ejemplo="analisis-ascendente/generador" paso="earley" />
 
-Con las reglas de `E`, `T` y `F`, el doble de texto cuesta el doble. Con la ambigua cuesta entre cinco y seis veces más, y cuanto más largo es el texto más se acerca a ocho. Es lo peor que le puede pasar a Earley, un trabajo que crece como el cubo de la longitud <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§7.2.1.3" />.
+Con las reglas de `E`, `T` y `F`, el doble de texto cuesta el doble. Con la ambigua cuesta casi cinco veces más, después casi seis, y cuanto más largo es el texto más se acerca a ocho. Es lo peor que le puede pasar a Earley, un trabajo que crece como el cubo de la longitud <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§7.2.1.3" />.
 
 *GLR* está a medio camino. Usa una tabla LR con sus conflictos, y cuando llega a uno hace una copia de la pila y sigue por los dos lados. Las copias que se atascan se tiran. Es el método de Tomita, y mientras no haya conflictos cuesta lo mismo que uno LR <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9.8" />.
 
@@ -525,7 +525,7 @@ Si se quita `b B d`, detrás de la `b` solo puede haber una `C`. Ese estado se q
 
 <Salida ejemplo="analisis-ascendente/generador" paso="quita-una" />
 
-Con cualquiera de las otras tres pasa igual, porque las cuatro hacen el mismo papel cambiando letras. Para que juntar haga daño hacen falta dos reglas que sean iguales por la derecha y dos sitios en los que cada una vaya seguida de lo que en el otro sigue a la contraria.
+Con cualquiera de las otras tres pasa igual, porque las cuatro hacen el mismo papel cambiando letras. Para que juntar haga daño hacen falta dos reglas que puedan estar enteras a la vez en lo alto de la pila, y una ficha que en un sitio vaya detrás de la primera y en otro sitio detrás de la segunda.
 
 El SLR(1) de la gramática recortada tiene un conflicto, y LALR(1) no. Los cuatro métodos dan aquí tres respuestas distintas.
 
@@ -577,7 +577,7 @@ Para que el generador la rechace hay que sacar `no`, `y` y `o` a una regla propi
 
 <Ejercicio id="si-se-reduce" titulo="El otro lado del `else`" tipo="instrumento">
 
-Carga en el instrumento la gramática del `if` con `else` y resuelve su conflicto al revés de como lo hace Yacc, reduciendo. Uno esperaría que el `else` se fuera con el `if` de fuera. Prueba con `if c if c otra else otra`, y después con `if c otra else otra`. ¿Qué frases acepta ahora?
+Carga en el instrumento la gramática del `if` con `else`, elige LALR(1) y resuelve su conflicto al revés de como lo hace Yacc, reduciendo. Uno esperaría que el `else` se fuera con el `if` de fuera. Prueba con `if c if c otra else otra`, y después con `if c otra else otra`. ¿Qué frases acepta ahora? ¿Cambia algo con LR(1)?
 
 <Pista>
 
@@ -587,13 +587,19 @@ Apunta en qué estado está el conflicto. ¿Se puede llegar a un `else` por alg�
 
 <Solucion>
 
-No acepta ninguna que tenga un `else`.
+Con LALR(1) no acepta ninguna que tenga un `else`.
 
 <Salida ejemplo="analisis-ascendente/generador" paso="si-al-reves" />
 
-El conflicto está en el único estado desde el que se puede desplazar un `else`. Si en esa casilla se reduce siempre, la ficha no se desplaza nunca y la segunda regla deja de existir. Con el `if` de fuera pasa lo mismo que con el de dentro, porque para la tabla están en el mismo estado.
+El conflicto está en el único estado desde el que se puede desplazar un `else`. Si en esa casilla se reduce siempre, la ficha no se desplaza nunca y la segunda regla deja de existir. Con el `if` de fuera pasa lo mismo que con el de dentro, porque para esta tabla están en el mismo estado.
 
-Elegir en un conflicto es elegir para todas las frases que pasen por ese estado. Si de verdad se quisiera dar el `else` al `if` de fuera habría que escribirlo en las reglas, con un nombre para las sentencias que llevan `else` y otro para las que no.
+Están en el mismo porque se han juntado. LR(1) tiene uno para cada `if`, y en el de fuera no hay conflicto. Ahí la regla corta solo se reduce al final del texto.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="si-al-reves-lr1" />
+
+El `else` se ha ido con el `if` de fuera, que es lo que uno esperaba. Tampoco vale del todo, porque un `if` que va justo detrás de otro `if c` ya no puede tener su `else`, y `if c if c otra else otra else otra` da un error.
+
+Elegir en un conflicto es elegir para todas las frases que pasen por ese estado, y cuáles pasan depende del método. Si de verdad se quisiera dar el `else` al `if` de fuera habría que escribirlo en las reglas, con un nombre para las sentencias que llevan `else` y otro para las que no.
 
 </Solucion>
 

@@ -49,10 +49,12 @@ function leeReglas(texto: string, fuerzas: Map<string, Fuerza>) {
   const fichas = (texto.match(FICHAS) ?? []).filter(
     (f) => !f.startsWith('/*'),
   );
+  const nombres = new Set(fichas.filter((_, i) => fichas[i + 1] === ':'));
   const reglas: Regla[] = [];
   const apunta = (de: string, partes: string[], accion = '') => {
-    // La fuerza de una regla es la de su última ficha con fuerza.
-    const fuerza = partes.map((p) => fuerzas.get(p)).findLast((f) => f);
+    // La fuerza de una regla es la de su última ficha.
+    const ultima = partes.findLast((parte) => !nombres.has(parte));
+    const fuerza = fuerzas.get(ultima ?? '');
     reglas.push({ numero: reglas.length, de, partes, accion, fuerza });
   };
   apunta("S'", [fichas[0] ?? '']); // la regla que se añade a todas

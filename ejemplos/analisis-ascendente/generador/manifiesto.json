@@ -383,6 +383,20 @@
       }
     },
     {
+      "id": "si-al-reves-lr1",
+      "titulo": "Lo mismo, sin juntar estados",
+      "orden": "node ver.ts pila si-al-reves.y lr1 'if c if c otra else otra'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "S → if c S else S"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
       "id": "quita-una",
       "titulo": "Sin una de las cuatro formas",
       "orden": "sed 's/ | b B d//' no-lalr.y > tres.y\nnode ver.ts cuenta tres.y",

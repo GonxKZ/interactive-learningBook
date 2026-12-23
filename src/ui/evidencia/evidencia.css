@@ -712,9 +712,9 @@
     align-content: flex-start;
     justify-content: flex-start;
     column-gap: 0.5rem;
-    /* Los márgenes también se quedan en nada si no hay doblez. */
+    /* En el doblez más estrecho, de 2 rem, la flecha cabe justa. Si no hay doblez, los márgenes se quedan en nada. */
     --suyo: calc(100% - var(--aqui));
-    padding-inline: min(0.9rem, var(--suyo)) clamp(0rem, var(--suyo) - 0.9rem, 0.5rem);
+    padding-inline: clamp(0rem, var(--suyo) - 1.5rem, 0.9rem) clamp(0rem, var(--suyo) - 1.5rem, 0.5rem);
     overflow: hidden;
     text-indent: 0;
   }
@@ -726,6 +726,7 @@
 
   .sl-doblez::before {
     content: '';
+    flex: none;
     inline-size: 1rem;
     background: currentColor;
     clip-path: polygon(

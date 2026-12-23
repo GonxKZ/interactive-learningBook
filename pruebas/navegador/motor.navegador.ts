@@ -4,6 +4,7 @@
  */
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+import type { Falta } from '#dominio/anatomia/falta.ts';
 import type { Montaje } from '#dominio/montaje/montaje.ts';
 import type { Escena, Motor } from '#ui/motor/motor.ts';
 import { abrirConModulos, cambiar, conElProcesador } from './modulos.ts';
@@ -1024,4 +1025,157 @@ test('si se cierra a mitad de la preparación, se cancela y no deja nada, y se p
   expect(visto).toMatchObject({ restos: [], pintadas: 0 });
   await pinta(page, await imagenes(page));
   expect(await page.evaluate(() => window.motor.gl.getError())).toBe(0);
+});
+
+test.describe('al quitar una pieza', () => {
+  /** El chip se va con su dado; el bote lo necesita, y la bola necesita al bote. A la fila solo le daba datos. */
+  const FALTA: Falta = {
+    seVan: ['chip', 'dado'],
+    sueltas: [
+      { relacion: 0, tipo: 'necesita', queda: 'bote', falta: 'chip' },
+      { relacion: 2, tipo: 'alimenta', queda: 'fila', falta: 'chip' },
+    ],
+    caidas: [
+      { pieza: 'bote', orden: 1, causa: { tipo: 'necesita', de: 'chip', relacion: 0 } },
+      { pieza: 'bola', orden: 2, causa: { tipo: 'necesita', de: 'bote', relacion: 1 } },
+    ],
+  };
+  /** Lo que hay puesto en el nivel de fuera, y lo apagada que está cada pieza. */
+  const comoEsta = (pagina: Page): Promise<{ solidos: string[]; niveles: number; apagadas: number[] }> =>
+    pagina.evaluate(() => {
+      const { escena } = window;
+      const apagada = (pieza: string): number =>
+        Math.round((escena.cambiosDePiezas(true)?.[(escena.piezas.get(pieza) ?? 0) * 4 + 1] ?? 0) * 100) /
+        100;
+      return {
+        solidos: [...(escena.vivos[0]?.vivos.values() ?? [])].flatMap(({ solido, sobra }) =>
+          sobra ? [] : [solido.id],
+        ),
+        niveles: escena.vivos.length,
+        apagadas: ['bote', 'bola', 'fila'].map(apagada),
+      };
+    });
+  /** Deja pasar unos segundos de la lámina, sin esperarlos. */
+  const pasan = (pagina: Page, segundos: number): Promise<void> =>
+    pagina.evaluate((cuantos) => {
+      window.escena.detener();
+      for (let i = 0; i < cuantos * 60; i += 1) window.escena.avanzar(1 / 60);
+    }, segundos);
+
+  test('salen los hilos, se va con lo de dentro, y lo que la necesitaba se apaga por orden', async ({
+    page,
+  }) => {
+    await abrir(page);
+    await page.evaluate((falta) => {
+      window.escena.quitar(falta);
+      window.escena.detener();
+    }, FALTA);
+    await pasan(page, 0.5);
+    const unida = await comoEsta(page);
+    expect(unida.solidos).toEqual(expect.arrayContaining(['chip', 'dado', 'hilo-suelto/bote/chip']));
+    expect(unida).toMatchObject({ niveles: 2, apagadas: [0, 0, 0] });
+    await pasan(page, 0.7);
+    const ida = await comoEsta(page);
+    expect(ida.solidos).not.toEqual(expect.arrayContaining(['chip']));
+    expect(ida.solidos).not.toEqual(expect.arrayContaining(['dado']));
+    expect(ida.solidos).toEqual(
+      expect.arrayContaining(['bote', 'hilo-suelto/bote/chip', 'hilo-suelto/fila/chip']),
+    );
+    expect(ida).toMatchObject({ niveles: 1, apagadas: [0, 0, 0] });
+    await pasan(page, 0.6);
+    const [bote = 0, bola = 1] = (await comoEsta(page)).apagadas;
+    expect(bote).toBeGreaterThan(bola);
+    await pasan(page, 3);
+    expect((await comoEsta(page)).apagadas).toEqual([1, 1, 0]);
+  });
+
+  test('al devolverla vuelve todo, y si cambia el montaje mientras falta, sigue faltando', async ({
+    page,
+  }) => {
+    await abrir(page);
+    const alEmpezar = await comoEsta(page);
+    await page.evaluate((falta) => window.escena.quitar(falta), FALTA);
+    await pasan(page, 5);
+    await page.evaluate(() => window.escena.poner(window.montaje(0.4)));
+    await pasan(page, 5);
+    expect((await comoEsta(page)).solidos).not.toEqual(expect.arrayContaining(['chip']));
+    await page.evaluate(() => window.escena.quitar(null));
+    await pasan(page, 5);
+    const alFinal = await comoEsta(page);
+    expect(alFinal.solidos.toSorted()).toEqual(alEmpezar.solidos.toSorted());
+    expect(alFinal).toMatchObject({ niveles: 2, apagadas: [0, 0, 0] });
+  });
+
+  test('si se está mirando dentro, primero se sale', async ({ page }) => {
+    await abrir(page);
+    await page.evaluate((falta) => {
+      window.escena.fijar({ hondura: 1 });
+      window.escena.quitar(falta);
+      window.escena.detener();
+    }, FALTA);
+    await pasan(page, 1);
+    // Han pasado más segundos de los que tarda en levantarse, y todavía se está saliendo.
+    expect(await comoEsta(page)).toMatchObject({ niveles: 2 });
+    await pasan(page, 8);
+    expect(await comoEsta(page)).toMatchObject({ niveles: 1, apagadas: [1, 1, 0] });
+    expect(await page.evaluate(() => window.escena.mando('hondura'))).toMatchObject({ valor: 0, destino: 0 });
+  });
+
+  test('con menos movimiento, todo de una vez', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await abrir(page);
+    await page.evaluate((falta) => {
+      window.escena.quitar(falta);
+      window.escena.avanzar(1 / 60);
+    }, FALTA);
+    const visto = await comoEsta(page);
+    expect(visto.solidos).not.toEqual(expect.arrayContaining(['chip']));
+    expect(visto).toMatchObject({ niveles: 1, apagadas: [1, 1, 0] });
+  });
+
+  test('lo que se apaga pierde el color', async ({ page }) => {
+    await abrir(page);
+    // Hasta la primera imagen no se sabe qué hay en cada punto.
+    await pinta(page, 0);
+    const color = (): Promise<number> =>
+      page.evaluate(() => {
+        const { escena, motor } = window;
+        const { gl } = motor;
+        escena.pintar({ muestras: 1 });
+        const caja = escena.cajaDe('hilo');
+        const marco = motor.lienzo.getBoundingClientRect();
+        if (caja === null) return -1;
+        const puntos = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, puntos);
+        const escala = gl.drawingBufferWidth / marco.width;
+        let mayor = -1;
+        // Solo donde se ve el hilo: en su caja también caben las piezas de al lado.
+        for (let i = 1; i < 24; i += 1)
+          for (let j = 1; j < 24; j += 1) {
+            const [x, y] = [caja.left + (caja.width * i) / 24, caja.top + (caja.height * j) / 24];
+            if (escena.piezaEn(x, y)?.pieza !== 'hilo') continue;
+            const fila = gl.drawingBufferHeight - 1 - Math.round((y - marco.top) * escala);
+            const en = (fila * gl.drawingBufferWidth + Math.round((x - marco.left) * escala)) * 4;
+            const rgb = [puntos[en] ?? 0, puntos[en + 1] ?? 0, puntos[en + 2] ?? 0];
+            mayor = Math.max(mayor, Math.max(...rgb) - Math.min(...rgb));
+          }
+        return mayor;
+      });
+    await page.evaluate(() => window.escena.fijar({ levanta: 1, materia: 1 }));
+    await pasan(page, 1);
+    const encendido = await color();
+    await page.evaluate(() =>
+      window.escena.quitar({
+        seVan: ['bola'],
+        sueltas: [],
+        caidas: [{ pieza: 'hilo', orden: 1, causa: { tipo: 'necesita', de: 'bola', relacion: 0 } }],
+      }),
+    );
+    await pasan(page, 5);
+    const apagado = await color();
+    expect(encendido).toBeGreaterThan(80);
+    expect(apagado).toBeGreaterThanOrEqual(0);
+    expect(apagado).toBeLessThan(encendido * 0.4);
+  });
 });

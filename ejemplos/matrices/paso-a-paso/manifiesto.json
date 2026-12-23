@@ -1,0 +1,41 @@
+{
+  "id": "matrices/paso-a-paso",
+  "titulo": "De la quinta versión a la séptima, un cambio cada vez",
+  "archivos": [
+    "kernel.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "instrucciones",
+      "titulo": "Lo que hay en el bucle después de cada cambio",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin medir.cu -o v.cubin && cuobjdump -sass v.cubin | awk '/Function :/ { k = $NF; gsub(/.*CambiosL|EEEEvi.*/, \"\", k) } / FFMA / { f[k]++ } / LDS / { l[k]++ } / LDS\\.128 / { q[k]++ } / LDG\\.E / { g[k]++ } / LDG\\.E\\.128 / { h[k]++ } END { split(\"b0ELb0ELb0ELi16 b1ELb0ELb0ELi16 b1ELb1ELb0ELi16 b1ELb1ELb1ELi16\", o, \" \"); split(\"la version 5|  y el bucle desplegado|  y cargas globales de 16 bytes|  y A traspuesta, la 6\", t, \"|\"); printf \"%-34s %5s %5s %8s %6s %10s\\n\", \"\", \"FFMA\", \"LDS\", \"LDS.128\", \"LDG.E\", \"LDG.E.128\"; for (i = 1; i <= 4; i++) { k = o[i]; printf \"%-34s %5d %5d %8d %6d %10d\\n\", t[i], f[k], l[k], q[k], g[k], h[k] } }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  y A traspuesta, la 6 +512 +0 +32 +0 +2$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El tiempo más corto de 25 intentos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  y warps de 128 x 16 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

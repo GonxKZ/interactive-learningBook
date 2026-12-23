@@ -1,0 +1,25 @@
+{
+  "id": "matrices/techo",
+  "titulo": "Lo más que hace la GPU, recién despertada y ya caliente",
+  "archivos": [
+    "techo.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "3000 lanzamientos de un kernel que solo hace FFMA",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 techo.cu -lnvidia-ml -o techo && ./techo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +3000 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

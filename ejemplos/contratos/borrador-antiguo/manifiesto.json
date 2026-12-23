@@ -1,0 +1,53 @@
+{
+  "id": "contratos/borrador-antiguo",
+  "titulo": "Los contratos de 2018, en GCC 15.2",
+  "archivos": [
+    "cuenta.cpp",
+    "manejador.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parar",
+      "titulo": "Comprobar y parar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "seguir",
+      "titulo": "Comprobar y seguir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on cuenta.cpp -o cuenta && ./cuenta 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan -200"
+        }
+      }
+    },
+    {
+      "id": "sin-mirar",
+      "titulo": "No comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan -200"
+        }
+      }
+    },
+    {
+      "id": "manejador",
+      "titulo": "Con otro manejador",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on cuenta.cpp manejador.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no se cumple"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,52 @@
+{
+  "id": "comportamiento-indefinido/veneno",
+  "titulo": "Valores que no son de fiar",
+  "archivos": ["area.c", "dado.c", "modo.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "area",
+      "titulo": "area, después de mover los invariantes",
+      "orden": "clang -std=c23 -O1 -Xclang -disable-llvm-passes -S -emit-llvm area.c -o - |\n  opt -S -passes=\"sroa,loop-mssa(licm),simplifycfg\" | sed -n '/^define.*@area(/,/^}/p' | sed 's/ *; preds.*//; s/, !llvm.loop.*//; s/ #0 {/ {/; s/dso_local //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mul nsw"
+        }
+      }
+    },
+    {
+      "id": "dado",
+      "titulo": "El dado sin valor, con Clang y -O2",
+      "orden": "clang -std=c23 -w -O2 dado.c -o dado\n./dado | awk 'NR == 1; NR == 2 { print ($1 == $2) ? \"los dos números son iguales\" : \"los dos números son distintos\" }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos"
+        }
+      }
+    },
+    {
+      "id": "dado-ir",
+      "titulo": "main, con la variable ya fuera de la memoria",
+      "orden": "clang -std=c23 -w -O1 -Xclang -disable-llvm-passes -S -emit-llvm dado.c -o - |\n  opt -S -passes=sroa | sed -n '/^define.*@main(/,/^}/p' | sed 's/ *; preds.*//; s/, !llvm.loop.*//; s/ #0 {/ {/; s/dso_local //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "undef"
+        }
+      }
+    },
+    {
+      "id": "freeze",
+      "titulo": "escena, con un bucle para cada caso",
+      "orden": "clang -std=c23 -O1 -Xclang -disable-llvm-passes -S -emit-llvm modo.c -o - |\n  opt -S -passes=\"sroa,function(loop-rotate,loop-mssa(licm,simple-loop-unswitch<nontrivial>),simplifycfg)\" | sed -n '/^define.*@escena(/,/^}/p' | sed 's/ *; preds.*//; s/, !llvm.loop.*//; s/ #0 {/ {/; s/dso_local //'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "freeze"
+        }
+      }
+    }
+  ]
+}

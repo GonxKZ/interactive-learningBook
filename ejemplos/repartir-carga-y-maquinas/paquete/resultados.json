@@ -1,0 +1,37 @@
+{
+  "id": "repartir-carga-y-maquinas/paquete",
+  "huella": "f1351e596ce1cfc2c3714b910c7e926c596011da8511a83c71c6e09591cf2563",
+  "huellas": {
+    "manifiesto": "b948dc9bc934a24d7bfba3cee7f5e510e960802b8b892fb009d1c6c206572125",
+    "archivos": [
+      {
+        "nombre": "paquete.py",
+        "huella": "b4ca8786fe381c69725b93ab7e72a33d18cd066a5ad5b75c66fbbc6aefbdf99e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:11:45.224Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "python3 paquete.py bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo que manda el usuario: 32 bytes, para 203.0.113.1\nlo que sale de Maglev:   56 bytes, para 10.0.4.21\nlos que van delante:\n  45 00 00 38 00 00 40 00 40 2f 22 7a\n  0a 00 00 09 0a 00 04 15 00 00 08 00\ndentro sigue el mismo paquete: True\n",
+      "errores": ""
+    },
+    {
+      "id": "caben",
+      "orden": "python3 paquete.py caben",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en un enlace de 10 Gb/s\n 1500 bytes     812 744 por segundo, uno cada 1230 ns\n  100 bytes   9 057 971 por segundo, uno cada  110 ns\n   46 bytes  14 880 952 por segundo, uno cada   67 ns\n",
+      "errores": ""
+    }
+  ]
+}

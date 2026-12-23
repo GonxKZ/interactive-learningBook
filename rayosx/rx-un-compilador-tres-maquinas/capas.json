@@ -1,0 +1,18 @@
+{"id":"rx-un-compilador-tres-maquinas","huella":"0a388511095aa7deb05fdc99cb8a2b684a9bafd015a466009ad1bdd8b8e439fa","huellas":{"manifiesto":"6096cd69ec887f3fc1cb78dde4a70f56f38bfe6c9a28d4d1c799c95b7e1c8dc0","archivos":[{"nombre":"ascii.c","huella":"3eb5cf667443ad1e13400cf799a52b91174c9aca1c09f5014fdb7978a794a5f4"}]},"generado":"2026-12-23T10:58:03.434Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"x86-64","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O1","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=c23 -O1 -fno-verbose-asm -S -o - ascii.c"},"lineas":[
+{"texto":"fuera_de_ascii:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"\tshrb\t$7, %dil","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"\tmovzbl\t%dil, %eax","origenes":[{"linea":2,"columna":12,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"\tretq","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":21}]}
+]},
+{"id":"aarch64","profundidad":"ensamblador","variante":"aarch64 · Clang 21.1 · -O1","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang --target=aarch64-linux-gnu -std=c23 -O1 -fno-verbose-asm -S -o - ascii.c"},"lineas":[
+{"texto":"fuera_de_ascii:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"\tmov\tw0, wzr","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"\tret","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":21}]}
+]},
+{"id":"riscv","profundidad":"ensamblador","variante":"riscv64 · Clang 21.1 · -march=rv64gc -O1","gramatica":"riscv","procedencia":{"clase":"generada","orden":"clang --target=riscv64-linux-gnu -std=c23 -march=rv64gc -O1 -fno-verbose-asm -S -o - ascii.c"},"lineas":[
+{"texto":"fuera_de_ascii:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":31}]},
+{"texto":"\tli\ta0, 0","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"\tret","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":21}]}
+]}
+]}

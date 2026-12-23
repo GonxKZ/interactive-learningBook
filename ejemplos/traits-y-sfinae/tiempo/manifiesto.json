@@ -1,0 +1,27 @@
+{
+  "id": "traits-y-sfinae/tiempo",
+  "titulo": "La misma cuenta de dos maneras",
+  "determinista": false,
+  "archivos": [
+    "plantillas.cpp",
+    "funcion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tiempo",
+      "titulo": "Los primos hasta 400, con GCC",
+      "orden": "for f in plantillas funcion; do\n  /usr/bin/time -f \"$f %U s\" g++ -std=c++23 -c $f.cpp\ndone",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tiempo-clang",
+      "titulo": "Los primos hasta 400, con Clang",
+      "orden": "for f in plantillas funcion; do\n  /usr/bin/time -f \"$f %U s\" clang++ -std=c++23 -c $f.cpp\ndone",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

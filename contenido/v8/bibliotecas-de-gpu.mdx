@@ -1,0 +1,543 @@
+Alguien ha grabado 16 millones de medidas de un sensor. Dentro hay una nota, una onda que se repite 1 234 567 veces a lo largo de la grabación, y mide cien veces menos que el ruido. Si dibujas la señal no se ve nada. Aunque sepas que la nota está ahí, ninguna medida suelta te lo va a decir.
+
+Se encuentra con una transformada de Fourier, que recibe la señal y devuelve cuánto hay de cada frecuencia. El ruido se reparte entre los ocho millones de frecuencias posibles y la nota cae entera en una. Escribir esa transformada para que aproveche una GPU da mucho trabajo. NVIDIA ya lo ha hecho, y desde tu programa son un par de llamadas.
+
+Este capítulo va de esas llamadas. Vas a usar las bibliotecas de CUDA para buscar la nota, multiplicar una matriz que casi todo son ceros y resolver ocho mil ecuaciones. Y vas a cronometrarlas a todas, porque a veces la llamada corta es la lenta.
+
+## Cuatro llamadas y un kernel de tres líneas
+
+<Desarrolla tema="el-mapa-de-las-bibliotecas" />
+
+El programa se inventa la grabación y luego busca en ella. Primero llena la señal de ruido, después le suma la nota con un kernel nuestro, la transforma y pregunta cuál es la frecuencia mayor:
+
+<Codigo ejemplo="bibliotecas/nota" archivo="nota.cu" region="buscar" />
+
+<Salida ejemplo="bibliotecas/nota" paso="encontrar" />
+
+La frecuencia que sale es la que habíamos escondido, y se oye 19 veces más que la media. Una transformada suma los 16 millones de medidas después de multiplicar cada una por una onda. Al sumar, lo que mide la nota se acumula en la misma dirección y llega a 84 000. El ruido va unas veces a favor y otras en contra, y se queda en unos pocos miles.
+
+Han intervenido tres bibliotecas. cuRAND ha puesto el ruido, cuFFT ha hecho la transformada y cuBLAS ha buscado el mayor. Hay unas cuantas más, y cada una se ocupa de una clase de problema:
+
+| Biblioteca | Para qué es |
+| --- | --- |
+| cuBLAS | Vectores y matrices con todos sus números, como en <C id="multiplicar-matrices">la multiplicación</C> |
+| cuFFT | Transformadas de Fourier |
+| cuRAND | Números al azar |
+| cuSPARSE | Matrices en las que casi todo son ceros |
+| cuSOLVER | Sistemas de ecuaciones y otras factorizaciones |
+| cuDNN | Las operaciones de una red neuronal |
+| CUB y Thrust | <C id="scan-e-histograma">Sumas de prefijos, histogramas y ordenar</C> |
+
+Las seis primeras son <T id="biblioteca-compartida">bibliotecas compartidas</T> ya compiladas, y se enlazan con `-lcufft` y parecidos. CUB y Thrust son cabeceras de C++. Se compilan con tu programa, así que pueden recibir una función tuya y meterla dentro de su kernel. A las otras les cuesta más, y al final del capítulo veremos cómo lo consiguen.
+
+Todas esperan que los datos estén ya en la memoria de la GPU y reciben punteros a ella. Ninguna copia tu array desde la CPU sin que se lo pidas. Por dentro lanzan kernels corrientes, y las llamadas suelen volver antes de que acaben. La manera de saber si han terminado es la de <C id="cruzar-el-bus">cualquier otro kernel</C>. cuRAND lo avisa al principio de su manual <F id="17-2026-nvidia-curand-13-5" en="cap. 2" />.
+
+La última línea del código es distinta. `donde` es una variable de la CPU, y para escribirla hay que esperar a que la GPU acabe todo lo anterior. En cuBLAS, las funciones que devuelven un solo número esperan si el número va a la CPU, que es lo normal. También se les puede decir que lo dejen en la GPU, y entonces vuelven enseguida <F id="17-2026-nvidia-cublas-13-5" en="§2.1.5" />.
+
+## Lo que se paga una vez
+
+<Desarrolla tema="planes-y-manejadores" />
+
+Antes de buscar, el programa ha preparado tres cosas:
+
+<Codigo ejemplo="bibliotecas/nota" archivo="nota.cu" region="preparar" />
+
+`cublasHandle_t` es un <Define id="manejador-de-biblioteca">manejador</Define>. La biblioteca apunta ahí lo que tiene que recordar entre llamadas, como la GPU en la que trabaja o la cola en la que lanza sus kernels, y tú se lo pasas cada vez. Es un <T id="tipo-opaco">tipo opaco</T>, y solo sirve para la tarjeta que estaba elegida al crearlo. Si varios hilos de la CPU comparten uno, lo que cambie el primero les afecta a todos, y por eso NVIDIA recomienda que cada hilo tenga el suyo <F id="17-2026-nvidia-cublas-13-5" en="§2.1.2 y §2.1.3" />.
+
+cuFFT pide algo más. Una transformada de 16 millones de puntos se puede partir de muchas maneras, y la más rápida depende de la GPU. La elección se guarda en un <Define id="plan-de-fft">plan</Define>, que vale para un tamaño y un tipo de números. La idea es de FFTW, una biblioteca para la CPU de la que cuFFT ha copiado la forma de trabajar <F id="17-2026-nvidia-cufft-13-5" en="cap. 2" />.
+
+<Predice id="el-primer-plan" pregunta="La transformada tarda 2,3 ms. ¿Cuánto tarda en prepararse el primer plan?">
+  <Opcion>Menos que la transformada, porque aún no se calcula nada</Opcion>
+  <Opcion>Unos 5 ms</Opcion>
+  <Opcion correcta>Más de 100 ms</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bibliotecas/nota" paso="tiempos" />
+
+Con lo que tarda el primer plan se harían más de ochenta transformadas. El segundo, del mismo tamaño, ya va mucho más rápido.
+
+  </Respuesta>
+</Predice>
+
+Son 194 ms, y casi todo es compilar. cuFFT trae buena parte de sus kernels en PTX, el lenguaje intermedio, y el controlador los traduce al código de tu GPU cuando se crea el plan. Luego guarda la traducción en el disco, así que la próxima vez que arranques el programa costará menos <F id="17-2026-nvidia-cufft-13-5" en="§2.2.2" />. Aquí el programa corre en un entorno vacío y tiene que traducirlos.
+
+Al crear el plan también se pide memoria. En este caso son 64 MiB, que es donde los kernels se dejan los resultados a medias. Cada plan tiene los suyos y no los comparte con otro. En el peor caso, el manual avisa de que pueden ser ocho veces los datos <F id="17-2026-nvidia-cufft-13-5" en="§2.2" />.
+
+<Lamina id="lam-plan-y-ejecucion" recorrido="una-vez-y-muchas" />
+
+cuSOLVER y cuSPARSE hacen lo mismo con otras formas. Dentro de cuSOLVER no hay ningún `cudaMalloc`. Cada operación tiene una función gemela, acabada en `_bufferSize`, que dice cuánta memoria de trabajo necesita, y la reservas tú <F id="17-2026-nvidia-cusolver-13-5" en="§2.1.7" />. Es más código, pero así puedes reservarla una vez y usarla en mil llamadas.
+
+De todo esto sale un error muy fácil de cometer. Si metes `cufftPlan1d` y `cufftDestroy` dentro de la función que transforma, el programa funciona y da el resultado correcto, y cada transformada carga con su plan. Con el plan fuera, ese coste se reparte:
+
+<Ecuacion id="ec-lo-que-cuesta-cada-uso" />
+
+## La FFT, y lo que cuestan las copias
+
+<Desarrolla tema="cufft-frente-a-fftw" />
+
+Calcular una transformada como dice su fórmula es comparar cada medida con cada frecuencia. Con N puntos son N² multiplicaciones, y para 16 millones salen 281 billones. La transformada rápida, la FFT, parte el problema en transformadas más cortas y aprovecha que muchas multiplicaciones se repiten. Le bastan del orden de N·log₂ N, que son 400 millones. cuFFT usa el algoritmo de Cooley y Tukey, y donde mejor va es con tamaños que se parten en factores 2, 3, 5 y 7 <F id="17-2026-nvidia-cufft-13-5" en="§2.13" />.
+
+Cuatrocientos millones de multiplicaciones son muy pocas para una GPU que hace 22 billones de operaciones por segundo. Con ese dato la transformada tendría que tardar mucho menos de una décima de milisegundo, y tarda 2,3. Lo que falta se ve preguntando qué kernels se han lanzado:
+
+<Salida ejemplo="bibliotecas/nota" paso="kernels" />
+
+cuFFT lanza cuatro. Cada uno lee toda la señal y la vuelve a escribir, 134 MB entre las dos cosas, y tarda 0,56 ms. Son 240 GB/s, que es lo que da la memoria. Los kernels no pueden ir más deprisa hagan las cuentas que hagan, y la única manera de acortar la transformada es dar menos pasadas. `sumar_nota`, el nuestro, también lee y escribe toda la señal, y tarda lo mismo que una de ellas, aunque a cada medida solo le suma un coseno.
+
+Esos tiempos son con la señal ya en la GPU. Si el resto del programa trabaja en la CPU, hay que subirla y bajar el resultado. Vamos a medir las dos cosas con números complejos, de 256 puntos a 16 millones, y con el plan hecho antes de poner el reloj en marcha:
+
+<Codigo ejemplo="bibliotecas/fft" archivo="fft.cu" region="con-copias" />
+
+<Predice id="fft-con-copias" pregunta="Con 16 millones de puntos complejos, la transformada tarda 3,5 ms. ¿Cuánto tarda si los datos salen de la CPU y tienen que volver a ella?">
+  <Opcion>Unos 5 ms</Opcion>
+  <Opcion>Unos 10</Opcion>
+  <Opcion correcta>Más de 20</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bibliotecas/fft" paso="tabla" />
+
+Son 134 MB de ida y otros tantos de vuelta, y por el PCIe de este portátil pasan 13,4 GB cada segundo. Solo el viaje son 20 ms. Mover los datos cuesta casi seis veces más que transformarlos.
+
+  </Respuesta>
+</Predice>
+
+Con esto se puede echar una cuenta que vale para cualquier CPU. Cada punto son 8 bytes que van y 8 que vienen, y a 13,4 GB/s tardan 1,2 nanosegundos. Para transformarlo hacen falta unas cinco operaciones por cada una de las 24 vueltas, 120 en total. Una CPU que haga cien mil millones de operaciones por segundo acaba la transformada en lo que el bus tarda en llevar y traer los datos. Si llega a eso, no hay GPU que la mejore desde el otro lado de este bus, por rápida que sea.
+
+Para saber por dónde anda la tuya hay que medirla, y FFTW es una buena manera de hacerlo. Aquí solo la hemos usado para comprobar los resultados. Lo que más se separan los suyos y los de cuFFT son cuatro diezmillonésimas del mayor, y ahí está la última cifra que guarda bien un `float`.
+
+La cuenta cambia si antes y después de la transformada hay otros kernels. Entonces los datos no salen de la GPU, y se paga la primera columna de la tabla en lugar de la segunda.
+
+Con 256 puntos pasa otra cosa. La transformada son unas diez mil operaciones y tarda 11 microsegundos, casi lo mismo que la de 4096 puntos, que hace veinticuatro veces más. Ahí no se ve ni la cuenta ni la memoria. Es lo que cuesta lanzar un kernel y esperar a que acabe.
+
+Eso no quiere decir que la GPU no sirva para transformadas cortas. Sirve si le das muchas de una vez. El último argumento de `cufftPlan1d` es la cantidad:
+
+<Codigo ejemplo="bibliotecas/fft" archivo="fft.cu" region="muchas" />
+
+<Salida ejemplo="bibliotecas/fft" paso="muchas" />
+
+Son las mismas 65 536 transformadas. Con una llamada para cada una, la GPU se pasa el rato lanzando kernels de 256 puntos, y con una para todas tarda casi cuatrocientas veces menos. cuBLAS también tiene versiones para muchas matrices pequeñas de una vez.
+
+## Números al azar que solo dependen de su turno
+
+<Desarrolla tema="numeros-aleatorios-en-paralelo" />
+
+Un generador corriente, como el Mersenne Twister de C++, guarda un estado. Cada vez que le pides un número, revuelve el estado y saca el siguiente. El número mil sale después de calcular los 999 anteriores, y eso con cien mil hilos es un problema. Si comparten el estado tienen que hacer cola. Si cada uno tiene el suyo, hay que repartir los estados de manera que las secuencias no se solapen.
+
+Philox quita el estado. Es una función que recibe un número de turno y una semilla y los revuelve hasta que no se reconocen. Se presentó en 2011, en una conferencia de supercomputación, y cuRAND la trae <F id="17-2026-nvidia-curand-13-5" en="§2.1" />. Cabe en diez líneas:
+
+<Codigo ejemplo="bibliotecas/azar" archivo="philox.h" region="philox" />
+
+Cada ronda hace dos multiplicaciones de 32 bits que dan 64, se queda con las dos mitades y las mezcla con la semilla. Después de diez salen cuatro números. A una función así se la llama <Define id="generador-basado-en-contador">generador basado en un contador</Define>, porque lo normal es darle los turnos 0, 1, 2 y seguir contando. El turno mil no necesita a los anteriores, y dos hilos no se pisan mientras no usen el mismo turno con la misma semilla.
+
+<Salida ejemplo="bibliotecas/azar" paso="los-mismos" />
+
+La nuestra da los mismos bits que la de cuRAND en 67 millones de turnos. La primera línea habla de otra cosa que cuRAND promete, y es que un generador creado con `curandCreateGeneratorHost`, que trabaja en la CPU, da la misma secuencia que el de la GPU. Sirve para depurar una simulación en la CPU con los mismos dados.
+
+cuRAND tiene otros generadores. Aquí llenan medio gigabyte cada uno:
+
+<Salida ejemplo="bibliotecas/azar" paso="generar" />
+
+Entre ellos hay poca diferencia, y los más rápidos rondan los 240 GB/s. Otra vez es la memoria. La GPU fabrica números al azar más deprisa de lo que los puede escribir.
+
+Eso da una idea. Para calcular π se tiran puntos al azar en un cuadrado y se cuentan los que caen dentro del cuarto de círculo. Con cuRAND, un kernel escribe los números y otro los lee. Con Philox, cada hilo puede fabricar los suyos y gastarlos sin escribirlos en ningún sitio:
+
+<Codigo ejemplo="bibliotecas/azar" archivo="azar.cu" region="en-el-kernel" />
+
+<Predice id="pi-sin-memoria" pregunta="¿Cuánto se gana al no escribir los números?">
+  <Opcion>Nada, porque hay que calcularlos igual</Opcion>
+  <Opcion>El doble, porque se quita la escritura y queda el resto</Opcion>
+  <Opcion correcta>Unas diez veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bibliotecas/azar" paso="en-el-kernel" />
+
+El medio gigabyte ya no va a la memoria ni vuelve. Las cuentas de Philox, que son lo que queda, caben en menos de medio milisegundo.
+
+  </Respuesta>
+</Predice>
+
+La cabecera `curand_kernel.h` trae esa función y las de otros generadores para llamarlas dentro de un kernel, así que no hace falta copiar la nuestra.
+
+Falta un nombre de la tabla. Sobol no finge que sus números sean al azar. Es una secuencia preparada para que los puntos queden repartidos por el cuadrado sin amontonarse, y se le llama cuasialeatoria. Para calcular π, o cualquier otra media, viene muy bien:
+
+<Salida ejemplo="bibliotecas/azar" paso="sobol" />
+
+Con puntos al azar, el error baja a la mitad cuando los puntos se multiplican por cuatro. Con Sobol baja más de tres veces, y con 67 millones el error está ya en la séptima cifra. A cambio, el orden importa. Los números van por dimensiones, primero todas las *x* y después todas las *y*, y si los lees como si fueran sueltos el dibujo se estropea.
+
+## Guardar solo lo que no es cero
+
+<Desarrolla tema="formatos-dispersos" />
+
+Imagina una placa de metal dividida en 2048 × 2048 puntos. La temperatura de cada uno depende de la de sus cuatro vecinos, y eso se escribe como una matriz con una fila y una columna por punto. Son 4 194 304 filas, y en cada una hay como mucho cinco números. Guardada entera, en `float`, ocuparía 64 TiB.
+
+Lo razonable es guardar solo los que no son cero, con su posición. La manera más directa apunta la fila y la columna de cada uno y se llama COO. La más usada es CSR. Los números van por filas, uno detrás de otro, y en vez de repetir la fila en cada uno hay un array que dice dónde empieza cada fila:
+
+```txt
+5 0 0 1        numero    5 1 2 3 4 6
+0 0 2 0        columna   0 3 2 1 3 3
+0 3 0 4
+0 0 0 6        empieza   0 2 3 5 6
+```
+
+La fila 2 va de la posición 3 a la 5 sin contar esta, o sea, los números 3 y 4 en las columnas 1 y 3. `empieza` tiene un elemento más que filas, y el último es el total. Así la última fila se lee como las demás.
+
+La placa en CSR son 176 MiB. En COO serían 240, porque hay un entero más por cada número. Las dos valen la pena solo si hay muchos ceros. Con índices de 32 bits, un número en CSR ocupa el doble que en una matriz corriente, y a partir de la mitad de la matriz llena sale peor.
+
+cuSPARSE trabaja con las dos y con otras tres. Multiplica una matriz dispersa por un vector o por otra matriz, resuelve sistemas triangulares y pasa de un formato a otro. Todo se le describe antes:
+
+<Codigo ejemplo="bibliotecas/dispersa" archivo="dispersa.cu" region="cusparse" />
+
+`cusparseCreateCsr` no copia ni mira los números. Solo apunta dónde están los tres arrays, de qué tipo son y si se empieza a contar en 0 o en 1. Con eso, la misma función `cusparseSpMV` sirve para cualquier formato.
+
+## Una fila larga hace esperar a las demás
+
+<Desarrolla tema="spmv-regular-y-desigual" />
+
+Multiplicar una matriz en CSR por un vector se escribe en un momento. Cada hilo se queda con una fila:
+
+<Codigo ejemplo="bibliotecas/dispersa" archivo="dispersa.cu" region="kernel" />
+
+Con la placa funciona muy bien:
+
+<Salida ejemplo="bibliotecas/dispersa" paso="placa" />
+
+El kernel de diez líneas empata con la biblioteca. Los dos van al paso de la memoria, que tiene que traer 176 MiB de matriz, y ahí nadie puede sacar ventaja.
+
+La segunda matriz tiene la mitad de filas. Casi todas llevan cuatro números, y una de cada 64, elegida al azar, lleva 2048. En una red social pasa algo así, con mucha gente que tiene unos pocos contactos y unas cuantas cuentas que tienen millones.
+
+<Predice id="filas-desiguales" pregunta="¿Qué le pasa ahora al kernel de un hilo por fila?">
+  <Opcion>Sigue empatado, porque los números se leen igual</Opcion>
+  <Opcion>Gana, porque hay la mitad de filas</Opcion>
+  <Opcion correcta>Tarda el doble que cuSPARSE</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bibliotecas/dispersa" paso="desigual" />
+
+De un warp con 31 filas de cuatro números y una de 2048, a partir de la quinta vuelta solo trabaja un carril.
+
+  </Respuesta>
+</Predice>
+
+Es la <T id="divergencia-de-warp">divergencia</T> de siempre. Los 32 hilos de un <T id="warp">warp</T> ejecutan juntos el bucle, y el warp no acaba hasta que acaba su fila más larga. Con una fila larga de cada 64, cuatro de cada diez warps tienen alguna. En el código compilado se ve que el bucle tiene un solo salto para todos:
+
+<RayosX id="rx-csr-desigual" />
+
+En cada vuelta hay tres lecturas. Las dos primeras traen la columna y el número, y van seguidas en la memoria, porque las filas también lo están. La tercera trae el elemento de `x`, y su dirección depende de lo que haya traído la primera.
+
+cuSPARSE no cuenta en su manual cómo reparte el trabajo, pero se le puede poner una trampa. La tercera matriz tiene un millón de filas de cuatro números y una sola de cuatro millones:
+
+<Salida ejemplo="bibliotecas/dispersa" paso="una-fila" />
+
+Nuestro kernel tarda lo que tarda un hilo en recorrer esa fila, y mientras tanto el resto de la GPU mira. Un hilo solo no puede leer cuatro millones de números en 0,3 ms, así que cuSPARSE parte la fila entre muchos y luego junta los trozos.
+
+La última columna sale de ahí. cuSPARSE trae dos algoritmos, y de `ALG1` avisa de que puede dar resultados algo distintos cada vez que se ejecuta <F id="17-2026-nvidia-cusparse-13-5" en="§6.6.7" />. Con la segunda matriz, 20 ejecuciones han dado 20 resultados. La suma con `float` no es <T id="asociatividad">asociativa</T>, y si los trozos de una fila se suman según van acabando, el orden cambia y con él los últimos bits.
+
+`ALG2` también parte la fila y promete los mismos bits cada vez. Para eso basta con juntar los trozos en un orden fijo. En las notas de rendimiento, el manual dice que `ALG1` va más deprisa, y con estas tres matrices no ha sido así. Si tienes que comparar dos resultados, empieza por `ALG2`.
+
+## Resolver ocho mil ecuaciones
+
+<Desarrolla tema="factorizar-con-cusolver" />
+
+Para resolver un sistema de ecuaciones a mano se va eliminando una incógnita cada vez. A la segunda ecuación se le resta la primera multiplicada por lo que haga falta para que desaparezca la *x*, y así hasta que en la última queda una sola incógnita. Escrito con matrices, eso es partir A en dos matrices triangulares, L y U, que multiplicadas dan A. La primera guarda por cuánto se ha multiplicado cada vez, y la segunda, lo que ha quedado.
+
+Una vez que tienes L y U, resolver es ir sustituyendo, y eso es barato. Partir la matriz son del orden de N³ operaciones, y cada solución, N². Por eso van en dos funciones. `getrf` factoriza y `getrs` resuelve, con los nombres que tienen desde hace décadas en LAPACK:
+
+<Codigo ejemplo="bibliotecas/sistema" archivo="sistema.cu" region="resolver" />
+
+Cada vez que se elimina una incógnita hay que dividir por el número que le toca, que se llama pivote. Si es cero no se puede, y si es muy pequeño es casi peor. Este sistema tiene como solución *x* = 1 e *y* = 1, con ocho cifras de acierto:
+
+```txt
+0,00000001 x + y = 1
+           x + y = 2
+```
+
+Al quitar la *x* de la segunda ecuación, la primera se multiplica por cien millones. Queda *y* − 100 000 000 *y* = 2 − 100 000 000, y en un `float` el 1 y el 2 se pierden en el <T id="redondeo">redondeo</T>. La *y* sale 1, y al volver a la primera ecuación la *x* sale 0. Si antes de empezar cambias las dos ecuaciones de sitio, se divide por 1 y no se pierde nada <F id="17-2025-eijkhout-intro-hpc-vol1" en="§5.2.1" />.
+
+<Salida ejemplo="bibliotecas/sistema" paso="pequenos" />
+
+Elegir en cada paso la fila con el número más grande se llama pivotar, y `getrf` lo hace si le das un sitio donde apuntar los cambios. Con un puntero nulo no pivota, y el manual avisa de que no es estable <F id="17-2026-nvidia-cusolver-13-5" en="§2.4.4.3" />. La segunda línea es ese caso. No hay ningún error, y la *x* está mal.
+
+La tercera es un sistema que no tiene solución, porque una ecuación pide *x* + 2*y* = 1 y la otra 2*x* + 4*y* = 3. La llamada devuelve que todo ha ido bien, y lo que ha pasado está en `info`. Un 2 quiere decir que en la segunda columna ha salido un cero y no hay por dónde dividir. Si `info` es negativo, el argumento que ocupa ese lugar está mal. Si no lo miras, sigues adelante con números sin sentido.
+
+Vamos con el sistema grande, de 8192 ecuaciones con coeficientes al azar. Están preparadas para que todas las incógnitas valgan 1, así que el error se puede medir:
+
+<Salida ejemplo="bibliotecas/sistema" paso="grande" />
+
+Con `float` es rapidísimo y no sirve. Alguna incógnita sale 0,5 o 1,5. Una matriz así tiene un <T id="condicionamiento">condicionamiento</T> que se come seis o siete cifras, y un `float` lleva siete. Con `double` quedan diez bien, y tarda dieciséis veces más.
+
+La tercera fila se lleva lo mejor de las dos. Factoriza en `float`, que es lo caro, y obtiene una solución mala. Después calcula en `double` cuánto le falta a cada ecuación para cumplirse, resuelve otra vez con ese resto y suma la corrección. Volver a usar L y U es barato, así que se puede repetir. Con seis vueltas llega a once cifras.
+
+<Codigo ejemplo="bibliotecas/sistema" archivo="sistema.cu" region="mixta" />
+
+Se llama corrección iterativa <F id="17-2025-eijkhout-intro-hpc-vol1" en="§5.5" />, y en cuSOLVER es una función con dos letras de tipo en el nombre, la D de los datos y la S con la que factoriza por dentro. Si no converge, repite el trabajo entero en `double` <F id="17-2026-nvidia-cusolver-13-5" en="§2.4.2.6" />. Es <T id="precision-mixta">precisión mixta</T>, y en esta GPU gana por mucho. El motivo es el apartado que viene.
+
+## Un double cuesta setenta veces más, si es lo que manda
+
+<Desarrolla tema="el-precio-del-double" />
+
+En una CPU, sumar números `double` cuesta como mucho el doble que sumar `float`, porque caben la mitad en cada registro. En una GPU depende del modelo. Los circuitos de FP64 son otros, van aparte, y en las tarjetas pensadas para juegos hay muy pocos. En el chip más grande de esta familia son dos por SM, al lado de 128 de FP32, y NVIDIA dice que están para que los programas con `double` funcionen <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 7" />.
+
+La guía de CUDA tiene la proporción de cada generación. En la nuestra, la 8.9, es de 64 a 1. En la 8.0 y la 9.0, que son las de los centros de datos, es de 2 a 1 <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="tabla 33" />. En la práctica:
+
+<Salida ejemplo="bibliotecas/doble" paso="medir" />
+
+La primera fila es un kernel que solo hace multiplicaciones con suma. Va a 21 billones de operaciones por segundo con `float` y a 303 000 millones con `double`. La segunda es la multiplicación de matrices de cuBLAS, y ahí la diferencia es menor porque el `float` ya no llegaba a su techo y el `double` sí.
+
+Ahora se entiende la tabla del sistema de ecuaciones. Factorizar 8192 ecuaciones son 366 000 millones de operaciones. En 1258 ms salen 291 GFLOP/s, así que cuSOLVER en `double` no puede ir mucho más deprisa de lo que va. No es que esté mal escrito. Le faltan circuitos.
+
+<Predice id="double-que-lee" pregunta="La tercera fila calcula a·x + y con vectores de 67 millones de números. ¿Por qué ahí el double solo cuesta el doble?">
+  <Opcion>Porque cuBLAS lo calcula por dentro con dos float</Opcion>
+  <Opcion correcta>Porque el tiempo se va en mover los números, y cada double ocupa como dos float</Opcion>
+  <Opcion>Porque con vectores no hace falta la suma</Opcion>
+  <Respuesta>
+
+Por cada dos operaciones hay que leer dos números y escribir uno. Con `float`, los 250 GB/s de la memoria dan para unos 40 GFLOP/s, y con `double`, para la mitad. Los dos están muy por debajo de los 303 que podría dar la GPU.
+
+  </Respuesta>
+</Predice>
+
+La proporción de la guía es entre circuitos, y solo se paga entera cuando el kernel está todo el rato calculando. Si pasa el tiempo leyendo, como el de la matriz dispersa, pasar a `double` cuesta lo que ocupan los datos. En una matriz dispersa ni siquiera llega al doble, porque los índices siguen midiendo lo mismo.
+
+Así que para elegir hay que saber en qué se va el tiempo. Si el kernel lee mucho y calcula poco, `double` cuesta lo que ocupa. Si calcula mucho, mira si te vale con hacer lo caro en `float` y corregir.
+
+Y si no te vale, haz la cuenta con la CPU antes de seguir. Cada núcleo Zen 4 de este portátil tiene dos unidades de multiplicación con suma de 256 bits <F id="amd-2023-sog-zen4-57647" en="§2.11.1" />, que son cuatro `double` cada una. Son 16 operaciones por ciclo y núcleo. Con ocho núcleos a 4 GHz salen 512 GFLOP/s, más de los que da la GPU que tienen al lado.
+
+## Un seno que no pregunta lo que recibe
+
+<Desarrolla tema="funciones-matematicas-rapidas" />
+
+La GPU trae un circuito que calcula senos, cosenos, logaritmos y exponenciales de manera aproximada. `sinf` lo rodea de cuentas para que el resultado sea bueno con cualquier ángulo. Su hermana `__sinf`, con dos guiones bajos, se fía de él casi del todo. Es una <Define id="funcion-intrinseca-de-cuda">función intrínseca</Define>, y en la guía tiene su propia tabla de errores.
+
+El error de `sinf` se da en <T id="ulp">ulp</T>, la distancia entre un número y el siguiente que se puede representar. Como mucho son dos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.7.4" />. El de `__sinf` se da de otra forma. Entre −π y π se equivoca como mucho en 2^−21,41, y fuera de ahí, la tabla solo dice que en más <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="tabla 65" />.
+
+Dos elevado a −21,41 es 0,00000036. Parece muy poco, así que hemos medido las dos funciones en 16 millones de ángulos entre −π y π, comparándolas con el seno en `double`.
+
+<Predice id="ulp-del-seno" pregunta="Medido en ulp, ¿cuánto se equivoca `__sinf` en el peor ángulo?">
+  <Opcion>Menos de 10</Opcion>
+  <Opcion>Unas mil</Opcion>
+  <Opcion correcta>Más de diez millones</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bibliotecas/senos" paso="errores" />
+
+El error a secas es el que promete la guía. Lo que pasa es que cerca de π el seno casi vale cero, y los `float` están más juntos cuanto más cerca del cero. En una distancia que parecía pequeña caben millones.
+
+  </Respuesta>
+</Predice>
+
+El peor ángulo es −π, o más bien el `float` que más se le parece. Se pasa un poco de largo, su seno vale 0,000000087, y `sinf` lo da bien. `__sinf` devuelve un cero. Si vas a sumar ese seno a algo que vale 1, da igual. Si vas a dividir por él, no.
+
+Con las exponenciales es más sencillo. `__expf` se equivoca más cuanto mayor es el exponente, y con números entre −10 y 10 se ha ido a 8 ulp, dentro de los 13 que permite su fórmula. En tiempo, `__sinf` va más de cuatro veces más rápida que `sinf`. Entre `__expf` y `expf` hay bastante menos diferencia.
+
+Lo más cómodo es compilar con `--use_fast_math`, que cambia las funciones corrientes por las intrínsecas en todo el programa. Pero hace otras cosas además de esa. Este kernel hace cuatro cuentas:
+
+<Codigo ejemplo="bibliotecas/senos" archivo="senos.cu" region="casos" />
+
+Compilado sin opciones, da lo que tiene que dar:
+
+<Salida ejemplo="bibliotecas/senos" paso="casos" />
+
+Y con `--use_fast_math`, el mismo archivo:
+
+<Salida ejemplo="bibliotecas/senos" paso="deprisa" />
+
+El seno de 100 000 sale un 20 % más grande, porque ese ángulo está fuera del intervalo. Dividir 1024 entre 2^127 da cero, y es un número que en un `float` cabe perfectamente. La división aproximada solo vale con divisores entre 2^−126 y 2^126, según la misma tabla de la guía. La última suma también da cero, y ahí no hay ninguna función. Sus dos números son <T id="subnormal">subnormales</T>, y la opción manda tratarlos como ceros. De estas cosas avisa `nvcc --help`, que explica que `--use_fast_math` cambia de paso otras tres opciones.
+
+El manual de funciones trae más herramientas de este tipo. Una es `cospif`, que calcula el coseno de π·*x* <F id="17-2026-nvidia-cuda-math-api-13-5" en="§6.1" />. Es la que hemos usado para la nota. El ángulo se le da en medias vueltas, entre 0 y 2, y no hay que multiplicar antes por un π que en `float` ya va redondeado.
+
+En vez de compilarlo todo con esa opción, la guía recomienda otra cosa <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.6.9.3" />. Deja el programa como está y escribe `__sinf` a mano en el sitio donde se vaya el tiempo, si sabes que tus ángulos caben. Quien lea el código verá que ahí hay algo que vigilar.
+
+## Describir la red entera antes de ejecutarla
+
+<Desarrolla tema="cudnn-y-los-grafos-de-operaciones" />
+
+cuDNN es la biblioteca de las redes neuronales. No viene con CUDA, se descarga aparte, y en este portátil no está, así que aquí cuento lo que dicen sus manuales y no hay nada medido.
+
+Empieza como las demás, con un manejador que se crea con `cudnnCreate` y se pasa en cada llamada. Las funciones antiguas hacen una operación cada una, una convolución o una normalización. La interfaz nueva pide otra cosa. Describes un grafo, con las operaciones en los nodos y las matrices que van de una a otra en las flechas, y la biblioteca busca un motor que sepa ejecutarlo entero.
+
+Tiene sentido por lo que vimos en <C id="tensor-cores-y-atencion">la atención</C>. La atención son dos multiplicaciones de matrices con una softmax en medio. Con tres llamadas, la matriz de pesos se escribe en la memoria y se vuelve a leer. Con una sola descripción, cuDNN reconoce el dibujo y genera un kernel que lo hace todo sin que esa matriz exista. Uno de sus motores está hecho para esa forma, con secuencias de hasta 512 posiciones, y admite que cambies lo que hay entre las dos multiplicaciones. Para las largas tiene otros, que son la atención fusionada que escribimos allí <F id="17-2026-nvidia-cudnn-graph-api" en="§Fused Attention fprop" />.
+
+Los nombres cambian, pero la forma de trabajar es la de cuFFT. Primero se prepara, y luego se ejecuta las veces que haga falta con datos nuevos. El manual también avisa de algo que ya hemos visto. Con <T id="tensor-core">Tensor Cores</T> el resultado se parece mucho al que sale sumando los números uno a uno, y no es idéntico, porque las sumas van en otro orden. Por eso no los usa si no se lo pides <F id="17-2026-nvidia-cudnn-core-concepts" en="§Tensor Core Operations" />.
+
+## Entre dos llamadas está la memoria
+
+<Desarrolla tema="lo-que-una-llamada-no-puede-fusionar" />
+
+Vuelve a la lista de kernels de la nota. `sumar_nota` hace una suma por medida y tarda 0,54 ms, lo mismo que un paso entero de la transformada. Lo que cuesta es leer la señal y volver a escribirla. Justo después, el primer kernel de cuFFT la lee otra vez.
+
+Pasa en cuanto juntas dos llamadas. La primera no sabe que hay una segunda, así que deja su resultado en la memoria, y la segunda no sabe de dónde viene lo que lee. Cada una puede ser perfecta por su cuenta y el conjunto da una vuelta de más.
+
+En otra versión del programa, la grabación llega como la da un micrófono, en enteros de 16 bits. Hay que pasarla a `float`, multiplicarla por una ventana que la apaga en los extremos, transformarla y quedarse con el cuadrado de cada frecuencia. Son tres llamadas:
+
+<Codigo ejemplo="bibliotecas/retrollamada" archivo="espectro.cu" region="aparte" />
+
+cuFFT deja meter la primera y la última dentro de sus kernels. Escribes dos funciones y ella las llama cada vez que va a leer un número o a escribirlo. Se llaman retrollamadas, *callbacks* en inglés:
+
+<Codigo ejemplo="bibliotecas/retrollamada" archivo="dentro.cu" region="dentro" />
+
+Como cuFFT ya está compilada, no puede incluir tu archivo. Lo que se le da es la función a medio compilar, en el mismo código intermedio que usa el compilador para optimizar entre archivos. El plan la enlaza con sus kernels y termina el trabajo. Por eso hay que dársela antes de `cufftMakePlan1d` y no después <F id="17-2026-nvidia-cufft-13-5" en="§2.9" />:
+
+<Codigo ejemplo="bibliotecas/retrollamada" archivo="espectro.cu" region="juntos" />
+
+<Predice id="con-las-dos-dentro" pregunta="La transformada sola tarda 2,6 ms, y con los otros dos kernels, 3,5. ¿Cuánto tarda con las dos funciones dentro?">
+  <Opcion>También 3,5, porque hace las mismas cuentas</Opcion>
+  <Opcion>2,6, como la transformada sola</Opcion>
+  <Opcion correcta>Menos que la transformada sola</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bibliotecas/retrollamada" paso="medir" />
+
+Hace más cuentas que la transformada sola y tarda menos, porque lee y escribe menos.
+
+  </Respuesta>
+</Predice>
+
+La explicación está en los bytes. El primer kernel lee enteros de 2 bytes en vez de `float` de 4, y el último escribe un `float` por frecuencia en vez de dos. Son 64 MiB menos de tráfico, y las cuentas añadidas no se notan porque las unidades estaban esperando a la memoria.
+
+Hay que tener cuidado con la salida. Aunque al final solo se escriba la mitad, cuFFT usa ese búfer de borrador entre un kernel y otro, así que tiene que medir lo mismo que si la transformada saliera entera <F id="17-2026-nvidia-cufft-13-5" en="§2.9.4" />. Con uno más pequeño escribirá encima de lo que haya detrás.
+
+cuSPARSE está probando algo parecido, una multiplicación a la que le puedes dar una función para el final <F id="17-2026-nvidia-cusparse-13-5" en="§1.1" />. Los grafos de cuDNN son la misma idea llevada más lejos.
+
+## Cuándo escribir el tuyo
+
+<Desarrolla tema="escribir-el-kernel-propio" />
+
+Con lo que hemos medido ya se puede decidir. La biblioteca es el punto de partida. Está escrita por gente que conoce cada GPU, y elige los kernels según el tamaño y la tarjeta. Los cuatro de cuFFT van pegados al techo de la memoria, y ahí no queda nada que rascar.
+
+Un kernel propio tiene sentido cuando sabes algo que la biblioteca no puede saber. Muchas veces es lo que viene después. Los puntos para calcular π se usan una vez y se olvidan, y como cuRAND no lo sabía, escribía medio gigabyte.
+
+Otras veces es cómo son tus datos. En la placa, todas las filas miden casi lo mismo, y diez líneas empatan con cuSPARSE. Si además sabes que los vecinos están en las posiciones de al lado, puedes calcular sus direcciones y no guardar la matriz. De los 208 MiB que mueve la multiplicación se quedan 32, los de los dos vectores.
+
+El tamaño también cuenta. Con 256 puntos casi todo el tiempo es lanzar el kernel, y si de verdad tienes un solo problema pequeño, quizá su sitio sea la CPU. Y luego está el formato. Las bibliotecas trabajan con unos tipos y unas formas concretas. Si tienes que convertir los datos antes de cada llamada, la conversión puede costar más que la operación.
+
+En todos los casos hay que medir contra la biblioteca, con el mismo problema y comprobando que el resultado es el mismo. Sirve aunque al final te quedes con lo tuyo. Si tu kernel tarda el doble que cuSPARSE, sabes que hay una manera de hacerlo en la mitad de tiempo, y ya puedes ir a buscar qué se te escapa.
+
+Antes de escribir nada, mira también dónde se va el tiempo de verdad. En la nota, la transformada son 2,3 ms de los 3,4 que tarda la búsqueda. Si los datos vinieran de la CPU, la copia serían otros 6, y eso no lo arregla ningún kernel.
+
+Con este instrumento puedes cambiar el tamaño del problema, las veces que se repite y dónde están los datos, y ver cuándo compensa llevarlo a la GPU:
+
+<Instrumento id="ins-cuando-compensa-la-gpu" />
+
+Queda un caso en el que la biblioteca no llega y escribir CUDA a mano es demasiado. Es cuando el kernel se parece a uno conocido, pero cambia un poco cada semana. Para eso hay lenguajes en los que se trabaja con teselas enteras y el compilador pone los hilos, y a ellos se dedica <C id="programar-por-teselas">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-transformadas-por-plan" titulo="Cuántas transformadas merecen un plan" tipo="lapiz">
+
+Un programa recibe grabaciones de 16 millones de números en la CPU y las transforma en la GPU. El primer plan cuesta 194 ms, cada ejecución 2,3 y copiar una grabación, 6. ¿Cuántas hay que hacer con el mismo plan para que este suponga menos del 10 % del tiempo? ¿Y si alguien crea y destruye el plan en cada una, sabiendo que a partir del segundo cuesta 3,7 ms?
+
+<Pista>
+
+Con *n* transformadas, el plan supone 194 de un total de 194 + 8,3·*n*.
+
+</Pista>
+
+<Solucion>
+
+Hace falta que 8,3·*n* sea al menos nueve veces 194, que son 1746. Salen 211 grabaciones.
+
+Creando el plan cada vez, cada grabación pasa de 8,3 a 12 ms, un 45 % más. El primero sigue costando 194, así que además no se ahorra nada al principio. La cuenta sin copias es peor todavía, de 2,3 a 6, más del doble.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-matriz-en-csr" titulo="Una matriz en CSR, a mano" tipo="lapiz">
+
+Escribe los tres arrays de CSR de esta matriz y di cuántos bytes ocupan con `float` e `int` de 32 bits. Compáralo con COO y con la matriz entera. Fíjate en la fila que está vacía.
+
+```txt
+0 7 0 0 0
+0 0 0 0 0
+1 0 0 2 0
+0 0 8 0 9
+```
+
+<Pista>
+
+En `empieza`, una fila vacía empieza donde termina la anterior y también termina ahí.
+
+</Pista>
+
+<Solucion>
+
+`numero` es 7 1 2 8 9, `columna` es 1 0 3 2 4 y `empieza` es 0 1 1 3 5. El 1 repetido es la fila vacía. El bucle del kernel va de 1 a 1, no da ninguna vuelta y escribe un cero.
+
+En CSR son 5 números, 5 columnas y 5 posiciones, 60 bytes. En COO son 15 números, también 60. La matriz entera tiene 20 números y ocupa 80. En una matriz tan pequeña apenas se nota. CSR gana a COO cuando hay más números que elementos tiene `empieza`, y en esta matriz hay los mismos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="corregir-una-division" titulo="Corregir una división" tipo="lapiz">
+
+Tienes una calculadora que redondea a tres cifras y quieres resolver 3*x* = 1 con seis. Empieza con *x* = 0,333. Calcula con papel, sin redondear, cuánto le falta a la ecuación, usa la calculadora para saber cuánto hay que sumarle a *x* y repite. ¿Cuántas cifras ganas cada vez? ¿Qué pasaría si el resto también lo hiciera la calculadora?
+
+<Pista>
+
+El resto es 1 − 3 · 0,333.
+
+</Pista>
+
+<Solucion>
+
+El resto exacto es 1 − 0,999 = 0,001. La calculadora dice que 0,001 entre 3 es 0,000333. Sumado, *x* = 0,333333. Ahora el resto es 1 − 0,999999 = 0,000001, y la siguiente corrección da nueve cifras. Se ganan tres en cada vuelta, que son las que tiene la calculadora.
+
+Es lo mismo que hace cuSOLVER con `float` y `double`. La división es la parte cara y se hace con pocas cifras. El resto es barato y se hace con muchas.
+
+Si el resto se calculara con tres cifras, 3 · 0,333333 daría 1,00 y el resto saldría cero. La corrección se pararía creyendo que ha terminado. En el sistema de 8192 ecuaciones pasa igual, y por eso la matriz se guarda también en `double`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dados-para-cada-particula" titulo="Dados para cada partícula" tipo="codigo">
+
+Una simulación mueve un millón de partículas durante mil pasos, y en cada paso a cada partícula le hacen falta tres números al azar. Quieres que el resultado sea el mismo aunque cambies el tamaño de los bloques o ejecutes la simulación en la CPU. ¿Qué le darías a Philox como turno y como semilla? ¿Qué fallaría si el turno fuera `threadIdx.x`?
+
+<Pista>
+
+El turno tiene cuatro números de 32 bits, y en cada llamada salen cuatro.
+
+</Pista>
+
+<Solucion>
+
+El turno puede llevar el número de la partícula y el del paso, y la semilla, la de la simulación:
+
+```cuda
+const uint4 r = philox({particula, paso, 0, 0}, {semilla, 0});
+```
+
+De los cuatro números que salen se usan tres y sobra uno. Ninguna pareja de partícula y paso se repite, así que los turnos son todos distintos. Y como no aparece nada que tenga que ver con hilos ni con bloques, el reparto puede cambiar sin que cambie el resultado.
+
+Con `threadIdx.x`, los hilos que ocupan el mismo sitio en dos bloques sacarían los mismos números, y habría miles de partículas moviéndose a la vez. Es un error difícil de ver, porque cada una por separado se mueve como debe. Además, al cambiar el tamaño del bloque cambiaría la simulación.
+
+Si en un paso hicieran falta más de cuatro números, los dos ceros del turno están libres para contar llamadas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="filtrar-una-senal" titulo="Filtrar una señal entera" tipo="diseno">
+
+Para quitar un zumbido de una grabación de 16 millones de `float`, transformas la señal, multiplicas cada frecuencia por un número que depende de cuál sea y haces la transformada inversa. ¿Cuántas veces pasa la señal por la memoria si lo haces con tres llamadas? ¿Qué cambiarías, y cuánto ganarías como mucho?
+
+<Pista>
+
+Usa la lista de kernels. Una transformada de este tamaño son cuatro kernels que leen y escriben 128 MiB.
+
+</Pista>
+
+<Solucion>
+
+La transformada de ida son cuatro kernels, la multiplicación es otro y la de vuelta son otros cuatro, si se parece a la de ida. Nueve pasadas de 0,56 ms son unos 5 ms.
+
+La multiplicación se puede meter dentro de una de las dos transformadas, en la función que escribe la de ida o en la que lee la de vuelta. El número de cada frecuencia se calcula a partir de su posición, que es uno de los argumentos que recibe. Quedan ocho pasadas, 4,5 ms.
+
+Se gana una de nueve, un 11 %. Si te parece poco para lo que complica el programa, seguramente tienes razón. Otra cosa sería que hubiera varios filtros seguidos, cada uno en su kernel. Ahí lo primero sería juntarlos en uno, y eso se hace sin retrollamadas.
+
+Antes de tocar nada conviene mirar de dónde sale la grabación. Si hay que copiarla de la CPU y devolverla, son unos 12 ms, más del doble que todo lo demás.
+
+</Solucion>
+
+</Ejercicio>

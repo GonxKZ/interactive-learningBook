@@ -1,0 +1,659 @@
+/*
+ * Tres papeles que cuentan lo mismo, los tres con el mismo pautado: todo mide un número entero de renglones, y las
+ * ventanas también. A lo ancho van uno al lado de otro. En un teléfono, uno debajo de otro, y el que no hace falta en
+ * ese momento se queda en dos renglones.
+ */
+@layer componentes {
+  .caida {
+    --hoja: var(--papel-elevado);
+    --papel-puesto: 0 0 0 1px var(--sombra-leve), 0 2px 4px -2px var(--sombra-de-papel);
+    --renglon: 1.5625rem;
+    --rotulo: 1.375rem;
+    --entre: 0.375rem;
+    --mandos: 0rem;
+    --alto: calc(min(var(--alto-de-dibujo), 32rem) - var(--mandos));
+    --plegado: calc(2 * var(--renglon));
+    /* Lo que ocupan los rótulos. El del plegado va al lado y no gasta alto. */
+    --rotulos: calc(2 * var(--rotulo));
+    /* Los renglones que se reparten los dos papeles abiertos. */
+    --renglones: round(
+      down,
+      var(--alto) - var(--rotulos) - 2 * var(--entre) - var(--plegado),
+      var(--renglon)
+    );
+    --codigo: round(calc(var(--renglones) / 2), var(--renglon));
+    --ejecutable: calc(var(--renglones) - var(--codigo));
+    --proceso: var(--plegado);
+    position: relative;
+    display: grid;
+    gap: var(--entre);
+    align-content: start;
+    grid-template:
+      'codigo' auto
+      'ejecutable' auto
+      'proceso' auto
+      'mandos' auto / minmax(0, 1fr);
+    block-size: min(var(--alto-de-dibujo), 32rem);
+    /* Por aquí bajan y suben los hilos. */
+    padding-inline-end: 0.75rem;
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    line-height: var(--renglon);
+  }
+
+  .caida[data-con-mandos] {
+    --mandos: 6.25rem;
+  }
+
+  .caida[data-fase='proyecta'] {
+    --codigo: var(--plegado);
+    --ejecutable: round(calc(var(--renglones) / 2), var(--renglon));
+    --proceso: calc(var(--renglones) - var(--ejecutable));
+  }
+
+  .caida[data-fase='ejecuta'] {
+    --codigo: round(calc(var(--renglones) / 3), var(--renglon));
+    --ejecutable: var(--plegado);
+    --proceso: calc(var(--renglones) - var(--codigo));
+  }
+
+  .caida,
+  .caida * {
+    box-sizing: border-box;
+  }
+
+  .caida :is(p, i, em) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .caida :is(strong, b) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .caida :is(em, .caida__rotulo, .caida__reserva, .caida__ocupa) {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  .caida small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  /* — Un papel, que se corre si no cabe —————————————————————————————————————————— */
+
+  .caida__papel {
+    min-inline-size: 0;
+    padding-inline: 0.375rem;
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .caida__papel[data-cual='codigo'] {
+    --ventana: var(--codigo);
+    grid-area: codigo;
+  }
+
+  .caida__papel[data-cual='ejecutable'] {
+    --ventana: var(--ejecutable);
+    grid-area: ejecutable;
+  }
+
+  .caida__papel[data-cual='proceso'] {
+    --ventana: var(--proceso);
+    grid-area: proceso;
+  }
+
+  .caida__rotulo {
+    font-size: 0.8125rem;
+    line-height: var(--rotulo);
+    white-space: nowrap;
+  }
+
+  .caida .caida__escrito {
+    --contorno: 0px;
+    /* La sombra de lo que se corre se tapa con el color del papel, que aquí es el de estos y no el de la mesa. */
+    --papel-elevado: var(--papel);
+
+    display: grid;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow: hidden auto;
+    block-size: var(--ventana);
+  }
+
+  .caida__papel[data-cual='proceso'] > .caida__escrito {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .caida__papel[data-cual='proceso'] > .caida__escrito > * {
+    flex: none;
+  }
+
+  /* El que no se usa: su nombre y, al lado, dos renglones. */
+  .caida[data-fase='coloca'] > [data-cual='proceso'],
+  .caida[data-fase='proyecta'] > [data-cual='codigo'],
+  .caida[data-fase='ejecuta'] > [data-cual='ejecutable'] {
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+  }
+
+  .caida[data-fase='coloca'] > [data-cual='proceso'] > .caida__rotulo,
+  .caida[data-fase='proyecta'] > [data-cual='codigo'] > .caida__rotulo,
+  .caida[data-fase='ejecuta'] > [data-cual='ejecutable'] > .caida__rotulo {
+    line-height: var(--renglon);
+    white-space: normal;
+  }
+
+  .caida :is([data-pieza]):is([data-senalada], [data-elegida], [data-vecina], :focus-visible) {
+    outline-offset: -2px;
+  }
+
+  /* — El archivo de C ————————————————————————————————————————————————————————— */
+
+  .caida__linea,
+  .caida__firma,
+  .caida__cierre {
+    display: block;
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+    overflow-wrap: anywhere;
+  }
+
+  .caida__linea {
+    position: relative;
+    padding-inline-start: calc(2ch + 0.375rem);
+  }
+
+  /* Ya tiene sitio: el canto de la línea lo dice. */
+  .caida__linea[data-puesta]::before {
+    content: '';
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0;
+    border-inline-start: 2px solid var(--acento);
+  }
+
+  .caida__linea b {
+    text-decoration: underline 1.5px var(--acento);
+    text-underline-offset: 0.2em;
+  }
+
+  .caida :is(.caida__linea, .caida__parametro, .caida__objeto, .caida__local, .caida__firma)[data-reciente] {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .caida__linea[data-actual] {
+    box-shadow: inset 0 0 0 1px var(--tinta);
+  }
+
+  .caida__cuerpo {
+    display: grid;
+  }
+
+  .caida__cuerpo[data-reciente] > .caida__firma {
+    background: var(--acento-suave);
+  }
+
+  .caida__cuerpo > .caida__linea {
+    margin-inline-start: 1.5ch;
+  }
+
+  .caida__parametro {
+    display: inline-block;
+    padding-inline: 0.125rem;
+    text-indent: 0;
+    vertical-align: top;
+  }
+
+  /* — El ejecutable ——————————————————————————————————————————————————————————— */
+
+  /* Lo que ocupan los datos en cada sitio, a la misma escala. Al lado del nombre cabe «4095 bytes», lo más largo. */
+  .caida__ocupa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: calc(var(--renglon) - 0.4375rem) 0.3125rem;
+    column-gap: 0.25rem;
+    block-size: var(--renglon);
+    overflow: hidden;
+    font-size: 0.6875rem;
+    line-height: calc(var(--renglon) - 0.4375rem);
+    white-space: nowrap;
+  }
+
+  .caida__ocupa > b {
+    font-family: var(--letra-codigo);
+    font-style: normal;
+    font-weight: var(--peso-normal);
+  }
+
+  .caida__ocupa > i {
+    grid-column: 1 / -1;
+    background:
+      linear-gradient(var(--acento) 0 0) 0 0 / var(--parte) 100% no-repeat,
+      var(--papel-hundido);
+    print-color-adjust: exact;
+  }
+
+  .caida__ocupa > i:not([data-nada]) {
+    border-inline-start: 2px solid var(--acento);
+  }
+
+  /* Los compartimentos de la caja, uno encima de otro. */
+  .caida__seccion {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.25rem;
+    min-block-size: var(--renglon);
+    padding-inline: 0.25rem 1px;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    background: var(--hoja);
+  }
+
+  .caida__seccion > strong {
+    margin-inline-end: auto;
+    white-space: nowrap;
+  }
+
+  /* En el archivo no hay ni un byte suyo. */
+  .caida__seccion[data-sin-bytes] {
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .caida__objeto {
+    display: inline-flex;
+    gap: 0.25rem;
+    justify-content: center;
+    min-inline-size: 1.5625rem;
+    block-size: var(--renglon);
+    padding-inline: 0.25rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel);
+    line-height: calc(var(--renglon) - 2px);
+    white-space: nowrap;
+  }
+
+  /* Tiene un valor guardado. */
+  .caida__objeto[data-vale] {
+    border-color: var(--acento);
+  }
+
+  .caida__local[data-vale] {
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+
+  .caida .caida__objeto[data-suelto] {
+    border-style: dashed;
+  }
+
+  /* — El proceso, con las direcciones altas arriba ——————————————————————————————————— */
+
+  .caida__zona,
+  .caida__hilo {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.375rem;
+    min-block-size: var(--renglon);
+    padding-inline: 0.25rem 1px;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    background: var(--hoja);
+  }
+
+  .caida__zona > strong,
+  .caida__hilo > strong {
+    margin-inline-end: auto;
+  }
+
+  .caida__zona[data-cual='pila'] {
+    padding-inline: 1px;
+  }
+
+  .caida__zona[data-cual='pila'] > :is(strong, em) {
+    padding-inline: 0.1875rem;
+  }
+
+  .caida__zona > b {
+    font-weight: var(--peso-normal);
+  }
+
+  .caida__zona > :is(b, em):last-child {
+    margin-inline-end: 0.1875rem;
+  }
+
+  .caida__zona > em {
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    font-style: normal;
+  }
+
+  .caida__zona:not([data-cual='segmento']) > em {
+    font-family: var(--letra-prosa);
+    font-size: 0.8125rem;
+    font-style: italic;
+  }
+
+  .caida__zona > em[data-sin-bytes] {
+    border-block-end: 1px dashed var(--tinta-secundaria);
+  }
+
+  /* Papel rasgado: ahí en medio no hay memoria. Lo que sobra de alto se lo queda él. */
+  .caida .caida__rasgon {
+    flex: 1 0 var(--renglon);
+    background:
+      conic-gradient(from 135deg at 50% 0, var(--linea-firme) 90deg, transparent 0) 0 0 / 0.5rem 0.25rem
+        repeat-x,
+      conic-gradient(from -45deg at 50% 100%, var(--linea-firme) 90deg, transparent 0) 0.25rem 100% / 0.5rem
+        0.25rem repeat-x;
+  }
+
+  /* Cada llamada, colgada debajo de la anterior. */
+  .caida__marco {
+    display: grid;
+    flex: 1 0 100%;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    padding-inline: 0.125rem;
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .caida__marco > p {
+    display: flex;
+    gap: 0.375rem;
+    justify-content: space-between;
+  }
+
+  .caida__vuelta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caida__vuelta > span,
+  .caida__local {
+    display: flex;
+    gap: 0.375rem;
+    min-block-size: var(--renglon);
+    padding-inline: 0.25rem;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .caida__vuelta > span {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  /* Con «unidades» y «centimos» no sobra ni un píxel en la columna de la pila. */
+  .caida__local {
+    position: relative;
+    flex-wrap: wrap;
+    gap: 0 0.1875rem;
+    justify-content: space-between;
+    padding-inline: 0.1875rem;
+    white-space: nowrap;
+  }
+
+  .caida__local > span {
+    font-size: 0.6875rem;
+  }
+
+  .caida__reserva {
+    font-size: 0.75rem;
+  }
+
+  /* — Los hilos ————————————————————————————————————————————————————————————— */
+
+  .caida__hilos {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.25;
+    pointer-events: none;
+  }
+
+  .caida__hilos > [data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 2.5;
+  }
+
+  /* — Tirar de una palabra ——————————————————————————————————————————————————————— */
+
+  .caida__mandos {
+    display: grid;
+    grid-area: mandos;
+    grid-template-columns: repeat(5, minmax(2.75rem, auto));
+    gap: 0.25rem;
+  }
+
+  .caida__mandos > button {
+    min-block-size: 2.8125rem;
+    padding: 0 0.125rem;
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.6875rem;
+    cursor: pointer;
+  }
+
+  .caida__mandos > .caida__declaracion {
+    grid-column: 1 / -1;
+    border: 0;
+    border-block-end: 1px solid var(--linea-firme);
+    font-size: 0.75rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  /* Metida, la lengüeta forma parte de la declaración. */
+  .caida__tiron[data-puesto] {
+    border: 1px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  .caida__mandos > button:disabled {
+    color: var(--tinta-tenue);
+    cursor: default;
+  }
+
+  /* — En papel ————————————————————————————————————————————————————————————— */
+
+  .caida[data-en-papel][data-fase] {
+    block-size: auto;
+  }
+
+  .caida[data-en-papel] .caida__papel {
+    display: block;
+  }
+
+  .caida[data-en-papel] .caida__escrito {
+    overflow: visible;
+    block-size: auto;
+  }
+
+  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+
+  @container vista (max-width: 13.5rem) {
+    .caida {
+      --renglon: 1rem;
+      --rotulo: 0.875rem;
+      --entre: 0.25rem;
+      --rotulos: calc(3 * var(--rotulo));
+      padding-inline-end: 0.5rem;
+      font-size: 0.625rem;
+    }
+
+    .caida[data-con-mandos] {
+      --mandos: calc(135px + 8px + var(--entre));
+    }
+
+    .caida__rotulo {
+      font-size: 0.6875rem;
+    }
+
+    /* Aquí no hay sitio al lado: el nombre va encima, como en los otros. */
+    .caida[data-fase] > .caida__papel {
+      display: block;
+    }
+
+    .caida[data-fase] > .caida__papel > .caida__rotulo {
+      line-height: var(--rotulo);
+    }
+
+    .caida :is(.caida__seccion, .caida__zona) {
+      padding-inline-start: 0.125rem;
+    }
+
+    .caida
+      :is(
+        small,
+        .caida__ocupa,
+        .caida__ocupa > b,
+        .caida__vuelta > span,
+        .caida__local,
+        .caida__local > span
+      ) {
+      font-size: 0.5625rem;
+    }
+
+    .caida__ocupa {
+      grid-template-rows: calc(var(--renglon) - 0.25rem) 0.1875rem;
+      line-height: calc(var(--renglon) - 0.25rem);
+    }
+
+    .caida__linea[data-puesta]::before {
+      inset-block: 0.125rem;
+    }
+
+    .caida__mandos {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .caida__mandos > button {
+      grid-column: span 2;
+      min-block-size: 45px;
+      font-size: 0.5625rem;
+    }
+
+    .caida__mandos > .caida__declaracion {
+      font-size: 0.625rem;
+    }
+  }
+
+  /* Y si además el teléfono es pequeño, lo que iba al lado va debajo. */
+  @container vista (max-width: 7rem) {
+    .caida {
+      font-size: 0.5625rem;
+    }
+
+    .caida__linea,
+    .caida__firma {
+      padding-inline-start: 1ch;
+      text-indent: -1ch;
+    }
+
+    .caida__linea {
+      padding-inline-start: calc(1ch + 0.1875rem);
+    }
+
+    .caida__cuerpo > .caida__linea {
+      margin-inline-start: 0.5ch;
+    }
+
+    .caida__vuelta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .caida .caida__escrito {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Con el borde por dentro, dos líneas miden dos renglones justos. */
+    .caida__objeto {
+      flex-wrap: wrap;
+      justify-content: start;
+      gap: 0 0.25rem;
+      min-block-size: var(--renglon);
+      block-size: auto;
+      border: 0;
+      outline: 1px solid var(--linea-firme);
+      outline-offset: -1px;
+      line-height: var(--renglon);
+    }
+
+    .caida__objeto[data-vale] {
+      outline-color: var(--acento);
+    }
+
+    .caida .caida__objeto[data-suelto] {
+      outline-style: dashed;
+    }
+
+    .caida__mandos > button {
+      padding: 0;
+      font-size: 0.5rem;
+    }
+
+    .caida__mandos > .caida__tiron:nth-of-type(-n + 3) {
+      grid-column: span 3;
+    }
+
+    .caida__ocupa {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: var(--renglon) calc(var(--renglon) - 0.1875rem) 0.1875rem;
+      block-size: calc(2 * var(--renglon));
+    }
+  }
+
+  /* — A lo ancho de la página ——————————————————————————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .caida[data-fase] {
+      --renglones: round(down, var(--alto) - var(--rotulo), var(--renglon));
+      --codigo: var(--renglones);
+      --ejecutable: var(--renglones);
+      --proceso: var(--renglones);
+      gap: 0.5rem 1rem;
+      grid-template:
+        'codigo ejecutable proceso' auto
+        'mandos mandos mandos' auto / minmax(0, 1.27fr) minmax(0, 1fr) minmax(0, 1.42fr);
+      padding-inline-end: 0.625rem;
+    }
+
+    .caida[data-con-mandos][data-fase] {
+      --mandos: 3.375rem;
+    }
+
+    .caida[data-fase] > .caida__papel {
+      display: block;
+    }
+
+    .caida[data-fase] > .caida__papel > .caida__rotulo {
+      line-height: var(--rotulo);
+    }
+
+    .caida__mandos {
+      grid-template-columns: minmax(0, 1fr) repeat(5, minmax(2.75rem, auto));
+    }
+
+    .caida__mandos > button {
+      padding-inline: 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .caida__mandos > .caida__declaracion {
+      grid-column: auto;
+    }
+  }
+}

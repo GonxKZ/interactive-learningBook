@@ -1,0 +1,37 @@
+{
+  "id": "memoria-unificada/paginas",
+  "huella": "d8d90c1964a9e295d8dd6a152daa545e794d7e494f481852def9d0799dc16b10",
+  "huellas": {
+    "manifiesto": "55a564da4efc7cee7acbc17b57a7a0a08a7ef71be19dd8371e34b49381c49d8f",
+    "archivos": [
+      {
+        "nombre": "paginas.cu",
+        "huella": "305c6645b5c76f0c3376b4aa5697783c974ebe845895633cd4ecdc8a9bb659d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:53:00.094Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.58
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 paginas.cu -o paginas && ./paginas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     toca la CPU   la CPU tarda, ms      el kernel, ms\n       0 páginas               0.00               2.43\n       1 páginas               0.21               3.25\n      16 páginas               2.22              10.37\n     256 páginas              27.98              51.32\n    4096 páginas             282.21             248.13\n   65536 páginas             292.70             218.11\n",
+      "errores": ""
+    }
+  ]
+}

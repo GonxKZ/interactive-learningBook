@@ -1,0 +1,87 @@
+{
+  "id": "dos-streams/capas",
+  "huella": "b6a8a036667f1d42c586897f14554403ba302f02405292f9b02cf7d5da312627",
+  "huellas": {
+    "manifiesto": "8ad6bd3474fc7113ccbcbc9619af07935af8700e340331a9bb6ff54398485165",
+    "archivos": [
+      {
+        "nombre": "Cuenta.java",
+        "huella": "9ca905115b8838fd365449e15046b28f0dc58aac11391e80b4ac8de0a91587e8"
+      },
+      {
+        "nombre": "AlReves.java",
+        "huella": "6c1f773de5a8a96f609d0a0ae6c3d323c55bd767cf597618bad24af8cb7ba31a"
+      },
+      {
+        "nombre": "Pendiente.java",
+        "huella": "c85168cab2c901f0ed828cdb5e7436e0ab6693e0e765fe37ca4bd8a34a0f5906"
+      },
+      {
+        "nombre": "Olvida.java",
+        "huella": "ca413ae614883ad0234823b3dacb5ab9c3df113b700605c021c5392ee7d79d0a"
+      },
+      {
+        "nombre": "Letra.java",
+        "huella": "5d44266d836abba4d80bcf3c97e8d469282ddf8f52a01f0c034bf38d7d45066f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:20:58.489Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "directo",
+      "orden": "head -c 20000 /dev/zero > datos.bin && javac Cuenta.java && strace -f -P datos.bin -e trace=read -o traza java Cuenta 2>/dev/null && echo \"llamadas a read: $(grep -c 'read(' traza)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20000 bytes\nllamadas a read: 20001\n",
+      "errores": ""
+    },
+    {
+      "id": "con-bufer",
+      "orden": "strace -f -P datos.bin -e trace=read -o traza java Cuenta con-bufer 2>/dev/null && echo \"llamadas a read: $(grep -c 'read(' traza)\" && sed -n 's/.*, \\(8192\\)) *= \\([0-9]*\\).*/pide \\1, llegan \\2/p' traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20000 bytes\nllamadas a read: 4\npide 8192, llegan 8192\npide 8192, llegan 8192\npide 8192, llegan 3616\npide 8192, llegan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "letra",
+      "orden": "javac Letra.java && strace -f -P datos.bin -e trace=read -o traza java Letra 2>/dev/null; sed -n 's/.*, \\(8192\\)) *= \\([0-9]*\\).*/pide \\1, llegan \\2/p' traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pide 8192, llegan 8192\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "javac AlReves.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "AlReves.java:8: error: incompatible types: FileInputStream cannot be converted to Reader\n        return new InputStreamReader(new BufferedReader(archivo), StandardCharsets.UTF_8);\n                                                        ^\nNote: Some messages have been simplified; recompile with -Xdiags:verbose to get full output\n1 error\n"
+    },
+    {
+      "id": "pendiente",
+      "orden": "javac Pendiente.java && java Pendiente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "después de escribir: 0 bytes en el archivo\ncierran al de dentro\ndespués de cerrar: 11 bytes en el archivo\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "javac Olvida.java && java Olvida && echo \"$(wc -c < notas.txt) bytes en el archivo\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escrito\n0 bytes en el archivo\n",
+      "errores": ""
+    }
+  ]
+}

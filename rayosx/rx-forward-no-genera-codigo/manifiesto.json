@@ -1,0 +1,62 @@
+{
+  "id": "rx-forward-no-genera-codigo",
+  "titulo": "El mismo mostrador con una variable y con un temporal",
+  "archivo": "pasar.cpp",
+  "capas": [
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fcf-protection=none"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "void facturar(Maleta&);",
+      "texto": "Dos versiones, para ver cuál se elige en cada caso."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "std::forward<T>(maleta)",
+      "texto": "Con `T` igual a `Maleta&` elige la primera, y con `T` igual a `Maleta`, la segunda."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_Z8facturarR6Maleta",
+      "texto": "El mostrador de las variables. Antes de esta línea solo se ha llevado una dirección de un sitio a otro."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_Z8facturarO6Maleta",
+      "texto": "El de los temporales, que solo se distingue del otro en esta línea. `O` es la letra de `&&`, y `R`, la de `&`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z12con_variableR6Maleta:",
+      "texto": "Optimizando no queda ni el mostrador. Se salta a `facturar(Maleta&)`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z12con_temporalO6Maleta:",
+      "texto": "Y aquí, a `facturar(Maleta&&)`."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "_Z12con_temporalO6Maleta:",
+      "texto": "Clang llega a lo mismo."
+    }
+  ]
+}

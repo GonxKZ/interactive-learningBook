@@ -1,0 +1,25 @@
+{
+  "id": "memoria-unificada/sobra",
+  "titulo": "Más memoria gestionada de la que queda en la GPU",
+  "archivos": [
+    "sobra.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Pasadas a un vector que cada vez es más grande",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sobra.cu -o sobra && ./sobra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 1536 MiB +no cabe +\\d{3}"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

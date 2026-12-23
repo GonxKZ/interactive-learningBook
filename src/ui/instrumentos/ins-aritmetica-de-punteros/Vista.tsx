@@ -268,6 +268,7 @@ function Vista({ estado, anterior, sucesos, configuracion, paso, pieza, actuar, 
 
 export default registrarVista(insAritmeticaDePunteros, {
   Vista,
+  altoFijo: true,
   viajes: viajesDe,
   acciones: cuentasPosibles,
 });

@@ -1,0 +1,32 @@
+{
+  "id": "traits-y-sfinae/etiquetas",
+  "titulo": "Elegir con un objeto vacío",
+  "determinista": true,
+  "archivos": [
+    "avanzar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "avanzar",
+      "titulo": "Un vector y una lista enlazada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un salto: 4\nde uno en uno: 4"
+        }
+      }
+    },
+    {
+      "id": "avanzar-clang",
+      "titulo": "Un vector y una lista enlazada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra avanzar.cpp -o avanzar && ./avanzar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de un salto: 4\nde uno en uno: 4"
+        }
+      }
+    }
+  ]
+}

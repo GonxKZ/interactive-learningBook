@@ -1,0 +1,26 @@
+{
+  "id": "medir/primera-pasada",
+  "titulo": "Seis pasadas por la misma memoria",
+  "archivos": [
+    "pasadas.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Fallos de página y ciclos de cada pasada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasadas.cpp -o pasadas && ./pasadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +2 +0 "
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

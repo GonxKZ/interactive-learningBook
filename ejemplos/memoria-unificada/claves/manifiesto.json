@@ -1,0 +1,21 @@
+{
+  "id": "memoria-unificada/claves",
+  "titulo": "Las páginas que tocan mil búsquedas binarias",
+  "archivos": [
+    "claves.py"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Mil claves en tres mil millones de números",
+      "orden": "python3 claves.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^trozos de 64 KiB: +\\d+ +\\d+ MB$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

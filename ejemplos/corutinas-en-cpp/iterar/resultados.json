@@ -1,0 +1,33 @@
+{
+  "id": "corutinas-en-cpp/iterar",
+  "huella": "1719a6169df1c888a9a6def81429a9bf52105ffeac5702ed536e2fe2593ff37a",
+  "huellas": {
+    "manifiesto": "05107af752e3cb099e026af804d59656cc99634d5bac2bd4e811914bdb3c3732",
+    "archivos": [
+      {
+        "nombre": "generador.hpp",
+        "huella": "2a9b85fbc410d92a2c8ff97da2c87fa02af8fde2cc65aec00bff25ab2c541e2f"
+      },
+      {
+        "nombre": "iterar.cpp",
+        "huella": "59ece5c91abfccabb6eb54685dc630412d9965f37c0eeb96878648b17a127896"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:27:23.464Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra iterar.cpp -o iterar && ./iterar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 2 4 6 \n",
+      "errores": ""
+    }
+  ]
+}

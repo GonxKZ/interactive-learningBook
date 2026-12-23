@@ -40,10 +40,11 @@ function Archivos({ estado, pieza }: Props) {
       {ARCHIVOS.filter(({ archivo }) => hay.includes(`archivo-${archivo}`)).map(({ archivo, nombre }) => (
         <div key={archivo} className="mapa__archivo" data-dueno={archivo} {...pieza(`archivo-${archivo}`)}>
           <strong>{nombre}</strong>
+          <small>bytes</small>
           {cabecerasDe(archivo, estado.forma).cargas.map(({ permisos, enArchivo }, lugar) => (
             <span key={lugar} className="mapa__segmento" {...pieza(`archivo-${archivo}/carga-${lugar}`)}>
               <b data-valor>{permisos}</b>
-              <small>{`${numeroEscrito(enArchivo)} bytes`}</small>
+              <small>{numeroEscrito(enArchivo)}</small>
             </span>
           ))}
         </div>

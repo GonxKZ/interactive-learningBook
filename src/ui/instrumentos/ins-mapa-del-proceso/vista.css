@@ -11,7 +11,8 @@
       'archivos' minmax(1.75rem, auto)
       'regiones' minmax(5.25rem, 1fr)
       'pie' auto / minmax(0, 1fr);
-    block-size: min(var(--alto-de-dibujo), 38rem);
+    /* Deja sitio encima para el título y su pregunta, que si no se quedan solos en la página anterior. */
+    block-size: min(var(--alto-de-dibujo), max(24rem, var(--alto-de-dibujo) - 7.25rem), 38rem);
     font-family: var(--letra-codigo);
     font-size: 0.6875rem;
     line-height: 1;
@@ -92,7 +93,7 @@
     font-weight: var(--peso-normal);
   }
 
-  .mapa__segmento > small {
+  .mapa__archivo small {
     display: none;
     color: var(--tinta-secundaria);
     font-size: inherit;
@@ -109,7 +110,9 @@
     align-content: start;
     overflow: hidden auto;
     padding: 1px;
-    background: var(--papel);
+    /* Es de otro papel, y las sombras que dicen que hay más se hacen con el suyo. */
+    --papel-elevado: var(--papel);
+    background-color: var(--papel);
     box-shadow: var(--papel-puesto);
   }
 
@@ -308,6 +311,7 @@
       grid-template:
         'regiones archivos' minmax(7rem, 1fr)
         'pie pie' auto / minmax(0, 1fr) 9.5rem;
+      block-size: min(var(--alto-de-dibujo), 38rem);
       font-size: 0.75rem;
     }
 
@@ -315,9 +319,21 @@
       gap: 0.5rem;
     }
 
+    /* Los segmentos, de dos en dos, para que los tres archivos quepan enteros en una pantalla baja. */
     .mapa__archivo {
-      grid-template: 1.5rem repeat(4, 1.5625rem) / minmax(0, 1fr);
+      grid-template: 1.5rem repeat(2, 1.5625rem) / minmax(0, 5fr) minmax(0, 6fr);
       padding-inline-start: 0.5rem;
+    }
+
+    .mapa__archivo small {
+      display: block;
+      font-size: 0.6875rem;
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    .mapa__archivo > small {
+      padding-inline-end: 0.25rem;
     }
 
     .mapa__archivo > strong {
@@ -326,19 +342,15 @@
     }
 
     .mapa__segmento {
-      grid-template-columns: 1.5rem 1fr;
+      grid-template-columns: 1rem 1fr;
       align-items: center;
       place-content: stretch;
-      padding-inline: 0.5rem;
+      padding-inline: 0.25rem;
       border-block-start: 1px solid var(--linea-firme);
-      border-inline-start: 0;
     }
 
-    .mapa__segmento > small {
-      display: block;
-      font-size: 0.6875rem;
-      text-align: end;
-      white-space: nowrap;
+    .mapa__segmento:nth-of-type(odd) {
+      border-inline-start: 0;
     }
 
     .mapa__region {
@@ -362,6 +374,25 @@
 
     .mapa__nombres > button {
       font-size: 0.875rem;
+    }
+  }
+  /* Con más alto, un segmento debajo de otro, que es como están en el archivo. */
+  @container style(--alto-de-dibujo >= 29.5rem) {
+    @container vista (min-width: 26rem) {
+      .mapa__archivo {
+        grid-template: 1.5rem repeat(4, 1.5625rem) / minmax(0, 1fr) auto;
+      }
+
+      .mapa__segmento {
+        grid-column: 1 / -1;
+        grid-template-columns: 1.5rem 1fr;
+        padding-inline: 0.5rem;
+        border-inline-start: 0;
+      }
+
+      .mapa__archivo > small {
+        padding-inline-end: 0.5rem;
+      }
     }
   }
 }

@@ -1,0 +1,548 @@
+Este programa de C++ se guarda una referencia a la primera nota, añade otra al final y escribe la primera:
+
+<Codigo ejemplo="prestamos/pinchar" archivo="pinchar.cpp" />
+
+g++ lo compila sin un solo aviso.
+
+<Predice id="pinchar" pregunta="¿Qué escribe?">
+  <Opcion>Un 7, que es la primera nota y no ha cambiado</Opcion>
+  <Opcion>Un 10, porque la referencia lleva ahora al elemento nuevo</Opcion>
+  <Opcion correcta>Un número que no tiene nada que ver</Opcion>
+  <Respuesta>
+  En la ejecución que se guardó para el libro salió este, y en la siguiente salió otro:
+
+  <Salida ejemplo="prestamos/pinchar" paso="cpp" />
+
+  </Respuesta>
+</Predice>
+
+El vector tenía sitio para tres, así que al llegar la cuarta nota ha pedido un trozo de memoria mayor, ha copiado allí las tres primeras y ha liberado el de antes. `primera` sigue llevando al sitio viejo. Con un detector de errores de memoria se ve bien:
+
+<Salida ejemplo="prestamos/pinchar" paso="vigilado" />
+
+En Rust es el mismo programa, y no llega a haber ejecutable:
+
+<Codigo ejemplo="prestamos/pinchar" archivo="pinchar.rs" />
+
+<Salida ejemplo="prestamos/pinchar" paso="rust" />
+
+El compilador no sabe si en ese `push` el vector se va a mudar. Le basta con saber que podría, y que después alguien piensa leer `primera`. Este capítulo explica cómo lo sabe.
+
+## Usar algo sin quedárselo
+
+<Desarrolla tema="prestar-en-vez-de-mover" />
+
+En <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>, pasar un texto a una función era entregárselo, y para seguir usándolo había que pedir que lo devolviera. Una referencia evita ese viaje. Con `&v` se crea una que sirve para mirar, y con `&mut v`, otra que además sirve para cambiar, y a eso se le llama <Define id="prestamo">préstamo</Define>, porque el valor sigue siendo de quien era aunque lo esté usando otro:
+
+<Codigo ejemplo="prestamos/mirar" archivo="mirar.rs" />
+
+<Salida ejemplo="prestamos/mirar" paso="ejecutar" />
+
+En la máquina, las dos referencias son lo mismo que un puntero de C, una dirección de ocho bytes. Cuando `cuantas` termina, su referencia desaparece y no se destruye nada, porque no era la dueña.
+
+El permiso se escribe dos veces, en la firma y en la llamada. Al leer `anadir(&mut notas)` ya se sabe que el vector puede salir de ahí cambiado, sin abrir la función. Y para prestar algo con `&mut` hay que poder cambiarlo uno mismo, así que la variable tiene que ser `mut`:
+
+<Codigo ejemplo="prestamos/mirar" archivo="sin-mut.rs" />
+
+<Salida ejemplo="prestamos/mirar" paso="sin-mut" />
+
+### Prestar solo un trozo
+
+Una función que suma notas no necesita un `Vec`. Le basta con saber dónde empiezan y cuántas hay, y eso es un trozo, `&[i32]`, que en Rust se llama *slice*:
+
+<Codigo ejemplo="prestamos/trozos" archivo="trozos.rs" />
+
+<Salida ejemplo="prestamos/trozos" paso="ejecutar" />
+
+`suma` vale para el vector entero, para el vector sin el primero y para un array que está en la pila. La referencia ocupa 16 bytes en lugar de 8, porque lleva la dirección y la longitud. Con los textos pasa igual. `&str` es un trozo de texto, y puede venir de un `String` o del propio ejecutable <F id="10-2026-the-rust-programming-language-print" en="§4.3, «The Slice Type»" />. Por eso, al escribir una función que solo mira conviene pedir `&[i32]` y `&str` en vez de `&Vec<i32>` y `&String`, y así quien la llame puede darle el valor entero, un trozo o algo que nunca estuvo en el montón.
+
+Un trozo es un préstamo de aquello de donde sale. Esta función devuelve la primera palabra de un texto, sin copiar ninguna letra:
+
+<Codigo ejemplo="prestamos/trozos" archivo="vaciar.rs" />
+
+<Salida ejemplo="prestamos/trozos" paso="vaciar" />
+
+En C, `palabra` sería un puntero al medio de un texto que ya se ha vaciado, y nada lo relacionaría con `saludo`. Aquí el compilador sabe que uno sale del otro, y lo sabe solo por la firma. No ha mirado qué hace la función por dentro.
+
+## Las dos reglas
+
+<Desarrolla tema="reglas-de-los-prestamos" />
+
+El libro oficial las resume así <F id="10-2026-the-rust-programming-language-print" en="§4.2, «The Rules of References»" />:
+
+1. En cada momento puede haber una referencia `&mut` o todas las `&` que se quiera, y no las dos cosas.
+2. Una referencia tiene que llevar a algo que exista.
+
+Quien las comprueba es una parte del compilador, el <Define id="comprobador-de-prestamos">comprobador de préstamos</Define>. Es más antiguo que la primera versión estable del lenguaje. Nació el 26 de abril de 2012 <F id="10-2018-matsakis-alias-based-formulation-borrow-checker" en="introducción" />, y en 2015, con la 1.0, <Hito id="ms-2015-rust-ownership-borrow-checker">esas dos reglas ya eran la seña del lenguaje</Hito>.
+
+La primera se puede romper de varias maneras. El programa del principio mezcla un `&` con un `push`, que necesita un `&mut`. Aquí hay dos `&mut`:
+
+<Codigo ejemplo="prestamos/reglas" archivo="dos-mut.rs" />
+
+<Salida ejemplo="prestamos/reglas" paso="dos-mut" />
+
+`mut` hace pensar en «que se puede cambiar», y para leer estos errores ayuda más pensar en «el único». Mientras `una` esté en uso, no se llega al vector por ningún otro camino, ni siquiera por `notas`.
+
+La segunda regla se rompe cuando el valor desaparece antes que la referencia. Puede haberse ido con otro dueño:
+
+<Codigo ejemplo="prestamos/reglas" archivo="mover.rs" />
+
+<Salida ejemplo="prestamos/reglas" paso="mover" />
+
+La lámina junta las dos reglas desde el lado de la dueña, que es como se suelen encontrar. Toca lo que quieras hacer y mira con qué choca.
+
+<Lamina id="lam-reglas-de-los-prestamos" />
+
+## Lo que evita la primera regla
+
+<Desarrolla tema="aliasing-xor-mutabilidad" />
+
+A la primera se la conoce como *aliasing XOR mutability*, <Define id="aliasing-xor-mutabilidad">compartir o cambiar</Define>. Dos punteros son alias cuando llevan al mismo sitio. Parece una regla pensada para los vectores que se mudan, y quita de en medio varios fallos que no se parecen.
+
+El más conocido es añadir a una lista mientras se recorre. El `for` tiene prestado el vector hasta que acabe:
+
+<Codigo ejemplo="prestamos/a-la-vez" archivo="recorrer.rs" />
+
+<Salida ejemplo="prestamos/a-la-vez" paso="recorrer" />
+
+Hay otro más difícil de ver, porque ninguna de las dos partes está mal. Esta función de C++ añade a un vector todo lo que hay en otro:
+
+<Codigo ejemplo="prestamos/a-la-vez" archivo="juntar.cpp" />
+
+Funciona con dos vectores distintos. `main` le pasa dos veces el mismo, y entonces el `push_back` estropea el recorrido. El programa escribe un 6, que es justo lo que se esperaba:
+
+<Salida ejemplo="prestamos/a-la-vez" paso="juntar-cpp" />
+
+Las tres notas añadidas se han leído de memoria ya liberada, y el detector lo confirma con el mismo mensaje de antes. Quien escribió la función no pensó en que le dieran dos veces el mismo, y quien la llama no puede saber que eso está prohibido, porque en la firma no lo pone. En Rust, las dos firmas dicen lo que necesitan, y el choque sale en la llamada:
+
+<Codigo ejemplo="prestamos/a-la-vez" archivo="juntar.rs" />
+
+<Salida ejemplo="prestamos/a-la-vez" paso="juntar-rust" />
+
+El tercero son las <T id="carrera-de-datos" adelanto="dos hilos que usan la misma memoria sin ponerse de acuerdo, y al menos uno escribe">carreras de datos</T>. Dos hilos que suman en la misma variable necesitan dos `&mut`, y no los hay:
+
+<Codigo ejemplo="prestamos/a-la-vez" archivo="hilos.rs" />
+
+<Salida ejemplo="prestamos/a-la-vez" paso="hilos" />
+
+El mensaje es largo porque hay clausuras de por medio, y el código es el de siempre, E0499. Para este caso no ha hecho falta una regla sobre hilos, porque una carrera es que uno escriba mientras otro mira o escribe, y eso ya estaba prohibido aunque hubiera un hilo solo.
+
+## Que nada dure menos que quien lo mira
+
+<Desarrolla tema="referencias-colgantes" />
+
+La segunda regla se rompe a menudo con bloques. `mejor` está declarada fuera, y lo que mira se destruye en la llave de dentro:
+
+<Codigo ejemplo="prestamos/colgante" archivo="colgante.rs" />
+
+<Salida ejemplo="prestamos/colgante" paso="bloque" />
+
+El caso extremo es devolver una referencia a una variable de la función. En C compila con un aviso y da un <T id="puntero-colgante">puntero colgante</T>. En Rust se queda antes de empezar, en la firma:
+
+<Codigo ejemplo="prestamos/colgante" archivo="devolver.rs" />
+
+<Salida ejemplo="prestamos/colgante" paso="devolver" />
+
+El compilador pregunta de quién es prestado el resultado. Una función que no recibe ninguna referencia no tiene de dónde sacarla. El primer consejo del mensaje, `'static`, sirve para textos que están en el ejecutable, y aquí no arregla nada. Si se le da el gusto de escribir un nombre, el error cambia y dice lo que pasa:
+
+<Salida ejemplo="prestamos/colgante" paso="con-nombre" />
+
+Lo que hay que hacer es devolver el texto. Ya sabes que moverlo son 24 bytes:
+
+<Codigo ejemplo="prestamos/colgante" archivo="valor.rs" />
+
+De esos nombres con apóstrofo trata <C id="lifetimes">el capítulo siguiente</C>.
+
+## Tres líneas en cada mensaje
+
+<Desarrolla tema="leer-errores-del-comprobador" />
+
+Ya has visto unos cuantos mensajes, y casi todos señalan tres sitios. Dónde se presta, dónde se hace algo que choca con el préstamo y dónde se vuelve a usar la referencia. El error se pone en el segundo, y muchas veces lo que conviene cambiar es el primero o el tercero.
+
+| Código | Qué se ha hecho con algo prestado |
+|---|---|
+| E0502 | Pedir un `&mut` habiendo un `&`, o al revés |
+| E0499 | Pedir un segundo `&mut` |
+| E0506 | Asignarle otro valor |
+| E0505 | Moverlo |
+| E0597 | Dejar que se destruya |
+
+Con esas tres líneas a la vista, los arreglos son pocos. Se puede adelantar el último uso para que el préstamo acabe antes, o retrasar el cambio hasta que haya acabado. Se puede guardar algo que no sea una referencia, como una copia del número o la posición en el vector, porque un número no tiene prestado nada. Y se puede pedir prestada solo la parte que hace falta.
+
+Lo último sale solo con los campos de una estructura. El compilador sabe que el nombre y las notas son sitios distintos:
+
+<Codigo ejemplo="prestamos/partes" archivo="campos.rs" />
+
+<Salida ejemplo="prestamos/partes" paso="campos" />
+
+Si se llega al nombre por un método, deja de compilar. Lo que cambia es la línea de `let nombre`:
+
+<Codigo ejemplo="prestamos/partes" archivo="metodo.rs" />
+
+<Salida ejemplo="prestamos/partes" paso="metodo" />
+
+`nombre()` recibe `&self`, que es la ficha entera, y el resultado sale de ahí. Que dentro solo se toque un campo no está en la firma, así que para quien llama no existe. Es de los errores que más desconciertan, porque aparece al ordenar un programa que funcionaba y poner detrás de un método lo que antes era un campo. Lo más sencillo es pedir el nombre más tarde o hacer el cambio antes. Si las dos cosas se usan siempre a la vez, quizá haga falta un método que devuelva las dos.
+
+Con dos casillas de un vector no lo sabe, aunque los números estén a la vista. Para él, `notas[0]` presta el vector entero:
+
+<Codigo ejemplo="prestamos/partes" archivo="casillas.rs" />
+
+<Salida ejemplo="prestamos/partes" paso="casillas" />
+
+El mensaje da el nombre de lo que hace falta. `split_at_mut` parte el vector en dos trozos que no se tocan y da un `&mut` a cada uno:
+
+<Codigo ejemplo="prestamos/partes" archivo="casillas-bien.rs" />
+
+<Salida ejemplo="prestamos/partes" paso="partido" />
+
+En un bucle, el préstamo con el que se choca puede ser el de la vuelta anterior, y entonces dos de los tres sitios son la misma línea:
+
+<Codigo ejemplo="prestamos/en-bucle" archivo="permisos.rs" />
+
+<Salida ejemplo="prestamos/en-bucle" paso="indices" />
+
+Se quiere un permiso para cada casilla, y son casillas distintas. El compilador ve pedir tres veces el vector entero. `iter_mut` da justo lo que se busca, una referencia `&mut` a cada elemento sin repetir ninguno:
+
+<Codigo ejemplo="prestamos/en-bucle" archivo="permisos-bien.rs" />
+
+`split_at_mut` e `iter_mut` llevan dentro un poco de `unsafe`. Alguien ha comprobado a mano que los trozos no se tocan, y lo ha metido en una función que no se puede usar mal. Es una manera corriente de trabajar en Rust, y la verás en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>.
+
+Clonar también quita casi cualquiera de estos errores, y por eso el compilador lo propone tanto. Antes de aceptarlo, mira si de verdad querías dos valores que a partir de ahí van cada uno por su lado.
+
+## El comprobador no lee tu programa
+
+<Desarrolla tema="prestamos-sobre-el-mir" />
+
+Un `for`, un `match`, un `?` o `a.b().c()` esconden préstamos y movimientos que no se ven en el texto. El comprobador trabaja con otra versión del programa, el <Define id="mir">MIR</Define>, donde todo eso está escrito paso a paso. Es la misma forma intermedia en la que se veían las banderas de `drop`. Esta función tiene una línea:
+
+<Codigo ejemplo="prestamos/fases" archivo="anadir.rs" />
+
+Y esto es lo que le llega al comprobador. Se han quitado los saltos y las anotaciones, y `_1` es `notas`:
+
+<Salida ejemplo="prestamos/fases" paso="mir" />
+
+Son dos préstamos y dos llamadas, cada cosa en su línea y cada valor intermedio con su nombre. Sobre eso, el compilador comprueba que toda variable tenga valor antes de usarla, que nada se mueva dos veces ni mientras está prestado, y que lo prestado se use como dice el préstamo <F id="10-2026-rustc-dev-guide-print" en="«MIR borrow check»" />.
+
+Lo hace función a función. Cuando encuentra una llamada, no entra en ella. Lee la firma, y con eso sabe si se lleva el valor, si lo presta y de dónde puede salir la referencia que devuelve. Por eso los errores de una función no dependen de cómo estén escritas las demás, y por eso las firmas en Rust dicen tantas cosas.
+
+El primer comprobador trabajaba sobre una forma más parecida al texto, y había que enseñarle cada manera de escribir un bucle, mientras que en el MIR las formas de saltar son muy pocas y equivocarse es más difícil. Es además un <T id="grafo-de-flujo-de-control">grafo de flujo de control</T>, y eso permite preguntar por los caminos en lugar de por las llaves.
+
+La función de una línea tiene algo raro. `_3` pide un `&mut` al vector, `_5` pide un `&`, y `_3` se usa después. Debería ser un E0502 de libro, y compila. Falta por contar dónde empieza y dónde acaba cada préstamo.
+
+## Hasta el último uso
+
+<Desarrolla tema="tiempos-de-vida-no-lexicos" />
+
+Aquí se mira la primera nota, se escribe y después se añade otra:
+
+<Codigo ejemplo="prestamos/ultimo-uso" archivo="ultimo.rs" />
+
+<Salida ejemplo="prestamos/ultimo-uso" paso="ultimo" />
+
+La variable `primera` llega hasta la llave, y el préstamo no. Acaba en el `println!`, que es la última línea donde se usa, y el `push` viene después. La pregunta que se hace el comprobador en cada punto es si desde ahí se puede llegar todavía a un uso de la referencia. Mientras la respuesta sea sí, el préstamo dura.
+
+Se puede hacer la cuenta a mano. Una variable está *viva* en un punto si el valor que tiene ahí se puede leer más tarde. Un préstamo sigue en pie donde esté viva alguna referencia que venga de él. En el programa del principio del capítulo sale esto:
+
+| Línea | ¿Se leerá después `primera`? | Préstamos en pie | Qué se hace |
+|---|---|---|---|
+| 3 | Sí, en la 5 | El `&` que se acaba de pedir | Se presta `notas` |
+| 4 | Sí, en la 5 | El `&` de la 3 | `push` pide un `&mut`, y choca |
+| 5 | Ya no | Ninguno al acabar la línea | Se lee |
+
+Y en el de ahora, que lee antes de añadir:
+
+| Línea | ¿Se leerá después `primera`? | Préstamos en pie | Qué se hace |
+|---|---|---|---|
+| 3 | Sí, en la 4 | El `&` que se acaba de pedir | Se presta `notas` |
+| 4 | Ya no | Ninguno al acabar la línea | Se lee |
+| 5 | No | Ninguno | `push` pide un `&mut`, y se le da |
+
+Lo que cuenta es el valor, y no el nombre. Este programa vuelve a usar `cual` al final, y aun así deja cambiar `una`, porque en medio `cual` ha pasado a mirar a otro sitio:
+
+<Codigo ejemplo="prestamos/ultimo-uso" archivo="reasignar.rs" />
+
+<Salida ejemplo="prestamos/ultimo-uso" paso="reasignar" />
+
+Hasta 2018, un préstamo guardado en una variable duraba lo que la variable, y este programa daba un E0502. Había que meter `primera` en un bloque suyo para que acabase antes. Una propuesta de 2017 cambió la cuenta, y a los préstamos contados así los llamó de <Define id="tiempo-de-vida-no-lexico">tiempo de vida no léxico</Define>, NLL por sus siglas en inglés <F id="10-2017-rfc-2094-nll" en="«Summary» y «Problem case #1»" />. Llegó con la edición 2018, en la versión 1.31 <F id="rust-2018-anuncio-1-31" en="«Non-lexical lifetimes»" />.
+
+Contar por caminos también separa las ramas. `nota` solo existe en la primera, así que en la segunda el mapa está libre:
+
+<Codigo ejemplo="prestamos/ultimo-uso" archivo="rama.rs" />
+
+<Salida ejemplo="prestamos/ultimo-uso" paso="rama" />
+
+`HashMap` es el diccionario de Rust, y `get_mut` contesta con un `Option`, por si la clave no está.
+
+<Predice id="con-drop" pregunta="¿Compila el programa siguiente, donde lo último que se escribe de `vista` va antes del `push`?">
+  <Opcion>Sí, porque es el mismo caso que el de `primera`</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+  Hay un uso que no se ve. `Mirando` tiene un destructor, y se ejecuta en la llave:
+
+  <Salida ejemplo="prestamos/ultimo-uso" paso="con-drop" />
+
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="prestamos/ultimo-uso" archivo="con-drop.rs" />
+
+El `'_` dice que `Mirando` lleva una referencia dentro, y sigue siendo cosa del capítulo siguiente. Esto pasa mucho con los guardianes de un cerrojo y con los iteradores que vacían un vector. Se arregla con un `drop(vista)` antes del `push`.
+
+## Las bandas de cada préstamo
+
+<Desarrolla tema="escenas-de-prestamos" />
+
+En el laboratorio, cada préstamo es una banda al lado del código, desde la línea en la que se pide hasta la última en la que se puede usar. Donde se cruzan dos que no pueden convivir está el error. El programa se puede cambiar, y las bandas se vuelven a calcular con las mismas reglas que rustc.
+
+En la primera escena, dos referencias leen una nota y después alguien la cambia. Prueba a mover la línea del cambio hacia arriba, de una en una:
+
+<Laboratorio id="lab07" escena="prestamos/aliasing-xor-mutabilidad" />
+
+La segunda es la del bloque. La banda se sale por debajo de la llave, y por mucho que se acorte el resto del programa no hay forma de meterla dentro mientras el último uso siga fuera:
+
+<Laboratorio id="lab07" escena="prestamos/prestamo-colgante" />
+
+Y la tercera compara la cuenta de ahora con la de antes de 2018 sobre el mismo programa. Cambia solo la longitud de las bandas:
+
+<Laboratorio id="lab07" escena="prestamos/nll-ultimo-uso" />
+
+## Reservar primero y cambiar después
+
+<Desarrolla tema="prestamos-en-dos-fases" />
+
+Queda pendiente la función de una línea, `notas.push(notas.len())`. Al llamar a un método, primero se prepara el valor que va delante del punto y después los argumentos. Así que el `&mut` para `push` se pide antes de calcular la longitud, que necesita mirar el vector, y con las reglas al pie de la letra los dos préstamos chocan. Y sin embargo es una línea que escribe cualquiera, y no tiene nada de malo:
+
+<Codigo ejemplo="prestamos/fases" archivo="fases.rs" />
+
+<Salida ejemplo="prestamos/fases" paso="ejecutar" />
+
+Desde otra propuesta de 2017, un `&mut` como ese tiene dos fases, y se le llama <Define id="prestamo-en-dos-fases">préstamo en dos fases</Define>. Al crearlo se *reserva*, y hasta que se use cuenta como un `&`. Se puede mirar el vector y no se puede cambiar. Se *activa* al llegar a `push`, y a partir de ahí es exclusivo <F id="10-2017-rfc-2025-nested-method-calls" en="«Summary»" />.
+
+Solo lo tienen algunos de los que pone el compilador, como el del punto. Si el `&mut` lo escribes tú, está activo desde el principio <F id="10-2026-rustc-dev-guide-print" en="«Two-phase borrows»" />. Este programa hace lo mismo que el anterior, y no compila:
+
+<Codigo ejemplo="prestamos/fases" archivo="a-mano.rs" />
+
+<Salida ejemplo="prestamos/fases" paso="a-mano" />
+
+Podría parecer que la regla sobraba y que bastaba con no aplicarla en las llamadas. La propuesta trae un ejemplo de por qué hace falta. En esta, el argumento de `push_str` es un bloque que añade un elemento al vector:
+
+<Codigo ejemplo="prestamos/fases" archivo="casilla.rs" />
+
+Antes de llegar al bloque ya se ha calculado dónde está `textos[0]`. Si el `push` de dentro muda el vector, `push_str` escribiría en memoria liberada. Es el programa del principio, metido en una línea, y ahí la reserva no deja pasar:
+
+<Salida ejemplo="prestamos/fases" paso="casilla" />
+
+## Un programa correcto que no compila
+
+<Desarrolla tema="lo-que-nll-rechaza" />
+
+Esta función busca la nota de alguien en un mapa. Si no la encuentra, pone un 0, y en los dos casos devuelve una referencia para poder cambiarla:
+
+<Codigo ejemplo="prestamos/rechaza" archivo="buscar.rs" region="buscar" />
+
+Es igual que el `match` de hace un rato, con una rama en la que hay préstamo y otra en la que no. Lo que cambia es que ahora la referencia sale de la función. Y no compila:
+
+<Salida ejemplo="prestamos/rechaza" paso="buscar" />
+
+No hay ningún fallo. En la rama `None` no existe ninguna referencia al mapa, así que cambiarlo no molesta a nadie. Lo que pasa está en la última línea del mensaje. Como `nota` se devuelve, su préstamo tiene que durar todo lo que quiera quien ha llamado, y eso está más allá del final de la función. Haz la cuenta de antes con esa exigencia. NLL apunta hasta dónde dura el préstamo de `get_mut` con una sola lista de puntos, la misma se vaya por donde se vaya. Como en esa lista tienen que estar los que hay después de la función, entran también todos los de dentro por los que se llega a ellos. Desde el `match` se llega al final por las dos ramas, y el `insert` está en una. En ese punto, el préstamo figura en pie, aunque ninguna variable de esa rama venga de él.
+
+La propuesta de 2017 ya traía este caso, como *problem case #3* <F id="10-2017-rfc-2094-nll" en="«Problem case #3: conditional control flow across functions»" />. Y también cómo rodearlo. Se puede mirar primero si está, de manera que el préstamo largo no se pida hasta el final:
+
+<Codigo ejemplo="prestamos/rechaza" archivo="salidas.rs" region="dos-veces" />
+
+Se busca dos veces, y en un mapa grande se nota. Para los mapas hay algo mejor, `entry`, que busca una vez y recuerda el sitio, esté o no esté la clave. Se inventó en parte por culpa de esta limitación, según cuenta la misma propuesta:
+
+<Codigo ejemplo="prestamos/rechaza" archivo="salidas.rs" region="entrada" />
+
+Que un programa no compile no quiere decir que esté mal. Quiere decir que el compilador no ha sabido comprobar que está bien. Casi siempre tiene razón, y conviene saber que hay excepciones para no volverse loco buscando un fallo que no existe.
+
+## Contar préstamos en lugar de líneas
+
+<Desarrolla tema="polonius" />
+
+En 2018, el mismo año en que llegó NLL, Niko Matsakis propuso darle la vuelta a la pregunta. En NLL, a cada referencia le corresponde un trozo de programa, los puntos en los que vale. En su propuesta le corresponde un conjunto de préstamos, los que han podido dar esa referencia <F id="10-2018-matsakis-alias-based-formulation-borrow-checker" en="«Regions are sets of loans»" />. Hacer algo que rompe un préstamo es un error solo si, en ese punto, alguna referencia de las que aún se van a usar lo tiene en su conjunto.
+
+Con `buscar_o_crear` se ve la diferencia. En la rama `None`, ninguna referencia que se vaya a usar viene de aquel `get_mut`. El `insert` rompe ese préstamo, y a nadie le importa.
+
+El comprobador que sale de ahí se llama Polonius, por el personaje de *Hamlet* que aconseja a su hijo no prestar ni pedir prestado <F id="10-2026-polonius-book-print" en="«Why the name “Polonius”?»" />. Está dentro de rustc, apagado, y se enciende con `-Zpolonius=next`. Como es una opción de pruebas y las versiones estables no la admiten, para el libro se ha forzado con `RUSTC_BOOTSTRAP=1`, que no es para programas de verdad. El programa que no compilaba compila, y suma bien:
+
+<Salida ejemplo="prestamos/rechaza" paso="polonius" />
+
+La primera versión era demasiado lenta para usarla siempre, y su propio autor lo decía. La que se ha encendido aquí es otra posterior, que la guía de rustc llama *polonius alpha*. Según la guía, cada cambio que se hace en el compilador pasa ya las pruebas también con ella, porque querían darla por estable en 2026 <F id="10-2026-rustc-dev-guide-print" en="«Pre-stabilization testing of the next solver and polonius alpha on CI»" />. En la 1.98.1 sigue apagada, y el arreglo de la función lo pones tú.
+
+## El compilador también se aprovecha
+
+<Desarrolla tema="prestamos-y-rendimiento" />
+
+Las reglas se comprueban al compilar, y al ejecutar no cuestan nada. En algún caso incluso se gana. Estas dos funciones suman dos veces a `total` lo que haya en `paso`. En C++:
+
+<Codigo ejemplo="prestamos/sumar" archivo="sumar.cpp" />
+
+Y en Rust:
+
+<Codigo ejemplo="prestamos/sumar" archivo="sumar.rs" />
+
+g++ con `-O2` lee `paso` dos veces, una por cada suma. Está en la dirección que hay en `%rsi`:
+
+<Salida ejemplo="prestamos/sumar" paso="cpp" />
+
+rustc lo lee una, lo dobla y lo suma:
+
+<Salida ejemplo="prestamos/sumar" paso="rust" />
+
+g++ no puede hacer lo mismo, porque alguien podría llamar a la función con la misma variable en los dos sitios. Con un 1, la primera suma lo deja en 2, la segunda lee ese 2, y el resultado es 4:
+
+<Salida ejemplo="prestamos/sumar" paso="el-mismo" />
+
+Leyendo una sola vez saldría un 3. En Rust esa llamada no compila, así que el compilador sabe que `total` y `paso` están en sitios distintos y puede quedarse con el valor en un registro sin miedo a que la primera suma lo haya cambiado <F id="10-2026-rustonomicon-print" en="«Aliasing»" />. En C se puede prometer lo mismo a mano con `restrict`, y si te equivocas nadie avisa.
+
+Esta función gana una lectura, y no la vas a notar. Donde importa es en los bucles, porque saber que dos arrays no se pisan es lo que hace falta para trabajar con varios elementos a la vez.
+
+En el instrumento puedes escribir un programa de pocas líneas y ver, sobre su grafo, en qué puntos vive cada préstamo con NLL y en cuáles con Polonius.
+
+<Instrumento id="ins-vida-de-un-prestamo" escena="ultimo-uso" />
+
+## Ejercicios
+
+<Ejercicio id="cinco-mensajes" titulo="Cinco mensajes" tipo="lapiz">
+
+Estos cinco programas no compilan. Para cada uno, di cuál de las dos reglas rompe y en qué línea está cada uno de los tres sitios: dónde se presta, dónde choca y dónde se vuelve a usar. Después propón un arreglo que no sea clonar.
+
+<Codigo ejemplo="prestamos/ej-cinco" archivo="uno.rs" />
+
+<Codigo ejemplo="prestamos/ej-cinco" archivo="dos.rs" />
+
+<Codigo ejemplo="prestamos/ej-cinco" archivo="tres.rs" />
+
+<Codigo ejemplo="prestamos/ej-cinco" archivo="cuatro.rs" />
+
+<Codigo ejemplo="prestamos/ej-cinco" archivo="cinco.rs" />
+
+<Pista>
+
+En el cuarto no hay ninguna variable que sea la dueña del texto. Piensa cuándo se destruye algo que nadie se ha quedado.
+
+</Pista>
+
+<Solucion>
+
+| | Regla | Se presta | Choca | Se usa | Un arreglo |
+|---|---|---|---|---|---|
+| 1 | La primera | Línea 3 | Línea 4 | Línea 5 | Guardar una copia del número, `let antes = nota;` |
+| 2 | La segunda | Línea 5 | Línea 6, al destruirse `texto` | En la vuelta siguiente y en la 7 | Guardar los textos en vez de las referencias |
+| 3 | La primera | Línea 7 | Línea 8 | Línea 9 | Acabar con la primera antes de pedir la segunda |
+| 4 | La segunda | Línea 2 | Línea 2, al acabar la sentencia | Línea 3 | Darle un nombre al texto en su propia línea |
+| 5 | La segunda | Línea 7 | Línea 8 | Línea 9 | Que `guardar` reciba un `&String` |
+
+El del cuarto es un código que no estaba en la tabla:
+
+<Salida ejemplo="prestamos/ej-cinco" paso="cuatro" />
+
+Un valor que nadie se queda se destruye al acabar la sentencia, y `saludo` ya nace mirando a memoria liberada. En C++, `const char* s = std::string("hola").c_str();` hace lo mismo y compila.
+
+El error más probable es decir que el quinto rompe la primera regla, porque hay un `&` y luego un uso de `carta`. Moverla es acabar con ella en ese sitio, y lo que se incumple es que la referencia lleve a algo que exista.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mover-una-linea" titulo="Una línea de sitio" tipo="instrumento">
+
+En el instrumento hay un programa que presta la primera nota, la escribe y añade otra. Compila. Cambia de sitio una sola línea para que deje de compilar con NLL y también con Polonius. Después busca un programa que rechace NLL y acepte Polonius.
+
+<Pista>
+
+Para lo primero, haz que entre el préstamo y su último uso haya un cambio. Para lo segundo hace falta que la referencia salga por una rama y el cambio esté en la otra.
+
+</Pista>
+
+<Solucion>
+
+Basta con bajar el `println!` de la referencia por debajo del `push`. El préstamo llega hasta allí, y el cambio cae en medio. Con Polonius tampoco compila, porque la referencia que se va a usar viene del préstamo que el `push` rompe. Es un fallo de verdad, y ninguna manera de contar lo va a aceptar.
+
+Lo segundo es `buscar_o_crear`. Hace falta que la referencia se devuelva. Si se usa dentro de la función, NLL ya distingue las ramas.
+
+El error más probable es creer que Polonius es más permisivo en general. Las reglas son las mismas, y lo que cambia es que sigue mejor la pista de cada referencia.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="primera-negativa" titulo="La primera negativa" tipo="codigo">
+
+Esta función tiene que dar la primera nota negativa para poder cambiarla y, si no hay ninguna, añadir un -1 y dar ese:
+
+<Codigo ejemplo="prestamos/ej-negativa" archivo="original.rs" />
+
+No compila, por lo mismo que `buscar_o_crear`, y un vector no tiene `entry`. Arréglala sin clonar nada y recorriendo el vector una sola vez.
+
+<Pista>
+
+Una posición es un número. No presta nada, y se puede guardar el tiempo que haga falta.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="prestamos/ej-negativa" archivo="arreglada.rs" region="funcion" />
+
+<Salida ejemplo="prestamos/ej-negativa" paso="arreglada" />
+
+`position` recorre con un préstamo que acaba en la misma línea, y lo que queda es un número. Cuando se pide el `&mut` del final ya no hay ningún otro.
+
+El error más probable es dejar el bucle como está y volver a pedir la referencia por la posición dentro de él, con `return &mut notas[i]`. El bucle sigue teniendo prestado el vector mientras se use su iterador, y si recorres con `iter_mut`, chocan. Con `for i in 0..notas.len()` sí funciona, y es otra solución buena.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cual-esta-elegida" titulo="Cuál está elegida" tipo="diseno">
+
+Un programa guarda una lista de tareas y necesita recordar cuál está elegida, para dibujarla de otro color. La primera idea es poner una referencia en la propia estructura:
+
+<Codigo ejemplo="prestamos/ej-tareas" archivo="referencia.rs" />
+
+Explica por qué no sirve aunque se consiga compilar la estructura. Propón otras dos maneras de recordar la elegida y di qué pasa con cada una al borrar, al insertar en medio y al ordenar la lista.
+
+<Pista>
+
+Mientras la referencia exista, ¿qué se le puede hacer al vector? Después piensa en qué es lo que identifica a una tarea, si su sitio o ella misma.
+
+</Pista>
+
+<Solucion>
+
+La estructura compila, y en cuanto hay una elegida no se puede cambiar la lista:
+
+<Salida ejemplo="prestamos/ej-tareas" paso="referencia" />
+
+Y tiene que ser así, porque el `push` puede mudar los textos. En C++ se compilaría, y sería el programa del principio del capítulo.
+
+Lo más corto es guardar la posición:
+
+<Codigo ejemplo="prestamos/ej-tareas" archivo="indice.rs" />
+
+<Salida ejemplo="prestamos/ej-tareas" paso="indice" />
+
+Compila, y al borrar «leer» la elegida pasa a ser «escribir» sin que nadie lo haya pedido. La posición no se queda colgando, porque `get` contesta `None` si se sale, pero puede llevar a otra tarea. Rust no lo ve. Para él es un número correcto.
+
+Con un número propio para cada tarea, eso no pasa:
+
+<Codigo ejemplo="prestamos/ej-tareas" archivo="numero.rs" />
+
+<Salida ejemplo="prestamos/ej-tareas" paso="numero" />
+
+| | Posición | Número propio |
+|---|---|---|
+| Borrar otra que va antes | Elige a la vecina | Sigue bien |
+| Borrar la elegida | Elige a la siguiente | No hay elegida |
+| Insertar en medio u ordenar | Elige a otra | Sigue bien |
+| Encontrarla | Al momento | Hay que buscar, o tener un mapa |
+
+Yo pondría el número. Con pocas tareas, buscar no cuesta nada, y con muchas se cambia el vector por un mapa. La posición vale si la lista solo crece por el final.
+
+El error más probable es quedarse con la posición porque compila. El compilador ha evitado leer memoria liberada, que es lo que promete, y saber cuál es la elegida sigue siendo cosa tuya.
+
+</Solucion>
+
+</Ejercicio>

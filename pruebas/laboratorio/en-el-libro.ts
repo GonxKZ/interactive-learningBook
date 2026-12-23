@@ -107,10 +107,10 @@ export function laminasQueNoCaben(): readonly string[] {
     Math.floor((left + width / 2 - izquierda) / entrePaginas);
   const px = (medida: number): string => `${Math.round(medida)} px`;
 
-  /** Lo que mide la letra en pantalla. La de un SVG crece y encoge con él. */
+  /** Cómo de alta es la letra en pantalla. La de un SVG crece y encoge con él, y si se estrecha no cambia de alto. */
   const letraDe = (elemento: Element): number => {
     const matriz = elemento instanceof SVGGraphicsElement ? elemento.getScreenCTM() : null;
-    const escala = matriz === null ? 1 : Math.hypot(matriz.a, matriz.b);
+    const escala = matriz === null ? 1 : Math.hypot(matriz.c, matriz.d);
     return parseFloat(getComputedStyle(elemento).fontSize) * escala;
   };
   const tieneTinta = (elemento: Element): boolean =>

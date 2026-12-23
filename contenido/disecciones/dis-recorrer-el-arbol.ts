@@ -75,7 +75,7 @@ const diseccion: Diseccion = {
       nombre: 'De qué lado está el ojo',
       categoria: 'ilustracion',
       queEs:
-        'Un producto y una comparación por nodo. Dice si el ojo está delante de la recta de esta pared o detrás.',
+        'Dos productos y una comparación por nodo. Dice si el ojo está delante de la recta de esta pared o detrás.',
       porQue: 'Es lo único que se decide al ejecutar. Lo demás ya estaba en el árbol.',
       detalle: [
         'Si el ojo está justo en la recta da igual por dónde se empiece. La pared se ve de canto y ninguna de las dos mitades tapa a la otra.',

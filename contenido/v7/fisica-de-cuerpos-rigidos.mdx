@@ -168,7 +168,9 @@ Nadie toca el libro en el aire, y el eje cambia él solo. La causa está en cóm
 
 <Codigo ejemplo="fisica-de-cuerpos-rigidos/libro" archivo="libro.cpp" region="inercia" />
 
-La inercia multiplicada por la velocidad de giro es el momento angular, y es lo que se conserva cuando nadie toca el cuerpo. La velocidad no. Baraff lo dice con signo de admiración: «even if the angular momentum of a body is constant, the body's angular velocity may not be!» <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§2.9" />. Al girar el libro, sus ejes cambian de sitio, y con ellos lo que cuesta girarlo en cada dirección, así que para que el producto siga valiendo lo mismo tiene que cambiar la velocidad. Alrededor del eje que más cuesta y del que menos, una desviación pequeña se queda pequeña. Alrededor del de en medio, crece.
+La inercia multiplicada por la velocidad de giro es el momento angular, y es lo que se conserva cuando nadie toca el cuerpo. La velocidad no. Baraff lo dice con signo de admiración: «even if the angular momentum of a body is constant, the body's angular velocity may not be!» <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§2.9" />. Al girar el libro, sus ejes cambian de sitio, y con ellos lo que cuesta girarlo en cada dirección, así que para que el producto siga valiendo lo mismo tiene que cambiar la velocidad.
+
+Que unas veces se note y otras no depende de la energía, que tampoco cambia. Con el mismo momento, girar alrededor del eje que menos cuesta lleva más energía que alrededor de ningún otro, y alrededor del que más cuesta, menos. Si el libro va por uno de esos dos y se tuerce un poco, su energía tendría que bajar o que subir. Como nadie se la quita ni se la da, no puede torcerse más. Desde el de en medio puede ir un poco hacia uno y otro poco hacia el otro a la vez. Lo que sube por un lado baja por el otro, la cuenta cuadra, y la desviación crece hasta que el libro se da la vuelta.
 
 En los ejes del libro la inercia son tres números que se calculan una vez, pero vista desde el mundo cambia mientras el libro gira, y hacen falta nueve números en una matriz de 3 × 3 que se llama <Define id="tensor-de-inercia">tensor de inercia</Define>. Volver a sumar todos los trocitos en cada paso sería carísimo, y no hace falta <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§2.10" />. Se lleva el vector a los ejes del libro, se multiplica por los tres números y se devuelve al mundo:
 
@@ -192,7 +194,7 @@ Una caja de 2 kg y un metro de lado cae recta a 3 metros por segundo, y toca el 
 
 Lo que no puede pasar es que la esquina baje del suelo. Se mide con una función $C$ de la posición, que aquí es la altura de la esquina. Mientras la esquina esté apoyada, $C$ tiene que valer 0. A una condición así, escrita como una función que tiene que valer 0, se la llama <Define id="restriccion-fisica">restricción</Define>. Una bisagra es otra, la distancia entre el mismo punto visto desde la puerta y visto desde la pared. En una barra es la distancia entre sus extremos menos su largo.
 
-Si $C$ vale 0 y tiene que seguir así, tampoco puede estar cambiando. Lo que cambia por segundo es la velocidad vertical de la esquina, que sale de la velocidad del centro $v$ y de la velocidad de giro $\omega$. Un punto que está $x$ metros a la derecha del centro sube $\omega x$ de más cuando la caja gira hacia la izquierda:
+Si $C$ vale 0 y tiene que seguir así, tampoco puede estar cambiando. Lo que cambia por segundo es la velocidad vertical de la esquina, que sale de la velocidad del centro $v$ y de la velocidad de giro $\omega$. En una vuelta, un punto que está a $x$ metros del centro recorre $2\pi x$ mientras la caja gira $2\pi$ radianes, así que su velocidad es $x$ veces la de giro. Si está a la derecha y la caja gira hacia la izquierda, sube $\omega x$ de más:
 
 $$
 \dot{C} = v + \omega\,x = 0
@@ -200,7 +202,7 @@ $$
 
 Hemos cambiado una condición sobre posiciones por otra sobre velocidades, y esta segunda es una suma, sin raíces ni senos <F id="15_pap_2009_catto_modeling_and_solving_constraints_gdc" en="pp. 10–12" />.
 
-Para cumplirla se da un golpe en la esquina. Un golpe, o impulso, es una fuerza que dura un instante y cambia la velocidad sin que dé tiempo a moverse. Si vale $p$ y va hacia arriba, el centro gana $p/m$ de velocidad, y el giro gana $p\,x/I$, donde $I$ es la inercia. La esquina gana las dos cosas, $p\,(1/m + x^2/I)$, y tiene que acabar en 0:
+Para cumplirla se da un golpe en la esquina. Un golpe, o impulso, es una fuerza que dura un instante y cambia la velocidad sin que dé tiempo a moverse. Si vale $p$ y va hacia arriba, el centro gana $p/m$ de velocidad. El golpe también hace girar la caja, y más cuanto más lejos del centro se dé, igual que una puerta se abre mejor empujando lejos de las bisagras. Al giro le llegan $p\,x$, y repartidos entre la inercia $I$ son $p\,x/I$ de velocidad de giro. A la esquina, que está a $x$ metros, eso le suma $x$ veces esa velocidad. Entre las dos cosas gana $p\,(1/m + x^2/I)$, y tiene que acabar en 0:
 
 $$
 p = -\frac{v + \omega\,x}{1/m + x^2/I}
@@ -208,7 +210,7 @@ $$
 
 El denominador dado la vuelta tiene unidades de masa y se llama <Define id="masa-efectiva">masa efectiva</Define>. Es lo que parece pesar el cuerpo cuando lo empujas en ese punto y en esa dirección. Si empujas en el centro es la masa entera. Lejos del centro es menos, porque una parte del golpe se va en hacerlo girar.
 
-En esta caja, $I$ vale 1/3 y la esquina está medio metro a la izquierda. El denominador es 0,5 + 0,75, así que la masa efectiva es de 0,8 kg y el golpe, que se mide en newtons multiplicados por segundos, es de 2,4. El centro pasa de bajar a 3 metros por segundo a bajar a 1,8, la caja empieza a girar a 3,6 radianes por segundo, y la esquina se queda quieta, porque 3,6 por medio metro son justo 1,8. El lado derecho de la caja sigue cayendo, y más deprisa que antes.
+La inercia de una caja cuadrada de lado $l$ es $m\,l^2/6$, que es lo que sale al sumar todos sus trocitos. En esta vale 1/3, y la esquina está medio metro a la izquierda. El denominador es 0,5 + 0,75, así que la masa efectiva es de 0,8 kg y el golpe, que se mide en newtons multiplicados por segundos, es de 2,4. El centro pasa de bajar a 3 metros por segundo a bajar a 1,8, la caja empieza a girar a 3,6 radianes por segundo, y la esquina se queda quieta, porque 3,6 por medio metro son justo 1,8. El lado derecho de la caja sigue cayendo, y más deprisa que antes.
 
 <Ecuacion id="ec-impulso-en-una-esquina" />
 
@@ -437,7 +439,7 @@ Se repasan todas las barras unas cuantas veces, igual que los contactos. Al acab
 
 Un muelle duro puede pasarse de largo, porque su fuerza se decide al principio del paso y actúa hasta el final. Aquí la corrección pone los puntos justo donde la barra se cumple, y no hay de qué pasarse. Los autores lo presentan como estable con pasos de cualquier duración <F id="15_pap_2007_muller_heidelberger_position_based_dynamics" en="§3.1" />. Y para quien hace el juego es cómodo. Si la capa del personaje tiene que ir cogida a sus hombros, se ponen esos puntos en los hombros y el resto los sigue.
 
-Lo que se pierde es saber cuánta fuerza hace cada barra. Con ella se va una parte de la física. El rozamiento, por ejemplo, limita la fuerza de lado según la que aprieta, y Catto no ve claro cómo ponerlo en un método que no tiene ninguna de las dos <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 56" />.
+Lo que se pierde es saber cuánta fuerza hace cada barra. Con ella se va una parte de la física. El rozamiento, por ejemplo, limita la fuerza de lado según la que aprieta, y Catto no ve claro cómo ponerlo en un método que no resuelve velocidades <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 56" />.
 
 ## Con PBD, la dureza depende de cuántas vueltas des
 

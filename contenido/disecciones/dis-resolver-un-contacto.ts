@@ -106,7 +106,7 @@ const diseccion: Diseccion = {
       categoria: 'ilustracion',
       queEs: 'No deja que el total sea negativo.',
       porQue:
-        'Está puesto en la suma. En cada golpe por separado haría que un contacto que se pasa no pudiera corregirse.',
+        'Está puesto en la suma y no en cada golpe. Más adelante se ve qué pasa si se pone en cada golpe.',
       sinElla: 'Los discos estarían pegados, y al separarlos tirarían uno de otro.',
       cita: { recurso: CATTO, lugar: 'pp. 31 y 32' },
     },

@@ -9,7 +9,7 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "Diez mil partículas, 256 pasos",
+      "titulo": "Compilar y contar líneas de caché",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror cuerdas.cpp -o cuerdas && ./cuerdas",
       "espera": {
         "clase": "exito",

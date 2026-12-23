@@ -39,6 +39,13 @@ class Cerrojos:
         self.pide(tx, "C", clave)
         return self.datos.get(clave)
 
+    # region: reserva
+    def reserva(self, tx, clave):
+        """Lee, y se queda ya con el cerrojo de escribir."""
+        self.pide(tx, "X", clave)
+        return self.datos.get(clave)
+    # endregion
+
     def busca(self, tx, patron):
         self.pide(tx, "B", patron)
         filas = {k: v for k, v in self.datos.items() if fnmatch(k, patron)}

@@ -7,13 +7,6 @@ from escenas import BANCO, GUARDIA, SALDOS
 
 
 # region: reserva
-class ConReserva(Cerrojos):
-    def reserva(self, tx, clave):
-        """Lee, y se queda ya con el cerrojo de escribir."""
-        self.pide(tx, "X", clave)
-        return self.datos.get(clave)
-
-
 def traspaso():
     ana = yield "reserva", "ana"
     yield "escribe", "ana", ana - 100
@@ -47,7 +40,7 @@ def por_nombre(*claves):
 
 
 if __name__ == "__main__":
-    dos_fases = partial(ConReserva, "largo", "largo", "largo")
+    dos_fases = partial(Cerrojos, "largo", "largo", "largo")
     pruebas = {
         "banco, leyendo": (SALDOS, BANCO),
         "banco, reservando": (SALDOS, [traspaso, intereses]),

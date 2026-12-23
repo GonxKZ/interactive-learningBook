@@ -1,0 +1,651 @@
+En junio de 2005, Erin Catto apiló tres cajas y se cayeron solas. Cada una medía unos 70 por 70 por 30 centímetros y pesaba 110 kilos, y ninguna existía fuera de un ordenador <F id="15_pap_2005_catto_iterative_dynamics_temporal_coherence_gdc" en="§9.1, figura 5 y tabla 1" />. Catto escribía entonces el motor de física de *Tomb Raider: Legend* <F id="15_pap_2011_catto_soft_constraints_gdc" en="p. 2" />. Las cajas fueron resbalando poco a poco, sin que nadie las tocase, hasta que la torre se deshizo.
+
+Que una caja se quede quieta parece lo más fácil de simular. El peso tira hacia abajo, el suelo empuja lo mismo hacia arriba, y no pasa nada. Aquí hay un problema todavía más sencillo que el de Catto. Son diez discos de un metro, uno encima de otro, que solo pueden subir y bajar, así que no se pueden caer hacia un lado. El programa da 60 pasos por segundo y en cada paso repasa diez veces los contactos.
+
+<Predice
+  id="diez-discos"
+  pregunta="Nadie toca la torre. ¿Cuánto mide a los diez segundos?"
+  ejemplo="fisica-de-cuerpos-rigidos/torre"
+  paso="ejecutar"
+>
+  <Opcion>10 metros</Opcion>
+  <Opcion>Un milímetro menos, por el redondeo</Opcion>
+  <Opcion correcta>Menos de cuatro metros</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/torre" paso="ejecutar" />
+
+Los discos se van metiendo unos dentro de otros, y la torre pierde 66 centímetros por segundo.
+
+  </Respuesta>
+</Predice>
+
+En ese programa no hay ninguna errata. Cada contacto hace bien su cuenta, y entre todos no llegan a sostener la torre. Para ver de dónde sale lo que falta hay que mirar qué se guarda de cada cuerpo, cómo se mueve en un paso y quién decide con cuánta fuerza empuja el suelo.
+
+## De un cuerpo basta con saber dónde está y cómo se mueve
+
+<Desarrolla tema="estado-de-un-cuerpo" />
+
+Con la posición y la velocidad de una partícula se calcula todo lo que hará después, si se conocen las fuerzas. Una caja, además, está girada de alguna manera y puede estar dando vueltas. Lo que no hace es doblarse. Un <Define id="cuerpo-rigido">cuerpo rígido</Define> se mueve y gira sin cambiar de forma, y por eso no hace falta guardar dónde está cada una de sus esquinas. Basta con saber dónde está un punto suyo y hacia dónde mira. Se elige el centro de masas, porque es el punto que se mueve como una partícula cuando la caja va por el aire dando vueltas.
+
+A los números que hacen falta para seguir calculando se los llama <Define id="vector-de-estado">vector de estado</Define>. En un cuerpo que se mueve en tres dimensiones son trece:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cuerpo" archivo="cuerpo.cpp" region="cuerpo" />
+
+La posición son tres. El giro son cuatro, y enseguida verás por qué no son tres. La velocidad son otros tres, y la velocidad de giro también es un vector. Apunta a lo largo del eje alrededor del que gira la caja, y su largo dice cuántos radianes gira por segundo.
+
+Lo demás son datos que no cambian o cuentas que se guardan para no repetirlas. En lugar de la masa se guarda 1 partido por la masa. Una razón es que las fórmulas dividen siempre entre ella, y la otra, que el suelo pasa a ser un cuerpo corriente con un 0 en ese campo <F id="15_pap_2006_catto_sequential_impulses_gdc" en="p. 50" />. Un golpe, por fuerte que sea, multiplicado por 0 no lo mueve, y nos ahorramos un `if` en cada fórmula.
+
+En los apuntes de David Baraff de 1997 el estado se copia en un array de `double` y se entrega a una función que lo avanza sin saber qué significa cada número <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§1, p. 3" />. Baraff guardaba el giro en una matriz de nueve números, así que le salían 18 por cuerpo <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="p. 19" />. Esa función sirve igual para un planeta y para una reacción química.
+
+### Cada parte del paso lee unos bytes
+
+En un paso hay dos trabajos que leen cosas distintas. Mover los cuerpos necesita el estado entero y se hace una vez, mientras que resolver los contactos solo necesita las velocidades y lo que se resiste cada cuerpo a cambiarlas, y se repite varias veces en el mismo paso. Si esos campos se guardan aparte, la parte que se repite no carga la posición en la caché para nada:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cuerpo" archivo="cuerpo.cpp" region="aparte" />
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/cuerpo" paso="ejecutar" />
+
+Con mil cuerpos y diez vueltas de contactos son 18 130 líneas de caché en un caso y 8130 en el otro, contando solo los cuerpos. Es la separación por usos de <C id="diseno-orientado-a-datos">Pensar en los datos</C>.
+
+<Lamina id="lam-estado-de-un-cuerpo-rigido" recorrido="un-paso" />
+
+## Cambiar dos líneas de orden evita que la energía crezca sola
+
+<Desarrolla tema="integradores" />
+
+Con las fuerzas se saca la aceleración, con la aceleración se cambia la velocidad y con la velocidad se mueve el cuerpo. La regla que dice cómo se hacen esas dos sumas se llama integrador. Glenn Fiedler las compara con un objeto de 1 kg al que se empuja durante diez segundos con una fuerza de 10 newtons, que tendría que recorrer 500 metros <F id="15_gui_2004_fiedler_integration_basics" en="«Explicit Euler»" />. Estas son las dos maneras de sumar:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/caida" archivo="caida.cpp" region="tres" />
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/caida" paso="ejecutar" />
+
+La primera es el método de Euler explícito. Mueve el objeto con la velocidad que llevaba al empezar el paso, que era menor que la que llevó después, y se queda corta. La segunda se llama <Define id="euler-semiimplicito">Euler semiimplícito</Define>. Cambia antes la velocidad, mueve con la nueva y se pasa. Hacen las mismas operaciones y se equivocan en lo mismo, y con pasos diez veces más cortos las dos fallan diez veces menos.
+
+Con un muelle dejan de parecerse. Esta bola pesa 1 kg, va y viene más o menos una vez por segundo y no tiene rozamiento. Empieza con 20 julios y tendría que tenerlos siempre.
+
+<Predice
+  id="energia-del-muelle"
+  pregunta="A 60 pasos por segundo, ¿cuánta energía tiene la bola después de 1000 segundos?"
+  ejemplo="fisica-de-cuerpos-rigidos/muelle"
+  paso="ejecutar"
+>
+  <Opcion>Unos 20 julios con las dos</Opcion>
+  <Opcion>Con las dos se ha frenado</Opcion>
+  <Opcion correcta>Unos 20 con la segunda, y con la primera un número de casi trescientas cifras</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/muelle" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Para ver qué ha pasado, dibuja un punto en un papel. A la derecha pones lo que se ha estirado el muelle, y hacia arriba la velocidad, con la escala elegida para que el movimiento exacto sea una circunferencia. La energía crece con el cuadrado del radio. Euler explícito avanza en línea recta por la tangente, y una tangente siempre acaba fuera del círculo. En cada paso la energía se multiplica por $1 + \omega^2 h^2$, donde $h$ es lo que dura el paso y $\omega^2$ es la dureza del muelle partida por la masa. Con los números de este muelle son 1,011. Al cabo de sesenta pasos es casi el doble, y pasos más cortos solo retrasan el problema.
+
+El semiimplícito mueve el punto primero en vertical y luego en horizontal, y lo que se sale en una parte de la vuelta lo recupera en otra. No conserva la energía exacta, pero sí una cantidad que se le parece mucho:
+
+$$
+v^2 + \omega^2 x^2 - \omega^2 h\,x\,v
+$$
+
+Puedes comprobarlo con lápiz. Sustituye $v$ por $v - \omega^2 h\,x$, después $x$ por $x + h\,v$ con la velocidad ya cambiada, y al simplificar vuelve a salir lo mismo. Como esa cantidad no se mueve, la energía sube y baja un poco alrededor de su valor y no se va a ninguna parte.
+
+### Hasta dónde aguanta
+
+En <C id="bucle-del-juego">el capítulo del bucle</C>, un muelle con esta misma regla se fue de la pantalla cuando los pasos pasaron de 63 milisegundos. El límite se puede sacar. Si se quita la velocidad de las dos líneas, cada posición sale de las dos anteriores:
+
+$$
+x_{n+1} = (2 - \omega^2 h^2)\,x_n - x_{n-1}
+$$
+
+Si se suelta la bola a un metro y $\omega h$ vale 1, las posiciones son 1, 0, −1, −1, 0, 1, y vuelta a empezar. Con $\omega^2 h^2 = 5$ son 1, −4, 11, −29, 76. Cada una se pasa más que la anterior. La frontera está en $\omega h = 2$, y para aquel muelle, con $\omega^2 = 1000$, son $2/\sqrt{1000}$ segundos.
+
+La tercera columna de la salida es RK4, el método de Runge y Kutta de orden cuatro. Mira la aceleración en cuatro momentos del paso y las promedia:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/muelle" archivo="muelle.cpp" region="rk4" />
+
+Es mucho más exacto en cada paso y pierde energía muy despacio. A cambio calcula cuatro veces todas las fuerzas. Además supone que las fuerzas cambian con suavidad, y la que recibe una caja al tocar el suelo aparece de golpe. Fiedler recomienda el semiimplícito <F id="15_gui_2004_fiedler_integration_basics" en="«Conclusion»" />, y Catto dice que es el que lleva la mayoría de los motores de física <F id="15_pap_2011_catto_soft_constraints_gdc" en="p. 18" />.
+
+<Instrumento id="ins-integradores" />
+
+## Una matriz que gira se estira, y un cuaternión se arregla dividiendo
+
+<Desarrolla tema="orientacion-y-cuaterniones" />
+
+En un plano, estar girado es un ángulo y girar es sumarle otro. En el espacio no se puede. Pon un libro delante, de pie, y gíralo un cuarto de vuelta hacia ti y luego otro cuarto hacia la derecha. Vuelve a empezar y hazlo en el otro orden. Acaba de otra manera, y las sumas no dependen del orden.
+
+Una forma de guardar el giro es una matriz de 3 × 3. Cada columna es una flecha de largo 1 que dice hacia dónde apunta uno de los ejes del cuerpo. Para girarla, cada flecha se mueve un poco en perpendicular a sí misma, que es la dirección en la que va su punta:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/giro" archivo="giro.cpp" region="matriz" />
+
+Eso vuelve a ser salirse de un círculo por la tangente, y la flecha crece en cada paso. Este cubo de un metro da media vuelta por segundo:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/giro" paso="ejecutar" />
+
+Con la matriz, el cubo mide más de dos metros a los diez segundos. Baraff avisa de lo mismo, que los errores se juntan en la matriz hasta que deja de ser un giro y deforma el cuerpo <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§4" />. Arreglarla da trabajo, porque hay que devolver tres flechas a su largo y otra vez a escuadra, y no está claro cuál de las tres se había torcido.
+
+La segunda columna es de un <Define id="cuaternion">cuaternión</Define>, que son cuatro números $(w, x, y, z)$ y una manera de multiplicarlos. Un giro de ángulo $\theta$ alrededor de un eje se guarda así:
+
+$$
+w = \cos\frac{\theta}{2}, \qquad (x, y, z) = \sin\frac{\theta}{2}\;\text{eje}
+$$
+
+Si el eje mide 1, los cuatro números al cuadrado suman también 1. Al multiplicar dos cuaterniones sale el giro que consiste en hacer primero el de la derecha y luego el de la izquierda. Para avanzar un paso se multiplica por la velocidad de giro y se suma la mitad <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§4, ecuaciones 4–1 y 4–2" />:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/giro" archivo="giro.cpp" region="cuaternion" />
+
+También se sale por la tangente. La diferencia es que cualquier cuaternión que no sea cero, dividido entre su largo, vuelve a ser un giro. Una raíz y cuatro divisiones lo dejan como nuevo, y son las dos últimas líneas de `girar`.
+
+El tamaño queda bien y el ángulo no del todo. La última línea de la salida dice que en un minuto le faltan dos grados y medio de treinta vueltas. Dividir por el largo devuelve el punto al círculo un poco antes de donde tendría que estar.
+
+Mezclar dos giros para dibujar un momento intermedio, que quedó pendiente en el bucle del juego, se hace también con ellos. Se mezclan los cuatro números y se divide entre el largo. Tiene una trampa que da para uno de los ejercicios del final.
+
+## Lo que cuesta girar una cosa depende de alrededor de qué eje
+
+<Desarrolla tema="tensor-de-inercia" />
+
+Coge un libro de tapa dura, ponle una goma para que no se abra y lánzalo al aire dándole vueltas. Hay tres maneras de hacerlo. Puede girar a lo largo, como un pollo en un asador, y sobre la tapa, como una peonza. En esas dos cae como lo lanzaste. La tercera es una voltereta, cogiéndolo por los lados con la portada hacia ti.
+
+<Predice
+  id="voltereta"
+  pregunta="En la voltereta, ¿cómo cae el libro?"
+  ejemplo="fisica-de-cuerpos-rigidos/libro"
+  paso="ejecutar"
+>
+  <Opcion>Como lo lanzaste, igual que en las otras dos</Opcion>
+  <Opcion>Girando más despacio que al salir</Opcion>
+  <Opcion correcta>Con lo que estaba a la izquierda ahora a la derecha</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/libro" paso="ejecutar" />
+
+Cada fila sigue el eje alrededor del que se lanzó. Un 1 quiere decir que apunta adonde apuntaba y un −1 que apunta al revés. En la voltereta se da la vuelta, y luego otra vez.
+
+  </Respuesta>
+</Predice>
+
+Nadie toca el libro en el aire, y el eje cambia él solo. La causa está en cómo se reparte la masa. Lo que se resiste a girar un trocito de libro es su masa por el cuadrado de su distancia al eje, y sumando todos los trocitos sale un número distinto para cada eje:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/libro" archivo="libro.cpp" region="inercia" />
+
+La inercia multiplicada por la velocidad de giro es el momento angular, y es lo que se conserva cuando nadie toca el cuerpo. La velocidad no. Baraff lo dice con signo de admiración: «even if the angular momentum of a body is constant, the body's angular velocity may not be!» <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§2.9" />. Al girar el libro, sus ejes cambian de sitio, y con ellos lo que cuesta girarlo en cada dirección, así que para que el producto siga valiendo lo mismo tiene que cambiar la velocidad. Alrededor del eje que más cuesta y del que menos, una desviación pequeña se queda pequeña. Alrededor del de en medio, crece.
+
+En los ejes del libro la inercia son tres números que se calculan una vez, pero vista desde el mundo cambia mientras el libro gira, y hacen falta nueve números en una matriz de 3 × 3 que se llama <Define id="tensor-de-inercia">tensor de inercia</Define>. Volver a sumar todos los trocitos en cada paso sería carísimo, y no hace falta <F id="15_pap_1997_baraff_rigid_body_simulation_1_unconstrained" en="§2.10" />. Se lleva el vector a los ejes del libro, se multiplica por los tres números y se devuelve al mundo:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/libro" archivo="libro.cpp" region="momento" />
+
+La segunda función es la que más se usa. Los contactos dan golpes, un golpe cambia el momento, y lo que hace falta después es la velocidad. Por eso el cuerpo guarda la inercia ya invertida, y una vez por paso calcula la matriz invertida del mundo. Es simétrica, y de sus nueve números bastan seis.
+
+### Muchos motores no saben dar la voltereta
+
+Un motor que guarda la velocidad de giro en lugar del momento tiene que añadirle en cada paso un término que la va cambiando, el giroscópico. Catto recomienda no ponerlo, y gana estabilidad <F id="15_pap_2006_catto_sequential_impulses_gdc" en="p. 16" />. Sin él, la velocidad se queda como estaba:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/libro" paso="motor" />
+
+La energía sale perfecta y el libro no se da la vuelta. El momento, que tendría que ser constante, se desvía casi un 1 %. En una caja que rueda por una escalera no lo nota nadie. En una herramienta que da vueltas dentro de una nave espacial, sí.
+
+## Una restricción dice qué velocidades no pueden ser
+
+<Desarrolla tema="restricciones" />
+
+Una caja de 2 kg y un metro de lado cae recta a 3 metros por segundo, y toca el suelo solo con la esquina izquierda. Se podría calcular cuánto se aplastan la caja y el suelo durante el golpe, que dura menos de una milésima. En un juego se hace al revés. Se escribe lo que no puede pasar, y de ahí se saca el golpe.
+
+Lo que no puede pasar es que la esquina baje del suelo. Se mide con una función $C$ de la posición, que aquí es la altura de la esquina. Mientras la esquina esté apoyada, $C$ tiene que valer 0. A una condición así, escrita como una función que tiene que valer 0, se la llama <Define id="restriccion-fisica">restricción</Define>. Una bisagra es otra, la distancia entre el mismo punto visto desde la puerta y visto desde la pared. En una barra es la distancia entre sus extremos menos su largo.
+
+Si $C$ vale 0 y tiene que seguir así, tampoco puede estar cambiando. Lo que cambia por segundo es la velocidad vertical de la esquina, que sale de la velocidad del centro $v$ y de la velocidad de giro $\omega$. Un punto que está $x$ metros a la derecha del centro sube $\omega x$ de más cuando la caja gira hacia la izquierda:
+
+$$
+\dot{C} = v + \omega\,x = 0
+$$
+
+Hemos cambiado una condición sobre posiciones por otra sobre velocidades, y esta segunda es una suma, sin raíces ni senos <F id="15_pap_2009_catto_modeling_and_solving_constraints_gdc" en="pp. 10–12" />.
+
+Para cumplirla se da un golpe en la esquina. Un golpe, o impulso, es una fuerza que dura un instante y cambia la velocidad sin que dé tiempo a moverse. Si vale $p$ y va hacia arriba, el centro gana $p/m$ de velocidad, y el giro gana $p\,x/I$, donde $I$ es la inercia. La esquina gana las dos cosas, $p\,(1/m + x^2/I)$, y tiene que acabar en 0:
+
+$$
+p = -\frac{v + \omega\,x}{1/m + x^2/I}
+$$
+
+El denominador dado la vuelta tiene unidades de masa y se llama <Define id="masa-efectiva">masa efectiva</Define>. Es lo que parece pesar el cuerpo cuando lo empujas en ese punto y en esa dirección. Si empujas en el centro es la masa entera. Lejos del centro es menos, porque una parte del golpe se va en hacerlo girar.
+
+En esta caja, $I$ vale 1/3 y la esquina está medio metro a la izquierda. El denominador es 0,5 + 0,75, así que la masa efectiva es de 0,8 kg y el golpe, que se mide en newtons multiplicados por segundos, es de 2,4. El centro pasa de bajar a 3 metros por segundo a bajar a 1,8, la caja empieza a girar a 3,6 radianes por segundo, y la esquina se queda quieta, porque 3,6 por medio metro son justo 1,8. El lado derecho de la caja sigue cayendo, y más deprisa que antes.
+
+<Ecuacion id="ec-impulso-en-una-esquina" />
+
+En tres dimensiones, $x$ pasa a ser un producto vectorial y la inercia un tensor, y la fórmula tiene la misma forma <F id="15_pap_2014_catto_understanding_constraints_gdc" en="pp. 15–17" />. Con una bisagra o una barra también. Cambia cómo se calcula la velocidad que tiene que ser cero, y lo que viene detrás es el mismo código.
+
+## El suelo empuja y nunca tira
+
+<Desarrolla tema="contacto-sin-penetracion" />
+
+Si la caja está subiendo después de un rebote y aplicas la fórmula, el golpe sale negativo. El suelo agarraría la esquina para que no se fuera. Una bisagra hace eso, y el suelo no debe.
+
+Un contacto tiene por tanto dos reglas. La altura de la esquina puede ser 0 o más, y el golpe también. Y las dos se vigilan una a otra, porque si la esquina se separa el golpe es 0, y si hay golpe es que no se está separando.
+
+Con un contacto basta con probar. Se calcula el golpe y si sale negativo se pone a 0. Con dos ya no, porque el golpe de uno cambia la velocidad del otro, y que el primero empuje o no puede depender de lo que haga el segundo. Hay que saber a la vez cuáles empujan, y cada combinación es un sistema de ecuaciones distinto. Con diez contactos hay 1024 combinaciones.
+
+En los apuntes de <Hito id="ms-1996-hoppe-progressive-meshes-baraff-physics">Baraff</Hito> esto es un problema de programación cuadrática, que se resuelve de golpe para todos los contactos y da la respuesta exacta. No hace falta probar las 1024 combinaciones, porque sin rozamiento hay algoritmos que lo resuelven bien. Pero avisa de que son raros y mucho más difíciles de escribir que los de ecuaciones corrientes. El que usaba él lo había conseguido en un departamento de Stanford <F id="15_pap_1997_baraff_rigid_body_simulation_2_nonpenetration" en="§9, p. 23" />. Hay que montar una matriz con un número por cada pareja de contactos, y con cientos de contactos Catto la da por demasiado lenta para la mayoría de los juegos <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 18" />.
+
+## Resolver los contactos de uno en uno se va acercando
+
+<Desarrolla tema="impulsos-secuenciales" />
+
+La otra manera es hacer como si cada contacto estuviera solo. Se calcula el golpe del primero, se cambian las velocidades y se pasa al segundo, que se encuentra las velocidades ya cambiadas. Al llegar al último, el primero se habrá estropeado, porque los demás han movido sus cuerpos. Así que se vuelve a empezar. Catto lo llama <Define id="impulso-secuencial">impulsos secuenciales</Define> <F id="15_pap_2006_catto_sequential_impulses_gdc" en="p. 26" />, y en la torre es esto:
+
+<Diseccion id="dis-resolver-un-contacto" />
+
+Los discos no giran, y la masa efectiva se queda en las dos masas. El paso entero junta lo que hemos visto hasta aquí, la gravedad, unas cuantas vueltas a los contactos y Euler semiimplícito:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/torre" archivo="pila.hpp" region="paso" />
+
+Sigue lo que ocurre con dos discos iguales. Los golpes están medidos en pesos de un disco, así que el contacto del suelo tendría que acabar en 2 y el de arriba en 1.
+
+<Secuencia id="sec-dos-discos" />
+
+En cada vuelta se arregla la mitad de lo que falta, y nunca se arregla del todo. En algún momento hay que parar. Se puede parar cuando los golpes nuevos sean pequeños o, lo más corriente en un juego, después de un número fijo de vueltas <F id="15_pap_2006_catto_sequential_impulses_gdc" en="p. 26" />, para que cada paso cueste siempre lo mismo. Diez o menos es habitual <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 18" />.
+
+Lo que quede sin arreglar es velocidad, así que los discos acaban el paso acercándose todavía un poco, y al moverlos se meten uno en otro. En el paso siguiente, `d.suma = 0` borra lo aprendido y se vuelve a quedar corto en lo mismo. La torre del principio son diez discos con diez vueltas, seiscientas veces seguidas.
+
+<Instrumento id="ins-impulsos-secuenciales" />
+
+## Cada golpe puede restar si la suma sigue siendo positiva
+
+<Desarrolla tema="acotar-el-acumulado" />
+
+En `resolver`, el `std::max` está puesto en `suma`, que es todo lo que ha empujado ese contacto en el paso. Parece más natural ponerlo en cada golpe, porque el suelo no tira. Para ver la diferencia hace falta que un contacto se pase y tenga que ceder. Pasa con esta caja de 1 kg y un metro de lado, apoyada en un poste de 25 centímetros. Toca en las dos esquinas del poste, y cada una tendría que llevar la mitad del peso.
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/poste" archivo="poste.cpp" region="resolver" />
+
+Con cada golpe acotado por separado:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/poste" paso="incremental" />
+
+El primer contacto no sabe que hay otro y se carga con casi todo el peso. Como no está en el centro, además hace girar la caja. El segundo pone lo que falta para que su lado no baje. Entre los dos suman 0,175, y el peso son 0,163, así que la caja sale hacia arriba y torcida. El primero tendría que soltar un poco, pero eso sería un golpe negativo y el `std::max` lo deja en 0.
+
+<Predice
+  id="mas-vueltas"
+  pregunta="¿Y si se dan cincuenta vueltas en lugar de diez?"
+  ejemplo="fisica-de-cuerpos-rigidos/poste"
+  paso="incremental-50"
+>
+  <Opcion>Se arregla, porque tiene más tiempo para acercarse</Opcion>
+  <Opcion>Mejora, sin llegar a arreglarse</Opcion>
+  <Opcion correcta>Sale lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/poste" paso="incremental-50" />
+
+  </Respuesta>
+</Predice>
+
+Después de la primera vuelta ninguno de los dos vuelve a actuar. Los dos lados suben o están quietos, y ninguno puede quitar lo que puso. Acotando la suma, el primer contacto devuelve en cada vuelta parte de lo que cogió de más, y nunca llega a tirar:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/poste" paso="acumulado" />
+
+Catto lo resume en una línea: «Clamp the accumulated impulse, not the incremental impulses» <F id="15_pap_2006_catto_sequential_impulses_gdc" en="p. 31" />. Un contacto que se equivoca en la primera vuelta tiene que poder rectificar en la siguiente.
+
+El rozamiento se resuelve igual. Es otra restricción en el mismo punto, que pide que la velocidad a lo largo del suelo sea 0, y su suma está acotada por los dos lados. No puede pasar, ni hacia un lado ni hacia el otro, de un tanto por uno de lo que empuja el contacto hacia arriba <F id="15_pap_2006_catto_sequential_impulses_gdc" en="pp. 25 y 32" />. Con 0,2, una caja que pesa cien aguanta que la empujen con veinte. Si se empuja con más, resbala.
+
+## Lo que se calculó en el paso anterior sirve para este
+
+<Desarrolla tema="arranque-en-caliente" />
+
+La torre está quieta. Los golpes que la sostienen en el paso 100 son los mismos que en el 99, y el programa los tira y empieza otra vez desde cero. El <Define id="arranque-en-caliente">arranque en caliente</Define> consiste en empezar cada paso aplicando de golpe las sumas del anterior y seguir desde ahí:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/caliente" archivo="caliente.cpp" region="paso" />
+
+Esta es la altura de la torre de diez discos a los diez segundos:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/caliente" paso="torre" />
+
+En frío, con una sola vuelta por paso, el último disco está 59 metros bajo tierra. En caliente, con esa misma vuelta, la torre mide 9,88 metros. Las vueltas que hacen falta se han repartido entre muchos pasos.
+
+Es lo que Catto les hizo a las cajas. Sin guardar los golpes, una torre de tres se caía. Guardándolos, y con las mismas diez vueltas por paso, una de diez se bamboleaba un poco al formarse y a los pocos segundos estaba quieta <F id="15_pap_2005_catto_iterative_dynamics_temporal_coherence_gdc" en="§9.1, figura 6" />.
+
+En la torre, el contacto que hay debajo del disco 3 es siempre el mismo. En un juego, los contactos se vuelven a buscar en cada paso y salen en cualquier orden, y hay que saber cuál de los de ahora es cuál de los de antes. Catto le pone a cada punto una etiqueta con las dos aristas de las que ha salido <F id="15_pap_2006_catto_sequential_impulses_gdc" en="pp. 36 y 37" />. Si un contacto no encuentra su etiqueta en la lista del paso anterior, empieza desde cero. De dónde salen esos puntos lo cuenta <C id="deteccion-de-colisiones">el capítulo siguiente</C>.
+
+### Un peso que desaparece hace saltar lo que había debajo
+
+Lo guardado vale mientras la carga no cambie de golpe. Este programa pone 100 kg encima de cuatro discos de 1 kg, y diez segundos después los quita. Da cuatro vueltas por paso.
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/caliente" paso="quitar" />
+
+Al quitar el peso, los contactos se acuerdan de cuando sostenían cien kilos y empujan con todo eso a unos discos de uno, y como cuatro vueltas no bastan para deshacerlo, el de arriba sale volando más de un metro. Catto avisa de ese salto <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 35" />. La segunda línea es la misma prueba borrando las sumas en el momento de quitar el peso.
+
+## Un cuerpo pesado sobre uno ligero necesita más vueltas
+
+<Desarrolla tema="convergencia-y-masas" />
+
+Con dos discos iguales, cinco vueltas dejan todos los contactos a menos de un 5 % de su valor. Las masas cambian eso.
+
+<Predice
+  id="diez-veces-mas"
+  pregunta="El disco de arriba pesa ahora diez veces más que el de abajo. ¿Cuántas vueltas hacen falta para llegar a lo mismo?"
+  ejemplo="fisica-de-cuerpos-rigidos/vueltas"
+  paso="ejecutar"
+>
+  <Opcion>Las mismas, 5</Opcion>
+  <Opcion>Unas 10</Opcion>
+  <Opcion correcta>Unas 30</Opcion>
+  <Opcion>Unas 500</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/vueltas" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Cuando el contacto de arriba reparte el choque entre los dos discos, el pesado apenas se frena y el ligero sale despedido hacia abajo, donde lo para el suelo sin que el pesado se haya enterado de casi nada. Lo que le queda de velocidad se multiplica en cada vuelta por
+
+$$
+\frac{r}{r + 1}
+$$
+
+donde $r$ es cuántas veces pesa más el de arriba. Con masas iguales es la mitad, como en la secuencia. Con diez son 10/11, y en cada vuelta se arregla menos de una décima parte. Si el pesado es el de abajo, con $r$ igual a 0,5, queda una tercera parte y en tres vueltas está.
+
+<Ecuacion id="ec-vueltas-para-dos-discos" />
+
+Catto lo midió con un programa parecido, trazó la recta que mejor encajaba y le salió que hacen falta tres veces la razón de masas más dos. Le pareció «a surprisingly simple result» <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 30" />. El tres es el logaritmo neperiano de 20, que vale 2,996, porque quedarse con un 5 % es dividir entre 20.
+
+La altura es peor. Cada vez que la torre se dobla, las vueltas se multiplican por cuatro, y para 32 discos hacen falta 1328. En una vuelta, cada disco solo se entera de lo que les pasa a los que tiene al lado, y el peso del de arriba tiene que llegar hasta el suelo de contacto en contacto.
+
+<Lamina id="lam-pila-de-contactos" recorrido="en-frio" />
+
+Hay varias maneras de llevarlo:
+
+- Diseñar el nivel para que no ocurra. En las pruebas de Catto, con los golpes guardados, una caja aguantaba encima otra hasta unas treinta veces más pesada. Con cien veces ya resbalaba, y sin guardarlos se hundía. De ahí saca una regla para quien coloca los objetos, que los pesados pueden sostener a los ligeros y al revés no <F id="15_pap_2005_catto_iterative_dynamics_temporal_coherence_gdc" en="§9.2" />.
+- Resolver juntos los contactos que se estorban. Los dos de la caja sobre el poste son un sistema de dos ecuaciones con cuatro casos, que se prueban todos, y sale exacto a la primera. Box2D lo hace con las parejas de puntos de cada choque <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 45" />.
+- Dar más pasos con menos vueltas en cada uno. Un poco más adelante hay una cuenta que lo compara.
+
+## Sacar un cuerpo del suelo puede lanzarlo por el aire
+
+<Desarrolla tema="corregir-la-deriva" />
+
+Los golpes solo miran velocidades. Si dos discos ya se han metido un centímetro uno en otro y ninguno se mueve, la velocidad con la que se acercan es 0 y el contacto está satisfecho. Ese centímetro se queda ahí para siempre.
+
+La corrección más antigua lleva el nombre de Baumgarte. En lugar de pedir que la velocidad sea 0, se pide una velocidad de salida proporcional a lo que se ha hundido. Se elige para que en cada paso desaparezca una parte $\beta$ del hundimiento, y Catto usa valores entre 0,1 y 0,3 <F id="15_pap_2006_catto_sequential_impulses_gdc" en="p. 23" />:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/enterrado" archivo="enterrado.cpp" region="baumgarte" />
+
+<Predice
+  id="caja-enterrada"
+  pregunta="Por un error en el nivel, una caja aparece metida medio metro en el suelo. Con β = 0,2, ¿qué hace?"
+  ejemplo="fisica-de-cuerpos-rigidos/enterrado"
+  paso="ejecutar"
+>
+  <Opcion>Sale despacio y se queda en la superficie</Opcion>
+  <Opcion correcta>Sale disparada más de un metro hacia arriba</Opcion>
+  <Opcion>Se queda enterrada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/enterrado" paso="ejecutar" />
+
+La primera columna es la que acabas de leer.
+
+  </Respuesta>
+</Predice>
+
+Para subir la quinta parte de medio metro en un sesentavo de segundo hay que ir a 6 metros por segundo. La caja se lleva esa velocidad puesta, porque es la suya de verdad, y cuando llega a la superficie todavía va a más de 5. Son 18 julios por kilo que no ha puesto nadie.
+
+Se evita dando la corrección con una velocidad aparte, que mueve la caja en ese paso y se olvida:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/enterrado" archivo="enterrado.cpp" region="aparte" />
+
+La caja sube igual de deprisa al principio, cada vez más despacio después, y se queda en la superficie. A esa velocidad prestada Catto la llama pseudovelocidad <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 53" />. Tampoco sale gratis, porque la caja está medio metro más alta y nadie ha pagado ese peldaño. Lo que no hay es un salto.
+
+En las dos maneras se deja hundido a propósito un poco, un milímetro o así. Un contacto que se corrige del todo se separa, en el paso siguiente ya no es un contacto, la caja cae, vuelve a tocar, y tiembla. En la torre se encarga de eso `ROCE`, que da por tocado lo que está a menos de un milímetro.
+
+## Un muelle que no explota es un contacto que cede
+
+<Desarrolla tema="restricciones-blandas" />
+
+La rueda de un coche va colgada de un muelle con amortiguador. Escribirlo como una fuerza parece lo más directo:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/suspension" archivo="suspension.cpp" region="muelle" />
+
+Funciona hasta que alguien quiere una suspensión dura. Euler semiimplícito explota si $\omega h$ pasa de 2, y con 60 pasos por segundo eso ocurre en un muelle que oscile 19 veces por segundo. Una restricción normal, por otra parte, es un muelle infinitamente duro y no explota nunca. Hay algo entre las dos cosas.
+
+A una restricción se le pide que la velocidad sea 0. Una <Define id="restriccion-blanda">restricción blanda</Define> pide que sea 0 la suma de tres cosas:
+
+$$
+v + \frac{\beta}{h}\,x + \gamma\,p = 0
+$$
+
+La del medio es la corrección de Baumgarte y tira de la rueda hacia su sitio. La última lleva dentro el propio golpe. Cuanto más fuerte tiene que ser el golpe, más velocidad se le perdona, y la restricción cede. Con $\gamma$ igual a 0 es rígida.
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/suspension" archivo="suspension.cpp" region="blanda" />
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/suspension" paso="ejecutar" />
+
+La rueda empieza apartada un metro, y la salida dice lo más lejos que está después. El muelle a 20 Hz ya se ha ido, y la restricción aguanta uno de 600. Las dos fórmulas de $\gamma$ y $\beta$ están elegidas para que el resultado sea el mismo que el de otro integrador, Euler implícito, que usa las fuerzas del final del paso <F id="15_pap_2011_catto_soft_constraints_gdc" en="pp. 32–34" />. Por eso las dos últimas columnas son iguales. Ese integrador es estable con cualquier dureza, y suele costar mucho porque hay que resolver ecuaciones para saber cómo acabará el paso. Aquí esas ecuaciones las resuelven las mismas vueltas que resuelven los contactos.
+
+Con los muelles muy duros se paga en otra cosa. El de 60 Hz se queda a 5 centímetros después del primer paso y ya no oscila. Tampoco podría, porque con 60 pasos por segundo no se puede enseñar algo que va y viene 60 veces.
+
+Y queda mucho más fácil de ajustar. En lugar de una dureza en newtons por metro se elige cuántas veces por segundo oscila y cuánto tarda en pararse. La masa la pone la masa efectiva, así que los mismos dos números sirven para una bicicleta y para un camión <F id="15_pap_2011_catto_soft_constraints_gdc" en="pp. 43 y 44" />.
+
+## También se pueden mover las posiciones y deducir la velocidad
+
+<Desarrolla tema="dinamica-por-posiciones" />
+
+En 2006, cuatro investigadores de AGEIA se saltaron las velocidades. Tenían que simular telas para juegos, que son mallas de puntos unidos por barras cortas, y propusieron trabajar solo con posiciones <F id="15_pap_2007_muller_heidelberger_position_based_dynamics" en="p. 1" />. En la <Define id="dinamica-basada-en-posiciones">dinámica basada en posiciones</Define>, o PBD, cada punto se mueve primero adonde lo lleven su velocidad y la gravedad, sin mirar nada más. Después se corrige. Si una barra de un metro mide ahora 1,2, sus extremos se acercan 10 centímetros cada uno, o más el que pese menos:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cadena" archivo="cadena.cpp" region="pbd" />
+
+Se repasan todas las barras unas cuantas veces, igual que los contactos. Al acabar, la velocidad de cada punto es lo que se ha movido de verdad, partido por lo que dura el paso:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cadena" archivo="cadena.cpp" region="paso" />
+
+Un muelle duro puede pasarse de largo, porque su fuerza se decide al principio del paso y actúa hasta el final. Aquí la corrección pone los puntos justo donde la barra se cumple, y no hay de qué pasarse. Los autores lo presentan como estable con pasos de cualquier duración <F id="15_pap_2007_muller_heidelberger_position_based_dynamics" en="§3.1" />. Y para quien hace el juego es cómodo. Si la capa del personaje tiene que ir cogida a sus hombros, se ponen esos puntos en los hombros y el resto los sigue.
+
+Lo que se pierde es saber cuánta fuerza hace cada barra. Con ella se va una parte de la física. El rozamiento, por ejemplo, limita la fuerza de lado según la que aprieta, y Catto no ve claro cómo ponerlo en un método que no tiene ninguna de las dos <F id="15_pap_2014_catto_understanding_constraints_gdc" en="p. 56" />.
+
+## Con PBD, la dureza depende de cuántas vueltas des
+
+<Desarrolla tema="rigidez-independiente-del-paso" />
+
+Una bola de 1 kg cuelga de una goma de 100 newtons por metro. La goma tiene que estirarse 9,8 centímetros, y eso no depende del ordenador. PBD hace una barra elástica corrigiendo solo una parte de lo que sobra, por ejemplo la décima. Esto mide la goma al cabo de un minuto:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/cadena" paso="una" />
+
+Con una vuelta se estira dos centímetros y medio, y con veinte no se estira. Si en cada vuelta queda el 90 % de lo que sobraba, después de veinte queda el 12 %, y la goma se ha convertido en un palo. Los autores de PBD lo sabían y dieron una fórmula que corrige el número según las vueltas. Con la duración del paso no lo intentaron, porque los juegos suelen llevarla fija <F id="15_pap_2007_muller_heidelberger_position_based_dynamics" en="§3.3" />. Pero basta con que alguien suba las vueltas para que una puerta deje de temblar, y todas las telas del juego se vuelven de cartón.
+
+XPBD es de 2016 y lo arregla con un número más por barra <F id="15_pap_2016_macklin_muller_chentanez_xpbd_mig" en="§4.1, ecuación 18 y algoritmo 1" />:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cadena" archivo="cadena.cpp" region="xpbd" />
+
+`cede` son los metros que se estira por cada newton, 0,01 en esta goma, y en inglés se llama *compliance*. `barra.suma` es lo que ha corregido la barra en todo el paso, que hace el papel de la fuerza. Cada vuelta mira cuánto sobra y descuenta lo que la goma tiene que estirarse con esa fuerza. Cuando las dos cosas coinciden, la corrección es 0, y dar más vueltas no cambia nada. Es la restricción blanda de antes escrita con posiciones.
+
+### Con el mismo trabajo, conviene dar más pasos
+
+Esta otra cadena son veinte barras rígidas de 10 centímetros, con una bola de 100 gramos en cada unión. Veinte vueltas en 60 pasos por segundo y cinco vueltas en 240 pasos corrigen el mismo número de barras.
+
+<Predice
+  id="mismo-trabajo"
+  pregunta="Con PBD, ¿cuál de las dos cadenas se estira menos?"
+  ejemplo="fisica-de-cuerpos-rigidos/cadena"
+  paso="veinte"
+>
+  <Opcion>La de veinte vueltas por paso</Opcion>
+  <Opcion>Las dos igual</Opcion>
+  <Opcion correcta>La de cinco vueltas y más pasos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/cadena" paso="veinte" />
+
+  </Respuesta>
+</Predice>
+
+Una se estira 2,46 centímetros y la otra 0,64, casi cuatro veces menos. En un paso, la gravedad mueve cada bola $g\,h^2$. Con pasos cuatro veces más cortos hay dieciséis veces menos que corregir, y dar cuatro veces menos vueltas solo quita una parte de esa ventaja.
+
+En la columna de XPBD, las barras ceden un milímetro por newton, y la cadena tiene que estirarse 20,58 centímetros. Llega a ese valor en cuanto las vueltas bastan. Con una sola por paso se va a 72, porque XPBD hace que las vueltas de más no estropeen nada, y las que faltan siguen faltando. El artículo lo reconoce al final <F id="15_pap_2016_macklin_muller_chentanez_xpbd_mig" en="§7" />.
+
+<Instrumento id="ins-pbd-y-xpbd" />
+
+## Las partículas también se pueden atar
+
+<Desarrolla tema="particulas-con-restricciones" />
+
+La caja de <C id="particulas-en-cpu">partículas</C> da pasos fijos de 1/128 de segundo con Euler semiimplícito. Para atarlas en cuerdas de diez no hay que tocar las fuerzas. Después de mover, se dan unas vueltas a las barras:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cuerdas" archivo="cuerdas.cpp" region="estirar" />
+
+En lugar de guardar las posiciones antiguas y restar al final, cada corrección se suma también a la velocidad. Sale lo mismo.
+
+Lo delicado es `donde_`. Como la rejilla ordena las partículas por celdas en cada paso, la que estaba en el sitio 12 del array puede estar ahora en el 40, así que la barra no se fía de los sitios y guarda identificadores. Al ordenar se apunta adónde ha ido cada uno:
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/cuerdas" archivo="cuerdas.cpp" region="ordenar" />
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/cuerdas" paso="ejecutar" />
+
+La última columna es lo que se aparta de los 40 centímetros la barra que peor está. Sin corregir, las partículas se olvidan de que iban atadas. Con cinco vueltas ninguna falla más de un 0,4 %.
+
+Lo que cuesta se ve en las otras dos. Cinco vueltas son 45 000 barras, y las fuerzas ya miraban 373 653 parejas, así que hay un 12 % más de cuentas. Los accesos a memoria son peores que en las fuerzas, porque una barra salta a dos sitios del array, y en la tercera parte de ellas esos dos sitios están en líneas de caché distintas. Y para repartirlas entre hilos hay un estorbo nuevo, porque dos barras que comparten una partícula escriben las dos en ella y no se pueden corregir a la vez. En una cuerda se arregla haciendo primero las barras pares y después las impares.
+
+Lo que no arregla ninguno de estos métodos es que las noticias vayan de contacto en contacto. Con el arranque en caliente y diez vueltas por paso, una torre de 32 discos hace esto:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/caliente" paso="alta" />
+
+En el primer segundo, el contacto del suelo empuja un 39 % de más. En el segundo se queda corto. Tarda unos cinco en saber lo que pesa la torre, y mientras tanto ha perdido 13 centímetros que ya no recupera.
+
+<Ejercicio id="donde-apoyar" titulo="¿Dónde hay que tocar para que deje de caer?" tipo="lapiz">
+
+Una caja de 6 kg y un metro de lado cae recta a 2 metros por segundo, sin girar. Su inercia es $m\,l^2/6$, o sea 1. En el suelo hay un bolardo que la toca en un solo punto de su base, a $x$ metros del centro.
+
+1. ¿Cuánto vale la masa efectiva si el bolardo toca en el centro? ¿Y a medio metro?
+2. ¿Con qué velocidad baja el centro después del golpe, en cada caso?
+3. ¿Hay algún punto en el que la caja pierda la mitad de su velocidad?
+
+<Pista>
+
+La masa efectiva es $1 / (1/m + x^2/I)$. Con estos números, $1 / (1/6 + x^2)$.
+
+</Pista>
+
+<Pista>
+
+El golpe es la masa efectiva por 2, y el centro gana ese golpe partido entre 6. Para la tercera, ¿cuánto tiene que valer la masa efectiva?
+
+</Pista>
+
+<Solucion>
+
+1. En el centro, 6 kg, la masa entera. A medio metro, 1 / (0,167 + 0,25) = 2,4 kg.
+2. En el centro, el golpe es de 12 y le da a la caja 2 metros por segundo hacia arriba. Se para. A medio metro, el golpe es de 4,8, el centro gana 0,8 y sigue bajando a 1,2. La caja gira a 4,8 × 0,5 / 1 = 2,4 radianes por segundo, que en el punto que toca son 1,2 metros por segundo hacia arriba, lo justo para que se quede quieto.
+3. Hace falta una masa efectiva de 3 kg, la mitad de la masa. Sale de 1/6 + x² = 1/3, o sea x = 0,41 metros.
+
+Si te ha salido 0,25 en la tercera, has supuesto que tocando en la esquina la caja no se frenaría nada. Se frena un 40 %, como has visto en la segunda.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hundir-la-torre" titulo="¿Cuánto puede pesar el de arriba?" tipo="instrumento">
+
+Tu motor da diez vueltas por paso, en frío, y das por bueno un contacto que esté a menos de un 5 % de su valor.
+
+1. Con dos discos, ¿cuántas veces puede pesar más el de arriba?
+2. Quieres poner uno que pesa 20 veces más. ¿Cuántas vueltas necesitas? ¿Qué puedes cambiar si no puedes pagarlas?
+3. Mueve la fórmula hasta $r = 0{,}1$. ¿Cuántas vueltas hacen falta? ¿Qué quiere decir eso para un diseñador de niveles?
+
+<Ecuacion id="ec-vueltas-para-dos-discos" />
+
+<Pista>
+
+La regla rápida es 3 r + 2. Pártela al revés, desde las diez vueltas.
+
+</Pista>
+
+<Pista>
+
+La fórmula da un número con decimales, y las vueltas son enteras.
+
+</Pista>
+
+<Solucion>
+
+1. De 10 = 3 r + 2 sale 2,7. El programa del capítulo llega con diez vueltas hasta 2,8, porque la fórmula exacta da 9,8.
+2. 62 vueltas. Si no caben, el arranque en caliente las reparte entre varios pasos. Con diez por paso, los contactos se pasan, se quedan cortos y a los 11 pasos ya no se apartan de su valor más de un 5 %. Son dos décimas de segundo, y se notan si algo pesado cae encima. Otra salida es mentir en las masas y hacer que la caja de arriba pese menos de lo que parece.
+3. Dos. Con el ligero encima, el pesado casi no se entera de lo que le empuja. Lo barato es construir de abajo arriba y de más pesado a más ligero.
+
+Con el arranque en caliente podrías esperar que bastaran siete pasos, que son 70 vueltas. Hacen falta más porque los discos se guardan de un paso a otro la velocidad que no se corrigió.
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/caliente" paso="asentarse" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-vuelta-larga" titulo="La hélice que da un latigazo" tipo="codigo">
+
+En el juego hay una hélice que gira despacio. Se dibuja mezclando los cuaterniones de los dos últimos pasos, y una vez por vuelta, en una sola imagen, da un latigazo. Este programa reproduce esa imagen. La hélice pasa de 170 a 190 grados.
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/mezclar" archivo="mezclar.cpp" region="mezclar" />
+
+El primer giro es $(\cos 85°, \sin 85°)$. El segundo llega como $(-\cos 95°, -\sin 95°)$, y su largo es 1.
+
+1. ¿Qué giro es el segundo? Compara con $(\cos 95°, \sin 95°)$.
+2. ¿Por dónde pasa la mezcla entre los dos números tal como llegan?
+3. Arregla `mezclar` con una línea.
+
+<Pista>
+
+Un giro de 190 grados y uno de 190 más una vuelta entera dejan la hélice igual. ¿Qué le pasa al coseno de la mitad del ángulo cuando sumas 360 grados al ángulo?
+
+</Pista>
+
+<Pista>
+
+Dos flechas que apuntan a lados contrarios tienen un producto escalar negativo.
+
+</Pista>
+
+<Solucion>
+
+1. Es el mismo. Cambiar de signo los cuatro números equivale a sumar una vuelta entera, y la hélice queda igual. Cada orientación tiene dos cuaterniones.
+2. Por el camino largo. A mitad del recorrido está a 0 grados, en el lado contrario de donde tendría que estar:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/mezclar" paso="ejecutar" />
+
+3. Si el producto escalar es negativo, se cambia de signo uno de los dos antes de mezclar.
+
+<Codigo ejemplo="fisica-de-cuerpos-rigidos/mezclar" archivo="mezclar.cpp" region="por-el-corto" />
+
+Quien compara los ángulos en lugar de los signos acaba con un caso especial para cuando se pasa de 360 a 0. Con el producto escalar no hace falta, y vale también cuando el eje no es siempre el mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="colgarse-de-una-cuerda" titulo="Una persona colgada de una cuerda" tipo="diseno">
+
+El personaje pesa 80 kg y se cuelga de una cuerda de 10 metros. Un compañero la ha hecho con cien barras rígidas de 10 centímetros y 100 gramos. Con el presupuesto que hay se pueden corregir 60 000 barras por segundo, y al colgarse la cuerda se estira como una goma.
+
+¿Qué cambiarías? Di qué ganas y qué pierdes, y compruébalo si puedes.
+
+<Pista>
+
+¿Cuántas veces pesa más lo que cuelga que cada trozo de cuerda? ¿Y por cuántas barras tiene que pasar la noticia?
+
+</Pista>
+
+<Pista>
+
+Con 60 000 barras por segundo puedes dar diez vueltas en 60 pasos o una vuelta en 600. También puedes hacer que haya menos barras, o que alguna vaya directa del techo a la persona.
+
+</Pista>
+
+<Solucion>
+
+Es lo peor de los dos mundos, cien contactos en fila y 800 veces más peso en el último que en los demás. Repartir las mismas barras de otra manera cambia mucho:
+
+<Salida ejemplo="fisica-de-cuerpos-rigidos/cuerda" paso="ejecutar" />
+
+Con diez vueltas en 60 pasos, una cuerda de 10 metros se estira otros 29. Con una vuelta en 600 pasos se estira medio metro, por el mismo precio en barras. Lo que se paga aparte es todo lo que se hace una vez por paso. Si buscar los contactos con las paredes también va a 600 por segundo, puede costar más que la cuerda.
+
+Se puede bajar más. Con veinte barras de medio metro la noticia llega cinco veces antes, y a cambio la cuerda se dobla a trozos y se nota. Otra opción es añadir una restricción entre el techo y la persona que solo actúe si la distancia pasa de 10 metros. La cuerda deja de estirarse de golpe, y falla cuando se enrolla en una viga, porque entonces la línea recta ya no es el camino.
+
+Impulsos o posiciones es casi lo de menos aquí. Con los dos métodos la noticia avanza una barra por vuelta. Los impulsos valen la pena si la cuerda tiene que rozar con cosas y tirar de cajas con su fuerza. Si solo cuelga, PBD es menos código.
+
+</Solucion>
+
+</Ejercicio>

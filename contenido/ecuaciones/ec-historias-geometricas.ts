@@ -3,8 +3,9 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-historias-geometricas',
   titulo: 'Cuánto mira hacia atrás cada tabla',
-  tex: 'L(i) = \\alpha^{\\,i-1} \\cdot L(1)',
-  seLee: 'La historia de la tabla i es alfa elevado a i menos uno, por la historia de la primera tabla.',
+  tex: 'L(i) = \\left\\lfloor \\alpha^{\\,i-1} \\cdot L(1) + \\frac{1}{2} \\right\\rfloor',
+  seLee:
+    'La historia de la tabla i es alfa elevado a i menos uno, por la historia de la primera tabla, redondeado al entero más cercano.',
   simbolos: [
     {
       id: 'alfa',
@@ -51,12 +52,13 @@ const ecuacion: Ecuacion = {
     nombre: 'historia de la tabla',
     seLee: 'ele de i',
     unidad: 'resultados',
-    queEs: 'Cuántos de los últimos resultados usa esa tabla. Se redondea, porque no hay medios resultados.',
+    queEs:
+      'Cuántos de los últimos resultados usa esa tabla. Sumar un medio y quitar los decimales es redondear, porque no hay medios resultados.',
   },
   calcular: ({ alfa = 2, i = 4, primera = 2 }) => Math.floor(alfa ** (i - 1) * primera + 0.5),
   ejemplo: {
     valores: { alfa: 2, i: 7, primera: 2 },
-    desarrollo: ['2⁶ · 2', '64 · 2', '128'],
+    desarrollo: ['⌊2⁶ · 2 + 1/2⌋', '⌊128,5⌋', '128'],
   },
   limites:
     'Solo dice cuánta historia mira cada tabla, y no cuántas entradas tiene ni si acertará. Añadir tablas deja de servir pronto. En las pruebas de los autores, con más de ocho no se ganaba nada apreciable.',

@@ -52,7 +52,7 @@ describe('al empezar', () => {
 });
 
 describe('el orden de cada búfer', () => {
-  const NOMBRE = 'en cada búfer las escrituras esperan en el orden de su programa';
+  const NOMBRE = 'cada búfer va en orden';
 
   it('es el del programa', () => {
     expect(rotas(enElBufer(inicio(), PRIMERA, SEGUNDA))).toEqual([]);
@@ -71,12 +71,12 @@ describe('sin búferes', () => {
   it('no puede esperar ninguna escritura', () => {
     const estado = inicio({ modelo: 'sc' });
     expect(rotas(estado)).toEqual([]);
-    expect(rotas(enElBufer(estado, PRIMERA))).toEqual(['sin búferes, ninguna escritura espera']);
+    expect(rotas(enElBufer(estado, PRIMERA))).toEqual(['sin búferes nada espera']);
   });
 });
 
 describe('lo que da una lectura', () => {
-  const NOMBRE = 'una lectura solo da un 0 o algo que alguien ha escrito en esa variable';
+  const NOMBRE = 'solo se lee un 0 o algo que alguien ha escrito';
   const lectura = (cambios: Partial<Lectura>): Lectura => ({
     valor: 1,
     variable: X,
@@ -105,7 +105,7 @@ describe('lo que da una lectura', () => {
 });
 
 describe('las cachés que hay detrás', () => {
-  const NOMBRE = 'lo que dan las cachés es lo último que ha salido de un búfer';
+  const NOMBRE = 'las cachés dan lo último que salió de un búfer';
 
   it('no pueden dar algo que nadie ha sacado de un búfer', () => {
     const estado = inicio();
@@ -120,7 +120,7 @@ describe('las cachés que hay detrás', () => {
     // El valor sigue siendo el bueno; lo que no cuadra es su versión con la que hay en la memoria.
     const vigente = caches.vigente.map((dato) => ({ ...dato, version: dato.version + 1 }));
     expect(rotas({ ...estado, caches: { ...caches, vigente } })).toEqual([
-      'las cachés están siempre de acuerdo, haya lo que haya en los búferes',
+      'las cachés están de acuerdo',
     ]);
   });
 });
@@ -132,7 +132,7 @@ describe('el tablero de finales', () => {
     const deCeros = Array.from({ length: columnas }, () => 0);
     expect(rotas({ ...estado, conseguidos: [deCeros] })).toEqual([]);
     expect(rotas({ ...estado, conseguidos: [deCeros, deCeros.map(() => 7)] })).toEqual([
-      'todos los finales conseguidos tienen su hueco en el tablero',
+      'cada final tiene su hueco',
     ]);
   });
 });

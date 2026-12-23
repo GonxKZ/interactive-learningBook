@@ -1,0 +1,57 @@
+{
+  "id": "streams-y-grafos/solapar",
+  "huella": "a9da526582777b2dc133e75a24d4c394c1c884b948c28f66854c3d22bc4852f9",
+  "huellas": {
+    "manifiesto": "9d98cc504fd93c41325ae842e891ab2f9532ce46e6d1509c8b618c6c546e46cb",
+    "archivos": [
+      {
+        "nombre": "solapar.cu",
+        "huella": "ee54a0ccf76739cf917dbabda16d1a2a358cbfe6a1509b88aef38e976609be5e"
+      },
+      {
+        "nombre": "pocos.cu",
+        "huella": "6bd0f0011745040f2c278b8e7bf0645417e489daa1063c282a888ee9f9395b24"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:29:24.525Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50
+  },
+  "pasos": [
+    {
+      "id": "streams",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 solapar.cu -o solapar && ./solapar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  trozos  streams     kernel corto     kernel largo\n      16        1          42.0 ms          67.9 ms\n      16        2          26.5 ms          39.4 ms\n      16        3          27.1 ms          28.1 ms\n      16        4          27.1 ms          27.9 ms\n      16        8          26.7 ms          27.0 ms\n      16       16          26.7 ms          27.9 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "trozos",
+      "orden": "./solapar trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  trozos  streams     kernel corto     kernel largo\n       1        4          49.2 ms          65.1 ms\n       2        4          33.9 ms          47.3 ms\n       4        4          29.3 ms          34.0 ms\n       8        4          27.8 ms          30.0 ms\n      16        4          26.8 ms          28.1 ms\n      32        4          26.9 ms          27.8 ms\n     256        4          30.7 ms          31.0 ms\n    1024        4          27.5 ms          29.1 ms\n    4096        4          68.6 ms          69.1 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "pocos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pocos.cu -o pocos && ./pocos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la CPU: 256 MiB\nen la GPU: 48 MiB\ntiempo: 26.8 ms\nnumeros mal: 0\n",
+      "errores": ""
+    }
+  ]
+}

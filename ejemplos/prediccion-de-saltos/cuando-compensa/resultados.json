@@ -1,0 +1,52 @@
+{
+  "id": "prediccion-de-saltos/cuando-compensa",
+  "huella": "a9df6470121248f0e43e322ad74ded2d3ab3ef669979ea38cc5fd75fb7cfd7bd",
+  "huellas": {
+    "manifiesto": "438adfd9dedca04da57337c9267d6236887c7c747aa808f9196bb1842cdcef95",
+    "archivos": [
+      {
+        "nombre": "repartos.c",
+        "huella": "d664c725a45e6b5b267911e8e3d4608b995cab2737c8fc215ace99b50b80b78a"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "b3be0c191e5102f168fc284f4d59cadbce8e2b9d299d5413c81115d321760e01"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:46:52.386Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.1
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O1 repartos.c medir.c -o repartos && ./repartos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por reparto\ncumplen   con salto   sin salto\n    0 %         1.8         6.1\n    1 %         2.1         6.1\n    5 %         3.1         6.1\n   10 %         3.9         6.2\n   25 %         7.9         6.1\n   50 %        12.7         6.1\n   75 %         8.2         6.1\n   90 %         6.1         6.2\n   99 %         6.0         6.2\n  100 %         6.1         6.1\n",
+      "errores": ""
+    },
+    {
+      "id": "bucles",
+      "orden": "for f in con_salto sin_salto; do objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f repartos | sed -n \"/^<$f>:/,/ret/p\" | grep -v nop; echo; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<con_salto>:\n\tendbr64\n\tmov    rcx,rdi\n\tlea    r8,[rdi+0x3d0900]\n\tmov    r9d,0x0\n\tmov    r10d,0xf4240\n\tjmp    <con_salto+0x29>\n\tadd    rcx,0x4\n\tcmp    rcx,r8\n\tje     <con_salto+0x40>\n\tmov    edi,DWORD PTR [rcx]\n\tcmp    edi,esi\n\tjae    <con_salto+0x20>\n\tmov    eax,r10d\n\tmov    edx,0x0\n\tdiv    edi\n\tmov    eax,eax\n\tadd    r9,rax\n\tjmp    <con_salto+0x20>\n\tmov    rax,r9\n\tret\n\n<sin_salto>:\n\tendbr64\n\tmov    rcx,rdi\n\tlea    r10,[rdi+0x3d0900]\n\tmov    r8d,0x0\n\tmov    r9d,0xf4240\n\tmov    r11d,0x0\n\tmov    edi,DWORD PTR [rcx]\n\tmov    eax,r9d\n\tmov    edx,0x0\n\tdiv    edi\n\tcmp    edi,esi\n\tcmovae eax,r11d\n\tmov    eax,eax\n\tadd    r8,rax\n\tadd    rcx,0x4\n\tcmp    rcx,r10\n\tjne    <sin_salto+0x3c>\n\tmov    rax,r8\n\tret\n\n",
+      "errores": ""
+    }
+  ]
+}

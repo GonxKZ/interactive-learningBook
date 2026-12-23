@@ -1,0 +1,126 @@
+{
+  "id": "borrado-de-tipos/pimpl",
+  "huella": "9a30ef01482decb56fafa734aba68db208ba0687f5a3894fd32c82b309854ea5",
+  "huellas": {
+    "manifiesto": "bebb9becb4def461c862b0468e4a04db705831b3228f30786233a1acb26c7dc6",
+    "archivos": [
+      {
+        "nombre": "informe.hpp",
+        "huella": "5444d51541c5311a9aa8bead255fd8b3e18a3c4a48b5bd3388c63eab6e235001"
+      },
+      {
+        "nombre": "informe.cpp",
+        "huella": "ee46e803048bdb7cd4a5126d61a1d032ad21d32c639f9ffb6bead7f02dd31d36"
+      },
+      {
+        "nombre": "cliente.cpp",
+        "huella": "de61787fc93378dc06a3cd3331e9558536b8b0df4a6f0fe96c3afab5973daa7b"
+      },
+      {
+        "nombre": "junto.hpp",
+        "huella": "869d33af319d9855ae9a46d53bd4ba8aebe87b659bc6fe448136595ba950df56"
+      },
+      {
+        "nombre": "junto.cpp",
+        "huella": "716be5cc2ca3265be15b3238ae4fc1215d2424dea987588e3b5d8a199836bcea"
+      },
+      {
+        "nombre": "cliente-junto.cpp",
+        "huella": "b823d08e2fb5a422c2c3083afd6f41d16750ac0f9596d539e677ed4ad1c2c7b0"
+      },
+      {
+        "nombre": "sin-destructor.cpp",
+        "huella": "fa53286c8ead7373ad3dec607ca92f186c7a733ac744f39a956f3420e12324e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:49:47.876Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cliente",
+      "orden": "g++ -std=c++23 -Wall -Wextra cliente.cpp informe.cpp -o cliente && ./cliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.5 en 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cambio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cliente.cpp && g++ -std=c++23 -Wall -Wextra -c -DCAMBIO informe.cpp && g++ -std=c++23 -Wall -Wextra cliente.o informe.o -o cliente && ./cliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.5 en 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "junto",
+      "orden": "g++ -std=c++23 -Wall -Wextra cliente-junto.cpp junto.cpp -o cliente-junto && ./cliente-junto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.5 en 56 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "junto-cambio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cliente-junto.cpp && g++ -std=c++23 -Wall -Wextra -c -DCAMBIO junto.cpp && g++ -std=c++23 -Wall -Wextra cliente-junto.o junto.o -o cliente-junto && ./cliente-junto",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "8.5 en 56 bytes\n",
+      "errores": "free(): invalid size\n"
+    },
+    {
+      "id": "cliente-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cliente.cpp informe.cpp -o cliente && ./cliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.5 en 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "cambio-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cliente.cpp && clang++ -std=c++23 -Wall -Wextra -c -DCAMBIO informe.cpp && clang++ -std=c++23 -Wall -Wextra cliente.o informe.o -o cliente && ./cliente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.5 en 8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "junto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cliente-junto.cpp junto.cpp -o cliente-junto && ./cliente-junto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8.5 en 56 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "junto-cambio-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cliente-junto.cpp && clang++ -std=c++23 -Wall -Wextra -c -DCAMBIO junto.cpp && clang++ -std=c++23 -Wall -Wextra cliente-junto.o junto.o -o cliente-junto && ./cliente-junto",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::bad_alloc'\n  what():  std::bad_alloc\n"
+    },
+    {
+      "id": "sin-destructor",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-destructor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from /usr/include/c++/15/memory:80,\n                 from sin-destructor.cpp:1:\n/usr/include/c++/15/bits/unique_ptr.h: In instantiation of ‘constexpr void std::default_delete<_Tp>::operator()(_Tp*) const [with _Tp = Informe::Dentro]’:\n/usr/include/c++/15/bits/unique_ptr.h:398:17:   required from ‘constexpr std::unique_ptr<_Tp, _Dp>::~unique_ptr() [with _Tp = Informe::Dentro; _Dp = std::default_delete<Informe::Dentro>]’\n  398 |           get_deleter()(std::move(__ptr));\n      |           ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nsin-destructor.cpp:3:7:   required from here\n    3 | class Informe {\n      |       ^~~~~~~\n/usr/include/c++/15/bits/unique_ptr.h:90:23: error: invalid application of ‘sizeof’ to incomplete type ‘Informe::Dentro’\n   90 |         static_assert(sizeof(_Tp)>0,\n      |                       ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "sin-destructor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-destructor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from sin-destructor.cpp:1:\nIn file included from /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/memory:80:\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/unique_ptr.h:90:16: error: invalid application of 'sizeof' to an incomplete type 'Informe::Dentro'\n   90 |         static_assert(sizeof(_Tp)>0,\n      |                       ^~~~~~~~~~~\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/unique_ptr.h:398:4: note: in instantiation of member function 'std::default_delete<Informe::Dentro>::operator()' requested here\n  398 |           get_deleter()(std::move(__ptr));\n      |           ^\nsin-destructor.cpp:3:7: note: in instantiation of member function 'std::unique_ptr<Informe::Dentro>::~unique_ptr' requested here\n    3 | class Informe {\n      |       ^\nsin-destructor.cpp:12:23: note: in implicit destructor for 'Informe' first required here\n   12 | void usar() { Informe uno; }\n      |                       ^\nsin-destructor.cpp:8:12: note: forward declaration of 'Informe::Dentro'\n    8 |     struct Dentro;\n      |            ^\n1 error generated.\n"
+    }
+  ]
+}

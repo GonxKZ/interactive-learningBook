@@ -1,0 +1,45 @@
+{
+  "id": "error-numerico/extendida",
+  "huella": "42d39660855d9d79d72121492d63b5e312a24b3622eaaf9baf894e9fc545042e",
+  "huellas": {
+    "manifiesto": "0c341af18df49a763002509c255a6ed50fa334c66fa63471f5d43968d980decb",
+    "archivos": [
+      {
+        "nombre": "extendida.c",
+        "huella": "bb31da3633bd777d0981d699fd14fe72e9e2cab54037b25209829edb48cfadf5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T10:44:11.215Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sse",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 extendida.c -o extendida -lm && ./extendida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(100000000 + 1) - 100000000 = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "x87",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -mfpmath=387 extendida.c -o extendida -lm && ./extendida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(100000000 + 1) - 100000000 = 1\n",
+      "errores": ""
+    },
+    {
+      "id": "x87-con-24-cifras",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -mfpmath=387 -mpc32 extendida.c -o extendida -lm && ./extendida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(100000000 + 1) - 100000000 = 0\n",
+      "errores": ""
+    }
+  ]
+}

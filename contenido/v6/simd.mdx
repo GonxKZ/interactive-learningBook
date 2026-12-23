@@ -296,7 +296,7 @@ Hay una sola instrucción para todos los carriles, y no puede saltar en unos y s
 
 `vpcmpnled` deja en `k1` un bit por carril, y `vpaddd` solo suma donde hay un 1.
 
-Para saber qué se gana hay que tener con qué comparar, un bucle que salte de verdad cuando el número no es positivo. GCC evita ese salto por su cuenta con una instrucción que elige entre dos valores, y hemos tenido que pedirle que lo deje.
+Para saber qué se gana hay que tener con qué comparar, un bucle que salte de verdad cuando el número no es positivo. GCC evita ese salto sin que nadie se lo pida, con una instrucción que elige entre dos valores, y para esta medida le hemos dicho que lo deje.
 
 <Predice id="sin-adivinar" pregunta="Hay 65 536 números al azar, la mitad positivos. Con un salto en cada vuelta, cada uno cuesta unos 7 ciclos. ¿Y con dieciséis carriles?">
   <Opcion>Unos 3 ciclos</Opcion>

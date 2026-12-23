@@ -17,9 +17,13 @@
     margin: 0;
   }
 
-  /* Con JavaScript la página le da un alto fijo, y el dibujo se mide también por él. */
+  /*
+   * Con JavaScript la página le da un alto fijo, y el dibujo se mide también por él. Lo que cambie dentro no mueve nada de
+   * fuera: sin decirlo, tocar una pieza obliga al navegador a colocar otra vez el capítulo entero.
+   */
   :root[data-js] .levantable {
     container-type: size;
+    contain: layout style;
   }
 
   /*
@@ -153,6 +157,8 @@
    * la altura a la que haya llegado.
    */
   .levantable .vista {
+    /* Dicho antes de que se mueva: si no, al despegar se vuelve a colocar todo lo de dentro. */
+    will-change: transform;
     transition: transform var(--al-despegar);
   }
 
@@ -208,12 +214,22 @@
 
   /* Con el dibujo en el aire manda el lienzo. La estampa sigue ahí para quien imprima. */
   @media not print {
-    .levantable[data-levantada] :is(.estampa, .plancha .lineas, .plancha .nombre) {
+    .levantable[data-levantada] :is(.plancha .lineas, .plancha .nombre) {
       visibility: hidden;
     }
 
-    .levantable[data-levantada] :is(.plancha .lineas, .plancha .nombre) {
+    .levantable[data-levantada] :is(.estampa, .plancha .lineas, .plancha .nombre) {
       opacity: 0;
+    }
+
+    /*
+     * La estampa tiene miles de trazos y `visibility` se hereda: habría que recorrerlos uno a uno. Transparente basta, y
+     * para que no se pueda tocar lleva esto delante.
+     */
+    .levantable[data-levantada] .vista::after {
+      content: '';
+      position: absolute;
+      inset: 0;
     }
   }
 
@@ -223,7 +239,7 @@
   }
 
   .levantable[data-levantada] .estampa {
-    transition: visibility 0s 150ms;
+    transition: opacity 0s 150ms;
   }
 
   .levantable :is(.plancha .lineas, .plancha .nombre) {
@@ -362,9 +378,10 @@
     color: var(--acento);
   }
 
+  /* El trazo engorda sin que la letra ocupe más: así el pie no se vuelve a repartir en renglones con cada toque. */
   .levantable figcaption a[aria-current] {
     color: var(--acento);
-    font-weight: var(--peso-fuerte);
+    -webkit-text-stroke: 0.03em currentcolor;
   }
 
   /* — El relato de cada pieza ——————————————————————————————————— */
@@ -484,10 +501,10 @@
   .relato [data-paso]:is(:hover, :focus-visible)::before,
   .relato [data-paso][aria-current]::before {
     color: var(--acento);
-    font-weight: var(--peso-fuerte);
+    -webkit-text-stroke: 0.03em currentcolor;
   }
 
-  .relato.caso:has([aria-current]) [data-paso]:not([aria-current]) {
+  .relato.caso[data-en-paso] [data-paso]:not([aria-current]) {
     color: var(--tinta-secundaria);
   }
 
@@ -538,13 +555,12 @@
     }
 
     @container lamina (inline-size < 720px) or ((inline-size >= 20rem) and (block-size < 17rem)) or ((inline-size >= 32rem) and (block-size < 24rem)) {
-      /* Del hilo se ven la pieza en la que se está, la de antes y la de después. */
-      :root[data-js] .hilo-de-paradas li:not(:has([aria-current]), :has(+ li [aria-current])) {
+      /*
+       * Del hilo se ven la pieza en la que se está, la de antes y la de después. Cuál es cada una lo escribe quien enseña
+       * el relato: con `:has()`, cada toque hace mirar los estilos del capítulo entero.
+       */
+      :root[data-js] .hilo-de-paradas li:not([data-lugar]) {
         display: none;
-      }
-
-      :root[data-js] .hilo-de-paradas li:has([aria-current]) + li {
-        display: inline;
       }
 
       /* Los casos se ofrecen en el papel. Con una pieza delante, el sitio es para leerla. */
@@ -588,12 +604,14 @@
     z-index: 20;
     /* La letra del nombre se mide por ella. */
     container: levantada / size;
+    contain: layout style;
     pointer-events: none;
   }
 
   .capa-de-lamina .marco {
     position: absolute;
     inset: 0;
+    will-change: transform;
   }
 
   /*
@@ -688,7 +706,7 @@
       font-size: 1.3em;
     }
 
-    :root[data-js] .levantable[data-contando] :is(p:has(> .entera), .hilo-de-paradas li:has([aria-current])) {
+    :root[data-js] .levantable[data-contando] :is(p:has(> .entera), .hilo-de-paradas li[data-lugar='aqui']) {
       display: none;
     }
   }
@@ -715,7 +733,7 @@
       font-size: min(0.86 * var(--letra-de-relato), 7.5cqi);
     }
 
-    :root[data-js] .levantable[data-contando] :is(p:has(> .entera), .hilo-de-paradas li:has([aria-current])) {
+    :root[data-js] .levantable[data-contando] :is(p:has(> .entera), .hilo-de-paradas li[data-lugar='aqui']) {
       display: none;
     }
   }
@@ -745,6 +763,7 @@
 
     :root[data-js] .levantable {
       container-type: inline-size;
+      contain: none;
     }
 
     :root[data-js] .levantable .composicion {

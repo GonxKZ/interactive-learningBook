@@ -219,7 +219,7 @@ Quedan los dos que se organizan por el camino que siguen los datos. Uno es la *t
 
 <Salida ejemplo="patrones-paralelos/tuberia" paso="uno" />
 
-Tres hilos, y no se llega ni a la mitad de tiempo. Una tubería va al paso de su etapa más lenta. Quien guarda está casi siempre esperando, y quien lee ha terminado en el momento 12, cuando la segunda foto está a medias. Las otras cuatro están en la memoria sin que nadie las mire, y si la noche fuera de diez mil no cabrían. Por eso entre etapa y etapa se pone una <T id="cola-acotada" adelanto="cola con un número fijo de sitios, en la que quien quiere meter algo espera si está llena">cola con pocos sitios</T>, que hace esperar a quien va demasiado deprisa.
+Trabajan tres hilos y se tarda 39 en lugar de 54, cuando la tercera parte serían 18. Una tubería va al paso de su etapa más lenta. Quien guarda está casi siempre esperando, y quien lee ha terminado en el momento 12, cuando la segunda foto está a medias. Las otras cuatro están en la memoria sin que nadie las mire, y si la noche fuera de diez mil no cabrían. Por eso entre etapa y etapa se pone una <T id="cola-acotada" adelanto="cola con un número fijo de sitios, en la que quien quiere meter algo espera si está llena">cola con pocos sitios</T>, que hace esperar a quien va demasiado deprisa.
 
 El arreglo es poner más gente donde se atasca:
 
@@ -245,7 +245,7 @@ Los ocho ejecutan la misma función, cada uno con su `yo`. Esa manera de escribi
 
 <Codigo ejemplo="patrones-paralelos/estrellas" archivo="a-la-vez.hpp" region="buscar" />
 
-Las variables de fuera del equipo son de todos, y las de dentro, de cada uno. Entre `suavizar` y `sumar` no hay barrera, porque cada hilo suma filas que ha suavizado él. Las cinco <T id="barrera-de-hilos">barreras</T> están donde uno necesita algo que ha escrito otro, y si se quita cualquiera habrá una <T id="carrera-de-datos">carrera</T>. `fila` y `donde` los escriben todos sin cerrojo, porque cada uno escribe en su casilla.
+Las variables de fuera del equipo son de todos, y las de dentro, de cada uno. Entre `suavizar` y `sumar` no hay barrera, porque cada hilo suma filas que ha suavizado él. Las cinco <T id="barrera-de-hilos">barreras</T> están donde uno necesita algo que ha escrito otro, y si se quita cualquiera habrá una <T id="carrera-de-datos">carrera</T>. La segunda vale por dos, porque espera a que esté `fila`, que hace falta para el umbral, y también a que esté `suave`, de la que cada hilo lee dos filas ajenas al buscar los máximos. `fila` y `donde` los escriben todos sin cerrojo, porque cada uno escribe en su casilla.
 
 <Salida ejemplo="patrones-paralelos/estrellas" paso="comprobar" />
 
@@ -514,8 +514,8 @@ Mueve las cuentas y las líneas, y fíjate en qué pasa al doblar unas o partir 
 
 <Solucion>
 
-1. Unos 26. Traer las líneas son 40 · 64 / 34, unos 75 ns, y de ahí no se baja.
-2. Bastan 13, y al final se tarda lo mismo, 75 ns. Con muchos hilos, hacer menos cuentas no sirve de nada.
+1. Entre 26 y 27, así que el que hace 27 ya no ayuda. Traer las líneas son 40 · 64 / 34, unos 75 ns, y de ahí no se baja.
+2. Entre 13 y 14, y al final se tarda lo mismo, 75 ns. Con muchos hilos, hacer menos cuentas no sirve de nada.
 3. El suelo baja a 38 ns, y hacen falta 53 hilos para llegar a él. Para una máquina con muchos núcleos este cambio vale más que el anterior, aunque con un solo hilo no se note.
 4. Mil sumas en cadena a un nanosegundo son 1000 ns, y con dos hilos ya manda la cadena. Con dieciséis tarda lo mismo que con dos. La suma es una reducción. Que cada hilo lleve la suya, y si se quiere el mismo resultado con cualquier número de hilos, que los trozos sean fijos.
 

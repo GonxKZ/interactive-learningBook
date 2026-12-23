@@ -93,7 +93,8 @@ export function narrar(suceso: Suceso): Narracion {
     case 'conoce-la-tabla':
       return {
         texto: `El procesador recuerda en qué página «física» está la ${enOrden(suceso.fila)} tabla del invitado y empieza por ella. Se ahorran ${lecturas(suceso.cuantas)}.`,
-        piezas: ['cuenta/esta'],
+        // Las filas de antes ya no hacen falta.
+        piezas: [...Array.from({ length: suceso.fila }, (_, fila) => idDeFila(fila)), 'cuenta/esta'],
       };
     case 'llega': {
       const { marco, peor } = suceso;

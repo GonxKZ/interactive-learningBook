@@ -286,24 +286,20 @@ async function principal(): Promise<void> {
     }
     const primera = (orden: string, argumentos: readonly string[]): string =>
       execFileSync(orden, argumentos, { encoding: 'utf8' }).split('\n')[0] ?? '';
-    writeFileSync(
-      join(CARPETA, 'resultados.json'),
-      `${JSON.stringify(
-        {
-          herramienta: primera('valgrind', ['--version']),
-          compilador: primera('g++', ['--version']),
-          biblioteca: primera('ldd', ['--version']),
-          accesos,
-          variantes: variantes.map(({ conBrasa, bytesFrios, casos }) => ({
-            conBrasa,
-            bytesFrios,
-            casos: casos.map(escribirResultado),
-          })),
-        },
-        null,
-        1,
-      )}\n`,
-    );
+    const resultados = {
+      herramienta: primera('valgrind', ['--version']),
+      compilador: primera('g++', ['--version']),
+      biblioteca: primera('ldd', ['--version']),
+      accesos,
+      variantes: variantes.map(({ conBrasa, bytesFrios, casos }) => ({
+        conBrasa,
+        bytesFrios,
+        casos: casos.map(escribirResultado),
+      })),
+    };
+    const destino = join(CARPETA, 'resultados.json');
+    writeFileSync(destino, `${JSON.stringify(resultados)}\n`);
+    execFileSync('pnpm', ['exec', 'prettier', '--write', destino], { stdio: 'inherit' });
   } finally {
     rmSync(carpeta, { recursive: true, force: true });
   }

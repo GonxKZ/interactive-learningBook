@@ -77,13 +77,21 @@ test('no trae nada del índice hasta que se abre, y las obras, solo al buscar en
   expect(pedidas).toEqual(['1', '2', '3']);
 });
 
-test('lo que cada página lleva del índice no llega a 1 KB, y no trae nada más', async () => {
+test('lo que llevan todas las páginas no llega a 8 KB, y el índice no viene con ellas', async () => {
   const archivos = await readdir(new URL('_astro/', SITIO));
-  const guiones = archivos.filter((archivo) => /^page\..+\.js$/u.test(archivo));
-  expect(guiones).toHaveLength(1);
-  const guion = await readFile(new URL(`_astro/${guiones[0] ?? ''}`, SITIO));
-  expect(gzipSync(guion).length).toBeLessThan(1024);
-  expect(guion.toString()).not.toMatch(/\bfrom\s*["'`]/u);
+  const comunes = archivos.filter((archivo) => /^page\..+\.js$/u.test(archivo));
+  expect(comunes).toHaveLength(1);
+  // El guion que abre el índice, el que guarda lo que hace el lector y lo que importan los dos al cargar.
+  const guiones = new Set(comunes);
+  let peso = 0;
+  for (const archivo of guiones) {
+    const guion = await readFile(new URL(`_astro/${archivo}`, SITIO));
+    peso += gzipSync(guion).length;
+    for (const [, otro = ''] of guion.toString().matchAll(/\b(?:from|import)\s*["'`]\.\/([^"'`]+)["'`]/gu))
+      guiones.add(otro);
+  }
+  expect([...guiones].filter((archivo) => archivo.startsWith('buscador.'))).toEqual([]);
+  expect(peso).toBeLessThan(8 * 1024);
 });
 
 test('se escribe una palabra, se elige con las flechas y se llega a su página', async ({ page }) => {
@@ -132,6 +140,31 @@ test('el capítulo siguiente sale en el índice aunque solo lo sepa el libro abi
   await page.keyboard.press('Control+k');
   await page.getByRole('option', { name: 'Ir al capítulo siguiente' }).click();
   await expect(page).toHaveURL(/\/glosario\/tlb\/$/u);
+});
+
+test('en un teléfono se abre desde el índice general, y sin JavaScript lleva a su página', async ({
+  browser,
+}) => {
+  for (const javaScriptEnabled of [true, false]) {
+    const contexto = await browser.newContext({
+      javaScriptEnabled,
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const telefono = await contexto.newPage();
+    await telefono.goto(`${servidor.origen}/volumenes/`);
+    const enlace = telefono.getByRole('link', { name: 'índice alfabético' });
+    await expect(enlace).toBeInViewport();
+    // El punto va pegado: el formateador parte la línea y podría dejar un espacio dentro del enlace.
+    expect(await enlace.evaluate((uno) => uno.parentElement?.textContent)).toMatch(
+      /índice alfabético\.\s*$/u,
+    );
+    await enlace.tap();
+    if (javaScriptEnabled) await expect(palabra(telefono)).toBeFocused();
+    else await expect(telefono).toHaveURL(/\/buscar\/$/u);
+    await contexto.close();
+  }
 });
 
 test('lo que se teclea antes de que llegue la paleta no se pierde', async ({ page }) => {

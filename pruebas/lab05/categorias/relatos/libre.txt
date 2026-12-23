@@ -1,0 +1,58 @@
+Tu expresión
+Escribe una expresión con estos nombres, o cambia también los nombres. La mesa la clasifica trozo a trozo y prueba a ligarle las cuatro referencias.
+
+── La historia
+1. [Clasificar `crear`] `crear`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Es un lvalue de tipo `S ()`. Es el nombre de una función: dice de cuál se habla.
+     · nodo-58 expresion casilla-lvalue
+2. [Clasificar `crear()`] `crear()`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `S`. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno.
+     · nodo-59 expresion casilla-prvalue
+3. [Clasificar `crear().der`] `crear().der`. ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un prvalue de tipo `int &&() &&`. Un método con su objeto. Solo sirve para llamarlo.
+     · nodo-60 expresion casilla-prvalue
+4. [Clasificar `crear().der()`] `crear().der()`. ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Es un xvalue de tipo `int`. La función devuelve `int &&`: habla de un objeto que ya existe y da permiso para vaciarlo.
+     · nodo-61 expresion casilla-xvalue decltype referencia-1 referencia-2 referencia-3 referencia-4
+5. [Ligar `int &`] `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue.
+     · referencia-1
+6. [Ligar `const int &`] `const int &` se liga. Un `const &` se liga a todo. Por ella se puede leer, y no vaciar.
+     · referencia-2
+7. [Ligar `int &&`] `int &&` se liga. Se liga al objeto que ya hay.
+     · referencia-3
+8. [Ligar `const int &&`] `const int &&` se liga. Se liga al objeto que ya hay. Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`.
+     · referencia-4 llamada
+
+expresion · La expresión = 4 de 4 trozos clasificados
+  `crear().der()` se clasifica de dentro hacia fuera, porque lo que es cada trozo depende de lo que sean los que contiene.
+  nodo-61 · `crear().der()` = xvalue de tipo `int`
+    La función devuelve `int &&`: habla de un objeto que ya existe y da permiso para vaciarlo. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `int &&`.
+    nodo-60 · `crear().der` = prvalue de tipo `int &&() &&`
+      Un método con su objeto. Solo sirve para llamarlo. Lo dice `[expr.ref]` ¶6. Con `decltype((…))` sale `int &&() &&`.
+      nodo-59 · `crear()` = prvalue de tipo `S`
+        La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. Lo dice `[expr.call]` ¶13. Con `decltype((…))` sale `S`.
+        nodo-58 · `crear` = lvalue de tipo `S ()`
+          Es el nombre de una función: dice de cuál se habla. Lo dice `[expr.prim.id.unqual]` ¶3. Con `decltype((…))` sale `S (&)()`.
+casilla-lvalue · La casilla de los lvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? no. Lleva a un objeto que alguien puede volver a usar, y por eso nadie lo vacía sin permiso.
+  → clasifica nodo-58: Sus dos respuestas son las de esta casilla.
+casilla-xvalue · La casilla de los xvalue = 1 expresión
+  ¿Tiene identidad? sí. ¿Permite que lo vacíen? sí. Lleva a un objeto que ya existe, con permiso para quedarse con lo que tiene dentro.
+  → clasifica nodo-61: Sus dos respuestas son las de esta casilla.
+casilla-prvalue · La casilla de los prvalue = 2 expresiones
+  ¿Tiene identidad? no. ¿Permite que lo vacíen? sí. Es un valor, o la manera de hacerlo. Hasta que hace falta un sitio donde ponerlo no hay objeto.
+  → clasifica nodo-59: Sus dos respuestas son las de esta casilla.
+  → clasifica nodo-60: Sus dos respuestas son las de esta casilla.
+decltype · `decltype((crear().der()))` = `int &&`
+  Con dos paréntesis, `decltype` dice el tipo de la expresión y añade `&&` porque es un xvalue. Lo dice `[dcl.type.decltype]` ¶1.
+  → describe nodo-61: Su categoría se lee en el final de este tipo.
+referencia-1 · La referencia `int &` = No se liga
+  `int &` no se liga. Sin `const`, un `&` pide algo con identidad que no se pueda vaciar: un lvalue. Lo dice `[dcl.init.ref]` ¶5.
+referencia-2 · La referencia `const int &` = Se liga
+  `const int &` se liga. Un `const &` se liga a todo. Por ella se puede leer, y no vaciar. Lo dice `[dcl.init.ref]` ¶5.
+referencia-3 · La referencia `int &&` = Se liga
+  `int &&` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+referencia-4 · La referencia `const int &&` = Se liga
+  `const int &&` se liga. Se liga al objeto que ya hay. Lo dice `[dcl.init.ref]` ¶5.
+llamada · La llamada a una función con tres versiones = `f(int &&)`
+  Entre `f(int &)`, `f(const int &)` y `f(int &&)`, la llamada elegiría `f(int &&)`. De las que se ligan, un rvalue prefiere `&&`, y entre dos `&` gana la que no añade `const`. Lo dice `[over.ics.rank]` ¶3.
+  → necesita referencia-3: El parámetro de la versión elegida es esta referencia.
+
+── La pregunta
+Sin pregunta.

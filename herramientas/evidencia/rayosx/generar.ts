@@ -41,7 +41,8 @@ export async function generarRayosX(
   }
   const defectos = defectosDeRadiografia(lectura.carpeta);
   if (!forzar && defectos.length === 0) return { clase: 'al-dia' };
-  const anterior = guardadas.estado === 'leido' && guardadas.valor.huella === huella.valor ? guardadas.valor : null;
+  const anterior =
+    guardadas.estado === 'leido' && guardadas.valor.huella === huella.valor ? guardadas.valor : null;
   // Si las capas son de este código, lo que falla es una nota, y eso no se arregla compilando otra vez.
   if (!forzar && anterior?.id === id) return { clase: 'fallo', errores: defectos };
 

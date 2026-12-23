@@ -80,6 +80,51 @@ describe('x86-64 por dentro', () => {
     );
   });
 
+  it('pone `al` como código, porque también es una palabra', () => {
+    expect(leer('x86-64', '00 00')).toMatchObject({
+      texto: 'addb %al, (%rax)',
+      hace: 'Suma `al` al byte que hay en la dirección rax.',
+    });
+    expect(leer('x86-64', '66 98')).toMatchObject({ hace: 'Extiende el signo de `al` hasta llenar ax.' });
+  });
+
+  it('un salto indirecto va a la dirección que hay escrita, y no al sitio en el que está escrita', () => {
+    const casos = [
+      ['ff 24 fd 25 10 40 00', 'Salta a donde dicen los 8 bytes que hay en la dirección 0x401025 + 8·rdi.'],
+      ['ff e0', 'Salta a la dirección que hay en rax.'],
+      ['eb 02', 'Salta a la dirección 0x4.'],
+      [
+        'ff 17',
+        'Guarda en la pila la dirección de la instrucción siguiente y salta a donde dicen los 8 bytes que hay en la dirección rdi.',
+      ],
+      [
+        'ff d0',
+        'Guarda en la pila la dirección de la instrucción siguiente y salta a la dirección que hay en rax.',
+      ],
+      ['e8 00 00 00 00', 'Guarda en la pila la dirección de la instrucción siguiente y salta a 0x5.'],
+    ] as const;
+    expect(casos.map(([bytes]) => leer('x86-64', bytes).hace)).toEqual(casos.map(([, frase]) => frase));
+  });
+
+  it('sin registro base, un número grande es una dirección, y uno pequeño, un número', () => {
+    const donde = (bytes: string) => /dirección (.*)\.$/u.exec(leer('x86-64', bytes).hace)?.[1];
+    expect(donde('48 8b 04 cd 00 10 00 00')).toBe('0x1000 + 8·rcx');
+    expect(donde('48 8b 04 cd ff 0f 00 00')).toBe('8·rcx + 4095');
+    expect(donde('48 8b 04 cd f8 ff ff ff')).toBe('8·rcx − 8');
+    expect(donde('48 8b 04 25 00 10 40 00')).toBe('0x401000');
+    expect(donde('48 8b 04 25 f8 ff ff ff')).toBe('0xfffffffffffffff8');
+    expect(donde('48 8b 81 00 10 00 00')).toBe('rcx + 4096');
+    expect(donde('64 48 8b 04 25 28 00 00 00')).toBe('fs + 40');
+    expect(donde('64 48 8b 04 25 f8 ff ff ff')).toBe('fs − 8');
+    expect(donde('64 48 8b 41 08')).toBe('fs + rcx + 8');
+  });
+
+  it('no escribe un desplazamiento de cero delante de los paréntesis, como LLVM', () => {
+    expect(leer('x86-64', '48 8d 14 c5 00 00 00 00').texto).toBe('leaq (,%rax,8), %rdx');
+    expect(leer('x86-64', '48 8b 04 65 00 00 00 00').texto).toBe('movq (,%riz,2), %rax');
+    expect(leer('x86-64', '48 8b 04 25 00 00 00 00').texto).toBe('movq 0, %rax');
+  });
+
   it('no repite dos veces la misma dirección', () => {
     expect(leer('x86-64', '21 08').hace).toBe(
       'Hace la Y lógica de los 4 bytes que hay en la dirección rax y ecx, y guarda el resultado ahí mismo.',

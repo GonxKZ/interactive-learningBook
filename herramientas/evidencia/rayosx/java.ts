@@ -110,6 +110,7 @@ const deCondicion = ({ clases }: Rango): boolean => clases.includes(DE_CONDICION
 const delSalto = ({ clases }: Rango): boolean => clases.some((clase) => clase.startsWith('branch-'));
 
 const SENTENCIA = /^(?:VARIABLE|EXPRESSION_STATEMENT|RETURN|THROW)$/u;
+const NOMBRE = /^(?:IDENTIFIER|MEMBER_SELECT|ARRAY_ACCESS)$/u;
 
 /**
  * Los rangos de un método, del que tiene más instrucciones al que menos. Los de un bloque entero no dicen nada, y hay
@@ -136,6 +137,9 @@ function situarRangos(rangos: readonly Rango[], { nodos, posicion }: Archivo): r
     // Lo que da un «case … -> valor;» no es una sentencia, aunque lleve el punto y coma.
     nodos.find(({ papel, desde, hasta }) => papel === 'cuerpo' && desde === empieza && hasta === acaba - 1) ??
     null;
+  /** De «e -> cuenta += e», javac dice que todo sale de «cuenta»: es de la asignación entera. */
+  const conLoQueSeAsigna = (nodo: NodoDeJava | null): NodoDeJava | null =>
+    nodos.find(({ clase, hijos: [donde] }) => clase.endsWith('ASSIGNMENT') && donde === nodo && nodo !== null) ?? nodo;
   const situados = rangos.flatMap((rango): readonly RangoSituado[] => {
     if (rango.clases.includes('block')) return [];
     // La condición y el salto que depende de ella van en dos rangos seguidos con el mismo código.
@@ -145,7 +149,7 @@ function situarRangos(rangos: readonly Rango[], { nodos, posicion }: Archivo): r
     );
     const [linea, columna, lineaFinal, columnaFinal] = rango.codigo;
     const [empieza, acaba] = [posicion(linea, columna), posicion(lineaFinal, columnaFinal)];
-    const nodo = empieza === null || acaba === null ? null : buscar(empieza, acaba);
+    const nodo = empieza === null || acaba === null ? null : conLoQueSeAsigna(buscar(empieza, acaba));
     // Una condición es siempre de la sentencia en la que está: si su rango está mal, vale el de la sentencia.
     if (nodo === null && (deCondicion(rango) || delSalto(rango))) return [];
     // El salto que cierra un «case … -> { … }» es del «switch».
@@ -159,7 +163,9 @@ function situarRangos(rangos: readonly Rango[], { nodos, posicion }: Archivo): r
     ];
   });
   const largo = ({ instrucciones: { desde, hasta } }: RangoSituado): number => hasta - desde;
-  return situados.toSorted((uno, otro) => largo(otro) - largo(uno));
+  // Si dos tienen las mismas instrucciones, después la que esté dentro de la otra.
+  const escrito = ({ nodo }: RangoSituado): number => (nodo === null ? Infinity : nodo.hasta - nodo.desde);
+  return situados.toSorted((uno, otro) => largo(otro) - largo(uno) || Math.sign(escrito(otro) - escrito(uno)) || 0);
 }
 
 /** De qué código sale cada instrucción de un método compilado con información. */
@@ -193,6 +199,8 @@ export function origenesDelMetodo(
           ? (cotejar(nodo, suCodigo, variables, { modo: 'condicion' }) ??
             cotejar(nodo, suCodigo, variables, { modo: 'valor' }))
           : cotejar(nodo, suCodigo, variables, { modo: 'sentencia' });
+    // De un nombre no salen más instrucciones que las de leerlo: si no cuadran, el rango está mal.
+    if (reparto === null && bucle === undefined && NOMBRE.test(nodo.clase)) for (const lugar of libres) origenes[lugar] = null;
     for (const [indice, suyo] of (reparto ?? []).entries()) {
       const lugar = lugares[indice];
       if (lugar === undefined) continue;
@@ -222,36 +230,54 @@ const sinGenericos = (texto: string): string => {
   return menos === texto ? texto : sinGenericos(menos);
 };
 
+interface ClaseDeJava {
+  readonly nombre: string;
+  readonly cuerpo: NodoDeJava | null;
+  /** Lo que la declara: su cuerpo o, si no tiene nombre, el «new» que la crea. */
+  readonly nodo: NodoDeJava | null;
+}
+
 /** De qué declaración es cada línea de «javap» que no es una instrucción. */
 function declaraciones(
   { nodos, codigo, posicion }: Archivo,
 ): {
-  readonly clase: (linea: string) => { readonly nombre: string; readonly nodo: NodoDeJava | null } | null;
-  readonly campo: (clase: string, linea: string) => NodoDeJava | null;
-  readonly metodo: (clase: string, metodo: MetodoDeJava) => NodoDeJava | null;
+  readonly clase: (linea: string, metodos: readonly MetodoDeJava[]) => ClaseDeJava | null;
+  readonly campo: (clase: ClaseDeJava, linea: string) => NodoDeJava | null;
+  readonly metodo: (clase: ClaseDeJava, metodo: MetodoDeJava) => NodoDeJava | null;
 } {
   const unico = (candidatos: readonly NodoDeJava[]): NodoDeJava | null =>
     candidatos.length === 1 ? (candidatos[0] ?? null) : null;
   const tipos = nodos.filter(({ clase }) => /^(?:CLASS|INTERFACE|ENUM|RECORD|ANNOTATION_TYPE)$/u.test(clase));
-  const delTipo = (nombre: string): NodoDeJava | null => unico(tipos.filter((uno) => uno.nombre === nombre));
+  const estaEn =
+    ({ desde, hasta }: Trozo) =>
+    ({ codigo: [linea, columna] }: Rango): boolean => {
+      const sitio = posicion(linea, columna);
+      return sitio !== null && desde <= sitio && sitio < hasta;
+    };
   return {
-    clase: (linea) => {
+    clase: (linea, metodos) => {
       const [, entero = ''] =
         /^(?:[\w-]+ )*(?:class|interface|enum) ([\w.$]+)/u.exec(sinGenericos(linea)) ?? [];
       if (entero === '') return null;
       // javac numera las clases que se declaran dentro de un método, y las que no tienen nombre.
       const nombre = entero.replace(/^.*\./u, '').replaceAll(/\$\d+/gu, '$');
-      const nodo = delTipo(nombre);
-      // La que no tiene nombre se declara al crear su objeto: «new Iterator<T>() { … }».
-      const crea = nodo === null ? undefined : nodos.find(({ clase, hijos }) => clase === 'NEW_CLASS' && hijos.includes(nodo));
-      return { nombre, nodo: crea ?? nodo };
+      const suyos = tipos.filter((uno) => uno.nombre === nombre);
+      const rangos = metodos.flatMap((metodo) => metodo.rangos);
+      // Dos clases sin nombre se distinguen por dónde está escrito lo que hacen.
+      const cuerpo = unico(suyos) ?? (rangos.length === 0 ? null : unico(suyos.filter((uno) => rangos.every(estaEn(uno)))));
+      // La que no tiene nombre se declara al crear su objeto: «new Iterator<T>() { … }». La de una constante de una
+      // enumeración, «VERDE(2) { … }», no lleva «new».
+      const crea = nodos.find(
+        ({ clase, cabecera, hijos }) =>
+          clase === 'NEW_CLASS' && cabecera !== null && cuerpo !== null && hijos.includes(cuerpo),
+      );
+      return { nombre, cuerpo, nodo: crea ?? cuerpo };
     },
-    campo: (clase, linea) => {
+    campo: ({ cuerpo }, linea) => {
       const nombre = /([\w$]+)(?: = .*)?;$/u.exec(linea)?.[1] ?? '';
-      const suyos = delTipo(clase)?.hijos.filter((hijo) => hijo.clase === 'VARIABLE' && hijo.nombre === nombre);
-      return unico(suyos ?? []);
+      return unico((cuerpo?.hijos ?? []).filter((hijo) => hijo.clase === 'VARIABLE' && hijo.nombre === nombre));
     },
-    metodo: (clase, { declara, anadido, rangos, lineas: [primera] }) => {
+    metodo: ({ nombre: clase, cuerpo }, { declara, anadido, rangos, lineas: [primera] }) => {
       const nombre = /([\w$.]+)\(/u.exec(sinGenericos(declara))?.[1]?.replace(/^.*\./u, '') ?? '';
       if (nombre.startsWith('lambda$')) {
         const sitios = rangos.map(({ codigo: [linea, columna] }) => posicion(linea, columna));
@@ -266,7 +292,10 @@ function declaraciones(
       if (anadido) return null;
       const buscado = nombre.replace(/^.*\$/u, '') === clase.replace(/^.*\$/u, '') ? '<init>' : nombre;
       const candidatos = nodos.filter(
-        (uno) => uno.clase === 'METHOD' && uno.nombre.startsWith(`${clase} ${buscado} `),
+        (uno) =>
+          uno.clase === 'METHOD' &&
+          uno.nombre.startsWith(`${clase} ${buscado} `) &&
+          (cuerpo === null || (cuerpo.desde <= uno.desde && uno.hasta <= cuerpo.hasta)),
       );
       const [empieza, acaba] =
         primera === undefined ? [null, null] : [posicion(primera.linea, 1), posicion(primera.linea + 1, 1)];
@@ -288,14 +317,23 @@ export function unir(
   const { tramo, posicion } = situar(codigo);
   const archivo: Archivo = { codigo, nodos: arbol.flatMap(conSusHijos), posicion };
   const declara = declaraciones(archivo);
-  const de = (trozo: Trozo | null | undefined): readonly Tramo[] => (trozo ? [tramo(trozo)] : []);
+  const de = (trozo: Trozo | null | undefined): readonly Tramo[] => {
+    if (!trozo) return [];
+    if (trozo.hasta <= trozo.desde) throw new Error(`un trozo del código acaba antes de empezar: ${codigo.slice(trozo.hasta, trozo.desde)}`);
+    // La coma de «int i = 0, j = n» separa las dos variables: no es de ninguna.
+    return [tramo(codigo[trozo.hasta - 1] === ',' ? { ...trozo, hasta: trozo.hasta - 1 } : trozo)];
+  };
   const deNodo = (nodo: NodoDeJava | null | undefined): readonly Tramo[] => de(nodo ? deCabecera(nodo) : null);
 
   const lineas = listado.trimEnd().split('\n');
+  const abreClase = (linea: string): boolean => /^\S.*\{$/u.test(linea);
   /** Las instrucciones de cada método, por orden. */
   const mostradas: InstruccionDeJava[][] = [];
+  /** De cada clase, por orden, cuál es su primer método. */
+  const primeros: number[] = [];
   for (const linea of lineas) {
     const instruccion = leerInstruccion(linea);
+    if (abreClase(linea)) primeros.push(mostradas.length);
     if (DECLARA.test(linea) && esMetodo(linea)) mostradas.push([]);
     else if (instruccion !== null) mostradas.at(-1)?.push(instruccion);
   }
@@ -312,7 +350,8 @@ export function unir(
     return parejas.map((pareja) => (pareja === null ? null : (suyos[pareja] ?? null)));
   });
 
-  let [clase, metodo, instruccion] = ['', -1, -1];
+  let clase: ClaseDeJava = { nombre: '', cuerpo: null, nodo: null };
+  let [cual, metodo, instruccion] = [-1, -1, -1];
   return lineas.map((texto): LineaDeJava => {
     if (DECLARA.test(texto)) {
       if (!esMetodo(texto)) return { texto, origenes: deNodo(declara.campo(clase, texto)) };
@@ -321,10 +360,11 @@ export function unir(
       const suyo = metodos[metodo];
       return { texto, origenes: deNodo(suyo === undefined ? null : declara.metodo(clase, suyo)) };
     }
-    const suClase = /^\S.*\{$/u.test(texto) ? declara.clase(texto) : null;
-    if (suClase !== null) {
-      clase = suClase.nombre;
-      return { texto, origenes: deNodo(suClase.nodo) };
+    if (abreClase(texto)) {
+      cual += 1;
+      const suya = declara.clase(texto, metodos.slice(primeros[cual], primeros[cual + 1]));
+      clase = suya ?? clase;
+      if (suya !== null) return { texto, origenes: deNodo(suya.nodo) };
     }
     if (/^\s+Exception table:$/u.test(texto)) instruccion = Number.POSITIVE_INFINITY;
     const esInstruccion = leerInstruccion(texto) !== null;
@@ -352,8 +392,9 @@ export function capaDeJava(
         'mkdir $T/limpio $T/informado',
         `cp ${archivo} $T/limpio`,
         `cp ${archivo} $T/informado`,
-        `cd $T/informado && ${javac} ${DEPRISA} -g -Xjcov ${archivo} 2>/dev/null || true`,
+        `cd $T/informado && ${javac} ${DEPRISA} -g -Xjcov ${archivo} > $T/aviso.txt 2>&1 || touch $T/no-informa.txt`,
         `cd $T/limpio && ${javac} ${archivo}`,
+        'test ! -e $T/no-informa.txt || exit 0',
         // Primero la clase de fuera y luego las que lleva dentro.
         `ls | sed -n 's/[.]class$//p' | LC_ALL=C sort | sed 's/$/.class/' > $T/clases.txt`,
         `xargs -d '\\n' javap ${DEPRISA} -c -p < $T/clases.txt > $T/listado.txt`,
@@ -362,6 +403,13 @@ export function capaDeJava(
       ].join('\n'),
       `«${completa}»`,
     );
+    const noInforma = await readFile(ruta('no-informa.txt'), 'utf8').catch(() => null);
+    if (noInforma !== null) {
+      const aviso = (await readFile(ruta('aviso.txt'), 'utf8')).trim().split('\n')[0] ?? '';
+      throw new NoSePuedeRadiografiar(
+        `javac compila este código, pero falla al pedirle de dónde sale cada instrucción con «-Xjcov»: ${aviso}`,
+      );
+    }
     const [listado, detalle, arbol] = await Promise.all(
       ['listado.txt', 'detalle.txt', 'arbol.txt'].map((nombre) => readFile(ruta(nombre), 'utf8')),
     );

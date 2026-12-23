@@ -113,7 +113,8 @@ final class ArbolDeJava extends TreeScanner<Void, Void> {
             case CatchTree atrapa -> atrapa.getBlock();
             case SynchronizedTree bloque -> bloque.getBlock();
             case LabeledStatementTree etiqueta -> etiqueta.getStatement();
-            case NewClassTree nuevo -> nuevo.getClassBody();
+            // La de una constante de una enumeración empieza en su nombre, y ahí no hay ningún «new».
+            case NewClassTree nuevo when posiciones.getStartPosition(unidad, nuevo.getClassBody()) > desde -> nuevo.getClassBody();
             case LambdaExpressionTree lambda when lambda.getBody() instanceof BlockTree -> lambda.getBody();
             default -> null;
         };

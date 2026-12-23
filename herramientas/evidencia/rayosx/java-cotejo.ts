@@ -310,7 +310,10 @@ export function cotejar(
           guardar(de, suyo, {
             lee: true,
             copia: !comoValor ? null : cuando === 'POSTFIX' ? 'antes' : 'despues',
-            calcula: () => llamada(de, /^[ilfd]const_1$/u) && llamada(de, hacia === 'INCREMENT' ? /^[ilfd]add$/u : /^[ilfd]sub$/u),
+            calcula: () =>
+              llamada(de, /^[ilfd]const_1$/u) &&
+              llamada(de, hacia === 'INCREMENT' ? /^[ilfd]add$/u : /^[ilfd]sub$/u) &&
+              evaluado(de, true),
           }),
       );
     }
@@ -479,15 +482,18 @@ export function cotejar(
     return valor(de) && llamada(de, /^if(?:eq|ne)$/u);
   }
 
+  /** Una expresión de la que nadie usa el valor. */
+  const suelta = (de: NodoDeJava, entera: NodoDeJava): boolean => {
+    const suya = sinParentesis(entera);
+    const asigna = suya.clase.endsWith('ASSIGNMENT') || CAMBIA_EN_UNO.test(suya.clase);
+    return asigna ? asignar(suya, false) : valor(suya) && quizas(de, /^pop2?$/u);
+  };
+
   const sentencia = (de: NodoDeJava): boolean => {
     const [uno] = de.hijos;
     switch (de.clase) {
-      case 'EXPRESSION_STATEMENT': {
-        if (uno === undefined) return false;
-        const suya = sinParentesis(uno);
-        const asigna = suya.clase.endsWith('ASSIGNMENT') || CAMBIA_EN_UNO.test(suya.clase);
-        return asigna ? asignar(suya, false) : valor(suya) && quizas(de, /^pop2?$/u);
-      }
+      case 'EXPRESSION_STATEMENT':
+        return uno !== undefined && suelta(de, uno);
       case 'VARIABLE': {
         const [que] = conPapel(de, 'valor');
         if (que === undefined) return false;
@@ -503,7 +509,11 @@ export function cotejar(
         return uno !== undefined && valor(uno) && llamada(de, /^athrow$/u);
       default:
         // El cuerpo de una lambda que es una expresión: nadie ha escrito el «return».
-        return valor(de) && quizas(de, /^pop2?$/u) && alguna(() => llamada(de, /^[ilfda]?return$/u), () => true);
+        return alguna(
+          () => valor(de) && llamada(de, /^[ilfda]return$/u),
+          () => suelta(de, de) && quizas(de, /^return$/u),
+          () => valor(de),
+        );
     }
   };
 

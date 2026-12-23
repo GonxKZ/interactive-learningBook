@@ -65,6 +65,7 @@ export function leerDetalle(texto: string): readonly MetodoDeJava[] {
     variables: VariableLocal[];
     lineas: { linea: number; desde: number }[];
   }[] = [];
+  let metodo: (typeof metodos)[number] | undefined;
   let tabla = '';
   let dentro = false;
   for (const linea of texto.split('\n')) {
@@ -74,12 +75,13 @@ export function leerDetalle(texto: string): readonly MetodoDeJava[] {
     if (!dentro) continue;
     if (DECLARA.test(linea)) {
       tabla = '';
-      if (esMetodo(linea)) {
-        metodos.push({ declara: linea.trim(), anadido: false, instrucciones: [], rangos: [], variables: [], lineas: [] });
-      }
+      // Lo que se diga debajo de un campo es del campo.
+      metodo = esMetodo(linea)
+        ? { declara: linea.trim(), anadido: false, instrucciones: [], rangos: [], variables: [], lineas: [] }
+        : undefined;
+      if (metodo !== undefined) metodos.push(metodo);
       continue;
     }
-    const metodo = metodos.at(-1);
     if (metodo === undefined) continue;
     if (/^ {4}flags: .*\bACC_SYNTHETIC\b/u.test(linea)) metodo.anadido = true;
     const titulo = /^ {4,6}([A-Za-z]\w*(?: table)?):/u.exec(linea)?.[1];

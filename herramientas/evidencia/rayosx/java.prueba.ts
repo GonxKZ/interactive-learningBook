@@ -1,23 +1,24 @@
-/** Con lo que escribieron de verdad javac, javap y `ArbolDeJava.java` de `muestras/Caja.java`. */
+/** Con lo que escribieron de verdad javac, javap y `ArbolDeJava.java` de `muestras/Caja.java` y `muestras/Rincones.java`. */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { textoDeTramo } from '#dominio/evidencia/trozo.ts';
 import { conSusHijos, leerArbolDeJava } from './java-arbol.ts';
+import type { NodoDeJava } from './java-arbol.ts';
 import { cotejar } from './java-cotejo.ts';
 import { leerDetalle } from './java-listado.ts';
 import type { InstruccionDeJava } from './java-listado.ts';
 import { emparejar, unir } from './java.ts';
 
-const muestra = (nombre: string): string =>
-  readFileSync(new URL(`muestras/Caja.${nombre}`, import.meta.url), 'utf8');
+const muestra = (nombre: string, de = 'Caja'): string =>
+  readFileSync(new URL(`muestras/${de}.${nombre}`, import.meta.url), 'utf8');
 const CODIGO = muestra('java');
 const LISTADO = muestra('listado.txt');
 const DETALLE = muestra('detalle.txt');
 const ARBOL = leerArbolDeJava(muestra('arbol.txt'));
 
 /** Cada línea sin adornos y el código del que sale: «iload_3 ← s». */
-const leer = (listado = LISTADO, detalle = DETALLE): readonly string[] =>
-  unir(listado, detalle, ARBOL, CODIGO)
+const leer = (listado = LISTADO, detalle = DETALLE, arbol = ARBOL, codigo = CODIGO): readonly string[] =>
+  unir(listado, detalle, arbol, codigo)
     .filter(({ texto }) => texto !== '')
     .map(({ texto, origenes }) => {
       const corto = texto
@@ -25,7 +26,7 @@ const leer = (listado = LISTADO, detalle = DETALLE): readonly string[] =>
         .replace(/\s+\/\/.*$/u, '')
         .replaceAll(/\s+/gu, ' ')
         .trim();
-      return [corto, ...origenes.map((tramo) => textoDeTramo(CODIGO, tramo))].join(' ← ');
+      return [corto, ...origenes.map((tramo) => textoDeTramo(codigo, tramo))].join(' ← ');
     });
 const delMetodo = (empieza: string, lineas = leer()): readonly string[] => {
   const desde = lineas.findIndex((linea) => linea.startsWith(empieza));
@@ -165,6 +166,92 @@ describe('el bytecode de Java', () => {
     const mete = delMetodo('int mete(', leer(LISTADO, otra));
     expect(mete.slice(19, 27)).toEqual(['iload_3', 'aload_1', 'iload 4', 'iaload', 'iconst_2', 'imul', 'iadd', 'istore_3']);
   });
+});
+
+describe('los rincones de javac', () => {
+  const codigo = muestra('java', 'Rincones');
+  const arbol = leerArbolDeJava(muestra('arbol.txt', 'Rincones'));
+  const detalle = muestra('detalle.txt', 'Rincones');
+  const lineas = leer(muestra('listado.txt', 'Rincones'), detalle, arbol, codigo);
+
+  it('de una lambda que es una asignación, javac solo da el lado izquierdo', () => {
+    expect(delMetodo('private static void lambda$apuntar$0(', lineas)).toEqual([
+      'private static void lambda$apuntar$0(java.lang.Integer); ← e -> cuenta += e',
+      'getstatic #33 ← cuenta',
+      'aload_0 ← e',
+      'invokevirtual #44 ← e',
+      'iadd ← cuenta += e',
+      'putstatic #33 ← cuenta += e',
+      'return',
+    ]);
+    expect(delMetodo('private static void lambda$apuntar$2(', lineas).slice(1, 9)).toEqual([
+      'aload_0 ← v',
+      'iconst_0 ← 0',
+      'dup2 ← v[0] += e',
+      'iaload ← v[0]',
+      'aload_1 ← e',
+      'invokevirtual #44 ← e',
+      'iadd ← v[0] += e',
+      'iastore ← v[0] += e',
+    ]);
+    // Si se usa lo que vale, se deja una copia.
+    expect(delMetodo('private int lambda$apuntar$4(', lineas)).toContain('dup_x1 ← suma += 2');
+  });
+
+  it('si de un nombre salen instrucciones que no son las de leerlo, no se sabe de dónde son', () => {
+    const otra = leer(muestra('listado.txt', 'Rincones'), detalle, arbol.map(sinAsignaciones), codigo);
+    expect(delMetodo('private static void lambda$apuntar$0(', otra).slice(1, 6)).toEqual([
+      'getstatic #33',
+      'aload_0',
+      'invokevirtual #44',
+      'iadd',
+      'putstatic #33',
+    ]);
+  });
+
+  it('las constantes de una enumeración con cuerpo, cada una con su clase', () => {
+    expect(lineas).toContain('public static final Rincones$Color VERDE; ← VERDE(2) { int peso() { return 3; } }');
+    expect(lineas).toContain('final class Rincones$Color$1 extends Rincones$Color { ← VERDE(2)');
+    expect(lineas).toContain('final class Rincones$Color$2 extends Rincones$Color { ← AZUL');
+    const pesos = lineas.flatMap((linea, indice) =>
+      linea.startsWith('int peso();') ? [[linea, lineas[indice + 2]]] : [],
+    );
+    expect(pesos.slice(1)).toEqual([
+      ['int peso(); ← int peso()', 'iconst_3 ← 3'],
+      ['int peso(); ← int peso()', 'iconst_4 ← 4'],
+    ]);
+  });
+
+  it('el campo que añade javac no le quita su código al método de antes', () => {
+    expect(lineas).toContain('private static final Rincones$Color[] $VALUES;');
+    const metodos = leerDetalle(detalle);
+    expect(metodos.find(({ declara }) => declara.startsWith('private int lambda$apuntar$4('))?.anadido).toBe(true);
+    // `$VALUES` va detrás de la última lambda de la clase de fuera, y delante de `values()`, que nadie ha marcado.
+    expect(metodos.filter(({ declara }) => declara.includes(' values()')).map(({ anadido }) => anadido)).toEqual([false]);
+    const [campo] = leerDetalle(
+      '{\n  int f();\n    flags: (0x0000)\n  private static final int[] $VALUES;\n    flags: (0x101a) ACC_SYNTHETIC\n}',
+    );
+    expect(campo).toMatchObject({ declara: 'int f();', anadido: false });
+  });
+
+  it('en `b++` el cambio de tipo es de la suma, y la coma no es de ninguna variable', () => {
+    const vueltas = delMetodo('static int vueltas(', lineas);
+    expect(vueltas.slice(3, 8)).toEqual(['iload_1 ← b', 'iconst_1 ← b++', 'iadd ← b++', 'i2b ← b++', 'istore_1 ← b++']);
+    expect(vueltas).toContain('istore_2 ← int i = 0');
+  });
+
+  it('si dos trozos tienen las mismas instrucciones, manda el de dentro', () => {
+    const vueltas = delMetodo('static int vueltas(', lineas);
+    expect(vueltas).toContain('astore 4 ← try');
+    expect(vueltas.filter((linea) => linea.endsWith('for (;;)'))).toEqual(['goto 27 ← for (;;)']);
+  });
+});
+
+/** El mismo árbol, como si javac no supiera que las asignaciones lo son. */
+const sinAsignaciones = (nodo: NodoDeJava): NodoDeJava => ({
+  ...nodo,
+  clase: nodo.clase.endsWith('ASSIGNMENT') ? 'OTRA' : nodo.clase,
+  hijos: nodo.hijos.map(sinAsignaciones),
 });
 
 describe('emparejar lo que se enseña con lo que lleva información', () => {

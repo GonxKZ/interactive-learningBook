@@ -1,0 +1,518 @@
+Tienes que multiplicar dos matrices y cambiar por cero los resultados negativos. Es lo que hace una capa corriente de una red neuronal. cuBLAS multiplica dos matrices de 4096 × 4096 en 3,4 milisegundos, pero lo segundo no lo sabe hacer. Así que lanzas otro kernel, que lee los 16 millones de resultados, los compara con cero y los vuelve a escribir. Se va medio milisegundo en una comparación que se podía haber hecho antes de guardarlos.
+
+Para meterla dentro hace falta tu propio kernel. El que escribimos en <C id="tensor-cores">el capítulo de los Tensor Cores</C> tiene cincuenta líneas apretadas, y pocas hablan de matrices. En 2019, Philippe Tillet y otros dos investigadores de Harvard contaban que eso le pasaba a cualquiera que tuviese una idea nueva sobre redes neuronales. Si su operación no estaba en una biblioteca, o iba lenta o la tenía que escribir un experto a mano <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 1" />. Propusieron un lenguaje en el que se programa con teselas enteras y lo llamaron Triton.
+
+Aquí vas a leer ese mismo kernel escrito así, primero en C++ y después en Triton, y a ver qué decide cada uno por ti. También vas a cambiar el orden en que se reparten los bloques, que es un solo número, y con matrices de 8192 el tiempo bajará de 33 ms a 25.
+
+## Un kernel que casi no nombra a los hilos
+
+<Desarrolla tema="de-hilos-a-teselas" />
+
+Mira cómo trae los datos el kernel de aquel capítulo. El hilo `t` calcula qué ocho números de A y qué ocho de B le tocan, los pide y los deja en la <T id="memoria-compartida-de-bloque">memoria compartida</T>:
+
+<Codigo ejemplo="teselas/producto" archivo="a_mano.cuh" region="traer" />
+
+Nada de eso tiene que ver con lo que se calcula. Es el reparto del trabajo entre 128 hilos, y como depende de cuántos hay y de lo que mide la tesela, hay que rehacerlo cada vez que cambia una de las dos cosas.
+
+Sin embargo, el kernel ya estaba pensado con teselas. Cada bloque calcula una <T id="tesela-de-bloque">tesela de bloque</T> de 128 × 128, y cada warp se queda con una <T id="tesela-de-warp">tesela de warp</T> de 64 × 64. Todos los que hemos hecho desde <C id="multiplicar-matrices">la primera multiplicación</C> que iba deprisa están organizados igual. Lo que falta es poder escribirlo de esa manera, así que vamos a hacernos una biblioteca pequeña, con tres tipos:
+
+<Codigo ejemplo="teselas/producto" archivo="teselas.cuh" region="tipos" />
+
+`Compartida` es una tesela en la memoria compartida, con el tamaño en el propio tipo. `EnCamino` es una que está llegando de la memoria global, y sabe cuántos trozos le tocan a cada hilo. `Suma` es lo que un warp va acumulando en sus registros. El reparto entre hilos está dentro de sus funciones, escrito una vez para cualquier tamaño. Con ellas, el kernel queda así:
+
+<Codigo ejemplo="teselas/producto" archivo="kernels.cuh" region="kernel" />
+
+Ahora se puede leer. El bloque averigua qué tesela de C le ha tocado. Después, por cada tramo de 16 columnas de A y 16 filas de B, trae dos teselas, las multiplica y suma. Al final guarda el resultado. `threadIdx` sale una vez, para saber qué cuarto de la tesela es de cada warp.
+
+A escribir de esta manera la llamaremos <Define id="programacion-por-teselas">programación por teselas</Define>. El programa dice qué se hace con cada tesela, y del reparto entre los hilos se encarga una biblioteca o un compilador.
+
+<Predice id="lo-que-cuesta-envolver" pregunta="¿Cuánto más tarda este kernel que el escrito a mano, con todas esas clases y funciones?">
+  <Opcion>El doble</Opcion>
+  <Opcion>Una décima parte más</Opcion>
+  <Opcion correcta>Nada que se pueda medir</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="teselas/producto" paso="comparar" />
+
+Los 16 millones de resultados son además los mismos, bit a bit.
+
+  </Respuesta>
+</Predice>
+
+Las funciones son plantillas, y los tamaños, constantes. El compilador lo mete todo dentro del kernel antes de generar código, y de las clases no queda ni rastro. Se puede comprobar contando las instrucciones del programa compilado:
+
+<Salida ejemplo="teselas/producto" paso="instrucciones" />
+
+Las multiplicaciones y las cargas son las mismas. De las que hay de más, casi todas son las divisiones de la primera línea, la que calcula qué tesela toca. La GPU no tiene una instrucción para dividir enteros y las hace en varios pasos.
+
+Queda la comparación con cero. `cada_uno` recibe una función y se la aplica a cada número de la suma, que todavía está en los registros. Basta con darle a la plantilla `Rectificar` en vez de `Identidad`:
+
+<Salida ejemplo="teselas/producto" paso="fundir" />
+
+Dentro del kernel, la comparación sale gratis. cuBLAS nos gana en la multiplicación y pierde en cuanto hay que hacer algo más con el resultado. Por eso se siguen escribiendo kernels aunque haya bibliotecas.
+
+## Un programa por bloque, y ningún hilo
+
+<Desarrolla tema="el-modelo-de-triton" />
+
+<Define id="triton">Triton</Define> lleva la idea más lejos y saca los hilos del lenguaje. Un kernel de Triton es una función de Python con una marca encima. Este cambia por cero los negativos de un vector:
+
+```python
+@triton.jit
+def rectificar(x, n, LADO: tl.constexpr):
+    bloque = tl.program_id(axis=0)
+    donde = bloque * LADO + tl.arange(0, LADO)
+    dentro = donde < n
+    numeros = tl.load(x + donde, mask=dentro)
+    tl.store(x + donde, tl.maximum(numeros, 0.0), mask=dentro)
+```
+
+`x` es un puntero a la memoria de la tarjeta, y `bloque` es el número del bloque, lo que en CUDA sería `blockIdx.x`. Lo nuevo empieza en la segunda línea. `tl.arange(0, LADO)` es una tesela con los números del 0 a `LADO - 1`. Al sumarle un entero sale otra tesela, `donde`, con una posición en cada hueco, y al sumársela al puntero sale una tesela de punteros. `tl.load` la recibe y devuelve una tesela de números. Todo se hace elemento a elemento, como con los arrays de NumPy.
+
+No hay ningún hilo a la vista. Cada bloque ejecuta su copia del programa como si tuviera uno solo, y el compilador reparte el trabajo. Tampoco se pueden pedir barreras ni memoria compartida, porque en el lenguaje no existen <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 4" />.
+
+La GPU tampoco ejecuta Python. La primera vez que llamas a la función, Triton la traduce entera a código de la tarjeta. Lo hace con LLVM, <C id="bajar-a-llvm">la maquinaria de la que salen muchos compiladores</C>, que sabe generar tanto PTX como el código de las GPU de AMD <F id="17-2026-openai-triton-overview" en="«Building with a custom LLVM»" />. Lo que lleva `tl.constexpr` se conoce al compilar, como los argumentos de una plantilla. Si cambias `LADO`, se compila otro kernel.
+
+Falta `dentro`. Si el vector tiene 1000 números y las teselas son de 256, a la cuarta le sobran 24 huecos. No se puede poner un `if` para esos huecos, porque el programa no tiene acceso a los elementos sueltos de una tesela. Lo que se hace es calcular otra, con un sí o un no en cada hueco, y dársela a `tl.load` y a `tl.store`, que dejan en paz los que tienen un no <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 5" />. Es una máscara. Nuestro kernel de C++ no la tiene, y con matrices de 4100 dejaría sin calcular las cuatro últimas filas.
+
+<Nota titulo="Lo que se ha ejecutado y lo que no">
+
+En este portátil no están instalados Triton ni PyTorch, que hace falta para usarlo. Los kernels en Python de este capítulo son nuestros, no se han ejecutado y usan las funciones tal como salen en los tutoriales oficiales. Todos los tiempos que ves son de los kernels de C++, en una GeForce RTX 4070 Laptop. De cada caso se apunta el intento más corto.
+
+</Nota>
+
+## Cuatro trabajos que antes eran tuyos
+
+<Desarrolla tema="lo-que-decide-el-compilador-de-triton" />
+
+El artículo de 2019 cuenta qué hace el compilador con una tesela hasta que sale un kernel. Son cuatro pasadas <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 6" />, y todas son decisiones que en nuestro código hemos tomado nosotros.
+
+En la primera, la tesela se parte en trozos cada vez más pequeños, para que a cada parte de la GPU le llegue uno de su medida. Es lo que hicimos al dar a cada warp un cuadrado de 64 × 64 y a cada instrucción uno de 16 × 16.
+
+En la segunda se decide qué lee cada hilo. Conviene que los hilos de un warp pidan números seguidos, y el compilador puede arreglarlo porque es él quien los reparte. En `pedir` eso eran las divisiones y los restos.
+
+La tercera elige qué teselas van a la memoria compartida y en qué sitio. El compilador mira desde qué línea hasta qué línea hace falta cada una, y a dos que no coinciden les puede dar el mismo hueco.
+
+La cuarta pone las barreras. Recorre el programa apuntando qué se ha escrito en la memoria compartida y qué se ha leído. Si una lectura puede adelantarse a la escritura que necesita, mete una barrera en medio. Si una escritura puede pisar algo que otro hilo no ha leído todavía, también.
+
+En nuestra biblioteca, las barreras están en la función que reparte el trabajo en etapas:
+
+<Codigo ejemplo="teselas/producto" archivo="teselas.cuh" region="plantilla" />
+
+Con una etapa hacen falta dos barreras por vuelta. Con dos basta una, porque mientras se lee una tesela se escribe en la otra. En Triton no escribirías ninguna, y el número de etapas se da al configurar el kernel, fuera del programa.
+
+La lámina pone juntas las tres maneras de escribir la multiplicación. Toca una pieza y verás quién se ocupa de ella en cada una:
+
+<Lamina id="lam-el-mismo-kernel-tres-veces" recorrido="una-tesela" />
+
+Para hacerte una idea de lo que hay debajo de una línea de Triton, este kernel nuestro trae dos teselas de 16 × 16 y las multiplica con un solo warp. Está compilado con `nvcc`, no con Triton, pero los trabajos son los mismos:
+
+<RayosX id="rx-de-triton-a-ptx" />
+
+<Predice id="lo-que-sigue-siendo-tuyo" pregunta="Si lo escribes en Triton, ¿cuál de estas decisiones sigue siendo tuya?">
+  <Opcion>Dónde van las barreras</Opcion>
+  <Opcion>Qué hilo trae cada número</Opcion>
+  <Opcion correcta>Cuánto mide la tesela</Opcion>
+  <Respuesta>
+
+El compilador trabaja con la tesela que le das. Las otras dos cosas las decide él, y aunque quisieras no se las podrías decir.
+
+  </Respuesta>
+</Predice>
+
+También son tuyos el formato de los números, el algoritmo y el orden en que se hacen las teselas. A cambio hay cosas que dejan de estar a tu alcance. Quienes escriben kernels muy ajustados se quejan de que en un lenguaje así es difícil controlar los registros y lo que se hace a la vez, y de que las instrucciones nuevas de una tarjeta tardan en llegar <F id="17-2024-spector-thunderkittens-stanford" en="pág. 5" />.
+
+## La multiplicación entera en quince líneas
+
+<Desarrolla tema="la-multiplicacion-en-triton" />
+
+Ya se puede leer la multiplicación de matrices del tutorial de Triton, que tiene el mismo problema que nosotros y acaba aplicando una función a cada resultado <F id="17-2026-openai-triton-matmul-tutorial" en="«Compute Kernel»" />. La nuestra, sin máscaras, sería esta:
+
+```python
+@triton.jit
+def producto(A, B, C, n, ALTO: tl.constexpr,
+             ANCHO: tl.constexpr, HONDO: tl.constexpr):
+    bloque = tl.program_id(axis=0)
+    m, p = bloque // (n // ANCHO), bloque % (n // ANCHO)
+    filas = m * ALTO + tl.arange(0, ALTO)
+    columnas = p * ANCHO + tl.arange(0, ANCHO)
+    suma = tl.zeros((ALTO, ANCHO), dtype=tl.float32)
+    for k in range(0, n, HONDO):
+        tramo = k + tl.arange(0, HONDO)
+        a = tl.load(A + filas[:, None] * n + tramo[None, :])
+        b = tl.load(B + tramo[:, None] * n + columnas[None, :])
+        suma = tl.dot(a, b, suma)
+    suma = tl.maximum(suma, 0.0)
+    tl.store(C + filas[:, None] * n + columnas[None, :], suma)
+```
+
+Lo raro son los corchetes. `filas` es una tira de 128 posiciones y `tramo` otra de 16. `filas[:, None]` pone la primera de pie, como una columna, y `tramo[None, :]` tumba la segunda. Al sumar una columna y una fila, cada una se repite hasta que las dos tienen el mismo tamaño, y sale una tesela de 128 × 16 con la posición de cada elemento de A. NumPy hace lo mismo y lo llama *broadcasting*.
+
+Puestas una al lado de la otra, cada versión hace esto:
+
+| | A mano | Con la biblioteca pequeña | En Triton |
+| --- | --- | --- | --- |
+| Saber qué tesela me toca | `blockIdx` | `sitio` | `tl.program_id` |
+| Traer A y B | `pedir` y `dejar`, hilo a hilo | `viene_a`, `viene_b` | `tl.load` |
+| Multiplicar | Dos bucles de `mma_sync` en cada warp | `mas_producto` | `tl.dot` |
+| Esperar | `__syncthreads` | Dentro de `por_etapas` | No se escribe |
+| Traer un tramo mientras se multiplica otro | Dos búferes | `F.etapas` | `num_stages`, al configurar |
+| Guardar | Dos bucles de `store_matrix_sync` | `guardar` | `tl.store` |
+
+`tl.dot` no dice con qué unidades se multiplica. El artículo lo cuenta como una de las ventajas de trabajar con teselas, porque el programa no menciona el hardware y el compilador puede elegirlo <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 3" />.
+
+¿Va tan deprisa como cuBLAS? En 2019, en una GeForce GTX 1070, los autores midieron que en general sí, por encima del 90 % de lo que da la tarjeta <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 7" />. El tutorial actual promete lo mismo con FP16. Nosotros no lo hemos podido medir. El kernel del tutorial, con sus máscaras y con las matrices guardadas de cualquier manera, tiene cincuenta líneas sin contar comentarios, las mismas que el nuestro escrito a mano, y vale para cualquier tamaño.
+
+## Los mismos bloques en otro orden
+
+<Desarrolla tema="el-orden-de-los-bloques-medido" />
+
+Cada bloque calcula una tesela de C, y cuál le toca sale de una cuenta con su número. Lo más natural es ir por filas. El tutorial avisa de que con eso no basta y dedica un apartado entero a cambiarlo <F id="17-2026-openai-triton-matmul-tutorial" en="«L2 Cache Optimizations»" />. La cuenta que propone es la de nuestro `sitio`:
+
+<Codigo ejemplo="teselas/producto" archivo="kernels.cuh" region="orden" />
+
+Se llama <Define id="orden-agrupado-de-bloques">orden agrupado</Define>. Las filas se juntan en grupos, y dentro de cada grupo se va bajando por las columnas. Con cuatro teselas por lado, los bloques quedan numerados así:
+
+```txt
+grupo de 1            grupo de 2
+
+ 0   1   2   3         0   2   4   6
+ 4   5   6   7         1   3   5   7
+ 8   9  10  11         8  10  12  14
+12  13  14  15         9  11  13  15
+```
+
+Para calcular una tesela de C hace falta una franja de A, con las 128 filas que le corresponden, y otra de B, con sus 128 columnas. Dos bloques de la misma fila usan la misma franja de A, y dos de la misma columna, la misma de B. El ejemplo del tutorial son matrices de 9 × 9 teselas. Los nueve primeros bloques, si van por filas, necesitan una franja de A y las nueve de B. Son 90 teselas. En grupos de tres necesitan tres franjas de cada una, que son 54.
+
+<Predice id="cambiar-el-orden" pregunta="Con matrices de 8192 × 8192, ¿cuánto se gana al ir en grupos de dos filas?">
+  <Opcion>Nada, porque los bloques leen los mismos números y hacen las mismas cuentas</Opcion>
+  <Opcion>Menos de un 5 %</Opcion>
+  <Opcion correcta>Más de un 20 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="teselas/producto" paso="orden" />
+
+Con 16 384 se gana también más de un 20 %. Con 4096 no se nota.
+
+  </Respuesta>
+</Predice>
+
+Los resultados son idénticos en todas las filas de la tabla. Lo único que cambia es qué bloques coinciden dentro de la GPU, y con eso cambia lo que hay que traer de la <T id="memoria-global">memoria global</T>.
+
+En esta tarjeta caben 72 de estos bloques a la vez. Yendo por filas, con 64 teselas en cada una, los 72 primeros usan dos franjas de A y las 64 de B. Cada franja son 2 MiB, así que necesitan B entera, 128 MiB. En la L2 caben 32. Cuando llegan los 72 siguientes, lo que había de B ya no está, y hay que volver a traerla. Al final se lee una vez por cada fila de teselas, y son casi 8 GB.
+
+En grupos de ocho filas, 72 bloques forman un rectángulo de 8 por 9. Les bastan 17 franjas en lugar de 66.
+
+<Ecuacion id="ec-franjas-de-un-grupo" />
+
+Vamos a contar los gigabytes de cada orden y a dividirlos por la velocidad de la memoria, que medimos en <C id="memoria-global-de-gpu">su capítulo</C>. El resultado se puede comparar con el cronómetro:
+
+<Codigo ejemplo="teselas/producto" archivo="cuenta.cu" region="cuenta" />
+
+<Salida ejemplo="teselas/producto" paso="cuenta" />
+
+Mira la primera fila. La memoria necesita casi 34 ms y el kernel tarda 33. No hacía otra cosa que esperar a la memoria. Con grupos de dos, a la memoria le bastan 22, y ya manda la multiplicación, que en esta GPU no baja de unos 25. Por eso los grupos de cuatro y de ocho, aunque leen bastante menos, no ganan a los de dos, y es que una vez que la memoria deja de estorbar no sirve de nada pedirle todavía menos.
+
+La última fila es una sorpresa. Un grupo de 64 es ir por columnas, y se leen los mismos gigabytes que yendo por filas, con A y B cambiadas. Tarda el triple. La culpa es de la forma de las teselas. Las de B tienen 128 números por fila, 256 bytes seguidos. Las de A, solo 16, que son 32 bytes. Es un <T id="sector-de-cache">sector</T> suelto, y un sector suelto le cuesta a la memoria el triple que uno que va con los de al lado. Si el tramo es de 32 columnas, los sectores van de dos en dos y la penalización baja a la mitad. En las configuraciones que trae el tutorial, los tramos son de 32, de 64 o de 128.
+
+En el instrumento eliges el orden y ves qué franjas están en uso en cada momento:
+
+<Instrumento id="ins-orden-de-los-bloques" />
+
+En las GPU grandes pasa lo mismo. El equipo de ThunderKittens lo midió en una H100 con matrices de 16 384. Fila a fila daba 392 TFLOPS y leía de la memoria a 3070 GB/s. Agrupando, 805 TFLOPS y 982 GB/s <F id="17-2024-spector-thunderkittens-stanford" en="pág. 8, tabla 3" />. El doble de trabajo, con la tercera parte de lecturas por segundo.
+
+## Ciento cuatro configuraciones y un cronómetro
+
+<Desarrolla tema="ajuste-automatico" />
+
+Hasta aquí han salido el alto y el ancho de la tesela, el hondo del tramo, las etapas y el grupo. Se puede razonar con cada uno por separado, pero juntos se estorban. Una tesela mayor lee menos veces cada número y ocupa más registros. Un tramo más hondo aprovecha mejor los sectores y gasta más memoria compartida. Lo que se hace es probar.
+
+Triton trae la función `triton.autotune`. Le das una lista de configuraciones y le dices qué argumentos son la clave, que en el tutorial son las tres medidas de las matrices. Cuando el kernel recibe una clave que no había visto, ejecuta todas las configuraciones, se queda con la más rápida y la usa a partir de entonces <F id="17-2026-openai-triton-matmul-tutorial" en="«Final Result»" />. Eso es el <Define id="ajuste-automatico">ajuste automático</Define>. Para NVIDIA, el tutorial lleva una lista de 16.
+
+En C++ cada configuración es un kernel distinto, que se compila de antemano. Nosotros hemos hecho 26, y a cada uno le hemos probado cuatro grupos:
+
+<Codigo ejemplo="teselas/producto" archivo="ajuste.cu" region="configuraciones" />
+
+<Salida ejemplo="teselas/producto" paso="ajuste" />
+
+La peor tarda dos o tres veces más que la mejor, y ninguna gana en todos los tamaños. La última columna es lo que tarda en cada uno la que ganó con 512. Con 8192 se va un 25 % por encima de la mejor, porque su tesela es estrecha y tiene que leer más, y con matrices de 512, que caben enteras en la L2, eso no se notaba.
+
+De ahí sale la primera regla para ajustar un kernel, que es medirlo con el tamaño que va a tener de verdad. La segunda se ve repitiendo la prueba:
+
+<Salida ejemplo="teselas/producto" paso="otra-vez" />
+
+En cuatro de los seis tamaños ha ganado otra. Las primeras van casi empatadas, y basta con que la GPU cambie de frecuencia a mitad de la prueba para que se adelante una u otra. Aquí ha cambiado bastante, porque la tabla entera ha salido más lenta, seguramente porque en un portátil la CPU y la GPU se reparten la electricidad. Si te importa que el programa haga hoy lo mismo que ayer, apunta la configuración ganadora y úsala fija.
+
+Tampoco es gratis. Cada clave nueva paga todas las pruebas. En un servicio que recibe textos de cualquier longitud, con la longitud dentro de la clave, cada petición podría parecerle nueva. Al final del capítulo hay un ejercicio sobre eso.
+
+## La atención, sin saber qué guarda cada carril
+
+<Desarrolla tema="la-atencion-en-triton" />
+
+En <C id="tensor-cores-y-atencion">la atención fusionada</C> había un paso muy enrevesado. Para la <T id="softmax-en-linea">softmax en línea</T> hace falta el mayor de cada fila, y cada fila estaba repartida entre cuatro carriles, según la reparte la instrucción que multiplica. Había que saberse ese reparto de memoria y hacer dos intercambios dentro del warp. El tutorial de Triton escribe el mismo algoritmo, FlashAttention-2 <F id="17-2026-openai-triton-flashattention-tutorial" en="«_attn_fwd_inner»" />. Su bucle, con nuestros nombres, es más o menos este:
+
+```python
+for desde in tl.range(0, n, CLAVES):
+    k, v = claves(desde), valores(desde)
+    puntos = tl.dot(q, tl.trans(k)) * escala
+    nuevo = tl.maximum(mayor, tl.max(puntos, 1))
+    pesos = tl.math.exp2(puntos - nuevo[:, None])
+    corregir = tl.math.exp2(mayor - nuevo)
+    suma = suma * corregir + tl.sum(pesos, 1)
+    salida = salida * corregir[:, None]
+    salida = tl.dot(pesos.to(tl.float16), v, salida)
+    mayor = nuevo
+```
+
+`tl.max(puntos, 1)` es el mayor de cada fila, y no hace falta saber dónde está. Los intercambios los escribe el compilador, que es quien ha hecho el reparto.
+
+`exp2` calcula potencias de 2, y la softmax las quiere de *e*. Da igual, porque eˣ es 2 elevado a 1,4427 · x, y ese factor se puede meter una vez en `escala`, antes del bucle. El tutorial lo hace así.
+
+Cuando cada posición solo puede mirar a las anteriores, el tutorial parte el bucle en dos. Casi todas las teselas quedan enteras por debajo de la diagonal y se calculan sin máscara. Solo la que cruza la diagonal lleva una, con un número muy negativo en las parejas que no valen. Así, el caso raro no le cuesta nada al corriente.
+
+Para esta función la lista sale de combinar dos tamaños de grupo de consultas, tres de claves, tres números de etapas y dos de warps. Son 36, y antes de probarlas se descartan las que no tienen sentido para la longitud del texto.
+
+Hay algo del nuestro que aquí no se puede escribir. La línea que casi dobló su velocidad cambiaba los números de sitio en la memoria compartida para que no chocaran en los <T id="banco-de-memoria-compartida">bancos</T>. En Triton no hay memoria compartida a la que cambiarle nada. O el compilador lo hace por su cuenta o no se hace.
+
+## Una lista de tamaños y otra de pasos
+
+<Desarrolla tema="layouts-de-cute" />
+
+Volvamos a C++, donde esas cosas sí se pueden tocar, y a la expresión más fea de todas, `i / por_fila * n + i % por_fila * 8`. Cada tesela nueva y cada reparto nuevo traen otra de la misma familia, y si te equivocas en una, el kernel lee los números de al lado y sigue como si nada, porque esas direcciones también son válidas.
+
+CuTe es la parte de la biblioteca CUTLASS que se ocupa de esas expresiones. Las describe con <Define id="layout-de-cute">layouts</Define>. Un layout son dos listas, una con los tamaños y otra con los pasos. La tesela de A en la memoria global tiene 16 columnas y 128 filas. De una columna a la siguiente se avanza un número, y de una fila a la siguiente, 8192. Se escribe (16, 128) : (1, 8192). La posición de un elemento es la suma de cada coordenada por su paso. El de la columna 3 y la fila 2 está en 3 · 1 + 2 · 8192, que es 16 387.
+
+Hacer uno en pequeño son cuatro líneas:
+
+<Codigo ejemplo="teselas/disposiciones" archivo="componer.cpp" region="disposicion" />
+
+El reparto entre los hilos se puede escribir igual. Cada hilo trae ocho números seguidos, hay 128 hilos y cada uno hace dos viajes. Si los números de la tesela se cuentan de corrido, del 0 al 2047, los pasos son 1, 8 y 1024:
+
+<Codigo ejemplo="teselas/disposiciones" archivo="componer.cpp" region="tesela" />
+
+Un layout dice dónde está cada elemento de la tesela, y el otro, qué elementos le tocan a cada hilo. Lo que queremos es aplicar uno detrás del otro. A eso se le llama componerlos, y lo bueno es que el resultado vuelve a ser un layout:
+
+<Salida ejemplo="teselas/disposiciones" paso="componer" />
+
+En la tercera línea está nuestra expresión. De un hilo al siguiente se avanzan ocho números, y cada dos hilos se baja una fila. El programa ha calculado las 2048 direcciones de las dos maneras, y coinciden. Componer es ir gastando el paso en cada nivel hasta que se agota, y desde ahí repartir los que quedan:
+
+<Codigo ejemplo="teselas/disposiciones" archivo="componer.cpp" region="componer" />
+
+Nuestro programa lo hace mientras se ejecuta, para poder enseñarlo. CuTe lo hace al compilar, con plantillas, y al kernel solo llegan las constantes. Con la misma operación parte una matriz en teselas y describe qué carril guarda cada número de un <T id="fragmento-de-matriz">fragmento</T> <F id="17-2026-nvidia-cutlass-cute-quickstart" en="«Getting Started With CuTe»" />. Son solo cabeceras, y pide C++17.
+
+El precio está en leerlo. Los autores de ThunderKittens hablan de una miríada de plantillas anidadas <F id="17-2024-spector-thunderkittens-stanford" en="pág. 1" />, y los errores de compilación están a la altura.
+
+## Unos warps cargan y otros calculan
+
+<Desarrolla tema="thunderkittens" />
+
+ThunderKittens es una biblioteca de C++ que publicó en 2024 un grupo de Stanford. Se parece a la nuestra, pero está mucho más completa. Sus autores se preguntan cuántas piezas hacen falta como mínimo, y se quedan con unas pocas para cada nivel de la GPU <F id="17-2024-spector-thunderkittens-stanford" en="pág. 1 y 2" />.
+
+En el nivel del warp están las teselas, siempre de múltiplos de 16 × 16, que es lo que multiplica una instrucción de los <T id="tensor-core">Tensor Cores</T>. Las hay en registros y en memoria compartida, y las operaciones se llaman como en PyTorch. El tipo de cada una dice si está ordenada por filas o por columnas. Si le das a la multiplicación una que no va, no compila <F id="17-2024-spector-thunderkittens-stanford" en="pág. 5" />. En la memoria compartida elige entre tres maneras de colocar los números, según el tamaño, para que los hilos choquen lo menos posible <F id="17-2024-spector-thunderkittens-stanford" en="pág. 6" />.
+
+En el nivel del bloque hay una plantilla con cuatro funciones que rellenas tú, y que son cargar, calcular, guardar y terminar. Nuestra `por_etapas` hace algo así, pero en la suya los warps tienen oficios. Unos solo traen teselas y otros solo multiplican. Se avisan con señales cuando una tesela está lista o cuando su hueco ha quedado libre <F id="17-2024-spector-thunderkittens-stanford" en="pág. 6 y 7" />.
+
+<Predice id="etapas-en-una-h100" pregunta="En una H100, su multiplicación de 4096 × 4096 hace 260 TFLOPS con una etapa. ¿Cuántos hace con cuatro?">
+  <Opcion>Unos 300</Opcion>
+  <Opcion>Unos 500</Opcion>
+  <Opcion correcta>760</Opcion>
+  <Respuesta>
+
+Con dos hace 484, y con tres, 683 <F id="17-2024-spector-thunderkittens-stanford" en="pág. 7, tabla 1" />. Con una etapa, los que multiplican esperan a que lleguen los números en cada vuelta.
+
+  </Respuesta>
+</Predice>
+
+En nuestro portátil, pasar de una etapa a dos bajaba de 4,5 ms a 3,4 en <C id="tensor-cores">la última escalera</C>. En la H100 se nota más porque sus Tensor Cores son mucho más rápidos y la memoria tarda parecido en contestar.
+
+En el tercer nivel, el de todos los bloques, está el orden que ya conoces, y un truco para no pagar el arranque de cada uno. Se lanzan tantos bloques como SM, y cada uno va cogiendo teselas hasta que no quedan.
+
+Con todo eso, su multiplicación ocupa 40 líneas y compite con cuBLAS, y en la pasada hacia atrás de la atención sacan hasta un 40 % a FlashAttention-3 con textos cortos <F id="17-2024-spector-thunderkittens-stanford" en="pág. 9" />. Lo que más la distingue de Triton es que nada te encierra. Es C++, y si falta una instrucción la escribes en medio <F id="17-2024-spector-thunderkittens-stanford" en="pág. 8" />.
+
+## En una AMD, las mismas teselas y otro reparto
+
+<Desarrolla tema="las-mismas-ideas-en-amd" />
+
+Todo lo anterior está medido en tarjetas de NVIDIA, y podría ser que estas ideas solo valieran para ellas. En noviembre de 2025, parte del mismo grupo lo comprobó junto con ingenieros de AMD, donde los kernels más rápidos se escriben en ensamblador. Su biblioteca se llama HipKittens, y la conclusión es que las teselas valen igual y que hay que cambiar lo que llevan por dentro <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 1" />.
+
+Lo primero que falló fueron los oficios. En estas tarjetas los registros se reparten a partes iguales entre las *waves*, que es como AMD llama a los warps. Una que solo carga se queda con los suyos aunque casi no los use, y como a las que multiplican les quedan menos, tienen que trabajar con una tesela más pequeña. Con cuatro cargando y ocho multiplicando hacían 893 TFLOPS. Con todas haciendo las dos cosas, 1610 <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 7, tabla 2" />.
+
+Lo que ponen en su lugar es un relevo. En cada bloque hay ocho waves en dos grupos de cuatro. Mientras un grupo multiplica, el otro trae la tesela siguiente, y luego se cambian los papeles <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 8" />.
+
+Lo segundo fue el orden de los bloques. Una MI355X está hecha con ocho chips, cada uno con su propia L2, y el hardware reparte los bloques entre ellos por turnos. Dos bloques con números seguidos caen en chips distintos y no comparten la L2, por muy bien agrupados que estén, así que al ordenarlos hay que contar también en qué chip va a caer cada uno <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 9 y 10" />. Con matrices de 14 592, tenerlo en cuenta sube de 900 a 1068 TFLOPS <F id="17-2025-stanford-hipkittens-amd-kernels" en="tabla 4" />.
+
+El programa que escribe el usuario sigue hablando de traer, multiplicar y guardar teselas. Solo ha cambiado lo que hay debajo.
+
+## Lo que se calcula y en qué orden se recorre
+
+<Desarrolla tema="separar-que-y-como" />
+
+Separar esas dos cosas es una idea anterior a Triton. En 2012 se presentó Halide, un lenguaje para tratar imágenes en el que cada programa tiene dos partes. La primera dice cuánto vale cada píxel del resultado. La segunda, que se llama planificación, dice cómo recorrerlos:
+
+```cpp
+out.tile(x, y, xi, yi, 256, 32).vectorize(xi, 8).parallel(y);
+```
+
+Son teselas de 256 × 32 píxeles, que se calculan de ocho en ocho y con las filas de teselas repartidas entre los hilos <F id="17-2025-stanford-cs149-ai-gpu-opt" en="diapositiva 29" />. Cambiar esa línea cambia el tiempo y no la imagen, así que se puede probar sin miedo. El compilador de Halide no decide nada, y en el curso de Stanford lo cuentan así, diciendo que no es listo. Se limita a hacer con cuidado lo que manda la planificación <F id="17-2025-stanford-cs149-ai-gpu-opt" en="diapositiva 35" />.
+
+Nuestro kernel ya estaba partido igual. `Forma` y `grupo` son la planificación, y por eso pudimos probar 104 combinaciones sin tocar el código que multiplica. Los programas comprueban de paso que los órdenes dan los mismos bits.
+
+Triton se queda a medio camino. Los tamaños se los das tú, como en Halide, y el resto de la planificación la deduce el compilador a partir de las teselas. Sus autores lo presentan como una ventaja sobre Halide, y reconocen que a cambio el programa cuesta más de escribir <F id="17-2019-tillet-kung-cox-triton-mapl" en="pág. 3" />. En Halide basta con la fórmula de un píxel, y en Triton hay que pensar en teselas desde la primera línea.
+
+Hay quien delega también eso. En el mismo curso enseñan un bucle en el que un modelo de lenguaje escribe un kernel, lo ejecuta, mira el cronómetro y lo corrige <F id="17-2025-stanford-cs149-ai-gpu-opt" en="diapositiva 46" />. Es otra forma de ajuste automático, con una lista de configuraciones que nadie ha tenido que escribir. Ahí sí hay que comprobar cada vez que el resultado sigue siendo el mismo, porque el modelo puede cambiar cualquier línea y no solo las de la planificación.
+
+## Hasta dónde quieres bajar
+
+<Desarrolla tema="cuando-usar-cada-nivel" />
+
+De más arriba a más abajo, esto es lo que escribes y lo que te dan hecho:
+
+| | Escribes | Se ocupa de | Tarjetas |
+| --- | --- | --- | --- |
+| Una biblioteca | Una llamada | Todo | Las de su fabricante |
+| Triton | Teselas, en Python | Hilos, memoria compartida, esperas | NVIDIA y AMD |
+| ThunderKittens | Teselas, en C++ | Colocar cada tesela y solapar cargas con cuentas | NVIDIA, y HipKittens en AMD |
+| CUTLASS y CuTe | Teselas y layouts, en C++ | Calcular posiciones | NVIDIA |
+| CUDA | Lo que hace cada hilo | Elegir instrucciones y registros | NVIDIA |
+
+Empieza por arriba. Si la operación existe en cuBLAS y no hay nada que añadirle, es difícil mejorarla. Nuestro kernel la empata con matrices de 8192 y se queda un 7 % por detrás con las de 16 384, y para llegar ahí han hecho falta dos capítulos.
+
+Si falta la operación o quieres juntar varias en un kernel, lo que menos trabajo da es Triton. Lo que sale puede ser peor que lo que haría un experto. En multiplicaciones sobre tarjetas de AMD, HipKittens dice que va entre 1,3 y 3 veces más deprisa <F id="17-2025-stanford-hipkittens-amd-kernels" en="pág. 12" />. Lo dicen los autores de la alternativa, pero da una idea de lo que se puede dejar en la mesa. Para un kernel que se ejecuta un rato al día no importa. Para uno que ocupa mil tarjetas durante meses, compensa bajar un escalón y escribir teselas en C++.
+
+Y hay problemas que no están hechos de teselas. En <C id="scan-e-histograma">un histograma</C>, cada hilo escribe donde le dice su dato, y en una lista de partículas cada una tiene un número distinto de vecinas. Para eso, lo que hace falta es poder decir lo que hace cada hilo, y seguirás escribiendo CUDA.
+
+Ninguno de estos lenguajes ayuda cuando los datos no caben. Con n = 32 768, A y B en FP16 y C en `float` ocupan 8 GiB, toda la memoria de esta tarjeta. Una matriz mayor hay que repartirla, y las teselas también sirven para eso. Es lo que hace <C id="varias-gpu">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="franjas-a-la-vez" titulo="Las franjas que hacen falta a la vez" tipo="lapiz">
+
+Con n = 8192, teselas de 128 × 128 y 72 bloques a la vez, ¿cuántos MiB ocupan las franjas de A y de B que están en uso si los bloques van fila a fila? ¿Y en grupos de ocho filas? La L2 tiene 32 MiB. ¿Por qué el segundo caso va bien, si tampoco cabe?
+
+<Pista>
+
+Una franja son 128 filas de 8192 números de dos bytes. Para la última pregunta, piensa por qué tramo va cada bloque.
+
+</Pista>
+
+<Solucion>
+
+Cada franja ocupa 128 · 8192 · 2 bytes, que son 2 MiB.
+
+Fila a fila, los bloques del 0 al 63 llenan una fila de teselas y los ocho que quedan empiezan la siguiente. Son 2 franjas de A y 64 de B, 132 MiB.
+
+En grupos de ocho, 72 entre 8 son nueve columnas. Hacen falta 8 franjas de A y 9 de B, 34 MiB.
+
+Se pasa un poco de los 32, pero no hace falta que estén enteras. Los 72 bloques empiezan más o menos juntos y van avanzando por `k` al mismo paso. En cada momento solo se usa el tramo por el que van, y cuando todos lo han leído ya no lo va a pedir nadie. Lo que importa es cuántos comparten cada franja, porque ese es el número de lecturas que se ahorran.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="componer-a-mano" titulo="La tesela de B, a mano" tipo="lapiz">
+
+La tesela de B está tumbada. Tiene 128 columnas y 16 filas, o sea, (128, 16) : (1, 8192). La traen los mismos 128 hilos, con ocho números cada uno y dos viajes, así que los pasos siguen siendo 1, 8 y 1024. Compón los tres con la tesela. ¿Cuánto se avanza de un viaje al siguiente?
+
+<Pista>
+
+Para los hilos, el paso es 8 y la primera lista tiene 128 columnas. ¿Cuántos hilos caben en una fila antes de tener que bajar?
+
+</Pista>
+
+<Solucion>
+
+Los ocho números caben dentro de una fila y quedan como están, 8 : 1.
+
+En una fila de 128 caben 128 / 8 = 16 hilos, separados por ocho números. Los 128 hilos llenan 8 filas. Sale (16, 8) : (8, 8192).
+
+El paso de los viajes es 1024. Las 128 columnas gastan 128 de ese paso, y quedan 1024 / 128 = 8 filas. Cada fila son 8192, así que entre un viaje y el siguiente hay 8 · 8192 = 65 536 números.
+
+<Salida ejemplo="teselas/disposiciones" paso="tumbada" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-barrera-quita-triton" titulo="Para qué está cada barrera" tipo="lapiz">
+
+En `por_etapas`, la rama de una sola etapa tiene dos `__syncthreads()` en cada vuelta. Di qué podría salir mal si faltase la primera, y qué si faltase la segunda. Después explica por qué en la rama de dos etapas basta con una.
+
+<Pista>
+
+Son los dos peligros que busca el compilador de Triton. En uno, alguien lee demasiado pronto. En el otro, alguien escribe demasiado pronto.
+
+</Pista>
+
+<Solucion>
+
+Sin la primera, un warp puede ponerse a multiplicar cuando otro todavía no ha dejado su parte de la tesela. Leería números del tramo anterior.
+
+Sin la segunda, un hilo que ha acabado de multiplicar puede empezar a dejar el tramo siguiente en la misma tesela, mientras otro warp aún está leyendo el actual.
+
+Con dos etapas, en cada vuelta se lee la tesela `k % 2` y se escribe la otra. Dentro de la vuelta no se pisan. La barrera del final hace los dos trabajos a la vez. La vuelta siguiente lee la que se acaba de escribir, y para entonces ya está completa. Y escribe en la que se acaba de leer, que ya no necesita nadie.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sumar-filas-en-triton" titulo="Sumar cada fila en Triton" tipo="codigo">
+
+Escribe un kernel de Triton que sume cada fila de una matriz de `filas` × `columnas`, guardada por filas, y deje las sumas en un vector. Cada bloque se ocupa de `F` filas y las recorre en tramos de `T` columnas. Las medidas de la matriz pueden no ser múltiplos de `F` ni de `T`. ¿Con qué hay que rellenar los huecos que no se leen?
+
+<Pista>
+
+`tl.sum(tesela, 1)` suma cada fila de una tesela. `tl.load` admite un argumento `other`, con lo que se pone donde la máscara dice que no.
+
+</Pista>
+
+<Solucion>
+
+```python
+@triton.jit
+def sumar_filas(x, salida, filas, columnas,
+                F: tl.constexpr, T: tl.constexpr):
+    mias = tl.program_id(axis=0) * F + tl.arange(0, F)
+    dentro = mias < filas
+    suma = tl.zeros((F,), dtype=tl.float32)
+    for desde in range(0, columnas, T):
+        tramo = desde + tl.arange(0, T)
+        valen = dentro[:, None] & (tramo[None, :] < columnas)
+        sitios = x + mias[:, None] * columnas + tramo[None, :]
+        trozo = tl.load(sitios, mask=valen, other=0.0)
+        suma += tl.sum(trozo, 1)
+    tl.store(salida + mias, suma, mask=dentro)
+```
+
+Se rellenan con ceros, que no cambian una suma. Para sacar el mayor de cada fila habría que poner menos infinito. Si no dices nada, el contenido de esos huecos no está definido, y entraría en la suma cualquier cosa.
+
+La máscara tiene dos condiciones. `dentro` protege las filas que sobran en el último bloque, y la otra, las columnas que sobran en el último tramo. Al guardar solo hace falta la primera.
+
+No lo hemos ejecutado, como los demás de este capítulo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="textos-de-cualquier-largo" titulo="Un servicio con textos de cualquier longitud" tipo="diseno">
+
+Tu servicio hace atención sobre textos de entre 1 y 8192 posiciones, y cada petición tiene la suya. Usas `triton.autotune` con la longitud como clave y una lista de 36 configuraciones. En las pruebas iba bien, con textos de 4096. En producción, algunas peticiones tardan decenas de veces más que otras. ¿Qué está pasando? ¿Cómo lo arreglarías, y qué pierdes con el arreglo?
+
+<Pista>
+
+¿Cuántas claves distintas puede haber? ¿Qué se podría hacer con un texto de 3000 posiciones para que pareciese otro?
+
+</Pista>
+
+<Solucion>
+
+Puede haber 8192 claves. Cada vez que llega una longitud que no se había visto, se ejecutan las 36 configuraciones, y esa petición paga por todas. En las pruebas solo había una clave.
+
+Lo primero es que haya pocas claves. Se redondea la longitud hacia arriba, por ejemplo a 512, 1024, 2048, 4096 u 8192, y las posiciones que sobran se tapan con una máscara. Quedan cinco.
+
+Lo segundo es que ninguna petición pague las pruebas. Se hacen antes, en una tarjeta como la que va a trabajar, con esas cinco longitudes y la carga normal, y se guardan las ganadoras en un archivo. El servicio arranca con ellas puestas. Así todos los servidores ejecutan los mismos kernels, y si un día uno va más lento se puede comparar con los demás.
+
+Lo que se pierde es el relleno. Un texto de 2100 posiciones se calcula como si tuviera 4096. En una atención sin máscara, el trabajo crece con el cuadrado, y son casi cuatro veces más. Si hay muchos así, conviene añadir longitudes intermedias, o cambiar el kernel para que se salte las teselas que son todo relleno. La longitud de verdad se puede pasar como un argumento corriente, sin ponerla en la clave.
+
+</Solucion>
+
+</Ejercicio>

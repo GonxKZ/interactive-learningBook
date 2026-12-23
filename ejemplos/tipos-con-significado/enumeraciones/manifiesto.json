@@ -1,6 +1,6 @@
 {
   "id": "tipos-con-significado/enumeraciones",
-  "titulo": "Colores y figuras",
+  "titulo": "Listas de valores con nombre",
   "determinista": true,
   "archivos": [
     "mezcla.cpp",

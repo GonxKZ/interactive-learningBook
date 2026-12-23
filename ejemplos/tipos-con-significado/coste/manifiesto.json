@@ -31,7 +31,7 @@
     {
       "id": "sin-optimizar",
       "titulo": "Clang, sin optimizar",
-      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n -e '/^siguiente(int):/,/ret/p' -e '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -42,7 +42,7 @@
     {
       "id": "sin-optimizar-gcc",
       "titulo": "GCC, sin optimizar",
-      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n -e '/^siguiente(int):/,/ret/p' -e '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
       "espera": {
         "clase": "exito",
         "salida": {

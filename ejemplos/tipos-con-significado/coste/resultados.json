@@ -1,8 +1,8 @@
 {
   "id": "tipos-con-significado/coste",
-  "huella": "449e93a55752ff3d5242c47d43cfc04272dd8c0d9d4cdcbbefe70a2ffa57b909",
+  "huella": "acf6750f358fba24711214dfe289decd9fb77e35e64db1f089a0a1ab2c4a736e",
   "huellas": {
-    "manifiesto": "7f6bad338ad469e616f63fca8252dfac23e53d2c361512f0ca1f3177514a8b47",
+    "manifiesto": "7644bbd2e5ab01681016bb4f6971ca888834c8a116aa13fa0b6e636b62b3830c",
     "archivos": [
       {
         "nombre": "coste.cpp",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:57:49.772Z",
+  "ejecutado": "2026-12-23T04:25:09.789Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -37,18 +37,18 @@
     },
     {
       "id": "sin-optimizar",
-      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n -e '/^siguiente(int):/,/ret/p' -e '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "siguiente(IdUsuario):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 16\n\tmov\tdword ptr [rbp - 8], edi\n\tmov\tesi, dword ptr [rbp - 8]\n\tadd\tesi, 1\n\tlea\trdi, [rbp - 4]\n\tcall\tIdUsuario::IdUsuario(int)\n\tmov\teax, dword ptr [rbp - 4]\n\tadd\trsp, 16\n\tpop\trbp\n\tret\n",
+      "salida": "siguiente(int):\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tdword ptr [rbp - 4], edi\n\tmov\teax, dword ptr [rbp - 4]\n\tadd\teax, 1\n\tpop\trbp\n\tret\nsiguiente(IdUsuario):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 16\n\tmov\tdword ptr [rbp - 8], edi\n\tmov\tesi, dword ptr [rbp - 8]\n\tadd\tesi, 1\n\tlea\trdi, [rbp - 4]\n\tcall\tIdUsuario::IdUsuario(int)\n\tmov\teax, dword ptr [rbp - 4]\n\tadd\trsp, 16\n\tpop\trbp\n\tret\n",
       "errores": ""
     },
     {
       "id": "sin-optimizar-gcc",
-      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n -e '/^siguiente(int):/,/ret/p' -e '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "siguiente(IdUsuario):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 32\n\tmov\tDWORD PTR -20[rbp], edi\n\tmov\teax, DWORD PTR -20[rbp]\n\tlea\tedx, 1[rax]\n\tlea\trax, -4[rbp]\n\tmov\tesi, edx\n\tmov\trdi, rax\n\tcall\tIdUsuario::IdUsuario(int)\n\tmov\teax, DWORD PTR -4[rbp]\n\tleave\n\tret\n",
+      "salida": "siguiente(int):\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tDWORD PTR -4[rbp], edi\n\tmov\teax, DWORD PTR -4[rbp]\n\tadd\teax, 1\n\tpop\trbp\n\tret\nsiguiente(IdUsuario):\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 32\n\tmov\tDWORD PTR -20[rbp], edi\n\tmov\teax, DWORD PTR -20[rbp]\n\tlea\tedx, 1[rax]\n\tlea\trax, -4[rbp]\n\tmov\tesi, edx\n\tmov\trdi, rax\n\tcall\tIdUsuario::IdUsuario(int)\n\tmov\teax, DWORD PTR -4[rbp]\n\tleave\n\tret\n",
       "errores": ""
     }
   ]

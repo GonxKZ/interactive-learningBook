@@ -1,8 +1,8 @@
-enum class Color { Rojo, Verde, Azul };
-enum class Forma { Circulo, Cuadrado, Triangulo };
+enum class Dificultad { Facil, Normal, Dificil };
+enum class Puerta { Cerrada, Entornada, Abierta };
 
 int main() {
-    Color c = Color::Rojo;
-    int n = c + 1;
-    bool b = c >= Forma::Triangulo;
+    Dificultad d = Dificultad::Normal;
+    int n = d + 1;
+    bool b = d >= Puerta::Abierta;
 }

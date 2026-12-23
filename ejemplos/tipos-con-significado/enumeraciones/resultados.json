@@ -1,16 +1,16 @@
 {
   "id": "tipos-con-significado/enumeraciones",
-  "huella": "949efd51c72080ea0dadfd56deaf0dd33e9075e0d1c05fbb3f4192cbd2502587",
+  "huella": "8a930b2fc1d54492599802a2561a546c4639c9650c44f190b4191ffdf0299630",
   "huellas": {
     "manifiesto": "431066a90a84d7a61d38f143ca7464e579eb4b8ff40834968be90229baf25450",
     "archivos": [
       {
         "nombre": "mezcla.cpp",
-        "huella": "0455a16d7b85b71aad5148c83889397f48ac658b5bf42652690749ee6d6ef342"
+        "huella": "55534a92e1037ddb9cc144a0ccbbfff8d171c733af72dacf6cd3186b428e5798"
       },
       {
         "nombre": "con-ambito.cpp",
-        "huella": "e9422fa1ac617ee7f33415567eeeb555252652da67cc07520371690ca9595a3c"
+        "huella": "3dfbd6106f45bb75fab6901ce81f2839e7e3adb6da5bd76898ca4e10c3761ae1"
       },
       {
         "nombre": "fuera.cpp",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:51:45.187Z",
+  "ejecutado": "2026-12-23T04:26:15.245Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -35,16 +35,16 @@
       "orden": "g++ -std=c++23 mezcla.cpp -o mezcla && ./mezcla",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1\nfalse\n",
-      "errores": "mezcla.cpp: In function ‘int main()’:\nmezcla.cpp:9:26: warning: comparison between ‘enum color’ and ‘enum forma’ [-Wenum-compare]\n    9 |     std::println(\"{}\", c >= triangulo);\n      |                        ~~^~~~~~~~~~~~\n"
+      "salida": "2\nfalse\n",
+      "errores": "mezcla.cpp: In function ‘int main()’:\nmezcla.cpp:9:26: warning: comparison between ‘enum dificultad’ and ‘enum puerta’ [-Wenum-compare]\n    9 |     std::println(\"{}\", d >= abierta);\n      |                        ~~^~~~~~~~~~\n"
     },
     {
       "id": "mezcla-clang",
       "orden": "clang++ -std=c++23 mezcla.cpp -o mezcla && ./mezcla",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1\nfalse\n",
-      "errores": "mezcla.cpp:9:26: warning: comparison of different enumeration types ('color' and 'forma') is deprecated [-Wdeprecated-enum-compare]\n    9 |     std::println(\"{}\", c >= triangulo);\n      |                        ~ ^  ~~~~~~~~~\n1 warning generated.\n"
+      "salida": "2\nfalse\n",
+      "errores": "mezcla.cpp:9:26: warning: comparison of different enumeration types ('dificultad' and 'puerta') is deprecated [-Wdeprecated-enum-compare]\n    9 |     std::println(\"{}\", d >= abierta);\n      |                        ~ ^  ~~~~~~~\n1 warning generated.\n"
     },
     {
       "id": "mezcla-26",
@@ -52,15 +52,15 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "mezcla.cpp:9:26: error: invalid comparison of different enumeration types ('color' and 'forma') [-Wenum-enum-conversion]\n    9 |     std::println(\"{}\", c >= triangulo);\n      |                        ~ ^  ~~~~~~~~~\n1 error generated.\n"
+      "errores": "mezcla.cpp:9:26: error: invalid comparison of different enumeration types ('dificultad' and 'puerta') [-Wenum-enum-conversion]\n    9 |     std::println(\"{}\", d >= abierta);\n      |                        ~ ^  ~~~~~~~\n1 error generated.\n"
     },
     {
       "id": "mezcla-26-gcc",
       "orden": "g++ -std=c++26 mezcla.cpp -o mezcla && ./mezcla",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "1\nfalse\n",
-      "errores": "mezcla.cpp: In function ‘int main()’:\nmezcla.cpp:9:26: warning: comparison between ‘enum color’ and ‘enum forma’ [-Wenum-compare]\n    9 |     std::println(\"{}\", c >= triangulo);\n      |                        ~~^~~~~~~~~~~~\n"
+      "salida": "2\nfalse\n",
+      "errores": "mezcla.cpp: In function ‘int main()’:\nmezcla.cpp:9:26: warning: comparison between ‘enum dificultad’ and ‘enum puerta’ [-Wenum-compare]\n    9 |     std::println(\"{}\", d >= abierta);\n      |                        ~~^~~~~~~~~~\n"
     },
     {
       "id": "con-ambito",
@@ -68,7 +68,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "con-ambito.cpp: In function ‘int main()’:\ncon-ambito.cpp:6:15: error: no match for ‘operator+’ (operand types are ‘Color’ and ‘int’)\n    6 |     int n = c + 1;\n      |             ~ ^ ~\n      |             |   |\n      |             |   int\n      |             Color\ncon-ambito.cpp:7:16: error: no match for ‘operator>=’ (operand types are ‘Color’ and ‘Forma’)\n    7 |     bool b = c >= Forma::Triangulo;\n      |              ~ ^~ ~~~~~~~~~~~~~~~~\n      |              |           |\n      |              Color       Forma\ncon-ambito.cpp:7:16: note: there are 2 candidates\n    7 |     bool b = c >= Forma::Triangulo;\n      |              ~~^~~~~~~~~~~~~~~~~~~\ncon-ambito.cpp:7:16: note: candidate 1: ‘operator>=(Forma, Forma)’ (built-in)\ncon-ambito.cpp:7:16: note: no known conversion for argument 1 from ‘Color’ to ‘Forma’\ncon-ambito.cpp:7:16: note: candidate 2: ‘operator>=(Color, Color)’ (built-in)\ncon-ambito.cpp:7:16: note: no known conversion for argument 2 from ‘Forma’ to ‘Color’\n"
+      "errores": "con-ambito.cpp: In function ‘int main()’:\ncon-ambito.cpp:6:15: error: no match for ‘operator+’ (operand types are ‘Dificultad’ and ‘int’)\n    6 |     int n = d + 1;\n      |             ~ ^ ~\n      |             |   |\n      |             |   int\n      |             Dificultad\ncon-ambito.cpp:7:16: error: no match for ‘operator>=’ (operand types are ‘Dificultad’ and ‘Puerta’)\n    7 |     bool b = d >= Puerta::Abierta;\n      |              ~ ^~ ~~~~~~~~~~~~~~~\n      |              |            |\n      |              Dificultad   Puerta\ncon-ambito.cpp:7:16: note: there are 2 candidates\n    7 |     bool b = d >= Puerta::Abierta;\n      |              ~~^~~~~~~~~~~~~~~~~~\ncon-ambito.cpp:7:16: note: candidate 1: ‘operator>=(Puerta, Puerta)’ (built-in)\ncon-ambito.cpp:7:16: note: no known conversion for argument 1 from ‘Dificultad’ to ‘Puerta’\ncon-ambito.cpp:7:16: note: candidate 2: ‘operator>=(Dificultad, Dificultad)’ (built-in)\ncon-ambito.cpp:7:16: note: no known conversion for argument 2 from ‘Puerta’ to ‘Dificultad’\n"
     },
     {
       "id": "fuera",

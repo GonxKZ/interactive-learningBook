@@ -1,10 +1,10 @@
 #include <print>
 
-enum color { rojo, verde, azul };
-enum forma { circulo, cuadrado, triangulo };
+enum dificultad { facil, normal, dificil };
+enum puerta { cerrada, entornada, abierta };
 
 int main() {
-    color c = rojo;
-    std::println("{}", c + 1);
-    std::println("{}", c >= triangulo);
+    dificultad d = normal;
+    std::println("{}", d + 1);
+    std::println("{}", d >= abierta);
 }

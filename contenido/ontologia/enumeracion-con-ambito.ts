@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'scoped enumeration',
   variantes: ['enumeraciones con ámbito', 'enum class', 'enum struct', 'scoped enumeration'],
   necesidad:
-    'Con un `enum` de C, un color se puede comparar con una figura y sumar con un entero, y dos listas del mismo archivo no pueden tener las dos un valor que se llame `rojo`.',
+    'Con un `enum` de C, la dificultad de un juego se puede comparar con el estado de una puerta y sumar con un entero, y dos listas del mismo archivo no pueden tener las dos un valor que se llame `normal`.',
   definicion:
     'Una [[enumeracion|enumeración]] cuyos valores se nombran con el nombre del tipo delante, `Color::Rojo`, y que no se convierte en entero si no se pide.',
   frontera:

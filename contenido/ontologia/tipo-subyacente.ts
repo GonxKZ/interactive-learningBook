@@ -24,7 +24,7 @@ export default definirTermino({
       noExiste: 'Cada miembro es un objeto que guarda el valor que se le haya dado, de cualquier tipo.',
     },
     rust: {
-      como: 'Lo elige el compilador, que usa el más pequeño que basta. Con `#[repr(u8)]` se fija.',
+      como: 'Lo elige el compilador, que puede usar uno más pequeño que `isize` si le basta. Con `#[repr(u8)]` se fija.',
       codigo: '#[repr(u8)]\nenum Color { Rojo, Verde }',
     },
     cuda: { como: 'Como en C++.' },

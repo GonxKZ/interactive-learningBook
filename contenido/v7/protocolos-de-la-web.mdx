@@ -35,7 +35,7 @@ Cada trozo lleva delante su tamaño en hexadecimal, y uno de tamaño cero cierra
 
 Una cabecera puede aparecer varias veces. Para la mayoría, eso significa lo mismo que escribir los valores juntos, separados por comas. `Set-Cookie` es la excepción, y hay que leer cada una por separado <F id="fielding-2022-rfc9110-http-semantics" en="§5.3" />.
 
-El servidor contesta a cada petición sin recordar las anteriores. Quien quiera recordar algo, como que esta persona ya ha dado su contraseña, usa una *cookie*. Es un texto corto que el servidor manda una vez en `Set-Cookie` y que el navegador le repite en todas las peticiones siguientes <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Background»" />. La memoria se guarda en el cliente y viaja cada vez.
+El servidor contesta a cada petición sin recordar las anteriores. Quien quiera recordar algo, como que esta persona ya ha dado su contraseña, usa una *cookie*. Es un texto corto que el servidor manda una vez en `Set-Cookie` y que el navegador le repite en todas las peticiones siguientes a ese sitio <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Background»" />. La memoria se guarda en el cliente y viaja cada vez.
 
 ## Un servidor web cabe en una página
 
@@ -45,9 +45,9 @@ Con lo anterior ya se puede escribir un servidor. Espera una conexión, lee hast
 
 <Codigo ejemplo="protocolos-de-la-web/servidor" archivo="servidor.py" region="casos" />
 
-Una ruta parece el nombre de un archivo, y en este servidor lo es, pero lo decide él. Podría buscar en una base de datos o inventarse la respuesta. Greg Wilson lo cuenta en el servidor de quinientas líneas del que sale este capítulo, y lo organiza como una lista de casos que se prueban en orden: no existe, es un archivo, es una carpeta con índice, es un programa <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Listing Directories»" />. Para que el servidor haga algo nuevo se añade un caso a la lista, y los que había no se tocan.
+Una ruta parece el nombre de un archivo, y en este servidor lo es, pero lo decide él. Podría buscar en una base de datos o inventarse la respuesta. Greg Wilson escribió un servidor para el libro *500 Lines or Less* y lo organizó como una lista de casos que se prueban en orden: no existe, es un archivo, es una carpeta con índice, es un programa <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Listing Directories»" />. Para que el servidor haga algo nuevo se añade un caso a la lista, y los que había no se tocan.
 
-El nuestro sirve una página y un texto, y contesta 404 a lo demás:
+El nuestro sirve una página y un texto, y contesta 404 a lo demás. Atiende a una persona cada vez y se salta alguna obligación, como la de rechazar una petición sin `Host`:
 
 <Salida ejemplo="protocolos-de-la-web/servidor" paso="normal" />
 
@@ -204,7 +204,7 @@ La norma deja usar HTTP/2 sin cifrar, y los navegadores más usados no lo hacen 
 
 El número de los últimos cuatro bytes es lo que hace falta para que las respuestas dejen de ir en fila. Un <Define id="flujo-http2">flujo</Define> es una petición con su respuesta, y todas las tramas que son suyas llevan su número. Los que abre el cliente son impares, 1, 3, 5, y no se repiten nunca en la misma conexión <F id="thomson-2022-rfc9113-http2" en="§5.1.1" />.
 
-La petición es un mensaje, y la respuesta, otro. Cada mensaje es una trama HEADERS, con las DATA que hagan falta detrás. Como cada trama dice de quién es, las de un flujo se pueden mezclar con las de otro. Este servidor tiene una página larga y otra corta, y las manda por turnos de diez bytes:
+La petición es un mensaje, y la respuesta, otro. Cada mensaje es una trama HEADERS y, si lleva cuerpo, las DATA que hagan falta detrás. Como cada trama dice de quién es, las de un flujo se pueden mezclar con las de otro. Este servidor tiene una página larga y otra corta, y las manda por turnos de diez bytes:
 
 <Salida ejemplo="protocolos-de-la-web/http2" paso="turnos" />
 
@@ -240,7 +240,7 @@ El resto del archivo escribe y lee esas tres formas. Con las peticiones de ejemp
 
 <Salida ejemplo="protocolos-de-la-web/http2" paso="norma" />
 
-Ahora, la página de las ocho piezas, pedida por Chrome a un servidor de HTTP/2. Es la misma petición de 561 bytes ocho veces, con una cifra distinta en la ruta.
+Ahora, la página de las ocho piezas, pedida por Chrome a un servidor de HTTP/2. Es la misma petición ocho veces, con una cifra distinta en la ruta. En HTTP/1.1 ocuparía 561 bytes, cinco menos que antes, porque aquí Chrome quita `Connection` y añade `priority`.
 
 <Predice id="la-segunda-pieza" pregunta="La primera pieza ha ocupado 116 bytes, con la cabecera de la trama incluida. ¿Cuántos ocupa la segunda?" ejemplo="protocolos-de-la-web/http2" paso="comparar">
   <Opcion>Otros 116, porque la compresión hace lo mismo con cada una</Opcion>
@@ -269,7 +269,7 @@ SPDY comprimía las cabeceras con zlib y las dejaba en un 12 o un 15 % de su tam
 
 <Desarrolla tema="una-conexion-por-origen" />
 
-Con flujos ya no hacen falta seis conexiones. Chrome ha mandado las diez peticiones por la misma, y esto es todo lo que ha salido de él:
+Con flujos ya no hacen falta seis conexiones. Chrome ha pedido la página, las ocho piezas y dos avisos de la prueba por la misma, y esto es todo lo que ha salido de él:
 
 <Salida ejemplo="protocolos-de-la-web/http2" paso="tramas" />
 
@@ -314,7 +314,7 @@ Una <Define id="trama-websocket">trama de WebSocket</Define> tiene entre 2 y 14 
 
 <Diseccion id="dis-una-trama-de-websocket" />
 
-Los siete bits de la longitud llegan a 125. El 126 y el 127 son señales. Un 126 quiere decir que la longitud de verdad está en los dos bytes siguientes, y un 127, que está en los ocho siguientes <F id="fette-2011-rfc6455-websocket" en="§5.2" />. Estos son los cinco mensajes que mandó la página, con textos de 4, 200 y 70 000 letras:
+Los siete bits de la longitud llegan a 125. El 126 y el 127 son señales. Un 126 quiere decir que la longitud de verdad está en los dos bytes siguientes, y un 127, que está en los ocho siguientes <F id="fette-2011-rfc6455-websocket" en="§5.2" />. Estas son las cinco tramas que mandó la página. Hay tres textos, de 4, 200 y 70 000 letras, veinte bytes sueltos y el cierre:
 
 <Salida ejemplo="protocolos-de-la-web/websocket" paso="tramas" />
 

@@ -960,6 +960,15 @@
     max-inline-size: none;
   }
 
+  .bits[data-forma='cinta'] :is(.bits__grupo, .bits__octeto) {
+    flex: none;
+    max-inline-size: none;
+  }
+
+  .bits[data-forma='cinta'] .bits__fila {
+    flex-wrap: nowrap;
+  }
+
   /* En un sitio estrecho, el nombre y lo que vale cada fila van encima de sus casillas y no a su lado. */
   @container (inline-size < 14.25rem) {
     .bits:not([data-forma='cinta']) .bits__octeto {

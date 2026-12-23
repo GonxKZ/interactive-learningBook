@@ -113,15 +113,17 @@
   }
 
   /*
-   * Con la letra al doble en un teléfono, la letra crece hasta donde deja el papel: ocho bytes por fila, o los veinte
-   * bits del campo más largo de RISC-V, que va en dos renglones. La cinta y la lectura siguen cabiendo en una página.
+   * Con la letra al doble en un teléfono, la letra crece hasta donde deja el papel. A lo ancho tienen que caber ocho
+   * bytes, o los veinte bits del campo más largo de RISC-V. A lo alto, el nombre, las filas de bytes y la lectura.
    */
   @container vista (max-width: 13rem) {
     .deco-reglamento,
     .deco-bytes,
     .deco-lectura {
-      --renglon: max(24px, 13.2cqi);
-      font-size: 9cqi;
+      --rayas: calc(2 * var(--e1) + 6px + 2px * var(--filas));
+      --todos: calc(1 + var(--filas) + var(--renglones-estrecho));
+      --renglon: clamp(24px, (var(--alto-de-dibujo, 30rem) - var(--rayas)) / var(--todos), 1.5rem);
+      font-size: min(9cqi, 0.68 * var(--renglon));
       line-height: var(--renglon);
     }
 

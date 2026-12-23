@@ -15,12 +15,16 @@ const ISAS: readonly { readonly valor: Isa; readonly rotulo: string }[] = [
   { valor: 'riscv64', rotulo: 'RISC-V' },
 ];
 
-/** Los renglones que va a ocupar la lectura cuando acabe. */
+/** Las filas de bytes, a ocho por fila, y los renglones que va a ocupar la lectura cuando acabe. */
 function sitioPara(
   estado: Props['estado'],
-): CSSProperties & Readonly<Record<'--renglones' | '--renglones-estrecho', number>> {
+): CSSProperties & Readonly<Record<'--filas' | '--renglones' | '--renglones-estrecho', number>> {
   const { ancho, estrecho } = renglonesQueHaranFalta(estado);
-  return { '--renglones': ancho, '--renglones-estrecho': estrecho };
+  return {
+    '--filas': Math.ceil(estado.bytes.length / 8),
+    '--renglones': ancho,
+    '--renglones-estrecho': estrecho,
+  };
 }
 
 /** Cada bit ocupa lo mismo, salvo que el campo sea tan estrecho que no se pueda tocar. */
@@ -30,7 +34,7 @@ const columnasDe = (celdas: readonly Celda[]): CSSProperties & Readonly<Record<'
 
 function Vista({ estado, pieza }: Props) {
   return (
-    <div className="deco">
+    <div className="deco" style={sitioPara(estado)}>
       <p className="deco-reglamento" {...pieza('reglamento')}>
         {ISAS.find(({ valor }) => valor === estado.isa)?.rotulo}
       </p>
@@ -48,7 +52,7 @@ function Vista({ estado, pieza }: Props) {
           </span>
         ))}
       </div>
-      <div className="deco-lectura" style={sitioPara(estado)} {...pieza('lectura')}>
+      <div className="deco-lectura" {...pieza('lectura')}>
         {lecturasDe(estado).map(({ id, byte, texto, renglones }) => (
           <div key={id} className="deco-trozo" {...pieza(id)}>
             <span className="deco-lugar">{byte}</span>

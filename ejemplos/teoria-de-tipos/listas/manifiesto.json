@@ -1,0 +1,33 @@
+{
+  "id": "teoria-de-tipos/listas",
+  "titulo": "El teorema de las listas",
+  "determinista": true,
+  "archivos": [
+    "listas.hpp",
+    "teorema.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "teorema",
+      "titulo": "Todas las listas de hasta cuatro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra teorema.cpp -o teorema && ./teorema",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ordenada      121   13\nsolo_pares      1  121"
+        }
+      }
+    },
+    {
+      "id": "teorema-clang",
+      "titulo": "Todas las listas de hasta cuatro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra teorema.cpp -o teorema && ./teorema",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ordenada      121   13\nsolo_pares      1  121"
+        }
+      }
+    }
+  ]
+}

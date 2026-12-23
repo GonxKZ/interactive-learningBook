@@ -1,0 +1,42 @@
+{
+  "id": "teoria-de-tipos/listas",
+  "huella": "d2e65d26533868cad564cf5e2b6864d732c195dca84173e86c9cee61fb82c544",
+  "huellas": {
+    "manifiesto": "0c0ac4b5b74af3f41470278c3438f6d9fb2d83221622f4a673bd427284d89888",
+    "archivos": [
+      {
+        "nombre": "listas.hpp",
+        "huella": "512ad7ba8da5364d230a5989d4e451f0af217b7676dea120d0c23b1668899c36"
+      },
+      {
+        "nombre": "teorema.cpp",
+        "huella": "20cfdc62bf61ffb54ecfaf7fa194cc802db4a503176c2496388d1e1feb0bf681"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:25:53.142Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "teorema",
+      "orden": "g++ -std=c++23 -Wall -Wextra teorema.cpp -o teorema && ./teorema",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "121 listas     n+1   -n\nal_reves      121  121\nsin_primero   121  121\nordenada      121   13\nsolo_pares      1  121\n",
+      "errores": ""
+    },
+    {
+      "id": "teorema-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra teorema.cpp -o teorema && ./teorema",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "121 listas     n+1   -n\nal_reves      121  121\nsin_primero   121  121\nordenada      121   13\nsolo_pares      1  121\n",
+      "errores": ""
+    }
+  ]
+}

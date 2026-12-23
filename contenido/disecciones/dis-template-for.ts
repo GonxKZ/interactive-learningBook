@@ -43,7 +43,7 @@ const diseccion: Diseccion = {
       nombre: 'Expandir',
       categoria: 'norma',
       queEs: 'Pide una copia del cuerpo por elemento.',
-      porQue: 'Se aprovechan dos palabras que ya estaban, y no hay que reservar ninguna nueva.',
+      porQue: 'Los campos pueden ser de tipos distintos, y cada copia se compila con el suyo.',
       sinElla: 'Un `for` corriente compila el cuerpo una vez, y `m` no sería una constante.',
       cita: p1306('§3'),
     },

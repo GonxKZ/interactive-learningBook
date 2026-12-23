@@ -71,7 +71,7 @@ const diseccion: Diseccion = {
       nombre: 'El operador de reflexión',
       categoria: 'norma',
       queEs: 'Convierte lo que tiene detrás en un `info`.',
-      porQue: 'Es la única puerta del código a los valores.',
+      porQue: 'Es la entrada para todo lo que tiene nombre.',
       sinElla: '`Particula::masa` a secas sería intentar usar el campo, y falta la partícula.',
       cita: n5050('§7.6.2.10, párr. 1'),
     },

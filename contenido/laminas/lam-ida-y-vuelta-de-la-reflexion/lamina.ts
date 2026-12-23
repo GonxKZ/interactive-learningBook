@@ -57,7 +57,7 @@ const lamina: Lamina = {
       nombre: 'La subida',
       categoria: 'norma',
       queEs: 'El operador `^^`.',
-      porQue: 'Es la única escalera hacia arriba.',
+      porQue: 'Por aquí sube todo lo que tiene nombre.',
       cita: { recurso: N5050, lugar: '§7.6.2.10, párr. 1' },
     },
     {
@@ -286,7 +286,7 @@ const lamina: Lamina = {
       tipo: 'necesita',
       desde: 'valores/clase',
       hacia: 'subida/operador',
-      explicacion: 'No hay otra forma de conseguir el primer reflejo.',
+      explicacion: 'El reflejo de una clase se consigue poniendo `^^` delante de su nombre.',
     },
   ],
   recorridos: [

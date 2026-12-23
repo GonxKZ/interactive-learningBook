@@ -3313,12 +3313,12 @@ const pruebasQueBuscan = planificar({
     {
       id: 'propiedades',
       compromiso:
-        'Qué es una propiedad en el sentido de QuickCheck, cómo se escribe una para L (lo que escribe el intérprete coincide con un modelo de la especificación) y qué es un oráculo.',
+        'Qué es una propiedad en el sentido de QuickCheck, cómo se escribe una para las cuentas enteras de L, escritas en C y comparadas con un modelo de la especificación, y qué es un oráculo.',
     },
     {
       id: 'generadores-con-bordes',
       compromiso:
-        'Cómo se generan entradas que encuentran fallos (valores de borde como 0, ±1, MAX y MIN + 1, tamaños crecientes) y por qué el azar uniforme casi nunca llega a ellos.',
+        'Cómo se generan entradas que encuentran fallos (valores de borde como 0, ±1, el mayor y el menor entero, y números de todos los tamaños) y por qué el azar uniforme casi nunca llega a ellos.',
     },
     {
       id: 'encoger',
@@ -3328,12 +3328,12 @@ const pruebasQueBuscan = planificar({
     {
       id: 'mutantes',
       compromiso:
-        'Qué es la prueba de mutación, cómo se generan mutantes del intérprete de L y qué dice la proporción de mutantes muertos sobre unas pruebas.',
+        'Qué es la prueba de mutación, cómo se generan mutantes de las cuentas enteras de L y qué dice la proporción de mutantes muertos sobre unas pruebas.',
     },
     {
       id: 'mutantes-equivalentes',
       compromiso:
-        'Por qué `a + (-b)` en lugar de `a - b` sobrevive a cualquier prueba, cómo se reconoce un mutante equivalente y por qué impide llegar siempre al 100 %.',
+        'Por qué cambiar `a + b` por `b + a` sobrevive a cualquier prueba, por qué `a + (-b)` es equivalente a `a - b` en el intérprete de L y no en C, cómo se reconoce un mutante equivalente y por qué impide llegar siempre al 100 %.',
     },
     {
       id: 'fuzzing-guiado-por-cobertura',
@@ -3399,11 +3399,13 @@ const pruebasQueBuscan = planificar({
     '06-2026-aflplusplus-fuzzing-in-depth',
     '06-2011-yang-regehr-finding-bugs-c-compilers-csmith',
     '06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm',
-  ],
-  lecturas: [
-    '06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce',
     '06-2011-lattner-what-every-c-programmer-should-know-ub-3',
+    '04-especificacion-2024-wg14-c23-n3220',
+    'intel-2025-sdm-vol2a',
+    'lee-seshia-2025-embedded-systems-2ed',
+    'mckenney-2026-perfbook',
   ],
+  lecturas: ['06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce'],
   hilos: ['mini-lenguaje'],
 });
 

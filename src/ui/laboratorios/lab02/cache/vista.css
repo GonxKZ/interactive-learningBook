@@ -763,10 +763,8 @@
 
   /* Tampoco en una pantalla baja, donde hacen falta esos renglones para la memoria. */
   @media (height < 52rem) {
-    @container (width >= 22rem) {
-      .cache-clave {
-        display: none;
-      }
+    .cache-clave {
+      display: none;
     }
   }
 

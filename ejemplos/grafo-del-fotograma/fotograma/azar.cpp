@@ -75,6 +75,62 @@ int pisadas(const Grafo& g) {
     return mal;
 }
 
+// Las parejas de pases que tocan los mismos bytes, si uno de los dos los
+// pinta, y cuántas no tienen una barrera que haga esperar al segundo.
+struct Parejas { int todas, sueltas; };
+Parejas sin_barrera(const Grafo& g) {
+    struct Uso { int recurso; bool pinta; };
+    const auto usos = [&](int p) {
+        std::vector<Uso> r;
+        for (const int v : g.lee(p))
+            r.push_back({g.versiones[std::size_t(v)].recurso, false});
+        for (const int v : g.escribe(p))
+            r.push_back({g.versiones[std::size_t(v)].recurso, true});
+        return r;
+    };
+    const auto chocan = [&](Uso a, Uso b) {
+        const Recurso &x = g.recursos[std::size_t(a.recurso)],
+                      &y = g.recursos[std::size_t(b.recurso)];
+        return (a.pinta || b.pinta) &&
+               (a.recurso == b.recurso ||
+                (!x.de_fuera && !y.de_fuera && g.se_pisan(x, y)));
+    };
+    Parejas r{};
+    for (int q = 0; q < int(g.pases.size()); ++q)
+        for (int p = 0; p < q; ++p) {
+            if (g.pases[std::size_t(p)].sobra || g.pases[std::size_t(q)].sobra)
+                continue;
+            const auto unos = usos(p), otros = usos(q);
+            if (std::ranges::none_of(unos, [&](Uso a) {
+                    return std::ranges::any_of(
+                        otros, [&](Uso b) { return chocan(a, b); });
+                }))
+                continue;
+            ++r.todas;
+            r.sueltas += std::ranges::none_of(g.barreras, [&](const Barrera& b) {
+                return b.acaba >= p && b.espera <= q && b.espera > p;
+            });
+        }
+    return r;
+}
+
+// Un pase no puede ir a la otra cola si, mientras, la principal pinta en algo
+// que usa él. Eso lo tiene que mirar quien lo aparta.
+bool se_puede_apartar(const Grafo& g, int aparte) {
+    const auto usa = [&](int recurso) {
+        const auto es = [&](int v) {
+            return g.versiones[std::size_t(v)].recurso == recurso;
+        };
+        return std::ranges::any_of(g.lee(aparte), es) ||
+               std::ranges::any_of(g.escribe(aparte), es);
+    };
+    for (int p = aparte + 1; p < g.donde_espera(aparte); ++p)
+        if (!g.pases[std::size_t(p)].sobra)
+            for (const int v : g.escribe(p))
+                if (usa(g.versiones[std::size_t(v)].recurso)) return false;
+    return true;
+}
+
 // Lo que usa el pase de la otra cola no puede estar donde nada de lo que usan
 // los de la principal mientras tanto.
 bool se_pisan_las_colas(const Grafo& g, int aparte) {
@@ -103,6 +159,7 @@ int main() {
     int mal_quitados = 0, mal_leidas = 0, por_llegada = 0, por_tamano = 0;
     int cortadas = 0, sube = 0, con_dos = 0, a_la_vez_mal = 0;
     std::size_t sobran = 0, pases = 0;
+    Parejas parejas{};
     for (int i = 0; i < CUANTOS; ++i) {
         Grafo g = al_azar(azar, 3 + hasta(azar, 14), false);
         g.compila(Orden::por_llegada);
@@ -118,6 +175,10 @@ int main() {
         g.reparte(Orden::por_tamano);
         mal_leidas += pisadas(g);
         por_tamano += g.bytes == g.minimo();
+        g.pon_barreras();
+        const auto [todas, sueltas] = sin_barrera(g);
+        parejas.todas += todas;
+        parejas.sueltas += sueltas;
 
         // Con las vidas apuntadas un pase más cortas tiene que notarse.
         for (Recurso& r : g.recursos)
@@ -130,7 +191,7 @@ int main() {
         const int p = int(std::ranges::find_if(dos.pases, [](const Pase& q) {
                               return q.aparte && !q.sobra;
                           }) - dos.pases.begin());
-        if (p == int(dos.pases.size())) continue;
+        if (p == int(dos.pases.size()) || !se_puede_apartar(dos, p)) continue;
         ++con_dos;
         a_la_vez_mal += se_pisan_las_colas(dos, p);
         const std::size_t juntas = dos.minimo();
@@ -142,6 +203,8 @@ int main() {
     std::println("lecturas que encuentran otra cosa   {:>6}", mal_leidas);
     std::println("con las vidas un pase más cortas    {:>6} grafos fallan",
                  cortadas);
+    std::println("parejas que tocan los mismos bytes  {:>6}", parejas.todas);
+    std::println("de esas, sin barrera entre medias   {:>6}", parejas.sueltas);
     std::println("");
     std::println("llegan a lo mínimo, por llegada     {:>6}", por_llegada);
     std::println("llegan a lo mínimo, por tamaño      {:>6}", por_tamano);

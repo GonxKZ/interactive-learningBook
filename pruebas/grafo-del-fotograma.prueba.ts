@@ -88,6 +88,7 @@ it('compartir la memoria no cambia ni un píxel, y el reparto aguanta diez mil f
   expect(texto).toMatch(/píxeles, 0 distintos/u);
   expect(texto).toMatch(/pases mal quitados o mal dejados +0$/mu);
   expect(texto).toMatch(/lecturas que encuentran otra cosa +0$/mu);
+  expect(texto).toMatch(/sin barrera entre medias +0$/mu);
   expect(texto).toMatch(/se pisan las dos colas +0$/mu);
 });
 

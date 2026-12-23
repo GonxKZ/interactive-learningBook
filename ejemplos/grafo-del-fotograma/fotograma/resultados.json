@@ -1,6 +1,6 @@
 {
   "id": "grafo-del-fotograma/fotograma",
-  "huella": "6b07f88e8b59cc6c848dde5eac1bf888b94077cc164aa914f940b2a3fcf8362d",
+  "huella": "5fd117cad71ebfddd730ba18282c26728e7af74678cc497b71eeb9a2e0351eec",
   "huellas": {
     "manifiesto": "fccf37f1f18fe9ae263cf9b37dde6ca9ffd4207c118e080f609d3103734ba702",
     "archivos": [
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "azar.cpp",
-        "huella": "e2c6853ddda8b9c941cc523a081e73908da58c14f5ad56e11e4e11b6c2d8906e"
+        "huella": "90765c7acaa25c83cdc4ef871a7ba49374f2718e8a30643930d9a6900e64079f"
       },
       {
         "nombre": "coste.cpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:37:56.432Z",
+  "ejecutado": "2026-12-23T09:04:30.379Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -115,7 +115,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "10000 grafos, 95270 pases, sobran 43142\npases mal quitados o mal dejados         0\nlecturas que encuentran otra cosa        0\ncon las vidas un pase más cortas      9307 grafos fallan\n\nllegan a lo mínimo, por llegada       4340\nllegan a lo mínimo, por tamaño        7864\n\ncon un pase en la otra cola           5059\nde esos, se pisan las dos colas          0\nde esos, piden más memoria             624\n",
+      "salida": "10000 grafos, 95270 pases, sobran 43142\npases mal quitados o mal dejados         0\nlecturas que encuentran otra cosa        0\ncon las vidas un pase más cortas      9307 grafos fallan\nparejas que tocan los mismos bytes  118652\nde esas, sin barrera entre medias        0\n\nllegan a lo mínimo, por llegada       4340\nllegan a lo mínimo, por tamaño        7864\n\ncon un pase en la otra cola           4983\nde esos, se pisan las dos colas          0\nde esos, piden más memoria             589\n",
       "errores": ""
     },
     {

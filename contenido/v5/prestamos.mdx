@@ -472,7 +472,7 @@ Lo segundo se consigue con `buscar_o_crear`, donde la referencia sale de la func
 
 <Salida ejemplo="prestamos/ej-juntar" paso="nll" />
 
-Si se va por el `else`, `elegida` sigue mirando a `primera`, y cambiar `segunda` no molesta a nadie. NLL apunta para `elegida` una sola lista de puntos, y en ella entra el préstamo de `segunda` por las dos ramas. Polonius lo acepta, y escribe un 7 por una rama y un 8 por la otra.
+Si se va por el `else`, `elegida` sigue mirando a `primera`, y cambiar `segunda` no molesta a nadie. Como `elegida` se lee al final, en su lista de puntos están las dos ramas. El préstamo de `segunda` puede llegar a `elegida`, y NLL lo da por en pie en toda la lista, también en el `else`. Polonius lo acepta, y escribe un 7 por una rama y un 8 por la otra.
 
 El error más probable es creer que Polonius es más permisivo en general. Las reglas son las mismas, y lo que cambia es que sigue mejor la pista de cada referencia.
 

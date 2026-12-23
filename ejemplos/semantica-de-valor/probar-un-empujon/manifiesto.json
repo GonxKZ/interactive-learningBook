@@ -1,0 +1,64 @@
+{
+  "id": "semantica-de-valor/probar-un-empujon",
+  "titulo": "Una partícula, su estela y una copia para probar",
+  "archivos": [
+    "estela.hpp",
+    "con-copia.hpp",
+    "con-vector.hpp",
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con la copia que pone el compilador",
+      "orden": "g++ -std=c++23 -Wall -Wextra probar.cpp -o probar && stdbuf -oL ./probar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Los avisos corrientes de los dos compiladores",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c probar.cpp && clang++ -std=c++23 -Wall -Wextra -c probar.cpp && echo \"ningún aviso\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ningún aviso"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso que hay que pedir",
+      "orden": "g++ -std=c++23 -Wdeprecated-copy-dtor -fno-diagnostics-show-caret -c probar.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "[-Wdeprecated-copy-dtor]"
+      }
+    },
+    {
+      "id": "con-copia",
+      "titulo": "Con una copia de verdad",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DESTELA='\"con-copia.hpp\"' probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la prueba ha terminado"
+        }
+      }
+    },
+    {
+      "id": "con-vector",
+      "titulo": "Con un vector dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DESTELA='\"con-vector.hpp\"' probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la prueba ha terminado"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

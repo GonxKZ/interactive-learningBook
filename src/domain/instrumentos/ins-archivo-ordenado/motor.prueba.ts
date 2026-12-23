@@ -46,7 +46,7 @@ describe('sin huecos', () => {
       Array.from({ length: 33 }, (_, i) => i),
     );
     expect(estado.metidas).toBe(32);
-    expect(textos.at(-1)).toContain('El 32 no cabe. Hay 32 elementos');
+    expect(textos.at(-1)).toContain('El 32 no cabe. Con él, el array tendría 33 elementos');
   });
 });
 
@@ -82,7 +82,7 @@ describe('con huecos', () => {
     const { estado, textos } = trasMeter(true, seguidas);
     const primera = textos.findIndex((texto) => texto.includes('no cabe'));
     expect(primera).toBeGreaterThanOrEqual(16);
-    expect(textos[primera]).toMatch(/Hay \d+ elementos, y en ningún trozo queda sitio/u);
+    expect(textos[primera]).toMatch(/tendría (?:1[7-9]|20) elementos, más de los que admite/u);
     expect(clavesDe(estado.casillas).length).toBeLessThan(20);
     expect(estado.pendientes).toEqual([]);
   });

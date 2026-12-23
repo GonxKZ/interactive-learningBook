@@ -43,7 +43,7 @@ export function narrar(suceso: Suceso): Narracion {
       return { texto: `El ${suceso.clave} ya está.`, piezas: ['array'] };
     case 'lleno':
       return {
-        texto: `El ${suceso.clave} no cabe. Hay ${elementos(suceso.hay)}, y en ningún trozo queda sitio. Tocaría pasarlos a un array del doble.`,
+        texto: `El ${suceso.clave} no cabe. Con él, el array tendría ${elementos(suceso.hay + 1)}, más de los que admite. Tocaría pasarlos a uno del doble.`,
         piezas: ['array'],
       };
     case 'sin-pendientes':

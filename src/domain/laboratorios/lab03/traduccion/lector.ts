@@ -5,7 +5,7 @@ import { hex } from '../comun/direcciones.ts';
 import { esCanonica, LINEAS_POR_TABLA, tieneBit } from './arquitecturas.ts';
 import type { Arquitectura } from './arquitecturas.ts';
 import { empezar, esDireccion, noProcede } from './atender.ts';
-import { abiertaPor, arquitecturaDe, lineaEn, nivelesDeLasTablas } from './consultas.ts';
+import { arquitecturaDe, lineaEn, nivelesDeLasTablas, seVeLaLinea } from './consultas.ts';
 import type { AccionDeTraduccion, EstadoDeTraduccion, Orden, SucesoDeTraduccion } from './tipos.ts';
 
 type Paso = Transicion<EstadoDeTraduccion, SucesoDeTraduccion>;
@@ -100,7 +100,6 @@ export function cambiarBitDeLinea(
     retocadas: true,
     tablas: { ...estado.tablas, [marco]: { ...tabla, [linea]: valor } },
   };
-  const abierta = abiertaPor(retocado, marco);
   return {
     estado: retocado,
     sucesos: [
@@ -111,7 +110,7 @@ export function cambiarBitDeLinea(
         nivel: nivelesDeLasTablas(estado).get(marco) ?? 0,
         bit,
         encendido: tieneBit(valor, bit),
-        seVe: abierta?.laSuya === linea || abierta?.vecinas.includes(linea) === true,
+        seVe: seVeLaLinea(retocado, { marco, linea }),
       },
     ],
   };

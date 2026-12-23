@@ -306,6 +306,8 @@ type Ocurrido =
       /** Si, al acabar la acción, el núcleo recuerda tablas que antes no recordaba. */
       readonly recordada: boolean;
       readonly marcada: boolean;
+      /** Si está en una tabla abierta. */
+      readonly seVe: boolean;
     })
   | (DeLinea & {
       readonly tipo: 'linea-lleva-a-pagina';
@@ -315,6 +317,8 @@ type Ocurrido =
       readonly bits: BitsDePagina;
       readonly fisica: bigint;
       readonly marcada: boolean;
+      /** Si está en una tabla abierta. */
+      readonly seVe: boolean;
       readonly enTlb: boolean;
     })
   | {

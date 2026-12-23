@@ -23,6 +23,7 @@ import {
   puedeAtender,
   recorrer,
   reglasDe,
+  seVeLaLinea,
 } from './consultas.ts';
 import {
   apuntar,
@@ -358,6 +359,7 @@ function bajar(
         hacia: siguiente.marco,
         recordada: cacheDeNiveles > 0,
         marcada: marcada !== linea,
+        seVe: seVeLaLinea(apuntado, leida),
       },
     ],
   };
@@ -422,6 +424,7 @@ function mirarTabla(estado: EstadoDeTraduccion, tarea: TareaDeAcceso): Paso {
         bits,
         fisica: traduccion.fisica,
         marcada: marcada !== linea,
+        seVe: seVeLaLinea(apuntado, leida),
         enTlb: tlb1 + tlb2 > 0,
       },
     ],

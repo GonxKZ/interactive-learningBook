@@ -281,6 +281,12 @@ const lamina: Lamina = {
   ],
   relaciones: [
     {
+      tipo: 'precede',
+      desde: 'capn/datos/edad',
+      hacia: 'capn/datos/hueco',
+      explicacion: 'Detrás no hay más campos, y falta media palabra.',
+    },
+    {
       tipo: 'transforma',
       desde: 'memoria/edad',
       hacia: 'proto/edad',

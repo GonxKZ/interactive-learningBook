@@ -9,7 +9,7 @@ export default definirTermino({
   definicion:
     'Manera de numerar los enteros alternando positivos y negativos, 0, −1, 1, −2, 2, para que los que están cerca del cero salgan pequeños y sin signo.',
   frontera:
-    'No comprime nada por sí sola. Es un cambio de nombre que después aprovecha el varint. Quien lee tiene que saber que se ha hecho, porque los bytes son los de un número cualquiera.',
+    'Por sí sola no ahorra ni un byte. El ahorro lo hace después el varint. Quien lee tiene que saber que se ha hecho, porque los bytes son los de un número cualquiera.',
   falsosAmigos: [
     {
       palabra: 'zigzag',

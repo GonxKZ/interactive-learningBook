@@ -15,7 +15,7 @@ export default definirTermino({
     {
       palabra: 'null',
       idioma: 'en',
-      aclaracion: 'No es un puntero nulo. Es un dato que falta, como el NULL de SQL.',
+      aclaracion: 'Aquí es un dato que falta, como el NULL de SQL, y no un puntero nulo.',
     },
   ],
   lenguajes: null,

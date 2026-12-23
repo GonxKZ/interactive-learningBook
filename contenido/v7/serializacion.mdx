@@ -1,0 +1,631 @@
+Tres partículas están en la memoria, una detrás de otra, y queremos que las tenga otro programa. Cada una es esta estructura, y lo más corto es escribir en un archivo los bytes tal como están:
+
+<Codigo ejemplo="serializacion/crudo" archivo="particula.h" region="particula" />
+
+<Codigo ejemplo="serializacion/crudo" archivo="escribe.c" region="escribe" />
+
+El otro programa hace lo contrario:
+
+<Codigo ejemplo="serializacion/crudo" archivo="lee.c" region="lee" />
+
+Quien escribe tiene la versión 1. A quien lee ya le han instalado la 2, que se compila con la línea de la masa.
+
+<Predice id="leer-con-la-version-2" pregunta="El archivo tiene tres partículas de 28 bytes. ¿Qué saca de él la versión 2?" ejemplo="serializacion/crudo" paso="version-2">
+  <Opcion>Las tres, con una masa cualquiera en cada una</Opcion>
+  <Opcion salida="id 1077936128">Dos, y la segunda no se parece a ninguna</Opcion>
+  <Opcion>Nada, porque el tamaño del archivo no cuadra y `fread` da un error</Opcion>
+  <Respuesta>
+  Lee de 32 en 32 bytes. En la primera se queda con el color en el sitio de la masa y con la `id` de la siguiente en el de la edad. A partir de ahí todo va corrido. La segunda se lee cuatro bytes tarde, y los 20 que sobran no llegan para otra.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/crudo" paso="version-2" />
+
+Los dos programas están bien y ninguno se queja. Mientras son iguales, y las dos máquinas también, no hay nada más rápido que esto. Deja de valer cuando uno de los dos cambia, cuando las máquinas ordenan los bytes de otra manera, o cuando dentro hay un puntero, que en otro proceso <C id="llamadas-remotas">no apunta a nada</C>.
+
+<Define id="serializar">Serializar</Define> es escribir un dato como una fila de bytes que pueda leer un programa distinto del que la escribió. Este capítulo lo hace con esta partícula:
+
+<Codigo ejemplo="serializacion/formatos" archivo="particula.py" region="particula" />
+
+En JSON son 74 letras:
+
+<Salida ejemplo="serializacion/formatos" paso="json" />
+
+Los otros cuatro formatos son binarios. Los hemos escrito sin sus bibliotecas, en funciones de Python que caben en una pantalla, y así se puede ver qué hace cada byte.
+
+<Nota titulo="Cómo sabemos que están bien">
+
+Hemos escrito las mismas partículas con las bibliotecas de verdad y hemos comparado. Con Protobuf 3.21.12, FlatBuffers 25.12.19 y Cap'n Proto (pycapnp 2.3.0) salen los mismos bytes, uno por uno. Los de Arrow los abre pyarrow 25.0.1, y nuestro lector entiende los que escribe él.
+
+</Nota>
+
+## Lo que se gasta en el camino
+
+<Desarrolla tema="por-que-cuesta-serializar" />
+
+Un millón de partículas ocupan 28 megabytes. Vamos a mandarlas con Protobuf, el formato de Google, y a contar las veces que se pide memoria. Todo empieza en un esquema, que dice qué campos hay y le pone un número a cada uno:
+
+<Codigo ejemplo="serializacion/cuenta" archivo="nube.proto" region="esquema" />
+
+`repeated` quiere decir que puede haber muchas. Un programa, `protoc`, lee el esquema y escribe una clase de C++ para cada mensaje. Quien manda pasa sus partículas a esas clases y les pide los bytes:
+
+<Codigo ejemplo="serializacion/cuenta" archivo="cuenta.cpp" region="manda" />
+
+Y quien recibe hace esto:
+
+<Codigo ejemplo="serializacion/cuenta" archivo="cuenta.cpp" region="recibe" />
+
+<Predice id="peticiones-al-recibir" pregunta="¿Cuántas veces se pide memoria en `ParseFromString`, con un millón de partículas?" ejemplo="serializacion/cuenta" paso="contar">
+  <Opcion>Una, para los 28 megabytes</Opcion>
+  <Opcion>Unas veinte, las que hacen falta para que la lista vaya creciendo</Opcion>
+  <Opcion salida="leerlos en el otro lado             1000020 peticiones">Un millón y veinte</Opcion>
+  <Respuesta>
+  Las veinte son las de la lista. Pero la lista guarda direcciones, y cada partícula es un objeto suelto que se pide aparte.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/cuenta" paso="contar" />
+
+Para tener 28 megabytes de datos en el otro lado se han pedido 65. Cada número se ha copiado al mensaje, del mensaje a los bytes, y de los bytes a otro mensaje, sin contar lo que hagan las dos máquinas para llevarlos. Y las partículas, que estaban juntas, han acabado en un millón de sitios.
+
+La última línea usa una <T id="arena">arena</T>, que pide bloques grandes y va poniendo dentro los objetos. Las peticiones bajan a 5907. Las copias siguen siendo las mismas.
+
+El documento en el que se presenta FlatBuffers empieza por aquí. Dice que serializar está en casi todos los programas y que es una fuente corriente de gasto de memoria, con estructuras que duran un momento, muchas peticiones y datos desperdigados. Sus autores pensaban en teléfonos, que tienen menos memoria, y en juegos, que siempre van con prisa <F id="16_esp_2026_flatbuffers_white_paper" en="«Motivation»" />. También explica por qué casi nadie se libra. Si el formato tiene que aguantar versiones distintas y máquinas distintas, lo que viaja no puede ser igual que lo que hay en la memoria, y alguien tiene que traducir.
+
+Se puede ahorrar por dos lados. Protobuf intenta que viajen pocos bytes, aunque haya que traducirlos, y los otros tres intentan que al llegar ya sirvan, aunque sean más.
+
+## El mensaje más pequeño
+
+<Desarrolla tema="tres-bytes-de-protobuf" />
+
+Este esquema tiene un número escrito de tres maneras, y de momento solo usamos la primera:
+
+<Codigo ejemplo="serializacion/varint" archivo="numero.proto" />
+
+`protoc` también sabe escribir un mensaje suelto. Le damos un 150 y miramos los bytes:
+
+<Salida ejemplo="serializacion/varint" paso="tres-bytes" />
+
+El `96 01` es el 150. El `08` dice que es el campo 1 y de qué manera está escrito. No hay nada más. No está el nombre del campo, ni el del mensaje, ni una marca que diga que esto es Protobuf. Quien lo reciba tiene que tener el esquema, porque los bytes no lo cuentan <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Message Structure»" />.
+
+Para hablar de estos bytes sin escribirlos en hexadecimal, Google tiene una notación que se llama Protoscope, y ahí el mensaje es `1: 150` <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«A Simple Message»" />.
+
+Nuestra partícula sale así. Toca cada trozo y busca el campo que falta:
+
+<Diseccion id="dis-una-particula-en-protobuf" />
+
+Falta la velocidad en y, que vale cero. En la struct ocupa cuatro bytes como las demás, y aquí ninguno. También se ve lo que no se ahorra. Un número de coma flotante ocupa sus cuatro bytes de siempre y otro de etiqueta, con el byte de menos peso delante, que es el <T id="endianness">orden</T> que usan todos los formatos de este capítulo.
+
+## Enteros que ocupan lo que necesitan
+
+<Desarrolla tema="varints" />
+
+En la memoria, una edad de 300 ocupa cuatro bytes y dos son ceros. Con edades pequeñas se mandarían tres ceros de cada cuatro. Un <Define id="varint">varint</Define> ocupa los bytes que necesita. Cada uno lleva siete bits del número, y el que sobra, el de más peso, dice si después viene otro <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Base 128 Varints»" />:
+
+<Codigo ejemplo="serializacion/varint" archivo="varint.py" region="escribe" />
+
+`n & 0x7F` se queda con los siete bits de abajo, y `| 0x80` pone a 1 el octavo. Hagámoslo con 300, que en binario es `100101100`. Los siete de abajo son `0101100`. Como quedan más, el byte sale `10101100`, que es `ac`. Lo que queda es `10`, y ya no hay nada detrás, así que el segundo byte es `02`. Es el `ac 02` de la edad.
+
+Al leer se quita el aviso de cada byte y se van poniendo los trozos cada uno siete sitios más arriba:
+
+<Codigo ejemplo="serializacion/varint" archivo="varint.py" region="lee" />
+
+<Salida ejemplo="serializacion/varint" paso="tamanos" />
+
+Hasta 127 basta con un byte. Un entero de 32 bits puede llegar a cinco, y uno de 64 a diez, porque en nueve bytes solo caben 63 bits y el que falta necesita uno para él.
+
+<Ecuacion id="ec-bytes-de-un-varint" />
+
+Un color opaco como el nuestro, `ff ff 80 00`, ocuparía cinco. Por eso en el esquema es un `fixed32`, que son cuatro siempre. Con números que suelen ser grandes, como una huella o una clave al azar, el varint pierde.
+
+También se paga al leer. No se sabe dónde empieza el número siguiente hasta haber mirado, byte a byte, dónde acaba este. Prueba a escribir algunos:
+
+<Instrumento id="ins-codificar-varint" escena="una-edad" />
+
+## Saltarse lo que no se conoce
+
+<Desarrolla tema="etiqueta-y-tipo-de-cable" />
+
+Delante de cada valor va una etiqueta, y es también un varint. Lleva el número del campo y, en los tres bits de abajo, el <Define id="tipo-de-cable">tipo de cable</Define>:
+
+<Codigo ejemplo="serializacion/formatos" archivo="proto.py" region="escribe" />
+
+`struct.pack("<f", valor)` da los cuatro bytes de un número de coma flotante, con el de menos peso delante, y `"<I"` lo mismo con un entero sin signo. El campo 1 con el tipo 0 da `1 << 3 | 0`, que es 8, el `08` del principio. Con tres bits caben ocho tipos y hay seis <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Message Structure»" />:
+
+| Tipo | Lo que viene detrás | Para qué se usa |
+| --- | --- | --- |
+| 0 | Un varint | Enteros, booleanos y enumeraciones |
+| 1 | 8 bytes | `double`, `fixed64` |
+| 2 | Un varint con la longitud, y tantos bytes como diga | Textos, bytes sueltos, mensajes dentro de mensajes, listas de números |
+| 3 y 4 | Nada. Abren y cierran un grupo | Ya no se usan |
+| 5 | 4 bytes | `float`, `fixed32` |
+
+El tipo no dice qué es el valor, porque un texto y un mensaje entero llevan el mismo, pero sí cuánto ocupa, y con eso basta para pasar al campo siguiente. En estas funciones, `vista.lee("<B", sitio)` lee el byte que hay en ese sitio:
+
+<Codigo ejemplo="serializacion/formatos" archivo="proto.py" region="lee" />
+
+Así aguanta Protobuf los cambios. La versión 2 de este programa añade a sus chispas una masa y la lista de las que han chocado con ella:
+
+<Codigo ejemplo="serializacion/mensajes" archivo="version2.proto" />
+
+La versión 1 no tiene esos dos campos, y lee un mensaje de la 2 sin perderse:
+
+<Salida ejemplo="serializacion/mensajes" paso="viejo" />
+
+La `id` y la x están bien. De los otros dos campos solo sabe el número, el tipo y los bytes, y como sabe también dónde acaban no estropean a los vecinos, que es lo que le pasó a nuestro `fread`.
+
+Todo descansa en que un número quiera decir siempre lo mismo. Si se borra el campo 3 y el año que viene alguien usa el 3 para otra cosa, los mensajes viejos que queden en un disco se leerán mal, y sin ningún aviso. Los de FlatBuffers lo señalan como uno de los problemas de este sistema <F id="16_esp_2026_flatbuffers_white_paper" en="«Schemas»" />. Los números que se dejan de usar no se vuelven a usar.
+
+## Los negativos salen caros
+
+<Desarrolla tema="negativos-y-zigzag" />
+
+<Predice id="menos-dos-en-int32" pregunta="El campo `normal` es un `int32`. ¿Cuántos bytes ocupa en él un −2, sin contar la etiqueta?" ejemplo="serializacion/varint" paso="menos-dos">
+  <Opcion>Uno, como el 2</Opcion>
+  <Opcion>Cuatro, porque es de 32 bits</Opcion>
+  <Opcion salida="08 fe ff ff ff ff ff ff ff ff 01">Diez</Opcion>
+  <Respuesta>
+  Un varint no sabe de signos. El −2 en <T id="complemento-a-dos">complemento a dos</T> tiene casi todos los bits a 1, así que visto como un número sin signo es de los más grandes que hay.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/varint" paso="menos-dos" />
+
+Con 32 bits habrían sido cinco. Son diez porque antes lo alarga a 64 <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Signed Integers»" />.
+
+Para los campos en los que habrá negativos está `sint32`, que antes de escribir el número lo cambia por otro. El 0 se queda en 0, el −1 pasa a ser 1, el 1 pasa a ser 2, el −2 pasa a ser 3, y así va y viene de un lado al otro del cero. Se llama <Define id="zigzag">ZigZag</Define>:
+
+<Codigo ejemplo="serializacion/varint" archivo="varint.py" region="zigzag" />
+
+`n << 1` lo dobla y deja libre el último bit. `n >> 31` da todo ceros si es positivo y todo unos si es negativo, porque al desplazar a la derecha se repite el signo. Un XOR con todo unos cambia cada bit por el contrario, así que los negativos quedan impares y los positivos, pares.
+
+<Salida ejemplo="serializacion/varint" paso="negativos" />
+
+El 64 ha pasado de uno a dos bytes, y es lo que cuesta. En un campo que nunca será negativo no conviene.
+
+Cambiar después un campo de `int32` a `sint32` es peor que no haberlo pensado. El tipo de cable es el mismo, así que el programa nuevo lee los mensajes viejos sin protestar, y donde ponía un 5 entiende un −3.
+
+## Un mensaje pegado a otro
+
+<Desarrolla tema="repetidos-y-ultimo-que-gana" />
+
+Una lista de números cabe en un solo campo. Este mensaje es de la versión 2, y los últimos cinco bytes son los choques con las chispas 3, 12 y 9. Primero la etiqueta, después un 3, que son los bytes que vienen, y los tres números seguidos:
+
+<Salida ejemplo="serializacion/mensajes" paso="escribe" />
+
+También se puede escribir un campo por cada número, y quien lee tiene que entender las dos formas <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Repeated Elements»" />:
+
+<Salida ejemplo="serializacion/mensajes" paso="suelta" />
+
+La etiqueta `20` sale tres veces, y podría haber otros campos en medio. Las listas de textos y las de mensajes siempre van así, y nuestra nube de partículas es una de ellas.
+
+Entonces, ¿qué pasa con un campo que no es una lista y aparece dos veces?
+
+<Predice id="pegar-dos-mensajes" pregunta="Tenemos dos mensajes en dos archivos. El primero dice x 1,5, masa 2 y choques 3, 12 y 9. El segundo, x 4 y choque 5. Los pegamos con `cat` y se los damos al programa. ¿Qué lee?" ejemplo="serializacion/mensajes" paso="fusion">
+  <Opcion>El primero. Lo que venga después sobra</Opcion>
+  <Opcion>Da un error, porque hay dos x</Opcion>
+  <Opcion salida="choques: 5">Un solo mensaje, con cosas de los dos</Opcion>
+  <Respuesta>
+  Un mensaje es una fila de campos y no tiene ni principio ni final. Pegados son una fila más larga. De la x vale la última, los choques se juntan y la masa, que solo está en uno, se queda.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/mensajes" paso="fusion" />
+
+La norma lo promete. Leer dos mensajes pegados da lo mismo que leerlos por separado y fusionarlos, y sirve para añadir algo a un mensaje sin haberlo abierto <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Last One Wins»" />.
+
+Por lo mismo, un archivo con mil mensajes uno detrás de otro se lee como uno. Si quieres mil, tienes que escribir delante de cada uno lo que mide, o meterlos en una lista, que hace justo eso.
+
+## El mismo mensaje y otros bytes
+
+<Desarrolla tema="bytes-que-no-son-estables" />
+
+Un campo de tipo `map` guarda parejas. Este mensaje cuenta cuántas partículas hay de cada clase, y siempre se rellena igual:
+
+<Codigo ejemplo="serializacion/estable" archivo="estable.cpp" region="rellena" />
+
+Lo creamos mil veces y miramos cuántas maneras distintas salen de escribirlo:
+
+<Codigo ejemplo="serializacion/estable" archivo="estable.cpp" region="compara" />
+
+<Salida ejemplo="serializacion/estable" paso="comparar" />
+
+Con cinco parejas hay 120 órdenes posibles, y han salido todos. Protobuf no promete el orden de un mapa, y tampoco el de los campos corrientes. Avisa de que ni siquiera al escribir dos veces el mismo objeto tienen que salir los mismos bytes <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Field Order»" />.
+
+Así que comparar los bytes no dice si dos mensajes son iguales, y hay dos costumbres que fallan por eso. Falla quien guarda una huella del mensaje para saber si ha cambiado, y también quien recibe un mensaje firmado, lo lee, lo vuelve a escribir y comprueba la firma con los bytes nuevos, cuando tenía que haber guardado los que llegaron.
+
+Se le puede pedir que ordene, y es la última línea. Vale para un mismo programa, y al actualizar la biblioteca puede cambiar <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Implications»" />.
+
+Hay otra cosa con la que no se puede contar. Un mensaje tiene que medir menos de 2 GiB <F id="16_esp_2026_protobuf_binary_wire_encoding" en="«Encoded Proto Size Limitations»" />. Nuestro millón de partículas son 34 megabytes, y con sesenta millones habría que partirlo.
+
+## Los datos se quedan donde caen
+
+<Desarrolla tema="desplazamientos-de-flatbuffers" />
+
+Con Protobuf, sumar la x de un millón de partículas obliga a crear antes un millón de objetos. FlatBuffers quiere que los bytes que llegan sean ya la estructura de datos. Esta es la partícula, y ocupa el doble:
+
+<Salida ejemplo="serializacion/formatos" paso="flat" />
+
+De la mitad para abajo es la struct. Los números van en cuatro bytes, sin apretar, y cada uno empieza en un múltiplo de cuatro. Un número está siempre <T id="alineacion">alineado</T> a lo que ocupa y con el byte de menos peso delante, sea cual sea la máquina <F id="16_esp_2026_flatbuffers_internals" en="«Format components»" />. En casi todos los procesadores de ahora eso se lee tal cual, con una instrucción.
+
+Lo que no puede haber son punteros. Donde un programa pondría una dirección, aquí hay una distancia. Los cuatro primeros bytes dicen que la partícula empieza 24 más allá. Se cuenta desde donde está escrito el número, así que da igual en qué dirección de la memoria caiga el mensaje. En estas funciones, `"<I"`, `"<i"` y `"<H"` son enteros de 32 bits sin signo, con signo y de 16 bits:
+
+<Codigo ejemplo="serializacion/formatos" archivo="flat.py" region="lee" />
+
+Las distancias son de 32 bits sin signo y van siempre hacia delante. Podrían ser de 64, y en casi todos los mensajes sobrarían cuatro bytes en cada una <F id="16_esp_2026_flatbuffers_internals" en="«Offsets»" />.
+
+Hay dos maneras de guardar un objeto. Una estructura (`struct`) va metida dentro de quien la usa, sin distancias ni nada delante. Ocupa lo justo, y no se le puede añadir un campo jamás. Es lo que hicimos al principio con `fwrite`, con el orden y los huecos ya acordados. Sirve para un punto o un color. Para lo que vaya a cambiar están las tablas, y nuestra partícula es una <F id="16_esp_2026_flatbuffers_internals" en="«Structs»" />.
+
+Aquí la tienes junto a los otros tres formatos. Busca la edad en cada uno:
+
+<Lamina id="lam-una-particula-en-cuatro-formatos" />
+
+## Una lista de sitios
+
+<Desarrolla tema="tablas-y-vtables" />
+
+En una tabla puede faltar cualquier campo, y pueden ir en cualquier orden. Para encontrarlos hay una lista, la <Define id="vtable-de-flatbuffers">vtable</Define>, con números de 16 bits. Los dos primeros son lo que mide ella y lo que mide la tabla. Después hay uno por cada campo del esquema, que dice a qué distancia está del principio de la tabla <F id="16_esp_2026_flatbuffers_internals" en="«Tables»" />. (En C++ se llama igual una lista de funciones que no tiene nada que ver.)
+
+`lee_campo` hace todo el camino. Va a la tabla, retrocede hasta su lista, mira el sitio y lee. Hay dos ocasiones en las que da el valor por defecto. En la partícula de arriba, la velocidad en y tiene un 0 en la lista, porque quien la escribió no la puso. En la otra, el campo es más nuevo que el mensaje y la lista es tan corta que no llega hasta él. Le añadimos una masa que vale 1 si nadie dice otra cosa. Es el octavo campo de la lista, y por eso se busca con un 7:
+
+<Codigo ejemplo="serializacion/formatos" archivo="masa.py" region="flat" />
+
+<Salida ejemplo="serializacion/formatos" paso="masa-flat" />
+
+Con masa 1 salen los mismos bytes que en la versión 1. Un campo que vale lo que dice el esquema no se escribe.
+
+Una lista de 18 bytes para una partícula de 28 parece mucho, pero en una nube casi todas tienen los mismos campos en los mismos sitios y les vale la misma. Al crear una tabla se mira si ya hay una igual:
+
+<Codigo ejemplo="serializacion/formatos" archivo="flat.py" region="tabla" />
+
+Cada campo llega con su formato, su valor y su valor por defecto, y `self.pon` lo escribe delante de lo que ya hay y dice en qué sitio ha quedado. El mensaje entero se hace de atrás adelante, porque las distancias van siempre hacia delante y así, cuando toca escribir una, lo que señala ya está puesto. Como lo único que no se mueve es el final, todos los sitios se cuentan desde ahí. Según sus autores, así hay que llevar muchas menos cuentas <F id="16_esp_2026_flatbuffers_internals" en="«Construction»" />.
+
+Recorre tú el camino hasta un campo, y mira qué cambia si falta:
+
+<Instrumento id="ins-seguir-desplazamientos" escena="una-particula" />
+
+## Cada campo, siempre en su sitio
+
+<Desarrolla tema="palabras-de-capn-proto" />
+
+En Cap'n Proto no hay lista. La edad está a 24 bytes del principio de la partícula en todos los mensajes, y eso lo ha decidido el compilador del esquema:
+
+<Salida ejemplo="serializacion/formatos" paso="capn" />
+
+Todo se mide en palabras de 8 bytes, y cada objeto empieza en una <F id="16_esp_2026_capnproto_encoding_spec" en="«64-bit Words»" />. El mensaje empieza por un puntero a la partícula, y ahora la palabra es exacta, porque ocupa lo mismo que uno de C. Por dentro son cuatro números. Los dos bits de abajo dicen si lleva a una estructura o a una lista, los 30 siguientes cuántas palabras hay que saltar, y los otros dos, de 16 bits, cuántas palabras de datos y cuántos punteros tiene la estructura <F id="16_esp_2026_capnproto_encoding_spec" en="«Structs»" />:
+
+<Codigo ejemplo="serializacion/formatos" archivo="capn.py" region="puntero" />
+
+Dentro de una estructura van primero los datos y después los punteros. Así se puede copiar entera, con todo lo que cuelga de ella, sin tener el esquema.
+
+El sitio de un campo depende solo de él y de los que tienen un número menor. Uno nuevo se pone detrás, o en un hueco que hubiera quedado entre dos viejos, y los viejos no se mueven nunca. Si el lector busca un campo más allá de las palabras de datos que dice el puntero, es que quien escribió no lo conocía.
+
+Aquí la velocidad en y sí está, con cuatro ceros. Y hay otros cuatro al final para completar la palabra.
+
+Un mensaje puede ir en varios trozos, los segmentos. Cuando se empieza a escribir no se sabe cuánto va a ocupar, y si se acaba el sitio se pide otro segmento sin mover lo que ya está escrito <F id="16_esp_2026_capnproto_encoding_spec" en="«Messages»" />. Un puntero de un segmento a otro tiene otra forma, y lleva el número del segmento.
+
+A cada objeto solo puede llegar un puntero, de manera que el mensaje es un árbol <F id="16_esp_2026_capnproto_encoding_spec" en="«Objects»" />. En FlatBuffers dos campos pueden señalar el mismo texto y aquí hay que escribirlo dos veces. Dentro de dos apartados se verá para qué sirve la prohibición.
+
+## Los ceros no se mandan
+
+<Desarrolla tema="ceros-por-defecto" />
+
+<Predice id="masa-en-el-hueco" pregunta="La versión 2 pone la masa en los cuatro bytes que sobraban al final, y vale 1 si nadie dice otra cosa. Le llega un mensaje de la versión 1, que ahí tiene cuatro ceros. ¿Qué masa lee?" ejemplo="serializacion/formatos" paso="masa-capn">
+  <Opcion>0, porque es lo que pone</Opcion>
+  <Opcion salida="guarda 00 00 00 00, masa 1.0">1, la del esquema</Opcion>
+  <Opcion>Ninguna. No puede distinguir una masa de 0 de un hueco, y da un error</Opcion>
+  <Respuesta>
+  Lo que se guarda no es la masa. Es la masa combinada con su valor por defecto mediante un XOR, que da cero cuando los dos son iguales. Al leer se hace otra vez el mismo XOR y sale 1.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="serializacion/formatos" archivo="masa.py" region="xor" />
+
+<Salida ejemplo="serializacion/formatos" paso="masa-capn" />
+
+En la memoria, una estructura en la que nadie ha tocado nada es todo ceros, cualquiera que sea el esquema. Para crear una basta con poner ceros, y los huecos de un mensaje viejo ya traen el valor bueno <F id="16_esp_2026_capnproto_encoding_spec" en="«Default Values»" />.
+
+De paso, los mensajes se llenan de ceros, y los ceros se pueden quitar. El empaquetado cambia cada palabra por un byte que dice cuáles de los suyos no son cero, y esos detrás:
+
+<Codigo ejemplo="serializacion/formatos" archivo="capn.py" region="empaqueta" />
+
+Los 48 bytes de la partícula se quedan en 19, menos que en Protobuf. La primera palabra era `00 00 00 00 05 00 00 00` y ha quedado en `10 05`. El `10` es `00010000` en binario, que tiene un 1 en el quinto bit empezando por abajo, y el quinto byte es un 5.
+
+Una palabra entera de ceros da un `00`, y detrás va un número que dice cuántas más hay iguales. Una sin ningún cero da un `ff`, y detrás de sus ocho bytes va otro número, el de las palabras siguientes que se copian tal cual, para no gastar un byte de marca en cada una. En el peor de los casos se añaden dos bytes por cada 2 KiB <F id="16_esp_2026_capnproto_encoding_spec" en="«Packing»" />.
+
+Un mensaje empaquetado ya no se puede leer donde está, así que hay que desempaquetarlo en otro sitio y se vuelve a tener una copia, aunque sea una sola y muy sencilla de hacer.
+
+## Un mensaje con mala intención
+
+<Desarrolla tema="leer-sin-fiarse" />
+
+Los punteros de un mensaje los ha escrito otro. Esta función construye uno a mano. Es una lista de 64 punteros, y los 64 llevan a la misma lista, que también tiene 64 punteros, que llevan a otra:
+
+<Codigo ejemplo="serializacion/formatos" archivo="limite.py" region="bomba" />
+
+<Predice id="la-bomba" pregunta="Con cinco niveles, el mensaje ocupa 2576 bytes. Un programa lo recorre entero, siguiendo todos los punteros. ¿Por cuántos bytes pasa?" ejemplo="serializacion/formatos" paso="limite">
+  <Opcion>2576, los que tiene</Opcion>
+  <Opcion>Unos 165 000, porque cada lista se visita 64 veces</Opcion>
+  <Opcion salida="8 726 282 752 bytes">Más de ocho mil millones</Opcion>
+  <Respuesta>
+  La segunda lista se visita 64 veces, la tercera 64 por cada una de esas, y la quinta casi 17 millones. El programa no se cuelga ni lee fuera de sitio. Se pasa un buen rato trabajando para un mensaje que cabe en dos paquetes.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/formatos" paso="limite" />
+
+Está prohibido que dos punteros lleven al mismo objeto. Comprobarlo al llegar obligaría a recorrer el mensaje entero, que es lo que no se quería hacer, así que se comprueba otra cosa más barata. Cada vez que se sigue un puntero se suma lo que ocupa aquello a lo que lleva, y al pasar de un límite se para:
+
+<Codigo ejemplo="serializacion/formatos" archivo="limite.py" region="lector" />
+
+La biblioteca de C++ se para a los 64 MiB y a los 64 punteros uno dentro de otro. El segundo límite está porque un programa que recorre el mensaje llamándose a sí mismo <C id="llamadas-y-pila">se queda sin pila</C> si alguien anida lo suficiente <F id="16_esp_2026_capnproto_encoding_spec" en="«Security Considerations»" />. Le hemos dado a la biblioteca de verdad este mismo mensaje y contesta que ha pasado del límite.
+
+La tercera comprobación es la más corriente, que el puntero no se salga del segmento. Se hace también al seguirlo, y un puntero que nadie sigue no se mira.
+
+Cambia lo que cuesta un mensaje malo. En Protobuf lo normal es analizarlo todo antes de usar nada, y si algo no cuadra se sabe al principio. Aquí se puede haber hecho media tarea cuando aparece un puntero que lleva fuera. El programa tiene que contar con que leer un campo puede fallar.
+
+## Todas las x seguidas
+
+<Desarrolla tema="columnas-de-arrow" />
+
+Vamos a sumar la x de mil partículas leyendo directamente de los bytes que llegan, y a contar por cuántas <T id="linea-de-cache">líneas de caché</T> se pasa. FlatBuffers tiene que hacer cinco lecturas por partícula, la distancia a la tabla, la distancia a la vtable, su tamaño, el sitio y el número. Cap'n Proto, una.
+
+<Predice id="lineas-en-capn" pregunta="¿Toca Cap'n Proto muchas menos líneas de caché que FlatBuffers?" ejemplo="serializacion/formatos" paso="leer">
+  <Opcion>Sí, unas cinco veces menos</Opcion>
+  <Opcion salida="1004        501">No, casi las mismas</Opcion>
+  <Opcion>Al revés, toca más, porque sus mensajes ocupan más</Opcion>
+  <Respuesta>
+  Cada partícula ocupa 32 bytes, y en una línea caben dos. Para leer una x de cada 32 bytes hay que traer también todo lo que tiene alrededor. De las cinco lecturas de FlatBuffers, dos son casi siempre en la misma vtable, y las distancias a las tablas van seguidas y solo añaden unas sesenta líneas.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/formatos" paso="leer" />
+
+La última fila es otra cosa. En Arrow las x van una detrás de otra, y después todas las y, y después las demás. Es un <Define id="formato-columnar">formato columnar</Define>. Para sumar las x se pasa por 67 líneas, y en cada una hay dieciséis que sirven. <C id="diseno-orientado-a-datos" /> hace lo mismo con las partículas en la memoria, y Arrow es un acuerdo para que varios programas, en lenguajes distintos, lo hagan igual y se las puedan pasar.
+
+<Codigo ejemplo="serializacion/formatos" archivo="arrow.py" region="columnas" />
+
+Cada columna es un búfer que empieza en un múltiplo de 8, y recomiendan 64. Son los bytes que caben en el registro más grande de los procesadores x86 corrientes, los de AVX-512, y si el relleno también llega a 64 se puede calcular de registro en registro sin tratar aparte el final <F id="16_esp_2026_apache_arrow_columnar_memory_ipc_format" en="«Buffer Alignment and Padding»" />.
+
+En una columna de números no hay ningún valor que pueda querer decir que falta el dato. Para eso hay otro búfer, el <Define id="mapa-de-validez">mapa de validez</Define>, con un bit por valor:
+
+<Codigo ejemplo="serializacion/formatos" archivo="validez.py" region="mapa" />
+
+Los textos necesitan dos búferes, uno con todas las letras seguidas y otro con el sitio en que empieza cada uno. Este tiene un número más que textos, así que lo que mide cualquiera sale restando el suyo del siguiente <F id="16_esp_2026_apache_arrow_columnar_memory_ipc_format" en="«Variable-size Binary Layout»" />:
+
+<Salida ejemplo="serializacion/formatos" paso="validez" />
+
+El mapa se lee de derecha a izquierda. En las dos columnas el primer valor está, el segundo falta y los dos siguientes están. En el sitio de la edad que falta hay un 0 porque lo hemos puesto nosotros, y podría haber cualquier cosa. Entre las notas, la que falta y la que es un texto vacío miden 0 las dos, y solo el mapa las distingue. Si no falta ninguno el mapa se puede quitar, como en nuestras partículas <F id="16_esp_2026_apache_arrow_columnar_memory_ipc_format" en="«Validity bitmaps»" />.
+
+## Un lote y su descripción
+
+<Desarrolla tema="mensajes-de-arrow" />
+
+Entre dos procesos se mandan mensajes, y todos tienen la misma forma:
+
+<Codigo ejemplo="serializacion/formatos" archivo="arrow.py" region="mensaje" />
+
+Empieza por una marca de cuatro bytes `ff`, que se añadió en la versión 0.15.0. Con ella y la longitud son ocho, y así lo que viene detrás empieza en un múltiplo de 8 <F id="16_esp_2026_apache_arrow_columnar_memory_ipc_format" en="«Encapsulated message format»" />. Los metadatos son una tabla de FlatBuffers, hecha con el mismo constructor de antes.
+
+El primer mensaje lleva el esquema, con los nombres y los tipos de las columnas, y no tiene cuerpo. Los siguientes son los lotes. La descripción de cada uno dice cuántas filas hay y dónde empieza y cuánto mide cada búfer, y el cuerpo son los búferes:
+
+<Salida ejemplo="serializacion/formatos" paso="arrow" />
+
+Para tres partículas, que son 84 bytes, hay 832 de preparativos, y con mil son los mismos y ya no se notan. Por eso se mandan lotes grandes, y para cosas sueltas no compensa.
+
+Quien recibe analiza la descripción, que es corta, y no toca el cuerpo. Suma cada distancia a la dirección en la que ha caído y ya tiene las columnas <F id="16_esp_2026_apache_arrow_columnar_memory_ipc_format" en="«RecordBatch message»" />:
+
+<Codigo ejemplo="serializacion/formatos" archivo="columna.py" region="columna" />
+
+<Salida ejemplo="serializacion/formatos" paso="columna" />
+
+`memoryview` es una ventana a unos bytes que ya existen, y `cast("f")` los lee como números de coma flotante. Con un lote de un millón se haría el mismo trabajo, y si los bytes están en un <C id="archivos-en-memoria">archivo proyectado</C> ni siquiera se leen las columnas que nadie usa.
+
+Funciona porque las dos máquinas ordenan los bytes igual. El esquema dice en qué orden van, y si no es el suyo el lector tiene que elegir entre darles la vuelta, que obliga a copiarlos, y negarse a leer <F id="16_esp_2026_apache_arrow_columnar_memory_ipc_format" en="«Byte Order (Endianness)»" />.
+
+## Analizar encima del texto
+
+<Desarrolla tema="analizar-en-el-sitio" />
+
+Con un formato de texto no hay más remedio que analizar, y aun así se puede hacer sin copiar. pugixml es una biblioteca de C++ que lee XML. Su autor, Arseny Kapoulkine, cuenta que lo corriente es copiar cada nombre y cada texto a su propio sitio, con peticiones de todos los tamaños. Él deja las palabras donde estaban y guarda dónde empieza cada una <F id="16_lib_2013_posa_parsing_xml_speed_of_light" en="«In-place parsing»" />. Es el <Define id="analisis-en-el-sitio">análisis en el sitio</Define>.
+
+Nuestro analizador es de juguete y solo sabe de elementos y texto. Estos son los bytes antes y después de pasar por ellos:
+
+<Salida ejemplo="serializacion/xml" paso="chispa" />
+
+Para que un texto sea una cadena de C tiene que acabar en cero, y cada cero ha caído encima de un `<` o un `>` que ya no hacía falta. En la nota había `&lt;` y otras cosas así, que hay que cambiar por la letra de verdad. También se hace encima:
+
+<Codigo ejemplo="serializacion/xml" archivo="xml.c" region="texto" />
+
+`escribe` va siempre por detrás de `s`, o a la par, y si algún cambio alargara el texto lo adelantaría y pisaría letras que aún no se han leído. Que nada se alargue es la condición de toda la técnica <F id="16_lib_2013_posa_parsing_xml_speed_of_light" en="«In-place parsing»" />. En XML se cumple para los signos y los finales de línea, y no para las entidades que define cada documento, que pueden valer cualquier cosa. pugixml no las admite. Detrás del texto cambiado han quedado letras viejas, y ya no las lee nadie.
+
+pugixml lo hace de otra manera, moviendo de una vez el trozo que hay entre dos cambios. Nuestro programa hace la que él cuenta para descartarla, porque obliga a volver a escribir cada letra a partir del primer cambio <F id="16_lib_2013_posa_parsing_xml_speed_of_light" en="«Optimizing string transformations»" />.
+
+Estropear los bytes de un archivo por leerlo sería un problema. Se arregla proyectándolo en la memoria con <T id="copia-en-escritura">copia en escritura</T>:
+
+<Codigo ejemplo="serializacion/xml" archivo="archivo.c" region="proyecta" />
+
+<Predice id="paginas-copiadas" pregunta="El archivo ocupa 4887 páginas y tiene mil notas de 20 000 letras. En una de cada diez hay un `&lt;` al final. ¿Cuántas páginas copia el sistema operativo?" ejemplo="serializacion/xml" paso="archivo">
+  <Opcion>Unas cien, las que tienen un `&lt;`</Opcion>
+  <Opcion salida="se han copiado 1001">Unas mil</Opcion>
+  <Opcion>Todas</Opcion>
+  <Respuesta>
+  Donde acaba una nota y empieza la siguiente hay que poner ceros, y eso cambia una página por nota, o dos si la frontera cae mal. Las cuatro páginas de letras que hay entre una y otra se leen y no se tocan.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="serializacion/xml" paso="archivo" />
+
+Las que no se han cambiado son las que el sistema operativo ya tenía del archivo, y no ocupan nada más. El archivo sigue como estaba, y cuanto más texto haya entre las marcas más se ahorra.
+
+Hay un precio. Mientras alguien use el árbol tiene que estar en la memoria el documento entero, también las marcas, mientras que un analizador que copia puede tirarlo y quedarse con lo que le interesa.
+
+## Un árbol hecho de listas
+
+<Desarrolla tema="arbol-de-pugixml" />
+
+Quedan los nodos, que sí hay que pedirlos. Un elemento puede tener un hijo o un millón, y guardarlos en un array obligaría a pedir trozos de todos los tamaños y a mudarse cuando no caben. pugixml usa una <T id="lista-enlazada">lista enlazada</T>:
+
+<Codigo ejemplo="serializacion/xml" archivo="xml.h" region="nodo" />
+
+Con un array se podría pedir el hijo número 500 de golpe. Casi nadie lo pide, porque quien recorre un XML los mira todos o busca uno por el valor de un atributo <F id="16_lib_2013_posa_parsing_xml_speed_of_light" en="«Data structures for the document object model»" />.
+
+Para añadir un hijo al final hace falta saber cuál es el último, y eso sería otro puntero en cada nodo. Se lo ahorra con un truco. El primer hermano no tiene a nadie delante, así que su `anterior` está libre y se usa para señalar al último:
+
+<Codigo ejemplo="serializacion/xml" archivo="xml.c" region="arbol" />
+
+Quien recorra la lista hacia atrás tiene que darse cuenta de que ha llegado al primero. Se nota en que el `siguiente` de su `anterior` es nulo.
+
+Una lista enlazada tiene mala fama porque <C id="cache">cada paso puede ser un fallo de caché</C>. Lo es si los nodos están desperdigados. Aquí se piden de 800 en 800 y se reparten por orden, así que cada nodo está pegado al que se leyó antes que él en el documento:
+
+<Codigo ejemplo="serializacion/xml" archivo="xml.c" region="bloque" />
+
+Los 1001 nodos del archivo grande han costado dos peticiones. Es una <C id="arenas-pools-y-slabs">arena</C>, y pugixml hace lo mismo con páginas de 32 KiB. Además, para tirar el árbol basta con liberar las páginas, sin pasar por los nodos <F id="16_lib_2013_posa_parsing_xml_speed_of_light" en="«Stack-based memory allocation»" />. Si después se quitan y se ponen nodos, los nuevos ya no caen en orden.
+
+## Qué elegir
+
+<Desarrolla tema="elegir-formato" />
+
+En <Hito id="ms-2026-zero-copy-wire-formats">estos formatos</Hito> se suele contar que no copiar se paga con mensajes más grandes. Vamos a verlo con mil partículas. En la primera pareja de columnas se mueven y tienen números cualesquiera. En la segunda están paradas en el origen y son jóvenes:
+
+<Salida ejemplo="serializacion/formatos" paso="ocupan" />
+
+Es verdad en la segunda, donde Protobuf no escribe los ceros y los demás sí. En la primera no hay ceros que ahorrar, y casi todo son números de coma flotante que ocupan cuatro bytes en todas partes. Ahí gana Arrow, que no pone nada entre uno y otro. Y si se comprime lo que se manda, gana en los dos casos, porque los números parecidos han quedado juntos. Antes de decidir por el tamaño hay que mirar qué se va a mandar.
+
+| | Llegar a un campo | Cambiarlo en su sitio | Añadir uno nuevo | Lo que hay que comprobar |
+| --- | --- | --- | --- | --- |
+| JSON | Leer todo el texto | Si mide lo mismo | Otro nombre | Que esté bien escrito |
+| Protobuf | Pasar por los de delante | Si está y mide lo mismo | Otro número | Al analizar, todo de una vez |
+| FlatBuffers | Seguir distancias | Si está | Al final del esquema | Cada distancia |
+| Cap'n Proto | Una suma | Siempre | El número siguiente | Cada puntero, y cuánto se lleva leído |
+| Arrow | Una suma, y toda la columna al lado | Siempre | Otra columna, con otro esquema | La descripción de cada lote |
+
+Lo de cambiarlo en su sitio también lo hemos probado, con la edad y con la velocidad que vale cero:
+
+<Salida ejemplo="serializacion/formatos" paso="cambia" />
+
+Para mensajes pequeños entre servicios que cada equipo actualiza cuando puede, Protobuf es lo más corriente, y al leer se van a usar casi todos los campos. Para un archivo grande del que se leen cuatro cosas, o un dato que varios procesos comparten en la memoria, compensa uno que se lea donde está. Para calcular con millones de filas, columnas.
+
+Y cuando lo va a leer una persona, o un programa que no conoces, JSON lleva los nombres dentro y se entiende sin esquema. En nuestra nube ocupa casi tres veces más que los otros, y comprimido, menos del doble que el más pequeño.
+
+## Ejercicios
+
+<Ejercicio id="menos-tres-a-mano" titulo="Un menos tres y una palabra empaquetada" tipo="lapiz">
+
+1. Escribe los bytes del campo 2 con el valor −3, primero si es un `int32` y después si es un `sint32`.
+2. Estos ocho bytes son dos palabras de Cap'n Proto empaquetadas. ¿Cuáles eran?
+
+```text
+51 08 03 02 31 19 aa 01
+```
+
+3. La primera es un puntero. ¿A cuántas palabras de distancia está lo que señala, y qué tiene?
+
+<Pista>
+
+En la segunda, `51` es `01010001`. Los bytes de la palabra que no son cero son el primero, el quinto y el séptimo.
+
+</Pista>
+
+<Solucion>
+
+La etiqueta es `2 << 3 | 0`, que es 16, `10`. En los dos casos la misma, porque los dos son varints.
+
+Con `int32`, el −3 son 64 bits con todos a 1 menos el segundo por abajo, `…11111101`. Los siete de abajo son `1111101`, y con el aviso, `fd`. Los ocho grupos siguientes son todo unos, `ff`, y el último bit que queda da un `01`. En total, `10 fd ff ff ff ff ff ff ff ff 01`.
+
+Con `sint32` el −3 pasa a ser 5, y queda `10 05`.
+
+En las palabras, `51` coloca `08`, `03` y `02` en los sitios primero, quinto y séptimo, y sale `08 00 00 00 03 00 02 00`. `31` es `00110001`, los sitios primero, quinto y sexto, y sale `19 00 00 00 aa 01 00 00`. Es el ejemplo que trae la propia especificación <F id="16_esp_2026_capnproto_encoding_spec" en="«Packing»" />.
+
+El puntero empieza por `08 00 00 00`, un 8. Los dos bits de abajo son 0, una estructura, y lo demás, un 2. Está dos palabras más allá del final del puntero, y tiene tres palabras de datos y dos punteros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-la-masa" titulo="Buscar un campo que no está" tipo="instrumento">
+
+El esquema tiene ocho campos y el mensaje lo escribió un programa que conocía siete. Pide la masa en FlatBuffers y en Cap'n Proto. ¿En qué lectura se entera cada uno de que no está? Después pide la velocidad en y, que vale cero, y compara.
+
+<Instrumento id="ins-seguir-desplazamientos" escena="un-campo-nuevo" />
+
+<Pista>
+
+En FlatBuffers, mira el primer número de la vtable. En Cap'n Proto, dónde caería la masa.
+
+</Pista>
+
+<Solucion>
+
+En FlatBuffers la masa sería la octava entrada, en el byte 18 de la lista, y la lista mide 18. Se entera en la tercera lectura, sin llegar a mirar la entrada. La velocidad en y tiene su entrada, y es un 0. Hace falta una lectura más, y el resultado es el mismo, el valor del esquema.
+
+En Cap'n Proto no se entera. La masa cae en el hueco, dentro de las cuatro palabras que dice el puntero, y lee cuatro ceros. El XOR los convierte en el valor por defecto. Si el campo nuevo no cupiera en el hueco caería en una quinta palabra, y ahí sí, el puntero diría que no existe. La velocidad en y está escrita, y es un cero de verdad.
+
+Con estos esquemas, en los dos formatos se puede saber si el mensaje trae un valor distinto del que hay por defecto, y en ninguno si alguien puso ese mismo valor a propósito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="bytes-estropeados" titulo="Leer bytes estropeados" tipo="codigo">
+
+`lee_campo` se fía de lo que lee. Esta función estropea la partícula de FlatBuffers cambiando un solo byte, de todas las maneras posibles, y mira qué pasa al leerla:
+
+<Codigo ejemplo="serializacion/formatos" archivo="seguro.py" region="prueba" />
+
+Escribe una `Vista` que no lea nunca fuera de los bytes del mensaje, y pruébala. Antes, piensa qué hará la de siempre cuando una distancia la lleve a un sitio negativo.
+
+<Pista>
+
+En Python `[-4]` no es un error.
+
+</Pista>
+
+<Solucion>
+
+Basta con mirarlo en un sitio, porque todas las lecturas pasan por ahí:
+
+<Codigo ejemplo="serializacion/formatos" archivo="seguro.py" region="segura" />
+
+<Salida ejemplo="serializacion/formatos" paso="seguro" />
+
+De 13 260 mensajes estropeados, 5424 llevan a leer fuera. La `Vista` de antes solo revienta en 5404. En los otros 20 el sitio es negativo, Python cuenta desde el final y sale algo. En uno, además, sale justo lo que tenía que salir. En C nadie avisa. Si el sitio cae lejos, el sistema operativo mata al programa, y si cae cerca se lee lo que hubiera al lado. Puede ser algo secreto, y el programa a lo mejor lo manda en la respuesta.
+
+Quedan 6321 en los que no hay nada que comprobar y se lee otra cosa. Con los límites bien puestos se sabe que el lector no se sale, y no que el dato sea cierto. Para eso hace falta una suma de comprobación, o una firma si quien lo cambia lo hace a propósito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-mensajes" titulo="Un formato para cada cosa" tipo="diseno">
+
+Elige formato para cada caso, y di qué te haría cambiar de idea.
+
+1. Un sensor con pilas manda cada minuto la temperatura, la humedad y la hora por una radio que gasta lo mismo por cada byte.
+2. Un juego guarda el mundo, de 2 GB, y al empezar la partida solo hace falta lo que hay cerca del jugador.
+3. Un programa en C++ le pasa a otro en Python cien millones de medidas con cinco campos, para sacar medias.
+4. Una tienda da a otras empresas una manera de consultar sus pedidos.
+
+<Pista>
+
+En cada uno, pregúntate qué se gasta. Bytes, copias, cuentas o el tiempo de las personas.
+
+</Pista>
+
+<Solucion>
+
+Hay más de una respuesta buena. Estas son defendibles.
+
+**El sensor.** Protobuf. Con temperatura y humedad en décimas de grado y de punto, enteras y con `sint32` para la que baja de cero, son dos o tres bytes cada una. La hora ocupa cinco como varint, y mandando los segundos desde la medida anterior ocuparía uno. Si cada byte cuesta tanto que hasta las etiquetas sobran, una estructura fija con un número de versión delante, sabiendo que habrá que cambiar los dos lados a la vez.
+
+**El juego.** FlatBuffers o Cap'n Proto, con el archivo proyectado en memoria. Solo se traen del disco las páginas que se tocan. Habría que cambiar si la partida se guarda muchas veces por minuto, porque una tabla que crece no se puede cambiar en su sitio. Y si el archivo puede venir de otro jugador, hay que leerlo con los límites puestos.
+
+**Las medidas.** Arrow. Las medias son por columna, y Python las puede usar sin crear quinientos millones de objetos. Si son pocas y cada vez se piden dos o tres filas sueltas, no compensa.
+
+**La tienda.** JSON. Quien lo va a usar escribe en cualquier lenguaje, lo prueba desde el navegador y lee lo que sale. La factura de unos bytes de más es pequeña si se comprime. Cambiaría si los pedidos se pidieran por millones, y entonces convendría ofrecer además un archivo por columnas.
+
+Un fallo que se ve mucho es elegir mirando una tabla de velocidades ajena. Cien partículas de las nuestras, escritas en dos formatos y comprimidas, dicen más.
+
+</Solucion>
+
+</Ejercicio>

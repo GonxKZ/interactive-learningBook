@@ -24,7 +24,7 @@ export default definirTermino({
       palabra: 'serie',
       idioma: 'es',
       aclaracion:
-        'No tiene que ver con hacer las cosas de una en una. Es poner un dato en fila, un byte detrás de otro.',
+        'Aquí es poner un dato en fila, un byte detrás de otro, y no hacer las cosas de una en una.',
     },
     {
       palabra: 'serializable',

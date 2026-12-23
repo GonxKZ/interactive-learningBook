@@ -478,6 +478,34 @@ En el primero la distancia es seis, y la mayor potencia de dos que cabe es cuatr
 
 El segundo bucle sale dos veces porque GCC ha hecho otro más estrecho para la cola.
 
+Aquí se pueden poner los dos, y ver qué pasa cuando se usan más carriles de los que caben.
+
+<Instrumento id="ins-vectorizador" escena="libre" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-carril-de-mas" titulo="Un carril de más" tipo="instrumento">
+
+<Instrumento id="ins-vectorizador" escena="siete-atras" />
+
+El bucle lee siete sitios más atrás, y con ocho carriles sobra uno. En la escena da dos vueltas. ¿Cuántos números saldrían mal en la tercera? ¿Y en la décima?
+
+<Pista>
+
+Mira quién lee el sitio 14, que es el primero que sale mal, y en qué carril cae.
+
+</Pista>
+
+<Solucion>
+
+En la tercera, tres, y en la décima, los ocho.
+
+El último carril lee siempre demasiado pronto. Lo que escribe se lee siete sitios más allá, y como una vuelta avanza ocho, eso cae en la siguiente y un carril más a la izquierda. Ese carril hace la cuenta con un número equivocado y escribe otro, que en la vuelta de después le llega al de su izquierda. En cada vuelta hay un carril mal más que en la anterior, y a partir de la octava lo están todos.
+
+Por eso un bucle así no se puede arreglar repasando el último carril.
+
 </Solucion>
 
 </Ejercicio>

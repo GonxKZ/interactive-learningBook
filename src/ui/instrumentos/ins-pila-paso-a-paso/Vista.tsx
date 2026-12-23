@@ -127,10 +127,10 @@ function Vista({ estado, pieza }: Props) {
           .map(({ id, valor, corto }) => (
             <span key={id} className="pila-registro" {...pieza(id)}>
               {id}{' '}
-              <b data-valor>
-                <span className="pila-largo">{valor}</span>
-                <span className="pila-corto">{corto}</span>
+              <b className="pila-largo" data-valor>
+                {valor}
               </b>
+              <b className="pila-corto">{corto}</b>
             </span>
           ))}
       </div>

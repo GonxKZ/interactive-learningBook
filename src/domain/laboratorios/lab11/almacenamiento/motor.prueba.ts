@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { claveDe } from '#aplicacion/laboratorio/datos.ts';
 import { caminoMasCorto } from '#dominio/laboratorios/nucleo/historias.ts';
 import { RAIZ, bytesDe } from './arbol.ts';
+import { REGLAS } from './comun.ts';
 import type { Medidas, Operacion } from './comun.ts';
 import { conCortes, conCortesEnLsm, escenariosDeAlmacen } from './escenarios.ts';
 import { amplificaciones, bytesEnDisco, bytesUtiles, contenido, iniciar, visible } from './estado.ts';
@@ -786,6 +787,84 @@ describe('las garantías notan cada estado estropeado', () => {
     expect(rotas({ ...lsm, datos })).toContain(TABLAS_BIEN);
     const enTandas = { ...lsm.escena, forma: { ...FORMA, politica: 'tamanos' } } as const;
     expect(rotas({ ...lsm, datos, escena: enTandas })).not.toContain(TABLAS_BIEN);
+  });
+});
+
+describe('al árbol se le exige estar bien mientras no pueda torcerse', () => {
+  const seExige = (estado: EstadoDeAlmacen): boolean | undefined =>
+    motorDeAlmacen.invariantes.find(({ nombre }) => nombre === ARBOL_BIEN)?.exigible?.(estado);
+  const aMedias: AccionDeAlmacen = { tipo: 'cortar-la-luz', aMedias: true };
+  const escribirRaiz: AccionDeAlmacen = { tipo: 'escribir-pagina', pagina: RAIZ };
+  const confirmando = ({ tarea }: EstadoDeAlmacen): boolean => tarea?.tipo === 'confirma';
+  /** Con la escritura ya confirmada, lo siguiente es llevar su página al disco. */
+  const tocaLaPagina =
+    (clave: number) =>
+    ({ confirmadas, version }: EstadoDeAlmacen): boolean =>
+      confirmadas.some((una) => una.clave === clave && una.version === version);
+
+  it('se rompe una hoja y las demás siguen en su sitio', () => {
+    const partida = configuracion({
+      quitadas: ['guardar-la-pagina-entera'],
+      controlCada: 1,
+      pedidos: [pon(20)],
+    });
+    const { estado } = hacer(seguirHasta(partida, tocaLaPagina(20)).estado, aMedias, encender);
+    const { estado: vuelto } = seguirHasta(estado);
+    expect(Object.values(vuelto.datos.clase === 'arbol' ? vuelto.datos.disco : {})).toContain(null);
+    expect([seExige(vuelto), rotas(vuelto)]).toEqual([true, [NADA_SE_PIERDE]]);
+  });
+
+  it('se rompe una hoja en cada corte hasta que no queda ninguna', () => {
+    const partida = configuracion({
+      quitadas: ['guardar-la-pagina-entera'],
+      controlCada: 1,
+      pedidos: [pon(20), pon(50)],
+    });
+    const { estado: una } = hacer(seguirHasta(partida, tocaLaPagina(20)).estado, aMedias, encender);
+    const { estado: otra } = hacer(seguirHasta(una, tocaLaPagina(50)).estado, aMedias, encender);
+    const { estado } = seguirHasta(otra);
+    expect([seExige(una), seExige(estado)]).toEqual([true, false]);
+    expect(rotas(estado)).toEqual([NADA_SE_PIERDE, ARBOL_BIEN]);
+  });
+
+  it('se rompe la única página y no queda árbol', () => {
+    const partida = configuracion({
+      quitadas: ['guardar-la-pagina-entera'],
+      controlCada: 1,
+      previas: [20, 10],
+      pedidos: [pon(20)],
+    });
+    const { estado } = hacer(seguirHasta(partida, tocaLaPagina(20)).estado, aMedias, encender);
+    const { estado: vuelto } = seguirHasta(estado);
+    expect([seExige(vuelto), rotas(vuelto)]).toEqual([false, [NADA_SE_PIERDE, ARBOL_BIEN]]);
+  });
+
+  it('una rama llega al disco sin apuntarse y sus hojas no', () => {
+    const partida = configuracion({
+      quitadas: ['apuntar-antes-de-escribir-la-pagina'],
+      previas: [10, 20, 30, 40],
+      pedidos: [pon(50)],
+    });
+    const { estado: antes } = hacer(seguirHasta(partida, confirmando).estado, escribirRaiz);
+    expect([seExige(antes), rotas(antes)]).toEqual([true, [REGISTRO_DELANTE]]);
+    const { estado: vuelto } = seguirHasta(hacer(antes, cortar, encender).estado);
+    expect(seExige(vuelto)).toBe(false);
+    expect(rotas(vuelto)).toEqual([NADA_SE_PIERDE, REGISTRO_DELANTE, ARBOL_BIEN]);
+  });
+
+  it('con una sola hoja sana, un corte no la tuerce', () => {
+    const partida = configuracion({
+      quitadas: ['apuntar-antes-de-escribir-la-pagina'],
+      previas: [10, 20],
+      pedidos: [pon(20)],
+    });
+    const { estado } = hacer(seguirHasta(partida, confirmando).estado, escribirRaiz, cortar, encender);
+    expect([seExige(estado), rotas(estado)]).toEqual([true, [REGISTRO_DELANTE]]);
+  });
+
+  it('un LSM no tiene árbol que torcer', () => {
+    const { estado } = hacer(configuracion({ motor: 'lsm', quitadas: REGLAS }), cortar, encender);
+    expect([seExige(estado), rotas(estado)]).toEqual([true, []]);
   });
 });
 

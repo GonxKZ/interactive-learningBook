@@ -1,0 +1,73 @@
+{
+  "id": "reenvio-perfecto/forward",
+  "titulo": "La maleta llega como venía",
+  "determinista": true,
+  "archivos": [
+    "maleta.hpp",
+    "reenviar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "reenviar",
+      "titulo": "Reenviando y sin reenviar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra reenviar.cpp -o reenviar && ./reenviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copiada facturada\nmovida facturada\ncopiada facturada"
+        }
+      }
+    },
+    {
+      "id": "reenviar-clang",
+      "titulo": "Reenviando y sin reenviar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra reenviar.cpp -o reenviar && ./reenviar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copiada facturada\nmovida facturada\ncopiada facturada"
+        }
+      }
+    },
+    {
+      "id": "sin-t",
+      "titulo": "Sin decir `T`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_T reenviar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘T’"
+      }
+    },
+    {
+      "id": "sin-t-clang",
+      "titulo": "Sin decir `T`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_T reenviar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'T'"
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Un temporal que se quiere hacer pasar por variable, con GCC",
+      "orden": "g++ -std=c++23 -DAL_REVES -c reenviar.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "must not be used to convert an rvalue to an lvalue"
+        }
+      }
+    },
+    {
+      "id": "al-reves-clang",
+      "titulo": "Un temporal que se quiere hacer pasar por variable, con Clang",
+      "orden": "clang++ -std=c++23 -DAL_REVES -c reenviar.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "must not be used to convert an rvalue to an lvalue"
+        }
+      }
+    }
+  ]
+}

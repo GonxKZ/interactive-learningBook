@@ -1,0 +1,25 @@
+{
+  "id": "memoria-unificada/medio",
+  "titulo": "El vector lleno a medias",
+  "archivos": [
+    "medio.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "El primer kernel, según lo que haya llenado la CPU",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medio.cu -o medio && ./medio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +0 % +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

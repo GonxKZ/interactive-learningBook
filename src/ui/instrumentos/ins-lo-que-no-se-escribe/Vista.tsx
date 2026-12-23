@@ -194,6 +194,7 @@ function Vista({ estado, pieza, actuar, medio }: Props) {
 
 export default registrarVista(mesaDeLoQueNoSeEscribe, {
   Vista,
+  altoFijo: true,
   viajes: ({ sucesos: [suceso], anterior: { calculo } }) => {
     if (suceso?.tipo !== 'operacion') return [];
     const { operacion, calculo: ahora } = suceso;

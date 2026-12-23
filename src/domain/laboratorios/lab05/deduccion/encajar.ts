@@ -1,5 +1,5 @@
 /**
- * La actividad del molde. El lector avanza hecho a hecho, o empieza por la pareja que quiera: lo que no puede
+ * La actividad del patrón. El lector avanza hecho a hecho, o empieza por la pareja que quiera: lo que no puede
  * es saltarse lo que hace falta antes.
  */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';

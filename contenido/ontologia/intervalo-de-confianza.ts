@@ -16,7 +16,7 @@ export default definirTermino({
       palabra: 'confianza',
       idioma: 'es',
       aclaracion:
-        'No mide lo seguro que está nadie. Es la parte de las veces que acierta la manera de calcularlo.',
+        'Es la parte de las veces que acierta la manera de calcularlo, y no lo seguro que está quien lo calcula.',
     },
   ],
   lenguajes: null,

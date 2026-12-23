@@ -109,6 +109,12 @@ const lamina: Lamina = {
       explicacion: 'Son el mismo código. Se han medido como si fueran dos versiones.',
     },
     {
+      tipo: 'necesita',
+      desde: 'b/mediana',
+      hacia: 'b/intervalo',
+      explicacion: 'Las siete décimas que la separan de la otra caben de sobra en su intervalo.',
+    },
+    {
       tipo: 'compite',
       desde: 'b/intervalo',
       hacia: 'a/intervalo',

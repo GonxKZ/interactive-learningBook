@@ -1,12 +1,16 @@
 {
   "id": "medir/relojes",
-  "huella": "ff377696e968e5cdf6c08988f64f7f3958c88fe5f982cdf012d60eeedb562776",
+  "huella": "8b088f4b0f59a3b56bc5a283190d606e8befe3079ef4ed431cb6b0aee94fabcc",
   "huellas": {
-    "manifiesto": "49927b58f8400eb945246018771b71de31e4edef56a50f0fc0758165f5da4863",
+    "manifiesto": "b98ed13affdabdffda0078555a26bbaea1a8b6a002fece4ce4afebe1cae777ca",
     "archivos": [
       {
         "nombre": "relojes.cpp",
         "huella": "7e8ff9bc549b7f979fa510d5342a3a52c53b43a998efcef4478146a8932b4ce8"
+      },
+      {
+        "nombre": "frecuencia.cpp",
+        "huella": "d63b1298c7f846d01edfc9ec19d364e33bcf877c379f24ce5f216da281785346"
       },
       {
         "nombre": "medir.hpp",
@@ -14,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:30:55.372Z",
+  "ejecutado": "2026-12-23T11:46:42.893Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -25,7 +29,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 38.31
+    "carga": 63.83
   },
   "pasos": [
     {
@@ -33,7 +37,15 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                           ciclos   iguales   menores\nCLOCK_MONOTONIC                89         0         0\nCLOCK_MONOTONIC_COARSE         25    999977         0\nCLOCK_PROCESS_CPUTIME_ID     3007         0         0\nrdtsc                          35         0         0\nrdpru                          21         0       208\nlfence rdpru lfence            78         0         0\n",
+      "salida": "                           ciclos   iguales   menores\nCLOCK_MONOTONIC                89         0         0\nCLOCK_MONOTONIC_COARSE         24    999976         0\nCLOCK_PROCESS_CPUTIME_ID     3116         0         0\nrdtsc                          36         0         0\nrdpru                          21         0        95\nlfence rdpru lfence            78         0         0\n",
+      "errores": ""
+    },
+    {
+      "id": "frecuencia",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra frecuencia.cpp -o frecuencia && ./frecuencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en cada microsegundo\n   rdtsc    ciclos\n    3992      1397\n    3992      1397\n    3992      1397\n    3992      1397\n    3992      1397\n",
       "errores": ""
     }
   ]

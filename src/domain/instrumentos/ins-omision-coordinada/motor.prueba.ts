@@ -106,6 +106,26 @@ describe('lo que hace el lector', () => {
     expect(estado.peticiones[9]?.empieza).toBe(180);
   });
 
+  it('cuatro paradas seguidas no mueven el p90 del que espera, y tres repartidas, sí', () => {
+    const p90 = (antesDe: readonly number[]): number | null => {
+      const quedan = [...antesDe];
+      const { estado } = hacer({ ...BASE, parada: 0 }, (ahora) => {
+        if (quedan[0] !== ahora.peticiones.length) return motor.siguiente(ahora);
+        quedan.shift();
+        return { tipo: 'parar' };
+      });
+      return percentil(estado.peticiones.map(tarda), 90);
+    };
+    expect(
+      [
+        [3, 8],
+        [3, 8, 13],
+        [3, 3, 3, 3],
+        [3, 3, 3, 3, 3],
+      ].map(p90),
+    ).toEqual([2, 52, 2, 252]);
+  });
+
   it('cuando se acaba, no hay nada que parar ni que pedir', () => {
     const { estado } = hacer(BASE);
     for (const tipo of ['seguir', 'parar'] as const) {

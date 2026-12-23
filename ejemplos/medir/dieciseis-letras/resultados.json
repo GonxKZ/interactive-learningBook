@@ -1,12 +1,16 @@
 {
   "id": "medir/dieciseis-letras",
-  "huella": "1a54b5360d221ad162f876993bd4ebe00719f15113ea1f03baeb54354612523e",
+  "huella": "52f77185a58928fe4aee579dd1124ae563c8bef2af72bdb79a9090b8b79fdae1",
   "huellas": {
-    "manifiesto": "68372ee4de87a9707accd2bdd8c9db6f619b88c1bdbae894ca8e8f3a29018eb3",
+    "manifiesto": "5e6088638fa1ba707f405c1e16bc6042d168e1b82c33104ec27110dc74af045b",
     "archivos": [
       {
         "nombre": "suma.cpp",
         "huella": "bb195b16caa24b8894ccfc7144432caaf2a007976dd23d377edc46c56eeab8b2"
+      },
+      {
+        "nombre": "por-separado.cpp",
+        "huella": "f3b830678240ca899ac05915c4e887212ceb7676b335d112237eb0689e1f7d26"
       },
       {
         "nombre": "medir.hpp",
@@ -26,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:34:36.574Z",
+  "ejecutado": "2026-12-23T11:50:30.008Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -37,7 +41,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 31.18
+    "carga": 71.56
   },
   "pasos": [
     {
@@ -45,7 +49,7 @@
       "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 | sh resumir.sh 1 \"letras ciclos\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "letras     ciclos\n0             224\n16            238\n",
+      "salida": "letras     ciclos\n0             222\n16            239\n",
       "errores": ""
     },
     {
@@ -53,7 +57,7 @@
       "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 64 80 | sh resumir.sh 1 \"letras ciclos\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "letras     ciclos\n0             222\n16            240\n32            221\n48            244\n64            219\n80            242\n",
+      "salida": "letras     ciclos\n0             218\n16            237\n32            219\n48            238\n64            220\n80            238\n",
       "errores": ""
     },
     {
@@ -61,7 +65,7 @@
       "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 64 80 | sh resumir.sh 1 \"letras menor mediana media resto\" \"-v TODO=1 -v RESTO=1\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "letras      menor  mediana    media    resto\n0             197      221      221        0\n16            164      242      242       16\n32            197      220      222        0\n48            225      242      244       16\n64            136      221      220        0\n80            225      241      242       16\n",
+      "salida": "letras      menor  mediana    media    resto\n0             197      217      218        0\n16            225      243      244       16\n32            197      221      222        0\n48            225      242      244       16\n64            136      219      219        0\n80            225      239      242       16\n",
       "errores": ""
     },
     {
@@ -69,7 +73,23 @@
       "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra suma.cpp -o suma && ANTES= sh rondas.sh 0 16 32 48 | sh resumir.sh 3 \"resto ciclos\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "resto      ciclos\n0             217\n16            242\n",
+      "salida": "resto      ciclos\n0             218\n16            240\n",
+      "errores": ""
+    },
+    {
+      "id": "por-separado",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v3 -Wall -Wextra por-separado.cpp -o por-separado && ./por-separado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee en   escribe en   ciclos\n     0            0      261\n     0           16      270\n    16            0      261\n    16           16      270\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-avx",
+      "orden": "g++ -std=c++23 -O3 -Wall -Wextra suma.cpp -o suma && ANTES=\"setarch -R\" sh rondas.sh 0 16 32 48 | sh resumir.sh 1 \"letras ciclos\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras     ciclos\n0             442\n16            433\n32            429\n48            440\n",
       "errores": ""
     }
   ]

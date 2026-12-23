@@ -99,6 +99,51 @@ const diseccion: Diseccion = {
       cita: GUIA('«Preventing Optimization»'),
     },
   ],
+  relaciones: [
+    {
+      tipo: 'controla',
+      desde: 'volatil',
+      hacia: 'plantilla',
+      explicacion: 'Lo que no deja quitar es este hueco, aunque no lleve ninguna instrucción.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'salidas',
+      hacia: 'entradas',
+      explicacion: 'Las listas se reconocen por su orden, y por eso la primera se deja vacía y no se quita.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'memoria',
+      hacia: 'volatil',
+      explicacion: 'El aviso tampoco vale nada si el trozo que lo lleva desaparece.',
+    },
+    {
+      tipo: 'necesita',
+      desde: 'entradas',
+      hacia: 'volatil',
+      explicacion: 'Pedir un valor solo obliga a calcularlo si el trozo que lo pide no se puede quitar.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'entradas/donde',
+      hacia: 'entradas/valor',
+      explicacion: 'Dice en qué clase de sitio tiene que estar esa variable.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'como-obliga',
+      titulo: 'Cómo obliga a hacer la cuenta',
+      pasos: [
+        { pieza: 'plantilla', texto: 'No se añade ninguna instrucción al programa.' },
+        { pieza: 'volatil', texto: 'Pero el compilador tiene que dejar ese hueco donde está.' },
+        { pieza: 'entradas', texto: 'Al llegar a él, `valor` tiene que estar calculado.' },
+        { pieza: 'memoria', texto: 'Y lo que hubiera que escribir en la memoria, escrito.' },
+      ],
+    },
+  ],
+  fuentes: [GUIA('«Preventing Optimization»')],
 };
 
 export default diseccion;

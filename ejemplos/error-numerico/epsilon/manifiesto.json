@@ -1,0 +1,21 @@
+{
+  "id": "error-numerico/epsilon",
+  "titulo": "La distancia del 1 al float siguiente",
+  "archivos": [
+    "epsilon.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 epsilon.c -o epsilon -lm && ./epsilon",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras 23 mitades"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

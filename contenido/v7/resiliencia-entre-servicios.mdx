@@ -1,0 +1,497 @@
+Hacia 2001, la tienda de Amazon empezó a decir junto a cada producto cuánto tardaría en llegar. El dato estaba en la base de datos de los almacenes, que no podía con todas las visitas de la web, así que en cada servidor pusieron una caché. Alguien pensó además en el día en que la caché fallara, y dejó escrito que entonces se le preguntara directamente a la base de datos <F id="16_gui_2019_aws_builders_library_avoiding_fallback_distributed_systems" en="pp. 5-6" />.
+
+Funcionó unos meses. Un día fallaron todas las cachés más o menos a la vez, y todos los servidores hicieron lo que tenían escrito. La base de datos se bloqueó, los servidores se quedaron esperándola y la web dejó de funcionar entera. Como los almacenes usaban esa misma base de datos, se pararon también los almacenes, en todo el mundo. Lo que se había estropeado al principio era un cartelito con los días que tardaría un pedido.
+
+En <C id="llamadas-remotas" /> se vio que otro ordenador puede no contestar. Aquí se trata de que eso no se lleve por delante al que pregunta, ni a los que preguntan al que pregunta.
+
+## Nueve que trabajan por diez
+
+<Desarrolla tema="fallos-en-cascada" />
+
+Diez servidores atienden entre todos 10 000 peticiones por segundo, mil cada uno, y cada uno podría con 1050. Parece que sobra sitio. A uno se le va la luz medio minuto, y sus mil peticiones se reparten entre los otros nueve, que pasan a recibir 1111. Las que no les da tiempo a atender se van quedando en la memoria:
+
+<Codigo ejemplo="resiliencia-entre-servicios/caen" archivo="caen.py" region="servidores" />
+
+<Salida ejemplo="resiliencia-entre-servicios/caen" paso="historia" />
+
+A los quince segundos no queda ninguno en marcha, y no se recuperan nunca. El primero que arranca se encuentra solo con la carga de los diez, y dura menos de un segundo. Es un <Define id="fallo-en-cascada">fallo en cascada</Define>, que en <Hito id="ms-2016-google-sre-cloud-reliability">el libro donde Google contó en 2016 cómo mantiene en marcha sus servicios</Hito> se define como un fallo que crece porque se alimenta a sí mismo <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Addressing Cascading Failures»" />.
+
+<Predice id="quitar-carga-a-la-cascada" pregunta="A los dos minutos se le quita carga al conjunto. ¿Con cuánta vuelven a levantarse los diez siempre?" ejemplo="resiliencia-entre-servicios/caen" paso="bajar">
+  <Opcion>Con 9000 por segundo, que antes del apagón les sobraba</Opcion>
+  <Opcion>Con 5000, la mitad</Opcion>
+  <Opcion salida="3000/s               20 de 20 veces">Hay que bajar hasta 3000</Opcion>
+  <Respuesta>
+  Hay que bajar hasta 3000. La carga que aguantan diez servidores no les sirve de nada a los dos que hay en marcha en un momento dado. Con 4000 depende de la suerte, de que coincidan tres o cuatro recién arrancados.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="resiliencia-entre-servicios/caen" paso="bajar" />
+
+El libro hace la misma cuenta con otros números. Un servicio que estaba bien con 10 000 peticiones por segundo y empieza a caerse con 11 000 no se arregla volviendo a 9000. Si solo el 10 % de los servidores está en condiciones de atender, hay que bajar a unas mil <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Service Unavailability»" />.
+
+### Lo primero que se acaba
+
+<Desarrolla tema="agotar-recursos" />
+
+En nuestro modelo los servidores se caen porque se llenan de peticiones a medias. En uno de verdad lo que se acaba puede ser el procesador, la memoria, los <T id="hilo">hilos</T> o los <T id="descriptor-de-archivo">descriptores de archivo</T>, y casi nunca se acaba uno solo, porque cuando falta uno se gasta más de los otros. Si no hay procesador para todos, cada petición tarda más, hay más peticiones empezadas a la vez y todas ocupan memoria. Si se acaban los descriptores no se pueden abrir conexiones, y quien pregunta de vez en cuando si el servidor está vivo tampoco puede entrar, así que lo da por muerto y lo reinicia <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Resource Exhaustion»" />.
+
+El libro cuenta una de estas cadenas entera. Un servidor escrito en Java tiene mal ajustado el <C id="recolectar-basura">recolector de basura</C>, que con mucha carga se come el procesador. Las peticiones tardan más y se juntan más en la memoria. Como el proceso tiene una cantidad fija, esa memoria sale de la caché. Con menos caché, más peticiones siguen hasta el servidor de detrás, que nunca había visto tantas y se queda él sin procesador. Entonces deja de contestar a quien pregunta si está vivo, y empieza la cascada <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Dependencies among resources»" />.
+
+Lo que se ve ese día es que se ha caído el servidor de detrás. Que la causa era un ajuste del recolector en el de delante, que lleva otro equipo, es muy difícil que se descubra mientras dura.
+
+## Una cola que solo guarda retraso
+
+<Desarrolla tema="colas-delante-de-los-hilos" />
+
+Muchos servidores tienen un número fijo de hilos y una cola delante, donde esperan las peticiones hasta que uno queda libre. Parece que una cola larga protege, porque así no se rechaza a nadie. Pongamos que cada petición ocupa un hilo durante 100 ms y que en la cola caben diez veces más peticiones que hilos hay. Con la cola llena, la última que entra tiene por delante diez tandas, y espera un segundo para recibir una respuesta que se calcula en una décima <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Queue Management»" />. En total son 1,1 s.
+
+Y en ese segundo no se ha ganado nada. El servidor atiende las mismas por segundo con la cola larga que con la corta, y rechaza las mismas en cuanto se llena. Lo único que ha cambiado es que ahora todas tardan once veces más y ocupan memoria mientras tanto. En <C id="colas-y-contrapresion" /> se vio que una cola arregla las rachas y no arregla que llegue siempre más de lo que se puede hacer.
+
+Para una carga que no varía mucho, Google aconseja que en la cola quepan como mucho la mitad de peticiones que hilos. Gmail muchas veces no pone ninguna. Si los hilos están ocupados, la petición se va a otro servidor <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Queue Management»" />.
+
+## Hasta cuándo
+
+<Desarrolla tema="plazos-y-su-propagacion" />
+
+Quien llama a otro ordenador le pone un <T id="plazo">plazo</T>. Sin él, una llamada que no vuelve se queda con su hilo y su memoria hasta que alguien reinicie el programa. Con uno demasiado corto, las peticiones que de verdad cuestan fallan siempre.
+
+Al que recibe la llamada también le interesa ese plazo. Si una petición ha pasado once segundos en la cola y quien la mandó esperaba diez, contestarla es trabajar para nadie. Y lo normal es que por debajo haya más servicios. Imagina que A le pide algo a B y esperará diez segundos. B tarda ocho en ponerse con ello y llama a C:
+
+<Codigo ejemplo="resiliencia-entre-servicios/plazos" archivo="plazos.py" region="servicio" />
+
+<Salida ejemplo="resiliencia-entre-servicios/plazos" paso="plazos" />
+
+Con un plazo escrito a mano en B, C cree que le sobra tiempo y trabaja cuatro segundos en algo que A dejó de esperar a los diez. En la segunda prueba B le pasa lo que queda, y C la tira sin empezar. Es la <Define id="propagacion-de-plazos">propagación de plazos</Define>. El plazo se pone una vez, arriba, y todo el árbol de llamadas que sale de esa petición trabaja con el mismo <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Deadline propagation»" />. Lo que viaja es el tiempo que queda, porque <C id="relojes-logicos">los relojes de dos máquinas no marcan lo mismo</C>, y conviene restarle un poco por lo que tarda el mensaje.
+
+Los servicios del ejemplo comparan `trabaja` con lo que queda antes de empezar. En una petición con varias partes se vuelve a mirar delante de cada una.
+
+A veces se sabe antes de que venza el plazo que el trabajo ya no hace falta. Si para montar una página hacen falta tres respuestas y la primera es un error que no tiene remedio, seguir esperando a las otras dos es perder el tiempo, y se puede mandar una cancelación hacia abajo. También se cancela cuando se ha preguntado lo mismo a dos servidores para quedarse con el más rápido y uno ya ha contestado <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Cancellation propagation»" />.
+
+### El cinco por ciento que no vuelve
+
+<Desarrolla tema="latencia-bimodal" />
+
+Un frontal tiene mil hilos y recibe mil peticiones por segundo. Cada una tarda 100 ms, así que en un momento cualquiera hay unos cien hilos trabajando y novecientos mirando. Un día se estropea una parte de la base de datos, y una de cada veinte peticiones, las que van a esa parte, no vuelve nunca. El plazo es de cien segundos.
+
+<Predice id="hilos-atrapados" pregunta="De las peticiones que no tocan la parte rota, ¿cuántas salen bien?" ejemplo="resiliencia-entre-servicios/hilos" paso="plazos">
+  <Opcion>Todas, porque la parte rota no es asunto suyo</Opcion>
+  <Opcion>Algo menos del 95 %</Opcion>
+  <Opcion salida="100 s              5095                      19.8 %">Una de cada cinco</Opcion>
+  <Respuesta>
+  Una de cada cinco. Cada segundo llegan cincuenta que se van a quedar cien segundos esperando, y para eso harían falta 5000 hilos. Hay mil, y los tienen casi todos ellas.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="resiliencia-entre-servicios/hilos" archivo="hilos.py" region="frontal" />
+
+<Salida ejemplo="resiliencia-entre-servicios/hilos" paso="plazos" />
+
+El ejemplo es del libro de Google, que lo saca con la ley de Little de <C id="colas-y-contrapresion" />, sin simular nada. Harían falta 5000 hilos para las colgadas y 95 para las sanas, hay mil, y mil entre 5095 da el 19,6 % <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Bimodal latency»" />. Con un plazo de diez segundos caben todas, y la avería se queda en ese 5 %.
+
+Lo malo es encontrarlo. La media de lo que tardan las peticiones sube muchísimo, y quien la mira piensa que todo va lento. Hay que mirar cómo se reparten, y entonces se ven dos montones, uno en 0,1 s y otro en 100. El plazo era mil veces lo que tarda una petición normal, y esa es la pista que da el libro. También dice que, si se sabe que un servicio no está, es mejor contestar el error enseguida que gastar un hilo en comprobarlo otra vez.
+
+### De dónde sale el número
+
+<Desarrolla tema="elegir-el-tiempo-de-espera" />
+
+En Amazon empiezan por decidir cuántas veces aceptan rendirse antes de tiempo con una respuesta que iba a llegar. Si es una de cada mil, miran en el servicio al que llaman cuánto tardan en contestarse 999 de cada mil peticiones, que es el percentil 99,9, y ponen eso <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 3" />.
+
+El método falla en dos casos que cuentan ellos mismos. Si los clientes están en Internet, por medio hay una red que el servicio no ve, y hay que sumarle lo peor que pueda pasar en ella. Y si el servicio es tan regular que casi todas las respuestas tardan lo mismo, un plazo pegado a esa cifra convierte un pequeño retraso en miles de llamadas fallidas. Ahí se deja un margen.
+
+También hay que saber qué se está midiendo. El autor del artículo, Marc Brooker, trabajó en un sistema con un plazo de unos 20 ms que se cumplía casi siempre, salvo justo después de sacar una versión nueva. El plazo incluía abrir la conexión segura, que se hace una vez y luego se aprovecha, y abrirla costaba más de 20 ms. Primero alargaron el plazo para la primera llamada. Al final lo que hicieron fue abrir las conexiones al arrancar, antes de aceptar a nadie <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 3" />.
+
+## Volver a llamar
+
+<Desarrolla tema="reintentos-que-se-multiplican" />
+
+Muchos fallos se pasan solos. Se pierde un paquete, un servidor se reinicia, y la misma llamada un momento después sale bien. Por eso casi todo el mundo reintenta, y como cada equipo escribe su servicio sin mirar mucho los de los demás, reintentan todos:
+
+<Codigo ejemplo="resiliencia-entre-servicios/capas" archivo="capas.py" region="capas" />
+
+<Predice id="cinco-capas-que-insisten" pregunta="Una petición atraviesa cinco servicios y cada uno prueba tres veces. Si la base de datos no contesta, ¿cuántas veces se le pregunta?" ejemplo="resiliencia-entre-servicios/capas" paso="todas">
+  <Opcion>Quince, tres por cada servicio</Opcion>
+  <Opcion>Ciento veinticinco</Opcion>
+  <Opcion salida="5             243">Doscientas cuarenta y tres</Opcion>
+  <Respuesta>
+  Doscientas cuarenta y tres. Cada intento de una capa provoca tres de la siguiente, y tres por tres por tres por tres por tres son 243.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="resiliencia-entre-servicios/capas" paso="todas" />
+
+Es la cuenta que hace Amazon para una pila de cinco servicios, y añade que con esa carga es difícil que la base de datos se levante <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />. En el libro de Google son tres capas con cuatro intentos, y una persona que pulsa un botón provoca 64 <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Retries»" />.
+
+Hay que elegir una capa. Si insiste solo la de arriba, cada vez se repite todo lo que hay en medio, también lo que había salido bien. Google lo hace justo encima del que falla. El servicio que habla con la base de datos prueba sus tres veces, y si no sale contesta a los de arriba un error distinto, que quiere decir «sobrecargado, no reintentes». Todos lo pasan hacia arriba sin insistir <F id="16_lib_2016_google_sre_21_handling_overload" en="«Deciding to Retry»" />. En el programa es la excepción `NoReintentes`, y en la última línea de la salida se ve que con ella vuelven a ser tres.
+
+<Instrumento id="ins-reintentos-en-capas" escena="tres-en-cada-una" />
+
+### Todos a la vez
+
+<Desarrolla tema="espera-exponencial-con-azar" />
+
+Un servidor se reinicia y mil clientes se quedan sin respuesta en el mismo instante. Puede atender a veinte cada décima de segundo. Si los mil vuelven a llamar un segundo después, atiende a veinte y les dice que no a 980, que vuelven a llamar un segundo después.
+
+Se puede esperar cada vez más, uno, dos, cuatro segundos, hasta un tope. Es la <Define id="espera-exponencial">espera exponencial</Define>, y aquí sola no sirve de nada. Los que chocaron una vez esperan todos lo mismo y vuelven a chocar, solo que más tarde. Falta el azar:
+
+<Codigo ejemplo="resiliencia-entre-servicios/atasco" archivo="a_la_vez.py" region="esperas" />
+
+<Salida ejemplo="resiliencia-entre-servicios/atasco" paso="a-la-vez" />
+
+Con la espera doblada el último cliente tarda doce minutos y medio, y con un poco de azar, dieciocho segundos. Amazon le echa ese azar a casi todo lo que se repite, no solo a los reintentos. Descubrieron que muchos clientes hacían su trabajo periódico en los primeros segundos de cada minuto, y que separándolos bastaban menos servidores. En esas tareas el azar sale siempre igual para la misma máquina, porque si alguna vez hay un problema se repetirá con un dibujo que una persona pueda reconocer <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 5" />.
+
+En el laboratorio, un servicio se para tres décimas de segundo y vuelve como si nada:
+
+<Laboratorio id="lab11" escena="fallos/la-avalancha-de-reintentos" />
+
+### Un tope para todos los intentos
+
+<Desarrolla tema="presupuestos-de-reintentos" />
+
+Esa parada era muy corta. Vamos a probar con una de dos segundos, y con gente que sigue llegando todo el rato. El servidor puede con cien peticiones por segundo, le llegan ochenta y cada cliente espera medio segundo. Los que no reciben respuesta prueban hasta cuatro veces.
+
+<Predice id="despues-de-la-parada" pregunta="La parada dura dos segundos. ¿Cuánto tarda en volver a contestar a todos si los clientes insisten hasta cuatro veces, cada vez más tarde y con azar?" ejemplo="resiliencia-entre-servicios/atasco" paso="parada">
+  <Opcion>Un par de segundos</Opcion>
+  <Opcion>Unos diez, lo que tarde en ponerse al día</Opcion>
+  <Opcion salida="cuatro, cada vez más tarde      802    0    0    0    0    0     16794">En el minuto que dura la prueba no se recupera</Opcion>
+  <Respuesta>
+  No se recupera. Cada persona a la que no se contesta pide cuatro veces, y ochenta por cuatro son 320 por segundo para un servidor que puede con cien. Esperar más entre intentos cambia cuándo llegan, y llegan igual.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="resiliencia-entre-servicios/atasco" paso="parada" />
+
+El servidor está sano desde el segundo doce y trabaja sin parar un momento. Lo que hace no le sirve a nadie, porque la cola es tan larga que cada petición le llega cuando su cliente ya se ha ido y está pidiéndola otra vez. Sin reintentos se habría recuperado solo, en unos diez segundos.
+
+Google pone dos límites. Una petición se intenta tres veces como mucho. Y cada cliente cuenta qué parte de lo que manda son reintentos, y mientras pase del 10 % no reintenta nada. El primero solo deja la carga por debajo del triple. Con el segundo se queda en 1,1 veces <F id="16_lib_2016_google_sre_21_handling_overload" en="«Deciding to Retry»" />. Eso es un <Define id="presupuesto-de-reintentos">presupuesto de reintentos</Define>, y se puede escribir como una cubeta con fichas:
+
+<Codigo ejemplo="resiliencia-entre-servicios/atasco" archivo="atasco.py" region="clientes" />
+
+Un fallo suelto gasta una ficha y se reintenta enseguida. Cuando falla todo, la cubeta se vacía y solo se reintenta lo que va goteando. Los clientes que Amazon da para usar sus servicios llevan una cubeta parecida desde 2016 <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />.
+
+Las dos últimas líneas de la tabla son otro remedio, puesto en el servidor. Tirar las peticiones que ya han vencido casi no ayuda, porque empieza las que están a punto de vencer y las acaba tarde. Si mira además si le da tiempo a terminar, se recupera en cuanto vuelve. Es la comprobación que hacía C en la prueba de los plazos.
+
+Un tope por capa también evita la multiplicación:
+
+<Salida ejemplo="resiliencia-entre-servicios/capas" paso="presupuesto" />
+
+### Lo que no se arregla repitiendo
+
+<Desarrolla tema="que-se-puede-reintentar" />
+
+Antes de repetir hay que mirar qué ha fallado. Si el servidor dice que no entiende la petición o que ese artículo no existe, la segunda vez dirá lo mismo. HTTP lo separa con los números, y los que empiezan por 4 son del cliente y los que empiezan por 5, del servidor. Con <T id="consistencia-eventual">datos que tardan en llegar a todas las copias</T> la separación se vuelve borrosa, porque lo que ahora no existe puede existir dentro de un segundo <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />.
+
+También hay que mirar qué se repite. Que haya vencido el plazo no dice si el cobro se hizo. Leer un precio dos veces no cambia nada. Cobrar dos veces sí, y para poder repetirlo la petición tiene que llevar una clave con la que el servidor la reconozca, que es lo que se hizo en <C id="llamadas-remotas" /> para que la operación fuera <T id="operacion-idempotente">idempotente</T>.
+
+Lo que se repite puede ser un paso de algo más largo. Si falla la tercera escritura de una transacción, repetir solo esa no siempre tiene sentido, porque quizá la base de datos ha deshecho ya las dos primeras. Microsoft aconseja además que el reintento lo escriba quien entienda la operación entera. Si una tarea que reintenta llama a otra que también reintenta, es mejor que la de dentro falle pronto y cuente por qué <F id="16_gui_2026_microsoft_cloud_pattern_retry" en="«Issues and considerations»" />.
+
+Y a veces compensa rendirse. Una persona delante de una pantalla prefiere un «prueba más tarde» a los dos segundos que una respuesta a los cuarenta. Un proceso que trabaja de noche puede insistir horas.
+
+## Dejar de llamar
+
+<Desarrolla tema="disyuntor" />
+
+Si las últimas veinte llamadas a pagos han fallado, la número veintiuno va a fallar también, casi seguro, y antes tendrá un hilo medio segundo esperando. El <Define id="disyuntor">disyuntor</Define> es un objeto que se pone delante de la llamada y lleva la cuenta. Tras unos cuantos fallos deja de llamar, y a quien le pide algo le contesta un error en el acto. Martin Fowler lo explicó en 2014 y dice que lo hizo popular Michael Nygard en un libro, *Release It* <F id="16_gui_2014_fowler_circuit_breaker" en="«Circuit Breaker»" />. El nombre es el del interruptor que salta en el cuadro de la luz.
+
+El de casa se queda abierto hasta que va alguien y lo sube. El de un programa puede probar él solo. Pasado un tiempo deja pasar una llamada, y según salga se cierra o espera otra vez:
+
+<Lamina id="lam-estados-del-disyuntor" />
+
+Medio abierto pasan pocas a propósito. Un servicio que acaba de volver tiene las cachés vacías y puede que gente en la cola, y si le cae todo de golpe se va otra vez al suelo <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Solution»" />.
+
+<Laboratorio id="lab11" escena="fallos/saltan-los-plomos" />
+
+En el laboratorio se cobran menos compras con el disyuntor que sin él. Un disyuntor hace justo eso, renunciar a lo que probablemente iba a fallar para que lo demás siga. A quien lo usa le queda decidir qué le contesta al cliente. Según el caso será un error, un dato de hace un rato o un «te avisaremos cuando esté cobrado».
+
+No todos los errores tienen que contar. Que un cliente mande una tarjeta caducada no quiere decir que pagos esté mal. Tampoco conviene un solo disyuntor para un servicio partido en trozos, porque con un trozo caído y nueve sanos o se abre para todos o no se abre para nadie <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Problems and considerations»" />.
+
+El artículo de Amazon les pone una pega. Con un disyuntor el sistema tiene dos maneras de funcionar, y la segunda solo aparece los días malos, así que es difícil probarla y puede alargar la vuelta. Ellos han arreglado buena parte del problema con la cubeta de fichas, que limita los reintentos y nunca deja de llamar <F id="16_gui_2019_aws_builders_library_timeouts_retries_backoff_jitter" en="p. 4" />.
+
+### Lo que guarda un disyuntor
+
+<Desarrolla tema="disyuntor-en-memoria" />
+
+En el código de Fowler no hay ningún campo que diga «abierto». Hay un contador de fallos, un umbral, la hora del último fallo y dos plazos, el de la llamada y el de la pausa. El estado se calcula cada vez que alguien pregunta <F id="16_gui_2014_fowler_circuit_breaker" en="«Circuit Breaker»" />. El nuestro, en Rust, guarda lo mismo menos el plazo de la llamada:
+
+<Codigo ejemplo="resiliencia-entre-servicios/disyuntor" archivo="disyuntor.rs" region="guarda" />
+
+<Codigo ejemplo="resiliencia-entre-servicios/disyuntor" archivo="disyuntor.rs" region="estado" />
+
+Así no hace falta ningún temporizador que lo pase de abierto a medio abierto. Basta con que llegue alguien después de la pausa. La hora se la damos nosotros, y eso permite probar en un momento lo que en la vida real son quince segundos:
+
+<Salida ejemplo="resiliencia-entre-servicios/disyuntor" paso="historia" />
+
+Un servidor tiene muchos hilos, y todos los que llaman a pagos comparten el mismo disyuntor. Cuando se cumple la pausa pueden preguntar ocho a la vez, y los ocho ven «medio abierto».
+
+<Salida ejemplo="resiliencia-entre-servicios/disyuntor" paso="hilos" />
+
+Con mirar no basta. Para que pase uno, el hilo que quiere probar intenta poner la hora de ahora en el sitio de la del último fallo, con un <T id="comparar-e-intercambiar">comparar e intercambiar</T>. Solo lo consigue uno. Los demás ven una hora de hace un instante, y para ellos el disyuntor vuelve a estar abierto:
+
+<Codigo ejemplo="resiliencia-entre-servicios/disyuntor" archivo="disyuntor.rs" region="uno-solo" />
+
+Si el hilo que ha ido a probar se muere sin contestar no se queda nada bloqueado. Cuando pase otra pausa, probará otro.
+
+<Codigo ejemplo="resiliencia-entre-servicios/disyuntor" archivo="disyuntor.rs" region="apunta" />
+
+En `sale_bien` hay una comprobación que parece que sobra. Poner un cero donde ya hay un cero no cambia el valor, pero para escribir hay que tener la <T id="linea-de-cache">línea de caché</T> en exclusiva, y con miles de llamadas buenas por segundo en ocho núcleos la línea estaría todo el día yendo de uno a otro. Leyendo antes, mientras todo va bien no escribe nadie.
+
+<RayosX id="rx-estado-de-un-disyuntor" />
+
+La guía de Microsoft cuenta de otra manera. Los fallos se borran cada cierto tiempo, para que cuatro errores repartidos en una semana no lo abran, y medio abierto tiene otro contador, el de las pruebas que han salido bien seguidas <F id="16_gui_2026_microsoft_cloud_pattern_circuit_breaker" en="«Solution»" />. Escribir ese es uno de los ejercicios.
+
+## Un barco con paredes
+
+<Desarrolla tema="mamparos" />
+
+Con un plazo de cien segundos, el 5 % de las peticiones se quedaba con los hilos de todas. En vez de acortar el plazo se puede limitar cuántos hilos se lleva la parte que falla. El casco de un barco está dividido por paredes, los mamparos, para que por un agujero se inunde un trozo y no el barco entero. De ahí viene el nombre de <Define id="mamparo">mamparo</Define>. Los hilos o las conexiones se reparten en grupos, uno para cada servicio al que se llama, y el que se atasca solo gasta los suyos <F id="16_gui_2026_microsoft_cloud_pattern_bulkhead" en="«Solution»" />.
+
+<Laboratorio id="lab11" escena="fallos/solo-se-hunde-un-compartimento" />
+
+En el frontal de los mil hilos el arreglo es una condición más:
+
+<Salida ejemplo="resiliencia-entre-servicios/hilos" paso="mamparo" />
+
+Con un tope de 250, la cuarta parte que propone el libro de Google para un caso así <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Bimodal latency»" />, las peticiones sanas ni se enteran. Con 900 se pierden algunas, porque les quedan cien hilos y necesitan 95 de media, y las medias tienen días peores. Las que van a la parte rota fallan todas en los tres casos.
+
+El precio es que un grupo no puede usar los hilos que le sobran a otro. Diez grupos de cien aguantan peor una racha que un solo grupo de mil. Cuanto más caro es separar, mejor aísla. Un semáforo que cuenta llamadas no cuesta casi nada, un grupo de hilos por servicio cuesta su memoria, y ponerlos en procesos o contenedores distintos protege también de que uno se quede sin memoria.
+
+### Barajar a los clientes
+
+<Desarrolla tema="particiones-barajadas" />
+
+Hay otra manera de repartir, pensada para quien tiene muchos clientes. En Amazon se la inventaron para Route 53, su servicio de DNS, porque los ataques contra dominios son de todos los días y comprar aparatos para filtrarlos habría costado decenas de millones de dólares <F id="16_gui_2019_aws_builders_library_shuffle_sharding_workload_isolation" en="p. 2" />.
+
+Pongamos ocho servidores. Si todos atienden a todos, un cliente cuyas peticiones tumban lo que tocan los tumba a los ocho, uno detrás de otro. Si se separan en cuatro parejas y a cada cliente se le da una, cae una pareja y con ella la cuarta parte de los clientes. Las <Define id="particion-barajada">particiones barajadas</Define> usan las mismas parejas de otro modo. A cada cliente se le da una cualquiera de todas las que se pueden formar <F id="16_gui_2019_aws_builders_library_shuffle_sharding_workload_isolation" en="pp. 3-6" />:
+
+<Codigo ejemplo="resiliencia-entre-servicios/barajar" archivo="barajar.py" region="elegir" />
+
+<Salida ejemplo="resiliencia-entre-servicios/barajar" paso="barajar" />
+
+Hay 28 parejas. El cliente malo tumba la suya, y solo lo pierden todo los que tengan esa misma, uno de cada 28. Otros doce de cada 28 comparten un servidor con él y les queda el otro. Para que eso les valga tienen que volver a intentarlo cuando el primero no conteste, así que esta idea necesita que los clientes reintenten.
+
+Al crecer mejora mucho. Con 64 servidores y cuatro para cada uno, ninguno de los mil clientes de la prueba se queda sin servicio. Route 53 tiene 2048 servidores virtuales y le da cuatro a cada dominio. Salen unos 730 000 millones de combinaciones, y sobra tanto sitio que se aseguran de que dos dominios no compartan nunca más de dos <F id="16_gui_2019_aws_builders_library_shuffle_sharding_workload_isolation" en="p. 6" />.
+
+<Instrumento id="ins-particiones-barajadas" escena="ocho-y-dos" />
+
+## Decir que no
+
+<Desarrolla tema="limitar-por-cliente" />
+
+Todo lo anterior lo pone quien llama. El servidor también tiene que defenderse, y lo más justo es que lo pague quien se está pasando. Un servicio de Google que use diez mil procesadores acuerda con cada cliente cuántos puede gastar. En el ejemplo del libro son 4000 para Gmail, 4000 para el calendario, 3000 para Android, 2000 para Google+ y 500 para cada uno de los demás <F id="16_lib_2016_google_sre_21_handling_overload" en="«Per-Customer Limits»" />. Suman más de los que hay, y es a propósito, porque es raro que todos lleguen a su tope el mismo día.
+
+Las cuotas están en tiempo de procesador y no en peticiones por segundo. Dos búsquedas pueden costar cien veces distinto, y la proporción cambia sola cuando alguien saca una versión nueva <F id="16_lib_2016_google_sre_21_handling_overload" en="«The Pitfalls of &quot;Queries per Second&quot;»" />.
+
+Rechazar a quien se pasa es solo una parte. La guía de Microsoft lo describe como un termostato, que mide lo lleno que está el servicio, actúa y vuelve a medir. Cuando sube, además de rechazar, se pueden apagar las funciones menos importantes, meter trabajo en una cola para hacerlo cuando baje o dejar para luego lo de quien paga menos <F id="16_gui_2026_microsoft_cloud_pattern_throttling" en="«Solution»" />. Lo mismo sirve para ganar tiempo mientras arrancan más máquinas.
+
+### Un cliente que se calla solo
+
+<Desarrolla tema="limitacion-adaptativa" />
+
+Decir que no también cuesta. Si contestar bien es leer un dato de la memoria, recibir la petición, entenderla y mandar el rechazo cuesta casi igual. Con suficientes peticiones, un servidor puede pasarse el día rechazando y no hacer otra cosa <F id="16_lib_2016_google_sre_21_handling_overload" en="«Client-Side Throttling»" />.
+
+En la <Define id="limitacion-adaptativa">limitación adaptativa</Define> se calla el cliente. Apunta cuántas peticiones ha querido hacer en los dos últimos minutos y cuántas le han aceptado. Lo normal es que los dos números sean iguales. Cuando las que quería pasan de K veces las aceptadas, empieza a tirar una moneda antes de cada petición, y si pierde la da por fallida sin mandarla. La moneda está más cargada cuanto más se pasa:
+
+<Ecuacion id="ec-rechazo-en-el-cliente" />
+
+El cliente solo necesita dos números, que se ponen al día cada segundo:
+
+<Codigo ejemplo="resiliencia-entre-servicios/adaptativa" archivo="adaptativa.py" region="cliente" />
+
+<Salida ejemplo="resiliencia-entre-servicios/adaptativa" paso="adaptativa" />
+
+Con K = 2 al servidor le llega como mucho el doble de lo que puede, aunque los clientes quieran diez veces más. Rechaza una por cada una que acepta. Con K = 1,1 rechaza una por cada diez que acepta. Google prefiere el 2 en casi todos sus servicios. Se gasta algo más en rechazar, y a cambio, cuando el servidor vuelve a aceptar, los clientes se enteran antes, porque están probando más <F id="16_lib_2016_google_sre_21_handling_overload" en="«Client-Side Throttling»" />.
+
+Nadie coordina nada. Cada cliente decide con lo que ha visto él, y por eso con uno que llama tres veces al día no funciona.
+
+### Lo que se puede perder
+
+<Desarrolla tema="criticidad" />
+
+Si hay que tirar una de cada diez peticiones, no da igual cuál. En Google cada una lleva escrita su importancia, con cuatro valores <F id="16_lib_2016_google_sre_21_handling_overload" en="«Criticality»" />. `CRITICAL_PLUS` es para lo que haría mucho daño si falla. `CRITICAL` es lo que lleva cualquier petición de un servicio en marcha si nadie dice otra cosa, y hay que tener máquinas para atender todas las de estas dos clases. `SHEDDABLE_PLUS` es para los trabajos por lotes, que pueden volver a probar dentro de una hora. Las `SHEDDABLE` se pueden perder a menudo, y de vez en cuando todas.
+
+No se rechaza ninguna de una clase mientras se acepte alguna de una inferior. Y la importancia no tiene que ver con la prisa. Las sugerencias que salen mientras escribes una búsqueda tienen que llegar en muy poco tiempo, y si no llegan no pasa nada, así que van con mucha prisa y con la importancia más baja.
+
+El valor se pone lo más arriba posible, cerca del navegador, y pasa a todas las llamadas que provoque esa petición, igual que el plazo. Si un servicio de cuatro pisos más abajo tiene que tirar algo, sabe si detrás hay una persona comprando o un informe de los lunes, y no ha tenido que preguntárselo a nadie.
+
+### Contestar peor
+
+<Desarrolla tema="descartar-y-degradar" />
+
+El servidor tiene que empezar a negarse antes de llegar al límite, porque uno que se cae no atiende ni las peticiones que sí le cabían. Para elegir cuáles, mira la importancia y también el precio. Tirar una petición que cuesta lo que cincuenta deja sitio para cincuenta <F id="16_lib_2020_google_bsrs_08_design_resilience" en="«Load shedding»" />.
+
+Hay algo intermedio. En la <Define id="degradacion-controlada">degradación controlada</Define> se contesta a todos con algo más barato. Un buscador mira solo en lo que tiene en memoria, o con una manera de ordenar menos fina <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Load Shedding and Graceful Degradation»" />. El problema es que ese camino se usa dos días al año, y el código que no se usa suele no funcionar. El libro propone tener siempre unos pocos servidores al borde de la sobrecarga, para que pasen por él todos los días.
+
+Queda decidir qué se hace cuando lo que falla es una comprobación. Una puerta que mira en una lista quién puede entrar, y no puede leer la lista, tiene que abrir a todos o a nadie. Si se quiere que el servicio siga en pie se deja pasar, y si se quiere que esté protegido se cierra <F id="16_lib_2020_google_bsrs_08_design_resilience" en="«Failing safe versus failing secure»" />. Con los permisos hay que cerrar. Si se abriera, a quien quisiera entrar le bastaría con sobrecargar el servicio de permisos.
+
+## El plan B
+
+<Desarrolla tema="evitar-planes-alternativos" />
+
+Lo de los plazos de entrega del principio era un plan B, y Jacob Gabrielson lo cuenta para explicar por qué en Amazon casi nunca los ponen <F id="16_gui_2019_aws_builders_library_avoiding_fallback_distributed_systems" en="p. 2" />. Empieza con un programa solo. En C hay que mirar si `malloc` ha fallado, y alguien podría escribir un `malloc2` que saque la memoria de otro sitio más lento y usarlo en ese caso. El programa va entonces más despacio, en una máquina que ya se estaba quedando sin memoria. Probar ese camino es casi imposible, porque hay que quedarse sin memoria justo en esa línea. Y si `malloc2` fuera mejor, habría que usarlo siempre <F id="16_gui_2019_aws_builders_library_avoiding_fallback_distributed_systems" en="p. 3" />.
+
+Con muchas máquinas pasa lo mismo y se prueba peor. En la tienda, el plan B funcionaba con una caché rota. Con todas rotas a la vez, la base de datos recibía justo la carga de la que la caché la estaba protegiendo. El fallo llevaba meses escrito y nadie lo había visto. Habría sido mucho mejor no enseñar el dato y ya está, porque sin los días de entrega se puede seguir comprando.
+
+Lo que proponen se parece poco a un plan. Gastar ese esfuerzo en que el camino de siempre falle menos. Dejar que el error suba hasta quien llama, que puede reintentar. Tener el dato ya en casa, como hacen con las credenciales de sus máquinas, que se mandan por adelantado y valen muchas horas <F id="16_gui_2019_aws_builders_library_avoiding_fallback_distributed_systems" en="pp. 6-7" />. Y si no queda más remedio que tener dos caminos, usar los dos todos los días y elegir al azar cuál contesta. Entonces deja de ser un plan B, y si uno de los dos se rompe se sabe esa misma mañana.
+
+Los reintentos también son un plan B si nadie los vigila. Un servicio puede pasarse meses sin necesitarlos y descubrir en el peor momento lo que hacen. Por eso miden cuántos hay y salta un aviso cuando suben.
+
+## Volver a arrancar
+
+<Desarrolla tema="arranque-en-frio" />
+
+Un servidor recién arrancado es peor que el de ayer. Tiene que abrir sus conexiones, y si está escrito en Java el código todavía no está compilado. Y tiene la caché vacía. Si el 95 % de las peticiones se contestan con la caché, a la base de datos le llegan cincuenta de cada mil. Con la caché vacía le llegan las mil, veinte veces más, y puede que no aguante ni el tiempo que hace falta para volver a llenarla.
+
+El libro separa dos clases de caché. Hay servicios que con la suya vacía aguantan la carga de siempre, más despacio. En esos la caché está para ir deprisa. En los que no la aguantan es una pieza más, sin la que no hay servicio, y hay que cuidarla como a las otras <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Slow Startup and Cold Caching»" />. Muchas empiezan siendo de la primera clase y, con los años y las visitas, acaban en la segunda sin que nadie lo decida. Para salir de una caché vacía se vuelve a dejar entrar a la gente poco a poco.
+
+Hay otra costumbre que complica los arranques, que dos servidores de la misma capa se llamen entre ellos. Si A tiene todos sus hilos esperando a B, y B los tiene todos esperando a A, no va a contestar ninguno, y es un <T id="interbloqueo">interbloqueo</T> entre dos máquinas que ninguna de las dos puede ver. Y como suelen llamarse más cuando las cosas van mal, para pasarse trabajo, aparece el peor día. La regla es llamar siempre hacia abajo. Si a un servidor le llega una petición que es de otro, no se la pasa. Le dice al cliente a quién tenía que habérsela mandado <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Always Go Downward in the Stack»" />.
+
+## Paredes más grandes
+
+<Desarrolla tema="radio-de-explosion" />
+
+Los mamparos separan hilos dentro de un programa. La misma idea vale para una empresa entera. Lo que se puede llevar por delante un fallo, o alguien que ha robado una contraseña, es el <Define id="radio-de-explosion">radio de explosión</Define>, y el libro de Google sobre sistemas seguros propone tres clases de paredes para hacerlo más pequeño <F id="16_lib_2020_google_bsrs_08_design_resilience" en="«Controlling the Blast Radius»" />.
+
+La primera separa funciones. El servicio de las fotos y el de los mensajes usan identidades distintas aunque los lleve el mismo equipo, y quien entre en uno no puede leer lo del otro. La segunda separa lugares. Un incendio o un cable cortado afectan a un sitio, y con lo demás no pasa nada siempre que nada de fuera dependa de algo que solo estaba allí. La tercera separa momentos. Si las claves caducan, a quien haya robado una se le acaba el tiempo, aunque nadie se haya enterado del robo <F id="16_lib_2020_google_bsrs_08_design_resilience" en="«Role Separation», «Location Separation» y «Time Separation»" />.
+
+La de los momentos tiene su propio peligro. Unas claves que caducan y un sistema de renovarlas que está caído dejan fuera a todo el mundo a la vez. Y ninguna pared sirve si a los dos lados se instala el mismo martes la misma versión con el mismo error, que es una de las cosas de las que trata <C id="fiabilidad" />.
+
+## Cuando alguien lo hace a propósito
+
+<Desarrolla tema="denegacion-de-servicio" />
+
+Una denegación de servicio es lo mismo que una sobrecarga, con alguien interesado en que ocurra. Quien ataca busca lo que se agote antes, que puede ser el cable, el procesador o la base de datos. Para tener muchas máquinas las infecta, o consigue que otros trabajen para él. Manda a miles de servidores de DNS una pregunta corta con la dirección de la víctima puesta como remite, y las respuestas, que son mucho más largas, le llegan a ella <F id="16_lib_2020_google_bsrs_10_mitigating_dos_attacks" en="«Attacker’s Strategy» y «Amplification Attacks»" />.
+
+La defensa se pone por capas, porque cuanto más adentro llega una petición más caro es tirarla. Los enrutadores del borde quitan lo que va a llenar el cable. Los balanceadores de red, las avalanchas de paquetes. Los de aplicación, que ya entienden HTTP, lo que está hecho para un programa concreto. Detrás solo hay que preparar cada capa para lo que se le cuele a la anterior <F id="16_lib_2020_google_bsrs_10_mitigating_dos_attacks" en="«Defendable Architecture»" />.
+
+También se puede hacer que el ataque se reparta solo. Con <Define id="anycast">anycast</Define> se anuncia la misma dirección IP desde muchos sitios del mundo, y la red lleva cada paquete a uno que le quede cerca. Un ataque que sale de cien mil casas acaba repartido entre todos los centros de datos, y en ninguno se junta entero <F id="16_lib_2020_google_bsrs_10_mitigating_dos_attacks" en="«Defendable Architecture»" />.
+
+A veces no hay nadie atacando. En 2009, el buscador de Google recibió durante un minuto una avalancha de palabras alemanas que empezaban todas por las mismas letras. Diez minutos después, otra con otras letras. Parecía obra de una red de máquinas infectadas. Era un concurso de la tele en el que daban el principio de una palabra, había que completarla con la que diera más resultados en Google, y los espectadores jugaban desde casa <F id="16_lib_2020_google_bsrs_10_mitigating_dos_attacks" en="«Bot or Not?»" />.
+
+Otras veces lo hacen los propios clientes. Cuando se cae un servidor de DNS, los que le preguntan insisten tanto que recibe unas treinta veces el tráfico normal, y quien lo lleva cree que lo están atacando. Como a esos clientes no se les puede cambiar el programa, lo mejor es contestar a tantos como se pueda. El que recibe su respuesta deja de insistir <F id="16_lib_2020_google_bsrs_10_mitigating_dos_attacks" en="«Client Retry Behavior»" />.
+
+## Romperlo antes
+
+<Desarrolla tema="probar-hasta-romper" />
+
+Para saber dónde se rompe un servicio hay que romperlo. Se le va echando carga hasta que no puede con ella, y luego más. Uno bien hecho empieza a rechazar y sigue atendiendo las mismas que antes por segundo. Uno propenso a las cascadas atiende cada vez menos cuanto más le piden, o se cae <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Test Until Failure and Beyond»" />.
+
+Falta mirar la vuelta. Cuando la carga baja a lo normal, ¿se recupera solo? El servidor del segundo doce no se recuperaba, y una prueba que parase al llegar al máximo no lo habría enseñado. Conviene hacerlo también de golpe y no solo poco a poco, porque subiendo despacio a la caché le da tiempo a llenarse.
+
+Lo mismo con quien nos llama. Hay que saber si los clientes grandes reintentan con azar, y qué hacen si estamos una hora sin contestar <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Test Popular Clients»" />. Y con lo que creemos que no hace falta. El corrector que propone «quizá quisiste decir» se puede apagar y la búsqueda sigue saliendo. Si en vez de apagarlo se hace que no conteste nunca, a lo mejor resulta que la búsqueda se queda esperándolo hasta que vence el plazo, y entonces sí que hacía falta <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Test Noncritical Backends»" />.
+
+## Con la cascada en marcha
+
+<Desarrolla tema="durante-una-cascada" />
+
+Son las tres de la mañana y los servidores se caen según arrancan. El libro de Google da una lista de lo que se puede hacer, y cada cosa tiene su pega <F id="16_lib_2016_google_sre_22_addressing_cascading_failures" en="«Immediate Steps to Address Cascading Failures»" />.
+
+Si hay máquinas libres, lo más rápido es añadirlas. Si los que arrancan se caen en un segundo, más máquinas son más caídas.
+
+Puede que haya que dejar de matarlos. Quien vigila los servidores reinicia a los que no contestan, y con la mitad arrancando y la otra mitad ahogada los acaba reiniciando a todos. Hay ahí dos preguntas mezcladas. Una es si el programa está vivo, y le interesa a quien reinicia. La otra, si puede atender ahora, le interesa a quien reparte las peticiones.
+
+Reiniciar ayuda cuando se han quedado atascados, con peticiones sin plazo o un interbloqueo. Si el problema era una caché vacía, reiniciar es empezar otra vez, así que se prueba primero con uno.
+
+Lo que funciona con una cascada de verdad es quitar carga, y mucha. Con nuestros diez servidores no valía bajar a la mitad. El libro habla de dejar entrar un 1 %, esperar a que la mayoría esté en pie y volver a subir despacio, después de haber arreglado lo que lo empezó. Si se puede elegir qué se tira, lo primero son los trabajos por lotes, después lo que se pueda contestar peor, y si hay una petición concreta que tumba lo que toca, se bloquea esa.
+
+Quien está de guardia a esa hora solo puede hacer lo que alguien dejó preparado. Bajar al 1 % pide que haya un sitio donde escribir ese número, y tirar lo menos importante, que las peticiones lleven puesto si lo son.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-pisos-y-dos-intentos" titulo="Cuatro pisos y dos intentos" tipo="lapiz">
+
+Una petición atraviesa cuatro servicios antes de llegar a la base de datos, y cada uno prueba dos veces. La base de datos no contesta.
+
+¿Cuántas veces se le pregunta por cada petición? ¿Y si cada servicio no puede pasarse de un 10 % de reintentos? ¿Qué cambia en las dos cuentas si se quita uno de los servicios?
+
+<Pista>
+
+Con el tope, mira cuántas peticiones salen de un servicio por cada cien que entran.
+
+</Pista>
+
+<Solucion>
+
+Sin tope, dos por dos por dos por dos, 16.
+
+Con el tope, de cada servicio salen 110 por cada 100 que entran. Al pasar por cuatro son 1,1 × 1,1 × 1,1 × 1,1, que da 1,46. Por cada cien personas la base de datos recibe unas 146 preguntas, y no 1600.
+
+Al quitar un servicio, la primera cuenta baja a la mitad, a 8. La segunda baja a 1,33. Con el tope casi da igual cuántos pisos haya, y eso importa porque quien escribe el servicio de abajo no suele saber cuántos tiene encima.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tiempo-para-otro-intento" titulo="¿Da tiempo a otro intento?" tipo="lapiz">
+
+A un servicio le llega una petición a la que le quedan 2 s. Gasta 100 ms en lo suyo y llama a otro, que contesta 999 de cada mil veces en menos de 800 ms. A veces el otro se queda callado.
+
+¿Qué plazo le pones a la primera llamada? Si no contesta, ¿cuántas veces puedes volver a probar, y con qué plazo la última? ¿Qué pasaría si le dieras a la primera todo lo que queda?
+
+<Pista>
+
+Apunta en una línea lo que queda después de cada cosa.
+
+</Pista>
+
+<Solucion>
+
+A la primera, 800 ms, y si acaso algo más para no cortar por muy poco. De los 1900 ms que quedaban, si vence, quedan 1100. Caben otros 800, y después quedan 300.
+
+Solo se puede repetir una vez. En esos 300 ms la mayoría de las llamadas normales quizá contesten, pero muchas no, y serían trabajo tirado al otro lado. Con 300 ms por delante es mejor contestar un error, o algo peor calculado aquí mismo, mientras quede alguien para recibirlo.
+
+Si a la primera se le dan los 1900 ms y el otro servicio se ha quedado callado, no hay segunda. Se gasta todo el tiempo en esperar a quien no va a contestar. Heredar el plazo dice cuánto se puede esperar como mucho, y para dejar sitio a un reintento hay que ponerse uno más corto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-disyuntor-con-ventana" titulo="Un disyuntor con ventana" tipo="codigo">
+
+Escribe un disyuntor como el de la guía de Microsoft. Se abre con tres fallos en menos de diez segundos, se queda abierto treinta y, medio abierto, no se cierra hasta que salen bien dos pruebas seguidas. El reloj tiene que poder darse desde fuera.
+
+Escribe también las pruebas, con las que haga falta para pasar por todos los cambios de estado y para comprobar los cambios que no tienen que ocurrir.
+
+<Pista>
+
+Guarda las horas de los últimos fallos y no solo cuántos van. Y además del estado comprueba cuántas veces se ha llamado de verdad.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="resiliencia-entre-servicios/disyuntor" archivo="ventana.py" region="disyuntor" />
+
+<Codigo ejemplo="resiliencia-entre-servicios/disyuntor" archivo="ventana.py" region="pruebas" />
+
+<Salida ejemplo="resiliencia-entre-servicios/disyuntor" paso="ventana" />
+
+Con un reloj de verdad estas siete pruebas tardarían varios minutos, y a veces fallarían por unas décimas. Contar las llamadas pilla el error más tonto, un disyuntor que cambia de estado correctamente y luego llama igual.
+
+Este sirve para un solo hilo. Con varios, dos pueden cambiar `estado` a la vez, y medio abierto pasan todos los que lleguen.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dieciseis-barajados" titulo="Dieciséis barajados" tipo="lapiz">
+
+Un servicio tiene 16 servidores y le da dos a cada cliente. Uno de los clientes tumba a los suyos.
+
+De todas las parejas posibles, ¿cuántas coinciden con la suya en los dos, en uno y en ninguno? Si hay 12 000 clientes, ¿cuántos se quedan sin servicio? ¿Y si en vez de barajar hubiera ocho parejas fijas?
+
+<Pista>
+
+Para contar las que coinciden en uno, elige cuál de los dos comparten y después con quién va.
+
+</Pista>
+
+<Solucion>
+
+Hay 16 × 15 / 2 = 120 parejas. Una es la suya. En uno solo coinciden 28, porque puede ser cualquiera de los dos y el otro sale de los 14 restantes. Las otras 91 no comparten nada.
+
+Se quedan sin servicio 12 000 entre 120, unos 100. A otros 2800 les falla uno de los dos, y si reintentan ni se enteran. Con parejas fijas serían 1500, la octava parte, y ninguno de ellos tendría a dónde ir.
+
+El reparto es de media. Si se hace con un resumen criptográfico, como en el programa, unas parejas salen con más clientes que otras.
+
+</Solucion>
+
+</Ejercicio>

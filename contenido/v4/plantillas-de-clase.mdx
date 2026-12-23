@@ -27,7 +27,7 @@ En <C id="parametrizar">Parametrizar lo que estaba fijo</C> se le hizo un hueco 
 
 <Salida ejemplo="plantillas-de-clase/caja" paso="caja" />
 
-Aquí hay tres cosas que conviene no mezclar. `Caja` es una <T id="plantilla">plantilla</T>, y no se puede tener una variable de tipo `Caja`. `Caja<int>` es un tipo, con su tamaño y sus funciones. Y `numero` es un objeto de ese tipo. La norma dice de una plantilla de clase que define la forma y las operaciones de una cantidad ilimitada de tipos emparentados <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.2.1, párr. 1" />. En el curso de C++ de Stanford lo resumen con dos dibujos, uno al lado del otro. Debajo del primero pone «esto es una plantilla, no es un tipo», y debajo del segundo, «esto es un tipo» <F id="08-course-2026-stanford-cs106l-08" en="diap. 21" />.
+Aquí hay tres cosas que conviene no mezclar. `Caja` es una <T id="plantilla">plantilla</T>, y no se puede tener una variable de tipo `Caja`. `Caja<int>` es un tipo, con su tamaño y sus funciones. Y `numero` es un objeto de ese tipo. A veces se ve `Caja numero{10};`, sin ángulos. Ahí el compilador rellena el hueco por ti mirando el 10, y el tipo de la variable sigue siendo `Caja<int>`. Con qué reglas lo hace se cuenta en <C id="deduccion-de-plantillas">Cómo se deduce T</C>. La norma dice de una plantilla de clase que define la forma y las operaciones de una cantidad ilimitada de tipos emparentados <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.2.1, párr. 1" />. En el curso de C++ de Stanford lo resumen con dos dibujos, uno al lado del otro. Debajo del primero pone «esto es una plantilla, no es un tipo», y debajo del segundo, «esto es un tipo» <F id="08-course-2026-stanford-cs106l-08" en="diap. 21" />.
 
 Que estén emparentados solo quiere decir que salen de las mismas líneas. `Caja<int>` no hereda de nada, y `Caja<long>` tampoco. Un vector de `int` guarda sus números de cuatro en cuatro bytes y uno de `long`, de ocho en ocho, así que ni siquiera se podría tomar uno por el otro sin mover nada. Para pasar los datos hay que copiarlos, y el programa tiene que decirlo:
 
@@ -350,7 +350,7 @@ Cuesta poco. Aquí hay cuatro figuras y se pide el área de una:
 
 <RayosX id="rx-visit-como-tabla" />
 
-De `std::visit` no queda nada. GCC compara el índice con 2 y con 0 y salta, como haría un `switch` escrito a mano. Clang lo usa para leer una tabla de cuatro direcciones. Los cuatro cálculos están dentro de la función, y no se llama a ninguna otra. Con <T id="funcion-virtual">funciones virtuales</T>, las figuras estarían cada una por su lado en la memoria y habría que llamar a través de un puntero. A cambio, con ellas se puede añadir una figura sin tocar las que hay, y con la variante hay que volver a la lista. Ese reparto es el tema de <C id="datos-y-operaciones">Datos y operaciones</C>.
+De `std::visit` no queda nada. GCC compara el índice con 2 y con 0 y salta, como haría un `switch` escrito a mano. Clang lo usa para entrar en una tabla de cuatro filas que dice a dónde saltar. Los cuatro cálculos están dentro de la función, y no se llama a ninguna otra. Con <T id="funcion-virtual">funciones virtuales</T>, las figuras estarían cada una por su lado en la memoria y habría que llamar a través de un puntero. A cambio, con ellas se puede añadir una figura sin tocar las que hay, y con la variante hay que volver a la lista. Ese reparto es el tema de <C id="datos-y-operaciones">Datos y operaciones</C>.
 
 El árbol de una fórmula es un buen sitio para una variante. Un nodo es un número, una variable o una operación, y ninguna otra cosa:
 

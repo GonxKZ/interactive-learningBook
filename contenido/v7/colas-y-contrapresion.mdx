@@ -335,7 +335,7 @@ Y depende de ese detalle más de lo que parece. Si el suceso lo coge el que más
 
 <Salida ejemplo="colas-y-contrapresion/etapas" paso="por-turno" />
 
-Hay trabajo para 12 y se lo reparten entre 20, así que todos hacen algo cada pocos milisegundos y ninguno llega a los cinco segundos. Con la décima parte del trabajo pasa lo mismo. Sobran 18 hilos y el controlador no se entera nunca.
+Hay trabajo para 12 y se lo reparten entre 20, así que a cada uno le toca algo cada 67 milisegundos y ninguno llega a los cinco segundos. Con la décima parte del trabajo le toca cada 670, y pasa lo mismo. Sobran 18 hilos y el controlador no se entera nunca.
 
 Y con 600 por segundo harían falta 24 hilos, más de los que puede poner:
 

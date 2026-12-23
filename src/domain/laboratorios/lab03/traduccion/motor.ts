@@ -49,6 +49,7 @@ function iniciar(configuracion: ConfiguracionDeTraduccion): EstadoDeTraduccion {
       empezadas: 0,
     })),
     direccion: primero !== undefined && 'direccion' in primero ? primero.direccion : 0n,
+    mirada: { nucleo: primero?.nucleo ?? 0, proceso: null, enUnAcceso: false },
     hechos: [],
     cuentas: {
       accesos: 0,

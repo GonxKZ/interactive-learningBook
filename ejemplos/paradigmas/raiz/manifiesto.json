@@ -1,0 +1,33 @@
+{
+  "id": "paradigmas/raiz",
+  "titulo": "Quien produce no sabe cuándo parar",
+  "archivos": [
+    "raiz.py",
+    "orden.py"
+  ],
+  "pasos": [
+    {
+      "id": "raiz",
+      "titulo": "Calcular la raíz de 2",
+      "orden": "python3 raiz.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "√2 = 1.4142135623746899"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "En qué orden ocurren las cosas",
+      "orden": "python3 orden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todo preparado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,82 @@
+{
+  "id": "deduccion-con-auto/patrones",
+  "huella": "699754c649a3709d8223ca3579ed0f2582747d79d8b01550a0f51a0d1d117524",
+  "huellas": {
+    "manifiesto": "016b5ad10bd6c869809b1bef1eab5ea82d257dca51bf84b10516e5dec514e43a",
+    "archivos": [
+      {
+        "nombre": "tipo.hpp",
+        "huella": "12ddd9194e91f51afdcfdce69f8ecbb9b3ac11bcb3d33fd65bbd62e918925600"
+      },
+      {
+        "nombre": "patrones.cpp",
+        "huella": "e0004d055d16330b952a6e7083b0fee318e4a0d40a3b7460876941513db9b52f"
+      },
+      {
+        "nombre": "con-ampersand.cpp",
+        "huella": "89b50cfbb5641839f9195d4ab244e8c3ead78fbdeb2efd0328cb561a1ded1cc7"
+      },
+      {
+        "nombre": "temporal.cpp",
+        "huella": "af273ed3c6daaeb69b2ff0299f31499227aeb842073913d63bb9f0a2d355f7bd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:43:05.979Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "patrones",
+      "orden": "g++ -std=c++23 -Wall -Wextra patrones.cpp -o patrones && ./patrones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  auto            auto const&       auto&&\nnota              int             const int&        int&\nfija              int             const int&        const int&\notra              int             const int&        const int&\n&fija             const int*      const int* const& const int*&&\ndatos             int*            const int (&)[3]  int (&)[3]\ndoble             int (*)(int)    int (&)(int)      int (&)(int)\n7                 int             const int&        int&&\nstd::move(nota)   int             const int&        int&&\n",
+      "errores": ""
+    },
+    {
+      "id": "patrones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra patrones.cpp -o patrones && ./patrones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  auto            auto const&       auto&&\nnota              int             const int &       int &\nfija              int             const int &       const int &\notra              int             const int &       const int &\n&fija             const int *     const int *const &const int *&&\ndatos             int *           const int (&)[3]  int (&)[3]\ndoble             int (*)(int)    int (&)(int)      int (&)(int)\n7                 int             const int &       int &&\nstd::move(nota)   int             const int &       int &&\n",
+      "errores": ""
+    },
+    {
+      "id": "con-ampersand",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-ampersand.cpp -o con-ampersand && ./con-ampersand",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int&\nconst int&\nint (&)[3]\nint (&)(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "con-ampersand-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-ampersand.cpp -o con-ampersand && ./con-ampersand",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int &\nconst int &\nint (&)[3]\nint (&)(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "temporal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c temporal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "temporal.cpp: In function ‘int main()’:\ntemporal.cpp:4:22: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’\n    4 |     auto& nota = leer();\n      |                  ~~~~^~\ntemporal.cpp:4:11: warning: unused variable ‘nota’ [-Wunused-variable]\n    4 |     auto& nota = leer();\n      |           ^~~~\n"
+    },
+    {
+      "id": "temporal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c temporal.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "temporal.cpp:4:11: error: non-const lvalue reference to type 'int' cannot bind to a temporary of type 'int'\n    4 |     auto& nota = leer();\n      |           ^      ~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

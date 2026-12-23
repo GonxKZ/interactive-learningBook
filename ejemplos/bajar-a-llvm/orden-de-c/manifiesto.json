@@ -1,0 +1,21 @@
+{
+  "id": "bajar-a-llvm/orden-de-c",
+  "titulo": "Dos argumentos que escriben al calcularse",
+  "archivos": [
+    "orden.c"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "dos-compiladores",
+      "titulo": "El mismo programa con dos compiladores",
+      "orden": "for cc in clang gcc; do\n  $cc -std=c23 -Wall -Wextra orden.c -o orden\n  echo \"$cc:\"\n  ./orden\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "derecha"
+        }
+      }
+    }
+  ]
+}

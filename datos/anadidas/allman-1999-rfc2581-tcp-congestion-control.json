@@ -1,0 +1,23 @@
+{
+  "id": "allman-1999-rfc2581-tcp-congestion-control",
+  "title": "TCP Congestion Control",
+  "authors": ["M. Allman", "V. Paxson", "W. Stevens"],
+  "year": 1999,
+  "first_year": 1999,
+  "edition": "RFC 2581",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TCP", "control de congestión"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc2581.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Dice con qué ventana podía empezar una conexión en 1999, que muchos textos posteriores cuentan mal.",
+  "web_ready_summary": "La ventana inicial de TCP en 1999, de dos segmentos como mucho, y el experimento con cuatro."
+}

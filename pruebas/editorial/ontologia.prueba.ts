@@ -35,6 +35,15 @@ describe('la ontología escrita', () => {
     }
   });
 
+  it('los nombres y los falsos amigos van con letras a secas, sin marcas', async () => {
+    const terminos = await Promise.all(archivos.map(cargar));
+    const palabras = terminos.flatMap(({ nombre, falsosAmigos }) => [
+      nombre,
+      ...falsosAmigos.map(({ palabra }) => palabra),
+    ]);
+    expect(palabras.filter((palabra) => palabra.includes('`'))).toEqual([]);
+  });
+
   it('no tiene defectos: vecinos, enlaces y citas apuntan a cosas que existen', async () => {
     const terminos = await Promise.all(archivos.map(cargar));
     const { recursos } = await abrirBiblioteca();

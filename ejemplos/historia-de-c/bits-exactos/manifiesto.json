@@ -1,0 +1,21 @@
+{
+  "id": "historia-de-c/bits-exactos",
+  "titulo": "Enteros con los bits que tú digas",
+  "archivos": [
+    "bits.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "gcc -std=c23 -Wall -Wextra bits.c -o bits && ./bits && clang -std=c23 -Wall -Wextra bits.c -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0, en 2 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

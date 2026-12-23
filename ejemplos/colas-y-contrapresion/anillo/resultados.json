@@ -1,0 +1,69 @@
+{
+  "id": "colas-y-contrapresion/anillo",
+  "huella": "d62ced888f9d40b622dbb8da6cc56eee78e754a0c935c765439861984eca466b",
+  "huellas": {
+    "manifiesto": "67b6ece2507481a21ad0234dc9632e3284e504cf40c1e890323824c7e570a338",
+    "archivos": [
+      {
+        "nombre": "anillo.hpp",
+        "huella": "9af39106305827423b4acef25ada23241aef83b05a1d03f4fccb2a56d3b2724f"
+      },
+      {
+        "nombre": "sitios.cpp",
+        "huella": "b909bc0fa2d2a424f8056db31edbbfcb894dc5801b2f3cd762b87e3ab59d5512"
+      },
+      {
+        "nombre": "lotes.cpp",
+        "huella": "8d33c91573bc96fabf79fa28bc68ba931d372a5c95b6cbe20c02721a7c2f8b0c"
+      },
+      {
+        "nombre": "rombo.cpp",
+        "huella": "ebd686384a4165ab6942764bdadcfa94b0a0c1c3981244cf537564bf92f7a8ec"
+      },
+      {
+        "nombre": "tandas.cpp",
+        "huella": "7dab4f420fd2b91e876da00a5b8ac5fef7ccbdcff7fa535b24cddc1df9932acb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:51:37.503Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sitios",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra sitios.cpp -o sitios && ./sitios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitios de un anillo de 8\n   la 0 va al 0. la 1 va al 1. la 7 va al 7. la 8 va al 0. la 9 va al 1. la 100 va al 4. la 1000000007 va al 7.\n\nde una secuencia a la otra hay 64 bytes, y sin alignas habría 8\n",
+      "errores": ""
+    },
+    {
+      "id": "lotes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra lotes.cpp -o lotes && ./lotes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "publicadas antes de mirar   veces que mira el cursor\n                        1                       1024\n                        8                        128\n                       64                         16\n                     1024                          1\n",
+      "errores": ""
+    },
+    {
+      "id": "rombo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread rombo.cpp -o rombo && ./rombo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200000 órdenes, con un total de 9900000\naplicadas antes de estar en el diario y en la copia: 0\nmemoria del anillo: 196608 bytes para 1024 órdenes\n",
+      "errores": ""
+    },
+    {
+      "id": "tandas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -pthread tandas.cpp -o tandas && ./tandas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de    1 en    1: 200000 avisos, y llegan todas\nde   10 en   10:  20000 avisos, y llegan todas\nde 1000 en 1000:    200 avisos, y llegan todas\n",
+      "errores": ""
+    }
+  ]
+}

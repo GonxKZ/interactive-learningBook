@@ -1,0 +1,59 @@
+{
+  "id": "historia-de-c/constantes",
+  "titulo": "Una constante con const y otra con constexpr",
+  "archivos": [
+    "con-const.c",
+    "con-constexpr.c",
+    "con-static.c"
+  ],
+  "pasos": [
+    {
+      "id": "const-gcc",
+      "titulo": "Con const, en GCC",
+      "orden": "gcc -std=c23 con-const.c -o lados",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variably modified"
+      }
+    },
+    {
+      "id": "const-clang",
+      "titulo": "Con const, en Clang",
+      "orden": "clang -std=c23 -pedantic con-const.c -o lados && ./lados",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "as an extension"
+      }
+    },
+    {
+      "id": "constexpr",
+      "titulo": "Con constexpr, en los dos",
+      "orden": "gcc -std=c23 -Wall -Wextra con-constexpr.c -o lados && ./lados && clang -std=c23 -Wall -Wextra con-constexpr.c -o lados && ./lados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n5"
+        }
+      }
+    },
+    {
+      "id": "c2y-gcc",
+      "titulo": "Con static const y el borrador de C2y, en GCC",
+      "orden": "gcc -std=c2y con-static.c -o lados",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variably modified"
+      }
+    },
+    {
+      "id": "c2y-clang",
+      "titulo": "Lo mismo en Clang",
+      "orden": "clang -std=c2y con-static.c -o lados && ./lados",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "as an extension"
+      }
+    }
+  ],
+  "determinista": true
+}

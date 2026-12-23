@@ -1,0 +1,74 @@
+{
+  "id": "referencias/temporales",
+  "titulo": "Referencias a algo sin nombre",
+  "determinista": true,
+  "archivos": [
+    "sin-const.cpp",
+    "convertida.cpp",
+    "vive.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin-const",
+      "titulo": "Con const y sin él, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-const.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "sin-const-clang",
+      "titulo": "Con const y sin él, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-const.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind to a temporary of type 'int'"
+      }
+    },
+    {
+      "id": "convertida",
+      "titulo": "Un double y un int, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra convertida.cpp -o convertida && ./convertida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5"
+        }
+      }
+    },
+    {
+      "id": "convertida-clang",
+      "titulo": "Un double y un int, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra convertida.cpp -o convertida && ./convertida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 2.5"
+        }
+      }
+    },
+    {
+      "id": "vive",
+      "titulo": "Dos faros, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra vive.cpp -o vive && ./vive",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende uno\nse apaga uno\n-- la línea siguiente --\nse enciende dos\n-- otra más, y dos sigue --\nse apaga dos"
+        }
+      }
+    },
+    {
+      "id": "vive-clang",
+      "titulo": "Dos faros, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra vive.cpp -o vive && ./vive",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se enciende uno\nse apaga uno\n-- la línea siguiente --\nse enciende dos\n-- otra más, y dos sigue --\nse apaga dos"
+        }
+      }
+    }
+  ]
+}

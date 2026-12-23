@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/crear",
+  "huella": "41eb1d6ebd4f1637b88af8ea61d67b7e208cd023153989d6cb04f2c22c34fea1",
+  "huellas": {
+    "manifiesto": "5aa8ffdce63b682cc78815ffec2023b4792da370fdd8be9d225ad1d25089fa14",
+    "archivos": [
+      {
+        "nombre": "crear.cpp",
+        "huella": "35e3c75092c36a9e04fe656380fdcfe65ab04887c518f8002044789077ea5b67"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:09.655Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "crear",
+      "orden": "g++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n9\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "crear-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n9\n4\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/send",
+  "huella": "f4943d08103e1177a513e2ab67e9aa31047ab3ec21a8f736d4570830927705e2",
+  "huellas": {
+    "manifiesto": "659b7d7331312013250172d6a02bcde1e1457ec269d3f1355eda12387161d0fd",
+    "archivos": [
+      {
+        "nombre": "rc.rs",
+        "huella": "ed053008fb37e3d0707085b5be299a2c571523704aa7bd972647fb0b0b922e25"
+      },
+      {
+        "nombre": "arc.rs",
+        "huella": "b6202babbf3068f960051e25c24cc25b2b93c419fbadb32dda307e2a6c9ca5cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:38:26.064Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "rc",
+      "orden": "rustc --edition 2024 rc.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `Rc<String>` cannot be sent between threads safely\n --> rc.rs:7:30\n  |\n7 |     let hilo = thread::spawn(move || println!(\"{otro}\"));\n  |                ------------- -------^^^^^^^^^^^^^^^^^^^\n  |                |             |\n  |                |             `Rc<String>` cannot be sent between threads safely\n  |                |             within this `{closure@rc.rs:7:30: 7:37}`\n  |                required by a bound introduced by this call\n  |\n  = help: within `{closure@rc.rs:7:30: 7:37}`, the trait `Send` is not implemented for `Rc<String>`\nnote: required because it's used within this closure\n --> rc.rs:7:30\n  |\n7 |     let hilo = thread::spawn(move || println!(\"{otro}\"));\n  |                              ^^^^^^^\nnote: required by a bound in `spawn`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/functions.rs:125:0\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "arc",
+      "orden": "rustc --edition 2024 arc.rs && ./arc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada\nAda\n",
+      "errores": ""
+    }
+  ]
+}

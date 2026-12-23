@@ -1,0 +1,56 @@
+{
+  "id": "pyobject/arenas",
+  "huella": "56a00aaeaacc07cb42a6025ed94cd33bf9479a455d45816fa432da37c9f9f8a4",
+  "huellas": {
+    "manifiesto": "04166ca4a6cb5a874cb9063b5ff8c6eac0d9bf9663d2e013cf19e3cbaabd7b8d",
+    "archivos": [
+      {
+        "nombre": "seguidos.py",
+        "huella": "ded953d5e36f7e83124bce40bb31ca2d558f09b179143e524c790256d0040836"
+      },
+      {
+        "nombre": "soltar.py",
+        "huella": "ba91d14af0f9a42abf410f2a6e810fa7d8229f71dcadf7a327a51ce8ae177d6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:07.622Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.05
+  },
+  "pasos": [
+    {
+      "id": "seguidos",
+      "orden": "python3 seguidos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a 16 bytes del anterior, más del 95 %: True\nen el sitio del que se fue: True\n",
+      "errores": ""
+    },
+    {
+      "id": "ninguno",
+      "orden": "python3 soltar.py ninguno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar:         9\ncon cinco millones: 124\ndespués del del:    10\n",
+      "errores": ""
+    },
+    {
+      "id": "algunos",
+      "orden": "python3 soltar.py algunos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar:         9\ncon cinco millones: 124\ndespués del del:    86\n",
+      "errores": ""
+    }
+  ]
+}

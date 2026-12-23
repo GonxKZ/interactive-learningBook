@@ -1,0 +1,57 @@
+{
+  "id": "objetos/kwic",
+  "huella": "9c0100e508c3b0522446e1b7be7e4516d9bd64c882c7732b965a3d4fcc5a8c50",
+  "huellas": {
+    "manifiesto": "81a4a3836e8e9dba0dfe310e623ea73cc2de4621e0d4583aebd709c9e13aa6c9",
+    "archivos": [
+      {
+        "nombre": "por_pasos.py",
+        "huella": "192f00b82cb97e7d12f2560cb738298b4754cc9262f7929558dc32dde770dd90"
+      },
+      {
+        "nombre": "por_decisiones.py",
+        "huella": "b5294bc32e70c1df346073ff877db6fc52e5a086bf100a359eef17adfbc0451c"
+      },
+      {
+        "nombre": "lineas_en_tira.py",
+        "huella": "7d13f45c6fb1607427319c8441869b7fd4f5b367db1d333b2f2b6e6d7145a88a"
+      },
+      {
+        "nombre": "lineas_en_listas.py",
+        "huella": "899a939fa25d0b0dd3b9b480229d0c740ee2477efbd6d30785a9c468be6618b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:20.617Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "pasos",
+      "orden": "python3 por_pasos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contar es difícil\ncontar sumar es\ndifícil contar es\nes contar sumar\nes difícil contar\nsumar es contar\n",
+      "errores": ""
+    },
+    {
+      "id": "tira",
+      "orden": "python3 por_decisiones.py lineas_en_tira",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contar es difícil\ncontar sumar es\ndifícil contar es\nes contar sumar\nes difícil contar\nsumar es contar\n",
+      "errores": ""
+    },
+    {
+      "id": "listas",
+      "orden": "python3 por_decisiones.py lineas_en_listas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contar es difícil\ncontar sumar es\ndifícil contar es\nes contar sumar\nes difícil contar\nsumar es contar\n",
+      "errores": ""
+    }
+  ]
+}

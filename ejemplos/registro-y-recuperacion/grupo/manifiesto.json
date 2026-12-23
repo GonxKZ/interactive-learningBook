@@ -1,0 +1,21 @@
+{
+  "id": "registro-y-recuperacion/grupo",
+  "titulo": "Cuántas esperas al disco hacen falta",
+  "archivos": [
+    "grupo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien transacciones y un disco de 5 ms",
+      "orden": "python3 grupo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "21 esperas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

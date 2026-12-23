@@ -1,0 +1,76 @@
+{
+  "id": "hilos-en-rust/tres",
+  "titulo": "Cuatro hilos y un total",
+  "archivos": [
+    "Contador.java",
+    "contador.cpp",
+    "contador.rs"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java, tres intentos",
+      "orden": "javac Contador.java && java -Xint Contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^[1-3]?\\d{6}\\n"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++, sin optimizar",
+      "orden": "g++ -std=c++23 -O0 -pthread contador.cpp -o sin && for i in 1 2 3; do ./sin; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^[1-3]?\\d{6}\\n"
+        }
+      }
+    },
+    {
+      "id": "cpp-o2",
+      "titulo": "En C++, optimizado",
+      "orden": "g++ -std=c++23 -O2 -pthread contador.cpp -o con && for i in 1 2 3; do ./con; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^\\d+\\n"
+        }
+      }
+    },
+    {
+      "id": "cpp-ensamblador",
+      "titulo": "Lo que hace cada hilo al optimizar",
+      "orden": "g++ -std=c++23 -O2 -S contador.cpp -o - | grep 1000000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "$1000000"
+        }
+      }
+    },
+    {
+      "id": "cpp-detector",
+      "titulo": "Con ThreadSanitizer",
+      "orden": "g++ -std=c++23 -g -O1 -fsanitize=thread -pthread contador.cpp -o mirado && ./mirado 2>&1 | grep -m 1 'data race' | sed 's/ (pid.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "WARNING: ThreadSanitizer: data race"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 contador.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    }
+  ],
+  "determinista": false
+}

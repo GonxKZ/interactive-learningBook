@@ -1,0 +1,9 @@
+{
+  "id": "colas-y-contrapresion/lineas",
+  "titulo": "Las líneas que pasan de un núcleo a otro",
+  "archivos": ["lineas.py"],
+  "pasos": [
+    { "id": "contar", "titulo": "Por cada mensaje", "orden": "python3 lineas.py", "espera": { "clase": "exito", "salida": { "contiene": "separadas" } } }
+  ],
+  "determinista": true
+}

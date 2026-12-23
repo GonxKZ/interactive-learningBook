@@ -5,8 +5,9 @@ import type { Programa } from './ast.ts';
 import { comprobarTipos, type TiposComprobados } from './comprobador.ts';
 import type { ErrorDeL } from './errores.ts';
 import type { Ficha } from './fichas.ts';
+import { demasiadoLargo } from './errores-de-lexico.ts';
 import { partirEnFichas, type ResultadoLexico } from './lexico.ts';
-import type { Tramo } from './posicion.ts';
+import { PRINCIPIO, bytesDeTexto, tramoVacio, type Tramo } from './posicion.ts';
 import { resolverNombres, type NombresResueltos } from './resolutor.ts';
 import { analizarSintaxis } from './sintactico.ts';
 
@@ -74,6 +75,9 @@ export function sinRebotes(
   });
 }
 
+/** Cada byte de un programa da menos de tres de código, así que ningún salto pasa de los 65 535 que caben. */
+export const BYTES_MAXIMOS = 25_000;
+
 /** Un programa leído, bien o mal, antes de buscar sus nombres y sus tipos. */
 export interface Lectura {
   readonly texto: string;
@@ -84,6 +88,10 @@ export interface Lectura {
 }
 
 export function leerPrograma(fuente: string): Lectura {
+  const bytes = bytesDeTexto(fuente);
+  // Un texto enorme no se mira: no hay programa que sacar de él, y un editor se quedaría parado.
+  if (bytes > BYTES_MAXIMOS)
+    return { ...leerPrograma(''), errores: [demasiadoLargo(bytes, BYTES_MAXIMOS, tramoVacio(PRINCIPIO))] };
   const lexico = partirEnFichas(fuente);
   const { texto, fichas } = lexico;
   const { programa, errores } = analizarSintaxis(lexico);

@@ -1,0 +1,44 @@
+{
+  "id": "objetos-en-java/ordenes",
+  "huella": "d40bb3a3d0d249e1a4efc7962f9968ccb68acb24282cf9da99061e6013a713e0",
+  "huellas": {
+    "manifiesto": "9f378e8fdddd8e4d86ee3a0afa729e2df0057830ddf61f7e5e4358709c41c291",
+    "archivos": [
+      {
+        "nombre": "escribe.py",
+        "huella": "532648172b3f90a2d24d178b036b5befaa9c26f1e1bdccf1318f4af4e7c0d54a"
+      },
+      {
+        "nombre": "Medida.java",
+        "huella": "810e77ae836cd01a2330139f2a78396ee289bca25aa7dc952637427d80df25f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:45:13.745Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "python3 escribe.py && gcc -std=c23 -Wall -Wextra ordenes.c -o ordenes && ./ordenes | sort -n | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     12 24\n     12 32\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "python3 escribe.py && javac Ordenes.java && java Ordenes | sort -n | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     24 32\n",
+      "errores": ""
+    }
+  ]
+}

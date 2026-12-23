@@ -5,6 +5,7 @@ import { PROFUNDIDAD_DE_CAPA } from '#dominio/evidencia/evidencia.ts';
 import type {
   Arquitectura,
   CapaDeRayosX,
+  CapaGenerable,
   CapaGeneradaPedida,
   LineaDeCapa,
   ManifiestoDeRayosX,
@@ -19,11 +20,14 @@ import { elUnico, tiposDe } from '#dominio/evidencia/tipos.ts';
 import type { Entorno } from '../aislamiento.ts';
 import { leerArbol, lineasDelArbol } from './arbol.ts';
 import type { Declaracion } from './arbol.ts';
+import { capaDeCPython } from './bytecode.ts';
 import { compilar, enElTaller, NoSePuedeRadiografiar } from './compilar.ts';
 import type { Compilado, LineaCompilada, Taller } from './compilar.ts';
 import { leerDisposicion } from './disposicion.ts';
-import { leerIntermedia } from './intermedia.ts';
+import { leerIntermedia, sinNumerarFichas } from './intermedia.ts';
 import type { PuntoDeUnArchivo } from './intermedia.ts';
+import { capaDeJava } from './java.ts';
+import { capaDeMir, comoSinInformacion, origenesDeRust, SITUAR_EN_RUST } from './rust.ts';
 
 const TRIPLES: Readonly<Record<Arquitectura, string>> = {
   'x86-64': 'x86_64-linux-gnu',
@@ -36,11 +40,9 @@ function gramaticaDe({ genera, arquitectura }: CapaGeneradaPedida): string {
   return arquitectura === 'riscv64' ? 'riscv' : 'asm';
 }
 /** Una instrucción que llama a otra función o que salta a ella para no volver. */
-const LLAMA =
-  /^\s*(?:(?:notrack|bnd)\s+)?(?:(?:callq?|bl|blr|jalr?|tail)\b|(?:jmpq?|b|br|jr)\s+(?!\.L))/u;
+const LLAMA = /^\s*(?:(?:notrack|bnd)\s+)?(?:(?:callq?|bl|blr|jalr?|tail)\b|(?:jmpq?|b|br|jr)\s+(?!\.L))/u;
 /** Una instrucción que trae algo de la memoria: en la sintaxis de AT&T, en la de Intel, en AArch64 y en RISC-V. */
-const LEE =
-  /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
+const LEE = /^\s*(?:v?mov\w*\s+(?:\S*\([^)]*\),\s*%|[^,[(]+,[^[]*\[)|ld\w+\s|f?l[bhwdq]u?\s)/u;
 
 export const queHace = (instruccion: string): Operacion => {
   if (LLAMA.test(instruccion)) return DESTRUCTOR.test(instruccion) ? 'destruye' : 'llama';
@@ -65,7 +67,48 @@ export interface Orden {
   readonly desensamblador: string;
 }
 
+const TRIPLES_DE_RUST: Readonly<Record<Arquitectura, string>> = {
+  'x86-64': 'x86_64-unknown-linux-gnu',
+  aarch64: 'aarch64-unknown-linux-gnu',
+  riscv64: 'riscv64gc-unknown-linux-gnu',
+};
+/** Cómo llama rustc a cada cosa que sabe escribir. */
+const DE_RUSTC: Partial<Record<CapaGenerable, string>> = {
+  mir: 'mir',
+  'llvm-ir': 'llvm-ir',
+  ensamblador: 'asm',
+};
+
+function ordenDeRust(capa: CapaGeneradaPedida, archivo: string): Orden {
+  const arquitectura = capa.arquitectura ?? 'x86-64';
+  const compilador = [
+    'rustc',
+    ...(arquitectura === 'x86-64' ? [] : [`--target=${TRIPLES_DE_RUST[arquitectura]}`]),
+    ...palabras(capa.opciones),
+  ].join(' ');
+  const objeto = archivo.replace(/\.rs$/u, '.o');
+  const intel = capa.opciones?.includes('x86-asm-syntax=intel') === true ? ' -M intel' : '';
+  const desensamblador = arquitectura === 'x86-64' ? `objdump -drw${intel}` : 'llvm-objdump -dr';
+  const pide = DE_RUSTC[capa.genera];
+  const completa =
+    pide === undefined
+      ? `${compilador} --emit=obj -o ${objeto} ${archivo} && ${desensamblador} ${objeto}`
+      : `${compilador} --emit=${pide} -o - ${archivo}`;
+  return { compilador, completa, programa: 'rustc', arquitectura, desensamblador };
+}
+
 export function ordenDe(capa: CapaGeneradaPedida, archivo: string): Orden {
+  if (capa.genera === 'bytecode-cpython') {
+    const compilador = ['python3', ...palabras(capa.opciones)].join(' ');
+    const completa = `${compilador} -m dis ${archivo}`;
+    return { compilador, completa, programa: 'python3', arquitectura: 'x86-64', desensamblador: '' };
+  }
+  if (capa.genera === 'bytecode-jvm') {
+    const compilador = ['javac', ...palabras(capa.opciones)].join(' ');
+    const completa = `${compilador} ${archivo} && javap -c -p *.class`;
+    return { compilador, completa, programa: 'javac', arquitectura: 'x86-64', desensamblador: 'javap' };
+  }
+  if (lenguajeDeRayosX(archivo)?.nombre === 'Rust') return ordenDeRust(capa, archivo);
   const enCMasMas = lenguajeDeRayosX(archivo)?.nombre === 'C++';
   const quien = compiladorDe(capa);
   const programa = quien === 'gcc' ? (enCMasMas ? 'g++' : 'gcc') : enCMasMas ? 'clang++' : 'clang';
@@ -91,8 +134,6 @@ export function ordenDe(capa: CapaGeneradaPedida, archivo: string): Orden {
       case 'disposicion':
         return `${compilador} -fsyntax-only -Xclang -fdump-record-layouts-complete ${archivo}`;
       case 'mir':
-      case 'bytecode-jvm':
-      case 'bytecode-cpython':
       case 'ptx':
       case 'sass':
         throw new NoSePuedeRadiografiar(
@@ -106,7 +147,11 @@ export function ordenDe(capa: CapaGeneradaPedida, archivo: string): Orden {
 /** «GCC 15.2», de la línea en la que el compilador dice su versión. */
 export function nombreDelCompilador(programa: string, version: string | undefined): string {
   const numero = /(\d+\.\d+)(?:\.\d+)?(?!.*\d+\.\d+\.\d+)/u.exec(version ?? '')?.[1] ?? '';
-  return `${programa.startsWith('clang') ? 'Clang' : 'GCC'} ${numero}`.trim();
+  // De Java solo se dice la versión mayor: las demás cifras son arreglos de seguridad.
+  if (programa === 'javac') return `javac ${/\d+/u.exec(version ?? '')?.[0] ?? ''}`.trim();
+  if (programa === 'rustc') return `rustc ${numero}`.trim();
+  const nombre = programa === 'python3' ? 'CPython' : programa.startsWith('clang') ? 'Clang' : 'GCC';
+  return `${nombre} ${numero}`.trim();
 }
 
 /** Lo que distingue a una capa de las demás: la norma del lenguaje solo se dice si no es la misma en todas. */
@@ -120,10 +165,14 @@ export function varianteDe(
   const laMisma = todas.every((una) => norma(una) === norma(capa));
   const opciones = palabras(capa.opciones).filter((opcion) => !(laMisma && opcion.startsWith('-std=')));
   const arquitectura = capa.arquitectura ?? 'x86-64';
-  const cuenta = !['arbol-clang', 'llvm-ir'].includes(capa.genera) || arquitectura !== 'x86-64';
-  return [...(cuenta ? [arquitectura] : []), compilador, ...(opciones.length > 0 ? [opciones.join(' ')] : [])].join(
-    ' · ',
-  );
+  const cuenta =
+    !['arbol-clang', 'llvm-ir', 'mir', 'bytecode-cpython', 'bytecode-jvm'].includes(capa.genera) ||
+    arquitectura !== 'x86-64';
+  return [
+    ...(cuenta ? [arquitectura] : []),
+    compilador,
+    ...(opciones.length > 0 ? [opciones.join(' ')] : []),
+  ].join(' · ');
 }
 
 /** Une los orígenes de una línea: el de la propia instrucción y, si venía de otra función, los de quien la llama. */
@@ -169,7 +218,8 @@ function sinElFinalDelArchivo(
   let prepara = false;
   return listado.map((una) => {
     const { clase, simbolo } = una.linea;
-    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false) prepara = PREPARA_LAS_GLOBALES.test(simbolo);
+    if (clase === 'etiqueta' && simbolo?.startsWith('.L') === false)
+      prepara = PREPARA_LAS_GLOBALES.test(simbolo);
     if (!prepara) return una;
     const puntos = una.puntos.filter((punto) => punto.linea !== lineas.length || punto.columna !== columna);
     return { ...una, puntos };
@@ -267,9 +317,105 @@ export function programasDe({ capas, archivo }: ManifiestoDeRayosX): readonly st
   const deLasCapas = capas.flatMap((capa) => {
     const { programa, desensamblador } = ordenDe(capa, archivo);
     const [desensambla = ''] = desensamblador.split(' ');
-    return capa.genera === 'codigo-maquina' ? [programa, desensambla] : [programa];
+    return ['codigo-maquina', 'bytecode-jvm'].includes(capa.genera) ? [programa, desensambla] : [programa];
   });
   return [...new Set(deLasCapas)];
+}
+
+/** Los puntos de la primera instrucción situada de cada función. */
+function dondeEmpiezan(
+  lineas: readonly {
+    readonly simbolo: string | null;
+    readonly puntos: readonly PuntoDeUnArchivo[];
+  }[],
+): ReadonlyMap<string, readonly PuntoDeUnArchivo[]> {
+  const empiezan = new Map<string, readonly PuntoDeUnArchivo[]>();
+  let ultimo = '';
+  for (const { simbolo, puntos } of lineas) {
+    if (simbolo?.startsWith('.L') === false) ultimo = simbolo;
+    // La línea 0 es la forma que tiene el compilador de decir que no lo sabe.
+    if (!empiezan.has(ultimo) && puntos.some(({ linea }) => linea > 0)) empiezan.set(ultimo, puntos);
+  }
+  return empiezan;
+}
+
+async function lineasDeRust(
+  taller: Taller,
+  capa: CapaGeneradaPedida,
+  orden: Orden,
+  archivo: string,
+  codigo: string,
+): Promise<readonly LineaDeCapaGenerada[]> {
+  const { compilador, completa, desensamblador, arquitectura } = orden;
+  const distinto = (que: string): NoSePuedeRadiografiar =>
+    new NoSePuedeRadiografiar(
+      `«${compilador}» genera otro ${que} al pedirle de dónde sale cada línea, así que no se sabe`,
+    );
+  // Escribir los sitios es una opción de prueba, y rustc solo la admite con «RUSTC_BOOTSTRAP=1».
+  const situar = (opciones: string): string =>
+    `RUSTC_BOOTSTRAP=1 ${compilador} ${opciones} --emit=mir -o $T/situado.mir ${archivo}`;
+  if (capa.genera === 'mir') {
+    return enElTaller(taller, async (ejecutar, ruta) => {
+      await ejecutar(
+        [
+          `${compilador} --emit=mir -o $T/limpio.mir ${archivo}`,
+          `${situar('-Z mir-include-spans=on')} 2>/dev/null`,
+        ].join('\n'),
+        `«${completa}»`,
+      );
+      const limpio = await readFile(ruta('limpio.mir'), 'utf8');
+      const lineas = capaDeMir(limpio, await readFile(ruta('situado.mir'), 'utf8'), archivo, codigo);
+      if (lineas === null) throw distinto('MIR');
+      return lineas;
+    });
+  }
+  const optimiza = /(?:^|\s)-O(?:\s|$)|opt-level=[^0]/u.test(capa.opciones ?? '');
+  // Sin optimizar, el MIR nombra todas las expresiones, también las que luego desaparecen.
+  const situado = await enElTaller(taller, async (ejecutar, ruta) => {
+    await ejecutar(situar('-Z mir-opt-level=0 -Z mir-include-spans=on'), `«${completa}»`);
+    return readFile(ruta('situado.mir'), 'utf8');
+  });
+  if (capa.genera === 'llvm-ir') {
+    return enElTaller(taller, async (ejecutar, ruta) => {
+      await ejecutar(
+        [
+          `${compilador} --emit=llvm-ir -o $T/limpio.ll ${archivo}`,
+          `${compilador} ${SITUAR_EN_RUST} --emit=llvm-ir -o $T/depurado.ll ${archivo} 2>/dev/null`,
+        ].join('\n'),
+        `«${completa}»`,
+      );
+      const textoLimpio = await readFile(ruta('limpio.ll'), 'utf8');
+      const limpio = leerIntermedia(textoLimpio);
+      const depurado = leerIntermedia(
+        comoSinInformacion(await readFile(ruta('depurado.ll'), 'utf8'), textoLimpio),
+      );
+      if (limpio.map(({ texto }) => texto).join('\n') !== depurado.map(({ texto }) => texto).join('\n')) {
+        throw distinto('LLVM IR');
+      }
+      const origenes = origenesDeRust(situado, archivo, codigo, {
+        simbolos: dondeEmpiezan(depurado),
+        optimiza,
+      });
+      return depurado.map(({ texto, simbolo, puntos, hace }) => ({
+        texto,
+        origenes:
+          simbolo === null
+            ? origenesDeLosPuntos(origenes, puntos, archivo, hace)
+            : deUnSimbolo(origenes, simbolo),
+      }));
+    });
+  }
+  const compilado = await compilar(taller, { compilador, archivo, desensamblador });
+  const simbolos = dondeEmpiezan(
+    compilado.listado.map(({ linea: { clase, simbolo }, puntos }) => ({
+      simbolo: clase === 'etiqueta' ? simbolo : null,
+      puntos,
+    })),
+  );
+  const origenes = origenesDeRust(situado, archivo, codigo, { simbolos, optimiza });
+  return capa.genera === 'ensamblador'
+    ? capaDeEnsamblador(compilado, origenes, archivo)
+    : capaDeCodigoMaquina(compilado, origenes, archivo, arquitectura);
 }
 
 async function lineasDe(
@@ -278,6 +424,13 @@ async function lineasDe(
   { manifiesto: { archivo }, codigo }: Radiografiable,
 ): Promise<readonly LineaDeCapaGenerada[]> {
   const orden = ordenDe(capa, archivo);
+  if (capa.genera === 'bytecode-cpython') {
+    return capaDeCPython(taller, { python: orden.compilador, completa: orden.completa }, archivo, codigo);
+  }
+  if (capa.genera === 'bytecode-jvm') {
+    return capaDeJava(taller, { javac: orden.compilador, completa: orden.completa }, archivo, codigo);
+  }
+  if (lenguajeDeRayosX(archivo)?.nombre === 'Rust') return lineasDeRust(taller, capa, orden, archivo, codigo);
   const triple = `--target=${TRIPLES[orden.arquitectura]}`;
   const clang = lenguajeDeRayosX(archivo)?.nombre === 'C++' ? 'clang++' : 'clang';
   // El árbol lo lee siempre Clang, aunque compile GCC, con las opciones que cambian lo que dice el código.
@@ -319,9 +472,30 @@ async function lineasDe(
           `${comun} -o $T/limpio.ll ${archivo}\n${comun} -g -o $T/depurado.ll ${archivo} 2>/dev/null`,
           `«${orden.completa}»`,
         );
-        const limpio = leerIntermedia(await readFile(ruta('limpio.ll'), 'utf8'));
-        const depurado = leerIntermedia(await readFile(ruta('depurado.ll'), 'utf8'));
-        const distinta = limpio.findIndex(({ texto }, indice) => texto !== depurado[indice]?.texto);
+        const { fichas = [] } = capa;
+        const [sinDepuracion, conDepuracion] = [
+          await readFile(ruta('limpio.ll'), 'utf8'),
+          await readFile(ruta('depurado.ll'), 'utf8'),
+        ];
+        const limpio = leerIntermedia(sinDepuracion, fichas);
+        const depurado = leerIntermedia(conDepuracion, fichas);
+        const falta = fichas.find((ficha) => !limpio.some(({ texto }) => texto.includes(` !${ficha} !`)));
+        if (falta !== undefined) {
+          throw new NoSePuedeRadiografiar(
+            `pide las fichas «${falta}», y ninguna línea lleva la etiqueta «!${falta}»: quítala de «fichas», o cambia las opciones para que salga`,
+          );
+        }
+        const cambiaCon = (unas: readonly string[]): boolean =>
+          sinNumerarFichas(leerIntermedia(sinDepuracion, unas)).join('\n') !==
+          sinNumerarFichas(leerIntermedia(conDepuracion, unas)).join('\n');
+        const cambiante = cambiaCon([]) ? undefined : fichas.find((ficha) => cambiaCon([ficha]));
+        if (cambiante !== undefined) {
+          throw new NoSePuedeRadiografiar(
+            `las fichas «${cambiante}» no son las mismas al pedirle a «${orden.compilador}» información de depuración, que es la que dice de dónde sale cada línea: quítalas de «fichas»`,
+          );
+        }
+        const [suyos, losOtros] = [sinNumerarFichas(limpio), sinNumerarFichas(depurado)];
+        const distinta = suyos.findIndex((texto, indice) => texto !== losOtros[indice]);
         if (distinta !== -1 || limpio.length !== depurado.length) {
           throw new NoSePuedeRadiografiar(
             `«${orden.compilador}» genera otro código al pedirle información de depuración («${limpio[distinta]?.texto ?? 'nada'}» y «${depurado[distinta]?.texto ?? 'nada'}»), así que no se sabe de dónde sale cada línea`,
@@ -329,7 +503,8 @@ async function lineasDe(
         }
         const nombresDeTipo = depurado.map(({ simbolo }) => TIPO_DE_LLVM.exec(simbolo ?? '') ?? []);
         const numerados = new Set(nombresDeTipo.flatMap(([, tipo, numero]) => (numero ? [tipo] : [])));
-        return depurado.map(({ texto, simbolo, puntos, hace }, indice) => {
+        return depurado.map(({ simbolo, puntos, hace }, indice) => {
+          const texto = limpio[indice]?.texto ?? '';
           const tipo = nombresDeTipo[indice]?.[1];
           if (tipo !== undefined) {
             const suyos = tipos(tipo);
@@ -359,8 +534,6 @@ async function lineasDe(
         : capaDeCodigoMaquina(suyo, origenes, archivo, orden.arquitectura);
     }
     case 'mir':
-    case 'bytecode-jvm':
-    case 'bytecode-cpython':
     case 'ptx':
     case 'sass':
       // No llega aquí: `ordenDe` ya ha dicho que no se sabe generar.
@@ -415,7 +588,8 @@ export async function generarCapas(
       manifiesto.region,
     );
     if (lineas.every(({ texto }) => texto === '')) {
-      const deDonde = manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
+      const deDonde =
+        manifiesto.region === undefined ? manifiesto.archivo : `la región «${manifiesto.region}»`;
       throw new NoSePuedeRadiografiar(
         `la capa «${capa.id}» sale vacía: de ${deDonde} no queda nada con «${completa}»`,
       );

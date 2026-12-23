@@ -1,0 +1,277 @@
+{
+  "id": "maquina-virtual/de-l",
+  "titulo": "Un compilador y una máquina virtual para L",
+  "archivos": [
+    "arbol.ts",
+    "leer.ts",
+    "codigo.ts",
+    "compilador.ts",
+    "maquina.ts",
+    "ejecuta.ts",
+    "predictor.ts",
+    "interprete.ts",
+    "azar.ts",
+    "compara.ts",
+    "nan.diff",
+    "dos-locales.diff",
+    "principio.l",
+    "cuadrados.l",
+    "hola.l",
+    "division.l",
+    "busca.l",
+    "contador.l",
+    "comparte.l",
+    "escapa.l",
+    "par.l",
+    "punto.l",
+    "mayor.l",
+    "desborda.l",
+    "justo.l",
+    "agota.l"
+  ],
+  "pasos": [
+    {
+      "id": "principio-codigo",
+      "titulo": "El primer programa, compilado",
+      "orden": "node ejecuta.ts principio.l --codigo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MUL_E"
+        }
+      }
+    },
+    {
+      "id": "principio-pasos",
+      "titulo": "La pila en cada paso",
+      "orden": "node ejecuta.ts principio.l --pasos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "principal: | 1 | 2 | 3"
+        }
+      }
+    },
+    {
+      "id": "cuanto-ocupan",
+      "titulo": "Las líneas de cada pieza",
+      "orden": "wc -l compilador.ts maquina.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-codigo",
+      "titulo": "El bucle, compilado",
+      "orden": "node ejecuta.ts cuadrados.l --codigo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VUELTA"
+        }
+      }
+    },
+    {
+      "id": "cuadrados-cuenta",
+      "titulo": "Cuántas instrucciones se ejecutan",
+      "orden": "node ejecuta.ts cuadrados.l --cuenta | tail -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18015"
+        }
+      }
+    },
+    {
+      "id": "hola-pasos",
+      "titulo": "Una llamada, paso a paso",
+      "orden": "node ejecuta.ts hola.l --pasos | sed -n '10,20p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuadrado:"
+        }
+      }
+    },
+    {
+      "id": "hola",
+      "titulo": "El programa entero",
+      "orden": "node ejecuta.ts hola.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "385"
+        }
+      }
+    },
+    {
+      "id": "division-codigo",
+      "titulo": "Un `y` que se salta la derecha",
+      "orden": "node ejecuta.ts division.l --codigo | sed 13q",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SALTA_SI_FALSO_QUEDA"
+        }
+      }
+    },
+    {
+      "id": "contador-codigo",
+      "titulo": "Dos funciones y una captura",
+      "orden": "node ejecuta.ts contador.l --codigo | sed 13q",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CAPTURA_GUARDA 0"
+        }
+      }
+    },
+    {
+      "id": "contador",
+      "titulo": "Los dos contadores",
+      "orden": "node ejecuta.ts contador.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "comparte-pasos",
+      "titulo": "Una celda abierta",
+      "orden": "node ejecuta.ts comparte.l --pasos | sed -n '2,12p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "→1"
+        }
+      }
+    },
+    {
+      "id": "escapa-pasos",
+      "titulo": "Una celda que se cierra",
+      "orden": "node ejecuta.ts escapa.l --pasos | tail -n 11 | head -n 6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "→5"
+        }
+      }
+    },
+    {
+      "id": "punto-codigo",
+      "titulo": "Una estructura y su copia",
+      "orden": "node ejecuta.ts punto.l --codigo | sed 9q",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "COPIA"
+        }
+      }
+    },
+    {
+      "id": "punto-pasos",
+      "titulo": "Lo que hay en la pila",
+      "orden": "node ejecuta.ts punto.l --pasos | sed -n '6,10p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{1 2} | {1 2}"
+        }
+      }
+    },
+    {
+      "id": "mayor-codigo",
+      "titulo": "La solución",
+      "orden": "node ejecuta.ts mayor.l --codigo | sed 10q",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "MAYOR_E"
+        }
+      }
+    },
+    {
+      "id": "par",
+      "titulo": "Dos funciones con la misma celda, ya cerrada",
+      "orden": "node ejecuta.ts par.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "mismos-limites",
+      "titulo": "Los tres programas que fallan o casi",
+      "orden": "for p in desborda justo agota; do node ejecuta.ts $p.l --gasto; echo; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gastado: 999001"
+        }
+      }
+    },
+    {
+      "id": "predictor",
+      "titulo": "Aciertos de un predictor sencillo",
+      "orden": "node predictor.ts cuadrados.l | tail -n 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "61 %"
+        }
+      }
+    },
+    {
+      "id": "compara",
+      "titulo": "Cinco mil programas al azar",
+      "orden": "node compara.ts 5000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: 0"
+        }
+      }
+    },
+    {
+      "id": "compara-nan",
+      "titulo": "Con un compilador que no se acuerda de `nan`",
+      "orden": "patch -s -o nan.ts compilador.ts nan.diff\nnode compara.ts 1000 nan.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "máquina: [ 'falso'"
+        }
+      }
+    },
+    {
+      "id": "dos-locales",
+      "titulo": "Con una instrucción nueva",
+      "orden": "mkdir otra && cp *.ts *.l otra && patch -s -d otra -p0 < dos-locales.diff\ncd otra\nnode ejecuta.ts cuadrados.l --cuenta | tail -n 1\nnode compara.ts 5000 | head -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15014"
+        }
+      }
+    },
+    {
+      "id": "sin-cuidado",
+      "titulo": "La misma, sin mirar adónde se salta",
+      "orden": "mkdir mal && cp *.ts mal && patch -s -d mal -p0 < dos-locales.diff\ncd mal && sed -i '/aquí llega un salto/d' compilador.ts\nnode compara.ts 1000 | head -n 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos: "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "paradigmas/sin-dar-valor",
+  "titulo": "El producto escalar sin dar valor a ninguna variable",
+  "archivos": ["producto.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir las tres versiones",
+      "orden": "python3 producto.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "de_una_en_una  3500000  hasta" } }
+    }
+  ],
+  "determinista": true
+}

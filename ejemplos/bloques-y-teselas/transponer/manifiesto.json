@@ -1,0 +1,26 @@
+{
+  "id": "bloques-y-teselas/transponer",
+  "titulo": "Transponer una matriz de cinco maneras",
+  "archivos": [
+    "transponer.c",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Los fallos de cada una",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fno-tree-vectorize transponer.c -o transponer && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4112"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

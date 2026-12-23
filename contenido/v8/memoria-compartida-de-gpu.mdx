@@ -1,0 +1,415 @@
+Cada hilo de este kernel suma 33 números seguidos y deja el total. Al hilo de al lado le tocan otros 33, de los que 32 son los mismos.
+
+<Codigo ejemplo="memoria-compartida-de-gpu/vecinos" archivo="kernels.cu" region="global" />
+
+En un bloque de 256 hilos se hacen 8448 lecturas de la <T id="memoria-global" adelanto="la que se pide con cudaMalloc, que ven todos los hilos y está en la tarjeta">memoria global</T>, y solo hay 288 números distintos. Esta otra versión los trae una vez a la memoria compartida, que ven todos los hilos del bloque, y suma desde ahí:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/vecinos" archivo="kernels.cu" region="compartida" />
+
+<Predice id="sumas-de-vecinos" pregunta="¿Cuánto se gana trayendo cada número una sola vez?">
+  <Opcion>Unas treinta veces, porque se lee de la memoria global treinta veces menos</Opcion>
+  <Opcion>Alrededor de la mitad del tiempo</Opcion>
+  <Opcion correcta>Nada. Tarda un poco más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-compartida-de-gpu/vecinos" paso="medir" />
+
+La fila de 33 es la de este kernel. Las demás suman 9, 65 y 129 números, y en ninguna se gana.
+
+  </Respuesta>
+</Predice>
+
+Los dos hilos no van a la memoria global. Va el primero que llega, y lo que trae se queda en la L1 del SM, que también es de todos, así que la reutilización que hemos escrito a mano ya la hacía el hardware.
+
+La memoria compartida gana cuando se consultan sitios desordenados, cuando un hilo necesita lo que ha calculado otro y cuando hay que darle la vuelta a una matriz. Los tres casos salen en este capítulo.
+
+<Nota titulo="Cómo está medido">
+
+<Epi c="observacion">Es la GeForce RTX 4070 Laptop de este portátil, con nvcc 13.4 y `-O3`.</Epi> Cada tiempo es el menor de varias decenas, con los casos intercalados, y cada programa comprueba que todas las versiones dan el mismo resultado. Los ciclos se cuentan dentro del kernel con `clock64`.
+
+</Nota>
+
+## Un almacén que llena el programa
+
+<Desarrolla tema="un-almacen-para-el-bloque" />
+
+La <Define id="memoria-compartida-de-bloque">memoria compartida</Define> es una parte de la memoria de cada <T id="sm">SM</T> que maneja el programa. Se declara con `__shared__`, la ven todos los hilos del <T id="bloque-de-hilos">bloque</T> y deja de existir cuando el bloque acaba <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.2" />. En el código parece un array normal, pero hay uno por bloque y no uno por hilo.
+
+Está en el mismo sitio que la L1. En Ada son 128 KB para las dos <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.2.2" />. Lo que las distingue es quién decide. En la L1 entra lo que se va pidiendo y sale cuando hace falta el sitio, mientras que en la compartida no entra ni sale nada si no lo escribe el kernel, así que lo que has dejado ahí sigue estando.
+
+Eso también ahorra tiempo. La L1 tiene que averiguar si guarda el dato que le piden, y en la compartida la dirección ya dice dónde está. Aquí cada lectura necesita el resultado de la anterior, y la tabla cabe de sobra en los dos sitios:
+
+<Salida ejemplo="memoria-compartida-de-gpu/tabla" paso="cerca" />
+
+Un kernel corriente no espera a cada lectura, porque mientras tanto trabajan otros warps, y entonces pesa más cómo se pide. Este traduce números con una tabla, y las casillas que consulta no siguen ningún orden:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/tabla" archivo="kernels.cu" region="kernel" />
+
+Se ha probado con la tabla en la memoria global, donde acaba en la L1 a las primeras consultas, y con una copia en la compartida:
+
+<Salida ejemplo="memoria-compartida-de-gpu/tabla" paso="medir" />
+
+Con 1 KiB van igual. Con 4 KiB la copia tarda poco más de la mitad, y con 32 KiB, bastante menos, aunque la tabla entera cabe en la L1. La explicación está en que la L1 trabaja con líneas de 128 bytes. Una tabla de 1 KiB son ocho líneas, mientras que en una de 32 KiB los 32 hilos de un warp piden unas treinta líneas distintas con la misma instrucción. En la memoria compartida no hay líneas, y la guía de buenas prácticas dice que leerla en desorden no cuesta nada, salvo por lo que veremos con los bancos <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.3.1" />.
+
+## La L1 encoge cuando se pide memoria compartida
+
+<Desarrolla tema="cuanta-hay" />
+
+El tamaño se puede fijar al compilar, como en los dos kernels de arriba, o al lanzar. En ese caso el array se declara `extern` y sin medida, y los bytes son el tercer número del lanzamiento. Solo puede haber uno así en cada kernel <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.2.2" />.
+
+<Codigo ejemplo="memoria-compartida-de-gpu/cuanta" archivo="cuanta.cu" region="pedir" />
+
+<Salida ejemplo="memoria-compartida-de-gpu/cuanta" paso="ejecutar" />
+
+Un SM de esta GPU tiene 100 KiB, y un bloque puede llevarse 99, porque CUDA se guarda uno por bloque. Pero sin decir nada el tope son 48, para que el mismo programa funcione en GPU más antiguas. Si se piden más, el lanzamiento falla con `invalid argument`, y ese error solo lo ve quien lo pregunta. Con `cudaFuncSetAttribute` se levanta el tope, y solo para los arrays que se piden al lanzar. Los que llevan el tamaño en el código se quedan en 48 <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.2.2" />.
+
+La segunda mitad de la salida cuenta los bloques que caben a la vez. Es el mismo problema que con los <C id="registros-de-gpu">registros</C>, y manda el que se agote antes. Con 15 KiB caben los seis que admite el SM, y con 16 ya son cinco, por el kilobyte que se guarda CUDA.
+
+Falta saber quién paga esos kilobytes. El programa siguiente relee muchas veces los mismos datos de la memoria global, con un solo bloque en cada SM, y pide además memoria compartida que no usa para nada:
+
+<Salida ejemplo="memoria-compartida-de-gpu/quitar-sitio" paso="medir" />
+
+Empieza por la primera parte, la fila de 80. Releer 80 KiB es barato hasta que se piden 63 de memoria compartida. Entonces cuesta el doble, y con 96, el triple. Los datos ya no caben en la L1 y hay que ir a la L2 a por ellos.
+
+El reparto va por escalones. En Ada la parte compartida puede medir 0, 8, 16, 32, 64 o 100 KB <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.2.2" />, y lo que sobra hasta 128 es la L1. Con 63 KiB, más el de CUDA, toca el escalón de 64. Con 96 toca el de 100, y a la L1 le quedan 28.
+
+En la segunda parte los bloques son de 256 hilos y hay una sorpresa. Con solo 15 KiB, releer 48 cuesta cuatro veces más, lo mismo que si se hubieran pedido 96. Quien elige el escalón es el controlador, y <Epi c="observacion">no mira los bloques que se lanzan, sino los que podrían caber</Epi>. De estos caben seis, que con 16 KiB cada uno son 96. El criterio exacto no está escrito en la guía.
+
+Se le puede pedir otra cosa con una línea antes de lanzar, que él toma como una sugerencia <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§3.2.6" />:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/quitar-sitio" archivo="repasar.cu" region="preferir" />
+
+Es lo que lleva la tercera parte, y los 48 KiB vuelven a leerse deprisa. A cambio, en un escalón más pequeño entran menos bloques a la vez. A un kernel que relee mucho de la memoria global le puede salir a cuenta.
+
+## Esperarse antes de leer
+
+<Desarrolla tema="esperarse-con-syncthreads" />
+
+Los hilos de un bloque se pasan datos escribiendo en la memoria compartida y leyendo lo que ha escrito otro. Este kernel le da la vuelta a cada trozo de 256 números, que es el ejemplo con el que Mark Harris explicaba la memoria compartida en 2013 <F id="17-2013-harris-shared-memory" en="§Shared Memory Example" />. Cada hilo deja el suyo y se lleva el del hilo que está en el otro extremo:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/sin-barrera" archivo="girar.cu" region="kernel" />
+
+<Predice id="quitar-la-barrera" pregunta="¿Cuántos de los 16 millones de números salen mal si se quita el `__syncthreads()`?">
+  <Opcion>Ninguno, porque todos los hilos escriben antes de leer</Opcion>
+  <Opcion>Alguno suelto, uno de cada muchos miles</Opcion>
+  <Opcion correcta>Alrededor de la mitad</Opcion>
+  <Opcion>Todos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-compartida-de-gpu/sin-barrera" paso="girar" />
+
+Cada hilo escribe antes de leer, pero lee lo de otro, y los ocho <T id="warp">warps</T> del bloque no van a la par. De cada pareja de warps que se cambian datos, el que llega primero lee algo que el otro no ha escrito todavía.
+
+  </Respuesta>
+</Predice>
+
+La columna del centro explica por qué estos fallos cuestan tanto de ver. Casi todos los números malos son buenos, solo que de otro bloque. Cuando un bloque termina, el siguiente ocupa su sitio en la memoria compartida y se encuentra lo que había, porque nadie la pone a cero. El resultado son enteros normales, del mismo tamaño que los correctos, y el programa no da ningún error.
+
+`__syncthreads()` es una <Define id="barrera-de-bloque">barrera de bloque</Define>. Ningún hilo sigue hasta que han llegado a esa misma línea todos los que no han terminado el kernel, y lo que cada uno escribió antes lo ven los demás después <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. Las dos cosas hacen falta. No basta con que el otro hilo haya pasado por la línea que escribe si lo escrito aún no ha llegado.
+
+Dentro de un `if` hay que andar con cuidado. La guía solo lo permite si la condición sale igual en todo el bloque, y si no, avisa de que el kernel se puede quedar parado o hacer algo que no querías <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. En el cuarto ejercicio hay un caso que acaba sin errores y con el resultado mal.
+
+La barrera es solo del bloque. A los demás no se les puede esperar en un lanzamiento corriente, porque puede que muchos ni siquiera hayan empezado, y hasta que no acabe alguno de los que están dentro no hay sitio para ellos. Hay una función aparte para lanzar un kernel que se sincroniza entero, `cudaLaunchCooperativeKernel`, que mete todos los bloques a la vez o no lanza ninguno <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.4.8.1" />.
+
+## Un banco da una palabra por ciclo
+
+<Desarrolla tema="los-32-bancos" />
+
+Un warp pide 32 palabras con una sola instrucción. Para dárselas a la vez, la memoria compartida está cortada en 32 <Define id="banco-de-memoria-compartida">bancos</Define>, y cada uno puede entregar una palabra de 4 bytes por ciclo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.4.2" />. La palabra 0 está en el banco 0, la 1 en el 1, y después de la 31 se vuelve a empezar. El banco de una palabra es el resto de dividir su número entre 32.
+
+<Lamina id="lam-treinta-y-dos-bancos" recorrido="una-fila" />
+
+Si cada carril llama a un banco distinto, salen las 32 palabras de una pasada. Da igual el orden, y da igual que estén seguidas o repartidas por toda la memoria.
+
+<Laboratorio id="lab12" escena="bancos/cada-uno-a-su-puerta" />
+
+También basta con una pasada si varios carriles quieren la misma palabra. El banco la lee una vez y la reciben todos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.4.2" />.
+
+## Cuando todos llaman al mismo
+
+<Desarrolla tema="conflictos-de-bancos" />
+
+Lo malo es que varios carriles pidan palabras distintas del mismo banco. Es un <Define id="conflicto-de-bancos">conflicto de bancos</Define>. El banco solo puede dar una en cada pasada, así que la carga se repite hasta que están servidos todos, y hacen falta tantas pasadas como palabras distintas le hayan pedido al banco con más trabajo.
+
+<Laboratorio id="lab12" escena="bancos/todos-a-la-misma" />
+
+Lo normal es que las direcciones de un warp vayan a saltos iguales. Si el carril *k* pide la palabra *p·k*, el número *p* se llama paso, y las pasadas son el máximo común divisor de *p* y 32. Con paso 3 basta una. Con paso 4 son cuatro, porque los carriles 0, 8, 16 y 24 van a parar al banco 0. Con paso 32, o con cualquier múltiplo, van todos. El paso 0 es aparte, porque todos piden la misma palabra.
+
+<Laboratorio id="lab12" escena="bancos/el-paso-que-lo-estropea" />
+
+Para saber lo que cuesta en ciclos, dieciséis warps repiten la misma carga sin parar en un SM. Al lado va lo que dice la cuenta. Fíjate de momento en las tres primeras columnas:
+
+<Salida ejemplo="memoria-compartida-de-gpu/bancos" paso="medir" />
+
+Desde el paso 4, cada pasada es un ciclo. Por debajo hay un mínimo de dos, y por eso el paso 2 tiene conflictos y no se nota. El mínimo cuadra con las dieciséis unidades de carga que hay en cada SM. Son las mismas que en el capítulo anterior hacían tan caros los derrames, y 32 carriles las ocupan dos ciclos.
+
+Las otras columnas son de cargas anchas. Un `float2` ocupa dos bancos seguidos y un `float4`, cuatro. Con 16 bytes por carril harían falta 128 salidas para servir a los 32 de una vez, y hay 32. La guía no da la regla, aunque en un ejemplo con números de 16 bytes cuenta los hilos de ocho en ocho <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.2.2.5" />. Hemos pedido 32 direcciones distintas al azar, 400 veces, para ver si los carriles se atienden todos juntos o en grupos de 16, de 8 o de 4:
+
+<Salida ejemplo="memoria-compartida-de-gpu/bancos" paso="al-azar" />
+
+Las dos primeras filas son los fallos de cada regla, y en cada una hay una que no falla nunca. <Epi c="observacion">Con 8 bytes, los carriles van de dieciséis en dieciséis. Con 16 bytes van de ocho en ocho.</Epi> Cada grupo tiene sus propios conflictos y las pasadas se suman. Un `float4` por carril sale por cuatro ciclos si dentro de cada grupo no choca nadie. Leer uno sí y otro no parece inofensivo y cuesta el doble, porque el primer carril de cada grupo y el quinto piden palabras separadas por 32.
+
+La regla vale mientras las 32 direcciones sean distintas. Si varios carriles repiten, a veces cuesta menos. En la segunda parte de la salida solo se piden dos `float4`, que chocan. La cuenta da ocho ciclos, y según cómo estén repartidos se tardan ocho o cuatro. También se ve en la tabla de antes, en el paso 0 con 16 bytes, donde dice cuatro y son 2,8. No sabemos qué hace el hardware en esos casos.
+
+Con esa regla se entiende algo de <C id="multiplicar-matrices">la multiplicación de matrices</C>. Allí, repartir los hilos de un warp de una manera o de otra cambia lo que tarda cada carga de 16 bytes, aunque se lean los mismos números.
+
+## Una palabra de más, o un XOR
+
+<Desarrolla tema="relleno-y-xor" />
+
+El caso que más se repite es una matriz de 32 × 32 en la que un warp recorre una columna. Cada fila mide 32 palabras, así que todas empiezan en el banco 0 y la columna entera está en uno solo. Leerla cuesta 32 pasadas. Pasa lo mismo con cualquier matriz de `float` cuyas filas midan un múltiplo de 32 <F id="17-2022-mao-shared-memory-banks" en="§Memory Bank Conflicts" />.
+
+El arreglo de siempre es declarar la matriz con una columna de más, `hoja[32][33]`. Cada fila empieza un banco más allá que la anterior, y la columna queda en diagonal <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.4.2.2" />. Las filas siguen siendo 32 palabras seguidas, así que tampoco chocan.
+
+<Laboratorio id="lab12" escena="bancos/una-columna-de-mas" />
+
+Se pierden 32 palabras, 128 bytes, que casi nunca importan. Lo que sí molesta es que las filas ya no empiecen en un múltiplo de 16 bytes, porque entonces no se pueden leer con cargas de 16.
+
+La otra manera no gasta nada. El elemento de la fila *f* y la columna *c* se guarda en el sitio *c* XOR *f* de su fila, una <Define id="permutacion-xor">permutación con XOR</Define>. Dentro de una fila, *f* es siempre el mismo, y hacer XOR con un número fijo solo cambia el orden. Dentro de una columna, lo fijo es *c*, y al ir cambiando *f* salen 32 sitios distintos, que son 32 bancos.
+
+<Laboratorio id="lab12" escena="bancos/sin-gastar-memoria" />
+
+A cambio, quien lea la matriz tiene que hacer el mismo XOR. Mientras no salga del kernel, es cambiar una línea.
+
+## Trasponer sin saltar por la memoria
+
+<Desarrolla tema="trasponer-una-matriz" />
+
+Trasponer es leer por filas y escribir por columnas. La versión corta tiene un hilo por número:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/trasponer" archivo="kernels.cu" region="directa" />
+
+Los 32 hilos de un warp leen números seguidos, que llegan juntos, y escriben cada uno en una fila distinta de la otra matriz. Son 32 sitios separados de la memoria global. El remedio es el <T id="teselado">teselado</T>. Cada bloque se trae una tesela de 32 × 32 a la memoria compartida leyendo por filas, le da la vuelta ahí y la escribe también por filas:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/trasponer" archivo="kernels.cu" region="teselas" />
+
+Los saltos no han desaparecido. Ahora los da la memoria compartida, que para eso no tiene líneas. Pero `en_hoja(x, y)` recorre una columna, y sin hacer nada son 32 pasadas en cada carga. `en_hoja` decide el sitio, y con él se prueban el relleno y el XOR.
+
+<Predice id="relleno-en-la-grande" pregunta="¿Qué le hace el relleno al tiempo de la versión por teselas con una matriz de 4096 × 4096?">
+  <Opcion>Lo divide por más de diez</Opcion>
+  <Opcion>Lo deja en la mitad</Opcion>
+  <Opcion correcta>No le hace nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-compartida-de-gpu/trasponer" paso="medir" />
+
+En la última fila, las tres versiones por teselas tardan lo mismo. En las otras dos, el relleno y el XOR dejan el tiempo más o menos en la mitad.
+
+  </Respuesta>
+</Predice>
+
+En los tres tamaños ganan las teselas, y los conflictos solo se notan en las matrices pequeñas. Se puede echar la cuenta. En cada bloque hay ocho warps que hacen cuatro cargas de 32 pasadas, 1024 ciclos en total. A cada SM le tocan 455 bloques de la matriz grande, y a 2,4 GHz, que es a lo que suele ir, eso son 0,19 ms. Pero leer y escribir 128 MiB con una memoria de unos 250 GB/s son 0,54, y las dos cosas van a la vez, porque mientras un bloque espera sus datos otro está dando pasadas. Quitar los conflictos es quitar trabajo de donde sobraba tiempo.
+
+Con 1536 × 1536 las dos matrices ocupan 18 MiB y la versión buena las mueve en 0,028 ms. Son más de 600 GB/s, y la memoria no da eso, así que los datos salen de la L2. Entonces el que hace esperar es el banco, y quitar los conflictos se nota.
+
+Antes de rellenar una matriz por costumbre, mira a quién espera tu kernel. Si es a la memoria global, el relleno solo gasta sitio.
+
+## Copiar sin pasar por los registros
+
+<Desarrolla tema="copia-asincrona" />
+
+En todos los kernels de este capítulo hay una línea como `hoja[t] = x[t]`. Parece una copia y son dos instrucciones:
+
+<Salida ejemplo="memoria-compartida-de-gpu/asincrona" paso="de-siempre" />
+
+`LDG` trae 16 bytes de la memoria global a cuatro registros, de `R8` a `R11`, y `STS` los deja en la compartida. Entre una y otra pueden pasar cientos de ciclos en los que esos cuatro registros están apartados para algo que aún no ha llegado, aunque el hilo tenga otra cosa que adelantar.
+
+Desde Ampere hay una instrucción que hace el viaje entero sin pisar los registros <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 17" />. Es la <Define id="copia-asincrona">copia asíncrona</Define>:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/asincrona" archivo="copiar.cu" region="asincrona" />
+
+Las copias se agrupan en lotes. `__pipeline_commit` cierra uno, y `__pipeline_wait_prior(n)` espera hasta que como mucho falten los *n* últimos. Toca las piezas para ver qué hace cada línea:
+
+<Diseccion id="dis-copia-asincrona-en-sass" />
+
+Hay que esperar dos veces. La primera es a las copias propias. La segunda es el `__syncthreads()` de siempre, porque el hilo va a leer lo que ha traído otro y de esa copia no sabe nada <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.1" />.
+
+Tal como está no ahorra tiempo, porque el hilo lanza la copia y se queda esperándola. Sirve cuando hay algo que hacer mientras tanto. Aquí un bloque calcula con los datos de una hoja mientras llegan los siguientes a otra:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/asincrona" archivo="tramos.cu" region="dos-hojas" />
+
+Lo comparamos con esperar a cada tramo, y con adelantar la lectura a mano, guardándola en registros hasta que la otra hoja quede libre:
+
+<Salida ejemplo="memoria-compartida-de-gpu/asincrona" paso="tramos" />
+
+Con un solo bloque en cada SM, adelantar a mano el tramo siguiente quita alrededor de una décima parte del tiempo. La copia asíncrona quita algo más, y gasta 17 registros menos por hilo. <Epi c="observacion">Con tres bloques dentro la ventaja casi desaparece, porque mientras uno espera calculan los otros dos.</Epi> Lo que más vale son los registros. En un kernel que ande justo, 17 pueden ser la diferencia entre <T id="derrame">derramar</T> y no.
+
+## Una orden para toda la tesela
+
+<Desarrolla tema="tma" />
+
+Una tesela de 64 × 64 `float` son 1024 copias de 16 bytes, y cada hilo tiene que calcular de dónde sale cada una de las suyas. Hopper, la arquitectura para centros de datos que NVIDIA presentó el mismo año que Ada, lleva una unidad que se encarga de eso, la <Define id="tma">TMA</Define>, *Tensor Memory Accelerator* <F id="17-2022-choquette-hopper-in-depth" en="§Tensor Memory Accelerator" />.
+
+La CPU prepara un descriptor con la dirección del array, sus dimensiones y el tamaño de la tesela. Dentro del kernel, un solo hilo da el descriptor y la esquina, y la unidad calcula las direcciones y lo copia todo. Esta GPU no tiene TMA, así que el kernel siguiente solo lo hemos compilado:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/hopper" archivo="tma.cu" region="kernel" />
+
+<Salida ejemplo="memoria-compartida-de-gpu/hopper" paso="tma" />
+
+`UTMALDG.2D` es toda la copia. Las líneas con `SYNCS` manejan el aviso, que vive en la memoria compartida. Al principio se le dice cuántos bytes tienen que llegar, la unidad los va descontando, y cualquier hilo del bloque puede mirar si ya están todos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.2" />.
+
+El descriptor puede pedir también que los datos lleguen barajados. Es la misma idea del XOR, hecha por la unidad mientras copia, y NVIDIA la explica con el mismo ejemplo, trasponer sin conflictos de bancos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.13.2.2.5" />.
+
+## La memoria del bloque de al lado
+
+<Desarrolla tema="memoria-compartida-distribuida" />
+
+Hasta aquí, dos bloques que quieran pasarse un número tienen que escribirlo en la memoria global. Hopper permite lanzarlos agrupados en un clúster. Los bloques de un clúster se ejecutan a la vez en SM cercanos, y cualquier hilo puede leer y escribir en la memoria compartida de los otros. El conjunto se llama <Define id="memoria-compartida-distribuida">memoria compartida distribuida</Define>. Ocho bloques es el máximo con el que se puede contar, y en las GPU más pequeñas, menos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.10" />.
+
+En este kernel van de dos en dos, y cada hilo suma su número y el del hilo que ocupa su lugar en el otro bloque:
+
+<Codigo ejemplo="memoria-compartida-de-gpu/hopper" archivo="cluster.cu" region="kernel" />
+
+`mapa` convierte una dirección de la memoria compartida propia en la que ocupa lo mismo en la del vecino <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.26" />. Antes de leer hay que esperar, y `__syncthreads()` no llega hasta allí, así que hay una barrera para el clúster. Al final hay otra. Si un bloque acabara antes, su memoria dejaría de existir mientras el vecino la está leyendo.
+
+En esta GPU ni siquiera compila:
+
+<Salida ejemplo="memoria-compartida-de-gpu/hopper" paso="en-ada" />
+
+Compilado para Hopper sí, y ahí se ven las dos barreras y las dos lecturas, `LDS` para la memoria propia y `LD` para la del vecino:
+
+<Salida ejemplo="memoria-compartida-de-gpu/hopper" paso="cluster" />
+
+Cuánto tarda una lectura de esas no lo hemos podido medir. NVIDIA habla de una red propia entre los SM, pensada para que no haya que pasar por la memoria global <F id="17-2022-choquette-hopper-in-depth" en="§Distributed shared memory" />.
+
+En Ada, todo lo que tenga que ir de un bloque a otro sigue yendo por la <C id="memoria-global-de-gpu">memoria global</C>, y ahí las reglas son distintas.
+
+## Ejercicios
+
+<Ejercicio id="bloques-de-40-kib" titulo="Los bloques que caben con 40 KiB" tipo="lapiz">
+
+Un kernel reserva 40 KiB de memoria compartida en cada bloque de 256 hilos. ¿Cuántos bloques caben en un SM de esta GPU? ¿Qué parte de los 48 warps es eso? ¿Y cuánta L1 le queda al SM si están todos dentro? Los escalones son 0, 8, 16, 32, 64 y 100 KB.
+
+<Pista>
+
+CUDA se guarda 1 KiB por cada bloque.
+
+</Pista>
+
+<Solucion>
+
+Cada bloque ocupa 41 KiB. En 100 caben dos, que son 16 warps, un tercio de los 48. Está en la tabla de los bloques que caben.
+
+Dos bloques son 82 KiB. Como no entran en el escalón de 64, hace falta el de 100, y a la L1 le quedan 28. Si el kernel pudiera arreglarse con 32 KiB por bloque cabrían tres, porque 33 · 3 son 99, y la L1 seguiría en 28.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="solo-la-equis" titulo="Leer solo la x" tipo="lapiz">
+
+Tienes en la memoria compartida un array de partículas, cada una un `float4` con x, y, z y masa. Un kernel necesita solo la x de 32 partículas seguidas, una por carril, y la lee con una carga de 4 bytes. ¿Cuántas pasadas hacen falta? ¿Y si las x estuvieran juntas en un array aparte? Dilo también en ciclos.
+
+<Pista>
+
+¿Cuántas palabras hay entre una x y la siguiente?
+
+</Pista>
+
+<Solucion>
+
+Hay cuatro palabras, así que es el paso 4. El máximo común divisor de 4 y 32 es 4, y hacen falta cuatro pasadas, cuatro ciclos. Con las x seguidas basta una pasada, que son dos ciclos por el mínimo que ponen las unidades de carga. La mitad.
+
+Si el kernel usa los cuatro números, la cuenta cambia. Una carga de 16 bytes por carril trae la partícula entera en cuatro ciclos, y con cuatro arrays serían cuatro cargas de dos ciclos, ocho en total. Conviene juntar lo que se lee junto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="xor-de-sesenta-y-cuatro" titulo="Una tesela de 64 × 64" tipo="codigo">
+
+Quieres una tesela de 64 × 64 `float` en la memoria compartida que se pueda recorrer por filas y por columnas sin conflictos. Un warp recorre medio lado cada vez, los elementos 0 a 31 o los 32 a 63. Escribe el sitio de la fila *f* y la columna *c* con relleno y con XOR, sin que el XOR se salga de la fila, y comprueba con un programa que ningún sitio se repite.
+
+<Pista>
+
+El banco solo depende de los cinco últimos bits del número de palabra.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="memoria-compartida-de-gpu/sesenta-y-cuatro" archivo="pasadas.cpp" region="sitios" />
+
+Para el relleno sirve la misma idea de antes, porque 65 deja de resto 1 al dividirlo entre 32. En el XOR basta con los cinco últimos bits de la fila. Así *c* se mueve dentro de su mitad de la fila y nunca se sale.
+
+<Salida ejemplo="memoria-compartida-de-gpu/sesenta-y-cuatro" paso="ejecutar" />
+
+Los números de las dos primeras columnas son las pasadas del peor warp. En la última se ve que los 4096 elementos tienen sitios distintos. El relleno necesita 63 palabras más para que quepa todo.
+
+También valdría `c ^ f` con la fila entera, porque *f* y *c* llegan los dos hasta 63.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="barreras-desemparejadas" titulo="Una barrera de más" tipo="codigo">
+
+En este kernel hay dos warps. El primero escribe un 1, espera, escribe un 2 y vuelve a esperar. El segundo escribe un 1, espera y lee lo que ha dejado el primero. ¿Qué lee, unos o doses?
+
+<Codigo ejemplo="memoria-compartida-de-gpu/sin-barrera" archivo="emparejar.cu" region="kernel" />
+
+<Pista>
+
+Cada vez que un hilo llega a un `__syncthreads()` espera a que lleguen los demás. ¿A cuál de los suyos ha llegado el segundo warp cuando el primero está en la barrera de dentro del `if`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="memoria-compartida-de-gpu/sin-barrera" paso="emparejar" />
+
+Lee unos. La barrera de dentro del `if` del primer warp se empareja con la única que tiene el segundo. Los dos siguen a la vez, y mientras el primero va a escribir el 2, el segundo ya está leyendo. Cuando el primero llega a su segunda barrera, el otro ha terminado y no hay a quién esperar.
+
+El código parece correcto, no se cuelga y no da errores. Pero incumple lo que pide la guía, que todos los hilos lleguen a la misma llamada <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />, y aquí se han juntado en dos distintas. En otra GPU podría salir otra cosa. Se arregla sacando la barrera del `if`, para que los dos warps pasen por las dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="bits-del-reves" titulo="La FFT y los bits del revés" tipo="instrumento">
+
+Una transformada de Fourier de 1024 puntos empieza cambiando los datos de sitio. El hilo *k* lee el que tiene los bits de *k* en orden contrario. Antes de servir la petición, di a qué bancos llaman los carriles del primer warp. Luego prueba en la mesa si una palabra libre cada 32 lo arregla.
+
+<Laboratorio id="lab12" escena="bancos/bits-al-reves" />
+
+<Pista>
+
+*k* tiene diez bits y en el primer warp solo cambian los cinco últimos. ¿Dónde acaban al darles la vuelta?
+
+</Pista>
+
+<Solucion>
+
+Los cinco bits que cambian pasan a ser los cinco de arriba, y los cinco de abajo, que son los que eligen el banco, valen 0 en todos los carriles. Los 32 llaman al banco 0 y hacen falta 32 pasadas.
+
+Con una palabra libre cada 32, la dirección es el índice más su cociente entre 32. Ese cociente es distinto en cada carril y va de 0 a 31, así que cada uno cae en un banco y basta una pasada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cual-la-necesita" titulo="¿Hace falta la memoria compartida?" tipo="diseno">
+
+Decide en cada caso si merece la pena traer los datos a la memoria compartida, y qué mirarías para saberlo.
+
+1. Un filtro sobre una señal, en el que cada número se calcula con los cuatro de antes y los cuatro de después.
+2. Un kernel que busca palabras en un diccionario de 24 KiB, con accesos sin ningún orden.
+3. Una ordenación en la que los hilos de un bloque se van cambiando números entre ellos durante diez pasos.
+
+<Pista>
+
+Piensa en cada uno quién escribe los datos y si las direcciones de un warp van seguidas.
+
+</Pista>
+
+<Solucion>
+
+En el filtro, seguramente no. Solo se lee, y los vecinos están seguidos. Es el kernel del principio del capítulo, y la L1 ya hace el trabajo. Lo mediría con un tamaño como el que vaya a usar, porque si los datos no caben en la L1 la respuesta puede cambiar.
+
+En el diccionario, probablemente sí. Es la tabla de casillas desordenadas, y con 16 y con 32 KiB la copia tardaba menos de la mitad. Hay que contar lo que cuesta copiar 24 KiB en cada bloque, y que con esos 24 solo caben cuatro. Si cada bloque hace pocas consultas, la copia no se paga.
+
+En la ordenación no hay duda. Los hilos leen lo que acaban de escribir otros, diez veces, y hacerlo por la memoria global sería mucho más lento. Los bancos no van a molestar, aunque lo parezca. En cada paso todas las parejas están a la misma distancia, así que los 32 números que lee un warp van seguidos y sus parejas también. Lo que hay que mirar es si la lista cabe.
+
+</Solucion>
+
+</Ejercicio>

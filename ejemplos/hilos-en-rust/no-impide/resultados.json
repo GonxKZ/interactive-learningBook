@@ -1,0 +1,53 @@
+{
+  "id": "hilos-en-rust/no-impide",
+  "huella": "89520d179d16ff2d052cd3007d6fe848a4c812a3b51dce3f03405dbe7a21b751",
+  "huellas": {
+    "manifiesto": "ec45ca39a73b795a543b6723c9be3dc0c4903ca550beaa123afbea4661174865",
+    "archivos": [
+      {
+        "nombre": "interbloqueo.rs",
+        "huella": "8070e05d136bbbfcca7cb0acf824408e752f7552dd9a763e05d1a3f4214057ea"
+      },
+      {
+        "nombre": "saldo.rs",
+        "huella": "a088621d9e1f59b3c66f050504bd3e05210ebbbbf17a2dcd553666c908da1132"
+      },
+      {
+        "nombre": "saldo-bien.rs",
+        "huella": "35c856b60e26c22c8ae5ec7baea85734857ce4c4c240d452b74dc627f728e8eb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:45:04.476Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "interbloqueo",
+      "orden": "rustc --edition 2024 interbloqueo.rs && timeout 2 ./interbloqueo; echo \"ha terminado con $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha terminado con 124\n",
+      "errores": ""
+    },
+    {
+      "id": "saldo",
+      "orden": "rustc --edition 2024 saldo.rs && ./saldo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan -60\n",
+      "errores": ""
+    },
+    {
+      "id": "saldo-bien",
+      "orden": "rustc --edition 2024 saldo-bien.rs && ./saldo-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 20\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "salir-del-proceso/descriptores",
+  "huella": "16d8c8cd8fd4685da5aac837acc8033455f002a1001427273b646605f6ab4455",
+  "huellas": {
+    "manifiesto": "47146b3b34e4ed165a173a41adfa3407919d564957e19897412df67e1370f2bb",
+    "archivos": [
+      {
+        "nombre": "descriptores.c",
+        "huella": "2524168654ad5ff697322be57ec97d1de58a56d5e239f54c6e7c395da792b1f9"
+      },
+      {
+        "nombre": "disco.c",
+        "huella": "bd6ab04dc4f868d5359f67f8f5d5e8139055a7593962219fa4444e09a5aa515c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:04:57.488Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 descriptores.c -o descriptores && ./descriptores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puedo tener abiertos 1024\navisos 1, accept devuelve -1: Too many open files\navisos 1, accept devuelve -1: Too many open files\navisos 1, accept devuelve -1: Too many open files\n",
+      "errores": ""
+    },
+    {
+      "id": "topes",
+      "orden": "cd /proc/sys; echo \"abiertos por proceso, ahora: $(ulimit -n)\"; echo \"abiertos por proceso, como mucho: $(cat fs/nr_open)\"; echo \"hilos en toda la máquina: $(cat kernel/threads-max)\"; echo \"trozos en el mapa de un proceso: $(cat vm/max_map_count)\"; echo \"cola de listen, como mucho: $(cat net/core/somaxconn)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abiertos por proceso, ahora: 1024\nabiertos por proceso, como mucho: 2147483584\nhilos en toda la máquina: 245802\ntrozos en el mapa de un proceso: 1048576\ncola de listen, como mucho: 4096\n",
+      "errores": ""
+    },
+    {
+      "id": "disco",
+      "orden": "gcc -std=gnu23 -Wall -O1 disco.c -o disco && ./disco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "epoll_ctl: Operation not permitted\n"
+    }
+  ]
+}

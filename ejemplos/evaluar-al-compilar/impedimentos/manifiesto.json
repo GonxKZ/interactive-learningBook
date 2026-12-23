@@ -1,0 +1,38 @@
+{
+  "id": "evaluar-al-compilar/impedimentos",
+  "titulo": "Seis cosas que no caben en una expresión constante",
+  "archivos": [
+    "llama.cpp",
+    "lee.cpp",
+    "desborda.cpp",
+    "fuera.cpp",
+    "sin_valor.cpp",
+    "caducado.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Lo que dice GCC",
+      "orden": "COMPILADOR=g++ BUSCA='error: .*' bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desborda"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "COMPILADOR=clang++ BUSCA='note: .*' bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desborda"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

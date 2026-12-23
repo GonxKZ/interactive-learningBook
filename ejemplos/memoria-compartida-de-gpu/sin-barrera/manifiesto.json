@@ -1,0 +1,41 @@
+{
+  "id": "memoria-compartida-de-gpu/sin-barrera",
+  "titulo": "Leer lo que ha escrito otro hilo, esperándolo o sin esperar",
+  "archivos": [
+    "girar.cu",
+    "emparejar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "girar",
+      "titulo": "Cuántos números salen bien y de dónde vienen los que no",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 girar.cu -o girar && ./girar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^esperando +100\\.0 %"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "emparejar",
+      "titulo": "Una barrera de más en uno de los dos warps",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 emparejar.cu -o emparejar && ./emparejar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el segundo warp ha leido 32 unos y 0 doses"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

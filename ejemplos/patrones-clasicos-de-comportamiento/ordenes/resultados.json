@@ -1,0 +1,53 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/ordenes",
+  "huella": "01133ed6deef8ae656a5f0f73d63d26a0e53463bbfb81cc11dcc4a4c61cd28fa",
+  "huellas": {
+    "manifiesto": "73ca254aada032f4edcbcd3b7458a0804c7b30388d69211b81c365837a46717f",
+    "archivos": [
+      {
+        "nombre": "lienzo.hpp",
+        "huella": "cba63bf9999fdabcd30ce6263c181d921f7c16243652342b1eba8f77553c780e"
+      },
+      {
+        "nombre": "orden.hpp",
+        "huella": "2244cc93a53d8f04d308c89d1fd4f65cf2a581ccc7696a3c69c52289fabd9a6b"
+      },
+      {
+        "nombre": "trazos.hpp",
+        "huella": "9d1838dfddb4ab8983c6c25d10b70a1f1731d63aec21efc9611c39980c7fd43c"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "60d1c09a6cad03fa89ec2a184aa1067a4e56aab423abf51885861aba3aaf3146"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "09552b22f322fb4e60b9dfc04a6e97e73e1a32514b974efbbc04e3c801e298af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:35:19.152Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror memoria.cpp -o memoria && ./memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el lienzo, de 2000 x 1500, ocupa 12 MB\ncien trazos, de 4937 píxeles de media\n  lo que cambia                  4.0 MB\n  una copia cada vez          1200.0 MB\n  las baldosas que toca         13.2 MB\nllenar el lienzo entero con el cubo\n  lo que cambia                 24.0 MB\n  una copia                     12.0 MB\n  las baldosas que toca         12.6 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20000 pasos entre hacer, deshacer y rehacer, y siempre igual\nla macro deja la misma imagen en otro lienzo: sí\ny después el primero se deshace entero: sí\n",
+      "errores": ""
+    }
+  ]
+}

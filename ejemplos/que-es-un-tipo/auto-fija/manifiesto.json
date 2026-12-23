@@ -1,0 +1,71 @@
+{
+  "id": "que-es-un-tipo/auto-fija",
+  "titulo": "El tipo que pone auto no cambia después",
+  "archivos": [
+    "texto.cpp",
+    "decimal.cpp",
+    "vacia.cpp",
+    "despues.rs"
+  ],
+  "pasos": [
+    {
+      "id": "texto",
+      "titulo": "Guardar un texto donde auto puso int",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion"
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible type"
+      }
+    },
+    {
+      "id": "decimal",
+      "titulo": "Guardar 3.9 donde auto puso int",
+      "orden": "g++ -std=c++23 -Wall -Wextra decimal.cpp -o decimal && ./decimal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "decimal-clang",
+      "titulo": "Lo mismo con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra decimal.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wliteral-conversion"
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "Una variable auto sin valor inicial",
+      "orden": "g++ -std=c++23 -Wall -Wextra vacia.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no initializer"
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "En Rust, el tipo lo decide un uso posterior",
+      "orden": "rustc --edition 2024 despues.rs && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Vec<u8>"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

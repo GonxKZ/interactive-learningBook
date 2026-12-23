@@ -1,0 +1,44 @@
+{
+  "id": "registros-de-gpu/restrict",
+  "titulo": "Prometer que dos punteros no se pisan",
+  "archivos": [
+    "escalar.cu",
+    "solapados.cu"
+  ],
+  "pasos": [
+    {
+      "id": "sin-promesa",
+      "titulo": "Las lecturas y escrituras sin __restrict__",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin escalar.cu -o escalar.cubin && cuobjdump -sass -fun _Z7escalarPKfS0_Pf escalar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'LDG|STG|FMUL'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E R9, [R4.64]"
+        }
+      }
+    },
+    {
+      "id": "con-promesa",
+      "titulo": "Las mismas con __restrict__",
+      "orden": "cuobjdump -sass -fun _Z16escalar_restrictPKfS0_Pf escalar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'LDG|STG|FMUL'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LDG.E.CONSTANT R9, [R4.64]"
+        }
+      }
+    },
+    {
+      "id": "solapados",
+      "titulo": "Los dos kernels con el factor dentro de la salida",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 solapados.cu -o solapados && ./solapados",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con __restrict__  6 6 6 6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/reservar",
+  "huella": "ddee5e51481cc100b773ca4b6d5b96414565275d96f1b2e899c2ab102d69aa0e",
+  "huellas": {
+    "manifiesto": "5076fad6093bbd1c73cf92eb815e06387a4acff3a74a857e1cc35e9c2d7be1ba",
+    "archivos": [
+      {
+        "nombre": "reservar.cpp",
+        "huella": "118a97234cfe0ce3252f0597514d9f44c4951a29ad8e4d8e18e0cd7127d7728c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:05:10.216Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 reservar.cpp -o reservar && ./reservar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "solo push_back: 15 mudanzas\ncon reserve en cada vuelta: 10000\n",
+      "errores": ""
+    }
+  ]
+}

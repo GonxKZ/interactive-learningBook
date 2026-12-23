@@ -1,0 +1,22 @@
+{
+  "id": "lifetimes/mismo-codigo",
+  "titulo": "La misma función con y sin apóstrofos",
+  "archivos": [
+    "corta.rs",
+    "larga.rs"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Comparar el ensamblador de las dos",
+      "orden": "rustc --edition 2024 --crate-type=lib --crate-name notas -C opt-level=2 --emit=asm=corta.s corta.rs && rustc --edition 2024 --crate-type=lib --crate-name notas -C opt-level=2 --emit=asm=larga.s larga.rs && cmp corta.s larga.s && echo iguales && grep -A 5 '^segundo:' larga.s",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "iguales"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

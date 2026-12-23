@@ -1,0 +1,65 @@
+{
+  "id": "algol/gramaticas",
+  "huella": "6cc781c2eda4685921cd795af7515bb285e23315051595c3c0ecb46171cbb4ba",
+  "huellas": {
+    "manifiesto": "b27990a8d38b4a6770cac5819c066cf658d2e8d0aed5b6bd5afe8493e1399488",
+    "archivos": [
+      {
+        "nombre": "bnf.py",
+        "huella": "b46528e32732d822fd0a2f5bf85b17a5e1dd0a92122a218e3892ea3acf90acd7"
+      },
+      {
+        "nombre": "numeros.bnf",
+        "huella": "1d7a410d693f1b2b5ba556cfe24f5d9a99d73e5f9771ceb4f3907c3c08d2b0c5"
+      },
+      {
+        "nombre": "numeros.txt",
+        "huella": "8fe72430e66ac906e6bedf4cef7ab7beca5af164dfbc0910288c8caf70f9fd24"
+      },
+      {
+        "nombre": "si-1960.bnf",
+        "huella": "7cb351383e284d07c7f35700a49f136c40194a0ad18a53bea10d15bfff126eff"
+      },
+      {
+        "nombre": "si-1963.bnf",
+        "huella": "433663f5942d13fd1b2834eb4052ad97a05a93d4c8627f1acf919f787e85de8a"
+      },
+      {
+        "nombre": "sentencias.txt",
+        "huella": "6298d035a6da54f34a5fa82b34f6f4838e965ed55efba08ada35dc13dde6d2de"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:04.442Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "numeros",
+      "orden": "python3 bnf.py numeros.bnf '<número>' numeros.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1  177\n1  -200.084\n1  +07.43₁₀8\n1  .5384\n1  ₁₀-4\n0  5.\n0  1,5\n0  --3\n",
+      "errores": ""
+    },
+    {
+      "id": "si-1960",
+      "orden": "python3 bnf.py si-1960.bnf '<sentencia>' sentencias.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0  if B1 then if B2 then S1 else S2\n1  if B1 then begin if B2 then S1 end else S2\n1  if B1 then begin if B2 then S1 else S2 end\n2  if B1 then for..do if B2 then S1 else S2\n",
+      "errores": ""
+    },
+    {
+      "id": "si-1963",
+      "orden": "python3 bnf.py si-1963.bnf '<sentencia>' sentencias.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0  if B1 then if B2 then S1 else S2\n1  if B1 then begin if B2 then S1 end else S2\n1  if B1 then begin if B2 then S1 else S2 end\n1  if B1 then for..do if B2 then S1 else S2\n",
+      "errores": ""
+    }
+  ]
+}

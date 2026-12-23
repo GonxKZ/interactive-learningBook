@@ -1,0 +1,36 @@
+{
+  "id": "llamadas-remotas/cambios",
+  "huella": "e4b9455b83f748b469f3496d57c880583330087c5884c84912914d76beca0c3a",
+  "huellas": {
+    "manifiesto": "d9c574b6d7c7f8eec3a7bd31b66be029508158dfb523be9771211be087a76a3b",
+    "archivos": [
+      {
+        "nombre": "cambios.c",
+        "huella": "935b3ea50cd8140b5fa0c65bb3512c173d391cc93cf1e315a8af77b0bccc55f7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:43:51.541Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.39
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra -Werror -o cambios cambios.c && ./cambios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cada uno espera su paquete         2.0 por llamada\nun hilo los recibe y los reparte   4.0 por llamada\n",
+      "errores": ""
+    }
+  ]
+}

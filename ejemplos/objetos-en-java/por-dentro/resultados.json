@@ -1,0 +1,166 @@
+{
+  "id": "objetos-en-java/por-dentro",
+  "huella": "f2549246a718e9c43d94e3a38d408fc61fc8c244b35089464cfc3223d72f0f9f",
+  "huellas": {
+    "manifiesto": "45f136a0ee9afe51b91c084afecda5853deffcef725b84f3c40b52a20c52f47b",
+    "archivos": [
+      {
+        "nombre": "Mira.java",
+        "huella": "d8ec217dbe5f9211977f3030639dd087c64a23f99450aaaeb10227dd5bbf3d84"
+      },
+      {
+        "nombre": "Particula.java",
+        "huella": "c91328f681cd8cdbdc5da1b329faf60c6bfc79f3b397d33a69388f1d5d433c90"
+      },
+      {
+        "nombre": "Cabecera.java",
+        "huella": "2a6bac0ae8149830f0f101d67b4ebd8c76d62ca517be93081c4dd7b4f2d7f48f"
+      },
+      {
+        "nombre": "Marca.java",
+        "huella": "b2d05b62448f5cdf1a677b4e3969639581534229a2fdcc1272c6dca4be95fe28"
+      },
+      {
+        "nombre": "Muda.java",
+        "huella": "a918d9dcca9cb5b5fa684ca2bf5476139d8d9aee9fab1a0f286a865d523cbb10"
+      },
+      {
+        "nombre": "Repetidos.java",
+        "huella": "27949c2d1bdb7250ba33e7e4813beb5611c66651662e819d169ba3107d588953"
+      },
+      {
+        "nombre": "Sitios.java",
+        "huella": "9e80e913ab66257198c49b0e9e0eb3979141aef7a1c8fb706f07e24c2a775184"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:51:27.648Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compila",
+      "orden": "javac *.java 2>&1 | head -4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Mira.java:6: warning: Unsafe is internal proprietary API and may be removed in a future release\nimport sun.misc.Unsafe;\n               ^\nMira.java:11: warning: Unsafe is internal proprietary API and may be removed in a future release\n",
+      "errores": ""
+    },
+    {
+      "id": "cabecera",
+      "orden": "java Cabecera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  marca      0000000000000001\n   8  clase      01000a08\n  12  id         00000007\n  16  x          3fe0000000000000\n  24  viva       01\n  25  (3 sin usar)\n  28  nombre     c7882754\n  32\n",
+      "errores": ""
+    },
+    {
+      "id": "marca",
+      "orden": "java Marca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al nacer             0000000000000001\nsu hash es           6e0be858\ndespués de pedirlo   0000006e0be85801\npedido otra vez      6e0be858\n",
+      "errores": ""
+    },
+    {
+      "id": "muda",
+      "orden": "java -Xms1g -Xmx8g -XX:+UseSerialGC Muda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes: la referencia vale c0002993, y por ocho, 600014c98\n  en 600014ca4 hay un 7:  true\n  hash 5e481248\ndespués: la referencia vale d5577b1b, y por ocho, 6aabbd8d8\n  en 6aabbd8e4 hay un 7:  true\n  hash 5e481248\nla misma: true\n",
+      "errores": ""
+    },
+    {
+      "id": "repetidos",
+      "orden": "java Repetidos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "distintos: 999768\nnegativos: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "java Sitios particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 11, id 12, x 16, viva 24, nombre 28\n",
+      "errores": ""
+    },
+    {
+      "id": "clase-entera",
+      "orden": "java -XX:-UseCompressedClassPointers Sitios particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 15, x 16, id 24, viva 28, nombre 32\n",
+      "errores": ""
+    },
+    {
+      "id": "referencia-entera",
+      "orden": "java -XX:-UseCompressedOops Sitios particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 11, id 12, x 16, viva 24, nombre 32\n",
+      "errores": ""
+    },
+    {
+      "id": "java-25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow Sitios particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 11, id 12, x 16, viva 24, nombre 28\n",
+      "errores": ""
+    },
+    {
+      "id": "compacta",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow -XX:+UseCompactObjectHeaders Sitios particula",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 7, x 8, id 16, viva 20, nombre 24\n",
+      "errores": ""
+    },
+    {
+      "id": "cabecera-compacta",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow -XX:+UseCompactObjectHeaders Cabecera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  marca      0104040000000001\n   8  x          3fe0000000000000\n  16  id         00000007\n  20  viva       01\n  21  (3 sin usar)\n  24  nombre     c7882c70\n  28\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Sitios particula 2>&1 | grep -E 'will be removed'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release\n",
+      "errores": ""
+    },
+    {
+      "id": "familia",
+      "orden": "java Sitios familia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 11, ruedas 12, matricula 16\ncabecera 0 a 11, ruedas 12, ejes 13, matricula 16, carga 24\n",
+      "errores": ""
+    },
+    {
+      "id": "carta",
+      "orden": "java Sitios carta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 11, valor 12, palo 14, vista 15, id 16, mano 24\n",
+      "errores": ""
+    },
+    {
+      "id": "carta-compacta",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java --sun-misc-unsafe-memory-access=allow -XX:+UseCompactObjectHeaders Sitios carta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cabecera 0 a 7, id 8, valor 16, palo 18, vista 19, mano 20\n",
+      "errores": ""
+    }
+  ]
+}

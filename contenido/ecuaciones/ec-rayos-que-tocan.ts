@@ -3,8 +3,8 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-rayos-que-tocan',
   titulo: 'Qué parte de los rayos toca una caja',
-  tex: 'p = 100 \\cdot \\frac{2\\,(x\\,y + y\\,z + z\\,x)}{4\\,\\pi \\cdot 3^2}',
-  seLee: 'El área de la caja partida por el área de una esfera de tres metros de radio, en tanto por ciento.',
+  tex: 'p = 100 \\cdot \\frac{2\\,(x\\,y + y\\,z + z\\,x)}{s}',
+  seLee: 'El área de la caja partida por el área de la esfera que la rodea, en tanto por ciento.',
   simbolos: [
     {
       id: 'x',
@@ -45,6 +45,19 @@ const ecuacion: Ecuacion = {
       inicial: 2,
       escala: 'lineal',
     },
+    {
+      id: 's',
+      tex: 's',
+      nombre: 'el área de la esfera',
+      seLee: 'ese',
+      queEs: 'Con tres metros de radio son 113,1. En una más grande hay más rayos que pasan de largo.',
+      unidad: 'm²',
+      minimo: 113.1,
+      maximo: 1256.1,
+      paso: 0.1,
+      inicial: 113.1,
+      escala: 'logaritmica',
+    },
   ],
   resultado: {
     tex: 'p',
@@ -53,10 +66,10 @@ const ecuacion: Ecuacion = {
     unidad: '%',
     queEs: 'De todos los rayos que cruzan la esfera, los que pasan por la caja.',
   },
-  calcular: ({ x = 2, y = 2, z = 2 }) => (100 * 2 * (x * y + y * z + z * x)) / (4 * Math.PI * 9),
+  calcular: ({ x = 2, y = 2, z = 2, s = 113.1 }) => (100 * 2 * (x * y + y * z + z * x)) / s,
   ejemplo: {
-    valores: { x: 2, y: 2, z: 2 },
-    desarrollo: ['100 · 2 · (4 + 4 + 4) / (4 π · 9)', '100 · 24 / 113,1', '21,2 %'],
+    valores: { x: 2, y: 2, z: 2, s: 113.1 },
+    desarrollo: ['100 · 2 · (4 + 4 + 4) / 113,1', '100 · 24 / 113,1', '21,2 %'],
   },
   limites:
     'Vale si la caja está entera dentro de la esfera y los rayos llegan por igual desde todas partes. Con los disparos de un juego, que van casi horizontales, una losa tumbada recibe muchos menos.',

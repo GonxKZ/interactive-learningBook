@@ -140,7 +140,7 @@ En los parámetros de una función se nota más, porque un parámetro es una cop
 
 `const int` e `int const` son el mismo tipo. Los dos son especificadores y se pueden cambiar de orden. Al otro lado del asterisco no hay elección, `const` va detrás.
 
-En una variable sin punteros, como `const int limite`, no hay nada que confundir y lo escribimos delante, como casi todo el mundo. En cuanto hay un asterisco o un `&`, en este volumen va a la derecha. No es lo más corriente, y la mayor parte del código que leas dirá `const int*`. Preferimos `int const*` porque así todos los `const` siguen una sola regla, que es cerrar lo que tienen a su izquierda. Si no hay nada a la izquierda, cierran lo primero de la derecha.
+En una variable sin punteros, como `const int limite`, no hay nada que confundir y lo escribimos delante, como casi todo el mundo. En cuanto hay un asterisco o un `&`, en este capítulo va a la derecha. No es lo más corriente, y la mayor parte del código que leas, también en este libro, dirá `const int*`. Aquí ponemos `int const*` porque así todos los `const` siguen una sola regla, que es cerrar lo que tienen a su izquierda. Si no hay nada a la izquierda, cierran lo primero de la derecha.
 
 Además, con los `const` a la derecha y sin corchetes ni paréntesis, leer de derecha a izquierda funciona. `int const* const p` se lee «p es un constante puntero a un constante `int`». Es el único sitio en el que esa receta es de fiar.
 

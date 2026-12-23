@@ -46,6 +46,16 @@ const sinBits = (estado: Estado): string => {
 };
 const BITS_LARGOS = 8;
 
+/** Los bits se parten, si no caben, entre el exponente y la fracción. Así ocupan lo mismo escritos que por escribir. */
+function Bits({ texto }: { readonly texto: string }) {
+  const corte = texto.lastIndexOf(' ');
+  return (
+    <span className="precision__bits">
+      <span>{texto.slice(0, corte)}</span> <span>{texto.slice(corte + 1)}</span>
+    </span>
+  );
+}
+
 const conFallo = (parte: number): CSSProperties & Record<'--fallo', number> => ({ '--fallo': parte });
 
 function Valor({ estado, pieza, lugar }: Pick<Props, 'estado' | 'pieza'> & { readonly lugar: number }) {
@@ -60,9 +70,7 @@ function Valor({ estado, pieza, lugar }: Pick<Props, 'estado' | 'pieza'> & { rea
       {...pieza(`valor-${String(lugar + 1)}`)}
     >
       <span className="precision__escrito">{legible(escritoDe(estado, lugar))}</span>
-      <span className="precision__bits">
-        {patron === undefined ? sinBits(estado) : bitsGuardados(estado, patron)}
-      </span>
+      <Bits texto={patron === undefined ? sinBits(estado) : bitsGuardados(estado, patron)} />
       {estado.escalar && (
         <span className="precision__guardado">
           {patron === undefined ? '·' : guardado === null ? fuera : legible(guardado)}
@@ -125,7 +133,7 @@ function Vista({ estado, pieza }: Props) {
       <p className="precision__cabecera">
         <span>escrito</span>
         <span>en {llamar(estado)}</span>
-        <span>lo que se lee</span>
+        <span>leído</span>
       </p>
       {gruposDe(estado).map((lugares, cual) => (
         <Grupo key={lugares[0] ?? cual} estado={estado} pieza={pieza} cual={cual} lugares={lugares} />

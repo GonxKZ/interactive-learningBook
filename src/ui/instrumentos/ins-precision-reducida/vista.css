@@ -29,9 +29,18 @@
     line-height: 1.3;
   }
 
+  .precision__cabecera span {
+    white-space: nowrap;
+  }
+
   .precision__cabecera span:last-child {
     grid-column: -2 / -1;
     text-align: end;
+  }
+
+  /* El rótulo de la derecha se apoya también en la columna de al lado, que va sin rótulo, y así no la ensancha. */
+  .precision[data-escalar] .precision__cabecera span:last-child {
+    grid-column: -3 / -1;
   }
 
   /* El canto del grupo ata los valores que comparten escala. */
@@ -79,6 +88,16 @@
     color: var(--tinta-secundaria);
   }
 
+  .precision__bits > span,
+  .precision:not([data-largos]) .precision__bits {
+    white-space: nowrap;
+  }
+
+  /* Con la escala hay una columna más, y a dieciséis bits les puede hacer falta otro renglón. */
+  .precision[data-largos][data-escalar] .precision__bits {
+    min-block-size: 2lh;
+  }
+
   .precision__guardado,
   .precision__leido {
     text-align: end;
@@ -102,7 +121,7 @@
 
   @container vista (max-width: 27.99rem) {
     .precision {
-      gap: var(--e1) var(--e2);
+      gap: var(--e1);
     }
 
     .precision__cabecera,
@@ -133,6 +152,10 @@
       grid-template-columns: auto 1fr auto;
     }
 
+    .precision[data-escalar] .precision__cabecera span:last-child {
+      grid-column: -2 / -1;
+    }
+
     .precision__guardado {
       display: none;
     }
@@ -155,7 +178,8 @@
 
     .precision__guardado,
     .precision__leido,
-    .precision__cabecera span:last-child {
+    .precision__cabecera span:last-child,
+    .precision[data-escalar] .precision__cabecera span:last-child {
       grid-column: auto;
       text-align: start;
     }

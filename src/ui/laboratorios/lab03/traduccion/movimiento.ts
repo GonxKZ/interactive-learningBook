@@ -172,7 +172,7 @@ export function viajes(paso: Paso): readonly Viaje[] {
 export function accionesDelLector(estado: Estado): readonly AccionDeTraduccion[] {
   const { nucleo } = estado.mirada;
   const suyo = estado.nucleos[nucleo];
-  if (estado.configuracion.seRetoca !== 'todo' || suyo === undefined || suyo.tarea !== null) return [];
+  if (estado.configuracion.seRetoca !== 'todo' || suyo?.tarea !== null) return [];
   const { direccion } = estado;
   const acceso = { tipo: 'acceder', nucleo, direccion, modo: 'usuario' } as const;
   const otro = estado.configuracion.procesos.find(({ nombre }) => nombre !== suyo.proceso);

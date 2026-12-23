@@ -420,7 +420,9 @@ function Nivel({
 } & Tocable) {
   const { nombre, situacion, abierta, cerradas } = dibujado;
   const { pieza, configuracion } = tocable;
-  const nota = abierta === null ? 'no hace falta' : SIN_LEER[situacion];
+  const queDice = abierta === null ? 'no hace falta' : SIN_LEER[situacion];
+  const hayMas = configuracion.tablasPorDentro ? conVecinas(dibujado) : cerradas.length > 0;
+  const nota = queDice !== undefined && !hayMas && <span className="trad-nota">{queDice}</span>;
   /** Las demás tablas de este nivel, que asoman por detrás de la abierta. */
   const lomos = cerradas.length > 0 && (
     <span className="trad-cerradas">
@@ -444,6 +446,7 @@ function Nivel({
       {abierta === null ? (
         <span className="trad-sin-tabla">
           <span className="trad-nombre">{nombre}</span>
+          {nota}
         </span>
       ) : (
         <div className="trad-cuaderno" {...pieza(idDeTabla(abierta.marco))}>
@@ -463,11 +466,9 @@ function Nivel({
           </span>
           <Linea marco={abierta.marco} linea={abierta.linea} elegida={trozo !== undefined} {...tocable} />
           {trozo !== undefined && <Trozo dibujado={trozo} {...tocable} />}
+          {nota}
           {lomos}
         </div>
-      )}
-      {nota !== undefined && (!conVecinas(dibujado) || !configuracion.tablasPorDentro) && (
-        <span className="trad-nota">{nota}</span>
       )}
       {abierta === null && lomos}
     </div>

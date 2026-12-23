@@ -7,7 +7,8 @@
    * une es corto y se sigue con el dedo.
    */
   .trad {
-    --fila: 1.5rem;
+    /* Un píxel más de los 24 que pide el dedo: si el dibujo empieza a medio píxel, siguen siendo 24. */
+    --fila: 1.5625rem;
     /* El renglón con el nombre de cada tabla. Si además hay otras cosas que tocar en él, mide como los demás. */
     --cabecera: 0.8125rem;
     --margen: 0.5rem;
@@ -566,7 +567,7 @@
     place-items: center;
     box-sizing: border-box;
     min-inline-size: 1.5rem;
-    block-size: 1.5rem;
+    block-size: var(--fila);
     padding-inline: 1px;
     color: var(--tinta-secundaria);
   }
@@ -792,11 +793,6 @@
     grid-area: 1 / 6;
   }
 
-  .trad[data-de-lejos] .trad-cerradas ~ *,
-  .trad[data-de-lejos] .trad-nota:has(+ .trad-cerradas) {
-    display: none;
-  }
-
   .trad[data-de-lejos] .trad-numero {
     justify-items: start;
   }
@@ -857,7 +853,9 @@
       display: none;
     }
 
-    .trad[data-muchas-columnas] .trad-arranque > .trad-registro:not([data-otro])::after {
+    .trad[data-muchas-columnas][data-con-numero]:not([data-de-lejos])
+      .trad-arranque
+      > .trad-registro:not([data-otro])::after {
       inset-block-end: -1px;
       block-size: 0.375rem;
     }
@@ -888,6 +886,20 @@
   }
 
   @container vista (max-width: 13rem) {
+    .trad[data-con-numero]:not([data-de-lejos]) .trad-arranque > .trad-registro:not([data-otro])::after {
+      inset-block-end: -1px;
+      block-size: 0.375rem;
+    }
+
+    .trad .trad-registro[data-otro] {
+      grid-area: auto / 2 / auto / -1;
+      justify-self: start;
+    }
+
+    .trad .trad-direccion {
+      font-size: 0.6875rem;
+    }
+
     .trad:not([data-de-lejos]) .trad-nivel {
       grid-template-rows: minmax(var(--cabecera), auto) auto auto var(--fila) auto;
     }

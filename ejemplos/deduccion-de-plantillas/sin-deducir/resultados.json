@@ -1,0 +1,194 @@
+{
+  "id": "deduccion-de-plantillas/sin-deducir",
+  "huella": "81668470d37ab5b12ee6e62d6a26741770cb1ba85ffae8e365debddbe9cd803c",
+  "huellas": {
+    "manifiesto": "4b60ec0fc40fd12cedf43679ad6d5d0e7d69a3e4ad801c1854bdf054a0821cac",
+    "archivos": [
+      {
+        "nombre": "dentro.cpp",
+        "huella": "034fea09ce8593f2dd80d6bb8191a7b000669cf5896b444b1111a3f06e279976"
+      },
+      {
+        "nombre": "sobrecargada.cpp",
+        "huella": "f95a2b53df2ce5b8dfde3347f3877fb20cfcc5a5c8c2da6490fe97802e54e16e"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "7864f9621070b58e17a0cc67dde7522b188caf77793263c084021e9e930912fb"
+      },
+      {
+        "nombre": "escalar.cpp",
+        "huella": "e716d4e4e76881e07ee22132bc0dddc6bb3c63464807e801dfdcf372d7b718ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:17:46.420Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "dentro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "primera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPRIMERA dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp: In function ‘int main()’:\ndentro.cpp:19:12: error: no matching function for call to ‘primera(__gnu_cxx::__alloc_traits<std::allocator<int>, int>::value_type&)’\n   19 |     primera(notas.front());\n      |     ~~~~~~~^~~~~~~~~~~~~~~\ndentro.cpp:19:12: note: there is 1 candidate\ndentro.cpp:4:6: note: candidate 1: ‘template<class Lista> void primera(typename Lista::value_type)’\n    4 | void primera(typename Lista::value_type) {}\n      |      ^~~~~~~\ndentro.cpp:4:6: note: template argument deduction/substitution failed:\ndentro.cpp:19:12: note:   couldn’t deduce template parameter ‘Lista’\n   19 |     primera(notas.front());\n      |     ~~~~~~~^~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "primera-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPRIMERA dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp:19:5: error: no matching function for call to 'primera'\n   19 |     primera(notas.front());\n      |     ^~~~~~~\ndentro.cpp:4:6: note: candidate template ignored: couldn't infer template argument 'Lista'\n    4 | void primera(typename Lista::value_type) {}\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "defecto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDEFECTO dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp: In function ‘int main()’:\ndentro.cpp:22:16: error: no matching function for call to ‘con_defecto()’\n   22 |     con_defecto();\n      |     ~~~~~~~~~~~^~\ndentro.cpp:22:16: note: there is 1 candidate\ndentro.cpp:7:6: note: candidate 1: ‘template<class T> void con_defecto(T)’\n    7 | void con_defecto(T = 7) {}\n      |      ^~~~~~~~~~~\ndentro.cpp:7:6: note: template argument deduction/substitution failed:\ndentro.cpp:22:16: note:   couldn’t deduce template parameter ‘T’\n   22 |     con_defecto();\n      |     ~~~~~~~~~~~^~\n"
+    },
+    {
+      "id": "defecto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDEFECTO dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp:22:5: error: no matching function for call to 'con_defecto'\n   22 |     con_defecto();\n      |     ^~~~~~~~~~~\ndentro.cpp:7:6: note: candidate template ignored: couldn't infer template argument 'T'\n    7 | void con_defecto(T = 7) {}\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "menos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMENOS dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp: In function ‘int main()’:\ndentro.cpp:25:14: error: no matching function for call to ‘una_menos(int [4])’\n   25 |     una_menos(fijas);\n      |     ~~~~~~~~~^~~~~~~\ndentro.cpp:25:14: note: there is 1 candidate\ndentro.cpp:10:6: note: candidate 1: ‘template<int N> void una_menos(int (&)[(N + 1)])’\n   10 | void una_menos(int (&)[N + 1]) {}\n      |      ^~~~~~~~~\ndentro.cpp:10:6: note: template argument deduction/substitution failed:\ndentro.cpp:25:14: note:   couldn’t deduce template parameter ‘N’\n   25 |     una_menos(fijas);\n      |     ~~~~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "menos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMENOS dentro.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dentro.cpp:25:5: error: no matching function for call to 'una_menos'\n   25 |     una_menos(fijas);\n      |     ^~~~~~~~~\ndentro.cpp:10:6: note: candidate template ignored: couldn't infer template argument 'N'\n   10 | void una_menos(int (&)[N + 1]) {}\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "sobrecargada",
+      "orden": "g++ -std=c++23 -Wall -Wextra sobrecargada.cpp -o sobrecargada && ./sobrecargada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 5\n",
+      "errores": ""
+    },
+    {
+      "id": "sobrecargada-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sobrecargada.cpp -o sobrecargada && ./sobrecargada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14 5\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTA sobrecargada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sobrecargada.cpp: In function ‘int main()’:\nsobrecargada.cpp:12:12: error: no matching function for call to ‘aplicar(<unresolved overloaded function type>)’\n   12 |     aplicar(doble);\n      |     ~~~~~~~^~~~~~~\nsobrecargada.cpp:12:12: note: there is 1 candidate\nsobrecargada.cpp:7:6: note: candidate 1: ‘template<class F> void aplicar(F)’\n    7 | void aplicar(F f) { std::println(\"{} {}\", f(7), f(2.5)); }\n      |      ^~~~~~~\nsobrecargada.cpp:7:6: note: template argument deduction/substitution failed:\nsobrecargada.cpp:12:12: note:   couldn’t deduce template parameter ‘F’\n   12 |     aplicar(doble);\n      |     ~~~~~~~^~~~~~~\n"
+    },
+    {
+      "id": "suelta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTA sobrecargada.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sobrecargada.cpp:12:5: error: no matching function for call to 'aplicar'\n   12 |     aplicar(doble);\n      |     ^~~~~~~\nsobrecargada.cpp:7:6: note: candidate template ignored: couldn't infer template argument 'F'\n    7 | void aplicar(F f) { std::println(\"{} {}\", f(7), f(2.5)); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 3 9\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 3 9\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTAS llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp: In function ‘int main()’:\nllaves.cpp:16:13: error: no matching function for call to ‘una_cosa(<brace-enclosed initializer list>)’\n   16 |     una_cosa({7, 9, 4});\n      |     ~~~~~~~~^~~~~~~~~~~\nllaves.cpp:16:13: note: there is 1 candidate\nllaves.cpp:7:6: note: candidate 1: ‘template<class T> void una_cosa(T)’\n    7 | void una_cosa(T) {}\n      |      ^~~~~~~~\nllaves.cpp:7:6: note: template argument deduction/substitution failed:\nllaves.cpp:16:13: note:   couldn’t deduce template parameter ‘T’\n   16 |     una_cosa({7, 9, 4});\n      |     ~~~~~~~~^~~~~~~~~~~\n"
+    },
+    {
+      "id": "sueltas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTAS llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:16:5: error: no matching function for call to 'una_cosa'\n   16 |     una_cosa({7, 9, 4});\n      |     ^~~~~~~~\nllaves.cpp:7:6: note: candidate template ignored: couldn't infer template argument 'T'\n    7 | void una_cosa(T) {}\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "escalar",
+      "orden": "g++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[15, 18]\n",
+      "errores": ""
+    },
+    {
+      "id": "escalar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[15, 18]\n",
+      "errores": ""
+    },
+    {
+      "id": "escalar-mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMAL escalar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "escalar.cpp: In function ‘int main()’:\nescalar.cpp:20:12: error: no matching function for call to ‘escalar(std::vector<double, std::allocator<double> >&, int)’\n   20 |     escalar(notas, 2);\n      |     ~~~~~~~^~~~~~~~~~\nescalar.cpp:20:12: note: there is 1 candidate\nescalar.cpp:6:6: note: candidate 1: ‘template<class T> void escalar(std::vector<T>&, T)’\n    6 | void escalar(std::vector<T>& notas, T cuanto) {\n      |      ^~~~~~~\nescalar.cpp:6:6: note: template argument deduction/substitution failed:\nescalar.cpp:20:12: note:   deduced conflicting types for parameter ‘T’ (‘double’ and ‘int’)\n   20 |     escalar(notas, 2);\n      |     ~~~~~~~^~~~~~~~~~\n"
+    },
+    {
+      "id": "escalar-mal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMAL escalar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "escalar.cpp:20:5: error: no matching function for call to 'escalar'\n   20 |     escalar(notas, 2);\n      |     ^~~~~~~\nescalar.cpp:6:6: note: candidate template ignored: deduced conflicting types for parameter 'T' ('double' vs. 'int')\n    6 | void escalar(std::vector<T>& notas, T cuanto) {\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

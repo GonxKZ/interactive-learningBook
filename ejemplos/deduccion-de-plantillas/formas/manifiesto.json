@@ -1,0 +1,51 @@
+{
+  "id": "deduccion-de-plantillas/formas",
+  "titulo": "El hueco puede estar en cualquier parte",
+  "determinista": true,
+  "archivos": [
+    "nombre.hpp",
+    "formas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "formas",
+      "titulo": "Seis moldes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T (&)[N]"
+        }
+      }
+    },
+    {
+      "id": "formas-clang",
+      "titulo": "Seis moldes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra formas.cpp -o formas && ./formas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T (&)[N]"
+        }
+      }
+    },
+    {
+      "id": "no-encaja",
+      "titulo": "Un número donde se pide un puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNO_ENCAJA formas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "mismatched types ‘T*’ and ‘double’"
+      }
+    },
+    {
+      "id": "no-encaja-clang",
+      "titulo": "Un número donde se pide un puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNO_ENCAJA formas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "could not match 'T *' against 'double'"
+      }
+    }
+  ]
+}

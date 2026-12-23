@@ -1,0 +1,50 @@
+{
+  "id": "plantillas-de-clase/caja",
+  "titulo": "Una clase con un hueco y una función que no vale para todos",
+  "determinista": true,
+  "archivos": [
+    "caja.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "caja",
+      "titulo": "Dos cajas distintas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 adiós"
+        }
+      }
+    },
+    {
+      "id": "caja-clang",
+      "titulo": "Dos cajas distintas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 adiós"
+        }
+      }
+    },
+    {
+      "id": "partir",
+      "titulo": "Partir por la mitad un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARTIR caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator/’"
+      }
+    },
+    {
+      "id": "partir-clang",
+      "titulo": "Partir por la mitad un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARTIR caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    }
+  ]
+}

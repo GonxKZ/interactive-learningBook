@@ -1,0 +1,58 @@
+{
+  "id": "plantillas-de-clase/variant",
+  "huella": "0edcd6abfb8097eba20d15fa570b263664adfce0652a87b81d9a95933a845d39",
+  "huellas": {
+    "manifiesto": "d41fcc4eb38eb38b7db467b17339ae92c95ec67261e98fd6ccf69814e0c70d10",
+    "archivos": [
+      {
+        "nombre": "variant.cpp",
+        "huella": "5793c6eace1b43a5e1043532313c56f017427f388309af017dbfeff4e829a8d1"
+      },
+      {
+        "nombre": "visitar.cpp",
+        "huella": "6ec0929f3ec57a5d3be47efd3bc545ccbb231f528a4c1be5dbb5eb0de72fc2c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:50:16.463Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "variant",
+      "orden": "g++ -std=c++23 -Wall -Wextra variant.cpp -o variant && ./variant",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "07 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  index 0\n00 00 00 00 00 00 f8 3f  01 00 00 00 00 00 00 00  index 1\n09 00 00 00 00 00 f8 3f  00 00 00 00 00 00 00 00  index 0\n8 16 40\n",
+      "errores": ""
+    },
+    {
+      "id": "variant-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variant.cpp -o variant && ./variant",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "07 00 00 00 00 00 00 00  00 00 00 00 00 00 00 00  index 0\n00 00 00 00 00 00 f8 3f  01 00 00 00 00 00 00 00  index 1\n09 00 00 00 00 00 f8 3f  00 00 00 00 00 00 00 00  index 0\n8 16 40\n",
+      "errores": ""
+    },
+    {
+      "id": "visitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra visitar.cpp -o visitar && ./visitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un número, 7\nun texto de 5 letras\nstd::get: wrong index for variant\n",
+      "errores": ""
+    },
+    {
+      "id": "visitar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra visitar.cpp -o visitar && ./visitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un número, 7\nun texto de 5 letras\nstd::get: wrong index for variant\n",
+      "errores": ""
+    }
+  ]
+}

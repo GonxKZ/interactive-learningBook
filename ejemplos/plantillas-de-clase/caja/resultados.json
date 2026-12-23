@@ -1,0 +1,54 @@
+{
+  "id": "plantillas-de-clase/caja",
+  "huella": "69af8e65a33712a206f4618bb86ae0156cbcfa136888bf8c5edf7febec8a3774",
+  "huellas": {
+    "manifiesto": "07a6be570ae52b3bc1965cd5203d6739b7fb8e80a1fa085d33d2eef492d3d9e8",
+    "archivos": [
+      {
+        "nombre": "caja.cpp",
+        "huella": "bc0e1708f212b148fb4d9e7866d10cb2a70cba48353ecad2d58eb0e47b746416"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:06.280Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 adiós\n",
+      "errores": ""
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5 adiós\n",
+      "errores": ""
+    },
+    {
+      "id": "partir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPARTIR caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp: In instantiation of ‘void Caja<T>::partir() [with T = std::__cxx11::basic_string<char>]’:\ncaja.cpp:30:17:   required from here\n   30 |     texto.partir();\n      |     ~~~~~~~~~~~~^~\ncaja.cpp:9:37: error: no match for ‘operator/’ (operand types are ‘std::__cxx11::basic_string<char>’ and ‘int’)\n    9 |     void partir() { valor_ = valor_ / 2; }\n      |                              ~~~~~~~^~~\n"
+    },
+    {
+      "id": "partir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARTIR caja.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "caja.cpp:9:37: error: invalid operands to binary expression ('std::basic_string<char>' and 'int')\n    9 |     void partir() { valor_ = valor_ / 2; }\n      |                              ~~~~~~ ^ ~\ncaja.cpp:30:11: note: in instantiation of member function 'Caja<std::basic_string<char>>::partir' requested here\n   30 |     texto.partir();\n      |           ^\n1 error generated.\n"
+    }
+  ]
+}

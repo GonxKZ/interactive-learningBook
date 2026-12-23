@@ -382,10 +382,10 @@
 
     /*
      * Cada historia es entonces su propia hoja. Si el papel fuera de las dos juntas, un trozo se quedaría vacío en la
-     * página en la que la primera no cabe. Encima del dibujo va su rótulo, que puede ocupar dos renglones.
+     * página en la que la primera no cabe.
      */
     .banco__hoja:has(> .banco__historias[data-dos]) {
-      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10.75rem);
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10rem);
 
       break-inside: auto;
       padding: 0;
@@ -410,6 +410,13 @@
     /* La tira va con la segunda, que es la que tiene encima. */
     .banco__historias[data-dos] + .tira {
       break-before: avoid;
+    }
+  }
+
+  /* Con la letra al doble, el rótulo que va encima de cada historia ocupa dos renglones. */
+  @container banco (max-width: 14rem) {
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10.75rem);
     }
   }
 

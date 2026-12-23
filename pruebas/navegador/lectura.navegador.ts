@@ -164,11 +164,12 @@ test('pasar la hoja no vuelve a cargar la letra, aunque haya hojas de estilo ent
   page,
 }) => {
   await abrir(page);
-  // Astro las deja ahí al escribir el capítulo. Una por bloque, para que caiga en la hoja que se pase.
+  // Astro las deja ahí al escribir el capítulo. Una por bloque, para que caiga en la hoja que se pase. Cada una es
+  // distinta, como las suyas: con varias iguales, Chrome carga las letras hasta por una hoja vacía.
   await page.evaluate(() => {
-    for (const bloque of document.querySelectorAll('.hojas > .paginas > p')) {
+    for (const [cual, bloque] of document.querySelectorAll('.hojas > .paginas > p').entries()) {
       const hoja = document.createElement('style');
-      hoja.textContent = '@layer componentes { .de-prueba { color: red } }';
+      hoja.textContent = `@layer componentes { .de-prueba-${String(cual)} { color: red } }`;
       bloque.before(hoja);
     }
   });

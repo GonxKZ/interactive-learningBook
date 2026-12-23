@@ -59,10 +59,11 @@ describe('el montaje', () => {
     for (const uno of todos) expect(ids(uno)).toEqual(ids(REPOSO));
   });
   it('escribe cada número de las dos maneras', () => {
-    expect(letras(REPOSO, 'peana-dil')).toEqual(['dil', 'con signo −1', 'sin signo 255']);
-    expect(letras(REPOSO, 'peana-resultado')).toEqual(['con signo −2', 'sin signo 254']);
-    expect(letras(alFinal('desborde'), 'peana-dil')).toEqual(['dil', 'con signo −128', 'sin signo 128']);
-    expect(letras(alFinal('desborde'), 'peana-resultado')).toEqual(['con signo 127', 'sin signo 127']);
+    expect(letras(REPOSO, 'peana-dil')).toEqual(['dil']);
+    expect(letras(REPOSO, 'valor-dil')).toEqual(['con signo −1', 'sin signo 255']);
+    expect(letras(REPOSO, 'valor-resultado')).toEqual(['con signo −2', 'sin signo 254']);
+    expect(letras(alFinal('desborde'), 'valor-dil')).toEqual(['con signo −128', 'sin signo 128']);
+    expect(letras(alFinal('desborde'), 'valor-resultado')).toEqual(['con signo 127', 'sin signo 127']);
   });
   it('iza las banderas que valen 1 y deja abajo las demás', () => {
     const altura = (uno: Estado, cual: string): number => solido(uno, `${cual}-tela`)?.en[1] ?? 0;
@@ -80,7 +81,7 @@ describe('el montaje', () => {
   });
   it('antes de restar no hay resultado, ni banderas, ni nada decidido', () => {
     const antes = estadoDelPaso('con-signo', 0);
-    expect(letras(antes, 'peana-resultado')).toEqual([]);
+    expect(letras(antes, 'valor-resultado')).toEqual([]);
     expect(letras(antes, 'resultado-bit-7')).toEqual([]);
     expect(['of', 'sf', 'zf', 'cf'].map((cual) => letras(antes, `${cual}-placa`))).toEqual([
       ['OF'],

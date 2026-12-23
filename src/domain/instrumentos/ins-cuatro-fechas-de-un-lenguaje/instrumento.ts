@@ -2,6 +2,7 @@ import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa } from '#dominio/laboratorios/nucleo/motor.ts';
 import { LENGUAJES, esFechada } from './lenguajes.ts';
 import { TODOS, cruces, motor } from './motor.ts';
+import type { Lenguaje } from './lenguajes.ts';
 import type { Accion, Configuracion, Estado, Suceso } from './motor.ts';
 
 const CON_NORMA = ['c', 'scheme', 'cpp', 'javascript'] as const;
@@ -11,6 +12,11 @@ const PAREJAS = [
   'Dos, las de C++ con Scheme y con JavaScript',
   'Todas. Salen al revés',
 ] as const;
+
+/** Los años que pasan entre que se empieza y tiene norma, cuando constan las dos fechas. */
+function tardanza({ marcas: { invencion, norma } }: Lenguaje): number {
+  return esFechada(invencion) && esFechada(norma) ? norma.ano - invencion.ano : 0;
+}
 
 export const mesaDeLasFechas: Mesa<Configuracion, Estado, Accion, Suceso> = {
   ficha: {
@@ -54,12 +60,16 @@ export const mesaDeLasFechas: Mesa<Configuracion, Estado, Accion, Suceso> = {
           const cuantas = cruces(estado.orden, 'invencion', 'norma').length;
           return Math.min(cuantas, 3);
         },
-        explicacion: () => {
-          const { invencion, norma } = LENGUAJES.cpp.marcas;
-          const { invencion: deJs, norma: normaDeJs } = LENGUAJES.javascript.marcas;
-          return esFechada(invencion) && esFechada(norma) && esFechada(deJs) && esFechada(normaDeJs)
-            ? `C++ tardó ${norma.ano - invencion.ano} años en tener norma y JavaScript, ${normaDeJs.ano - deJs.ano}. Se empezó mucho después y la tuvo antes.`
-            : 'Falta alguna de sus fechas.';
+        explicacion: ([{ estado }]) => {
+          const parejas = cruces(estado.orden, 'invencion', 'norma').map(([a, b]) => {
+            const [lento, rapido] = [LENGUAJES[a], LENGUAJES[b]].toSorted(
+              (x, y) => tardanza(y) - tardanza(x),
+            );
+            return lento === undefined || rapido === undefined
+              ? ''
+              : `${lento.nombre} tardó ${tardanza(lento)} años en tener norma y ${rapido.nombre}, ${tardanza(rapido)}. ${rapido.nombre} se empezó después y la tuvo antes.`;
+          });
+          return parejas.join(' ') || 'Los cuatro salen en el mismo orden.';
         },
       },
       fotogramas: [0, 1, 2],

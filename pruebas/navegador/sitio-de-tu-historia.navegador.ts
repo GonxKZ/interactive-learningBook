@@ -139,8 +139,8 @@ async function tocarla(figura: Element): Promise<Medida> {
         })),
       ),
       visibles('.banco-ajustes textarea', HTMLTextAreaElement).flatMap((uno) =>
-        // Lo mismo con un renglón de más o con la última letra repetida, que suelen valer, y algo que casi nunca vale.
-        [`${uno.value}\n`, `${uno.value}${uno.value.at(-1) ?? ''}`, '¿?'].map((valor) => ({
+        // Lo mismo con la última letra repetida o con un renglón de más, que suelen valer, y algo que casi nunca vale.
+        [`${uno.value.trim()}${uno.value.trim().at(-1) ?? ''}`, `${uno.value}\n`, '¿?'].map((valor) => ({
           cuando: `al escribir «${valor.trim()}»`,
           hacer: async () => {
             escribir(uno, valor);

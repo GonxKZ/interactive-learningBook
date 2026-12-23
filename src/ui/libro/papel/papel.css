@@ -575,6 +575,7 @@
     --recorte: var(--al-canto) inset(-2px -0.5rem -2px 0);
     --sombra: var(--al-canto) 90deg;
     --solapada: var(--al-canto) 0 0 0 -1px;
+    --sin-ensanchar: var(--al-canto) calc(var(--e3) + 1px);
     --metida: var(--al-canto) -3px 0;
 
     display: flex;
@@ -655,6 +656,8 @@
   .lengueta:is([aria-pressed='true'], :has(:checked)) {
     z-index: 1;
     margin: var(--solapada, 0 0 -1px);
+    /* Lo que se corre hacia el canto no lo gana el texto, que podría partirse por otro sitio. */
+    padding-inline-end: var(--sin-ensanchar, var(--e3));
     background: linear-gradient(var(--brillo-de-papel), transparent 40%), var(--papel-elevado);
     color: var(--tinta);
     font-weight: var(--peso-fuerte);

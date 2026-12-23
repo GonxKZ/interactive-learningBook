@@ -49,15 +49,21 @@ function guardarElAlto(dibujo: HTMLElement | undefined): void {
   dibujo.style.setProperty('min-block-size', `${alto}px`);
 }
 
-/** Si aun así no cabe, tiene menos sitio, como en una página más baja, y lo que sobra se desliza. */
+/**
+ * Si aun así no cabe, tiene menos sitio, como en una página más baja, y lo que sobra se desliza. Cada dibujo saca su
+ * medida de la que se le da: si la primera vez se pasa, a la siguiente se le quita lo que falta.
+ */
 function sinPasarseDelAlto(dibujo: HTMLElement | undefined): void {
   const suyo = dibujo?.firstElementChild;
   if (dibujo === undefined || !(suyo instanceof Element)) return;
-  const { blockSize, minBlockSize } = getComputedStyle(dibujo);
-  const sobra = Number.parseFloat(blockSize) - Number.parseFloat(minBlockSize);
-  if (!(sobra > 0.02)) return;
-  const mide = Number.parseFloat(getComputedStyle(suyo).blockSize);
-  dibujo.style.setProperty('--alto-de-dibujo', `${mide - sobra}px`);
+  const VECES = 3;
+  for (let vez = 0; vez < VECES; vez += 1) {
+    const { blockSize, minBlockSize } = getComputedStyle(dibujo);
+    const sobra = Number.parseFloat(blockSize) - Number.parseFloat(minBlockSize);
+    if (!(sobra > 0.02)) return;
+    const dado = dibujo.style.getPropertyValue('--alto-de-dibujo') || getComputedStyle(suyo).blockSize;
+    dibujo.style.setProperty('--alto-de-dibujo', `${Number.parseFloat(dado) - sobra}px`);
+  }
 }
 
 function soltarElAlto(dibujo: HTMLElement | undefined): void {

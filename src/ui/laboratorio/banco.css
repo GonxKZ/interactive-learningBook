@@ -809,18 +809,9 @@
        * los redondeos: por uno, el segundo relato pasaría a la página siguiente.
        */
       max-block-size: max(
-        3lh,
+        2lh,
         (var(--caja-alto, 44rem) - 6.5rem - 2lh - 0.25rem * (var(--historias) - 1) - 2px) / var(--historias)
       );
-    }
-
-    .banco__invariantes {
-      display: block;
-      break-inside: auto;
-    }
-
-    .banco__invariantes > * + * {
-      margin-block-start: var(--e1);
     }
   }
 
@@ -861,6 +852,35 @@
     font-size: 0.9em;
     /* El filete corto de las notas al pie. */
     background: linear-gradient(var(--linea-firme) 0 0) 0 0 / 5rem 1px no-repeat;
+  }
+
+  /*
+   * Con la letra al doble, cada regla puede seguir en la página siguiente: así debajo del recado, que casi siempre está
+   * vacío, hay siempre algo escrito. Una rejilla pasaría entera, y por eso lo que se lee va aquí encima de su molde.
+   */
+  @container banco (max-width: 14rem) {
+    .banco__invariantes,
+    .banco__invariantes :is(.apilado, .apilado__moldes) {
+      display: block;
+      break-inside: auto;
+    }
+
+    .banco__invariantes > li {
+      break-inside: auto;
+    }
+
+    .banco__invariantes > * + * {
+      margin-block-start: var(--e1);
+    }
+
+    .banco__invariantes .apilado {
+      position: relative;
+    }
+
+    .banco__invariantes .apilado > :last-child {
+      position: absolute;
+      inset: 0;
+    }
   }
 
   .banco__sello::after {

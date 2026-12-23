@@ -36,7 +36,7 @@ export default definirTermino({
       codigo: 'virtual double valor() const;',
     },
     java: {
-      como: 'Todas las que no sean `static`, `private` ni `final`.',
+      como: 'Todas las que no sean `static` ni `private`. Con `final` ya no se puede cambiar más.',
       codigo: '@Override double valor()',
     },
     python: { como: 'Todas. El nombre se busca en el objeto cada vez.', codigo: 'nodo.valor()' },

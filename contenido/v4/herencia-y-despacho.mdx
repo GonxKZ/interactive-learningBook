@@ -2,18 +2,18 @@ En <C id="analisis-sintactico">Del texto al árbol</C>, una expresión se conver
 
 <Codigo ejemplo="herencia-y-despacho/por-la-base" archivo="sin.cpp" region="clases" />
 
-`struct Numero : Nodo` dice que un número es un nodo con algo más. Un nodo cualquiera no vale nada, y por eso el suyo es 0. Este programa pregunta dos veces por el mismo número:
+`struct Numero : Nodo` dice que un número es un nodo con algo más. Un nodo cualquiera no vale nada, y por eso el suyo es 0. Este programa guarda un 2 en `dos` y pregunta dos veces por él:
 
 <Codigo ejemplo="herencia-y-despacho/por-la-base" archivo="sin.cpp" region="calcular" />
 
 <Predice
   id="quien-contesta"
-  pregunta="`dos` guarda un 2. ¿Qué escribe el programa?"
+  pregunta="¿Qué escribe el programa?"
   ejemplo="herencia-y-despacho/por-la-base"
   paso="sin"
 >
   <Opcion salida="2 y 2">2 y 2, porque es el mismo objeto</Opcion>
-  <Opcion salida="2 y 0">2 y 0</Opcion>
+  <Opcion salida="2 y 0">2 y 0, porque `calcular` solo sabe de nodos</Opcion>
   <Opcion salida="0 y 0">0 y 0, porque todos los nodos valen 0</Opcion>
   <Respuesta>
 
@@ -30,7 +30,7 @@ Ahora se añade una palabra en la primera clase, y nada más:
 
 <Salida ejemplo="herencia-y-despacho/por-la-base" paso="con" />
 
-El código de `calcular` es el mismo, letra por letra, y ahora acaba en `Numero::valor`. Alguien ha tenido que decidirlo mientras el programa corría, y para decidirlo ha tenido que mirar algo. En este capítulo se busca qué es ese algo, dónde está y cuánto cuesta mirarlo.
+El código de `calcular` es el mismo, letra por letra, y ahora acaba en `Numero::valor`. (Con el `&` puesto. Un `calcular(Nodo nodo)` recibiría una copia de la parte de `Nodo`, y volvería a salir 0. Es el <T id="recorte">recorte</T> de <C id="semantica-de-valor">Copiar un objeto</C>.) Alguien ha tenido que decidirlo mientras el programa corría, y para decidirlo ha tenido que mirar algo. En este capítulo se busca qué es ese algo, dónde está y cuánto cuesta mirarlo.
 
 ## Un objeto dentro de otro
 
@@ -92,7 +92,7 @@ En el primer programa del capítulo, el tipo escrito en `calcular` era `Nodo` y 
 
 Sin `virtual`, elige el compilador mirando el primero. Es el <Define id="despacho-estatico">despacho estático</Define>, y es lo que pasa en casi todas las llamadas de un programa. Con `virtual` se elige al llegar a la llamada, mirando el segundo. Es el <Define id="despacho-dinamico">despacho dinámico</Define>.
 
-Los dos hacen falta. Una función que se decide al compilar no cuesta nada elegirla. La otra permite escribir hoy `calcular` y añadir dentro de un año una clase `Raiz` en otro archivo sin volver a compilar el primero, ya que la decisión se toma cuando el objeto ya está ahí.
+Los dos hacen falta. Elegir al compilar no cuesta nada. Elegir al ejecutar permite escribir hoy `calcular` y añadir dentro de un año una clase `Raiz` en otro archivo sin volver a compilar el primero, ya que la decisión se toma cuando el objeto ya está ahí.
 
 Lo que no cambia es la comprobación. Con `virtual`, el compilador ya ha mirado que `Nodo` tenga un `valor` y que la llamada sea correcta. Lo único que queda por saber es cuál de las versiones será.
 
@@ -218,7 +218,7 @@ Un `Nodo` debería medir 4 bytes. El programa lee además los ocho primeros de c
 
 <Salida ejemplo="herencia-y-despacho/tabla" paso="ejecutar" />
 
-Mide 16. Al principio hay un puntero que nadie ha escrito. Dos variables tienen el mismo, y una variable y un nodo, distinto. No depende del objeto, sino de su clase.
+Mide 16, y al principio está el puntero oculto que ya apareció en <C id="datos-y-operaciones">Datos y operaciones</C>. Dos variables tienen el mismo, y una variable y un nodo, distinto. No depende del objeto, sino de su clase.
 
 Ese puntero es el <Define id="vptr">vptr</Define>, y señala a la <Define id="vtable">vtable</Define>, una tabla con las direcciones de las funciones virtuales. El compilador hace una por clase y la deja en la zona de solo lectura del programa. <Epi c="abi">Qué hay en cada posición lo fija la ABI de Itanium</Epi>, un documento que siguen GCC y Clang en Linux. Se llama así porque nació para el procesador Itanium, y ha durado bastante más que él. GCC puede enseñar la tabla con `-fdump-lang-class`:
 
@@ -230,13 +230,13 @@ Las dos primeras posiciones no son funciones <F id="06-2026-itanium-cxx-abi" en=
 
 Después van las funciones virtuales, en el orden en que se declararon. En la primera está `Variable::valor`, la nueva. En la segunda sigue `Nodo::escribir`, porque `Variable` no la ha cambiado. En las dos tablas `valor` está en la misma posición, y en eso se apoya todo lo demás, porque quien hace la llamada no sabe de qué clase es el objeto y le basta con saber que `valor` es la primera función en cualquiera de ellas.
 
-El destructor aparece dos veces porque hay dos trabajos. Uno destruye el objeto y nada más. El otro lo destruye y devuelve su memoria, y es el que usa `delete`.
+El destructor aparece dos veces porque hay dos trabajos. Uno destruye el objeto y nada más. El otro lo destruye y devuelve su memoria, y es el que usa `delete` <F id="06-2026-itanium-cxx-abi" en="§2.5.2" />.
 
 En los tamaños hay otra cosa curiosa. `Variable` tiene un `int` más que `Nodo` y mide lo mismo. El volcado lo explica:
 
 <Salida ejemplo="herencia-y-despacho/tabla" paso="clase" />
 
-Un `Nodo` ocupa 16 bytes y solo usa 12. Cuando está dentro de otro objeto, la ABI permite poner lo siguiente en los cuatro que sobran.
+Un `Nodo` ocupa 16 bytes y solo usa 12. Cuando es la base de otra clase, la ABI permite poner lo siguiente en los cuatro que sobran. Si fuera un miembro no se podría, y una `struct` con un `Nodo` y un `int` mide 24. En esto se nota que una base no es del todo un primer miembro.
 
 Stroustrup dibujó este esquema en 2005, con un círculo y su `draw`, para explicar que en C++ se puede calcular a ojo cuánto ocupa y cuánto tarda cada cosa. Decía que el dibujo deja muchas cosas fuera, y que para eso es bastante exacto <F id="07-paper-2005-stroustrup-machine-model" en="p. 5" />.
 
@@ -264,7 +264,7 @@ La primera fila es el programa sin ninguna de esas llamadas, y hay que restárse
 
 Así que «una llamada virtual es lenta» no quiere decir gran cosa. Depende de si se sabe a dónde va, y se puede hacer algo al respecto. Hay programas que guardan los objetos agrupados por clase, y con eso las llamadas son las mismas y los fallos desaparecen.
 
-El coste que más pesa muchas veces no está en la llamada. Una función que se llama directamente se puede copiar en el sitio de la llamada y simplificar con lo que hay alrededor, mientras que con una virtual el compilador no sabe qué hay al otro lado y ahí se acaba lo que puede hacer.
+Hay otro coste que no está en la llamada. Una función que se llama directamente se puede copiar en el sitio de la llamada y simplificar con lo que hay alrededor, mientras que con una virtual el compilador no sabe qué hay al otro lado y ahí se acaba lo que puede hacer.
 
 <Instrumento id="ins-coste-de-la-llamada-virtual" />
 
@@ -272,18 +272,18 @@ El coste que más pesa muchas veces no está en la llamada. Una función que se 
 
 <Desarrolla tema="virtuales-en-el-constructor" />
 
-El constructor de `Nodo` se presenta, y lo hace con una función virtual que `Numero` ha cambiado:
+El constructor de `Nodo` se presenta, y lo hace con una función virtual que `Numero` ha cambiado. El programa crea un `Numero`:
 
 <Codigo ejemplo="herencia-y-despacho/constructor" archivo="construir.cpp" region="clases" />
 
 <Predice
   id="quien-se-presenta"
-  pregunta="Se crea un `Numero`. ¿Quién se presenta desde el constructor de `Nodo`?"
+  pregunta="¿Quién se presenta desde el constructor de `Nodo`?"
   ejemplo="herencia-y-despacho/constructor"
   paso="ejecutar"
 >
   <Opcion salida="al construir el Nodo:   soy un Numero">Un `Numero`, que es lo que se está creando</Opcion>
-  <Opcion salida="al construir el Nodo:   soy un Nodo">Un `Nodo`</Opcion>
+  <Opcion salida="al construir el Nodo:   soy un Nodo">Un `Nodo`, que es lo que hay en ese momento</Opcion>
   <Respuesta>
 
 <Salida ejemplo="herencia-y-despacho/constructor" paso="ejecutar" />
@@ -335,7 +335,7 @@ A cambio, en C se puede elegir. Se puede tener una tabla que cambie mientras el 
 
 <Desarrolla tema="sobrecargar-y-sobrescribir" />
 
-*Sobrecargar* es tener varias funciones con el mismo nombre y distintos parámetros, y elige el compilador. *Sobrescribir* es cambiar una virtual en una derivada, y se elige al ejecutar. Los nombres se parecen y a veces se juntan las dos cosas. Un visor tiene dos funciones `ver`, y `Color` cambia las dos:
+*Sobrecargar* es tener varias funciones con el mismo nombre y distintos parámetros, y elige el compilador. *Sobrescribir* es cambiar una virtual en una derivada, y se elige al ejecutar. Los nombres se parecen y a veces se juntan las dos cosas. Un visor tiene dos funciones `ver` y `Color` cambia las dos, así que hay cuatro:
 
 <Codigo ejemplo="herencia-y-despacho/mezcla" archivo="mezcla.cpp" region="visores" />
 
@@ -343,7 +343,7 @@ A cambio, en C se puede elegir. Se puede tener una tabla que cambie mientras el 
 
 <Predice
   id="cual-de-las-cuatro"
-  pregunta="Hay cuatro funciones `ver`. ¿Cuál se ejecuta?"
+  pregunta="¿Cuál de las cuatro se ejecuta?"
   ejemplo="herencia-y-despacho/mezcla"
   paso="ejecutar"
 >
@@ -376,7 +376,7 @@ Las firmas coinciden, `override` está donde toca y un cuadrado no puede dejar d
 
 <Salida ejemplo="herencia-y-despacho/sustitucion" paso="ejecutar" />
 
-Al doblar el ancho, el área se tiene que doblar. Con la baldosa se ha multiplicado por cuatro. El compilador no puede quejarse, porque mira los tipos y los tipos están bien.
+La clase dice que al fijar el ancho el alto se queda como estaba, así que al doblar uno se tiene que doblar el área. Con la baldosa se ha multiplicado por cuatro. El compilador no puede quejarse, porque mira los tipos y los tipos están bien.
 
 Barbara Liskov y Jeannette Wing lo pusieron por escrito en 1994. Lo que se pueda demostrar de los objetos de un tipo tiene que seguir siendo verdad para los de sus subtipos <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="p. 1812" />. Lo llaman requisito de subtipo, y casi todo el mundo lo conoce como principio de sustitución de Liskov. {/* sin enlazar: requisito de subtipo, principio de sustitución de Liskov */} En la misma página ponen un ejemplo sin ninguna geometría. Una pila y una cola pueden tener las dos un `put` y un `get` con los mismos tipos, y un programa que espere una pila no funcionará si le dan una cola.
 
@@ -398,7 +398,21 @@ GCC las traduce así:
 
 Las dos primeras tienen un salto a lo que diga la tabla, `jmp QWORD PTR [rax]`. En `de_una_cerrada` y en `de_una_local` está el nombre de la función. En una, porque de `Cerrada` no puede derivar nadie. En la otra, porque el objeto se acaba de crear ahí mismo, y una variable de tipo `Abierta` es una `Abierta` y nada más. Se le llama <Define id="desvirtualizacion">desvirtualización</Define>, y Clang la hace en los mismos casos.
 
-En `de_una_abierta` no se puede, aunque el parámetro sea una `Abierta`. Detrás de la referencia puede haber una derivada suya, escrita en otro archivo que el compilador no está viendo. Si los viera todos sería distinto. Aquí el programa está repartido en tres, y en uno solo está `calcular`:
+En `de_una_abierta` no se puede, aunque el parámetro sea una `Abierta`. Detrás de la referencia puede haber una derivada suya, escrita en otro archivo que el compilador no está viendo.
+
+A no ser que se le diga que no la hay. Lo que está en un `namespace` sin nombre no se puede usar desde otros archivos, y entonces nadie de fuera puede derivar de ahí:
+
+<Codigo ejemplo="herencia-y-despacho/nadie-mas" archivo="cerrado.cpp" region="cerrado" />
+
+<Salida ejemplo="herencia-y-despacho/nadie-mas" paso="cerrado" />
+
+GCC ha visto que solo hay una derivada. No mira la tabla ni llama a nadie, y lo que ha quedado de `valor` es leer `n` del byte 8 del objeto. Con las mismas clases fuera del `namespace` no puede estar seguro, y hace una apuesta:
+
+<Salida ejemplo="herencia-y-despacho/nadie-mas" paso="abierto" />
+
+Mira en la tabla a dónde habría que ir. Si es a `Numero::valor`, que es la única que conoce, usa la copia que lleva dentro. Si no, el `jne` lo lleva a la llamada de siempre.
+
+Queda el caso de los tres archivos. En uno solo está `calcular`:
 
 <Codigo ejemplo="herencia-y-despacho/programa-entero" archivo="calcular.cpp" />
 
@@ -406,11 +420,13 @@ Compilando cada uno por su lado, la función acaba con el salto indirecto:
 
 <Salida ejemplo="herencia-y-despacho/programa-entero" paso="suelto" />
 
-Con `-flto` se deja la optimización para el momento de enlazar, cuando está todo delante. En el programa entero solo hay una clase que derive de `Nodo`, así que solo hay una función posible. `calcular` ha desaparecido, y en su sitio está la llamada directa:
+Con `-flto` se deja la optimización para el momento de enlazar, cuando está todo delante:
 
 <Salida ejemplo="herencia-y-despacho/programa-entero" paso="junto" />
 
-Es mejor no contar con ello sin mirarlo. Basta con añadir otra clase para que cambie. Sobre `final`, las Guidelines piden que quien la ponga por rapidez lo demuestre midiendo, porque muchas veces solo es una suposición <F id="07-guide-2026-isocpp-core-guidelines" en="C.139" />.
+`calcular` ha desaparecido, y con ella `leer`, la función que crea el nodo en otro archivo. GCC las ha copiado las dos dentro de `main`, y ahí se ve que el nodo es un `Numero` recién hecho. Es lo mismo que pasaba en `de_una_local`, con las piezas repartidas.
+
+Es mejor no contar con ello sin mirarlo. Si `leer` pudiera devolver un `Numero` o una `Suma` según lo que lea, volvería la llamada por la tabla. Sobre `final`, las Guidelines piden que quien la ponga por rapidez lo demuestre midiendo, porque muchas veces solo es una suposición <F id="07-guide-2026-isocpp-core-guidelines" en="C.139" />.
 
 Cuando las clases posibles se conocen al escribir el programa hay otro camino, que es no usar virtuales. Se compara en <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
 

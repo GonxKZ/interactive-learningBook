@@ -23,7 +23,7 @@ export default definirTermino({
       como: 'Las funciones que no son virtuales, y las virtuales cuando se sabe la clase.',
       codigo: 'dos.Numero::valor()',
     },
-    java: { como: 'Los métodos `static`, `private` y `final`.', codigo: 'Math.sqrt(x)' },
+    java: { como: 'Los métodos `static` y `private`.', codigo: 'Math.sqrt(x)' },
     python: { noExiste: 'Todo se busca al ejecutar.' },
     rust: { como: 'Es lo normal, también con genéricos.', codigo: 'fn f<N: Nodo>(n: &N)' },
     cuda: { como: 'Es lo habitual en el código de la GPU.' },

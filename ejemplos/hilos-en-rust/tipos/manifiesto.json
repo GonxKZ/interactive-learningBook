@@ -1,0 +1,21 @@
+{
+  "id": "hilos-en-rust/tipos",
+  "titulo": "Quién es Send y quién es Sync",
+  "archivos": [
+    "tipos.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tipos",
+      "titulo": "Lo que contesta el compilador",
+      "orden": "rustc --edition 2024 tipos.rs && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Arc<Cell<i32>>           no   no"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,33 @@
+{
+  "id": "arboles-para-la-cache/punteros",
+  "huella": "0eceb6b9c0c715113dcc1a270fca874be283597131e7e179e593a3816228563e",
+  "huellas": {
+    "manifiesto": "c69acb7a6a45db0beaad9a1f11cc36f1192c629e94fd74fe73a70e271df47594",
+    "archivos": [
+      {
+        "nombre": "arbol-mas.hpp",
+        "huella": "42121bd41447a3e74868e96026e2a2080ee2711293274d256897115ccd4cd398"
+      },
+      {
+        "nombre": "mover.cpp",
+        "huella": "287915297a42b33fc5a57f5f3a9f96e99b44847b7cc64d71fb4a200672fd65b9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:57:24.477Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "std::set   al guardar la dirección hay un 50, después un 50, y el 50 está donde estaba\nárbol B+  al guardar la dirección hay un 50, después un 45, y el 50 está en otro sitio\n",
+      "errores": ""
+    }
+  ]
+}

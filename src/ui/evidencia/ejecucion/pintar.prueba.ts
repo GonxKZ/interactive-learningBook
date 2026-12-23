@@ -66,6 +66,20 @@ describe('las hojas de la mesa', () => {
     expect(valorVisible(dato('f', { valor: 'suma', tipo: 'double (*)(double, double)' }))).toBe('suma');
   });
 
+  it('un booleano de un byte se ve como está en la memoria, y se oye con su palabra', () => {
+    const datos = [
+      dato('si', { tipo: 'bool', bytes: 1, desplazamiento: 0, valor: 'true' }),
+      dato('no', { tipo: 'bool', bytes: 1, desplazamiento: 1, valor: 'false' }),
+    ];
+    const historia = new Historia([instante({ pila: [marco('m', 'main', datos)] })], new Map());
+    const html = [...new Disposicion(historia, EN_COLUMNA).escena(0).hojas.values()]
+      .map((hoja) => hojaHtml(historia.memoria(0), hoja))
+      .join('');
+    // En un byte caben tres letras, y `true` tiene cuatro.
+    expect(html).toMatch(/aria-label="si, bool, vale true"><span class="ej-valor">1</);
+    expect(html).toMatch(/aria-label="no, bool, vale false"><span class="ej-valor">0</);
+  });
+
   it('en la pestaña de una región cabe lo que guarda, y quien no la ve lo oye entero', () => {
     const queGuarda =
       'Constantes que guardan direcciones: se rellenan al cargar el programa y no cambian más';

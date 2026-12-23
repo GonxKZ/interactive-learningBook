@@ -1,0 +1,36 @@
+{
+  "id": "orden-de-evaluacion/turno",
+  "huella": "1d2f73c0c97c1ab69cd304ffd9e8ec1b9b37674b881f36495da0fdb1b80c76cb",
+  "huellas": {
+    "manifiesto": "87657b8dec9fc459351e4f9b51e8e17a2a2f6d909bd6760507c0769bce838703",
+    "archivos": [
+      {
+        "nombre": "turno.cpp",
+        "huella": "eb9cfb6b4dd9b71a42042d296591d3bf4539701ba59f9214574ba1d15afe19bb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:51:51.237Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra turno.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: Juegan Blas y Ada\nclang++: Juegan Ada y Blas\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra turno.cpp -o p && echo \"$c: $(./p)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++: Juegan Blas y Ada\nclang++: Juegan Ada y Blas\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "rx-javap-metodo",
+  "titulo": "Un método de Java, en bytecodes",
+  "archivo": "Suma.java",
+  "capas": [
+    {
+      "id": "bytecode",
+      "genera": "bytecode-jvm"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "if (c > 10) c -= 10;",
+      "texto": "Una línea, y cuatro instrucciones. Dos preparan la comparación, otra salta y la última resta."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "iload_0",
+      "texto": "Los parámetros ya están en las variables 0 y 1 cuando empieza el método."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "if_icmple",
+      "texto": "Salta si `c` es menor *o igual*, lo contrario de lo que pone en el `if`. Así la resta queda justo detrás y el salto la evita."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "iinc",
+      "texto": "Suma un −10 a la variable 2 sin sacarla a la pila."
+    }
+  ]
+}

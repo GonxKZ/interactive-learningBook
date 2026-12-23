@@ -1,0 +1,99 @@
+{
+  "id": "recoleccion-generacional/parar",
+  "titulo": "Un hilo que no se para",
+  "archivos": [
+    "Parar.java",
+    "bucle.py"
+  ],
+  "pasos": [
+    {
+      "id": "serial-int",
+      "titulo": "Con Serial, el bucle de int",
+      "orden": "javac Parar.java && java -XX:+UseSerialGC Parar int",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha esperado a que acabara el bucle"
+        }
+      }
+    },
+    {
+      "id": "g1-int",
+      "titulo": "Con G1, el mismo bucle",
+      "orden": "java -XX:+UseG1GC Parar int",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no ha esperado"
+        }
+      }
+    },
+    {
+      "id": "serial-otros",
+      "titulo": "Con Serial, los otros dos bucles",
+      "orden": "for c in long paso; do echo \"$c: $(java -XX:+UseSerialGC Parar $c | tail -n 1)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso: no ha esperado"
+        }
+      }
+    },
+    {
+      "id": "sondeos",
+      "titulo": "Si queda algún sondeo dentro de cada bucle",
+      "orden": "for g in Serial G1; do for c in Int Long Paso; do\n  sondeos=$(java -XX:+Use\"$g\"GC -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Parar::con$c -XX:CompileCommand=print,Parar::con$c Parar $(echo $c | tr A-Z a-z) 2>/dev/null | grep -c '{poll}')\n  echo \"$g con$c: $([ \"$sondeos\" -gt 0 ] && echo sí || echo no)\"\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Serial conInt: no"
+        }
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle de conPaso, con su sondeo",
+      "orden": "java -XX:+UseSerialGC -Xbatch -XX:-TieredCompilation -XX:CompileCommand=quiet -XX:CompileCommand=dontinline,Parar::conPaso -XX:CompileCommand=print,Parar::conPaso Parar paso 2>/dev/null | python3 bucle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "test"
+        }
+      }
+    },
+    {
+      "id": "senal",
+      "titulo": "La señal que lo para",
+      "orden": "strace -f -o senales -e trace=none -e signal=SIGSEGV java -XX:+UseSerialGC Parar paso | tail -n 1\ngrep ACCERR senales | cut -d ' ' -f 2-",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "SEGV_ACCERR"
+        }
+      }
+    },
+    {
+      "id": "espera",
+      "titulo": "Lo que se tarda en llegar al punto seguro, y lo que dura la pausa",
+      "orden": "for g in Serial G1; do\n  java -XX:+Use\"$g\"GC -Xlog:gc,safepoint Parar int | tr '\\n' ' ' | sed -E \"s/.*Pause Full \\(System.gc\\(\\)\\)[^m]* ([0-9.,]+)ms.*Reaching safepoint: ([0-9]+) ns.*At safepoint.*/$g \\2 \\1/\" | awk '{printf \"%s: %.1f ms hasta que paran todos, %.1f ms de pausa\\n\", $1, $2 / 1e6, $3}'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Serial"
+        }
+      }
+    },
+    {
+      "id": "opciones",
+      "titulo": "Si pone sondeos en los bucles que cuentan",
+      "orden": "for g in Serial G1; do echo \"$g: $(java -XX:+Use\"$g\"GC -XX:+PrintFlagsFinal -version 2>/dev/null | grep -w -E 'UseCountedLoopSafepoints|LoopStripMiningIter' | awk '{printf \"%s=%s \", $2, $4}')\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "UseCountedLoopSafepoints=false"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

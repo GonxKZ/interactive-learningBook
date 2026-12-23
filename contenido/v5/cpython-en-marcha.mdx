@@ -88,7 +88,7 @@ Está el de `mitad.py`, que se ha importado, y no el de `guardado.py`, que es el
 
 <Desarrolla tema="objetos-de-codigo" />
 
-En el bytecode de `mitad`, a `x` se la llama por un número, el 0. Ese número señala un sitio en una tabla de variables. Hay otra tabla para las constantes y otra para los nombres globales, y todas ellas y las instrucciones van juntas en un <Define id="objeto-de-codigo">objeto de código</Define>. Se llega a él desde la función, por `__code__`:
+En el bytecode de `mitad`, a `x` se la llama por un número, el 0. Ese número señala un sitio en una tabla de variables. Hay otra tabla para las constantes y otra para los nombres globales y los de los campos, y todas van con las instrucciones en un <Define id="objeto-de-codigo">objeto de código</Define>. Se llega a él desde la función, por `__code__`:
 
 <Codigo ejemplo="cpython-en-marcha/codigo" archivo="objeto.py" />
 

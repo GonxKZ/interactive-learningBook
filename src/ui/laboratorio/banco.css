@@ -430,9 +430,22 @@
         0 2px 3px -1px var(--sombra-leve);
     }
 
-    /* La tira va con la segunda, que es la que tiene encima. */
+    /*
+     * La tira va con la segunda, que es la que tiene encima. En bloque: en una rejilla, si la tira no cabe, Chrome no
+     * vuelve atrás a cortar entre las dos historias, y la parte a ella.
+     */
+    .banco__hoja:has(> .banco__historias[data-dos]),
+    .banco__historias[data-dos] {
+      display: block;
+    }
+
+    .banco__historias[data-dos] > .banco__historia + .banco__historia {
+      margin-block-start: var(--e4);
+    }
+
     .banco__historias[data-dos] + .tira {
       break-before: avoid;
+      margin-block-start: var(--e4);
     }
   }
 

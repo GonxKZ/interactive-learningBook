@@ -64,6 +64,24 @@ test('en la escena libre, un toque le da la vuelta al signo de un dato', async (
   await expect(pieza(banco, 'var-a')).toContainText('−0,7');
 });
 
+test('un toque abre el exponente bit a bit, otro en uno de sus bits lo cambia y otro lo cierra', async ({
+  page,
+}) => {
+  const banco = await abrirLamina(page, sitio?.url ?? '', 'libre');
+  const [exponente, bits] = [
+    pieza(banco, 'var-a/exponente'),
+    banco.locator('[data-pieza^="var-a/exponente/bit-"]'),
+  ];
+  await expect(bits).toHaveCount(0);
+  await exponente.click();
+  await expect(bits).toHaveCount(8);
+  const antes = await exponente.innerText();
+  await bits.last().click();
+  await expect(exponente).not.toHaveText(antes);
+  await exponente.click();
+  await expect(bits).toHaveCount(0);
+});
+
 for (const medida of PAGINAS) {
   test(`a ${medida.ventana} píxeles cabe en su página, no cambia de alto y no se sale a lo ancho`, async ({
     page,

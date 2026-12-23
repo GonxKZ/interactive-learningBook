@@ -14,7 +14,7 @@
     box-sizing: border-box;
     block-size: 100%;
     grid-template:
-      'formato' max-content 'programa' max-content 'variables' minmax(5.25rem, 1fr)
+      'formato' max-content 'programa' max-content 'variables' minmax(4.6875rem, 1fr)
       'camino' max-content 'regla' max-content 'avisos' max-content / minmax(0, 1fr);
     gap: 0.3125rem;
     /* A media página o en una entera cabe todo. */
@@ -51,7 +51,7 @@
   }
 
   /* En un portátil bajo, con dos historias a la par, tampoco. */
-  @container sitio (inline-size < 27rem) and (block-size < 28.5rem) {
+  @container sitio (inline-size < 27rem) and (block-size < 28rem) {
     .flotante[data-por-dentro] {
       block-size: calc(100% + 2 * var(--contorno));
       margin: calc(-1 * var(--contorno));

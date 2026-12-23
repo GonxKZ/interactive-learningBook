@@ -1,7 +1,6 @@
 /** Lo que cuenta la mesa `canal`: cómo se dice cada acción y cada cosa que ocurre en el cauce. */
 import type { Narracion } from '../../nucleo/motor.ts';
-import type { CausaDeParada, Parada } from '../comun/riscv/maquina.ts';
-import { contar, hexadecimal } from '../comun/textos.ts';
+import { contar, contarParada, hexadecimal } from '../comun/textos.ts';
 import type { AccionDeCanal, CausaDeBurbuja, EstadoDeCanal, Etapa, Origen, SucesoDeCanal } from './tipos.ts';
 
 export const SIGLA: Readonly<Record<Etapa, string>> = { if: 'IF', id: 'ID', ex: 'EX', mem: 'MEM', wb: 'WB' };
@@ -20,21 +19,6 @@ export const SITIO_DEL_ATAJO: Readonly<Record<Exclude<Origen, 'banco'>, string>>
   'mem-wb': 'del registro MEM/WB',
   wb: 'de lo que WB estaba escribiendo en ese momento',
 };
-
-const FALLO: Readonly<Record<Exclude<CausaDeParada, 'fin'>, string>> = {
-  'salto-desalineado': 'salta a una dirección que no es múltiplo de 4',
-  'fuera-del-codigo': 'manda buscar donde no hay código',
-  'carga-desalineada': 'lee en una dirección que no es múltiplo de su tamaño',
-  'carga-fuera-de-memoria': 'lee fuera de la memoria de datos',
-  'almacenamiento-desalineado': 'escribe en una dirección que no es múltiplo de su tamaño',
-  'almacenamiento-fuera-de-memoria': 'escribe fuera de la memoria de datos',
-};
-
-export function contarParada({ causa, pc, direccion }: Parada): string {
-  if (causa === 'fin') return 'El programa ha terminado';
-  if (causa === 'fuera-del-codigo') return `El programa ${FALLO[causa]}, en ${hexadecimal(direccion)}`;
-  return `La instrucción de ${hexadecimal(pc)} ${FALLO[causa]}, ${hexadecimal(direccion)}, y el programa se detiene`;
-}
 
 export function describir(accion: AccionDeCanal, { ciclo }: EstadoDeCanal): string {
   switch (accion.tipo) {

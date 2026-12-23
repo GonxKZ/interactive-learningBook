@@ -1,0 +1,37 @@
+{
+  "id": "contenedores/cuanta-maquina-ve",
+  "titulo": "La máquina que ve y la parte que puede gastar",
+  "archivos": [
+    "grupo.sh",
+    "cuanta.c",
+    "lleva.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar con un máximo de 256 MiB",
+      "orden": "gcc -std=c23 -Wall -O2 cuanta.c -o cuanta && GRUPO=$(sh grupo.sh) ./cuanta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "256 MiB"
+        }
+      },
+      "limites": {
+        "memoriaMiB": 256
+      }
+    },
+    {
+      "id": "lleva",
+      "titulo": "Cuánto lleva en marcha",
+      "orden": "sh lleva.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "segundos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

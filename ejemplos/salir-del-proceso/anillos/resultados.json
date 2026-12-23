@@ -1,0 +1,101 @@
+{
+  "id": "salir-del-proceso/anillos",
+  "huella": "15a1d1b4c7140ca61999644841075bfc974f30acf192562a87c9f40f8c15fe34",
+  "huellas": {
+    "manifiesto": "fb26678e94455133851699dc13dddd18c2d4a1f6ae08bfa43e4d345c5e97fa24",
+    "archivos": [
+      {
+        "nombre": "anillo.h",
+        "huella": "fef513d7a3f7fdaa43b38b1aeb1f680bc8960bc4e03c2ce1a9a04d27a9379d66"
+      },
+      {
+        "nombre": "una.c",
+        "huella": "1be472e9a870967f4966cd46dd433b0f38864440a6a4c01ffe13f0cc3699c3a3"
+      },
+      {
+        "nombre": "mapa.c",
+        "huella": "7f91fd739d4d481d756cd5d934a5c9e1311e3bb839e1be661a764097a92449f5"
+      },
+      {
+        "nombre": "bytes.c",
+        "huella": "95fb1e93438f20137d500e81dc5a5f82ea92c3cb7356f99eb3e2b4bab6007af2"
+      },
+      {
+        "nombre": "pendiente.c",
+        "huella": "7c7a2d0b232ea665ca792a906cf61f0f66e7cdabac8d8e53d5711cacbaf1b339"
+      },
+      {
+        "nombre": "desbordar.c",
+        "huella": "1636ac9b69ba241201c35bfc58dfadb1f3a7c530cd72fcb9b5883b6f306e52b0"
+      },
+      {
+        "nombre": "registrar.c",
+        "huella": "522fd63944db3462a3cabfa46f148af6563850bafe96c66901b47f35e9548e19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:28.347Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "una",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function una.c -o una && ./una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar       envío 0-0   terminación 0-0\ntras escribirla  envío 0-1   terminación 0-0\nhola\ntras entrar      envío 1-1   terminación 0-1\ntras recoger     envío 1-1   terminación 1-1\nres = 5, user_data = 2019\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function mapa.c -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "envío:       cabeza en 0, cola en 4\nterminación: cabeza en 8, cola en 12\n16 respuestas desde 64, índices desde 320, 8 entradas aparte\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function bytes.c -o bytes && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "17 00 00 00  01 00 00 00  00 10 00 00  00 00 00 00\n55 44 33 22  11 7f 00 00  05 00 00 00  00 00 00 00\ne3 07 00 00  00 00 00 00  00 00 00 00  00 00 00 00\n00 00 00 00  00 00 00 00  00 00 00 00  00 00 00 00\n",
+      "errores": ""
+    },
+    {
+      "id": "campos",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function -g una.c -o una && pahole -C io_uring_cqe una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct io_uring_cqe {\n\t__u64                      user_data;            /*     0     8 */\n\t__s32                      res;                  /*     8     4 */\n\t__u32                      flags;                /*    12     4 */\n\t__u64                      big_cqe[];            /*    16     0 */\n\n\t/* size: 16, cachelines: 1, members: 4 */\n\t/* last cacheline: 16 bytes */\n};\n\n",
+      "errores": ""
+    },
+    {
+      "id": "pendiente",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function pendiente.c -o pendiente && ./pendiente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al volver ya está la 2: 2 bytes\ndespués llega la 1: 2 bytes\ndel archivo, /*; del tubo, ya\n",
+      "errores": ""
+    },
+    {
+      "id": "desbordar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function desbordar.c -o desbordar && ./desbordar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pedidas 12, en el anillo de terminación 8\naviso de desbordamiento: sí\nrecojo 8, entro otra vez y ya son 12\n",
+      "errores": ""
+    },
+    {
+      "id": "registrar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function registrar.c -o registrar && ./registrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "petición 1: -9 Bad file descriptor\npetición 2: 3 sol\n",
+      "errores": ""
+    }
+  ]
+}

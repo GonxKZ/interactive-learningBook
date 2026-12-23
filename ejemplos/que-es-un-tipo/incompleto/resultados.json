@@ -1,0 +1,82 @@
+{
+  "id": "que-es-un-tipo/incompleto",
+  "huella": "ea0d620185a231ab8afa5cbc3f8dd607719535cc29a2f1991999ca1261e0bf5d",
+  "huellas": {
+    "manifiesto": "590b3cc46694cf81cf663acceebead78b917bea75dc9d1eac4ff94f8c7b1f592",
+    "archivos": [
+      {
+        "nombre": "puede.cpp",
+        "huella": "03cacef3b83823e54868797dc2ba78ea0a2f5069b3b2b125f2973142e24da72d"
+      },
+      {
+        "nombre": "no-puede.cpp",
+        "huella": "f4442c74b5fb57988cb8ddae8b2111c964c61154c2452c3c42d4ee008edf9bf8"
+      },
+      {
+        "nombre": "nodo.cpp",
+        "huella": "90722485427adda6900a2bab8f3a10f6f840ee5cdf0ef44e933f60c9d80cf591"
+      },
+      {
+        "nombre": "borra.cpp",
+        "huella": "a888314b5621069238d9deadea0bcf94dbcdac6523e2e175261a4eaf6f7e1f04"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:04.706Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "puede",
+      "orden": "g++ -std=c++23 -Wall -Wextra puede.cpp -o puede && ./puede",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "no-puede",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-puede.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-puede.cpp: In function ‘int main()’:\nno-puede.cpp:6:11: error: aggregate ‘Motor motor’ has incomplete type and cannot be defined\n    6 |     Motor motor;\n      |           ^~~~~\nno-puede.cpp:7:18: error: invalid application of ‘sizeof’ to incomplete type ‘Motor’\n    7 |     int cuanto = sizeof(Motor);\n      |                  ^~~~~~~~~~~~~\nno-puede.cpp:8:13: error: invalid use of incomplete type ‘struct Motor’\n    8 |     guardado->potencia = 3;\n      |             ^~\nno-puede.cpp:1:8: note: forward declaration of ‘struct Motor’\n    1 | struct Motor;\n      |        ^~~~~\nno-puede.cpp:9:5: error: cannot increment a pointer to incomplete type ‘Motor’\n    9 |     guardado++;\n      |     ^~~~~~~~\nno-puede.cpp:7:9: warning: unused variable ‘cuanto’ [-Wunused-variable]\n    7 |     int cuanto = sizeof(Motor);\n      |         ^~~~~~\n"
+    },
+    {
+      "id": "no-puede-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra no-puede.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no-puede.cpp:6:11: error: variable has incomplete type 'Motor'\n    6 |     Motor motor;\n      |           ^\nno-puede.cpp:1:8: note: forward declaration of 'Motor'\n    1 | struct Motor;\n      |        ^\nno-puede.cpp:7:18: error: invalid application of 'sizeof' to an incomplete type 'Motor'\n    7 |     int cuanto = sizeof(Motor);\n      |                  ^     ~~~~~~~\nno-puede.cpp:1:8: note: forward declaration of 'Motor'\n    1 | struct Motor;\n      |        ^\nno-puede.cpp:8:13: error: member access into incomplete type 'Motor'\n    8 |     guardado->potencia = 3;\n      |             ^\nno-puede.cpp:1:8: note: forward declaration of 'Motor'\n    1 | struct Motor;\n      |        ^\nno-puede.cpp:9:13: error: arithmetic on a pointer to an incomplete type 'Motor'\n    9 |     guardado++;\n      |     ~~~~~~~~^\nno-puede.cpp:1:8: note: forward declaration of 'Motor'\n    1 | struct Motor;\n      |        ^\n4 errors generated.\n"
+    },
+    {
+      "id": "nodo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c nodo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nodo.cpp:3:10: error: field ‘siguiente’ has incomplete type ‘Nodo’\n    3 |     Nodo siguiente;\n      |          ^~~~~~~~~\nnodo.cpp:1:8: note: definition of ‘struct Nodo’ is not complete until the closing brace\n    1 | struct Nodo {\n      |        ^~~~\n"
+    },
+    {
+      "id": "borrar",
+      "orden": "g++ -std=c++23 -Wall -Wextra borra.cpp -o borra && ./borra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fin\n",
+      "errores": "borra.cpp: In function ‘void tirar(Motor*)’:\nborra.cpp:4:28: warning: possible problem detected in invocation of ‘operator delete’ [-Wdelete-incomplete]\n    4 | void tirar(Motor* motor) { delete motor; }\n      |                            ^~~~~~~~~~~~\nborra.cpp:4:19: warning: ‘motor’ has incomplete type\n    4 | void tirar(Motor* motor) { delete motor; }\n      |            ~~~~~~~^~~~~\nborra.cpp:3:8: note: forward declaration of ‘struct Motor’\n    3 | struct Motor;\n      |        ^~~~~\nborra.cpp:4:28: note: neither the destructor nor the class-specific ‘operator delete’ will be called, even if they are declared when the class is defined\n    4 | void tirar(Motor* motor) { delete motor; }\n      |                            ^~~~~~~~~~~~\n"
+    },
+    {
+      "id": "borrar-26",
+      "orden": "g++ -std=c++26 borra.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "borra.cpp: In function ‘void tirar(Motor*)’:\nborra.cpp:4:28: error: operator ‘delete’ used on incomplete type [-Wdelete-incomplete]\n    4 | void tirar(Motor* motor) { delete motor; }\n      |                            ^~~~~~~~~~~~\nborra.cpp:3:8: note: forward declaration of ‘struct Motor’\n    3 | struct Motor;\n      |        ^~~~~\n"
+    }
+  ]
+}

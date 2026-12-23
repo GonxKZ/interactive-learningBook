@@ -1,0 +1,37 @@
+{
+  "id": "logica-flujos-y-actores/cien-mil-buzones",
+  "huella": "f9f31cb6c1d8cab05f164e2c7defaeddbe57484c5588b3cd92884dc25e3148ea",
+  "huellas": {
+    "manifiesto": "59b8419a624ea1d0031b87d1fa789446722840351d334d7c6129ef57ac652001",
+    "archivos": [
+      {
+        "nombre": "Buzones.java",
+        "huella": "ec0cd5f6bd147e0dc7abc614a396dd80a85524b70133d055fe42e999a9bcadfc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:06.683Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.72
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Buzones.java && java -Xmx1500m Buzones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100000 actores, suma 5500000\ncada uno, esperando con el buzón vacío: unos 1573 bytes\n",
+      "errores": ""
+    }
+  ]
+}

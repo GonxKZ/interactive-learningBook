@@ -30,6 +30,7 @@ const ecuacion: Ecuacion = {
     seLee: 'ene',
     unidad: null,
     queEs: 'El entero sin signo de 32 bits que lee la máquina.',
+    escala: 'logaritmica',
   },
   calcular: ({ b0 = 0, b1 = 0, b2 = 0, b3 = 0 }) => ((b3 * 256 + b2) * 256 + b1) * 256 + b0,
   ejemplo: {

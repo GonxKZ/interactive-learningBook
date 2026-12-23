@@ -1,0 +1,29 @@
+{
+  "id": "arboles-lsm/buscar-palabras",
+  "huella": "f16091ef639d83ca0351403a7963b6884b049db1785a4341068cc8265660f908",
+  "huellas": {
+    "manifiesto": "aba2486611f84acd809f995c81dfd3e225c61f8a220ede8fd7b9d90b7724c61a",
+    "archivos": [
+      {
+        "nombre": "indice.py",
+        "huella": "aecfd484f67bc543556545650962703df7f0c78f984a57f7862518a896676534"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:58:25.115Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 indice.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "disco    [1, 3]\nen       [1, 2]\nmemoria  [2, 4]\norden    [1, 2]\ndisco y orden: {1}\nun documento más toca 9 listas\n",
+      "errores": ""
+    }
+  ]
+}

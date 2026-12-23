@@ -28,7 +28,7 @@ const ecuacion: Ecuacion = {
       seLee: 'de',
       queEs:
         'Cuántos bytes hay desde el principio de la zona, `0x20000000` o `0x40000000`, hasta el byte en el que está el bit.',
-      unidad: 'bytes',
+      unidad: ['byte', 'bytes'],
       minimo: 0,
       maximo: 0xfffff,
       paso: 1,

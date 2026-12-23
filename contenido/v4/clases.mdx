@@ -1,0 +1,684 @@
+Para una comida hacen falta tres cuartos de kilo de harina, a repartir entre los que confirmen cada día. La cantidad es una fracción, así que el programa empieza por declarar una:
+
+<Codigo ejemplo="clases/reparto" archivo="suelta.hpp" />
+
+Las tres funciones están en otro archivo. `gramos` calcula cuánto es esa fracción de un kilo, `repartir` la divide entre varios multiplicando el número de abajo, y `confirmados` dice cuántos vienen.
+
+<Codigo ejemplo="clases/reparto" archivo="suelta.cpp" />
+
+<Codigo ejemplo="clases/reparto" archivo="principal.cpp" />
+
+<Predice id="el-segundo-dia" pregunta="El segundo día no ha confirmado nadie, y `repartir` recibe un 0. ¿Qué hace el programa?">
+  <Opcion>Escribe que a cada uno le tocan 0 g</Opcion>
+  <Opcion>Muere dentro de `repartir`</Opcion>
+  <Opcion correcta>Muere dentro de `gramos`</Opcion>
+  <Respuesta>
+
+Multiplicar por 0 no tiene nada de malo. `repartir` acaba sin problemas y deja una ración con un 0 abajo. El programa sigue como si nada hasta que `gramos` divide entre él.
+
+<Salida ejemplo="clases/reparto" paso="suelta" />
+
+  </Respuesta>
+</Predice>
+
+(`stdbuf -oL` hace que cada línea salga en cuanto se escribe. Sin él, las que estaban esperando en el búfer se habrían perdido con el programa.)
+
+Dividir un entero entre 0 es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.5, párr. 4" />. En esta máquina la instrucción de dividir no puede dar un resultado, el procesador avisa al sistema operativo y Linux mata el programa. Si se le pregunta al depurador dónde ha sido, contesta esto:
+
+<Salida ejemplo="clases/reparto" paso="donde-muere" />
+
+La línea 4 de `suelta.cpp` es la de la división, y está bien escrita. La que escribió el 0 es otra, de una función que ya había terminado y que en esa lista no sale.
+
+## Las líneas que han podido escribir ese cero
+
+<Desarrolla tema="invariante-de-clase" />
+
+Para dar con ella hay que mirar todas las que nombran `den`:
+
+<Salida ejemplo="clases/reparto" paso="sospechosas" />
+
+Son dos sospechosas porque el programa es muy corto. A `den` puede llegar cualquier archivo que incluya la cabecera, así que en uno grande la lista crece con cada persona que lo toca, y mañana puede haber en ella una línea que hoy no existe.
+
+De una fracción se espera algo que la `struct` no dice en ninguna parte, que abajo nunca haya un 0. Esa condición es su <Define id="invariante-de-clase">invariante</Define>, una afirmación sobre los miembros de un objeto que es cierta en cuanto el objeto está construido y que vuelve a serlo cada vez que termina una función de la clase <F id="07-guide-2026-isocpp-core-guidelines" en="C.2 e I.5" />. Se parece al <T id="invariante">invariante</T> de un bucle, que se comprueba al empezar y al acabar cada vuelta. Aquí se comprueba antes y después de cada llamada.
+
+En medio de una función puede dejar de cumplirse un momento. Para pasar de 2/4 a 1/2 hay que cambiar un número y luego el otro, y entre las dos líneas la fracción vale 1/4. No importa, mientras nadie la use en ese instante.
+
+En C se puede poner la condición en un comentario y confiar en que todos lo lean. C++ permite además que casi nadie pueda romperla. Juntar los datos con las funciones que los tocan, en un tipo que no enseña los datos, se llama <Define id="encapsulacion">encapsulación</Define>. Esta es la misma fracción, encapsulada:
+
+<Codigo ejemplo="clases/reparto" archivo="fraccion.hpp" />
+
+<Codigo ejemplo="clases/reparto" archivo="con-clase.cpp" />
+
+`throw` es la manera que tiene una función de C++ de decir que no puede hacer lo que le piden. La deja a medias, no sigue por la línea siguiente y lanza una <T id="excepcion" adelanto="un aviso de error que interrumpe el programa y sube por las llamadas hasta que alguien lo atiende">excepción</T>, que va subiendo por las funciones que esperaban a que esta acabara. Si ninguna ha dicho que la atiende, el programa termina. `std::invalid_argument` es un tipo de la biblioteca para estos casos, y lleva dentro el texto que se le da. De cuándo conviene lanzar y cuándo avisar de otra forma se ocupa <C id="errores-y-excepciones">Cuando algo sale mal</C>.
+
+El segundo día vuelve a no venir nadie:
+
+<Salida ejemplo="clases/reparto" paso="con-clase" />
+
+El programa muere también, porque nadie ha escrito qué hacer un día sin invitados. Lo que ha cambiado es dónde muere:
+
+<Salida ejemplo="clases/reparto" paso="donde-lanza" />
+
+La línea 11 de `con-clase.cpp` es la que pide repartir entre 0. El 0 no ha llegado a guardarse, y la lista de sospechosas ha quedado así:
+
+<Salida ejemplo="clases/reparto" paso="sospechosas-ahora" />
+
+Todas están en el mismo archivo y solo dos escriben en `den_`, la 6 y la 14. Las dos comprueban antes o después de escribir. Por muchos archivos que se añadan al programa, la lista no crece, y para convencerse de que la fracción está bien basta con leer veinte líneas. (A la 14 todavía se la puede engañar. Es el segundo de los ejercicios.)
+
+Aquí está lo que se gana con una clase. Los datos y las funciones que los tocan van juntos para que haya un sitio, y uno solo, en el que buscar.
+
+## Quién puede nombrar un miembro
+
+<Desarrolla tema="encapsulacion" />
+
+Lo que cierra el paso es `private:`. Este `main` intenta escribir en el denominador por su cuenta:
+
+<Codigo ejemplo="clases/sin-permiso" archivo="desde-fuera.cpp" />
+
+<Salida ejemplo="clases/sin-permiso" paso="gcc" />
+
+GCC dice hasta qué función hay que usar en su lugar, para leerlo. El programa no llega a existir.
+
+Estas reglas son el <Define id="control-de-acceso">control de acceso</Define> de la clase, y hay tres palabras para fijarlas <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.1, párr. 1" />:
+
+- `public:` deja nombrar el miembro desde cualquier parte.
+- `private:` lo reserva a las funciones de la clase y a las que ella nombre expresamente, que veremos más abajo.
+- `protected:` añade a esas las de sus <T id="clase-derivada" adelanto="una clase que se hace a partir de otra y se queda con sus miembros">clases derivadas</T>. Hace falta cuando hay herencia, y de eso trata <C id="herencia-y-despacho">Herencia y funciones virtuales</C>.
+
+El permiso es de la clase entera. Una función de `Fraccion` puede leer el `den_` de cualquier fracción que tenga a mano, no solo el del objeto con el que la han llamado. Sin eso no se podrían comparar dos.
+
+El verbo de la norma es *nombrar*. Se comprueba quién escribe el nombre `den_` en el código, y para eso basta con el compilador. Mira ahora un programa que cambia ese miembro sin nombrarlo. `std::bit_cast<Fraccion>(enteros)` da una fracción hecha con los mismos bytes que el array:
+
+<Codigo ejemplo="clases/copiar-bytes" archivo="copiar.cpp" />
+
+<Predice
+  id="un-cero-de-contrabando"
+  pregunta="El constructor de `Fraccion` lanza una excepción si abajo hay un 0. ¿Qué pasa aquí?"
+  ejemplo="clases/copiar-bytes"
+  paso="ejecutar"
+>
+  <Opcion salida="error">No compila</Opcion>
+  <Opcion salida="terminate">Compila y muere con la excepción del constructor</Opcion>
+  <Opcion salida="3/0">Escribe `3/0`</Opcion>
+  <Respuesta>
+
+Escribe `3/0`. No se ha llamado a ningún constructor ni se ha escrito `den_` en ninguna parte de `main`, así que no hay nada que comprobar. Los bytes del objeto son dos enteros, como los del array.
+
+<Salida ejemplo="clases/copiar-bytes" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La norma lo permite porque una `Fraccion` se puede copiar byte a byte y mide lo mismo que el array <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3" />. Lo mismo pasaría al cargarla de un archivo con `fread`, y ahí el 0 lo puede haber puesto un disco estropeado o alguien con mala idea.
+
+Con `private`, el compilador te dice qué líneas pueden equivocarse. A quien quiera saltárselo no lo detiene, y en el ejecutable no queda ni rastro de él. Lo que entre en el programa como bytes hay que comprobarlo al entrar, y la manera de hacerlo es darle los dos números al constructor.
+
+## Que ningún objeto nazca roto
+
+<Desarrolla tema="constructores" />
+
+Una invariante que solo se cumple a partir de la tercera línea no sirve. Tiene que ser cierta desde que el objeto existe, y de eso se encarga el <Define id="constructor">constructor</Define>, la función que se ejecuta al crear cada objeto, antes de que nadie pueda usarlo.
+
+Bjarne Stroustrup lo puso ya en C with Classes, el lenguaje del que salió C++. En su artículo del 3 de abril de 1980 hay de ejemplo una pila de caracteres con una función `void new();`, que era como se llamaban entonces los constructores <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.4, págs. 6 y 7" />. Cuando contó la historia trece años después explicó para qué los quería. El programador establecía unas garantías, que a veces se llaman invariantes, y las demás funciones podían contar con ellas <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.4.8, pág. 14" />.
+
+Una clase puede tener varios. Esta fracción se puede pedir con dos números, con uno o con ninguno:
+
+<Codigo ejemplo="clases/nacer" archivo="nacer.cpp" region="clase" />
+
+El primero es el que ya conocías. El segundo hace una fracción a partir de un entero. Detrás de los dos puntos va el nombre de la propia clase, y con eso le encarga el trabajo al primero. Es un *constructor delegado* <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 6" />, y gracias a él la comprobación del 0 está escrita una sola vez. El `explicit` impide que un entero suelto se convierta en fracción sin que nadie lo pida, como se vio en <C id="conversiones">Conversiones y moldes</C>.
+
+El tercero, el que no recibe nada, es el *constructor por defecto*. Con `= default` lo escribe el compilador, y lo que hace es poner en cada miembro el valor que lleva en su declaración, `num_ = 0` y `den_ = 1`. Sin esos dos valores, `Fraccion c;` dejaría los números sin inicializar y la invariante estaría rota desde el principio.
+
+`main` pide una de cada, y una que no se puede hacer:
+
+<Codigo ejemplo="clases/nacer" archivo="nacer.cpp" region="uso" />
+
+`try` marca un trozo de programa del que pueden salir excepciones, y `catch` dice de qué tipo las atiende y qué hacer con ellas. `e.what()` da el texto que se guardó al lanzarla.
+
+<Predice id="existe-d" pregunta="¿Qué se escribe después de «con un 0 abajo» y de `1/0`?" ejemplo="clases/nacer" paso="ejecutar">
+  <Opcion salida="d existe">`d existe`</Opcion>
+  <Opcion salida="no hay d: denominador 0">`no hay d: denominador 0`</Opcion>
+  <Opcion salida={'d existe\n  no hay d'}>Las dos cosas</Opcion>
+  <Respuesta>
+
+Solo la segunda. El constructor lanza y no termina, así que la fracción no llega a existir. El programa salta al `catch`, donde `d` ni siquiera se puede nombrar.
+
+<Salida ejemplo="clases/nacer" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Fíjate también en el orden de `b`. Primero escribe el constructor encargado, y solo cuando ha acabado se ejecuta el cuerpo del que delega. En ese momento el objeto ya está hecho. Si lanzara ese segundo cuerpo, la fracción se destruiría como cualquier otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 4" />.
+
+{/* sin enlazar: código de error */}
+
+Un constructor no puede devolver un código de error, porque no devuelve nada. Podría dejar una marca de «no válida», y entonces todas las funciones tendrían que mirarla y quien se olvidara trabajaría con una fracción que no lo es. Lanzando, el objeto roto no aparece en ninguna variable <F id="07-guide-2026-isocpp-core-guidelines" en="C.42" />.
+
+### Los miembros se inicializan antes de la primera llave
+
+Lo que va entre los dos puntos y el cuerpo es la *lista de inicialización de miembros*. Cuando se abre la primera llave, todos los miembros están ya construidos. Escribir `den_ = den;` dentro del cuerpo no los inicializa, les da un valor nuevo a unos que ya existían. Con un `int` da lo mismo. Un miembro `const` o una referencia no admiten un segundo valor, así que tienen que recibir el suyo en la lista o en su propia declaración.
+
+<Diseccion id="dis-lista-de-inicializacion" />
+
+La lista guarda una trampa. En esta ventana, las dos medidas avisan al nacer, y el constructor las escribe con el alto delante:
+
+<Codigo ejemplo="clases/orden-de-los-miembros" archivo="orden.cpp" />
+
+<Predice id="alto-o-ancho" pregunta="¿Qué se escribe al crear la ventana?" ejemplo="clases/orden-de-los-miembros" paso="orden">
+  <Opcion salida={'nace alto\nnace ancho'}>`nace alto` y después `nace ancho`</Opcion>
+  <Opcion salida={'nace ancho\nnace alto'}>`nace ancho` y después `nace alto`</Opcion>
+  <Opcion>Depende del compilador</Opcion>
+  <Respuesta>
+
+Nace antes el ancho, que en la clase está declarado antes. El orden en que se escriba la lista no cuenta.
+
+<Salida ejemplo="clases/orden-de-los-miembros" paso="orden" />
+
+  </Respuesta>
+</Predice>
+
+Los miembros se inicializan en el orden en que están declarados en la clase, se ponga como se ponga la lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 13" />. Una nota de la norma dice por qué, y es para que se puedan destruir al revés de como nacieron. Se entiende pensando en una clase con dos constructores y las listas en órdenes distintos. El destructor es uno solo y no sabe cuál de los dos se usó, así que el orden tiene que estar fijado de antemano.
+
+Cuando un miembro se calcula con otro, no saberlo sale caro. Este tramo guarda dónde empieza y dónde acaba:
+
+<Codigo ejemplo="clases/orden-de-los-miembros" archivo="tramo.cpp" />
+
+Leída de izquierda a derecha, la lista está bien. Pero `fin_` está declarado primero, así que se calcula con un `inicio_` que todavía no tiene valor. Eso es comportamiento indefinido, y cada compilador sale por donde puede. GCC sin optimizar da un número distinto cada vez:
+
+<Salida ejemplo="clases/orden-de-los-miembros" paso="gcc-sin-optimizar" />
+
+Con `-O2`, GCC escribe 5, como si `inicio_` valiera 0. Clang sin optimizar, también. Y Clang optimizando escribe esto:
+
+<Salida ejemplo="clases/orden-de-los-miembros" paso="clang-optimizando" />
+
+Es la respuesta correcta, y por eso es la peor de las cuatro. En su ensamblador hay un 105 escrito tal cual. Al hacer la cuenta mientras compilaba, usó el valor que `inicio_` iba a tener después. Quien pruebe el programa solo así lo dará por bueno. Si los dos números llegan de fuera, ese mismo Clang no puede hacer la cuenta por adelantado y también falla:
+
+<Salida ejemplo="clases/orden-de-los-miembros" paso="clang-de-fuera" />
+
+Los dos compiladores avisan, si se les pide:
+
+<Salida ejemplo="clases/orden-de-los-miembros" paso="avisos-gcc" />
+
+Las Core Guidelines piden escribir la lista en el orden de la clase, para que al leerla se vea lo que ocurre <F id="07-guide-2026-isocpp-core-guidelines" en="C.47" />.
+
+## La última función que se ejecuta sobre un objeto
+
+<Desarrolla tema="destructores" />
+
+El <Define id="destructor">destructor</Define> es el contrario del constructor. Se llama como la clase, con una `~` delante, no recibe nada y se ejecuta cuando el objeto se acaba. Una `Fraccion` no lo necesita, porque al desaparecer dos enteros no queda nada por recoger. Lo necesita quien ha cogido algo que hay que soltar, como memoria o un archivo abierto. De esas clases se ocupa <C id="raii">Liberar al salir del ámbito</C>. Aquí nos interesa cuándo se llama.
+
+Depende de la <T id="duracion-de-almacenamiento">duración de almacenamiento</T> del objeto. En este programa hay uno de cada:
+
+<Codigo ejemplo="clases/cuatro-muertes" archivo="muertes.cpp" />
+
+`global` está fuera de toda función, `fijo` lleva `static`, `local`, `primero` y `segundo` son variables corrientes, y el que señala `pedido` está hecho con `new`.
+
+<Predice
+  id="despues-de-main"
+  pregunta="¿Qué se escribe después de `última línea de main`?"
+  ejemplo="clases/cuatro-muertes"
+  paso="ejecutar"
+>
+  <Opcion>Nada</Opcion>
+  <Opcion salida={'main\nmuere primero\nmuere segundo\nmuere global\nmuere fijo'}>Mueren `primero`, `segundo`, `global` y `fijo`, en ese orden</Opcion>
+  <Opcion salida={'main\nmuere segundo\nmuere primero\nmuere fijo\nmuere global'}>Mueren `segundo`, `primero`, `fijo` y `global`, en ese orden</Opcion>
+  <Respuesta>
+
+Cada grupo muere al revés de como nació. Los dos de `main` se destruyen al salir de su bloque. Los otros dos esperan a que acabe el programa, y `fijo`, que nació la primera vez que alguien llamó a `visitar`, muere antes que `global`.
+
+<Salida ejemplo="clases/cuatro-muertes" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Sigue ahora la salida desde arriba:
+
+- `global` nace antes de que empiece `main`.
+- `fijo` nace en la primera llamada a `visitar`. En la segunda ya existe y no se construye otra vez.
+- `local` nace y muere en cada llamada.
+- El que se pidió con `new` muere en el `delete`, ni antes ni después. Sin esa línea no moriría, y nadie avisaría.
+
+La norma fija las tres cosas, cuándo se llama a un destructor <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.7, párr. 14" />, que las variables de un bloque se destruyen al revés de como se construyeron <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.8, párr. 2" /> y que los objetos estáticos hacen lo mismo entre ellos <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.4, párr. 3" />. Tiene sentido que sea al revés. Lo que nace después puede apoyarse en lo que ya estaba, y si muriera antes lo de abajo, lo de arriba se quedaría sin suelo.
+
+## El argumento que no se escribe
+
+<Desarrolla tema="this" />
+
+Al preguntarle a `gdb` quién lanzaba la excepción, ha escrito algo que no estaba en el programa:
+
+<Salida ejemplo="clases/reparto" paso="donde-lanza" />
+
+`repartir` está declarada con un parámetro, `entre`, y el depurador enseña dos. (Donde pone ‹A› había una dirección. Cambia en cada ejecución, y al guardar la salida se sustituye por una letra.)
+
+Dentro de una función miembro, <Define id="puntero-this">`this`</Define> es un puntero al objeto con el que se la ha llamado <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.2, párr. 1" />. Cuando `repartir` dice `den_`, el compilador entiende `this->den_`, y así la misma función sirve para todas las fracciones del programa. Quien escribe `racion.repartir(3)` está pasando dos argumentos, la dirección de `racion` y el 3.
+
+Su tipo depende de la función. En `repartir` es `Fraccion*`. En `de`, que lleva un `const` detrás de los paréntesis, es `const Fraccion*`, y por un puntero así se puede leer y no escribir. Ese `const` va en un sitio tan raro porque habla de un parámetro que no está en la lista. Tócalo aquí:
+
+<Diseccion id="dis-funcion-miembro-const" />
+
+A veces hay que nombrar el objeto entero. Como `this` es un puntero, el objeto es `*this`. Una función que termina con `return *this;` y devuelve `Fraccion&` da la misma fracción a quien la llamó, y permite escribir seguidas dos operaciones, `f.repartir(3).repartir(2)`. Con ese truco funciona `std::cout << a << b`.
+
+<Nota titulo="El parámetro, por fin a la vista">
+
+C++23 deja escribirlo. `int de(this const Fraccion& esta, int total)` declara la misma función con su primer parámetro en la lista, marcado con `this` y con el nombre que se quiera <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 6" />. Se llama igual que antes, `f.de(1000)`. Dentro ya no hay `this` y hay que poner `esta.num_`:
+
+<Codigo ejemplo="clases/objeto-explicito" archivo="explicito.cpp" region="de" />
+
+GCC 15.2 y Clang 21 lo compilan los dos.
+
+</Nota>
+
+## En el ejecutable solo hay funciones
+
+<Desarrolla tema="funcion-miembro-por-dentro" />
+
+Si `this` es un argumento, una función miembro es una función como las demás. Aquí hay dos, con el cuerpo en su propio archivo. `Fraccion::` delante del nombre dice de qué clase son:
+
+<Codigo ejemplo="clases/por-dentro" archivo="fraccion.cpp" />
+
+<Codigo ejemplo="clases/por-dentro" archivo="fraccion.c" />
+
+El segundo archivo es C. Tiene una `struct` con los mismos dos enteros y dos funciones que reciben un puntero a ella. Compilados con `-O2`, el de C++ da esto:
+
+<Salida ejemplo="clases/por-dentro" paso="miembro" />
+
+y el de C, esto otro:
+
+<Salida ejemplo="clases/por-dentro" paso="en-c" />
+
+Quitando los `nop`, que son relleno, las instrucciones son las mismas. El puntero al objeto llega en `rdi`, que en la <T id="convencion-de-llamada">convención de llamada</T> de System V es el registro del primer argumento, y el `num` de `cambiar` llega en `esi`, el del segundo. <Epi c="abi">La ABI de C++ que siguen los dos compiladores en Linux lo dice con todas las letras: `this` se pasa como si fuera el primer parámetro de la función</Epi> <F id="06-2026-itanium-cxx-abi" en="§3.1.2.1" />.
+
+Lo único distinto es el nombre. En C++ puede haber un `numerador` en cada clase, y el enlazador solo entiende de nombres sueltos, así que el compilador mete en cada uno de dónde es y qué recibe. `_ZNK8Fraccion9numeradorEv` se lee a trozos <F id="06-2026-itanium-cxx-abi" en="§5.1.2" />:
+
+| Trozo | Qué dice |
+|---|---|
+| `_Z` | Aquí empieza un nombre de C++ |
+| `N` … `E` | Lo de en medio es un nombre dentro de otro |
+| `K` | La función es `const` |
+| `8Fraccion` | Ocho letras, `Fraccion` |
+| `9numerador` | Nueve letras, `numerador` |
+| `v` | No recibe ningún parámetro |
+
+En `_ZN8Fraccion7cambiarEi` falta la `K`, y la `i` del final es el `int`. Ni en un nombre ni en el otro pone que `num_` sea privado.
+
+En `main` se ve la llamada desde el otro lado:
+
+<Codigo ejemplo="clases/por-dentro" archivo="usar.cpp" />
+
+<Salida ejemplo="clases/por-dentro" paso="la-llamada" />
+
+Los dos `movl` del principio son el constructor, que se ha quedado en poner un 0 y un 1 en la <T id="pila">pila</T>. `leaq` calcula la dirección de `f`, y antes de cada `callq` esa dirección pasa a `rdi`.
+
+Con los rayos X se ve en qué momento aparece. Señala `num_` en el código y mira el árbol que se hace el compilador al leerlo. `this` ya está ahí, y de paso dice a qué tipo apunta:
+
+<RayosX id="rx-this-en-rdi" />
+
+Para C, entonces, una función miembro es una función con un nombre muy feo. ¿Se la puede llamar?
+
+<Codigo ejemplo="clases/por-dentro" archivo="desde-c.c" />
+
+<Predice id="llamar-desde-c" pregunta="Se compila este archivo de C y se enlaza con el objeto que salió de `fraccion.cpp`. ¿Qué pasa?" ejemplo="clases/por-dentro" paso="desde-c">
+  <Opcion salida="undefined reference">No enlaza</Opcion>
+  <Opcion salida="3/4">Escribe `3/4`</Opcion>
+  <Opcion salida="7/4">Escribe `7/4`</Opcion>
+  <Respuesta>
+
+Escribe `7/4`. El enlazador ha buscado dos nombres y los ha encontrado. Las funciones han recibido la dirección de dos enteros y han hecho su trabajo con ellos, sin manera de saber que quien llamaba era C.
+
+<Salida ejemplo="clases/por-dentro" paso="desde-c" />
+
+  </Respuesta>
+</Predice>
+
+No lo hagas en un programa tuyo. Esos nombres son de esta ABI, otra puede formarlos de otra manera, y la forma de mezclar los dos lenguajes es `extern "C"`. Pero dice bien qué queda de una clase después de compilar. Hay unos bytes y hay unas funciones que reciben su dirección. Los permisos no ocupan ni una instrucción, porque ya han hecho su trabajo. Las comprobaciones del constructor y de `repartir` sí ocupan, las mismas que habría que escribir en C, con la diferencia de que aquí no se puede olvidar nadie de llamarlas.
+
+## Una variable para toda la clase
+
+<Desarrolla tema="miembros-estaticos" />
+
+¿Cuántas partículas se han creado? Ninguna lo sabe, porque cada una solo tiene sus propios datos. Hace falta una variable que sea de la clase:
+
+<Codigo ejemplo="clases/estaticos" archivo="cuantas.cpp" />
+
+Un <Define id="miembro-estatico">miembro estático</Define> es una variable o una función que se declara dentro de la clase y no forma parte de sus objetos <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.3, párr. 1" />. De `creadas_` hay una para todo el programa. El `inline` le permite llevar ahí mismo su valor inicial, aunque la cabecera se incluya en muchos archivos.
+
+<Salida ejemplo="clases/estaticos" paso="ejecutar" />
+
+Cada partícula mide 4 bytes, los de `x_`. El contador está en otra parte:
+
+<Salida ejemplo="clases/estaticos" paso="donde" />
+
+Vive con las variables globales, y existe aunque no se haya creado ninguna partícula. (La `u` marca un símbolo del que solo puede haber uno en todo el proceso, y la `W`, una función que puede estar repetida en varios archivos y de la que el enlazador se queda con una.) En realidad es una global con dos ventajas. Su nombre está dentro de la clase, y puede ser privada.
+
+La función `creadas` también es estática. Se la llama con `Particula::creadas()`, sin ningún objeto delante, y por eso no recibe `this` <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.9.2, párr. 2" />. Si intenta usar un miembro corriente, el compilador no tiene de dónde sacarlo:
+
+<Salida ejemplo="clases/estaticos" paso="sin-this" />
+
+El contador cuenta lo que nace. No resta al morir, y tampoco se entera de las partículas que aparecen copiando otra, porque de eso se encarga un constructor distinto. Lo verás en <C id="semantica-de-valor">Copiar un objeto</C>.
+
+## Lo que ocupa un objeto
+
+<Desarrolla tema="disposicion-en-memoria" />
+
+Este programa mide seis tipos. `Pelada` son dos `int` en una `struct` de C. `Vestida` lleva los mismos dos, privados, y además un constructor, cuatro funciones y un contador estático.
+
+<Codigo ejemplo="clases/tamanos" archivo="tamanos.cpp" region="tipos" />
+
+<Predice id="lo-que-mide" pregunta="`Pelada` mide 8 bytes. ¿Cuánto mide `Vestida`?" ejemplo="clases/tamanos" paso="ejecutar">
+  <Opcion salida="Vestida           8">8</Opcion>
+  <Opcion salida="Vestida           12">12</Opcion>
+  <Opcion salida="Vestida           48">48</Opcion>
+  <Respuesta>
+
+Lo mismo, 8. Las funciones están una sola vez en el ejecutable y el contador, con las globales. En el objeto quedan los dos enteros.
+
+<Salida ejemplo="clases/tamanos" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Los miembros se colocan en el orden en que se declaran, cada uno donde lo pida su <T id="alineacion">alineación</T>, con <T id="relleno">relleno</T> donde haga falta <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.1, párr. 20" />. Son las reglas de <C id="structs-por-dentro">Una struct por dentro</C>. Hasta C++20, si unos eran públicos y otros privados, la norma no decía en qué orden iban unos respecto a otros <F id="07-spec-2020-wg21-cpp20-n4861" en="§11.4, párr. 19" />. Desde C++23 manda siempre la declaración.
+
+La tercera línea de la salida es más rara. `Vacia` no tiene miembros y mide 1. En las primeras versiones de C++ medía 0, y pasaba que un objeto vacío tenía la misma dirección que el que se creaba detrás, con lo que no había manera de distinguirlos <F id="07-book-2000-eckel-thinking-in-cpp-vol1" en="cap. 4, «Object details»" />. Con al menos un byte, dos objetos vacíos están en dos direcciones.
+
+Ese byte molesta cuando la clase vacía es un miembro. En `ConVacia` va delante de un `int`, que tiene que empezar en un múltiplo de 4, y el byte se convierte en cuatro. `[[no_unique_address]]` renuncia a que ese miembro tenga una dirección para él solo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.12.11, párr. 1 y 2" />. Entonces puede estar encima del `int`, y `ConVaciaSinSitio` vuelve a medir 4.
+
+`ConDosVacias` mide 2 aunque sus dos miembros lleven la marca. Los dos son del mismo tipo, y dos objetos del mismo tipo que viven a la vez no pueden compartir dirección <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 9" />.
+
+El ejemplo de la norma enseña para qué sirve. Una tabla hash lleva dentro tres objetos que muchas veces no guardan nada, el que calcula el número de cada clave, el que compara dos claves y el que pide memoria. Con la marca, los tres pueden no ocupar nada.
+
+En el instrumento puedes cambiar los miembros de sitio y de tipo y ver qué bytes se quedan sin usar.
+
+<Instrumento id="ins-disposicion-de-una-clase" />
+
+Los miembros privados están en la cabecera, a la vista de todo el que la lea. Se escriben ahí porque quien crea una `Fraccion` en su pila tiene que saber cuánto mide. El precio es que, si añades un miembro privado, hay que volver a compilar todos los archivos que usan la clase, aunque ninguno pueda nombrarlo. Stroustrup cuenta que esa era una queja habitual <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="pág. 34" />. La salida es guardar en la clase solo un puntero a lo que se quiere esconder, como los tipos opacos de <C id="datos-y-operaciones" a="esconder-cómo-está-hecho-por-dentro">Datos y operaciones</C>.
+
+## Una fracción dentro de una ración
+
+<Desarrolla tema="composicion" />
+
+Una ración es una cantidad en gramos y la parte que le toca a cada uno:
+
+<Codigo ejemplo="clases/sin-new" archivo="donde.cpp" region="racion" />
+
+Hacer un objeto con otros dentro se llama <Define id="composicion">composición</Define>. `Racion` no comprueba en ninguna parte que el denominador no sea 0, y aun así no puede haber una ración con un 0 abajo. Para hacerla hay que darle una `Fraccion`, y no hay fracciones con un 0 abajo. La invariante de la pieza llega gratis al conjunto, y `Racion` solo tiene que ocuparse de la suya.
+
+Los objetos de dentro, los subobjetos, nacen y mueren con el de fuera. Aquí una partícula lleva dos puntos que avisan:
+
+<Codigo ejemplo="clases/composicion" archivo="composicion.cpp" />
+
+<Predice
+  id="dentro-y-fuera"
+  pregunta="¿Cuándo se ejecuta el cuerpo del constructor de `Particula`, y cuándo el del destructor?"
+  ejemplo="clases/composicion"
+  paso="ejecutar"
+>
+  <Opcion salida={'cuerpo del constructor\n  nace posicion_'}>El del constructor, antes de que nazcan los puntos; el del destructor, cuando ya han muerto</Opcion>
+  <Opcion salida={'nace velocidad_\n  cuerpo del constructor\n  p ya se puede usar\n  cuerpo del destructor\n  muere velocidad_'}>El del constructor, cuando ya han nacido; el del destructor, antes de que mueran</Opcion>
+  <Opcion>Los dos, los primeros</Opcion>
+  <Respuesta>
+
+Los cuerpos se quedan en el centro. El del constructor encuentra los dos puntos hechos, y el del destructor los encuentra todavía enteros, por si los necesita para despedirse.
+
+<Salida ejemplo="clases/composicion" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Los miembros nacen en el orden de la clase, se ejecuta el cuerpo del constructor, y al final todo va en sentido contrario, primero el cuerpo del destructor y después los miembros, del último al primero <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.7, párr. 13" />. Nadie ha escrito las llamadas a los destructores de los puntos. Las pone el compilador.
+
+C++ tiene otra forma de aprovechar una clase, que es heredar de ella. Si `Racion` heredase de `Fraccion`, todo lo que se le puede pedir a una fracción se le podría pedir a la ración, también `repartir`, y quien la escribió tendría que pensar qué significa cada una de esas funciones para ella. Con un miembro privado, `Racion` ofrece lo que decide ofrecer. Por eso se suele empezar por componer. Cuándo compensa lo otro se cuenta en <C id="herencia-y-despacho">Herencia y funciones virtuales</C>.
+
+La lámina junta lo que llevamos visto en una `Racion` que además recuerda si se ha servido y cuenta cuántas se han creado. Arriba está la clase como se escribe. Debajo, los bytes de un objeto y lo que hay una sola vez en el ejecutable.
+
+<Lamina id="lam-clase-por-dentro" />
+
+## La misma clase en cuatro sitios
+
+<Desarrolla tema="sin-memoria-dinamica" />
+
+Quien viene de Java ha aprendido a escribir `new` cada vez que quiere un objeto. En C++ no hace falta. Este programa crea la misma fracción de cuatro maneras y pregunta en qué región de la memoria ha caído cada una. La función `region` busca la dirección en `/proc/self/maps`, el mapa del proceso que ya leímos en <C id="memoria-virtual">Un espacio de direcciones para cada uno</C>.
+
+<Codigo ejemplo="clases/sin-new" archivo="donde.cpp" region="cuatro" />
+
+<Salida ejemplo="clases/sin-new" paso="ejecutar" />
+
+`global` está en los datos del propio ejecutable, que se llama `donde`. `local`, en la pila. La tercera vive dentro de la ración, a 4 bytes de su principio, justo detrás de los gramos. Solo la última ha pedido memoria al <Epi c="implementacion">montón</Epi>, y es la única que hay que acordarse de destruir.
+
+Una clase es un tipo, y sus objetos van a donde los pongas, igual que un `int`. No siempre fue así. En Simula, de donde Stroustrup tomó la idea de clase, no podía haber variables locales ni globales de una clase, y cada objeto se creaba con `new` en la memoria libre. Midió el simulador que había escrito en Cambridge y vio que eso era una de las cosas que más lo frenaban. Solo por ese motivo, cuenta, quiso que en C with Classes se pudieran declarar <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.4.1, págs. 7 y 8" />.
+
+## Cuándo no hace falta una clase
+
+<Desarrolla tema="struct-y-class" />
+
+En C++, `struct` y `class` declaran lo mismo. Una `struct` puede tener constructores, funciones y miembros privados. Lo que cambia es qué pasa si no dices nada. En una `class`, lo que se declara antes del primer `public:` es privado, y en una `struct`, público <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.1, párr. 3" />. (Al heredar, el acceso por defecto cambia de la misma forma.)
+
+Como al compilador le da igual, la diferencia se usa para avisar a quien lee. Las Core Guidelines proponen `class` cuando hay una invariante y `struct` cuando los miembros pueden cambiar cada uno por su lado <F id="07-guide-2026-isocpp-core-guidelines" en="C.2" />. La pregunta es si hay alguna combinación de valores que no deba existir. Un punto con una `x` y una `y` acepta cualquier pareja de números, y es una `struct`. Una fecha no acepta el 31 de febrero, y es una clase. La partícula del libro, con su posición y su velocidad, empezó siendo una `struct` y lo sigue siendo mientras cualquier posición valga.
+
+El error habitual es el contrario. Se ponen todos los miembros privados y se escribe para cada uno una función que lo lee y otra que lo cambia, `x()` y `cambiar_x()`. Si `cambiar_x` acepta cualquier valor, se puede hacer lo mismo que con la variable pública, con el doble de líneas y sin proteger nada. Si no hay nada que proteger, es más claro dejarla pública <F id="07-guide-2026-isocpp-core-guidelines" en="C.131" />. Y si lo hay, la función tiene que decir qué hace: `repartir` es mejor nombre que `cambiar_den`, porque además de guardar un número sabe cuándo negarse.
+
+Un buen indicio de que una función debe estar dentro es que necesite tocar los miembros privados. Las que se pueden escribir con lo público están mejor fuera, porque cada una que entra es otra que puede romper la invariante <F id="07-guide-2026-isocpp-core-guidelines" en="C.4" />.
+
+## Dar permiso con nombre y apellidos
+
+<Desarrolla tema="amigas" />
+
+La partícula cambia el día que cada una necesita un número que la distinga. Ese número no puede repetirse, y una partícula sola no puede garantizarlo, porque no ve a las demás. Quien las ve todas es la caja que las contiene:
+
+<Codigo ejemplo="clases/amiga" archivo="caja.cpp" />
+
+El constructor de `Particula` está en la parte privada, así que nadie puede crear una por su cuenta. La línea `friend class Caja;` hace una excepción. Una clase o una <Define id="funcion-amiga">función amiga</Define> es la que otra clase nombra para que pueda usar sus miembros privados sin ser miembro de ella <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.4, párr. 1" />.
+
+<Salida ejemplo="clases/amiga" paso="ejecutar" />
+
+Si se compila con la línea que crea una desde `main`, no hay ejecutable:
+
+<Salida ejemplo="clases/amiga" paso="por-mi-cuenta" />
+
+La amistad la da quien se deja mirar, en su propia declaración, y nadie puede apuntarse desde fuera. No se hereda, y las amigas de una amiga no cuentan <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.4, párr. 10" />. La lista de líneas que pueden romper la invariante crece con las de `Caja`, y se sabe exactamente cuáles son. Por eso no va contra la encapsulación, si se usa poco. La alternativa era un constructor público, y con él la lista vuelve a ser el programa entero.
+
+Queda un agujero. `Particula c = a;` hace una copia de `a`, con su mismo número, y no pasa por la caja. Que una clase decida si se deja copiar es asunto de <C id="semantica-de-valor">Copiar un objeto</C>.
+
+## Tipos con nombre dentro de una clase
+
+<Desarrolla tema="tipos-anidados" />
+
+Dentro de una clase se pueden declarar también tipos. Este historial guarda números con decimales y lo dice con dos alias:
+
+<Codigo ejemplo="clases/anidados" archivo="historial.cpp" region="historial" />
+
+Desde fuera, `Historial::value_type` es otro nombre de `double`. Ahora mismo no parece servir para mucho. Le sirve a quien escribe código sin saber con qué clase va a trabajar:
+
+<Codigo ejemplo="clases/anidados" archivo="historial.cpp" region="sumar" />
+
+`sumar` es una <T id="plantilla" adelanto="una declaración con huecos, casi siempre tipos, que se rellenan al usarla">plantilla</T>, una función con un hueco llamado `Coleccion` que el compilador rellena en cada llamada con el tipo de lo que recibe. Para sumar necesita una variable donde ir acumulando, y no sabe de qué tipo hacerla. Se lo pregunta a la colección. El `typename` de delante avisa de que lo que viene es un tipo, porque con el hueco sin rellenar el compilador no puede mirarlo (<C id="nombres-dependientes">Nombres que dependen</C> cuenta por qué).
+
+<Salida ejemplo="clases/anidados" paso="ejecutar" />
+
+La segunda suma es la de un `std::vector<int>`, que no hemos escrito nosotros y también tiene un `value_type`. Todos los contenedores de la biblioteca declaran los mismos nombres, `value_type`, `iterator`, `const_iterator` y unos cuantos más <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.2.2" />. Una clase tuya que los declare se puede usar donde se usaría una de ellos. El `for` de `sumar` solo necesita además que haya un `begin()` y un `end()`.
+
+Los tipos de dentro obedecen al mismo control de acceso que lo demás. Si los pones en la parte privada, solo la clase los puede nombrar.
+
+## Iguales sin ser el mismo
+
+<Desarrolla tema="identidad-y-valor" />
+
+¿Cuándo son iguales dos fracciones? El compilador puede escribir la comparación si se le pide con `= default`, y entonces compara los miembros uno a uno, en orden:
+
+<Codigo ejemplo="clases/iguales" archivo="iguales.cpp" />
+
+<Predice id="un-medio" pregunta="`media` y `otra` son 1/2, y `dos_cuartos` es 2/4. ¿Qué sale en las tres líneas?" ejemplo="clases/iguales" paso="suelta">
+  <Opcion salida={'otra         true\n&media == &otra       true'}>`true`, `true` y `false`</Opcion>
+  <Opcion salida={'&otra       false\nmedia == dos_cuartos  true'}>`true`, `false` y `true`</Opcion>
+  <Opcion salida={'&otra       false\nmedia == dos_cuartos  false'}>`true`, `false` y `false`</Opcion>
+  <Respuesta>
+
+Solo la primera es cierta. Las dos mitades valen lo mismo y están en dos sitios. Y para el compilador 1/2 y 2/4 son distintas, porque compara un 1 con un 2.
+
+<Salida ejemplo="clases/iguales" paso="suelta" />
+
+  </Respuesta>
+</Predice>
+
+La segunda línea compara direcciones, y pregunta si es *el mismo objeto*. Eso es su identidad, y no cambia aunque le des otro valor. La primera compara lo que valen. Puedes cambiar `otra` sin que `media` se entere, y eso que un momento antes eran iguales.
+
+La tercera está mal, y el fallo es nuestro. Un medio y dos cuartos son el mismo número, pero lo hemos guardado de dos maneras, y `= default` solo ve los enteros guardados. Se puede escribir a mano una comparación que multiplique en cruz. O se puede pedir más a la invariante, y que cada número tenga una sola forma de estar guardado:
+
+<Codigo ejemplo="clases/iguales" archivo="reducida.cpp" region="clase" />
+
+`std::gcd` da el máximo común divisor, siempre positivo <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.10.14, párr. 3" />. El constructor divide por él los dos números y, si el de abajo era negativo, cambia el signo de los dos. (Con el `int` más pequeño de todos no funciona, porque su valor absoluto no cabe en otro `int`.) Ahora la invariante dice que `den_` es mayor que 0 y que no hay nada más por lo que dividir.
+
+<Salida ejemplo="clases/iguales" paso="reducida" />
+
+La comparación no la hemos tocado. Con una invariante más fuerte ha empezado a dar la respuesta buena, porque ya no puede haber dos fracciones que valgan lo mismo con enteros distintos.
+
+Todo esto ha salido bien porque una fracción está entera en sus 8 bytes. Copiarla es copiar dos números, y crearla ha sido siempre hacerle sitio y construirla de una vez, aunque sean dos cosas. `new Fraccion{1, 2}` las separa. Primero pide memoria y después construye, y entre un paso y otro hay unos bytes que todavía no son una fracción. De lo que pasa ahí se ocupa <C id="construir-y-destruir">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="la-hora" titulo="Una hora que no pueda ser las 25:70" tipo="diseno">
+
+Diseña una clase `Hora` con horas y minutos. Escribe su invariante en una frase. Decide qué constructores tiene, qué hace el que no recibe nada y qué funciones hacen falta para avanzar la hora sin romper la invariante. ¿Pondrías una función `cambiar_minutos(int)`?
+
+<Pista>
+
+Pregúntate qué debería hacer `cambiar_minutos(75)`, y si quien la llama sabría contestar lo mismo que tú.
+
+</Pista>
+
+<Solucion>
+
+La invariante puede ser «las horas van de 0 a 23 y los minutos, de 0 a 59». El constructor de dos números la comprueba y lanza si no se cumple. El que no recibe nada puede dejar las 00:00, que es una hora válida. Si te parece que nadie debería tener una hora sin haberla pedido, no lo escribas y `Hora h;` no compilará.
+
+Para avanzar basta con `avanzar(int minutos)`, que suma al total de minutos del día y vuelve a repartirlo entre horas y minutos con una división. Ahí está la dificultad de verdad, porque hay que decidir qué pasa al cruzar la medianoche. Lo más útil suele ser dar la vuelta y avisar de cuántos días han pasado.
+
+`cambiar_minutos` es una mala idea. O acepta el 75 y rompe la invariante, o lo rechaza y obliga a quien llama a hacer la cuenta que debería hacer la clase. El error más frecuente en este ejercicio es escribir las cuatro funciones de leer y cambiar cada número y dejar la suma de minutos fuera.
+
+Otra respuesta buena es guardar un solo entero, los minutos desde medianoche, de 0 a 1439. La invariante se queda en una comparación, y las horas y los minutos se calculan al pedirlos. Quien usa la clase no nota la diferencia.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="romperla-desde-dentro" titulo="Repartir entre 65 536" tipo="codigo">
+
+La `Fraccion` del principio comprueba que `entre` no sea 0 antes de multiplicar. Este programa la usa bien y muere igual, dividiendo entre 0:
+
+<Codigo ejemplo="clases/desde-dentro" archivo="desborda.cpp" />
+
+Explica de dónde sale el 0 y corrige `repartir`.
+
+<Pista>
+
+65 536 es 2 elevado a 16. ¿Cuánto es multiplicado por sí mismo, y cuántos bits tiene un `int`?
+
+</Pista>
+
+<Pista>
+
+El detector lo dice sin rodeos:
+
+<Salida ejemplo="clases/desde-dentro" paso="detector" />
+
+</Pista>
+
+<Solucion>
+
+El producto es $2^{32}$, que no cabe en un `int` de 32 bits. Desbordar un entero con signo es comportamiento indefinido, así que podía haber pasado cualquier cosa. Aquí, al compilar sin optimizar, se han quedado los 32 bits de abajo, que son todos 0. Ninguno de los dos factores era 0 y el resultado sí.
+
+Hay que mirar el resultado antes de guardarlo. Una manera es multiplicar con más bits:
+
+<Codigo ejemplo="clases/desde-dentro" archivo="arreglada.cpp" region="repartir" />
+
+<Salida ejemplo="clases/desde-dentro" paso="arreglada" />
+
+`1LL * den_` multiplica en 64 bits, donde el producto de dos `int` siempre cabe. Si no se puede volver a guardar en 32, se lanza y la fracción se queda como estaba.
+
+El error más fácil es comprobar después, con `if (den_ == 0)`. No sirve por dos razones. El desbordamiento ya ha ocurrido, y además hay productos que se desbordan y dan un número equivocado que no es 0.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="en-que-orden" titulo="El orden de una caja con dos puntos" tipo="lapiz">
+
+Con el `Punto` del apartado de la composición, que avisa al nacer y al morir, alguien escribe esto:
+
+```cpp
+class Caja {
+public:
+    Caja() : tapa_{"tapa"}, fondo_{"fondo"} { std::println("caja"); }
+
+private:
+    Punto fondo_;
+    Punto tapa_;
+};
+
+int main() {
+    static Caja fija;
+    Caja suelta;
+    std::println("fin");
+}
+```
+
+Escribe la salida entera sin ejecutarlo.
+
+<Pista>
+
+Para los miembros, mira el orden en que están declarados en la clase. Para las dos cajas, cuál nace antes y cuál tiene que esperar a que acabe el programa.
+
+</Pista>
+
+<Solucion>
+
+Cada caja nace como «nace fondo», «nace tapa», «caja», porque la lista del constructor no decide el orden. Primero nace `fija` y después `suelta`, así que esas tres líneas salen dos veces. Luego viene «fin». Al salir de `main` muere `suelta`, con «muere tapa» y «muere fondo». Y cuando termina el programa muere `fija`, con otras dos iguales.
+
+Son once líneas. Las despistadas suelen ser dos: empezar por la tapa, y destruir `fija` antes que `suelta` por haberla creado antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="menos-sitio" titulo="Ocho bytes menos" tipo="lapiz">
+
+Una clase tiene, en este orden, un `char`, un `double`, otro `char` y un `int`. Dibuja sus bytes, con el relleno. Después cambia el orden de los miembros para que ocupe lo menos posible. ¿Se nota el cambio desde fuera de la clase, si los cuatro son privados?
+
+<Pista>
+
+Un `double` empieza en un múltiplo de 8 y un `int`, en uno de 4. El tamaño total tiene que ser múltiplo de la alineación más grande.
+
+</Pista>
+
+<Solucion>
+
+En el orden original mide 24 bytes, de los que 10 son relleno. De mayor a menor alineación, `double`, `int`, `char`, `char`, se queda en 16. Lo confirma `pahole`:
+
+<Salida ejemplo="clases/ordenar" paso="pahole" />
+
+Los nombres son privados, así que ningún archivo de fuera tiene que cambiar una línea. Hay que volver a compilarlos, porque el tamaño es otro. Y queda una cosa que sí puede notarse. Los miembros nacen en el orden en que se declaran, así que si uno se calculaba con otro en la lista del constructor, hay que mirar si el cambio lo ha dejado leyendo un valor que aún no existe.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-clase-en-c" titulo="Una clase escrita en C" tipo="codigo">
+
+Escribe en C un contador con tres funciones: una que lo pone en marcha con un límite, otra que suma uno sin pasar nunca del límite y otra que dice cuánto lleva. Escribe la clase equivalente en C++. Compila las dos con `-O2`, compara el ensamblador y haz una lista de lo que el compilador de C++ comprueba y el de C no.
+
+<Pista>
+
+En C, las tres reciben un `struct contador *` como primer parámetro. Es el `this` que en C++ no se escribe.
+
+</Pista>
+
+<Solucion>
+
+Las funciones que suman y leen dan las mismas instrucciones en los dos lenguajes, con el puntero en `rdi`. La que lo pone en marcha es el constructor.
+
+La diferencia está en lo que se puede olvidar. En C se puede declarar un contador y sumarle uno sin haberlo puesto en marcha, y se puede escribir `c.lleva = 1000` desde cualquier archivo. En C++ las dos cosas dan un error al compilar, siempre que los miembros sean privados y no haya un constructor sin parámetros.
+
+Un fallo corriente al comparar es que la versión de C++ parezca más corta porque el compilador ha metido el cuerpo de las funciones dentro de quien las llama. En C pasa lo mismo si están en el mismo archivo. Para verlas sueltas, ponlas en uno aparte, como hicimos con `fraccion.cpp`.
+
+</Solucion>
+
+</Ejercicio>

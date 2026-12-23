@@ -1,0 +1,36 @@
+{
+  "id": "virtualizacion/cuantas-salidas",
+  "titulo": "Cuántas veces sale el procesador del invitado",
+  "archivos": [
+    "maquina.h",
+    "sumar.s",
+    "preguntar.s",
+    "apuntar.s",
+    "contar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar tres veces",
+      "orden": "for x in sumar preguntar apuntar; do as $x.s -o $x.o && objcopy -O binary $x.o $x.bin; done && gcc -std=c23 -Wall -O2 contar.c -o contar && ./contar && echo && ./contar && echo && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salidas"
+        }
+      }
+    },
+    {
+      "id": "npt",
+      "titulo": "Si KVM usa aquí la traducción anidada",
+      "orden": "cat /sys/module/kvm_amd/parameters/npt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Y"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

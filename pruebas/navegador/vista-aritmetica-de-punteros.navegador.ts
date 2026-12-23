@@ -25,7 +25,7 @@ for (const ancho of [390, 1366]) {
     page,
   }) => {
     const mesa = await abrirEscena(page, sitio?.url, 'libre', ancho);
-    await abreSuNota(mesa, mesa.locator('.aritmetica-final').first(), /últim/iu);
+    await abreSuNota(mesa, mesa.locator('.aritmetica-final').first(), /más allá del final/iu);
   });
 }
 

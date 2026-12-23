@@ -58,6 +58,17 @@ export async function abreSuNota(mesa: Locator, suya: Locator, dice: string | Re
   expect((caja?.x ?? 0) + (caja?.width ?? 0)).toBeLessThanOrEqual(ancho);
 }
 
+/**
+ * Cuántos píxeles se sale un dibujo a lo ancho. Lo que se desliza (`banco__desliza`) sobresale a propósito lo que mide
+ * su margen, que está vacío: así no se corta el borde de lo que se toca. Eso se descuenta.
+ */
+export function loQueSeSale(dibujo: Element): number {
+  const margenes = [...dibujo.querySelectorAll('.banco__desliza')].map(
+    (uno) => -Number.parseFloat(getComputedStyle(uno).marginInlineEnd),
+  );
+  return dibujo.scrollWidth - dibujo.clientWidth - Math.max(0, ...margenes);
+}
+
 /** Lleva el tiempo de un lado a otro con el ratón y lo suelta. Ni falla nada ni se sale nada. */
 export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void> {
   const errores: string[] = [];
@@ -74,6 +85,6 @@ export async function arrastrarLaTira(pagina: Page, mesa: Locator): Promise<void
   await pagina.mouse.up();
   await expect.poll(() => mesa.locator('.banco-dato').count()).toBe(0);
   for (const dibujo of await mesa.locator('.banco__dibujo').all())
-    expect(await dibujo.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+    expect(await dibujo.evaluate(loQueSeSale)).toBeLessThanOrEqual(0);
   expect(errores).toEqual([]);
 }

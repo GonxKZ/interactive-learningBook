@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { loQueSeSale } from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default', timeout: 120_000 });
 let sitio: Sitio | null = null;
@@ -78,7 +79,7 @@ for (const ancho of [320, 390, 1366]) {
     const mesa = await abrir(page, 0, ancho);
     await arrastrar(page, mesa);
     for (const dibujo of await mesa.locator('.banco__dibujo').all()) {
-      expect(await dibujo.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+      expect(await dibujo.evaluate(loQueSeSale)).toBeLessThanOrEqual(0);
     }
     expect(errores).toEqual([]);
   });

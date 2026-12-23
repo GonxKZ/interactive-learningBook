@@ -449,7 +449,7 @@ const c05 = planificar({
   id: 'registros-de-gpu',
   titulo: 'Registros y memorias pequeñas',
   pregunta:
-    '¿Por qué mi kernel va ocho veces más lento cuando le dejo usar menos registros para que quepan más hilos?',
+    '¿Por qué mi kernel va doce veces más lento cuando le dejo usar menos registros para que quepan más hilos?',
   promesa:
     'Sabrás cuántos registros usa tu kernel y qué pasa si se le acaban, dónde vive de verdad cada variable que declaras y cuándo te ayudan la memoria de constantes, la ruta de solo lectura y las texturas.',
   bloques: ['Q'],
@@ -477,7 +477,7 @@ const c05 = planificar({
     {
       id: 'derrames-en-la-gpu',
       compromiso:
-        'Qué ocurre cuando no hay registros suficientes: el compilador escribe y lee valores en la memoria local, y en el ejemplo medido el kernel tarda ocho veces más con el triple de ocupación.',
+        'Qué ocurre cuando no hay registros suficientes: el compilador escribe y lee valores en la memoria local, y en el ejemplo medido el kernel tarda doce veces más con el doble de ocupación.',
     },
     {
       id: 'memoria-local',
@@ -492,7 +492,7 @@ const c05 = planificar({
     {
       id: 'memoria-de-constantes',
       compromiso:
-        'Cómo funciona la memoria de constantes: 64 KB de solo lectura con caché que reparte un valor a todo el warp en una lectura y atiende de una en una las direcciones distintas (6,3 veces más lento con 32 direcciones, medido).',
+        'Cómo funciona la memoria de constantes: 64 KB de solo lectura con caché que reparte un valor a todo el warp en una lectura y atiende de una en una las direcciones distintas (25 veces más lento con 32 direcciones, medido).',
     },
     {
       id: 'parametros-en-el-banco-de-constantes',
@@ -525,7 +525,6 @@ const c05 = planificar({
   ],
   laminas: ['lam-donde-vive-cada-variable', 'lam-memorias-pequenas-del-sm'],
   instrumentos: ['ins-registros-y-ocupacion'],
-  rayosx: ['rx-derrame-en-sass'],
   terminos: [
     'presion-de-registros',
     'ocupacion',
@@ -578,7 +577,7 @@ const c06 = planificar({
     {
       id: 'conflictos-de-bancos',
       compromiso:
-        'Qué es un conflicto de bancos, cómo se calcula cuántas pasadas causa un paso dado y cuánto cuesta en esta GPU (de ×2 con 4 carriles por banco a ×11 con 32).',
+        'Qué es un conflicto de bancos, cómo se calcula cuántas pasadas causa un paso dado y cuánto cuesta en esta GPU, donde los ciclos salen iguales que las pasadas, también con cargas de 8 y de 16 bytes, que van por grupos de carriles.',
     },
     {
       id: 'relleno-y-xor',
@@ -588,7 +587,7 @@ const c06 = planificar({
     {
       id: 'trasponer-una-matriz',
       compromiso:
-        'Cómo se traspone una matriz por teselas en memoria compartida para que la lectura y la escritura en global sean seguidas, y por qué aquí el relleno solo gana un 3,6 %.',
+        'Cómo se traspone una matriz por teselas en memoria compartida para que la lectura y la escritura en global sean seguidas, y por qué el relleno no gana nada cuando manda la memoria global y baja el tiempo a menos de la mitad cuando los datos están en la L2.',
     },
     {
       id: 'copia-asincrona',
@@ -610,7 +609,6 @@ const c06 = planificar({
   dialogaCon: ['cache', 'bloques-y-teselas', 'memoria-global-de-gpu', 'multiplicar-matrices', 'reduccion'],
   laboratorios: ['lab12'],
   laminas: ['lam-treinta-y-dos-bancos'],
-  rayosx: ['rx-copia-asincrona'],
   terminos: [
     'memoria-compartida-de-bloque',
     'barrera-de-bloque',

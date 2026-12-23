@@ -1,0 +1,108 @@
+{
+  "id": "protocolos-de-la-web/http2",
+  "titulo": "HTTP/2 a mano, con curl y con Chrome al otro lado",
+  "archivos": [
+    "tramas.py",
+    "hpack.py",
+    "norma.py",
+    "servidor.py",
+    "intercalar.py",
+    "leer.py",
+    "chrome.txt",
+    "mensaje.py",
+    "chrome-http1.txt",
+    "capturar.py",
+    "pagina.html"
+  ],
+  "pasos": [
+    {
+      "id": "servidor",
+      "titulo": "Dos peticiones de curl, trama a trama",
+      "orden": "python3 servidor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "curl ha escrito 'hola\\ny otra\\n'"
+        }
+      }
+    },
+    {
+      "id": "turnos",
+      "titulo": "Dos páginas intercaladas",
+      "orden": "python3 intercalar.py turnos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "byte  71  flujo 3"
+        }
+      }
+    },
+    {
+      "id": "seguidas",
+      "titulo": "Las mismas, una detrás de otra",
+      "orden": "python3 intercalar.py seguidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "byte 109  flujo 3"
+        }
+      }
+    },
+    {
+      "id": "norma",
+      "titulo": "Los ejemplos del RFC 7541",
+      "orden": "python3 norma.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocupa 164"
+        }
+      }
+    },
+    {
+      "id": "tramas",
+      "titulo": "Lo que manda Chrome",
+      "orden": "python3 leer.py tramas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "+15663105"
+        }
+      }
+    },
+    {
+      "id": "cabeceras",
+      "titulo": "Las cabeceras de dos peticiones seguidas",
+      "orden": "python3 leer.py cabeceras 1 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "flujo 5"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Lo mismo en HTTP/1.1",
+      "orden": "python3 leer.py comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "85 % menos"
+        }
+      }
+    },
+    {
+      "id": "mensaje",
+      "titulo": "Lo que cuesta un mensaje corto",
+      "orden": "python3 mensaje.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "HTTP/1.1        657"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

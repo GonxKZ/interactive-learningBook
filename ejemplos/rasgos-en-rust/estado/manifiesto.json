@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/estado",
+  "titulo": "Un archivo que sabe si está abierto",
+  "archivos": [
+    "archivo.rs",
+    "cerrado.rs",
+    "viejo.rs"
+  ],
+  "pasos": [
+    {
+      "id": "archivo",
+      "titulo": "Abrir, leer y cerrar",
+      "orden": "rustc --edition 2024 archivo.rs && ./archivo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cierra notas.txt"
+        }
+      }
+    },
+    {
+      "id": "cerrado",
+      "titulo": "Leer sin haber abierto",
+      "orden": "rustc --edition 2024 cerrado.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0599]"
+      }
+    },
+    {
+      "id": "viejo",
+      "titulo": "Leer después de cerrar",
+      "orden": "rustc --edition 2024 viejo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
+      }
+    }
+  ],
+  "determinista": true
+}

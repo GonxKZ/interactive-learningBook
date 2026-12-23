@@ -1,0 +1,30 @@
+{
+  "id": "objetos/donde",
+  "titulo": "Decir qué se le exige al parámetro",
+  "archivos": [
+    "tiene.hpp",
+    "sin.cpp",
+    "con.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin decirlo",
+      "orden": "clang++ -std=c++23 -fsyntax-only sin.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Diciéndolo",
+      "orden": "clang++ -std=c++23 -fsyntax-only con.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "does not satisfy 'Comparable'"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "operadores/dividir",
+  "titulo": "Dividir una fracción entre sí misma",
+  "archivos": [
+    "dividir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mal",
+      "titulo": "Como estaba",
+      "orden": "g++ -std=c++23 -Wall -Wextra dividir.cpp -o dividir && ./dividir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6/18"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Arreglada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DBIEN dividir.cpp -o dividir && ./dividir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6/6"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

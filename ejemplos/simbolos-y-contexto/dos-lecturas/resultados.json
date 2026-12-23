@@ -1,0 +1,58 @@
+{
+  "id": "simbolos-y-contexto/dos-lecturas",
+  "huella": "9f8e0403e03a4923282893f5cd37933ae3b9675e7c42ba2b66b94bb2d7b49ccd",
+  "huellas": {
+    "manifiesto": "eebab05ff3e05e6026732efc2fc0a2dcc53da2f69777d1a2912aacf1d88bd44d",
+    "archivos": [
+      {
+        "nombre": "plantilla.cpp",
+        "huella": "7ead63c7c7a75d80b62ab9e93ef19d764b98b141c6f55c4128fcffabf6131fa4"
+      },
+      {
+        "nombre": "variables.cpp",
+        "huella": "c11af2201e934b9804f54e06baa35f055f633ac8146d8f7f0c2a45b99579dceb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:06.956Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "plantilla",
+      "orden": "g++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "plantilla-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "variables",
+      "orden": "g++ -std=c++23 -Wall variables.cpp -o variables && ./variables",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": "variables.cpp: In function ‘int main()’:\nvariables.cpp:7:26: warning: comparisons like ‘X<=Y<=Z’ do not have their mathematical meaning [-Wparentheses]\n    7 |     std::println(\"{}\", a < b > (c));\n      |                        ~~^~~\n"
+    },
+    {
+      "id": "variables-clang",
+      "orden": "clang++ -std=c++23 -c variables.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "variables.cpp:7:30: error: chained comparison 'X < Y > Z' does not behave the same as a mathematical expression [-Wparentheses]\n    7 |     std::println(\"{}\", a < b > (c));\n      |                              ^\n1 error generated.\n"
+    }
+  ]
+}

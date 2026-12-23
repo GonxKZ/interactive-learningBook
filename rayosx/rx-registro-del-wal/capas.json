@@ -1,0 +1,32 @@
+{"id":"rx-registro-del-wal","huella":"05ded4affbba5191801d003b87c0708b72a8dea51d45c926ecea694a82c23c67","huellas":{"manifiesto":"c7723a7f618b8815581a7f660c045652316a351ac3f15776f153fe72502db825","archivos":[{"nombre":"registro.c","huella":"17d060e08787b233eaaa5396c0ab46f5410f6ad00c186d786fdfe1e059bcff1b"}]},"generado":"2026-12-23T05:02:00.817Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"sitios","profundidad":"bytes","variante":"x86-64 · Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang -std=gnu23 -fsyntax-only -Xclang -fdump-record-layouts-complete registro.c"},"lineas":[
+{"texto":"         0 | struct apunte","origenes":[{"linea":5,"columna":1,"lineaFinal":15,"columnaFinal":2}]},
+{"texto":"         0 |   uint32_t suma","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":18}]},
+{"texto":"         4 |   enum clase clase","origenes":[{"linea":7,"columna":5,"lineaFinal":7,"columnaFinal":21}]},
+{"texto":"         6 |   uint16_t transaccion","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":25}]},
+{"texto":"         8 |   uint64_t anterior","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":22}]},
+{"texto":"        16 |   uint32_t pagina","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":20}]},
+{"texto":"        20 |   uint32_t hueco","origenes":[{"linea":11,"columna":5,"lineaFinal":11,"columnaFinal":19}]},
+{"texto":"        24 |   int64_t viejo","origenes":[{"linea":12,"columna":5,"lineaFinal":12,"columnaFinal":18}]},
+{"texto":"        32 |   int64_t nuevo","origenes":[{"linea":13,"columna":5,"lineaFinal":13,"columnaFinal":18}]},
+{"texto":"        40 |   uint64_t sigue","origenes":[{"linea":14,"columna":5,"lineaFinal":14,"columnaFinal":19}]},
+{"texto":"           | [sizeof=48, align=8]","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"         0 | struct pagina","origenes":[{"linea":19,"columna":1,"lineaFinal":22,"columnaFinal":2}]},
+{"texto":"         0 |   uint64_t lsn","origenes":[{"linea":20,"columna":5,"lineaFinal":20,"columnaFinal":17}]},
+{"texto":"         8 |   int64_t[2] saldos","origenes":[{"linea":21,"columna":5,"lineaFinal":21,"columnaFinal":22}]},
+{"texto":"           | [sizeof=24, align=8]","origenes":[]}
+]},
+{"id":"x86-64","profundidad":"ensamblador","variante":"x86-64 · Clang 21.1 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"clang -std=gnu23 -O2 -fno-verbose-asm -S -o - registro.c"},"lineas":[
+{"texto":"rehaz:","origenes":[{"linea":24,"columna":1,"lineaFinal":24,"columnaFinal":67}]},
+{"texto":"\tcmpq\t%rdx, (%rdi)","origenes":[{"linea":25,"columna":9,"lineaFinal":25,"columnaFinal":21}]},
+{"texto":"\tjae\t.LBB0_2","origenes":[{"linea":25,"columna":9,"lineaFinal":25,"columnaFinal":21}]},
+{"texto":"\tmovq\t32(%rsi), %rax","origenes":[{"linea":26,"columna":32,"lineaFinal":26,"columnaFinal":40}]},
+{"texto":"\tsubq\t24(%rsi), %rax","origenes":[{"linea":26,"columna":32,"lineaFinal":26,"columnaFinal":51}]},
+{"texto":"\tmovl\t20(%rsi), %ecx","origenes":[{"linea":26,"columna":19,"lineaFinal":26,"columnaFinal":27}]},
+{"texto":"\taddq\t%rax, 8(%rdi,%rcx,8)","origenes":[{"linea":26,"columna":9,"lineaFinal":26,"columnaFinal":51}]},
+{"texto":"\tmovq\t%rdx, (%rdi)","origenes":[{"linea":27,"columna":9,"lineaFinal":27,"columnaFinal":21}]},
+{"texto":".LBB0_2:","origenes":[]},
+{"texto":"\tretq","origenes":[{"linea":29,"columna":1,"lineaFinal":29,"columnaFinal":2}]}
+]}
+]}

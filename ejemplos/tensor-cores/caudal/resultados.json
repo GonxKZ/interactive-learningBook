@@ -1,0 +1,62 @@
+{
+  "id": "tensor-cores/caudal",
+  "huella": "b8839aca575f4d9c1b7a66d3dc95103448ce71cd3334916309dbdfcfcdb3f06c",
+  "huellas": {
+    "manifiesto": "c398dba07bcea3e8cae0ebea9417661c783d5006e7615d9d567ede5684c7e5c1",
+    "archivos": [
+      {
+        "nombre": "mma.cuh",
+        "huella": "8e4e8352a3b72eb153504ede4a7eded62abf43ffa5f3a399f3f407c2ee33185c"
+      },
+      {
+        "nombre": "caudal.cu",
+        "huella": "4e75e395cdecad4b7838f76c917428868e69e50c1592e1773e7cefb7035bdcd9"
+      },
+      {
+        "nombre": "latencia.cu",
+        "huella": "fe5038bded0dff47e2e1dcd89f6f5b24945168961b0d7e6ff8f1bed6575e1bfa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:08:23.674Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 41.88
+  },
+  "pasos": [
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin caudal.cu -o c.cubin && cuobjdump -sass c.cubin | awk 'BEGIN { split(\"tf32.tf32.f32 bf16.bf16.f32 f16.f16.f32 f16.f16.f16 e4m3.e4m3.f32 e4m3.e4m3.f16 s8.s8.s32\", p, \" \") } /Function :/ { k = $NF; sub(/.*Formato/, \"\", k); sub(/E.*/, \"\", k) } /MMA/ && !(k in ya) { ya[k] = $2 } END { for (i = 0; i < 7; i++) printf \"%-16s %s\\n\", p[i + 1], ya[i] }'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tf32.tf32.f32    HMMA.1688.F32.TF32\nbf16.bf16.f32    HMMA.16816.F32.BF16\nf16.f16.f32      HMMA.16816.F32\nf16.f16.f16      HMMA.16816.F16\ne4m3.e4m3.f32    QMMA.16832.F32.E4M3.E4M3\ne4m3.e4m3.f16    QMMA.16832.F16.E4M3.E4M3\ns8.s8.s32        IMMA.16832.S8.S8\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caudal.cu -o caudal && ./caudal",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         billones/s veces FFMA\nFFMA de FP32                   20.6        1.0\nTF32, suma en FP32             23.0        1.1\nBF16, suma en FP32             45.9        2.2\nFP16, suma en FP32             45.6        2.2\nFP16, suma en FP16             91.3        4.4\nFP8, suma en FP32              92.1        4.5\nFP8, suma en FP16             180.6        8.8\nINT8, suma en INT32           181.0        8.8\n",
+      "errores": ""
+    },
+    {
+      "id": "latencia",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 latencia.cu -o latencia && ./latencia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "FP16, suma en FP32\n warps  cadenas  ciclos/vuelta   productos/ciclo y SM\n     1        1           32.9                     62\n     1        2           64.0                     64\n     1        3           96.0                     64\n     1        4          128.0                     64\n     4        1           32.9                    249\n     4        2           64.0                    256\n     4        4          128.0                    256\n     8        1           64.2                    255\n     8        2          128.0                    256\nFP16, suma en FP16\n warps  cadenas  ciclos/vuelta   productos/ciclo y SM\n     1        1           24.0                     85\n     1        2           32.1                    128\n     1        3           48.1                    128\n     1        4           64.1                    128\n     4        1           24.0                    341\n     4        2           32.1                    511\n     4        4           64.1                    512\n     8        1           32.0                    511\n     8        2           64.1                    512\n",
+      "errores": ""
+    }
+  ]
+}

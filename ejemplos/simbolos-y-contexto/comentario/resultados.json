@@ -1,0 +1,38 @@
+{
+  "id": "simbolos-y-contexto/comentario",
+  "huella": "c088cc126aecd089bb087a27670ef8b8ff93217272106f725a2ee987ec773928",
+  "huellas": {
+    "manifiesto": "e758c3f1dcbee44d5aa794372a83bbd4e5e2d5d4c03fffbb080e9d6e16103363",
+    "archivos": [
+      {
+        "nombre": "comentario.cpp",
+        "huella": "b0b3b10c9c840219fe68f8149e02bdb0b567a580f6be90df7922c802a544cf46"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:39:36.669Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c comentario.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "comentario.cpp:2:29: warning: ‘/*’ within comment [-Wcomment]\n    2 |     return total/*personas; /* a cada uno lo suyo */\ncomentario.cpp: In function ‘int repartir(int, int*)’:\ncomentario.cpp:2:17: error: expected ‘;’ before ‘}’ token\n    2 |     return total/*personas; /* a cada uno lo suyo */\n      |                 ^\n      |                 ;\n    3 | }\n      | ~                \ncomentario.cpp:1:30: warning: unused parameter ‘personas’ [-Wunused-parameter]\n    1 | int repartir(int total, int* personas) {\n      |                         ~~~~~^~~~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c comentario.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "comentario.cpp:2:29: warning: '/*' within block comment [-Wcomment]\n    2 |     return total/*personas; /* a cada uno lo suyo */\n      |                             ^\ncomentario.cpp:2:17: error: expected ';' after return statement\n    2 |     return total/*personas; /* a cada uno lo suyo */\n      |                 ^\n      |                 ;\ncomentario.cpp:1:30: warning: unused parameter 'personas' [-Wunused-parameter]\n    1 | int repartir(int total, int* personas) {\n      |                              ^\n2 warnings and 1 error generated.\n"
+    }
+  ]
+}

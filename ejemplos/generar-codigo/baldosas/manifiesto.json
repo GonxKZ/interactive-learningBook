@@ -1,0 +1,58 @@
+{
+  "id": "generar-codigo/baldosas",
+  "titulo": "Cubrir un árbol con instrucciones",
+  "archivos": [
+    "arbol.ts",
+    "baldosas.ts",
+    "cubre.ts",
+    "ver.ts",
+    "nueve.ts"
+  ],
+  "pasos": [
+    {
+      "id": "carga",
+      "titulo": "`v[i + 2]`, con la baldosa más grande",
+      "orden": "node ver.ts voraz znver4 'carga(suma(suma(v, mul(i, 8)), 16))'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movq 16(v,i,8), t1"
+        }
+      }
+    },
+    {
+      "id": "nueve",
+      "titulo": "Con las baldosas nuevas",
+      "orden": "for arbol in 'mul(a, 9)' 'mul(a, 45)' 'mul(mul(a, 9), 5)'; do\n  echo \"$arbol\"\n  TABLA=./nueve.ts node ver.ts optima skylake \"$arbol\"\n  echo\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leaq (a,a,8), t1"
+        }
+      }
+    },
+    {
+      "id": "skylake",
+      "titulo": "Las dos maneras de elegir, con los costes de Skylake",
+      "orden": "node ver.ts voraz skylake 'suma(suma(b, mul(a, 8)), 16)'\necho\nnode ver.ts optima skylake 'suma(suma(b, mul(a, 8)), 16)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coste 22"
+        }
+      }
+    },
+    {
+      "id": "znver4",
+      "titulo": "La más barata con los costes de Zen 4",
+      "orden": "node ver.ts optima znver4 'suma(suma(b, mul(a, 8)), 16)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coste 21"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

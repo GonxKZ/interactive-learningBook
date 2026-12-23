@@ -1,0 +1,58 @@
+{
+  "id": "patrones-clasicos-de-estructura/escena",
+  "huella": "d73e72ea4cf0ab8dfc1635226e57174ae6789589ff3297b8f53f2c7810727573",
+  "huellas": {
+    "manifiesto": "f708d18b62071df33e01a6056bd55c059f7b0d46be82ce16ed70edf21e48ddc9",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "21805b236c849a2eafe38b9589a1e5aacd19ecfef9b9039aa4091d2816d8eddb"
+      },
+      {
+        "nombre": "plana.hpp",
+        "huella": "2b0bf6d55a3c92c24dce0711893e868b5b535b45fcd8138614528035babbd31f"
+      },
+      {
+        "nombre": "siete.cpp",
+        "huella": "33852bd36e2aa9e5f311c19110746218f4eb850301424ad808a7a07a4a745b41"
+      },
+      {
+        "nombre": "millon.cpp",
+        "huella": "af158e8f8ed5520ec3e2f06166c0df096c7d869c65f474ec01d3cbc20fbcc185"
+      },
+      {
+        "nombre": "millon.sh",
+        "huella": "f9fe1ff68888a55a88d65d671ef38ae21f0d55d9f22929024bdded401374af2e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:11:10.527Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "siete",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror siete.cpp -o siete && ./siete",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Dibujo ocupa 16 bytes, Grupo 40 y Pieza 16\ncon objetos    13 peticiones, 256 bytes\nen un array     1 petición, 112 bytes\ny para la pantalla, 56 bytes que se usan en cada fotograma\ncolocan igual: sí, y en el fotograma siguiente: sí\n",
+      "errores": ""
+    },
+    {
+      "id": "millon",
+      "orden": "bash millon.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 instrucciones   líneas que faltan\nrecién creados           19,0                0,63\nrevueltos                 19,0                1,13\nen un array               21,0                0,38\nlos dos últimos colocan igual\n",
+      "errores": ""
+    }
+  ]
+}

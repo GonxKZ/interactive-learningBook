@@ -1,0 +1,29 @@
+{
+  "id": "exclusion-mutua/aforo",
+  "huella": "f06695b4e467d1e69c435ea181f187b481c7df84380e6e665ef04233cb298b62",
+  "huellas": {
+    "manifiesto": "4598671ba8fdb9f54c24e439314f5f6768851f49c1d19eb8ea7e78bc478f26dd",
+    "archivos": [
+      {
+        "nombre": "aforo.cpp",
+        "huella": "ac988dfaca4724075d02279bfa8235692cf29638747aa7d62569fdec35322ff9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:47:36.393Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "llenar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra aforo.cpp -o aforo && ./aforo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo más lleno que ha estado: 100\nrechazados: sí\n",
+      "errores": ""
+    }
+  ]
+}

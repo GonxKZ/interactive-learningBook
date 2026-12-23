@@ -1,0 +1,114 @@
+{
+  "fecha": "2026-12-23",
+  "lenguajes": {
+    "c": {
+      "version": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "aceptaLoQueDepende": true,
+      "aceptaLoQueNoExiste": true,
+      "parejas": ["0 1 otro", "0 2 otro", "0 3 otro", "1 2 otro", "1 3 otro", "2 3 otro"],
+      "dice": [],
+      "colar": [
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" },
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" }
+      ]
+    },
+    "cpp": {
+      "version": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "aceptaLoQueDepende": true,
+      "aceptaLoQueNoExiste": false,
+      "parejas": [
+        "0 1 otro otra",
+        "0 2 otro otra",
+        "0 3 otro otra",
+        "1 2 otro otra",
+        "1 3 otro otra",
+        "2 3 otro otra"
+      ],
+      "dice": [],
+      "colar": [
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" },
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" }
+      ]
+    },
+    "rust": {
+      "version": "rustc 1.98.1 (48a229cea 2026-09-01)",
+      "aceptaLoQueDepende": false,
+      "aceptaLoQueNoExiste": false,
+      "parejas": [
+        "0 1 otro otra",
+        "0 2 otro otra",
+        "0 3 otro otra",
+        "1 2 otro otra",
+        "1 3 otro otra",
+        "2 3 otro otra"
+      ],
+      "dice": [],
+      "colar": [
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" },
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" }
+      ]
+    },
+    "java": {
+      "version": "openjdk 21.0.13.1 2026-11-17",
+      "aceptaLoQueDepende": false,
+      "aceptaLoQueNoExiste": false,
+      "parejas": [
+        "0 1 mismo misma",
+        "0 2 mismo misma",
+        "0 3 mismo misma",
+        "1 2 mismo misma",
+        "1 3 mismo misma",
+        "2 3 mismo misma"
+      ],
+      "dice": ["se llama Pila"],
+      "colar": [
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" },
+        { "seQueja": true, "escribe": null, "acabaCon": "no hay programa" }
+      ]
+    },
+    "typescript": {
+      "version": "Version 6.0.3",
+      "aceptaLoQueDepende": false,
+      "aceptaLoQueNoExiste": false,
+      "parejas": [
+        "0 1 mismo misma",
+        "0 2 mismo misma",
+        "0 3 mismo misma",
+        "1 2 mismo misma",
+        "1 3 mismo misma",
+        "2 3 mismo misma"
+      ],
+      "dice": ["se llama Pila"],
+      "colar": [
+        { "seQueja": true, "escribe": "nueve1", "acabaCon": "bien" },
+        { "seQueja": true, "escribe": "nueve1", "acabaCon": "bien" }
+      ]
+    },
+    "python": {
+      "version": "Python 3.14.4",
+      "aceptaLoQueDepende": true,
+      "aceptaLoQueNoExiste": true,
+      "parejas": [
+        "0 1 mismo misma",
+        "0 2 mismo misma",
+        "0 3 mismo misma",
+        "1 2 mismo misma",
+        "1 3 mismo misma",
+        "2 3 mismo misma"
+      ],
+      "dice": ["se llama Pila", "lleva apuntado __main__.Pila[int]"],
+      "colar": [
+        {
+          "seQueja": false,
+          "escribe": "dentro hay 2",
+          "acabaCon": "TypeError: can only concatenate str (not \"int\") to str"
+        },
+        {
+          "seQueja": false,
+          "escribe": "dentro hay 2",
+          "acabaCon": "TypeError: can only concatenate str (not \"int\") to str"
+        }
+      ]
+    }
+  }
+}

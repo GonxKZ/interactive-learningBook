@@ -1,0 +1,9 @@
+class Pila<T> {
+  datos: T[] = [];
+  meter(x: T): void { this.datos.push(x); }
+  ultimo(): T { return this.datos[this.datos.length - 1]!; }
+}
+const p = new Pila<number>();
+p.meter(7);
+p.meter('nueve');
+console.log(p.ultimo() + 1);

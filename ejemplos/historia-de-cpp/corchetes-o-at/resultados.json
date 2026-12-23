@@ -1,8 +1,8 @@
 {
   "id": "historia-de-cpp/corchetes-o-at",
-  "huella": "6f5afd72505a18369162a3265fe86f1b3d9b5d879df91cf592cc5191db12d9f6",
+  "huella": "1785914902baab164f2cc2f64cfd74dbd33ad1954be0f093ae34bec0284c42b3",
   "huellas": {
-    "manifiesto": "3d686be4c3ce48959e3a65fe3053323d8924669ce5e015ebbf076e375fcd321a",
+    "manifiesto": "6ce160a29126faee2ef06a5ab816780316efe4ce446bd35189fd5791f57db793",
     "archivos": [
       {
         "nombre": "mirar.cpp",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:07:52.037Z",
+  "ejecutado": "2026-12-23T04:48:40.936Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -19,10 +19,10 @@
   "pasos": [
     {
       "id": "gcc",
-      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none mirar.cpp -o - | c++filt | grep -vE '^\\s*(\\.|#)|^\\.' | sed 's/ *#.*//'",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none mirar.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con_corchetes(std::vector<int, std::allocator<int> > const&, unsigned long):\n\tmov\trax, QWORD PTR [rdi]\n\tmov\teax, DWORD PTR [rax+rsi*4]\n\tret\ncon_at(std::vector<int, std::allocator<int> > const&, unsigned long):\n\tmov\trax, QWORD PTR [rdi]\n\tmov\trdx, QWORD PTR 8[rdi]\n\tsub\trdx, rax\n\tsar\trdx, 2\n\tcmp\trsi, rdx\n\tjnb\t.L5\n\tmov\teax, DWORD PTR [rax+rsi*4]\n\tret\ncon_at(std::vector<int, std::allocator<int> > const&, unsigned long) [clone .cold]:\n\tpush\trax\n\tlea\trdi, .LC0[rip]\n\txor\teax, eax\n\tcall\tstd::__throw_out_of_range_fmt(char const*, ...)@PLT\n",
+      "salida": "con_corchetes(std::vector<int, std::allocator<int> > const&, unsigned long):\n\tmov\trax, QWORD PTR [rdi]\n\tmov\teax, DWORD PTR [rax+rsi*4]\n\tret\ncon_at(std::vector<int, std::allocator<int> > const&, unsigned long):\n\tmov\trax, QWORD PTR [rdi]\n\tmov\trdx, QWORD PTR 8[rdi]\n\tsub\trdx, rax\n\tsar\trdx, 2\n\tcmp\trsi, rdx\n\tjnb\t.L5\n\tmov\teax, DWORD PTR [rax+rsi*4]\n\tret\ncon_at(std::vector<int, std::allocator<int> > const&, unsigned long) [clone .cold]:\n.L5:\n\tpush\trax\n\tlea\trdi, .LC0[rip]\n\txor\teax, eax\n\tcall\tstd::__throw_out_of_range_fmt(char const*, ...)@PLT\n",
       "errores": ""
     }
   ]

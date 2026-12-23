@@ -26,6 +26,15 @@
           "contiene": "un bool: 1"
         }
       }
+    },
+    {
+      "id": "aviso",
+      "titulo": "El aviso de Clang, con la edición vieja puesta",
+      "orden": "clang++ -std=c++17 -Wc++20-compat -c apuntar.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "type of UTF-8 string literal will change"
+      }
     }
   ],
   "determinista": true

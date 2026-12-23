@@ -309,7 +309,7 @@ Llegar a esa línea costó ocho versiones. El propio documento lleva la cuenta <
 | R4 a R6 | | La redacción y un compilador que lo hace. La R6 vuelve a contar las sintaxis descartadas, para que consten |
 | R7 | Julio de 2021 | Retoques después de repasar el texto por teléfono con CWG |
 
-La votación no sale en ese documento, que es anterior. Se deduce del número que la norma le puso a la novedad, 202110, octubre de 2021 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Clang la tuvo en la versión 18 <F id="07-spec-2026-clang-cxx-status" en="«Deducing this»" /> y GCC en la 14 <F id="07-spec-2026-gcc-cxx-status" en="«Deducing this»" />. Desde la primera versión pasaron tres años hasta que se votó, y algunos más hasta que alguien pudo usarla.
+La votación no sale en ese documento, que es anterior. Se deduce del número que la norma le puso a la novedad, 202110, que suele ser la fecha en que se vota, octubre de 2021 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Clang la tuvo en la versión 18 <F id="07-spec-2026-clang-cxx-status" en="«Deducing this»" /> y GCC en la 14 <F id="07-spec-2026-gcc-cxx-status" en="«Deducing this»" />. Desde la primera versión pasaron tres años hasta que se votó, y algunos más hasta que alguien pudo usarla.
 
 <Lamina id="lam-como-trabaja-wg21" recorrido="p0847" />
 
@@ -326,7 +326,7 @@ La primera se cumple casi siempre. Que C++ tenga funciones virtuales no añade n
 
 <RayosX id="rx-recorrer-notas" />
 
-Por cada nota hay cuatro instrucciones en los dos. Una suma, otra avanza cuatro bytes, otra compara con el final y otra salta. `con_vector` hace dos lecturas más antes de empezar, para sacar del vector dónde empieza y dónde acaba, y a mano habría que hacer lo mismo.
+Está compilado con `-O1`, que deja el bucle como se escribe. Por cada nota hay cuatro instrucciones en los dos. Una suma, otra avanza cuatro bytes, otra compara con el final y otra salta. `con_vector` hace dos lecturas más antes de empezar, para sacar del vector dónde empieza y dónde acaba, y a mano habría que hacer lo mismo. Con `-O2`, Clang suma varias notas a la vez y los dos bucles se alargan igual.
 
 Prueba ahora con un `std::unique_ptr`, que es un puntero con dueño. Dentro solo lleva la dirección, y cuando el dueño desaparece libera lo que tenía (<C id="punteros-inteligentes">Punteros inteligentes</C>). Estas dos funciones pasan a otra lo que han recibido:
 
@@ -343,7 +343,7 @@ Prueba ahora con un `std::unique_ptr`, que es un puntero con dueño. Dentro solo
   </Respuesta>
 </Predice>
 
-`con_puntero` es un salto. La dirección ya estaba en `rdi` y se queda ahí. `con_dueno` tiene que ir a la memoria. <Epi c="abi">Un objeto que hace algo al destruirse no puede viajar en un registro, y lo que se pasa es la dirección del sitio donde está</Epi> <F id="system-v-2025-amd64-psabi" en="§3.2.3, «Classification», regla 2" />. Hay que leerlo de allí, guardarlo en la pila para `guardar` y, a la vuelta, mirar si todavía queda algo que liberar. Y esto está compilado con las excepciones apagadas, que es como sale más corto. Cambiarlo dejaría sin funcionar los programas y las bibliotecas que ya están compilados, así que se queda como está.
+`con_puntero` es un salto. La dirección ya estaba en `rdi` y se queda ahí. `con_dueno` tiene que ir a la memoria. <Epi c="abi">Un objeto con un destructor escrito por alguien no puede viajar en un registro, y lo que se pasa es la dirección del sitio donde está</Epi> <F id="system-v-2025-amd64-psabi" en="§3.2.3, «Classification», regla 2" />. Da igual que el destructor esté vacío, como se ve en <C id="tipos-con-significado">Tipos que significan algo</C>. Hay que leerlo de allí, guardarlo en la pila para `guardar` y, a la vuelta, mirar si todavía queda algo que liberar. Y esto está compilado con las excepciones apagadas, que es como sale más corto. Si la regla cambiara, un programa nuevo y una biblioteca ya compilada buscarían el objeto en sitios distintos, así que no es fácil que cambie.
 
 A favor de C++ hay casos al revés, en los que lo de más alto nivel va más deprisa. En 1999, Stroustrup ordenó los mismos números con `qsort`, de C, y con `std::sort`, y ganó `sort` con claridad <F id="07-paper-1999-stroustrup-learning-standard-cpp" en="p. 7" />. `qsort` recibe la dirección de la función que compara y la llama en cada comparación. `sort` es una plantilla, así que el compilador sabe cuál es y la mete en el sitio.
 
@@ -355,7 +355,7 @@ Y hay casos en los que Stroustrup admite que la regla no se cumple. `dynamic_cas
 
 El borrador final de C++26 dice que `__cplusplus` vale `202603L` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, párr. 1" />. En la tabla de antes, con `-std=c++26`, GCC 15.2 y Clang 21 daban `202400L`. Es un número de paso, mayor que el de C++23 y menor que el de verdad. Un programa que pregunte si está en C++26 completo recibirá un no, y hacen bien, porque les faltan cosas.
 
-¿Cuáles? El número no lo dice. Para eso cada novedad tiene su propia <Define id="macro-de-prueba-de-rasgo">macro de prueba de rasgo</Define>, un nombre que solo existe si el compilador sabe hacerla y que vale el año y el mes en que se votó. Las hay del lenguaje, que ya están definidas al empezar, y de la biblioteca, que están en `<version>`. Se usan así:
+¿Cuáles? El número no lo dice. Para eso cada novedad tiene su propia <Define id="macro-de-prueba-de-rasgo">macro de prueba de rasgo</Define>, un nombre que solo existe si el compilador sabe hacerla y que casi siempre vale el año y el mes en que se votó. Las hay del lenguaje, que ya están definidas al empezar, y de la biblioteca, que están en `<version>`. Se usan así:
 
 <Diseccion id="dis-macro-de-rasgo" />
 
@@ -378,7 +378,7 @@ La reflexión, que es de lo más grande que trae C++26, no está (<C id="reflexi
   </Respuesta>
 </Predice>
 
-Clang sabe hacerlo, y lo permite en cualquier edición como añadido suyo. GCC solo define la macro en C++26. Los dos contestan a la verdad y contestan a preguntas distintas. La macro dice «puedo», y no dice «esta edición lo tiene». Si además le pides a Clang que se ciña a C++20, con `-pedantic-errors`, define la macro y luego rechaza el programa que se ha fiado de ella:
+Clang sabe hacerlo, y lo permite en cualquier edición como añadido suyo. GCC solo define la macro en C++26. Los dos contestan a la verdad y contestan a preguntas distintas. La macro dice «puedo», y no dice «esta edición lo tiene». Que no esté tampoco quiere decir que no pueda. GCC compila `cosas...[0]` con C++23 aunque con un aviso, y ahí la macro no existe. Si además le pides a Clang que se ciña a C++20, con `-pedantic-errors`, define la macro y luego rechaza el programa que se ha fiado de ella:
 
 <Salida ejemplo="historia-de-cpp/rasgos" paso="clang-estricto" />
 
@@ -418,7 +418,7 @@ Que algo deje de compilar es incómodo y se nota. Esto otro no se nota:
 
 La `u8` de delante pide que el texto se guarde en UTF-8. Hay dos funciones `apuntar`, una para textos y otra para lo que está encendido o apagado. Con C++17 se llama a la primera y sale `un texto: año`.
 
-<Predice id="apuntar-con-veinte" pregunta="¿Y con `-std=c++20`, con todos los avisos?" ejemplo="historia-de-cpp/cambio-callado" paso="veinte">
+<Predice id="apuntar-con-veinte" pregunta="¿Y con `-std=c++20`, con `-Wall -Wextra`?" ejemplo="historia-de-cpp/cambio-callado" paso="veinte">
   <Opcion salida="un texto: año">Lo mismo, `un texto: año`</Opcion>
   <Opcion salida="un bool: 1">`un bool: 1`</Opcion>
   <Opcion>No compila</Opcion>
@@ -433,7 +433,11 @@ Ninguno de los dos compiladores dice nada.
 
 Hasta C++17, un texto con `u8` estaba hecho de `char`. En C++20 está hecho de `char8_t`, un tipo aparte que sirve para distinguir el texto en UTF-8 del que no se sabe cómo está codificado <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.2.2, párr. 5" />. Ya no encaja en `const char*`. Pero cualquier puntero se convierte en `bool`, y eso es lo que elige el compilador. El anexo advierte de que un programa que contara con el tipo antiguo «no es válido» en C++20. El nuestro sigue siendo válido porque tenía otra función a la que agarrarse, y hace otra cosa.
 
-Contra esto no hay aviso que valga. Se compila con las dos ediciones, se pasan las mismas pruebas y se comparan los resultados.
+Clang tiene un aviso hecho para esto. No está en `-Wall` ni en `-Wextra`, y hay que pedirlo mientras todavía se compila con la edición vieja:
+
+<Salida ejemplo="historia-de-cpp/cambio-callado" paso="aviso" />
+
+GCC 15.2 tiene la misma opción y con este programa se calla. Así que antes de cambiar de edición se compila una vez con Clang y `-Wc++20-compat`. Después se pasan las mismas pruebas con las dos ediciones y se comparan los resultados, porque no todos los cambios tienen su aviso.
 
 ## Por dónde se empieza a aprender
 
@@ -575,13 +579,13 @@ Hay cambios que se ven al compilar y cambios que no. Piensa además qué pasa co
 
 Una respuesta que se defiende bien:
 
-1. Compilar tal cual con C++11 y con los avisos de *deprecated* encendidos, y quitar lo que salga sin cambiar de edición. `std::auto_ptr` y `throw(…)` caen aquí.
+1. Compilar tal cual con C++11 y con los avisos de *deprecated* encendidos, y quitar lo que salga sin cambiar de edición. `std::auto_ptr` y `throw(…)` caen aquí. Clang, con `-Wc++20-compat`, señala además lo que va a querer decir otra cosa.
 2. Leer el anexo C, los apartados de C++11, C++14 y C++17, y buscar en el código lo que mencionan. Los `u8"…"` y el `register` se encuentran con un `rg`.
 3. Subir de una en una, primero a C++14 y después a C++17, y pasar las pruebas en cada parada. Si algo cambia de resultado, se sabe en qué edición ha sido.
 4. Compilar durante un tiempo con las dos ediciones, la vieja y la nueva, y con dos compiladores. Lo que un compilador acepta como añadido suyo, el otro lo rechaza.
 5. En las cabeceras, seguir en C++11 hasta que los dos equipos puedan cambiar. Lo nuevo va en los `.cpp`, o detrás de una macro de prueba de rasgo.
 
-El paso que se suele saltar es el 4, y es el único que encuentra un cambio como el de `apuntar`.
+El paso que se suele saltar es el 4. Un cambio como el de `apuntar` no da ningún error, y solo se encuentra ahí o con el aviso del paso 1.
 
 </Solucion>
 

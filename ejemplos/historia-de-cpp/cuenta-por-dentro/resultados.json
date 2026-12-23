@@ -1,8 +1,8 @@
 {
   "id": "historia-de-cpp/cuenta-por-dentro",
-  "huella": "b3115135928fa5d671d6015af29c98fc54bfdfb3f5bb0f292668dbf1f13ede1f",
+  "huella": "8b6d4f27ed39c83fba6ddfc5fd1f22aca2865774cdce9fe9ec405c2d868fc64d",
   "huellas": {
-    "manifiesto": "71bc29cf8a8591f60fc4552fa4358190fe60188963b00c8f70d2bb107bcd1992",
+    "manifiesto": "d526cd7d305608de6cd16c9bcbfe4eb1702b068309fe640bcb96c86a7e85c8a0",
     "archivos": [
       {
         "nombre": "cuenta.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:51:59.983Z",
+  "ejecutado": "2026-12-23T04:48:50.037Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -25,7 +25,7 @@
   "pasos": [
     {
       "id": "cpp",
-      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none cuenta.cpp -o - | c++filt | grep -vE '^\\s*(\\.|#)|^\\.' | sed 's/ *#.*//'",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none cuenta.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "Cuenta::sumar(int):\n\tmov\teax, DWORD PTR [rdi]\n\tadd\teax, esi\n\tmov\tDWORD PTR [rdi], eax\n\tret\n",
@@ -33,7 +33,7 @@
     },
     {
       "id": "c",
-      "orden": "gcc -std=c23 -O2 -S -masm=intel -fcf-protection=none cuenta.c -o - | c++filt | grep -vE '^\\s*(\\.|#)|^\\.' | sed 's/ *#.*//'",
+      "orden": "gcc -std=c23 -O2 -S -masm=intel -fcf-protection=none cuenta.c -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "cuenta_sumar:\n\tmov\teax, DWORD PTR [rdi]\n\tadd\teax, esi\n\tmov\tDWORD PTR [rdi], eax\n\tret\n",

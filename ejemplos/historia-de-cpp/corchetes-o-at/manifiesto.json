@@ -8,7 +8,7 @@
     {
       "id": "gcc",
       "titulo": "GCC con -O2",
-      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none mirar.cpp -o - | c++filt | grep -vE '^\\s*(\\.|#)|^\\.' | sed 's/ *#.*//'",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none mirar.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
       "espera": {
         "clase": "exito",
         "salida": {

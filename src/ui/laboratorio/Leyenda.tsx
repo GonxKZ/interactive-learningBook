@@ -85,7 +85,7 @@ export function Relatos({
       {relatos.map(({ rotulo, texto, cierre, posibles, enEspera, todos }, pista) => (
         <Hueco
           key={pista}
-          leido={[texto, cierre, ...posibles].join(' ')}
+          leido={cerrada ? '' : [texto, cierre, ...posibles].join(' ')}
           moldes={todos.map((relato, lugar) => (
             <MoldeDeRelato key={lugar} rotulo={rotulo} relato={relato} />
           ))}

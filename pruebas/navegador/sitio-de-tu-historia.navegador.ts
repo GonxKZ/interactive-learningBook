@@ -65,6 +65,23 @@ async function tocarla(figura: Element): Promise<Medida> {
   };
 
   const deAntes = alto();
+  /** Lo que medía cada cosa, para decir cuál ha cambiado. */
+  const median = new Map(
+    [...figura.querySelectorAll('.banco *')].map((una) => [una, una.getBoundingClientRect().height]),
+  );
+  const cambiadas = (): string => {
+    const otras = [...median]
+      .map(([una, media]) => ({ una, media, mide: una.getBoundingClientRect().height }))
+      .filter(({ una, media, mide }) => una.isConnected && Math.abs(media - mide) > 0.01);
+    return otras
+      .filter(({ una }) => !otras.some((otra) => otra.una !== una && una.contains(otra.una)))
+      .slice(0, 4)
+      .map(({ una, media, mide }) => {
+        const nombre = `${una.localName}.${una.getAttribute('class') ?? una.getAttribute('data-pieza') ?? ''}`;
+        return `${nombre} de ${media.toFixed(1)} a ${mide.toFixed(1)}`;
+      })
+      .join(', ');
+  };
   /** De cada cosa que se hace, solo el primero: con él basta para encontrarlo. */
   const saltos = new Map<string, string>();
   const medir = (cuando: string): void => {
@@ -75,13 +92,16 @@ async function tocarla(figura: Element): Promise<Medida> {
       if (seCorta || (sigue && caras.parentElement?.querySelector('.hueco__vuelta') === null)) {
         saltos.set(
           `${cuando}: no se lee entero`,
-          `${cuando}, ${paso()}: no se lee entero «${caras.textContent}»`,
+          `${cuando}, ${paso()}: no se lee entero «${caras.textContent}» (${caras.scrollWidth} × ${caras.scrollHeight} en ${caras.clientWidth} × ${caras.clientHeight})`,
         );
       }
     }
     const ahora = alto();
     if (Math.abs(ahora - deAntes) < 0.01 || saltos.has(cuando)) return;
-    saltos.set(cuando, `${cuando}, ${paso()}: de ${deAntes.toFixed(1)} a ${ahora.toFixed(1)}`);
+    saltos.set(
+      cuando,
+      `${cuando}, ${paso()}: de ${deAntes.toFixed(1)} a ${ahora.toFixed(1)}, por ${cambiadas()}`,
+    );
   };
 
   /** Unas cuantas de todo el largo de la lista, con la primera y la última: hay dibujos con cientos de botones. */
@@ -119,8 +139,8 @@ async function tocarla(figura: Element): Promise<Medida> {
         })),
       ),
       visibles('.banco-ajustes textarea', HTMLTextAreaElement).flatMap((uno) =>
-        // Lo mismo con un renglón de más, que vale, y algo que casi nunca vale.
-        [`${uno.value}\n`, '¿?'].map((valor) => ({
+        // Lo mismo con un renglón de más o con la última letra repetida, que suelen valer, y algo que casi nunca vale.
+        [`${uno.value}\n`, `${uno.value}${uno.value.at(-1) ?? ''}`, '¿?'].map((valor) => ({
           cuando: `al escribir «${valor.trim()}»`,
           hacer: () => {
             escribir(uno, valor);

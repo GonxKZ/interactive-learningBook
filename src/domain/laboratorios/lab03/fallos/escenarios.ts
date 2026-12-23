@@ -378,8 +378,9 @@ const rssFrenteAPss: EscenaDeFallos = {
   id: 'rss-frente-a-pss',
   titulo: 'Cuatro procesos que dicen ocupar cuatro páginas',
   invitacion:
-    'A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno.',
+    'A tiene cuatro páginas escritas y crea a B, a C y a D. Después C escribe en una y D termina. Cada proceso dice cuántas páginas tiene en la memoria, y los tres que quedan dicen lo mismo. Mira cómo cambia la parte que le toca a cada uno, y prueba con otros que escriban o que mueran.',
   configuracion: configurar({
+    mandaElLector: true,
     ...conFork,
     guion: [
       reservar(datos),
@@ -456,7 +457,7 @@ const libre: EscenaDeFallos = {
   id: 'libre',
   titulo: 'A tu aire',
   invitacion:
-    'Dos procesos, ocho marcos y un archivo. Reserva, lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.',
+    'Dos procesos, ocho marcos y un archivo. Lee, escribe, crea hijos y suelta memoria. Prueba a quedarte sin marcos y mira a quién le toca.',
   configuracion: configurar({
     mandaElLector: true,
     procesos: ['A', 'B'],

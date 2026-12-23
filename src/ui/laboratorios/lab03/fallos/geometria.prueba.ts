@@ -227,7 +227,7 @@ describe('lo que puede hacer el lector', () => {
     const aMedias = historia(escena('libre')).find(({ estado }) => estado.enCurso !== null);
     if (aMedias === undefined) throw new Error('no hay ningún fallo');
     expect(accionesDelLector(aMedias.estado)).toEqual([]);
-    for (const { configuracion } of escenarios.filter(({ id }) => id !== 'libre')) {
+    for (const { configuracion } of escenarios.filter((una) => !una.configuracion.mandaElLector)) {
       expect(historia(configuracion).flatMap(({ estado }) => accionesDelLector(estado))).toEqual([]);
     }
   });
@@ -253,6 +253,16 @@ describe('lo que puede hacer el lector', () => {
       expect(sitios(estado)).toEqual(antes);
     }
     expect(deFork(estado)).toBeUndefined();
+  });
+
+  it('con cuatro procesos elige quién escribe y quién muere, y los hijos los crea la escena', () => {
+    const configuracion = escena('rss-frente-a-pss');
+    const ofrecido = historia(configuracion).flatMap(({ estado }) => accionesDelLector(estado));
+    const ordenes = ofrecido.flatMap((accion) => (accion.tipo === 'mandar' ? [accion.orden] : []));
+    expect(ordenes.some(({ tipo }) => tipo === 'fork')).toBe(false);
+    const alFinal = accionesDelLector(enElPaso(configuracion, -1));
+    for (const proceso of ['A', 'B', 'C'])
+      expect(alFinal).toContainEqual({ tipo: 'mandar', orden: { tipo: 'terminar', proceso } });
   });
 
   it('cada ajuste lee lo que pone', () => {

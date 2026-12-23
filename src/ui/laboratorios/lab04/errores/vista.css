@@ -7,6 +7,8 @@
     --fila: 1.625rem;
     /* Cuánto se agranda el alto de todo. Con la letra al doble, una fila son dos renglones. */
     --escala: 1;
+    /* Las rayas de lo liberado, más suaves que una línea: encima se sigue leyendo. */
+    --trama: color-mix(in oklab, var(--linea) 70%, var(--papel-elevado));
     /* Lo que se desliza asoma 5 px por cada lado: con esto, el programa y la memoria no se tocan. */
     --hueco: 0.75rem;
     --alto-del-programa: calc(var(--programa) * 1rem);
@@ -346,11 +348,11 @@
   }
 
   .defensas-trozo[data-situacion='libre'] .defensas-fila {
-    background: repeating-linear-gradient(135deg, var(--papel-elevado) 0 5px, var(--linea) 5px 6px);
+    background: repeating-linear-gradient(135deg, var(--papel-elevado) 0 5px, var(--trama) 5px 6px);
   }
 
   .defensas-trozo:is([data-situacion='cuarentena'], [data-situacion='retirado']) .defensas-fila {
-    background: repeating-linear-gradient(90deg, var(--papel-elevado) 0 3px, var(--linea) 3px 4px);
+    background: repeating-linear-gradient(90deg, var(--papel-elevado) 0 3px, var(--trama) 3px 4px);
   }
 
   /* Lo de al lado de un bloque, tapado con papel de calco. */
@@ -567,6 +569,28 @@
 
     .defensas-fila {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .defensas-titulo {
+      padding-inline-start: 0.125rem;
+      letter-spacing: -0.02em;
+    }
+
+    /* «mide» encima y el número debajo, para que quepa entero el nombre del bloque. */
+    .defensas-cabecera {
+      inline-size: min-content;
+      padding-inline: 0.1875rem;
+      text-align: center;
+    }
+
+    /* La sombra se estrecha para que quepan cuatro bytes en un renglón. */
+    .defensas-puesto[data-clase='sombra'] .defensas-cuerpo {
+      --sombra: 1.375rem;
+      --por-dentro: 0.375rem;
+    }
+
+    .defensas-resumen {
+      grid-template-columns: 0.25rem 1.125rem;
     }
 
     .defensas-hilos[data-lado='izquierda'] {

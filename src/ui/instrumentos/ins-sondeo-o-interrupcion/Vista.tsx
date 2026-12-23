@@ -245,7 +245,7 @@ function Regla({ estado }: Pick<Props, 'estado'>) {
 function Vista({ estado, pieza, relacion, medio }: Props) {
   const conLosProgramas = loTienenLosProgramas(ocupacionDe(estado));
   return (
-    <div className="avisos" data-medio={medio}>
+    <div className="avisos banco__desliza" data-medio={medio}>
       <Tarjeta estado={estado} pieza={pieza} relacion={relacion} />
       <Programas estado={estado} pieza={pieza} />
       {conLosProgramas ? (

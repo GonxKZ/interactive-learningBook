@@ -18,11 +18,8 @@
       / minmax(0, 1.75fr) minmax(0, 1fr);
     gap: 0.5rem 0.75rem;
     align-content: start;
+    box-sizing: content-box;
     max-block-size: var(--alto);
-    margin: -5px;
-    overflow: hidden auto;
-    padding: 5px;
-    scrollbar-width: none;
     font: var(--letra) / var(--renglon) var(--letra-prosa);
   }
 

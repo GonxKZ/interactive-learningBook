@@ -1,12 +1,12 @@
 {
   "id": "patrones-de-juegos/ejercicios",
-  "huella": "b7cfa77b9bedd5b9b1945b4944bd349daf5441fff4561321b5eb7009c183e81a",
+  "huella": "aeaa113a6cc913b029a5376a5b3c627ebb8290974e03b21340c088c39a9fcbac",
   "huellas": {
     "manifiesto": "c9c69c8d5445ecd47dc9d6a44ac53b13218c6c035834147cf519a35ac4afa9a7",
     "archivos": [
       {
         "nombre": "anillo8.cpp",
-        "huella": "97cd55066c795213f0858ad72dc2f95ec2d4fc15379027e5cd06f1c65ef4393d"
+        "huella": "2104adf0b9cfd956c8b8cb001d314fc6c0ae49a5fd31884916cf40ba0f3589cf"
       },
       {
         "nombre": "tipos.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:39:41.511Z",
+  "ejecutado": "2026-12-23T10:55:47.608Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -26,7 +26,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror anillo8.cpp -o anillo8 && ./anillo8",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "  9 10 11  4  5  6  7  8\ncabeza 6, cola 3, esperan 5\n",
+      "salida": "  9 10  3  4  5  6  7  8\ncabeza 0, cola 2, esperan 2\n",
       "errores": ""
     },
     {

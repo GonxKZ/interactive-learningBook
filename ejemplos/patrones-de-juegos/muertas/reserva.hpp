@@ -54,7 +54,10 @@ void avanza(Reserva<N>& r) {
         if (c.queda == 0) continue;
         c.viva.x += c.viva.vx;
         c.viva.y += c.viva.vy;
-        if (--c.queda == 0) r.apaga(c);
+        if (c.queda > 1)
+            --c.queda;
+        else
+            r.apaga(c);
     }
 }
 // endregion

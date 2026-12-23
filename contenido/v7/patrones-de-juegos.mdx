@@ -1,0 +1,524 @@
+Dos grúas gigantes se pelean en un puerto. Una baja el imán, agarra un contenedor y se lo tira a la otra. Saltan trescientas chispas, suena un golpe, y tres drones que pasaban por allí se quedan sin batería y caen al agua. Este es el imán, tal como se escribe la primera vez:
+
+<Codigo ejemplo="patrones-de-juegos/herramientas" archivo="suelta.cpp" region="suelta" />
+
+Funciona. Al cabo de unas semanas hay treinta herramientas, y empiezan los problemas. Cuando un golpe suena por primera vez, el sonido se lee del disco, y el juego se queda parado hasta que está. Cuando chocan muchas cosas a la vez, el golpe retumba tanto que tapa la música. Y después de una pelea de diez segundos quedan 868 KB de memoria libre en los que no cabe un bloque de 15.
+
+Los tres tienen la misma causa. `sonido::pon`, `grafico::chispas` y `mundo::empuja` hacen el trabajo ahí mismo, con lo que haya en ese momento, así que quien las llama tiene que conocerlas a todas y esperar a que acaben. Los arreglos que se fueron encontrando tienen nombre, y casi todos se usan también lejos de los juegos.
+
+## Una solución con nombre
+
+<Desarrolla tema="lenguaje-de-patrones" />
+
+La idea de juntar soluciones y darles nombre es de un arquitecto de los que hacen casas. Christopher Alexander escribió con Sara Ishikawa y Murray Silverstein un libro, *A Pattern Language*, en el que cada capítulo cuenta un problema que se repite y una forma de resolverlo que no está cerrada del todo. Esperaban que otros hicieran lo mismo en su oficio. Los cuatro autores de *Design Patterns* lo hicieron con los programas, y de ahí salen los de <C id="patrones-clasicos-de-comportamiento" />.
+
+Robert Nystrom, que se dedicaba a hacer juegos, tomó seis de aquellos y contó cómo se usan en los suyos. Luego añadió trece que no estaban <F id="15_lib_2014_nystrom_gpp_introduction" en="«How it Relates to Design Patterns» y «How to Read the Book»" />. Algunos se cuentan en otros capítulos, como el bucle del juego o el doble búfer. Los que vienen ahora son los que hacen falta en el puerto.
+
+Lo de «lenguaje» tiene su motivo. Cuando en una reunión alguien dice que ahí iría bien una bandera sucia, quienes conocen el nombre ya saben qué se guarda, qué se marca y qué se puede olvidar. El nombre no dice si conviene, y eso es lo que hay que mirar en cada uno.
+
+## Pedir ahora y hacerlo cuando convenga
+
+<Desarrolla tema="separar-envio-y-proceso" />
+
+El imán quiere que suene un golpe. No necesita que suene antes de seguir, así que basta con apuntarlo en una lista y que el audio la mire cuando le venga bien, una vez por fotograma o en su propio hilo:
+
+<Codigo ejemplo="patrones-de-juegos/sonido" archivo="sonido.cpp" region="cola" />
+
+Es una <Define id="cola-de-eventos">cola de eventos</Define>. Con <T id="observer">Observer</T>, quien avisa no sabe quién escucha, pero espera a que todos acaben. Con la cola tampoco sabe cuándo. Nystrom lo resume diciendo que solo hace falta una cola si se quiere separar algo en el tiempo, y que para lo demás hay patrones más sencillos <F id="15_lib_2014_nystrom_gpp_event_queue" en="«When to Use It»" />.
+
+El primer problema desaparece, porque `pon` apunta dos números y vuelve. El segundo también, y por algo que antes no se podía hacer. Cuando el audio mira la lista ve todas las peticiones juntas, y puede decidir qué suena y qué no. Si hay veinte golpes iguales, basta con uno.
+
+<Predice
+  id="el-aviso-que-no-suena"
+  pregunta="En el mismo fotograma se piden doscientos disparos de cuatro armas y, el último, un aviso de que la grúa se cae. La tarjeta puede con dieciséis sonidos a la vez. ¿Se oye el aviso?"
+  ejemplo="patrones-de-juegos/sonido"
+  paso="sonido"
+>
+  <Opcion>Sí, porque es el de más volumen</Opcion>
+  <Opcion correcta>Solo si se juntan las peticiones iguales</Opcion>
+  <Opcion>No, ni juntándolas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-juegos/sonido" paso="sonido" />
+
+Sin juntar, los dieciséis canales se los llevan los primeros disparos. Juntando quedan cinco peticiones, y hay sitio para todas.
+
+  </Respuesta>
+</Predice>
+
+El segundo cuadro explica por qué retumbaba. Dos sonidos iguales que empiezan a la vez suman sus ondas, y la onda que sale es el doble de alta. Dieciséis son 24 decibelios más, y lo que se sale del número más grande que cabe en una muestra se corta y suena roto. A Nystrom le pasó haciendo *Henry Hatsworth in the Puzzling Adventure*, cuando un golpe alcanzaba a dos enemigos en el mismo fotograma y los dos se quejaban <F id="15_lib_2014_nystrom_gpp_event_queue" en="«Say what?»" />.
+
+A cambio de todo esto, quien envía pierde el control. Echa la petición y ya no sabe si sonará, ni cuándo. Si lo que necesita es una respuesta, una cola es mala idea.
+
+<Secuencia id="sec-un-golpe-en-la-cola" />
+
+### Cuando un evento provoca otro
+
+Una torreta dispara cuando oye un ruido. Disparar hace ruido, y hay dos torretas. Si se avisan llamándose, el programa se cae enseguida:
+
+<Salida ejemplo="patrones-de-juegos/tarde" paso="acto" />
+
+Es desagradable, y también es una suerte, porque el fallo se ve el primer día. Con una cola, cada aviso termina antes de que empiece el siguiente y la pila no crece. Las torretas se siguen contestando:
+
+<Salida ejemplo="patrones-de-juegos/tarde" paso="vuelta" />
+
+Si lo que se envía mientras se atiende la cola entra en esa misma cola, el fotograma no acaba nunca. Aquí lo corta un tope. Si espera al siguiente, el juego va bien y las torretas disparan para siempre, y eso puede tardar meses en verse. Nystrom da como regla no enviar nada mientras se está atendiendo algo, y aconseja apuntar en un registro lo que pasa por la cola <F id="15_lib_2014_nystrom_gpp_event_queue" en="«You can get stuck in feedback loops»" />.
+
+Cuando la cola es una sola y central, para todo el juego, hay además otro riesgo. Cualquiera puede escribir en ella y cualquiera puede leer, así que es una variable global con mejores modales <F id="15_lib_2014_nystrom_gpp_event_queue" en="«A central event queue is a global variable»" />. La del audio está dentro de `Audio` y nadie más la ve, que es bastante mejor.
+
+## El array que se muerde la cola
+
+<Desarrolla tema="anillo" />
+
+Vaciar la lista entera en cada fotograma sirve si da tiempo a atenderla toda. Si el sonido hay que leerlo del disco, el audio querrá sacar una petición, dejar las demás y volver luego. Eso es una cola, y la forma corriente de tener una sin pedir memoria es un <T id="bufer-circular">búfer circular</T>, el array en el que al llegar al final se sigue por el principio. Con sus dos marcas se vio en <C id="arrays-vectores-y-listas" />. Nystrom le pone otras, que se guardan ya recortadas <F id="15_lib_2014_nystrom_gpp_event_queue" en="«A ring buffer»" />:
+
+<Codigo ejemplo="patrones-de-juegos/anillo" archivo="anillo.cpp" region="con-hueco" />
+
+`cabeza` es el sitio de la petición más antigua y `cola`, el primero libre. Si están en el mismo, no hay nada.
+
+<Predice
+  id="el-anillo-lleno"
+  pregunta="A un anillo así, de 16 sitios, se le quita la pregunta de si está lleno. Se ponen 16 peticiones seguidas y no se saca ninguna. ¿Cuántas dice que hay?"
+  ejemplo="patrones-de-juegos/anillo"
+  paso="anillo"
+>
+  <Opcion>16</Opcion>
+  <Opcion>15, y la última se ha perdido</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-juegos/anillo" paso="anillo" />
+
+Con la número 16, `cola` da la vuelta entera y se para encima de `cabeza`. Lleno y vacío son la misma pareja de números. Las dieciséis siguen en el array, y nadie las va a atender.
+
+  </Respuesta>
+</Predice>
+
+Por eso se deja siempre un sitio sin usar, y en el array de 16 caben 15. La otra manera es la del capítulo de los arrays, que las dos cuentas suban sin parar y se recorten al ir a mirar:
+
+<Codigo ejemplo="patrones-de-juegos/anillo" archivo="anillo.cpp" region="contando" />
+
+Las dos aguantan un millón de operaciones al azar, y las cuentas necesitan que el número de sitios sea una potencia de dos. La última línea de la salida enseña qué pasa si no. Con cuentas de un byte, al pasar de 255 a 0 se salta del sitio 5 al sitio 0 en un anillo de 10. Con 32 bits pasa lo mismo cada cuatro mil millones de peticiones, y ese fallo no lo encuentra nadie probando.
+
+<Lamina id="lam-anillo-de-eventos" recorrido="una-vuelta" />
+
+Con la cola delante, juntar las repetidas se puede hacer al ponerlas o al sacarlas. En `pon` se mira la cola entera cada vez, y eso lo paga quien pide. En `actualiza` lo paga el audio, y entretanto ocupan sitio. Las dos juntan solo lo que está esperando en ese momento. Si el audio atiende muy deprisa, casi nunca habrá dos a la vez, y si va con retraso juntará más. O sea que lo que se oye depende de lo cargado que vaya el ordenador <F id="15_lib_2014_nystrom_gpp_event_queue" en="«Aggregating requests»" />.
+
+¿Y qué se hace con un anillo lleno? Las tres respuestas, tirar, esperar o crecer, y lo que le pasa al resto del sistema con cada una, son el tema de <C id="colas-y-contrapresion" />.
+
+## Lo que hay que saber ya cuando se lea
+
+<Desarrolla tema="vida-de-un-evento" />
+
+Cae un dron, y se apunta en la cola para que el marcador dé los puntos. El marcador lo lee un fotograma después. Los puntos dependen del nivel del dron, y para entonces el dron ya no está:
+
+<Codigo ejemplo="patrones-de-juegos/tarde" archivo="tarde.cpp" region="escena" />
+
+<Salida ejemplo="patrones-de-juegos/tarde" paso="tarde" />
+
+El primer evento dice solo quién ha caído, y al preguntar por él contesta el que ha nacido en su sitio. Ha dado 10 puntos por un dron de 70. En una llamada corriente no puede pasar, porque el mundo está quieto mientras dura, pero con una cola hay que copiar al enviar todo lo que se vaya a necesitar al leer. Por eso los eventos que esperan suelen llevar más datos que los que se atienden en el acto <F id="15_lib_2014_nystrom_gpp_event_queue" en="«The state of the world can change under you»" />.
+
+El tercero lleva el turno del sitio. Es un <T id="handle-con-generacion">handle con generación</T>, y con él al menos se puede saber que ya es otro.
+
+Si el evento lleva un puntero y el dron se ha borrado, lo que se lee es memoria devuelta:
+
+<Codigo ejemplo="patrones-de-juegos/tarde" archivo="puntero.cpp" region="puntero" />
+
+<Salida ejemplo="patrones-de-juegos/tarde" paso="puntero" />
+
+Con esto se puede decidir qué se guarda:
+
+- Una copia dentro de la cola, si el evento son unos cuantos números. Al ponerlo no se pide memoria y al sacarlo no hay nada que devolver, como en los dos ejemplos de arriba.
+- Un `unique_ptr`, si es grande o si los hay de muchos tamaños. La cola pasa a ser la dueña y luego lo es quien lo saca. Cuesta una petición de memoria por evento.
+- Un `shared_ptr`, si lo van a leer varios y no se sabe cuál acabará el último.
+
+Lo de «varios» también hay que decidirlo. El audio lee su cola él solo. Cuando un dron cae quieren saberlo el marcador, la música y los logros, y cada uno tiene que recibirlo. Entonces la cola no se vacía hasta que han leído todos, o cada uno tiene la suya. Hay una tercera forma, en la que cada evento se lo lleva uno solo de los que esperan, y es como se reparten los trabajos en <C id="trabajos-del-fotograma" />.
+
+Si los que escriben o los que leen están en hilos distintos, hacen falta un cerrojo o dos cuentas atómicas. Con un solo hilo a cada lado basta con que cada uno mueva su marca. `pon` solo escribe en `cola` y `saca` solo en `cabeza`, y la otra la miran.
+
+## Mover la torre sin rehacer la grúa
+
+<Desarrolla tema="recalcular-solo-lo-pedido" />
+
+Una grúa son piezas que llevan a otras. La torre lleva el brazo, el brazo lleva el carro, el carro el cable, y el cable el gancho con su contenedor. Cada una guarda dónde está respecto a la que la lleva, en una matriz de cuatro por cuatro. Para pintar el gancho hay que saber dónde está de verdad, y sale de multiplicar las de todas las que tiene por encima. A un árbol así se le llama *grafo de escena*, y las piezas suelen ser un <T id="composite">Composite</T>.
+
+En el puerto, con el suelo, las dos grúas, lo que llevan colgado y 37 contenedores sueltos, son 50 piezas, y la mayor parte del tiempo no se mueve ninguna. Lo más sencillo es recalcularlo todo al pintar. Son 49 productos en cada fotograma, aunque el puerto esté vacío. Se puede guardar el resultado en cada pieza y rehacerlo solo cuando algo se mueva, con todo lo que lleve. Es lo de la columna «al mover»:
+
+<Salida ejemplo="patrones-de-juegos/gruas" paso="contar" />
+
+Va bien hasta que se mueven varias a la vez. En una pelea, la torre avanza, el brazo gira, el carro se desliza y el gancho baja, todo en un fotograma. Al mover la torre se rehacen seis piezas, al girar el brazo cinco de ellas otra vez, y el contenedor del final se calcula cinco veces para pintarse una.
+
+<Ecuacion id="ec-calculos-de-una-cadena" />
+
+La tercera columna no calcula nada al mover. Cada pieza tiene un `bool` que dice si lo guardado ya no vale, y al moverla se marca, con todas las que lleva:
+
+<Codigo ejemplo="patrones-de-juegos/gruas" archivo="gruas.hpp" region="marca" />
+
+La primera línea de `ensucia` corta el camino, porque si una pieza ya estaba marcada es que alguien ha pasado antes por aquí, y las que lleva también lo están. La cuenta se hace cuando alguien pregunta dónde está:
+
+<Codigo ejemplo="patrones-de-juegos/gruas" archivo="gruas.hpp" region="pide" />
+
+A ese `bool` se le llama <Define id="bandera-sucia">bandera sucia</Define>. Da igual cuántas piezas se muevan y en qué orden, cada una se calcula una vez. Y si nadie pregunta por una, porque está detrás de un edificio, no se calcula.
+
+<Predice
+  id="se-mueve-todo"
+  pregunta="Se mueven las 50 piezas en el mismo fotograma, y luego se pintan las 50. ¿Qué ejecuta menos instrucciones?"
+  ejemplo="patrones-de-juegos/gruas"
+  paso="coste"
+>
+  <Opcion>Con la bandera, que nunca hace productos de más</Opcion>
+  <Opcion>Las dos lo mismo, porque son 49 productos</Opcion>
+  <Opcion correcta>Sin bandera, calculándolo todo siempre</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-juegos/gruas" paso="coste" />
+
+Son miles de instrucciones. Los productos son los mismos, y además hay que marcar, preguntar y quitar la marca.
+
+  </Respuesta>
+</Predice>
+
+La bandera gana cuando los datos cambian más veces de las que se leen, o cuando casi nunca cambian. En medio, si todo cambia una vez y todo se lee una vez, solo estorba. Nystrom lo pone como requisito, y añade otro, que el resultado no se pueda ir corrigiendo sobre la marcha. Para saber cuántos contenedores quedan en pie basta con restar uno cada vez que se cae alguno <F id="15_lib_2014_nystrom_gpp_dirty_flag" en="«When to Use It»" />.
+
+<Instrumento id="ins-grafo-con-bandera-sucia" />
+
+Su versión no marca a los hijos. Como en su juego todas las piezas se miran a la vez, al pintar, baja por el árbol y va diciendo a cada una si alguna de las de arriba estaba sucia <F id="15_lib_2014_nystrom_gpp_dirty_flag" en="«Let’s get dirty»" />. Mover una pieza cuesta entonces dos asignaciones, y a cambio nadie puede preguntar por el gancho a mitad de fotograma. Aquí hace falta, porque el imán tiene que saber si hay hierro cerca.
+
+## Lo que se deja para luego hay que pagarlo
+
+<Desarrolla tema="precio-de-aplazar" />
+
+Quien toque una pieza sin pasar por `mueve` deja a las demás sin enterarse:
+
+<Codigo ejemplo="patrones-de-juegos/gruas" archivo="olvido.cpp" region="olvida" />
+
+<Salida ejemplo="patrones-de-juegos/gruas" paso="olvido" />
+
+El contenedor se queda donde estaba, tres metros por detrás de su gancho. Y en cuanto la torre se mueve por otra razón, el error desaparece solo. Quien vaya a buscarlo con el depurador verá una caja descolocada que se arregla al tocar cualquier cosa. La única defensa es que no se pueda cambiar `suya` sin marcar, con el campo privado y una sola función que lo escriba.
+
+Lo segundo que cuesta es que todo llega junto. El puerto se guarda en el disco, y lo derribado hay que mandarlo. Son 256 por 256 casillas de 16 bytes, y la pelea cambia unas cuantas en cada fotograma. Se puede mandar enseguida o esperar:
+
+<Codigo ejemplo="patrones-de-juegos/guardar" archivo="guardar.cpp" region="cuando" />
+
+<Salida ejemplo="patrones-de-juegos/guardar" paso="guardar" />
+
+Son un minuto de partida, 3600 fotogramas. En el segundo cuadro, cuanto más se espera menos se manda, porque una casilla que cambia diez veces se manda una, y a cambio crecen lo que hay que mandar de golpe, de 64 bytes a 80 KB, y lo que se pierde si se va la luz. Los editores de texto que guardan cada pocos minutos están eligiendo una de estas filas <F id="15_lib_2014_nystrom_gpp_dirty_flag" en="«There is a cost to deferring for too long»" />.
+
+El primer cuadro es sobre cuánto vigila cada bandera. Con una por casilla no se manda nada de más, y cada envío lleva 32 bytes que dicen cuál es, el doble que la casilla. Con una sola para todo el puerto, cambiar un ladrillo manda un megabyte. Si lo que cambia está junto, ganan los cuadros de 4 por 4, y si está repartido, ninguna cosa mejora a la bandera por casilla. Hay que saber cómo cambian los datos para elegir.
+
+Lo tercero es la memoria. Para poder decir que lo de antes todavía vale, hay que tenerlo guardado. Son 64 bytes de matriz por pieza que sin bandera no harían falta.
+
+## Un montón lleno de agujeros
+
+<Desarrolla tema="pool-de-particulas" />
+
+Las chispas duran alrededor de un segundo y nacen a cientos. Con `new` y `delete`, el <C id="asignador-por-dentro">montón</C> las va poniendo en los huecos que encuentra, y entre ellas quedan las cosas que nacen a la vez y no se van, como la marca de un golpe o un dron nuevo. Esta es una batalla de diez segundos, con trescientas chispas por fotograma:
+
+<Codigo ejemplo="patrones-de-juegos/pool" archivo="monton.cpp" region="prueba" />
+
+Al acabar no queda ni una chispa. Se mira el montón, y se busca lo más grande que se puede pedir sin que tenga que crecer:
+
+<Salida ejemplo="patrones-de-juegos/pool" paso="monton" />
+
+`algo se queda` es cada cuántos fotogramas nace una de esas cosas. En la primera fila hay 868 KB libres, repartidos en 255 trozos, y el mayor es de 14. Un mapa de 15 KB no cabe en 868. En un ordenador el montón crece y ya está. En una consola la memoria es la que hay, y quien pide y no recibe se cae. Por eso, cuenta Nystrom, a los juegos los tienen días enteros en marcha antes de aceptarlos <F id="15_lib_2014_nystrom_gpp_object_pool" en="«The curse of fragmentation»" />.
+
+En las tres últimas filas, las chispas no se le piden al montón. Viven aparte, en un array que se reserva al empezar y no se devuelve hasta el final. Es el mismo <T id="pool">pool</T> de <C id="arenas-pools-y-slabs" />, usado para una sola clase de objeto. Entre las cosas que se quedan ya no se abre ningún hueco. Todas las casillas miden igual, así que si las chispas y las astillas comparten pool, cada una ocupa lo que la mayor.
+
+Hay que decidir de antemano cuántas caben. Nacen 300 por fotograma y duran 60 de media, así que hay unas 18 000 a la vez, por la <T id="ley-de-little">ley de Little</T>. Con ese número justo, una explosión más grande que las otras no cabe, y hay que pensar qué se hace:
+
+<Codigo ejemplo="patrones-de-juegos/pool" archivo="llena.cpp" region="llena" />
+
+<Salida ejemplo="patrones-de-juegos/pool" paso="llena" />
+
+Con chispas, no crear las que sobran es lo mejor. La pantalla está ya llena de luces y nadie cuenta las que faltan. Quitar las más viejas también vale, porque a las doscientas que se cortan les quedaban seis fotogramas. Con un sonido, en cambio, el jugador nota que su golpe no ha sonado, y se corta el que menos se oiga. Con el jefe del final del nivel no vale ninguna de las dos, y hay que reservar su sitio <F id="15_lib_2014_nystrom_gpp_object_pool" en="«Only a fixed number of objects can be active at any one time»" />.
+
+La primera línea de la salida es otro fallo, y muy fácil de cometer:
+
+<Codigo ejemplo="patrones-de-juegos/pool" archivo="llena.cpp" region="sucia" />
+
+Una chispa de goma quemada echa humo. Se apaga, y en su sitio nace una de soplete, que no debería echarlo. `enciende` ha escrito el color y la duración y se ha olvidado del humo, que sigue como lo dejó la anterior. Con `new` no habría pasado, porque el constructor lo pone a `false`, y al reutilizar un sitio nadie llama al constructor. Tampoco se nota al depurar. Hay montones que llenan de números raros lo que se devuelve, para que se vea si alguien lo usa, y aquí lo que queda es una chispa casi correcta <F id="15_lib_2014_nystrom_gpp_object_pool" en="«Reused objects aren’t automatically cleared»" />. Lo más seguro es asignar el objeto entero, `c = Chispa{…}`, y que no haya campos que recordar.
+
+## Las apagadas saben cuál es la siguiente
+
+<Desarrolla tema="lista-libre-en-los-muertos" />
+
+Para encender una chispa hay que encontrar una apagada. Mirarlas de una en una sale barato con el array vacío:
+
+<Codigo ejemplo="patrones-de-juegos/muertas" archivo="reserva.hpp" region="buscando" />
+
+Con nueve mil encendidas de diez mil, cada chispa nueva mira 9001. Y se encienden de trescientas en trescientas, justo cuando hay más.
+
+Se podría llevar aparte la lista de las que están libres, con un número por cada una. No hace falta, porque de una chispa apagada ya no importan ni la posición ni la velocidad, y en ese sitio cabe de sobra el número de la siguiente apagada:
+
+<Codigo ejemplo="patrones-de-juegos/muertas" archivo="reserva.hpp" region="chispa" />
+
+<Diseccion id="dis-chispa-viva-o-apagada" />
+
+Una <T id="union">unión</T> guarda en los mismos bytes una cosa o la otra, y `queda` dice cuál. Con el número de la primera apagada en `libre_`, encender y apagar es quitar y poner por delante:
+
+<Codigo ejemplo="patrones-de-juegos/muertas" archivo="reserva.hpp" region="reserva" />
+
+<Predice
+  id="una-direccion-o-un-numero"
+  pregunta="Nystrom guarda en la unión un puntero a la siguiente, de 8 bytes. Aquí es un número de 4. La chispa viva ocupa 20 bytes en los dos casos. ¿Cuánto crece la chispa por llevar la lista dentro?"
+  ejemplo="patrones-de-juegos/muertas"
+  paso="mirar"
+>
+  <Opcion>Nada en los dos casos, que para eso es una unión</Opcion>
+  <Opcion correcta>Nada con el número, y 8 bytes con el puntero</Opcion>
+  <Opcion>4 bytes con el número y 8 con el puntero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-de-juegos/muertas" paso="mirar" />
+
+El puntero cabe de sobra en los 20 bytes, pero obliga a que la unión empiece en un múltiplo de 8 y mida un múltiplo de 8. Entre `queda` y ella quedan 4 bytes vacíos, y otros 4 al final. En el libro no se nota, porque sus chispas llevan `double` y ya tenían esa alineación.
+
+  </Respuesta>
+</Predice>
+
+La segunda línea de la salida es el orden. Se han apagado la 1, la 3 y la 0, y al encender salen la 0, la 3 y la 1. La última en apagarse es la primera en volver, y es también la que con más probabilidad sigue en la caché.
+
+<Instrumento id="ins-pool-de-particulas" />
+
+Por cada chispa que se enciende y otra que se apaga, contra el montón, sale esto:
+
+<Salida ejemplo="patrones-de-juegos/muertas" paso="coste" />
+
+Se queda en menos de la tercera parte, y nada se fragmenta. Se pierde lo que el montón vigilaba. Si dos sistemas apagan la misma chispa, `apaga` la mete dos veces en la lista, y la chispa acaba señalándose a sí misma:
+
+<Codigo ejemplo="patrones-de-juegos/muertas" archivo="mirar.cpp" region="dos-veces" />
+
+Desde ese momento, todas las que se enciendan son la misma. La roja y la azul están las dos en la posición de la azul, y no hay ningún aviso. Basta con que `apaga` compruebe que `queda` no es ya cero, y conviene que lo haga siempre.
+
+Para moverlas se sigue recorriendo el array entero, con las apagadas en medio. Se evita teniendo las encendidas delante, como en <C id="diseno-orientado-a-datos" />, y entonces la lista sobra. Lo que da la lista a cambio es que ninguna chispa cambia de sitio mientras vive, y quien tenga su número la puede encontrar.
+
+## Alguien que sepa dónde está el audio
+
+<Desarrolla tema="localizar-un-servicio" />
+
+El imán necesita el audio, el menú también, y la física cuando algo cae. La primera idea es un <T id="singleton">Singleton</T>, y ata a todos a una clase concreta. La otra es pasar el audio como parámetro, y Nystrom dice que es lo primero que hay que probar, porque se ve en la firma quién lo usa <F id="15_lib_2014_nystrom_gpp_service_locator" en="«When to Use It»" />. Se hace pesado cuando una función lo recibe solo para dárselo a otra que está diez llamadas más abajo.
+
+Un <Define id="localizador-de-servicios">localizador de servicios</Define> es un sitio conocido en el que alguien ha dejado dicho quién hace de audio:
+
+<Codigo ejemplo="patrones-de-juegos/localizador" archivo="audio.hpp" region="audio" />
+
+<Codigo ejemplo="patrones-de-juegos/localizador" archivo="audio.hpp" region="guia" />
+
+Quien pide un sonido conoce `Audio`, que es una interfaz, y `Guia`. Que detrás haya unos altavoces, un archivo o un auricular lo sabe solo el código que arranca el juego, que es el que llama a `registra`.
+
+Entre esas dos llamadas tiene que haber un orden. Si el menú se crea antes de registrar el audio y la guía devuelve un puntero nulo, el programa acaba así:
+
+<Salida ejemplo="patrones-de-juegos/localizador" paso="nulo" />
+
+Son dos trozos de programa que no se conocen y que solo funcionan si uno va antes que el otro, y como en ninguno de los dos está escrito, leyéndolos no se ve. A eso se le llama acoplamiento temporal. `SinAudio` lo quita. Es un objeto como los demás, que cumple la interfaz y no hace nada:
+
+<Codigo ejemplo="patrones-de-juegos/localizador" archivo="orden.cpp" region="orden" />
+
+<Salida ejemplo="patrones-de-juegos/localizador" paso="orden" />
+
+El juego ya no se cae, y a cambio el primer sonido del menú se ha perdido sin que nadie lo diga. Para un sonido está bien, pero si el servicio fuera el que guarda la partida sería mucho peor que caerse. Nystrom cuenta que lo que más ha visto en los estudios es una aserción, que para el juego si no hay nadie, y que el objeto vacío va bien en equipos grandes, para que nadie se quede parado porque a otro le falte su parte <F id="15_lib_2014_nystrom_gpp_service_locator" en="«What happens if the service can’t be located?»" />.
+
+Como todos pasan por la guía, se puede cambiar lo que hay detrás con el juego en marcha. Este apunta lo que suena y se lo pasa al de verdad:
+
+<Codigo ejemplo="patrones-de-juegos/localizador" archivo="orden.cpp" region="apunta" />
+
+<Codigo ejemplo="patrones-de-juegos/localizador" archivo="orden.cpp" region="envuelve" />
+
+Es un Decorator, de <C id="patrones-clasicos-de-estructura" />. Quien esté buscando por qué suena algo dos veces lo pone, y los demás no tienen que leer sus mensajes.
+
+Lo que se paga está en la palabra «conocido». Al leer una función ya no se sabe qué necesita. Hay que buscar dentro si en alguna parte pone `Guia::audio()`, y para probarla hay que registrar uno antes. En los juegos hay quizá tres o cuatro cosas que lo merecen, como el audio, el registro de mensajes o la memoria. De cada una hay una sola, y las usa todo el mundo.
+
+## Herramientas que solo tocan lo que les das
+
+<Desarrolla tema="operaciones-prestadas" />
+
+Volvamos al imán del principio. Incluye tres cabeceras, y las otras veintinueve herramientas también. Cuando el equipo de sonido cambia la suya, se recompila medio juego y alguna herramienta deja de funcionar.
+
+La otra manera es que la base ofrezca todo lo que una herramienta puede hacer, y que cada una se escriba solo con eso:
+
+<Codigo ejemplo="patrones-de-juegos/herramientas" archivo="herramienta.hpp" region="base" />
+
+<Codigo ejemplo="patrones-de-juegos/herramientas" archivo="iman.cpp" region="iman" />
+
+Nystrom lo llama <Define id="caja-de-arena-de-subclase">caja de arena de subclase</Define>. `usa` es la caja, donde cada subclase hace lo que quiera, y las funciones protegidas son los juguetes que hay dentro. Que sean protegidas dice para quién son <F id="15_lib_2014_nystrom_gpp_subclass_sandbox" en="«The Pattern»" />. Las que hablan con el resto del juego están en un solo archivo:
+
+<Codigo ejemplo="patrones-de-juegos/herramientas" archivo="herramienta.cpp" region="base" />
+
+Le hemos pedido al compilador que diga de qué cabeceras depende cada archivo, y al lado de cada una salen los que habría que volver a compilar:
+
+<Salida ejemplo="patrones-de-juegos/herramientas" paso="depende" />
+
+`suelta` es el imán del principio, y sale en las tres primeras. De las herramientas nuevas no sale ninguna. En la última línea están todas, y ese es el precio. Lo que antes estaba repartido entre treinta clases y tres cabeceras está ahora entre treinta clases y una, así que cada vez que una herramienta necesite algo nuevo habrá que añadirlo ahí, y al cabo de dos años creciendo de esa manera da miedo tocarla. Cuando empieza a pasar, se parte en trozos, `sonidos()`, `fisica()`, y la base solo los reparte.
+
+También sirve para poner reglas. Si `suena` no deja pasar más de dos sonidos por herramienta, ninguna puede saltárselo, porque no tiene otra forma de sonar.
+
+## Un dron es una línea de un archivo
+
+<Desarrolla tema="tipos-hechos-de-datos" />
+
+De drones hay quince clases, y van a ser cien. Se distinguen en la vida, la velocidad y lo que dicen. Una clase de C++ para cada uno son cien archivos de siete líneas, y para probar si el pesado va mejor con 90 de vida que con 80 hay que compilar.
+
+En lugar de una clase por dron se puede tener una clase para los drones y otra para las clases de dron:
+
+<Codigo ejemplo="patrones-de-juegos/tipos" archivo="tipos.hpp" region="tipo" />
+
+`Tipo` es un <Define id="objeto-tipo">objeto tipo</Define>. Todos los bombarderos señalan al mismo, y crear una clase nueva es crear un objeto, así que puede salir de un archivo:
+
+<Codigo ejemplo="patrones-de-juegos/tipos" archivo="tipos.hpp" region="lee" />
+
+<Codigo ejemplo="patrones-de-juegos/tipos" archivo="drones.txt" />
+
+Un guion es lo que se deja como en el padre. Hay dos maneras de hacer caso de ese guion. Una es preguntar hacia arriba cada vez, como los prototipos de <C id="patrones-de-recorrido-y-creacion" />. La otra, copiar lo que falte al cargar, y olvidarse del padre:
+
+<Codigo ejemplo="patrones-de-juegos/tipos" archivo="tipos.hpp" region="pregunta" />
+
+<Codigo ejemplo="patrones-de-juegos/tipos" archivo="tipos.hpp" region="copia" />
+
+<Codigo ejemplo="patrones-de-juegos/tipos" archivo="carga.cpp" region="cambia" />
+
+<Salida ejemplo="patrones-de-juegos/tipos" paso="carga" />
+
+Al subir la velocidad del dron corriente con el juego en marcha, el pesado se entera si pregunta y no se entera si copió. Mientras se ajusta el juego conviene lo primero, y para entregarlo, lo segundo <F id="15_lib_2014_nystrom_gpp_type_object" en="«Sharing data through inheritance»" />. Preguntar hacia arriba se nota en las instrucciones, y copiar sale más barato incluso que tener una clase por tipo:
+
+<Salida ejemplo="patrones-de-juegos/tipos" paso="leer" />
+
+El dron ocupa 16 bytes de las dos formas, porque el puntero al tipo está donde estaría el de la tabla de funciones virtuales. Nystrom lo dice al revés, que las clases de C++ son este patrón hecho por el compilador <F id="15_lib_2014_nystrom_gpp_type_object" en="«The type objects have to be tracked manually»" />. La penúltima línea de `carga` recuerda qué más hacía el compilador. `rapido` sale de `dorn`, que está mal escrito. En C++ no compilaría, y aquí hay que comprobarlo al leer.
+
+Lo que no cabe en el archivo es el comportamiento. Un número se escribe en una columna, y «rodea la grúa y ataca por detrás» no. Se puede tener un puñado de conductas programadas y que el archivo elija una por su nombre, y si hacen falta muchas más, se acaba necesitando un lenguaje, que es el camino del bytecode que se vio en el mismo capítulo de los prototipos.
+
+## Cuánto cuesta no conocerse
+
+<Desarrolla tema="precio-de-desacoplar" />
+
+Todo lo de este capítulo pone algo entre dos trozos de programa. Pedir un sonido se puede hacer de cuatro maneras, y en instrucciones se parecen:
+
+<Codigo ejemplo="patrones-de-juegos/precio" archivo="maneras.cpp" region="maneras" />
+
+<Salida ejemplo="patrones-de-juegos/precio" paso="cuesta" />
+
+El localizador añade una lectura al parámetro, porque en cada vuelta hay que volver a mirar quién está registrado. La cola son once más que una llamada, contando ponerlo y sacarlo. Ni con mil sonidos por fotograma se notaría cuál se ha usado. Lo que sí tarda la cola es en contestar. Si el audio la mira una vez por fotograma, el golpe puede sonar hasta 16,7 ms después de pedirlo.
+
+El precio de verdad está en otra parte:
+
+<Comparativa titulo="Qué separa cada uno y qué se pierde">
+
+| Patrón                      | Qué deja de saberse                | Qué cuesta en marcha                         | Qué se vuelve más difícil                                |
+| --------------------------- | ---------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| Cola de eventos             | Cuándo se hace                     | Hasta un fotograma de retraso                | Seguir con el depurador quién ha pedido qué              |
+| Bandera sucia               | Cuándo se calcula                  | Una comprobación al leer, y guardar lo viejo | Encontrar a quien no ha marcado                          |
+| Pool de objetos             | Cuándo se pide la memoria          | Los sitios vacíos                            | Ver un campo que se ha quedado de la vida anterior       |
+| Localizador de servicios    | Quién lo hace                      | Una lectura y una llamada virtual            | Saber qué necesita una función sin leerla entera         |
+| Caja de arena de subclase   | De dónde sale cada operación       | Una llamada más                              | Cambiar la base                                          |
+| Objeto tipo                 | De qué clase es, hasta que se lee  | Un puntero por objeto                        | Darle a un tipo una conducta que no tenga ningún otro    |
+
+</Comparativa>
+
+En la columna de la derecha hay casi siempre lo mismo. Lo que antes se veía siguiendo una llamada ahora está repartido entre dos sitios y un momento. Merece la pena si esas dos partes cambian por separado, las escribe gente distinta o una tarda mucho más que la otra. Con dos funciones que siempre se tocan a la vez, el parámetro de toda la vida hace lo mismo y se entiende leyendo una línea.
+
+En el laboratorio de las partículas se ve lo que pasa con la memoria cuando cada una se pide por su cuenta:
+
+<Laboratorio id="lab10" escena="arquitecturas/objetos-desperdigados" />
+
+<Ejercicio id="el-anillo-de-ocho" titulo="El anillo de ocho sitios" tipo="lapiz">
+
+Un anillo de 8 sitios, con `cabeza` y `cola` a cero y un sitio que se deja siempre vacío. Se ponen las peticiones 1 a 5, se sacan tres, se ponen de la 6 a la 10 y se sacan cinco.
+
+1. ¿Qué hay escrito en cada sitio al terminar?
+2. ¿Dónde están `cabeza` y `cola`, y cuántas esperan?
+3. ¿Ha estado lleno en algún momento? ¿Cuántas más cabrían ahora?
+
+<Pista>
+
+Sacar una petición no borra nada. Solo mueve `cabeza`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="patrones-de-juegos/ejercicios" paso="anillo8" />
+
+1. 9, 10, 3, 4, 5, 6, 7 y 8. Las dos últimas han dado la vuelta y han escrito encima de la 1 y la 2, que ya se habían atendido. De la 3 a la 8 siguen escritas, y también están atendidas.
+2. Las dos han dado la vuelta. `cabeza` está en 0 y `cola` en 2, y esperan la 9 y la 10.
+3. Sí. Después de poner la 10 había siete esperando, de la 4 a la 10, que son todas las que caben. Ahora caben cinco más.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-la-bandera-estorba" titulo="Que la bandera salga perdiendo" tipo="instrumento">
+
+<Instrumento id="ins-grafo-con-bandera-sucia" />
+
+1. Mueve piezas hasta que la bandera haga tantos productos como calcularlo todo al pintar. ¿Cuántas has tenido que mover, y cuáles?
+2. Busca el caso contrario, en el que calcular al mover haga muchos más que las otras dos.
+3. ¿Qué cambiaría si la mitad de las piezas no se pintaran?
+
+<Pista>
+
+Una pieza que se mueve ensucia a todas las que lleva. ¿Cuál lleva a todas?
+
+</Pista>
+
+<Solucion>
+
+1. Basta con mover una, el suelo. Todas dependen de él, y los 49 productos hay que hacerlos. A partir de ahí la bandera solo añade trabajo.
+2. Una cadena larga en la que se mueven todas las piezas en el mismo fotograma. Con las cinco de una grúa y su contenedor son 20 contra 6. Con una cadena de veinte serían 210 contra 20.
+3. Con la bandera, las que no se pintan no se calculan, siempre que nadie más pregunte por ellas. Calculándolo al pintar tampoco, si se puede cortar una rama entera. La que las calcula todas es la que lo hace al mover.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-clases-en-un-archivo" titulo="De subclases a un archivo" tipo="codigo">
+
+Estos enemigos son tres subclases, y cada una hace una cosa u otra según a qué distancia esté la grúa:
+
+<Codigo ejemplo="patrones-de-juegos/ejercicios" archivo="tipos.cpp" region="antes" />
+
+Conviértelos en un objeto tipo que se lea de un archivo. Tienen que hacer lo mismo a cualquier distancia. ¿Qué enemigo nuevo se podría añadir sin compilar, y cuál no?
+
+<Pista>
+
+Los tres tienen la misma forma, algo que hacen si la grúa está cerca y algo que hacen si no. ¿Y el camión, que hace siempre lo mismo?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="patrones-de-juegos/ejercicios" archivo="tipos.cpp" region="despues" />
+
+<Codigo ejemplo="patrones-de-juegos/ejercicios" archivo="tipos.cpp" region="archivo" />
+
+El camión tiene las dos columnas iguales. A 3, 10 y 100 metros hacen lo mismo que las clases:
+
+<Salida ejemplo="patrones-de-juegos/ejercicios" paso="tipos" />
+
+Se puede añadir una mina que explote a menos de dos metros y espere si no, siempre que «explota» sea una acción que el juego ya sepa hacer. Uno que huya cuando le quede poca vida no cabe, porque aquí solo se mira la distancia. Habría que añadir una columna, y la función que la lee, y eso es compilar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-logro-de-la-pelea" titulo="Un logro sin tocar la pelea" tipo="diseno">
+
+Hay que dar un logro cuando el jugador tira diez drones con un solo golpe. El código de la pelea no debería saber que existen los logros. Di qué patrones usarías, qué lleva cada evento y qué puede salir mal.
+
+<Pista>
+
+¿Cómo se sabe que diez caídas son del mismo golpe, si llegan en fotogramas distintos?
+
+</Pista>
+
+<Solucion>
+
+La pelea pone en una cola «ha caído un dron», y los logros la leen. Es una cola, y no un Observer, si comprobar los logros puede tardar o si están en otro hilo. Si no, con el Observer basta y es más sencillo.
+
+El evento lleva el número del golpe, además del tipo del dron y del jugador. Sin él habría que adivinarlo por lo juntos que llegan, y dos golpes seguidos se confundirían. El nivel o el nombre que se vayan a enseñar van también dentro, porque cuando se lea el evento el dron ya no estará.
+
+Los logros llevan la cuenta por golpe. Alguna vez habrá que olvidar los golpes viejos, o la tabla crecerá toda la partida. Vale con guardar los últimos dieciséis en un anillo.
+
+Pueden salir mal tres cosas. Si la cola se llena y se tiran eventos, una pelea grande, que es cuando se consigue el logro, es también cuando se pierde. Aquí es mejor que crezca. Si dar el logro hace caer un dron, por ejemplo con fuegos artificiales que explotan, hay un bucle. Y si la cola junta los eventos iguales, como la del audio, diez caídas se quedan en una.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,58 @@
+{
+  "id": "paquetes-y-lambdas/nave",
+  "huella": "23ab65f24fe3fb8cb7d9a197ac085b74718dc6f856b10de02735216d3ae0ed8c",
+  "huellas": {
+    "manifiesto": "0d616a0bf7b4893e2019b4f9678927f2da372d55e6720feca3155458f8081bee",
+    "archivos": [
+      {
+        "nombre": "nave.cpp",
+        "huella": "4fb6d3ec772a74ab7f9013ca9025450f9aa7628b044c19cbefd0d30d7eb21377"
+      },
+      {
+        "nombre": "igual.cpp",
+        "huella": "8f52f565a717ab891fd326b38a550c7f330ea55e9b2b78f8c17672143e67a3e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:06.224Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nave",
+      "orden": "g++ -std=c++23 -Wall -Wextra nave.cpp -o nave && ./nave",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40 100\n",
+      "errores": ""
+    },
+    {
+      "id": "nave-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nave.cpp -o nave && ./nave",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "40 100\n",
+      "errores": ""
+    },
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++20 -Wall -Wextra -c igual.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "igual.cpp: In lambda function:\nigual.cpp:3:26: warning: implicit capture of ‘this’ via ‘[=]’ is deprecated in C++20 [-Wdeprecated]\n    3 |     auto leer() { return [=] { return vida; }; }\n      |                          ^\nigual.cpp:3:26: note: add explicit ‘this’ or ‘*this’ capture\n"
+    },
+    {
+      "id": "igual-clang",
+      "orden": "clang++ -std=c++20 -Wall -Wextra -Wdeprecated -c igual.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "igual.cpp:3:39: warning: implicit capture of 'this' with a capture default of '=' is deprecated [-Wdeprecated-this-capture]\n    3 |     auto leer() { return [=] { return vida; }; }\n      |                                       ^\nigual.cpp:3:27: note: add an explicit capture of 'this' to capture '*this' by reference\n    3 |     auto leer() { return [=] { return vida; }; }\n      |                           ^\n      |                            , this\n1 warning generated.\n"
+    }
+  ]
+}

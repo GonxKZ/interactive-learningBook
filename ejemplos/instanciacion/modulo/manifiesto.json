@@ -1,0 +1,65 @@
+{
+  "id": "instanciacion/modulo",
+  "titulo": "Una plantilla exportada",
+  "determinista": true,
+  "archivos": [
+    "mates.cppm",
+    "usa.cpp",
+    "con-int.cppm"
+  ],
+  "pasos": [
+    {
+      "id": "objetos",
+      "titulo": "El objeto del módulo y el de quien lo importa",
+      "orden": "g++ -std=c++23 -fmodules -c -x c++ mates.cppm -o mates.o\ng++ -std=c++23 -fmodules -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "maximo@mates<int>"
+        }
+      }
+    },
+    {
+      "id": "objetos-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 --precompile mates.cppm -o mates.pcm\nclang++ -std=c++23 -c mates.pcm -o mates.o\nclang++ -std=c++23 -fmodule-file=mates=mates.pcm -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "maximo"
+        }
+      }
+    },
+    {
+      "id": "escondida",
+      "titulo": "Nombrar la que no se exporta",
+      "orden": "g++ -std=c++23 -fmodules -c -x c++ mates.cppm -o mates.o\ng++ -std=c++23 -fmodules -DESCONDIDA -c usa.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘va_antes’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "con-int",
+      "titulo": "Con la de `int` hecha en el módulo",
+      "orden": "g++ -std=c++23 -fmodules -c -x c++ con-int.cppm -o mates.o\ng++ -std=c++23 -fmodules -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U int maximo@mates<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "con-int-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 --precompile con-int.cppm -o mates.pcm\nclang++ -std=c++23 -c mates.pcm -o mates.o\nclang++ -std=c++23 -fmodule-file=mates=mates.pcm -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U int maximo@mates<int>(int, int)"
+        }
+      }
+    }
+  ]
+}

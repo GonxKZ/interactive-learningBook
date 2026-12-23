@@ -1,0 +1,78 @@
+{
+  "id": "instanciacion/fases",
+  "huella": "f502527bb3d1db9ee09b341a77dfbe3069480d0e7c4e86ee6badbae646c5b26d",
+  "huellas": {
+    "manifiesto": "f72e4cc75a530e617c9edfed411ea5530bf3072ad8fba693dd30e38acba5ccc2",
+    "archivos": [
+      {
+        "nombre": "nombres.cpp",
+        "huella": "2acff96da2051c432e630b608ac3e7520e1bf465a602aa881f9259d7a9752b0f"
+      },
+      {
+        "nombre": "primera.cpp",
+        "huella": "b594981024bedd0362a2466db4b34fd6bbf32b06611182f45534e8e3872f6dba"
+      },
+      {
+        "nombre": "segunda.cpp",
+        "huella": "32ebd5fc84902a508066611e9227fb9a134a0a8cf6956b7c9dd0ac271734d5e7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:26:23.848Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nombres",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "anunciar(double)\nanunciar(int)\nanunciar(Metros)\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "anunciar(double)\nanunciar(int)\nanunciar(Metros)\n",
+      "errores": ""
+    },
+    {
+      "id": "primera",
+      "orden": "g++ -std=c++23 -c primera.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "primera-clang",
+      "orden": "clang++ -std=c++23 -c primera.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "primera.cpp:3:9: error: cannot initialize a variable of type 'int' with an lvalue of type 'const char[5]'\n    3 |     int n = \"hola\";\n      |         ^   ~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "segunda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c segunda.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "segunda.cpp: In instantiation of ‘void guardar(T) [with T = int]’:\nsegunda.cpp:6:22:   required from here\n    6 | void usar() { guardar(7); }\n      |               ~~~~~~~^~~\nsegunda.cpp:3:7: error: request for member ‘no_existe’ in ‘x’, which is of non-class type ‘int’\n    3 |     x.no_existe();\n      |     ~~^~~~~~~~~\n"
+    },
+    {
+      "id": "segunda-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c segunda.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "segunda.cpp:3:6: error: member reference base type 'int' is not a structure or union\n    3 |     x.no_existe();\n      |     ~^~~~~~~~~~\nsegunda.cpp:6:15: note: in instantiation of function template specialization 'guardar<int>' requested here\n    6 | void usar() { guardar(7); }\n      |               ^\n1 error generated.\n"
+    }
+  ]
+}

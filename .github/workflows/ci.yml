@@ -50,8 +50,8 @@ jobs:
           # Los nombres de los trabajos de abajo, uno por cada parte. Si uno cambia y aquí no, se repiten todos.
           PRIMERAS: >-
             ["Higiene del repositorio", "Tipos y arquitectura", "Cobertura", "Mil casos al azar", "Construcción",
-            "Páginas en Chrome (1 de 5)", "Páginas en Chrome (2 de 5)", "Páginas en Chrome (3 de 5)",
-            "Páginas en Chrome (4 de 5)", "Páginas en Chrome (5 de 5)",
+            "Páginas en Chrome (1 de 6)", "Páginas en Chrome (2 de 6)", "Páginas en Chrome (3 de 6)",
+            "Páginas en Chrome (4 de 6)", "Páginas en Chrome (5 de 6)", "Páginas en Chrome (6 de 6)",
             "Dibujos en Chrome (1 de 6)", "Dibujos en Chrome (2 de 6)", "Dibujos en Chrome (3 de 6)",
             "Dibujos en Chrome (4 de 6)", "Dibujos en Chrome (5 de 6)", "Dibujos en Chrome (6 de 6)",
             "Láminas en 3D (gesto-de-la-lamina)", "Láminas en 3D (levantable)"]
@@ -222,13 +222,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        parte: [1, 2, 3, 4, 5]
+        parte: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/preparar
       # Algunas pruebas miran el libro publicado, y construirlo es menos de un minuto.
       - run: pnpm build
-      - run: pnpm navegador --project=paginas --shard="$PARTE"
+      # Cada proceso abre el libro entero. Con cuatro, a la máquina se le acaba la memoria.
+      - run: pnpm navegador --project=paginas --workers=3 --shard="$PARTE"
         env:
           PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
 

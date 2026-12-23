@@ -1,0 +1,472 @@
+Una pila guarda las notas de una clase. Está escrita en TypeScript, y en la línea 14 alguien ha metido un texto donde tenían que ir números:
+
+<Codigo ejemplo="genericos-comparados/notas" archivo="notas.ts" resalta="1-4,6-11,13-14,17" />
+
+El compilador lo ve:
+
+<Salida ejemplo="genericos-comparados/notas" paso="typescript" />
+
+<Predice id="la-nota-mas-alta" pregunta="Se ejecuta de todas formas. ¿Qué pasa?">
+  <Opcion>No hay nada que ejecutar, porque no ha compilado</Opcion>
+  <Opcion>Se para al llegar a la línea 14</Opcion>
+  <Opcion correcta>Termina, y dice que la nota más alta es «nueve»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-comparados/notas" paso="typescript-corre" />
+
+  </Respuesta>
+</Predice>
+
+El error estaba bien puesto, y el programa se ha escrito igual, en `notas.js`. Al ejecutarlo ya no queda nada que distinga una pila de números de otra. Se empieza por «nueve» y se pregunta si 7 es mayor. Para compararlos, JavaScript intenta convertir el texto en un número, y como no puede, contesta que no, así que ni el 7 ni el 10 le quitan el puesto a la palabra que entró primero.
+
+En otros lenguajes esta pila se escribe casi igual. Lo que cambia es quién ve el error, en qué momento, cuánto ocupa cada nota y cuántas veces se compila `maximo`.
+
+## Quién se da cuenta, y cuándo
+
+<Desarrolla tema="mismo-programa" />
+
+Esta es la de C++, con la misma línea de más:
+
+<Codigo ejemplo="genericos-comparados/notas" archivo="notas.cpp" resalta="4-8,10-16,20" />
+
+La de Rust, donde `maximo` tiene que decir que `T` se puede comparar:
+
+<Codigo ejemplo="genericos-comparados/notas" archivo="notas.rs" resalta="1-8,10-16,20" />
+
+La de Java, que dice lo mismo con una interfaz:
+
+<Codigo ejemplo="genericos-comparados/notas" archivo="Notas.java" resalta="3-6,9-14,18" />
+
+Y la de Python, que desde la versión 3.12 tiene corchetes para esto:
+
+<Codigo ejemplo="genericos-comparados/notas" archivo="notas.py" resalta="1-6,9-14,18" />
+
+C no tiene genéricos. Se pueden imitar con una macro que recibe el tipo y escribe una `struct` y sus funciones, con un nombre distinto cada vez para que no choquen. Con `PILA(Enteros, int)` se pide una:
+
+<Codigo ejemplo="genericos-comparados/notas" archivo="notas.c" resalta="4-18,20,24" />
+
+Las seis dan 10 si se quita la línea del texto. Con ella ocurre esto:
+
+<Comparativa titulo="Qué dice cada uno del texto en la pila de números">
+
+| Lenguaje | Al compilar | Al ejecutar |
+|---|---|---|
+| C | Error | No hay programa |
+| C++ | Error | No hay programa |
+| Rust | Error | No hay programa |
+| Java | Error | No hay programa |
+| TypeScript | Error, y escribe el programa | Da por buena la nota «nueve» |
+| Python | No se compila aparte | Error al comparar el 7 con el texto |
+
+</Comparativa>
+
+El de Python sale en la línea 12, dentro de `maximo`:
+
+<Salida ejemplo="genericos-comparados/notas" paso="python" />
+
+En la 18, que es donde está el fallo, no ha dicho nada. Si el programa guardara hoy las notas y las comparase al mes siguiente, el error saldría al mes siguiente, señalando una línea que está bien y con la culpable ya olvidada. De un texto suelto en una pila de enteros se puede hasta sacar algo con sentido, y entonces no hay error nunca:
+
+<Codigo ejemplo="genericos-comparados/pato" archivo="sola.py" resalta="9-11" />
+
+<Salida ejemplo="genericos-comparados/pato" paso="sola" />
+
+## Las preguntas que los distinguen
+
+<Desarrolla tema="ejes" />
+
+De un genérico se pueden preguntar cuatro cosas, y con las respuestas se entiende casi todo lo que viene después:
+
+1. ¿Cuándo se mira si lo que hay dentro está bien, al escribirlo o al usarlo?
+2. ¿Cuántas veces se compila?
+3. ¿Dónde se guarda cada valor, en la propia pila o en otro sitio?
+4. Cuando el programa ya está en marcha, ¿se puede saber que la pila era de enteros?
+
+Para la primera sirve una función que pide algo que no ha avisado. `doble` llama a `area`, y en ningún sitio dice que `T` la tenga:
+
+<Codigo ejemplo="genericos-comparados/cuerpo" archivo="Doble.java" resalta="2-4" />
+
+<Predice id="pedir-sin-avisar" pregunta="Nadie llama a `doble`. ¿En cuáles compila, entre C++, Java, Rust y TypeScript?">
+  <Opcion>En ninguno, porque a `T` le puede faltar `area`</Opcion>
+  <Opcion correcta>Solo en C++</Opcion>
+  <Opcion>En los cuatro, porque no se usa</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-comparados/cuerpo" paso="java" />
+
+<Salida ejemplo="genericos-comparados/cuerpo" paso="rust" />
+
+<Salida ejemplo="genericos-comparados/cuerpo" paso="typescript" />
+
+<Salida ejemplo="genericos-comparados/cuerpo" paso="cpp" />
+
+  </Respuesta>
+</Predice>
+
+Java, Rust y TypeScript miran el cuerpo una sola vez, al escribirlo, y solo dejan usar lo que se ha pedido para `T`. C++ se espera a saber qué es `T`, y por eso no protesta hasta que alguien hace `doble(7)`, y entonces señala la línea 3, que a lo mejor ha escrito otra persona:
+
+<Salida ejemplo="genericos-comparados/cuerpo" paso="cpp-usar" />
+
+Con un <T id="concepto">concepto</T> se puede hacer que el error salga en la llamada. El cuerpo se sigue mirando al usarlo, y si pide algo que no está en el concepto, nadie lo dice hasta entonces (<C id="conceptos" />). Python tampoco mira nada al leer la función, y se entera cuando la ejecuta.
+
+La cuarta pregunta se contesta con dos pilas, una de números y otra de textos. El programa mira si son de la misma clase:
+
+<Codigo ejemplo="genericos-comparados/clases" archivo="Clases.java" resalta="7-10" />
+
+En Java escribe `true`, y en TypeScript también. En C++ y en Rust, `false`, porque son dos tipos que solo se parecen en el nombre y que el compilador ha escrito por separado. Python contesta con dos líneas:
+
+<Codigo ejemplo="genericos-comparados/clases" archivo="clases.py" resalta="6-9" />
+
+<Salida ejemplo="genericos-comparados/clases" paso="python" />
+
+Las dos son de la misma clase, y cada objeto lleva apuntado qué se escribió entre los corchetes. Está ahí por si a alguien le interesa, y a la pila no le interesa.
+
+## Una copia para cada tipo
+
+<Desarrolla tema="cpp" />
+
+En C++, `Pila<int>` y `Pila<std::string>` son dos clases, cada una con sus funciones, y `maximo` se compila dos veces (<C id="instanciacion" />). Como al compilar ya se sabe qué es `T`, los `int` van seguidos en la memoria, y comparar dos es una instrucción. La macro de C hace lo mismo, y es quien la usa el que tiene que acordarse de pedir una copia para cada tipo y ninguna dos veces.
+
+También en C++ se puede escribir una sola función para todos los tipos. Recibe direcciones y otra función que sabe comparar, que es lo que hace `qsort`. En estos rayos X están las dos maneras de contar cuántos números pasan de uno dado:
+
+<RayosX id="rx-pila-generica-comparada" />
+
+Las dos copias de la plantilla no se podrían juntar en una, porque sus instrucciones son distintas y avanzan de cuatro en cuatro bytes o de ocho en ocho. La de las direcciones vale para cualquier cosa, y a cambio tiene que leer dónde está cada dato y hacer una llamada para compararlo, porque ella no sabe si lo que hay ahí es un `int` o un `double`.
+
+El precio de la copia es el código. En esta mesa se ve lo que crece al añadir tipos:
+
+<Laboratorio id="lab06" escena="una-copia-por-tipo/cada-tipo-cuesta" />
+
+## Una para todos, y cada número en su caja
+
+<Desarrolla tema="java" />
+
+A Java los genéricos le llegaron con muchos programas ya escritos, y tenían que seguir funcionando. Gilad Bracha, Martin Odersky, David Stoutamire y Philip Wadler presentaron en 1998 una extensión, GJ, que se traducía a Java corriente. Quitaba los parámetros de tipo, ponía en su lugar `Object` o el límite que tuvieran, y añadía las conversiones que hicieran falta <F id="08-paper-1998-bracha-odersky-wadler-gj" en="pág. 1" />. Es decir, escribía el programa que habría escrito una persona sin genéricos.
+
+Así, una pila compilada antes, sin genéricos, y la nueva son la misma clase, y las bibliotecas no hubo que escribirlas dos veces. Es el <T id="borrado-de-genericos" adelanto="compilar un solo código para todos los tipos y olvidar para cuál era">borrado de genéricos</T>, y sus detalles, con los <T id="metodo-puente" adelanto="unos métodos que añade el compilador para que las clases derivadas sigan encajando">métodos puente</T> incluidos, están en <C id="genericos-en-java">Genéricos que se borran al compilar</C>.
+
+Para que una sola función valga para todos los tipos, todos tienen que ocupar lo mismo, y en Java lo que ocupa lo mismo son las direcciones. Un `int` no es una dirección, así que cada número va en un objeto `Integer`, que es lo que se llama <T id="boxing" adelanto="guardar un valor que no es un objeto dentro de uno">meter en una caja</T>, y ahí está la respuesta de Java a la tercera pregunta. Los límites se comprueban al escribir la función, y por eso `maximo` tiene que pedir `Comparable`.
+
+La especificación admite que no guardar los tipos es una de las decisiones más discutidas del lenguaje, y da como razón los programas que ya existían <F id="08-spec-2025-oracle-jls25-ch4" en="§4.7" />.
+
+## Rust mira antes y copia después
+
+<Desarrolla tema="rust" />
+
+Rust ha juntado las dos cosas. Comprueba el cuerpo una vez, con los rasgos que se hayan pedido, y luego hace una copia por cada tipo que se use. A esto último lo llama <T id="monomorfizacion">monomorfización</T>, y con ello un genérico tarda lo mismo que una función escrita a mano para ese tipo <F id="08-guide-2026-rust-book-ch10-generics" en="«Performance of Code Using Generics»" />.
+
+Una pila de Rust es de un solo tipo, igual que la de C++. Si hace falta mezclar, se guarda un <T id="objeto-rasgo" adelanto="un valor del que solo se sabe qué rasgo cumple">objeto de rasgo</T>, que es una dirección acompañada de la tabla que dice qué se puede hacer con lo que hay en ella:
+
+<Codigo ejemplo="genericos-comparados/dyn" archivo="dyn.rs" resalta="8-10,13" />
+
+<Salida ejemplo="genericos-comparados/dyn" paso="dyn" />
+
+De 4 bytes se ha pasado a 16, y además el dato está en otro sitio. Es lo que en Java pagan todos los números, y aquí se paga cuando se escribe `dyn` (<C id="rasgos-en-rust">Rasgos y genéricos en Rust</C>).
+
+## El genérico que sigue ahí al ejecutar
+
+<Desarrolla tema="dotnet" />
+
+Andrew Kennedy y Don Syme presentaron en 2001 otra manera, para la máquina virtual de .NET. Ellos sí podían cambiarla, y metieron en ella los genéricos. El programa compilado dice `Stack<int>`, y es la máquina la que decide qué hacer con eso cuando llega el momento.
+
+Lo decide según el tipo. La primera vez que alguien usa un `Stack<int>` escribe una copia para `int`, con los números seguidos y sin cajas. Para `double` escribe otra. En cambio, todas las clases comparten una sola copia, porque de todas se guarda la dirección, y las instrucciones serían las mismas <F id="08-paper-2001-kennedy-syme-clr-generics" en="§4.1, pág. 7" />.
+
+El tipo entero va además con cada objeto. En C#, preguntar si algo es un `Stack<string>` tiene respuesta, y si es un `Stack<int>`, la conversión lanza una excepción <F id="08-paper-2001-kennedy-syme-clr-generics" en="§2.2, pág. 3" />. A un genérico así se le llama <Define id="generico-reificado">reificado</Define>, que viene a querer decir convertido en cosa. Como la copia que comparten las clases vale lo mismo para `string` que para `Object`, cuando el código necesita saber con cuál está trabajando lo mira en una tabla que cuelga del objeto, a la que llaman diccionario.
+
+En esta máquina no hay .NET, así que las medidas son las del artículo. Compararon tres pilas, metiendo y sacando números muchas veces. Con `int`, la que los guardaba como `Object`, en cajas, tardaba 8,5 segundos. La genérica, 1,8, y la escrita a mano para `int`, 2,0. Con textos, que ya eran direcciones, casi no había diferencia, 3,5, 2,9 y 3,1 <F id="08-paper-2001-kennedy-syme-clr-generics" en="figura 9, pág. 10" />.
+
+## Lo que unos pueden y otros no
+
+<Desarrolla tema="mito-14" />
+
+Hasta aquí, los genéricos parecen lo mismo hecho más deprisa o más despacio. Hay un programa con el que se ve que no lo son:
+
+<Mito n={14} />
+
+`hondo` recibe un número y, si no ha terminado, se llama a sí misma con ese número metido en una caja. La segunda vez recibe una `Caja<int>`, la tercera, una `Caja<Caja<int>>`, y así cinco veces. En TypeScript, con todo lo que se ha borrado, son cinco llamadas a la misma función:
+
+<Codigo ejemplo="genericos-comparados/hondo" archivo="hondo.ts" resalta="5-8" />
+
+Java y Python también escriben un 5. En C++ y en Rust hay que hacer una copia de `hondo` por cada tipo, y para saber qué tipos hacen falta hay que leer la función, que siempre pide uno más. Que se vaya a parar a la quinta depende de `n`, que no se conoce hasta ejecutar, así que el compilador sigue haciendo copias hasta que llega a su límite. Rust se rinde también, y enseña el principio del tipo por el que iba:
+
+<Salida ejemplo="genericos-comparados/hondo" paso="rust" />
+
+Si el número forma parte del tipo, el compilador puede contar, y entonces C++ hace las seis copias y ninguna más:
+
+<Codigo ejemplo="genericos-comparados/hondo" archivo="hondo-si.cpp" resalta="6-10,12" />
+
+<Salida ejemplo="genericos-comparados/hondo" paso="cpp-si" />
+
+La máquina de .NET puede con la primera versión, porque hace cada copia cuando le llega el turno y no intenta adivinar cuántas van a ser <F id="08-paper-2001-kennedy-syme-clr-generics" en="§4.1, pág. 7" />.
+
+Esta diferencia está en lo que se puede escribir. Las otras se miden. `maximo` para `int` y para `std::string` son dos funciones en C++ y una en Java, y un entero en una pila ocupa 4 bytes en Rust y cinco o seis veces más en Java, como veremos con los seis lenguajes juntos.
+
+### Contar los tipos antes de copiar
+
+<Desarrolla tema="go" />
+
+A Go le faltaban los genéricos, y Rob Pike escribió a Philip Wadler para pedirle ayuda. El artículo que salió de ahí, en 2020, se llama *Featherweight Go*, y es de Robert Griesemer, Wadler y seis personas más. Describe un Go muy pequeño, con lo justo para que se pueda demostrar algo sobre él, y le añade genéricos <F id="08-paper-2020-griesemer-wadler-featherweight-go" en="§1, pág. 1" />.
+
+Los traducen haciendo una copia por tipo. Primero reúnen todos los tipos que el programa va a necesitar, siguiendo las llamadas desde `main`, y después escriben una función para cada uno. Demuestran que el programa traducido tiene los tipos bien y hace, paso a paso, lo mismo que el original <F id="08-paper-2020-griesemer-wadler-featherweight-go" en="§5.4, págs. 24 y 25" />.
+
+`hondo` se les cruzó en el camino, porque reunir sus tipos no acaba nunca. Lo que hacen es reconocer los programas como ese antes de empezar, y rechazarlos. La comprobación siempre termina, y si deja pasar un programa, sus copias son un número finito. A cambio rechaza alguno que habría funcionado, por ejemplo si `hondo` está escrita y nadie la llama <F id="08-paper-2020-griesemer-wadler-featherweight-go" en="§5.3, pág. 24" />.
+
+El artículo es un modelo, y no dice cómo tiene que hacerlo un compilador. Sus autores ya contaban con que al final habría una mezcla de copias y de tipos que se pasan al ejecutar, como en .NET <F id="08-paper-2020-griesemer-wadler-featherweight-go" en="§1, pág. 3" />.
+
+## Quitar los tipos y dejar lo demás
+
+<Desarrolla tema="typescript" />
+
+TypeScript no tiene que decidir cuántas copias hacer, porque no hace ninguna. Quita los tipos, y lo que queda es JavaScript:
+
+<Codigo ejemplo="genericos-comparados/sin-tipos" archivo="pila.ts" resalta="1-5,7,9" />
+
+<Salida ejemplo="genericos-comparados/sin-tipos" paso="pila" />
+
+Han desaparecido `<T>`, `private`, los tipos de los parámetros y el `!` de la línea 9, que le decía al compilador que ahí iba a haber un número. No se ha puesto ninguna comprobación en su sitio. Java deja una conversión en cada lugar donde se saca algo, de manera que si dentro hay otra cosa el programa se para, y aquí sigue como si nada.
+
+<Diseccion id="dis-pila-de-typescript" />
+
+Hay tres maneras de decir que un parámetro puede ser cualquier cosa, y no son la misma:
+
+<Codigo ejemplo="genericos-comparados/sin-tipos" archivo="tres.ts" />
+
+<Salida ejemplo="genericos-comparados/sin-tipos" paso="tres" />
+
+Con `any` se apaga la comprobación, y la línea 5 multiplica un texto por dos sin que nadie lo impida. Con `unknown` se dice que no se sabe qué es, y hay que averiguarlo antes de usarlo. Con `T` se apunta. La función no sabe qué ha recibido, pero quien la llama sabe que le devuelven lo mismo que dio, un texto, y por eso la 7 tampoco se deja <F id="08-guide-2026-typescript-handbook-generics" en="«Hello World of Generics»" />.
+
+### Dos clases que son la misma
+
+TypeScript compara los tipos por lo que tienen dentro, y no por su nombre (<C id="que-es-un-tipo">Qué es un tipo</C>). Eso llega a los genéricos:
+
+<Codigo ejemplo="genericos-comparados/sin-tipos" archivo="formas.ts" resalta="1-2,6-7" />
+
+Compila entero. Una nota y un precio son los dos un objeto con un `valor` numérico, así que un precio vale como nota, y una pila de notas, como pila de precios. En los otros lenguajes con tipos habría que declararlo.
+
+### El motor se fija en lo que entra
+
+JavaScript no sabe que en una pila solo va a haber números. V8, el motor que usa Node, lo descubre mirando lo que se va metiendo, y mientras sean todos decimales los guarda seguidos, como haría C++. Este programa mete un millón, mira cuánto ocupan, y después mete un texto:
+
+<Codigo ejemplo="genericos-comparados/mezcla" archivo="mezcla.ts" resalta="12-16" />
+
+<Predice id="un-texto-entre-un-millon" pregunta="Con el texto dentro hay un millón de números y una palabra. ¿Cuánto ocupa la pila?">
+  <Opcion>Lo mismo, y unos bytes de la palabra</Opcion>
+  <Opcion correcta>Más del doble</Opcion>
+  <Opcion>La mitad, porque se guarda de otra manera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-comparados/mezcla" paso="mezcla" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">Una lista de decimales no puede llevar un texto. V8 la ha convertido en una lista de direcciones, y ha tenido que meter en una caja cada uno de los números que ya estaban.</Epi> El tipo `number | string` estaba escrito desde el principio, y si hubiera llegado hasta el motor se habría sabido que podía entrar un texto, pero a él solo le llegan los datos.
+
+## Apuntarlo y no mirarlo
+
+<Desarrolla tema="python" />
+
+En Python los tipos son notas al margen. Se guardan con la función y cualquiera puede leerlas, pero el intérprete no compara nunca lo que dicen con lo que llega, y para eso hay programas aparte que leen el código antes de ejecutarlo. Esta pila se ha declarado de enteros, y se llena de tallas de camiseta:
+
+<Codigo ejemplo="genericos-comparados/pato" archivo="pato.py" resalta="9-14,17-24,27-31" />
+
+<Salida ejemplo="genericos-comparados/pato" paso="pato" />
+
+`maximo` ha encontrado la talla más grande sin saber que las hay. Solo necesitaba un `>`, y `Talla` lo tiene porque define `__gt__`. A pedir una cosa por lo que sabe hacer, sin preguntar qué es, se le llama <Define id="tipado-de-pato">tipado de pato</Define>. Si anda como un pato y grazna como un pato, se toma por un pato.
+
+Las plantillas de C++ hacen algo parecido, y lo comprueban al compilar. A `T` le basta con tener un `>`, sin que nadie haya declarado nada. En Java y en Rust hay que decir que `Talla` es `Comparable` o que cumple `PartialOrd`. En esta mesa se ve quién pide que se diga y quién se conforma con que esté:
+
+<Laboratorio id="lab06" escena="cuando-se-queja/tenerlo-o-declararlo" />
+
+En Python todos los datos son objetos, y cada objeto lleva su tipo <F id="08-guide-2026-python-datamodel" en="§3.1" />. Una lista guarda direcciones, sea de lo que sea. No hacen falta cajas para meter un entero en una lista genérica, porque el entero ya estaba en una (<C id="pyobject" />).
+
+## Los seis, medidos
+
+<Desarrolla tema="tabla-final" />
+
+La medida es la misma en todos. Se mete un millón de enteros en una pila y se mira cuánta memoria ha hecho falta para cada uno. Después, en otra de diez mil, que cabe de sobra en la caché de todos, se cuenta cuántos pasan de 500 000, muchas veces, y se apunta la más rápida. Así el tiempo es casi todo de las instrucciones, y no de ir a la memoria. En Java, la función es esta, y a su lado va la misma sin genéricos, sobre un `int[]`:
+
+<Codigo ejemplo="genericos-comparados/medir" archivo="Medir.java" resalta="9-14,15-20" />
+
+<Predice id="java-con-y-sin" pregunta="¿Cuánto más tarda en Java la versión genérica, que compara cajas con `compareTo`, que la del `int[]`?">
+  <Opcion>Unas diez veces más</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="genericos-comparados/medir" paso="medir" />
+
+La primera columna son los bytes de cada número. La segunda, las veces que tarda cada uno lo que C con Clang.
+
+  </Respuesta>
+</Predice>
+
+La máquina de Java ha visto, al ejecutar, que en esa pila siempre hay `Integer`. Ha copiado `compareTo` dentro del bucle y ha dejado una comparación de enteros, así que aquí el borrado no cuesta tiempo. Cuesta la otra columna. Son 16 bytes de la caja, 4 de la dirección y lo que la lista ha pedido de más para crecer, contra los 4 de C++. Mientras todo quepa en la caché no se nota, y cuando ya no cabe hay que traer de la memoria seis veces más.
+
+La distancia de Java con C++ no viene de los genéricos, y la fila de C con GCC sirve para verlo. Clang y Rust han escrito un bucle que compara varios números a la vez, y GCC, con estas opciones, los compara de uno en uno. Con eso ya tarda casi lo que Java.
+
+Python tarda cientos de veces más, y tampoco es por los tipos que no mira. Cada vuelta del bucle son varias instrucciones del intérprete, y cada `>` tiene que averiguar qué es lo que compara.
+
+Con esto se puede hacer la tabla entera. La fila de C# sale del artículo de 2001, y las demás, de los programas:
+
+<Comparativa titulo="Cómo hace los genéricos cada lenguaje">
+
+| | Cuándo se mira el cuerpo | Copias compiladas | Un entero en la pila | Al ejecutar |
+|---|---|---|---|---|
+| C, con una macro | Al usarla | Una por tipo | 4 bytes, en la pila | Son dos tipos distintos |
+| C++ | Al usarla | Una por tipo | 4 bytes, en la pila | Son dos tipos distintos |
+| Rust | Al escribirla | Una por tipo | 4 bytes, en la pila | Son dos tipos distintos |
+| C# <F id="08-paper-2001-kennedy-syme-clr-generics" en="§1.3 y §4.1" /> | Al escribirla | Una por cada tipo de valor, y otra para todas las clases | En la pila, sin caja | El objeto lo sabe todo |
+| Java | Al escribirla | Una | Una dirección, y la caja | No queda nada |
+| TypeScript | Al escribirla | Ninguna, es JavaScript | Lo que decida el motor | No queda nada |
+| Python | No se mira | Una | Una dirección, y el objeto | Queda una nota |
+
+</Comparativa>
+
+En la lámina está la misma pila de tres números en cuatro de ellos:
+
+<Lamina id="lam-cuatro-genericos-en-memoria" recorrido="leer-el-segundo" />
+
+<Instrumento id="ins-tabla-de-genericos" />
+
+## Quién aprendió de quién
+
+<Desarrolla tema="quien-copio-a-quien" />
+
+Cuando Bjarne Stroustrup propuso las plantillas, en 1988, ya había dónde mirar. Cuenta que veía dos caminos para hacer listas de cualquier cosa, el de Smalltalk, que deja los tipos para la ejecución, y el de CLU, donde una lista recibe el tipo como un argumento más. Quería algo tan ordenado como lo segundo, que no costara nada al ejecutar <F id="08-paper-1988-stroustrup-parameterized-types" en="§1, pág. 1" />. Ada había ido por el camino de CLU, y Alexander Stepanov intentó convencerlo de que sus plantillas se parecieran más a los genéricos de Ada. No lo consiguió, y Stroustrup dice que por suerte, porque así Stepanov no habría podido escribir su biblioteca <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.2" />.
+
+En las otras ramas aparece varias veces la misma persona. En febrero de 1988, Philip Wadler propuso para Haskell las clases de tipos, que dicen qué operaciones tiene que tener un tipo <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.3, p. 8" />. De ellas salieron los rasgos de Rust <F id="05-2026-rust-reference-influences" en="«Influences»" />. Diez años después firmó GJ, del que vienen los genéricos de Java, y en 2020, el Go de peso pluma. Los de .NET conocían GJ. En su artículo lo ponen como ejemplo de lo que ocurre si la máquina virtual no ayuda, que no se admiten los tipos primitivos y al convertir hay reglas raras <F id="08-paper-2001-kennedy-syme-clr-generics" en="pág. 1" />.
+
+Los conceptos de C++ se parecen a las clases de tipos, y mucha gente da por hecho que son una copia. Stroustrup dice que no. Los hace venir de los trabajos de Stepanov, publicados en 1981, y de las clases de Haskell cuenta que las conocían y que les parecieron poco flexibles <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.1" />.
+
+Además de lo que copió, a cada uno le pesaba lo que ya tenía. Java borró porque había programas compilados que tenían que seguir funcionando, y TypeScript no puede dejar nada al ejecutar porque lo que se ejecuta es JavaScript. Hay más flechas como estas, con sus dudas, en <C id="mapa-de-lenguajes" />.
+
+## Ejercicios
+
+<Ejercicio id="un-siete-y-medio" titulo="Un siete y medio" tipo="lapiz">
+
+En la pila de enteros se mete ahora un 7.5, en vez de un texto, y se escribe lo que ha quedado guardado. Di qué pasa en cada uno de los seis lenguajes. Esta es la versión de C++:
+
+<Codigo ejemplo="genericos-comparados/ejercicios" archivo="medio.cpp" resalta="4-8,12-13" />
+
+<Pista>
+
+Hay lenguajes que convierten un decimal en entero sin que se lo pidas, y hay uno que no distingue entre enteros y decimales.
+
+</Pista>
+
+<Solucion>
+
+C y C++ escriben un 7. Los dos convierten el decimal al pasarlo como argumento y pierden la mitad, igual que harían sin ningún genérico. Clang avisa:
+
+<Salida ejemplo="genericos-comparados/ejercicios" paso="medio-cpp-clang" />
+
+Java y Rust no compilan. Java convierte un `int` en `double` cuando hace falta, y nunca al revés sin que se le diga:
+
+<Salida ejemplo="genericos-comparados/ejercicios" paso="medio-java" />
+
+TypeScript escribe 7.5 sin quejarse, porque su `number` es para todos los números. Python también, porque no ha mirado.
+
+Al decir `Pila<int>`, cada lenguaje promete algo distinto sobre lo que va a haber dentro. En C++, que dentro solo hay `int`, y no que lo que metiste lo fuera.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-millones-de-temperaturas" titulo="Dos millones de temperaturas" tipo="lapiz">
+
+Un programa guarda dos millones de temperaturas con decimales en una `ArrayList<Double>`, creada con el tamaño justo. ¿Cuántos megabytes ocupan ahí, cuántos en un `double[]` y cuántos en un `std::vector<double>`?
+
+<Pista>
+
+Una caja de `Integer` son 12 bytes de cabecera y 4 del número. La de `Double` lleva un número de 8, y los objetos ocupan un múltiplo de 8 bytes. Una dirección son 4, en esta máquina virtual.
+
+</Pista>
+
+<Solucion>
+
+En la caja, 12 y 8 son 20, que se quedan en 24. Con los 4 de la dirección, cada temperatura ocupa 28 bytes, y dos millones, 56 megabytes. En el `double[]` y en el vector son 8 por temperatura, y en total 16.
+
+La medida da uno más en cada caso, porque el recolector reparte la memoria en trozos grandes:
+
+<Salida ejemplo="genericos-comparados/ejercicios" paso="temperaturas" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-pila-que-se-acuerda" titulo="Una pila que se acuerda" tipo="codigo">
+
+Escribe en Python una `Pila` que no admita nada que no sea del tipo con el que se creó, y que lo diga en el momento de meterlo. ¿Qué has tenido que guardar que antes no estaba?
+
+<Pista>
+
+`Pila[int]()` no le da el tipo al constructor. Pásaselo como un argumento.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="genericos-comparados/ejercicios" archivo="vigila.py" resalta="2-3,7-9,13" />
+
+<Salida ejemplo="genericos-comparados/ejercicios" paso="vigila" />
+
+El tipo, que ahora va con cada pila. Es un genérico reificado hecho a mano, y tiene su mismo precio, un dato más en el objeto y una pregunta al meter cada cosa. En Java se hace igual, pasando `Integer.class` al constructor.
+
+Se queda corto con un tipo que lleve otro dentro. `isinstance(x, list[int])` no se puede preguntar, y habría que mirar la lista elemento a elemento.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="lo-que-viene-de-fuera" titulo="Notas que vienen de fuera" tipo="codigo">
+
+En TypeScript, `JSON.parse` devuelve `any`. Un compañero escribe `const notas: Pila<number> = JSON.parse(texto)` y dice que así ya es una pila de números. ¿Qué le contestas? Escribe una pila que se pueda llenar con lo que llega de un archivo, y que deje fuera lo que no sea un número.
+
+<Pista>
+
+El compilador ya no está cuando llega el archivo. Una función con el tipo `(x: unknown) => x is T` contesta con `true` o `false`, y si dice que sí, el compilador se lo cree.
+
+</Pista>
+
+<Solucion>
+
+Que ha puesto un nombre y no ha mirado nada. Con `any` a la derecha, a la izquierda se puede escribir lo que se quiera, y si en el archivo hay un texto, el error saldrá lejos de ahí o no saldrá.
+
+<Codigo ejemplo="genericos-comparados/ejercicios" archivo="guarda.ts" resalta="3-8,11-15" />
+
+<Salida ejemplo="genericos-comparados/ejercicios" paso="guarda" />
+
+`T` no se ha escrito en ningún sitio. El compilador la saca de `esNumero`, que dice `x is number`. Así, lo que comprueba el programa y lo que cree el compilador están en la misma línea, y no pueden decir cosas distintas mientras `esNumero` diga la verdad.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-generico-te-conviene" titulo="Qué genérico te viene bien" tipo="diseno">
+
+Para cada caso, di si prefieres una copia por tipo, una para todos o un tipo que se conozca al ejecutar, y qué pierdes con tu elección.
+
+1. Una biblioteca de matrices para simular el tiempo, con `float` y con `double`.
+2. Un termostato con 32 KB para el programa, que lleva doce colas de cosas distintas.
+3. Un editor que carga extensiones ya compiladas, hechas por gente que no conoces, con sus propios tipos.
+4. Un programa que guarda cualquier objeto en un archivo y lo vuelve a leer con su tipo.
+
+<Pista>
+
+Mira qué escasea en cada uno. Puede ser el tiempo, el sitio para el código, la posibilidad de compilarlo todo junto o la información sobre los tipos.
+
+</Pista>
+
+<Solucion>
+
+En el primero, una copia por tipo. Son dos tipos, y el bucle se ejecuta miles de millones de veces. Lo que se pierde es compilar una vez.
+
+En el segundo, una para todos. Doce copias de una cola pueden no caber, y una sola que mueva bytes sin saber qué son sí. Se pierde velocidad en cada operación, y que el compilador vigile los tipos, si no se envuelve con una plantilla pequeña que solo haga la conversión.
+
+En el tercero no se pueden hacer copias, porque cuando se compiló el editor esos tipos no existían. Hace falta una interfaz, `dyn` en Rust, una clase abstracta en C++ o un genérico borrado en Java. .NET también puede, porque hace las copias al ejecutar.
+
+En el cuarto hay que saber el tipo cuando el programa está en marcha. En C# se puede preguntar por él. En Java se pasa la clase aparte, y en C++, hoy, se escribe a mano qué campos tiene cada uno.
+
+</Solucion>
+
+</Ejercicio>

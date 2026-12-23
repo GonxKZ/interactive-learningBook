@@ -456,7 +456,7 @@ test('mientras llega la primera imagen se ve qué se ha tocado, y tocarlo otra v
   await expect(lamina).not.toHaveAttribute('data-levantada');
   await expect(lamina.locator('.vista').filter({ visible: true })).toHaveCSS(
     'transform',
-    'matrix(1, 0, 0, 1, 0, -6)',
+    'matrix(1, 0, 0, 1, 0, -14)',
   );
   await expect.poll(() => levantadas.evaluate((dar) => dar())).toBe(1);
   await nombre.click();

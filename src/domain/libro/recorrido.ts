@@ -6,6 +6,7 @@
  * que se está viendo a donde se quiera ir. Todo es función del tiempo, y grabar un vídeo es pedir instantes.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
+import { suma } from '../montaje/algebra.ts';
 import type { Montaje, Pose, V3 } from '../montaje/montaje.ts';
 import { desdeDondeSeLee, LEGIBLE } from './legible.ts';
 import type { Acercarse } from './legible.ts';
@@ -41,6 +42,17 @@ export interface Parada {
   readonly enElHilo?: boolean;
   /** Si la parada enseña varias iguales a la vez: a cuál se acerca al volver a tocarla, y desde dónde se mira cada una. */
   readonly deUna?: DeUna;
+  /** Si de varias iguales se va a una, porque con todas a la vista no se distinguen: cómo ir a las otras. */
+  readonly iguales?: Iguales;
+}
+
+export interface Iguales {
+  /** El sólido al que se va si no se ha tocado ninguno en concreto. */
+  readonly una: string;
+  /** Lo que hay de ella a cada una de las demás, por el nombre de su sólido. */
+  readonly lejos: Readonly<Record<string, V3>>;
+  /** En qué páginas se va a una. En la otra se ven todas. */
+  readonly en: readonly ('ancho' | 'estrecho')[];
 }
 
 export interface DeUna {
@@ -52,6 +64,28 @@ export interface DeUna {
 /** Las mismas paradas, con una de ellas vista desde uno solo de sus ejemplares. */
 export const deCerca = (paradas: readonly Parada[], cual: number, ejemplar: string): readonly Parada[] =>
   paradas.map((parada, i) => (i === cual ? { ...parada, ...parada.deUna?.mirada(ejemplar) } : parada));
+
+/** Las mismas paradas, y en una de ellas, la que se ha tocado de sus iguales: la cámara se corre hasta ella. */
+export const yendoA = (paradas: readonly Parada[], cual: number, solido: string): readonly Parada[] =>
+  paradas.map((parada, i) => {
+    const lejos = parada.iguales?.lejos[solido];
+    if (i !== cual || lejos === undefined) return parada;
+    const { pose, poseEstrecha, acercarse, acercarseEnEstrecho, ancla, iguales } = parada;
+    const correr = (una: Pose): Pose => ({ ...una, mira: suma(una.mira, lejos) });
+    const [aLoAncho, enEstrecho] = [iguales?.en.includes('ancho'), iguales?.en.includes('estrecho')];
+    return {
+      ...parada,
+      ...(aLoAncho === true && pose !== undefined && { pose: correr(pose) }),
+      ...(aLoAncho === true &&
+        acercarse !== undefined && { acercarse: { ...acercarse, pose: correr(acercarse.pose) } }),
+      ...(enEstrecho === true && poseEstrecha !== undefined && { poseEstrecha: correr(poseEstrecha) }),
+      ...(enEstrecho === true &&
+        acercarseEnEstrecho !== undefined && {
+          acercarseEnEstrecho: { ...acercarseEnEstrecho, pose: correr(acercarseEnEstrecho.pose) },
+        }),
+      ...(ancla !== undefined && { ancla: suma(ancla, lejos) }),
+    };
+  });
 
 /** Todo lo que se ve de una lámina en un instante. */
 export interface Vista extends Mandos {

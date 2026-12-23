@@ -148,8 +148,9 @@
   }
 
   /*
-   * La tarjeta gráfica tarda en dar la primera imagen. Mientras llega, la estampa se despega ya del papel. Se mueve sin
-   * contar con el hilo principal, que puede estar ocupado, y el lienzo empieza desde esa misma altura.
+   * La tarjeta gráfica tarda en dar la primera imagen. Al tocar, la estampa salta del papel, y mientras espera sigue
+   * subiendo muy despacio. Se mueve sin contar con el hilo principal, que puede estar ocupado, y el lienzo empieza desde
+   * la altura a la que haya llegado.
    */
   .levantable .vista {
     transition: transform var(--al-despegar);
@@ -169,14 +170,24 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .levantable[data-despega] :is(.vista, .sombra) {
+      transition-duration: 3.2s;
+      transition-timing-function: cubic-bezier(0.05, 0.9, 0.2, 1);
+    }
+
     .levantable[data-despega] .vista {
-      transform: translateY(-6px);
+      transform: translateY(-14px);
+    }
+
+    /* La que se ha tocado sale antes que las demás. */
+    .levantable[data-despega] .estampa g[data-encendida]:not([data-pieza='modulo']) {
+      translate: -14px -56px;
     }
 
     /* La sombra se queda en el papel. */
     .levantable[data-despega] .sombra {
       opacity: 1;
-      transform: translateY(6px);
+      transform: translateY(14px);
     }
   }
 

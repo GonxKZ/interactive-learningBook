@@ -15,7 +15,7 @@ import { anclasDe, bultosDe, duenoDe, llevados, loQueSeSale, masCerca } from '#d
 import type { Ancla, Bulto, Mirada, Rectangulo } from '#dominio/libro/llamadas.ts';
 import { nombrar, paginaDeNombres, RENGLONES } from '#dominio/libro/nombrar.ts';
 import type { Medida, Puesto } from '#dominio/libro/nombrar.ts';
-import { aSuTamano, conPoses, deCerca, impresa, viajar, vistaDe } from '#dominio/libro/recorrido.ts';
+import { aSuTamano, conPoses, deCerca, impresa, viajar, vistaDe, yendoA } from '#dominio/libro/recorrido.ts';
 import type { Guion, Parada, Trazado, Viaje, Vista } from '#dominio/libro/recorrido.ts';
 import { conSuMontaje, esPlano } from '#dominio/libro/con-su-montaje.ts';
 import type { Exportado } from '#dominio/montaje/contrato.ts';
@@ -127,6 +127,8 @@ interface Sitio {
   readonly parada: number;
   /** De una parada que enseña varias iguales, la que se mira sola. */
   readonly ejemplar?: string;
+  /** De varias iguales que no se distinguen con todas a la vista, el sólido que se ha tocado. */
+  readonly solido?: string;
 }
 
 class Levantable {
@@ -219,7 +221,7 @@ class Levantable {
   }
 
   /** Va a una pieza, esté donde esté. De las que no se dibujan se lee su relato mirando la que tienen al lado. */
-  async irA(pieza: string): Promise<void> {
+  async irA(pieza: string, solido?: string): Promise<void> {
     const turno = this.callar();
     const relato = this.relatos.find((uno) => uno.dataset['pieza'] === pieza);
     if (relato === undefined) return;
@@ -230,7 +232,8 @@ class Levantable {
     await this.pedirMotor();
     const parada = this.guion?.paradas.findIndex((una) => una.pieza === seVe) ?? -1;
     if (turno !== this.turno) return;
-    if (parada >= 0) await this.ir({ caso: null, parada, ...this.unaDe(parada) });
+    if (parada >= 0)
+      await this.ir({ caso: null, parada, ...this.unaDe(parada), ...(solido !== undefined && { solido }) });
     else this.separarDelPapel(false);
   }
 
@@ -375,6 +378,7 @@ class Levantable {
   /** Las paradas de un camino. Si se está mirando una sola de varias iguales, la suya se ve desde ella. */
   private caminoDe(sitio: Sitio): readonly Parada[] {
     const paradas = this.trazadoDe(sitio)?.paradas ?? [];
+    if (sitio.solido !== undefined) return yendoA(paradas, sitio.parada, sitio.solido);
     return sitio.ejemplar === undefined ? paradas : deCerca(paradas, sitio.parada, sitio.ejemplar);
   }
 
@@ -1143,8 +1147,13 @@ class Levantable {
       else if (sitio?.caso === null && this.paradaDe(sitio)?.pieza === pieza) {
         // Tocar dos veces seguidas es pedir lo mismo: hasta que no se ve levantada, no hay siguiente.
         if (!this.seVeEnElAire) return;
-        const ejemplar = halladaEn(suceso)?.ejemplar ?? null;
-        const { deUna } = this.paradaDe(sitio) ?? {};
+        const { ejemplar = null, solido = '' } = halladaEn(suceso) ?? {};
+        const { deUna, iguales } = this.paradaDe(sitio) ?? {};
+        if (iguales?.lejos[solido] !== undefined && solido !== (sitio.solido ?? iguales.una)) {
+          this.callar();
+          void this.ir({ ...sitio, solido });
+          return;
+        }
         if (deUna !== undefined && ejemplar !== null && ejemplar !== sitio.ejemplar) {
           this.callar();
           void this.ir({ ...sitio, ejemplar });
@@ -1154,7 +1163,7 @@ class Levantable {
           ({ enElHilo }, i) => i > sitio.parada && enElHilo !== false,
         )?.pieza;
         if (siguiente !== undefined) void this.irA(siguiente);
-      } else void this.irA(pieza);
+      } else void this.irA(pieza, halladaEn(suceso)?.solido);
     });
     this.plancha.addEventListener('pointercancel', ({ pointerId }) => {
       if (this.gesto?.dedo === pointerId) this.dejarElGesto();

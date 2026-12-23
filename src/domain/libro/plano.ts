@@ -57,6 +57,10 @@ const LO_MENOS: Readonly<Record<Tamano, number>> = { ancho: 0.69, estrecho: 0.65
 const DESDE_ARRIBA = [45, 55, 65, 75] as const;
 /** Las veces que se acerca la cámara como mucho: a una pieza suelta, y en un caso, donde importa lo de alrededor. */
 const VECES = { pieza: 3.3, caso: 2 } as const;
+/** Pero a una pieza diminuta se llega hasta que mida al menos esta parte de `PIEZA`: más lejos se pierde entre las demás. */
+const SE_VE = 0.45;
+/** Si de varias iguales cada una mide menos que esto, a lo ancho y a lo alto, se va a una y las otras asoman a su lado. */
+const SE_PIERDE = 0.17;
 /**
  * O se ve la lámina entera, suelta sobre la página, o se ve de cerca, dentro de su filete. Entre una cosa y otra el
  * dibujo no cabe y se cortaría en el aire: a partir de `desde` se va hasta `hasta`, y si no, se queda entera.
@@ -157,6 +161,29 @@ function principales(
 ): ReadonlySet<IdPieza> {
   const orden = [...piezas].sort((a, b) => hondura(a) - hondura(b) || ocupa(b) - ocupa(a));
   return new Set(orden.slice(0, cuantas));
+}
+
+/** Lo que mide una nube de puntos en cada eje. */
+const loQueMide = (puntos: readonly V3[]): string =>
+  ([0, 1, 2] as const)
+    .map((eje) => {
+      const suyos = puntos.map((p) => p[eje]);
+      return (Math.max(...suyos) - Math.min(...suyos)).toFixed(3);
+    })
+    .join();
+
+/** Lo que hay de una nube de puntos a otra igual. */
+const deUnaAOtra = ([a = [0, 0, 0]]: readonly V3[], [b = a]: readonly V3[]): V3 => [
+  b[0] - a[0],
+  b[1] - a[1],
+  b[2] - a[2],
+];
+
+/** Los sólidos de una pieza, si son varios y todos iguales: ocho líneas de una caché, los bytes de un número. */
+function lasIguales(solidos: readonly Solido[], pieza: IdPieza, despiece: number) {
+  const suyos = esquinasDe(solidos, despiece).filter(({ solido }) => solido.pieza === pieza);
+  const hechuras = new Set(suyos.map(({ solido, puntos }) => `${solido.forma} ${loQueMide(puntos)}`));
+  return suyos.length > 1 && hechuras.size === 1 ? suyos : [];
 }
 
 export function planoDe(
@@ -275,7 +302,17 @@ export function planoDe(
         ? piso.solidos.filter((uno) => uno.pieza === id && letrerosDe([uno]).length > 0)
         : [];
     const unaSola = iguales.length > 1 ? letrerosDe(iguales.slice(0, 1), como) : [];
-    const poseEn = (tamano: Tamano): { readonly pose: Pose; readonly acercarse: Acercarse | null } => {
+    const hermanas = paso === undefined && hallada.propia ? lasIguales(piso.solidos, id, despiece) : [];
+    const deEnMedio = hermanas[Math.floor((hermanas.length - 1) / 2)];
+    /** Si, con todas a la vista, cada una es tan pequeña que no se sabe qué se está mirando. */
+    const sePierde = (pose: Pose, tamano: Tamano): boolean => {
+      if (deEnMedio === undefined) return false;
+      const { x, y } = extension(deEnMedio.puntos, pose, tamano);
+      return Math.max(x, y) < SE_PIERDE;
+    };
+    const poseEn = (
+      tamano: Tamano,
+    ): { readonly pose: Pose; readonly acercarse: Acercarse | null; readonly deUna: boolean } => {
       const papel = PAPELES[tamano];
       const enSuPapel = hallada.nivel === 0 ? reposo[tamano] : piso.pose;
       const visto = (hallada.nivel === 0 ? paso?.entero : undefined) ?? piso.entero[como];
@@ -285,12 +322,18 @@ export function planoDe(
         deTodo === null || seVenTodos(visto, conPasoAdelante(enSuPapel), papel)
           ? enSuPapel
           : { ...deTodo, distancia: Math.max(enSuPapel.distancia, deTodo.distancia / (1 - PASO_ADELANTE)) };
-      const suya = encuadrar(hallada.puntos, enSuPapel, papel, PIEZA[tamano]) ?? entera;
-      const veces = Math.min(enSuPapel.distancia / suya.distancia, cerca);
+      const deTodas = encuadrar(hallada.puntos, enSuPapel, papel, PIEZA[tamano]) ?? entera;
+      const lejana = { ...deTodas, distancia: Math.max(deTodas.distancia, enSuPapel.distancia / cerca) };
+      const una = sePierde(lejana, tamano) ? deEnMedio : undefined;
+      const suya =
+        una === undefined ? deTodas : (encuadrar(una.puntos, enSuPapel, papel, PIEZA[tamano]) ?? deTodas);
+      const letreros = una === undefined ? piso.letreros[como] : letrerosDe([una.solido], como);
+      const lasDeElla = enSuPapel.distancia / suya.distancia;
+      const veces = Math.min(lasDeElla, paso === undefined ? Math.max(cerca, lasDeElla * SE_VE) : cerca);
       const deCerca = { ...suya, distancia: enSuPapel.distancia / Math.max(DE_CERCA.hasta, veces) };
       // Al acercarse hasta donde ya hay filete, lo que ocupa casi toda la lámina se saldría con sus letreros.
       const caben = seVenTodos(
-        piso.letreros[como].filter(({ pieza }) => pieza === id).flatMap(esquinasDelLetrero),
+        letreros.filter(({ pieza }) => pieza === id).flatMap(esquinasDelLetrero),
         conPasoAdelante(deCerca),
         papel,
       );
@@ -298,13 +341,14 @@ export function planoDe(
       // Dentro de una pieza siempre hay filete: se puede acercar cualquier cosa.
       const tope = hallada.nivel === 0 ? enSuPapel.distancia / DE_CERCA.hasta : Infinity;
       const relacionadas = paso?.relacionadas ?? new Set<IdPieza>();
-      const acercarse = paraLeer(hallada, piso.letreros[como], relacionadas, {
+      const loQueSeMira = una === undefined ? hallada : { ...hallada, puntos: una.puntos };
+      const acercarse = paraLeer(loQueSeMira, letreros, relacionadas, {
         abierta,
         tamano,
         tope,
         unaSola,
       });
-      return { pose: poseCorta(abierta), acercarse };
+      return { pose: poseCorta(abierta), acercarse, deUna: una !== undefined };
     };
     const enCada = { ancho: poseEn('ancho'), estrecho: poseEn('estrecho') };
     const deCerca = TAMANOS.map((tamano): Mirada => {
@@ -321,8 +365,15 @@ export function planoDe(
         );
       }).length;
     const [mirada] = deCerca;
+    // Yendo a una de varias iguales, el nombre cuelga de ella y no de la que asoma al lado.
+    const seVaAUna = enCada.ancho.deUna || enCada.estrecho.deUna;
+    const conNombre = piso.solidos.map((uno) => {
+      if (!seVaAUna || uno.pieza !== id || uno.id === deEnMedio?.solido.id) return uno;
+      const { pieza: _, ...sinNombre } = uno;
+      return sinNombre;
+    });
     const anclasDeUna = (una: IdPieza): readonly Ancla[] =>
-      mirada === undefined ? [] : anclasDe(una, piso.solidos, despiece, mirada);
+      mirada === undefined ? [] : anclasDe(una, conNombre, despiece, mirada);
     const suyas = hallada.propia ? anclasDeUna(id) : [];
     // De una bandeja llena no se ve la bandeja: su nombre cuelga de lo que lleva.
     const anclas = suyas.length > 0 ? suyas : descendientes(id).flatMap(anclasDeUna);
@@ -338,6 +389,20 @@ export function planoDe(
       ...(enCada.ancho.acercarse === null ? {} : { acercarse: enCada.ancho.acercarse }),
       ...(enCada.estrecho.acercarse === null ? {} : { acercarseEnEstrecho: enCada.estrecho.acercarse }),
       ...(ancla === undefined ? {} : { ancla: enCorto(ancla.lugar) }),
+      ...(seVaAUna && deEnMedio !== undefined
+        ? {
+            iguales: {
+              una: deEnMedio.solido.id,
+              lejos: Object.fromEntries(
+                hermanas.map(({ solido, puntos }) => [
+                  solido.id,
+                  enCorto(deUnaAOtra(deEnMedio.puntos, puntos)),
+                ]),
+              ),
+              en: TAMANOS.filter((tamano) => enCada[tamano].deUna),
+            },
+          }
+        : {}),
       ...(como === 'separadas' && hallada.propia && !(ascendientes(id).length === 0 && piezas[0]?.id === id)
         ? { suelta: Object.fromEntries(descendientes(id).map((una) => [una, 1])) }
         : {}),
@@ -495,8 +560,12 @@ function seVenTodos(
 }
 
 /** Lo que ocupan unos puntos en el papel, de 0 a 1. */
-function extension(puntos: readonly V3[], pose: Pose): { readonly x: number; readonly y: number } {
-  const { ancho, alto } = PAPELES.ancho;
+function extension(
+  puntos: readonly V3[],
+  pose: Pose,
+  tamano: Tamano = 'ancho',
+): { readonly x: number; readonly y: number } {
+  const { ancho, alto } = PAPELES[tamano];
   const { proyector } = miradaDe(camaraDeEstampa(pose, ancho, alto));
   const vistos = puntos.map(proyector);
   const largo = (de: readonly number[]): number => (de.length === 0 ? 0 : Math.max(...de) - Math.min(...de));

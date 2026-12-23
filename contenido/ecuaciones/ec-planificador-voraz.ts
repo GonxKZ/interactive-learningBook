@@ -3,9 +3,8 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-planificador-voraz',
   titulo: 'Lo que tarda como mucho un planificador voraz',
-  tex: 'T_P \\le \\frac{T_1}{P} + T_\\infty',
-  seLee:
-    'El tiempo con pe trabajadores es, como mucho, el trabajo dividido entre los trabajadores, más la profundidad.',
+  tex: 'T_{\\max} = \\frac{T_1}{P} + T_\\infty',
+  seLee: 'Lo más que se puede tardar es el trabajo dividido entre los trabajadores, más la profundidad.',
   simbolos: [
     {
       id: 'trabajo',
@@ -48,9 +47,9 @@ const ecuacion: Ecuacion = {
     },
   ],
   resultado: {
-    tex: 'T_P',
+    tex: 'T_{\\max}',
     nombre: 'el tope',
-    seLee: 'te sub pe',
+    seLee: 'te máximo',
     unidad: 'turnos',
     queEs: 'Lo más que puede tardar, elija lo que elija en cada turno. Suele tardar menos.',
     escala: 'logaritmica',

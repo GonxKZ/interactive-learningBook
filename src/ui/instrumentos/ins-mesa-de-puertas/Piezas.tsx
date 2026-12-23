@@ -201,6 +201,10 @@ function DeCaja({ mirada, ruta, colocada, pieza, abierta }: PropsDeCaja) {
       {...pieza(id)}
     >
       <path className="puertas__patillas" d={patillas.join('')} />
+      {/* El triángulo es la mitad de su caja, y el dedo va a la caja. */}
+      {silueta === 'no' && (
+        <rect className="puertas__alrededor" x={-ancho} y={-alto} width={ancho * 2} height={alto * 2} />
+      )}
       {silueta === 'xor' && <path className="puertas__arco" d="M-36-24C-26-9-26 9-36 24" />}
       <path className="puertas__canto" d={recorte} />
       <path className="puertas__cartulina" d={recorte} />

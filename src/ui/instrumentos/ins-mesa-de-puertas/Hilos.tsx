@@ -184,7 +184,7 @@ function Hilo({ mirada, ruta, hilo, letrero }: PropsDeHilo) {
 }
 
 /** Un texto que mide más que el letrero se estrecha hasta caber. */
-const APRETADO = { textLength: 43, lengthAdjust: 'spacingAndGlyphs' } as const;
+const apretado = (texto: string): { readonly style: Medidas } => ({ style: { '--largo': texto.length } });
 
 /** Lo que se lee en una salida: el bit y los voltios que hay de verdad. */
 function Letrero({
@@ -222,13 +222,13 @@ function Letrero({
       transform={`translate(${x * PISTA + dx} ${y * PISTA + dy})`}
     >
       <rect x={-24} y={-28} width={48} height={56} rx={3} />
-      <text className="puertas__nombre" y={-14.5} {...(puerto.nombre.length > 6 && APRETADO)}>
+      <text className="puertas__nombre" y={-14.5} {...apretado(puerto.nombre)}>
         {puerto.nombre}
       </text>
       <text className="puertas__leido" y={2.5} data-valor>
         {cifra(bitEn(mirada, nodo))}
       </text>
-      <text className="puertas__voltios" y={19.5} {...(debajo.length > 6 && APRETADO)}>
+      <text className="puertas__voltios" y={19.5} {...apretado(debajo)}>
         {debajo}
       </text>
     </g>

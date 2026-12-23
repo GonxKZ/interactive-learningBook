@@ -266,6 +266,8 @@
   }
 
   .puertas__etiqueta {
+    /* Crece con la cifra que lleva dentro. */
+    r: calc(var(--letra) * 0.62px);
     fill: var(--papel-elevado);
     stroke: var(--tinta-secundaria);
     stroke-width: 1;
@@ -458,6 +460,11 @@
     font-size: calc(var(--letra) * 1px);
   }
 
+  /* Un nombre largo se estrecha hasta caber en su letrero. */
+  .puertas__letrero > :is(.puertas__nombre, .puertas__voltios) {
+    scale: min(1, 43 / (var(--largo) * var(--letra) * 0.54)) 1;
+  }
+
   /* — Las palancas ——————————————————————————————————————————————————————— */
 
   .puertas__palanca {
@@ -467,7 +474,7 @@
     inline-size: calc(40 * var(--u));
     block-size: calc(52 * var(--u));
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     justify-items: center;
     padding-block: calc(2 * var(--u));
     border-radius: 3px;
@@ -507,6 +514,9 @@
   .puertas__palanca .puertas__nombre[data-largo] {
     font-family: var(--letra-interfaz);
     /* Un nombre largo se estrecha hasta caber en la palanca. */
+    inline-size: 100%;
+    display: flex;
+    justify-content: center;
     scale: min(1, 37 / (var(--largo) * var(--letra) * 0.54)) 1;
   }
 

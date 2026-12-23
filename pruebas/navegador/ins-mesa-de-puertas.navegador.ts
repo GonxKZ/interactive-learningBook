@@ -1,5 +1,7 @@
-/** La mesa de puertas en Chrome: las palancas, la corriente, las puertas que se abren y lo que cabe en cada pantalla. */
-import AxeBuilder from '@axe-core/playwright';
+/**
+ * La mesa de puertas en Chrome: las palancas, la corriente y las puertas que se abren. Que todo quepa, se lea y se
+ * alcance lo mide `vistas.navegador.ts`, igual que en las demás.
+ */
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { servirMuestra } from '../laboratorio/sitio.ts';
@@ -8,7 +10,8 @@ import type { Sitio } from '../laboratorio/sitio.ts';
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
 test.beforeAll(async () => {
-  test.setTimeout(180_000);
+  // Con la máquina ocupada, preparar la página tarda minutos. Agotarlo no dice nada de la mesa.
+  test.setTimeout(600_000);
   sitio = await servirMuestra('/src/ui/instrumentos/ins-mesa-de-puertas/Vista.muestra.astro');
 });
 test.afterAll(async () => {
@@ -130,88 +133,3 @@ test.describe('en un teléfono', () => {
     await expect(hoja(mesa)).toHaveCount(0);
   });
 });
-
-const ESCENAS = [
-  'luz-de-la-escalera',
-  'tres-rellanos',
-  'inversor',
-  'construir-una-nand',
-  'y-del-reves',
-  'tres-del-reves',
-  'meter-en-una-caja',
-  'xor-con-cuatro',
-  'averia-escondida',
-  'sumador-completo',
-  'sumador-de-cuatro',
-] as const;
-
-for (const [ancho, alto] of [
-  [320, 568],
-  [390, 844],
-  [768, 1024],
-  [1366, 768],
-  [1920, 1080],
-] as const) {
-  test(`a ${ancho} × ${alto} todo se lee y nada se sale`, async ({ page }) => {
-    test.setTimeout(120_000);
-    await abrir(page, ESCENAS[0], ancho, alto);
-    for (const escena of ESCENAS) {
-      const mesa = page.locator(`estratos-banco[data-escena="${escena}"]`);
-      await mesa.scrollIntoViewIfNeeded();
-      const defectos = await mesa.locator('.puertas').evaluateAll((dibujos) =>
-        dibujos.flatMap((dibujo) => {
-          const marco = dibujo.getBoundingClientRect();
-          const letras = [
-            ...dibujo.querySelectorAll('text, .puertas__pomo, .puertas__palanca > span'),
-          ].flatMap((texto) => {
-            const lienzo = texto instanceof SVGElement ? texto.ownerSVGElement : null;
-            const escala =
-              lienzo === null ? 1 : lienzo.getBoundingClientRect().width / lienzo.viewBox.baseVal.width;
-            const cuerpo = Number.parseFloat(getComputedStyle(texto).fontSize) * escala;
-            return texto.textContent.trim() !== '' && cuerpo < 8.95
-              ? [`«${texto.textContent}» a ${cuerpo.toFixed(1)} px`]
-              : [];
-          });
-          const textos = [...dibujo.querySelectorAll('.puertas__tablero text')].map((texto) =>
-            texto.getBoundingClientRect(),
-          );
-          const fuera = textos.filter(
-            (caja) => caja.left < marco.left - 1 || caja.right > marco.right + 1,
-          ).length;
-          const pisados = textos.filter((una, lugar) =>
-            textos
-              .slice(lugar + 1)
-              .some(
-                (otra) =>
-                  Math.min(una.right, otra.right) - Math.max(una.left, otra.left) > 2 &&
-                  Math.min(una.bottom, otra.bottom) - Math.max(una.top, otra.top) >
-                    Math.min(una.height, otra.height) * 0.45,
-              ),
-          ).length;
-          return [
-            ...letras,
-            ...(fuera > 0 ? [`${fuera} textos fuera`] : []),
-            ...(pisados > 0 ? [`${pisados} textos pisados`] : []),
-          ];
-        }),
-      );
-      expect.soft(defectos, escena).toEqual([]);
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(
-      0,
-    );
-  });
-}
-
-for (const tema of ['light', 'dark'] as const) {
-  test(`sin faltas de accesibilidad, en ${tema === 'light' ? 'claro' : 'oscuro'}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: tema });
-    const mesa = await abrir(page, 'xor-con-cuatro');
-    await mesa.locator('[data-caja="nand-2"]').click();
-    await page.waitForTimeout(600);
-    const { violations } = await new AxeBuilder({ page })
-      .include('estratos-banco[data-escena="xor-con-cuatro"]')
-      .analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html.slice(0, 160))])).toEqual([]);
-  });
-}

@@ -3,7 +3,7 @@
  * de la pila; a la derecha, lo que sale; y al lado, la tabla. Una puerta de cartulina se abre al tocarla, y debajo
  * están sus transistores, que son los mismos que están decidiendo lo que sale.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { TENSIONES } from '#dominio/circuitos/conduccion.ts';
 import type { Tablero } from '#dominio/circuitos/red.ts';
@@ -13,11 +13,11 @@ import { padreDe, tableroEn } from '#dominio/instrumentos/ins-mesa-de-puertas/no
 import type { Estado } from '#dominio/instrumentos/ins-mesa-de-puertas/tipos.ts';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { Dentro, Lineas } from './Dentro.tsx';
-import type { Modo } from './Dentro.tsx';
+import { Dentro } from './Dentro.tsx';
 import { componer, idDeCable, PISTA } from './geometria.ts';
 import type { Opciones, Plano } from './geometria.ts';
 import { Hilos } from './Hilos.tsx';
+import { Lineas, useHojas } from './Hoja.tsx';
 import { medidasDe } from './medidas.ts';
 import type { Medidas } from './medidas.ts';
 import { mirar } from './mirada.ts';
@@ -128,52 +128,16 @@ function cableCercano(raiz: Element, x: number, y: number): Element | null {
   return null;
 }
 
-/** Desde aquí caben la mesa y la hoja abierta una al lado de la otra. */
-const CABEN_LAS_DOS = 576;
-
-interface Abierta {
-  readonly ruta: string;
-  readonly modo: Modo;
-  /** Lo que medía el dibujo antes de abrirla: abierta, mide lo mismo, y la página no se mueve. */
-  readonly alto: number;
-}
-
 function Vista(props: Props) {
   const { estado, anterior, configuracion, paso, medio, pieza, actuar } = props;
-  const [abierta, abrir] = useState<Abierta | null>(null);
-  const raiz = useRef<HTMLDivElement>(null);
   const queSiga = useQueSiga(props);
   const mirada = mirar(estado, anterior);
   const plano = planoDeLaMesa(estado, configuracion.guion.length > 0);
-  const enVigor = abierta !== null && tableroEn(estado, abierta.ruta) !== null ? abierta : null;
+  const { raiz, abierta, levantar, cerrar } = useHojas((ruta) => tableroEn(estado, ruta) !== null);
 
-  // Al girar el teléfono o cambiar el tamaño de la ventana, la hoja vuelve a medirse cerrada.
-  useEffect(() => {
-    const suya = raiz.current;
-    if (suya === null) return undefined;
-    let ancho = suya.clientWidth;
-    const vigia = new ResizeObserver(() => {
-      if (Math.abs(suya.clientWidth - ancho) > 1) abrir(null);
-      ancho = suya.clientWidth;
-    });
-    vigia.observe(suya);
-    return () => {
-      vigia.disconnect();
-    };
-  }, []);
-
-  const levantar = (ruta: string): void => {
-    const suya = raiz.current;
-    if (suya === null) return;
-    abrir({
-      ruta,
-      modo: suya.clientWidth >= CABEN_LAS_DOS ? 'lupa' : 'entera',
-      alto: enVigor?.alto ?? suya.offsetHeight,
-    });
-  };
   const bajar = (): void => {
-    const padre = enVigor === null ? null : padreDe(enVigor.ruta);
-    if (padre === null) abrir(null);
+    const padre = abierta === null ? null : padreDe(abierta.ruta);
+    if (padre === null) cerrar();
     else levantar(padre);
   };
   const alTocar = (evento: MouseEvent<HTMLDivElement>): void => {
@@ -181,18 +145,18 @@ function Vista(props: Props) {
     const suya = evento.target.closest('[data-caja]')?.getAttribute('data-caja') ?? null;
     if (suya !== null) {
       // Tocar otra vez la misma la cierra.
-      if (suya === enVigor?.ruta) abrir(null);
+      if (suya === abierta?.ruta) cerrar();
       else levantar(suya);
       evento.preventDefault();
     } else if (evento.target.closest('.puertas__abierta, .puertas__palanca, [data-pieza]') === null) {
       const cercano = cableCercano(evento.currentTarget, evento.clientX, evento.clientY);
-      if (cercano === null) abrir(null);
+      if (cercano === null) cerrar();
       else
         cercano.dispatchEvent(new globalThis.MouseEvent('click', { bubbles: true, detail: evento.detail }));
     }
   };
   const alTeclear = (evento: KeyboardEvent<HTMLDivElement>): void => {
-    if (evento.key !== 'Escape' || enVigor === null) return;
+    if (evento.key !== 'Escape' || abierta === null) return;
     bajar();
     evento.preventDefault();
     evento.stopPropagation();
@@ -208,7 +172,7 @@ function Vista(props: Props) {
     ...medidasDe(plano),
     '--renglones': estado.tablero.entradas.length + estado.tablero.salidas.length,
     '--t': `clamp(0, calc(var(--paso, ${paso}) - ${Math.max(0, paso - 1)}), 1)`,
-    ...(enVigor !== null && { '--cabe': `${enVigor.alto}px` }),
+    ...(abierta !== null && { '--cabe': `${abierta.alto}px` }),
   };
   return (
     <div
@@ -218,7 +182,7 @@ function Vista(props: Props) {
       data-tabla={hayTabla(estado) ? '' : undefined}
       data-con-cajas={mirada.red.cajas.length > 0 ? '' : undefined}
       data-se-monta={seEncierra(configuracion) ? '' : undefined}
-      data-abierta={enVigor?.modo}
+      data-abierta={abierta?.modo}
       onClick={alTocar}
       onKeyDown={alTeclear}
     >
@@ -233,7 +197,7 @@ function Vista(props: Props) {
                 ruta=""
                 plano={plano}
                 pieza={pieza}
-                abierta={enVigor?.ruta.split('/')[0] ?? null}
+                abierta={abierta?.ruta.split('/')[0] ?? null}
               />
             </svg>
             {plano.entradas.map((puerto) => (
@@ -255,14 +219,14 @@ function Vista(props: Props) {
         </div>
         {hayTabla(estado) && <Tabla estado={estado} pieza={pieza} actual={filaActual(estado)} />}
       </div>
-      {enVigor?.modo === 'lupa' && <Lineas ruta={enVigor.ruta} />}
-      {enVigor !== null && (
+      {abierta?.modo === 'lupa' && <Lineas ruta={abierta.ruta} />}
+      {abierta !== null && (
         <Dentro
-          key={enVigor.ruta}
+          key={abierta.ruta}
           mirada={mirada}
           anterior={anterior}
-          ruta={enVigor.ruta}
-          modo={enVigor.modo}
+          ruta={abierta.ruta}
+          modo={abierta.modo}
           pieza={pieza}
           planoDe={(tablero, opciones) => planoDe(tablero, estado, opciones)}
           poner={poner}

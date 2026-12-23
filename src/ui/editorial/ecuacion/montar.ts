@@ -145,6 +145,7 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion, pendiente: Tiron
 
   // — Tirar, de la fórmula o de la tira ————————————————————————————————————————————
   let tiron: Tiron | null = null;
+  const cogido = (): boolean => tiron !== null;
   const seguir = ({ clientX }: PointerEvent) => {
     if (tiron === null) return;
     const { simbolo, parteEn, dedo } = tiron;
@@ -177,7 +178,7 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion, pendiente: Tiron
   };
   figura.addEventListener('pointerdown', (evento) => {
     empezar(evento);
-    if (tiron !== null) figura.setPointerCapture(evento.pointerId);
+    if (cogido()) figura.setPointerCapture(evento.pointerId);
   });
   figura.addEventListener('pointermove', seguir);
   figura.addEventListener('pointerup', soltar);
@@ -194,5 +195,5 @@ export function montar(figura: HTMLElement, ecuacion: Ecuacion, pendiente: Tiron
   empezar(pendiente.empieza);
   if (pendiente.sigue !== null) seguir(pendiente.sigue);
   if (pendiente.acaba) soltar();
-  else if (tiron !== null) figura.setPointerCapture(pendiente.empieza.pointerId);
+  else if (cogido()) figura.setPointerCapture(pendiente.empieza.pointerId);
 }

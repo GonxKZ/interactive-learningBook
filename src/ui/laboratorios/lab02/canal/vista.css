@@ -53,23 +53,27 @@
     align-content: start;
     box-sizing: border-box;
     /* Mide siempre lo mismo. Con poco sitio se desliza, y lo primero que se ve es la máquina entera. */
-    block-size: calc(
-      min(var(--alto), calc(var(--fijo) + var(--almacen) + 7 * var(--etapa))) + var(--contorno)
-    );
-    /* Por abajo acaba justo donde acaba el último renglón, y no asoma un trozo del siguiente. */
-    margin-block-end: 0;
-    padding-block-end: 0;
+    block-size: min(var(--alto), calc(var(--fijo) + var(--almacen) + 7 * var(--etapa)));
+    overflow: visible;
     font-size: var(--cuerpo-rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
   }
 
+  /* En una ventana baja no caben dos cauces enteros, y cada uno se desliza dentro de su hoja. */
+  @media (max-height: 44rem) {
+    .canal {
+      overflow: auto;
+    }
+  }
+
   /* Lo que se elige se marca por dentro, y así nada tiene que dejar sitio a su alrededor. */
+  .canal,
   .canal .banco__desliza {
     --contorno: 0px;
   }
 
-  .canal .banco__desliza [data-pieza] {
+  .canal [data-pieza] {
     outline-offset: -2px;
   }
 
@@ -94,6 +98,12 @@
     font-family: var(--letra-codigo);
     font-size: 1em;
     line-height: inherit;
+  }
+
+  /* Va en papel de ficha, y no le hace falta el fondo que lleva el código dentro de una frase. */
+  .canal code {
+    padding: 0;
+    background: none;
   }
 
   /* El número de una instrucción es siempre el mismo sello. */
@@ -611,6 +621,9 @@
   /* Va del revés para que lo que se vea sin deslizarla sea lo último. */
   .canal-cinta {
     grid-column: 1 / -1;
+    /* Sellos enteros, desde el borde. */
+    justify-self: start;
+    inline-size: round(down, 100%, 25px);
     display: flex;
     flex-direction: row-reverse;
   }
@@ -676,6 +689,7 @@
 
     .canal-cinta {
       grid-column: 4;
+      justify-self: end;
     }
   }
 

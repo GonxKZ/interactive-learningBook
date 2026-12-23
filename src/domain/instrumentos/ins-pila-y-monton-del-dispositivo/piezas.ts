@@ -2,7 +2,15 @@
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Estado } from './instrumento.ts';
-import { HILOS_A_LA_VEZ, MEMORIA, apartadoPara, cuantos, marcosQueCaben, memoria } from './medidas.ts';
+import {
+  HILOS_A_LA_VEZ,
+  MEMORIA,
+  apartadoPara,
+  cuantos,
+  marcosQueCaben,
+  memoria,
+  porQueNoCabe,
+} from './medidas.ts';
 
 type Datos = Pick<PiezaViva, 'nombre' | 'valor' | 'explicacion'> &
   Partial<Pick<PiezaViva, 'relaciones' | 'termino'>>;
@@ -54,20 +62,39 @@ function deLaPila(estado: Estado, id: string): Datos | null {
         ? {
             nombre: 'No cabe',
             valor: `el ${numeroEscrito(dentro + 1)}`,
-            explicacion:
-              'Se escribiría fuera de la pila. El kernel se para, y el mensaje no dice que haya sido por la pila.',
+            explicacion: `${porQueNoCabe(con)} El kernel se para, y el mensaje no dice que haya sido por eso.`,
           }
         : null;
     case 'tarjeta/pilas':
       return {
         nombre: 'Pilas',
         valor: memoria(apartado(estado)),
-        explicacion: `Una para cada uno de los ${HAY} hilos que caben a la vez, se lancen o no.`,
+        explicacion:
+          final === 'no-hay-tarjeta'
+            ? `Harían falta ${memoria(apartadoPara(con.pila))}, más de lo que tiene la tarjeta, y no se aparta nada.`
+            : `Una para cada uno de los ${HAY} hilos que caben a la vez, se lancen o no.`,
         relaciones: [{ tipo: 'posee', hacia: 'hilo', explicacion: `Hay ${HAY} como esta.` }],
       };
     default:
       return null;
   }
+}
+
+/** Cuántos hilos de un kernel han encontrado sitio, y si falta alguno, por qué. */
+function comoLeHaIdo({ con, kernels }: Estado, lugar: number): string {
+  const { conSitio, sinNada } = kernels[lugar] ?? { conSitio: 0, sinNada: 0 };
+  const deAntes = con.suelta ? 0 : kernels.slice(0, lugar).reduce((suma, otro) => suma + otro.conSitio, 0);
+  const porQue =
+    deAntes > 0
+      ? 'lo que pidieron los kernels de antes sigue ocupado'
+      : `entre todos piden ${memoria(con.hilos * con.pide)}, y el montón mide ${memoria(con.monton)}`;
+  if (conSitio === 0) return `Ninguno de sus hilos ha encontrado sitio, porque ${porQue}.`;
+  const despues = con.suelta
+    ? 'La han soltado antes de acabar.'
+    : 'El kernel ha acabado, y lo que pidió sigue ocupado.';
+  return sinNada === 0
+    ? `Han recibido memoria sus ${numeroEscrito(con.hilos)} hilos. ${despues}`
+    : `Han recibido memoria ${numeroEscrito(conSitio)} de sus ${numeroEscrito(con.hilos)} hilos. Los demás no, porque ${porQue}. ${despues}`;
 }
 
 function delMonton(estado: Estado, id: string): Datos | null {
@@ -76,7 +103,7 @@ function delMonton(estado: Estado, id: string): Datos | null {
     return {
       nombre: 'Montón',
       valor: memoria(con.monton),
-      explicacion: `Es uno para todos los hilos. Cada kernel lanza ${numeroEscrito(con.hilos)} y cada hilo pide ${memoria(con.pide)}.`,
+      explicacion: `Es uno para todos los hilos. Cada kernel lanza ${numeroEscrito(con.hilos)} y cada hilo pide ${memoria(con.pide)}. Aquí se reparte entero, y en la tarjeta no se aprovecha todo.`,
       termino: 'monton-del-dispositivo',
     };
   if (id === 'monton/hueco')
@@ -105,7 +132,7 @@ function delMonton(estado: Estado, id: string): Datos | null {
         : suyo.conSitio === 0
           ? 'ninguno'
           : `${numeroEscrito(suyo.conSitio)} hilos`,
-    explicacion: `Han recibido memoria ${numeroEscrito(suyo.conSitio)} hilos de ${numeroEscrito(con.hilos)}. ${con.suelta ? 'La han soltado antes de acabar.' : 'El kernel ha acabado, y lo que pidió sigue ocupado.'}`,
+    explicacion: comoLeHaIdo(estado, numero - 1),
   };
 }
 

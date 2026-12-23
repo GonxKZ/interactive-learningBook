@@ -42,7 +42,7 @@ export interface Configuracion {
   readonly inicial: readonly number[];
   /** En qué orden avanzan los hilos si nadie toca nada. Después, el primero que pueda. */
   readonly turnos: readonly Turno[];
-  /** Un hilo al que el piloto no despierta después de sus turnos. El lector sí puede moverlo. */
+  /** Un hilo al que el piloto, después de sus turnos, no despierta hasta que han acabado los demás. */
   readonly dormido?: number;
   /** Al meter en la pila se escribe la cabeza sin mirar si ha cambiado. */
   readonly sinMirar?: true;

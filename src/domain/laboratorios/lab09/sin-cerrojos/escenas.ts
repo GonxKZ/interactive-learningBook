@@ -81,7 +81,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 16,
     fotogramas: [0, 3, 4, 12],
     prediccion: {
-      pregunta: 'El hilo 2 mete el 3 mientras el 1 está parado. ¿Encuentra el hilo 1 ese 3 cuando saca?',
+      pregunta: '¿Encuentra el hilo 1, cuando saca, el 3 que ha metido el 2 mientras él estaba parado?',
       opciones: [
         'Sí, en las dos historias',
         'No, si escribe la cabeza sin mirar',
@@ -111,7 +111,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 20,
     fotogramas: [0, 5, 10, 15],
     prediccion: {
-      pregunta: 'El hilo 1 ha enlazado su nodo y se ha parado sin mover el final. ¿Qué hace el hilo 2?',
+      pregunta: '¿Qué hace el hilo 2 si el 1 ha enlazado su nodo y se ha parado sin mover el final?',
       opciones: [
         'Espera a que el hilo 1 siga',
         'Mueve él el final y mete el suyo detrás',
@@ -142,7 +142,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 12,
     fotogramas: [0, 1, 5, 6],
     prediccion: {
-      pregunta: 'El hilo 1 acaba de leer la cabeza. ¿Puede estar ya liberado el nodo cuando vaya a mirarlo?',
+      pregunta: '¿Puede estar ya liberado el nodo que el hilo 1 acaba de leer en la cabeza cuando vaya a mirarlo?',
       opciones: [
         'No, si lo ha leído es que estaba en la pila',
         'Sí, si otro lo saca y lo libera entre medias',
@@ -162,7 +162,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 20,
     fotogramas: [0, 2, 10, 12, 13],
     prediccion: {
-      pregunta: 'La pila ha cambiado tres veces mientras el hilo 1 estaba parado. ¿Se entera su CAS?',
+      pregunta: '¿Se entera el CAS del hilo 1 de que la pila ha cambiado tres veces mientras estaba parado?',
       opciones: ['Sí, falla y vuelve a empezar', 'No, encuentra la misma dirección y acierta'],
       segun: 'esta-historia',
       correcta: (finales) => (cabezaPerdida(uno(finales)) ? 1 : 0),
@@ -185,7 +185,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 24,
     fotogramas: [0, 2, 12, 13],
     prediccion: {
-      pregunta: 'La dirección vuelve a ser la misma. ¿En cuál de las dos queda bien la pila?',
+      pregunta: '¿En cuál de las dos historias queda bien la pila, si la dirección vuelve a ser la misma?',
       opciones: ['Solo con el contador', 'En las dos', 'En ninguna'],
       segun: 'las-dos-historias',
       correcta: ([contando, sinContar]) => {
@@ -209,7 +209,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 32,
     fotogramas: [0, 4, 11, 18],
     prediccion: {
-      pregunta: 'El hilo 2 saca A, que el hilo 1 tiene anotado, y luego pide un nodo para el 4. ¿Qué le dan?',
+      pregunta: '¿Qué dirección le dan al hilo 2 si saca A, que el 1 tiene anotado, y luego pide un nodo para el 4?',
       opciones: ['A, que acaba de sacarlo él', 'Otra dirección'],
       segun: 'las-dos-historias',
       correcta: ([anotando]) => (direccionDe(anotando.estado, 4) === 'A' ? 0 : 1),
@@ -230,7 +230,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     horizonte: 14,
     fotogramas: [0, 2, 5, 9],
     prediccion: {
-      pregunta: 'El hilo 1 ya tenía el puntero viejo cuando el 2 publica el nuevo. ¿Qué lee?',
+      pregunta: '¿Qué lee el hilo 1, que ya tenía el puntero viejo cuando el 2 publica el nuevo?',
       opciones: [
         'El valor viejo, en las dos historias',
         'Con RCU, el valor viejo. Liberando en el acto, memoria liberada',
@@ -249,29 +249,29 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'un-lector-dormido',
     titulo: 'Un lector dormido',
     invitacion:
-      'El hilo 1 se ha dormido en mitad de una lectura y el 2 sigue cambiando la configuración. Cuenta los nodos que esperan.',
+      'El hilo 1 se ha dormido en mitad de una lectura y el 2 sigue cambiando la configuración. Cuenta los nodos que esperan, y mira qué pasa cuando despierta.',
     configuracion: lectorDormido('epocas'),
     comparar: {
       rotulos: ['Con épocas', 'Con punteros de peligro'],
       configuracion: lectorDormido('peligro'),
     },
-    horizonte: 20,
-    fotogramas: [0, 5, 9, 15],
+    horizonte: 24,
+    fotogramas: [0, 9, 15, 19],
     prediccion: {
-      pregunta: 'El hilo 2 retira cuatro nodos mientras el 1 duerme. ¿Cuántos se quedan sin liberar?',
+      pregunta: '¿Cuántos nodos de memoria hacen falta para publicar cuatro veces mientras el hilo 1 duerme?',
       opciones: [
-        'Los cuatro, en las dos historias',
-        'Con épocas los cuatro, y con punteros de peligro uno',
-        'Uno, en las dos',
+        'Cinco, en las dos historias',
+        'Con épocas cinco, y con punteros de peligro tres',
+        'Tres, en las dos historias',
       ],
       segun: 'las-dos-historias',
       correcta: ([epocas, peligro]) => {
-        const [muchos, pocos] = [epocas.estado.retirados.length, peligro.estado.retirados.length];
-        if (muchos === pocos) return muchos === 1 ? 2 : 0;
+        const [muchos, pocos] = [epocas.estado.nodos.length, peligro.estado.nodos.length];
+        if (muchos === pocos) return muchos === 3 ? 2 : 0;
         return 1;
       },
       explicacion: ([epocas, peligro]) =>
-        `Con épocas esperan ${epocas.estado.retirados.length} y con punteros de peligro, ${peligro.estado.retirados.length}. El hilo dormido no dice qué mira, solo que está dentro, y la época se queda en la ${epocas.estado.epoca}. Con punteros de peligro ha dicho cuál es el suyo, y los demás se liberan. A cambio, cada lectura tiene que anotar y volver a comprobar.`,
+        `Con épocas hacen falta ${epocas.estado.nodos.length} y con punteros de peligro, ${peligro.estado.nodos.length}. El hilo dormido no dice qué mira, solo que está dentro, así que la época se queda parada y los cuatro nodos viejos esperan sin poder usarse otra vez. Se liberan todos de golpe cuando despierta y sale. Con punteros de peligro ha dicho cuál es el suyo: solo espera ese, y los demás se liberan y se vuelven a usar. A cambio, cada lectura tiene que anotar y volver a comprobar.`,
     },
   },
   {

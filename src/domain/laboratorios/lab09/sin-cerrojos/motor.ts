@@ -63,14 +63,18 @@ function haLlegado(estado: Estado, { hilo, acabadas, ante }: Turno): boolean {
   return suyo.paso !== null && pasos.indexOf(suyo.paso) >= pasos.indexOf(ante);
 }
 
-/** Libera en cuanto puede, sigue los turnos y, cuando se acaban, avanza el primero que tenga algo que hacer. */
+/**
+ * Libera en cuanto puede, sigue los turnos y, cuando se acaban, avanza el primero que tenga algo que hacer. A quien
+ * duerme lo despierta el último.
+ */
 function siguiente(estado: Estado): Accion | null {
   const pueden = alternativas(estado);
   const recogida = pueden.find(({ tipo }) => tipo === 'recoger');
   if (recogida !== undefined) return recogida;
   const turno = estado.turnos.find((uno) => !haLlegado(estado, uno));
   if (turno !== undefined && pueden.length > 0) return { tipo: 'avanzar', hilo: turno.hilo };
-  return pueden.find((accion) => accion.tipo === 'avanzar' && accion.hilo !== estado.dormido) ?? null;
+  const despierto = pueden.find((accion) => accion.tipo === 'avanzar' && accion.hilo !== estado.dormido);
+  return despierto ?? pueden[0] ?? null;
 }
 
 // ------------------------------------------------------------------------------------- Comprobaciones

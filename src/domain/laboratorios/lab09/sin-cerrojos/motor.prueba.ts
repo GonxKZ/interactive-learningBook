@@ -545,7 +545,7 @@ describe('el piloto', () => {
     expect(orden({ recuperacion: 'peligro', hilos: [[SACAR, meter(2)]], inicial: [1] })).toBe('111111r11');
   });
 
-  it('no despierta a quien duerme, pero le deja llegar a su sitio', () => {
+  it('deja a quien duerme llegar a su sitio, y no lo despierta hasta que han acabado los demás', () => {
     expect(
       orden({
         estructura: 'publicado',
@@ -555,7 +555,7 @@ describe('el piloto', () => {
         turnos: [{ hilo: 1, acabadas: 0, ante: 'leer-valor' }],
         dormido: 1,
       }),
-    ).toBe('111222222r');
+    ).toBe('111222222r1r');
   });
 });
 

@@ -27,7 +27,7 @@ describe('lo que pasa en cada escena si nadie toca nada', () => {
     ['un-numero-de-mas', ['17 pasos, queda 3, esperan 0', '14 pasos, queda nada, esperan 0']],
     ['estoy-mirando-esto', ['28 pasos, queda 3, esperan 0', '14 pasos, queda nada, esperan 0']],
     ['cuando-todos-hayan-pasado', ['12 pasos, queda 2, esperan 0', '6 pasos, queda 2, esperan 0, rota']],
-    ['un-lector-dormido', ['15 pasos, queda 5, esperan 4', '18 pasos, queda 5, esperan 1']],
+    ['un-lector-dormido', ['19 pasos, queda 5, esperan 0', '20 pasos, queda 5, esperan 0']],
     ['libre', ['41 pasos, queda 4, esperan 0']],
   ])('%s', (id, esperados) => {
     const escena = escenas.find((una) => una.id === id);
@@ -35,6 +35,25 @@ describe('lo que pasa en cada escena si nadie toca nada', () => {
     const { configuracion, comparar, horizonte } = escena;
     const historias = [configuracion, ...(comparar === undefined ? [] : [comparar.configuracion])];
     expect(historias.map((una) => piloto(una, horizonte))).toEqual(esperados);
+  });
+
+  it('los nodos esperan al que duerme, y al despertar se liberan', () => {
+    const { configuracion, comparar } = escenas.find(({ id }) => id === 'un-lector-dormido') ?? {};
+    const esperando = [configuracion, comparar?.configuracion].map((una) => {
+      if (una === undefined) throw new Error('falta la historia');
+      let estado = motor.iniciar(una);
+      const cuantos = [];
+      for (let accion = motor.siguiente(estado); accion !== null; accion = motor.siguiente(estado)) {
+        if (accion.tipo === 'avanzar' && accion.hilo === 1) cuantos.push(estado.retirados.length);
+        estado = motor.reducir(estado, accion).estado;
+      }
+      return [...cuantos, estado.retirados.length];
+    });
+    // Con épocas, el que duerme da dos pasos antes y dos después: leer y salir. Con punteros de peligro, tres y uno.
+    expect(esperando).toEqual([
+      [0, 0, 4, 4, 0],
+      [0, 0, 0, 1, 0],
+    ]);
   });
 
   it('están todas', () => {
@@ -82,8 +101,8 @@ describe('las preguntas', () => {
     ],
     [
       'un-lector-dormido',
-      'Con épocas los cuatro, y con punteros de peligro uno',
-      'Con épocas esperan 4 y con punteros de peligro, 1. El hilo dormido no dice qué mira, solo que está dentro, y la época se queda en la 1.',
+      'Con épocas cinco, y con punteros de peligro tres',
+      'Con épocas hacen falta 5 y con punteros de peligro, 3. El hilo dormido no dice qué mira, solo que está dentro',
     ],
   ])('%s', (id, opcion, frase) => {
     const respuesta = responder(id);
@@ -116,7 +135,7 @@ describe('las preguntas', () => {
         'El valor viejo, en las dos historias',
         'El valor nuevo, en las dos historias',
       ],
-      'un-lector-dormido': ['Los cuatro, en las dos historias', 'Uno, en las dos'],
+      'un-lector-dormido': ['Cinco, en las dos historias', 'Tres, en las dos historias'],
     });
     const con =
       (recuperacion: Configuracion['recuperacion']) =>

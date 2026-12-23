@@ -15,7 +15,8 @@ export default definirTermino({
     {
       palabra: 'robar trabajo',
       idioma: 'es',
-      aclaracion: 'Es un reparto de tareas entre hilos en el que los que no tienen nada que hacer se llevan tareas de los demás.',
+      aclaracion:
+        'Es un reparto de tareas entre hilos en el que los que no tienen nada que hacer se llevan tareas de los demás.',
     },
   ],
   lenguajes: null,

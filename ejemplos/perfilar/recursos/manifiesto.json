@@ -1,0 +1,25 @@
+{
+  "id": "perfilar/recursos",
+  "titulo": "Uso, espera y errores de tres recursos",
+  "archivos": [
+    "recursos.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez segundos de este ordenador",
+      "orden": "python3 recursos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "procesador"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

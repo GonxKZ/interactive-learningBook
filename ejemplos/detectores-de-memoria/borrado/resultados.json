@@ -1,0 +1,36 @@
+{
+  "id": "detectores-de-memoria/borrado",
+  "huella": "0a96a0efb91548a66437f8b7019e9cc7b8cea91ab14f91efa4ccf6d520f7ec6d",
+  "huellas": {
+    "manifiesto": "86a83ece0b819fa38776fd217ab9d36bce4ea8e889905a99997a66097e43cad5",
+    "archivos": [
+      {
+        "nombre": "dos-veces.c",
+        "huella": "84ff42400f3a634650d3947a822c1f5d02d0a76b1eac9fbd485202976e5f9de7"
+      },
+      {
+        "nombre": "corto.c",
+        "huella": "e5ff0df80cfcab55ce0f23be28e9411f092110a26b52ee4a112a9695ce52eb3c"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "a8bd38f40f5f1efe6ff0f410bb7e6f7e8c66e17d731acfcc1338785dc36291c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T00:28:23.803Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "sh probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "programa              -O0      -O1      -O2     \ndos-veces      gcc    avisa    calla    calla   \ndos-veces      clang  avisa    calla    calla   \ncorto          gcc    avisa    avisa    calla   \ncorto          clang  avisa    calla    calla   \n",
+      "errores": ""
+    }
+  ]
+}

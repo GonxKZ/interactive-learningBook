@@ -1,0 +1,44 @@
+{
+  "id": "ordenar/paso-a-paso",
+  "titulo": "La partición de Hoare, línea a línea",
+  "archivos": [
+    "hoare.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ocho números",
+      "orden": "g++ -std=c++23 -Wall -Wextra hoare.cpp -o hoare && ./hoare",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hasta la casilla 3, ninguno pasa de 28: 3 7 12 28 45 60 50 31"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 hoare.cpp -o hoare",
+    "programa": "./hoare",
+    "comentarios": [
+      {
+        "en": "while (v[i] < pivote);",
+        "texto": "Avanza mientras encuentre menores que el pivote, que ya están en su lado."
+      },
+      {
+        "en": "while (pivote < v[j]);",
+        "texto": "El de la derecha hace lo mismo con los mayores, hacia atrás."
+      },
+      {
+        "en": "if (i >= j) break;",
+        "texto": "Si se han cruzado, a la izquierda de `j` ya no queda ninguno mayor que el pivote."
+      },
+      {
+        "en": "std::swap(v[i], v[j]);",
+        "texto": "Los dos se han parado en uno que está en el lado equivocado. Se cambian el sitio."
+      }
+    ]
+  }
+}

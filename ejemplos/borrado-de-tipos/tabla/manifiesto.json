@@ -1,0 +1,32 @@
+{
+  "id": "borrado-de-tipos/tabla",
+  "titulo": "La tabla escrita a mano",
+  "determinista": true,
+  "archivos": [
+    "tabla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«hola»\ncírculo de 3\n16 bytes"
+        }
+      }
+    },
+    {
+      "id": "tabla-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "«hola»\ncírculo de 3\n16 bytes"
+        }
+      }
+    }
+  ]
+}

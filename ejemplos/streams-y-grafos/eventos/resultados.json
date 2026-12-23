@@ -1,0 +1,49 @@
+{
+  "id": "streams-y-grafos/eventos",
+  "huella": "69671ef8b46de4228c448f94bf48bb39e1adc5427e2fc2daab49a4819d21f235",
+  "huellas": {
+    "manifiesto": "35592f408139a85b41b436b57749feb8fa5280ff432c0f4f746b76ce536375fa",
+    "archivos": [
+      {
+        "nombre": "reloj.cu",
+        "huella": "af89dc112043a5790305d74695063e3c4d9b48f1bc906cafa38dfa140b8d9ec5"
+      },
+      {
+        "nombre": "avisar.cu",
+        "huella": "67e69fb7e5130a60e9b0359792b36da3b5e65bf071e82407d60c050e6fa2fe33"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:40:55.974Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.17
+  },
+  "pasos": [
+    {
+      "id": "reloj",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 reloj.cu -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "     numeros    sin esperar      esperando    con eventos\n     1048576        10.9 us        22.4 us        14.3 us\n    67108864        15.0 us      2343.1 us      2252.8 us\n",
+      "errores": ""
+    },
+    {
+      "id": "avisar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 avisar.cu -o avisar && ./avisar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin evento: doble =  0, la CPU queda libre a los  96 us y el resultado llega a los  0.2 ms\ncon evento: doble = 14, la CPU queda libre a los  95 us y el resultado llega a los  8.1 ms\n",
+      "errores": ""
+    }
+  ]
+}

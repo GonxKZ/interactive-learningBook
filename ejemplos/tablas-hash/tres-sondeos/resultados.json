@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/tres-sondeos",
+  "huella": "41be7f98830d8d5d2a2d120e5ab5532dd80fac5151cdf482b53ca4b332bf9c2c",
+  "huellas": {
+    "manifiesto": "4fd04b960b2cc9451705b46037d5fb68ef6c9efe012c10dc378e5449265d2a8c",
+    "archivos": [
+      {
+        "nombre": "sondeos.cpp",
+        "huella": "2dd88bd0511d71d156b2993f95253760316add02b4e6ceb47cde14518c5337ff"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:36.046Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 sondeos.cpp -o sondeos && ./sondeos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  casillas miradas      líneas de caché\ncarga              si está  si no        si está  si no\n0.50 lineal          1.50     2.50         1.06     1.19\n0.50 cuadrático     1.43     2.16         1.10     1.33\n0.50 doble           1.39     2.00         1.39     2.00\n0.75 lineal          2.49     8.42         1.19     1.93\n0.75 cuadrático     1.99     4.64         1.35     2.87\n0.75 doble           1.85     4.00         1.85     4.00\n0.90 lineal          5.47    50.40         1.56     7.17\n0.90 cuadrático     2.88    12.17         1.98     9.51\n0.90 doble           2.56     9.98         2.56     9.98\n",
+      "errores": ""
+    }
+  ]
+}

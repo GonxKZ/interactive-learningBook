@@ -280,7 +280,7 @@ En C, la definición de una función la lee el compilador, y al ejecutar el prog
 
 La caja se hace una vez, antes de la primera llamada. `__defaults__` es la tupla donde la función guarda sus valores por defecto <F id="08-guide-2026-python-datamodel" en="§3.2.8.1, `__defaults__`" />, y se ve cómo la lista que hay dentro va creciendo. Cada llamada sin caja liga el parámetro a esa lista, y `append` la cambia. Por lo mismo, un valor por defecto que fuera la hora actual daría en todas las llamadas la hora a la que se ejecutó el `def`.
 
-Downey le dedica un ejercicio con canguros. Hay que encontrar el fallo de un programa en el que un canguro tiene en la bolsa cosas que nadie le ha metido, y lo presenta como uno de los errores de Python más corrientes y más difíciles de encontrar <F id="09-2015-downey-think-python-2nd-edition" en="ejercicio 17.2" />. La solución que publica en la web del libro pone `None` por defecto y hace la lista dentro. Con `anotar` queda así:
+Downey le dedica un ejercicio con canguros, y lo presenta como uno de los errores de Python más corrientes y más difíciles de encontrar <F id="09-2015-downey-think-python-2nd-edition" en="ejercicio 17.2" />. El programa mete unas llaves en la bolsa de un canguro, la imprime y parece que funciona. Al imprimir la del otro canguro, que nadie ha tocado, salen también las llaves. Su solución pone `None` por defecto y hace la lista dentro <F id="downey-2015-good-kangaroo" en="los dos `__init__`" />. Con `anotar` queda así:
 
 <Codigo ejemplo="nombres-en-python/por-defecto" archivo="arreglada.py" />
 

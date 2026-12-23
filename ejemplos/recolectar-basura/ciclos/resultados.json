@@ -1,0 +1,56 @@
+{
+  "id": "recolectar-basura/ciclos",
+  "huella": "4ca68f068658d500eeb0abcbe1bc015eeab8df2a1c5d898135bef6bf5e27ec0a",
+  "huellas": {
+    "manifiesto": "79335eb619b1ad35ca6652e20b3d1fa23701e64e5f4e203afb79fcb2ad81e94e",
+    "archivos": [
+      {
+        "nombre": "ciclo.py",
+        "huella": "c81bc2e414db83ba37d0c986ae4387748e4e8cb5f4ee4e5f33838b52da384d7b"
+      },
+      {
+        "nombre": "ciclo.rs",
+        "huella": "827d03f7410c11ac9ec6758a96b1267762a3e2f4fef4505717978c92621d006c"
+      },
+      {
+        "nombre": "ciclo.cpp",
+        "huella": "eb47a3ae5a37960860c88124e228d6fe8cf6382319c0b98797e8f524df9e2383"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:56:48.101Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "python",
+      "orden": "python3 ciclo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin variables\nse va el disco\nha pasado el recolector\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc -O ciclo.rs && valgrind --leak-check=full ./ciclo 2>&1 | sed -n 's/^==[0-9]*== *//; /sujetan/p; /definitely lost:/p; /indirectly lost:/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al disco lo sujetan 2\ndefinitely lost: 48 bytes in 1 blocks\nindirectly lost: 56 bytes in 2 blocks\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -g -fsanitize=address ciclo.cpp -o ciclo_cpp && ./ciclo_cpp 2>&1 | grep -E 'disco|SUMMARY'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al disco lo sujetan 2\nSUMMARY: AddressSanitizer: 88 byte(s) leaked in 3 allocation(s).\n",
+      "errores": ""
+    }
+  ]
+}

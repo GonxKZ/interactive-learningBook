@@ -1,0 +1,35 @@
+{
+  "id": "recolectar-basura/raices",
+  "huella": "2c6c005ef8768ad5b6f6c84c5d2a102ad64a4f4bd10d3607c5b86f29cbdb3377",
+  "huellas": {
+    "manifiesto": "ed97edcdb4c4bd52ccdd1c430964da2d2732128203952d7b726fd2a40d588036",
+    "archivos": [
+      {
+        "nombre": "Raices.java",
+        "huella": "8705a3d3d09cf296dd7ac8e48b36992d40f8ae78c75d16f7993282e24e26206c"
+      },
+      {
+        "nombre": "raices.py",
+        "huella": "f54c551d79e0ed670db6fef21535f4d126b819b778360aa0c6a5ef64771380e2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:51.125Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "raices",
+      "orden": "javac Raices.java && java Raices copia.hprof && python3 raices.py copia.hprof",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    1  JNI, mientras dura una llamada\n   54  JNI, para todo el programa\n  720  clase del sistema\n    7  hilo en marcha\n   44  variable de un método en marcha\n",
+      "errores": ""
+    }
+  ]
+}

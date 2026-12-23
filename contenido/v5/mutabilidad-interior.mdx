@@ -1,0 +1,481 @@
+Dos estaciones de metro, Sol y Ópera. Desde cada una se va a la otra, así que cada una tiene que saber dónde está la otra. En Java o en Python son dos líneas. En Rust, las mismas dos líneas dan esto:
+
+<Codigo ejemplo="mutabilidad-interior/estaciones" archivo="prestadas.rs" />
+
+<Salida ejemplo="mutabilidad-interior/estaciones" paso="prestadas" />
+
+Para apuntar desde Ópera hay que cambiar Ópera, y Sol ya la está mirando. El compilador aplica la regla de <C id="prestamos">los préstamos</C>, o varios que miran o uno que cambia, y dos nodos que se apuntan necesitan las dos cosas a la vez.
+
+## Cuando la regla se queda corta
+
+<Desarrolla tema="cuando-la-regla-no-basta" />
+
+No es un caso raro. Lo mismo pasa con una función que solo consulta un dato, y que quiere guardarse el resultado para no calcularlo dos veces. Quien la llama le pasa una `&`, y ella tiene que escribir. También con un contador que apunta cuántos dueños tiene un valor, porque cambia justo cuando se hace una copia, y para copiar basta con mirar.
+
+La documentación de Rust lo reconoce sin rodeos. Dice que la seguridad del lenguaje se basa en esa regla y que hay situaciones en las que no es lo bastante flexible <F id="10-2026-rust-std-cell" en="«Shareable mutable containers»" />.
+
+Antes de buscar una excepción conviene ver si hace falta. Muchos grafos se escriben en Rust sin que ningún nodo apunte a otro. Se guardan todos en un vector, y donde iría una referencia se pone un número:
+
+<Codigo ejemplo="mutabilidad-interior/estaciones" archivo="numeradas.rs" />
+
+<Salida ejemplo="mutabilidad-interior/estaciones" paso="numeradas" />
+
+El único dueño es el vector, y como un número no presta nada, se puede cambiar cualquier estación aunque las demás la tengan apuntada. Lo que se pierde es que el compilador compruebe el número, porque para él es un número más. Si se quita una estación y su hueco lo ocupa otra, el 1 sigue siendo un índice válido y lleva a la que no es. Es un <T id="puntero-colgante">puntero colgante</T> con otra ropa, aunque lo peor que puede pasar es leer una estación equivocada, y no memoria de otro.
+
+Cuando de verdad hacen falta varios con acceso y alguno que cambie, está la <Define id="mutabilidad-interior">mutabilidad interior</Define>. Son tipos que se dejan cambiar a través de una `&`. Cada uno tiene su manera de asegurarse de que nadie mira en ese momento, y casi todo el capítulo va de esas maneras.
+
+## Meter y sacar
+
+<Desarrolla tema="cell" />
+
+Una página cuenta cuántas veces se ha leído. Leer no la cambia, o eso le parece a quien la usa, así que `leer` recibe `&self`:
+
+<Codigo ejemplo="mutabilidad-interior/cell" archivo="sin.rs" />
+
+<Salida ejemplo="mutabilidad-interior/cell" paso="sin" />
+
+Se puede hacer caso al compilador y poner `&mut self`. Entonces solo podría leer la página uno cada vez, por culpa de un contador. Con `Cell` se queda como estaba:
+
+<Codigo ejemplo="mutabilidad-interior/cell" archivo="con.rs" />
+
+<Salida ejemplo="mutabilidad-interior/cell" paso="con" />
+
+`una` y `otra` miran la misma página y las dos la cambian. No hay peligro porque una `Cell` no deja asomarse. `get` saca una copia y `set` mete un valor nuevo. No hay ningún método que dé una referencia a lo de dentro, así que cambiarlo no puede dejar a nadie mirando algo que ya no está. Tampoco hay nada que comprobar al ejecutar, así que la celda ocupa lo mismo que el número y usarla cuesta lo mismo que usar una variable.
+
+Para sacar una copia, el tipo tiene que ser `Copy`. Un `String` no lo es:
+
+<Salida ejemplo="mutabilidad-interior/cell" paso="prestar" />
+
+Con uno así se puede cambiar el valor entero por otro y quedarse con el de antes:
+
+<Codigo ejemplo="mutabilidad-interior/cell" archivo="texto.rs" />
+
+<Salida ejemplo="mutabilidad-interior/cell" paso="texto" />
+
+`replace` pone uno y devuelve el que había. `take` hace lo mismo y deja el valor por defecto, que en un texto es el vacío. En ningún momento hay dos dueños.
+
+Con esto se arreglan las dos estaciones, porque una `&Estacion` es `Copy`:
+
+<Codigo ejemplo="mutabilidad-interior/estaciones" archivo="con-celda.rs" />
+
+<Salida ejemplo="mutabilidad-interior/estaciones" paso="con-celda" />
+
+Ya no hay ningún `mut` en las estaciones. Se dan vueltas por el ciclo sin memoria del montón, sin contadores y sin `unsafe`. El límite está en el tiempo de vida, porque todas tienen que durar tanto como las referencias que las señalan, y mientras tanto ninguna se puede mover de sitio ni destruir.
+
+En C++ se escribiría `mutable int visitas`, y un método `const` podría cambiarlo. Se parece en lo que deja hacer. Pero `mutable` también deja pedir una referencia al contador y guardarla, y `Cell` no.
+
+## Llevar la cuenta al ejecutar
+
+<Desarrolla tema="refcell" />
+
+Sacar un vector entero para añadirle un elemento y volver a meterlo es incómodo, y mientras está fuera, quien mire verá uno vacío. `RefCell` sí presta lo de dentro. A cambio, apunta cada préstamo:
+
+<Codigo ejemplo="mutabilidad-interior/refcell" archivo="cuenta.rs" />
+
+<Salida ejemplo="mutabilidad-interior/refcell" paso="cuenta" />
+
+La regla es la misma, y la comprueba un contador que va al lado del valor. `borrow` suma un lector, y cuando desaparece lo que ha devuelto, se resta. `borrow_mut` solo funciona si no hay nadie. Los 16 bytes son el contador, que ocupa ocho, los cuatro del número y cuatro de relleno.
+
+`try_borrow_mut` pregunta y, si no se puede, devuelve un `Err`. `borrow_mut` da por hecho que se puede. Esta agenda repasa las tareas y, si hay que comprar algo, añade otra:
+
+<Codigo ejemplo="mutabilidad-interior/refcell" archivo="panico.rs" />
+
+<Predice id="repasar" pregunta="¿Qué pasa al ejecutarlo?">
+  <Opcion>No compila</Opcion>
+  <Opcion>Escribe las tres tareas, contando la nueva</Opcion>
+  <Opcion correcta>Escribe dos y se para</Opcion>
+  <Opcion>Escribe dos, y la nueva se queda para el próximo repaso</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="mutabilidad-interior/refcell" paso="panico" />
+
+  El préstamo de `repasar` dura todo el bucle. `anadir` pide permiso para escribir desde dentro, y no lo hay.
+
+  </Respuesta>
+</Predice>
+
+Compila porque las dos funciones reciben `&self` y ninguna dice en su firma que toque la lista. Es el mismo fallo que en C++ deja al bucle recorriendo memoria liberada cuando el vector crece y se muda. La diferencia es que aquí el programa se para en el sitio exacto en lugar de seguir con datos que no son, aunque se entere quien lo está usando y no quien lo compiló.
+
+A veces el préstamo que estorba casi no se ve:
+
+<Codigo ejemplo="mutabilidad-interior/refcell" archivo="match.rs" />
+
+<Salida ejemplo="mutabilidad-interior/refcell" paso="match" />
+
+De la cola solo se quiere la longitud, que es un número. Lo que devuelve `borrow` es un valor temporal, y los temporales de lo que va detrás de `match` viven hasta la llave de cierre. Sacando la longitud a una línea aparte, el préstamo termina ahí:
+
+<Codigo ejemplo="mutabilidad-interior/refcell" archivo="match-bien.rs" />
+
+De estos dos programas sale una costumbre. Los préstamos de una `RefCell` se hacen cortos, y mientras hay uno abierto no se llama a funciones que puedan pedir otro.
+
+### Una que se llena una vez
+
+Para guardar un resultado hay algo mejor que una `RefCell`. `OnceCell` empieza vacía, se llena la primera vez que alguien pregunta y ya no cambia:
+
+<Codigo ejemplo="mutabilidad-interior/cache" archivo="cache.rs" />
+
+<Salida ejemplo="mutabilidad-interior/cache" paso="cache" />
+
+Como después de llena no se puede cambiar, da referencias normales, sin contar lectores. Solo hay que mirar si está llena.
+
+## Lo que el compilador da por hecho
+
+<Desarrolla tema="unsafecell" />
+
+Se podría pensar que `Cell` hace un molde de puntero por debajo, quita el `const` y escribe. Eso no se puede hacer ni con `unsafe`:
+
+<Codigo ejemplo="mutabilidad-interior/suposicion" archivo="molde.rs" />
+
+<Salida ejemplo="mutabilidad-interior/suposicion" paso="molde" />
+
+El motivo está en lo que hace el compilador con una `&`. Estas dos funciones leen un número, llaman a otra función y lo vuelven a leer. A una le llega como `&i32` y a la otra como `&Cell<i32>`:
+
+<Codigo ejemplo="mutabilidad-interior/suposicion" archivo="leer.rs" />
+
+<Salida ejemplo="mutabilidad-interior/suposicion" paso="rust" />
+
+`normal` no lee nada. Llama a `avisar` y devuelve un 1, que es «sí, son iguales». El compilador sabe que detrás de una `&i32` nada cambia mientras la referencia viva, así que la comparación sobra. `con_celda` lee antes, guarda el valor en `ebp` y lo compara después con lo que haya en memoria.
+
+Si alguien cambiara el número por detrás en la primera, la función diría que no ha cambiado. Por eso la documentación lo llama <T id="comportamiento-indefinido">comportamiento indefinido</T>, y señala una única puerta, `UnsafeCell` <F id="10-2026-rust-std-unsafecell" en="Descripción de UnsafeCell" />. Es el tipo que le dice al compilador que no dé nada por hecho. `Cell`, `RefCell` y las demás tienen una dentro. Se puede hacer una celda propia en pocas líneas:
+
+<Codigo ejemplo="mutabilidad-interior/suposicion" archivo="celda.rs" />
+
+<Salida ejemplo="mutabilidad-interior/suposicion" paso="celda" />
+
+`UnsafeCell` no comprueba nada. Da un puntero, y que nadie esté mirando es cosa de quien escribe el `unsafe`. Los comentarios que hay encima de cada uno dicen por qué se cumple, y la costumbre de escribirlos se explica en <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>.
+
+En C++, la primera función también tiene que leer dos veces:
+
+<Salida ejemplo="mutabilidad-interior/suposicion" paso="cpp" />
+
+Allí, `const int&` quiere decir que por esta referencia no se escribe. Por otra, quizá sí. En Rust, `&` promete más, y el precio es que haya que avisar cuando no se cumple.
+
+Una celda es para cuando se comparte. Si se tiene la celda entera, con una `&mut`, `get_mut` da lo de dentro sin comprobar nada, porque de eso ya se ha ocupado el compilador.
+
+## Varios dueños
+
+<Desarrolla tema="rc-compartir-sin-hilos" />
+
+Con referencias, alguien tiene que ser el dueño y durar más que los demás. A veces no se sabe quién será el último. `Rc<T>` pone el valor en el montón con un contador al lado, y cada `clone` da otro puntero al mismo sitio:
+
+<Codigo ejemplo="mutabilidad-interior/rc" archivo="contar.rs" />
+
+<Salida ejemplo="mutabilidad-interior/rc" paso="contar" />
+
+Es <T id="conteo-de-referencias">conteo de referencias</T>, como el de CPython o el de `shared_ptr`. Cuando desaparece un `Rc` se resta uno, y al llegar a cero se destruye el valor. El contador cambia al hacer `clone`, que recibe una `&`, así que por dentro es una `Cell` <F id="10-2026-rust-std-cell" en="«Mutating implementations of Clone»" />.
+
+Que haya varios dueños tiene una consecuencia. Ninguno puede cambiar el valor, porque otro podría estar mirándolo:
+
+<Codigo ejemplo="mutabilidad-interior/rc" archivo="cambiar.rs" />
+
+<Salida ejemplo="mutabilidad-interior/rc" paso="cambiar" />
+
+De ahí sale la pareja que se ve en tantos programas. `Rc` se ocupa de cuánto vive y `RefCell`, de quién lo cambia:
+
+<Codigo ejemplo="mutabilidad-interior/rc" archivo="compartida.rs" />
+
+<Salida ejemplo="mutabilidad-interior/rc" paso="compartida" />
+
+El orden importa. En `Rc<RefCell<T>>` hay un dato para todos, y cambiarlo se nota en todas partes. En `RefCell<Rc<T>>` lo que se cambia es a cuál se apunta, y a los demás no les afecta.
+
+No es la única salida. Si lo que se quiere es partir de un valor compartido y tener cada uno el suyo cuando lo cambie, `make_mut` copia solo si hay más dueños:
+
+<Codigo ejemplo="mutabilidad-interior/rc" archivo="copiar.rs" />
+
+<Salida ejemplo="mutabilidad-interior/rc" paso="copiar" />
+
+El primer `make_mut` no copia, porque solo hay un dueño. El segundo sí, y `otra` se queda como estaba. Es la <T id="copia-en-escritura">copia en escritura</T> del capítulo de las estructuras que no cambian. `get_mut` es más prudente. Da una `&mut` si no hay nadie más, y si lo hay, `None`.
+
+## Los que se sujetan
+
+<Desarrolla tema="ciclos-de-rc" />
+
+Ahora las estaciones con `Rc`. Cada una sujeta a la siguiente, y `Drop` avisa cuando se destruye:
+
+<Codigo ejemplo="mutabilidad-interior/ciclo" archivo="ciclo.rs" />
+
+<Predice id="el-ciclo" pregunta="Después de «fuertes: 2 y 2», ¿qué más escribe?">
+  <Opcion>Se destruye Ópera y después Sol</Opcion>
+  <Opcion>Se destruye Sol y después Ópera</Opcion>
+  <Opcion correcta>Nada</Opcion>
+  <Opcion>Un pánico, porque el ciclo no se puede destruir</Opcion>
+  <Respuesta>
+
+  Esto es lo que encuentra valgrind al terminar:
+
+  <Salida ejemplo="mutabilidad-interior/ciclo" paso="ciclo-valgrind" />
+
+  </Respuesta>
+</Predice>
+
+Al acabar `main` desaparecen las dos variables, y cada contador baja de 2 a 1. El 1 que queda es el de la otra estación. Nadie más las conoce, y ninguna se va a destruir, porque para eso tendría que destruirse antes la otra. Cada una ocupa 48 bytes, y se quedan ahí hasta que el programa termine.
+
+Es la misma <T id="fuga-de-memoria">fuga</T> de cualquier conteo de referencias. CPython pasa de vez en cuando un recolector que busca ciclos. Rust no tiene ninguno. En C++, con `shared_ptr`, sale lo mismo:
+
+<Codigo ejemplo="mutabilidad-interior/ciclo" archivo="ciclo.cpp" />
+
+<Salida ejemplo="mutabilidad-interior/ciclo" paso="cpp" />
+
+Puede chocar que un lenguaje tan pendiente de la memoria deje que esto pase. El libro oficial dice que evitar todas las fugas no es una de las garantías de Rust, y que una fuga no pone en peligro la seguridad de la memoria <F id="10-2026-the-rust-programming-language-print" en="«Reference Cycles Can Leak Memory»" />. Lo que se queda sin liberar no se puede leer después de liberado. Es un gasto, que en un programa que lleva meses encendido puede ser grave, y nadie va a leer datos de otro por ello.
+
+## Mirar sin sujetar
+
+<Desarrolla tema="weak" />
+
+Para romper el ciclo, una de las dos tiene que apuntar sin contar. `Weak` es una <T id="referencia-debil">referencia débil</T>. Se saca de un `Rc` con `downgrade`, y para usarla hay que preguntar si queda alguien, con `upgrade`:
+
+<Codigo ejemplo="mutabilidad-interior/ciclo" archivo="debil.rs" />
+
+<Salida ejemplo="mutabilidad-interior/ciclo" paso="debil-valgrind" />
+
+Sol tiene un solo dueño, la variable, y al cerrarse el bloque se destruye. `upgrade` da entonces `None`, y no hay manera de llegar a lo que ya no está. Si hubiera dado un `Rc`, ese `Rc` contaría como dueño mientras viviera, así que el valor no podría desaparecer a mitad de usarlo.
+
+Para que `upgrade` pueda responder, el contador tiene que seguir en su sitio después de destruido el valor. Este programa apunta cuántos bytes hay reservados en cada momento:
+
+<Codigo ejemplo="mutabilidad-interior/bloque" archivo="bloque.rs" region="uso" />
+
+<Salida ejemplo="mutabilidad-interior/bloque" paso="bloque" />
+
+La foto son 1000 bytes, y los otros 16, los dos contadores, el de los fuertes y el de los débiles. Al soltar el `Rc` se destruye la foto, y los 1016 bytes siguen reservados hasta que se va el último `Weak` <F id="10-2026-rust-std-rc" en="Descripción del módulo" />. Con una foto grande y una referencia débil olvidada en una lista, la memoria no vuelve.
+
+En el instrumento puedes clonar, soltar y degradar, y ver los dos contadores.
+
+<Instrumento id="ins-contadores-de-rc" escena="sol-y-opera" />
+
+### El mismo ciclo en el laboratorio
+
+<Desarrolla tema="escena-del-ciclo" />
+
+Lo habitual es que una dirección sea la importante. En un árbol, el padre es dueño de sus hijos, y los hijos solo lo miran. En el laboratorio, un hijo pregunta dos veces por su padre, antes y después de que el programa lo suelte. Una historia tiene la vuelta con `Weak` y la otra, con `Rc`:
+
+<Laboratorio id="lab07" escena="cuatro-maneras/rc-ciclo-y-weak" />
+
+En esta otra está el ciclo con el `shared_ptr` y el `weak_ptr` de <C id="punteros-inteligentes">Punteros inteligentes</C>. Los contadores suben y bajan en los mismos sitios.
+
+<Laboratorio id="lab07" escena="cuatro-maneras/raii-y-shared-ptr-ciclo" />
+
+## Listas enlazadas
+
+<Desarrolla tema="listas-enlazadas" />
+
+Hay un libro entero dedicado a escribir <T id="lista-enlazada" adelanto="una lista en la que cada nodo guarda un elemento y la dirección del siguiente">listas enlazadas</T> en Rust, una detrás de otra, cada una para aprender algo distinto. La tercera es una pila que no cambia. Poner un elemento da una pila nueva que comparte el resto con la de antes:
+
+<Codigo ejemplo="mutabilidad-interior/listas" archivo="pila.rs" />
+
+<Salida ejemplo="mutabilidad-interior/listas" paso="pila" />
+
+Los nodos se comparten y ninguno se cambia, así que con `Rc` basta. Como cada nodo solo apunta a otros más viejos, no puede haber ciclos.
+
+Tiene una trampa, que en el libro se cuenta con la primera lista <F id="10-2026-too-many-linked-lists-print" en="«A Bad Singly-Linked Stack», «Drop»" />. Al destruir un nodo se destruye el siguiente, que destruye el siguiente. Son llamadas dentro de llamadas, y con un millón de nodos no caben en la pila del programa:
+
+<Codigo ejemplo="mutabilidad-interior/listas" archivo="larga.rs" />
+
+<Salida ejemplo="mutabilidad-interior/listas" paso="larga" />
+
+Se arregla escribiendo `Drop` a mano, con un bucle que va soltando los nodos de uno en uno.
+
+La cuarta lista se recorre en los dos sentidos. Cada nodo apunta al siguiente y al anterior, y se puede añadir y quitar por los extremos. Con lo que hay en este capítulo se puede hacer, con un `Rc` hacia delante, un `Weak` hacia atrás y una `RefCell` alrededor de cada nodo:
+
+<Codigo ejemplo="mutabilidad-interior/listas" archivo="cola.rs" />
+
+<Salida ejemplo="mutabilidad-interior/listas" paso="cola" />
+
+Funciona. El problema empieza al querer mirar el primero sin sacarlo. Lo natural sería devolver una `&T`:
+
+<Salida ejemplo="mutabilidad-interior/listas" paso="mirar" />
+
+La referencia sale del préstamo, y el préstamo se acaba al terminar la función. Hay que devolver el préstamo, un `Ref`, y quien usa la lista se entera de que por dentro hay celdas:
+
+<Codigo ejemplo="mutabilidad-interior/listas" archivo="cola.rs" region="mirar" />
+
+Para recorrerla entera es peor, porque habría que tener abiertos los préstamos de todos los nodos por los que se ha pasado. El autor lo intenta de varias maneras y lo deja. Al empezar el capítulo ya había avisado de que era la demostración de una mala idea <F id="10-2026-too-many-linked-lists-print" en="«A Bad but Safe Doubly-Linked Deque»" />. Las dos siguientes usan <T id="puntero-crudo" adelanto="un puntero como los de C, del que Rust no se ocupa">punteros crudos</T> y `unsafe`, y la `LinkedList` de la biblioteca estándar también <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§1.1" />.
+
+Se oye decir que en Rust no se pueden escribir listas doblemente enlazadas. Se pueden escribir, y la versión sin `unsafe` paga en cada nodo dos contadores para el `Rc` y otro para la `RefCell`, y en cada paso, las comprobaciones. Muchas veces ni siquiera hace falta una lista, porque un `VecDeque` también deja añadir y quitar por los dos extremos y tiene los elementos seguidos en memoria.
+
+## Las que valen para varios hilos
+
+<Desarrolla tema="versiones-para-hilos" />
+
+Ninguna de las celdas de hasta aquí se puede compartir entre dos hilos, y un `Rc` ni siquiera se puede mandar a otro. Entre leer el contador y escribirlo se podría meter otro hilo. El compilador no deja intentarlo, y de cómo lo sabe trata <C id="hilos-en-rust">el capítulo de los hilos</C>. Para cada una hay otra que sí sirve:
+
+| Para un hilo | Para varios | Qué cambia |
+|---|---|---|
+| `Rc` | `Arc` | El contador se suma con una <T id="operacion-atomica" adelanto="una operación que los demás hilos ven hecha del todo o sin hacer">operación atómica</T> |
+| `Cell<u32>` | `AtomicU32` | Lo mismo, con el valor |
+| `RefCell` | `RwLock` | En lugar de pararse, espera |
+| | `Mutex` | Como `RwLock`, y además los lectores entran de uno en uno |
+| `OnceCell` | `OnceLock` | Si dos quieren llenarla, uno la llena y el otro espera |
+
+Se ve en lo que hace `clone`:
+
+<Salida ejemplo="mutabilidad-interior/hilos" paso="clonar" />
+
+Es la misma suma con un `lock` delante. Con él, el núcleo se queda la línea de caché para él solo mientras suma, y si varios hilos clonan el mismo `Arc` sin parar, la línea va de un núcleo a otro. El salto que viene detrás es una red de seguridad. Si el contador diera la vuelta, el valor se liberaría con dueños vivos, y antes de eso se para el programa con `ud2`.
+
+Un total entre cuatro hilos lleva las dos piezas, `Arc` para que lo tengan todos y `Mutex` para cambiarlo por turnos:
+
+<Codigo ejemplo="mutabilidad-interior/hilos" archivo="sumar.rs" />
+
+<Salida ejemplo="mutabilidad-interior/hilos" paso="sumar" />
+
+`RefCell` y `Mutex` aplican una regla parecida, y se distinguen en qué hacen cuando no se cumple. Con un solo hilo, esperar no serviría de nada, porque quien tiene que soltar el préstamo es el mismo que está pidiendo otro. Con varios, que esté cogido es lo normal, y basta con esperar a que acabe el que lo tiene. Un `Mutex` no sabe distinguirlos. Si el mismo hilo lo pide dos veces, en esta máquina se queda esperándose a sí mismo:
+
+<Codigo ejemplo="mutabilidad-interior/hilos" archivo="bloqueado.rs" />
+
+<Salida ejemplo="mutabilidad-interior/hilos" paso="bloqueado" />
+
+El 124 es de `timeout`, que lo ha cortado a los dos segundos. Una `RefCell` habría dicho qué línea era. En esto, cambiar todas las `RefCell` por `Mutex` por si acaso sale mal.
+
+En la lámina están todas, con `UnsafeCell` debajo:
+
+<Lamina id="lam-familia-de-celdas" />
+
+Y esto ocupa cada una con un `u32` dentro:
+
+<Salida ejemplo="mutabilidad-interior/hilos" paso="tamanos" />
+
+Son medidas de esta versión de Rust en Linux. En otro sistema, un `Mutex` puede ocupar otra cosa.
+
+## Un permiso para todas
+
+<Desarrolla tema="ghostcell" />
+
+En la cola de antes, cada nodo lleva su propia cuenta de préstamos. Casi nunca hace falta tanto. Quien recorre la lista suele querer leerla entera, y quien la cambia, tenerla para él solo. Se podría llevar una sola cuenta para todos los nodos.
+
+En 2021, Joshua Yanovski y otros tres investigadores publicaron GhostCell, que lo hace sin ninguna cuenta <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§1.2 y §3.1" />. La celda no comprueba nada y no deja entrar a nadie sin una ficha. Hay una ficha para todas las celdas de un grupo. Para leer se enseña prestada con `&`, y para cambiar, con `&mut`. Que no haya dos `&mut` a la vez ya lo comprueba el compilador con cualquier valor, y la ficha es un valor.
+
+Esta es una versión reducida, con las dos estaciones:
+
+<Codigo ejemplo="mutabilidad-interior/fantasma" archivo="ficha.rs" />
+
+<Salida ejemplo="mutabilidad-interior/fantasma" paso="ficha" />
+
+La celda de un `u64` ocupa los 8 bytes del número, y la ficha, cero. Al ejecutar no queda rastro. Lo que ata cada celda con su ficha es `'id`, un tiempo de vida que no mide cuánto dura nada. Hace de marca. `con_ficha` pide una función que valga para cualquier `'id`, así que dentro de cada llamada el compilador se inventa uno distinto y no lo confunde con otro. Con la ficha de otro grupo no se puede entrar:
+
+<Codigo ejemplo="mutabilidad-interior/fantasma" archivo="otra-ficha.rs" region="uso" />
+
+<Salida ejemplo="mutabilidad-interior/fantasma" paso="otra-ficha" />
+
+Tampoco se pueden cambiar dos celdas a la vez, aunque sean distintas:
+
+<Codigo ejemplo="mutabilidad-interior/fantasma" archivo="dos-a-la-vez.rs" region="uso" />
+
+<Salida ejemplo="mutabilidad-interior/fantasma" paso="dos-a-la-vez" />
+
+Es el precio de tener un solo permiso, y los autores lo dicen. En su prueba, cuatro hilos recorren listas de cien mil nodos en 0,14 milisegundos con GhostCell, 2,0 con un `Mutex` en cada nodo y 3,3 con un `RwLock` <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§5.1, figura 2" />. Son medidas suyas, de un procesador de cuatro núcleos y del Rust de entonces.
+
+El artículo demuestra además, con un asistente de pruebas, que el `unsafe` de dentro no se puede usar mal desde fuera. No está en la biblioteca estándar.
+
+## Ejercicios
+
+<Ejercicio id="cinco-situaciones" titulo="Cinco situaciones" tipo="lapiz">
+
+Di qué pondrías en cada caso, y por qué no valen las demás. En alguno no hace falta nada de este capítulo.
+
+1. Una estructura cuenta sus aciertos, y todos sus métodos reciben `&self`. Hay un solo hilo.
+2. Varias ventanas del mismo hilo enseñan y cambian una lista de tareas, y no se sabe cuál se cerrará la última.
+3. Una configuración se lee del disco la primera vez que alguien la pide. La usan varios hilos.
+4. Una función recibe un vector, lo ordena y no se lo queda.
+5. Ocho hilos suman en el mismo total.
+
+<Pista>
+
+Pregunta primero cuántos dueños hay, después cuántos hilos y después si hace falta ver lo de dentro o basta con cambiarlo entero.
+
+</Pista>
+
+<Solucion>
+
+1. `Cell<u32>`. Es un número, y basta con sacarlo y meterlo. Una `RefCell` también funciona, ocupa cuatro veces más y puede pararse.
+2. `Rc<RefCell<Vec<Tarea>>>`. `Rc` porque no se sabe quién es el último, y `RefCell` porque una lista se cambia por partes.
+3. `OnceLock`. Se llena una vez, y si dos hilos la piden a la vez, solo uno lee el disco. Con un `Mutex` habría que echar el cerrojo en cada lectura, aunque ya no cambie.
+4. Nada. Una `&mut Vec` es exactamente eso, y lo comprueba el compilador.
+5. `AtomicU64`. Con `Mutex<u64>` también sale bien, y los hilos se esperan. Si cada uno suma por su cuenta y al final se juntan los ocho totales, tampoco hace falta compartir nada mientras tanto.
+
+El error más probable es poner una `RefCell` en el 4 porque el compilador se ha quejado en otra línea. Casi siempre lo que sobra es un préstamo que dura demasiado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-solo-nodo" titulo="La fuga más pequeña" tipo="instrumento">
+
+En el instrumento, deja memoria sin liberar con el menor número de estaciones que puedas. Después consigue que el valor se haya destruido y su sitio siga reservado, y di cuántos fuertes y cuántos débiles hay en ese momento.
+
+<Pista>
+
+Una estación puede apuntar a cualquier estación.
+
+</Pista>
+
+<Solucion>
+
+Basta con una que se apunte a sí misma. Tiene dos fuertes, el de la variable y el suyo. Al soltar la variable queda uno, el que está dentro de ella, y no se suelta nunca.
+
+Para lo segundo hay que degradar un `Rc` y soltar todos los fuertes. Quedan cero fuertes y uno débil. `upgrade` da `None`, y el sitio se libera al soltar el débil.
+
+El error más probable es buscar la fuga con un `Weak`. Una referencia débil puede retrasar que se libere la memoria, y cuando desaparece, la memoria se libera.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="carpetas" titulo="Carpetas" tipo="codigo">
+
+Cada carpeta sabe cuáles tiene dentro y dentro de cuál está. El programa escribe bien las rutas, y al terminar no se destruye ninguna carpeta:
+
+<Codigo ejemplo="mutabilidad-interior/ej-arbol" archivo="fuga.rs" />
+
+<Salida ejemplo="mutabilidad-interior/ej-arbol" paso="fuga" />
+
+Haz que se destruyan todas. Antes de ejecutarlo, di qué va a escribir la última línea de `main`.
+
+<Pista>
+
+¿Quién es la dueña de quién? La flecha que no lo es puede ser débil.
+
+</Pista>
+
+<Solucion>
+
+La madre es dueña de sus hijas, y la flecha hacia arriba pasa a ser un `Weak`:
+
+<Codigo ejemplo="mutabilidad-interior/ej-arbol" archivo="arreglada.rs" />
+
+<Salida ejemplo="mutabilidad-interior/ej-arbol" paso="arreglada" />
+
+La última línea ya no escribe `casa/fotos`. Al soltar `casa` no queda ningún dueño, porque `fotos` solo la mira, y se destruye. `fotos` sigue viva por su variable, sube hacia su madre, no encuentra a nadie y escribe su nombre.
+
+El error más probable es poner débiles las hijas. También rompe el ciclo, y entonces `playa`, que no tiene ninguna variable, se destruye nada más meterla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-red-entera" titulo="La red entera" tipo="diseno">
+
+Hay que guardar la red de metro de una ciudad. Tiene 300 estaciones, cada una con sus vecinas y con una marca que dice si está cerrada. Las marcas cambian muchas veces al día. Una vez al año se añade o se quita una estación. Se buscan caminos miles de veces por minuto.
+
+Compara tres maneras de hacerlo, un vector con números, `Rc<RefCell<Estacion>>` con `Weak`, y referencias con `Cell`. Elige una y di qué te haría cambiar de idea.
+
+<Pista>
+
+Mira en cada una qué pasa al quitar una estación, y qué se hace en cada paso al buscar un camino.
+
+</Pista>
+
+<Solucion>
+
+Yo pondría el vector con números. Las estaciones están seguidas en memoria, un camino es una lista de números y para cambiar una marca basta con una `&mut` a la red. Al buscar no se toca ningún contador. Lo delicado es quitar una estación, porque los números de las demás no pueden cambiar. Se puede dejar el hueco marcado como vacío, y una vez al año, hacer la red otra vez entera.
+
+Con `Rc<RefCell<…>>` se quita una estación sin tocar las demás, si las vecinas la miran con `Weak` y hay una lista que las tiene a todas. A cambio, en cada paso de cada búsqueda hay que hacer un `upgrade` y un `borrow`, que escriben en memoria aunque solo se quiera leer, y no se puede buscar desde varios hilos.
+
+Con referencias y `Cell`, buscar es tan rápido como con punteros y cambiar una marca es gratis. Quitar una estación no se puede, salvo tirando la red entera. Para una red que se carga del disco y dura lo que el programa, está muy bien. También se queda en un hilo.
+
+Me haría cambiar de idea que las estaciones aparecieran y desaparecieran todo el rato, y que otras partes del programa se quedaran con ellas sin avisar.
+
+El error más probable es elegir `Rc<RefCell<…>>` porque es lo que más se parece a lo que se haría en Java. Es la que más trabajo hace al buscar, y buscar es lo que más se repite.
+
+</Solucion>
+
+</Ejercicio>

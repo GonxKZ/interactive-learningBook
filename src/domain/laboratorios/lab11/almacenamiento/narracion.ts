@@ -373,11 +373,11 @@ function afectadas(suceso: SucesoDeAlmacen): readonly string[] {
           : ['registro']
         : [`nueva-${suceso.escritura.clave}`];
     case 'escribe-pagina':
-      return [`pagina-${suceso.escrita.pagina}`];
+      return [`pagina-${suceso.escrita.pagina}`, 'cuentas'];
     case 'cierra-control':
       return suceso.apuntes === 0 ? [] : ['registro'];
     case 'controla':
-      return suceso.paginas.map((id) => `pagina-${id}`);
+      return [...suceso.paginas.map((id) => `pagina-${id}`), 'cuentas'];
     case 'escribe-tablas':
     case 'estrena':
     case 'reordena':

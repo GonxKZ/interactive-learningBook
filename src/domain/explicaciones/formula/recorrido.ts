@@ -20,9 +20,9 @@ const entre = (minimo: number, valor: number, maximo: number): number =>
 export const pasosDe = ({ minimo, maximo, paso }: Tira): number =>
   Math.max(0, Math.ceil(Number(((maximo - minimo) / paso).toPrecision(12))));
 
-/** El valor al que se llega con esos pasos desde el mínimo. */
+/** El valor al que se llega con esos pasos desde el mínimo. Redondear un negativo muy pequeño da −0, y sumarle 0 lo quita. */
 export const valorDe = ({ minimo, maximo, paso }: Tira, pasos: number): number =>
-  entre(minimo, Number((minimo + pasos * paso).toFixed(decimalesDe(paso))), maximo);
+  entre(minimo, Number((minimo + pasos * paso).toFixed(decimalesDe(paso))), maximo) + 0;
 
 /** Los pasos que hay hasta un valor, o hasta el más cercano en el que el símbolo se puede parar. */
 export function pasoDe(tira: Tira, valor: number): number {

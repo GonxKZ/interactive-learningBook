@@ -1,0 +1,21 @@
+{
+  "id": "resiliencia-entre-servicios/plazos",
+  "titulo": "El plazo que pasa de uno a otro",
+  "archivos": [
+    "plazos.py"
+  ],
+  "pasos": [
+    {
+      "id": "plazos",
+      "titulo": "Fijo y heredado",
+      "orden": "python3 plazos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la tira"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

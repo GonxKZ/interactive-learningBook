@@ -1,0 +1,11 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/interrumpida",
+  "titulo": "Una lectura que se interrumpe a medias",
+  "archivos": ["lee.c", "lee.py"],
+  "pasos": [
+    { "id": "falla", "titulo": "Como lo hizo UNIX", "orden": "gcc -Wall -Wextra lee.c -o lee && ./lee", "espera": { "clase": "exito", "salida": { "contiene": "Interrupted system call" } } },
+    { "id": "sigue", "titulo": "Pidiendo que se repita sola, con SA_RESTART", "orden": "./lee repite", "espera": { "clase": "exito", "salida": { "contiene": "«hola»" } } },
+    { "id": "python", "titulo": "En Python", "orden": "python3 lee.py", "espera": { "clase": "exito", "salida": { "contiene": "hola" } } }
+  ],
+  "determinista": true
+}

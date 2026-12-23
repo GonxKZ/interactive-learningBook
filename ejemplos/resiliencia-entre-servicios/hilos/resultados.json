@@ -1,0 +1,37 @@
+{
+  "id": "resiliencia-entre-servicios/hilos",
+  "huella": "3e502933f1318e8cecdc48c15f406f39cb4964cee941133b59adafcd25fac714",
+  "huellas": {
+    "manifiesto": "9e353fe79d165069038a1115e9ff83132e58cce93ec8a25751d9639e1f0c7501",
+    "archivos": [
+      {
+        "nombre": "hilos.py",
+        "huella": "e92e5dda044630df5db8cceb4605b6a25967691730fe490ebe55b1b268edd01f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:48:37.020Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "plazos",
+      "orden": "python3 hilos.py plazos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "plazo   hilos que harían falta   sanas que salen bien\n100 s              5095                      19.8 %\n 50 s              2595                      39.1 %\n 20 s              1095                      89.6 %\n 10 s               595                     100.0 %\n  1 s               145                     100.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "mamparo",
+      "orden": "python3 hilos.py mamparo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos que se puede quedar la parte rota   sanas que salen bien\n                1000                                 19.8 %\n                 900                                 95.7 %\n                 250                                100.0 %\n",
+      "errores": ""
+    }
+  ]
+}

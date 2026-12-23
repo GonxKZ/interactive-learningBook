@@ -1,0 +1,52 @@
+{
+  "id": "pila-de-red/datagramas",
+  "huella": "736a7216774f0cddd910403efcc308a743a96d44081794faca7d050dd35e8294",
+  "huellas": {
+    "manifiesto": "b908bf99f0c85539d64697ca31ccd4cf985aa78096c2798ca5e6e4e32b62902f",
+    "archivos": [
+      {
+        "nombre": "datagramas.py",
+        "huella": "3b86cfbba1b54a520389ff0441b0aebb18990dd641c5fb335764128eb411eee1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:10.732Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.96
+  },
+  "pasos": [
+    {
+      "id": "fronteras",
+      "orden": "python3 datagramas.py fronteras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "primer recv: b'uno'\nsegundo recv: b'dos'\n",
+      "errores": ""
+    },
+    {
+      "id": "nadie",
+      "orden": "python3 datagramas.py nadie",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviados 4 bytes a un puerto en el que no hay nadie\n",
+      "errores": ""
+    },
+    {
+      "id": "golpe",
+      "orden": "python3 datagramas.py golpe",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "enviados 1000, leídos 92, el último es el 91\n",
+      "errores": ""
+    }
+  ]
+}

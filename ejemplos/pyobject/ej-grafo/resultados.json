@@ -1,0 +1,29 @@
+{
+  "id": "pyobject/ej-grafo",
+  "huella": "3fb4e7472fa012d833d9c2f6f065f9233c0a2c2ad974e3750fe34091cfceb9c3",
+  "huellas": {
+    "manifiesto": "7289a9e47fef5c1605086af02564b7baa3714aaea20e3dd649480f1827501910",
+    "archivos": [
+      {
+        "nombre": "grafo.py",
+        "huella": "12f53c5e50704a85be74c5355fad242c3ab76070a26059aa4546b61807427815"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:09.802Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 grafo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{'a': 1, 'b': 1, 'c': 2, 'd': 2}\nse lleva 2\n",
+      "errores": ""
+    }
+  ]
+}

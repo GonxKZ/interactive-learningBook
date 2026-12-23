@@ -1,0 +1,15 @@
+turnos(n)
+entrada:
+  salta para.1.mira
+para.1.mira:
+  a.2 = phi entrada: 1, para.1.vuelta: b.2
+  b.2 = phi entrada: 2, para.1.vuelta: a.2
+  i.2 = phi entrada: 0, para.1.vuelta: i.3
+  %5 = menor_e i.2, n
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i.3 = suma_e i.2, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve a.2

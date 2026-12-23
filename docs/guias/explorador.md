@@ -144,7 +144,15 @@ El sitio construye cuatro rutas a partir de `abrirBiblioteca()`:
 - `/biblioteca/<obra>/`: la ficha de cada una de las 1838 obras publicables, con lista completa de autores, años, acceso legal y licencia, requisitos previos, obras relacionadas, momentos de la historia, temas, rutas y citas en el libro. Las obras comerciales llevan marca y aviso propio y nunca ofrecen botón de apertura local.
 - `/biblioteca/carpetas/<carpeta>/`: las 17 carpetas publicables en orden de lectura, con puntos de entrada, dependencias y listado completo.
 
-Los hitos, los temas y las rutas tienen su página en la historia del libro. `src/ui/biblioteca/enlaces.ts` mira si esas páginas están en el sitio: mientras no estén, un tema y una ruta llevan a sus obras en el explorador (`?tema=…`, `?ruta=…&orden=lectura`) y un hito se queda en texto. Una prueba recorre las 1857 páginas y comprueba que ningún enlace interno se pierde.
+Los hitos, los temas y las rutas tienen su página en la historia del libro:
+
+- `/historia/`: el testigo, una columna con los ocho volúmenes en vetas y lo más antiguo abajo, que se recorre con una lupa. Detrás, los momentos por épocas, los temas y las rutas. Dónde va cada punto lo decide `src/application/historia/testigo.ts`; lo que hace la lupa, `src/ui/historia/lupa.ts`.
+- `/historia/<hito>/`: el problema, la idea y lo que dejó por resolver, los momentos con los que está unido y de qué manera (`src/application/historia/uniones.ts`), quién lo cuenta y por dónde seguir. Pasando la última página se llega al siguiente por años.
+- `/historia/temas/<tema>/` y `/rutas/<ruta>/`: los momentos de un tema en su tira de tiempo, y las carpetas y las obras de una ruta en el orden en que se leen.
+
+El grafo tiene muchos textos que son apuntes. Los que están escritos para el lector van en `datos/textos/`, por el identificador de lo que cuentan, y `historiaPublica` (`src/application/historia/publica.ts`) los pone en su sitio al abrir el libro. También deja fuera el momento en que se encargó el libro, que solo se apoya en documentos que no se publican.
+
+`pruebas/construccion/enlaces.prueba.ts` recorre todos los enlaces del sitio que deja `pnpm build` y falla si alguno lleva a una página o a un punto que no existe.
 
 La lista virtual (`src/ui/biblioteca/lista-virtual.ts`) solo mantiene en el DOM las filas visibles y un margen de ocho por cada lado, mide sus alturas reales para ajustar el desplazamiento y conserva el foco cuando el lector se desplaza o filtra.
 

@@ -1,0 +1,29 @@
+{
+  "id": "historia-de-cpp/corchetes-o-at",
+  "huella": "1785914902baab164f2cc2f64cfd74dbd33ad1954be0f093ae34bec0284c42b3",
+  "huellas": {
+    "manifiesto": "6ce160a29126faee2ef06a5ab816780316efe4ce446bd35189fd5791f57db793",
+    "archivos": [
+      {
+        "nombre": "mirar.cpp",
+        "huella": "0c44ada5cf584de87e3c58e277cb3684068f42ed3e50d280aa35c72179c1c082"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:48:40.936Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none mirar.cpp -o - | c++filt | grep -vE '^\\s+\\.|^\\s*#|^\\.L[A-Z]' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_corchetes(std::vector<int, std::allocator<int> > const&, unsigned long):\n\tmov\trax, QWORD PTR [rdi]\n\tmov\teax, DWORD PTR [rax+rsi*4]\n\tret\ncon_at(std::vector<int, std::allocator<int> > const&, unsigned long):\n\tmov\trax, QWORD PTR [rdi]\n\tmov\trdx, QWORD PTR 8[rdi]\n\tsub\trdx, rax\n\tsar\trdx, 2\n\tcmp\trsi, rdx\n\tjnb\t.L5\n\tmov\teax, DWORD PTR [rax+rsi*4]\n\tret\ncon_at(std::vector<int, std::allocator<int> > const&, unsigned long) [clone .cold]:\n.L5:\n\tpush\trax\n\tlea\trdi, .LC0[rip]\n\txor\teax, eax\n\tcall\tstd::__throw_out_of_range_fmt(char const*, ...)@PLT\n",
+      "errores": ""
+    }
+  ]
+}

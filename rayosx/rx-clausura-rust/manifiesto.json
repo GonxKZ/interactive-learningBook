@@ -1,0 +1,9 @@
+{
+  "id": "rx-clausura-rust",
+  "titulo": "Una clausura de Rust que no deja rastro",
+  "archivo": "clausura.rs",
+  "capas": [
+    { "id": "mir", "genera": "mir" },
+    { "id": "ensamblador", "genera": "ensamblador", "opciones": "-C opt-level=2" }
+  ]
+}

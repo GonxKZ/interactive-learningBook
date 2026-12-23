@@ -1,0 +1,53 @@
+{
+  "id": "dificultar-el-ataque/destinos",
+  "huella": "5949c7c300a69d40fbc37f12e4908eaccb409dba2d8a343f6b1076017711cd0b",
+  "huellas": {
+    "manifiesto": "ded680f1a8db470726f76d8ad4d41eadc9a54e84e7ed63448fdfa2cfab8c37b4",
+    "archivos": [
+      {
+        "nombre": "pulsar.c",
+        "huella": "d32b74c110d7b07e58911137dbd77276e93619564438cfd8ed8a6b9e0ab2b5b5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:51.900Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld -fsanitize=cfi-icall pulsar.c -o pulsar && ./pulsar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doble: 42\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-comprobar",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld pulsar.c -o pulsar && ./pulsar abre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abro todas las puertas\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-tipo",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld -fsanitize=cfi-icall pulsar.c -o pulsar && exec ./pulsar abre",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "mismo-tipo",
+      "orden": "clang -std=c23 -O1 -Wall -Wextra -flto -fvisibility=hidden -fuse-ld=lld -fsanitize=cfi-icall pulsar.c -o pulsar && ./pulsar cierra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cierro la puerta 21\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "pila-de-red/cabeza",
+  "titulo": "Un paquete perdido, con orden y sin orden",
+  "archivos": [
+    "cabeza.py"
+  ],
+  "pasos": [
+    {
+      "id": "tcp",
+      "titulo": "Entregar en orden",
+      "orden": "python3 cabeza.py tcp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 3  sale a los  60 ms y el programa lo lee 144 ms después"
+        }
+      }
+    },
+    {
+      "id": "udp",
+      "titulo": "Entregar lo que llegue",
+      "orden": "python3 cabeza.py udp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no llega"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

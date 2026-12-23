@@ -1,0 +1,21 @@
+{
+  "id": "resiliencia-entre-servicios/adaptativa",
+  "titulo": "Callarse solo",
+  "archivos": [
+    "adaptativa.py"
+  ],
+  "pasos": [
+    {
+      "id": "adaptativa",
+      "titulo": "Dos valores de K",
+      "orden": "python3 adaptativa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "K = 1,1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

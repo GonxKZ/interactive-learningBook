@@ -1,0 +1,12 @@
+---
+/** Las tres escenas del bucle de Euclides, cada una como sale en el capítulo. */
+import { mesaDelBucle } from '#dominio/instrumentos/ins-invariante-en-marcha/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-bucle">
+  <h2 id="muestra-bucle">El bucle de Euclides</h2>
+  {mesaDelBucle.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelBucle.ficha.id} escena={id} />
+  ))}
+</section>

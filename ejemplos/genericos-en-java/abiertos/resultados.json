@@ -1,0 +1,30 @@
+{
+  "id": "genericos-en-java/abiertos",
+  "huella": "01a5bcc17b26322324d2daecd55e9cea4c1861cdfd439dac7d7ed0383f5b1343",
+  "huellas": {
+    "manifiesto": "3d4b001063e365b776128e068975e4a7b66128cedac45789ef22634afef1184f",
+    "archivos": [
+      {
+        "nombre": "Abiertos.java",
+        "huella": "2211280308c91c32746977fdaa7f5813c3775985ece913135be4672233a927c8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:15:17.409Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "abiertos",
+      "orden": "javac Abiertos.java && ulimit -n 256 && java Abiertos 2>&1 | grep -v 'at java.base'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de la lista, 1000\nException in thread \"main\" java.nio.file.FileSystemException: titulos.txt: Too many open files\n\tat Abiertos.main(Abiertos.java:18)\n",
+      "errores": ""
+    }
+  ]
+}

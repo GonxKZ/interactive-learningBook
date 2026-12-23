@@ -1,0 +1,21 @@
+{
+  "id": "fallos-bizantinos/sensor",
+  "titulo": "Un termómetro averiado y tres copias",
+  "archivos": [
+    "sensor.py"
+  ],
+  "pasos": [
+    {
+      "id": "sensor",
+      "titulo": "Tres lecturas del mismo termómetro",
+      "orden": "python3 sensor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hay dos iguales"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

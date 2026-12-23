@@ -1,0 +1,29 @@
+{
+  "id": "herencia-multiple-y-rtti/primos",
+  "huella": "fd47fcb7c86794fe479460e9dbce3de904375f4144976a769190e3e213f32fec",
+  "huellas": {
+    "manifiesto": "091a994251615abd5f1f119165fba2ecd3bffb7e99965c6fae79c1a8463cf6e5",
+    "archivos": [
+      {
+        "nombre": "primos.cpp",
+        "huella": "49e8924636b178be6ee039aeca48b4c96c254187fa1609e26dc5368fbf198f17"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:31:37.160Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra primos.cpp -o primos && ./primos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Celda, 462\nCelda entre Observador, resto 0\nNumero entre Observador, resto 1\nen 64 bits caben 15 primos distintos\n",
+      "errores": ""
+    }
+  ]
+}

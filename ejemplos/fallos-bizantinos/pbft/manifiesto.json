@@ -1,0 +1,76 @@
+{
+  "id": "fallos-bizantinos/pbft",
+  "titulo": "PBFT con cuatro copias y un traidor",
+  "archivos": [
+    "replica.py",
+    "normal.py",
+    "explora.py",
+    "cinco.py"
+  ],
+  "pasos": [
+    {
+      "id": "fases",
+      "titulo": "Los mensajes de una orden",
+      "orden": "python3 normal.py fases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en total      29"
+        }
+      }
+    },
+    {
+      "id": "cuantos",
+      "titulo": "Según cuántas averiadas",
+      "orden": "python3 normal.py cuantos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1892"
+        }
+      }
+    },
+    {
+      "id": "quita",
+      "titulo": "Quitarle una pieza",
+      "orden": "python3 explora.py cuantas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todas las reglas"
+        }
+      },
+      "limites": {
+        "segundos": 240,
+        "memoriaMiB": 512
+      }
+    },
+    {
+      "id": "sin-confirmar",
+      "titulo": "Una historia sin la segunda ronda",
+      "orden": "python3 explora.py 'sin la fase de confirmar'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "y aplica B"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 512
+      }
+    },
+    {
+      "id": "cinco",
+      "titulo": "Con una copia más",
+      "orden": "python3 cinco.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C4  aplica B"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

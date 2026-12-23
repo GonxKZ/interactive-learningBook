@@ -1,0 +1,14 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/igual",
+  "titulo": "Un signo igual de menos, en cuatro lenguajes",
+  "archivos": ["igual.c", "Igual.java", "igual.py", "igual.rs"],
+  "pasos": [
+    { "id": "gcc", "titulo": "Con gcc, sin pedirle nada", "orden": "gcc igual.c -o igual && ./igual", "espera": { "clase": "exito", "salida": { "contiene": "hay 0 partículas" } } },
+    { "id": "wall", "titulo": "Con gcc, pidiendo los avisos", "orden": "gcc -Wall igual.c -o igual", "espera": { "clase": "avisa", "diagnostico": "suggest parentheses around assignment used as truth value" } },
+    { "id": "clang", "titulo": "Con clang, sin pedirle nada", "orden": "clang igual.c -o igual", "espera": { "clase": "avisa", "diagnostico": "using the result of an assignment as a condition without parentheses" } },
+    { "id": "java", "titulo": "En Java", "orden": "javac Igual.java", "espera": { "clase": "no-compila", "diagnostico": "int cannot be converted to boolean" } },
+    { "id": "rust", "titulo": "En Rust", "orden": "rustc igual.rs", "espera": { "clase": "no-compila", "diagnostico": "expected `bool`, found `()`" } },
+    { "id": "python", "titulo": "En Python", "orden": "python3 igual.py", "espera": { "clase": "no-compila", "diagnostico": "Maybe you meant '==' or ':=' instead of '='?" } }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,146 @@
+{
+  "id": "parametrizar/maximo",
+  "titulo": "Una plantilla y lo que acepta",
+  "determinista": true,
+  "archivos": [
+    "maximo.cpp",
+    "mezcla.cpp",
+    "a-mano.cpp",
+    "relacion.cpp",
+    "sin-menor.cpp",
+    "literales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "maximo",
+      "titulo": "Tres tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n2.5\nZoe"
+        }
+      }
+    },
+    {
+      "id": "maximo-clang",
+      "titulo": "Tres tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra maximo.cpp -o maximo && ./maximo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n2.5\nZoe"
+        }
+      }
+    },
+    {
+      "id": "mezcla",
+      "titulo": "Un int y un double, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mezcla.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types"
+      }
+    },
+    {
+      "id": "mezcla-clang",
+      "titulo": "Un int y un double, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mezcla.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types"
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "El argumento de plantilla, escrito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.5\n2"
+        }
+      }
+    },
+    {
+      "id": "a-mano-clang",
+      "titulo": "El argumento de plantilla, escrito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.5\n2"
+        }
+      }
+    },
+    {
+      "id": "relacion",
+      "titulo": "Guardar el máximo de dos enteros en un texto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c relacion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conversion from"
+      }
+    },
+    {
+      "id": "relacion-clang",
+      "titulo": "Guardar el máximo de dos enteros en un texto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c relacion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no viable conversion"
+      }
+    },
+    {
+      "id": "sin-menor",
+      "titulo": "Un tipo que no se puede comparar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-menor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for"
+      }
+    },
+    {
+      "id": "sin-menor-clang",
+      "titulo": "Un tipo que no se puede comparar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-menor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    },
+    {
+      "id": "literales",
+      "titulo": "Dos literales, con GCC y sin optimizar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O0 literales.cpp -o literales && ./literales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe\nZoe"
+        }
+      }
+    },
+    {
+      "id": "literales-o2",
+      "titulo": "Dos literales, con GCC y -O2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 literales.cpp -o literales && ./literales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe\nAna"
+        }
+      }
+    },
+    {
+      "id": "literales-clang",
+      "titulo": "Dos literales, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra literales.cpp -o literales && ./literales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe\nAna"
+        }
+      }
+    }
+  ]
+}

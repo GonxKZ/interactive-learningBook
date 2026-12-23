@@ -26,7 +26,7 @@ Lo que cuesta declararlo todo se nota al escribir una función que sirve para va
 
 <Codigo ejemplo="inferencia/sin-tipos" archivo="dos_veces.c" region="dos-veces" />
 
-Busca las diferencias. Están en la palabra `int` y en la palabra `double`, y nada de lo que se hace depende de ellas. Si mañana hay que dar la vuelta a unos textos, habrá que copiarla otra vez, y si tenía un fallo, estará ya en tres sitios.
+Busca las diferencias. Están en la palabra `int` y en la palabra `double`, y nada de lo que se hace depende de ellas. Si mañana hay que dar la vuelta a unos textos habrá que copiarla otra vez, y si tenía un fallo, estará ya en tres sitios y habrá que acordarse de los tres.
 
 C tiene una salida, que es renunciar al tipo. Un `void *` es una dirección de algo que no se dice, y a la función se le cuenta cuántos bytes mide cada elemento:
 
@@ -38,7 +38,7 @@ Vale para todos. A cambio, el compilador ya no puede ver si la usas bien. En est
 
 <Salida ejemplo="inferencia/sin-tipos" paso="c" />
 
-En la tercera se dice que cada elemento mide lo que un `int`, y son `double`. Tendría que haber salido `9 4.25 7.5` otra vez. Se han intercambiado ocho bytes que en estos números son todos cero, y el programa sigue tan tranquilo con el array sin girar. GCC lo compila sin un solo aviso, con `-Wall -Wextra`.
+En la tercera se dice que cada elemento mide lo que un `int`, y son `double`. Tendría que haber salido `9 4.25 7.5` otra vez. Se han cambiado de sitio dos trozos de cuatro bytes que en estos números son todos cero, así que el array se ha quedado sin girar y el programa sigue tan tranquilo. GCC lo compila sin un solo aviso, con `-Wall -Wextra`.
 
 La otra manera es no declarar nada y mirar al ejecutar, como Lisp o Python:
 
@@ -46,7 +46,7 @@ La otra manera es no declarar nada y mirar al ejecutar, como Lisp o Python:
 
 <Salida ejemplo="inferencia/sin-tipos" paso="agenda" />
 
-`nacimientos` y `media` valen para lo que sea sin escribirlas dos veces. El fallo está en la agenda, donde a una persona le falta el año. El mensaje señala una suma que está bien, en otra función, y no dice nada de `"Charles"`. Lo que ha pasado es que `persona[1]` ha sacado la segunda letra del nombre. En un programa largo, esa `h` puede dar muchas vueltas antes de llegar a una suma.
+`nacimientos` y `media` valen para lo que sea sin escribirlas dos veces. El fallo está en la agenda, donde a una persona le falta el año. El mensaje señala una suma que está bien, en otra función, y no dice nada de `"Charles"`, porque lo que ha pasado es que `persona[1]` ha sacado la segunda letra del nombre. En un programa largo, esa `h` puede dar muchas vueltas antes de llegar a una suma.
 
 Robin Milner, que daba clase en Edimburgo, empezó por ahí el artículo en el que se basa este capítulo. Escribir funciones que valen para muchos tipos es casi imprescindible, decía, y en Lisp se paga con el tiempo que se tarda en encontrar errores bastante inescrutables. Su ejemplo es quien aplica `CDR` a un átomo por error y acaba sumándole a un entero una lista de propiedades <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 348" />. Quería las dos cosas, la función escrita una vez y el error señalado en su sitio.
 
@@ -82,9 +82,9 @@ Strachey avisó de que comprobar los tipos del segundo caso traía complicacione
 
 <Desarrolla tema="ml-dentro-de-lcf" />
 
-Milner no estaba haciendo un lenguaje de programación. De 1973 a 1978 dirigió en Edimburgo un programa para demostrar teoremas, LCF, y las demostraciones largas no se pueden dar a mano, regla por regla. Hacía falta poder escribir programas que las buscaran <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§2.1, p. 7" />. Al lenguaje en el que se escribían lo llamaron *metalanguage*, el lenguaje con el que se habla del otro. Abreviado, ML.
+Milner no estaba haciendo un lenguaje de programación. De 1973 a 1978 dirigió en Edimburgo un programa para demostrar teoremas, LCF. Una demostración larga no se puede dar a mano, regla por regla, así que hacía falta poder escribir programas que las buscaran <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§1, p. 4, y §2.1, p. 8" />. Al lenguaje en el que se escribían lo llamaron *metalanguage*, el lenguaje con el que se habla del otro. Abreviado, ML.
 
-Ahí un fallo es más grave que en otros sitios. Si el programa de alguien tiene un error y da por demostrado algo falso, todo lo que se apoye en ello deja de valer, y nadie se entera. La solución de LCF fue que un teorema fuese un tipo, `thm`, y que solo lo pudieran fabricar unas pocas funciones, una por cada regla de la lógica. Esta es la idea, con una lógica en miniatura y en Rust, que está instalado:
+Ahí un fallo es más grave que en otros sitios. Si el programa de alguien tiene un error y da por demostrado algo falso, todo lo que se apoye en ello deja de valer, y nadie se entera. La solución de LCF fue que un teorema fuese un tipo, `thm`, y que solo lo pudieran fabricar unas pocas funciones, una por cada regla de la lógica. Sus autores comentaban que se parecía a los *clusters* de CLU, los tipos abstractos de <C id="objetos-y-abstraccion" /> <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§2.1.4, p. 9" />. Esta es la idea, con una lógica en miniatura y en Rust, que está instalado:
 
 <Codigo ejemplo="inferencia/nucleo" archivo="nucleo.rs" region="nucleo" />
 
@@ -102,7 +102,7 @@ Los pasos de `identidad` podrían estar mal y no pasaría nada grave. En el peor
 
 <Salida ejemplo="inferencia/nucleo" paso="falso" />
 
-Quien garantiza que no hay teoremas falsos es el comprobador de tipos. Si hubiera una manera de colar una fórmula donde va un teorema, LCF no valdría para nada, así que Milner necesitaba un sistema de tipos sin agujeros <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§1, p. 4" />. En Lisp, que era lo que usaban antes, esa garantía no se podía dar <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.2, p. 22" />. Por otro lado, ML era también lo que se tecleaba en la consola para dirigir una demostración, y si hubiera que declarar cada cosa nadie querría usarlo. Que el compilador averiguase los tipos por su cuenta daba las dos cosas <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§2.1, p. 8" />. Eso es la <Define id="inferencia-de-tipos">inferencia de tipos</Define>.
+Hay que fiarse de las pocas líneas del núcleo. De todo lo demás se encarga el comprobador de tipos, que no deja que nadie fabrique un teorema por otro camino. Si hubiera una manera de colar una fórmula donde va un teorema, LCF no valdría para nada, así que Milner necesitaba un sistema de tipos sin agujeros <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§1, p. 4" />. En Lisp, que era lo que usaban antes, esa garantía no se podía dar <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.2, p. 22" />. Por otro lado, ML era también lo que se tecleaba en la consola para dirigir una demostración, y si hubiera que declarar cada cosa nadie querría usarlo. Que el compilador averiguase los tipos por su cuenta daba las dos cosas <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§2.1, p. 8" />. Eso es la <Define id="inferencia-de-tipos">inferencia de tipos</Define>.
 
 ## Poner letras donde no se sabe
 
@@ -116,9 +116,9 @@ Para apuntar lo que dice cada trozo bastan cuatro reglas, una por cada cosa que 
 
 <Codigo ejemplo="inferencia/w" archivo="ecuaciones.py" region="recorre" />
 
-Una constante dice su tipo. Un nombre tiene el que se le apuntó al verlo por primera vez. Al entrar en una función no se sabe qué va a recibir, y se le pone una letra nueva a su parámetro. La cuarta es la que da información. Si algo se usa como función, tiene que ser una función, y lo que recibe tiene que ser del tipo del dato. Lo que devuelve no se sabe, así que otra letra.
+Una constante dice su tipo. Un nombre tiene el que se le apuntó al verlo por primera vez. Al entrar en una función no se sabe qué va a recibir, así que se le pone una letra nueva a su parámetro. La cuarta es la que da información. Si algo se usa como función tiene que ser una función, y lo que recibe tiene que ser del tipo del dato. Lo que devuelve no se sabe, y le toca otra letra nueva.
 
-`recorre` no despeja nada. Va por el <T id="expresion">programa</T> de dentro afuera y deja una lista de igualdades. Haz tú el recorrido con la segunda función del principio, la de `f`, `g` y `x`, antes de mirar lo que sale. Hay tres parámetros y dos llamadas, así que necesitas cinco letras.
+`recorre` no despeja nada. Va por la <T id="expresion">expresión</T> de dentro afuera y deja una lista de igualdades. Haz tú el recorrido con la segunda función del principio, la de `f`, `g` y `x`, antes de mirar lo que sale. Hay tres parámetros y dos llamadas, así que necesitas cinco letras.
 
 <Salida ejemplo="inferencia/w" paso="ecuaciones" />
 
@@ -265,7 +265,7 @@ Una demostración vale para todos los programas. Nosotros podemos hacer algo má
 
 <Codigo ejemplo="inferencia/w" archivo="censo.py" region="todos" />
 
-Hay 21 867. La mayoría son disparates, como `1 true`. De cada uno se busca el tipo y después se ejecuta, tenga tipo o no, con un intérprete que se para al sumar algo que no es un entero o al llamar a algo que no es una función.
+Hay 21 867. Muchos son disparates, como `1 true`. De cada uno se busca el tipo y después se ejecuta, tenga tipo o no, con un intérprete que se para al sumar algo que no es un entero o al llamar a algo que no es una función.
 
 <Predice id="el-censo" pregunta="¿Qué se encuentra entre los que no tienen tipo?">
   <Opcion>Todos salen mal al ejecutarlos</Opcion>
@@ -283,7 +283,7 @@ El programa de `(fn id => (id 1, id true)) (fn x => x)` es de los que van bien y
 
 La otra mitad del trato también tiene letra pequeña. Que no salga *wrong* quiere decir que no se da ninguno de los errores de la lista. Una división entre cero, pedir el primero de una lista vacía o un bucle que no acaba no están en ella. Y si en una función escribes `-` donde iba `+`, el tipo es el mismo y el compilador no tiene nada que decir. A veces se oye que en estos lenguajes, si compila, funciona. Lo que está demostrado es bastante menos, aunque se nota a diario. Tras casi dos años usándolo, Milner contaba que el comprobador atrapaba una parte considerable de los errores <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" />.
 
-Hay además una ventaja de otro tipo. Si se sabe que nada va a salir mal, no hace falta comprobarlo al ejecutar, y tampoco guardar en cada dato qué es <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" />. Python hace esa comprobación en cada suma.
+Hay además otra ventaja. Si se sabe que nada va a salir mal, no hace falta comprobarlo al ejecutar, y tampoco guardar en cada dato qué es <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 349" />. Python hace esa comprobación en cada suma.
 
 ## Los que habían pasado antes
 
@@ -307,7 +307,7 @@ En abril de 1974, en un coloquio en París, John Reynolds presentó otra manera 
 
 La lambda pequeña es un `fn` como los de antes, con el tipo del parámetro apuntado. La grande recibe un tipo. Para usarla con enteros se le da primero `integer`, entre corchetes, y queda `λx ∈ integer. x`, que es una función corriente. El tipo de la original lo escribía `Δt. t → t`, «para cada `t`, una función de `t` en `t`» <F id="05-1974-reynolds-towards-a-theory-of-type-structure" en="p. 3" />. Hoy se pone `∀t. t → t`. Un lógico, Jean-Yves Girard, lo había encontrado en 1972 mientras estudiaba demostraciones, y se quedó con el nombre que le puso él, sistema F <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="cap. 16, p. 141, y §16.4, p. 148" />.
 
-No es otra forma de escribir ML. Como los tipos se pasan de manera explícita, un parámetro puede ser una función que valga para todos los tipos. La función que el algoritmo rechazaba, `fn f => (f 1, f true)`, se puede escribir aquí si se dice que `f` es `∀t. t → t`. A cambio, hay que decirlo. En ML no se escribe ningún tipo y el precio es que un parámetro solo puede tener uno.
+No es otra forma de escribir ML. Como los tipos se pasan de manera explícita, un parámetro puede ser una función que valga para todos los tipos. La función que el algoritmo rechazaba, `fn f => (f 1, f true)`, se puede escribir aquí si se dice que `f` es `∀t. t → t`. A cambio, hay que decirlo. En ML no se escribe ningún tipo, y el precio es que un parámetro tiene uno solo en todo el cuerpo de la función.
 
 Si has escrito plantillas de C++ o genéricos de Rust, has usado las dos maneras sin saberlo. En `ultimo<int>(v)` se pasa el tipo entre ángulos, como Reynolds. En `ultimo(v)` se deja que lo averigüe el compilador.
 
@@ -338,7 +338,7 @@ De aquí salen resultados que se pueden probar. Una función que recibe una list
 
 <Salida ejemplo="inferencia/parametrica" paso="libre" />
 
-Con `invierte` y `sin_el_ultimo` sale igual. Con `ordena` no, porque compara los elementos. Su tipo tiene que confesarlo, y necesita recibir además con qué se comparan. Si alguien te enseña una función de tipo `'a list -> 'a list` y dice que ordena, no hace falta leerla para saber que no es verdad.
+Con `invierte` y `sin_el_ultimo` sale igual. Con `ordena` no, porque compara los elementos, y como eso no lo puede hacer sin saber qué son, su tipo tiene que confesarlo y pedir además con qué se comparan. Si alguien te enseña una función de tipo `'a list -> 'a list` y dice que ordena, no hace falta leerla para saber que no es verdad.
 
 Esto se cumple si el lenguaje no deja hacer trampas. Java las deja, porque cualquier objeto sabe cuál es su clase y se le puede preguntar:
 
@@ -433,7 +433,7 @@ El algoritmo, tal como lo dejamos en el `let`, lo acepta:
 
 <Salida ejemplo="inferencia/w" paso="caja-suelta" />
 
-La caja contiene una `t1 -> t1`. Al llegar al `let`, `t1` queda libre y cada `r` tiene su copia. Al escribir, la copia es una caja de `int -> int`. Al leer, otra, de `bool -> bool`. Pero la caja es la misma. Lo que se había demostrado deja de ser verdad.
+La caja contiene una `t1 -> t1`. Al llegar al `let`, `t1` queda libre y cada `r` tiene su copia, de manera que al escribir es una caja de `int -> int` y al leer es otra de `bool -> bool`, aunque la caja sea la misma. Lo que se había demostrado deja de ser verdad.
 
 El problema ya estaba en el primer ML, que tenía variables que cambian <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, p. 29" />, y Milner avisaba en su artículo de que la asignación complicaba la demostración <F id="05-1978-milner-theory-of-type-polymorphism" en="§1, p. 350" />. El primer arreglo fue tener variables de tipo de dos clases, y que las de la segunda, las que podían acabar en una caja, no siempre quedaran libres. En la revisión de Standard ML de 1997 lo cambiaron por una regla de una línea <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§4.4, pp. 30 a 32" />:
 
@@ -489,6 +489,7 @@ Error de sintaxis en la línea 1, columna 12. A `x` le falta el tipo.
 1 | fn mas_uno(x) -> Ent {
                ^
 En una variable lo pone L por ti. En los campos y en los parámetros hay que escribirlo siempre.
+Escribe `x: Num`, o el tipo que le toque.
 ```
 
 `auto` en C++ y `var` en Java funcionan igual. En Java, el tipo es el que tendría la expresión de la derecha si estuviera sola, y por eso `var n = null` está prohibido <F id="09-2026-jls27" en="§14.4 y §14.4.1, pp. 501 y 502" />. Se nota en cuanto la información llega tarde. Este programa crea una lista vacía y mete un 7 en la línea siguiente:
@@ -497,7 +498,7 @@ En una variable lo pone L por ti. En los campos y en los parámetros hay que esc
 
 <Salida ejemplo="inferencia/deduce" paso="java" />
 
-Al acabar la primera línea Java ya ha decidido que es una lista de `Object`, y lo que venga después no cambia nada. C++ no llega ni a la segunda línea, porque para `std::vector v;` necesita saber en ese momento de qué es el vector. Rust sí espera:
+Al acabar la primera línea Java ya ha decidido que es una lista de `Object`, porque nada de lo que tiene delante dice otra cosa, y lo que venga después no cambia nada. C++ no llega ni a la segunda línea, porque para `std::vector v;` necesita saber en ese momento de qué es el vector. Rust sí espera:
 
 <Codigo ejemplo="inferencia/deduce" archivo="despues.rs" />
 
@@ -507,7 +508,7 @@ Al acabar la primera línea Java ya ha decidido que es una lista de `Object`, y 
 
 <Salida ejemplo="inferencia/deduce" paso="rust-nunca" />
 
-En lo que escribe el compilador antes de generar código, el tipo aparece ya en la primera línea, como si siempre hubiera estado ahí. En la segunda función lo único distinto es lo que se mete:
+En el <T id="mir" adelanto="lo que el compilador de Rust escribe de cada función antes de generar código">MIR</T>, el tipo aparece ya en la primera línea, como si siempre hubiera estado ahí. En la segunda función lo único distinto es lo que se mete:
 
 <RayosX id="rx-deduccion-local-en-rust" />
 

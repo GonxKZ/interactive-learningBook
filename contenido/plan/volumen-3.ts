@@ -615,7 +615,7 @@ const inferenciaDeTipos = planificar({
     {
       id: 'dos-polimorfismos-de-strachey',
       compromiso:
-        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con una función que invierte listas como ejemplos.',
+        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con `Map`, que aplica una función a cada elemento de una lista, como ejemplos.',
     },
     {
       id: 'ml-dentro-de-lcf',

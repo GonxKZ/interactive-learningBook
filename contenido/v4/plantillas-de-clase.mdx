@@ -43,7 +43,7 @@ Tampoco hay parentesco cuando los argumentos sí lo tienen. Aunque `Perro` hered
 
 <Salida ejemplo="plantillas-de-clase/caja" paso="partir" />
 
-Cuando se usa `Caja<std::string>`, el compilador se queda con las *declaraciones* de todas sus funciones, para saber cuáles hay. Los cuerpos no los toca hasta que alguien los necesita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 3.1 y 4" />. Una `std::list` de cosas que no se pueden ordenar funciona por lo mismo, y solo falla el día en que se le pide `sort()`. Con las <T id="funcion-virtual">funciones virtuales</T> no se puede contar con eso. La norma deja a cada compilador decidir si las fabrica aunque nadie las llame <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 11" />, y GCC y Clang lo hacen, porque su dirección va en una tabla. Con `mitad` como virtual, una caja de texto que nadie parte ya no compila:
+Cuando se usa `Caja<std::string>`, el compilador se queda con las *declaraciones* de todas sus funciones, para saber cuáles hay. Los cuerpos no los toca hasta que alguien los necesita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 3.1 y 4" />. Una `std::list` de cosas que no se pueden ordenar funciona por lo mismo, y solo falla el día en que se le pide `sort()`. Con las <T id="funcion-virtual">funciones virtuales</T> no se puede contar con eso. La norma deja a cada compilador decidir si las fabrica aunque nadie las llame <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 11" />, y GCC y Clang lo hacen, porque su dirección va en una tabla. En esta otra caja `mitad` es virtual, y la de texto no compila aunque nadie la parta:
 
 <Codigo ejemplo="plantillas-de-clase/caja" archivo="virtual.cpp" resalta="6,9" />
 
@@ -360,7 +360,7 @@ Ni GCC ni Clang avisan con `-Wall -Wextra`. Con alternativas que se convierten u
 
 En el borrador de hoy, `visit` está además como función miembro, y se puede escribir `v.visit(…)` <F id="08-spec-2026-eel-variant" en="[variant.visit], párr. 9 a 13" />.
 
-Cuesta poco. Aquí hay cuatro figuras y se pide el área de una:
+Usar `std::visit` cuesta poco. Aquí hay cuatro figuras y se pide el área de una:
 
 <RayosX id="rx-visit-como-tabla" />
 

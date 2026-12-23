@@ -82,7 +82,7 @@ $$
 \text{columna} = \frac{w}{2} + d\,\frac{x}{z} \qquad\qquad d = \frac{w}{2 \tan(\alpha / 2)}
 $$
 
-En tres dimensiones, girar son nueve productos en lugar de cuatro. La división se hace una vez, porque 1/z sirve para la columna y para la fila. En un 386 costaba 43 ciclos y en un Pentium, 39 con la precisión más alta <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 63, «Pentium Floating-Point Optimization»" />.
+En tres dimensiones, girar son nueve productos en lugar de cuatro. La división se hace una vez, porque 1/z sirve para la columna y para la fila. En un 386 costaba 43 ciclos con enteros <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, IDIV" /> y en un Pentium, 39 con la coma flotante a la precisión más alta <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 63, «Pentium Floating-Point Optimization»" />.
 
 Haz la cuenta para Quake. En sus peores escenas llega a dibujar unos 500 polígonos <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ Drawing the World" />. Con cuatro esquinas cada uno son 2000 divisiones, 78 000 ciclos de los más de tres millones que hay por imagen. Proyectar sale barato. Lo que gasta el tiempo es llenar los píxeles de dentro, y a eso va casi todo lo que viene ahora.
 
@@ -222,7 +222,7 @@ Al publicar el código, en 1997, John Carmack encontró en él bastantes cosas q
 
 ### Un ángulo que da la vuelta solo
 
-Para saber en qué columna cae un punto, DOOM no divide. Calcula su ángulo y busca la columna en una tabla. Los ángulos son enteros de 32 bits en los que la vuelta entera vale 2<sup>32</sup>. Este es el ángulo recto:
+Para saber en qué columna cae un punto, DOOM no lo gira como hemos hecho antes. Averigua en qué ángulo está, con una división y una tabla, le resta el ángulo al que se mira y busca en otra tabla la columna que le toca <F id="id-software-1997-linuxdoom-1-10" en="r_main.c, R_PointToAngle; r_bsp.c, R_AddLine" />. Los ángulos son enteros de 32 bits en los que la vuelta entera vale 2<sup>32</sup>. Este es el ángulo recto:
 
 <Bytes valor={1073741824} tipo="uint32" editable />
 

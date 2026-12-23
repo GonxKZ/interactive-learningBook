@@ -61,6 +61,100 @@ Qué ve el lector:
 
 Los diagnósticos se reconocen por su forma en GCC, Clang, rustc, javac, nvcc, Python, la JVM, el enlazador, AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer, LeakSanitizer y Valgrind. Lo que no se reconoce se enseña igual, como texto.
 
+## `<Ejecucion>`
+
+Un programa grabado con el depurador, para verlo funcionar por dentro. Tiene dos partes:
+
+- **El listado entero**, desde la cabecera de la primera función por la que se pasa. Puede seguir en la página siguiente.
+- **La lámina**: unos renglones con el código en curso, la memoria con cada dato en su sitio y al tamaño que ocupa, la frase de lo que acaba de pasar y el hilo de los pasos. Cabe en una página y no se parte.
+
+```mdx
+<Ejecucion id="ambito-y-vida/recursion" />
+
+<Ejecucion id="estructuras/lista" desde={3} hasta={9} />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | `capitulo/nombre`, el del ejemplo. Tiene que tener su `ejecucion.json` (`pnpm ejecuciones`). |
+| `desde`, `hasta` | Opcionales. Primer y último instante que se enseñan, contados desde 1. Por omisión, todos. |
+
+Qué puede hacer el lector:
+
+- Tocar una línea la ejecuta: el programa avanza hasta la próxima vez que pasa por ella. Si ya no vuelve a pasar, va a la primera. Vale igual en el listado que en los renglones de la lámina. Si la lámina está en otra página, el libro va a ella.
+- Tirar del hilo del pie lleva el programa adelante y atrás, también a medio paso.
+- Tocar una casilla dice qué vale o a qué apunta, de qué tipo es, cuánto ocupa y qué línea lo escribió. Esa línea lleva a su paso.
+- Tocar un trozo de la salida lleva a la línea que lo escribió.
+- Tocar fuera, o la tecla Escape, posa otra vez el papel en la página.
+
+Cómo se lee la memoria:
+
+- Una hoja es una llamada, un bloque del montón o una zona de memoria fija. Cada fila son ocho bytes y cada casilla mide lo que ocupa su dato. Los bytes que no son de nadie llevan trama.
+- La pila crece hacia arriba, hacia las direcciones más bajas. Las llamadas que no caben se cierran y enseñan solo el canto.
+- Un puntero no enseña su dirección, que cambia en cada ejecución. Enseña un hilo hasta lo que señala. Si lo que señalaba ya no existe, el hilo es de puntos y acaba en un aro vacío.
+- «?» es un dato en el que nadie ha escrito todavía.
+- Si no cabe todo, en cada paso se abre lo que importa en él: donde se escribe y lo que señala la función en curso. Lo demás se cierra y se lee su nombre, y lo que nadie señala se queda de canto. En una página muy baja, la función en curso también se dobla por los datos que no toca.
+
+El alto de la página depende de la ventana, y al construir no se conoce. Por eso la lámina se imprime para tres altos con la pila y el montón uno al lado del otro, y para otros tres con uno encima del otro (`mesas.ts`). Las que salen iguales se imprimen una vez, y la hoja de estilos enseña la que toca. Lo que sobra de la página se lo quedan los renglones de código, de uno a cinco.
+
+La frase de cada paso la escribe `contar.ts` a partir de la grabación. No hay que redactarla, y no afirma de dónde sale un valor si la grabación no lo demuestra.
+
+Sin JavaScript se ven el listado y la memoria en el primer instante, y la lista con todos los pasos contados. En papel, la lista sale siempre. Con movimiento reducido el papel no se levanta y cada paso aparece ya hecho.
+
+## `<RayosX>`
+
+El mismo código en todas las capas por las que pasa: el árbol del compilador, el código intermedio, el ensamblador, los bytes y lo que hace la máquina con ellos.
+
+```mdx
+<RayosX id="rx-mayor-sin-saltos" />
+
+<RayosX id="rx-el-optimizador-esconde-la-carrera" capas={['x86-o0', 'x86-o2', 'norma']} />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | El de su carpeta en `rayosx/`. Tiene que tener su `capas.json` (`pnpm rayosx`). |
+| `capas` | Opcional. Las que se enseñan, por su `id` en el manifiesto o por su profundidad (`ensamblador`, `bytes`). Por omisión, todas. Salen siempre de la más cercana al código a la más honda, en cualquier orden que se escriban. |
+
+Lo impreso es un corte: el código y, debajo, una hoja por capa con las líneas que salen de un solo trozo, unidas por un hilo. El trozo lo elige `elegirInicial` (`rayosx/tira.ts`): aquel del que más ha escrito el autor, en notas o en capas explicadas, y si empatan, el que llega a más capas. Escribe las notas sobre lo que quieres contar y la figura se abrirá por ahí.
+
+Qué puede hacer el lector:
+
+- Tocar un trozo subrayado del código, o una línea de cualquier capa, enciende en todas lo que sale de él. Las hojas se separan y la luz baja por el hilo.
+- Tirar del nudo del pie pasa las hojas y deja leer cada capa entera, con lo que sale del trozo marcado. Una capa larga ocupa varias hojas. Tocar el nombre de una capa lleva a ella.
+- Escape, o el principio del hilo, vuelve al corte.
+
+Cómo se lee:
+
+- El hilo entra en cada línea que sale del trozo. Si pasa de largo por una hoja, ninguna línea de esa capa dice que salga de ahí.
+- Lo que ha escrito una herramienta va en letra de código, con la orden que lo generó. Lo que explica el autor va en prosa y en otro papel, con su categoría y su cita.
+- De cada capa salen seis líneas como mucho en el corte. «Y 5 líneas más» lleva a la hoja que las tiene.
+
+De dónde sale cada línea lo dice el compilador en su información de depuración, y no siempre lo dice todo. Una línea sin origen solo se ve en la capa entera.
+
+Sin JavaScript están el corte y, debajo, cada capa entera plegada. En papel salen todas abiertas. Con movimiento reducido las hojas no se separan y el cambio es inmediato.
+## `<Medicion>`
+
+Lo que ha medido un programa, con todas sus medidas a la vista.
+
+```mdx
+<Medicion id="cache/de-16-en-16" />
+```
+
+`id` es el del ejemplo. Su manifiesto lleva la clave `medicion`, que dice qué paso mide, y en su carpeta está `medidas.json`, con cada repetición. Las palabras (la pregunta, la unidad, lo que puede engañar) se leen del manifiesto, y se pueden corregir sin volver a medir.
+
+Qué se ve:
+
+- Cada punto pequeño es una medida. La línea une las medianas. La barra ancha dice entre qué valores está la mediana de verdad, con al menos un 95 % de confianza; sale de contar repeticiones y no supone qué forma tienen los datos. Con menos de seis no hay barra, y se dice.
+- El eje vertical empieza siempre en cero. En el horizontal, si cada valor es el doble que el anterior, las columnas van a la misma distancia y debajo se avisa.
+- Al pie está la máquina, la frecuencia a la que iba, el compilador, la fecha y cuánto trabajo tenía encima. La frecuencia es `entorno.megahercios` en `medidas.json`; si falta, la figura dice que no se anotó.
+- Tocar una columna separa sus medidas, de la menor a la mayor, y dice los números. Con el teclado, las flechas pasan de una a otra y Escape la cierra.
+- Debajo se abren lo que puede estar engañando y la tabla con todas las medidas, en el orden en que se guardaron. En papel salen abiertas.
+
+Una gráfica admite tres series. Con más no se distinguen: haz dos mediciones.
+
+Antes de enseñarla se comprueba que `medidas.json` es de las fuentes de hoy y que cada repetición la escribió el paso que mide. Si algo no cuadra, la página no se construye. Si `medidas.json` todavía no existe, la página deja su sitio y `pnpm contenido:comprobar` lo da por hacer; con `--publicar` es un error.
+
 ## Colores
 
 Los colores del código son los de los bloques de código del texto: la hoja de la página los define con los nombres de Shiki (`--astro-code-foreground`, `--astro-code-background`, `--astro-code-token-keyword`…) y estos componentes solo los leen, con una clase por variable. Lo que añaden ellos sale de los tokens:

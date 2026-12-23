@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cuantosAccesos, leerAcceso, seguidosEnLaPagina } from './recorrido.ts';
+import { cuantasPaginas, cuantosAccesos, leerAcceso, nombreDe, seguidosEnLaPagina } from './recorrido.ts';
 import type { Recorrido } from './recorrido.ts';
 
 const seguido: Recorrido = { forma: 'array', enteros: 2048, paso: 1, vueltas: 1 };
@@ -75,5 +75,27 @@ describe('las lecturas seguidas en una página', () => {
   it('son una sola cuando cada lectura cae en otra página', () => {
     expect(seguidosEnLaPagina(porColumnas, 0)).toBe(1);
     expect(seguidosEnLaPagina(porFilas, 0)).toBe(2);
+  });
+});
+
+describe('las páginas que se leen', () => {
+  it.each([
+    [seguido, 2],
+    [saltando, 3],
+    [{ ...seguido, enteros: 2049 }, 3],
+    [{ ...seguido, enteros: 1 }, 1],
+    [porFilas, 3],
+    [{ ...porFilas, ancho: 512 }, 2],
+    [{ ...porFilas, ancho: 1023, filas: 2, columnas: 2 }, 2],
+  ] as const)('de %j, %i', (recorrido, cuantas) => {
+    expect(cuantasPaginas(recorrido)).toBe(cuantas);
+    const leidas = todos(recorrido).map(({ pagina }) => pagina);
+    expect(Math.max(...leidas)).toBe(cuantas - 1);
+  });
+
+  it('cada entero se llama como en C', () => {
+    expect(nombreDe(seguido, 1024)).toBe('v[1024]');
+    expect(nombreDe(porFilas, 1024 + 7)).toBe('a[1][7]');
+    expect(nombreDe({ ...porFilas, ancho: 512 }, 1024)).toBe('a[2][0]');
   });
 });

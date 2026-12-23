@@ -7,7 +7,7 @@ import type { Solido } from '#dominio/montaje/montaje.ts';
 import type { Ambiente } from '#ui/motor/ambiente.ts';
 import type { Letras } from '#ui/motor/letras.ts';
 import type { NivelVivo } from '#ui/motor/nivel.ts';
-import type { Programas } from '#ui/motor/programas.ts';
+import type { Aparte, Programas } from '#ui/motor/programas.ts';
 import { abrirConModulos } from './modulos.ts';
 
 declare global {
@@ -68,7 +68,9 @@ test('todos los programas compilan y se enlazan sin un aviso', async ({ page }) 
     expect([nombre, dicho.trim(), error]).toEqual([nombre, '', 0]);
 });
 
-test('se compilan de uno en uno, y los del corte solo si se piden', async ({ page }) => {
+test('se compilan de uno en uno, y los del corte y los de una retícula, solo si se piden', async ({
+  page,
+}) => {
   const visto = await page.evaluate(async () => {
     const { tarjeta: gl, programas } = window;
     const crear = gl.createProgram.bind(gl);
@@ -77,20 +79,23 @@ test('se compilan de uno en uno, y los del corte solo si se piden', async ({ pag
       creados += 1;
       return crear();
     };
-    const compilar = async (conCorte: boolean): Promise<number> => {
+    const compilar = async (tambien: readonly Aparte[]): Promise<number> => {
       let masDeUno = 0;
-      for (let i = 0; i < 4000 && !programas.estan(conCorte); i += 1) {
+      for (let i = 0; i < 4000 && !programas.estan(tambien); i += 1) {
         const antes = creados;
-        programas.avanzar(conCorte);
+        programas.avanzar(tambien);
         if (creados > antes + 1) masDeUno += 1;
         await new Promise((listo) => setTimeout(listo, 5));
       }
       return masDeUno;
     };
-    const deEntrada = [await compilar(false), creados, programas.estan(true)];
-    return [...deEntrada, await compilar(true), creados, programas.estan(true)];
+    const todo = ['corte', 'fondo'] as const;
+    const visto: (number | boolean)[] = [];
+    for (const tambien of [[], ['fondo'], todo] as const)
+      visto.push(await compilar(tambien), creados, programas.estan(todo));
+    return visto;
   });
-  expect(visto).toEqual([0, 9, false, 0, 13, true]);
+  expect(visto).toEqual([0, 10, false, 0, 11, false, 0, 15, true]);
 });
 
 test('toma el papel y la tinta de la página, y los cambia con el tema mientras se le pide', async ({

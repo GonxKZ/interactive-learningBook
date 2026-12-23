@@ -1,6 +1,7 @@
 /** Cómo se cuenta lo que hacen las tareas. */
 import type { Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
-import { cuandoCoinciden, idDeTarea } from './piezas.ts';
+import { idDeTarea } from './piezas-de-la-historia.ts';
+import { cuandoCoinciden } from './piezas.ts';
 import { elegida, proximo, type Accion, type Estado, type Suceso } from './simulacion.ts';
 
 const NO_EXISTE = 'No hay ninguna tarea con ese número';

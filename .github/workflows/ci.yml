@@ -50,7 +50,10 @@ jobs:
           # Los nombres de los trabajos de abajo, uno por cada parte. Si uno cambia y aquí no, se repiten todos.
           PRIMERAS: >-
             ["Higiene del repositorio", "Tipos y arquitectura", "Cobertura", "Mil casos al azar", "Construcción",
-            "Chrome (1 de 6)", "Chrome (2 de 6)", "Chrome (3 de 6)", "Chrome (4 de 6)", "Chrome (5 de 6)", "Chrome (6 de 6)"]
+            "Páginas en Chrome (1 de 5)", "Páginas en Chrome (2 de 5)", "Páginas en Chrome (3 de 5)",
+            "Páginas en Chrome (4 de 5)", "Páginas en Chrome (5 de 5)",
+            "Dibujos en Chrome (1 de 6)", "Dibujos en Chrome (2 de 6)", "Dibujos en Chrome (3 de 6)",
+            "Dibujos en Chrome (4 de 6)", "Dibujos en Chrome (5 de 6)", "Dibujos en Chrome (6 de 6)"]
         run: |
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$COMMIT/check-runs?per_page=100" |
             jq --raw-output --argjson primeras "$PRIMERAS" '
@@ -210,12 +213,30 @@ jobs:
       - run: pnpm pruebas:construccion
 
   navegador:
-    name: Chrome (${{ matrix.parte }} de ${{ strategy.job-total }})
+    name: Páginas en Chrome (${{ matrix.parte }} de ${{ strategy.job-total }})
     needs: verdes
     if: *comprobar
     runs-on: ubuntu-24.04
-    # Mira en Chrome cada página y cada dibujo.
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      # Algunas pruebas miran el libro publicado, y construirlo es menos de un minuto.
+      - run: pnpm build
+      - run: pnpm navegador --project=paginas --shard="$PARTE"
+        env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
+
+  dibujos:
+    name: Dibujos en Chrome (${{ matrix.parte }} de ${{ strategy.job-total }})
+    needs: verdes
+    if: *comprobar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -226,8 +247,6 @@ jobs:
           # La fusión del PR y la rama de destino: con eso se sabe qué dibujos hay que mirar.
           fetch-depth: 2
       - uses: ./.github/actions/preparar
-      # Algunas pruebas miran el libro publicado, y construirlo es menos de un minuto.
-      - run: pnpm build
       - name: Qué dibujos usan algo de lo que cambia
         id: dibujos
         # En `main` no se elige: se miran todos.
@@ -235,7 +254,8 @@ jobs:
         # Con `bash` puesto, un fallo del guion no se pierde detrás de `tee`.
         shell: bash
         run: node herramientas/calidad/dibujos-afectados.ts HEAD^1 | tee -a "$GITHUB_OUTPUT"
-      - run: pnpm navegador --shard="$PARTE"
+      # Cada una dibuja todos los momentos de una mesa: con cuatro a la vez, la máquina se queda sin memoria.
+      - run: pnpm navegador --project=dibujos --workers=3 --shard="$PARTE"
         env:
           PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
           DIBUJOS: ${{ steps.dibujos.outputs.cuales }}
@@ -280,7 +300,7 @@ jobs:
   lista:
     name: Lista para fusionar
     # Un trabajo que se salta cuenta como bueno en GitHub. Este no se salta: si falta algo, falla y dice qué.
-    needs: [verdes, higiene, calidad, pruebas, cobertura, azar, construccion, navegador, mutacion]
+    needs: [verdes, higiene, calidad, pruebas, cobertura, azar, construccion, navegador, dibujos, mutacion]
     if: >-
       !cancelled() && github.base_ref == 'main'
       && (needs.verdes.result != 'skipped' || needs.higiene.result != 'skipped')
@@ -291,14 +311,14 @@ jobs:
         env:
           PRIMERAS: >-
             ${{ needs.higiene.result }} ${{ needs.calidad.result }} ${{ needs.cobertura.result }}
-            ${{ needs.azar.result }} ${{ needs.construccion.result }} ${{ needs.navegador.result }}
+            ${{ needs.azar.result }} ${{ needs.construccion.result }} ${{ needs.navegador.result }} ${{ needs.dibujos.result }}
           YA_EN_VERDE: ${{ needs.verdes.outputs.repetir == 'false' }}
           PARTES: ${{ needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion }}
           REVISADO: ${{ contains(github.event.pull_request.labels.*.name, 'revisado') }}
           MUTACION: ${{ needs.mutacion.result }}
         run: |
           falta() { echo "::error::$1"; exit 1; }
-          [ "$PRIMERAS" = 'success success success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
+          [ "$PRIMERAS" = 'success success success success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
             falta 'Alguna de las primeras comprobaciones no ha acabado bien.'
           [ -n "$PARTES" ] || falta 'No se ha podido saber si el PR toca lógica.'
           if [ "$PARTES" = '[]' ]; then echo 'No toca lógica: no hace falta la mutación.'; exit 0; fi

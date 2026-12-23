@@ -3,6 +3,7 @@
  * opciones de cada mando. Los textos de los mandos están en la vista y llevan marcas. Si una está mal puesta,
  * los tipos no lo ven y la página no se construye.
  */
+import { isDeepStrictEqual } from 'node:util';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { IdMotor } from '#dominio/compartido/identificadores.ts';
@@ -15,8 +16,8 @@ import type { Ajuste, VistaRegistrada } from '#ui/laboratorio/vista.ts';
 import { cargarVista } from '#ui/laboratorio/vistas.ts';
 import { sePrueba } from './afectadas.ts';
 
-/** Dibuja muchos estados, y con la máquina ocupada tarda. */
-const PLAZO = 120_000;
+/** Dibuja muchos estados, y con la máquina ocupada tarda. El plazo solo está para que algo colgado acabe. */
+const PLAZO = 300_000;
 const MUCHOS = 32;
 
 const mesas: readonly IdMotor[] = [
@@ -47,6 +48,10 @@ function moviendo<Configuracion>(
   }
 }
 
+/** Cada una, una vez: todos los mandos pasan también por la opción que ya estaba puesta. */
+const sinRepetir = <Configuracion,>(todas: readonly Configuracion[]): readonly Configuracion[] =>
+  todas.filter((una, i) => todas.findIndex((otra) => isDeepStrictEqual(una, otra)) === i);
+
 function pintar(registrada: VistaRegistrada, escena: string): string {
   const respuestas = respuestasDe(registrada, [escena]);
   return renderToStaticMarkup(
@@ -61,18 +66,16 @@ function pintar(registrada: VistaRegistrada, escena: string): string {
 const conOtraConfiguracion = ({ usar }: VistaRegistrada): readonly (readonly [string, VistaRegistrada])[] =>
   usar((mesa, dibujo) =>
     mesa.escenarios.flatMap(({ prediccion: _, ...escena }) =>
-      (dibujo.ajustes ?? [])
-        .flatMap((ajuste) => moviendo(ajuste, escena.configuracion))
-        .map(
-          (configuracion) =>
-            [
-              escena.id,
-              registrarVista(
-                { ...mesa, escenarios: [{ ...escena, configuracion }] },
-                { ...dibujo, ajustables: [escena.id] },
-              ),
-            ] as const,
-        ),
+      sinRepetir((dibujo.ajustes ?? []).flatMap((ajuste) => moviendo(ajuste, escena.configuracion))).map(
+        (configuracion) =>
+          [
+            escena.id,
+            registrarVista(
+              { ...mesa, escenarios: [{ ...escena, configuracion }] },
+              { ...dibujo, ajustables: [escena.id] },
+            ),
+          ] as const,
+      ),
     ),
   );
 

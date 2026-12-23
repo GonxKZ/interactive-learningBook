@@ -1,6 +1,7 @@
 /** Lo que se puede señalar en el planificador: el reloj, el procesador, las listas y cada tarea. */
 import type { Cifra } from '#dominio/anatomia/anatomia.ts';
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { historia, idDeTarea, rato } from './piezas-de-la-historia.ts';
 import type { Estado, EstadoDeTarea, TareaViva } from './planificador.ts';
 
 const SITIOS: Readonly<Record<EstadoDeTarea, string>> = {
@@ -9,8 +10,6 @@ const SITIOS: Readonly<Record<EstadoDeTarea, string>> = {
   bloqueada: 'bloqueadas',
   suspendida: 'suspendidas',
 };
-
-export const idDeTarea = (tarea: number): string => `tarea-${tarea + 1}`;
 
 export const piezas = ({ politica }: Estado): readonly string[] => [
   'reloj',
@@ -129,7 +128,7 @@ function ficha(estado: Estado, tarea: TareaViva, id: string): PiezaViva {
       cifra('Lo más que ha esperado', `${tarea.peorEspera} ms`),
       ...(ritmo === null ? [] : [cifra('Trabajos acabados', String(tarea.hechas))]),
     ],
-    partes: [`${id}/trabajo`, `${id}/vencidas`],
+    partes: [`${id}/trabajo`, `${id}/vencidas`, `${id}/historia`],
     relaciones: relacionesDeTarea(estado, tarea),
   };
 }
@@ -181,10 +180,14 @@ export function examinar(estado: Estado, id: string): PiezaViva | null {
 }
 
 function examinarTarea(estado: Estado, id: string): PiezaViva | null {
-  const [, numero, parte] = /^tarea-([1-9]\d*)(?:\/(trabajo|vencidas))?$/u.exec(id) ?? [];
-  const tarea = estado.tareas[Number(numero) - 1];
+  const [, numero, parte, desde] =
+    /^tarea-([1-9]\d*)(?:\/(trabajo|vencidas|historia|rato-(\d+)))?$/u.exec(id) ?? [];
+  const cual = Number(numero) - 1;
+  const tarea = estado.tareas[cual];
   if (tarea === undefined) return null;
-  const suya = `tarea-${String(numero)}`;
+  const suya = idDeTarea(cual);
   if (parte === undefined) return ficha(estado, tarea, suya);
+  if (desde !== undefined) return rato(estado, cual, Number(desde));
+  if (parte === 'historia') return historia(estado, cual);
   return parte === 'trabajo' ? trabajo(tarea, suya) : vencidas(tarea, suya);
 }

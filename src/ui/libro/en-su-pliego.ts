@@ -88,7 +88,44 @@ function sitiosPara(origen: Comment, bloques: readonly Bloque[], hojas: number):
   ];
 }
 
+/** Cómo quedó cada libro la última vez. */
+const colocados = new WeakMap<HTMLElement, string>();
+
+/**
+ * Dónde está cada lámina y dónde acaba lo último que se lee antes. Si nada de eso ha cambiado, el texto sigue llenando
+ * las páginas de antes hasta la misma línea.
+ */
+function comoEstan(paginas: HTMLElement, ancho: number, hojas: number): string {
+  const { left, top } = paginas.getBoundingClientRect();
+  const enElLibro = ({ right, bottom }: DOMRect): string =>
+    [right - left + paginas.scrollLeft, bottom - top].map(Math.round).join();
+  const texto = document.createRange();
+  const laminas = [...paginas.querySelectorAll<HTMLElement>(':scope > .levantable')].map((lamina) => {
+    let anterior = lamina.previousElementSibling;
+    while (anterior !== null && anterior.getClientRects().length === 0)
+      anterior = anterior.previousElementSibling;
+    if (anterior !== null) texto.selectNodeContents(anterior);
+    const renglon = anterior === null ? undefined : [...texto.getClientRects()].at(-1);
+    return [
+      lamina.id,
+      enElLibro(lamina.getBoundingClientRect()),
+      anterior === null ? '' : enElLibro(anterior.getBoundingClientRect()),
+      renglon === undefined ? '' : enElLibro(renglon),
+    ].join(' ');
+  });
+  return [ancho, paginas.clientHeight, hojas, ...laminas].join('\n');
+}
+
 export function ponerEnSuPliego(paginas: HTMLElement, ancho: number, hojas: number): void {
+  // Colocarlas obliga a repartir el capítulo entero dos o tres veces. Si están como quedaron, no se tocan. Con una página
+  // en blanco se vuelve a probar siempre, por si ya hay texto que la llene.
+  const enBlanco = paginas.querySelector(':scope > [data-en-blanco]') !== null;
+  if (!enBlanco && colocados.get(paginas) === comoEstan(paginas, ancho, hojas)) return;
+  colocar(paginas, ancho, hojas);
+  colocados.set(paginas, comoEstan(paginas, ancho, hojas));
+}
+
+function colocar(paginas: HTMLElement, ancho: number, hojas: number): void {
   const enfocado = document.activeElement;
   juntarParrafos(paginas);
   for (const hueco of paginas.querySelectorAll(':scope > [data-en-blanco]')) hueco.remove();

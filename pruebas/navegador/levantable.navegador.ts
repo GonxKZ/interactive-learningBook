@@ -150,6 +150,41 @@ for (const { donde, opciones } of SITIOS) {
       expect(await dar()).toEqual({ cambios: [], compuesto: 0 });
     });
 
+    test('si crece el texto de detrás, la lámina no se toca; si crece el de delante, busca otra vez su pliego', async ({
+      page,
+    }) => {
+      await page.goto(`${servidor.origen}/libro/dram/`);
+      await contar(page);
+      const alCrecer = (cual: 'primero' | 'último'): Promise<{ movida: boolean; aLaIzquierda: boolean }> =>
+        page.evaluate(async (elQueCrece) => {
+          const [libro, paginas] = [
+            document.querySelector('[data-libro]'),
+            document.querySelector<HTMLElement>('.paginas'),
+          ];
+          const parrafos = [...document.querySelectorAll('.paginas > p')];
+          const parrafo = parrafos.at(elQueCrece === 'primero' ? 0 : -1);
+          const lamina = document.querySelector('.paginas > .levantable');
+          if (libro === null || paginas === null || parrafo === undefined || lamina === null)
+            throw new Error('No hay lámina en el libro');
+          const deSitio = new MutationObserver(() => undefined);
+          deSitio.observe(paginas, { childList: true });
+          const repartido = new Promise((listo) => {
+            new MutationObserver(listo).observe(libro, { attributes: true, attributeFilter: ['style'] });
+          });
+          parrafo.append(` ${(parrafo.textContent ?? '').repeat(2)}`);
+          await repartido;
+          const movida = deSitio.takeRecords().length > 0;
+          const hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
+          const principio = paginas.getBoundingClientRect().left - paginas.scrollLeft;
+          const pagina = Math.floor(
+            (lamina.getBoundingClientRect().left - principio) / (paginas.clientWidth / hojas),
+          );
+          return { movida, aLaIzquierda: pagina % hojas === 0 };
+        }, cual);
+      expect(await alCrecer('último')).toEqual({ movida: false, aLaIzquierda: true });
+      expect(await alCrecer('primero')).toEqual({ movida: true, aLaIzquierda: true });
+    });
+
     test('la hoja que vuela lleva de la lámina solo lo que se está viendo', async ({ page }) => {
       await page.goto(`${servidor.origen}/libro/dram/#lam-celda-dram`);
       await expect(page.locator('.levantable')).toHaveAttribute('data-viva', '');

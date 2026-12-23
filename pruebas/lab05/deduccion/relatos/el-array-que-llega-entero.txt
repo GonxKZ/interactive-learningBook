@@ -26,7 +26,7 @@ linea · La línea = Compila
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     hueco-1-1 · El hueco `T` = `int *`
       De `T` solo habla una pareja, y dice `int *`.
-    funcion-1 · Lo que sale del molde = `f(int *)`
+    funcion-1 · Lo que sale del patrón = `f(int *)`
       Con `T = int *`, los parámetros quedan así: `f(int *)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
     llegada-1-1 · `dias` en `T x` = Llega
@@ -72,7 +72,7 @@ linea · La línea = Compila
       De `T` solo habla una pareja, y dice `int`.
     hueco-1-2 · El hueco `N` = `7`
       De `N` solo habla una pareja, y dice `7`.
-    funcion-1 · Lo que sale del molde = `f(int (&)[7])`
+    funcion-1 · Lo que sale del patrón = `f(int (&)[7])`
       Con `T = int` y `N = 7`, los parámetros quedan así: `f(int (&)[7])`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
       → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.

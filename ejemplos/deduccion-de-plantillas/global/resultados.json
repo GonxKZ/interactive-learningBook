@@ -1,0 +1,87 @@
+{
+  "id": "deduccion-de-plantillas/global",
+  "huella": "27b6d92124526a4f999ef605f5b227a18c3a5b707c7f7b49e446d369bbdbd2ed",
+  "huellas": {
+    "manifiesto": "4cdc3cfcc257c22ae838228d3986c896618cc2d44092e5a7d67f11aa7cf0c518",
+    "archivos": [
+      {
+        "nombre": "vacio.cpp",
+        "huella": "476e89d42b7638692f71f0dbef576277debbb75471cf49bafd295276d4e43633"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "eae3e0359dcbe9b2ade48342b19abc1bf626d14aac692ff1981c5c35061c969d"
+      },
+      {
+        "nombre": "leer.rs",
+        "huella": "27f6aba24ec1ab3ce885b2d12d47d7b6ace1eec1ac0f572d987b0ebce7c23c98"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:05:31.346Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "vacio",
+      "orden": "clang++ -std=c++23 -c vacio.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vacio.cpp:4:17: error: no viable constructor or deduction guide for deduction of template arguments of 'std::vector'\n    4 |     std::vector notas;\n      |                 ^\n",
+      "errores": ""
+    },
+    {
+      "id": "vacio-gcc",
+      "orden": "g++ -std=c++23 -c vacio.cpp 2>&1 | grep -m1 -A2 error:",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vacio.cpp:4:17: error: class template argument deduction failed:\n    4 |     std::vector notas;\n      |                 ^~~~~\n",
+      "errores": ""
+    },
+    {
+      "id": "leer",
+      "orden": "g++ -std=c++23 -Wall -Wextra leer.cpp -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41\n",
+      "errores": ""
+    },
+    {
+      "id": "leer-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra leer.cpp -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-decirlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN_DECIRLO leer.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "leer.cpp: In function ‘int main()’:\nleer.cpp:16:20: error: no matching function for call to ‘leer(const char [3])’\n   16 |     int otra = leer(\"41\");\n      |                ~~~~^~~~~~\nleer.cpp:16:20: note: there is 1 candidate\nleer.cpp:6:3: note: candidate 1: ‘template<class T> T leer(std::string_view)’\n    6 | T leer(std::string_view texto) {\n      |   ^~~~\nleer.cpp:6:3: note: template argument deduction/substitution failed:\nleer.cpp:16:20: note:   couldn’t deduce template parameter ‘T’\n   16 |     int otra = leer(\"41\");\n      |                ~~~~^~~~~~\nleer.cpp:16:9: warning: unused variable ‘otra’ [-Wunused-variable]\n   16 |     int otra = leer(\"41\");\n      |         ^~~~\n"
+    },
+    {
+      "id": "sin-decirlo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN_DECIRLO leer.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "leer.cpp:16:16: error: no matching function for call to 'leer'\n   16 |     int otra = leer(\"41\");\n      |                ^~~~\nleer.cpp:6:3: note: candidate template ignored: couldn't infer template argument 'T'\n    6 | T leer(std::string_view texto) {\n      |   ^\n1 error generated.\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 leer.rs -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 [7]\n",
+      "errores": ""
+    }
+  ]
+}

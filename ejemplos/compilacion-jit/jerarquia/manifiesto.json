@@ -1,0 +1,21 @@
+{
+  "id": "compilacion-jit/jerarquia",
+  "titulo": "Una apuesta que se pierde al cargar una clase",
+  "archivos": [
+    "Jerarquia.java"
+  ],
+  "pasos": [
+    {
+      "id": "carga",
+      "titulo": "Lo que se compila y lo que se tira",
+      "orden": "javac Jerarquia.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Jerarquia | grep -E -A3 'Jerarquia::cobra \\(|^se carga|^hay' | grep -E 'cobra \\(|Tarifa::precio|^se|^hay' | sed 's/^ *[0-9]*  *\\([0-9]*  .*cobra\\)/\\1/; s/^          *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se carga otra clase"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

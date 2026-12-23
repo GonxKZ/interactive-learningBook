@@ -75,7 +75,7 @@ export const mesaDelHilo: Mesa<Configuracion, Estado, Accion, Suceso> = {
         explicacion: ([lista, arbol]) =>
           `${lista.estado.saltos} y ${arbol.estado.saltos}. Hay un nodo por cada orden de la lista. En el árbol, por cada uno se llama, se mira de qué clase es y se vuelve. La lista ya tiene hecho ese paseo.`,
       },
-      fotogramas: [0, 3, 9, 18],
+      fotogramas: [0, 3, 6, 9],
     },
   ],
 };

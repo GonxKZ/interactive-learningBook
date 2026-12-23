@@ -74,8 +74,11 @@ export const esDeB = (manera: Manera): boolean => manera === 'b-palabra' || mane
 export const numeroEn = (desde: number, cuantos: number): number =>
   BYTES.slice(desde, desde + cuantos).reduce((suma, byte, cual) => suma + byte * 256 ** cual, 0);
 
-export const letraDe = (byte: number): string =>
-  byte >= 0x20 && byte < 0x7f ? `«${String.fromCodePoint(byte)}»` : String(byte);
+/** El 42 es un asterisco, y en el texto de una pieza uno suelto se escribe con la barra delante. */
+export const letraDe = (byte: number): string => {
+  if (byte < 0x20 || byte >= 0x7f) return String(byte);
+  return byte === 0x2a ? '«\\*»' : `«${String.fromCodePoint(byte)}»`;
+};
 
 /** Lo que se lee, dicho como lo entiende quien lo lee. */
 export function leidoEn(manera: Manera, byte: number): string {

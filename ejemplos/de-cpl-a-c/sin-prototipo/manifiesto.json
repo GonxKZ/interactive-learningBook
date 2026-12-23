@@ -5,7 +5,7 @@
   "pasos": [
     {
       "id": "antes",
-      "titulo": "Con la declaración de K&R, y todos los avisos puestos",
+      "titulo": "Con la declaración de K&R",
       "orden": "gcc -std=c89 -pedantic -Wall -Wextra como-antes.c mitad.c -o antes && ./antes",
       "espera": { "clase": "exito", "salida": { "contiene": "no da 3.5" } }
     },

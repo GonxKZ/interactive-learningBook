@@ -2,7 +2,7 @@ En este programa hay un espacio raro, o un signo cambiado de sitio. Decide qué 
 
 <Codigo ejemplo="de-cpl-a-c/fosiles" archivo="fosil.c" />
 
-<Predice id="el-igual-y-el-mas" pregunta="¿Qué sale al compilarlo hoy con GCC, con todos los avisos puestos?">
+<Predice id="el-igual-y-el-mas" pregunta="¿Qué sale al compilarlo hoy con GCC, con `-Wall -Wextra`?">
   <Opcion>Un error, porque `=+` no existe</Opcion>
   <Opcion>7</Opcion>
   <Opcion correcta>2</Opcion>
@@ -57,7 +57,7 @@ Las cuatro son legales y nadie puede decir cuál es la buena. Sumar dos direccio
 
 Richards había visto lo que costaba mudar el compilador de CPL, y el de BCPL lo partió en dos. La primera parte lee el programa y escribe órdenes para una máquina que no existe. La segunda pasa esas órdenes a la máquina de verdad. El lenguaje de en medio se llama OCODE <F id="05-2023-richards-bcpl-cintsys-manual" en="§8, p. 181" />.
 
-La máquina inventada tiene una pila, y casi todo pasa en ella. Esta función suma los números desde `n` hasta 1. Está escrita a mano con las órdenes del manual actual, que ha cambiado algunas desde los años sesenta:
+La máquina inventada tiene una pila, y casi todo pasa en ella. Esta función suma los números desde `n` hasta 1. Está escrita a mano con las órdenes del manual actual, que ha cambiado algunas desde los años sesenta, y con el nombre de la función más corto de lo que va de verdad:
 
 <Codigo ejemplo="de-cpl-a-c/ocode" archivo="suma.ocode" />
 
@@ -83,7 +83,7 @@ Un traductor más cuidadoso puede mirar varias órdenes a la vez y ahorrarse cas
 
 <Desarrolla tema="b-en-la-pdp-7" />
 
-En 1968, Ken Thompson empezó a trabajar en Bell Labs con una PDP-7. Tenía 8K palabras de 18 bits, que son unos 18 KB, y ningún programa que le sirviera. Escribió para ella la primera versión de UNIX, en ensamblador. Cuando ya andaba, decidió que el sistema necesitaba un lenguaje. Probó un momento con FORTRAN, lo dejó, y se hizo uno. Ritchie lo define como BCPL apretado para que quepa en 8K bytes y filtrado por el cerebro de Thompson. Se llama B <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 2" />.
+En 1968, en Bell Labs, Ken Thompson se puso a trabajar en una PDP-7. La máquina tenía 8K palabras de 18 bits, que son unos 18 KB, y ningún programa que le sirviera. Escribió para ella la primera versión de UNIX, en ensamblador. Cuando ya andaba, decidió que el sistema necesitaba un lenguaje. Probó un momento con FORTRAN, lo dejó, y se hizo uno. Ritchie lo define como BCPL apretado para que quepa en 8K bytes y filtrado por el cerebro de Thompson. Se llama B <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 2" />.
 
 Apretarlo cambió el lenguaje. El compilador de BCPL leía el programa entero, lo guardaba en memoria en forma de árbol y después escribía el resultado. Así podía admitir que una función usara otra declarada más abajo, o que dentro de una expresión hubiera un bloque con sus declaraciones. En la PDP-7 no había sitio para el árbol. El compilador de B tenía que escribir cada cosa en cuanto la leía, y lo que no se podía compilar así se quitó <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
 
@@ -154,7 +154,7 @@ La lista es el árbol recorrido de antemano. El paseo por las ramas lo da el com
 
 Lo inventó Thompson, y no estaba en las primeras versiones de B. La PDP-7 sí tenía unas pocas celdas de memoria con una rareza. Al usarlas para llegar a otra celda, se sumaban 1 solas. Ritchie cree que probablemente le dieron la idea. Que se pueda poner delante o detrás, para quedarse con el valor de después o con el de antes, es de Thompson.
 
-El compilador tampoco usaba esas celdas para hacer los `++`. El motivo de más peso, según Ritchie, era que `++x` se traducía en menos código que `x=x+1` <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />. En una lista de direcciones se entiende enseguida. Para `x=x+1` hacen falta la dirección de `x`, su valor, el 1, la suma y la asignación. Para `++x`, la dirección y un trozo que lo haga todo. El compilador estaba escrito en B, y cada vez que se le añadía algo al lenguaje, dejaba de caber. Después se reescribía usando lo nuevo y volvía a encoger.
+El compilador tampoco usaba esas celdas para hacer los `++`. El motivo de más peso, según Ritchie, era que `++x` se traducía en menos código que `x=x+1` <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />. En una lista de direcciones se entiende enseguida. Para `x=x+1` hacen falta la dirección de `x`, su valor, el 1, la suma y la asignación. Para `++x`, la dirección y un trozo que lo haga todo. El compilador estaba escrito en B, y cada vez que se le añadía algo al lenguaje, crecía hasta caber por los pelos. Después se reescribía usando lo nuevo y volvía a encoger.
 
 ## Una máquina que cuenta en bytes
 
@@ -242,7 +242,7 @@ El problema es que el asterisco se pone delante, y las otras dos cosas, detrás.
 
 Volvamos al `=+` del principio. La idea de sumar y guardar en un solo operador venía de Algol 68, y Thompson la puso en B con el igual delante. Ritchie lo llama directamente un error, y cuenta por qué se cometió. A la parte del compilador que separa las palabras le resultaba muy cómodo así. Ve un `=`, mira qué hay detrás, y si es un operador ya sabe lo que tiene <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />.
 
-Lo malo es que en `x =- 1` y en `x = -1` hay los mismos signos en el mismo orden. El manual de B tiene que avisar de que `x=*10` es `x=x*10`, y no es lo mismo que `x= *10`, con un espacio <F id="05-1972-thompson-users-reference-to-b" en="§4.11" />. En 1976 se le dio la vuelta. En `x -= 1` no hay duda, porque ninguna expresión acaba en un menos.
+Lo malo es que en `x =- 1` y en `x = -1` hay los mismos signos en el mismo orden. El manual de B tiene que avisar de que `x=*10` es `x=x*10`, y no es lo mismo que `x= *10`, con un espacio <F id="05-1972-thompson-users-reference-to-b" en="§4.11" />. En 1976 se le dio la vuelta. En `x -= 1` no hay duda. Detrás de un menos que resta tiene que venir algo que restar, y nada empieza por un `=`.
 
 Mira lo que ve el compilador de hoy en cada caso:
 
@@ -256,7 +256,7 @@ Hay otro resto que se cuela en los programas de ahora. En B, dentro de un `if`, 
 
 <Codigo ejemplo="de-cpl-a-c/fosiles" archivo="resto.c" region="mascara" />
 
-Con `banderas` igual a 6 y `mascara` igual a 4, la primera da 0 y la segunda 1. Sin los paréntesis se compara 4 con 4, sale 1, y `6 & 1` es 0.
+Con `banderas` igual a 6 y `mascara` igual a 4, la primera da 0 y la segunda 1. Sin los paréntesis se compara 4 con 4, sale 1, y `6 & 1` es 0. Este resto y el del array sí los señala el compilador si se le piden avisos.
 
 ## Un programa que pasa antes
 
@@ -324,7 +324,7 @@ El comité procuró escribir lo que ya había y no inventar. Ritchie encuentra u
 
 <Salida ejemplo="de-cpl-a-c/sin-prototipo" paso="antes" />
 
-GCC lo ha compilado sin un aviso, con todos puestos. `mitad` espera un `double`, y le han pasado un entero. En x86-64 los enteros viajan en unos registros y los números con coma en otros, así que `mitad` ha mirado en el que no era y ha usado lo que hubiera. Acertar con los tipos era cosa del programador. Ritchie explica que evitó el problema de comprobar llamadas entre archivos que se compilan por separado, y que no había terminado de entender lo que suponía pasar de un lenguaje sin tipos a uno con ellos <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 12" />.
+GCC lo ha compilado con `-Wall -Wextra` y no ha dicho nada. Hay que pedirle otro aviso, `-Wstrict-prototypes`, para que se queje de la declaración. `mitad` espera un `double`, y le han pasado un entero. En x86-64 los enteros viajan en unos registros y los números con coma en otros, así que `mitad` ha mirado en el que no era y ha usado lo que hubiera. Acertar con los tipos era cosa del programador. Ritchie explica que evitó el problema de comprobar llamadas entre archivos que se compilan por separado, y que no había terminado de entender lo que suponía pasar de un lenguaje sin tipos a uno con ellos <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 12" />.
 
 El comité tomó de C++ la manera de decirlo:
 

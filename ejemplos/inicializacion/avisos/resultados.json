@@ -1,0 +1,38 @@
+{
+  "id": "inicializacion/avisos",
+  "huella": "d02821dca89f7b4977587566747304bd38d0722f8244297d6a5f1532d38e7598",
+  "huellas": {
+    "manifiesto": "0cfcde7c4d3b42b5b11a5074f5189b188aacbd65f98fc7645b01b90025020de0",
+    "archivos": [
+      {
+        "nombre": "devolver.cpp",
+        "huella": "ea4c0699d3c89bc68fb120f73f030e7b326f4be15115df68128c9d855fe8045e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:29:45.164Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -c devolver.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "devolver.cpp:3:9: warning: variable 'total' is used uninitialized whenever 'if' condition is false [-Wsometimes-uninitialized]\n    3 |     if (gana) total = 10;\n      |         ^~~~\ndevolver.cpp:4:12: note: uninitialized use occurs here\n    4 |     return total;\n      |            ^~~~~\ndevolver.cpp:3:5: note: remove the 'if' if its condition is always true\n    3 |     if (gana) total = 10;\n      |     ^~~~~~~~~\ndevolver.cpp:2:14: note: initialize the variable 'total' to silence this warning\n    2 |     int total;\n      |              ^\n      |               = 0\n1 warning generated.\n"
+    },
+    {
+      "id": "gcc",
+      "orden": "for o in -O0 -O2; do echo \"GCC con $o\"; g++ -std=c++23 -Wall -Wextra $o -c devolver.cpp 2>&1; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC con -O0\nGCC con -O2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "inicializacion/explicita",
+  "huella": "8bb6582bdab97d839e0c94e424500cfab6e870e5088646704c0da4d34911223e",
+  "huellas": {
+    "manifiesto": "a788ef2926ae9ed69d68374845bc977a27b89e6497768918f807ed611a781f92",
+    "archivos": [
+      {
+        "nombre": "nota.cpp",
+        "huella": "eae9254c5a7761ba1e15f3e8c3644562ebf9381aba84fe7296492ea76260ff16"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "c54d291492f368175576036a68d5f211b47bbaa6497a9fa15b46c10efcd4bd6c"
+      },
+      {
+        "nombre": "dueno.cpp",
+        "huella": "0beb77ec42871444c552df4f94d87fb6e45d8bf1a592533e46f99274df87c917"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:22:15.826Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 nota.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibe un entero\nrecibe un decimal\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nota.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibe un entero\nrecibe un decimal\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:6:6: error: chosen constructor is explicit in copy-initialization\n    6 | Nota c = {3};\n      |      ^   ~~~\nllaves.cpp:2:14: note: explicit constructor declared here\n    2 |     explicit Nota(int) {}\n      |              ^\n1 error generated.\n"
+    },
+    {
+      "id": "llaves-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "llaves.cpp:6:12: error: converting to ‘Nota’ from initializer list would use explicit constructor ‘Nota::Nota(int)’\n    6 | Nota c = {3};\n      |            ^\nllaves.cpp:2:14: note: ‘Nota::Nota(int)’ declared here\n    2 |     explicit Nota(int) {}\n      |              ^~~~\n"
+    },
+    {
+      "id": "dueno-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dueno.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "dueno.cpp:4:28: error: conversion from ‘int*’ to non-scalar type ‘std::unique_ptr<int>’ requested\n    4 | std::unique_ptr<int> dos = new int{7};\n      |                            ^~~~~~~~~~\n"
+    }
+  ]
+}

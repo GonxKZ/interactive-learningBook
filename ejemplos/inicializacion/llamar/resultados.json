@@ -1,0 +1,70 @@
+{
+  "id": "inicializacion/llamar",
+  "huella": "4a96b363a2d68ea4e13a1ba3aea51ce4194933224cf690679e392478ffc375ee",
+  "huellas": {
+    "manifiesto": "24ad07e146c4d4744ae7d27c97d45260c290c6ca1b909c2733201853350a933e",
+    "archivos": [
+      {
+        "nombre": "pasar.cpp",
+        "huella": "55a22e195c37bb334d93cd5c558ccd34903605c6e122a3503853713d784c69eb"
+      },
+      {
+        "nombre": "explicita.cpp",
+        "huella": "2b246f6497e14a038d9302a7e5a6244583657c1c48c18e9a2cc98e7e04f52a72"
+      },
+      {
+        "nombre": "unica.cpp",
+        "huella": "a4219bfbf2a130866dd77a34c8d31e677002df7a6ec29245b80b3ca0db6dae6e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:24:18.039Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pasar",
+      "orden": "g++ -std=c++23 -Wall -Wextra pasar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace con un 7\n--\nnace con un 5\n--\nnace como copia de un 5\n",
+      "errores": ""
+    },
+    {
+      "id": "pasar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pasar.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace con un 7\n--\nnace con un 5\n--\nnace como copia de un 5\n",
+      "errores": ""
+    },
+    {
+      "id": "explicita",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c explicita.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "explicita.cpp:6:23: error: no viable conversion from returned value of type 'int' to function return type 'Nota'\n    6 | Nota crear() { return 5; }\n      |                       ^\nexplicita.cpp:1:8: note: candidate constructor (the implicit copy constructor) not viable: no known conversion from 'int' to 'const Nota &' for 1st argument\n    1 | struct Nota {\n      |        ^~~~\nexplicita.cpp:1:8: note: candidate constructor (the implicit move constructor) not viable: no known conversion from 'int' to 'Nota &&' for 1st argument\n    1 | struct Nota {\n      |        ^~~~\nexplicita.cpp:2:14: note: explicit constructor is not a candidate\n    2 |     explicit Nota(int) {}\n      |              ^\nexplicita.cpp:9:5: error: no matching function for call to 'leer'\n    9 |     leer(7);\n      |     ^~~~\nexplicita.cpp:5:6: note: candidate function not viable: no known conversion from 'int' to 'Nota' for 1st argument\n    5 | void leer(Nota) {}\n      |      ^    ~~~~\n2 errors generated.\n"
+    },
+    {
+      "id": "explicita-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c explicita.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "explicita.cpp: In function ‘Nota crear()’:\nexplicita.cpp:6:23: error: could not convert ‘5’ from ‘int’ to ‘Nota’\n    6 | Nota crear() { return 5; }\n      |                       ^\n      |                       |\n      |                       int\nexplicita.cpp: In function ‘int main()’:\nexplicita.cpp:9:10: error: could not convert ‘7’ from ‘int’ to ‘Nota’\n    9 |     leer(7);\n      |          ^\n      |          |\n      |          int\n"
+    },
+    {
+      "id": "unica",
+      "orden": "for e in 14 17; do g++ -std=c++$e -c unica.cpp 2>/dev/null && echo \"C++$e, sí\" || echo \"C++$e, no\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C++14, no\nC++17, sí\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "herencia-y-despacho/firmas",
+  "titulo": "Un const que falta",
+  "archivos": [
+    "callado.cpp",
+    "dicho.cpp",
+    "final.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "callado",
+      "titulo": "Sin override",
+      "orden": "g++ -std=c++23 callado.cpp -o callado && ./callado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Con los avisos encendidos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c callado.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "was hidden"
+      }
+    },
+    {
+      "id": "dicho",
+      "titulo": "Con override",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c dicho.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "marked ‘override’, but does not override"
+      }
+    },
+    {
+      "id": "final",
+      "titulo": "Cambiar lo que es final",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c final.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "overriding final function"
+      }
+    }
+  ],
+  "determinista": true
+}

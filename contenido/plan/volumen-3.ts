@@ -615,7 +615,7 @@ const inferenciaDeTipos = planificar({
     {
       id: 'dos-polimorfismos-de-strachey',
       compromiso:
-        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con una función que invierte listas como ejemplos.',
+        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con `Map`, que aplica una función a cada elemento de una lista, como ejemplos.',
     },
     {
       id: 'ml-dentro-de-lcf',
@@ -3091,6 +3091,9 @@ const enlazador = planificar({
     '06-2021-maskray-all-about-plt',
     '06-2021-maskray-copy-relocations-canonical-plt',
     '06-2021-maskray-symbol-processing',
+    'system-v-2025-amd64-psabi',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-binutils-manual',
   ],
   lecturas: [
     '06-2020-maskray-all-about-symbol-versioning',

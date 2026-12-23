@@ -1,0 +1,17 @@
+uno = 0, normal
+dos = 0, normal
+n = 0, atómica
+
+hilo 1:
+    uno = 10
+    r1 = n += 1, release
+    si r1 == 1:
+        valla, acquire
+        r3 = dos
+
+hilo 2:
+    dos = 20
+    r2 = n += 1, release
+    si r2 == 1:
+        valla, acquire
+        r4 = uno

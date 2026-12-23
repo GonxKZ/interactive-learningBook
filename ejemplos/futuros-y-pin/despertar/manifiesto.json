@@ -1,0 +1,22 @@
+{
+  "id": "futuros-y-pin/despertar",
+  "titulo": "Preguntar en bucle o dormir",
+  "archivos": [
+    "despertar.rs",
+    "temporizador.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuántas veces pregunta",
+      "orden": "rustc --edition 2024 despertar.rs && ./despertar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "durmiendo ha preguntado 2 veces"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

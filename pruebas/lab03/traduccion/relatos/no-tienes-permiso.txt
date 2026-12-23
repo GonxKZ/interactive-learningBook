@@ -7,7 +7,7 @@ La última línea dice que en esta página se puede escribir. La de la PD, una t
   · No se puede ni leer
 La lectura funciona y la escritura no. En x86-64 hacen falta los permisos de todas las tablas del camino, así que el sistema operativo puede proteger 2 MiB de golpe cambiando un solo bit de la PD. El procesador no decide qué hacer con el programa: avisa al sistema operativo, y es él quien lo termina o arregla la página. En RISC-V las líneas intermedias no tienen permisos y decide solo la última.
 
-== La PD no deja escribir ==
+== La PD no deja ==
 1. El núcleo 0 quiere leer `x` (0x555555558010) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x555555558010) en modo usuario. [nucleo-0/tarea]
 2. El núcleo 0 mira en la TLB pequeña (0 accesos a la RAM)
@@ -144,7 +144,7 @@ La lectura funciona y la escritura no. En x86-64 hacen falta los permisos de tod
     Excepciones: 1
     Avisos a otros núcleos: 0
 
-== Todas las tablas dejan ==
+== Todas dejan ==
 1. El núcleo 0 quiere leer `x` (0x555555558010) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `x` (0x555555558010) en modo usuario. [nucleo-0/tarea]
 2. El núcleo 0 mira en la TLB pequeña (0 accesos a la RAM)

@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/defecto",
+  "huella": "212343ed46066131274beb5782be986ef56cda07674b14781012c9d539be0ee2",
+  "huellas": {
+    "manifiesto": "a18fbeb2a8bd65c398efa61097bab098a3e3e3096a1f552cfcef2574a0d49e8a",
+    "archivos": [
+      {
+        "nombre": "defecto.cpp",
+        "huella": "35cffa7742de08f62295b8129f5c8f6d655f34f4d728183516c79f494d8c20ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:28.536Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra defecto.cpp -o defecto && ./defecto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Numero con 3\nNumero con 1\n",
+      "errores": ""
+    }
+  ]
+}

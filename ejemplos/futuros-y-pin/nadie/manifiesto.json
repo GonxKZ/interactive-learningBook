@@ -1,0 +1,30 @@
+{
+  "id": "futuros-y-pin/nadie",
+  "titulo": "Una función que nadie ejecuta",
+  "archivos": [
+    "nadie.rs"
+  ],
+  "pasos": [
+    {
+      "id": "avisa",
+      "titulo": "El compilador",
+      "orden": "rustc --edition 2024 nadie.rs",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unused implementer of `Future`"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que imprime",
+      "orden": "rustc --edition 2024 -A unused_must_use nadie.rs && ./nadie",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "main ha acabado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

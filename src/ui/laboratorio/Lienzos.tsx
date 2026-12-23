@@ -60,9 +60,10 @@ function sinPasarseDelAlto(dibujo: HTMLElement | undefined): void {
   for (let vez = 0; vez < VECES; vez += 1) {
     const { blockSize, minBlockSize } = getComputedStyle(dibujo);
     const sobra = Number.parseFloat(blockSize) - Number.parseFloat(minBlockSize);
-    if (!(sobra > 0.02)) return;
+    if (!(sobra > 0)) return;
     const dado = dibujo.style.getPropertyValue('--alto-de-dibujo') || getComputedStyle(suyo).blockSize;
-    dibujo.style.setProperty('--alto-de-dibujo', `${Number.parseFloat(dado) - sobra}px`);
+    // Un poco más de lo que sobra, porque el navegador mide de 1/64 en 1/64 de píxel.
+    dibujo.style.setProperty('--alto-de-dibujo', `${Number.parseFloat(dado) - sobra - 0.02}px`);
   }
 }
 

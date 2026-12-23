@@ -1,0 +1,571 @@
+Este número es un puntero, tal como lo escribe `%p`:
+
+```txt
+0x5555555592a0
+```
+
+Mirándolo no hay manera de saber si se puede leer lo que hay ahí. Puede que el bloque se liberara hace un rato y ahora sea de otro. Puede que acabara ocho bytes antes, o que el número lo haya escrito un texto demasiado largo al salirse de su sitio. El procesador consulta la <T id="tabla-de-paginas">tabla de páginas</T>, que solo sabe si esos 4096 bytes se pueden leer, y en 4096 bytes caben cosas de medio programa.
+
+Para decidir bien harían falta tres datos que el número no lleva.
+
+1. Dónde empieza y dónde acaba el bloque.
+2. Si el bloque sigue siendo el mismo que cuando se hizo el puntero.
+3. De dónde ha salido el puntero.
+
+En <C id="dificultar-el-ataque" /> casi todas las defensas se ponían en medio cuando el programa ya estaba escribiendo donde no debía. Las de este capítulo miran antes de cada acceso, y para eso alguien tiene que haber guardado alguno de esos tres datos. Lo puede guardar el contenedor, una tabla, la propia memoria o el puntero, si se le deja crecer. Cada sitio tiene un precio y deja algún error fuera.
+
+## El vector sabe cuánto mide
+
+<Desarrolla tema="bibliotecas-con-limites" />
+
+Un `std::vector` tiene apuntado dónde empiezan sus elementos y dónde acaban. Este programa le pide la nota que le digan, y tiene tres.
+
+<Codigo ejemplo="defensas-de-memoria/con-limites" archivo="nota.cpp" />
+
+Se le pide la 4. `strtoul` convierte en número el texto de la línea de órdenes.
+
+<Salida ejemplo="defensas-de-memoria/con-limites" paso="sin" />
+
+Se ha inventado un cero. `notas[cual]` tenía a mano lo necesario para darse cuenta y no lo ha mirado, porque <Epi c="norma">quien usa los corchetes se compromete a que el índice sea menor que `size()`, y si no lo es, el comportamiento no está definido</Epi>.
+
+La biblioteca de GCC trae escrita esa comprobación y la deja apagada. Se enciende al compilar con `-D_GLIBCXX_ASSERTIONS`.
+
+<Salida ejemplo="defensas-de-memoria/con-limites" paso="con" />
+
+El programa se para antes de leer. La línea que da el mensaje es de la biblioteca, y la tuya hay que pedírsela al depurador.
+
+<Epi c="observacion">En nuestro GCC 15 la opción viene puesta cuando se compila con `-O0` y desaparece con `-O2`.</Epi> La versión que pruebas en tu mesa comprueba, y la que entregas no. El borrador de C++26 le ha dado un nombre a esto. Una biblioteca *reforzada* es la que comprueba esa condición y para el programa si no se cumple, y cada compilador dice si la suya lo es <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.1 y §23.2.4, párr. 122" />.
+
+<Predice
+  id="limites-que-sobran"
+  pregunta="`una` devuelve la nota que le pidan. `todas` las suma con un bucle que va desde 0 mientras `i < notas.size()`. Las dos usan corchetes y se compilan con la comprobación encendida y `-O2`. ¿En cuál de las dos queda código para comprobar?"
+>
+  <Opcion>En las dos</Opcion>
+  <Opcion correcta>Solo en `una`</Opcion>
+  <Opcion>En ninguna</Opcion>
+  <Respuesta>
+
+En `todas`, la condición del bucle ya es la comprobación. El optimizador se da cuenta y borra la otra.
+
+  </Respuesta>
+</Predice>
+
+Compara las dos capas de ensamblador. La suma sale igual en ambas. `una` pasa de leer dos veces la memoria a leerla tres, y añade una resta, un desplazamiento, una comparación y un salto que casi nunca se toma.
+
+<RayosX id="rx-limites-que-sobran" />
+
+Cuánto se nota depende de cuántos accesos de los de `una` haya en tu programa y de dónde estén, así que hay que medirlo en él.
+
+### Cuando el vector se muda
+
+Al añadir un elemento que no cabe, el vector pide un bloque mayor, copia allí los que tenía y libera el viejo.
+
+<Codigo ejemplo="defensas-de-memoria/con-limites" archivo="mudanza.cpp" />
+
+<Predice
+  id="mudanza"
+  pregunta="`primera` es una referencia a la primera nota, que vale 7. También se compila con la comprobación encendida. ¿Qué hace el programa?"
+  ejemplo="defensas-de-memoria/con-limites"
+  paso="mudanza"
+>
+  <Opcion>Se para en `primera = 10`</Opcion>
+  <Opcion>Escribe que la primera nota es 10</Opcion>
+  <Opcion correcta>Escribe que la primera nota es 7</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="defensas-de-memoria/con-limites" paso="mudanza" />
+
+El 10 ha ido al bloque viejo, que ya estaba liberado.
+
+  </Respuesta>
+</Predice>
+
+En esa línea no hay corchetes. Una referencia funciona por debajo como una dirección, y al escribir a través de ella no interviene el vector, que es quien sabe algo del bloque. Lo mismo pasa con un iterador o con lo que devuelve `data()`.
+
+Comprobar límites arregla los accesos que pasan por el contenedor y se salen. El que llega tarde necesita otra cosa.
+
+## Preguntar a quien guarda los objetos
+
+<Desarrolla tema="handles-con-generacion" />
+
+En <C id="formas-de-llegar-a-un-objeto" /> los objetos vivían en una tabla, y a quien los usaba se le daba un <T id="handle">handle</T> en vez de una dirección. Un <Define id="handle-con-generacion">handle con generación</Define> lleva el lugar del objeto en la tabla y además la cuenta de cuántas veces se había vaciado ese lugar cuando se lo dieron.
+
+Aquí los dos números van en un entero de 32 bits, que es como se suelen llevar.
+
+<Codigo ejemplo="defensas-de-memoria/vuelta-entera" archivo="tabla.c" region="funciones" />
+
+`generacion << 16 | i` corre la generación 16 bits a la izquierda y pone el lugar en los que quedan libres. `busca` los vuelve a separar, con `& 0xffff` para los de abajo y `>> 16` para los de arriba.
+
+Fíjate en `borra`. Suma uno a la generación del lugar, y con eso dejan de valer todos los handles que lo tuvieran, estén donde estén. No hay que ir a buscarlos.
+
+El precio está en `busca`, que hay que llamar cada vez.
+
+<RayosX id="rx-handle-caducado" />
+
+Son dos comparaciones y una lectura más que con un puntero, y las cuentas para separar los dos números. La generación está al lado del nombre, en los mismos 16 bytes, así que casi siempre llegan juntos a la <T id="cache">caché</T>.
+
+Lo que devuelve `busca` es un puntero de los de siempre. Quien se lo guarde para no volver a llamarla se queda otra vez sin protección.
+
+### El contador también se acaba
+
+Borramos a ana, metemos a bruno en su lugar y dejamos la tabla trabajando un buen rato.
+
+<Codigo ejemplo="defensas-de-memoria/vuelta-entera" archivo="tabla.c" region="principal" />
+
+<Predice
+  id="vuelta-entera"
+  pregunta="Desde que se borró a ana ha habido 65 535 altas y bajas en ese lugar, y ahora lo ocupa carla. ¿Qué contesta la última línea al handle de ana?"
+  ejemplo="defensas-de-memoria/vuelta-entera"
+  paso="sin-jubilar"
+>
+  <Opcion>Que no está</Opcion>
+  <Opcion>«de paso»</Opcion>
+  <Opcion correcta>«carla»</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="defensas-de-memoria/vuelta-entera" paso="sin-jubilar" />
+
+En 16 bits caben 65 536 generaciones. El lugar se ha vaciado 65 536 veces y el contador ha vuelto a cero, que es lo que llevaba el handle de ana.
+
+  </Respuesta>
+</Predice>
+
+Un juego que cree y borre cien objetos por segundo en el mismo lugar da la vuelta en unos once minutos. El artículo de 2018 que vimos entonces propone que un lugar deje de usarse cuando se le acaban los números <F id="04-guia_curso-2018-floooh-handles" en="nota del 28 de noviembre de 2018" />. En el programa lo hace la línea que está entre `#ifdef` y `#endif`:
+
+<Salida ejemplo="defensas-de-memoria/vuelta-entera" paso="jubilando" />
+
+Cuesta los 16 bytes del lugar, una vez cada 65 535 usos. En el laboratorio, el contador tiene un solo bit para que se vea pronto.
+
+<Laboratorio id="lab04" escena="errores/cuando-se-acaban-los-numeros" />
+
+Una tabla así no se puede poner desde fuera. Hay que escribirla y hacer que todo el programa pase por ella. Para los que ya están escritos, con sus punteros por todas partes, se busca algo que funcione sin cambiar el código.
+
+## Un número por cada dieciséis bytes
+
+<Desarrolla tema="etiquetas-de-memoria" />
+
+En <C id="detectores-de-memoria" /> viste HWASan. Cada bloque lleva un número al azar, el puntero lleva el mismo en sus bits de arriba, y antes de cada acceso unas instrucciones añadidas los comparan <F id="04-especificacion-2025-clang-hwasan" en="«Algorithm»" />. Esas instrucciones hacen que el programa tarde más o menos el doble <F id="04-paper-2018-serebryany-mte-2018" en="pág. 7" />.
+
+Con el <Define id="etiquetado-de-memoria">etiquetado de memoria</Define> la comparación la hace el procesador. Los de Arm que lo traen lo llaman MTE, *Memory Tagging Extension*. Cada grupo de 16 bytes, que llamaremos *grano*, tiene una etiqueta de cuatro bits, y el puntero lleva otra. La memoria pone la cerradura y el puntero trae la llave <F id="04-especificacion-2019-arm-mte-wp" en="págs. 2 y 3" />.
+
+1. `malloc` saca una etiqueta, se la pone a todos los granos del bloque y la mete en cuatro de los ocho bits de arriba del puntero que devuelve.
+2. En cada lectura y en cada escritura, el procesador compara la del puntero con la de la memoria.
+3. `free` le cambia la etiqueta a la memoria. Los punteros que queden por ahí siguen con la vieja.
+
+Las etiquetas no ocupan sitio en los bloques. Son cuatro bits por cada 128, así que en total hace falta un 3 % más de memoria para guardarlas.
+
+Nuestro portátil es un x86-64 y no tiene nada de esto. Lo que sí podemos hacer es compilar para un Arm que lo tenga y mirar qué sale. `etiqueta` hace lo que haría `malloc` con un bloque de 16 bytes, y `lee` es una función cualquiera que usa el puntero.
+
+<RayosX id="rx-etiquetar-y-leer" />
+
+`lee` no tiene nada nuevo. Por eso a un programa que ya está compilado se le puede poner MTE sin tocarlo, con tal de que `malloc` y `free` etiqueten. Para las variables de la pila hay que volver a compilar <F id="04-especificacion-2019-arm-mte-wp" en="págs. 2 y 7" />.
+
+El instrumento es un modelo pequeño, con 128 bytes en ocho granos. Se piden 24 bytes, y detrás hay otro bloque.
+
+<Instrumento id="ins-etiquetas-de-memoria" escena="pasarse-por-poco" />
+
+Los bytes 24 y 31 no son del bloque y nadie se ha quejado. La etiqueta es del grano entero, y al bloque le sobraban ocho bytes en el último. ASan sí habría visto esos dos.
+
+Tampoco distingue lo que hay dentro de un bloque. El apodo de 25 letras de <C id="errores-de-memoria" />, que convertía a un jugador en administrador, iba de un miembro a otro de la misma `struct`, y toda ella lleva la misma etiqueta.
+
+## Quince de cada dieciséis
+
+<Desarrolla tema="mte-por-probabilidad" />
+
+Con cuatro bits hay 16 etiquetas. Si se reparten al azar, un puntero equivocado lleva la buena por casualidad una vez de cada 16, y el error pasa sin que nadie lo note. Las otras 15 lo cazan, casi un 94 % <F id="04-paper-2018-serebryany-mte-2018" en="pág. 4" />.
+
+Aquí hay un puntero viejo y un sitio que se reutiliza doce veces.
+
+<Instrumento id="ins-etiquetas-de-memoria" escena="el-puntero-viejo" />
+
+Se pueden repartir mejor. Si `malloc` se asegura de que dos bloques vecinos no tengan la misma, un desbordamiento que vaya de seguido se detecta en cuanto llega al grano del vecino <F id="04-paper-2018-serebryany-mte-2018" en="pág. 5" />. Con los punteros viejos se puede intentar algo parecido. `free` no pone nunca la etiqueta que el bloque tenía, y el `malloc` que vuelve a dar ese sitio se queda con la que encuentra, porque si sacara otra podría salirle la del puntero viejo. Así la etiqueta cambia una vez cada vez que el sitio se reutiliza. Este programa compara las dos reglas con un millón de bloques.
+
+<Codigo ejemplo="defensas-de-memoria/cuantas-veces" archivo="veces.c" />
+
+<Predice
+  id="cuantas-reutilizaciones"
+  pregunta="Se mira cuántas veces hay que reutilizar un bloque hasta que su etiqueta vuelve a ser la del puntero viejo. ¿Cuál de las dos reglas aguanta más, de media?"
+  ejemplo="defensas-de-memoria/cuantas-veces"
+  paso="ejecutar"
+>
+  <Opcion>La que saca una cualquiera</Opcion>
+  <Opcion>La que evita la que había</Opcion>
+  <Opcion correcta>Las dos lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="defensas-de-memoria/cuantas-veces" paso="ejecutar" />
+
+Con la segunda regla, la primera reutilización no puede fallar. A cambio, desde la siguiente se saca entre 15 etiquetas en vez de entre 16, y la mala sale un poco más a menudo. $1 + 15$ son otra vez 16.
+
+  </Respuesta>
+</Predice>
+
+La segunda es mejor si el puntero viejo se usa enseguida. Si se usa mucho después, da lo mismo.
+
+Que un aviso falte una vez de cada 16 importa poco cuando se buscan errores. El mismo fallo ocurre en muchos teléfonos, y en alguno saltará. Contra alguien que ataca hay que hacer otra cuenta. Si puede probar todas las veces que quiera, tarde o temprano le sale, aunque cada intento fallido mate el proceso y deje constancia. Y si por otro error consigue leer un puntero, lee también su etiqueta.
+
+### Cuándo se entera el programa
+
+Al procesador se le puede pedir que avise de tres maneras. Android las usa así <F id="04-guia_curso-2024-arm-mte-guide" en="«MTE operating modes»" />.
+
+<Comparativa id="tab-modos-de-mte" titulo="Los tres modos de MTE en Android">
+
+| Modo | Qué pasa cuando las etiquetas no coinciden | Para qué se recomienda |
+|---|---|---|
+| Síncrono | El acceso no se hace y el proceso muere en esa instrucción, con la dirección que falló | Para probar, y para procesos muy expuestos |
+| Asíncrono | El acceso se hace. El proceso muere la próxima vez que se entra en el núcleo, sin decir dónde fue | Para el uso diario de programas ya probados |
+| Asimétrico | Las lecturas se comprueban como en el primero y las escrituras, como en el segundo | En vez del asíncrono, si el procesador lo tiene |
+
+</Comparativa>
+
+En el segundo modo, un puntero viejo puede escribir encima de otro objeto y el programa sigue un rato con el objeto estropeado. Lo que ya no puede es mandarlo por la red ni guardarlo con `write`, porque para eso hay que entrar en el núcleo.
+
+Se acepta por lo que cuesta. Las medidas que hay en el artículo de 2018 son de unos procesadores SPARC que ya etiquetaban la memoria. Con ellos, el compilador Clang tardaba un 4 % más si el aviso podía llegar tarde y un 26 % más si las escrituras tenían que parar en su sitio <F id="04-paper-2018-serebryany-mte-2018" en="pág. 8" />.
+
+## Dos punteros iguales que no son iguales
+
+<Desarrolla tema="punteros-etiquetados" />
+
+Con la etiqueta metida en el puntero, el número deja de ser la dirección. Para casi todo da igual, pero no para todo. Aquí se hacen dos <T id="puntero-etiquetado">punteros etiquetados</T> a la misma caja, uno con un 3 y otro con un 9, como los que quedarían si la caja se hubiera liberado y se hubiera vuelto a pedir.
+
+<Codigo ejemplo="defensas-de-memoria/dos-etiquetas" archivo="dos.c" />
+
+<Predice
+  id="dos-etiquetas"
+  pregunta="El programa se ejecuta en nuestro portátil, que es x86-64. ¿Hasta dónde llega?"
+  ejemplo="defensas-de-memoria/dos-etiquetas"
+  paso="ejecutar"
+>
+  <Opcion>Muere al comparar los dos punteros</Opcion>
+  <Opcion correcta>Muere en la última línea</Opcion>
+  <Opcion>Llega al final y escribe 42 dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="defensas-de-memoria/dos-etiquetas" paso="ejecutar" />
+
+Mientras son números se puede hacer con ellos lo que se quiera. El procesador solo protesta cuando se usan para leer.
+
+  </Respuesta>
+</Predice>
+
+La última línea falla porque x86-64 exige que los bits de arriba sean copia del 47, como viste en <C id="traducir-direcciones" />. AArch64 tiene una opción para no mirar los ocho de más arriba, *Top Byte Ignore*, y MTE se apoya en ella <F id="04-especificacion-2019-arm-mte-wp" en="pág. 3" />. Con esa opción, la última línea leería el 42.
+
+Las dos primeras seguirían saliendo igual. Los dos números llevan al mismo entero, y al compararlos el programa dice que son distintos.
+
+En un programa correcto casi no se nota, porque todos los punteros a un bloque llevan la misma etiqueta y al restarlos se anula. Falla donde el programa cuenta con que el número es la dirección y nada más. Un asignador que redondea un puntero hacia abajo para encontrar la cabecera de su página llega a ella con la etiqueta del bloque, que no es la de la cabecera. Quien pregunta si `p` está entre dos direcciones sin etiqueta recibe que no, salvo que a `p` le haya tocado la 0. Y uno que ya guardaba algo suyo en los bits de arriba tendrá que buscarse otro sitio. Para esos casos Arm añadió instrucciones que tratan la etiqueta aparte, como `subp`, que resta dos punteros sin mirarla <F id="04-especificacion-2019-arm-mte-wp" en="pág. 4" />.
+
+En <C id="procedencia-de-punteros" /> un puntero ya era algo más que el número que se ve al imprimirlo, aunque eso solo lo sabía el compilador. Con MTE una parte se ve en los bits.
+
+## Un puntero que lleva sus límites
+
+<Desarrolla tema="capacidades" />
+
+Falta el tercer dato, de dónde ha salido el puntero. En este programa, una ficha tiene un apodo de ocho letras y, al lado, un puntero al saldo de su dueño.
+
+<Codigo ejemplo="defensas-de-memoria/puntero-pisado" archivo="pisado.c" />
+
+<Predice
+  id="puntero-pisado"
+  pregunta="Se le pasa `Penelope@`, de nueve caracteres. El saldo de la ficha es 10. ¿Qué escribe la segunda vez?"
+  ejemplo="defensas-de-memoria/puntero-pisado"
+  paso="ejecutar"
+>
+  <Opcion>Nada, porque muere al leer</Opcion>
+  <Opcion>10</Opcion>
+  <Opcion correcta>5000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="defensas-de-memoria/puntero-pisado" paso="ejecutar" />
+
+La novena letra ha caído en el primer byte del puntero, que es el que menos pesa.
+
+  </Respuesta>
+</Predice>
+
+`@` se guarda como un 64. El puntero acababa en `00`, ahora acaba en `40` y lleva 64 bytes más allá, donde está el saldo de otro. La copia no se ha salido de la ficha, así que ni el canario ni las etiquetas tienen nada que decir. Un puntero son ocho bytes como los demás, y todo el que pueda escribir en ellos puede fabricar uno.
+
+Un grupo de la Universidad de Cambridge y SRI presentó en <Hito id="ms-2014-cheri-mte-hardware-safety">2014</Hito> un procesador en el que eso no se puede <F id="04-paper-2014-woodruff-cheri-2014" en="pág. 1" />. Se llama CHERI, y en él los punteros se cambian por <Define id="capacidad-de-cheri">capacidades</Define>. Una capacidad mide 128 bits. La mitad es la dirección, y en la otra mitad van los límites entre los que vale y lo que permite hacer <F id="04-paper-2019-watson-cheri-intro-2019" en="pág. 8, figura 2.1" />.
+
+Además hay un bit que no está en los 128, la *etiqueta de validez*, que dice si esos 16 bytes son una capacidad o son datos. El programa no tiene ninguna dirección desde la que escribirla. Se llama etiqueta como las de MTE y conviene no mezclarlas. Aquella es un número que se compara con otro y puede coincidir por casualidad. Esta es un sí o un no.
+
+<Lamina id="lam-una-capacidad-cheri" />
+
+Hay CHERI en simuladores, en chips programables y en Morello, un procesador de prueba que hizo Arm. Aquí no tenemos ninguno. Para seguir las reglas hemos escrito un modelo en C, con 128 bytes de memoria y una marca por cada 16. <Epi c="ilustracion">Un procesador de verdad hace todo esto en cada instrucción, comprime los límites y para el programa con una excepción donde el modelo escribe «no».</Epi>
+
+<Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="maquina" />
+
+<Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="permite" />
+
+`permite` contesta de una vez a dos de los tres datos del principio. Los límites van en `base` y `limite`, y `vale` dice si esos bytes salieron de otra capacidad.
+
+## Se puede estrechar y no ensanchar
+
+<Desarrolla tema="solo-se-puede-estrechar" />
+
+Alguien tiene que fabricar la primera. Al encender el ordenador, el procesador entrega una que lo permite todo, y las demás salen de ella. El sistema se queda la suya y le da al programa otra más pequeña, `malloc` parte la que le han dado en trozos, y en cada paso los límites y los permisos se quedan como estaban o se reducen. Las instrucciones que cambian una capacidad no saben hacer lo contrario <F id="04-paper-2019-watson-cheri-intro-2019" en="pág. 9, §2.3" />. A esa regla la llaman *monotonía*.
+
+El modelo la sigue en `estrecha`, y en las que escriben se ve lo que pasa con la marca.
+
+<Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="operaciones" />
+
+Vuelve la ficha de antes. Los 16 primeros bytes son para el apodo, y en los 16 siguientes hay una capacidad que lleva al saldo y solo deja leerlo.
+
+<Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="principal" />
+
+<Predice
+  id="letra-diecisiete"
+  pregunta="Se escribe un apodo de 17 letras. La última cae encima de la capacidad del saldo. ¿Qué ocurre con ella?"
+>
+  <Opcion>No se escribe, porque se sale de los límites</Opcion>
+  <Opcion>Se escribe, y el saldo pasa a ser el de otro</Opcion>
+  <Opcion correcta>Se escribe, y ya no se puede leer ningún saldo</Opcion>
+  <Respuesta>
+
+La capacidad con la que se escribe es la de la ficha entera, así que la letra está dentro de sus límites. Pero ha cambiado un byte de otra capacidad, y su marca se apaga.
+
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="defensas-de-memoria/capacidad" paso="espacio" />
+
+Las tres negativas tienen motivos distintos. Escribir en el saldo no se puede porque la capacidad era de solo leer. La ensanchada se ha quedado sin marca al pedir más de lo que tenía. Y la que pisó el texto ha dejado de ser una capacidad. En el programa de antes, un byte cambiado llevaba a otro saldo. Aquí no lleva a ninguna parte.
+
+El desbordamiento ha ocurrido, eso sí. Si detrás del apodo hubiera un entero como `administrador`, habría cambiado y nadie se habría enterado. El compilador de CHERI puede dar al apodo una capacidad con sus propios límites, y hay que pedírselo, porque algunos programas correctos dejan de funcionar <F id="04-paper-2020-watson-cheri-c-2020" en="págs. 15 y 16, §4.3.3" />.
+
+### Lo que hay que cambiar en el código
+
+Los punteros ocupan el doble. Donde un programa suponga que miden ocho bytes, falla. Donde guarde uno en un `long`, pierde los límites y la marca, y al volver a hacer un puntero con ese número no se puede usar. `uintptr_t` sí los conserva, porque en CHERI es también una capacidad <F id="04-paper-2020-watson-cheri-c-2020" en="págs. 11 a 13" />. Es una razón más para usar ese tipo.
+
+Y `memcpy` tiene que copiar capacidades enteras. Quien copie una `struct` byte a byte, como hacía `pisado.c`, se lleva la dirección y deja la marca.
+
+Con todo, al pasar a CHERI los casi 800 programas en C de FreeBSD, la mayoría no necesitó ningún cambio. Crear una base de datos con PostgreSQL tardaba un 6,8 % más, y con ASan más del triple <F id="04-paper-2019-cheriabi-asplos-2019" en="pág. 9" />.
+
+## Lo que sigue apuntando a lo que se liberó
+
+<Desarrolla tema="cheri-y-el-tiempo" />
+
+Una capacidad no se entera de que han liberado su bloque. Los límites son los mismos y los permisos también.
+
+<Laboratorio id="lab04" escena="errores/los-limites-no-saben-de-tiempo" />
+
+Para arreglarlo sirve una consecuencia de las marcas en la que quizá has caído. En un programa corriente no se puede hacer una lista de todos los punteros, porque un puntero en memoria no se distingue de un entero que valga lo mismo. Aquí basta con recorrer la memoria y mirar dónde hay marca.
+
+Cornucopia, un añadido al sistema CheriBSD, lo hace en tres tiempos <F id="04-paper-2020-filardo-cornucopia-2020" en="págs. 2 a 4" />.
+
+1. `free` no entrega el bloque a nadie. Lo deja en cuarentena.
+2. Cuando hay bastante en cuarentena, se recorren la memoria y los registros y se apaga la marca de toda capacidad que lleve a uno de esos bloques. A eso se le llama *revocar*.
+3. Ya no queda ninguna, y los bloques se pueden volver a dar.
+
+En el modelo son dos bucles, uno para los registros y otro para la memoria.
+
+<Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="revocar" />
+
+<Codigo ejemplo="defensas-de-memoria/capacidad" archivo="capacidad.c" region="tiempo" />
+
+<Predice
+  id="en-cuarentena"
+  pregunta="El bloque tenía un 7. Se libera, y antes del recorrido se lee con una de las dos copias que quedaban en la memoria. ¿Qué pasa?"
+>
+  <Opcion>No deja leer, porque el bloque está liberado</Opcion>
+  <Opcion correcta>Se lee el 7</Opcion>
+  <Opcion>Se lee lo que haya puesto otro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="defensas-de-memoria/capacidad" paso="tiempo" />
+
+Es un uso tras liberar y no se ha detectado. Tampoco hace daño, porque el sitio no es de nadie todavía. Después se anulan las tres, las dos copias y la que seguía en un registro.
+
+  </Respuesta>
+</Predice>
+
+Cornucopia no busca errores. Se asegura de que un bloque no tenga a la vez un dueño nuevo y un puntero viejo, y con eso le basta para que no se confundan. No hay azar de por medio. El puntero viejo falla siempre a partir del momento en que el sitio puede ser de otro.
+
+Queda fuera una dirección guardada como entero. No es una capacidad, el recorrido no la toca, y un programa que use direcciones como clave puede encontrar en su tabla lo que apuntó del bloque anterior.
+
+En el prototipo, un procesador CHERI montado en un chip programable, los programas de prueba tardaban de media un 5,8 % más si el recorrido lo hacía el mismo núcleo, y un 1,9 % más si lo hacía otro. En el peor de ellos era un 26,2 % y un 8,9 % <F id="04-paper-2020-filardo-cornucopia-2020" en="pág. 9" />. La cuarentena ocupa memoria. La dejaron llegar a un cuarto del montón, que es un tercio más de lo que el programa tiene en uso <F id="04-paper-2020-filardo-cornucopia-2020" en="págs. 8 y 10" />.
+
+## Que el compilador no acepte el error
+
+<Desarrolla tema="lenguajes-con-seguridad-de-memoria" />
+
+Todo lo anterior deja que el programa se equivoque y mira cada acceso mientras funciona. Se puede atacar antes. Hay lenguajes en los que un puntero que se quede viejo o un índice sin comprobar no se pueden escribir, o solo dentro de unas partes señaladas. Unos se apoyan en un <T id="recoleccion-de-basura" adelanto="una parte del programa busca sola los objetos que ya no usa nadie y los libera">recolector de basura</T>, como Java o Go, y Rust hace que el compilador siga la vida de cada objeto. De cómo lo consiguen se ocupa el volumen 5.
+
+En <Hito id="ms-2024-oncd-memory-safety-mandate">febrero de 2024</Hito> la oficina de ciberseguridad de la Casa Blanca publicó un informe que recomienda empezar con uno de esos lenguajes todo lo que sea nuevo. Para lo que ya existe, donde reescribirlo entero es mucho más difícil, propone ir por las funciones de más riesgo. El hardware lo pone como complemento, para sitios como los satélites, donde Rust no se había probado todavía. De MTE dice que no se debe tomar por una solución completa, y a CHERI lo cita como otra vía <F id="04-paper-2024-whitehouse-oncd-2024" en="págs. 7 a 9" />.
+
+El caso de Chromium enseña por qué se prueban varias cosas a la vez. Es un navegador escrito sobre todo en C++. Alrededor del 70 % de sus fallos de seguridad graves eran de memoria, y la mitad de esos, usos tras liberar. Mete las páginas en procesos separados desde hace años, y han llegado al punto en que añadir más procesos sale demasiado caro. Entre lo que prueban están bibliotecas de C++ que comprueban, un recolector de basura para parte de sus objetos, MTE, prohibir los punteros corrientes en su propio código y escribir lo nuevo en Rust o en otro lenguaje de este tipo <F id="04-guia_curso-2024-chromium-memsafety" en="«What we’re trying»" />.
+
+No lo hacen por indecisión. Cada una llega a un código distinto. La biblioteca, al que ya usa vectores. MTE, al que no se va a tocar. Rust, al que aún no existe.
+
+<Comparativa id="tab-donde-se-guarda" titulo="Dónde guarda cada una lo que el puntero no dice">
+
+| | Dónde está el dato | Qué error corta | Qué deja pasar | Qué pide |
+|---|---|---|---|---|
+| Biblioteca que comprueba | En el contenedor | Índices que se salen | Punteros y referencias viejos, y lo que no use el contenedor | Volver a compilar |
+| Handle con generación | En la tabla | Usar un objeto borrado | El puntero que se guarde de una búsqueda | Escribir el programa así |
+| MTE | En la memoria y en cuatro bits del puntero | Salirse y llegar tarde, 15 veces de cada 16 | Lo que quede en el mismo grano y las coincidencias | Un procesador que lo tenga |
+| CHERI | En el puntero | Salirse, y falsificar punteros | Lo que pase dentro de una `struct`, si no se pide | Otro procesador, volver a compilar y algún arreglo |
+| CHERI con revocación | En el puntero, y se busca | También llegar tarde, cuando el sitio ya es de otro | Direcciones guardadas como enteros | Lo mismo, y memoria para la cuarentena |
+| Lenguaje seguro | En los tipos y en comprobaciones | Los dos, casi siempre antes de ejecutar | Lo que se escriba en las partes señaladas | Escribirlo otra vez |
+
+</Comparativa>
+
+Ninguna de ellas sabe nada de una contraseña que se compara mal o de un permiso que nadie mira. El propio informe avisa de que un lenguaje seguro no quita todos los riesgos <F id="04-paper-2024-whitehouse-oncd-2024" en="pág. 8" />.
+
+## Ejercicios
+
+<Ejercicio id="quien-lo-ve" titulo="Quién lo ve" tipo="lapiz">
+
+Para cada error, di si lo detectan una biblioteca de C++ que comprueba, MTE con etiquetas distintas entre vecinos y CHERI sin revocación. Contesta «sí», «no» o «con qué probabilidad».
+
+1. `std::vector<char> v(20)` y después `v[25] = 'x'`.
+2. `char *p = malloc(20)` y después `p[25] = 'x'`.
+3. `char *p = malloc(20)` y después `p[4000] = 'x'`.
+4. `free(p)`, alguien pide otro bloque y le dan el mismo sitio, y después `p[0] = 'x'`.
+5. En `struct { char apodo[8]; int nivel; } *f`, `f->apodo[8] = 'x'`.
+
+<Pista>
+
+En el segundo, ¿en qué grano cae el byte 25? ¿Cuántos granos ocupan 20 bytes?
+
+</Pista>
+
+<Solucion>
+
+| | Biblioteca | MTE | CHERI |
+|---|---|---|---|
+| 1 | Sí | No | Sí |
+| 2 | No | No | Sí |
+| 3 | No | 15 de cada 16 | Sí |
+| 4 | No | 15 de cada 16 | No |
+| 5 | No | No | No |
+
+Veinte bytes ocupan dos granos, del 0 al 31, y el 25 cae en lo que sobra del segundo. MTE no ve ni el primero ni el segundo. El byte 4000 está lejos, y la regla de los vecinos no ayuda. En el cuarto, si además `free` evita la etiqueta anterior y `malloc` se queda con la que encuentra, la primera reutilización se detecta siempre.
+
+En el quinto no se sale nadie del bloque. CHERI lo vería si se compila pidiendo límites para cada miembro.
+
+El fallo más frecuente es dar por bueno MTE en el segundo, pensando que un byte fuera de sitio es siempre de otro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-una-coincidencia" titulo="Un error que nadie nota" tipo="instrumento">
+
+<Instrumento id="ins-etiquetas-de-memoria" escena="libre" />
+
+Al empezar se piden bloques de 24, 40 y 16 bytes.
+
+1. Usa `B` en un byte que no sea suyo sin que nadie avise. ¿Cuántos bytes así tiene?
+2. ¿Puedes hacer lo mismo con `C`, sin liberar nada?
+3. Libera `A` y úsalo. Avisa. ¿Puede no avisar?
+4. Reutiliza el sitio de `A` hasta que su puntero vuelva a pasar. ¿Cuántas veces ha hecho falta? ¿Cuántas esperabas?
+
+<Pista>
+
+La regla de esta escena evita la etiqueta que había y las de los dos lados.
+
+</Pista>
+
+<Solucion>
+
+1. 40 bytes ocupan tres granos, 48 bytes. Hay ocho, del 40 al 47.
+2. Dentro de su grano no, porque 16 bytes lo llenan. Por fuera, el byte siguiente y el anterior avisan, porque los vecinos tienen etiquetas distintas. Más lejos se puede, si algún grano ha sacado por casualidad la misma.
+3. No, la primera vez avisa siempre. La regla no deja que salga la etiqueta que había, que es la del puntero.
+4. De media son 14 y no 16. En cada reutilización hay dos etiquetas prohibidas, la que tiene ahora el sitio y la de `B`, y quedan 14 para elegir. La del puntero viejo es una de ellas. Es una media, y no tiene nada de raro que a ti te haya salido a la tercera o a la cuarenta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="por-turno" titulo="Que tarde más en dar la vuelta" tipo="codigo">
+
+En `tabla.c`, `crea` busca siempre desde el lugar 0. Si la tabla está casi vacía, un mismo lugar se lleva todas las altas y su generación se gasta enseguida, mientras los otros tres siguen a cero.
+
+Cambia `crea` para que reparta los lugares por turno. Después calcula cuántas altas aguanta el handle de ana en una tabla de cuatro lugares si cada objeto se borra antes de crear el siguiente, y compruébalo con un bucle.
+
+<Pista>
+
+Hace falta recordar entre una llamada y otra por dónde se iba. Una variable `static` dentro de la función sirve.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="defensas-de-memoria/por-turno" archivo="turno.c" region="crea" />
+
+El bucle va creando y borrando hasta que `busca` vuelve a dar algo con el handle viejo:
+
+<Codigo ejemplo="defensas-de-memoria/por-turno" archivo="turno.c" region="principal" />
+
+<Salida ejemplo="defensas-de-memoria/por-turno" paso="ejecutar" />
+
+Son $4 \times 65\,536$. Cada lugar se vacía una vez de cada cuatro. Con mil lugares serían 65 millones de altas, y a cien por segundo tardaría una semana larga.
+
+No quita el problema, lo aleja. Y si la tabla está llena menos un hueco, todas las altas vuelven a caer en él y no se gana nada. Para quitarlo hay que jubilar el lugar.
+
+Un fallo corriente es sumar uno a la generación en `crea` en vez de en `borra`. El handle viejo seguiría valiendo entre el borrado y el alta siguiente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-capacidades-valen" titulo="Cuáles se quedan sin marca" tipo="lapiz">
+
+`c` es una capacidad con límites 4096 y 4160, permiso de leer y de escribir, y la dirección en 4096. Di si después de cada operación el resultado conserva la marca y si se puede leer un byte con él.
+
+1. Sumarle 64 a la dirección.
+2. Sacar otra con límites 4112 y 4128, solo para leer.
+3. De esa última, sacar otra con límites 4096 y 4160.
+4. Copiarla con `memcpy` a una dirección múltiplo de 16.
+5. Copiarla con un bucle que va byte a byte.
+6. Guardar su dirección en un `long` y volver a convertirla en puntero.
+
+<Pista>
+
+Llevar una dirección fuera de los límites y usarla son dos cosas distintas.
+
+</Pista>
+
+<Solucion>
+
+1. Conserva la marca y no se puede leer con ella. 4160 es el primer byte de fuera. C permite tener un puntero al final de un array, y CHERI lo respeta. Si se le resta 1 vuelve a servir.
+2. Vale, y se puede leer entre 4112 y 4127.
+3. Sin marca. Pide más de lo que tiene la que se usa para sacarla, aunque `c` sí lo tuviera.
+4. Vale. En CHERI, `memcpy` copia las capacidades enteras.
+5. Sin marca en la copia. Se han escrito 16 bytes de datos. La original sigue bien.
+6. Sin marca. El `long` solo se ha llevado la dirección. Con `uintptr_t` valdría.
+
+En la tercera es fácil pensar que `c` sigue ahí y que por tanto se puede. Se puede con `c`. La regla mira de qué capacidad sale cada una, y no lo que el programa tenga en otra parte.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="veinte-anos-de-codigo" titulo="Dos millones de líneas en C++" tipo="diseno">
+
+Llevas el servidor de una empresa. Son dos millones de líneas de C++ escritas durante veinte años, y funciona en ordenadores x86-64. El año pasado tuvo doce fallos de seguridad. Cinco eran índices que se salían de un `std::vector`, cuatro eran usos tras liberar en la parte que lee los mensajes de la red, y tres no tenían que ver con la memoria.
+
+Tienes a cuatro personas durante un año. ¿Qué harías, en qué orden, y cuántos de esos doce fallos esperas que se noten? Di también qué dejas sin arreglar.
+
+<Pista>
+
+Empieza por lo que se puede poner sin tocar el código. ¿Alguna de las cosas de este capítulo no se puede usar en un x86-64?
+
+</Pista>
+
+<Solucion>
+
+Una respuesta razonable, entre otras.
+
+1. Encender las comprobaciones de la biblioteca en lo que se entrega. Son unos días para medir lo que cuesta y arreglar lo que salte. Corta los cinco primeros, en el sentido de que el programa muere en vez de seguir. Alguien tendrá que arreglar los índices, y mientras tanto quien mande el mensaje malo puede tirar el servidor.
+2. Pasar las pruebas de siempre con ASan. No protege a los usuarios y encuentra parte de los otros cuatro antes de que salgan.
+3. Reescribir la parte que lee los mensajes en un lenguaje seguro. Es donde se juntan los usos tras liberar con datos que manda cualquiera, y es una parte pequeña con una entrada y una salida claras. Se lleva la mayoría del año.
+4. No contar con MTE ni con CHERI. Este ordenador no los tiene. Si algún día se cambia de máquinas, MTE se puede poner sin tocar los dos millones de líneas.
+
+Quedan sin arreglar los tres que no son de memoria, y los usos tras liberar que haya en el resto del código y que nadie ha encontrado todavía.
+
+Decir «reescribirlo todo» no es una respuesta con cuatro personas y un año. Un plan que solo ponga detectores tampoco, porque los detectores no van en lo que se entrega.
+
+</Solucion>
+
+</Ejercicio>

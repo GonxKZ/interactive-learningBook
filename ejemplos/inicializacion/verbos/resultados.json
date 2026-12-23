@@ -1,0 +1,38 @@
+{
+  "id": "inicializacion/verbos",
+  "huella": "6def637c544446e94c8518c95619f103b766f7f8c61190ed63a316286f049e39",
+  "huellas": {
+    "manifiesto": "4dfc7efe595279ae264fb9e9f2e3434cdc1a82dca6010305cd8010adb1c9a91f",
+    "archivos": [
+      {
+        "nombre": "nota.cpp",
+        "huella": "2821daac7ff9da53a4cd3d8e756c3e9b4a382d376c36091022b67c3803d5d3bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:20:35.892Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nota.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace con un 7\nnace como copia de un 7\nnace con un 9\ntenía un 7 y recibe un 9\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nota.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nace con un 7\nnace como copia de un 7\nnace con un 9\ntenía un 7 y recibe un 9\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "rx-this-en-rdi",
+  "titulo": "Una función de la clase y la misma escrita con un puntero",
+  "archivo": "fraccion.cpp",
+  "capas": [
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O1"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "arm",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "arquitectura": "aarch64",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return total * num_ / den_;",
+      "texto": "Aquí no se ve de qué fracción son `num_` y `den_`. En las capas siguientes sí."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "return total * esta->num / esta->den;",
+      "texto": "La misma cuenta en una función suelta, con el puntero escrito a mano."
+    },
+    {
+      "capa": "arbol",
+      "de": "return total * num_ / den_;",
+      "contiene": "| `-CXXThisExpr 'const Fraccion *' implicit this",
+      "texto": "El compilador ha puesto `this` delante de `num_`. Dice que es implícito, porque nadie lo ha escrito, y que apunta a una `Fraccion` que no se puede cambiar."
+    },
+    {
+      "capa": "arbol",
+      "de": "num_ = num;",
+      "contiene": "CXXThisExpr 'Fraccion *' implicit this",
+      "texto": "En `cambiar`, que no lleva `const` detrás, el puntero sí deja escribir."
+    },
+    {
+      "capa": "ir",
+      "de": "int Fraccion::de(int total) const {",
+      "contiene": "%this",
+      "texto": "El puntero ya es un parámetro como los demás, el primero. `dereferenceable(8)` dice que al otro lado hay 8 bytes que se pueden leer."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return total * num_ / den_;",
+      "contiene": "(%rdi), %eax",
+      "texto": "`num_` está al principio del objeto, así que se lee en la dirección que trae `rdi`."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "return total * num_ / den_;",
+      "contiene": "idivl",
+      "texto": "`den_` está cuatro bytes más allá. La división lo lee de la memoria sin pasarlo antes a un registro."
+    },
+    {
+      "capa": "gcc-o2",
+      "de": "num_ = num;",
+      "contiene": "movl",
+      "texto": "Todo `cambiar` es esto, escribir el segundo argumento donde señala el primero."
+    },
+    {
+      "capa": "arm",
+      "de": "return total * num_ / den_;",
+      "contiene": "ldp",
+      "texto": "En un ARM de 64 bits el primer argumento viaja en `x0`. `ldp` lee de una vez los dos enteros."
+    }
+  ]
+}

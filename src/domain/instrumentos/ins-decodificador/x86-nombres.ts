@@ -1,4 +1,4 @@
-import { de } from './bits.ts';
+import { de, hexadecimal } from './bits.ts';
 import type { Ancho, EnMemoria, EnRegistro } from './x86-tipos.ts';
 
 const PRIMEROS = 'ax cx dx bx sp bp si di'.split(' ');
@@ -26,7 +26,7 @@ export const SE_CUMPLE = [
   'la bandera CF vale 0 (mayor o igual, sin signo)',
   'la bandera ZF vale 1 (son iguales)',
   'la bandera ZF vale 0 (no son iguales)',
-  'CF o ZF valen 1 (menor o igual, sin signo)',
+  'CF o ZF vale 1 (menor o igual, sin signo)',
   'CF y ZF valen 0 (mayor, sin signo)',
   'la bandera SF vale 1 (negativo)',
   'la bandera SF vale 0 (cero o positivo)',
@@ -38,12 +38,17 @@ export const SE_CUMPLE = [
   'ZF vale 0 y SF y OF son iguales (mayor)',
 ];
 
-/** «rdi + 8·rcx − 16». `null` si no hay ni base ni índice. */
+/** En la primera página de la memoria no hay nada. De ahí en adelante, un número sin base es una dirección. */
+const PRIMERA_DIRECCION = 0x1000;
+/** «rdi + 8·rcx − 16», y «0x401025 + 8·rdi» si es el sitio de una tabla. */
 export function sumaDeDireccion({ base, indice, escala, desplazamiento }: EnMemoria): string {
   const sumandos = [
     ...(base === null ? [] : [registro64(base)]),
     ...(indice === null ? [] : [escala === 1 ? registro64(indice) : `${escala}·${registro64(indice)}`]),
   ];
+  if (base === null && (desplazamiento >= PRIMERA_DIRECCION || (indice === null && desplazamiento < 0))) {
+    return [hexadecimal(BigInt.asUintN(64, BigInt(desplazamiento))), ...sumandos].join(' + ');
+  }
   if (sumandos.length === 0) return String(desplazamiento);
   if (desplazamiento === 0) return sumandos.join(' + ');
   return `${sumandos.join(' + ')} ${desplazamiento < 0 ? '−' : '+'} ${Math.abs(desplazamiento)}`;

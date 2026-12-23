@@ -1,0 +1,29 @@
+{
+  "id": "arboles-equilibrados/rotar",
+  "huella": "e49d65b40b8b94e17155d320d3169d0017ac7066b0c78ccfff55cefa3ad25413",
+  "huellas": {
+    "manifiesto": "9be20af64073216aa0b1eeff6234788963b63b5b7542deca68361a5a87c01fe9",
+    "archivos": [
+      {
+        "nombre": "rotar.cpp",
+        "huella": "ddfe3f132bf893075fe4b09ef871162bf29e60130855ab5c7643c871392a8044"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:44:10.477Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra rotar.cpp -o rotar && ./rotar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "arriba está el 4, y en orden salen 1 2 3 4 5\n",
+      "errores": ""
+    }
+  ]
+}

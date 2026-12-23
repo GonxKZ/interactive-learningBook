@@ -1,0 +1,22 @@
+{
+  "id": "arboles-equilibrados/quitar-del-treap",
+  "titulo": "Quitar claves de un treap",
+  "archivos": [
+    "nodo.hpp",
+    "quitar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien mil operaciones, comparadas con std::set",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 quitar.cpp -o quitar && ./quitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "49921 claves quitadas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

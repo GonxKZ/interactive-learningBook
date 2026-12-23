@@ -126,3 +126,50 @@ describe('las páginas y las cuentas', () => {
     expect(motor.examinar(estado, 'cuentas')?.cifras?.[2]?.matiz).toContain('48 bits');
   });
 });
+
+describe('la página que está entrando', () => {
+  /** La segunda página, cuando ya se ha bajado de la PML4 a la PDPT. */
+  const aMedias = con(
+    { tipo: 'poner-varias', desde: X, cuantas: 1, salto: 1 },
+    { tipo: 'poner', pagina: X + 512 },
+    { tipo: 'seguir' },
+  );
+  const de = (id: string) => motor.examinar(aMedias, id);
+
+  it('es una pieza mientras entra, y dice qué toca', () => {
+    expect(motor.piezas(aMedias).slice(0, 2)).toEqual(['cuentas', 'la-que-entra']);
+    expect(motor.piezas(estado)).not.toContain('la-que-entra');
+    expect(motor.examinar(estado, 'la-que-entra')).toBeNull();
+    expect(de('la-que-entra')).toMatchObject({
+      nombre: 'La página `0x555555758000`, a medio poner',
+      valor: 'toca mirar la línea 341 de la PDPT',
+      padre: null,
+      partes: [3, 2, 1, 0].map((piso) => `la-que-entra/numero-${piso}`),
+      relaciones: [],
+    });
+    const alFinal = ['seguir', 'seguir'].reduce(
+      (antes) => motor.reducir(antes, { tipo: 'seguir' }).estado,
+      aMedias,
+    );
+    expect(motor.examinar(alFinal, 'la-que-entra')?.valor).toBe('toca apuntarla en la línea 344 de la PT');
+  });
+
+  it.each([
+    [3, 'PML4', '170, ya usado', 'del 47 al 39', 'el mismo número aquí pasa', 'tabla-3-0'],
+    [2, 'PDPT', '341, el que toca ahora', 'del 38 al 30', 'aquí y en los pisos de encima', 'tabla-2-170'],
+    [1, 'PD', '171, sin usar todavía', 'del 29 al 21', 'aquí y en los pisos de encima', pd ?? ''],
+    [0, 'PT', '344, sin usar todavía', 'del 20 al 12', 'aquí y en los pisos de encima', null],
+  ])('el número %i es el de la %s', (piso, siglas, valor, bits, comparte, tabla) => {
+    const numero = de(`la-que-entra/numero-${piso}`);
+    expect(numero).toMatchObject({ nombre: `El número de la ${siglas}`, valor, padre: 'la-que-entra' });
+    expect(numero?.explicacion).toContain(`Son los bits ${bits} de la dirección.`);
+    expect(numero?.explicacion).toContain(comparte);
+    expect(numero?.relaciones.map(({ hacia }) => hacia)).toEqual(tabla === null ? [] : [tabla]);
+    if (tabla !== null) expect(numero?.relaciones[0]?.explicacion).toContain('qué línea mirar');
+  });
+
+  it('no tiene más números que pisos hay', () => {
+    expect(de('la-que-entra/numero-4')).toBeNull();
+    expect(motor.examinar(estado, 'la-que-entra/numero-3')).toBeNull();
+  });
+});

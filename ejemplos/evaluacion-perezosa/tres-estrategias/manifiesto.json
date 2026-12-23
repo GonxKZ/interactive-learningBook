@@ -1,0 +1,31 @@
+{
+  "id": "evaluacion-perezosa/tres-estrategias",
+  "titulo": "El mismo argumento, calculado de tres maneras",
+  "archivos": [
+    "tres.py",
+    "primero.py"
+  ],
+  "pasos": [
+    {
+      "id": "doble",
+      "titulo": "Un argumento que se usa dos veces",
+      "orden": "python3 tres.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por necesidad"
+        }
+      }
+    },
+    {
+      "id": "primero",
+      "titulo": "Un argumento que no se usa",
+      "orden": "python3 primero.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

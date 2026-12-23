@@ -1,0 +1,48 @@
+{
+  "id": "concurrencia-y-paralelismo/tareas",
+  "huella": "715866de79336450b7669b2027fd73d08a7901ed17594a38be4fc756eaacbba0",
+  "huellas": {
+    "manifiesto": "56c40969fee9a87eefbdfe45d7aff3460245e380aef14edb6faadfccdba5411a",
+    "archivos": [
+      {
+        "nombre": "tareas.cpp",
+        "huella": "6b284fc73dda29f894f81a4f17fd32f1221293204faf2910705e79fdd38387f3"
+      },
+      {
+        "nombre": "sin-guardar.cpp",
+        "huella": "01c30b95e8c2a7a7395c99fbe8579016416d9aa6a9dee3aa6e4170810c5e47e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:10:19.321Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.32
+  },
+  "pasos": [
+    {
+      "id": "quien",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tareas.cpp -o tareas && ./tareas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con async la hizo otro hilo\nla aplazada no ha empezado\ncon deferred la hizo el mismo hilo\nel futuro traía una excepción: no hay disco\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-guardar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra sin-guardar.cpp -o sin-guardar && ./sin-guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin guardar el futuro: 0.6 s\nguardando los dos:     0.3 s\n",
+      "errores": ""
+    }
+  ]
+}

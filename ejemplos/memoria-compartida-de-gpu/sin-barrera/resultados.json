@@ -1,0 +1,49 @@
+{
+  "id": "memoria-compartida-de-gpu/sin-barrera",
+  "huella": "78a5fa83c1c75aa47fbb3062e8d2f1eaf1d98a6bd3d271eb85068dd658f92ff2",
+  "huellas": {
+    "manifiesto": "0e0b7c533b3a820562ed825015dd112e383f0b5396b6908ee7b0dab2b7824f24",
+    "archivos": [
+      {
+        "nombre": "girar.cu",
+        "huella": "6bacf3217bfe82667f280c8523f5b63feb7733fd91671b5d50cc820e2e83a982"
+      },
+      {
+        "nombre": "emparejar.cu",
+        "huella": "bb10cb4d512822419a88be33d23721ffee4e06f939b1c92fd09c62763592699e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:03:09.448Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.2
+  },
+  "pasos": [
+    {
+      "id": "girar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 girar.cu -o girar && ./girar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               bien    de otro bloque    otra cosa\nsin espera     51.2 %           48.4 %        0.4 %\nesperando     100.0 %            0.0 %        0.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "emparejar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 emparejar.cu -o emparejar && ./emparejar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no error\nel segundo warp ha leido 32 unos y 0 doses\n",
+      "errores": ""
+    }
+  ]
+}

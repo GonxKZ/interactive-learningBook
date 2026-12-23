@@ -87,7 +87,7 @@ describe('las doce de seguido', () => {
     const errores = (cuantos: number, clase: string) =>
       `${cuantos} ${cuantos === 1 ? `falso ${clase}` : `falsos ${clase}s`}`;
     expect(motor.examinar(estado, 'cuenta')?.valor).toBe(
-      `${errores(falsosPositivos.length, 'positivo')} y ${errores(falsosNegativos.length, 'negativo')}`,
+      `${errores(falsosPositivos.length, 'positivo')}, ${errores(falsosNegativos.length, 'negativo')}`,
     );
     expect(estado.juicios.map(({ id }) => id)).toEqual(BATERIA.map(({ id }) => id));
   });

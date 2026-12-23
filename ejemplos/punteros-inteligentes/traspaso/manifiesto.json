@@ -1,0 +1,30 @@
+{
+  "id": "punteros-inteligentes/traspaso",
+  "titulo": "Dar la partícula a otro",
+  "archivos": [
+    "traspaso.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "Con std::move",
+      "orden": "g++ -std=c++23 -Wall -Wextra traspaso.cpp -o traspaso && ./traspaso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p ya no tiene nada"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Sin std::move",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DCOPIAR -c traspaso.cpp 2>&1 | grep error; exit 1",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    }
+  ],
+  "determinista": true
+}

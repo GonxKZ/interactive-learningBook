@@ -1,0 +1,29 @@
+{
+  "id": "bajar-a-llvm/cada-procesador",
+  "huella": "bd710d9ba7f7dca1235b30845645529b3a5bbbe14c5a9deda35027ec6861dc51",
+  "huellas": {
+    "manifiesto": "09ba736d6ce0bfce3a45b64ba5397cf6baecf9ce3f2f0f0245783f82618ea718",
+    "archivos": [
+      {
+        "nombre": "declara.c",
+        "huella": "8e31842129f30d9a47531ac85f0bab1bed41c09a94c8286fd4b7fc5b1073662b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:03.332Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "declara",
+      "orden": "for donde in x86_64 aarch64 riscv64; do\n  echo \"$donde\"\n  clang --target=$donde-linux-gnu -O1 -S -emit-llvm -o - declara.c | grep '^declare' | sed 's/ local_unnamed_addr.*//'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64\ndeclare zeroext i1 @l_iguales(ptr noundef, ptr noundef, i32 noundef, i32 noundef)\ndeclare void @l_error(i32 noundef, i32 noundef, i32 noundef)\naarch64\ndeclare i1 @l_iguales(ptr noundef, ptr noundef, i32 noundef, i32 noundef)\ndeclare void @l_error(i32 noundef, i32 noundef, i32 noundef)\nriscv64\ndeclare zeroext i1 @l_iguales(ptr noundef, ptr noundef, i32 noundef signext, i32 noundef signext)\ndeclare void @l_error(i32 noundef signext, i32 noundef signext, i32 noundef signext)\n",
+      "errores": ""
+    }
+  ]
+}

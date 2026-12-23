@@ -1,0 +1,26 @@
+{
+  "id": "relojes-logicos/exclusion",
+  "titulo": "El reparto de un recurso de Lamport",
+  "archivos": [
+    "probar.py",
+    "reparto.py"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Todas las mezclas de dos y tres procesos",
+      "orden": "python3 probar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tres procesos"
+        }
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6144
+      }
+    }
+  ],
+  "determinista": true
+}

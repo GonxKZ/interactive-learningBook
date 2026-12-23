@@ -1,0 +1,46 @@
+{
+  "id": "historia-de-c/que-edicion",
+  "huella": "cbd7a5ece26b202b6044cced5c5eeee6b48cb270ce8e17ee1e2082266ba63919",
+  "huellas": {
+    "manifiesto": "3ee67d54e046a42d01a5a0329aada111fe2125267c2870925c610713db16e7d6",
+    "archivos": [
+      {
+        "nombre": "edicion.c",
+        "huella": "d610ebc6c3d7c33e3398e2b389a508b8aad018c8b5b664909c0b62f3a9290fd2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:20.575Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-elegir",
+      "orden": "gcc edicion.c -o e && printf 'gcc    ' && ./e && clang edicion.c -o e && printf 'clang  ' && ./e",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc    202311\nclang  201710\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23 c2y; do gcc -std=$e edicion.c -o edicion && printf '%-16s' \"$e\" && ./edicion; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c90             no está definida\niso9899:199409  199409\nc99             199901\nc11             201112\nc17             201710\nc23             202311\nc2y             202500\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for e in c90 iso9899:199409 c99 c11 c17 c23 c2y; do clang -std=$e edicion.c -o edicion && printf '%-16s' \"$e\" && ./edicion; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "c90             no está definida\niso9899:199409  199409\nc99             199901\nc11             201112\nc17             201710\nc23             202311\nc2y             202400\n",
+      "errores": ""
+    }
+  ]
+}

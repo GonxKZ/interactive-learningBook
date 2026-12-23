@@ -1,0 +1,37 @@
+{
+  "id": "matrices/pocas-filas",
+  "huella": "a10c8f12efefc469a666affea53e425d29c502145619c4a75fac1a72f24915b8",
+  "huellas": {
+    "manifiesto": "5451bdac7bda8f384df1df266f9c7f761c4c1bfcb491f1c3ce3fb2beb88f85f2",
+    "archivos": [
+      {
+        "nombre": "pocas-filas.cu",
+        "huella": "b22ba5c2e8c9cfb0c6ae479a8036d649b2733671a3ddc07bb26c8c08fccc7544"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:16:11.444Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.57
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pocas-filas.cu -lcublas -o pocas-filas && ./pocas-filas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "128 x 2^18 por 2^18 x 128\ncuBLAS            1.16 ms     7.42 TFLOP/s   se aparta 0.0e+00\n  1 bloques      37.59 ms     0.23 TFLOP/s   se aparta 1.2e-02\n  4 bloques       9.47 ms     0.91 TFLOP/s   se aparta 4.7e-03\n 16 bloques       2.54 ms     3.39 TFLOP/s   se aparta 2.0e-03\n 64 bloques       1.85 ms     4.63 TFLOP/s   se aparta 1.3e-03\n256 bloques       1.89 ms     4.54 TFLOP/s   se aparta 1.2e-03\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/abierta-y-cerrada",
+  "titulo": "Una variable que se muda de la pila",
+  "archivos": [
+    "upvalue.py"
+  ],
+  "pasos": [
+    {
+      "id": "vida",
+      "titulo": "Antes y después de volver",
+      "orden": "python3 upvalue.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cerrado, con un 2 dentro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

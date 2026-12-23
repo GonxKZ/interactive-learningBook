@@ -1,0 +1,21 @@
+{
+  "id": "arboles-equilibrados/mismo-conjunto",
+  "titulo": "Nodos que se disputan el mismo sitio de la caché",
+  "archivos": [
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un millón de claves, metidas de tres maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^en orden +1\\d\\.\\d$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

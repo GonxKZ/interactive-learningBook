@@ -1,0 +1,41 @@
+{
+  "id": "salir-del-proceso/aio",
+  "huella": "b4bccfa29bed7b3f26872af7dd5ae89d995a776e608c302de1436398ab660617",
+  "huellas": {
+    "manifiesto": "d18b36dbedffd2329f897fd8a5f748c9756a569ede1102142b21acb69ad02e39",
+    "archivos": [
+      {
+        "nombre": "aio.c",
+        "huella": "f8deedab6a5b19d97cd95dc5faa46b1916b441db67afa8df73b2c2c5b26fd105"
+      },
+      {
+        "nombre": "bytes.c",
+        "huella": "5ce72db5a70ebcbdb9ff317e57471e084321d4a331ec9391ff111cd8d39a9ebb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:58:56.663Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 aio.c -o aio && ./aio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un segundo, y io_submit sigue sin volver\nha vuelto\n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 bytes.c -o bytes && ./bytes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al pedir:     64 + 8 bytes\nal contestar: 32 bytes\n",
+      "errores": ""
+    }
+  ]
+}

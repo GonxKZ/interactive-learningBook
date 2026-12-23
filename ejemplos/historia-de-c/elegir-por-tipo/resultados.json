@@ -1,0 +1,29 @@
+{
+  "id": "historia-de-c/elegir-por-tipo",
+  "huella": "5e93df049507dd56e5e6600104041b8f317037d6c2cafd057e4ceb27334ecfeb",
+  "huellas": {
+    "manifiesto": "dfdd7a749ec0742ba143e7a8b88375edce32ac613113ac84b0bf63cf03ea2508",
+    "archivos": [
+      {
+        "nombre": "tipos.c",
+        "huella": "efdf4c1d3271810c93f45711f8c07af87d6076895eafb4f4de99e0e3745f4226"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:57.061Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c11 -Wall -Wextra tipos.c -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "char int double\n",
+      "errores": ""
+    }
+  ]
+}

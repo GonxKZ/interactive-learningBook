@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/en-su-orden",
+  "huella": "1a6f647a41f928580e509063d171c7e943907c6779621e1d6b66a0bfc19f5933",
+  "huellas": {
+    "manifiesto": "69a47697ffd758d59951300cc70685ff00e4c9dedf631acb83e2f5f66351f1a2",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "dc1e5b2d6bc5f74f4a428ab6904062b930a4910b379f55507644bfc6f31bb793"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:04:06.107Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el orden en que llegan                  6.22 miradas   1.97 mudanzas por clave\ncopiada, con la misma función          3543.12 miradas   1.97 mudanzas por clave\ncopiada, con otra función                 6.24 miradas   1.97 mudanzas por clave\n",
+      "errores": ""
+    }
+  ]
+}

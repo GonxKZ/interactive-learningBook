@@ -1,0 +1,45 @@
+{
+  "id": "pyobject/cuentas",
+  "titulo": "Cuándo sube y cuándo baja el contador",
+  "archivos": [
+    "subir.py",
+    "uno-mas.py",
+    "cascada.py"
+  ],
+  "pasos": [
+    {
+      "id": "subir",
+      "titulo": "Seguir el contador",
+      "orden": "python3 subir.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 dentro de una función\n2 con la lista vacía\n1 sin el segundo nombre"
+        }
+      }
+    },
+    {
+      "id": "uno-mas",
+      "titulo": "getrefcount fuera y dentro",
+      "orden": "python3 uno-mas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera:  2\ndentro: 1"
+        }
+      }
+    },
+    {
+      "id": "cascada",
+      "titulo": "Un objeto que arrastra a otros",
+      "orden": "python3 cascada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se va la locomotora\nse va el vagón\ndespués, y queda la caja\nse va la caja"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "dificultar-el-ataque/orden",
+  "titulo": "A qué lado del array queda la otra variable",
+  "archivos": [
+    "orden.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin canario",
+      "orden": "gcc -std=c23 -O0 -Wall -Wextra -fno-stack-protector orden.c -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes de apodo"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con canario",
+      "orden": "gcc -std=c23 -O0 -Wall -Wextra -fstack-protector-strong orden.c -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes de apodo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,46 @@
+{
+  "id": "simbolos-y-contexto/mascara",
+  "huella": "058fede6ec797c3e42083eab87088ec373dee1c10e563d03d77251a5259ac1a9",
+  "huellas": {
+    "manifiesto": "aa56c91ee143ee8aac7e5e07547125055ce99c154d8e3e2d998a257a5bbffac6",
+    "archivos": [
+      {
+        "nombre": "mascara.cpp",
+        "huella": "4b280d4c6de6ef121aa178c788123091c48c905c8cb78bb0da6fea37bc11d9ec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:37.428Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 mascara.cpp -o mascara && ./mascara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no puede escribir\npuede escribir\nfalse\n",
+      "errores": ""
+    },
+    {
+      "id": "con-avisos",
+      "orden": "g++ -std=c++23 -Wall -c mascara.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "mascara.cpp: In function ‘int main()’:\nmascara.cpp:8:29: warning: suggest parentheses around comparison in operand of ‘&’ [-Wparentheses]\n    8 |     if (permisos & escribir == escribir) {\n      |                    ~~~~~~~~~^~~~~~~~~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 mascara.cpp -o mascara && ./mascara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no puede escribir\npuede escribir\nfalse\n",
+      "errores": "mascara.cpp:8:29: warning: self-comparison always evaluates to true [-Wtautological-compare]\n    8 |     if (permisos & escribir == escribir) {\n      |                             ^\nmascara.cpp:8:18: warning: & has lower precedence than ==; == will be evaluated first [-Wparentheses]\n    8 |     if (permisos & escribir == escribir) {\n      |                  ^~~~~~~~~~~~~~~~~~~~~~\nmascara.cpp:8:18: note: place parentheses around the '==' expression to silence this warning\n    8 |     if (permisos & escribir == escribir) {\n      |                  ^                     \n      |                    (                   )\nmascara.cpp:8:18: note: place parentheses around the & expression to evaluate it first\n    8 |     if (permisos & escribir == escribir) {\n      |                  ^\n      |         (                  )\n2 warnings generated.\n"
+    }
+  ]
+}

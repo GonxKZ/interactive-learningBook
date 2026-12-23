@@ -160,6 +160,68 @@ test('las hojas se pasan con las flechas, con la rueda y por la esquina, una cad
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
+test('pasar la hoja no vuelve a cargar la letra, aunque haya hojas de estilo entre los párrafos', async ({
+  page,
+}) => {
+  await abrir(page);
+  // Astro las deja ahí al escribir el capítulo. Una por bloque, para que caiga en la hoja que se pase. Cada una es
+  // distinta, como las suyas: con varias iguales, Chrome carga las letras hasta por una hoja vacía.
+  await page.evaluate(() => {
+    for (const [cual, bloque] of document.querySelectorAll('.hojas > .paginas > p').entries()) {
+      const hoja = document.createElement('style');
+      hoja.textContent = `@layer componentes { .de-prueba-${String(cual)} { color: red } }`;
+      bloque.before(hoja);
+    }
+  });
+  const estarQuieto = () =>
+    page.evaluate(async () => {
+      for (let vez = 0; vez < 3; vez += 1) await new Promise(requestAnimationFrame);
+      await document.fonts.ready;
+    });
+  await estarQuieto();
+  await page.evaluate(() => {
+    document.fonts.addEventListener('loading', () => {
+      document.body.dataset['cargas'] = String(Number(document.body.dataset['cargas'] ?? 0) + 1);
+    });
+  });
+  for (const pagina of [4, 6, 8]) {
+    await page.keyboard.press('PageDown');
+    await expect(lugar(page)).toHaveText(new RegExp(`^Página ${String(pagina)} de`, 'u'));
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await estarQuieto();
+  }
+  await expect(page.locator('body')).not.toHaveAttribute('data-cargas');
+  // Si Chrome no las cargara de nuevo con una hoja así, lo de arriba no probaría nada.
+  await page.addStyleTag({ content: '@layer componentes { .de-prueba { color: blue } }' });
+  await expect(page.locator('body')).toHaveAttribute('data-cargas', /[1-9]/u);
+});
+
+test('con un diálogo encima, las teclas no pasan las hojas ni cambian el tema de lo que hay debajo', async ({
+  page,
+}) => {
+  await abrir(page);
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await page.evaluate(() => {
+    const dialogo = document.createElement('dialog');
+    dialogo.append(document.createElement('button'));
+    document.body.append(dialogo);
+    dialogo.showModal();
+  });
+  await expect(page.locator('dialog button')).toBeFocused();
+  for (const tecla of ['ArrowRight', 'PageDown', 'End', 't']) await page.keyboard.press(tecla);
+  await expect(page.locator('html')).not.toHaveAttribute('data-tema');
+  await expect(hojaEnElAire(page)).toHaveCount(0);
+  await expect(lugar(page)).toHaveText(/^Página 4 de/u);
+
+  // Cerrado el diálogo, las teclas vuelven a ser del libro.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog')).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(lugar(page)).toHaveText(/^Página 6 de/u);
+});
+
 test('la hoja sigue al ratón: si se suelta pronto, vuelve; si se lleva lejos, pasa', async ({ page }) => {
   await abrir(page);
   const esquina = await page.getByRole('button', { name: 'Página siguiente' }).boundingBox();
@@ -192,13 +254,19 @@ test.describe('con el dedo', () => {
   /** Dedos de verdad: Chrome recibe los toques y decide él qué es un gesto, un clic o una ampliación. */
   async function ponerDedos(pagina: Page) {
     const chrome = await pagina.context().newCDPSession(pagina);
+    // Cada aviso lleva su hora, 8 ms después del anterior. Si la pusiera Chrome al atenderlo, en una máquina cargada
+    // pasaría un rato antes de levantar el dedo, y para el libro se habría parado.
+    let hora = 0;
     const mandar =
       (type: 'touchStart' | 'touchMove' | 'touchEnd') =>
-      (...dedos: readonly Punto[]): Promise<unknown> =>
-        chrome.send('Input.dispatchTouchEvent', {
+      (...dedos: readonly Punto[]): Promise<unknown> => {
+        hora = Math.max(hora + 0.008, type === 'touchStart' ? Date.now() / 1000 : 0);
+        return chrome.send('Input.dispatchTouchEvent', {
           type,
           touchPoints: dedos.map((dedo, id) => ({ ...dedo, id })),
+          timestamp: hora,
         });
+      };
     const [posar, mover, levantar] = [mandar('touchStart'), mandar('touchMove'), mandar('touchEnd')];
     /** Despacio y parándose antes de levantarlo, para que no cuente el impulso. */
     const arrastrar = async (de: Punto, a: Punto): Promise<void> => {

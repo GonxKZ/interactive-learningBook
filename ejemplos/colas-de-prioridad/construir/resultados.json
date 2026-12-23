@@ -1,0 +1,49 @@
+{
+  "id": "colas-de-prioridad/construir",
+  "huella": "63eef0ea2f62460b0da82aea0fba36f523747e55ae3bfaa3c615e9a29d5529ee",
+  "huellas": {
+    "manifiesto": "a3a277c19f9dd4d0f709fc624e0f70c3fc49ebcc79d67a10732b5ec3cf462ff7",
+    "archivos": [
+      {
+        "nombre": "construir.hpp",
+        "huella": "9b3e083f4f7a8d45ee4855899223d50796f3b052fbd111b220848bdf8aa300d0"
+      },
+      {
+        "nombre": "contada.hpp",
+        "huella": "94d95d5e4bf1c766eb55cefac8ade1bf469353f94258f94f5b421b61c6d223e4"
+      },
+      {
+        "nombre": "ver.cpp",
+        "huella": "bf77021bcef5ca9008cb9b107b0801a7b6faee94d21782a081d02553f9be25cc"
+      },
+      {
+        "nombre": "contar.cpp",
+        "huella": "6ef8e5161aa30f8712cbf3962b93c5e084145d514647bbc67a71197552eb483a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:03:34.302Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar           15 | 14 13 | 12 11 10  9 |  8  7  6  5  4  3  2  1\ncasilla 6, baja 1    15 | 14 13 | 12 11 10  1 |  8  7  6  5  4  3  2  9\ncasilla 5, baja 1    15 | 14 13 | 12 11  3  1 |  8  7  6  5  4 10  2  9\ncasilla 4, baja 1    15 | 14 13 | 12  5  3  1 |  8  7  6 11  4 10  2  9\ncasilla 3, baja 1    15 | 14 13 |  7  5  3  1 |  8 12  6 11  4 10  2  9\ncasilla 2, baja 2    15 | 14  1 |  7  5  3  2 |  8 12  6 11  4 10 13  9\ncasilla 1, baja 2    15 |  5  1 |  7  6  3  2 |  8 12 14 11  4 10 13  9\ncasilla 0, baja 3     1 |  5  2 |  7  6  3  9 |  8 12 14 11  4 10 13 15\n11 intercambios para 15 números\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                          por cada número\ncómo             llegan          n  comparaciones  intercambios\nuno a uno        al azar       1000           2.22           1.23\nde abajo arriba  al azar       1000           1.87           0.74\nuno a uno        al revés     1000           7.99           7.99\nde abajo arriba  al revés     1000           1.98           0.99\nuno a uno        al azar    1000000           2.28           1.28\nde abajo arriba  al azar    1000000           1.88           0.74\nuno a uno        al revés  1000000          17.95          17.95\nde abajo arriba  al revés  1000000           2.00           1.00\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "lifetimes/firmas",
+  "huella": "08224bf0e4f13a0fd0b53f3eb8fd091e8543e09f43eebac0c7820b8e105fe797",
+  "huellas": {
+    "manifiesto": "555a0c40a19af8ef235e0df0a3f2a08acf749eaca1b8ebd15105f7e9e8a79fd6",
+    "archivos": [
+      {
+        "nombre": "larga-fuera.rs",
+        "huella": "0d21aade30a923cb4d0a78a56fecfd9f357d3340ec072f225b9949d1f84b8906"
+      },
+      {
+        "nombre": "ayuda.rs",
+        "huella": "4c1aba2749bd4e0ed935832ca04cce0ff77bc651112b2b53b019cfb884e08ead"
+      },
+      {
+        "nombre": "primera-fuera.rs",
+        "huella": "10f2a2301ea909c5a3441ebea956abc97e103ef980afec978cc863fdb088f4ce"
+      },
+      {
+        "nombre": "miente.rs",
+        "huella": "ee84b2082c706a019a92b58cb4f7d54516850d3ce46187988115ab1ee010796a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:59:39.740Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "larga-fuera",
+      "orden": "rustc --edition 2024 larga-fuera.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `otra` does not live long enough\n  --> larga-fuera.rs:10:32\n   |\n 9 |         let otra = String::from(\"seis\");\n   |             ---- binding `otra` declared here\n10 |         mejor = la_larga(&una, &otra);\n   |                                ^^^^^ borrowed value does not live long enough\n11 |     }\n   |     - `otra` dropped here while still borrowed\n12 |     println!(\"{mejor}\");\n   |                ----- borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "ayuda",
+      "orden": "rustc --edition 2024 ayuda.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `otra` does not live long enough\n  --> ayuda.rs:11:34\n   |\n10 |         let otra = String::from(\"seis\");\n   |             ---- binding `otra` declared here\n11 |         mejor = la_primera(&una, &otra);\n   |                                  ^^^^^ borrowed value does not live long enough\n12 |     }\n   |     - `otra` dropped here while still borrowed\n13 |     println!(\"{mejor}\");\n   |                ----- borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    },
+    {
+      "id": "primera-fuera",
+      "orden": "rustc --edition 2024 primera-fuera.rs && ./primera-fuera",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cinco y seis\ncinco\n",
+      "errores": ""
+    },
+    {
+      "id": "miente",
+      "orden": "rustc --edition 2024 miente.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0621]: explicit lifetime required in the type of `b`\n --> miente.rs:2:23\n  |\n2 |     if a.is_empty() { b } else { a }\n  |                       ^ lifetime `'a` required\n  |\nhelp: add explicit lifetime `'a` to the type of `b`\n  |\n1 | fn la_primera<'a>(a: &'a str, b: &'a str) -> &'a str {\n  |                                   ++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0621`.\n"
+    }
+  ]
+}

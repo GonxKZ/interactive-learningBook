@@ -1,0 +1,32 @@
+{
+  "id": "construir-y-destruir/mudanza",
+  "titulo": "Mudar un texto a otro sitio",
+  "archivos": [
+    "bytes.cpp",
+    "objetos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bytes",
+      "titulo": "Copiar sus bytes, con AddressSanitizer",
+      "orden": "g++ -std=c++23 -w -g -fsanitize=address bytes.cpp -o bytes && ./bytes",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "objetos",
+      "titulo": "Construir uno y destruir el otro",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address objetos.cpp -o objetos && ./objetos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza por h"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

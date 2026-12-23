@@ -1,0 +1,45 @@
+{
+  "id": "unidades-de-traduccion/misma-guarda",
+  "huella": "0071a4dada852f7e612360e5748da6ddf12950754ed7406209a97c133fa6d111",
+  "huellas": {
+    "manifiesto": "6d693d336d522e83f8e846307619c2e588ccca8fbcda7ae9bade7b3b2925d492",
+    "archivos": [
+      {
+        "nombre": "red.h",
+        "huella": "72a6444c2702c8e96ce85b731620a6b9d074b4d0e4750d7b3ab80d5f3326f318"
+      },
+      {
+        "nombre": "disco.h",
+        "huella": "a810afb09db6f36ff6b16b437ccaedb32ea956ae100c8b88d07dee4fce54df86"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "1a8bca897d0a70174879879a0d581da6a9837537333dbb8aa38585205ae532ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:16.238Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compila",
+      "orden": "gcc -std=c23 -c principal.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "principal.c: In function ‘main’:\nprincipal.c:6:5: error: implicit declaration of function ‘abre_archivo’ [-Wimplicit-function-declaration]\n    6 |     abre_archivo(\"partida.txt\");\n      |     ^~~~~~~~~~~~\n"
+    },
+    {
+      "id": "pistas",
+      "orden": "gcc -std=c23 -E -P principal.c | head -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int abre_conexion(const char *servidor);\nint main(void) {\n    abre_conexion(\"localhost\");\n",
+      "errores": ""
+    }
+  ]
+}

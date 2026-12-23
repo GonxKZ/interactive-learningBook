@@ -169,7 +169,7 @@ Usa siempre la edición 2024, y no se le puede pedir otra. Las opciones van dela
 
 ## Demostrar con Kani
 
-Kani no ejecuta el programa con unos datos, sino que comprueba si puede fallar con alguno de los posibles. Si puede, dice dónde. Si no, queda demostrado para todos los que se le hayan dejado elegir. Se instala una vez, como Miri:
+Kani no ejecuta el programa con unos datos, sino que comprueba si puede fallar con alguno de los posibles. Mira los `assert!`, los pánicos, las cuentas que no caben y los accesos fuera de sitio. Si puede fallar, dice dónde. Si no, queda demostrado para todos los datos que se le hayan dejado elegir. Se instala una vez, como Miri:
 
 ```sh
 herramientas/evidencia/kani/kani --instalar
@@ -182,9 +182,15 @@ Trae una versión concreta de Rust y no hay que cambiar la tuya. Va también a `
   "espera": { "clase": "termina-con", "codigo": 1, "salida": { "contiene": "attempt to negate with overflow" } } }
 ```
 
-Termina con 0 si lo demuestra y con 1 si no. Pon siempre `--output-format=terse`, porque sin eso escribe el registro entero de CBMC. El guion quita dos cosas de lo que escribe: el tiempo que ha tardado, que cambia cada vez, y un aviso de `rustc` sobre una opción que pone el propio Kani.
+En el manifiesto hay que mirar siempre lo que escribe, porque el código engaña. Termina con 0 cuando lo demuestra, y también si el archivo no tiene ningún `#[kani::proof]` o si lo que se supone es imposible. Termina con 1 cuando encuentra un fallo, y también si el programa no compila. Para lo demostrado, pide `VERIFICATION:- SUCCESSFUL`, y para lo que falla, el nombre del fallo.
 
-Lo que demuestra tiene los límites que se le pongan. Si hay un bucle, con `#[kani::unwind(n)]` lo sigue hasta `n` vueltas y falla si hacen falta más. Si hay un `kani::assume`, los datos que no lo cumplen no se miran.
+Pon `--output-format=terse`, porque sin eso escribe el registro entero de CBMC. Para que diga con qué dato falla, añade `-Z concrete-playback --concrete-playback=print`. El guion quita dos cosas de lo que escribe: el tiempo que ha tardado, que cambia cada vez, y un aviso de `rustc` sobre una opción que pone el propio Kani.
+
+Lo que demuestra tiene los límites que se le pongan:
+
+- Un bucle se sigue vuelta a vuelta, y si Kani no sabe cuántas da puede no acabar nunca. `#[kani::unwind(n)]` lo corta, y `n` tiene que ser una más de las que da, porque en la última comprueba que ha terminado. Si se queda corto, falla.
+- Los datos que no cumplen un `kani::assume` no se miran.
+- Con hilos no sirve.
 
 ## Dos ejecuciones, y qué se guarda
 

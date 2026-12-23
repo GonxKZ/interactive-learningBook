@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Comprueba con Kani que una función de Rust cumple lo que se le pide con todos los datos posibles, y si no, dice cuál falla.
+# Comprueba con Kani que una función de Rust cumple lo que se le pide con todos los datos posibles, y si no, dice qué falla.
 #
 #   kani programa.rs               comprueba sus funciones «#[kani::proof]»
 #   kani --opcion programa.rs      lo mismo, con opciones de Kani

@@ -1,0 +1,38 @@
+{
+  "id": "objetos-en-java/limite",
+  "huella": "403b217e2866d943ee119fc1115fbafc397dce1c66ad4b09362fa8b55af92613",
+  "huellas": {
+    "manifiesto": "6d05600078640b1e28f07948c7da6999c0e08890b95e727b98e5076f94c36dea",
+    "archivos": [
+      {
+        "nombre": "modo.sh",
+        "huella": "c2abf794dd4bd676b61ffafdc7741458cb67fe22f16a9c6ceefe878eb33bd957"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:44:59.729Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "modos",
+      "orden": "bash modo.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2g  Compressed Oops mode: 32-bit\n20g  Compressed Oops mode: Zero based, Oop shift amount: 3\n31g  Compressed Oops mode: Non-zero disjoint base: ‹A›, Oop shift amount: 3\n32g  ocho bytes por referencia\n33g  ocho bytes por referencia\n",
+      "errores": ""
+    },
+    {
+      "id": "alineacion",
+      "orden": "java -Xmx33g -XX:ObjectAlignmentInBytes=16 -Xlog:gc+heap+coops=debug -version 2>&1 | grep -o 'Compressed Oops mode.*'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Compressed Oops mode: Zero based, Oop shift amount: 4\n",
+      "errores": ""
+    }
+  ]
+}

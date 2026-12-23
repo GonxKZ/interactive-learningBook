@@ -1,0 +1,11 @@
+dato = 0, normal
+listo = 0, atómica
+
+hilo 1:
+    dato = 42
+    listo = 1, relaxed
+
+hilo 2:
+    r1 = listo, relaxed
+    si r1 == 1:
+        r2 = dato

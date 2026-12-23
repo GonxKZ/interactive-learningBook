@@ -30,8 +30,15 @@ const sinNumero = (valor: string): string => valor.replace(/^-?\d+ ('.*')$/u, '$
 const direccionDe = (valor: string): string | null =>
   /^‹(?<letra>.+)›$/u.exec(valor)?.groups?.['letra'] ?? null;
 
+/** Un booleano es un byte con un uno o un cero. Escrito con letra no cabe en él, y cortado no se sabe lo que dice. */
+const BOOLEANOS: ReadonlyMap<string, string> = new Map([
+  ['true', '1'],
+  ['false', '0'],
+]);
+
 /** En uno o dos bytes no caben las comillas de `'\\000'`, y sin ellas se entiende igual. */
-const enPoco = (valor: string): string => valor.replace(/^'\\0+'$/u, '\\0').replace(/^'(\\.)'$/u, '$1');
+const enPoco = (valor: string): string =>
+  BOOLEANOS.get(valor) ?? valor.replace(/^'\\0+'$/u, '\\0').replace(/^'(\\.)'$/u, '$1');
 
 /** Lo que se lee en la casilla de un dato: su valor o, en un puntero, si señala algo. */
 export function valorVisible(dato: DatoEnMemoria): string {

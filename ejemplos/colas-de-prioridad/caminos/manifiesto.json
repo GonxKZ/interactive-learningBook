@@ -1,0 +1,55 @@
+{
+  "id": "colas-de-prioridad/caminos",
+  "titulo": "Dijkstra con cuatro colas",
+  "archivos": [
+    "con-posiciones.hpp",
+    "grafo.hpp",
+    "caminos.hpp",
+    "fibonacci.hpp",
+    "cola-fibonacci.hpp",
+    "medir.hpp",
+    "medir.cpp",
+    "resumen.awk"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cinco tandas con tres grafos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^al-azar-100 fibonacci \\d+$"
+        }
+      },
+      "limites": {
+        "segundos": 1500
+      }
+    },
+    {
+      "id": "resumen",
+      "titulo": "La tanda más corta de cada caso",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^fibonacci +\\d+ +\\d+ +\\d+$"
+        }
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "medir",
+    "pregunta": "¿Con qué cola termina antes el algoritmo de Dijkstra?",
+    "magnitud": "Ciclos por vértice",
+    "unidad": "ciclos",
+    "variable": "La cola de prioridad y la forma del grafo",
+    "amenazas": [
+      "El procesador iba en modo de bajo consumo. A más frecuencia, la memoria principal queda más lejos contada en ciclos.",
+      "Había otros programas usando la caché de tercer nivel y la memoria. Las tandas se reparten a lo largo de la medida y en el texto se usa la más corta.",
+      "Los nodos del montículo de Fibonacci están pedidos de una vez y en orden. Pedidos de uno en uno, tardaría más.",
+      "Los grafos son una cuadrícula y dos hechos al azar. En uno de verdad las aristas no se reparten así."
+    ]
+  }
+}

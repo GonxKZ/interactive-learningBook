@@ -1,0 +1,21 @@
+{
+  "id": "hilos-en-rust/mi-arc",
+  "titulo": "Un Arc hecho a mano",
+  "archivos": [
+    "mi-arc.rs"
+  ],
+  "pasos": [
+    {
+      "id": "mi-arc",
+      "titulo": "Cuatro hilos y una foto",
+      "orden": "rustc --edition 2024 mi-arc.rs && ./mi-arc",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32 letras, 1 dueño"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

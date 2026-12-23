@@ -12,7 +12,7 @@
       'regiones' minmax(5.25rem, 1fr)
       'pie' auto / minmax(0, 1fr);
     /* Deja sitio encima para el título y su pregunta, que si no se quedan solos en la página anterior. */
-    block-size: min(var(--alto-de-dibujo), max(24rem, var(--alto-de-dibujo) - 7.25rem), 38rem);
+    block-size: min(var(--alto-de-dibujo), max(24rem, var(--alto-de-dibujo) - 7.5rem), 38rem);
     font-family: var(--letra-codigo);
     font-size: 0.6875rem;
     line-height: 1;

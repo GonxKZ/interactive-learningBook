@@ -26,7 +26,8 @@ static void seguir(struct maquina m, const char *que) {
         if (s->io.port == 0x90) *dato = 8192; // queremos 32 MiB
         if (s->io.port == 0x91)
             madvise(m.ram + *dato * 4096ul, 4096, MADV_DONTNEED);
-        if (s->io.port == 0x92) printf("          en esa página lee %u\n", *dato);
+        if (s->io.port == 0x92)
+            printf("          en esa página lee %u\n", *dato);
     }
     printf("%4.0f MiB, %s\n", residente(), que);
 }

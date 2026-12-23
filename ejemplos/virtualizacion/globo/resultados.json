@@ -1,6 +1,6 @@
 {
   "id": "virtualizacion/globo",
-  "huella": "727941daac21571f820255ea37568b19581b346d882c955bcb856a5521d25515",
+  "huella": "e3739fc271a29abb986887107a2dcc4c03cbb595dc137299dfeac07fba69e406",
   "huellas": {
     "manifiesto": "2577f8a9efb6ebecc863bb13457f424f0239c353542eea384082a285c11819af",
     "archivos": [
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "anfitrion.c",
-        "huella": "88ae868ed33e83f3a63fb50b7ecfb38a02ab529b910456832dd5ee5c69970a8a"
+        "huella": "4b6422f98d96b37205a9753735efe63f7ed8360b9f330cdf66be4cd35a144744"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:55:24.214Z",
+  "ejecutado": "2026-12-23T03:03:17.039Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -29,7 +29,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 61.3
+    "carga": 35.08
   },
   "pasos": [
     {

@@ -69,7 +69,7 @@ const diseccion: Diseccion = {
       padre: 'orden/plantilla',
       nombre: '`inl`',
       categoria: 'implementacion',
-      queEs: 'Lee 32 bits de un puerto. Con `inb`, como en el invitado del reloj, serían 8.',
+      queEs: 'Lee 32 bits de un puerto. El invitado del reloj escribía `in` con `%al` al lado, y eso son 8.',
       porQue: 'Para pedir un número de páginas hacen falta más de 256 valores.',
     },
     {

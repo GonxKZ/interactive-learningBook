@@ -10,7 +10,7 @@ linea · La línea = 0 de 8 pasos
       `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
       → habla hueco-1-1: El parámetro nombra este hueco.
       capa-1-1-1 · `T` sobre `int` = Sin apoyar
-        El molde todavía no ha llegado a esta capa.
+        El patrón todavía no ha llegado a esta capa.
     hueco-1-1 · El hueco `T` = Vacío
       Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
     condicion-1-1 · `Suma<T>` = Sin comprobar

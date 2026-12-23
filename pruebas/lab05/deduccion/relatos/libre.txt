@@ -4,7 +4,7 @@ Escribe arriba una plantilla y unas variables, y abajo una llamada, una línea c
 ── La historia
 1. [Preparar la pareja `const T &primero` sobre `"hola"`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
      · pareja-1-1 linea
-2. [Apoyar `const T` sobre `const char[5]`] `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+2. [Apoyar `const T` sobre `const char[5]`] `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
      · pareja-1-1 capa-1-1-1 hueco-1-1 linea
 3. [Preparar la pareja `Resto &&... demas` sobre `i`] Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3.
      · pareja-1-2 linea
@@ -42,7 +42,7 @@ linea · La línea = Compila
       → habla hueco-1-1: El parámetro nombra este hueco.
       → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
       capa-1-1-1 · `const T` sobre `const char[5]` = `T = char[5]`
-        `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+        `const T` sobre `const char[5]`. El hueco se queda con lo que hay debajo: `char[5]`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
         → dice hueco-1-1: De aquí sale lo que va en ese hueco.
     pareja-1-2 · `Resto &&... demas` sobre `i` = Encaja
       `i` es un lvalue de tipo `int`. Se pide una referencia. Se compara `Resto`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3. Se pone `Resto` encima de `int &`.
@@ -69,7 +69,7 @@ linea · La línea = Compila
       De `T` solo habla una pareja, y dice `char[5]`.
     hueco-1-2 · El hueco `Resto` = `<int &, const double &, int>`
       En el paquete `Resto` va, por orden, lo que se ha dicho de él: `<int &, const double &, int>`.
-    funcion-1 · Lo que sale del molde = `f(const char (&)[5], int &, const double &, int &&)`
+    funcion-1 · Lo que sale del patrón = `f(const char (&)[5], int &, const double &, int &&)`
       Con `T = char[5]` y `Resto = <int &, const double &, int>`, los parámetros quedan así: `f(const char (&)[5], int &, const double &, int &&)`.
       → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
       → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.

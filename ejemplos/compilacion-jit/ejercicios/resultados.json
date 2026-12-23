@@ -1,0 +1,95 @@
+{
+  "id": "compilacion-jit/ejercicios",
+  "huella": "d42a6d779d55569e3d5ef7a66909efc30ad7bc4bfdc8ed920398c3e9abf4d4ef",
+  "huellas": {
+    "manifiesto": "e5796f1d769a6d78f8cc83403a999c4cb686d9f8b6b319a9d3df67fc74295c5a",
+    "archivos": [
+      {
+        "nombre": "Biblioteca.java",
+        "huella": "53df859f7de20454b13ddeee9db78e1bcf7fcfe7d89ab05077addb7228d7c96b"
+      },
+      {
+        "nombre": "Tercera.java",
+        "huella": "7ec97c91efe5ec732674d0aaec1d9b5924c9b791afabbfd8dbb8e7c715036910"
+      },
+      {
+        "nombre": "Grande.java",
+        "huella": "d32854c2ead733d24b492483e31f9b0787146dee895bcbdd9499df30c08b3103"
+      },
+      {
+        "nombre": "Repartido.java",
+        "huella": "45f016a2f0abd47cee3f09e9791e56ca1688bdfd6c450f4f971dfe58cc256f3d"
+      },
+      {
+        "nombre": "Estorba.java",
+        "huella": "6a3b44fa98449a3145a9e77497f2a76710f8af1f02b3f55dc29c164a586b52a7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:18:58.072Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lee",
+      "orden": "javac Biblioteca.java && java -Xbatch -XX:+PrintCompilation Biblioteca | grep -E 'Biblioteca.*(paginas|largo)|^[0-9]+$' | sed 's/^ *[0-9]*  *\\([0-9]*  *[%bns ]*  *[0-4]  *Biblio\\)/\\1/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8    b  1       Biblioteca$Libro::paginas (5 bytes)\n9 %  b  3       Biblioteca::largo @ 11 (44 bytes)\n10    b  3       Biblioteca::largo (44 bytes)\n11 %  b  4       Biblioteca::largo @ 11 (44 bytes)\n9 %     3       Biblioteca::largo @ 11 (44 bytes)   made not entrant\n12    b  4       Biblioteca::largo (44 bytes)\n10       3       Biblioteca::largo (44 bytes)   made not entrant\n0\n12       4       Biblioteca::largo (44 bytes)   made not entrant\n13    b  3       Biblioteca::largo (44 bytes)\n11 %     4       Biblioteca::largo @ 11 (44 bytes)   made not entrant\n499\n",
+      "errores": ""
+    },
+    {
+      "id": "tercera",
+      "orden": "javac Tercera.java && java -Xbatch -Xlog:deoptimization=debug:stdout:none -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Tercera | sed -n '/^llega/,$p' | grep -E 'trap_bci|@ 27|TypeProfile' | sed 's/ pc=.*//; s/^          *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cid=  19     level=4 Tercera.suma([LTercera$Forma;)D trap_bci=27 bimorphic_or_optimized_type_check maybe_recompile\ncid=  19     level=4 Tercera.suma([LTercera$Forma;)D trap_bci=27 bimorphic_or_optimized_type_check maybe_recompile\ncid=  19     level=4 Tercera.suma([LTercera$Forma;)D trap_bci=27 bimorphic_or_optimized_type_check maybe_recompile\ncid=  19     level=4 Tercera.suma([LTercera$Forma;)D trap_bci=27 bimorphic_or_optimized_type_check maybe_recompile\n@ 27   Tercera$Forma::area (0 bytes)   virtual call\n",
+      "errores": ""
+    },
+    {
+      "id": "bytecodes",
+      "orden": "javap -c Tercera | sed -n '/double suma/,/dreturn/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static double suma(Tercera$Forma[]);\n    Code:\n       0: dconst_0\n       1: dstore_1\n       2: aload_0\n       3: astore_3\n       4: aload_3\n       5: arraylength\n       6: istore        4\n       8: iconst_0\n       9: istore        5\n      11: iload         5\n      13: iload         4\n      15: if_icmpge     40\n      18: aload_3\n      19: iload         5\n      21: aaload\n      22: astore        6\n      24: dload_1\n      25: aload         6\n      27: invokeinterface #7,  1            // InterfaceMethod Tercera$Forma.area:()D\n      32: dadd\n      33: dstore_1\n      34: iinc          5, 1\n      37: goto          11\n      40: dload_1\n      41: dreturn\n",
+      "errores": ""
+    },
+    {
+      "id": "grande",
+      "orden": "javac Grande.java && java -Xbatch Grande | head -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "96 bytes en cada vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "por-que",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Grande | grep -A9 ' b  4 .*Grande::suma (' | grep 'Vec::mas' | sed 's/^ *//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 29   Grande$Vec::mas (410 bytes)   hot method too big\n",
+      "errores": ""
+    },
+    {
+      "id": "repartido",
+      "orden": "javac Repartido.java && java -Xbatch Repartido | head -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 bytes en cada vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "estorba",
+      "orden": "javac Estorba.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Estorba | grep -E -A6 ' b  4 .*suma \\(|nanosegundos' | grep -E '@ 27|nanosegundos' | sed -E 's/^ +//; s/ +[0-9]+ nanosegundos/ (medidos)/'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "@ 27   Estorba$Cuadrado::area (10 bytes)   inline (hot)\ncuadrados (medidos)\n@ 27   Estorba$Circulo::area (14 bytes)   inline (hot)\n@ 27   Estorba$Cuadrado::area (10 bytes)   inline (hot)\ncírculos (medidos)\n@ 27   Estorba$Forma::area (0 bytes)   virtual call\n@ 27   Estorba$Forma::area (0 bytes)   virtual call\nrombos (medidos)\n",
+      "errores": ""
+    }
+  ]
+}

@@ -17,12 +17,12 @@ template <class T> struct Caja { template <class C> Caja(const C &); }; template
 Caja c(v);
   => sale: Caja<int>
   [Preparar la pareja `const C &` sobre `v`] Se pide una referencia. Se compara `const C`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const C` sobre `std::vector<int>`] `const C` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const C` sobre `std::vector<int>`] `const C` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
-  [Apoyar `Caja<T>` sobre `std::vector<int>`] `Caja<T>` sobre `std::vector<int>`. El molde pide un `Caja` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `std::vector<int>`] `Caja<T>` sobre `std::vector<int>`. El patrón pide un `Caja` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Preparar la pareja `const C &` sobre `v`] Se pide una referencia. Se compara `const C`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const C` sobre `std::vector<int>`] `const C` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const C` sobre `std::vector<int>`] `const C` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `C`] De `C` solo habla una pareja, y dice `std::vector<int>`.
   [Escribir la clase que sale] Con `C = std::vector<int>`, sale `Caja<int>`.
   [Pasar `v`] `const std::vector<int> &` se liga a `v`, sin copiar nada.
@@ -34,12 +34,12 @@ template <class T> struct Caja { template <class C> Caja(const C &); }; template
 Caja c(i);
   => error: `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`.
   [Preparar la pareja `const C &` sobre `i`] Se pide una referencia. Se compara `const C`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const C` sobre `int`] `const C` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const C` sobre `int`] `const C` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] `T` no sale en ningún parámetro, así que ningún argumento habla de él. Hay que escribirlo entre `<` y `>`. Lo dice `[temp.deduct.type]` ¶4.
-  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Preparar la pareja `const C &` sobre `i`] Se pide una referencia. Se compara `const C`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const C` sobre `int`] `const C` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const C` sobre `int`] `const C` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `C`] De `C` solo habla una pareja, y dice `int`.
   [Escribir la clase que sale] Con `C = int` la función no puede existir. `int` no es una clase, así que no tiene ningún `value_type` dentro. Lo dice `[temp.deduct.general]` ¶8.
   [Elegir entre las que valen] Ninguna vale, y la línea no compila. Lo dice `[over.match.general]` ¶3.

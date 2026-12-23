@@ -1,0 +1,146 @@
+{
+  "id": "lo-que-hace-el-compilador/areas",
+  "huella": "dc167f7ff5ff7f1b0ee2688b97864bb2054f1f8beb6c3c4e788ab60f39ac9c66",
+  "huellas": {
+    "manifiesto": "5872c97c52a264edffcf8bb6362c3ea0b55a28dd6b6bed4d9e797f6bd99e3670",
+    "archivos": [
+      {
+        "nombre": "formas.hpp",
+        "huella": "5c8d18a1415250f37238605793b222bba0b7f1786d5ddc64c7379cd122c1a78b"
+      },
+      {
+        "nombre": "formas.cpp",
+        "huella": "6e9e4bb9ac51f5dd3b19cbe75baf41c3cfd94b637d43f84c6053a401cd23d722"
+      },
+      {
+        "nombre": "suma.hpp",
+        "huella": "265e711efd3d055f1e04793ccc17851903dcaedb603d1e27086c4911a0e14e40"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "6395c0766fb8f08602ad3e06a71a5214aa8194820ce2c8535d812eda9e83df46"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "b95dbc15e97abe3b462903348fa5e26eb889728ef79ae100d08ccd998374da79"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "f448621b938727e8add8adb93a8a43e2db616251e34a31557e7c6dca26714dc2"
+      },
+      {
+        "nombre": "construir.sh",
+        "huella": "9e36171af5a6cfea64078e5d852cf26d3e1a46d77e3866474229b4b07a8ca354"
+      },
+      {
+        "nombre": "circulo.cpp",
+        "huella": "9dd68c5ac652db24efac809de33c4c56f4a9e188fff1198829ded19f2359ab71"
+      },
+      {
+        "nombre": "solo-circulos.cpp",
+        "huella": "03f3eb94d5f139fe6cdd703fc7bb0afdb538d976b6618afacfe47f815709d083"
+      },
+      {
+        "nombre": "por-tipos.cpp",
+        "huella": "6156217f67ffa92283cfff1a9fbecefef1f508fc05c3d461a964bfad1e725fb8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:34:08.933Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.82
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "sh construir.sh g++ normal && ./normal 100 98 50 0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 % de círculos: 12.1 ciclos por forma\n 98 % de círculos: 12.1 ciclos por forma\n 50 % de círculos: 21.4 ciclos por forma\n  0 % de círculos: 12.2 ciclos por forma\n",
+      "errores": ""
+    },
+    {
+      "id": "lto",
+      "orden": "sh construir.sh g++ lto -flto=auto && ./lto 98",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 98 % de círculos: 12.1 ciclos por forma\n",
+      "errores": ""
+    },
+    {
+      "id": "perfil",
+      "orden": "sh construir.sh g++ apunta -flto=auto -fprofile-generate\n./apunta 98 > entrenamiento.txt\nsh construir.sh g++ con-perfil -flto=auto -fprofile-use && ./con-perfil 100 98 50 0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 % de círculos:  3.2 ciclos por forma\n 98 % de círculos:  3.6 ciclos por forma\n 50 % de círculos: 15.2 ciclos por forma\n  0 % de círculos: 12.2 ciclos por forma\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel con-perfil | c++filt |\n  sed -n '/<suma_de_areas/,/^$/p' | grep -v '^$\\|nop\\|endbr64\\|xchg' |\n  sed 's/(std::vector.*const&)//' |\n  sed -n '/movsd  xmm1,QWORD PTR \\[rdi+0x8\\]/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmovsd  xmm1,QWORD PTR [rdi+0x8]\n\tadd    rbx,0x8\n\tmovapd xmm0,xmm1\n\tmulsd  xmm0,xmm3\n\tmulsd  xmm0,xmm1\n\taddsd  xmm2,xmm0\n\tcmp    rbp,rbx\n\tje     <suma_de_areas+0xa0>\n\tmov    rdi,QWORD PTR [rbx]\n\tmov    rax,QWORD PTR [rdi]\n\tmov    rax,QWORD PTR [rax+0x10]\n\tcmp    rax,r12\n\tje     <suma_de_areas+0x50>\n\tmovsd  QWORD PTR [rsp+0x8],xmm2\n\tadd    rbx,0x8\n\tcall   rax\n\tmovsd  xmm2,QWORD PTR [rsp+0x8]\n\tcmp    rbp,rbx\n\tmovsd  xmm3,QWORD PTR [rip+0xd46]        # <typeinfo name for Circulo+0x28>\n\taddsd  xmm2,xmm0\n\tjne    <suma_de_areas+0x6e>\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-lto",
+      "orden": "sh construir.sh g++ apunta -fprofile-generate && ./apunta 98 > entrenamiento.txt\nsh construir.sh g++ solo-perfil -fprofile-use && ./solo-perfil 98",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 98 % de círculos: 12.2 ciclos por forma\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "sh construir.sh clang++ apunta -flto=thin -fprofile-generate\nLLVM_PROFILE_FILE=areas.profraw ./apunta 98 > entrenamiento.txt\nllvm-profdata merge -o areas.profdata areas.profraw\nllvm-profdata show --function=suma_de_areas --ic-targets areas.profdata | c++filt | sed -n \"/Target Results/,/2.00/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    Indirect Target Results:\n\t[  0, Circulo::area() const,    6422600 ] (98.00%)\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-perfil",
+      "orden": "sh construir.sh clang++ con-clang -flto=thin -fprofile-use=areas.profdata && ./con-clang 98",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 98 % de círculos:  4.0 ciclos por forma\n",
+      "errores": ""
+    },
+    {
+      "id": "una-clase",
+      "orden": "clang++ -std=c++23 -O2 -flto -fvisibility=hidden -fwhole-program-vtables -c circulo.cpp suma.cpp solo-circulos.cpp\nclang++ -O2 -flto -fuse-ld=lld -fwhole-program-vtables -Wl,-mllvm,-pass-remarks=wholeprogramdevirt \\\n  circulo.o suma.o solo-circulos.o -o solo-circulos 2>&1 | c++filt | grep -o \"single-impl.*area.*\"\n./solo-circulos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "single-impl: devirtualized a call to Circulo::area() const\n94.25\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle-una-clase",
+      "orden": "objdump -d --no-show-raw-insn --no-addresses -M intel solo-circulos | c++filt |\n  sed -n '/^<suma_de_areas/,/ret/p' | sed 's/(std::vector.*const&)//' | sed -n '/mov    rax/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov    rax,QWORD PTR [rdi]\n\tmovsd  xmm2,QWORD PTR [rax+0x8]\n\tmovapd xmm3,xmm2\n\tmulsd  xmm3,xmm1\n\tmulsd  xmm3,xmm2\n\taddsd  xmm0,xmm3\n\tadd    rdi,0x8\n\tcmp    rdi,rsi\n\tjne    <suma_de_areas+0x20>\n",
+      "errores": ""
+    },
+    {
+      "id": "por-tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 por-tipos.cpp -o por-tipos && ./por-tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 50 % de círculos:  3.0 ciclos por forma\n",
+      "errores": ""
+    }
+  ]
+}

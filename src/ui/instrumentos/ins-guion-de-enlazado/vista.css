@@ -14,6 +14,12 @@
   initial-value: 0;
 }
 
+@property --enlazado-caben-dos {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer componentes {
   /*
    * De arriba abajo: los archivos, el guion con su botón y el chip, que son la flash, la SRAM y el procesador. En una
@@ -26,6 +32,7 @@
     --letra: 0.6875rem;
     --enlazado-cabe: max(0, sign(var(--alto-de-dibujo) - 23rem + 0.01px));
     --enlazado-cabe-ancho: max(0, sign(var(--alto-de-dibujo) - 20rem + 0.01px));
+    --enlazado-caben-dos: max(0, sign(var(--alto-de-dibujo) - 23.25rem + 0.01px));
     position: relative;
     font-size: var(--letra);
     line-height: 1.2;
@@ -62,14 +69,25 @@
   }
 
   @container style(--enlazado-cabe: 1) {
-    .enlazado .enlazado-lamina {
-      overflow: visible;
-      background: none;
+    @container vista (width >= 28rem) {
+      .enlazado .enlazado-lamina {
+        overflow: visible;
+        background: none;
+      }
     }
   }
 
   @container style(--enlazado-cabe-ancho: 1) {
     @container vista (16rem <= width < 28rem) {
+      .enlazado .enlazado-lamina {
+        overflow: visible;
+        background: none;
+      }
+    }
+  }
+
+  @container style(--enlazado-caben-dos: 1) {
+    @container vista (13rem <= width < 16rem) {
       .enlazado .enlazado-lamina {
         overflow: visible;
         background: none;
@@ -429,7 +447,7 @@
     font-weight: var(--peso-fuerte);
   }
 
-  /* En estrecho se callan las cuatro cifras que comparten todas las direcciones de una memoria. */
+  /* Se callan las cuatro cifras que comparten todas las direcciones de una memoria. En el procesador, solo en estrecho. */
   .enlazado-direccion i {
     display: none;
   }
@@ -570,7 +588,7 @@
     overflow: visible;
   }
 
-  .enlazado-copia[data-de='corto'] {
+  .enlazado-copia:is([data-de='corto'], [data-de='estrecho']) {
     display: none;
   }
 
@@ -615,6 +633,14 @@
 
   .enlazado-registros span {
     white-space: nowrap;
+  }
+
+  .enlazado-registros i {
+    display: inline;
+  }
+
+  .enlazado-registros .enlazado-direccion::before {
+    content: none;
   }
 
   /*
@@ -690,7 +716,7 @@
   }
 
   /* Con la letra al doble en un teléfono, que es donde un renglón mide más. Las dos memorias van una detrás de otra. */
-  @container vista (width < 12rem) {
+  @container vista (width < 13rem) {
     .enlazado .enlazado-guion {
       grid-template-columns: minmax(0, 1fr);
       scroll-padding-block-start: var(--linea-de-guion);
@@ -732,11 +758,11 @@
   }
 
   /*
-   * — En un teléfono ————————————————————————————————————————————————————————
+   * — En un teléfono, y con dos historias en una página ——————————————————————————————
    * Lo de dentro de una sección va al lado de su cabecera. El procesador se mete en el hueco que deja la flash, que es
    * la más corta.
    */
-  @container vista (16rem <= width < 28rem) {
+  @container vista (13rem <= width < 28rem) {
     .enlazado-arranque {
       grid-auto-rows: 1rem;
     }
@@ -793,6 +819,61 @@
     }
   }
 
+  @container vista (13rem <= width < 16rem) {
+    .enlazado-lamina,
+    [data-encendido] .enlazado-lamina {
+      grid-template-rows: auto minmax(3rem, 1fr) auto;
+    }
+
+    /* Los cuatro trozos de la caja con su tabla caben si el nombre del archivo se parte en dos líneas. */
+    .enlazado-archivo {
+      flex-wrap: nowrap;
+    }
+
+    .enlazado-archivo > b {
+      flex: 1 1 0;
+    }
+
+    .enlazado-archivo .enlazado-trozo {
+      padding-inline: 0;
+    }
+
+    .enlazado-memoria > *,
+    .enlazado-fuera {
+      block-size: calc(var(--alto-estrecho) * var(--r));
+    }
+
+    .enlazado-copia[data-de='corto'] {
+      display: none;
+    }
+
+    .enlazado-copia[data-de='estrecho'] {
+      display: block;
+      block-size: calc(var(--alto-estrecho) * var(--r));
+    }
+
+    .enlazado-marca {
+      display: grid;
+    }
+
+    /* En la SRAM, los datos ocupan dos renglones, y así la caja tiene sitio al lado. */
+    .enlazado-memoria[data-cual='sram'] .enlazado-cabecera:has(em) {
+      block-size: auto;
+    }
+
+    .enlazado-memoria[data-cual='sram'] .enlazado-cabecera em {
+      display: block;
+    }
+
+    .enlazado-registros i {
+      display: none;
+    }
+
+    .enlazado-registros .enlazado-direccion::before {
+      content: '…';
+    }
+  }
+
   /* — En una hoja ancha ————————————————————————————————————————————————————— */
 
   @container vista (width >= 28rem) {
@@ -817,6 +898,31 @@
     .enlazado-memorias {
       grid-template-columns: minmax(0, 1fr) 1.75rem minmax(0, 1fr);
       margin-inline-start: 14px;
+    }
+  }
+
+  /* Justo donde empieza a ser ancha, el chip necesita algo más de sitio para que quepan sus palabras. */
+  @container vista (28rem <= width < 30rem) {
+    .enlazado-lamina {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr);
+    }
+
+    .enlazado-memorias {
+      grid-template-columns: minmax(0, 1fr) 1rem minmax(0, 1fr);
+      margin-inline-start: 8px;
+    }
+
+    .enlazado-archivo > b {
+      font-weight: var(--peso-normal);
+    }
+
+    .enlazado-trozo {
+      padding-inline: 0;
+    }
+
+    .enlazado-trozos {
+      column-gap: 0;
+      padding-inline: 0;
     }
   }
 }

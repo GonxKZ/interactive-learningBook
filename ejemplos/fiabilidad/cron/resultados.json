@@ -1,0 +1,49 @@
+{
+  "id": "fiabilidad/cron",
+  "huella": "78cac96328da68a203025ae2c2289f6b4425aa2c72500b965753c7f2a774d312",
+  "huellas": {
+    "manifiesto": "6f12ccca4bc7e80f9326237c9782131343de8e5a4e142b01f68abe84d8f28729",
+    "archivos": [
+      {
+        "nombre": "relevo.py",
+        "huella": "dae148a488ab5268c6d75760cdb4190dbe0cc0f991650e9132835614324b52a6"
+      },
+      {
+        "nombre": "medianoche.py",
+        "huella": "a1a73cce3a628ce84aa81e242901f589d0192edc2a03d8dee91faed35e3c58a3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:21:39.937Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 relevo.py tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuántas veces sale cada uno de los tres trabajos\nse apaga al     apuntar      1.º      2.º      3.º   acabar\notra vez          1 1 1    2 1 1    2 2 1    2 2 2    1 1 1\nlo deja           0 0 0    1 0 0    1 1 0    1 1 1    1 1 1\nmirando           1 1 1    1 1 1    1 1 1    1 1 1    1 1 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ayer",
+      "orden": "python3 relevo.py ayer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trabajos lanzados en dos noches, de seis\n  nombre solo          3\n  nombre y hora fijada 6\n",
+      "errores": ""
+    },
+    {
+      "id": "medianoche",
+      "orden": "python3 medianoche.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 * * *   en el minuto con más, 30   en la hora con más, 30\n? 0 * * *   en el minuto con más,  2   en la hora con más, 30\n? ? * * *   en el minuto con más,  1   en la hora con más,  3\nequipo-07, con las dos interrogaciones: 14:00\n",
+      "errores": ""
+    }
+  ]
+}

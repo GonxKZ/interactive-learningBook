@@ -1,0 +1,44 @@
+{
+  "id": "fiabilidad/cron",
+  "titulo": "Lanzar cada tarea una vez",
+  "archivos": [
+    "relevo.py",
+    "medianoche.py"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "El líder se apaga a medio lanzar",
+      "orden": "python3 relevo.py tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mirando           1 1 1    1 1 1    1 1 1    1 1 1    1 1 1"
+        }
+      }
+    },
+    {
+      "id": "ayer",
+      "titulo": "Dos noches seguidas, con la hora en el nombre y sin ella",
+      "orden": "python3 relevo.py ayer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nombre y hora fijada 6"
+        }
+      }
+    },
+    {
+      "id": "medianoche",
+      "titulo": "Treinta equipos y una tarea al día de cada uno",
+      "orden": "python3 medianoche.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "? ? * * *   en el minuto con más,  1   en la hora con más,  3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

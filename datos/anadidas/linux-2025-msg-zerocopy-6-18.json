@@ -1,23 +1,15 @@
 {
   "id": "linux-2025-msg-zerocopy-6-18",
   "title": "MSG_ZEROCOPY",
-  "authors": [
-    "The kernel development community"
-  ],
+  "authors": ["The kernel development community"],
   "year": 2025,
   "first_year": 2025,
   "edition": "documentación de Linux 6.18",
   "opened": "2026-12-23",
-  "chapters": [
-    "salir-del-proceso"
-  ],
+  "chapters": ["salir-del-proceso"],
   "category": "especificacion",
   "topic_folder": "03_sistema_operativo_y_memoria_virtual",
-  "subtopics": [
-    "copia cero",
-    "red",
-    "sockets"
-  ],
+  "subtopics": ["copia cero", "red", "sockets"],
   "level": "avanzado",
   "language": "en",
   "canonical_url": "https://www.kernel.org/doc/html/v6.18/networking/msg_zerocopy.html",

@@ -49,13 +49,13 @@ Con un socket conectado, `write` y `read` hacen lo que `send` y `recv` sin opcio
 
 <Diseccion id="dis-abrir-la-puerta" />
 
-En el programa hay dos sockets. `puerta` no transporta ni un byte, y solo sirve para que salgan de ella los demás. Cada `accept` da uno nuevo, y si se conectaran cien clientes habría 101 descriptores abiertos. El núcleo sabe a cuál de los cien va cada paquete porque una conexión se distingue por cuatro números, la dirección y el puerto de cada lado, y los cien clientes no pueden coincidir en los cuatro.
+En el programa hay dos sockets. `puerta` no transporta ni un byte, y solo sirve para que salgan de ella los demás. Cada `accept` da uno nuevo, y si se conectaran cien clientes habría 101 sockets abiertos. El núcleo sabe a cuál de los cien va cada paquete porque una conexión se distingue por cuatro números, la dirección y el puerto de cada lado, y los cien clientes no pueden coincidir en los cuatro.
 
 Lo que viaja por una conexión de este tipo es una fila de bytes, y nadie apunta dónde acababa cada `write`. Si el cliente manda `uno` y `dos` sin esperar, el servidor puede leer `unodos` de una vez, o `un` y luego `odos`. Quien necesite mensajes separados tiene que escribir en los propios bytes cuánto mide cada uno. Nuestro servidor se libra porque repite lo que llega sin entenderlo.
 
 ### Conectarse a quien no contesta
 
-El segundo argumento de `listen` dice cuántas conexiones pueden esperar a que alguien las recoja. Este programa pone un 2 y no llama nunca a `accept`. Después intenta conectar seis clientes, y cada uno que lo consigue manda cuatro bytes. `SOCK_NONBLOCK` hace que `connect` y `write` no esperen, y que devuelvan un error si lo que se les pide no se puede hacer ahora mismo.
+El segundo argumento de `listen` dice cuántas conexiones pueden esperar a que alguien las recoja. Este programa pone un 2 y no llama nunca a `accept`. Después intenta conectar seis clientes, y cada uno que lo consigue manda cuatro bytes. Como no dice ningún puerto, `bind` toma uno libre, y `getsockname` pregunta cuál. `SOCK_NONBLOCK` hace que `connect` y `write` no esperen, y que devuelvan un error si lo que se les pide no se puede hacer ahora mismo.
 
 <Codigo ejemplo="salir-del-proceso/cola" archivo="cola.c" />
 
@@ -81,7 +81,7 @@ Un servidor puede estar parado en un punto de interrupción del depurador y sus 
 
 <Desarrolla tema="hablar-con-otro-proceso" />
 
-Un socket también sirve para hablar con otro <T id="proceso">proceso</T> de la misma máquina. Pasarle datos a otro proceso, sea como sea, se llama <Define id="comunicacion-entre-procesos">comunicación entre procesos</Define>. Hace falta porque desde <C id="procesos" /> cada uno tiene su memoria y ninguno puede leer la del otro.
+Un socket también sirve para hablar con otro <T id="proceso">proceso</T> de la misma máquina. Pasarle datos a otro proceso, sea como sea, se llama <Define id="comunicacion-entre-procesos">comunicación entre procesos</Define>. Hace falta porque, como viste en <C id="procesos" />, cada uno tiene su memoria y ninguno puede leer la del otro.
 
 Chrome abre las páginas en procesos aparte. En la versión que describe un libro de 2013, esos procesos no tocan la red. Cuando una página necesita una imagen, convierte la petición en una fila de bytes y se la manda al proceso principal del navegador, que es quien la descarga. En Linux esos bytes van por un `socketpair` <F id="16_lib_2013_posa_high_perf_networking_chrome" en="«Inter-process Communication and Multi-process Resource Loading»" />, una llamada que crea dos sockets ya unidos entre sí, sin puerto ni dirección. Como todo pasa por el proceso principal, puede limitar cuántas conexiones se abren y compartir la caché entre las páginas.
 
@@ -104,7 +104,7 @@ Con un programa se puede comparar. Un proceso le pasa a otro mil mensajes de 64 
   </Respuesta>
 </Predice>
 
-El anillo tampoco es gratis. Mira los dos `while` sin cuerpo. Quien lo encuentra lleno, o vacío, da vueltas preguntando, y mientras las da ocupa un procesador entero. Si los mensajes llegan muy seguidos casi no espera. Si llega uno por segundo, gasta un segundo de procesador por mensaje. Para dormirse hasta que haya algo tendría que pedírselo al núcleo, y volverían las llamadas al sistema, aunque solo cuando no hay nada que hacer.
+El anillo se ahorra las entradas en el núcleo, y a cambio cobra de otra manera. Mira los dos `while` sin cuerpo. Quien lo encuentra lleno, o vacío, da vueltas preguntando, y mientras las da ocupa un procesador entero. Si los mensajes llegan muy seguidos casi no espera. Si llega uno por segundo, gasta un segundo de procesador por mensaje. Para dormirse hasta que haya algo tendría que pedírselo al núcleo, y volverían las llamadas al sistema, aunque solo cuando no hay nada que hacer.
 
 <Comparativa titulo="Pasar un mensaje de 64 bytes a otro proceso">
 
@@ -129,7 +129,7 @@ Kegel hace la cuenta con una máquina que costaba unos 1200 dólares, y la hace 
 
 Supón que cada uno pide cuatro kilobytes por segundo, que es el caso que pone él. Son 32 kbit y caben en los 50 de red. En 50 000 ciclos caben también de sobra las dos llamadas de nuestro servidor, incluso si cada una costara los dos mil ciclos que salían en esta máquina. Kegel concluye que el *hardware* «ya no es el cuello de botella» <F id="16_gui_1999_kegel_the_c10k_problem" en="«The C10K problem»" />.
 
-Falta mirar los 100 KB. La manera corriente de escribir un servidor era dar un hilo a cada cliente, y un hilo necesita una pila. Con pilas de 2 MB, un tamaño habitual entonces, y 1 GB de direcciones para el programa, en una máquina de 32 bits no cabían más de 512 <F id="16_gui_1999_kegel_the_c10k_problem" en="«4. Serve one client with each server thread»" />. Las direcciones se acababan veinte veces antes de los diez mil, con la memoria y el procesador casi sin usar.
+Falta mirar los 100 KB. La manera corriente de escribir un servidor era dar un hilo a cada cliente, y un hilo necesita una pila. Con pilas de 2 MB, un tamaño habitual entonces, y 1 GB de direcciones para el programa, en una máquina de 32 bits no cabían más de 512 <F id="16_gui_1999_kegel_the_c10k_problem" en="«4. Serve one client with each server thread»" />. Para diez mil harían falta veinte veces más direcciones de las que había, y el procesador se quedaba casi sin usar.
 
 <Nota titulo="Qué parte de esa cuenta es de 1999">
 
@@ -141,7 +141,7 @@ El dato de cdrom.com es de 1999. Los precios y los megahercios son los de la ver
 
 <Desarrolla tema="repartir-clientes-entre-hilos" />
 
-Hoy la cuenta de los hilos sale de otra manera. En <C id="hilos" /> medimos que uno dormido ocupa unos 36 KB entre lo suyo y lo que el núcleo guarda de él, y las direcciones de un proceso de 64 bits no se acaban. Diez mil hilos son 360 MB. Esta es la forma más fácil de escribir un servidor, y para muchos basta. Cada cliente tiene su hilo, con el bucle del principio dentro.
+Hoy la cuenta de los hilos sale de otra manera. En <C id="hilos" /> medimos que uno dormido ocupa unos 36 KB entre lo suyo y lo que el núcleo guarda de él, y las direcciones de un proceso de 64 bits no se acaban. Diez mil hilos son 360 MB. Dar un hilo a cada cliente sigue siendo la forma más fácil de escribir un servidor, y para muchos basta. Cada cliente tiene su hilo, con el bucle del principio dentro.
 
 <Codigo ejemplo="salir-del-proceso/cuatro-ecos" archivo="hilos.c" region="servir" />
 
@@ -277,7 +277,7 @@ Con `read` y `write` llega lo que había al enviar:
   </Respuesta>
 </Predice>
 
-El manual lo dice en forma de obligación. Con un socket o una tubería que sepan no copiar, el trozo enviado no se puede tocar hasta que el otro lado lo haya leído <F id="man-pages-2026-sendfile" en="«NOTES»" />. Y `sendfile` no te dice cuándo ha ocurrido.
+Lo que se envía es la propia página del archivo, y de ahí sale una obligación que está en el manual. Con un socket o una tubería que sepan no copiar, el trozo enviado no se puede tocar hasta que el otro lado lo haya leído <F id="man-pages-2026-sendfile" en="«NOTES»" />. Y `sendfile` no te dice cuándo ha ocurrido.
 
 <Comparativa titulo="Los viajes de un trozo, del disco a la red">
 
@@ -315,7 +315,7 @@ Linux tiene desde la versión 2.5.32 una E/S asíncrona propia, conocida como *a
 
 En 2019, Jens Axboe, que ya había intentado arreglarla en 2010, puso por escrito lo que fallaba <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§1.0, pág. 1" />:
 
-- Solo es asíncrona con `O_DIRECT`, la opción que se salta la caché de páginas y obliga a leer en trozos alineados. Con lo demás se comporta como una llamada corriente. Es lo que acabas de ver.
+- Solo es asíncrona con `O_DIRECT`, la opción que se salta la caché de páginas y obliga a leer en trozos alineados. Con lo demás se comporta como una llamada corriente, igual que con la tubería.
 - Hasta con `O_DIRECT` se para a veces. Si hace falta leer del disco dónde está el archivo, o si el aparato tiene todos sus huecos ocupados, `io_submit` espera.
 - Copia demasiado para una operación que presume de no copiar los datos. Se ve en el tamaño de sus tres piezas:
 
@@ -338,6 +338,10 @@ Si no quieres copias, los dos lados tienen que mirar la misma memoria. Y si la m
 En los programas que siguen no hay ninguna biblioteca, para que se vea todo. Crear los anillos es una llamada, `io_uring_setup`, que devuelve un descriptor y rellena una ficha con el sitio de cada cosa. Después, dos `mmap` sobre ese descriptor ponen la memoria en el mapa del programa, uno con los dos anillos y otro con las entradas de envío. A partir de ahí todo son punteros a sitios de esa memoria, uno por contador.
 
 <Codigo ejemplo="salir-del-proceso/anillos" archivo="anillo.h" region="abrir" />
+
+En esta máquina, con ocho huecos de envío, el trozo de los anillos queda así, contando los bytes desde su principio:
+
+<Salida ejemplo="salir-del-proceso/anillos" paso="mapa" />
 
 Para pedir algo se rellena una entrada, se apunta su posición en el anillo y se adelanta la cola:
 
@@ -443,7 +447,7 @@ En cuanto la cola sube, el núcleo puede leer la entrada. Si en ese momento est�
   </Respuesta>
 </Predice>
 
-El compilador no ha hecho nada prohibido. Para un programa de un solo hilo, el orden en que se escriben tres variables distintas no se nota, y ese le venía mejor para repartir los registros. Que alguien mire desde fuera es justo lo que no le has dicho.
+GCC ha adelantado la cola, y no ha hecho nada prohibido. Para un programa de un solo hilo, el orden en que se escriben tres variables distintas no se nota, y ese le venía mejor para repartir los registros. Que alguien mire desde fuera es justo lo que no le has dicho.
 
 Para ver el destrozo hacen falta dos hilos, uno que escribe entradas y otro que las lee en cuanto se mueve la cola y comprueba si están completas. Son dos millones, compiladas primero con `-O1`, que en este caso respeta el orden, y después con `-O2`:
 
@@ -451,7 +455,7 @@ Para ver el destrozo hacen falta dos hilos, uno que escribe entradas y otro que 
 
 <Salida ejemplo="salir-del-proceso/barrera" paso="optimizando" />
 
-El número cambia en cada ejecución. Un error que sale en cuatro de cada cien es fácil de encontrar. Lo malo es el que sale en una de cada mil millones, y para eso basta con que el lector vaya un poco más despacio.
+El número cambia en cada ejecución. Un error que sale en cuatro de cada cien es fácil de encontrar. Lo malo es el que sale en una de cada mil millones, y con otro lector, otra máquina u otra versión del compilador puede ser ese.
 
 Aunque el compilador respete el orden, falta el procesador. Un x86-64 deja ver sus escrituras en el orden en que las hizo. Un ARM puede enseñarlas en otro, y ahí el `release` tiene que convertirse en una instrucción distinta. Clang, para AArch64, usa `stlr` en lugar de `str`:
 
@@ -492,7 +496,7 @@ Como las entradas se liberan pronto, puede haber muchas más peticiones pendient
   </Respuesta>
 </Predice>
 
-En 2019 se habrían perdido. Axboe avisaba de que evitarlo era cosa del programa. <Epi c="implementacion">Desde Linux 5.5 el núcleo las guarda, y solo tira alguna si se queda sin memoria</Epi> <F id="axboe-2025-io-uring-setup-2-12" en="IORING_FEAT_NODROP" />. Aun así conviene que no pase. Guardarlas cuesta, y para que lleguen al anillo hace falta otra entrada en el núcleo, que es lo que se quería evitar.
+En 2019, las que no cabían se perdían, y Axboe avisaba de que evitarlo era cosa del programa. <Epi c="implementacion">Desde Linux 5.5 el núcleo las guarda, y solo tira alguna si se queda sin memoria</Epi> <F id="axboe-2025-io-uring-setup-2-12" en="IORING_FEAT_NODROP" />. Aun así conviene que no pase. Guardarlas cuesta, y para que lleguen al anillo hace falta otra entrada en el núcleo, que es lo que se quería evitar.
 
 ## Lo que se repite en cada operación se puede hacer una vez
 
@@ -516,7 +520,7 @@ Cuando el núcleo recibe una petición con el descriptor 5, busca qué archivo e
   </Respuesta>
 </Predice>
 
-Esa es la ganancia vista desde fuera. El núcleo no vuelve a apuntar ni a desapuntar nada en cada lectura porque lo tiene apuntado de forma permanente. El precio también se ve. Un archivo registrado no se cierra hasta que se quita de la lista o se cierra el anillo, y quien olvida eso se encuentra el disco lleno de archivos ya borrados que nadie suelta. Los búferes se registran igual, y sus páginas quedan sujetas en la memoria hasta el final.
+Que un archivo cerrado se pueda leer por su puesto enseña de dónde sale la ganancia. El núcleo lo tiene apuntado de forma permanente y no toca el contador en cada lectura. El precio también se ve. Un archivo registrado no se cierra hasta que se quita de la lista o se cierra el anillo, y quien olvida eso se encuentra el disco lleno de archivos ya borrados que nadie suelta. Los búferes se registran igual, y sus páginas quedan sujetas en la memoria hasta el final.
 
 ## Preguntar sin parar para no tener que entrar
 
@@ -548,11 +552,11 @@ Axboe dio cifras de lecturas de 4 KB, en sitios al azar, con un solo procesador 
 
 <Comparativa titulo="Lecturas de 4 KB por segundo en la máquina de Axboe, 2019">
 
-| | Lecturas por segundo | Con sondeo |
+| | Lecturas por segundo | Comparado con aio |
 |---|---|---|
-| aio | 608 000 | No puede |
-| `io_uring` | 1 200 000 | No |
-| `io_uring` | 1 700 000 | Sí |
+| **aio** | 608 000 | |
+| **`io_uring`, con interrupciones** | 1 200 000 | El doble |
+| **`io_uring`, sondeando el disco** | 1 700 000 | 2,8 veces |
 
 </Comparativa>
 
@@ -574,7 +578,7 @@ De la máquina de Axboe no podemos repetir nada. Lo que sí se puede repetir es 
   </Respuesta>
 </Predice>
 
-La fila de `flanco` lleva la lectura de más que dijimos, la que contesta que ya no hay nada. `epoll` por nivel se queda en dos y pico, porque una sola espera informa de muchos clientes, pero leer y escribir siguen siendo una llamada cada uno.
+De los dos de `epoll`, el de avisos por flanco gasta tres por mensaje, porque cada cliente lleva la lectura de más que contesta que ya no hay nada. El de avisos por nivel se queda en dos y pico. Una sola espera informa de muchos clientes, pero leer y escribir siguen siendo una llamada cada uno.
 
 Ahora lo mismo con un único cliente que manda y espera:
 

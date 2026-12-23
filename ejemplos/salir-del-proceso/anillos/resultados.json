@@ -1,8 +1,8 @@
 {
   "id": "salir-del-proceso/anillos",
-  "huella": "8f8e049f570f430081409379b4c04eeaf3d68f03c531d0ea313c9051ae581fd9",
+  "huella": "15a1d1b4c7140ca61999644841075bfc974f30acf192562a87c9f40f8c15fe34",
   "huellas": {
-    "manifiesto": "cb44c55cc43221104bb7baf51d46dee4a485ea3c45e6200606bd567618c3e0a4",
+    "manifiesto": "fb26678e94455133851699dc13dddd18c2d4a1f6ae08bfa43e4d345c5e97fa24",
     "archivos": [
       {
         "nombre": "anillo.h",
@@ -11,6 +11,10 @@
       {
         "nombre": "una.c",
         "huella": "1be472e9a870967f4966cd46dd433b0f38864440a6a4c01ffe13f0cc3699c3a3"
+      },
+      {
+        "nombre": "mapa.c",
+        "huella": "7f91fd739d4d481d756cd5d934a5c9e1311e3bb839e1be661a764097a92449f5"
       },
       {
         "nombre": "bytes.c",
@@ -30,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:59:00.123Z",
+  "ejecutado": "2026-12-23T03:23:28.347Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -43,6 +47,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "al empezar       envío 0-0   terminación 0-0\ntras escribirla  envío 0-1   terminación 0-0\nhola\ntras entrar      envío 1-1   terminación 0-1\ntras recoger     envío 1-1   terminación 1-1\nres = 5, user_data = 2019\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function mapa.c -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "envío:       cabeza en 0, cola en 4\nterminación: cabeza en 8, cola en 12\n16 respuestas desde 64, índices desde 320, 8 entradas aparte\n",
       "errores": ""
     },
     {

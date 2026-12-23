@@ -4,6 +4,7 @@
   "archivos": [
     "anillo.h",
     "una.c",
+    "mapa.c",
     "bytes.c",
     "pendiente.c",
     "desbordar.c",
@@ -18,6 +19,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "res = 5, user_data = 2019"
+        }
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "Dónde está cada contador",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function mapa.c -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cola en 4"
         }
       }
     },

@@ -1,23 +1,15 @@
 {
   "id": "man-pages-2026-listen",
   "title": "listen(2)",
-  "authors": [
-    "The Linux man-pages project"
-  ],
+  "authors": ["The Linux man-pages project"],
   "year": 2026,
   "first_year": 2026,
   "edition": "Linux man-pages 6.17",
   "opened": "2026-12-23",
-  "chapters": [
-    "salir-del-proceso"
-  ],
+  "chapters": ["salir-del-proceso"],
   "category": "especificacion",
   "topic_folder": "03_sistema_operativo_y_memoria_virtual",
-  "subtopics": [
-    "sockets",
-    "red",
-    "cola de conexiones"
-  ],
+  "subtopics": ["sockets", "red", "cola de conexiones"],
   "level": "intermedio",
   "language": "en",
   "canonical_url": "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/listen.2?h=man-pages-6.17",

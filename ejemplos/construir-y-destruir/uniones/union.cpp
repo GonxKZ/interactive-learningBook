@@ -12,7 +12,7 @@ public:
 
     void poner(int numero) {
         vaciar();
-        std::construct_at(&numero_, numero);
+        numero_ = numero;
     }
 
     void poner(const char* texto) {
@@ -27,9 +27,11 @@ public:
     }
 
 private:
+    // Deja siempre un número vivo, por si lo que viene después lanza.
     void vaciar() {
         if (es_texto_) std::destroy_at(&texto_);
         es_texto_ = false;
+        numero_ = 0;
     }
 
     union {

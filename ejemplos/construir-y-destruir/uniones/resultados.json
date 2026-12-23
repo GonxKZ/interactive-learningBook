@@ -1,12 +1,12 @@
 {
   "id": "construir-y-destruir/uniones",
-  "huella": "5e0b934d5f7b45a8238fba6544fb273a11672f13530ab3003c9a2db45d926f05",
+  "huella": "dee28523c10db18b6c6d1519a5cf2220274a0f5b220075cb5ae3ed86604a2d46",
   "huellas": {
     "manifiesto": "2746285c5988d7501346d169e7a5cc8e7670e279b4442f9e755a50f338f6b822",
     "archivos": [
       {
         "nombre": "union.cpp",
-        "huella": "b8174dfc1e15e30aa2e647f18917c9b6c5a642abdab76764b3456d6e786d319e"
+        "huella": "69ab2895fa29a85d815d6f8ca2971d6c44972d15da7200f187df35a482bfb9e4"
       },
       {
         "nombre": "inactivo.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:25:47.876Z",
+  "ejecutado": "2026-12-23T03:54:08.923Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

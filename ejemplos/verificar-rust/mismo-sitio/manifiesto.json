@@ -1,0 +1,34 @@
+{
+  "id": "verificar-rust/mismo-sitio",
+  "titulo": "Dos punteros que pueden llevar al mismo sitio",
+  "archivos": [
+    "punteros.rs",
+    "referencias.rs"
+  ],
+  "pasos": [
+    {
+      "id": "punteros",
+      "titulo": "Con punteros",
+      "orden": "kani --output-format=terse punteros.rs",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "celdas[i] == 1"
+        }
+      }
+    },
+    {
+      "id": "referencias",
+      "titulo": "Con `&mut`",
+      "orden": "kani --output-format=terse referencias.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

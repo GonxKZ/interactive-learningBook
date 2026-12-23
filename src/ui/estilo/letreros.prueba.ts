@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 import {
   colorDeLetra,
   colorDeLetraEnCss,
+  colorDelHuecoEnCss,
   CRUCE,
   tamanoDeLetra,
   TINTE_DE_LA_LUZ,
-  colorDeLaCaraEnCss,
 } from '#dominio/grabado/letra.ts';
 import { desdeOklch, luminancia, wcag } from './contraste.ts';
 import { evaluarTokens } from './evaluar-tokens.ts';
@@ -82,10 +82,15 @@ describe('la letra de una pieza encendida', () => {
     );
   });
 
-  it('el hueco de la letra es del color liso de su cara', () => {
-    expect(colorDeLaCaraEnCss(0)).toBe('var(--papel)');
-    expect(colorDeLaCaraEnCss(0.5)).toBe('color-mix(in srgb, var(--acento) 46%, var(--papel))');
-    expect(colorDeLaCaraEnCss(1)).toBe('color-mix(in srgb, var(--acento) 92%, var(--papel))');
+  it('el hueco de la letra es del color liso de su cara, y sin luz solo hace falta en oscuro', () => {
+    expect(colorDelHuecoEnCss(0)).toBe('light-dark(transparent, var(--papel))');
+    expect(colorDelHuecoEnCss(0.5)).toBe('color-mix(in srgb, var(--acento) 46%, var(--papel))');
+    expect(colorDelHuecoEnCss(1)).toBe('color-mix(in srgb, var(--acento) 92%, var(--papel))');
+  });
+
+  it('la letra del color del acento y la serigrafía clara lo dejan siempre', () => {
+    expect(colorDelHuecoEnCss(0, 'acento')).toBe('var(--papel)');
+    expect(colorDelHuecoEnCss(1, 'claro')).toBe('var(--papel)');
   });
 
   it('cambia de bando una sola vez, en su cruce', () => {

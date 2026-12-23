@@ -1,0 +1,15 @@
+{
+  "id": "leyes-del-rendimiento/energia",
+  "titulo": "Lo que gasta una cuenta",
+  "archivos": ["energia.cpp", "bucle.hpp", "medir.hpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Quince segundos de cada manera",
+      "orden": "g++ -std=c++23 -O3 -march=native -fno-tree-vectorize -Wall -Wextra -pthread energia.cpp -o energia && ./energia",
+      "espera": { "clase": "exito", "salida": { "contiene": "de 8 en 8" } },
+      "limites": { "segundos": 180, "memoriaMiB": 2048 }
+    }
+  ],
+  "determinista": false
+}

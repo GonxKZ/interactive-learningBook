@@ -1,0 +1,37 @@
+{
+  "id": "caminos-y-flujos/fases",
+  "huella": "184fdb561fdc6ecd0b77b07413d4e17d8970fa77434b25e248a3f6b955eccfe0",
+  "huellas": {
+    "manifiesto": "a299d13e579005198cba1a7aa3d4092619f7084154c76b632de21ef871693bd7",
+    "archivos": [
+      {
+        "nombre": "red.hpp",
+        "huella": "15b8f093f092cab32c920e8e6703fc261720d646be0010215d6806b6d5e9cc24"
+      },
+      {
+        "nombre": "dinic.hpp",
+        "huella": "7a266f6232e9ea0cb840b0718f5314c4b30144570112df428a335d0af31e3843"
+      },
+      {
+        "nombre": "fases.cpp",
+        "huella": "2c23e8b0a49bde372e0c36fa1020a38e9e953486db3378c8ec337d58cf83e3f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:31:44.584Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 fases.cpp -o fases && ./fases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                              de uno en uno            por niveles\npersonas   parejas   recorridos      mirados   recorridos   mirados     √V\n     100        93           93       112082            4      7742     14\n    1000       938          938     11160547            6    113367     45\n   10000      9373         9373   1103456419            9   1644749    141\n  100000     93901            -            -           11  19946286    447\n",
+      "errores": ""
+    }
+  ]
+}

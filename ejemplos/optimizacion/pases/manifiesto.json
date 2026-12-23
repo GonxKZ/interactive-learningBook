@@ -1,0 +1,226 @@
+{
+  "id": "optimizacion/pases",
+  "titulo": "Un optimizador para la representación de L",
+  "archivos": [
+    "alazar.ts",
+    "anidados.ir",
+    "anidados.l",
+    "area.ir",
+    "area.l",
+    "atajos.diff",
+    "bucles.ts",
+    "caminos.ts",
+    "comun.ts",
+    "constantes.ts",
+    "cuenta.ts",
+    "ejecuta.ts",
+    "golpes.ir",
+    "golpes.l",
+    "grafo.ts",
+    "ir.ts",
+    "modo.ir",
+    "modo.l",
+    "muertas.ts",
+    "ordenes.ts",
+    "pases.ts",
+    "pelada.ir",
+    "prueba.ts",
+    "que-vale.ts",
+    "ssa.ts",
+    "tabla.ts",
+    "turno.ir",
+    "turno.l",
+    "valores.ts",
+    "ver.ts"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "golpes",
+      "titulo": "La función, sin tocar",
+      "orden": "cat golpes.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mayor_e"
+        }
+      }
+    },
+    {
+      "id": "constantes",
+      "titulo": "Después de propagar constantes",
+      "orden": "node ver.ts golpes.ir constantes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ", 0 @11"
+        }
+      }
+    },
+    {
+      "id": "modo",
+      "titulo": "La función con el «si» dentro del bucle",
+      "orden": "sed -n '/^para.1.mira/,/^para.1.fin/p' modo.ir | head -n -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso.4 = phi"
+        }
+      }
+    },
+    {
+      "id": "que-vale",
+      "titulo": "Lo que se sabe de cada nombre",
+      "orden": "node que-vale.ts modo.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no se llega"
+        }
+      }
+    },
+    {
+      "id": "turno-sin-uso",
+      "titulo": "Quitando lo que no usa nadie",
+      "orden": "node ver.ts turno.ir sin-uso | grep blancas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "blancas.3 = no"
+        }
+      }
+    },
+    {
+      "id": "turno-muertas",
+      "titulo": "Quitando lo que no se demuestra que haga falta",
+      "orden": "node ver.ts turno.ir muertas | sed -n '/^para.1.mira/,/^para.1.fin/p' | head -n -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jugadas.3"
+        }
+      }
+    },
+    {
+      "id": "valores",
+      "titulo": "Después de numerar los valores",
+      "orden": "node ver.ts golpes.ir constantes valores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve"
+        }
+      }
+    },
+    {
+      "id": "cero-vueltas",
+      "titulo": "Sin ninguna vuelta y con un lado enorme",
+      "orden": "node cuenta.ts area.ir 0 4000000000 / bucles-sin-mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desbordamiento"
+        }
+      }
+    },
+    {
+      "id": "acabada",
+      "titulo": "Después de los cinco pases",
+      "orden": "node ver.ts golpes.ir constantes valores bucles muertas caminos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mitad.1 = div_e"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Lo que se ejecuta después de cada pase",
+      "orden": "node cuenta.ts golpes.ir 1000 7 / constantes valores bucles muertas caminos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8005"
+        }
+      }
+    },
+    {
+      "id": "ordenes",
+      "titulo": "Los 120 órdenes posibles",
+      "orden": "node ordenes.ts golpes.ir 1000 7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9006"
+        }
+      }
+    },
+    {
+      "id": "prueba",
+      "titulo": "Funciones al azar, antes y después",
+      "orden": "node prueba.ts 5000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hacen lo mismo    0"
+        }
+      }
+    },
+    {
+      "id": "prueba-mala",
+      "titulo": "Sacando de los bucles también lo que puede fallar",
+      "orden": "node prueba.ts 5000 bucles-sin-mirar | tail -n 6",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hacen lo mismo"
+        }
+      }
+    },
+    {
+      "id": "anidados",
+      "titulo": "Lo que se sabe de cada nombre en anidados",
+      "orden": "node que-vale.ts anidados.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "%5"
+        }
+      }
+    },
+    {
+      "id": "anidados-queda",
+      "titulo": "Lo que queda de anidados",
+      "orden": "node ver.ts anidados.ir constantes muertas caminos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve 8"
+        }
+      }
+    },
+    {
+      "id": "pelada",
+      "titulo": "La primera vuelta, aparte",
+      "orden": "for datos in \"0 4000000000\" \"1 4000000000\" \"1000 7\"; do\n  echo \"n y lado: $datos\"\n  for f in area pelada; do\n    echo \"  $f: $(node cuenta.ts $f.ir $datos / | tail -n 1 | cut -c21-)\"\n  done\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6003"
+        }
+      }
+    },
+    {
+      "id": "atajos",
+      "titulo": "Con las dos reglas nuevas",
+      "orden": "patch -s valores.ts atajos.diff\nnode prueba.ts 5000 valores | grep -E 'error|lo mismo|resultado:'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no hacen lo mismo"
+        }
+      }
+    }
+  ]
+}

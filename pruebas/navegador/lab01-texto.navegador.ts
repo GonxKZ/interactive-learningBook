@@ -53,7 +53,7 @@ for (const medida of PAGINAS) {
   }) => {
     for (const escena of ['una-enie', 'guardado-dos-veces', 'cuanto-mide-esto', 'libre']) {
       const banco = await abrirLamina(page, sitio?.url ?? '', escena, medida);
-      await mideSiempreLoMismo(banco, '.texto', medida.alto);
+      await mideSiempreLoMismo(banco, '.texto-sitio', medida.alto);
     }
   });
 }

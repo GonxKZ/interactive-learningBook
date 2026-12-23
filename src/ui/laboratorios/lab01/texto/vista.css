@@ -4,15 +4,19 @@
  * 1.5rem por cada lado.
  */
 @layer componentes {
-  /* Lo que hay de alto, para saber si cabe todo. */
+  /* Lo que hay de alto, para saber si cabe todo, y alrededor, sitio para el contorno de lo que está en el borde. */
   .texto-sitio {
+    --hay: min(var(--alto-de-dibujo, 28rem), 30rem);
+
     container: sitio / size;
-    block-size: min(var(--alto-de-dibujo, 28rem), 30rem);
+    block-size: calc(var(--hay) + 2 * var(--contorno));
+    margin: calc(-1 * var(--contorno));
+    padding: var(--contorno);
   }
 
   /* Si no lee nadie, no queda un hueco en su sitio. */
   .texto-sitio:not(:has(> [data-lee])) {
-    block-size: min(var(--alto-de-dibujo, 28rem), 21rem);
+    --hay: min(var(--alto-de-dibujo, 28rem), 21rem);
   }
 
   .texto {
@@ -66,7 +70,12 @@
 
   .texto:has(> .texto__sitio-de-la-lupa) {
     /* Con la lupa hay que hacer sitio: del programa se queda el renglón que toca. */
-    --alto-del-programa: clamp(1.5rem, round(down, var(--alto-de-dibujo, 28rem) - 21rem, 1.5rem), 4.5rem);
+    --alto-del-renglon: 1.5625rem;
+    --alto-del-programa: clamp(
+      1.5625rem,
+      round(down, var(--alto-de-dibujo, 28rem) - 21rem, 1.5625rem),
+      4.6875rem
+    );
 
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content max-content max-content;
   }
@@ -94,7 +103,7 @@
     box-sizing: border-box;
     grid-template-columns: 1rem minmax(0, 1fr) auto;
     align-items: center;
-    min-block-size: 1.5rem;
+    min-block-size: var(--alto-del-renglon, 1.5rem);
     padding-inline-end: 2px;
     outline-offset: -2px;
   }
@@ -386,7 +395,9 @@
 
   /* — El byte elegido, para cambiarle los bits ————————————————————————————————— */
 
+  /* Por encima de los sobres, que llegan justo hasta aquí. */
   .texto__sitio-de-la-lupa {
+    position: relative;
     block-size: calc(2 * max(2.75rem, 44px));
   }
 
@@ -646,7 +657,7 @@
     }
 
     .texto:has(> .texto__sitio-de-la-lupa) {
-      --alto-del-programa: 1.5rem;
+      --alto-del-programa: 1.5625rem;
     }
   }
 

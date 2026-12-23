@@ -1,0 +1,41 @@
+{
+  "id": "mover/molde",
+  "huella": "1abc1895680181fa8adb68cc3d18b4c3ad66068bb8cadb516b60d238d836542d",
+  "huellas": {
+    "manifiesto": "2d6bb80e0d2d8c74f10e29a49d01e8655e4c0bac401b7869b510841ecc882bde",
+    "archivos": [
+      {
+        "nombre": "molde.cpp",
+        "huella": "b07d19578e0d71be17eea2713d6bc11e823ab0365fc19f94da7e2765f8d3487f"
+      },
+      {
+        "nombre": "suelto.cpp",
+        "huella": "d97e0f81a0339078f8d8d02c5046ac5fa97b872d9290c7eac46c9a7250915227"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:30.650Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra molde.cpp -o molde && ./molde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la función ha recibido 38 letras\ndespués de llamarla, a tiene 38\ndespués de construir b, a tiene 0\n",
+      "errores": ""
+    },
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c suelto.cpp 2>&1 | grep warning",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelto.cpp:7:14: warning: ignoring return value of ‘constexpr typename std::remove_reference<_Tp>::type&& std::move(_Tp&&) [with _Tp = __cxx11::basic_string<char>&; typename remove_reference<_Tp>::type = __cxx11::basic_string<char>]’, declared with attribute ‘nodiscard’ [-Wunused-result]\n",
+      "errores": ""
+    }
+  ]
+}

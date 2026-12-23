@@ -1,0 +1,59 @@
+{
+  "id": "evaluar-al-compilar/color",
+  "huella": "16233f941fd6906cd83b708f840d820de94e09c00b8d8668adfa51e20b8f7563",
+  "huellas": {
+    "manifiesto": "b4e22ca573132dcf2b98f8aeebd38933cf0fbfd15ffc9141ed56c10c10f4888c",
+    "archivos": [
+      {
+        "nombre": "color.cpp",
+        "huella": "29dcc96a6ab5d1c61f8d077fcf43fa5020ea40891b80916c991f6ec43c8d9b2d"
+      },
+      {
+        "nombre": "errata.cpp",
+        "huella": "e515736e74bed174c03c908e68f6f47632e61e6e6b22d2d6b9b77f87a8194531"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:35:19.044Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "bien",
+      "orden": "g++ -std=c++23 -Wall -Wextra color.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "208 28 28\n",
+      "errores": ""
+    },
+    {
+      "id": "errata",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c errata.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "errata.cpp:18:16: error: call to consteval function 'color' is not a constant expression\n   18 |     int rojo = color(\"#d01c1g\");\n      |                ^\nerrata.cpp:6:5: note: subexpression not valid in a constant expression\n    6 |     throw \"las cifras van de 0 a 9 y de a a f\";\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerrata.cpp:12:54: note: in call to 'cifra(103)'\n   12 |     for (int i = 0; i < 6; ++i) valor = valor * 16 + cifra(texto[i]);\n      |                                                      ^~~~~~~~~~~~~~~\nerrata.cpp:18:16: note: in call to 'color(&\"#d01c1g\"[1])'\n   18 |     int rojo = color(\"#d01c1g\");\n      |                ^~~~~~~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "errata-gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c errata.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "errata.cpp: In function ‘int main()’:\nerrata.cpp:18:21: error: call to consteval function ‘color(((const char*)\"#d01c1g\"))’ is not a constant expression\n   18 |     int rojo = color(\"#d01c1g\");\n      |                ~~~~~^~~~~~~~~~~\nerrata.cpp:18:21:   in ‘constexpr’ expansion of ‘color(((const char*)\"#d01c1g\"))’\nerrata.cpp:12:59:   in ‘constexpr’ expansion of ‘cifra(((int)((char)(*(texto + ((sizetype)i))))))’\nerrata.cpp:6:5: error: expression ‘<throw-expression>’ is not a constant expression\n    6 |     throw \"las cifras van de 0 a 9 y de a a f\";\n      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "sin-rastro",
+      "orden": "g++ -std=c++23 -Wall -Wextra color.cpp -o p && nm -C p | grep -E \"cifra|color\" || echo \"ninguna de las dos está\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ninguna de las dos está\n",
+      "errores": ""
+    }
+  ]
+}

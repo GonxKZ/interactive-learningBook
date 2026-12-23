@@ -1,0 +1,38 @@
+{
+  "id": "evaluar-al-compilar/ediciones",
+  "titulo": "Lo que cabe en una función constexpr en cada edición",
+  "archivos": [
+    "bucle.cpp",
+    "lambda.cpp",
+    "memoria.cpp",
+    "intento.cpp",
+    "virtual.cpp",
+    "estatica.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Seis funciones y cinco ediciones, en GCC",
+      "orden": "COMPILADOR=g++ bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bucle       no  sí  sí  sí  sí"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Seis funciones y cinco ediciones, en Clang",
+      "orden": "COMPILADOR=clang++ bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bucle       no  sí  sí  sí  sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

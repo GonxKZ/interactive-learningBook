@@ -1,0 +1,525 @@
+<C id="exclusion-mutua" /> acababa con un cerrojo de una instrucción. Quien quiere entrar repite un `exchange` hasta que devuelve un `false`. Funciona con cualquier número de hilos, ocupa un byte y está demostrado que no entran dos.
+
+Ahora le damos trabajo. Cuatro hilos se reparten un solo procesador. Cada uno entra veinticinco veces y dentro trabaja un milisegundo, así que en total hay cien milisegundos de trabajo útil. El programa mide el tiempo de procesador que se ha gastado, primero con ese cerrojo y después con el `std::mutex` de la biblioteca.
+
+<Salida ejemplo="cerrojos/seis" paso="dos" />
+
+Con el nuestro se ha gastado más del doble. Los casi 150 ms que sobran se han ido en preguntar si ya estaba libre, a un cerrojo que no se podía soltar porque el hilo que lo tenía estaba esperando a que le dejaran el procesador.
+
+Pero `std::mutex` tampoco es la respuesta para todo, porque si nadie más quiere entrar, que es lo normal en muchos programas, cogerlo y soltarlo cuesta casi el triple que con el nuestro. Hay muchos cerrojos porque cada uno resuelve bien una situación y mal otra. En este capítulo vas a construir unos cuantos, y a cada uno le vas a encontrar la suya.
+
+## Qué se le pide a un cerrojo
+
+<Desarrolla tema="lo-que-se-pide-a-un-cerrojo" />
+
+Un <Define id="cerrojo">cerrojo</Define> es un objeto con dos operaciones, `lock` para cogerlo y `unlock` para soltarlo. Solo lo tiene un hilo a la vez. Para comparar unos con otros se miran cuatro cosas:
+
+1. Lo que cuesta cogerlo y soltarlo cuando no hay nadie más, que es lo que pasa casi siempre.
+2. Lo que ocurre cuando varios lo quieren a la vez.
+3. A quién le toca, y si a alguno no le toca nunca.
+4. Lo que ocupa.
+
+La primera es la más fácil de medir. Aquí van cinco de los que construirás y el de la biblioteca. La columna `tarda` está en intercambios, y un 1 es lo que le cuesta a este procesador un solo `exchange`.
+
+<Salida ejemplo="cerrojos/seis" paso="solo" />
+
+Se puede predecir contando. Los tres primeros hacen una operación indivisible para entrar, y para salir les basta con una escritura corriente, porque quien sale es el único que puede tocar esa variable. Los dos siguientes necesitan una al entrar y otra al salir. `std::mutex` hace las mismas dos, y lo demás son dos llamadas a funciones de la biblioteca de C y unas cuantas comprobaciones, que verás más abajo.
+
+(Los 64 bytes son de todos los que hemos escrito nosotros. Les sobran casi todos, y están para que cada cerrojo tenga una <T id="linea-de-cache">línea de caché</T> para él solo.)
+
+## El que pregunta escribiendo
+
+<Desarrolla tema="cerrojo-de-intercambio" />
+
+El primero es el que ya conoces, un <Define id="cerrojo-giratorio">cerrojo giratorio</Define>. Se llama así porque quien espera da vueltas en un bucle.
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="intercambio" />
+
+`cambios` está para contar. Suma uno por cada operación indivisible que se hace sobre el cerrojo, y no forma parte del algoritmo.
+
+<Predice
+  id="intercambios-por-entrada"
+  pregunta="Ocho hilos, cada uno en su núcleo, entran y salen sin descanso hasta sumar 400 000 entradas. ¿Cuántos `exchange` se hacen, de media, por cada una?"
+>
+  <Opcion>Uno</Opcion>
+  <Opcion>Dos</Opcion>
+  <Opcion correcta>Más de tres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cerrojos/seis" paso="compiten" />
+
+Es la primera columna de la primera fila. A esta tabla vamos a volver muchas veces.
+
+  </Respuesta>
+</Predice>
+
+Un `exchange` que falla no cambia nada, porque pone un `true` donde ya había un `true`. Al procesador le da igual. Para hacerlo tiene que escribir, y para escribir necesita la línea en exclusiva, así que se la quita a todos los demás, como viste en <C id="coherencia" />. Con siete hilos esperando, la línea va de uno a otro sin que ninguno avance, y entre los que la pierden está quien tiene el cerrojo, que la va a necesitar para soltarlo. Cuantos más esperan, más tarda en salir el que está dentro.
+
+Los intentos por entrada cambian mucho de una ejecución a otra. Hemos visto desde cuatro hasta trece, porque cuando el sistema para a quien tiene el cerrojo, los otros siete siguen intentándolo hasta que vuelve. En las demás filas se mantienen.
+
+El `acquire` de la entrada y el `release` de la salida están para que quien entra vea todo lo que escribió dentro el anterior. En el laboratorio puedes soltar el cerrojo sin ese orden y ver qué se pierde:
+
+<Laboratorio id="lab09" escena="intercalar/cerrojo-giratorio" />
+
+## Mirar antes de escribir
+
+<Desarrolla tema="leer-antes-de-intercambiar" />
+
+Para saber si está cogido no hace falta escribir. Basta con leerlo, y volver al `exchange` solo cuando se ve libre.
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="leer-antes" />
+
+Mientras nadie escriba, todos los que esperan pueden tener a la vez su copia de la línea, y como cada uno lee la suya sin salir de su núcleo, quien está dentro no nota que haya siete preguntando. En la tabla, los intentos por entrada han bajado a poco más de uno.
+
+`_mm_pause` es la instrucción `pause`, que viste girar en <C id="concurrencia-y-paralelismo" />. Le dice al procesador que está en un bucle de espera, para que gaste menos y le deje sitio al otro hilo del mismo núcleo. No avisa al sistema operativo ni cede el procesador <F id="10-2023-bos-building-spinlock" en="«A Minimal Implementation»" />.
+
+<RayosX id="rx-cerrojo-de-intercambio" />
+
+Queda un momento malo, que es cuando se suelta. La escritura de quien sale invalida todas las copias a la vez, así que los siete vuelven a leer, lo ven libre casi al mismo tiempo y lanzan su `exchange`, del que solo sale ganando uno. Los otros seis han movido la línea para nada <F id="mellor-crummey-scott-1991-mcs" en="p. 5 del PDF" />.
+
+## Apartarse un rato
+
+<Desarrolla tema="esperar-con-retroceso" />
+
+Si todos vuelven a intentarlo a la vez, vuelven a chocar, así que se puede esperar un poco antes de repetir, y más cada vez que se falla. Aquí la espera empieza en una pausa y se dobla en cada fallo:
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="retroceso" />
+
+Se le llama *retroceso exponencial*. Thomas Anderson midió varias maneras de esperar y esta le salió la mejor, y a Mellor-Crummey y Scott también <F id="mellor-crummey-scott-1991-mcs" en="p. 5 del PDF" />. Con ella ya no hace falta mirar antes, porque los intentos son pocos.
+
+Lo que se pierde es el rato en que el cerrojo está libre y quien lo quería sigue contando pausas. Tiene un límite. Antes de una espera de 64 pausas ha habido otras de 1, 2, 4, 8, 16 y 32, que suman 63. Si el cerrojo se suelta en cuanto empieza la de 64, se tarda en volver a mirar más o menos lo mismo que se llevaba esperando, y en el peor caso la espera se dobla. El `1024` del código está para que quien ha tenido mala suerte unas cuantas veces no se quede fuera un tiempo enorme.
+
+Y se pierde el reparto. Quien acaba de llegar vuelve a probar enseguida, mientras que quien lleva mucho esperando, que es al que más le convendría que le tocara, prueba muy de tarde en tarde. En las dos últimas columnas de la tabla se ve lo que pasa. En 96 de cada 100 entradas vuelve a entrar el mismo que acaba de salir, y el hilo que menos ha entrado se queda en la cuarta parte de lo que le tocaba.
+
+## Un número al llegar
+
+<Desarrolla tema="cerrojo-de-tiquetes" />
+
+Los tres de antes tienen en común que da igual quién llegara primero. Gana quien esté mirando cuando se suelta. En la panadería de Lamport se cogía número, y con una suma indivisible es mucho más fácil:
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="tiquetes" />
+
+Es el <Define id="cerrojo-de-tiquetes">cerrojo de tiquetes</Define>. `fetch_add` devuelve lo que había antes de sumar, así que no hay dos hilos con el mismo número. Cada uno espera a que `toca` llegue al suyo, y quien sale lo adelanta. Solo lo hace quien está dentro, y por eso le basta con leer, sumar y escribir en pasos sueltos. Cuando los contadores dan la vuelta no pasa nada, porque la dan los dos <F id="mellor-crummey-scott-1991-mcs" en="figura 2, p. 7 del PDF" />.
+
+Nadie se cuela. Delante de ti pasan los que tenían número antes que tú y ninguno más, así que hay <T id="espera-acotada">espera acotada</T>. En la tabla casi nunca repite el mismo, y los ocho hilos entran prácticamente las mismas veces.
+
+Vuelve ahora al experimento del principio, con cuatro hilos en un solo procesador.
+
+<Predice
+  id="tiquetes-en-un-procesador"
+  pregunta="El cerrojo de intercambio gastaba unos 250 ms de procesador para 100 de trabajo. ¿Y el de tiquetes, que es el más ordenado?"
+>
+  <Opcion>Menos, cerca de los 100</Opcion>
+  <Opcion>Lo mismo</Opcion>
+  <Opcion correcta>Más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cerrojos/seis" paso="un-procesador" />
+
+En otras ejecuciones ha pasado de 700 ms, y MCS, de 800.
+
+  </Respuesta>
+</Predice>
+
+Con el de intercambio, si está libre lo coge cualquiera que esté en marcha. Con tiquetes, el cerrojo puede estar libre y no servir de nada, porque el número que toca es de un hilo que no tiene el procesador y ninguno de los que sí lo tienen puede entrar en su lugar. Los demás gastan su turno entero mirando un número que solo puede cambiar el que está parado, y hasta que el sistema no le devuelve el procesador a él no avanza nadie.
+
+## Cada uno mira lo suyo
+
+<Desarrolla tema="cerrojo-mcs" />
+
+Con un procesador para cada hilo, al de tiquetes le queda otro problema. Todos miran `toca`. Cada vez que alguien sale, se invalidan todas las copias y todos vuelven a pedir la línea, aunque el aviso sea para uno.
+
+En 1991, John Mellor-Crummey y Michael Scott publicaron un cerrojo en el que cada hilo mira una variable distinta <F id="mellor-crummey-scott-1991-mcs" en="p. 1 del PDF" />. Es el <Define id="cerrojo-mcs">cerrojo MCS</Define>, por sus iniciales y las del cerrojo. Cada uno trae un nodo, y los nodos forman una lista.
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="mcs" />
+
+Quien llega se pone el último con un `exchange`, que además le dice quién lo era. Si no había nadie, entra. Si lo había, escribe en el nodo del de delante quién es él y se queda mirando su propio `espera`. Al salir se hace al revés. Se busca al siguiente y se le escribe un `false`. Cada uno mueve al llegar la línea de `ultimo`, una sola vez, y mientras espera no mueve ninguna. Al pasar el turno se mueven la del nodo de quien sale y la del nodo de quien entra, haya tres esperando o trescientos.
+
+<Lamina id="lam-cola-mcs" recorrido="llega-c" />
+
+Lo difícil está en `unlock`. Entre que un hilo se pone el último y dice quién es hay un hueco, y el de delante puede salir justo entonces. Ve que no tiene a nadie detrás. Para saber si es verdad intenta vaciar la cola con un `compare_exchange`, que solo lo consigue si el último sigue siendo él. Si no lo consigue es que hay alguien a punto de presentarse, y lo espera, que suele ser muy poco porque al otro solo le falta una escritura.
+
+En la tabla de los ocho hilos sale como el de tiquetes, justo y con poco más de un intento por entrada. En la del procesador compartido también le va mal, y por lo mismo. El que tiene que entrar es uno concreto, y puede que esté parado.
+
+(Aquí el nodo es una variable de cada hilo, y por eso un hilo no puede tener dos de estos cerrojos cogidos a la vez. En el original, `lock` recibe el nodo como argumento.)
+
+## Dejarle el procesador a otro
+
+<Desarrolla tema="girar-o-dormir" />
+
+Todos los que giran tienen el mismo problema en cuanto hay más hilos que procesadores. Lo que podrían hacer es quitarse de en medio.
+
+La manera más corta es decirle al sistema que siga otro. `sched_yield` lo hace:
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="cede" />
+
+En la tabla del procesador compartido es la fila `cede`, y no gasta casi nada de más. Con cuatro hilos va muy bien. Con cien, si el que tiene el cerrojo pierde el procesador, los otros noventa y nueve lo van cogiendo por turnos solo para preguntar y soltarlo, y son noventa y nueve cambios de hilo antes de que le vuelva a tocar <F id="03-libro-2023-ostep-28-threads-locks" en="p. 15" />.
+
+La otra es dormirse. El hilo deja de estar en la lista de los que quieren procesador hasta que alguien lo despierta, que será quien suelte el cerrojo. Un cerrojo así se llama <Define id="mutex">mutex</Define>. Son las filas `duerme` y `std::mutex`, y gastan 104 ms para un trabajo de 100.
+
+A cambio, el que duerme no se entera enseguida. Hay que entrar en el núcleo del sistema para dormirse y otro hilo tiene que entrar para despertarlo, y en cada <T id="cambio-de-contexto">cambio de contexto</T> se van unos microsegundos. Si lo que hay entre `lock` y `unlock` son cincuenta instrucciones, el cerrojo se habrá soltado y vuelto a coger muchas veces mientras se despierta.
+
+## Cuánto girar
+
+<Desarrolla tema="cuanto-girar" />
+
+Entonces conviene girar si la espera va a ser corta y dormir si va a ser larga. Quien llega no lo sabe.
+
+Se puede hacer una cuenta sin saberlo. Llama $c$ a lo que se pierde en dormir y despertar, y $e$ a lo que va a tardar en soltarse. Alguien que conociera el futuro giraría si $e$ es menor que $c$ y, si no, se dormiría al llegar. Pagaría la menor de las dos.
+
+Nosotros giramos durante un tiempo $c$ y, si no se ha soltado, nos dormimos.
+
+- Si se suelta antes, hemos pagado $e$, que es lo mejor que se podía hacer.
+- Si no, hemos pagado $c$ de girar y $c$ de dormir. Quien lo sabía ha pagado $c$.
+
+Nunca se paga más del doble que sabiéndolo <F id="mit-6172-2018-lec16" en="diapositiva 19" />. Y ningún otro tiempo fijo asegura menos. Si se gira menos que $c$, puede que el cerrojo se suelte justo después de dormirnos, y entonces habremos pagado el giro y además $c$, que es mayor que él, cuando bastaba con girar un instante más. Si se gira más que $c$, en una espera larga se paga el giro, que ya es mayor que $c$, y otra $c$ de dormir. Pasa de dos veces $c$, y quien lo sabía ha pagado una.
+
+<Ecuacion id="ec-girar-antes-de-dormir" />
+
+(Sacando al azar cuánto girar, con unas probabilidades bien elegidas, se baja de media a 1,58 veces <F id="mit-6172-2018-lec16" en="diapositiva 19" />.)
+
+Un <Define id="cerrojo-en-dos-fases">cerrojo en dos fases</Define> hace eso. La idea es de los años sesenta <F id="03-libro-2023-ostep-28-threads-locks" en="p. 20" />. El nuestro gira cien vueltas y no mide nada:
+
+<Codigo ejemplo="cerrojos/seis" archivo="cerrojos.h" region="dos-fases" />
+
+Hereda de `Duerme`, que es el del apartado que viene, y solo cambia `lock`. Si ve un 2 deja de girar enseguida, porque quiere decir que otro ya se ha cansado de esperar.
+
+Cien es el número que usaba la biblioteca de Rust en su versión 1.66. Mara Bos pone el mismo en el mutex de su libro y avisa de que está elegido casi a ojo. Hizo la prueba en dos ordenadores con Linux. En uno, girar antes bajó el tiempo de 900 a 750 milisegundos. En el otro lo subió de 650 a 800 <F id="10-2023-bos-building-locks" en="«Benchmarking»" />.
+
+## La palabra y el núcleo
+
+<Desarrolla tema="futex" />
+
+Falta saber cómo se duerme un hilo. En <C id="hilos" /> usaste <Define id="futex">`futex`</Define> para esperar a otro. Son dos llamadas. Con `FUTEX_WAIT` se le da al núcleo la dirección de un entero y el valor que esperas que tenga, y si lo tiene te duerme. Con `FUTEX_WAKE` se despierta a unos cuantos de los que duermen por esa dirección, y te dice a cuántos.
+
+<Codigo ejemplo="cerrojos/palabra" archivo="palabra.cpp" region="llamadas" />
+
+Este programa pone un 7 en `palabra`. Primero intenta dormirse diciendo que espera un 5. Después duerme a tres hilos diciendo que esperan un 7, despierta a dos y luego a todos.
+
+<Salida ejemplo="cerrojos/palabra" paso="ejecutar" />
+
+El núcleo no ha cambiado la palabra en ningún momento. No sabe si es un cerrojo, un contador o una bandera. Quien decide qué significa es el programa <F id="linux-2026-man7-futex" en="DESCRIPTION" />. En Windows hay algo muy parecido, `WaitOnAddress`, que además admite palabras de 1, 2 y 8 bytes <F id="10-2023-bos-os-primitives" en="«Address-Based Waiting»" />.
+
+Lo importante es la comparación. Mirar el valor y dormirse son para los demás un solo paso <F id="linux-2026-man7-futex" en="DESCRIPTION" />. Para ver qué pasaría si no lo fueran hemos escrito otro explorador, como el de <C id="exclusion-mutua" />, que recorre lo que puede ocurrir entre tres hilos con un cerrojo que duerme. (Lo hace todo en un solo orden, sin búferes de escritura. Aquí basta, porque solo hay una palabra y todas las operaciones sobre ella son indivisibles.) Este duerme sin mirar:
+
+<Codigo ejemplo="cerrojos/dormir" archivo="sin-mirar.txt" />
+
+`val` es el entero del cerrojo y `c`, una variable de cada hilo. `cambia 0 por 1` es un `compare_exchange`, `pon 2` es un `exchange` y los dos dejan en `c` lo que había. No hace falta que lo entiendas entero todavía. Fíjate en `dormir`.
+
+<Salida ejemplo="cerrojos/dormir" paso="sin-mirar" />
+
+A suelta el cerrojo y avisa cuando B ya ha decidido dormirse pero todavía no se ha dormido, así que el aviso se pierde y B se duerme después, con el cerrojo libre y sin nadie que lo vaya a despertar. Con la comparación, el núcleo habría visto un 0 donde B esperaba un 2, y lo habría devuelto sin dormirlo.
+
+## Un mutex que parecía fácil
+
+<Desarrolla tema="el-mutex-de-drepper" />
+
+Con eso parece fácil hacer un mutex. Ulrich Drepper, que mantenía la biblioteca de C de Linux, escribió <Hito id="ms-2011-futexes-tricky">un artículo para explicar que no lo es</Hito>. Cuenta que hasta el programa que repartía uno de los inventores estaba mal <F id="03-paper-2011-drepper-futex-2011" en="p. 1" />. Construye tres, y el primero es este:
+
+<Codigo ejemplo="cerrojos/dormir" archivo="uno.txt" />
+
+El entero cuenta. Un 0 quiere decir libre y cualquier otra cosa, cogido. Quien llega suma uno y, si no había un 0, se duerme mientras siga valiendo lo que ha dejado. Quien sale pone un 0 y despierta a uno.
+
+<Predice
+  id="el-primer-mutex"
+  pregunta="A está dentro. Llegan B y C casi a la vez, los dos suman y los dos van a dormirse. ¿Qué pasa?"
+>
+  <Opcion>Se duermen los dos</Opcion>
+  <Opcion>Se duerme el que ha sumado antes</Opcion>
+  <Opcion correcta>Puede que se estorben el uno al otro millones de veces</Opcion>
+  <Respuesta>
+
+En el explorador, el entero tiene tres bits y cuenta del 0 al 7.
+
+<Salida ejemplo="cerrojos/dormir" paso="uno" />
+
+  </Respuesta>
+</Predice>
+
+B va a dormirse si vale 2, pero C ya lo ha dejado en 3, así que el núcleo lo devuelve sin dormirlo. B suma otra vez, y ahora es a C a quien no le cuadra el valor. Se estorban el uno al otro en un bucle de llamadas al sistema que solo acaba si uno de los dos consigue dormirse antes de que el otro sume, o si se acaban los números. Aquí se acaban a las ocho llamadas, y con 32 bits harían falta más de cuatro mil millones. Drepper avisa de que no es algo rebuscado. Un fallo así estuvo meses en la biblioteca de hilos de Linux, y se notaba en que algunos programas iban lentos sin motivo y de vez en cuando gastaban mucho procesador <F id="03-paper-2011-drepper-futex-2011" en="p. 6" />.
+
+Y mientras tanto el contador sube, hasta que da la vuelta y pasa por el 0. Alguien ve un 0 y entra con A dentro.
+
+El tercer problema está en las últimas filas. Si no hay nadie más, `unlock` llama al núcleo igual, para despertar a nadie.
+
+### Un valor para decir que hay alguien esperando
+
+Los tres se arreglan con la misma idea. En vez de contar, el entero dice en qué estado está el mutex. Un 0 es libre, un 1 es cogido y un 2 es cogido y puede que alguien duerma. Con esos tres valores Drepper escribe otras dos versiones, y la que mejor le queda es la última:
+
+<Codigo ejemplo="cerrojos/dormir" archivo="tres.txt" />
+
+<Salida ejemplo="cerrojos/dormir" paso="tres" />
+
+Nadie se queda dormido, no entran dos, y sin nadie más no hay ninguna llamada. El bucle ha desaparecido porque, en cuanto hay un 2, los que llegan dejan otro 2 y el valor que espera encontrar cada uno es el mismo que han puesto los demás.
+
+Falta un caso. `futex` puede volver sin que nadie haya avisado, por ejemplo porque al hilo le ha llegado una señal, y por eso `duerme` está dentro de un bucle que lo vuelve a intentar. Con esos despertares añadidos, el explorador da las mismas respuestas.
+
+Es el que está en la tabla con el nombre de `duerme`. En C++, `lock` queda así, sin `acquire`, sin `release` y sin los contadores de la tabla:
+
+<Diseccion id="dis-mutex-que-duerme" />
+
+(La segunda versión del artículo llega a lo mismo con dos `compare_exchange` donde esta tiene un `exchange`. En un x86, que tiene `xchg`, se ahorra una operación sobre una línea que se disputan varios núcleos <F id="03-paper-2011-drepper-futex-2011" en="p. 8 y 9" />.)
+
+Vuelve a la última fila de la salida del explorador. A veces se avisa cuando no duerme nadie. Un hilo que se despierta deja un 2 por si acaso, ya que no sabe si queda alguien durmiendo, y si era el último llamará al núcleo para nada cuando lo suelte. Sobra una llamada de vez en cuando, y a cambio nunca falta una.
+
+## El mutex que ya usas
+
+<Desarrolla tema="std-mutex-por-dentro" />
+
+`std::mutex`, en Linux y con GCC, es el `pthread_mutex_t` de la biblioteca de C. Para cogerlo prueba primero a cambiar un 0 por un 1. Si no puede, llama a esta función, que hemos sacado del archivo `libc.so.6` hasta el salto que cierra el bucle:
+
+<Salida ejemplo="cerrojos/glibc" paso="esperar" />
+
+Ya sabes leerlo. Si hay un 2, va a dormir. Si no, pone un 2 con `xchg` y mira si había un 0, que quiere decir que ya es suyo. Para dormir hace la llamada `0xca`, que es la 202, `futex`, y le pasa un 2 en `%edx` como valor esperado. El `xor` con `0x80` le añade a `FUTEX_WAIT` una opción que le dice al núcleo que este entero no lo comparte ningún otro proceso, para que lo encuentre antes. Cuando vuelve, el `jbe` salta otra vez a `a09de`, al `mov` que pone el 2.
+
+Y para soltarlo:
+
+<Salida ejemplo="cerrojos/glibc" paso="soltar" />
+
+Pone un 0, mira qué había y, si era más que un 1, llama a una función que despierta a uno. Es el tercer mutex de Drepper, con un `xchg` donde él tenía una resta y una escritura.
+
+<Epi c="implementacion">Esto es la glibc 2.43 con un mutex corriente.</Epi> No gira nada antes de dormirse. Tiene otra clase de mutex que sí lo hace, `PTHREAD_MUTEX_ADAPTIVE_NP`, y hay que pedirla. La norma de C++ no dice cómo tiene que esperar.
+
+Lo que tarda de más cuando no hay nadie, casi un intercambio, se va en lo que hace alrededor. Son dos llamadas a funciones de otra biblioteca. Dentro mira de qué clase es el mutex, porque el mismo tipo sirve para varias, y apunta quién lo tiene y cuántos lo usan. Para eso son casi todos sus 40 bytes, que en el nuestro eran 4 antes de alinearlo.
+
+## Justo o rápido
+
+<Desarrolla tema="justicia-frente-a-rendimiento" />
+
+Vuelve a la tabla de los ocho hilos y mira solo `repite` y `el que menos`. La primera dice en cuántas entradas de cada cien ha vuelto a entrar el que acababa de salir. La segunda, cuánto ha entrado el hilo que menos lo ha hecho, comparado con lo que le tocaba.
+
+Salen dos grupos. Con tiquetes y MCS casi nunca repite nadie y los ocho entran por igual. Con los demás repite el mismo entre 70 y 96 veces de cada 100, y siempre hay algún hilo que entra mucho menos de lo que le tocaba. Con el de intercambio, el peor parado ha entrado 4 veces por cada 100 de las suyas.
+
+Que repita el mismo suena mal y sale muy barato. Cuando un hilo suelta el cerrojo y lo vuelve a coger antes de que nadie se lo quite, la línea del cerrojo sigue en su caché, en exclusiva, y las de los datos que protege también, así que no ha tenido que venir nada de otro núcleo. Con el de tiquetes, entre una entrada y la siguiente cambian siempre de núcleo el cerrojo y los datos. En la fila de MCS eso pasa prácticamente siempre, y en la de `duerme`, cuatro veces de cada cien.
+
+Con el que duerme se añade otra cosa. Para que fuera justo tendría que dárselo al que lleva más tiempo dormido, y ese tarda microsegundos en despertar. Todo ese rato estaría reservado y sin usar. Por eso `duerme` y `std::mutex` lo dejan libre, y si uno que está en marcha llega antes que el despertado, se lo queda. En macOS los de POSIX sí respetan el orden, y es una de las razones de que vayan lentos. Apple acabó añadiendo otro que no lo respeta y lo lleva en el nombre, `os_unfair_lock` <F id="10-2023-bos-os-primitives" en="«macOS»" />.
+
+Lo que se pierde no se ve en una media. Si lo que hay detrás de cada hilo es una petición de alguien, unas cuantas van a tardar muchísimo más que las otras. Y en un hilo que tiene que entregar sonido cada diez milisegundos da igual que la media sea buena.
+
+## El dato dentro del cerrojo
+
+<Desarrolla tema="cerrojos-en-rust" />
+
+Ninguno de estos cerrojos sabe qué protege. En C++ está en la cabeza de quien escribe, o en un comentario, y el compilador deja tocar los datos sin haber cogido nada. En Rust se puede hacer que no.
+
+<Codigo ejemplo="cerrojos/rust" archivo="cerrojo.rs" region="cerrojo" />
+
+El dato está dentro, en un `UnsafeCell`, que es la manera de decirle al compilador que algo puede cambiar aunque solo se tenga una referencia compartida, como en <C id="mutabilidad-interior" />. Es privado. La única puerta es `lock`, que no devuelve el dato sino un *guardián*.
+
+<Codigo ejemplo="cerrojos/rust" archivo="cerrojo.rs" region="guardian" />
+
+`Deref` y `DerefMut` dejan usar el guardián como si fuera el dato. `Drop` es lo que se ejecuta cuando el guardián desaparece, y suelta el cerrojo. No hay ningún `unlock` que se pueda olvidar.
+
+<Codigo ejemplo="cerrojos/rust" archivo="cerrojo.rs" region="usarlo" />
+
+`puntos.lock().push(…)` crea un guardián que dura lo que dura esa línea.
+
+<Predice
+  id="guardar-la-referencia"
+  pregunta="Alguien coge el cerrojo, se guarda una referencia al primer elemento, suelta el cerrojo con `drop` y después lee la referencia. ¿Qué pasa?"
+>
+  <Opcion>Funciona, y puede leer un valor a medio cambiar</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Opcion>Falla al ejecutarse</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="cerrojos/rust" paso="escapa" />
+
+  </Respuesta>
+</Predice>
+
+La referencia sale del guardián, así que no puede durar más que él. Es el mismo error que con cualquier otro préstamo, y aquí quiere decir que nadie se queda con el dato después de soltar.
+
+La otra garantía está en la línea `unsafe impl<T: Send> Sync`. Promete que el cerrojo se puede compartir entre hilos, a condición de que lo de dentro se pueda pasar de uno a otro. Un `Rc` no se puede, porque lleva una cuenta de copias sin proteger, y ponerle un cerrojo alrededor no lo arregla, ya que fuera del cerrojo puede haber otra copia que toque la misma cuenta. El compilador lo dice:
+
+<Salida ejemplo="cerrojos/rust" paso="envia" />
+
+Cada `unsafe` es una promesa nuestra, que el compilador no puede comprobar. Hay una que es fácil olvidar, porque sin ella todo compila. Sin `unsafe impl<T: Sync> Sync for Guardian`, el compilador daría por bueno que dos hilos compartieran un guardián, y con él un dato que quizá no admita dos lectores.
+
+Lo que el tipo no impide es que dos hilos cojan dos cerrojos en distinto orden y se queden esperándose. Eso se ve en <C id="patologias-concurrentes" />.
+
+## Partir lo que se protege
+
+<Desarrolla tema="cuanto-proteger" />
+
+Cuando un cerrojo está siempre cogido, el arreglo casi nunca es otro cerrojo. Suele ser que protege demasiado. En una tabla de 4096 casillas, dos hilos que van a casillas distintas no se molestan, y con un solo cerrojo esperan igual. Se puede partir.
+
+<Codigo ejemplo="cerrojos/partir" archivo="tabla.cpp" region="tabla" />
+
+`std::try_to_lock` intenta coger el cerrojo y, si está cogido, no espera. Así se puede contar cuántas veces pasa. Ocho hilos van a casillas al azar.
+
+<Salida ejemplo="cerrojos/partir" paso="tabla" />
+
+Con dos hilos que van a sitios al azar, la probabilidad de que choquen es una entre el número de cerrojos. Con ocho sube, porque cada uno puede chocar con cualquiera de los otros siete, y en cuanto hay bastantes más cerrojos que hilos se queda en casi nada. De 64 a 256 ya se gana poco.
+
+Partir cuesta memoria, 64 bytes por cada uno. Y complica todo lo que mira la tabla entera. Para contar cuántos elementos hay, o para hacerla más grande, hay que coger todos los cerrojos, y cogerlos siempre en el mismo orden.
+
+### Apuntarlo de vez en cuando
+
+Un contador no se puede partir en casillas, pero sí se puede sumar por partes. Cada hilo lleva su cuenta y solo coge el cerrojo cuando ha llegado a un umbral <F id="ostep-2023-ch29" en="p. 3 y 4" />.
+
+<Codigo ejemplo="cerrojos/partir" archivo="contador.cpp" region="contador" />
+
+Cuatro hilos suman un millón cada uno. Al acabar se lee el total sin pedirles lo que les quedara por apuntar.
+
+<Salida ejemplo="cerrojos/partir" paso="contador" />
+
+Con un umbral de 1024 se coge el cerrojo mil veces menos, y a cambio el total se queda corto. Nunca faltan más de cuatro veces el umbral, una por hilo. Para contar las visitas de una página web basta, y para el saldo de una cuenta no sirve.
+
+### Uno por nodo
+
+Llevado al extremo, cada elemento tiene su cerrojo. En una lista enlazada se puede avanzar cogiendo el del nodo siguiente antes de soltar el del actual, como quien sube por una cuerda sin soltar las dos manos <F id="ostep-2023-ch29" en="p. 9" />.
+
+<Codigo ejemplo="cerrojos/partir" archivo="lista.cpp" region="busca" />
+
+Varios hilos pueden recorrer la lista a la vez, unos detrás de otros. Suena bien, y casi nunca compensa <F id="ostep-2023-ch29" en="p. 10" />. Buscar el último de mil nodos cuesta esto:
+
+<Salida ejemplo="cerrojos/partir" paso="lista" />
+
+Son mil parejas de `lock` y `unlock` para una búsqueda. Con un solo cerrojo habría sido una.
+
+Antes de partir hay que ver que se espera por ese cerrojo, y no por otra cosa. Si está cogido una vez de cada mil, da igual cómo sea.
+
+## Ejercicios
+
+<Ejercicio id="cuantos-viajes" titulo="Los viajes de una línea" tipo="lapiz">
+
+Hay $N$ hilos en $N$ núcleos. Uno tiene el cerrojo y los otros $N - 1$ esperan. Quien lo tiene lo suelta y entra otro. Cuenta cuántas veces tiene que ir una línea de caché de un núcleo a otro, desde que se suelta hasta que el nuevo está dentro y los demás han vuelto a su espera:
+
+1. con el que lee antes de intercambiar, si todos lo ven libre a la vez,
+2. con el de tiquetes,
+3. con MCS.
+
+Cuenta un viaje por cada núcleo que pide la línea porque no la tiene o porque la necesita en exclusiva.
+
+<Pista>
+
+En el primero, cada uno la pide dos veces como mínimo, una para leer y otra para escribir. ¿Qué pasa con los que no han acertado?
+
+</Pista>
+
+<Solucion>
+
+1. Quien sale pide la línea para escribir, 1. Los $N - 1$ la leen, $N - 1$. Los $N - 1$ lanzan su `exchange` y cada uno se la lleva en exclusiva, otros $N - 1$. Los $N - 2$ que han fallado vuelven a leer, y el último en intercambiar ya la tiene, así que son $N - 3$ más. En total, unos $3N$.
+2. Quien sale escribe `toca`, 1. Los $N - 1$ que esperan la vuelven a leer, $N - 1$. Son $N$.
+3. Quien sale escribe `espera` en el nodo del siguiente, 1. El siguiente la lee, 1. Son 2, con cualquier $N$. (Y uno más antes, para leer `detras` en su propio nodo, que lo escribió el siguiente cuando llegó.)
+
+Con dos hilos los tres se parecen. Con 64, el primero hace casi doscientos viajes y MCS, dos o tres.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-uno-en-vez-de-un-dos" titulo="Afinar el mutex de Drepper" tipo="lapiz">
+
+A alguien le molesta que se avise de más. «Si me despiertan y el mutex está libre, no hay por qué poner un 2. Pongo un 1, que quiere decir que no espera nadie, y me ahorro una llamada al salir.» Lo escribe así:
+
+<Codigo ejemplo="cerrojos/dormir" archivo="con-un-uno.txt" />
+
+Encuentra un orden con tres hilos en el que uno se queda dormido para siempre. Necesitas que dos lleguen a dormirse.
+
+<Pista>
+
+`unlock` despierta a uno solo. ¿Qué sabe ese del otro?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="cerrojos/dormir" paso="con-un-uno" />
+
+B y C se duermen. A sale y despierta a B, que lo encuentra libre y pone un 1. Con eso ha borrado el único rastro que había de C. Cuando B sale ve un 1, no avisa a nadie, y C se queda dormido con el mutex libre.
+
+B no puede saber si queda alguien dormido, y ante la duda tiene que poner el 2. Lo que cuesta equivocarse por un lado es una llamada, y por el otro, un hilo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-aviso-de-mas" titulo="Despertar a nadie" tipo="instrumento">
+
+<Instrumento id="ins-estados-del-futex" escena="libre" />
+
+Con tres hilos y la tercera versión de Drepper, busca una secuencia de pasos en la que alguien llame a `FUTEX_WAKE` sin que haya nadie dormido. Después busca la más corta.
+
+<Pista>
+
+Hace falta que el entero valga 2 y que quien lo puso ya no esté dormido.
+
+</Pista>
+
+<Solucion>
+
+A coge el mutex. B llega, lo ve cogido y pone un 2. Antes de que B se duerma, A sale, ve el 2 y avisa. No había nadie. Con dos hilos ya pasa, y no hace falta que se haya dormido nadie en ningún momento.
+
+La otra manera es la del texto. B se duerme, A lo despierta, B deja un 2 al cogerlo y, cuando sale, avisa sin que quede nadie.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="tiquetes-que-duermen" titulo="Un cerrojo de tiquetes que duerme" tipo="codigo">
+
+Cambia el cerrojo de tiquetes para que quien espera se duerma con `futex` en vez de girar. La palabra por la que se duerme será `toca`.
+
+Decide a cuántos hay que despertar en `unlock`. ¿Vale con uno?
+
+<Pista>
+
+`FUTEX_WAKE` no deja elegir a quién. ¿Y si despierta a uno que tiene el número 9 cuando toca el 7?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cerrojos/turno-dormido" archivo="turno.cpp" region="turno" />
+
+<Salida ejemplo="cerrojos/turno-dormido" paso="sumar" />
+
+Hay que despertarlos a todos. Con uno, el despertado puede ser el que no toca. Ve que no es su número y se vuelve a dormir, y el que tenía que entrar no se entera nunca.
+
+Se paga caro, porque de siete despertados se vuelven a dormir seis. Para evitarlo, cada hilo tendría que dormir por una palabra distinta, como hace cada uno con su nodo en MCS.
+
+Se le pasa a `futex` el valor que se acaba de leer, `va`, y no `mio`. Si entre la lectura y la llamada `toca` ha avanzado, el núcleo no nos duerme y volvemos a mirar.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="casi-nunca-coinciden" titulo="Si casi nunca coinciden" tipo="codigo">
+
+`compiten.cpp` recibe como argumento cuántas vueltas da cada hilo fuera entre salir y volver a entrar. Sin él da veinte. Ejecútalo con 20 000.
+
+Antes de mirar, di qué crees que pasará con la columna `repite` y con los `cambios` de MCS. Después explica por qué los de tiquetes y MCS dejan de repartir por igual.
+
+<Solucion>
+
+<Salida ejemplo="cerrojos/seis" paso="casi-nunca" />
+
+Ya no repite casi nadie, tampoco con los cerrojos que antes se quedaba siempre el mismo. Mientras uno está fuera, a los demás les da tiempo a pasar.
+
+MCS sube de un cambio por entrada a dos. Al salir no suele haber nadie detrás, y entonces tiene que comprobarlo con el `compare_exchange`. Antes siempre había alguien enganchado y se ahorraba ese paso.
+
+Los justos respetan el orden de llegada de los que están esperando. Si no espera nadie, no hay orden que respetar, y cada hilo entra tantas veces como le dé tiempo según lo que corra su procesador.
+
+Con el cerrojo casi siempre libre, lo que importa es la primera tabla del capítulo, la de lo que cuesta sin nadie delante.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cual-pondrias" titulo="Cuál pondrías" tipo="diseno">
+
+Elige un cerrojo para cada caso y di qué mirarías para saber si has acertado.
+
+1. Un programa de escritorio, con cuatro hilos, comparte una lista de tareas pendientes que se toca unas cien veces por segundo.
+2. Dentro del núcleo de un sistema operativo hay que proteger tres punteros. Se tarda veinte instrucciones, y mientras se tiene cogido el sistema no le puede quitar el procesador al que está dentro.
+3. Lo mismo, en una máquina de 128 núcleos en la que hay sesenta esperando a menudo.
+4. Un servidor tiene una caché de resultados con un solo cerrojo. Se ha medido que los hilos pasan esperando por él un tercio del tiempo.
+5. Un cerrojo se tiene cogido mientras se escribe en el disco.
+
+<Solucion>
+
+1. `std::mutex`. Cien veces por segundo no se nota nada, cueste lo que cueste. No hay nada que medir.
+2. Uno giratorio de los sencillos, que lea antes. Dormir costaría mucho más que veinte instrucciones, y aquí no puede pasar que el de dentro esté parado, que es lo que hunde a los giratorios.
+3. MCS. Con sesenta esperando, en cada salida hay dos o tres viajes de una línea en vez de sesenta, y como nadie pierde el procesador no aparece su punto débil. Miraría cuánto tarda en pasar de uno a otro según el número de los que esperan.
+4. Partirlo. Si las claves se reparten bien, con 64 cerrojos dejarían de encontrarse casi siempre. Otro cerrojo mejor seguiría dejando pasar a uno cada vez. Comprobaría que el tercio baja, y que lo que se espera no es la respuesta de la base de datos con el cerrojo cogido.
+5. Ninguno arregla eso. Hay que sacar la escritura de dentro. Se prepara el texto con el cerrojo cogido, se suelta y luego se escribe. Si no se puede, un mutex que duerma, porque en lo que tarda un disco se podrían haber ejecutado cientos de miles de instrucciones, o millones.
+
+</Solucion>
+</Ejercicio>

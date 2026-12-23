@@ -84,6 +84,8 @@ export interface FalloDeExpresion {
   readonly clase: 'error' | 'limite';
   readonly mensaje: string;
   readonly regla: string | null;
+  /** Para saberlo habría que deducir los tipos de una plantilla o de un `auto`. */
+  readonly porDeducir?: true;
   readonly nodo: IdNodo;
   readonly desde: number;
   readonly hasta: number;
@@ -277,6 +279,12 @@ class Juez {
     return new FalloAlJuzgar({ clase: 'limite', mensaje, regla: null, nodo, desde, hasta });
   }
 
+  /** Lo que se queda sin saber porque aquí no se deduce nada: para eso está la otra mesa. */
+  private hayQueDeducir(donde: Expresion, mensaje: string): FalloAlJuzgar {
+    const { fallo } = this.limite(donde, mensaje);
+    return new FalloAlJuzgar({ ...fallo, porDeducir: true });
+  }
+
   /**
    * Por qué un «no compila» sobre esta expresión no sería de fiar: en ella hay una clase que hereda o que no
    * está escrita aquí, o un tipo que no se ha calculado. `null` si todo lo que hay se conoce.
@@ -349,7 +357,7 @@ class Juez {
   }
 
   /** Lo que pasa al dar algo a un parámetro: puede que haya que copiarlo, y puede que no se deje. */
-  private exigirLlegada(donde: Expresion, dado: Operando, destino: Tipo): void {
+  exigirLlegada(donde: Expresion, dado: Operando, destino: Tipo): void {
     const deReferencia = destino.clase === 'referencia';
     const a = deReferencia ? destino.a : destino;
     const conversion = ligar(dado, destino, this.constructores);
@@ -455,6 +463,13 @@ class Juez {
           expresion,
           'Una lista entre llaves no es una expresión: no tiene tipo ni categoría.',
         );
+      case 'requiere':
+        return juicioDe({
+          tipo: BOOL,
+          categoria: 'prvalue',
+          porque: 'Un `requires` vale `true` si todo lo que pide compila, y `false` si algo no compila.',
+          regla: '[expr.prim.req.general] ¶2',
+        });
       case 'opaca':
         throw this.limite(expresion, 'Esta mesa no desmonta lo que hay aquí.');
     }
@@ -548,13 +563,13 @@ class Juez {
 
   private comprobarConocido(expresion: Expresion, { tipo, nombre, enPlantilla, bits }: Conocido): void {
     if (enPlantilla) {
-      throw this.limite(
+      throw this.hayQueDeducir(
         expresion,
         `\`${nombre}\` es una plantilla, y deducir sus tipos es cosa de la otra mesa.`,
       );
     }
     if (marcadorDentroDe(tipo))
-      throw this.limite(
+      throw this.hayQueDeducir(
         expresion,
         `El tipo de \`${nombre}\` lo deduce el compilador, y eso es cosa de la otra mesa.`,
       );
@@ -1312,7 +1327,7 @@ class Juez {
   ): Llamable {
     const dePlantilla = candidatas.find(({ conocido }) => conocido?.enPlantilla === true);
     if (dePlantilla !== undefined)
-      throw this.limite(
+      throw this.hayQueDeducir(
         expresion,
         `${mayuscula(quien)} es una plantilla, y deducir sus tipos es cosa de la otra mesa.`,
       );
@@ -2120,14 +2135,32 @@ export function juzgar(expresion: Expresion, analisis: Analisis, significado: Si
     juez.juzgar(expresion);
     return { juicios: juez.juicios, fallo: null };
   } catch (error) {
-    if (!(error instanceof FalloAlJuzgar)) throw error;
-    const { fallo } = error;
-    // Decir que algo no compila pide estar seguro: si hay algo que aquí no se sigue, se dice eso.
-    const duda = fallo.clase === 'error' ? juez.loQueNoSeSigue(fallo) : null;
-    return {
-      juicios: juez.juicios,
-      fallo: duda === null ? fallo : { ...fallo, clase: 'limite', mensaje: duda, regla: null },
-    };
+    return { juicios: juez.juicios, fallo: conSusDudas(error, juez) };
+  }
+}
+
+/** Decir que algo no compila pide estar seguro: si hay algo que aquí no se sigue, se dice eso. */
+function conSusDudas(error: unknown, juez: Juez): FalloDeExpresion {
+  if (!(error instanceof FalloAlJuzgar)) throw error;
+  const { fallo } = error;
+  const duda = fallo.clase === 'error' ? juez.loQueNoSeSigue(fallo) : null;
+  return duda === null ? fallo : { ...fallo, clase: 'limite', mensaje: duda, regla: null };
+}
+
+/** ¿Puede ese valor acabar en algo de ese tipo? Puede que haya que copiarlo, y que no se deje. */
+export function exigirQueLlegue(
+  dado: Operando,
+  destino: Tipo,
+  donde: Expresion,
+  analisis: Analisis,
+  significado: Significado,
+): FalloDeExpresion | null {
+  const juez = juezDe(donde, analisis, significado);
+  try {
+    juez.exigirLlegada(donde, dado, destino);
+    return null;
+  } catch (error) {
+    return conSusDudas(error, juez);
   }
 }
 

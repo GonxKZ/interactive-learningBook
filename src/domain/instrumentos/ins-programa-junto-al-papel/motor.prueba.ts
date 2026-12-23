@@ -176,12 +176,16 @@ describe('las escenas del capítulo', () => {
     expect(historia('preguntas-al-reves').final.maquina.problema).toBeNull();
   });
 
-  it('de un tirón y línea a línea llegan hasta el final del programa', () => {
-    for (const id of ['de-un-tiron', 'linea-a-linea']) {
-      const { final } = historia(id);
-      expect(final.maquina.codigo).toBe(0);
-      expect(motor.siguiente(final)).toBeNull();
-    }
+  it('de un tirón llega hasta el final del programa', () => {
+    const { final } = historia('de-un-tiron');
+    expect(final.maquina.codigo).toBe(0);
+    expect(motor.siguiente(final)).toBeNull();
+  });
+
+  it('línea a línea acaba cuando la primera que rebota ya está apuntada', () => {
+    const { frases, final } = historia('linea-a-linea');
+    expect(frases.at(-1)).toBe('Guarda `1` en `rebotes`, que valía `0`.');
+    expect(final.hoja).toHaveLength(3);
   });
 });
 

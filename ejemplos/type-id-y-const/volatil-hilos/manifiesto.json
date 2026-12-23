@@ -1,0 +1,32 @@
+{
+  "id": "type-id-y-const/volatil-hilos",
+  "titulo": "volatile entre dos hilos",
+  "determinista": true,
+  "archivos": [
+    "cuenta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "Dos hilos que suman, con GCC",
+      "orden": "g++ -std=c++23 -g -fsanitize=thread cuenta.cpp -o cuenta && ./cuenta 2>&1 | grep -om1 \"data race\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "data race"
+        }
+      }
+    },
+    {
+      "id": "cuenta-clang",
+      "titulo": "Dos hilos que suman, con Clang",
+      "orden": "clang++ -std=c++23 -g -fsanitize=thread cuenta.cpp -o cuenta && ./cuenta 2>&1 | grep -om1 \"data race\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "data race"
+        }
+      }
+    }
+  ]
+}

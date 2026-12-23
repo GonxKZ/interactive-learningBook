@@ -1,0 +1,77 @@
+{
+  "id": "que-es-un-tipo/uno-mas-hola",
+  "huella": "a728888c450c3bccb046c0303e52cbd11789c722b208da051da4c4e10e276044",
+  "huellas": {
+    "manifiesto": "c9cfa85201a875055e70f1c022bda70250d641ad2739baebd1b58ddf0451c0b3",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "70ab0faf21dd3b97a189b7fcbc7ac1c5dcac2c5cac49ffe2441f408d5b8157f2"
+      },
+      {
+        "nombre": "suma.rs",
+        "huella": "7e20556cbfeb8db4515034d03281704d77d9eeae868f20e51d0b0d553da51f0b"
+      },
+      {
+        "nombre": "suma.py",
+        "huella": "feb8b8cd3f08ecf05651b5c284d6926a0fa1023cc575573bc2a1e4c68685ec9a"
+      },
+      {
+        "nombre": "suma.js",
+        "huella": "f0088a624a129612670494395b2703cf623977c23a5646759ce425af70c8f01c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:53.827Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ola\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ola\n",
+      "errores": "suma.cpp:4:26: warning: adding 'int' to a string does not append to the string [-Wstring-plus-int]\n    4 |     std::println(\"{}\", 1 + \"hola\");\n      |                        ~~^~~~~~~~\nsuma.cpp:4:26: note: use array indexing to silence this warning\n1 warning generated.\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 suma.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: cannot add `&str` to `{integer}`\n --> suma.rs:2:22\n  |\n2 |     println!(\"{}\", 1 + \"hola\");\n  |                      ^ no implementation for `{integer} + &str`\n  |\n  = help: the trait `Add<&str>` is not implemented for `{integer}`\n  = help: the following other types implement trait `Add<Rhs>`:\n            `&f128` implements `Add<f128>`\n            `&f128` implements `Add`\n            `&f16` implements `Add<f16>`\n            `&f16` implements `Add`\n            `&f32` implements `Add<f32>`\n            `&f32` implements `Add`\n            `&f64` implements `Add<f64>`\n            `&f64` implements `Add`\n          and 56 others\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "python",
+      "orden": "python3 suma.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"suma.py\", line 1, in <module>\n    print(1 + \"hola\")\n          ~~^~~~~~~~\nTypeError: unsupported operand type(s) for +: 'int' and 'str'\n"
+    },
+    {
+      "id": "javascript",
+      "orden": "node suma.js",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1hola\n",
+      "errores": ""
+    }
+  ]
+}

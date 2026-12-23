@@ -1,0 +1,29 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/giro",
+  "huella": "1de5530492c3210d2d3b036d3677bf844e1182a1033f4c3df60b0cd5c81ef353",
+  "huellas": {
+    "manifiesto": "1c047ba4450616be2697083ae94ec9060c9aaecf12ad5363297693844b22ba5d",
+    "archivos": [
+      {
+        "nombre": "giro.cpp",
+        "huella": "ff6cd08420b6345c9e73d11ac22d53cf7a9d193e38bb0836c0eb9f2c38c2070e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:59:45.798Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror giro.cpp -o giro && ./giro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       con matriz   con cuaternión\n 0 s:        1 m            1 m\n 1 s:     1.09 m            1 m\n10 s:     2.27 m            1 m\n60 s:      138 m            1 m\nen un minuto son 30 vueltas, y al cuaternión le faltan 2.5 grados\n",
+      "errores": ""
+    }
+  ]
+}

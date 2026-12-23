@@ -1,0 +1,32 @@
+{
+  "id": "tablas-hash/cuantas-mira",
+  "titulo": "Cuántas claves compara una búsqueda",
+  "archivos": [
+    "mirar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con claves al azar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 mirar.cpp -o mirar && ./mirar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^1000000 claves en 1447153 casillas: +1\\.35 comparadas"
+        }
+      }
+    },
+    {
+      "id": "elegidas",
+      "titulo": "Con claves elegidas para que choquen",
+      "orden": "./mirar elegidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^  20000 claves en   20753 casillas: 10000\\.50 comparadas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

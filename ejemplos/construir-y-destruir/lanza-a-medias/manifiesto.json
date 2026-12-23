@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/lanza-a-medias",
+  "titulo": "Un constructor que lanza",
+  "archivos": [
+    "lanza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Crear una partícula sin masa",
+      "orden": "g++ -std=c++23 -Wall -Wextra lanza.cpp -o lanza && ./lanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

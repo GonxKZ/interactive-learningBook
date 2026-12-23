@@ -1,0 +1,62 @@
+{
+  "id": "concurrencia-y-paralelismo/crear",
+  "huella": "44c502368df5904c69c2c6c0456221eae2aa0dd45bf80109d9e0718172202b73",
+  "huellas": {
+    "manifiesto": "593e9d1fb583c30b33b00fe094fd0f454dbf862d3d1b04ae86a9cb93bdb59c0b",
+    "archivos": [
+      {
+        "nombre": "uno.cpp",
+        "huella": "2eecb5afb1e151357df75225535bb9b422aab39378ef13988fa4c10c96b0aea2"
+      },
+      {
+        "nombre": "crear.cpp",
+        "huella": "2ba52a02e13053c4e1bfe5c447618f4ac46df219b04e7c6ffa25db574139718d"
+      },
+      {
+        "nombre": "vacio.c",
+        "huella": "366901f2c686eb371561aa49ffe2c3243b86fdb3ea762fcd7d5ddecd689c4d5d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:39:33.908Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.55
+  },
+  "pasos": [
+    {
+      "id": "traza",
+      "orden": "g++ -std=c++23 -O2 uno.cpp -o uno && strace -f -o traza.txt ./uno && sed -n '/clone3/,$p' traza.txt | grep -oP '^\\d+ +\\K\\w+(?=\\()' | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      1 clone3\n      1 exit\n      1 exit_group\n      1 futex\n      1 madvise\n      1 mmap\n      1 mprotect\n      2 munmap\n      1 rseq\n      3 rt_sigprocmask\n      1 set_robust_list\n",
+      "errores": ""
+    },
+    {
+      "id": "traza-en-c",
+      "orden": "gcc -std=gnu23 -O2 vacio.c -o vacio && strace -f -o traza.txt ./vacio && sed -n '/clone3/,$p' traza.txt | grep -oP '^\\d+ +\\K\\w+(?=\\()' | sort | uniq -c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      1 clone3\n      1 exit\n      1 exit_group\n      1 futex\n      1 madvise\n      1 rseq\n      3 rt_sigprocmask\n      1 set_robust_list\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra crear.cpp -o crear && ./crear",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llamarlo                   0.004 µs\ndárselo al que espera      1.691 µs\ncrear un hilo             85.691 µs\n",
+      "errores": ""
+    }
+  ]
+}

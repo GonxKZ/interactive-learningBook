@@ -1,0 +1,29 @@
+{
+  "id": "dificultar-el-ataque/guardian",
+  "huella": "47a482dbb20247625ff951ea5e1ec2772c5d2cf89e510e9916bcde9139403b20",
+  "huellas": {
+    "manifiesto": "e001726b763df617a22ddf99d527865c324071c427500e1f3e4aed7e8b742f45",
+    "archivos": [
+      {
+        "nombre": "ficha.c",
+        "huella": "310b0ffb91f0f3421746886e716e8d40454401aadcb904a5d37aaa79eadf50af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:44:32.545Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra ficha.c -o ficha && ./ficha",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Reina, administrador: 0\nla ficha está estropeada, no me fío de ella\n",
+      "errores": ""
+    }
+  ]
+}

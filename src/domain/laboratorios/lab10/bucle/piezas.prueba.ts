@@ -150,6 +150,12 @@ it('atado a una pantalla rápida, la partida va por delante del reloj', () => {
   expect(cifraDe(pantalla, 'Va por detrás del reloj')).toBeUndefined();
 });
 
+it('si solo los separa el redondeo, van a la vez', () => {
+  // A 10 imágenes por segundo, los veinte primeros pasos suman 3e-17 segundos más de lo que marca el reloj.
+  const pantalla = ver(tras(26, { nivel: 'llano', hercios: 10 }), 'pantalla');
+  expect(cifraDe(pantalla, 'Va por detrás del reloj')).toBe('0 ms');
+});
+
 describe('la tecla de saltar', () => {
   it('cuenta las que faltan y la próxima', () => {
     const teclado = ver(tras(0, { teclas: [30_000, 60_000] }), 'teclado');

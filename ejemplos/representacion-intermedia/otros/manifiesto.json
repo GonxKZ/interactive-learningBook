@@ -1,0 +1,77 @@
+{
+  "id": "representacion-intermedia/otros",
+  "titulo": "El mismo programa en las formas de otros compiladores",
+  "archivos": [
+    "reparte.c",
+    "Suma.java"
+  ],
+  "pasos": [
+    {
+      "id": "mem2reg",
+      "titulo": "Las phi que pone LLVM",
+      "orden": "clang -O0 -Xclang -disable-O0-optnone -fno-discard-value-names \\\n  -S -emit-llvm reparte.c -o reparte.ll\nopt -passes=mem2reg -S reparte.ll | grep -E '^[a-z.]+:|phi' | sed 's/ *;.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "phi i64"
+        }
+      }
+    },
+    {
+      "id": "domtree",
+      "titulo": "El árbol de dominadores que calcula LLVM",
+      "orden": "clang -O0 -Xclang -disable-O0-optnone -fno-discard-value-names \\\n  -S -emit-llvm reparte.c -o reparte.ll\nopt -disable-output -passes='mem2reg,print<domtree>' reparte.ll 2>&1 |\n  grep '\\] %' | sed 's/ {.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[5] %for.inc"
+        }
+      }
+    },
+    {
+      "id": "gcc-ssa",
+      "titulo": "Las phi que pone GCC",
+      "orden": "gcc -O1 -fdump-tree-ssa=/dev/stdout -c reparte.c | grep -E '^  <bb|PHI'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "PHI"
+        }
+      }
+    },
+    {
+      "id": "generic",
+      "titulo": "GENERIC, el árbol de GCC escrito como C",
+      "orden": "gcc -fdump-tree-original=/dev/stdout -c reparte.c | grep -A8 'if (resto'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total = total + tercio"
+        }
+      }
+    },
+    {
+      "id": "rtl",
+      "titulo": "Una suma en RTL",
+      "orden": "gcc -O2 -fdump-rtl-expand=/dev/stdout -c reparte.c |\n  grep -B1 -A1 'plus:DI (reg/v:DI [0-9]* \\[ i \\])'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plus:DI"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "El mismo bucle de suma_cuadrados, para la máquina de Java",
+      "orden": "javac Suma.java\njavap -c Suma.class | sed -n '/ cuadrados/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ladd"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

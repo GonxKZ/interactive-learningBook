@@ -1,0 +1,59 @@
+{
+  "id": "rx-destructor-en-cada-salida",
+  "titulo": "Los close que no están en el programa",
+  "archivo": "procesar.cpp",
+  "capas": [
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "contiene": "call open@PLT",
+      "texto": "El constructor se ha metido dentro de la función. De él queda esta llamada."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movl $2, %ebp",
+      "texto": "`ebp` va a guardar lo que devuelva la función. Se decide aquí, y todavía no se sale."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": ".L2:",
+      "texto": "Aquí llegan los tres `return`. El compilador ha escrito el cierre una sola vez y ha mandado a las tres salidas a este sitio."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "call _Z6avisarv@PLT",
+      "texto": "`avisar` puede lanzar. En ese caso no se vuelve a la línea de abajo, y una tabla del ejecutable dice que hay que seguir en `.L8`."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq %rax, %rbp",
+      "texto": "A esta línea solo se llega con una excepción. Guarda dónde está mientras se cierra el archivo."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "_Z8procesarPKc.cold:",
+      "texto": "GCC se lleva lejos lo que casi nunca se ejecuta, para que no ocupe sitio en la caché junto a lo demás."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": ".L3:",
+      "texto": "El segundo cierre es el de la excepción. Es la misma llamada, sin nada que devolver."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "call _Unwind_Resume@PLT",
+      "texto": "Con el archivo ya cerrado, la excepción sigue subiendo."
+    }
+  ]
+}

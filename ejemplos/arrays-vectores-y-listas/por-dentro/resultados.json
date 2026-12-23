@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/por-dentro",
+  "huella": "c97ab7f5095b3a0910502fa79172198b7b1a441b4dcd61ed7872c418f059b51b",
+  "huellas": {
+    "manifiesto": "5763129d785eb1793c197294c9028fb2e88556e2330beb9a4660bb866ea7e28b",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "3d1b3c6a6e305072769af506ead5b95d7ed59ba2a7519ff75643e48684d61328"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:54:21.756Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un long ocupa          8 bytes\nel objeto vector ocupa 24\nel objeto list ocupa   24\nen el vector, de un número al siguiente hay 8\nen la lista, de un número al siguiente hay  32\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "evaluacion-perezosa/efectos",
+  "titulo": "Leer cuando ya es tarde",
+  "archivos": [
+    "archivo.py",
+    "arreglado.py",
+    "notas.txt"
+  ],
+  "pasos": [
+    {
+      "id": "archivo",
+      "titulo": "Un archivo cerrado",
+      "orden": "python3 archivo.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "arreglado",
+      "titulo": "Abierto mientras hace falta",
+      "orden": "python3 arreglado.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "['leche', 'pan']"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

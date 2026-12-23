@@ -1,0 +1,150 @@
+---
+/**
+ * Un momento de la historia: qué no se podía hacer, qué se inventó, qué resolvió y qué dejó pendiente. Después, los
+ * momentos con los que está unido, en su tira de tiempo y contados uno a uno, quién lo documenta y dónde sale en el
+ * libro. Al pasar la última página se llega al siguiente por años.
+ */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { estratoDeHito } from '#aplicacion/historia/corte.ts';
+import { unionesDe, vecinosDeAsunto } from '#aplicacion/historia/uniones.ts';
+import type { ClaseDeUnion } from '#aplicacion/historia/uniones.ts';
+import { indexarHistoria } from '#dominio/hipergrafo/consultas.ts';
+import type { Hito as DatosDeHito } from '#dominio/hipergrafo/hipergrafo.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import { apariciones, responsableDe } from '#ui/editorial/consultas.ts';
+import Cronologia from '#ui/editorial/Cronologia.astro';
+import Editorial from '#ui/editorial/Editorial.astro';
+import Lugar from '#ui/editorial/en-linea/Lugar.astro';
+import Responsable from '#ui/editorial/en-linea/Responsable.astro';
+import Obras from '#ui/historia/Obras.astro';
+import '#ui/historia/historia.css';
+
+interface Props {
+  hito: DatosDeHito;
+}
+export async function getStaticPaths() {
+  const { hitos } = (await abrirLibro()).biblioteca.hipergrafo;
+  return hitos.map((hito) => ({ params: { hito: hito.id }, props: { hito } }));
+}
+
+const ROTULO: Readonly<Record<ClaseDeUnion, string>> = {
+  resuelve: 'Lo que quedaba pendiente',
+  'parte-de': 'De dónde viene la idea',
+  'lo-resuelve': 'Quién resolvió lo que dejó',
+  'influye-en': 'A dónde llegó la idea',
+  comparar: 'Con qué se compara',
+  'memoria-y-maquina': 'La memoria y la máquina',
+  'mismo-asunto': 'Trata de lo mismo que',
+};
+
+const { hito } = Astro.props;
+const libro = await abrirLibro();
+const { biblioteca, contenido } = libro;
+const raiz = import.meta.env.BASE_URL;
+const historia = indexarHistoria(biblioteca.hipergrafo);
+const lugar = historia.posicion(hito.id);
+const numero = estratoDeHito(contenido.plan)(hito);
+const volumen = contenido.plan.find((uno) => uno.numero === numero);
+const uniones = unionesDe(historia, hito.id);
+const { antes, despues } = vecinosDeAsunto(historia, hito);
+const vecinos = [antes, despues].flatMap((uno) => uno ?? []);
+/** Los que ya salen en alguna unión están contados. */
+const unidos = new Set(uniones.flatMap((grupo) => grupo.uniones.map((una) => una.hito.id)));
+const sueltos = vecinos.filter(({ id }) => !unidos.has(id));
+const enLaTira = [...new Set([hito.id, ...unidos, ...vecinos.map(({ id }) => id)])];
+const temas = biblioteca.hipergrafo.hiperaristas.filter(({ hitos }) => hitos.includes(hito.id));
+const narra = responsableDe(contenido.plan, 'hitos', hito.id);
+const lugares = apariciones(libro, `hito:${hito.id}`).filter((uno) => uno !== `capitulo:${narra?.id ?? ''}`);
+const paginaDe = (otro: DatosDeHito | undefined): string | null =>
+  otro === undefined ? null : direccionDe(`hito:${otro.id}`, raiz);
+---
+
+<Documento
+  titulo={`${hito.titulo}, ${hito.anio}`}
+  descripcion={hito.queResolvio}
+  {...(volumen === undefined ? {} : { volumen })}
+>
+  <Libro
+    volumen={numero}
+    leido={(lugar + 1) / historia.hitos.length}
+    cabeceras={['Historia', String(hito.anio)]}
+    anterior={paginaDe(historia.hitos[lugar - 1]) ?? `${raiz}historia/`}
+    siguiente={paginaDe(historia.hitos[lugar + 1])}
+  >
+    <Editorial libro={libro}>
+      <header class="portadilla his-cabecera">
+        <p class="portadilla__volumen">
+          <a href={`${raiz}historia/`}>Historia. {hito.arco}</a>
+        </p>
+        <div class="portadilla__trama" data-trama aria-hidden="true"></div>
+        <p class="portadilla__numero">{hito.anio}</p>
+        <h1>{hito.titulo}</h1>
+        <p class="portadilla__pregunta">{hito.queResolvio}</p>
+      </header>
+      <h2 id="problema">El problema</h2>
+      <p>{hito.problemaPrevio}</p>
+      <h2 id="idea">La idea</h2>
+      <p>{hito.mecanismo}</p>
+      <h2 id="pendiente">Lo que dejó por resolver</h2>
+      <p>{hito.nuevoLimite}</p>
+      {narra !== null && <Responsable verbo="Lo cuenta" capitulo={narra} />}
+      {enLaTira.length > 1 && (
+        <>
+          <h2 id="uniones">Antes y después</h2>
+          <Cronologia hitos={enLaTira} breve />
+        </>
+      )}
+      {uniones.map(({ clase, uniones: suyas }) => (
+        <>
+          <h3>{ROTULO[clase]}</h3>
+          <ul class="his-uniones">
+            {suyas.map(({ hito: otro, porQue }) => (
+              <li>
+                <p>
+                  <a href={paginaDe(otro)}>{otro.titulo}</a>, {otro.anio}.
+                </p>
+                <p>{porQue}</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
+      {sueltos.length > 0 && (
+        <>
+          <h3>Al lado, en «{hito.arco}»</h3>
+          <ul class="his-uniones">
+            {sueltos.map((otro) => (
+              <li>
+                <p>
+                  <a href={paginaDe(otro)}>{otro.titulo}</a>, {otro.anio}.
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p>Van seguidos por años, y eso no quiere decir que uno respondiera al otro.</p>
+        </>
+      )}
+      <h2 id="obras">Quién lo cuenta</h2>
+      <Obras biblioteca={biblioteca} ids={hito.recursos} />
+      {(lugares.length > 0 || temas.length > 0) && (
+        <>
+          <h2 id="libro">Por dónde seguir</h2>
+          <ul class="his-lista">
+            {lugares.map((uno) => (
+              <li>
+                <Lugar elemento={uno} />
+              </li>
+            ))}
+            {temas.map(({ id, titulo }) => (
+              <li>
+                <a href={direccionDe(`hiperarista:${id}`, raiz)}>{titulo}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Editorial>
+  </Libro>
+</Documento>

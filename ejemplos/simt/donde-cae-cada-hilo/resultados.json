@@ -1,0 +1,37 @@
+{
+  "id": "simt/donde-cae-cada-hilo",
+  "huella": "e334deff546dd55e1a7522a58a7d0d0aec79ed4f9f01b90e4b1bcca290e5b453",
+  "huellas": {
+    "manifiesto": "7e83f77592b4aebe72e11ea1453f5a48547d0bd45641c0f3c3f201da7b4d3bf1",
+    "archivos": [
+      {
+        "nombre": "donde.cu",
+        "huella": "657aca9590d82a292c0b91f5e9878665f2632fa5ce73e70baaa4c8077b80a679"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:55:45.431Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 59.63
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 donde.cu -o donde && ./donde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque 0, hilo  0: SM  0, warp 0, carril  0\nbloque 0, hilo  1: SM  0, warp 0, carril  1\nbloque 0, hilo 31: SM  0, warp 0, carril 31\nbloque 0, hilo 32: SM  0, warp 1, carril  0\nbloque 0, hilo 39: SM  0, warp 1, carril  7\nbloque 1, hilo  0: SM  2, warp 0, carril  0\nbloque 1, hilo  1: SM  2, warp 0, carril  1\nbloque 1, hilo 31: SM  2, warp 0, carril 31\nbloque 1, hilo 32: SM  2, warp 1, carril  0\nbloque 1, hilo 39: SM  2, warp 1, carril  7\nbloque 2, hilo  0: SM  4, warp 0, carril  0\nbloque 2, hilo  1: SM  4, warp 0, carril  1\nbloque 2, hilo 31: SM  4, warp 0, carril 31\nbloque 2, hilo 32: SM  4, warp 1, carril  0\nbloque 2, hilo 39: SM  4, warp 1, carril  7\n",
+      "errores": ""
+    }
+  ]
+}

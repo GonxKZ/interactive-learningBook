@@ -1,0 +1,45 @@
+{
+  "id": "paradigmas/quien-cuenta",
+  "huella": "725ee61725b7329e79ab7eb0ec3238858af96a86790af2dae8e27d20b6db81ac",
+  "huellas": {
+    "manifiesto": "7ce3aa43a7fa02d60e278d8e68598378daa157e57e310d18e92666eabb4743ff",
+    "archivos": [
+      {
+        "nombre": "antes.py",
+        "huella": "ac3f0907d4e0f297cfec9955afb453c3697df017cf8a62eda65823540a8d1d5b"
+      },
+      {
+        "nombre": "sin_estado.py",
+        "huella": "6eab42d2c462a274d6b38fd665005509b0c4a51a84c21ea9e42b4cd19a63b4e2"
+      },
+      {
+        "nombre": "con_estado.py",
+        "huella": "d00bb2a93cf69bdd687c88fdbb27bc2adf1e3fe81526b9e4b05ccfdc7ca079e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:24.245Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 antes.py; python3 sin_estado.py; python3 con_estado.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[25, 25, 4]\n([25, 25, 4], 4)\n[25, 25, 4] 4\n",
+      "errores": ""
+    },
+    {
+      "id": "cambios",
+      "orden": "for f in sin_estado con_estado; do echo \"$f.py: $(diff antes.py $f.py | grep -c \"^> *[^ ]\") líneas nuevas o cambiadas\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin_estado.py: 16 líneas nuevas o cambiadas\ncon_estado.py: 4 líneas nuevas o cambiadas\n",
+      "errores": ""
+    }
+  ]
+}

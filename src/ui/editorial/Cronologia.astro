@@ -15,6 +15,8 @@ import Hito from './en-linea/Hito.astro';
 
 interface Props {
   hitos: readonly string[];
+  /** Sin contar de qué sale cada uno. Es para las páginas que ya lo cuentan aparte. */
+  breve?: boolean;
 }
 const alcance = alcanceDe(Astro.locals);
 const cronologia = alcance === null ? null : prepararCronologia(alcance, Astro.props.hitos);
@@ -79,18 +81,19 @@ const momentosUsados = new Set(
               <p class="ed-crono-titulo">
                 <Hito id={fila.hito.id}>{fila.hito.titulo}</Hito>
               </p>
-              {fila.causas.map(({ vinculo, hito, porQue, respuesta }) => (
-                <p class="ed-crono-causa" data-vinculos={vinculo}>
-                  Sale de <Hito id={hito.id}>{hito.titulo}</Hito>.{' '}
-                  {respuesta === null ? (
-                    conPunto(porQue)
-                  ) : (
-                    <>
-                      <b>Problema.</b> {conPunto(porQue)} <b>Respuesta.</b> {conPunto(respuesta)}
-                    </>
-                  )}
-                </p>
-              ))}
+              {!Astro.props.breve &&
+                fila.causas.map(({ vinculo, hito, porQue, respuesta }) => (
+                  <p class="ed-crono-causa" data-vinculos={vinculo}>
+                    Sale de <Hito id={hito.id}>{hito.titulo}</Hito>.{' '}
+                    {respuesta === null ? (
+                      conPunto(porQue)
+                    ) : (
+                      <>
+                        <b>Problema.</b> {conPunto(porQue)} <b>Respuesta.</b> {conPunto(respuesta)}
+                      </>
+                    )}
+                  </p>
+                ))}
             </div>
             <span class="ed-crono-tiempo" aria-hidden="true">
               {cronologia.anios.map(({ x }) => (

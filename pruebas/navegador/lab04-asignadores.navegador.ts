@@ -42,7 +42,8 @@ const bloquesDe = (mesa: Locator, clave: string): Locator =>
 
 test('los cinco atienden las mismas órdenes, y cada uno dice cuánto ocupa', async ({ page }) => {
   const mesa = await abrir(page, 'la-misma-lista-para-los-cinco');
-  await pasos(mesa, 4);
+  // Tras diez operaciones de la traza quedan cuatro peticiones sin devolver.
+  await pasos(mesa, 10);
   for (const clave of ['arena', 'pool', 'slab', 'buddy', 'lista']) {
     await expect(bloquesDe(mesa, clave)).toHaveCount(4);
   }
@@ -52,7 +53,7 @@ test('los cinco atienden las mismas órdenes, y cada uno dice cuánto ocupa', as
 
 test('al tocar la tira de uno se ven sus trozos', async ({ page }) => {
   const mesa = await abrir(page, 'la-misma-lista-para-los-cinco', 390, 844);
-  await pasos(mesa, 6);
+  await pasos(mesa, 10);
   await expect(bloquesDe(mesa, 'buddy').first()).not.toBeInViewport();
   await pieza(mesa, 'buddy').click();
   await expect(bloquesDe(mesa, 'buddy').first()).toBeInViewport();

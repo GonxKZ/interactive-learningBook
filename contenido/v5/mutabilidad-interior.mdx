@@ -128,7 +128,7 @@ Se podría pensar que `Cell` hace un molde de puntero por debajo, quita el `cons
 
 <Salida ejemplo="mutabilidad-interior/suposicion" paso="molde" />
 
-No siempre lo ve. Basta con dar el molde en una línea y escribir en la siguiente, y entonces compila sin un aviso. El `inline(never)` está para que la llamada siga siendo una llamada:
+No siempre lo ve. Basta con dar el molde en una línea y escribir en la siguiente, y entonces compila sin un aviso. El `inline(never)` impide que `poner` se meta dentro de `main`, donde el compilador vería la escritura:
 
 <Codigo ejemplo="mutabilidad-interior/suposicion" archivo="a-escondidas.rs" />
 
@@ -140,7 +140,7 @@ No siempre lo ve. Basta con dar el molde en una línea y escribir en la siguient
 
   <Salida ejemplo="mutabilidad-interior/suposicion" paso="a-escondidas" />
 
-  En memoria hay un 2 en los dos casos. Al optimizar, el compilador escribe el 1 que ya conocía, sin ir a mirar.
+  Al optimizar, la llamada desaparece. `poner` recibe una `&` y no devuelve nada, así que para el compilador no puede haber hecho nada, y la quita. El 2 no se llega a escribir.
 
   </Respuesta>
 </Predice>
@@ -153,7 +153,7 @@ El motivo está en lo que da por hecho detrás de una `&`. Estas dos funciones l
 
 `normal` no lee nada. Llama a `avisar` y devuelve un 1, que es «sí, son iguales». El compilador sabe que detrás de una `&i32` nada cambia mientras la referencia viva, así que la comparación sobra. `con_celda` lee antes, guarda el valor en `ebp` y lo compara después con lo que haya en memoria.
 
-Si alguien cambiara el número por detrás en la primera, la función diría que no ha cambiado. Es lo que ha pasado con el 1 de antes. Por eso la documentación lo llama <T id="comportamiento-indefinido">comportamiento indefinido</T>, y señala una única puerta, `UnsafeCell` <F id="10-2026-rust-std-unsafecell" en="Descripción de UnsafeCell" />. Es el tipo que le dice al compilador que no dé nada por hecho. `Cell`, `RefCell` y las demás tienen una dentro. Se puede hacer una celda propia en pocas líneas:
+Si alguien cambiara el número por detrás en la primera, la función diría que no ha cambiado. Aquí sobra la lectura y en el programa de antes sobraba la llamada, por la misma suposición. Por eso la documentación lo llama <T id="comportamiento-indefinido">comportamiento indefinido</T>, y señala una única puerta, `UnsafeCell` <F id="10-2026-rust-std-unsafecell" en="Descripción de UnsafeCell" />. Es el tipo que le dice al compilador que no dé nada por hecho. `Cell`, `RefCell` y las demás tienen una dentro. Se puede hacer una celda propia en pocas líneas:
 
 <Codigo ejemplo="mutabilidad-interior/suposicion" archivo="celda.rs" />
 

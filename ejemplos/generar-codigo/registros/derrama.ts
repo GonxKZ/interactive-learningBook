@@ -67,12 +67,13 @@ export function usosDe(funcion: Funcion): Map<string, number> {
   const usos = new Map<string, number>();
   const bucle = enBucle(funcion);
   for (const { nombre, instrucciones } of funcion.bloques)
-    for (const { destino, operandos } of instrucciones)
-      for (const valor of [destino ?? '', ...operandos])
-        usos.set(
-          valor,
-          (usos.get(valor) ?? 0) + (bucle.has(nombre) ? 10 : 1),
-        );
+    for (const { destino, operacion, operandos } of instrucciones)
+      for (const valor of [destino ?? '', ...operandos]) {
+        // Lo que ya va y viene de la pila no se puede acortar más.
+        const veces = /carga|guarda/.test(operacion) ? Infinity : 1;
+        const peso = bucle.has(nombre) ? 10 : 1;
+        usos.set(valor, (usos.get(valor) ?? 0) + veces * peso);
+      }
   return usos;
 }
 // endregion

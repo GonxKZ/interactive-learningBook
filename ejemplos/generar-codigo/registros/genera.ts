@@ -51,7 +51,8 @@ const pon = (linea: string): void => {
 /** De memoria a memoria no hay `movq`: se pasa por `%rax`. */
 function mueve(de: string, a: string): void {
   if (de === a) return;
-  if (!de.endsWith(')') || !a.endsWith(')')) return pon(`movq ${de}, ${a}`);
+  if (!de.endsWith(')') || !a.endsWith(')'))
+    return pon(`movq ${de}, ${a}`);
   pon(`movq ${de}, %rax`);
   pon(`movq %rax, ${a}`);
 }
@@ -121,7 +122,11 @@ const FALLOS = [
 ] as const;
 for (const [etiqueta, funcionDeC] of FALLOS)
   if (lineas.some((linea) => linea.endsWith(etiqueta)))
-    lineas.push(`${etiqueta}:`, '\tsubq $8, %rsp', `\tcall ${funcionDeC}`);
+    lineas.push(
+      `${etiqueta}:`,
+      '\tsubq $8, %rsp',
+      `\tcall ${funcionDeC}`,
+    );
 
 console.log(`\t.globl ${funcion.nombre}\n${funcion.nombre}:`);
 console.log(lineas.join('\n'));

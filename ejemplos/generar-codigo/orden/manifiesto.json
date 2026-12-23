@@ -1,0 +1,45 @@
+{
+  "id": "generar-codigo/orden",
+  "titulo": "Cuatro cargas y cuatro sumas en dos órdenes",
+  "archivos": [
+    "una-a-una.s",
+    "cargas-antes.s",
+    "suma4.c"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Los ciclos que calcula `llvm-mca` en dos procesadores",
+      "orden": "for cual in cortex-a55 cortex-a78; do for f in una-a-una cargas-antes; do\n  echo \"$cual, $f: $(llvm-mca -mtriple=aarch64 -mcpu=$cual -iterations=1 $f.s | grep 'Total Cycles')\"\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "16"
+        }
+      }
+    },
+    {
+      "id": "esperas",
+      "titulo": "Dónde espera el Cortex-A55",
+      "orden": "llvm-mca -mtriple=aarch64 -mcpu=cortex-a55 -iterations=1 -timeline una-a-una.s | sed -n '/^\\[0,/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "DeeE"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "El orden que elige Clang para cada uno",
+      "orden": "for cual in cortex-a55 cortex-a78; do echo \"$cual\"; clang -std=gnu23 -ffreestanding --target=aarch64 -mcpu=$cual -O2 -S suma4.c -o - | grep '^\\s[a-z]'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ldr"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

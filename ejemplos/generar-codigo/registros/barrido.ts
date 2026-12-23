@@ -32,7 +32,8 @@ export function intervalosDe(
     .map(([nombre, suyos]) => ({ nombre, tramos: suyos }));
 }
 
-const seacaba = ({ tramos }: Intervalo): number => tramos.at(-1)?.hasta ?? 0;
+const seacaba = ({ tramos }: Intervalo): number =>
+  tramos.at(-1)?.hasta ?? 0;
 const empieza = ({ tramos }: Intervalo): number => tramos[0]?.desde ?? 0;
 export const sePisan = (uno: Intervalo, otro: Intervalo): boolean =>
   uno.tramos.some((a) =>
@@ -46,19 +47,27 @@ export function barrido(
 ): Map<string, number | 'pila'> {
   const sitio = new Map<string, number | 'pila'>();
   const puestos: Intervalo[][] = Array.from({ length: k }, () => []);
-  for (const nuevo of intervalos.toSorted((a, b) => empieza(a) - empieza(b))) {
+  for (const nuevo of intervalos.toSorted(
+    (a, b) => empieza(a) - empieza(b),
+  )) {
     const estorban = puestos.map((suyos) =>
       suyos.filter((otro) => sePisan(nuevo, otro)),
     );
     const libre = estorban.findIndex((otros) => otros.length === 0);
     // Si no hay sitio, se va a la pila el que acaba más tarde.
     const [ultimo, registro] = estorban
-      .flatMap((otros, r) => otros.length === 1 ? otros.map((o) => [o, r] as const) : [])
-      .reduce((a, b) => (seacaba(b[0]) > seacaba(a[0]) ? b : a), [nuevo, -1] as const);
+      .flatMap((otros, r) =>
+        otros.length === 1 ? otros.map((o) => [o, r] as const) : [],
+      )
+      .reduce((a, b) => (seacaba(b[0]) > seacaba(a[0]) ? b : a), [
+        nuevo,
+        -1,
+      ] as const);
     const suyo = libre >= 0 ? libre : registro;
     if (libre < 0) sitio.set(ultimo.nombre, 'pila');
     if (suyo < 0) continue;
-    if (libre < 0) puestos[suyo] = (puestos[suyo] ?? []).filter((o) => o !== ultimo);
+    if (libre < 0)
+      puestos[suyo] = (puestos[suyo] ?? []).filter((o) => o !== ultimo);
     puestos[suyo]?.push(nuevo);
     sitio.set(nuevo.nombre, suyo);
   }

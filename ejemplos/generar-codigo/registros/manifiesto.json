@@ -1,0 +1,236 @@
+{
+  "id": "generar-codigo/registros",
+  "titulo": "Repartir los registros de una función de L y escribirla en x86-64",
+  "archivos": [
+    "ir.ts",
+    "vivos.ts",
+    "colorea.ts",
+    "fusiona.ts",
+    "derrama.ts",
+    "barrido.ts",
+    "ver.ts",
+    "genera.ts",
+    "corro.ir",
+    "corro-ssa.ir",
+    "prisa.ir",
+    "paciencia.ir",
+    "escala.ir",
+    "ramas.ir",
+    "suma.l",
+    "suma.ir",
+    "suma.ll",
+    "anfitrion.c"
+  ],
+  "pasos": [
+    {
+      "id": "vivos",
+      "titulo": "Qué hace falta guardar antes de cada línea",
+      "orden": "node ver.ts vivos corro.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelve e"
+        }
+      }
+    },
+    {
+      "id": "grafo",
+      "titulo": "Con quién interfiere cada valor",
+      "orden": "node ver.ts grafo corro.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b     a c"
+        }
+      }
+    },
+    {
+      "id": "colorea",
+      "titulo": "`corro` con dos registros",
+      "orden": "node ver.ts colorea corro.ir 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con demasiados vecinos"
+        }
+      }
+    },
+    {
+      "id": "ssa",
+      "titulo": "`corro` en forma SSA",
+      "orden": "cat corro-ssa.ir\necho\nnode ver.ts grafo corro-ssa.ir\necho\nnode ver.ts colorea corro-ssa.ir 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a.2"
+        }
+      }
+    },
+    {
+      "id": "prisa",
+      "titulo": "Con quién interfiere cada valor de `prisa`",
+      "orden": "cat prisa.ir\necho\nnode ver.ts grafo prisa.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copia b"
+        }
+      }
+    },
+    {
+      "id": "imprudente",
+      "titulo": "Fundir la primera copia que se pueda, con tres registros",
+      "orden": "node ver.ts imprudente prisa.ir 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pila"
+        }
+      }
+    },
+    {
+      "id": "prudente",
+      "titulo": "Con la condición de Briggs",
+      "orden": "node ver.ts prudente prisa.ir 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera"
+        }
+      }
+    },
+    {
+      "id": "antes-de-simplificar",
+      "titulo": "Mirar las copias una sola vez, al principio",
+      "orden": "cat paciencia.ir\necho\nnode ver.ts prudente paciencia.ir 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera"
+        }
+      }
+    },
+    {
+      "id": "iterada",
+      "titulo": "Mirarlas otra vez después de quitar nodos",
+      "orden": "node ver.ts iterada paciencia.ir 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d y c son uno"
+        }
+      }
+    },
+    {
+      "id": "vivos-escala",
+      "titulo": "Qué hace falta guardar en `escala`",
+      "orden": "node ver.ts vivos escala.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mul_e s, x"
+        }
+      }
+    },
+    {
+      "id": "derrama",
+      "titulo": "`escala` con cuatro registros y con tres",
+      "orden": "node ver.ts derrama escala.ir 4\necho\nnode ver.ts derrama escala.ir 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x.1 = carga [x]"
+        }
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "`corro` por barrido lineal con dos registros",
+      "orden": "node ver.ts entero corro.ir 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pila"
+        }
+      }
+    },
+    {
+      "id": "huecos",
+      "titulo": "El mismo barrido, con los huecos",
+      "orden": "node ver.ts huecos corro.ir 2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "==....=="
+        }
+      }
+    },
+    {
+      "id": "ramas",
+      "titulo": "Una función que ya está en forma SSA y tiene un hueco",
+      "orden": "cat ramas.ir\necho\nnode ver.ts entero ramas.ir 3\necho\nnode ver.ts huecos ramas.ir 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x     ==="
+        }
+      }
+    },
+    {
+      "id": "genera",
+      "titulo": "`suma_cuadrados` en x86-64",
+      "orden": "node genera.ts suma.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imulq"
+        }
+      }
+    },
+    {
+      "id": "ejecuta",
+      "titulo": "Compilada con el anfitrión y ejecutada",
+      "orden": "node genera.ts suma.ir > suma.s\nclang -std=gnu23 suma.s anfitrion.c -o suma\n./suma 0 10 1000",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "332833500"
+        }
+      }
+    },
+    {
+      "id": "genera-dos",
+      "titulo": "La misma con solo dos registros",
+      "orden": "node genera.ts suma.ir 2 | sed -n '/mira:/,/jmp/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(%rsp)"
+        }
+      }
+    },
+    {
+      "id": "llc",
+      "titulo": "La misma función por `llc`",
+      "orden": "llc suma.ll -o - | sed 's/ *#.*//' | sed -n '/^suma_cuadrados:/,/retq/p' | grep '^[a-z]\\|^\\s[a-z]\\|^\\.LBB'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imulq"
+        }
+      }
+    },
+    {
+      "id": "sin-registros",
+      "titulo": "Con el asignador rápido de `llc`",
+      "orden": "llc -regalloc=fast suma.ll -o - | sed 's/ *#.*//' | sed -n '/^\\.LBB0_1:/,/jmp/p' | grep '^\\s[a-z]'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(%rsp)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

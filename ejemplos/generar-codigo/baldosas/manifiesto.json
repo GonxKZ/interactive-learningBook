@@ -1,0 +1,46 @@
+{
+  "id": "generar-codigo/baldosas",
+  "titulo": "Cubrir un árbol con instrucciones",
+  "archivos": [
+    "arbol.ts",
+    "baldosas.ts",
+    "cubre.ts",
+    "ver.ts"
+  ],
+  "pasos": [
+    {
+      "id": "carga",
+      "titulo": "`v[i + 2]`, con la baldosa más grande",
+      "orden": "node ver.ts voraz znver4 'carga(suma(suma(v, mul(i, 8)), 16))'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movq 16(v,i,8), t1"
+        }
+      }
+    },
+    {
+      "id": "dos-procesadores",
+      "titulo": "Las dos maneras de elegir, en dos procesadores",
+      "orden": "arbol='suma(suma(b, mul(a, 8)), 16)'\nfor cual in skylake znver4; do\n  for metodo in voraz optima; do\n    echo \"$cual, $metodo\"\n    node ver.ts $metodo $cual \"$arbol\"\n  done\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coste 22"
+        }
+      }
+    },
+    {
+      "id": "asigna",
+      "titulo": "El árbol de `b[i] + 1`",
+      "orden": "node ver.ts voraz znver4 'suma(carga(suma(b, mul(i, 8))), 1)'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movq (b,i,8), t1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

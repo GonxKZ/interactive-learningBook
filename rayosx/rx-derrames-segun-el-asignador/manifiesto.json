@@ -1,0 +1,32 @@
+{
+  "id": "rx-derrames-segun-el-asignador",
+  "titulo": "Doce valores vivos y seis registros que sobreviven a una llamada",
+  "archivo": "presion.c",
+  "capas": [
+    {
+      "id": "greedy",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "basic",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -mllvm=-regalloc=basic"
+    },
+    {
+      "id": "fast",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -mllvm=-regalloc=fast"
+    },
+    {
+      "id": "pbqp",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -mllvm=-regalloc=pbqp"
+    }
+  ],
+  "notas": []
+}

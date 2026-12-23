@@ -1,0 +1,65 @@
+{
+  "id": "generar-codigo/seleccion",
+  "titulo": "Tres funciones de una línea para varios procesadores",
+  "archivos": [
+    "seleccion.c"
+  ],
+  "pasos": [
+    {
+      "id": "ir",
+      "titulo": "La IR de `v[i + 2]`",
+      "orden": "clang -std=gnu23 -O2 -fno-discard-value-names -S -emit-llvm seleccion.c -o - | sed -n '/@carga/,/^}/p' | sed 's/ local_unnamed_addr.*{/ {/; s/, !tbaa.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "getelementptr"
+        }
+      }
+    },
+    {
+      "id": "x86",
+      "titulo": "Las tres funciones en x86-64",
+      "orden": "clang -std=gnu23 -O2 -S seleccion.c -o - | sed 's/ *#.*//' | sed -n '/^carga:/,/retq/p; /^por_nueve:/,/retq/p' | grep -v cfi | grep .",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "movq\t16(%rdi,%rsi,8), %rax"
+        }
+      }
+    },
+    {
+      "id": "indice",
+      "titulo": "La misma suma para tres procesadores",
+      "orden": "for cual in x86-64 skylake znver4; do echo \"$cual\"; clang -std=gnu23 -O2 -march=$cual -S seleccion.c -o - | sed -n '/^indice:/,/retq/p' | grep '^\\s[a-z]'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "leaq\t16(%rsi,%rdi,8), %rax"
+        }
+      }
+    },
+    {
+      "id": "marca",
+      "titulo": "La misma suma, diciéndole a `llc` que esa `lea` es lenta o que no lo es",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nfor marca in '-mcpu=znver4 -mattr=+slow-3ops-lea' '-mcpu=skylake -mattr=-slow-3ops-lea'; do\n  echo \"$marca\"\n  llc $marca seleccion.ll -o - | sed -n '/^indice:/,/retq/p' | grep '^\\s[a-z]'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "addq\t$16, %rax"
+        }
+      }
+    },
+    {
+      "id": "fases",
+      "titulo": "La función después de tres de las etapas",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nllc -mcpu=skylake -filter-print-funcs=indice -print-after=x86-isel -print-after=virtregrewriter -print-after=x86-fixup-LEAs seleccion.ll -o /dev/null 2>&1 | grep '\\*\\*\\*\\|COPY\\|LEA64\\|ADD64\\|RET' | sed 's/# \\*\\*\\* IR Dump After \\(.*\\) (.*/\\n\\1/; s/^[0-9]*B//; s/^[ \\t]*/  /; s/^  \\([A-Z]\\)/\\1/' | sed 's/renamable //g; s/killed //g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LEA64r"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

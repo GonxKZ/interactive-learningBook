@@ -14,7 +14,10 @@ export type Funcion = {
 };
 
 const porComas = (texto: string): string[] =>
-  texto.split(',').map((t) => t.trim()).filter((t) => t !== '');
+  texto
+    .split(',')
+    .map((t) => t.trim())
+    .filter((t) => t !== '');
 
 /** Ni un número ni un lugar de la pila, que se escribe `[x]`. */
 export const esVariable = (operando: string): boolean =>

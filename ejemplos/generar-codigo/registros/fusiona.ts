@@ -60,7 +60,9 @@ export function reparte(
   const quien = new Map([...original.keys()].map((n) => [n, n]));
   let quedan = [...copias];
   const saca = (nombre: string, dudoso: boolean): void => {
-    pasos.push(`fuera ${nombre}${dudoso ? ', con demasiados vecinos' : ''}`);
+    pasos.push(
+      `fuera ${nombre}${dudoso ? ', con demasiados vecinos' : ''}`,
+    );
     pila.push({ nombre, dudoso });
     quita(grafo, nombre);
   };
@@ -78,7 +80,8 @@ export function reparte(
     pasos.push(`${a} y ${b} son uno`);
     funde(grafo, copia);
     funde(entero, copia);
-    for (const [nombre, suyo] of quien) if (suyo === b) quien.set(nombre, a);
+    for (const [nombre, suyo] of quien)
+      if (suyo === b) quien.set(nombre, a);
     return true;
   };
   if (metodo !== 'iterada') {
@@ -102,7 +105,9 @@ export function reparte(
   // endregion
   const colores = elige(entero, k, pila);
   const sitios = new Map(
-    [...quien].map(([n, suyo]) => [n, colores.get(suyo) ?? 'pila'] as const),
+    [...quien].map(
+      ([n, suyo]) => [n, colores.get(suyo) ?? 'pila'] as const,
+    ),
   );
   return { pasos, sitios };
 }

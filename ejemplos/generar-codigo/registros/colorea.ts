@@ -7,7 +7,11 @@ export type EnLaPila = { nombre: string; dudoso: boolean };
 export type Usos = Map<string, number>;
 
 // region: simplifica
-export function simplifica(grafo: Grafo, k: number, usos: Usos): EnLaPila[] {
+export function simplifica(
+  grafo: Grafo,
+  k: number,
+  usos: Usos,
+): EnLaPila[] {
   const quedan = new Set(grafo.keys());
   const vecinos = (nombre: string): number =>
     [...(grafo.get(nombre) ?? [])].filter((v) => quedan.has(v)).length;
@@ -17,7 +21,8 @@ export function simplifica(grafo: Grafo, k: number, usos: Usos): EnLaPila[] {
   while (quedan.size > 0) {
     const facil = [...quedan].find((nombre) => vecinos(nombre) < k);
     const sale =
-      facil ?? [...quedan].reduce((a, b) => (precio(b) < precio(a) ? b : a));
+      facil ??
+      [...quedan].reduce((a, b) => (precio(b) < precio(a) ? b : a));
     pila.push({ nombre: sale, dudoso: facil === undefined });
     quedan.delete(sale);
   }
@@ -34,7 +39,9 @@ export function elige(
 ): Map<string, number | 'pila'> {
   const colores = new Map<string, number | 'pila'>();
   for (const { nombre } of pila.toReversed()) {
-    const cogidos = [...(grafo.get(nombre) ?? [])].map((v) => colores.get(v));
+    const cogidos = [...(grafo.get(nombre) ?? [])].map((v) =>
+      colores.get(v),
+    );
     const libre = [...Array(k).keys()].find((c) => !cogidos.includes(c));
     colores.set(nombre, libre ?? 'pila');
   }

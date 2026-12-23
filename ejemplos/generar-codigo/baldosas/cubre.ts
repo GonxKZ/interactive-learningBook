@@ -39,7 +39,9 @@ function pone(
 export function voraz(baldosas: Baldosa[], arbol: Arbol): Puesta | null {
   if (esVariable(arbol)) return null; // ya está en un registro
   for (const baldosa of baldosas) {
-    const puesta = pone(baldosa, arbol, (resto) => voraz(baldosas, resto));
+    const puesta = pone(baldosa, arbol, (resto) =>
+      voraz(baldosas, resto),
+    );
     if (puesta !== null) return puesta;
   }
   throw new Error(`nada cubre ${arbol.nombre}`);

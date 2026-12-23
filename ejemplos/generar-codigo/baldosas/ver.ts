@@ -4,7 +4,11 @@ import { baldosasDe } from './baldosas.ts';
 import { optima, voraz, type Puesta } from './cubre.ts';
 
 /** Las instrucciones, primero las de abajo. */
-function escribe(arbol: Arbol, puesta: Puesta | null, lineas: string[]): string {
+function escribe(
+  arbol: Arbol,
+  puesta: Puesta | null,
+  lineas: string[],
+): string {
   if (puesta === null) return arbol.nombre;
   const valores = [...puesta.huecos].map(
     ([hueco, resto]) =>

@@ -12,28 +12,46 @@ const k = Number(cuantos);
 const funcion = leer(readFileSync(archivo, 'utf8'));
 const lineas = lineasDe(funcion);
 const usos = usosDe(funcion);
-const lista = (nombres: Iterable<string>): string => [...nombres].join(' ');
+const lista = (nombres: Iterable<string>): string =>
+  [...nombres].join(' ');
+const sitioDe = (sitio: number | 'pila'): string =>
+  sitio === 'pila' ? 'pila' : `r${sitio}`;
+const enSuSitio = (sitios: Map<string, number | 'pila'>): string =>
+  [...sitios]
+    .toSorted(([a], [b]) => a.localeCompare(b))
+    .map(([nombre, sitio]) => `${nombre}: ${sitioDe(sitio)}`)
+    .join('  ');
 
 if (que === 'vivos')
   for (const { instruccion, antes } of lineas)
-    console.log(escribirInstruccion(instruccion).padEnd(28), lista(antes));
+    console.log(
+      escribirInstruccion(instruccion).padEnd(28),
+      lista([...antes].toSorted()),
+    );
 if (que === 'grafo')
   for (const [nombre, vecinos] of interferencias(funcion))
-    console.log(nombre.padEnd(6), lista(vecinos));
+    console.log(nombre.padEnd(5), lista([...vecinos].toSorted()));
 if (que === 'colorea') {
   const grafo = interferencias(funcion);
   const pila = simplifica(grafo, k, usos);
   for (const { nombre, dudoso } of pila)
-    console.log(`fuera ${nombre}${dudoso ? ', aunque tiene demasiados vecinos' : ''}`);
-  for (const [nombre, color] of elige(grafo, k, pila))
-    console.log(`${nombre} → ${color}`);
+    console.log(
+      `fuera ${nombre}${dudoso ? ', con demasiados vecinos' : ''}`,
+    );
+  console.log(enSuSitio(elige(grafo, k, pila)));
 }
-if (que === 'barrido' || que === 'huecos') {
+if (que === 'entero' || que === 'huecos') {
   const intervalos = intervalosDe(funcion, que === 'huecos');
-  for (const { nombre, tramos } of intervalos)
-    console.log(nombre.padEnd(6), tramos.map((t) => `${t.desde}-${t.hasta}`).join('  '));
-  for (const [nombre, sitio] of barrido(intervalos, k))
-    console.log(`${nombre} → ${sitio}`);
+  const sitios = barrido(intervalos, k);
+  for (const { nombre, tramos } of intervalos) {
+    const vive = (n: number): boolean =>
+      tramos.some(({ desde, hasta }) => desde <= n && n <= hasta);
+    const raya = [...Array(2 * lineas.length).keys()].map((n) =>
+      vive(n + 1) ? '=' : '.',
+    );
+    const sitio = sitioDe(sitios.get(nombre) ?? 'pila');
+    console.log(nombre.padEnd(5), raya.join(''), sitio);
+  }
 }
 if (que === 'derrama') {
   const asignada = asigna(funcion, k);
@@ -59,6 +77,5 @@ if (metodo !== undefined) {
   const grafo = interferencias(funcion);
   const { pasos, sitios } = reparte(grafo, copias, k, metodo);
   for (const paso of pasos) console.log(paso);
-  const deCada = [...sitios].map(([n, sitio]) => `${n} → ${sitio}`);
-  console.log(deCada.join('  '));
+  console.log(enSuSitio(sitios));
 }

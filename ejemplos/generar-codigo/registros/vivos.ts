@@ -26,10 +26,17 @@ export function lineasDe({ bloques }: Funcion): Linea[] {
     let cambia = false;
     for (const { nombre, instrucciones } of bloques.toReversed()) {
       const sigue = instrucciones.at(-1)?.sigue ?? [];
-      let vivos = new Set(sigue.flatMap((b) => [...(alEntrar.get(b) ?? [])]));
+      let vivos = new Set(
+        sigue.flatMap((b) => [...(alEntrar.get(b) ?? [])]),
+      );
       for (const instruccion of instrucciones.toReversed()) {
         const antes = atras(instruccion, vivos);
-        lineas.unshift({ bloque: nombre, instruccion, antes, despues: vivos });
+        lineas.unshift({
+          bloque: nombre,
+          instruccion,
+          antes,
+          despues: vivos,
+        });
         vivos = antes;
       }
       if (vivos.size !== alEntrar.get(nombre)?.size) cambia = true;

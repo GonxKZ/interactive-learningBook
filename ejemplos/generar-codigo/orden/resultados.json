@@ -1,0 +1,54 @@
+{
+  "id": "generar-codigo/orden",
+  "huella": "5c3ae5a185759329ba8c541b2a13b518f93ffda56074b1698603b722d94c0cab",
+  "huellas": {
+    "manifiesto": "ae64f6bd8e115355f59815c9476efc0573bb3824547a3919a31b9fefbec3aa58",
+    "archivos": [
+      {
+        "nombre": "una-a-una.s",
+        "huella": "1d4c8a87d7a4f4d857f7c7f0c0149744f530ff8caaec5f0242124b0a99f1d628"
+      },
+      {
+        "nombre": "cargas-antes.s",
+        "huella": "a5b5f59ac4cb168ed6c7be1c2f0e020360429ede127e1eba79a8c7d9e73bc7e4"
+      },
+      {
+        "nombre": "suma4.c",
+        "huella": "533856c7bab2358a5e17141d7edbf980ef235a9c8ac3cfa81be99b77a7602630"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:44.077Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-mca": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "for cual in cortex-a55 cortex-a78; do for f in una-a-una cargas-antes; do\n  echo \"$cual, $f: $(llvm-mca -mtriple=aarch64 -mcpu=$cual -iterations=1 $f.s | grep 'Total Cycles')\"\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cortex-a55, una-a-una: Total Cycles:      16\ncortex-a55, cargas-antes: Total Cycles:      10\ncortex-a78, una-a-una: Total Cycles:      11\ncortex-a78, cargas-antes: Total Cycles:      11\n",
+      "errores": ""
+    },
+    {
+      "id": "esperas",
+      "orden": "llvm-mca -mtriple=aarch64 -mcpu=cortex-a55 -iterations=1 -timeline una-a-una.s | sed -n '/^\\[0,/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[0,0]     DeeE .    .    .   ldr\tx2, [x0]\n[0,1]     .  DeeE   .    .   add\tx1, x1, x2\n[0,2]     .  DeeE   .    .   ldr\tx2, [x0, #8]\n[0,3]     .    .DeeE.    .   add\tx1, x1, x2\n[0,4]     .    .DeeE.    .   ldr\tx2, [x0, #16]\n[0,5]     .    .   DeeE  .   add\tx1, x1, x2\n[0,6]     .    .   DeeE  .   ldr\tx2, [x0, #24]\n[0,7]     .    .    . DeeE   add\tx1, x1, x2\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for cual in cortex-a55 cortex-a78; do echo \"$cual\"; clang -std=gnu23 -ffreestanding --target=aarch64 -mcpu=$cual -O2 -S suma4.c -o - | grep '^\\s[a-z]'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cortex-a55\n\tldr\tx8, [x0]\n\tldr\tx9, [x0, #16]\n\tldr\tx10, [x0, #32]\n\tldr\tx11, [x0, #48]\n\tadd\tx8, x8, x1\n\tadd\tx9, x9, x10\n\tadd\tx8, x8, x9\n\tadd\tx0, x8, x11\n\tret\ncortex-a78\n\tldr\tx8, [x0]\n\tadd\tx8, x8, x1\n\tldr\tx9, [x0, #16]\n\tldr\tx10, [x0, #32]\n\tadd\tx9, x9, x10\n\tadd\tx8, x8, x9\n\tldr\tx9, [x0, #48]\n\tadd\tx0, x8, x9\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

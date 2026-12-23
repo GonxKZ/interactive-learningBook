@@ -1,0 +1,62 @@
+{
+  "id": "generar-codigo/seleccion",
+  "huella": "2562cf669e863ac5cc65027b908a12294572723c005472094622eab2c885c4fa",
+  "huellas": {
+    "manifiesto": "9efd9e2c2aacb2cd160039f98a820cf26ad1c4d52f00680ae33d22c8176c9272",
+    "archivos": [
+      {
+        "nombre": "seleccion.c",
+        "huella": "27fea21c14c69630fa14268ab30c7057b031aca6074e70e4f6214febdc19261a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:56.907Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llc": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "ir",
+      "orden": "clang -std=gnu23 -O2 -fno-discard-value-names -S -emit-llvm seleccion.c -o - | sed -n '/@carga/,/^}/p' | sed 's/ local_unnamed_addr.*{/ {/; s/, !tbaa.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "define dso_local i64 @carga(ptr noundef readonly captures(none) %v, i64 noundef %i) {\nentry:\n  %0 = getelementptr i64, ptr %v, i64 %i\n  %arrayidx = getelementptr i8, ptr %0, i64 16\n  %1 = load i64, ptr %arrayidx, align 8\n  ret i64 %1\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "x86",
+      "orden": "clang -std=gnu23 -O2 -S seleccion.c -o - | sed 's/ *#.*//' | sed -n '/^carga:/,/retq/p; /^por_nueve:/,/retq/p' | grep -v cfi | grep .",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carga:\n\tmovq\t16(%rdi,%rsi,8), %rax\n\tretq\npor_nueve:\n\tleaq\t(%rdi,%rdi,8), %rax\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "indice",
+      "orden": "for cual in x86-64 skylake znver4; do echo \"$cual\"; clang -std=gnu23 -O2 -march=$cual -S seleccion.c -o - | sed -n '/^indice:/,/retq/p' | grep '^\\s[a-z]'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86-64\n\tleaq\t(%rsi,%rdi,8), %rax\n\taddq\t$16, %rax\n\tretq\nskylake\n\tleaq\t(%rsi,%rdi,8), %rax\n\taddq\t$16, %rax\n\tretq\nznver4\n\tleaq\t16(%rsi,%rdi,8), %rax\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "marca",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nfor marca in '-mcpu=znver4 -mattr=+slow-3ops-lea' '-mcpu=skylake -mattr=-slow-3ops-lea'; do\n  echo \"$marca\"\n  llc $marca seleccion.ll -o - | sed -n '/^indice:/,/retq/p' | grep '^\\s[a-z]'\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-mcpu=znver4 -mattr=+slow-3ops-lea\n\tleaq\t(%rsi,%rdi,8), %rax\n\taddq\t$16, %rax\n\tretq\n-mcpu=skylake -mattr=-slow-3ops-lea\n\tleaq\t16(%rsi,%rdi,8), %rax\n\tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "clang -std=gnu23 -O2 -S -emit-llvm seleccion.c -o seleccion.ll\nllc -mcpu=skylake -filter-print-funcs=indice -print-after=x86-isel -print-after=virtregrewriter -print-after=x86-fixup-LEAs seleccion.ll -o /dev/null 2>&1 | grep '\\*\\*\\*\\|COPY\\|LEA64\\|ADD64\\|RET' | sed 's/# \\*\\*\\* IR Dump After \\(.*\\) (.*/\\n\\1/; s/^[0-9]*B//; s/^[ \\t]*/  /; s/^  \\([A-Z]\\)/\\1/' | sed 's/renamable //g; s/killed //g'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  \nX86 DAG->DAG Instruction Selection\n  %1:gr64 = COPY $rsi\n  %0:gr64_nosp = COPY $rdi\n  %2:gr64 = LEA64r %1:gr64, 8, %0:gr64_nosp, 16, $noreg\n  $rax = COPY %2:gr64\nRET 0, $rax\n  \nVirtual Register Rewriter\n  $rax = LEA64r $rsi, 8, $rdi, 16, $noreg\nRET 0, $rax\n  \nX86 LEA Fixup\n  $rax = LEA64r $rsi, 8, $rdi, 0, $noreg\n  $rax = ADD64ri32 $rax(tied-def 0), 16, implicit-def $eflags\nRET64 $rax\n",
+      "errores": ""
+    }
+  ]
+}

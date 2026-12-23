@@ -1,0 +1,57 @@
+{
+  "id": "generar-codigo/baldosas",
+  "huella": "9389a2f06b8ecca03fe61fe52ec6d3a885fcdbc30ca9d30b9acbe4276e6084f7",
+  "huellas": {
+    "manifiesto": "80e9355b83ddf5b2272c8dd8e2ca193435e793b54351e4da6a35c5ed61fb5e11",
+    "archivos": [
+      {
+        "nombre": "arbol.ts",
+        "huella": "600d4836f584649a404713642a702b75d82e895567bdab976056460036d0ddc5"
+      },
+      {
+        "nombre": "baldosas.ts",
+        "huella": "c06c7d8abf965f7b7b3f71db6438848db38eead2f174e773c17eb60c8b00ef45"
+      },
+      {
+        "nombre": "cubre.ts",
+        "huella": "88efad27a08f242da3a58c0ce60e44d939d9b0dba2c8e993ead9e2d8f83c8d73"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "0239e89a3cf7d1936d07892bbf1bf795260a71ef2b802858e82fba42499047a4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:19:48.548Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "carga",
+      "orden": "node ver.ts voraz znver4 'carga(suma(suma(v, mul(i, 8)), 16))'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movq 16(v,i,8), t1\ncoste 51\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-procesadores",
+      "orden": "arbol='suma(suma(b, mul(a, 8)), 16)'\nfor cual in skylake znver4; do\n  for metodo in voraz optima; do\n    echo \"$cual, $metodo\"\n    node ver.ts $metodo $cual \"$arbol\"\n  done\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "skylake, voraz\nleaq 16(b,a,8), t1\ncoste 31\nskylake, optima\nleaq (b,a,8), t1\naddq $16, t1 → t2\ncoste 22\nznver4, voraz\nleaq 16(b,a,8), t1\ncoste 21\nznver4, optima\nleaq 16(b,a,8), t1\ncoste 21\n",
+      "errores": ""
+    },
+    {
+      "id": "asigna",
+      "orden": "node ver.ts voraz znver4 'suma(carga(suma(b, mul(i, 8))), 1)'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "movq (b,i,8), t1\naddq $1, t1 → t2\ncoste 62\n",
+      "errores": ""
+    }
+  ]
+}

@@ -20,7 +20,11 @@ const baldosa = (
 // region: tabla
 /** `tres` es lo que cuesta una `leaq` de tres sumandos. */
 export const baldosasDe = (tres: number): Baldosa[] => [
-  baldosa('carga(suma(suma(R1, mul(R2, E)), N))', 51, 'movq N(R1,R2,E), D'),
+  baldosa(
+    'carga(suma(suma(R1, mul(R2, E)), N))',
+    51,
+    'movq N(R1,R2,E), D',
+  ),
   baldosa('suma(suma(R1, mul(R2, E)), N)', tres, 'leaq N(R1,R2,E), D'),
   baldosa('carga(suma(R1, mul(R2, E)))', 51, 'movq (R1,R2,E), D'),
   baldosa('carga(suma(R1, N))', 51, 'movq N(R1), D'),

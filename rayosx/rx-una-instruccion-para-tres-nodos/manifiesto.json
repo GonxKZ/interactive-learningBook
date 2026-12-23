@@ -1,0 +1,32 @@
+{
+  "id": "rx-una-instruccion-para-tres-nodos",
+  "titulo": "Tres cuentas y las instrucciones que las cubren",
+  "archivo": "seleccion.c",
+  "capas": [
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "skylake",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -march=skylake"
+    },
+    {
+      "id": "znver4",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2 -march=znver4"
+    },
+    {
+      "id": "gcc",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": []
+}

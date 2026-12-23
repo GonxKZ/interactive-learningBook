@@ -75,7 +75,7 @@ Lo ejecutamos con un límite de 64 archivos abiertos a la vez.
 
 <Salida ejemplo="arenas-pools-y-slabs/nadie-cierra" paso="ejecutar" />
 
-En C++ ocurre lo mismo con los destructores (<C id="ambito-y-vida">Cuánto vive una variable y quién la ve</C>). Vaciar una arena no llama a ninguno, y un `std::string` largo que esté dentro pierde su texto, que `new` había puesto en otro sitio. En una arena van bien los objetos que no tienen nada que cerrar. Para los demás hay que llevar una lista de lo que habrá que cerrar antes de vaciarla.
+En C++ ocurre lo mismo con los destructores (<C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C>). Vaciar una arena no llama a ninguno, y un `std::string` largo que esté dentro pierde su texto, que `new` había puesto en otro sitio. En una arena van bien los objetos que no tienen nada que cerrar. Para los demás hay que llevar una lista de lo que habrá que cerrar antes de vaciarla.
 
 <Nota titulo="Tres cosas que se llaman arena">
 
@@ -366,7 +366,7 @@ Vamos a hacerlo con una conexión de red que lleva un cerrojo. Construirla y des
 
 <Codigo ejemplo="arenas-pools-y-slabs/slab" archivo="slab.c" region="construir" />
 
-`mtx_init` y `mtx_destroy` preparan y retiran un cerrojo como los que viste en <C id="hilos">Hilos</C>. Las conexiones se guardan como en un pool, con una diferencia que resuelve lo que al pool le faltaba. Las casillas van por páginas, y al final de cada página hay una pequeña ficha con su lista de huecos y la cuenta de casillas en uso. A una página así, con sus objetos y su ficha, la llamamos <Define id="slab">slab</Define>. Todos los slabs de un mismo tipo forman lo que Bonwick llamó una *caché de objetos*, que no tiene nada que ver con las del procesador.
+`mtx_init` y `mtx_destroy` preparan y retiran un cerrojo como los que viste en <C id="hilos">Hilos y cambios de contexto</C>. Las conexiones se guardan como en un pool, con una diferencia que resuelve lo que al pool le faltaba. Las casillas van por páginas, y al final de cada página hay una pequeña ficha con su lista de huecos y la cuenta de casillas en uso. A una página así, con sus objetos y su ficha, la llamamos <Define id="slab">slab</Define>. Todos los slabs de un mismo tipo forman lo que Bonwick llamó una *caché de objetos*, que no tiene nada que ver con las del procesador.
 
 <Codigo ejemplo="arenas-pools-y-slabs/slab" archivo="slab.c" region="slab" />
 

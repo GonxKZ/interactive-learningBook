@@ -1,0 +1,29 @@
+{
+  "id": "structs-por-dentro/rust",
+  "huella": "3f3158275fa5968a6ff48903c254ef2844ce35fa82685a44ce55d336bccfa19d",
+  "huellas": {
+    "manifiesto": "1c68d4c01b339500ac69146c4b9cc1ff9b0e83a9d1db51dcf432d3f38578001b",
+    "archivos": [
+      {
+        "nombre": "orden.rs",
+        "huella": "e36c5723760cde29cadbf4afb2e092c23b780b1ef2c8069aecd36e7a3ca8fab1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:57.752Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 orden.rs && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ComoSalio 16 bytes, con a en 8, b en 0 y c en 9\nComoEnC   24 bytes, con a en 0, b en 8 y c en 16\n",
+      "errores": ""
+    }
+  ]
+}

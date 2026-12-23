@@ -1,0 +1,42 @@
+{
+  "id": "del-archivo-al-proceso/cambiar-un-texto",
+  "titulo": "Un texto entre comillas no se puede cambiar",
+  "archivos": [
+    "mal.c",
+    "bien.c"
+  ],
+  "pasos": [
+    {
+      "id": "mal",
+      "titulo": "Escribir en el texto",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 mal.c -o mal && ./mal",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "Dónde está el texto",
+      "orden": "readelf -p .rodata mal; readelf -SW mal | grep -F ' .rodata'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hola"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Escribir en un array",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 bien.c -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

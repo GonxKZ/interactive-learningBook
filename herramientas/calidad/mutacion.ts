@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { mutables, mutablesDesde, pesar } from './elegir.ts';
+import { mesasAfectadasPor } from './mesas-afectadas.ts';
 import { porDebajo, puntuar, UMBRAL_POR_ARCHIVO } from './puntuacion.ts';
 import { leerParte, repartir } from './reparto.ts';
 
@@ -51,7 +52,10 @@ if (archivos.length === 0) {
 
 const opciones = ['exec', 'stryker', 'run', '--force', '--mutate', archivos.join(',')];
 if (values.concurrencia !== undefined) opciones.push('--concurrency', values.concurrencia);
-const { status } = spawnSync('pnpm', opciones, { stdio: 'inherit' });
+const { status } = spawnSync('pnpm', opciones, {
+  stdio: 'inherit',
+  env: { ...process.env, MESAS_DE_LA_MUTACION: mesasAfectadasPor(archivos).join(',') },
+});
 
 const puntuaciones = puntuar(esquema.parse(JSON.parse(readFileSync(INFORME, 'utf8'))));
 for (const { archivo, detectados, total, porcentaje } of puntuaciones) {

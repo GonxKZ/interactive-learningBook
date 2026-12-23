@@ -3,7 +3,8 @@
   "titulo": "La primera nota negativa",
   "archivos": [
     "original.rs",
-    "arreglada.rs"
+    "arreglada.rs",
+    "iter-mut.rs"
   ],
   "pasos": [
     {
@@ -19,6 +20,17 @@
       "id": "arreglada",
       "titulo": "La arreglada",
       "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 0, 9, 5]"
+        }
+      }
+    },
+    {
+      "id": "iter-mut",
+      "titulo": "Recorriendo con iter_mut",
+      "orden": "rustc --edition 2024 iter-mut.rs && ./iter-mut",
       "espera": {
         "clase": "exito",
         "salida": {

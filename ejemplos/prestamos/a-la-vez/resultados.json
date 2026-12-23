@@ -1,8 +1,8 @@
 {
   "id": "prestamos/a-la-vez",
-  "huella": "782c34266d1a94054fb8a984aef309669436ccfcaf1e6a011112fa8339e250e1",
+  "huella": "29e56ed01b1cbab8c5355eca0ac14486b10bee9de107ff370f267cf522ce1bdd",
   "huellas": {
-    "manifiesto": "51f9c017adf27d231291d4b216ea283865083bc7c1066966f39839d842ada519",
+    "manifiesto": "184e0f5fe2a8169c8b03cfaadc7464c23432bd36729354148522db3572322153",
     "archivos": [
       {
         "nombre": "recorrer.rs",
@@ -19,10 +19,14 @@
       {
         "nombre": "hilos.rs",
         "huella": "b1a7f7809ff3665e0bab8257fe3bb30eeede5a2ef94c6387b099eb3efb8eac8b"
+      },
+      {
+        "nombre": "celda.rs",
+        "huella": "9cb38450260de5303a40451409ad3db7245775ea46afde96b7436f222d9bb673"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:34:25.217Z",
+  "ejecutado": "2026-12-23T06:07:09.897Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -69,6 +73,14 @@
       "senal": null,
       "salida": "",
       "errores": "error[E0499]: cannot borrow `cuenta` as mutable more than once at a time\n --> hilos.rs:7:22\n  |\n5 |     thread::scope(|ambito| {\n  |                    ------ has type `&'1 Scope<'1, '_>`\n6 |         ambito.spawn(|| cuenta += 1);\n  |         ----------------------------\n  |         |            |  |\n  |         |            |  first borrow occurs due to use of `cuenta` in closure\n  |         |            first mutable borrow occurs here\n  |         argument requires that `cuenta` is borrowed for `'1`\n7 |         ambito.spawn(|| cuenta += 1);\n  |                      ^^ ------ second borrow occurs due to use of `cuenta` in closure\n  |                      |\n  |                      second mutable borrow occurs here\n  |\nnote: requirement that the value outlives `'1` introduced here\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/scoped.rs:203:34\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "celda",
+      "orden": "rustc --edition 2024 celda.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `Cell<i32>` cannot be shared between threads safely\n --> celda.rs:7:17\n  |\n7 |         s.spawn(|| cuenta.set(cuenta.get() + 1));\n  |           ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Cell<i32>` cannot be shared between threads safely\n  |           |\n  |           required by a bound introduced by this call\n  |\n  = help: the trait `Sync` is not implemented for `Cell<i32>`\n  = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` or `std::sync::atomic::AtomicI32` instead\n  = note: required for `&Cell<i32>` to implement `Send`\nnote: required because it's used within this closure\n --> celda.rs:7:17\n  |\n7 |         s.spawn(|| cuenta.set(cuenta.get() + 1));\n  |                 ^^\nnote: required by a bound in `Scope::<'scope, 'env>::spawn`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/scoped.rs:201:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
     }
   ]
 }

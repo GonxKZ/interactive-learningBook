@@ -127,6 +127,12 @@ El tercero son las <T id="carrera-de-datos" adelanto="dos hilos que usan la mism
 
 El mensaje es largo porque hay clausuras de por medio, y el código es el de siempre, E0499. Para este caso no ha hecho falta una regla sobre hilos, porque una carrera es que uno escriba mientras otro mira o escribe, y eso ya estaba prohibido aunque hubiera un hilo solo.
 
+No todas las carreras se quedan ahí. Hay tipos que dejan cambiar lo que llevan dentro a través de un `&`, como `Cell`, y entonces no hace falta ningún `&mut`:
+
+<Codigo ejemplo="prestamos/a-la-vez" archivo="celda.rs" />
+
+Este programa cumple las dos reglas. Tampoco compila, y el error es otro, un E0277 que dice que `Cell<i32>` no se puede compartir entre hilos. Lo impide una regla aparte, la de `Send` y `Sync`, que está en <C id="hilos-en-rust">Compartir datos entre hilos en Rust</C>.
+
 ## Que nada dure menos que quien lo mira
 
 <Desarrolla tema="referencias-colgantes" />
@@ -452,7 +458,7 @@ En el instrumento hay un programa que presta la primera nota, la escribe y añad
 
 <Pista>
 
-Para lo primero, haz que entre el préstamo y su último uso haya un cambio. Para lo segundo hace falta que la referencia salga por una rama y el cambio esté en la otra.
+Para lo primero, haz que entre el préstamo y su último uso haya un cambio. Para lo segundo, busca un préstamo que solo importe en una rama y un cambio que esté en la otra.
 
 </Pista>
 
@@ -460,7 +466,13 @@ Para lo primero, haz que entre el préstamo y su último uso haya un cambio. Par
 
 Basta con bajar el `println!` de la referencia por debajo del `push`. El préstamo llega hasta allí, y el cambio cae en medio. Con Polonius tampoco compila, porque la referencia que se va a usar viene del préstamo que el `push` rompe. Es un fallo de verdad, y ninguna manera de contar lo va a aceptar.
 
-Lo segundo es `buscar_o_crear`. Hace falta que la referencia se devuelva. Si se usa dentro de la función, NLL ya distingue las ramas.
+Lo segundo se consigue con `buscar_o_crear`, donde la referencia sale de la función. También hay casos en los que no sale. En este, `elegida` y `otra` se juntan en una sola rama:
+
+<Codigo ejemplo="prestamos/ej-juntar" archivo="juntar.rs" />
+
+<Salida ejemplo="prestamos/ej-juntar" paso="nll" />
+
+Si se va por el `else`, `elegida` sigue mirando a `primera`, y cambiar `segunda` no molesta a nadie. NLL apunta para `elegida` una sola lista de puntos, y en ella entra el préstamo de `segunda` por las dos ramas. Polonius lo acepta, y escribe un 7 por una rama y un 8 por la otra.
 
 El error más probable es creer que Polonius es más permisivo en general. Las reglas son las mismas, y lo que cambia es que sigue mejor la pista de cada referencia.
 
@@ -490,7 +502,11 @@ Una posición es un número. No presta nada, y se puede guardar el tiempo que ha
 
 `position` recorre con un préstamo que acaba en la misma línea, y lo que queda es un número. Cuando se pide el `&mut` del final ya no hay ningún otro.
 
-El error más probable es dejar el bucle como está y volver a pedir la referencia por la posición dentro de él, con `return &mut notas[i]`. El bucle sigue teniendo prestado el vector mientras se use su iterador, y si recorres con `iter_mut`, chocan. Con `for i in 0..notas.len()` sí funciona, y es otra solución buena.
+También se puede dejar el bucle, siempre que lo que se devuelva se pida de nuevo:
+
+<Codigo ejemplo="prestamos/ej-negativa" archivo="iter-mut.rs" />
+
+En `return &mut notas[i]` ya no se va a usar más el iterador, así que su préstamo ha acabado. El error más probable es escribir ahí `return nota`, que es lo que hacía la función original. Esa referencia sale del iterador, y devolverla obliga a su préstamo a durar por todos los caminos, también por el del `push`.
 
 </Solucion>
 

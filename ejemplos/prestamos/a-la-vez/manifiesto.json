@@ -5,7 +5,8 @@
     "recorrer.rs",
     "juntar.cpp",
     "juntar.rs",
-    "hilos.rs"
+    "hilos.rs",
+    "celda.rs"
   ],
   "pasos": [
     {
@@ -54,6 +55,15 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "celda",
+      "titulo": "Dos hilos con una Cell",
+      "orden": "rustc --edition 2024 celda.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
       }
     }
   ],

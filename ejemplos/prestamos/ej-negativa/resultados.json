@@ -1,8 +1,8 @@
 {
   "id": "prestamos/ej-negativa",
-  "huella": "a82ddcd6cba9f00b8adcb733f4b2d537cd81400fa3514a5965b4de9171f491ac",
+  "huella": "9607fb77d6d9005a1a0dc8e82c300e7a41d8814b336e08c3d0e543a755cd6e45",
   "huellas": {
-    "manifiesto": "057e065a9c72752e6b22e19459512608265bbf71995b0df07c1fd07e7cc82f02",
+    "manifiesto": "8310619300aa601d1e81fe70ef949cc6291e8048ddf8d6f02a6c6d0c5da13e50",
     "archivos": [
       {
         "nombre": "original.rs",
@@ -11,10 +11,14 @@
       {
         "nombre": "arreglada.rs",
         "huella": "2aeaa513357990930fca6de45c41e83feda0474c6d4d67dec23f14f543099e30"
+      },
+      {
+        "nombre": "iter-mut.rs",
+        "huella": "47df2d49d35d601ab2816c5e0aac2162260064196f463d4261b57f0039a03762"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:34:28.189Z",
+  "ejecutado": "2026-12-23T06:06:56.283Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -32,6 +36,14 @@
     {
       "id": "arreglada",
       "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 0, 9, 5]\n",
+      "errores": ""
+    },
+    {
+      "id": "iter-mut",
+      "orden": "rustc --edition 2024 iter-mut.rs && ./iter-mut",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "[7, 0, 9, 5]\n",

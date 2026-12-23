@@ -104,8 +104,9 @@ test('al tocar una variable se abre su nota y se señalan las líneas que la nom
   expect(papel.y >= tocada.y + tocada.height - 1 || papel.y + papel.height <= tocada.y + 1).toBe(true);
   await page.keyboard.press('Escape');
   await expect(nota).toHaveCount(0);
-  // Al cerrar la nota, el foco se queda en la variable. Se deja de mirar al irse a otra cosa.
+  // Al cerrar la nota, el foco y el ratón siguen en la variable. Se deja de mirar al irse a otra cosa.
   await tira(mesa).focus();
+  await page.mouse.move(0, 0);
   await expect(mesa.locator('.junto__renglon [data-mirada]')).toHaveCount(0);
 });
 
@@ -128,9 +129,9 @@ test('la línea que toca siempre se ve, y el resto del programa se alcanza', asy
   const otra = mesa.getByRole('button', { name: 'Ver otra función del programa' });
   const mapa = await otra.boundingBox();
   if (mapa === null) throw new Error('no se ve la página de lejos');
-  await page.mouse.click(mapa.x + mapa.width / 2, mapa.y + mapa.height - 2);
+  await page.mouse.click(mapa.x + mapa.width / 2, mapa.y + mapa.height - 3);
   await expect.poll(() => seVe(ultima)).toBe(true);
-  await page.mouse.click(mapa.x + mapa.width / 2, mapa.y + 2);
+  await page.mouse.click(mapa.x + mapa.width / 2, mapa.y + 3);
   await expect.poll(() => seVe(primera)).toBe(true);
   // Con el teclado se pasa de función en función, y las flechas corren el listado.
   await otra.focus();

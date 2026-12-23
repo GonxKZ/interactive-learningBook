@@ -1,6 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
-import { asomar, caminoDelHilo, deLejos, redondear, seguir } from './geometria.ts';
+import { alPulsar, asomar, caminoDelHilo, deLejos, redondear, seguir } from './geometria.ts';
 import type { Caja } from './geometria.ts';
 
 const franja = (arriba: number, abajo: number) => ({ arriba, abajo });
@@ -60,6 +60,23 @@ describe('seguir lo que cambia', () => {
     expect(seguir(0, franja(70, 100), 60)).toBe(40);
     expect(seguir(5, franja(-3, 10), 60)).toBe(0);
   });
+});
+
+describe('pulsar la página de lejos', () => {
+  it('arriba lleva al principio, abajo al final y en medio, a la mitad', () => {
+    expect(alPulsar(2, 54)).toBe(0);
+    expect(alPulsar(52, 54)).toBe(1);
+    expect(alPulsar(27, 54)).toBe(0.5);
+  });
+
+  test.prop([fc.integer({ min: -20, max: 900 }), fc.integer({ min: 1, max: 800 })])(
+    'nunca se sale, mida lo que mida',
+    (altura, alto) => {
+      const parte = alPulsar(altura, alto);
+      expect(parte).toBeGreaterThanOrEqual(0);
+      expect(parte).toBeLessThanOrEqual(1);
+    },
+  );
 });
 
 describe('la hoja de lejos', () => {

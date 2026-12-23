@@ -150,7 +150,19 @@
 
   /* Un poco más alta que su renglón, para que el dedo la encuentre. */
   .junto__marca {
+    position: relative;
+    justify-self: start;
+    inline-size: var(--canal);
     margin-block: calc((var(--renglon-de-codigo) - 1.5625rem) / 2);
+  }
+
+  /* Hasta el borde de la hoja, que es la que la corta. */
+  .junto__marca::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 100cqi;
     border-inline-start: 3px solid var(--acento);
     background: var(--acento-suave);
     print-color-adjust: exact;
@@ -158,14 +170,15 @@
 
   /* Por dentro, para no tachar los renglones de al lado. */
   .junto__marca:is([data-senalada], [data-elegida], [data-vecina], :focus-visible) {
+    z-index: 1;
     outline-offset: -2px;
   }
 
-  .junto__marca[data-clase='parada'] {
+  .junto__marca[data-clase='parada']::after {
     background: repeating-linear-gradient(135deg, var(--acento-suave) 0 5px, transparent 5px 9px);
   }
 
-  .junto__marca[data-clase='fin'] {
+  .junto__marca[data-clase='fin']::after {
     border-inline-start-style: dotted;
     background: none;
     box-shadow: inset 0 0 0 1px var(--linea-firme);
@@ -405,7 +418,11 @@
 
   .junto__dato[data-vacia] {
     border-style: dashed;
-    background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 5px);
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--linea) 45%, transparent) 0 1px,
+      transparent 1px 5px
+    );
     color: var(--tinta-secundaria);
   }
 
@@ -525,6 +542,10 @@
     background: none;
   }
 
+  .junto[data-en-papel] .junto__ventana {
+    overflow: clip;
+  }
+
   [data-en-papel] .junto__visto {
     display: none;
   }
@@ -563,8 +584,9 @@
       display: none;
     }
 
+    /* Lo que ocupa la respuesta, que va al final del renglón. */
     .junto__renglon {
-      padding-inline-end: 0.25rem;
+      padding-inline-end: 1.625rem;
     }
 
     .junto__marca {

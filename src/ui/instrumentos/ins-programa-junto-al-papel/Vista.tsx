@@ -12,7 +12,7 @@ import type { Fila } from '#dominio/instrumentos/ins-programa-junto-al-papel/mot
 import { useEfectoDeDibujo } from '../../laboratorio/Lienzos.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { ANCHO_DE_LEJOS, asomar, caminoDelHilo, deLejos, seguir } from './geometria.ts';
+import { ANCHO_DE_LEJOS, alPulsar, asomar, caminoDelHilo, deLejos, seguir } from './geometria.ts';
 import type { Caja } from './geometria.ts';
 import { bloqueDe, dondeEsperan, dondeSeNombra, marcaDe, renglonesDe, trocear } from './listado.ts';
 import type { Marca, Renglon } from './listado.ts';
@@ -87,7 +87,7 @@ const franja = (elemento: HTMLElement | null | undefined) => {
   return { arriba, abajo: arriba + (elemento?.offsetHeight ?? 0) };
 };
 
-/** Lo que se corre con el dedo también se corre con el teclado, y solo si hay algo que correr. */
+/** Lo que se corre con el dedo también se corre con el teclado. Si no hay nada que correr, el foco no se para ahí. */
 const dejarCorrer = (hoja: HTMLElement): void => {
   hoja.tabIndex = hoja.scrollHeight > hoja.clientHeight + 1 ? 0 : -1;
 };
@@ -154,10 +154,10 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
   }, [renglones, desde, codigo, hasta, marca.numero]);
 
   const llevarHasta = ({ currentTarget, clientY }: PointerEvent<HTMLElement>): void => {
-    const { top, height } = currentTarget.getBoundingClientRect();
     const hoja = ventana.current;
-    if (hoja !== null)
-      hoja.scrollTop = ((clientY - top) / height) * hoja.scrollHeight - hoja.clientHeight / 2;
+    if (hoja === null) return;
+    const { top, height } = currentTarget.getBoundingClientRect();
+    hoja.scrollTop = alPulsar(clientY - top, height) * (hoja.scrollHeight - hoja.clientHeight);
   };
   /** Sin dedo no hay altura a la que ir: cada pulsación pasa a la función siguiente. */
   const pasarALaSiguiente = (): void => {
@@ -200,8 +200,9 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
       <div
         ref={ventana}
         className="junto__ventana banco__desliza"
-        role={enPapel ? undefined : 'region'}
+        role={enPapel ? undefined : 'group'}
         aria-label={enPapel ? undefined : 'El programa entero'}
+        tabIndex={enPapel ? undefined : 0}
         onScroll={contarLoQueSeVe}
         onKeyDown={conSusFlechas}
       >
@@ -255,7 +256,10 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
   );
 }
 
-/** La marca que va de línea en línea. Está debajo de las letras, como si se hubiera pasado un rotulador. */
+/**
+ * La marca que va de línea en línea. Lo que se toca es la pestaña del margen, y de ella sale la raya de rotulador que
+ * va por debajo de las letras.
+ */
 function Senal({ marca: { numero, clase }, pieza }: Pick<Props, 'pieza'> & { readonly marca: Marca }) {
   return <span className="junto__marca" data-clase={clase} style={numerado(numero)} {...pieza('linea')} />;
 }
@@ -298,6 +302,7 @@ function Hoja({ estado: { hoja }, pieza, medio }: Props) {
         ref={filas}
         className="junto__filas banco__desliza"
         role={medio === 'papel' ? undefined : 'group'}
+        tabIndex={medio === 'papel' ? undefined : 0}
         aria-label={medio === 'papel' ? undefined : 'Las filas de la hoja'}
         onKeyDown={conSusFlechas}
       >
@@ -509,6 +514,7 @@ function Memoria(props: Props) {
       ref={memoria}
       className="junto__memoria banco__desliza"
       role={props.medio === 'papel' ? undefined : 'group'}
+      tabIndex={props.medio === 'papel' ? undefined : 0}
       aria-label={props.medio === 'papel' ? undefined : 'La memoria del programa'}
       onKeyDown={conSusFlechas}
     >

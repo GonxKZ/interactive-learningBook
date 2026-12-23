@@ -33,6 +33,12 @@ export function seguir(corrida: number, cosa: Franja, alto: number): number {
   return Math.max(corrida, cosa.abajo - alto);
 }
 
+/** Los primeros y los últimos píxeles de la página de lejos llevan a los dos extremos, para no tener que afinar. */
+const EXTREMO = 4;
+/** Qué parte de lo que queda por correr corresponde a la altura que se ha pulsado, entre 0 y 1. */
+export const alPulsar = (altura: number, alto: number): number =>
+  Math.min(1, Math.max(0, (altura - EXTREMO) / Math.max(1, alto - 2 * EXTREMO)));
+
 /** Una letra vista de lejos mide esto de ancho, con el renglón de alto 1. */
 const LETRA = 0.5;
 /** Lo que mide el renglón más largo, para que la hoja tenga siempre el mismo ancho. */

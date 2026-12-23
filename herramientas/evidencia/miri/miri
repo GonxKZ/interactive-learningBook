@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Ejecuta un programa de Rust con Miri, el intérprete que avisa en cuanto el programa hace algo indefinido.
+#
+#   miri programa.rs                       lo ejecuta con la edición 2024
+#   miri -Zmiri-tree-borrows programa.rs   lo mismo, con opciones de Miri o de rustc
+#   miri --instalar                        instala lo que hace falta, con la versión de más abajo
+#   miri --donde                           dice en qué carpeta está instalado
+#   miri --version                         dice la versión
+#
+# Miri solo viene con la versión nocturna de Rust. Se instala aparte, en ~/.cache/estratos, y no cambia el Rust que uses.
+set -uo pipefail
+
+NOCTURNA=nightly-2026-12-23
+aqui=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+instalada=${XDG_CACHE_HOME:-$HOME/.cache}/estratos/miri-$NOCTURNA
+
+# Dentro del aislamiento de «pnpm ejemplos» no hay carpeta personal: la cadena se monta al lado.
+cadena=
+for carpeta in "$aqui/../cadena" "$instalada"; do
+  if [ -x "$carpeta/bin/miri" ]; then cadena=$(realpath "$carpeta") && break; fi
+done
+
+instalar() {
+  if [ -x "$instalada/bin/miri" ]; then echo "miri: ya estaba instalado en $instalada" && return 0; fi
+  command -v rustup > /dev/null || { echo 'miri: para instalarlo hace falta rustup' >&2 && return 1; }
+  mkdir -p "$(dirname "$instalada")"
+  # Se instala en otra carpeta y se cambia de nombre al final: si se corta a medias, no parece instalado.
+  local provisional suya
+  provisional=$(mktemp -d "$(dirname "$instalada")/miri-XXXXXX") || return 1
+  # shellcheck disable=SC2064
+  trap "rm -rf '${provisional:?}'" EXIT
+  export RUSTUP_HOME=$provisional/rustup CARGO_HOME=$provisional/cargo RUSTUP_TOOLCHAIN=$NOCTURNA
+  rustup toolchain install "$NOCTURNA" --profile minimal --component miri,rust-src --no-self-update || return 1
+  suya=$(rustc --print sysroot) || return 1
+  # La biblioteca estándar, preparada para Miri. En los avisos salen sus rutas, y sin el envoltorio llevarían la de tu
+  # carpeta: «cargo miri setup» no hace caso de RUSTFLAGS.
+  printf '#!/bin/sh\nexec "%s/bin/miri" "$@" "--remap-path-prefix=%s=/rust"\n' "$suya" "$suya" > "$provisional/miri"
+  chmod +x "$provisional/miri"
+  MIRI=$provisional/miri MIRI_SYSROOT=$suya/biblioteca-para-miri cargo miri setup || return 1
+  mv "$suya" "$instalada" && echo "miri: instalado en $instalada"
+}
+
+case "${1:-}" in
+  '' | -h | --help | --ayuda)
+    sed -n '2,11s/^#\( \|$\)//p' "${BASH_SOURCE[0]}"
+    [ -n "${1:-}" ] && exit 0 || exit 2
+    ;;
+  --instalar) instalar && exit 0 || exit 1 ;;
+esac
+if [ -z "$cadena" ]; then
+  echo "miri: falta Miri, que viene con la versión nocturna de Rust. Instálalo con «$0 --instalar»." >&2
+  exit 127
+fi
+case "$1" in
+  --donde) echo "$cadena" ;;
+  --version) echo "miri de $("$cadena/bin/miri" --version)" ;;
+  *) exec "$cadena/bin/miri" --sysroot "$cadena/biblioteca-para-miri" --edition 2024 "$@" ;;
+esac

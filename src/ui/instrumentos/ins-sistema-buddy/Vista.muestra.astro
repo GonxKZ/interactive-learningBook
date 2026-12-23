@@ -1,0 +1,12 @@
+---
+/** Las escenas del sistema buddy, cada una como sale en el capítulo. */
+import { mesaDelBuddy } from '#dominio/instrumentos/ins-sistema-buddy/instrumento.ts';
+import Mesa from '../../laboratorio/Mesa.astro';
+---
+
+<section aria-labelledby="muestra-buddy">
+  <h2 id="muestra-buddy">Un sistema buddy</h2>
+  {mesaDelBuddy.escenarios.map(({ id }) => (
+    <Mesa mesa={mesaDelBuddy.ficha.id} escena={id} />
+  ))}
+</section>

@@ -1,0 +1,37 @@
+{
+  "id": "cruzar-el-bus/fijar",
+  "huella": "0d74f7145012e47a006312b33eb3b55f7d196eac5db8dba7c3e3f540f8605bfc",
+  "huellas": {
+    "manifiesto": "cf52ca1c208bfc8272adc0d9bb27dc739df46da746fa7a7b507c793a6d3e49df",
+    "archivos": [
+      {
+        "nombre": "fijar.cu",
+        "huella": "aeb2051e9a1113055f959d7db07ea63ba2e95d750d24557c74f3c7055e07d03f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:21:58.415Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.62
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 fijar.cu -o fijar && ./fijar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   MiB      pedir memoria       fijar la que    cudaMallocHost,\n         y estrenarla, ms         ya hay, ms                 ms\n     1               1.47               0.65               4.41\n    16              24.38               6.06              31.78\n   256             396.87              91.55             490.08\n",
+      "errores": ""
+    }
+  ]
+}

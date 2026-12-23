@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/saltos",
+  "titulo": "Un millón de llamadas, en tres órdenes",
+  "archivos": [
+    "saltos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "simular",
+      "titulo": "Saltos indirectos que un procesador simulado no acierta",
+      "orden": "g++ -std=c++23 -O2 -g saltos.cpp -o saltos && for orden in nada iguales seguidos azar; do valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./saltos $orden 2>&1 >/dev/null | awk -v o=$orden '/Mispredicts/ {gsub(\",\", \"\"); printf \"%-9s %7d\\n\", o, $(NF-1)}'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "azar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

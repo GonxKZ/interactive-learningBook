@@ -1,0 +1,93 @@
+{
+  "id": "cadenas-en-java/tabla",
+  "huella": "74a1d8471db72505f61510d0e016443c3b2bdf41483b827cb7be5e9932ed3f96",
+  "huellas": {
+    "manifiesto": "ab0a8e7b3465a7c280a3bfc6e3e9c3524831c61596ba5404418e2a12592fe3db",
+    "archivos": [
+      {
+        "nombre": "Interna.java",
+        "huella": "258c0e066eb1ae385b24d3f5acc2340bab13c22e6adeb043e8c945e31cdddb18"
+      },
+      {
+        "nombre": "Repetidos.java",
+        "huella": "a63563a0016b2d9053673641b502ca563cf29ed9082ccbade2ccdd00e4bdf2ba"
+      },
+      {
+        "nombre": "Recolector.java",
+        "huella": "b8ef54d1e07a8095d56df0645768525d680ded1c1efc19184e31731fa460f95a"
+      },
+      {
+        "nombre": "Suelta.java",
+        "huella": "e3a2ab035559cf0aa4736a9f6318ec3d688f77598756dce54c5ac9c0cb72728e"
+      },
+      {
+        "nombre": "Repasa.java",
+        "huella": "c280d048b761f2d9862f50fc708787368fb3e5e58f22f8ac2476881f8ab5557b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:41:42.030Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.05
+  },
+  "pasos": [
+    {
+      "id": "vacia",
+      "orden": "javac *.java && java -XX:+PrintStringTableStatistics Interna 0 | sed -n '/^StringTable/,/^Total/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "StringTable statistics:\nNumber of buckets       :     65536 =    524288 bytes, each 8\nNumber of entries       :         7 =       112 bytes, each 16\nNumber of literals      :         7 =       456 bytes, avg  65.000\nTotal footprint         :           =    524856 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "llena",
+      "orden": "java -XX:+PrintStringTableStatistics Interna 1000000 | sed -n '/^StringTable/,/^Average/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "StringTable statistics:\nNumber of buckets       :    262144 =   2097152 bytes, each 8\nNumber of entries       :   1000020 =  16000320 bytes, each 16\nNumber of literals      :   1000020 =  55993488 bytes, avg  55.000\nTotal footprint         :           =  74090960 bytes\nAverage bucket size     :     3.815\n",
+      "errores": ""
+    },
+    {
+      "id": "repetidos",
+      "orden": "java -XX:+UseSerialGC Repetidos | tail -n 3",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin hacer nada: 55 MB, 1000000 obras\ncon intern():   0 MB, 1000000 obras\ncon un mapa:    0 MB, 1000000 obras\n",
+      "errores": ""
+    },
+    {
+      "id": "recolector",
+      "orden": "java --add-opens java.base/java.lang=ALL-UNNAMED -XX:+UseStringDeduplication Recolector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   == false, un array false\ndespués: == false, un array true\n",
+      "errores": ""
+    },
+    {
+      "id": "repasa",
+      "orden": "javac Repasa.java && java -Xmx1g -XX:+UseG1GC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(1\\) *(StringTable Weak|Pause Remark).*/G1:         \\1/p' && java -Xmx1g -XX:+UseShenandoahGC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(0\\) *(Pause Final Mark|Concurrent weak roots).*/Shenandoah: \\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "G1:         StringTable Weak\nG1:         Pause Remark\nShenandoah: Pause Final Mark\nShenandoah: Concurrent weak roots\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "java Suelta.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con intern(): null\ncon el mapa:  obra 2\nmapa vacío:   null\n",
+      "errores": ""
+    }
+  ]
+}

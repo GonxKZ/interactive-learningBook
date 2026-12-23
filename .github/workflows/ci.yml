@@ -53,7 +53,8 @@ jobs:
             "Páginas en Chrome (1 de 5)", "Páginas en Chrome (2 de 5)", "Páginas en Chrome (3 de 5)",
             "Páginas en Chrome (4 de 5)", "Páginas en Chrome (5 de 5)",
             "Dibujos en Chrome (1 de 6)", "Dibujos en Chrome (2 de 6)", "Dibujos en Chrome (3 de 6)",
-            "Dibujos en Chrome (4 de 6)", "Dibujos en Chrome (5 de 6)", "Dibujos en Chrome (6 de 6)"]
+            "Dibujos en Chrome (4 de 6)", "Dibujos en Chrome (5 de 6)", "Dibujos en Chrome (6 de 6)",
+            "Láminas en 3D (gesto-de-la-lamina)", "Láminas en 3D (levantable)"]
         run: |
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$COMMIT/check-runs?per_page=100" |
             jq --raw-output --argjson primeras "$PRIMERAS" '
@@ -231,6 +232,23 @@ jobs:
         env:
           PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
 
+  en-3d:
+    name: Láminas en 3D (${{ matrix.archivo }})
+    needs: verdes
+    if: *comprobar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        archivo: [gesto-de-la-lamina, levantable]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/preparar
+      - run: pnpm navegador --project=en-3d --workers=1 "$ARCHIVO"
+        env:
+          ARCHIVO: ${{ matrix.archivo }}
+
   dibujos:
     name: Dibujos en Chrome (${{ matrix.parte }} de ${{ strategy.job-total }})
     needs: verdes
@@ -300,7 +318,8 @@ jobs:
   lista:
     name: Lista para fusionar
     # Un trabajo que se salta cuenta como bueno en GitHub. Este no se salta: si falta algo, falla y dice qué.
-    needs: [verdes, higiene, calidad, pruebas, cobertura, azar, construccion, navegador, dibujos, mutacion]
+    needs:
+      [verdes, higiene, calidad, pruebas, cobertura, azar, construccion, navegador, en-3d, dibujos, mutacion]
     if: >-
       !cancelled() && github.base_ref == 'main'
       && (needs.verdes.result != 'skipped' || needs.higiene.result != 'skipped')
@@ -311,14 +330,15 @@ jobs:
         env:
           PRIMERAS: >-
             ${{ needs.higiene.result }} ${{ needs.calidad.result }} ${{ needs.cobertura.result }}
-            ${{ needs.azar.result }} ${{ needs.construccion.result }} ${{ needs.navegador.result }} ${{ needs.dibujos.result }}
+            ${{ needs.azar.result }} ${{ needs.construccion.result }} ${{ needs.navegador.result }} ${{ needs.en-3d.result }}
+            ${{ needs.dibujos.result }}
           YA_EN_VERDE: ${{ needs.verdes.outputs.repetir == 'false' }}
           PARTES: ${{ needs.verdes.outputs.partes-de-mutacion || needs.higiene.outputs.partes-de-mutacion }}
           REVISADO: ${{ contains(github.event.pull_request.labels.*.name, 'revisado') }}
           MUTACION: ${{ needs.mutacion.result }}
         run: |
           falta() { echo "::error::$1"; exit 1; }
-          [ "$PRIMERAS" = 'success success success success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
+          [ "$PRIMERAS" = 'success success success success success success success success' ] || [ "$YA_EN_VERDE" = true ] ||
             falta 'Alguna de las primeras comprobaciones no ha acabado bien.'
           [ -n "$PARTES" ] || falta 'No se ha podido saber si el PR toca lógica.'
           if [ "$PARTES" = '[]' ]; then echo 'No toca lógica: no hace falta la mutación.'; exit 0; fi

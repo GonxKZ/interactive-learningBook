@@ -1,0 +1,32 @@
+{
+  "id": "inferencia/nucleo",
+  "titulo": "Un núcleo que solo fabrica teoremas",
+  "archivos": [
+    "nucleo.rs",
+    "prueba.rs",
+    "falso.rs"
+  ],
+  "pasos": [
+    {
+      "id": "prueba",
+      "titulo": "Una demostración",
+      "orden": "rustc --edition 2024 prueba.rs && ./prueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "teorema: p → p"
+        }
+      }
+    },
+    {
+      "id": "falso",
+      "titulo": "Un teorema regalado",
+      "orden": "rustc --edition 2024 falso.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0423"
+      }
+    }
+  ],
+  "determinista": true
+}

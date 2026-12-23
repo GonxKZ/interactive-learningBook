@@ -1,0 +1,65 @@
+{
+  "id": "futuros-y-pin/pin",
+  "huella": "e74aa47d254c9a83f1ba07e508ba504d883e86da13d3ed6e63a8090a07647f77",
+  "huellas": {
+    "manifiesto": "bf1d25445f1abdb50280f181e2be57a25b8e5611680da94f07a8b1e32b2f2f4d",
+    "archivos": [
+      {
+        "nombre": "mover.rs",
+        "huella": "8bb3f8ec9ae0246ee201e222e7df07a6fb801c6ac0b4b99c464f613dd4ce7067"
+      },
+      {
+        "nombre": "cambiar.rs",
+        "huella": "9fd63f23b7a5bbf9193337bf9fa54394182852f5eebfe55fb147252e4d3e8e85"
+      },
+      {
+        "nombre": "sin-pin.rs",
+        "huella": "18d782656eb5cbbcdcc133e277e99b3a5f1c9b8940eec08f8eea8020a0d9701b"
+      },
+      {
+        "nombre": "pin.rs",
+        "huella": "af9aeb91a274dd5048be2e12aeb5661a782124f0ff9e45d4037b5a32ebd155b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:54.110Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "rustc --edition 2024 mover.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0507]: cannot move out of dereference of `Pin<Box<impl Future<Output = u8>>>`\n  --> mover.rs:15:17\n   |\n15 |     let fuera = *futuro;\n   |                 ^^^^^^^ move occurs because value has type `impl Future<Output = u8>`, which does not implement the `Copy` trait\n   |\nhelp: consider removing the dereference here\n   |\n15 -     let fuera = *futuro;\n15 +     let fuera = futuro;\n   |\n\nwarning: unused variable: `fuera`\n  --> mover.rs:15:9\n   |\n15 |     let fuera = *futuro;\n   |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_fuera`\n   |\n   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nerror: aborting due to 1 previous error; 1 warning emitted\n\nFor more information about this error, try `rustc --explain E0507`.\n"
+    },
+    {
+      "id": "cambiar",
+      "orden": "rustc --edition 2024 cambiar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "warning: variable does not need to be mutable\n --> cambiar.rs:6:9\n  |\n6 |     let mut uno = Box::pin(espera([1; 100]));\n  |         ----^^^\n  |         |\n  |         help: remove this `mut`\n  |\n  = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: variable does not need to be mutable\n --> cambiar.rs:7:9\n  |\n7 |     let mut otro = Box::pin(espera([2; 100]));\n  |         ----^^^^\n  |         |\n  |         help: remove this `mut`\n\nerror[E0596]: cannot borrow data in dereference of `Pin<Box<impl Future<Output = u8>>>` as mutable\n --> cambiar.rs:8:20\n  |\n8 |     std::mem::swap(&mut *uno, &mut *otro);\n  |                    ^^^^^^^^^ cannot borrow as mutable\n  |\n  = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Pin<Box<impl Future<Output = u8>>>`\n\nerror[E0596]: cannot borrow data in dereference of `Pin<Box<impl Future<Output = u8>>>` as mutable\n --> cambiar.rs:8:31\n  |\n8 |     std::mem::swap(&mut *uno, &mut *otro);\n  |                               ^^^^^^^^^^ cannot borrow as mutable\n  |\n  = help: trait `DerefMut` is required to modify through a dereference, but it is not implemented for `Pin<Box<impl Future<Output = u8>>>`\n\nerror: aborting due to 2 previous errors; 2 warnings emitted\n\nFor more information about this error, try `rustc --explain E0596`.\n"
+    },
+    {
+      "id": "sin-pin",
+      "orden": "rustc --edition 2024 sin-pin.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `{async fn body of espera()}` cannot be unpinned\n  --> sin-pin.rs:12:22\n   |\n 5 | async fn espera() -> u8 {\n   |                      -- within this `impl Future<Output = u8>`\n...\n12 |     let _ = Pin::new(&mut futuro).poll(&mut contexto);\n   |             -------- ^^^^^^^^^^^ within `impl Future<Output = u8>`, the trait `Unpin` is not implemented for `{async fn body of espera()}`\n   |             |\n   |             required by a bound introduced by this call\n   |\n   = note: consider using the `pin!` macro\n           consider using `Box::pin` if you need to access the pinned value outside of the current scope\nnote: required because it appears within the type `impl Future<Output = u8>`\n  --> sin-pin.rs:5:22\n   |\n 5 | async fn espera() -> u8 {\n   |                      ^^\nnote: required by a bound in `Pin::<Ptr>::new`\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/pin.rs:1181:4\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 pin.rs && ./pin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la caja se ha movido, ¿y el futuro? false\nun Pin mide 8 bytes\n\"hola\" se ha sacado de su Pin, y queda \"\"\n",
+      "errores": ""
+    }
+  ]
+}

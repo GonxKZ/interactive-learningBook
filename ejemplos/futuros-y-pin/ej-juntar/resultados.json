@@ -1,0 +1,45 @@
+{
+  "id": "futuros-y-pin/ej-juntar",
+  "huella": "6ada22398edfdbdc4d27d3c35ec7267d9ceeb03ebfccb400361ad076fb40ccaf",
+  "huellas": {
+    "manifiesto": "b32f255639367353d29932f40cfbe921a0806f3f07b92ae9eff30a532f7e7778",
+    "archivos": [
+      {
+        "nombre": "original.rs",
+        "huella": "fb3128204a89bb53e8bfe1bb04e8eaa7078c05bcad2af9e8c2e7b585fa818ef5"
+      },
+      {
+        "nombre": "arreglada.rs",
+        "huella": "d25485c3d24da8ecc4f25a94ea522290a2f1a615c1bd978a2aff39b5a57e1f77"
+      },
+      {
+        "nombre": "temporizador.rs",
+        "huella": "41e7a1e4801ade767cdac9f3dc2898704d3dae2b787bd44aaa1b8c6c91e8279e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:17.567Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 original.rs && ./original",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contesta ada\ncontesta grace\n(\"ADA\", \"GRACE\")\n¿ha tardado menos de 450 ms? false\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contesta grace\ncontesta ada\n(\"ADA\", \"GRACE\")\n¿ha tardado menos de 450 ms? true\n",
+      "errores": ""
+    }
+  ]
+}

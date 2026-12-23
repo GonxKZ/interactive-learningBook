@@ -1,0 +1,38 @@
+{
+  "id": "parametrizar/cual",
+  "huella": "145d717eb19a1a13bd8643bb9d1b7bf304dbd9eabe1bd3262710e462a96c34e6",
+  "huellas": {
+    "manifiesto": "047857eb6683640d42c3587eb1976a5b3a272ccf0a243a075bd19be5bc129fd8",
+    "archivos": [
+      {
+        "nombre": "cual.cpp",
+        "huella": "5c8071801208574a1f7e70401dc7499a09bc3212d3738908b554961f47aed80d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:10:18.957Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cual",
+      "orden": "g++ -std=c++23 -Wall -Wextra cual.cpp -o cual && ./cual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gana Ana\nes el mismo objeto: false\n",
+      "errores": ""
+    },
+    {
+      "id": "cual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cual.cpp -o cual && ./cual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gana Ana\nes el mismo objeto: false\n",
+      "errores": ""
+    }
+  ]
+}

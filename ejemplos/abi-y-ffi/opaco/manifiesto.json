@@ -1,0 +1,33 @@
+{
+  "id": "abi-y-ffi/opaco",
+  "titulo": "Una `struct` que no se enseña",
+  "archivos": [
+    "motor.h",
+    "motor-1.c",
+    "motor-2.c",
+    "programa.c"
+  ],
+  "pasos": [
+    {
+      "id": "cambia",
+      "titulo": "Las dos versiones, con el mismo programa",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-1.c -o libmotor.so\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmotor -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ngcc -std=c23 -Wall -Wextra -O2 -fpic -shared motor-2.c -o libmotor.so\n./programa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "19.60"
+        }
+      }
+    },
+    {
+      "id": "sizeof",
+      "titulo": "Preguntar cuánto mide",
+      "orden": "echo '#include \"motor.h\"\nunsigned long mide = sizeof(struct motor);' > mide.c\ngcc -std=c23 -c mide.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incomplete type"
+      }
+    }
+  ],
+  "determinista": true
+}

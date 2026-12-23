@@ -1,0 +1,100 @@
+{
+  "id": "analisis-semantico/en-c",
+  "titulo": "Lo que Clang sabe de cada nombre",
+  "archivos": ["media.c", "medidas.c", "numera.awk", "sombra.c", "suya.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sombra",
+      "titulo": "Lo que devuelve `cuenta(5)`",
+      "orden": "gcc -std=c23 -Wall -Wextra sombra.c -o sombra && ./sombra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "106"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "Las líneas del árbol en las que sale `x`",
+      "orden": "clang -std=c23 -Xclang -ast-dump -fsyntax-only sombra.c |\n  grep -E \"Decl.* x '|Decl.*'x'\" | awk -f numera.awk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "used x"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "objeto",
+      "titulo": "Los nombres que llegan al objeto",
+      "orden": "gcc -std=c23 -c sombra.c && nm sombra.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " D x"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "avisa",
+      "titulo": "Con `-Wshadow`",
+      "orden": "gcc -std=c23 -Wshadow -c sombra.c",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "suya",
+      "titulo": "Una variable dentro de su propio valor",
+      "orden": "gcc -std=c23 -Wall -c suya.c\nclang -std=c23 -Wall -c suya.c",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "media",
+      "titulo": "El árbol de `(a + b) / 2`",
+      "orden": "clang -std=c23 -Xclang -ast-dump -fsyntax-only media.c |\n  sed -n '/ReturnStmt/,$p' | awk -f numera.awk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "IntegralToFloating"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "medidas",
+      "titulo": "Dos nombres para `double`",
+      "orden": "gcc -std=c23 -Wall -Wextra medidas.c -o medidas && echo ni un aviso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ni un aviso"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "analisis-de-flujo-de-datos/resumen",
+  "huella": "ac9f490d10da9e1b7435c59a9b34e9c69b35a7bfc23bc9010f2652ff1121716b",
+  "huellas": {
+    "manifiesto": "6edc126d08e75f0fcf15877e8be7138bb3084d0cbce95004a54d90aac084b148",
+    "archivos": [
+      {
+        "nombre": "fuera.c",
+        "huella": "85569f90bbabcce23ba51bcfbb2f69aab5d8146ccd69d13aa498e7bd31ead1d9"
+      },
+      {
+        "nombre": "dentro.c",
+        "huella": "64a67e024db567011abeb2d43f72bab379673de63b5e2fc41bec60528a87af19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:58:02.070Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fuera",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - fuera.c | sed -n '/^.L3:/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".L3:\n\tmov\tedi, r13d\n\tcall\ttriple@PLT\n\tadd\teax, ebx\n\tadd\tebx, 1\n\txor\tebp, eax\n\tcmp\tr12d, ebx\n\tjne\t.L3\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - dentro.c | sed -n '/^repite:/,/call/p;/^.L5:/,/jne/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "repite:\n\ttest\tedi, edi\n\tjle\t.L6\n\tmov\tecx, edi\n\tmov\tedi, esi\n\txor\tedx, edx\n\tcall\ttriple\n.L5:\n\txor\tedx, eax\n\tlea\tecx, 1[rax]\n\tadd\teax, 2\n\txor\tedx, ecx\n\tcmp\teax, esi\n\tjne\t.L5\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for f in fuera dentro; do\n  clang -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - $f.c > $f.s\n  # Las líneas de la llamada y del primer salto hacia atrás.\n  echo \"$f: llama en la $(grep -n 'call' $f.s | cut -d: -f1), y el bucle empieza en la $(grep -n '^.LBB0_[45]:' $f.s | head -n 1 | cut -d: -f1)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fuera: llama en la 24, y el bucle empieza en la 22\ndentro: llama en la 32, y el bucle empieza en la 50\n",
+      "errores": ""
+    }
+  ]
+}

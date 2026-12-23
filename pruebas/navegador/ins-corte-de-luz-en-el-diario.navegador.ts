@@ -1,9 +1,10 @@
 /** El corte de luz en Chrome: las tijeras a lo largo de la cola, el enchufe, el repaso y la papeleta que se adelanta. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { loDicho } from '../laboratorio/vista-viva.ts';
 
 type Caja = NonNullable<Awaited<ReturnType<Locator['boundingBox']>>>;
 
@@ -53,7 +54,6 @@ async function abrir(
 
 const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`);
 const tijeras = (donde: Locator): Locator => donde.getByRole('slider', { name: 'Dónde se corta la luz' });
-const estado = (donde: Locator): Locator => donde.getByRole('status');
 
 async function avanzar(pagina: Page, donde: Locator, pasos = 1): Promise<void> {
   await donde.getByRole('slider').last().focus();
@@ -78,7 +78,7 @@ test('se corta entre dos papeletas: lo de arriba está en el disco y lo de abajo
     'aria-valuetext',
     'Cortar la luz entre el inodo de la nota y el bloque nuevo',
   );
-  await expect(estado(banco)).toContainText('Se va la luz. Han llegado 7, y se pierde una.');
+  await expect(loDicho(banco)).toContainText('Se va la luz. Han llegado 7, y se pierde una.');
   await expect(pieza(banco, 'memoria/inodo')).toHaveAttribute('aria-label', /Escrita$/u);
   await expect(pieza(banco, 'memoria/datos')).toHaveAttribute('aria-label', /Perdida$/u);
   await expect(pieza(banco, 'datos')).toHaveAttribute('aria-label', 'El bloque nuevo: Una carta borrada');
@@ -88,12 +88,12 @@ test('al encender, el repaso va bloque a bloque y la carta desaparece', async ({
   const banco = await abrir(page, 'con-diario');
   await cortar(page, banco, 7);
   await banco.getByRole('button', { name: 'Enchufar el disco' }).click();
-  await expect(estado(banco)).toContainText('Hay que copiar tres bloques a su sitio');
+  await expect(loDicho(banco)).toContainText('Hay que copiar tres bloques a su sitio');
   await avanzar(page, banco, 2);
-  await expect(estado(banco)).toContainText('El inodo de la nota ya había llegado a su sitio.');
+  await expect(loDicho(banco)).toContainText('El inodo de la nota ya había llegado a su sitio.');
   await expect(pieza(banco, 'datos')).toHaveAttribute('aria-label', /Una carta borrada$/u);
   await avanzar(page, banco);
-  await expect(estado(banco)).toContainText('El texto nuevo no había llegado a su sitio.');
+  await expect(loDicho(banco)).toContainText('El texto nuevo no había llegado a su sitio.');
   await expect(pieza(banco, 'datos')).toHaveAttribute('aria-label', /El texto nuevo$/u);
   await avanzar(page, banco);
   await expect(pieza(banco, 'nota')).toHaveAttribute('aria-label', /La nota nueva, entera$/u);
@@ -105,7 +105,7 @@ test('la luz se puede ir otra vez a mitad del repaso, y al final queda lo mismo'
   await banco.getByRole('button', { name: 'Enchufar el disco' }).click();
   await avanzar(page, banco);
   await banco.getByRole('button', { name: 'Desenchufar el disco' }).click();
-  await expect(estado(banco)).toContainText('con un bloque ya en su sitio');
+  await expect(loDicho(banco)).toContainText('con un bloque ya en su sitio');
   await expect(pieza(banco, 'mapa')).toHaveAttribute('aria-label', /figura como ocupado$/u);
   await banco.getByRole('button', { name: 'Enchufar el disco' }).click();
   await avanzar(page, banco, 4);
@@ -138,7 +138,7 @@ test('una papeleta se coge y se lleva al disco antes que las demás', async ({ p
   await page.mouse.move(placa.x + placa.width / 2, placa.y + placa.height / 2, { steps: 6 });
   await expect(banco.locator('.luz__placa')).toHaveAttribute('data-destino', '');
   await page.mouse.up();
-  await expect(estado(banco)).toContainText('La confirmación llega al disco.');
+  await expect(loDicho(banco)).toContainText('La confirmación llega al disco.');
   await expect(banco.locator('.luz__papeleta').first()).toHaveAttribute('data-pieza', 'memoria/confirmacion');
   // Llevarla no abre su nota; tocarla, sí.
   await expect(banco.locator('.nota')).toHaveCount(0);
@@ -168,7 +168,7 @@ test('las tijeras se arrastran por la cola, y donde se sueltan se corta', async 
   const x = palanca.x + palanca.width / 2;
   await page.mouse.move(x, palanca.y + 4);
   await page.mouse.down();
-  await expect(estado(banco)).toContainText('No había llegado nada');
+  await expect(loDicho(banco)).toContainText('No había llegado nada');
   await page.mouse.move(x, (mapa.y + mapa.height + inodo.y) / 2, { steps: 5 });
   await expect(tijeras(banco)).toHaveAttribute('aria-valuenow', '1');
   await page.mouse.up();
@@ -249,7 +249,6 @@ for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema });
     const banco = await abrir(page, 'con-suma');
     await cortar(page, banco, 2);
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }

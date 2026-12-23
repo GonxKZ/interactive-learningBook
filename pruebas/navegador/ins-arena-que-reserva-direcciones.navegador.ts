@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
+import { historia } from '../laboratorio/vista-viva.ts';
 
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
@@ -60,14 +61,16 @@ const abiertos = (mesa: Locator): Locator => mesa.locator('.arena__tramo[data-ab
 
 test('pedir compromete un tramo y no gasta ni un marco hasta que se escribe', async ({ page }) => {
   const mesa = await abrir(page, 'avanza-sin-gastar');
+  const [sinTocar, escrita] = [historia(mesa, 0), historia(mesa, 1)];
   await tira(mesa).press('ArrowRight');
-  await expect(abiertos(mesa)).toHaveCount(1);
-  await expect(conMarco(mesa)).toHaveCount(0);
+  await expect(abiertos(sinTocar)).toHaveCount(1);
+  await expect(conMarco(sinTocar)).toHaveCount(0);
   await tira(mesa).press('ArrowRight');
-  await expect(conMarco(mesa)).toHaveCount(1);
+  await expect(conMarco(sinTocar)).toHaveCount(1);
   await tira(mesa).press('End');
-  await expect(abiertos(mesa)).toHaveCount(9);
-  await expect(conMarco(mesa)).toHaveCount(2);
+  for (const una of [sinTocar, escrita]) await expect(abiertos(una)).toHaveCount(9);
+  await expect(conMarco(sinTocar)).toHaveCount(2);
+  expect(await conMarco(escrita).count()).toBeGreaterThan(128);
 });
 
 test('al vaciar, el avance vuelve a cero y los marcos se quedan', async ({ page }) => {
@@ -86,6 +89,9 @@ test('arrastrar la tira arriba y abajo no deja nada de otro paso', async ({ page
   await arrastrar(page, mesa);
   await tira(mesa).press('End');
   await expect(mesa.locator('.arena__objeto')).toHaveCount(2);
+  await expect(valor(mesa, 'marca')).toHaveText('–');
+  await tira(mesa).press('Home');
+  for (const _ of [1, 2]) await tira(mesa).press('ArrowRight');
   await expect(valor(mesa, 'marca')).toHaveText('208');
   await tira(mesa).press('Home');
   await expect(mesa.locator('.arena__objeto')).toHaveCount(0);
@@ -97,7 +103,7 @@ test('al tocar un objeto se abre su nota y se señalan las páginas en las que e
   await tira(mesa).press('End');
   await abreSuNota(page, mesa, 'objeto-b', '5000');
   await pieza(mesa, 'objeto-b').click();
-  await expect(mesa.locator('.arena__pagina[data-suya]')).toHaveCount(2);
+  await expect(historia(mesa, 0).locator('.arena__pagina[data-suya]')).toHaveCount(2);
 });
 
 test('el lector pide, escribe y vacía, también en un teléfono', async ({ page }) => {

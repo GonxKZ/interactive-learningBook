@@ -5,7 +5,7 @@ const portada: Laboratorio = {
   titulo: 'Cinco maneras de mover diez mil cosas',
   resumen:
     'El mundo de un videojuego guardado de varias maneras, y lo que le cuesta a la memoria moverlo sesenta veces por segundo.',
-  mesas: ['arquitecturas', 'componentes', 'fotograma'],
+  mesas: ['arquitecturas', 'componentes', 'fotograma', 'bucle'],
 };
 
 export default portada;

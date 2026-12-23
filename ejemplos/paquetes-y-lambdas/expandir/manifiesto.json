@@ -1,0 +1,70 @@
+{
+  "id": "paquetes-y-lambdas/expandir",
+  "titulo": "Qué se repite",
+  "archivos": [
+    "expandir.cpp",
+    "suelta.cpp",
+    "sin-puntos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "expandir",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra expandir.cpp -o expandir && ./expandir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(1, 2, '\\u{3}')"
+        }
+      }
+    },
+    {
+      "id": "expandir-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expandir.cpp -o expandir && ./expandir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(1, 2, '\\u{3}')"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Una expansión suelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c suelta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected"
+      }
+    },
+    {
+      "id": "suelta-clang",
+      "titulo": "Una expansión suelta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c suelta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expected"
+      }
+    },
+    {
+      "id": "sin-puntos",
+      "titulo": "Un paquete sin puntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-puntos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "parameter packs not expanded with ‘...’"
+      }
+    },
+    {
+      "id": "sin-puntos-clang",
+      "titulo": "Un paquete sin puntos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-puntos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expression contains unexpanded parameter pack 'n'"
+      }
+    }
+  ],
+  "determinista": true
+}

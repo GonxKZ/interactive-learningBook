@@ -1,0 +1,78 @@
+{
+  "id": "paquetes-y-lambdas/expandir",
+  "huella": "67bdbd7bbd71e767049caada11796627bd245f2018ae967e9b57e1d12e29e6ee",
+  "huellas": {
+    "manifiesto": "b625d9ee02fc79b63bf04944170332a6360429359330c57760d6e0f9c3a1f635",
+    "archivos": [
+      {
+        "nombre": "expandir.cpp",
+        "huella": "1ca159cdcd7a6c86e1b11527148b8332d85d5c3a725ca1359769f72c0cd29263"
+      },
+      {
+        "nombre": "suelta.cpp",
+        "huella": "5894cfeb537f42f95ef6c60ee43aa4a5a9b642cc99f1c72e1b147cb252742fc0"
+      },
+      {
+        "nombre": "sin-puntos.cpp",
+        "huella": "98d67ba7a7652ea205665c4466ae66f44a323625bb5a863de2c87a76f005409d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:01:51.015Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "expandir",
+      "orden": "g++ -std=c++23 -Wall -Wextra expandir.cpp -o expandir && ./expandir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(1, 2, '\\u{3}')\n(2, 4, 6)\n(6)\n(7, 8, 9)\n(65, 65, 'A')\n",
+      "errores": ""
+    },
+    {
+      "id": "expandir-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expandir.cpp -o expandir && ./expandir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(1, 2, '\\u{3}')\n(2, 4, 6)\n(6)\n(7, 8, 9)\n(65, 65, 'A')\n",
+      "errores": ""
+    },
+    {
+      "id": "suelta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c suelta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "suelta.cpp: In function ‘void mostrar(Ts ...)’:\nsuelta.cpp:5:25: error: expected ‘;’ before ‘...’ token [-Wtemplate-body]\n    5 |     std::print(\"{} \", n)...;\n      |                         ^~~\n      |                         ;\nsuelta.cpp:5:15: error: parameter packs not expanded with ‘...’: [-Wtemplate-body]\n    5 |     std::print(\"{} \", n)...;\n      |     ~~~~~~~~~~^~~~~~~~~~\nsuelta.cpp:5:15: note:         ‘n’\n"
+    },
+    {
+      "id": "suelta-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c suelta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "suelta.cpp:5:25: error: expected ';' after expression\n    5 |     std::print(\"{} \", n)...;\n      |                         ^\n      |                         ;\nsuelta.cpp:5:5: error: expression contains unexpanded parameter pack 'n'\n    5 |     std::print(\"{} \", n)...;\n      |     ^                 ~\nsuelta.cpp:5:25: error: expected expression\n    5 |     std::print(\"{} \", n)...;\n      |                         ^\n3 errors generated.\n"
+    },
+    {
+      "id": "sin-puntos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-puntos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-puntos.cpp: In function ‘int probar(Ts ...)’:\nsin-puntos.cpp:5:17: error: parameter packs not expanded with ‘...’: [-Wtemplate-body]\n    5 |     return doble(n);\n      |            ~~~~~^~~\nsin-puntos.cpp:5:17: note:         ‘n’\n"
+    },
+    {
+      "id": "sin-puntos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-puntos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-puntos.cpp:5:12: error: expression contains unexpanded parameter pack 'n'\n    5 |     return doble(n);\n      |            ^     ~\n1 error generated.\n"
+    }
+  ]
+}

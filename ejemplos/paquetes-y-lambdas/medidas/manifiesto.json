@@ -1,0 +1,32 @@
+{
+  "id": "paquetes-y-lambdas/medidas",
+  "titulo": "Lo que ocupa cada una",
+  "archivos": [
+    "medidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medidas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32"
+        }
+      }
+    },
+    {
+      "id": "medidas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

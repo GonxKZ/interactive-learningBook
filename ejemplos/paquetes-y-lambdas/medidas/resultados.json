@@ -1,0 +1,38 @@
+{
+  "id": "paquetes-y-lambdas/medidas",
+  "huella": "41875ce21c3e45e2653e89dc12ceff1acd00669f9b60b8a4cecb637be680ff49",
+  "huellas": {
+    "manifiesto": "14e070d1b47e0b5cb76d507acb8afddcab63eb533efa15dbb5e361df937e13d1",
+    "archivos": [
+      {
+        "nombre": "medidas.cpp",
+        "huella": "bbc612601fb97d711cd0192e78572443b09f0d9ca19d0ecb46f184b6c5ca9188"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:03:06.497Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32\n",
+      "errores": "medidas.cpp:16:49: warning: lambda capture 's' is not used [-Wunused-lambda-capture]\n   16 |     std::println(\"[&n, &s]  {:2}\", sizeof([&n, &s] { return n; }));\n      |                                              ~~~^\n1 warning generated.\n"
+    }
+  ]
+}

@@ -105,24 +105,28 @@ Las dos copias se diferencian en una instrucción y en la última línea. `_mm25
 
 <Salida ejemplo="mover-datos/copia" paso="ejecutar" />
 
-La corriente no llega a la mitad de lo que se leía, y la otra se queda cerca de la lectura. (Leer va aquí a 13 GB/s, y no a los 33,7 de antes, porque los núcleos iban a 1,4 GHz y la memoria estaba ocupada). Contando viajes salía un tercio menos, y el ahorro es mayor. De dónde sale lo demás no lo dice esta medida.
+La corriente no llega a la mitad de lo que se leía, y la otra se queda cerca de la lectura. (Leer no llega aquí a 14 GB/s, y antes eran 33,7, porque los núcleos iban a 1,4 GHz y la memoria estaba ocupada). Contando viajes salía un tercio menos, y el ahorro es mayor. De dónde sale lo demás no lo dice esta medida.
 
   </Respuesta>
 </Predice>
 
-La biblioteca de C ya cuenta con esto. `memcpy` mira cuánto hay que copiar y elige las instrucciones. Se le puede preguntar dónde tiene el límite en cada máquina.
+La biblioteca de C ya cuenta con esto. `memcpy` mira cuánto hay que copiar y elige las instrucciones. Se le puede preguntar dónde tiene los límites en cada máquina.
 
 <Codigo ejemplo="mover-datos/limite" archivo="limite.sh" />
 
 <Salida ejemplo="mover-datos/limite" paso="mirar" />
 
-`0x1000000` son los 16 MiB de la última caché de este ordenador, y `0xc00000`, doce, sus tres cuartas partes. Una copia de más de 12 MiB echaría de la caché casi todo lo que hubiera, así que desde ahí `memcpy` usa las escrituras no temporales.
+`0x1000000` son los 16 MiB de la última caché de este ordenador, y `0xc00000`, doce, sus tres cuartas partes. Una copia de más de 12 MiB echaría de la caché casi todo lo que hubiera, así que desde ahí `memcpy` usa las escrituras no temporales. El otro límite, que aquí vale lo mismo, es el de `rep movsb`, una sola instrucción a la que se le dice de dónde, adónde y cuántos bytes, y que los copia todos.
 
-Vuelve ahora a la última línea de la tabla. Con 128 MiB, `memcpy` ya ha pasado el límite, usa las escrituras no temporales y aun así va poco mejor que la copia corriente. Hemos probado a subirle el límite hasta que no las use nunca.
+Vuelve ahora a la última línea de la tabla. Con 128 MiB, `memcpy` ya ha pasado el límite, usa las escrituras no temporales y aun así va poco mejor que la copia corriente. Hemos probado a subirle ese límite hasta que no las use nunca, y entonces le toca a `rep movsb`.
 
 <Salida ejemplo="mover-datos/copia" paso="sin-umbral" />
 
-La última línea ha mejorado mucho, y ahora va casi como la copia sin caché. Lo que a nuestro bucle le viene bien, a `memcpy` le estorba en esta máquina, y no hemos averiguado por qué. El límite sale de una cuenta que tiene que servir para muchos procesadores. Si en tu programa pesa una copia grande, mídela de las dos maneras.
+La última línea ha mejorado mucho. No vayas a pensar que las escrituras corrientes les ganan aquí a las otras. Si le subimos también el segundo límite, `memcpy` se queda sin ninguna de las dos cosas y copia con ellas:
+
+<Salida ejemplo="mover-datos/copia" paso="sin-ninguna" />
+
+Es la más lenta de las tres. Lo que mejora la copia en esta máquina es `rep movsb`. Por qué las escrituras no temporales le rinden a `memcpy` mucho menos que a nuestro bucle no lo hemos averiguado. Los límites salen de una cuenta que tiene que servir para muchos procesadores. Si en tu programa pesa una copia grande, mídela de las tres maneras.
 
 Escribir sin caché tiene su precio. Lo que se escribe así no queda en ninguna, y si alguien lo lee a continuación, tiene que ir a buscarlo a la memoria. Para un bloque de 4 KiB que se va a procesar enseguida, la copia corriente deja los datos en la L1 y gana de largo. Las escrituras no temporales convienen cuando el bloque no cabe en las cachés y nadie va a mirarlo pronto. Llenar una imagen que recogerá la tarjeta gráfica es un caso de libro.
 
@@ -210,7 +214,7 @@ En este portátil hay un procesador y un nodo, y toda la memoria está igual de 
 
 Queda por explicar lo que viste al principio. Medio gigabyte cruzó el ordenador y al procesador le costó una décima de milisegundo. En los primeros PC no habría podido ser, porque hasta lo que iba al disco pasaba por él <F id="drepper-2007-memory" en="§2, p. 3" />. De 8 bytes en 8 bytes, medio gigabyte son 67 millones de lecturas y otras tantas escrituras. Son todas iguales, no hay nada que decidir en ninguna, y mientras las hace no hace otra cosa.
 
-En esa décima de milisegundo, el programa escribió un encargo que decía de dónde a dónde y cuántos bytes, y los 67 millones de lecturas las hizo la tarjeta por su cuenta. A eso se le llama <Define id="dma">DMA</Define>, *direct memory access*. Nuestro programa se quedó esperando porque no tenía otra cosa que hacer. Uno que sí la tenga puede dejar el encargo, seguir con lo suyo y enterarse del final por una interrupción <F id="03-libro-2023-ostep-36-file-devices" en="§36.5, pp. 6-7" />.
+En esa décima de milisegundo, el programa escribió un encargo que decía de dónde a dónde y cuántos bytes, y de leerlos se encargó la tarjeta. A eso se le llama <Define id="dma">DMA</Define>, *direct memory access*. Nuestro programa se quedó esperando porque no tenía otra cosa que hacer. Uno que sí la tenga puede dejar el encargo, seguir con lo suyo y enterarse del final por una interrupción <F id="03-libro-2023-ostep-36-file-devices" en="§36.5, pp. 6-7" />.
 
 Una tarjeta de red lo tiene más difícil que un disco, porque los paquetes llegan sin que nadie los pida y hay que dejarle los huecos preparados de antemano, antes de saber cuántos van a venir. Se hace con una tabla circular en la memoria, el *anillo de fichas*. En cada ficha pone dónde hay un búfer libre y cuánto cabe, y la tarjeta va gastando fichas a medida que llegan paquetes. El procesador va detrás, vaciando búferes y reponiendo.
 
@@ -265,7 +269,7 @@ En 2005, el manual de controladores de Linux decía que la plataforma x86, la de
 
 <Salida ejemplo="mover-datos/enlace" paso="mirar" />
 
-`identity` quiere decir que la dirección de bus es la física y nadie la vigila. Es el caso de los gráficos que lleva dentro el propio procesador. Las de la tarjeta gráfica, los discos y la red se traducen. El `FQ` de detrás cuenta un arreglo entre seguridad y velocidad. Quitar un permiso de la tabla cuesta, y este sistema los va juntando para quitarlos de golpe un poco después. Mientras tanto, un dispositivo podría seguir escribiendo en un búfer que ya ha devuelto. La documentación de Linux lo dice al describir ese archivo, que se gana velocidad a cambio de menos protección.
+`identity` quiere decir que la dirección de bus es la física y nadie la vigila. Es el caso de los gráficos que lleva dentro el propio procesador. Las de la tarjeta gráfica, los discos y la red, que ponen `DMA-FQ`, se traducen.
 
 Un controlador de Linux no toca esas tablas. Pide la dirección con una llamada, y el núcleo hace lo que haga falta en cada máquina. Toca cada parte.
 

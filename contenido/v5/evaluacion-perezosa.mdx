@@ -82,7 +82,7 @@ El consumidor es el mismo de la raíz. No sabe de dónde salen los números, y s
 
 <Salida ejemplo="evaluacion-perezosa/derivada" paso="ejecutar" />
 
-La derivada de x³ en 2 es 12. La número 27 casi lo clava. La número 54 da 0, porque 2 más una `h` tan pequeña, redondeado, vuelve a ser 2, y la función no sube nada. El productor pasaría por ahí sin enterarse, y el consumidor lo ha parado mucho antes. En un bucle corriente, calcular y decidir cuándo parar estarían en las mismas líneas.
+La derivada de x³ en 2 es 12. La número 27 casi lo clava. La número 53 ya da 0, porque 2 más una `h` tan pequeña, redondeado, vuelve a ser 2, y la función no sube nada. El productor pasaría por ahí sin enterarse, y el consumidor lo ha parado mucho antes. En un bucle corriente, calcular y decidir cuándo parar estarían en las mismas líneas.
 
 ## Calcular es reescribir un grafo
 
@@ -149,9 +149,11 @@ Estas dos funciones suman los números de 0 a `n - 1` con la clase `Pendiente`. 
   </Respuesta>
 </Predice>
 
-Son 350 bytes por cada suma, para acabar guardando un número. A la memoria que se queda así, ocupada por cuentas que ya se podrían haber hecho, se le llama <Define id="fuga-de-espacio">fuga de espacio</Define>. El recolector no puede liberar nada, porque para dar el resultado hacen falta todas.
+Son 350 bytes por cada suma, para acabar guardando un número. A la memoria de más que ocupa un programa perezoso por lo que guarda para luego se le llama <Define id="fuga-de-espacio">fuga de espacio</Define>. Aquí son cuentas sin hacer, y el recolector no puede liberar ninguna, porque para dar el resultado hacen falta todas.
 
-Peyton Jones enseña una más difícil de ver. Es una función que al usarla se va desenrollando sola y acaba arrastrando mil niveles de grafo, y al leer el programa no hay manera de adivinarlo <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="pp. 400 y 401" />. La nuestra se arregla con `total.valor()` en cada vuelta, que obliga a sumar. Pedir un valor antes de necesitarlo se llama *forzarlo*, y los lenguajes perezosos traen maneras de escribirlo.
+Se arregla con `total.valor()` en cada vuelta, que obliga a sumar. Pedir un valor antes de necesitarlo se llama *forzarlo*, y los lenguajes perezosos traen maneras de escribirlo.
+
+Peyton Jones enseña esta clase de fuga y otra en la que lo que ocupa ya está calculado. Es una función que quita los mil primeros elementos de una lista. Al usarla se desenrolla en mil niveles de grafo, y se quedan guardados por si alguien vuelve a llamarla. No hay nada sin hacer, y leyendo el programa no se adivina. La arregla escribiéndola de una manera menos perezosa <F id="09-1987-peyton-jones-implementation-of-functional-programming-languages" en="pp. 400 a 402" />.
 
 ### Forzar algo no fuerza lo que lleva dentro
 
@@ -183,7 +185,7 @@ Python y Java calculan los argumentos antes de llamar, y aun así recorren lista
 
 <Codigo ejemplo="evaluacion-perezosa/iterar" archivo="iterador.py" region="cuenta-atras" />
 
-`list` acepta los dos porque solo usa `iter` y `next`. En Java el recorrido también crea un objeto, y uno solo. Se mide pidiéndole a la máquina virtual cuánto ha gastado el hilo en esta función:
+`list` acepta los dos porque le basta con `iter` y `next`. En Java el recorrido también crea un objeto, y uno solo. Se mide pidiéndole a la máquina virtual cuánto ha gastado el hilo en esta función:
 
 <Codigo ejemplo="evaluacion-perezosa/iterar" archivo="Recorre.java" region="suma" />
 
@@ -282,7 +284,7 @@ Esta función abre un archivo y devuelve sus líneas, sin los saltos del final. 
 
 Lo que hay entre paréntesis es un generador, y al devolverlo no se había leído ninguna línea. `with` ha cerrado el archivo, y cuando `list` ha pedido la primera ya era tarde. Las dos líneas están bien escritas. Lo que falla es el orden en que pasan las cosas, y leyéndolas no se ve.
 
-Con cuentas puras da igual cuándo se hagan. Leer, escribir o cambiar una variable no son así. Hughes concluye que pereza y efectos no pueden convivir, porque para saber cuándo ocurre un efecto habría que conocer todo lo que rodea a la función <F id="09-1989-hughes-why-functional-programming-matters" en="p. 9" />. Un lenguaje que quiera ser perezoso del todo necesita otra manera de leer un archivo.
+Con cuentas puras da igual cuándo se hagan. Leer, escribir o cambiar una variable no son así. Hughes dice que juntar la pereza con los efectos no es imposible, pero que le complica la vida a quien programa. Para saber cuándo ocurre un efecto, y hasta si ocurre, hay que conocer mucho de lo que rodea a la función, y entonces ya no se puede mirar por separado, que era lo que se buscaba <F id="09-1989-hughes-why-functional-programming-matters" en="p. 9" />. Un lenguaje que quiera ser perezoso del todo necesita otra manera de leer un archivo.
 
 ## Atar un cálculo con el que viene detrás
 
@@ -302,11 +304,11 @@ Una manera de representar cálculos con esas dos operaciones es una <Define id="
 
 <Salida ejemplo="evaluacion-perezosa/monadas" paso="salida" />
 
-Que salga `True` con estos números no lo demuestra para todos. Philip Wadler lo demuestra, y explica para qué valen las leyes: son las que permiten partir un trozo de programa en dos funciones, o juntar dos en una, sin que cambie nada.
+Que salga `True` con estos números no lo demuestra para todos. Para eso hay que hacer la cuenta con las definiciones de `unidad` y `ata`, y aquí es corta, porque juntar textos ya es asociativo. Las leyes sirven para razonar sobre un programa sin saber qué mónada usa. Philip Wadler demuestra con ellas que en un intérprete da igual cómo se agrupen tres sumas, con cualquiera de las mónadas de su artículo <F id="09-1995-wadler-monads-for-functional-programming" en="pp. 11 y 12" />. También permiten sacar un trozo de un programa a otra función sin que cambie nada, porque sacarlo es mover los paréntesis.
 
 ### Lo que la mónada le debe a la pereza
 
-El <Hito id="ms-1992-wadler-monads-functional-patterns">artículo de Wadler de 1992</Hito> tiene dos variaciones que solo funcionan porque Haskell espera. La primera es esta misma, la de la salida. Con nuestra versión, los textos aparecen todos juntos al final, porque `ata` hace los dos cálculos antes de juntarlos. En un lenguaje perezoso, el texto del primero está disponible antes de empezar el segundo, y se puede ir enseñando <F id="09-1992-wadler-essence-of-functional-programming" en="p. 9" />. Con un cálculo que no acaba nunca se nota mejor:
+El <Hito id="ms-1992-wadler-monads-functional-patterns">artículo de Wadler de 1992</Hito> tiene dos variaciones que aprovechan que Haskell espera. La primera es esta misma, la de la salida. Con nuestra versión, los textos aparecen todos juntos al final, porque `ata` hace los dos cálculos antes de juntarlos. En un lenguaje perezoso, el texto del primero está disponible antes de empezar el segundo, y se puede ir enseñando <F id="09-1992-wadler-essence-of-functional-programming" en="p. 9" />. Con un cálculo que no acaba nunca se nota mejor:
 
 <Codigo ejemplo="evaluacion-perezosa/monadas" archivo="perezosa.py" region="monada" />
 
@@ -322,7 +324,7 @@ La segunda es más rara. Un cálculo puede llevar un contador, y lo normal es qu
 
 <Salida ejemplo="evaluacion-perezosa/monadas" paso="al-reves" />
 
-En `ata`, `primero` necesita el contador que da `segundo`, y `segundo` necesita el resultado que da `primero`. Con evaluación estricta no se podría calcular ninguno de los dos. Aquí se crean los dos pendientes, y cada uno solo pide del otro la parte que ya se puede calcular. Si un programa decidiera cuántos pasos dar según cuántos le quedan, cada parte esperaría a la otra y no habría respuesta.
+En `ata`, `primero` necesita el contador que da `segundo`, y `segundo` necesita el resultado que da `primero`. Con evaluación estricta no se podría calcular ninguno de los dos. Aquí se crean los dos pendientes, y cada uno solo pide del otro la parte que ya se puede calcular. En Haskell sale solo. En Python hay que acordarse de que `n` llega pendiente, y una función que pida su valor antes de tiempo, por ejemplo para darle `n.valor() + 1` a `unidad`, se queda dando vueltas. Y hay programas que no tienen arreglo en ningún lenguaje. Si uno decide cuántos pasos dar según cuántos le quedan, cada parte espera a la otra y no hay respuesta.
 
 Con mónadas se escriben intérpretes enteros a los que se les cambia un efecto tocando pocas líneas, y eso está en <C id="patrones-funcionales" />.
 
@@ -465,7 +467,7 @@ Para las cien más lentas no hace falta ordenar el día entero. Para la segunda,
 <Solucion>
 
 1. Leer líneas, partirlas en campos y quedarse con las del día dejan pasar todo y no guardan nada. La media necesita dos números, la suma y la cuenta. Los fallos, uno. Las cien más lentas, una lista de cien que se va corrigiendo. Ordenar todo rompería la idea, porque para dar el primero hay que haber leído el último.
-2. El primero que lo recorriera lo gastaría, y los otros dos trabajarían con cero peticiones. El de los fallos diría que no hubo ninguno, y el de la media dividiría entre cero. Se puede leer el archivo tres veces, con un generador nuevo para cada cálculo, y cuesta tres lecturas de 50 GB. O recorrerlo una vez y darle cada línea a los tres, y entonces manda el bucle, y cada cálculo tiene que ser algo que recibe valores en lugar de pedirlos.
+2. El primero que lo recorriera lo gastaría, y los otros dos trabajarían con cero peticiones. El de los fallos diría que no hubo ninguno, y el de la media dividiría entre cero. Se puede leer el archivo tres veces, con un generador nuevo para cada cálculo, y cuesta tres lecturas de 50 GB. `itertools.tee` saca tres iteradores de uno, y aquí no ayuda. Guarda lo que uno ha leído y los otros no, y con los cálculos uno detrás de otro eso es el día entero. La otra salida es recorrerlo una vez y darle cada línea a los tres, y entonces manda el bucle y cada cálculo tiene que ser algo que recibe valores en lugar de pedirlos.
 3. Sale al llegar a esa línea, en mitad de los cálculos, y el error señala al generador que convierte, aunque quien estaba pidiendo era otro. Para entonces los tres resultados van por la línea 39 999 999. Si alguno había escrito algo a medias en el disco, ahí está. Hay que decidir de antemano qué se hace con una línea mala, y lo más sencillo es apartarla y contarla.
 
 </Solucion>

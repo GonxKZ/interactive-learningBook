@@ -295,6 +295,20 @@
     background: var(--papel-elevado);
   }
 
+  /*
+   * En una página estrecha, dos historias de dos tareas cabrían juntas y no dejarían sitio para la tira, que se partiría.
+   * Con este alto va cada una en su página. Lo que sobra es para los renglones del tiempo.
+   */
+  @container vista (min-width: 12.01rem) and (max-width: 25.99rem) {
+    .juguete {
+      min-block-size: min(17.25rem, var(--alto-de-dibujo, 17.25rem));
+    }
+
+    .juguete > .tiempo-rollo {
+      flex-grow: 1;
+    }
+  }
+
   /* En un papel ancho, cada varilla sigue en su renglón. */
   @container vista (min-width: 26rem) {
     .juguete {

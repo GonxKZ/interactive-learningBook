@@ -1,0 +1,25 @@
+triple(n)
+entrada:
+  s = copia 0
+  doble = copia 0
+  cuadrado = copia 0
+  resto = copia 0
+  i.cuenta = copia 0
+  i.limite = copia n
+  salta para.1.mira
+para.1.mira:
+  %7 = menor_e i.cuenta, i.limite
+  si %7, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  doble = suma_e i, i
+  cuadrado = mul_e i, i
+  resto = mod_e i, 7
+  %9 = suma_e s, doble
+  %10 = suma_e %9, cuadrado
+  s = suma_e %10, resto
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve s

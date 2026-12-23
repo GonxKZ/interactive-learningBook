@@ -5,7 +5,7 @@ import {
   BYTES_POR_LINEA,
   NUCLEOS_COMO_MUCHO,
 } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
-import type { Configuracion, Operacion, Variable } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
+import type { Configuracion, Operacion } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
 
 /** Con más, los programas no caben encima de su caché en un teléfono. */
 export const PASOS_COMO_MUCHO = 6;
@@ -25,9 +25,6 @@ export const COLOCACIONES: readonly Colocacion[] = [
   { id: 'ninguna', rotulo: 'Cada una en su línea', bytes: [0, BYTES_POR_LINEA, 2 * BYTES_POR_LINEA] },
 ];
 
-const variablesDe = ({ bytes }: Colocacion): readonly Variable[] =>
-  NOMBRES.map((nombre, cual) => ({ nombre, byte: bytes[cual] ?? 0 }));
-
 export function colocacionDe({ variables }: Configuracion): string {
   const suya = COLOCACIONES.find(({ bytes }) => bytes.every((byte, cual) => variables[cual]?.byte === byte));
   return suya?.id ?? '';
@@ -35,7 +32,14 @@ export function colocacionDe({ variables }: Configuracion): string {
 
 export function colocar(configuracion: Configuracion, valor: string): Configuracion {
   const elegida = COLOCACIONES.find(({ id }) => id === valor);
-  return elegida === undefined ? configuracion : { ...configuracion, variables: variablesDe(elegida) };
+  if (elegida === undefined) return configuracion;
+  const suyas = NOMBRES.map((nombre, cual) => ({ nombre, byte: elegida.bytes[cual] ?? 0 }));
+  // Hay escenas con cuatro variables. La que sobra va a la línea que queda libre, y ningún programa se queda sin ella.
+  const libre = Math.max(...elegida.bytes.map((byte) => Math.floor(byte / BYTES_POR_LINEA))) + 1;
+  const demas = configuracion.variables
+    .slice(suyas.length)
+    .map(({ nombre }, cual) => ({ nombre, byte: (libre + cual) * BYTES_POR_LINEA }));
+  return { ...configuracion, variables: [...suyas, ...demas] };
 }
 
 /** Un paso de un programa, como se escribe y como se lee en el dibujo. */

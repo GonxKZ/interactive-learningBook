@@ -18,12 +18,37 @@ const terminos = linea.sigueEn.flatMap((elemento) => {
   return clase === 'termino' && id !== undefined ? [id] : [];
 });
 ---
-<div class="rx-renglon" data-enciende={linea.enciende.join(' ')} data-propio={linea.propio ?? undefined} data-encendido={hilo === undefined ? undefined : ''} data-hilo={hilo?.hilo} style={hilo === undefined ? undefined : `--orden:${hilo.orden}`}>
+
+<div
+  class="rx-renglon"
+  data-enciende={linea.enciende.join(' ')}
+  data-propio={linea.propio ?? undefined}
+  data-encendido={hilo === undefined ? undefined : ''}
+  data-hilo={hilo?.hilo}
+  style={hilo === undefined ? undefined : `--orden:${hilo.orden}`}
+>
   {explicada ? (
-    <p class="rx-prosa"><Marcado texto={linea.texto} /></p>
+    <p class="rx-prosa">
+      <Marcado texto={linea.texto} />
+    </p>
   ) : (
     <code class="rx-texto" style={`--sangria:${linea.sangria}`} set:html={trozosHtml(linea.trozos)} />
   )}
-  {linea.nota !== null && <p class="rx-nota"><Marcado texto={linea.nota} /></p>}
-  {terminos.length > 0 && <p class="rx-nota">Sigue en {terminos.map((id, lugar) => <>{lugar > 0 && ', '}<T id={id} /></>)}.</p>}
+  {linea.nota !== null && (
+    <p class="rx-nota">
+      <Marcado texto={linea.nota} />
+    </p>
+  )}
+  {terminos.length > 0 && (
+    <p class="rx-nota">
+      Sigue en{' '}
+      {terminos.map((id, lugar) => (
+        <>
+          {lugar > 0 && ', '}
+          <T id={id} />
+        </>
+      ))}
+      .
+    </p>
+  )}
 </div>

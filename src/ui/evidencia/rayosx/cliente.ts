@@ -443,10 +443,7 @@ class RayosX extends HTMLElement {
     for (const nodo of this.querySelectorAll<HTMLElement>(
       '.rx-simbolo, .rx-hoja .rx-renglon[data-enciende]',
     )) {
-      nodo.toggleAttribute(
-        'data-encendido',
-        numeros(nodo.dataset['enciende']).includes(this.#elegido),
-      );
+      nodo.toggleAttribute('data-encendido', numeros(nodo.dataset['enciende']).includes(this.#elegido));
     }
   }
 
@@ -514,8 +511,7 @@ class RayosX extends HTMLElement {
   #alasCapas(simbolo: number): void {
     const fondo = this.#fondo;
     if (fondo === null) return;
-    if (fondo.id === '')
-      fondo.id = `capas-${[...document.querySelectorAll('es-rayosx')].indexOf(this) + 1}`;
+    if (fondo.id === '') fondo.id = `capas-${[...document.querySelectorAll('es-rayosx')].indexOf(this) + 1}`;
     llevarA(fondo, () => {
       this.#elegir(simbolo);
     });
@@ -541,7 +537,10 @@ class RayosX extends HTMLElement {
     }
     this.#bajarLuz();
     this.#anunciar();
-    if (enUnaLinea) this.#lineasQueSeTocan().find((linea) => linea.tabIndex === 0)?.focus();
+    if (enUnaLinea)
+      this.#lineasQueSeTocan()
+        .find((linea) => linea.tabIndex === 0)
+        ?.focus();
     this.#pedir();
   }
 
@@ -659,7 +658,8 @@ class RayosX extends HTMLElement {
     const trozo = this.querySelector(`.rx-simbolo[role][data-propio="${this.#elegido}"]`);
     const linea = trozo?.closest<HTMLElement>('.rx-texto')?.dataset['n'] ?? '';
     const pagina = this.#paginas[this.#destino - 1];
-    const suyas = pagina === undefined ? this.#capas : pagina.capas.flatMap((lugar) => this.#capas[lugar] ?? []);
+    const suyas =
+      pagina === undefined ? this.#capas : pagina.capas.flatMap((lugar) => this.#capas[lugar] ?? []);
     const cuantas = suyas.map(
       ({ lineas }) => lineas.filter(({ enciende }) => enciende.includes(this.#elegido)).length,
     );

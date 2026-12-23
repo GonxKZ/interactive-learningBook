@@ -1,0 +1,14 @@
+{
+  "id": "simt/cuanto-cabe",
+  "titulo": "Los límites de un SM, preguntados a la tarjeta",
+  "archivos": ["cuanto.cu"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar a la tarjeta",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuanto.cu -o cuanto && ./cuanto",
+      "espera": { "clase": "exito", "salida": { "patron": "^hilos a la vez en un SM:\\s+1536$" } }
+    }
+  ],
+  "determinista": true
+}

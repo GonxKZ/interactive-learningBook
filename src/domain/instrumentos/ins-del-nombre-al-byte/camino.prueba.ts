@@ -81,13 +81,21 @@ describe('los enlaces', () => {
     expect(sucesos).toContainEqual({
       tipo: 'sigue-enlace',
       escalon: 1,
-      escalones: 5,
+      cambian: [2, 3, 4],
       inodo: 15,
       ruta: 'apuntes/nota.txt',
       bloque: 4,
       delDisco: false,
     });
     expect(estado.desenlace).toMatchObject({ clase: 'encontrado', bloque: 12 });
+  });
+
+  test('donde ya ponía ese nombre no cambia nada', () => {
+    const { sucesos } = recorrer('con-enlaces', '/hoy/apuntes/apuntes');
+    expect(sucesos.find(({ tipo }) => tipo === 'sigue-enlace')).toMatchObject({
+      escalon: 1,
+      cambian: [2, 4, 5, 6],
+    });
   });
 
   test('lo que venía detrás del enlace se busca después', () => {

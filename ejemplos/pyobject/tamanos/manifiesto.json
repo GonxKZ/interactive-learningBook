@@ -1,0 +1,93 @@
+{
+  "id": "pyobject/tamanos",
+  "titulo": "Cuánto ocupa cada objeto",
+  "archivos": [
+    "tabla.py",
+    "digitos.py",
+    "texto.py",
+    "lista.py",
+    "instancia.py",
+    "hueco.py",
+    "sitio.py"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Lo que dice getsizeof",
+      "orden": "python3 tabla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 28  5\n 32  1073741824\n 36  "
+        }
+      }
+    },
+    {
+      "id": "digitos",
+      "titulo": "Un entero por dentro",
+      "orden": "python3 digitos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dígitos de n:    [7, 5]"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Un carácter que lo cambia todo",
+      "orden": "python3 texto.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 100 caracteres, 141 bytes\nñ 100 caracteres, 157 bytes\n€ 100 caracteres, 258 bytes\n😀 100 caracteres, 460 bytes"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Una lista con otra dentro",
+      "orden": "python3 lista.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "caja: 64\nfila: 8056\nfila con sus números: 36056"
+        }
+      }
+    },
+    {
+      "id": "instancia",
+      "titulo": "Lo que hay delante de una instancia",
+      "orden": "python3 instancia.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a -32, la referencia débil: True\na -24, el diccionario:      True"
+        }
+      }
+    },
+    {
+      "id": "hueco",
+      "titulo": "Lo que separa a cada una de la siguiente",
+      "orden": "python3 hueco.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Particula getsizeof: 48 cada una ocupa: 96\nApretada getsizeof: 48 cada una ocupa: 48"
+        }
+      }
+    },
+    {
+      "id": "sitio",
+      "titulo": "Sitio para los campos",
+      "orden": "python3 sitio.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las siguientes: 28 27 26 25 24\nla última:     3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

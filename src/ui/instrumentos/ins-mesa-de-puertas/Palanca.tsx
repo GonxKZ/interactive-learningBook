@@ -30,6 +30,10 @@ const TECLAS: Readonly<Partial<Record<string, number>>> = {
 const entreTopes = (mv: number): number =>
   Math.min(TENSIONES.vdd, Math.max(0, Math.round(mv / SALTO) * SALTO));
 
+/** Lo que se le perdona a una palanca en la revisión visual, y por qué. */
+const VAN_SEGUIDAS =
+  'permite-blanco-pequeno: es una pieza del dibujo y pasa de los 24 píxeles que se le piden; con 44, dos seguidas se quitarían el toque';
+
 interface Props {
   readonly puerto: Puerto;
   readonly mv: number;
@@ -86,6 +90,7 @@ export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: 
     <button
       {...comun}
       type="button"
+      data-auditoria={suelta ? undefined : VAN_SEGUIDAS}
       role="slider"
       aria-label={`Entrada ${nombre}`}
       aria-orientation="vertical"

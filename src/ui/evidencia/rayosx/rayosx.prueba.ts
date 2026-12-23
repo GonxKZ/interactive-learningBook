@@ -116,27 +116,21 @@ describe('el corte', () => {
   });
 
   it('el hilo pasa de largo por la capa vacía y acaba en la última línea encendida', () => {
-    const tendidas = tender([
-      { encendidos: 1 },
-      { encendidos: 0 },
-      { encendidos: 2 },
-      { encendidos: 0 },
-    ]);
+    const tendidas = tender([{ encendidos: 1 }, { encendidos: 0 }, { encendidos: 2 }, { encendidos: 0 }]);
     expect(tendidas.map(({ lengueta }) => lengueta.hilo)).toEqual(['pasa', 'pasa', 'pasa', 'nada']);
     expect(tendidas.map(({ pie }) => pie?.hilo ?? null)).toEqual([null, 'pasa', null, 'nada']);
     expect(tendidas[2]?.renglones.map(({ hilo }) => hilo)).toEqual(['entra', 'acaba']);
   });
 
   it('la luz llega a cada renglón después que al de encima', () => {
-    const ordenes = tender([
-      { encendidos: 2 },
-      { encendidos: 0 },
-    ]).flatMap(({ puente, lengueta, renglones, pie }) => [
-      puente,
-      lengueta.orden,
-      ...renglones.map(({ orden }) => orden),
-      ...(pie === null ? [] : [pie.orden]),
-    ]);
+    const ordenes = tender([{ encendidos: 2 }, { encendidos: 0 }]).flatMap(
+      ({ puente, lengueta, renglones, pie }) => [
+        puente,
+        lengueta.orden,
+        ...renglones.map(({ orden }) => orden),
+        ...(pie === null ? [] : [pie.orden]),
+      ],
+    );
     expect(ordenes).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
@@ -209,6 +203,9 @@ describe('lo que se dice al pie', () => {
 
   it('lo que queda por enseñar y a dónde se baja', () => {
     expect([yMas(1), yMas(4)]).toEqual(['y una línea más', 'y 4 líneas más']);
-    expect([haciaAbajo('el ensamblador'), haciaAbajo('los bytes')]).toEqual(['al ensamblador', 'a los bytes']);
+    expect([haciaAbajo('el ensamblador'), haciaAbajo('los bytes')]).toEqual([
+      'al ensamblador',
+      'a los bytes',
+    ]);
   });
 });

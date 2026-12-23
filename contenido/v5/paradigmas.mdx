@@ -1,0 +1,574 @@
+Una caja tiene un millón de partículas y quieres sumar los cuadrados de las velocidades positivas, que son las de las partículas que van hacia la derecha. Si cada una tiene masa 2, esa suma es la energía de movimiento que llevan, porque la energía es la mitad de la masa por el cuadrado de la velocidad. En Python cabe en una línea, y hay dos maneras de escribirla:
+
+<Codigo ejemplo="paradigmas/dos-corchetes" archivo="corchetes.py" region="versiones" />
+
+Las dos se leen igual, «el cuadrado de `v` para cada `v` de `velocidades` que sea mayor que 0», y dan el mismo número. La primera lleva corchetes y la segunda no. Con `tracemalloc`, una herramienta que viene con Python, se puede saber cuánta memoria ha llegado a tener pedida cada una a la vez, sin contar la lista de velocidades.
+
+<Predice
+  id="dos-corchetes"
+  pregunta="¿Cuánta memoria de más llega a necesitar cada versión?"
+  ejemplo="paradigmas/dos-corchetes"
+  paso="ejecutar"
+>
+  <Opcion salida="sin_corchetes: suma 166916750000, hasta 19911264">Las dos lo mismo, unos 20 millones de bytes</Opcion>
+  <Opcion salida="sin_corchetes: suma 166916750000, hasta 9955632">20 millones con corchetes y la mitad sin ellos</Opcion>
+  <Opcion salida="sin_corchetes: suma 166916750000, hasta 376">20 millones con corchetes y menos de mil sin ellos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="paradigmas/dos-corchetes" paso="ejecutar" />
+
+  Con los corchetes, Python construye una lista con medio millón de cuadrados y luego los suma. <Epi c="observacion">En CPython 3.14, la lista guarda 8 bytes por cada uno, y casi todos son además un entero recién creado que ocupa 32.</Epi> Sin ellos, `sum` pide un cuadrado, lo suma y pide el siguiente, así que nunca hay más de uno esperando.
+
+  </Respuesta>
+</Predice>
+
+La cuenta es la misma, y una versión ha necesitado más de cincuenta mil veces la memoria de la otra. Lo que ha cambiado es dónde se guardan los resultados intermedios y quién le pide a quién.
+
+Entre dos programas escritos en lenguajes distintos hay muchas más diferencias, y la mayoría son de sintaxis. Aquí vas a buscar las otras: las que cambian lo que puedes saber de un programa con solo leerlo, o lo que gasta al ejecutarse.
+
+## Las preguntas que valen para cualquier programa
+
+<Desarrolla tema="seis-preguntas" />
+
+Para comparar hace falta que la cuenta no cambie. Va a ser siempre la de antes, con ocho partículas de velocidades 3, −1, 4, −1, 5, −9, 2 y −6. Las que van a la derecha dan 9 + 16 + 25 + 4 = 54. En C, con lo que ya sabes leer, es esto:
+
+<Codigo ejemplo="paradigmas/una-cuenta" archivo="bucle.c" region="funcion" />
+
+Hay otros cuatro programas que hacen lo mismo, uno con saltos, uno con objetos, uno con funciones y uno que es una consulta a una base de datos. Los cinco están de acuerdo:
+
+<Salida ejemplo="paradigmas/una-cuenta" paso="todas" />
+
+Los irás viendo de uno en uno, y a cada uno le harás las mismas seis preguntas. Contestadas para la función de arriba, quedan así:
+
+1. ¿Qué problema resuelve? Tener que copiar el bucle cada vez que hace falta la energía, y tener que leerlo para usarlo.
+2. ¿Qué se compone? Funciones que llaman a funciones. Dentro de cada una, sentencias metidas unas en otras.
+3. ¿Dónde está el <T id="estado">estado</T>? En `suma` y en `i`, dos variables que cambian de valor en cada vuelta y que nadie ve desde fuera.
+4. ¿Quién decide el orden? Quien ha escrito el programa, línea a línea.
+5. ¿Qué comprueban los tipos? Que `v` sea la dirección de unos enteros y `n`, un entero. Si `n` es mayor que el número de velocidades que hay, el compilador no se entera.
+6. ¿Qué cuesta al ejecutarse? Traducido a instrucciones del procesador, y sin pedir memoria mientras cuenta.
+
+## Lo que se gana al quitar los saltos
+
+<Desarrolla tema="estructurado" />
+
+`goto` salta a la línea que lleva el nombre que le digas. Con él y un `if` se puede hacer cualquier bucle, y así está escrita la primera de las cinco versiones:
+
+<Codigo ejemplo="paradigmas/una-cuenta" archivo="saltos.c" />
+
+Se entiende, porque es corta. Ahora ponte en `siguiente:` y di qué vale `suma` cuando el programa llega ahí. Se llega de dos sitios, desde la línea de encima y saltando desde el segundo `if`. Para saberlo has tenido que buscar por todo el texto quién dice `goto siguiente`, y en un programa largo podría haber un tercero mil líneas más abajo.
+
+Al cuerpo del `for` solo se entra de una manera, empezando una vuelta. Por eso se puede escribir una frase que es cierta cada vez que se pasa por ahí: *al empezar la vuelta `i`, `suma` tiene la energía de las `i` primeras partículas*. Es cierta en la primera, porque no se ha mirado ninguna y `suma` es 0. Si lo es en una vuelta, el `if` la deja cierta para la siguiente. Y al salir, `i` vale `n`, así que `suma` tiene la energía de todas. Acabas de demostrar que la función está bien sin ejecutarla, y una frase así es un <T id="invariante-de-bucle">invariante de bucle</T>.
+
+Edsger Dijkstra explicó en 1968 por qué los saltos estropean esto, con una habitación vacía en la que va entrando gente. Una variable `n` lleva la cuenta y sube 1 cada vez que entra alguien. Entre que la persona cruza la puerta y se hace la suma, `n` vale uno menos que la gente que hay <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful-transcription" en="ejemplo de la habitación" />. Lo que significa una variable depende de por dónde vaya el programa. Con sentencias seguidas, `if`, bucles y llamadas, ese «por dónde» se dice con muy poco: en qué línea está, en qué vuelta y dentro de qué llamada. Si se puede saltar a cualquier línea desde cualquier otra, solo queda contar cuántas instrucciones se han ejecutado desde el principio, y con ese número no se entiende nada.
+
+Escribir solo con secuencias, `if` y bucles se llama <T id="programacion-estructurada">programación estructurada</T>. Su historia está en <C id="algol-y-bloques" />.
+
+El procesador ni se entera del cambio. Aquí están las dos versiones convertidas en función, compiladas y comparadas byte a byte:
+
+<Salida ejemplo="paradigmas/mismas-instrucciones" paso="comparar" />
+
+<Epi c="observacion">Eso ocurre con GCC 15.2 y `-O1`.</Epi> Con `-O2` las instrucciones quedan en otro orden. Todo lo que se ha ganado lo ha ganado quien lee. A cambio se renuncia a algún atajo, como salir de dos bucles a la vez, y por eso C conserva `break`, `continue` y el propio `goto`.
+
+## Datos que puede tocar cualquier función
+
+<Desarrolla tema="procedural" />
+
+En la versión de C hay una idea anterior a los bucles, que es ponerle nombre a un trozo de programa. Donde haga falta la energía se escribe `energia_a_la_derecha(v, n)`, y el bucle está una sola vez. A programar así, con funciones que leen y cambian datos, se le llama programación *procedural*, porque a esas funciones muchos lenguajes las llaman procedimientos.
+
+Las funciones se reparten bien el trabajo. Los datos son otra cosa. Aquí hay dos que dejan su resultado en la misma variable, `total`, declarada fuera de las dos:
+
+<Codigo ejemplo="paradigmas/quien-toca-total" archivo="total.c" />
+
+GCC lo compila con `-Wall -Wextra` y no avisa de nada. Las velocidades son las ocho de siempre. Las negativas dan 1 + 1 + 81 + 36 = 119.
+
+<Predice
+  id="quien-toca-total"
+  pregunta="A la derecha sale 54. ¿Qué escribe la segunda línea?"
+  ejemplo="paradigmas/quien-toca-total"
+  paso="ejecutar"
+>
+  <Opcion salida="a la izquierda: 119">`a la izquierda: 119`</Opcion>
+  <Opcion salida="a la izquierda: 173">`a la izquierda: 173`</Opcion>
+  <Opcion salida="a la izquierda: 65">`a la izquierda: 65`</Opcion>
+  <Respuesta>
+  La segunda función suma encima de lo que dejó la primera, y 54 + 119 = 173. Nadie ha vuelto a poner `total` a 0 entre las dos llamadas.
+
+  </Respuesta>
+</Predice>
+
+Cada función, leída sola, está bien. El fallo está en el orden de las llamadas, y ninguna de las dos dice que haya un orden. Para saber qué vale `total` en una línea cualquiera tienes que encontrar todas las funciones que lo nombran y todos los sitios desde los que se las llama. Con dos funciones se ve enseguida. Con doscientas se te va la tarde.
+
+Tiene arreglo, y es el de la primera versión: que cada función tenga su propia `suma` y la devuelva. Con otros datos no se puede hacer, porque tienen que durar más que una llamada.
+
+## El estado, junto a las únicas funciones que lo cambian
+
+<Desarrolla tema="objetos" />
+
+Imagina que las partículas llegan en tandas y quieres la energía acumulada. El total tiene que seguir ahí entre una tanda y la siguiente, así que ya no vale con una variable de la función. Un objeto lo guarda junto a las funciones que pueden cambiarlo:
+
+<Codigo ejemplo="paradigmas/una-cuenta" archivo="Medir.java" />
+
+`private` hace que `suma` solo se pueda nombrar dentro de `EnergiaALaDerecha`. Si algún día sale un total raro, la línea que lo estropeó está entre esas dos llaves. El error de antes todavía se puede cometer, usando el mismo medidor para dos cuentas, aunque ahora está a la vista: en `recorrer(velocidades, energia)` pone a qué objeto se le suma.
+
+`recorrer` tiene algo más. No sabe qué está midiendo. Recibe cualquier objeto que cumpla la <T id="interfaz">interfaz</T> `Medidor` y llama a su `mira`, y qué `mira` se ejecuta depende del objeto que llegue, que solo se sabe con el programa en marcha. Es el <T id="despacho-dinamico">despacho dinámico</T>. Para contar partículas en vez de medir energía se escribe otra clase, y `recorrer` se queda como está. En C se hace lo mismo con una tabla de punteros a función, la que montaste a mano en <C id="datos-y-operaciones" />.
+
+### Objeto, clase y herencia van por separado
+
+En Java llegan juntos, y es fácil creer que son la misma idea. En JavaScript se ven sueltos:
+
+<Codigo ejemplo="paradigmas/tres-ideas" archivo="ideas.mjs" />
+
+<Salida ejemplo="paradigmas/tres-ideas" paso="sin-clases" />
+
+Aquí nadie ha escrito una clase. `energia` y `cuantas` son dos objetos hechos directamente, cada uno con su estado y su `mira`, y `recorrer` llama a la que toca en cada caso. Después, `Object.create(energia)` hace un objeto que *hereda* de otro objeto. Lo que no encuentra en sí mismo lo busca en `energia`, y por eso `otra.suma` da 54 aunque `otra` esté vacía. En cuanto `mira` escribe en `this.suma`, el valor se queda en `otra`, y `energia` conserva el suyo.
+
+JavaScript salió así en parte por prisa. En Netscape estaban de acuerdo en no ponerle clases, porque llevaría demasiado tiempo hacerlas y se arriesgaban a competir con Java. Brendan Eich, que lo diseñó, admiraba Self, un lenguaje en el que los objetos se hacen a partir de otros objetos <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="p. 8" />.
+
+También hay clases sin herencia. En Java, `final` prohíbe heredar de una clase, y esto no compila:
+
+<Salida ejemplo="paradigmas/tres-ideas" paso="sin-herencia" />
+
+Y Rust tiene métodos y despacho dinámico, pero no deja que un `struct` herede de otro <F id="10-2026-the-rust-programming-language-print" en="§18.1" />. Quien pregunta si un lenguaje «es orientado a objetos» está haciendo tres preguntas a la vez.
+
+## Un programa hecho solo de funciones y valores
+
+<Desarrolla tema="funcional" />
+
+Esta es la cuarta versión, otra vez en Python:
+
+<Codigo ejemplo="paradigmas/una-cuenta" archivo="funciones.py" />
+
+La última línea se lee de dentro afuera. `filter` deja pasar las velocidades para las que `va_a_la_derecha` contesta que sí, `map` le aplica `cuadrado` a cada una de las que han pasado, y `sum` las suma. `filter` y `map` reciben una función como argumento, y a las que hacen eso se las llama <T id="funcion-de-orden-superior" adelanto="funciones que reciben otras funciones o las devuelven">funciones de orden superior</T>.
+
+Haz las seis preguntas. Lo que se compone son funciones, y se unen dándole a una lo que devuelve la otra. El orden de los pasos no está escrito en ninguna parte. El estado tampoco: ninguna variable del programa cambia de valor. `sum` lleva dentro un bucle en C con su suma parcial, pero desde fuera no hay forma de verla a medias.
+
+`cuadrado` solo mira su argumento, y lo único que hace es devolver un valor. A una función así, que con los mismos argumentos da siempre lo mismo y no cambia nada fuera de ella, se la llama <Define id="funcion-pura">función pura</Define>.
+
+### Cuándo puedes poner el valor en el lugar de la llamada
+
+<Desarrolla tema="transparencia-referencial" />
+
+Donde pone `cuadrado(3)` puedes escribir 9 y el programa sigue igual. Si una expresión se puede cambiar por su valor en cualquier sitio, tiene <Define id="transparencia-referencial">transparencia referencial</Define>. Se le saca mucho partido. Puedes calcularla una vez y usar el valor en diez sitios, no calcularla si nadie lo mira, o repartir las llamadas entre varios hilos sin pensar cuál va antes.
+
+Compara `cuadrado` con `siguiente`, que da la próxima velocidad pendiente. A las dos se las llama dos veces, y después una sola vez, usando el valor repetido:
+
+<Codigo ejemplo="paradigmas/cambiar-por-su-valor" archivo="valor.py" />
+
+<Salida ejemplo="paradigmas/cambiar-por-su-valor" paso="valor" />
+
+Con `cuadrado` da igual. Con `siguiente`, las dos llamadas sacan un 3 y un −1, que suman 2, y el valor repetido da 3 + 3 = 6. Cada llamada cambia lo que devolverá la próxima.
+
+El compilador también hace ese cambio cuando sabe que puede. Desde C23 se lo puedes asegurar tú, con `[[unsequenced]]` detrás de los paréntesis de una función <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.13.8.3" />. Aquí se lo aseguramos de una versión en C de `siguiente`, y es mentira. El programa se compila dos veces, y la promesa solo está en la segunda, la que define `PROMESA`:
+
+<Codigo ejemplo="paradigmas/prometer-en-c" archivo="prometer.c" />
+
+<Salida ejemplo="paradigmas/prometer-en-c" paso="comparar" />
+
+Con la promesa, GCC llama una sola vez y dobla el resultado. Ha escrito el programa del valor repetido, y tiene derecho, porque para una función pura los dos son el mismo.
+
+En un programa de verdad rompen la transparencia todas las líneas que leen algo que puede cambiar, como la hora, un archivo, un número al azar o una variable global, y todas las que cambian algo que otros ven, como escribir en la pantalla o añadir un elemento a una lista que te han pasado. Hay un caso que se escapa. Esta función no recibe nada, no lee nada de fuera y devuelve siempre una lista vacía:
+
+<Codigo ejemplo="paradigmas/cambiar-por-su-valor" archivo="caja.py" />
+
+<Predice
+  id="caja-vacia"
+  pregunta="La primera mitad llama dos veces a la función. La segunda, una, y usa el valor dos veces. ¿Qué escriben?"
+  ejemplo="paradigmas/cambiar-por-su-valor"
+  paso="caja"
+>
+  <Opcion salida={'b tiene 0\nb tiene 0'}>`b tiene 0` las dos, porque la función siempre devuelve lo mismo</Opcion>
+  <Opcion salida={'b tiene 0\nb tiene 1'}>`b tiene 0` y después `b tiene 1`</Opcion>
+  <Opcion salida={'b tiene 1\nb tiene 1'}>`b tiene 1` las dos</Opcion>
+  <Respuesta>
+  Dos llamadas crean dos listas. Con una sola llamada hay una lista con dos nombres, y lo que se añade por `a` se ve por `b`. Las dos listas de la primera mitad son iguales al nacer, pero no son la misma, y como una lista se puede cambiar, tarde o temprano se nota.
+
+  </Respuesta>
+</Predice>
+
+Crear un objeto que se puede cambiar cuenta como efecto. Si `caja_vacia` devolviera una tupla, que no admite cambios, daría igual una llamada que dos.
+
+### Lo que cuesta no tocar nada
+
+Un estilo en el que nada cambia necesita un valor nuevo cada vez que algo se mueve. Aquí están las dos formas de avanzar un paso, en Java. La primera cambia las posiciones de la caja que recibe y la segunda devuelve otra caja:
+
+<Codigo ejemplo="paradigmas/mover-sin-tocar" archivo="Pasos.java" region="misma" />
+
+<Codigo ejemplo="paradigmas/mover-sin-tocar" archivo="Pasos.java" region="nueva" />
+
+`movidas` es pura y `mueve` no. Con un millón de partículas y cien pasos, la máquina virtual de Java dice que el hilo ha pedido esto:
+
+<Salida ejemplo="paradigmas/mover-sin-tocar" paso="ejecutar" />
+
+Son cien arrays de un millón de enteros de 4 bytes, más 16 bytes en cada uno para lo que Java apunta de él. Al terminar solo interesa el último, y los demás son basura que alguien tiene que recoger. De eso se ocupa <C id="recolectar-basura" />. También hay una manera de hacer una caja nueva sin copiar lo que no ha cambiado, y la cuenta <C id="inmutabilidad" />.
+
+## Pedir el resultado y que el camino lo ponga otro
+
+<Desarrolla tema="declarativo" />
+
+La quinta versión está en SQL, el lenguaje de casi todas las bases de datos. Las velocidades están en una tabla que se llama `particula`:
+
+<Codigo ejemplo="paradigmas/una-cuenta" archivo="consulta.sql" region="consulta" />
+
+`SELECT` dice qué se quiere, `FROM` de qué tabla y `WHERE` qué filas cuentan. Si hay que recorrer la tabla entera, por dónde se empieza y dónde se va guardando la suma ha quedado sin escribir. Es lo que Van Roy llama declarativo «en el sentido original», decirle al ordenador qué hace falta en vez de cómo calcularlo <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 11" />.
+
+El cómo existe, claro, y lo escribe SQLite. Este programa pone cien mil partículas en la tabla, pide el plan y lo ejecuta (las líneas que empiezan por un punto son órdenes para `sqlite3`, el programa que lee el archivo). Después crea un *índice*, que es una copia de las velocidades puestas en orden, y repite la misma consulta:
+
+<Codigo ejemplo="paradigmas/el-plan-lo-pone-otro" archivo="plan.sql" />
+
+<Salida ejemplo="paradigmas/el-plan-lo-pone-otro" paso="plan" />
+
+`SCAN` recorre la tabla entera. `SEARCH` va en el índice a la primera velocidad mayor que 990 y sigue desde ahí, sin abrir siquiera la tabla, porque todo lo que necesita está en el índice. `VM-steps` son las instrucciones que ejecuta la máquina virtual de SQLite, 302 012 sin índice y 2512 con él. La consulta es la misma letra por letra, y el resultado también.
+
+Con la memoria pasa igual. Para dar las velocidades por orden, sin índice hay que montar un árbol temporal. Con él, ya están ordenadas:
+
+<Salida ejemplo="paradigmas/el-plan-lo-pone-otro" paso="orden" />
+
+Cuando una consulta va lenta hay que leer el plan, y entonces vuelves a pensar en recorridos, en orden y en memoria.
+
+Las <T id="expresion-regular">expresiones regulares</T> son otra forma de pedir sin decir cómo. Esta pregunta, de una manera rebuscada, si una línea está hecha solo de aes. `(a|aa)+` es «una o dos aes, una o más veces», y `^` y `$` son el principio y el final:
+
+<Codigo ejemplo="paradigmas/dos-motores" archivo="buscar.sh" />
+
+<Salida ejemplo="paradigmas/dos-motores" paso="buscar" />
+
+La línea acaba en una admiración, así que la respuesta es que no. `grep -E` la da: termina con 1, que quiere decir «no lo he encontrado». `grep -P` usa otro motor y se rinde. <Epi c="implementacion">El de `-E` lee la línea una sola vez, apuntando en cada letra por qué puntos del patrón podría ir, que es lo que hace un <T id="automata-finito">autómata finito</T>. El de `-P` prueba un reparto de las aes, y si no llega al final vuelve atrás y prueba otro.</Epi> Cuarenta aes se pueden repartir en grupos de una y de dos de 165 580 141 maneras, y ninguna sirve. La expresión es la misma en los dos casos, y si no sabes qué motor la va a leer no puedes saber lo que cuesta.
+
+## Backus acusa a la variable que cambia en cada vuelta
+
+<Desarrolla tema="cuello-de-botella-de-backus" />
+
+John Backus dirigió en IBM el grupo que hizo Fortran, y la notación BNF lleva su nombre. Por eso le dieron el premio Turing, que recogió en Seattle el 17 de octubre de 1977 <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 613" />. Usó la conferencia para atacar los lenguajes que habían salido del suyo. Los llamó gordos y débiles, y señaló sobre todo a una pieza, la sentencia que da valor a una variable.
+
+En el ordenador de von Neumann, el procesador y la memoria se comunican palabra a palabra, y <C id="programa-almacenado" /> cuenta de dónde sale eso. Según Backus, `c = c + x` es el mismo tubo dentro del lenguaje. Cada una de esas sentencias produce una palabra, el programa tiene que repetirla muchas veces cambiando los índices, y quien lo escribe acaba pensando en el viaje de cada palabra <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 616" />. Su ejemplo es el producto escalar, que multiplica dos listas de números por parejas y suma los productos:
+
+```txt
+c := 0
+for i := 1 step 1 until n do
+    c := c + a[i] × b[i]
+```
+
+Le pone siete pegas. Trabaja sobre un estado que no se ve en ningún sitio. Hay que ejecutarlo mentalmente para entenderlo. Solo sirve para dos listas que se llamen `a` y `b`. Y las tareas de intendencia, contar y elegir elemento, están esparcidas por todo el texto, así que hay que volver a escribirlas en cada programa <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 616" />. Después escribe el suyo en una línea. Tócalo por partes, empezando por la derecha:
+
+<Diseccion id="dis-producto-escalar-de-backus" />
+
+No aparece ninguna variable, ni siquiera las dos listas. Las tres formas de combinar funciones que usa se escriben en Python en unas pocas líneas. `lambda x: f(g(x))` es una función sin nombre que recibe `x`, y `primero, *resto = lista` separa el primer elemento de los demás:
+
+<Codigo ejemplo="paradigmas/producto-escalar" archivo="fp.py" region="formas" />
+
+Con ellas, y con `suma`, `por` y `traspuesta`, el programa de Backus queda así, y pasa por los mismos valores que él escribe en el artículo:
+
+<Codigo ejemplo="paradigmas/producto-escalar" archivo="fp.py" region="producto" />
+
+<Salida ejemplo="paradigmas/producto-escalar" paso="ejecutar" />
+
+Backus destaca que su programa tiene tres pasos y no repite ninguno, porque cada uno trabaja con una lista entera <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 617" />. La salida enseña también lo que se paga. Las parejas y los productos existen enteros, en memoria, antes de que empiece la suma, como la lista de los corchetes del principio. Con tres números no importa. El propio Backus avisa de que queda mucho trabajo antes de que su estilo sirva para hacer lenguajes prácticos <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 617" />.
+
+Por los mismos años, otros buscaban la salida por caminos que no se parecen en nada: <Hito id="ms-1978-actors-logic-fp-paradigms">entre 1973 y 1989</Hito> se publicaron los actores, la programación lógica, la conferencia de Backus y la respuesta que viene ahora.
+
+## Hughes contesta que lo importante es el pegamento
+
+<Desarrolla tema="pegamento-de-hughes" />
+
+En 1989, John Hughes les reprochó a los programadores funcionales la manera en que defendían lo suyo. Decían que no tiene sentencias que cambien variables, ni efectos, ni orden de ejecución. Dicho así, escribe, el programador funcional parece un monje medieval que se niega los placeres de la vida con la esperanza de volverse virtuoso <F id="09-1989-hughes-why-functional-programming-matters" en="p. 2" />. Quitar cosas a un lenguaje no lo hace más potente, así que la ventaja tiene que estar en algo que se añada.
+
+Él la encuentra en cómo se unen los trozos. Un problema se parte en otros más pequeños, y solo se puede partir por donde luego se sepa pegar <F id="09-1989-hughes-why-functional-programming-matters" en="p. 3" />. Los lenguajes funcionales traen dos pegamentos nuevos. El primero ya lo has usado, las funciones que reciben funciones. `inserta(suma)` recorre una lista y junta sus elementos, y si le das `max` en lugar de `suma`, da el mayor. El recorrido se escribe una vez.
+
+El segundo une programas enteros. Si `g` consume lo que produce `f`, se pueden ejecutar a la vez: `f` avanza solo cuando `g` le pide algo, y si `g` termina antes, `f` se queda a medias <F id="09-1989-hughes-why-functional-programming-matters" en="p. 9" />. Se llama <T id="evaluacion-perezosa" adelanto="no calcular un valor hasta que alguien lo usa">evaluación perezosa</T>. Hughes la enseña con una raíz cuadrada. Partiendo de una aproximación `a` de la raíz de `n`, la media entre `a` y `n / a` es otra mejor, y se repite hasta que dos seguidas casi no se distinguen. En Python se consigue con `yield`, que entrega un valor y deja la función parada hasta que le pidan el siguiente:
+
+<Codigo ejemplo="paradigmas/raiz" archivo="raiz.py" />
+
+`aproximaciones` da vueltas para siempre, y no sabe cuándo hay bastante. `la_primera_estable` lo sabe, y no tiene ni idea de raíces cuadradas.
+
+<Salida ejemplo="paradigmas/raiz" paso="raiz" />
+
+Solo se han calculado cinco. En un bucle corriente las dos mitades estarían mezcladas, y aquí se puede cambiar una sin tocar la otra. Hughes cambia la segunda por una que mira el cociente entre dos aproximaciones, que va mejor con números muy grandes o muy pequeños <F id="09-1989-hughes-why-functional-programming-matters" en="p. 11" />.
+
+La pereza tiene un precio, y se ve en cuanto una de las partes hace algo más que calcular. `con_pasos` entrega las cosas que le das de una en una, y antes de entregar cada una lo escribe en la pantalla:
+
+<Codigo ejemplo="paradigmas/raiz" archivo="orden.py" />
+
+<Predice
+  id="orden-perezoso"
+  pregunta="`cuadrados` pide velocidades a `con_pasos`, y el `for` del final pide cuadrados. ¿En qué orden salen los mensajes?"
+  ejemplo="paradigmas/raiz"
+  paso="orden"
+>
+  <Opcion salida={'lee 4\ntodo preparado'}>`lee` tres veces, `todo preparado` y `suma` tres veces</Opcion>
+  <Opcion salida={'lee -1\nlee 4'}>`todo preparado`, `lee` tres veces y `suma` tres veces</Opcion>
+  <Opcion salida={'lee 3\nsuma 9'}>`todo preparado`, y después `lee` y `suma` por turnos</Opcion>
+  <Respuesta>
+  <Salida ejemplo="paradigmas/raiz" paso="orden" />
+
+  La línea que define `cuadrados` no lee nada. Lo hace el `for` del final cuando pide el primero, y después el segundo, y así hasta que se acaban.
+
+  </Respuesta>
+</Predice>
+
+La línea que escribe `lee` está dentro de una función y quien decide cuándo se ejecuta es otra, que puede estar en otro archivo. Con funciones puras da lo mismo. Con efectos, hay que conocer todo lo que rodea a una línea para saber cuándo ocurre lo que hace, y por eso Hughes concluye que pereza y efectos no pueden convivir <F id="09-1989-hughes-why-functional-programming-matters" en="p. 9" />. Python deja mezclarlos, y es cosa tuya no hacerlo. Lo que la pereza ahorra y lo que retiene se mide en <C id="evaluacion-perezosa" />.
+
+Ya puedes explicar los dos corchetes del principio. Sin ellos, Python hace un <T id="generador" adelanto="un objeto que calcula sus valores de uno en uno, cuando se los piden">generador</T>, y `sum` y él se turnan. Con ellos, el primero termina todo su trabajo antes de que empiece el segundo.
+
+## Lo que pide cada estilo mientras se ejecuta
+
+<Desarrolla tema="un-calculo-cinco-estilos" />
+
+Falta medir los demás. La cuenta es la de siempre, con un millón de velocidades. En C, el asignador de memoria dice que entre el principio y el final del bucle no se le ha pedido nada:
+
+<Salida ejemplo="paradigmas/memoria-de-cada-estilo" paso="c" />
+
+En Java hay tres versiones. Una es el bucle. Otra guarda la suma en un objeto, como el `Medidor` de antes. La tercera monta una <T id="tuberia-de-stream" adelanto="una fila de operaciones por la que pasan los elementos de uno en uno">tubería</T>, que es como se escribe en Java lo que en Python eran `filter`, `map` y `sum`. `v -> v > 0` es una función sin nombre que recibe `v` y contesta si es mayor que 0:
+
+<Codigo ejemplo="paradigmas/memoria-de-cada-estilo" archivo="Pedidos.java" region="tuberia" />
+
+La última línea de cada tanda, `ordenada`, es la misma tubería con un `.sorted()` detrás del `filter`:
+
+<Salida ejemplo="paradigmas/memoria-de-cada-estilo" paso="java" />
+
+El objeto del medidor ocupa 24 bytes. La tubería pide 344, y son los mismos con dos mil velocidades que con un millón, porque son los objetos que la forman. Las velocidades pasan por ella de una en una y no se quedan en ningún sitio, que es lo que promete la documentación de Java <F id="09-2026-java-util-stream-package-javadoc" en="«No storage»" />.
+
+`sorted` rompe esa promesa. Hasta que no ha visto la última velocidad no puede saber cuál va primera, así que las guarda todas, y lo que pide crece con los datos. Para saber dónde va a aparecer memoria temporal, busca en cada paso si puede entregar algo antes de haberlo recibido todo.
+
+<Comparativa titulo="Un millón de velocidades, y lo que pide cada versión además de ellas">
+
+| Versión | Bytes | Qué hay en ellos |
+|---|---:|---|
+| Bucle en C | 0 | |
+| Bucle en Java | 0 | |
+| Objeto en Java | 24 | El medidor, con su suma |
+| Tubería en Java | 344 | Los objetos que la forman |
+| Tubería en Java con `sorted` | 6 100 320 | Las velocidades positivas, guardadas para ordenarlas |
+| Python sin corchetes | 376 | El generador y el cuadrado del momento |
+| Python con corchetes | 19 911 264 | Todos los cuadrados |
+
+</Comparativa>
+
+Las filas de C y de Java cuentan todo lo que se pidió, y las de Python, lo máximo que hubo a la vez. Son cuentas distintas y no se pueden restar entre sí, aunque el tamaño de cada una dice de sobra qué está pasando. SQL no tiene fila porque lo que pide depende del plan.
+
+Pon tú los datos y mira qué hace cada estilo con cada velocidad:
+
+<Instrumento id="ins-un-calculo-cinco-estilos" />
+
+### El mismo bucle, visto o escondido
+
+Estas son las instrucciones que escribe `javac` para la versión con bucle, las de la <T id="maquina-virtual-de-proceso">máquina virtual</T> de Java:
+
+<Salida ejemplo="paradigmas/bucle-y-tuberia" paso="bucle" />
+
+Está todo. `ifle` salta si la velocidad no es positiva, `imul` multiplica, `goto` vuelve a empezar y la suma está en la variable 1. Y estas son las de la tubería:
+
+<Salida ejemplo="paradigmas/bucle-y-tuberia" paso="tuberia" />
+
+En `tuberia` no hay ninguna multiplicación ni ningún salto hacia atrás. La multiplicación y la pregunta están en dos métodos que ha fabricado el compilador, los que empiezan por `lambda$`. Cada `invokedynamic` consigue un objeto que lleva a uno de ellos, y se lo pasa a `filter` o a `map`. El bucle está dentro de la biblioteca y no arranca hasta `sum` <F id="09-2026-java-util-stream-package-javadoc" en="«Stream operations and pipelines»" />.
+
+<RayosX id="rx-bucle-frente-a-stream" />
+
+Que la segunda tarde más o menos que la primera depende de lo que haga con esas llamadas el compilador que trabaja mientras el programa corre, y eso se ve en <C id="compilacion-jit" />.
+
+### Los estilos, uno al lado de otro
+
+<Comparativa titulo="Cinco estilos y las mismas seis preguntas">
+
+| | Procedural | Estructurado | Con objetos | Funcional | Declarativo |
+|---|---|---|---|---|---|
+| **¿Qué problema resuelve?** | Copiar el mismo trozo en muchos sitios | No saber por dónde se llega a una línea | No saber quién cambia un dato | Que cada función dependa de lo que hicieron otras | Escribir a mano cómo se recorren los datos |
+| **¿Qué se compone?** | Funciones | Bloques, uno dentro de otro | Objetos que se llaman entre sí | Funciones, dando a una lo que devuelve otra | Condiciones sobre los datos |
+| **¿Dónde está el estado?** | En variables que ven todas las funciones | En las variables de cada bloque | Dentro de cada objeto | Viaja en argumentos y resultados | En las tablas |
+| **¿Quién decide el orden?** | El programa | El programa, sin saltos sueltos | El programa. Qué método se ejecuta, el objeto | Las dependencias. Con pereza, quien pide el resultado | El planificador de la base de datos |
+| **¿Qué comprueban los tipos?** | Los argumentos y el resultado | Lo mismo | Además, que el objeto tenga ese método y que nadie toque lo privado | Qué entra y qué sale de cada función | Que existan la tabla y sus columnas |
+| **¿Qué cuesta al ejecutarse?** | Las llamadas | Nada | Un objeto y elegir el método | Valores nuevos y resultados intermedios | Lo que diga el plan |
+
+</Comparativa>
+
+La fila de los tipos depende mucho del lenguaje. El Python de este capítulo no comprueba ninguno antes de ejecutar, y la fila dice lo que se puede comprobar en un lenguaje que sí lo haga. SQLite es otro caso raro. Se queja si la columna no existe, pero en una declarada `INTEGER` admite un texto:
+
+<Codigo ejemplo="paradigmas/el-plan-lo-pone-otro" archivo="tipos.sql" />
+
+<Salida ejemplo="paradigmas/el-plan-lo-pone-otro" paso="tipos" />
+
+## Un paradigma es un conjunto de conceptos
+
+<Desarrolla tema="paradigma-como-conjunto-de-conceptos" />
+
+Hasta aquí hemos dicho «estilo». El nombre técnico es <Define id="paradigma">paradigma de programación</Define>, y Peter Van Roy lo define en 2009 como una manera de programar apoyada en una teoría matemática o en un conjunto coherente de principios <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 10" />. Lo práctico viene después: cada paradigma se puede describir por los conceptos que incluye. Un lenguaje realiza uno o varios.
+
+Son conceptos los registros (un `struct`), los procedimientos, las <T id="clausura">clausuras</T>, las variables que cambian y los hilos. Con los registros solos se puede describir un dato y nada más, como hace un archivo de configuración. Si añades procedimientos ya puedes calcular cualquier cosa. A partir de ahí, cada concepto que pones lleva a otra casilla del mapa:
+
+<Lamina id="lam-mapa-de-conceptos-de-van-roy" />
+
+Van Roy llega a 27 casillas, y ocho de ellas llevan dos nombres, porque son dos estilos con los mismos conceptos <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 13" />. Una de esas ocho es la de los objetos. En su mapa se llega añadiendo clausuras a la programación con variables, que es la de C, y en la misma casilla está la programación funcional con estado. El objeto de JavaScript de antes ya lo insinuaba: un poco de estado y unas funciones que lo conocen.
+
+Visto así, preguntar de qué paradigma es un lenguaje tiene poco sentido. Python ha salido en este capítulo con bucles, con funciones sueltas y con objetos. Van Roy va más lejos y dice que, por los conceptos que tienen, Java, JavaScript, C#, Ruby y Python son casi el mismo lenguaje <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 12" />.
+
+<Nota titulo="Los helados de Van Roy">
+
+Con cinco conceptos se pueden hacer $2^5 = 32$ combinaciones, y una de ellas no lleva ninguno. En una nota al pie, Van Roy explica con eso por qué la cadena de heladerías Baskin-Robbins anuncia 31 sabores: tendrán cinco, y los demás serán mezclas. A qué sabe la combinación vacía, dice, es una pregunta abierta <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 13, nota 1" />.
+
+</Nota>
+
+### Lo que añade una variable que recuerda
+
+<Desarrolla tema="estado-con-nombre-y-no-determinismo" />
+
+Dos conceptos ordenan el mapa entero. El primero es el <Define id="estado-con-nombre">estado con nombre</Define>, una variable que cualquier parte del programa que conozca su nombre puede leer y cambiar, y que recuerda el último valor que le dieron. `total` es uno.
+
+Se entiende mejor echándolo de menos. Este programa da la energía de tres cajas:
+
+<Codigo ejemplo="paradigmas/quien-cuenta" archivo="antes.py" />
+
+Te piden que diga además cuántas veces se ha llamado a `cuadrado`. Con una variable global es fácil. La línea `global llamadas` avisa a Python de que se va a cambiar la de fuera:
+
+<Codigo ejemplo="paradigmas/quien-cuenta" archivo="con_estado.py" />
+
+Sin ella, la cuenta tiene que entrar por los argumentos y salir con los resultados. `cuadrado` la recibe y la devuelve, así que `energia`, que llama a `cuadrado`, también, y lo mismo `informe`, que no tenía nada que ver con esto:
+
+<Codigo ejemplo="paradigmas/quien-cuenta" archivo="sin_estado.py" />
+
+<Salida ejemplo="paradigmas/quien-cuenta" paso="cambios" />
+
+Cuando para hacer algo pequeño hay que tocar el programa de punta a punta, falta un concepto en el lenguaje. Van Roy lo usa de regla para saber cuándo conviene añadir uno, y se la atribuye a Matthias Felleisen. El estado con nombre es uno de sus tres ejemplos, y las excepciones, otro <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 16 y 17" />.
+
+Ahora mira lo que se ha perdido con esas cuatro líneas. `cuadrado(3)` ya no se puede cambiar por 9, porque la cuenta saldría distinta. Un solo `global` le ha quitado la transparencia a `cuadrado`, a `energia` y a `informe`, y en las dos últimas no se ve ningún cambio.
+
+### Lo que pasa cuando el orden lo elige otro
+
+El segundo concepto es el *no determinismo observable*. Un programa lo tiene si puede dar resultados distintos partiendo de lo mismo, porque en algún momento es el sistema quien elige qué va antes <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 14" />. Ocurre con los hilos. Para no depender de la suerte, este programa prueba los dos órdenes posibles de dos tareas. Una dobla la velocidad 3 y la otra le quita 1. `permutations` da todos los órdenes de una lista:
+
+<Codigo ejemplo="paradigmas/dos-ordenes" archivo="ordenes.py" />
+
+<Salida ejemplo="paradigmas/dos-ordenes" paso="ejecutar" />
+
+Con las dos tareas escribiendo en la misma celda, sale 5 o 4 según cuál vaya primero. Si cada una devuelve su resultado y no toca nada, los dos órdenes dan lo mismo, y no hace falta saber cuál ha ocurrido. Aquí han hecho falta las dos cosas a la vez, el estado compartido y un orden que no decides tú. Quitando cualquiera de las dos se arregla.
+
+A veces hace falta tenerlas. Un servidor con dos clientes no puede saber cuál le hablará primero, y Van Roy pide que estos dos conceptos se usen cuando sean necesarios y solo entonces <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="pp. 11, 14 y 15" />. Su artículo empieza con una frase que llama la paradoja de los paradigmas, «más no es mejor (ni peor) que menos, solo distinto» <F id="09-2009-van-roy-programming-paradigms-for-dummies" en="p. 9" />.
+
+## Qué hay de todo esto en Java, en CPython y en Rust
+
+<Desarrolla tema="mapa-del-volumen" />
+
+Los tres lenguajes de los que se ocupan los capítulos que siguen tienen bucles, objetos con métodos, funciones que se pasan como argumento y tuberías perezosas. Se diferencian en lo que cobran por cada cosa.
+
+<Comparativa titulo="Los conceptos de este capítulo en tres lenguajes">
+
+| | Java | CPython | Rust |
+|---|---|---|---|
+| **Pasar una función que recuerda variables** | Un objeto que lleva dentro lo que captura | Un objeto función y una celda por cada variable | Un valor con lo que captura dentro, sin pedir memoria dinámica |
+| **Elegir el método al ejecutar** | Es lo normal en los métodos que se pueden redefinir | Se busca el nombre en cada llamada | Solo si escribes `dyn` |
+| **Que dos partes cambien el mismo dato** | Basta con que tengan el mismo objeto | Igual que en Java | El compilador lo rechaza mientras no uses un tipo hecho para eso |
+| **Calcular solo lo que se pide** | Las tuberías de `java.util.stream` | Los generadores | Los iteradores |
+| **Recoger los valores que ya no sirven** | Un recolector | Un contador en cada objeto, y un recolector para los ciclos | El dueño de cada valor, al salir de su bloque |
+
+</Comparativa>
+
+Cada fila tiene su capítulo. La primera la desmonta <C id="clausuras" />. La segunda y la tercera se cuentan en <C id="rasgos-en-rust" /> y en <C id="mutabilidad-interior" />, donde el compilador obliga a decidir lo que en Java y en Python se deja pasar. La cuarta es de <C id="evaluacion-perezosa" />. La última ocupa media docena, empezando por <C id="recolectar-basura" />, porque los estilos que no cambian nada solo salen a cuenta si recoger la basura es barato.
+
+En los cinco programas de este capítulo, alguien había decidido el orden antes de empezar: quien escribió el programa, la biblioteca de Java o el planificador de SQLite. Hay problemas en los que nadie puede decidirlo hasta que llegan los datos: cuál de los clientes habla primero, qué celda de una hoja de cálculo hay que rehacer, qué rama de una búsqueda tiene la solución. Contar las variables que cambian ya no basta para clasificarlos. Hay que preguntar quién espera a quién, y de eso trata <C id="logica-flujos-y-actores" />.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-fragmentos" titulo="Dónde está el estado y quién pone el orden" tipo="lapiz">
+
+Contesta para cada fragmento a dos de las seis preguntas: dónde está el estado y quién decide el orden. Di también si alguno necesita guardar todos los datos antes de dar el primero.
+
+1. En la terminal: `grep -v '^-' velocidades.txt | sort -n | head -n 3`
+2. En C: `qsort(v, 8, sizeof v[0], menor_primero);`
+3. En SQL: `SELECT max(v) FROM particula;`
+4. En Python: `any(v > 100 for v in velocidades)`
+
+<Pista>
+
+En la 1 hay tres programas en marcha a la vez, y uno de ellos no puede escribir nada hasta que el anterior termina.
+
+</Pista>
+
+<Pista>
+
+`any` contesta en cuanto encuentra una velocidad que cumple.
+
+</Pista>
+
+<Solucion>
+
+1. El orden de los tres programas lo pone la tubería: cada uno avanza cuando le llega algo. `grep` y `head` tratan las líneas de una en una y casi no guardan nada. `sort` tiene que haberlas leído todas para saber cuál es la menor, así que ahí está la memoria temporal, y `head` recorta después de que ese gasto ya esté hecho.
+2. El estado es el array `v`, que `qsort` cambia en su sitio. Tú decides cuándo se llama. En qué orden se comparan los elementos lo decide la biblioteca, y `menor_primero` no puede suponer ninguno. La norma de C tampoco dice si `qsort` pide memoria por su cuenta.
+3. El estado es la tabla. El orden lo elige el planificador: sin índice recorre la tabla entera guardando solo el mayor, y con un índice por `v` le basta con mirar un extremo.
+4. El generador lleva el estado de por dónde va. El orden lo pone `any`, que pide velocidades y se para en la primera que pase de 100. No guarda ninguna, y puede que ni siquiera las mire todas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-miente-total" titulo="El instante en que un nombre deja de decir la verdad" tipo="instrumento">
+
+Este es el programa de `total`, grabado con un depurador. Avanza hasta encontrar dos instantes: el último en el que `total` es la energía de las que van a la derecha, y el primero en el que contiene un número que no significa nada para nadie. Después escribe, en una frase, qué tendría que prometer cada función para que el error se viera al leerla.
+
+<Ejecucion id="paradigmas/quien-toca-total" />
+
+<Pista>
+
+`total` no está en el marco de ninguna función. Búscalo entre las variables estáticas.
+
+</Pista>
+
+<Solucion>
+
+`total` llega a 54 en la vuelta de la velocidad 2, la penúltima de la primera función, y sigue siendo la energía a la derecha hasta que `energia_a_la_izquierda` suma por primera vez, en la velocidad −1. Entonces vale 55, que es la energía de las que van a la derecha más la de una sola de las otras.
+
+La frase de cada función tendría que ser «suma a lo que haya en `total` la energía de…». Dicha así, quien lee `main` pregunta enseguida qué había en `total` antes de la segunda llamada. El nombre `energia_a_la_derecha` prometía otra cosa, que `total` *es* esa energía, y eso solo se cumple si vale 0 al entrar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="producto-sin-variables" titulo="El producto escalar sin dar valor a ninguna variable" tipo="codigo">
+
+Escribe en Python el producto escalar de dos listas de un millón de números sin que ninguna variable cambie de valor. Haz primero la versión de Backus, que construye las parejas, construye los productos y los suma. Haz después otra que no guarde ninguna lista intermedia. Mide las dos con `tracemalloc`, como en el programa del principio, y compáralas con el bucle.
+
+<Pista>
+
+`zip(a, b)` da las parejas de una en una. `list(zip(a, b))` las da todas juntas.
+
+</Pista>
+
+<Pista>
+
+`map` acepta varias listas a la vez, y entonces le pasa a la función un elemento de cada una.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="paradigmas/sin-dar-valor" archivo="producto.py" />
+
+<Salida ejemplo="paradigmas/sin-dar-valor" paso="ejecutar" />
+
+`con_listas` llega a 112 millones de bytes, porque un millón de parejas son un millón de tuplas, y cada una pasa de los 50 bytes aunque solo lleve dos números. `de_una_en_una` es la misma composición, `sum` de `mul` de las parejas, y gasta lo mismo que el bucle. No dar valor a ninguna variable no obligaba a pedir memoria. Lo que la pide es terminar cada paso antes de empezar el siguiente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-simulacion-que-se-repite" titulo="Una simulación que se pueda repetir" tipo="diseno">
+
+Vas a escribir una simulación de un millón de partículas. Tiene que dar lo mismo cada vez que se ejecuta con los mismos datos de entrada, enseñar en la pantalla la energía total en cada paso, contar los choques contra las paredes y repartir el trabajo entre cuatro hilos. Decide qué funciones harías puras, dónde pondrías estado con nombre, si moverías las partículas en su sitio o en una caja nueva, y dónde dejarías que el orden no fuera siempre el mismo.
+
+<Pista>
+
+Empieza por lo que puede estropear la repetición: los números al azar, y el orden en que cuatro hilos suman en la misma variable.
+
+</Pista>
+
+<Solucion>
+
+Una solución razonable, que no es la única:
+
+- Puras, las que calculan: la fuerza entre dos partículas, si una ha tocado la pared, la energía de una. Se prueban con cuatro números y se pueden llamar desde cualquier hilo.
+- Las posiciones, con dos cajas que se turnan. Una caja nueva por paso pediría 4 millones de bytes cada vez por cada array de enteros, como has medido. Cambiarlas en su sitio hace que un hilo lea posiciones que otro ya ha movido. Con dos, se lee de una y se escribe en la otra, y en el paso siguiente se cambian los papeles. Se piden una vez y nadie lee lo que otro está escribiendo.
+- Los choques, en cuatro contadores, uno por hilo, que se suman al acabar el paso. Uno solo compartido haría que el resultado dependiera de quién llega antes, o que se perdieran cuentas.
+- La energía, sumada siempre en el mismo orden. Con `float`, sumar en otro orden cambia los últimos decimales, como viste en <C id="error-numerico" />. Cada hilo suma su trozo, y los cuatro resultados se juntan por el número del hilo, sin mirar cuál ha acabado antes.
+- El azar, con una semilla que se pasa como argumento. Es estado, y así se ve.
+- El orden libre se queda en qué hilo termina primero su trozo, porque ya nada depende de eso. La pantalla la escribe un solo hilo, cuando los cuatro han acabado.
+
+Lo que se comprueba al final es una frase: si los hilos se ejecutan en otro orden, ninguna línea de la salida cambia. Si no sabes demostrarla para alguna variable, esa variable está mal puesta.
+
+</Solucion>
+
+</Ejercicio>

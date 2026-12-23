@@ -252,6 +252,14 @@
       grid-template-rows: auto minmax(0, 2fr) minmax(0, 1fr) auto;
     }
 
+    /* Hay renglones que con esta letra ocupan más que una página, así que el texto sigue hacia abajo. */
+    .callado .callado-texto {
+      columns: auto;
+      block-size: round(down, 100% - var(--contorno), 0.5rem);
+      overflow: hidden auto;
+      scroll-snap-type: none;
+    }
+
     .callado-margen {
       flex-wrap: wrap;
       inline-size: 1.5rem;

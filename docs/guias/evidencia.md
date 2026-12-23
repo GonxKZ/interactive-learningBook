@@ -165,7 +165,7 @@ En el manifiesto se usa como cualquier otro programa:
   "espera": { "clase": "detectado-por", "herramienta": "miri", "aviso": "has been freed" } }
 ```
 
-Usa la edición 2024, y las opciones van delante del archivo: `miri -Zmiri-tree-borrows prestado.rs`. Que Miri no diga nada significa que esa ejecución no ha hecho nada indefinido que él sepa ver. Con otros datos, u otro orden de los hilos, puede haberlo.
+Usa siempre la edición 2024, y no se le puede pedir otra. Las opciones van delante del archivo: `miri -Zmiri-tree-borrows prestado.rs`. Que Miri no diga nada significa que esa ejecución no ha hecho nada indefinido que él sepa ver. Con otros datos, u otro orden de los hilos, puede haberlo.
 
 ## Dos ejecuciones, y qué se guarda
 

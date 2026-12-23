@@ -10,7 +10,9 @@
 # Miri solo viene con la versión nocturna de Rust. Se instala aparte, en ~/.cache/estratos, y no cambia el Rust que uses.
 set -uo pipefail
 
+# La fecha, y el commit de Rust que tiene que venir con ella.
 NOCTURNA=nightly-2026-12-23
+COMMIT=7e1da703d
 aqui=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
 instalada=${XDG_CACHE_HOME:-$HOME/.cache}/estratos/miri-$NOCTURNA
 
@@ -29,14 +31,23 @@ instalar() {
   provisional=$(mktemp -d "$(dirname "$instalada")/miri-XXXXXX") || return 1
   # shellcheck disable=SC2064
   trap "rm -rf '${provisional:?}'" EXIT
-  export RUSTUP_HOME=$provisional/rustup CARGO_HOME=$provisional/cargo RUSTUP_TOOLCHAIN=$NOCTURNA
+  export RUSTUP_HOME=$provisional/rustup CARGO_HOME=$provisional/cargo
   rustup toolchain install "$NOCTURNA" --profile minimal --component miri,rust-src --no-self-update || return 1
-  suya=$(rustc --print sysroot) || return 1
+  # Con «rustup run», y no con el «rustc» del PATH, que puede ser otro: esta carpeta se mueve al final.
+  suya=$(rustup run "$NOCTURNA" rustc --print sysroot) || return 1
+  case $(realpath "$suya") in
+    "$(realpath "$provisional")"/*) ;;
+    *) echo "miri: rustup ha dado una carpeta que no es la que se acaba de instalar: $suya" >&2 && return 1 ;;
+  esac
+  case $("$suya/bin/miri" --version) in
+    *"($COMMIT "*) ;;
+    *) echo "miri: lo que ha llegado no es la versión $COMMIT" >&2 && return 1 ;;
+  esac
   # La biblioteca estándar, preparada para Miri. En los avisos salen sus rutas, y sin el envoltorio llevarían la de tu
   # carpeta: «cargo miri setup» no hace caso de RUSTFLAGS.
   printf '#!/bin/sh\nexec "%s/bin/miri" "$@" "--remap-path-prefix=%s=/rust"\n' "$suya" "$suya" > "$provisional/miri"
   chmod +x "$provisional/miri"
-  MIRI=$provisional/miri MIRI_SYSROOT=$suya/biblioteca-para-miri cargo miri setup || return 1
+  MIRI=$provisional/miri MIRI_SYSROOT=$suya/biblioteca-para-miri rustup run "$NOCTURNA" cargo miri setup || return 1
   mv "$suya" "$instalada" && echo "miri: instalado en $instalada"
 }
 

@@ -1,6 +1,6 @@
 /** «miri», de fuera adentro. Donde no esté instalado se salta; que el aviso se entienda se prueba siempre. */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,6 +39,28 @@ describe('miri sin instalar', () => {
     expect(status).toBe(2);
     expect(stdout).toContain('miri programa.rs');
   });
+});
+
+it('al instalarlo no se lleva el Rust de otra persona', () => {
+  // Un rustup de mentira, que contesta con una carpeta que no es la que acaba de instalar.
+  const programas = join(vacia, 'programas');
+  const ajeno = join(vacia, 'rust-de-otro');
+  mkdirSync(programas);
+  mkdirSync(ajeno);
+  const guion = (nombre: string, codigo: string) => {
+    writeFileSync(join(programas, nombre), `#!/bin/sh\n${codigo}\n`, { mode: 0o755 });
+  };
+  guion('rustup', 'if [ "$1" = run ]; then shift 2; exec "$@"; fi');
+  guion('rustc', `echo '${ajeno}'`);
+  guion('cargo', 'exit 0');
+  const cache = join(vacia, 'cache');
+  const { status, stderr } = spawnSync(MIRI, ['--instalar'], {
+    encoding: 'utf8',
+    env: { ...process.env, XDG_CACHE_HOME: cache, PATH: `${programas}:${process.env['PATH'] ?? ''}` },
+  });
+  expect(status).toBe(1);
+  expect(stderr).toBe(`miri: rustup ha dado una carpeta que no es la que se acaba de instalar: ${ajeno}\n`);
+  expect(existsSync(ajeno)).toBe(true);
 });
 
 describe.skipIf(!instalado)('miri instalado', () => {

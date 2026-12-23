@@ -27,12 +27,23 @@ std::vector<int> por_cercania(const Vector& a,
     return indices;
 }
 
-int main() {
+int main(int argc, char**) {
     std::mt19937 azar(7);
     std::normal_distribution<float> normal;
-    auto al_azar = [&] {
+    auto suelto = [&] {
         Vector v;
         for (float& x : v) x = normal(azar);
+        return v;
+    };
+    std::vector<Vector> temas(100);
+    if (argc > 1)
+        for (Vector& t : temas) t = suelto();
+    // Al azar, o cerca de uno de los cien temas.
+    auto al_azar = [&] {
+        Vector v = suelto();
+        if (argc == 1) return v;
+        const Vector& tema = temas[azar() % temas.size()];
+        for (int i = 0; i < LARGO; ++i) v[i] = tema[i] + 0.3f * v[i];
         return v;
     };
     std::vector<Vector> puntos(PUNTOS);

@@ -184,7 +184,7 @@ Puedes ver las dos maneras de fundir trabajando a la vez, tabla a tabla. Aquí l
 
 <Laboratorio id="lab11" escena="almacenamiento/fundir-niveles" />
 
-Partir los niveles así es lo que hacen LevelDB y RocksDB, que funden por niveles <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.2.2, p. 4" />. Ninguna compactación tiene que mover un nivel entero, y si las claves llegan ordenadas casi no hay nada que fundir. Cassandra va por tamaños si no se le pide otra cosa, y también <Epi c="implementacion">espera a tener cuatro tablas</Epi> <F id="cassandra-2022-compaction-4-1" en="«Common options», `min_threshold`" />.
+Partir los niveles así es lo que hacen LevelDB y RocksDB, que funden por niveles <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.2.2, p. 4" />. Ninguna compactación tiene que mover un nivel entero, y si las claves llegan ordenadas casi no hay nada que fundir. Cassandra 4.1 va por tamaños si no se le pide otra cosa, y también <Epi c="implementacion">espera a tener cuatro tablas</Epi> <F id="cassandra-2022-compaction-4-1" en="«Common options», `min_threshold`" />.
 
 ## Una tabla que dice al final por dónde empezar
 
@@ -310,7 +310,7 @@ También hay borrados que salen gratis. El banco quería conservar veinte días 
 
 <Desarrolla tema="escribir-leer-y-ocupar-de-mas" />
 
-Ya hay bastantes números para comparar. A los bytes que se escriben en el disco por cada byte que se pidió guardar se les llama <Define id="amplificacion-de-escritura">amplificación de escritura</Define>. Nuestro millón de filas de 16 bytes son 16 MB. Por niveles se han escrito 25 856 bloques de 4096, que son casi 106, y la amplificación es de 6,6. Por tamaños sale 2,8. Contando igual, la de SQLite pasa de 200.
+Ya hay bastantes números para comparar. A los bytes que se escriben en el disco por cada byte que se pidió guardar se les llama <Define id="amplificacion-de-escritura">amplificación de escritura</Define>. Nuestro millón de filas de 16 bytes son 16 MB. Por niveles se han escrito 25 856 bloques de 4096, que son casi 106, y la amplificación es de 6,6. Por tamaños sale 2,8. Contando igual, la de SQLite pasa de 200. En las tres hemos dejado fuera el registro. Con él cada byte se escribe una vez más, y serían 7,6 y 3,8.
 
 Las otras dos cuentas se llevan de la misma forma. La de lectura es cuántas páginas hay que leer para contestar a una consulta. La de espacio es cuánto ocupan los archivos comparados con lo que ocuparían los datos que valen, sin versiones viejas ni lápidas.
 
@@ -413,11 +413,17 @@ Un índice invertido encuentra palabras. Si buscas «grupos de rap que hablan de
 
 El orden, que es en lo que se apoya todo este capítulo, aquí no sirve. Dos vectores con el primer número igual pueden estar en la otra punta por los demás. Compararlos todos funciona y es carísimo.
 
-Una manera de ahorrar es agruparlos antes. Se eligen unos cuantos centros, cada vector va al grupo de su centro más cercano, y al buscar se mira solo en los grupos cuyos centros están más cerca de la pregunta. Es lo que hace el índice IVFFlat. Hemos puesto 20 000 vectores de 16 números al azar en 128 grupos y hemos hecho doscientas preguntas. «Distancias» es con cuántos vectores se ha comparado cada una, contando los centros, y «acierta» es cuántas veces ha salido el que de verdad estaba más cerca:
+Una manera de ahorrar es agruparlos antes. Se eligen unos cuantos centros, cada vector va al grupo de su centro más cercano, y al buscar se mira solo en los grupos cuyos centros están más cerca de la pregunta. Es lo que hace el índice IVFFlat. Hemos repartido 20 000 vectores de 16 números al azar en 128 grupos y hemos hecho doscientas preguntas. «Distancias» es con cuántos vectores se ha comparado cada una, contando los centros, y «acierta» es cuántas veces ha salido el que de verdad estaba más cerca:
 
 <Salida ejemplo="arboles-lsm/vecinos-por-grupos" paso="ejecutar" />
 
-<Epi c="observacion">Mirando un solo grupo se falla dos de cada tres veces</Epi>. El vecino más cercano puede estar justo al otro lado de la frontera entre dos grupos. Con dieciséis grupos se acierta casi siempre y se hace la quinta parte de las comparaciones. Quien monta el índice elige en qué línea de esa tabla quiere estar.
+<Epi c="observacion">Mirando un solo grupo se falla dos de cada tres veces</Epi>. El vecino más cercano puede estar justo al otro lado de la frontera entre dos grupos. Con dieciséis se acierta casi siempre y se hace la quinta parte de las comparaciones.
+
+Hemos sido malos con él. Unos vectores sueltos al azar no forman grupos, y los textos sí, porque hablan de temas. Estos son otros 20 000, repartidos cerca de cien puntos que hacen de temas:
+
+<Salida ejemplo="arboles-lsm/vecinos-por-grupos" paso="por-temas" />
+
+Ahora con cuatro grupos basta. Quien monta el índice prueba con sus propios datos y elige en qué línea de la tabla quiere estar.
 
 La otra manera es un grafo. Cada vector se une con unos cuantos de sus vecinos. Se entra por uno fijado de antemano y se salta siempre al que esté más cerca de la pregunta, hasta que ninguno mejora <F id="16_gui_2024_cmu_15445_09_indexes2" en="§5, «Navigable Small Worlds», p. 5" />. También puede quedarse atascado en un sitio que solo es el mejor de los alrededores.
 

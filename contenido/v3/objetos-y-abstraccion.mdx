@@ -198,13 +198,13 @@ Parnas hizo una lista de lo que probablemente cambiaría algún día y miró a c
 | Cómo se guardan los giros, o si se calculan al pedirlos | Los de girar, ordenar y escribir | El de los giros |
 | Ordenar poco a poco | El de ordenar y el de escribir | El de ordenar |
 
-La segunda fila se puede probar. Aquí el módulo de las líneas está escrito de dos maneras, una con todo el texto seguido y otra con una lista de palabras por título, y se elige al arrancar. `giro` y lo demás no se han tocado:
+La tercera fila se puede probar. Aquí el módulo de las líneas está escrito de dos maneras, una con todo el texto seguido y otra con una lista de palabras por título, y se elige al arrancar. `giro` y lo demás no se han tocado:
 
 <Salida ejemplo="objetos/kwic" paso="tira" />
 
 <Salida ejemplo="objetos/kwic" paso="listas" />
 
-En `por_pasos.py` no se puede hacer ese cambio sin reescribirlo entero, porque las cuatro funciones trabajan con `texto` y `principios`, y todas saben que cada título acaba en un `$`.
+En `por_pasos.py` hay que rehacer tres de las cinco funciones, `entrada`, `giros` y `leido`, porque las tres saben que cada título acaba en un `$`. Las otras dos se libran porque aquí solo pasan lo que les dan. En el programa de Parnas también el que ordena y el que escribe iban a mirar las letras por su cuenta.
 
 El criterio es empezar por la lista de decisiones difíciles, o que puedan cambiar, y hacer un módulo para esconder cada una <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 1058" />. Lo que el módulo deja ver es su <Define id="interfaz">interfaz</Define>, y hay que procurar que cuente lo menos posible de lo que hay dentro. Fíjate en que no hace falta ninguna palabra especial del lenguaje. Parnas lo había probado en clase con programas de FORTRAN, y bastaba con que todos respetasen el acuerdo. Esta manera de dividir se lleva a sistemas de verdad en <C id="dividir-un-sistema" />.
 
@@ -242,7 +242,7 @@ Si alguien intenta mirar dentro, el compilador no le deja:
 
 <Salida ejemplo="objetos/conjunto" paso="mira" />
 
-Liskov conocía Simula y pensó en usarlo. Le faltaba esconder la representación, y le sobraba la herencia, que le parecía una distracción de lo que quería hacer <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.2, p. 7" />. CLU no la tiene. Hay además una diferencia que se nota menos. En Simula y en Smalltalk las operaciones son del objeto, y cada uno solo ve lo suyo por dentro. En CLU son del tipo. Para unir dos conjuntos de bits hay que ver los dos a la vez, y con una operación del tipo es una sola instrucción, mientras que con un mensaje el que lo recibe ve sus bits y tiene que preguntarle al otro número por número. A cambio, el mensaje puede llegarle a un conjunto hecho de otra manera, y en un programa de CLU cada tipo solo puede estar hecho de una <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.4, p. 9" />.
+Liskov conocía Simula y pensó en usarlo. Le faltaba esconder la representación, y le sobraba la herencia, que le parecía una distracción de lo que quería hacer <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.2, p. 7" />. CLU no la tiene. Hay además una diferencia que se nota menos. En Simula y en Smalltalk las operaciones son del objeto, y en Smalltalk cada uno solo ve lo suyo por dentro. En CLU son del tipo. Para unir dos conjuntos de bits hay que ver los dos a la vez, y con una operación del tipo es una sola instrucción, mientras que con un mensaje el que lo recibe ve sus bits y tiene que preguntarle al otro número por número. A cambio, el mensaje puede llegarle a un conjunto hecho de otra manera, y en un programa de CLU cada tipo solo puede estar hecho de una <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.4, p. 9" />.
 
 ## Recorrer lo que no se ve
 
@@ -272,7 +272,7 @@ A las dos se les pide el teléfono de Luis, que no está:
 
 <Salida ejemplo="objetos/iterador" paso="se-escapa" />
 
-Quien las usa se entera de si dentro hay un diccionario o una lista, y si escribe un `except KeyError`, su programa dejará de funcionar el día que alguien cambie una por la otra creyendo que no se nota desde fuera. En CLU, la descripción de una operación dice de qué maneras puede terminar, la normal y las demás. Si dentro salta una excepción y nadie la atiende, no sale con su nombre. Se convierte en una sola, `failure`, que quiere decir que algo ha ido mal y nada más <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.9, p. 15" />. Java se quedó con parte de eso, las excepciones que hay que declarar con `throws`. En Python y en C++, si nadie la atiende, la excepción sigue subiendo con su nombre.
+Quien las usa se entera de si dentro hay un diccionario o una lista, y si escribe un `except KeyError`, su programa dejará de funcionar el día que alguien cambie una por la otra creyendo que no se nota desde fuera. En CLU, la descripción de una operación dice de qué maneras puede terminar, la normal y las demás. Si dentro salta una excepción y nadie la atiende, no sale con su nombre. Se convierte en una sola, `failure`, que quiere decir que algo ha ido mal y nada más <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.9, p. 15" />. Java tiene una parte de eso, las excepciones que hay que declarar con `throws`. En Python y en C++, si nadie la atiende, la excepción sigue subiendo con su nombre.
 
 ## Un conjunto de lo que sea
 
@@ -333,7 +333,7 @@ Python crea el cuadrado sin problemas y se queja cuando alguien le pide el nombr
 
 <Salida ejemplo="objetos/interfaz" paso="falta-python" />
 
-En C, el hueco de la tabla se queda a cero, y como GCC no dice nada ni con `-Wextra`, la primera noticia es que el programa salta a la dirección 0 y se muere:
+En C, el hueco de la tabla se queda a cero. Si se escribe `{area_cuadrado}`, GCC avisa con `-Wextra` de que falta uno. Si se pone el nombre del campo, `{.area = area_cuadrado}`, supone que los demás se han dejado vacíos a propósito y no dice nada, así que la primera noticia es que el programa salta a la dirección 0 y se muere:
 
 <Salida ejemplo="objetos/interfaz" paso="falta-c" />
 

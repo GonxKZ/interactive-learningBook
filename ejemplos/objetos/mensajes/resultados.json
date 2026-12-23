@@ -1,16 +1,16 @@
 {
   "id": "objetos/mensajes",
-  "huella": "6d79a20bd25ca400f3a54f3b96038a309a90d05b4a621e7de4042bc6e54226e2",
+  "huella": "5b2b052675264499a7ae1c85512a346330cbee4140c6dd9bfeafe31848587c09",
   "huellas": {
     "manifiesto": "eb8ab5e8e58001f2638bcee6951f1f275488ab0d5f6cd7a84e2fa94260572a3a",
     "archivos": [
       {
         "nombre": "envia.py",
-        "huella": "c4886079413054b78e8ec51e48b469b65caf0fd49adbdca6a3981a5c828d9490"
+        "huella": "535a58cb977fdefd82e3847777a2db17bc83904a6e3aea5fc2c547a644754fa9"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:27:21.751Z",
+  "ejecutado": "2026-12-23T07:21:52.435Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

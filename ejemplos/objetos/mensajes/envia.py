@@ -1,15 +1,17 @@
 """Mandar un mensaje, a la manera de Smalltalk. El método se busca en la clase del que lo recibe y de ahí hacia arriba."""
 
 # region: clases
-OBJECT = {"nombre": "Object", "padre": None}
+OBJECT = {"nombre": "Object", "padre": None, "metodos": {}}
 VEHICULO = {
-    "nombre": "Vehiculo", "padre": OBJECT,
-    "tarifa": lambda yo: 2,
-    "recibo": lambda yo: f"son {manda(yo, 'tarifa')} euros",
+    "nombre": "Vehiculo", "padre": OBJECT, "metodos": {
+        "tarifa": lambda yo: 2,
+        "recibo": lambda yo: f"son {manda(yo, 'tarifa')} euros",
+    },
 }
 CAMION = {
-    "nombre": "Camion", "padre": VEHICULO,
-    "tarifa": lambda yo: 9,
+    "nombre": "Camion", "padre": VEHICULO, "metodos": {
+        "tarifa": lambda yo: 9,
+    },
 }
 # endregion
 
@@ -18,8 +20,8 @@ def manda(receptor, mensaje):
     clase = receptor["clase"]
     while clase is not None:
         print(f"  {mensaje}: miro en {clase['nombre']}")
-        if mensaje in clase:
-            return clase[mensaje](receptor)
+        if mensaje in clase["metodos"]:
+            return clase["metodos"][mensaje](receptor)
         clase = clase["padre"]
     return f"no entiendo «{mensaje}»"
 # endregion

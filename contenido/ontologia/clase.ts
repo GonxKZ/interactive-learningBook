@@ -16,7 +16,7 @@ export default definirTermino({
       palabra: 'clase de equivalencia',
       idioma: 'es',
       aclaracion:
-        'En matemáticas es el conjunto de todos los elementos que una relación considera iguales. De ahí viene la palabra en «clase de tipos», que tampoco tiene que ver con esta.',
+        'En matemáticas es el conjunto de todos los elementos que una relación considera iguales. No tiene nada que ver con esta.',
     },
   ],
   lenguajes: null,

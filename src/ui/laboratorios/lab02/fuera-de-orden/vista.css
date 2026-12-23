@@ -4,6 +4,7 @@
    * va: entra, espera, trabaja, hecha. A la izquierda está el sitio que tiene guardado en el búfer, por el que saldrá.
    */
   .orden {
+    --alto: var(--alto-de-dibujo);
     /* De 0 a 1 mientras dura el paso, también hacia atrás. */
     --parte: clamp(0, var(--paso) - var(--este-paso) + 1, 1);
     /* De 0 a 1 y otra vez a 0: lo que se levanta una tira mientras se mueve. */
@@ -17,7 +18,7 @@
     --al-pie: calc(1.25rem + 1.625rem * min(3, var(--nombres) / 2));
     --de-la-lista: clamp(
       4 * var(--renglon),
-      round(down, calc(var(--alto-de-dibujo) - var(--cabecera) - var(--al-pie)), var(--renglon)),
+      round(down, calc(var(--alto) - var(--cabecera) - var(--al-pie)), var(--renglon)),
       max(4, var(--caben)) * var(--renglon)
     );
     display: grid;
@@ -28,7 +29,7 @@
     /* Mide siempre lo mismo, pase lo que pase dentro. */
     block-size: calc(
       min(
-          var(--alto-de-dibujo),
+          var(--alto),
           calc(var(--cabecera) + var(--de-la-lista) + 6.5rem + 1.625rem * round(up, var(--nombres) / 2, 1))
         ) +
         2 * var(--contorno)
@@ -649,6 +650,22 @@
   @media (forced-colors: active) {
     .orden-tira {
       outline: 1px solid CanvasText;
+    }
+  }
+
+  /*
+   * El banco cuenta con que el rótulo de cada historia ocupe un renglón. En un teléfono pequeño puede ocupar dos, y con
+   * la letra al doble, tres: el dibujo les deja su sitio, para no separarse de la tira.
+   */
+  @container banco (max-width: 17rem) {
+    .banco__historias[data-dos] .orden {
+      --alto: calc(var(--alto-de-dibujo) - 1.5rem);
+    }
+  }
+
+  @container banco (max-width: 12rem) {
+    .banco__historias[data-dos] .orden {
+      --alto: calc(var(--alto-de-dibujo) - 3.5rem);
     }
   }
 }

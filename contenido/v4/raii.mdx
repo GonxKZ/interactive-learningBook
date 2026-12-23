@@ -58,7 +58,7 @@ Para guardar la nube de partículas hacen falta tres recursos a la vez. Uno es u
 
 (`fsync` espera hasta que los datos están en el disco. `write` solo se los deja al sistema operativo, que los escribirá cuando le venga bien <F id="03-libro-2023-ostep-39-file-intro" en="§39.7, pág. 12" />.)
 
-Hay seis maneras de salir de esta función, y en cada una hay que liberar cosas distintas:
+Hay seis maneras de salir de esta función, y cuanto más lejos se ha llegado, más cosas hay que liberar:
 
 | Se sale porque | Cerrojo | Búfer | Archivo | Limpiezas |
 |---|---|---|---|---|
@@ -404,7 +404,7 @@ El programa guarda una partida buena y después intenta guardar una vacía, que 
 
 El bloque de dentro está para que el archivo se cierre antes de cambiarle el nombre, porque unas llaves sueltas bastan para decidir dónde muere un objeto.
 
-Un objeto así es una <Define id="guarda-de-ambito">guarda de ámbito</Define>. La contaron Andrei Alexandrescu y Petru Marginean en un artículo del año 2000, que empieza por una función de dos líneas que mete a un amigo en una base de datos y en un vector y enseña que con `try` y `catch` se convierte en una de diez. La primera solución que propone es una clase que deshace en su destructor, salvo que se haya llamado a `Commit` <F id="07-paper-2000-alexandrescu-marginean-scopeguard" en="«Solution 1» y «Solution 2»" />.
+Un objeto así es una <Define id="guarda-de-ambito">guarda de ámbito</Define>. La contaron Andrei Alexandrescu y Petru Marginean en un artículo del año 2000, que empieza por una función de dos líneas que mete a un amigo en una base de datos y en un vector y enseña que con `try` y `catch` se convierte en una de diez. Después prueba con una clase que deshace en su destructor, salvo que se haya llamado a `Commit`. Funciona, y tampoco les convence, porque hay que escribir una clase nueva para cada cosa que se quiera deshacer. Lo que piden es algo que se escriba bien una vez y se pueda reutilizar <F id="07-paper-2000-alexandrescu-marginean-scopeguard" en="«Solution 1», «Solution 2» y «Solution 3»" />. La `Guarda` de arriba es eso.
 
 Hay una propuesta para traer tres guardas a la biblioteca de C++ <F id="07-paper-2019-sommerlad-p0052r10-scope-guard" en="§7.5.2, pp. 15 a 18" />. No están en C++23 ni en C++26. <Epi c="implementacion">libstdc++ las trae aparte, en `<experimental/scope>`</Epi>:
 
@@ -568,6 +568,12 @@ std::lock_guard<std::mutex> guardian{cerrojo};
 ```
 
 ¿En qué orden se liberan las dos cosas en cada una? ¿Qué puede ver otro hilo en la segunda que no vería en la primera?
+
+<Pista>
+
+Escribe las dos listas de destructores, una debajo de otra, y busca el momento en que el cerrojo ya está libre. Mira qué le queda por hacer entonces a cada función.
+
+</Pista>
 
 <Solucion>
 

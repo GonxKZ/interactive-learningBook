@@ -33,7 +33,7 @@ function alDia(
 export const invariantes: readonly Invariante<Estado>[] = [
   {
     // De cada línea hay un solo escritor o muchos lectores.
-    nombre: 'o uno escribe o varios leen',
+    nombre: 'quien escribe está solo',
     seCumple: enCadaLinea((_, _linea, copias) => {
       const validas = copias.filter(({ estado }) => sePuedeLeer(estado));
       return !validas.some(({ estado }) => estaSola(estado)) || validas.length === 1;

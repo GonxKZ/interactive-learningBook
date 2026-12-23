@@ -415,7 +415,7 @@ describe('los invariantes saben ver un fallo', () => {
 
   it('dos cachés en M', () => {
     expect(estropeado((estado) => conCopias(estado, [suya, suya]))).toEqual([
-      'o uno escribe o varios leen',
+      'quien escribe está solo',
       'como mucho responde una',
       'el directorio está al día',
     ]);

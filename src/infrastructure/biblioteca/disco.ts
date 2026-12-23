@@ -6,6 +6,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import type { DecisionDeAcceso } from '#dominio/catalogo/acceso.ts';
+import type { ObraAnadida } from '#dominio/catalogo/anadidas.ts';
 import type { CorreccionDeObra } from '#dominio/catalogo/correcciones.ts';
 import type { Prerrequisito } from '#dominio/catalogo/recurso.ts';
 import type { FichaEscrita } from '#dominio/catalogo/traducir.ts';
@@ -13,6 +14,7 @@ import type { IdRecurso } from '#dominio/compartido/identificadores.ts';
 import type { CorreccionDeContenido, TextosDelGrafo } from '#dominio/hipergrafo/textos.ts';
 import {
   esquemaDeAccesos,
+  esquemaDeAnadida,
   esquemaDeCorrecciones,
   esquemaDeCorreccionesDelCatalogo,
   esquemaDeFicha,
@@ -67,6 +69,7 @@ export interface CorreccionesLeidas {
   readonly ortografia: TextosDelGrafo;
   readonly fichas: readonly FichaEscrita[];
   readonly catalogo: readonly CorreccionDeObra[];
+  readonly anadidas: readonly ObraAnadida[];
 }
 
 export const ARCHIVO_DE_ACCESOS = 'datos/correcciones/accesos.json';
@@ -75,6 +78,7 @@ export const ARCHIVO_DE_CORRECCIONES = 'datos/correcciones/grafo.json';
 export const ARCHIVO_DEL_CATALOGO = 'datos/correcciones/catalogo.json';
 export const ARCHIVO_DE_ORTOGRAFIA = 'datos/ortografia/grafo.es.json';
 export const CARPETA_DE_FICHAS = 'datos/textos/obras';
+export const CARPETA_DE_ANADIDAS = 'datos/anadidas';
 const NOMBRE_DE_FICHAS = /^(\d{2})\.jsonl$/u;
 
 function analizar(texto: string, donde: string, problemas: string[]): unknown {
@@ -134,17 +138,36 @@ async function leerFichas(repositorio: string): Promise<Leido<readonly FichaEscr
   return { valor: fichas, problemas };
 }
 
-/** Las tablas de `datos/correcciones/`, la ortografía y las fichas, si las hay. */
+/** Las obras añadidas, una por archivo, que se llama como ella. */
+async function leerAnadidas(repositorio: string): Promise<Leido<readonly ObraAnadida[]>> {
+  const archivos = await leerCarpeta(join(repositorio, CARPETA_DE_ANADIDAS));
+  const anadidas: ObraAnadida[] = [];
+  const problemas: string[] = [];
+  for (const [nombre, contenido] of [...archivos].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const donde = `${CARPETA_DE_ANADIDAS}/${nombre}`;
+    const datos = analizar(contenido, donde, problemas);
+    if (datos === undefined) continue;
+    const leida = validar(esquemaDeAnadida, datos, donde);
+    if (!leida.ok) problemas.push(...leida.problemas);
+    else if (nombre !== `${leida.valor.id}.json`)
+      problemas.push(`${donde}: el archivo se tiene que llamar como la obra, «${leida.valor.id}.json».`);
+    else anadidas.push(leida.valor);
+  }
+  return { valor: anadidas, problemas };
+}
+
+/** Las tablas de `datos/correcciones/`, la ortografía, las fichas y las obras añadidas, si las hay. */
 export async function leerCorrecciones(
   repositorio: string,
 ): Promise<{ readonly correcciones: CorreccionesLeidas; readonly problemas: readonly string[] }> {
-  const [accesos, prerrequisitos, grafo, catalogo, ortografia, fichas] = await Promise.all([
+  const [accesos, prerrequisitos, grafo, catalogo, ortografia, fichas, anadidas] = await Promise.all([
     leerJson(repositorio, ARCHIVO_DE_ACCESOS, esquemaDeAccesos, null),
     leerJson(repositorio, ARCHIVO_DE_PRERREQUISITOS, esquemaDePrerrequisitos, null),
     leerJson(repositorio, ARCHIVO_DE_CORRECCIONES, esquemaDeCorrecciones, null),
     leerJson(repositorio, ARCHIVO_DEL_CATALOGO, esquemaDeCorreccionesDelCatalogo, null),
     leerJson(repositorio, ARCHIVO_DE_ORTOGRAFIA, esquemaDeOrtografia, {}),
     leerFichas(repositorio),
+    leerAnadidas(repositorio),
   ]);
   return {
     correcciones: {
@@ -156,8 +179,9 @@ export async function leerCorrecciones(
       ),
       fichas: fichas.valor,
       catalogo: catalogo.valor ?? [],
+      anadidas: anadidas.valor,
     },
-    problemas: [accesos, prerrequisitos, grafo, catalogo, ortografia, fichas].flatMap(
+    problemas: [accesos, prerrequisitos, grafo, catalogo, ortografia, fichas, anadidas].flatMap(
       (leido) => leido.problemas,
     ),
   };

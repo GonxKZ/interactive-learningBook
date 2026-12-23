@@ -15,7 +15,7 @@ cada_uno > a; de_una_vez > b; cmp a b && echo 'sale lo mismo de las dos maneras'
 for f in cada_uno de_una_vez; do
     strace -f -c -o cuenta bash -c "$f > /dev/null" 2>/dev/null
     printf '%-11s %4d programas arrancados, y más de %d miles de llamadas al sistema\n' $f \
-        "$(strace -f -e trace=execve -o /dev/stdout bash -c "$f > /dev/null" | grep -c 'execve(.*= 0')" \
+        "$(strace -f -e trace=execve -o /dev/stdout bash -c "$f > /dev/null" | grep -c 'execve.*= 0$')" \
         "$(awk '$NF == "total" { print int($(NF-2) / 1000) }' cuenta)"
 done
 cd ..; rm -rf almacen

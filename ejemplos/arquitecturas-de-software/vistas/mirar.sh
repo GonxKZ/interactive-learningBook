@@ -10,6 +10,6 @@ $B -flto=1 main.cpp mundo.cpp fuerzas.cpp guardar.cpp -o particulas
 echo; ./particulas
 echo; echo 'funciones en el ejecutable'
 for f in 'Mundo::paso' 'guardar' 'fuerza'; do
-    printf '  %-12s %s\n' $f "$(nm -C particulas | grep -c " $f(" || true)"
+    printf '  %-12s %s\n' $f "$(nm -C particulas | grep -cE " $f\([^)]*\)\$" || true)"
 done
-rm -f dibujo particulas
+rm -f dibujo particulas partida.txt

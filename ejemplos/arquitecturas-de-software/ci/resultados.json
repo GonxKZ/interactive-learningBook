@@ -1,0 +1,29 @@
+{
+  "id": "arquitecturas-de-software/ci",
+  "huella": "df54da342cf449f71e61547cb8b00dc37813fc10df9394c9ad855e4351a593dd",
+  "huellas": {
+    "manifiesto": "2a0ef156d29c7ccbfe473b417d504704f9dba383c609d6a3cc4870d149b43314",
+    "archivos": [
+      {
+        "nombre": "ci.py",
+        "huella": "e4db7935c0dc27610e32c6a5bfa35db8ded76bb5cb96a2c86502b9de759235dd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:29:09.145Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ci",
+      "orden": "python3 ci.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ana         empieza a1\nrepartidor  a1 pasa las pruebas, dice ana\nblas        empieza b2\nrepartidor  b2 pasa las pruebas, dice blas\nana         empieza c3\nrepartidor  ana ha muerto con c3, que vuelve a la cola\nblas        empieza c3\nrepartidor  c3 pasa las pruebas, dice blas\nrepartidor  se muere\nblas        el repartidor no está, así que lo deja\nvigilante   hay un cambio nuevo, d4, y nadie a quien contárselo\n",
+      "errores": ""
+    }
+  ]
+}

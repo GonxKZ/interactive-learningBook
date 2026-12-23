@@ -1,0 +1,97 @@
+/* Las páginas de la historia: la de cada hito, la de cada tema y las listas. */
+@layer componentes {
+  :is(.his-obras, .his-lista, .his-uniones) {
+    margin: 0 0 var(--renglon);
+    padding: 0;
+    text-align: start;
+    list-style: none;
+  }
+  :is(.his-obras, .his-lista) li {
+    margin: 0 0 calc(var(--renglon) / 4);
+    padding-inline-start: 1.4em;
+    text-indent: -1.4em;
+    break-inside: avoid;
+  }
+  .his-lista li > * {
+    text-indent: 0;
+  }
+  .his-lista b {
+    font: 600 0.84em / 1 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+  .his-uniones li {
+    margin: 0 0 calc(var(--renglon) / 2);
+    break-inside: avoid;
+  }
+  .his-uniones p {
+    margin: 0;
+    text-indent: 0;
+  }
+  /* La página de un momento es corta: su cabecera comparte página con el texto. */
+  .paginas .his-cabecera {
+    min-block-size: 0;
+    margin-block-end: var(--renglon);
+    break-after: auto;
+  }
+  .his-cabecera .portadilla__trama {
+    flex: none;
+    block-size: clamp(2.5rem, 0.12 * var(--alto-hoja), 7rem);
+  }
+  .his-epocas {
+    margin: auto 0 0;
+    padding: var(--renglon) 0 0;
+    text-align: start;
+    list-style: none;
+  }
+  .his-epocas li {
+    margin: 0;
+    border-block-start: var(--trazo) solid;
+  }
+  .his-epocas a {
+    display: block;
+    padding-block: 0.4em;
+    font-size: 0.94em;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+  .his-epocas b {
+    display: block;
+    font: 600 0.8em / 1.4 var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+  .his-epoca {
+    break-after: avoid;
+  }
+  .his-epoca span {
+    display: block;
+    font: 600 0.72em / 1.5 var(--letra-interfaz);
+  }
+  @media (pointer: coarse) {
+    :is(.his-obras, .his-lista) li {
+      margin-block-end: calc(var(--renglon) / 2);
+    }
+  }
+
+  :is(.his-obras, .his-lista, .his-uniones) a {
+    color: var(--tinta);
+    text-decoration-color: var(--acento);
+    text-decoration-thickness: var(--trazo);
+    text-underline-offset: 0.18em;
+  }
+  .his-epocas li {
+    border-color: var(--linea);
+  }
+  .his-epocas a {
+    color: var(--tinta);
+  }
+  .his-epocas a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--acento);
+    text-underline-offset: 0.18em;
+  }
+  .his-epocas b,
+  .his-lista b,
+  .his-epoca span {
+    color: var(--acento);
+  }
+}

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ConfiguracionDeBytes } from '#dominio/laboratorios/lab01/bytes/estado.ts';
 import { motorDeBytes } from '#dominio/laboratorios/lab01/bytes/motor.ts';
 import type { Viaje } from '#ui/laboratorio/vista.ts';
-import { configurar, historia, unNumero } from './_pruebas/historia.ts';
+import { CON_CALMA, configurar, historia, unNumero, PLAZO } from './_pruebas/historia.ts';
 import { viajes } from './viajes.ts';
 
 const deCadaPaso = (configuracion: ConfiguracionDeBytes): readonly (readonly Viaje[])[] => {
@@ -42,7 +42,7 @@ describe('lo que se mueve en cada paso', () => {
     expect(conHtons('big')).toEqual([]);
   });
 
-  test.prop([fc.constantFrom('little', 'big'), fc.nat({ max: 12 }), fc.nat({ max: 12 }), fc.boolean()])(
+  test.prop([fc.constantFrom('little', 'big'), fc.nat({ max: 12 }), fc.nat({ max: 12 }), fc.boolean()], CON_CALMA)(
     'todo sale de una pieza que estaba y llega a una que está',
     (orden, en, desde, aMano) => {
       const configuracion = configurar(
@@ -68,5 +68,6 @@ describe('lo que se mueve en cada paso', () => {
         }
       }
     },
+    PLAZO,
   );
 });

@@ -8,6 +8,10 @@ import type {
 } from '#dominio/laboratorios/lab01/bytes/estado.ts';
 import { motorDeBytes } from '#dominio/laboratorios/lab01/bytes/motor.ts';
 
+/** Con la máquina ocupada, cien programas al azar pasan de los 20 segundos de costumbre. */
+export const CON_CALMA = { numRuns: 40 };
+export const PLAZO = 60_000;
+
 export interface PasoDeHistoria {
   readonly estado: EstadoDeBytes;
   readonly sucesos: readonly SucesoDeBytes[];

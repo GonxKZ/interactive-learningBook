@@ -401,8 +401,9 @@ function conLinea<Una extends Linea>(
   nueva: Una,
 ): ConfiguracionDeBytes {
   const lineas = configuracion.lineas.map((una): Linea => (una === vieja ? nueva : una));
+  const declaradas = lineas.filter((una) => una.clase === 'declara');
   const tipoDe = (nombre: string): Tipo =>
-    lineas.find((una) => una.clase === 'declara' && una.nombre === nombre)?.tipo ?? 'uint8_t';
+    declaradas.find((una) => una.nombre === nombre)?.tipo ?? 'uint8_t';
   return {
     ...configuracion,
     lineas: lineas.map((una) => {

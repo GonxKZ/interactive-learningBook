@@ -1,0 +1,543 @@
+Cinco máquinas llevan las cuentas de un banco y se ponen de acuerdo con <C id="raft">Raft</C>. Manda S1. Una noche alguien entra en S1 y le cambia el programa. S1 sigue contestando a su hora, manda los latidos y numera bien las entradas, y lo único que hace mal es decirles una cosa a unas copias y otra a las demás.
+
+Una copia apunta lo que le mandan y contesta que lo ha apuntado:
+
+<Codigo ejemplo="fallos-bizantinos/un-mentiroso" archivo="mentiroso.py" region="copia" />
+
+Y S1, cuando tiene tres apuntes de cinco, contando el suyo, da la orden por confirmada:
+
+<Codigo ejemplo="fallos-bizantinos/un-mentiroso" archivo="mentiroso.py" region="lider" />
+
+<Predice id="cuantas-tienen-que-mentir" pregunta="¿Cuántas de las cinco tienen que mentir para que dos copias que funcionan bien hagan pagos distintos?">
+  <Opcion>Tres, porque sin mayoría no se confirma nada</Opcion>
+  <Opcion>Dos, la que manda y otra que le dé la razón</Opcion>
+  <Opcion correcta>Una</Opcion>
+  <Respuesta>
+  Basta con la que manda. Las otras cuatro no hacen nada mal. Cada una apunta lo que le llega y dice que lo ha apuntado, y con eso S1 ya puede confirmar.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fallos-bizantinos/un-mentiroso" paso="lider" />
+
+S2 y S3 le han pagado a Ana, y S4 y S5, a Bea. Todas lo tienen en la posición 1 y con el mandato 5, así que comparando números no se nota nada. Raft da por hecho que dos entradas con el mismo mandato y la misma posición llevan la misma orden, porque quien manda solo crea una <F id="16_pap_2014_ongaro_ousterhout_raft_consensus" en="§5.3, p. 7" />. Es una promesa que hace S1, y las demás cuentan con ella sin comprobarla.
+
+## Una máquina que dice cosas distintas
+
+<Desarrolla tema="que-es-un-fallo-bizantino" />
+
+Hasta ahora, una máquina que fallaba se callaba. Podía volver sin acordarse de nada, y lo que decía mientras funcionaba era verdad. S1 no se ha callado. Cuando un componente le cuenta a cada parte del sistema una cosa distinta, o hace cualquier otra que no le tocaba, se dice que tiene un <Define id="fallo-bizantino">fallo bizantino</Define> <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="p. 1" />.
+
+No hace falta que haya entrado nadie. Un bit que cambia en la memoria puede hacer lo mismo, y también una señal que se ha quedado a medio camino entre el 0 y el 1, que una placa lee como un 0 y la de al lado como un 1 <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, p. 16" />. O un error de programación, si está en una sola de las copias. Quien se defiende no puede saber si hay mala intención, así que supone lo peor, que todas las que fallan están en manos de la misma persona y que esa persona las hace mentir a la vez <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.2, p. 15" />.
+
+El nombre se lo pusieron Leslie Lamport, Robert Shostak y Marshall Pease, que en 1982 lo contaron con generales del ejército bizantino. De los generales de Bizancio no consta que fueran más traidores que los de otros sitios. En inglés *byzantine* llevaba mucho tiempo usándose para lo que es enrevesado, burocrático y retorcido, como una ley de impuestos <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.2, p. 16" />.
+
+Con una suma de comprobación no se arregla. Sirve para ver que un mensaje se ha estropeado por el camino, y los de S1 llegan perfectos. Dicen justo lo que S1 quería que dijeran.
+
+## Un comandante y sus tenientes
+
+<Desarrolla tema="consistencia-interactiva" />
+
+Varias divisiones de un ejército han acampado alrededor de una ciudad. Los generales solo se hablan por mensajeros, y tienen que decidir si atacan o se retiran. Pueden hacer cualquiera de las dos cosas mientras la hagan juntos. Entre ellos hay traidores, y no se sabe quiénes son.
+
+Cada general tiene su opinión. Si todos los leales oyen las mismas opiniones y votan igual, harán lo mismo, así que basta con saber repartir la opinión de uno, y repetirlo una vez por general <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§1, pp. 2-3" />. Al que la reparte lo llaman comandante, y a los demás, tenientes. Se piden dos cosas <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§1, p. 3" />:
+
+- Todos los tenientes leales obedecen la misma orden.
+- Si el comandante es leal, los tenientes leales obedecen la suya.
+
+Las dos juntas se llaman <Define id="consistencia-interactiva">consistencia interactiva</Define>. Cuando el comandante es leal, la primera sale sola de la segunda. Está ahí por si el traidor es él, y entonces no se pide que los tenientes acierten, porque no hay nada que acertar, y vale que ataquen o que se retiren con tal de que hagan lo mismo. A los traidores no se les pide nada, porque harán lo que quieran.
+
+Cambia el comandante por S1 y la orden por la entrada de la posición 1, y sale el banco. Los cuatro tenientes eran leales y no han obedecido la misma orden.
+
+## Dos campamentos que se ven iguales
+
+<Desarrolla tema="tres-generales-no-bastan" />
+
+Empecemos por pocos. Hay un comandante y dos tenientes, Berta y Ciro, y uno de los tres es un traidor. A Berta le llega del comandante la orden de atacar. Ciro le dice que a él le han mandado retirarse. Uno de los dos miente, y ella tiene que averiguar cuál:
+
+<Lamina id="lam-dos-escenarios-indistinguibles" />
+
+Si el traidor es Ciro, el comandante es leal y Berta tiene que atacar. Si el traidor es el comandante, tiene que hacer lo mismo que Ciro, que ha recibido la orden contraria y está tan confundido como ella. En los dos casos le llegan los mismos dos mensajes <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§2, pp. 3-4" />.
+
+Como no puede distinguirlos, en los dos hará lo mismo, y por el primero tiene que ser lo que ha dicho el comandante. Ciro piensa igual que ella, así que cuando el traidor es el comandante, y a cada uno le ha dicho una cosa, ella ataca y él se retira.
+
+Se puede comprobar a lo bruto. Un teniente es una función que recibe una orden, le cuenta algo al otro y decide con las dos cosas que ha oído. Si solo hay dos órdenes, hay 64 maneras de escribirla:
+
+<Codigo ejemplo="fallos-bizantinos/generales" archivo="tres.py" region="maneras" />
+
+Hemos probado las 4096 parejas contra todas las mentiras de cada traidor posible:
+
+<Codigo ejemplo="fallos-bizantinos/generales" archivo="tres.py" region="aguanta" />
+
+<Salida ejemplo="fallos-bizantinos/generales" paso="tres" />
+
+Hay 16 parejas que aguantan a un teniente traidor, y son las que obedecen al comandante sin hacer caso a nada más. Otras aguantan a un comandante traidor. Ninguna aguanta las dos cosas.
+
+Los autores piden que se desconfíe mucho del razonamiento de los dos campamentos. El resultado es verdad, y dicen que han visto demostraciones igual de convincentes de cosas falsas. La rigurosa está en otro artículo de los tres <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§2, p. 4" />. La nuestra tampoco lo cuenta todo, porque en ella los tenientes se hablan una sola vez. Aquella dice que hablando más tampoco sale.
+
+## Repartirse el ejército entre tres
+
+<Desarrolla tema="mas-de-dos-tercios" />
+
+Cuatro generales sí que se entienden con un traidor, y enseguida veremos cómo. ¿Y seis con dos? La proporción es la misma que con tres y uno, aunque hay más gente leal para echar una mano.
+
+Supón que alguien tiene un método para seis. En el artículo, para no confundirlos con los otros, estos seis son albaneses <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§2, pp. 4-5" />. Coge ahora a tres generales bizantinos, uno de ellos traidor, y encárgale a cada uno que haga el papel de dos albaneses. Lleva las cuentas de los dos y manda los mensajes que mandarían ellos.
+
+El bizantino traidor estropea a los dos albaneses que le han tocado, y a ninguno más. Son dos traidores de seis, que es para lo que servía el método, así que los otros cuatro albaneses acaban haciendo lo mismo, y con ellos los dos bizantinos leales que los interpretan. Se habrían entendido tres generales con un traidor, y como eso no se puede, el método para seis tampoco existe.
+
+Con m traidores se hace igual, dándole m albaneses a cada uno, y sale que 3m generales no bastan. Hacen falta 3m + 1 por lo menos, o dicho de otra manera, más de dos tercios tienen que ser leales.
+
+No se arregla pidiendo menos. Si en lugar de atacar a la misma hora valiera con hacerlo con menos de diez minutos de diferencia, haría falta la misma gente <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§2, pp. 5-6" />.
+
+## Contárselo todo a todos
+
+<Desarrolla tema="mensajes-orales" />
+
+Con 3m + 1 sí se puede. El método supone tres cosas de los mensajes <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§3, p. 6" />:
+
+- Lo que se manda llega, y llega como salió.
+- Quien lo recibe sabe quién se lo ha mandado.
+- Si alguien no manda nada, se nota.
+
+A los mensajes así los llaman orales. Un traidor puede decir lo que quiera en los suyos, y no puede hacerse pasar por otro ni tocar los de los demás. Y si le tocaba hablar y se calla, se hace como si hubiera dicho «retirada».
+
+Al algoritmo se le dice cuántos traidores tiene que aguantar, y se llama a sí mismo. Con cero, cada teniente se cree lo que oye. Con m, el comandante da su orden y después cada teniente hace de comandante delante de los otros, para contarles lo que ha recibido, con el algoritmo de m − 1. Al final cada uno se queda con lo que más veces haya oído <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§3, p. 7" />:
+
+<Codigo ejemplo="fallos-bizantinos/generales" archivo="orales.py" region="om" />
+
+Con cuatro generales y un traidor se puede seguir a mano. Si el traidor es un teniente, a cada leal le llega «atacar» del comandante, «atacar» del otro leal y cualquier cosa del tercero. Son dos contra uno. Si el traidor es el comandante, puede decir «atacar» a dos y «retirada» al otro. Los tres tenientes se lo cuentan sin mentir, así que los tres acaban con las mismas tres respuestas y les sale la misma mayoría, aunque se queden sin saber quién ha mentido.
+
+<Salida ejemplo="fallos-bizantinos/generales" paso="orales" />
+
+Con un traidor hemos probado todas las mentiras. Con dos no acabaríamos, así que son historias al azar. Seis generales con dos traidores hacen cosas distintas una de cada tres veces, y siete, ninguna.
+
+<Predice id="cuantos-mensajes" pregunta="Cuatro generales con un traidor se entienden con 9 mensajes. ¿Cuántos necesitan diez generales con tres traidores?" ejemplo="fallos-bizantinos/generales" paso="cuesta">
+  <Opcion>Unos 30, tres veces más</Opcion>
+  <Opcion>90, uno de cada general a cada uno de los otros</Opcion>
+  <Opcion salida="3609">Más de tres mil</Opcion>
+  <Respuesta>
+  Son 3609. Cada teniente cuenta lo que ha oído, después cuenta lo que le han contado, y luego una vez más. En cada vuelta, un mensaje da lugar a tantos como generales queden que no hayan pasado por él.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fallos-bizantinos/generales" paso="cuesta" />
+
+<Ecuacion id="ec-mensajes-orales" />
+
+Cada traidor más cuesta otra vuelta, y en cada una se cuenta lo que dijo uno que había dicho otro. Las vueltas no se pueden quitar, está demostrado. Los autores dicen que aguantar cualquier avería parece caro de por sí, y que la única manera de abaratarlo es suponer algo sobre cómo se estropean las cosas, por ejemplo que una máquina puede no contestar, pero no contestar mal <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§7, pp. 19-20" />. Es lo que hacen Paxos y Raft.
+
+<Instrumento id="ins-mensajes-orales" />
+
+## Firmar lo que se dice
+
+<Desarrolla tema="mensajes-firmados" />
+
+A Berta la confundía que Ciro pudiera inventarse lo que le había dicho el comandante. Si la orden fuera por escrito, con una firma que nadie sabe imitar, tendría que enseñársela. Un <Define id="mensaje-firmado">mensaje firmado</Define> cumple eso. Cualquiera puede comprobar quién lo firmó, aunque le llegue a través de otro, y si alguien lo cambia se nota <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§4, pp. 9-10" />.
+
+Al traidor le quedan menos cosas que hacer. Puede firmar dos órdenes distintas con su nombre, puede callarse, y puede guardarse una firma y sacarla más tarde. Y si hay varios traidores se pueden prestar las suyas:
+
+<Codigo ejemplo="fallos-bizantinos/generales" archivo="firmados.py" region="vale" />
+
+Un teniente que recibe una orden que no conocía añade su firma y se la pasa a los que todavía no han firmado. Al final mira cuántas órdenes distintas tiene. Si hay una, la cumple. Si hay dos, las dos llevan la firma del comandante, así que ya sabe quién es el traidor, y hace lo que se haya acordado para esos casos <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§4, pp. 10-11" />:
+
+<Codigo ejemplo="fallos-bizantinos/generales" archivo="firmados.py" region="recibe" />
+
+<Predice id="cuantas-rondas" pregunta="Hay cuatro generales, y el comandante y un teniente son traidores. ¿Basta con dos rondas, una en la que habla el comandante y otra en la que los tenientes se enseñan lo que tienen?" ejemplo="fallos-bizantinos/generales" paso="firmados">
+  <Opcion>Sí, porque en la segunda los dos leales se enseñan todo</Opcion>
+  <Opcion salida="4   el comandante y 1 más       2         256         30">No, hace falta otra</Opcion>
+  <Opcion>No, y con dos traidores de cuatro tampoco habría manera con más rondas</Opcion>
+  <Respuesta>
+  Los traidores se pueden guardar una de las órdenes, firmada por los dos, y dársela a un solo leal en la última ronda. Él ya no tiene tiempo de pasársela al otro. Con tres rondas no les sale. Una orden que llega en la tercera trae tres firmas, una por lo menos es de un leal, y ese ya la había repartido.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fallos-bizantinos/generales" paso="firmados" />
+
+Aquí están probadas todas las historias, también con tres generales, que sin firmas era imposible. Se rompe cuando hay tantas rondas como traidores, y con una ronda más ya no.
+
+No hay un máximo de traidores, y eso se puede entender mal. Con el comandante y dos tenientes traidores de cinco, lo que se consigue es que los otros dos hagan lo mismo. Nadie ha dicho que sea lo que les convenía. Y sigue haciendo falta que se note cuándo falta un mensaje, que es lo primero que se pierde en una red corriente.
+
+## Cuando no todos se hablan
+
+<Desarrolla tema="caminos-que-faltan" />
+
+Los generales anteriores podían mandarle un mensajero a cualquiera. Si entre dos hay un río, tendrán que hablarse a través de otro, y ese otro puede ser un traidor.
+
+Con mensajes orales se manda lo mismo por varios caminos que no compartan a nadie. Un traidor estropea el suyo, y si hay tres, los otros dos ganan. El método del artículo pide que cada general tenga 3m vecinos desde los que salgan caminos separados hasta todos los demás <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§5, pp. 13-14" />. Si solo hay 3m + 1 generales, eso quiere decir que todos son vecinos de todos y que no puede faltar ni un camino. En una nota avisan de que ya había otro método que pedía menos.
+
+Con firmas basta con lo mínimo que se puede pedir, que entre dos leales haya algún camino sin traidores. Si para llegar a alguien hay que pasar por manos de un traidor, ninguna firma lo obliga a entregar la carta. Lo que cambia son las rondas, porque la orden tarda más en dar la vuelta <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§5, p. 15" />.
+
+Cinco máquinas en un anillo, cada una con dos vecinas, sirven de ejemplo. Con mensajes orales no les llega ni para una traidora, porque harían falta tres vecinas. Con firmas aguantan una, porque al quitarla las otras cuatro siguen en fila. Dos traidoras que no estén juntas cortan el anillo en dos trozos, y entre un trozo y el otro no queda por dónde hablarse.
+
+## Votar con datos distintos
+
+<Desarrolla tema="votar-no-basta" />
+
+Los generales eran una manera de contar un problema de ordenadores. Aparte de usar buenas piezas, solo se conoce una forma de que un ordenador no falle, que es poner varios a hacer la misma cuenta y quedarse con lo que diga la mayoría <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, p. 16" />. Con tres, si se estropea uno quedan dos que dicen lo mismo.
+
+Estos tres leen un termómetro y calculan cuánto hay que abrir una válvula:
+
+<Codigo ejemplo="fallos-bizantinos/sensor" archivo="sensor.py" region="cada-uno" />
+
+<Predice id="el-termometro" pregunta="Los tres ordenadores van bien. Lo que se ha averiado es el termómetro, y cada uno le ha leído una cosa: 71, 80 y 93 grados. ¿Qué sale de la votación?" ejemplo="fallos-bizantinos/sensor" paso="sensor">
+  <Opcion>Lo que haya calculado el de en medio</Opcion>
+  <Opcion salida="22 40 66       no hay dos iguales">Nada, no hay dos que digan lo mismo</Opcion>
+  <Opcion>El 40 %, porque dos de los tres siempre coinciden</Opcion>
+  <Respuesta>
+  Cada uno ha hecho bien su cuenta, con un dato distinto, y han salido tres resultados. Votar tapa el fallo de un ordenador, y aquí lo que falla está antes.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fallos-bizantinos/sensor" paso="sensor" />
+
+Se arregla haciendo que, antes de calcular, cada uno les cuente a los otros lo que ha leído:
+
+<Codigo ejemplo="fallos-bizantinos/sensor" archivo="sensor.py" region="se-lo-cuentan" />
+
+El termómetro es el comandante, los ordenadores son los tenientes, y lo de contárselo es el algoritmo de antes con un traidor. Son cuatro en total, así que aguanta que falle uno, el termómetro o un ordenador. Si fallan los dos a la vez, no.
+
+El dato bueno no lo recupera nadie. Se consigue que los tres usen el mismo, y si se quedan con el de en medio, que esté entre los que el termómetro ha dado. Cuando el dato importa de verdad se ponen varios termómetros, y lo de cada uno se reparte así <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, pp. 16-17" />. Tirar un solo cable hasta los tres ordenadores tampoco vale, por la señal a medio camino de antes. Y puede pasar sin que haya nada roto. Si dos leen un reloj justo cuando cambia, uno se lleva la hora vieja y el otro la nueva.
+
+## Notar que alguien se ha callado
+
+<Desarrolla tema="supuestos-en-un-sistema-real" />
+
+Se pedían tres cosas de los mensajes, y en un sistema de verdad hay que conseguirlas <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, pp. 17-18" />.
+
+La primera es que lleguen. Un cable roto no se distingue de una máquina rota en una de sus puntas, así que cuenta como un traidor, salvo si hay firmas, porque entonces es solo un camino que falta.
+
+La segunda es saber quién manda cada uno. Con un cable entre cada dos máquinas se sabe. Si hay un aparato en medio repartiendo, también él puede mentir, y entonces hay que firmar. Contra una avería es suficiente con que sea rarísimo que salga una firma buena por casualidad. Contra una persona hace falta criptografía. En los dos casos hay que numerar los mensajes, para que no valga repetir uno viejo, que lleva una firma buena <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, p. 19" />.
+
+La tercera, notar que falta uno, es la que cuesta. Solo se puede saber porque se ha pasado la hora, y para poner una hora hace falta que los mensajes tengan un plazo máximo y que los relojes de todos vayan casi a la par. Con las dos cosas, cada uno sabe hasta cuándo merece la pena esperar una orden que traiga k firmas:
+
+<Ecuacion id="ec-hasta-cuando-esperar" />
+
+Sin relojes que vayan a la par, o algo que haga el mismo papel, no hay solución ni aunque los mensajes tengan un plazo máximo y lo único malo que haga un traidor sea callarse. Y mantener los relojes a la par cuando alguna máquina puede mentir sobre la hora es tan difícil como el problema de los generales <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, p. 18" />.
+
+## Si la red no promete nada
+
+<Desarrolla tema="asincronia-y-un-tercio" />
+
+En una red corriente no hay plazo máximo. Pongas el que pongas, un mensaje puede tardar un poco más, y quien lo mandó parecerá un traidor sin haber hecho nada, porque <C id="limites-de-lo-distribuido">desde fuera no se distingue</C> al que tarda del que se ha callado.
+
+Entonces las firmas ya no bastan para aguantar a cualquier número de traidores. Si no se sabe cuánto puede tardar un mensaje, los que mienten tienen que ser menos de un tercio. Cuatro aguantan a uno, y siete, a dos <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.2, p. 15" />.
+
+La cuenta sale de la espera. Hay n réplicas y pueden fallar f. Las que fallan a lo mejor no contestan nunca, así que solo se puede esperar a n − f. Pero las f que faltan pueden ser simplemente lentas, y en ese caso las que mienten están entre las que ya han contestado. De esas n − f respuestas puede haber f falsas, y hace falta que las buenas sean más. Eso es n − 2f > f, o sea, n > 3f <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§3, p. 3" />.
+
+<Predice id="seis-replicas" pregunta="¿A cuántas réplicas que mientan aguanta un grupo de seis?">
+  <Opcion correcta>A una, las mismas que uno de cuatro</Opcion>
+  <Opcion>A dos, un tercio de seis</Opcion>
+  <Opcion>A dos si firman los mensajes, y a una si no</Opcion>
+  <Respuesta>
+  Tienen que ser menos de un tercio, y dos de seis es un tercio justo. Hasta siete no se aguanta a otra. Mientras tanto, la quinta y la sexta solo añaden mensajes.
+  </Respuesta>
+</Predice>
+
+## Un servicio que aguanta a quien miente
+
+<Desarrolla tema="modelo-de-pbft" />
+
+En <Hito id="ms-2014-paxos-pbft-raft-consensus">1999</Hito>, Miguel Castro y Barbara Liskov presentaron un algoritmo para hacer esto en un servicio de verdad. Los de antes daban por hecho un plazo máximo o eran demasiado lentos para usarlos, y ellos pusieron la palabra práctico en el título, *Practical Byzantine Fault Tolerance* <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="p. 1" />. Se conoce por las siglas, <Define id="pbft">PBFT</Define>.
+
+De la red supone muy poco. Puede perder mensajes, repetirlos, retrasarlos y cambiarlos de orden. Hay 3f + 1 réplicas, y f como mucho hacen lo que quieran. Una sola persona puede manejar a todas las malas y además retrasar los mensajes de las buenas, aunque no para siempre. Lo que no puede es falsificar una firma ni encontrar dos mensajes con el mismo resumen <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§2, p. 2" />.
+
+Las réplicas son una <T id="maquina-de-estados-replicada">máquina de estados replicada</T>, como las de Paxos. Empiezan iguales y aplican la misma lista, y el algoritmo está para que la lista sea la misma.
+
+Que las malas sean f como mucho hay que ganárselo. Si las cuatro réplicas llevan el mismo sistema operativo y las administra la misma persona con la misma contraseña, quien entre en una entrará en las cuatro. El artículo recomienda que sean distintos el programa, el sistema, la contraseña y hasta el administrador. Encargar el mismo programa a varios equipos, para que no se equivoquen todos en lo mismo, se llama <Define id="programacion-n-version">programación N-versión</Define> <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§2, p. 2" />. Sale caro, y sin algo así no se está protegido de los errores de programación, porque el que salta con cierta orden salta en las cuatro a la vez y ya no queda ninguna que diga la verdad.
+
+Tampoco guarda secretos. Una réplica mala no puede cambiar las cuentas del banco, y sí enseñárselas a quien quiera, porque las tiene todas <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§3, p. 3" />.
+
+## No equivocarse y no pararse
+
+<Desarrolla tema="seguro-sin-sincronia" />
+
+PBFT promete dos cosas. Una es que no se equivoca. Las réplicas buenas hacen lo mismo en el mismo orden, y quien usa el servicio lo ve como si hubiera una sola máquina que atiende las peticiones de una en una. Eso vale con cualquier red, también con una en la que decida el atacante cuándo llega cada mensaje. La otra es que acaba contestando, y para esa sí necesita algo de la red <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§3, p. 2" />.
+
+No podía ser de otra manera. Sin ningún plazo no se puede asegurar que un grupo de máquinas acabe decidiendo, ni aunque solo se pueda caer una, y a eso se le llama <T id="imposibilidad-flp">resultado FLP</T>. PBFT no lo desmiente. Si los mensajes tardan cada vez más, sin parar nunca, se puede quedar sin contestar. Mientras tanto no hace nada mal.
+
+Lo que pide es que lo que tarda un mensaje, contando las veces que haya que repetirlo, no crezca siempre más deprisa que el tiempo que pasa <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§3, pp. 2-3" />. Si la red se avería y alguien la acaba arreglando, se cumple. Paxos y Raft hacen el mismo trato. Los plazos deciden cuándo se cambia de líder, y si están mal puestos el servicio se para, pero no se estropean los datos.
+
+## A quién cree el cliente
+
+<Desarrolla tema="cliente-de-pbft" />
+
+El cliente del banco no puede preguntar a una réplica y ya está, porque le puede tocar la mala. Le manda la petición al primario, que es como se llama aquí a la que manda, y después le contestan todas las réplicas, cada una por su lado y con su firma.
+
+<Predice id="cuantas-respuestas" pregunta="Son cuatro réplicas y puede haber una mala. ¿Cuántas respuestas iguales tiene que juntar el cliente?">
+  <Opcion>Una, si viene firmada</Opcion>
+  <Opcion correcta>Dos</Opcion>
+  <Opcion>Tres, la mayoría</Opcion>
+  <Respuesta>
+  Si dos dicen lo mismo, una por lo menos es buena, y una réplica buena no contesta hasta que la orden está hecha en su sitio de la lista. Son f + 1.
+  </Respuesta>
+</Predice>
+
+Cada petición lleva un número puesto por el cliente, y cada una lo lleva más alto que la anterior. Con él se nota si una ya está hecha, y en ese caso las réplicas repiten la respuesta y no vuelven a cobrar. Si el cliente no junta f + 1 a tiempo, les manda la petición a todas, y la que no la conozca se la pasa al primario y se pone a contar <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.1, pp. 3-4" />. Así, un primario que no quiere atender a alguien acaba perdiendo el puesto.
+
+El que miente también puede ser el cliente. Las réplicas ven todas lo mismo de él, y lo que se le deja hacer se decide con permisos, como en cualquier servicio <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§3, p. 2" />.
+
+## Proponer, preparar y confirmar
+
+<Desarrolla tema="tres-fases-de-pbft" />
+
+El tiempo se divide en vistas, que son como los mandatos de Raft, y en cada una hay un primario. No se vota. El turno va dando la vuelta, y manda la réplica cuyo número es el resto de dividir la vista entre las que hay <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4, p. 3" />. En la vista 0 le toca a C0.
+
+A S1 le bastaba con que tres dijeran «apuntado», y ninguna sabía lo que habían apuntado las otras. Aquí cada réplica quiere oír a las demás antes de hacer nada, y por eso se hablan todas con todas. Hay tres pasos <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.2, pp. 4-5" />:
+
+- **Proponer**, en inglés *pre-prepare*. El primario le pone a la petición un número de la lista y se lo dice a las demás.
+- **Preparar**. Cada una les cuenta a todas qué le han propuesto. En cada vista acepta una sola propuesta por número. Cuando tiene la propuesta y dos mensajes que la respaldan, de réplicas que no sean el primario, la orden está preparada. Uno de los dos puede ser el suyo.
+- **Confirmar**. Cada una dice a todas que la tiene preparada. Cuando se lo oye a tres, contándose ella, la hace y contesta al cliente.
+
+Así recibe una réplica la propuesta:
+
+<Codigo ejemplo="fallos-bizantinos/pbft" archivo="replica.py" region="propuesta" />
+
+Y así va avanzando con lo que oye:
+
+<Codigo ejemplo="fallos-bizantinos/pbft" archivo="replica.py" region="avanza" />
+
+En los dos pasos hacen falta tres, 2f + 1, y en Raft con cuatro también. La diferencia está en lo que se saca de ahí. Dos grupos de tres entre cuatro comparten a dos por lo menos. En Raft bastaba con compartir a una, porque decía la verdad, y aquí hacen falta dos para que una sea buena. Si un grupo hubiera preparado A en la posición 1 y otro hubiera preparado B, una réplica buena habría respaldado las dos en la misma vista, y las buenas no lo hacen.
+
+Al primario del principio ya no le sale el truco. Le dice «paga a Ana» a C1 y «paga a Bea» a C2 y a C3. Cuando las tres se lo cuentan, lo de Bea llega a tres, porque lo respaldan C2 y C3 además de quien lo propuso, y lo de Ana se queda en dos, así que C1 no le paga. C2 y C3 tampoco pagan todavía a Bea, porque les falta que lo confirme una tercera. Si lo hace C0, pagan las dos, y si se calla, acaba perdiendo el puesto:
+
+<Secuencia id="sec-un-primario-que-miente" />
+
+<Predice id="sin-la-segunda-ronda" pregunta="Una orden preparada ya no puede chocar con otra en la misma vista. ¿Qué pasaría si cada réplica la hiciera en cuanto la tiene preparada, sin confirmar?">
+  <Opcion>Nada, confirmar solo sirve para ir sobre seguro</Opcion>
+  <Opcion correcta>Que otra réplica buena podría acabar haciendo una orden distinta en ese número</Opcion>
+  <Opcion>Que el primario podría engañar a dos réplicas en la misma vista</Opcion>
+  <Respuesta>
+  En la misma vista no puede ser, pero las vistas cambian. Una réplica puede ser la única que ha juntado los mensajes. Si en ese momento manda otra, puede que no se entere de que alguien había hecho algo y proponga lo contrario.
+  </Respuesta>
+</Predice>
+
+Para ver qué hace cada pieza hemos puesto a funcionar cuatro réplicas con una traidora, que puede firmar lo que quiera con su nombre y mandárselo a quien quiera. Los mensajes llegan en cualquier orden, y a cualquiera se le puede acabar el plazo en cualquier momento. Un programa inventa historias así y busca una en la que dos réplicas buenas empiecen por órdenes distintas. Después quita una regla y vuelve a buscar:
+
+<Salida ejemplo="fallos-bizantinos/pbft" paso="quita" />
+
+En la primera fila hay 3159 historias en las que alguna réplica llega a hacer algo, y no hay ninguna que acabe mal. No es una demostración, porque son al azar y con una sola posición de la lista. La de los autores está resumida en el artículo <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.5, pp. 6-7" />. Las otras filas sí demuestran algo, que es que esas reglas no sobran.
+
+Esta es la historia más corta que ha encontrado sin confirmar. La traidora es C2, y le toca mandar en la vista 2:
+
+<Salida ejemplo="fallos-bizantinos/pbft" paso="sin-confirmar" />
+
+C1 junta la propuesta de C0, su propio mensaje y el de C3, y hace A. C0 y C3 no han llegado a tenerla preparada, se cansan de esperar y pasan de vista en vista sin nada que contar. En la 2 manda C2, que propone B, y las dos la hacen. Si C1 hubiera esperado a que otras dos le dijeran que la tenían preparada, una de ellas lo habría contado al cambiar de vista.
+
+## Tirar lo que ya no hace falta
+
+<Desarrolla tema="puntos-de-control-de-pbft" />
+
+Los mensajes firmados son la prueba de lo que ha hecho cada réplica, y hay que guardarlos por si se cambia de primario. Se acumulan, y una réplica no puede tirarlos cuando le parezca. Aunque ella haya terminado con una orden, a lo mejor otra todavía necesita que se los enseñen.
+
+Cada cierto número de órdenes, por ejemplo cien, cada réplica calcula un resumen de cómo ha quedado su estado, lo firma y lo manda. Quien junta 2f + 1 iguales, contando el suyo, tiene un punto de control estable. Sabe que f + 1 réplicas buenas por lo menos han llegado hasta ahí, y con las firmas se lo puede demostrar a quien haga falta. Entonces tira lo anterior <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.3, p. 5" />.
+
+La que se haya quedado atrás y pida una orden que ya no guarda nadie recibe una copia del estado. En Raft la envía quien manda, y se da por buena. Aquí se le calcula el resumen y se compara con el que firmaron 2f + 1, así que da igual de quién venga <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.4, p. 6" />.
+
+El punto de control sirve también de límite. Solo se aceptan números que vayan detrás de él y que no pasen de un tope, por ejemplo doscientos más allá. Sin tope, un primario malo podría gastar todos los números de golpe usando uno altísimo <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.2-4.3, pp. 4-5" />.
+
+## Echar a la que manda
+
+<Desarrolla tema="cambio-de-vista" />
+
+Un primario malo puede callarse, o decirle a cada una una cosa para que ninguna orden llegue a tres. Por fuera se nota lo mismo, que hay una petición esperando y no se hace. A la réplica que espera se le acaba el plazo, deja de atender a esa vista y pide pasar a la siguiente <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.4, pp. 5-6" />:
+
+<Codigo ejemplo="fallos-bizantinos/pbft" archivo="replica.py" region="se-cansa" />
+
+Eso es un <Define id="cambio-de-vista">cambio de vista</Define>, y con él va lo que hace falta para no perder nada. La réplica dice qué órdenes tenía preparadas, y como su palabra no basta, grapa los mensajes que lo demuestran, la propuesta y los 2f que la respaldaron, cada uno con la firma de su autor. Quien lo recibe comprueba los papeles:
+
+<Codigo ejemplo="fallos-bizantinos/pbft" archivo="replica.py" region="demuestra" />
+
+El primario nuevo necesita 2f + 1 cambios de vista, con el suyo. Si en alguno viene una orden preparada, tiene que volver a proponerla con el mismo número. Si para un número vienen dos, la de la vista más alta. Y si queda un número en medio sin nada, propone para él una orden que no hace nada <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.4, p. 6" />. Se parece mucho a lo que hacía quien preguntaba primero en <C id="paxos">Paxos</C>, y sirve para lo mismo. Una orden que alguien ha hecho la tenían preparada f + 1 réplicas buenas, y entre 2f + 1 cambios de vista tiene que haber alguno de una de ellas.
+
+El primario nuevo también puede ser malo. Por eso grapa a su propuesta los 2f + 1 cambios en los que se basa, y las demás repiten la cuenta antes de hacerle caso. La última fila de la tabla es lo que pasa si nadie mira las pruebas. La traidora dice que tenía preparada B, el primario nuevo, que es bueno, se lo cree, y propone B en un sitio donde otra ya ha hecho A.
+
+Queda que no se pasen la vida cambiando <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4.5.2, p. 7" />. El plazo se dobla en cada intento, hasta que dé tiempo a hacer algo. Una réplica que ve f + 1 peticiones de cambio se apunta sin esperar a que se le acabe el suyo, porque alguna viene de una buena. Una traidora sola no puede provocar un cambio pidiéndolo, y cuando le toque mandar a ella lo hará una vez. Como los turnos van por orden, pueden salir f primarios malos seguidos y el siguiente ya es bueno.
+
+<Instrumento id="ins-cuatro-replicas-pbft" />
+
+## Firmar menos
+
+<Desarrolla tema="optimizaciones-de-pbft" />
+
+Firmar es lento, y hasta aquí va firmado todo. Un <Define id="codigo-de-autenticacion-de-mensajes">código de autenticación de mensajes</Define>, MAC en inglés, hace algo parecido con una clave que solo tienen los dos que se hablan. Se mezcla la clave con el mensaje, se calcula un resumen y se manda pegado. Quien lo recibe repite la cuenta con su copia de la clave.
+
+Hemos medido las dos cosas con OpenSSL y un mensaje de 64 bytes:
+
+<Codigo ejemplo="fallos-bizantinos/autenticar" archivo="autenticar.c" region="tres" />
+
+<Predice id="cuantos-codigos" pregunta="¿Cuántos códigos de estos se pueden calcular en lo que se tarda en firmar una vez con RSA?" ejemplo="fallos-bizantinos/autenticar" paso="mide">
+  <Opcion>Unos diez</Opcion>
+  <Opcion>Unos cien</Opcion>
+  <Opcion salida="firmar cuesta como">Alrededor de mil</Opcion>
+  <Respuesta>
+  Una firma con RSA son operaciones con números de cientos de cifras. Un código es pasar los bytes por una función hash, y para 64 bytes se tarda menos de un microsegundo.
+  </Respuesta>
+</Predice>
+
+<Salida ejemplo="fallos-bizantinos/autenticar" paso="mide" />
+
+En 1999, un Pentium Pro de 200 megahercios tardaba 43 milisegundos en firmar, con una clave la mitad de larga que la nuestra, y 10,3 microsegundos en calcular un código <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§5.2, p. 8" />.
+
+A cambio se pierde algo. Una firma se le puede enseñar a otro, y un código no, porque quien lo recibe tiene la misma clave y podría haberlo escrito él. Es justo lo que hacía falta para grapar papeles. PBFT lleva códigos en los mensajes de todos los días, uno para cada réplica que los va a leer, y firmas en los cambios de vista. Hubo que retocar el algoritmo, porque lo que se ha recibido con un código no se puede usar de prueba <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§5.2, p. 8" />.
+
+Otros tres arreglos quitan mensajes <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§5.1, pp. 7-8" />. Si la respuesta es grande, una sola réplica la manda entera y las demás envían su resumen. Las peticiones que solo leen van a todas a la vez y se contestan sin ponerse de acuerdo. El cliente necesita entonces 2f + 1 respuestas iguales, y si no las junta, porque alguien estaba escribiendo, repite la petición por el camino largo.
+
+El tercero es hacer la orden en cuanto está preparada y todas las anteriores están confirmadas. Acabamos de ver una historia en la que eso salía mal. Lo que cambia es el cliente, que ya no se conforma con f + 1 respuestas y espera 2f + 1. Si tantas la tenían preparada, un cambio de vista no la puede perder. Si no llega a juntarlas y cambia el primario, puede haber réplicas que tengan que deshacerla. Se ahorra un viaje de cinco.
+
+## Cuatro servidores en lugar de uno
+
+<Desarrolla tema="un-nfs-bizantino" />
+
+Para saber lo que costaba, los autores hicieron con PBFT un servidor de archivos NFS y lo llamaron BFS. Los programas del cliente no notan nada, porque ven un directorio como otro cualquiera <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§6.2, p. 9" />. Hubo que pensar en la hora de modificación de los archivos, que cada réplica habría mirado en su reloj. La propone el primario, y las réplicas no aceptan que vaya hacia atrás <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§6.2, p. 10" />.
+
+Lo compararon con el banco de pruebas de Andrew, que crea directorios, copia un programa, lo recorre, lo lee y lo compila:
+
+<Comparativa titulo="El banco de pruebas de Andrew, de principio a fin">
+
+| Servidor | Copias | Tiempo |
+| --- | --- | --- |
+| NFS de Digital Unix <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="tabla 3, p. 12" /> | 1 | 62,52 s |
+| BFS <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="tabla 2, p. 12" /> | 4 | 64,48 s |
+| El mismo programa, sin réplicas <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="tabla 2, p. 12" /> | 1 | 51,07 s |
+
+</Comparativa>
+
+Con cuatro réplicas que se vigilan tarda un 3 % más que el servidor normal, y dan ganas de quedarse con eso. La tercera fila lo explica mejor. Frente al mismo programa sin réplicas tarda un 26 % más. Contra el NFS normal casi empata porque aquel escribe en el disco antes de contestar y BFS no lo hace, ya que cuenta con que, si una réplica se apaga, lo tienen las otras <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§7.3, pp. 12-13" />.
+
+Además el cliente pasa buena parte del tiempo haciendo sus cuentas, y ahí se diluye lo que tarda el servidor. Una operación que no hace nada tarda 3,35 milisegundos con réplicas y 0,82 sin ellas, cuatro veces más <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§7.2, p. 11" />.
+
+Las medidas son de un día sin averías. El programa no sabía cambiar de vista ni volver a mandar un mensaje perdido, porque esa parte estaba sin escribir, y los autores lo dicen <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§6.1, p. 9" />.
+
+## Lo que se paga por no fiarse
+
+<Desarrolla tema="cuando-compensa" />
+
+Un pago con PBFT y cuatro réplicas son estos mensajes, si nadie falla y no se pierde ninguno:
+
+<Salida ejemplo="fallos-bizantinos/pbft" paso="fases" />
+
+En preparar y en confirmar hablan todas con todas, y por eso los mensajes crecen con el cuadrado de las réplicas. Con más averías que aguantar, y al lado un algoritmo con líder en el que nadie miente:
+
+<Salida ejemplo="fallos-bizantinos/pbft" paso="cuantos" />
+
+Los algoritmos que aguantan mentiras son bastante más complicados y gastan más, y dentro de un centro de datos suele bastar con uno que aguante caídas. Las máquinas son de la misma empresa y se hablan por una red propia <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§6.1, p. 58" />. Un servicio puede fiarse de otro de la casa, y de sus clientes no, porque si hay una manera de llevarse algo sin pagar, alguien la encontrará <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§2.2, p. 16" />. Eso se resuelve comprobando lo que piden, sin que haga falta un acuerdo entre generales.
+
+Donde sí hace falta es entre quienes tienen que llevar la misma lista y no se fían unos de otros. Varias empresas que comparten un registro, por ejemplo, y no quieren que lo guarde una de ellas. Es lo que hace una cadena de bloques con permisos, en la que se sabe quién participa, y con ellas ha vuelto a hablarse de PBFT <F id="16_gui_2023_van_steen_tanenbaum_distributed_systems_4ed_slides" en="slides.08.pdf, diapositiva 39" />. Las que dejan entrar a cualquiera tienen además otro problema, porque para decir «menos de un tercio» hay que saber cuántos son.
+
+También donde hace falta una fiabilidad altísima. Lamport y los otros dos ponen el ejemplo de los circuitos repetidos dentro de un ordenador y el de una defensa contra misiles <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§6, p. 16" />, y dicen que en esos casos no se puede dar por hecho que una pieza rota se vaya a callar <F id="16_pap_1982_lamport_shostak_pease_byzantine_generals_problem" en="§7, p. 20" />.
+
+En el banco, con PBFT, el truco de S1 se habría quedado en una petición que no avanza y un cambio de vista. A cambio, cada orden pasaría de 10 mensajes a 29, y con cuatro máquinas se aguantaría a una que falle, en lugar de las dos que aguantaban las cinco. Y habría que conseguir que quien entró en S1 no pueda entrar igual en las demás, que es lo que más cuesta y lo que también habría servido con Raft.
+
+## Ejercicios
+
+<Ejercicio id="dos-certificados" titulo="Dos órdenes con el mismo número" tipo="lapiz">
+
+Hay cuatro réplicas y una puede ser mala. C1 tiene A preparada con el número 7 en la vista 0. Demuestra que C2, que es buena, no puede tener B preparada con el número 7 en la vista 0. Después di dónde falla la demostración si hay tres réplicas y basta con que coincidan dos.
+
+<Pista>
+
+Para que C1 la tenga preparada, tres réplicas distintas han firmado que la 7 es A. Haz lo mismo con B y mira cuántas caben.
+
+</Pista>
+
+<Solucion>
+
+Para A han firmado tres réplicas, la que propone y dos que respaldan. Para B, otras tres. Son seis firmas y solo hay cuatro réplicas, así que dos por lo menos han firmado las dos cosas. Una de esas dos es buena, porque mala hay como mucho una. Y una réplica buena firma una sola cosa para el número 7 de la vista 0, sea proponiendo o respaldando. No puede ser.
+
+Con tres réplicas y dos firmas son cuatro firmas entre tres. Ahora sobra una, y la que ha firmado dos veces puede ser la mala. Es la segunda fila de la tabla, donde acaban mal 24 de las 2000 historias.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="hasta-cuando" titulo="Hasta cuándo esperar" tipo="lapiz">
+
+Siete ordenadores de un avión se reparten un dato con mensajes firmados, y quieren aguantar a dos que fallen. Un mensaje tarda como mucho 5 milisegundos en escribirse y llegar, y los relojes se separan 2 como mucho. Si el que tiene el dato empieza a las 12:00:00,000, ¿a qué hora sabe cada uno que ya no va a llegar nada que valga? ¿Y qué cambia si los mensajes no van firmados?
+
+<Pista>
+
+Con dos que fallen hacen falta tres rondas, y en la última los mensajes llevan tres firmas.
+
+</Pista>
+
+<Solucion>
+
+Una orden con k firmas tiene que haber llegado k · (5 + 2) milisegundos después de empezar, en el reloj de quien la recibe. Con tres firmas son 21, así que a las 12:00:00,021 puede decidir. Si después llega algo, lo ha mandado alguien que falla, y no hace falta mirarlo.
+
+Sin firmas también se aguantan dos con siete, que es lo justo. Son tres rondas igualmente, y el tiempo no cambia. Cambia lo que se manda, porque cada uno cuenta lo que le han contado y salen 156 mensajes. Y con un ordenador menos dejaría de valer, cuando con firmas seguiría valiendo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="enganar-a-cuatro" titulo="Engañar a cuatro" tipo="instrumento">
+
+En el instrumento de los mensajes orales, pon cuatro generales y un traidor, y busca una manera de que los leales no hagan lo mismo. Cuando te canses, pon dos traidores sin cambiar el algoritmo, y búscala otra vez.
+
+<Pista>
+
+Haz que uno de los dos traidores sea el comandante. El otro sabe lo que le conviene decir a cada uno.
+
+</Pista>
+
+<Solucion>
+
+Con uno no la hay. Son 20 maneras de mentir, el programa las ha probado y ninguna sale.
+
+Con dos, el comandante dice «atacar» a Berta y «retirada» a Ciro. Ellos se lo cuentan, y cada uno tiene ya una cosa de cada. Decide el tercero, que es un traidor, y le dice «atacar» a Berta y «retirada» a Ciro. A ella le salen dos «atacar» y a él dos «retirada».
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-quinta-replica" titulo="La quinta réplica" tipo="codigo">
+
+Alguien compra una quinta réplica para el banco y deja la regla como estaba, con tres mensajes para preparar y tres para confirmar. Sigue habiendo una mala como mucho. Con `Replica` y `Reglas(copias=5, hacen_falta=3)`, escribe una historia en la que dos réplicas buenas hagan cosas distintas en la vista 0. ¿Cuántas hay que juntar para que no se pueda?
+
+<Pista>
+
+Que la mala sea la que propone. Las otras cuatro son dos parejas.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="fallos-bizantinos/pbft" archivo="cinco.py" region="engana" />
+
+<Salida ejemplo="fallos-bizantinos/pbft" paso="cinco" />
+
+A cada pareja le basta con la mala para llegar a tres. Dos grupos de tres entre cinco pueden compartir a una sola, y es ella.
+
+Dos grupos de q réplicas, si hay n, comparten por lo menos a 2q − n, y tienen que ser f + 1 para que haya una buena. Con n = 5 y f = 1 sale q = 3,5, así que cuatro. Con la quinta hay que esperar a una más en cada paso y se sigue aguantando a una. Por eso el artículo supone que hay 3f + 1 justas y dice que las de más solo lo hacen más lento <F id="16_pap_1999_castro_liskov_practical_byzantine_fault_tolerance_osdi" en="§4, p. 3" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-quien-no-te-fias" titulo="De quién no te fías" tipo="diseno">
+
+Para cada uno de estos, di si pondrías un algoritmo que aguante mentiras, uno que aguante caídas o ninguno de los dos, y cuántas máquinas:
+
+1. La configuración de los 400 servidores de una empresa, que cambia unas pocas veces al día.
+2. El registro de qué contenedores ha entregado cada una de siete navieras, que se pagan unas a otras según lo que ponga.
+3. Tres sensores de velocidad y los ordenadores que mueven los alerones de un avión.
+4. El saldo de los clientes en una tienda con un solo programa y dos servidores.
+
+<Pista>
+
+Pregúntate quién gana algo si una máquina miente, y si quien puede hacer que mienta una puede hacer que mientan las demás.
+
+</Pista>
+
+<Solucion>
+
+La configuración, con uno que aguante caídas y cinco máquinas. Son todas de la misma empresa, las lleva el mismo equipo, y quien consiga entrar en una lo tiene fácil para entrar en el resto. Contra eso protegen más los permisos y dejar apuntado quién cambia qué.
+
+El registro, con uno que aguante mentiras y una réplica en cada naviera. Son siete, así que se aguantan dos. Aquí sí hay fallos independientes, porque cada una tiene su gente y sus servidores, y a cada una le puede interesar que el registro diga otra cosa. Si tres se ponen de acuerdo para hacer trampa, no hay algoritmo que valga, y para eso están los contratos.
+
+En el avión se reparte lo que dice cada sensor como hacían los generales, y después cada ordenador se queda con el valor de en medio. Para un fallo cualquiera son cuatro contando el que habla, un sensor y tres ordenadores. No se vota sin haber repartido antes los datos.
+
+La tienda, ninguno de los dos de momento. Con dos servidores no hay mayoría para nada, y con el mismo programa en los dos un error en los saldos estaría en ambos. Le hace falta una copia de seguridad que alguien haya probado, y una tercera máquina si no puede parar.
+
+</Solucion>
+
+</Ejercicio>

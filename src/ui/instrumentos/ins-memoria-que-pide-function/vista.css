@@ -79,14 +79,24 @@
 
   /* — La tira: la lambda, byte a byte ————————————————————————————————————————— */
 
+  /* Cuelga del sitio en el que se queda, y viene desde el que tenía. */
   .cabe__tira {
-    grid-area: tira;
     position: relative;
     z-index: 2;
     border-radius: var(--radio);
     background: var(--papel-elevado);
     box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
-    translate: 0 calc(var(--sale-de) + (var(--llega-a) - var(--sale-de)) * var(--t));
+    translate: 0 calc((var(--sale-de) - var(--llega-a)) * (1 - var(--t)));
+  }
+
+  .cabe__lienzo > .cabe__tira {
+    grid-area: tira;
+  }
+
+  .cabe__hueco > .cabe__tira,
+  .cabe__bloque > .cabe__tira {
+    grid-area: 1 / 1;
+    place-self: stretch start;
   }
 
   [data-de='suelta'] {
@@ -106,11 +116,6 @@
   }
   [data-a='bloque'] {
     --llega-a: var(--hasta-el-monton);
-  }
-
-  /* Al montón se va por detrás de la caja. */
-  [data-a='bloque'] > .cabe__tira {
-    z-index: 0;
   }
 
   .cabe__dato,
@@ -134,11 +139,11 @@
   }
 
   .cabe__dato > b {
-    font: var(--peso-fuerte) 0.875rem / 1rem var(--letra-codigo);
+    font: var(--peso-fuerte) 0.875rem / 0.875rem var(--letra-codigo);
   }
 
   .cabe__dato > i {
-    font: 0.6875rem / 0.75rem var(--letra-codigo);
+    font: 0.6875rem / 0.6875rem var(--letra-codigo);
   }
 
   .cabe__dato[data-nuevo] {
@@ -318,18 +323,30 @@
     line-height: 1rem;
   }
 
+  /* Por debajo de la caja: lo que va al montón pasa por detrás de ella. */
   .cabe__bloque {
     grid-area: monton;
+    position: relative;
+    z-index: 0;
     display: grid;
     grid-template-rows: var(--alto-de-tira) var(--alto-del-rotulo);
+  }
+
+  .cabe__bloque > small {
     padding-inline-start: var(--e1);
-    box-sizing: border-box;
+  }
+
+  .cabe__bloque::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     border-radius: var(--radio);
     background: var(--papel-elevado);
     box-shadow: 0 0 0 var(--trazo) var(--linea-firme);
   }
 
-  .cabe[data-llega='guardada'] .cabe__bloque {
+  .cabe[data-llega='guardada'] .cabe__bloque::before {
     clip-path: inset(0 calc(100% * (1 - min(1, 2 * var(--t)))) 0 0);
   }
 
@@ -543,10 +560,20 @@
       font-size: 0.6875rem;
     }
 
-    /* Solo se escribe el tipo si entra en ocho bytes. Los demás se leen en su nota. */
-    .cabe__dato:not([data-breve]) > i,
+    /* Los tipos y los rótulos de la caja no entran en ocho bytes. Se leen en sus notas. */
+    .cabe__dato > i,
+    .cabe__caja small,
     .cabe__titulo span {
       display: none;
+    }
+
+    .cabe__lienzo {
+      --alto-de-tira: 1.75rem;
+    }
+
+    /* Un entero mide lo que un dedo, aunque haya que correr la regla. */
+    .cabe[data-enteros] {
+      --byte: max(100cqi / var(--en-total), 6px);
     }
   }
 }

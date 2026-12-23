@@ -39,8 +39,6 @@ const MARCAS = Array.from({ length: BYTES_COMO_MUCHO / PALABRA + 1 }, (_, lugar)
 
 /** El tipo tal como se escribe, sin `std::`. */
 const tipoCorto = (captura: Captura): string => DATOS[captura].tipo.replace('std::', '');
-/** Letras de un tipo que entran en ocho bytes con la letra al doble. */
-const CABEN = 6;
 
 /** Con un sitio por donde partirlo, si no entra entero. */
 function Tipo({ de }: { readonly de: Captura }) {
@@ -63,7 +61,7 @@ function Tira({ estado, anterior, pieza }: Props) {
   const { capturas } = estado;
   const { sitios, rellenos, bytes } = disponer(capturas);
   return (
-    <div
+    <span
       className="cabe__tira"
       data-mirada={yaMirada(estado) ? '' : undefined}
       style={enBytes(0, bytes)}
@@ -77,7 +75,6 @@ function Tira({ estado, anterior, pieza }: Props) {
               key={`${String(lugar)}-${captura}`}
               className="cabe__dato"
               data-copia={DATOS[captura].copia}
-              data-breve={tipoCorto(captura).length <= CABEN ? '' : undefined}
               data-nuevo={anterior !== null && anterior.capturas[lugar] !== captura ? '' : undefined}
               style={enBytes(sitio.desde, sitio.bytes)}
               {...pieza(`lambda/${String(lugar)}`)}
@@ -98,11 +95,12 @@ function Tira({ estado, anterior, pieza }: Props) {
           {...pieza(`lambda/relleno-${String(desde)}`)}
         />
       ))}
-    </div>
+    </span>
   );
 }
 
-function Caja({ estado, pieza }: Props) {
+function Caja(props: Props) {
+  const { estado, pieza } = props;
   const { nombre, hueco, mide } = DE_LA_CAJA[estado.caja];
   const prestada = estado.caja === 'prestada';
   const llena = estado.fase === 'guardada';
@@ -118,7 +116,7 @@ function Caja({ estado, pieza }: Props) {
     <>
       <div className="cabe__caja" style={enBytes(0, mide)} {...pieza('caja')}>
         <span className="cabe__hueco" style={enBytes(0, hueco)} {...pieza('caja/hueco')}>
-          {!dentro && direccion}
+          {dentro ? <Tira {...props} /> : direccion}
           {estado.fase === 'rechazada' && <em className="cabe__sello">no compila</em>}
           <small>{prestada ? 'dónde' : 'hueco'}</small>
         </span>
@@ -179,6 +177,7 @@ function Lienzo(props: Props) {
       </span>
       {donde === 'bloque' && (
         <span className="cabe__bloque" style={enBytes(0, bytes)} {...pieza('bloque')}>
+          <Tira {...props} />
           <small>{bytes} bytes</small>
         </span>
       )}
@@ -190,7 +189,7 @@ function Lienzo(props: Props) {
           {...relacion('caja/hueco', donde === 'bloque' ? 'bloque' : 'lambda')}
         />
       )}
-      <Tira {...props} />
+      {donde === 'suelta' && <Tira {...props} />}
       {yaMedida(estado) && donde === 'suelta' && <Plomadas estado={estado} />}
     </div>
   );

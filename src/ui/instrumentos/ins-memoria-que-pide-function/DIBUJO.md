@@ -13,7 +13,7 @@ Una lambda es un objeto con unos bytes, y la caja en la que se guarda tiene un h
 ## Qué se mueve
 
 - Al preguntar si cabe, los dos filos del hueco suben hasta la tira. Lo que queda fuera se subraya.
-- Al guardarla, la tira baja al hueco. Si no puede quedarse, pasa por detrás de la caja hasta el montón, y en el hueco aparece un punto con un hilo que baja hasta ella. En el sitio del que salió queda su silueta.
+- Al guardarla, la tira baja al hueco y pasa a colgar de él, así que tocar la caja y tocar lo que lleva dentro son cosas distintas. Si no puede quedarse, pasa por detrás de la caja hasta el montón, y en el hueco aparece un punto con un hilo que baja hasta ella. En el sitio del que salió queda su silueta.
 - Con `std::function_ref` la tira no se mueve, y el hilo sube.
 - Si la caja no la acepta, el compilador estampa su sello en el hueco.
 
@@ -23,4 +23,4 @@ En «A tu aire» hay un cajón con seis tipos: se toca uno y se añade a la tira
 
 ## Lo que cambia con el ancho
 
-A media página la regla llega hasta 32 bytes cuando hay algún `int`, porque con 40 sería más estrecho que un dedo. Las peticiones van entonces en su propio renglón. Con la letra al doble, los tipos largos se leen en su nota.
+A media página la regla llega hasta 32 bytes cuando hay algún `int`, porque con 40 sería más estrecho que un dedo. Las peticiones van entonces en su propio renglón. Con la letra al doble, los tipos y los rótulos de la caja se leen en sus notas, y la tira es más baja.

@@ -1,0 +1,43 @@
+{
+  "id": "nombres-en-python/lenguaje-o-cpython",
+  "titulo": "Lo que hace CPython sin que nadie lo prometa",
+  "archivos": [
+    "adios.py",
+    "iguales.py",
+    "aviso.py"
+  ],
+  "pasos": [
+    {
+      "id": "adios",
+      "titulo": "Cuándo se va un objeto",
+      "orden": "python3 adios.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "del q\n  se va la partícula\nfin"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Dos 257",
+      "orden": "python3 iguales.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a is b: True\na is c: False\na == c: True"
+        }
+      }
+    },
+    {
+      "id": "aviso",
+      "titulo": "Comparar con is",
+      "orden": "python3 aviso.py",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "SyntaxWarning"
+      }
+    }
+  ],
+  "determinista": true
+}

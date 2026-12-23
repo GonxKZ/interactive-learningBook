@@ -1,0 +1,40 @@
+{
+  "id": "arrays-vectores-y-listas/la-misma-suma",
+  "huella": "7a5cbade92b2b11bf25fd67eda4715c03e61c75498fa77ecc68da5b8d3de8cac",
+  "huellas": {
+    "manifiesto": "7a89726b0076bd3f5a81e3760a27972b24cd9016ca710adf626a5c943eb5ced7",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "f04e8cd8160413433b0836982f87219c57ffd8caf0f78646645ed401a0089037"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:08.719Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.51
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 suma.cpp -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector           suma 999043364      0.9 ciclos por número\nlista            suma 999043364      5.4 ciclos por número\nlista ordenada   suma 999043364    344.3 ciclos por número\n",
+      "errores": ""
+    }
+  ]
+}

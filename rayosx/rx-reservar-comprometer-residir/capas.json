@@ -1,0 +1,41 @@
+{"id":"rx-reservar-comprometer-residir","huella":"9cb55ef6a5b115ebd40207c0b20a48239d65e006c775e23711ecca57934fd111","huellas":{"manifiesto":"c201508ce5d754c22d6cf312a4a1a6c951efede23ccf6cf7d2392993ea545e4d","archivos":[{"nombre":"cuatro.c","huella":"8f25f4c3489d4cd229e3e5279e64b6c48caa433077eaa23a5c33c574426a1e73"}]},"generado":"2026-12-23T01:39:01.727Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang -std=gnu23 -O2 -fno-discard-value-names -S -emit-llvm -o - cuatro.c"},"lineas":[
+{"texto":"define dso_local void @cuatro_pasos() local_unnamed_addr {","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":24}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %call = tail call ptr @mmap(ptr noundef null, i64 noundef 1048576, i32 noundef 0, i32 noundef 34, i32 noundef -1, i64 noundef 0)","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"  %call1 = tail call i32 @mprotect(ptr noundef %call, i64 noundef 1048576, i32 noundef 3)","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":48}]},
+{"texto":"  store i8 1, ptr %call, align 1","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":13}]},
+{"texto":"  %call2 = tail call i32 @madvise(ptr noundef nonnull %call, i64 noundef 1048576, i32 noundef 4)","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":38}]},
+{"texto":"  ret void","origenes":[{"linea":11,"columna":1,"lineaFinal":11,"columnaFinal":2}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare ptr @mmap(ptr noundef, i64 noundef, i32 noundef, i32 noundef, i32 noundef, i64 noundef) local_unnamed_addr","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare i32 @mprotect(ptr noundef, i64 noundef, i32 noundef) local_unnamed_addr","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"declare i32 @madvise(ptr noundef, i64 noundef, i32 noundef) local_unnamed_addr","origenes":[]}
+]},
+{"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -S -o - cuatro.c"},"lineas":[
+{"texto":"cuatro_pasos:","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":24}]},
+{"texto":"\tendbr64","origenes":[{"linea":6,"columna":25,"lineaFinal":6,"columnaFinal":26}]},
+{"texto":"\tpushq\t%rbx","origenes":[{"linea":6,"columna":25,"lineaFinal":6,"columnaFinal":26}]},
+{"texto":"\txorl\t%r9d, %r9d","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\tmovl\t$-1, %r8d","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\tmovl\t$34, %ecx","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\txorl\t%edx, %edx","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\tmovl\t$1048576, %esi","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\txorl\t%edi, %edi","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\tcall\tmmap@PLT","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\tmovl\t$3, %edx","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":48}]},
+{"texto":"\tmovl\t$1048576, %esi","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":48}]},
+{"texto":"\tmovq\t%rax, %rbx","origenes":[{"linea":7,"columna":15,"lineaFinal":7,"columnaFinal":80}]},
+{"texto":"\tmovq\t%rax, %rdi","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":48}]},
+{"texto":"\tcall\tmprotect@PLT","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":48}]},
+{"texto":"\tmovb\t$1, (%rbx)","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":13}]},
+{"texto":"\tmovq\t%rbx, %rdi","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":38}]},
+{"texto":"\tmovl\t$4, %edx","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":38}]},
+{"texto":"\tmovl\t$1048576, %esi","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":38}]},
+{"texto":"\tpopq\t%rbx","origenes":[{"linea":11,"columna":1,"lineaFinal":11,"columnaFinal":2}]},
+{"texto":"\tjmp\tmadvise@PLT","origenes":[{"linea":10,"columna":5,"lineaFinal":10,"columnaFinal":38}]}
+]}
+]}

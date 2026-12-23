@@ -192,6 +192,17 @@ export type SucesoDeSucesos =
       readonly hechas: readonly Hecha[];
       /** Ya estaban en la cola compartida, y no ha hecho falta llamar al sistema para verlas. */
       readonly sinLlamar: boolean;
+      /** En el mismo paso se ha llenado de lo mismo, y la cola se ve como estaba. */
+      readonly colaIgual: boolean;
+    })
+  /** El programa pide una lectura de algo que ya había llegado, y el sistema no tiene que esperar para hacerla. */
+  | (DeConexion & {
+      readonly tipo: 'lee-en-el-acto';
+      /** Cero, si el cliente ha colgado. */
+      readonly bytes: number;
+      /** Bytes que se quedan en el sistema porque no cabían. */
+      readonly quedan: number;
+      readonly colaIgual: boolean;
     })
   | (DeHilo &
       DeConexion & {

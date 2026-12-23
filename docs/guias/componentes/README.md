@@ -160,6 +160,17 @@ Se dibuja como una tira de papel cuadriculado con una casilla por bit. Debajo va
 
 Una fórmula con símbolos que se explican, se leen en voz alta y se mueven. Los datos están en `contenido/ecuaciones/<id>.ts`. Para una fórmula que solo se lee basta con escribirla entre dólares.
 
+De cada símbolo sale una línea hasta su nombre. Al tocarlo se enciende en todas partes y se lee su `queEs`; al tirar de él, en la fórmula o en su tira, cambia su valor y se mueve el resultado. Cada tira lleva dibujada la curva del resultado en todo el recorrido de ese símbolo, y todas comparten la escala, así que se ve de cuál depende más.
+
+- El `tex` de cada símbolo y el del resultado tienen que salir en la fórmula. Da igual escribir `t_i` o `t_{i}`, y el exponente no cuenta: en `V^2`, el símbolo es `V`. Si no sale, la construcción se detiene.
+- `nombre` va escrito junto a la fórmula: dos o tres palabras. Lo demás, en `queEs`, que cabe en tres renglones.
+- La flecha mueve un `paso` del símbolo, y al tirar se cae en el número más redondo que haya debajo del dedo. Lo que pida el capítulo («mueve el exponente de uno en uno») se tiene que poder poner con ese paso.
+- `escala: 'logaritmica'` reparte la tira por órdenes de magnitud. Necesita un `minimo` mayor que cero. Las potencias de dos y las de diez atraen el dedo.
+- La altura de las curvas es lineal. Si el resultado recorre muchos órdenes de magnitud, pon también `escala: 'logaritmica'` en `resultado`: se dibuja una raya por cada orden y debajo se dice.
+- Una `unidad` que cambia con el número lleva las dos formas: `['página', 'páginas']`.
+- Si las unidades esconden un factor (milisegundos por megabytes por segundo), los números solos no dan el resultado. Con `unidadesDentro: true`, cada valor lleva la suya en la línea con números. Lo comprueba `pruebas/editorial/linea-con-numeros.prueba.ts`, que hace esa cuenta en todas las fórmulas.
+- Donde `calcular` devuelve `NaN` o infinito, la curva se corta. No hace falta evitarlo.
+
 ```mdx
 <Ecuacion id="ec-amdahl" />
 
@@ -170,7 +181,7 @@ Entre dólares solo va una fórmula, con cada dólar pegado a ella por dentro y 
 
 ### `<Cronologia hitos>`
 
-Una línea temporal pequeña con los hitos indicados y lo que pasó entre ellos.
+Una tira de tiempo plegada en la página, con los hitos indicados puestos a escala. Cada uno abre su ficha. Los hilos van de una causa a su efecto y salen solos del grafo de la historia, y las marcas distinguen cuándo se inventó algo, cuándo funcionó, cuándo se hizo norma y cuándo llegó a todo el mundo, si el hito tiene esas fechas. Al final va lo demás que pasó en esos años, por su nombre si es poco. Da igual el orden en que los escribas. Entre dos y ocho hitos cuentan una historia; con más, reparte.
 
 ```mdx
 <Cronologia hitos={['ms-1968-denning-working-set', 'ms-1974-ritchie-thompson-unix']} />

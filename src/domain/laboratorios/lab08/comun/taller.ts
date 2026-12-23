@@ -8,11 +8,17 @@
 import type { IdMotor, IdPieza } from '#dominio/compartido/identificadores.ts';
 import { haCambiado } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Invariante, Motor, Narracion, PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
-import { iniciarMarcha, quedaAlgo, reducirMarcha } from './marcha.ts';
+import { cacheEntera, iniciarMarcha, quedaAlgo, reducirMarcha } from './marcha.ts';
 import type { Accion, Estructura, Marcha, PasoMedido, Suceso } from './marcha.ts';
 import type { Cuentas } from './memoria.ts';
-import { PIEZAS_COMUNES, examinarComun, piezaDeLinea } from './piezas.ts';
-import type { Suelo } from './piezas.ts';
+import {
+  CONTADORES_DE_BUSCAR,
+  PIEZAS_COMUNES,
+  contarElCoste,
+  examinarComun,
+  piezaDeLinea,
+} from './piezas.ts';
+import type { IdContador, Suelo } from './piezas.ts';
 import { conMayuscula, conMinuscula, cuantas, enumerar, hex } from './texto.ts';
 
 /** Cómo se cuentan las operaciones y los pasos de una estructura. */
@@ -93,6 +99,7 @@ function deDonde({ lineas, fallos }: Cuentas): string {
 function narrarSuceso<Operacion, Paso, Resultado>(
   { nombrar, contar, resolver }: Relato<Operacion, Paso, Resultado>,
   suceso: Suceso<Operacion, Paso, Resultado>,
+  contadores: readonly IdContador[],
 ): Narracion {
   switch (suceso.tipo) {
     case 'empieza':
@@ -117,11 +124,7 @@ function narrarSuceso<Operacion, Paso, Resultado>(
     case 'termina': {
       const { operacion, resultado, cuentas } = suceso;
       return {
-        texto:
-          `${resolver(operacion, resultado)} Ha costado ` +
-          `${cuantas(cuentas.comparaciones, 'comparación', 'comparaciones')}, ` +
-          `${cuantas(cuentas.saltos, 'salto de puntero', 'saltos de puntero')} y ` +
-          `${cuantas(cuentas.lineas, 'línea', 'líneas')}${deDonde(cuentas)}.`,
+        texto: `${resolver(operacion, resultado)} Ha costado ${contarElCoste(cuentas, contadores)}${deDonde(cuentas)}.`,
         piezas: ['operacion'],
       };
     }
@@ -178,6 +181,7 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
   taller: Taller<Configuracion, Datos, Operacion, Paso, Resultado>,
 ): MotorDeTaller<Configuracion, Datos, Operacion, Paso, Resultado> {
   const { id, estructura, relato, anatomia, invariantes } = taller;
+  const { contadores = CONTADORES_DE_BUSCAR } = anatomia;
   type EstaMarcha = Marcha<Datos, Operacion, Paso, Resultado>;
   type EsteSuceso = Suceso<Operacion, Paso, Resultado>;
 
@@ -215,10 +219,16 @@ export function crearMotor<Configuracion, Datos, Operacion, Paso extends PasoMed
       momento: ({ traidas }) => traidas,
       describir: (momento) => cuantas(momento, 'línea traída', 'líneas traídas'),
     },
-    narrar: (suceso) => narrarSuceso(relato, suceso),
+    narrar: (suceso) => narrarSuceso(relato, suceso, contadores),
     piezas: (marcha) => ['operacion', ...anatomia.piezas(marcha), ...PIEZAS_COMUNES],
     examinar,
-    invariantes,
+    invariantes: [
+      ...invariantes,
+      {
+        nombre: 'cada conjunto de la caché sabe en qué orden se han usado sus líneas y no repite ninguna',
+        seCumple: ({ cache }) => cacheEntera(cache),
+      },
+    ],
   };
 }
 

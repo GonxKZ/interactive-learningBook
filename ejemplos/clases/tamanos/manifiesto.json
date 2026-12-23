@@ -1,0 +1,21 @@
+{
+  "id": "clases/tamanos",
+  "titulo": "Lo que mide una clase",
+  "archivos": [
+    "tamanos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Medir seis tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ConDosVacias"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

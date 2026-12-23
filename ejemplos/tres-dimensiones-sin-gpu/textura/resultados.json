@@ -1,0 +1,29 @@
+{
+  "id": "tres-dimensiones-sin-gpu/textura",
+  "huella": "1a4545a84fd42dc93b41b6cd20cacceb73aa2a1111eb18be8d39396c719ffc85",
+  "huellas": {
+    "manifiesto": "1cb272d789010ce6864f24c2cbc52506baa4662b30038e5db7dfa7abfe90804e",
+    "archivos": [
+      {
+        "nombre": "textura.cpp",
+        "huella": "899062dd84c3f4681cb0da20f031253aa28d21a32aacb1ff7900ca2223a4a31c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:18:50.468Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror textura.cpp -o textura && ./textura",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin dividir #######......#######......######.......######.......######......| 4.78\nen cada uno ###############################............#######....###...#..#| 0\ncada 16     ###############################............#######....###..##.#.| 0.22\n",
+      "errores": ""
+    }
+  ]
+}

@@ -654,9 +654,12 @@
       margin-block-start: var(--e1);
     }
 
-    /* Con la rueda encima queda menos página. */
+    /*
+     * Con la rueda encima queda menos página, y la reparten los cuatro sitios que puede haber: el paso, lo que cuenta
+     * cada historia y el recado de abajo.
+     */
     .banco__leyenda .apilado__moldes {
-      max-block-size: 4rem;
+      max-block-size: clamp(0rem, calc((var(--caja-alto, 44rem) - 10.5rem) / 4), 4rem);
       overflow: hidden;
     }
   }

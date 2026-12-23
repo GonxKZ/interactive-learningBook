@@ -49,6 +49,7 @@
 
   /* A la izquierda, de quién es cada varilla. A la derecha, los tres sitios por los que corren las cuentas. */
   .abaco {
+    position: relative;
     display: grid;
     grid-template-columns: 5.25rem minmax(0, 1fr);
     column-gap: var(--e1);
@@ -161,15 +162,21 @@
     font: var(--peso-fuerte) 0.8125rem / 1 var(--letra-codigo);
   }
 
-  /* La bandeja, debajo de la última varilla. */
+  /* La bandeja, debajo de la última varilla. Se toca por su nombre, que así no queda debajo de ninguna cuenta. */
   .abaco__bandeja {
-    grid-column: 1 / -1;
-    box-sizing: border-box;
+    justify-self: start;
+    min-inline-size: 4.5rem;
     block-size: var(--bandeja);
-    border-block-start: var(--trazo) dashed var(--linea-firme);
     color: var(--tinta-secundaria);
     font-size: var(--letra-menor);
     line-height: var(--bandeja);
+  }
+
+  .abaco__bandeja::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: var(--trazo) dashed var(--linea-firme);
   }
 
   /* — El tiempo ————————————————————————————————————————————————————————— */
@@ -330,7 +337,7 @@
     }
 
     .juguete__cambios {
-      flex-basis: 5rem;
+      flex-basis: 4rem;
     }
 
     .juguete__cambios > span {

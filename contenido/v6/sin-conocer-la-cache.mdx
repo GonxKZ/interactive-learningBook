@@ -1,0 +1,468 @@
+En <C id="bloques-y-teselas" /> elegías el lado de la tesela según lo que cabe en la caché. Hemos probado tres lados en seis memorias simuladas, transponiendo una matriz de 1024 × 1024 `double` y multiplicando dos de 256 × 256. Las cuatro primeras son cachés y las otras dos, una <T id="tlb">TLB</T> de 72 páginas y otra de 3072. Mira la segunda mitad, la del producto. Son líneas que faltan por cada multiplicación.
+
+<Salida ejemplo="sin-conocer-la-cache/recursion" paso="contar" />
+
+La tesela de 8 es la mejor de las tres con 4 KiB y con la TLB pequeña. La de 32 gana con 32 KiB, y la de 128, con 256. Con 4 KiB, la de 32 va casi como si no hubiera teselas. Cada una es buena en un sitio, y un procesador tiene todos esos sitios a la vez.
+
+La última fila es un programa sin ningún lado que elegir. Queda segunda con 4, con 32 y con 256 KiB, y no se hunde en ninguna columna. En su código no está el tamaño de ninguna caché. Este capítulo cuenta cómo se consigue eso con matrices, con árboles y ordenando, y cuánto cuesta.
+
+## Saber o no saber
+
+<Desarrolla tema="conocer-o-no-conocer-la-cache" />
+
+Un algoritmo con teselas conoce la caché. Lleva dentro un número que alguien ha calculado para una máquina. Si hay tres cachés y dos TLB hacen falta cinco números, y en el curso del MIT los llamaban vudú.
+
+En 1999, Matteo Frigo, Charles Leiserson, Harald Prokop y Sridhar Ramachandran preguntaron si se podía hacer igual de bien sin saber ninguno <F id="demaine-2002-cache-oblivious" en="p. 1" />. Se puede para muchos problemas. Son los <Define id="algoritmo-que-no-conoce-la-cache">algoritmos que no conocen la caché</Define>. Por aquellos años hubo <Hito id="ms-2002-cache-conscious-and-oblivious">dos maneras de tomarse en serio la memoria</Hito>, y la otra era colocar los datos a la medida de una línea, como en <C id="datos-y-cache" />.
+
+Quien escribe el programa no usa $M$, los datos que caben en la caché, ni $B$, los que caben en una línea, aunque quien lo analiza sí los necesita. Toma una <T id="modelo-de-cache-ideal">caché ideal</T> cualquiera, con su $M$ y su $B$, y cuenta cuántas líneas se traen. Si la cuenta sale bien sin haber dicho cuánto valen esas dos letras, sale bien para la L1, para la L2, para la TLB y para el disco, porque cada una es la misma caché con otros números. De un solo análisis salen todos los niveles.
+
+El truco es casi siempre el mismo. Se parte el problema por la mitad, y cada mitad por la mitad, hasta que no queda nada que partir. En algún momento, que el programa no nota, el trozo empieza a caber en la L1. Un poco antes cabía ya en la L2.
+
+## Cuántos viajes hacen falta
+
+<Desarrolla tema="cotas-de-memoria-externa" />
+
+Para saber si algo sale bien hay que saber cuánto es lo mínimo. Se cuenta como en <C id="arboles-para-la-cache" a="contar-viajes" />, con una memoria rápida en la que caben $M$ datos y otra lenta de la que se traen de $B$ en $B$. Es el modelo de Aggarwal y Vitter, de 1988 <F id="mit-6851-l07" en="p. 1" />. De ahí salen tres cuentas que hacen falta en todo el capítulo <F id="mit-6851-l07" en="p. 2" />:
+
+- Recorrer $N$ datos seguidos cuesta $N/B$ viajes, y uno más si no empiezan donde empieza un bloque.
+- Buscar uno entre $N$ ordenados cuesta $\log_{B+1} N$.
+- Ordenarlos cuesta $\frac{N}{B} \log_{M/B} \frac{N}{B}$.
+
+La segunda no se puede mejorar comparando, y se ve contando respuestas. Con $N$ claves en orden hay $N + 1$ sitios donde puede caer la que buscas. Un bloque trae $B$ claves, y compararlas todas solo te dice en cuál de los $B + 1$ huecos que dejan estás. Cada viaje divide las posibilidades entre $B + 1$ como mucho. Para que quede una hacen falta $\log_{B+1}(N+1)$ viajes. Un árbol B con nodos de un bloque los hace justos.
+
+<Predice
+  id="viajes-por-lo-menos"
+  pregunta="Hay mil millones de claves en un disco, y en cada bloque caben 512. ¿Cuántos bloques hay que leer, por lo menos, para encontrar una comparando?"
+>
+  <Opcion correcta>Cuatro</Opcion>
+  <Opcion>Nueve</Opcion>
+  <Opcion>Treinta</Opcion>
+  <Respuesta>
+
+513 × 513 × 513 son 135 millones, que no llegan a los mil. Con un viaje más se pasa de sobra. Treinta son las comparaciones de una búsqueda dicotómica, y casi todas caen en bloques que ya se han leído si las claves se guardan bien.
+
+  </Respuesta>
+</Predice>
+
+La tercera sale de mezclar. Con sitio para $M/B$ bloques se pueden mezclar casi $M/B$ listas de una vez, con un bloque de cada una dentro. Cada pasada recorre todo y cuesta $N/B$, y el logaritmo son las pasadas. Con mil millones de enteros y una caché de 1 MiB basta con dos.
+
+El árbol B lleva dentro el $B$ de una memoria concreta, y la mezcla, además, su $M$. Lo que viene llega a los mismos números, salvo un factor fijo, sin saber ninguno de los dos.
+
+## La misma cuenta para el árbol entero
+
+<Desarrolla tema="disposicion-de-van-emde-boas" />
+
+Tenemos un árbol binario completo y queremos guardar sus nodos en un array. Una búsqueda baja de la raíz a una hoja y toca un nodo de cada piso. Con un millón de nodos son veinte. Lo que se puede elegir es en qué casilla va cada uno.
+
+La <Define id="disposicion-de-van-emde-boas">disposición de van Emde Boas</Define> corta el árbol por la mitad de la altura. Arriba queda un trozo con la raíz, y de él cuelgan muchos trozos más. Se guarda el de arriba, entero y seguido, y detrás los de abajo, uno a uno. Dentro de cada trozo se hace lo mismo <F id="bender-demaine-2005-cobtree" en="p. 4" /> <F id="mit-6851-lec7" en="p. 4" />.
+
+<Lamina id="lam-disposicion-van-emde-boas" recorrido="cortar-y-guardar" />
+
+En código es así de corto. Los nodos se llaman como en un montículo, y la función va apuntando en qué orden se guardan:
+
+<Codigo ejemplo="sin-conocer-la-cache/orden" archivo="orden.hpp" region="colocar" />
+
+Ahora la demostración, que vale para cualquier $B$. Un árbol de $N$ nodos tiene $\log_2 N$ pisos. Parte los trozos por la mitad, una vez y otra, y párate en cuanto tengan $B$ nodos o menos. Un trozo así no pasa de $\log_2 B$ pisos. Tampoco puede tener menos de la mitad, porque el trozo del que salió, que medía el doble, todavía no cabía en $B$.
+
+El camino de la raíz a la hoja cruza trozos de por lo menos $\frac{1}{2} \log_2 B$ pisos, así que cruza como mucho $2 \log_2 N / \log_2 B$, y quizá uno más por el redondeo. Cada trozo está seguido en la memoria y tiene $B$ nodos como mucho, luego cae en un bloque o, si está a caballo, en dos. En total son como mucho $2 + 4 \log_B N$ bloques <F id="demaine-2002-cache-oblivious" en="p. 17, teorema 8" />.
+
+<Ecuacion id="ec-bloques-de-van-emde-boas" />
+
+El programa no se paró en ningún sitio. Nos hemos parado nosotros, al contar, y en otro sitio para cada $B$.
+
+La mejor cuenta posible era $\log_{B+1} N$, y esto es cuatro veces más. Es un tope, y los topes suelen quedar lejos. Para saber cuánto toca de verdad hay que ponerse a contar.
+
+## El mismo árbol, cuatro veces
+
+<Desarrolla tema="mismo-arbol-cuatro-ordenes" />
+
+Hemos guardado un árbol de veinte pisos en cuatro órdenes. Por pisos, como un montículo. En la disposición de van Emde Boas. Por claves, que es el orden de un array ordenado, con la raíz en medio. Y al azar, que es más o menos como queda un árbol que se ha ido haciendo con `new`. Cada nodo son doce bytes, la clave y los números de casilla de sus dos hijos.
+
+<Predice
+  id="bloques-de-4096"
+  pregunta="Buscamos en bloques de 4096 bytes. Por pisos, una búsqueda toca 12,7 bloques distintos. ¿Cuántos toca con la disposición de van Emde Boas?"
+>
+  <Opcion>Unos 10</Opcion>
+  <Opcion>Unos 7</Opcion>
+  <Opcion correcta>Menos de 4</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sin-conocer-la-cache/orden" paso="bloques" />
+
+Son bloques distintos por búsqueda, de media. El tamaño del bloque está en bytes.
+
+  </Respuesta>
+</Predice>
+
+El orden es el mismo en las cinco filas. Por pisos solo se aprovecha lo de arriba, porque un piso entero va detrás de otro y en cuanto no caben juntos en un bloque cada paso de la búsqueda cae en uno distinto. Con un bloque mil veces mayor se ahorran doce viajes y quedan casi nueve. Con el nuevo orden, en un bloque mil veces mayor caben trozos con muchos más pisos, y los veinte se reparten en dos.
+
+Lo mismo pasado por las cachés, con un árbol cuatro veces mayor, de 48 MiB:
+
+<Salida ejemplo="sin-conocer-la-cache/orden" paso="contar" />
+
+Son líneas que faltan en cada búsqueda. La disposición de van Emde Boas gana en las cuatro columnas, y nadie le ha dicho cuánto mide ninguna. Mira ahora la tercera fila. Por claves se falla en la L2 bastante más que al azar, y en la tabla anterior era al revés.
+
+<Predice
+  id="donde-caen-los-de-arriba"
+  pregunta="Los 1023 nodos de los diez pisos de arriba son los que más se usan. Guardados por claves, cada uno está en una línea distinta. ¿En cuántos de los 64 conjuntos de la L1 caen esas 1023 líneas?"
+>
+  <Opcion>En los 64, repartidas</Opcion>
+  <Opcion>En 16</Opcion>
+  <Opcion correcta>En uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sin-conocer-la-cache/orden" paso="conjuntos" />
+
+  </Respuesta>
+</Predice>
+
+En un array ordenado, los nodos de un piso están a la misma distancia unos de otros, y esa distancia es una potencia de dos por el tamaño del nodo. En los pisos de arriba es un múltiplo de 4096 bytes, y las líneas que están a 4096 bytes van al mismo conjunto. Mil líneas para ocho huecos. En la L2 son ocho conjuntos, 64 huecos. Al azar están repartidas y una buena parte se queda. Son los <T id="fallo-de-conflicto">fallos de conflicto</T> del capítulo anterior, que en la cuenta de bloques no se ven porque el modelo no tiene conjuntos.
+
+Le pasa también a una búsqueda dicotómica en un array cuyo tamaño es una potencia de dos.
+
+El bucle que busca es el mismo en los cuatro casos. No sabe en qué orden está el árbol, y solo va siguiendo números de casilla:
+
+<RayosX id="rx-busqueda-en-veb" />
+
+## Una caché alta
+
+<Desarrolla tema="hipotesis-de-cache-alta" />
+
+A veces el análisis necesita suponer algo de la caché. Lo más corriente es que sea *alta*, con más líneas que datos en cada línea. Se escribe $M = \Omega(B^2)$ <F id="demaine-2002-cache-oblivious" en="p. 7, §2.4" />.
+
+Se entiende con la transposición. Para aprovechar enteras las líneas que se escriben hay que trabajar con un trozo que tenga por lo menos $B$ filas, y cada fila está en otra línea. Son $B$ líneas de una matriz y $B$ de la otra. Si no caben $2B$ líneas a la vez no hay trozo que valga, y da igual que las teselas las elija una persona o la recursión, porque lo que falta es sitio.
+
+En una caché de datos sobra. En una línea de 64 bytes hay ocho `double`, y en la L1 caben 512 líneas. En la L2, 16 384.
+
+En una TLB cada línea es una página, con 512 `double`. Harían falta más de mil páginas a la vez, y la primera TLB recuerda 72. Vuelve a la primera mitad de la tabla del principio, la de transponer. El mínimo en esas dos columnas es 0,0039, dos páginas por cada 512 números. En la TLB grande, la recursión se queda en 0,0051. En la pequeña, en 0,0655, diecisiete veces el mínimo. No llega, y ninguna de las teselas llega tampoco.
+
+Que un algoritmo no conozca la caché no lo hace bueno en cualquier memoria. Lo hace bueno en todas las que cumplen lo que el análisis haya supuesto.
+
+## Partir en cuatro
+
+<Desarrolla tema="matrices-por-recursion" />
+
+Este es el programa de la última fila. Transpone un trozo partiéndolo por el lado más largo:
+
+<Codigo ejemplo="sin-conocer-la-cache/recursion" archivo="matrices.cpp" region="transponer" />
+
+Y el producto, igual, con tres lados en vez de dos. Se parte siempre el más largo:
+
+<Codigo ejemplo="sin-conocer-la-cache/recursion" archivo="matrices.cpp" region="multiplicar" />
+
+Si partes los tres lados salen ocho productos de la mitad de lado. Con un lado $s$, los datos de un producto pequeño son $3s^2$. En algún momento de la recursión caben, y como el trozo de antes tenía cuatro veces más datos y no cabía, este ocupa por lo menos una cuarta parte de la caché. Es una tesela de tamaño razonable, que no ha elegido nadie. A partir de ahí la cuenta es la del capítulo anterior y sale $n^3 / (B\sqrt{M})$, con otro factor delante.
+
+De ese factor sale la diferencia con la mejor tesela de cada columna. En la de 32 KiB, 0,0192 contra 0,0142. Una mitad cae donde cae, y a veces habría cabido un trozo el doble de grande.
+
+Hay un número en el código, el 16, que no tiene que ver con ninguna caché. Está porque sin él la recursión llegaría hasta multiplicar un número por otro, y habría por lo menos una llamada por cada multiplicación. El caso base tiene que ser grande para que las llamadas no se noten y pequeño para que quepa en la caché menor. Con 4 KiB se ve qué pasa cuando no cabe. Tres trozos de 16 × 16 son 6 KiB, y la tesela de 8 le gana. Sergey Slotin corta en 32 × 32 al transponer <F id="slotin-2022-alg-09_cache_oblivious" en="«Matrix Transposition»" />.
+
+Dentro del caso base cabe el <T id="micronucleo-de-gemm">micronúcleo</T> del capítulo anterior, que tampoco depende de la caché. Depende de los registros.
+
+## El calor por trapecios
+
+<Desarrolla tema="plantillas-en-trapecios" />
+
+Una barra de metal con un extremo caliente. La partimos en 262 144 puntos y queremos saber su temperatura dentro de 64 pasos de tiempo. En cada paso, un punto se acerca a la media de sus dos vecinos:
+
+<Codigo ejemplo="sin-conocer-la-cache/calor" archivo="calor.cpp" region="punto" />
+
+Es una *plantilla* (*stencil*), y así se calculan el tiempo que hará, el desenfoque de una foto o el aire alrededor de un ala. Lo normal es hacer un paso entero y después el siguiente. Las dos barras ocupan 4 MiB, y cuando se empieza el segundo paso el principio ya no está en la L2. Cada paso las trae enteras.
+
+Dibuja los puntos en un plano, con el sitio de izquierda a derecha y el tiempo de abajo arriba. Para calcular un punto hacen falta los tres que tiene debajo. Entonces no hace falta acabar una fila antes de empezar la de encima, y se puede subir por la izquierda mientras el borde vaya retrocediendo un punto en cada paso, porque así nunca se pide uno que no esté hecho.
+
+La recursión trabaja con trapecios de ese plano. Si es ancho, lo corta con una línea inclinada hacia la izquierda, y hace primero la parte izquierda, que no necesita nada de la derecha. Si es alto, hace primero la mitad de abajo <F id="mit-6172-2018-lec15" en="pp. 11 a 14" />.
+
+<Codigo ejemplo="sin-conocer-la-cache/calor" archivo="calor.cpp" region="trapecio" />
+
+<Predice
+  id="fallos-por-trapecios"
+  pregunta="Por pasos se traen 25 líneas por cada cien puntos calculados. ¿Cuántas se traen por trapecios?"
+>
+  <Opcion>Unas 12</Opcion>
+  <Opcion>Dos o tres</Opcion>
+  <Opcion correcta>Menos de una</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sin-conocer-la-cache/calor" paso="contar" />
+
+  </Respuesta>
+</Predice>
+
+0,0039 es 0,25 partido por 64. Cada línea se ha traído una vez, y con ella se han dado los 64 pasos. El resultado es el mismo hasta el último bit, porque se hacen las mismas operaciones con los mismos números y solo cambia cuándo.
+
+La fila de en medio enseña el precio. Lleva la recursión hasta el final y necesita casi cinco veces más instrucciones que por pasos, casi todas de llamar y de volver. La última fila se para en cuanto el trapecio tiene 128 puntos de ancho y termina con dos bucles. Trae lo mismo que la anterior y ejecuta lo mismo que la primera.
+
+## Un array con huecos
+
+<Desarrolla tema="archivo-ordenado-con-huecos" />
+
+El árbol de antes no se podía cambiar. Para meter una clave habría que guardarlo todo otra vez. Vamos primero con algo más sencillo, un array ordenado en el que se pueda meter.
+
+Si las claves van seguidas, meter una en medio corre todas las que van detrás. Con un millón, medio millón. Si se dejan huecos, casi siempre basta con mover unas pocas, y el problema pasa a ser dónde dejarlos, porque las claves pueden entrar todas por el mismo sitio.
+
+Un <Define id="archivo-ordenado-con-huecos">archivo ordenado con huecos</Define> parte el array en trozos pequeños, y los junta en ventanas de dos trozos, de cuatro, de ocho y así hasta el array entero. Para meter una clave se va a su trozo. Si tiene sitio, se reparten sus elementos y ya está. Si está lleno, se mira la ventana que lo contiene, y después la siguiente, hasta encontrar una que no esté demasiado llena. Esa se reparte de nuevo con los huecos iguales <F id="mit-6851-lec8" en="p. 1 y 2" />.
+
+Demasiado llena no es lo mismo en todas. Aquí la más pequeña se puede llenar, y el array entero, solo hasta la mitad. Entre medias se baja poco a poco:
+
+<Codigo ejemplo="sin-conocer-la-cache/huecos" archivo="huecos.cpp" region="caben" />
+
+<Instrumento id="ins-archivo-ordenado" escena="siempre-delante" />
+
+<Salida ejemplo="sin-conocer-la-cache/huecos" paso="ejecutar" />
+
+Son elementos movidos por cada uno que entra, contando el que entra. Con un millón y metiendo siempre por delante, que es lo peor que se le puede hacer, son 117. Sin huecos y al azar serían 250 000.
+
+La cota es $O(\log^2 N)$ de media, y para verla sirve que las ventanas grandes se llenen menos. Llama $H$ a los pisos de ventanas. De un piso al siguiente, lo que se admite baja en $1/(2H)$ de las casillas.
+
+Cuando se reparte una ventana, sus dos mitades quedan igual de llenas que ella, y eso es menos de lo que ellas admiten. Para que una de las mitades se vuelva a llenar tienen que entrar en ella $1/(2H)$ de sus casillas en claves nuevas. Si la ventana tiene $W$ casillas, son $W/(4H)$ claves. El reparto movió $W$ elementos como mucho. Toca a $4H$ por cada clave que ha entrado. Cada clave está en una ventana de cada piso y paga en todos, $4H^2$ en total. Y $H$ es menos que $\log_2 N$.
+
+Es una media. Una clave suelta puede obligar a repartirlo todo, y habrá muchas después que casi no muevan nada, como al crecer un <C id="arrays-vectores-y-listas">array dinámico</C>.
+
+## Un árbol B que tampoco sabe
+
+<Desarrolla tema="arbol-b-que-no-conoce-la-cache" />
+
+Con las dos piezas se construye un árbol en el que se puede buscar y meter sin saber cuánto mide un bloque. Lo hicieron Michael Bender, Erik Demaine y Martin Farach-Colton. La versión más fácil de contar es posterior <F id="demaine-2002-cache-oblivious" en="p. 22" />.
+
+Los elementos viven en un archivo ordenado con huecos. Encima se pone un árbol binario completo, con una hoja por cada casilla, y cada nodo guarda la mayor clave que tiene debajo. El árbol se guarda en la disposición de van Emde Boas, y no cambia nunca de forma. Lo único que cambia son los números que lleva dentro.
+
+Para buscar se baja por el árbol, en $\log_B N$ bloques. Para recorrer se va por el archivo, donde los elementos están seguidos con algún hueco. Para meter se busca, se reparte una ventana del archivo y se corrigen los nodos que hay encima de ella. La ventana mide $\log^2 N$ de media y está seguida, así que son $\log^2 N / B$ bloques más.
+
+Un árbol B de los de siempre no paga ese segundo sumando. En el artículo está cómo quitarlo guardando los elementos en grupos y poniendo en el archivo uno de cada grupo. A cambio se pierde el recorrido seguido, porque para ir de un grupo al siguiente hay que dar un salto <F id="mit-6851-lec7" en="pp. 7 y 8" />.
+
+Recorrer, buscar y meter salen como en un árbol B hecho a medida de cada nivel. Con un árbol B corriente hay que escoger uno, y el que está ajustado al disco va mal cuando los datos están en la memoria, porque recorre nodos de miles de bytes para usar unos pocos <F id="bender-demaine-2005-cobtree" en="p. 1" />.
+
+## Ordenar con un embudo
+
+<Desarrolla tema="funnelsort" />
+
+La mezcla que alcanza el mínimo junta $M/B$ listas a la vez, y para eso hay que saber cuánto es $M/B$. La mezcla corriente, de dos en dos, no necesita saberlo y da demasiadas pasadas. En medio está *funnelsort*.
+
+Parte los $N$ datos en $\sqrt[3]{N}$ listas, ordena cada una de la misma manera y las mezcla todas de una vez con un *embudo*. Un embudo es un árbol de mezclas de dos en dos, con las listas en las hojas. {/* sin enlazar: árbol de mezclas */} En cada rama hay un depósito. Cuando alguien quiere sacar un dato y el depósito está vacío, la mezcla de abajo lo llena entero antes de seguir <F id="mit-6851-lec9" en="p. 1" />.
+
+<Codigo ejemplo="sin-conocer-la-cache/ordenar" archivo="ordenar.cpp" region="embudo" />
+
+Llenarlo de una vez es lo que ahorra. Si cada dato subiera por su cuenta desde las listas hasta la salida, en cada uno se tocaría el árbol entero, y así una parte del embudo trabaja un buen rato mientras el resto puede salir de la caché. El embudo se corta por la mitad de la altura, como el árbol de antes, y los depósitos del corte son los grandes. Lo que llena uno de esos depósitos es un embudo más pequeño, que se ha guardado seguido. En algún corte ese embudo cabe en la caché, y saca un depósito entero sin traer casi nada más que las listas de las que come.
+
+<Codigo ejemplo="sin-conocer-la-cache/ordenar" archivo="ordenar.cpp" region="depositos" />
+
+Los tamaños están escogidos para que las cuentas salgan. Un embudo de $k$ listas saca $k^3$ datos de cada vez, y en sus depósitos caben $k^2$, mucho menos que lo que pasa por él. Con eso y una caché alta, los viajes son los $\frac{N}{B} \log_{M/B} \frac{N}{B}$ del mínimo, salvo un factor <F id="mit-6851-lec9" en="p. 1" />.
+
+Hemos ordenado un millón de enteros de tres maneras, con la mezcla de dos en dos, con el embudo y con el `std::sort` de GCC:
+
+<Salida ejemplo="sin-conocer-la-cache/ordenar" paso="contar" />
+
+El embudo falla menos de la mitad que la mezcla en las dos cachés. En la TLB, nueve veces más. La primera mezcla junta 128 listas, cada una en otra página, y la TLB recuerda 72. Es otra vez la caché que no es alta.
+
+Y `std::sort` gana en todo. Ordena por particiones, que son recorridos seguidos sobre el propio array, y tampoco conoce la caché. Va partiendo por la mitad hasta que el trozo cabe. Necesita $\log_2(N/M)$ pasadas donde el embudo necesita una o dos, y con 4 MiB y una L2 de uno son dos pasadas. El óptimo salvo un factor puede perder contra algo que no lo es mientras los datos no sean mucho mayores que la caché.
+
+## Partir los bits
+
+<Desarrolla tema="arbol-de-van-emde-boas" />
+
+La disposición se llama así porque recuerda a otra cosa, una estructura que Peter van Emde Boas publicó en 1975 y que también parte por la mitad <F id="bender-demaine-2005-cobtree" en="p. 4 y ref. 47" />. Lo que parte son los bits de los números. No tiene nada que ver con las cachés, aunque se confunden mucho por el nombre.
+
+El problema es guardar un conjunto de enteros y encontrar el que va detrás de uno dado. Sirve, por ejemplo, para saber a qué grupo de direcciones pertenece una IP <F id="mit-6046j-2015-lec04" en="p. 1" />. Con un árbol equilibrado cuesta $\log_2 n$ comparaciones, con $n$ números guardados.
+
+Un número de 16 bits se puede leer como dos de 8. El primero dice en qué grupo está y el segundo, cuál es dentro de su grupo. Un <Define id="arbol-de-van-emde-boas">árbol de van Emde Boas</Define> tiene un árbol más pequeño para cada grupo, de números de 8 bits, y otro, el resumen, con los grupos que no están vacíos. Esos árboles se parten a su vez en números de 4 bits.
+
+Para buscar el que va detrás de $x$ hay dos casos. O está en su mismo grupo, o es el menor del siguiente grupo que tenga algo. Si hubiera que probar en el grupo y, al no encontrarlo, ir al resumen, serían dos búsquedas de la mitad de bits, y cada una de ellas otras dos, con lo que al final se habría hecho una por cada bit y no se habría ahorrado nada. Hay que saber a cuál ir sin entrar en ninguna, y para eso cada árbol tiene apuntados el menor y el mayor <F id="mit-6046j-2015-lec04" en="p. 4" />.
+
+<Codigo ejemplo="sin-conocer-la-cache/enteros" archivo="emde.hpp" region="siguiente" />
+
+Si $x$ va por delante del mayor de su grupo, el siguiente está ahí. Si no, se pregunta al resumen y se coge el menor del grupo que diga, que está apuntado. En los dos casos se baja una vez.
+
+<Instrumento id="ins-arbol-van-emde-boas" escena="el-siguiente" />
+
+Los bits se parten por la mitad en cada bajada, de 32 a 16, a 8, a 4, a 2 y a 1. Se puede partir por la mitad tantas veces como diga el logaritmo de los bits. Si los números son menores que $u$, tienen $\log_2 u$ bits, y son $\log_2 \log_2 u$ bajadas.
+
+Para meter hay la misma trampa. Si el grupo estaba vacío hay que meter en los dos sitios, en el grupo y en el resumen. El menor de cada árbol se queda arriba sin bajar, y así meter algo en un árbol vacío es apuntarlo y acabar. De las dos veces, solo una baja <F id="mit-6046j-2015-lec04" en="p. 4 y 5" />.
+
+<Codigo ejemplo="sin-conocer-la-cache/enteros" archivo="emde.hpp" region="emde" />
+
+<Salida ejemplo="sin-conocer-la-cache/enteros" paso="pasos" />
+
+La última columna es lo que miraría una búsqueda dicotómica con las mismas claves. Con números de 64 bits, el árbol pasa por siete. Podría haber cien veces más claves y seguirían siendo siete.
+
+Es una constante solo en apariencia. Crece con los bits, muy despacio. Y cada paso es un acceso a un sitio distinto de la memoria, con su posible fallo. En este programa, además, los grupos están en un `std::map`, que hace sus propias comparaciones. Si son un array con un hueco por cada grupo que pueda haber, el árbol ocupa del orden de $u$ <F id="stanford-cs166-2014-xfast" en="p. 5" />. Con números de 32 bits son miles de millones de casillas, haya cien claves o cien mil.
+
+## Una tabla por piso
+
+<Desarrolla tema="tries-x-fast-e-y-fast" />
+
+Se puede hacer con mucha menos memoria. Escribe cada clave en binario y apunta todos sus principios, el de 1 bit, el de 2, el de 3 y así hasta la clave entera. Hay una <C id="tablas-hash">tabla hash</C> para los de cada longitud. Es un *trie x-fast* <F id="stanford-cs166-2014-xfast" en="p. 2 y 17" />.
+
+<Codigo ejemplo="sin-conocer-la-cache/enteros" archivo="prefijos.py" region="tablas" />
+
+Para buscar lo que va detrás de $x$ hace falta el principio más largo de $x$ que esté apuntado. Si está el de 12 bits están también los más cortos, y si no está, ninguno más largo. Es una búsqueda dicotómica entre las longitudes. Con 33 tablas se miran seis como mucho, otra vez el logaritmo de los bits.
+
+Con el principio en la mano se sabe el resto. Ahí es donde $x$ se separa de todas las claves. Si se iba hacia el 0, todas las que hay por el lado del 1 son mayores, y la que sigue es la menor de ellas. Si se iba hacia el 1, las que hay son menores, y la que sigue a la mayor es la buena.
+
+<Codigo ejemplo="sin-conocer-la-cache/enteros" archivo="prefijos.py" region="siguiente" />
+
+<Salida ejemplo="sin-conocer-la-cache/enteros" paso="prefijos" />
+
+Cada clave deja hasta 33 apuntes, y aquí salen veinte, porque los principios cortos los comparten muchas. Meter una clave cuesta tocar las 33 tablas.
+
+Un *trie y-fast* arregla las dos cosas. Reparte las claves en grupos de unas 32, cada uno en un árbol equilibrado pequeño, y en el trie solo entra una de cada grupo <F id="stanford-cs166-2014-xfast" en="p. 57" />. Encontrar el grupo son seis miradas, y dentro del grupo hacen falta cinco comparaciones. Los apuntes bajan a menos de uno por clave, y las 33 tablas solo se tocan cuando un grupo se llena y hay que partirlo, así que ese gasto se reparte entre todas las claves que han entrado en él desde la última vez.
+
+## Ocho comparaciones en una resta
+
+<Desarrolla tema="arboles-de-fusion" />
+
+Queda una idea más para buscar entre enteros. Un árbol B baja pocos pisos si sus nodos tienen muchas claves, y dentro de cada nodo hay que buscar. Un <Define id="arbol-de-fusion">árbol de fusión</Define> compara la que se busca con todas las del nodo a la vez <F id="mit-6851-lec12" en="p. 1" />.
+
+Pon ocho claves de siete bits en una palabra de 64, con un 1 delante de cada una. En otra palabra, repite ocho veces la que buscas, sin ese 1. Resta.
+
+<Codigo ejemplo="sin-conocer-la-cache/palabra" archivo="palabra.py" region="compara" />
+
+<Salida ejemplo="sin-conocer-la-cache/palabra" paso="ejecutar" />
+
+En cada trozo de ocho bits, el 1 de delante hace de colchón. Si la clave es mayor o igual que la buscada, la resta no lo toca. Si es menor, hay que pedirle prestado y desaparece. Contar los que faltan es saber cuántas claves son menores, y los trozos no se estorban porque nunca se pide más de lo que hay.
+
+Las claves de verdad no tienen siete bits. Pero para ordenar unas pocas no hacen falta todos los suyos. Bastan aquellos en los que cada una se separa de la siguiente, que con $k$ claves son $k - 1$ como mucho. Con esos bits se hace un *boceto* de cada clave <F id="mit-6851-lec12" en="p. 2" />:
+
+<Codigo ejemplo="sin-conocer-la-cache/palabra" archivo="bocetos.py" region="boceto" />
+
+<Salida ejemplo="sin-conocer-la-cache/palabra" paso="bocetos" />
+
+Entre las claves, los bocetos mantienen el orden. Con otra clave pueden equivocarse, como la de abajo, que se separa de las demás en un bit que no está en el boceto. Tiene arreglo. Se mira hasta dónde coincide de verdad con las dos entre las que ha caído, y desde ahí se busca otra vez con un boceto corregido <F id="mit-6851-lec12" en="p. 3" />.
+
+Con palabras de $w$ bits caben unas $w^{1/5}$ claves por nodo, y el árbol tiene del orden de $\log_w n$ pisos <F id="mit-6851-lec12" en="p. 1" />. Si $w$ es 64, $w^{1/5}$ no llega a tres. Sirve para saber que se puede bajar del $\log_2 n$ sin que importe el tamaño de los números, y no para escribirlo. Comparar varias claves con una instrucción sí se usa. Es lo que hace el árbol de <C id="arboles-para-la-cache" a="dieciséis-comparaciones-a-la-vez" /> con dieciséis enteros, y las instrucciones vectoriales hacen innecesarios el 1 de delante y el boceto.
+
+## Lo que cuesta no saber
+
+<Desarrolla tema="el-precio-de-no-saber" />
+
+Volvamos a los árboles. Para compararlos bien quitamos los punteros y dejamos un millón de claves de cuatro bytes. Los dos primeros son binarios. Los otros dos son árboles B, uno con nodos de una línea y otro con nodos de una página.
+
+<Salida ejemplo="sin-conocer-la-cache/orden" paso="apretados" />
+
+Es la tabla del principio otra vez. El de nodos de una línea es el que menos líneas toca, y el de nodos de una página, el que menos páginas. La disposición de van Emde Boas queda segunda en las dos columnas. Toca tres líneas más que el que conoce las líneas, y media página más que el que conoce las páginas.
+
+Si sabes qué nivel manda en tu programa, conocerlo gana. En un índice que cabe en la memoria, el árbol de nodos de una línea es mejor, y además puede comparar dieciséis claves de una vez. La <T id="disposicion-de-eytzinger">disposición de Eytzinger</T>, que es la primera fila, toca más líneas que ninguna, pero siempre se sabe dónde van a estar los bisnietos y se pueden pedir por adelantado, y eso esta tabla no lo cuenta. En la de van Emde Boas calcular dónde está un hijo es más trabajo, o hay que guardar los números como hicimos al principio.
+
+No saber sale a cuenta cuando no hay un nivel que mande. Una biblioteca que se va a ejecutar en procesadores que aún no existen, datos que unas veces están en el disco y otras en la L3, o una máquina virtual que comparte la caché con otras. También cuando afinar no compensa, porque una función recursiva con un caso base se escribe una vez y no hay que volver a tocarla.
+
+Y muchas de estas ideas se usan mezcladas. Se parte de forma recursiva para que las cachés grandes se arreglen solas, y al llegar abajo se pone un caso base hecho a medida para los registros y la L1.
+
+## Ejercicios
+
+<Ejercicio id="contar-los-trozos" titulo="Los trozos de veinte pisos" tipo="lapiz">
+
+El árbol del texto tiene veinte pisos y nodos de doce bytes. El programa corta la altura $h$ en $\lfloor h/2 \rfloor$ arriba y el resto abajo.
+
+1. Sigue cortando un camino de la raíz a una hoja hasta que cada trozo quepa en una línea de 64 bytes. ¿Cuántos trozos cruza?
+2. Haz lo mismo con una página de 4096 bytes y con un bloque de 65 536.
+3. Compara con la primera tabla de «El mismo árbol, cuatro veces».
+
+<Pista>
+
+En 64 bytes caben cinco nodos. Un trozo de dos pisos tiene tres, y uno de tres pisos tiene siete.
+
+</Pista>
+
+<Solucion>
+
+1. Los 20 pisos se parten en 10 y 10, y cada 10, en 5 y 5. Un 5 se corta en 2 y 3, y el 3, en 1 y 2. Quedan trozos de 2, 1 y 2 pisos. Son tres por cada 5 y hay cuatro cincos, así que son 12.
+2. En 4096 bytes caben 341 nodos. Un trozo de 5 pisos tiene 31 y cabe, y uno de 10 tiene 1023 y no. Son cuatro trozos. En 65 536 caben 5461, y los de 10 pisos caben. Son dos.
+3. El programa cuenta 12,0, 3,6 y 2,1. La demostración permitía dos bloques por trozo, y en la práctica sale uno, más o menos. Los que quedan a caballo se compensan con los que comparten bloque con el siguiente.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="paginas-enormes-y-altura" titulo="Páginas más grandes" tipo="lapiz">
+
+Con páginas de 4 KiB, la primera TLB no es alta y la transposición no llega al mínimo. Alguien propone usar páginas de 2 MiB, que también caben 72 en esa TLB.
+
+1. ¿Cuántos `double` hay en una de esas páginas? ¿Es más alta la TLB así?
+2. La matriz de 1024 × 1024 ocupa 8 MiB, y hay dos. ¿Cuántas páginas de 2 MiB son?
+3. ¿Arregla el problema, entonces? ¿Y con matrices de 16 384 × 16 384?
+
+<Pista>
+
+La hipótesis de caché alta solo hace falta si los datos no caben.
+
+</Pista>
+
+<Solucion>
+
+1. 262 144. Harían falta más de medio millón de páginas a la vez para que fuera alta, y siguen siendo 72. En proporción es mucho más ancha que antes.
+2. Ocho, y alguna más si no empiezan donde empieza una página.
+3. Lo arregla, y no porque la TLB sea alta. Las dos matrices enteras están traducidas y no hay que volver a buscar nada. Las grandes ocupan 2 GiB cada una, 2048 páginas en total, y ya no caben. Una fila son 128 KiB, de modo que una página tiene 16 filas, y un trozo de 512 × 512 toca 32 páginas de cada matriz. Eso sí cabe, y con trozos así cada página se trae 32 veces en vez de una. Sigue lejos del mínimo y es mucho mejor que con páginas de 4 KiB.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="repartirlo-todo" titulo="Que haya que mover a todos" tipo="instrumento">
+
+<Instrumento id="ins-archivo-ordenado" escena="libre" />
+
+Vacía el array y mete claves hasta que haya que repartir las 32 casillas.
+
+1. ¿Cuántas te han hecho falta? ¿Se puede con menos de doce?
+2. ¿Qué tienen en común los órdenes que lo consiguen antes?
+3. Después de ese reparto, ¿cuántas claves seguidas tienen que entrar para que vuelva a pasar?
+
+<Pista>
+
+Mira cuántas admite la ventana de 16 antes de darse por llena.
+
+</Pista>
+
+<Solucion>
+
+1. Con menos de doce no se puede. El array entero solo se reparte si una ventana de 16 tiene que quedarse con más de 11, y para eso tiene que haber 12 claves en ella.
+2. Todas entran en la misma mitad. Da igual que vayan hacia delante o hacia atrás. Si las repartes entre las dos mitades, cada una tarda más en llenarse.
+3. Quedan seis en cada mitad, y para que una vuelva a pasar de 11 tienen que entrar otras seis en ella. En la siguiente vuelta ya no cabrá repartirlo, porque habría 18 y el array entero admite 16. Tocaría pasar a uno del doble.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="sacar-de-un-emde" titulo="Sacar un número" tipo="codigo">
+
+A `emde.hpp` le falta sacar. Escribe `saca(arbol, x)`, que solo se llama con números que están, y compruébala contra un `std::set` con doscientas mil operaciones al azar sobre números de 16 bits.
+
+1. ¿Qué pasa si el que se saca es el menor, que no está en ningún grupo?
+2. ¿Cuándo hay que tocar el resumen?
+3. ¿Por qué no salen dos bajadas cuando se saca del grupo y también del resumen?
+
+<Pista>
+
+Si se va el menor, sube otro a ocupar su sitio. Está apuntado en el primer grupo que tiene algo, y hay que quitarlo de allí.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="sin-conocer-la-cache/enteros" archivo="sacar.cpp" region="saca" />
+
+<Salida ejemplo="sin-conocer-la-cache/enteros" paso="sacar" />
+
+1. El siguiente es el menor del primer grupo con algo. Sube, y lo que se saca del grupo es ese.
+2. Cuando el grupo se queda vacío.
+3. Si el grupo se ha quedado vacío es que solo tenía uno, y sacarlo de ahí ha sido borrar el menor y el mayor, sin bajar. La única bajada larga es la del resumen <F id="mit-6046j-2015-lec04" en="p. 5" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="saber-o-no" titulo="¿Merece la pena enterarse?" tipo="diseno">
+
+Di en cada caso si harías algo ajustado a la caché, algo que no la conozca o ninguna de las dos cosas.
+
+1. Una función que transpone imágenes de cualquier tamaño, dentro de una biblioteca que usan teléfonos y servidores.
+2. Una tabla de 40 000 redes que no cambia y se consulta diez millones de veces por segundo en un aparato del que conoces el procesador.
+3. Un índice ordenado de mil millones de claves en disco, en el que entran y salen claves todo el rato.
+4. Ordenar un millón de números en C++.
+5. Una simulación de calor en una barra de dos millones de puntos y miles de pasos, que se va a ejecutar en ordenadores alquilados.
+
+<Solucion>
+
+1. Sin conocerla. Es recursiva, corta y no se puede saber dónde va a acabar. Con un caso base de 16 o 32 basta.
+2. Ajustada. Hay un procesador y un tamaño, y 40 000 claves de cuatro bytes caben en su L2. Un árbol de nodos de una línea con comparaciones vectoriales, que son cuatro pisos.
+3. Un árbol B con páginas del disco. Manda el disco, y se sabe cuánto mide su página. El que no conoce la caché también serviría, y hay muy pocos hechos y probados.
+4. Ninguna. `std::sort` ya falla poco, y lo has visto en la tabla. Si son muchos más que los que caben en la caché, entonces se mira.
+5. Por trapecios, con caso base. En una máquina alquilada, la caché que te toca depende de quién más esté en ella.
+
+</Solucion>
+</Ejercicio>

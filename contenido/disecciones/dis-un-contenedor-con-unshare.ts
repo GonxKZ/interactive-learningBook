@@ -14,7 +14,7 @@ const diseccion: Diseccion = {
   id: 'dis-un-contenedor-con-unshare',
   titulo: 'Un espacio de procesos sin ser administrador',
   pregunta: '¿Para qué hace falta cada opción, y por qué en ese orden?',
-  gramatica: 'sh',
+  gramatica: 'bash',
   texto: `${TEXTO}\n`,
   seLee:
     'Crea un espacio de usuarios en el que yo sea root y otro de procesos, mete en ellos un hijo, dale su propia carpeta proc y ejecuta bash.',

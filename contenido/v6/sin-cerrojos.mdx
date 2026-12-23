@@ -1,0 +1,509 @@
+Cuatro procesos suman uno, cien mil veces cada uno, a un contador que comparten. Al primero lo matamos a mitad de una suma, cuando ya ha leído el contador y todavía no ha guardado el resultado. La suma está escrita de dos maneras:
+
+<Codigo ejemplo="sin-cerrojos/parado" archivo="parado.cpp" region="sumar" />
+
+`con_cerrojo` lleva un <T id="cerrojo-giratorio">cerrojo giratorio</T>. `con_cas` lee, calcula y guarda con <T id="comparar-e-intercambiar">comparar e intercambiar</T>, y si por medio ha pasado otro vuelve a probar. `raise(SIGKILL)` es la muerte. El sistema quita el proceso justo ahí y no le deja hacer nada más.
+
+<Predice id="cuantos-acaban" pregunta="Los otros tres tienen cinco segundos, que les sobran. ¿Cuántos acaban con cada versión?">
+  <Opcion>Los tres, con las dos</Opcion>
+  <Opcion>Ninguno, con las dos</Opcion>
+  <Opcion correcta>Ninguno con el cerrojo y los tres con el CAS</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sin-cerrojos/parado" paso="parado" />
+
+El muerto tenía el cerrojo, y nadie más lo va a soltar. En la otra versión no tenía nada. Lo que había leído se ha ido con él, y para los demás el contador sigue como estaba. Los 301 000 son las cien mil de cada uno de los tres y las mil que le dio tiempo a hacer al primero.
+
+  </Respuesta>
+</Predice>
+
+Un hilo no suele morir así, pero se para muy a menudo, porque el sistema lo saca de su núcleo o porque toca una página que hay que traer del disco. Si en ese momento tiene un cerrojo, los demás lo esperan. Con eso empieza un artículo que Maurice Herlihy publicó en 1991, y en su primera página pide otra cosa: que cada proceso acabe cualquier operación en un número finito de pasos, vayan a la velocidad que vayan los demás <F id="herlihy-1991-wait-free" en="p. 1" />.
+
+Vamos a construir estructuras que se comparten así. Son pocas líneas cada una y muy fáciles de escribir mal, de modo que también veremos cómo se busca el fallo.
+
+## Quién acaba cuando otro se para
+
+<Desarrolla tema="garantias-de-progreso" />
+
+Hay cuatro respuestas, y cada una promete más que la anterior.
+
+- Con cerrojo no se promete nada. Si se para quien lo tiene, no acaba nadie.
+- <Define id="sin-obstruccion">Sin obstrucción</Define>, un hilo acaba si los demás se están quietos el tiempo suficiente, estén donde estén <F id="herlihy-2003-obstruction-free" en="p. 1" />.
+- <Define id="sin-cerrojos">Sin cerrojos</Define>, siempre acaba alguno. No se sabe cuál, y otro puede estar repitiendo todo ese rato <F id="herlihy-2003-obstruction-free" en="p. 1" />.
+- <Define id="sin-esperas">Sin esperas</Define>, acaban todos. Es lo que pedía Herlihy.
+
+Los nombres en inglés son *obstruction-free*, *lock-free* y *wait-free*. El segundo engaña, porque suena a que basta con que en el código no salga ningún cerrojo. Un bucle que espera a que otro hilo cambie una variable no usa cerrojos y tampoco es *lock-free*. En un artículo de 1996 todavía se llamaba así a algoritmos en los que un proceso lento para a los rápidos <F id="michael-scott-1996-queues" en="p. 1" />.
+
+Todo esto se puede comprobar. Aquí hay cuatro maneras de sumar uno, partidas en pasos. Entre un paso y el siguiente puede pasar cualquier cosa.
+
+<Codigo ejemplo="sin-cerrojos/garantias" archivo="garantias.py" region="maneras" />
+
+La primera y la tercera son las del principio. `de_una_vez` es una sola instrucción, como el `fetch_add` de C++. En `dos_pasos`, cada hilo pone su nombre en `turno`, mira el contador, y al final suma si el nombre sigue siendo el suyo. Esas dos cosas, comprobar el nombre y sumar, van juntas en un paso.
+
+<Predice id="todos-se-mueven" pregunta="Tres hilos usan `dos_pasos` y ninguno se para. ¿Puede pasar que no acabe nunca nadie?">
+  <Opcion>No, el último que pone su nombre acaba</Opcion>
+  <Opcion correcta>Sí, se pueden quitar el turno unos a otros para siempre</Opcion>
+  <Opcion>Solo si uno se muere</Opcion>
+  <Respuesta>
+
+El primero pone su nombre. Antes de que acabe, el segundo pone el suyo, y luego el primero vuelve a empezar y se lo quita. Es un <T id="bloqueo-vivo">bloqueo vivo</T>, y no hace falta que se pare nadie.
+
+  </Respuesta>
+</Predice>
+
+El programa pasa por todas las situaciones a las que se puede llegar con tres hilos y busca vueltas, maneras de volver a la misma situación. Si un hilo puede dar una vuelta sin haber acabado, puede dar otra, y otra más.
+
+<Salida ejemplo="sin-cerrojos/garantias" paso="tabla" />
+
+«Uno solo» pregunta si un hilo acaba cuando los demás se quedan quietos donde estén. Con cerrojo no, porque pueden haberse quedado con él cogido. «Alguno» busca vueltas en las que no acaba nadie. «Todos» busca vueltas en las que un hilo da pasos y no acaba él, aunque los otros sí. En la del CAS hay una. Cada vez que va a guardar, otro se le ha adelantado.
+
+<Lamina id="lam-garantias-de-progreso" recorrido="uno-se-para" />
+
+## Un instante para cada operación
+
+<Desarrolla tema="linealizabilidad" />
+
+Un local tiene dos puertas y en cada una hay un contador, para que no se estorben. Quien entra suma uno en el suyo y quien sale resta uno. Para saber cuánta gente hay dentro se suman los dos:
+
+<Codigo ejemplo="sin-cerrojos/aforo" archivo="puertas.cpp" region="dentro" />
+
+Una persona entra por A y sale por B, muchas veces seguidas. Así que dentro hay una o no hay nadie. Mientras, otro hilo pregunta:
+
+<Salida ejemplo="sin-cerrojos/aforo" paso="puertas" />
+
+Los dos contadores son atómicos y no hay ninguna <T id="carrera-de-datos">carrera de datos</T>. Cada lectura es correcta. Lo que no existe es el momento en el que las dos valen a la vez. El número más bajo sale cuando el sistema para al que pregunta entre una lectura y la otra, porque mientras está parado la persona entra y sale muchos miles de veces. Con una sola visita hay seis maneras de mezclar los pasos, y una da un número de personas que no hubo nunca:
+
+<Salida ejemplo="sin-cerrojos/aforo" paso="ordenes" />
+
+Ha leído A antes de que entrara nadie y B después de que saliera. Entre las dos lecturas la persona ha entrado y ha salido.
+
+Herlihy y Jeannette Wing dijeron en 1990 qué hay que pedirle a una estructura así. Cada operación tiene que parecer que ocurre de golpe, en algún instante entre que se llama y que contesta, y hechas en el orden de esos instantes tienen que dar lo mismo que han dado <F id="herlihy-wing-1990-linearizability" en="pp. 1 y 7" />. A eso le llamaron <Define id="linealizabilidad">linealizabilidad</Define>. A `dentro` no se le puede encontrar ese instante, y a las dos sumas sí.
+
+Prueba con una cola. Cada raya es una operación, que empieza en la primera barra y acaba en la segunda. Las dos primeras historias son estas:
+
+```txt
+la primera
+  hilo 1  |--mete a-|                     |-saca a|
+  hilo 2      |---mete b--|   |-saca b|
+
+la segunda
+  hilo 1  |--mete a-|                   |--saca a-|
+  hilo 2                |-mete b|   |-saca b|
+```
+
+<Predice id="la-segunda-historia" pregunta="En la segunda, `a` entra antes que `b`, y la primera que acaba de salir es `b`. ¿Está mal la cola?">
+  <Opcion>Sí, sale antes lo que entró después</Opcion>
+  <Opcion correcta>No, los dos `saca` están a la vez un rato y pudo ocurrir antes el de `a`</Opcion>
+  <Opcion>No se puede saber sin ver el programa</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sin-cerrojos/historias" paso="tres" />
+
+En la primera se pisan los dos `mete`, y en la segunda, los dos `saca`. Cuando dos operaciones se pisan, cualquiera pudo ser la primera. En la tercera no se pisa nada, así que `a` entró antes que `b` y tenía que haber salido antes.
+
+  </Respuesta>
+</Predice>
+
+Para decidirlo basta con buscar el orden. La primera operación de la lista no puede empezar después de que haya acabado alguna otra, y tiene que dar lo que dio. Se quita y se sigue con las demás. Si por ese camino no se llega al final, se prueba con otra.
+
+<Codigo ejemplo="sin-cerrojos/historias" archivo="lineal.py" region="orden" />
+
+`hacer` es la cola que usa un solo hilo. Le das un estado y una operación y dice qué devolvería y cómo quedaría. Con la pila en su lugar, el mismo programa comprueba una pila.
+
+<Instrumento id="ins-linealizabilidad" />
+
+La tercera historia sí cumpliría la <T id="consistencia-secuencial">consistencia secuencial</T>, que respeta el orden de cada hilo y no mira el reloj. Se pone todo lo del segundo hilo delante de lo del primero y cuadra. La linealizabilidad mira también el reloj, y a cambio tiene una propiedad muy cómoda. Si cada estructura de un programa la cumple, la cumplen todas juntas <F id="herlihy-wing-1990-linearizability" en="pp. 2 y 8" />. Se puede comprobar una pila sin saber con qué otras cosas la van a usar.
+
+## Con leer y escribir no basta
+
+<Desarrolla tema="jerarquia-de-consenso" />
+
+¿Hace falta el CAS? En <C id="exclusion-mutua" a="peterson-cede-el-turno-antes-de-mirar" /> dos hilos se repartían la entrada leyendo y escribiendo, sin nada más. Pero con esperas. Para ver si se puede sin ellas, Herlihy usó un problema sencillo. Cada hilo trae una propuesta, y tienen que quedarse todos con la misma, que sea una de las que han traído. Cada uno contesta en un número finito de pasos suyos <F id="herlihy-1991-wait-free" en="p. 7" />.
+
+Estas son cuatro maneras de intentarlo. Primero cada uno escribe su propuesta donde la vean los demás, y luego hace esto:
+
+<Codigo ejemplo="sin-cerrojos/consenso" archivo="consenso.py" region="protocolos" />
+
+`mira` lee las propuestas que haya y se queda con la de número más pequeño. Las otras tres usan una operación que cambia una variable y dice lo que había, y de ahí deducen quién ha sido el primero.
+
+<Salida ejemplo="sin-cerrojos/consenso" paso="tabla" />
+
+Leyendo y escribiendo falla ya con dos. El 1 propone, mira, no ve a nadie más y se queda con la suya. Luego llega el 0 y se queda con la 0. Con `exchange` y con `fetch_add`, dos hilos se entienden siempre y tres no. El último sabe que no ha sido el primero, pero no cuál de los otros dos lo fue. Con el CAS les va bien a los tres, porque el que llega tarde no cambia nada y, como la operación le dice lo que hay, se entera de quién ganó <F id="herlihy-1991-wait-free" en="p. 12, teorema 5" />.
+
+Que fallen estas no quiere decir que no haya otra mejor. Herlihy demostró que no la hay, y el argumento cabe en unas líneas <F id="herlihy-1991-wait-free" en="pp. 8 y 9, teorema 2" />. Imagina que dos hilos, P y Q, tienen un método que solo lee y escribe. Al principio pueden acabar con la propuesta de uno o con la del otro. Como tienen que contestar, llegará una situación en la que el paso siguiente lo decide. Si lo da P, sale una, y si lo da Q, sale la otra. Hay tres casos.
+
+1. Uno de los dos pasos es leer. Digamos que el de P. Para Q nada ha cambiado, así que si ahora sigue él solo hará lo mismo que si P no hubiera leído, y saldrá la suya.
+2. Los dos escriben, y en variables distintas. Da igual quién vaya antes, porque la memoria queda igual. No puede ser que el orden decida.
+3. Los dos escriben en la misma variable. Si P escribe encima de lo de Q, no queda rastro de que Q haya pasado, y siguiendo él solo saldrá la de P. Pero Q ya había decidido la otra.
+
+En los tres hay una situación de la que tendrían que salir dos respuestas. No puede existir ese método.
+
+Al mayor número de hilos que un objeto puede poner de acuerdo se le llama <Define id="numero-de-consenso">número de consenso</Define>. Las variables que se leen y se escriben tienen un 1. `test_and_set`, `exchange`, `fetch_add`, una pila y una cola tienen un 2. Comparar e intercambiar no tiene límite <F id="herlihy-1991-wait-free" en="p. 3, figura 1" />. Con un objeto de número menor no se puede construir sin esperas uno de número mayor, y con CAS se puede construir cualquiera <F id="herlihy-1991-wait-free" en="pp. 2 y 8, teorema 1" />. Quien diseña un procesador tiene ahí un buen motivo para ponerlo.
+
+Está en <Hito id="ms-1991-herlihy-linearizability-waitfree">la cronología</Hito> junto a las estructuras que vienen ahora.
+
+## Leer, calcular e intentarlo
+
+<Desarrolla tema="el-bucle-de-cas" />
+
+Casi todo lo que queda de capítulo tiene la misma forma. Se lee lo que hay, se calcula lo que debería haber y se intenta poner con un CAS. Si entre medias ha cambiado, se empieza otra vez con lo nuevo.
+
+<Laboratorio id="lab09" escena="sin-cerrojos/el-que-llega-tarde-repite" />
+
+Lo que se cambia tiene que caber en una variable atómica, así que no se cambia la estructura, se cambia un puntero. Se prepara aparte un trozo nuevo que nadie más ve, y el CAS lo engancha. Los demás hilos ven la estructura de antes o la de después, y nunca una a medias.
+
+Esto es lo que hace el procesador para meter un nodo en una pila compartida, de la que se saca siempre lo último que se metió:
+
+<RayosX id="rx-bucle-de-cas" />
+
+El bucle son tres instrucciones. Si el `cmpxchg` falla, deja en `rax` lo que había, y con eso ya se puede volver a intentar sin otra lectura.
+
+En C++ se escribe con `compare_exchange_weak`, que puede contestar que no sin motivo, como viste en <C id="exclusion-mutua" a="leer-y-escribir-sin-que-nadie-se-cuele" />. En un bucle no importa, porque de todos modos se iba a repetir, y en los procesadores que lo hacen en dos instrucciones sale más barata. La norma recomienda `compare_exchange_strong` cuando con ella no haría falta el bucle <F id="07-spec-2023-wg21-cpp23-n4950" en="[atomics.types.operations], párr. 27, nota 5" />. Dentro de un bucle también puede convenir, si calcular lo nuevo cuesta tanto que no compensa repetirlo por un fallo que no era de verdad.
+
+## Una pila
+
+<Desarrolla tema="pila-de-treiber" />
+
+La pila es una <T id="lista-enlazada">lista enlazada</T> en la que solo se toca el principio, la cima. La publicó R. Kent Treiber en 1986 <F id="michael-scott-1996-queues" en="p. 3 y referencia 21, p. 9" />.
+
+<Codigo ejemplo="sin-cerrojos/pila" archivo="pilas.h" region="treiber" />
+
+Al meter, el nodo nuevo apunta al de arriba y el CAS lo pone en su sitio. Fíjate en que lo esperado es `nuevo->sig`. Si falla, la cima que había queda escrita ahí, que es justo donde hacía falta. Es un ejemplo que trae la propia norma <F id="07-spec-2023-wg21-cpp23-n4950" en="[atomics.types.operations], párr. 25, ejemplo 2" />. Toca cada parte de `saca`:
+
+<Diseccion id="dis-sacar-de-la-pila" />
+
+El instante de cada operación es el del CAS que acierta. Antes de él, la pila es la de antes para todo el mundo, y después, la nueva. Los intentos fallidos no cambian nada y no cuentan. Si la pila está vacía, `saca` no llega a ningún CAS y su instante es la lectura en la que vio que no había nada.
+
+Para probarla, cada hilo mete medio millón de nodos numerados y después de cada uno saca el que haya. Al final se mira si cada número ha salido una vez, y se cuenta cuántas veces hubo que repetir un CAS.
+
+<Salida ejemplo="sin-cerrojos/pila" paso="cuadra" />
+
+No falta ninguno. Con un hilo no se repite nunca, como era de esperar. Con ocho, de media, se repite una vez de cada doce. Fíjate en la última columna. A una operación le han pasado por delante 49 veces seguidas.
+
+## El mismo puntero, otra pila
+
+<Desarrolla tema="el-problema-aba" />
+
+En esa prueba cada nodo entraba una vez. Un programa de verdad vuelve a usar los que saca. Ahora hay 64 nodos, y cuatro hilos que sacan uno y lo devuelven, dos millones de veces cada uno. Los nodos están en un array y se llaman por su número. Al acabar tiene que haber 64 en la pila, y mientras tanto ninguno puede estar en manos de dos hilos.
+
+<Codigo ejemplo="sin-cerrojos/aba" archivo="contadas.h" region="sin-contador" />
+
+<Predice id="sesenta-y-cuatro-nodos" pregunta="Es la misma pila, con números en vez de punteros. ¿Cuántos nodos quedan al final?">
+  <Opcion>64</Opcion>
+  <Opcion>Alguno menos, porque alguno se pierde de vez en cuando</Opcion>
+  <Opcion correcta>Casi ninguno</Opcion>
+  <Respuesta>
+
+La primera línea es la de esta pila. La otra la verás enseguida.
+
+<Salida ejemplo="sin-cerrojos/aba" paso="aba" />
+
+Queda uno, que se apunta a sí mismo. Y cientos de miles de veces dos hilos han tenido el mismo nodo y los dos han creído que era suyo.
+
+  </Respuesta>
+</Predice>
+
+Es el <T id="problema-aba">problema ABA</T> de <C id="errores-de-memoria" />, esta vez con hilos. Un hilo lee que arriba está A y que debajo está B, y se para. Los demás sacan A, sacan B y devuelven A. Cuando el primero sigue, su CAS mira la cima, encuentra A y pone B en su lugar. Pero B ya no está en la pila. El CAS compara un puntero, y el puntero es el de antes. Lo que ha cambiado es lo que hay detrás.
+
+<Laboratorio id="lab09" escena="sin-cerrojos/todo-parece-igual" />
+
+La cura más usada es guardar al lado del puntero un número que sube en cada cambio, y comparar los dos a la vez. Es un <Define id="puntero-con-contador">puntero con contador</Define> <F id="michael-scott-1996-queues" en="p. 2" />. A nos sigue saliendo la misma, pero con otro número:
+
+<Codigo ejemplo="sin-cerrojos/aba" archivo="contadas.h" region="con-contador" />
+
+Con esta han quedado los 64 y ningún nodo ha estado en dos sitios. Las dos mitades tienen que caber en lo que la máquina cambia de una vez. Aquí es fácil, porque un número de nodo cabe en 32 bits. Con punteros de verdad hay que buscar bits que sobren.
+
+El contador tampoco es infinito. Treinta y dos bits dan la vuelta en 4300 millones de cambios. A diez millones por segundo son siete minutos, y un hilo que estuviera parado justo ese rato volvería a encontrarse el mismo número. Es muy difícil que ocurra. En el curso del MIT avisan de que el número puede tener que ser muy grande <F id="mit-6172-2018-lec17" en="diap. 56" />.
+
+## Una cola en la que se ayudan
+
+<Desarrolla tema="cola-de-michael-y-scott" />
+
+En una cola se mete por un lado y se saca por el otro, así que hay dos punteros. Meter son dos cambios, enganchar el nodo detrás del último y mover el puntero al nuevo final. Un CAS solo hace uno. ¿Y si el hilo se para entre los dos?
+
+Maged Michael y Michael Scott lo resolvieron en 1996. El final puede quedarse un nodo atrás, y quien se lo encuentre así lo mueve <F id="michael-scott-1996-queues" en="pp. 3 y 4, figura 1" />.
+
+<Codigo ejemplo="sin-cerrojos/cola" archivo="cola.h" region="enlaza" />
+
+`cambia` es un CAS que sube además el contador, como en la pila. El hilo lee el final y lo que hay detrás. Si no hay nada, engancha ahí el suyo. Si hay algo, otro se ha quedado a medias, y antes de seguir termina él el trabajo. La línea del `continue` comprueba que las dos lecturas son del mismo momento.
+
+<Laboratorio id="lab09" escena="sin-cerrojos/cola-michael-scott" />
+
+Se puede ver sin suerte. `mete_a_medias` hace la mitad del trabajo y lo deja:
+
+<Codigo ejemplo="sin-cerrojos/cola" archivo="a-medias.cpp" />
+
+<Salida ejemplo="sin-cerrojos/cola" paso="a-medias" />
+
+El `mete` del 2 ha movido el final que el otro dejó atrás y luego ha puesto su nodo. No se ha perdido nada, aunque el primero no vuelva nunca. Su nodo entró en la cola al engancharlo, y ese es el instante de la operación. Mover el final viene después y no cambia lo que hay dentro <F id="michael-scott-1996-queues" en="§3.2, p. 5" />.
+
+Para sacar, la cola empieza por un nodo de relleno, y el primero de verdad es el siguiente.
+
+<Codigo ejemplo="sin-cerrojos/cola" archivo="cola.h" region="saca" />
+
+El valor se lee antes del CAS. Después ya no se puede, porque el nodo pasa a ser el de relleno y otro hilo podría sacarlo, devolverlo y volver a usarlo con otro valor dentro. La prueba tiene cuatro hilos que meten y cuatro que sacan. Comprueba que cada número sale una vez y que lo que mete un hilo sale en su orden.
+
+<Salida ejemplo="sin-cerrojos/cola" paso="cuadra" />
+
+## Quitar uno de en medio
+
+<Desarrolla tema="lista-de-harris" />
+
+Hasta aquí solo se tocaban las puntas. En una lista ordenada hay que meter y quitar en medio, y ahí aparece un fallo nuevo. Tenemos 10 y 30. Un hilo quiere quitar el 10, así que lee que detrás está el 30 y hace que el principio de la lista apunte a él. A la vez, otro mete el 20 detrás del 10.
+
+Los dos CAS aciertan, porque cambian enlaces distintos. El principio apunta al 30 y el 10 apunta al 20. Desde el principio ya no se llega al 10, y tampoco al 20, que acababa de entrar <F id="harris-2001-lockfree-list" en="p. 2" />.
+
+Timothy Harris lo partió en dos pasos. Primero se marca el nodo que se va a quitar, en su propio enlace. Desde entonces está borrado, aunque siga ahí, y nadie puede enganchar nada detrás, porque el CAS de quien lo intente esperaba el enlace sin marcar. Después se desengancha. La marca va en el último bit de la dirección, que siempre es cero:
+
+<Codigo ejemplo="sin-cerrojos/lista" archivo="lista.h" region="enlace" />
+
+<Codigo ejemplo="sin-cerrojos/lista" archivo="lista.h" region="quita" />
+
+La plantilla deja probar las dos maneras. Con `marca` a falso se salta el primer CAS y quita el nodo de una vez. Cuatro hilos meten y quitan ocho claves al azar, y por cada clave se apunta cuántas veces ha entrado y cuántas ha salido. La diferencia tiene que ser 1 si la clave está en la lista y 0 si no está.
+
+<Predice id="la-clave-cero" pregunta="Quitando en un paso se pierden claves. ¿Cuál no se pierde nunca?">
+  <Opcion>La última, porque detrás no tiene a nadie</Opcion>
+  <Opcion correcta>La primera, porque se engancha del principio de la lista</Opcion>
+  <Opcion>Se pierden todas por igual</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="sin-cerrojos/lista" paso="lista" />
+
+Una clave se pierde cuando a la vez quitan la que tiene delante. Delante de la 0 está el principio, que no se quita. En las demás han entrado entre 37 y 262 más de las que han salido, y en la lista hay una como mucho.
+
+  </Respuesta>
+</Predice>
+
+Si quien ha marcado el nodo se para antes de desengancharlo, no pasa nada. Lo hará el primero que pase buscando otra cosa. Es lo mismo que hacía la cola.
+
+<Codigo ejemplo="sin-cerrojos/lista" archivo="lista.h" region="busca" />
+
+Esta lista no libera los nodos que quita. Un hilo parado en medio de `busca` puede tener la dirección de uno, y al despertar irá a leerlo.
+
+## Uno mete y otro saca
+
+<Desarrolla tema="cola-en-anillo" />
+
+Si solo hay un hilo que mete y otro que saca, todo es más fácil. Basta un array que da la vuelta, un <T id="bufer-circular">búfer circular</T>, con dos números que solo suben. Cada número lo escribe un hilo y el otro lo lee, así que no hay ningún CAS ni nada que repetir.
+
+<Codigo ejemplo="sin-cerrojos/anillo" archivo="anillo.h" region="anillo" />
+
+Primero se escribe el dato y después se sube el número con `release`. Quien lo lee con `acquire` y ve que ha subido ve también el dato. Las dos funciones acaban en unos pocos pasos, hagan lo que hagan los demás. Con un hilo a cada lado, este anillo es sin esperas.
+
+Los dos números van a 64 bytes uno del otro para que no se quiten la línea, que sería <T id="comparticion-falsa">compartición falsa</T>. Aun así, cada operación mira el número del otro lado. Se puede mirar menos. Si la última vez había treinta datos esperando, hay al menos treinta, y no hace falta volver a preguntar hasta que se acaben:
+
+<Codigo ejemplo="sin-cerrojos/anillo" archivo="anillo.h" region="con-copia" />
+
+Un hilo manda 5000 números al otro, desde otro núcleo. Medimos lo que se tarda por dato, en sumas encadenadas:
+
+<Salida ejemplo="sin-cerrojos/anillo" paso="anillo" />
+
+La primera es la misma cola con un cerrojo que gira. El anillo cuesta la quinta parte. El *Disruptor*, que se escribió para la bolsa de LMAX, tiene dentro un anillo parecido, con toda la memoria reservada al arrancar <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="§1, §3 y §3.1" />.
+
+## ¿Y va más rápido?
+
+<Desarrolla tema="cuando-gana-el-mutex" />
+
+El anillo sí. De la pila y la cola no hemos dicho nada todavía.
+
+Vamos a comparar cada una con otra igual que lleva un cerrojo. Cada hilo mete algo y saca algo, cien veces, y la cifra es lo que cuesta cada pareja en sumas encadenadas. El cerrojo es uno que gira y no duerme nunca. Con un `std::mutex`, que manda a dormir a quien espera, saldría sobre todo lo que tarda el sistema en despertarlo, y en una máquina ocupada eso cambia de una vez a otra.
+
+<Mito n={17} />
+
+En esa salida está también la pila. Sin cerrojo empata con un hilo y gana por poco cuando hay varios. La cola sin cerrojo pierde siempre, y con dos hilos cuesta cinco veces más.
+
+Para entenderlo hay que contar atómicas. Coger un cerrojo libre es una, y soltarlo, una escritura corriente. En la pila, meter y sacar son dos CAS, y con el cerrojo son dos `exchange`. Empatan. En la cola son cinco, uno para pedir el nodo, dos para meterlo, otro para sacar y otro para devolver el nodo, y están repartidos en varias líneas de caché. Con el cerrojo siguen siendo dos.
+
+Cuando hay varios hilos, lo caro es que la línea vaya de un núcleo a otro, como viste en <C id="coherencia" />, y cada CAS que falla ha hecho el viaje para nada. Por eso no hay una respuesta que valga para todo, y suele ganar quien mueve menos líneas.
+
+A Michael y Scott les salió al revés. En su máquina de 12 procesadores, la cola sin cerrojos ganaba a las demás desde tres en adelante, también con un procesador para cada proceso <F id="michael-scott-1996-queues" en="§4, p. 7" />. La prueba no era la misma. Entre una operación y la siguiente, sus procesos hacían unos 6 µs de otra cosa y en algunos sitios esperaban un rato después de fallar, mientras que los nuestros insisten sin parar <F id="michael-scott-1996-queues" en="§4, p. 6" />. Aun así, a quien tuviera uno o dos procesadores le recomendaban un cerrojo <F id="michael-scott-1996-queues" en="§5, p. 8" />.
+
+Donde más ganaba era con más procesos que procesadores, porque el sistema saca de su núcleo a quien tiene el cerrojo y mientras tanto no avanza nadie <F id="michael-scott-1996-queues" en="§4, p. 7" />. Es lo del principio del capítulo. Quitando el cerrojo compras que un hilo parado no pare a los demás, y la velocidad hay que medirla.
+
+## Acabar siempre
+
+<Desarrolla tema="sin-cerrojos-no-es-sin-esperas" />
+
+A una operación de la pila le ganaron 49 veces seguidas. No hay nada en el programa que impida que sean cien, o que no acabe. En la práctica casi no se ve <F id="mit-6172-2018-lec17" en="diap. 49" />, y lo normal es conformarse. Quien no se puede conformar es quien tiene un plazo, como un programa que tiene que dar el siguiente trozo de sonido antes de que se acabe el anterior.
+
+Si lo que se quiere cabe en una instrucción, ya está hecho. Sumar uno a un contador con `fetch_add` es una sola en un x86, y no se repite nunca.
+
+Para lo demás hay una idea que ya has visto dos veces, ayudar. Cada hilo, antes de empezar, apunta lo que quiere hacer en una casilla suya que ven todos. Quien va a cambiar la estructura mira si le toca echar una mano a alguna casilla, por turno, y si la encuentra sin hacer la hace antes que lo suyo. Así, un hilo que siempre pierde acaba enganchado por los que le ganan. Herlihy construye de esta manera cualquier objeto a partir del consenso, y demuestra que con n hilos nadie da más de n + 1 vueltas <F id="herlihy-1991-wait-free" en="pp. 21 a 23, teorema 14" />.
+
+Lo que se paga es que todos hacen ese trabajo de más en todas las operaciones, también cuando no hay nadie a quien ayudar. Por eso Herlihy, Victor Luchangco y Mark Moir propusieron en 2003 ir en la otra dirección. Se pide solo que no haya obstrucción, que es mucho más fácil de escribir, y el que se estorba espera un rato antes de volver a probar <F id="herlihy-2003-obstruction-free" en="pp. 1 y 2" />.
+
+## Cómo se prueba algo así
+
+<Desarrolla tema="probar-una-estructura-sin-cerrojos" />
+
+Con las estructuras de este capítulo hemos hecho siempre lo mismo. Muchos hilos, muchas operaciones y una cuenta al final que tiene que cuadrar. Se llama prueba de estrés, y así ha salido el ABA. Tiene dos pegas. Si no sale ningún fallo, no sabes si es que no lo hay, y cuando sale uno, no dice cómo se llegó a él.
+
+ThreadSanitizer, que en <C id="ocurre-antes" /> encontraba las carreras, tampoco lo ve:
+
+<Salida ejemplo="sin-cerrojos/aba" paso="con-tsan" />
+
+Busca carreras de datos, y aquí no las hay porque todo es atómico.
+
+La otra manera es probar todos los órdenes, con un caso muy pequeño. Dos hilos, dos nodos, y las operaciones partidas en pasos con un `yield` en cada sitio en el que otro se puede colar:
+
+<Codigo ejemplo="sin-cerrojos/busca" archivo="busca.py" region="pasos" />
+
+Un hilo saca una vez. El otro saca dos y mete una. Al final, uno solo vacía la pila. Cada orden da una historia, y a cada historia se le pregunta si hay instantes que la expliquen, con el mismo `orden_valido` de antes.
+
+<Salida ejemplo="sin-cerrojos/busca" paso="sin-contador" />
+
+De 2735 órdenes, 18 dan algo imposible, y el programa enseña el que menos cambios de hilo tiene. El hilo 1 da dos pasos y se para. El 2 hace todo lo suyo. El 1 da el último. Son los mismos pasos que contamos antes con palabras, y `b` ha salido dos veces. Con el contador:
+
+<Salida ejemplo="sin-cerrojos/busca" paso="con-contador" />
+
+Esto tampoco lo demuestra para cien hilos. Pero el ABA ha cabido en dos hilos y once pasos, y de los órdenes de ese tamaño no se queda ninguno sin probar. También supone que las operaciones de memoria ocurren en orden. Los fallos que vienen de haber puesto un `relaxed` de más hay que buscarlos con las herramientas de <C id="modelos-de-memoria-reales" />.
+
+En conjunto son tres cosas, y cada una ve lo que no ven las otras. Probar todos los órdenes en un caso pequeño, comprobar las historias contra la versión de un solo hilo, y machacar la de verdad en una máquina con muchos núcleos.
+
+## Ejercicios
+
+<Ejercicio id="solo-entradas" titulo="Dos puertas de entrada" tipo="lapiz">
+
+Por las dos puertas del local ahora solo se entra. Cada contador solo sube, de uno en uno, y `dentro` sigue leyendo primero A y luego B.
+
+¿Puede contestar un número de personas que no haya habido mientras leía?
+
+<Pista>
+
+Compara lo que contesta con la gente que había al empezar a leer y con la que había al acabar.
+
+</Pista>
+
+<Solucion>
+
+No puede. Al leer A, su contador vale por lo menos lo que valía al empezar, y al leer B pasa lo mismo, así que la suma no baja de la gente que había al empezar. Tampoco pasa de la que había al acabar, porque ninguno de los dos ha bajado después.
+
+Y como el total sube de uno en uno, entre esos dos números ha pasado por todos. En algún momento de la lectura ha valido justo lo que contesta, y ese momento es el instante que pide la definición.
+
+Si por una puerta pudieran entrar dos de golpe ya no valdría. Con un grupo de dos por A y después una persona por B, `dentro` puede leer A antes y B después. Contesta 1, y ha habido 0, 2 y 3.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="consenso-con-una-cola" titulo="De acuerdo con una cola" tipo="lapiz">
+
+Una cola sin esperas empieza con dos cosas dentro, «ganas» y, detrás, «pierdes». Dos hilos traen una propuesta cada uno.
+
+1. ¿Cómo se ponen de acuerdo?
+2. Con tres hilos y una cola con «ganas», «pierdes» y «pierdes», ¿qué falla?
+3. ¿Y si la cola tuviera además una operación que mira el primero sin sacarlo?
+
+<Pista>
+
+Es lo mismo que pasaba con `exchange`. Pregúntate qué sabe el que pierde.
+
+</Pista>
+
+<Solucion>
+
+1. Cada uno escribe su propuesta y saca de la cola. A quien le sale «ganas» se queda con la suya, y el otro, con la del otro. Tiene que estar escrita, porque se escribe antes de sacar <F id="herlihy-1991-wait-free" en="pp. 12 y 13, teorema 6" />.
+2. Los dos que pierden saben que ha ganado otro, y quedan dos. Herlihy demuestra que ningún otro método con colas lo arregla <F id="herlihy-1991-wait-free" en="p. 13, teorema 7" />.
+3. Entonces cada uno mete su propuesta en la cola vacía y mira cuál es la primera. Esa no cambia nunca, así que vale para los hilos que haya <F id="herlihy-1991-wait-free" en="p. 14, teorema 8" />. Una operación que parece pequeña ha pasado el número de 2 a infinito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="busca-el-aba" titulo="Un número de más" tipo="instrumento">
+
+En la escena de antes el CAS acertaba y no debía. Aquí la cima lleva al lado un número. Sigue los mismos pasos y mira en qué momento se separan las dos historias.
+
+<Laboratorio id="lab09" escena="sin-cerrojos/un-numero-de-mas" />
+
+¿Tiene que subir el número al meter, al sacar o en los dos casos? ¿Qué pasa si solo sube al sacar?
+
+<Pista>
+
+Para que la cima vuelva a ser A, alguien ha tenido que sacarla y alguien ha tenido que meterla.
+
+</Pista>
+
+<Solucion>
+
+El hilo 1 leyó A con un número, y cuando va a cambiar la cima encuentra A con otro. El CAS falla, vuelve a mirar y ve lo que hay ahora debajo de A.
+
+Basta con que suba en uno de los dos. Para que la cima deje de ser A hay que sacar A o meter algo encima, y para que vuelva hay que haber sacado A y metido A, o haber sacado lo que se puso encima. En todos los casos hay algún `saca`, así que subir solo al sacar también vale. Si se metió algo encima y se quitó, el número habrá subido y el CAS fallará sin que hiciera falta, y se repite una vez. Subir siempre es más fácil de razonar y cuesta lo mismo, porque la palabra se escribe de todas maneras.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="esperar-tras-fallar" titulo="Apartarse un rato" tipo="codigo">
+
+En la pila de Treiber, un hilo que falla vuelve a probar enseguida. Cambia la clase para que espere antes un rato, que se doble con cada fallo hasta un máximo, como hacía el cerrojo de <C id="cerrojos" a="apartarse-un-rato" />. Mide si gana algo con 1, 2, 4 y 8 hilos.
+
+<Pista>
+
+Después de esperar, la cima que tenías ya es vieja. Hay que volver a leerla.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="sin-cerrojos/espera" archivo="espera.cpp" region="con-espera" />
+
+<Salida ejemplo="sin-cerrojos/espera" paso="espera" />
+
+Con un hilo no cambia nada, porque nunca falla. Con ocho cuesta poco más de la tercera parte. Un CAS que va a fallar le quita la línea a quien iba a acertar. Mientras los demás esperan, quien la tiene hace varias operaciones seguidas sin que se la lleven.
+
+La garantía es la misma que antes. Las pausas tienen un tope, y ninguna depende de lo que haga otro hilo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-que-meten" titulo="Un anillo con dos que meten" tipo="diseno">
+
+Alguien usa el anillo con dos hilos que meten y uno que saca. ¿Qué se rompe? Propón un cambio para que funcione, y di qué garantía tiene lo que te ha salido.
+
+<Pista>
+
+Mira cuántas veces se toca `metidos` dentro de `mete`, y qué hay en medio.
+
+</Pista>
+
+<Solucion>
+
+Los dos leen el mismo `metidos`, escriben en la misma casilla y suben el número a lo mismo. Se pierde un dato, y además hay una carrera de datos en la casilla.
+
+Se puede repartir las casillas con un CAS sobre otro número, `pedidos`. Quien lo sube de `m` a `m + 1` tiene la casilla `m` para él solo, y escribe con calma. Falta avisar. Si el que tiene la 7 acaba antes que el que tiene la 6, no puede poner `metidos` a 8, porque quien saca leería la 6 a medias. Una solución es que espere a que `metidos` valga 7. Otra, que cada casilla lleve su propio número, que dice si ya está llena.
+
+En la primera un hilo espera a otro. Si el de la 6 se para, no avanza nadie que venga detrás, así que no es sin cerrojos, aunque no haya ninguno en el código. En la segunda los demás pueden seguir llenando casillas hasta que se dé la vuelta, y quien saca se queda parado en la 6. Tampoco lo es, pero se nota mucho más tarde. El artículo del Disruptor reparte las casillas de esa manera, con un CAS sobre el número <F id="16_gui_2011_thompson_lmax_disruptor_whitepaper" en="§3.2" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-pondrias" titulo="Con qué lo harías" tipo="diseno">
+
+Di qué usarías en cada caso y por qué: un cerrojo, una atómica suelta, una de las estructuras de este capítulo u otra cosa.
+
+- A. Contar cuántas peticiones ha atendido un servidor de 32 hilos. Se mira una vez por minuto.
+- B. Pasar trozos de sonido del hilo que los calcula al que los manda a la tarjeta. El segundo no puede llegar tarde.
+- C. Una tabla de precios de cien megas, que leen todos los hilos y se cambia entera una vez al día.
+- D. Mover una cantidad de una cuenta a otra.
+
+<Pista>
+
+En cada uno, pregúntate cuántas cosas hay que cambiar a la vez y a quién le importa que otro se pare.
+
+</Pista>
+
+<Solucion>
+
+- A. Un contador por hilo, cada uno en su línea, y se suman al mirar. Aquí las cuentas solo suben, así que lo que se lee ha sido verdad en algún momento.
+- B. El anillo. Hay uno a cada lado, las dos operaciones son sin esperas y el hilo del sonido no depende de que el otro esté en un núcleo.
+- C. Un puntero atómico a la tabla. Se prepara la nueva aparte y se cambia el puntero. Los lectores no se estorban. Lo difícil es saber cuándo se puede borrar la vieja.
+- D. Un cerrojo, o dos cogidos en orden. Hay que cambiar dos sitios a la vez, y un CAS cambia uno.
+
+</Solucion>
+
+</Ejercicio>
+
+En la lista de Harris, y en la tabla de precios, ha quedado algo pendiente. Un nodo que ya no está en la estructura puede seguir en manos de un hilo que lo encontró antes. Cuándo se puede liberar es de lo que trata <C id="reciclar-memoria-compartida" />.

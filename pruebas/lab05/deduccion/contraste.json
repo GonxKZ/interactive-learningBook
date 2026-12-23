@@ -11,7 +11,7 @@
   "fueraDeLaMesa": 56,
   "malEscritos": 15,
   "rarezas": 1,
-  "escogidas": 1313,
+  "escogidas": 1360,
   "diferencias": 0,
   "sinSaber": [
     {
@@ -553,6 +553,78 @@
     {
       "cabecera": "struct S { int n; S &yo() &; };\nextern S s;\ntemplate <class T> auto f(T x) -> std::vector<decltype(x + 1)>;",
       "linea": "f(s);"
+    },
+    {
+      "cabecera": "class Pa { using tipo = int; struct Den {}; int n; enum Color { rojo }; void h(); public: using abierto = int; int m; int size(); }; extern Pa pa; template <class T> void f(T x, decltype(x.n) y);",
+      "linea": "f(pa, 3);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::tipo f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::tipo f(T x);",
+      "linea": "f(hpr);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::otro f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::Pro f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::Pub f(T x);",
+      "linea": "f(hij);"
+    },
+    {
+      "cabecera": "struct Pb { using tipo = int; private: using otro = int; struct Den {}; protected: struct Pro {}; public: struct Pub {}; int n; }; class Hi : public Pb {}; class Hp : Pb {}; extern Pb pb; extern Hi hij; extern Hp hpr; template <class T> typename T::Pub f(T x);",
+      "linea": "f(hpr);"
+    },
+    {
+      "cabecera": "struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce; template <class T> typename T::tipo f(T x);",
+      "linea": "f(ce);"
+    },
+    {
+      "cabecera": "struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce; template <class T> typename T::Ce::tipo f(T x);",
+      "linea": "f(fu);"
+    },
+    {
+      "cabecera": "struct Fu { class De { public: using tipo = int; struct Ho {}; }; private: class Ce { public: using tipo = int; }; public: using sale = Ce; }; extern Fu fu; extern Fu::De de; extern Fu::sale ce; template <class T> typename T::sale::tipo f(T x);",
+      "linea": "f(fu);"
+    },
+    {
+      "cabecera": "extern const int ca[2];\ntemplate <class T> class Ca { using tipo = T; public: using abre = T; }; extern Ca<int> ca; template <class T> typename T::tipo f(T x);",
+      "linea": "f(ca);"
+    },
+    {
+      "cabecera": "class Pl { using tipo = int; public: template <class T> typename T::tipo mia(T x); }; extern Pl pl; template <class T> typename T::tipo f(T x);",
+      "linea": "f(pl);"
+    },
+    {
+      "cabecera": "struct Con { using tipo = int; }; extern Con con;",
+      "linea": "decltype(con)::tipo x = 3;"
+    },
+    {
+      "cabecera": "extern std::vector<int> v;\nstruct Con { using tipo = int; }; extern Con con;",
+      "linea": "decltype(v)::value_type x = 3;"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f(par);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f<char>(par);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f<char, int>(par);"
+    },
+    {
+      "cabecera": "extern std::pair<int, double> par;\ntemplate <class A, class B> struct Par { A a; B b; }; template <class A, class B> using Vuelta = Par<B, A>; extern Par<int, char> par; template <class T, class U> void f(Vuelta<T, U> x);",
+      "linea": "f<int, char>(par);"
     }
   ],
   "muestra": [

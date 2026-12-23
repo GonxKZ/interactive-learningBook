@@ -1,0 +1,45 @@
+{
+  "id": "herencia-y-despacho/tabla",
+  "huella": "2a98129cb0347c9ce8029fe6a34753ce7319a7654bc654df23364f14f4929c8a",
+  "huellas": {
+    "manifiesto": "4a589c9f51c11ec0dc11ec231e7690894f7caee803f6c47d8e2ce4d84ba71538",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "6b5f0825ccd79f4a7bab5f739b041959331ddb49c68b1069e4d8c5526470ce28"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:19.089Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Nodo mide 16 y Variable, 16\ndos variables, el mismo puntero\nuna variable y un nodo, distinto\n",
+      "errores": ""
+    },
+    {
+      "id": "volcado",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tabla.cpp && sed -n '/^Vtable for Variable/,/^$/p' tabla.cpp.*.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vtable for Variable\nVariable::_ZTV8Variable: 6 entries\n0     (int (*)(...))0\n8     (int (*)(...))(& _ZTI8Variable)\n16    (int (*)(...))Variable::valor\n24    (int (*)(...))Nodo::escribir\n32    (int (*)(...))Variable::~Variable\n40    (int (*)(...))Variable::~Variable\n\n",
+      "errores": ""
+    },
+    {
+      "id": "clase",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tabla.cpp && sed -n '/^Class Nodo/,/^$/p' tabla.cpp.*.class | grep size",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   size=16 align=8\n   base size=12 base align=8\n",
+      "errores": ""
+    }
+  ]
+}

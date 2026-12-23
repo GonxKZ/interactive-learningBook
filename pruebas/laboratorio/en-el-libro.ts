@@ -115,7 +115,9 @@ export function laminasQueNoCaben(): readonly string[] {
 
   return [...libro.querySelectorAll('.banco-marco')].flatMap((lamina) => {
     const defectos: string[] = [];
-    const vistos = [...lamina.querySelectorAll('*')].filter((elemento) => elemento.checkVisibility());
+    const vistos = [...lamina.querySelectorAll('*')].filter((elemento) =>
+      elemento.checkVisibility({ visibilityProperty: true, opacityProperty: true }),
+    );
     const tinta = vistos
       .filter(tieneTinta)
       .flatMap((elemento) =>
@@ -129,16 +131,18 @@ export function laminasQueNoCaben(): readonly string[] {
       for (const suyo of vistos.filter((elemento) => elemento.matches(clase))) {
         const partes = [...suyo.getClientRects()];
         const alto = partes.reduce((suma, { height }) => suma + height, 0);
-        const cabe = partes.length === 1 && partes.every(({ bottom }) => bottom <= abajo + MARGEN);
-        if (!cabe)
+        const sobra = Math.max(0, ...partes.map(({ bottom }) => bottom - abajo));
+        if (alto > abajo - arriba + MARGEN)
           defectos.push(`${que} mide ${px(alto)} de alto y en la página caben ${px(abajo - arriba)}`);
+        else if (partes.length > 1) defectos.push(`${que} se parte entre dos páginas`);
+        else if (sobra > MARGEN) defectos.push(`${que} se sale ${px(sobra)} por debajo de la página`);
       }
     }
     // En una ventana muy baja no caben juntos, y el banco los separa a propósito.
     const [suCaja] = vistos.findLast((uno) => uno.matches('.banco__dibujo'))?.getClientRects() ?? [];
     const [suTira] = vistos.find((uno) => uno.matches('.tira'))?.getClientRects() ?? [];
     if (suTira !== undefined && suCaja !== undefined && paginaDe(suTira) !== paginaDe(suCaja))
-      defectos.push('el dibujo y su tira no caben juntos en una página');
+      defectos.push('el dibujo y su tira están en páginas distintas');
 
     const sobra = Math.max(
       0,
@@ -151,6 +155,21 @@ export function laminasQueNoCaben(): readonly string[] {
       if (getComputedStyle(papel).boxShadow === 'none') continue;
       if ([...papel.getClientRects()].some((trozo) => !tinta.some((caja) => seTocan(caja, trozo))))
         defectos.push('hay papel en una página y lo que va encima, en otra');
+    }
+
+    for (const elemento of vistos) {
+      for (const trozo of elemento.childNodes) {
+        if (trozo.nodeType !== Node.TEXT_NODE) continue;
+        const letras = document.createRange();
+        letras.selectNodeContents(trozo);
+        const renglones = [...letras.getClientRects()];
+        // Bajar menos de media letra no es cambiar de renglón: es escribir encima del anterior.
+        const sePisan = renglones.some((uno, lugar) => {
+          const otro = renglones[lugar + 1];
+          return otro !== undefined && seTocan(uno, otro) && otro.top - uno.top < uno.height / 2;
+        });
+        if (sePisan) defectos.push(`los renglones de «${(trozo.textContent ?? '').trim()}» se pisan`);
+      }
     }
 
     const conTinta = new Set(tinta.map(paginaDe));

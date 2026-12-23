@@ -2,7 +2,7 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'directiva-using',
-  nombre: 'directiva `using`',
+  nombre: 'directiva using',
   ingles: 'using-directive',
   variantes: ['directiva using', 'directivas using', 'using namespace'],
   necesidad:

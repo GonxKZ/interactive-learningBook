@@ -2,7 +2,7 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'declaracion-using',
-  nombre: 'declaración `using`',
+  nombre: 'declaración using',
   ingles: 'using-declaration',
   variantes: ['declaración using', 'declaraciones using'],
   necesidad:

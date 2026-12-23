@@ -1,0 +1,45 @@
+{
+  "id": "prefijos/versiones",
+  "titulo": "Nueve maneras de mover 256 MiB, ocho de ellas sumando",
+  "archivos": [
+    "tesela.h",
+    "bloque.h",
+    "trozo.h",
+    "hillis.cu",
+    "blelloch.cu",
+    "barajado.cu",
+    "tres-lanzamientos.cu",
+    "un-paso.cu",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilarlas con CUB y Thrust",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 900,
+        "memoriaMiB": 6000
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El tiempo más corto de 21 intentos",
+      "orden": "./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^entero, en un paso +0\\.\\d+ +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

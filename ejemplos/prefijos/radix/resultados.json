@@ -1,0 +1,81 @@
+{
+  "id": "prefijos/radix",
+  "huella": "996442bda35fa67d55884975cb907d526d42ea84e1515c50e1a1c47cf7bfa9a9",
+  "huellas": {
+    "manifiesto": "fcc0dc4a65e70f03df8cf3d4f62ca9937e9e3b1e3ff4260fa569a5a55941cf1f",
+    "archivos": [
+      {
+        "nombre": "separar.cu",
+        "huella": "ac6564e5bc807cb23d33f0e7109076672115fa64628e391b94eebf728d9349f7"
+      },
+      {
+        "nombre": "pasadas.cu",
+        "huella": "d56a2e047b20d8940942e655b0178924d46b382c70c8fc5fbe532c89b037c2a5"
+      },
+      {
+        "nombre": "memoria.cu",
+        "huella": "49240cafd31aebb4601861a629c7b3106472e689989ccc00bd4a6cdce771bfc8"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "afa19e633e81366043649fe5fe48556654784dc7323e3e8a4b3bc2f6112f6f81"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:24:28.306Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.31
+  },
+  "pasos": [
+    {
+      "id": "pasadas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pasadas.cu -o pasadas && ./pasadas 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las claves              101  010  000  111  100  100  001  110    5 2 0 7 4 4 1 6\npor el bit de abajo     010  000  100  100  110  101  111  001    2 0 4 4 6 5 7 1\npor el de en medio      000  100  100  101  001  010  110  111    0 4 4 5 1 2 6 7\npor el de arriba        000  001  010  100  100  101  110  111    0 1 2 4 4 5 6 7\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "./pasadas 2",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las claves              101  010  000  111  100  100  001  110    5 2 0 7 4 4 1 6\npor el bit de abajo     010  000  100  100  110  101  111  001    2 0 4 4 6 5 7 1\npor el de en medio      000  100  100  101  001  010  110  111    0 4 4 5 1 2 6 7\npor el de arriba        010  001  000  111  110  101  100  100    2 1 0 7 6 5 4 4\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 memoria.cu -o memoria && ./memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "MiB de más que pide CUB para ordenar\nclaves       las claves con la entrada intacta    dando los dos\n2^24                 64                   66.0              2.0\n2^26                256                  264.1              8.1\n2^28               1024                 1056.5             32.5\n",
+      "errores": ""
+    },
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2^24 claves de 32 bits, milisegundos\nbit a bit, 32 pasadas        66.3\nCUB                           2.6\nThrust                        3.2\nstd::sort, un hilo         3371.7\n",
+      "errores": ""
+    }
+  ]
+}

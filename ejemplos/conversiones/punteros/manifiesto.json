@@ -1,0 +1,32 @@
+{
+  "id": "conversiones/punteros",
+  "titulo": "Un puntero que se mueve",
+  "archivos": [
+    "punteros.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra punteros.cpp -o punteros && ./punteros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha movido 4 bytes\nson iguales: true\nsigue siendo nulo: true"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punteros.cpp -o punteros && ./punteros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha movido 4 bytes\nson iguales: true\nsigue siendo nulo: true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

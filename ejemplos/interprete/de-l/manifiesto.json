@@ -1,0 +1,308 @@
+{
+  "id": "interprete/de-l",
+  "titulo": "Un intérprete de L",
+  "archivos": [
+    "arbol.ts",
+    "leer.ts",
+    "interprete.ts",
+    "ejecuta.ts",
+    "particulas.ts",
+    "primero.ts",
+    "copia.diff",
+    "dinamico.diff",
+    "visitas.diff",
+    "larga.sh",
+    "principio.l",
+    "contador.l",
+    "muestra.l",
+    "comparte.l",
+    "orden.l",
+    "division.l",
+    "busca.l",
+    "desborda.l",
+    "justo.l",
+    "agota.l",
+    "dobla.l",
+    "hola.l",
+    "cuadrados.l",
+    "reglas.l",
+    "rota.l",
+    "otro-id.l",
+    "paredes.l"
+  ],
+  "pasos": [
+    {
+      "id": "principio",
+      "titulo": "El primer resultado",
+      "orden": "node ejecuta.ts principio.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "cuanto-ocupa",
+      "titulo": "Las líneas del intérprete",
+      "orden": "wc -l interprete.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "interprete.ts"
+        }
+      }
+    },
+    {
+      "id": "primero",
+      "titulo": "Con un diccionario por bloque",
+      "orden": "node primero.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de fuera\nla de dentro\nla de dentro"
+        }
+      }
+    },
+    {
+      "id": "muestra",
+      "titulo": "Con un entorno por declaración",
+      "orden": "node ejecuta.ts muestra.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de fuera\nla de fuera\nla de dentro"
+        }
+      }
+    },
+    {
+      "id": "contador",
+      "titulo": "Dos contadores",
+      "orden": "node ejecuta.ts contador.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "comparte",
+      "titulo": "Dos sitios que usan la misma variable",
+      "orden": "node ejecuta.ts comparte.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "Quién se llama primero",
+      "orden": "node ejecuta.ts orden.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno\ndos\ntres\n7"
+        }
+      }
+    },
+    {
+      "id": "division",
+      "titulo": "Con y, la derecha puede no evaluarse",
+      "orden": "node ejecuta.ts division.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tocan a pocos o no hay nadie"
+        }
+      }
+    },
+    {
+      "id": "busca",
+      "titulo": "Salir de dos bucles a la vez",
+      "orden": "node ejecuta.ts busca.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 por 13\nes primo"
+        }
+      }
+    },
+    {
+      "id": "desborda",
+      "titulo": "Una suma que no cabe",
+      "orden": "node ejecuta.ts desborda.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "desbordamiento (línea 4, columna 25)"
+        }
+      }
+    },
+    {
+      "id": "justo",
+      "titulo": "Casi un millón de vueltas",
+      "orden": "node ejecuta.ts justo.l --gasto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "998000\ngastado: 999001"
+        }
+      }
+    },
+    {
+      "id": "agota",
+      "titulo": "Mil unidades más",
+      "orden": "node ejecuta.ts agota.l --gasto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "presupuesto-agotado (línea 4, columna 9)"
+        }
+      }
+    },
+    {
+      "id": "dobla",
+      "titulo": "Un texto que se dobla",
+      "orden": "node ejecuta.ts dobla.l | tail -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta 22\npresupuesto-agotado"
+        }
+      }
+    },
+    {
+      "id": "hola",
+      "titulo": "Cuentas de los dos tipos",
+      "orden": "node ejecuta.ts hola.l --gasto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gastado: 21"
+        }
+      }
+    },
+    {
+      "id": "particulas",
+      "titulo": "Dos pasos con las tres reglas",
+      "orden": "node particulas.ts reglas.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "P1 x 10.399999618530273, y 1, vy 4.464000225067139"
+        }
+      }
+    },
+    {
+      "id": "rota",
+      "titulo": "Una regla que falla con una partícula",
+      "orden": "node particulas.ts rota.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "P1 envejece: division-por-cero, línea 2"
+        }
+      }
+    },
+    {
+      "id": "otro-id",
+      "titulo": "Una regla que cambia el número",
+      "orden": "node particulas.ts otro-id.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "P1 cambia: id-cambiado"
+        }
+      }
+    },
+    {
+      "id": "visitas",
+      "titulo": "Cuántos nodos se visitan",
+      "orden": "patch -s -o visitas.ts interprete.ts visitas.diff && node ejecuta.ts cuadrados.l visitas.ts --visitas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "visitas: "
+        }
+      }
+    },
+    {
+      "id": "copia-contador",
+      "titulo": "El contador, copiando los valores",
+      "orden": "patch -s -o copia.ts interprete.ts copia.diff && node ejecuta.ts contador.l copia.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a: 3, b: 1"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Copiando los valores",
+      "orden": "node ejecuta.ts comparte.l copia.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0"
+        }
+      }
+    },
+    {
+      "id": "dinamico",
+      "titulo": "Con ámbito dinámico",
+      "orden": "patch -s -o dinamico.ts interprete.ts dinamico.diff && node ejecuta.ts muestra.l dinamico.ts",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la de fuera\nla de dentro\nla de dentro"
+        }
+      }
+    },
+    {
+      "id": "larga-1000",
+      "titulo": "Una suma de mil unos",
+      "orden": "bash larga.sh 1000 > larga.l && node ejecuta.ts larga.l",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000"
+        }
+      }
+    },
+    {
+      "id": "larga-10000",
+      "titulo": "Una suma de diez mil unos",
+      "orden": "bash larga.sh 10000 > larga.l; node ejecuta.ts larga.l 2>&1 | grep -v '^ *at '",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "paredes",
+      "titulo": "Un rebote en la pared derecha",
+      "orden": "node particulas.ts paredes.l 98.9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "P2 x 99,"
+        }
+      }
+    },
+    {
+      "id": "dinamico-contador",
+      "titulo": "El contador, con ámbito dinámico",
+      "orden": "node ejecuta.ts contador.l dinamico.ts 2>&1 | grep '^Error'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Error: nadie ha declarado n"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

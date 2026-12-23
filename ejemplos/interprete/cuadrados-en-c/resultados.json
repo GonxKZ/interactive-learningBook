@@ -1,0 +1,38 @@
+{
+  "id": "interprete/cuadrados-en-c",
+  "huella": "ebf7218d10c4ad86556389b021a3018a12987a1efad7a38c40de1d5ed8c8f29f",
+  "huellas": {
+    "manifiesto": "0b72ca5bbbac68200a7a1acb84f8843e34ec612e8c520d05454477ce35b208cd",
+    "archivos": [
+      {
+        "nombre": "cuadrados.c",
+        "huella": "c33286a48142c1b50d65a5de177f0824bdd24cc1d5fcc232dc74ea8b5f963d09"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:13.213Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O1 -S -masm=intel cuadrados.c -o - | grep -P '^\\.L\\d|^\\t[a-z]|^\\w+:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrados:\n\tendbr64\n\ttest\trdi, rdi\n\tjle\t.L4\n\tmov\teax, 0\n\tmov\tedx, 0\n.L3:\n\tmov\trcx, rax\n\timul\trcx, rax\n\tadd\trdx, rcx\n\tadd\trax, 1\n\tcmp\trdi, rax\n\tjne\t.L3\n.L1:\n\tmov\trax, rdx\n\tret\n.L4:\n\tmov\tedx, 0\n\tjmp\t.L1\n0:\n1:\n2:\n3:\n4:\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -O2 -S -masm=intel cuadrados.c -o - | grep -P '^\\.LBB|^\\t[a-z]|^\\w+:'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuadrados:                              # @cuadrados\n\ttest\trdi, rdi\n\tjle\t.LBB0_1\n\tlea\trax, [rdi - 1]\n\tlea\trcx, [rdi - 2]\n\tmul\trcx\n\tlea\trcx, [rdi - 3]\n\timul\trcx, rax\n\tshr\trcx\n\tmovabs\trsi, 6148914691236517206\n\timul\trsi, rcx\n\tadd\trsi, rdi\n\tshld\trdx, rax, 63\n\tlea\trax, [rdx + 2*rdx]\n\tadd\trax, rsi\n\tdec\trax\n\tret\n.LBB0_1:\n\txor\teax, eax\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

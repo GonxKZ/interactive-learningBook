@@ -1,0 +1,20 @@
+{
+  "id": "simt/en-sass",
+  "titulo": "Un if con las ramas largas y otro con las ramas cortas, en SASS",
+  "archivos": ["ramas.cu"],
+  "pasos": [
+    {
+      "id": "largas",
+      "titulo": "Con las ramas largas hay un salto",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin ramas.cu -o ramas.cubin && cuobjdump -sass -fun _Z6largasPf ramas.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "espera": { "clase": "exito", "salida": { "contiene": "BSYNC B0" } }
+    },
+    {
+      "id": "cortas",
+      "titulo": "Con las ramas cortas no lo hay",
+      "orden": "cuobjdump -sass -fun _Z6cortasPi ramas.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q'",
+      "espera": { "clase": "exito", "salida": { "contiene": "@P0 IMAD" } }
+    }
+  ],
+  "determinista": true
+}

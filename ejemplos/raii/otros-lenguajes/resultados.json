@@ -1,0 +1,55 @@
+{
+  "id": "raii/otros-lenguajes",
+  "huella": "a0371031fd242f13dc39ddc57cc194244de2f4b1cf76fc8d074e9f21288fc67a",
+  "huellas": {
+    "manifiesto": "91c8923fa0458c9cf5fc364bb77e160c6d399fb418f7cfde000cd163f41f0efd",
+    "archivos": [
+      {
+        "nombre": "Recursos.java",
+        "huella": "e48595874ba643388c12bc8d5356d4738110e24a8f12dc402532794ee39ef24e"
+      },
+      {
+        "nombre": "recursos.py",
+        "huella": "929b226a20cc30dafe5a795ea751777da006b2df4182bc9d607fd7602d98b441"
+      },
+      {
+        "nombre": "recursos.rs",
+        "huella": "d2b0b3956a1d53d4e498c4dfd6bdc8a562ecb33c8f3ee2820dc45f1db1aa1f1d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:45.953Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "java",
+      "orden": "java Recursos.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abre a\nabre b\ncierra b\ncierra a\ncapturada: fallo dentro\ncallada: b no cierra bien\ncallada: a no cierra bien\nabre c\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "python3 recursos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "abre a\nabre b\ncierra b\ncierra a\ncapturada: fallo dentro\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 recursos.rs && ./recursos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cierra sin nombre\ncierra b\ncierra a\ndevuelto: fallo dentro\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "raii/salir-limpio",
+  "huella": "75b0e1160a4ee8ef7ff9a1cc29dc8d74d88e7bb88d817af7faeee1489d9f8e72",
+  "huellas": {
+    "manifiesto": "20c2174e87d88ed8ed5d7ec5ca2a92252a733524728a0b50bc7e671b7631b415",
+    "archivos": [
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "81e8ebc5b4364c20f725ed906842f732a3b2d6419bc5cafc10568afc84f077d2"
+      },
+      {
+        "nombre": "salir.cpp",
+        "huella": "72bd281bfbf6b9d313809421844287d1870c498dc9c05d53ba8a3ecfad8a231d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:13:11.824Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "exit",
+      "orden": "g++ -std=c++23 -Wall -Wextra salir.cpp -o salir; ./salir mal; echo \"código $?\"; ls en-*",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "código 3\nen-marcha\n",
+      "errores": ""
+    },
+    {
+      "id": "excepcion",
+      "orden": "rm -f en-marcha; g++ -std=c++23 -Wall -Wextra -DCON_EXCEPCION salir.cpp -o salir; ./salir mal; echo \"código $?\"; ls en-* 2>/dev/null || echo \"no queda nada\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "código 3\nno queda nada\n",
+      "errores": ""
+    }
+  ]
+}

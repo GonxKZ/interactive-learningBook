@@ -1,0 +1,21 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/giro",
+  "titulo": "Un cubo que gira, con una matriz y con un cuaternión",
+  "archivos": [
+    "giro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror giro.cpp -o giro && ./giro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "60 s:      138 m            1 m"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,14 @@
+{
+  "id": "simt/donde-cae-cada-hilo",
+  "titulo": "Cada hilo dice en qué SM, en qué warp y en qué carril está",
+  "archivos": ["donde.cu"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres bloques de 40 hilos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 donde.cu -o donde && ./donde",
+      "espera": { "clase": "exito", "salida": { "patron": "^bloque 2, hilo 39: SM .\\d, warp \\d+, carril  7$" } }
+    }
+  ],
+  "determinista": false
+}

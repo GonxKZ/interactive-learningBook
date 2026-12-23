@@ -1,0 +1,61 @@
+{
+  "id": "evaluar-al-compilar/ediciones",
+  "huella": "4a596aa6e6ae0f4dab4935ebbe98d3ca1ad6ac378dffeec2706c9b439cd1a06f",
+  "huellas": {
+    "manifiesto": "62393b8f37df1b03b5b568384f475dbe17f69300e54b20aa725de7c8a555a1f0",
+    "archivos": [
+      {
+        "nombre": "bucle.cpp",
+        "huella": "6e4c62add9190a20d95c8e55cb67cd8cd8a81dc6bbab902eb8ef5f3de31c1742"
+      },
+      {
+        "nombre": "lambda.cpp",
+        "huella": "6a844be179c0595b480153df4ea8e2fd383760d993712c454193de4d91f72df9"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "b7a383749fb42c0f0dabf92cfb3c21b87ff41c52fee53e4898465ef5e575b265"
+      },
+      {
+        "nombre": "intento.cpp",
+        "huella": "70e67f1b59b7315afdac7cb61193125242c708b34aa10dc8a3c95566165ae1e7"
+      },
+      {
+        "nombre": "virtual.cpp",
+        "huella": "5fbfd9f6719071f3b65e803b6ae223df6c974ae99ffab7c997957a2f0783b1ab"
+      },
+      {
+        "nombre": "estatica.cpp",
+        "huella": "3444c2539cb8307ba5c3ee7bfb588e366f807a7ab110ed641975beacbfe55436"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "db9e3ed9dabcc942251c3cbce578ebca36f93918d7acd989e2da3f35ba8758d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:12:49.211Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "COMPILADOR=g++ bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            11  14  17  20  23\nbucle       no  sí  sí  sí  sí\nlambda      no  no  sí  sí  sí\nmemoria     no  no  no  sí  sí\nintento     no  no  no  sí  sí\nvirtual     no  no  no  sí  sí\nestatica    no  no  no  no  sí\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "COMPILADOR=clang++ bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            11  14  17  20  23\nbucle       no  sí  sí  sí  sí\nlambda      no  no  sí  sí  sí\nmemoria     no  no  no  sí  sí\nintento     no  no  no  sí  sí\nvirtual     no  no  no  sí  sí\nestatica    no  no  no  no  sí\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "mover/dos-veces",
+  "huella": "c74485377124c4233ae296c44638419e18f8724635c1d77e6e498b7c6380d7d0",
+  "huellas": {
+    "manifiesto": "7e890fb2c0861bc542ee86d3493c8d30130dd641fa3718cf473cc3b483194677",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "ca5145dbd8435b3d2bb5bb68046455a68b68b5de8c860cb5d0cf4d46aea52ff2"
+      },
+      {
+        "nombre": "guardar.cpp",
+        "huella": "3cdb602547c72d0a3cbcf373889443bb5d8bc8d988d5aa7fbe06c90b4eef953b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:57:36.004Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un const con std::move\n    se copia\nun temporal que llega por &&\n    se copia\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "lifetimes/firmas",
+  "titulo": "Lo que promete cada firma",
+  "archivos": [
+    "larga-fuera.rs",
+    "ayuda.rs",
+    "primera-fuera.rs",
+    "miente.rs"
+  ],
+  "pasos": [
+    {
+      "id": "larga-fuera",
+      "titulo": "El segundo texto no llega",
+      "orden": "rustc --edition 2024 larga-fuera.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "ayuda",
+      "titulo": "Con la firma que propone el compilador",
+      "orden": "rustc --edition 2024 ayuda.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0597]"
+      }
+    },
+    {
+      "id": "primera-fuera",
+      "titulo": "La misma llamada con otra firma",
+      "orden": "rustc --edition 2024 primera-fuera.rs && ./primera-fuera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de cinco y seis\ncinco"
+        }
+      }
+    },
+    {
+      "id": "miente",
+      "titulo": "El cuerpo no cumple la firma",
+      "orden": "rustc --edition 2024 miente.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0621]"
+      }
+    }
+  ],
+  "determinista": true
+}

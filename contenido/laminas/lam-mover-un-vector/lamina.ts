@@ -1,0 +1,152 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const cpp23 = (lugar: string) => ({ recurso: '07-spec-2023-wg21-cpp23-n4950', lugar });
+
+const lamina: Lamina = {
+  id: 'lam-mover-un-vector',
+  titulo: 'Un vector antes y después de mover',
+  pregunta: '¿Qué cambia de sitio cuando un vector de un millón de números pasa de `a` a `b`?',
+  omite: [
+    'Los tres punteros son los de la biblioteca de GCC. La norma no dice cómo se guarda un vector por dentro.',
+    'El asignador de memoria, que también se mueve, no ocupa sitio en el caso normal y no aparece.',
+    'El bloque de los números no está a escala. Son ocho millones de bytes, y los dos objetos juntos son 48.',
+  ],
+  fuentes: [cpp23('§24.2.2.2, párr. 15 y 16'), cpp23('§11.4.5.3')],
+  piezas: [
+    {
+      id: 'origen',
+      padre: null,
+      nombre: 'El vector `a`',
+      ingles: 'source',
+      categoria: 'implementacion',
+      queEs: 'Un objeto de 24 bytes, tres direcciones.',
+      porQue: 'Sigue siendo una variable, con su nombre y su sitio, antes y después de mover.',
+      termino: 'objeto-movido',
+    },
+    {
+      id: 'origen/principio',
+      padre: 'origen',
+      nombre: 'Principio',
+      categoria: 'implementacion',
+      queEs: 'Señala al primer número. Después de mover es un puntero nulo.',
+      porQue: 'Es el que el destructor devuelve. Con un nulo no tiene nada que devolver.',
+      sinElla: 'Si se quedara como estaba, `a` y `b` devolverían la misma memoria.',
+    },
+    {
+      id: 'origen/final',
+      padre: 'origen',
+      nombre: 'Final',
+      categoria: 'implementacion',
+      queEs: 'Señala justo detrás del último número. Después es nulo.',
+      porQue: 'Restándole el principio sale cuántos números hay. Nulo menos nulo es cero.',
+    },
+    {
+      id: 'origen/tope',
+      padre: 'origen',
+      nombre: 'Final de lo reservado',
+      categoria: 'implementacion',
+      queEs: 'Señala al final del bloque, haya números o no. Después es nulo.',
+      porQue:
+        'Dice cuándo hay que pedir otro bloque. Con los tres a nulo, `a` lo pedirá en el próximo `push_back`.',
+    },
+    {
+      id: 'destino',
+      padre: null,
+      nombre: 'El vector `b`',
+      ingles: 'target',
+      categoria: 'implementacion',
+      queEs: 'Otro objeto de 24 bytes, en otro sitio.',
+      porQue: 'Es el que nace. Se le han escrito las tres direcciones que tenía `a`.',
+      termino: 'constructor-de-movimiento',
+    },
+    {
+      id: 'destino/principio',
+      padre: 'destino',
+      nombre: 'Principio',
+      categoria: 'implementacion',
+      queEs: 'La dirección que tenía `a`.',
+      porQue: 'Desde ahora es `b` quien tiene que devolver el bloque.',
+    },
+    {
+      id: 'destino/final',
+      padre: 'destino',
+      nombre: 'Final',
+      categoria: 'implementacion',
+      queEs: 'También copiada de `a`.',
+      porQue: '`b.size()` da un millón sin que se haya contado nada.',
+    },
+    {
+      id: 'destino/tope',
+      padre: 'destino',
+      nombre: 'Final de lo reservado',
+      categoria: 'implementacion',
+      queEs: 'También copiada de `a`.',
+      porQue: 'El sitio que sobraba en el bloque pasa a `b` con todo lo demás.',
+    },
+    {
+      id: 'bloque',
+      padre: null,
+      nombre: 'El bloque de los números',
+      ingles: 'heap block',
+      categoria: 'implementacion',
+      queEs: 'Un millón de `double` seguidos, ocho millones de bytes.',
+      porQue: 'No se ha leído ni se ha escrito ninguno. Está en la misma dirección que antes.',
+    },
+    {
+      id: 'copia',
+      padre: null,
+      nombre: 'Lo que habría hecho una copia',
+      categoria: 'implementacion',
+      queEs: 'Otro bloque igual de grande, con los mismos números.',
+      porQue: 'Se habría pedido y se habrían pasado uno a uno, para tirar los de antes un momento después.',
+      cita: cpp23('§24.2.2.2, párr. 13 y 14'),
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'copia',
+      desde: 'origen/principio',
+      hacia: 'destino/principio',
+      explicacion: 'Primero se copia la dirección, y después la de `a` se pone a nulo.',
+    },
+    { tipo: 'copia', desde: 'origen/final', hacia: 'destino/final', explicacion: 'Lo mismo.' },
+    { tipo: 'copia', desde: 'origen/tope', hacia: 'destino/tope', explicacion: 'Y lo mismo.' },
+    {
+      tipo: 'apunta',
+      desde: 'destino/principio',
+      hacia: 'bloque',
+      explicacion: 'A la misma dirección a la que señalaba `a`.',
+    },
+    { tipo: 'posee', desde: 'destino', hacia: 'bloque', explicacion: 'Su destructor lo devolverá.' },
+    {
+      tipo: 'compite',
+      desde: 'copia',
+      hacia: 'bloque',
+      explicacion: 'Con una copia habría dos bloques. Con el movimiento sigue habiendo uno.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'origen/principio',
+      hacia: 'origen',
+      explicacion: 'Al ser nulo, dice que el vector ya no guarda nada.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'mover',
+      titulo: '`std::vector<double> b = std::move(a);`',
+      pasos: [
+        { pieza: 'bloque', texto: 'Hay un millón de números en un bloque.' },
+        { pieza: 'origen', texto: '`a` los tiene. Son tres direcciones.' },
+        { pieza: 'destino/principio', texto: '`b` copia la primera y ya señala al bloque.' },
+        { pieza: 'destino/final', texto: 'Copia la segunda.' },
+        { pieza: 'destino/tope', texto: 'Y la tercera.' },
+        { pieza: 'origen/principio', texto: 'En `a` se escriben tres nulos.' },
+        { pieza: 'destino', texto: 'El bloque tiene un dueño nuevo y no se ha movido de donde estaba.' },
+        { pieza: 'copia', texto: 'Esto es lo que no ha hecho falta hacer.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

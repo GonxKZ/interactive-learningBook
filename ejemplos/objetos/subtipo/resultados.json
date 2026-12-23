@@ -1,0 +1,30 @@
+{
+  "id": "objetos/subtipo",
+  "huella": "9e39db169163b2c3a32efbbbe9e475386a54c9da5eada2a613a5450030760e89",
+  "huellas": {
+    "manifiesto": "651d36ac01e82810796bfbd1e0d1fcf6ce5daf45e4fd7e0deaed7daaa62c3d61",
+    "archivos": [
+      {
+        "nombre": "Sustituye.java",
+        "huella": "ecce97aefd89b51ad55d5e38f22670a94fc124728e2e3e332a15dd273484ab45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:45.479Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "javac Sustituye.java && java Sustituye",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras: 7 y 7\nal revés: ejaep y peaje\n",
+      "errores": ""
+    }
+  ]
+}

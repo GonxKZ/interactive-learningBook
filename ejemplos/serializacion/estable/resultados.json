@@ -1,0 +1,40 @@
+{
+  "id": "serializacion/estable",
+  "huella": "3bccbb437acd427a3616673d6dcf3278a993d984dbf2e3ab5866adf2859fc502",
+  "huellas": {
+    "manifiesto": "941559e9cb8754205cc8a28866ab597a6c3f480b44ae0b9636f01eb5f5f322cd",
+    "archivos": [
+      {
+        "nombre": "escena.proto",
+        "huella": "aadb9358dfef7abca332a7ec7185c423036559e45a7857090421bbbb6faaac5b"
+      },
+      {
+        "nombre": "estable.cpp",
+        "huella": "fc3d05ebc68f8397c422d17fafc65379db5901cc16f22f6e5700a99dcc8de962"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:55:08.610Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.98
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "protoc --cpp_out=. escena.proto && g++ -std=c++23 -O1 -Wall estable.cpp escena.pb.cc -lprotobuf -o estable && ./estable",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿son iguales como mensajes?  sí\nal escribir mil iguales salen 120 textos de bytes distintos\npidiéndole que ordene, 1\n",
+      "errores": ""
+    }
+  ]
+}

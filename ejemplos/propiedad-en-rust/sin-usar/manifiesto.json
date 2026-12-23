@@ -1,0 +1,19 @@
+{
+  "id": "propiedad-en-rust/sin-usar",
+  "titulo": "Un valor que nadie usa",
+  "archivos": [
+    "sin-usar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilarlo",
+      "orden": "rustc --edition 2024 sin-usar.rs",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "unused_must_use"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,77 @@
+{
+  "id": "propiedad-en-rust/caja",
+  "huella": "3d9e063dfe4be65ba66f57a4129ad2e33d32302a44b6ad1551e25f14e97f1861",
+  "huellas": {
+    "manifiesto": "ea38effac8a9c3281199b3e49c18c49f58c4228171f4c343308cf72de38d26d6",
+    "archivos": [
+      {
+        "nombre": "tamanos.rs",
+        "huella": "878de40d5862c957365d539d889e354d680e147b974f235b667e677e5ef8a26a"
+      },
+      {
+        "nombre": "sin-caja.rs",
+        "huella": "321b95843d9b7b37c2f05c85079fae0c5ebec56421690822ed7a0d382f9124dd"
+      },
+      {
+        "nombre": "lista.rs",
+        "huella": "a6cf70338b38f06654c6ac22938ba4f3d722e4052237b21077cdd2a45a49e9fb"
+      },
+      {
+        "nombre": "larga.rs",
+        "huella": "ac1c3a813b7551ce88d25a98448daa9ceddf627d834179567a95e83982339ddb"
+      },
+      {
+        "nombre": "larga-bien.rs",
+        "huella": "f3d4effd661a160e98e43f09f7c93a59b37ea19811d6e655f7afb544ad6596cb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:22.806Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "rustc --edition 2024 tamanos.rs && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lo de dentro 4096, la caja 8\nOption<Box<i32>> 8\nOption<u64>      16\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-caja",
+      "orden": "rustc --edition 2024 sin-caja.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0072]: recursive type `Nodo` has infinite size\n --> sin-caja.rs:1:1\n  |\n1 | struct Nodo {\n  | ^^^^^^^^^^^\n2 |     valor: i32,\n3 |     resto: Option<Nodo>,\n  |                   ---- recursive without indirection\n  |\nhelp: insert some indirection (e.g., a `Box`, `Rc`, or `&`) to break the cycle\n  |\n3 |     resto: Option<Box<Nodo>>,\n  |                   ++++    +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0072`.\n"
+    },
+    {
+      "id": "lista",
+      "orden": "rustc --edition 2024 lista.rs && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la lista empieza en 1\ny sigue: true\nse destruye el 1\nse destruye el 2\nse destruye el 3\n",
+      "errores": ""
+    },
+    {
+      "id": "larga",
+      "orden": "rustc --edition 2024 larga.rs && ./larga",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "un millón de nodos, true\n\nthread 'main' (3) has overflowed its stack\nfatal runtime error: stack overflow, aborting\n"
+    },
+    {
+      "id": "larga-bien",
+      "orden": "rustc --edition 2024 larga-bien.rs && ./larga-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de nodos, true\nliberados\n",
+      "errores": ""
+    }
+  ]
+}

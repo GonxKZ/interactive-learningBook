@@ -1,0 +1,21 @@
+{
+  "id": "cerrojos/palabra",
+  "titulo": "Dormir según lo que valga una palabra",
+  "archivos": [
+    "palabra.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dormir, y despertar a dos y a los demás",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra palabra.cpp -o palabra && ./palabra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^despertar a todos: 1$"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

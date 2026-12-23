@@ -1,0 +1,523 @@
+Este es un árbol de búsqueda. Cada nodo tiene una clave, las menores que ella cuelgan a su izquierda y las mayores, a su derecha.
+
+<Codigo ejemplo="arboles-equilibrados/buscar" archivo="arbol.hpp" region="sitio" />
+
+`sitio` baja comparando. Va a la izquierda si la clave que busca es menor que la del nodo y a la derecha si es mayor, hasta que la encuentra o se le acaba el árbol. Para insertar baja igual y cuelga un nodo donde se acabó. Con veinte mil claves metidas en un orden cualquiera, cada búsqueda mira de media 17,6.
+
+<Predice
+  id="en-orden"
+  pregunta="¿Cuántas mira si las mismas claves se meten de menor a mayor?"
+  ejemplo="arboles-equilibrados/buscar"
+  paso="orden"
+>
+  <Opcion>Unas 14</Opcion>
+  <Opcion>Las mismas, 17,6</Opcion>
+  <Opcion salida="en orden          10000.5 claves miradas por búsqueda">10 000,5</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-equilibrados/buscar" paso="orden" />
+
+La mitad de las claves en cada búsqueda. Cada clave que llega es mayor que todas las que hay, baja siempre por la derecha y se cuelga debajo de la última. Lo que queda es una lista.
+
+  </Respuesta>
+</Predice>
+
+Nadie tiene que hacerlo adrede. Las fechas llegan en orden, y los números de factura, y todo lo que se lea de un archivo ordenado.
+
+Hay muchas maneras de evitarlo y aquí se construyen seis. Con cualquiera de ellas, encontrar una clave entre un millón son unos veinte pasos, o algunos más si se decide a suertes. Queda una cosa que no se ve contando pasos. `std::map` es uno de estos árboles, y en el ordenador donde se han medido estos programas tarda más de tres mil ciclos en dar los suyos.
+
+## Descartar una rama en cada paso
+
+<Desarrolla tema="arbol-binario-de-busqueda" />
+
+Un <Define id="arbol-binario-de-busqueda">árbol binario de búsqueda</Define> cumple una regla en cada nodo. Todas las claves de su rama izquierda son menores que la suya, y todas las de la derecha, mayores <F id="mit-6006-2020-lec06" en="p. 4" />. Habla de la rama entera, y no solo del hijo. Un 9 que cuelga a la derecha de un 3 está bien puesto si se mira solo a su padre. Si los dos están en la rama izquierda de un 7, ya no.
+
+Con esa regla cada comparación descarta todo un lado. En un array ordenado pasa lo mismo, y ahí el lado descartado es siempre la mitad. Lo que añade el árbol es que se puede insertar cambiando un puntero, mientras que el array tendría que mover todas las claves de detrás.
+
+<Laboratorio id="lab08" escena="arboles/veinte-preguntas" />
+
+De la regla sale también el orden. Si se recorre primero la rama izquierda, después el nodo y después la derecha, las claves salen de menor a mayor.
+
+<Codigo ejemplo="arboles-equilibrados/buscar" archivo="quitar.cpp" region="recorrer" />
+
+Se demuestra por inducción. Un árbol vacío no escribe nada, y eso está en orden. Si las dos ramas salen ordenadas, que es lo que se supone de los árboles más pequeños, la izquierda da todas las menores que la clave del nodo, luego va la clave y luego todas las mayores. A una tabla hash no se le puede pedir esto, ni la clave siguiente a otra, ni todas las que hay entre dos fechas.
+
+Quitar una clave tiene más trabajo. Si su nodo no tiene hijos se quita y ya está. Si tiene uno, el hijo ocupa su sitio. Con dos no se puede colgar a ninguno sin más, porque el hueco es uno y las ramas son dos.
+
+<Codigo ejemplo="arboles-equilibrados/buscar" archivo="arbol.hpp" region="quitar" />
+
+Se busca la clave que va justo detrás, que es la menor de la rama derecha y se encuentra bajando siempre por la izquierda. Puesta en el hueco no rompe nada, porque es mayor que todas las de la izquierda y menor que todas las que quedan a la derecha. Y quitarla de donde estaba es fácil. Es la menor de su rama, así que no tiene hijo izquierdo.
+
+## Un árbol que es una lista
+
+<Desarrolla tema="cuando-el-arbol-es-una-lista" />
+
+Todo lo que se hace en el árbol cuesta lo que tenga de alto. Con las claves de menor a mayor cada nodo tiene un solo hijo, el derecho, y la altura es el número de claves. Encontrar la primera cuesta una mirada, la segunda dos, y la última, n. Sumadas dan n(n + 1)/2, y repartidas entre las n salen (n + 1)/2 por búsqueda. Con veinte mil claves son las 10 000,5 del principio. Construirlo ya había costado lo mismo, porque para colgar cada una hubo que pasar por todas las anteriores, doscientos millones de nodos en total.
+
+Si el orden es cualquiera la cosa cambia mucho. La primera clave que llega se queda arriba para siempre, y lo normal es que no sea ni de las menores ni de las mayores, de modo que las demás se reparten a los dos lados. En un árbol así el camino hasta una clave mide de media, como mucho, unas 2 ln n, que son 1,39 veces el logaritmo en base dos <F id="morin-ods-2015" en="lema 7.1, p. 155" />. Es entre un 30 y un 40 % más que en el mejor árbol posible, sin haber hecho nada para conseguirlo.
+
+El problema es que el orden lo decide otro, y hay dos salidas. Una es vigilar la forma del árbol y corregirla cuando se tuerce. La otra es que decida el azar aunque las claves lleguen en orden. Las dos necesitan saber cambiar la forma de un árbol sin estropear el orden.
+
+## Girar sin desordenar
+
+<Desarrolla tema="rotaciones" />
+
+Supón que el 2 está arriba, con el 1 a su izquierda y el 4 a su derecha, y que del 4 cuelgan el 3 y el 5. La rama derecha pesa más. Se puede subir el 4 y dejar que el 2 baje a su izquierda, donde le toca, porque es menor. El único problema es el 3, que estaba justo ahí. Pero al bajar, el 2 ha perdido a su hijo derecho y tiene un sitio libre, que es para claves mayores que 2, y el 3 lo es.
+
+<Ejecucion id="arboles-equilibrados/rotar" />
+
+Es una <Define id="rotacion">rotación</Define>. Tres punteros cambian y ninguna clave se mueve de su nodo. Cualquier rotación a la izquierda es como esta, con ramas enteras en lugar del 1, del 3 y del 5. La de en medio tenía claves mayores que el que baja y menores que el que sube. Después de girar sigue entre los dos. El recorrido en orden pasaba por la rama izquierda, el 2, la de en medio, el 4 y la derecha, y sigue pasando por ahí. Lo que cambia es la altura. La rama del que sube está un piso más arriba, la del que baja, un piso más abajo, y la de en medio se queda como estaba.
+
+<Salida ejemplo="arboles-equilibrados/rotar" paso="ejecutar" />
+
+La rotación a la derecha es la misma película al revés. Con las dos se puede ir de cualquier forma a cualquier otra. Basta con girar a la derecha hasta que el árbol sea una lista, que son como mucho n − 1 giros, y deshacer los que llevarían a la misma lista desde la forma que se quiere <F id="mit-6006-2020-lec07" en="p. 2" />.
+
+Si la que ha crecido es la rama de en medio, girar no sirve, porque es la única que no cambia de piso. Entonces se gira primero el hijo hacia el otro lado, que la deja por fuera, y después el nodo. A las dos juntas se les llama rotación doble.
+
+Muchos programas guardan en cada nodo también la dirección de su padre. El giro es el mismo y hay más que apuntar.
+
+<RayosX id="rx-rotacion-a-la-izquierda" />
+
+## No más de un piso de diferencia
+
+<Desarrolla tema="avl" />
+
+El primer árbol que se corrige solo lo publicaron Adelson-Velsky y Landis en 1962 <F id="mit-6006-2020-lec07" en="p. 1" />. Se conoce por sus iniciales, <Define id="arbol-avl">árbol AVL</Define>, y su regla es que en cada nodo las alturas de los dos lados se diferencien como mucho en uno.
+
+Al insertar una clave solo pueden cambiar de altura las ramas por las que se ha bajado. Se vuelve por el mismo camino, y donde la diferencia haya llegado a dos se gira.
+
+<Codigo ejemplo="arboles-equilibrados/formas" archivo="arboles.hpp" region="avl" />
+
+`equilibrar` tiene los cuatro casos. Pesa la derecha o la izquierda, y lo que sobra está por fuera o por dentro. Si está por dentro, que se nota porque el hijo se inclina hacia el otro lado, hace la rotación doble. Después de insertar, con arreglar un nodo se acaba, porque la rama recupera la altura que tenía antes y más arriba nadie nota nada. Al quitar no siempre la recupera, y puede hacer falta girar en todos los pisos <F id="mit-6006-2020-lec07" en="p. 4" />.
+
+Falta saber si esa regla, que solo mira a cada nodo con sus dos ramas, consigue que el árbol entero sea bajo. Se puede contar al revés. ¿Cuántas claves hacen falta, como poco, para tener un AVL de h pisos? La raíz, una rama de h − 1 pisos y otra que puede quedarse en h − 2, las dos con las claves justas. Con un piso hace falta una clave, con dos, dos, y a partir de ahí cada número es la suma de los dos anteriores más uno.
+
+1, 2, 4, 7, 12, 20, 33, 54, 88, 143…
+
+Son los de Fibonacci menos uno, y crecen un 62 % en cada paso. Por eso la altura no puede pasar mucho de 1,44 · log₂ n. Para 28 pisos hacen falta 832 039 claves, y para 29, 1 346 268. Con un millón, ningún orden de llegada consigue un AVL de 29. Este es el que ha salido, junto a los que vienen después.
+
+<Salida ejemplo="arboles-equilibrados/formas" paso="comparar" />
+
+La altura es el camino más largo y la media, lo que cuesta de verdad una búsqueda. El árbol sin corregir se defiende si las claves llegan revueltas. De menor a mayor no está en la tabla, porque construirlo habría sido pasar por medio billón de nodos. El AVL, con 24 pisos, se queda lejos de su tope, y de media mira 19,34 claves cuando el mejor árbol posible miraría 18,95.
+
+## Nodos que se parten
+
+<Desarrolla tema="arboles-2-3-y-2-3-4" />
+
+Se puede llegar al mismo sitio sin girar nada. Deja que un nodo tenga una clave y dos hijos, o dos claves y tres hijos. Con dos claves, 20 y 50, por ejemplo, los hijos se reparten lo que hay por debajo de 20, entre 20 y 50 y por encima de 50. Es un árbol 2-3. Si se admiten además nodos de tres claves y cuatro hijos, es un 2-3-4.
+
+Una clave nueva no se cuelga debajo. Se mete en la hoja donde le toca, que tiene sitio si no está llena. Si está llena se parte en dos, y la clave de en medio sube al nodo de encima, que necesita una más para separar las dos mitades. Si ese también está lleno le pasa igual, y si llega a partirse la raíz, la clave que sobra se queda sola arriba y es la raíz nueva.
+
+<Laboratorio id="lab08" escena="arboles/partir-un-nodo" />
+
+El único momento en que el árbol gana un piso es ese, y lo gana por arriba, para todas las hojas a la vez. Por eso están siempre a la misma profundidad, sin que haya que mirar ninguna altura. Al partir un nodo, sus dos mitades quedan en el mismo piso en el que estaba él.
+
+Estas son nueve claves entrando una a una en un 2-3-4. Las barras separan los pisos.
+
+<Salida ejemplo="arboles-equilibrados/dos-tres-cuatro" paso="rojinegro" />
+
+Con el 8 se parte la raíz, y con el 7 y el 6, dos hojas. Fíjate en que tener las claves en este orden, saltando de un extremo a otro, no le afecta.
+
+Si todos los nodos tienen dos hijos, el árbol de h pisos tiene 2ʰ − 1 claves, y si tienen más, caben más en los mismos pisos. La altura no pasa nunca de log₂(n + 1). El fastidio está en programarlo. Hay nodos de tres clases, y cuando uno crece hay que convertirlo en otro. En <C id="arboles-para-la-cache">Árboles para la caché</C> se guardan muchas más claves por nodo, por otro motivo, y el esfuerzo compensa.
+
+## Un bit de color
+
+<Desarrolla tema="rojinegro" />
+
+Leo Guibas y Robert Sedgewick contaron en 1978 cómo quedarse con el 2-3-4 y seguir usando nodos de una clave. Un nodo de dos claves se escribe como dos nodos corrientes, uno colgando del otro, y se marca el que cuelga para saber que van juntos. La marca es un color. «We will use red and black as the two colors», dicen <F id="guibas-sedgewick-1978-rbtree" en="p. 8" />.
+
+El <Define id="arbol-rojinegro">árbol rojinegro</Define> es eso. Un nodo rojo forma parte del nodo ancho de su padre, y uno negro empieza otro. El programa de antes, en realidad, no tiene ningún 2-3-4. Construye un rojinegro y al escribirlo junta cada negro con sus rojos.
+
+<Lamina id="lam-nodo-rojinegro" recorrido="mismo-arbol" />
+
+De los nodos anchos salen las dos reglas, que suelen darse sin decir de dónde vienen. No puede haber dos rojos seguidos, porque un nodo de tres claves se dibuja con la de en medio en negro y las otras dos colgando de ella. Y de la raíz a cualquier hueco hay que pasar por el mismo número de negros, porque cada negro es un piso del 2-3-4 y todas sus hojas están a la misma altura.
+
+La altura sale de juntar las dos. Llama b a los negros de cada camino. Como no hay dos rojos seguidos, el camino más largo alterna y tiene como mucho 2b nodos. Y como todos los caminos tienen al menos b nodos, los b primeros pisos están completos, y ahí ya hay 2ᵇ − 1 claves. Entonces n ≥ 2ᵇ − 1, b no pasa de log₂(n + 1) y la altura no pasa del doble <F id="sedgewick-2008-llrb" en="p. 3" />.
+
+<Ecuacion id="ec-altura-de-un-rojinegro" />
+
+Insertar es traducir lo que hacía el otro. La clave nueva entra en una hoja que ya existe, o sea, de color rojo. Si cuelga de un negro, había sitio y se ha terminado. Si cuelga de un rojo hay que mirar al hermano de su padre.
+
+<Codigo ejemplo="arboles-equilibrados/formas" archivo="arboles.hpp" region="rojinegro" />
+
+Cuando el tío es rojo, el nodo ancho tenía ya tres claves y hay que partirlo. Se hace sin mover nada, pintando de negro al padre y al tío, que pasan a ser dos nodos, y de rojo al abuelo, que se ha ido con el de encima. Puede que allí tampoco quepa, y se repite más arriba. Cuando el tío es negro había sitio, y solo están mal colocados. Un giro, o dos si el nuevo está por dentro, dejan la clave de en medio arriba. Después de eso no hay que seguir subiendo.
+
+En la escena están los dos árboles con las mismas claves.
+
+<Laboratorio id="lab08" escena="arboles/repintar-es-partir" />
+
+En la tabla de antes, los dos primeros hacen casi lo mismo. El AVL mira 19,34 claves de media y gira 0,70 veces por inserción. El rojinegro mira 19,43 y gira 0,58. La diferencia se ve con las claves de menor a mayor, donde el rojinegro llega a 37 pisos, muy cerca de los 39 que le permite su regla, y el AVL se queda en 20. Aun así, la media es 19,33. Solo es largo el camino de la derecha, y por ahí hay muy pocas claves.
+
+<Laboratorio id="lab08" escena="arboles/girar" />
+
+<Instrumento id="ins-rotaciones-y-colores" />
+
+## Siempre a la izquierda
+
+<Desarrolla tema="llrb" />
+
+Un nodo de dos claves se puede dibujar de dos maneras, con el rojo a la izquierda o a la derecha, y las dos aparecen en el código, cada caso con su simétrico. Los programas corrientes ocupan entre cien y doscientas líneas, y en 2008 Sedgewick propuso admitir solo una de las dos, la del rojo a la izquierda <F id="sedgewick-2008-llrb" en="pp. 2 y 4" />. Esta es la variante que deja fuera también los nodos de tres claves, de modo que debajo hay un árbol 2-3. La inserción es la de un árbol sin corregir y tres líneas más.
+
+<Codigo ejemplo="arboles-equilibrados/formas" archivo="arboles.hpp" region="llrb" />
+
+Se ejecutan a la vuelta, en cada nodo del camino. La primera endereza un rojo que ha quedado a la derecha. La segunda gira si hay dos seguidos por la izquierda, y deja un nodo con dos hijos rojos. Son tres claves, una más de las que caben, y la tercera línea lo parte. Que baste con ellas no es evidente. Hay que comprobar que cada forma de colgar una clave acaba, pasando por una, por dos o por las tres, en un nodo permitido o en un rojo que sube y se arregla en el siguiente. El programa lo ha hecho con dos mil juegos de claves al azar, mirando todas las reglas después de cada inserción.
+
+Si la línea que parte se pone antes de bajar, y no al volver, sale un 2-3-4. Los dos programas se diferencian solo en dónde está esa línea <F id="sedgewick-2008-llrb" en="p. 1" />. Este es el 2-3 que hay detrás del código de arriba, con las mismas nueve claves.
+
+<Salida ejemplo="arboles-equilibrados/dos-tres-cuatro" paso="llrb" />
+
+Lo que se ahorra al escribirlo se paga al ejecutarlo. Hace 1,19 giros por inserción, el doble que el otro rojinegro, porque muchas veces gira un nodo que estaba bien solo para inclinarlo hacia el lado convenido.
+
+## Subir lo que se acaba de usar
+
+<Desarrolla tema="splay" />
+
+Los tres anteriores tratan a todas las claves por igual. En un programa de verdad unas pocas se piden mucho más que las otras, y convendría tenerlas arriba. Daniel Sleator y Robert Tarjan publicaron en 1985 un árbol que las lleva solo, y con él empiezan en la cronología los <Hito id="ms-1985-splay-trees-amortized">árboles que se ajustan solos</Hito>. No guarda alturas ni colores. Cada vez que se busca una clave la sube hasta la raíz.
+
+Lo primero que se le ocurre a cualquiera es subirla girando con su padre una y otra vez. Ya se sabía que no funciona <F id="sleator-tarjan-1985-splay" en="pp. 654 y 655" />. Si las claves están en fila, la que se busca llega arriba y las demás siguen en fila. Hay que subirla de dos en dos, y el <Define id="arbol-splay">árbol splay</Define> distingue tres casos.
+
+- Zig. Solo queda un piso, y se gira con la raíz.
+- Zig-zag. El nodo y su padre cuelgan hacia lados distintos. Se gira el nodo con su padre y después con su abuelo, lo mismo que en la rotación doble.
+- Zig-zig. Cuelgan hacia el mismo lado. Se gira primero el padre con el abuelo, y después el nodo con su padre.
+
+<Codigo ejemplo="arboles-equilibrados/splay" archivo="splay.hpp" region="subir" />
+
+Los dos primeros hacen exactamente lo que haría quien sube de uno en uno. Solo el tercero es distinto, y solo en qué giro va antes.
+
+<Predice
+  id="de-dos-en-dos"
+  pregunta="Diez mil claves entran en orden y después se piden, también en orden, varias veces. Subiendo de uno en uno, cada búsqueda da de media 5000,5 giros. ¿Cuántos da subiendo de dos en dos?"
+  ejemplo="arboles-equilibrados/splay"
+  paso="pasadas"
+>
+  <Opcion>Los mismos, porque son las mismas claves</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion salida="de dos en dos           4.4        4.4        4.4">Menos de cinco</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-equilibrados/splay" paso="pasadas" />
+
+De 5000,5 a 4,4 por cambiar el orden de dos giros. Abajo se ve por qué. Con mil claves en fila, buscar la del fondo cuesta 999 giros de cualquiera de las dos maneras, y después de uno en uno quedan mil pisos y de dos en dos, 502.
+
+  </Respuesta>
+</Predice>
+
+El zig-zig dobla el camino por la mitad. Todos los nodos que había entre la raíz y la clave buscada quedan más o menos a la mitad de profundidad <F id="sleator-tarjan-1985-splay" en="p. 656" />, y la siguiente que ande por allí lo encuentra hecho.
+
+## Lo que se ahorra para después
+
+<Desarrolla tema="analisis-del-splay" />
+
+Una búsqueda puede costar 999 giros y no hay manera de impedirlo. Lo que sí se puede demostrar es que muchas seguidas no cuestan eso. Es un <T id="analisis-amortizado">análisis amortizado</T>, como el del vector que se dobla, y Sleator y Tarjan llaman tiempo amortizado a la media de una operación dentro de la peor secuencia de operaciones <F id="sleator-tarjan-1985-splay" en="p. 653" />.
+
+En el vector, cada inserción barata dejaba pagado un trozo de la próxima mudanza. Aquí se le pone al árbol un número que dice lo torcido que está. Para cada nodo se cuenta cuántas claves cuelgan de él, contándose a sí mismo, y se toma el logaritmo en base dos. El potencial es la suma de todos.
+
+<Codigo ejemplo="arboles-equilibrados/splay" archivo="potencial.cpp" region="potencial" />
+
+En una fila de mil claves de los nodos cuelgan mil, 999, 998… y casi todos los logaritmos son grandes. En un árbol bajo la mitad de los nodos son hojas, con logaritmo cero. Una búsqueda cara sale cara porque el árbol estaba torcido, y al pasar lo endereza. Se paga con lo que baja el potencial.
+
+<Salida ejemplo="arboles-equilibrados/splay" paso="potencial" />
+
+La primera da 999 giros y el potencial baja 4252. La suma de las dos cosas es negativa. Lo que demuestran es que esa suma no pasa nunca de 3 log₂ n + 1, sea cual sea el árbol y la clave <F id="sleator-tarjan-1985-splay" en="p. 658" />. Con mil claves, 30,9. En veinte mil búsquedas al azar la peor se ha quedado en 24.
+
+Sumando muchas, los cambios del potencial se cancelan unos con otros y solo quedan el del principio y el del final. En m búsquedas los giros no pasan de m veces ese tope más el potencial que hubiera al empezar, que es como mucho n log₂ n. Si m es bastante mayor que n, cada una sale a unos pocos logaritmos.
+
+La demostración está en el zig-zig. Al subir dos pisos, los nodos que cuelgan de la clave antes de girar y los que cuelgan de su abuelo después son dos grupos sin nada en común, y entre los dos no juntan más que los que cuelgan de ella al final. Si dos partes suman como mucho uno, la suma de sus logaritmos es como mucho −2, y ese 2 es justo lo que hace falta para pagar los dos giros. Subiendo de uno en uno los grupos se solapan, no sobra nada, y cada giro se tiene que pagar aparte. Por eso no hay tope.
+
+## Prioridades al azar
+
+<Desarrolla tema="treaps" />
+
+Volvamos a lo que se vio con las claves revueltas. Un árbol sin corregir sale bien si el orden es cualquiera. Se puede echar a suertes el orden aunque las claves lleguen en fila. A cada una se le da al entrar una prioridad al azar, y se mantiene el árbol que habría salido metiéndolas de mayor a menor prioridad.
+
+Ese árbol tiene arriba la de más prioridad, a un lado las menores y al otro las mayores, y cada rama está hecha igual. Así que se reconoce porque ningún hijo tiene más prioridad que su padre. Para una lista de claves y prioridades distintas solo hay uno. Raimund Seidel y Cecilia Aragon le pusieron <Define id="treap">treap</Define>, de *tree* y *heap* <F id="seidel-aragon-1996-treaps" en="p. 5" />. Jean Vuillemin lo había descrito en 1980 con otro nombre, árbol cartesiano, y ellos lo cuentan en una nota de la misma página.
+
+Una clave nueva se cuelga abajo y sube girando con su padre mientras tenga más prioridad que él.
+
+<Codigo ejemplo="arboles-equilibrados/formas" archivo="arboles.hpp" region="treap" />
+
+En la tabla, el treap mira 24,98 claves de media y el árbol sin corregir, 25,30. Son la misma clase de árbol. Pero con las claves de menor a mayor el treap se queda en 24,75, y al otro ni se le pudo medir. Mira un 30 % más de claves que un AVL, y a cambio no hay casos que distinguir ni alturas que poner al día. Los giros por inserción son, de media, menos de dos <F id="seidel-aragon-1996-treaps" en="p. 1" />, y en la tabla, con el redondeo, sale 2,00.
+
+Quien quiera estropearlo eligiendo las claves tendría que conocer también las prioridades. En <C id="tablas-hash">Tablas hash</C> pasaba lo mismo con la función elegida al azar. Lo que se promete vale para cualquier entrada, y lo único que puede salir mal son los dados.
+
+## Una lista con atajos
+
+<Desarrolla tema="skip-lists" />
+
+William Pugh quitó hasta el árbol. En una lista ordenada hay que pasar por todas las claves. Si uno de cada dos nodos tuviera además un puntero al que está dos más allá, se tardaría la mitad. Con otro piso para uno de cada cuatro, que lleve cuatro más allá, la mitad de eso. Con pisos suficientes se busca en tantos pasos como en un árbol. Lo malo es insertar, porque un nodo nuevo cambia de sitio a todos los que van detrás, y al que le tocaba tener tres pisos le toca ahora tener uno.
+
+Lo que propuso Pugh es no molestarse. Cada nodo echa a suertes sus pisos cuando nace y se queda con ellos <F id="pugh-1990-skiplists" en="pp. 1 y 3" />. Está en el primero, tira una moneda para estar en el segundo, otra para el tercero, y para cuando sale cruz. En cada piso queda más o menos la mitad de los nodos del de abajo, que es lo que hacía falta, aunque no estén bien repartidos. Es una <Define id="skip-list">skip list</Define>, y en la cronología comparte <Hito id="ms-1990-pugh-skiplists-fenwick">hito</Hito> con los <T id="arbol-de-fenwick" adelanto="unos arrays que se recorren como árboles y dan sumas de trozos">árboles de Fenwick</T>, que están en <C id="consultas-de-intervalo">Consultas sobre intervalos</C>.
+
+<Codigo ejemplo="arboles-equilibrados/saltos" archivo="lista.hpp" region="buscar" />
+
+Empieza en el piso más alto. Avanza mientras la clave siguiente sea menor que la buscada, y cuando se va a pasar baja uno. Para insertar se hace el mismo camino, y en cada piso donde esté el nodo nuevo se engancha entre los dos que haya. No hay casos ni nada que girar.
+
+<Codigo ejemplo="arboles-equilibrados/saltos" archivo="lista.hpp" region="insertar" />
+
+Los pasos se cuentan mejor andando hacia atrás, desde la clave hasta la salida. En cada nodo, la mitad de las veces hay otro piso y se sube. La otra mitad se retrocede un nodo. Así que subir un piso cuesta de media dos pasos, y si la parte de los nodos que sube es p, 1/p. Y los pisos que hay que subir son, más o menos, el logaritmo de n en base 1/p <F id="pugh-1990-skiplists" en="p. 4" />.
+
+<Ecuacion id="ec-pasos-de-una-skip-list" />
+
+<Salida ejemplo="arboles-equilibrados/saltos" paso="contar" />
+
+Mueve p en la fórmula entre un medio y un cuarto. Los pasos casi no cambian, y en la tabla tampoco. Con un cuarto hay la mitad de pisos y en cada uno se anda el doble. Lo que sí cambia es la memoria. Con un medio cada clave gasta dos punteros de media y con un cuarto, uno y un tercio, menos que un árbol. Pugh recomienda un cuarto <F id="pugh-1990-skiplists" en="p. 5" />.
+
+<Instrumento id="ins-skip-list" />
+
+## Cuántas van delante
+
+<Desarrolla tema="aumentar-un-arbol" />
+
+Ni el árbol ni la lista saben contestar cuántas claves hay menores que una, o cuál es la que está en medio. En un array ordenado eso es la posición. En un árbol hay que contar, a no ser que esté contado.
+
+Si cada nodo guarda cuántas claves hay en su rama, con él incluido, las dos preguntas se contestan bajando una vez. Es un <Define id="arbol-aumentado">árbol aumentado</Define>.
+
+<Codigo ejemplo="arboles-equilibrados/kesima" archivo="arbol.hpp" region="preguntas" />
+
+`kesima` mira cuántas hay a la izquierda. Si son justo las que tenía que dejar delante, es esta. Si son más, está a la izquierda. Si son menos, está a la derecha, y de las que tenía que saltarse ya se ha saltado las de la izquierda y el nodo. `menores` baja buscando la clave, y cada vez que va a la derecha suma lo que deja atrás.
+
+Mantener la cuenta cuesta poco. Al insertar cambia en los nodos del camino, y al girar, en los dos que cambian de piso. Primero se corrige el que baja, porque la cuenta del que sube depende de la suya.
+
+<Codigo ejemplo="arboles-equilibrados/kesima" archivo="arbol.hpp" region="insertar" />
+
+<Salida ejemplo="arboles-equilibrados/kesima" paso="probar" />
+
+El campo puede ser otro. El AVL guarda la altura, y en <C id="consultas-de-intervalo">Consultas sobre intervalos</C> se guardan sumas y máximos. Hace falta que se pueda calcular con el nodo y lo que tienen apuntado sus dos hijos <F id="mit-6006-2020-lec07" en="pp. 4 y 5" />. El puesto de cada clave, que parece lo más directo para estas preguntas, no cumple. Meter una clave más pequeña que todas cambiaría el puesto de todas, y habría que corregir el árbol entero <F id="mit-6046j-2015-lec09" en="p. 2" />.
+
+## Un árbol por cada versión
+
+<Desarrolla tema="copia-de-caminos" />
+
+Un editor que sabe deshacer tiene que poder volver al estado de antes. Si el texto está en un árbol, bastaría con conservar el árbol viejo cada vez que se cambia algo. Copiarlo entero sale carísimo, y no hace falta. Una inserción solo toca los nodos de un camino.
+
+Se copian esos y los demás se comparten.
+
+<Codigo ejemplo="arboles-equilibrados/versiones" archivo="versiones.cpp" region="insertar" />
+
+Es el treap de antes, y ningún nodo se modifica. `insertar` devuelve otra raíz. De ella cuelga el camino nuevo, y cada nodo copiado señala por el otro lado a una rama que ya estaba. Quien tenga la raíz de antes sigue viendo el árbol de antes. A esto se le llama <Define id="copia-de-caminos">copia de caminos</Define> <F id="mit-6851-lec1" en="p. 9" />.
+
+El programa mete cien mil claves y guarda las cien mil versiones.
+
+<Salida ejemplo="arboles-equilibrados/versiones" paso="ejecutar" />
+
+Se han creado 22,7 nodos por inserción, los del camino y alguno más por los giros. Copiar el árbol cada vez habría hecho cinco mil millones.
+
+Aquí se paga tener la dirección del padre. Si los nodos la guardaran, los hijos de un nodo copiado tendrían que señalar a la copia, y para eso habría que copiarlos, y a sus hijos, y así todos. Y queda por saber cuándo se puede liberar un nodo que está en miles de versiones. En el programa lo cuenta un `std::shared_ptr`. En los lenguajes donde nada cambia, que es de donde viene la idea, lo hace el recolector de basura, y en <C id="inmutabilidad">Datos que no cambian nunca</C> todas las estructuras son así.
+
+## El nodo de `std::map`
+
+<Desarrolla tema="std-map-por-dentro" />
+
+La norma de C++ no dice qué árbol hay en un `std::map`. Pide que las claves salgan en orden, que las operaciones cuesten lo que en un árbol equilibrado y que <Epi c="norma">insertar no estropee ninguna referencia ni ningún iterador, y quitar, solo los de lo que se quita</Epi> <F id="07-spec-2026-wg21-cpp26-n5050" en="§23.2.7.1, párr. 175" />. Con eso las opciones no son muchas. <Epi c="implementacion">En libstdc++ es un rojinegro, y cada nodo ocupa 48 bytes si la clave y el valor son de 8.</Epi>
+
+<Salida ejemplo="arboles-equilibrados/por-dentro" paso="ejecutar" />
+
+Hay 32 bytes de árbol por 16 de datos. Al color le bastaría un bit y gasta ocho bytes, cuatro suyos y otros cuatro vacíos para que el puntero que va detrás empiece en un múltiplo de 8. El padre sirve para que un iterador encuentre la clave siguiente sin acordarse del camino. Si el nodo tiene rama derecha, es la menor de ella, y si no la tiene se sube hasta llegar desde la izquierda.
+
+Lo último que escribe el programa es un nodo especial. Está dentro del propio `std::map`, no tiene clave y es adonde señala `end()`. Su padre es la raíz, y el de la raíz es él. En los otros dos punteros guarda la menor y la mayor, y así `begin()` no tiene que bajar por todo el árbol y restar uno a `end()` lleva a la última.
+
+<Laboratorio id="lab08" escena="arboles/quitar-la-raiz" />
+
+Al quitar una clave con dos hijos, el programa del principio intercambiaba las claves. Un `std::map` no puede, porque la que se mueve cambiaría de dirección y alguien podría tenerla apuntada. Cuelga el nodo entero en el hueco.
+
+## Veinte viajes
+
+<Desarrolla tema="cada-nivel-un-fallo" />
+
+Un `std::map` con un millón de claves en un orden cualquiera tiene unos veinte pisos. En cada uno se lee una clave, se compara y se lee un puntero.
+
+<Predice
+  id="ciclos-de-un-mapa"
+  pregunta="¿Cuántos ciclos tarda en encontrar una clave de ese millón, elegida al azar?"
+>
+  <Opcion>Unos doscientos</Opcion>
+  <Opcion>Unos ochocientos</Opcion>
+  <Opcion correcta>Más de tres mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-equilibrados/ciclos" paso="resumen" />
+
+La fila es `1048576 map`. La primera columna busca claves al azar y la segunda, ocho que se repiten todo el rato.
+
+  </Respuesta>
+</Predice>
+
+La segunda columna es el mismo árbol y los mismos veinte pisos. Con ocho claves repetidas todos los nodos del camino acaban en la caché, y el procesador adivina a qué lado va cada salto porque ya lo ha visto. Tarda doscientos y pico ciclos, unos diez por nodo. Casi todo lo demás es esperar a la memoria. Una parte más pequeña son saltos mal adivinados, que se ven en la sección siguiente.
+
+<Epi c="implementacion">El `malloc` de glibc añade a cada nodo lo suyo y lo redondea a 64 bytes.</Epi> Un millón de nodos son 64 MiB, y la caché de tercer nivel de este ordenador tiene 16, que además comparte con todo lo que esté en marcha. Los primeros pisos se quedan en ella, porque por ahí pasan todas las búsquedas. Los últimos casi nunca están. Y no se pueden pedir por adelantado, ya que la dirección de cada nodo está escrita en el anterior, como en las listas de <C id="arrays-vectores-y-listas">Arrays, vectores y listas</C>. Son viajes a la memoria uno detrás de otro.
+
+Con ocho millones de claves el árbol solo tiene tres pisos más y la búsqueda pasa de cinco mil ciclos. Con mil, donde todo está en la caché de segundo nivel, son unos doscientos, y en la sección siguiente se verá en qué se van. El logaritmo cuenta pasos, y uno de los de abajo cuesta decenas de veces lo que uno de los de arriba.
+
+Hasta aquí, búsquedas sueltas. Al recorrer el árbol entero de menor a mayor lo que importa es si las claves seguidas están cerca en la memoria, y eso depende de la vida que haya llevado.
+
+<Laboratorio id="lab08" escena="arboles/recien-hecho-y-envejecido" />
+
+## Un array que cabe entero y también tarda
+
+<Desarrolla tema="la-busqueda-binaria-tambien-tropieza" />
+
+La fila `vector` es la misma pregunta a un vector ordenado de parejas, con búsqueda binaria. Gana al árbol en todos los tamaños, y en los grandes por mucho. Sus claves están juntas, así que en cada línea de caché hay cuatro y las últimas comparaciones salen casi gratis.
+
+Lo raro está en las filas de 1024. Mil claves son 16 KiB, y caben enteras en la caché de primer nivel, que tiene 32. Se hacen diez comparaciones. No hay que esperar a la memoria en ninguna, y aun así son unos doscientos ciclos.
+
+La pista está otra vez en la segunda columna, que baja a sesenta con el mismo vector y las mismas diez comparaciones. Con ocho claves repetidas el predictor se aprende los saltos. Con claves al azar no hay nada que aprender. Una búsqueda binaria está hecha para que cada comparación tenga las mismas posibilidades de ir a un lado que al otro, y eso es lo peor que se le puede dar a la <C id="prediccion-de-saltos">predicción de saltos</C>. GCC ha puesto un salto en cada vuelta, y falla la mitad. Cinco fallos cuestan los 130 o 140 ciclos que hay entre las dos columnas, a casi treinta cada uno.
+
+Al árbol pequeño le pasa lo mismo. Con mil claves los dos tardan casi igual, y la mayor parte del tiempo se va en volver de los saltos fallados. En <C id="arboles-para-la-cache">Árboles para la caché</C> se atacan las dos cosas, los viajes juntando claves en cada nodo y los saltos quitándolos.
+
+## Cuándo compensa escribir al leer
+
+<Desarrolla tema="splay-con-accesos-sesgados" />
+
+Falta medir el splay en lo suyo. Se le piden claves con distinta fama. Con s = 1, la más pedida sale el doble de veces que la segunda, el triple que la tercera y así. Con s = 0 salen todas por igual, y con 1,5 o con 2 unas pocas se lo llevan casi todo.
+
+<Codigo ejemplo="arboles-equilibrados/sesgo" archivo="medir.cpp" region="consultas" />
+
+<Salida ejemplo="arboles-equilibrados/sesgo" paso="medir" />
+
+Si todas se piden por igual pierde siempre. Da más pasos que un rojinegro, porque nadie le cuida la forma, y además tiene que girar en todos ellos. Con dieciséis mil claves pierde también cuando hay favoritas, salvo que lo sean muchísimo. Los nodos del mapa ocupan un mebibyte, que es lo que tiene la caché de segundo nivel, y ahorrar pisos no paga los giros.
+
+Con un millón la cosa se da la vuelta desde s = 1. Los pisos que se ahorra eran los caros. Las claves famosas están arriba, juntas, y sus nodos no salen de la caché, mientras que en el rojinegro cada una está donde le tocó, al final de su propio camino.
+
+Es una apuesta sobre cómo se van a pedir las claves. Y tiene una condición que estas medidas no enseñan. Buscar en un splay escribe en él. Dos hilos no pueden leerlo a la vez, y las líneas y las páginas por las que pasa quedan modificadas y hay que devolverlas a la memoria <F id="seidel-aragon-1996-treaps" en="p. 3" />.
+
+## Ejercicios
+
+<Ejercicio id="siete-en-fila" titulo="Siete claves en fila" tipo="lapiz">
+
+Mete las claves del 1 al 7, en orden, en un AVL y en un rojinegro que se inclina a la izquierda. Dibuja el árbol después de cada una y apunta cuántas veces giras.
+
+<Pista>
+
+En el AVL, el primer giro llega con el 3. En el otro llega con el 2, que ha quedado colgando a la derecha y es rojo.
+
+</Pista>
+
+<Solucion>
+
+Cada nodo está entre paréntesis, con lo que cuelga a cada lado.
+
+<Salida ejemplo="arboles-equilibrados/siete" paso="ejecutar" />
+
+Los dos acaban en el árbol perfecto, con cuatro giros, y no pasan por los mismos sitios. El AVL gira cuando una rama tiene dos pisos más que la otra. El segundo gira con el 2, el 4 y el 6 solo para que el rojo quede a la izquierda, con el 5 pinta abajo y gira arriba, y con el 3 y el 7 solo pinta.
+
+El rojinegro corriente acaba con cuatro pisos y tres giros. Hace menos porque su regla le deja estar peor.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="el-avl-mas-flaco" titulo="El AVL más flaco" tipo="lapiz">
+
+Dibuja un AVL de cinco pisos con las menos claves posibles. Después di qué altura puede tener como mucho un AVL de cien claves y qué altura puede tener como mucho un rojinegro de cien.
+
+<Pista>
+
+Empieza por el de un piso y el de dos. El de tres se hace con una raíz y esos dos.
+
+</Pista>
+
+<Solucion>
+
+El de cinco pisos tiene 12 claves. Es una raíz con el de cuatro pisos a un lado, que tiene 7, y el de tres al otro, que tiene 4. Hay varios, porque en cada nodo se puede elegir qué lado es el alto.
+
+Con cien claves, la lista 1, 2, 4, 7, 12, 20, 33, 54, 88, 143 dice que para nueve pisos hacen falta 88 y para diez, 143. El tope es nueve. En el rojinegro, 2 · log₂ 101 son 13,3, y el tope es trece. El árbol más bajo posible de cien claves tiene siete.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cada-cuantas-un-piso" titulo="Cada cuántas claves, un piso" tipo="instrumento">
+
+Vuelve a la escena de las siete claves en fila y sigue poniendo claves mayores que la última. ¿Con cuántas llega el rojinegro a cinco pisos? ¿Y a seis? Con esos números, di con cuántas llegará a siete y a ocho sin ponerlas.
+
+<Laboratorio id="lab08" escena="arboles/libre" />
+
+En esta otra escena puedes probar con claves que no estén en fila.
+
+<Pista>
+
+Apunta la lista entera, desde el primer piso, y resta cada número del siguiente.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="arboles-equilibrados/siete" paso="pisos" />
+
+Desde el segundo piso, las diferencias son 2, 2, 4, 4, 8, 8, 16, 16… Cada dos pisos hace falta el doble de claves, que es lo que dice la fórmula de la altura, 2 · log₂(n + 1). Poner las claves en fila es casi lo peor que se le puede hacer, y aun así cumple. El AVL, con las mismas claves, gana un piso cada vez que se doblan.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="quitar-de-un-treap" titulo="Quitar de un treap" tipo="codigo">
+
+Escribe la función que quita una clave de un treap. No hace falta buscar la siguiente en orden ni copiar nada. Compruébala contra `std::set` con miles de operaciones al azar, y comprueba después de cada una que ningún hijo tenga más prioridad que su padre.
+
+<Pista>
+
+Insertar cuelga la clave abajo y la sube girando. Hazlo al revés.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="arboles-equilibrados/quitar-del-treap" archivo="quitar.cpp" region="quitar" />
+
+Si la clave tiene dos hijos se gira con el de más prioridad, que es el que tiene derecho a estar arriba, y la clave baja un piso. Se repite hasta que le falte un hijo, y entonces el otro ocupa su sitio.
+
+<Salida ejemplo="arboles-equilibrados/quitar-del-treap" paso="ejecutar" />
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-orden-y-peor" titulo="En orden y más despacio" tipo="lapiz">
+
+En la medida de los ciclos hay dos filas de las que no se ha hablado. En `map-en-orden` las claves se metieron de menor a mayor. `malloc` va dando los nodos uno detrás de otro, cada 64 bytes, así que las claves vecinas están juntas en la memoria. Tendría que ir mejor y con un millón va peor. En `map-con-huecos` se hizo lo mismo pidiendo de vez en cuando algo de otro tamaño entre nodo y nodo, y se arregla. ¿Qué pasa?
+
+La caché de primer nivel tiene 64 conjuntos de 8 líneas, y una dirección va al conjunto que diga el resto de dividir su número de línea entre 64.
+
+<Pista>
+
+Numera los nodos por orden de clave. ¿Qué números tienen los que están en los pisos de arriba, y cada cuánto se repiten?
+
+</Pista>
+
+<Solucion>
+
+Los nodos van seguidos, así que el de la clave k está en la línea k, contando desde el primero. El árbol que sale es casi perfecto. Las claves impares están en las hojas, las que se dividen entre 2 y no entre 4, en el piso siguiente, y así hacia arriba. Quitando los seis pisos de abajo, todos los números que quedan son múltiplos de 64, y todos van al mismo conjunto.
+
+Este programa cuenta, para cada búsqueda, cuántos nodos de su camino se disputan el conjunto más lleno, en la caché de primer nivel y en la de segundo, que tiene 2048.
+
+<Salida ejemplo="arboles-equilibrados/mismo-conjunto" paso="ejecutar" />
+
+Hay sitio para ocho, también en la de segundo nivel, y quieren entrar catorce en una y más de nueve en la otra. Los nodos de arriba, que son los que pide todo el mundo, se echan unos a otros de las dos cachés. Con las claves revueltas, o con unos cuantos huecos de tamaño cualquiera, las direcciones pierden el compás y se reparten. Es un <T id="fallo-de-conflicto">fallo de conflicto</T>, el mismo que da una matriz cuyo lado es una potencia de dos.
+
+Si vas a medir un árbol, mira en qué orden metes las claves.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cual-pondrias" titulo="Cuál pondrías" tipo="diseno">
+
+Elige una estructura para cada caso y di qué perderías con otra.
+
+1. La clasificación de un juego en línea con un millón de jugadores. Las puntuaciones cambian a todas horas y cada jugador quiere saber en qué puesto va.
+2. Las palabras de un corrector ortográfico. Se cargan al arrancar y no cambian nunca.
+3. El texto de un editor en el que se puede deshacer sin límite.
+4. Una agenda en la que se pide todo lo que hay entre dos fechas.
+5. Los usuarios de una web, que se buscan por su identificador y nunca en orden.
+
+<Pista>
+
+Mira qué se pregunta, qué cambia y quién elige las claves.
+
+</Pista>
+
+<Solucion>
+
+1. Un árbol aumentado con el tamaño de cada rama. El puesto es cuántos tienen más puntos, y se contesta bajando una vez. Un `std::map` tiene el orden y no sabe contar, y habría que recorrerlo.
+2. Un vector ordenado. No hay que insertar, que era lo caro, y en la medida de antes busca más deprisa que `std::map` en todos los tamaños. Además no gasta punteros.
+3. Un árbol con copia de caminos, donde deshacer es volver a la raíz de antes. Con otro hay que apuntar cada cambio y saber hacerlo al revés.
+4. `std::map` va bien. Se busca la primera fecha y se avanza. Las fechas llegan casi siempre en orden, así que un árbol sin corregir acabaría siendo una lista.
+5. Ninguno. Una tabla hash no guarda el orden, que aquí no hace falta, y la encuentra en unos pocos viajes a la memoria.
+
+</Solucion>
+</Ejercicio>

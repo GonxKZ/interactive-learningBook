@@ -1,0 +1,41 @@
+{
+  "id": "repartir-datos/swim",
+  "huella": "4cf7a91081a462ede7418fe17e15ad2c6938be5afe4744454dd5f83f3b5d7c43",
+  "huellas": {
+    "manifiesto": "1852a3e30d5a86e63db6c1b71fef90ed384c90d79cbcef2ddc4c9791807ec6b8",
+    "archivos": [
+      {
+        "nombre": "rumores.py",
+        "huella": "57c07c6bc3645eff80f65a3d0dbb7779dc2499b1016cbc9efb130ab81ea6fc3a"
+      },
+      {
+        "nombre": "sondeo.py",
+        "huella": "64808784a0de650adda7cf3654ad218d2ba0450bfb243fd80c41d0bf4b99830c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:44:41.295Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "rumores",
+      "orden": "python3 rumores.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "miembros   de media   la más larga   log2 n + ln n\n      10        6.1             12             5.6\n     100       12.4             21            11.2\n    1000       17.9             24            16.9\n   10000       24.1             28            22.5\n",
+      "errores": ""
+    },
+    {
+      "id": "sondeo",
+      "orden": "python3 sondeo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "miembros   latidos de todos a todos   sondeos y respuestas\n      10                    90                    20\n     100                  9900                   200\n    1000                999000                  2000\n\nperiodos hasta que alguien pregunta: 1.57, y e / (e - 1) es 1.58\nuno concreto, al azar      100 de media   739 como mucho\nuno concreto, por turno     59 de media   189 como mucho\n\nse pierden   vivos que no contestan, de cada mil sondeos\n             preguntando uno   con ayuda de tres\n       1%              19.8               0.00\n       5%              98.2               0.51\n      10%             190.8               7.78\n",
+      "errores": ""
+    }
+  ]
+}

@@ -38,6 +38,8 @@
   .reem-abajo {
     inset-block-end: 0;
     padding-block-start: var(--e1);
+    /* Lo que se desliza no asoma por el margen de abajo. */
+    box-shadow: 0 var(--contorno) var(--papel-elevado);
   }
 
   .reem-marcos {

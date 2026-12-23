@@ -123,7 +123,8 @@ const lamina: Lamina = {
       tipo: 'alimenta',
       desde: 'pisos/uno',
       hacia: 'linea',
-      explicacion: 'Estando en la casilla 1 ya se sabe que dentro de cuatro pasos hará falta una de las 16 a 31.',
+      explicacion:
+        'Estando en la casilla 1 ya se sabe que dentro de cuatro pasos hará falta una de las 16 a 31.',
     },
   ],
   recorridos: [
@@ -146,7 +147,10 @@ const lamina: Lamina = {
         { pieza: 'pisos/dos', texto: 'El 8 sí es menor. A la 5, que es 2 · 2 + 1.' },
         { pieza: 'pisos/tres', texto: 'El 12 también. A la 11.' },
         { pieza: 'pisos/cuatro', texto: 'El 14 no es menor, y ya no hay más pisos. Es la respuesta.' },
-        { pieza: 'linea', texto: 'En un árbol más alto, en cada uno de esos pasos se habría pedido una línea.' },
+        {
+          pieza: 'linea',
+          texto: 'En un árbol más alto, en cada uno de esos pasos se habría pedido una línea.',
+        },
       ],
     },
   ],

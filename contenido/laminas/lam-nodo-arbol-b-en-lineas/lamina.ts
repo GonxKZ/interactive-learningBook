@@ -166,8 +166,14 @@ const lamina: Lamina = {
       id: 'buscar',
       titulo: 'La misma búsqueda en los dos',
       pasos: [
-        { pieza: 'nodo/claves', texto: 'Se piden las dos líneas de claves a la vez y se comparan las veinte.' },
-        { pieza: 'nodo/hijos', texto: 'Son menores nueve, así que toca el décimo hijo. Está en la tercera línea.' },
+        {
+          pieza: 'nodo/claves',
+          texto: 'Se piden las dos líneas de claves a la vez y se comparan las veinte.',
+        },
+        {
+          pieza: 'nodo/hijos',
+          texto: 'Son menores nueve, así que toca el décimo hijo. Está en la tercera línea.',
+        },
         { pieza: 'nodo', texto: 'Tres líneas, y de 21 caminos queda uno.' },
         { pieza: 'binario/primero', texto: 'Aquí se trae una línea para una clave.' },
         { pieza: 'binario/segundo', texto: 'Se espera a que llegue para saber cuál es la siguiente.' },

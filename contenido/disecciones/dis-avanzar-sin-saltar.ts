@@ -112,7 +112,8 @@ const diseccion: Diseccion = {
       tipo: 'controla',
       desde: 'avance',
       hacia: 'avance/clave',
-      explicacion: 'La clave de la vuelta siguiente depende de dónde haya quedado `base`, y hay que esperarla.',
+      explicacion:
+        'La clave de la vuelta siguiente depende de dónde haya quedado `base`, y hay que esperarla.',
     },
   ],
   recorridos: [

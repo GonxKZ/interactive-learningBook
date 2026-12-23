@@ -1,0 +1,64 @@
+{
+  "id": "reciclar-memoria-compartida/pila",
+  "huella": "3c5378858be3a8d21a6cf020638e7824577fad502590085722f6d5364040a46e",
+  "huellas": {
+    "manifiesto": "9819db4359c7c39fa55a587fcad95f21900f74c3df14242f04a1f4231e29e29f",
+    "archivos": [
+      {
+        "nombre": "peligro.h",
+        "huella": "c6ebf1ab645589f171b9c99643a19ab57515853a45e31a50b0d43e86cf895459"
+      },
+      {
+        "nombre": "pila.h",
+        "huella": "5611e6e82b830cb9572ff1749251d557c2931732882faaab384a31737027b056"
+      },
+      {
+        "nombre": "pila.cpp",
+        "huella": "9ced79aee404ed8e8363b6bb9c2716c7f583cbf25eec4b74383363172daf2013"
+      },
+      {
+        "nombre": "aba.cpp",
+        "huella": "2e30030075e41c4b3b250c5d172bdd28c9549357509f41ab8eb2566880e6721a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:35:11.026Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.37
+  },
+  "pasos": [
+    {
+      "id": "sin-cuidado",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=address -DCUIDADO=false pila.cpp -o pila-mal && ./pila-mal 2>&1 | awk '/ERROR/ {print $2, $3}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "AddressSanitizer: heap-use-after-free\n",
+      "errores": ""
+    },
+    {
+      "id": "con-cuidado",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=address pila.cpp -o pila && ./pila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "metido 180000600000\nsacado 180000600000\nsin liberar 0\n",
+      "errores": ""
+    },
+    {
+      "id": "aba",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra aba.cpp -o aba && ./aba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con delete: Ana cambia la cima por un nodo liberado\nretirando : Ana ve que la cima es otra\nsin liberar 0\n",
+      "errores": ""
+    }
+  ]
+}

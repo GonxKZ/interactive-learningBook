@@ -1,0 +1,110 @@
+{
+  "id": "reciclar-memoria-compartida/maneras",
+  "titulo": "Cinco maneras de saber cuándo se puede liberar",
+  "archivos": [
+    "tarifas.h",
+    "contar.h",
+    "barrera.h",
+    "peligro.h",
+    "epocas.h",
+    "reposo.h",
+    "reloj.h",
+    "probar.cpp",
+    "dormido.cpp",
+    "medir.cpp",
+    "publicar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Siete cajas y un dueño",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "reposo +0 +0"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "probar-asan",
+      "titulo": "Lo mismo con AddressSanitizer",
+      "orden": "g++ -std=c++26 -O1 -g -fsanitize=address probar.cpp -o probar-a && ./probar-a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "reposo +0 +0"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "dormido",
+      "titulo": "Una caja que se duerme",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra dormido.cpp -o dormido && ./dormido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "épocas +10000"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Cuánto cuesta cada lectura, contando",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra medir.cpp -o medir && ./medir > medidas.txt && sed -n '1,4p;$p' medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "contar referencias +\\d(.|\\n)*sin cerrojos"
+        }
+      },
+      "limites": {
+        "segundos": 500,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "medir-todo",
+      "titulo": "Cuánto cuesta cada lectura, todas",
+      "orden": "head -9 medidas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "reposo +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 30,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "publicar",
+      "titulo": "Cuánto cuesta cada cambio",
+      "orden": "g++ -std=c++26 -O2 -Wall -Wextra publicar.cpp -o publicar && ./publicar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "reposo +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -88,7 +88,7 @@ for (const medida of PAGINAS) {
   }) => {
     for (const escena of ['un-decimo', 'cerca-del-cero', 'sin-resultado', 'libre']) {
       const banco = await abrirLamina(page, sitio?.url ?? '', escena, medida);
-      await mideSiempreLoMismo(banco, '.flotante-sitio', medida.alto);
+      await mideSiempreLoMismo(banco, '.flotante', medida.alto);
     }
   });
 }

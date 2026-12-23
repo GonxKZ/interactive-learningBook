@@ -1,0 +1,163 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const CPP23 = '07-spec-2023-wg21-cpp23-n4950';
+
+const lamina: Lamina = {
+  id: 'lam-variant-en-memoria',
+  titulo: 'Tres valores en el mismo sitio',
+  pregunta: '¿Cómo se sabe si esos bytes son un entero o un número con decimales?',
+  omite: [
+    'Las alternativas con destructor, que hay que destruir antes de escribir encima.',
+    'Las otras bibliotecas, que pueden colocar el índice en otro sitio.',
+    'La variante que se ha quedado sin valor.',
+  ],
+  fuentes: [{ recurso: CPP23, lugar: '§22.6.3.1' }],
+  piezas: [
+    {
+      id: 'guarda',
+      padre: null,
+      nombre: 'Lo que se guarda',
+      categoria: 'ilustracion',
+      queEs: 'Tres valores, uno detrás de otro, en la misma `std::variant<std::int32_t, double>`.',
+      porQue: 'Cada uno se pone encima del anterior.',
+    },
+    {
+      id: 'guarda/siete',
+      padre: 'guarda',
+      nombre: '`v = 7`',
+      categoria: 'observacion',
+      queEs: 'Un entero de cuatro bytes.',
+      porQue: 'Es la alternativa 0, la primera de la lista.',
+    },
+    {
+      id: 'guarda/uno-y-medio',
+      padre: 'guarda',
+      nombre: '`v = 1.5`',
+      categoria: 'observacion',
+      queEs: 'Un `double`, de ocho bytes.',
+      porQue: 'Es la alternativa 1, y usa todo el sitio.',
+    },
+    {
+      id: 'guarda/nueve',
+      padre: 'guarda',
+      nombre: '`v = 9`',
+      categoria: 'observacion',
+      queEs: 'Otra vez un entero.',
+      porQue: 'Vuelve a la alternativa 0 y solo escribe cuatro bytes.',
+    },
+    {
+      id: 'bytes',
+      padre: null,
+      nombre: 'Los 16 bytes',
+      categoria: 'implementacion',
+      queEs: 'El objeto entero, en libstdc++ y en x86-64.',
+      porQue: 'El `double` obliga a que el tamaño sea múltiplo de 8.',
+      cifras: [
+        { nombre: '`sizeof`', valor: '16 bytes', categoria: 'observacion' },
+        { nombre: 'Los que se usan', valor: '9 bytes como mucho', categoria: 'observacion' },
+      ],
+      termino: 'union-discriminada',
+      cita: { recurso: CPP23, lugar: '§22.6.3.1, párr. 1' },
+    },
+    {
+      id: 'bytes/primeros',
+      padre: 'bytes',
+      nombre: 'Bytes 0 a 3',
+      categoria: 'implementacion',
+      queEs: 'El entero, o la mitad baja del `double`.',
+      porQue: 'Las alternativas comparten el sitio, y todas empiezan en el byte 0.',
+    },
+    {
+      id: 'bytes/siguientes',
+      padre: 'bytes',
+      nombre: 'Bytes 4 a 7',
+      categoria: 'implementacion',
+      queEs: 'La mitad alta del `double`.',
+      porQue: 'Cuando se guarda un entero, aquí queda lo que hubiera antes.',
+      detalle: ['Después del 9 siguen los `f8 3f` del 1.5.'],
+    },
+    {
+      id: 'bytes/indice',
+      padre: 'bytes',
+      nombre: 'Byte 8',
+      categoria: 'implementacion',
+      queEs: 'El índice de la alternativa, 0 o 1.',
+      porQue: 'Sin él, los ocho bytes de antes no se sabrían leer.',
+      sinElla: 'Sería una `union` de C, y habría que acordarse de qué se guardó.',
+      detalle: ['`std::visit` empieza por leerlo.', 'Con un byte sobra para 255 alternativas.'],
+    },
+    {
+      id: 'bytes/relleno',
+      padre: 'bytes',
+      nombre: 'Bytes 9 a 15',
+      categoria: 'implementacion',
+      queEs: 'Siete bytes que no son de nadie.',
+      porQue: 'Dejan la siguiente variante de un array en un múltiplo de 8.',
+      termino: 'relleno',
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'alimenta',
+      desde: 'guarda/siete',
+      hacia: 'bytes/primeros',
+      explicacion: 'Escribe `07 00 00 00`.',
+    },
+    { tipo: 'controla', desde: 'guarda/siete', hacia: 'bytes/indice', explicacion: 'Lo pone a 0.' },
+    {
+      tipo: 'alimenta',
+      desde: 'guarda/uno-y-medio',
+      hacia: 'bytes/primeros',
+      explicacion: 'Escribe cuatro ceros.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'guarda/uno-y-medio',
+      hacia: 'bytes/siguientes',
+      explicacion: 'Escribe `00 00 f8 3f`.',
+    },
+    { tipo: 'controla', desde: 'guarda/uno-y-medio', hacia: 'bytes/indice', explicacion: 'Lo pone a 1.' },
+    {
+      tipo: 'alimenta',
+      desde: 'guarda/nueve',
+      hacia: 'bytes/primeros',
+      explicacion: 'Escribe `09 00 00 00`.',
+    },
+    { tipo: 'controla', desde: 'guarda/nueve', hacia: 'bytes/indice', explicacion: 'Lo vuelve a poner a 0.' },
+    {
+      tipo: 'describe',
+      desde: 'bytes/indice',
+      hacia: 'bytes/primeros',
+      explicacion: 'Dice si son un entero o medio `double`.',
+    },
+    {
+      tipo: 'describe',
+      desde: 'bytes/indice',
+      hacia: 'bytes/siguientes',
+      explicacion: 'Dice si hay que leerlos.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'bytes/indice',
+      hacia: 'bytes/relleno',
+      explicacion: 'El relleno empieza detrás del índice.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'tres-asignaciones',
+      titulo: 'Un 7, un 1.5 y un 9',
+      pasos: [
+        { pieza: 'guarda/siete', texto: 'El 7 ocupa los cuatro primeros bytes.' },
+        { pieza: 'bytes/indice', texto: 'El índice es 0. Hay un entero.' },
+        { pieza: 'guarda/uno-y-medio', texto: 'El 1.5 ocupa los ocho.' },
+        { pieza: 'bytes/siguientes', texto: 'Su mitad alta es `00 00 f8 3f`, y el índice pasa a 1.' },
+        { pieza: 'guarda/nueve', texto: 'El 9 vuelve a ocupar cuatro.' },
+        { pieza: 'bytes/siguientes', texto: 'Aquí no ha escrito nadie, y sigue la mitad del 1.5.' },
+        { pieza: 'bytes/indice', texto: 'El índice es 0 otra vez, así que nadie va a mirar esos bytes.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

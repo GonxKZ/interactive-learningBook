@@ -3,7 +3,7 @@
  * queda en la tensión que se quiera. Con el teclado, las flechas.
  */
 import { useRef, useState } from 'react';
-import type { KeyboardEvent, PointerEvent } from 'react';
+import type { PointerEvent } from 'react';
 import { TENSIONES } from '#dominio/circuitos/conduccion.ts';
 import { decirLectura } from '#dominio/instrumentos/ins-mesa-de-puertas/textos.ts';
 import type { Medidas } from './medidas.ts';
@@ -15,6 +15,20 @@ const TEMBLOR = 6;
 /** Lo que hay que mover el dedo para ir de 0 V a 3,3 V. La ranura es más corta, y con ella no se atinaría. */
 const RECORRIDO = 96;
 const SALTO = 100;
+/** Lo que sube o baja cada tecla. */
+const TECLAS: Readonly<Partial<Record<string, number>>> = {
+  ArrowUp: SALTO,
+  ArrowRight: SALTO,
+  ArrowDown: -SALTO,
+  ArrowLeft: -SALTO,
+  PageUp: 10 * SALTO,
+  PageDown: -10 * SALTO,
+  Home: -TENSIONES.vdd,
+  End: TENSIONES.vdd,
+};
+
+const entreTopes = (mv: number): number =>
+  Math.min(TENSIONES.vdd, Math.max(0, Math.round(mv / SALTO) * SALTO));
 
 interface Props {
   readonly puerto: Puerto;
@@ -29,7 +43,6 @@ interface Props {
 
 export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: Props) {
   const gesto = useRef<{ readonly y: number; readonly mv: number; movido: boolean } | null>(null);
-  const campo = useRef<HTMLInputElement>(null);
   const [enLaMano, coger] = useState<number | null>(null);
   const { nombre, lado, en } = puerto;
   const visto = enLaMano ?? mv;
@@ -48,22 +61,41 @@ export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: 
     if (suyo === null) return null;
     if (Math.abs(clientY - suyo.y) >= TEMBLOR) suyo.movido = true;
     if (!suyo.movido) return null;
-    const llega = suyo.mv - ((clientY - suyo.y) / RECORRIDO) * TENSIONES.vdd;
-    return Math.min(TENSIONES.vdd, Math.max(0, Math.round(llega / SALTO) * SALTO));
+    return entreTopes(suyo.mv - ((clientY - suyo.y) / RECORRIDO) * TENSIONES.vdd);
   };
+  const dibujo = (
+    <>
+      <span className="puertas__nombre" data-largo={nombre.length > 2 ? '' : undefined} aria-hidden="true">
+        {nombre}
+      </span>
+      <span className="puertas__ranura" aria-hidden="true">
+        <span className="puertas__pomo" data-lleno={visto > 0 ? '' : undefined}>
+          {visto === 0 ? '0' : visto === TENSIONES.vdd ? '1' : String(visto / 1000).replace('.', ',')}
+        </span>
+      </span>
+    </>
+  );
+  const comun = { className: 'puertas__palanca', style: medidas, 'data-suelta': suelta ? '' : undefined };
+  if (enPapel) return <div {...comun}>{dibujo}</div>;
   return (
-    <div
-      className="puertas__palanca"
-      style={medidas}
-      data-suelta={suelta ? '' : undefined}
-      data-apagada={poner === null ? '' : undefined}
+    <button
+      {...comun}
+      type="button"
+      role="slider"
+      aria-label={`Entrada ${nombre}`}
+      aria-orientation="vertical"
+      aria-valuemin={0}
+      aria-valuemax={TENSIONES.vdd}
+      aria-valuenow={visto}
+      aria-valuetext={decirLectura({ mv: visto, estado: 'alimentado' })}
+      disabled={poner === null}
       onPointerDown={(evento) => {
-        if (poner === null || evento.button !== 0) return;
+        if (evento.button !== 0) return;
         // El libro pasa la página con el mismo gesto: este ya tiene dueño.
         evento.preventDefault();
         evento.currentTarget.setPointerCapture(evento.pointerId);
+        evento.currentTarget.focus({ preventScroll: true });
         gesto.current = { y: evento.clientY, mv, movido: false };
-        campo.current?.focus({ preventScroll: true });
       }}
       onPointerMove={(evento) => {
         const llega = seguir(evento);
@@ -83,41 +115,20 @@ export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: 
         coger(null);
       }}
       onClick={(evento) => {
-        // Un lector de pantalla pulsa sin dedo.
+        // Con el espacio, con Intro y con un lector de pantalla se pulsa sin dedo.
         if (evento.detail === 0) cambiar();
         evento.preventDefault();
       }}
+      onKeyDown={(evento) => {
+        const salto = TECLAS[evento.key];
+        if (salto === undefined) return;
+        // Las flechas también pasan de un paso a otro en el banco.
+        evento.preventDefault();
+        evento.stopPropagation();
+        poner?.(entreTopes(mv + salto));
+      }}
     >
-      <span className="puertas__nombre" data-largo={nombre.length > 2 ? '' : undefined} aria-hidden="true">
-        {nombre}
-      </span>
-      <span className="puertas__ranura" aria-hidden="true">
-        <span className="puertas__pomo" data-lleno={visto > 0 ? '' : undefined}>
-          {visto === 0 ? '0' : visto === TENSIONES.vdd ? '1' : String(visto / 1000).replace('.', ',')}
-        </span>
-      </span>
-      {!enPapel && (
-        <input
-          ref={campo}
-          type="range"
-          aria-label={`Entrada ${nombre}`}
-          aria-orientation="vertical"
-          aria-valuetext={decirLectura({ mv: visto, estado: 'alimentado' })}
-          min={0}
-          max={TENSIONES.vdd}
-          step={SALTO}
-          value={visto}
-          disabled={poner === null}
-          onChange={({ currentTarget }) => {
-            poner?.(Number(currentTarget.value));
-          }}
-          onKeyDown={(evento: KeyboardEvent) => {
-            if (evento.key !== ' ' && evento.key !== 'Enter') return;
-            evento.preventDefault();
-            cambiar();
-          }}
-        />
-      )}
-    </div>
+      {dibujo}
+    </button>
   );
 }

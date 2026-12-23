@@ -30,9 +30,7 @@ async function abrir(pagina: Page, escena: string, ancho = 1100, alto = 900): Pr
 }
 
 const palanca = (donde: Locator, entrada: string): Locator =>
-  donde.locator('.puertas__palanca', {
-    has: donde.page().getByRole('slider', { name: `Entrada ${entrada}`, exact: true }),
-  });
+  donde.getByRole('slider', { name: `Entrada ${entrada}`, exact: true });
 const leido = (donde: Locator): Locator => donde.locator('.puertas__leido').first();
 const pieza = (donde: Locator, id: string): Locator => donde.locator(`[data-pieza="${id}"]`).first();
 const hoja = (donde: Locator): Locator => donde.locator('.puertas__abierta');
@@ -40,7 +38,7 @@ const hoja = (donde: Locator): Locator => donde.locator('.puertas__abierta');
 test('al mover una palanca se enciende la bombilla y se apunta la fila', async ({ page }) => {
   const mesa = await abrir(page, 'luz-de-la-escalera');
   await palanca(mesa, 'a').click();
-  await expect(palanca(mesa, 'a').getByRole('slider')).toHaveAttribute('aria-valuetext', '3,3 V, un 1');
+  await expect(palanca(mesa, 'a')).toHaveAttribute('aria-valuetext', '3,3 V, un 1');
   await expect(leido(mesa)).toHaveText('1', { timeout: 10_000 });
   await expect(pieza(mesa, 'bombilla')).toHaveAttribute('data-encendida', '');
   await expect(pieza(mesa, 'tabla/fila-2').locator('[data-valor]')).toHaveText('1', { timeout: 10_000 });
@@ -58,9 +56,9 @@ test('arrastrada, la palanca se queda a media tensión y el inversor se pone en 
   await page.mouse.down();
   await page.mouse.move(x, y - 48, { steps: 6 });
   await page.mouse.up();
-  const campo = palanca(mesa, 'a').getByRole('slider');
-  await expect.poll(async () => Number(await campo.inputValue())).toBeGreaterThan(1300);
-  expect(Number(await campo.inputValue())).toBeLessThan(2000);
+  const campo = palanca(mesa, 'a');
+  await expect.poll(async () => Number(await campo.getAttribute('aria-valuenow'))).toBeGreaterThan(1300);
+  expect(Number(await campo.getAttribute('aria-valuenow'))).toBeLessThan(2000);
   await expect(mesa.locator('.puertas__letrero')).toHaveAttribute('data-como', 'en-corto', {
     timeout: 10_000,
   });
@@ -68,7 +66,7 @@ test('arrastrada, la palanca se queda a media tensión y el inversor se pone en 
 
 test('con el teclado se mueve la palanca y se abre una puerta', async ({ page }) => {
   const mesa = await abrir(page, 'xor-con-cuatro');
-  const campo = palanca(mesa, 'b').getByRole('slider');
+  const campo = palanca(mesa, 'b');
   await campo.focus();
   await page.keyboard.press('Space');
   await expect(campo).toHaveValue('3300');

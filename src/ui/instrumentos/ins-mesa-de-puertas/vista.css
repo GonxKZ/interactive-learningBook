@@ -476,12 +476,17 @@
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     justify-items: center;
-    padding-block: calc(2 * var(--u));
+    margin: 0;
+    padding: calc(2 * var(--u)) 0;
+    border: 0;
     border-radius: 3px;
     background: var(--papel-elevado);
+    color: var(--tinta);
     box-shadow:
       0 0 0 1px var(--linea-firme),
       1px 3px 3px var(--sombra-de-papel);
+    font-family: inherit;
+    line-height: inherit;
     font-size: calc(var(--letra) * var(--u));
     cursor: pointer;
     touch-action: none;
@@ -496,7 +501,7 @@
     inset: -4px;
   }
 
-  .puertas__palanca[data-apagada] {
+  .puertas__palanca:disabled {
     cursor: default;
   }
 
@@ -517,7 +522,7 @@
     inline-size: 100%;
     display: flex;
     justify-content: center;
-    scale: min(1, 37 / (var(--largo) * var(--letra) * 0.54)) 1;
+    scale: min(1, 37 / (var(--largo) * var(--letra) * 0.6)) 1;
   }
 
   .puertas__ranura {
@@ -555,18 +560,7 @@
     color: var(--sobre-acento);
   }
 
-  /* Solo está para el teclado y el lector de pantalla: con el dedo se mueve la palanca. */
-  .puertas__palanca input {
-    position: absolute;
-    inset: auto 0 0 auto;
-    inline-size: 1px;
-    block-size: 1px;
-    margin: 0;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .puertas__palanca:has(input:focus-visible) {
+  .puertas__palanca:focus-visible {
     outline: var(--trazo-firme) solid var(--foco);
     outline-offset: 2px;
   }

@@ -160,8 +160,9 @@
       display: none;
     }
 
-    .precision__valor {
-      font-size: 0.7em;
+    .precision__cabecera,
+    .precision__grupo {
+      padding-inline-start: var(--e1);
     }
 
     /* Entre el signo, el exponente y la fracción basta con medio hueco. */

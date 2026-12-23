@@ -300,7 +300,7 @@ En la tabla, lo que mandó la antigua había llegado siempre antes de que la nue
 
 <Salida ejemplo="fiabilidad/cron" paso="camino" />
 
-La nueva mira, no lo ve, lo lanza, y después llega el otro. Hace falta que el planificador rechace un trabajo con el nombre de uno que ya tiene. Entonces se podría hasta lanzar los tres otra vez, porque repetirlo no cambia nada. El libro da las dos salidas, y dice que hace falta por lo menos una, que se pueda repetir o que se pueda mirar <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Resolving partial failures»" />.
+La nueva mira y no lo encuentra. Lo lanza, y después llega el otro. Hace falta que el planificador rechace un trabajo con el nombre de uno que ya tiene. Entonces se podría hasta lanzar los tres otra vez, porque repetirlo no cambia nada. El libro da las dos salidas, y dice que hace falta por lo menos una, que se pueda repetir o que se pueda mirar <F id="16_lib_2016_google_sre_24_distributed_periodic_scheduling" en="«Resolving partial failures»" />.
 
 Para las dos hay que saber cómo se llama cada trabajo antes de haberlo lanzado. Los nombres se deciden al anunciarlo y se reparten con el anuncio. Si se llamaran igual todas las noches, pasaría esto cuando la segunda noche se apaga justo después de anunciar:
 

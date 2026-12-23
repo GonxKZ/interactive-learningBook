@@ -1,6 +1,6 @@
 {
   "id": "varias-gpu/tarjetas",
-  "huella": "3b51b74e12c5b8870eb2bcd5b86c35f44a5900f0913282b4221afd6eebc1a541",
+  "huella": "7030e2ba5543e94c0364d8d56afac6372a967196c82860500b4f1102c5a89ce0",
   "huellas": {
     "manifiesto": "61b4ebfdc2429a07d8687cee67e587bef761a0f7be1817c475ab301873cce9f5",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "colectivas.h",
-        "huella": "57bfdcf7926cf8f985f3a1ddc41b47e980be70487a3f825500f2d405b31d5081"
+        "huella": "04a58200bc4ea4ee149c2589b4706ee1be7fc9f9ff3135c71dd6279480247873"
       },
       {
         "nombre": "ver.cpp",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:54:08.801Z",
+  "ejecutado": "2026-12-23T13:54:18.716Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

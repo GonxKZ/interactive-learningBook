@@ -33,5 +33,5 @@ export default definirTermino({
         'El controlador de NVIDIA fija las páginas de la GPU, como el sistema operativo fija las de la RAM.',
     },
   ],
-  citas: [{ recurso: '17-2026-nvidia-gpudirect-rdma-13-5', lugar: 'págs. 7 a 9' }],
+  citas: [{ recurso: '17-2026-nvidia-gpudirect-rdma-13-5', lugar: '§§1.1 a 1.3' }],
 });

@@ -142,7 +142,7 @@ Los trozos de código de este apartado y del de NCCL están escritos con la docu
 
 <Desarrolla tema="nvlink-y-nvswitch" />
 
-Por PCIe, dos GPU se hablan casi veinte veces más despacio de lo que esta lee su propia memoria. NVIDIA tiene para eso otra conexión, <T id="nvlink">NVLink</T>. Una H100 lleva 18 enlaces, y juntos dan 900 GB/s contando los dos sentidos <F id="17-2026-nvidia-hopper-tuning-guide-13-5" en="pág. 11" />. Cuando leas una cifra así, divide entre dos. En un AllReduce cada tarjeta manda y recibe a la vez, y lo que cuenta es lo que sale, 450. Son 33 veces el PCIe de este portátil.
+Por PCIe, dos GPU se hablan casi veinte veces más despacio de lo que esta lee su propia memoria. NVIDIA tiene para eso otra conexión, <T id="nvlink">NVLink</T>. Una H100 lleva 18 enlaces, y juntos dan 900 GB/s contando los dos sentidos <F id="17-2026-nvidia-hopper-tuning-guide-13-5" en="§1.4.3" />. Cuando leas una cifra así, divide entre dos. En un AllReduce cada tarjeta manda y recibe a la vez, y lo que cuenta es lo que sale, 450. Son 33 veces el PCIe de este portátil.
 
 El programa no cambia. Las mismas copias van por NVLink si lo hay.
 
@@ -156,9 +156,9 @@ Fuera de la máquina se acaba el NVLink de las DGX y empieza la red. En las que 
 
 Para mandar un vector a otro servidor hay que llevarlo de la GPU a la tarjeta de red. Las dos están en el PCIe. Lo que se hacía era copiarlo a la RAM, y que la tarjeta de red lo leyera de allí. Son dos viajes por el bus, y la CPU no necesitaba el dato para nada.
 
-Con <Define id="gpudirect-rdma">GPUDirect RDMA</Define> se hace uno. Un dispositivo PCI Express puede enseñar un trozo de su memoria como si fueran direcciones del bus. Ese trozo se llama BAR. La tarjeta de red lee la BAR de la GPU igual que leería la RAM <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="pág. 8" />.
+Con <Define id="gpudirect-rdma">GPUDirect RDMA</Define> se hace uno. Un dispositivo PCI Express puede enseñar un trozo de su memoria como si fueran direcciones del bus. Ese trozo se llama BAR. La tarjeta de red lee la BAR de la GPU igual que leería la RAM <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="§1.1" />.
 
-El hardware ya sabía hacerlo, y lo difícil era ponerse de acuerdo en las direcciones. El controlador de red recibe un puntero de un programa y le pide al sistema operativo que <T id="memoria-fijada">fije esas páginas</T> y le diga dónde están. Con un puntero de la GPU, el sistema operativo no sabe contestar. Se lo tiene que preguntar al controlador de NVIDIA, que fija la memoria de la tarjeta y le da las direcciones <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="pág. 9" />. Hace falta entonces un controlador de red preparado para eso, y que los dos dispositivos cuelguen del mismo complejo raíz, que es la parte de la CPU de donde sale el PCIe. NVIDIA lo ofrece en sus tarjetas profesionales <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="pág. 7" />.
+El hardware ya sabía hacerlo, y lo difícil era ponerse de acuerdo en las direcciones. El controlador de red recibe un puntero de un programa y le pide al sistema operativo que <T id="memoria-fijada">fije esas páginas</T> y le diga dónde están. Con un puntero de la GPU, el sistema operativo no sabe contestar. Se lo tiene que preguntar al controlador de NVIDIA, que fija la memoria de la tarjeta y le da las direcciones <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="§1.3" />. Hace falta entonces un controlador de red preparado para eso, y que los dos dispositivos cuelguen del mismo complejo raíz, que es la parte de la CPU de donde sale el PCIe. NVIDIA lo ofrece en sus tarjetas profesionales <F id="17-2026-nvidia-gpudirect-rdma-13-5" en="cap. 1" />.
 
 ## La biblioteca que elige el camino
 
@@ -190,7 +190,7 @@ Vuelve al código del paso y mira la segunda rama. El ReduceScatter le da a cada
 
 En la última fila de la salida, cada tarjeta guarda 50 números de Adam en lugar de 200, y manda los mismos 600 bytes. Los parámetros finales son iguales bit a bit que los de antes.
 
-Eso es la primera fase, y con muchas tarjetas divide la memoria por 4. La segunda guarda también repartidos los gradientes, y se llega a 8. En la tercera se reparten hasta los parámetros. Cada tarjeta pide los de una capa cuando la va a calcular y los suelta después, y entonces la memoria se divide por el número de tarjetas, a cambio de mandar un 50 % más <F id="17-2020-rajbhandari-zero-sc20" en="pág. 2" />. Con 1024 GPU de 16 GB cabría un modelo de un billón de parámetros.
+Eso es la primera fase, y con muchas tarjetas divide la memoria por 4. La segunda guarda también repartidos los gradientes, y se llega a 8. En la tercera se reparten hasta los parámetros. Cada tarjeta pide los de una capa cuando la va a calcular y los suelta después, y entonces la memoria se divide por el número de tarjetas, a cambio de mandar un 50 % más <F id="17-2020-rajbhandari-zero-sc20" en="pág. 2" />. Con 1024 GPU de 16 GB cabría un modelo de un billón de parámetros <F id="17-2020-rajbhandari-zero-sc20" en="tabla 1" />.
 
 ## Partir las matrices
 
@@ -223,7 +223,7 @@ Megatron parte A por columnas. Así cada tarjeta calcula sumas completas, solo q
 
 Queda un AllReduce al final <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 4" />. La atención se parte igual, porque cada tarjeta puede quedarse con unas cuantas cabezas. Cada capa necesita dos AllReduce en la ida y otros dos en la vuelta, cuando se calculan los gradientes <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 5" />.
 
-Con esto, en 512 tarjetas consiguieron el 76 % de lo que darían 512 que no tuvieran que hablarse <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 1" />. Mandan mucho y muy a menudo, así que es un reparto para tarjetas del mismo servidor.
+Mandan mucho y muy a menudo, así que es un reparto para tarjetas del mismo servidor. Con 512 no partieron las matrices en 512 trozos. Las partieron en ocho, y de eso hicieron 64 copias, cada una con sus ejemplos <F id="17-2019-shoeybi-megatron-lm-tensor-parallelism" en="pág. 6" />. Así llegaron al 76 % de lo que darían 512 tarjetas que no tuvieran que hablarse.
 
 ## Partir las capas
 
@@ -252,7 +252,7 @@ Con más trozos las esquinas pesan menos, y con 32 se trabaja el 91 % del tiempo
 
 ### Los tres a la vez
 
-En los entrenamientos grandes se combinan. Lo que más habla se queda cerca. Las tarjetas de un servidor se reparten las matrices, unos cuantos servidores forman las etapas, y de todo eso se hacen varias copias con ejemplos distintos. Una lección de Stanford trae la tabla de un entrenamiento así, con hasta 3072 GPU <F id="17-2025-stanford-cs149-ai-datacenter-multi-gpu" en="diapositiva 44" />.
+En los entrenamientos grandes se combinan. Lo que más habla se queda cerca. Las tarjetas de un servidor se reparten las matrices, unos cuantos servidores forman las etapas, y de todo eso se hacen varias copias con ejemplos distintos. Una lección de Stanford trae una tabla con diez modelos y el reparto de cada uno. El más pequeño, de 1700 millones de parámetros, usa 32 copias y nada más. El de un billón parte las matrices entre 8, las capas entre 64 y hace 6 copias, y son 3072 GPU <F id="17-2025-stanford-cs149-ai-datacenter-multi-gpu" en="diapositiva 44" />.
 
 | Reparto | Qué tiene cada tarjeta | Qué se mandan | Cuándo |
 | --- | --- | --- | --- |
@@ -267,7 +267,9 @@ En los entrenamientos grandes se combinan. Lo que más habla se queda cerca. Las
 
 Hasta ahora, cuando se manda algo, no se calcula. Sale caro, y cada vez más. De la A100 a la B200, los <T id="tensor-core">Tensor Cores</T> van 7,2 veces más deprisa y el NVLink, 3 <F id="17-2025-stanford-parallelkittens-multi-gpu" en="pág. 1" />. Si una tarjeta calcula el doble de rápido y habla igual de despacio, la parte de hablar ocupa más.
 
-La lección de Stanford trae un ejemplo medido, en unos chips que no son GPU. Es una multiplicación que se reparte entre 8, 16 y 32, con un ReduceScatter al final. Con 8 se calcula durante 66 ms y se comunica durante 9. Con 32, cada uno tiene la cuarta parte del trabajo, 16,5 ms, y la comunicación sube a 15. Haciendo una cosa detrás de otra, los chips no pasarían del 52 %. Haciendo las dos a la vez midieron un 79 % <F id="17-2025-stanford-cs149-ai-datacenter-multi-gpu" en="diapositiva 41" />.
+La lección de Stanford lo enseña con una multiplicación de matrices repartida entre 8, 16 y 32 chips, que no son GPU, con un ReduceScatter al final. Si calcularan siempre a tope, con 8 harían falta 66 ms de calcular y 9 de comunicar. Con 32, cada uno tiene la cuarta parte del trabajo, 16,5 ms, y la comunicación sube a 15. Haciendo una cosa detrás de otra, los 32 no podrían pasar del 52 % de lo que saben calcular. Hicieron las dos a la vez y midieron un 79 % <F id="17-2025-stanford-cs149-ai-datacenter-multi-gpu" en="diapositiva 41" />.
+
+Con 8 chips midieron un 72 %, y sin solapar nada el tope sería del 88,5. Ningún programa llega a su tope, y con tan poca comunicación solapar no aporta gran cosa. Lo que consigue es que el porcentaje no se hunda al añadir chips.
 
 Para hacerlas a la vez basta con que lo que se manda no sea lo que se está calculando. Al entrenar con reparto de datos sale solo. Los gradientes se calculan de la última capa a la primera, así que en cuanto está el de la última se puede empezar a sumar mientras se calcula el de la anterior. En CUDA eso son <C id="streams-y-grafos">dos streams</C>, uno con los kernels y otro con las colectivas.
 
@@ -279,9 +281,9 @@ En el reparto de matrices no hay otra capa con la que entretenerse, porque la si
 
 También existe el problema contrario. Una H100 para un servicio que recibe una petición por segundo está parada casi siempre. Se pueden poner varios programas en la misma tarjeta, y entonces comparten la L2 y la memoria, y si uno la recorre entera los demás van más lentos sin saber por qué.
 
-<Define id="mig">MIG</Define> parte la GPU en el hardware, en siete trozos como mucho. Cada uno tiene sus <T id="sm">SM</T>, su parte de la L2 y sus canales de memoria, y ningún otro pasa por ellos <F id="17-2026-nvidia-mig-user-guide" en="pág. 7" />. Un programa ve su trozo como si fuera una GPU pequeña. Tarda más que en la grande, pero tarda siempre parecido, haga lo que haga el de al lado.
+<Define id="mig">MIG</Define> parte la GPU en el hardware, en siete trozos como mucho. Cada uno tiene sus <T id="sm">SM</T>, su parte de la L2 y sus canales de memoria, y ningún otro pasa por ellos <F id="17-2026-nvidia-mig-user-guide" en="cap. 2" />. Un programa ve su trozo como si fuera una GPU pequeña. Tarda más que en la grande, pero tarda siempre parecido, haga lo que haga el de al lado.
 
-Existe desde Ampere, en algunas tarjetas de centro de datos y profesionales <F id="17-2026-nvidia-mig-user-guide" en="págs. 9 y 10" />. La nuestra no está en la lista:
+Existe desde Ampere, en algunas tarjetas de centro de datos y profesionales <F id="17-2026-nvidia-mig-user-guide" en="cap. 3" />. La nuestra no está en la lista:
 
 <Salida ejemplo="varias-gpu/vecinas" paso="partes" />
 
@@ -333,7 +335,7 @@ Por eso esto casi nunca se hace con una GPU grande. Si uno de los dos es veinte 
 
 El 60 % era perfecto con esas velocidades. Mira las otras dos columnas de la salida. Si A va a la mitad de lo que se esperaba, ese mismo reparto tarda el doble, y B se pasa la mitad del tiempo parado después de hacer su parte. Si el que va lento es B, ocurre lo mismo al revés.
 
-Las velocidades cambian más de lo que uno cree. La CPU la comparten otros programas. La GPU baja de frecuencia cuando se calienta. En este portátil, además, <Epi c="observacion">el enlace PCIe pasa de la cuarta generación a la primera cuando la GPU descansa, y le hemos visto tardar 25 milisegundos o 50 en hacer el mismo trabajo</Epi>. Un reparto medido ayer puede no valer hoy.
+Las velocidades cambian más de lo que uno cree. La CPU la comparten otros programas. La GPU baja de frecuencia cuando se calienta. En este portátil, además, el enlace PCIe <C id="cruzar-el-bus">baja de generación cuando la GPU descansa</C>, y las copias que lo encuentran así van más despacio. Un reparto medido ayer puede no valer hoy.
 
 La solución es no decidirlo. El trabajo se corta en trozos, y el que está libre se lleva los siguientes:
 

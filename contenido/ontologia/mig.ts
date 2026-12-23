@@ -14,5 +14,5 @@ export default definirTermino({
   falsosAmigos: [],
   lenguajes: null,
   vecinos: [{ termino: 'sm', vinculo: 'presupone', explicacion: 'Es una de las cosas que se reparten.' }],
-  citas: [{ recurso: '17-2026-nvidia-mig-user-guide', lugar: 'págs. 7 a 9' }],
+  citas: [{ recurso: '17-2026-nvidia-mig-user-guide', lugar: 'cap. 2 y 3' }],
 });

@@ -1,8 +1,8 @@
 {
   "id": "propiedad-en-rust/hilos",
-  "huella": "8a3c68e0a3f07c99fe6a605d4ca254f6f01cbb70cd31788b3aada8eed2598d69",
+  "huella": "85374d50f9f214b69c8fd565881373411b7c31bd7036a5b3a3fbcaf2df5534c1",
   "huellas": {
-    "manifiesto": "2541645aa5253b7b85c662e732c9705b4871b7b1139d27322da0710faa9e0e84",
+    "manifiesto": "4959ec9bec95c13d5f4afc6600e981244885520c8ecf6e64e006a9fd53e1d532",
     "archivos": [
       {
         "nombre": "suelto.rs",
@@ -11,10 +11,14 @@
       {
         "nombre": "dentro.rs",
         "huella": "5f771e098ecc3bd99a602e4019a52ff1432ed99c23b105628d7860dabe9e8125"
+      },
+      {
+        "nombre": "olvida.rs",
+        "huella": "08e991e18cd667b9d8c8d4819ad23f158b3496c70cbe14db5e2f252a3a6e6e13"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:00:30.372Z",
+  "ejecutado": "2026-12-23T05:24:48.508Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -35,6 +39,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "[14, 16, 18]\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "rustc --edition 2024 olvida.rs && timeout 2 ./olvida",
+      "codigoDeSalida": 124,
+      "senal": null,
+      "salida": "",
       "errores": ""
     }
   ]

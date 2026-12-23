@@ -1,8 +1,8 @@
 {
   "id": "propiedad-en-rust/llamar",
-  "huella": "3827afae1c35efafa477900d291393c4c01af3f2f1bd0fe04e3c1ffdc5e0eb32",
+  "huella": "ceddc021e18f64a662d86696ffe3dfbefd9740c1f4ccdfd7f729e2e90f7c0897",
   "huellas": {
-    "manifiesto": "4730a21ec2ccf7553991ce6ee14b58617b710e2b27f1bfddb2dd30e3938aa28c",
+    "manifiesto": "a3b3b344ca6e7957682f5e6ea41cc8b55970bd39852e628b9bba9f2ba7fa5591",
     "archivos": [
       {
         "nombre": "entregar.rs",
@@ -23,10 +23,14 @@
       {
         "nombre": "a-mano.rs",
         "huella": "4d7324272c4cfd96b50dac4768fa5113761aa6f73eff6cda6763a7220bc3882f"
+      },
+      {
+        "nombre": "recorrer.rs",
+        "huella": "18e715d78452921bb9a8d163164e78128668d95c2ae796a41423ced4495a19d1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:00:34.123Z",
+  "ejecutado": "2026-12-23T05:28:03.509Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -72,6 +76,14 @@
       "senal": null,
       "salida": "",
       "errores": "error[E0040]: explicit use of destructor method\n  --> a-mano.rs:11:7\n   |\n11 |     a.drop();\n   |       ^^^^ explicit destructor calls not allowed\n   |\nhelp: consider using `drop` function\n   |\n11 -     a.drop();\n11 +     drop(a);\n   |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0040`.\n"
+    },
+    {
+      "id": "recorrer",
+      "orden": "rustc --edition 2024 recorrer.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `notas`\n --> recorrer.rs:6:25\n  |\n2 |     let notas = vec![7, 8, 9];\n  |         ----- move occurs because `notas` has type `Vec<i32>`, which does not implement the `Copy` trait\n3 |     for nota in notas {\n  |                 ----- `notas` moved due to this implicit call to `.into_iter()`\n...\n6 |     println!(\"eran {}\", notas.len());\n  |                         ^^^^^ value borrowed here after move\n  |\nnote: `into_iter` takes ownership of the receiver `self`, which moves `notas`\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/core/src/iter/traits/collect.rs:312:17\nhelp: consider iterating over a slice of the `Vec<i32>`'s content to avoid moving into the `for` loop\n  |\n3 |     for nota in &notas {\n  |                 +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
     }
   ]
 }

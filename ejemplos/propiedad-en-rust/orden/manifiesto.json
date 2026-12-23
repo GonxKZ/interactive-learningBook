@@ -2,7 +2,8 @@
   "id": "propiedad-en-rust/orden",
   "titulo": "En qué orden se destruye",
   "archivos": [
-    "orden.rs"
+    "orden.rs",
+    "cerrojo.rs"
   ],
   "pasos": [
     {
@@ -47,6 +48,15 @@
         "salida": {
           "contiene": "se destruye el de la raya\n  última línea"
         }
+      }
+    },
+    {
+      "id": "cerrojo",
+      "titulo": "Con un cerrojo",
+      "orden": "rustc --edition 2024 cerrojo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "let_underscore_lock"
       }
     }
   ],

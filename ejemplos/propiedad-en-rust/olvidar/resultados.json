@@ -1,8 +1,8 @@
 {
   "id": "propiedad-en-rust/olvidar",
-  "huella": "8bd8f0afe4a85497a55023f4b4ff8d1845213bf11d9916892957360dd5a21847",
+  "huella": "6d4e1bbba9fc5f7434802d4e169d8feaa26e33d8ade0886a9e4659305ccd8c40",
   "huellas": {
-    "manifiesto": "a28669e06850ea271dba7717b1709e2db6aa7a34a3d34c58498bae137ec87358",
+    "manifiesto": "67ca7fe1bf971f620e2425cf4f0490b442b24280bd1aed14c0401c27be21a935",
     "archivos": [
       {
         "nombre": "olvidar.rs",
@@ -19,10 +19,14 @@
       {
         "nombre": "vaciar.rs",
         "huella": "4988ca104875b5e82c17f443682d0b25a8ea6b9d23f3d4f9b98c9fca603c2cd6"
+      },
+      {
+        "nombre": "salidas.rs",
+        "huella": "f823cc1548ae6cb27a2abbe5a84d41a69d93958f59dc006e6e8002308edd4cf5"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:00:44.846Z",
+  "ejecutado": "2026-12-23T05:28:20.574Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -60,6 +64,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "  se destruye 1\nquedan 0\n",
+      "errores": ""
+    },
+    {
+      "id": "panico",
+      "orden": "rustc --edition 2024 salidas.rs && ./salidas panico",
+      "codigoDeSalida": 101,
+      "senal": null,
+      "salida": "se destruye a\nse destruye b\n",
+      "errores": "\nthread 'main' (‹tid›) panicked at salidas.rs:12:21:\nno se puede seguir\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+    },
+    {
+      "id": "exit",
+      "orden": "./salidas exit",
+      "codigoDeSalida": 3,
+      "senal": null,
+      "salida": "",
       "errores": ""
     }
   ]

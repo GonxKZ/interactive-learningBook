@@ -5,7 +5,8 @@
     "olvidar.rs",
     "fuga.rs",
     "ciclo.rs",
-    "vaciar.rs"
+    "vaciar.rs",
+    "salidas.rs"
   ],
   "pasos": [
     {
@@ -50,6 +51,24 @@
         "salida": {
           "contiene": "quedan 0"
         }
+      }
+    },
+    {
+      "id": "panico",
+      "titulo": "Salir por un pánico",
+      "orden": "rustc --edition 2024 salidas.rs && ./salidas panico",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 101
+      }
+    },
+    {
+      "id": "exit",
+      "titulo": "Salir con exit",
+      "orden": "./salidas exit",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 3
       }
     }
   ],

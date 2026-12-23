@@ -6,7 +6,8 @@
     "devolver.rs",
     "prestar.rs",
     "tirar.rs",
-    "a-mano.rs"
+    "a-mano.rs",
+    "recorrer.rs"
   ],
   "pasos": [
     {
@@ -58,6 +59,15 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "error[E0040]"
+      }
+    },
+    {
+      "id": "recorrer",
+      "titulo": "Recorrer un vector y contarlo después",
+      "orden": "rustc --edition 2024 recorrer.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0382]"
       }
     }
   ],

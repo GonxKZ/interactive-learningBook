@@ -3,7 +3,8 @@
   "titulo": "Un hilo que mira lo que es de otro",
   "archivos": [
     "suelto.rs",
-    "dentro.rs"
+    "dentro.rs",
+    "olvida.rs"
   ],
   "pasos": [
     {
@@ -24,6 +25,15 @@
         "salida": {
           "contiene": "[14, 16, 18]"
         }
+      }
+    },
+    {
+      "id": "olvida",
+      "titulo": "Olvidar los hilos, con dos segundos de límite",
+      "orden": "rustc --edition 2024 olvida.rs && timeout 2 ./olvida",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 124
       }
     }
   ],

@@ -685,7 +685,7 @@ function sobres({ micro }: Estado): readonly Solido[] {
               `${id}-${tramo}`,
               id,
               [uno, otro],
-              quien === 'disco' ? 2.1 : 1.2,
+              quien === 'disco' && tramo === 'sale' ? 2.1 : 1.2,
               va === suyo,
               va === suyo ? {} : PASADO,
             ),
@@ -959,7 +959,13 @@ function exonucleo({ exo, averia }: Estado): readonly Solido[] {
       exo === 'disco' ? 'leyendo' : exo === 'leido' ? 'leido' : 'quieto',
       sobre(archivos, 0, -0.55, 1.5),
     ),
-    hilo('exo-pide', 'exo-archivos', [sobre(archivos, -1.8, -1.6), sobre(comprobar, -2.8, 1.3)], 1, va >= 2),
+    hilo(
+      'exo-pide',
+      'exo-archivos',
+      [sobre(archivos, -1.8, -1.6), sobre(comprobar, -2.8, 1.3)],
+      0.8,
+      va >= 2,
+    ),
     hilo(
       'exo-mira',
       'exo-comprobar',

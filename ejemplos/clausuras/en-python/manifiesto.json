@@ -1,0 +1,45 @@
+{
+  "id": "clausuras/en-python",
+  "titulo": "Una celda para cada variable compartida",
+  "archivos": [
+    "celdas.py",
+    "instrucciones.py",
+    "cuesta.py"
+  ],
+  "pasos": [
+    {
+      "id": "celdas",
+      "titulo": "Lo que lleva una función",
+      "orden": "python3 celdas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee tiene la misma celda: True"
+        }
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Las instrucciones de las dos funciones",
+      "orden": "python3 instrucciones.py | sed 's/ at 0x[0-9a-f]*, file \"[^\"]*\"//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LOAD_DEREF"
+        }
+      }
+    },
+    {
+      "id": "cuesta",
+      "titulo": "Lo que ocupa una clausura",
+      "orden": "python3 cuesta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,45 @@
+{
+  "id": "raii/otros-lenguajes",
+  "titulo": "Las mismas puertas en tres lenguajes",
+  "archivos": [
+    "Recursos.java",
+    "recursos.py",
+    "recursos.rs"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "java Recursos.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "callada: a no cierra bien"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 recursos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada: fallo dentro"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2024 recursos.rs && ./recursos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "devuelto: fallo dentro"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

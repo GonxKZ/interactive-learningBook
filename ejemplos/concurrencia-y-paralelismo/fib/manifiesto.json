@@ -1,0 +1,32 @@
+{
+  "id": "concurrencia-y-paralelismo/fib",
+  "titulo": "La misma función, con tareas y sin ellas",
+  "archivos": [
+    "fib.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "con-openmp",
+      "titulo": "Con OpenMP y cuatro hilos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fopenmp fib.cpp -o fib && ./fib",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fib(32) = 2178309"
+        }
+      }
+    },
+    {
+      "id": "sin-openmp",
+      "titulo": "Sin la opción, las directivas no son nada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wno-unknown-pragmas fib.cpp -o fib && ./fib",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hilos que las hicieron: 1"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

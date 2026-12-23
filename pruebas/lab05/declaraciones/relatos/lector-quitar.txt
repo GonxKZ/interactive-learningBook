@@ -1,0 +1,49 @@
+{"actividad":"quitar","lenguaje":"cpp","texto":"struct S { int n; };\n[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];"}
+[Quitar la pieza siguiente] Sin el atributo `[[nodiscard]]`, el tipo sigue siendo `const int *const (*(int *, S, int *, void (*)(int)) noexcept)[2]`. Queda fuera.
+     · pieza-1 declaracion
+[Quitar el atributo `[[nodiscard]]`] Esa pieza ya la has probado.
+[Quitar otra pieza] Esa pieza no se puede quitar: sin ella esto no sería una declaración.
+[Escribir algo] Aquí solo se quitan piezas de lo que ya está escrito.
+[Probar todas las que faltan] Probadas todas: de 12 piezas, 3 entran en el tipo.
+     · declaracion pieza-2 pieza-3 pieza-4 pieza-5 pieza-6 pieza-7 pieza-8 pieza-9 pieza-10 pieza-11 pieza-12
+[Quitar la pieza siguiente] No queda ninguna pieza que quitar.
+declaracion · La declaración = 12 de 12 piezas probadas
+  En `[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];` hay piezas que dicen de qué tipo es el nombre y otras que hablan de otra cosa.
+  → transforma tipo: De todo lo escrito, esto es lo que pasa al tipo.
+  pieza-1 · El atributo `[[nodiscard]]` (pieza 1) = Queda fuera del tipo
+    Sin ella queda `extern const int *const (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-2 · La palabra `extern` (pieza 2) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] const int *const (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-3 · El `const` del tipo base (pieza 3) = Entra en el tipo
+    Sin ella queda `[[nodiscard]] extern int *const (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es de otro tipo.
+    → forma-parte tipo: Sin ella, el tipo sería otro.
+  pieza-4 · El `const` de detrás del `*` (pieza 4) = Entra en el tipo
+    Sin ella queda `[[nodiscard]] extern const int * (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es de otro tipo.
+    → forma-parte tipo: Sin ella, el tipo sería otro.
+  pieza-5 · El `const` de detrás del `*` (pieza 5) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int * p, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-6 · El nombre del parámetro `p` (pieza 6) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const, volatile S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-7 · El `volatile` del parámetro 2 (pieza 7) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const p, S, int a[4], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-8 · El nombre del parámetro `a` (pieza 8) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int [4], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-9 · El tamaño `4` entre los corchetes (pieza 9) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int a[], void (*q)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-10 · El nombre del parámetro `q` (pieza 10) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int a[4], void (*)(int) = 0) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-11 · El valor por omisión `0` (pieza 11) = Queda fuera del tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int a[4], void (*q)(int)) noexcept(true))[2];`, que es del mismo tipo.
+  pieza-12 · El `noexcept(true)` (pieza 12) = Entra en el tipo
+    Sin ella queda `[[nodiscard]] extern const int *const (*f(int *const p, volatile S, int a[4], void (*q)(int) = 0))[2];`, que es de otro tipo.
+    → forma-parte tipo: Sin ella, el tipo sería otro.
+tipo · El tipo = `const int *const (*(int *, S, int *, void (*)(int)) noexcept)[2]`
+  Lo que compara `std::is_same_v`, y lo que decide qué puntero puede guardar la dirección.
+
+{"actividad":"quitar","lenguaje":"cpp","texto":"3;"}
+[Quitar la pieza siguiente] No queda ninguna pieza que quitar.
+declaracion · La declaración = 0 de 0 piezas probadas
+  En `3;` hay piezas que dicen de qué tipo es el nombre y otras que hablan de otra cosa.
+  → transforma tipo: De todo lo escrito, esto es lo que pasa al tipo.
+tipo · El tipo = Ninguno
+  Lo que compara `std::is_same_v`, y lo que decide qué puntero puede guardar la dirección.

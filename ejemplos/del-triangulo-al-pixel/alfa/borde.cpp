@@ -1,4 +1,4 @@
-// Un disco rojo de bordes suaves que se reduce a la mitad.
+// El borde de una figura roja, reducido a la mitad y puesto sobre blanco.
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -33,7 +33,7 @@ Pixel media(Pixel p, Pixel q) {
 // endregion
 
 int main() {
-    // Una fila que cruza el borde: cuatro píxeles rojos y cuatro vacíos.
+    // Una fila que cruza el borde: tres píxeles rojos y tres vacíos.
     const Pixel rojo{1, 0, 0, 1}, nada{0, 0, 0, 0}, blanco{1, 1, 1, 1};
     const std::array<Pixel, 6> fila{rojo, rojo, rojo, nada, nada, nada};
     for (const bool multiplicado : {false, true}) {

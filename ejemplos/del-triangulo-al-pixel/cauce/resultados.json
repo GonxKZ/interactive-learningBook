@@ -1,6 +1,6 @@
 {
   "id": "del-triangulo-al-pixel/cauce",
-  "huella": "78e2b4331e9a7819fa1a16f302a53aeea63b2dd8720fbabda28e922fa79a6757",
+  "huella": "d4841a298f8823a8fc3cdd92ef6fe2f6123d57559207a362810fcd04a449bf3c",
   "huellas": {
     "manifiesto": "180e106b2744a72a95989c71e88755d416a66e568f17f3d51e76f77e5cd41a6f",
     "archivos": [
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "gpu.cpp",
-        "huella": "0cf54323836c2a5383a0ba8f8e5a1275b2d6526948841301648ca5be303dc213"
+        "huella": "49bb333ada71b8ac580185cf6fb58c4ef02f3afa5376d7ffcff82d921f6fe36b"
       },
       {
         "nombre": "juntos.cpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:49:40.813Z",
+  "ejecutado": "2026-12-23T15:05:39.113Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -58,7 +58,7 @@
       "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror gpu.cpp -o gpu && ./gpu",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "OpenGL pinta 48 píxeles, y 0 no coinciden\nla mayor diferencia de color es de 1 entre 255\n",
+      "salida": "OpenGL pinta 48 píxeles, y 0 no coinciden\nla mayor diferencia de color es de 1 entre 255\ncada vértice se redondea a 1/256 de píxel\n",
       "errores": ""
     },
     {

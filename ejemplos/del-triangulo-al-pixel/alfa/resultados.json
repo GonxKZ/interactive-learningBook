@@ -1,12 +1,12 @@
 {
   "id": "del-triangulo-al-pixel/alfa",
-  "huella": "4fa3d71be235c9886e854e5cbdab7e0856f42ec807ac1fb25e3d593e0a214d69",
+  "huella": "9a4b705c8fac14af0f05d85ec48644d3af5ba993b3a4a947e591afc231238dac",
   "huellas": {
     "manifiesto": "c23231f3aee102e0b6ee2714438c363048c2f174deea787cf86da74b2dac74ca",
     "archivos": [
       {
         "nombre": "borde.cpp",
-        "huella": "5532b2e87e6e21af5d58ed9da81bc1b25960ddb6705be8a2e56a282bc5f92883"
+        "huella": "e8ed0219b7d0f0f383101a310ab55e452ea0754302f7b7a3a30e068fbeef2c82"
       },
       {
         "nombre": "doce.py",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:48:41.222Z",
+  "ejecutado": "2026-12-23T15:12:12.648Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

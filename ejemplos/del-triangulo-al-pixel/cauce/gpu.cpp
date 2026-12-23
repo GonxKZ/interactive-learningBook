@@ -27,6 +27,8 @@ out vec4 pixel;
 void main() { pixel = tinte; })";
 // endregion
 
+inline Orden<void(nombre, entero*)> glGetIntegerv{"glGetIntegerv"};
+
 using Imagen = std::vector<std::array<std::uint8_t, 4>>;
 
 Imagen con_opengl() {
@@ -97,4 +99,7 @@ int main() {
     }
     std::println("OpenGL pinta {} píxeles, y {} no coinciden", pintados, distintos);
     std::println("la mayor diferencia de color es de {} entre 255", lejos);
+    entero cifras = 0;
+    glGetIntegerv(0x0D50, &cifras);  // GL_SUBPIXEL_BITS
+    std::println("cada vértice se redondea a 1/{} de píxel", 1 << cifras);
 }

@@ -24,6 +24,14 @@ export const marcaArbitraria: fc.Arbitrary<Marca> = fc.oneof(
     cuando,
   }),
   fc.record({
+    clase: fc.constant('posicion'),
+    elemento: nombre.map((capitulo) => `capitulo:${capitulo}` as const),
+    apartado: fc.integer({ min: 1, max: 900 }).map((bloque) => `p${bloque}`),
+    titulo: apartadoValido,
+    tras: fc.nat({ max: 80 }),
+    cuando,
+  }),
+  fc.record({
     clase: fc.constant('apuesta'),
     elemento: fc.oneof(
       nombre.map((id) => `prediccion:${id}` as const),

@@ -92,21 +92,57 @@
     font-style: italic;
   }
 
+  /* En bloque, como los ajustes: detrás de una rejilla partida, Chrome deja una página en blanco. */
   .banco-apuesta {
-    display: grid;
-    gap: var(--e2);
     max-inline-size: 38rem;
   }
 
+  .banco-apuesta > * + * {
+    margin-block-start: var(--e2);
+  }
+
+  /* En bloque: si fuera una rejilla, Chrome no llevaría la última opción a la página del renglón que la sigue. */
   .banco-apuesta__opciones {
-    display: grid;
     padding: 0;
     list-style: none;
+  }
+
+  .banco-apuesta__opciones > li {
+    break-inside: avoid;
   }
 
   .banco-apuesta__limite,
   .banco-apuesta__salida {
     color: var(--tinta-secundaria);
+  }
+
+  /* Al apostar se esconde y guarda su renglón. Solo en una página, la dejaría en blanco: va con la última opción. */
+  .banco-apuesta__salida {
+    break-before: avoid;
+    break-inside: avoid;
+  }
+
+  /*
+   * El sitio que guarda la solapa no pasa de una página. Una respuesta más larga, con la letra al doble en un teléfono,
+   * dejaba la segunda mitad de la solapa en la página siguiente, sin nada escrito. Al levantarla, la respuesta sale
+   * entera, y la hoja se queda como estaba: es un botón, y un botón no se reparte entre dos páginas.
+   */
+  .banco-apuesta .solapa {
+    --una-pagina: calc(var(--caja-alto, 44rem) - 1px);
+    break-inside: avoid;
+  }
+
+  .banco-apuesta :is(.solapa__hoja, .solapa:not([data-levantada]) > .solapa__debajo) {
+    box-sizing: border-box;
+    max-block-size: var(--una-pagina);
+  }
+
+  .banco-apuesta .solapa__hueco {
+    max-block-size: calc(var(--una-pagina) - 2 * var(--e3));
+  }
+
+  .banco-apuesta :is(.solapa__hueco, .solapa:not([data-levantada]) > .solapa__debajo) {
+    overflow: hidden;
   }
 
   /* No hace falta en este paso, pero conserva su renglón: lo de debajo no se mueve. */
@@ -628,9 +664,12 @@
       margin-block-start: var(--e1);
     }
 
-    /* Con la rueda encima queda menos página. */
+    /*
+     * Con la rueda encima queda menos página, y la reparten los cuatro sitios que puede haber: el paso, lo que cuenta
+     * cada historia y el recado de abajo.
+     */
     .banco__leyenda .apilado__moldes {
-      max-block-size: 4rem;
+      max-block-size: clamp(0rem, calc((var(--caja-alto, 44rem) - 10.5rem) / 4), 4rem);
       overflow: hidden;
     }
   }

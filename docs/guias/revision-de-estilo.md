@@ -12,7 +12,7 @@ pnpm prosa contenido/disecciones             # una carpeta, con sus subcarpetas
 pnpm prosa --json contenido                  # lo mismo, para otra herramienta
 ```
 
-Sin rutas revisa solo lo que cambia tu rama: lo que has confirmado desde que se separó de `main`, lo que está sin confirmar y los archivos nuevos que git todavía no sigue. Con `--todo` revisa el libro entero, que es `contenido/`, las fichas de `datos/textos/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
+Sin rutas revisa solo lo que cambia tu rama: lo que has confirmado desde que se separó de `main`, lo que está sin confirmar y los archivos nuevos que git todavía no sigue. Con `--todo` revisa el libro entero, que es `contenido/`, las fichas de `datos/textos/` y de `datos/anadidas/`, los manifiestos de `ejemplos/` y los textos de laboratorios e instrumentos.
 
 Si la rama toca las reglas, la forma de leer los archivos o un término de la ontología, puede cambiar lo que se dice de textos que nadie ha tocado. La orden lo avisa al terminar, y entonces hay que pasar también `--todo`. Si git no sabe decir de dónde sale la rama, falla y lo cuenta: no es lo mismo que no haber cambiado nada.
 

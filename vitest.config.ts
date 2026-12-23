@@ -22,10 +22,14 @@ export default defineConfig({
       include: ['src/domain/**/*.ts', 'src/application/**/*.ts', 'src/infrastructure/**/*.ts'],
       exclude: ['**/*.{prueba,propiedades}.ts', '**/_pruebas/**', '**/*.d.ts'],
       reporter: ['text-summary', 'html', 'json-summary'],
-      thresholds: {
-        'src/domain/**': { statements: 95, branches: 90, functions: 95, lines: 95 },
-        'src/application/**': { statements: 90, branches: 85, functions: 90, lines: 90 },
-      },
+      // En GitHub las pruebas se reparten en varias máquinas. Una sola no llega al mínimo: se mira al juntarlas.
+      thresholds:
+        process.env['COBERTURA_POR_PARTES'] === undefined
+          ? {
+              'src/domain/**': { statements: 95, branches: 90, functions: 95, lines: 95 },
+              'src/application/**': { statements: 90, branches: 85, functions: 90, lines: 90 },
+            }
+          : {},
     },
   },
 });

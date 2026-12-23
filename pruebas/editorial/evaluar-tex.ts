@@ -182,7 +182,10 @@ export function hacerLaCuenta(ecuacion: Ecuacion, valores: Readonly<Record<strin
   const conAclaraciones = aclaraciones.reduce((entera, aclaracion) => {
     const [cual = '', cuanto = ''] = aclaracion.split('=');
     // Entero: la «c» que se explica no es la de `\frac`.
-    const nombre = new RegExp(`(?<![\\\\a-zA-Z])${RegExp.escape(cual.trim())}(?![a-zA-Z])`, 'gu');
+    const nombre = new RegExp(
+      `(?<![\\\\a-zA-Z])${cual.trim().replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')}(?![a-zA-Z])`,
+      'gu',
+    );
     return entera.replace(nombre, () => `(${cuanto})`);
   }, suyo);
   return new Cuenta(

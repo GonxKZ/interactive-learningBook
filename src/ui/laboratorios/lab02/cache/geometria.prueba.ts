@@ -16,12 +16,14 @@ import {
   gemelaDe,
   lineasEnCamino,
   memoriaDe,
+  miniaturaDe,
   nivelesDe,
   pedidosDe,
   peticionVisible,
   rayasDe,
   reglaDe,
   relevoDe,
+  sinHuecos,
   usadosDe,
   veredictoDe,
 } from './geometria.ts';
@@ -179,6 +181,28 @@ describe('una calle estrecha, que comparte la página con otras', () => {
     expect(relevo(1)).toBe('entra la 0');
     // El reloj es el mismo para los cuatro, y en el paso 29 el primero llega a su tercera línea.
     expect(relevo(29)).toBe('entra la 2, sale la 0');
+  });
+});
+
+describe('una línea en pequeño', () => {
+  const { calle } = escena('cuatro-recorridos')(9);
+  const [linea] = nivelesDe(calle)[0]?.conjuntos.flatMap(({ vias }) => vias) ?? [];
+  const casillas = linea?.copia?.casillas ?? [];
+
+  it('sube con el valor, y pinta la que se pide de arriba abajo', () => {
+    // El programa acaba de leer el tercero, que vale 2. El mayor de los que hay es 99.
+    expect(casillas.map(({ valor }) => valor)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    const { tinta, usadas, pedidas } = miniaturaDe(calle, casillas);
+    expect(pedidas).toBe('M2 10v-10h1v10z');
+    expect(usadas).toBe('M0 10v-1.5h1v1.5zM1 10v-1.5h1v1.5z');
+    expect(tinta).toContain('M7 10v-0.6h1v0.6z');
+    expect(tinta).not.toContain('M2 ');
+  });
+
+  it('se coloca sola si no tiene huecos', () => {
+    expect(sinHuecos(casillas)).toBe(true);
+    expect(sinHuecos(casillas.slice(1))).toBe(false);
+    expect(sinHuecos([])).toBe(true);
   });
 });
 

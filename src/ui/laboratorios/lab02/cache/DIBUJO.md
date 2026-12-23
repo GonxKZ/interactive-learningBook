@@ -20,7 +20,7 @@ Una fila es una línea, en la caché y en la memoria, y las dos llevan la misma 
 | La caché sin conjuntos | `gemela` | Una fila de números de línea, ordenados por cuándo se usaron |
 | La memoria | `memoria`, `memoria/linea-L` | Las mismas filas. Una barra al canto dice que hay copia en la L1d, y partida, que solo la hay en la L2 |
 
-Si un programa tiene más de 64 datos, las filas de la memoria se hacen pequeñas y la tinta de cada casilla sube lo que vale su número. En tres matrices van en tres columnas, con su nombre.
+Si un programa tiene más de 64 datos, las filas de la memoria se hacen pequeñas y la tinta de cada casilla sube lo que vale su número. Cada una de esas filas es un solo dibujo (`miniaturaDe`): con un elemento por casilla, cuatro programas a la vez gastaban más de ochocientos. En tres matrices van en tres columnas, con su nombre.
 
 Una caché de más de 16 conjuntos no cabe entera. Se ve en pequeño, con una columna por conjunto y un punto por hueco, y debajo salen solo los conjuntos en los que cae el programa. En `ocho-que-se-estorban` es lo que hay que ver: una columna llena y 504 huecos vacíos.
 

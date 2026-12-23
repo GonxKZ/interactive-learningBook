@@ -516,17 +516,20 @@
     font-size: var(--cifra);
   }
 
-  /* Cada una, en la columna de su byte. La que no cabe en un renglón sigue en el de debajo. */
   .cache-casilla {
-    grid-area: calc(round(down, var(--lugar) / var(--columnas), 1) + 1) /
-      calc(mod(var(--lugar), var(--columnas)) + 1) / span round(up, var(--ancho) / var(--columnas), 1) / span
-      min(var(--ancho), var(--columnas));
-    display: grid;
-    place-content: center;
+    align-content: center;
+    text-align: center;
     min-inline-size: 0;
     box-sizing: border-box;
     border-inline-end: var(--trazo) solid var(--linea);
     border-block: 3px solid transparent;
+  }
+
+  /* La que ocupa varias columnas, o la de una línea con huecos, dice su sitio. Si no cabe en un renglón, sigue debajo. */
+  .cache-casilla[style] {
+    grid-area: calc(round(down, var(--lugar) / var(--columnas), 1) + 1) /
+      calc(mod(var(--lugar), var(--columnas)) + 1) / span round(up, var(--ancho) / var(--columnas), 1) / span
+      min(var(--ancho), var(--columnas));
   }
 
   .cache-casilla[data-usada] {
@@ -554,24 +557,26 @@
     color: var(--sobre-acento);
   }
 
-  /* Lo alto que llega la tinta dice cuánto vale. */
-  .cache-casillas[data-pequenas] .cache-casilla {
-    border-block-width: 0;
-    background: linear-gradient(
-      to top,
-      var(--linea-firme) calc(var(--colmo) * 80%),
-      transparent calc(var(--colmo) * 80%)
+  /* Una línea en pequeño. Lo alto que llega la tinta dice cuánto vale cada número. */
+  .cache-miniatura {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    fill: var(--linea-firme);
+    background: repeating-linear-gradient(
+      to right,
+      transparent 0 calc(100% / var(--cuantas) - var(--trazo)),
+      var(--linea) calc(100% / var(--cuantas) - var(--trazo)) calc(100% / var(--cuantas))
     );
   }
 
-  .cache-casillas[data-pequenas] .cache-casilla[data-pedida] {
-    outline: var(--trazo-firme) solid var(--acento);
-    outline-offset: -2px;
-    background: var(--acento);
+  .cache-miniatura [data-usada] {
+    fill: var(--tinta-secundaria);
   }
 
-  .cache-casillas[data-pequenas] .cache-casilla[data-usada]:not([data-pedida]) {
-    box-shadow: inset 0 -4px 0 var(--tinta-secundaria);
+  .cache-miniatura [data-pedida] {
+    fill: var(--acento);
   }
 
   /* — El plano de una caché de tamaño real —————————————————————————————————————————— */
@@ -703,7 +708,7 @@
     padding-block: 3px;
   }
 
-  .cache-memoria[data-forma='mapa'] .cache-casilla {
+  .cache-memoria[data-forma='mapa'] .cache-miniatura {
     border-block-start: var(--trazo) solid var(--linea);
   }
 

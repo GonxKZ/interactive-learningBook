@@ -17,23 +17,25 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { acciones, ajustes } from './ajustes.ts';
 import {
+  ALTO_DE_MINIATURA,
   FICHAS_POR_RENGLON,
   callesDe,
   claveDe,
   codigoALaVista,
-  colmoDe,
   columnaPedida,
   datoPedido,
   direccionDe,
   gemelaDe,
   lineasEnCamino,
   memoriaDe,
+  miniaturaDe,
   nivelesDe,
   peticionVisible,
   principiosDe,
   rayasDe,
   reglaDe,
   relevoDe,
+  sinHuecos,
   veredictoDe,
 } from './geometria.ts';
 import type {
@@ -235,22 +237,38 @@ function Direccion({ calle, pieza }: Omit<DeCalle, 'regla'>) {
 
 // — Una línea —————————————————————————————————————————————————————————————————————————————————————
 
-/** Las casillas de una línea, cada una en la columna de su byte. En pequeño no se leen: solo se ve cuánto valen. */
+/** Una línea en pequeño. Los números no se leen, y solo se ve cuánto valen. */
+function EnPequeno({ calle, casillas }: { readonly calle: Calle; readonly casillas: readonly Casilla[] }) {
+  const { casillas: cuantas, tinta, usadas, pedidas } = miniaturaDe(calle, casillas);
+  return (
+    <svg
+      className="cache-miniatura"
+      viewBox={`0 0 ${cuantas} ${ALTO_DE_MINIATURA}`}
+      preserveAspectRatio="none"
+      style={medidas({ '--cuantas': cuantas })}
+      aria-hidden="true"
+    >
+      {tinta !== '' && <path d={tinta} />}
+      {usadas !== '' && <path data-usada="" d={usadas} />}
+      {pedidas !== '' && <path data-pedida="" d={pedidas} />}
+    </svg>
+  );
+}
+
+/** Las casillas de una línea, cada una en la columna de su byte. */
 function Casillas({
-  calle,
   casillas,
   de,
-  pequenas = false,
   pieza,
-}: Omit<DeCalle, 'regla'> & {
+}: Pick<DeCalle, 'pieza'> & {
   readonly casillas: readonly Casilla[];
   /** La línea a la que pertenecen, si sus datos se tocan uno a uno. */
   readonly de: IdPieza | null;
-  readonly pequenas?: boolean;
 }) {
+  const seguidas = sinHuecos(casillas);
   return (
-    <span className="cache-casillas" data-pequenas={puesto(pequenas)}>
-      {casillas.map(({ dato, lugar, ancho, texto, valor, pedido, usado, viejo, nuevo }) => (
+    <span className="cache-casillas">
+      {casillas.map(({ dato, lugar, ancho, texto, pedido, usado, viejo, nuevo }) => (
         <span
           key={dato}
           className="cache-casilla"
@@ -258,15 +276,12 @@ function Casillas({
           data-usada={puesto(usado)}
           data-vieja={puesto(viejo)}
           data-nueva={puesto(nuevo)}
-          data-valor={puesto(!pequenas && de !== null)}
-          style={medidas({
-            '--lugar': lugar,
-            '--ancho': ancho,
-            '--colmo': pequenas ? colmoDe(calle, valor) : 0,
-          })}
+          data-valor={puesto(de !== null)}
+          // Casi todas miden una columna y van una detrás de otra, y a esas no hay que decirles su sitio.
+          style={seguidas && ancho === 1 ? undefined : medidas({ '--lugar': lugar, '--ancho': ancho })}
           {...(de === null ? {} : pieza(`${de}/dato-${dato}`))}
         >
-          {pequenas ? null : texto}
+          {texto}
         </span>
       ))}
     </span>
@@ -291,12 +306,11 @@ function Via({
       </span>
       {copia !== null && (
         <span className="cache-tira" {...pieza(copia.id)}>
-          <Casillas
-            {...calle}
-            casillas={copia.casillas}
-            de={suya.seAbren ? copia.id : null}
-            pequenas={suya.estrecha}
-          />
+          {suya.estrecha ? (
+            <EnPequeno calle={suya} casillas={copia.casillas} />
+          ) : (
+            <Casillas pieza={calle.pieza} casillas={copia.casillas} de={suya.seAbren ? copia.id : null} />
+          )}
         </span>
       )}
     </div>
@@ -426,7 +440,7 @@ function LineaEnCamino({ linea, ...calle }: DeCalle & { readonly linea: EnCamino
         {linea.sentido === 'sube' ? '↑' : '↓'}
         {linea.linea}
       </span>
-      <Casillas {...calle} casillas={linea.casillas} de={abierta ? linea.id : null} />
+      <Casillas pieza={calle.pieza} casillas={linea.casillas} de={abierta ? linea.id : null} />
     </span>
   );
 }
@@ -490,7 +504,11 @@ function Linea({
       {...pieza(id)}
     >
       <span className="cache-etiqueta">{linea}</span>
-      <Casillas {...calle} casillas={casillas} de={suya.seAbren ? id : null} pequenas={forma === 'mapa'} />
+      {forma === 'mapa' ? (
+        <EnPequeno calle={suya} casillas={casillas} />
+      ) : (
+        <Casillas pieza={calle.pieza} casillas={casillas} de={suya.seAbren ? id : null} />
+      )}
     </div>
   );
 }

@@ -296,13 +296,62 @@ export function casillasDe(
   });
 }
 
+/** Si las casillas llenan la línea desde el principio, cada una empieza donde acaba la anterior. */
+export function sinHuecos(casillas: readonly Casilla[]): boolean {
+  let hasta = 0;
+  for (const { lugar, ancho } of casillas) {
+    if (lugar !== hasta) return false;
+    hasta += ancho;
+  }
+  return true;
+}
+
 const topeDe = unaVez(({ preparado }) =>
   preparado.celdas.reduce((mayor, celda) => Math.max(mayor, celda.valor), 99),
 );
 
 /** Lo alto que se pinta un número cuando no cabe escrito: de 0 a 1, y vacía la casilla que vale cero. */
-export const colmoDe = (calle: Calle, valor: number): number =>
+const colmoDe = (calle: Calle, valor: number): number =>
   Math.min(1, Math.max(0, valor / topeDe(calle)));
+
+/** Lo alto del dibujo de una línea en pequeño. Un número llega como mucho a ocho décimas, y así se separa del borde. */
+export const ALTO_DE_MINIATURA = 10;
+const LO_MAS_ALTO = 8;
+const LO_USADO = 1.5;
+
+/** Una línea en pequeño, en tres trazos: lo que vale cada número, las casillas ya usadas y la que se pide. */
+export interface Miniatura {
+  readonly casillas: number;
+  readonly tinta: string;
+  readonly usadas: string;
+  readonly pedidas: string;
+}
+
+export function miniaturaDe(calle: Calle, casillas: readonly Casilla[]): Miniatura {
+  const { columnas, renglones } = reglaDe(calle);
+  /** Un rectángulo apoyado en el suelo por cada casilla. */
+  const trazo = (cuales: readonly Casilla[], alto: (una: Casilla) => number): string =>
+    cuales
+      .map((una) => ({ ...una, sube: Number(alto(una).toFixed(1)) }))
+      .filter(({ sube }) => sube > 0)
+      .map(({ lugar, ancho, sube }) => `M${lugar} ${ALTO_DE_MINIATURA}v-${sube}h${ancho}v${sube}z`)
+      .join('');
+  return {
+    casillas: columnas * renglones,
+    tinta: trazo(
+      casillas.filter(({ pedido }) => !pedido),
+      ({ valor }) => colmoDe(calle, valor) * LO_MAS_ALTO,
+    ),
+    usadas: trazo(
+      casillas.filter(({ usado, pedido }) => usado && !pedido),
+      () => LO_USADO,
+    ),
+    pedidas: trazo(
+      casillas.filter(({ pedido }) => pedido),
+      () => ALTO_DE_MINIATURA,
+    ),
+  };
+}
 
 // — Los niveles ———————————————————————————————————————————————————————————————————————————————————
 

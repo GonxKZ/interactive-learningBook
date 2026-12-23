@@ -22,7 +22,14 @@ interface Medida {
   readonly alto: number;
 }
 
-const ESCENAS = ['a-mano', 'cuantas-lecturas', 'el-segundo-archivo', 'un-enlace-duro', 'un-enlace-simbolico', 'no-esta'] as const;
+const ESCENAS = [
+  'a-mano',
+  'cuantas-lecturas',
+  'el-segundo-archivo',
+  'un-enlace-duro',
+  'un-enlace-simbolico',
+  'no-esta',
+] as const;
 
 const PORTATIL: Medida = { ventana: 1366, ancho: 486, alto: 561 };
 const PAGINAS: readonly Medida[] = [
@@ -68,7 +75,11 @@ test('tocando los bloques en orden se llega a la primera letra', async ({ page }
   for (const [lugar, bloque] of CAMINO_BUENO.entries()) {
     await pieza(banco, `bloque-${bloque}`).click();
     await expect(banco.locator('.nombre__titulo b')).toHaveText(String(bloque));
-    if (lugar === 3) await expect(pieza(banco, 'camino/1')).toHaveAttribute('aria-label', 'El nombre «apuntes» de la ruta: Inodo 12');
+    if (lugar === 3)
+      await expect(pieza(banco, 'camino/1')).toHaveAttribute(
+        'aria-label',
+        'El nombre «apuntes» de la ruta: Inodo 12',
+      );
   }
   await expect(pieza(banco, 'nucleo')).toContainText('Ha llegado a «h», en el byte');
   await expect(pieza(banco, 'camino/2/contenido')).toHaveAttribute('aria-label', /Bloque 12$/u);
@@ -113,11 +124,16 @@ test('un enlace simbólico alarga el camino', async ({ page }) => {
   await expect(banco.locator('.nombre__escalon')).toHaveCount(2);
   await avanzar(page, banco, 5);
   await expect(banco.locator('.nombre__escalon')).toHaveCount(5);
-  await expect(pieza(banco, 'camino/1/contenido')).toHaveAttribute('aria-label', /La ruta apuntes\/nota\.txt$/u);
+  await expect(pieza(banco, 'camino/1/contenido')).toHaveAttribute(
+    'aria-label',
+    /La ruta apuntes\/nota\.txt$/u,
+  );
 });
 
 for (const medida of PAGINAS) {
-  test(`a ${medida.ventana} píxeles cabe en su página, no cambia de alto y no se sale a lo ancho`, async ({ page }) => {
+  test(`a ${medida.ventana} píxeles cabe en su página, no cambia de alto y no se sale a lo ancho`, async ({
+    page,
+  }) => {
     for (const escena of ESCENAS) {
       const banco = await abrir(page, escena, medida);
       const alto = async (): Promise<number> => {

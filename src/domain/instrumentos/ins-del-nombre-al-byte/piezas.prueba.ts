@@ -93,14 +93,36 @@ describe('el camino', () => {
     ],
     [
       3,
-      ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Por buscar. Por mirar', 'El nombre «nota.txt» de la ruta: Por buscar. Por mirar'],
+      [
+        'La raíz: Inodo 2. Bloque 6',
+        'El nombre «apuntes» de la ruta: Por buscar. Por mirar',
+        'El nombre «nota.txt» de la ruta: Por buscar. Por mirar',
+      ],
     ],
     [
       4,
-      ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Inodo 12. Por mirar', 'El nombre «nota.txt» de la ruta: Por buscar. Por mirar'],
+      [
+        'La raíz: Inodo 2. Bloque 6',
+        'El nombre «apuntes» de la ruta: Inodo 12. Por mirar',
+        'El nombre «nota.txt» de la ruta: Por buscar. Por mirar',
+      ],
     ],
-    [6, ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11', 'El nombre «nota.txt» de la ruta: Inodo 13. Por mirar']],
-    [8, ['La raíz: Inodo 2. Bloque 6', 'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11', 'El nombre «nota.txt» de la ruta: Inodo 13. Bloque 12']],
+    [
+      6,
+      [
+        'La raíz: Inodo 2. Bloque 6',
+        'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11',
+        'El nombre «nota.txt» de la ruta: Inodo 13. Por mirar',
+      ],
+    ],
+    [
+      8,
+      [
+        'La raíz: Inodo 2. Bloque 6',
+        'El nombre «apuntes» de la ruta: Inodo 12. Bloque 11',
+        'El nombre «nota.txt» de la ruta: Inodo 13. Bloque 12',
+      ],
+    ],
   ])('tras %i pasos', (cuantos, filas) => {
     expect(enFilas(pasos(sencillo, cuantos))).toEqual(filas);
   });

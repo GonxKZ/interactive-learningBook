@@ -14,9 +14,11 @@ int main(void) {
                                 .addr = (unsigned long)"x", .len = 1});
             pedidas++;
             atomic_thread_fence(memory_order_seq_cst);
-            if (*a.banderas & IORING_SQ_NEED_WAKEUP) // se había dormido
+            if (*a.banderas & IORING_SQ_NEED_WAKEUP) { // está dormido
                 syscall(SYS_io_uring_enter, a.fd, 0, 0,
                         IORING_ENTER_SQ_WAKEUP, nullptr, 0);
+                dprintf(2, " %d", pedidas);
+            }
         }
         while (recoger(&a, &r)) hechas += r.res;
     }

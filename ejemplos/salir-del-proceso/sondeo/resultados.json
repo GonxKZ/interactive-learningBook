@@ -1,8 +1,8 @@
 {
   "id": "salir-del-proceso/sondeo",
-  "huella": "3afbc73d26365e238ef9dad6f8bc79fa9af7a6ca524b7c209758c14c34dc7956",
+  "huella": "25c400e6bb3e36706c90c151da388c31341b2e90313d3d3b7f6f9b1b497d0def",
   "huellas": {
-    "manifiesto": "905c2b38ed30c240ebf91ab6472e4be249c48d7d454dd4b077d796038a7f0a06",
+    "manifiesto": "46c234cdfdc0c0cb4d300269d45462de373a921885b4ced7a62853ccb8d3b259",
     "archivos": [
       {
         "nombre": "anillo.h",
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "sondeo.c",
-        "huella": "166ed1c6cda6cd2a498f6a3680d8fe41e6a751e603a431991d16ea64f6ab1ee4"
+        "huella": "614be515cc0f09d33f106e97f958d3f0e6fcb34d56f60988a3d086c6cd38c104"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:59:18.692Z",
+  "ejecutado": "2026-12-23T03:56:03.068Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,26 +22,26 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 43.94
+    "carga": 25.66
   },
   "pasos": [
     {
       "id": "ejecutar",
-      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function sondeo.c -o sondeo && ./sondeo",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function sondeo.c -o sondeo && ./sondeo 2> /dev/null",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "10000 letras escritas. Hilos de este proceso:\nsondeo\niou-sqp-2080959\n",
+      "salida": "10000 letras escritas. Hilos de este proceso:\niou-sqp-2476114\nsondeo\n",
       "errores": ""
     },
     {
       "id": "contar",
-      "orden": "for i in 1 2 3; do strace -o llamadas.txt ./sondeo > /dev/null; echo \"io_uring_enter: $(grep -c '^io_uring_enter' llamadas.txt)\"; done",
+      "orden": "for i in 1 2 3 4 5 6 7 8; do strace -o llamadas.txt ./sondeo > /dev/null 2> cuales.txt; echo \"io_uring_enter: $(grep -c '^io_uring_enter' llamadas.txt), al pedir:$(cat cuales.txt)\"; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "io_uring_enter: 1\nio_uring_enter: 0\nio_uring_enter: 1\n",
+      "salida": "io_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\nio_uring_enter: 1, al pedir: 1\n",
       "errores": ""
     }
   ]

@@ -224,7 +224,9 @@ El manual da la receta. El descriptor, en modo no bloqueante, y no volver a espe
 
 <Codigo ejemplo="salir-del-proceso/cuatro-ecos" archivo="flanco.c" region="servir" />
 
-Esa última lectura, la que contesta que no hay nada, es una llamada al sistema más por cada aviso. A cambio, el núcleo no repite. Se nota cuando varios hilos esperan sobre la misma lista. Por flanco, cada aviso despierta a uno solo <F id="man-pages-2026-epoll" en="«Level-triggered and edge-triggered»" />, y con el otro modo pueden despertarse varios para encontrar trabajo solo para uno. En un servidor de un hilo, el aviso por nivel es más fácil de usar bien y no pierde casi nada.
+Esa última lectura, la que contesta que no hay nada, es una llamada al sistema más por cada aviso. Hacerla siempre es lo más fácil de hacer bien, y no es obligatorio. En un socket como estos, si pides 128 bytes y `read` trae 64, ya sabes que lo has vaciado, y el manual lo da por bueno <F id="man-pages-2026-epoll" en="«Questions and answers»" />. Quien se la ahorra tiene que cuidar un caso. Si los últimos bytes y el cierre llegan juntos, hay un solo aviso, la lectura corta trae los bytes y nadie vuelve a decir que el otro ha colgado. Para enterarse hay que pedir también `EPOLLRDHUP`, que viene en el mismo aviso.
+
+A cambio de ese cuidado, el núcleo no repite. Se nota cuando varios hilos esperan sobre la misma lista. Por flanco, cada aviso despierta a uno solo <F id="man-pages-2026-epoll" en="«Level-triggered and edge-triggered»" />, y con el otro modo pueden despertarse varios para encontrar trabajo solo para uno. En un servidor de un hilo, el aviso por nivel es más fácil de usar bien y no pierde casi nada.
 
 ## Lo primero que se acaba son los descriptores
 
@@ -534,11 +536,13 @@ El otro es la llamada que faltaba por quitar, el propio `io_uring_enter`. Con `I
 
 <Salida ejemplo="salir-del-proceso/sondeo" paso="ejecutar" />
 
-Ese `iou-sqp` es el hilo del núcleo, que aparece en la lista de los del proceso. Y estas son las veces que ha hecho falta entrar, contadas por `strace` en tres ejecuciones:
+Ese `iou-sqp` es el hilo del núcleo, que aparece en la lista de los del proceso. Y estas son las veces que ha hecho falta entrar, contadas por `strace` en ocho ejecuciones:
 
 <Salida ejemplo="salir-del-proceso/sondeo" paso="contar" />
 
-Diez mil escrituras con una llamada o ninguna. Alguna queda porque el hilo no vigila para siempre. Si pasa un rato sin trabajo, un segundo si no se dice otra cosa, enciende una bandera en el anillo y se duerme, y al programa le toca despertarlo <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§8.3, págs. 14 y 15" />.
+El número de detrás es la petición que se estaba haciendo. Son diez mil escrituras y se entra una vez, con la primera. El hilo nace sin nada que hacer y se duerme en el acto, después de encender una bandera en el anillo. Al programa le toca despertarlo. Si tarda en levantarse, la bandera sigue encendida mientras se meten las siguientes, y en otras ejecuciones se entra dos veces, o hasta ocho, que es cuando se llenan los huecos. Desde que está en marcha ya no hace falta llamarlo.
+
+Tampoco vigila para siempre. Cuando pasa un rato sin trabajo, un segundo si no se dice otra cosa, enciende la bandera y vuelve a dormirse <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§8.3, págs. 14 y 15" />. Un programa que pida algo de vez en cuando se lo encontrará dormido casi siempre.
 
 El orden de esas dos cosas es delicado. El programa mueve la cola y *después* mira la bandera. Si el procesador hace la lectura antes de que se vea la escritura, puede leer «despierto» justo cuando el hilo se duerme sin haber visto la petición, y se queda ahí hasta que alguien mande otra. Es el único cambio de orden que se permite un x86-64 con la memoria corriente, por culpa del <T id="bufer-de-almacenamiento">búfer de almacenamiento</T>, y por eso delante de la bandera hay un `atomic_thread_fence`.
 
@@ -578,13 +582,13 @@ De la máquina de Axboe no podemos repetir nada. Lo que sí se puede repetir es 
   </Respuesta>
 </Predice>
 
-De los dos de `epoll`, el de avisos por flanco gasta tres por mensaje, porque cada cliente lleva la lectura de más que contesta que ya no hay nada. El de avisos por nivel se queda en dos y pico. Una sola espera informa de muchos clientes, pero leer y escribir siguen siendo una llamada cada uno.
+De los dos de `epoll`, el de avisos por flanco gasta tres por mensaje, porque lee hasta que le contestan que ya no hay nada, y esa lectura se repite en cada mensaje de cada cliente. Con la lectura corta se quedaría en dos y pico, como el otro. El de avisos por nivel se queda en dos y pico. Una sola espera informa de muchos clientes, pero leer y escribir siguen siendo una llamada cada uno.
 
 Ahora lo mismo con un único cliente que manda y espera:
 
 <Salida ejemplo="salir-del-proceso/cuatro-ecos" paso="de-uno-en-uno" />
 
-El de `io_uring` ha perdido la ventaja y gasta dos, igual que el más sencillo. No tenía nada que juntar. Cada entrada en el núcleo llevaba una petición, y ahorrar llamadas consiste en llevar muchas. El de `epoll` por nivel es ahora el peor, con una espera entera para cada mensaje.
+El de `io_uring` ha perdido la ventaja y gasta dos, igual que el más sencillo. No tenía nada que juntar. Cada entrada en el núcleo llevaba una petición, y ahorrar llamadas consiste en llevar muchas. El de `epoll` por nivel es ahora el peor, con una espera entera para cada mensaje. El de flanco casi nunca espera. El cliente manda el mensaje siguiente en cuanto recibe la respuesta, y la lectura que iba a volver de vacío lo trae.
 
 Tampoco ha cambiado otra cosa. En los cuatro, los 64 bytes se copian dos veces, del núcleo al programa y del programa al núcleo. Los anillos quitan la copia de las *peticiones*. Para los datos hace falta lo de `sendfile`, con sus condiciones.
 

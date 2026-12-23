@@ -30,8 +30,8 @@
       }
     },
     {
-      "id": "gcc",
-      "titulo": "Lo que dice GCC 15.2",
+      "id": "alias",
+      "titulo": "No compila con GCC 15.2",
       "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only alias.cpp",
       "espera": {
         "clase": "no-compila",
@@ -39,9 +39,108 @@
       }
     },
     {
-      "id": "clang",
-      "titulo": "Lo que dice Clang 21.1",
-      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -fsyntax-only alias.cpp",
+      "id": "cinco-empalmes",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only cinco-empalmes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "columnas",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only columnas.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "de-texto",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only de-texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "ficha",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ficha.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "ida-y-vuelta",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ida-y-vuelta.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "json",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only json.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "limites",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only limites.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "nombre",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "otro-nombre",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only otro-nombre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "parametros",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only parametros.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "privados",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only privados.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error"
+      }
+    },
+    {
+      "id": "repetir",
+      "titulo": "No compila con GCC 15.2",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only repetir.cpp",
       "espera": {
         "clase": "no-compila",
         "diagnostico": "error"

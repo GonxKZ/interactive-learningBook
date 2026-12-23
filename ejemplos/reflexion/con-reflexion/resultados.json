@@ -1,8 +1,8 @@
 {
   "id": "reflexion/con-reflexion",
-  "huella": "5360cf0fdff2f2e6f609000fa7c8022395b6600d4668326d156b52923c8e002a",
+  "huella": "247648dc962072e4c741ecad7f93b89e2d97602c8cc00e4ed949e07ea3b26bf9",
   "huellas": {
-    "manifiesto": "61a66a6e214fd11168f3cfb9d3a5bbb0a42c3d2ebe70e52cf1e0c5d33a2126db",
+    "manifiesto": "e51e5c5537a2ee741a983c77acd858540b09e483d330e46525c0edbf947c0a16",
     "archivos": [
       {
         "nombre": "alias.cpp",
@@ -54,7 +54,7 @@
       },
       {
         "nombre": "repetir.cpp",
-        "huella": "433a38114525b6d925b36aec1a1a576f85cb186a0438837f8aa200e83a9c623d"
+        "huella": "aa7ebf616cbb64c9c7f9cc13f7754a9384653e925336d695f5ec9512e08344f7"
       },
       {
         "nombre": "tabla.sh",
@@ -62,10 +62,9 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:51:08.817Z",
+  "ejecutado": "2026-12-23T17:12:03.600Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
-    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -80,7 +79,7 @@
       "errores": ""
     },
     {
-      "id": "gcc",
+      "id": "alias",
       "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only alias.cpp",
       "codigoDeSalida": 1,
       "senal": null,
@@ -88,12 +87,100 @@
       "errores": "alias.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
     },
     {
-      "id": "clang",
-      "orden": "clang++ -std=c++26 -fno-caret-diagnostics -fsyntax-only alias.cpp",
+      "id": "cinco-empalmes",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only cinco-empalmes.cpp",
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "alias.cpp:2:10: fatal error: 'meta' file not found\n"
+      "errores": "cinco-empalmes.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "columnas",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only columnas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "columnas.cpp:4:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "de-texto",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only de-texto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "de-texto.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "ficha",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ficha.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ficha.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "ida-y-vuelta",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only ida-y-vuelta.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ida-y-vuelta.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "json",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only json.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "json.cpp:3:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "limites",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only limites.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "limites.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "nombre",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "nombre.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "otro-nombre",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only otro-nombre.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "otro-nombre.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "parametros",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only parametros.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "parametros.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "privados",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only privados.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "privados.cpp:2:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
+    },
+    {
+      "id": "repetir",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -fsyntax-only repetir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetir.cpp:3:10: fatal error: meta: No such file or directory\ncompilation terminated.\n"
     }
   ]
 }

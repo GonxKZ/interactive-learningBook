@@ -1,5 +1,6 @@
 // Solo compila con GCC 16 y -std=c++26 -freflection.
 #include <array>
+#include <meta>
 #include <print>
 #include <tuple>
 

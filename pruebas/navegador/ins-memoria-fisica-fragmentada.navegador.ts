@@ -86,15 +86,15 @@ test('el lector escribe, suelta y pone páginas en los marcos, también en un te
   await mesa.getByRole('button', { name: 'suelta A1' }).click();
   await expect(enormes(mesa)).toHaveCount(0);
 
-  await mesa.getByRole('button', { name: 'de otro' }).click();
+  await mesa.getByRole('button', { name: 'pon de otro' }).click();
   await pieza(mesa, 'marco-16').click();
   await expect(pieza(mesa, 'marco-16').locator('[data-de="otro"]')).toHaveCount(1);
   // Mientras se ponen páginas, tocar un marco no abre su nota. Al dejar de ponerlas, sí.
   await expect(mesa.locator('.nota')).toHaveCount(0);
-  await mesa.getByRole('button', { name: 'ninguna' }).click();
+  await mesa.getByRole('button', { name: 'vacía' }).click();
   await pieza(mesa, 'marco-16').press('Enter');
   await expect(pieza(mesa, 'marco-16').locator('[data-de="otro"]')).toHaveCount(0);
-  await mesa.getByRole('button', { name: 'ninguna' }).click();
+  await mesa.getByRole('button', { name: 'vacía' }).click();
   await pieza(mesa, 'marco-16').click();
   await expect(mesa.locator('.nota')).toContainText('Marco 16');
 });

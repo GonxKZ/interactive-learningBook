@@ -4,6 +4,7 @@
  */
 @layer componentes {
   .marcos {
+    container: marcos / size;
     --por-fila: 8;
     --margen: 1.5rem;
     --entre: 0.4375rem;
@@ -14,7 +15,7 @@
     );
     display: grid;
     gap: 0.5rem;
-    grid-template: auto minmax(3.25rem, 1fr) auto / minmax(0, 1fr);
+    grid-template: auto minmax(48px, 1fr) auto / minmax(0, 1fr);
     /* Con los cajones abiertos del todo y, debajo, una hoja por región. Si no caben, los cajones encogen. */
     block-size: min(var(--alto-de-dibujo), var(--todos) + 3.75rem + var(--regiones) * 2.625rem);
     font-family: var(--letra-codigo);
@@ -70,7 +71,7 @@
 
   .marcos__cajon {
     --alto: max(
-      24px,
+      25px,
       min(
         var(--hueco-mayor),
         (100cqb - (var(--cajones) - 1) * var(--entre)) / (var(--cajones) * 16 / var(--por-fila))
@@ -484,6 +485,7 @@
   /* — En papel ————————————————————————————————————————————————————————————— */
 
   .marcos[data-en-papel] {
+    container-type: inline-size;
     grid-template-rows: auto;
     block-size: auto;
   }
@@ -515,16 +517,55 @@
     [data-con-mandos] .marcos__donde {
       display: none;
     }
+
+    /* Y cada hoja da para un dedo. */
+    [data-con-mandos] .marcos__hoja {
+      grid-auto-rows: 1.4375rem;
+    }
+
+    [data-con-mandos] .marcos__proceso {
+      gap: 0.1875rem;
+    }
+
+    .marcos__cabeza > p,
+    .marcos__proceso > p {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* A media página, las copias bajan al renglón siguiente. Donde solo las hace el lector, no se cuentan. */
+  @container vista (max-width: 15.49rem) {
+    .marcos {
+      --margen: 1.25rem;
+    }
+
+    .marcos__cuenta {
+      flex-wrap: wrap;
+      min-block-size: 2lh;
+    }
+
+    .marcos__cuenta:not([data-con-copias]) {
+      min-block-size: 0;
+    }
+
+    .marcos__cuenta:not([data-con-copias]) > span {
+      display: none;
+    }
   }
 
   /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .marcos {
       --margen: 0.9375rem;
       --hueco-mayor: 1.25rem;
       gap: 0.25rem;
       font-size: 0.625rem;
+    }
+
+    /* La tira de dos historias, con la letra así, tiene un renglón más. */
+    .banco__historias[data-dos] .marcos:not([data-en-papel]) {
+      block-size: calc(var(--alto-de-dibujo) - 2.5rem);
     }
 
     .marcos:not([data-en-papel]) {
@@ -554,7 +595,8 @@
     }
 
     .marcos__clave {
-      font-size: 0.5625rem;
+      column-gap: 0.25rem;
+      font-size: 0.5rem;
     }
 
     .marcos__clave > span > i {
@@ -592,12 +634,35 @@
     }
   }
 
+  /* — En un teléfono bajo o con la letra al doble, de cada región quedan sus casillas ————————————————— */
+
+  @container marcos (max-height: 19rem) {
+    .marcos__donde,
+    .marcos__hoja > span > span,
+    .marcos__poner > span {
+      display: none;
+    }
+
+    .marcos__lado {
+      gap: 0.25rem;
+    }
+
+    .marcos__proceso {
+      gap: 0.1875rem;
+    }
+
+    .marcos .marcos__hoja {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      grid-auto-rows: 24px;
+    }
+  }
+
   /* — A lo ancho de la página, el proceso va al lado ———————————————————————————————————— */
 
   @container vista (min-width: 26rem) {
     .marcos {
       column-gap: 1.25rem;
-      grid-template: auto minmax(3.25rem, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template: auto minmax(48px, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
       block-size: min(var(--alto-de-dibujo), var(--todos) + 2rem);
     }
 

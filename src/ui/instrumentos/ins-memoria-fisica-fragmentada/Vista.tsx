@@ -162,7 +162,10 @@ function Memoria({
   return (
     <div className="marcos__memoria" {...pieza('memoria')}>
       <div className="marcos__cabeza">
-        <p>
+        <p
+          className="marcos__cuenta"
+          data-con-copias={configuracion.guion.some(({ tipo }) => tipo === 'mover') ? '' : undefined}
+        >
           <b data-valor>{loQueQueda(estado)}</b>
           {copias > 0 && <span>{cuantos(copias, 'copia', 'copias')}</span>}
         </p>
@@ -273,9 +276,9 @@ function Proceso({
 // — Lo que se puede pedir en la escena libre ——————————————————————————————————————
 
 const EN_LA_MANO: Readonly<Record<Mano, string>> = {
-  otro: 'de otro',
-  sistema: 'del sistema',
-  nada: 'ninguna',
+  otro: 'pon de otro',
+  sistema: 'pon del sistema',
+  nada: 'vacía',
 };
 const esMano = (valor: string): valor is Mano => valor in EN_LA_MANO;
 
@@ -325,8 +328,8 @@ function Mandos({
           {rotulo}
         </button>
       </div>
-      <div className="marcos__poner" role="group" aria-label="Al tocar un marco, pon una página">
-        <span>al tocar un marco, pon una página</span>
+      <div className="marcos__poner" role="group" aria-label="Al tocar un marco">
+        <span>al tocar un marco</span>
         {Object.entries(EN_LA_MANO).map(([valor, nombre]) => (
           <button
             key={valor}

@@ -7,5 +7,25 @@
       "id": "bytecode",
       "genera": "bytecode-jvm"
     }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "a + b",
+      "contiene": "iadd",
+      "texto": "La `i` es de entero. `javac` ha mirado los tipos y ha elegido la instrucción."
+    },
+    {
+      "capa": "bytecode",
+      "de": "x + y",
+      "contiene": "dadd",
+      "texto": "El mismo signo en el programa y otra instrucción, la de los `double`."
+    },
+    {
+      "capa": "bytecode",
+      "de": "uno + otro",
+      "contiene": "invokedynamic",
+      "texto": "No hay instrucción para juntar textos. Se llama a un método que se prepara la primera vez que hace falta."
+    }
   ]
 }

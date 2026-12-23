@@ -7,13 +7,24 @@
   "determinista": true,
   "pasos": [
     {
-      "id": "traza",
-      "titulo": "La traza y las vueltas que se dan en ella",
-      "orden": "python3 traza.py",
+      "id": "solo-traza",
+      "titulo": "La cuarta vuelta, grabada",
+      "orden": "python3 traza.py | sed '/^$/,$d'",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "s = 400500"
+          "contiene": "guarda r != 0"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Mil vueltas con la traza",
+      "orden": "python3 traza.py | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "896 vueltas"
         }
       }
     }

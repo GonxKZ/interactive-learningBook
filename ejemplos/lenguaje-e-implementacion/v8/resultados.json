@@ -1,12 +1,12 @@
 {
   "id": "lenguaje-e-implementacion/v8",
-  "huella": "4871d9b86a9516faddc1e1d6dfb89ce588ec865bb4be6156bbf9036cd54dbde4",
+  "huella": "770928058c1cd6ebc9744be27f0da24e84656c7e7b7060365783680fe79e1756",
   "huellas": {
     "manifiesto": "853fe75ba2c9216e880cf4bb6bb569a6782c5d982d18acd3102599452aa5ce00",
     "archivos": [
       {
         "nombre": "suma.js",
-        "huella": "31a60e9ceffe524096ac4e24e72fe05913f5b913e580cfa9ab396678aa66ec3f"
+        "huella": "779830ccc07081f414b8fa978434e4421454720a460e3d6b32755e81742994c6"
       },
       {
         "nombre": "apunte.js",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:25:40.873Z",
+  "ejecutado": "2026-12-23T12:47:51.563Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

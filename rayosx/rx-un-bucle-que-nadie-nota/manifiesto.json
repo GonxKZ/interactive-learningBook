@@ -15,5 +15,25 @@
       "compilador": "clang",
       "opciones": "-std=c23 -O2"
     }
+  ],
+  "notas": [
+    {
+      "capa": "o0",
+      "de": "int i = 0",
+      "contiene": "movl",
+      "texto": "El contador tiene su sitio en la pila, y se lee y se escribe allí en cada vuelta. Así lo haría la máquina abstracta."
+    },
+    {
+      "capa": "o2",
+      "de": "void espera(int vueltas)",
+      "contiene": "espera",
+      "texto": "Del contador, la comparación y la suma no queda nada. Nadie de fuera podía notar que faltan."
+    },
+    {
+      "capa": "o2",
+      "de": "volatile int j = 0",
+      "contiene": "movl",
+      "texto": "Con `volatile`, cada acceso al contador es de los que hay que respetar. El bucle sigue entero, y el contador, en la memoria."
+    }
   ]
 }

@@ -29,9 +29,9 @@ function contesta(id: string, maneras?: readonly [Disposicion, Disposicion]) {
 }
 
 describe('mover', () => {
-  it('aparte se traen cuatro veces menos', () => {
+  it('aparte se trae la cuarta parte', () => {
     const { opcion, explicacion } = contesta('mover');
-    expect(opcion).toBe('Cuatro veces menos');
+    expect(opcion).toBe('La cuarta parte');
     expect(explicacion).toContain('se traen 32 líneas y se usa el 25 %');
     expect(explicacion).toContain('son 8 y se usa el 100 %');
   });

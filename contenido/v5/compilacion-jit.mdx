@@ -6,7 +6,7 @@ El programa le da mil cuadrados y lo llama veinte mil veces. Después cambia uno
 
 <Codigo ejemplo="compilacion-jit/hotspot" archivo="Areas.java" region="main" />
 
-Con la opción `-XX:+PrintCompilation`, la máquina virtual escribe una línea cada vez que compila un método o tira lo que tenía compilado. Estas son las de `suma`, entre los dos resultados del programa:
+Con la opción `-XX:+PrintCompilation`, la máquina virtual escribe una línea cada vez que compila un método o tira lo que tenía compilado. Estas son las de `suma`, junto a los dos resultados del programa:
 
 <Salida ejemplo="compilacion-jit/hotspot" paso="compila" />
 
@@ -22,7 +22,7 @@ En <C id="jvm" /> la máquina virtual era un <C id="lenguaje-e-implementacion">i
 
 Un programa grande tiene miles de métodos y casi todos se ejecutan pocas veces. Compilarlos todos antes de empezar sería perder el tiempo, así que HotSpot espera a saber cuáles importan. El intérprete lleva la cuenta de las veces que se entra en cada método y de las veces que un bucle salta hacia atrás. En cada llamada que depende del objeto apunta de qué clase era el que ha llegado, y en cada `instanceof`, si ha visto algún `null` <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§2" />.
 
-Todo eso se puede pedir al acabar el programa, con una opción pensada para quien trabaja en la máquina virtual.
+Todo eso se puede pedir al acabar el programa con `-XX:+PrintMethodData`. Es una opción pensada para quien trabaja en la máquina virtual, y para usar las de esa clase hay que poner antes `-XX:+UnlockDiagnosticVMOptions`.
 
 <Predice id="llamadas-contadas" pregunta="El programa ha llamado 40 000 veces a `suma`, y cada vez ha dado mil vueltas. ¿Cuántas llamadas habrá apuntadas al acabar?">
   <Opcion>40 000</Opcion>
@@ -76,13 +76,13 @@ Algunos métodos no pasan por todos los escalones. Uno que solo devuelve un camp
 
 <Desarrolla tema="c1-por-dentro" />
 
-Mientras un método se compila, el programa sigue interpretando, así que un compilador que tarda poco se nota desde el principio. Con otra opción, HotSpot guarda en un archivo las etapas de cada compilación. Las de C1 con `suma` son estas:
+Mientras un método se compila, el programa sigue interpretando, así que un compilador que tarda poco se nota desde el principio. Con `-XX:+LogCompilation`, HotSpot guarda en un archivo las etapas de cada compilación. Las de C1 con `suma` son estas:
 
 <Salida ejemplo="compilacion-jit/hotspot" paso="fases" />
 
 Hay dos representaciones. En `buildIR` se pasa de los bytecodes a la primera, HIR, que es un grafo de bloques en <T id="forma-ssa">forma SSA</T>, con un nombre nuevo para cada valor. Ahí se hacen las optimizaciones que se pueden hacer casi de paso, como juntar bloques, no calcular dos veces lo mismo y quitar comprobaciones de `null` repetidas. En `emit_lir` se pasa a la segunda, LIR, que se parece ya a las instrucciones del procesador y todavía no tiene registros de verdad <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="§2, pp. 7:5 y 7:9" />.
 
-Repartir los registros es donde más tiempo se va. C2 lo hace coloreando un grafo, y en las pruebas de sus autores eso era el 49 % de lo que tardaba en compilar <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§20" />. C1 usa un <T id="barrido-lineal">barrido lineal</T>, que recorre el código una vez y reparte según llega. Lo has visto en <C id="generar-codigo" />, con lo que gana y lo que pierde.
+Falta repartir los registros, que es lo más lento de todo. C2 lo hace coloreando un grafo, y en las pruebas de sus autores se le iba en eso el 49 % del tiempo de compilar <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§20" />. C1 usa un <T id="barrido-lineal">barrido lineal</T>, que recorre el código una vez y reparte según llega. Lo has visto en <C id="generar-codigo" />, con lo que gana y lo que pierde.
 
 En aquel artículo, el C1 de Java 6 dejaba los programas de una de sus baterías de pruebas un 45 % más rápidos que el anterior, y además compilaba hasta un 40 % más deprisa <F id="09-2008-kotzmann-et-al-hotspot-client-compiler-taco08" en="resumen" />.
 
@@ -130,7 +130,7 @@ El `@ 27` es otra vez la llamada a `area()`. *Inline (hot)* quiere decir que ha 
 
 Ahorrarse la llamada es lo de menos. Un compilador trabaja con un método cada vez, y al llegar a una llamada no sabe qué pasa al otro lado. No sabe si el método cambiará un campo, si guardará en algún sitio el objeto que se le pasa ni si calcula algo que ya estaba calculado. En cuanto el cuerpo está dentro, lo ve todo, y casi todas las demás optimizaciones empiezan ahí. En las medidas de los autores de C2, insertar también las llamadas que dependen de la clase del objeto casi doblaba la velocidad de uno de los programas de prueba, aunque en la mayoría de los otros se notaba poco <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§19" />.
 
-Aquí está el resultado. La máquina virtual sabe escribir en hexadecimal los bytes de lo que ha compilado, y un programa corto se los da a `objdump` para que los convierta en instrucciones. Este es el último de los bucles de `suma`, el que hace las figuras que sobran:
+Aquí está el resultado. La máquina virtual escribe en hexadecimal los bytes de lo que ha compilado si se le pide con `-XX:CompileCommand=print`, y un programa corto se los da a `objdump` para que los convierta en instrucciones. Este es el último de los bucles de `suma`, el que hace las figuras que sobran:
 
 <Salida ejemplo="compilacion-jit/hotspot" paso="codigo" />
 
@@ -230,7 +230,7 @@ Volver al intérprete se llama desoptimizar, y tiene una dificultad que en `suma
 
 <Codigo ejemplo="compilacion-jit/dos-marcos" archivo="DosMarcos.java" region="main" />
 
-El 30 que se pone después es el primer número mayor que 24. Al llegar a él pasa esto:
+El 30 que se pone después es el primer número mayor que 24. Con `-XX:+TraceDeoptimization` se ve lo que pasa al llegar a él:
 
 <Salida ejemplo="compilacion-jit/dos-marcos" paso="marcos" />
 

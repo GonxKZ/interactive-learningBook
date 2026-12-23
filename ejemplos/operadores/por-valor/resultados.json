@@ -1,0 +1,37 @@
+{
+  "id": "operadores/por-valor",
+  "huella": "69b3661eafd7b159d31ba0020d824728ca41507b2e00e2055b1804c08483ec98",
+  "huellas": {
+    "manifiesto": "3676b7d26ecc8c69eadc6137a9a47a50b877702ab5ad19b696681f231efb58b3",
+    "archivos": [
+      {
+        "nombre": "referencia.cpp",
+        "huella": "b1466d127c68fb8a0757d6682f8440e230dab272fa7439070451d4e89ae4292d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:12.574Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cpp23",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c referencia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "referencia.cpp: In function ‘Fraccion& operator+(const Fraccion&, const Fraccion&)’:\nreferencia.cpp:14:12: error: cannot bind non-const lvalue reference of type ‘Fraccion&’ to an rvalue of type ‘Fraccion’\n"
+    },
+    {
+      "id": "cpp20",
+      "orden": "g++ -std=c++20 -Wall -Wextra -fno-diagnostics-show-caret -c referencia.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "referencia.cpp: In function ‘Fraccion& operator+(const Fraccion&, const Fraccion&)’:\nreferencia.cpp:14:12: warning: reference to local variable ‘r’ returned [-Wreturn-local-addr]\nreferencia.cpp:12:14: note: declared here\n"
+    }
+  ]
+}

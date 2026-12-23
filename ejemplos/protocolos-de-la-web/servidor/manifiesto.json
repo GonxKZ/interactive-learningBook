@@ -1,0 +1,83 @@
+{
+  "id": "protocolos-de-la-web/servidor",
+  "titulo": "Un servidor web de archivos",
+  "archivos": [
+    "servidor.py",
+    "pedir.sh",
+    "secreto.txt",
+    "sitio/index.html",
+    "sitio/notas.txt",
+    "cgi.py",
+    "hora.py",
+    "cuanto-cuesta.sh"
+  ],
+  "pasos": [
+    {
+      "id": "normal",
+      "titulo": "Tres rutas",
+      "orden": "bash pedir.sh con-cuidado / /notas.txt /no-esta.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[404,"
+        }
+      }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Un método que no hay",
+      "orden": "METODO='-X DELETE' bash pedir.sh con-cuidado /notas.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "405 Method Not Allowed"
+        }
+      }
+    },
+    {
+      "id": "se-sale",
+      "titulo": "Una ruta que sube de carpeta, sin comprobarla",
+      "orden": "bash pedir.sh sin-cuidado /../secreto.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "melocotón"
+        }
+      }
+    },
+    {
+      "id": "no-se-sale",
+      "titulo": "La misma ruta, comprobada",
+      "orden": "bash pedir.sh con-cuidado /../secreto.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "404 Not Found"
+        }
+      }
+    },
+    {
+      "id": "cgi",
+      "titulo": "Un programa por petición",
+      "orden": "python3 cgi.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Hola, Bruno y Alba"
+        }
+      }
+    },
+    {
+      "id": "cuanto-cuesta",
+      "titulo": "Lo que hace un programa para contestar un renglón",
+      "orden": "bash cuanto-cuesta.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas al sistema en total"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

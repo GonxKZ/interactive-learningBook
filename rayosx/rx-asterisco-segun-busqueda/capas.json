@@ -1,0 +1,41 @@
+{"id":"rx-asterisco-segun-busqueda","huella":"231a20cd601eb82306762331448cc8718c14dfca8be4bb99f37f965f994e9597","huellas":{"manifiesto":"c266683db724cea72e9b73135e80f18755ee671b5a2df544b8107241ce7f9e73","archivos":[{"nombre":"asterisco.cpp","huella":"103c991cfcb700c6d686a68a6ea080d2d403f516da4b30c0f711a41f565bab77"}]},"generado":"2026-12-23T04:37:30.399Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump asterisco.cpp"},"lineas":[
+{"texto":"TypeAliasDecl referenced T 'int'","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":14}]},
+{"texto":"`-BuiltinType 'int'","origenes":[]},
+{"texto":"FunctionDecl declara 'void ()'","origenes":[{"linea":3,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":3,"columna":16,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"  `-DeclStmt","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":11}]},
+{"texto":"    `-VarDecl x 'T *'","origenes":[{"linea":4,"columna":5,"lineaFinal":4,"columnaFinal":10}]},
+{"texto":"FunctionDecl multiplica 'void ()'","origenes":[{"linea":7,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":7,"columna":19,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"  |-DeclStmt","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":22}]},
+{"texto":"  | |-VarDecl used T 'int' cinit","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":14}]},
+{"texto":"  | | `-IntegerLiteral 'int' 2","origenes":[{"linea":8,"columna":13,"lineaFinal":8,"columnaFinal":14}]},
+{"texto":"  | `-VarDecl used x 'int' cinit","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":21}]},
+{"texto":"  |   `-IntegerLiteral 'int' 3","origenes":[{"linea":8,"columna":20,"lineaFinal":8,"columnaFinal":21}]},
+{"texto":"  `-BinaryOperator 'int' '*'","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":10}]},
+{"texto":"    |-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":6}]},
+{"texto":"    | `-DeclRefExpr 'int' lvalue Var 'T' 'int'","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":6}]},
+{"texto":"    `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":9,"columna":9,"lineaFinal":9,"columnaFinal":10}]},
+{"texto":"      `-DeclRefExpr 'int' lvalue Var 'x' 'int'","origenes":[{"linea":9,"columna":9,"lineaFinal":9,"columnaFinal":10}]}
+]},
+{"id":"ir-o0","profundidad":"intermedia","variante":"Clang 21.1 · -O0","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O0 -fno-discard-value-names -S -emit-llvm -o - asterisco.cpp"},"lineas":[
+{"texto":"define dso_local void @_Z7declarav() {","origenes":[{"linea":3,"columna":1,"lineaFinal":3,"columnaFinal":15}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %x = alloca ptr, align 8","origenes":[]},
+{"texto":"  ret void","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":2}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local void @_Z10multiplicav() {","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":18}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %T = alloca i32, align 4","origenes":[]},
+{"texto":"  %x = alloca i32, align 4","origenes":[]},
+{"texto":"  store i32 2, ptr %T, align 4","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":14}]},
+{"texto":"  store i32 3, ptr %x, align 4","origenes":[{"linea":8,"columna":5,"lineaFinal":8,"columnaFinal":21}]},
+{"texto":"  %0 = load i32, ptr %T, align 4","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":6}]},
+{"texto":"  %1 = load i32, ptr %x, align 4","origenes":[{"linea":9,"columna":9,"lineaFinal":9,"columnaFinal":10}]},
+{"texto":"  %mul = mul nsw i32 %0, %1","origenes":[{"linea":9,"columna":5,"lineaFinal":9,"columnaFinal":10}]},
+{"texto":"  ret void","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]},
+{"texto":"}","origenes":[]}
+]}
+]}

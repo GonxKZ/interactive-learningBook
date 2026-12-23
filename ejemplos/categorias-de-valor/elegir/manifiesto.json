@@ -1,0 +1,21 @@
+{
+  "id": "categorias-de-valor/elegir",
+  "titulo": "Copiar o quedárselo",
+  "archivos": [
+    "elegir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cinco llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra elegir.cpp -o elegir && ./elegir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copio       Eva"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,35 @@
+{
+  "id": "arboles-equilibrados/splay",
+  "titulo": "Subir de uno en uno y de dos en dos",
+  "archivos": [
+    "nodo.hpp",
+    "splay.hpp",
+    "pasadas.cpp",
+    "potencial.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pasadas",
+      "titulo": "Pedir diez mil claves de menor a mayor, tres veces seguidas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pasadas.cpp -o pasadas && ./pasadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "altura 1000, y después  502"
+        }
+      }
+    },
+    {
+      "id": "potencial",
+      "titulo": "La cuenta de Sleator y Tarjan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 potencial.cpp -o potencial && ./potencial",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al azar: 24.0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

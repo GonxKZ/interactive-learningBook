@@ -1,0 +1,60 @@
+{
+  "id": "cerrojos/partir",
+  "huella": "b5d17499b839720eb24478b81348602906e9f42b86313b5dcfe0c7f3f8b4867a",
+  "huellas": {
+    "manifiesto": "a07e2747b5e5d7d473bce40734cdf2cc2907f87de333d82cf0d486548d6e173c",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "1df033d9edf55000b82f1c999cb9db9311d55e8728d093827767bc30920cba14"
+      },
+      {
+        "nombre": "contador.cpp",
+        "huella": "191b626458b77a5053982c1dc42e9bfdb4364fd1ee49fd91c674d461bc68dd4a"
+      },
+      {
+        "nombre": "lista.cpp",
+        "huella": "c7afd416ec02c685f8432076077dea369d447726001fb0e794f6c744693230d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:39:26.265Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 36.74
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  1 cerrojos: cogido 96.0 de cada 100\n  4 cerrojos: cogido 68.8 de cada 100\n 16 cerrojos: cogido 26.3 de cada 100\n 64 cerrojos: cogido  7.1 de cada 100\n256 cerrojos: cogido  2.0 de cada 100\n",
+      "errores": ""
+    },
+    {
+      "id": "contador",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "umbral  cerrojos      dice  faltan\n     1   4000000   4000000       0\n     7    571428   3999996       4\n    64     62500   4000000       0\n  1024      3904   3997696    2304\n 30000       132   3960000   40000\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "está: sí, cerrojos cogidos: 1000\n",
+      "errores": ""
+    }
+  ]
+}

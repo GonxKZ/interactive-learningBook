@@ -1,0 +1,58 @@
+{
+  "id": "declaradores/coma",
+  "huella": "5988b14ccb1491a19833b3b1514eef81fb5f005314a671eb272cd18b230b8a31",
+  "huellas": {
+    "manifiesto": "f0d3ba9d757b08831b12ee713e135cc25fec3f13e353a3c2feac7e493c822f32",
+    "archivos": [
+      {
+        "nombre": "notas.cpp",
+        "huella": "56c61bc14d31d46d47d73f1b09afb106a25269e29ecf720a730c454e050fdf9b"
+      },
+      {
+        "nombre": "arreglo.cpp",
+        "huella": "e16738c548126aec1fd96ac58d0d6796633e8e6cf8b176d87dfe45fa419d4cd8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:18.087Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c notas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.cpp: In function ‘int main()’:\nnotas.cpp:7:14: error: invalid conversion from ‘int*’ to ‘int’ [-fpermissive]\n    7 |     ultima = &notas[4];\n      |              ^~~~~~~~~\n      |              |\n      |              int*\nnotas.cpp:7:14: note: possible fix: dereference with ‘*’\n    7 |     ultima = &notas[4];\n      |              ^~~~~~~~~\n      |              *\nnotas.cpp:8:31: error: invalid operands of types ‘int’ and ‘int*’ to binary ‘operator-’\n    8 |     std::println(\"{}\", ultima - primera + 1);\n      |                        ~~~~~~ ^ ~~~~~~~\n      |                        |        |\n      |                        int      int*\n"
+    },
+    {
+      "id": "gcc-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c notas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "notas.cpp:7:14: error: incompatible pointer to integer conversion assigning to 'int' from 'int *'; remove &\n    7 |     ultima = &notas[4];\n      |              ^~~~~~~~~\nnotas.cpp:8:31: error: invalid operands to binary expression ('int' and 'int *')\n    8 |     std::println(\"{}\", ultima - primera + 1);\n      |                        ~~~~~~ ^ ~~~~~~~\n2 errors generated.\n"
+    },
+    {
+      "id": "arreglo",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglo.cpp -o arreglo && ./arreglo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglo.cpp -o arreglo && ./arreglo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "limites-de-lo-distribuido/mensajes",
+  "titulo": "Mensajes que se pierden",
+  "archivos": [
+    "generales.py",
+    "enlace.py"
+  ],
+  "pasos": [
+    {
+      "id": "generales",
+      "titulo": "Todos los planes de dos generales",
+      "orden": "python3 generales.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "planes"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "enlace",
+      "titulo": "Cobrar una vez por una red que pierde mensajes",
+      "orden": "python3 enlace.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reintentando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

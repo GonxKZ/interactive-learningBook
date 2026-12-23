@@ -1,0 +1,30 @@
+{
+  "id": "funciones/menu",
+  "huella": "dc32ea8ffa5703974faeae4078f7b65aa7dfd4b4b9c38466daadd3bcdb1193bd",
+  "huellas": {
+    "manifiesto": "7208e6e25db0efdf87ddb96fccfe758642e733f2d2eae72061936455c7ce94af",
+    "archivos": [
+      {
+        "nombre": "menu.cpp",
+        "huella": "ef8c91ab7ada0a75c9eecde20376d4f4bffa21d7b2ff3949c02c4b763b192869"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:17:04.753Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra menu.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra menu.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "salta hasta 1\nsalta hasta 2\nbaja hasta 1\nsalta hasta 1\nsalta hasta 2\nbaja hasta 1\n",
+      "errores": ""
+    }
+  ]
+}

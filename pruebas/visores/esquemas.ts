@@ -14,7 +14,6 @@ import type {
   DatoEnMemoria,
   Ejecucion,
   ManifiestoDeEjemplo,
-  Medicion,
   RayosX,
   ResultadoDeEjemplo,
 } from '#dominio/evidencia/evidencia.ts';
@@ -203,38 +202,9 @@ export const esquemaDeRayosX = z.strictObject({
   ),
 });
 
-const punto = z.strictObject({
-  x: z.union([z.number(), noVacio]),
-  repeticiones: z.tuple([z.number()], z.number()),
-});
-
-export const esquemaDeMedicion = z.strictObject({
-  id: idEjemplo,
-  huella: z.string().regex(/^[0-9a-f]{64}$/u),
-  pregunta: noVacio,
-  magnitud: noVacio,
-  unidad: noVacio,
-  variable: noVacio,
-  entorno: z.strictObject({
-    procesador: noVacio,
-    sistema: noVacio,
-    compilador: noVacio,
-    opciones: noVacio,
-    aislamiento: noVacio,
-    cargaInicial: z.number().nonnegative(),
-    fecha: noVacio,
-  }),
-  series: z.tuple(
-    [z.strictObject({ nombre: noVacio, puntos: z.tuple([punto], punto) })],
-    z.strictObject({ nombre: noVacio, puntos: z.tuple([punto], punto) }),
-  ),
-  amenazas: z.tuple([noVacio], noVacio),
-});
-
 // Si un esquema se aparta del tipo del dominio, estas líneas dejan de compilar.
 export const esManifiesto: (dato: z.infer<typeof esquemaDeManifiesto>) => ManifiestoDeEjemplo = (dato) =>
   dato;
 export const esResultado: (dato: z.infer<typeof esquemaDeResultado>) => ResultadoDeEjemplo = (dato) => dato;
 export const esEjecucion: (dato: z.infer<typeof esquemaDeEjecucion>) => Ejecucion = (dato) => dato;
 export const esRayosX: (dato: z.infer<typeof esquemaDeRayosX>) => RayosX = (dato) => dato;
-export const esMedicion: (dato: z.infer<typeof esquemaDeMedicion>) => Medicion = (dato) => dato;

@@ -3,8 +3,8 @@ name: CI
 on:
   pull_request:
     # `labeled`, para que la mutación empiece al poner la etiqueta «revisado». `edited`, para que un PR apilado
-    # empiece solo cuando su base pasa a ser `main`.
-    types: [opened, synchronize, reopened, labeled, edited]
+    # empiece solo cuando su base pasa a ser `main`. `ready_for_review`, para el que deja de ser un borrador.
+    types: [opened, synchronize, reopened, ready_for_review, labeled, edited]
   push:
     branches: [main]
 
@@ -62,10 +62,10 @@ jobs:
   higiene:
     name: Higiene del repositorio
     needs: verdes
-    # Un PR apilado sobre otra rama no comprueba nada hasta que su base sea `main`.
+    # Un PR apilado sobre otra rama no comprueba nada hasta que su base sea `main`, ni un borrador hasta que está listo.
     if: &comprobar >-
-      !cancelled() && (github.event_name == 'push' || github.base_ref == 'main' && (
-      contains(fromJSON('["opened","synchronize","reopened"]'), github.event.action)
+      !cancelled() && (github.event_name == 'push' || github.base_ref == 'main' && !github.event.pull_request.draft && (
+      contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action)
       || github.event.changes.base || needs.verdes.outputs.repetir == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -148,15 +148,29 @@ jobs:
     needs: verdes
     if: *comprobar
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Construye el libro entero y mira en Chrome cada página y cada dibujo.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La fusión del PR y la rama de destino: con eso se sabe qué dibujos hay que mirar.
+          fetch-depth: 2
       - uses: ./.github/actions/preparar
       - name: Ningún hilo suelto en el libro
         run: pnpm contenido:comprobar
       - run: pnpm build
       - run: pnpm pruebas:construccion
+      - name: Qué dibujos usan algo de lo que cambia
+        id: dibujos
+        # En `main` no se elige: se miran todos.
+        if: github.event_name == 'pull_request'
+        # Con `bash` puesto, un fallo del guion no se pierde detrás de `tee`.
+        shell: bash
+        run: node herramientas/calidad/dibujos-afectados.ts HEAD^1 | tee -a "$GITHUB_OUTPUT"
       - run: pnpm navegador
+        env:
+          DIBUJOS: ${{ steps.dibujos.outputs.cuales }}
+          DIBUJOS_PORQUE: ${{ steps.dibujos.outputs.porque }}
 
   mutacion:
     name: Mutación de lo que cambia (${{ matrix.parte }} de ${{ strategy.job-total }})

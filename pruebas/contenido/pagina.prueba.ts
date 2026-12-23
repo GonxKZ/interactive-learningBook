@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { buscarEscena, buscarEscenaDeInstrumento } from '#aplicacion/laboratorio/registro.ts';
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
+import type { Medicion } from '#dominio/evidencia/evidencia.ts';
 import { DIBUJANTES, revisarPaginas } from '#herramientas/contenido/pagina.ts';
 import { leerContenido } from '#infra/contenido/contenido.ts';
 import { leerCapitulo } from '#infra/contenido/lector.ts';
@@ -44,11 +46,35 @@ const COLGANTE: EjemploComprobado = {
   ]),
 };
 const no = (id: string) => Promise.reject(new Error(`El ejemplo «${id}» no se puede mostrar`));
+const TIEMPOS: Medicion = {
+  id: 'ambito/tiempos',
+  huella: '0'.repeat(64),
+  pregunta: '¿Cuánto tarda?',
+  magnitud: 'Tiempo',
+  unidad: 'ms',
+  variable: 'Datos',
+  entorno: {
+    procesador: 'uno',
+    sistema: 'Linux',
+    compilador: 'gcc',
+    opciones: '-O2',
+    aislamiento: 'ninguno',
+    cargaInicial: 1,
+    fecha: '2026-01-01',
+  },
+  series: [{ nombre: 'una', puntos: [{ x: 1, repeticiones: [1] }] }],
+  amenazas: ['Una sola medida.'],
+};
 const evidencia: Evidencia = {
   ejemplo: (id) => (id === 'ambito/colgante' ? Promise.resolve(COLGANTE) : no(id)),
   ejecucion: no,
   rayosX: no,
-  medicion: no,
+  medicion: (id) => {
+    if (id === 'ambito/tiempos') return Promise.resolve(TIEMPOS);
+    return id === 'ambito/sin-medir'
+      ? Promise.reject(new EvidenciaPendiente('La medición de «ambito/sin-medir» está pendiente'))
+      : no(id);
+  },
 };
 
 const biblioteca = bibliotecaDePrueba();
@@ -73,6 +99,30 @@ async function revisar(texto: string, conLaLectura = false): Promise<readonly st
 test('un libro que se construye no tiene nada que decir', async () => {
   const hallazgos = await revisarPaginas({ lectura, biblioteca, evidencia, elegidos: null, yaDicho: [] });
   expect(hallazgos).toEqual([]);
+});
+
+test('lo que falta por generar no detiene la página, pero queda por hacer', async () => {
+  const texto = 'Uno.\n\n<Medicion id="ambito/sin-medir" />\n\n<Medicion id="ambito/nada" />';
+  const capitulos = lectura.capitulos.map((uno) =>
+    uno.id === 'ambito' ? { ...uno, ...leerCapitulo('ambito', texto), fuente: texto } : uno,
+  );
+  const hallazgos = await revisarPaginas({
+    lectura: { ...lectura, capitulos },
+    biblioteca,
+    evidencia,
+    elegidos: new Set(['ambito']),
+    yaDicho: [],
+  });
+  expect(hallazgos.map(({ clase, linea, que }) => [clase, linea, que])).toEqual([
+    ['por-hacer', 3, '<Medicion>: La medición de «ambito/sin-medir» está pendiente'],
+    ['error', 5, '<Medicion>: El ejemplo «ambito/nada» no se puede mostrar'],
+  ]);
+});
+
+test('una ejecución que no se puede enseñar, con su línea', async () => {
+  expect(await revisar('Uno.\n\n<Ejecucion id="ambito/nada" />')).toEqual([
+    '3: <Ejecucion>: El ejemplo «ambito/nada» no se puede mostrar',
+  ]);
 });
 
 describe('una predicción', () => {
@@ -187,6 +237,12 @@ test('una comparativa con su tabla, y otra sin ella', async () => {
   ]);
 });
 
+test('una fórmula que no existe', async () => {
+  expect(await revisar('Uno.\n\n<Ecuacion id="ec-nada" />')).toEqual([
+    '3: <Ecuacion id="ec-nada">: no hay ninguna fórmula «ec-nada»',
+  ]);
+});
+
 test('unos dólares que no son una fórmula y una fórmula mal escrita', async () => {
   expect(await revisar('Mide $x^2$ metros.')).toEqual([]);
   expect((await revisar('Uno.\n\nLas variables $HOME y $PATH.')).join('\n')).toMatch(
@@ -201,6 +257,12 @@ test('un mito que no está, y uno que sí, dos veces', async () => {
     '5: <Mito n="6">: ya está en esta página',
   ]);
   expect(await revisar('Uno.\n\n<Mito n={9} />')).toEqual(['3: <Mito n="9">: no hay ningún mito 9']);
+});
+
+test('una cronología con un hito que no está', async () => {
+  const [avisos = '', ...otros] = await revisar("Uno.\n\n<Cronologia hitos={['ms-nada']} />");
+  expect(avisos).toBe('3: <Cronologia hitos="ms-nada">: no hay ningún hito «ms-nada»');
+  expect(otros).toEqual([]);
 });
 
 test('un tema reclamado lejos de su titular', async () => {

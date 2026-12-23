@@ -8,6 +8,7 @@ const lamina: Lamina = {
   titulo: 'Los 64 bits de un `double`',
   pregunta: '¿Cómo se convierten 64 ceros y unos en un número?',
   omite: [
+    'Los 64 bits van seguidos. Aquí están partidos en cuatro renglones de dieciséis para que se puedan leer.',
     'Los bits van en el orden en que se escriben, con el signo delante. En la memoria son ocho bytes, y su orden depende del procesador.',
     'La regla enseña solo la ventana del número. Un `double` tiene otras 2045, y no caben en una mesa.',
     'Un número negativo se dibuja en la misma ventana que el positivo. El signo se ve en su placa y en el valor.',

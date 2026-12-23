@@ -43,6 +43,7 @@ import type {
   EntradaDeTlb,
   EstadoDeTraduccion,
   LineaLeida,
+  Mirada,
   MotivoDeNoProceder,
   Nucleo,
   Orden,
@@ -111,8 +112,13 @@ function apuntarHecho(
     modo,
     variable,
     lecturas: leidas.length,
+    leidas,
+    sinAtajos: esCanonica(arquitecturaDe(estado), direccion)
+      ? recorrer(estado, resto.proceso, direccion).leidas.length
+      : 0,
     por: null,
     fisica: null,
+    bits: null,
     contenido: null,
     fallo: null,
     ajeno: false,
@@ -427,7 +433,8 @@ function usarDato(estado: EstadoDeTraduccion, tarea: TareaDeAcceso): Paso {
   const { nucleo: indice, clase, modo, valor } = orden;
   const proceso = estado.nucleos[indice]?.proceso ?? '';
   const fisica = traduccion?.fisica ?? 0n;
-  const clave = String(fisica >> 12n);
+  // Una página grande ocupa muchos marcos seguidos, y lo que hay en ella consta en el primero.
+  const clave = String(traduccion?.marco ?? 0);
   const marco = estado.marcos[clave];
   const contenido = clase === 'escribir' ? (valor ?? marco?.contenido ?? null) : (marco?.contenido ?? null);
   const ajeno = marco !== undefined && !marco.de.includes(proceso);
@@ -438,7 +445,14 @@ function usarDato(estado: EstadoDeTraduccion, tarea: TareaDeAcceso): Paso {
   const contado = contar(conTarea({ ...estado, marcos }, indice, null), { datos: 1, ajenos: ajeno ? 1 : 0 });
   const por = traduccion?.por ?? null;
   return {
-    estado: apuntarHecho(contado, tarea, { proceso, por, fisica, contenido, ajeno }),
+    estado: apuntarHecho(contado, tarea, {
+      proceso,
+      por,
+      fisica,
+      bits: traduccion?.bits ?? null,
+      contenido,
+      ajeno,
+    }),
     sucesos: [
       {
         tipo: 'dato',
@@ -605,8 +619,24 @@ function vaciar(estado: EstadoDeTraduccion, indice: number): Paso {
 
 export const esDireccion = (valor: bigint): boolean => valor === BigInt.asUintN(64, valor);
 
+/** Los ojos se van a lo que hace este núcleo. */
+const mirando = (estado: EstadoDeTraduccion, direccion: bigint, mirada: Mirada): EstadoDeTraduccion => ({
+  ...estado,
+  direccion,
+  mirada,
+});
+
 /** El núcleo empieza una orden. Las que no son un acceso ni una retirada se cumplen en este mismo paso. */
-export function empezar(estado: EstadoDeTraduccion, orden: Orden): Paso {
+export function empezar(antes: EstadoDeTraduccion, orden: Orden): Paso {
+  const { estado, sucesos } = cumplirOrden(antes, orden);
+  if (estado === antes) return { estado, sucesos };
+  // Lo que se da es para el proceso que lo recibe, aunque en el núcleo corra otro.
+  const proceso = orden.tipo === 'dar' ? orden.proceso : null;
+  const mirada = { nucleo: orden.nucleo, proceso, enUnAcceso: orden.tipo === 'acceder' };
+  return { estado: mirando(estado, estado.direccion, mirada), sucesos };
+}
+
+function cumplirOrden(estado: EstadoDeTraduccion, orden: Orden): Paso {
   if ('direccion' in orden && !esDireccion(orden.direccion)) return noProcede(estado, 'direccion-imposible');
   switch (orden.tipo) {
     case 'acceder':
@@ -628,7 +658,10 @@ export function paso(estado: EstadoDeTraduccion, indice: number): Paso {
   if (nucleo === undefined) return noProcede(estado, 'nucleo-desconocido');
   const { tarea } = nucleo;
   if (tarea !== null) {
-    return tarea.tipo === 'acceder' ? seguirAcceso(estado, tarea) : seguirRetirada(estado, tarea);
+    const seguido = tarea.tipo === 'acceder' ? seguirAcceso(estado, tarea) : seguirRetirada(estado, tarea);
+    if (seguido.estado === estado) return seguido;
+    const mirada = { nucleo: indice, proceso: null, enUnAcceso: tarea.tipo === 'acceder' };
+    return { ...seguido, estado: mirando(seguido.estado, tarea.orden.direccion, mirada) };
   }
   const orden = ordenPendiente(estado, indice);
   if (orden === undefined) return noProcede(estado, 'nada-que-hacer');

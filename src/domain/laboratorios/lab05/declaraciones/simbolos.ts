@@ -122,6 +122,7 @@ function enExpresion(nodo: Expresion, texto: string): string | null {
     case 'acceso':
     case 'construccion':
     case 'opaca':
+    case 'requiere':
       return null;
   }
 }
@@ -236,6 +237,7 @@ function loQueHace(nodo: Nodo, texto: string, enParametro: boolean): string | nu
     case 'id-de-tipo':
     case 'definicion':
     case 'parametro-de-plantilla':
+    case 'requisito':
       return null;
   }
 }

@@ -98,6 +98,14 @@ export function destinoDe(memoria: Memoria, apuntaA: string): Destino | null {
   return { id: texto, byte: Number(caracter?.[2]) };
 }
 
+/** Lo señalado está en un bloque que ya se ha devuelto. */
+export function estaLibre(memoria: Memoria, apuntaA: string | null): boolean {
+  const destino = apuntaA === null ? null : destinoDe(memoria, apuntaA);
+  if (destino === null) return false;
+  const contenedor = memoria.fichas.get(destino.id)?.contenedor ?? memoria.contenedores.get(destino.id);
+  return contenedor?.clase === 'bloque' && contenedor.bloque.estado === 'liberado';
+}
+
 /** El contenido entero de un bloque: señalar uno es señalar el otro. */
 export function esRaizDeBloque({ contenedor, padre }: Ficha): boolean {
   return contenedor.clase === 'bloque' && padre === null;
@@ -158,9 +166,24 @@ export function nombrar(memoria: Memoria, id: string): string {
 /** Un array de `char` viene sin partes: cada byte es un carácter. */
 export function esTexto(dato: DatoEnMemoria): boolean {
   return (
-    dato.partes.length === 0 && dato.bytes > 0 && (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
+    dato.partes.length === 0 &&
+    (dato.bytes ?? 0) > 0 &&
+    (dato.valor.startsWith('"') || dato.tipo.endsWith(']'))
   );
 }
+
+/** Los datos que no se dividen más, en orden: los que de verdad ocupan bytes. */
+export function hojas(dato: DatoEnMemoria): readonly DatoEnMemoria[] {
+  return dato.partes.length === 0 ? [dato] : dato.partes.flatMap(hojas);
+}
+
+/** También uno nulo o sin valor: lo dice su tipo. */
+export function esPuntero(dato: DatoEnMemoria): boolean {
+  return dato.partes.length === 0 && (dato.apuntaA !== null || /[*&]\s*(?:const)?$/u.test(dato.tipo));
+}
+
+export const esNulo = ({ apuntaA, valor }: Pick<DatoEnMemoria, 'apuntaA' | 'valor'>): boolean =>
+  apuntaA === null && /^(?:0x0|0|nullptr|NULL|\(nil\)|nulo)$/iu.test(valor);
 
 /** La línea en la que se declara una variable, que es parte de su identidad: `marco-1/i:5`. */
 export function naceEn(id: string): number | null {

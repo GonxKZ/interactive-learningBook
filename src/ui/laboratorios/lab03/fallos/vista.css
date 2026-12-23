@@ -1,0 +1,424 @@
+@layer componentes {
+  /*
+   * Cada proceso es una hoja con sus páginas. Mientras nadie usa una, es una ventana de puntos y detrás no hay nada; al
+   * usarla se recorta, y se ve el número del marco que hay debajo. El mismo número en dos hojas es el mismo marco.
+   */
+  .fal {
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    /* Un número entero de píxeles, para que ningún renglón empiece a medio píxel. */
+    font: 0.6875rem / 0.9375rem var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fal.banco__desliza {
+    max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+  }
+
+  .fal b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .fal [data-pieza]:is([data-senalada], [data-elegida], [data-vecina]) {
+    outline-offset: -1.5px;
+  }
+
+  /* — Los procesos ——————————————————————————————————————————————————————————— */
+
+  .fal-procesos,
+  .fal-derecha {
+    display: grid;
+    gap: var(--e2);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  /* Con tres o cuatro procesos, de dos en dos. */
+  .fal-procesos[data-muchos] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fal-hoja {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    border-block-start: var(--trazo-firme) solid var(--tinta-secundaria);
+  }
+
+  .fal-hoja[data-por-nacer] {
+    border-color: transparent;
+  }
+
+  .fal :is(.fal-proceso, .fal-nombre, .fal-ram) {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .fal-proceso > b {
+    font-size: 0.8125rem;
+  }
+
+  /* Rasgada: el sistema operativo lo ha terminado. */
+  .fal-hoja[data-senal] {
+    border-block-start-style: dashed;
+  }
+
+  .fal-hoja[data-senal] .fal-proceso > b {
+    text-decoration: line-through;
+  }
+
+  .fal-fuera {
+    justify-self: end;
+    align-self: center;
+    padding-inline: 0.25rem;
+    border: var(--trazo-firme) dashed var(--acento);
+    font-size: 0.6875rem;
+  }
+
+  .fal-region {
+    grid-column: 1 / -1;
+  }
+
+  .fal-nombre > :not(b) {
+    overflow: hidden;
+    color: var(--tinta-secundaria);
+    text-overflow: ellipsis;
+  }
+
+  .fal-ventanas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(1.5rem, 1.75rem));
+    gap: 2px;
+  }
+
+  .fal-ventana {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    block-size: 1.5rem;
+  }
+
+  .fal-ventana[data-como='sitio'] {
+    visibility: hidden;
+  }
+
+  .fal-ventana[data-como='nada'] {
+    border: var(--trazo-firme) dotted var(--linea-firme);
+  }
+
+  .fal-ventana:is([data-como='lee'], [data-como='escribe'], [data-como='ceros']) {
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--papel);
+  }
+
+  .fal-ventana[data-como='ceros'] {
+    border-style: double;
+    border-width: 3px;
+  }
+
+  .fal-ventana[data-como='ceros'] > b {
+    font-weight: var(--peso-normal);
+  }
+
+  /* El papel vegetal: se ve lo que hay debajo, pero no se puede escribir encima. */
+  .fal-ventana[data-como='lee'] {
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, var(--papel) 1px 5px);
+  }
+
+  .fal-ventana[data-como='lee'] > b {
+    padding-inline: 2px;
+    background: var(--papel);
+    font-weight: var(--peso-normal);
+  }
+
+  .fal-ventana[data-la-quiere] {
+    border-color: var(--acento);
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: -1px;
+  }
+
+  /* — El fallo ——————————————————————————————————————————————————————————————— */
+
+  .fal-fallo {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 2px;
+  }
+
+  .fal-quien {
+    grid-column: 1 / -1;
+    block-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .fal-fase {
+    display: grid;
+    place-items: center;
+    block-size: 1.375rem;
+    border-block-end: 3px solid var(--linea);
+    color: var(--tinta-secundaria);
+  }
+
+  .fal-fase[data-vez='hecha'] {
+    border-color: var(--tinta-secundaria);
+    color: var(--tinta);
+  }
+
+  .fal-fase[data-vez='toca'] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La memoria ————————————————————————————————————————————————————————————— */
+
+  .fal-memoria {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* La página de ceros no es de nadie: es un pliego en blanco, más ancho que un marco. */
+  .fal-ceros {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-inline-size: 4rem;
+    block-size: 1.5rem;
+    border: 3px double var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .fal-ceros[data-se-usa] {
+    border-color: var(--tinta-secundaria);
+    background: var(--papel);
+    color: var(--tinta);
+  }
+
+  .fal-marcos {
+    --columnas: 8;
+
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    grid-auto-rows: 2.9375rem;
+    grid-auto-flow: dense;
+    gap: 2px;
+    align-content: start;
+    margin-block-start: 2px;
+    min-block-size: calc(round(up, var(--celdas) / var(--columnas), 1) * (2.9375rem + 2px) - 2px);
+  }
+
+  .fal-marco {
+    grid-column: span 2;
+    display: grid;
+    align-content: start;
+    box-sizing: border-box;
+    padding: 0 2px;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: var(--papel);
+    overflow-wrap: anywhere;
+  }
+
+  .fal-numero {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .fal-numero > b {
+    font-weight: var(--peso-normal);
+  }
+
+  .fal-marco:not([data-libre]) > .fal-numero {
+    border-block-end: var(--trazo) dotted var(--linea-firme);
+  }
+
+  /* Libre, boca abajo. */
+  .fal-marco[data-libre] {
+    grid-column: span 1;
+    place-content: center;
+    border-color: var(--linea);
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .fal-marco[data-de-archivo] {
+    border-inline-start: 4px double var(--tinta-secundaria);
+  }
+
+  /* Tiene algo que el disco no sabe. */
+  .fal-marco[data-sucio] > .fal-numero {
+    background: repeating-linear-gradient(135deg, var(--linea-firme) 0 1px, transparent 1px 4px);
+  }
+
+  .fal-marco[data-espera] {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* — El disco ——————————————————————————————————————————————————————————————— */
+
+  .fal-hojas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.125rem, 1fr));
+    gap: 2px;
+  }
+
+  .fal-pagina {
+    position: relative;
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-block-size: 1.5rem;
+    border: var(--trazo) dashed var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .fal-pagina[data-en-memoria] {
+    border-style: solid;
+    border-color: var(--tinta-secundaria);
+    color: var(--tinta);
+  }
+
+  .fal-pagina > small {
+    padding-inline: 2px;
+    background: var(--tinta-secundaria);
+    color: var(--papel);
+    font-size: 0.6875rem;
+    line-height: 0.8125rem;
+  }
+
+  /* Lo que hay en la memoria es más nuevo. */
+  .fal-pagina[data-vieja] > [data-valor] {
+    text-decoration: line-through;
+  }
+
+  /* — Las cuentas ———————————————————————————————————————————————————————————— */
+
+  .fal-cuentas {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 var(--e2);
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .fal-cuenta {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .fal-barra {
+    block-size: 0.625rem;
+  }
+
+  .fal-barra > i {
+    --hoja: calc(100% / var(--cuantas));
+
+    display: block;
+    box-sizing: border-box;
+    inline-size: calc(var(--cuantas) / var(--tope) * 100%);
+    block-size: 100%;
+  }
+
+  /* Pedir solo gasta lápiz, prometer ya va a rayas y lo que está en la memoria está lleno. */
+  .fal-cuenta[data-cual='reservado'] i {
+    border: var(--trazo-firme) dotted var(--tinta-secundaria);
+  }
+
+  .fal-cuenta[data-cual='comprometido'] i {
+    border: var(--trazo) solid var(--tinta-secundaria);
+    background: repeating-linear-gradient(135deg, var(--tinta-secundaria) 0 1px, transparent 1px 4px);
+  }
+
+  .fal-cuenta[data-cual='residente'] i {
+    background: repeating-linear-gradient(
+      to right,
+      var(--acento) 0 calc(var(--hoja) - 1px),
+      transparent calc(var(--hoja) - 1px) var(--hoja)
+    );
+  }
+
+  .fal-fallos {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Un palito por fallo de ese proceso: finos los menores y, detrás, más gruesos los mayores. */
+  .fal-palitos {
+    --finos: calc(var(--menores) * 4px);
+
+    align-self: center;
+    margin-inline-start: auto;
+    inline-size: calc(var(--finos) + var(--mayores) * 6px);
+    block-size: 0.5rem;
+    background:
+      repeating-linear-gradient(90deg, var(--tinta-secundaria) 0 1px, transparent 1px 4px) 0 0 / var(--finos)
+        100% no-repeat,
+      repeating-linear-gradient(90deg, var(--tinta) 0 3px, transparent 3px 6px) 100% 0 /
+        calc(var(--mayores) * 6px) 100% no-repeat;
+  }
+
+  /* — Según el sitio ————————————————————————————————————————————————————————— */
+
+  @container vista (inline-size >= 26rem) {
+    .fal {
+      grid-template: 'procesos derecha' auto 'cuentas derecha' 1fr / repeat(2, minmax(0, 1fr));
+      column-gap: var(--e5);
+    }
+
+    .fal-procesos {
+      grid-area: procesos;
+    }
+
+    .fal-derecha {
+      grid-area: derecha;
+    }
+
+    .fal-cuentas {
+      grid-area: cuentas;
+      align-self: start;
+    }
+  }
+
+  @container vista (inline-size <= 13rem) {
+    .fal .fal-procesos[data-muchos] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fal .fal-marcos {
+      --columnas: 4;
+    }
+
+    .fal :is(.fal-proceso, .fal-nombre, .fal-ram) {
+      flex-wrap: wrap;
+      gap: 0 0.375rem;
+      block-size: auto;
+      min-block-size: 1.5rem;
+      white-space: normal;
+    }
+
+    .fal .fal-fallo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fal .fal-quien {
+      block-size: 3.75rem;
+      white-space: normal;
+    }
+
+    .fal .fal-memoria {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

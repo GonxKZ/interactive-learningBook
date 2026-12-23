@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hex } from '../comun/direcciones.ts';
+import { abiertaPor, elCamino, escritasEn, procesoMirado } from './consultas.ts';
 import { montar, type PaginaDeclarada, type ProcesoDeclarado } from './montar.ts';
 import {
   configurar,
@@ -365,7 +366,7 @@ describe('lo que hace el lector', () => {
       { canonica: false },
     ]);
     expect(motor.reducir(inicio, { tipo: 'cambiar-bit', bit: 3 }).sucesos).toMatchObject([
-      { trozo: { id: 'direccion/desplazamiento', valor: '1648' } },
+      { trozo: { id: 'direccion/desplazamiento', valor: '1648 (0x670)' } },
     ]);
   });
   it('cambia una línea a mano y la TLB no se entera', () => {
@@ -500,6 +501,109 @@ describe('un fallo de página y las tablas intermedias', () => {
       [4, undefined],
       [1, 'ausente'],
       [1, undefined],
+    ]);
+  });
+});
+
+describe('lo que se está mirando', () => {
+  const OTRA = 0x1000n;
+  const dos = [proceso('A', 1, [pagina(X, 0xa)]), proceso('B', 2, [pagina(OTRA, 0xb)])];
+  const estado = partir(dos, [], { nucleos: ['A', 'B'] });
+  const mandar = (orden: Orden): AccionDeTraduccion => ({ tipo: 'mandar', orden });
+
+  it('es lo del último núcleo que ha hecho algo, aunque el otro siga a medias', () => {
+    const pedido = hacer(estado, mandar(acceder(X)));
+    expect([pedido.mirada, procesoMirado(pedido)]).toEqual([
+      { nucleo: 0, proceso: null, enUnAcceso: true },
+      'A',
+    ]);
+    const elOtro = hacer(pedido, mandar(acceder(OTRA, { nucleo: 1 })), { tipo: 'paso', nucleo: 1 });
+    expect([elOtro.direccion, procesoMirado(elOtro)]).toEqual([OTRA, 'B']);
+    const vuelve = hacer(elOtro, { tipo: 'paso', nucleo: 0 });
+    expect([vuelve.direccion, vuelve.mirada.nucleo, procesoMirado(vuelve)]).toEqual([X, 0, 'A']);
+  });
+  it('si no se puede hacer lo que se pide, es lo mismo de antes', () => {
+    const pedido = hacer(estado, mandar(acceder(X)));
+    expect(hacer(pedido, mandar(acceder(OTRA)))).toEqual(pedido);
+    expect(hacer(pedido, { tipo: 'paso', nucleo: 1 })).toEqual(pedido);
+  });
+  it('al dar una página, es la dirección del que la recibe y no la del que corre en el núcleo', () => {
+    const dada = hacer(
+      estado,
+      mandar({
+        tipo: 'dar',
+        nucleo: 0,
+        proceso: 'B',
+        direccion: OTRA + 4096n,
+        marco: 0xc,
+        contenido: 'nueva',
+      }),
+    );
+    expect([dada.mirada, procesoMirado(dada)]).toEqual([{ nucleo: 0, proceso: 'B', enUnAcceso: false }, 'B']);
+    expect(elCamino(dada).final).toMatchObject({ clase: 'pagina', marco: 0xc });
+  });
+  it('una dirección que escribe el lector no la usa nadie', () => {
+    const leida = hastaElFinal(partir(SOLO_X, [acceder(X)]));
+    expect(leida.mirada.enUnAcceso).toBe(true);
+    const bit = hacer(leida, { tipo: 'cambiar-bit', bit: 0 });
+    const escrita = hacer(leida, { tipo: 'escribir-direccion', direccion: OTRA });
+    expect([bit, escrita].map(({ mirada }) => mirada.enUnAcceso)).toEqual([false, false]);
+  });
+});
+
+describe('las tablas que se abren', () => {
+  const vecinas = [proceso('A', 1, [pagina(X, 0xa), pagina(X + 4096n, 0xb), pagina(X - 4096n, 0xc)])];
+  const mirar = (resto: Partial<ConfiguracionDeTraduccion> = {}) => partir(vecinas, [acceder(X)], resto);
+
+  it('son las del camino de la dirección, con las demás líneas que tienen algo escrito', () => {
+    expect(abiertaPor(mirar(), 0x1003)).toEqual({ laSuya: 325, vecinas: [324, 326] });
+    expect(abiertaPor(mirar(), 0x1000)).toEqual({ laSuya: 254, vecinas: [] });
+    expect(abiertaPor(hacer(mirar(), { tipo: 'escribir-direccion', direccion: 0n }), 0x1003)).toBeNull();
+  });
+  it('de lejos solo enseñan la suya', () => {
+    expect(abiertaPor(mirar({ tablasPorDentro: false }), 0x1003)).toEqual({ laSuya: 325, vecinas: [] });
+  });
+  it('la línea que se borra sigue a la vista, vacía', () => {
+    const quitada = hastaElFinal(
+      hacer(mirar(), { tipo: 'mandar', orden: { tipo: 'quitar', nucleo: 0, direccion: X + 4096n } }),
+    );
+    expect(escritasEn(quitada, 0x1003)).toEqual([324, 325]);
+    expect(abiertaPor(quitada, 0x1003)?.vecinas).toEqual([324, 326]);
+  });
+  it('un bit que se cambia en una línea cerrada no se señala', () => {
+    const seVe = (marco: number, linea: number) =>
+      motor.reducir(mirar(), { tipo: 'cambiar-bit-de-linea', marco, linea, bit: 1 }).sucesos;
+    expect([seVe(0x1003, 325), seVe(0x1003, 326), seVe(0x1003, 400)]).toMatchObject([
+      [{ seVe: true }],
+      [{ seVe: true }],
+      [{ seVe: true }],
+    ]);
+    const deLejos = mirar({ tablasPorDentro: false });
+    expect(
+      motor.reducir(deLejos, { tipo: 'cambiar-bit-de-linea', marco: 0x1003, linea: 326, bit: 1 }).sucesos,
+    ).toMatchObject([{ seVe: false }]);
+  });
+});
+
+describe('lo que se apunta de cada acceso', () => {
+  it('por dónde ha pasado y cuántas líneas habría leído sin recordar nada', () => {
+    const { hechos } = hastaElFinal(partir(SOLO_X, [acceder(X), acceder(X), acceder(1n << 63n)]));
+    expect(
+      hechos.map(({ leidas, sinAtajos, bits }) => [leidas.map(({ linea }) => linea), sinAtajos, bits]),
+    ).toEqual([
+      [[254, 232, 145, 325], 4, 12],
+      [[], 4, 12],
+      [[], 0, null],
+    ]);
+  });
+  it('en una página grande, lo que hay es lo mismo en todos sus marcos', () => {
+    const grande = pagina(0x4000_0000n, 0x400, { bits: 21 });
+    const { hechos } = hastaElFinal(
+      partir([proceso('A', 1, [grande])], [acceder(0x4000_0000n), acceder(0x4000_5008n)]),
+    );
+    expect(hechos.map(({ fisica, bits, contenido }) => [fisica, bits, contenido])).toEqual([
+      [0x40_0000n, 21, 'lo de 0x400'],
+      [0x40_5008n, 21, 'lo de 0x400'],
     ]);
   });
 });

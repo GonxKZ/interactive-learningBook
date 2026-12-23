@@ -184,10 +184,10 @@ describe('un double abierto', () => {
     },
   );
 
-  it('hay un taco por bit, de izquierda a derecha y encendido si vale 1', () => {
+  it('hay un taco por bit, en cuatro renglones de dieciséis y encendido si vale 1', () => {
     const tacos = montaje(REPOSO)
       .solidos.filter(({ id }) => id.startsWith('bit-') && id !== 'bit-oculto')
-      .toSorted((uno, otro) => uno.en[0] - otro.en[0]);
+      .toSorted((uno, otro) => uno.en[2] - otro.en[2] || uno.en[0] - otro.en[0]);
     expect(tacos.map(({ impresos }) => impresos?.[0]?.texto).join('')).toBe(
       0x3ff8000000000000n.toString(2).padStart(64, '0'),
     );
@@ -199,6 +199,25 @@ describe('un double abierto', () => {
       'fraccion',
       'ultimo-bit',
     ]);
+  });
+  it('los renglones tienen dieciséis tacos y las bandejas no dejan ninguno fuera', () => {
+    const { solidos } = montaje(REPOSO);
+    const renglones = new Map<number, number>();
+    for (const { id, en, pieza } of solidos.filter((uno) => /^bit-\d+$/u.test(uno.id))) {
+      renglones.set(en[2], (renglones.get(en[2]) ?? 0) + 1);
+      const debajo = solidos.filter(
+        (uno) =>
+          uno.id.startsWith('bandeja-') &&
+          'mide' in uno &&
+          uno.en[2] === en[2] &&
+          Math.abs(uno.en[0] - en[0]) < uno.mide[0] / 2,
+      );
+      expect(
+        debajo.map((una) => una.pieza),
+        id,
+      ).toEqual([pieza === 'ultimo-bit' ? 'fraccion' : pieza]);
+    }
+    expect([...renglones.values()]).toEqual([16, 16, 16, 16]);
   });
   it('cada cuatro tacos llevan su cifra hexadecimal debajo', () => {
     const decimo = todoLeido(0x3fb999999999999an);
@@ -336,12 +355,29 @@ describe('la recta', () => {
       return 'mide' in una ? una.mide[0] : 0;
     });
     expect(anchos.map((ancho) => Math.round((ancho + 0.06) * 100) / 100)).toEqual([2, 4, 8, 16]);
-    expect([0, 1, 2, 3].map((cual) => letras(montaje(REPOSO), `calibre-${String(cual)}`))).toEqual([
-      '0,125',
-      '0,25',
-      '0,5',
-      '1',
-    ]);
+    expect([0, 1, 2, 3].map((cual) => letras(montaje(REPOSO), `numero-del-calibre-${String(cual)}`))).toEqual(
+      ['0,125', '0,25', '0,5', '1'],
+    );
+  });
+  it('cada clavija está en su punto de la recta, en la fila de su fracción y detrás de su letrero', () => {
+    const { solidos } = montaje(REPOSO);
+    const filas = new Set<number>();
+    const clavijas = solidos.filter(({ id }) => id.startsWith('clavija-'));
+    expect(clavijas).toHaveLength(20);
+    for (const { id, en } of clavijas) {
+      const papel = solidos.find((uno) => uno.id === id.replace('clavija', 'papel'));
+      if (papel === undefined || !('mide' in papel)) throw new Error(`«${id}» no tiene letrero`);
+      const valor = Number((papel.impresos?.[0]?.texto ?? '').replace(',', '.'));
+      expect(en[0], id).toBeCloseTo((valor - 4) * 4);
+      expect(Math.abs(papel.en[0] - en[0]), id).toBeLessThan(papel.mide[0] / 2);
+      expect(papel.en[2], id).toBeGreaterThan(en[2]);
+      filas.add(en[2]);
+    }
+    expect(filas.size).toBe(4);
+  });
+  it('al doblar, la bola no cambia de fila', () => {
+    const filas = [0, 1, 2, 3].map((cual) => solido(paso('doblar', cual), 'bola').en[2]);
+    expect(new Set(filas).size).toBe(1);
   });
   it('las clavijas del hueco salen cuando hay subnormales', () => {
     const alto = (cual: number): number => {
@@ -349,9 +385,9 @@ describe('la recta', () => {
       return 'mide' in una ? una.mide[1] : 0;
     };
     expect(alto(2)).toBeLessThan(0.1);
-    expect(alto(4)).toBeGreaterThan(2);
-    expect(letras(paso('llenar-el-hueco', 2), 'foso')).toBe('vacío');
-    expect(letras(paso('llenar-el-hueco', 4), 'foso')).toBe('0 a 0,5');
+    expect(alto(4)).toBeGreaterThan(0.5);
+    expect(letras(paso('llenar-el-hueco', 2), 'rotulo-del-foso')).toBe('vacío');
+    expect(letras(paso('llenar-el-hueco', 4), 'rotulo-del-foso')).toBe('0 a 0,5');
   });
   it('la misma resta da 0 o 0,125 según el modo', () => {
     expect(letras(paso('llenar-el-hueco', 3), 'resultado-de-la-resta')).toBe('= 0');

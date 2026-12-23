@@ -198,6 +198,7 @@ describe('el análisis léxico', () => {
           'Las líneas que empiezan por «#» son del preprocesador, que actúa antes que el compilador: aquí no se leen.',
         desde: 0,
         hasta: 11,
+        limite: true,
       },
     ]);
     expect(simbolos.map(({ texto }) => texto)).toEqual(['int', 'a', '[', 'N', ']', ';', '']);

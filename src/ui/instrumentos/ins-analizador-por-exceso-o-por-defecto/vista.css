@@ -1,0 +1,352 @@
+/*
+ * Las fichas son de papel y el analizador les pone un sello. Encima se lee el código de la que se ha cogido. Los errores
+ * se apilan desde el centro: a la izquierda los avisos de más y a la derecha los que faltan.
+ */
+@layer componentes {
+  .analizador {
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
+    --tope: var(--alto-de-dibujo, 100rem);
+    display: grid;
+    grid-template: auto minmax(4.5rem, auto) auto minmax(5rem, auto) auto / minmax(0, 1fr);
+    gap: var(--e2);
+    box-sizing: content-box;
+    max-block-size: var(--tope);
+  }
+
+  .analizador :is(p, pre) {
+    margin: 0;
+  }
+
+  .analizador__politica {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.25em;
+    line-height: 1.35;
+  }
+
+  /* Sitio para el contorno de lo que se elige, que si no toca la palabra de antes. */
+  .analizador__politica b {
+    display: block;
+    min-block-size: 1.5rem;
+    margin-inline-start: 0.1875rem;
+    line-height: 1.5rem;
+  }
+
+  /* — El código ————————————————————————————————————————————————————————— */
+
+  /* La función más larga tiene once líneas de hasta 31 letras. Cada una ocupa las once, y con las cortas nada se mueve. */
+  .analizador .analizador__codigo {
+    /* Cada línea se toca con el dedo. */
+    --renglon: 1.5rem;
+    max-block-size: calc(11 * var(--renglon));
+    margin: 0;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    border-inline-start: 2px solid var(--linea-firme);
+    padding: 0 0 0 var(--e2);
+    background: none;
+    font: clamp(11px, calc((100cqi - 1rem) / 18.8), 0.8125rem) / var(--renglon) var(--letra-codigo);
+  }
+
+  .analizador__listado {
+    display: grid;
+    align-content: start;
+    font: inherit;
+  }
+
+  .analizador__codigo > .analizador__listado {
+    grid-template-rows: repeat(11, var(--renglon));
+  }
+
+  .analizador__listado > code {
+    justify-self: start;
+    min-inline-size: 1.5rem;
+    font: inherit;
+    line-height: inherit;
+  }
+
+  /* Aquí se usa sin valor con alguna entrada. */
+  .analizador__listado > [data-sin-valor] > span {
+    text-decoration: underline wavy var(--tinta) 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .analizador__leer {
+    min-block-size: 1.75rem;
+    white-space: nowrap;
+  }
+
+  .analizador__leer code {
+    line-height: inherit;
+  }
+
+  .analizador__leer > button {
+    min-block-size: 1.75rem;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  /* — Las doce fichas ——————————————————————————————————————————————————— */
+
+  /* Tres columnas, cada una con el ancho de su nombre más largo: así caben en un teléfono. */
+  .analizador .analizador__fichas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(min-content, 1fr));
+    gap: var(--e1);
+    align-content: start;
+    min-block-size: 0;
+    margin: -2px;
+    overflow: hidden auto;
+    padding: 2px;
+    scrollbar-width: none;
+  }
+
+  .analizador__ficha {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.25rem;
+    align-content: center;
+    align-items: baseline;
+    /* Con el sello puesto mide lo mismo que sin leer. */
+    min-block-size: 2.0625rem;
+    border-inline: 0.1875rem solid transparent;
+    padding: 0.0625rem;
+    background: var(--papel);
+    box-shadow:
+      0 0 0 1px var(--sombra-leve),
+      0 2px 4px -2px var(--sombra-de-papel);
+    font-size: clamp(11px, 4.4cqi, 0.75rem);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* El código de una frase no lleva alto propio en el libro. Aquí es un renglón entero: el sello va debajo. */
+  .analizador__ficha > code {
+    flex: 0 0 100%;
+    font-size: inherit;
+    line-height: 1.3;
+  }
+
+  .analizador__ficha > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* «y está bien», donde cabe; en una ficha pequeña, solo «bien». */
+  .analizador__ficha > span > i {
+    display: none;
+    font-style: normal;
+    white-space: pre;
+  }
+
+  /* Un sello: se pone torcido y deja el borde de la tinta. */
+  .analizador__ficha > b {
+    border: 1px solid currentcolor;
+    border-radius: 0.125rem;
+    padding-inline: 0.1875rem;
+    rotate: -3deg;
+    font-weight: var(--peso-fuerte);
+    line-height: 1.15;
+  }
+
+  /* El error se rasca hacia su lado de la balanza. */
+  .analizador__ficha:is([data-clase='falso-positivo'], [data-clase='falso-negativo']) {
+    background: color-mix(in oklab, var(--papel) 90%, var(--tinta));
+  }
+
+  .analizador__ficha:is([data-clase='falso-positivo'], [data-clase='falso-negativo']) > span {
+    color: var(--tinta);
+  }
+
+  .analizador__ficha[data-clase='falso-positivo'] {
+    border-inline-start-color: var(--tinta);
+  }
+
+  .analizador__ficha[data-clase='falso-negativo'] {
+    border-inline-end-color: var(--tinta);
+  }
+
+  /* — La balanza ———————————————————————————————————————————————————————— */
+
+  .analizador__balanza {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: clamp(11px, 5.2cqi, 0.875rem);
+    line-height: 1.3;
+  }
+
+  .analizador__lado {
+    display: grid;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    padding-inline: 0.5rem;
+  }
+
+  .analizador__lado[data-lado='exceso'] {
+    justify-items: end;
+    border-inline-end: 1px solid var(--tinta);
+    text-align: end;
+  }
+
+  .analizador__lado[data-lado='defecto'] {
+    border-inline-start: 1px solid var(--tinta);
+  }
+
+  .analizador__pesas {
+    display: flex;
+    gap: 0.1875rem;
+  }
+
+  .analizador__lado[data-lado='exceso'] > .analizador__pesas {
+    flex-direction: row-reverse;
+  }
+
+  .analizador__pesas > i {
+    inline-size: 0.625rem;
+    block-size: 1rem;
+    border: 1px solid var(--linea-firme);
+  }
+
+  .analizador__pesas > [data-llena] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+    print-color-adjust: exact;
+  }
+
+  /* En el papel más estrecho, el nombre de la política ya dice de quién habla. */
+  @container vista (max-width: 18rem) {
+    .analizador__asi {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* Media página de un libro abierto: ancha y baja. El código a un lado y las fichas al otro. */
+  @container vista (min-width: 26rem) {
+    .analizador {
+      grid-template:
+        'asi asi asi' auto
+        'codigo codigo fichas' minmax(4.5rem, auto)
+        'leer balanza balanza' auto / 9.75rem 5.5rem minmax(0, 1fr);
+      column-gap: var(--e3);
+    }
+
+    .analizador__politica {
+      grid-area: asi;
+    }
+
+    .analizador .analizador__codigo {
+      grid-area: codigo;
+      font-size: 0.78125rem;
+    }
+
+    .analizador__leer {
+      grid-area: leer;
+      align-self: end;
+    }
+
+    .analizador__quien {
+      display: none;
+    }
+
+    .analizador .analizador__fichas {
+      grid-area: fichas;
+      grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+      grid-auto-rows: 1fr;
+      gap: 0.1875rem var(--e1);
+      align-content: stretch;
+    }
+
+    .analizador__ficha {
+      min-block-size: 1.75rem;
+      font-size: 0.71875rem;
+    }
+
+    .analizador__ficha > code {
+      line-height: 1.1;
+    }
+
+    .analizador__ficha > b {
+      line-height: 1.05;
+    }
+
+    .analizador__balanza {
+      grid-area: balanza;
+    }
+  }
+
+  @container vista (min-width: 38rem) {
+    .analizador {
+      grid-template-columns: 12rem 5.5rem minmax(0, 1fr);
+      gap: var(--e3);
+    }
+
+    .analizador .analizador__codigo {
+      font-size: 0.875rem;
+    }
+
+    .analizador .analizador__fichas {
+      grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+      gap: var(--e2);
+    }
+
+    .analizador__ficha {
+      padding: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .analizador__ficha > span > i {
+      display: inline;
+    }
+  }
+
+  /* En papel no hay nada que desplazar: salen las doce, cada una con su código debajo. */
+  .analizador[data-medio='papel'] {
+    grid-template: auto auto auto / minmax(0, 1fr);
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .analizador[data-medio='papel'] > * {
+    grid-area: auto;
+  }
+
+  .analizador[data-medio='papel'] .analizador__ficha {
+    align-content: start;
+    break-inside: avoid;
+  }
+
+  .analizador__ficha > .analizador__listado {
+    flex: 0 0 100%;
+    margin-block-start: 0.25rem;
+    font: 11px / 1.3 var(--letra-codigo);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .analizador__ficha[data-cambiada] > b {
+      animation: analizador-sello 260ms cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .analizador__pesas > i {
+      transition: background 240ms;
+    }
+  }
+
+  @keyframes analizador-sello {
+    from {
+      scale: 1.7;
+      opacity: 0;
+    }
+  }
+}

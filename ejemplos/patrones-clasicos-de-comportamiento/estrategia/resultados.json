@@ -1,8 +1,8 @@
 {
   "id": "patrones-clasicos-de-comportamiento/estrategia",
-  "huella": "4fb69a980de41416318c775b078047db6bdd9717c51908a7759f0a87252552fd",
+  "huella": "848f2c3461c89bdb091c30dedd95c071da12d074db74d1fa4f9e5d8989de2d95",
   "huellas": {
-    "manifiesto": "350e8b7cd753757121736cf20c4108696dc48c38e834f41eac8a3422cfd8fc4a",
+    "manifiesto": "67db9e6337b281cb0331b3fdaba6671b6a469813c4d62d2b8aef161809e6da2c",
     "archivos": [
       {
         "nombre": "contar.hpp",
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "formas.hpp",
-        "huella": "72a4891b22e9ec2c3caa00e1d0304c81737b60489e8f88233baa8f4d7d3738a1"
+        "huella": "6e572b5a82f70731d25766a17026bfaeae91800bc070ed66bf433f39fec38547"
       },
       {
         "nombre": "filas.cpp",
@@ -22,15 +22,15 @@
       },
       {
         "nombre": "memoria.cpp",
-        "huella": "05cf9fc4fae3946fb31060a65cdaa1e643816623bc910b87e0db2fd7e2f7a82f"
+        "huella": "1d8af0b766e648309c9666ab2131221166f088a940462a0cb89a818831895e35"
       },
       {
         "nombre": "una.cpp",
-        "huella": "2a1d57b94475412be41329923554c819c2a4e3b801c6f6fa025c8a40d518f718"
+        "huella": "622135126c0a63baf1e0f6ca11f89c116b86cf4cb4323fb836d36ad0290fe93a"
       },
       {
         "nombre": "llamadas.sh",
-        "huella": "55a8b2250b84f51c3f35399828dcfa80bea8ca6ea1e87d8509f6512663903bb6"
+        "huella": "f9132e600e45a3abc1f8bd8101a76a21cfa15b8838cb1c380b4d568ec48a535d"
       },
       {
         "nombre": "bucle.sh",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:42:03.643Z",
+  "ejecutado": "2026-12-23T05:50:54.241Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -59,7 +59,15 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror memoria.cpp filas.cpp -o memoria && ./memoria",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Opacidad ocupa 16 y Multiplicar 8\nbytes 0 a 7, la tabla\n  dos Opacidad la comparten:       sí\n  Opacidad y Multiplicar, también: no\nbytes 8 a 15, uno a uno:           80 00 00 00 y cuatro de relleno\ntres capas: 6 peticiones, 104 bytes\ncon el sitio reservado: 4 peticiones, 72 bytes\n",
+      "salida": "Opacidad ocupa 16 y Multiplicar 8\nbytes 0 a 7, la tabla\n  dos Opacidad la comparten:       sí\n  Opacidad y Multiplicar, también: no\nbytes 8 a 15, uno a uno:           80 00 00 00 y cuatro de relleno\n",
+      "errores": ""
+    },
+    {
+      "id": "capas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror memoria.cpp filas.cpp -o memoria && ./memoria tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres capas: 6 peticiones, 104 bytes\ncon el sitio reservado: 4 peticiones, 72 bytes\n",
       "errores": ""
     },
     {
@@ -75,7 +83,7 @@
       "orden": "bash llamadas.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "forma         por canal\nvirtual            19,0\npuntero            17,0\nfunction           23,0\nenum                1,3\nplantilla           1,3\n",
+      "salida": "forma                por color\nvirtual                   19,0\npuntero                   17,0\nfunction                  23,0\nenum                       1,3\nplantilla                  1,3\nvirtual-por-filas          1,4\n",
       "errores": ""
     }
   ]

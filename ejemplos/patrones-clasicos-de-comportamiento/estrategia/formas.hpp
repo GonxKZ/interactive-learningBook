@@ -29,6 +29,20 @@ struct Opacidad : Mezcla {
 };
 // endregion
 
+// region: por-filas
+struct MezclaDeFila {
+    virtual ~MezclaDeFila() = default;
+    virtual void fila(Fondo fondo, Tinta tinta) const = 0;
+};
+
+struct MultiplicarFila : MezclaDeFila {
+    void fila(Fondo fondo, Tinta tinta) const override {
+        for (std::size_t i = 0; i < fondo.size(); ++i)
+            fondo[i] = fondo[i] * tinta[i] / 255;
+    }
+};
+// endregion
+
 // region: puntero
 using Funcion = Canal (*)(Canal fondo, Canal tinta);
 // endregion

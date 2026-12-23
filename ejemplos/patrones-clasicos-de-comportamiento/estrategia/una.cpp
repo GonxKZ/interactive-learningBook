@@ -1,4 +1,4 @@
-// Mezcla un millón de canales de una de las cinco formas, o ninguno.
+// Mezcla un millón de colores de una de las formas, o ninguno.
 #include <memory>
 #include <print>
 #include <string_view>
@@ -20,6 +20,12 @@ int main(int, char** argv) {
     if (cual == "virtual") {
         const std::unique_ptr<Mezcla> m = std::make_unique<Multiplicar>();
         fila_virtual(f, tinta, *m);
+    } else if (cual == "virtual-por-filas") {
+        // Filas de mil, cada una con su llamada.
+        const std::unique_ptr<MezclaDeFila> m =
+            std::make_unique<MultiplicarFila>();
+        for (std::size_t i = 0; i < n; i += 1000)
+            m->fila(f.subspan(i, 1000), Tinta{tinta}.subspan(i, 1000));
     } else if (cual == "puntero") {
         fila_puntero(f, tinta, multiplicar);
     } else if (cual == "function") {

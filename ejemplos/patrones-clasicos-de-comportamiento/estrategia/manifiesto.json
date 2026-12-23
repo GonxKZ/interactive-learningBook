@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-comportamiento/estrategia",
-  "titulo": "Cinco maneras de elegir cómo se mezcla un color",
+  "titulo": "Lo que ocupa y lo que ejecuta cada forma de elegir una mezcla",
   "archivos": [
     "contar.hpp",
     "formas.hpp",
@@ -28,8 +28,22 @@
     },
     {
       "id": "memoria",
-      "titulo": "Los bytes de una estrategia, y tres en un vector",
+      "titulo": "Los bytes de una estrategia",
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror memoria.cpp filas.cpp -o memoria && ./memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "relleno"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "capas",
+      "titulo": "Tres estrategias en un vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror memoria.cpp filas.cpp -o memoria && ./memoria tres",
       "espera": {
         "clase": "exito",
         "salida": {

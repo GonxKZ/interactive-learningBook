@@ -14,7 +14,7 @@ std::uint64_t trozo(const void* objeto, int de) {
 }
 // endregion
 
-int main() {
+void una() {
     const auto a = std::make_unique<Opacidad>(128);
     const auto b = std::make_unique<Opacidad>(40);
     const auto c = std::make_unique<Multiplicar>();
@@ -29,7 +29,9 @@ int main() {
     for (int i = 8; i < 12; ++i)
         std::print(" {:02x}", reinterpret_cast<const Canal*>(a.get())[i]);
     std::println(" y cuatro de relleno");
+}
 
+void tres() {
     // region: capas
     peticiones = 0, bytes_pedidos = 0;
     std::vector<std::unique_ptr<Mezcla>> capas;
@@ -45,3 +47,5 @@ int main() {
     std::println("con el sitio reservado: {} peticiones, {} bytes", peticiones,
                  bytes_pedidos);
 }
+
+int main(int argc, char**) { argc > 1 ? tres() : una(); }

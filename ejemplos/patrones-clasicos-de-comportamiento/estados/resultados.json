@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-comportamiento/estados",
-  "huella": "b3960bb0e326f679f938db0017be2dd58222b4552b7bedd7113a175fc53798ba",
+  "huella": "15150413ad5198a97c86c59a34e385b4b4cd2ca2c0b518904cfc45d9e9b4a104",
   "huellas": {
     "manifiesto": "c85b785e6c1767a17e1d4cc341eedd008f75576282add72a97da16f9264e5fae",
     "archivos": [
@@ -30,7 +30,7 @@
       },
       {
         "nombre": "comparar.cpp",
-        "huella": "373d156cc9aee53bbcf27b5d31d64330182c86deb55e9e05c66f7aa7f208603b"
+        "huella": "7c5f20417d7dda8d7c35648c6d60448bdb27c8dc8ee5d3593aad5a71977f5282"
       },
       {
         "nombre": "pila.py",
@@ -42,7 +42,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:40:53.861Z",
+  "ejecutado": "2026-12-23T05:48:39.687Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -56,7 +56,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror comparar.cpp -o comparar && ./comparar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "switch          40 bytes     0.0 peticiones por trazo\nobjetos          8 bytes     7.0 peticiones por trazo\nobjetos fijos   64 bytes     0.0 peticiones por trazo\nvariant         32 bytes     4.0 peticiones por trazo\ncon cien mil sucesos al azar, 8244 apuntes y los cuatro iguales\n",
+      "salida": "switch          40 bytes     0 peticiones por trazo\nobjetos          8 bytes     7 peticiones por trazo\nobjetos fijos   64 bytes     0 peticiones por trazo\nvariant         32 bytes     4 peticiones por trazo\ncon cien mil sucesos al azar, 8244 apuntes y los cuatro iguales\n",
       "errores": ""
     },
     {

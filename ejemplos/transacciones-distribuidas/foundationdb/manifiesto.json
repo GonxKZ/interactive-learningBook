@@ -1,0 +1,57 @@
+{
+  "id": "transacciones-distribuidas/foundationdb",
+  "titulo": "Confirmar con un secuenciador, y probarlo",
+  "archivos": [
+    "resolutor.py",
+    "simula.py",
+    "coordinador.py"
+  ],
+  "pasos": [
+    {
+      "id": "resolutor",
+      "titulo": "Transferencias al azar",
+      "orden": "python3 resolutor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "56.77 %"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "simula",
+      "titulo": "Veinte mil semillas",
+      "orden": "python3 simula.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todos iguales"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    },
+    {
+      "id": "coordinador",
+      "titulo": "Quien coordina también se reinicia",
+      "orden": "python3 coordinador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con disco"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

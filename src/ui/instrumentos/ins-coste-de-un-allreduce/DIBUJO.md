@@ -26,4 +26,4 @@ Un número por mensaje: el del trozo que va dentro. Cuando va el vector entero, 
 
 ## Cuánto ocupa
 
-Todo se mide sobre una lámina de 100 × 56 y una gráfica de 100 × 44, así que crece con la página. Con ocho tarjetas en un teléfono, los números de los trozos no caben y se quitan.
+Todo se mide sobre una lámina de 100 × 56 y una gráfica de 100 × 44, así que crece con la página. En una página ancha, la escena libre pone el tiempo al lado de la gráfica. Con ocho tarjetas en un teléfono, los números de los trozos no caben y se quitan.

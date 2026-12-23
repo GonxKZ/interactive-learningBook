@@ -142,7 +142,7 @@ export function reglaDe(configuracion: Configuracion): {
 const MENOR = 4096;
 const MAYOR = 1024 ** 3;
 /** Los márgenes: a la izquierda van los tiempos, a la derecha los nombres y abajo los tamaños. */
-const MARCO = { izquierda: 13, derecha: 76, arriba: 3, abajo: 37 } as const;
+const MARCO = { izquierda: 17, derecha: 74, arriba: 3, abajo: 37 } as const;
 const MANERAS = [
   { manera: 'todas-a-la-0', nombre: 'todas a la 0' },
   { manera: 'arbol', nombre: 'árbol' },

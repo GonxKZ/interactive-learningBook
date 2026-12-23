@@ -69,7 +69,7 @@ test('al cambiar el tamaño, la marca se mueve por la gráfica, también en un t
 
 test('ningún nombre de la gráfica pisa a otro, aunque las tres curvas acaben juntas', async ({ page }) => {
   const mesa = await abrir(page, 'libre', 320, 640);
-  await mesa.getByRole('group', { name: 'Tarjetas' }).getByText('2', { exact: true }).click();
+  await mesa.getByRole('radio', { name: '2', exact: true }).check();
   await expect(mesa.locator('.suma-tarjeta')).toHaveCount(2);
   const cajas = await mesa.locator('.suma-marca[data-eje="nombre"]').evaluateAll((nombres) =>
     nombres.map((nombre) => {

@@ -223,11 +223,12 @@ function Vista({ estado, anterior, pieza, relacion, paso, medio }: Props) {
       className="suma"
       data-medio={medio}
       data-con-grafica={estado.configuracion.conOtrosTamanos ? '' : undefined}
-      style={medidas({ '--este-paso': paso, '--rondas': estado.rondas })}
     >
-      <Tarjetas estado={estado} anterior={anterior} pieza={pieza} relacion={relacion} />
-      <Tiempo estado={estado} pieza={pieza} />
-      {estado.configuracion.conOtrosTamanos && <Tamanos estado={estado} pieza={pieza} />}
+      <div className="suma-hoja" style={medidas({ '--este-paso': paso, '--rondas': estado.rondas })}>
+        <Tarjetas estado={estado} anterior={anterior} pieza={pieza} relacion={relacion} />
+        <Tiempo estado={estado} pieza={pieza} />
+        {estado.configuracion.conOtrosTamanos && <Tamanos estado={estado} pieza={pieza} />}
+      </div>
     </div>
   );
 }

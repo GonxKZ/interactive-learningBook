@@ -21,7 +21,7 @@ const OTRO = 'memoria-virtual';
 /** Lo que tarda el libro en dar por leída una hoja. */
 const MIRADA = 3000;
 
-test.describe.configure({ mode: 'serial' });
+test.describe.configure({ mode: 'serial', timeout: 90_000 });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(300_000);
@@ -82,27 +82,40 @@ interface Recuerdo {
 }
 const OPCION = '.ed-apuesta-opcion';
 const RESPUESTA = 'textarea[data-respuesta]';
+const VEREDICTO = 'fieldset[data-veredicto]';
+/**
+ * El ejercicio está cerrado hasta que lee lo guardado, y con la máquina cargada eso ha llegado a tardar 7 s. Se
+ * espera a que se abra y entonces se mira: así, si falla, es que se ha perdido, y no que tardaba.
+ */
+const YA_HA_LEIDO = { timeout: 20_000 };
 const RECUERDOS: readonly Recuerdo[] = [
   {
     que: 'la apuesta',
     hacer: (page) => tocar(page, OPCION),
-    sigue: (page) => expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true'),
+    sigue: (page) =>
+      expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true', YA_HA_LEIDO),
   },
   {
     que: 'la respuesta escrita',
     hacer: async (page) => {
-      await expect(page.locator(RESPUESTA).first()).toBeEnabled();
+      await expect(page.locator(RESPUESTA).first()).toBeEnabled(YA_HA_LEIDO);
       await page.locator(RESPUESTA).first().fill('Vive hasta que acaba el bloque');
     },
-    sigue: (page) => expect(page.locator(RESPUESTA).first()).toHaveValue('Vive hasta que acaba el bloque'),
+    sigue: async (page) => {
+      await expect(page.locator(RESPUESTA).first()).toBeEnabled(YA_HA_LEIDO);
+      await expect(page.locator(RESPUESTA).first()).toHaveValue('Vive hasta que acaba el bloque');
+    },
   },
   {
     que: 'si el ejercicio salió',
     hacer: async (page) => {
-      await expect(page.locator('fieldset[data-veredicto]').first()).toBeEnabled();
+      await expect(page.locator(VEREDICTO).first()).toBeEnabled(YA_HA_LEIDO);
       await tocar(page, 'button[data-resuelto="true"]');
     },
-    sigue: (page) => expect(page.locator('[data-estado]').first()).toHaveText('Te salió'),
+    sigue: async (page) => {
+      await expect(page.locator(VEREDICTO).first()).toBeEnabled(YA_HA_LEIDO);
+      await expect(page.locator('[data-estado]').first()).toHaveText('Te salió');
+    },
   },
 ];
 const IRSE: Readonly<Record<string, (page: Page) => Promise<unknown>>> = {
@@ -139,7 +152,7 @@ for (const [cuando, irse] of Object.entries(IRSE))
 
     if (cuando !== 'al recargar') {
       // Se abre por la portadilla, con la cinta puesta. Mirarla no la mueve de sitio.
-      await expect(cinta(page)).toBeVisible();
+      await expect(cinta(page)).toBeVisible(YA_HA_LEIDO);
       await page.reload();
       await expect(cinta(page)).toHaveAttribute('href', sitio);
       await cinta(page).click();
@@ -154,7 +167,7 @@ test('la cinta es lo primero a lo que se llega con el tabulador', async ({ page 
   for (let hoja = 0; hoja < 4; hoja += 1) await page.keyboard.press('ArrowRight');
   await page.goto('about:blank');
   await abrir(page);
-  await expect(cinta(page)).toBeVisible();
+  await expect(cinta(page)).toBeVisible(YA_HA_LEIDO);
   await page.keyboard.press('Tab');
   await expect(cinta(page)).toBeFocused();
 });
@@ -194,7 +207,7 @@ test('si han corregido el capítulo, la cinta lleva al mismo párrafo', async ({
   });
   await page.goto('about:blank');
   await abrir(page);
-  await expect(cinta(page)).toBeVisible();
+  await expect(cinta(page)).toBeVisible(YA_HA_LEIDO);
   await cinta(page).click();
   await expect(cinta(page)).toBeHidden();
   // No tiene por qué ser ahora el primero de la hoja, pero está en ella.
@@ -226,7 +239,7 @@ test('venir a consultar algo no mueve la cinta, ni hacia atrás ni hacia delante
     await page.keyboard.press('ArrowRight');
     await page.goto('about:blank');
     await abrir(page);
-    await expect(cinta(page), titulo).toHaveAttribute('href', sitio);
+    await expect(cinta(page), titulo).toHaveAttribute('href', sitio, YA_HA_LEIDO);
   }
 });
 
@@ -303,8 +316,8 @@ test('el almacén no se descarga con la página, y lo que se hace antes de que l
   await page.keyboard.press('ArrowRight');
   await page.unroute(patron);
   await abrir(page);
-  await expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true');
-  await expect(cinta(page)).toBeVisible();
+  await expect(page.locator(OPCION).first()).toHaveAttribute('aria-pressed', 'true', YA_HA_LEIDO);
+  await expect(cinta(page)).toBeVisible(YA_HA_LEIDO);
 });
 
 const caja = (page: Page) => page.locator(RESPUESTA).first();
@@ -317,7 +330,7 @@ test('con el capítulo abierto en dos pestañas, la segunda no borra lo que se e
   for (const pestana of [una, otra]) {
     await pestana.emulateMedia({ reducedMotion: 'reduce' });
     await abrir(pestana);
-    await expect(caja(pestana)).toBeEnabled();
+    await expect(caja(pestana)).toBeEnabled(YA_HA_LEIDO);
   }
   await caja(una).fill('Esto me ha costado media hora');
   await tocar(una, 'button[data-resuelto="true"]');
@@ -327,6 +340,14 @@ test('con el capítulo abierto en dos pestañas, la segunda no borra lo que se e
   await otra.evaluate(() => dispatchEvent(new Event('focus')));
   await expect(caja(otra)).toHaveValue('Esto me ha costado media hora');
   await expect(otra.locator('[data-estado]').first()).toHaveText('Te salió');
+
+  // Y si se contesta mientras se lee, lo leído ya es viejo y no lo quita de la vista.
+  await otra.evaluate(() => {
+    dispatchEvent(new Event('focus'));
+    document.querySelector<HTMLButtonElement>('button[data-resuelto="false"]')?.click();
+  });
+  await expect.poll(() => otra.evaluate(() => Object.keys(localStorage))).toEqual([]);
+  await expect(otra.locator('[data-estado]').first()).toHaveText('Para repetir');
 
   // Si se teclea antes de que acabe de leer, quedan las dos cosas.
   await caja(una).fill('Otra media hora');
@@ -339,7 +360,7 @@ test('con el capítulo abierto en dos pestañas, la segunda no borra lo que se e
   await expect(caja(otra)).toHaveValue('Otra media hora\n\nx');
   await expect.poll(() => otra.evaluate(() => Object.keys(localStorage))).toEqual([]);
   await una.reload();
-  await expect(caja(una)).toHaveValue('Otra media hora\n\nx');
+  await expect(caja(una)).toHaveValue('Otra media hora\n\nx', YA_HA_LEIDO);
 });
 
 for (const [que, estropear] of Object.entries({
@@ -358,16 +379,16 @@ for (const [que, estropear] of Object.entries({
     const almacen = `**/_astro/${await archivoDelAlmacen()}`;
     await estropear(page, almacen);
     await page.reload();
-    await expect(caja(page)).toBeEnabled({ timeout: 15_000 });
+    await expect(caja(page)).toBeEnabled(YA_HA_LEIDO);
     await expect(caja(page)).toHaveValue('');
     await expect(ayuda(page)).toContainText('No se ha podido leer lo que escribiste otras veces');
     await caja(page).fill('hola');
     await page.reload();
-    await expect(caja(page)).toHaveValue('hola', { timeout: 15_000 });
+    await expect(caja(page)).toHaveValue('hola', YA_HA_LEIDO);
 
     await page.unroute(almacen);
     await page.reload();
-    await expect(caja(page)).toHaveValue('Lo de ayer\n\nhola');
+    await expect(caja(page)).toHaveValue('Lo de ayer\n\nhola', YA_HA_LEIDO);
     await expect(ayuda(page)).toContainText('Lo que escribas se queda en este navegador');
   });
 
@@ -423,7 +444,7 @@ test('con todo cerrado, como al bloquear las cookies, se lee y se contesta igual
   await tocar(page, OPCION);
   await expect(papelito(page)).toHaveCount(1);
   // No hay nada guardado que leer: el ejercicio dice lo de siempre.
-  await expect(caja(page)).toBeEnabled();
+  await expect(caja(page)).toBeEnabled(YA_HA_LEIDO);
   await expect(ayuda(page)).toContainText('Lo que escribas se queda en este navegador');
   expect(errores).toEqual([]);
 });

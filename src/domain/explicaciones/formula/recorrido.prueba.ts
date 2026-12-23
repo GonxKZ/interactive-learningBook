@@ -57,6 +57,10 @@ describe('de paso en paso', () => {
     expect(pasoDe(corta, 10)).toBe(3);
   });
 
+  test('al pasar por el cero no sale un «−0»', () => {
+    expect(valorDe({ minimo: -0.000005, maximo: 0.000995, paso: 0.000001, escala: 'lineal' }, 5)).toBe(0);
+  });
+
   test('un paso muy pequeño no se pierde, y si solo hay un valor no hay ninguno', () => {
     expect(recorridoDe({ minimo: 0, maximo: 3e-9, paso: 1e-9, escala: 'lineal' })).toEqual([
       0, 1e-9, 2e-9, 3e-9,

@@ -15,8 +15,7 @@
     margin: 0;
   }
 
-  .cancelacion__datos span,
-  .cancelacion__exacto {
+  .cancelacion__datos span {
     min-block-size: 1.75rem;
   }
 
@@ -86,7 +85,9 @@
     font-weight: var(--peso-fuerte);
   }
 
+  /* Dos renglones desde el principio, que es lo que ocupa al compararlo. */
   .cancelacion__exacto {
+    min-block-size: 2lh;
     margin: 0;
   }
 

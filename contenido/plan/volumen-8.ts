@@ -2456,7 +2456,7 @@ const c24 = planificar({
     {
       id: 'gpu-de-amd-por-dentro',
       compromiso:
-        'Cómo es una GPU CDNA 3 de AMD según su ISA: «wavefronts» de 64, unidades de cálculo, memoria local de grupo e instrucciones de matrices MFMA, y qué cambia al llevar allí los kernels de CUDA.',
+        'Cómo es una GPU CDNA 3 de AMD según su ISA: frentes de onda de 64, instrucciones para toda la fila y para cada hilo, memoria local de grupo y matrices con MFMA, y qué cambia al llevar allí los kernels de CUDA.',
     },
     {
       id: 'opencl',
@@ -2466,7 +2466,7 @@ const c24 = planificar({
     {
       id: 'opencl-en-esta-gpu',
       compromiso:
-        'Qué devuelve el OpenCL de NVIDIA medido aquí: OpenCL C 1.2, sin SPIR-V, el mismo tiempo que CUDA (2,37 ms) y un PTX 9.2 para sm_89 como binario.',
+        'Qué devuelve el OpenCL de NVIDIA probado aquí: OpenCL C 1.2, sin SPIR-V y con un PTX 9.2 para sm_89 como binario, y por qué la misma suma tiene más instrucciones que en CUDA.',
     },
     {
       id: 'sycl-y-una-sola-fuente',
@@ -2481,7 +2481,7 @@ const c24 = planificar({
     {
       id: 'spir-v-el-intermedio-comun',
       compromiso:
-        'Qué es SPIR-V y para qué sirve, cómo lo genera clang desde OpenCL C (medido aquí: 1664 bytes) y por qué el OpenCL de NVIDIA lo rechaza.',
+        'Qué es SPIR-V y para qué sirve, cómo lo genera clang desde OpenCL C (medido aquí: 1368 bytes), en qué se diferencian el de OpenCL y el de Vulkan, y qué pasa al dárselo al OpenCL de NVIDIA.',
     },
     {
       id: 'calculo-en-vulkan-webgpu-y-metal',
@@ -2491,7 +2491,7 @@ const c24 = planificar({
     {
       id: 'tres-procesadores-en-esta-maquina',
       compromiso:
-        'Qué dispositivos de cálculo ve Vulkan en esta máquina (la GPU discreta, la GPU integrada del Ryzen y la CPU) y por qué sus subgrupos de 32, 64 y 8 obligan a no fijar el tamaño del warp.',
+        'Qué dispositivos de cálculo ve Vulkan en esta máquina (la GPU discreta, la GPU integrada del Ryzen y la CPU), y por qué un kernel que da por hecho 32 hilos por subgrupo pierde la mitad de la suma en el que tiene 64.',
     },
     {
       id: 'atarse-a-una-gpu-a-proposito',
@@ -2515,7 +2515,6 @@ const c24 = planificar({
   hitos: ['ms-2023-dpc-sycl-open-heterogeneous', 'ms-2025-deepseek-triton-open-gpu-ecosystems'],
   laminas: ['lam-mismas-piezas-otros-nombres'],
   instrumentos: ['ins-tres-procesadores-en-una-maquina'],
-  rayosx: ['rx-opencl-a-ptx'],
   terminos: ['hip', 'opencl', 'sycl', 'spir-v', 'wgsl', 'subgrupo', 'frente-de-onda'],
   fuentes: [
     '17-2026-amd-rocm-hip-porting',
@@ -2530,6 +2529,8 @@ const c24 = planificar({
     '17-2024-openmp-6-0-spec',
     '17-2022-openacc-3-3-spec',
     '17-2024-deepseek-v3-fp8-ptx-codesign',
+    '17-2025-stanford-hipkittens-amd-kernels',
+    '17-2026-nvidia-cuda-programming-guide-13-5',
   ],
   lecturas: [
     '17-2023-reinders-data-parallel-cpp-sycl-2ed',

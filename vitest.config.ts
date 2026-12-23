@@ -14,7 +14,9 @@ export default defineConfig({
     globals: false,
     clearMocks: true,
     restoreMocks: true,
-    testTimeout: 20_000,
+    // Con el código preparado para mutar, una prueba larga tarda varias veces más. De los mutantes que no acaban se
+    // ocupa Stryker, que lleva su propio tiempo.
+    testTimeout: process.env['MESAS_DE_LA_MUTACION'] === undefined ? 20_000 : 240_000,
     coverage: {
       provider: 'v8',
       include: ['src/domain/**/*.ts', 'src/application/**/*.ts', 'src/infrastructure/**/*.ts'],

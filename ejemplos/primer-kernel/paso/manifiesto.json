@@ -1,0 +1,21 @@
+{
+  "id": "primer-kernel/paso",
+  "titulo": "La misma suma con rejillas de cuatro tamaños",
+  "archivos": [
+    "paso.cu"
+  ],
+  "pasos": [
+    {
+      "id": "paso",
+      "titulo": "Un millón de sumas con uno, 36, 216 y 3907 bloques",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 paso.cu -o paso && ./paso",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3907 bloques: mal 0"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

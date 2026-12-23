@@ -1,0 +1,42 @@
+{
+  "id": "primer-kernel/ej-tres-fallos",
+  "huella": "d1bbde1c07950aea6c67658f8e7375e4a90b8362d5fcf3c406748615c0d940b2",
+  "huellas": {
+    "manifiesto": "ebfa1dbabada794b9e4a9c7334528bddf0385c46c684d84b0f692d087cab2e41",
+    "archivos": [
+      {
+        "nombre": "roto.cu",
+        "huella": "38d4e026b266af74fbd73655637611b30bada85ff10cdd7435c2d9da1fcf3838"
+      },
+      {
+        "nombre": "bien.cu",
+        "huella": "695d1221f83fda178f35c67ca6b842b6b0bba89e6b0016ab40f346b0ea0b5e66"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:50:47.935Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "roto",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 roto.cu -o roto && ./roto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaSuccess. Doblados: 250 de 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "bien",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bien.cu -o bien && ./bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cudaSuccess. Doblados: 1000 de 1000\n",
+      "errores": ""
+    }
+  ]
+}

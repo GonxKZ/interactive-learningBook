@@ -1,0 +1,33 @@
+{
+  "id": "primer-kernel/ej-tres-fallos",
+  "titulo": "Un programa con tres fallos",
+  "archivos": [
+    "roto.cu",
+    "bien.cu"
+  ],
+  "pasos": [
+    {
+      "id": "roto",
+      "titulo": "Con los fallos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 roto.cu -o roto && ./roto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Doblados: 250 de 1000"
+        }
+      }
+    },
+    {
+      "id": "bien",
+      "titulo": "Arreglado",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bien.cu -o bien && ./bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Doblados: 1000 de 1000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

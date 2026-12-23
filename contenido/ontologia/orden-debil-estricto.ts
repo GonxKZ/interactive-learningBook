@@ -61,7 +61,7 @@ export default definirTermino({
   citas: [
     {
       recurso: '08-spec-2026-eel-alg-sorting',
-      lugar: '[alg.sorting.general], párr. 3 y 4',
+      lugar: '§26.8.1, párr. 3 y 4',
     },
   ],
 });

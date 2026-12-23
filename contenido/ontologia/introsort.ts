@@ -54,7 +54,7 @@ export default definirTermino({
   citas: [
     {
       recurso: '08-spec-2026-eel-alg-sorting',
-      lugar: '[sort], párr. 5',
+      lugar: '§26.8.2.1, párr. 5',
     },
   ],
 });

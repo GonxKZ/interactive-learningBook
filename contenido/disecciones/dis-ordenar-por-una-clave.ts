@@ -15,7 +15,7 @@ const diseccion: Diseccion = {
   fuentes: [
     {
       recurso: '08-spec-2026-eel-alg-sorting',
-      lugar: '[stable.sort] y [alg.sorting.general]',
+      lugar: '§26.8.2.2 y §26.8.1',
     },
   ],
   tramos: {
@@ -95,7 +95,7 @@ const diseccion: Diseccion = {
       termino: 'ordenacion-estable',
       cita: {
         recurso: '08-spec-2026-eel-alg-sorting',
-        lugar: '[stable.sort], párr. 6',
+        lugar: '§26.8.2.2, párr. 6',
       },
     },
     {
@@ -125,7 +125,7 @@ const diseccion: Diseccion = {
       sinElla: 'Se usaría `<` entre dos llegadas, y como nadie lo ha definido no compilaría.',
       cita: {
         recurso: '08-spec-2026-eel-alg-sorting',
-        lugar: '[alg.sorting.general], párr. 2 y 3',
+        lugar: '§26.8.1, párr. 2 y 3',
       },
     },
     {
@@ -162,7 +162,7 @@ const diseccion: Diseccion = {
       termino: 'orden-debil-estricto',
       cita: {
         recurso: '08-spec-2026-eel-alg-sorting',
-        lugar: '[alg.sorting.general], párr. 4',
+        lugar: '§26.8.1, párr. 4',
       },
     },
   ],

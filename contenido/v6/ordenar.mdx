@@ -189,7 +189,7 @@ Las siete cuentas salen idénticas, hasta la última cifra, así que el programa
 
 El segundo número de la lista es el 1, el de en medio es un 0 y el último, 524 287. El mediano es el 1, y a la izquierda quedan cuatro números. En lo que queda pasa lo mismo, y cada corte quita solo el doble que el anterior. Llegar a la mitad son diecisiete cortes, y ahí empieza otra vez por la otra punta. El límite con un millón es cuarenta.
 
-Una lista así sale al pegar dos que ya estaban en orden, que no es nada rebuscado. Aun con ella `std::sort` cumple, porque la norma le pide <Epi c="norma">del orden de N · log N comparaciones, sea cual sea la entrada</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[sort], párr. 5" />.
+Una lista así sale al pegar dos que ya estaban en orden, que no es nada rebuscado. Aun con ella `std::sort` cumple, porque la norma le pide <Epi c="norma">del orden de N · log N comparaciones, sea cual sea la entrada</Epi> <F id="08-spec-2026-eel-alg-sorting" en="§26.8.2.1, párr. 5" />.
 
 Si heapsort no tiene listas malas, se podría usar siempre. Este es el dibujo de `std::sort` con los 4096 enteros de antes:
 
@@ -263,7 +263,7 @@ Vuelve a la carrera. Se quiere la lista por minutos y, si dos empatan, por nombr
 
 <Diseccion id="dis-ordenar-por-una-clave" />
 
-`std::stable_sort` es un mergesort. La norma le deja hacer <Epi c="norma">N · log N comparaciones si encuentra memoria para el otro array, y N · log² N si no</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[stable.sort], párr. 5" />. <Epi c="implementacion">En libstdc++ empieza ordenando trozos de siete por inserción.</Epi>
+`std::stable_sort` es un mergesort. La norma le deja hacer <Epi c="norma">N · log N comparaciones si encuentra memoria para el otro array, y N · log² N si no</Epi> <F id="08-spec-2026-eel-alg-sorting" en="§26.8.2.2, párr. 5" />. <Epi c="implementacion">En libstdc++ empieza ordenando trozos de siete por inserción.</Epi>
 
 <Salida ejemplo="ordenar/patrones" paso="cpp" />
 
@@ -338,7 +338,7 @@ Con los `int` negativos hay un detalle. Su bit más alto vale 1, y un reparto qu
 
 `std::sort` hace 25 comparaciones por número, y con un millón de números hay medio billón de parejas. Casi todas las deduce. Si `a` va antes que `b` y `b` va antes que `c`, da por hecho que `a` va antes que `c`, y no lo pregunta.
 
-La norma dice qué puede dar por hecho. El comparador tiene que ser un <Define id="orden-debil-estricto">orden débil estricto</Define> <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párr. 3 y 4" />. Nadie va antes que sí mismo, y «va antes que» pasa de uno a otro. Hay otra condición de la que casi nadie se acuerda, que también pase de uno a otro empatar. Dos empatan si ninguno va antes que el otro. Si `a` empata con `b` y `b` con `c`, `a` tiene que empatar con `c`.
+La norma dice qué puede dar por hecho. El comparador tiene que ser un <Define id="orden-debil-estricto">orden débil estricto</Define> <F id="08-spec-2026-eel-alg-sorting" en="§26.8.1, párr. 3 y 4" />. Nadie va antes que sí mismo, y «va antes que» pasa de uno a otro. Hay otra condición de la que casi nadie se acuerda, que también pase de uno a otro empatar. Dos empatan si ninguno va antes que el otro. Si `a` empata con `b` y `b` con `c`, `a` tiene que empatar con `c`.
 
 Con números de coma flotante falla justo esa. Dos corredores han abandonado, y sus minutos son un <T id="nan">NaN</T>:
 
@@ -346,7 +346,7 @@ Con números de coma flotante falla justo esa. Dos corredores han abandonado, y 
 
 <Salida ejemplo="ordenar/comparador" paso="nan" />
 
-Cualquier comparación con un NaN da falso, como se vio en <C id="coma-flotante">Números con coma</C>. El NaN empata entonces con el 41 y también con el 61, y el 41 y el 61 no empatan. En la primera fila el 49 y el 55 han acabado al final, detrás del 61. Y ha habido suerte, porque <Epi c="norma">con un comparador que no cumple la condición el comportamiento no está definido</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[alg.sorting.general], párr. 3" />. `std::strong_order` sí sabe dónde poner los NaN, y a estos los deja al final.
+Cualquier comparación con un NaN da falso, como se vio en <C id="coma-flotante">Números con coma</C>. El NaN empata entonces con el 41 y también con el 61, y el 41 y el 61 no empatan. En la primera fila el 49 y el 55 han acabado al final, detrás del 61. Y ha habido suerte, porque <Epi c="norma">con un comparador que no cumple la condición el comportamiento no está definido</Epi> <F id="08-spec-2026-eel-alg-sorting" en="§26.8.1, párr. 3" />. `std::strong_order` sí sabe dónde poner los NaN, y a estos los deja al final.
 
 El otro error es mucho más corriente, y consiste en escribir `<=`:
 
@@ -376,7 +376,7 @@ Es *quickselect*. En los pisos del principio, a vale 1 porque solo se sigue con 
 
 <Salida ejemplo="ordenar/k-esimo" paso="contar" />
 
-En C++ es `std::nth_element`, que promete <Epi c="norma">un tiempo lineal de media</Epi> <F id="08-spec-2026-eel-alg-sorting" en="[alg.nth.element], párr. 5" />. Además deja a la izquierda todos los que no son mayores, sin ordenar, que es justo lo que hace falta para quedarse con los mejores mil. Rust llama a la suya `select_nth_unstable`, y promete tiempo lineal siempre. Si los pivotes le salen mal pasa a otra manera de elegirlos, la mediana de medianas, que cuesta más y nunca falla.
+En C++ es `std::nth_element`, que promete <Epi c="norma">un tiempo lineal de media</Epi> <F id="08-spec-2026-eel-alg-sorting" en="§26.8.3, párr. 5" />. Además deja a la izquierda todos los que no son mayores, sin ordenar, que es justo lo que hace falta para quedarse con los mejores mil. Rust llama a la suya `select_nth_unstable`, y promete tiempo lineal siempre. Si los pivotes le salen mal pasa a otra manera de elegirlos, la mediana de medianas, que cuesta más y nunca falla.
 
 Para los diez primeros, y ya en orden, está `std::partial_sort`. Guarda los diez mejores en un <T id="monticulo">montículo</T>, y a casi todos los demás les basta una comparación con el peor de los diez para quedarse fuera. Hasta la mitad de la lista, en cambio, hace diecisiete por número.
 

@@ -50,7 +50,7 @@ export default definirTermino({
   citas: [
     {
       recurso: '08-spec-2026-eel-alg-sorting',
-      lugar: '[alg.sorting.general], párr. 8',
+      lugar: '§26.8.1, párr. 8',
     },
     {
       recurso: 'mehlhorn-sanders-2007-toolbox',

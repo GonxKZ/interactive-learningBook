@@ -14,7 +14,7 @@ const ecuacion: Ecuacion = {
       queEs: 'Los que hay que ordenar, todos distintos.',
       unidad: null,
       minimo: 2,
-      maximo: 1000000,
+      maximo: 170,
       paso: 1,
       inicial: 9,
       escala: 'logaritmica',

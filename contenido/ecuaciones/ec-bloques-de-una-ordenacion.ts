@@ -3,7 +3,7 @@ import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
 const ecuacion: Ecuacion = {
   id: 'ec-bloques-de-una-ordenacion',
   titulo: 'Los bloques que van y vienen del disco',
-  tex: 'E = \\frac{2n}{B}\\left(1 + \\lceil \\log_k \\tfrac{n}{M} \\rceil\\right)',
+  tex: 'E = \\frac{2n}{B}\\left(1 + \\lceil \\log_k \\frac{n}{M} \\rceil\\right)',
   seLee:
     'Los bloques son dos ene partido por be, por uno más el logaritmo en base ka de ene partido por eme, redondeado hacia arriba.',
   simbolos: [
@@ -14,7 +14,7 @@ const ecuacion: Ecuacion = {
       seLee: 'ene',
       queEs: 'Lo que ocupa el archivo.',
       unidad: 'MiB',
-      minimo: 1,
+      minimo: 64,
       maximo: 1048576,
       paso: 1,
       inicial: 256,
@@ -28,7 +28,7 @@ const ecuacion: Ecuacion = {
       queEs: 'La que se puede usar para ordenar cada tramo.',
       unidad: 'MiB',
       minimo: 1,
-      maximo: 65536,
+      maximo: 64,
       paso: 1,
       inicial: 8,
       escala: 'logaritmica',

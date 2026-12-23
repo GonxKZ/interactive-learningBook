@@ -88,7 +88,7 @@ El elemento `[data-libro]` avisa de lo que pasa. Los avisos no suben por el árb
 | Aviso | Cuándo | `detail` |
 |---|---|---|
 | `libro:antes-de-pasar` | Antes de levantar la hoja | `esperar(promesa)`: hasta 300 ms para recoger lo que esté abierto |
-| `libro:pagina-quieta` | Al quedarse en una página | `paginas`: los números de las que se ven |
+| `libro:pagina-quieta` | Al quedarse en una página | `paginas`: los números de las que se ven. `bloques`: qué páginas ocupa cada bloque del texto |
 
 Entre uno y otro, el libro lleva `data-pasando`. Mientras la hoja está en el aire hay copias de la página sin `id`: no busques tus piezas por clase en todo el documento.
 
@@ -106,6 +106,16 @@ Una página que no se puede repartir en hojas, como un mapa ancho, no usa `Libro
 
 `volumenes.css` trae el marco, los títulos y las listas de esas páginas. Las que llevan `Libro.astro` no ponen `estilos`.
 
+## Lo que el libro recuerda
+
+Las apuestas, las respuestas, si un ejercicio salió, los apartados leídos y la última página quedan en el navegador del lector. Un componente los guarda y los lee con `progreso`, de `#ui/armazon/progreso.ts`, y no tiene que conectar nada: lo hace `integraciones/progreso.ts` en todas las páginas.
+
+Cada cosa se escribe dos veces. Primero en `localStorage`, en el acto, y luego en IndexedDB, que se descarga cuando hay algo que guardar o la página descansa. Cuando está en IndexedDB se borra de `localStorage`; si la página se cierra antes, se recoge la próxima vez. Si el navegador no deja ninguna de las dos, el libro funciona igual y lo dice una vez, al contestar algo.
+
+Si IndexedDB no llega o no contesta en seis segundos, se trabaja sin ella. Lo que haya de otros días no se ve, y `progreso.completo()` da falso. Una respuesta que se escriba entonces se pone detrás de la que hubiera, sin borrarla. Con el capítulo abierto en dos pestañas, la que se vuelve a mirar lee otra vez lo guardado.
+
+Un apartado cuenta como leído cuando se han tenido delante tres segundos todas sus hojas, seguidas. La última página se guarda al pasar la hoja, con el título que se tenía delante: si se corrige el capítulo, la cinta sigue llevando al mismo párrafo. Al volver, se abre por la portadilla y de ella cuelga la cinta. Entrar por un enlace a un apartado es venir a consultar algo, y no la mueve hasta que se lee un apartado entero más adelante.
+
 ## Para quien toca el libro
 
 | Archivo de `src/ui/armazon/` | Qué lleva |
@@ -118,6 +128,8 @@ Una página que no se puede repartir en hojas, como un mapa ancho, no usa `Libro
 | `gesto.ts`, `mandos.ts`, `foco.ts` | El dedo y el ratón; el teclado y la rueda; el tabulador |
 | `encima.ts` | Si hay un diálogo modal encima del libro |
 | `adornos.ts` | Las notas de cada página |
+| `lectura.ts` | Qué página fue la última, qué apartados se han leído y la cinta que lleva a donde se dejó |
+| `progreso.ts`, `aviso.ts` | El almacén que usa cualquier componente, y el aviso que sale si el navegador no deja guardar |
 
 Las cuentas que no necesitan navegador están en `#aplicacion/lectura/`: `paginas.ts`, `rueda.ts` para los empujones y `sitio.ts` para la dirección. La curva del papel y sus juntas están en `#dominio/papel/pasar.ts` y `juntas.ts`. Los cortes de renglón los evita `integraciones/renglones.ts` con las reglas de `#dominio/texto/uniones.ts`.
 

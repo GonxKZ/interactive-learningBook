@@ -4,7 +4,7 @@
  *
  * Avisos, en el elemento del libro:
  *   libro:antes-de-pasar   con `detail.esperar(promesa)`: da hasta 300 ms para recoger lo que esté levantado
- *   libro:pagina-quieta    con `detail.paginas`: las que se ven
+ *   libro:pagina-quieta    con `detail.paginas`, las que se ven, y `detail.bloques`, dónde ha caído cada uno
  * Entre uno y otro, el libro lleva `data-pasando`.
  */
 import {
@@ -61,6 +61,15 @@ interface Marca {
 
 export interface DetalleAntesDePasar {
   readonly esperar: (promesa: Promise<unknown>) => void;
+}
+export interface DetallePaginaQuieta {
+  readonly paginas: readonly number[];
+  readonly bloques: readonly Bloque[];
+}
+declare global {
+  interface HTMLElementEventMap {
+    'libro:pagina-quieta': CustomEvent<DetallePaginaQuieta>;
+  }
 }
 
 /** Una dirección escrita a mano, como `#100%`, puede no estar bien escapada: entonces se lee tal cual. */
@@ -272,7 +281,8 @@ export function abrirLibro(libro: HTMLElement): void {
       seccion = delante;
       canal.enviar({ tipo: 'llegar', seccion: `${capitulo}#${delante}` });
     }
-    libro.dispatchEvent(new CustomEvent('libro:pagina-quieta', { detail: { paginas: vistas } }));
+    const detail: DetallePaginaQuieta = { paginas: vistas, bloques };
+    libro.dispatchEvent(new CustomEvent('libro:pagina-quieta', { detail }));
   }
 
   function quedarse(primera: number, { enDireccion = true, enMarca = false } = {}): void {

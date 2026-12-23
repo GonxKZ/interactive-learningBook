@@ -1,0 +1,43 @@
+{
+  "id": "rx-tres-llamadas-byte-a-byte",
+  "titulo": "Dos llamadas y una lectura, con sus huecos",
+  "archivo": "tres.c",
+  "capas": [
+    { "id": "ir", "genera": "llvm-ir", "opciones": "-std=c23 -O2" },
+    { "id": "ensamblador", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "bytes", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2" },
+    { "id": "bytes-sin-pie", "genera": "codigo-maquina", "compilador": "clang", "opciones": "-std=c23 -O2 -fno-pie" }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "contiene": "avanza@PLT",
+      "texto": "Todavía es un nombre. El compilador no sabe en qué archivo está avanza, ni le hace falta."
+    },
+    {
+      "capa": "ensamblador",
+      "contiene": "@GOTPCREL",
+      "texto": "Lee la dirección de pasos_dados de una tabla. La variable podría estar en una biblioteca, y entonces solo la tabla sabría dónde."
+    },
+    {
+      "capa": "bytes",
+      "contiene": "avanza-0x4",
+      "texto": "e8 es la orden de llamar. Los cuatro ceros son el hueco de la distancia, y la nota de la derecha dice con qué se rellena."
+    },
+    {
+      "capa": "bytes",
+      "contiene": "printf-0x4",
+      "texto": "El mismo hueco y la misma clase de nota. En qué se diferencian las dos funciones lo descubrirá el enlazador."
+    },
+    {
+      "capa": "bytes",
+      "contiene": "GOTPCRELX",
+      "texto": "La X del final es un permiso: si la variable acaba en este mismo ejecutable, el enlazador puede cambiar la instrucción por otra más corta de hacer."
+    },
+    {
+      "capa": "bytes-sin-pie",
+      "contiene": "pasos_dados-0x4",
+      "texto": "Con -fno-pie, Clang da por hecho que la variable estará en el ejecutable y la lee de una vez, sin pasar por la tabla."
+    }
+  ]
+}

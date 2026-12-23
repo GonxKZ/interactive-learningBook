@@ -1,0 +1,53 @@
+{
+  "id": "nombres-en-python/mutables",
+  "huella": "bc9e7e2dd7b4cb294b1f2d9b1f2dd2fa107837d390c5d964f0792acff83fac95",
+  "huellas": {
+    "manifiesto": "3f943ce7f97af91320358d89f16536413b25593a84f9a1635eb1b25f6a1e8068",
+    "archivos": [
+      {
+        "nombre": "cambia.py",
+        "huella": "c8d481d5662fab4ee56710a1cb3de094c5e2b956bbdb04682d6b1da7dc7aaf83"
+      },
+      {
+        "nombre": "metodos.py",
+        "huella": "c486736a864fad128c335b6f77cb2a4aff433c37194005c05dfa6ee9966eed38"
+      },
+      {
+        "nombre": "local.py",
+        "huella": "2869b422c47f823df38ed5860fd16b927e4f1786e6fe1da05e85571a6ce8d2af"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:45.217Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cambia",
+      "orden": "python3 cambia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el número: False 5\nla lista:  True [0, 3, 8]\n",
+      "errores": ""
+    },
+    {
+      "id": "metodos",
+      "orden": "python3 metodos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "neutrino\nNone\n",
+      "errores": ""
+    },
+    {
+      "id": "local",
+      "orden": "python3 local.py",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Traceback (most recent call last):\n  File \"local.py\", line 6, in <module>\n    contar()\n    ~~~~~~^^\n  File \"local.py\", line 4, in contar\n    cuenta += 1\n    ^^^^^^\nUnboundLocalError: cannot access local variable 'cuenta' where it is not associated with a value\n"
+    }
+  ]
+}

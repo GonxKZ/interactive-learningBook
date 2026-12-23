@@ -1,0 +1,8 @@
+{
+  "id": "rx-bucle-frente-a-stream",
+  "titulo": "El bucle y la tubería de Java, en bytecodes",
+  "archivo": "Energia.java",
+  "capas": [
+    { "id": "bytecode", "genera": "bytecode-jvm" }
+  ]
+}

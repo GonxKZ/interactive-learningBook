@@ -1,0 +1,29 @@
+{
+  "id": "clases/nacer",
+  "huella": "ae1b515f102243241f20d4479ac2de5df3bea40725d223b7474efccbde139117",
+  "huellas": {
+    "manifiesto": "775e19afecfd37fe3740fd4701446668e6868066263cd141e274d8d54f6ca27b",
+    "archivos": [
+      {
+        "nombre": "nacer.cpp",
+        "huella": "b249b0a3105d3804e04ff379e2a210d4b217a24641fe1a0455626e42f96955e0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:20.976Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra nacer.cpp -o nacer && ./nacer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con dos números\n  3/4\ncon uno\n  5/1\n  venía de un entero\nsin nada\n  0/1\ncon un 0 abajo\n  1/0\n  no hay d: denominador 0\n",
+      "errores": ""
+    }
+  ]
+}

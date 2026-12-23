@@ -426,7 +426,6 @@ const queEsUnTipo = planificar({
   hiperaristas: ['he-type-systems-generics-and-polymorphism'],
   seccionesOrigen: [1, 2, 3],
   laminas: ['lam-tipo-como-contrato'],
-  instrumentos: ['ins-mismos-bits-otro-tipo'],
   rayosx: ['rx-suma-segun-el-tipo'],
   terminos: [
     'tipo-completo',

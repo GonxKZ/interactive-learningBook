@@ -50,12 +50,14 @@ const MIR = '.estratos.mir';
 const OBJETO = '.estratos.o';
 /**
  * Rust guarda en la información de depuración dónde está cada variable, pero no cuándo deja de valer. Se le pide
- * además el MIR con su línea y su columna, que solo da con las opciones de desarrollo abiertas.
+ * además el MIR con su línea y su columna. El programa que se sigue se compila sin que retoque ese MIR, porque al
+ * retocarlo adelanta constantes y convierte movimientos en copias; todo eso pide las opciones de desarrollo.
  */
-const CON_MIR = [
+const DE_DESARROLLO = '-Ccodegen-units=1 -Zmir-opt-level=0 -Zmir-include-spans=on';
+const PARA_SEGUIRLO = [
   'rustc() {',
-  '  command rustc "$@" &&',
-  `    RUSTC_BOOTSTRAP=1 command rustc "$@" -Awarnings -Ccodegen-units=1 -Zmir-include-spans=on --emit=mir=${CARPETA_DENTRO}/${MIR},obj=${CARPETA_DENTRO}/${OBJETO};`,
+  `  RUSTC_BOOTSTRAP=1 command rustc "$@" ${DE_DESARROLLO} &&`,
+  `    RUSTC_BOOTSTRAP=1 command rustc "$@" ${DE_DESARROLLO} -Awarnings --emit=mir=${CARPETA_DENTRO}/${MIR},obj=${CARPETA_DENTRO}/${OBJETO};`,
   '}',
 ].join('\n');
 
@@ -254,12 +256,13 @@ async function seguirDosVeces(
   return [await seguir(false), await seguir(true)];
 }
 
-/** Compila en una carpeta nueva y devuelve dónde ha quedado todo. */
+/** Compila en una carpeta nueva y devuelve dónde ha quedado todo. Con la orden del autor o, en Rust, para seguirlo. */
 async function compilar(
   entorno: Entorno,
   origen: string,
   archivos: readonly string[],
   { lenguaje, preparar: orden }: ConfiguracionDeEjecucion,
+  paraSeguirlo: boolean,
 ): Promise<string> {
   const copia = await mkdtemp(join(tmpdir(), 'estratos-ejemplo-'));
   for (const archivo of archivos) {
@@ -269,7 +272,7 @@ async function compilar(
   if (orden === undefined) return copia;
   const { codigo, errores, salida } = await ejecutarAislado(entorno, {
     carpeta: copia,
-    orden: lenguaje === 'rust' ? `${CON_MIR}\n${orden}` : orden,
+    orden: lenguaje === 'rust' && paraSeguirlo ? `${PARA_SEGUIRLO}\n${orden}` : orden,
     segundos: SEGUNDOS,
     memoriaMiB: LIMITE_DE_MEMORIA.omision,
     gpu: false,
@@ -334,9 +337,14 @@ export async function grabarEjecucion(
 
   const origen = carpetaDeEjemplo(raiz, id);
   const maquina = { carpeta: CARPETA_DENTRO, casas: entorno.casas, ...identidadDeEstaMaquina() };
-  let compilado: string | null = null;
+  const compilados: string[] = [];
+  const compilada = async (paraSeguirlo: boolean): Promise<string> => {
+    const compilado = await compilar(entorno, origen, manifiesto.archivos, configuracion, paraSeguirlo);
+    compilados.push(compilado);
+    return compilado;
+  };
   try {
-    compilado = await compilar(entorno, origen, manifiesto.archivos, configuracion);
+    const compilado = await compilada(true);
     const deObjetos = DE_OBJETOS[configuracion.lenguaje] !== undefined;
     const [vista, otra] = await seguirDosVeces(taller, compilado, carpeta, configuracion, maquina);
     const { instantes } = vista;
@@ -354,7 +362,8 @@ export async function grabarEjecucion(
     }
     // Un programa que no ha acabado delante del depurador puede no acabar nunca sin él.
     if (manifiesto.determinista && vista.fin === 'termina') {
-      const libre = await escribirSinDepurador(entorno, compilado, configuracion.programa);
+      const suyo = configuracion.lenguaje === 'rust' ? await compilada(false) : compilado;
+      const libre = await escribirSinDepurador(entorno, suyo, configuracion.programa);
       if (!mismaSalida(vista.salida, libre, maquina)) {
         throw new NoSePuedeGrabar(
           `con el depurador escribe «${vista.salida.trim()}», y sin él, «${libre.trim()}»`,
@@ -388,7 +397,7 @@ export async function grabarEjecucion(
     if (error instanceof NoSePuedeGrabar) return { clase: 'fallo', errores: [error.message] };
     throw error;
   } finally {
-    if (compilado !== null) await rm(compilado, { recursive: true, force: true });
+    for (const compilado of compilados) await rm(compilado, { recursive: true, force: true });
   }
 }
 

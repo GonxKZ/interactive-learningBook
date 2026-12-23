@@ -1,0 +1,5 @@
+FISICA_1 {
+    local: en_*;
+};
+FISICA_2 {
+} FISICA_1;

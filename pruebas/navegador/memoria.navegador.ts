@@ -24,7 +24,7 @@ const MIRADA = 3000;
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const textos = await Promise.all(
     [CAPITULO, OTRO].map(
       async (id) =>

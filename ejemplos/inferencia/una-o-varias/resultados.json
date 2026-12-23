@@ -1,0 +1,53 @@
+{
+  "id": "inferencia/una-o-varias",
+  "huella": "e1c0e9d079a95381cc09a17a313a0ddef9ce98b99445750ea10197e276755f67",
+  "huellas": {
+    "manifiesto": "56d097bf762cc671bb38544f4c8ae590a4b871e0ad6e013a33af3bfce147de10",
+    "archivos": [
+      {
+        "nombre": "ultimo.cpp",
+        "huella": "040c295cf689bce38d1824b8fc6a75b7a47099155ec5ed03dfae693f610b43b4"
+      },
+      {
+        "nombre": "Ultimo.java",
+        "huella": "790dcba2c685a56394fc47ec65787ec80e0a3da336d6958313ef7785eff16b70"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:47:29.622Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -c ultimo.cpp && nm -C ultimo.o | grep ' ultimo'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > ultimo<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > > const&)\n0000000000000000 W double ultimo<double>(std::vector<double, std::allocator<double> > const&)\n0000000000000000 W int ultimo<int>(std::vector<int, std::allocator<int> > const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "javac Ultimo.java && javap -p -c Ultimo | grep 'Method ultimo'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "      18: invokestatic  #33                 // Method ultimo:(Ljava/util/List;)Ljava/lang/Object;\n      39: invokestatic  #33                 // Method ultimo:(Ljava/util/List;)Ljava/lang/Object;\n      52: invokestatic  #33                 // Method ultimo:(Ljava/util/List;)Ljava/lang/Object;\n",
+      "errores": ""
+    },
+    {
+      "id": "java-corre",
+      "orden": "javac Ultimo.java && java Ultimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 2.5 b\n",
+      "errores": ""
+    }
+  ]
+}

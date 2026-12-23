@@ -1,0 +1,20 @@
+{
+  "id": "rx-concatenacion-indy",
+  "titulo": "Un + entre textos, en bytecodes",
+  "archivo": "Frase.java",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-jvm" }],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "return figura + \" (\" + compas + \")\";",
+      "contiene": "invokedynamic",
+      "texto": "Recibe solo lo que cambia, el texto y el número. El número entra como `int`, sin caja. Los paréntesis están en la receta, fuera de aquí."
+    },
+    {
+      "capa": "bytecode",
+      "de": "return \"clave\" + \" de \" + \"sol\";",
+      "contiene": "ldc",
+      "texto": "Aquí no hay nada que pegar. El compilador ya ha hecho la suma y en el archivo queda un solo texto."
+    }
+  ]
+}

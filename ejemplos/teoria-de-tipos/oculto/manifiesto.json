@@ -1,0 +1,32 @@
+{
+  "id": "teoria-de-tipos/oculto",
+  "titulo": "Dos contadores que por fuera son iguales",
+  "determinista": true,
+  "archivos": [
+    "contador.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contador",
+      "titulo": "Tres pasos con cada uno, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3"
+        }
+      }
+    },
+    {
+      "id": "contador-clang",
+      "titulo": "Tres pasos con cada uno, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3"
+        }
+      }
+    }
+  ]
+}

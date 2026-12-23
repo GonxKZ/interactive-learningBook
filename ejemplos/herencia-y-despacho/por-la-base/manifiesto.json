@@ -1,0 +1,33 @@
+{
+  "id": "herencia-y-despacho/por-la-base",
+  "titulo": "La misma llamada con virtual y sin él",
+  "archivos": [
+    "sin.cpp",
+    "con.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin.cpp -o sin && ./sin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 y 0"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra con.cpp -o con && ./con",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 y 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

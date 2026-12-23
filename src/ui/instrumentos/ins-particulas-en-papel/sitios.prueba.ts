@@ -36,32 +36,29 @@ describe('las que comparten casilla', () => {
   const particulas = [en('A', 3), en('B', 8), en('C', 3), en('D', 3)];
 
   it('se apilan por orden', () => {
-    expect(particulas.map((una) => nivelDe(particulas, una, 10, 0))).toEqual([0, 0, 1, 2]);
-  });
-
-  it('también fuera de la caja, aunque vayan a sitios distintos: allí hay una sola columna', () => {
-    const fuera = [en('A', -2), en('C', 11), en('D', 13)];
-    expect(fuera.map((una) => nivelDe(fuera, una, 10, 1))).toEqual([0, 0, 1]);
-    expect(fuera.map((una) => cuantasJuntas(fuera, una, 10, 1))).toEqual([1, 2, 2]);
+    expect(particulas.map((una) => nivelDe(particulas, una, 10))).toEqual([0, 0, 1, 2]);
   });
 
   it('se cuentan para que quepan', () => {
-    expect(particulas.map((una) => cuantasJuntas(particulas, una, 10, 0))).toEqual([3, 1, 3, 3]);
+    expect(particulas.map((una) => cuantasJuntas(particulas, una, 10))).toEqual([3, 1, 3, 3]);
+  });
+
+  it('fuera de la caja no se apila ninguna, aunque vayan al mismo sitio', () => {
+    const fuera = [en('A', 11), en('C', 11), en('D', 13)];
+    expect(fuera.map((una) => nivelDe(fuera, una, 10))).toEqual([0, 0, 0]);
+    expect(fuera.map((una) => cuantasJuntas(fuera, una, 10))).toEqual([1, 1, 1]);
   });
 });
 
 describe('la columna de una partícula', () => {
-  it('es la de su casilla, contando lo que se deja fuera de la caja', () => {
-    expect(columnaDe(0, 10, 0)).toBe(1);
-    expect(columnaDe(9, 10, 0)).toBe(10);
-    expect(columnaDe(0, 10, 1)).toBe(2);
+  it('es la de su casilla', () => {
+    const dentro = [en('A', 0), en('B', 9)];
+    expect(dentro.map((una) => columnaDe(dentro, una, 10))).toEqual([1, 10]);
   });
 
-  it('si se ha salido, el borde por el que se fue', () => {
-    expect(columnaDe(-1, 10, 1)).toBe(1);
-    expect(columnaDe(-7, 10, 1)).toBe(1);
-    expect(columnaDe(10, 10, 1)).toBe(12);
-    expect(columnaDe(14, 10, 1)).toBe(12);
+  it('si se ha salido, se pone en fila en el lado por el que se fue', () => {
+    const todas = [en('A', -1), en('B', 4), en('C', 12), en('D', -7), en('E', 10)];
+    expect(todas.map((una) => columnaDe(todas, una, 10))).toEqual([1, 5, 10, 2, 9]);
   });
 });
 
@@ -81,17 +78,19 @@ describe('la casilla que hay bajo la mano', () => {
 
 describe('el camino de una fila a la siguiente', () => {
   it('va derecho de una casilla a la de al lado', () => {
-    expect(camino(en('A', 0), en('A', 1), 10, 0)).toBe('M0.5 0L1.5 1');
-    expect(camino(en('B', 3, -1), en('B', 2, -1), 10, 1)).toBe('M4.5 0L3.5 1');
+    expect(camino(en('A', 0), en('A', 1), 10)).toBe('M0.5 0L1.5 1');
+    expect(camino(en('B', 3, -1), en('B', 2, -1), 10)).toBe('M3.5 0L2.5 1');
   });
 
   it('si rebota, toca la pared', () => {
-    expect(camino(en('C', 9), en('C', 8, -1), 10, 0)).toBe('M9.5 0L10 0.25L8.5 1');
-    expect(camino(en('B', 0, -1), en('B', 1), 10, 1)).toBe('M1.5 0L1 0.25L2.5 1');
+    expect(camino(en('C', 9), en('C', 8, -1), 10)).toBe('M9.5 0L10 0.25L8.5 1');
+    expect(camino(en('B', 0, -1), en('B', 1), 10)).toBe('M0.5 0L0 0.25L1.5 1');
   });
 
-  it('fuera de la caja se queda en el borde', () => {
-    expect(camino(en('C', 10), en('C', 11), 10, 1)).toBe('M11.5 0L11.5 1');
+  it('si se sale, acaba en el borde, y desde fuera ya no se dibuja', () => {
+    expect(camino(en('C', 9), en('C', 10), 10)).toBe('M9.5 0L10 0.5');
+    expect(camino(en('B', 0, -1), en('B', -1, -1), 10)).toBe('M0.5 0L0 0.5');
+    expect(camino(en('C', 10), en('C', 11), 10)).toBeNull();
   });
 
   it('con la caja del capítulo, solo C toca la pared en el tercer paso', () => {
@@ -99,7 +98,7 @@ describe('el camino de una fila a la siguiente', () => {
     const despues = darPaso(antes, true);
     const quebrados = antes.particulas.filter((una, i) => {
       const luego = despues.particulas[i];
-      return luego !== undefined && camino(una, luego, 10, 0).split('L').length === 3;
+      return luego !== undefined && camino(una, luego, 10)?.split('L').length === 3;
     });
     expect(quebrados.map(({ nombre }) => nombre)).toEqual(['C']);
   });

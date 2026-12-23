@@ -4,25 +4,21 @@
  */
 import { useRef } from 'react';
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from 'react';
-import { contrario, dibujar, estaDentro } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
+import { dibujar, estaDentro } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
 import type { Caja, Particula } from '#dominio/instrumentos/ins-particulas-en-papel/caja.ts';
 import { CONJETURAS, IDS_DE_CONJETURA } from '#dominio/instrumentos/ins-particulas-en-papel/conjeturas.ts';
+import type { IdConjetura } from '#dominio/instrumentos/ins-particulas-en-papel/conjeturas.ts';
 import {
   examenDe,
   hojaDe,
   PASOS_DE_LA_PRUEBA,
 } from '#dominio/instrumentos/ins-particulas-en-papel/estado.ts';
 import { mesaDeLaCaja } from '#dominio/instrumentos/ins-particulas-en-papel/instrumento.ts';
-import {
-  conSigno,
-  escribirNumero,
-  haciaDonde,
-} from '#dominio/instrumentos/ins-particulas-en-papel/palabras.ts';
+import { conSigno, escribirNumero } from '#dominio/instrumentos/ins-particulas-en-papel/palabras.ts';
 import { idDeParticula } from '#dominio/instrumentos/ins-particulas-en-papel/piezas.ts';
 import { useEfectoDeDibujo } from '../../laboratorio/Lienzos.tsx';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { Aspa, Casilla } from '../../libro/papel/Casilla.tsx';
 import { useAsomar } from '../comun/asomar.ts';
 import { alLado, camino, casillaBajo, columnaDe, cuantasJuntas, filasDeLaHoja, nivelDe } from './sitios.ts';
 
@@ -160,12 +156,15 @@ function useMano({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
   };
 }
 
-type EnSuSitio = Props & {
-  /** Columnas que se dejan fuera de la caja a cada lado, para ver adónde van las que se salen. */
-  readonly margen: number;
-};
-
-function CajaDibujada({ estado, pieza, actuar, margen }: EnSuSitio) {
+function CajaDibujada({
+  estado,
+  pieza,
+  actuar,
+  conRepisa,
+}: Pick<Props, 'estado' | 'pieza' | 'actuar'> & {
+  /** Si hace falta un sitio para las que se salgan. */
+  readonly conRepisa: boolean;
+}) {
   const mano = useMano({ estado, actuar });
   const { ahora, rebote, conjetura } = estado;
   const quitada = rebote ? undefined : '';
@@ -180,18 +179,18 @@ function CajaDibujada({ estado, pieza, actuar, margen }: EnSuSitio) {
             className="caja-papel__casilla"
             data-casilla={casilla}
             data-impar={conjetura === 'bandos' && casilla % 2 === 1 ? '' : undefined}
-            style={{ gridColumn: columnaDe(casilla, ahora.ancho, margen) }}
+            style={{ gridColumn: casilla + 1 }}
             {...pieza(`casilla-${casilla}`)}
           >
-            <span className="caja-papel__numero">{casilla}</span>
+            {casilla}
           </div>
         ))}
+        {conRepisa && <i className="caja-papel__repisa">fuera de la caja</i>}
         {ahora.particulas.map((particula) => (
           <ParticulaDibujada
             key={particula.nombre}
             particula={particula}
             caja={ahora}
-            margen={margen}
             seCoge={actuar !== null}
             pieza={pieza}
           />
@@ -204,19 +203,18 @@ function CajaDibujada({ estado, pieza, actuar, margen }: EnSuSitio) {
 function ParticulaDibujada({
   particula,
   caja: { ancho, particulas },
-  margen,
   seCoge,
   pieza,
-}: Pick<EnSuSitio, 'pieza' | 'margen'> & {
+}: Pick<Props, 'pieza'> & {
   readonly particula: Particula;
   readonly caja: Caja;
   readonly seCoge: boolean;
 }) {
   const { nombre, x, v } = particula;
   const sitio: Medidas<'--nivel' | '--juntas'> = {
-    gridColumn: columnaDe(x, ancho, margen),
-    '--nivel': nivelDe(particulas, particula, ancho, margen),
-    '--juntas': cuantasJuntas(particulas, particula, ancho, margen),
+    gridColumn: columnaDe(particulas, particula, ancho),
+    '--nivel': nivelDe(particulas, particula, ancho),
+    '--juntas': cuantasJuntas(particulas, particula, ancho),
   };
   return (
     <div
@@ -229,7 +227,7 @@ function ParticulaDibujada({
       style={sitio}
       {...pieza(idDeParticula(nombre))}
     >
-      {nombre}
+      <span className="caja-papel__disco">{nombre}</span>
     </div>
   );
 }
@@ -248,37 +246,22 @@ function Flecha({ v }: Pick<Particula, 'v'>) {
 }
 
 /** Los ocho números que hay que dejar escritos para que otro pueda seguir. */
-function Nota({ estado: { ahora, inicial, t }, pieza, actuar }: Props) {
+function Nota({ estado: { ahora, t }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const medidas: Medidas<'--cuantas'> = { '--cuantas': ahora.particulas.length };
   return (
     <div className="caja-papel__nota" style={medidas}>
       <span className="caja-papel__entera" {...pieza('nota')}>{`t = ${t}`}</span>
       <i>x</i>
       <i>v</i>
-      {ahora.particulas.map(({ nombre, x, v }, lugar) => (
+      {ahora.particulas.map(({ nombre, x, v }) => (
         <div key={nombre} className="caja-papel__apunte" data-de={nombre}>
           <b>{nombre}</b>
           <span data-valor {...pieza(`${idDeParticula(nombre)}/x`)}>
             {escribirNumero(x)}
           </span>
-          <span className="caja-papel__sentido">
-            <span data-valor {...pieza(`${idDeParticula(nombre)}/v`)}>
-              {conSigno(v)}
-            </span>
-            {actuar === null ? (
-              <Flecha v={v} />
-            ) : (
-              <button
-                type="button"
-                className="caja-papel__girar"
-                aria-label={`Que ${nombre} salga hacia ${haciaDonde(contrario(inicial.particulas[lugar]?.v ?? v))}`}
-                onClick={() => {
-                  actuar({ tipo: 'girar', nombre });
-                }}
-              >
-                <Flecha v={v} />
-              </button>
-            )}
+          <span className="caja-papel__sentido" data-valor {...pieza(`${idDeParticula(nombre)}/v`)}>
+            {conSigno(v)}
+            <Flecha v={v} />
           </span>
         </div>
       ))}
@@ -287,22 +270,14 @@ function Nota({ estado: { ahora, inicial, t }, pieza, actuar }: Props) {
 }
 
 /** Las letras de una fila: una `o` donde hay alguna, y subrayada si hay más de una. */
-function Letras({
-  caja,
-  margen,
-  conNombres = false,
-}: {
-  readonly caja: Caja;
-  readonly margen: number;
-  readonly conNombres?: boolean;
-}) {
+function Letras({ caja, conNombres = false }: { readonly caja: Caja; readonly conNombres?: boolean }) {
   return Array.from(dibujar(caja), (letra, casilla) => {
     const aqui = caja.particulas.filter(({ x }) => x === casilla).map(({ nombre }) => nombre);
     return (
       <span
         key={casilla}
         className="caja-papel__letra"
-        style={{ gridColumn: columnaDe(casilla, caja.ancho, margen) + 1 }}
+        style={{ gridColumn: casilla + 2 }}
         data-de={aqui.includes('A') ? 'A' : undefined}
         data-vacia={aqui.length === 0 ? '' : undefined}
         data-varias={aqui.length > 1 ? '' : undefined}
@@ -330,10 +305,14 @@ function Lapiz() {
   );
 }
 
-function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
+/** El lápiz ocupa dos filas en blanco. En una sola no se acierta con el dedo. */
+const FILAS_DEL_LAPIZ = 2;
+
+function Hoja({ estado, pieza, actuar, pasos }: Props) {
   const filas = hojaDe(estado);
   const { t, ahora } = estado;
   const { visibles, enBlanco } = filasDeLaHoja(t, pasos);
+  const seEscribe = actuar !== null && enBlanco > 0;
   /** La que se acaba de escribir y, debajo, la que toca. */
   const hoja = useAsomar<HTMLDivElement>('[data-toca]', t);
   const medidas: Medidas<'--visibles'> = { '--visibles': visibles };
@@ -357,41 +336,43 @@ function Hoja({ estado, pieza, actuar, pasos, margen }: EnSuSitio) {
             {previa !== undefined && (
               <svg
                 className="caja-papel__caminos"
-                viewBox={`0 0 ${ahora.ancho + 2 * margen} 1`}
+                viewBox={`0 0 ${ahora.ancho} 1`}
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
                 {caja.particulas.map((una, i) => {
                   const antes = previa.particulas[i];
-                  return antes !== undefined && seSigue(una.nombre) ? (
-                    <path key={una.nombre} data-de={una.nombre} d={camino(antes, una, ahora.ancho, margen)} />
-                  ) : null;
+                  const trazo =
+                    antes !== undefined && seSigue(una.nombre) ? camino(antes, una, ahora.ancho) : null;
+                  return trazo === null ? null : <path key={una.nombre} data-de={una.nombre} d={trazo} />;
                 })}
               </svg>
             )}
             <span className="caja-papel__renglon caja-papel__entera" {...pieza(`hoja/t-${fila}`)}>
               {fila}
             </span>
-            <Letras caja={caja} margen={margen} />
+            <Letras caja={caja} />
           </div>
         );
       })}
+      {seEscribe && (
+        <button
+          key={t + 1}
+          type="button"
+          className="caja-papel__siguiente"
+          data-toca=""
+          aria-label={`Escribe la fila de t = ${t + 1}`}
+          onClick={() => {
+            actuar({ tipo: 'paso' });
+          }}
+        >
+          <span className="caja-papel__renglon">{t + 1}</span>
+          <Lapiz />
+          {enBlanco > 1 && <span className="caja-papel__renglon">{t + 2}</span>}
+        </button>
+      )}
       {Array.from({ length: enBlanco }, (_, lugar) =>
-        lugar === 0 && actuar !== null ? (
-          <button
-            key={t + 1}
-            type="button"
-            className="caja-papel__fila caja-papel__siguiente"
-            data-toca=""
-            aria-label={`Escribe la fila de t = ${t + 1}`}
-            onClick={() => {
-              actuar({ tipo: 'paso' });
-            }}
-          >
-            <span className="caja-papel__renglon">{t + 1}</span>
-            <Lapiz />
-          </button>
-        ) : (
+        seEscribe && lugar < FILAS_DEL_LAPIZ ? null : (
           <div
             key={t + 1 + lugar}
             className="caja-papel__fila"
@@ -433,52 +414,35 @@ const PRUEBAS = [
   { id: 'frase/bastar', nombre: 'Con ella basta para A' },
 ] as const;
 
-/** Lo que ha salido de una prueba, con los estados que lo demuestran. */
+/** Lo que ha salido de cada prueba y los estados que enseña la última que se ha hecho. */
 function pruebasDe({ probados, ...estado }: Props['estado']) {
   const examen = probados === 0 ? null : examenDe({ probados, ...estado });
   if (examen === null) return { pasa: [], casos: [] };
   const { contraejemplo, juntaAA } = examen;
   const pasa = [examen.valeAlEmpezar, contraejemplo === null, examen.basta].slice(0, probados);
-  const alConservar =
+  if (probados === PASOS_DE_LA_PRUEBA && juntaAA !== null)
+    return { pasa, casos: [{ rotulo: 'la cumple, y A no está sola', caja: juntaAA }] };
+  const casos =
     probados < 2 || contraejemplo === null
       ? []
       : [
           { rotulo: 'cumple la frase', caja: contraejemplo.antes },
           { rotulo: 'un paso después ya no', caja: contraejemplo.despues },
         ];
-  const alBastar =
-    probados < PASOS_DE_LA_PRUEBA || juntaAA === null
-      ? []
-      : [{ rotulo: 'la cumple, y A no está sola', caja: juntaAA }];
-  return { pasa, casos: [...alConservar, ...alBastar] };
+  return { pasa, casos };
 }
 
-function Frase({ estado, pieza, actuar, medio }: Props) {
-  const { conjetura, probados } = estado;
+function Frase({
+  estado,
+  conjetura,
+  pieza,
+}: Pick<Props, 'estado' | 'pieza'> & { readonly conjetura: IdConjetura }) {
   const { pasa, casos } = pruebasDe(estado);
   return (
     <>
-      <div className="caja-papel__frases" {...pieza('frase')}>
-        {IDS_DE_CONJETURA.map((id) =>
-          medio === 'papel' ? (
-            <p key={id} className="casilla" data-marcada={id === conjetura ? '' : undefined}>
-              <Aspa />
-              <span>{CONJETURAS[id].texto}</span>
-            </p>
-          ) : (
-            <Casilla
-              key={id}
-              marcada={id === conjetura}
-              fija={actuar === null}
-              alMarcar={() => {
-                actuar?.({ tipo: 'proponer', conjetura: id });
-              }}
-            >
-              {CONJETURAS[id].texto}
-            </Casilla>
-          ),
-        )}
-      </div>
+      <p className="caja-papel__frase" {...pieza('frase')}>
+        «{CONJETURAS[conjetura].texto}»
+      </p>
       <ol className="caja-papel__pruebas">
         {PRUEBAS.map(({ id, nombre }, lugar) => {
           const suya = pasa[lugar];
@@ -488,25 +452,14 @@ function Frase({ estado, pieza, actuar, medio }: Props) {
                 <span>{nombre}</span>
                 <b data-pasa={suya}>{suya === undefined ? '' : suya ? 'sí' : 'no'}</b>
               </div>
-              {actuar !== null && lugar === probados && (
-                <button
-                  type="button"
-                  className="toque"
-                  onClick={() => {
-                    actuar({ tipo: 'probar' });
-                  }}
-                >
-                  compruébalo
-                </button>
-              )}
             </li>
           );
         })}
       </ol>
-      <div className="caja-papel__hoja" data-casos="">
+      <div className="caja-papel__casos">
         {casos.map(({ rotulo, caja }) => (
-          <div key={rotulo} className="caja-papel__fila">
-            <Letras caja={caja} margen={0} conNombres />
+          <div key={rotulo} className="caja-papel__caso">
+            <Letras caja={caja} conNombres />
             <span className="caja-papel__rotulo">{rotulo}</span>
           </div>
         ))}
@@ -518,34 +471,33 @@ function Frase({ estado, pieza, actuar, medio }: Props) {
 function Vista(props: Props) {
   const { estado, pieza, escena } = props;
   const { rebote, conjetura, probados, ahora } = estado;
-  /** Las siete frases no caben con sus pruebas. Al probar una, lo que se ve es la prueba. */
-  const lamina = useAsomar<HTMLDivElement>('[data-casos]', probados === 0 ? null : probados);
-  const margen = escena === 'sin-rebote' ? 1 : 0;
-  const medidas: Medidas<'--columnas' | '--margen'> = {
-    '--columnas': ahora.ancho + 2 * margen,
-    '--margen': margen,
-  };
+  /** Si no cabe todo, al hacer una prueba se ve lo que ha salido. */
+  const lamina = useAsomar<HTMLDivElement>('.caja-papel__casos', probados === 0 ? null : probados);
+  const medidas: Medidas<'--columnas'> = { '--columnas': ahora.ancho };
+  // En las dos historias, aunque con rebote no se salga ninguna: si no, no se pueden mirar a la par.
+  const conRepisa = escena === 'sin-rebote';
   return (
     <div
       ref={lamina}
       className="caja-papel banco__desliza"
       data-con={conjetura === null ? 'hoja' : 'frase'}
+      data-con-repisa={conRepisa ? '' : undefined}
       style={medidas}
     >
       <p className="caja-papel__regla" {...pieza('regla')}>
         De <i>x</i> pasa a <i>x</i> + <i>v</i>
         {rebote ? '. Si cae fuera, da la vuelta.' : ', haya casilla o no.'}
       </p>
-      <CajaDibujada {...props} margen={margen} />
+      <CajaDibujada {...props} conRepisa={conRepisa} />
       {conjetura === null ? (
         <>
-          <Nota {...props} />
-          <Hoja {...props} margen={margen} />
+          <Nota estado={estado} pieza={pieza} />
+          <Hoja {...props} />
         </>
       ) : (
         <>
           <Numeros estado={estado} pieza={pieza} />
-          <Frase {...props} />
+          <Frase estado={estado} conjetura={conjetura} pieza={pieza} />
         </>
       )}
     </div>
@@ -564,4 +516,21 @@ export default registrarVista(mesaDeLaCaja, {
           tramo: [0.45, 0.9],
         }))
       : [],
+  // Mover una se hace con la mano. Para darle la vuelta no hay un gesto que se adivine.
+  acciones: ({ conjetura, inicial }) =>
+    conjetura === null ? inicial.particulas.map(({ nombre }) => ({ tipo: 'girar', nombre })) : [],
+  ajustes: [
+    {
+      clase: 'elegir',
+      id: 'frase',
+      rotulo: 'La frase que se pone a prueba',
+      opciones: IDS_DE_CONJETURA.map((id) => ({ valor: id, rotulo: CONJETURAS[id].texto })),
+      leer: ({ conjetura }) => conjetura ?? '',
+      poner: (configuracion, valor) => ({
+        ...configuracion,
+        conjetura: IDS_DE_CONJETURA.find((id) => id === valor) ?? configuracion.conjetura,
+      }),
+    },
+  ],
+  ajustables: ['tu-invariante'],
 });

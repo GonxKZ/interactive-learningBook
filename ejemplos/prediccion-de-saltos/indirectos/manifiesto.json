@@ -4,7 +4,8 @@
   "archivos": [
     "ordenes.c",
     "medir.c",
-    "ciclos.h"
+    "ciclos.h",
+    "a-mano.s"
   ],
   "pasos": [
     {
@@ -26,6 +27,17 @@
         "clase": "exito",
         "salida": {
           "patron": "turnos +[23]\\d\\.\\d ciclos(.|\\n)*turnos +[4-9]\\.\\d ciclos"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Las cuatro funciones, colocadas a mano",
+      "orden": "gcc -std=c23 -O2 -c ordenes.c && objcopy --weaken ordenes.o && for d in '18 34 48' '24 40 48' '16 32 48' '32 64 96'; do set -- $d; gcc -std=c23 -O2 -Wa,--defsym,B=$1,--defsym,C=$2,--defsym,D=$3 ordenes.o a-mano.s medir.c -o a-mano && echo \"acaban en $(nm a-mano | grep -E ' (suma|mezcla|triplica|voltea)$' | cut -c15-16 | sort | tr '\\n' ' ') $(./a-mano | grep turnos)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^acaban en 00 12 22 30 +cuatro, por turnos +[4-9]\\.\\d ciclos por llamada\\nacaban en 00 18 28 30 +cuatro, por turnos +[4-9]\\.\\d ciclos por llamada\\nacaban en 00 10 20 30 +cuatro, por turnos +[23]\\d\\.\\d ciclos por llamada\\nacaban en 00 20 40 60 +cuatro, por turnos +[23]\\d\\.\\d"
         }
       }
     },

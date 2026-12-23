@@ -310,7 +310,7 @@ Para el búfer de reordenación, un salto mal predicho se parece mucho a una ins
 
 Las instrucciones descartadas no se retiran, así que ningún registro cambia y ninguna de sus escrituras sale hacia la caché. El programa no puede saber que existieron. Pero han leído memoria, y lo que leyeron se ha traído a la caché. De esa huella trata <C id="especulacion-y-spectre">el capítulo siguiente</C>.
 
-Lo que cuesta un salto fallado también se entiende mejor ahora. En <C id="prediccion-de-saltos">Adivinar el camino</C> medimos entre 17 y 21 ciclos. Una parte se va en volver a llenar el principio de la cadena, y mientras tanto el núcleo vive de lo que le quedara en la ventana. El resto es espera. Hasta que no llega el dato del que depende el salto, nadie sabe que la apuesta era mala, y cuanto más tarde, más trabajo hay que tirar.
+Lo que cuesta un salto fallado también se entiende mejor ahora. En <C id="prediccion-de-saltos">Adivinar el camino</C> medimos alrededor de veinte ciclos. Una parte se va en volver a llenar el principio de la cadena, y mientras tanto el núcleo vive de lo que le quedara en la ventana. El resto es espera. Hasta que no llega el dato del que depende el salto, nadie sabe que la apuesta era mala, y cuanto más tarde, más trabajo hay que tirar.
 
 ## Un fallo largo en medio
 
@@ -356,7 +356,7 @@ Travis Downs reunió en 2019 una lista de los límites que ponen los núcleos de
 | El despacho | 6 macro ops por ciclo | Solo mejora si se quitan instrucciones |
 | Un puerto | 1 multiplicación, 4 sumas, 3 lecturas o 2 escrituras por ciclo (con `double`, 2 y 1) | Cambiar unas instrucciones por otras lo mejora |
 | La ventana | 320 entradas, unos 186 registros enteros, unas 96 operaciones en espera o 64 escrituras, lo que antes se acabe | Aparece solo cuando algo tarda mucho |
-| Un salto que no se deja predecir | Entre 17 y 21 ciclos cada fallo, y más si el dato tarda en llegar | El tiempo cambia si cambian los datos, aunque haya los mismos |
+| Un salto que no se deja predecir | Unos veinte ciclos cada fallo, y más si el dato tarda en llegar | El tiempo cambia si cambian los datos, aunque haya los mismos |
 | Una lectura lenta | Hasta cientos de ciclos | El tiempo depende de cuánta memoria se toca |
 
 </Comparativa>

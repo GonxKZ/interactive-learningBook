@@ -1,6 +1,6 @@
 {
   "id": "prediccion-de-saltos/pila-de-vueltas",
-  "huella": "e2ef139fcfde0987aa8f0eb121cab0093195d926c529999fd09fee2375185583",
+  "huella": "b9df9c9b1131b4dd5965a7cad6b665199499bd8ba7ab6739e45456a0e38e53bb",
   "huellas": {
     "manifiesto": "e7271bcdeb5599a9369403ac840d31c97b7345ca46d27131c06379cd8bbbd2c9",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "medir.c",
-        "huella": "d97b81f16fa05e1d7a2c4efe9cf4032cf30d93b0658916132cccf7926edece36"
+        "huella": "4798e1b2a5886bf58b9ba599322f62cbb7aa15c86dd36056f86bb608e10f04d9"
       },
       {
         "nombre": "ciclos.h",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:47:27.274Z",
+  "ejecutado": "2026-12-23T14:34:06.586Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -29,7 +29,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 52.72
+    "carga": 56.9
   },
   "pasos": [
     {
@@ -37,7 +37,7 @@
       "orden": "gcc -std=c23 -Wall -O1 baja.c medir.c -o baja && ./baja",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": " 8 llamadas de fondo:  6.9 ciclos cada una\n16 llamadas de fondo:  6.6 ciclos cada una\n24 llamadas de fondo:  6.2 ciclos cada una\n32 llamadas de fondo:  7.1 ciclos cada una\n40 llamadas de fondo:  9.0 ciclos cada una\n48 llamadas de fondo:  9.3 ciclos cada una\n56 llamadas de fondo: 11.2 ciclos cada una\n64 llamadas de fondo: 11.3 ciclos cada una\n",
+      "salida": "ciclos por llamada     revuelto  por turnos  siempre el mismo\n 8 llamadas de fondo        6.9        7.0        5.1\n16 llamadas de fondo        6.6        6.6        4.5\n24 llamadas de fondo        6.3        6.4        4.3\n32 llamadas de fondo        7.1        6.4        5.0\n40 llamadas de fondo        8.3        6.7        4.8\n48 llamadas de fondo        8.6        6.4        5.8\n56 llamadas de fondo       10.9        6.7        4.7\n64 llamadas de fondo       11.5        6.7        4.7\n",
       "errores": ""
     }
   ]

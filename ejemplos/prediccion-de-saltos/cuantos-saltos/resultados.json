@@ -1,8 +1,8 @@
 {
   "id": "prediccion-de-saltos/cuantos-saltos",
-  "huella": "d95f0a0ca9446dce55af48afb6683bd0fa51339650861e804897fe45f108a4a8",
+  "huella": "445291a3cbd66156621dd497559a74516e3fa07ca93f673b1ac8a231ea41fc19",
   "huellas": {
-    "manifiesto": "963a715e21fe1ef48bd6fab2ef3e7fef2583aaa9c6e2af0a42e0f0ea587dcfde",
+    "manifiesto": "034cc4284f673078d6a5ad8a03ee872e08ef0e0154a8c7bdc0e74ae9fba0744b",
     "archivos": [
       {
         "nombre": "cadena.s",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:47:01.730Z",
+  "ejecutado": "2026-12-23T14:36:07.294Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -28,15 +28,15 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 54.35
+    "carga": 55.02
   },
   "pasos": [
     {
       "id": "medir",
-      "orden": "for n in 512 1024 1536 2048 4096 6144 7168 8192 9216 10240 12288; do gcc -std=c23 -Wall -O1 -DSALTOS=$n -Wa,--defsym,SALTOS=$n medir.c cadena.s -o saltos && ./saltos; done",
+      "orden": "for n in 512 1024 1536 1792 2048 2560 3072 4096 7680 9216 10240 12288; do gcc -std=c23 -Wall -O1 -DSALTOS=$n -Wa,--defsym,SALTOS=$n medir.c cadena.s -o saltos && ./saltos; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "   512 saltos:  1.7 ciclos cada uno\n  1024 saltos:  1.8 ciclos cada uno\n  1536 saltos:  1.5 ciclos cada uno\n  2048 saltos:  1.8 ciclos cada uno\n  4096 saltos:  2.8 ciclos cada uno\n  6144 saltos:  2.8 ciclos cada uno\n  7168 saltos:  2.8 ciclos cada uno\n  8192 saltos:  2.7 ciclos cada uno\n  9216 saltos:  2.6 ciclos cada uno\n 10240 saltos:  2.7 ciclos cada uno\n 12288 saltos:  9.7 ciclos cada uno\n",
+      "salida": "   512 saltos:  1.7 ciclos cada uno\n  1024 saltos:  1.6 ciclos cada uno\n  1536 saltos:  1.5 ciclos cada uno\n  1792 saltos:  1.6 ciclos cada uno\n  2048 saltos:  1.7 ciclos cada uno\n  2560 saltos:  2.5 ciclos cada uno\n  3072 saltos:  2.8 ciclos cada uno\n  4096 saltos:  2.7 ciclos cada uno\n  7680 saltos:  2.9 ciclos cada uno\n  9216 saltos:  2.8 ciclos cada uno\n 10240 saltos:  3.2 ciclos cada uno\n 12288 saltos:  8.8 ciclos cada uno\n",
       "errores": ""
     }
   ]

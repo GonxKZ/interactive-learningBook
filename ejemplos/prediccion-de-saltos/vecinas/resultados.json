@@ -1,8 +1,8 @@
 {
   "id": "prediccion-de-saltos/vecinas",
-  "huella": "b24a2e26f48a71436d073f5c681d02cb16c9441b4f1aad37f393507691a55335",
+  "huella": "a670b364e97192bb15ebf4ab0e70c452fbfd8d46702b5884ccfcf41640d97a6b",
   "huellas": {
-    "manifiesto": "7bd3ce264426936e16267c867b6c844d3e9e45caed98585dc57fbcd0e2bdba86",
+    "manifiesto": "02d497cdf2cf36f93010b60a53a15fdd1d8744ee066942cc2b9b4581636504bc",
     "archivos": [
       {
         "nombre": "fuerzas.c",
@@ -15,10 +15,14 @@
       {
         "nombre": "ciclos.h",
         "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      },
+      {
+        "nombre": "esperar.c",
+        "huella": "03b37d924e6c1b64145500d6555e4088fae0800a24ce2e0bdca243b1803b1378"
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:47:39.282Z",
+  "ejecutado": "2026-12-23T14:33:10.329Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -30,7 +34,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 55.56
+    "carga": 46.66
   },
   "pasos": [
     {
@@ -38,15 +42,23 @@
       "orden": "for c in gcc clang; do echo $c; $c -std=c23 -O2 -ffp-contract=off fuerzas.c medir.c -o fuerzas && ./fuerzas; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "gcc\ncerca: 35.0 % de las parejas\ncon salto: 23.4 ciclos por pareja, mismos bits\nsin salto: 24.3 ciclos por pareja, mismos bits\ncon máximo: 4.9 ciclos por pareja, mismos bits\nclang\ncerca: 35.0 % de las parejas\ncon salto: 22.8 ciclos por pareja, mismos bits\nsin salto: 6.3 ciclos por pareja, mismos bits\ncon máximo: 5.9 ciclos por pareja, mismos bits\n",
+      "salida": "gcc\ncerca: 35.0 % de las parejas\ncon salto: 23.3 ciclos por pareja, mismos bits\nsin salto: 24.5 ciclos por pareja, mismos bits\ncon máximo: 4.9 ciclos por pareja, mismos bits\nclang\ncerca: 35.0 % de las parejas\ncon salto: 22.3 ciclos por pareja, mismos bits\nsin salto: 6.2 ciclos por pareja, mismos bits\ncon máximo: 6.2 ciclos por pareja, mismos bits\n",
       "errores": ""
     },
     {
       "id": "preguntas",
-      "orden": "gcc -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o gcc.o; clang -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o clang.o; for o in gcc.o clang.o; do for f in con_salto sin_salto con_maximo; do echo \"$o $f: $(objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f $o | grep -Eo '\\b(comiss|cmpltp?ss?|cmpltps|maxss)\\b' | sort -u | tr '\\n' ' ')\"; done; done",
+      "orden": "gcc -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o gcc.o; clang -std=c23 -O2 -ffp-contract=off -c fuerzas.c -o clang.o; for o in gcc.o clang.o; do for f in con_salto sin_salto con_maximo; do echo \"$o $f: $(objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=$f $o | grep -Eo '\\b(u?comiss|cmpltss|maxss)\\b' | sort -u | tr '\\n' ' ')\"; done; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "gcc.o con_salto: comiss \ngcc.o sin_salto: comiss \ngcc.o con_maximo: cmpltps cmpltss \nclang.o con_salto: \nclang.o sin_salto: cmpltss \nclang.o con_maximo: maxss \n",
+      "salida": "gcc.o con_salto: comiss \ngcc.o sin_salto: comiss \ngcc.o con_maximo: cmpltss \nclang.o con_salto: ucomiss \nclang.o sin_salto: cmpltss \nclang.o con_maximo: maxss \n",
+      "errores": ""
+    },
+    {
+      "id": "esperar",
+      "orden": "gcc -std=c23 -O2 -ffp-contract=off fuerzas.c esperar.c -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por pareja   mezcladas   las de cerca delante\nr2 en el bucle           23.0                    6.8\nr2 ya calculada          16.3                    5.9\n",
       "errores": ""
     }
   ]

@@ -1,0 +1,32 @@
+{
+  "id": "funciones/expandir",
+  "titulo": "Quién decide si se expande la llamada",
+  "archivos": [
+    "llamar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "o2",
+      "titulo": "Con -O2, sin la palabra",
+      "orden": "g++ -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S llamar.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^sin_la/,/ret/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tlea\teax, 1[rdi+rdi]"
+        }
+      }
+    },
+    {
+      "id": "o0",
+      "titulo": "Con -O0, con la palabra",
+      "orden": "g++ -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S llamar.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^con_la/,/ret/p\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\tcall\ttriple(int)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

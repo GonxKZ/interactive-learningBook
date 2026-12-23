@@ -1,0 +1,15 @@
+
+auto x = ;
+
+linea · La línea = 0 de 1 pasos
+  Aquí va un valor, y `;` no puede empezar uno.
+
+──
+
+linea · La línea = 0 de 1 pasos
+  Aquí va un valor, y `;` no puede empezar uno.
+
+──
+
+linea · La línea = No compila
+  Aquí va un valor, y `;` no puede empezar uno.

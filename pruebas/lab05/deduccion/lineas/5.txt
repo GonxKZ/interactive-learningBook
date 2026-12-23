@@ -1,0 +1,597 @@
+extern int *p;
+template <class T> void f(T *x); template <class T> void f(T x);
+f(p);
+  => sale: void
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int i;
+template <class T> void f(T *x); template <class T> void f(T x);
+f(i);
+  => sale: void
+  [Apoyar `*` sobre `int`] `*` sobre `int`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(T *x)`] `template <class T> void f(T *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int a[3];
+template <class T> void f(T *x); template <class T> void f(T x);
+f(a);
+  => sale: void
+  [Preparar la pareja `T *x` sobre `a`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
+  [Pasar `a`] De `a` llega un puntero a su primer elemento: `int *`.
+  [Preparar la pareja `T x` sobre `a`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `a`] De `a` llega un puntero a su primer elemento: `int *`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int *p;
+template <class T> void f(T *x); template <class T> void f(const T *x);
+f(p);
+  => sale: void
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *)`.
+  [Pasar `p`] `p` llega a `const int *`, que además promete no cambiar lo que hay detrás.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *x)`. Recibe mejor `p`: la otra le añade un `const` por dentro. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern const int *pc;
+template <class T> void f(T *x); template <class T> void f(const T *x);
+f(pc);
+  => sale: void
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `const int`] `T` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int`.
+  [Escribir la función que sale] Con `T = const int`, los parámetros quedan así: `f(const int *)`.
+  [Pasar `pc`] `pc` llega a `const int *` tal como es.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *)`.
+  [Pasar `pc`] `pc` llega a `const int *` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(const T *x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int i;
+template <class T> void f(T &x); template <class T> void f(T &&x);
+f(i);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `i`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &)`.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+  [Preparar la pareja `T &&x` sobre `i`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `int &` en lugar de con `int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int &`] `T` sobre `int &`. El hueco se queda con lo que hay debajo: `int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int &`.
+  [Escribir la función que sale] Con `T = int &`, los parámetros quedan así: `f(int &)`.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T &x)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+
+template <class T> void f(T &x); template <class T> void f(T &&x);
+f(3);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `3`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &)`.
+  [Pasar `3`] El parámetro queda en `int &`, y `3` es un prvalue de tipo `int`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
+  [Preparar la pareja `T &&x` sobre `3`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &&)`.
+  [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T &&x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern const int ci;
+template <class T> void f(T &x); template <class T> void f(T &&x);
+f(ci);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `ci`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `const int`] `T` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int`.
+  [Escribir la función que sale] Con `T = const int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
+  [Preparar la pareja `T &&x` sobre `ci`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Ese `&&` está pegado a un hueco, y el argumento es un lvalue. En ese caso se compara con `const int &` en lugar de con `const int`. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `const int &`] `T` sobre `const int &`. El hueco se queda con lo que hay debajo: `const int &`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int &`.
+  [Escribir la función que sale] Con `T = const int &`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T &x)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+
+extern int i;
+template <class T> void f(T &x); template <class T> void f(const T &x);
+f(i);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `i`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &)`.
+  [Pasar `i`] `int &` se liga a `i`, sin copiar nada.
+  [Preparar la pareja `const T &x` sobre `i`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `i`] `const int &` se liga a `i`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T &x)`. Recibe mejor `i`: la otra promete no cambiarlo, con un `const` que aquí no hace falta. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern const int ci;
+template <class T> void f(T &x); template <class T> void f(const T &x);
+f(ci);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `ci`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `const int`] `T` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int`.
+  [Escribir la función que sale] Con `T = const int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
+  [Preparar la pareja `const T &x` sobre `ci`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(const T &x)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+
+template <class T> void f(T &x); template <class T> void f(const T &x);
+f(3);
+  => sale: void
+  [Preparar la pareja `T &x` sobre `3`] Se pide una referencia. Se compara `T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &)`.
+  [Pasar `3`] El parámetro queda en `int &`, y `3` es un prvalue de tipo `int`. Un `&` sin `const` pide un lvalue de su mismo tipo. Lo dice `[dcl.init.ref]` ¶5.
+  [Preparar la pareja `const T &x` sobre `3`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `3`] `const int &` se liga a un temporal en el que se guarda `3`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(const T &x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int i;
+template <class T> void f(T x); template <class T> void f(const T &x);
+f(i);
+  => error: Empatan.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Preparar la pareja `const T &x` sobre `i`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int &)`.
+  [Pasar `i`] `const int &` se liga a `i`, sin copiar nada.
+  [Elegir entre las que valen] `template <class T> void f(T x)` y `template <class T> void f(const T &x)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern const int ca[2];
+template <class T> void f(const T &x); template <class T, int N> void f(T (&x)[N]);
+f(ca);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `ca`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `const int[2]`] `const T` sobre `const int[2]`. El hueco se queda con lo que hay debajo: `int[2]`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int[2]`.
+  [Escribir la función que sale] Con `T = int[2]`, los parámetros quedan así: `f(const int (&)[2])`.
+  [Pasar `ca`] `const int (&)[2]` se liga a `ca`, sin copiar nada.
+  [Preparar la pareja `T (&x)[N]` sobre `ca`] Se pide una referencia. Se compara `T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `[N]` sobre `[2]`] `[N]` sobre `[2]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+  [Apoyar `N` sobre `2`] `N` sobre `2`. El número de elementos es parte del tipo del array, así que también se deduce: 2. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `const int`] `T` sobre `const int`. El hueco se queda con lo que hay debajo: `const int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int`.
+  [Decidir `N`] De `N` solo habla una pareja, y dice `2`.
+  [Escribir la función que sale] Con `T = const int` y `N = 2`, los parámetros quedan así: `f(const int (&)[2])`.
+  [Pasar `ca`] `const int (&)[2]` se liga a `ca`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, int N> void f(T (&x)[N])`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int a[3];
+template <class T> void f(const T &x); template <class T, int N> void f(T (&x)[N]);
+f(a);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `a`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `int[3]`] `const T` sobre `int[3]`. El hueco se queda con lo que hay debajo: `int[3]`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int[3]`.
+  [Escribir la función que sale] Con `T = int[3]`, los parámetros quedan así: `f(const int (&)[3])`.
+  [Pasar `a`] `const int (&)[3]` se liga a `a`, sin copiar nada.
+  [Preparar la pareja `T (&x)[N]` sobre `a`] Se pide una referencia. Se compara `T[N]`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `[N]` sobre `[3]`] `[N]` sobre `[3]`. Los dos son arrays. Se compara cuántos elementos tienen y de qué son.
+  [Apoyar `N` sobre `3`] `N` sobre `3`. El número de elementos es parte del tipo del array, así que también se deduce: 3. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `N`] De `N` solo habla una pareja, y dice `3`.
+  [Escribir la función que sale] Con `T = int` y `N = 3`, los parámetros quedan así: `f(int (&)[3])`.
+  [Pasar `a`] `int (&)[3]` se liga a `a`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, int N> void f(T (&x)[N])`. Recibe mejor `a`: la otra promete no cambiarlo, con un `const` que aquí no hace falta. Lo dice `[over.match.best.general]` ¶2.1.
+
+int g(double);
+template <class T> void f(const T &x); template <class T> void f(T (&x)(double));
+f(g);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `g`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3. Debajo hay una función, y a una función un `const` no le hace nada. Se compara con `T` a secas. Lo dice `[dcl.fct]` ¶11.
+  [Apoyar `T` sobre `int (double)`] `T` sobre `int (double)`. El hueco se queda con lo que hay debajo: `int (double)`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int (double)`.
+  [Escribir la función que sale] Con `T = int (double)`, los parámetros quedan así: `f(int (&)(double))`.
+  [Pasar `g`] `int (&)(double)` se liga a `g`, sin copiar nada.
+  [Preparar la pareja `T (&x)(double)` sobre `g`] Se pide una referencia. Se compara `T (double)`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `(double)` sobre `(double)`] `(double)` sobre `(double)`. Las dos son funciones. Se compara lo que devuelve y lo que recibe cada una.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `double` sobre `double`] `double` sobre `double`. Aquí no hay ningún hueco, y los dos dicen lo mismo.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int (&)(double))`.
+  [Pasar `g`] `int (&)(double)` se liga a `g`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T (&x)(double))`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int *p;
+template <class T> void f(const T &x); template <class T> void f(T *const &x);
+f(p);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `p`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `int *`] `const T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *const &)`.
+  [Pasar `p`] `int *const &` se liga a `p`, sin copiar nada.
+  [Preparar la pareja `T *const &x` sobre `p`] Se pide una referencia. Se compara `T *const`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `* const` sobre `*`] `* const` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *const &)`.
+  [Pasar `p`] `int *const &` se liga a `p`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *const &x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int *const cp;
+template <class T> void f(const T &x); template <class T> void f(T *const &x);
+f(cp);
+  => sale: void
+  [Preparar la pareja `const T &x` sobre `cp`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const T` sobre `int *const`] `const T` sobre `int *const`. El hueco se queda con lo que hay debajo: `int *`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *const &)`.
+  [Pasar `cp`] `int *const &` se liga a `cp`, sin copiar nada.
+  [Preparar la pareja `T *const &x` sobre `cp`] Se pide una referencia. Se compara `T *const`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `* const` sobre `* const`] `* const` sobre `* const`. Los dos llevan `* const` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int *const &)`.
+  [Pasar `cp`] `int *const &` se liga a `cp`, sin copiar nada.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T *const &x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int *p;
+template <class T> void f(const T *const &x); template <class T> void f(T x);
+f(p);
+  => sale: void
+  [Preparar la pareja `const T *const &x` sobre `p`] Se pide una referencia. Se compara `const T *const`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `* const` sobre `*`] `* const` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *const &)`.
+  [Pasar `p`] `const int *const &` se liga a `p`, sin copiar nada.
+  [Apoyar `T` sobre `int *`] `T` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `T = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `p`] `p` llega a `int *` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `p`: la otra le añade un `const` por dentro. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern const int *pc;
+template <class T> void f(const T *const &x); template <class T> void f(T x);
+f(pc);
+  => sale: void
+  [Preparar la pareja `const T *const &x` sobre `pc`] Se pide una referencia. Se compara `const T *const`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `* const` sobre `*`] `* const` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *const &)`.
+  [Pasar `pc`] `const int *const &` se liga a `pc`, sin copiar nada.
+  [Apoyar `T` sobre `const int *`] `T` sobre `const int *`. El hueco se queda con lo que hay debajo: `const int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `const int *`.
+  [Escribir la función que sale] Con `T = const int *`, los parámetros quedan así: `f(const int *)`.
+  [Pasar `pc`] `pc` llega a `const int *` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(const T *const &x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int i;
+template <class T> void f(T x); void f(int);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Mirar la pareja `int` sobre `i`] En `int` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `void f(int)`. Reciben los argumentos igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+
+extern double d;
+template <class T> void f(T x); void f(int);
+f(d);
+  => sale: void
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double)`.
+  [Pasar `d`] `d` llega a `double` tal como es.
+  [Mirar la pareja `int` sobre `d`] En `int` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(int)`.
+  [Pasar `d`] `d` se convierte en `int`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `d`: aquí llega sin cambiar de tipo, y en la otra se convierte en `int`. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern int i;
+template <class T> void f(T x); void f(int);
+f<int>(i);
+  => sale: void
+  [Mirar la pareja `int x` sobre `i`] En `int x` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] `T` es `int` porque lo pone entre `<` y `>`. Lo escrito no se deduce.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+
+extern int i;
+template <class T> void f(T x); void f(long);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Mirar la pareja `long` sobre `i`] En `long` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(long)`.
+  [Pasar `i`] `i` se convierte en `long`.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Recibe mejor `i`: aquí llega sin cambiar de tipo, y en la otra se convierte en `long`. Lo dice `[over.match.best.general]` ¶2.1.
+
+template <class T> void f(T x); void f(long);
+f(3L);
+  => sale: void
+  [Apoyar `T` sobre `long`] `T` sobre `long`. El hueco se queda con lo que hay debajo: `long`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `long`.
+  [Escribir la función que sale] Con `T = long`, los parámetros quedan así: `f(long)`.
+  [Pasar `3L`] `3L` llega a `long` tal como es.
+  [Mirar la pareja `long` sobre `3L`] En `long` no queda ningún hueco, así que de `3L` no se deduce nada. Ya se verá si llega.
+  [Escribir la función que sale] Los parámetros quedan así: `f(long)`.
+  [Pasar `3L`] `3L` llega a `long` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `void f(long)`. Reciben los argumentos igual de bien, y esta no es una plantilla. Lo dice `[over.match.best.general]` ¶2.4.
+
+extern std::vector<int> v;
+template <class T> void f(T x); template <class T> void f(std::vector<T> x);
+f(v);
+  => sale: void
+  [Apoyar `T` sobre `std::vector<int>`] `T` sobre `std::vector<int>`. El hueco se queda con lo que hay debajo: `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
+  [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>)`.
+  [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
+  [Apoyar `std::vector<…>` sobre `std::vector<…>`] `std::vector<…>` sobre `std::vector<…>`. Las dos clases salen de `std::vector`. Se comparan sus argumentos.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(std::vector<int>)`.
+  [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(std::vector<T> x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+extern int i;
+template <class T> void f(T x); template <class T> void f(std::vector<T> x);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Apoyar `std::vector<T>` sobre `int`] `std::vector<T>` sobre `int`. El molde pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Descartar `template <class T> void f(std::vector<T> x)`] `template <class T> void f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int i;
+template <class T> void f(T x); template <class T, class... Ts> void f(T x, Ts... xs);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `Ts`] Para el paquete `Ts` no ha llegado ningún argumento, y se queda vacío.
+  [Escribir la función que sale] Con `T = int` y `Ts = <>`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Reciben los argumentos igual de bien, y a la otra le sobra un paquete que se queda vacío. Lo dice `[temp.deduct.partial]` ¶11.
+
+extern int i;
+template <class T> void f(T x); template <class T, class... Ts> void f(T x, Ts... xs);
+f(i, i);
+  => sale: void
+  [Mirar `template <class T> void f(T x)`] Pide 1 argumento, y se le dan 2. Lo dice `[over.match.viable]` ¶2.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int>`.
+  [Escribir la función que sale] Con `T = int` y `Ts = <int>`, los parámetros quedan así: `f(int, int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, class... Ts> void f(T x, Ts... xs)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int i;
+template <class... Ts> void f(Ts... xs); template <class T> void f(T x);
+f(i);
+  => sale: void
+  [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int>`.
+  [Escribir la función que sale] Con `Ts = <int>`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+
+template <class... Ts> void f(Ts... xs); template <class T> void f(T x);
+f();
+  => sale: void
+  [Decidir `Ts`] Para el paquete `Ts` no ha llegado ningún argumento, y se queda vacío.
+  [Escribir la función que sale] Con `Ts = <>`, los parámetros quedan así: `f()`.
+  [Mirar `template <class T> void f(T x)`] Pide 1 argumento, y se le dan 0. Lo dice `[over.match.viable]` ¶2.
+  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> void f(Ts... xs)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+extern int i;
+template <class T> void f(T a, int b); template <class T> void f(int a, T b);
+f(i, i);
+  => error: Empatan.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `int b` sobre `i`] En `int b` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Mirar la pareja `int a` sobre `i`] En `int a` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] `template <class T> void f(T a, int b)` y `template <class T> void f(int a, T b)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern int i;
+extern double d;
+template <class T> void f(T a, int b); template <class T> void f(int a, T b);
+f(d, i);
+  => sale: void
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `int b` sobre `i`] En `int b` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double, int)`.
+  [Pasar `d`] `d` llega a `double` tal como es.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Mirar la pareja `int a` sobre `d`] En `int a` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int)`.
+  [Pasar `d`] `d` se convierte en `int`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T a, int b)`. Recibe mejor `d`: aquí llega sin cambiar de tipo, y en la otra se convierte en `int`. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern int i;
+extern double d;
+template <class T> void f(T a, int b); template <class T> void f(int a, T b);
+f(i, d);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `int b` sobre `d`] En `int b` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `d`] `d` se convierte en `int`.
+  [Mirar la pareja `int a` sobre `i`] En `int a` no queda ningún hueco, así que de `i` no se deduce nada. Ya se verá si llega.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(int, double)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Pasar `d`] `d` llega a `double` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(int a, T b)`. Recibe mejor `d`: aquí llega sin cambiar de tipo, y en la otra se convierte en `int`. Lo dice `[over.match.best.general]` ¶2.1.
+
+extern double d;
+template <class T> void f(T a, int b); template <class T> void f(int a, T b);
+f(d, d);
+  => error: Empatan.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Mirar la pareja `int b` sobre `d`] En `int b` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double, int)`.
+  [Pasar `d`] `d` llega a `double` tal como es.
+  [Pasar `d`] `d` se convierte en `int`.
+  [Mirar la pareja `int a` sobre `d`] En `int a` no queda ningún hueco, así que de `d` no se deduce nada. Ya se verá si llega.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(int, double)`.
+  [Pasar `d`] `d` se convierte en `int`.
+  [Pasar `d`] `d` llega a `double` tal como es.
+  [Elegir entre las que valen] `template <class T> void f(T a, int b)` y `template <class T> void f(int a, T b)` empatan. Una recibe mejor el argumento 1, `d`, y otra, el 2, `d`. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern int i;
+template <class T> void f(T x); template <std::integral T> void f(T x);
+f(i);
+  => sale: void
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `std::integral<T>`] `std::integral<T>`. `int` es un tipo entero. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `i`] `i` llega a `int` tal como es.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Los dos moldes son iguales, y este además exige algo. Lo dice `[temp.func.order]` ¶6.
+
+extern double d;
+template <class T> void f(T x); template <std::integral T> void f(T x);
+f(d);
+  => sale: void
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Escribir la función que sale] Con `T = double`, los parámetros quedan así: `f(double)`.
+  [Pasar `d`] `d` llega a `double` tal como es.
+  [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `double`.
+  [Comprobar `std::integral<T>`] `std::integral<T>`. `double` no es un tipo entero. No se cumple. Lo dice `[concepts.lang]`.
+  [Descartar `template <class T> void f(T x)`] Los tipos se deducen, y la plantilla no los admite. No se cumple `std::integral<T>`. `double` no es un tipo entero. Lo dice `[temp.deduct.general]` ¶5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> void f(T x)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
+
+template <class T> void f(T &&x); template <std::integral T> void f(T x);
+f(3);
+  => error: Empatan.
+  [Preparar la pareja `T &&x` sobre `3`] Se pide una referencia. Se compara `T`, sin el `&&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int &&)`.
+  [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
+  [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
+  [Comprobar `std::integral<T>`] `std::integral<T>`. `int` es un tipo entero. Se cumple. Lo dice `[concepts.lang]`.
+  [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `3`] `3` llega a `int` tal como es.
+  [Elegir entre las que valen] `template <class T> void f(T &&x)` y `template <class T> void f(T x)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de cada una encaja sobre el de la otra. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+
+extern const int ci;
+void f(auto x);
+f(ci);
+  => sale: void
+  [Preparar la pareja `auto x` sobre `ci`] Se hace una copia, y la copia puede cambiarse aunque el original no: el `const` de fuera se quita. Lo dice `[temp.deduct.call]` ¶2.3.
+  [Apoyar `auto` sobre `int`] `auto` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `auto = int`, los parámetros quedan así: `f(int)`.
+  [Pasar `ci`] `ci` llega a `int` tal como es.
+
+extern int a[3];
+void f(auto x);
+f(a);
+  => sale: void
+  [Preparar la pareja `auto x` sobre `a`] Se pide un valor, y un array no se copia entero: llega un puntero a su primer elemento, `int *`. Lo dice `[temp.deduct.call]` ¶2.1.
+  [Apoyar `auto` sobre `int *`] `auto` sobre `int *`. El hueco se queda con lo que hay debajo: `int *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto`] De `auto` solo habla una pareja, y dice `int *`.
+  [Escribir la función que sale] Con `auto = int *`, los parámetros quedan así: `f(int *)`.
+  [Pasar `a`] De `a` llega un puntero a su primer elemento: `int *`.
+
+extern int i;
+extern int *p;
+void f(const auto &x, auto *y);
+f(i, p);
+  => sale: void
+  [Preparar la pareja `const auto₁ &x` sobre `i`] Se pide una referencia. Se compara `const auto₁`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
+  [Apoyar `const auto₁` sobre `int`] `const auto₁` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
+  [Apoyar `auto₂` sobre `int`] `auto₂` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Decidir `auto₁`] De `auto₁` solo habla una pareja, y dice `int`.
+  [Decidir `auto₂`] De `auto₂` solo habla una pareja, y dice `int`.
+  [Escribir la función que sale] Con `auto₁ = int` y `auto₂ = int`, los parámetros quedan así: `f(const int &, int *)`.
+  [Pasar `i`] `const int &` se liga a `i`, sin copiar nada.
+  [Pasar `p`] `p` llega a `int *` tal como es.

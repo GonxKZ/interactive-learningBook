@@ -1,0 +1,54 @@
+{
+  "id": "dibujar-menos/glb",
+  "huella": "8622605f00cf790d7bf3c6fc4e1b4afa665007ee3d8063362defff52eebc4ad7",
+  "huellas": {
+    "manifiesto": "4e420f46a9f4e28ad75217d53b2167c4c4057d1c6211fe1434734da80905a9e5",
+    "archivos": [
+      {
+        "nombre": "crear.py",
+        "huella": "eae9e07efeb8b16cf9baa038815f4e4bbb814bb34e4592c2b84c812429df34d0"
+      },
+      {
+        "nombre": "leer.cpp",
+        "huella": "6e636964d99cf6e345babf4b52727408fd74d502824ed10ceb7f03b13025991e"
+      },
+      {
+        "nombre": "vertice.py",
+        "huella": "0376b774821426d59c9b49f6009b24cdc686c8fb422c7a0cc5c97d77a4aaad77"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:12:55.072Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "bytes",
+      "orden": "python3 crear.py && xxd casa.glb | sed -n '1,4p;34,99p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casa.glb, 696 bytes\n00000000: 676c 5446 0200 0000 b802 0000 2402 0000  glTF........$...\n00000010: 4a53 4f4e 7b22 6173 7365 7422 3a7b 2276  JSON{\"asset\":{\"v\n00000020: 6572 7369 6f6e 223a 2232 2e30 227d 2c22  ersion\":\"2.0\"},\"\n00000030: 6d65 7368 6573 223a 5b7b 2270 7269 6d69  meshes\":[{\"primi\n00000210: 3936 327d 5d2c 2262 7566 6665 7273 223a  962}],\"buffers\":\n00000220: 5b7b 2262 7974 654c 656e 6774 6822 3a31  [{\"byteLength\":1\n00000230: 3230 7d5d 7d20 2020 7800 0000 4249 4e00  20}]}   x...BIN.\n00000240: 0000 0100 0200 0000 0200 0400 0400 0200  ................\n00000250: 0300 0000 0000 80bf 0000 0000 0000 0000  ................\n00000260: 0000 0000 0000 803f 0000 803f 0000 0000  .......?...?....\n00000270: 0000 0000 0000 803f 0000 803f 0000 803f  .......?...?...?\n00000280: 0000 803f 0000 0000 0000 803f cdcc cc3e  ...?.......?...>\n00000290: 0000 803e 0000 e03f 0000 0000 0000 203f  ...>...?...... ?\n000002a0: 0000 0000 0000 80bf 0000 803f 0000 0000  ...........?....\n000002b0: 0000 0000 cdcc cc3e                      .......>\n",
+      "errores": ""
+    },
+    {
+      "id": "leer",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror leer.cpp -o leer && ./leer casa.glb && ./leer malo.glb",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "casa.glb: 696 bytes\n  0    cabecera, 12 bytes\n  12   trozo JSON, datos del 20 al 567\n  568  trozo BIN, datos del 576 al 695\nmalo.glb: un trozo dice que mide 4294967292\n  sumarle 8 con 32 bits da 4\n",
+      "errores": ""
+    },
+    {
+      "id": "vertice",
+      "orden": "python3 vertice.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "POSITION    0: byte  20 del binario, (-1.0, 0.0, 0.0)\nPOSITION    3: byte  80 del binario, (0.25, 1.75, 0.0)\nTEXCOORD_0  3: byte  92 del binario, (0.625, 0.0)\nla x del vértice 3 está en el byte 656 del archivo: 00 00 80 3e\n",
+      "errores": ""
+    }
+  ]
+}

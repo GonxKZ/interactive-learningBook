@@ -1,0 +1,106 @@
+{
+  "id": "type-id-y-const/dos-valores",
+  "huella": "76682897abe81db919edb96020abebc69c741548c21c183e9bf2397567711791",
+  "huellas": {
+    "manifiesto": "c80a55c1d2dfefb9f6738a2ce6619b67078f53c8593dba6e3700fbe9f82ac319",
+    "archivos": [
+      {
+        "nombre": "local.cpp",
+        "huella": "692b9a96170fa29423ea385e8b6c88029ed935940ce557beb7ae7f11436aba13"
+      },
+      {
+        "nombre": "global.cpp",
+        "huella": "09c0bb3f72ed059717485c18b541bd4fcf1f78b239d624783e64cd724d209e36"
+      },
+      {
+        "nombre": "al-compilar.cpp",
+        "huella": "f91111fb48777f687bc8b3e1642ea2929c66af85ca510cdb8cb69a94bf637c41"
+      },
+      {
+        "nombre": "permitido.cpp",
+        "huella": "c83e5e2013e2f4e5d23506c2283a7299d93dca03c5af68b23eb4a16f3b6ef9ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:30:51.735Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "local",
+      "orden": "g++ -std=c++23 -Wall -Wextra local.cpp -o local && ./local",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 99\n",
+      "errores": ""
+    },
+    {
+      "id": "local-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra local.cpp -o local && ./local",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 99\n",
+      "errores": ""
+    },
+    {
+      "id": "global",
+      "orden": "g++ -std=c++23 -Wall -Wextra global.cpp -o global && ./global",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "global-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra global.cpp -o global && ./global",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "global-optimizado",
+      "orden": "clang++ -std=c++23 -O2 -Wall -Wextra global.cpp -o global && ./global",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 10\n",
+      "errores": ""
+    },
+    {
+      "id": "al-compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c al-compilar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-compilar.cpp:8:24: error: non-constant condition for static assertion\n    8 | static_assert(probar() == 99);\n      |               ~~~~~~~~~^~~~~\nal-compilar.cpp:8:21:   in ‘constexpr’ expansion of ‘probar()’\nal-compilar.cpp:4:8: error: modifying a const object ‘* p’ is not allowed in a constant expression\n    4 |     *p = 99;\n      |     ~~~^~~~\nal-compilar.cpp:2:15: note: originally declared ‘const’ here\n    2 |     const int limite = 10;\n      |               ^~~~~~\n"
+    },
+    {
+      "id": "al-compilar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c al-compilar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "al-compilar.cpp:8:15: error: static assertion expression is not an integral constant expression\n    8 | static_assert(probar() == 99);\n      |               ^~~~~~~~~~~~~~\nal-compilar.cpp:4:8: note: modification of object of const-qualified type 'const int' is not allowed in a constant expression\n    4 |     *p = 99;\n      |        ^\nal-compilar.cpp:8:15: note: in call to 'probar()'\n    8 | static_assert(probar() == 99);\n      |               ^~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "permitido",
+      "orden": "g++ -std=c++23 -Wall -Wextra permitido.cpp -o permitido && ./permitido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "99\n",
+      "errores": ""
+    },
+    {
+      "id": "permitido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra permitido.cpp -o permitido && ./permitido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "99\n",
+      "errores": ""
+    }
+  ]
+}

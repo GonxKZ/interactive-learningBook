@@ -643,7 +643,7 @@ sentencia 119-124 309:327 «;» clase=declaracion especificadores=[]
    declarador 119-119 309:314 «T :: ~ T» forma=nombre nombre=T::~T
   definicion 123-123 317:326 «= default» forma=default
 sentencia 125-145 328:376 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 126-126 338:345 «class A» forma=tipo nombre=A concepto=null parametro=null
+ parametro-de-plantilla 126-126 338:345 «class A» forma=tipo nombre=A concepto=null parametro=null porDefecto=null
  sentencia 128-145 347:376 «;» clase=declaracion declaradores=[]
   especificador 128-143 347:375 «struct V { }» clase=nombre nombre=V clave=struct enumeradores=null
    sentencia 129-133 358:362 «;» clase=declaracion especificadores=[]
@@ -659,22 +659,22 @@ sentencia 125-145 328:376 «template < >» clase=plantilla requisito=null
     declarador-completo 140-141 371:372 «» inicializador=null requisito=null definicion=null
      declarador 140-140 371:372 «n» forma=nombre nombre=n
 sentencia 146-153 377:414 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 147-147 387:394 «class A» forma=tipo nombre=A concepto=null parametro=null
+ parametro-de-plantilla 147-147 387:394 «class A» forma=tipo nombre=A concepto=null parametro=null porDefecto=null
  sentencia 149-153 396:414 «» clase=declaracion especificadores=[]
   declarador-completo 149-153 396:414 «» inicializador=null requisito=null
    declarador 150-151 396:405 «( )» forma=funcion parametros=[] calificadores=[] referencia=null noexcept=null retornoFinal=null
     declarador 149-149 396:403 «V < A > :: V» forma=nombre nombre=V<A>::V
    definicion 153-153 406:414 «: n { } { }» forma=cuerpo
 sentencia 154-161 415:447 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 155-155 425:432 «class A» forma=tipo nombre=A concepto=null parametro=null
+ parametro-de-plantilla 155-155 425:432 «class A» forma=tipo nombre=A concepto=null parametro=null porDefecto=null
  sentencia 157-161 434:447 «» clase=declaracion especificadores=[]
   declarador-completo 157-161 434:447 «» inicializador=null requisito=null
    declarador 158-159 434:444 «( )» forma=funcion parametros=[] calificadores=[] referencia=null noexcept=null retornoFinal=null
     declarador 157-157 434:442 «V < A > :: ~ V» forma=nombre nombre=V<A>::~V
    definicion 161-161 445:447 «{ }» forma=cuerpo
 sentencia 162-181 448:510 «template < , >» clase=plantilla requisito=null
- parametro-de-plantilla 163-163 458:465 «class A» forma=tipo nombre=A concepto=null parametro=null
- parametro-de-plantilla 165-165 467:474 «class B» forma=tipo nombre=B concepto=null parametro=null
+ parametro-de-plantilla 163-163 458:465 «class A» forma=tipo nombre=A concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 165-165 467:474 «class B» forma=tipo nombre=B concepto=null parametro=null porDefecto=null
  sentencia 167-181 476:510 «;» clase=declaracion declaradores=[]
   especificador 167-179 476:509 «struct W { }» clase=nombre nombre=W clave=struct enumeradores=null
    sentencia 168-173 487:495 «;» clase=declaracion
@@ -688,8 +688,8 @@ sentencia 162-181 448:510 «template < , >» clase=plantilla requisito=null
     declarador-completo 176-177 505:506 «» inicializador=null requisito=null definicion=null
      declarador 176-176 505:506 «n» forma=nombre nombre=n
 sentencia 182-192 511:569 «template < , >» clase=plantilla requisito=null
- parametro-de-plantilla 183-183 521:528 «class A» forma=tipo nombre=A concepto=null parametro=null
- parametro-de-plantilla 185-185 530:537 «class B» forma=tipo nombre=B concepto=null parametro=null
+ parametro-de-plantilla 183-183 521:528 «class A» forma=tipo nombre=A concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 185-185 530:537 «class B» forma=tipo nombre=B concepto=null parametro=null porDefecto=null
  sentencia 187-192 539:569 «» clase=declaracion
   especificador 187-187 539:542 «int» clase=tipo palabra=int
   declarador-completo 188-192 543:569 «» inicializador=null requisito=null
@@ -697,8 +697,8 @@ sentencia 182-192 511:569 «template < , >» clase=plantilla requisito=null
     declarador 188-188 543:553 «W < A , B > :: f» forma=nombre nombre=W<A,B>::f
    definicion 192-192 556:569 «{ return 1 ; }» forma=cuerpo
 sentencia 193-202 570:621 «template < , >» clase=plantilla requisito=null
- parametro-de-plantilla 194-194 580:587 «class A» forma=tipo nombre=A concepto=null parametro=null
- parametro-de-plantilla 196-196 589:596 «class B» forma=tipo nombre=B concepto=null parametro=null
+ parametro-de-plantilla 194-194 580:587 «class A» forma=tipo nombre=A concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 196-196 589:596 «class B» forma=tipo nombre=B concepto=null parametro=null porDefecto=null
  sentencia 198-202 598:621 «;» clase=declaracion
   especificador 198-198 598:599 «A» clase=nombre nombre=A clave=null miembros=null enumeradores=null
   declarador-completo 199-201 600:620 «» requisito=null definicion=null
@@ -823,7 +823,7 @@ sentencia 0-53 0:130 «;» clase=declaracion declaradores=[]
       especificador 22-22 56:59 «int» clase=tipo palabra=int
       declarador 23-23 60:61 «a» forma=nombre nombre=a
   sentencia 28-41 64:105 «template < >» clase=plantilla requisito=null
-   parametro-de-plantilla 29-29 74:82 «class Yo» forma=tipo nombre=Yo concepto=null parametro=null
+   parametro-de-plantilla 29-29 74:82 «class Yo» forma=tipo nombre=Yo concepto=null parametro=null porDefecto=null
    sentencia 31-41 84:105 «;» clase=declaracion
     especificador 31-31 84:88 «void» clase=tipo palabra=void
     declarador-completo 32-40 89:104 «» inicializador=null requisito=null definicion=null
@@ -1263,6 +1263,41 @@ variable m: std::pair<int (*)(int), char>; ? bytes; paso 54;
  \`m\` es un \`std::pair<int (*)(int), char>\`
 variable n: std::array<int, (4>2)>; ? bytes; paso 58; 
  \`n\` es un \`std::array<int, (4>2)>\`"
+`;
+
+exports[`el catálogo > bien: la guía de deducción 1`] = `
+"template <class T> struct Caja { Caja(T); }; template <class T> Caja(T) -> Caja<T>; int a;
+sentencia 0-14 0:44 «template < >» clase=plantilla requisito=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
+ sentencia 3-14 19:44 «;» clase=declaracion declaradores=[]
+  especificador 3-12 19:43 «struct Caja { }» clase=nombre nombre=Caja clave=struct enumeradores=null
+   sentencia 4-11 33:41 «;» clase=declaracion especificadores=[]
+    declarador-completo 4-10 33:40 «» inicializador=null requisito=null definicion=null
+     declarador 5-9 33:40 «( )» forma=funcion calificadores=[] referencia=null noexcept=null retornoFinal=null
+      declarador 4-4 33:37 «Caja» forma=nombre nombre=Caja
+      parametro 6-8 38:39 «» porDefecto=null
+       especificador 6-6 38:39 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
+       declarador 7-7 39:39 «» forma=hueco
+sentencia 15-29 45:83 «template < >» clase=plantilla requisito=null
+ parametro-de-plantilla 16-16 55:62 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
+ sentencia 18-29 64:83 «Caja ;» clase=guia plantilla=Caja
+  declarador 20-28 68:82 «( ) ->» forma=funcion calificadores=[] referencia=null noexcept=null
+   declarador 19-19 68:68 «» forma=hueco
+   parametro 21-23 69:70 «» porDefecto=null
+    especificador 21-21 69:70 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
+    declarador 22-22 70:70 «» forma=hueco
+   id-de-tipo 26-28 75:82 «»
+    especificador 26-26 75:82 «Caja < T >» clase=nombre nombre=Caja<T> clave=null miembros=null enumeradores=null
+    declarador 27-27 82:82 «» forma=hueco
+sentencia 30-33 84:90 «;» clase=declaracion
+ especificador 30-30 84:87 «int» clase=tipo palabra=int
+ declarador-completo 31-32 88:89 «» inicializador=null requisito=null definicion=null
+  declarador 31-31 88:89 «a» forma=nombre nombre=a
+plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) abre-clase(3) nombre(1) abre-parametros(1) especificador(1) hueco(0) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) especificador(1) hueco(0) abre-parametros(1) especificador(1) hueco(0) fin-de-declarador(0) cierra-parametros(1) retorno-final(1) especificador(4) hueco(0) fin-de-declarador(0) fin-de-sentencia(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
+constructor de plantilla Caja: (T); ? bytes; paso 10; 
+ \`Caja\` es un constructor que recibe un \`T\`
+variable a: int; 4 bytes; paso 32; 
+ \`a\` es un \`int\`"
 `;
 
 exports[`el catálogo > bien: las asignaciones 1`] = `
@@ -2036,7 +2071,7 @@ variable j: int; 4 bytes; paso 27;
 exports[`el catálogo > bien: las plantillas 1`] = `
 "template <class T> void f(T a, T& b, const T& c, T&& d, T* e); template <typename T, int N = 3, class U = int> int g(T (&a)[N]); template <class T> struct Caja { T n; void meter(T&& x); template <class U> void otra(U&& u); Caja* c; }; Caja<int> a; Caja<Caja<int>> b; Caja<int>* c; template <class T> using P = T*; P<int> d; template <class T> T e; template <typename, class...> void h(); template <int> struct I; template <class T, class> void j();
 sentencia 0-36 0:62 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 3-36 19:62 «;» clase=declaracion
   especificador 3-3 19:23 «void» clase=tipo palabra=void
   declarador-completo 4-35 24:61 «» inicializador=null requisito=null definicion=null
@@ -2063,13 +2098,16 @@ sentencia 0-36 0:62 «template < >» clase=plantilla requisito=null
      declarador 30-32 57:60 «*» forma=puntero calificadores=[]
       declarador 31-31 59:60 «e» forma=nombre nombre=e
 sentencia 37-61 63:128 «template < , , >» clase=plantilla requisito=null
- parametro-de-plantilla 38-38 73:83 «typename T» forma=tipo nombre=T concepto=null parametro=null
- parametro-de-plantilla 40-44 85:94 «» forma=valor nombre=N concepto=null
+ parametro-de-plantilla 38-38 73:83 «typename T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 40-44 85:94 «» forma=valor nombre=N concepto=null porDefecto=null
   parametro 40-43 85:94 «=»
    especificador 40-40 85:88 «int» clase=tipo palabra=int
    declarador 41-41 89:90 «N» forma=nombre nombre=N
    expresion 43-43 93:94 «3» clase=literal texto=3 forma=entero
  parametro-de-plantilla 46-46 96:109 «class U =» forma=tipo nombre=U concepto=null parametro=null
+  id-de-tipo 46-46 106:109 «»
+   especificador 46-46 106:109 «int» clase=tipo palabra=int
+   declarador 46-46 109:109 «» forma=hueco
  sentencia 48-61 111:128 «;» clase=declaracion
   especificador 48-48 111:114 «int» clase=tipo palabra=int
   declarador-completo 49-60 115:127 «» inicializador=null requisito=null definicion=null
@@ -2083,7 +2121,7 @@ sentencia 37-61 63:128 «template < , , >» clase=plantilla requisito=null
         declarador 54-54 121:122 «a» forma=nombre nombre=a
       expresion 57-57 124:125 «N» clase=nombre nombre=N
 sentencia 62-103 129:234 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 63-63 139:146 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 63-63 139:146 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 65-103 148:234 «;» clase=declaracion declaradores=[]
   especificador 65-101 148:233 «struct Caja { }» clase=nombre nombre=Caja clave=struct enumeradores=null
    sentencia 66-69 162:166 «;» clase=declaracion
@@ -2100,7 +2138,7 @@ sentencia 62-103 129:234 «template < >» clase=plantilla requisito=null
        declarador 74-76 179:183 «&&» forma=referencia valor=rvalue
         declarador 75-75 182:183 «x» forma=nombre nombre=x
    sentencia 81-94 186:222 «template < >» clase=plantilla requisito=null
-    parametro-de-plantilla 82-82 196:203 «class U» forma=tipo nombre=U concepto=null parametro=null
+    parametro-de-plantilla 82-82 196:203 «class U» forma=tipo nombre=U concepto=null parametro=null porDefecto=null
     sentencia 84-94 205:222 «;» clase=declaracion
      especificador 84-84 205:209 «void» clase=tipo palabra=void
      declarador-completo 85-93 210:221 «» inicializador=null requisito=null definicion=null
@@ -2129,7 +2167,7 @@ sentencia 112-117 267:280 «;» clase=declaracion
   declarador 113-115 276:279 «*» forma=puntero calificadores=[]
    declarador 114-114 278:279 «c» forma=nombre nombre=c
 sentencia 118-129 281:313 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 119-119 291:298 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 119-119 291:298 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 121-129 300:313 «using = ;» clase=alias
   declarador 122-122 306:307 «P» forma=nombre nombre=P
   id-de-tipo 124-128 310:312 «»
@@ -2141,29 +2179,29 @@ sentencia 130-133 314:323 «;» clase=declaracion
  declarador-completo 131-132 321:322 «» inicializador=null requisito=null definicion=null
   declarador 131-131 321:322 «d» forma=nombre nombre=d
 sentencia 134-140 324:347 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 135-135 334:341 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 135-135 334:341 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 137-140 343:347 «;» clase=declaracion
   especificador 137-137 343:344 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
   declarador-completo 138-139 345:346 «» inicializador=null requisito=null definicion=null
    declarador 138-138 345:346 «e» forma=nombre nombre=e
 sentencia 141-151 348:387 «template < , >» clase=plantilla requisito=null
- parametro-de-plantilla 142-142 358:366 «typename» forma=tipo nombre=null concepto=null parametro=null
- parametro-de-plantilla 144-144 368:376 «class ...» forma=tipo nombre=null paquete=true concepto=null parametro=null
+ parametro-de-plantilla 142-142 358:366 «typename» forma=tipo nombre=null concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 144-144 368:376 «class ...» forma=tipo nombre=null paquete=true concepto=null parametro=null porDefecto=null
  sentencia 146-151 378:387 «;» clase=declaracion
   especificador 146-146 378:382 «void» clase=tipo palabra=void
   declarador-completo 147-150 383:386 «» inicializador=null requisito=null definicion=null
    declarador 148-149 383:386 «( )» forma=funcion parametros=[] calificadores=[] referencia=null noexcept=null retornoFinal=null
     declarador 147-147 383:384 «h» forma=nombre nombre=h
 sentencia 152-159 388:412 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 153-156 398:401 «» forma=valor nombre=null concepto=null
+ parametro-de-plantilla 153-156 398:401 «» forma=valor nombre=null concepto=null porDefecto=null
   parametro 153-155 398:401 «» porDefecto=null
    especificador 153-153 398:401 «int» clase=tipo palabra=int
    declarador 154-154 401:401 «» forma=hueco
  sentencia 158-159 403:412 «;» clase=declaracion declaradores=[]
   especificador 158-158 403:411 «struct I» clase=nombre nombre=I clave=struct miembros=null enumeradores=null
 sentencia 160-170 413:448 «template < , >» clase=plantilla requisito=null
- parametro-de-plantilla 161-161 423:430 «class T» forma=tipo nombre=T concepto=null parametro=null
- parametro-de-plantilla 163-163 432:437 «class» forma=tipo nombre=null concepto=null parametro=null
+ parametro-de-plantilla 161-161 423:430 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 163-163 432:437 «class» forma=tipo nombre=null concepto=null parametro=null porDefecto=null
  sentencia 165-170 439:448 «;» clase=declaracion
   especificador 165-165 439:443 «void» clase=tipo palabra=void
   declarador-completo 166-169 444:447 «» inicializador=null requisito=null definicion=null
@@ -2551,12 +2589,24 @@ sentencia 0-12 0:99 «, , ;» clase=declaracion
  declarador-completo 5-7 29:58 «» requisito=null definicion=null
   declarador 5-5 29:30 «b» forma=nombre nombre=b
   inicializador 7-7 31:58 «=» forma=igual
-   expresion 7-7 33:58 «requires { sizeof ( int ) ; }» clase=opaca texto=requires { sizeof(int); }
+   expresion 7-7 33:58 «requires { }» clase=requiere parametros=[]
+    requisito 7-7 44:56 «;» forma=simple tipo=null concepto=null
+     expresion 7-7 44:55 «sizeof ( )» clase=de-tipo operador=sizeof
+      id-de-tipo 7-7 51:54 «»
+       especificador 7-7 51:54 «int» clase=tipo palabra=int
+       declarador 7-7 54:54 «» forma=hueco
  declarador-completo 9-11 60:98 «» requisito=null definicion=null
   declarador 9-9 60:61 «c» forma=nombre nombre=c
   inicializador 11-11 62:98 «=» forma=igual
    expresion 11-11 64:98 «&&» clase=binaria operador=&&
-    expresion 11-11 64:90 «requires ( int x ) { x + 1 ; }» clase=opaca texto=requires(int x) { x + 1; }
+    expresion 11-11 64:90 «requires ( ) { }» clase=requiere
+     parametro 11-11 73:78 «» porDefecto=null
+      especificador 11-11 73:76 «int» clase=tipo palabra=int
+      declarador 11-11 77:78 «x» forma=nombre nombre=x
+     requisito 11-11 82:88 «;» forma=simple tipo=null concepto=null
+      expresion 11-11 82:87 «+» clase=binaria operador=+
+       expresion 11-11 82:83 «x» clase=nombre nombre=x
+       expresion 11-11 86:87 «1» clase=literal texto=1 forma=entero
     expresion 11-11 94:98 «true» clase=literal texto=true forma=booleano
 especificador(1) nombre(1) fin-de-declarador(0) inicializador(7) otro-nombre(1) nombre(1) fin-de-declarador(0) inicializador(9) otro-nombre(1) nombre(1) fin-de-declarador(0) inicializador(14) fin-de-sentencia(1)
 variable a: bool; 1 bytes; paso 2; 
@@ -2570,7 +2620,7 @@ variable c: bool; 1 bytes; paso 10;
 exports[`el catálogo > bien: los conceptos y las condiciones 1`] = `
 "template <class T> concept Vale = sizeof(T) > 1; template <class T> concept Suma = requires(T a) { a + a; }; template <Vale T> void f(T); template <class T> requires Vale<T> && Suma<T> void g(T); template <class T> void h(T) requires Vale<T>; void i(Vale auto a); std::integral auto j = 1; template <std::integral T> T k(); template <class T> requires (sizeof(T) == 4) || Vale<T> struct S; template <std::integral... T> void l(T...); template <class T> concept Doble = Vale<T> && requires { sizeof(T); };
 sentencia 0-7 0:48 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 3-7 19:48 «concept = ;» clase=concepto
   declarador 4-4 27:31 «Vale» forma=nombre nombre=Vale
   expresion 6-6 34:47 «>» clase=binaria operador=>
@@ -2580,12 +2630,19 @@ sentencia 0-7 0:48 «template < >» clase=plantilla requisito=null
      declarador 6-6 42:42 «» forma=hueco
    expresion 6-6 46:47 «1» clase=literal texto=1 forma=entero
 sentencia 8-15 49:108 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 9-9 59:66 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 9-9 59:66 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 11-15 68:108 «concept = ;» clase=concepto
   declarador 12-12 76:80 «Suma» forma=nombre nombre=Suma
-  expresion 14-14 83:107 «requires ( T a ) { a + a ; }» clase=opaca texto=requires(T a) { a + a; }
+  expresion 14-14 83:107 «requires ( ) { }» clase=requiere
+   parametro 14-14 92:95 «» porDefecto=null
+    especificador 14-14 92:93 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
+    declarador 14-14 94:95 «a» forma=nombre nombre=a
+   requisito 14-14 99:105 «;» forma=simple tipo=null concepto=null
+    expresion 14-14 99:104 «+» clase=binaria operador=+
+     expresion 14-14 99:100 «a» clase=nombre nombre=a
+     expresion 14-14 103:104 «a» clase=nombre nombre=a
 sentencia 16-27 109:137 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 17-17 119:125 «Vale T» forma=tipo nombre=T concepto=Vale parametro=null
+ parametro-de-plantilla 17-17 119:125 «Vale T» forma=tipo nombre=T concepto=Vale parametro=null porDefecto=null
  sentencia 19-27 127:137 «;» clase=declaracion
   especificador 19-19 127:131 «void» clase=tipo palabra=void
   declarador-completo 20-26 132:136 «» inicializador=null requisito=null definicion=null
@@ -2595,7 +2652,7 @@ sentencia 16-27 109:137 «template < >» clase=plantilla requisito=null
      especificador 22-22 134:135 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
      declarador 23-23 135:135 «» forma=hueco
 sentencia 28-40 138:195 «template < > requires» clase=plantilla
- parametro-de-plantilla 29-29 148:155 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 29-29 148:155 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  expresion 31-31 166:184 «&&» clase=binaria operador=&&
   expresion 31-31 166:173 «Vale < T >» clase=nombre nombre=Vale<T>
   expresion 31-31 177:184 «Suma < T >» clase=nombre nombre=Suma<T>
@@ -2608,7 +2665,7 @@ sentencia 28-40 138:195 «template < > requires» clase=plantilla
      especificador 35-35 192:193 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
      declarador 36-36 193:193 «» forma=hueco
 sentencia 41-53 196:242 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 42-42 206:213 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 42-42 206:213 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 44-53 215:242 «;» clase=declaracion
   especificador 44-44 215:219 «void» clase=tipo palabra=void
   declarador-completo 45-52 220:241 «requires» inicializador=null definicion=null
@@ -2633,14 +2690,14 @@ sentencia 63-67 264:289 «;» clase=declaracion
   inicializador 66-66 285:288 «=» forma=igual
    expresion 66-66 287:288 «1» clase=literal texto=1 forma=entero
 sentencia 68-76 290:323 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 69-69 300:315 «std :: integral T» forma=tipo nombre=T concepto=std::integral parametro=null
+ parametro-de-plantilla 69-69 300:315 «std :: integral T» forma=tipo nombre=T concepto=std::integral parametro=null porDefecto=null
  sentencia 71-76 317:323 «;» clase=declaracion
   especificador 71-71 317:318 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
   declarador-completo 72-75 319:322 «» inicializador=null requisito=null definicion=null
    declarador 73-74 319:322 «( )» forma=funcion parametros=[] calificadores=[] referencia=null noexcept=null retornoFinal=null
     declarador 72-72 319:320 «k» forma=nombre nombre=k
 sentencia 77-82 324:389 «template < > requires» clase=plantilla
- parametro-de-plantilla 78-78 334:341 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 78-78 334:341 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  expresion 80-80 352:379 «||» clase=binaria operador=||
   expresion 80-80 352:368 «( )» clase=parentesis
    expresion 80-80 353:367 «==» clase=binaria operador===
@@ -2653,7 +2710,7 @@ sentencia 77-82 324:389 «template < > requires» clase=plantilla
  sentencia 81-82 380:389 «;» clase=declaracion declaradores=[]
   especificador 81-81 380:388 «struct S» clase=nombre nombre=S clave=struct miembros=null enumeradores=null
 sentencia 83-94 390:433 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 84-84 400:418 «std :: integral ... T» forma=tipo nombre=T paquete=true concepto=std::integral parametro=null
+ parametro-de-plantilla 84-84 400:418 «std :: integral ... T» forma=tipo nombre=T paquete=true concepto=std::integral parametro=null porDefecto=null
  sentencia 86-94 420:433 «;» clase=declaracion
   especificador 86-86 420:424 «void» clase=tipo palabra=void
   declarador-completo 87-93 425:432 «» inicializador=null requisito=null definicion=null
@@ -2663,12 +2720,17 @@ sentencia 83-94 390:433 «template < >» clase=plantilla requisito=null
      especificador 89-89 427:428 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
      declarador 90-90 428:431 «...» forma=hueco paquete=true
 sentencia 95-102 434:504 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 96-96 444:451 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 96-96 444:451 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 98-102 453:504 «concept = ;» clase=concepto
   declarador 99-99 461:466 «Doble» forma=nombre nombre=Doble
   expresion 101-101 469:503 «&&» clase=binaria operador=&&
    expresion 101-101 469:476 «Vale < T >» clase=nombre nombre=Vale<T>
-   expresion 101-101 480:503 «requires { sizeof ( T ) ; }» clase=opaca texto=requires { sizeof(T); }
+   expresion 101-101 480:503 «requires { }» clase=requiere parametros=[]
+    requisito 101-101 491:501 «;» forma=simple tipo=null concepto=null
+     expresion 101-101 491:500 «sizeof ( )» clase=de-tipo operador=sizeof
+      id-de-tipo 101-101 498:499 «»
+       especificador 101-101 498:499 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
+       declarador 101-101 499:499 «» forma=hueco
 plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) alias(1) nombre(1) tipo-de-alias(1) requisito(6) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) alias(1) nombre(1) tipo-de-alias(1) requisito(11) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) especificador(1) nombre(1) abre-parametros(1) especificador(1) hueco(0) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) requisito(10) especificador(1) nombre(1) abre-parametros(1) especificador(1) hueco(0) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) especificador(1) nombre(1) abre-parametros(1) especificador(1) hueco(0) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) requisito(5) fin-de-sentencia(1) especificador(1) nombre(1) abre-parametros(1) especificador(2) nombre(1) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) especificador(4) nombre(1) fin-de-declarador(0) inicializador(2) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(4) cierra-plantilla(1) especificador(1) nombre(1) abre-parametros(1) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) requisito(14) especificador(2) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(5) cierra-plantilla(1) especificador(1) nombre(1) abre-parametros(1) especificador(1) hueco(1) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) alias(1) nombre(1) tipo-de-alias(1) requisito(13) fin-de-sentencia(1)
 funcion de plantilla f: void (T); ? bytes; paso 26; 
  \`f\` es una función que recibe un \`T\` y no devuelve nada
@@ -3926,7 +3988,7 @@ funcion operator<: bool (S, S); ? bytes; paso 147;
 exports[`el catálogo > bien: los paquetes 1`] = `
 "template <class... Ts> void f(Ts... a); template <class... Ts> void g(Ts&&... a); template <class... Ts> void h(const Ts&...); template <int... N> void i(int (&...a)[N]); template <class... Ts> void j(Ts (*...a)(int)); void k(auto... a); void l(int...); template <class T> void m(T...); template <class T, class... U> void n(T, U..., ...); template <class... Ts> struct Tupla { int a[sizeof...(Ts) + 1]; }; template <class T> void o(T* ...);
 sentencia 0-11 0:39 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:21 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:21 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null porDefecto=null
  sentencia 3-11 23:39 «;» clase=declaracion
   especificador 3-3 23:27 «void» clase=tipo palabra=void
   declarador-completo 4-10 28:38 «» inicializador=null requisito=null definicion=null
@@ -3936,7 +3998,7 @@ sentencia 0-11 0:39 «template < >» clase=plantilla requisito=null
      especificador 6-6 30:32 «Ts» clase=nombre nombre=Ts clave=null miembros=null enumeradores=null
      declarador 7-7 32:37 «... a» forma=nombre nombre=a paquete=true
 sentencia 12-25 40:81 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 13-13 50:61 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null
+ parametro-de-plantilla 13-13 50:61 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null porDefecto=null
  sentencia 15-25 63:81 «;» clase=declaracion
   especificador 15-15 63:67 «void» clase=tipo palabra=void
   declarador-completo 16-24 68:80 «» inicializador=null requisito=null definicion=null
@@ -3947,7 +4009,7 @@ sentencia 12-25 40:81 «template < >» clase=plantilla requisito=null
      declarador 19-21 72:79 «&&» forma=referencia valor=rvalue
       declarador 20-20 74:79 «... a» forma=nombre nombre=a paquete=true
 sentencia 26-40 82:126 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 27-27 92:103 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null
+ parametro-de-plantilla 27-27 92:103 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null porDefecto=null
  sentencia 29-40 105:126 «;» clase=declaracion
   especificador 29-29 105:109 «void» clase=tipo palabra=void
   declarador-completo 30-39 110:125 «» inicializador=null requisito=null definicion=null
@@ -3959,7 +4021,7 @@ sentencia 26-40 82:126 «template < >» clase=plantilla requisito=null
      declarador 34-36 120:124 «&» forma=referencia valor=lvalue
       declarador 35-35 121:124 «...» forma=hueco paquete=true
 sentencia 41-60 127:170 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 42-45 137:145 «» forma=valor nombre=N paquete=true concepto=null
+ parametro-de-plantilla 42-45 137:145 «» forma=valor nombre=N paquete=true concepto=null porDefecto=null
   parametro 42-44 137:145 «» porDefecto=null
    especificador 42-42 137:140 «int» clase=tipo palabra=int
    declarador 43-43 140:145 «... N» forma=nombre nombre=N paquete=true
@@ -3976,7 +4038,7 @@ sentencia 41-60 127:170 «template < >» clase=plantilla requisito=null
         declarador 53-53 160:164 «... a» forma=nombre nombre=a paquete=true
       expresion 56-56 166:167 «N» clase=nombre nombre=N
 sentencia 61-81 171:218 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 62-62 181:192 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null
+ parametro-de-plantilla 62-62 181:192 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null porDefecto=null
  sentencia 64-81 194:218 «;» clase=declaracion
   especificador 64-64 194:198 «void» clase=tipo palabra=void
   declarador-completo 65-80 199:217 «» inicializador=null requisito=null definicion=null
@@ -4008,7 +4070,7 @@ sentencia 91-99 238:253 «;» clase=declaracion
     especificador 94-94 245:248 «int» clase=tipo palabra=int
     declarador 95-95 248:248 «» forma=hueco
 sentencia 100-111 254:286 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 101-101 264:271 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 101-101 264:271 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 103-111 273:286 «;» clase=declaracion
   especificador 103-103 273:277 «void» clase=tipo palabra=void
   declarador-completo 104-110 278:285 «» inicializador=null requisito=null definicion=null
@@ -4018,8 +4080,8 @@ sentencia 100-111 254:286 «template < >» clase=plantilla requisito=null
      especificador 106-106 280:281 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
      declarador 107-107 281:281 «» forma=hueco
 sentencia 112-130 287:339 «template < , >» clase=plantilla requisito=null
- parametro-de-plantilla 113-113 297:304 «class T» forma=tipo nombre=T concepto=null parametro=null
- parametro-de-plantilla 115-115 306:316 «class ... U» forma=tipo nombre=U paquete=true concepto=null parametro=null
+ parametro-de-plantilla 113-113 297:304 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
+ parametro-de-plantilla 115-115 306:316 «class ... U» forma=tipo nombre=U paquete=true concepto=null parametro=null porDefecto=null
  sentencia 117-130 318:339 «;» clase=declaracion
   especificador 117-117 318:322 «void» clase=tipo palabra=void
   declarador-completo 118-129 323:338 «» inicializador=null requisito=null definicion=null
@@ -4032,7 +4094,7 @@ sentencia 112-130 287:339 «template < , >» clase=plantilla requisito=null
      especificador 124-124 328:329 «U» clase=nombre nombre=U clave=null miembros=null enumeradores=null
      declarador 125-125 329:332 «...» forma=hueco paquete=true
 sentencia 131-142 340:406 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 132-132 350:361 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null
+ parametro-de-plantilla 132-132 350:361 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null porDefecto=null
  sentencia 134-142 363:406 «;» clase=declaracion declaradores=[]
   especificador 134-140 363:405 «struct Tupla { }» clase=nombre nombre=Tupla clave=struct enumeradores=null
    sentencia 135-139 378:403 «;» clase=declaracion
@@ -4045,7 +4107,7 @@ sentencia 131-142 340:406 «template < >» clase=plantilla requisito=null
         expresion 137-137 394:396 «Ts» clase=nombre nombre=Ts
        expresion 137-137 400:401 «1» clase=literal texto=1 forma=entero
 sentencia 143-156 407:441 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 144-144 417:424 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 144-144 417:424 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 146-156 426:441 «;» clase=declaracion
   especificador 146-146 426:430 «void» clase=tipo palabra=void
   declarador-completo 147-155 431:440 «» inicializador=null requisito=null definicion=null
@@ -5637,7 +5699,7 @@ variable l: U::V::W; ? bytes; paso 118;
 exports[`el catálogo > bien: nombres que dependen de una plantilla 1`] = `
 "template <class T> void f(typename T::type a, typename T::template otra<int> b); template <class T> struct S { typename T::type n; using X = typename T::type; X x; typename std::vector<T>::iterator i; };
 sentencia 0-15 0:80 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 3-15 19:80 «;» clase=declaracion
   especificador 3-3 19:23 «void» clase=tipo palabra=void
   declarador-completo 4-14 24:79 «» inicializador=null requisito=null definicion=null
@@ -5650,7 +5712,7 @@ sentencia 0-15 0:80 «template < >» clase=plantilla requisito=null
      especificador 10-10 46:76 «typename T :: template otra < int >» clase=nombre nombre=T::otra<int> clave=null dependiente=true miembros=null enumeradores=null
      declarador 11-11 77:78 «b» forma=nombre nombre=b
 sentencia 16-41 81:203 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 17-17 91:98 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 17-17 91:98 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 19-41 100:203 «;» clase=declaracion declaradores=[]
   especificador 19-39 100:202 «struct S { }» clase=nombre nombre=S clave=struct enumeradores=null
    sentencia 20-23 111:130 «;» clase=declaracion
@@ -6458,7 +6520,7 @@ paso 3, 8:16 «_Generic» sintaxis: Aquí va un valor, y \`_Generic\` no puede e
 exports[`el catálogo > fuera: la especialización 1`] = `
 "template <class T> struct S {}; template <> struct S<int> {}; int a;
 sentencia 0-6 0:31 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 3-6 19:31 «;» clase=declaracion declaradores=[]
   especificador 3-4 19:30 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
 sentencia 10-13 62:68 «;» clase=declaracion
@@ -6475,7 +6537,7 @@ paso 8, 42:43 «>» sintaxis: Las especializaciones explícitas, con \`template 
 exports[`el catálogo > fuera: la especialización parcial 1`] = `
 "template <class T> struct S {}; template <class T> struct S<T*> {}; int a;
 sentencia 0-6 0:31 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 3-6 19:31 «;» clase=declaracion declaradores=[]
   especificador 3-4 19:30 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
 sentencia 12-15 68:74 «;» clase=declaracion
@@ -6510,34 +6572,6 @@ miembro n: int; 4 bytes; paso 4;
 variable a: int; 4 bytes; paso 11; 
  \`a\` es un \`int\`
 paso 1, 11:19 «operator» sintaxis: Las funciones de conversión, como \`operator int()\`, no se analizan aquí."
-`;
-
-exports[`el catálogo > fuera: la guía de deducción 1`] = `
-"template <class T> struct Caja { Caja(T); }; template <class T> Caja(T) -> Caja<T>; int a;
-sentencia 0-14 0:44 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
- sentencia 3-14 19:44 «;» clase=declaracion declaradores=[]
-  especificador 3-12 19:43 «struct Caja { }» clase=nombre nombre=Caja clave=struct enumeradores=null
-   sentencia 4-11 33:41 «;» clase=declaracion especificadores=[]
-    declarador-completo 4-10 33:40 «» inicializador=null requisito=null definicion=null
-     declarador 5-9 33:40 «( )» forma=funcion calificadores=[] referencia=null noexcept=null retornoFinal=null
-      declarador 4-4 33:37 «Caja» forma=nombre nombre=Caja
-      parametro 6-8 38:39 «» porDefecto=null
-       especificador 6-6 38:39 «T» clase=nombre nombre=T clave=null miembros=null enumeradores=null
-       declarador 7-7 39:39 «» forma=hueco
-sentencia 19-22 84:90 «;» clase=declaracion
- especificador 19-19 84:87 «int» clase=tipo palabra=int
- declarador-completo 20-21 88:89 «» inicializador=null requisito=null definicion=null
-  declarador 20-20 88:89 «a» forma=nombre nombre=a
-a medias, dentro de nodo-14: 64:68 «Caja»
-a medias, dentro de nodo-12: 64:68 «Caja»
-a medias, dentro de nada: 45:68 «template <class T> Caja»
-plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) abre-clase(3) nombre(1) abre-parametros(1) especificador(1) hueco(0) fin-de-declarador(0) cierra-parametros(1) fin-de-declarador(0) fin-de-sentencia(1) cierra-clase(1) especificador(0) fin-de-sentencia(1) plantilla(2) parametro-de-plantilla(2) cierra-plantilla(1) error(1) especificador(1) nombre(1) fin-de-declarador(0) fin-de-sentencia(1)
-constructor de plantilla Caja: (T); ? bytes; paso 10; 
- \`Caja\` es un constructor que recibe un \`T\`
-variable a: int; 4 bytes; paso 21; 
- \`a\` es un \`int\`
-paso 18, 68:69 «(» sintaxis: \`Caja\` es una plantilla: para usarla como tipo le faltan sus argumentos entre \`<\` y \`>\`, como \`Caja<int>\`."
 `;
 
 exports[`el catálogo > fuera: la plantilla de plantillas 1`] = `
@@ -8117,7 +8151,7 @@ paso 9, 76:77 «3» sintaxis: Aquí tiene que empezar un tipo, como \`int\` o el
 exports[`el catálogo > mal: la plantilla sin argumentos 1`] = `
 "template <class T> struct Caja {}; extern Caja a; extern Caja<int b; int c;
 sentencia 0-6 0:34 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:17 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 3-6 19:34 «;» clase=declaracion declaradores=[]
   especificador 3-4 19:33 «struct Caja { }» clase=nombre nombre=Caja clave=struct miembros=[] enumeradores=null
 sentencia 13-16 69:75 «;» clase=declaracion
@@ -8391,7 +8425,7 @@ exports[`el catálogo > mal: sizeof de lo que no es un paquete 1`] = `
 sentencia 0-6 0:36 «;» clase=declaracion declaradores=[]
  especificador 0-4 0:35 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
 sentencia 7-16 37:90 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 8-8 47:54 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 8-8 47:54 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 10-16 56:90 «;» clase=declaracion declaradores=[]
   especificador 10-14 56:89 «struct R { }» clase=nombre nombre=R clave=struct miembros=[] enumeradores=null
 a medias, dentro de nodo-7: 17:27 «sizeof...(»
@@ -8410,7 +8444,7 @@ paso 13, 83:84 «T» sintaxis: \`sizeof...\` cuenta lo que hay en un paquete, y 
 exports[`el catálogo > mal: sizeof de un paquete a medias 1`] = `
 "template <class... Ts> struct S { int a[sizeof...]; int b[sizeof...(Ts]; };
 sentencia 0-12 0:75 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 1-1 10:21 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null
+ parametro-de-plantilla 1-1 10:21 «class ... Ts» forma=tipo nombre=Ts paquete=true concepto=null parametro=null porDefecto=null
  sentencia 3-12 23:75 «;» clase=declaracion declaradores=[]
   especificador 3-10 23:74 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
 a medias, dentro de nodo-9: 40:49 «sizeof...»
@@ -8554,7 +8588,7 @@ paso 8, 24:25 «a» §6.7.10: \`a\` se declara con \`auto\` y no tiene inicializ
 exports[`el catálogo > mal: typename sin nombre 1`] = `
 "template <class T> void f(typename a, typename 3); template <class T> struct S { typename T::x<int n; };
 sentencia 11-18 51:104 «template < >» clase=plantilla requisito=null
- parametro-de-plantilla 12-12 61:68 «class T» forma=tipo nombre=T concepto=null parametro=null
+ parametro-de-plantilla 12-12 61:68 «class T» forma=tipo nombre=T concepto=null parametro=null porDefecto=null
  sentencia 14-18 70:104 «;» clase=declaracion declaradores=[]
   especificador 14-16 70:103 «struct S { }» clase=nombre nombre=S clave=struct miembros=[] enumeradores=null
 a medias, dentro de nodo-11: 38:46 «typename»

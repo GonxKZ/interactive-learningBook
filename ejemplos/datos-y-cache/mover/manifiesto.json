@@ -1,0 +1,37 @@
+{
+  "id": "datos-y-cache/mover",
+  "titulo": "Mover partículas guardadas de tres maneras",
+  "archivos": [
+    "mover.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Diez pasos y un resumen de los bits",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off mover.cpp -o mover && for cual in juntas calientes columnas; do ./mover $cual 262144 10; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "columnas  40cb2881ca358df0"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "La memoria que mueve un paso",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off mover.cpp -o mover && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "calientes"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -5,9 +5,9 @@ const laboratorio: Laboratorio = {
   id: 'lab12',
   titulo: 'La GPU por dentro',
   resumen:
-    'Cómo avanzan juntos los 32 hilos de un warp y cómo se reparten la memoria compartida y la memoria global.',
-  mesas: ['simt', 'bancos', 'accesos'],
-  previstas: ['ocupacion', 'teselas', 'envios', 'techo'],
+    'Cómo avanzan juntos los hilos de una GPU, cómo se reparten su memoria y sus registros, qué los hace esperar y cuánto se puede sacar de ella.',
+  mesas: ['simt', 'bancos', 'accesos', 'techo'],
+  previstas: ['ocupacion', 'envios', 'teselas'],
 };
 
 export default laboratorio;

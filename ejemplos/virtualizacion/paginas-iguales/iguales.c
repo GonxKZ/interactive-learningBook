@@ -9,7 +9,7 @@
 
 enum { PAGINA = 4096, PAGINAS = 1024, HUECOS = 4096 }; // 4 MiB cada uno
 
-// Un invitado: el mismo programa cargado, unos datos suyos y el resto a cero.
+// Un invitado: un programa cargado, unos datos suyos y el resto a cero.
 static unsigned char *invitado(char suyo) {
     unsigned char *ram =
         mmap(nullptr, PAGINA * PAGINAS, PROT_READ | PROT_WRITE,
@@ -42,13 +42,13 @@ static long proporcional(void) { // el Pss de este proceso, en KiB
 }
 
 // region: repasar
-struct apunte { uint64_t huella; int cual; }; // cual: su sitio en el estante
+struct apunte { uint64_t huella; int cual; }; // su sitio en el estante
 static struct apunte tabla[HUECOS];
 static unsigned char *estante; // un marco por contenido distinto
 static int archivo, distintas;
 
-// Busca la página en el estante. Si está, el invitado pasa a usar esa, y el
-// día que escriba en ella Linux le hará una copia para él solo.
+// Busca la página en el estante. Si está, el invitado pasa a usar esa, y
+// el día que escriba en ella Linux le hará una copia para él solo.
 static void repasar(unsigned char *pagina) {
     uint64_t h = huella(pagina);
     size_t hueco = h % HUECOS;

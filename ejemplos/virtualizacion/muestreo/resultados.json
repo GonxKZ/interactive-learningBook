@@ -1,16 +1,16 @@
 {
   "id": "virtualizacion/muestreo",
-  "huella": "fc974fbb69d77f0306ed838b4738312f003db45e35f0bf985dc9f369e478a01f",
+  "huella": "eaea04bd3b7276b96932ce8c4b85185049ae79d22f6d7ade7ad53e4c3ed083fc",
   "huellas": {
     "manifiesto": "17114d9d9c9b2c97ac5320f1e7393fffd10c0eb97884b607b1f244362b23340f",
     "archivos": [
       {
         "nombre": "muestreo.c",
-        "huella": "7de4f8c3274792e620b31f9e6d2e0e2c1a6086640e199b8448382930d0cca071"
+        "huella": "d5cc9ab801205153bb2457ea214edd30a295e8d6193951b06898524d4863a469"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:39:01.876Z",
+  "ejecutado": "2026-12-23T02:55:24.798Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

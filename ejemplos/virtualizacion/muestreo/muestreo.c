@@ -9,7 +9,7 @@ static unsigned char *ram;
 static volatile sig_atomic_t tocadas;
 
 // region: contar
-// Alguien ha tocado una de las páginas elegidas: se cuenta y se le devuelve.
+// Alguien ha tocado una página de las elegidas: se cuenta y se le abre.
 static void al_tocar(int senal, siginfo_t *datos, void *contexto) {
     size_t pagina = (size_t)((unsigned char *)datos->si_addr - ram) / 4096;
     mprotect(ram + pagina * 4096, 4096, PROT_READ | PROT_WRITE);

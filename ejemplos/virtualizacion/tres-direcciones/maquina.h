@@ -1,6 +1,5 @@
-// Una máquina x86-64 vacía, con el procesador ya en 64 bits y un programa
-// cargado en la dirección 0x10000. La hacen casi igual los ejemplos de este
-// capítulo que vienen después de «un reloj que miente».
+// Una máquina x86-64 vacía, con el procesador ya en 64 bits y un
+// programa cargado en la dirección 0x10000.
 #pragma once
 #include <err.h>
 #include <fcntl.h>
@@ -36,7 +35,7 @@ static inline struct maquina arrancar(size_t bytes, const void *programa,
         .memory_size = bytes, .userspace_addr = (uintptr_t)m.ram};
     pedir(m.vm, KVM_SET_USER_MEMORY_REGION, &region);
     m.procesador = pedir(m.vm, KVM_CREATE_VCPU, nullptr);
-    // Al invitado se le dice que su procesador sabe lo mismo que el de aquí.
+    // Se le dice que su procesador sabe hacer lo mismo que el de aquí.
     struct {
         struct kvm_cpuid2 cabecera;
         struct kvm_cpuid_entry2 lista[256];

@@ -21,7 +21,7 @@ static void seguir(struct maquina m, const char *que) {
     while (pedir(m.procesador, KVM_RUN, nullptr) == 0) {
         struct kvm_run *s = m.salida;
         if (s->exit_reason == KVM_EXIT_HLT) break;
-        if (s->exit_reason != KVM_EXIT_IO) errx(1, "%u", s->exit_reason);
+        if (s->exit_reason != KVM_EXIT_IO) errx(1, "salida rara");
         uint32_t *dato = (uint32_t *)((char *)s + s->io.data_offset);
         if (s->io.port == 0x90) *dato = 8192; // queremos 32 MiB
         if (s->io.port == 0x91)

@@ -1,12 +1,12 @@
 {
   "id": "virtualizacion/cuantas-salidas",
-  "huella": "cd3cef00c82c5e5f8a3de4253956281f19e6334305ff7b8b159bd15358561015",
+  "huella": "108c41960960e30611e2885a1de2d5a312d0d8f3d223db88e18d1dc100022e5f",
   "huellas": {
-    "manifiesto": "472436f7a76eecb1ff2fb64b992fa35d17247d76762a1337e0588ccae3526d6e",
+    "manifiesto": "b999c9375fc7158d169d1b9991016cbdad70d72ee7b4762aadc3b7dff375e57b",
     "archivos": [
       {
         "nombre": "maquina.h",
-        "huella": "74dff84d28cfcbf2b96999232d717032b40be94fa2e6ade63ad2e96110730382"
+        "huella": "09fb4db886dce386843410465c052a7dd6085df24b039b1306c3206f62ea7b6f"
       },
       {
         "nombre": "sumar.s",
@@ -17,14 +17,17 @@
         "huella": "1e067273ffb6aa1c919ec387af1a7ce6634c4273860fed95743fe08f0f2f3820"
       },
       {
+        "nombre": "apuntar.s",
+        "huella": "a81daeaea4488ba1b695b1845bb5e36b9c7df41846835449f4944c3be5b26ee1"
+      },
+      {
         "nombre": "contar.c",
-        "huella": "c8488f08b0dd6e99ced05382dc2dd4182a9330a60fb575499bea84387eb1fed6"
+        "huella": "af6223a8a3b407d68c53f3a43497a6de4a312187ca43a960dc7c1a633aa46ad2"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:46:28.173Z",
+  "ejecutado": "2026-12-23T02:55:21.382Z",
   "herramientas": {
-    "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
@@ -34,15 +37,23 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 56.29
+    "carga": 61.3
   },
   "pasos": [
     {
       "id": "ejecutar",
-      "orden": "as sumar.s -o sumar.o && objcopy -O binary sumar.o sumar.bin && as preguntar.s -o preguntar.o && objcopy -O binary preguntar.o preguntar.bin && gcc -std=c23 -Wall -O2 contar.c -o contar && ./contar && ./contar && ./contar",
+      "orden": "for x in sumar preguntar apuntar; do as $x.s -o $x.o && objcopy -O binary $x.o $x.bin; done && gcc -std=c23 -Wall -O2 contar.c -o contar && ./contar && echo && ./contar && echo && ./contar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "un millón de sumas               7 salidas\nmil veces cpuid                1007 salidas\nun millón de sumas               8 salidas\nmil veces cpuid                1007 salidas\nun millón de sumas              27 salidas\nmil veces cpuid                1006 salidas\n",
+      "salida": "    6 salidas, un millón de sumas\n 1009 salidas, mil veces cpuid\n    6 salidas, 512 entradas en su tabla\n\n   11 salidas, un millón de sumas\n 1006 salidas, mil veces cpuid\n    6 salidas, 512 entradas en su tabla\n\n    7 salidas, un millón de sumas\n 1008 salidas, mil veces cpuid\n    6 salidas, 512 entradas en su tabla\n",
+      "errores": ""
+    },
+    {
+      "id": "npt",
+      "orden": "cat /sys/module/kvm_amd/parameters/npt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Y\n",
       "errores": ""
     }
   ]

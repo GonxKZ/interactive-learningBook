@@ -52,7 +52,8 @@ int main(void) {
     if (ioctl(procesador, KVM_RUN, 0) < 0)
         printf("he vuelto: %s\n", strerror(errno));
     ioctl(procesador, KVM_GET_REGS, &registros);
+    int puestas = registros.rflags >> 9 & 1;
     printf("va por la dirección %llu, con las interrupciones %s\n",
-           registros.rip, registros.rflags >> 9 & 1 ? "puestas" : "apagadas");
+           registros.rip, puestas ? "puestas" : "apagadas");
     // endregion
 }

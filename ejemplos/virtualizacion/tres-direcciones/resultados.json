@@ -1,12 +1,12 @@
 {
   "id": "virtualizacion/tres-direcciones",
-  "huella": "9c563dd98540e9281ea83b9878f91e28f3fdd27f39ab6413371f90c308767d5f",
+  "huella": "7926a8e4bc33600da21611114fbfaad9f6fbfd94ca900e672c513854e6ecca49",
   "huellas": {
     "manifiesto": "6e4576b5d01bdcc56bb2d6a3d0734daf9ac443e051af48080bb5a2418684258c",
     "archivos": [
       {
         "nombre": "maquina.h",
-        "huella": "74dff84d28cfcbf2b96999232d717032b40be94fa2e6ade63ad2e96110730382"
+        "huella": "09fb4db886dce386843410465c052a7dd6085df24b039b1306c3206f62ea7b6f"
       },
       {
         "nombre": "invitado.s",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:46:30.530Z",
+  "ejecutado": "2026-12-23T02:55:26.856Z",
   "herramientas": {
     "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -30,7 +30,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 55.95
+    "carga": 62.88
   },
   "pasos": [
     {

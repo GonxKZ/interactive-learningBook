@@ -1,12 +1,12 @@
 {
   "id": "virtualizacion/globo",
-  "huella": "087898c22e089da490d6768784b34ec19ef52b423941b99a893a8f1b2efb5b82",
+  "huella": "727941daac21571f820255ea37568b19581b346d882c955bcb856a5521d25515",
   "huellas": {
     "manifiesto": "2577f8a9efb6ebecc863bb13457f424f0239c353542eea384082a285c11819af",
     "archivos": [
       {
         "nombre": "maquina.h",
-        "huella": "74dff84d28cfcbf2b96999232d717032b40be94fa2e6ade63ad2e96110730382"
+        "huella": "09fb4db886dce386843410465c052a7dd6085df24b039b1306c3206f62ea7b6f"
       },
       {
         "nombre": "invitado.c",
@@ -14,11 +14,11 @@
       },
       {
         "nombre": "anfitrion.c",
-        "huella": "a8ffcb2ee59a6f15b132b02163b62d00aa81da240b5c6f86384d59af11dcc0a9"
+        "huella": "88ae868ed33e83f3a63fb50b7ecfb38a02ab529b910456832dd5ee5c69970a8a"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:46:31.976Z",
+  "ejecutado": "2026-12-23T02:55:24.214Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -29,7 +29,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 55.95
+    "carga": 61.3
   },
   "pasos": [
     {

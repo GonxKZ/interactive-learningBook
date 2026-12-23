@@ -10,6 +10,7 @@ const lamina: Lamina = {
     'Es la línea de `operadores/llamada`. `tazas` es un `std::vector<Fraccion>` constante, y su tercera fracción es 1/4.',
     'Los candidatos se enseñan solo para la suma. Con los otros dos signos se hace lo mismo.',
     'Dentro de cada llamada hay más operadores, los que usa cada función por su cuenta.',
+    'El recorrido saca primero la taza y convierte después el 1. La norma no fija el orden entre esas dos cosas.',
     'El compilador suele poner el cuerpo de estas funciones en el sitio, y entonces no se ve ninguna llamada.',
   ],
   fuentes: [cpp23('§12.2.2.3, párr. 2, 3 y 8'), cpp23('§12.4.3 y §12.4.5')],

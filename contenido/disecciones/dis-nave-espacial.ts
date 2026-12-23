@@ -103,7 +103,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'La versión de la izquierda, que es `*this`, no se modifica.',
       porQue: 'Comparar no cambia nada, y tiene que funcionar también con versiones constantes.',
-      sinElla: 'No compilaría. Para `= default`, los dos lados tienen que ser `const Version&`.',
+      sinElla:
+        'No compilaría. En un miembro con `= default`, los dos lados tienen que ser `const Version&`. Como función amiga también puede recibir los dos por valor.',
     },
     {
       id: 'linea/default',

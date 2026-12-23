@@ -1,0 +1,37 @@
+{
+  "id": "error-numerico/seno",
+  "huella": "9cd7998eb15868f0858569575266cc10a020332da8b30cab24d0667de9af45ff",
+  "huellas": {
+    "manifiesto": "33639f2ccd6a80755292c46eaadab35d1187592bfd27644d46954525ab0bf5f1",
+    "archivos": [
+      {
+        "nombre": "seno.c",
+        "huella": "c70578702a5272be5164d00acfbc53aa531873791dff0c14b020f3ba52348f40"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T10:44:36.202Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "biblioteca",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 seno.c -o seno -lm && ./seno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.62286614728624845\n",
+      "errores": ""
+    },
+    {
+      "id": "compilador",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 seno.c -o seno -lm && ./seno",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0.62286614728624856\n",
+      "errores": ""
+    }
+  ]
+}

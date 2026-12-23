@@ -5,15 +5,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { calentar } from '../laboratorio/calentar.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
 // La muestra levanta un servidor de Vite: uno para todo el archivo, y las pruebas en fila.
 test.describe.configure({ mode: 'default' });
 let sitio: Sitio | null = null;
-test.beforeAll(async () => {
-  test.setTimeout(120_000);
+test.beforeAll(async ({ browser }) => {
+  test.setTimeout(240_000);
   sitio = await servirMuestra('/src/ui/laboratorio/Banco.muestra.astro');
+  await calentar(browser, sitio.url);
 });
 test.afterAll(async () => {
   await sitio?.cerrar();

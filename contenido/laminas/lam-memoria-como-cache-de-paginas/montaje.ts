@@ -10,6 +10,8 @@
  *
  * Ejes del motor: x a la derecha, y hacia arriba, z hacia quien mira. Una unidad es un centímetro de papel.
  */
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
+import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Montaje, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
 
@@ -24,11 +26,10 @@ export const REPOSO: Estado = { recorrido: 'falta-un-marco', paso: null };
 export const RECORRIDOS: readonly Estado['recorrido'][] = ['falta-un-marco', 'no-queda-nada'];
 
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
-export function estadoDelPaso(recorrido: string, paso: number): Estado {
-  const conocido = RECORRIDOS.find((uno) => uno === recorrido);
-  if (conocido === undefined) throw new RangeError(`El montaje no conoce el recorrido «${recorrido}»`);
-  return { recorrido: conocido, paso };
-}
+export const estadoDelPaso = ((recorrido, paso) => ({
+  recorrido: suRecorrido(RECORRIDOS, recorrido),
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
+})) satisfies EstadoDelPaso<Estado>;
 
 type Lista = 'activas' | 'inactivas' | 'libres';
 type Pagina = 'archivo' | 'anonima';

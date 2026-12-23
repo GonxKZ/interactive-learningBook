@@ -48,7 +48,7 @@ export const mesaDeLasCeldas: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 12,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'Después de tres lecturas, ¿qué número guarda cada puntero?',
+        pregunta: '¿Qué número guarda cada puntero después de tres lecturas?',
         opciones: GUARDAN,
         correcta: ([b, c]) => {
           const [uno, otro] = [b.estado.puntero, c.estado.puntero];

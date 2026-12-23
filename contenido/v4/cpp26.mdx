@@ -114,7 +114,9 @@ El resto se entiende por el nombre o tiene su sitio en otro capítulo. `cosas...
 
 <Nota titulo="Clang y #embed">
 
-Clang 21.1 acepta `#embed` en C++ y avisa de que es una extensión suya. No define `__cpp_pp_embed`, la macro que sirve para preguntar por él. Un programa prudente, que pregunte antes de usarlo, pensará que no lo tiene.
+Clang 21.1 acepta `#embed` en C++ y avisa de que es una extensión suya, pero no define `__cpp_pp_embed`, y quien pregunte por esa macro pensará que no lo tiene. Es mejor preguntar por el archivo, con `#if __has_embed("plano.txt")` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.2, párr. 4" />, que de paso dice si se encuentra:
+
+<Salida ejemplo="cpp26/pequenas" paso="preguntar" />
 
 </Nota>
 
@@ -162,7 +164,7 @@ El otro cambio no se ve en la salida. Esta función devuelve los puntos de descu
 
 <RayosX id="rx-comportamiento-erroneo" />
 
-En la primera capa ha supuesto que una variable sin valor no se lee nunca, y si eso es verdad, `socio` tiene que ser verdadero y la pregunta sobra. Con el relleno, el camino de quien no es socio tiene un valor, y Clang ya no puede borrarlo. Con la regla de C++26 tampoco podría hacer como que no existe.
+En la primera capa ha supuesto que una variable sin valor no se lee nunca, y si eso es verdad, `socio` tiene que ser verdadero y la pregunta sobra. Con el relleno, el camino de quien no es socio tiene un valor, y Clang ya no puede borrarlo. Con la regla de C++26 tendría que devolver en ese camino el valor que hubiera elegido, o pararse ahí.
 
 Aun con ella quedan maneras de hacerse daño. Un puntero sin valor no apunta a nada bueno, y seguirlo es tan indefinido como antes, igual que usar un `bool` cuyo byte no es ni verdadero ni falso <F id="07-paper-2024-koppe-p2795r5-erroneous-behavior" en="«Performance and security implications»" />. Y la regla es de variables locales. Lo que se pide con `new` y no se rellena sigue como estaba <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5, párr. 1" />.
 
@@ -186,7 +188,7 @@ Lo mismo se consigue hoy con el atributo propio de cada uno, que es lo que usa l
 
 La segunda defensa está en la biblioteca. Un `std::vector` de tres elementos sabe de sobra que `v[3]` está fuera, y la norma se limitaba a decir que eso no se hace. N5050 separa las condiciones de cada función en dos grupos. Unas se siguen dando por cumplidas. Las otras llevan delante *Hardened preconditions*, y en una <Define id="implementacion-endurecida">implementación endurecida</Define> se miran al ejecutar, antes de que la función haga nada <F id="07-spec-2026-wg21-cpp26-n5050" en="§16.3.2.4, párr. 3.5" />. Cada biblioteca decide si es endurecida o no, y tiene que decirlo <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.1, párr. 8" />.
 
-En el documento aparecen setenta veces, y casi todas dicen una de estas dos cosas: que un índice sea menor que un tamaño, o que haya algo dentro. La biblioteca ya tiene a mano lo que necesita para mirarlas.
+Hay setenta, y casi todas dicen una de estas dos cosas: que un índice sea menor que un tamaño, o que haya algo dentro. La biblioteca ya tiene a mano lo que necesita para mirarlas.
 
 libstdc++ 15 no se declara endurecida, porque no define las macros que lo anunciarían. Lo que sí tiene es la opción `_GLIBCXX_ASSERTIONS`, que se presentó en <C id="defensas-de-memoria">las defensas de la memoria</C>. Estos son dieciséis descuidos, y los dieciséis están en la lista de N5050:
 
@@ -242,19 +244,19 @@ Juntando los <C id="contratos">contratos</C>, estas son las tres ayudas que pone
 
 | Defensa | Lo que evita | Lo que no ve |
 |---|---|---|
-| Valor erróneo | Que salga lo que había en la pila, y que el compilador borre código por un olvido <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5" /> | Lo que se pide con `new`, y lo que se haga después con un puntero sin valor |
+| Valor erróneo | Que salga lo que había en la pila, y que por un olvido pueda pasar cualquier cosa <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5" /> | Lo que se pide con `new`, y lo que se haga después con un puntero sin valor |
 | Biblioteca endurecida | Salirse de un contenedor o abrir un `optional` vacío <F id="07-spec-2026-wg21-cpp26-n5050" en="§16.3.2.4, párr. 3.5" /> | Referencias a algo que ya no está, y arrays corrientes |
 | Contratos | Lo que el autor de la función haya escrito en `pre` y `post` <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.4.1" /> | Lo que no haya escrito, y todo si se compila sin comprobarlos |
 
 </Comparativa>
 
-Las tres encuentran el fallo al ejecutar, y solo si ese día se pasa por ahí. Ninguna hace que `vector_que_crece` deje de compilar. Había ideas para eso. Los *perfiles* de Stroustrup, que se explican en <C id="punteros-inteligentes">Punteros inteligentes</C>, lo rechazarían, y no han entrado. En las 2679 páginas de N5050 la palabra *profile* sale una vez, y es el nombre de un archivo en un ejemplo.
+Las tres encuentran el fallo al ejecutar, y solo si ese día se pasa por ahí. Ninguna hace que `vector_que_crece` deje de compilar. Había ideas para eso. Los *perfiles* de Stroustrup, que se explican en <C id="punteros-inteligentes">Punteros inteligentes</C>, lo rechazarían, y no han entrado. En las 2679 páginas de N5050 la palabra *profile* solo sale en un ejemplo, y es el nombre de un archivo.
 
 ## Una cadena de trabajo
 
 <Desarrolla tema="std-execution" />
 
-Desde C++11 se puede pedir un trabajo a otro hilo y esperar el resultado con un <T id="futuro" adelanto="un objeto al que se le pide el resultado y que espera si todavía no está">futuro</T>. Lo que no se le puede decir a un `std::future` es «cuando lo tengas, haz esto otro». Los autores de P2300 dicen que `std::async` y `std::future` son poco eficientes, difíciles de usar bien y muy poco generales <F id="08-paper-2024-dominiak-p2300r10-std-execution" en="§1.1" />, y proponen otra cosa, que ha entrado en C++26 con el nombre de `std::execution`. Su primer ejemplo, un poco recortado, es este. Ve señalando sus partes:
+Desde C++11 se puede pedir un trabajo a otro hilo y esperar el resultado con un <T id="futuro" adelanto="un objeto al que se le pide el resultado y que espera si todavía no está">futuro</T>. Lo que no se le puede decir a un `std::future` es «cuando lo tengas, haz esto otro». Los autores de P2300 dicen que `std::async` y `std::future` son poco eficientes, difíciles de usar bien y muy poco generales <F id="08-paper-2024-dominiak-p2300r10-std-execution" en="§1.1" />, y proponen otra cosa, que ha entrado en C++26 con el nombre de `std::execution`. Su primer ejemplo, un poco cambiado, es este. Ve señalando sus partes:
 
 <Diseccion id="dis-cadena-de-emisores" />
 
@@ -284,7 +286,7 @@ Los nombres son tres:
 
 - Un **emisor** describe un trabajo que acabará dando algo. N5050 dice que es «una fábrica» de operaciones <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párr. 9" />. `empieza`, `trece` y `suma` son emisores.
 - Un **receptor** sabe qué hacer cuando ese trabajo acabe. Tiene tres entradas, una para un valor, otra para un error y otra por si lo cancelan <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párr. 5" />.
-- Un **planificador** representa el sitio en el que se trabaja. Puede ser un hilo concreto, un grupo de hilos o un acelerador <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párr. 1" />.
+- Un **planificador** representa el sitio en el que se trabaja. Puede ser un hilo concreto, un grupo de hilos o un acelerador <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.3, párrs. 1 y 10" />.
 
 Quien une un emisor con un receptor es `connect`, y de ahí sale una operación que se puede poner en marcha con `start`. Así es el `then` del juguete:
 
@@ -308,7 +310,7 @@ Vuelve a mirar la salida. «Por aquí no se pasa» no está. `then` solo atiende
 
 <Nota titulo="Un juguete incompleto">
 
-No sabe cancelar, porque sus receptores no tienen `set_stopped`. Tampoco sabe esperar a varias cadenas a la vez, que es `when_all` <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.12" />, y abre un hilo nuevo para cada trabajo, cuando `get_parallel_scheduler` da un planificador ya hecho <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.15" />. Y una cadena también se puede escribir como una <T id="corutina">corutina</T>, con el tipo `task` del que se habla en <C id="corutinas-en-cpp">Corutinas en C++</C>.
+Su `sync_wait` da el valor a secas, y el de la norma lo da en una tupla dentro de un `optional`, como se veía al desmontar la cadena. No sabe cancelar, porque sus receptores no tienen `set_stopped`. Tampoco sabe esperar a varias cadenas a la vez, que es `when_all` <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.9.12.12" />, y abre un hilo nuevo para cada trabajo, cuando `get_parallel_scheduler` da un planificador ya hecho <F id="07-spec-2026-wg21-cpp26-n5050" en="§33.15" />. Y una cadena también se puede escribir como una <T id="corutina">corutina</T>, con el tipo `task` del que se habla en <C id="corutinas-en-cpp">Corutinas en C++</C>.
 
 </Nota>
 
@@ -395,8 +397,8 @@ Otra vez las veintiuna, ahora con su documento, su sitio en N5050 y el valor de 
 La <T id="macro-de-prueba-de-rasgo">macro</T> es lo único de la tabla que puede leer un programa. Se pregunta con una fecha, como en `#if __cpp_pack_indexing >= 202311`, y conviene fijarse en tres casos:
 
 - `__cpp_structured_bindings` vale 202403 en GCC 15.2 y 202411 en N5050. GCC tiene una parte, y lo que no compila, el paquete en una ligadura, es de lo que llegó después.
-- `__cpp_pp_embed` no existe en Clang 21.1, y `#embed` funciona. La macro puede pecar de prudente.
-- Cuatro no tienen ninguna. Para un atributo hay otra pregunta, `__has_cpp_attribute(indeterminate)`. Para las demás solo queda probar.
+- `__cpp_pp_embed` no existe en Clang 21.1, y `#embed` funciona. Para ese caso está `__has_embed`, que ya se ha visto.
+- Cuatro no tienen ninguna. Para un atributo hay otra pregunta, `__has_cpp_attribute(indeterminate)`, y para las demás solo queda probar.
 
 En el instrumento se elige un compilador y una versión, y se ve qué sabe hacer:
 

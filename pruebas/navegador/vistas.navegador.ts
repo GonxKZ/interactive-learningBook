@@ -3,14 +3,15 @@
  * pueda tocar, que ningún rótulo pise a otro ni se corte, y que lo que cambia se note con los ojos. Lo que se
  * sabe sin medir ya lo ha mirado `pruebas/laboratorio/vistas.prueba.ts`.
  */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Browser, Page } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 import { ARGUMENTOS_DE_CHROME, auditarCondicion } from '../../herramientas/auditoria/navegador/auditar.ts';
 import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts';
 import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
+import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
 import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 import type { Ventana } from '../laboratorio/en-el-libro.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
@@ -53,12 +54,16 @@ test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
 const PLAZO = 600_000;
 test.describe.configure({ timeout: PLAZO });
 
+/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
+const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
 let hojas: Hojas | undefined;
 test.beforeAll(async () => {
   test.setTimeout(PLAZO);
   hojas = await abrirHojas();
 });
 test.afterAll(async () => {
+  // El mismo proceso puede volver a este archivo más tarde, con otro servidor: lo elegido llevaba la dirección de este.
+  yaElegidas.clear();
   await hojas?.cerrar();
 });
 
@@ -70,9 +75,6 @@ const dibujar: Hojas['dibujar'] = async (mesa, cuales) => abiertas().dibujar(mes
 
 /** Momentos en los que se mira lo que más tarda. Con más, serían demasiados minutos para tantas mesas. */
 const CON_CUIDADO = 16;
-
-/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
-const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
 
 /** La hoja con los momentos en los que es más fácil que algo falle, elegidos después de verlos todos colocados. */
 async function dibujarAlgunos(browser: Browser, mesa: IdMotor): ReturnType<Hojas['dibujar']> {
@@ -232,7 +234,7 @@ test('dos historias que se comparan pueden medir distinto', async ({ page }) => 
 /** Un libro de páginas de 300 × 400 px. La lámina tiene un título, su papel con el dibujo y la tira, y un pie. */
 const enUnLibro = (alto: number, estilo = ''): string => `<style>* { margin: 0 }
     .paginas { box-sizing: border-box; inline-size: 340px; block-size: 440px; padding: 20px; columns: 300px;
-      column-gap: 40px; column-fill: auto; overflow: hidden; font: 10px / 20px monospace }
+      column-gap: 40px; column-fill: auto; overflow: hidden; font: 11px / 20px monospace }
     .banco__hoja { break-inside: avoid; box-shadow: 0 0 0 1px } .banco__dibujo { block-size: ${alto}px }
     .molde { display: none } ${estilo}</style>
   <main class="paginas"><p>Antes.</p><figure class="banco-marco" data-escena="una"><p>Título</p>
@@ -293,6 +295,12 @@ for (const [que, alto, estilo, dice] of [
     '.banco__dibujo { inline-size: 330px }',
     ['algo se sale 30 px por la derecha'],
   ],
+  [
+    'con la letra pequeña',
+    20,
+    '.banco__dibujo { font-size: 9px }',
+    ['la letra de «a» mide 9.0 px y tiene que medir 11'],
+  ],
 ] as const) {
   test(`en el libro, un dibujo ${que}`, async ({ page }) => {
     await page.setContent(enUnLibro(alto, estilo));
@@ -324,6 +332,19 @@ test('en el libro, dos renglones de código seguidos de un dibujo no se pisan', 
   expect(entreLosDos).toBeGreaterThanOrEqual(-0.5);
 });
 
+test('en el libro, una respuesta de más de una página se tapa con una solapa que cabe en ella', async ({
+  page,
+}) => {
+  const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
+  await abrirElLibro(page, `${origen}${pagina}`, { ancho: 320, alto: 568, letra: 100 });
+  const solapas = await page.locator('.solapa__debajo > div').evaluateAll((respuestas) => {
+    for (const respuesta of respuestas) respuesta.textContent = 'Una respuesta larga. '.repeat(80);
+    return respuestas.length;
+  });
+  expect(solapas).toBeGreaterThan(0);
+  expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
+});
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;
@@ -335,20 +356,6 @@ test('dos momentos que solo se diferencian en un atributo se ven iguales', async
   await page.setContent(`<style>[data-fase='dentro'] { font-weight: 700 }</style>${hoja}`);
   expect(await momentosQueSeVenIguales(page)).toEqual([]);
 });
-
-/**
- * Los fallos que encuentra axe. Se le quita uno: que el texto de una pieza no esté en su nombre accesible. Pide que
- * se pueda decir en voz alta lo que pone en un botón, y lo que lleva escrito una pieza no es su nombre sino un dato
- * («copia 1»); el nombre completo («La copia del hilo 1: 1») lo pone el banco.
- */
-async function fallosDeAccesibilidad(pagina: Page): Promise<readonly string[]> {
-  const { violations } = await new AxeBuilder({ page: pagina }).include('main').analyze();
-  return violations.flatMap(({ id, nodes }) =>
-    nodes
-      .filter(({ html }) => id !== 'label-content-name-mismatch' || !/^<[^>]* data-pieza=/u.test(html))
-      .map(({ html }) => `${id}: ${html}`),
-  );
-}
 
 /** La hoja no se mueve sola: solo salta al cargar la letra, que el libro pide por adelantado. */
 const NO_ES_DEL_DIBUJO: readonly ClaseDeDefecto[] = ['salto'];
@@ -400,7 +407,15 @@ function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
   });
 }
 
-for (const mesa of dibujadas) {
+const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
+test(resumen, () => {
+  expect(mirados.length + sinMirar.length).toBe(dibujadas.length);
+});
+for (const mesa of sinMirar) {
+  test.skip(`${mesa}: esta vez no se mira`, () => undefined);
+}
+
+for (const mesa of mirados) {
   // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
   for (const condicion of CONDICIONES) {
     test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {

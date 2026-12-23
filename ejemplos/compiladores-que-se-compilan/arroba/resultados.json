@@ -1,0 +1,131 @@
+{
+  "id": "compiladores-que-se-compilan/arroba",
+  "huella": "376c13630fc98302a41f7d87309634d27ba8b8eb0652631b44a6a56be2932200",
+  "huellas": {
+    "manifiesto": "026f0b8f00dc5f929ae01f50ebc5d33883d81ebcaefce1262215da0e6f0225f2",
+    "archivos": [
+      {
+        "nombre": "cero.c",
+        "huella": "36d44e7fbf1644dc10bf60075d96d5ff0e8ec9ed1da4ef8e4279330850bc4b53"
+      },
+      {
+        "nombre": "arroba.arr",
+        "huella": "15de60afbc2142b256f76f7cb8f3754f0b699b3e2d56c1892939da459a38e916"
+      },
+      {
+        "nombre": "hola.arr",
+        "huella": "c73753db520acfbc25012913550fe6fd0e8fbb980a75632a636a89bad5cd0557"
+      },
+      {
+        "nombre": "con-v.arr",
+        "huella": "7dbda10a8de1dbddc8dd4653c00fdb69c1b49da5d30e57f8b5c731471469ef35"
+      },
+      {
+        "nombre": "ensena.arr",
+        "huella": "f702c641cadb35b472f2264e5909ccc0e3cb3acc8ef322aacb5983cd3d6c604f"
+      },
+      {
+        "nombre": "recuerdos.txt",
+        "huella": "32f94825320fcf74cb0534daaa7d95be80a5e2bb47c0ab5d13cf03dd5e3fa287"
+      },
+      {
+        "nombre": "mete.py",
+        "huella": "114476d29010455b14489606581acb231b11f44e60e86e923cdadece3b8b7820"
+      },
+      {
+        "nombre": "otro.py",
+        "huella": "c86d4c2c25818fe5023a0a3b20ce94385cbaf0c6015c71921625f205e3c4083f"
+      },
+      {
+        "nombre": "compila.sh",
+        "huella": "abdea31a98b0f1e71649bff5c79690ffe6a750d14b21372835c33321b4090023"
+      },
+      {
+        "nombre": "compara.sh",
+        "huella": "666719b6018902a7d24b45b40d34ba8cf1590a538ba562963d79a9bf483442e4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:38:17.817Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "traduce",
+      "orden": "cp cero.c salida.c && gcc salida.c -o cero && ./cero < hola.arr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "#include <stdio.h>\n\nint main(void) {\n  printf(\"hola%c\", 10);\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "hola",
+      "orden": "sh compila.sh cero hola.arr hola && ./hola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\n",
+      "errores": ""
+    },
+    {
+      "id": "etapas",
+      "orden": "remata=clang sh compila.sh cero arroba.arr uno && sh compila.sh uno arroba.arr dos && sh compila.sh dos arroba.arr tres && sh compara.sh uno dos && sh compara.sh dos tres && sh compara.sh cero tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno y dos son distintos\ndos y tres son iguales, byte a byte\ncero y tres son iguales, byte a byte\n",
+      "errores": ""
+    },
+    {
+      "id": "niega",
+      "orden": "./tres < con-v.arr > /dev/null",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "no conozco esa letra: v\n"
+    },
+    {
+      "id": "ensena",
+      "orden": "sh compila.sh tres ensena.arr sabe && sh compila.sh sabe con-v.arr recuerda && sh compara.sh sabe recuerda && ./recuerda < con-v.arr | grep \"'v'\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sabe y recuerda son iguales, byte a byte\n  if (letra == 'v') return 11;\n",
+      "errores": ""
+    },
+    {
+      "id": "recuerdos",
+      "orden": "python3 mete.py > con-recuerdos.arr && sh compila.sh tres con-recuerdos.arr amable && sh compila.sh amable hola.arr hola && ./hola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recuerdos del compilador\nhola\n",
+      "errores": ""
+    },
+    {
+      "id": "limpio",
+      "orden": "sh compila.sh amable arroba.arr nieto && sh compila.sh nieto arroba.arr bisnieto && sh compila.sh bisnieto hola.arr hola && ./hola && echo \"veces que sale «recuerdos» en arroba.arr: $(grep -c recuerdos arroba.arr)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recuerdos del compilador\nhola\nveces que sale «recuerdos» en arroba.arr: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "se-repite",
+      "orden": "sh compara.sh nieto bisnieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nieto y bisnieto son iguales, byte a byte\n",
+      "errores": ""
+    },
+    {
+      "id": "aparte",
+      "orden": "python3 otro.py < arroba.arr > salida.c && clang salida.c -o aparte && sh compila.sh aparte arroba.arr comprobado && sh compara.sh aparte tres && sh compara.sh comprobado tres && sh compara.sh comprobado bisnieto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aparte y tres son distintos\ncomprobado y tres son iguales, byte a byte\ncomprobado y bisnieto son distintos\n",
+      "errores": ""
+    }
+  ]
+}

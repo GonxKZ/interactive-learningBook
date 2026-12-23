@@ -1,0 +1,45 @@
+{
+  "id": "orden-de-evaluacion/casilla",
+  "titulo": "Guardar en una casilla, en otros lenguajes",
+  "archivos": [
+    "Casilla.java",
+    "casilla.py",
+    "casilla.rs"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "java Casilla.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "izquierda derecha "
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 casilla.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "derecha izquierda "
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2021 casilla.rs -o casilla && ./casilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "derecha izquierda "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

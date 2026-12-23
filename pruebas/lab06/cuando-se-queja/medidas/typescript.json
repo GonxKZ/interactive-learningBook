@@ -1,0 +1,495 @@
+{
+  "herramientas": ["Version 6.0.3", "v24.21.0"],
+  "mensajes": [
+    "caso.ts(27,11): error TS2339: Property 'comparar' does not exist on type 'T'.\ncaso.ts(28,11): error TS2339: Property 'comparar' does not exist on type 'T'.\ncaso.ts(29,7): error TS2339: Property 'mostrar' does not exist on type 'T'.",
+    "file://caso.ts:29\n    a.mostrar();\n      ^\n\nTypeError: a.mostrar is not a function\n    at mayor (file://caso.ts:29:7)\n    at file://caso.ts:33:13\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.21.0",
+    "file://caso.ts:27\n    if (a.comparar(b) > 0) return a;\n          ^\n\nTypeError: a.comparar is not a function\n    at mayor (file://caso.ts:27:11)\n    at file://caso.ts:33:13\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.21.0",
+    "caso.ts(29,7): error TS2339: Property 'mostrar' does not exist on type 'T'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto>'.\n  Property 'comparar' is missing in type 'Punto' but required in type 'Comparable<Punto>'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Comparable<Punto>'.",
+    "caso.ts(27,11): error TS2339: Property 'comparar' does not exist on type 'T'.\ncaso.ts(28,11): error TS2339: Property 'comparar' does not exist on type 'T'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Mostrable'.\n  Property 'mostrar' is missing in type 'Carta' but required in type 'Mostrable'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Mostrable'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Mostrable'.\n  Property 'mostrar' is missing in type 'Punto' but required in type 'Mostrable'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Mostrable'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'.\n  Property 'mostrar' is missing in type 'Carta' but required in type 'Mostrable'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Comparable<Carta> & Mostrable'.",
+    "caso.ts(33,19): error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto> & Mostrable'.\n  Property 'comparar' is missing in type 'Punto' but required in type 'Comparable<Punto>'.\ncaso.ts(33,47): error TS2339: Property 'n' does not exist on type 'Comparable<Punto> & Mostrable'."
+  ],
+  "casos": [
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        }
+      ],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        }
+      ],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "TypeError: a.mostrar is not a function",
+          "largo": 12,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;", "a.mostrar();"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 3,
+          "entero": 0
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        }
+      ],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        }
+      ],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "TypeError: a.mostrar is not a function",
+          "largo": 12,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        },
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Punto(7), new Punto(9)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto>'.",
+          "largo": 3,
+          "entero": 4
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error TS2339: Property 'mostrar' does not exist on type 'T'.",
+          "largo": 1,
+          "entero": 3
+        },
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Punto(7), new Punto(7)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto>'.",
+          "largo": 3,
+          "entero": 4
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        }
+      ],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        }
+      ],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        },
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Carta(7), new Carta(9)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Mostrable'.",
+          "largo": 3,
+          "entero": 6
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        },
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Carta(7), new Carta(7)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Mostrable'.",
+          "largo": 3,
+          "entero": 6
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "TypeError: a.mostrar is not a function",
+          "largo": 12,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        },
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Punto(7), new Punto(9)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Mostrable'.",
+          "largo": 3,
+          "entero": 7
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.comparar(b) > 0) return a;", "if (b.comparar(a) > 0) return b;"],
+          "mensaje": "error TS2339: Property 'comparar' does not exist on type 'T'.",
+          "largo": 2,
+          "entero": 5
+        },
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Punto(7), new Punto(7)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Mostrable'.",
+          "largo": 3,
+          "entero": 7
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Carta(7), new Carta(9)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'.",
+          "largo": 3,
+          "entero": 8
+        }
+      ],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Carta(7), new Carta(7)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Carta' is not assignable to parameter of type 'Comparable<Carta> & Mostrable'.",
+          "largo": 3,
+          "entero": 8
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "TypeError: a.mostrar is not a function",
+          "largo": 12,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Punto(7), new Punto(9)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto> & Mostrable'.",
+          "largo": 3,
+          "entero": 9
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["console.log(mayor(new Punto(7), new Punto(7)).n);"],
+          "mensaje": "error TS2345: Argument of type 'Punto' is not assignable to parameter of type 'Comparable<Punto> & Mostrable'.",
+          "largo": 3,
+          "entero": 9
+        },
+        {
+          "momento": "ejecutar",
+          "senala": ["if (a.comparar(b) > 0) return a;"],
+          "mensaje": "TypeError: a.comparar is not a function",
+          "largo": 12,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "idiomas-de-cpp-y-rust/valor",
+  "huella": "cb4427ed91bef1602a56a07b12c24af2f1ff11237546a10d7aca1df6daf03f93",
+  "huellas": {
+    "manifiesto": "e38d8b809ccd32ed22287645d0de6dd5e32c88b67f4337b2d9908f34bb125f79",
+    "archivos": [
+      {
+        "nombre": "sin-destructor.hpp",
+        "huella": "643f5d63729e85b7c9bbbde3d47ed7c24a85593f19de02c9baf9eb718f2ad8a1"
+      },
+      {
+        "nombre": "nivel.cpp",
+        "huella": "15c361929ae7afc047ec979da3487cfd4fd79aa54e152b6ee7c5848ceda01298"
+      },
+      {
+        "nombre": "copia.cpp",
+        "huella": "2a76adc1713d22af4f02c250c54247f9062f5139690a2fc87242893653d13e83"
+      },
+      {
+        "nombre": "constante.cpp",
+        "huella": "e2d5e971ef7e65bfd6cfaa5cf49257b22398e27b49e4639a8282e89166642720"
+      },
+      {
+        "nombre": "indirecto.hpp",
+        "huella": "68160229c2e80900ef6250623e526d1559654af19700a24956beeda8e0b1bf1e"
+      },
+      {
+        "nombre": "emisor.hpp",
+        "huella": "dc2a002224952e233e2b742e03d765e4ef3be58bc4954b56b82062b5bf98b62c"
+      },
+      {
+        "nombre": "emisor.cpp",
+        "huella": "d7be396ad863df8c4b04de9b31ea1508b3f510a436a0294d0a3db2a470ac9323"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "cff2636d59d828b5cf7fba40fa272d4fdc0045e9b4bdda542645068ed10042ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:48.319Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-destructor",
+      "orden": "g++ -std=c++23 -c nivel.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "In file included from /usr/include/c++/15/memory:80,\n                 from sin-destructor.hpp:2,\n                 from nivel.cpp:1:\n/usr/include/c++/15/bits/unique_ptr.h: In instantiation of ‘constexpr void std::default_delete<_Tp>::operator()(_Tp*) const [with _Tp = Emisor::Dentro]’:\n/usr/include/c++/15/bits/unique_ptr.h:398:17:   required from ‘constexpr std::unique_ptr<_Tp, _Dp>::~unique_ptr() [with _Tp = Emisor::Dentro; _Dp = std::default_delete<Emisor::Dentro>]’\n  398 |           get_deleter()(std::move(__ptr));\n      |           ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~\nsin-destructor.hpp:4:7:   required from here\n    4 | class Emisor {\n      |       ^~~~~~\n/usr/include/c++/15/bits/unique_ptr.h:90:23: error: invalid application of ‘sizeof’ to incomplete type ‘Emisor::Dentro’\n   90 |         static_assert(sizeof(_Tp)>0,\n      |                       ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "copia",
+      "orden": "g++ -std=c++23 -fmax-errors=1 -c copia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "copia.cpp: In function ‘void duplica(const Emisor&)’:\ncopia.cpp:13:47: error: use of deleted function ‘Emisor::Emisor(const Emisor&)’\n   13 | void duplica(const Emisor& e) { Emisor otro = e; }\n      |                                               ^\ncopia.cpp:3:7: note: ‘Emisor::Emisor(const Emisor&)’ is implicitly deleted because the default definition would be ill-formed:\n    3 | class Emisor {\n      |       ^~~~~~\ncompilation terminated due to -fmax-errors=1.\n"
+    },
+    {
+      "id": "constante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror constante.cpp -o constante && ./constante",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes 7\ndespués 0\n",
+      "errores": ""
+    },
+    {
+      "id": "indirecto",
+      "orden": "g++ -std=c++26 -Wall -Wextra -Wpedantic -Werror usa.cpp emisor.cpp -o usa && ./usa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno 7, otro 0\nsizeof 8\nesta biblioteca no trae std::indirect\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "detectores-de-memoria/indefinido",
+  "titulo": "Cinco cuentas que C no define",
+  "archivos": [
+    "cuentas.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "gcc -std=c23 -g -fsanitize=undefined,float-cast-overflow cuentas.c -o cuentas && ./cuentas 2>&1 | grep 'runtime error' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow"
+      }
+    },
+    {
+      "id": "codigo-de-salida",
+      "titulo": "El código de salida, de una manera y de la otra",
+      "orden": "for o in '' -fno-sanitize-recover=all; do gcc -std=c23 -g -fsanitize=undefined $o cuentas.c -o cuentas; ./cuentas >/dev/null 2>&1; echo \"${o:-sin nada}: código $?\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-fno-sanitize-recover=all: código 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

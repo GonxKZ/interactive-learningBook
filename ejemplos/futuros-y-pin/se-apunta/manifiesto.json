@@ -1,0 +1,33 @@
+{
+  "id": "futuros-y-pin/se-apunta",
+  "titulo": "Un valor que se apunta a sí mismo",
+  "archivos": [
+    "se-apunta.rs",
+    "rompe.rs"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "Antes y después de moverlo",
+      "orden": "rustc --edition 2024 se-apunta.rs && ./se-apunta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después: false"
+        }
+      }
+    },
+    {
+      "id": "rompe",
+      "titulo": "Con Valgrind",
+      "orden": "rustc --edition 2024 rompe.rs && valgrind ./rompe 2>&1 | grep -m 2 -E 'Invalid read|bytes inside' | sed -E 's/==[0-9]+== *//; s/Address 0x[0-9a-f]+/Address …/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Invalid read of size 1"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

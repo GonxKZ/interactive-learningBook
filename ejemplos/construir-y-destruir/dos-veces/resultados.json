@@ -1,0 +1,36 @@
+{
+  "id": "construir-y-destruir/dos-veces",
+  "huella": "da20bf8d82ffc6d86d381e0283d9b69882e9e7e6a4ec9b2c75e508b465c3fe6c",
+  "huellas": {
+    "manifiesto": "e1cd4646ad6b9f9e88fc20149f10f2c4325852b9ab9847fa178c0f26db0a0d8b",
+    "archivos": [
+      {
+        "nombre": "dos-veces.cpp",
+        "huella": "4d7cf10f52bdafe406889d467a16b667827605358f94331116ca075254628213"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:27:18.435Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 39.28
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-veces.cpp -o dos-veces && stdbuf -oL ./dos-veces",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "nace\nmuere\nfin\nmuere\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    }
+  ]
+}

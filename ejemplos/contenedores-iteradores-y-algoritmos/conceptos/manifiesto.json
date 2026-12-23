@@ -1,0 +1,55 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/conceptos",
+  "titulo": "A qué categoría llega cada uno",
+  "determinista": true,
+  "archivos": [
+    "etiqueta.cpp",
+    "escalera.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "etiqueta",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un salto\n2 pasos\nun salto\n2 pasos\n40 40"
+        }
+      }
+    },
+    {
+      "id": "etiqueta-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra etiqueta.cpp -o etiqueta && ./etiqueta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un salto\n2 pasos\nun salto\n2 pasos\n40 40"
+        }
+      }
+    },
+    {
+      "id": "escalera",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escalera.cpp -o escalera && ./escalera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector         contiguo\ndeque          aleatorio\nlist           bidireccional"
+        }
+      }
+    },
+    {
+      "id": "escalera-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escalera.cpp -o escalera && ./escalera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector         contiguo\ndeque          aleatorio\nlist           bidireccional"
+        }
+      }
+    }
+  ]
+}

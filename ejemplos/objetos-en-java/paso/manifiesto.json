@@ -1,0 +1,13 @@
+{
+  "id": "objetos-en-java/paso",
+  "titulo": "Qué se copia al llamar a un método",
+  "archivos": ["Particula.java", "Mueve.java", "Intercambia.java", "Parecidos.java", "intercambia.cpp", "intercambia.py"],
+  "pasos": [
+    { "id": "mueve", "titulo": "Cambiar un campo dentro del método", "orden": "javac Mueve.java && java Mueve", "espera": { "clase": "exito", "salida": { "contiene": "a está en 11" } } },
+    { "id": "intercambia", "titulo": "Intercambiar los parámetros", "orden": "javac Intercambia.java && java Intercambia", "espera": { "clase": "exito", "salida": { "patron": "^a está en 10\\nb está en 20$" } } },
+    { "id": "cpp", "titulo": "En C++, con parámetros por referencia", "orden": "g++ -std=c++23 -Wall -Wextra intercambia.cpp -o intercambia && ./intercambia", "espera": { "clase": "exito", "salida": { "patron": "^a está en 20\\nb está en 10$" } } },
+    { "id": "python", "titulo": "En Python", "orden": "python3 intercambia.py", "espera": { "clase": "exito", "salida": { "patron": "^a está en 10\\nb está en 20$" } } },
+    { "id": "parecidos", "titulo": "Un objeto, un array, un Integer y un String", "orden": "javac Parecidos.java && java Parecidos", "espera": { "clase": "exito", "salida": { "contiene": "reasigna: 10" } } }
+  ],
+  "determinista": true
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { analizar } from './analizador.ts';
 import type { Analisis } from './analizador.ts';
 import type { Declarador, Sentencia } from './arbol.ts';
+import { noSeLee } from './consejos.ts';
 
 /** El declarador en forma de lista, de fuera hacia dentro: `(puntero (array 3 a))`. */
 function resumir(texto: string, declarador: Declarador): string {
@@ -122,6 +123,54 @@ describe('el analizador de declaraciones', () => {
     expect(ultima?.clase === 'expresion' ? ultima.expresion.clase : null).toBe('binaria');
   });
 
+  it.each([
+    // Lo de dentro del paréntesis no puede ser un declarador: se hace un valor y se tira.
+    ['T(5);', 'expresion'],
+    ['T{};', 'expresion'],
+    ['T();', 'expresion'],
+    ['T(a.n);', 'expresion'],
+    ['T((a = b));', 'expresion'],
+    ['T(f(a));', 'expresion'],
+    ['T(f(T(5)));', 'expresion'],
+    ['T(T(6));', 'expresion'],
+    ['T(a) + 1;', 'expresion'],
+    ['T(a).n;', 'expresion'],
+    ['int(3);', 'expresion'],
+    // Y si puede serlo, declara ([stmt.ambig] ¶1).
+    ['T(x);', 'declaracion'],
+    ['T(*x);', 'declaracion'],
+    ['T(x) = a;', 'declaracion'],
+    ['T(x), y;', 'declaracion'],
+    ['T(x)[3];', 'declaracion'],
+    ['T(x[3]);', 'declaracion'],
+    ['T(x());', 'declaracion'],
+    ['T(x(int));', 'declaracion'],
+  ])('`%s` es una %s', (texto, clase) => {
+    const antes = 'struct T { int n; T(int); };\nT f(T);\nextern T a, b;\n';
+    expect(sentencias(analizar(antes + texto, 'cpp')).at(-1)?.clase).toBe(clase);
+  });
+
+  it.each([
+    ['(T{1})++', 'sufija'],
+    ['(T(1)) + a', 'binaria'],
+    ['(T(T(1))) + a', 'binaria'],
+    ['(T)+a', 'molde'],
+    ['(int (*)(int))p', 'molde'],
+    ['(int T::*)p', 'molde'],
+    // Dentro, `T()` podría ser una función que devuelve un `T`. Lo que le sigue dice que es un objeto.
+    ['(T().n)', 'parentesis'],
+    ['(T()->n)', 'parentesis'],
+    ['(T()++)', 'parentesis'],
+    ['(T()--)', 'parentesis'],
+    ['(T().*pmf)()', 'llamada'],
+    ['(T()->*pmf)()', 'llamada'],
+  ])('en `%s`, el paréntesis encierra lo que parece', (texto, clase) => {
+    const antes = 'struct T { int n; T(int); };\nextern T a;\nextern int* p;\n';
+    const ultima = sentencias(analizar(`${antes}a, ${texto};`, 'cpp')).at(-1);
+    const coma = ultima?.clase === 'expresion' ? ultima.expresion : null;
+    expect(coma?.clase === 'binaria' ? coma.derecha.clase : null).toBe(clase);
+  });
+
   it('lee plantillas, paquetes, conceptos y el parámetro explícito de objeto', () => {
     const [plantilla] = sentencias(analizar('template <class... Ts> void f(Ts&&... args);', 'cpp'));
     expect(plantilla?.clase).toBe('plantilla');
@@ -228,5 +277,99 @@ describe('el analizador de declaraciones', () => {
       'declarador:array',
       'sentencia',
     ]);
+  });
+});
+
+describe('los miembros llamados por su nombre completo', () => {
+  it.each([
+    'int a = s.S::z;',
+    'int a = p->S::z;',
+    'int a = (s.~S(), 1);',
+    'int a = (s.operator=(t), 1);',
+    'int a = s.::S::z;',
+  ])('`%s` puede estar bien, y dice que no se lee', (texto) => {
+    const { errores } = analizar(texto, 'cpp');
+    expect(errores.length).toBeGreaterThan(0);
+    expect(errores.map(noSeLee)[0]).toBe(true);
+  });
+
+  it('en C, `operator` es un nombre como otro cualquiera', () => {
+    expect(analizar('int a = s.operator;', 'c').errores).toEqual([]);
+  });
+
+  it('lo que no es un nombre sigue siendo un error', () => {
+    const { errores } = analizar('int a = s.3;', 'cpp');
+    expect(errores.map(noSeLee)).not.toContain(true);
+    expect(errores).not.toEqual([]);
+  });
+});
+
+describe('lo que no se conoce de la biblioteca', () => {
+  it.each([
+    ['template <class T> void f(T x) requires std::three_way_comparable<T>;', 'std::three_way_comparable'],
+    ['template <class T> void f(T x) requires std::is_integral<T>::value;', 'std::is_integral'],
+    ['template <class T> std::enable_if_t<true, T> f(T x);', 'std::enable_if_t'],
+    ['template <class T> void f(std::common_type_t<T, int> x);', 'std::common_type_t'],
+    ['template <std::regular_invocable T> void f(T x);', 'std::regular_invocable'],
+    ['void f(std::regular_invocable auto x);', 'std::regular_invocable'],
+    ['std::barrier b;', 'std::barrier'],
+    ['int a = std::numeric_limits<int>::max();', 'std::numeric_limits'],
+  ])('`%s` puede estar bien, y dice que no conoce `%s`', (texto, nombre) => {
+    const [error] = analizar(texto, 'cpp').errores;
+    expect(error?.mensaje).toContain(`Esta mesa no conoce \`${nombre}\``);
+    expect(error?.limite).toBe(true);
+  });
+
+  it('lo que no es de la biblioteca sí tiene que estar declarado', () => {
+    for (const texto of ['Barrera b;', 'void f(Entero auto x);']) {
+      const [error] = analizar(texto, 'cpp').errores;
+      expect(error?.mensaje).toContain('no está declarado');
+      expect(error).not.toHaveProperty('limite');
+    }
+  });
+});
+
+describe('la última `,`', () => {
+  it.each(['int a = f(1,);', 'int a = f(1, );', 'int a(1,);'])('en `%s` falta un argumento', (texto) => {
+    expect(analizar(texto, 'cpp').errores.map(({ mensaje }) => mensaje)).toEqual([
+      'Detrás de la última `,` falta un argumento.',
+    ]);
+  });
+
+  it('entre llaves puede quedarse suelta', () => {
+    expect(analizar('int a[] = {1, 2,};', 'cpp').errores).toEqual([]);
+    expect(analizar('int a[] = {1, 2,};', 'c').errores).toEqual([]);
+  });
+});
+
+describe('una declaración que no es de una función', () => {
+  const S = 'struct S { S(int); S(S); }; template <class T> struct Caja { Caja(T); };';
+  it.each([
+    ['S x(S{1});', 'variable'],
+    ['Caja<int> x(int(3));', 'variable'],
+    ['Caja<Caja<int>> x(Caja<int>{1});', 'variable'],
+    ['S x(int);', 'funcion'],
+    ['S x(S (*)(int));', 'funcion'],
+    ['Caja<int> x(Caja<int>);', 'funcion'],
+  ])('`%s` declara una %s', (texto, esperado) => {
+    const [, , ultima] = sentencias(analizar(`${S} ${texto}`, 'cpp'));
+    const [primero] = ultima?.clase === 'declaracion' ? ultima.declaradores : [];
+    expect(primero?.declarador.forma === 'funcion' ? 'funcion' : 'variable').toBe(esperado);
+  });
+});
+
+describe('el nombre de una plantilla dentro de su propia clase', () => {
+  it.each([
+    'template <class T> struct Caja { Caja(const Caja<T> &); };',
+    'template <class T> struct Caja { Caja(const Caja &); Caja<T> *otra; Caja<int> de; };',
+    'template <class T> struct Caja { struct Dentro { Caja<T> *fuera; }; };',
+  ])('%s', (texto) => {
+    expect(analizar(texto, 'cpp').errores).toEqual([]);
+  });
+
+  it('en una clase corriente no lleva argumentos', () => {
+    expect(analizar('struct Caja { Caja(const Caja<int> &); };', 'cpp').errores).not.toEqual([]);
+    const despues = 'template <class T> void f(T x); struct Caja { Caja(const Caja<int> &); };';
+    expect(analizar(despues, 'cpp').errores).not.toEqual([]);
   });
 });

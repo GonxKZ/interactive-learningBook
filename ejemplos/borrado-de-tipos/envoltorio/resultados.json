@@ -1,0 +1,42 @@
+{
+  "id": "borrado-de-tipos/envoltorio",
+  "huella": "2936035754dc9532e67276723d51ff2a7a5aa9d7fa9153f2256cc0b22c44f1de",
+  "huellas": {
+    "manifiesto": "85688901736abbd7ccfe537a61e9f9c34c7260ebd708afd9e4172298a93bdd6a",
+    "archivos": [
+      {
+        "nombre": "dibujable.hpp",
+        "huella": "a6f99ea61edb7fe7dcd4bbcb4e7a1ce3fb64d74fc0e79bceb2076dfcbc8a6b04"
+      },
+      {
+        "nombre": "documento.cpp",
+        "huella": "789de25a2be6f8480c32b5b5712e4a6e96794f3d8a52c849af4e51c6f338ab49"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:37:51.656Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "documento",
+      "orden": "g++ -std=c++23 -Wall -Wextra documento.cpp -o documento && ./documento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "documento\n  7\n  «hola»\n  círculo de 3\n  documento\n    «otra cosa»\n    «hola»\n    círculo de 3\n",
+      "errores": ""
+    },
+    {
+      "id": "documento-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra documento.cpp -o documento && ./documento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "documento\n  7\n  «hola»\n  círculo de 3\n  documento\n    «otra cosa»\n    «hola»\n    círculo de 3\n",
+      "errores": ""
+    }
+  ]
+}

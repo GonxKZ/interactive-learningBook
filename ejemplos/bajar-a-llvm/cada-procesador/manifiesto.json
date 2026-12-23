@@ -1,0 +1,21 @@
+{
+  "id": "bajar-a-llvm/cada-procesador",
+  "titulo": "Las mismas dos funciones de C, declaradas para tres procesadores",
+  "archivos": [
+    "declara.c"
+  ],
+  "pasos": [
+    {
+      "id": "declara",
+      "titulo": "Las declaraciones que escribe Clang",
+      "orden": "for donde in x86_64 aarch64 riscv64; do\n  echo \"$donde\"\n  clang --target=$donde-linux-gnu -O1 -S -emit-llvm -o - declara.c | grep '^declare' | sed 's/ local_unnamed_addr.*//'\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "signext"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

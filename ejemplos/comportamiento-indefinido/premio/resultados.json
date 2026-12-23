@@ -1,0 +1,54 @@
+{
+  "id": "comportamiento-indefinido/premio",
+  "huella": "90390c51eee9f5608369c32e8d8c7a056d22b7c45224cf5da97be9d3e10e6032",
+  "huellas": {
+    "manifiesto": "c2d41a57f257c5f01d97b88a4695d4958fe47e96df36ef4fb6f29edb2ba8b8f3",
+    "archivos": [
+      {
+        "nombre": "premio.c",
+        "huella": "3d3ad993efcaaadb0751c3c51612756a26685851039b5596e8b8b9d8d3c60362"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:28:28.435Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "clang -std=c23 -O0 premio.c -o premio\n./premio",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "clang -std=c23 -O2 premio.c -o premio\n./premio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¡Has ganado!\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "gcc -std=c23 -O2 premio.c -o premio\n./premio",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "clang -O2 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - premio.c | sed -n '/^prepara:/,/^\t\\.size\tmain/p' | grep -v '^\t\\.\\|p2align\\|# %bb\\|Lfunc\\|-- ' | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "prepara:\n\tret\nmain:\n\tpush\trax\n\tlea\trdi, [rip + .L.str]\n\tcall\tputs@PLT\n\txor\teax, eax\n\tpop\trcx\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "iteradores-y-rangos/tuberia",
+  "titulo": "El tipo de una tubería",
+  "determinista": true,
+  "archivos": [
+    "tipo.cpp",
+    "guardada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tipo",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tipo-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "guardada",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 4, 6] [10, 12]"
+        }
+      }
+    },
+    {
+      "id": "guardada-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardada.cpp -o guardada && ./guardada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 4, 6] [10, 12]"
+        }
+      }
+    }
+  ]
+}

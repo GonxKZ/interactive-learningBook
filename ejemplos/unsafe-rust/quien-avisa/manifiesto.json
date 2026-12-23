@@ -1,0 +1,27 @@
+{
+  "id": "unsafe-rust/quien-avisa",
+  "titulo": "Seis programas mal hechos, y quién se da cuenta",
+  "archivos": [
+    "liberada.rs",
+    "fuera.rs",
+    "sin_escribir.rs",
+    "booleano.rs",
+    "dos_a_la_vez.rs",
+    "carrera.rs",
+    "mira.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "La tabla",
+      "orden": "bash mira.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "carrera"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,25 @@
+{"id":"rx-busqueda-en-veb","huella":"8baac8a510ba0c745f634bb1c96da4171e2229b6da267cbcb9aa59805c26296e","huellas":{"manifiesto":"ea7c9c3f6de5fea526162fa939f5d8999663a342abf626c4f61663aaf0f3e603","archivos":[{"nombre":"busca.c","huella":"81deaad19ceeeff48c4fac3637b9d8a5d4d8d158ad88e5d3b3acaf60e88a0148"}]},"generado":"2026-12-23T09:26:32.853Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=c23 -O2 -S -o - busca.c"},"lineas":[
+{"texto":"busca:","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":58}]},
+{"texto":"\tendbr64","origenes":[{"linea":6,"columna":59,"lineaFinal":6,"columnaFinal":60}]},
+{"texto":"\tmovl\t%esi, %eax","origenes":[{"linea":6,"columna":59,"lineaFinal":6,"columnaFinal":60}]},
+{"texto":"\tmovl\t%edx, %ecx","origenes":[{"linea":6,"columna":59,"lineaFinal":6,"columnaFinal":60}]},
+{"texto":"\ttestl\t%esi, %esi","origenes":[{"linea":7,"columna":12,"lineaFinal":7,"columnaFinal":53}]},
+{"texto":"\tjns\t.L2","origenes":[{"linea":7,"columna":12,"lineaFinal":7,"columnaFinal":53}]},
+{"texto":"\tret","origenes":[]},
+{"texto":".L4:","origenes":[]},
+{"texto":"\tsetl\t%al","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":63}]},
+{"texto":"\tmovzbl\t%al, %eax","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":63}]},
+{"texto":"\tmovl\t4(%rdx,%rax,4), %eax","origenes":[{"linea":8,"columna":9,"lineaFinal":8,"columnaFinal":63}]},
+{"texto":"\ttestl\t%eax, %eax","origenes":[{"linea":7,"columna":12,"lineaFinal":7,"columnaFinal":53}]},
+{"texto":"\tjs\t.L1","origenes":[{"linea":7,"columna":12,"lineaFinal":7,"columnaFinal":53}]},
+{"texto":".L2:","origenes":[]},
+{"texto":"\tmovslq\t%eax, %rdx","origenes":[{"linea":7,"columna":26,"lineaFinal":7,"columnaFinal":38}]},
+{"texto":"\tleaq\t(%rdx,%rdx,2), %rdx","origenes":[{"linea":7,"columna":26,"lineaFinal":7,"columnaFinal":38}]},
+{"texto":"\tleaq\t(%rdi,%rdx,4), %rdx","origenes":[{"linea":7,"columna":26,"lineaFinal":7,"columnaFinal":38}]},
+{"texto":"\tcmpl\t%ecx, (%rdx)","origenes":[{"linea":7,"columna":12,"lineaFinal":7,"columnaFinal":53}]},
+{"texto":"\tjne\t.L4","origenes":[{"linea":7,"columna":12,"lineaFinal":7,"columnaFinal":53}]},
+{"texto":".L1:","origenes":[]},
+{"texto":"\tret","origenes":[{"linea":10,"columna":1,"lineaFinal":10,"columnaFinal":2}]}
+]}
+]}

@@ -1,0 +1,25 @@
+{
+  "id": "patologias-concurrentes/convoy",
+  "titulo": "El arranque de un robo de trabajo",
+  "archivos": [
+    "robo.py"
+  ],
+  "pasos": [
+    {
+      "id": "robo",
+      "titulo": "Saltos hasta que tienen trabajo, de media",
+      "orden": "python3 -B robo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "64 +664 +145"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

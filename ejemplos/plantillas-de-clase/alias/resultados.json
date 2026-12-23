@@ -1,0 +1,78 @@
+{
+  "id": "plantillas-de-clase/alias",
+  "huella": "1e7170e3d6bbf9cb4de19c97e33c2d0400243ef605cc8fb487b9e8beaa01ec03",
+  "huellas": {
+    "manifiesto": "af8ecaa46085c7e0334b324181cfef505dc62e9af8c5788bd9790b7e52ed9b0b",
+    "archivos": [
+      {
+        "nombre": "alias.cpp",
+        "huella": "62b17dac74d80ce9f53cd20612d3e9b046ebf86eaf10818313b45fc96a236784"
+      },
+      {
+        "nombre": "especializar.cpp",
+        "huella": "865dfe6fd5e99e7cdbb3fe28f895965da358b9b9a6b038ed5da6f68e4f33c660"
+      },
+      {
+        "nombre": "por-clase.cpp",
+        "huella": "1f427d241d72cede6d7e01071f910a688574526fd7b5713648a32e8555c21d49"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:30.008Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "alias",
+      "orden": "g++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31 [7, 9]\n",
+      "errores": ""
+    },
+    {
+      "id": "alias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra alias.cpp -o alias && ./alias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "31 [7, 9]\n",
+      "errores": ""
+    },
+    {
+      "id": "especializar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c especializar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "especializar.cpp:7:1: error: expected unqualified-id before ‘using’\n    7 | using Lista<bool> = std::vector<char>;\n      | ^~~~~\n"
+    },
+    {
+      "id": "especializar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c especializar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "especializar.cpp:6:1: error: explicit specialization of alias templates is not permitted\n    6 | template <>\n      | ^~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "por-clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra por-clase.cpp -o por-clase && ./por-clase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 true\n",
+      "errores": ""
+    },
+    {
+      "id": "por-clase-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra por-clase.cpp -o por-clase && ./por-clase",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 true\n",
+      "errores": ""
+    }
+  ]
+}

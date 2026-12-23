@@ -1,0 +1,58 @@
+{
+  "id": "deduccion-de-plantillas/sorpresas",
+  "huella": "5653d6c775a1a70d1e0b3ac059b770cc7d9f10e644fd0ff3a7264c63bdcf6fe2",
+  "huellas": {
+    "manifiesto": "a997abc89729efff886bcaeacdd64c19e5a897492438a2c5b4fe4468e9d06346",
+    "archivos": [
+      {
+        "nombre": "guardar.cpp",
+        "huella": "ae8541296a870cac887213b1a6daef6f35bd9e4e60823a3e13591f84fdf7c22d"
+      },
+      {
+        "nombre": "llaves.cpp",
+        "huella": "84e513e3089a9d09b94bd2873a801e0f6e7b6a3f7637e5af0b70525fd7753e9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:13:46.419Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3\n2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "guardar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3\n2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves",
+      "orden": "g++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3\n",
+      "errores": ""
+    },
+    {
+      "id": "llaves-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra llaves.cpp -o llaves && ./llaves",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3\n",
+      "errores": ""
+    }
+  ]
+}

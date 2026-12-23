@@ -1,0 +1,59 @@
+{
+  "id": "herencia-multiple-y-rtti/preguntar",
+  "huella": "886264f3ee6f2a0e7b2e204b609a520fb72b7c3b7c30993d39e98c7494f4ba28",
+  "huellas": {
+    "manifiesto": "be534fac6d9ac63aaf44d94ae521d0f5913ace6a297f9cb48cef0ebb20cf2793",
+    "archivos": [
+      {
+        "nombre": "tipos.cpp",
+        "huella": "63407f420a2afa99837337292bc18442c465ac3a0155abc79d8a0a53ee547a01"
+      },
+      {
+        "nombre": "fichas.cpp",
+        "huella": "836675d2d60f02cf1aaa1cf15b09642de543eb6b5a43c0b52b6039b2759d34a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:32:38.673Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "PK4Nodo 5Celda d\nNodo const*, Celda\n¿es una Celda? sí\n¿es un Nodo? no\ncon un puntero nulo, std::bad_typeid\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wno-potentially-evaluated-expression tipos.cpp -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "PK4Nodo 5Celda d\nNodo const*, Celda\n¿es una Celda? sí\n¿es un Nodo? no\ncon un puntero nulo, std::bad_typeid\n",
+      "errores": ""
+    },
+    {
+      "id": "fichas",
+      "orden": "g++ -std=c++23 -c fichas.cpp && nm -C -S -t d fichas.o | awk '/typeinfo/ {printf \"%2d bytes  \", $2; print $4, $5, $6, $7}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 bytes  typeinfo for Nodo \n24 bytes  typeinfo for Numero \n 6 bytes  typeinfo name for Nodo\n 8 bytes  typeinfo name for Numero\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -fno-rtti -c fichas.cpp && echo \"$(nm -C fichas.o | grep -c typeinfo) fichas\" && g++ -std=c++23 -fno-rtti -fdump-lang-class -c fichas.cpp && sed -n '/^Vtable for Numero/,/^$/p' fichas.cpp.*.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 fichas\nVtable for Numero\nNumero::_ZTV6Numero: 5 entries\n0     (int (*)(...))0\n8     (int (*)(...))0\n16    (int (*)(...))Numero::valor\n24    (int (*)(...))Numero::~Numero\n32    (int (*)(...))Numero::~Numero\n\n",
+      "errores": ""
+    }
+  ]
+}

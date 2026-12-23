@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/viaje",
+  "titulo": "El seno de 64 millones de números, con el viaje",
+  "archivos": [
+    "viaje.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Llevar, calcular y traer, según lo que haya que calcular",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 viaje.cu -o viaje && ./viaje",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^los mismos diez, sin salir de la GPU +\\d\\d ms"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -22,7 +22,6 @@ const VENTANAS = [
 ] as const;
 const PARRAFO = 'Un párrafo del capítulo, para que cada programa empiece a una altura distinta de la hoja. ';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
@@ -221,39 +220,47 @@ test('al girar el teléfono con una nota abierta, su pieza se sigue viendo o la 
   const vertical = { width: 390, height: 844 };
   const tumbado = { width: 844, height: 390 };
   await abrir(page, vertical, 'hilos');
-  const trozos = page.locator('diseccion-viva').first().locator('.trozo:not([data-repetida])');
-  const cuantos = Math.min(8, await trozos.count());
-  for (let i = 0; i < cuantos; i += 1) {
-    await page.setViewportSize(vertical);
-    const trozo = trozos.nth(i);
-    await trozo.evaluate((uno) => {
-      uno.focus();
+  const nota = page.locator('.papelito:popover-open');
+  /** Si la nota está abierta, si se ve fuera de ella un renglón de la pieza. Una función entera nunca cabe toda. */
+  const estado = (): Promise<string> =>
+    page.evaluate(() => {
+      const abierta = document.querySelector('.papelito:popover-open');
+      if (abierta === null) return 'cerrada';
+      const suya = abierta.getBoundingClientRect();
+      const cajas = [...document.querySelectorAll('.trozo[data-elegida]')]
+        .flatMap((pieza) => [...pieza.getClientRects()])
+        .filter(({ left, right, width }) => width > 0 && right > 0 && left < innerWidth);
+      const libre = cajas.some(({ left, right, top, bottom }) => {
+        const renglon = Math.min(12, bottom - top);
+        return (
+          right <= suya.left ||
+          left >= suya.right ||
+          suya.top - Math.max(top, 0) >= renglon ||
+          Math.min(bottom, innerHeight) - suya.bottom >= renglon
+        );
+      });
+      return libre ? 'con su pieza' : 'sin su pieza';
     });
-    await page.keyboard.press('Enter');
-    const nota = page.locator('.papelito:popover-open');
-    await expect(nota).toBeVisible();
-    await page.setViewportSize(tumbado);
-    // El libro se recompone en el fotograma siguiente, y la nota detrás.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const abierta = document.querySelector('.papelito:popover-open');
-          if (abierta === null) return 'cerrada';
-          const suya = abierta.getBoundingClientRect();
-          const pieza = document.querySelector('.trozo[data-elegida]');
-          const cajas = [...(pieza?.getClientRects() ?? [])].filter(
-            ({ left, right, width }) => width > 0 && right > 0 && left < innerWidth,
-          );
-          const libre = cajas.some(
-            ({ left, right, top, bottom }) =>
-              right <= suya.left || left >= suya.right || bottom <= suya.top || top >= suya.bottom,
-          );
-          return cajas.length > 0 && libre ? 'con su pieza' : 'sin su pieza';
-        }),
-      )
-      .not.toBe('sin su pieza');
-    await page.keyboard.press('Escape');
-  }
+  // Se toca, y no se abre con el teclado: lo que se queda viejo al girar es dónde cayó el dedo.
+  const lineas = page.locator('diseccion-viva').first().locator('.renglon:has(.trozo)');
+  const cuantas = await lineas.count();
+  for (const [antes, despues] of [
+    [vertical, tumbado],
+    [tumbado, vertical],
+  ] as const)
+    for (let cual = 0; cual < cuantas; cual += 3) {
+      await page.setViewportSize(antes);
+      // Al cambiar de tamaño el libro se recoloca, y eso puede cerrar una nota recién abierta: se vuelve a tocar.
+      await expect(async () => {
+        await lineas.nth(cual).locator('.trozo').first().click();
+        await expect(nota).toBeVisible({ timeout: 1000 });
+      }).toPass();
+      await page.setViewportSize(despues);
+      // El libro se recompone en el fotograma siguiente, y la nota detrás.
+      await expect(page.locator('[data-libro]')).not.toHaveAttribute('data-pasando');
+      await expect.poll(estado, `línea ${String(cual + 1)}`).not.toBe('sin su pieza');
+      await page.keyboard.press('Escape');
+    }
 });
 
 test('un enlace a una pieza abre el libro por ella, con su nota', async ({ page }) => {

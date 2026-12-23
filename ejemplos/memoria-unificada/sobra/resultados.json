@@ -1,0 +1,37 @@
+{
+  "id": "memoria-unificada/sobra",
+  "huella": "71c416cdc2f4f97b19256ae6d6e9f5609ce4b1349040bf9a55390f918a16d8f9",
+  "huellas": {
+    "manifiesto": "ab0fd8abd33f048b7087999ac68ca1cb8f944f5b092212cfb0adf2ee9f2cffa5",
+    "archivos": [
+      {
+        "nombre": "sobra.cu",
+        "huella": "193448c361fee3da1b79d3fbbf94f25a06299c07ca9578430119683708015f0c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:55:40.672Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 69.74
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sobra.cu -o sobra && ./sobra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quedan 1023 MiB libres en la GPU\n\nse piden         con cudaMalloc    cada pasada, ms\n  512 MiB                   sí                4.9\n  768 MiB                   sí                7.3\n 1024 MiB               no cabe             2224.4\n 1280 MiB               no cabe             2813.6\n 1536 MiB               no cabe             3644.2\n",
+      "errores": ""
+    }
+  ]
+}

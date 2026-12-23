@@ -1,0 +1,37 @@
+{
+  "id": "fiabilidad/servicio",
+  "huella": "0811a077e6bb027c667cfb9b40d4aa724b1177763f5750aaa14af0480a04f996",
+  "huellas": {
+    "manifiesto": "1e521b3f6c5035091a16c250dd3205a2f704258fd3e33589f57ff5bf4eebfce8",
+    "archivos": [
+      {
+        "nombre": "objetivo.py",
+        "huella": "ae13b4c87cde280b11abdb530e0a5f8f3ecbc9b6c194a87cece93b2786a0ef96"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:20:56.734Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "python3 objetivo.py tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "objetivo     al día      en 30 días        al año\n    99 %   864.0 s     432.0 min    5256.0 min\n  99.9 %    86.4 s      43.2 min     525.6 min\n 99.95 %    43.2 s      21.6 min     262.8 min\n 99.99 %     8.6 s       4.3 min      52.6 min\n99.999 %     0.9 s       0.4 min       5.3 min\n",
+      "errores": ""
+    },
+    {
+      "id": "mide",
+      "orden": "python3 objetivo.py mide",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "respuestas correctas del mismo día\nsegún el servidor            99.98 %\nsegún el cliente             99.29 %\ny si solo espera un segundo  98.87 %\n",
+      "errores": ""
+    }
+  ]
+}

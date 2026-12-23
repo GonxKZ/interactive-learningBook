@@ -1,0 +1,29 @@
+{
+  "id": "clases/objeto-explicito",
+  "huella": "c1492914a7da1fc5092e871e4b835027d872ccf00ba3beae49859de2775af908",
+  "huellas": {
+    "manifiesto": "7edcfefcb6f7e1fe1f92413cceaca1be854c56957fe4f531fa064e35ac8658dc",
+    "archivos": [
+      {
+        "nombre": "explicito.cpp",
+        "huella": "89f49c0c2afde9c781b9fc8d0227549103bbe696fb10918f11b2a700afc633fc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:21.117Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra explicito.cpp -o explicito && ./explicito",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "750\n",
+      "errores": ""
+    }
+  ]
+}

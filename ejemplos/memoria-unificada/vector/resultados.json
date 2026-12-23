@@ -1,0 +1,42 @@
+{
+  "id": "memoria-unificada/vector",
+  "huella": "8f5843c7b12fa466b9e2d314403a7a6881a4da1e0d195eb9bb74f067a63d43a7",
+  "huellas": {
+    "manifiesto": "9326740d3e9d9a18a270c4b00bad641ca4949eee8edc311eface64038afab5ac",
+    "archivos": [
+      {
+        "nombre": "vector.cu",
+        "huella": "75fe1ea5509786d7dfeab3e3b99977b3e23ea9ba2cde069509697f6275fafb0b"
+      },
+      {
+        "nombre": "lanzar.cu",
+        "huella": "877eb6c3b01bebfce32893fa9eaab85cd1adc975e3bcfb26fdede6f2cc825924"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:43:33.683Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "vector",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c vector.cu",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "vector.cu(4): error: calling a constexpr __host__ function(\"push_back\") from a __global__ function(\"meter\") is not allowed. The experimental flag '--expt-relaxed-constexpr' can be used to allow this (note: for a __tile__/__tile_global__ caller, the flag guarantees support only for calls that are required by language rules to be evaluated at compile time).\n  __attribute__((global)) void meter(std::vector<int> *v) { v->push_back(threadIdx.x); }\n                                                               ^\n\n1 error detected in the compilation of \"vector.cu\".\n"
+    },
+    {
+      "id": "lanzar",
+      "orden": "nvcc -std=c++20 -arch=sm_89 -c lanzar.cu",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "lanzar.cu(3): error: device code does not support exception handling\n      if (*x < 0) throw *x;\n                  ^\n\n1 error detected in the compilation of \"lanzar.cu\".\n"
+    }
+  ]
+}

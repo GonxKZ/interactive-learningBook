@@ -1,0 +1,63 @@
+{
+  "id": "instanciacion/cuando",
+  "titulo": "Un puntero no necesita saber cómo es la caja",
+  "determinista": true,
+  "archivos": [
+    "cuando.cpp",
+    "conversion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Sin crear ningún objeto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cuando.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cuando-clang",
+      "titulo": "Sin crear ningún objeto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cuando.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "objeto",
+      "titulo": "Creando una caja, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DOBJETO cuando.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed: no cabe en la caja"
+      }
+    },
+    {
+      "id": "objeto-clang",
+      "titulo": "Creando una caja, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DOBJETO cuando.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed due to requirement"
+      }
+    },
+    {
+      "id": "conversion",
+      "titulo": "Pasar un puntero a una función que tiene dos versiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c conversion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed: no cabe en la caja"
+      }
+    },
+    {
+      "id": "conversion-clang",
+      "titulo": "Pasar un puntero a una función que tiene dos versiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c conversion.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "static assertion failed due to requirement"
+      }
+    }
+  ]
+}

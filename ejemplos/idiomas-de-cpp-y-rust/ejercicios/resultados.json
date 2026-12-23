@@ -1,0 +1,50 @@
+{
+  "id": "idiomas-de-cpp-y-rust/ejercicios",
+  "huella": "67f75a7e588a92ce5edddab7815b5c3e936f22b215f4d5e3abd004586edd1d6b",
+  "huellas": {
+    "manifiesto": "29f076ef609b74b0feb03bbd99ec0f06035c390c1ee0e499ea5d9ae29b9a56cb",
+    "archivos": [
+      {
+        "nombre": "contado.cpp",
+        "huella": "9e41743c48028aa2de5cc96c0d58cb939ca7bb7a3c5d8bc2dba6fa343948b400"
+      },
+      {
+        "nombre": "apagado.rs",
+        "huella": "69a1539a167c94a7eafc73e3e62bca73f02d48abb4a2b119b75c4fc7d7865ed9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:17.182Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "contado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror contado.cpp -o contado && ./contado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con plantilla: 3 chispas, 1 emisor\nsin ella: 4 chispas, 4 emisores\n",
+      "errores": ""
+    },
+    {
+      "id": "apagado",
+      "orden": "rustc --edition 2024 -D warnings --check-cfg 'cfg(sin_apagar)' apagado.rs && ./apagado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un pin ocupa 8 bytes\nregistro: 0b01\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-apagar",
+      "orden": "rustc --edition 2024 -D warnings --cfg sin_apagar apagado.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0599]: no method named `de_salida` found for struct `Pin<Entrada>` in the current scope\n  --> apagado.rs:59:19\n   |\n 8 | pub struct Pin<Estado> {\n   | ---------------------- method `de_salida` not found for this struct\n...\n59 |     let pin = pin.de_salida();\n   |                   ^^^^^^^^^ method not found in `Pin<Entrada>`\n   |\nnote: there's an earlier shadowed binding `pin` of type `Pin<Apagado>` that has method `de_salida` available\n  --> apagado.rs:52:9\n   |\n52 |     let pin = unsafe { Pin::nuevo(&mut registro) };\n   |         ^^^ `pin` of type `Pin<Apagado>` that has method `de_salida` defined earlier here\n...\n56 |     let pin = pin.de_entrada();\n   |         --- earlier `pin` shadowed here with type `Pin<Entrada>`\n   = note: the method was found for `Pin<Apagado>`\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0599`.\n"
+    }
+  ]
+}

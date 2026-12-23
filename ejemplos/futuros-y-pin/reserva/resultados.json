@@ -1,0 +1,41 @@
+{
+  "id": "futuros-y-pin/reserva",
+  "huella": "8e0f0d6ff51c2d07d3c5e158c4db6a1c672bc2bbaf5d02705af0b09d075856c2",
+  "huellas": {
+    "manifiesto": "7e781558ca2ed308d75bb18548390a9812b43656c74faf8e27dc1be1853a71de",
+    "archivos": [
+      {
+        "nombre": "reserva.rs",
+        "huella": "129c47e1be99dbaf306c19642d377da90ac1412cb5f3fbfc02ca52cc69926b07"
+      },
+      {
+        "nombre": "recursiva.rs",
+        "huella": "b5f31bb59fc4b5e2fd06ebd6a9b9fe5cc903dbef14057c8574731e61b6834b1f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:47:29.090Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 reserva.rs && ./reserva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee: 1002 bytes, y pide memoria 0 veces\nsuma: 1004 bytes, y pide memoria 0 veces\nen_cajas: 16 bytes, y pide memoria 2 veces\nenvuelve: 2005 bytes, y pide memoria 0 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "recursiva",
+      "orden": "rustc --edition 2024 recursiva.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0733]: recursion in an async fn requires boxing\n --> recursiva.rs:1:1\n  |\n1 | async fn cuenta_atras(desde: u32) {\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2 |     if desde > 0 {\n3 |         cuenta_atras(desde - 1).await;\n  |         ----------------------------- recursive call here\n  |\n  = note: a recursive `async fn` call must introduce indirection such as `Box::pin` to avoid an infinitely sized future\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0733`.\n"
+    }
+  ]
+}

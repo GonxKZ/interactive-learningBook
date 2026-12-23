@@ -1,0 +1,43 @@
+{
+  "id": "investigar-una-duda/signo",
+  "titulo": "¿Tiene signo `char`?",
+  "archivos": [
+    "signo.c"
+  ],
+  "pasos": [
+    {
+      "id": "aqui",
+      "titulo": "En este ordenador",
+      "orden": "clang -std=c23 signo.c -o signo && ./signo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "-1"
+        }
+      }
+    },
+    {
+      "id": "cambiado",
+      "titulo": "Con una opción",
+      "orden": "clang -std=c23 -funsigned-char signo.c -o signo && ./signo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "255"
+        }
+      }
+    },
+    {
+      "id": "macro",
+      "titulo": "Lo que dice Clang para dos procesadores",
+      "orden": "for t in x86_64-linux-gnu aarch64-linux-gnu; do\n  echo \"$t: $(clang --target=$t -dM -E -x c /dev/null | grep -cw __CHAR_UNSIGNED__)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "x86_64-linux-gnu: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -33,7 +33,11 @@ function MoldeDeRelato({
   return (
     <div className="banco__molde">
       <p>
-        {rotulo !== null && <strong data-molde={`${rotulo}. `} />}
+        {rotulo !== null && (
+          <strong>
+            <Molde texto={`${rotulo}. `} />
+          </strong>
+        )}
         <Molde texto={texto} />
       </p>
       {cierre !== null && <p className="banco__molde-aparte" data-molde={CIERRES[cierre]} />}
@@ -89,7 +93,11 @@ export function Relatos({
           {!cerrada && (
             <div className="banco__relato" data-en-espera={enEspera ? '' : undefined}>
               <p>
-                {rotulo !== null && <span className="banco__rotulo">{rotulo}. </span>}
+                {rotulo !== null && (
+                  <span className="banco__rotulo">
+                    <Marcado texto={rotulo} />.{' '}
+                  </span>
+                )}
                 <Marcado texto={texto} />
               </p>
               {cierre !== null && <p className="banco__cierre">{CIERRES[cierre]}</p>}
@@ -187,7 +195,7 @@ export function Invariantes({
               <p data-roto="">
                 <span data-molde="Se ha roto: " />
                 <Molde texto={nombre} />
-                <span data-molde={dondeSeRompe(rotulos)} />
+                <Molde texto={dondeSeRompe(rotulos)} />
               </p>
             }
           >
@@ -195,7 +203,7 @@ export function Invariantes({
               <span className="banco__sello">{rotoEn.length > 0 ? 'Se ha roto' : 'Se cumple'}</span>{' '}
               <span>
                 <Marcado texto={nombre} />
-                {dondeSeRompe(rotoEn)}
+                <Marcado texto={dondeSeRompe(rotoEn)} />
               </span>
             </p>
           </Apilado>

@@ -21,9 +21,9 @@ const PARTE_DE_LETRA = 0.86;
 
 /** Lo que mide una lámina en una ventana de cada ancho, en píxeles. */
 export const MARCOS = {
-  320: { ancho: 270, alto: 256 },
+  320: { ancho: 260, alto: 247 },
   390: { ancho: 340, alto: 323 },
-  768: { ancho: 540, alto: 513 },
+  768: { ancho: 467, alto: 443 },
   1366: { ancho: 1108, alto: 324 },
 } as const;
 type Marco = (typeof MARCOS)[keyof typeof MARCOS];

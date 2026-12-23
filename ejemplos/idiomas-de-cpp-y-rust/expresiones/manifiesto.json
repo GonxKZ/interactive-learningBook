@@ -1,0 +1,11 @@
+{
+  "id": "idiomas-de-cpp-y-rust/expresiones",
+  "titulo": "Una cuenta con vectores",
+  "archivos": ["contar.hpp", "vectores.hpp", "calcula.cpp", "cuesta.sh", "tipo.cpp", "guarda.cpp"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "La cuenta a mano, con temporales y con plantillas", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "plantillas"}}, "limites": {"segundos": 900}},
+    {"id": "tipo", "titulo": "El tipo de la cuenta", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tipo.cpp -o tipo && ./tipo", "espera": {"clase": "exito", "salida": {"contiene": "16 bytes"}}, "limites": {"segundos": 300}},
+    {"id": "guarda", "titulo": "La cuenta, guardada en una variable", "orden": "g++ -std=c++23 -g -fsanitize=address guarda.cpp -o guarda && ./guarda", "espera": {"clase": "detectado-por", "herramienta": "address", "aviso": "stack-use-after-scope"}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

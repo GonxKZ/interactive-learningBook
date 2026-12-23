@@ -1,0 +1,114 @@
+{
+  "id": "especializar-y-sobrecargar/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "diez.cpp",
+    "tipos.cpp",
+    "fecha.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "diez",
+      "titulo": "Las ocho que compilan, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra diez.cpp -o diez && ./diez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int\nint\nint\ndouble\nT*\nT*\nstd::string const&\nT*"
+        }
+      }
+    },
+    {
+      "id": "diez-clang",
+      "titulo": "Las ocho que compilan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra diez.cpp -o diez && ./diez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int\nint\nint\ndouble\nT*\nT*\nstd::string const&\nT*"
+        }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Un `long`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLARGO diez.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "largo-clang",
+      "titulo": "Un `long`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLARGO diez.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'f' is ambiguous"
+      }
+    },
+    {
+      "id": "nulo",
+      "titulo": "Un `nullptr`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DNULO diez.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of deleted function"
+      }
+    },
+    {
+      "id": "nulo-clang",
+      "titulo": "Un `nullptr`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DNULO diez.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "attempt to use a deleted function"
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "Seis tipos más, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un puntero\nun puntero\nun puntero de solo lectura\ndos iguales\notra cosa\nun puntero"
+        }
+      }
+    },
+    {
+      "id": "tipos-clang",
+      "titulo": "Seis tipos más, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un puntero\nun puntero\nun puntero de solo lectura\ndos iguales\notra cosa\nun puntero"
+        }
+      }
+    },
+    {
+      "id": "fecha",
+      "titulo": "Corta y larga, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fecha.cpp -o fecha && ./fecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9/4 2026-04-09"
+        }
+      }
+    },
+    {
+      "id": "fecha-clang",
+      "titulo": "Corta y larga, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fecha.cpp -o fecha && ./fecha",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "9/4 2026-04-09"
+        }
+      }
+    }
+  ]
+}

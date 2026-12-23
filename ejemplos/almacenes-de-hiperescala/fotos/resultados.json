@@ -1,0 +1,53 @@
+{
+  "id": "almacenes-de-hiperescala/fotos",
+  "huella": "f6b6b07f12a275cab5ce57d142450b3a5f774ac1b57ecb14c01bf7bc0f369e50",
+  "huellas": {
+    "manifiesto": "2facf35f4417bbbe574df13b649f8fb70c5d119cf6b1583dc3a66be86781a954",
+    "archivos": [
+      {
+        "nombre": "almacen.py",
+        "huella": "901d469ebdbdf8b476fcad3a2c9b5d2cb4eccf8293ac1ff987af61c5d75e7070"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:44:05.526Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "una",
+      "orden": "python3 almacen.py una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  0  marca    41 47 55 4a\n  4  cookie   fe ca ed 5e 00 00 00 00\n 12  foto     07 00 00 00 00 00 00 00\n 20  cual     02 00 00 00\n 24  borrada  00\n 25  tamaño   07 00 00 00\n 29  datos    75 6e 20 67 61 74 6f\n 36  marca    41 4a 55 47\n 40  suma     4a cf b9 a9\n 44  relleno  00 00 00 00\n48 bytes, y 41 no son de la foto\n",
+      "errores": ""
+    },
+    {
+      "id": "lecturas",
+      "orden": "python3 almacen.py lecturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4000 fotos en un archivo de 97.2 MB\n100 fotos pedidas, 100 lecturas\nprobando con otra cookie: la cookie no es la suya\n",
+      "errores": ""
+    },
+    {
+      "id": "compactar",
+      "orden": "python3 almacen.py compactar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes de borrar            97.2 MB\nborrada una de cada cuatro 97.2 MB\ndespués de compactar       72.9 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "arrancar",
+      "orden": "python3 almacen.py arrancar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la 8, recién borrada: borrada\nla 1000, recién subida: no está\nrepasando el final salen 1 sin apuntar\nla 1000, ahora: la nueva\n",
+      "errores": ""
+    }
+  ]
+}

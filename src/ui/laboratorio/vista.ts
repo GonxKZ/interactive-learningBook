@@ -155,6 +155,12 @@ export interface Dibujo<Configuracion, Estado, Accion, Suceso> {
    * la propia vista.
    */
   readonly guardadaEn?: (id: IdPieza, estado: Estado) => IdPieza | null;
+  /**
+   * El dibujo mide lo que mide, aunque haya menos sitio. Un título sin pregunta ni ajustes va en la página del dibujo, y
+   * el dibujo le deja su parte de `--alto-de-dibujo`. Con esto se queda como estaba, y el título puede ir en la de
+   * delante.
+   */
+  readonly altoFijo?: true;
 }
 
 /** Una mesa con su dibujo, sin que haga falta conocer sus tipos. */

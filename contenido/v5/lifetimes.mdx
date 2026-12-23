@@ -1,0 +1,592 @@
+Esta función recibe dos textos y devuelve el más largo:
+
+<Codigo ejemplo="lifetimes/dos-textos" archivo="sin-nombre.rs" />
+
+rustc no la acepta:
+
+<Salida ejemplo="lifetimes/dos-textos" paso="sin-nombre" />
+
+Se queja de que la firma no dice de cuál de los dos sale lo que devuelve, y tiene cierta lógica, porque depende de los textos que le lleguen y eso no se sabe al compilar. Esta otra devuelve el primero, sean como sean:
+
+<Codigo ejemplo="lifetimes/dos-textos" archivo="solo-la-primera.rs" />
+
+<Predice id="solo-la-primera" pregunta="¿Y esta compila?">
+  <Opcion>Sí, porque el cuerpo deja claro que devuelve `a`</Opcion>
+  <Opcion correcta>No, da el mismo error</Opcion>
+  <Opcion>Compila con un aviso</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="lifetimes/dos-textos" paso="solo-la-primera" />
+
+  </Respuesta>
+</Predice>
+
+El compilador comprueba las funciones de una en una, y cuando encuentra una llamada solo lee la firma. Ya lo hacía en <C id="prestamos">Prestar un valor sin entregarlo</C>. Si tuviera que mirar el cuerpo, un cambio dentro de una función podría estropear programas que la usan sin haber tocado nada de lo que se ve desde fuera.
+
+El mensaje propone una firma con apóstrofos. Con ella, las dos funciones compilan. En una de las dos esa propuesta es mala, y para ver en cuál hay que saber qué promete.
+
+## El nombre de un trozo de programa
+
+<Desarrolla tema="que-es-un-tiempo-de-vida" />
+
+En <C id="ambito-y-vida">Cuatro preguntas sobre un nombre</C> ya salió que el *lifetime* de una referencia son las líneas en las que todavía se puede usar. En el capítulo anterior esas líneas pasaron a ser puntos de un grafo, con ramas y vueltas. Lo que falta es poder nombrarlas. Un <Define id="tiempo-de-vida">tiempo de vida</Define> con apóstrofo, como `'a`, es un nombre para uno de esos conjuntos de puntos, y hace falta en las firmas porque desde ellas no se ve el resto del programa <F id="10-2026-rustonomicon-print" en="«Lifetimes»" />.
+
+La versión que compila se puede leer despacio:
+
+<Codigo ejemplo="lifetimes/dos-textos" archivo="con-nombre.rs" />
+
+`<'a>` avisa de que se va a usar un nombre. `a: &'a str` dice que el primer texto sirve en todos los puntos de `'a`, y con el segundo pasa lo mismo. La flecha dice que el resultado sirve en esos puntos y no promete ninguno más. Qué puntos son lo decide cada llamada, y la función tiene que ser correcta con los que le toquen.
+
+La palabra *vida* despista. Hace pensar en algo que dura y que se podría alargar, y `'a` no manda nada. Los textos se destruyen donde se iban a destruir, y el nombre solo sirve para comparar. Se puede comprobar con dos versiones de la misma función, una con apóstrofos y otra sin ellos:
+
+<Codigo ejemplo="lifetimes/mismo-codigo" archivo="corta.rs" />
+
+<Codigo ejemplo="lifetimes/mismo-codigo" archivo="larga.rs" />
+
+<Salida ejemplo="lifetimes/mismo-codigo" paso="comparar" />
+
+El ensamblador es el mismo, letra por letra. Al ejecutar no queda nada de `'a`.
+
+## De dónde sale lo que devuelve
+
+<Desarrolla tema="tiempos-de-vida-en-firmas" />
+
+Aquí la llamada está dentro de un bloque, y el resultado se usa fuera. `otra` se destruye en medio:
+
+<Codigo ejemplo="lifetimes/firmas" archivo="larga-fuera.rs" />
+
+<Salida ejemplo="lifetimes/firmas" paso="larga-fuera" />
+
+El resultado iba a ser `una`, que es más larga y sigue viva, pero el compilador no hace esa cuenta. La firma dice que puede salir de cualquiera de las dos, así que las dos tienen que seguir ahí mientras se use.
+
+Con la función que devuelve siempre el primero se puede ser más preciso. El segundo texto no tiene nada que ver con el resultado, así que no lleva el mismo nombre:
+
+<Codigo ejemplo="lifetimes/firmas" archivo="primera-fuera.rs" />
+
+<Salida ejemplo="lifetimes/firmas" paso="primera-fuera" />
+
+`main` es igual que antes, con `otra` muriendo en medio, y ahora compila. Esta es la función en la que la propuesta del compilador era mala. Si se acepta y se pone `'a` en los dos, la función sigue compilando y lo que falla es `main`:
+
+<Salida ejemplo="lifetimes/firmas" paso="ayuda" />
+
+El error ha cambiado de sitio, y ahora le sale a quien llama, que no ha hecho nada raro. La ayuda de rustc busca una firma que compile. No sabe lo que quieres prometer.
+
+Tampoco se puede prometer de más. Si la firma dice que sale de `a` y el cuerpo devuelve a veces `b`, el error está en la función:
+
+<Codigo ejemplo="lifetimes/firmas" archivo="miente.rs" />
+
+<Salida ejemplo="lifetimes/firmas" paso="miente" />
+
+Por eso se puede confiar en lo que se lee. La firma es un trato entre dos partes, y el compilador comprueba cada una por su lado.
+
+### Una estructura que mira
+
+Una estructura también puede llevar una referencia, y entonces el nombre es obligatorio. Este lector guarda un trozo de texto que no es suyo:
+
+<Codigo ejemplo="lifetimes/lector" archivo="dura-mas.rs" />
+
+<Salida ejemplo="lifetimes/lector" paso="dura-mas" />
+
+`Lector<'a>` se lee «un lector de algo prestado durante `'a`». El nombre viaja con el valor. Si el lector se mete en un vector, el vector tampoco se puede usar cuando el texto ya no esté.
+
+## Las firmas sin apóstrofos
+
+<Desarrolla tema="reglas-de-elision" />
+
+Hasta aquí has visto muchas funciones con referencias y casi ningún apóstrofo. Los que faltan los pone el compilador, con tres reglas <F id="10-2026-the-rust-reference-print" en="«Lifetime elision in functions»" />:
+
+1. Cada referencia que entra sin nombre recibe uno, distinto de los demás.
+2. Si entra una sola, lo que sale lleva su nombre.
+3. Si es un método con `&self` o `&mut self`, lo que sale lleva el de `self`, aunque entren más.
+
+Si ninguna de las dos últimas sirve, no se adivina nada y sale el E0106. A esto se le llama <Define id="elision-de-tiempos-de-vida">elisión</Define>, que es la palabra que usan los gramáticos para lo que se calla porque se sobreentiende.
+
+| Lo que se escribe | Lo que entiende el compilador |
+|---|---|
+| `fn recortar(s: &str) -> &str` | `fn recortar<'a>(s: &'a str) -> &'a str` |
+| `fn unir(a: &str, b: &str) -> String` | `fn unir<'a, 'b>(a: &'a str, b: &'b str) -> String` |
+| `fn buscar(&self, clave: &str) -> &str` | `fn buscar<'a, 'b>(&'a self, clave: &'b str) -> &'a str` |
+| `fn la_larga(a: &str, b: &str) -> &str` | Un error |
+
+Vienen de una propuesta de 2014, casi un año anterior a la primera versión estable. Antes también se podían callar los de salida, pero cada uno recibía un nombre nuevo, sin relación con lo que entraba, y casi nunca era lo que se quería. Para ver si merecía la pena, se contaron los que había escritos a mano en la biblioteca estándar. Eran 169, y con las reglas nuevas sobraban 147, un 87 % <F id="10-2014-rfc-0141-lifetime-elision" en="«The impact»" />.
+
+Son reglas para ahorrar texto, y a veces no eligen lo que conviene. Este método busca un nombre en una agenda y, si no lo encuentra, devuelve lo que se le ha pedido buscar:
+
+<Codigo ejemplo="lifetimes/elision" archivo="metodo.rs" />
+
+<Salida ejemplo="lifetimes/elision" paso="metodo" />
+
+La tercera regla ha atado el resultado a la agenda, y `clave` no es de la agenda. Mira la propuesta. Ata el resultado a `clave`, y entonces lo que no encaja es el nombre encontrado:
+
+<Salida ejemplo="lifetimes/elision" paso="ayuda" />
+
+Y ahora propone poner `'a` en todo. Eso compila:
+
+<Codigo ejemplo="lifetimes/elision" archivo="ambas.rs" />
+
+Se ha llegado a un programa que compila siguiendo flechas. Lo que dice es que nadie podrá usar el resultado cuando la clave ya no exista, aunque el nombre encontrado esté en la agenda. Puede que sea lo que querías. También puede que la función tuviera que devolver un `Option<&str>` y dejar que quien llama decida qué hacer si no hay nadie. Con eso no hace falta ningún apóstrofo.
+
+Hay un caso en el que la elisión esconde demasiado. Aquí no se ve que lo que sale lleva una referencia dentro:
+
+<Codigo ejemplo="lifetimes/elision" archivo="escondido.rs" />
+
+<Salida ejemplo="lifetimes/elision" paso="escondido" />
+
+`'_` quiere decir «aquí hay un tiempo de vida, el que toque por las reglas». No cambia lo que entiende el compilador. Se pone para quien lee.
+
+## Un apóstrofo de más
+
+El lector del principio puede sacar palabras de una en una. Al leer una, avanza:
+
+<Codigo ejemplo="lifetimes/lector" archivo="una-a-una.rs" />
+
+<Salida ejemplo="lifetimes/lector" paso="una-a-una" />
+
+Si en vez de escribir cada palabra se guardan las dos, deja de compilar:
+
+<Salida ejemplo="lifetimes/lector" paso="de-self" />
+
+En la firma de `palabra` no hay ningún apóstrofo, así que por la tercera regla el resultado está atado a `&mut self`. Mientras `una` esté en uso, el lector sigue prestado, y prestado con `&mut`.
+
+Lo primero que se le ocurre a mucha gente es escribir `'a` en todas partes, porque es el que hay a mano. Con el `main` que iba bien, el que no guarda nada, pasa esto:
+
+<Codigo ejemplo="lifetimes/lector" archivo="todo-a.rs" />
+
+<Salida ejemplo="lifetimes/lector" paso="todo-a" />
+
+Antes fallaba al guardar dos palabras. Ahora no se puede llamar dos veces al método, ni guardando ni sin guardar. `&'a mut self` pide el lector prestado durante todo `'a`, y `'a` son los puntos en los que hace falta el texto, que incluyen todas las veces que se va a usar el lector. La primera llamada se lo lleva para siempre.
+
+La palabra no sale del lector. Sale del texto, que es de `main` y no cambia mientras se lee. Eso se dice poniendo el nombre en un solo sitio:
+
+<Codigo ejemplo="lifetimes/lector" archivo="del-texto.rs" />
+
+<Salida ejemplo="lifetimes/lector" paso="del-texto" />
+
+El `&mut self` se queda sin nombre, y su préstamo acaba en cuanto vuelve el método. Al escribir un tiempo de vida conviene preguntarse de dónde sale lo que se devuelve, y poner el nombre ahí y en ningún otro sitio. Queda pendiente por qué el compilador no elige, en la versión mala, un `'a` más corto que le venga bien. La respuesta está en los subtipos.
+
+## Lo que quiere decir `'static`
+
+<Desarrolla tema="static" />
+
+Hay un tiempo de vida con nombre propio. `'static` abarca todo lo que queda de programa, y `&'static str` es una referencia a un texto que va a estar siempre ahí. Los textos entre comillas lo son, porque están dentro del ejecutable.
+
+Se usa también de otra manera, y ahí es donde se malentiende. En `fn usar<T: 'static>`, `T` es un tipo que elige quien llama, como en una plantilla de C++, y `'static` es una condición sobre él. No pide que el valor dure para siempre. Pide que, si lleva alguna referencia dentro, sea de las que sirven hasta el final <F id="10-2026-the-rust-reference-print" en="«Lifetime bounds»" />.
+
+<Predice id="string-static" pregunta="Un `String` se destruye cuando desaparece su dueño. ¿Se le puede pasar a `usar`?">
+  <Opcion>No, porque no dura todo el programa</Opcion>
+  <Opcion correcta>Sí</Opcion>
+  <Opcion>Solo si está guardado en un `static`</Opcion>
+  <Respuesta>
+  Un `String` no lleva ninguna referencia. No depende de que otro valor siga vivo, así que quien lo tenga lo puede guardar el tiempo que quiera, y eso es todo lo que pide la condición. También se puede destruir enseguida, como hace `usar`.
+  </Respuesta>
+</Predice>
+
+<Codigo ejemplo="lifetimes/estatico" archivo="estatico.rs" />
+
+<Salida ejemplo="lifetimes/estatico" paso="estatico" />
+
+El aviso ha cumplido la condición y ha durado una llamada. Lo que no la cumple es una referencia a algo de `main`:
+
+<Codigo ejemplo="lifetimes/estatico" archivo="no-llega.rs" />
+
+<Salida ejemplo="lifetimes/estatico" paso="no-llega" />
+
+Donde más se encuentra esa condición es al crear un hilo, porque puede seguir en marcha cuando la función que lo creó ya ha terminado:
+
+<Codigo ejemplo="lifetimes/estatico" archivo="hilo.rs" />
+
+<Salida ejemplo="lifetimes/estatico" paso="hilo" />
+
+El `join` de después no cuenta, porque para el compilador es una llamada como otra. Se arregla entregando el vector al hilo o con `thread::scope`, que está en <C id="hilos-en-rust">Compartir datos entre hilos en Rust</C>. Escribir `&'static` en el tipo de `vista` no arregla nada, porque el vector va a desaparecer igual.
+
+## Uno dentro de otro
+
+<Desarrolla tema="relaciones-entre-regiones" />
+
+En un programa hay muchos tiempos de vida, y casi todo lo que hace el compilador es mirar cuál cabe en cuál. Se escribe `'b: 'a` y se lee «`'b` dura al menos tanto como `'a`». Como son conjuntos de puntos, quiere decir que `'b` contiene a `'a`.
+
+Dentro de una función con nombres distintos, esa relación hay que decirla. Aquí se devuelve `b` donde se ha prometido algo que sirva en `'a`:
+
+<Codigo ejemplo="lifetimes/relaciones" archivo="falta.rs" />
+
+<Salida ejemplo="lifetimes/relaciones" paso="falta" />
+
+El compilador ha deducido él solo lo que haría falta, y lo pone al final. Con esa condición en la firma compila:
+
+<Codigo ejemplo="lifetimes/relaciones" archivo="dicha.rs" />
+
+En `main` no se escribe ninguna, y se deducen todas. Merece la pena hacerlo a mano una vez, con el programa del bloque que no compilaba, `larga-fuera.rs`:
+
+1. `mejor` recibe su valor en la línea 10 y se lee en la 12. Así que `'a` tiene que contener las líneas 10, 11 y 12.
+2. `&una` se entrega como `&'a str`. Ese préstamo tiene que seguir en pie en las tres. `una` se destruye en la 13, después, y no hay problema.
+3. `&otra` se entrega también como `&'a str`, con las mismas tres líneas. `otra` se destruye en la 11.
+
+El tercer paso es el error, y ahora se entiende por qué el mensaje señala tres sitios. Son dónde se presta, dónde se destruye y el uso que obliga a `'a` a llegar tan lejos. El compilador busca el conjunto más pequeño que cumple todas las condiciones, y si ni ese cabe, no hay otro que pueda valer <F id="10-2017-rfc-2094-nll" en="«Solving constraints»" />.
+
+La misma relación se puede pedir a un tipo. `T: 'a` quiere decir que cualquier referencia que lleve `T` dentro sirve en todo `'a`. Es la condición de antes, `T: 'static`, con otro nombre. Hace falta cuando el tipo desaparece de la vista, como en esta función, que mete algo en una caja y solo dice que se puede escribir:
+
+<Codigo ejemplo="lifetimes/relaciones" archivo="caja.rs" />
+
+<Salida ejemplo="lifetimes/relaciones" paso="caja" />
+
+`dyn Display + 'a` es «algo que se puede escribir y que sirve durante `'a`». Quien reciba la caja no sabrá qué hay dentro, así que hay que asegurarlo antes de cerrarla. Con `T: Display + 'a` compila. En `&'a T` no hace falta pedirlo, porque una referencia así solo tiene sentido si la condición se cumple, y el compilador la da por dicha <F id="10-2026-the-rust-reference-print" en="«Implied bounds»" />.
+
+## Cuándo sirve algo que dura más
+
+<Desarrolla tema="subtipado-y-varianza" />
+
+`comparar` pide dos textos con el mismo tiempo de vida, y se le dan un texto del ejecutable y otro que está a punto de destruirse:
+
+<Codigo ejemplo="lifetimes/varianza" archivo="vale.rs" />
+
+<Salida ejemplo="lifetimes/varianza" paso="vale" />
+
+Compila porque lo que dura más sirve donde se pide algo que dura menos. En los términos de <C id="teoria-de-tipos">Lo que dice la teoría de tipos</C>, `&'static str` es un <T id="subtipado">subtipo</T> de `&'a str`. En Rust solo hay subtipos por los tiempos de vida <F id="10-2026-the-rust-reference-print" en="«Subtyping and variance»" />. No hay clases que hereden de otras, y un `i32` no sirve donde se pide un `i64`.
+
+La segunda mitad del programa hace lo mismo con un `Box`. Una caja con un texto fijo sirve donde se pide una con un texto corto. Ahora mira esta función, que pone un valor en el sitio que le digan:
+
+<Codigo ejemplo="lifetimes/varianza" archivo="por-mut.rs" />
+
+<Predice id="por-mut" pregunta="¿Compila?">
+  <Opcion>Sí, porque `&'static str` sirve donde se pide un `&str` más corto</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="lifetimes/varianza" paso="por-mut" />
+
+  `saludo` está declarada como un texto que sirve hasta el final. Si se pudiera tratar como una variable para textos cortos, `poner` dejaría en ella una referencia a `corto`, y el `println!` leería un texto destruido.
+  </Respuesta>
+</Predice>
+
+La función no tiene nada malo. Lo que no se puede hacer es mirar un `&mut &'static str` como si fuera un `&mut &'a str`. Con una referencia para leer no pasaría nada, porque por ella nadie puede dejar algo peor de lo que había. Cuando se puede escribir, el tipo de dentro tiene que ser justo el que es.
+
+Si algo que contiene un `T` deja pasar los subtipos, se dice que es *covariante* en `T`, y si no los deja, *invariante*. Es la <T id="varianza">varianza</T> de un tipo, y ya la conoces de los `vector<Perro>` de C++. La lámina reúne los casos que más se usan:
+
+<Lamina id="lam-varianza" />
+
+El que más sorprende es `Cell`, porque se usa con un `&` corriente. Pero deja escribir a través de él, que es para lo que existe, y por eso va con `&mut`:
+
+<Codigo ejemplo="lifetimes/varianza" archivo="celda.rs" />
+
+<Salida ejemplo="lifetimes/varianza" paso="celda" />
+
+En los parámetros de una función se da la vuelta. `llamar` pide una función que acepte un texto con la duración del que se le da. Una que acepta cualquier texto sirve de sobra. Una que exige textos fijos, no:
+
+<Codigo ejemplo="lifetimes/varianza" archivo="funcion.rs" />
+
+<Salida ejemplo="lifetimes/varianza" paso="funcion" />
+
+De las tres llamadas falla la última. Es lo que se llama *contravariante*, y en Rust solo ocurre ahí <F id="10-2026-rustonomicon-print" en="«Subtyping and Variance»" />.
+
+### Por qué no se podía acortar `'a`
+
+Ya se puede contestar la pregunta del lector. En `&'a mut self`, dentro de `impl<'a> Lector<'a>`, el tipo completo es `&'a mut Lector<'a>`. Lo de dentro está detrás de un `&mut`, así que su `'a` tiene que ser justo el del lector, y no se puede acortar para esta llamada. Como los dos nombres son el mismo, el préstamo queda obligado a durar lo mismo que el lector.
+
+Con `&mut self`, el préstamo tiene un nombre suyo, `&'b mut Lector<'a>`. Ese `'b` está fuera, y ahí el compilador puede elegir el más corto que le sirva.
+
+## Un campo que no ocupa sitio
+
+<Desarrolla tema="phantom-data" />
+
+Los tipos propios heredan la varianza de sus campos. A veces ningún campo la dice. Este tipo guarda la dirección y la longitud de un trozo de vector, como hace la biblioteca por dentro. `*const T` es un <T id="puntero-crudo" adelanto="una dirección sin más, como las de C, de la que Rust no comprueba si sigue sirviendo">puntero crudo</T>, así que mirando los campos no hay forma de saber de quién es la memoria ni hasta cuándo se puede leer:
+
+<Codigo ejemplo="lifetimes/fantasma" archivo="sin-usar.rs" />
+
+<Salida ejemplo="lifetimes/fantasma" paso="sin-usar" />
+
+`'a` no aparece en ningún campo, así que el compilador no sabe para qué se usa. Podría estar detrás de un `&`, donde se puede acortar, o dentro de un `Cell`, donde no. Rust prohíbe esos parámetros desde una propuesta de 2014, y para declararlos hay un tipo que no tiene nada dentro <F id="10-2014-rfc-0738-variance" en="«Summary»" />:
+
+<Codigo ejemplo="lifetimes/fantasma" archivo="con-marca.rs" />
+
+<Salida ejemplo="lifetimes/fantasma" paso="con-marca" />
+
+`PhantomData<&'a T>` le dice al compilador que trate a `Vista` como si llevara un `&'a T`. Son 16 bytes, los del puntero y la longitud, así que el campo no ocupa. Con `PhantomData<&'a mut T>` sería invariante en `T`, que es lo que haría falta si por la vista se pudiera escribir.
+
+Gracias a esa línea, el vector no se puede soltar mientras alguien use la vista:
+
+<Salida ejemplo="lifetimes/fantasma" paso="protege" />
+
+Sin ella, y sin `'a`, el puntero se quedaría colgando y nadie avisaría. El `unsafe` del método `ultima` marca lo que el compilador no puede comprobar y ha tenido que comprobar quien lo escribió. De eso trata <C id="unsafe-rust">Lo que permite unsafe y lo que exige a cambio</C>.
+
+## Prestar lo que ya es prestado
+
+<Desarrolla tema="represtamos" />
+
+Una referencia `&` se puede copiar. Una `&mut` no, porque habría dos. Y entonces este programa no debería compilar, porque `anadir_dos` entrega la misma referencia dos veces:
+
+<Codigo ejemplo="lifetimes/represtar" archivo="dos-veces.rs" />
+
+<Salida ejemplo="lifetimes/represtar" paso="dos-veces" />
+
+El compilador no ha entregado `notas`. Ha escrito `&mut *notas`, que es una referencia nueva al mismo vector, hecha a partir de la que ya había. Se llama <Define id="represtamo">represtamo</Define>. Mientras dura, la primera no se puede tocar, y al volver de `anadir` queda libre otra vez. Uno de estos salía en el MIR del capítulo anterior, `_3 = &mut (*_1)`.
+
+Es un préstamo sacado de otro, y tiene que caber dentro de él. Si `notas` sirve en `'x` y la nueva en `'y`, hace falta que `'x: 'y` <F id="10-2017-rfc-2094-nll" en="«Reborrow constraints»" />.
+
+El compilador lo hace cuando el parámetro está declarado como `&mut`, porque entonces sabe que la función quiere una referencia y no un valor con el que quedarse. Al guardarla en una variable sin decir de qué tipo es, la referencia se mueve, como cualquier valor que no se copia:
+
+<Codigo ejemplo="lifetimes/represtar" archivo="con-let.rs" />
+
+<Salida ejemplo="lifetimes/represtar" paso="con-let" />
+
+Con `let otra: &mut Vec<i32> = una;` se vuelve a prestar, igual que con un parámetro, y el programa compila. También se puede pedir a mano:
+
+<Codigo ejemplo="lifetimes/represtar" archivo="a-mano.rs" />
+
+<Salida ejemplo="lifetimes/represtar" paso="a-mano" />
+
+Donde más extraña es con una función genérica. `recibir` acepta cualquier cosa, no dice `&mut` en ningún sitio, y se queda con la referencia:
+
+<Codigo ejemplo="lifetimes/represtar" archivo="generica.rs" />
+
+<Salida ejemplo="lifetimes/represtar" paso="generica" />
+
+## Una función que vale para todos
+
+<Desarrolla tema="limites-de-orden-superior" />
+
+`largo` recibe una <T id="clausura">clausura</T>, crea un texto y se la aplica. `F: Fn(&'a str) -> &'a str` dice que `F` es algo que se puede llamar con un texto y devuelve otro:
+
+<Codigo ejemplo="lifetimes/para-todos" archivo="fijo.rs" />
+
+<Salida ejemplo="lifetimes/para-todos" paso="fijo" />
+
+El `'a` está en la firma de `largo`, así que lo elige quien la llama. Y quien la llama no puede elegir uno que valga, porque `local` nace y muere dentro. Lo que hace falta decir es que la clausura funciona con cualquier tiempo de vida, también con los que solo existen ahí dentro:
+
+<Codigo ejemplo="lifetimes/para-todos" archivo="todos.rs" />
+
+<Salida ejemplo="lifetimes/para-todos" paso="todos" />
+
+`for<'a>` se lee «para todo `'a`». El nombre ha pasado de la función a la condición, y ahora lo elige quien llama a la clausura, en cada llamada. Se llama <Define id="limite-de-orden-superior">límite de orden superior</Define> <F id="10-2026-the-rust-reference-print" en="«Higher-ranked trait bounds»" />. Casi nunca hay que escribirlo, porque las reglas de elisión también valen aquí, y `F: Fn(&str) -> &str` significa lo mismo. Aparece en los mensajes de error, y ahí conviene reconocerlo.
+
+Con las clausuras hay una trampa. Si se guarda en una variable antes de pasarla, deja de compilar:
+
+<Codigo ejemplo="lifetimes/para-todos" archivo="suelta.rs" />
+
+<Salida ejemplo="lifetimes/para-todos" paso="suelta" />
+
+En una función, lo que sale lleva el nombre de lo que entra. En una clausura suelta, el compilador da a cada referencia un nombre y no los relaciona. Si se escribe directamente como argumento, la condición de `largo` le dice cómo tiene que ser. También se puede cambiar por una función con su firma.
+
+## Lo que mira un destructor
+
+<Desarrolla tema="comprobacion-de-drop" />
+
+Las variables de un bloque se destruyen en orden inverso a como se declararon. Aquí `texto` va después que `vista`, así que cae antes, y `vista` se queda un momento con una referencia a algo destruido:
+
+<Codigo ejemplo="lifetimes/al-soltar" archivo="sin-drop.rs" />
+
+<Salida ejemplo="lifetimes/al-soltar" paso="sin-drop" />
+
+Compila, porque en ese momento nadie va a usarla. Al añadir un destructor, aunque solo diga adiós, la cosa cambia:
+
+<Codigo ejemplo="lifetimes/al-soltar" archivo="con-drop.rs" />
+
+<Salida ejemplo="lifetimes/al-soltar" paso="con-drop" />
+
+Es la <Define id="comprobacion-de-drop">comprobación de `drop`</Define>. Un destructor recibe `&mut self` y puede mirar todos los campos, así que cuenta como un uso de las referencias que hay dentro. El compilador no lee el cuerpo para ver si lo hace, igual que no lee el de las funciones a las que se llama. En este caso basta con declarar `texto` antes.
+
+Hasta poco antes de la 1.0, en 2015, no se comprobaba. Un tipo con parámetros solo podía tener destructor si se le ponía el atributo `#[unsafe_destructor]`, y era cosa de quien lo escribía que no leyera algo destruido. Una propuesta puso las reglas y quitó el atributo <F id="10-2013-rfc-0769-sound-generic-drop" en="«Summary» y «Motivation»" />.
+
+Aplicada sin excepciones, la regla estorba. Un vector de referencias tiene destructor, el que libera su memoria, y no mira lo que hay al otro lado de cada una. Con el `Vec` de la biblioteca compila:
+
+<Codigo ejemplo="lifetimes/al-soltar" archivo="vec.rs" />
+
+Si el vector se envuelve en un tipo propio con un destructor, aunque esté vacío, no:
+
+<Codigo ejemplo="lifetimes/al-soltar" archivo="vector.rs" />
+
+<Salida ejemplo="lifetimes/al-soltar" paso="vector" />
+
+La primera versión intentaba deducir de los tipos qué destructores no podían mirar nada. El razonamiento tenía agujeros, y otra propuesta de 2015 lo cambió por una regla más simple, junto con un atributo para que la biblioteca pudiera decir «este no mira». Se llamó `unsafe_destructor_blind_to_params`, un nombre elegido a propósito largo y feo, para que nadie quisiera dejarlo así para siempre <F id="10-2015-rfc-1238-nonparametric-dropck" en="«The new escape hatch: an unsafe attribute»" />. Y no se quedó. Hoy es `#[may_dangle]`, se pone en cada parámetro por separado, y sigue sin estar en las versiones estables <F id="10-2026-rustonomicon-print" en="«An Escape Hatch»" />.
+
+## Otras regiones, las del ML Kit
+
+<Desarrolla tema="regiones-del-ml-kit" />
+
+A los tiempos de vida también se les llama regiones, y así salen en la documentación del compilador. La referencia de Rust pone entre sus influencias el manejo de memoria por regiones de dos lenguajes, Cyclone y el ML Kit <F id="10-2026-the-rust-reference-print" en="«Influences»" />. El segundo es un compilador de Standard ML que sigue en uso. Sale de un trabajo de Mads Tofte y Jean-Pierre Talpin, de los años noventa, y sus regiones hacen algo distinto.
+
+Allí, la memoria es una pila de regiones. Cada una crece según se le van metiendo valores, y al quitarla se libera entera, en un tiempo que no depende de lo que tenga <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§1.2" />. Se parecen a las arenas de <C id="arenas-pools-y-slabs">Asignadores con un propósito</C>, y la diferencia está en quién las maneja. En el programa no se escribe casi nada. Es el compilador quien decide qué regiones hay, en cuál va cada valor y cuándo se quitan, y lo apunta en una versión suya del programa <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§2.3" />:
+
+```
+let region ρ in e end
+```
+
+Al entrar se crea la región ρ, mientras se calcula `e` se guardan cosas en ella, y en el `end` se tira. Quien programa puede ayudar con `resetRegions`, que pide vaciar una región antes de que acabe, y el compilador solo le hace caso si puede demostrar que nadie va a mirar lo que había.
+
+<Lamina id="lam-pila-de-regiones" />
+
+| | ML Kit | Rust |
+|---|---|---|
+| Qué es una región | Un sitio de la memoria | Un conjunto de puntos del programa |
+| Quién decide dónde va un valor | El compilador | Quien programa |
+| Cuándo se libera | Al quitar su región, con todo lo demás | Al desaparecer su dueño |
+| Qué se escribe | Casi nada, y a veces un `resetRegions` | A veces un `'a` en una firma |
+| Si el análisis no llega | El valor dura más de lo necesario | El programa no compila |
+
+La última fila es donde más se separan. Si el ML Kit no consigue ver que un valor ya no hace falta, lo deja en una región que dura más, y el programa gasta memoria. Sus autores añadieron por eso un perfilador que dibuja cuánto ocupa cada región, y con los años también un recolector de basura para lo que las regiones no resuelven bien <F id="10-2025-tofte-birkedal-elsman-hallenberg-programming-with-regions-mlkit" en="§1.2 y cap. 16" />. En Rust, cuándo se libera cada cosa ya está dicho en el programa, y lo único que puede pasar es que alguien quiera mirar después. Ahí no hay nada que alargar, y sale un error.
+
+## Los mensajes, con sus nombres
+
+Ya han salido casi todos los errores que hablan de tiempos de vida. Cada uno se queja de una parte distinta del trato, y saber de cuál ayuda a mirar en el sitio que toca:
+
+| Lo que dice | De quién se queja | Dónde mirar |
+|---|---|---|
+| E0106, `missing lifetime specifier` | De la firma, que no dice de dónde sale el resultado | En los parámetros: de cuál sale |
+| E0621, `explicit lifetime required` | Del cuerpo, que devuelve algo que la firma no menciona | En el `return` que señala |
+| `lifetime may not live long enough` | Del cuerpo, que devuelve algo atado a otro nombre | En los dos nombres que da |
+| E0597, `does not live long enough` | De quien llama, que destruye algo antes de tiempo | En el último uso y en la firma que se ha llamado |
+| E0499 en dos llamadas seguidas | De quien llama, y muchas veces la culpa es de la firma | En si el resultado está atado a `&mut self` |
+| E0309, `may not live long enough` | De un tipo del que no se sabe qué lleva | En las condiciones de `T` |
+
+Cuando una referencia no tiene nombre, el mensaje le pone uno. `'1` y `'2` son eso, nombres inventados para poder hablar de ellas, y no hay que escribirlos en ningún sitio.
+
+Las dos últimas columnas no siempre coinciden. En `main` del lector salía un E0499, y lo que había que cambiar era la firma de `palabra`. Por eso, si un error de préstamos aparece en un programa que parece razonable, merece la pena leer la firma de lo que se está llamando antes de empezar a mover líneas o a clonar.
+
+Escribir un nombre puede empeorar el mensaje porque añade una condición. Donde el compilador podía elegir, ahora tiene que cumplir lo que pone, y si lo que pone es más de lo que hacía falta, el error se va a otra función. Antes de añadir uno, conviene poder decir en voz alta de dónde sale lo que se devuelve. Si la respuesta es «de ninguno, lo crea la función», no hay nombre que sirva, y hay que devolver el valor.
+
+En el instrumento puedes marcar dónde se crea cada referencia y dónde se usa, y ver el conjunto de puntos que necesita cada nombre y cuáles caben en cuáles.
+
+<Instrumento id="ins-regiones-de-vida" escena="el-mas-largo" />
+
+## Ejercicios
+
+<Ejercicio id="cinco-firmas" titulo="Cinco firmas" tipo="lapiz">
+
+Escribe con todos sus nombres lo que entiende el compilador en cada una de estas cinco firmas. Dos no compilan. Di cuáles son y arréglalas.
+
+<Codigo ejemplo="lifetimes/ej-firmas" archivo="original.rs" />
+
+<Pista>
+
+Pon un nombre distinto a cada referencia que entra, y después mira si hay alguna que salga.
+
+</Pista>
+
+<Solucion>
+
+| Función | Completa |
+|---|---|
+| `primero` | `fn primero<'a, 'b>(&'a self, si_no_hay: &'b str) -> &'a str` |
+| `recortar` | `fn recortar<'a>(texto: &'a str) -> &'a str` |
+| `unir` | `fn unir<'a, 'b>(a: &'a str, b: &'b str) -> String` |
+| `elegir` | No se puede completar. Entran dos y no hay `self` |
+| `version` | No se puede completar. No entra ninguna |
+
+<Salida ejemplo="lifetimes/ej-firmas" paso="original" />
+
+`elegir` puede devolver cualquiera de los dos, así que el mismo nombre va en los dos. `version` devuelve un texto que está en el ejecutable, y es de los pocos casos en los que `&'static str` es lo que hay que poner.
+
+Las otras tres se le pueden preguntar al compilador. Si alguna prometiera menos de lo que pone en las tres primeras líneas de este `main`, no compilaría:
+
+<Codigo ejemplo="lifetimes/ej-firmas" archivo="comprobadas.rs" />
+
+El error más probable es atar el resultado de `primero` a los dos parámetros. La tercera regla no los mira. Con `&self`, gana `self`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mover-el-final" titulo="Dónde acaba `'a`" tipo="instrumento">
+
+En el instrumento está el programa de `la_larga` con el bloque, el que no compila. Consigue que compile de dos maneras. En la primera, mueve una sola línea de `main`. En la segunda, deja `main` como estaba y cambia la función.
+
+<Pista>
+
+Para la primera, mira qué línea obliga a `'a` a llegar tan lejos. Para la segunda, no vas a poder solo con los nombres.
+
+</Pista>
+
+<Solucion>
+
+Basta con meter el `println!` en el bloque. `'a` pasa a acabar antes de la llave, y `otra` sigue viva en todos sus puntos. También sirve sacar del bloque la línea que crea `otra`.
+
+La segunda no se consigue cambiando nombres. La función puede devolver cualquiera de los dos textos, y mientras devuelva una referencia hay que decirlo. Lo que se puede cambiar es lo que devuelve. Con un `String`, el resultado es un texto nuevo que no depende de nadie, a cambio de copiarlo.
+
+El error más probable es probar con `<'a, 'b: 'a>`. Compila la función y no arregla la llamada, porque pide que `otra` dure tanto como el resultado, que es lo que no pasa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-valor-de-una-clave" titulo="El valor de una clave" tipo="codigo">
+
+`valor` busca una clave en un texto de ajustes. El texto es de `main` y dura hasta el final, pero este programa no compila:
+
+<Codigo ejemplo="lifetimes/ej-valor" archivo="original.rs" />
+
+<Salida ejemplo="lifetimes/ej-valor" paso="original" />
+
+Arréglalo cambiando solo la firma de `valor`, y sin pedir nada que no haga falta.
+
+<Pista>
+
+¿De dónde sale el valor, de `config` o del texto que mira `config`?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="lifetimes/ej-valor" archivo="arreglada.rs" />
+
+<Salida ejemplo="lifetimes/ej-valor" paso="arreglada" />
+
+Solo hace falta un `'a`, en lo que sale. Sin él, la tercera regla ata el resultado a `&self`, que aquí es el préstamo de `config`, y `config` se destruye en la llave.
+
+El error más probable es poner también `&'a self`. No arregla nada, porque pide otra vez que `config` siga prestado mientras se use el resultado, y sale el mismo error. Tampoco hay que ponérselo a `clave`. Con un texto entre comillas no se notaría, y con esta, que se destruye en el bloque, falla.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="prestar-o-guardar" titulo="Prestar o guardar" tipo="diseno">
+
+Estás escribiendo una biblioteca que lee archivos de ajustes, con una línea por ajuste, como `idioma=es`. Esta función da los pares sin copiar ninguna letra:
+
+<Codigo ejemplo="lifetimes/ej-config" archivo="prestado.rs" />
+
+Alguien te pide una que reciba la ruta del archivo y lo haga todo. Explica por qué no se puede escribir con los mismos tipos. Propón dos bibliotecas distintas que sí se puedan escribir, y di cuál le darías a un programa pequeño y cuál a un compilador que lee miles de archivos.
+
+<Pista>
+
+En cada diseño, ¿quién es el dueño del texto? Alguien tiene que serlo mientras haya pares que lo miran.
+
+</Pista>
+
+<Solucion>
+
+Con los mismos tipos, el texto sería de la función que lo lee, y se destruiría al terminar:
+
+<Salida ejemplo="lifetimes/ej-config" paso="cargar" />
+
+No hay ningún nombre que lo arregle. El `&str` que entra es la ruta, y los pares no salen de ella.
+
+Una salida es que el dueño sea quien llama. Lee el archivo, lo guarda en un `String` y se lo presta a `leer`. No se copia ninguna letra, y es lo más barato. A cambio, quien llama tiene que tener el texto a mano mientras use los pares, y sus propias estructuras acaban llevando un `'a`.
+
+La otra es devolver algo que sea dueño del texto y que preste los pares cuando se le pidan:
+
+<Codigo ejemplo="lifetimes/ej-config" archivo="propio.rs" />
+
+<Salida ejemplo="lifetimes/ej-config" paso="propio" />
+
+`Config` no lleva ninguna referencia. Se puede guardar, devolver o dar a otro hilo, y solo hay un texto en el montón. Los pares se vuelven a buscar cada vez que se piden, y si eso molesta se pueden guardar como `(String, String)`, con dos textos nuevos por línea.
+
+| | El dueño es quien llama | El dueño es `Config` |
+|---|---|---|
+| Copias de texto | Ninguna | Ninguna, o dos por línea si se guardan los pares |
+| Se puede guardar en otra estructura | Con un `'a` que se contagia | Sí |
+| Se puede dar a un hilo de `spawn` | No, si el texto es de una función | Sí |
+
+A un programa pequeño le daría `Config`. Lee sus ajustes una vez, y nadie va a notar unas cuantas copias. Para el compilador elegiría la primera, porque ya tiene los textos de todos los archivos en memoria hasta el final, y copiar cada nombre que encuentre sería mucho trabajo repetido.
+
+El error más probable es querer meter en la misma estructura el `String` y los `&str` que lo miran. Parece la mezcla perfecta, y dentro de una función hasta funciona:
+
+<Codigo ejemplo="lifetimes/ej-config" archivo="junto.rs" />
+
+Lo que no se puede es sacarla de ahí. `config` está prestada a sí misma, y devolverla es moverla:
+
+<Salida ejemplo="lifetimes/ej-config" paso="devolver" />
+
+Así que no sirve para `cargar`, que es para lo que se quería. Lo que se suele hacer es guardar posiciones en el texto, que son números.
+
+</Solucion>
+
+</Ejercicio>

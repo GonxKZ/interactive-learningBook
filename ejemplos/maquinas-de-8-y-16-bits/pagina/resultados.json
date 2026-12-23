@@ -1,0 +1,37 @@
+{
+  "id": "maquinas-de-8-y-16-bits/pagina",
+  "huella": "dd1d9bd97a26403d03234c319d419563765a184c4418ee984c2e222ee34cd4e8",
+  "huellas": {
+    "manifiesto": "b07ad143f7231f3ccb7a3b014c915d50c2de94aef8eb46a7a9cc5791d197e209",
+    "archivos": [
+      {
+        "nombre": "pagina.c",
+        "huella": "2abe08fb194160eafcbb15069e2083742d39dffedaaa95610f5fdd2753dbc370"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:26:43.287Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "despues",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror pagina.c -o pagina && ./pagina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se ve la 0 y se dibuja en la 1\nse ve la 0 y se dibuja en la 0  <- a la vista\nse ve la 1 y se dibuja en la 1  <- a la vista\nse ve la 0 y se dibuja en la 0  <- a la vista\n",
+      "errores": ""
+    },
+    {
+      "id": "antes",
+      "orden": "./pagina antes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se ve la 0 y se dibuja en la 1\nse ve la 1 y se dibuja en la 0\nse ve la 0 y se dibuja en la 1\nse ve la 1 y se dibuja en la 0\n",
+      "errores": ""
+    }
+  ]
+}

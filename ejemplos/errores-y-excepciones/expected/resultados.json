@@ -1,0 +1,42 @@
+{
+  "id": "errores-y-excepciones/expected",
+  "huella": "c18428f66717ad3125999aaa1e0f707317f7cebee56fcd48cc42a62138ead05e",
+  "huellas": {
+    "manifiesto": "033793fa5ab0d1d57548d83f7e33b72e9b8ab27f050a8a291d9d961ccaf14891",
+    "archivos": [
+      {
+        "nombre": "usar.cpp",
+        "huella": "9840a5f9f73c6e60f6a204af259011f816c9778ad0bcebe35b65c1ef6695f843"
+      },
+      {
+        "nombre": "usar.rs",
+        "huella": "6d4d083f0d8b39e804d510b3f389bb26f08883fc2d29d79280fb001682f4c836"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:32:30.291Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra usar.cpp -o usar && ./usar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«9000»  localhost:9000\n«»  localhost:8080\n«80a80»  no es un número\n«22»  ese puerto no vale\nvalue() ha lanzado: bad access to std::expected without expected value, no es un número\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 usar.rs -o usar && ./usar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«9000»  Ok(\"localhost:9000\")\n«»  Err(Vacio)\n«80a80»  Err(NoEsUnNumero)\n«22»  Err(NoVale)\n",
+      "errores": ""
+    }
+  ]
+}

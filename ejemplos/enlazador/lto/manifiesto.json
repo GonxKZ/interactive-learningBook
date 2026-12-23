@@ -1,0 +1,45 @@
+{
+  "id": "enlazador/lto",
+  "titulo": "Compilar al enlazar",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin `-flto`",
+      "orden": "gcc -std=c23 -O2 principal.c fisica.c -lm -o normal\nnm normal | grep -E ' T (main|avanza|rapidez)'\nobjdump -d normal | grep -oE 'call.*<(avanza|rapidez)>'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T avanza"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con `-flto`",
+      "orden": "gcc -std=c23 -O2 -flto principal.c fisica.c -lm -o junto\nnm junto | grep -E ' T (main|avanza|rapidez)'\nobjdump -d junto | grep -cE 'call.*<(avanza|rapidez)>'\n./junto | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T main"
+        }
+      }
+    },
+    {
+      "id": "objetos",
+      "titulo": "Qué hay en los objetos",
+      "orden": "for c in gcc clang; do $c -std=c23 -O2 -flto -c fisica.c -o con-$c.o; file con-$c.o; done\nreadelf -SW con-gcc.o | grep -c gnu.lto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "LLVM IR bitcode"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

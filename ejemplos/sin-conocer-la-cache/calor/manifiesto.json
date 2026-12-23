@@ -1,0 +1,26 @@
+{
+  "id": "sin-conocer-la-cache/calor",
+  "titulo": "El calor por pasos y por trapecios",
+  "archivos": [
+    "calor.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Lo que cuesta cada punto",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra calor.cpp -o calor && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 de 3"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,601 @@
+Este programa de C llama dos veces a la misma función en la misma línea.
+
+<Codigo ejemplo="semantica-formal/orden" archivo="orden.c" resalta="8" />
+
+<Predice id="quien-se-equivoca" pregunta="Con GCC escribe `2 y 1`. Con Clang, `1 y 2`. ¿Cuál de los dos compiladores está mal?">
+  <Opcion>GCC, porque lo de la izquierda va primero</Opcion>
+  <Opcion>Clang</Opcion>
+  <Opcion correcta>Ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/orden" paso="dos" />
+
+La norma de C no dice en qué orden se calculan los argumentos de una llamada <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.3.3, ¶8" />. Cada compilador elige, y ninguno de los dos avisa.
+
+  </Respuesta>
+</Predice>
+
+Para saber quién tiene razón hay que mirar qué dice el lenguaje, y el lenguaje es lo que alguien haya escrito sobre él. En L esa línea tiene una sola respuesta. Vamos a escribirla de manera que no haga falta preguntar a nadie.
+
+## Lo que una frase deja sin decir
+
+<Desarrolla tema="por-que-hace-falta" />
+
+Un manual cuenta en prosa lo que hace cada cosa. «El resultado de `a + b` es la suma de sus dos lados» parece que no deja nada fuera. ¿Cuál se calcula antes? ¿Y si la suma no cabe? Si el primer lado da un error, ¿se llega a calcular el segundo? Quien escribe un compilador puede leer la frase, no caer en ninguna de las tres preguntas y hacer lo que le resulte más cómodo, y como otro hará otra cosa, los dos dirán que han seguido el manual y tendrán razón. En una norma como la de C las respuestas suelen estar, en otro párrafo, y hay que saber que existe.
+
+Con los tipos ya vimos una escritura que no deja esos huecos, las reglas con una raya en medio (<C id="analisis-semantico" />). Aquí usaremos la misma para decir lo que hace un programa. A veces basta con intentar escribirlo así para descubrir que un manual que parecía clarísimo era ambiguo <F id="06-1992-nielson-nielson-semantics-with-applications" en="§1, pág. 1" />.
+
+Las reglas tienen además otra ventaja. Son lo bastante exactas para pasarlas a un programa, y las de este capítulo están todas escritas en TypeScript, para un trozo de L sin funciones ni estructuras.
+
+## Una regla que da un valor
+
+<Desarrolla tema="paso-grande-y-paso-pequeno" />
+
+La regla de tipos de la suma decía de qué tipo es. Esta dice cuánto vale.
+
+$$
+\frac{\langle a, \sigma \rangle \Downarrow n_1 \qquad \langle b, \sigma \rangle \Downarrow n_2}{\langle a + b, \sigma \rangle \Downarrow n} \quad (n \text{ es la suma de } n_1 \text{ y } n_2)
+$$
+
+La letra $\sigma$, *sigma*, es el almacén, lo que hay guardado en cada variable en este momento. Entre los ángulos van las dos cosas que hacen falta para calcular, la expresión y el almacén. Y $\Downarrow$ se lee «acaba dando». La regla entera se lee así. Si `a`, con este almacén, acaba dando $n_1$, y `b` acaba dando $n_2$, entonces `a + b` acaba dando la suma de los dos, si cabe en 64 bits. Para cuando no cabe hay otra regla, que en lugar de un número pone *desbordamiento*.
+
+Un número acaba dando él mismo, y un nombre, lo que diga $\sigma$. Con eso se puede demostrar cuánto vale una expresión, igual que antes se demostraba su tipo. Esto es `precio * 2 > 10` cuando `precio` es 7. Se empieza a leer por abajo, que es lo que se quiere demostrar, y encima de cada raya está lo que hace falta para poder escribir lo de debajo.
+
+<Salida ejemplo="semantica-formal/de-l" paso="deriva" />
+
+Es la misma derivación del capítulo anterior con otras cosas detrás. Donde ponía `Ent` hay ahora un número, y donde ponía `Bool`, un `cierto`.
+
+El orden está en el código de esta función, y en las reglas todavía no lo hemos dicho. Con las expresiones de este trozo de L casi no se nota, porque calcular una no cambia ninguna variable. Con las sentencias sí.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="grande.ts" region="expresion" llamadas={["e.clase === 'nombre'", 'e.hijos.length === 0', 'const decide', 'bien(cuenta']}>
+  1. Un nombre. Se mira en el almacén.
+  2. Un número. Ya está.
+  3. `y` y `o` van aparte, porque tienen dos reglas cada uno.
+  4. Todo lo demás. Se hace la cuenta con los dos valores.
+</Codigo>
+
+<Predice id="sin-dividir" pregunta="Con `n` a 0, ¿qué da `n != 0 y 10 / n > 2`?">
+  <Opcion correcta>`falso`</Opcion>
+  <Opcion>Un error, porque se divide por cero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/de-l" paso="deriva-corto" />
+
+El `y` tiene dos reglas. En la que se usa cuando el lado izquierdo da `falso`, el derecho no está entre las premisas. Aquí se ve que en la derivación no hay ninguna división.
+
+  </Respuesta>
+</Predice>
+
+Una sentencia no da un valor. Deja el almacén cambiado, y lo que se escribe al otro lado de la flecha es el almacén de después.
+
+$$
+\frac{\langle e, \sigma \rangle \Downarrow v}{\langle x = e;,\ \sigma \rangle \Downarrow \sigma[x \mapsto v]}
+\qquad\qquad
+\frac{\langle s_1, \sigma \rangle \Downarrow \sigma_1 \qquad \langle s_2, \sigma_1 \rangle \Downarrow \sigma_2}{\langle s_1\ s_2,\ \sigma \rangle \Downarrow \sigma_2}
+$$
+
+La primera es la asignación. Si `e`, con el almacén que hay, acaba dando $v$, entonces `x = e;` deja el mismo almacén con $v$ en la `x`, que se escribe $\sigma[x \mapsto v]$. La segunda es la de dos sentencias seguidas, y en ella hay que fijarse en $\sigma_1$, que sale dos veces. La segunda sentencia empieza con lo que ha dejado la primera. Con eso queda dicho el orden, sin que haga falta añadir nada.
+
+<Salida ejemplo="semantica-formal/de-l" paso="deriva-dos" />
+
+Un `si` tiene dos reglas, una para cuando la condición da `cierto` y otra para `falso`, y en cada una sale solo la rama que toca. A decir así lo que hace un programa, por lo que pasa al ejecutarlo, se le llama <Define id="semantica-operacional">semántica operacional</Define>. Esta es de *paso grande*, porque va de la expresión al resultado de una vez. Gilles Kahn, que la hizo popular, la llamaba *semántica natural* <F id="06-2026-pierce-software-foundations-vol2-smallstep" en="principio" />.
+
+## Un paso cada vez
+
+En la otra manera de escribirla, una regla dice solo cuál es el paso siguiente. Para sumar hacen falta tres.
+
+$$
+\frac{\langle a, \sigma \rangle \to \langle a', \sigma \rangle}{\langle a + b, \sigma \rangle \to \langle a' + b, \sigma \rangle}
+\qquad
+\frac{\langle b, \sigma \rangle \to \langle b', \sigma \rangle}{\langle n_1 + b, \sigma \rangle \to \langle n_1 + b', \sigma \rangle}
+\qquad
+\frac{}{\langle n_1 + n_2, \sigma \rangle \to \langle n, \sigma \rangle}
+$$
+
+Si `a` puede dar un paso, la suma lo da con ella, y cuando a la izquierda ya hay un número, le toca a la derecha. Y cuando hay dos números, se cambian por $n$, que es su suma. Fíjate en que ahora el orden sí está en las reglas. La segunda pide que en el lado izquierdo haya un número, así que no se puede usar antes de haber acabado con él.
+
+Gordon Plotkin escribió en 1981 los apuntes de los que salió esta manera de hacerlo. Buscaba un método sencillo y directo, y decía que solo hacía falta saber mover símbolos <F id="06-1981-plotkin-structural-operational-semantics" en="§1.1" />.
+
+<Salida ejemplo="semantica-formal/de-l" paso="pasos" />
+
+En el instrumento, prueba con una expresión tuya. A la derecha está la regla que se usa en cada paso.
+
+<Instrumento id="ins-reduccion-de-l" escena="una-expresion" />
+
+Con un programa se hace igual. En cada momento hay un trozo de programa por hacer y un almacén, y una regla dice cómo son los dos después. La más interesante es la del `para`.
+
+$$
+\frac{n < m}{\langle \texttt{para i en } n\texttt{..}m\ \{s\},\ \sigma \rangle \to \langle \{\texttt{sea i} = n;\ s\}\ \ \texttt{para i en } n{+}1\texttt{..}m\ \{s\},\ \sigma \rangle}
+$$
+
+Un `para` al que le quedan vueltas es una vuelta suelta y, detrás, otro `para` que empieza una más tarde. Si no le quedan, no es nada. En la regla no hay ninguna vuelta atrás.
+
+<Salida ejemplo="semantica-formal/de-l" paso="para" />
+
+Cada `para` que aparece empieza más cerca del final que el anterior. En L no hay otra clase de bucle, y por eso todos se acaban.
+
+Las dos maneras cuentan lo mismo de un programa que termina bien. Si no termina se nota la diferencia. Con el paso grande simplemente no hay derivación, y no se sabe si es porque el programa da vueltas sin fin o porque ha llegado a algo sin sentido, como sumar un número y un texto. Con el paso pequeño, lo primero son pasos que no acaban nunca, y lo segundo, un último paso detrás del que no hay ninguno <F id="06-1992-nielson-nielson-semantics-with-applications" en="§2.4, pág. 45" />. También hace falta el paso pequeño cuando hay dos programas trabajando a la vez en la misma memoria, porque uno puede ver los estados por los que pasa el otro <F id="06-2026-pierce-software-foundations-vol2-smallstep" en="principio" />.
+
+¿Y dicen lo mismo de verdad nuestras dos versiones? Con veinte mil programas al azar, casi todos disparatados, sí.
+
+<Salida ejemplo="semantica-formal/de-l" paso="iguales" />
+
+Eso no demuestra nada del programa veinte mil uno. Para un lenguaje parecido, los Nielson lo demuestran para todos, con una inducción sobre la derivación en un sentido y sobre el número de pasos en el otro <F id="06-1992-nielson-nielson-semantics-with-applications" en="§2.3, pág. 40" />.
+
+## Los nombres por un lado y los valores por otro
+
+<Desarrolla tema="maquina-abstracta-con-almacen" />
+
+Hasta aquí $\sigma$ era una tabla con un renglón por nombre. Este programa tiene dos variables que se llaman igual, y la segunda solo existe dentro del `si`.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="dos-x.l" />
+
+<Predice id="una-sola-tabla" pregunta="Si $\sigma$ tiene un solo renglón para la `x`, ¿qué se escribe?">
+  <Opcion>1</Opcion>
+  <Opcion correcta>2</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/de-l" paso="una-tabla" />
+
+Y en L tiene que salir un 1, porque a ese uso le toca la primera declaración.
+
+  </Respuesta>
+</Predice>
+
+Hacen falta dos tablas. Una, que se escribe $\eta$ y se lee *eta*, dice qué celda tiene cada nombre. Es el *entorno*. La otra es $\sigma$, y ahora dice qué hay en cada celda. Leer una variable es ir a la primera y después a la segunda.
+
+$$
+\frac{\eta(x) = c \qquad \sigma(c) = v}{\langle x, \eta, \sigma \rangle \Downarrow v}
+$$
+
+Declarar una variable estrena una celda. Al salir de un bloque se recupera el entorno que había al entrar, y el almacén se queda como esté. En cada línea están los nombres con su celda y, detrás, lo que hay en cada celda.
+
+<Salida ejemplo="semantica-formal/de-l" paso="celdas" />
+
+La celda 1 sigue ahí al final, con su 2, y ya nadie puede nombrarla.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="pequeno.ts" region="declara" />
+
+Lo que queda por hacer, el entorno y el almacén son el estado de una máquina que no existe, y las reglas dicen cómo pasa de uno a otro. A eso se le llama *máquina abstracta*. Pfenning la construye así en su curso, empezando por el entorno y añadiendo una cosa cada vez <F id="06-2014-cmu-15411-pfenning-13-dynamic-semantics" en="§3" />, y advierte de que con cada una hay que volver a escribir las reglas de ejecución, mientras que a las de tipos les basta con alguna más <F id="06-2014-cmu-15411-pfenning-14-mutable-store" en="§1" />. L necesita las dos tablas también por otra cosa. Una función que recuerda sus variables se lleva el entorno con el que se creó, y si otra le cambia una celda, lo ve. En <C id="interprete" />, el entorno y las celdas son dos tipos de TypeScript, y casi cada línea es una de estas reglas.
+
+## Lo que promete un comprobador
+
+<Desarrolla tema="progreso-y-preservacion" />
+
+¿Qué pasa con `2 * 3 + cierto`?
+
+<Salida ejemplo="semantica-formal/de-l" paso="atasco" />
+
+El primer paso va bien. En el segundo no hay ninguna regla que sume un número y un `cierto`. Se dice que está *atascado* <F id="06-1981-plotkin-structural-operational-semantics" en="§2, def. 11" />. En un procesador no hay atascos, porque los bits de `cierto` se suman como cualesquiera otros, y sale un número que no quiere decir nada.
+
+El comprobador de tipos rechaza esa expresión. Lo que queremos saber es si rechaza todas las que se atascan, de manera que un programa que haya pasado por él no se atasque nunca. Se demuestra con dos teoremas <F id="06-2026-pierce-software-foundations-vol2-types" en="«Progress» y «Type Preservation»" />.
+
+El de *progreso* dice que, si algo está bien tipado y no ha acabado, hay una regla para dar un paso. El de *conservación*, que lo que queda después del paso está otra vez bien tipado, y con el mismo tipo. Con el primero se sabe que se puede dar un paso, y con el segundo, que después del paso se puede volver a usar el primero, así que un programa bien tipado no se queda parado nunca antes de acabar.
+
+Cada uno se demuestra regla a regla. Con la suma, el de progreso sale así. En este trozo de L solo se suman enteros, y por eso, si `a + b` está bien tipada, `a` es `Ent`. Si `a` todavía no es un valor, puede dar un paso, y la suma lo da con ella. Si ya lo es, tiene que ser un número entero, porque no hay otros valores de tipo `Ent`, y le toca a `b`, con la que se razona igual. Y si las dos son números, está la regla que las suma. Faltan las demás expresiones y las sentencias, que son más líneas y ninguna idea más.
+
+También se puede probar. Hacemos cien mil programas al azar, nos quedamos con los que acepta el comprobador y miramos los dos teoremas en cada paso.
+
+<Salida ejemplo="semantica-formal/de-l" paso="progreso" />
+
+<Predice id="si-dos" pregunta="Cambiamos una regla de tipos para que `si` acepte también un `Ent`, como en C. Las de ejecución se quedan como estaban. ¿Qué teorema deja de ser verdad?">
+  <Opcion correcta>El de progreso</Opcion>
+  <Opcion>El de conservación</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/de-l" paso="si-con-entero" />
+
+El comprobador acepta `si 2 { … }`, y no hay ninguna regla de ejecución para una condición que vale 2. O se quita la regla de tipos o se añade una de ejecución que diga qué se hace, porque las dos listas tienen que ir de acuerdo.
+
+  </Respuesta>
+</Predice>
+
+Que un programa no se atasque no quiere decir que vaya bien. El número más alto de L más uno está bien tipado, y esto es lo que hace.
+
+<Salida ejemplo="semantica-formal/de-l" paso="desborda" />
+
+No es un atasco. Hay una regla que se usa cuando la suma no cabe, y lo que dice es que el programa se para con ese error. Los teoremas aseguran que siempre hay algo escrito sobre lo que viene después.
+
+## Una función para cada programa
+
+<Desarrolla tema="semantica-denotacional" />
+
+Dana Scott y Christopher Strachey lo miraban de otra manera. `4`, `2 + 2`, `0x4` y `IV` son cuatro textos distintos, y los cuatro nombran el mismo número. A los textos los llamaban *numerales* <F id="06-1971-scott-strachey-toward-mathematical-semantics" en="pág. 1" />. Explicar un numeral es decir qué número es, y no los pasos que se dan para averiguarlo. Con un programa querían lo mismo, un objeto matemático para cada uno, que no dependiera de ningún ordenador ni de ningún compilador. Es la <Define id="semantica-denotacional">semántica denotacional</Define>.
+
+El objeto que corresponde a una sentencia es una función. Se le da un almacén y devuelve otro. Se escribe metiendo el programa entre corchetes dobles.
+
+$$
+[\![\, x = x + 1; \,]\!](\sigma) = \sigma[x \mapsto \sigma(x) + 1]
+\qquad\qquad
+[\![\, s_1\ s_2 \,]\!] = [\![ s_2 ]\!] \circ [\![ s_1 ]\!]
+$$
+
+La segunda dice que hacer dos sentencias seguidas es aplicar una función al resultado de la otra. Así se ve enseguida cuándo dos programas son el mismo. `r = r - b; q = q + 1;` y las mismas dos al revés son la misma función, y se puede cambiar una por la otra en cualquier programa sin mirar lo que hay alrededor. Es lo que quiere saber un compilador antes de cambiar algo de sitio, porque si las dos funciones son la misma, nadie que ejecute el programa podrá notar la diferencia mirando el resultado.
+
+El problema viene con los bucles de los que no se sabe cuántas vueltas darán. En L no los hay. Supongamos que tuviera un `mientras`, y que alguien escribe esto.
+
+```txt
+mientras x != 0 { x = x - 2; pasos = pasos + 1; }
+```
+
+¿Qué función es? Si `x` es 0, la que no cambia nada. Si no lo es, la que hace el cuerpo y después… el bucle otra vez. La función que buscamos sale en su propia definición, y eso es una ecuación en la que la incógnita es una función. A ella se llega poco a poco. Empezamos con `f0`, que no sabe la respuesta de ningún caso. Con ella hacemos `f1`, que mira la condición, da una vuelta y le pregunta el resto a `f0`. Con `f1`, `f2`, y así hasta `f5`, que con `f0` son seis.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="denota.ts" region="denota" resalta="12-18" />
+
+<Predice id="el-tres" pregunta="Le preguntamos a cada función cuántos pasos hay que dar desde cada `x`. ¿Cuál es la primera que contesta algo para el 3?">
+  <Opcion>`f3`</Opcion>
+  <Opcion>`f4`</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/de-l" paso="denota" />
+
+Del 3 se pasa al 1 y del 1 al −1. Se salta el 0 y sigue bajando. Da igual cuántas funciones se añadan.
+
+  </Respuesta>
+</Predice>
+
+Cada función sabe lo de la anterior y un caso más. El significado del bucle es la que se obtiene juntándolas todas, estas seis y las infinitas que irían detrás. Y si con algún número no llega a contestar ninguna, tampoco está definida la que las junta, y es la manera que tiene de decir que desde ahí el bucle no acaba. A esa función, si se le da una vuelta más, no le pasa nada. {/* sin enlazar: punto fijo */}Es un *punto fijo*, y demostrar que existe, y que es el que se quiere, es la parte difícil <F id="06-1971-scott-strachey-toward-mathematical-semantics" en="§2 y §3" />.
+
+Con el `para` de L no hace falta nada de esto. Se sabe cuántas vueltas son antes de empezar, y el bucle es la función del cuerpo aplicada ese número de veces.
+
+## Lo que es verdad en cada punto
+
+<Desarrolla tema="floyd-y-los-diagramas" />
+
+La tercera manera la publicó Robert Floyd en 1967, y no necesita ejecutar nada ni buscar ninguna función. Los programas se dibujaban entonces como diagramas de flujo, con cajas y flechas. Floyd escribió junto a cada flecha algo que tenía que ser verdad cada vez que el programa pasara por ella <F id="06-1967-floyd-assigning-meanings-to-programs" en="pág. 19" />.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="flechas.l" />
+
+Después hay que mirar las cajas de una en una. Si lo que pone en la flecha de entrada es verdad, ¿lo es lo que pone en la de salida cuando se ha hecho lo de la caja? Si pasa con todas, lo que ponga en la última flecha es verdad siempre que se llegue a ella. No hay que pensar en cuántas vueltas dará el bucle, porque cada caja se mira una vez.
+
+Falta saber si se llega. Floyd lo demuestra aparte, con una cantidad que baja a cada paso y que no puede bajar para siempre, como un número que no puede ser negativo. Así demostramos que acababa el algoritmo de Euclides, en <C id="que-es-calcular" />. Él mismo dice que las dos ideas son de otros, de Alan Perlis y Saul Gorn.
+
+## Lo de antes, con lo que se quiere después
+
+<Desarrolla tema="triple-de-hoare-y-asignacion" />
+
+En <Hito id="ms-1969-floyd-hoare-semantics">1969</Hito>, Tony Hoare llevó la idea de los diagramas al texto del programa <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3, pág. 577" />. Escribe lo que es verdad antes, el programa y lo que es verdad después. Es un <Define id="triple-de-hoare">triple de Hoare</Define>. Él ponía las llaves alrededor del programa, y hoy se ponen alrededor de las afirmaciones <F id="06-2026-pierce-software-foundations-vol2-hoare" en="«Hoare Triples, Informally»" />.
+
+$$
+\{\, x = 4 \,\}\ \ x = x + 1;\ \ \{\, x = 5 \,\}
+$$
+
+Se lee «si antes `x` es 4, después de `x = x + 1` es 5». Decir lo que significa un lenguaje con reglas para estos triples es darle una <Define id="semantica-axiomatica">semántica axiomática</Define>. Empezamos por la de la asignación.
+
+<Predice id="hacia-atras" pregunta="Tomamos lo que queremos después, `x == 5`, y ponemos `x + 1` donde pone `x`. Queda `x + 1 == 5`. ¿Eso tiene que ser verdad antes o después de `x = x + 1`?">
+  <Opcion correcta>Antes</Opcion>
+  <Opcion>Después</Opcion>
+  <Respuesta>
+
+Lo que `x` valga después es lo que `x + 1` vale antes. Si `x + 1 == 5` es verdad antes, lo que se guarda en `x` es un 5.
+
+  </Respuesta>
+</Predice>
+
+Si después de `x = e` se quiere una cosa, basta con que antes sea verdad esa misma cosa con `e` donde pone `x`. Es el axioma de la asignación, una regla sin premisas.
+
+$$
+\{\, Q[e/x] \,\}\ \ x = e;\ \ \{\, Q \,\}
+$$
+
+$Q$ es lo que se quiere que sea verdad después, y $Q[e/x]$, lo mismo con $e$ en todos los sitios donde ponía $x$. Va de atrás adelante, y cuesta acostumbrarse. A cambio es mecánico. No hay que entender el programa, solo cambiar unas letras por otras, y lo hace una función muy corta.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="antes.ts" region="pon" />
+
+Con varias asignaciones se empieza por la última. En las dos de una división hecha con restas, `a` es lo que se reparte, `b` entre cuántos, `q` lo que toca a cada uno y `r` lo que queda. Queremos que al final sea verdad `a == r + b * q`. Cada línea es lo que tiene que cumplirse antes de esa sentencia.
+
+<Salida ejemplo="semantica-formal/de-l" paso="antes" />
+
+Si se quita el paréntesis de `b * (q + 1)` sale un `b` más, que se va con el `- b`. Queda `a == r + b * q`, lo mismo que se pedía después. Quitarle `b` a `r` y sumarle uno a `q` no estropea esa igualdad.
+
+<Diseccion id="dis-un-triple-de-hoare" />
+
+Las reglas de las demás sentencias dicen cómo se juntan los triples. En una secuencia, lo de después de la primera tiene que ser lo de antes de la segunda. En un `si`, las dos ramas tienen que acabar cumpliendo lo mismo, y cada una puede contar con lo que se sabe de la condición.
+
+$$
+\frac{\{P \wedge c\}\ s_1\ \{Q\} \qquad \{P \wedge \neg c\}\ s_2\ \{Q\}}{\{P\}\ \texttt{si}\ c\ \{s_1\}\ \texttt{sino}\ \{s_2\}\ \{Q\}}
+$$
+
+Se lee como todas. $\wedge$ es «y», y $\neg$, «no». Y siempre se puede pedir antes algo más fuerte, o conformarse después con algo más débil.
+
+## Lo que no cambia en cada vuelta
+
+<Desarrolla tema="invariantes-de-bucle" />
+
+El ejemplo de Hoare es la división por restas <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§3.5, pág. 578" />. En L sería así, con un `para`.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="division.l" />
+
+De un bucle no se sabe cuántas vueltas dará, así que no se pueden escribir sus triples uno detrás de otro. Hace falta algo que sea verdad antes de cada vuelta, de todas. Con 17 entre 5, `r` va pasando por 17, 12, 7 y 2, y `q`, por 0, 1, 2 y 3. Los dos cambian, y `r + b * q` es siempre 17. Es un <Define id="invariante-de-bucle">invariante de bucle</Define>, como el que encontramos en el algoritmo de Euclides. Lo nuevo es que ahora hay una regla que dice qué hay que comprobar para poder fiarse de él.
+
+Esta es la del `para` de L. $I$ es el invariante, que puede hablar de `i`.
+
+$$
+\frac{\{\, I \wedge n \le i < m \,\}\ s\ \{\, I[i{+}1/i] \,\}}{\{\, I[n/i] \,\}\ \texttt{para i en } n\texttt{..}m\ \{s\}\ \{\, I[m/i] \,\}} \quad (n \le m)
+$$
+
+Si una vuelta cualquiera que empieza con $I$ acaba con $I$ para la siguiente, entonces, si es verdad con la `i` del principio, al terminar lo es con la del final. La regla tiene una condición, que el cuerpo no cambie ninguna variable de la que salgan $n$ o $m$. El `para` las calcula una vez, al entrar, e $I[m/i]$ se lee al final, cuando la cota podría ser otra. En `para i en 0..a { a = a - 1; }`, con `a` a 4, `a + i` vale 4 en todas las vueltas. La regla diría que al acabar `a + a` es 4, y `a` acaba siendo 0. En la división no puede pasar, porque la cota es un parámetro, y en L los parámetros no cambian.
+
+Para usarla hay que comprobar tres cosas. Que $I$ sea verdad al empezar, que cada vuelta lo conserve, y que al acabar baste para lo que se quería. Nuestro programa las prueba con todos los estados que se pueden hacer con números de −2 a 6.
+
+<Predice id="basta-la-igualdad" pregunta="Queremos demostrar que al acabar `a == r + b * q` y además `r < b`, con `b` de 1 en adelante. ¿Basta con el invariante `a == r + b * q`?">
+  <Opcion>Sí, porque es verdad en todas las vueltas</Opcion>
+  <Opcion correcta>No, le falta algo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/de-l" paso="debil" />
+
+Se conserva en todas las vueltas. Lo que no hace es bastar. En el estado que ha encontrado la igualdad es verdad y `r` no es menor que `b`. Ese estado no se da nunca al dividir 0 entre 1, y la regla no puede saberlo, porque lo único que sabe del bucle es lo que diga el invariante.
+
+  </Respuesta>
+</Predice>
+
+Un invariante se busca mirando el final y preguntándose por qué es verdad lo que se quiere. `r` queda por debajo de `b` cuando se acaban las vueltas porque en cada una, o ya lo estaba, o ha bajado por lo menos 1. Después de `vuelta` vueltas, `r` es menor que `b` o ha bajado hasta `a - vuelta` o más. Al acabar, `a - vuelta` es 0, y 0 también es menor que `b`. Eso se añade a la igualdad, y de paso, que `r` no es negativo.
+
+<Salida ejemplo="semantica-formal/de-l" paso="fuerte" />
+
+Con esto se han probado 215 estados y no se ha demostrado nada de los demás. Para demostrarlo hay que hacerlo con letras. Si `r >= b` y `r <= a - vuelta`, después de restar, `r - b` es menor o igual que `a - vuelta - b`, que como `b` es al menos 1 no pasa de `a - (vuelta + 1)`. Es lo que pide el invariante para la vuelta siguiente. Y si `r` ya era menor que `b`, la vuelta no toca nada y lo sigue siendo. Vale para todos los números a la vez.
+
+Floyd habría tenido que demostrar aparte que el bucle se acaba, con una cantidad que bajase. En L un `para` acaba siempre, y lo que hay que demostrar es que con las vueltas que se le han puesto le da tiempo. Con la mitad, `0..a / 2`, no le da.
+
+<Salida ejemplo="semantica-formal/de-l" paso="corta" />
+
+El instrumento hace esas tres comprobaciones con el invariante que escribas, y enseña el primer estado que falla.
+
+<Instrumento id="ins-invariante-a-prueba" escena="division" />
+
+## Una promesa con condición
+
+<Desarrolla tema="correccion-parcial-y-total" />
+
+Hoare no usaba un `para`. Su bucle seguía mientras quedara algo que restar. En Python sería así.
+
+<Codigo ejemplo="semantica-formal/termina" archivo="division.py" />
+
+En el artículo demuestra que al acabar `x == r + y * q`, y que ya no se cumple `y <= r`. No pide nada de `y`.
+
+<Predice id="entre-cero" pregunta="¿Qué hace el programa con `y` a 0?">
+  <Opcion>Se para con un error</Opcion>
+  <Opcion>Da un resultado equivocado, y la demostración de Hoare tenía un fallo</Opcion>
+  <Opcion correcta>No acaba nunca, y la demostración está bien</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/termina" paso="cero" />
+
+Restar 0 no cambia `r`. Lo demostrado habla de lo que pasa al acabar, y si no se acaba no dice nada, así que no se incumple.
+
+  </Respuesta>
+</Predice>
+
+Hoare explica cómo hay que leer su notación. Es «si el programa termina, el resultado cumple esto» <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§4, pág. 579" />. A eso se le llama *corrección parcial*. Si además se demuestra que termina, es *corrección total*, y para eso hace falta la cantidad que baja de Floyd. En la división es `r`, y con `y` a 0 no baja.
+
+En L todos los programas terminan, y parece que las dos tendrían que ser la misma. Casi. Un programa de L puede pararse en medio con un error, y entonces tampoco hay un final del que hablar. Hoare metía las dos cosas en el mismo saco, el bucle sin fin y el programa que se corta porque un número no cabe. Un triple de L se lee «si el programa llega al final sin errores». Con `b` a 0, la división de L llega al final, con `r` igual a `a`. No se cumple `r < b`, y por eso el triple empieza pidiendo que `b` sea al menos 1.
+
+## Sumar cuando no cabe
+
+<Desarrolla tema="desbordamiento-segun-hoare" />
+
+El artículo de Hoare empieza por otro sitio, por la aritmética. Antes de demostrar nada de un programa que suma hay que saber qué hace la suma, y en un ordenador no es la de los libros, porque los números se acaban. Hoare da tres maneras de tratarlo <F id="06-1969-hoare-axiomatic-basis-computer-programming" en="§2, pág. 576" />. En la *estricta*, si el resultado no cabe no hay resultado, y el programa no sigue. *Con tope*, se da el mayor número que haya. En la *modular*, se da la vuelta y se empieza desde abajo. Rust tiene las tres, cada una con su nombre. La estricta contesta `None`, que quiere decir que no hay resultado.
+
+<Codigo ejemplo="semantica-formal/desborda" archivo="tres.rs" />
+
+<Salida ejemplo="semantica-formal/desborda" paso="rust" />
+
+Hoare las dibuja con un ordenador de juguete, que solo tiene el 0, el 1, el 2 y el 3. Con tan pocos números se puede hacer algo que con 64 bits no se puede, y es probar todos los casos. Estas son unas cuantas leyes de las que se usan sin pensar.
+
+<Salida ejemplo="semantica-formal/desborda" paso="leyes" />
+
+Un «no» es un caso en el que los dos lados dan números distintos. «Falta un lado» quiere decir que uno de los dos no existe, porque alguna cuenta del camino no cabía.
+
+En la columna de la estricta no hay ningún «no». Cuando da algo, es lo que daría la aritmética de siempre. Por eso la eligió L. Una demostración hecha con números normales y corrientes vale para todo lo que escriba el programa, porque si algo no cabe, en lugar de dar un número que no toca, se para y lo dice. En las otras dos, `x + 1 > x` es falso con el número más alto, y quien se apoye en esa ley se equivoca sin enterarse.
+
+Hay un detalle. El artículo dice que, en la estricta, los dos lados de sus igualdades existen o faltan a la vez, y en dos de ellas el programa ha encontrado que no, en la de cambiar de sitio los paréntesis de un producto y en la de repartir un producto entre los sumandos. `(0 * 2) * 2` da 0, y en `0 * (2 * 2)` el 4 del paréntesis no existe en ese ordenador. Al leerlo es fácil no darse cuenta, y a un bucle de 64 casos no se le escapa.
+
+## La misma división tres veces
+
+<Desarrolla tema="tres-maneras" />
+
+Ya tenemos tres maneras de decir lo que hace un programa, y para la misma división son estas.
+
+<Lamina id="lam-tres-maneras-de-dar-significado" />
+
+De los pasos, que son 78, estos son los primeros y los últimos.
+
+<Salida ejemplo="semantica-formal/de-l" paso="siete" />
+
+Hanne Riis Nielson y Flemming Nielson las distinguen por lo que preguntan <F id="06-1992-nielson-nielson-semantics-with-applications" en="§1.1, pág. 2" />. A la operacional le importa cómo se produce el efecto de un programa. A la denotacional, solo cuál es. Y a la axiomática, algunas propiedades de ese efecto, y puede dejar otras sin mencionar.
+
+<Comparativa titulo="Para qué sirve cada una">
+
+| | Operacional | Denotacional | Axiomática |
+|---|---|---|---|
+| Un programa es | Unos pasos | Una función | Lo que asegura |
+| Contesta bien a | ¿Qué pasa ahora? | ¿Son iguales estos dos? | ¿Hace lo que le he pedido? |
+| La usa | Quien escribe un intérprete o un compilador | Quien quiere cambiar un trozo por otro | Quien demuestra que un programa está bien |
+| Le cuestan | Dos programas que llegan a lo mismo por caminos distintos | Los bucles | Encontrar el invariante |
+
+</Comparativa>
+
+No se elige una para siempre. Las reglas de Hoare tienen que ser verdad según las de ejecución, y eso también se demuestra. Lo habitual es dar las de ejecución como definición y las otras como herramientas.
+
+## Un compilador con demostración
+
+<Desarrolla tema="compiladores-verificados" />
+
+Un compilador lee un programa y escribe otro, y los dos tienen un significado. Si las dos semánticas están escritas, «el compilador está bien» se puede decir con exactitud. Todo lo que haga el programa de salida lo tiene que permitir la semántica del de entrada. Y si se puede decir, se puede intentar demostrar.
+
+Xavier Leroy y su equipo lo hicieron con <Hito id="ms-2009-compcert-verified-compiler">CompCert</Hito>, un compilador de una parte grande de C a ensamblador de PowerPC <F id="06-2009-leroy-formal-verification-compcert" en="pág. 1" />. Está programado y demostrado con Coq, un programa que comprueba las demostraciones línea a línea. Es un <Define id="compilador-verificado">compilador verificado</Define>. La demostración ocupa 42 000 líneas y costó unos tres años de trabajo de una persona <F id="06-2009-leroy-formal-verification-compcert" en="pág. 5" />.
+
+El teorema tiene una condición. Habla de los programas que según la semántica no hacen nada indefinido. De los otros no promete nada <F id="06-2009-leroy-formal-verification-compcert" en="§2.1, pág. 2" />, y de esos trata <C id="comportamiento-indefinido" />.
+
+En 2011, un equipo de la Universidad de Utah se dedicó a buscar fallos en compiladores de C con programas al azar. Este se lo encontraron a CompCert <F id="06-2011-yang-regehr-finding-bugs-c-compilers-csmith" en="§3.1" />.
+
+<Codigo ejemplo="semantica-formal/compcert" archivo="bar.c" resalta="3" />
+
+<Predice id="menos-uno" pregunta="`1 && x` es un `int`, y con `x` a 5 vale 1. ¿Qué tiene que devolver `bar(5)`?">
+  <Opcion correcta>1</Opcion>
+  <Opcion>0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="semantica-formal/compcert" paso="bar" />
+
+−1 es menor que 1. CompCert 1.6 hacía la comparación sin signo, y sin signo el −1 es un número enorme. Devolvía 0.
+
+  </Respuesta>
+</Predice>
+
+¿Cómo puede equivocarse un compilador demostrado? El fallo estaba en la parte que lee el programa de C y lo prepara, que no estaba demostrada. Tampoco lo estaban, al otro extremo, el ensamblador y el enlazador. Encontraron otro más raro. La semántica del procesador no decía que en cierta instrucción solo cabe un número de 16 bits, y CompCert generaba algunos más grandes, que el ensamblador rechazaba. El teorema era verdad, y hablaba de un procesador un poco distinto del que se vende.
+
+Lo que no encontraron fue un solo fallo en la parte del medio, la de las optimizaciones, donde los demás compiladores que probaron tenían los suyos. Y lo intentaron con seis años de procesador.
+
+## Revisar cada traducción
+
+<Desarrolla tema="validar-traducciones" />
+
+Demostrar un compilador entero es mucho trabajo, y hay que rehacerlo cuando cambia. Hay otra idea. Se deja el compilador sin demostrar y, cada vez que traduce algo, otro programa compara la entrada con la salida y dice si son lo mismo. Se llama *validación de traducciones*.
+
+Este optimizador toma cuatro atajos, y uno está mal.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="valida.ts" region="optimiza" />
+
+El que lo revisa no sabe nada de los atajos. Hace las cuentas de los dos programas con letras, las deja como sumas de productos y mira si han quedado iguales.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="valida.ts" region="valida" />
+
+<Salida ejemplo="semantica-formal/de-l" paso="valida" />
+
+El segundo es el atajo malo, `a - b - c` convertido en `a - (b - c)`. El tercero está bien, y tampoco lo firma, porque no sabe de divisiones. No pasa nada grave. El programa se queda sin ese atajo y sigue siendo correcto. Lo que no puede hacer un revisor es firmar algo que esté mal.
+
+El nuestro, para L, todavía no vale. `a + b - b` y `a` le parecen iguales, y con números muy grandes el primero se para con un desbordamiento. Tendría que comparar también cuándo se para cada uno.
+
+El revisor sí hay que demostrarlo, y es mucho más pequeño. Con un revisor demostrado, un compilador del que no se sabe nada da las mismas garantías que uno demostrado entero, porque lo que está mal no pasa <F id="06-2009-leroy-formal-verification-compcert" en="§2.2, pág. 3" />. CompCert usa los dos métodos, según la fase <F id="06-2009-leroy-formal-verification-compcert" en="§2.4 y §3.2" />. Y hay revisores para compiladores que no se demostrarán nunca. Alive2 compara lo que entra y lo que sale de las optimizaciones de LLVM. Encontró 47 fallos en ellas, y de paso obligó a cambiar ocho veces el manual, porque no estaba claro qué hacían algunas instrucciones <F id="06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm" en="pág. 1" />.
+
+Ahora L tiene escrito lo que significa cada programa suyo. Quien quiera ejecutarlo puede pasar estas reglas a código, una por una, y es lo que haremos en <C id="interprete">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="derivar-un-si" titulo="La derivación de un si" tipo="lapiz">
+
+Con `x` a 7 e `y` a 0, escribe la derivación de paso grande de `si x > 2 { y = x * 2; }`. Di también qué cambia si `x` es 1.
+
+<Pista>
+
+Abajo va la sentencia entera. Las premisas del `si` son dos, la condición y la rama que toca.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="semantica-formal/de-l" paso="deriva-si" />
+
+Con `x` a 1, la condición acaba dando `falso` y se usa la otra regla. Como no hay `sino`, tiene una sola premisa, y el almacén de después es el de antes. La multiplicación no sale por ninguna parte.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="intercambio" titulo="Cambiar dos variables sin una tercera" tipo="lapiz">
+
+Con $u$ en `x` y $v$ en `y`, las intercambia `x = x + y; y = x - y; x = x - y;`, sin necesitar una tercera.
+
+Demuéstralo con el axioma de la asignación. ¿Lo hace siempre en L?
+
+<Pista>
+
+Lo que se quiere después es `x == v y y == u`. Empieza por la tercera sentencia.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="semantica-formal/de-l" paso="cambio" />
+
+En la última línea, `x + y - (x + y - y)` es `y`, y `x + y - y` es `x`. Queda `y == v y x == u`, que es lo que había al empezar.
+
+En L no siempre. Si `x + y` no cabe, el programa se para en la primera sentencia y no intercambia nada. El triple sigue siendo verdad, porque habla de cuando se llega al final. Con una tercera variable no hay ninguna suma y no puede fallar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="suma-de-cuadrados" titulo="Un invariante para una suma de cuadrados" tipo="instrumento">
+
+Esta función suma los cuadrados de los números menores que `n`.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="cuadrados.l" />
+
+Hay una fórmula sin bucle. Seis veces el resultado es `(n - 1) * n * (2 * n - 1)`. Encuentra en el instrumento un invariante que demuestre que la función calcula eso.
+
+<Pista>
+
+Lo que se quiere al final habla de `n`. A mitad del bucle, ¿qué cuadrados se han sumado ya?
+
+</Pista>
+
+<Solucion>
+
+Es la misma fórmula con `i` donde pone `n`, `6 * s == (i - 1) * i * (2 * i - 1)`. Antes de la vuelta `i` se han sumado los cuadrados menores que `i`.
+
+<Salida ejemplo="semantica-formal/de-l" paso="cuadrados" />
+
+Funciona muchas veces. Si lo que se quiere al final habla de la cota del bucle, se cambia la cota por la variable del bucle y se prueba. Con la división no bastaba, porque su resultado no menciona las vueltas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-derecha-primero" titulo="Si L empezara por la derecha" tipo="codigo">
+
+Cambia `pasoDe`, en `pequeno.ts`, para que en las cuentas se calcule antes el lado derecho. `y` y `o` se quedan como están.
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="pequeno.ts" region="expresion" />
+
+¿Hay alguna expresión de este trozo de L que dé otro resultado? Encuentra una.
+
+<Pista>
+
+Calcular una expresión no cambia ninguna variable. ¿Qué otra cosa puede pasar al calcularla?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="semantica-formal/de-l" archivo="derecha.diff" />
+
+Hace falta que fallen los dos lados, y de distinta manera. En `cola + 1 + 1 / cero`, con el número más alto en `cola` y un 0 en `cero`, el lado izquierdo no cabe y el derecho divide por cero. El error que sale es el del primero que se calcule.
+
+<Salida ejemplo="semantica-formal/de-l" paso="al-reves" />
+
+Si ninguno de los dos falla, da igual. Con las funciones de L ya no, porque una función puede cambiar una variable o escribir algo, y entonces el orden se ve en el resultado, como en el programa de C del principio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-dado" titulo="Un lenguaje con un dado" tipo="diseno">
+
+Alguien quiere añadir a L una función `dado()`, que da un número del 1 al 6, uno cualquiera. Di cómo cambian las tres semánticas.
+
+¿Se puede seguir demostrando algo de un programa que tira el dado? ¿Y podría un compilador cambiar `dado()` por un 4?
+
+<Pista>
+
+Empieza por la de paso pequeño. ¿Cuántas reglas hacen falta para `dado()`?
+
+</Pista>
+
+<Solucion>
+
+En la operacional hay seis reglas en vez de una, y las seis se pueden usar en el mismo sitio. Desde ahí, el mismo programa puede seguir de seis maneras. Con el paso grande hay varias derivaciones para el mismo principio, cada una con su final.
+
+En la denotacional, una función no puede devolver seis cosas. Lo que devuelve pasa a ser el conjunto de los almacenes en los que se puede acabar, y componer dos sentencias es aplicar la segunda a todos los que haya dado la primera. Si importa cuánto sale cada número, en lugar de un conjunto hay que dar una probabilidad a cada uno.
+
+La axiomática es la que menos cambia. $\{\texttt{cierto}\}\ x = \texttt{dado()};\ \{ 1 \le x \wedge x \le 6 \}$ es un triple como los demás, y dice algo de todos los finales. Se pueden seguir demostrando cosas que valgan salga lo que salga, como que un reparto nunca da negativo.
+
+Lo del 4 depende de lo que se haya querido decir con «uno cualquiera». Si la regla dice que cualquiera de los seis vale, un compilador que ponga siempre un 4 la cumple, y nadie que tire un dado estaría contento. Es lo mismo que pasaba con el orden de los argumentos en C. La norma admite los dos, y cada compilador se queda con uno.
+
+</Solucion>
+
+</Ejercicio>

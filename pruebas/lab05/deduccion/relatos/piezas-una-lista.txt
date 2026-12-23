@@ -1,0 +1,94 @@
+template <class T, int N> void f(const T (&x)[N]);
+f({1, 2});
+
+linea · La línea = 0 de 6 pasos
+  `f({1, 2});`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T, int N> void f(const T (&x)[N])` = 0 de 6 pasos
+    Tiene 2 huecos: `T`, `N`.
+    pareja-1-1 · `const T (&x)[N]` sobre `1` = Sin encajar
+      `1` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int` = Sin apoyar
+        El patrón todavía no ha llegado a esta capa.
+    pareja-1-2 · `const T (&x)[N]` sobre `2` = Sin encajar
+      `2` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-2-1 · `T` sobre `int` = Sin apoyar
+        El patrón todavía no ha llegado a esta capa.
+    hueco-1-1 · El hueco `T` = Vacío
+      Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
+    hueco-1-2 · El hueco `N` = Vacío
+      Es un número que hay que averiguar. Se decide cuando han hablado todas las parejas.
+    funcion-1 · Lo que sale del patrón = Sin escribir
+      Con los huecos llenos, la plantilla se convierte en una función de verdad.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+      → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `{1, 2}` en `const T (&x)[N]` = Sin pasar
+      Se mira cuando la función ya tiene sus tipos.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+──
+
+linea · La línea = 3 de 6 pasos
+  `f({1, 2});`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T, int N> void f(const T (&x)[N])` = 3 de 6 pasos
+    Tiene 2 huecos: `T`, `N`.
+    pareja-1-1 · `const T (&x)[N]` sobre `1` = Encaja
+      `1` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `const T (&x)[N]` sobre `2` = Encaja
+      `2` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-2-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `int`
+      Todas las parejas que hablan de `T` dicen lo mismo: `int`.
+    hueco-1-2 · El hueco `N` = Vacío
+      Es un número que hay que averiguar. Se decide cuando han hablado todas las parejas.
+    funcion-1 · Lo que sale del patrón = Sin escribir
+      Con los huecos llenos, la plantilla se convierte en una función de verdad.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+      → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `{1, 2}` en `const T (&x)[N]` = Sin pasar
+      Se mira cuando la función ya tiene sus tipos.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+──
+
+linea · La línea = Compila
+  `f({1, 2});`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T, int N> void f(const T (&x)[N])` = Vale
+    Tiene 2 huecos: `T`, `N`.
+    pareja-1-1 · `const T (&x)[N]` sobre `1` = Encaja
+      `1` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `const T (&x)[N]` sobre `2` = Encaja
+      `2` es un prvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-2-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    hueco-1-1 · El hueco `T` = `int`
+      Todas las parejas que hablan de `T` dicen lo mismo: `int`.
+    hueco-1-2 · El hueco `N` = `2`
+      `N` es `2`: son los elementos que hay en la lista.
+    funcion-1 · Lo que sale del patrón = `f(const int (&)[2])`
+      Con `T = int` y `N = 2`, los parámetros quedan así: `f(const int (&)[2])`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+      → necesita hueco-1-2: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `{1, 2}` en `const T (&x)[N]` = Llega
+      `{1, 2}` llena `const int (&)[2]` elemento a elemento.
+      → necesita funcion-1: El parámetro es uno de los de esta función.

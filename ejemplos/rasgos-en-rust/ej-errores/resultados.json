@@ -1,0 +1,41 @@
+{
+  "id": "rasgos-en-rust/ej-errores",
+  "huella": "92a36efeb785ee89c1694201ae7f5b0122aa6393d5ba1ec03a91cce5b58cb6ef",
+  "huellas": {
+    "manifiesto": "21ef425279743a370371353f351e78de764af36d152726720d89360d217104b1",
+    "archivos": [
+      {
+        "nombre": "original.rs",
+        "huella": "73400bcec4c9a4b72b7433fde5be64821b6537d6d24962c50d52d3bc5472db1a"
+      },
+      {
+        "nombre": "arreglada.rs",
+        "huella": "af5121079a87dceb492a261134706f22c3b7e17efd8b22f81768bdcc24b59c7e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:41:12.637Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 original.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `?` couldn't convert the error to `ErrorDeSuma`\n  --> original.rs:11:46\n   |\n10 | fn sumar(ruta: &str) -> Result<i32, ErrorDeSuma> {\n   |                         ------------------------ expected `ErrorDeSuma` because of this\n11 |     let texto = std::fs::read_to_string(ruta)?;\n   |                 -----------------------------^ the trait `From<std::io::Error>` is not implemented for `ErrorDeSuma`\n   |                 |\n   |                 this can't be annotated with `?` because it has type `Result<_, std::io::Error>`\n   |\nnote: `ErrorDeSuma` needs to implement `From<std::io::Error>`\n  --> original.rs:5:1\n   |\n 5 | enum ErrorDeSuma {\n   | ^^^^^^^^^^^^^^^^\n   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror[E0277]: `?` couldn't convert the error to `ErrorDeSuma`\n  --> original.rs:14:37\n   |\n10 | fn sumar(ruta: &str) -> Result<i32, ErrorDeSuma> {\n   |                         ------------------------ expected `ErrorDeSuma` because of this\n...\n14 |         suma += linea.parse::<i32>()?;\n   |                       --------------^ the trait `From<ParseIntError>` is not implemented for `ErrorDeSuma`\n   |                       |\n   |                       this can't be annotated with `?` because it has type `Result<_, ParseIntError>`\n   |\nnote: `ErrorDeSuma` needs to implement `From<ParseIntError>`\n  --> original.rs:5:1\n   |\n 5 | enum ErrorDeSuma {\n   | ^^^^^^^^^^^^^^^^\n   = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bien.txt: Ok(15)\nmal.txt: Err(Numero(ParseIntError { kind: InvalidDigit }))\nno-existe.txt: Err(Archivo(Os { code: 2, kind: NotFound, message: \"No such file or directory\" }))\n",
+      "errores": "warning: field `0` is never read\n --> arreglada.rs:6:13\n  |\n6 |     Archivo(io::Error),\n  |     ------- ^^^^^^^^^\n  |     |\n  |     field in this variant\n  |\n  = note: `ErrorDeSuma` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis\n  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default\nhelp: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field\n  |\n6 -     Archivo(io::Error),\n6 +     Archivo(()),\n  |\n\nwarning: field `0` is never read\n --> arreglada.rs:7:12\n  |\n7 |     Numero(ParseIntError),\n  |     ------ ^^^^^^^^^^^^^\n  |     |\n  |     field in this variant\n  |\n  = note: `ErrorDeSuma` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis\nhelp: consider changing the field to be of unit type to suppress this warning while preserving the field numbering, or remove the field\n  |\n7 -     Numero(ParseIntError),\n7 +     Numero(()),\n  |\n\nwarning: 2 warnings emitted\n\n"
+    }
+  ]
+}

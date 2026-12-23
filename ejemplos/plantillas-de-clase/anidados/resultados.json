@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/anidados",
+  "huella": "53d4db5588269ecd94bfd9bc0160565ab40e50a926b31468a6dc988200de3298",
+  "huellas": {
+    "manifiesto": "be6cc09c9c5192aab020749bcafc37e6e943a29788ad76058ab05cb4d38a571a",
+    "archivos": [
+      {
+        "nombre": "anidados.cpp",
+        "huella": "e4f3822dce22ff712fe2eb2571f0689d90777b4b0b2fee63667ee7a6adec2a8e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:45:03.561Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "anidados",
+      "orden": "g++ -std=c++23 -Wall -Wextra anidados.cpp -o anidados && ./anidados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 false false\n9\n",
+      "errores": ""
+    },
+    {
+      "id": "anidados-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anidados.cpp -o anidados && ./anidados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 false false\n9\n",
+      "errores": ""
+    }
+  ]
+}

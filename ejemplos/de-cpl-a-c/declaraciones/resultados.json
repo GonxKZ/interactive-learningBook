@@ -1,0 +1,29 @@
+{
+  "id": "de-cpl-a-c/declaraciones",
+  "huella": "5f5c248fe8dc0007e55bd9200bbaf3d542d1406e30f31e97df4cc11f2ae3f221",
+  "huellas": {
+    "manifiesto": "35dc3dc83a175c3786aabcd30fc2ed68d5cf41e95cb7779368e0c237781dcc4e",
+    "archivos": [
+      {
+        "nombre": "declara.c",
+        "huella": "a05b3c839b162fc09ce0c87248c3c647db4a1af2610d224487bab3e8f70582c7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:36:55.347Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra declara.c -o declara && ./declara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "f    función que da int *    api  int **                  \npf   función que da int      pai  puntero a array de 10   \nsizeof api 80, sizeof pai 8\n*f() 7, (*pf)() 7, *api[3] 7, (*pai)[3] 30\n",
+      "errores": ""
+    }
+  ]
+}

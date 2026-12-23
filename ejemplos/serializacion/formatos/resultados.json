@@ -1,0 +1,185 @@
+{
+  "id": "serializacion/formatos",
+  "huella": "83b902d7a5677e8ae6dfba9ae57388bd2d32470d71bb39784de9c6e131d94e93",
+  "huellas": {
+    "manifiesto": "6bee9e293a1f7df0c7337789c5e285467cf586f7f8689bf78e5ec0d24051958a",
+    "archivos": [
+      {
+        "nombre": "particula.py",
+        "huella": "cb1acd042cd73d98e30b1937d2ac5162b9381c19156f05713f2ecedb4f575ff0"
+      },
+      {
+        "nombre": "vista.py",
+        "huella": "fdd5eac74c219a098c4a99bcc0e4645bd6935f0fa5b004365b724ebde6c603dd"
+      },
+      {
+        "nombre": "proto.py",
+        "huella": "6e694fc6a48250e816fa073a0468e5a10e00d4e94b44f0704b58e03f5c66c593"
+      },
+      {
+        "nombre": "flat.py",
+        "huella": "3baee337777fff6117a77b91ef072ae0ee54b172ac3b2731f37efc2626e0b6b4"
+      },
+      {
+        "nombre": "capn.py",
+        "huella": "8d17bb05772ad8920cd74f6cd7b43155df7d40354492c3fb2beac3fbbc55aaff"
+      },
+      {
+        "nombre": "arrow.py",
+        "huella": "ea7c3549f26b770ee42f57fc0cb60b57988648adb948dd5abefe03213d803ded"
+      },
+      {
+        "nombre": "texto.py",
+        "huella": "2a0a863a12802387677606040e22c5d184f11256b8b879beca1da754942102f1"
+      },
+      {
+        "nombre": "compara.py",
+        "huella": "d1ca23e96c1415cb08fdc822f7f6d8318899b1ba8d64c8c5b3225386bbb9892e"
+      },
+      {
+        "nombre": "columna.py",
+        "huella": "64bdf77e891cb8262713f9f6145c40e9f1e91bbcd366fdd2ce565946131ca3ff"
+      },
+      {
+        "nombre": "validez.py",
+        "huella": "7c12fcb95a0baff527918cc4fd35c9ef0df59aca97e5283cc659f7dba400a607"
+      },
+      {
+        "nombre": "masa.py",
+        "huella": "a89065567c972ee15f85f55fab2811fbdffc8183da378175318adfd1453993cb"
+      },
+      {
+        "nombre": "cambia.py",
+        "huella": "d23a344f48161e4485dd570d2502ab5a7c117e5b516979a20a93d325b291a7d4"
+      },
+      {
+        "nombre": "limite.py",
+        "huella": "165f6d09d8a17e870144e033844ba5e767ce5a6e7af606292e13873fd9795da0"
+      },
+      {
+        "nombre": "seguro.py",
+        "huella": "9916b30beebf3afbe1e928a4b0104736919ab083ffebb4722fc5167b90818994"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:25:17.967Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "json",
+      "orden": "python3 -c 'import texto; from particula import UNA; print(texto.nube([UNA])[1:-1].decode())'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{\"id\":7,\"x\":1.5,\"y\":-2.25,\"vx\":0.5,\"vy\":0.0,\"color\":4294934528,\"edad\":300}\n",
+      "errores": ""
+    },
+    {
+      "id": "proto",
+      "orden": "python3 proto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  08                      campo 1, varint\n   1  07                      id = 7\n   2  15                      campo 2, 4 bytes\n   3  00 00 c0 3f             x = 1.5\n   7  1d                      campo 3, 4 bytes\n   8  00 00 10 c0             y = -2.25\n  12  25                      campo 4, 4 bytes\n  13  00 00 00 3f             vx = 0.5\n  17  35                      campo 6, 4 bytes\n  18  00 80 ff ff             color\n  22  38                      campo 7, varint\n  23  ac 02                   edad = 300\n25 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "flat",
+      "orden": "python3 flat.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  18 00 00 00             la raíz está 24 más allá\n   4  00 00                   relleno\n   6  12 00                   vtable, que ocupa 18\n   8  1c 00                   la tabla ocupa 28\n  10  04 00                   id, a 4 de la tabla\n  12  08 00                   x, a 8\n  14  0c 00                   y, a 12\n  16  10 00                   vx, a 16\n  18  00 00                   vy, no está\n  20  14 00                   color, a 20\n  22  18 00                   edad, a 24\n  24  12 00 00 00             la tabla. Su vtable, 18 antes\n  28  07 00 00 00             id = 7\n  32  00 00 c0 3f             x = 1.5\n  36  00 00 10 c0             y = -2.25\n  40  00 00 00 3f             vx = 0.5\n  44  00 80 ff ff             color\n  48  2c 01 00 00             edad = 300\n52 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "capn",
+      "orden": "python3 capn.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  00 00 00 00             un segmento\n   4  05 00 00 00             de 5 palabras\n   8  00 00 00 00             a una estructura, justo detrás\n  12  04 00                   4 palabras de datos\n  14  00 00                   ningún puntero\n  16  07 00 00 00             id = 7\n  20  00 00 c0 3f             x = 1.5\n  24  00 00 10 c0             y = -2.25\n  28  00 00 00 3f             vx = 0.5\n  32  00 00 00 00             vy = 0.0\n  36  00 80 ff ff             color\n  40  2c 01 00 00             edad = 300\n  44  00 00 00 00             relleno\n48 bytes\n\nempaquetado: 19 bytes\n10 05 10 04 c1 07 c0 3f 8c 10 c0 3f e0 80 ff ff 03 2c 01\n",
+      "errores": ""
+    },
+    {
+      "id": "arrow",
+      "orden": "python3 arrow.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   0  ff ff ff ff  la marca \n   4  88 01 00 00  el esquema ocupa 392\n 400  ff ff ff ff  la marca del lote \n 404  a8 01 00 00  su descripción ocupa 424\n\n      el cuerpo, con tres partículas\n 832  07000000 01000000 02000000 00000000  id\n 848  0000c03f 00009440 00001441 00000000  x\n 864  000010c0 00003641 0000b641 00000000  y\n 880  0000003f 000098be 0000c0bd 00000000  vx\n 896  00000000 000040bd 0000d03e 00000000  vy\n 912  0080ffff b17937ff 62f36eff 00000000  color\n 928  2c010000 01000000 02000000 00000000  edad\n\n952 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "ocupan",
+      "orden": "python3 compara.py ocupan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes de mil partículas, y si después se comprimen con zlib\n               en marcha       paradas en el origen\nJSON           89061   20154    73791    9953 \nProtobuf       32525   16572    11850    7472 \nFlatBuffers    36036   18932    20052   10600 \nCap'n Proto    32032   15524    32032    7410 \nArrow          28840   10895    28840    5701 \n",
+      "errores": ""
+    },
+    {
+      "id": "leer",
+      "orden": "python3 compara.py leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "para saber         la x de las mil         la x de la 900\n               lecturas     líneas     lecturas     líneas\nJSON              89061       1392       89061       1392 \nProtobuf          14591        509        1814        458 \nFlatBuffers        5003        563           9          4 \nCap'n Proto        1004        501           5          2 \nArrow              1021         67          22          5 \n",
+      "errores": ""
+    },
+    {
+      "id": "columna",
+      "orden": "python3 columna.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 valores. El 900 es 161.5, y suman 245171.375\n¿son los bytes del lote? sí\n",
+      "errores": ""
+    },
+    {
+      "id": "validez",
+      "orden": "python3 validez.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "edades  [300, None, 12, 45, None]\n  mapa     00001101\n  números  2c010000 00000000 0c000000 2d000000 00000000\nnotas   ['chispa', None, '', 'humo']\n  mapa     00001101\n  sitios   0 6 6 6 10\n  letras   chispahumo\n  la última empieza en 6 y es humo\n",
+      "errores": ""
+    },
+    {
+      "id": "masa-flat",
+      "orden": "python3 masa.py flat",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de la versión 1  52 bytes   edad 300, masa 1.0\ncon masa 1       52 bytes   edad 300, masa 1.0\ncon masa 2.5     56 bytes   edad 300, masa 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "masa-capn",
+      "orden": "python3 masa.py capn",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de la versión 1  48 bytes   guarda 00 00 00 00, masa 1.0\ncon masa 1       48 bytes   guarda 00 00 00 00, masa 1.0\ncon masa 2.5     48 bytes   guarda 00 00 a0 7f, masa 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "cambia",
+      "orden": "python3 cambia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "               edad 300 → 301   edad 300 → 5     vy     0 → 1.5  \nProtobuf       se puede         ocupa distinto   no está         \nFlatBuffers    se puede         se puede         no está         \nCap'n Proto    se puede         se puede         se puede        \nArrow          se puede         se puede         se puede        \n",
+      "errores": ""
+    },
+    {
+      "id": "limite",
+      "orden": "python3 limite.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres niveles de 4: 22 objetos\ncinco niveles de 64: ha recorrido más de lo que se le permite\n  el mensaje tiene 2576 bytes, y ha pasado por 67108360\ncien niveles de 1: hay más de 64 punteros, uno dentro de otro\n  el mensaje tiene 816 bytes, y ha pasado por 512\nun puntero cambiado: apunta fuera del segmento\n  el mensaje tiene 48 bytes, y ha pasado por 8\n\nlos cinco niveles enteros serían 8 726 282 752 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "seguro",
+      "orden": "python3 seguro.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vista\n  lee lo mismo                   1516\n  lee otra cosa                  6340\n  revienta con error             5404\nVistaSegura\n  lee lo mismo                   1515\n  lee otra cosa                  6321\n  se niega a leer                5424\n",
+      "errores": ""
+    }
+  ]
+}

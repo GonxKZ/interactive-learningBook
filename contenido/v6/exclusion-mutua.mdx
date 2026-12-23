@@ -1,0 +1,575 @@
+En el capítulo anterior hacía falta que un hilo pudiera decir «ahora yo», porque había que cambiar tres variables juntas y no hay ninguna instrucción que lo haga. Casi todo el mundo empieza por lo mismo, una bandera para cada hilo.
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="mirar-y-levantar.txt" />
+
+Lo ejecutan los dos. `yo` es quien lo está ejecutando y `otro`, el de enfrente, así que cada hilo mira la bandera ajena y escribe en la suya. `DENTRO` es el trozo delicado, el de las tres variables. Se espera a que la otra bandera esté bajada, se levanta la propia, se trabaja y se baja.
+
+Hemos escrito un programa que se toma estas líneas al pie de la letra y recorre todo lo que puede pasar con dos hilos, A y B. Tarda menos de un segundo y encuentra esto:
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="mirar-y-levantar" />
+
+Los dos miran antes de que ninguno haya avisado. Cada uno ve el camino libre y entra.
+
+Se te estarán ocurriendo arreglos. Avisar antes de mirar, por ejemplo, o llevar un turno, o retirarse si hay empate. Los primeros que se pusieron a ello los probaron, y unos fallaban de una manera y otros de otra, hasta el punto de que alguno empezó a dudar de que el problema tuviera solución <F id="dijkstra-1965-ewd123" en="EWD123-17" />. La tiene, ocupa cinco líneas y está demostrada. Vas a llegar a ella, a demostrarla y a verla fallar en este portátil.
+
+## Qué se pide y con qué se cuenta
+
+<Desarrolla tema="el-problema-de-la-seccion-critica" />
+
+El problema lo planteó Edsger Dijkstra, y su escrito abre <Hito id="ms-1965-dijkstra-lamport-mutual-exclusion">la historia de cómo hacer que los procesos no se pisen</Hito>. Hay dos procesos que dan vueltas sin fin. En cada vuelta pasan por una <T id="seccion-critica">sección crítica</T>, un trozo que usa algo común, y el resto del tiempo hacen otras cosas. Hay que escribirlos de manera que nunca estén los dos en la suya a la vez <F id="dijkstra-1965-ewd123" en="EWD123-11" />. Eso es la <Define id="exclusion-mutua">exclusión mutua</Define>.
+
+Para conseguirlo solo tienen variables comunes. Pueden leer una o escribir una, y cada lectura y cada escritura ocurre de una vez. Si los dos escriben al mismo tiempo, queda el valor de uno de los dos. Si uno lee mientras el otro escribe, ve el valor de antes o el de después, nunca una mezcla <F id="dijkstra-1965-ewd123" en="EWD123-11" />. De lo demás no se puede suponer nada. No se sabe lo que tarda cada uno en dar un paso, ni si se ha quedado parado entre dos.
+
+En un microcontrolador con un solo núcleo hay un atajo, que es cerrar las interrupciones, como en <C id="interrupciones" />. A quien está dentro no lo puede interrumpir nadie. Con dos procesadores no sirve, porque el otro sigue corriendo <F id="03-libro-2023-ostep-28-threads-locks" en="§28.5, p. 4" />.
+
+### El resultado depende de quién llegue antes
+
+El fallo del principio es una <Define id="condicion-de-carrera">condición de carrera</Define>. Se llama así cuando el resultado depende de quién llegue antes a cada paso y alguno de los órdenes posibles da un resultado malo. Se parece a la <T id="carrera-de-datos" adelanto="dos hilos usan el mismo sitio de la memoria, uno al menos escribe, uno al menos no es atómico y nada ordena los dos accesos">carrera de datos</T>, y conviene separarlas. En este programa, varios hilos apuntan los puntos que han hecho en una partida, y tiene que quedar la puntuación más alta.
+
+<Codigo ejemplo="exclusion-mutua/record" archivo="record.cpp" region="mal" />
+
+`record` es una variable atómica, así que no hay ninguna carrera de datos y la norma de C++ le da a este programa un significado exacto.
+
+<Predice
+  id="records-equivocados"
+  pregunta="Cuatro hilos juegan diez millones de partidas, y en todas alguien hace un 4, que es el máximo. ¿En cuántas se queda apuntado un número menor?"
+>
+  <Opcion>En ninguna</Opcion>
+  <Opcion>En menos de cien</Opcion>
+  <Opcion correcta>En más de diez mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/record" paso="apuntar" />
+
+La segunda fila es de una versión que verás al final del capítulo.
+
+  </Respuesta>
+</Predice>
+
+Un hilo lee un 2 y decide que su 3 es mejor. Antes de que lo escriba, otro pone el 4, y el 3 le cae encima. La lectura es indivisible y la escritura también. Lo que se parte es la decisión, que empieza en una y acaba en la otra.
+
+### Un programa que lo prueba todo
+
+El programa del principio se llama `explorar.py`. Trabaja con *situaciones*. Una situación es por qué línea va cada hilo y cuánto vale cada variable, y desde ella solo hay dos maneras de seguir, que dé un paso A o que lo dé B. Un paso toca la memoria una vez como mucho, así que `espera x == 0 o y == 1` son dos lecturas, y entre ellas se puede colar el otro.
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="explorar.py" region="recorrer" />
+
+Empieza por la situación inicial y va apuntando las que salen de ella, después las que salen de esas, y así hasta que no aparece ninguna nueva. Si una ya está apuntada no la vuelve a mirar, y por eso termina aunque los hilos den vueltas sin fin. `salidas` guarda adónde lleva cada paso. `viene_de` recuerda desde dónde se llegó la primera vez, y como se exploran de más cerca a más lejos, ese camino es el más corto. (`cabe` solo hace falta para un algoritmo de los de más abajo.) Con todas las situaciones en la mano ya se puede preguntar si hay alguna con los dos en `DENTRO`.
+
+## Que no entren juntos es solo la primera exigencia
+
+<Desarrolla tema="tres-exigencias" />
+
+Un protocolo en el que no entra nunca nadie cumple la exclusión mutua a la perfección. Hay que pedir más.
+
+La segunda exigencia es que, si alguien quiere entrar y no hay nadie dentro, alguien entre. Se le llama *progreso*, y Dijkstra la escribió en dos partes. Si un proceso está parado lejos de su sección crítica, el otro tiene que poder pasar <F id="dijkstra-1965-ewd123" en="EWD123-13" />. Y si los dos están a punto de entrar, no puede haber unas velocidades, por raras que sean, con las que la decisión de quién va primero se aplace para siempre <F id="dijkstra-1965-ewd123" en="EWD123-16" />.
+
+La tercera mira a cada hilo por separado, porque puede que siempre entre alguien y que sea siempre el mismo. Hay <Define id="espera-acotada">espera acotada</Define> cuando existe un número máximo de veces que los demás se le pueden colar a quien ya ha pedido sitio. Dijkstra no la puso en su lista.
+
+Leslie Lamport separó en 1977 dos clases de propiedades. Las de *seguridad* dicen que algo no va a ocurrir, y las de *vivacidad*, que algo tiene que ocurrir <F id="lamport-1977-proving" en="§I, p. 125" />. Que no entren juntos es de las primeras. Que quien pide sitio acabe entrando es de las segundas. La diferencia se nota al buscar fallos. Para romper una propiedad de seguridad basta con enseñar una situación, como ha hecho el explorador con los dos dentro. Para romper una de vivacidad hace falta un camino que no acabe, una vuelta en la que los dos hilos siguen dando pasos y lo que se espera no llega nunca. El explorador también las busca.
+
+## Por turnos hay que esperar a quien no viene
+
+<Desarrolla tema="turno-estricto" />
+
+El primer intento de Dijkstra usa una sola variable, que dice a quién le toca:
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="turno.txt" />
+
+No pueden entrar los dos. Para estar dentro, A ha tenido que ver `turno` en A, y la única línea que lo pone en B la ejecuta la propia A cuando sale. Mientras está dentro, el turno sigue siendo suyo y B espera.
+
+<Predice id="turno-estricto" pregunta="Entonces, ¿qué tiene de malo?">
+  <Opcion>Los dos se pueden quedar esperando para siempre</Opcion>
+  <Opcion correcta>Si uno no quiere entrar, el otro tampoco puede</Opcion>
+  <Opcion>Uno se puede colar todas las veces que quiera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="turno" />
+
+La tercera fila es la que lo descarta.
+
+  </Respuesta>
+</Predice>
+
+El único orden posible es uno, otro, uno, otro. Si A entra una vez por minuto y B querría hacerlo mil veces por segundo, B acaba entrando una vez por minuto. Y si A se dedica a otra cosa para siempre, a B le queda una entrada como mucho.
+
+## Dos banderas, en los dos órdenes
+
+<Desarrolla tema="dos-banderas" />
+
+Para que quien no quiere entrar no estorbe, cada hilo necesita una variable que diga lo que quiere él. Es el intento con el que empezaba el capítulo. Fallaba porque mirar y avisar son dos pasos y en medio cabe el otro, así que Dijkstra cambió el orden <F id="dijkstra-1965-ewd123" en="EWD123-14 y EWD123-15" />.
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="levantar-y-mirar.txt" />
+
+Ahora no pueden entrar los dos. El último que levanta su bandera encuentra levantada la del otro, que es la demostración de tres frases con la que empezaba <C id="orden-de-la-memoria" />.
+
+<Predice id="avisar-antes" pregunta="¿Qué puede salir mal ahora?">
+  <Opcion>Que uno de los dos no entre nunca y el otro sí</Opcion>
+  <Opcion>Nada</Opcion>
+  <Opcion correcta>Que no vuelva a entrar ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="levantar-y-mirar" />
+
+  </Respuesta>
+</Predice>
+
+Dos pasos y se ha acabado el programa. Cada uno espera a que el otro baje una bandera que no va a bajar.
+
+Lo siguiente es retirarse. Quien encuentra levantada la bandera del otro baja la suya y vuelve a empezar.
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="ceder-el-paso.txt" />
+
+`si … ve a …` salta a la línea que lleva ese nombre delante.
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="ceder-el-paso" />
+
+La cuarta fila es la mala. Los dos la levantan, los dos miran, los dos la bajan y vuelta a empezar, como dos personas que se encuentran de frente en un pasillo y se apartan hacia el mismo lado. Dijkstra lo cuenta con un teléfono. Se corta la llamada, los dos vuelven a marcar, los dos oyen que comunica y los dos cuelgan para probar un poco después <F id="dijkstra-1965-ewd123" en="EWD123-17" />. Entre personas se arregla solo, porque ninguna espera exactamente lo mismo que la otra. Dos procesos pueden ser idénticos, y él no acepta una solución que solo funcione con un poco de suerte <F id="dijkstra-1965-ewd123" en="EWD123-16" />.
+
+## Banderas para avisar y un turno para el empate
+
+<Desarrolla tema="algoritmo-de-dekker" />
+
+La primera solución correcta fue del matemático holandés Th. J. Dekker <F id="dijkstra-1965-ewd123" en="EWD123-17" />. Aprovecha lo que funcionaba de los intentos anteriores:
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="dekker.txt" />
+
+Con las banderas se avisa. Si el otro también quiere entrar, el turno dice quién insiste y quién se retira. A quien lo tiene le basta con seguir mirando. El otro baja la bandera, espera a tener el turno y vuelve a levantarla. Quien sale lo cede.
+
+Vamos exigencia por exigencia.
+
+No entran los dos. Solo se entra desde `mirar`, con la bandera propia levantada y habiendo visto bajada la otra. De los dos, el que levantó la suya el último miró después, y la otra llevaba levantada desde antes. No ha podido verla bajada.
+
+Hay progreso. Quien no quiere entrar tiene la bandera bajada, y entonces el otro pasa sin mirar el turno. Si los dos quieren, fíjate en que el turno solo cambia al salir, así que mientras no entre nadie está quieto. Pon que vale A. A se queda en `mirar` con la bandera levantada, y B acaba bajando la suya y esperando. En cuanto la baja, A pasa.
+
+Y quien pide sitio acaba entrando. Al salir, A deja el turno en B. Cuando B lo vea y levante la bandera, A ya no podrá pasar otra vez por delante. Pero mira la última fila:
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="dekker" />
+
+No hay tope, y el hueco está en que B ha bajado la bandera para esperar. A sale, cede el turno y vuelve a querer entrar. Si B todavía no ha dado el paso de mirar, su bandera sigue bajada y A pasa sin preguntar. Lo puede hacer diez veces o mil, tantas como quepan en lo que B tarde en dar un paso. Que B entre está asegurado siempre que alguna vez le dejen correr. Cuántos se le cuelan antes no lo decide el algoritmo.
+
+## Peterson cede el turno antes de mirar
+
+<Desarrolla tema="algoritmo-de-peterson" />
+
+Gary Peterson publicó en 1981 uno más corto <F id="03-libro-2023-ostep-28-threads-locks" en="p. 7" />. Es el <Define id="algoritmo-de-peterson">algoritmo de Peterson</Define>, y es el que se suele enseñar:
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="peterson.txt" />
+
+Usa las mismas tres variables que Dekker y cambia el turno en otro momento. Cada uno se lo regala al otro antes de entrar. Si los dos quieren pasar, los dos lo regalan, y como en la variable solo cabe un valor, queda el del último. Ese es el que espera.
+
+Para demostrarlo se busca un <T id="invariante">invariante</T>, algo que no deje de cumplirse mientras A está dentro. Es este. Una de tres:
+
+- la bandera de B está bajada,
+- B la ha levantado y todavía no ha escrito el turno,
+- el turno vale A.
+
+Hay que comprobarlo cuando A entra y después de cada paso de B. A entra por uno de dos motivos. Si ha visto el turno en A, se cumple lo tercero. Si ha visto bajada la bandera de B, se cumple lo primero en ese momento. A partir de ahí, B puede levantar su bandera, y pasamos a lo segundo. Puede escribir el turno, y lo que escribe es A, así que pasamos a lo tercero. Y de lo tercero no se sale, porque la única línea que pone el turno en B es de la propia A, que está dentro y no la ejecuta.
+
+Supón ahora que están los dos dentro. B tiene la bandera levantada y ya ha escrito el turno, así que solo le queda lo tercero, el turno vale A. Con los papeles cambiados sale que vale B. No puede valer las dos cosas.
+
+Falta la espera. Si A está esperando es porque B tiene la bandera levantada y el turno es suyo. B entra y al salir la baja, y ahí A puede pasar. Si B tiene tanta prisa que la vuelve a levantar antes de que A se entere, lo siguiente que hace es regalarle el turno. Se ha colado una vez y no puede hacerlo otra.
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="peterson" />
+
+En la lámina están los seis, con lo que cada uno toma de los anteriores y el camino por el que se rompen los que se rompen.
+
+<Lamina id="lam-intentos-de-exclusion" recorrido="de-intento-en-intento" />
+
+## Coger número, como en la panadería
+
+<Desarrolla tema="panaderia-de-lamport" />
+
+Peterson es para dos hilos. Para tantos como se quiera, Lamport publicó en 1974 una solución copiada de un comercio <F id="lamport-1974-bakery" en="p. 454" />. Al entrar en la panadería coges un número y atienden al más bajo. Aquí no hay una máquina que los reparta, así que cada cliente mira los de todos y se pone uno más que el mayor. Esta es <Define id="algoritmo-de-la-panaderia">la panadería</Define> en C++, para `N` hilos:
+
+<Codigo ejemplo="exclusion-mutua/precio" archivo="algoritmos.h" region="panaderia" />
+
+`Aparte<T>` es un `std::atomic<T>` que ocupa él solo una línea de caché, para que dos hilos no se estorben por escribir cerca, y que además cuenta las veces que se lee y se escribe. Leerlo y escribirlo como si fuera una variable corriente es pedir `seq_cst`. `std::pair` junta dos valores, y al comparar dos parejas manda el primero y el segundo desempata.
+
+Se entra por orden de llegada. Quien ya tiene su número pasa antes que cualquiera que empiece después a coger el suyo <F id="lamport-1974-bakery" en="p. 454" />, así que de los demás se le puede colar cada uno una vez como mucho. El desempate hace falta porque dos hilos que miran a la vez se ponen el mismo número. Entonces pasa el de índice más bajo. Lo que parece un adorno es `eligiendo`.
+
+<Predice
+  id="sin-eligiendo"
+  pregunta="Si se quita `eligiendo`, con las dos líneas que lo escriben y la espera que lo mira, ¿qué puede pasar?"
+>
+  <Opcion>Nada malo</Opcion>
+  <Opcion>Que se queden todos esperando</Opcion>
+  <Opcion correcta>Que entren dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="sin-eligiendo" />
+
+`visto` es una variable propia de cada hilo, donde guarda lo que ha leído antes de sumarle uno.
+
+  </Respuesta>
+</Predice>
+
+A ha mirado los números y se ha quedado a medias, con su 1 calculado y sin escribir. B se pone también un 1, ve que A no tiene número y entra. Entonces A escribe el suyo, empata con B y le gana por el nombre. `eligiendo` avisa de que alguien está entre mirar y escribir, y los demás lo esperan.
+
+### Leer mientras el otro escribe
+
+Fíjate en quién escribe cada variable. `turno` lo escribían los dos hilos. Aquí cada uno escribe solo en las suyas, y de eso salen dos cosas que los otros algoritmos no tienen. Una es que, si un procesador se avería y su memoria pasa a leerse como cero, los demás siguen entrando <F id="lamport-1974-bakery" en="pp. 453 y 454" />.
+
+La otra es más rara. Lamport no supone nada sobre lo que devuelve una lectura que coincide con una escritura en la misma variable. Puede devolver cualquier número <F id="lamport-1974-bakery" en="p. 454" />. Dijkstra necesitaba que leer y escribir fueran indivisibles, lo que en el fondo es pedir que el hardware resuelva antes una exclusión mutua pequeña, la de cada variable. La panadería no se apoya en ninguna.
+
+Al explorador se le puede pedir que parta en dos cada escritura y que quien lea en medio reciba cualquier valor:
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="a-medias" />
+
+Funciona porque una lectura mala no puede hacer mucho daño. A no mira el número de B mientras `eligiendo` dice que está cogiendo uno. Si después lo pilla a medio escribir, es que B está saliendo o que ha vuelto y está cogiendo otro. En ese segundo caso el número de A ya estaba puesto y a la vista cuando B miró, así que el nuevo de B será mayor. Lo que lea A podrá hacerle esperar una vuelta más o pasar por delante de B, que de todas maneras iba detrás.
+
+<Instrumento id="ins-panaderia" escena="el-mismo-numero" />
+
+(«Con números hasta 4» es un límite de la prueba. Los números de la panadería crecen mientras quede alguien dentro, las situaciones no se acaban nunca y hay que cortar en algún sitio. La demostración de Lamport vale para todos.)
+
+## Siete accesos cuando no hay nadie
+
+<Desarrolla tema="exclusion-rapida" />
+
+La panadería mira los números de todos aunque no haya nadie. Con sitio para 64 hilos, entrar son 192 lecturas. Lamport partió en 1987 de lo que creían quienes hacen sistemas operativos, que en uno bien hecho casi nunca hay dos queriendo entrar a la vez, y buscó cuántos accesos a memoria hacen falta en ese caso <F id="lamport-1987-fast-mutex" en="p. 1" />. Le salieron siete, sean cuantos sean los hilos <F id="lamport-1987-fast-mutex" en="resumen y p. 6" />.
+
+<Codigo ejemplo="exclusion-mutua/precio" archivo="algoritmos.h" region="rapida" />
+
+Quien quiere entrar escribe su nombre en `x` y mira si `y` está libre. Si lo está, escribe su nombre en `y` y vuelve a mirar `x`. Si sigue siendo el suyo, entra. Cuenta los accesos de ese camino, más los dos de salir, y son siete.
+
+Con esas dos variables basta para saber si viene alguien, porque cualquiera que llegue detrás empieza escribiendo en `x`. Si lo hace antes de mi segunda mirada, me entero, porque encuentro su nombre en vez del mío. Si lo hace después, cuando él mire `y` yo ya habré escrito en ella, y se irá a esperar. El resto del código es para cuando alguien se ha cruzado. Ahí está el bucle que recorre a todos, y solo se paga en ese caso.
+
+<Predice
+  id="precio-de-la-panaderia"
+  pregunta="Un hilo entra y sale sin que haya nadie más. ¿Con cuál de los tres escribe más veces en la memoria compartida?"
+>
+  <Opcion>Con Peterson</Opcion>
+  <Opcion>Con la panadería de 64</Opcion>
+  <Opcion correcta>Con el rápido</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/precio" paso="contar" />
+
+Son los accesos de un hilo que entra y sale una vez sin nadie delante. La última columna son las sumas que han perdido varios hilos al usarlo.
+
+  </Respuesta>
+</Predice>
+
+Leer 192 variables que nadie está escribiendo es barato, porque están en la caché de quien las lee. Lo caro son las escrituras. Con `seq_cst`, cada una se convierte en un `xchg`, que no deja seguir hasta que la cola de escrituras se ha vaciado. Mientras los hilos son pocos, lo que tarda cada algoritmo en un x86 se parece mucho a su número de escrituras, tres para Peterson, cuatro para la panadería y cinco para el rápido. (La última fila es la del final del capítulo.)
+
+El algoritmo rápido se ahorra algo que tenía la panadería. Le hemos pedido al explorador que lo mire con dos hilos.
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="rapida" />
+
+Un hilo puede pedir sitio y no entrar jamás. Lamport lo sabía, y contaba con que casi nunca iba a pasar si casi nunca hay dos queriendo entrar. De esa creencia dice él mismo que es folclore, porque nadie la había medido lo bastante, y que aun así la da por buena <F id="lamport-1987-fast-mutex" en="p. 1" />.
+
+## Peterson en un procesador de verdad
+
+<Desarrolla tema="peterson-en-esta-maquina" />
+
+La demostración dice que con Peterson nunca entran los dos, y las 58 situaciones dicen lo mismo. Este programa lo lleva a dos núcleos:
+
+<Codigo ejemplo="exclusion-mutua/peterson" archivo="peterson.cpp" region="entra" />
+
+`guardar`, `mirar` y `valla` son parámetros de plantilla, para probar el mismo código con distintos <T id="orden-de-memoria" adelanto="lo que una operación atómica promete a los demás hilos sobre las lecturas y escrituras que tiene alrededor">órdenes de memoria</T>. Dentro de la sección está la suma en dos pasos del capítulo anterior, que pierde alguna si coinciden dos hilos.
+
+<Predice
+  id="peterson-pierde"
+  pregunta="Con `release` al escribir y `acquire` al leer, y entre los dos hilos veinte millones de entradas, ¿cuántas sumas faltan?"
+>
+  <Opcion>Ninguna</Opcion>
+  <Opcion correcta>Menos de mil</Opcion>
+  <Opcion>Más de cien mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/peterson" paso="contar" />
+
+El programa hace cuatrocientas tandas de cincuenta mil entradas. La segunda columna son las tandas en las que ha faltado alguna suma.
+
+  </Respuesta>
+</Predice>
+
+<Epi c="observacion">Unas dos entradas malas por cada millón, en un Ryzen 9 8945HS.</Epi> Con `relaxed` y con `release` y `acquire` salen parecidas porque en un x86 las dos cosas se compilan en los mismos `mov`. Con `seq_cst` y con la valla no falta ninguna, aunque las dos no valen lo mismo, como verás en el apartado siguiente.
+
+Los fallos de verdad son más de los que se cuentan. Para que falte una suma no basta con que estén los dos dentro. Tienen además que cruzarse justo en la lectura y la escritura del contador.
+
+## El aviso sigue en la cola cuando el otro mira
+
+<Desarrolla tema="el-bufer-de-escritura" />
+
+El culpable es el de <C id="orden-de-la-memoria" />. Una escritura espera en el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T> de su núcleo, y la lectura que viene detrás no la espera a ella. El explorador sabe hacerlo. Con `--con-cola`, cada hilo tiene una cola de cuatro sitios, las escrituras entran en ella y van saliendo a la memoria por orden, cada una en un paso aparte. (Con seis y con ocho sitios contesta lo mismo.)
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="con-cola" />
+
+Los dos han levantado la bandera, y ninguno de los dos unos ha salido de su cola cuando el otro mira. Vuelve a la demostración con esto delante. Decía que, si A ha visto bajada la bandera de B, es que B no la ha levantado todavía. Aquí la ha levantado, ha escrito el turno y está leyendo, y A la ve bajada.
+
+En los rayos X están las tres versiones, con lo que pone GCC en cada una:
+
+<RayosX id="rx-peterson-xchg" />
+
+En la primera, dos `mov` y detrás la lectura, sin nada que las obligue a salir antes. En la segunda, GCC convierte cada escritura en un `xchg`, que no deja seguir hasta que la cola se vacía. En la tercera está la <T id="barrera-de-memoria">barrera</T> que ya conoces.
+
+La tercera funciona porque el procesador es un x86, que saca las escrituras de la cola en el orden en que se hicieron. Las reglas de C++ no lo prometen. Con la bandera y el turno en `release`, dejan que las dos escrituras del turno queden en un orden que no cuadra con el de las banderas, y entonces pueden entrar los dos aunque cada uno tenga su valla <F id="07-spec-2023-wg21-cpp23-n4950" en="[atomics.order], párr. 4" />. Lo que está asegurado en cualquier máquina es ponerlo todo en `seq_cst`. De dónde salen esas reglas lo cuentan <C id="ocurre-antes" /> y <C id="acquire-y-release" />.
+
+En el laboratorio el problema está reducido a lo mínimo, las dos banderas y nada más, con las reglas de C++ en lugar de las del procesador:
+
+<Laboratorio id="lab09" escena="intercalar/dekker-con-acquire" />
+
+<Nota titulo="`volatile` no promete lo mismo en todos los lenguajes">
+
+En C, `volatile` obliga al compilador a hacer todas las lecturas y las escrituras. Al procesador no le dice nada, y entre hilos no ordena nada. Este es el mismo algoritmo con las variables `volatile`, en veinte millones de entradas:
+
+<Salida ejemplo="exclusion-mutua/volatil" paso="contar" />
+
+En Java la palabra es la misma y promete otra cosa. Las lecturas y las escrituras de variables `volatile` forman parte de una sola fila, la misma para todos los hilos <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="p. 3" />. Con las tres variables `volatile` y diez millones de entradas, en Java:
+
+<Salida ejemplo="exclusion-mutua/java" paso="contar" />
+
+</Nota>
+
+## Una prueba que pasa no dice casi nada
+
+<Desarrolla tema="una-prueba-que-pasa" />
+
+Vuelve a la tabla de Peterson y mira la columna de las tandas. De cuatrocientas pruebas de cincuenta mil entradas, casi todas acabaron bien. Si la prueba de tu programa hubiera sido una de ellas, la habrías visto pasar.
+
+<Ecuacion id="ec-prueba-que-no-ve-el-fallo" />
+
+Con un fallo cada 500 000 entradas, una prueba de 50 000 no ve nada nueve de cada diez veces. Para llegar a un 95 % de probabilidad de verlo hace falta millón y medio de repeticiones, tres veces lo que separa un fallo del siguiente. Ese factor de tres vale para cualquier fallo raro. Y estas cuentas son para un programa que no hace otra cosa que entrar y salir. En uno de verdad pueden pasar milisegundos entre una entrada y la siguiente, y coincidir es mucho más difícil.
+
+Lamport escribió en aquel artículo de 1977 que los órdenes posibles son tantos que no se pueden probar todos, y que un programa con varios procesos que no esté demostrado tendrá seguramente errores escondidos, de los que aparecen de vez en cuando sin que nadie sepa por qué <F id="lamport-1977-proving" en="§I, p. 125" />. Lo que sí se puede probar entero es un protocolo pequeño. Peterson con su cola son 2342 situaciones, y el explorador las recorre en menos de un segundo.
+
+Escribiendo este capítulo dimos por hecho que la valla también valdría una línea más arriba, entre la bandera y el turno. El razonamiento sonaba bien. Las dos banderas llegan a la memoria antes de que nadie mire, y lo que fallaba era eso.
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="peterson-valla-antes.txt" />
+
+<Predice id="valla-antes" pregunta="¿Funciona con la valla ahí?">
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No, y vuelven a entrar los dos</Opcion>
+  <Opcion>No, y se quedan esperando los dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="valla-antes" />
+
+  </Respuesta>
+</Predice>
+
+Lo que se ha quedado en la cola es el turno. A entra cuando B todavía no quería. Luego B pide sitio, le cede el turno a A, y esa escritura llega a la memoria. Detrás llega la de A, que se hizo antes y ha salido después, y tapa la de B. El turno es ahora de B, con A dentro. En la demostración era el paso de «de lo tercero no se sale».
+
+Un recorrido así vale lo que valga la descripción de la máquina. Sin la cola, el explorador seguiría diciendo que Peterson es perfecto. Y las situaciones se multiplican con cada hilo y con cada variable que se añade, así que no sirve para un programa entero. Sirve para la pieza de la que depende todo lo demás.
+
+## Lo mínimo que hay que pagar
+
+<Desarrolla tema="lo-minimo-que-cuesta" />
+
+Hay dos teoremas que ponen un límite a lo que se puede ahorrar <F id="mit-6172-2018-lec17" en="diapositiva 33" />.
+
+El primero es de Burns y Lynch. Si solo se puede leer y escribir, una exclusión mutua para N hilos que no se atasque necesita un espacio proporcional a N. Con dos hilos y una sola variable, la razón cabe en un párrafo. Un hilo tiene que escribir algo antes de entrar, porque si no lo hiciera nadie sabría que está dentro. Deja a A parada justo antes de su primera escritura. B no puede notar que A existe, así que llega, escribe lo que tenga que escribir y entra. Ahora A hace su escritura, que cae en la única variable que hay y borra todo lo que B había dejado. Lo que queda en la memoria es exactamente lo que A habría encontrado si B no hubiera venido, y A entra también. Con más hilos se repite el truco, dejando a varios parados, cada uno a punto de escribir en una variable distinta.
+
+El segundo es de Attiya y otros. En un procesador de hoy, entrar necesita alguna operación cara, que puede ser una valla o una instrucción de las que vienen ahora. Se entiende con lo del apartado anterior. Un hilo tiene que escribir algo para que se sepa que está, y después tiene que leer algo para saber de los demás. Si nada obliga a que la escritura salga antes de la lectura, dos hilos que lleguen a la vez no se ven.
+
+Así que hay que pagar una operación cara de todas maneras. Puestos a pagarla, que haga ella todo el trabajo.
+
+## Leer y escribir sin que nadie se cuele
+
+<Desarrolla tema="instrucciones-indivisibles" />
+
+Una <Define id="lectura-modificacion-escritura">lectura, modificación y escritura indivisible</Define> lee una variable, calcula un valor y lo guarda, y ningún otro hilo puede escribir en medio. `fetch_add`, la que arregló el contador en el capítulo anterior, es una de ellas. Los procesadores ofrecen unas cuantas:
+
+<Comparativa titulo="Lo mismo en tres procesadores">
+
+| Qué hace                                | En C++             | x86-64         | Arm (desde la 8.1) | RISC-V      |
+| --------------------------------------- | ------------------ | -------------- | ------------------ | ----------- |
+| Pone un valor y devuelve el que había   | `exchange`         | `xchg`         | `swp`              | `amoswap`   |
+| Suma y devuelve lo de antes             | `fetch_add`        | `lock xadd`    | `ldadd`            | `amoadd`    |
+| Guarda solo si hay lo que se espera     | `compare_exchange` | `lock cmpxchg` | `cas`              | `lr` y `sc` |
+
+</Comparativa>
+
+Para que sean indivisibles, el procesador aprovecha algo que ya tiene. El núcleo consigue la línea de caché para él solo, como en cualquier escritura, y no se la deja a nadie hasta que ha leído, calculado y escrito <F id="intel-2026-sdm-vol3a" en="§11.1.4" />. `xchg` lo hace siempre, aunque no lleve `lock` delante <F id="intel-2026-sdm-vol3a" en="§11.1.2.1" />.
+
+### La que sirve para hacer las demás
+
+El récord del principio sigue sin arreglar. C++23 no tiene una operación para quedarse con el mayor. Tiene una con la que se puede hacer esa y cualquier otra, <Define id="comparar-e-intercambiar">comparar e intercambiar</Define>. Se le dice el valor que esperas encontrar y el que quieres dejar. Si la variable contiene lo que esperabas, lo cambia. Si no, la deja como está y te dice qué había.
+
+<Diseccion id="dis-quedarse-con-el-mayor" />
+
+Es la segunda fila de la salida del principio, la que no falla ninguna vez. El molde vale para cualquier cuenta. Se lee, se calcula aparte y se intenta poner el resultado. Si alguien ha tocado la variable entretanto, se vuelve a empezar con el valor nuevo. Cuando un hilo falla porque el valor ha cambiado, es que otro ha acertado, así que entre todos avanzan.
+
+Tiene un punto flojo, que se ve en <C id="patologias-concurrentes" />. Compara valores, y si la variable ha cambiado y ha vuelto a valer lo mismo no se entera.
+
+### Reservar y escribir si nadie ha tocado
+
+Los Arm anteriores a la 8.1 y RISC-V parten la operación en dos instrucciones. Esto es lo que sale en Arm de una función que compara e intercambia:
+
+<Salida ejemplo="exclusion-mutua/enlazar" paso="arm" />
+
+`ldaxr` lee la variable y deja puesta una reserva sobre esa dirección. `stlxr` escribe solo si la reserva sigue en pie, y deja en `w8` un 0 si ha podido. Si otro núcleo ha escrito ahí entre las dos, no escribe, `cbnz` ve que `w8` no es cero y se vuelve a empezar. Vigila las escrituras, no el valor, y por eso no tiene el punto flojo de antes. Es una de las razones por las que RISC-V eligió esta pareja <F id="riscv-2026-isa-spec" en="§5.2, p. 117" />.
+
+La reserva se puede perder sin que nadie haya tocado la variable. La norma de RISC-V deja que cubra más bytes de los que se han leído, tantos como quiera el fabricante, y la anula cualquier escritura de otro núcleo en ellos <F id="riscv-2026-isa-spec" en="§5.2, p. 118" />. Por eso en C++ hay dos versiones. `compare_exchange_weak` puede contestar que no aunque el valor fuera el esperado <F id="07-spec-2023-wg21-cpp23-n4950" en="[atomics.types.operations], párr. 27" />, y dentro de un bucle da igual. `compare_exchange_strong` lo reintenta por ti, que es el salto a `.LBB0_1` de la salida.
+
+Tampoco se puede poner cualquier cosa entre las dos. RISC-V solo asegura que alguien acabe avanzando si el bucle cumple unas condiciones, y dos de ellas son que no pase de 16 instrucciones y que entre la lectura y la escritura no haya más accesos a memoria <F id="riscv-2026-isa-spec" en="§5.2.1, p. 119" />. Quien quiera la instrucción entera la tiene en una extensión opcional, `amocas` <F id="riscv-2026-isa-spec" en="§5.9, p. 128" />.
+
+## Un cerrojo con una sola instrucción
+
+<Desarrolla tema="el-primer-cerrojo" />
+
+Vuelve al fallo con el que empezaba todo. Mirar si está libre y avisar de que ya no lo está eran dos pasos. `exchange` los convierte en uno.
+
+<Codigo ejemplo="exclusion-mutua/primer-cerrojo" archivo="cerrojo.cpp" region="cerrojo" />
+
+`exchange` pone un `true` y devuelve lo que había. Si había un `false`, estaba libre y ahora es tuyo. Si había un `true`, lo tiene otro y lo has dejado como estaba, así que se prueba otra vez. Para soltarlo basta con escribir un `false`. (`acquire` y `release` son lo mínimo que tiene que pedir un <T id="cerrojo" adelanto="objeto que solo puede tener un hilo a la vez: quien lo coge entra y los demás esperan a que lo suelte">cerrojo</T>, y <C id="acquire-y-release" /> cuenta por qué.)
+
+Con los métodos llamados `lock` y `unlock`, ya se puede usar con `std::lock_guard`, que lo coge al crearse y lo suelta al destruirse:
+
+<Codigo ejemplo="exclusion-mutua/primer-cerrojo" archivo="cerrojo.cpp" region="usarlo" />
+
+<Salida ejemplo="exclusion-mutua/primer-cerrojo" paso="usar" />
+
+Las dos variables han cambiado juntas cuatro millones de veces. Ni siquiera son atómicas, porque mientras el cerrojo está cogido no las toca nadie más.
+
+Compáralo con lo que había. Peterson son tres variables y solo admite dos hilos. La panadería admite los que quieras, si sabes de antemano cuántos, y ocupa y tarda más cuantos más sean. Esto es un byte, aunque en la tabla de los accesos ocupe 64 porque le hemos dado una línea para él solo. Vale para cualquier número de hilos y era la última fila de aquella tabla, la que menos escribe. Lo que ha perdido por el camino lo dice el explorador:
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="cerrojo" />
+
+El cerrojo no sabe quién llegó antes. Un hilo puede estar pidiendo mientras otros entran y salen, y no hay tope. Tampoco sabe que quien espera está gastando un procesador en preguntar, ni que cada pregunta se lleva la línea de caché de quien está dentro. En <C id="cerrojos" /> se arreglan esas cosas de una en una.
+
+## Ejercicios
+
+<Ejercicio id="peterson-al-reves" titulo="Dos líneas cambiadas de sitio" tipo="lapiz">
+
+Alguien copia Peterson de memoria y pone primero el turno y después la bandera:
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="peterson-al-reves.txt" />
+
+Supón que la memoria se porta como quería Dijkstra, sin colas. Encuentra un orden de los pasos con el que entren los dos, y di qué parte de la demostración falla.
+
+<Pista>
+
+La demostración contaba con que quien ha escrito el turno ya tenía la bandera levantada. ¿Qué puede ver el otro si no es así?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="al-reves" />
+
+A cede el turno a B y se queda ahí. B se lo cede a A, levanta la bandera, ve bajada la de A y entra. A levanta por fin la suya, ve la de B levantada, y mira el turno. Vale A, porque el último en cederlo fue B. Pasa.
+
+Con las líneas en su sitio, cuando B lee la bandera de A y la ve bajada es que A no ha escrito el turno en esta vuelta, y cuando lo escriba le tocará esperar. Aquí ya lo había escrito, y B se lo ha tapado.
+
+El error habitual es buscar el fallo con los dos yendo a la vez. A la vez no falla. Hace falta que uno se quede parado en medio mientras el otro lo hace todo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="el-mismo-numero" titulo="Dos clientes con el mismo número" tipo="lapiz">
+
+En la panadería, con dos hilos:
+
+1. Escribe un orden de los pasos con el que A y B se pongan los dos el número 1.
+2. ¿Quién entra primero? ¿Puede entrar el otro mientras tanto?
+3. ¿Qué pasaría si el empate no se resolviera, y cada uno esperase a que el número del otro fuera mayor que el suyo?
+
+<Solucion>
+
+1. A pone `eligiendo` y lee el número de B, que vale 0. B hace lo mismo antes de que A haya escrito. Los dos calculan 1 y los dos lo escriben.
+2. Entra A. Cuando compara, las parejas son (1, B) y (1, A), y la de A es menor, así que no tiene que esperar a B. B compara al revés y espera a que el número de A vuelva a ser 0.
+3. Los dos esperarían para siempre, porque ninguno de los dos unos es mayor que el otro. Y si se cambiara a «mayor o igual» entrarían los dos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="el-numero-da-la-vuelta" titulo="El día que se acaban los números" tipo="lapiz">
+
+En la panadería de C++ los números son `unsigned`, de 32 bits. Dos hilos se relevan sin que quede vacía nunca, y entre los dos entran diez millones de veces por segundo.
+
+1. ¿Cuánto tarda el número en dar la vuelta y volver a 0?
+2. ¿Qué puede ocurrir entonces?
+3. ¿Y si fueran de 64 bits?
+
+<Pista>
+
+¿Qué quiere decir para los demás que un hilo tenga un 0?
+
+</Pista>
+
+<Solucion>
+
+1. Cada entrada se pone uno más que la anterior, así que son $2^{32} / 10^7 \approx 429$ segundos, unos siete minutos.
+2. Un 0 quiere decir «no quiero entrar». El hilo que se lo ponga cree que está en la cola y nadie lo ve. Para no esperar a los cuatro mil millones, el explorador lo prueba con números de dos bits, que van del 0 al 3:
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="dos-bits" />
+
+3. $2^{64} / 10^7$ segundos son unos 58 000 años. Sigue sin estar demostrado que no pase, y ya no hace falta preocuparse.
+
+Lamport hizo la misma cuenta con una entrada por milisegundo, y le salía que al cabo de un año el número no habría llegado a $2^{35}$ <F id="lamport-1974-bakery" en="p. 455" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="arreglar-dekker" titulo="Dekker con barreras" tipo="codigo">
+
+El algoritmo de Dekker tampoco funciona en un x86. Copia `dekker.txt`, ponle las líneas `VALLA` que hagan falta y compruébalo con `python3 explorar.py tu-archivo.txt --con-cola`. ¿Con cuántas basta? ¿Por qué no hace falta una después de escribir el turno?
+
+<Pista>
+
+Busca una escritura seguida de una lectura en la que, si se cruzan, el otro se queda sin saber algo.
+
+</Pista>
+
+<Solucion>
+
+Basta con una, justo después de levantar la bandera:
+
+<Codigo ejemplo="exclusion-mutua/explorar" archivo="dekker-con-valla.txt" />
+
+<Salida ejemplo="exclusion-mutua/explorar" paso="dekker-con-valla" />
+
+Cada vez que se levanta se pasa por la valla, porque el salto vuelve a `levantar`. El turno se escribe al salir, desde dentro, y si tarda en llegar solo hace que el otro espere un poco más. Las barreras hacen falta entre avisar y mirar.
+
+Si pusiste una detrás de cada escritura también funciona, y cada una de más cuesta como otro `xchg`.
+
+Vale para un x86. En C++, para no depender de la máquina, lo sencillo es que todo vaya en `seq_cst`.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="aforo" titulo="Una sala con cien sitios" tipo="codigo">
+
+Escribe `bool entra_si_cabe()`, que sume uno a un contador compartido si todavía no ha llegado a 100 y diga si lo ha hecho. Con ocho hilos empujando, el contador no puede pasar de 100 ni un instante.
+
+¿Por qué no vale sumar con `fetch_add` y, si te has pasado, restar?
+
+<Pista>
+
+Es el mismo molde que el del récord. ¿Cuándo hay que rendirse sin intentar nada?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="exclusion-mutua/aforo" archivo="aforo.cpp" region="entra" />
+
+<Salida ejemplo="exclusion-mutua/aforo" paso="llenar" />
+
+Si el intento falla, `visto` se queda con el valor nuevo y el `while` vuelve a decidir con él.
+
+Sumando y restando, el contador pasa de 100 durante un momento. Y en ese momento hace daño, porque quien se ha pasado tarda un poco en restar. Si entretanto sale alguien, el siguiente se encuentra un 100 y se marcha, cuando sí cabía.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-usarias" titulo="Con qué lo protegerías" tipo="diseno">
+
+Elige para cada caso y di qué te haría cambiar de idea.
+
+1. En un microcontrolador de un núcleo, el bucle principal y una interrupción comparten una fecha de tres bytes.
+2. En un servidor, dieciséis hilos cuentan visitas en una variable.
+3. En el mismo servidor, cada visita cambia un saldo, una fecha y un contador que tienen que cuadrar.
+4. Un chip tiene dos núcleos muy sencillos que solo saben leer y escribir, y comparten la pantalla.
+
+<Solucion>
+
+1. Cerrar las interrupciones mientras se copian los tres bytes. Un cerrojo sería un error, porque si la interrupción llega con el cerrojo cogido se queda esperando a un bucle principal que no puede seguir hasta que ella acabe. Con dos núcleos habría que cambiar de idea.
+2. `fetch_add` con `relaxed`. No hay nada más que tenga que cuadrar con la cuenta. Si con dieciséis núcleos la línea va y viene demasiado, un contador por hilo y sumarlos al leer.
+3. Un cerrojo. Tres operaciones indivisibles seguidas dejan huecos entre ellas, y quien lea en uno verá un saldo nuevo con la fecha vieja.
+4. Aquí Peterson no es historia. Son dos núcleos, solo hay lecturas y escrituras, y es justo su problema. Hay que mirar en el manual si las escrituras de un núcleo pueden verse más tarde que sus lecturas y, si es así, poner la barrera en su sitio. Si el chip trae cerrojos hechos en hardware, mejor usar los suyos.
+
+</Solucion>
+</Ejercicio>

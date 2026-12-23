@@ -1,0 +1,38 @@
+{
+  "id": "de-cpp20-a-cpp23/adaptarse",
+  "huella": "7ee5ddb3d422cab77628af9100c89bae368cfb4c76066415c60ee2ae6aaf41f1",
+  "huellas": {
+    "manifiesto": "4874ba46b41a277466100a7b8c31ba2a3e452257b6e27172bd7e647b260b02be",
+    "archivos": [
+      {
+        "nombre": "tablero.cpp",
+        "huella": "a62bbc417097abb25383fb7cb99336833f69d8d3e394da4ab6974df66b6941da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:08:13.206Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 0 0 \n0 0 7 0 \n0 0 0 0 \n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tablero.cpp -o tablero && ./tablero",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 0 0 \n0 0 7 0 \n0 0 0 0 \n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "dibujo-dirigido-por-gpu/piramide",
+  "titulo": "Una pirámide de profundidad con el máximo y con la media",
+  "archivos": ["piramide.cpp"],
+  "pasos": [
+    {
+      "id": "piramide",
+      "titulo": "Cien mil cajas contra la pirámide",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror piramide.cpp -o piramide && ./piramide",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se equivoca en 0"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "fina",
+      "titulo": "Con casillas más pequeñas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror piramide.cpp -o piramide && ./piramide fina",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se equivoca en 0"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

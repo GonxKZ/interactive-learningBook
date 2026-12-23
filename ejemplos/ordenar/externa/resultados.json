@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/externa",
+  "huella": "01f6771ee95cafaaf4cbfe52ce85c35d29f44b9e57021511b65e8ab850c3c11f",
+  "huellas": {
+    "manifiesto": "8f5515c578c4d2f85b84043affbed828770cbe791f810291f0cf1265d49afcd5",
+    "archivos": [
+      {
+        "nombre": "externa.cpp",
+        "huella": "3235e107fa20fbcec130ca9b19284026b7759281d2d7a86618fd1661925b87ac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:09:41.476Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 externa.cpp -o externa && ./externa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "256 MiB en el disco, 8 MiB de memoria, bloques de 128 KiB, 32 tramos\ntramos por mezcla   mezclas   MiB leídos   MiB escritos\n                2         5         1536           1536\n                6         2          768            768\n               32         1          512            512\n",
+      "errores": ""
+    }
+  ]
+}

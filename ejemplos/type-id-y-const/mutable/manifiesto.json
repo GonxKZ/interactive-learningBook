@@ -1,0 +1,78 @@
+{
+  "id": "type-id-y-const/mutable",
+  "titulo": "Guardar una suma ya hecha",
+  "determinista": true,
+  "archivos": [
+    "cache.cpp",
+    "hilos.cpp",
+    "con-cerrojo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cache",
+      "titulo": "Con un solo hilo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra cache.cpp -o cache && ./cache",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumando\n18\n18\nsumando\n20"
+        }
+      }
+    },
+    {
+      "id": "cache-clang",
+      "titulo": "Con un solo hilo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cache.cpp -o cache && ./cache",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumando\n18\n18\nsumando\n20"
+        }
+      }
+    },
+    {
+      "id": "hilos",
+      "titulo": "Dos hilos a la vez, con GCC",
+      "orden": "g++ -std=c++23 -g -fsanitize=thread hilos.cpp -o hilos && ./hilos 2>&1 | grep -om1 \"data race\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "data race"
+        }
+      }
+    },
+    {
+      "id": "hilos-clang",
+      "titulo": "Dos hilos a la vez, con Clang",
+      "orden": "clang++ -std=c++23 -g -fsanitize=thread hilos.cpp -o hilos && ./hilos 2>&1 | grep -om1 \"data race\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "data race"
+        }
+      }
+    },
+    {
+      "id": "con-cerrojo",
+      "titulo": "Con un cerrojo, y GCC",
+      "orden": "g++ -std=c++23 -g -fsanitize=thread con-cerrojo.cpp -o con-cerrojo && ./con-cerrojo && echo \"sin avisos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin avisos"
+        }
+      }
+    },
+    {
+      "id": "con-cerrojo-clang",
+      "titulo": "Con un cerrojo, y Clang",
+      "orden": "clang++ -std=c++23 -g -fsanitize=thread con-cerrojo.cpp -o con-cerrojo && ./con-cerrojo && echo \"sin avisos\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin avisos"
+        }
+      }
+    }
+  ]
+}

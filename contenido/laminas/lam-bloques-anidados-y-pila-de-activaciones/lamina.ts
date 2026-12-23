@@ -1,0 +1,192 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const informe = (lugar: string) => ({ recurso: '05-1960-naur-backus-report-algol60', lugar });
+const wirth = (lugar: string) => ({
+  recurso: '05-2005-wirth-good-ideas-through-the-looking-glass',
+  lugar,
+});
+
+const lamina: Lamina = {
+  id: 'lam-bloques-anidados-y-pila-de-activaciones',
+  titulo: 'Quién contiene a quién, y quién ha llamado a quién',
+  pregunta: '`escribe` usa una `n` que no es suya. Hay tres en la pila. ¿Cuál es?',
+  omite: [
+    'El informe no habla de ninguna pila. Dice qué variable es cada nombre, y la pila es una manera de conseguirlo.',
+    'Un marco de verdad guarda además la dirección de vuelta, los registros y las cuentas a medias.',
+    'Algunos compiladores no siguen los enlaces uno a uno. Tienen una tabla con la dirección del marco de cada nivel.',
+  ],
+  fuentes: [informe('§4.1.3, p. 306'), wirth('§5.3, pp. 21 y 22')],
+  piezas: [
+    {
+      id: 'texto',
+      padre: null,
+      nombre: 'El texto del programa',
+      categoria: 'norma',
+      queEs: 'Tres bloques, uno dentro de otro. Está así antes de ejecutar nada y no cambia.',
+      porQue: 'Con mirarlo basta para saber de qué declaración es cada nombre.',
+      sinElla: 'Habría que ejecutar el programa para saber de qué variable habla una línea.',
+      cita: informe('§4.1.3, p. 306'),
+    },
+    {
+      id: 'bloque-programa',
+      padre: 'texto',
+      nombre: 'El bloque del programa',
+      categoria: 'norma',
+      queEs: 'El de fuera. Declara `baja` y `nada`.',
+      porQue: 'Lo que se declara aquí se puede usar en todo el programa.',
+      termino: 'bloque',
+    },
+    {
+      id: 'bloque-baja',
+      padre: 'bloque-programa',
+      nombre: 'El bloque de `baja`',
+      categoria: 'norma',
+      queEs: 'El cuerpo del procedimiento, con sus dos parámetros y con `escribe` declarado dentro.',
+      porQue: '`n` y `hazlo` solo existen aquí y en lo que haya dentro.',
+      sinElla: '`escribe` no vería ninguna `n`.',
+      cita: informe('§4.1.3, p. 306'),
+    },
+    {
+      id: 'bloque-escribe',
+      padre: 'bloque-baja',
+      nombre: 'El bloque de `escribe`',
+      categoria: 'norma',
+      queEs: 'Una línea, `imprime(n)`, que usa una `n` que no declara.',
+      porQue:
+        'Como no la declara, es la del bloque que lo rodea. Eso lo dice el texto, y no dice cuál de las que haya vivas.',
+    },
+    {
+      id: 'pila',
+      padre: null,
+      nombre: 'La pila',
+      ingles: 'stack',
+      categoria: 'implementacion',
+      queEs: 'Un marco por cada procedimiento que ha empezado y no ha acabado.',
+      porQue:
+        'De un procedimiento recursivo hay varias llamadas a medias, y cada una necesita sus variables.',
+      sinElla: 'Con un solo sitio para `n`, cada llamada escribiría encima de la anterior.',
+      termino: 'pila',
+      cita: wirth('§5.3, p. 22'),
+    },
+    {
+      id: 'marco-programa',
+      padre: 'pila',
+      nombre: 'El marco del programa',
+      categoria: 'implementacion',
+      queEs: 'El primero en entrar y el último en salir.',
+      porQue: 'Aquí se llega siguiendo cualquiera de las dos cadenas.',
+    },
+    {
+      id: 'marco-3',
+      padre: 'pila',
+      nombre: '`baja` con `n` igual a 3',
+      categoria: 'implementacion',
+      queEs: 'La primera llamada. Está esperando a que acabe la segunda.',
+      porQue: 'Le ha pasado a la segunda su `escribe`, que nadie va a ejecutar.',
+    },
+    {
+      id: 'marco-2',
+      padre: 'pila',
+      nombre: '`baja` con `n` igual a 2',
+      categoria: 'implementacion',
+      queEs: 'La segunda llamada. Es la que creó el `escribe` que se está ejecutando.',
+      porQue: 'Su `n` es la que se imprime.',
+      sinElla: 'Si ya hubiera acabado, `escribe` no tendría de dónde leer.',
+    },
+    {
+      id: 'marco-1',
+      padre: 'pila',
+      nombre: '`baja` con `n` igual a 1',
+      categoria: 'implementacion',
+      queEs: 'La tercera llamada. Ha llegado a 1 y ha ejecutado `hazlo`.',
+      porQue: 'Ha llamado a `escribe` sin saber lo que es. Para ella es un parámetro.',
+    },
+    {
+      id: 'marco-escribe',
+      padre: 'pila',
+      nombre: 'El marco de `escribe`',
+      categoria: 'implementacion',
+      queEs: 'El que está en marcha. No tiene ninguna variable propia.',
+      porQue: 'Guarda dos direcciones, y para imprimir `n` hace falta una de ellas.',
+    },
+    {
+      id: 'enlace-de-control',
+      padre: 'marco-escribe',
+      nombre: 'El enlace de control',
+      ingles: 'dynamic link',
+      categoria: 'implementacion',
+      queEs: 'La dirección del marco de quien ha llamado, que es el de abajo.',
+      porQue: 'Al acabar hay que dejar la pila como estaba.',
+      sinElla: 'No se sabría a qué marco volver.',
+      cita: wirth('§5.3, p. 22'),
+    },
+    {
+      id: 'enlace-de-acceso',
+      padre: 'marco-escribe',
+      nombre: 'El enlace de acceso',
+      ingles: 'access link',
+      categoria: 'implementacion',
+      queEs: 'La dirección del marco de `baja` que estaba en marcha al declarar este `escribe`.',
+      porQue:
+        'Desde el texto se sabe que `n` está un bloque más afuera. Esta dirección lleva allí en un paso.',
+      sinElla: 'Buscando hacia abajo se encontraría primero la `n` que vale 1.',
+      termino: 'enlace-de-acceso',
+      cita: wirth('§5.3, p. 22'),
+    },
+  ],
+  relaciones: [
+    { tipo: 'posee', desde: 'bloque-baja', hacia: 'bloque-escribe', explicacion: 'Lo declara.' },
+    {
+      tipo: 'describe',
+      desde: 'bloque-baja',
+      hacia: 'marco-2',
+      explicacion: 'Dice qué variables tiene. De este bloque hay ahora tres marcos.',
+    },
+    { tipo: 'describe', desde: 'bloque-escribe', hacia: 'marco-escribe', explicacion: 'Dice qué hace.' },
+    {
+      tipo: 'apunta',
+      desde: 'enlace-de-control',
+      hacia: 'marco-1',
+      explicacion: 'Al que ha llamado. Allí se vuelve.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'enlace-de-acceso',
+      hacia: 'marco-2',
+      explicacion: 'Al que lo contiene en el texto. Allí está su `n`.',
+    },
+    { tipo: 'espera', desde: 'marco-programa', hacia: 'marco-3', explicacion: 'A que acabe.' },
+    { tipo: 'espera', desde: 'marco-3', hacia: 'marco-2', explicacion: 'A que acabe.' },
+    { tipo: 'espera', desde: 'marco-2', hacia: 'marco-1', explicacion: 'A que acabe.' },
+    { tipo: 'espera', desde: 'marco-1', hacia: 'marco-escribe', explicacion: 'A que acabe.' },
+  ],
+  recorridos: [
+    {
+      id: 'como-se-ha-llegado',
+      titulo: 'Cómo se ha llegado hasta aquí',
+      pasos: [
+        { pieza: 'marco-programa', texto: 'El programa llama a `baja(3, nada)`.' },
+        { pieza: 'marco-3', texto: '`n` vale 3. Llama a `baja` con 2 y le pasa su propio `escribe`.' },
+        { pieza: 'marco-2', texto: '`n` vale 2. Llama a `baja` con 1 y le pasa el suyo, que es otro.' },
+        { pieza: 'marco-1', texto: '`n` vale 1. Ya no baja más, y ejecuta lo que le han pasado.' },
+        { pieza: 'marco-escribe', texto: 'Se ejecuta el `escribe` que creó la llamada de en medio.' },
+      ],
+    },
+    {
+      id: 'que-n-es',
+      titulo: 'Qué `n` se imprime',
+      pasos: [
+        { pieza: 'bloque-escribe', texto: '`n` no está declarada aquí.' },
+        {
+          pieza: 'bloque-baja',
+          texto: 'Está en el bloque de fuera. En la pila hay tres marcos de ese bloque.',
+        },
+        { pieza: 'enlace-de-control', texto: 'Por aquí se llegaría a la que vale 1.' },
+        { pieza: 'enlace-de-acceso', texto: 'Por aquí se llega al marco en el que se creó.' },
+        { pieza: 'marco-2', texto: 'Su `n` vale 2, y eso es lo que sale.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

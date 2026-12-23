@@ -168,28 +168,22 @@ describe('los vínculos que se dibujan', () => {
   it('sin nada elegido ni señalado no se dibuja ningún vínculo', () => {
     expect(vinculosALaVista(EXPLORACION_INICIAL, indice)).toEqual([]);
   });
+});
 
-  it('el filtro esconde los verbos que se apagan y vuelve a mostrarlos', () => {
-    const sinAlimenta = tras(
-      { tipo: 'elegir', pieza: 'l1d' },
-      { tipo: 'mostrar', verbo: 'alimenta', visible: false },
+describe('volver a la lámina entera', () => {
+  it('sale de todas las vistas y deja la ficha y el recorrido, pero no repone lo quitado', () => {
+    const cerrada = tras(
+      { tipo: 'quitar', pieza: 'tlb' },
+      { tipo: 'recorrer', recorrido: 'carga' },
+      { tipo: 'paso', paso: 1 },
+      { tipo: 'cerrar' },
     );
-    expect(sinAlimenta.ocultos).toEqual(['alimenta']);
-    expect(vinculosALaVista(sinAlimenta, indice).map(({ vinculo }) => vinculo.otra)).toEqual([
-      'tlb',
-      'ejecucion',
-      'memoria',
-    ]);
-    const otraVez = explorar(
-      sinAlimenta,
-      { tipo: 'mostrar', verbo: 'alimenta', visible: true },
-      anatomia,
-      indice,
-    );
-    expect(otraVez.ocultos).toEqual([]);
-    expect(explorar(otraVez, { tipo: 'mostrar', verbo: 'alimenta', visible: true }, anatomia, indice)).toBe(
-      otraVez,
-    );
+    expect(cerrada).toEqual({ ...EXPLORACION_INICIAL, quitadas: ['tlb'] });
+  });
+
+  it('si ya se estaba en ella, no cambia nada', () => {
+    const quieta = tras({ tipo: 'senalar', pieza: 'l1d' });
+    expect(explorar(quieta, { tipo: 'cerrar' }, anatomia, indice)).toBe(quieta);
   });
 });
 

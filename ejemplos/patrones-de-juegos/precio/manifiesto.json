@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-juegos/precio",
+  "titulo": "Pedir un sonido de cuatro maneras",
+  "archivos": ["maneras.hpp", "maneras.cpp", "usa.cpp", "cuesta.sh"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Instrucciones por sonido", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "por la cola"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

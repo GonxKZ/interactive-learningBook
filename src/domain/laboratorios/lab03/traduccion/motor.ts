@@ -49,6 +49,7 @@ function iniciar(configuracion: ConfiguracionDeTraduccion): EstadoDeTraduccion {
       empezadas: 0,
     })),
     direccion: primero !== undefined && 'direccion' in primero ? primero.direccion : 0n,
+    mirada: { nucleo: primero?.nucleo ?? 0, proceso: null, enUnAcceso: false },
     hechos: [],
     cuentas: {
       accesos: 0,
@@ -147,7 +148,7 @@ const accesosAMedias = ({ nucleos }: EstadoDeTraduccion) =>
 
 const invariantes: readonly Invariante<EstadoDeTraduccion>[] = [
   {
-    nombre: 'cada TLB dice lo mismo que las tablas',
+    nombre: 'las TLB coinciden con las tablas',
     seCumple: (estado) =>
       estado.nucleos.every((nucleo) =>
         [...nucleo.tlb1, ...nucleo.tlb2].every((entrada) => dicenLoMismo(estado, nucleo, entrada)),
@@ -160,11 +161,11 @@ const invariantes: readonly Invariante<EstadoDeTraduccion>[] = [
     exigible: seAvisa,
   },
   {
-    nombre: 'una página está como mucho una vez en cada TLB',
+    nombre: 'ninguna TLB repite una página',
     seCumple: ({ nucleos }) => nucleos.every(({ tlb1, tlb2 }) => sonDistintas(tlb1) && sonDistintas(tlb2)),
   },
   {
-    nombre: 'ninguna TLB guarda más de lo que le cabe',
+    nombre: 'en ninguna TLB hay de más',
     seCumple: ({ nucleos, configuracion }) =>
       nucleos.every(
         ({ tlb1, tlb2, niveles }) =>

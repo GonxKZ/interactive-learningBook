@@ -1,0 +1,37 @@
+{
+  "id": "ocupacion/memoria",
+  "huella": "a3e049184fce41d3c1f284553440c1139feb3fbe72f6e758f71e1d7fd500da5d",
+  "huellas": {
+    "manifiesto": "c6cbda93a2ec7267fef24352143361f71b0c56bb65eacb81890e51111c101957",
+    "archivos": [
+      {
+        "nombre": "leer.cu",
+        "huella": "2e1d900e9b331ab6412785631c5973e8ca0a496493ea0b5d54f3b5803ac3ed79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:12:37.341Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.72
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 leer.cu -o leer && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "warps en   GB/s, y entre parentesis los KiB que hay pedidos a la vez\n cada SM     4 por hilo    16 por hilo    64 por hilo   256 por hilo\n       1     16 (    4)     61 (   18)    199 (   72)    236 (  288)\n       2     32 (    9)    119 (   36)    246 (  144)    247 (  576)\n       4     63 (   18)    215 (   72)    248 (  288)    248 ( 1152)\n       8    124 (   36)    246 (  144)    247 (  576)    248 ( 2304)\n      16    217 (   72)    248 (  288)    248 ( 1152)    249 ( 4608)\n      32    246 (  144)    249 (  576)    249 ( 2304)    250 ( 9216)\n      48    248 (  216)    248 (  864)    248 ( 3456)    251 (13824)\n\nun warp por SM, 4 bytes por hilo: cada lectura tarda 287 ns\n",
+      "errores": ""
+    }
+  ]
+}

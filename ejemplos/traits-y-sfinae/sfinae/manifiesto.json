@@ -1,0 +1,50 @@
+{
+  "id": "traits-y-sfinae/sfinae",
+  "titulo": "Una candidata que se retira",
+  "determinista": true,
+  "archivos": [
+    "sfinae.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Un vector y un número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra sfinae.cpp -o sfinae && ./sfinae",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "algo con value_type\notra cosa"
+        }
+      }
+    },
+    {
+      "id": "medir-clang",
+      "titulo": "Un vector y un número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sfinae.cpp -o sfinae && ./sfinae",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "algo con value_type\notra cosa"
+        }
+      }
+    },
+    {
+      "id": "duro",
+      "titulo": "Un fallo que está más adentro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDURO sfinae.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    },
+    {
+      "id": "duro-clang",
+      "titulo": "Un fallo que está más adentro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDURO sfinae.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "solo tipos grandes"
+      }
+    }
+  ]
+}

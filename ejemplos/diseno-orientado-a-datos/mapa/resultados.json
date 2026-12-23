@@ -1,0 +1,41 @@
+{
+  "id": "diseno-orientado-a-datos/mapa",
+  "huella": "c7c7b8f20430f094ea07945031fc9ae6ee25766a1c88f5b90b6f2dd7396d828f",
+  "huellas": {
+    "manifiesto": "9046b90ca711fcb609a45b464aa7fd807ecd84a83b2d9e9f3e85fc85e254d36f",
+    "archivos": [
+      {
+        "nombre": "mapa.cpp",
+        "huella": "9e47c3661eeacca93f6a1a627f479569c58f6659da18a4b7270ef32c1b4807a3"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "22fc559d3bafe12d7b763e71c4d12d82bc0aa57bd34a3484eab9dc8034172241"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:58:07.900Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mapa.cpp -o mapa && ./mapa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "quemadas tras 300 pasos: 40579 de 65536\ncasillas distintas: 0\nun objeto 88 bytes, todos 5632 KiB, y los punteros 512 KiB\nlos dos mapas de bytes, 130 KiB\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mapa.cpp -o mapa && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             líneas  instrucciones\nobjetos      168817        2588311\nbytes          2075        1312519\n",
+      "errores": ""
+    }
+  ]
+}

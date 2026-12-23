@@ -1,0 +1,40 @@
+{
+  "id": "rx-busqueda-en-veb",
+  "titulo": "Buscar en un árbol guardado como sea",
+  "archivo": "busca.c",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "int hijos[2];",
+      "texto": "Los números de casilla de los dos hijos. Es lo que cambia de un orden a otro, y son datos."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "leaq\t(%rdx,%rdx,2), %rdx",
+      "texto": "La casilla por tres, y en la siguiente, por cuatro. Un nodo son doce bytes."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmpl",
+      "texto": "Aquí se trae el nodo. Si su línea no está en la caché, se espera."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "setl",
+      "texto": "Un 1 si la clave es mayor que la del nodo. Con eso se elige el hijo sin ningún salto."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "4(%rdx,%rax,4)",
+      "texto": "El hijo está en el mismo nodo, que ya se ha traído. La dirección siguiente no se conoce hasta leerlo."
+    }
+  ]
+}

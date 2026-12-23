@@ -1,0 +1,137 @@
+{
+  "id": "deduccion-de-plantillas/ejercicios",
+  "titulo": "Las soluciones",
+  "determinista": true,
+  "archivos": [
+    "nombre.hpp",
+    "seis.cpp",
+    "que-tipo.cpp",
+    "limitar.cpp",
+    "escalar.cpp",
+    "guias.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "seis",
+      "titulo": "Los seis patrones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b  char"
+        }
+      }
+    },
+    {
+      "id": "seis-clang",
+      "titulo": "Los seis patrones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "b  char"
+        }
+      }
+    },
+    {
+      "id": "que-tipo",
+      "titulo": "Las seis afirmaciones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra que-tipo.cpp -o que-tipo && ./que-tipo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "que-tipo-clang",
+      "titulo": "Las seis afirmaciones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra que-tipo.cpp -o que-tipo && ./que-tipo",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "limitar",
+      "titulo": "Un número con decimales y uno sin ellos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra limitar.cpp -o limitar && ./limitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 7"
+        }
+      }
+    },
+    {
+      "id": "limitar-clang",
+      "titulo": "Un número con decimales y uno sin ellos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra limitar.cpp -o limitar && ./limitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 7"
+        }
+      }
+    },
+    {
+      "id": "escalar",
+      "titulo": "Dos arrays de tres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "escalar-clang",
+      "titulo": "Dos arrays de tres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "escalar-corto",
+      "titulo": "Uno de tres y uno de dos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO escalar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting values for non-type parameter"
+      }
+    },
+    {
+      "id": "escalar-corto-clang",
+      "titulo": "Uno de tres y uno de dos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO escalar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting values for parameter 'N' (3 vs. 2)"
+      }
+    },
+    {
+      "id": "guias",
+      "titulo": "Tres sílabas juntas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guias.cpp -o guias && ./guias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estratos"
+        }
+      }
+    },
+    {
+      "id": "guias-clang",
+      "titulo": "Tres sílabas juntas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guias.cpp -o guias && ./guias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "estratos"
+        }
+      }
+    }
+  ]
+}

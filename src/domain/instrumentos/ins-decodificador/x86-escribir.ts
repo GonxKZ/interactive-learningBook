@@ -1,5 +1,5 @@
 import { de, hexadecimal } from './bits.ts';
-import { conMatices, cuenta, enMemoria, saltaSi } from './frases.ts';
+import { conMatices, cuenta, enMemoria, mas, saltaSi } from './frases.ts';
 import type { Cuenta } from './frases.ts';
 import {
   CONDICIONES,
@@ -29,7 +29,7 @@ function memoriaAtt({
   const cual = indice === null ? 'riz' : registro64(indice);
   const cuanto = indice === null && !sibDeMas ? '' : `,%${cual}${escala === 1 ? '' : `,${escala}`}`;
   const dentro = `(${base === null ? '' : `%${registro64(base)}`}${cuanto})`;
-  return `${prefijo}${desplazamiento === 0 && base !== null ? '' : desplazamiento}${dentro}`;
+  return `${prefijo}${desplazamiento === 0 ? '' : desplazamiento}${dentro}`;
 }
 
 function operandoAtt(operando: Operando): string {
@@ -109,11 +109,14 @@ export function escribirAtt(instruccion: InstruccionX86): string {
   return `${nombre} ${indirecta}${operandos.toReversed().map(operandoAtt).join(', ')}`;
 }
 
+/** Al es el único registro que también es una palabra: «Suma `al` al byte…». */
+const enPalabras = (registro: string): string => (registro === 'al' ? '`al`' : registro);
+
 /** Dónde está un operando, con palabras. */
 function operandoEnFrase(operando: Operando, siguiente: bigint): string {
   switch (operando.tipo) {
     case 'registro':
-      return nombreDeRegistro(operando);
+      return enPalabras(nombreDeRegistro(operando));
     case 'inmediato':
       return String(operando.valor).replace('-', '−');
     case 'destino':
@@ -124,7 +127,10 @@ function operandoEnFrase(operando: Operando, siguiente: bigint): string {
 }
 
 function direccionEnFrase(operando: EnMemoria, siguiente: bigint): string {
-  const { segmento, desdeElPc, desplazamiento } = operando;
+  const { segmento, desdeElPc, desplazamiento, base, indice } = operando;
+  // Lo que se cuenta desde un segmento es una distancia, y puede ser negativa.
+  if (segmento !== null && !desdeElPc && base === null && indice === null)
+    return mas(segmento, desplazamiento);
   const suma = desdeElPc
     ? hexadecimal(BigInt.asUintN(64, siguiente + BigInt(desplazamiento)))
     : sumaDeDireccion(operando);
@@ -168,9 +174,11 @@ const DE_UNO: Partial<Record<Operacion, (a: string) => string>> = {
   bswap: (a) => `Pone los bytes de ${a} en orden contrario`,
   push: (a) => `Resta 8 a rsp y escribe ${a} en la pila`,
   pop: (a) => `Saca 8 bytes de la pila, los deja en ${a} y suma 8 a rsp`,
-  call: (a) => `Guarda en la pila la dirección de la instrucción siguiente y salta a ${a}`,
-  jmp: (a) => `Salta a la dirección ${a}`,
 };
+
+/** Un salto con asterisco no va a su operando. Va a la dirección que está escrita en él. */
+const aDonde = (a: string, operando: Operando | undefined): string =>
+  operando?.tipo === 'memoria' ? `donde dicen ${a}` : `la dirección que hay en ${a}`;
 
 /** La frase sigue al dato: de dónde sale y a dónde va. */
 function copiar(a: string, b: string): string {
@@ -208,9 +216,8 @@ const bitsQue = (b: string): string =>
   b === 'cl' ? 'los bits que diga cl' : b === '1' ? '1 bit' : `${b} bits`;
 
 const doble = (ancho: Ancho): readonly [string, string] => {
-  const alto = nombreDeRegistro({ numero: 2, ancho, segundoByte: false });
-  const bajo = acumulador(ancho);
-  return ancho === 1 ? ['ah', 'al'] : [alto, bajo];
+  const alto = ancho === 1 ? 'ah' : nombreDeRegistro({ numero: 2, ancho, segundoByte: false });
+  return [alto, enPalabras(acumulador(ancho))];
 };
 
 function multiplicarODividir({ operacion, ancho }: InstruccionX86, a: string): string | null {
@@ -235,7 +242,7 @@ function deBloque({ operacion, ancho, repite }: InstruccionX86): string {
   const que =
     operacion === 'copiar-bloque'
       ? `Copia ${bytes} de la dirección rsi a la dirección rdi y avanza las dos`
-      : `Escribe ${acumulador(ancho)} en la dirección rdi y la avanza ${bytes}`;
+      : `Escribe ${enPalabras(acumulador(ancho))} en la dirección rdi y la avanza ${bytes}`;
   return veces === '' ? que : `${que}.${veces}`;
 }
 
@@ -246,6 +253,10 @@ const CON_DETALLE: Partial<
   Record<Operacion, (instruccion: InstruccionX86, siguiente: bigint, a: string, b: string) => string>
 > = {
   nop: () => 'No hace nada',
+  call: ({ operandos: [uno] }, _siguiente, a) =>
+    `Guarda en la pila la dirección de la instrucción siguiente y salta a ${uno?.tipo === 'destino' ? a : aDonde(a, uno)}`,
+  jmp: ({ operandos: [uno] }, _siguiente, a) =>
+    `Salta a ${uno?.tipo === 'destino' ? `la dirección ${a}` : aDonde(a, uno)}`,
   j: ({ condicion }, _siguiente, a) => saltaSi(a, de(SE_CUMPLE, condicion)),
   set: ({ condicion }, _siguiente, a) => `Pone un 1 en ${a} si ${de(SE_CUMPLE, condicion)}, y un 0 si no`,
   cmov: ({ condicion }, _siguiente, a, b) => `${copiar(a, b)} si ${de(SE_CUMPLE, condicion)}`,
@@ -255,7 +266,7 @@ const CON_DETALLE: Partial<
       : '',
   enter: (_instruccion, _siguiente, a) => `Guarda rbp en la pila, copia rsp en rbp y resta ${a} a rsp`,
   extender: ({ ancho }) =>
-    `Extiende el signo de ${acumulador(MITAD[ancho])} hasta llenar ${acumulador(ancho)}`,
+    `Extiende el signo de ${enPalabras(acumulador(MITAD[ancho]))} hasta llenar ${acumulador(ancho)}`,
   'extender-en-dos': ({ ancho }) => {
     const [alto, bajo] = doble(ancho);
     return `Llena ${alto} con el bit de signo de ${bajo}, para preparar una división`;

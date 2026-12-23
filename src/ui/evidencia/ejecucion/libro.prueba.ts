@@ -72,6 +72,22 @@ describe.each(grabadas)('%s', { timeout: 60_000 }, (id) => {
     }
   });
 
+  it('ningún hilo tacha el nombre del puntero, ni se queda en el borde sin llegar a su casilla', async () => {
+    const { historia, instantes, letrasDeFrase } = await abrir(id);
+    for (const { cabe, disposicion } of mesasDe(historia, letrasDeFrase)) {
+      for (const paso of instantes.keys()) {
+        const { hojas, hilos } = disposicion.escena(paso);
+        for (const hilo of hilos.values()) {
+          const donde = `${hilo.id} en el paso ${paso}, ${cabe.join(' ')}`;
+          // En una fila apretada el nombre va a la izquierda del valor.
+          const apretada = hojas.get(hilo.deHoja)?.detalle === 'apretada' && hilo.arranque > 0;
+          expect(apretada && hilo.sale === 'izquierda', donde).toBe(false);
+          expect(hilo.riel, donde).toBeGreaterThanOrEqual(0);
+        }
+      }
+    }
+  });
+
   it('el listado empieza en la cabecera de una función, y no a mitad del cuerpo', async () => {
     const { instantes, listados } = await abrir(id);
     const funciones = new Set(

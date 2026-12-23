@@ -892,9 +892,10 @@ export class Disposicion {
       const izquierda = caja.x - hoja.caja.x < 0.01;
       const derecha = hoja.caja.x + hoja.caja.ancho - (caja.x + caja.ancho) < 0.01;
       const aLaDerecha = hoja.caja.x > origen.hoja.caja.x;
-      // Entre columnas se va derecho. Dentro de una, se da la vuelta por el lado que toca la casilla.
+      // Entre columnas se va derecho. Dentro de una, se da la vuelta por el lado que toca la casilla, salvo que por la
+      // izquierda esté el nombre del puntero: el hilo lo tacharía.
       const sale: Lado = mismaColumna
-        ? derecha || !izquierda
+        ? derecha || !izquierda || origen.hoja.detalle === 'apretada'
           ? 'derecha'
           : 'izquierda'
         : aLaDerecha
@@ -915,7 +916,7 @@ export class Disposicion {
         sale,
         entra,
         holgura: 0,
-        riel: toca ? 0 : caja.x + caja.ancho / 2 - borde,
+        riel: toca ? 0 : Math.abs(caja.x + caja.ancho / 2 - borde),
         arranque: enCasilla ? origen.caja.ancho / 2 : 0,
         suelto: hoja.que.clase === 'bloque' && hoja.que.libre,
         deHoja: origen.hoja.id,

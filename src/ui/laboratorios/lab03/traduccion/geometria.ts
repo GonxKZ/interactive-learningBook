@@ -295,6 +295,10 @@ export function nivelesDibujados(estado: Estado, marcha: Marcha | null): readonl
   });
 }
 
+/** Los lomos de las demás tablas van detrás del nombre de la abierta. Si no caben, en un renglón suyo. */
+export const lomosAparte = ({ abierta, cerradas }: NivelDibujado): boolean =>
+  cerradas.length + (abierta === null ? 0 : 1) > 3;
+
 /** Si junto al nombre de la tabla hay algo más que tocar: otras líneas suyas, otras tablas o un bit de los de aparte. */
 export const conVecinas = ({ abierta, cerradas }: NivelDibujado): boolean =>
   cerradas.length > 0 ||

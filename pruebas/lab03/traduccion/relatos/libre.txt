@@ -51,9 +51,9 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
 24. El núcleo 0 lee una línea de la PDPT (12 accesos a la RAM)
   La línea 233 de la PDPT dice que la tabla siguiente, una PD, está en el marco 0x1008. El procesador le enciende el bit de acceso. [nucleo-0/tarea, cuentas, tabla-1007/linea-233, nucleo-0/niveles]
 25. El núcleo 0 lee una línea de la PD (13 accesos a la RAM)
-  La línea 0 de la PD lleva a una página de 2 MiB, en el marco 0x20000. Con el desplazamiento detrás, la dirección física es 0x20123456. La TLB lo apunta para la próxima vez. [nucleo-0/tarea, cuentas, tabla-1008/linea-0]
-26. El núcleo 0 llega a 0x20123456 (14 accesos a la RAM)
-  El núcleo 0 escribe en 0x20123456: «algo nuevo». Antes ha tenido que leer 3 líneas de las tablas. [cuentas]
+  La línea 0 de la PD lleva a una página de 2 MiB, en el marco 0x400. Con el desplazamiento detrás, la dirección física es 0x523456. La TLB lo apunta para la próxima vez. [nucleo-0/tarea, cuentas, tabla-1008/linea-0]
+26. El núcleo 0 llega a 0x523456 (14 accesos a la RAM)
+  El núcleo 0 escribe en 0x523456: «algo nuevo». Antes ha tenido que leer 3 líneas de las tablas. [cuentas]
 — así está todo en el paso 26 —
   direccion · Dirección virtual: 0x7f3a40123456
     La dirección que usa el programa. En x86-64 se usan 48 de sus 64 bits, partidos en 4 índices y un desplazamiento.
@@ -83,9 +83,9 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
       Guarda las últimas traducciones que ha usado este núcleo. Si la página está aquí, no hay que leer ninguna tabla, salvo para apuntar en ella la primera escritura.
       traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
       (intel-2026-sdm-vol3a, §5.10.2)
-      nucleo-0/tlb-1/pagina-7f3a40000000-21-1 · Página 0x7f3a40000000 de A: Marco 0x20000
+      nucleo-0/tlb-1/pagina-7f3a40000000-21-1 · Página 0x7f3a40000000 de A: Marco 0x400
         Una página de 2 MiB. Permite leer y escribir. Lleva el PCID 1, el del proceso A.
-        apunta → ram/marco-20000: Dice que la página está en este marco.
+        apunta → ram/marco-400: Dice que la página está en este marco.
       nucleo-0/tlb-1/pagina-401000-12-1 · Página 0x401000 de A: Marco 0x210
         Una página de 4 KiB. Permite leer y ejecutar. Lleva el PCID 1, el del proceso A. Consta como limpia, así que la primera escritura volverá a las tablas.
         apunta → ram/marco-210: Dice que la página está en este marco.
@@ -93,9 +93,9 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
       Se mira cuando la pequeña no sabe la respuesta. Le caben más traducciones y tarda algo más.
       traduce → nucleo-0: Le dice en qué marco está cada página que recuerda.
       (intel-2026-sdm-vol3a, §5.10.2)
-      nucleo-0/tlb-2/pagina-7f3a40000000-21-1 · Página 0x7f3a40000000 de A: Marco 0x20000
+      nucleo-0/tlb-2/pagina-7f3a40000000-21-1 · Página 0x7f3a40000000 de A: Marco 0x400
         Una página de 2 MiB. Permite leer y escribir. Lleva el PCID 1, el del proceso A.
-        apunta → ram/marco-20000: Dice que la página está en este marco.
+        apunta → ram/marco-400: Dice que la página está en este marco.
       nucleo-0/tlb-2/pagina-401000-12-1 · Página 0x401000 de A: Marco 0x210
         Una página de 4 KiB. Permite leer y ejecutar. Lleva el PCID 1, el del proceso A. Consta como limpia, así que la primera escritura volverá a las tablas.
         apunta → ram/marco-210: Dice que la página está en este marco.
@@ -214,9 +214,9 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
   tabla-1008 · PD: En el marco 0x1008, con 1 línea escrita de 512
     Una tabla ocupa una página de 4 KiB: 512 líneas de ocho bytes. Cada línea de esta cubre 2 MiB de direcciones. Solo se ven las líneas escritas y la que se está buscando.
     (intel-2026-sdm-vol3a, §5.5.4)
-    tabla-1008/linea-0 · Línea 0 del marco 0x1008: Página en el marco 0x20000, para leer y escribir (0x80000000200000e7)
+    tabla-1008/linea-0 · Línea 0 del marco 0x1008: Página en el marco 0x400, para leer y escribir (0x80000000004000e7)
       Son 64 bits en la dirección física 0x1008000, y valen para 2 MiB de direcciones.
-      apunta → ram/marco-20000: Es la página que se buscaba.
+      apunta → ram/marco-400: Es la página que se buscaba.
       tabla-1008/linea-0/bit-p · Bit P, de presente, en la línea 0 del marco 0x1008: 1
         Bit 0. La línea vale.
       tabla-1008/linea-0/bit-rw · Bit R/W, de escritura, en la línea 0 del marco 0x1008: 1
@@ -260,18 +260,18 @@ Escribe una dirección, cambia bits de las tablas, pasa de un proceso a otro o q
     (intel-2026-sdm-vol3a, §5.5.4)
   ram · Marcos con datos: 6 marcos, 0 libres
     La parte de la RAM donde están las páginas de los procesos. Las tablas también están en la RAM, en otros marcos.
+    ram/marco-0 · Marco 0x0: «la RAM entera», de A y B
+      El sistema operativo se lo ha dado a varios procesos.
     ram/marco-210 · Marco 0x210: «el código de A», de A y B
       El sistema operativo se lo ha dado a varios procesos.
+    ram/marco-400 · Marco 0x400: «algo nuevo», de A
+      El sistema operativo se lo ha dado a un solo proceso.
     ram/marco-5de · Marco 0x5de: «x = 7», de B
       El sistema operativo se lo ha dado a un solo proceso.
     ram/marco-abc · Marco 0xabc: «x = 42», de A
       El sistema operativo se lo ha dado a un solo proceso.
     ram/marco-abd · Marco 0xabd: «y = 7», de A
       El sistema operativo se lo ha dado a un solo proceso.
-    ram/marco-20000 · Marco 0x20000: «algo nuevo», de A
-      El sistema operativo se lo ha dado a un solo proceso.
-    ram/marco-40000 · Marco 0x40000: «datos del sistema operativo», de A y B
-      El sistema operativo se lo ha dado a varios procesos.
   cuentas · Cuentas: 11 líneas de tablas leídas para llegar a 3 datos
     Las tablas están en la RAM: leer una línea cuesta lo mismo que leer un dato, salvo que esté en una caché.
     Accesos pedidos: 3

@@ -21,6 +21,7 @@ import {
   cifras,
   columnasDe,
   conVecinas,
+  lomosAparte,
   laMarcha,
   marcosDibujados,
   nivelesDibujados,
@@ -430,9 +431,12 @@ function Nivel({
       ))}
     </span>
   );
+  const enSuRenglon = lomosAparte(dibujado);
   return (
     <div
       className="trad-nivel"
+      data-lomos-aparte={si(enSuRenglon)}
+      style={conVariables({ '--lomos': enSuRenglon ? 0 : cerradas.length })}
       data-situacion={situacion}
       data-reciente={si(reciente)}
       data-toca={si(situacion === 'toca')}
@@ -481,6 +485,12 @@ function Hoja({ marco: { marco, de }, pieza }: { readonly marco: MarcoDibujado }
   );
 }
 
+/** Si lo que guarda ya dice de quién es, no se repite. */
+function deQuien({ contenido, de }: MarcoDibujado): string {
+  const duenos = de.length === 0 ? 'de nadie' : `de ${de.join(' y ')}`;
+  return contenido.endsWith(duenos) ? '' : duenos;
+}
+
 function Marcos({
   estado,
   marcha,
@@ -509,9 +519,7 @@ function Marcos({
             <b>{cifras(elSuyo.marco)}</b>
             <span className="trad-contenido">
               <span data-valor>{elSuyo.contenido}</span>
-              <span className="trad-dueno">
-                {elSuyo.de.length === 0 ? 'de nadie' : `de ${elSuyo.de.join(' y ')}`}
-              </span>
+              <span className="trad-dueno">{deQuien(elSuyo)}</span>
             </span>
           </span>
           {trozos.length > 0 && (
@@ -557,6 +565,9 @@ function useSeguirLoQuePasa(estado: Props['estado']) {
   return rollo;
 }
 
+/** Lo que cabe en un renglón de lo que guarda un marco, en caracteres. */
+const UN_RENGLON = 22;
+
 function Vista({ estado, anterior, paso, pieza, actuar, configuracion }: Props) {
   const marcha = laMarcha(estado);
   const niveles = nivelesDibujados(estado, marcha);
@@ -566,7 +577,8 @@ function Vista({ estado, anterior, paso, pieza, actuar, configuracion }: Props) 
   const rollo = useSeguirLoQuePasa(estado);
   const { id } = arquitecturaDe(estado);
   const columnas = columnasDe(id);
-  const cuantos = Object.keys(estado.marcos).length;
+  const marcos = Object.values(estado.marcos);
+  const largo = marcos.some(({ contenido }) => contenido.length > UN_RENGLON);
   const lee = (situacion: NivelDibujado['situacion'] | undefined): boolean =>
     situacion === 'leida' || situacion === 'parada';
   return (
@@ -578,7 +590,8 @@ function Vista({ estado, anterior, paso, pieza, actuar, configuracion }: Props) 
       data-con-numero={si(
         numeroDelProceso(estado, estado.nucleos[estado.mirada.nucleo]?.proceso ?? '') !== null,
       )}
-      data-muchos-marcos={si(cuantos > 3)}
+      data-muchos-marcos={si(marcos.length > 3 || largo)}
+      data-contenido-largo={si(largo)}
       data-muchas-columnas={si(columnas.length > 6)}
       data-apretada={si(niveles.some(conVecinas) || configuracion.seRetoca !== 'nada')}
       style={conVariables({ '--este': paso })}

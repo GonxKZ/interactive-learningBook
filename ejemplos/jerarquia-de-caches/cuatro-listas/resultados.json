@@ -10,11 +10,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:47:50.109Z",
+  "ejecutado": "2026-12-23T15:28:17.919Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.12
   },
   "pasos": [
     {
@@ -22,7 +29,7 @@
       "orden": "gcc -Wall -Wextra -O2 cuatro.c -o cuatro && ./cuatro",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "una detrás de otra    suma 8796090925056,  321.1 ns por nodo\nlas cuatro a la vez    suma 8796090925056,   66.7 ns por nodo\n",
+      "salida": "una detrás de otra    suma 8796090925056,  434.7 ns por nodo\nlas cuatro a la vez    suma 8796090925056,   81.5 ns por nodo\n",
       "errores": ""
     }
   ]

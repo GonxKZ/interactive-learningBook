@@ -10,11 +10,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:39:46.940Z",
+  "ejecutado": "2026-12-23T15:21:37.781Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 29.55
   },
   "pasos": [
     {
@@ -22,7 +29,7 @@
       "orden": "gcc -Wall -Wextra -O1 ordenes.c -o ordenes && ./ordenes",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ijk   1.18 s    3.45 ns por multiplicación\nikj   0.51 s    1.47 ns por multiplicación\njki   1.95 s    5.68 ns por multiplicación\n",
+      "salida": "ijk   1.26 s    3.68 ns por multiplicación\nikj   0.43 s    1.27 ns por multiplicación\njki   2.07 s    6.04 ns por multiplicación\n",
       "errores": ""
     }
   ]

@@ -10,11 +10,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:11:59.670Z",
+  "ejecutado": "2026-12-23T15:19:48.178Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 31.05
   },
   "pasos": [
     {
@@ -22,7 +29,7 @@
       "orden": "gcc -Wall -Wextra -O2 depende.c -o depende && ./depende",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Siguiendo las señas          267.1 ns por línea\nPor la lista de paradas        16.3 ns por línea\n",
+      "salida": "Siguiendo las señas          305.4 ns por línea\nPor la lista de paradas        18.3 ns por línea\n",
       "errores": ""
     }
   ]

@@ -10,11 +10,18 @@
       }
     ]
   },
-  "ejecutado": "2026-12-22T05:44:25.426Z",
+  "ejecutado": "2026-12-23T15:24:07.183Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 29.17
   },
   "pasos": [
     {
@@ -22,7 +29,7 @@
       "orden": "gcc -Wall -Wextra -O2 particulas.c -o particulas && ./particulas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ns por partícula    juntas   aparte\nenvejecer             2.26     0.24\nmover                 2.98     1.34\n",
+      "salida": "ns por partícula    juntas   aparte\nenvejecer             2.94     0.31\nmover                 2.97     2.09\n",
       "errores": ""
     }
   ]

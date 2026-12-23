@@ -12,7 +12,7 @@ El resto del archivo es un programa de C que mete esos tres bytes en una *máqui
   ejemplo="virtualizacion/apagar-por-dentro"
   paso="ejecutar"
 >
-  <Opcion>Muere al momento con «violación de segmento», igual que la otra vez</Opcion>
+  <Opcion>Muere al momento con «violación de segmento»</Opcion>
   <Opcion>Se cuelga, y con él uno de los núcleos del portátil</Opcion>
   <Opcion correcta>Al cabo de un segundo vuelve, y dice que las interrupciones están apagadas</Opcion>
   <Respuesta>
@@ -114,7 +114,7 @@ Un ejercicio de <C id="nucleo-y-privilegios" /> era justo esto. El programa aten
 >
   <Opcion salida="después: encendidas = 1">Encendidas, como al principio</Opcion>
   <Opcion salida="después: encendidas = 0">Apagadas</Opcion>
-  <Opcion>No llega a acabar. `popfq` provoca un fallo que el hipervisor no sabe atender</Opcion>
+  <Opcion>No llega a acabar</Opcion>
   <Respuesta>
 
 <Salida ejemplo="virtualizacion/sin-ayuda" paso="ejecutar" />
@@ -148,7 +148,7 @@ Las salidas se pueden contar. KVM lleva la cuenta de cada procesador virtual, y 
 >
   <Opcion>Un millón largo el de las sumas y unas mil el de `cpuid`</Opcion>
   <Opcion correcta>Menos de diez el de las sumas y unas mil el de `cpuid`</Opcion>
-  <Opcion>Menos de diez los dos, porque ninguno toca un dispositivo</Opcion>
+  <Opcion>Menos de diez los dos</Opcion>
   <Respuesta>
 
 <Salida ejemplo="virtualizacion/cuantas-salidas" paso="ejecutar" />
@@ -244,7 +244,7 @@ El primer manejador apunta qué línea era y abre la página para que la escritu
   ejemplo="virtualizacion/sombra"
   paso="ejecutar"
 >
-  <Opcion>Una el primero, porque es una sola página, y ninguna el segundo</Opcion>
+  <Opcion>Una el primero y ninguna el segundo</Opcion>
   <Opcion correcta>512 el primero y ninguna el segundo</Opcion>
   <Opcion>512 cada uno</Opcion>
   <Respuesta>
@@ -345,7 +345,7 @@ Fuera, el programa mira en `/proc/self/statm` cuánta memoria tiene de verdad, s
 >
   <Opcion salida="  10 MiB, el invitado ha liberado 40">10 MiB</Opcion>
   <Opcion salida="  50 MiB, el invitado ha liberado 40">50 MiB</Opcion>
-  <Opcion salida="  90 MiB, el invitado ha liberado 40">Más de 50, porque la lista también ocupa</Opcion>
+  <Opcion salida="  90 MiB, el invitado ha liberado 40">90 MiB</Opcion>
   <Respuesta>
 
 <Salida ejemplo="virtualizacion/globo" paso="ejecutar" />
@@ -399,7 +399,7 @@ La fórmula necesita saber qué parte de su memoria usa cada invitado, y ya hemo
   ejemplo="virtualizacion/muestreo"
   paso="ejecutar"
 >
-  <Opcion>Por cualquier sitio. Cien páginas son una de cada 655</Opcion>
+  <Opcion>Repartidas por cualquier sitio, entre el 20 y el 80 %</Opcion>
   <Opcion correcta>Todas a cinco puntos o menos del 50 %</Opcion>
   <Opcion>Clavadas en el 50 %</Opcion>
   <Respuesta>

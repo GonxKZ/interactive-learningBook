@@ -360,11 +360,11 @@ function Hoja({ estado, pieza, actuar, pasos }: Props) {
           type="button"
           className="caja-papel__siguiente"
           data-toca=""
-          aria-label={`Escribe la fila de t = ${t + 1}`}
           onClick={() => {
             actuar({ tipo: 'paso' });
           }}
         >
+          <span className="solo-lector">{`Escribe la fila de t = ${t + 1}`}</span>
           <span className="caja-papel__renglon" aria-hidden="true">
             {t + 1}
           </span>

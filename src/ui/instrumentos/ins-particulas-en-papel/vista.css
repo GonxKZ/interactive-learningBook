@@ -652,7 +652,7 @@
   /* Un renglón por partícula, con su x y su v en dos columnas: si hay ancho para ponerla al margen, o si no hay ninguno. */
   @container vista ((max-width: 13rem) or (min-width: 26rem)) {
     [data-con='hoja'] > .caja-papel__nota {
-      grid-template: 1.5rem repeat(var(--cuantas), 1.5rem) / 1fr 1.5fr 2.75rem;
+      grid-template: 1.75rem repeat(var(--cuantas), 1.5rem) / 1fr 1.5fr 2.75rem;
       padding: 0 0.375rem;
     }
 
@@ -763,15 +763,17 @@
       grid-template-columns: 1fr 1fr;
     }
 
+    /* El rótulo, en su fila. Con la letra al doble puede ocupar dos renglones. */
     .caja-papel__caso {
       grid-template-columns: 0.25rem repeat(var(--columnas), minmax(0, 1fr)) 0;
-      padding-block-start: 1.125rem;
-      position: relative;
+    }
+
+    .caja-papel__caso > .caja-papel__letra {
+      grid-row: 2;
     }
 
     .caja-papel__caso > .caja-papel__rotulo {
-      position: absolute;
-      inset: 0 0 auto;
+      grid-area: 1 / 1 / auto / -1;
     }
   }
 

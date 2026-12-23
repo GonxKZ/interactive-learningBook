@@ -33,7 +33,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Ahí están la partida, el trozo que se lee y por dónde iba la conversación.',
       porQue: 'El hilo la guarda sin que nadie se lo pida.',
-      detalle: ['Entre siete y ocho kilobytes en el programa y 26 en el núcleo, por cada jugador.'],
+      detalle: ['Más de siete kilobytes en el programa y 26 en el núcleo, por cada jugador.'],
       sinElla: 'Lo que recuerda habría que guardarlo a mano, como en los otros.',
     },
     {

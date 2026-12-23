@@ -25,4 +25,4 @@ El bloque entero, de la tabla a su hueco. Al leer una columna de golpe vienen un
 
 ## Cuánto ocupa
 
-La tabla de 8 por 8 lleva escrito qué dato es cada casilla. La de 16 por 16 no, porque los números no se leerían. En una página de portátil la memoria de cerca va al lado de la tabla.
+La tabla de 8 por 8 lleva escrito qué dato es cada casilla. La de 16 por 16 no, porque los números no se leerían. En una página de portátil la memoria de cerca va al lado de la tabla. En un teléfono bajo también, en una columna estrecha, porque debajo no cabría con la tira.

@@ -18,7 +18,7 @@ Con ella no hace falta copiar nada. La CPU llena `x` con un bucle, y después el
 
 <Salida ejemplo="memoria-unificada/toque" paso="dos-kernels" />
 
-El segundo recorre los 256 MiB en 2,4 milisegundos, que es lo que da la memoria de la tarjeta. El primero ejecuta las mismas instrucciones con los mismos números y tarda decenas de veces más. También tarda bastante más que copiar el vector a mano, que son 21 milisegundos.
+El segundo recorre los 256 MiB en 2,5 milisegundos, que es lo que da la memoria de la tarjeta. El primero ejecuta las mismas instrucciones con los mismos números y tarda decenas de veces más. También tarda bastante más que copiar el vector a mano, que son 21 milisegundos.
 
   </Respuesta>
 </Predice>
@@ -57,7 +57,7 @@ Es una <Define id="migracion-de-paginas-a-la-gpu">migración</Define>, y la lám
 
 En ese camino hay algo que no se ve desde el kernel. El controlador es un programa, y corre en la CPU. Cada fallo es un aviso que tiene que llegarle, y la respuesta tiene que volver. <Epi c="observacion">Si la CPU está ocupada con otra cosa, el kernel tarda más</Epi>, aunque la GPU no tenga nada más que hacer. En el segundo ya no quedan fallos que atender, así que sale siempre igual por muy cargada que esté la máquina.
 
-Mark Harris contó la misma sorpresa cuando la Pascal era nueva. Su programa de prueba sumaba dos vectores, y en una P100 no llegaba a 6 GB/s, menos que en la GPU de su portátil, una Kepler de bastantes años antes <F id="17-2017-harris-unified-memory" en="§Fast GPU, Fast Memory… Right?" />. La del portátil no sabía fallar, y las páginas se le subían antes de empezar a contar el tiempo. En la P100 se movían con el reloj en marcha.
+Mark Harris contó la misma sorpresa cuando la Pascal era nueva. Su programa de prueba sumaba dos vectores, y en una P100 no llegaba a 6 GB/s, menos que en la GPU de su portátil, una Kepler de dos generaciones antes <F id="17-2017-harris-unified-memory" en="§Fast GPU, Fast Memory… Right?" />. La del portátil no sabía fallar, y las páginas se le subían antes de empezar a contar el tiempo. En la P100 se movían con el reloj en marcha.
 
 ## Nadie ha escrito una copia
 
@@ -77,15 +77,17 @@ Cuando la CPU suma el vector al final, las páginas ya no son suyas. Falla en la
 
 <Salida ejemplo="memoria-unificada/migraciones" paso="bloque" />
 
-El primer fallo trae la página y las quince que van detrás, 64 KiB en total. El segundo, otros 64. A partir de ahí cada fallo trae tanto como lo que ya había llegado, 128, 256, 512 y 1024 KiB. Con seis fallos ha vuelto un trozo que tiene 512 páginas. <Epi c="implementacion">NVIDIA dice que el controlador se guía por la <T id="localidad">localidad</T></Epi> <F id="17-2017-harris-unified-memory" en="§What Happens on Pascal When I call cudaMallocManaged()?" />, y no cuenta cómo. Estos números los hemos sacado mirando.
+El primer fallo trae la página y las quince que van detrás, 64 KiB en total. El segundo, otros 64. A partir de ahí cada fallo trae tanto como lo que ya había llegado, 128, 256, 512 y 1024 KiB. Con seis fallos ha vuelto un trozo que tiene 512 páginas.
 
-La apuesta sale bien si se lee seguido. Si se salta de un sitio a otro, se mueven muchas páginas que nadie va a usar. Este programa escribe un número en unas cuantas páginas, repartidas por un vector de 256 MiB que estaba en la GPU, y luego lanza el kernel:
+La regla está escrita en el controlador, que es de código abierto <F id="nvidia-2026-uvm-perf-prefetch-595-112-07" en="compute_prefetch_region" />. Cuando falla una página se completan los 64 KiB en los que está. Después se mira el trozo de 128 KiB que la rodea, el de 256 y así hasta el de 2 MiB, y se trae entero el mayor que ya tenga más del 51 % en ese lado. Con el segundo fallo, el de 256 KiB está justo a la mitad y no llega. Con el tercero tiene 192, que son tres cuartas partes, y se trae lo que falta. Quien lee de seguido va pasando ese límite en un trozo cada vez mayor, y por eso los viajes se doblan. <Epi c="implementacion">En otra versión del controlador la regla puede ser distinta.</Epi>
+
+La apuesta es que el programa tiene <T id="localidad">localidad</T>, y sale bien si se lee seguido. Si se salta de un sitio a otro, se mueven muchas páginas que nadie va a usar. Este programa escribe un número en unas cuantas páginas, repartidas por un vector de 256 MiB que estaba en la GPU, y luego lanza el kernel:
 
 <Codigo ejemplo="memoria-unificada/paginas" archivo="paginas.cu" region="tocar" />
 
 <Salida ejemplo="memoria-unificada/paginas" paso="medir" />
 
-Tocar una página casi no se nota. Es lo que hace un bucle que mira en cada vuelta si el error ya es pequeño, y como es una página sola se puede dejar así. Con 256 páginas, que juntas son un solo mebibyte, el kernel ya tarda varias veces más. Y tocar 4096 cuesta lo mismo que tocar las 65 536. Como cada fallo se lleva por lo menos 64 KiB, con una de cada dieciséis se mueven todas.
+Tocar una página cuesta menos de un milisegundo. Es lo que hace un bucle que mira en cada vuelta si el error ya es pequeño, y como es una página sola se puede dejar así. Con 256 páginas, que juntas son un solo mebibyte, el kernel ya tarda varias veces más. Y tocar 4096 cuesta lo mismo que tocar las 65 536. Como cada fallo se lleva por lo menos 64 KiB, con una de cada dieciséis se mueven todas.
 
 El caso peor es el de un bucle en el que la CPU y la GPU se turnan. El kernel calcula, la CPU repasa el vector entero, y vuelta a empezar. En cada vuelta suben todas las páginas y vuelven a bajar todas, y el que lea el programa no lo sabrá, porque no hay ni una línea que lo diga.
 
@@ -129,7 +131,7 @@ Sin decir nada, las páginas van y vuelven en cada turno.
 
 En la tercera fila hay dos consejos juntos. `PreferredLocation` dice que las páginas vivan en la CPU, y `AccessedBy`, que la GPU las tenga siempre apuntadas en su tabla. Con eso el kernel las lee desde la RAM sin fallar, que es lo mismo que hacía la <T id="memoria-anfitrion-mapeada">memoria mapeada</T>. No se mueve ninguna página, pero los datos cruzan el bus en cada pasada, y por eso el kernel tarda quince veces más que cuando tiene una copia en la tarjeta.
 
-La última fila es peor que no decir nada. Le hemos pedido que las páginas vivan en la GPU, y la CPU no puede leer esa memoria desde fuera. Cada vez que toca una hay que traérsela. Lo que cambia es que el controlador ya no se adelanta, porque le hemos dicho que el sitio de esas páginas es el otro, y trae solo la que ha fallado. Con un vector de 16 MiB se ve en los viajes:
+La última fila es peor que no decir nada. Le hemos pedido que las páginas vivan en la GPU, y la CPU no puede leer esa memoria desde fuera. Cada vez que toca una hay que traérsela. Y además el controlador ya no se adelanta. Solo lo hace hacia el sitio que se ha dicho, nunca hacia fuera <F id="nvidia-2026-uvm-perf-prefetch-595-112-07" en="should_apply_prefetch_logic" />, y trae nada más que la página que ha fallado. Con un vector de 16 MiB se ve en los viajes:
 
 <Salida ejemplo="memoria-unificada/migraciones" paso="una-a-una" />
 
@@ -232,9 +234,9 @@ La cuarta clase no la podemos medir aquí. Grace Hopper une una CPU de NVIDIA y 
 
 El ancho ayuda, y el cambio de fondo está en otro sitio. La GPU no tiene una tabla aparte para la memoria del proceso. Usa la de la CPU, con un servicio que se llama <Define id="ats">ATS</Define>. Un kernel puede leer un dato de la RAM sin que la página se mueva, y la CPU puede leer lo que está en la GPU. Lo que cruza es la línea que se ha pedido, y el hardware se ocupa de que nadie lea un valor viejo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.1.2" />.
 
-Entonces no está claro cuándo conviene mudar una página. Lo que hacen estas máquinas es contar cuántas veces lee la GPU cada una de las que están lejos, para mudar solo las que más se usan <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.8" />. La memoria de `cudaMalloc` sigue siendo solo de la GPU, y la CPU no la puede leer ni en esas máquinas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2.2.1" />.
+Entonces no está claro cuándo conviene mudar una página. Estas máquinas pueden contar cuántas veces lee la GPU cada una de las que están lejos, para mudar solo las que más se usan. Con la memoria de `malloc` hay que pedirlo, poniéndole el consejo `AccessedBy` con esa GPU <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.1.1.2.8" />. La memoria de `cudaMalloc` sigue siendo solo de la GPU, y la CPU no la puede leer ni en esas máquinas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.6.2.2.1" />.
 
-La MI300A de AMD va más lejos. Lleva la CPU y la GPU en el mismo encapsulado, con una sola memoria para las dos <F id="17-2023-amd-cdna3-mi300-whitepaper" en="pág. 3" />, de 128 GB <F id="17-2023-amd-cdna3-mi300-whitepaper" en="pág. 11" />. Como no hay dos sitios donde pueda estar una página, no hay nada que mudar. Es lo que mucha gente imagina al oír «memoria unificada». En un móvil siempre ha sido así, y en una GPU de centro de datos AMD dice que la suya es la primera.
+La MI300A de AMD va más lejos. Lleva la CPU y la GPU en el mismo encapsulado, con una sola memoria para las dos <F id="17-2023-amd-cdna3-mi300-whitepaper" en="pág. 3" />, de 128 GB <F id="17-2023-amd-cdna3-mi300-whitepaper" en="pág. 11" />. Como no hay dos sitios donde pueda estar una página, no hay nada que mudar. Es lo que mucha gente imagina al oír «memoria unificada», y AMD dice que la suya es la primera así para centros de datos.
 
 ## Cuándo usarla
 
@@ -286,7 +288,7 @@ Seguidas son 1 MiB. El primer fallo trae 64 KiB, el segundo otros 64, y los sigu
 
 <Salida ejemplo="memoria-unificada/migraciones" paso="seguidas" />
 
-Repartidas, ninguna cae en lo que ha traído la anterior. Hay 256 fallos y cada uno trae 64 KiB, así que bajan 16 MiB para escribir en uno:
+Repartidas, cada una cae en un trozo de 256 KiB distinto. De ese trozo llegan 64, que no pasan del 51 %, así que el controlador no se trae el resto. Hay 256 fallos y bajan 16 MiB para escribir en uno:
 
 <Salida ejemplo="memoria-unificada/migraciones" paso="repartidas" />
 
@@ -364,7 +366,11 @@ Para sumarlo una vez sirve. Los 12 GB tienen que cruzar el bus de todas formas, 
 
 Con veinte pasadas, no. En cada una habría que volver a subirlo todo, y también bajar lo que se echa. Si las veinte operaciones se pueden hacer trozo a trozo, se sube uno, se le hacen las veinte y se pasa al siguiente. Así cruza una vez.
 
-Para buscar mil claves es lo mejor. Una búsqueda binaria en tres mil millones de números da 32 saltos. Los diez primeros caen en páginas que comparten casi todas las claves, y los diez últimos, en una misma página. Suben una docena de páginas por clave, con las vecinas que quiera añadir el controlador, y el resto de los 12 GB no se mueve. Aquí un prefetch lo estropearía.
+Para buscar mil claves sirve muy bien. Una búsqueda binaria en tres mil millones de números da 32 saltos. Los primeros caen en páginas que comparten muchas claves, y los diez últimos, en una misma página. Hemos contado las que se tocan con mil claves al azar:
+
+<Salida ejemplo="memoria-unificada/claves" paso="contar" />
+
+Sube medio gigabyte en vez de doce. Aquí un prefetch lo estropearía. La memoria mapeada movería todavía menos, porque de cada salto solo cruzaría un sector, y para una sola búsqueda podría ganar. Habría que medirlo.
 
 </Solucion>
 
@@ -382,7 +388,7 @@ La guía separa la memoria de `malloc`, que con ATS se lee desde los dos lados, 
 
 <Solucion>
 
-Con `malloc` no habría idas y vueltas. Las páginas están en la RAM, el kernel las lee por NVLink-C2C y, si las usa mucho, la máquina puede mudarlas a la GPU. La CPU las seguiría leyendo allí.
+Con `malloc` no habría idas y vueltas. Las páginas están en la RAM, y las leen la CPU desde su lado y el kernel por NVLink-C2C. Sin decir nada, la guía no promete que se muden a la GPU. Con el consejo `AccessedBy` para la GPU, la máquina contaría las lecturas y se llevaría allí las que más se usen, y la CPU las seguiría leyendo desde lejos.
 
 Con `cudaMallocManaged` las páginas se siguen mudando con un fallo cuando las toca la GPU. La diferencia está en la vuelta. La CPU puede leer lo que está en la GPU sin traérselo, si se ha puesto el consejo `AccessedBy` para la CPU.
 

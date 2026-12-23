@@ -4,13 +4,10 @@
  */
 @layer componentes {
   .tres {
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --pagina: var(--alto-de-dibujo, 100rem);
+    box-sizing: content-box;
     max-block-size: var(--pagina);
-    margin: -4px;
-    overflow: hidden auto;
-    padding: 4px;
-    scrollbar-width: thin;
     font-size: min(1rem, 7.5cqi);
     line-height: 1.2;
   }

@@ -257,7 +257,7 @@ function Vista({ estado, pieza, relacion, sucesos }: Props) {
   const [suceso] = sucesos;
   const comun = { estado, pieza, relacion };
   return (
-    <div className="tres" data-sin-niveles={estado.configuracion.modos ? undefined : ''}>
+    <div className="tres banco__desliza" data-sin-niveles={estado.configuracion.modos ? undefined : ''}>
       <div className="tres__tablero">
         {PROGRAMAS.map((de) => (
           <UnPrograma key={de} de={de} {...comun} />

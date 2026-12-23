@@ -4,13 +4,24 @@
  */
 @layer componentes {
   .analizador {
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
+    /* Lo que deja la página, con la tira del tiempo debajo. */
     --tope: var(--alto-de-dibujo, 100rem);
+    display: flex;
+    flex-direction: column;
+    box-sizing: content-box;
+    max-block-size: var(--tope);
+  }
+
+  /*
+   * Si no cabe entera, encogen el código y las fichas, que se deslizan cada uno en su sitio. El botón y la balanza no se
+   * van de la página. Una rejilla con tope no reparte lo que falta; dentro de una caja flexible, que la encoge, sí.
+   */
+  .analizador__mesa {
+    flex: 0 1 auto;
     display: grid;
     grid-template: auto minmax(4.5rem, auto) auto minmax(5rem, auto) auto / minmax(0, 1fr);
     gap: var(--e2);
-    box-sizing: content-box;
-    max-block-size: var(--tope);
+    min-block-size: 0;
   }
 
   .analizador :is(p, pre) {
@@ -221,8 +232,8 @@
     print-color-adjust: exact;
   }
 
-  /* En el papel más estrecho, el nombre de la política ya dice de quién habla. */
-  @container vista (max-width: 18rem) {
+  /* Donde las dos cosas no caben en un renglón, el nombre de la política ya dice de quién habla. */
+  @container vista (max-width: 30rem) {
     .analizador__asi {
       position: absolute;
       inline-size: 1px;
@@ -252,7 +263,7 @@
 
   /* Media página de un libro abierto: ancha y baja. El código a un lado y las fichas al otro. */
   @container vista (min-width: 26rem) {
-    .analizador {
+    .analizador__mesa {
       grid-template:
         'asi asi asi' auto
         'codigo codigo fichas' minmax(4.5rem, auto)
@@ -305,7 +316,7 @@
   }
 
   @container vista (min-width: 38rem) {
-    .analizador {
+    .analizador__mesa {
       grid-template-columns: 12rem 5.5rem minmax(0, 1fr);
       gap: var(--e3);
     }
@@ -331,12 +342,16 @@
 
   /* En papel no hay nada que desplazar: salen las doce, cada una con su código debajo. */
   .analizador[data-medio='papel'] {
-    grid-template: auto auto auto / minmax(0, 1fr);
+    display: block;
     max-block-size: none;
     overflow: visible;
   }
 
-  .analizador[data-medio='papel'] > * {
+  .analizador[data-medio='papel'] > .analizador__mesa {
+    grid-template: auto auto auto / minmax(0, 1fr);
+  }
+
+  .analizador[data-medio='papel'] > .analizador__mesa > * {
     grid-area: auto;
   }
 

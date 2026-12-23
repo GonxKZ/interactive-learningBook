@@ -173,14 +173,16 @@ function Vista(props: Props) {
   );
   return (
     <div className="analizador banco__desliza" data-medio={medio}>
-      <Politica {...props} />
-      {medio === 'pantalla' && <Codigo {...props} />}
-      <div className="analizador__fichas banco__desliza" ref={fichas} {...pieza('funciones')}>
-        {BATERIA.map((funcion) => (
-          <Ficha key={funcion.id} funcion={funcion} estado={estado} pieza={pieza} medio={medio} />
-        ))}
+      <div className="analizador__mesa">
+        <Politica {...props} />
+        {medio === 'pantalla' && <Codigo {...props} />}
+        <div className="analizador__fichas banco__desliza" ref={fichas} {...pieza('funciones')}>
+          {BATERIA.map((funcion) => (
+            <Ficha key={funcion.id} funcion={funcion} estado={estado} pieza={pieza} medio={medio} />
+          ))}
+        </div>
+        <Balanza {...props} />
       </div>
-      <Balanza {...props} />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import type { TablaExplicada, Visto } from '#dominio/explicaciones/tabla.ts';
 
+const C17 = '07-spec-2018-wg14-c17-n2310';
+const C23 = '04-especificacion-2024-wg14-c23-n3220';
 const C2Y = '07-spec-2026-wg14-c2y-n3998';
 const PROYECTOS = '07-spec-2026-wg14-projects';
 const CAMBIA = 'Quién puede cambiarlo';
@@ -51,6 +53,10 @@ const tabla: TablaExplicada = {
               pasa: 'En C17 es §6.5.2.2 y en C23, §6.5.3.3.',
               visto: null,
             },
+          ],
+          citas: [
+            { recurso: C17, lugar: '§6.5.2.2' },
+            { recurso: C23, lugar: '§6.5.3.3' },
           ],
         },
         {
@@ -128,10 +134,11 @@ const tabla: TablaExplicada = {
           casos: [
             {
               cuando: 'El comité no la acepta',
-              pasa: 'El documento sigue en la lista, con su número. Que exista no dice que se aprobara.',
+              pasa: 'No sale en la portada del borrador siguiente, que nombra las aceptadas. Su número no avisa de eso.',
               visto: null,
             },
           ],
+          citas: [{ recurso: C2Y, lugar: 'portada, pp. ii y iii' }],
         },
         {
           columna: CITA,

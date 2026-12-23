@@ -1,5 +1,6 @@
 /** Todo lo que se puede señalar en el instrumento, y qué contesta cada cosa. */
 import type { PiezaViva, RelacionViva } from '#dominio/laboratorios/nucleo/motor.ts';
+import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import type { Acceso, Estado } from './estado.ts';
 import { idDeTabla, idDeZona, idEnLaTabla } from './identificadores.ts';
 import {
@@ -16,9 +17,10 @@ import {
   trozosDe,
 } from './reparto.ts';
 import type { Esquema, NombreDeTramo, Programa, Tramo, Zona } from './reparto.ts';
-import { cuantos, deTramo, enMayuscula, kib, libres, numero, permisos, tramo } from './textos.ts';
+import { cuantos, deTramo, enMayuscula, kib, libres, permisos, tramo } from './textos.ts';
 
-const deHasta = (base: number, tamano: number): string => `de ${numero(base / KIB)} a ${kib(base + tamano)}`;
+const deHasta = (base: number, tamano: number): string =>
+  `de ${numeroEscrito(base / KIB)} a ${kib(base + tamano)}`;
 
 const zonasDe = ({ zonas }: Estado, programa: string): readonly Zona[] =>
   zonas.filter((zona) => zona.programa === programa);
@@ -80,7 +82,7 @@ function examinarLoQueVe(programa: Programa, { nombre, desde, tamano }: Tramo): 
     id: `${programa.id}/ve-${nombre}`,
     padre: programa.id,
     nombre: `${enMayuscula(tramo(nombre))} que ve el ${programa.id}`,
-    valor: `de ${numero(desde)} a ${numero(desde + tamano - 1)}`,
+    valor: `de ${numeroEscrito(desde)} a ${numeroEscrito(desde + tamano - 1)}`,
     explicacion: PARA_QUE[nombre],
     cifras: [{ nombre: 'Tamaño', valor: kib(tamano), categoria: 'ilustracion' }],
   });
@@ -157,7 +159,7 @@ function examinarParteDeLaTabla(estado: Estado, id: string, parte: string): Piez
     return pieza({
       ...comun,
       nombre: `Base del ${id}`,
-      valor: numero(primera.base),
+      valor: numeroEscrito(primera.base),
       explicacion:
         'Lo que se suma a cada dirección del programa. Si el programa se muda, solo cambia este número.',
       relaciones: [apuntaA(primera, 'Es la dirección física de su primer byte.')],
@@ -167,7 +169,7 @@ function examinarParteDeLaTabla(estado: Estado, id: string, parte: string): Piez
     return pieza({
       ...comun,
       nombre: `Límite del ${id}`,
-      valor: estado.conLimite ? numero(primera.tamano) : 'Sin comprobar',
+      valor: estado.conLimite ? numeroEscrito(primera.tamano) : 'Sin comprobar',
       explicacion: estado.conLimite
         ? 'La primera dirección que ya no es suya. Se compara antes de sumar.'
         : 'En esta máquina nadie lo mira, así que una dirección demasiado grande también se suma.',
@@ -183,7 +185,9 @@ function examinarParteDeLaTabla(estado: Estado, id: string, parte: string): Piez
       ...comun,
       nombre: `Segmento ${parte === 'pila' ? 'de la pila' : parte === 'monton' ? 'del montón' : 'del código'} del ${id}`,
       valor:
-        zona === undefined ? 'Aún sin sitio' : `base ${numero(zona.base)}, límite ${numero(zona.tamano)}`,
+        zona === undefined
+          ? 'Aún sin sitio'
+          : `base ${numeroEscrito(zona.base)}, límite ${numeroEscrito(zona.tamano)}`,
       explicacion:
         parte === 'pila'
           ? 'La pila crece hacia abajo, así que el límite se mide desde su final.'
@@ -198,11 +202,11 @@ function examinarParteDeLaTabla(estado: Estado, id: string, parte: string): Piez
     valor:
       zona === undefined || zona.tramo === 'espacio'
         ? 'Vacía'
-        : `marco ${numero(zona.base / PAGINA)}, ${permisos(zona.tramo)}`,
+        : `marco ${numeroEscrito(zona.base / PAGINA)}, ${permisos(zona.tramo)}`,
     explicacion:
       zona === undefined
-        ? `El programa no usa las direcciones de ${numero(principio)} a ${numero(principio + PAGINA - 1)}. Si toca una, el procesador lanza una excepción.`
-        : `Las direcciones de ${numero(principio)} a ${numero(principio + PAGINA - 1)} están en ese marco, en el mismo orden.`,
+        ? `El programa no usa las direcciones de ${numeroEscrito(principio)} a ${numeroEscrito(principio + PAGINA - 1)}. Si toca una, el procesador lanza una excepción.`
+        : `Las direcciones de ${numeroEscrito(principio)} a ${numeroEscrito(principio + PAGINA - 1)} están en ese marco, en el mismo orden.`,
     relaciones:
       zona === undefined ? [] : [apuntaA(zona, 'Guarda el número del marco en el que está la página.')],
   });
@@ -226,7 +230,7 @@ function examinarRam(estado: Estado): PiezaViva {
     explicacion: 'Hay una sola para todos. Sus direcciones son las físicas, las que llegan a los chips.',
     cifras: [
       { nombre: 'Memoria entera', valor: kib(MEMORIA), categoria: 'ilustracion' },
-      { nombre: 'Huecos', valor: numero(cuantosHuecos), categoria: 'ilustracion' },
+      { nombre: 'Huecos', valor: numeroEscrito(cuantosHuecos), categoria: 'ilustracion' },
       { nombre: 'Hueco más grande', valor: kib(mayorHueco), categoria: 'ilustracion' },
       { nombre: 'Reservado y sin usar', valor: kib(sinUsar), categoria: 'ilustracion' },
       { nombre: 'Copiado para mover cosas', valor: kib(estado.copiados), categoria: 'ilustracion' },
@@ -247,7 +251,7 @@ function examinarZona(zona: Zona): PiezaViva {
     return pieza({
       ...comun,
       nombre: `Página ${pagina} del ${programa}`,
-      valor: `marco ${numero(base / PAGINA)}`,
+      valor: `marco ${numeroEscrito(base / PAGINA)}`,
       explicacion:
         sobra === 0
           ? `Es una parte ${deTramo(nombre)} y llena su marco.`
@@ -323,7 +327,7 @@ function porDondeVa({ fase, fisica, fallo }: Acceso, esquema: Esquema): string {
     case 'sumar':
       return esquema === 'paginas' ? 'Falta poner el marco' : 'Falta la suma';
     case 'hecho':
-      return `Dirección física ${numero(fisica ?? 0)}`;
+      return `Dirección física ${numeroEscrito(fisica ?? 0)}`;
     case 'excepcion':
       return fallo === 'fuera-de-la-ram' ? 'Sin respuesta' : 'Excepción';
   }
@@ -338,12 +342,14 @@ function examinarAcceso({ esquema, acceso, zonas }: Estado): PiezaViva | null {
     padre: null,
     nombre: 'El acceso',
     valor: porDondeVa(acceso, esquema),
-    explicacion: `El ${programa} ha pedido ${operacion} en la dirección virtual ${numero(direccion)}.`,
+    explicacion: `El ${programa} ha pedido ${operacion} en la dirección virtual ${numeroEscrito(direccion)}.`,
     cifras: [
-      { nombre: 'Dirección virtual', valor: numero(direccion), categoria: 'ilustracion' },
+      { nombre: 'Dirección virtual', valor: numeroEscrito(direccion), categoria: 'ilustracion' },
       ...(fisica === null
         ? []
-        : ([{ nombre: 'Dirección física', valor: numero(fisica), categoria: 'ilustracion' }] as const)),
+        : ([
+            { nombre: 'Dirección física', valor: numeroEscrito(fisica), categoria: 'ilustracion' },
+          ] as const)),
     ],
     relaciones: [
       { tipo: 'necesita', hacia: 'mmu', explicacion: 'Ninguna dirección llega a la RAM sin pasar por ella.' },

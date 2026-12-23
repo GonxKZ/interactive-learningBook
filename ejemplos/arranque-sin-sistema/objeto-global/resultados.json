@@ -1,0 +1,37 @@
+{
+  "id": "arranque-sin-sistema/objeto-global",
+  "huella": "bbe143541693692bc1dd518cc5fcaf7308f5d0b32ac9223591d4c89f8f0e1e09",
+  "huellas": {
+    "manifiesto": "692ac5d6b6071605f3ac92835d88cc47a622383cdc7fa051934d41137a31688f",
+    "archivos": [
+      {
+        "nombre": "pantalla.cpp",
+        "huella": "3180518c39972b8c3fb20af71974f9554426b90a6bf5523c9021923fa0b91448"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:05:33.022Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "clang++ --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c++23 -Wall -Wextra -O0 -ffreestanding -c pantalla.cpp && llvm-nm pantalla.o | grep \" [bBdD] \" && llvm-readelf --sections pantalla.o | grep INIT_ARRAY",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 B pantalla\n  [11] .init_array       INIT_ARRAY      00000000 000078 000004 00  WA  0   0  4\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "clang++ --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c++23 -Wall -Wextra -Os -ffreestanding -c pantalla.cpp && llvm-nm pantalla.o | grep \" [bBdD] \" && { llvm-readelf --sections pantalla.o | grep INIT_ARRAY || echo \"sin .init_array\"; }",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000 D pantalla\nsin .init_array\n",
+      "errores": ""
+    }
+  ]
+}

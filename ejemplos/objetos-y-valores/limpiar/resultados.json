@@ -1,0 +1,29 @@
+{
+  "id": "objetos-y-valores/limpiar",
+  "huella": "c7666498731a6e8b2c21b14b7e6c549f6c140180e83511a18da2dca4a68a0908",
+  "huellas": {
+    "manifiesto": "26728a5963eab53556d03e6b695ca481447e0782c0f99d77fcc1a34dd9d01610",
+    "archivos": [
+      {
+        "nombre": "limpiar.cpp",
+        "huella": "0eab0c9f6873629d99e891f7374b4bc593a6804c025db296fddf310dd6143cc1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:50:53.418Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "avisar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c limpiar.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "limpiar.cpp: In function ‘int main()’:\nlimpiar.cpp:12:16: warning: ‘void* memset(void*, int, size_t)’ clearing an object of type ‘struct Particula’ with no trivial copy-assignment; use assignment or value-initialization instead [-Wclass-memaccess]\n   12 |     std::memset(&p, 0, sizeof p);\n      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~\nlimpiar.cpp:5:8: note: ‘struct Particula’ declared here\n    5 | struct Particula {\n      |        ^~~~~~~~~\n"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "tiempo-real/frio",
+  "titulo": "La misma función con la caché fría",
+  "archivos": [
+    "frio.c"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "El mejor tiempo de cada caso",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 frio.c -o frio && ./frio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recorrer 256 nodos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

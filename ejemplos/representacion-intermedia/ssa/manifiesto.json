@@ -20,8 +20,11 @@
     "turnos.l",
     "turnos.ir",
     "penultimo.ir",
+    "rebotes.l",
     "rebotes.ir",
+    "triple.l",
     "triple.ir",
+    "firme.l",
     "firme.ir"
   ],
   "pasos": [
@@ -291,12 +294,23 @@
     },
     {
       "id": "firme",
-      "titulo": "Lo que consigue propagar.ts",
+      "titulo": "Con la versión que solo apunta lo seguro",
       "orden": "node ver.ts constantes firme.ir | grep 'paso\\|s\\.'",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "paso"
+        }
+      }
+    },
+    {
+      "id": "supuestas",
+      "titulo": "Con la que empieza suponiendo",
+      "orden": "node ver.ts supuestas firme.ir | grep 'paso\\|s\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s.3 = suma_e s.2, 1"
         }
       }
     }

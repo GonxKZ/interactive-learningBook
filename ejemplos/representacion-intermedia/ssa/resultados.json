@@ -1,8 +1,8 @@
 {
   "id": "representacion-intermedia/ssa",
-  "huella": "9bb540faa445c6a530727004a7d02b096042f020c0caaa5f5bcb259fddef246e",
+  "huella": "80d096bfa676bac1a42e3d1e960395ac6cf522f9096f7d3e1a037fa34aeddc31",
   "huellas": {
-    "manifiesto": "852a391e7d6001f134a2cadb15ca1475a000eb8c691fdbc9481340cf5b280488",
+    "manifiesto": "9b1c9ec40c75c0d7ba2a580efb5766506651dd15b64b3acb082edf2e3465d039",
     "archivos": [
       {
         "nombre": "ir.ts",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "constantes.ts",
-        "huella": "b5fee034199a9ac1bbe49583da5d7c8fe9c95d8f81366727d6d6da4eaec54050"
+        "huella": "4497891a77c1d7568f9a534296395e7588be918f7a41e575d5d8c09ac4dd19c5"
       },
       {
         "nombre": "salir.ts",
@@ -38,7 +38,7 @@
       },
       {
         "nombre": "ver.ts",
-        "huella": "8560ee43448710871449f6d353ad6525670e2fecc1f52d3b56b093aaff712292"
+        "huella": "3f24ae5ef24ccee264d8073ddddfaea5c36cfb4e0601849ed60eb9e8f568258b"
       },
       {
         "nombre": "suma.l",
@@ -77,12 +77,24 @@
         "huella": "32ed365b802a69acef44061ac4ea1809a0830a4d23d83c84f1c987c5821f5b3e"
       },
       {
+        "nombre": "rebotes.l",
+        "huella": "266471ad40cf9f555ee028831e59c502508e254296a76ad82544f5038355ca4a"
+      },
+      {
         "nombre": "rebotes.ir",
         "huella": "130d765df7079f70a6f48f6ff39a3644053aeda267486d6fd48324be595385de"
       },
       {
+        "nombre": "triple.l",
+        "huella": "d47c18c881b672a01eeaa8343f901e7cb09edb3c931ae505b34d420d3dfa6c0d"
+      },
+      {
         "nombre": "triple.ir",
         "huella": "d86b12c82fc2ce958302dd62a17bbc67e0002b9bd21251b668eaacadb1754e52"
+      },
+      {
+        "nombre": "firme.l",
+        "huella": "c2548036fdc2cbbd9734b97bc400bf0952f583e0c19e1096d9518998524adb4b"
       },
       {
         "nombre": "firme.ir",
@@ -90,7 +102,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:04:21.271Z",
+  "ejecutado": "2026-12-23T04:14:27.010Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -295,6 +307,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "  paso.1 = copia 1\n  s.1 = copia 0\n  paso.2 = phi entrada: 1, si.1.fin: paso.4\n  s.2 = phi entrada: 0, si.1.fin: s.3\n  s.3 = suma_e s.2, paso.2\n  %7 = mayor_e s.3, 100\n  paso.3 = copia 1\n  paso.4 = phi para.1.vuelta: paso.2, si.1.cierto: 1\n  devuelve s.2\n",
+      "errores": ""
+    },
+    {
+      "id": "supuestas",
+      "orden": "node ver.ts supuestas firme.ir | grep 'paso\\|s\\.'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  paso.1 = copia 1\n  s.1 = copia 0\n  paso.2 = phi entrada: 1, si.1.fin: 1\n  s.2 = phi entrada: 0, si.1.fin: s.3\n  s.3 = suma_e s.2, 1\n  %7 = mayor_e s.3, 100\n  paso.3 = copia 1\n  paso.4 = phi para.1.vuelta: 1, si.1.cierto: 1\n  devuelve s.2\n",
       "errores": ""
     }
   ]

@@ -1,7 +1,7 @@
 // node ver.ts qué-enseñar función.ir [argumentos]
 import { readFileSync } from 'node:fs';
 import { enSsaDeBraun } from './braun.ts';
-import { propagar } from './constantes.ts';
+import { seguras, supuestas, sustituir } from './constantes.ts';
 import { ejecuta } from './ejecuta.ts';
 import { dominadores, fronteras, ordenar } from './grafo.ts';
 import { predecesores, sucesores, type Vuelta } from './grafo.ts';
@@ -24,12 +24,14 @@ function tabla(filas: string[][]): void {
   }
 }
 
+const podada = enSsa(funcion, 'podada');
 const FORMAS: Record<string, () => Funcion> = {
   bloques: () => funcion,
   minima: () => enSsa(funcion, 'minima'),
-  podada: () => enSsa(funcion, 'podada'),
+  podada: () => podada,
   braun: () => enSsaDeBraun(funcion),
-  constantes: () => propagar(enSsa(funcion, 'podada')),
+  constantes: () => sustituir(podada, seguras(podada)),
+  supuestas: () => sustituir(podada, supuestas(podada)),
   'sin-phi-deprisa': () => quitarDeprisa(funcion),
   'sin-phi': () => quitarPhis(funcion),
 };
@@ -74,11 +76,10 @@ else if (que === 'dominadores') {
       ),
     ),
   ]);
-else if (que === 'parametros')
-  console.log(conParametros(enSsa(funcion, 'podada')));
+else if (que === 'parametros') console.log(conParametros(podada));
 else if (que === 'iguales') {
   // Todas las formas, y también después de quitarles las phi.
-  const formas = [enSsa(funcion, 'minima'), enSsa(funcion, 'podada')];
+  const formas = [enSsa(funcion, 'minima'), podada];
   formas.push(enSsaDeBraun(funcion));
   formas.push(...formas.map(quitarPhis));
   const hasta = Number(numeros[0] ?? 0);

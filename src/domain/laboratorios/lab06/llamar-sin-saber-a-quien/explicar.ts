@@ -1,7 +1,7 @@
 /** Qué es cada pieza y qué quiere decir lo que vale. */
 import { FIGURAS } from '../comun/figuras.ts';
+import { enumerar } from '../comun/frases.ts';
 import type { Franja } from './maquina.ts';
-import { enumerar } from './nombres.ts';
 import { DESTINO } from './tipos.ts';
 import type { Bloque, Funcion, Modo, Palabra } from './tipos.ts';
 

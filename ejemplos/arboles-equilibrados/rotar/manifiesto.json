@@ -1,0 +1,44 @@
+{
+  "id": "arboles-equilibrados/rotar",
+  "titulo": "Un giro, puntero a puntero",
+  "archivos": [
+    "rotar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Girar y recorrer",
+      "orden": "g++ -std=c++23 -Wall -Wextra rotar.cpp -o rotar && ./rotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "arriba está el 4, y en orden salen 1 2 3 4 5"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 -DPASO_A_PASO rotar.cpp -o rotar",
+    "programa": "./rotar",
+    "comentarios": [
+      {
+        "en": "Nodo* sube = raiz->der;",
+        "texto": "El 2 está arriba, con el 1 a la izquierda y el 4 a la derecha. Del 4 cuelgan el 3 y el 5."
+      },
+      {
+        "en": "raiz->der = sube->izq;",
+        "texto": "El que va a subir es el 4. Todavía no ha cambiado nada, solo se ha guardado su dirección."
+      },
+      {
+        "en": "sube->izq = raiz;",
+        "texto": "El 3 cuelga ahora del 2. Es mayor que 2 y menor que 4, y sigue estando entre los dos."
+      },
+      {
+        "en": "raiz = sube;",
+        "texto": "El 2 cuelga del 4. Falta decirle a quien señalaba al 2 que arriba hay otro."
+      }
+    ]
+  }
+}

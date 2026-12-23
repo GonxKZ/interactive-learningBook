@@ -1,0 +1,37 @@
+{
+  "id": "matrices/orden",
+  "huella": "51f44b041f47c8279f44d0e7e77e4982ce1632469ad95116bb45eacbeb52e2cb",
+  "huellas": {
+    "manifiesto": "eeaa8703b5828497e1cc02e8bd20dd2a305ca0e9858d6edb1c3623fc0d991a34",
+    "archivos": [
+      {
+        "nombre": "orden.cu",
+        "huella": "89f3e591335e34026e546eb4ee6e36c87a2f388b1b4deba479123f4f28f160ab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:14:25.824Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 26
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "TFLOP/s          dispersos     por filas   por cuadros\nn = 4096              9.50         11.03         11.27\nn = 16384             4.42         10.61         11.22\n",
+      "errores": ""
+    }
+  ]
+}

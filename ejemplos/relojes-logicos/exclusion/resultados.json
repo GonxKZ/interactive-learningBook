@@ -1,0 +1,33 @@
+{
+  "id": "relojes-logicos/exclusion",
+  "huella": "26c46ccd66e6afb62bf420a3d167f171d88d25da169f1ac206dedb3d9494d1a2",
+  "huellas": {
+    "manifiesto": "1721f190a29590d8cea513babadb06224d17707c96f553c62cfeaa0245beb471",
+    "archivos": [
+      {
+        "nombre": "probar.py",
+        "huella": "8966b00da02247a19acd306703559331077c2852b25de72b958c3b268174d836"
+      },
+      {
+        "nombre": "reparto.py",
+        "huella": "998c2d438963b05137961ab0af1681e678fad666904b3e167bbb729263f7abab"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:58.252Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "python3 probar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                              estados  dos a la vez  atascados\ndos procesos                      103             0          0\ntres procesos                 1122459             0          0\ndos, sin esperar a saber          335             7          0\ndos, mensajes en desorden         470             3          3\n",
+      "errores": ""
+    }
+  ]
+}

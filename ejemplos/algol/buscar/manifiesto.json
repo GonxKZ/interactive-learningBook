@@ -1,0 +1,20 @@
+{
+  "id": "algol/buscar",
+  "titulo": "Salir de un bucle por la mitad",
+  "archivos": ["buscar.c", "buscar.rs"],
+  "pasos": [
+    {
+      "id": "salto",
+      "titulo": "En C, con goto",
+      "orden": "gcc -std=c23 -Wall -Wextra buscar.c -o buscar && ./buscar",
+      "espera": { "clase": "exito", "salida": { "contiene": "10 buscado 2 veces" } }
+    },
+    {
+      "id": "bloque",
+      "titulo": "En Rust, saliendo de un bloque con nombre",
+      "orden": "rustc --edition 2024 buscar.rs -o buscar && ./buscar",
+      "espera": { "clase": "exito", "salida": { "contiene": "10 buscado 2 veces" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,36 @@
+{
+  "id": "arboles-equilibrados/mismo-conjunto",
+  "huella": "c62ed3d190b8d73abe670ac28beadda197448ce23f784d0e2857474c9481c774",
+  "huellas": {
+    "manifiesto": "bdc2e87950dbcce83fc72b494aede03343409a9cfe94f6baa7445fc606d3b43d",
+    "archivos": [
+      {
+        "nombre": "contar.cpp",
+        "huella": "b728bfbf51085226f15f00c5fa56f0287a374084ee736c8266f35ae9344c93f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:12:33.684Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 64.44
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nodos de una búsqueda que caen en el mismo conjunto, de media\nrevueltas      2.1\nen orden      14.5\ncon huecos     2.1\n",
+      "errores": ""
+    }
+  ]
+}

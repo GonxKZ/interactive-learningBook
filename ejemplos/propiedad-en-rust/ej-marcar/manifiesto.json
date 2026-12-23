@@ -1,0 +1,21 @@
+{
+  "id": "propiedad-en-rust/ej-marcar",
+  "titulo": "Dónde se destruye cada aviso",
+  "archivos": [
+    "marcar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo",
+      "orden": "rustc --edition 2024 marcar.rs && ./marcar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "empieza tres\neligiendo\nse destruye uno\nse destruye tres\nqueda dos\nse destruye dos"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

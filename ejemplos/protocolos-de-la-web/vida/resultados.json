@@ -1,0 +1,29 @@
+{
+  "id": "protocolos-de-la-web/vida",
+  "huella": "a6309cc179bf39a2c396ebb63284d2ad2ccba02324eca15baaaac2834dd00466",
+  "huellas": {
+    "manifiesto": "2666722b89e784b12bc4bd1636b27fe0ccfa8d57e061df50b54ad89d9d77141b",
+    "archivos": [
+      {
+        "nombre": "cuenta.py",
+        "huella": "6eba0ca19280ecc1fc00925845d5e4ba58c4b5a5b636f2a77a600a6bf9bd935f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:30.773Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuenta",
+      "orden": "python3 cuenta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "470 ms  como en 2013. El servidor pone el 21 %\n390 ms  con TLS 1.3. El servidor pone el 26 %\n310 ms  con HTTP/3, que junta TCP y TLS. El servidor pone el 32 %\n180 ms  por una conexión que ya estaba abierta. El servidor pone el 56 %\n",
+      "errores": ""
+    }
+  ]
+}

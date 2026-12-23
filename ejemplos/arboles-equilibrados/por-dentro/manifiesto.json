@@ -1,0 +1,21 @@
+{
+  "id": "arboles-equilibrados/por-dentro",
+  "titulo": "El nodo de std::map",
+  "archivos": [
+    "mapa.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Preguntar por los desplazamientos",
+      "orden": "g++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en el byte 8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

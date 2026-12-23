@@ -1,0 +1,51 @@
+{
+  "id": "rx-bucle-de-cas",
+  "titulo": "Meter un nodo en la pila",
+  "archivo": "mete.cpp",
+  "capas": [
+    {
+      "id": "ensamblador",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "maquina",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ensamblador",
+      "de": "Nodo* vista = cima.load(relaxed);",
+      "contiene": "movq",
+      "texto": "La única lectura de la cima en toda la función. Está fuera del bucle."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "nuevo->sig = vista;",
+      "contiene": "movq",
+      "texto": "El nodo nuevo apunta al que hay. Todavía no lo ve nadie más, y no hace falta nada especial."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "cima.compare_exchange_weak(vista, nuevo, release, relaxed)",
+      "contiene": "lock cmpxchgq",
+      "texto": "Compara la cima con `rax`. Si son iguales, pone el nodo nuevo. Si no, deja en `rax` la que hay, y con eso ya tiene lo que necesita la vuelta siguiente."
+    },
+    {
+      "capa": "ensamblador",
+      "de": "while (!cima.compare_exchange_weak(vista, nuevo, release, relaxed));",
+      "contiene": "jne",
+      "texto": "Si no eran iguales, otra vez, desde la escritura de `sig`."
+    },
+    {
+      "capa": "maquina",
+      "de": "cima.compare_exchange_weak(vista, nuevo, release, relaxed)",
+      "contiene": "f0 48",
+      "texto": "Cinco bytes. El primero es el `lock`."
+    }
+  ]
+}

@@ -97,7 +97,12 @@ function Trozo({
       {dueno !== null && (
         <span className="buddy__dueno">
           <strong data-valor>{dueno.letra}</strong>
-          {conSitio && <small>{`${dueno.kib} KiB`}</small>}
+          {conSitio && (
+            <small>
+              {dueno.kib}
+              <span> KiB</span>
+            </small>
+          )}
         </span>
       )}
       {paraQuien !== null && (

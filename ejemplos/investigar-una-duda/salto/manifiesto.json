@@ -1,0 +1,146 @@
+{
+  "id": "investigar-una-duda/salto",
+  "titulo": "La partícula que da un salto",
+  "archivos": [
+    "particulas.h",
+    "mundo.c",
+    "sigue.c",
+    "vigila.gdb",
+    "vigila.lldb"
+  ],
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "titulo": "La posición de la partícula 2",
+      "orden": "clang -std=c23 -g -Wall -Wextra sigue.c mundo.c -o sigue && ./sigue",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso 3: x = 92"
+        }
+      }
+    },
+    {
+      "id": "busca",
+      "titulo": "Los sitios en los que se escribe en x",
+      "orden": "grep -n -e '->x' mundo.c sigue.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "p->x +="
+        }
+      }
+    },
+    {
+      "id": "objetos",
+      "titulo": "cuantas y quita en cada archivo objeto",
+      "orden": "clang -std=c23 -g -c sigue.c mundo.c\nfor f in sigue.o mundo.o; do echo \"$f\"; nm $f | grep -E 'cuantas|quita'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U cuantas"
+        }
+      }
+    },
+    {
+      "id": "hueco",
+      "titulo": "El hueco que deja sigue.o",
+      "orden": "readelf -rW sigue.o | grep cuantas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuantas - 4"
+        }
+      }
+    },
+    {
+      "id": "ejecutable",
+      "titulo": "cuantas en el ejecutable",
+      "orden": "nm sigue | grep cuantas\nobjdump -d --no-show-raw-insn sigue | grep -E '<cuantas>|^[0-9a-f]+ <(main|quita)>'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<cuantas>"
+        }
+      }
+    },
+    {
+      "id": "dwarf",
+      "titulo": "De qué línea sale",
+      "orden": "llvm-dwarfdump --name=cuantas sigue | grep -E 'name|type|decl' | sed 's#\"/.*/#\"#'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mundo.c"
+        }
+      }
+    },
+    {
+      "id": "vigila",
+      "titulo": "Vigilar x con gdb",
+      "orden": "gdb -q -batch -nx -x vigila.gdb ./sigue 2>&1 | grep -vE '^\\[|^Using host|^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "New value = 92"
+        }
+      }
+    },
+    {
+      "id": "vigila-lldb",
+      "titulo": "Lo mismo con LLDB",
+      "orden": "lldb --batch --source vigila.lldb ./sigue 2>&1 | sed -n '/^paso 2/,$p' |\n  grep -E '^(old|new) value|stop reason|frame #[01]|^\\((int|lldb)\\)' | tail -n 7",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quita(cual=2)"
+        }
+      }
+    },
+    {
+      "id": "sin-l",
+      "titulo": "Vigilar p->x desde dentro de avanza",
+      "orden": "gdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break avanza if p == &mundo[2]' -ex run -ex 'watch p->x' -ex continue -ex continue ./sigue 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 10",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "has left the block"
+        }
+      }
+    },
+    {
+      "id": "demasiados",
+      "titulo": "Vigilar una partícula entera y algo más",
+      "orden": "gdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break sigue.c:6' -ex run -ex 'watch -l mundo[0]' -ex 'watch -l mundo[1].x' -ex continue ./sigue 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "too many hardware"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Las variables de main con -O2",
+      "orden": "clang -std=c23 -g -O2 sigue.c mundo.c -o sigue-o2\ngdb -q -batch -nx -ex 'set debuginfod enabled off' -ex 'break printf' -ex run -ex up -ex 'info locals' -ex 'print i' ./sigue-o2 2>&1 | grep -vE '^\\[|^Using host|^$' | tail -n 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "optimized out"
+        }
+      }
+    },
+    {
+      "id": "sanitizadores",
+      "titulo": "Con dos sanitizadores",
+      "orden": "clang -std=c23 -g -fsanitize=address,undefined sigue.c mundo.c -o vigilado && ./vigilado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso 3: x = 92"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

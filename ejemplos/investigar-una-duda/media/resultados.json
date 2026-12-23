@@ -1,0 +1,50 @@
+{
+  "id": "investigar-una-duda/media",
+  "huella": "c26434c1edfb4ee4a0fb69f5e8a66292ad6a3cf0f4e48956be8375cce24df232",
+  "huellas": {
+    "manifiesto": "80ce54df62a0e97c0673abdad49eed8b7811df260846989375ff4598072f0661",
+    "archivos": [
+      {
+        "nombre": "media.c",
+        "huella": "d186edd6b9e72406f3d552eeefd25d696115ac6d54ee432bc46979e1f6c16760"
+      },
+      {
+        "nombre": "media.rs",
+        "huella": "f8b44361ebf254b5f88670622b679783027d98521e72d51aade4212f416cfa3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:13:29.803Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "clang -std=c23 media.c -o media && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "media: 150\nsuma: 44\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "for c in clang gcc; do\n  echo \"$c:\"; $c -std=c23 -Wall -Wextra -Wconversion -c media.c 2>&1\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang:\ngcc:\nmedia.c: In function ‘media’:\nmedia.c:6:20: warning: conversion from ‘int’ to ‘uint8_t’ {aka ‘unsigned char’} may change value [-Wconversion]\n    6 |     return (a + b) / 2;\n      |            ~~~~~~~~^~~\n",
+      "errores": ""
+    },
+    {
+      "id": "rust",
+      "orden": "rustc media.rs && ./media 200 100 2>&1 | grep -v -e '^$' -e note | sed 's/ ([0-9]*)//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "thread 'main' panicked at media.rs:2:5:\nattempt to add with overflow\n",
+      "errores": ""
+    }
+  ]
+}

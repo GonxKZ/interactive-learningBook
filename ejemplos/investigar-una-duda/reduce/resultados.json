@@ -1,0 +1,62 @@
+{
+  "id": "investigar-una-duda/reduce",
+  "huella": "557ba9795b68b7c98e5e4ed39dc6042a31a6bc7c495e40be27ae46dcb57243ca",
+  "huellas": {
+    "manifiesto": "f49eedb5f34841f527bfe979b868eb4c1f8aee8b54b20175e6d23aecf0d4994b",
+    "archivos": [
+      {
+        "nombre": "grande.c",
+        "huella": "7e01650b36e82fa99ac1d275e3face7ffb5c565d7b8d10fb2291a23cbe3b26ed"
+      },
+      {
+        "nombre": "reductor.py",
+        "huella": "d7fc8c42c8906ba6e1fc00cda939250025fde111aae4d8d32acb66527994b645"
+      },
+      {
+        "nombre": "minimo.c",
+        "huella": "b6f9e0ff831f90d0a9ecd5af3e36ef1b924a8434c46d23dcc6f8af4ddac773d5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:15:13.136Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "distinto",
+      "orden": "for o in 0 2; do echo \"-O$o\"; clang -std=c23 -Wall -Wextra -O$o grande.c -o grande && ./grande; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0\ntotal: 2359\ncon descuento: 2124\ncabe otra visita: 0\n-O2\ntotal: 2359\ncon descuento: 2124\ncabe otra visita: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "reduce",
+      "orden": "python3 reductor.py grande.c distinto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "// de 30 líneas quedan 18, en 116 pruebas\n#include <limits.h>\n#include <stdio.h>\nstruct lote {\n};\nint total(const struct lote *lotes, int cuantos) {\n}\nint cabe_uno_mas(int cuenta) {\n    if (cuenta + 1 > cuenta) {\n    }\n}\nint main(void) {\n    struct lote compra[3] = {{250, 4}, {30, 12}, {999, 1}};\n    int suma = total(compra, 3);\n    if (suma > 2000) {\n    }\n    int visitas = INT_MAX;\n    printf(\"cabe otra visita: %d\\n\", cabe_uno_mas(visitas));\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "reduce-sano",
+      "orden": "python3 reductor.py grande.c distinto-y-sano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "// de 30 líneas quedan 25, en 116 pruebas\n#include <limits.h>\n#include <stdio.h>\nstruct lote {\n};\nint total(const struct lote *lotes, int cuantos) {\n    int suma;\n    suma = 0;\n    for (int i = 0; i < cuantos; i++) {\n    }\n    return suma;\n}\nint cabe_uno_mas(int cuenta) {\n    if (cuenta + 1 > cuenta) {\n        return 1;\n    }\n    return 0;\n}\nint main(void) {\n    struct lote compra[3] = {{250, 4}, {30, 12}, {999, 1}};\n    int suma = total(compra, 3);\n    if (suma > 2000) {\n    }\n    int visitas = INT_MAX;\n    printf(\"cabe otra visita: %d\\n\", cabe_uno_mas(visitas));\n}\n",
+      "errores": ""
+    },
+    {
+      "id": "minimo",
+      "orden": "for o in 0 2; do clang -std=c23 -Wall -Wextra -O$o minimo.c -o minimo && echo \"-O$o  $(./minimo)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-O0  0\n-O2  1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -27,7 +27,7 @@ Queremos la reserva 738 214, y hay 12 352 páginas donde mirar.
 
 <Salida ejemplo="motor-de-almacenamiento/archivo" paso="una" />
 
-La página 2 es la raíz de un árbol. Antes se ha leído otra que aquí no se cuenta, la 1, que dice dónde empieza cada árbol. Tiene 21 claves que reparten las reservas entre 22 páginas de debajo. En la 6572 hay 397, y en la 6408 están ya las filas. El árbol lleva dentro los números de las páginas y no direcciones de memoria, así que para seguirlo hay que volver cada vez al archivo:
+La página 2 es la raíz de un árbol. Tiene 21 claves que reparten las reservas entre 22 páginas de debajo. En la 6572 hay 397, y en la 6408 están ya las filas. El árbol lleva dentro los números de las páginas y no direcciones de memoria, así que para seguirlo hay que volver cada vez al archivo. El programa ha leído antes la página 1, que dice cuál es la raíz, y no la ha contado:
 
 <Lamina id="lam-de-la-consulta-al-byte" />
 
@@ -372,7 +372,7 @@ En la última fila de la tabla, el que busca no tiene nunca dos pestillos a la v
 
 <Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="ordenes.py" region="derecha" />
 
-Mientras lee una hoja sí la tiene cogida, porque mirar hasta dónde llega y leer las claves son dos cosas, y entre una y otra la podrían recortar. Y el que parte tiene que enlazar la hoja nueva antes de recortar la vieja, que es el orden de `mete`. Los 2634 órdenes de esa fila no quieren decir que haya más libertad que sin nada. Coger y soltar cada pestillo cuenta como un paso, y con más pasos hay más maneras de mezclarlos.
+Mientras lee una hoja sí la tiene cogida, porque mirar hasta dónde llega y leer las claves son dos cosas, y entre una y otra la podrían recortar. Y el que parte tiene que haber enlazado la hoja nueva antes de soltar la vieja. Los 2634 órdenes de esa fila no quieren decir que haya más libertad que sin nada. Coger y soltar cada pestillo cuenta como un paso, y con más pasos hay más maneras de mezclarlos.
 
 PostgreSQL usa un esquema de estos en sus índices generalizados, que sirven también para datos sin un orden único, como los de un mapa <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.5, p. 93" />.
 

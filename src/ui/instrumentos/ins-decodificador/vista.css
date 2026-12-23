@@ -66,7 +66,7 @@
         transparent 0 calc(var(--renglon) - 1px),
         var(--linea) calc(var(--renglon) - 1px) var(--renglon)
       )
-      content-box;
+      0 0 / 100% calc(100% - 2px) no-repeat content-box;
   }
 
   .deco-trozo {
@@ -77,6 +77,11 @@
 
   .deco-lugar {
     color: var(--tinta-tenue);
+  }
+
+  .deco-trozo code {
+    padding: 0;
+    background: none;
   }
 
   .deco-trozo code[data-sin-leer] {
@@ -147,7 +152,6 @@
     }
 
     .deco-trozo code {
-      padding-inline: 0;
       font-size: inherit;
       overflow-wrap: anywhere;
     }

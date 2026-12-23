@@ -1,8 +1,8 @@
 {
   "id": "enlazador/interponer",
-  "huella": "4cee0bece98487822d5497f9c23c0e0187c5e1d2613b556242a39121e87d946a",
+  "huella": "ae4aec1a683629075c9ae5ab060bcf9407d36883da311ca6ffa17746c8be17fd",
   "huellas": {
-    "manifiesto": "105e9ecd61ec99eb3d509fb42940ddb861387ddc77a1e0c2eaf887e1a29927c6",
+    "manifiesto": "694bc43ff7369112075b5b8c71a01ec92a68661307a989440fa00ee7052321e7",
     "archivos": [
       {
         "nombre": "particulas.h",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:18:21.158Z",
+  "ejecutado": "2026-12-23T08:55:29.958Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -52,10 +52,18 @@
     },
     {
       "id": "atada",
-      "orden": "for c in 'gcc -Wl,-Bsymbolic' 'gcc -fno-semantic-interposition' clang; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
+      "orden": "for c in 'gcc -Wl,-Bsymbolic' 'gcc -fno-semantic-interposition'; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "gcc -Wl,-Bsymbolic:\nrapidez 100, energía 12.5\ngcc -fno-semantic-interposition:\nrapidez 100, energía 12.5\nclang:\nrapidez 100, energía 12.5\n",
+      "salida": "gcc -Wl,-Bsymbolic:\nrapidez 100, energía 12.5\ngcc -fno-semantic-interposition:\nrapidez 100, energía 12.5\n",
+      "errores": ""
+    },
+    {
+      "id": "con-clang",
+      "orden": "for c in clang 'clang -fno-inline'; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clang:\nrapidez 100, energía 12.5\nclang -fno-inline:\nrapidez 100, energía 5000\n",
       "errores": ""
     },
     {

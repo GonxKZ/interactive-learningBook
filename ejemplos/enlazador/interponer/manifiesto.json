@@ -33,12 +33,23 @@
     },
     {
       "id": "atada",
-      "titulo": "La biblioteca, compilada de otras tres maneras",
-      "orden": "for c in 'gcc -Wl,-Bsymbolic' 'gcc -fno-semantic-interposition' clang; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
+      "titulo": "La biblioteca, compilada de otras dos maneras",
+      "orden": "for c in 'gcc -Wl,-Bsymbolic' 'gcc -fno-semantic-interposition'; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "rapidez 100, energía 12.5"
+        }
+      }
+    },
+    {
+      "id": "con-clang",
+      "titulo": "Con Clang, y con Clang sin que copie funciones",
+      "orden": "for c in clang 'clang -fno-inline'; do\n  $c -std=c23 -O2 -fpic -shared energia.c -lm -o libenergia.so\n  echo \"$c:\"; LD_PRELOAD=./libcien.so ./programa\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rapidez 100, energía 5000"
         }
       }
     },

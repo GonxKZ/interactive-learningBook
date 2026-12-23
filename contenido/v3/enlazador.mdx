@@ -83,7 +83,7 @@ Para tener una `rapidez` no hacía falta abrir la biblioteca. Para tener `avanza
 
 Falta el orden. GNU ld mira cada biblioteca una sola vez, cuando llega a ella <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-l»" />. Si `libfisica.a` va la primera, la lista de pendientes está todavía vacía y no hay nada que sacar. Después lee `principal.o`, aparece `avanza`, y ya no vuelve atrás. De ahí viene la costumbre de poner las bibliotecas al final, y cada una detrás de las que la necesitan.
 
-lld y mold apuntan qué ofrece cada biblioteca cuando pasan por ella, sin sacar nada, y lo recuerdan. Si un objeto pide `avanza` más tarde, saben de dónde sacarla <F id="06-2021-maskray-symbol-processing" en="«Archive processing»" />. Es cómodo, aunque así nadie se entera de que el orden está mal, y un programa que siempre se ha enlazado con lld puede fallar el primer día que alguien lo intente con el de GNU.
+lld y mold apuntan qué ofrece cada biblioteca cuando pasan por ella, sin sacar nada, y lo recuerdan. Si un objeto pide `avanza` más tarde, saben de dónde sacarla <F id="06-2021-maskray-symbol-processing" en="«Archive processing»" />. Es cómodo, aunque así nadie se entera de que el orden está mal, y un programa que siempre se ha enlazado con lld puede fallar el primer día que alguien lo intente con el de GNU. Con `--warn-backrefs`, lld avisa de los nombres que ha tenido que ir a buscar hacia atrás.
 
 El instrumento deja ordenar los objetos y las bibliotecas, y elegir con qué reglas se leen.
 
@@ -214,10 +214,12 @@ Son dos lecturas para una variable que está al lado. Antes de darlo por malo co
 
 <Salida ejemplo="enlazador/copia" paso="donde" />
 
+`donde.c` se compiló con `-fpie`, y GCC dio por hecho que la variable estaría en el ejecutable, a una distancia fija. El enlazador ha hecho que sea verdad.
+
   </Respuesta>
 </Predice>
 
-`donde.c` se compiló con `-fpie`, y GCC dio por hecho que la variable estaría en el ejecutable, a una distancia fija. Mira lo que ha hecho el enlazador para que sea verdad.
+Estos son los nombres de los dos archivos, y la nota que ha dejado el enlazador en `donde`.
 
 <Salida ejemplo="enlazador/copia" paso="notas" />
 
@@ -309,18 +311,24 @@ El programa llama a `rapidez` y a `energia` con una partícula que va a 5 m/s. D
 
 <Salida ejemplo="enlazador/interponer" paso="delante" />
 
-`energia` llama a su vecina a través de la PLT, y la casilla la rellena el enlazador dinámico con la primera `rapidez` que encuentra.
+`energia` llama a su vecina a través de la PLT, y la casilla la rellena el enlazador dinámico con la primera `rapidez` que encuentra. GCC no ha podido copiar una dentro de la otra, aunque las tuviera las dos delante, porque no sabe si al ejecutar será esa <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 215" />.
 
   </Respuesta>
 </Predice>
 
-Colar una función delante de otra que se llama igual es una *interposición*. Sirve para cambiarle el `malloc` a un programa sin recompilarlo, o para vigilar qué archivos abre. El precio lo paga la biblioteca. Su compilador no puede copiar `rapidez` dentro de `energia` aunque tenga las dos delante, porque no sabe si al ejecutar será esa <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 215" />.
+Colar una función delante de otra que se llama igual es una *interposición*. Sirve para cambiarle el `malloc` a un programa sin recompilarlo, o para vigilar qué archivos abre. El precio lo paga la biblioteca, que se queda sin algunas optimizaciones por si alguien le cambia una función que casi nunca le cambia nadie.
 
-Se puede renunciar de varias maneras. `-Bsymbolic`, al enlazar la biblioteca, ata sus nombres a sus propias definiciones <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-Bsymbolic»" />. `-fno-semantic-interposition`, al compilarla, deja que GCC suponga que la sustituta, si la hay, hace lo mismo que la suya <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 215" />. Y Clang se comporta así sin que se lo pidan.
+Se puede renunciar de varias maneras. `-Bsymbolic`, al enlazar la biblioteca, ata sus nombres a sus propias definiciones <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-Bsymbolic»" />. `-fno-semantic-interposition`, al compilarla, deja que GCC suponga que la sustituta, si la hay, hace lo mismo que la suya <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 215" />.
 
 <Salida ejemplo="enlazador/interponer" paso="atada" />
 
-En los tres casos hay dos `rapidez` a la vez en el mismo proceso, y el programa y la biblioteca no usan la misma. Con una función como esta salen cuentas raras. Con un `malloc` de un lado y un `free` del otro, el programa puede caerse muy lejos de la causa. Lo que una biblioteca no quiera que le cambien, lo tiene que esconder.
+Clang hace la mitad sin que se lo pidan. Copia `rapidez` dentro de `energia` si le conviene, y si no la copia, la llamada va por la PLT y se puede cambiar.
+
+<Salida ejemplo="enlazador/interponer" paso="con-clang" />
+
+Con él, que una función se pueda cambiar depende de lo larga que sea.
+
+Cuando la biblioteca se queda con la suya hay dos `rapidez` a la vez en el mismo proceso, y el programa usa una y la biblioteca, la otra. Con una función como esta salen cuentas raras. Con un `malloc` de un lado y un `free` del otro, el programa puede caerse muy lejos de la causa. Lo que una biblioteca no quiera que le cambien, lo tiene que esconder.
 
 ## Un nombre con apellido
 
@@ -353,7 +361,7 @@ El programa antiguo sigue recibiendo un 5 con la biblioteca nueva. El nuevo pide
 
 El mismo mensaje, con `GLIBC_2.35` en el lugar de `FISICA_2`, sale al llevar un programa a un Linux que tiene una glibc más antigua. Las versiones sirven para poner una biblioteca más nueva debajo de un programa viejo, y no para lo contrario <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 13" />. Quien reparte ejecutables suele compilarlos en el sistema más antiguo en el que tengan que funcionar.
 
-La versión la pone una persona. Si alguien cambia lo que hace `rapidez` y no le cambia el apellido, los programas viejos se quedan con la función nueva y nadie avisa. De qué cambios rompen un programa y cuáles no se ocupa <C id="abi-y-ffi" />.
+La versión la pone una persona. Si alguien cambia lo que hace `rapidez` y deja la misma versión, los programas viejos se quedan con la función nueva y nadie avisa. De qué cambios rompen un programa y cuáles no se ocupa <C id="abi-y-ffi" />.
 
 ## Lo que se paga al arrancar
 
@@ -365,7 +373,7 @@ La versión la pone una persona. Si alguien cambia lo que hace `rapidez` y no le
 
 Las relocalizaciones *relativas* son casillas a las que solo hay que sumar la dirección en que ha caído el archivo. Las otras llevan un nombre, y hay que buscarlo. Para escribir cuatro líneas, `clang --version` rellena antes más de 340 000 direcciones, porque el compilador entero está en bibliotecas y esas bibliotecas están llenas de tablas de punteros, que son direcciones y hay que corregir una por una.
 
-Ulrich Drepper escribió una guía muy leída sobre cómo hacer bibliotecas compartidas, y en ella dice que esto suele ser lo más caro de lo que hace el enlazador dinámico <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5, p. 5" />. Con los archivos ya en la memoria, calculaba entre la mitad y el 70 % del tiempo de carga <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5.2, p. 8" />. La cuenta que propone tiene en cuenta que una búsqueda puede tener que pasar por todos los archivos.
+Ulrich Drepper escribió una guía muy leída sobre cómo hacer bibliotecas compartidas, y en ella dice que esto suele ser lo más caro de lo que hace el enlazador dinámico <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5, p. 5" />. Con los archivos ya en la memoria, calculaba que se iba en ello entre la mitad y el 70 % de lo que tarda ese enlazador <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5.2, p. 8" />. La cuenta que propone tiene en cuenta que una búsqueda puede tener que pasar por todos los archivos.
 
 <Ecuacion id="ec-busquedas-al-arrancar" />
 
@@ -474,7 +482,7 @@ Con `libchoques.a` delante es peor, porque cuando se mira no se ha pedido nada.
 
 La primera solución nombra `libmundo.a` dos veces. La segunda pide a GNU ld que dé vueltas a las dos hasta que ninguna aporte nada. El manual avisa de que cuesta tiempo, y la recomienda solo cuando no hay otro remedio <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «--start-group»" />. La tercera es usar un enlazador que recuerde.
 
-Si se puede tocar el código, lo que hay que deshacer es el ciclo. Dos bibliotecas que no pueden vivir la una sin la otra son una sola, o les sobra una tercera, con el suelo, de la que dependan las dos.
+Si se puede tocar el código, lo que hay que deshacer es el ciclo. Dos bibliotecas que no pueden vivir la una sin la otra son una sola, o les falta una tercera, con el suelo, de la que dependan las dos.
 
 </Solucion>
 
@@ -558,7 +566,7 @@ En esta versión, `pasos_dados` tiene que seguir siendo un `int`. Los cuatro con
 
 En la primera habría sido mejor no publicar la variable. Con una función `pasos()`, el ejecutable no guarda sitio para nada, y por dentro se puede cambiar lo que haga falta. Cuesta una llamada más. Una variable pública obliga a no cambiar nunca su tamaño, y con ella cualquier programa puede escribir en el contador.
 
-Subir la versión del símbolo no lo arregla del todo. Un programa que se enlace desde ahora tendría 16 bytes, y los dos no pueden compartir proceso con la misma biblioteca sin que cada uno mire una variable distinta.
+Ponerle una versión nueva al símbolo no basta. El programa antiguo seguiría con su copia de 4 bytes, la biblioteca sumaría en otra variable, y él leería siempre un 0.
 
 </Solucion>
 

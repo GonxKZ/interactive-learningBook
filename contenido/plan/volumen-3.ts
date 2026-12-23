@@ -815,7 +815,6 @@ const mapaDeLenguajes = planificar({
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026'],
   laminas: ['lam-mapa-no-lineal-de-lenguajes'],
   instrumentos: ['ins-cuatro-fechas-de-un-lenguaje'],
-  rayosx: ['rx-suma-de-masas-en-seis-lenguajes'],
   terminos: ['normalizacion-de-un-lenguaje', 'implementacion-de-referencia'],
   fuentes: [
     '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',

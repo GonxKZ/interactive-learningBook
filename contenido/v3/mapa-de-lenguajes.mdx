@@ -1,0 +1,463 @@
+En JavaScript, esto no es el 15 de enero.
+
+```js
+new Date(2026, 1, 15)
+```
+
+Es el 15 de febrero. El año y el día son los que pone, pero el mes va del 0 al 11, y dentro del lenguaje no hay nada que lo explique. Hay que salir a buscarlo fuera. Así se escribe el 15 de enero de verdad, y así se le pregunta después por el mes y por el año:
+
+<Codigo ejemplo="mapa-de-lenguajes/enero-es-cero" archivo="mes.js" />
+
+<Salida ejemplo="mapa-de-lenguajes/enero-es-cero" paso="js" />
+
+El año sale igual de raro. `getYear` da los que han pasado desde 1900. Ahora la misma fecha en Java, con la clase que traía su primera versión:
+
+<Codigo ejemplo="mapa-de-lenguajes/enero-es-cero" archivo="Mes.java" />
+
+<Salida ejemplo="mapa-de-lenguajes/enero-es-cero" paso="java" />
+
+Son los mismos dos números. JavaScript se hizo en 1995 con mucha prisa y con la orden de parecerse a Java, y su `Date` es una copia de la de Java 1.0, con los fallos incluidos. Lo cuentan quienes lo hicieron <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§3.5, p. 19" />.
+
+¿Y Java, de dónde lo sacó? Mira la biblioteca de C.
+
+<Codigo ejemplo="mapa-de-lenguajes/enero-es-cero" archivo="mes.c" />
+
+<Salida ejemplo="mapa-de-lenguajes/enero-es-cero" paso="c" />
+
+El mes de 0 a 11 y los años desde 1900, otra vez. Parece evidente que Java lo tomó de C. Quizá sea verdad, pero en los documentos que hay detrás de este libro no lo dice nadie. De la primera flecha, la que va de Java a JavaScript, hay un testigo. De la segunda solo hay un parecido. Este capítulo dibuja el mapa de los lenguajes con flechas de las primeras.
+
+## ¿De qué año es C++?
+
+<Desarrolla tema="cuatro-fechas" />
+
+Es una pregunta fácil, y tiene cuatro respuestas buenas.
+
+En abril de 1979, Bjarne Stroustrup empezó a trabajar en Bell Labs en lo que él llamaba «C con clases» <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§2.1, p. 7" />. En octubre de ese año ya funcionaba un programa que traducía sus clases a C, y tenía un usuario <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.2, p. 4, y p. 36" />. En octubre de 1985 AT&T lo vendía y salió el libro que decía cómo era <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 1" />. Y la norma, el documento que votan los países, es de 1998 <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="pp. 1 y 9" />. Entre la primera y la última hay diecinueve años, y en ese tiempo nacieron unos cuantos lenguajes a los que se suele poner detrás de C++.
+
+En este capítulo cada lenguaje tiene cuatro fechas:
+
+- La de *invención*, cuando alguien se pone con él.
+- La de la *primera implementación*, cuando hay algo que ejecuta programas, aunque sea a medias.
+- La de la *norma*, cuando un organismo que no lo vende publica cómo es. A ese trabajo se le llama <Define id="normalizacion-de-un-lenguaje">normalización</Define>.
+- La de *adopción*, cuando empieza a usarlo gente que no tiene nada que ver con quien lo hizo.
+
+Estas son las de los seis lenguajes que más van a salir de aquí en adelante, cada una con el documento que la dice:
+
+<Comparativa titulo="Las fechas de los lenguajes que más van a salir">
+
+| Lenguaje | Invención | Primera implementación | Norma | Adopción |
+|---|---|---|---|---|
+| C++ | Abril de 1979 <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§2.1, p. 7" /> | Octubre de 1979 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.2, p. 4" /> | 1998 <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 9" /> | Octubre de 1985, con 500 usuarios <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 36" /> |
+| Python | Finales de diciembre de 1989 <F id="05-2009-vanrossum-personal-history-cwi" en="párrafo «With the naming issue settled»" /> | Primeros meses de 1990 <F id="05-2009-vanrossum-personal-history-cwi" en="párrafo «With the naming issue settled»" /> | No tiene | Febrero de 1991, cuando se publica <F id="05-2009-vanrossum-brief-timeline-of-python" en="tabla de versiones" /> |
+| Java | No se sabe | Abril de 1995, en pruebas <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="apéndice E.1, p. 136" /> | No tiene | Septiembre de 1995, dentro de Netscape <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="apéndice E.1, p. 136" /> |
+| JavaScript | Mayo de 1995 <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.2, p. 8" /> | Mayo de 1995 <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.2, p. 9" /> | Junio de 1997 <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="figura 1, p. 5" /> | Septiembre de 1995, dentro de Netscape <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.2, p. 10" /> |
+| Rust | Cuatro años y medio antes de julio de 2010 <F id="05-2010-hoare-project-servo-rust-intro-talk" en="p. 2" /> | Julio de 2010, en bruto <F id="05-2010-hoare-project-servo-rust-intro-talk" en="«Implementation status»" /> | No tiene | Mayo de 2015, con la 1.0 <F id="05-2015-rust-blog-announcing-rust-1-0" en="primer párrafo" /> |
+| Go | Finales de 2007 <F id="05-2012-pike-go-at-google-language-design" en="§1" /> | No se sabe | No tiene | No se sabe |
+
+</Comparativa>
+
+La tercera columna se lee bien, porque una norma tiene número y fecha. La cuarta es la peor de las cuatro. Stroustrup calculaba los usuarios de C++ sumando lo que le contaban y redondeando dos veces hacia abajo. Le salía que se doblaban cada siete meses y medio <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 36" />. De Python lo único que consta es que se publicó en un grupo de noticias y que llegaron muchas respuestas. Poner esos dos datos en la misma columna es una comodidad de quien hace la tabla.
+
+Ordena ahora los lenguajes por una fecha y luego por otra. En la mesa hay doce, con seis más viejos o menos usados. Empieza por los cuatro de los que se conoce la fecha de su norma.
+
+<Instrumento id="ins-cuatro-fechas-de-un-lenguaje" escena="inventar-o-normalizar" />
+
+C++ tardó diecinueve años en tener norma y JavaScript, dos. Más adelante se ve por qué tenía JavaScript tanta prisa. De momento quédate con que «es anterior a» no quiere decir nada si no se dice qué fecha se está mirando, y que en una línea del tiempo con un solo punto por lenguaje alguien ha elegido por ti.
+
+## Parecerse no es descender
+
+<Desarrolla tema="influencias-documentadas" />
+
+Un comentario en C++ empieza por dos barras, `//`. En C también. Como C++ salió de C, lo normal es pensar que se las quedó de él. Vamos a preguntarle a un compilador de C de hoy, pidiéndole que siga las reglas de la primera norma:
+
+<Codigo ejemplo="mapa-de-lenguajes/dos-barras" archivo="ocho.c" />
+
+<Salida ejemplo="mapa-de-lenguajes/dos-barras" paso="c90" />
+
+El mensaje dice que los comentarios al estilo de C++ no están permitidos. En el C de 1990 no había dos barras. Con las reglas de la norma siguiente, la de 1999, el mismo archivo compila.
+
+El camino fue otro. Las dos barras estaban en BCPL, el abuelo de C que conociste en <C id="de-cpl-a-c" />. B las cambió por `/* */`, y C siguió con eso <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />. Stroustrup, que había usado BCPL en Cambridge, las recuperó para C++ <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 12" />. Y C las tomó de C++, junto con `const`, la forma de declarar las funciones y el poder poner una declaración en medio de un bloque <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§2.4, p. 17" />. Con flechas que van y vuelven no se puede hacer una línea.
+
+Para saber que una flecha existe hace falta que alguien lo cuente, y no todo lo que se cuenta vale igual. Lo mejor es un papel de entonces, como una lista de cambios o una charla con fecha. Después viene lo que recuerda el autor años más tarde, que suele estar más ordenado que lo que pasó. Un parecido, por grande que sea, no llega a prueba. A dos personas se les ocurre lo mismo muchas veces, y las dos pueden haberlo tomado de una tercera.
+
+Quienes han escrito la historia de Haskell lo dicen sin rodeos. Al llegar a los lenguajes en los que ha influido, avisan de que en muchos casos es difícil saber si una cosa viene de la otra, y se conforman con señalar parecidos <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§12.6, p. 45" />.
+
+Rust lo pone fácil. Su manual tiene una página, «Influences», que empieza reconociendo que no es un lenguaje muy original y sigue con una lista de lo que tomó de cada uno <F id="05-2026-rust-reference-influences" en="«Influences»" />. Ojalá la tuvieran todos.
+
+Este es el mapa. Cada flecha tiene detrás un documento, que sale al tocarla. Las que faltan son las que nadie ha contado, o las que no hemos encontrado.
+
+<Lamina id="lam-mapa-no-lineal-de-lenguajes" />
+
+## Clases con la velocidad de C
+
+<Desarrolla tema="cpp-entre-simula-y-c" />
+
+Antes de C++, Stroustrup hizo la tesis en Cambridge, sobre cómo repartir un sistema entre varios ordenadores. Para probar sus ideas escribió un simulador en Simula, el lenguaje noruego de <C id="objetos-y-abstraccion" />, y fue un placer. Las clases le dejaban escribir el problema con sus propias palabras, y cuando el programa creció, los errores no se dispararon como él esperaba, porque aquello seguía siendo una colección de programas pequeños <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.1, pp. 2 y 3" />.
+
+Lo que no aguantó fue la implementación. Enlazar una treintena parte del programa con el resto ya compilado costaba más que compilarlo entero. Y al ejecutarlo, más del 80 % del tiempo se iba en el <T id="recoleccion-de-basura" adelanto="la parte del programa que busca la memoria que ya no se usa y la recupera">recolector de basura</T>, aunque el simulador no dejaba ninguna basura que recoger. Así no iba a sacar ningún resultado. Lo reescribió en BCPL, que no comprueba nada, y lo recuerda como algo horrible, aunque aquella versión sí corría lo bastante deprisa para sacar los resultados que necesitaba <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.1, p. 3" />.
+
+Al salir de Cambridge se juró no volver a hacer nada parecido con herramientas así. En abril de 1979, ya en Bell Labs, le tocó averiguar hasta qué punto se podía repartir el núcleo de UNIX entre varias máquinas, que era otra vez lo mismo. Esta vez empezó por la herramienta, y en octubre tenía un preprocesador, Cpre, que añadía a C las clases de Simula <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§2.2, p. 4" />.
+
+Lo que buscaba lo resume en una frase, la organización de Simula con la eficiencia y la flexibilidad de C <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 1" />. En 1993 hizo las cuentas de lo que había tomado de cada uno, para la versión de 1985. De C, la base entera. De Simula, las clases. De ALGOL 68, poder definir los operadores, las referencias y declarar una variable en cualquier punto del bloque. De BCPL, las dos barras <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 12" />. Tenía a mano también Modula-2, Ada, Smalltalk, Mesa y CLU, y dice que de ninguno de ellos se nota nada en aquella versión.
+
+En 1985 el lenguaje dejó de ser un asunto de Bell Labs. Salieron la primera versión comercial y el libro, *The C++ Programming Language*, que durante años fue su única definición. En octubre de 1991 Stroustrup calculaba 400 000 usuarios <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 36" />, y para entonces varios fabricantes hacían su propio compilador. En 1989 se había formado un comité en Estados Unidos y en 1991 pasó a ser internacional <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§3, p. 6" />. La norma llegó en 1998. Los años que pasaron en medio y todo lo que vino después están en <C id="historia-de-cpp" />.
+
+## Lo que Java no quiso
+
+<Desarrolla tema="java-segun-su-libro-blanco" />
+
+James Gosling y Henry McGilton publicaron en 1996 un documento largo para explicar qué era aquello de lo que hablaba todo el mundo. Cuentan que Java salió de un proyecto de Sun para hacer programas para aparatos conectados en red. Empezaron con C++. Las dificultades se fueron acumulando hasta que les pareció que era mejor hacer otra plataforma entera, y para diseñarla miraron a Eiffel, Smalltalk, Objective-C y Cedar/Mesa <F id="05-1996-gosling-mcgilton-java-wp-01-introduction-to-java" en="§1.1" />.
+
+De aquellos aparatos sale lo que promete el documento. Como un programa que viaja por la red puede llegar a cualquier procesador, no se compila para ninguno en particular, y lo que se obtiene son <T id="bytecode" adelanto="instrucciones para una máquina que no existe de verdad, y que ejecuta un programa">*bytecodes*</T>, y en cada aparato hay un intérprete que las ejecuta. Como viene de fuera y puede traer malas intenciones, se comprueba antes de ponerlo en marcha. Y como tiene que atender a la red y a la pantalla a la vez, los hilos están en el propio lenguaje <F id="05-1996-gosling-mcgilton-java-wp-01-introduction-to-java" en="§1.2" />.
+
+La sintaxis se parece a la de C++ a propósito. Es lo que ya sabía la gente. Pero el capítulo en el que lo cuentan se dedica sobre todo a lo que quitaron, y la palabra que se repite es *No More*.
+
+<Comparativa titulo="Lo que Java 1.0 dejó fuera de C y de C++">
+
+| Lo que quitaron | Lo que ofrecían a cambio | Dónde lo dicen |
+|---|---|---|
+| El preprocesador y las cabeceras | La clase compilada lleva sus tipos dentro | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.1" /> |
+| `struct` y `union` | Una clase con sus variables | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.2" /> |
+| `enum` | Una clase con constantes | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.3" /> |
+| Las funciones sueltas | Métodos, siempre dentro de una clase | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.4" /> |
+| Heredar de varias clases | Interfaces, una idea tomada de los protocolos de Objective-C | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.5" /> <F id="05-1996-gosling-mcgilton-java-wp-03-object-oriented" en="§3.3.7" /> |
+| `goto` | `break` y `continue` con el nombre del bucle | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.6" /> |
+| Definir operadores | Un método con nombre | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.7" /> |
+| Perder decimales sin avisar | Un cambio de tipo escrito | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.8" /> |
+| Los punteros | Arrays y textos que son objetos | <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.9" /> |
+
+</Comparativa>
+
+El `goto` dejó un hueco que todavía se puede tocar. Java no lo tiene, pero guarda la palabra, para que nadie la use de nombre y para que quien venga de C reciba un error:
+
+<Codigo ejemplo="mapa-de-lenguajes/java-sin-goto" archivo="Salta.java" />
+
+<Salida ejemplo="mapa-de-lenguajes/java-sin-goto" paso="salta" />
+
+El libro blanco da un número para justificarlo. En unas 100 000 líneas de C, cerca del 90 % de los `goto` se usaban solo para salir de unos bucles metidos dentro de otros <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.6" />. Para eso basta con ponerle nombre al bucle de fuera:
+
+<Codigo ejemplo="mapa-de-lenguajes/java-sin-goto" archivo="Busca.java" region="busca" />
+
+<Salida ejemplo="mapa-de-lenguajes/java-sin-goto" paso="busca" />
+
+`filas:` nombra el primer `for`, y `break filas` sale de los dos.
+
+Una lista de renuncias también envejece. Java tiene hoy `enum` <F id="09-2026-jls27" en="§8.9" />, y tiene unos registros que se parecen bastante a un `struct` <F id="09-2026-jls27" en="§8.10" />.
+
+## Cuando se canceló ABC
+
+<Desarrolla tema="python-despues-de-abc" />
+
+Guido van Rossum entró a trabajar en el CWI de Ámsterdam a finales de 1982, recién salido de la universidad. Le tocó el grupo de ABC, un lenguaje pensado para que programar fuera tan fácil como el abecedario. Al principio se llamaba B, y hubo que cambiarle el nombre porque ya había otro B más viejo y más conocido, el de Thompson. Después de cuatro o cinco años el proyecto se canceló por falta de un éxito evidente <F id="05-2009-vanrossum-personal-history-cwi" en="párrafos segundo y sexto" />.
+
+A Van Rossum lo pasaron al grupo de Amoeba, un sistema operativo repartido entre muchos ordenadores. Allí hacían falta muchas herramientas pequeñas. Escribirlas en C llevaba demasiado tiempo, y con el *shell* de UNIX, el programa que ejecuta las órdenes que se escriben en una terminal, no se podía, porque Amoeba hacía por dentro las cosas de otra manera. Faltaba algo entre los dos, y durante mucho tiempo Python se anunció así, como lo que llenaba el hueco entre C y el *shell* <F id="05-2009-vanrossum-personal-history-cwi" en="párrafo cuarto" />.
+
+Se puso con él a finales de diciembre de 1989. Quería quedarse con lo que le gustaba de ABC y arreglar lo que no. Lo primero que arregló fue el nombre, y puso el de un programa de humor que le gustaba, *Monty Python's Flying Circus*. A los pocos meses funcionaba, y en 1990 lo usaban los compañeros. El 20 de febrero de 1991 lo publicó en un grupo de noticias en veintiún mensajes, que había que pegar para tener el archivo <F id="05-2009-vanrossum-personal-history-cwi" en="desde «With the naming issue settled»" />. Era la versión 0.9.0. La 1.0.0 es del 26 de enero de 1994 <F id="05-2009-vanrossum-brief-timeline-of-python" en="tabla de versiones" />.
+
+A primera vista Python también se parece a C. Las palabras `if`, `else`, `while` y `for` son las suyas, y casi todos los operadores quieren decir lo mismo. Van Rossum lo cuenta y añade las dos diferencias grandes, que los bloques se marcan con la sangría y que las variables no se declaran <F id="05-2009-vanrossum-history-of-python-introduction" en="«A Bird's Eye View of Python»" />. Los meses, eso sí, los cuenta desde el 1:
+
+<Codigo ejemplo="mapa-de-lenguajes/enero-es-cero" archivo="mes.py" />
+
+<Salida ejemplo="mapa-de-lenguajes/enero-es-cero" paso="python" />
+
+Dos lenguajes toman cosas de C, cada uno las suyas. Decir que los dos «vienen de C» no deja ver cuáles.
+
+## El prototipo que se quedó
+
+<Desarrolla tema="javascript-en-diez-dias" />
+
+A Brendan Eich lo convencieron para entrar en Netscape con una promesa, «ven y haz Scheme en el navegador». Scheme es el Lisp pequeño de Sussman y Steele. Llegó el 3 de abril de 1995 y se encontró con que la empresa negociaba con Sun para meter Java en su navegador <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.1, p. 7" />. Scheme quedó descartado. También Perl, Python y Tcl. Lo que quería la dirección era un lenguaje pequeño que acompañara a Java y se le pareciera, para quien no iba a aprender Java. La pregunta que quedaba en el aire era si en Netscape había alguien capaz de hacerlo a tiempo <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.1, pp. 7 y 8" />.
+
+Eich contestó haciéndolo. Su historia y la de lo que vino después las cuenta él mismo, con Allen Wirfs-Brock, en <Hito id="ms-2020-javascript-20-years-dynamic-web">*JavaScript: The First 20 Years*</Hito>. En diez días seguidos de mayo escribió un prototipo, Mocha, y se lo enseñó a toda la empresa <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.2, pp. 8 y 9" />. De ahí sale la frase de que JavaScript se hizo en diez días. Lo que se hizo fue eso, un prototipo que funcionaba. Después vinieron meses de meterlo en el navegador y de arreglar fallos.
+
+Le habían dicho cómo tenía que ser por fuera, y por dentro lo dejaron elegir. No podía llevar clases, porque habría tardado demasiado y habría competido con Java. Eich admiraba Self, donde un objeto delega en otro sin que haya clases, y de Scheme le seguían gustando las funciones que se guardan y se pasan como cualquier valor. Con eso montó lo que le pedían <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.2, pp. 8 y 9" />.
+
+Aquí hay trece líneas de JavaScript corriente. Toca cada parte y mira de quién era.
+
+<Diseccion id="dis-javascript-de-siete-sitios" />
+
+<Salida ejemplo="mapa-de-lenguajes/javascript-prestado" paso="prestado" />
+
+<Predice id="cuanto-quedaba" pregunta="La versión 1.1 de JavaScript salió en agosto de 1996, más de un año después. ¿Qué parte de ella era todavía el código de los diez días?">
+  <Opcion>Nada. Lo habían reescrito antes de publicarlo</Opcion>
+  <Opcion>Algunos trozos sueltos</Opcion>
+  <Opcion correcta>La mayor parte</Opcion>
+  <Respuesta>
+
+  Seguía siendo sobre todo el código del prototipo, porque durante todo 1995 y casi todo 1996 Eich fue la única persona de Netscape que trabajaba a jornada completa en el motor <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§5, p. 27" />. Para entonces el lenguaje llevaba meses en las páginas de otros, y cambiarlo era romperlas.
+
+  </Respuesta>
+</Predice>
+
+Por eso quedan restos. Este programa tiene dos:
+
+<Codigo ejemplo="mapa-de-lenguajes/heredado-sin-querer" archivo="restos.js" />
+
+<Salida ejemplo="mapa-de-lenguajes/heredado-sin-querer" paso="restos" />
+
+El `null` de JavaScript dice que es un objeto. Eich recuerda que en Mocha el valor nulo llevaba dentro la misma marca que los objetos, y que `typeof` miraba esa marca <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§3.1, p. 13" />. Un detalle del prototipo se quedó en el lenguaje. La segunda línea empieza por `<!--`, que es como se abre un comentario en HTML. Se ponía para que los navegadores que no conocían JavaScript no enseñaran el programa en medio de la página, y por eso los que sí lo conocían tenían que saltarse esa marca. Entró en la norma en 2015, veinte años después <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§3.8, p. 25" />.
+
+Y ahora la prisa por tener norma. En octubre de 1995 Microsoft ya estaba copiando el lenguaje para su navegador. Como no había ningún documento que dijera cómo era, lo hacían probando el de Netscape a ver qué contestaba, y así se llevaron varias sorpresas. La falta de una especificación fue un problema de principio a fin <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§4, pp. 26 y 27" />. Una página que funcionara en un navegador podía fallar en el otro. En noviembre de 1996 se reunió por primera vez el comité, y en junio de 1997 había norma, la ECMA-262 <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§9, p. 38, y apéndice E.1, p. 136" />. No pudieron llamarla JavaScript, porque el nombre era una marca de Sun. Por eso el documento habla de ECMAScript <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§10, pp. 38 y 39" />.
+
+## Mientras se compilaba C++
+
+<Desarrolla tema="go-y-el-coste-de-compilar" />
+
+En 2007, unos ingenieros de Google midieron qué pasaba al compilar uno de sus programas grandes de C++. Eran unos 2000 archivos que juntos ocupaban 4,2 MB. Cuando el preprocesador había pegado todas las cabeceras, al compilador le llegaban más de 8 GB, unos 2000 bytes por cada uno que había escrito alguien <F id="05-2012-pike-go-at-google-language-design" en="§5" />. El motivo está contado en <C id="unidades-de-traduccion" />. Cada archivo se compila solo, y una cabecera que usan todos se vuelve a leer en todos.
+
+Aquel programa tardaba 45 minutos en compilarse, repartido entre muchas máquinas. Rob Pike cuenta, sin tomárselo muy en serio, que Go se pensó durante una de esas esperas <F id="05-2012-pike-go-at-google-language-design" en="§5 y §6" />. En un paquete de Go, lo que necesita quien lo usa está resumido al principio del archivo ya compilado, y el compilador abre un archivo por cada paquete que se importa. Pike avisa de que la idea no es suya. Viene de los años setenta, de Modula-2 y de Ada <F id="05-2012-pike-go-at-google-language-design" en="§7" />.
+
+El resto de lo que tomaron responde a para quién era. Los programadores de Google llevaban poco tiempo en el oficio y lo que conocían eran los lenguajes de la familia de C, así que para que pudieran trabajar pronto con él Go tenía que parecerse a C <F id="05-2012-pike-go-at-google-language-design" en="§6" />. Hasta que se llega a una declaración. Esta es una variable que guarda una función, en C y en Go, tal como las pone Pike. (No hay un compilador de Go en la máquina donde se ejecutan los programas de este libro, así que la segunda no está probada.)
+
+```c
+int (*fn)(int[]);
+```
+
+```txt
+var fn func([]int) int
+```
+
+La de C hay que leerla desde dentro, como se vio en <C id="de-cpl-a-c" />. La de Go se lee de izquierda a derecha, con el nombre antes que el tipo, que es el orden de Pascal. Además, una declaración que empieza por `var` o por `type` se analiza sin saber qué nombres son tipos <F id="05-2012-pike-go-at-google-language-design" en="§10" />.
+
+Para hacer varias cosas a la vez eligieron los canales de CSP, una teoría de procesos que solo se hablan mandándose datos. Pike da dos razones, y la primera es muy humana. Uno de ellos ya había trabajado en lenguajes que la usaban. La segunda es que se le puede añadir a un lenguaje de procedimientos sin tocar lo demás <F id="05-2012-pike-go-at-google-language-design" en="§13" />.
+
+También hay constancia de algo que no tomaron. Hubo quien echó de menos que los bloques se marcaran con la sangría, como en Python, y contestaron que habían perseguido demasiados fallos de trozos de Python metidos en programas de otro lenguaje, a los que alguien había movido los espacios sin darse cuenta <F id="05-2012-pike-go-at-google-language-design" en="§4" />. 
+
+## «Casi nada es nuevo»
+
+<Desarrolla tema="rust-con-ideas-viejas" />
+
+En julio de 2010, Graydon Hoare presentó Rust a sus compañeros de Mozilla. Llevaba cuatro años y medio con él en sus ratos libres. En la primera transparencia pone que es «tecnología del pasado, venida a salvar al futuro de sí mismo» <F id="05-2010-hoare-project-servo-rust-intro-talk" en="pp. 1 y 2" />.
+
+Se quejaba de que C++ había caducado, por inseguro y por todo lo que arrastraba. De los lenguajes nuevos decía que casi todos dependían de otra plataforma, gastaban demasiada memoria o se olvidaban de los programas con varias cosas a la vez <F id="05-2010-hoare-project-servo-rust-intro-talk" en="«Why Oh Why?»" />. Y tenía una explicación. Muchos lenguajes viejos eran mejores que los nuevos, porque nos olvidamos de lecciones ya aprendidas. Ponía de ejemplo Mesa, BETA y CLU, todos de los setenta. Lo suyo era elegir entre lo que se había descubierto en los ochenta y a principios de los noventa. De nuevo, decía, no había casi nada, quizá una <T id="palabra-reservada" adelanto="un nombre que el lenguaje se guarda para él, como `if`">palabra reservada</T> o dos <F id="05-2010-hoare-project-servo-rust-intro-talk" en="«Introducing: Rust» y «Nothing new?»" />.
+
+El manual de hoy concreta qué se tomó de cada uno. Este programa usa once de esas cosas a la vez, y funciona:
+
+<Diseccion id="dis-rust-con-ideas-de-otros" />
+
+<Salida ejemplo="mapa-de-lenguajes/rust-prestado" paso="prestado" />
+
+La lista del manual avisa de que incluye ideas que ya no están <F id="05-2026-rust-reference-influences" en="«Influences»" />. De NIL y Hermes venía el *typestate*, que consiste en que el compilador sepa en qué estado está cada variable, por ejemplo si ya tiene valor. En la charla de 2010 era de las primeras cosas que se anunciaban <F id="05-2010-hoare-project-servo-rust-intro-talk" en="«Details! (#1)»" />. La sintaxis también ha cambiado. Así se escribía el máximo de dos números en aquella presentación, y así hoy:
+
+```txt
+fn max(int x, int y) -> int {
+    if (x > y) {
+        ret x;
+    } else {
+        ret y;
+    }
+}
+```
+
+```rust
+fn max(x: i32, y: i32) -> i32 {
+    if x > y { x } else { y }
+}
+```
+
+Alguien preguntó si aquello era como Go, que se había presentado un poco antes. Hoare contestó que no, que él llevaba años con Rust y que era una casualidad <F id="05-2010-hoare-project-servo-rust-intro-talk" en="«Inevitable question: is this like “Go”?»" />. Las fechas le dan la razón. Rust se empezó antes. Se conoció después, y si solo se mira esa fecha parece una respuesta a Go.
+
+La 1.0 salió el 15 de mayo de 2015. Lo que se anunciaba con ella era el final de los cambios. Hasta entonces el lenguaje se movía tanto que mantener un programa escrito en Rust era difícil, y a partir de ese día lo que compilaba tenía que seguir compilando <F id="05-2015-rust-blog-announcing-rust-1-0" en="«What does it mean for Rust to be 1.0?»" />.
+
+## La otra mitad del mapa
+
+<Desarrolla tema="funcionales-en-el-mapa" />
+
+Los autores de Haskell reconocían en 2007 que en las empresas pintaba poco <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§12.4, p. 42" />. En el mapa, en cambio, está en medio de todo, igual que ML, Scheme y Common Lisp. Son lenguajes de <C id="lisp" />, del cálculo lambda o de los dos, y varias de sus ideas han ido pasando a otros que usa mucha más gente.
+
+<Comparativa titulo="Ideas que cambiaron de barrio">
+
+| La idea | De dónde salió | Dónde ha aparecido después |
+|---|---|---|
+| Recuperar sola la memoria que no se usa | Lisp <F id="05-1960-mccarthy-recursive-functions-symbolic-expressions" en="§4.c, p. 27" /> | Java la trae de serie y quita `free` <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.1.6" />, y Go también la tiene <F id="05-2012-pike-go-at-google-language-design" en="§14" /> |
+| Funciones que se guardan y recuerdan sus variables | Scheme fue el primer Lisp importante con ámbito léxico <F id="05-2013-shinn-cowan-gleckler-r7rs-scheme-report" en="«Background», p. 3" /> | JavaScript <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§2.2, p. 9" /> |
+| Deducir los tipos | ML <F id="05-2020-macqueen-harper-reppy-hopl4-history-of-standard-ml" en="§1, p. 5" /> | Rust <F id="05-2026-rust-reference-influences" en="«Influences»" />. El sistema en que se basan los genéricos de Java es el mismo <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§12.6, p. 46" /> |
+| Clases de tipos | Haskell <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.3, p. 8" /> | Los *traits* de Rust <F id="05-2026-rust-reference-influences" en="«Influences»" /> |
+| Preguntar a una lista como a una base de datos | Las comprensiones de Haskell <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§12.6, p. 46" /> | LINQ, en C# <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§12.6, p. 46" /> |
+
+</Comparativa>
+
+Detrás de varias de estas flechas hay una persona que cambió de sitio. Philip Wadler, que propuso las clases de tipos al comité de Haskell, es uno de los autores de GJ, el sistema en el que se basan los genéricos de Java. Erik Meijer, otro miembro de ese comité, llevó las comprensiones a C# <F id="05-2007-hudak-et-al-hopl3-history-of-haskell" en="§3.3, p. 8, y §12.6, p. 46" />. Y a Eich lo habían contratado para hacer Scheme.
+
+El camino de Common Lisp es distinto. No salió para llevar ideas nuevas, sino para que los Lisp que ya había dejaran de separarse, y está contado al final de <C id="lisp" />.
+
+## El que venía con el navegador
+
+<Desarrolla tema="plataforma-que-arrastra-al-lenguaje" />
+
+Hasta aquí parece que un lenguaje triunfa por lo que tomó y por lo que supo dejar. En tres de los más usados, lo decisivo fue otra cosa.
+
+Dennis Ritchie se pregunta a qué se debe el éxito de C, y su primera respuesta no es ninguna virtud del lenguaje. Es el éxito de UNIX, que lo puso al alcance de cientos de miles de personas. Quien tenía un UNIX tenía un compilador de C <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 13" />.
+
+A JavaScript lo puso delante del mundo Netscape. Para usarlo no había que instalar nada ni convencer a nadie, porque iba dentro del navegador, y para programar una página no había otra cosa que funcionara en todos. Un cuarto de siglo después lo usaba el 71,5 % de los programadores profesionales <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§1, p. 3" />. Con el diseño que tenía en 1996, cuesta pensar que lo hubiera conseguido solo.
+
+Java venía con su <T id="maquina-virtual-de-proceso" adelanto="el programa que ejecuta las instrucciones de una máquina que no existe">máquina virtual</T>, y también viajó dentro de Netscape. La primera beta del navegador que traía JavaScript, en septiembre de 1995, traía Java <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="apéndice E.1, p. 136" />.
+
+La plataforma también decide qué hace cada lenguaje con un programa. Este suma las masas de tres partículas, en los seis lenguajes que se pueden ejecutar aquí. En C:
+
+<Codigo ejemplo="mapa-de-lenguajes/seis-lenguajes" archivo="masas.c" />
+
+Y en los otros cinco, buscando que se parezcan todo lo posible. Hay una clase o un registro con dos campos, un array y un bucle:
+
+<Codigo ejemplo="mapa-de-lenguajes/seis-lenguajes" archivo="masas.cpp" />
+
+<Codigo ejemplo="mapa-de-lenguajes/seis-lenguajes" archivo="masas.rs" />
+
+<Codigo ejemplo="mapa-de-lenguajes/seis-lenguajes" archivo="Masas.java" />
+
+<Codigo ejemplo="mapa-de-lenguajes/seis-lenguajes" archivo="masas.py" />
+
+<Codigo ejemplo="mapa-de-lenguajes/seis-lenguajes" archivo="masas.js" />
+
+Los seis dicen que la suma es 4, aunque Java y Python escriben `4.0`. Esto es lo que ha quedado en el disco después de ejecutarlos, sin contar lo que habíamos escrito nosotros:
+
+<Salida ejemplo="mapa-de-lenguajes/seis-lenguajes" paso="disco" />
+
+C, C++ y Rust dejan un <T id="ejecutable">ejecutable</T> para este procesador, en el formato de Linux, que se llama ELF. Se puede copiar a otra máquina igual y funciona sin nada más que las bibliotecas del sistema. Java deja dos archivos para su máquina virtual, uno por clase, que no son de ningún procesador y necesitan que esa máquina esté instalada. Python y JavaScript no dejan nada. Quien los ejecuta tiene que tener el intérprete, y en el caso de JavaScript casi todo el mundo lo tiene, porque está en el navegador. Qué hay detrás de cada una de estas maneras es el tema de <C id="lenguaje-e-implementacion" />.
+
+## Quién tiene la última palabra
+
+<Desarrolla tema="libro-implementacion-o-norma" />
+
+Supón que te pones a escribir un compilador de un lenguaje que ya existe. Tarde o temprano darás con un caso raro y querrás saber qué hay que hacer. ¿A quién le preguntas?
+
+A veces la respuesta es un libro. El de Kernighan y Ritchie, de 1978, hizo de referencia de C durante más de diez años, aunque ya entonces había cosas del lenguaje que no salían en él <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 9" />. El de Stroustrup fue, según él, la definición de C++ <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 30" />.
+
+A veces es un programa. Python tiene un manual, y a su lado CPython, el intérprete que escribió Van Rossum y que usa casi todo el mundo. Es su <Define id="implementacion-de-referencia">implementación de referencia</Define>. El manual distingue entre las dos cosas con unos apartes que empiezan por «CPython implementation detail». Solo en el capítulo sobre los objetos hay ocho. Uno dice que `id(x)` es la dirección de memoria de `x`, y otro, que los objetos se borran en cuanto nadie los usa porque CPython lleva la cuenta <F id="08-guide-2026-python-datamodel" en="notas «CPython implementation detail»" />. Son ciertos en CPython, y en otro intérprete de Python podrían no serlo sin que nadie pudiera quejarse.
+
+Y a veces es una norma, un texto que no es de ninguno de los que hacen compiladores. C++ tiene la de ISO, y JavaScript, la de Ecma. Con una norma se puede decir que un compilador está mal. Sin ella solo se puede decir que hace algo distinto de otro.
+
+Rust está en un punto curioso. Su manual se presenta como la referencia principal, y lo primero que avisa es qué hacer si el texto y el compilador no coinciden. Pide que se lo digas, para pensar cuál de los dos tiene razón <F id="10-2026-the-rust-reference-print" en="«Introduction»" />.
+
+Para quien usa el lenguaje la diferencia casi no se nota, hasta que se cambia de compilador. Para quien escribe uno es la mitad del trabajo. Ya has visto lo que les pasó en Microsoft. Copiaban un lenguaje definido por un programa, el de Netscape, del que no tenían el código, y cada fallo de aquel programa era para ellos una regla.
+
+<Predice id="el-fallo-de-date" pregunta="Mientras se escribía la primera norma de JavaScript, Eich quiso arreglar algo suyo que no le gustaba, que `==` cambie de tipo los dos valores antes de compararlos. ¿Qué pasó?">
+  <Opcion>Se arregló. El lenguaje era suyo</Opcion>
+  <Opcion correcta>Se quedó como estaba, por las páginas que ya había</Opcion>
+  <Opcion>Se dejó que cada navegador eligiera</Opcion>
+  <Respuesta>
+
+  Un ingeniero de Microsoft convenció al comité de que era tarde, porque se romperían muchas páginas. Eich había llegado a publicarlo cambiado en JavaScript 1.2, y en la 1.3 volvió a ponerlo como al principio <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§9, p. 38" />. Por eso `1 == "1"` sigue siendo cierto, y de los meses de `Date` no consta ni que se discutiera. La norma no preguntaba cómo tenía que ser el lenguaje, sino que dejaba escrito lo que ya hacía.
+
+  </Respuesta>
+</Predice>
+
+## Un hueco también dice algo
+
+<Desarrolla tema="marcas-sin-fuente" />
+
+Vuelve a la mesa de las fechas, ahora con los doce lenguajes.
+
+<Instrumento id="ins-cuatro-fechas-de-un-lenguaje" escena="los-doce" />
+
+Al ordenar por la norma, ocho de las doce fichas se quedan debajo. No están ahí por lo mismo. De Go sabemos que no la tiene, mientras que FORTRAN tiene varias y lo que falta es saber de cuándo es la primera, que no lo dice ninguno de los documentos que hemos usado. Conviene distinguir los dos casos, porque el segundo se arregla yendo a una biblioteca y el primero no.
+
+Rellenar un hueco es muy tentador. Todo el mundo dice que Java se empezó en 1991, y seguramente sea verdad. El libro blanco cuenta para qué se empezó y no cuándo, y los demás documentos de este capítulo hablan de abril de 1995 en adelante. Aquí la casilla se queda en blanco. Si algún día aparece el documento se rellenará, y mientras tanto nadie se llevará de aquí una fecha creyendo que la hemos comprobado.
+
+Otros lenguajes ni siquiera están en el mapa. De TypeScript sabemos, por la historia de JavaScript, que Microsoft lo presentó en octubre de 2012, y de C#, que se anunció con .NET en junio de 2000 <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="§15, p. 56, y apéndice E, p. 144" />. De dónde tomó cada uno sus ideas no lo cuenta esa historia, y sin eso no hay flechas que dibujar. De Kotlin y de Swift no tenemos nada, salvo que Rust reconoce que le tomó algo a Swift.
+
+Cuando leas una cronología de lenguajes, prueba a hacerle tres preguntas. Qué fecha es la que ha puesto, de las cuatro. De dónde la ha sacado. Y si el año es el de lo que pasó o el del artículo que lo cuenta, porque es un error muy corriente. La historia de Lisp de McCarthy es de 1979 y habla de 1958.
+
+Con el mapa delante se ve de quién es cada idea, y no si era buena. A Java le quitaron los `enum` por sencillez y se los devolvieron. JavaScript se hizo deprisa y ha durado más que muchos lenguajes pensados con calma. Si la fecha no dice nada de la calidad, y el éxito tampoco, hace falta otra manera de juzgar un diseño. Es la pregunta de <C id="criterios-de-diseno-de-lenguajes" />.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-fechas-de-tres" titulo="Las cuatro fechas de otros tres" tipo="lapiz">
+
+Elige tres lenguajes de los que se habla en este volumen y que no estén en la tabla del principio. Por ejemplo, Lisp, Simula y Haskell.
+
+1. Busca sus cuatro fechas y apunta de qué documento sale cada una.
+2. ¿Cuáles se quedan en blanco? Di en cada caso si es que no existe o si es que no la has encontrado.
+3. ¿Hay alguna que venga en dos sitios con años distintos? ¿Con cuál te quedas?
+
+<Pista>
+
+Los capítulos anteriores llevan la fuente al lado de cada fecha. Y fíjate en si hablan de cuándo se tuvo la idea, de cuándo funcionó o de cuándo se publicó el artículo.
+
+</Pista>
+
+<Solucion>
+
+Para Haskell, la mesa ya da las suyas. Se empezó en septiembre de 1987, en una reunión, y el primer compilador casi entero es de agosto de 1990. Norma no tiene, porque su informe es de su propio comité. Cuándo empezó a usarse fuera no lo dice nadie con una fecha.
+
+En Simula hay dos lenguajes con el mismo nombre. El de los objetos es Simula 67, y Simula I funcionaba en enero de 1965 <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="p. 246" />. Si no dices de cuál hablas, cualquier fecha está mal.
+
+En Lisp, la implementación se empezó en otoño de 1958 y el artículo es de 1960. La norma es la de Common Lisp, que es uno de sus descendientes, y a quien la ponga en la casilla de «Lisp» hay que pedirle que lo diga.
+
+Lo que se puede defender en la tercera pregunta es quedarse con el documento más cercano a los hechos y apuntar el otro al lado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-pareja-que-se-da-la-vuelta" titulo="Haskell y Python" tipo="instrumento">
+
+En la mesa de las fechas, con los doce lenguajes:
+
+1. Ordena por cuándo se empezó y después por cuándo funcionó. ¿Qué pareja se da la vuelta? Explícalo con lo que has leído de los dos.
+2. Python también se cruza con otro al pasar de cuándo se empezó a cuándo se extendió. ¿Con cuál, y por qué tardó tanto el otro?
+3. Quita las menos fichas que puedas para que, al pasar de cualquier fecha a cualquier otra, no se dé la vuelta ninguna pareja. ¿Qué cuenta la mesa entonces?
+
+<Pista>
+
+En la tercera, apunta antes todas las parejas que se cruzan. Hay un lenguaje que sale en más de una.
+
+</Pista>
+
+<Solucion>
+
+1. Haskell se empezó dos años antes que Python y funcionó unos meses después. Haskell lo diseñaba un comité, que primero escribió un informe, y el compilador vino después. Python lo escribió una persona en pocos meses, y el programa era el diseño.
+2. Con Erlang, que se empezó en 1986 y no se vendió fuera de Ericsson hasta 1993 <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="§1.1, pp. 3 a 5" />. Era una herramienta de la casa. Python se publicó en cuanto servía para algo.
+3. Las parejas son tres, Haskell con Python, Erlang con Python y C++ con JavaScript. Basta con quitar a Python y a uno de los dos últimos. Con las diez fichas que quedan sale una historia en línea recta y sin sorpresas, y se ha conseguido escondiendo los casos que la estropeaban.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-queda-en-el-disco" titulo="Lo que queda en el disco" tipo="codigo">
+
+Usa el programa de las masas en Python y en Java.
+
+1. Ejecuta `python3 masas.py`. ¿Aparece algún archivo nuevo?
+2. Escribe otro programa que tenga solo la línea `import masas` y ejecútalo. ¿Y ahora?
+3. Borra `Masas.java` y ejecuta `java Masas`. ¿Funciona? ¿Y si borras `masas.py` y repites el paso 2?
+
+<Pista>
+
+Mira si ha aparecido una carpeta que se llama `__pycache__`.
+
+</Pista>
+
+<Solucion>
+
+1. No. CPython traduce el programa a su bytecode, lo ejecuta y no lo guarda.
+2. Aparece `__pycache__/masas.cpython-314.pyc`, con la versión del intérprete en el nombre. Guarda la traducción de lo que se importa, para no repetirla la próxima vez.
+3. Java funciona, porque lo que se ejecuta es el `.class`. Python no encuentra `masas`. El `.pyc` de esa carpeta es una copia para ir más deprisa, y sin el original no se usa.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tirar-de-un-hilo" titulo="Tirar de un hilo" tipo="diseno">
+
+Escoge una de las ideas que Rust reconoce haber tomado y averigua de dónde la había sacado el lenguaje que se la prestó.
+
+1. ¿Hasta dónde llegas con un documento detrás de cada paso?
+2. ¿En qué paso te tienes que conformar con un parecido?
+3. Dibuja la cadena con dos clases de flechas, una para cada caso.
+
+<Pista>
+
+Erlang es un buen principio. Su autor cuenta a qué lenguaje le estaba añadiendo cosas.
+
+</Pista>
+
+<Solucion>
+
+Con los mensajes de Erlang se llega bastante atrás. En 1986, Joe Armstrong estaba añadiendo procesos a Prolog para programar centrales de teléfonos, y la primera versión de Erlang, de finales de 1987, estaba escrita en Prolog y usaba su sintaxis <F id="09-2003-armstrong-making-reliable-distributed-systems-erlang-thesis" en="§1.1, p. 3" />. De Prolog a Erlang y de Erlang a Rust hay dos flechas con documento.
+
+Pero lo que Rust tomó de Erlang fueron los mensajes, y Prolog no los tenía. La cadena que se puede dibujar es la del lenguaje, y la de la idea se corta antes. Es fácil que en tu dibujo pase lo mismo. Las flechas del mapa van de un lenguaje a otro, y cada una lleva encima ideas distintas.
+
+</Solucion>
+
+</Ejercicio>

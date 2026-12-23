@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'tipo-de-funcion',
   nombre: 'tipo de función',
   ingles: 'function type',
-  variantes: ['tipo de una función', 'tipos de función', 'firma'],
+  variantes: ['tipo de una función', 'tipos de función'],
   necesidad:
     'Una tabla guarda funciones y hay que decir cuáles caben. No basta con que tengan los mismos parámetros, porque una puede devolver otra cosa o lanzar excepciones.',
   definicion:

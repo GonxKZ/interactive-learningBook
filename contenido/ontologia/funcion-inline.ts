@@ -2,7 +2,7 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'funcion-inline',
-  nombre: 'función `inline`',
+  nombre: 'función inline',
   ingles: 'inline function',
   variantes: ['funciones inline', 'inline'],
   necesidad:

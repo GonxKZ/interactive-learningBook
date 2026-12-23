@@ -1,8 +1,8 @@
 {
   "id": "funciones/prohibir",
-  "huella": "d3ef49ca2aaed8ca91b0ce2b75dc5f913ae7975b635ab3e2cd64c0aaf58a277d",
+  "huella": "45f21bb6efa6270731f7c2314ac56dd2fc1e811b6499cadc13e496acfdb3ee51",
   "huellas": {
-    "manifiesto": "c1fb9f26e2b958a18af493ec874817fe983372c7c5428e62511dc686140e8518",
+    "manifiesto": "8760052d1adbace8d6992196013047decb366ccde76002da0a85c1b6fd719388",
     "archivos": [
       {
         "nombre": "vidas.cpp",
@@ -15,10 +15,14 @@
       {
         "nombre": "igual.cpp",
         "huella": "b6aa9abd12d6ab4836fd66153d134d07df3cd92ed314a90d016e31f4cc57a9bb"
+      },
+      {
+        "nombre": "largo.cpp",
+        "huella": "98442287b54c243ffa15e9e53adff13bc5a18afd9e28eb835a4f7e34e8a7d1eb"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:18:27.231Z",
+  "ejecutado": "2026-12-23T06:30:29.648Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -57,6 +61,22 @@
       "senal": null,
       "salida": "false\nfalse\n",
       "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c largo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "largo.cpp: In function ‘int main()’:\nlargo.cpp:7:16: error: call of overloaded ‘poner_vidas(long int)’ is ambiguous\n    7 |     poner_vidas(2L);\n      |     ~~~~~~~~~~~^~~~\nlargo.cpp:7:16: note: there are 2 candidates\nlargo.cpp:3:6: note: candidate 1: ‘void poner_vidas(int)’\n    3 | void poner_vidas(int cuantas) { std::println(\"{} vidas\", cuantas); }\n      |      ^~~~~~~~~~~\nlargo.cpp:4:6: note: candidate 2: ‘void poner_vidas(double)’ (deleted)\n    4 | void poner_vidas(double) = delete(\"las vidas van enteras\");\n      |      ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "largo-clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c largo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "largo.cpp:7:5: error: call to 'poner_vidas' is ambiguous\n    7 |     poner_vidas(2L);\n      |     ^~~~~~~~~~~\nlargo.cpp:3:6: note: candidate function\n    3 | void poner_vidas(int cuantas) { std::println(\"{} vidas\", cuantas); }\n      |      ^\nlargo.cpp:4:6: note: candidate function has been explicitly deleted\n    4 | void poner_vidas(double) = delete(\"las vidas van enteras\");\n      |      ^\n1 error generated.\n"
     }
   ]
 }

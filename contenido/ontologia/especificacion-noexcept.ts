@@ -2,9 +2,9 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'especificacion-noexcept',
-  nombre: 'especificación `noexcept`',
+  nombre: 'especificación noexcept',
   ingles: 'noexcept specification',
-  variantes: ['noexcept', 'especificación noexcept'],
+  variantes: ['noexcept', 'especificaciones noexcept'],
   necesidad:
     'Un `std::vector` que crece tiene que pasar sus elementos a otro sitio. Si moverlos puede fallar a la mitad, se quedan unos aquí y otros allí, y necesita saberlo antes de empezar.',
   definicion:

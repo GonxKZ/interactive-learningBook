@@ -4,7 +4,8 @@
   "archivos": [
     "vidas.cpp",
     "prohibida.cpp",
-    "igual.cpp"
+    "igual.cpp",
+    "largo.cpp"
   ],
   "pasos": [
     {
@@ -45,6 +46,24 @@
         "salida": {
           "contiene": "false"
         }
+      }
+    },
+    {
+      "id": "largo",
+      "titulo": "Con un long",
+      "orden": "g++ -std=c++26 -Wall -Wextra -c largo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘poner_vidas(long int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "largo-clang",
+      "titulo": "Con un long, en Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra -c largo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'poner_vidas' is ambiguous"
       }
     }
   ],

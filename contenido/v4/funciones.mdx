@@ -56,7 +56,7 @@ El <Define id="tipo-de-funcion">tipo de una función</Define> se escribe como su
 
 La norma da la lista en una frase. Forman parte del tipo lo que devuelve, los tipos de los parámetros, `&` o `&&`, `const` y `volatile`, y la especificación de excepciones. No forman parte los argumentos por defecto ni la cláusula `requires` del final <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 12" />. En el borrador que el comité tiene abierto, la frase sigue siendo la misma <F id="07-spec-2026-eel-dcl-fct" en="[dcl.fct], párr. 13" />. De los atributos, de `static` y de `inline` ni siquiera habla, porque son de la declaración y no del tipo.
 
-`noexcept` entró en el tipo con C++17. Hasta entonces, una tabla no podía pedir que sus funciones prometieran no lanzar, así que quien la escribía tenía que ponerlo en un comentario y confiar.
+`noexcept` entró en el tipo con C++17. Hasta entonces, un alias como `Accion` no podía llevar la promesa, así que una tabla la pedía en un comentario y confiaba.
 
 En el laboratorio puedes ir quitando piezas de una declaración y ver cuáles cambian el tipo. Antes de cada una, di qué va a pasar.
 
@@ -143,7 +143,7 @@ Si se pone `auto` y no se pone la flecha, el compilador mira los `return` y lo d
 
 <Salida ejemplo="funciones/retorno" paso="sin-definir" />
 
-Por eso una función con `auto` y sin flecha no puede estar declarada en una cabecera y definida en otro archivo, porque quien incluye la cabecera no ve el cuerpo. Las reglas de la deducción están en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
+Por eso no sirve declarar una función con `auto` y sin flecha en una cabecera y definirla en otro archivo. Quien incluye la cabecera no ve el cuerpo, y no puede llamarla. Las reglas de la deducción están en <C id="deduccion-con-auto">Lo que deducen auto y decltype</C>.
 
 ## Un valor que se pone en cada llamada
 
@@ -303,7 +303,7 @@ Un <Define id="atributo">atributo</Define> va entre dobles corchetes y le dice a
 
 `[[nodicard]]` no es un error. Un compilador que no conoce un atributo tiene que ignorarlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.12.1, párr. 6" />, para que un programa que usa `[[gnu::hot]]` compile también donde no lo entienden. El precio es que una errata te deja sin el aviso que creías tener. Los dos compiladores lo dicen, y Clang hasta propone el nombre bueno.
 
-Los de la norma se reparten en tres grupos:
+Los más usados de la norma se reparten en tres grupos:
 
 | | Qué hace |
 |---|---|
@@ -356,7 +356,7 @@ Cuando la excepción llega a la salida de `leer_seguro` se llama a `std::termina
 
 <Salida ejemplo="funciones/noexcept" paso="a-la-vista" />
 
-`noexcept(leer(3))`, con algo entre los paréntesis, es otra cosa. Es una pregunta que se contesta al compilar, sin llamar a `leer`. Dice si todo lo que hay en esa expresión ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.7" />. Los destructores cuentan como si lo hubieran prometido, aunque no se escriba <F id="07-spec-2026-eel-except-spec" en="[except.spec], párr. 4" />. La primera línea de la salida es `false true` por eso.
+`noexcept(leer(3))`, con algo entre los paréntesis, es otra cosa. Es una pregunta que se contesta al compilar, sin llamar a `leer`. Dice si todo lo que hay en esa expresión ha prometido no lanzar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.7" />. Por eso la primera línea de la salida es `false true`, un valor para cada función. Los destructores cuentan como si lo hubieran prometido, aunque no se escriba <F id="07-spec-2026-eel-except-spec" en="[except.spec], párr. 4" />.
 
 La pregunta la hacen sobre todo las bibliotecas. Cuando un `std::vector` se queda sin sitio y tiene que llevar sus elementos a otro, los mueve si moverlos no puede fallar, y si no, los copia, que es más lento pero deja los viejos enteros. Un `noexcept` olvidado en un constructor se paga ahí, y lo medimos en <C id="mover">Mover un objeto</C>.
 
@@ -396,7 +396,7 @@ Si la ficha tiene nombre, presta el texto. Si está de paso, se lo saca de dentr
 
 <Salida ejemplo="funciones/prestar-el-nombre" paso="solo-con-nombre" />
 
-Si una de las versiones lleva `&` o `&&`, tienen que llevarlo todas las que reciben lo mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, párrs. 3 y 4" />. Qué es exactamente «estar de paso» se ve en <C id="categorias-de-valor">Categorías de valor</C>.
+Si una de las versiones lleva `&` o `&&`, ponlo en todas las que reciben lo mismo. Hasta C++20 era obligatorio. Ahora la norma deja convivir `f() &` con `f() const`, porque el objeto que esperan no es del mismo tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, párrs. 3 y 4" />, y <Epi c="observacion">Clang 21 lo compila, pero GCC 15.2 sigue dando un error</Epi>. Qué es exactamente «estar de paso» se ve en <C id="categorias-de-valor">Categorías de valor</C>.
 
 ## Guardar cuál de las funciones de una clase
 
@@ -428,7 +428,7 @@ Este programa mira las dos palabras. `Enemigo` hereda de `Pieza`, que tiene func
 
 <Epi c="abi">La primera palabra, `ptr`, es la dirección de la función si no es virtual. Si lo es, es 1 más la distancia, en bytes, al sitio que le toca en la tabla de funciones virtuales. La segunda, `adj`, es lo que hay que sumarle a la dirección del objeto</Epi> <F id="06-2026-itanium-cxx-abi" en="§2.3.2" />. `pintar` tiene un 17, que es 1 más 16. El destructor virtual ocupa los dos primeros sitios de la tabla, de 8 bytes cada uno, y `pintar` va después.
 
-El 1 sirve para distinguirlas. Las direcciones de las funciones de una clase son siempre pares en esta ABI, así que un número impar solo puede ser un sitio de la tabla. En los rayos X se ve al compilador hacer la pregunta:
+El 1 sirve para distinguirlas. En x86-64 las direcciones de las funciones de una clase son siempre pares, así que un número impar solo puede ser un sitio de la tabla. En ARM de 32 bits pueden ser impares, y la marca va en la otra palabra <F id="06-2026-itanium-cxx-abi" en="§2.3.2" />. En los rayos X se ve al compilador hacer la pregunta:
 
 <RayosX id="rx-puntero-a-miembro-dos-palabras" />
 
@@ -451,6 +451,12 @@ GCC no dice nada con `-Wall -Wextra`, y salen 2 vidas. Clang avisa. Se puede hac
 <Salida ejemplo="funciones/prohibir" paso="prohibida" />
 
 Una función con `= delete` existe para el compilador. Entra en la elección como las demás, y si gana, la llamada es un error <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.5.3, párr. 2" />. Sin ella ganaría la otra. El texto entre paréntesis es de C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.6.3, párr. 2" />. <Epi c="observacion">GCC 15.2 y Clang 21 lo aceptan con `-std=c++26`, y también con C++23 si se les perdona el aviso.</Epi>
+
+Al ponerla, una llamada con un `long`, que antes compilaba, deja de hacerlo. De `long` se pasa igual de mal a `int` que a `double`, y ahora las dos están ahí para elegir:
+
+<Codigo ejemplo="funciones/prohibir" archivo="largo.cpp" resalta="3,4,7" />
+
+<Salida ejemplo="funciones/prohibir" paso="largo-clang" />
 
 Se usa mucho para que un objeto no se pueda copiar, y eso está en <C id="construir-y-destruir">Construir y destruir</C>. Vale para cualquier función.
 

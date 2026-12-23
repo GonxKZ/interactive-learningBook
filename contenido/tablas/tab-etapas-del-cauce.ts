@@ -124,20 +124,7 @@ const tabla: TablaExplicada = {
           causa: 'Los valores mezclados de ese píxel, y las texturas que quiera leer.',
           citas: [{ recurso: '15_lib_2020_de_vries_learnopengl_complete_book', lugar: 'cap. 6, p. 49' }],
         },
-        {
-          columna: 'Qué deja',
-          causa: 'Un color con su alfa. Si quiere, también otra profundidad.',
-          casos: [
-            {
-              cuando: 'Escribe la profundidad',
-              pasa: 'Se tiene que ejecutar en todos los fragmentos, también en los tapados.',
-              visto: {
-                ejemplo: 'del-triangulo-al-pixel/profundidad',
-                linea: 'escribe la profundidad  de cerca a lejos  655360, de lejos a cerca  655360',
-              },
-            },
-          ],
-        },
+        { columna: 'Qué deja', causa: 'Un color con su alfa. Si quiere, también otra profundidad.' },
         {
           columna: 'Quién decide lo que hace',
           causa: 'El programa es tuyo.',

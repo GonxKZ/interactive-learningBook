@@ -88,7 +88,7 @@ export const mesaDelEval: Mesa<Configuracion, Estado, Accion, Suceso> = {
       horizonte: 30,
       prediccion: {
         segun: 'las-dos-historias',
-        pregunta: 'El programa es el mismo a los dos lados. ¿Qué da en cada uno?',
+        pregunta: '¿Qué da en cada lado, si el programa es el mismo?',
         opciones: RESULTADOS,
         correcta: ([una, otra]) => {
           const [a, b] = [resultado(una.estado), resultado(otra.estado)];

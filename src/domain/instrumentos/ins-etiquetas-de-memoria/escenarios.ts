@@ -29,7 +29,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [2, 4, 6],
     prediccion: {
       segun: 'esta-historia',
-      pregunta: 'Los bytes 24, 31 y 32 no son del bloque. ¿En cuántos de los tres avisa el procesador?',
+      pregunta: '¿En cuántos de los bytes 24, 31 y 32, que no son del bloque, avisa el procesador?',
       opciones: ['En los tres', 'En uno', 'En ninguno'],
       correcta: ([{ estado }]) => {
         if (avisos(estado) === 0) return 2;
@@ -49,7 +49,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     fotogramas: [1, 2, 4, guionDelViejo.length],
     prediccion: {
       segun: 'esta-historia',
-      pregunta: `De las ${REUTILIZACIONES} veces que se usa el puntero viejo, ¿en cuántas no avisa nadie?`,
+      pregunta: `¿En cuántas de las ${REUTILIZACIONES} veces que se usa el puntero viejo no avisa nadie?`,
       opciones: ['En ninguna', 'En una', 'En dos o más'],
       correcta: ([{ estado }]) => Math.min(callados(estado), 2),
       explicacion: ([{ estado }]) =>

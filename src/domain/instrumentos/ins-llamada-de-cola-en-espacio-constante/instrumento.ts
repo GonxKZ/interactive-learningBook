@@ -45,7 +45,7 @@ export const mesaDeLaCola: Mesa<Configuracion, Estado, Accion, Suceso> = {
         'Mira cuándo se hace la primera suma. Hasta entonces, cada marco guarda el número que le toca sumar.',
       configuracion: { programa: 'suma', n: 5, reutiliza: true },
       horizonte: 30,
-      fotogramas: [0, 3, 6, 9, 12],
+      fotogramas: [0, 3, 6, 9, 11],
     },
     {
       id: 'sin-nada-pendiente',

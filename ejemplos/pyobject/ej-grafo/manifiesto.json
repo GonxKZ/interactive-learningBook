@@ -1,0 +1,21 @@
+{
+  "id": "pyobject/ej-grafo",
+  "titulo": "Cuatro nodos y una referencia de fuera",
+  "archivos": [
+    "grafo.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 grafo.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se lleva 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

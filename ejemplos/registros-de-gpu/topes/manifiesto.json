@@ -4,6 +4,7 @@
   "archivos": [
     "mezclar.cu",
     "topes.cu",
+    "por-bloques.cu",
     "parejas.cu",
     "contar.py"
   ],
@@ -54,6 +55,21 @@
         "salida": {
           "patron": "^ +6 +64 +47 +17$"
         }
+      }
+    },
+    {
+      "id": "por-bloques",
+      "titulo": "Las versiones de tres y de seis, con uno a seis bloques para cada SM",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloques.cu -o por-bloques && ./por-bloques",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +6 +360 "
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
       }
     },
     {

@@ -123,7 +123,11 @@ Las sesenta y cuatro cuentas están en todas. En la última versión hay además
 
 Las cuentas se reparten entre las cuatro particiones, y cada una puede lanzar la suya en el mismo ciclo, con unidades para los 32 carriles. Las lecturas y las escrituras van por otro lado. Un SM tiene dieciséis unidades de carga <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />, y a un warp le hacen falta 32. Con todas trabajando a la vez, una lectura de un warp las ocupa dos ciclos, y en esos dos ciclos el SM entero podría haber lanzado ocho cuentas, así que solo con eso el bucle ya sería ocho veces más lento.
 
-Falta sumar dónde están los datos. Son 240 bytes por hilo, y con seis bloques hay 1536 hilos en el SM. Juntos son 360 KiB y la L1 mide 128, de manera que muchos valores derramados ya han salido de ella cuando se vuelven a pedir y hay que ir a buscarlos a la L2. Con cuatro bloques salen 88 KiB, que sí caben.
+Cabe otra explicación. Son 240 bytes por hilo, y con seis bloques hay 1536 hilos en el SM. Juntos son 360 KiB y la L1 mide 128, así que quizá el tiempo se vaya en traer de la L2 los valores que ya no caben. Para salir de dudas hemos lanzado las versiones de tres y de seis con menos bloques, de manera que a cada SM le tocaran uno, dos y hasta seis:
+
+<Salida ejemplo="registros-de-gpu/topes" paso="por-bloques" />
+
+La última columna es lo que añade cada bloque a la versión que derrama. Es más o menos lo mismo en los dos primeros, que caben en la L1, que en los cuatro siguientes, que ya no. <Epi c="observacion">Lo que se paga en este kernel es el paso por las unidades de carga, y no lo lejos que acaban los valores.</Epi>
 
 <Epi c="observacion">Con cuatro bloques, dieciocho accesos en el bucle bastan para que tarde más de cuatro veces lo que con tres.</Epi> En este kernel no compensa derramar ni uno. En otro que pasara el rato esperando a la <T id="memoria-global" adelanto="la que se pide con cudaMalloc, que ven todos los hilos y está en la tarjeta">memoria global</T>, los ocho warps de más podrían ganar lo que cuestan unos pocos derrames, y la guía lo reconoce <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />. No hay regla. Se compila con varios topes y se mide, que es lo que haremos en <C id="ocupacion-y-techos">el capítulo de la ocupación y los techos</C>.
 

@@ -1,8 +1,8 @@
 {
   "id": "registros-de-gpu/topes",
-  "huella": "b157a121d865177b086d79ebf62b922a4ec0d0b2c946d0850a7c7dc6b9111d67",
+  "huella": "09b459191b9ba0bff07d49bd931b81b31dc29c1e20e2fa4ae36e23e95bc7ea77",
   "huellas": {
-    "manifiesto": "3bca5a9a67cece46c88663e83231b700f97c4439a612a6f4760594c1b3639bc1",
+    "manifiesto": "8288fedb969b3d07fdf4e22091757c84475dfdb6d69eb7376c85126036217a71",
     "archivos": [
       {
         "nombre": "mezclar.cu",
@@ -11,6 +11,10 @@
       {
         "nombre": "topes.cu",
         "huella": "fc8f47be83d5fe2cec7036bb100631e8dbfe627512f4e636d8d835beb179b728"
+      },
+      {
+        "nombre": "por-bloques.cu",
+        "huella": "4afe3859835794bfc2db2e2704b4e0fa251350540dd3e44e2d8fe7a36cb74f19"
       },
       {
         "nombre": "parejas.cu",
@@ -22,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:01:41.051Z",
+  "ejecutado": "2026-12-23T05:24:58.133Z",
   "herramientas": {
     "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -33,10 +37,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1400,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 40.02
+    "carga": 46.35
   },
   "pasos": [
     {
@@ -69,6 +73,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "pedidos   FFMA   LDL   STL\n   1     64     0     0\n   2     64     0     0\n   3     64     0     0\n   4     64    12     6\n   5     64    39    17\n   6     64    47    17\n",
+      "errores": ""
+    },
+    {
+      "id": "por-bloques",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloques.cu -o por-bloques && ./por-bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques en  KiB de pila  ms sin     ms con     ms que suma\ncada SM     en cada SM   derrames   derrames   el ultimo bloque\n     1           60        0.14       0.83         0.83\n     2          120        0.13       1.47         0.64\n     3          180        0.23       2.16         0.69\n     4          240        0.26       2.84         0.68\n     5          300        0.34       3.53         0.69\n     6          360        0.37       4.15         0.63\n",
       "errores": ""
     },
     {

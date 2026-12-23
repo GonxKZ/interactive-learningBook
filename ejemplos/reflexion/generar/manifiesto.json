@@ -1,0 +1,34 @@
+{
+  "id": "reflexion/generar",
+  "titulo": "Un programa que escribe otro",
+  "archivos": [
+    "estados.hpp",
+    "estados-de-hoy.hpp",
+    "generar.awk"
+  ],
+  "pasos": [
+    {
+      "id": "bien",
+      "titulo": "Con el archivo de siempre",
+      "orden": "awk -f generar.awk estados.hpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"agachado\""
+        }
+      }
+    },
+    {
+      "id": "mal",
+      "titulo": "Con el de hoy",
+      "orden": "awk -f generar.awk estados-de-hoy.hpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "agachadoandando"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,6 +1,6 @@
 {
   "id": "trabajos-del-fotograma/particulas",
-  "huella": "ef6e24494af50e0d25e2f6664c69c358a7bfcc15f9582cbd3e23bec81a58da53",
+  "huella": "906102152dc32c2c073e6bd787256dcf4f31917d8c56b7e5fa96ded6e9a938a9",
   "huellas": {
     "manifiesto": "ffb8da2d57d76ecbb7675aa40d6b695f8514950f8df4e4c7cb7e1686e366cbd3",
     "archivos": [
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "trabajos.hpp",
-        "huella": "bb41ed31ba2e3e606aa67fca103c3da4ec9d57f948ed968fd1abb45ff69eba9d"
+        "huella": "1a2e5d725dfac582ada826192126047f51c071f41a93b7fff149969a83d2b7f6"
       },
       {
         "nombre": "cambia.S",
@@ -46,7 +46,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:39:23.458Z",
+  "ejecutado": "2026-12-23T06:19:53.839Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

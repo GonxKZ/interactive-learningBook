@@ -118,7 +118,7 @@ La fibra 1 se queda a la mitad de `animar_todos` y la 2 hace los trabajos. Cuand
 
 <Codigo ejemplo="trabajos-del-fotograma/trabajos" archivo="trabajos.hpp" region="bucle" />
 
-Las que ya pueden seguir van antes que los trabajos por empezar. Si fuera al revés se empezarían cada vez más cosas y se acabarían pocas, y cada una a medias ocupa una pila.
+Todo el que lanza algo tiene que esperarlo, porque el contador al que se resta suele estar en su pila. Y las fibras que ya pueden seguir van antes que los trabajos por empezar. Si fuera al revés se empezarían cada vez más cosas y se acabarían pocas, y cada una a medias ocupa una pila.
 
 El caso que se paraba ahora termina:
 
@@ -290,7 +290,7 @@ Y con los trozos cuatro veces menores tarda una décima más que con los de la m
   </Respuesta>
 </Predice>
 
-Los huecos no están en las partes que se dividen. Están al lado de las que no, los cuatro milisegundos de resolver contactos y los seis de grabar órdenes, en los que un núcleo trabaja y cinco esperan. Son diez milisegundos en los que cinco núcleos no hacen nada. Partir más lo que ya iba en paralelo apenas toca eso.
+Los huecos no están en las partes que se dividen. Están al lado de las que no, que son los cuatro milisegundos de los mandos y el jugador, los cuatro de resolver contactos y los seis de grabar órdenes. En esos catorce un núcleo trabaja y cinco esperan. Quedan 86 milisegundos de trabajo, y aunque se repartieran sin perder nada serían 14,3 más con seis núcleos. Partiendo cada vez más fino no se puede bajar de 28,3, y con los trozos a la mitad ya eran 29.
 
 Por eso lo primero que se dibuja al medir un motor es algo como la tabla de letras del principio, con una fila por núcleo y el tiempo hacia la derecha. En ella se ven los huecos, y mirando dónde acaba cada uno se ve quién lo tenía parado. Un hueco se puede quitar de tres maneras. Partiendo el trabajo que lo causa, quitando una espera que en realidad no hacía falta o poniendo en él algo de otra cosa.
 
@@ -455,7 +455,7 @@ En este fotograma hay ocho hilos. El trabajo que lo empieza lanza 20 personajes 
 <Instrumento id="ins-planificador-de-trabajos" />
 
 1. En el peor de los casos, ¿cuántos trabajos pueden estar esperando a la vez?
-2. ¿Con cuántas fibras no se atasca nunca?
+2. En el sistema de este capítulo, ¿con cuántas fibras no se atasca nunca?
 3. Alguien cambia el código para que cada rayo que da en un cristal lance otro y lo espere. ¿Cuántas harían falta ahora?
 
 <Pista>
@@ -473,7 +473,7 @@ En la tercera, los 60 rayos pueden dar todos en un cristal.
 <Solucion>
 
 1. Los 20 personajes y el que los lanzó, 21.
-2. Con 21 + 8 = 29. Puede que con menos funcione casi siempre, porque es difícil que los 20 estén esperando a la vez cuando los rayos se despiertan pronto. El día que coincidan, el juego se para.
+2. Con 21 + 8 = 29. Puede que con menos funcione casi siempre, porque es difícil que los 20 estén esperando a la vez cuando los rayos se despiertan pronto. El día que coincidan, el juego se para. Otro sistema puede pedir menos. Si el hilo que no encuentra fibra se queda girando hasta que haya una, en lugar de darse por perdido, bastan 22, una por cada espera y otra que trabaje.
 3. Pueden esperar los 60 rayos, además de los 21 de antes. Son 81 + 8 = 89. Y si el segundo rayo también puede dar en un cristal ya no hay ningún número que valga, y hay que ponerle un tope a los rebotes.
 
 Con menos fibras que hilos los que se quedan sin ninguna no hacen nada, aunque haya trabajos.

@@ -5,19 +5,22 @@
 // Varios trabajos a la vez, y cada uno lanza dos y los espera.
 void probar(int hilos, int fibras, int padres) {
     Sistema s{hilos, fibras};
-    std::atomic<int> hechos = 0, esperando = 0;
+    std::atomic<int> hechos = 0;
+    std::atomic<bool> todos = false;  // han llegado a esperar a la vez
     std::barrier a_la_vez{padres};
     s.correr([&] {
         // region: padre
         auto hijo = [&] {
-            while (esperando < padres) std::this_thread::yield();
+            while (!todos) {
+                if (s.esperando() == padres + 1) todos = true;
+                std::this_thread::yield();
+            }
             ++hechos;
         };
         auto padre = [&] {
             a_la_vez.arrive_and_wait();  // todos empiezan juntos
             Contador c;
             s.lanzar({{hijo}, {hijo}}, c);
-            ++esperando;
             s.esperar(c);
         };
         // endregion

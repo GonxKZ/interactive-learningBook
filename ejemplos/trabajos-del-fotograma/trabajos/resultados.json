@@ -1,12 +1,12 @@
 {
   "id": "trabajos-del-fotograma/trabajos",
-  "huella": "a4e7f53bf86a745490903421c47f0f73e7b97f613b0eec29518519682b54a262",
+  "huella": "456961fc952cd9e9b1f491dd32c89cafede0edf2fc63ccc51bf942c294d4f9f5",
   "huellas": {
     "manifiesto": "264880554aa35e0c5c76714144bd218142429c737696349853c922b0c8fa51dd",
     "archivos": [
       {
         "nombre": "trabajos.hpp",
-        "huella": "bb41ed31ba2e3e606aa67fca103c3da4ec9d57f948ed968fd1abb45ff69eba9d"
+        "huella": "1a2e5d725dfac582ada826192126047f51c071f41a93b7fff149969a83d2b7f6"
       },
       {
         "nombre": "cambia.S",
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "fibras.cpp",
-        "huella": "d8400ad8240b8b057608903310644fc36a8075cc14cf8da1c34df86e49797b9d"
+        "huella": "065e464309ce2b4b29c9b811599b7511912885ffe6819cd3aa05448e60094b04"
       },
       {
         "nombre": "despues.cpp",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:34:40.978Z",
+  "ejecutado": "2026-12-23T06:17:09.981Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

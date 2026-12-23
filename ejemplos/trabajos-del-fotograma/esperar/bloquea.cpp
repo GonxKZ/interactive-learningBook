@@ -8,6 +8,12 @@
 #include <thread>
 #include <vector>
 
+// Lo que espera un trabajo: cuántos faltan y si ya se ha dormido por ellos.
+struct Espera {
+    int quedan;
+    bool dormido = false;
+};
+
 // Un grupo de hilos corriente. Quien espera a un trabajo duerme su hilo.
 class Grupo {
 public:
@@ -18,24 +24,25 @@ public:
     }
 
     // region: esperar
-    // Duerme hasta que `quedan` llegue a cero. Devuelve falso si no puede
-    // llegar nunca, porque ya no hay ningún hilo despierto que lo haga.
-    bool esperar(int& quedan) {
+    // Duerme hasta que no quede ninguno. Devuelve falso si eso no puede
+    // pasar, porque todos los hilos están dormidos esperando a alguien.
+    bool esperar(Espera& e) {
         std::unique_lock guarda{cerrojo};
-        ++dormidos;
-        if (dormidos == hilos && !cola.empty()) sin_salida = true;
+        if (e.quedan == 0) return true;
+        e.dormido = true;
+        if (++dormidos == hilos) sin_salida = true;
         algo.notify_all();
-        algo.wait(guarda, [&] { return quedan == 0 || sin_salida; });
-        --dormidos;
-        return quedan == 0;
+        algo.wait(guarda, [&] { return e.quedan == 0 || sin_salida; });
+        return e.quedan == 0;
+    }
+
+    void acabar_uno(Espera& e) {
+        std::lock_guard guarda{cerrojo};
+        if (--e.quedan > 0) return;
+        if (e.dormido) --dormidos;  // desde ahora ya puede seguir
+        algo.notify_all();
     }
     // endregion
-
-    void acabar_uno(int& quedan) {
-        std::lock_guard guarda{cerrojo};
-        --quedan;
-        algo.notify_all();
-    }
 
     void trabajar(const std::atomic<bool>& fin) {
         for (;;) {
@@ -70,13 +77,13 @@ void probar(int hilos, int padres) {
     // region: padre
     auto padre = [&] {
         a_la_vez.arrive_and_wait();  // todos empiezan juntos
-        int quedan = 2;
+        Espera dos{2};
         for (int i = 0; i < 2; ++i)
             g.lanzar([&] {
                 ++hechos;
-                g.acabar_uno(quedan);
+                g.acabar_uno(dos);
             });
-        if (!g.esperar(quedan)) ++atascados;
+        if (!g.esperar(dos)) ++atascados;
         if (++acabados == padres) fin = true, g.despertar();
     };
     // endregion

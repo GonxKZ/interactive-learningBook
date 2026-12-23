@@ -82,6 +82,7 @@ public:
     // endregion
 
     // Pone a trabajar a los hilos y vuelve cuando acaba el primer trabajo.
+    // Lo que otros hayan lanzado sin esperarlo se queda sin hacer.
     void correr(std::function<void()> primero) {
         Contador c;
         fin = &c;
@@ -96,6 +97,10 @@ public:
     int fibra_actual() { return este_hilo().fibra->numero; }
     int hilo_actual() { return este_hilo().numero; }
     int mas_fibras_a_la_vez() const { return maximo; }
+    int esperando() {
+        std::lock_guard guarda{cerrojo};
+        return static_cast<int>(en_espera.size());
+    }
 
 private:
     struct Hilo {
@@ -125,6 +130,7 @@ private:
                 pasar_a(f, nullptr);
             } else if (std::optional<Trabajo> t = siguiente()) {
                 t->hacer();
+                t->hacer = nullptr;  // lo que guardara, antes de avisar
                 const int quedan = --t->avisa->quedan;
                 if (quedan == 0 && t->avisa == fin) acabado = true;
             } else {

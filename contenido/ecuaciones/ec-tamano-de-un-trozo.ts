@@ -72,7 +72,7 @@ const ecuacion: Ecuacion = {
     desarrollo: ['8000 / 8 + 8000 / 64 + 64 · 1 / 8', '1000 + 125 + 8', '1133 µs'],
   },
   limites:
-    'Es un mal caso, en el que el último trozo empieza cuando los demás hilos ya acaban. Supone trozos iguales y que varios hilos pueden coger trabajo a la vez. Si la cola tiene un solo cerrojo, el tercer sumando crece más.',
+    'La cuenta es nuestra, y de *pbrt* sale solo la regla de los ocho trozos por hilo. Es un mal caso, en el que el último trozo empieza cuando los demás hilos ya acaban. Supone trozos iguales y que varios hilos pueden coger trabajo a la vez. Si la cola tiene un solo cerrojo, el tercer sumando crece más.',
   cita: { recurso: '15_lib_2023_pharr_jakob_humphreys_pbrt4_parallelism', lugar: '§B.6.5' },
 };
 

@@ -1,16 +1,16 @@
 {
   "id": "trabajos-del-fotograma/esperar",
-  "huella": "7337f6d132978ab88ccc0afef7f0c8fa7909fe66f5c742ff36f27765eaba5ac9",
+  "huella": "19522ec7d097b31349bd3635d3857f3a3253205bcc474c9dea542c70324b86ac",
   "huellas": {
     "manifiesto": "a010ec44af3a212c1ae730c038525933fa425e92074390a3e7b97719c4f11bc9",
     "archivos": [
       {
         "nombre": "bloquea.cpp",
-        "huella": "9bcdab37bc6ac125ff161d4cce762ec3eb0f32c7a3ae14b4c77035098cf6d943"
+        "huella": "2aeda7ac6e74bd6c60a393f195ca097751c5f1d757eff0231d1132b85d9f4a72"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:35:12.604Z",
+  "ejecutado": "2026-12-23T06:14:10.205Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

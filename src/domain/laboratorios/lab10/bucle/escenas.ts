@@ -338,6 +338,44 @@ const noDaTiempo: Escena = {
   },
 };
 
+/** Un paso que cabe dos veces en una imagen junto al dibujo, y otro que por una décima ya no cabe. */
+const POR_LOS_PELOS: Configuracion = { ...LENTA, costeDelPaso: 6300, hasta: 1_000_000 };
+const POR_UNA_DECIMA: Configuracion = { ...POR_LOS_PELOS, costeDelPaso: 6400 };
+
+/** Las imágenes que se ven en un segundo cuando el bucle ya se ha estabilizado. */
+function imagenesPorSegundo({ estado }: Fin): number {
+  const visibles = estado.fotogramas.flatMap(({ dibujo }) => dibujo?.visibleEn ?? []).slice(-20);
+  const [primera = 0] = visibles;
+  return Math.round(((visibles.length - 1) * MICROS) / ((visibles.at(-1) ?? 0) - primera));
+}
+
+const unaDecimaDeMas: Escena = {
+  id: 'una-decima-de-mas',
+  titulo: 'Una décima de milisegundo de más',
+  invitacion:
+    'Los pasos son de 10 ms y dibujar cuesta 4. La pantalla cambia de imagen 60 veces por segundo, y lo que no llega a tiempo espera a la siguiente.',
+  configuracion: POR_LOS_PELOS,
+  comparar: {
+    rotulos: ['El paso cuesta 6,3 ms', 'El paso cuesta 6,4 ms'],
+    configuracion: POR_UNA_DECIMA,
+  },
+  horizonte: 240,
+  fotogramas: [0, 20, 60, 120],
+  prediccion: {
+    pregunta: 'Con 6,3 ms por paso se ven 60 imágenes por segundo. ¿Cuántas se ven con 6,4?',
+    opciones: ['Las mismas', '59, casi las mismas', '30'],
+    segun: 'las-dos-historias',
+    correcta: ([, decima]) => {
+      const cuantas = imagenesPorSegundo(decima);
+      if (cuantas >= 60) return 0;
+      return cuantas > 45 ? 1 : 2;
+    },
+    explicacion: ([pelos, decima]) =>
+      `A 60 imágenes por segundo hay fotogramas de un paso y fotogramas de dos. Con dos pasos de 6,3 y el dibujo son 16,6 ms, y una imagen dura 16,7. Con 6,4 son 16,8, esa imagen llega tarde y espera a la siguiente. ` +
+      `El tiempo de esa espera también hay que simularlo, así que el fotograma que viene da ${contar(Math.max(...pasosPorFotograma(decima)), 'paso', 'pasos')} y tampoco llega. De ${cifra(imagenesPorSegundo(pelos))} imágenes por segundo se pasa a ${cifra(imagenesPorSegundo(decima))}, y ya no se vuelve.`,
+  },
+};
+
 const libre: Escena = {
   id: 'libre',
   titulo: 'Tu bucle',
@@ -356,5 +394,6 @@ export const escenas: readonly [Escena, ...Escena[]] = [
   pasoFijo,
   entreDosPasos,
   noDaTiempo,
+  unaDecimaDeMas,
   libre,
 ];

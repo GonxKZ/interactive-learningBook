@@ -207,13 +207,10 @@ export class AnatomiaViva extends HTMLElement {
     requestAnimationFrame(() => {
       const { elegida, recorrido } = this.#estado;
       if (this.#montaje === null || elegida === null) return;
-      const { figura, fichas, dibujante } = this.#montaje;
+      const { fichas, dibujante } = this.#montaje;
       const pieza = dibujante.cajaDe(elegida);
       // En un recorrido, lo que se lee es el paso, y está con sus números.
-      const texto =
-        recorrido === null
-          ? fichas.get(elegida)
-          : figura.querySelector(`.hilo[data-recorrido="${CSS.escape(recorrido.id)}"]`);
+      const texto = recorrido === null ? fichas.get(elegida) : this.#hiloDe(recorrido.id);
       if (pieza !== null && texto !== undefined && texto !== null) asomar(pieza, cajaDeElemento(texto));
       this.#deslizarHasta(elegida);
     });
@@ -454,9 +451,21 @@ export class AnatomiaViva extends HTMLElement {
         else this.#hacer({ tipo: 'recorrer', recorrido: id }, { tipo: 'paso', paso });
         break;
       }
+      case 'caso': {
+        const id = mando.dataset['recorrido'] ?? null;
+        this.#hacer({ tipo: 'recorrer', recorrido: id });
+        // El texto que se ha tocado deja de verse. Se sigue desde el primer número, también con las flechas.
+        this.#hiloDe(id)?.querySelector<HTMLElement>('[data-mando="parada"]')?.focus({ preventScroll: true });
+        break;
+      }
       default:
         break;
     }
+  }
+
+  #hiloDe(recorrido: string | null): HTMLElement | null {
+    if (recorrido === null) return null;
+    return this.querySelector<HTMLElement>(`.hilo[data-recorrido="${CSS.escape(recorrido)}"]`);
   }
 
   // — Teclado ——————————————————————————————————————————————————————————————————————————

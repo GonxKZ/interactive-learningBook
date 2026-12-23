@@ -55,6 +55,7 @@ const ecuacion: Ecuacion = {
     seLee: 'uve',
     unidad: null,
     queEs: 'El número que representan los 32 bits.',
+    escala: 'logaritmica',
   },
   calcular: ({ s = 0, e = 0, f = 0 }) => (s === 1 ? -1 : 1) * (1 + f / 8388608) * 2 ** (e - 127),
   ejemplo: {

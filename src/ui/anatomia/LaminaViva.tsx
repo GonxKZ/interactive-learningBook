@@ -120,10 +120,16 @@ function Ocupa({ tramo }: { readonly tramo: Tramo }) {
 function Casos({ casos, ...resto }: Omit<PropsDeCita, 'cita'> & { readonly casos: readonly Caso[] }) {
   return (
     <dl className="ficha__casos">
-      {casos.map(({ cuando, pasa, cita }) => (
+      {casos.map(({ cuando, pasa, cita, recorrido }) => (
         <div key={cuando} className="caso">
           <dt>
-            <Marcado texto={cuando} />
+            {recorrido === undefined ? (
+              <Marcado texto={cuando} />
+            ) : (
+              <button type="button" data-mando="caso" data-recorrido={recorrido}>
+                <Marcado texto={cuando} />
+              </button>
+            )}
           </dt>
           <dd>
             <Marcado texto={pasa} />

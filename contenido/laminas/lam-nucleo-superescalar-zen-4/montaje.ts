@@ -13,7 +13,7 @@
  * que toca la memoria.
  */
 import { camaraDe } from '#dominio/montaje/camara.ts';
-import { suRecorrido } from '#dominio/montaje/contrato.ts';
+import { pasosDe, suNumero, suRecorrido } from '#dominio/montaje/contrato.ts';
 import type { EstadoDelPaso } from '#dominio/montaje/contrato.ts';
 import type { Impreso, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import lamina from './lamina.ts';
@@ -29,7 +29,7 @@ export const REPOSO: Estado = { recorrido: 'una-suma', paso: null };
 /** Cada paso de los recorridos de la lámina, contado desde 0. */
 export const estadoDelPaso = ((recorrido, paso) => ({
   recorrido: suRecorrido(NOMBRES, recorrido),
-  paso,
+  paso: suNumero(pasosDe(lamina, recorrido), paso),
 })) satisfies EstadoDelPaso<Estado>;
 
 const impreso = (texto: string, cuerpo: number): readonly Impreso[] => [
@@ -551,9 +551,6 @@ const NOMBRES = {
   'una-escritura': 'mov [rbx], rax',
 } as const;
 
-const pasosDe = (recorrido: Estado['recorrido']) =>
-  lamina.recorridos.find(({ id }) => id === recorrido)?.pasos ?? [];
-
 /** Los pasos en los que la instrucción ya no se mueve, aunque lo demás siga. */
 const LECTURA = { falta: 2, adelantan: 3, terminan: 4, lleno: 5 } as const;
 const SALTO = { entran: 1, resuelto: 2, tirado: 3 } as const;
@@ -579,7 +576,7 @@ const SE_QUEDA: Partial<Readonly<Record<Estado['recorrido'], Readonly<Record<num
 /** En qué pieza está la instrucción que se sigue. A la entrada, mientras no empieza el recorrido. */
 export function dondeEsta({ recorrido, paso }: Estado): string {
   if (paso === null) return 'frente';
-  return SE_QUEDA[recorrido]?.[paso] ?? pasosDe(recorrido)[paso]?.pieza ?? 'frente';
+  return SE_QUEDA[recorrido]?.[paso] ?? pasosDe(lamina, recorrido)[paso]?.pieza ?? 'frente';
 }
 
 type Caja = Extract<Solido, { mide: V3 }>;
@@ -734,7 +731,7 @@ function ocupacion({ recorrido, paso }: Estado): Ocupacion {
       if (ahora < SALTO.entran) return { hasta: 40, suya: null };
       return ahora < SALTO.tirado ? { hasta: 110, suya: 40, sobran: 41 } : { hasta: 41, suya: 40 };
     case 'una-suma': {
-      const pasos = pasosDe(recorrido);
+      const pasos = pasosDe(lamina, recorrido);
       if (ahora < pasos.findIndex(({ pieza }) => pieza === 'bufer')) return { hasta: 160, suya: null };
       return ahora === pasos.length - 1 ? { hasta: 160, suya: 3 } : { hasta: 161, suya: 160 };
     }
@@ -776,7 +773,7 @@ const PADRES = new Map(lamina.piezas.map(({ id, padre }) => [id, padre]));
 
 /** Entera en la pieza de la que se habla y en lo que lleva dentro, y un rastro en las que ya se han recorrido. */
 function luces({ recorrido, paso }: Estado): (pieza: string) => number | undefined {
-  const recorridas = paso === null ? [] : pasosDe(recorrido).slice(0, paso + 1);
+  const recorridas = paso === null ? [] : pasosDe(lamina, recorrido).slice(0, paso + 1);
   const suyas = new Map(recorridas.map(({ pieza }, lugar) => [pieza, lugar === paso ? 0.7 : 0.15]));
   return (pieza) => {
     for (let una: string | null = pieza; una !== null; una = PADRES.get(una) ?? null) {

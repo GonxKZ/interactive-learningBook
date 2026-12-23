@@ -144,6 +144,24 @@ export const vistaDelTurno = con({
     ),
 });
 
+/** La sección, cerrada: solo dice cuántos hay dentro. Los hilos que están en ella no se dibujan. */
+const Cerrada = ({ pieza, estado }: Props) => (
+  <>
+    <p {...pieza('seccion')}>
+      Sección, con <b data-valor>{cuantosDentro(estado)}</b> {String(estado.conCerrojo)}
+    </p>
+    {HILOS.filter((cual) => estado.hilos[cual - 1] !== 'dentro').map((cual) => (
+      <Hilo key={cual} estado={estado} pieza={pieza} cual={cual} />
+    ))}
+  </>
+);
+
+const enLaSeccionCerrada: SuDibujo['guardadaEn'] = (id, { hilos }) =>
+  HILOS.some((cual) => id === `hilo-${cual}` && hilos[cual - 1] === 'dentro') ? 'seccion' : null;
+
+/** Lo que hay en una caja cerrada no se dibuja, y no es un olvido. */
+export const CON_PIEZAS_GUARDADAS = con({ Vista: Cerrada, guardadaEn: enLaSeccionCerrada });
+
 /**
  * Maneras de poner los mandos en el propio dibujo, como los pone el libro: una pieza que hace algo al tocarla, una
  * pieza que es un botón, botones con un icono y una tira que se desliza al lado de lo que mueve.
@@ -271,6 +289,28 @@ export const DEFECTUOSAS: readonly (readonly [
     junto(({ medio, actuar }) => {
       if (medio === 'pantalla' && actuar === null) throw new Error('sin actuar');
       return null;
+    }),
+  ],
+  [
+    'no dibuja lo que hay en una caja cerrada y no lo dice',
+    'piezas',
+    /No se dibuja «hilo-1» \(Hilo 1\), que existe$/mu,
+    con({ Vista: Cerrada }),
+  ],
+  [
+    'guarda una pieza en otra que tampoco se dibuja',
+    'piezas',
+    /No se dibuja «hilo-1» .*, que existe\. Está guardada en «seccion», que tampoco se dibuja/u,
+    con({
+      Vista: ({ pieza, estado }) => (
+        <>
+          {JSON.stringify(estado)}
+          {HILOS.filter((cual) => estado.hilos[cual - 1] !== 'dentro').map((cual) => (
+            <p key={cual} {...pieza(`hilo-${cual}`)} />
+          ))}
+        </>
+      ),
+      guardadaEn: enLaSeccionCerrada,
     }),
   ],
   [

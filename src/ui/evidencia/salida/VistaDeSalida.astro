@@ -9,6 +9,7 @@ import { Marcado } from '#ui/texto/Marcado.tsx';
 import { enumeracionHtml, lineaHtml, ordenHtml } from '../codigo/html.ts';
 import type { Diagnostico, LineaDeDiagnostico } from './diagnosticos.ts';
 import { lineaDeSalidaHtml } from './html.ts';
+import { LINEAS_A_LA_VISTA } from './preparar.ts';
 import type { SalidaPreparada } from './preparar.ts';
 
 interface Props {
@@ -24,9 +25,6 @@ interface Props {
 const { salida, ancla, base, ventanas, enLaPagina } = Astro.props;
 const conHoja = reclamarHoja(Astro.locals);
 const { paso } = salida;
-
-/** Una salida larga sin errores enseña esto y pliega el resto. */
-const LINEAS_A_LA_VISTA = 24;
 
 const destino = (archivo: string, linea: number): string | null =>
   ventanas.get(`${archivo}:${linea}`) ?? null;

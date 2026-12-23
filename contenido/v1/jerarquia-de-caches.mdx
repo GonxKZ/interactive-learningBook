@@ -1,8 +1,8 @@
-Estas dos listas enlazadas tienen los mismos 4 194 304 nodos y guardan los mismos números. Cada nodo ocupa 64 bytes, una línea de caché entera, y la función que las suma es la misma.
+Estas dos <T id="lista-enlazada" adelanto="nodos sueltos en los que cada uno guarda la dirección del siguiente">listas enlazadas</T> tienen los mismos 4 194 304 nodos y guardan los mismos números. Cada nodo ocupa 64 bytes, una línea de caché entera, y la función que las suma es la misma.
 
 <Codigo ejemplo="jerarquia-de-caches/misma-lista" archivo="lista.c" region="recorrer" />
 
-Los nodos están seguidos en un array. En la primera lista, el nodo 0 apunta al 1, el 1 al 2 y así hasta el último. Para hacer la segunda, `main` baraja los números del 0 al 4 194 303 y une los nodos en el orden que ha salido, de modo que el siguiente puede estar en cualquier sitio de los 256 MiB.
+Los nodos están seguidos en un array. En la primera lista, el nodo 0 apunta al 1, el 1 al 2 y así hasta el último. Para hacer la segunda, `main` baraja los números del 0 al 4 194 303 y une los nodos en el orden que ha salido, de modo que el siguiente puede estar en cualquier sitio de los 256 MiB.
 
 <Predice
   id="la-misma-lista-barajada"
@@ -15,7 +15,7 @@ Los nodos están seguidos en un array. En la primera lista, el nodo 0 apunta al 
 
 <Salida ejemplo="jerarquia-de-caches/misma-lista" paso="ejecutar" />
 
-La suma es la misma. El tiempo por nodo es más de cuarenta veces mayor.
+La suma es la misma, y el tiempo por nodo, decenas de veces mayor. Cuántas decenas depende de lo ocupada que esté la memoria. En nuestras pruebas han sido entre 39 y 60 veces.
 
   </Respuesta>
 </Predice>
@@ -40,13 +40,13 @@ Si lo que falla es que no cabe, se puede ir quitando nodos hasta que quepa. El p
 
 <Salida ejemplo="jerarquia-de-caches/curva" paso="resumen" />
 
-Fíjate primero en las dos columnas de la izquierda. En orden, un salto cuesta unos 3 ns, y poco más de 4 en las listas más largas. Al azar, va subiendo a escalones. Hasta 32 KiB son 2,9 ns, los cuatro ciclos de la L1. Entre 64 y 256 KiB son diez u once, unos 14 ciclos. Después sube deprisa, y a partir de 4 MiB ya no baja de 160, que son más de 220 ciclos. En la lista más larga un salto cuesta noventa veces más que en la más corta, y la instrucción que lo da es la misma, un `mov` que lee ocho bytes.
+En orden, un salto cuesta unos 3 ns, y unos 4 en las listas más largas. Al azar, va subiendo a escalones. Hasta 16 KiB son 2,9 ns, los cuatro ciclos de la L1. Entre 64 y 256 KiB son diez u once, entre 14 y 16 ciclos. Después sube deprisa, y a partir de 4 MiB ya no baja de 160, que son más de 220 ciclos. En la lista más larga un salto cuesta unas noventa veces más que en la más corta, y la instrucción que lo da es la misma, un `mov` que lee ocho bytes.
 
-Con esta curva se le adivinan las cachés a una máquina sin preguntarle a nadie. Hay una de unos 32 KiB que contesta en cuatro ciclos y otra, de cerca de 1 MiB, que contesta en catorce. Igor Ostrovsky hizo algo parecido con la suya, dando vueltas a un array cada vez más grande, y los escalones le salieron en 32 KiB y en 4 MiB, que eran los tamaños de su L1 y su L2 <F id="ostrovsky-2010-gallery-cache-effects" en="Example 3" />. En el instrumento puedes construir la tuya. Pon las cachés que quieras, y él recorre con ellas listas de todos los tamaños.
+Con esta curva se le adivinan las cachés a una máquina sin preguntarle a nadie. Hay una de unos 32 KiB que contesta en cuatro ciclos y otra, de cerca de 1 MiB, que contesta en catorce o poco más. Igor Ostrovsky hizo algo parecido con la suya, dando vueltas a un array cada vez más grande, y los escalones le salieron en 32 KiB y en 4 MiB, que eran los tamaños de su L1 y su L2 <F id="ostrovsky-2010-gallery-cache-effects" en="Example 3" />. En el instrumento puedes construir la tuya. Pon las cachés que quieras, y él recorre con ellas listas de todos los tamaños.
 
 <Instrumento id="ins-curva-de-latencias" escena="escalones" />
 
-La columna de la derecha es para más tarde. Y hay algo que no cuadra, que también dejaremos para dentro de un rato: esta máquina tiene una tercera caché de 16 MiB, y en la curva no se ve.
+Hay algo que no cuadra, y lo dejaremos para dentro de un rato. Esta máquina tiene una tercera caché de 16 MiB, y en la curva no se ve.
 
 ## Ninguna caché es grande y rápida
 
@@ -74,9 +74,9 @@ Linux sabe qué cachés hay, porque se lo ha preguntado al procesador al arranca
 
 <Salida ejemplo="jerarquia-de-caches/mis-caches" paso="lscpu" />
 
-`ONE-SIZE` es lo que mide una y `ALL-SIZE`, lo que suman todas. De ahí sale cuántas hay. L1 y L2 hay ocho, una por núcleo. L3 hay una sola, para los ocho. La L1 está partida en dos, una para las instrucciones y otra para los datos. La L2 y la L3 guardan las dos cosas, y por eso Linux las llama *unified*.
+`ONE-SIZE` es lo que mide una y `ALL-SIZE`, lo que suman todas. De ahí sale cuántas hay. L1 y L2 hay ocho, una por núcleo. L3 hay una sola, para los ocho. La L1 está partida en dos, una para las instrucciones y otra para los datos, mientras que la L2 y la L3 guardan las dos cosas, y por eso Linux las llama *unified*.
 
-Los conjuntos y las vías son los de siempre. En la L2, 2048 conjuntos de 8 vías con líneas de 64 bytes dan 1 MiB. En la L3, 16 384 conjuntos de 16 vías dan 16 MiB.
+Los conjuntos y las vías son los de siempre. En la L2, 2048 conjuntos de 8 vías con líneas de 64 bytes dan 1 MiB. En la L3, 16 384 conjuntos de 16 vías dan 16 MiB.
 
 <Comparativa titulo="Los cuatro pisos de un Ryzen 9 8945HS">
 
@@ -84,7 +84,7 @@ Los conjuntos y las vías son los de siempre. En la L2, 2048 conjuntos de 8 vía
 | ----------------- | -------------- | ---------------- | -------------------------------------------------------- | ----------------- |
 | L1 de datos       | 32 KiB         | de cada núcleo   | 4 o 5 ciclos para un entero                              | 4 ciclos          |
 | L2                | 1 MiB          | de cada núcleo   | no menos de 14 ciclos                                    | 14 ciclos         |
-| L3                | 16 MiB         | de los ocho      | 50 ciclos de media                                       | 45 ciclos         |
+| L3                | 16 MiB         | de los ocho      | 50 ciclos de media                                       | unos 45 ciclos    |
 | Memoria principal | 32 GB          | de todos         | no lo dice                                               | unos 260 ciclos   |
 
 </Comparativa>
@@ -93,23 +93,23 @@ Las cifras de AMD son de su guía para el Zen 4 <F id="amd-2023-sog-zen4-57647" 
 
 <Lamina id="lam-jerarquia-del-anfitrion" recorrido="un-fallo-hasta-la-memoria" />
 
-De la L3, la tabla dice 45 ciclos. En la curva no están por ningún lado.
+De la L3, la tabla dice unos 50 ciclos. En la curva no hay ningún escalón a esa altura.
 
 ## La L3 también es de los demás
 
 <Desarrolla tema="inclusiva-y-de-victimas" />
 
-Una lista de 4 MiB cabe cuatro veces en la L3. Cada salto debería costar unos 50 ciclos, 36 ns, y cuesta más de 160 ns, casi como si la L3 no existiera.
+Una lista de 4 MiB cabe cuatro veces en la L3. Cada salto debería costar unos 50 ciclos, 36 ns, y cuesta más de 160 ns, casi como si la L3 no existiera. {/* sin enlazar: como si */}
 
-La diferencia está en la columna `ALL-SIZE`. La L1 y la L2 son **privadas**, y lo que un núcleo deja en ellas no lo toca nadie más. La L3 es **compartida**. Tenerla entera a disposición de quien la necesite es una ventaja, y a cambio cualquiera puede echar tus líneas <F id="mutlu-eth-2022-lec24a-multicore-caches" en="p. 17" />. Mientras medíamos, la máquina tenía decenas de programas trabajando. En dar una vuelta a 4 MiB se tardan unos diez milisegundos, y a un núcleo que lea la memoria seguida le basta con milisegundo y medio para traer 16 MiB.
+La diferencia está en la columna `ALL-SIZE`. La L1 y la L2 son **privadas**, y lo que un núcleo deja en ellas no lo toca nadie más. La L3 es **compartida**. Tenerla entera a disposición de quien la necesite es una ventaja, y a cambio cualquiera puede echar tus líneas <F id="mutlu-eth-2022-lec24a-multicore-caches" en="p. 17" />. Mientras medíamos, la máquina tenía decenas de programas trabajando. En dar una vuelta a 4 MiB se tardan más de diez milisegundos, y a un núcleo que lea la memoria seguida le basta con milisegundo y medio para traer 16 MiB, así que entre dos visitas al mismo nodo cualquiera de esos programas ha podido llenar la L3 entera varias veces.
 
-Si la explicación es buena, una vuelta muy corta tendría que encontrar sus datos todavía ahí. El problema es que con pocos datos no se llega a la L3, porque caben en la L1. Pero tú ya sabes hacer que unos pocos datos no quepan. En el capítulo anterior, nueve datos separados 4096 bytes caían en el mismo conjunto de la L1 y se echaban unos a otros. La L2 tiene 2048 conjuntos, y 2048 líneas de 64 bytes son 131 072 bytes. Los datos separados *esa* distancia caen todos en el mismo conjunto de la L1 y en el mismo de la L2.
+Si la explicación es buena, una vuelta muy corta tendría que encontrar sus datos todavía ahí. El problema es que con pocos datos no se llega a la L3, porque caben en la L1. Pero tú ya sabes hacer que unos pocos datos no quepan. En el capítulo anterior, nueve datos separados 4096 bytes caían en el mismo conjunto de la L1 y se echaban unos a otros. La L2 tiene 2048 conjuntos, y 2048 líneas de 64 bytes son 131 072 bytes. Los datos separados *esa* distancia caen todos en el mismo conjunto de la L1 y en el mismo de la L2.
 
 <Codigo ejemplo="jerarquia-de-caches/tres-escalones" archivo="escalones.c" region="enlazar" />
 
 <Predice
   id="dieciseis-datos-a-la-l3"
-  pregunta="Dieciséis datos separados 131 072 bytes no caben en un conjunto de ocho vías de la L1 ni en uno de la L2. ¿Qué costará cada paso?"
+  pregunta="Dieciséis datos separados 131 072 bytes no caben en un conjunto de ocho vías de la L1 ni en uno de la L2. ¿Qué costará cada paso?"
 >
   <Opcion>Unos 14 ciclos, porque la L2 está medio vacía</Opcion>
   <Opcion>Unos 260, porque la L3 la están usando otros</Opcion>
@@ -118,7 +118,7 @@ Si la explicación es buena, una vuelta muy corta tendría que encontrar sus dat
 
 <Salida ejemplo="jerarquia-de-caches/tres-escalones" paso="ejecutar" />
 
-Con la primera separación caben en la L1. Con la segunda, solo en la L2, y contesta en 17 ciclos, tres más que en la curva. AMD ya avisaba de que los 14 son un mínimo. Con la tercera hay que ir a la L3 en todos los pasos, y tarda 45. Una vuelta dura medio microsegundo, y en ese tiempo a los demás no les da tiempo a echar nada.
+Con la primera separación caben en la L1. Con la segunda, solo en la L2, y contesta en 17 ciclos, tres más que en la curva. AMD ya avisaba de que los 14 son un mínimo. Con la tercera hay que ir a la L3 en todos los pasos, y tarda 45. La L3 es de todos, y lo que tarda depende de lo que le estén pidiendo los demás. En otra prueba han sido 64. Una vuelta dura medio microsegundo, y en ese tiempo a los demás casi nunca les da tiempo a echar algo.
 
   </Respuesta>
 </Predice>
@@ -140,7 +140,7 @@ Así, los 16 MiB de la L3 guardan cosas que no están en las L2, y la capacidad 
 
 <Desarrolla tema="medir-persiguiendo-punteros" />
 
-Hasta aquí, todas las medidas han salido de una lista en la que cada nodo dice dónde está el siguiente. Parece una manera rebuscada de leer memoria, y lo natural sería sortear un montón de posiciones, apuntarlas en un array y leerlas. Vamos a hacer las dos cosas con las mismas líneas y en el mismo orden.
+Hasta aquí, todas las medidas han salido de una lista en la que cada nodo dice dónde está el siguiente. Parece una manera rebuscada de leer memoria, y lo natural sería sortear muchas posiciones, apuntarlas en un array y leerlas. Vamos a hacer las dos cosas con las mismas líneas y en el mismo orden.
 
 <Codigo ejemplo="jerarquia-de-caches/sin-depender" archivo="depende.c" region="dos" />
 
@@ -150,27 +150,27 @@ En la primera función, `orden` es una lista de paradas escrita antes de salir. 
   id="las-senas-delante-o-dentro"
   pregunta="Las dos funciones leen los mismos 128 MiB, línea por línea, en el mismo orden al azar. ¿Cuánto más tarda por línea la que lleva las señas dentro?"
 >
-  <Opcion correcta>Unas quince veces más</Opcion>
+  <Opcion correcta>Más de quince veces más</Opcion>
   <Opcion>Casi nada, porque las dos fallan en todas las líneas</Opcion>
   <Opcion>Tarda menos, porque no tiene que leer `orden`</Opcion>
   <Respuesta>
 
 <Salida ejemplo="jerarquia-de-caches/sin-depender" paso="ejecutar" />
 
-Quien midiera la memoria con la primera función diría que tarda 16 ns en contestar. Se equivocaría por dieciséis veces, y nada en la salida le avisaría.
+Quien midiera la memoria con la primera función diría que tarda 18 ns en contestar. Se equivocaría por más de quince veces, y nada en la salida le avisaría.
 
   </Respuesta>
 </Predice>
 
-Ninguna línea ha llegado en 16 ns. Lo que pasa es que han llegado muchas a la vez. En la lista de paradas, un núcleo que ejecuta <C id="fuera-de-orden">fuera de orden</C> ve venir los próximos números de `orden` y pide esas líneas sin esperar a que llegue la primera. En la otra no puede. La dirección del segundo nodo está dentro del primero, y hasta que no llega no hay nada que pedir.
+Ninguna línea ha llegado en 18 ns. Lo que pasa es que han llegado muchas a la vez. En la lista de paradas, un núcleo que ejecuta <C id="fuera-de-orden">fuera de orden</C> ve venir los próximos números de `orden` y pide esas líneas sin esperar a que llegue la primera. En la otra no puede. La dirección del segundo nodo está dentro del primero, y hasta que no llega no hay nada que pedir.
 
-Recorrer así la memoria se llama <Define id="persecucion-de-punteros">persecución de punteros</Define>. Es lo peor que se le puede pedir a una máquina, y por eso sirve para medirla. Cada lectura depende de la anterior, no se solapan, y el tiempo total entre el número de saltos es lo que tarda uno. Es lo que hizo <Hito id="ms-2007-drepper-memory">Ulrich Drepper</Hito> en 2007, en un texto de más de cien páginas sobre lo que un programador debería saber de la memoria. Su programa es casi el nuestro, una lista de `struct l` con un puntero y un relleno, recorrida primero en orden y luego al azar <F id="drepper-2007-memory" en="§3.3.2, pp. 20 y 23" />. En orden se le ven los escalones de la L1 y la L2 de su Pentium 4. Al azar la curva sube y no se para en ninguno, como le pasa a la nuestra a partir de 512 KiB.
+Recorrer así la memoria se llama <Define id="persecucion-de-punteros">persecución de punteros</Define>. Es lo peor que se le puede pedir a una máquina, y por eso sirve para medirla, porque si cada lectura depende de la anterior no se solapan, y el tiempo total entre el número de saltos es lo que tarda uno. Es lo que hizo <Hito id="ms-2007-drepper-memory">Ulrich Drepper</Hito> en 2007, en un texto de más de cien páginas sobre lo que un programador debería saber de la memoria. Su programa es casi el nuestro, una lista de `struct l` con un puntero y un relleno, recorrida primero en orden y luego al azar <F id="drepper-2007-memory" en="§3.3.2, pp. 20 y 23" />. En orden se le ven los escalones de la L1 y la L2 de su Pentium 4. Al azar la curva sube y no se para en ninguno, como le pasa a la nuestra a partir de 512 KiB.
 
 ## Dieciséis líneas de camino a la vez
 
 <Desarrolla tema="fallos-en-paralelo" />
 
-Divide los dos tiempos. Mientras una línea tarda 267 ns en llegar, con la lista de paradas llegan dieciséis. Es como si el núcleo tuviera siempre dieciséis recados en marcha.
+Divide los dos tiempos. En los 305 ns que tarda una línea en llegar, con la lista de paradas llegan más de dieciséis. Es como si el núcleo tuviera siempre dieciséis o diecisiete recados en marcha, y en otra prueba han sido dieciocho.
 
 El número tiene un tope, y AMD lo da. Cada núcleo puede llevar la cuenta de <Epi c="implementacion">24 fallos pendientes</Epi>, en una pieza que llama *Miss Address Buffer* <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />. Cuando está llena, la lectura siguiente espera a que vuelva alguna. Tener varios fallos en camino a la vez se llama <Define id="paralelismo-de-memoria">paralelismo de memoria</Define>, y es una de las razones de ser de la ejecución fuera de orden.
 
@@ -184,7 +184,7 @@ La que gana es la que más falla. Los 16 385 de más son las líneas que ocupa
 
 Si el programa tiene que seguir varias listas, puede llevarlas a la vez, un paso de cada una por vuelta. Los saltos de una lista siguen dependiendo entre sí, y los de listas distintas, no. En <C id="dram">DRAM por dentro</C> se hace la prueba con hasta 32 a la vez, para ver cuánto aguanta la memoria.
 
-Ya tenemos media respuesta, que varios fallos se pueden esperar juntos. Pero con esto la lista en orden sigue sin explicarse. También es una persecución de punteros, con cada dirección dentro del nodo anterior, y con la suma incluida cuesta 7 ns por nodo.
+Ya tenemos media respuesta, que varios fallos se pueden esperar juntos. Pero con esto la lista en orden sigue sin explicarse. También es una persecución de punteros, con cada dirección dentro del nodo anterior, y con la suma incluida cuesta 9 ns por nodo.
 
 ## El núcleo adivina
 
@@ -196,7 +196,7 @@ En la lista en orden, el nodo siguiente está siempre 64 bytes más allá. El pr
 
 <Salida ejemplo="jerarquia-de-caches/paso-fijo" paso="ejecutar" />
 
-Todos los saltos fijos salen al menos diez veces más baratos que el azar. Con el de 64 bytes basta un circuito que se dé cuenta de que se piden líneas seguidas. Con el de 8192 no hay dos seguidas, y hace falta otro que recuerde a qué distancia quedó el acceso anterior y vea que se repite. El Zen 4 tiene de los dos. En total son cinco, tres en la L1 y dos en la L2 <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />.
+Todos los saltos fijos salen mucho más baratos que el azar, y casi todos más de diez veces. Con el de 64 bytes basta un circuito que se dé cuenta de que se piden líneas seguidas. Con el de 8192 no hay dos seguidas, y hace falta otro que recuerde a qué distancia quedó el acceso anterior y vea que se repite. El Zen 4 tiene de los dos. En total son cinco, tres en la L1 y dos en la L2 <F id="amd-2023-sog-zen4-57647" en="§2.12.1, p. 41" />.
 
 Con la lista barajada, ninguno de los cinco tiene nada que aprender. La próxima dirección no se parece a las anteriores, y la única manera de saberla es llegar.
 
@@ -210,19 +210,39 @@ También puede pedirlas el programa. Los procesadores tienen instrucciones que d
 
 Con esto se responde a la pregunta del principio. Las dos listas tienen un nodo por línea y ninguna cabe. En la que está en orden, los prebuscadores ven el patrón y van por delante del programa, así que casi todos los fallos se han arreglado antes de que nadie los note. En la barajada no hay patrón que ver, y tampoco se pueden pedir varias líneas a la vez, porque cada dirección está escondida en la línea anterior. Se paga el viaje entero, nodo a nodo.
 
-## La lista larga gasta otra caché
+## Una caché que no guarda datos
 
 <Desarrolla tema="alcance-del-tlb" />
 
-Quedaba la tercera columna de la curva. Son las mismas listas barajadas y las mismas direcciones, pero el programa le ha pedido a Linux que las guarde en páginas de 2 MiB en lugar de las normales, de 4 KiB. Hasta 256 KiB apenas se nota. Con 512 KiB, un salto cuesta 16 ns con páginas pequeñas y 11 con grandes. Con 256 MiB son 265 y 220.
+Este programa salta entre las mismas líneas de dos maneras. Primero están todas seguidas. Después hay una sola en cada página, que son los 4096 bytes en los que Linux reparte la memoria.
 
-Las direcciones que usa un programa no son las de los chips. El sistema operativo reparte la memoria en páginas y apunta en una tabla dónde está cada una, como verás en <C id="traducir-direcciones">Traducir una dirección a mano</C>. En cada lectura hay que traducir, y la tabla está en la memoria. Para no ir a buscarla siempre, el núcleo guarda las últimas traducciones en una caché pequeña que se llama <T id="tlb" adelanto="una caché pequeña, dentro del núcleo, que guarda en qué sitio de la memoria está cada página usada hace poco">TLB</T>.
+<Codigo ejemplo="jerarquia-de-caches/una-por-pagina" archivo="paginas.c" region="sitio" />
 
-Como toda caché, tiene un tamaño. En el Zen 4, la de datos de primer nivel guarda 72 traducciones y la de segundo nivel, 3072 <F id="amd-2023-sog-zen4-57647" en="§2.7.1 y §2.7.2, p. 20" />. Con páginas de 4 KiB, las primeras cubren 288 KiB y las segundas, 12 MiB. Puede ser algo más, porque cuatro páginas seguidas que hayan caído también seguidas en la memoria caben en una sola entrada. A eso se le llama <T id="alcance-de-la-tlb" adelanto="cuánta memoria cubren juntas todas las traducciones que caben en la TLB">alcance de la TLB</T>. Vuelve a la tabla y los dos bordes están ahí. La primera diferencia aparece entre 256 y 512 KiB. A 4 y 8 MiB las dos columnas se juntan, porque lo que se tarda en llegar a la memoria lo tapa todo, y después de 12 MiB se separan otra vez y cada vez más. Con páginas de 2 MiB, 72 traducciones cubren 144 MiB.
+<Predice
+  id="ciento-veintiocho-lineas"
+  pregunta="Ciento veintiocho líneas son 8 KiB, la cuarta parte de la L1. Seguidas, cada salto cuesta 4 ciclos. ¿Y si cada una está en una página distinta?"
+>
+  <Opcion>Los mismos 4, porque siguen cabiendo en la L1</Opcion>
+  <Opcion correcta>Casi el triple</Opcion>
+  <Opcion>Cientos, porque hay que ir a la memoria</Opcion>
+  <Respuesta>
 
-Quien mida la memoria con páginas de 4 KiB está midiendo dos cosas a la vez, el viaje a por el dato y parte del viaje a por su traducción. Es otra de las maneras en las que un programa de estos puede engañarte.
+<Salida ejemplo="jerarquia-de-caches/una-por-pagina" paso="ejecutar" />
 
-Las páginas grandes hacían falta también en el experimento de los dieciséis datos. Los bits que eligen el conjunto de la L2 llegan hasta el 16, y Linux solo respeta los doce de abajo cuando coloca una página de 4 KiB. Con páginas de 2 MiB respeta veintiuno. Por lo mismo, la columna de las páginas grandes aguanta mejor cerca de 1 MiB. Con las pequeñas, unos conjuntos de la L2 reciben más líneas de las que les caben mientras a otros les sobra sitio.
+Las líneas están en la L1 en los dos casos. Lo que falta está en otra parte.
+
+  </Respuesta>
+</Predice>
+
+Las direcciones que usa un programa no son las de los chips. El <T id="sistema-operativo" adelanto="el programa que reparte la máquina entre todos los demás">sistema operativo</T> apunta en una tabla dónde está cada página, como verás en <C id="traducir-direcciones">Traducir una dirección a mano</C>. En cada lectura hay que traducir, y la tabla está en la memoria. Para no ir a buscarla siempre, el núcleo guarda las últimas traducciones en una caché pequeña que se llama <T id="tlb" adelanto="una caché pequeña, dentro del núcleo, que guarda en qué sitio de la memoria está cada página usada hace poco">TLB</T>.
+
+Como toda caché, tiene un tamaño. En el Zen 4, la de datos de primer nivel guarda 72 traducciones y la de segundo nivel, 3072 <F id="amd-2023-sog-zen4-57647" en="§2.7.1 y §2.7.2, p. 20" />. Vuelve a la tabla y los dos bordes están ahí. Con 64 páginas basta la pequeña y con 128 ya no, y preguntar a la grande añade siete u ocho ciclos en casi todas las filas hasta 2048. Con 4096 tampoco basta la grande. Hay que leer la tabla, y el salto se va a unos 35 ciclos aunque la línea siga estando en la L2.
+
+Con páginas de 4 KiB, las 72 primeras cubren 288 KiB, y las 3072, 12 MiB. Puede ser algo más, porque cuatro páginas seguidas que hayan caído también seguidas en la memoria caben en una sola entrada. A eso se le llama <T id="alcance-de-la-tlb" adelanto="cuánta memoria cubren juntas todas las traducciones que caben en la TLB">alcance de la TLB</T>. Linux puede dar también páginas de 2 MiB, y con ellas 72 traducciones cubren 144 MiB.
+
+Quien mida la memoria con páginas de 4 KiB está midiendo dos cosas a la vez, el viaje a por el dato y parte del viaje a por su traducción. A nuestra curva le pasa a partir de los 12 MiB. Es otra de las maneras en las que un programa de estos puede engañarte.
+
+Las páginas de 2 MiB hacían falta en el experimento de los dieciséis datos. Los bits que eligen el conjunto de la L2 llegan hasta el 16, y Linux solo respeta los doce de abajo cuando coloca una página de 4 KiB, mientras que con las de 2 MiB respeta veintiuno. Por lo mismo, la curva empieza a subir en 512 KiB, antes de que se llene la L2. Las páginas pequeñas caen en cualquier sitio, y unos conjuntos reciben más líneas de las que les caben mientras a otros les sobra sitio.
 
 <Nota titulo="Dos cachés más, que no guardan datos">
 
@@ -234,7 +254,7 @@ El núcleo guarda copias de casi todo lo que le cuesta calcular. La caché de mi
 
 <Desarrolla tema="latencia-y-ancho-de-banda-por-nivel" />
 
-Con la lista de paradas, una línea tardaba 267 ns y salía una cada 16. Las dos cifras son verdad y miden cosas distintas. La **latencia** es lo que tarda un dato desde que se pide hasta que llega. El **ancho de banda** es cuántos llegan por segundo. Una tubería muy larga y muy ancha tiene mucha latencia y mucho ancho de banda.
+Con la lista de paradas, una línea tardaba unos 300 ns y salía una cada 18. Las dos cifras son verdad y miden cosas distintas. La **latencia** es lo que tarda un dato desde que se pide hasta que llega. El <T id="ancho-de-banda" adelanto="cuántos bytes llegan por segundo cuando se piden muchos seguidos">ancho de banda</T> es cuántos llegan por segundo. Una tubería muy larga y muy ancha tiene mucha latencia y mucho ancho de banda.
 
 El programa siguiente mide las dos en tres pisos. Para la latencia persigue punteros. Para el ancho de banda suma un array de principio a fin, que es donde ayudan a la vez los prebuscadores, el paralelismo y las instrucciones vectoriales.
 
@@ -242,17 +262,17 @@ El programa siguiente mide las dos en tres pisos. Para la latencia persigue punt
 
 <Salida ejemplo="jerarquia-de-caches/latencia-y-caudal" paso="ejecutar" />
 
-Al bajar de la L1 a la memoria, un dato suelto tarda ochenta veces más. El ancho de banda, en cambio, se queda en la séptima parte. Por eso un programa que recorre arrays apenas nota que sus datos no caben, y uno que salta de puntero en puntero lo nota en cada salto.
+Al bajar de la L1 a la memoria, un dato suelto tarda unas ochenta veces más. El ancho de banda, en cambio, se queda en la sexta o la séptima parte. Por eso un programa que recorre arrays apenas nota que sus datos no caben, y uno que salta de puntero en puntero lo nota en cada salto.
 
 (La latencia de la L1 sale aquí un ciclo más larga que en la curva. El programa calcula cada dirección con un índice multiplicado por ocho, y AMD dice que esas direcciones cuestan un ciclo más <F id="amd-2023-sog-zen4-57647" en="§2.12, p. 40" />).
 
-Las dos se mejoran con dinero distinto. Con más canales de memoria hay más ancho de banda, y cada línea tarda lo mismo. Con los datos más cerca baja la latencia, y ahí manda la distancia. Cuando alguien anuncia una memoria «el doble de rápida», pregunta cuál de las dos ha doblado.
+Las dos se mejoran con dinero distinto. Con más <T id="canal-de-memoria" adelanto="un juego de cables propio entre el procesador y sus chips de memoria">canales de memoria</T> hay más ancho de banda, y cada línea tarda lo mismo. Con los datos más cerca baja la latencia, y ahí manda la distancia. Cuando alguien anuncia una memoria «el doble de rápida», pregunta cuál de las dos ha doblado.
 
 ## La montaña de memoria
 
 <Desarrolla tema="montana-de-memoria" />
 
-Hemos cambiado el tamaño de los datos por un lado y el salto entre accesos por otro. Bryant y O'Hallaron los cambian los dos a la vez y dibujan lo que sale en tres dimensiones, con el ancho de banda como altura. Lo llaman montaña de memoria <F id="cmu-15213-2015-12-cache-memories" en="pp. 22 a 24" />. La suya es la de un Haswell a 2,1 GHz. Esta es la de nuestra máquina:
+Hemos cambiado el tamaño de los datos por un lado y el salto entre accesos por otro. Bryant y O'Hallaron los cambian los dos a la vez y dibujan lo que sale en tres dimensiones, con el ancho de banda como altura. Lo llaman montaña de memoria <F id="cmu-15213-2015-12-cache-memories" en="pp. 22 a 24" />. La suya es la de un Haswell a 2,1 GHz. Esta es la de nuestra máquina, con tres de los cinco saltos en la gráfica y todos en la tabla:
 
 <Medicion id="jerarquia-de-caches/montana" />
 
@@ -260,13 +280,13 @@ Hemos cambiado el tamaño de los datos por un lado y el salto entre accesos por 
 
 El programa suma uno de cada tantos números de ocho bytes. Los tamaños ya dicen por dónde tiene que bajar. Hacia la derecha, cada línea se aprovecha menos. Con paso 1 da ocho números, con paso 8 da uno, y con paso 16 se salta además una línea entera cada vez. Es la localidad espacial la que se pierde. Hacia abajo crece el array, y cuando el recorrido vuelve al principio los datos ya no están en la L1, después tampoco en la L2 y al final en ninguna. Esa es la temporal.
 
-La primera columna baja poco. Leyendo de uno en uno, los prebuscadores llegan a tiempo, y un array de 256 MiB se lee a dos tercios del ritmo de uno de 16 KiB. En la última, cada piso se nota, y del primero al último se pierde un factor de 26. La montaña tiene una ladera suave y otra que es un precipicio, y el programa elige por cuál baja.
+La primera columna baja poco. Leyendo de uno en uno, los prebuscadores llegan a tiempo, y un array de 256 MiB se lee a más de la mitad del ritmo de uno de 16 KiB. En la última, cada piso se nota, y del primero al último se va más de veinticinco veces más despacio. La montaña tiene una ladera suave y otra que es un precipicio, y el programa elige por cuál baja.
 
 ## Los mismos datos en otro orden
 
 <Desarrolla tema="cuatro-recorridos" />
 
-El laboratorio pone juntos los cuatro recorridos que han ido saliendo. Cuatro núcleos leen los mismos 512 bytes, uno por filas, otro por columnas, otro dando saltos y el cuarto persiguiendo punteros. El reloj corre igual para todos. Antes de empezar, ordénalos.
+El laboratorio pone juntos los cuatro recorridos que han ido saliendo. Cuatro núcleos leen los mismos 512 bytes, uno por filas, otro por columnas, otro dando saltos y el cuarto persiguiendo punteros. El reloj corre igual para todos. Antes de empezar, ordénalos. {/* sin enlazar: por columnas */}
 
 <Laboratorio id="lab02" escena="cache/cuatro-recorridos" />
 
@@ -315,7 +335,7 @@ Los tres órdenes que faltan son parejas de estos, porque cambiar los dos bucles
 
 El orden `ikj` arregla la localidad espacial. La temporal sigue mal. Cada número de `b` se usa `n` veces, y entre una y otra se recorre `b` entera, así que con matrices grandes hay que volver a traerlo todas las veces.
 
-Lo que hay que hacer es usarlo todas las veces posibles antes de que se vaya. Se parte cada matriz en bloques cuadrados, lo bastante pequeños para que quepan en la caché uno de `a`, uno de `b` y uno de `c`. Los bloques se multiplican entre sí como si fueran números. A esto se le llama trabajar por bloques, o <T id="teselado" adelanto="partir los bucles para trabajar con un trozo de los datos que quepa en la caché antes de pasar al siguiente">teselar</T>.
+Lo que hay que hacer es usarlo todas las veces posibles antes de que se vaya. Se parte cada matriz en bloques cuadrados, lo bastante pequeños para que quepan en la caché uno de `a`, uno de `b` y uno de `c`. Los bloques se multiplican entre sí como si fueran números. A esto se le llama trabajar por bloques, o <T id="teselado" adelanto="partir los bucles para trabajar con un trozo de los datos que quepa en la caché antes de pasar al siguiente">teselar</T>. {/* sin enlazar: trabajar por bloques */}
 
 <Codigo ejemplo="jerarquia-de-caches/por-bloques" archivo="bloques.c" region="dos" />
 
@@ -353,7 +373,7 @@ Con bloques de lado $b$ la misma cuenta da $n^3/(4b)$, siempre que quepan tres a
 
 | Versión       | Modelo | Contado | Tres bloques, de 1024 que caben |
 | ------------- | ------ | ------- | ------------------------------- |
-| Entera        | 15 552 | 14 830  |                                 |
+| Entera        | 15 552 | 14 830  |                                 |
 | Bloques de 8  | 432    | 456     | 192                             |
 | Bloques de 16 | 216    | 258     | 768                             |
 | Bloques de 24 | 144    | 250     | 1728, no caben                  |
@@ -375,7 +395,7 @@ Hemos cambiado el orden de los bucles. También se pueden cambiar de sitio los d
 
 <Codigo ejemplo="jerarquia-de-caches/particulas-de-lado" archivo="particulas.c" region="dos-maneras" />
 
-La primera es la que sale sola, una estructura por partícula y un array de estructuras. Se le llama <T id="aos" adelanto="un array en el que cada elemento es una estructura con todos los campos de un objeto">AoS</T>, por *array of structures*. La segunda le da la vuelta. Es una estructura con un array por campo, <T id="soa" adelanto="una estructura que tiene un array por cada campo, con los valores de todos los objetos">SoA</T>. Ocupan lo mismo.
+La primera es la que sale sola, una estructura por partícula y un array de estructuras. Se le llama <T id="aos" adelanto="un array en el que cada elemento es una estructura con todos los campos de un objeto">AoS</T>, por *array of structures*. La segunda le da la vuelta. Es una estructura con un array por campo, <T id="soa" adelanto="una estructura que tiene un array por cada campo, con los valores de todos los objetos">SoA</T>. Ocupan lo mismo. {/* sin enlazar: array de estructuras */}
 
 El primer trabajo solo toca un campo. Le resta un poco de vida a cada partícula y cuenta las que siguen vivas. El segundo las mueve, y usa la posición y la velocidad.
 
@@ -401,9 +421,9 @@ Cuenta líneas y sale solo. En una línea caben dos partículas enteras, y de su
 
 Con los datos seguidos, además, el compilador puede usar instrucciones vectoriales, que cambian cuatro vidas de una vez.
 
-Para mover partículas la ventaja se queda en poco más del doble. Ahí se usan seis de los ocho campos. Con cada uno aparte se traen seis octavos de las líneas, 24 577 en lugar de 32 769, y con eso solo se ganaría un cuarto. El resto sale del cálculo. El compilador usa instrucciones vectoriales en las dos versiones, pero con las partículas juntas tiene que separar antes las `x` de las `y` y de las `z`, y volver a mezclarlas al guardar. Ninguna de las dos maneras es mejor que la otra. Depende de qué campos usa junto el bucle que más tarda.
+Para mover partículas la ventaja es mucho menor, y en nuestras pruebas ha ido de 1,4 a 2,2 veces. Ahí se usan seis de los ocho campos. Con cada uno aparte se traen seis octavos de las líneas, 24 577 en lugar de 32 769, y con eso solo se ganaría un cuarto. El resto sale del cálculo. El compilador usa instrucciones vectoriales en las dos versiones, pero con las partículas juntas tiene que separar antes las `x` de las `y` y de las `z`, y volver a mezclarlas al guardar. Ninguna de las dos maneras es mejor que la otra. Depende de qué campos usa junto el bucle que más tarda.
 
-A empezar por ahí, por los bucles, y colocar los datos como los piden ellos, se le llama **diseño orientado a datos**, y viene de los videojuegos. Robert Nystrom cuenta un caso en el que los componentes de los personajes estaban repartidos por la memoria, cada uno detrás de un puntero. Los puso en un array por tipo y el bucle que los actualiza fue cincuenta veces más rápido <F id="15_lib_2014_nystrom_gpp_data_locality" en="Contiguous arrays" />. El volumen 6 lo desarrolla en <C id="datos-y-cache">Datos a la medida de la caché</C>.
+A empezar por ahí, por los bucles, y colocar los datos como los piden ellos, se le llama <T id="diseno-orientado-a-datos" adelanto="decidir cómo se guardan los datos mirando qué bucles los recorren">diseño orientado a datos</T>, y viene de los videojuegos. Robert Nystrom cuenta un caso en el que los componentes de los personajes estaban repartidos por la memoria, cada uno detrás de un puntero. Los puso en un array por tipo y el bucle que los actualiza fue cincuenta veces más rápido <F id="15_lib_2014_nystrom_gpp_data_locality" en="Contiguous arrays" />. El volumen 6 lo desarrolla en <C id="datos-y-cache">Datos a la medida de la caché</C>.
 
 ### Una lista de Python es un array de direcciones
 
@@ -413,7 +433,7 @@ Todo esto parece cosa de C hasta que se prueba en Python. Este programa crea una
 
 <Salida ejemplo="jerarquia-de-caches/lista-de-python" paso="ejecutar" />
 
-Sumar los mismos números tarda casi ocho veces más si están desordenados, y vuelve a su sitio al ordenarlos. Una lista de Python no guarda los enteros. Guarda sus direcciones, una detrás de otra, y cada entero es un objeto que está en otra parte. Recién creados, los objetos están en la memoria en el mismo orden que en la lista. Al barajarla se mueven solo las direcciones, y `sum` tiene que ir de un sitio a otro como nuestra lista del principio.
+Sumar los mismos números tarda entre cinco y nueve veces más si están desordenados, y vuelve a su sitio al ordenarlos. Una lista de Python no guarda los enteros. Guarda sus direcciones, una detrás de otra, y cada entero es un objeto que está en otra parte. Recién creados, los objetos están en la memoria en el mismo orden que en la lista. Al barajarla se mueven solo las direcciones, y `sum` tiene que ir de un sitio a otro como nuestra lista del principio.
 
 ## Ejercicios
 
@@ -449,9 +469,9 @@ La separación que busca un mismo conjunto es el número de conjuntos por el tam
 
 <Solucion>
 
-2 MiB entre 16 vías y 64 bytes son 2048 conjuntos. La separación es 2048 · 64, los mismos 131 072 bytes que aquí. Lo que cambia es cuántos datos hacen falta. En cada conjunto caben 16, así que con dieciséis no pasa nada y hay que poner diecisiete por lo menos.
+2 MiB entre 16 vías y 64 bytes son 2048 conjuntos. La separación es 2048 · 64, los mismos 131 072 bytes que aquí. Lo que cambia es cuántos datos hacen falta. En cada conjunto caben 16, así que con dieciséis no pasa nada y hay que poner diecisiete por lo menos.
 
-En la L1 hay 48 KiB entre 12 y 64, 64 conjuntos. Como 131 072 es múltiplo de 64 · 64, los datos caen también en un solo conjunto de la L1, que tiene 12 vías. Con diecisiete no caben en ninguna de las dos.
+En la L1 hay 48 KiB entre 12 y 64, 64 conjuntos. Como 131 072 es múltiplo de 64 · 64, los datos caen también en un solo conjunto de la L1, que tiene 12 vías. Con diecisiete no caben en ninguna de las dos.
 
 Si pusieras justo dieciséis, el programa te daría la latencia de la L2 y la tomarías por la de la L3. Por eso conviene medir con varios números de datos y buscar el salto.
 
@@ -467,7 +487,7 @@ En el instrumento de la curva, deja la memoria como está y pon las cachés que 
 
 <Pista>
 
-Para lo segundo, recuerda la tercera columna del principio.
+Para lo segundo, recuerda las líneas repartidas de una en una por las páginas.
 
 </Pista>
 
@@ -497,7 +517,7 @@ Cuatro punteros, `a`, `b`, `c` y `d`, y un solo bucle que los adelanta los cuatr
 
 <Salida ejemplo="jerarquia-de-caches/cuatro-listas" paso="ejecutar" />
 
-Cada nodo sale casi cinco veces más barato. Los nodos son los mismos y los fallos también. Dentro de cada lista, un salto sigue esperando al anterior, pero ahora hay cuatro esperas en marcha a la vez y se solapan. Con cuatro listas se esperaría un cuarto del tiempo, y sale algo menos. Entre una medida y la otra también cambia lo que hacen los demás programas, así que esa diferencia no dice nada seguro. Si las cuatro listas tuvieran longitudes distintas, habría que dejar de adelantar las que se acaben.
+Cada nodo sale unas cinco veces más barato. Los nodos son los mismos y los fallos también. Dentro de cada lista, un salto sigue esperando al anterior, pero ahora hay cuatro esperas en marcha a la vez y se solapan. Con cuatro listas se esperaría un cuarto del tiempo, y sale algo menos. Entre una medida y la otra también cambia lo que hacen los demás programas, así que esa diferencia no dice nada seguro. Si las cuatro listas tuvieran longitudes distintas, habría que dejar de adelantar las que se acaben.
 
 </Solucion>
 
@@ -515,9 +535,9 @@ Separa lo que cuesta recorrer de lo que cuesta quitar y poner, y piensa cómo es
 
 <Solucion>
 
-Al principio la lista está en orden y recorrerla cuesta unos 7 ns por nodo, 7 milisegundos por paso. Con cada muerte y cada nacimiento se desordena un poco, y al cabo de un rato es como la barajada. A 300 ns por nodo, son 300 milisegundos por paso solo para llegar a las partículas, sin calcular nada.
+Al principio la lista está en orden y recorrerla cuesta unos 9 ns por nodo, 9 milisegundos por paso. Con cada muerte y cada nacimiento se desordena un poco, y al cabo de un rato es como la barajada. A más de 300 ns por nodo, son más de 300 milisegundos por paso solo para llegar a las partículas, sin calcular nada.
 
-En un array, un millón de partículas de 32 bytes son 32 MB. A 11 GB por segundo se leen en unos 3 milisegundos, y así seguirá siendo. Quitar una de en medio tampoco obliga a mover a las demás. Se copia la última en su hueco y se cuenta una menos. Son mil copias por paso, y aunque cada una costara dos viajes enteros a la memoria, 600 ns, no llegaría a un milisegundo.
+En un array, un millón de partículas de 32 bytes son 32 MB. A 12 GB por segundo se leen en unos 3 milisegundos, y así seguirá siendo. Quitar una de en medio tampoco obliga a mover a las demás. Se copia la última en su hueco y se cuenta una menos. Son mil copias por paso, y aunque cada una costara dos viajes enteros a la memoria, 600 ns, no llegaría a un milisegundo.
 
 Lo que se pierde es el orden. Si alguien guardaba «la partícula 7», ahora puede estar en otro sitio, y hace falta una tabla que diga dónde. Vale la pena mientras se recorran muchas más veces de las que se buscan.
 
@@ -525,6 +545,6 @@ Lo que se pierde es el orden. Si alguien guardaba «la partícula 7», ahora pue
 
 </Ejercicio>
 
-## Ocho núcleos, ocho copias
+## Cuando dos núcleos quieren la misma línea
 
 Cada núcleo tiene su L1 y su L2, y en ellas guarda copias de lo que le interesa. Con escritura diferida, además, lo que escribe se queda ahí un buen rato. ¿Qué pasa cuando dos núcleos quieren la misma línea y uno de los dos la cambia? Hasta ahora hemos tenido cuidado de no preguntarlo. Es de lo que trata <C id="coherencia">Varios núcleos, una memoria</C>.

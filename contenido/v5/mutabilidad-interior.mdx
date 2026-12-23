@@ -40,7 +40,7 @@ Se puede hacer caso al compilador y poner `&mut self`. Entonces solo podría lee
 
 <Salida ejemplo="mutabilidad-interior/cell" paso="con" />
 
-`una` y `otra` miran la misma página y las dos la cambian. No hay peligro porque una `Cell` no deja asomarse. `get` saca una copia y `set` mete un valor nuevo. No hay ningún método que dé una referencia a lo de dentro, así que cambiarlo no puede dejar a nadie mirando algo que ya no está. Tampoco hay nada que comprobar al ejecutar, así que la celda ocupa lo mismo que el número y usarla cuesta lo mismo que usar una variable.
+`una` y `otra` miran la misma página y las dos la cambian. No hay peligro porque una `Cell` no deja asomarse. `get` saca una copia y `set` mete un valor nuevo. A través de una `&` no hay ningún método que dé una referencia a lo de dentro, así que cambiarlo no puede dejar a nadie mirando algo que ya no está. Tampoco hay nada que comprobar al ejecutar, así que la celda ocupa lo mismo que el número.
 
 Para sacar una copia, el tipo tiene que ser `Copy`. Un `String` no lo es:
 
@@ -122,13 +122,30 @@ Como después de llena no se puede cambiar, da referencias normales, sin contar 
 
 <Desarrolla tema="unsafecell" />
 
-Se podría pensar que `Cell` hace un molde de puntero por debajo, quita el `const` y escribe. Eso no se puede hacer ni con `unsafe`:
+Se podría pensar que `Cell` hace un molde de puntero por debajo, quita el `const` y escribe. Eso no vale ni con `unsafe`, y si rustc lo ve, no compila:
 
 <Codigo ejemplo="mutabilidad-interior/suposicion" archivo="molde.rs" />
 
 <Salida ejemplo="mutabilidad-interior/suposicion" paso="molde" />
 
-El motivo está en lo que hace el compilador con una `&`. Estas dos funciones leen un número, llaman a otra función y lo vuelven a leer. A una le llega como `&i32` y a la otra como `&Cell<i32>`:
+No siempre lo ve. Basta con dar el molde en una línea y escribir en la siguiente, y entonces compila sin un aviso. El `inline(never)` está para que la llamada siga siendo una llamada:
+
+<Codigo ejemplo="mutabilidad-interior/suposicion" archivo="a-escondidas.rs" />
+
+<Predice id="a-escondidas" pregunta="¿Qué escribe?">
+  <Opcion>1</Opcion>
+  <Opcion>2</Opcion>
+  <Opcion correcta>Depende de cómo se compile</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="mutabilidad-interior/suposicion" paso="a-escondidas" />
+
+  En memoria hay un 2 en los dos casos. Al optimizar, el compilador escribe el 1 que ya conocía, sin ir a mirar.
+
+  </Respuesta>
+</Predice>
+
+El motivo está en lo que da por hecho detrás de una `&`. Estas dos funciones leen un número, llaman a otra función y lo vuelven a leer. A una le llega como `&i32` y a la otra como `&Cell<i32>`:
 
 <Codigo ejemplo="mutabilidad-interior/suposicion" archivo="leer.rs" />
 
@@ -136,7 +153,7 @@ El motivo está en lo que hace el compilador con una `&`. Estas dos funciones le
 
 `normal` no lee nada. Llama a `avisar` y devuelve un 1, que es «sí, son iguales». El compilador sabe que detrás de una `&i32` nada cambia mientras la referencia viva, así que la comparación sobra. `con_celda` lee antes, guarda el valor en `ebp` y lo compara después con lo que haya en memoria.
 
-Si alguien cambiara el número por detrás en la primera, la función diría que no ha cambiado. Por eso la documentación lo llama <T id="comportamiento-indefinido">comportamiento indefinido</T>, y señala una única puerta, `UnsafeCell` <F id="10-2026-rust-std-unsafecell" en="Descripción de UnsafeCell" />. Es el tipo que le dice al compilador que no dé nada por hecho. `Cell`, `RefCell` y las demás tienen una dentro. Se puede hacer una celda propia en pocas líneas:
+Si alguien cambiara el número por detrás en la primera, la función diría que no ha cambiado. Es lo que ha pasado con el 1 de antes. Por eso la documentación lo llama <T id="comportamiento-indefinido">comportamiento indefinido</T>, y señala una única puerta, `UnsafeCell` <F id="10-2026-rust-std-unsafecell" en="Descripción de UnsafeCell" />. Es el tipo que le dice al compilador que no dé nada por hecho. `Cell`, `RefCell` y las demás tienen una dentro. Se puede hacer una celda propia en pocas líneas:
 
 <Codigo ejemplo="mutabilidad-interior/suposicion" archivo="celda.rs" />
 
@@ -288,7 +305,7 @@ La referencia sale del préstamo, y el préstamo se acaba al terminar la funció
 
 <Codigo ejemplo="mutabilidad-interior/listas" archivo="cola.rs" region="mirar" />
 
-Para recorrerla entera es peor, porque habría que tener abiertos los préstamos de todos los nodos por los que se ha pasado. El autor lo intenta de varias maneras y lo deja. Al empezar el capítulo ya había avisado de que era la demostración de una mala idea <F id="10-2026-too-many-linked-lists-print" en="«A Bad but Safe Doubly-Linked Deque»" />. Las dos siguientes usan <T id="puntero-crudo" adelanto="un puntero como los de C, del que Rust no se ocupa">punteros crudos</T> y `unsafe`, y la `LinkedList` de la biblioteca estándar también <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§1.1" />.
+Para recorrerla entera es peor, porque habría que tener abiertos los préstamos de todos los nodos por los que se ha pasado. El libro lo intenta de varias maneras y lo deja. Al empezar el capítulo ya avisa de que es la demostración de una mala idea <F id="10-2026-too-many-linked-lists-print" en="«A Bad but Safe Doubly-Linked Deque»" />. Las dos siguientes usan <T id="puntero-crudo" adelanto="un puntero como los de C, del que Rust no se ocupa">punteros crudos</T> y `unsafe`, y la `LinkedList` de la biblioteca estándar también <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§1.1" />.
 
 Se oye decir que en Rust no se pueden escribir listas doblemente enlazadas. Se pueden escribir, y la versión sin `unsafe` paga en cada nodo dos contadores para el `Rc` y otro para la `RefCell`, y en cada paso, las comprobaciones. Muchas veces ni siquiera hace falta una lista, porque un `VecDeque` también deja añadir y quitar por los dos extremos y tiene los elementos seguidos en memoria.
 
@@ -362,7 +379,7 @@ Tampoco se pueden cambiar dos celdas a la vez, aunque sean distintas:
 
 <Salida ejemplo="mutabilidad-interior/fantasma" paso="dos-a-la-vez" />
 
-Es el precio de tener un solo permiso, y los autores lo dicen. En su prueba, cuatro hilos recorren listas de cien mil nodos en 0,14 milisegundos con GhostCell, 2,0 con un `Mutex` en cada nodo y 3,3 con un `RwLock` <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§5.1, figura 2" />. Son medidas suyas, de un procesador de cuatro núcleos y del Rust de entonces.
+Es el precio de tener un solo permiso, y los autores lo dicen. También hace falta que la ficha y la celda vayan en su propio módulo, como aquí, porque los campos privados son lo que impide fabricarse otra ficha. En su prueba, cuatro hilos leen a la vez listas de cien mil nodos en 0,14 milisegundos con GhostCell, 2,0 con un `Mutex` en cada nodo y 3,3 con un `RwLock` <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§5.1, figura 2" />. Son medidas suyas, de un procesador de cuatro núcleos y del Rust de entonces.
 
 El artículo demuestra además, con un asistente de pruebas, que el `unsafe` de dentro no se puede usar mal desde fuera. No está en la biblioteca estándar.
 

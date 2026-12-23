@@ -1,24 +1,24 @@
 {
   "id": "mutabilidad-interior/fantasma",
-  "huella": "9e2b030876472920a6a08449208f916b11a3b7c3836a44a3b4254a16b30f3b81",
+  "huella": "b17cf6b5cf4857db7df5ca97ca5033279172fa94b1fab723bd95abefab8206c1",
   "huellas": {
     "manifiesto": "201798e18afdcae4a8d360bbc7e3babf142c47ee04ac177b51618ad6579f3d0d",
     "archivos": [
       {
         "nombre": "ficha.rs",
-        "huella": "60dc61395f89027bb58b392ec07ebdbe4fc5a02cf46595c2113ccdac183122aa"
+        "huella": "5b89474e8ad709f2377bf301b3d0fb98fe91862d0087572b5b8bd53a484b966f"
       },
       {
         "nombre": "dos-a-la-vez.rs",
-        "huella": "54226b86aec642f1ee725327871cff5bf1716395c4dbbfd66c9de428aaa6f159"
+        "huella": "eb1539986d563043244ba07f1482113a7afb67f6a1b1abd01ba6ca7a4e3c455a"
       },
       {
         "nombre": "otra-ficha.rs",
-        "huella": "d9c46ebaaba6cd1394f62623cc863d6220c3c0451f61ad42fec5cbe8fc32b84b"
+        "huella": "ea005441836cd480f0de881d4539f987524d389c42d632bccffd8da83e92e062"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:02:55.425Z",
+  "ejecutado": "2026-12-23T07:29:14.674Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -39,7 +39,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "error[E0499]: cannot borrow `ficha` as mutable more than once at a time\n  --> dos-a-la-vez.rs:35:30\n   |\n34 |         let a = una.cambiar(&mut ficha);\n   |                             ---------- first mutable borrow occurs here\n35 |         let b = otra.cambiar(&mut ficha);\n   |                              ^^^^^^^^^^ second mutable borrow occurs here\n36 |         std::mem::swap(a, b);\n   |                        - first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+      "errores": "error[E0499]: cannot borrow `ficha` as mutable more than once at a time\n  --> dos-a-la-vez.rs:39:30\n   |\n38 |         let a = una.cambiar(&mut ficha);\n   |                             ---------- first mutable borrow occurs here\n39 |         let b = otra.cambiar(&mut ficha);\n   |                              ^^^^^^^^^^ second mutable borrow occurs here\n40 |         std::mem::swap(a, b);\n   |                        - first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
     },
     {
       "id": "otra-ficha",
@@ -47,7 +47,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "error[E0521]: borrowed data escapes outside of closure\n  --> otra-ficha.rs:35:41\n   |\n33 |         let celda = Celda::nueva(1);\n   |             ----- `celda` declared here, outside of the closure body\n34 |         println!(\"{}\", celda.leer(&ficha));\n35 |         con_ficha(|otra| println!(\"{}\", celda.leer(&otra)));\n   |                    ----                 ^^^^^^^^^^^^^^^^^ `otra` escapes the closure body here\n   |                    |\n   |                    `otra` is a reference that is only valid in the closure body\n   |\n   = note: requirement occurs because of the type `Celda<'_, i32>`, which makes the generic argument `'_` invariant\n   = note: the struct `Celda<'id, T>` is invariant over the parameter `'id`\n   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance\n\nerror[E0521]: borrowed data escapes outside of closure\n  --> otra-ficha.rs:35:41\n   |\n32 |     con_ficha(|ficha| {\n   |                -----\n   |                |\n   |                `ficha` is a reference that is only valid in the closure body\n   |                has type `Ficha<'1>`\n...\n35 |         con_ficha(|otra| println!(\"{}\", celda.leer(&otra)));\n   |                                         ^^^^^^^^^^^^^^^^^\n   |                                         |\n   |                                         `ficha` escapes the closure body here\n   |                                         argument requires that `'1` must outlive `'static`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0521`.\n"
+      "errores": "error[E0521]: borrowed data escapes outside of closure\n  --> otra-ficha.rs:39:41\n   |\n37 |         let celda = Celda::nueva(1);\n   |             ----- `celda` declared here, outside of the closure body\n38 |         println!(\"{}\", celda.leer(&ficha));\n39 |         con_ficha(|otra| println!(\"{}\", celda.leer(&otra)));\n   |                    ----                 ^^^^^^^^^^^^^^^^^ `otra` escapes the closure body here\n   |                    |\n   |                    `otra` is a reference that is only valid in the closure body\n   |\n   = note: requirement occurs because of the type `Celda<'_, i32>`, which makes the generic argument `'_` invariant\n   = note: the struct `Celda<'id, T>` is invariant over the parameter `'id`\n   = help: see <https://doc.rust-lang.org/nomicon/subtyping.html> for more information about variance\n\nerror[E0521]: borrowed data escapes outside of closure\n  --> otra-ficha.rs:39:41\n   |\n36 |     con_ficha(|ficha| {\n   |                -----\n   |                |\n   |                `ficha` is a reference that is only valid in the closure body\n   |                has type `Ficha<'1>`\n...\n39 |         con_ficha(|otra| println!(\"{}\", celda.leer(&otra)));\n   |                                         ^^^^^^^^^^^^^^^^^\n   |                                         |\n   |                                         `ficha` escapes the closure body here\n   |                                         argument requires that `'1` must outlive `'static`\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0521`.\n"
     }
   ]
 }

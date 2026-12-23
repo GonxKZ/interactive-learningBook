@@ -5,7 +5,8 @@
     "leer.rs",
     "leer.cpp",
     "molde.rs",
-    "celda.rs"
+    "celda.rs",
+    "a-escondidas.rs"
   ],
   "pasos": [
     {
@@ -47,6 +48,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "a-escondidas",
+      "titulo": "El mismo molde, en dos pasos",
+      "orden": "rustc --edition 2024 a-escondidas.rs -o sin && echo \"sin optimizar: $(./sin)\" && rustc --edition 2024 -C opt-level=2 a-escondidas.rs -o con && echo \"optimizado: $(./con)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin optimizar: 2\noptimizado: 1"
         }
       }
     }

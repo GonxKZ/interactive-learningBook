@@ -1,8 +1,8 @@
 {
   "id": "mutabilidad-interior/suposicion",
-  "huella": "6087fdfbbd5ed90fc63612cf59cb29053b186d2382dbe19455daff9934463ecb",
+  "huella": "78fa81ec144f4ca7993ebe74784b5c0bb80a2359ec3c93a3307a76b8674a66c1",
   "huellas": {
-    "manifiesto": "219fdd93af7599198629c9f6e131b962cc56f9e59fff50b211385752f4eb49e1",
+    "manifiesto": "d0a105cbf2ee0ca80a3b30538f07eb61af81ef643685b75d52d8ceddf7f1ee31",
     "archivos": [
       {
         "nombre": "leer.rs",
@@ -19,10 +19,14 @@
       {
         "nombre": "celda.rs",
         "huella": "8b0a8b632b613cfe3961d5b41f219641100953e1fa4c14e5834825c2c3f809c9"
+      },
+      {
+        "nombre": "a-escondidas.rs",
+        "huella": "1f144debf96b57a4a5058ed810c3c780415da7eea06f05a380ce06d6a24ba70d"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:07:33.904Z",
+  "ejecutado": "2026-12-23T07:28:59.652Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -60,6 +64,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "a-escondidas",
+      "orden": "rustc --edition 2024 a-escondidas.rs -o sin && echo \"sin optimizar: $(./sin)\" && rustc --edition 2024 -C opt-level=2 a-escondidas.rs -o con && echo \"optimizado: $(./con)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin optimizar: 2\noptimizado: 1\n",
       "errores": ""
     }
   ]

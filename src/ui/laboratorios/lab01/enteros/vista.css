@@ -310,7 +310,7 @@
     min-inline-size: 0;
   }
 
-  .enteros :is(p, dl, dd) {
+  .enteros :where(p, dl, dd) {
     margin: 0;
   }
 

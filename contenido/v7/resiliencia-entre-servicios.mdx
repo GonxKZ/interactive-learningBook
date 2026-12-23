@@ -288,7 +288,7 @@ Rechazar a quien se pasa es solo una parte. La guía de Microsoft lo describe co
 
 Decir que no también cuesta. Si contestar bien es leer un dato de la memoria, recibir la petición, entenderla y mandar el rechazo cuesta casi igual. Con suficientes peticiones, un servidor puede pasarse el día rechazando y no hacer otra cosa <F id="16_lib_2016_google_sre_21_handling_overload" en="«Client-Side Throttling»" />.
 
-En la <Define id="limitacion-adaptativa">limitación adaptativa</Define> se calla el cliente. Apunta cuántas peticiones ha querido hacer en los dos últimos minutos y cuántas le han aceptado. Lo normal es que los dos números sean iguales. Cuando las que quería pasan de K veces las aceptadas, empieza a tirar una moneda antes de cada petición, y si pierde la da por fallida sin mandarla. La moneda está más cargada cuanto más se pasa:
+En la <Define id="limitacion-adaptativa">limitación adaptativa</Define> se calla el cliente. Apunta cuántas peticiones ha querido hacer en los dos últimos minutos y cuántas le han aceptado. Lo normal es que los dos números sean iguales. Cuando las que quería pasan de K veces las aceptadas, empieza a tirar una moneda antes de cada petición, y si pierde la da por fallida sin mandarla. Cuanto más se pasa, más veces pierde. Esta es la probabilidad de mandarla, y en el libro está escrita al revés, como la de tirarla:
 
 <Ecuacion id="ec-rechazo-en-el-cliente" />
 

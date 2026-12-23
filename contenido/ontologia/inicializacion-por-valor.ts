@@ -4,7 +4,7 @@ export default definirTermino({
   id: 'inicializacion-por-valor',
   nombre: 'inicialización por valor',
   ingles: 'value-initialization',
-  variantes: ['inicializar por valor', 'inicialización a cero'],
+  variantes: ['inicializar por valor'],
   necesidad:
     'Se quiere un objeto vacío y se quiere que el vacío signifique algo. Con un número tiene que ser un cero, y con un texto, uno sin letras.',
   definicion:

@@ -4,7 +4,7 @@ Un marcador empieza a cero y suma tres puntos. No puede ser más sencillo, y no 
 
 <Salida ejemplo="inicializacion/marcador" paso="gcc" />
 
-GCC no se queja de la línea 7, donde está el fallo. Se queja de la 8, y dice que `casa` es del tipo `Marcador()`. La línea 7 no ha creado ningún marcador. Ha dicho que en alguna parte hay una función llamada `casa`, sin parámetros, que devuelve uno.
+El fallo está en la línea 7, y ahí GCC solo pone un aviso, que los paréntesis vacíos se han leído como la declaración de una función. El error lo da en la 8, donde dice que `casa` es del tipo `Marcador()`. La línea 7 no ha creado ningún marcador. Ha dicho que en alguna parte hay una función llamada `casa`, sin parámetros, que devuelve uno.
 
 El segundo susto no da ningún error. Son dos vectores con los mismos dos números:
 
@@ -72,7 +72,7 @@ Cada fila pone en marcha una regla con nombre propio:
 | `T x{};` | por valor | Lo mismo con las clases, y un número queda a cero |
 | `T x(65);` | directa | Elige entre todos los constructores |
 | `T x = 65;` | por copia | Busca cómo convertir el 65 en un `T` |
-| `T x{65};` y `T x = {65};` | de lista | Prefiere los constructores que reciben una lista, y no deja perder nada |
+| `T x{65};` y `T x = {65};` | de lista | Prefiere los constructores que reciben una lista, si la clase los tiene, y no deja perder nada |
 
 Hay dos más que aparecen por el camino. Si el tipo es una clase sin constructores, los valores van a sus miembros uno a uno y se llama *de agregado*. Y si es una referencia no hay valor que dar, porque lo que se hace es ligarla a un objeto (<C id="referencias">Referencias</C>).
 
@@ -375,13 +375,13 @@ El lado derecho va primero, y es una regla de C++17. Antes no estaba decidido, y
 
 Las demás reglas de este tipo están en <C id="orden-de-evaluacion">Precedencia no es orden</C>.
 
-No todo lo que se inicializa se puede asignar. A un `const`, a una referencia y a un array se les da un valor al nacer y ya no se les puede dar otro entero. Una clase con un miembro `const` o con una referencia tampoco tiene asignación, porque el compilador no sabría qué hacer con él.
+No todo lo que se inicializa se puede asignar. A un `const`, a una referencia y a un array se les da un valor al nacer y no se les puede dar otro después. A una clase con un miembro `const` o con una referencia el compilador no le escribe la asignación, porque no sabría qué hacer con ese miembro. Si hace falta, hay que escribirla a mano y decidirlo.
 
 ## El primer valor de un miembro
 
 <Desarrolla tema="miembros" />
 
-Un miembro puede recibir su primer valor en tres sitios:
+Un miembro puede recibir su valor en tres sitios:
 
 <Codigo ejemplo="inicializacion/miembros" archivo="nave.cpp" resalta="6,7,10,11" />
 
@@ -423,7 +423,7 @@ Entre las dos fases hay un momento en el que se puede ver el cero:
   </Respuesta>
 </Predice>
 
-La línea 6 se ejecuta antes que la 7. `vidas` todavía no vale 3, y sí vale algo, el cero de la primera fase. El resultado es siempre el mismo y no hay nada indefinido, lo que no lo hace menos sorprendente.
+La línea 6 se ejecuta antes que la 7. `vidas` todavía no vale 3, y sí vale algo, el cero de la primera fase. No hay nada indefinido, y aun así la norma admite otra respuesta. Al compilador se le permite calcular `vidas` antes de que el programa arranque, y si lo hace, `corazones` encuentra ya un 3 y sale un 6 <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 3, nota 2" />. <Epi c="observacion">GCC 15.2 y Clang 21 dan 0, con `-O0`, con `-O2` y con `-O3`.</Epi>
 
 Aquí basta con cambiar dos líneas de orden. Cuando `vidas` y `corazones` están en archivos distintos, nadie dice cuál va primero, y hay que recurrir a `constinit` o a una función. Está contado en <C id="evaluar-al-compilar" a="una-variable-que-llega-con-el-valor-puesto">Calcular al compilar</C>.
 
@@ -464,7 +464,7 @@ Un reparto que funciona:
 | Un tamaño, una repetición o cualquier otro argumento de un contenedor | `std::vector<int> v(3, 7);` | Los paréntesis no miran los constructores de lista |
 | Convertir un número que puede no caber | `char c{n};` | No compila hasta que alguien lo resuelva |
 
-Hay una costumbre que ahorra más errores que cualquiera de las filas, y es no declarar una variable hasta tener algo que ponerle <F id="07-guide-2026-isocpp-core-guidelines" en="ES.20" />.
+Hay una costumbre que ahorra más errores que cualquiera de las filas, y es no declarar una variable hasta tener algo que ponerle <F id="07-guide-2026-isocpp-core-guidelines" en="ES.22" />.
 
 ## Ejercicios
 

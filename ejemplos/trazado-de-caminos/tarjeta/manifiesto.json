@@ -1,0 +1,25 @@
+{
+  "id": "trazado-de-caminos/tarjeta",
+  "titulo": "Un solo programa o una cola por material",
+  "archivos": [
+    "ondas.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ondas",
+      "titulo": "Ocho materiales, cada vez más caros",
+      "orden": "nvcc -std=c++20 -O2 -fmad=false -arch=sm_89 ondas.cu -o ondas && ./ondas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capas de ruido"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -105,7 +105,7 @@ function Grupo({
 
 function Balance({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   if (!haHecho(estado, 'comparar')) return <p className="precision__balance">Falta comparar</p>;
-  const { fuera, ceros, peor } = balanceDe(estado);
+  const { fuera, ceros, quedan, peor } = balanceDe(estado);
   return (
     <p className="precision__balance" {...pieza('balance')}>
       <span>
@@ -114,9 +114,11 @@ function Balance({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
       <span>
         fuera: <b>{fuera}</b>
       </span>
-      <span>
-        el resto se equivoca hasta un <b>{peor === null ? '0 %' : porcentaje(peor.error)}</b>
-      </span>
+      {quedan > 0 && (
+        <span>
+          el resto se equivoca hasta un <b>{peor === null ? '0 %' : porcentaje(peor.error)}</b>
+        </span>
+      )}
     </p>
   );
 }

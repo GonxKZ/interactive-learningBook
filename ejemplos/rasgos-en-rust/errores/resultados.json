@@ -1,0 +1,53 @@
+{
+  "id": "rasgos-en-rust/errores",
+  "huella": "4db9d72b0dcab21e0b871bac6b096f426d0e351fdace1e7229f6147ccf607068",
+  "huellas": {
+    "manifiesto": "433d178b6f18b26706f26244135508dab9d3c6ff953ce16b4a7263e1e1d86488",
+    "archivos": [
+      {
+        "nombre": "leer.rs",
+        "huella": "2646f92344bef3ea11b90a112cbb4cc35e0051d66dfc2f36f2786a8579fc9c50"
+      },
+      {
+        "nombre": "sin-from.rs",
+        "huella": "37dff4c2692e134b7832cb7868125425fa17b96158815903a72a87614b383f65"
+      },
+      {
+        "nombre": "caja.rs",
+        "huella": "c92f7ebde9010ae79e5eabb05765f0f4c6fe4ba63e5884564bf51e5f90c261cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:41:26.492Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "leer",
+      "orden": "rustc --edition 2024 leer.rs && ./leer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\nno es un número: invalid digit found in string\nun 70 se pasa de 10\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-from",
+      "orden": "rustc --edition 2024 sin-from.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `?` couldn't convert the error to `ErrorDeNota`\n --> sin-from.rs:5:36\n  |\n4 | fn leer(texto: &str) -> Result<u32, ErrorDeNota> {\n  |                         ------------------------ expected `ErrorDeNota` because of this\n5 |     let nota = texto.parse::<u32>()?;\n  |                      --------------^ the trait `From<ParseIntError>` is not implemented for `ErrorDeNota`\n  |                      |\n  |                      this can't be annotated with `?` because it has type `Result<_, ParseIntError>`\n  |\nnote: `ErrorDeNota` needs to implement `From<ParseIntError>`\n --> sin-from.rs:2:1\n  |\n2 | struct ErrorDeNota;\n  | ^^^^^^^^^^^^^^^^^^\n  = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "caja",
+      "orden": "rustc --edition 2024 caja.rs && ./caja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 bytes\nbien.txt: Ok(7)\nmal.txt: Err(ParseIntError { kind: InvalidDigit })\nno-existe.txt: Err(Os { code: 2, kind: NotFound, message: \"No such file or directory\" })\n",
+      "errores": ""
+    }
+  ]
+}

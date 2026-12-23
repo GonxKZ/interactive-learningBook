@@ -37,6 +37,9 @@ export async function abrirConModulos(pagina: Page, cuerpo: string): Promise<voi
       await peticion.fulfill({ contentType: 'text/javascript', body: stripTypeScriptTypes(fuente) });
     } else if (/^\/node_modules\/idb\/build\/[\w-]+\.js$/u.test(pathname)) {
       await peticion.fulfill({ contentType: 'text/javascript', body: await readFile(join(RAIZ, pathname)) });
+    } else if (/^\/fuentes\/[\w.-]+\.woff2$/u.test(pathname)) {
+      const body = await readFile(join(RAIZ, 'public', pathname));
+      await peticion.fulfill({ contentType: 'font/woff2', body });
     } else {
       await peticion.fulfill({ status: 404 });
     }

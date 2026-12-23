@@ -1,0 +1,43 @@
+{
+  "id": "punteros-inteligentes/vector-que-crece",
+  "titulo": "Señalar a un vector que crece",
+  "archivos": [
+    "crece.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sin ninguna ayuda",
+      "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1"
+        }
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address crece.cpp -o crece && ./crece 2> aviso.txt || { grep -E 'ERROR' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "depuracion",
+      "titulo": "Con la biblioteca de depuración",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG crece.cpp -o crece && ./crece 2>&1 | grep Error; exit 1",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "attempt to dereference a singular iterator"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

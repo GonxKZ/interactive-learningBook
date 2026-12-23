@@ -1,0 +1,21 @@
+{
+  "id": "hilos-en-rust/veneno",
+  "titulo": "Un pánico con el cerrojo echado",
+  "archivos": [
+    "veneno.rs"
+  ],
+  "pasos": [
+    {
+      "id": "veneno",
+      "titulo": "Lo que se encuentra el siguiente",
+      "orden": "rustc --edition 2024 veneno.rs && ./veneno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada 0 y Grace 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

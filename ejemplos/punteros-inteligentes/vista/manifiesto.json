@@ -1,0 +1,40 @@
+{
+  "id": "punteros-inteligentes/vista",
+  "titulo": "Una vista de un texto que ya no está",
+  "archivos": [
+    "vista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Lo que dice GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c vista.cpp && echo compila sin avisos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compila sin avisos"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Lo que dice Clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -c vista.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "object backing the pointer will be destroyed"
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Al ejecutarlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address vista.cpp -o vista && ./vista 2> aviso.txt || { grep -E 'ERROR' aviso.txt >&2; exit 1; }",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    }
+  ],
+  "determinista": true
+}

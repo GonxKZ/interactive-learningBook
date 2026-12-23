@@ -1,0 +1,57 @@
+{
+  "id": "dibujar-menos/llamadas",
+  "huella": "cdbc1b35f48e6ad27aa457b1cfd6140026d55c9e171c9fd38fa6ddc2bb891c7f",
+  "huellas": {
+    "manifiesto": "88f93d2500e0f2ed67d778091931861bb596679b63f9d9cd2b5f7b2e20b3fc76",
+    "archivos": [
+      {
+        "nombre": "gl.hpp",
+        "huella": "14d109e7e1eaf26f31760e7e68bb0bd2bc82f9b9300f276d78d04dd379f39d13"
+      },
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "arboles.cpp",
+        "huella": "d3d8ad15f204286e05e56afbaa750049e2521a903d13860659ae3e74d545b9c5"
+      },
+      {
+        "nombre": "precio.sh",
+        "huella": "4fcc197f43c509b1e75b7f6313d24ab30db5b7f4de15cbd616072d8f28896307"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:33:07.310Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.68
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror arboles.cpp -o arboles && ./arboles sueltos 100 16 4 && ./arboles juntos 100 16 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 10000 llamadas, 1280000 triángulos, imagen 48619731757e4353\n     1 llamadas, 1280000 triángulos, imagen 48619731757e4353\n",
+      "errores": ""
+    },
+    {
+      "id": "precio",
+      "orden": "bash precio.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "triángulos   una llamada  todos juntos  de más\n         6          6900          2500     4400\n       128         23600         19000     4600\n       512         76200         70400     5700\n",
+      "errores": ""
+    }
+  ]
+}

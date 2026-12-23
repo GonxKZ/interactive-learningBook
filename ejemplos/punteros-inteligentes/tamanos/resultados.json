@@ -1,0 +1,41 @@
+{
+  "id": "punteros-inteligentes/tamanos",
+  "huella": "9a8b312439da3a7a4052d3092f840cd2ac1546492e7c1c4c9d8465964feedbf0",
+  "huellas": {
+    "manifiesto": "7e0cbf955018174063af56c78aa8fcadb5c9c6cbac6c9244005efebf80f1e4c9",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "9d0386f13f9d01d19bcb718812bdb53a8d9d6fda68bd6a59a8fe72c6286949cd"
+      },
+      {
+        "nombre": "mas.cpp",
+        "huella": "523afaa6a7ca9ab2dab5ade56fdb717cfadcb986c5b143399f30dd0d71ed294d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:56:21.492Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int*                             8\nunique_ptr<int>                  8\nunique_ptr<FILE, int(*)(FILE*)> 16\nunique_ptr<FILE, Cerrar>         8\nshared_ptr<int>                 16\nweak_ptr<int>                   16\n",
+      "errores": ""
+    },
+    {
+      "id": "mas",
+      "orden": "g++ -std=c++23 -Wall -Wextra mas.cpp -o mas && ./mas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a 8\nb 16\nc 40\nd 16\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+hay = 0
+
+1 hilo mete, en bucle:
+    coge m
+    mientras hay == 1: espera hueco
+    hay = hay + 1
+    avisa algo
+    suelta m
+
+2 hilos saca, en bucle:
+    coge m
+    mientras hay == 0: espera algo
+    exige hay == 1
+    hay = hay - 1
+    avisa hueco
+    suelta m

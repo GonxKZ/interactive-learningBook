@@ -118,6 +118,9 @@ describe('listadoHtml', () => {
     expect(partida('mma.sync.aligned.m16n8k16.row.col.f32.f16.f16.f32')).toBe(
       'mma.·sync.·aligned.·m16n8k16.·row.·col.·f32.·f16.·f16.·f32',
     );
+    expect(partida('accepted_proposals=self.accepted_proposals==otras')).toBe(
+      'accepted_proposals=·self.accepted_proposals==otras',
+    );
     expect(partida('/usr/lib/crti.o -> f(1)')).toBe('/usr/lib/crti.o ·-&gt; ·f(1)');
   });
 

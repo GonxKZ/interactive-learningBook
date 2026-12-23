@@ -1,0 +1,61 @@
+{
+  "id": "inicializacion/explicita",
+  "titulo": "El mismo 3, con igual y sin él",
+  "archivos": [
+    "nota.cpp",
+    "llaves.cpp",
+    "dueno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos constructores",
+      "orden": "g++ -std=c++23 nota.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recibe un entero\nrecibe un decimal"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Los dos, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nota.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "recibe un entero\nrecibe un decimal"
+        }
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Con igual y con llaves",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "chosen constructor is explicit in copy-initialization"
+      }
+    },
+    {
+      "id": "llaves-gcc",
+      "titulo": "Con igual y con llaves, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c llaves.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "would use explicit constructor"
+      }
+    },
+    {
+      "id": "dueno-gcc",
+      "titulo": "Un puntero a un unique_ptr, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c dueno.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "requested"
+      }
+    }
+  ],
+  "determinista": true
+}

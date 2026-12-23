@@ -1,0 +1,73 @@
+{
+  "id": "sin-conocer-la-cache/orden",
+  "huella": "16b1fd9a212bb975d8af932c2e649d6dbb73451c7b9675b6c3e21e66357c9270",
+  "huellas": {
+    "manifiesto": "cafbcec22445d2d3531690b472995656dc6b0abd0bc242b4a7d4855fa019013b",
+    "archivos": [
+      {
+        "nombre": "orden.hpp",
+        "huella": "229e5cfef676a1af0fbe038b745061096f95527e22bac6bc230308bf6bad661e"
+      },
+      {
+        "nombre": "bloques.cpp",
+        "huella": "8e8db9779a523cb863ab714f4ce02bf26e78f567ce3c6e4b1e681815bcbe0814"
+      },
+      {
+        "nombre": "conjuntos.cpp",
+        "huella": "b8681b1f3724f482f8e4c742ef6318e3922eed57a9d134c4afac7f50858a0be8"
+      },
+      {
+        "nombre": "apretados.cpp",
+        "huella": "71c4f607a157da1f52380f8eb201de56f452de9dbf7f6a2589702dfa33ef6a8b"
+      },
+      {
+        "nombre": "buscar.cpp",
+        "huella": "02c87f555a47a0732e0253dc9daa4fa935b7ca4205b03cffa7858a57b454f3c8"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "1a63e013e348e981c819adeab3c3fd437ed6dc34a2aa10d88750383d25c625d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:32:57.521Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "bloques",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra bloques.cpp -o bloques && ./bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  bloque  por pisos  van Emde Boas  por claves   azar\n      64       20.6           12.0        17.5   22.3\n     256       17.1            6.9        15.5   20.5\n    1024       14.7            4.6        13.5   20.1\n    4096       12.7            3.6        11.5   19.9\n   65536        8.7            2.1         7.5   18.9\n",
+      "errores": ""
+    },
+    {
+      "id": "conjuntos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra conjuntos.cpp -o conjuntos && ./conjuntos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los 1023 nodos de los diez pisos de arriba\n                            L1 (de 64)  L2 (de 2048)\npisos     192 líneas en          64           192\nemde      384 líneas en          64           384\nclaves   1023 líneas en           1             8\nazar     1023 líneas en          64           801\n",
+      "errores": ""
+    },
+    {
+      "id": "apretados",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra apretados.cpp -o apretados && ./apretados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        líneas  páginas\npor pisos (Eytzinger)     16.9     11.0\nvan Emde Boas              7.6      2.5\nnodos de una línea         4.7      3.6\nnodos de una página       12.0      2.0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra buscar.cpp -o buscar && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "colocado         L1       L2      TLB    TLB 2\npisos         13.1      6.8     8.5      1.9\nemde           7.7      4.4     2.0      1.2\nclaves        19.4     16.8     9.5      4.3\nazar          16.3     10.0    17.7      8.7\n",
+      "errores": ""
+    }
+  ]
+}

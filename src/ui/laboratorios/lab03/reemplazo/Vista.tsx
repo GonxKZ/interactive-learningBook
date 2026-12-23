@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { duracion } from '#dominio/laboratorios/lab03/comun/numeros.ts';
 import { esReloj, tieneCopia } from '#dominio/laboratorios/lab03/reemplazo/atender.ts';
 import { mesaDeReemplazo } from '#dominio/laboratorios/lab03/reemplazo/mesa.ts';
-import { loQueFalta } from '#dominio/laboratorios/lab03/reemplazo/piezas.ts';
+import { bitsQueCuentan, loQueFalta } from '#dominio/laboratorios/lab03/reemplazo/piezas.ts';
 import {
   idDeConjunto,
   idDeCopia,
@@ -283,17 +283,17 @@ function Miniatura({
 
 function Marco({ estado, indice, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly indice: number }) {
   const marco = estado.marcos[indice] ?? null;
-  const partes = motor.examinar(estado, idDeMarco(indice))?.partes ?? [];
+  const { uso, modificada } = bitsQueCuentan(estado);
   return (
     <span className="reem-marco" data-libre={si(marco === null)} {...pieza(idDeMarco(indice))}>
       <small aria-hidden="true">{indice}</small>
       <b data-valor>{marco === null ? 'libre' : nombreCorto(estado, marco)}</b>
-      {marco !== null && partes.includes(idDeUso(indice)) && (
+      {marco !== null && uso && (
         <span className="reem-bit" data-encendido={si(marco.uso)} {...pieza(idDeUso(indice))}>
           <span data-valor>{`uso ${marco.uso ? 1 : 0}`}</span>
         </span>
       )}
-      {marco !== null && partes.includes(idDeModificada(indice)) && (
+      {marco !== null && modificada && (
         <span
           className="reem-bit"
           data-modificada=""
@@ -303,6 +303,9 @@ function Marco({ estado, indice, pieza }: Pick<Props, 'estado' | 'pieza'> & { re
           <span data-valor>{marco.sucia ? 'escrita' : 'limpia'}</span>
         </span>
       )}
+      {/* Uno libre deja el sitio de los bits que tendrá. */}
+      {marco === null && uso && <i className="reem-bit" />}
+      {marco === null && modificada && <i className="reem-bit" />}
     </span>
   );
 }

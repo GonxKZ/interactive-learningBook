@@ -170,7 +170,7 @@ function marcoDeMemoria(estado: EstadoDeReemplazo, indice: number): PiezaViva | 
 }
 
 /** De los dos bits de cada marco, los que cuentan: el de uso si alguien lo mira y el de modificada si alguien escribe. */
-function bitsQueCuentan({ configuracion, atendidas, enCurso }: EstadoDeReemplazo): {
+export function bitsQueCuentan({ configuracion, atendidas, enCurso }: EstadoDeReemplazo): {
   readonly uso: boolean;
   readonly modificada: boolean;
 } {

@@ -135,7 +135,6 @@ const c01 = planificar({
     'desgarro',
     'doble-bufer',
     'rectangulos-sucios',
-    'punto-fijo',
   ],
   fuentes: [
     '15_lib_1997_abrash_graphics_programming_black_book_complete',

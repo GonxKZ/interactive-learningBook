@@ -5,16 +5,7 @@
  * siguiente es el 1, y así hasta el infinito. Al pasar de un orden al siguiente se pasa de un número al que
  * viene detrás, también cuando cambia la ventana. Todo lo demás sale de ahí.
  */
-import {
-  CERO,
-  absoluto,
-  comparar,
-  multiplicar,
-  parteEntera,
-  potenciaDeDos,
-  racional,
-  restar,
-} from './racional.ts';
+import { absoluto, comparar, multiplicar, parteEntera, potenciaDeDos, racional, restar } from './racional.ts';
 import type { Racional } from './racional.ts';
 
 export interface Formato {
@@ -24,11 +15,17 @@ export interface Formato {
   readonly fraccion: number;
   /** Sin ellos, entre el cero y el menor número normal no hay nada. */
   readonly subnormales: boolean;
+  /** Los bits que serían del infinito son números corrientes, y solo queda un `NaN`, con todo a unos. */
+  readonly sinInfinitos?: true;
 }
 
 export const binary16: Formato = { exponente: 5, fraccion: 10, subnormales: true };
 export const binary32: Formato = { exponente: 8, fraccion: 23, subnormales: true };
 export const binary64: Formato = { exponente: 11, fraccion: 52, subnormales: true };
+
+export const bfloat16: Formato = { exponente: 8, fraccion: 7, subnormales: true };
+export const e5m2: Formato = { exponente: 5, fraccion: 2, subnormales: true };
+export const e4m3: Formato = { exponente: 4, fraccion: 3, subnormales: true, sinInfinitos: true };
 
 export const MODOS = ['al-par', 'hacia-cero', 'hacia-arriba', 'hacia-abajo'] as const;
 /** Al más cercano con los empates al par, y los tres modos dirigidos. */
@@ -42,22 +39,31 @@ export const esValido = ({ exponente, fraccion }: Formato): boolean =>
   entre(exponente, 2, 11) && entre(fraccion, 1, 52);
 
 export const sesgoDe = ({ exponente }: Formato): number => 2 ** (exponente - 1) - 1;
-export const exponenteMayor = sesgoDe;
+export const exponenteMayor = (formato: Formato): number =>
+  sesgoDe(formato) + (formato.sinInfinitos === true ? 1 : 0);
 export const exponenteMenor = (formato: Formato): number => 1 - sesgoDe(formato);
 
 /** Cuántos números hay en una ventana. */
 const enUnaVentana = ({ fraccion }: Formato): bigint => 1n << BigInt(fraccion);
 
-export const ordenInfinito = (formato: Formato): bigint =>
-  ((1n << BigInt(formato.exponente)) - 1n) * enUnaVentana(formato);
+/** El primer orden que ya no es un número: el del infinito o, si el formato no lo tiene, el del `NaN`. */
+export function ordenInfinito(formato: Formato): bigint {
+  const ultimaVentana = ((1n << BigInt(formato.exponente)) - 1n) * enUnaVentana(formato);
+  return formato.sinInfinitos === true ? ultimaVentana + enUnaVentana(formato) - 1n : ultimaVentana;
+}
 
 /** El valor que tiene ese orden, o `null` si no es un número del formato. */
 export function valorDeOrden(formato: Formato, orden: bigint): Racional | null {
   if (orden < 0n || orden >= ordenInfinito(formato)) return null;
+  const esSubnormal = orden > 0n && orden < enUnaVentana(formato);
+  return esSubnormal && !formato.subnormales ? null : leerOrden(formato, orden);
+}
+
+/** Lo que valdrían unos bits si todos los patrones fueran números. */
+function leerOrden(formato: Formato, orden: bigint): Racional {
   const cuantos = enUnaVentana(formato);
   const campo = orden / cuantos;
   const fraccion = orden % cuantos;
-  if (campo === 0n && fraccion !== 0n && !formato.subnormales) return null;
   const [cifras, exponente] =
     campo === 0n
       ? [fraccion, exponenteMenor(formato)]
@@ -111,6 +117,8 @@ export function vecinosDe(formato: Formato, valor: Racional): Vecinos {
   const cuenta = multiplicar(magnitud, potenciaDeDos(formato.fraccion - exponente));
   const cifras = parteEntera(cuenta);
   const abajo = clase === 'subnormal' ? cifras : cifras + BigInt(exponente + sesgoDe(formato) - 1) * cuantos;
+  // Sin infinitos, el hueco del `NaN` está dentro de la última ventana.
+  if (abajo >= infinito) return { abajo: infinito - 1n, arriba: infinito };
   return { abajo, arriba: cuenta.d === 1n ? abajo : abajo + 1n };
 }
 
@@ -132,10 +140,9 @@ export function redondear(formato: Formato, valor: Racional, modo: Modo): Redond
     return { negativo, orden: seAleja ? arriba : abajo, empate: false };
   }
   // El infinito se trata como el número que vendría detrás del mayor, que es lo que dice la norma.
-  const tope = potenciaDeDos(exponenteMayor(formato) + 1);
   const cerca = comparar(
-    restar(magnitud, valorDeOrden(formato, abajo) ?? CERO),
-    restar(valorDeOrden(formato, arriba) ?? tope, magnitud),
+    restar(magnitud, leerOrden(formato, abajo)),
+    restar(leerOrden(formato, arriba), magnitud),
   );
   const empate = cerca === 0;
   const elAbajo = cerca < 0 || (empate && abajo % 2n === 0n);

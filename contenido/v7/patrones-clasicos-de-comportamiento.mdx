@@ -22,7 +22,7 @@ La primera fila es la del objeto y la quinta, la de la plantilla. Son 19 instruc
   </Respuesta>
 </Predice>
 
-Lo raro es la segunda fila. Con un puntero a función no hay objeto ni tabla que consultar, y solo se ahorran dos instrucciones. El salto no es lo que cuesta. Cuando el compilador ve la multiplicación dentro del bucle, usa instrucciones que mezclan dieciséis colores de golpe. Con una función que recibe un color y devuelve otro no puede. Y la última fila vuelve a ser un objeto con funciones virtuales, y va casi igual de bien que la plantilla. Antes de elegir entre todas estas hay que saber qué pone cada una en la memoria.
+Lo raro es la segunda fila. Con un puntero a función no hay objeto ni tabla que consultar, y solo se ahorran dos instrucciones. El salto no es lo que cuesta. Cuando el compilador ve la multiplicación dentro del bucle, usa instrucciones que mezclan dieciséis colores de golpe, y con una función que recibe un color y devuelve otro no puede, porque no sabe qué hay dentro. Y la última fila vuelve a ser un objeto con funciones virtuales, y va casi igual de bien que la plantilla. Antes de elegir entre todas estas hay que saber qué pone cada una en la memoria.
 
 ## El catálogo dio nombre a lo que ya se hacía
 
@@ -126,11 +126,11 @@ El ratón se queda en un puntero al estado que toca, y le pasa todo lo que ocurr
 
 <Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_objetos.hpp" region="apretado" />
 
-Devolver el estado nuevo tiene su motivo. Si `Apretado` cambiase él mismo el puntero del ratón, se estaría destruyendo en mitad de una de sus funciones. Nystrom lo resuelve igual, y deja que borre el viejo quien lo guarda <F id="15_lib_2014_nystrom_gpp_state" en="«Instantiated states»" />.
+Devuelve el estado nuevo en lugar de ponerlo él porque, si `Apretado` cambiase el puntero del ratón, se estaría destruyendo en mitad de una de sus propias funciones. Nystrom lo resuelve igual, y deja que borre el viejo quien lo guarda <F id="15_lib_2014_nystrom_gpp_state" en="«Instantiated states»" />.
 
 ### Crear un estado en cada cambio pide memoria
 
-En cada trazo se pasa por tres estados, y cada uno es una petición. Hay otras dos maneras. En una, los tres estados viven siempre dentro del ratón y el puntero va de uno a otro. Entonces ya no se construyen al llegar, y hace falta una función que los ponga a punto, lo que se suele llamar una acción de entrada:
+En cada trazo se pasa por tres estados, y cada uno es una petición. Hay otras dos maneras. En una, los tres estados viven siempre dentro del ratón y el puntero va de uno a otro. Como ya no se construyen al llegar, conservan lo que tenían la última vez, y hace falta una función que los ponga a punto, lo que se suele llamar una acción de entrada:
 
 <Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_fijos.hpp" region="trazando" />
 
@@ -292,7 +292,7 @@ Con recolector de basura la memoria no se devuelve mientras alguien la señale, 
 
 <Salida ejemplo="patrones-clasicos-de-comportamiento/observadores" paso="olvidado" />
 
-Los cien paneles siguen vivos, con sus cien miniaturas, y se repintan los cien aunque en la pantalla no haya ninguno. Para el recolector están en uso, porque el lienzo los tiene en la lista. A cada uno se le llama <Define id="oyente-olvidado">oyente olvidado</Define>, y pasa tanto que en inglés tiene nombre propio, *lapsed listener* <F id="15_lib_2014_nystrom_gpp_observer" en="«Don’t worry, I’ve got a GC»" />. No falla nada. El programa va cada vez más lento, y quien lo nota lo arregla cerrándolo y volviéndolo a abrir.
+Los cien paneles siguen vivos, con sus cien miniaturas, y se repintan los cien aunque en la pantalla no haya ninguno, porque el lienzo los tiene en la lista y para el recolector eso es estar en uso. A cada uno se le llama <Define id="oyente-olvidado">oyente olvidado</Define>, y pasa tanto que en inglés tiene nombre propio, *lapsed listener* <F id="15_lib_2014_nystrom_gpp_observer" en="«Don’t worry, I’ve got a GC»" />. No falla nada. El programa va cada vez más lento, y quien lo nota lo arregla cerrándolo y volviéndolo a abrir.
 
 La segunda fila guarda referencias débiles, que no cuentan para mantener vivo a nadie:
 
@@ -358,7 +358,7 @@ Las dos cuentas se cruzan cuando se toca la mitad del lienzo:
 
 Las baldosas quedan en medio. El lienzo se divide en cuadrados de 64 por 64, y solo se copian los que se van a tocar. Con los trazos cuesta más que apuntar los píxeles, 13 MB en lugar de 4, y cuando se toca todo ocupa solo un poco más que una copia. No hay que recordar el sitio de cada píxel, vale para cualquier herramienta y tampoco hay que escribir cómo se deshace cada una.
 
-Un historial sin límite se come la memoria tarde o temprano. Ponerle un tope de veinte pasos tiene poco sentido si uno ocupa 40 KB y otro 24 MB. Es mejor poner el tope en bytes y tirar lo más viejo.
+Un historial sin límite se come la memoria tarde o temprano. Ponerle un tope de veinte pasos tiene poco sentido si uno ocupa 40 KB y otro 24 MB, así que es mejor poner el tope en bytes y, cuando se pasa, tirar lo más viejo.
 
 <Instrumento id="ins-historial-de-ordenes" />
 

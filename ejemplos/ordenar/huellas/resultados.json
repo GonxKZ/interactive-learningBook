@@ -1,6 +1,6 @@
 {
   "id": "ordenar/huellas",
-  "huella": "9243b64308f4577748a8c4d1a8aeea382f7bf83ea73d3280dd5db62c70ad0df2",
+  "huella": "ed9f1ae0fb8ed4fff8ec85d1f68823680b530357831628096c4b278422b84e11",
   "huellas": {
     "manifiesto": "57c24834d028eadf66150ccd44fb5db5ffd22f4896dc7d8c6ac3af0db56ac74e",
     "archivos": [
@@ -18,11 +18,11 @@
       },
       {
         "nombre": "lineas.cpp",
-        "huella": "0d35ec429c0ca252a9f466e3eabbbe2f80b5d1f758ed1d180b44450a48258ad0"
+        "huella": "c8ecafa38cb355a0aa275b3bf943584d789120415a579d21adb5e97a1763d4f3"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:02:26.882Z",
+  "ejecutado": "2026-12-23T13:55:38.003Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -30,10 +30,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 64.8
+    "carga": 53.27
   },
   "pasos": [
     {
@@ -73,7 +73,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 lineas.cpp -o lineas && ./lineas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "un millón de enteros   accesos por elemento   líneas que se traen por elemento\nstd::sort                              59.8                               0.64\nheapsort                               81.8                               8.63\nmergesort                              77.5                               2.50\nradix                                  12.0                               0.95\n",
+      "salida": "un millón de    accesos por   líneas que se traen    y en una caché\nenteros            elemento          por elemento     sin conjuntos\nstd::sort              59.8                  0.64              0.65\nheapsort               81.8                  8.63              8.63\nmergesort              77.5                  2.50              2.50\nradix                  12.0                  0.95              0.75\n",
       "errores": ""
     }
   ]

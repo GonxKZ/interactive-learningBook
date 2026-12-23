@@ -59,7 +59,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^radix +12\\.0 +0\\.\\d\\d$"
+          "patron": "^radix +12\\.0 +0\\.\\d\\d +0\\.75$"
         }
       },
       "limites": {

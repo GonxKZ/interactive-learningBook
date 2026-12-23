@@ -7,7 +7,7 @@
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --pagina: var(--alto-de-dibujo, 100rem);
     /* Lo que ocupa todo menos la RAM. Sus renglones se reparten lo que queda. */
-    --resto: 12.5rem;
+    --resto: 14.25rem;
     --renglones: 8;
     --renglon-de-ram: clamp(1.25rem, calc((var(--pagina) - var(--resto)) / var(--renglones)), 1.75rem);
     --margen-de-ram: 1.75rem;
@@ -433,6 +433,11 @@
       0 2px 4px -2px var(--sombra-de-papel);
   }
 
+  /* En las escenas en las que nadie pide nada, solo dice que espera. */
+  .reparto:not([data-con]) > .reparto__cuenta {
+    min-block-size: 0;
+  }
+
   .reparto__cuenta > small {
     color: var(--tinta-secundaria);
     font-size: 0.75rem;
@@ -442,7 +447,7 @@
   .reparto__pide {
     justify-self: start;
     min-block-size: 1lh;
-    font-size: min(0.875rem, 5.4cqi);
+    font-size: min(0.875rem, 4.4cqi);
     white-space: nowrap;
   }
 

@@ -486,19 +486,25 @@ const COMO_VA: Readonly<Record<Acceso['fase'], string>> = {
   elegir: 'sin traducir',
   comprobar: 'por comprobar',
   sumar: 'por sumar',
-  hecho: 'ya está',
+  hecho: 'en la RAM',
   excepcion: 'excepción',
 };
 const PIDE = { leer: 'lee la', escribir: 'escribe en la', ejecutar: 'ejecuta la' } as const;
 
+/** En qué ha quedado la petición. Cuando se sabe, la dirección física. */
+function enQueQueda({ fase, fallo, fisica }: Acceso): string {
+  if (fallo === 'fuera-de-la-ram') return 'nadie contesta';
+  return fase === 'hecho' && fisica !== null ? `física ${numeroEscrito(fisica)}` : COMO_VA[fase];
+}
+
 /** Lo que ha pedido un programa y por dónde va. Hasta que alguien pida algo, su renglón está en blanco. */
 function Peticion({ estado: { acceso }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   if (acceso === null) return <p className="reparto__pide" />;
-  const { programa, operacion, direccion, fase, fallo } = acceso;
+  const { programa, operacion, direccion } = acceso;
   return (
     <p className="reparto__pide" {...pieza('acceso')}>
       El {programa} {PIDE[operacion]} <b>{numeroEscrito(direccion)}</b>:{' '}
-      <i data-valor>{fallo === 'fuera-de-la-ram' ? 'nadie contesta' : COMO_VA[fase]}</i>
+      <i data-valor>{enQueQueda(acceso)}</i>
     </p>
   );
 }
@@ -767,12 +773,8 @@ function Vista(props: Props) {
           ) : null
         }
       />
-      {conCuenta && (
-        <>
-          <Peticion estado={estado} pieza={pieza} />
-          <Cuenta estado={estado} pieza={pieza} />
-        </>
-      )}
+      {conCuenta && <Peticion estado={estado} pieza={pieza} />}
+      <Cuenta estado={estado} pieza={pieza} />
       <Ram estado={estado} pieza={pieza} />
     </div>
   );

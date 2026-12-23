@@ -448,6 +448,64 @@
     }
   }
 
+  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+
+  @container vista (max-width: 13.5rem) {
+    .arena {
+      gap: 0.25rem;
+      font-size: 0.625rem;
+    }
+
+    .arena__medida {
+      grid-template-rows: auto 0.3125rem;
+      row-gap: 0.0625rem;
+      block-size: 1.0625rem;
+    }
+
+    .arena__objetos {
+      block-size: 2rem;
+    }
+
+    .arena__objeto,
+    .arena__siguiente,
+    .arena__marca {
+      grid-template-rows: 1.125rem 0.75rem;
+    }
+
+    .arena__objeto::before,
+    .arena__siguiente::before,
+    .arena__marca[data-puesta]::before {
+      inset-block-end: 0.75rem;
+    }
+
+    .arena
+      :is(.arena__objeto > small, .arena__siguiente > small, .arena__marca, .arena__desde, .arena__quien) {
+      font-size: 0.5625rem;
+    }
+
+    .arena__en-blanco {
+      grid-auto-columns: minmax(0, 1fr);
+      font-size: 0.5625rem;
+    }
+
+    .arena__en-blanco > button > span {
+      display: none;
+    }
+
+    .arena__en-blanco > button,
+    .arena__ordenes > button {
+      min-block-size: 44px;
+    }
+
+    .arena__ordenes {
+      grid-auto-columns: minmax(44px, max-content);
+    }
+
+    .arena__ordenes > button {
+      font-size: 0.5625rem;
+    }
+  }
+
   /* — A lo ancho de la página ——————————————————————————————————————————————— */
 
   @container vista (min-width: 26rem) {

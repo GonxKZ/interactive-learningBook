@@ -1,0 +1,33 @@
+{
+  "id": "robo-de-trabajo/coste",
+  "huella": "0b97b847af335d231dbdc185ad3593cddb3d2cc2c1cc2b5e4b42a68d0bcae970",
+  "huellas": {
+    "manifiesto": "feb7f1fcd47ab9dc82ef4e6a4624f3e912d36e32cd1904ac256f0b9b46e3912f",
+    "archivos": [
+      {
+        "nombre": "coste.h",
+        "huella": "0a213f691247a41d4baea4a4593cbec223c60b7c4599c36ab243090a07f6c341"
+      },
+      {
+        "nombre": "coste.cpp",
+        "huella": "cde800623b88e022d2edf5ca4ac672f00638811e3df26bae57724a46722b6b9a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:41:57.510Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "coste",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra coste.cpp -o coste && ./coste",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 n     trabajo  profundidad  paralelismo\nbucle            8          15            4          3.8\nbucle         1024        2047           11        186.1\nbucle      1048576     2097151           21      99864.3\nordena           8          32           15          2.1\nordena        1024       11264         2047          5.5\nordena     1048576    22020096      2097151         10.5\n",
+      "errores": ""
+    }
+  ]
+}

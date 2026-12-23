@@ -1,0 +1,55 @@
+{
+  "id": "genericos-o-virtuales/dos",
+  "huella": "165a340912b4f8116e01a0e2ff30f4363de4fa7f97e9e23557f23789d3c2f34e",
+  "huellas": {
+    "manifiesto": "2912ec0a3b43967c940188a535c1cd4a8c9fdd88f116c16aba9ceb5d9d3d92d4",
+    "archivos": [
+      {
+        "nombre": "animales.cpp",
+        "huella": "848b734044bd9d93f0fd122cbd2871d287b22fae69b47d2c561ec323aa303485"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:41:50.631Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "animales",
+      "orden": "g++ -std=c++23 -Wall -Wextra animales.cpp -o animales && ./animales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guau\nmiau\nguau\nmiau\n16 y 4 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "animales-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra animales.cpp -o animales && ./animales",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guau\nmiau\nguau\nmiau\n16 y 4 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra animales.cpp -o animales && nm -C animales | cut -d\" \" -f3- | grep \"::saludar\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_virtual::saludar(con_virtual::Animal const&)\nvoid con_plantilla::saludar<con_plantilla::Gato>(con_plantilla::Gato const&)\nvoid con_plantilla::saludar<con_plantilla::Perro>(con_plantilla::Perro const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "funciones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra animales.cpp -o animales && nm -C animales | cut -d\" \" -f3- | grep \"::saludar\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con_virtual::saludar(con_virtual::Animal const&)\nvoid con_plantilla::saludar<con_plantilla::Gato>(con_plantilla::Gato const&)\nvoid con_plantilla::saludar<con_plantilla::Perro>(con_plantilla::Perro const&)\n",
+      "errores": ""
+    }
+  ]
+}

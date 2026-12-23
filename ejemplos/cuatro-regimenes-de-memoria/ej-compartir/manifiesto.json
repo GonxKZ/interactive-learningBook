@@ -1,0 +1,24 @@
+{
+  "id": "cuatro-regimenes-de-memoria/ej-compartir",
+  "titulo": "Un mapa para cincuenta",
+  "archivos": [
+    "compartir.rs",
+    "copiar.rs",
+    "medir.py",
+    "dos.txt"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Contar o copiar",
+      "orden": "rustc --edition 2024 -O compartir.rs && rustc --edition 2024 -O copiar.rs && python3 medir.py 3 < dos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Rc"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,6 @@
+{
+  "id": "rx-barrera-de-escritura",
+  "titulo": "Guardar una referencia y guardar un número, en bytecodes",
+  "archivo": "Caja.java",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-jvm" }]
+}

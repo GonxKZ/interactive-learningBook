@@ -1,0 +1,30 @@
+{
+  "id": "cpp-en-la-gpu/libcu",
+  "huella": "a5ff8176fab1e107a8a691f242d7cb4cd9619ba9480f02031193af28c1dad161",
+  "huellas": {
+    "manifiesto": "4870ada7d53b0eeaffd3628aa7c391b4cc2a2ed01540772a82ee1c40a7825e00",
+    "archivos": [
+      {
+        "nombre": "suma.cu",
+        "huella": "878f3da8f9e0969cce6bbedcec2a07a80ee66973e8b90efcde39eac5da9599d7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:46:11.378Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 suma.cu -o suma\n./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con 5 números: suma 10, primer negativo -2, no error\ncon 9 números: suma -1, primer negativo -1, unspecified launch failure\n",
+      "errores": ""
+    }
+  ]
+}

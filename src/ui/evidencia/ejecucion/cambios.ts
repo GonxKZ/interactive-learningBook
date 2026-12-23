@@ -13,7 +13,7 @@ import { acabaEnSalto, datosImpresos, loQueEspera, puedeEscribir, vaAOtroSitio }
 import type { DatoImpreso } from './impresion.ts';
 import { cuadra, Linea } from './linea.ts';
 import type { Fase } from './linea.ts';
-import { destinoDe, esTexto, hiloActivo, indexar } from './memoria.ts';
+import { destinoDe, estaVacio, esTexto, hiloActivo, indexar } from './memoria.ts';
 import type { Contenedor, Memoria } from './memoria.ts';
 import { recorrer } from './recorridos.ts';
 import type { Arranque, Final, Recorridos } from './recorridos.ts';
@@ -38,6 +38,17 @@ export interface Escritura {
   readonly bytes: readonly number[];
   readonly origen: Origen;
 }
+
+/** Hasta aquí se cuentan una a una. Un bucle entero en una línea escribe muchas: se dice cuántas y de qué. */
+export const CASILLAS_CONTADAS = 3;
+
+/** De un objeto que nace vacío no hay nada que contar: ya se ha dicho que aparece. */
+export const lasQueSeCuentan = (escrituras: readonly Escritura[]): readonly Escritura[] =>
+  escrituras.filter(({ despues }) => !estaVacio(despues));
+
+/** «Cambian de una vez 8 casillas de `v`», en lugar de decir lo que vale cada una. */
+export const seCuentanJuntas = (escrituras: readonly Escritura[]): boolean =>
+  lasQueSeCuentan(escrituras).length > CASILLAS_CONTADAS;
 
 export interface Impresion {
   /** Lo nuevo de la salida. */

@@ -9,6 +9,7 @@
  * llamada nueva cae encima de la que la hizo: es un montón de hojas de verdad.
  */
 import type { DatoEnMemoria, InstanteDeEjecucion, MarcoDeLlamada } from '#dominio/evidencia/evidencia.ts';
+import { seCuentanJuntas } from './cambios.ts';
 import type { Historia } from './cambios.ts';
 import { filasDe, PALABRA } from './filas.ts';
 import type { Fila } from './filas.ts';
@@ -247,8 +248,29 @@ interface Enfoque {
   readonly aLaVista: ReadonlySet<string>;
   /** Las hojas en las que se acaba de escribir: es lo que cuenta la frase, y nunca se cierran. */
   readonly escritas: ReadonlySet<string>;
+  /** Lo que se acaba de escribir, y nada más. */
+  readonly recien: ReadonlySet<string>;
+  /** La frase no nombra lo escrito casilla a casilla: dice cuántas son y de qué. */
+  readonly juntas: boolean;
+  /** Cuántas filas de cada compuesto se dejan ver en una hoja doblada. Por omisión, las de siempre. */
+  readonly filas?: number;
 }
-const SIN_ENFOQUE: Enfoque = { interes: null, aLaVista: new Set(), escritas: new Set() };
+const SIN_ENFOQUE: Enfoque = {
+  interes: null,
+  aLaVista: new Set(),
+  escritas: new Set(),
+  recien: new Set(),
+  juntas: false,
+};
+
+/**
+ * Lo que se va dejando de ver en una hoja doblada si aún así no cabe. Primero, lo que se va a escribir y de dónde sale.
+ * Después, si la frase solo dice cuántas casillas han cambiado, de cada compuesto queda una fila y cuántas faltan.
+ */
+const conMenosALaVista = (enfoque: Enfoque): readonly Enfoque[] => {
+  const soloLoEscrito = { ...enfoque, aLaVista: enfoque.recien };
+  return enfoque.juntas ? [soloLoEscrito, { ...soloLoEscrito, filas: 1 }] : [soloLoEscrito];
+};
 
 /** De enseñar menos a enseñar más. */
 const DE_MENOS_A_MAS = ['canto', 'cerrada', 'doblada', 'apretada', 'entera'] as const;
@@ -258,6 +280,14 @@ const DE_MENOS_A_MAS = ['canto', 'cerrada', 'doblada', 'apretada', 'entera'] as 
  * función en curso aunque no quepa; `justa`, lo menos que puede ocupar.
  */
 type Holgura = 'holgada' | 'sin-doblar' | 'justa';
+
+/** Lo que se enseña de una llamada, y con qué a la vista si va doblada. */
+interface MarcoRepartido {
+  readonly marco: MarcoDeLlamada;
+  readonly detalle: Detalle;
+  readonly alto: number;
+  readonly enfoque: Enfoque;
+}
 
 /** Cuánto se enseña de lo que no es pila, y cuánto queda para las pilas. */
 interface Reparto {
@@ -581,15 +611,19 @@ export class Disposicion {
       ...guardados.map(({ desplazamiento }) => desplazamiento),
     );
     const tramo = marco.tramo === undefined ? undefined : { desde: marco.tramo.desde, hasta: cima };
-    const filas = filasDe(marco.datos, {
+    const doblada = detalle === 'doblada';
+    const todas = filasDe(marco.datos, {
       tramo,
-      maximo: this.#seguidas,
+      maximo: doblada ? (enfoque.filas ?? this.#seguidas) : this.#seguidas,
       interes: enfoque.interes,
-      aLaVista: detalle === 'doblada' ? enfoque.aLaVista : undefined,
+      aLaVista: doblada ? enfoque.aLaVista : undefined,
     });
+    // Con una fila de cada compuesto ya no va a escala, y los bytes que no son de nadie se callan.
+    const filas =
+      doblada && enfoque.filas !== undefined ? todas.filter(({ clase }) => clase !== 'hueco') : todas;
     const contenido = imprimir(marco.id, filas, ALTO.pestana, altoDeFila(this.mesa, detalle));
     // Doblada, no repite a dónde vuelve: lo dice la hoja que espera debajo.
-    if (guardados.length === 0 || detalle === 'doblada') return contenido;
+    if (guardados.length === 0 || doblada) return contenido;
     const caja = { x: 0, y: contenido.alto, ancho: PALABRA, alto: ALTO.guardados };
     const bytes = suma(guardados.map((registro) => registro.bytes));
     return {
@@ -641,16 +675,32 @@ export class Disposicion {
     return imprimir(id, filas, ALTO.pestana, altoDeFila(this.mesa, detalle));
   }
 
-  /**
-   * Cuánto se enseña de cada llamada, de la más reciente a la más antigua. La que se ejecuta, entera. Las
-   * demás se cierran cuando no caben, y las que ni cerradas caben se quedan de canto.
-   */
+  /** Cuánto se enseña de cada llamada. Si con todo doblado no cabe, se dobla más: menos cosas a la vista. */
   #repartirPila(
     pila: readonly MarcoDeLlamada[],
     hueco: number,
     enfoque: Enfoque,
     holgura: Holgura = 'holgada',
-  ): readonly { readonly marco: MarcoDeLlamada; readonly detalle: Detalle; readonly alto: number }[] {
+  ): readonly MarcoRepartido[] {
+    let reparto = this.#repartirCon(pila, hueco, enfoque, holgura);
+    if (holgura === 'sin-doblar') return reparto;
+    for (const menos of conMenosALaVista(enfoque)) {
+      if (suma(reparto.map(({ alto }) => alto)) <= hueco) break;
+      reparto = this.#repartirCon(pila, hueco, menos, holgura);
+    }
+    return reparto;
+  }
+
+  /**
+   * De la más reciente a la más antigua. La que se ejecuta, entera. Las demás se cierran cuando no caben, y las que ni
+   * cerradas caben se quedan de canto.
+   */
+  #repartirCon(
+    pila: readonly MarcoDeLlamada[],
+    hueco: number,
+    enfoque: Enfoque,
+    holgura: Holgura,
+  ): readonly MarcoRepartido[] {
     const recientes = pila.toReversed();
     const altoCon = (marco: MarcoDeLlamada, detalle: Detalle): number =>
       this.#imprimirMarco(marco, detalle, enfoque, null).alto + (detalle === 'canto' ? 0 : 1);
@@ -681,7 +731,7 @@ export class Disposicion {
     }
     return recientes.map((marco, lugar) => {
       const detalle = detalles[lugar] ?? 'canto';
-      return { marco, detalle, alto: altoCon(marco, detalle) };
+      return { marco, detalle, alto: altoCon(marco, detalle), enfoque };
     });
   }
 
@@ -807,9 +857,9 @@ export class Disposicion {
       }
       const cantos = pila.filter(({ detalle }) => detalle === 'canto');
       let primerCanto: number | null = null;
-      for (const [lugar, { marco, detalle, alto: suyo }] of pila.entries()) {
+      for (const [lugar, { marco, detalle, alto: suyo, enfoque: conEste }] of pila.entries()) {
         const llamante = pila[lugar + 1]?.marco ?? null;
-        const { impresos, alto: impreso } = this.#imprimirMarco(marco, detalle, enfoque, llamante);
+        const { impresos, alto: impreso } = this.#imprimirMarco(marco, detalle, conEste, llamante);
         if (detalle === 'canto') primerCanto ??= borde;
         hojasPuestas.set(marco.id, {
           id: marco.id,
@@ -1071,6 +1121,8 @@ function enfoquesDe(historia: Historia): readonly Enfoque[] {
       interes,
       aLaVista: new Set([...tocados(indice - 1), ...tocados(indice)]),
       escritas: new Set(escrituras.flatMap(({ id }) => fichas.get(id)?.contenedor.id ?? [])),
+      recien: new Set(escrituras.map(({ id }) => id)),
+      juntas: seCuentanJuntas(escrituras),
     };
   });
 }

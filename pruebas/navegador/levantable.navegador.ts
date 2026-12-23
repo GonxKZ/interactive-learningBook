@@ -166,14 +166,15 @@ for (const { donde, opciones } of SITIOS) {
           const lamina = document.querySelector('.paginas > .levantable');
           if (libro === null || paginas === null || parrafo === undefined || lamina === null)
             throw new Error('No hay lámina en el libro');
-          const deSitio = new MutationObserver(() => undefined);
-          deSitio.observe(paginas, { childList: true });
+          let movida = false;
+          new MutationObserver(() => {
+            movida = true;
+          }).observe(paginas, { childList: true });
           const repartido = new Promise((listo) => {
             new MutationObserver(listo).observe(libro, { attributes: true, attributeFilter: ['style'] });
           });
           parrafo.append(` ${(parrafo.textContent ?? '').repeat(2)}`);
           await repartido;
-          const movida = deSitio.takeRecords().length > 0;
           const hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
           const principio = paginas.getBoundingClientRect().left - paginas.scrollLeft;
           const pagina = Math.floor(

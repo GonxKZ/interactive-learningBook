@@ -1,8 +1,8 @@
 {
   "id": "semantica-formal/de-l",
-  "huella": "a043b807ff00ec6f950715ad8ff41d5e1eaadcea7b7082e54b1fa451f029f4cc",
+  "huella": "3e2a7f3fd0c25dd63e40ebd3571e9a9e9ae0cc2a9894aab343e16d27a284a3c8",
   "huellas": {
-    "manifiesto": "a13dcf56ebd2b01c6d577167f7b19ff1cf9115658d74ab760494f2d8e57c058c",
+    "manifiesto": "d3e9cb8291d42a365634e51ed089265e15e58e7b46bd8135b65ee99a8aa72a00",
     "archivos": [
       {
         "nombre": "antes.ts",
@@ -66,7 +66,7 @@
       },
       {
         "nombre": "invariante.ts",
-        "huella": "ae02f6e8c3ba54cbba696a09273930fea51f3955f92c82d763580d15c7cf4c6c"
+        "huella": "1e5ff01ba2ce8b4640204acb16442f3b4d4f0345dcf10241ae947933c2c796d2"
       },
       {
         "nombre": "lector.ts",
@@ -75,6 +75,10 @@
       {
         "nombre": "lee.ts",
         "huella": "7e2932d7fd9fda3758559005fab3922db66f4c35157d516833ed591f80da9852"
+      },
+      {
+        "nombre": "mengua.l",
+        "huella": "05a668fb65d70a308f0e4a375cb517cedb0f51419b9ac1789d29fe46b55575a9"
       },
       {
         "nombre": "pasos.ts",
@@ -118,7 +122,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:29:27.812Z",
+  "ejecutado": "2026-12-23T09:44:00.076Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -307,6 +311,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "es verdad al empezar      sí, en 7 estados\ncada vuelta lo conserva   sí, en 18 estados\nal acabar basta           sí, en 4 estados\n",
+      "errores": ""
+    },
+    {
+      "id": "mengua",
+      "orden": "node invariante.ts mengua.l 'n >= 0' 'a + i == n' 'a + a == n'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la regla no vale: el cuerpo cambia «a»\n",
       "errores": ""
     },
     {

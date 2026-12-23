@@ -20,6 +20,7 @@
     "invariante.ts",
     "lector.ts",
     "lee.ts",
+    "mengua.l",
     "pasos.ts",
     "pequeno.ts",
     "progreso.ts",
@@ -349,6 +350,20 @@
         "clase": "exito",
         "salida": {
           "contiene": "al acabar basta           sí"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "mengua",
+      "titulo": "Un bucle que cambia su propia cota",
+      "orden": "node invariante.ts mengua.l 'n >= 0' 'a + i == n' 'a + a == n'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no vale"
         }
       },
       "limites": {

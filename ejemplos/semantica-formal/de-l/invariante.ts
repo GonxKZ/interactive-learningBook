@@ -38,6 +38,24 @@ const entradas = (funcion?.hijos ?? [])
 const primeras = cuerpo.slice(0, cuerpo.indexOf(bucle));
 const variables = primeras.map(({ texto }) => texto);
 
+// region: cota
+/** Lo que hay en un árbol, con sus ramas. */
+const todo = (nodo: Nodo): Nodo[] => [nodo, ...nodo.hijos.flatMap(todo)];
+
+// La cota se calcula al entrar. Si el cuerpo la cambia, `I[m/i]` hablaría
+// de otra, y la regla no vale.
+const enLasCotas = [desde, hasta].flatMap(todo);
+const cambia = todo(dentro).find(
+  ({ clase, texto }) =>
+    clase === 'asigna' &&
+    enLasCotas.some((n) => n.clase === 'nombre' && n.texto === texto),
+);
+if (cambia) {
+  console.log(`la regla no vale: el cuerpo cambia «${cambia.texto}»`);
+  process.exit(0);
+}
+// endregion
+
 /** Todos los estados con esas variables, de los más pequeños a los mayores. */
 type Punto = Record<string, number>;
 function puntos(nombres: string[], menor: number, mayor: number): Punto[] {

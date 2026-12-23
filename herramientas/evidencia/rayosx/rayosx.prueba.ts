@@ -421,19 +421,25 @@ int ultima(int a) { return a; } // Aquí acaba.
         cambios: true,
       });
       const lineas = (await capas('rx-fichas')).get('ir')?.lineas.map(({ texto }) => texto) ?? [];
-      const etiqueta = /store i32 .*!tbaa (!\d+)$/u.exec(lineas.find((una) => una.includes('store i32')) ?? '')?.[1];
+      const etiqueta = /store i32 .*!tbaa (!\d+)$/u.exec(
+        lineas.find((una) => una.includes('store i32')) ?? '',
+      )?.[1];
       const ficha = lineas.find((una) => una.startsWith(`${String(etiqueta)} = !{`));
       const tipo = /!\{(!\d+)/u.exec(ficha ?? '')?.[1];
       expect(lineas.find((una) => una.startsWith(`${String(tipo)} = `))).toContain('"int"');
       expect(await generar('rx-fichas', 'f.c', codigo, con('-O0'))).toMatchObject({
         clase: 'fallo',
         errores: [
-          expect.stringMatching(/^la capa «ir»: pide las fichas «tbaa», y ninguna línea lleva la etiqueta «!tbaa»/u),
+          expect.stringMatching(
+            /^la capa «ir»: pide las fichas «tbaa», y ninguna línea lleva la etiqueta «!tbaa»/u,
+          ),
         ],
       });
       // La ficha de un bucle lleva además su línea cuando se pide información de depuración.
       const bucle = 'int g(void);\nvoid f(void) {\n    while (g()) {}\n}\n';
-      const deBucle = { capas: [{ id: 'ir', genera: 'llvm-ir', opciones: '-O2', fichas: ['llvm.loop'] }] } as const;
+      const deBucle = {
+        capas: [{ id: 'ir', genera: 'llvm-ir', opciones: '-O2', fichas: ['llvm.loop'] }],
+      } as const;
       expect(await generar('rx-ficha-de-bucle', 'g.c', bucle, deBucle)).toMatchObject({
         clase: 'fallo',
         errores: [expect.stringContaining('las fichas «llvm.loop» no son las mismas')],

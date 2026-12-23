@@ -426,7 +426,10 @@ define void @f(ptr %p) #0${dbg} {
       );
       expect(sinNumerarFichas(limpio ?? [])).toEqual(sinNumerarFichas(depurado ?? []));
       expect(sinNumerarFichas(limpio ?? [])[6]).toBe('!2 = !{!"int !1", !3, i64 0}');
-      const otra = leerIntermedia(conFichas(5).replace('i8 33, ptr %p, align 1, !tbaa !8', 'i8 33, ptr %p, align 1, !tbaa !5'), ['tbaa']);
+      const otra = leerIntermedia(
+        conFichas(5).replace('i8 33, ptr %p, align 1, !tbaa !8', 'i8 33, ptr %p, align 1, !tbaa !5'),
+        ['tbaa'],
+      );
       expect(sinNumerarFichas(limpio ?? [])).not.toEqual(sinNumerarFichas(otra));
     });
   });

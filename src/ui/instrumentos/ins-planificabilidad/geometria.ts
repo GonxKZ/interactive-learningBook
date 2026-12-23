@@ -1,5 +1,4 @@
 /** Dónde va cada cosa en el dibujo de las tareas periódicas. Todo en milisegundos. */
-import { tiempoDeRespuesta } from '#dominio/instrumentos/ins-planificabilidad/cuentas.ts';
 import { ratosDe, trabajosDe } from '#dominio/instrumentos/ins-planificabilidad/historia.ts';
 import {
   iniciar,
@@ -8,7 +7,6 @@ import {
   siguiente,
 } from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
 import type { Configuracion, Estado } from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
-import { repartirHuecos } from '../linea-de-tiempo/renglones.ts';
 import { escalaPara } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Historia, Trecho } from '../linea-de-tiempo/tiempo.ts';
 
@@ -32,26 +30,21 @@ const momentosDe = (configuracion: Configuracion, pasos: number): readonly Estad
 export const hastaDonde = ({ tareas, ahora }: Estado, ventana: number): number =>
   Math.max(ventana, ahora, ...tareas.map(plazoDe));
 
-/** Los renglones que se tocan con el dedo en un momento: los trabajos, los ratos y los saltos de cada tarea. */
-function renglonesDe(estado: Estado): readonly Historia[] {
-  const hasta = hastaDonde(estado, 0);
-  const ratos = ratosDe(estado);
-  return estado.tareas.flatMap((_, cual): readonly Historia[] => {
-    const trabajos = trabajosDe(estado, cual).map(({ llego, plazo }) => ({ desde: llego, hasta: plazo }));
-    const suyos = ratos.filter(({ tarea }) => tarea === cual);
-    const { pasos: vueltas } = tiempoDeRespuesta(estado.tareas, cual);
-    return [
-      { trozos: trabajos, hasta },
-      { trozos: repartirHuecos(suyos, hasta), hasta },
-      ...(estado.regla === 'rm' ? [{ trozos: saltosDe(vueltas), hasta }] : []),
-    ];
-  });
-}
+/** Lo que se toca con el dedo en cada renglón: los trabajos, de que llegan a que vencen. */
+const renglonesDe = (estado: Estado): readonly Historia[] =>
+  estado.tareas.map((_, cual) => ({
+    trozos: trabajosDe(estado, cual).map(({ llego, plazo }) => ({ desde: llego, hasta: plazo })),
+    hasta: hastaDonde(estado, 0),
+  }));
 
-export const escalaDe = (configuraciones: readonly Configuracion[], pasos: number): Escala =>
-  escalaPara(
-    configuraciones.flatMap((configuracion) => momentosDe(configuracion, pasos)).flatMap(renglonesDe),
-  );
+/** Los píxeles del rato más corto. Con menos no se distingue de su contorno. */
+const LO_QUE_SE_VE = 5;
+
+export function escalaDe(configuraciones: readonly Configuracion[], pasos: number): Escala {
+  const momentos = configuraciones.flatMap((configuracion) => momentosDe(configuracion, pasos));
+  const ratos = momentos.flatMap(ratosDe).map(({ desde, hasta }) => hasta - desde);
+  return escalaPara(momentos.flatMap(renglonesDe), LO_QUE_SE_VE / Math.min(LO_QUE_SE_VE, ...ratos));
+}
 
 /** Cuánto mide la regla de la cuenta: hasta el 100 % o hasta lo que piden, si es más. */
 export const largoDeLaRegla = (uso: number): number => Math.max(1, uso);

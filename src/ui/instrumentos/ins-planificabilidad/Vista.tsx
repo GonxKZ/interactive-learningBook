@@ -3,24 +3,23 @@
  * una regla que acaba en el 100 %. Debajo, el tiempo, con un renglón por tarea. En él está a lápiz la cuenta de la
  * respuesta, que da saltos hasta donde cree que acabará, y encima se va escribiendo lo que ocurre de verdad.
  */
+import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { cota, tiempoDeRespuesta, utilizacion } from '#dominio/instrumentos/ins-planificabilidad/cuentas.ts';
 import { ratosDe, trabajosDe } from '#dominio/instrumentos/ins-planificabilidad/historia.ts';
 import type { Rato, Trabajo } from '#dominio/instrumentos/ins-planificabilidad/historia.ts';
 import { mesaDePlanificabilidad } from '#dominio/instrumentos/ins-planificabilidad/instrumento.ts';
 import {
   idDeHistoria,
-  idDeRato,
   idDeTarea,
   idDeTrabajo,
 } from '#dominio/instrumentos/ins-planificabilidad/piezas-de-la-historia.ts';
-import {
-  caben,
-  idDeParte,
-  idDeVuelta,
-  porcentaje,
-} from '#dominio/instrumentos/ins-planificabilidad/piezas.ts';
+import { caben, idDeParte, porcentaje } from '#dominio/instrumentos/ins-planificabilidad/piezas.ts';
 import { elegida, plazoDe } from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
-import type { Configuracion, TareaViva } from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
+import type {
+  Configuracion,
+  Estado,
+  TareaViva,
+} from '#dominio/instrumentos/ins-planificabilidad/simulacion.ts';
 import {
   COMO_MUCHO,
   escribirTareas,
@@ -30,9 +29,8 @@ import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { Eje, enElInstante, enElTiempo, Rollo } from '../linea-de-tiempo/Rollo.tsx';
 import type { Medidas } from '../linea-de-tiempo/Rollo.tsx';
-import { alcance, saltoEnPapel, zonasDelRenglon } from '../linea-de-tiempo/renglones.ts';
-import { DEDO } from '../linea-de-tiempo/tiempo.ts';
-import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
+import { saltoEnPapel } from '../linea-de-tiempo/renglones.ts';
+import type { Escala } from '../linea-de-tiempo/tiempo.ts';
 import { escalaDe, hastaDonde, largoDeLaRegla, saltosDe } from './geometria.ts';
 import { viajes } from './viajes.ts';
 
@@ -56,6 +54,11 @@ function laEscala(escena: string, configuracion: Configuracion): Escala {
 
 /* — La cuenta hecha antes de empezar ———————————————————————————————————————— */
 
+/** Una parte más corta que esto no se puede tocar en una pantalla estrecha. Está en la ficha de la barra entera. */
+const LO_QUE_SE_TOCA = 1 / 6;
+
+const parteDe = ({ computo, periodo }: Pick<TareaViva, 'computo' | 'periodo'>): number => computo / periodo;
+
 function Cuenta({ estado, pieza }: Con) {
   const { tareas, regla } = estado;
   const uso = utilizacion(tareas);
@@ -69,15 +72,17 @@ function Cuenta({ estado, pieza }: Con) {
       </p>
       <div className="cab__regla" style={largo}>
         <div className="cab__uso" {...pieza('cuentas/uso')}>
-          {tareas.map(({ nombre, computo, periodo }, cual) => {
-            const parte: Medidas = { '--parte-de': computo / periodo, '--letras': nombre.length + 1 };
+          {tareas.map((tarea, cual) => {
+            const { nombre } = tarea;
+            const suya = parteDe(tarea);
+            const parte: Medidas = { '--parte-de': suya, '--letras': nombre.length + 1 };
             return (
               <span
                 key={nombre}
                 className="cab__parte"
                 data-tinte={cual}
                 style={parte}
-                {...pieza(idDeParte(cual))}
+                {...(suya < LO_QUE_SE_TOCA ? {} : pieza(idDeParte(cual)))}
               >
                 <b>{nombre}</b>
               </span>
@@ -115,10 +120,12 @@ const Marca = ({ bien }: { readonly bien: boolean }) => (
 /** Lo que se apunta al cerrar un trabajo: lo que ha tardado, o que no llegó. */
 function Resultado({ trabajo: { como, llego, hasta } }: { readonly trabajo: Trabajo }) {
   if (como === 'pendiente') return null;
+  const tardo = String(hasta - llego);
+  const letras: Medidas = { '--cifras': tardo.length };
   return (
-    <span className="cab__resultado">
+    <span className="cab__resultado" style={letras}>
       <Marca bien={como === 'acabado'} />
-      {como === 'acabado' && <span>{hasta - llego}</span>}
+      {como === 'acabado' && <span>{tardo}</span>}
     </span>
   );
 }
@@ -126,12 +133,11 @@ function Resultado({ trabajo: { como, llego, hasta } }: { readonly trabajo: Trab
 function TrabajoDibujado({
   trabajo,
   ratos,
-  estado,
   pieza,
   nuevo,
-}: Con & {
+}: Pick<Props, 'pieza'> & {
   readonly trabajo: Trabajo;
-  readonly ratos: readonly { readonly rato: Rato; readonly zona: Trecho }[];
+  readonly ratos: readonly Rato[];
   readonly nuevo: boolean;
 }) {
   const { tarea, numero, llego, plazo, hasta, como } = trabajo;
@@ -146,15 +152,13 @@ function TrabajoDibujado({
     >
       <i className="cab__espera" />
       <span className="cab__ratos">
-        {ratos.map(({ rato, zona }) => {
-          const suyo = { desde: rato.desde - llego, hasta: rato.hasta - llego };
-          const estilo: Medidas = { ...enElTiempo(suyo), ...alcance(rato, zona) };
-          return (
-            <span key={rato.desde} className="tiempo-trozo" style={estilo} {...pieza(idDeRato(estado, rato))}>
-              <i className="tiempo-bloque" />
-            </span>
-          );
-        })}
+        {ratos.map((rato) => (
+          <i
+            key={rato.desde}
+            className="tiempo-bloque"
+            style={enElTiempo({ desde: rato.desde - llego, hasta: rato.hasta - llego })}
+          />
+        ))}
       </span>
       <Resultado trabajo={trabajo} />
     </span>
@@ -166,19 +170,15 @@ function Historia({
   anterior,
   pieza,
   cual,
-  dedo,
-}: Con & Pick<Props, 'anterior'> & { readonly cual: number; readonly dedo: number }) {
+}: Con & Pick<Props, 'anterior'> & { readonly cual: number }) {
   const ratos = ratosDe(estado).filter(({ tarea }) => tarea === cual);
-  const zonas = zonasDelRenglon(ratos, hastaDonde(estado, 0), dedo);
-  const conZona = ratos.map((rato, lugar) => ({ rato, zona: zonas[lugar] ?? rato }));
   return (
     <span className="cab__historia" {...pieza(idDeHistoria(cual))}>
       {trabajosDe(estado, cual).map((trabajo) => (
         <TrabajoDibujado
           key={trabajo.llego}
           trabajo={trabajo}
-          ratos={conZona.filter(({ rato }) => rato.llego === trabajo.llego)}
-          estado={estado}
+          ratos={ratos.filter(({ llego }) => llego === trabajo.llego)}
           pieza={pieza}
           nuevo={anterior !== null && trabajo.llego > anterior.ahora}
         />
@@ -189,26 +189,16 @@ function Historia({
 
 /* — La cuenta de la respuesta, a lápiz ———————————————————————————————————————— */
 
-function Respuesta({ estado, pieza, cual, dedo }: Con & { readonly cual: number; readonly dedo: number }) {
+function Respuesta({ estado, pieza, cual }: Con & { readonly cual: number }) {
   const { pasos, cabe } = tiempoDeRespuesta(estado.tareas, cual);
-  const saltos = saltosDe(pasos);
   const acaba = pasos.at(-1) ?? 0;
-  const zonas = zonasDelRenglon(saltos, acaba, dedo);
   return (
-    <span
-      className="cab__respuesta"
-      data-cabe={cabe ? '' : undefined}
-      style={enElTiempo({ desde: 0, hasta: acaba })}
-      {...pieza(`${idDeTarea(cual)}/respuesta`)}
-    >
-      {saltos.map((salto, lugar) => (
-        <span
-          key={salto.hasta}
-          className="cab__salto"
-          style={{ ...enElTiempo(salto), ...alcance(salto, zonas[lugar] ?? salto) }}
-          {...pieza(idDeVuelta(cual, lugar))}
-        />
-      ))}
+    <span className="cab__respuesta" {...pieza(`${idDeTarea(cual)}/respuesta`)}>
+      <span className="cab__saltos" style={enElTiempo({ desde: 0, hasta: acaba })}>
+        {saltosDe(pasos).map((salto) => (
+          <i key={salto.hasta} className="cab__salto" style={enElTiempo(salto)} />
+        ))}
+      </span>
       <b data-valor>{cabe ? `≤\u00a0${acaba}` : 'se pasa'}</b>
     </span>
   );
@@ -222,10 +212,9 @@ const leQueda = ({ queda }: TareaViva): string => {
 };
 
 function Renglon(
-  props: Con &
-    Pick<Props, 'anterior'> & { readonly cual: number; readonly tarea: TareaViva; readonly dedo: number },
+  props: Con & Pick<Props, 'anterior'> & { readonly cual: number; readonly tarea: TareaViva },
 ) {
-  const { estado, pieza, cual, tarea, dedo } = props;
+  const { estado, pieza, cual, tarea } = props;
   const id = idDeTarea(cual);
   return (
     <div
@@ -243,7 +232,7 @@ function Renglon(
           <span data-valor>hasta el {plazoDe(tarea)}</span>
         </span>
       </span>
-      {estado.regla === 'rm' && <Respuesta estado={estado} pieza={pieza} cual={cual} dedo={dedo} />}
+      {estado.regla === 'rm' && <Respuesta estado={estado} pieza={pieza} cual={cual} />}
       <Historia {...props} />
     </div>
   );
@@ -265,7 +254,7 @@ function Vista(props: Props) {
   };
   const quien = elegida(estado);
   return (
-    <div className="tiempo cab banco__desliza" data-regla={regla} style={medidas}>
+    <div className="tiempo cab" data-regla={regla} style={medidas}>
       <Cuenta estado={estado} pieza={pieza} />
       <p className="cab__reparto">
         <span {...pieza('reloj')}>
@@ -286,7 +275,6 @@ function Vista(props: Props) {
             pieza={pieza}
             tarea={tarea}
             cual={cual}
-            dedo={DEDO / escala.minima}
           />
         ))}
         <Eje hasta={ancho} salto={enPapel ? saltoEnPapel(ancho) : escala.salto} />
@@ -300,9 +288,20 @@ const REGLAS = [
   { valor: 'edf', rotulo: 'La del plazo más cercano' },
 ] as const;
 
+/**
+ * Un rato de 1 ms o una vuelta de la cuenta son más estrechos que un dedo. Se ven en el papel y se abren desde la ficha
+ * de su trabajo o de su respuesta.
+ */
+const MENUDA = /\/(?:rato|vuelta)-\d+$/u;
+
+const esMenuda = (id: IdPieza, { tareas }: Estado): boolean =>
+  MENUDA.test(id) || tareas.some((tarea, cual) => id === idDeParte(cual) && parteDe(tarea) < LO_QUE_SE_TOCA);
+
 export default registrarVista(mesaDePlanificabilidad, {
   Vista,
   viajes,
+  guardadaEn: (id, estado) =>
+    esMenuda(id, estado) ? (mesaDePlanificabilidad.motor.examinar(estado, id)?.padre ?? null) : null,
   acciones: ({ tareas, ahora, hasta }) =>
     ahora >= hasta
       ? []

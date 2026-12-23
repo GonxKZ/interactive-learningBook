@@ -16,7 +16,7 @@ const diseccion: Diseccion = {
   id: 'dis-las-protecciones-al-compilar',
   titulo: 'Las protecciones que se piden al compilar',
   pregunta: '¿Qué pide cada opción, y cómo se quita?',
-  gramatica: 'sh',
+  gramatica: 'bash',
   texto: `${TEXTO}\n`,
   seLee:
     'Compila optimizando, pon canario donde haya arrays, olvida el valor que tuviera _FORTIFY_SOURCE y dale un 3, marca los destinos de los saltos y deja el programa en copia.',

@@ -70,6 +70,8 @@ const ecuacion: Ecuacion = {
     unidad: 'µs',
     queEs: 'Lo que está parado el padre. No incluye las copias que vengan después.',
   },
+  // Dividir MiB entre KiB esconde un factor de 1024: en la línea con números cada valor lleva su unidad.
+  unidadesDentro: true,
   calcular: ({ t0 = 0, M = 0, P = 4, c = 0 }) => t0 + ((M * 1024) / P) * c,
   ejemplo: {
     valores: { t0: 110, M: 1024, P: 4, c: 0.13 },

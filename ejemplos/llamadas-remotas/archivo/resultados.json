@@ -1,0 +1,41 @@
+{
+  "id": "llamadas-remotas/archivo",
+  "huella": "b4eb3842989a8d552e2500e7249b3c5f16ed9aa853f5d492216241e8b7177d2a",
+  "huellas": {
+    "manifiesto": "bc44b1163b3743f9f45a791ff5d7558c292a27628ae862e35677fe13fee92fd2",
+    "archivos": [
+      {
+        "nombre": "archivo.py",
+        "huella": "c0f8923322548cc2c44a317ce7025814cc3510455206e52570c4fbf80b773562"
+      },
+      {
+        "nombre": "extremos.py",
+        "huella": "f5e6acee5f1f49f69f3e906ebde5a054c888d23da741115c2d23883eb414024a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:47:46.715Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "archivo",
+      "orden": "python3 archivo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comprobando cada tramo: 40 archivos copiados, 11 estropeados, ningún aviso\ncomprobando los extremos: 0 estropeados, con 51 copias en vez de 40\n",
+      "errores": ""
+    },
+    {
+      "id": "extremos",
+      "orden": "python3 extremos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "paquetes   solo al final      la cuenta   cada paquete\n      10              11             11             10\n     100             287            273            101\n     300            6343           6117            303\n     500           72467          76098            505\n    2000                       1.07e+12\n",
+      "errores": ""
+    }
+  ]
+}

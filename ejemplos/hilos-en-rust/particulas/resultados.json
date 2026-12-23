@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/particulas",
+  "huella": "ed079dec84e81ecc975485863da0d2462aa5409e5a9a1721eaae1a177001283e",
+  "huellas": {
+    "manifiesto": "619e4fd0d355f25703ecdfb3313e5272e3f23627bab3a12160acc96d79119d01",
+    "archivos": [
+      {
+        "nombre": "particulas.rs",
+        "huella": "55cfe303ffe45f285150f26421adc085b3d65e3ab8bcb69ff5b9ec0070ba96db"
+      },
+      {
+        "nombre": "vecinas.rs",
+        "huella": "a3512e687ac49117febc9d22ac636699634f2eadbd5599bf66db418a4ed99a71"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:38:05.710Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "particulas",
+      "orden": "rustc --edition 2024 -C opt-level=2 particulas.rs && ./particulas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿ha salido lo mismo? true\nla primera está en 0.8999996\n",
+      "errores": ""
+    },
+    {
+      "id": "vecinas",
+      "orden": "rustc --edition 2024 vecinas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0500]: closure requires unique access to `*alturas` but it is already borrowed\n --> vecinas.rs:5:19\n  |\n4 |     let copia = &*alturas;\n  |                 --------- borrow occurs here\n5 |     thread::scope(|ambito| {\n  |                   ^^^^^^^^ closure construction occurs here\n6 |         for (n, trozo) in alturas.chunks_mut(4).enumerate() {\n  |                           ------- second borrow occurs due to use of `*alturas` in closure\n...\n9 |                     *altura = (*altura + copia[(4 * n + i + 1) % copia.len()]) / 2.0;\n  |                                          ----- first borrow later captured here by closure\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0500`.\n"
+    }
+  ]
+}

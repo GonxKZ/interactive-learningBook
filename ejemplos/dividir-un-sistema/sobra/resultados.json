@@ -1,0 +1,45 @@
+{
+  "id": "dividir-un-sistema/sobra",
+  "huella": "4f06775b957c730bfdb3a0e59ad2c5ebf3f2f9fdfae1c7e5927594bee68bc751",
+  "huellas": {
+    "manifiesto": "41ad5f6f5c08caa65cf47fa3beb5f288465c7aac13b11352192c80e5c2fe896d",
+    "archivos": [
+      {
+        "nombre": "antes/sin-patron.cpp",
+        "huella": "225335b9bb26cb56e1753f9125804e1a8bad4a60f39e97a979c650c252401311"
+      },
+      {
+        "nombre": "antes/con-patron.cpp",
+        "huella": "15fa22cb57e3b1b617505262fed1c55e228241c6c4ddc8e2f69cbe53cd22ebab"
+      },
+      {
+        "nombre": "paginas/sin-patron.cpp",
+        "huella": "3889acd4487de8f8eed365c7e5d7ef8d635af50ef633d6a08a2d94483362424b"
+      },
+      {
+        "nombre": "paginas/con-patron.cpp",
+        "huella": "e9da3a7e86f419f8658d8bdf34ee83b9a857bfaf954bb014faf3b8bdb8647547"
+      },
+      {
+        "nombre": "comparar.sh",
+        "huella": "c3463537a369acbfe87e163ff9aaf1bf6d9d669975189cbeb131720724916e28"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:41:45.094Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "bash comparar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            líneas   líneas nuevas al cambiar\ncon-patron      32          15\nsin-patron      13           8\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "id": "relojes-logicos/sucesos",
+  "huella": "cbc2240e6e5e491dc2240e8d0281baa99195c53e46701d6b656113c4ca55ed72",
+  "huellas": {
+    "manifiesto": "1788f52332e3232ffeca17420adf637d8556ce92ab0acf85e44b1c45937d4516",
+    "archivos": [
+      {
+        "nombre": "historia.py",
+        "huella": "8d9e582f18c98a8966585e57c8e9b70141c062597330114a97d2c1485ab06f73"
+      },
+      {
+        "nombre": "relojes.py",
+        "huella": "ac7798f92d4084d5755a60eb990bea3abdd57d43d7ff4feddb875f21214215f9"
+      },
+      {
+        "nombre": "todas.py",
+        "huella": "ce2bb374abbbbc07234d82068b453a15ed2548f7950f2d8e826bb3d33730607f"
+      },
+      {
+        "nombre": "ver.py",
+        "huella": "e6e69afc583e7160477e496c351d4d5010290809bb3a08f28aa7615fddcda253"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:33:09.574Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "hora",
+      "orden": "python3 ver.py hora",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0,510 s  este   Caro sube una foto\n 0,510 s  sur    <pregunta\n 0,530 s  sur    Bea contesta\n 0,540 s  sur    >respuesta\n 0,545 s  norte  Ana pregunta\n 0,565 s  norte  >pregunta\n 0,570 s  este   <respuesta\n 0,580 s  este   Caro da las gracias\n 0,585 s  norte  Ana corrige una errata\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "python3 ver.py tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  Lamport  vector     (norte, sur, este)\n        1  (1, 0, 0)  norte  Ana pregunta\n        1  (0, 0, 1)  este   Caro sube una foto\n        2  (2, 0, 0)  norte  >pregunta\n        3  (2, 1, 0)  sur    <pregunta\n        3  (3, 0, 0)  norte  Ana corrige una errata\n        4  (2, 2, 0)  sur    Bea contesta\n        5  (2, 3, 0)  sur    >respuesta\n        6  (2, 3, 2)  este   <respuesta\n        7  (2, 3, 3)  este   Caro da las gracias\n",
+      "errores": ""
+    },
+    {
+      "id": "total",
+      "orden": "python3 ver.py total",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "       1  este   Caro sube una foto\n       1  norte  Ana pregunta\n       2  norte  >pregunta\n       3  norte  Ana corrige una errata\n       3  sur    <pregunta\n       4  sur    Bea contesta\n       5  sur    >respuesta\n       6  este   <respuesta\n       7  este   Caro da las gracias\n",
+      "errores": ""
+    },
+    {
+      "id": "concurrentes",
+      "orden": "python3 ver.py concurrentes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 y 1   (1, 0, 0) y (0, 0, 1)   Ana pregunta / Caro sube una foto\n1 y 2   (0, 0, 1) y (2, 0, 0)   Caro sube una foto / >pregunta\n1 y 3   (0, 0, 1) y (2, 1, 0)   Caro sube una foto / <pregunta\n1 y 3   (0, 0, 1) y (3, 0, 0)   Caro sube una foto / Ana corrige una errata\n1 y 4   (0, 0, 1) y (2, 2, 0)   Caro sube una foto / Bea contesta\n1 y 5   (0, 0, 1) y (2, 3, 0)   Caro sube una foto / >respuesta\n3 y 3   (2, 1, 0) y (3, 0, 0)   <pregunta / Ana corrige una errata\n3 y 4   (3, 0, 0) y (2, 2, 0)   Ana corrige una errata / Bea contesta\n3 y 5   (3, 0, 0) y (2, 3, 0)   Ana corrige una errata / >respuesta\n3 y 6   (3, 0, 0) y (2, 3, 2)   Ana corrige una errata / <respuesta\n3 y 7   (3, 0, 0) y (2, 3, 3)   Ana corrige una errata / Caro da las gracias\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "python3 todas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "107649 historias y 2152980 pares de sucesos\na ocurre antes que b y su marca no es menor: 0\nla marca de a es menor y no ocurre antes:    360342\nlos vectores se equivocan:                   0\n",
+      "errores": ""
+    }
+  ]
+}

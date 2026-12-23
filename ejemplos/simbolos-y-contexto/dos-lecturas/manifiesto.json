@@ -1,0 +1,51 @@
+{
+  "id": "simbolos-y-contexto/dos-lecturas",
+  "titulo": "a menor que b mayor que c",
+  "determinista": true,
+  "archivos": [
+    "plantilla.cpp",
+    "variables.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "plantilla",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "plantilla-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 -Wall -Wextra plantilla.cpp -o plantilla && ./plantilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "42"
+        }
+      }
+    },
+    {
+      "id": "variables",
+      "titulo": "Con variables",
+      "orden": "g++ -std=c++23 -Wall variables.cpp -o variables && ./variables",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "mathematical meaning"
+      }
+    },
+    {
+      "id": "variables-clang",
+      "titulo": "Con variables, en Clang",
+      "orden": "clang++ -std=c++23 -c variables.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "chained comparison"
+      }
+    }
+  ]
+}

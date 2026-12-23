@@ -1,0 +1,38 @@
+{
+  "id": "type-id-y-const/alias-de-array",
+  "huella": "266b398c5f565e98c5d10af877f2eab11a665184083776f381ded73921a57f28",
+  "huellas": {
+    "manifiesto": "7d5001ee2c2dbfd3a087704a434dde4be7ceab391e723574f95355fd318272dd",
+    "archivos": [
+      {
+        "nombre": "fila.cpp",
+        "huella": "502a06b233b9540cba2b3bbfb5f7f8701efd47cb4728b22a36281ad31c9ec48b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:04:31.692Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "fila",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c fila.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fila.cpp: In function ‘void probar()’:\nfila.cpp:11:14: error: assignment of read-only location ‘notas[0]’\n   11 |     notas[0] = 5;\n      |     ~~~~~~~~~^~~\n"
+    },
+    {
+      "id": "fila-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c fila.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "fila.cpp:11:14: error: cannot assign to variable 'notas' with const-qualified type 'const Fila' (aka 'const int[3]')\n   11 |     notas[0] = 5;\n      |     ~~~~~~~~ ^\nfila.cpp:5:12: note: variable 'notas' declared const here\n    5 | Fila const notas{4, 6, 8};\n      | ~~~~~~~~~~~^~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

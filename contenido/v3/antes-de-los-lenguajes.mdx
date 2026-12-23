@@ -1,0 +1,721 @@
+El programa que multiplica sumando, el de <C id="programa-almacenado">La máquina que guarda sus propias instrucciones</C>, acaba de calcular 7 · 3. Ha dejado un 21 en la celda 13 y se ha parado. Ahora hace falta 5 · 4. El programa sigue en la memoria, así que basta con poner un 5 donde estaba el 7, un 4 donde estaba el 3 y volver a arrancar.
+
+<Instrumento id="ins-programa-en-numeros" escena="la-cuenta-siguiente" />
+
+La primera vez había salido bien porque la máquina estaba recién encendida y en la celda 13 había un 0. Nadie se acordó entonces de que ese 0 hacía falta. El programa necesita empezar borrando la suma, y para eso son dos órdenes, LOAD de una celda en la que haya un 0 y STORE 13. Hay que meterlas delante de las nueve que ya están.
+
+Parece un arreglo de un minuto. Hazlo a mano, como habría que hacerlo sin nada más que la máquina, y verás de dónde salió la idea de escribirle en otra cosa que no fueran sus números.
+
+## Dos órdenes por delante
+
+<Desarrolla tema="programar-en-numeros" />
+
+Esto es lo que hay en tu hoja y lo que hay en la memoria. En la segunda columna está lo que piensas, y en la tercera, lo que la máquina lee.
+
+| Celda | Lo que piensas | Lo que hay |
+|---|---|---|
+| 0 | LOAD 13 | 29 |
+| 1 | ADD 14 | 62 |
+| 2 | STORE 13 | 45 |
+| 3 | LOAD 15 | 31 |
+| 4 | ADD 12 | 60 |
+| 5 | STORE 15 | 47 |
+| 6 | JZ 8 | 104 |
+| 7 | JUMP 0 | 80 |
+| 8 | HALT | 0 |
+| 9 a 11 | sin usar | 0 |
+| 12 | un −1 | 255 |
+| 13, 14 y 15 | la suma, el número y las vueltas | 0, 7 y 3 |
+
+Las nueve órdenes tienen que bajar dos celdas para dejar sitio. En las celdas 0 y 1 van las nuevas, LOAD 11, que trae uno de los ceros sin usar, y STORE 13. Las celdas de datos se quedan donde están.
+
+<Predice id="cuantos-numeros-cambian" pregunta="Después de copiar las nueve órdenes dos celdas más abajo, ¿cuántos de sus nueve números hay que cambiar?">
+  <Opcion>Ninguno</Opcion>
+  <Opcion correcta>2</Opcion>
+  <Opcion>7</Opcion>
+  <Opcion>9</Opcion>
+  <Respuesta>
+
+Dos. JZ 8 saltaba al HALT, que ahora está en la celda 10, así que 104 pasa a ser 106. JUMP 0 volvía al principio de la vuelta, que ahora es la celda 2, y 80 pasa a ser 82. Las demás órdenes hablan de las celdas 12 a 15, que no se han movido, o son HALT, que no habla de ninguna.
+
+  </Respuesta>
+</Predice>
+
+En la escena siguiente están copiadas tal cual, sin corregir ninguna. Ponla en marcha antes de tocar nada. Luego corrige un solo número y vuelve a probar.
+
+<Instrumento id="ins-programa-en-numeros" escena="dos-ordenes-mas" />
+
+Cada número olvidado estropea una cosa. Con el JUMP sin corregir, cada vuelta empieza por las órdenes que borran la suma, y en la celda 13 nunca hay más de un 5. Con el JZ sin corregir, al acabar las vueltas la máquina salta a la celda 8, que es donde está ese mismo JZ, y de ahí no sale.
+
+Mira lo que has tenido que saber para arreglarlo. El 104 lleva dentro una dirección que se ha movido. El 60 lleva otra, la 12, que no se ha movido, y en la celda 12 hay un 255 que no es ninguna dirección. Nada de eso está escrito en los números. Lo sabes porque tienes al lado la hoja con lo que pensabas al escribirlos.
+
+A escribir así, con los códigos y las direcciones tal como los va a leer el procesador, se le llama programar en <T id="codigo-maquina">código máquina</T>. John Backus, que trabajaba en IBM y va a salir mucho en este capítulo, cuenta que antes de 1954 casi todos los programas se escribían de esa manera o en un ensamblador, que es la mejora que viene ahora <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165" />. Mover direcciones era solo una parte del trabajo. Aquellas máquinas no tenían registros índice ni órdenes de coma flotante, y el juego de órdenes podía ser tan justo que tuviera AND y no tuviera OR. El ejemplo es de Backus, y a la tuya le pasa lo mismo.
+
+Con nueve órdenes, corregir dos números se hace de un vistazo. Con mil, cada orden que se mete obliga a repasar todas las que hablen de algo que venga detrás. Y el número que se escapa no da ningún aviso, porque es tan bueno como cualquier otro y la máquina lo obedece.
+
+## Darle nombre a las celdas
+
+<Desarrolla tema="direcciones-simbolicas" />
+
+La hoja sigue teniendo el problema. Pone JZ 8, y ese 8 tampoco dice que es la celda del HALT. Escribe el programa otra vez y pon un nombre donde ibas a poner una dirección.
+
+<Codigo ejemplo="antes-de-los-lenguajes/ensamblador" archivo="producto.txt" />
+
+Cada línea es una celda. La palabra que acaba en dos puntos es una etiqueta, el nombre de la celda en la que caiga esa línea. En ningún sitio pone cuál es, porque da igual. Si mañana metes otras dos líneas delante, no hay que tocar ninguna de las que ya estaban.
+
+Aquí hay dos clases de nombre. LOAD está en el sitio de un código que es siempre el mismo, el 1, y a los nombres de ese tipo se les llama mnemónicos porque se recuerdan mejor que el número. `suma` está en el sitio de una dirección que puede cambiar cada vez que se toque el programa, y es una dirección simbólica. Los mnemónicos ahorran mirar una tabla. Las direcciones simbólicas quitan de en medio la cuenta que acabas de hacer a mano.
+
+La máquina sigue queriendo números, así que alguien tiene que hacer esa cuenta. Se puede encargar un programa. Ya has usado uno, el que convertía en bytes lo que escribías en <C id="leer-ensamblador">Leer ensamblador</C>, y se llama igual que el lenguaje que traduce, <T id="ensamblador">ensamblador</T>. Falta saber cómo lo hace, y tiene una pega. En la línea 8, contando desde 0, pone `JZ fin`, y `fin` no aparece hasta la línea 10. Al llegar a la 8, quien vaya traduciendo de arriba abajo no sabe todavía qué número poner.
+
+<Instrumento id="ins-ensamblador-de-dos-pasadas" escena="dos-pasadas" />
+
+La solución es leer el programa dos veces. En la primera pasada no se traduce nada. Se cuentan las líneas y, cada vez que una lleva etiqueta, se apunta el nombre y la celda. A esa lista se le llama <T id="tabla-de-simbolos" adelanto="la lista que dice qué es cada nombre del programa; aquí, en qué celda está">tabla de símbolos</T>. Cuando empieza la segunda pasada la tabla está entera, y traducir una línea es buscar dos cosas, el código de la orden y la celda del nombre.
+
+También se puede hacer en una sola pasada, dejando un hueco cada vez que falte un número y volviendo a rellenarlo cuando aparezca la etiqueta. Da los mismos números y hay que llevar la lista de huecos.
+
+### Un ensamblador escrito en C
+
+Uno para esta máquina cabe en un programa corto. La primera pasada es esta función.
+
+<Codigo ejemplo="antes-de-los-lenguajes/ensamblador" archivo="ensamblador.c" region="primera" />
+
+`celda` sube uno con cada línea. El formato `%11[a-z]` lee hasta once letras minúsculas seguidas, y solo encuentra alguna si la línea empieza por una etiqueta, porque las demás empiezan por espacios. Si la encuentra, `sscanf` devuelve 1 y en la tabla queda el nombre con su celda.
+
+La segunda se salta la etiqueta, lee la orden y su nombre, y escribe el número. Hay tres casos. Si la palabra no es ninguna orden, es un dato y se guarda como está. Si es una orden sola, como HALT, lleva un 0 en la dirección. Si lleva un nombre, `celda_de` lo busca en la tabla.
+
+<Codigo ejemplo="antes-de-los-lenguajes/ensamblador" archivo="ensamblador.c" region="segunda" />
+
+Esto es lo que sale con el programa de arriba. Primero la tabla de símbolos y después los dieciséis números. Deja los asteriscos para el apartado siguiente.
+
+<Salida ejemplo="antes-de-los-lenguajes/ensamblador" paso="ensamblar" />
+
+En las celdas 8 y 9 están el 106 y el 82 que antes tuviste que calcular tú. Prueba ahora qué pasa si te equivocas. En esta copia pone `JUMP orta` en lugar de `JUMP otra`.
+
+<Salida ejemplo="antes-de-los-lenguajes/ensamblador" paso="mal-escrito" />
+
+En la hoja de números, confundirse de celda daba otro número. Con nombres, casi todas las confusiones dan un nombre que no existe, y eso se ve antes de ejecutar nada.
+
+Sin las dos órdenes nuevas, el programa tenía catorce líneas. En esta escena se ensambla de las dos maneras. Compara lo que sale.
+
+<Instrumento id="ins-ensamblador-de-dos-pasadas" escena="una-orden-mas" />
+
+El ensamblador ha rehecho en un momento más cuentas de las que hiciste tú, porque aquí los datos van pegados al programa y también se han movido. Le da igual. No recuerda la traducción anterior ni la necesita.
+
+La clase de programa es la misma que antes. Una línea sigue siendo una celda. Hay un acumulador, hay que repartir la cuenta orden a orden y, si la máquina no tiene OR, tú tampoco. El texto no sirve para otra máquina con otras órdenes. Un ensamblador le pone nombres a la máquina y no tapa ninguna de sus piezas.
+
+## El mismo programa en otro sitio
+
+<Desarrolla tema="programa-recolocable" />
+
+El ensamblador ha contado las celdas desde 0. Si en la memoria tiene que haber dos programas a la vez, o un programa y un trozo que ha escrito otra persona, los dos no pueden empezar en la 0. Uno se tiene que correr, y vuelven las direcciones por corregir.
+
+Esta vez no hace falta volver al texto. Aquí hay un programa de cinco celdas que dobla un número. Está ensamblado como siempre, desde 0, y se va a cargar a partir de la 8.
+
+<Instrumento id="ins-ensamblador-de-dos-pasadas" escena="a-partir-de-otra-celda" />
+
+Los números con marca llevan dentro una dirección, y a esos se les suma 8. LOAD 4 es 20, y 20 y 8 son 28, que es LOAD 12. Funciona porque la dirección ocupa las cifras de la derecha. Tiene también el peligro que ya conoces. Si la dirección pasara de 15, el acarreo se metería en el código y el LOAD se volvería STORE, así que antes de sumar hay que mirar si el programa cabe.
+
+Al programa que lleva apuntado qué números hay que corregir se le llama recolocable, y quien lo pone en la memoria y suma es un <T id="cargador">cargador</T>. Los asteriscos de `ensamblador.c` son esas marcas. Las pone el ensamblador, que es el último que ve los nombres. Mirando solo los números no hay manera de sacarlas, porque el 21 que se dobla podría ser también LOAD 5.
+
+<Predice id="marca-que-sobra" pregunta="Por un error del ensamblador, el dato 21 lleva también marca, y el programa se carga desde la celda 8. ¿Qué deja en la celda del dato?">
+  <Opcion>42</Opcion>
+  <Opcion>50</Opcion>
+  <Opcion correcta>58</Opcion>
+  <Opcion>Nada, porque la máquina se para antes</Opcion>
+  <Respuesta>
+
+58. El cargador le suma 8 al 21, el programa encuentra un 29 y lo dobla sin sospechar nada. Una marca de menos estropea una dirección y una marca de más estropea un dato, y ninguna de las dos cosas da un aviso.
+
+  </Respuesta>
+</Predice>
+
+Con esto ya se pueden juntar en la memoria piezas escritas por separado. Queda un cabo suelto, porque un trozo no puede nombrar una celda de otro. La tabla de símbolos de cada uno se tira al acabar. Cuando se guardan también la tabla y la lista de los nombres que se han usado y no se han encontrado, lo que hay en el archivo es lo que hoy se llama <T id="archivo-objeto" adelanto="el archivo .o que deja el compilador, con el código, sus nombres y los huecos por rellenar">archivo objeto</T>. Abrirás uno en <C id="archivos-objeto" />, y dentro seguirá la lista de marcas.
+
+## Una copia y dos vueltas
+
+<Desarrolla tema="subrutina-cerrada" />
+
+Doblar un número son tres órdenes, LOAD, ADD y STORE con la misma celda. Si el programa tiene que doblarlo en dos sitios, lo más directo es escribir las tres órdenes dos veces. Con tres no importa. Con las de una raíz cuadrada se va gastando la memoria, y si aparece un error hay que corregirlo en todas las copias.
+
+La otra manera es escribirlo una vez y saltar allí. Ir es fácil. Si las órdenes de doblar empiezan en la celda 5, JUMP 5 sirve desde cualquier parte. El problema está al final, cuando ha doblado el número y tiene que volver. La primera vez hay que seguir por la celda 2 y la segunda por la 4. La última orden tendría que ser unas veces JUMP 2 y otras JUMP 4.
+
+A un trozo de programa que está escrito una sola vez, al que se salta desde varios sitios y que vuelve a quien lo llamó, se le llama <Define id="subrutina">subrutina</Define>. Para distinguirla de la que se copia en cada sitio, a esta se le decía cerrada, y a la otra, abierta. Lo segundo se sigue haciendo con otro nombre. Un compilador de ahora copia funciones enteras en el sitio de la llamada, y lo llama código en línea.
+
+Edsger Dijkstra, en el discurso con el que recogió el premio Turing de 1972, puso las subrutinas cerradas entre los mayores inventos del software. La razón que da no es la memoria que ahorran. Dice que permiten llevar a la práctica una de nuestras maneras básicas de abstraer <F id="05-1972-dijkstra-ewd340-the-humble-programmer-transcription" en="párrafo sobre el EDSAC" />. Cuando la subrutina está escrita y probada, quien la usa piensa «dobla esto» y deja de pensar en LOAD, ADD y STORE.
+
+Falta averiguar cómo vuelve. Antes de seguir, búscalo tú. Tienes las siete órdenes de siempre, y ya has visto un programa que se escribía a sí mismo.
+
+## La vuelta escrita dentro del programa
+
+<Desarrolla tema="retorno-guardado-en-el-codigo" />
+
+JUMP 2 es el número 82, y la máquina sabe guardar números en celdas. Quien llama puede traer preparado su salto de vuelta, y la subrutina, antes de empezar, escribirlo al final de sí misma.
+
+| Celda | Orden | |
+|---|---|---|
+| 0 | LOAD 11 | Trae la vuelta, JUMP 2 |
+| 1 | JUMP 5 | Llama |
+| 2 | LOAD 12 | Trae la otra vuelta, JUMP 4 |
+| 3 | JUMP 5 | Llama otra vez |
+| 4 | HALT | |
+| 5 | STORE 9 | La subrutina guarda la vuelta en su última celda |
+| 6, 7 y 8 | LOAD 10, ADD 10, STORE 10 | Dobla |
+| 9 | un hueco | Aquí acaba habiendo un salto |
+| 10 | 5 | El número |
+| 11 y 12 | JUMP 2 y JUMP 4 | Las dos vueltas, guardadas como datos |
+
+<Instrumento id="ins-programa-en-numeros" escena="vuelta-en-el-codigo" />
+
+La celda 9 empieza vacía, y cuando la máquina llega a ella hay un salto. Es el truco del programa que cambiaba su propia orden, usado ahora para volver.
+
+Aquí hacen falta dos órdenes para llamar y otra para guardar la vuelta. Otras máquinas lo juntaron en una sola instrucción. Niklaus Wirth le atribuye el invento a David Wheeler, y escribe así la versión que llevaban varios miniordenadores y el CDC 6000, que era un ordenador grande <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§3.5" />:
+
+```txt
+mem[d] := PC+1;  PC := d+1
+```
+
+`PC` es el <T id="contador-de-programa">contador de programa</T> y `:=` quiere decir «pasa a valer». La primera mitad guarda en la celda `d`, la primera de la subrutina, la dirección de la orden que va detrás de la llamada. La segunda salta a la celda siguiente, donde están las órdenes. Para volver, la subrutina salta a la dirección que hay en la celda `d`.
+
+<Nota titulo="Una fecha que no te podemos dar">
+
+Lo que contamos de Wheeler viene de otros. No hemos podido leer lo que publicó él sobre subrutinas, así que decimos quién le atribuye la instrucción y no ponemos un año que no hemos comprobado.
+
+</Nota>
+
+### Cuándo compensa llamar
+
+Con subrutina, el programa ocupa trece celdas. Copiando las tres órdenes dos veces serían ocho. La subrutina sale perdiendo porque volver también cuesta celdas, y con un trabajo tan corto no se recuperan.
+
+<Ecuacion id="ec-copiar-o-llamar" />
+
+Deja el trabajo en tres órdenes y sube los sitios todo lo que quieras. Luego prueba con cuatro. Cada llamada gasta tres celdas, así que un trabajo de tres órdenes o menos no se amortiza con ninguna cantidad de llamadas. Con cuatro se empata a la sexta.
+
+Los compiladores hacen hoy la misma cuenta con otros números. La función de abajo eleva al cuadrado, y GCC la ha compilado de dos maneras, una en la que no se le deja copiarla y otra en la que decide él.
+
+<RayosX id="rx-copiar-o-llamar" />
+
+Elevar al cuadrado es una instrucción de tres bytes, `imul`, y cada `call` ocupa cinco. Sin copiar, las dos funciones suman 39 bytes, porque además de llamar hay que poner a salvo en la pila lo que se va a necesitar a la vuelta. Copiando son 14. <Epi c="observacion">GCC 15.2 con `-O1` ha copiado, y de `cuadrado` no queda nada en el resultado.</Epi>
+
+### Cuando la subrutina se llama a sí misma
+
+Para la vuelta hay una sola celda. Mientras cada llamada acabe antes de que empiece la siguiente, es bastante. En esta escena la subrutina se llama a sí misma antes de haber vuelto.
+
+<Instrumento id="ins-programa-en-numeros" escena="se-llama-a-si-misma" />
+
+Por eso aquella instrucción impedía la <T id="recursion">recursión</T>. La segunda llamada escribe su vuelta encima de la primera, y el camino de regreso se pierde. Wirth cuenta que ALGOL trajo los procedimientos recursivos y que aquello obligaba a sacar la vuelta de su celda y guardarla en otra que fuera solo de esa llamada. A muchos diseñadores de máquinas les pareció un gasto inaceptable, y prefirieron declarar la recursión inútil y prohibirla. No querían ver que la dificultad venía de su propia instrucción <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§3.5" />.
+
+En x86-64 las vueltas van a la pila y cada llamada tiene la suya. Se puede estropear a propósito para ver el mismo fallo en tu ordenador. `potencia` calcula 3² llamándose a sí misma. Lo primero que hace es sacar su vuelta de la pila y dejarla en una celda fija, `vuelta`, y para salir salta a lo que haya allí.
+
+<Codigo ejemplo="antes-de-los-lenguajes/vuelta-fija" archivo="potencia.s" />
+
+El programa no usa ninguna biblioteca. `_start` es el nombre en el que el enlazador espera encontrar la primera instrucción, y desde `aqui` hasta `syscall` se le pide a Linux que acabe el programa y que su código de salida sea el resultado. `.bss` aparta ocho bytes a cero en la memoria. El asterisco de `jmp *vuelta(%rip)` quiere decir que no se salta a `vuelta`, se salta a la dirección que hay guardada en ella.
+
+<Predice id="potencia-con-vuelta-fija" pregunta="Con la vuelta en la pila, el programa acaba y su código de salida es 9. ¿Qué pasa con la vuelta en la celda fija?">
+  <Opcion>Acaba con un 9</Opcion>
+  <Opcion>Acaba con otro número</Opcion>
+  <Opcion>Linux lo mata</Opcion>
+  <Opcion correcta>No acaba</Opcion>
+  <Respuesta>
+
+No acaba. Lo hemos dejado un segundo con `timeout`, que lo ha tenido que parar y por eso termina con un 124.
+
+<Salida ejemplo="antes-de-los-lenguajes/vuelta-fija" paso="potencia" />
+
+En la celda se ha quedado la última vuelta que se guardó, la que va a la instrucción `imul`. La máquina multiplica por 3, salta a la vuelta, que es otra vez el `imul`, y así siempre. El 9 pasó por `eax` en la segunda multiplicación y nadie lo recogió.
+
+  </Respuesta>
+</Predice>
+
+Wirth da otra razón contra las vueltas fijas, y esta se nota aunque nadie use recursión. Si dos programas a la vez comparten la subrutina, uno pisa la vuelta del otro, así que cada uno necesita su propia copia del código. Que varios puedan estar dentro del mismo código sin estorbarse es la <T id="reentrada">reentrada</T>. Hoy los procesos que cargan la misma biblioteca de C comparten en la memoria física una sola copia del código de `printf`. Se puede porque ninguno escribe en ella.
+
+## Rutinas de otros
+
+<Desarrolla tema="biblioteca-de-subrutinas" />
+
+El EDSAC era el ordenador de Cambridge, en Inglaterra. Dijkstra empieza por él su repaso del software, y lo que destaca es que la idea de una biblioteca de subrutinas pesó desde el primer momento en el diseño de la máquina y en la manera de usarla <F id="05-1972-dijkstra-ewd340-the-humble-programmer-transcription" en="párrafo sobre el EDSAC" />.
+
+Imagina a dos personas con una máquina así. Una calcula órbitas, otra la presión de un gas, y a las dos les hace falta un seno. Escribir un seno con sumas y multiplicaciones cuesta trabajo y se puede hacer mal de muchas maneras. Si está en la biblioteca, lo escribe una vez alguien que sabe, lo prueban todos los que lo usan, y cada error se corrige en un solo sitio. El trabajo queda repartido entre gente que quizá no se conoce.
+
+Para eso no basta con dejar las rutinas en un estante. Tienen que poder ir en cualquier celda, y lo has resuelto con las marcas. Tienen que saber volver, y lo has resuelto con el hueco. Y falta un acuerdo por escrito. En la subrutina de antes, quien llama tiene que saber que la vuelta va en el acumulador, que el número va en la celda 10 y que después de volver ya no queda nada de lo que hubiera en el acumulador. Una rutina sin ese papel no se puede usar, por muy bien que calcule. El acuerdo de tu ordenador es la <T id="convencion-de-llamada">convención de llamada</T>, y forma parte de otro más grande que se llama ABI (<C id="abi-y-ffi">API, ABI y hablar entre lenguajes</C>).
+
+Queda el trabajo de cada día. Hay que buscar las rutinas que pide el programa, copiarlas detrás, corregir sus direcciones y poner en cada llamada las celdas de sus datos. No hace falta pensar, y es fácil equivocarse. Es la clase de trabajo que se le da a una máquina.
+
+## Cuando compilar era juntar
+
+<Desarrolla tema="programacion-automatica" />
+
+El 15 de noviembre de 1953, la empresa Remington Rand publicó el manual de A‑2, un programa al que en el título llama compilador. Lo prepararon Richard K. Ridgway y Margaret H. Harper, bajo la dirección de Grace M. Hopper <F id="05-1978-backus-hopl1-history-of-fortran" en="bibliografía, p. 180" />.
+
+<Predice id="que-compilaba-a-2" pregunta="¿Cuál era el trabajo principal de aquel compilador?">
+  <Opcion>Traducir fórmulas a órdenes de la máquina</Opcion>
+  <Opcion correcta>Reunir subrutinas de una biblioteca y ponerles las direcciones</Opcion>
+  <Opcion>Buscar errores en los programas</Opcion>
+  <Opcion>Ejecutar los programas orden a orden</Opcion>
+  <Respuesta>
+
+Reunir subrutinas. Backus dice que por entonces era sobre todo un programa que las ajustaba, y que su otra tarea importante era preparar los programas que se cargan a trozos porque no caben enteros en la memoria <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3, p. 166" />.
+
+  </Respuesta>
+</Predice>
+
+En español también se compila así. Quien compila una antología reúne poemas que ya estaban escritos y los pone en un tomo. Lo que se le daba a A‑2 era al principio una lista de instrucciones de compilar, y entre ellas había grupos largos de palabras que decían qué subrutina de coma flotante hacía falta y con qué datos. A partir de mayo de 1954 aceptó una escritura más cómoda, parecida a las órdenes de una máquina <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165" />.
+
+A todo esto se le llamaba programación automática, y cada uno entendía una cosa. Backus recuerda dos. Para muchos era tener mnemónicos y direcciones simbólicas, lo que has construido hace un momento. Para otros, sacar subrutinas de una biblioteca y rellenar en cada una las direcciones de los datos <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3, p. 166" />. En ninguno de los dos casos hay un lenguaje en el que se escriban cuentas.
+
+A veces se lee que Grace Hopper escribió el primer compilador. Con el sentido que la palabra tenía en 1953, a A‑2 le correspondía el nombre, y su manual se preparó bajo la dirección de Hopper. Con el sentido de ahora, el de traducir un lenguaje entero, estas fuentes no sostienen la frase. La palabra se quedó y cambió de trabajo, y lo que quiere decir hoy se cuenta en <C id="lenguaje-e-implementacion">Un lenguaje no es su implementación</C>.
+
+## Una máquina de mentira encima de la de verdad
+
+<Desarrolla tema="sistemas-interpretativos" />
+
+Los sistemas automáticos más populares de 1954 hacían otra cosa. Simulaban un ordenador mejor que el que había.
+
+Sin órdenes de coma flotante, para sumar dos números con coma hacía falta una subrutina que igualase los exponentes, sumase y volviese a colocar la coma, los pasos que diste a mano en <C id="coma-flotante">Números con coma</C>. Un sistema interpretativo ofrecía una máquina inventada que sí tenía una orden de sumar con coma, otra de multiplicar con coma y registros índice. Escribías un programa para ella, y sus órdenes se quedaban en la memoria como datos. El sistema las iba leyendo de una en una, miraba el código y llamaba a la subrutina que tocara. Es buscar, preparar y ejecutar, hecho con un programa en lugar de con puertas.
+
+Uno de ellos era Speedcoding, para la IBM 701, que describió el propio Backus. En el MIT tenían el «Summer Session Computer», en Los Álamos otros dos, y Wheeler diseñó el del ILLIAC. Eran mucho más cómodos de programar que la máquina que tenían debajo. A cambio, según Backus, los sistemas automáticos de entonces la volvían cinco o diez veces más lenta <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165" />.
+
+<Predice id="de-donde-salia-la-lentitud" pregunta="¿En qué se les iba la mayor parte del tiempo?">
+  <Opcion>En leer las órdenes inventadas y averiguar qué pedían</Opcion>
+  <Opcion>En llevar la cuenta de los registros índice simulados</Opcion>
+  <Opcion correcta>En las subrutinas de coma flotante</Opcion>
+  <Opcion>En leer las tarjetas</Opcion>
+  <Respuesta>
+
+En las de coma flotante. Eran tan lentas que lo demás, los índices simulados y el ir leyendo órdenes, se podía hacer con métodos sencillos y torpes sin que se notara <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165" />.
+
+  </Respuesta>
+</Predice>
+
+Quien escribía a mano un programa con coma flotante usaba subrutinas parecidas y también tardaba. Por eso el sistema automático no salía tan mal parado al lado de una persona. Con unos números inventados se ve la forma de la cuenta. Supón que en cada vuelta hay 20 unidades de tiempo de coma flotante y 2 de todo lo demás, y que el sistema automático tarda cuatro veces más en todo lo demás.
+
+<Ecuacion id="ec-lo-que-tapaba-la-coma-flotante" />
+
+Sale 1,27. Hacer mal la parte pequeña casi no se nota. Pon ahora un 2 en la coma flotante, diez veces menos, y sube hasta 2,5 sin que el sistema haya empeorado en nada.
+
+Ese cambio ocurrió. Hacia mayo de 1954, IBM anunció la 704, con coma flotante y registros índice en los circuitos. Las operaciones con coma pasaron a ser unas diez veces más rápidas y, como dice Backus, a la ineficacia no le quedó dónde esconderse. De paso, los sistemas interpretativos perdían su razón de ser, porque la máquina que ellos fingían estaba ahora en los circuitos <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3, p. 167, y §2, p. 170" />.
+
+A la palabra «interpretado» le ha quedado fama de lenta. En aquellos sistemas, el factor de cinco a diez lo ponía sobre todo la aritmética. Lo que cuesta interpretar en sí lo medirás con un lenguaje tuyo en <C id="interprete">Un intérprete que recorre el árbol</C>.
+
+## Quién fue el primero, y en qué
+
+<Desarrolla tema="primeros-traductores-algebraicos" />
+
+En enero de 1954, J. H. Laning y N. Zierler explicaron en un informe del MIT cómo traducir ecuaciones para el Whirlwind, el ordenador que tenían allí <F id="05-1978-backus-hopl1-history-of-fortran" en="bibliografía, p. 180" />. Se escribía una expresión algebraica, con variables de una letra y como mucho un subíndice, y el sistema la convertía en una subrutina cerrada. Las funciones se pedían por su número de catálogo, con una F y el número arriba. Estaba pensado para una máquina de 1024 celdas, y los programas iban unas diez veces más lentos <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3, p. 166" />.
+
+Para Backus, aquel fue el primer compilador algebraico del mundo que funcionó. Donald Knuth y Luis Trabb Pardo, que estudiaron los lenguajes de aquellos años, le dan ese puesto al AUTOCODE de Alick Glennie, de 1952. Backus lo discute. Dice que en el programa de AUTOCODE que ellos ponen de ejemplo no es capaz de reconocer nada algebraico, y menos al lado del que le corresponde en el sistema de Laning y Zierler <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165, y §1.3, p. 167" />. Las dos partes hablan del mismo programa. No están de acuerdo en cuánto se tiene que parecer una línea a una fórmula para llamarla algebraica.
+
+Con otra pregunta gana otro.
+
+<Comparativa titulo="Quién llegó antes, según qué se pregunte">
+
+| Qué se pregunta | Quién | Cuándo |
+|---|---|---|
+| Quién terminó de describir un lenguaje de programación avanzado | Konrad Zuse, con el Plankalkül | 1945 |
+| Quién publicó cómo compilar uno parecido a FORTRAN | Heinz Rutishauser | 1952 |
+| Quién tuvo en marcha un compilador algebraico, según Knuth y Trabb Pardo tal como los cuenta Backus | Alick Glennie | 1952 |
+| Quién tuvo en marcha un compilador algebraico, según Backus | Laning y Zierler | 1954 |
+| Quién repartió uno pensado para competir con los programas escritos a mano | El grupo de Backus | 1957 |
+
+</Comparativa>
+
+Las cinco filas están sacadas del relato de Backus <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1 y §1.3, p. 165 a 168, y §3, p. 173" />, que es parte interesada en las dos últimas.
+
+Backus cuenta también que el grupo de FORTRAN no conocía casi nada de esto. Cuando por fin les llegó una traducción del trabajo de Rutishauser apenas la miraron, y él lo atribuye a lo poco estudiosos que eran entonces los programadores, ellos incluidos <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3 y §2, p. 167 y 168" />.
+
+<Nota titulo="Un testigo que se corrige">
+
+Durante muchos años, Backus creyó que la idea de escribir fórmulas en FORTRAN les había venido de una demostración del sistema de Laning y Zierler. En 1976, preparando un congreso, consiguió la carta en la que él mismo la había pedido. Era del 21 de mayo de 1954 y decía que el proyecto FORTRAN ya estaba en marcha. La demostración fue el 2 de junio. Escribe que él mismo había enredado la cuestión con muchas afirmaciones equivocadas <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3, p. 166 y 167" />. Conviene acordarse cuando alguien cuente de memoria, veinte años después, cómo se inventó algo.
+
+</Nota>
+
+## Lo que costaba un programa
+
+<Desarrolla tema="economia-de-la-programacion" />
+
+Uno de los motivos principales con los que Backus defendió el proyecto ante su jefe era el dinero. En un centro de cálculo de 1954, los programadores costaban por lo menos tanto como el ordenador, y entre la cuarta parte y la mitad del tiempo de la máquina se iba en depurar <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.2, p. 166" />.
+
+Haz la cuenta con el ordenador como unidad. La máquina cuesta 1 y los programadores, $p$. Si la parte $d$ del tiempo de la máquina se gasta en depurar, programar se lleva los sueldos y ese trozo de máquina.
+
+<Ecuacion id="ec-coste-de-programar" />
+
+Con los sueldos iguales a la máquina y la mitad del tiempo depurando salen tres cuartas partes, la cifra que da Backus. Con un tercio del tiempo depurando salen dos tercios. Es la que da el artículo de 1957 para el coste de resolver un problema científico, aunque no explica de dónde la ha sacado. Ese artículo añade que más del 90 % del tiempo que pasaba desde que se planteaba un problema hasta que se resolvía era planear, escribir y depurar el programa <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 188" />.
+
+Sube ahora $p$ hasta 3, que es lo que pasa si las personas cuestan igual y las máquinas bajan a la tercera parte de su precio. Programar se lleva casi el 90 %. Backus lo veía venir, porque los ordenadores se iban a abaratar, y cree que esa necesidad es una de las razones por las que la empresa pagó el proyecto durante cinco años sin pedirle nunca un presupuesto <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.2, p. 166" />.
+
+La misma cuenta dice cuándo un traductor no servía de nada. Vuelve a los sueldos 1 y la máquina 1, con media máquina depurando y media trabajando. Supón un traductor que deja los sueldos y la depuración en la quinta parte y hace programas cinco veces más lentos. Los sueldos bajan a 0,2 y la depuración a 0,1, pero el trabajo sube de 0,5 a 2,5. Lo que costaba 2 cuesta ahora 2,8.
+
+## Tan bueno como el escrito a mano
+
+<Desarrolla tema="promesa-de-fortran" />
+
+El <Hito id="ms-1957-fortran-optimizing-compiler">artículo de 1957</Hito> empieza por la promesa. Si la 704 pudiera programarse los problemas ella sola y hacer programas tan buenos como los de una persona, sin los errores de la persona, la ganancia sería enorme. Más abajo pone una meta con número, dejar el trabajo de escribir y depurar en menos de la quinta parte <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 188" />.
+
+Casi nadie se lo creyó. Los programadores veían su trabajo como un arte complicado que pedía inventiva, y los sistemas automáticos que habían probado eran lentos y estaban llenos de excepciones. Cuando el grupo fue contando sus planes a los clientes, el público escuchaba con escepticismo, y lo que menos se creía era lo de la eficiencia <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.1, p. 165, y §2, p. 170" />.
+
+El grupo tenía el mismo miedo. Si en los primeros meses FORTRAN traducía un programa razonable y el resultado iba a la mitad de velocidad que uno escrito a mano, el sistema corría peligro. Así que decidieron que lo difícil era el traductor. El lenguaje lo fueron inventando sobre la marcha, y Backus lo dice casi con esas palabras <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3, p. 167, y §2, p. 168" />.
+
+Aquí tienes un programa en ese lenguaje. Suma la lista de cinco números que en la máquina de dieciséis celdas necesitaba un programa que se cambiaba a sí mismo.
+
+<Diseccion id="dis-programa-de-fortran" />
+
+Faltan las sentencias que leen los cinco números y escriben la suma, que son READ y PRINT. En lo demás está todo, y no sale ni un registro, ni una dirección de memoria, ni un salto. A un lenguaje en el que se dice qué cuenta hay que hacer, y en el que las órdenes las elige otro, se le llama <Define id="lenguaje-de-alto-nivel">lenguaje de alto nivel</Define>. Con un ensamblador, una línea era una celda. Aquí la línea de `DIMENSION` no se convierte en ninguna orden, y en los primeros problemas que se escribieron en FORTRAN salían, según cuál fuera, entre 4 y 20 órdenes por sentencia <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 197" />.
+
+Las fórmulas ya las tenían Laning y Zierler. Lo nuevo de FORTRAN era la exigencia de competir con una persona. Con ella, elegir las órdenes dejaba de ser un trámite y se convertía en el problema.
+
+## Seis secciones y veinticuatro mil instrucciones
+
+<Desarrolla tema="traductor-en-seis-secciones" />
+
+El traductor leía el programa una sola vez y lo iba pasando de una sección a otra. Al acabar cada una, el trabajo hecho quedaba en forma de instrucciones, y lo que aún no se podía decidir, en forma de tablas.
+
+<Lamina id="lam-traductor-fortran-1957" recorrido="una-suma-en-un-bucle" />
+
+El artículo dice cuántas instrucciones ocupaba cada sección, para dar una idea del esfuerzo que se había llevado <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 198" />.
+
+| Sección | Qué hacía | Instrucciones |
+|---|---|---|
+| 1 | Leer, clasificar y traducir las fórmulas | 5500 |
+| 2 | Los bucles y los subíndices | 6000 |
+| 3 | Juntar lo de las dos anteriores | 2500 |
+| 4 | Por dónde se pasa más | 3000 |
+| 5 | Repartir los tres registros índice | 5000 |
+| 6 | Ensamblar | 2000 |
+
+Traducir fórmulas, que es lo que se ve desde fuera, es solo una parte de la sección 1. Las secciones 2, 4 y 5 se dedican a que los bucles y los registros índice queden como los dejaría una persona que supiera hacerlo, y juntas son 14 000 de 24 000, casi el 60 %. El artículo lo avisa. Traducir bien una expresión no era tan complicado como traducir bien la intendencia.
+
+La sección 3 enseña una manera de trabajar que se sigue usando. De ella sale un programa completo para una 704 que no existe, con todos los registros índice que le hagan falta. Así, quien escribió la sección 2 no tuvo que pensar en que solo había tres, y quien escribió la 5 no pensó en otra cosa. Los traductores de hoy trabajan también con registros sin límite antes de repartir los de verdad (<C id="representacion-intermedia" />).
+
+La última sección es el ensamblador que ya conoces, y saca un programa recolocable. Un programa que calcula un seno o lee una tarjeta necesita rutinas de la biblioteca, y al traducir no se sabe en qué celda caerá cada una. Los nombres y las marcas, que al principio del capítulo eran dos inventos, son aquí el último paso de otro.
+
+### Una multiplicación que se vuelve suma
+
+Para ver qué hacía la sección 2, piensa en una tabla `A` de 20 filas y 20 columnas. FORTRAN la guardaba por columnas, primero la columna 1 entera, después la 2 <F id="05-1978-backus-hopl1-history-of-fortran" en="figura 1, p. 174" />. Si se numeran los elementos desde A(1,1), que es el 1, a A(I,J) le toca este número:
+
+$$(I - 1) + (J - 1) \cdot 20 + 1$$
+
+A(3,2) es 2 + 20 + 1, el 23. Escrito así, cada vez que el programa toca un elemento hay que multiplicar. Pero si un bucle recorre la fila 3 y `J` sube de uno en uno, los números son 3, 23, 43, 63. De cada uno al siguiente hay 20, y se llega sumando.
+
+La sección 2 calculaba el primer número una vez, antes del bucle, y dentro sumaba <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 193 y 194" />. Casi todos los programas escritos a mano ya lo hacían así. Lo difícil para un traductor es saber cuándo se puede, y como no era práctico seguirles la pista a los subíndices que cambian con una fórmula, solo contaba con los que movía un `DO` <F id="05-1978-backus-hopl1-history-of-fortran" en="§3, p. 171" />.
+
+Backus recuerda que cuando empezaron a ver lo que salía del traductor se quedaban asombrados. Había órdenes de saltar que no correspondían a ninguna sentencia, y del mismo `DO` no salía ninguna orden en un programa y salían muchas en otro <F id="05-1978-backus-hopl1-history-of-fortran" en="§3, p. 172" />.
+
+## En qué orden se calcula una fórmula
+
+<Desarrolla tema="analisis-de-niveles" />
+
+El ejemplo del artículo es esta expresión, en la que `**` quiere decir «elevado a»:
+
+```txt
+A + B**C*(E+F)
+```
+
+Tú sabes que la potencia va antes que el producto y el producto antes que la suma. En el texto no pone nada de eso. El primer signo que se encuentra leyendo de izquierda a derecha es una suma, y es la última que hay que hacer.
+
+El truco fue poner paréntesis hasta que el orden se viera. Delante de cada término se abre uno, por si es un producto. Delante de cada factor se abre otro, por si es una potencia. Si no lo es, el paréntesis encierra una sola cosa y no molesta. La fórmula queda así, con corchetes en los paréntesis que ya estaban <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 193" />:
+
+```txt
++(*(**A))+(*(**B**C)*[+(*(**E))+(*(**F))])
+```
+
+El signo de la operación va delante de cada cosa que se combina, también de la primera, para no hacer excepciones. No hace falta que la leas entera. Basta con saber que cada paréntesis que se abre es una cantidad que habrá que calcular. Se les pone nombre por orden de llegada, `u0` a la fórmula entera y después `u1`, `u2` y las que vengan, y la definición de cada una se escribe en una línea aparte. Avanza y mira cómo se van llenando.
+
+<Instrumento id="ins-analisis-de-niveles-fortran" escena="la-del-articulo" />
+
+Al acabar de leer hay diez líneas, y seis no hacen nada. Decir que `u9` es F y que `u8` es `u9` solo da nombres nuevos a lo mismo. Se quitan de la última a la primera y quedan las cuatro que combinan algo.
+
+| Cantidad | Definición | Qué es |
+|---|---|---|
+| `u0` | `+ A + u3` | La fórmula entera |
+| `u3` | `* u4 * u5` | El producto |
+| `u4` | `** B ** C` | La potencia |
+| `u5` | `+ E + F` | Lo del paréntesis |
+
+Léelas de abajo arriba y tienes el programa. Primero se suma E y F, después se eleva B a C, después se multiplica y al final se suma A. Una cantidad solo puede apoyarse en otras que se abrieron después que ella, así que al empezar por abajo todo lo que hace falta está ya calculado.
+
+En una máquina con un solo acumulador, lo normal es guardar en la memoria cada cantidad que sale y volver a traerla cuando se necesite. Con cuatro líneas serían tres guardadas, `u5`, `u4` y `u3`. Pero `u3` se acaba de calcular justo cuando `u0` la pide y todavía está en el acumulador. El traductor lo notaba y no escribía ni la orden de guardar ni la de traer <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 193" />.
+
+Prueba con las tuyas y busca una que no tenga que guardar nada.
+
+<Instrumento id="ins-analisis-de-niveles-fortran" escena="libre" />
+
+La lista de cantidades dice qué se combina con qué, y con qué signo. Si dibujas cada una con una raya hasta las que usa, sale un árbol con la fórmula entera arriba y las letras abajo. Hoy el árbol se construye a partir de unas reglas que dicen cómo se escribe el lenguaje (<C id="analisis-sintactico" />). El grupo de FORTRAN no partió de ninguna descripción así.
+
+## Por dónde va a pasar el programa
+
+<Desarrolla tema="bloque-basico-de-1957" />
+
+La sección 3 ha dejado un programa con todos los registros índice que quiera, y en la 704 hay tres. Algunos índices tendrán que vivir en la memoria, y traerlos y llevarlos cuesta. Hay que decidir dónde se paga. Un traslado en el arranque del programa se paga una vez. El mismo traslado dentro de un bucle se paga en todas las vueltas.
+
+Para saber qué se repite más, la sección 4 parte primero el programa en trozos. Llama <T id="bloque-basico" adelanto="un trozo de código en el que se entra solo por el principio y se sale solo por el final">bloque básico</T> a un tramo con una sola entrada y una sola salida <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 195" />. Si se entra, se hace entero, así que basta con contar cuántas veces se pasa de un bloque a otro.
+
+Coge el ejemplo 5 del artículo <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 190" />. Lee dos listas de veinticinco números y uno más, el tope. La primera lista va de menor a mayor. El programa suma sus números mientras no pasen del tope, y cuando uno pasa hace una cuenta con la segunda lista, escribe el resultado y lee otro caso. Son cuatro bloques, leer, comparar, sumar y escribir. Desde comparar se puede ir a sumar o a escribir, según los datos.
+
+Los datos no están cuando se traduce. Lo que hacía la sección 4 era ejecutar el programa de mentira. Recorría los bloques sin hacer ninguna cuenta, y en cada `IF` echaba a suertes por qué lado seguía. A calcular algo repitiendo muchas veces un juego de azar se le llama método de Monte Carlo. El programador podía ayudar con una sentencia, `FREQUENCY`, en la que decía con qué frecuencia esperaba ir por cada lado, y la suerte se cargaba en esa proporción.
+
+Esta función da un paso de un juego así. `una_de_cada` contesta que sí una vez de cada doce, más o menos, que es lo que hemos supuesto para el número que pasa del tope.
+
+<Codigo ejemplo="antes-de-los-lenguajes/simular-el-flujo" archivo="flujo.c" region="siguiente" />
+
+<Predice id="el-paso-mas-frecuente" pregunta="Después de diez mil pasos, ¿cuál de estos se ha dado más veces?">
+  <Opcion>De escribir a leer</Opcion>
+  <Opcion>De leer a comparar</Opcion>
+  <Opcion correcta>De comparar a sumar</Opcion>
+  <Opcion>De comparar a escribir</Opcion>
+  <Respuesta>
+
+De comparar a sumar, 4333 veces, y casi las mismas de sumar a comparar. Ninguno de los demás pasos llega a 500.
+
+<Salida ejemplo="antes-de-los-lenguajes/simular-el-flujo" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Lo que ha escrito el programa es la tabla PRED, de *predecessors*. Para cada bloque dice desde cuáles se llega y cuántas veces. La sección 5 empezaba por el paso más frecuente, dejaba bien esa parte y seguía hacia fuera, de modo que los traslados que no se podían evitar fueran cayendo en los caminos por los que casi no se pasa <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 195 y 196" />.
+
+<Nota titulo="Hoy se puede medir">
+
+Si se puede ejecutar el programa antes de darlo por acabado, no hace falta echarlo a suertes. Los compiladores actuales saben poner contadores en los bloques, ejecutar con unos datos de muestra y volver a compilar sabiendo lo que ha pasado.
+
+</Nota>
+
+## Tres registros para todos los índices
+
+<Desarrolla tema="tres-registros-de-indice" />
+
+Dentro de un bloque no hay nada que adivinar. Supón que las instrucciones van a usar los índices en este orden, y que ninguno cambia de valor por el camino:
+
+```txt
+I J K L I J L I J K
+```
+
+Son cuatro índices para tres registros. Cada índice tiene su celda en la memoria, y traerlo de allí a un registro es una orden, LXD en la 704. Las tres primeras son obligadas. Al llegar L los registros están llenos y hay que echar a alguien.
+
+<Predice id="a-quien-se-echa" pregunta="En los registros están I, J y K, y toca usar L. ¿A cuál echarías para hacer las menos cargas posibles en toda la lista?">
+  <Opcion>A I, que es el que lleva más tiempo</Opcion>
+  <Opcion>A J</Opcion>
+  <Opcion correcta>A K, aunque acabe de llegar</Opcion>
+  <Respuesta>
+
+A K, porque es el que más va a tardar en volver a hacer falta. Con eso toda la lista se hace con 5 cargas. Echando por turno, al más antiguo primero, hacen falta 7.
+
+<Salida ejemplo="antes-de-los-lenguajes/tres-registros" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Es la política óptima de Bélády, la que en <C id="reemplazo-de-paginas">Cuando no cabe todo</C> servía para juzgar a las demás y no se podía usar, porque Linux no sabe qué página le van a pedir después. Aquí sí se sabe. El traductor tiene el programa delante, y dentro de un bloque el futuro está escrito unas líneas más abajo. La función que elige no hace otra cosa que leerlo.
+
+<Codigo ejemplo="antes-de-los-lenguajes/tres-registros" archivo="registros.c" region="lejos" />
+
+Sheldon Best, que escribió la sección 5, usaba esta política entre 1955 y 1956, unos diez años antes de que Bélády demostrara que no hay otra mejor. No publicó una demostración formal, y Backus recuerda que tenía argumentos convincentes <F id="05-1978-backus-hopl1-history-of-fortran" en="§3, p. 172" />.
+
+Hay dos complicaciones que la lista de antes no tiene. Si un índice cambia mientras está en un registro, su celda se queda anticuada, y antes de volver a leerla hay que guardarlo con otra orden, SXD. Y entre bloques el futuro deja de estar escrito, porque depende de por dónde se vaya. Ahí entra la tabla PRED, y las decisiones se toman para el camino más frecuente <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 196" />. Repartir muchos valores entre pocos registros se llama hoy <T id="asignacion-de-registros" adelanto="decidir qué valores van en los registros del procesador y cuáles esperan en la memoria">asignación de registros</T>, y es uno de los trabajos de cualquier compilador que quiera hacer buen código (<C id="generar-codigo" />).
+
+## Cuarenta y siete sentencias
+
+<Desarrolla tema="anecdota-no-es-medicion" />
+
+El artículo de 1957 cuenta un caso. Un programador fue a un curso de un día y pasó otro rato con el manual. Luego escribió en cuatro horas un programa de 47 sentencias. La 704 lo tradujo en seis minutos y salieron unas 1000 instrucciones. El primer resultado estaba mal. Mirándolo localizó el error en una de sus sentencias, la cambió, volvió a traducir y esa vez salió bien. Él mismo calculó que a mano habría podido tardar tres días, más lo que costara depurarlo, y que el resultado no habría corrido mucho más deprisa <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 188" />.
+
+Pregúntate qué sabes después de leerlo. Sabes que el traductor pudo con un programa de ese tamaño, y que una persona sin experiencia en FORTRAN llegó a usarlo. Para afirmar eso basta con que haya ocurrido una vez. Que con FORTRAN se programe seis veces más deprisa, que es lo que sale de comparar tres jornadas con cuatro horas, no se puede afirmar. Los tres días son una estimación y la hizo el interesado. Nadie escribió el mismo programa a mano. Y el caso lo escogieron los autores.
+
+De esto último avisan ellos. Antes de contarlo advierten de que un caso suelto rara vez mide bien lo útil que es un sistema, sobre todo si lo eligen sus autores. Se puede comprobar, porque más adelante dan el margen de todos los problemas que mencionan, entre 4 y 20 instrucciones por sentencia, más o menos <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 197" />. Mil entre 47 son 21. El ejemplo de la introducción está en el extremo de arriba.
+
+Para medir habría hecho falta decidir antes qué problemas se iban a usar, dárselos a varias personas, unas con cada lenguaje, y publicar todos los tiempos, también los malos. De eso trata <C id="medir">Medir de verdad</C>.
+
+## Cuándo nació FORTRAN
+
+<Desarrolla tema="fechas-de-fortran" />
+
+Depende de qué quieras fechar, y las fuentes no siempre coinciden. El artículo de 1957 dice que el proyecto empezó en el verano de 1954 <F id="05-1957-backus-fortran-automatic-coding-system" en="p. 188" />. La historia que Backus escribió en 1978 lo pone en diciembre de 1953 o enero de 1954, y la carta del 21 de mayo confirma que antes del verano ya estaban trabajando <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.3 y §2, p. 166 a 168" />. Nos quedamos con la carta, que es de aquellos días.
+
+| Fecha | Qué ocurrió |
+|---|---|
+| Finales de 1953 | Backus propone el proyecto a su jefe. La carta es seguramente de diciembre |
+| 10 de noviembre de 1954 | Informe preliminar, con la primera descripción del lenguaje |
+| Principios de 1955 | Se empieza a escribir el traductor, que según anunciaban estaría en unos seis meses |
+| Verano de 1956 | Funcionan juntas varias secciones, y en United Aircraft trabajan ya con ellas |
+| 15 de octubre de 1956 | Manual del programador, de 51 páginas |
+| Febrero de 1957 | Se presenta el artículo en un congreso, en Los Ángeles |
+| Abril de 1957 | Se reparte a los clientes de la 704 |
+
+Las fechas salen de la misma historia <F id="05-1978-backus-hopl1-history-of-fortran" en="§1.2 a §4, p. 166 a 173" />. Los seis meses se quedaron en más de dos años, y Backus los escribe con un signo de exclamación.
+
+Repartirlo tampoco fue fácil. Eran unas 2000 tarjetas por copia y querían sacar 30 o 40. Después de una noche entera tenían una o dos sin errores, y lo dejaron para repartirlo en cinta magnética. Parece que una de aquellas copias acabó en una instalación de Westinghouse sin una nota que dijera qué era. Allí sospecharon que podía ser FORTRAN y se pusieron a probar. El 20 de abril consiguieron traducir un programa. Primero el traductor les contestó que en una sentencia faltaba una coma. Después salieron 28 páginas de resultados correctos, con algún fallo en el formato <F id="05-1978-backus-hopl1-history-of-fortran" en="§4, p. 173" />.
+
+En cada lenguaje que estudies puedes buscar estas mismas cuatro fechas, cuándo se empezó, cuándo se describió, cuándo se pudo usar y cuándo se publicó. Entre la primera y la última pueden pasar años. Cuando dos libros no estén de acuerdo en cuándo nació un lenguaje, mira primero si hablan de la misma.
+
+## Lo que quedó sin escribir
+
+FORTRAN enseñó que una máquina podía escribir programas que compitieran con los de una persona. Para lograrlo se concentró en una clase de problemas, los de fórmulas y tablas de números, y dejó cosas fuera.
+
+Dejó sin definir el lenguaje. Había un manual, y si una sentencia rara no estaba en él, había que dársela al traductor de la 704 y ver qué hacía. Otra máquina con otro traductor podía hacer otra cosa. Faltaba una descripción exacta que no dependiera de ningún programa, y es lo que intentó <C id="algol-y-bloques">ALGOL 60</C>.
+
+Dejó también una limitación que venía de los problemas para los que se hizo. El tamaño de cada lista se decide al escribir el programa. `DIMENSION A(5)` reserva cinco sitios, y no hay manera de pedir uno más a mitad de camino. Para una tabla de medidas está bien. Pero por aquellos mismos años había quien quería que la 704 manejara frases, y una frase puede llevar dentro otra frase, que lleva dentro otra. No se sabe cuánto va a ocupar hasta que se ha leído. Lo que salió de ahí se cuenta en <C id="lisp">Funciones y símbolos</C>, y también corría en una 704.
+
+## Ejercicios
+
+<Ejercicio id="otra-orden-por-delante" titulo="Otra orden por delante" tipo="lapiz">
+
+El programa corregido, con las dos órdenes que borran la suma, ocupa las celdas 0 a 10. En la 11 hay un 0 sin usar, y los datos siguen en las celdas 12 a 15. Alguien mete otra orden delante de todas y baja las once que había una celda.
+
+1. ¿Qué saltos hay que corregir y qué números quedan?
+2. LOAD 11 traía el 0 de la celda 11. ¿Qué hay ahora en esa celda, y por qué el programa sigue funcionando?
+3. Meten otra orden más. ¿Qué dos cosas se estropean ahora, aunque se corrijan los saltos?
+
+<Pista>
+
+En la segunda, acuérdate de qué número es HALT. En la tercera, cuenta en qué celda cae.
+
+</Pista>
+
+<Solucion>
+
+1. JZ 10 pasa a JZ 11, de 106 a 107, y JUMP 2 pasa a JUMP 3, de 82 a 83.
+2. Está el HALT, que es un 0. LOAD 11 sigue trayendo un 0, y es por casualidad. Las cuatro cifras bajas de HALT podrían valer cualquier cosa, porque la máquina no las mira, y con otro número ahí la suma empezaría mal.
+3. Las trece órdenes ocupan las celdas 0 a 12. LOAD 11 trae ahora el JUMP, que es un 84, y la suma empieza en 84. El HALT ha caído en la celda 12, encima del 255, así que ADD 12 suma un 0, la cuenta de vueltas no baja y el programa no acaba.
+
+Lo más fácil de olvidar es lo tercero. Al mover órdenes se piensa en los saltos, y no en los datos que se han quedado debajo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="recolocar-a-mano" titulo="Recolocar a mano" tipo="lapiz">
+
+Un ensamblador ha dejado estos siete números, con un asterisco en los que llevan una dirección:
+
+```txt
+21*  54*  38*  0  17  30  0
+```
+
+1. ¿Qué programa es?
+2. Escríbelo tal como queda en la memoria si se carga desde la celda 9.
+3. ¿Cuál es la última celda desde la que se puede cargar?
+
+<Pista>
+
+El código es el cociente al dividir entre 16.
+
+</Pista>
+
+<Solucion>
+
+1. 21 es LOAD 5, 54 es ADD 6 y 38 es STORE 6. Después van HALT y tres datos, 17, 30 y 0, en las celdas 4, 5 y 6. Suma lo de la celda 5 a lo de la 6. El 17 no lo usa nadie.
+2. 30, 63, 47, 0, 17, 30, 0. El primer 30 es LOAD 14 y el otro es un dato. En la memoria ya no se distinguen.
+3. La 9. El programa ocupa siete celdas, de la 9 a la 15, y no hay más.
+
+El error más corriente es sumarle 9 también al 17, que parece una orden, LOAD 1, y no lleva marca.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-sola-pasada" titulo="Ensamblar en una sola pasada" tipo="codigo">
+
+Cambia `ensamblador.c` para que lea el programa una sola vez. Puedes guardar los números en un array y escribirlos al final.
+
+<Pista>
+
+Cuando aparezca un nombre, apunta en otra lista el nombre y la celda en la que hace falta.
+
+</Pista>
+
+<Pista>
+
+Al acabar de leer, la tabla está entera y la lista de huecos también.
+
+</Pista>
+
+<Solucion>
+
+Hacen falta `int numeros[16]` y una lista de huecos, cada uno con un nombre y una celda. Al leer una línea se apunta la etiqueta, si la hay, y se guarda en `numeros[celda]` el código por 16. Si la orden lleva un nombre, se añade a la lista de huecos. Cuando se acaba el archivo se recorre esa lista haciendo `numeros[hueco.celda] += celda_de(hueco.nombre)`.
+
+Es más sencillo apuntar como huecos todos los nombres, también los que ya se conocen, y resolverlos juntos al final. Rellenar cada uno en cuanto aparece su etiqueta obliga a repasar la lista cada vez que se lee una.
+
+La lista de huecos sirve además para recolocar, porque dice en qué celdas hay una dirección. Son los asteriscos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-formula-que-mas-guarda" titulo="La fórmula que más guarda" tipo="instrumento">
+
+En «Tu fórmula», con seis letras, cinco operadores que sean `+` o `*` y los paréntesis que quieras:
+
+1. Encuentra una que no obligue a guardar ninguna cantidad.
+2. Encuentra una que obligue a guardar cuatro.
+3. Escribe `A*B + C*D + E*F` y `A*B + (C*D + E*F)`. ¿Cuántas cantidades tiene cada una y cuántas hay que guardar?
+
+<Pista>
+
+Una cantidad se ahorra si la pide una suma y es la que se acaba de calcular.
+
+</Pista>
+
+<Solucion>
+
+1. `A + B + C + D + E + F`, por ejemplo. Es una sola cantidad con seis términos, y se va acumulando. También vale `A + B*C*D*E*F`. Tiene dos cantidades, y el producto llega a la suma recién salido.
+2. `A*(B*(C*(D*(E+F))))`. Cada paréntesis abre una cantidad y todas las pide un producto, así que ninguna se ahorra. No se puede llegar a cinco. Con cinco operadores hay como mucho cinco cantidades, y `u0` no se guarda porque es el resultado.
+3. La primera tiene cuatro cantidades y la segunda cinco, porque el paréntesis abre otra. En la primera se ahorra una y en la segunda dos, y en las dos se guardan dos.
+
+Sobre el papel, los paréntesis de la fórmula del punto 2 sobran. Quitándolos queda `A*B*C*D*(E+F)`, un producto y una suma, y solo se guarda una cantidad. Pero en FORTRAN esas letras son números con coma, y con ellos agrupar de otra manera puede cambiar el resultado, porque cambian las cantidades de en medio. Pon 10³⁰ en `A` y en `B`, 10⁻³⁰ en `C` y en `D`, y 0,5 en `E` y en `F`. La cuenta exacta da 1. Con números de 32 bits como los de <C id="coma-flotante">Números con coma</C>, la fórmula con paréntesis da 0, porque el producto de `C` y `D` es demasiado pequeño, y sin ellos da infinito, porque `A*B` es demasiado grande. Un traductor no puede quitar los paréntesis por su cuenta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="potencia-con-pila" titulo="Devolverle la pila" tipo="codigo">
+
+`potencia.s` guarda la vuelta en una celda fija y no acaba.
+
+1. Cámbialo para que funcione usando solo `call` y `ret`.
+2. Vuelve al original y arréglalo de otra manera. La vuelta se tiene que seguir guardando en la celda fija, y no vale quitar el `pop` del principio.
+
+<Pista>
+
+En la segunda, ¿qué hay que poner a salvo antes de llamar, y qué hay que hacer al volver?
+
+</Pista>
+
+<Solucion>
+
+1. Se quita el `pop vuelta(%rip)` y se cambia `jmp *vuelta(%rip)` por `ret`. La vuelta se queda en la pila, donde la dejó `call`, y cada llamada tiene la suya.
+
+<Salida ejemplo="antes-de-los-lenguajes/vuelta-fija" paso="con-pila" />
+
+2. Hay que apilar la celda antes de `call potencia`, con `push vuelta(%rip)`, y recuperarla después, con `pop vuelta(%rip)` delante del `imul`. La vuelta de fuera espera en la pila mientras dura la llamada de dentro.
+
+<Salida ejemplo="antes-de-los-lenguajes/vuelta-fija" paso="a-salvo" />
+
+La segunda se parece a lo que Wirth cuenta que obligó a hacer ALGOL en las máquinas con vueltas fijas. La instrucción dejaba la vuelta en su celda, y había que sacarla de allí y ponerla en un sitio que fuera solo de esa llamada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-frequency" titulo="Un traductor sin pistas" tipo="diseno">
+
+Estás escribiendo la sección 4 y decides quitar la sentencia `FREQUENCY`. El programador ya no dirá nunca por dónde se pasa más.
+
+1. ¿Qué podrías suponer mirando solo la forma del programa?
+2. ¿Qué harías con un `IF` del que no sabes nada?
+3. Piensa en un programa en el que tus suposiciones salgan mal. ¿Deja de funcionar, o qué le pasa?
+
+<Pista>
+
+Un `DO I = 1, 1000` ya dice cuántas veces se repite.
+
+</Pista>
+
+<Solucion>
+
+1. Que lo de dentro de un `DO` se hace más veces que lo de fuera, y lo de dentro de dos, más todavía. Si los márgenes son números, se sabe incluso cuántas.
+2. Repartir por igual entre las salidas es lo más prudente. Si una de ellas se sale de un bucle, se puede afinar. De un bucle se sale una vez cada vez que se entra, y se sigue dentro muchas, así que conviene suponer que se sigue.
+3. Por ejemplo, un bucle con un `IF` que casi siempre va por el lado que has dado por raro. El resultado será correcto, porque aquí solo se decide dónde se ponen los traslados. Irá más despacio de lo que podría.
+
+La tercera respuesta permite todo lo demás. Una suposición sobre frecuencias se puede equivocar sin romper nada. Con una suposición sobre el valor de los datos no pasaría lo mismo.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Diseccion } from '#dominio/anatomia/diseccion.ts';
 import type { Tramo } from '#dominio/evidencia/evidencia.ts';
+import { analizarMarcado } from '#dominio/texto/marcado.ts';
 import {
   disecciones,
   diseccionesPrevistas,
@@ -9,6 +10,7 @@ import {
   previstasEn,
   trozosDe,
 } from './disecciones.ts';
+import { cortesDe, PALABRA_LARGA } from './listado.ts';
 
 const bucle = disecciones.get('dis-bucle-de-euclides');
 if (bucle === undefined) throw new Error('Falta dis-bucle-de-euclides');
@@ -22,6 +24,29 @@ describe('las disecciones del libro', () => {
     expect(trozosDe(una).length).toBeGreaterThan(0);
     expect(() => lenguajeDe(una)).not.toThrow();
   });
+
+  it.each([...disecciones.values()].map((una) => [una.id, una] as const))(
+    '%s cabe en un móvil: no tiene ningún trozo largo sin sitio por donde partirse',
+    (_, { texto }) => {
+      const cortes = cortesDe(texto);
+      const partido = Array.from(texto, (letra, i) => (cortes.has(i) ? ` ${letra}` : letra)).join('');
+      expect(partido.split(/\s+/u).filter(({ length }) => length > PALABRA_LARGA)).toEqual([]);
+    },
+  );
+
+  // Una marca sin cerrar detiene la construcción del sitio en la primera, sin decir si hay más.
+  it.each([...disecciones.values()].map((una) => [una.id, una] as const))(
+    '%s no lleva ninguna marca sin cerrar',
+    (_, una) => {
+      const textos = (valor: unknown): readonly string[] => {
+        if (typeof valor === 'string') return [valor];
+        return typeof valor === 'object' && valor !== null ? Object.values(valor).flatMap(textos) : [];
+      };
+      // El programa y los lugares de las fuentes del pie se escriben tal cual.
+      const { texto: _programa, fuentes: _fuentes, ...escrito } = una;
+      expect(textos(escrito).flatMap((uno) => analizarMarcado(uno).errores)).toEqual([]);
+    },
+  );
 
   it('una con defectos detiene la construcción y los dice todos', () => {
     const { 'bucle/while': _, ...tramos } = bucle.tramos;

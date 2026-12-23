@@ -1,0 +1,12 @@
+{
+  "id": "patrones-de-recorrido-y-creacion/unico",
+  "titulo": "Un único objeto para todo el programa",
+  "archivos": ["registro.hpp", "registro.cpp", "mapa.cpp", "orden.sh", "guarda.sh", "pruebas.py", "pasado.cpp"],
+  "pasos": [
+    {"id": "orden", "titulo": "Los dos archivos, enlazados en los dos órdenes", "orden": "bash orden.sh", "espera": {"clase": "exito", "salida": {"contiene": "con una variable global"}}, "limites": {"segundos": 600}},
+    {"id": "guarda", "titulo": "Pedir el único cuando ya está hecho", "orden": "bash guarda.sh", "espera": {"clase": "exito", "salida": {"contiene": "test"}}, "limites": {"segundos": 600}},
+    {"id": "pruebas", "titulo": "Dos pruebas, en los dos órdenes", "orden": "python3 pruebas.py", "espera": {"clase": "exito", "salida": {"contiene": "con un parámetro"}}, "limites": {"segundos": 600}},
+    {"id": "pasado", "titulo": "El registro, pasado como parámetro", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror pasado.cpp -o pasado && ./pasado", "espera": {"clase": "exito", "salida": {"contiene": "en la de Luis, 100"}}, "limites": {"segundos": 600}}
+  ],
+  "determinista": true
+}

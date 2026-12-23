@@ -1,0 +1,32 @@
+{
+  "id": "mover/directo",
+  "titulo": "Un objeto recién hecho que se devuelve",
+  "archivos": [
+    "directo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp14",
+      "titulo": "C++14, sin dejar que se ahorre nada",
+      "orden": "g++ -std=c++14 -fno-elide-constructors directo.cpp -o directo && ./directo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se mueve\nse mueve"
+        }
+      }
+    },
+    {
+      "id": "cpp17",
+      "titulo": "C++17, con la misma opción",
+      "orden": "g++ -std=c++17 -fno-elide-constructors directo.cpp -o directo && ./directo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "nace uno"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

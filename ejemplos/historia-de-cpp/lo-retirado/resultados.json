@@ -1,0 +1,54 @@
+{
+  "id": "historia-de-cpp/lo-retirado",
+  "huella": "e2a8c233e5663d3e48585dca4f160eb5cc8a12c87345caca819d249910b5c924",
+  "huellas": {
+    "manifiesto": "0789d9c6ef8c105106bec33fb3a6090afa7a282f43bb3ac634e14a177fc93061",
+    "archivos": [
+      {
+        "nombre": "viejo.cpp",
+        "huella": "8c0d3eb71623536d0c4e0ecffb19814c55777ab542218e65ef1c4977da5f09f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:54:25.518Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "noventa",
+      "orden": "g++ -std=c++98 -Wall -Wextra viejo.cpp -o viejo && ./viejo && clang++ -std=c++98 -Wall -Wextra viejo.cpp -o viejo && ./viejo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos\ndos\n",
+      "errores": ""
+    },
+    {
+      "id": "catorce",
+      "orden": "g++ -std=c++14 -fno-diagnostics-show-caret viejo.cpp -o viejo && ./viejo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos\n",
+      "errores": "viejo.cpp:4:32: warning: dynamic exception specifications are deprecated in C++11 [-Wdeprecated]\nviejo.cpp: In function ‘int main()’:\nviejo.cpp:10:10: warning: ‘template<class> class std::auto_ptr’ is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]\nIn file included from /usr/include/c++/15/memory:80,\n                 from viejo.cpp:2:\n/usr/include/c++/15/bits/unique_ptr.h:58:28: note: declared here\n"
+    },
+    {
+      "id": "diecisiete",
+      "orden": "g++ -std=c++17 -fno-diagnostics-show-caret viejo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "viejo.cpp:4:32: error: ISO C++17 does not allow dynamic exception specifications\nviejo.cpp: In function ‘int main()’:\nviejo.cpp:9:18: warning: ISO C++17 does not allow ‘register’ storage class specifier [-Wregister]\nviejo.cpp:10:10: warning: ‘template<class> class std::auto_ptr’ is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]\nIn file included from /usr/include/c++/15/memory:80,\n                 from viejo.cpp:2:\n/usr/include/c++/15/bits/unique_ptr.h:58:28: note: declared here\n"
+    },
+    {
+      "id": "diecisiete-clang",
+      "orden": "clang++ -std=c++17 -fno-caret-diagnostics viejo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "viejo.cpp:4:32: error: ISO C++17 does not allow dynamic exception specifications [-Wdynamic-exception-spec]\nviejo.cpp:4:32: note: use 'noexcept(false)' instead\nviejo.cpp:9:5: error: ISO C++17 does not allow 'register' storage class specifier [-Wregister]\nviejo.cpp:10:10: warning: 'auto_ptr<int>' is deprecated: use 'std::unique_ptr' instead [-Wdeprecated-declarations]\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/backward/auto_ptr.h:291:7: note: 'auto_ptr<int>' has been explicitly marked deprecated here\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/x86_64-linux-gnu/c++/15/bits/c++config.h:120:45: note: expanded from macro '_GLIBCXX11_DEPRECATED_SUGGEST'\n/usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/x86_64-linux-gnu/c++/15/bits/c++config.h:112:19: note: expanded from macro '_GLIBCXX_DEPRECATED_SUGGEST'\n"
+    }
+  ]
+}

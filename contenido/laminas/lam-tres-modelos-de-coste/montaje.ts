@@ -429,7 +429,7 @@ function encargo({ sumados, orden }: Estado): readonly Solido[] {
       material: 'papel',
       tono: lugar < sumados ? -0.35 : 0.4,
       luz: lugar === sumados - 1 ? 1 : 0,
-      impresos: [{ texto: String(numero), en: [0, 0], cuerpo: 1.24, letra: 'codigo' }],
+      impresos: [{ texto: String(numero), en: [0, 0], cuerpo: 1.26, letra: 'codigo' }],
       aparte: SUBE_EL_ENCARGO,
     };
   });

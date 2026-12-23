@@ -1,0 +1,49 @@
+{
+  "id": "rx-dos-structs-con-el-mismo-nombre",
+  "titulo": "Preguntar el tamaño, sin optimizar y optimizando",
+  "archivo": "pantalla.cpp",
+  "capas": [
+    { "id": "o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O0 -fcf-protection=none" },
+    { "id": "o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" }
+  ],
+  "notas": [
+    {
+      "capa": "o0",
+      "contiene": "$40",
+      "texto": "La copia de tam que sale de este archivo. El enlazador se quedará con esta o con la de disco.cpp, según cuál le llegue antes."
+    },
+    {
+      "capa": "o0",
+      "contiene": "call\t_Z3tamv",
+      "texto": "Llama a la que haya quedado. Si es la de disco.cpp, contesta 24."
+    },
+    {
+      "capa": "o2",
+      "contiene": "$40",
+      "texto": "Ya no hay llamada. El 40 está escrito aquí, y el enlazador no puede cambiarlo por el de nadie."
+    }
+  ],
+  "explicadas": [
+    {
+      "id": "norma",
+      "explica": "semantica",
+      "variante": "C++23, la regla de una definición",
+      "categoria": "norma",
+      "cita": { "recurso": "07-spec-2023-wg21-cpp23-n4950", "lugar": "§6.3, párr. 14" },
+      "lineas": [
+        {
+          "texto": "El tipo se puede definir en varias unidades si se escribe igual en todas. En disco.cpp está escrito con float.",
+          "en": "struct Particula { double x, y, vx, vy; bool viva; int edad; };"
+        },
+        {
+          "texto": "Una función inline también se puede repetir. Tiene que decir lo mismo en todas partes, y aquí Particula es otro tipo que en disco.cpp.",
+          "en": "inline int tam() { return sizeof(Particula); }"
+        },
+        {
+          "texto": "Llama a tam, que para la norma es una sola función en todo el programa.",
+          "en": "return tam();"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+El `std::move` que acaba en copia
+Los dos programas piden mover `a`. En uno, `a` es `const`. Mira qué constructor se llama.
+
+── `a` es `const`
+1. [Seguir en `const T a(5);`] Nace `a` con un 5. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `T b = std::move(a);`] `std::move` no cambia nada. Devuelve una referencia a `a`, y quien la reciba tiene permiso para vaciarlo.
+     · programa
+3. [Seguir en `T b = std::move(a);`] Nace `b` como copia de `a`. Ahora hay dos objetos con un 5.
+     · cuentas objeto-2
+4. [Cerrar la llave] Se cierra la llave y muere `b`.
+     · objeto-2
+5. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 2 objetos de tipo `T`, con 1 copia y ningún movimiento.
+  linea-1 · Línea 1 = `const T a(5);`
+    En ella pasa una cosa.
+  linea-2 · Línea 2 = `T b = std::move(a);`
+    En ella pasan 4 cosas, contando lo que muere.
+cuentas · Las cuentas = 1 copia y ningún movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `const T`. Nació de un número, sin copiar ni mover nada.
+objeto-2 · `b` = Ha muerto
+  Es de tipo `T`. Nació como copia de `a`.
+  → copia objeto-1: Lo hizo su constructor de copia, y el original se quedó igual.
+
+── `a` no es `const`
+1. [Seguir en `T a(5);`] Nace `a` con un 5. No se copia ni se mueve nada.
+     · programa objeto-1
+2. [Seguir en `T b = std::move(a);`] `std::move` no cambia nada. Devuelve una referencia a `a`, y quien la reciba tiene permiso para vaciarlo.
+     · programa
+3. [Seguir en `T b = std::move(a);`] Nace `b` vaciando a `a`: se queda con el 5 y deja un 0.
+     · cuentas objeto-1 objeto-2
+4. [Cerrar la llave] Se cierra la llave y muere `b`.
+     · objeto-2
+5. [Cerrar la llave] Se cierra la llave y muere `a`.
+     · programa objeto-1
+
+programa · El programa = Terminado
+  Se compila con `-std=c++23`. Ha terminado: han nacido 2 objetos de tipo `T`, con ninguna copia y 1 movimiento.
+  linea-1 · Línea 1 = `T a(5);`
+    En ella pasa una cosa.
+  linea-2 · Línea 2 = `T b = std::move(a);`
+    En ella pasan 4 cosas, contando lo que muere.
+cuentas · Las cuentas = Ninguna copia y 1 movimiento
+  El compilador construye cada objeto en su sitio definitivo siempre que puede.
+objeto-1 · `a` = Ha muerto
+  Es de tipo `T`. Nació de un número, sin copiar ni mover nada. Otro objeto se quedó con lo que tenía. Sigue siendo un objeto entero, y morirá cuando le toque.
+objeto-2 · `b` = Ha muerto
+  Es de tipo `T`. Nació vaciando a `a`.
+  → vacia objeto-1: Lo hizo su constructor de movimiento, que se queda con lo de dentro y deja un 0.
+
+── La pregunta
+¿Qué pasa con `T b = std::move(a);` cuando `a` es `const`?
+( ) No compila
+( ) Mueve igual
+(x) Copia sin avisar
+Con `const` hay 1 copia y ningún movimiento; sin él, ninguna copia y un movimiento. `std::move(a)` es un xvalue de tipo `const T`. El constructor `T(T&&)` no lo admite, porque podría cambiarlo, y `T(const T&)` sí. El compilador elige el que vale y no dice nada.

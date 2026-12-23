@@ -1,0 +1,33 @@
+{
+  "id": "interprete/funciones-en-un-bucle",
+  "titulo": "Tres funciones creadas en tres vueltas",
+  "archivos": [
+    "bucle.py",
+    "bucle.js"
+  ],
+  "pasos": [
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 bucle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[2, 2, 2]"
+        }
+      }
+    },
+    {
+      "id": "javascript",
+      "titulo": "En JavaScript, con let y con var",
+      "orden": "node bucle.js",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[ 3, 3, 3 ]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "cpython-en-marcha/jit",
+  "titulo": "El JIT, apagado y encendido",
+  "archivos": [
+    "bucle.py"
+  ],
+  "pasos": [
+    {
+      "id": "apagado",
+      "titulo": "Como viene",
+      "orden": "python3 bucle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "JUMP_BACKWARD_NO_JIT"
+        }
+      }
+    },
+    {
+      "id": "encendido",
+      "titulo": "Con PYTHON_JIT=1",
+      "orden": "PYTHON_JIT=1 python3 bucle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vuelta del bucle: JUMP_BACKWARD_JIT"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

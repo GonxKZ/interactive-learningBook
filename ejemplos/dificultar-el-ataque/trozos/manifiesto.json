@@ -1,0 +1,55 @@
+{
+  "id": "dificultar-el-ataque/trozos",
+  "titulo": "Cuántas veces aparece el byte de volver",
+  "archivos": [
+    "trozos.c",
+    "precio.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Bytes que valen c3",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra trozos.c -o trozos && ./trozos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "valen c3"
+        }
+      }
+    },
+    {
+      "id": "ret",
+      "titulo": "Instrucciones ret que ve el desensamblador",
+      "orden": "echo \"$(objdump -d /usr/lib/x86_64-linux-gnu/libc.so.6 | grep -cw ret) instrucciones ret\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "instrucciones ret"
+        }
+      }
+    },
+    {
+      "id": "entera",
+      "titulo": "La función desde el principio",
+      "orden": "gcc -std=c23 -O2 -c precio.c && objdump -d -M intel --no-addresses precio.o | tail -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret"
+        }
+      }
+    },
+    {
+      "id": "por-dentro",
+      "titulo": "La misma función, empezando un byte más tarde",
+      "orden": "gcc -std=c23 -O2 -c precio.c && objdump -d -M intel --no-addresses --start-address=5 precio.o | tail -n 5",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ret"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

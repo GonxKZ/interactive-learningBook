@@ -1,0 +1,54 @@
+{
+  "id": "objetos-en-java/arrays",
+  "huella": "ce591100be741953676990b3b49d81eec8a5d08b0f4a2c71a884f5f1f02a95cc",
+  "huellas": {
+    "manifiesto": "7a895e8e429955f5ab1891845a4ce0580392bbd46adc9d50b11e2cdd22e86e4e",
+    "archivos": [
+      {
+        "nombre": "Mezcla.java",
+        "huella": "191a19775190b40690c3e0c5de7760e9e0646ffa0d1347d67fb7b7e90ee15a6a"
+      },
+      {
+        "nombre": "Clases.java",
+        "huella": "cdd4a5bc49481c3db2a44d78ae0eaae0064e7f7d7487ba4d55da6447381d00d2"
+      },
+      {
+        "nombre": "EnMemoria.java",
+        "huella": "b708cd5bf906a5086d7927f2a5cfa1378cb9f3b3f1822b9ce02caadc7cb7716f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:44:56.921Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mezcla",
+      "orden": "javac Mezcla.java && java Mezcla",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "verde\n",
+      "errores": "Exception in thread \"main\" java.lang.ArrayStoreException: java.lang.Integer\n\tat Mezcla.main(Mezcla.java:7)\n"
+    },
+    {
+      "id": "clases",
+      "orden": "javac Clases.java && java Clases",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[I  int\n[Ljava.lang.String;  class java.lang.String\n[[I  class [I\n[Z  boolean\ntrue\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "javac EnMemoria.java 2>/dev/null && java EnMemoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 8  00002708\n12  00000003\n16  0000000a\n20  0000000b\n24  0000000c\n",
+      "errores": ""
+    }
+  ]
+}

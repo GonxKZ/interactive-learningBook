@@ -1,0 +1,29 @@
+{
+  "id": "_modelos/nombres-en-python",
+  "titulo": "En Python una variable es un nombre que lleva a un objeto",
+  "archivos": ["nombres.py"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar",
+      "orden": "python3 nombres.py",
+      "espera": { "clase": "exito", "salida": { "contiene": "[30]\nfin" } }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "python",
+    "programa": "python3 nombres.py",
+    "comentarios": [
+      { "en": "otra = ana", "texto": "No se copia la cuenta. Va a haber otro nombre que lleva a la misma." },
+      {
+        "en": "cuenta = None",
+        "texto": "El apunte está en la cuenta, que es la de fuera. Lo que cambia ahora es solo el nombre `cuenta`, que es de esta llamada."
+      },
+      {
+        "en": "print(\"fin\")",
+        "texto": "Al quitarle el último nombre, la cuenta ha desaparecido, y con ella la lista de apuntes."
+      }
+    ]
+  }
+}

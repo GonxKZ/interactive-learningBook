@@ -1,0 +1,7 @@
+#include "ingenua.cu"
+#include "agrupada.cu"
+#include "compartida.cu"
+#include "ocho-por-hilo.cu"
+#include "ocho-por-ocho.cu"
+#include "de-cuatro-en-cuatro.cu"
+#include "por-warps.cu"

@@ -1,0 +1,53 @@
+{
+  "id": "llamadas-remotas/compra",
+  "huella": "c291f7da8e172e50ffb76653fca101df430991591de0aade065295792dd01125",
+  "huellas": {
+    "manifiesto": "434768fe7b1852e5f76549454817a5cab182e2a5ff0c76afd3aa1e6e643821a2",
+    "archivos": [
+      {
+        "nombre": "tienda.py",
+        "huella": "5d6f0afe81bd01dd285ca156c309d983a378651664cbe4b688e3220c0cb1b993"
+      },
+      {
+        "nombre": "cortes.py",
+        "huella": "8b1ce29d2caec70292487d0de16295c616095c11d5ed8e5c543fcfbc2d55d0ae"
+      },
+      {
+        "nombre": "tarde.py",
+        "huella": "f94f7767b3f8c5a56218e37e3bf18e116767530a3e194f10d437c1bf81bc2055"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:43:56.962Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cortes",
+      "orden": "python3 cortes.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin identificador\n  muere en el paso 1: 1 vendidas, y contesta (1, 'ana', 'vendida')\n  muere en el paso 2: 2 vendidas, y contesta (2, 'ana', 'vendida')\nse apunta y después se vende\n  muere en el paso 1: 1 vendidas, y contesta (1, 'ana', 'vendida')\n  muere en el paso 2: 0 vendidas, y contesta None\n  muere en el paso 3: 1 vendidas, y contesta (1, 'ana', 'vendida')\nse vende y después se apunta\n  muere en el paso 1: 1 vendidas, y contesta (1, 'ana', 'vendida')\n  muere en el paso 2: 2 vendidas, y contesta (2, 'ana', 'vendida')\n  muere en el paso 3: 1 vendidas, y contesta (1, 'ana', 'vendida')\nlas dos cosas a la vez\n  muere en el paso 1: 1 vendidas, y contesta (1, 'ana', 'vendida')\n  muere en el paso 2: 1 vendidas, y contesta (1, 'ana', 'vendida')\n  muere en el paso 3: 1 vendidas, y contesta (1, 'ana', 'vendida')\n  muere en el paso 4: 1 vendidas, y contesta (1, 'ana', 'vendida')\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde",
+      "orden": "python3 tarde.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compra   (1, 'ana', 'vendida')\nrepite   (1, 'ana', 'vendida')\nel mismo identificador para bea: no se admite\ndevuelta. Llega otra repetición con retraso\ncontesta (1, 'ana', 'devuelta')\nvendidas en total: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "python3 tarde.py olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compra   (1, 'ana', 'vendida')\nrepite   (1, 'ana', 'vendida')\nel mismo identificador para bea: no se admite\ndevuelta. Llega otra repetición con retraso\ncontesta (2, 'ana', 'vendida')\nvendidas en total: 2\n",
+      "errores": ""
+    }
+  ]
+}

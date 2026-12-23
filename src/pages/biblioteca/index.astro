@@ -1,23 +1,34 @@
 ---
-import { compactar } from '#aplicacion/biblioteca/catalogo.ts';
 import { explorar } from '#aplicacion/biblioteca/explorar.ts';
 import { FILTRO_INICIAL } from '#aplicacion/biblioteca/filtro.ts';
-import { indexar } from '#aplicacion/biblioteca/indice.ts';
+import { fichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
 import { cuantasObras } from '#aplicacion/biblioteca/nombres.ts';
-import { carpetasPublicables } from '#aplicacion/biblioteca/paginas.ts';
-import { abrirBiblioteca } from '#infra/biblioteca/biblioteca.ts';
+import { carpetasPublicables, obrasAnadidas } from '#aplicacion/biblioteca/paginas.ts';
+import Anadidas from '#ui/biblioteca/Anadidas.astro';
 import Explorador from '#ui/biblioteca/Explorador.astro';
 import '#ui/biblioteca/biblioteca.css';
+import '#ui/biblioteca/mapa.css';
 import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import '#ui/estilo/tokens.css';
+import { abrirMapa } from './_mapa.ts';
 
-const biblioteca = await abrirBiblioteca();
-const catalogo = compactar(biblioteca);
-const indice = indexar(catalogo);
-const inicial = explorar(indice, FILTRO_INICIAL);
+const { biblioteca, plan, mapa } = await abrirMapa();
+const { catalogo } = mapa.indice;
+const inicial = explorar(mapa.indice, FILTRO_INICIAL);
 const carpetas = carpetasPublicables(biblioteca);
 const base = import.meta.env.BASE_URL;
 const urlCatalogo = `${base}biblioteca/catalogo.json`;
+const urlMapa = `${base}biblioteca/mapa.json`;
+
+/**
+ * La obra con la que se abre el mapa: el artículo de Lamport sobre el orden de los sucesos, entre Dijkstra y
+ * Herlihy. Su hilo tiene cuatro pasos. Uno más largo sobresale por debajo del mapa y deja un hueco al lado.
+ */
+const EJEMPLO = 'lamport-1978-time-clocks';
+const ejemplo = fichaDeObra(mapa, catalogo.obras.ids.indexOf(EJEMPLO));
+if (ejemplo === null || ejemplo.pasos.length === 0) {
+  throw new Error(`El mapa se abre con «${EJEMPLO}», y esa obra no está o no tiene hilo`);
+}
 ---
 
 <!doctype html>
@@ -29,7 +40,7 @@ const urlCatalogo = `${base}biblioteca/catalogo.json`;
     <title>Biblioteca · Estratos</title>
   </head>
   <body class="biblioteca">
-    <main class="biblioteca__pagina">
+    <main class="biblioteca__pagina biblioteca__pagina--mapa">
       <nav class="biblioteca__miga" aria-label="Ruta de páginas">
         <a href={base}>Estratos</a>
         <span aria-hidden="true">/</span>
@@ -46,12 +57,15 @@ const urlCatalogo = `${base}biblioteca/catalogo.json`;
       </header>
 
       <Explorador
-        catalogo={catalogo}
-        indice={indice}
+        mapa={mapa}
+        plan={plan}
+        ejemplo={ejemplo}
         inicial={inicial}
         carpetas={carpetas}
         urlCatalogo={urlCatalogo}
+        urlMapa={urlMapa}
       />
+      <Anadidas obras={obrasAnadidas(biblioteca)} />
     </main>
   </body>
 </html>

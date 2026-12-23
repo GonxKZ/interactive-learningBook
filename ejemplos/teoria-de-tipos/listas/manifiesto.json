@@ -4,7 +4,8 @@
   "determinista": true,
   "archivos": [
     "listas.hpp",
-    "teorema.cpp"
+    "teorema.cpp",
+    "callada.rs"
   ],
   "pasos": [
     {
@@ -26,6 +27,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "ordenada      121   13\nsolo_pares      1  121"
+        }
+      }
+    },
+    {
+      "id": "callada",
+      "titulo": "Una función de Rust que mira cuánto ocupa T",
+      "orden": "rustc --edition 2024 callada.rs && ./callada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 2, 3]\n[3, 2, 1]"
         }
       }
     }

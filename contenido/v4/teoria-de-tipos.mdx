@@ -102,13 +102,21 @@ El programa prueba el teorema con las 121 listas de hasta cuatro elementos que s
 
 Al cambiar el signo se da la vuelta al orden. Solo se salvan las listas que son iguales al derecho y al revés después de ordenadas, la vacía y las doce que repiten un único número.
 
-Con `solo_pares` falla casi todo, porque pregunta si `T` es un entero y mira los valores. Como sumar uno convierte los pares en impares, solo cumple el teorema la lista vacía.
+`solo_pares` pregunta si `T` es un entero y mira los valores. Como sumar uno convierte los pares en impares, con esa transformación solo cumple el teorema la lista vacía. Con el cambio de signo lo cumplen todas, porque un número par sigue siendo par, y quien hubiera probado solo con esa habría creído que la función no miraba nada.
 
 Las dos tienen la misma firma que `al_reves`, y las dos hacen algo que la firma no cuenta. `ordenada` necesita que los elementos se puedan comparar. En los lenguajes de Wadler, una función que ordena recibe la comparación como argumento, y entonces el teorema pide que la transformación respete ese orden <F id="08-paper-1989-wadler-theorems-for-free" en="figura 1" />.
 
 A tratar todos los tipos igual porque no se puede averiguar cuál es se le llama <Define id="parametricidad">parametricidad</Define>, y Wadler la sacó de otro artículo de Reynolds. Allí, en 1983, la presentaba en una fábula. El profesor Descartes enseña que un número complejo es un par de reales, y el profesor Bessel, que es una longitud y un ángulo. Un error cambia de aula a los dos grupos después de la primera clase y nadie se da cuenta, porque a partir de ese día los dos profesores solo hablan de sumar, multiplicar y conjugar. Su moraleja es que los tipos sirven para obligar a mantener esas separaciones <F id="05-1983-reynolds-types-abstraction-parametric-polymorphism" en="pág. 513" />.
 
 En C++, una plantilla puede averiguar de quién se trata. Lo hace una especialización, un `if constexpr`, un `sizeof(T)` o un simple `<`. Así que la firma de una plantilla no demuestra nada, y lo que hace hay que leerlo en su documentación.
+
+En Rust hay que pedir en la firma casi todo lo que se quiera hacer con un `T`, y con eso la firma dice mucho más. Tampoco llega a demostrarlo, porque `size_of` se puede llamar con cualquiera. Esta función da la vuelta a la lista cuando sus elementos ocupan un byte:
+
+<Codigo ejemplo="teoria-de-tipos/listas" archivo="callada.rs" resalta="2,10,12-13" />
+
+<Salida ejemplo="teoria-de-tipos/listas" paso="callada" />
+
+Pasar de `u8` a `i32` antes de llamarla o después da dos listas distintas, y el teorema dice que tenía que dar lo mismo.
 
 ## Pedir lo que hace falta
 
@@ -174,7 +182,7 @@ Se paga con lo que ya no se puede escribir. No hay manera de preguntar si dos co
 
 En el mismo artículo de 1978 está la frase más citada de todo este campo, que los programas bien tipados no pueden «ir mal» <F id="05-1978-milner-theory-of-type-polymorphism" en="pág. 348" />. «Ir mal» tenía ahí un significado exacto. Milner definió qué da cada expresión del lenguaje, con un valor aparte para las que no tienen sentido, y demostró que una expresión con tipo nunca da ese valor. A la propiedad de un sistema de tipos que cumple lo que promete se le llama <Define id="solidez">solidez</Define>.
 
-En 1994, Andrew Wright y Matthias Felleisen lo plantearon de otra manera, que es la que se enseña hoy. Se mira el programa paso a paso, y va mal cuando se *atasca*, es decir, cuando no ha terminado y no hay ningún paso que dar. Robert Harper lo cuenta en su libro y lo parte en dos afirmaciones <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="teorema 6.1 y §6.4" />. La primera se llama *preservación*, y dice que si un programa tiene un tipo y da un paso, el resultado tiene ese mismo tipo. La segunda es el *progreso*, y dice que un programa con tipo o ha terminado o puede dar un paso.
+En 1994, Andrew Wright y Matthias Felleisen lo plantearon de otra manera, y de ella sale lo que se enseña hoy. Se mira el programa paso a paso, y va mal cuando se *atasca*, es decir, cuando no ha terminado y no hay ningún paso que dar. Robert Harper lo cuenta en su libro partido en dos afirmaciones, la segunda de ellas posterior al artículo <F id="05-2016-harper-practical-foundations-programming-languages-abridged" en="teorema 6.1 y §6.4" />. La primera se llama *preservación*, y dice que si un programa tiene un tipo y da un paso, el resultado tiene ese mismo tipo. La segunda es el *progreso*, y dice que un programa con tipo o ha terminado o puede dar un paso.
 
 Juntas dan lo que se busca. Un programa con tipo no está atascado, y como después de cada paso sigue teniendo tipo, tampoco lo estará después.
 
@@ -212,13 +220,13 @@ Sin él, el programa escribe un número y termina como si nada. En <C id="que-es
 
 <Salida ejemplo="teoria-de-tipos/errores" paso="java" />
 
-El programa se ha parado, y lo ha hecho en la línea del error. Su sistema de tipos puede seguir siendo sólido porque lo que no sabe lo comprueba. C++ decidió no cobrar esas comprobaciones a quien no las pide, y dice que el comportamiento es <T id="comportamiento-indefinido">indefinido</T>. Cardelli llama a los lenguajes así *débilmente comprobados*, porque detectan unas operaciones peligrosas y otras no. Pone a C de ejemplo, por la aritmética de punteros y los moldes <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />.
+El programa se ha parado, y lo ha hecho en la línea del error. Lo que el compilador no puede saber de ese molde se comprueba al ejecutar, y por eso el molde no abre un agujero. C++ decidió no cobrar esas comprobaciones a quien no las pide, y dice que el comportamiento es <T id="comportamiento-indefinido">indefinido</T>. Cardelli llama a los lenguajes así *débilmente comprobados*, porque detectan unas operaciones peligrosas y otras no. Pone a C de ejemplo, por la aritmética de punteros y los moldes <F id="08-paper-1996-cardelli-type-systems" en="pág. 4" />.
 
 De aquí salen tres costumbres:
 
 - Que compile sin avisos quiere decir que compila. Las pruebas se pasan con AddressSanitizer y con UndefinedBehaviorSanitizer, que ponen al ejecutar parte de lo que falta.
-- Las construcciones que saltan por encima de los tipos son pocas y se pueden buscar con el editor, porque casi todas tienen un nombre. Son `reinterpret_cast`, `static_cast` hacia una clase derivada, las uniones y los moldes de C.
-- Para casi todas hay una alternativa que comprueba. `std::variant` recuerda qué guarda y una `union` no. `dynamic_cast` mira el objeto y `static_cast` se fía.
+- Las construcciones que saltan por encima de los tipos son pocas y se pueden buscar con el editor, porque casi todas tienen un nombre. Son `reinterpret_cast`, `static_cast` hacia una clase derivada, las uniones y los moldes de C. Para una referencia que se queda colgando, como la del segundo error, y para un índice que se pasa del final no hay ninguna palabra que buscar.
+- Para casi todos esos moldes hay una alternativa que comprueba. `std::variant` recuerda qué guarda y una `union` no. `dynamic_cast` mira el objeto y `static_cast` se fía.
 
 Rust ha elegido otro reparto. Todo eso está permitido dentro de un bloque `unsafe`, que se ve desde lejos, y quien lo escribe responde de que el código de fuera no pueda provocar comportamiento indefinido a través de él <F id="10-2026-the-rust-reference-print" en="[undefined.soundness]" />.
 
@@ -450,7 +458,7 @@ La diferencia con Java es que aquí nadie comprueba el cuerpo. La función de es
 
 <Salida ejemplo="teoria-de-tipos/efectos" paso="miente" />
 
-El `catch` no llega a verla, porque cuando una excepción intenta salir de una función `noexcept` se llama a `std::terminate` <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />. La promesa se cumple a la fuerza.
+El `catch` no llega a verla, porque cuando una excepción intenta salir de una función `noexcept` se llama a `std::terminate` <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.5, párr. 5" />.
 
 <Epi c="implementacion">Clang 21 tiene además un atributo propio, `[[clang::nonblocking]]`, para código de audio y de tiempo real. Con `-Wfunction-effects` sí mira el cuerpo.</Epi> En la segunda función hay un `new`:
 

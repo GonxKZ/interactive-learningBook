@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'La propiedad de las funciones que tratan todos los tipos de la misma manera, porque no pueden averiguar cuál les ha tocado. Con ella, el tipo de una función demuestra cosas sobre lo que hace.',
   frontera:
-    'La pierde cualquier lenguaje en el que una función genérica pueda preguntar por su tipo. En C++ basta una especialización, un `if constexpr` o un `sizeof(T)`.',
+    'La pierde cualquier lenguaje en el que una función genérica pueda preguntar por su tipo. En C++ basta una especialización, un `if constexpr` o un `sizeof(T)`, y en Rust, `size_of::<T>()`.',
   falsosAmigos: [],
   lenguajes: null,
   vecinos: [

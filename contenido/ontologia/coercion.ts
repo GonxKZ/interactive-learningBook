@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'coercion',
   variantes: ['coerciones', 'conversión implícita'],
   necesidad:
-    'En `mitad(7)` la función pide un `double` y se le da un entero. Podría ser un error, y en casi todos los lenguajes no lo es.',
+    'En `mitad(7)` la función pide un `double` y se le da un entero. En Rust es un error. En C, en C++ y en Java el programa compila, y alguien tiene que haber convertido el 7.',
   definicion:
     'La conversión que pone el compilador, sin que nadie la escriba, para que un valor encaje en el tipo que se pide.',
   frontera:

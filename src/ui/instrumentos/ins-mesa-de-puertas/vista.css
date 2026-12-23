@@ -40,6 +40,7 @@
     grid-template-columns: minmax(0, 1fr);
     justify-items: safe center;
     align-items: center;
+    box-sizing: border-box;
     max-block-size: calc(var(--alto-de-dibujo, 34rem) + 2 * var(--contorno));
     background: none;
   }
@@ -125,6 +126,11 @@
     stroke: transparent;
     stroke-width: 8;
     pointer-events: stroke;
+  }
+
+  /* Donde no hay otro cable al lado, el dedo tiene el doble de sitio. */
+  .puertas__toque[data-holgado] {
+    stroke-width: 16;
   }
 
   .puertas__realce {
@@ -503,11 +509,11 @@
   }
 
   .puertas__palanca[data-lado='izquierda']::before {
-    inset-inline-end: 0;
+    inset-inline: min(-4px, 100% - 2.75rem) 0;
   }
 
   .puertas__palanca[data-lado='arriba']::before {
-    inset-block-end: 0;
+    inset-block: min(-4px, 100% - 2.75rem) 0;
   }
 
   .puertas__palanca:disabled {

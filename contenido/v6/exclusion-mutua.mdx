@@ -10,7 +10,7 @@ Hemos escrito un programa que se toma estas líneas al pie de la letra y recorre
 
 Los dos miran antes de que ninguno haya avisado. Cada uno ve el camino libre y entra.
 
-Se te estarán ocurriendo arreglos. Avisar antes de mirar, por ejemplo, o llevar un turno, o retirarse si hay empate. Quienes se pusieron a ello en los años sesenta los probaron, y unos fallaban de una manera y otros de otra, hasta el punto de que alguno empezó a dudar de que el problema tuviera solución <F id="dijkstra-1965-ewd123" en="EWD123-17" />. La tiene, ocupa cinco líneas y está demostrada. Vas a llegar a ella, a demostrarla y a verla fallar en este portátil.
+Se te estarán ocurriendo arreglos. Avisar antes de mirar, por ejemplo, o llevar un turno, o retirarse si hay empate. Los primeros que se pusieron a ello los probaron, y unos fallaban de una manera y otros de otra, hasta el punto de que alguno empezó a dudar de que el problema tuviera solución <F id="dijkstra-1965-ewd123" en="EWD123-17" />. La tiene, ocupa cinco líneas y está demostrada. Vas a llegar a ella, a demostrarla y a verla fallar en este portátil.
 
 ## Qué se pide y con qué se cuenta
 
@@ -184,9 +184,9 @@ Peterson es para dos hilos. Para tantos como se quiera, Lamport publicó en 1974
 
 <Codigo ejemplo="exclusion-mutua/precio" archivo="algoritmos.h" region="panaderia" />
 
-`Aparte<T>` es un `std::atomic<T>` que ocupa él solo una línea de caché, para que dos hilos no se estorben por escribir cerca. Leer y escribir como si fueran variables corrientes es pedir `seq_cst`. `std::pair` junta dos valores, y al comparar dos parejas manda el primero y el segundo desempata.
+`Aparte<T>` es un `std::atomic<T>` que ocupa él solo una línea de caché, para que dos hilos no se estorben por escribir cerca, y que además cuenta las veces que se lee y se escribe. Leerlo y escribirlo como si fuera una variable corriente es pedir `seq_cst`. `std::pair` junta dos valores, y al comparar dos parejas manda el primero y el segundo desempata.
 
-El desempate hace falta porque dos hilos que miran a la vez se ponen el mismo número. Entonces pasa el de índice más bajo. Lo que parece un adorno es `eligiendo`.
+Se entra por orden de llegada. Quien ya tiene su número pasa antes que cualquiera que empiece después a coger el suyo <F id="lamport-1974-bakery" en="p. 454" />, así que de los demás se le puede colar cada uno una vez como mucho. El desempate hace falta porque dos hilos que miran a la vez se ponen el mismo número. Entonces pasa el de índice más bajo. Lo que parece un adorno es `eligiendo`.
 
 <Predice
   id="sin-eligiendo"
@@ -236,21 +236,21 @@ Con esas dos variables basta para saber si viene alguien, porque cualquiera que 
 
 <Predice
   id="precio-de-la-panaderia"
-  pregunta="Entrar y salir de la panadería de 64 son 196 accesos, y del algoritmo rápido, siete. Con un solo hilo, que no compite con nadie, ¿cuántas veces más tarda la panadería?"
+  pregunta="Un hilo entra y sale sin que haya nadie más. ¿Con cuál de los tres escribe más veces en la memoria compartida?"
 >
-  <Opcion>Unas veintiocho</Opcion>
-  <Opcion correcta>Entre cinco y doce</Opcion>
-  <Opcion>Tardan casi lo mismo</Opcion>
+  <Opcion>Con Peterson</Opcion>
+  <Opcion>Con la panadería de 64</Opcion>
+  <Opcion correcta>Con el rápido</Opcion>
   <Respuesta>
 
-<Salida ejemplo="exclusion-mutua/precio" paso="medir" />
+<Salida ejemplo="exclusion-mutua/precio" paso="contar" />
 
-La primera columna es lo que ocupa y la segunda, lo que se tarda en entrar y salir una vez. La tercera son las sumas que han perdido varios hilos al usarlo.
+Son los accesos de un hilo que entra y sale una vez sin nadie delante. La última columna son las sumas que han perdido varios hilos al usarlo.
 
   </Respuesta>
 </Predice>
 
-Lo caro son las escrituras. Con `seq_cst`, cada una se convierte en un `xchg` y tarda casi 6 nanosegundos. Entre entrar y salir, Peterson hace tres, la panadería cuatro y la rápida cinco. Multiplica por 5,9 y te saldrán los tiempos de la tabla, menos los de la panadería cuando crece, que es cuando las lecturas empiezan a pesar. (La última fila es la del final del capítulo.)
+Leer 192 variables que nadie está escribiendo es barato, porque están en la caché de quien las lee. Lo caro son las escrituras. Con `seq_cst`, cada una se convierte en un `xchg`, que no deja seguir hasta que la cola de escrituras se ha vaciado. Mientras los hilos son pocos, lo que tarda cada algoritmo en un x86 se parece mucho a su número de escrituras, tres para Peterson, cuatro para la panadería y cinco para el rápido. (La última fila es la del final del capítulo.)
 
 El algoritmo rápido se ahorra algo que tenía la panadería. Le hemos pedido al explorador que lo mire con dos hilos.
 
@@ -262,7 +262,7 @@ Un hilo puede pedir sitio y no entrar jamás. Lamport lo sabía, y contaba con q
 
 <Desarrolla tema="peterson-en-esta-maquina" />
 
-La demostración dice que con Peterson nunca entran los dos, y las 91 situaciones dicen lo mismo. Este programa lo lleva a dos núcleos:
+La demostración dice que con Peterson nunca entran los dos, y las 58 situaciones dicen lo mismo. Este programa lo lleva a dos núcleos:
 
 <Codigo ejemplo="exclusion-mutua/peterson" archivo="peterson.cpp" region="entra" />
 
@@ -284,7 +284,7 @@ El programa hace cuatrocientas tandas de cincuenta mil entradas. La segunda colu
   </Respuesta>
 </Predice>
 
-<Epi c="observacion">Unas dos entradas malas por cada millón, en un Ryzen 9 8945HS.</Epi> Con `relaxed` y con `release` y `acquire` salen parecidas porque en un x86 las dos cosas se compilan en los mismos `mov`. Con `seq_cst` y con la valla no falta ninguna.
+<Epi c="observacion">Unas dos entradas malas por cada millón, en un Ryzen 9 8945HS.</Epi> Con `relaxed` y con `release` y `acquire` salen parecidas porque en un x86 las dos cosas se compilan en los mismos `mov`. Con `seq_cst` y con la valla no falta ninguna, aunque las dos no valen lo mismo, como verás en el apartado siguiente.
 
 Los fallos de verdad son más de los que se cuentan. Para que falte una suma no basta con que estén los dos dentro. Tienen además que cruzarse justo en la lectura y la escritura del contador.
 
@@ -292,7 +292,7 @@ Los fallos de verdad son más de los que se cuentan. Para que falte una suma no 
 
 <Desarrolla tema="el-bufer-de-escritura" />
 
-El culpable es el de <C id="orden-de-la-memoria" />. Una escritura espera en el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T> de su núcleo, y la lectura que viene detrás no la espera a ella. El explorador sabe hacerlo. Con `--con-cola`, cada hilo tiene una cola de cuatro sitios, las escrituras entran en ella y van saliendo a la memoria por orden, cada una en un paso aparte.
+El culpable es el de <C id="orden-de-la-memoria" />. Una escritura espera en el <T id="bufer-de-almacenamiento">búfer de almacenamiento</T> de su núcleo, y la lectura que viene detrás no la espera a ella. El explorador sabe hacerlo. Con `--con-cola`, cada hilo tiene una cola de cuatro sitios, las escrituras entran en ella y van saliendo a la memoria por orden, cada una en un paso aparte. (Con seis y con ocho sitios contesta lo mismo.)
 
 <Salida ejemplo="exclusion-mutua/explorar" paso="con-cola" />
 
@@ -303,6 +303,8 @@ En los rayos X están las tres versiones, con lo que pone GCC en cada una:
 <RayosX id="rx-peterson-xchg" />
 
 En la primera, dos `mov` y detrás la lectura, sin nada que las obligue a salir antes. En la segunda, GCC convierte cada escritura en un `xchg`, que no deja seguir hasta que la cola se vacía. En la tercera está la <T id="barrera-de-memoria">barrera</T> que ya conoces.
+
+La tercera funciona porque el procesador es un x86, que saca las escrituras de la cola en el orden en que se hicieron. Las reglas de C++ no lo prometen. Con la bandera y el turno en `release`, dejan que las dos escrituras del turno queden en un orden que no cuadra con el de las banderas, y entonces pueden entrar los dos aunque cada uno tenga su valla <F id="07-spec-2023-wg21-cpp23-n4950" en="[atomics.order], párr. 4" />. Lo que está asegurado en cualquier máquina es ponerlo todo en `seq_cst`. De dónde salen esas reglas lo cuentan <C id="ocurre-antes" /> y <C id="acquire-y-release" />.
 
 En el laboratorio el problema está reducido a lo mínimo, las dos banderas y nada más, con las reglas de C++ en lugar de las del procesador:
 
@@ -330,7 +332,7 @@ Vuelve a la tabla de Peterson y mira la columna de las tandas. De cuatrocientas 
 
 Con un fallo cada 500 000 entradas, una prueba de 50 000 no ve nada nueve de cada diez veces. Para llegar a un 95 % de probabilidad de verlo hace falta millón y medio de repeticiones, tres veces lo que separa un fallo del siguiente. Ese factor de tres vale para cualquier fallo raro. Y estas cuentas son para un programa que no hace otra cosa que entrar y salir. En uno de verdad pueden pasar milisegundos entre una entrada y la siguiente, y coincidir es mucho más difícil.
 
-Lamport escribió en aquel artículo de 1977 que los órdenes posibles son tantos que no se pueden probar todos, y que un programa con varios procesos que no esté demostrado tendrá seguramente errores escondidos, de los que aparecen de vez en cuando sin que nadie sepa por qué <F id="lamport-1977-proving" en="§I, p. 125" />. Lo que sí se puede probar entero es un protocolo pequeño. Peterson con su cola son 3363 situaciones, y el explorador las recorre en menos de un segundo.
+Lamport escribió en aquel artículo de 1977 que los órdenes posibles son tantos que no se pueden probar todos, y que un programa con varios procesos que no esté demostrado tendrá seguramente errores escondidos, de los que aparecen de vez en cuando sin que nadie sepa por qué <F id="lamport-1977-proving" en="§I, p. 125" />. Lo que sí se puede probar entero es un protocolo pequeño. Peterson con su cola son 2342 situaciones, y el explorador las recorre en menos de un segundo.
 
 Escribiendo este capítulo dimos por hecho que la valla también valdría una línea más arriba, entre la bandera y el turno. El razonamiento sonaba bien. Las dos banderas llegan a la memoria antes de que nadie mire, y lo que fallaba era eso.
 
@@ -355,7 +357,7 @@ Un recorrido así vale lo que valga la descripción de la máquina. Sin la cola,
 
 <Desarrolla tema="lo-minimo-que-cuesta" />
 
-¿Se podrá hacer con menos variables, o sin barrera? Hay dos teoremas que dicen que no <F id="mit-6172-2018-lec17" en="diapositiva 33" />.
+Hay dos teoremas que ponen un límite a lo que se puede ahorrar <F id="mit-6172-2018-lec17" en="diapositiva 33" />.
 
 El primero es de Burns y Lynch. Si solo se puede leer y escribir, una exclusión mutua para N hilos que no se atasque necesita un espacio proporcional a N. Con dos hilos y una sola variable, la razón cabe en un párrafo. Un hilo tiene que escribir algo antes de entrar, porque si no lo hiciera nadie sabría que está dentro. Deja a A parada justo antes de su primera escritura. B no puede notar que A existe, así que llega, escribe lo que tenga que escribir y entra. Ahora A hace su escritura, que cae en la única variable que hay y borra todo lo que B había dejado. Lo que queda en la memoria es exactamente lo que A habría encontrado si B no hubiera venido, y A entra también. Con más hilos se repite el truco, dejando a varios parados, cada uno a punto de escribir en una variable distinta.
 
@@ -387,7 +389,7 @@ El récord del principio sigue sin arreglar. C++23 no tiene una operación para 
 
 <Diseccion id="dis-quedarse-con-el-mayor" />
 
-Es la segunda fila de la salida del principio, la que no falla ninguna vez. El molde vale para cualquier cuenta. Se lee, se calcula aparte y se intenta poner el resultado. Si alguien ha tocado la variable entretanto, se vuelve a empezar con el valor nuevo. Cuando un hilo falla es porque otro ha acertado, así que el conjunto siempre avanza.
+Es la segunda fila de la salida del principio, la que no falla ninguna vez. El molde vale para cualquier cuenta. Se lee, se calcula aparte y se intenta poner el resultado. Si alguien ha tocado la variable entretanto, se vuelve a empezar con el valor nuevo. Cuando un hilo falla porque el valor ha cambiado, es que otro ha acertado, así que entre todos avanzan.
 
 Tiene un punto flojo, que se ve en <C id="patologias-concurrentes" />. Compara valores, y si la variable ha cambiado y ha vuelto a valer lo mismo no se entera.
 
@@ -421,7 +423,7 @@ Con los métodos llamados `lock` y `unlock`, ya se puede usar con `std::lock_gua
 
 Las dos variables han cambiado juntas cuatro millones de veces. Ni siquiera son atómicas, porque mientras el cerrojo está cogido no las toca nadie más.
 
-Compáralo con lo que había. Peterson son tres variables y solo admite dos hilos. La panadería admite los que quieras, si sabes de antemano cuántos, y ocupa y tarda más cuantos más sean. Esto es un byte, aunque en la tabla del precio ocupe 64 porque le hemos dado una línea para él solo. Vale para cualquier número de hilos y era la última fila de aquella tabla, la más barata. Lo que ha perdido por el camino lo dice el explorador:
+Compáralo con lo que había. Peterson son tres variables y solo admite dos hilos. La panadería admite los que quieras, si sabes de antemano cuántos, y ocupa y tarda más cuantos más sean. Esto es un byte, aunque en la tabla de los accesos ocupe 64 porque le hemos dado una línea para él solo. Vale para cualquier número de hilos y era la última fila de aquella tabla, la que menos escribe. Lo que ha perdido por el camino lo dice el explorador:
 
 <Salida ejemplo="exclusion-mutua/explorar" paso="cerrojo" />
 
@@ -449,7 +451,7 @@ La demostración contaba con que quien ha escrito el turno ya tenía la bandera 
 
 A cede el turno a B y se queda ahí. B se lo cede a A, levanta la bandera, ve bajada la de A y entra. A levanta por fin la suya, ve la de B levantada, y mira el turno. Vale A, porque el último en cederlo fue B. Pasa.
 
-Con las líneas en su sitio, cuando B lee la bandera de A y la ve bajada es que A no ha escrito el turno, y cuando lo escriba le tocará esperar. Aquí ya lo había escrito, y B se lo ha tapado.
+Con las líneas en su sitio, cuando B lee la bandera de A y la ve bajada es que A no ha escrito el turno en esta vuelta, y cuando lo escriba le tocará esperar. Aquí ya lo había escrito, y B se lo ha tapado.
 
 El error habitual es buscar el fallo con los dos yendo a la vez. A la vez no falla. Hace falta que uno se quede parado en medio mientras el otro lo hace todo.
 
@@ -521,7 +523,9 @@ Basta con una, justo después de levantar la bandera:
 
 Cada vez que se levanta se pasa por la valla, porque el salto vuelve a `levantar`. El turno se escribe al salir, desde dentro, y si tarda en llegar solo hace que el otro espere un poco más. Las barreras hacen falta entre avisar y mirar.
 
-Si pusiste una detrás de cada escritura también funciona. En la tabla del precio has visto lo que cuesta cada una de más.
+Si pusiste una detrás de cada escritura también funciona, y cada una de más cuesta como otro `xchg`.
+
+Vale para un x86. En C++, para no depender de la máquina, lo sencillo es que todo vaya en `seq_cst`.
 
 </Solucion>
 </Ejercicio>

@@ -1,39 +1,32 @@
 {
   "id": "exclusion-mutua/precio",
-  "huella": "dad68416ab5601246c6e1207191f22c7346b97ffdcdad69c7ec8e02929c07d76",
+  "huella": "206af1f4b30a67b9407efa32b1a9579e1b9cb78cc8fc79433c35dd3506a7eff2",
   "huellas": {
-    "manifiesto": "9ca320e53f6deb673743743c59198e7d1f3c90e1d0a3c1d95d386fbe2bb0bc5a",
+    "manifiesto": "42dd841c4e50736524666d0197ad32845f48cf0ab5c209b05b2fb13720fcf60d",
     "archivos": [
       {
         "nombre": "algoritmos.h",
-        "huella": "1528a85f999e22dac6ba627c0e95ca2a646fadc25f80747eccc32d85bd89ab70"
+        "huella": "b9dc3c52aeee350de1e3ce9ab6888c3be88d14cb8ba5e7f7e5514534dd8a71c8"
       },
       {
         "nombre": "precio.cpp",
-        "huella": "ca578c2d41447e7a592c5cd68d58d457c37cc0843bdd18ba8e54128237e568f8"
+        "huella": "eb5f916940382c3173c4af7fd6f91271a0a5711f98fb500d47f450a7fdf983a5"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:43:35.336Z",
+  "ejecutado": "2026-12-23T05:19:23.895Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic"
   },
-  "estado": {
-    "perfil": "low-power",
-    "megahercios": 1397,
-    "megaherciosPermitidos": 4001,
-    "turbo": true,
-    "carga": 51.29
-  },
   "pasos": [
     {
-      "id": "medir",
+      "id": "contar",
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra precio.cpp -o precio && ./precio",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Peterson, 2 hilos         192 bytes   17.3 ns      0 perdidas\npanadería, 2 hilos        256 bytes   23.8 ns      0 perdidas\npanadería, 8 hilos       1024 bytes   33.3 ns      0 perdidas\npanadería, 64 hilos      8192 bytes  252.6 ns      0 perdidas\nrápida, 64 hilos         4288 bytes   29.7 ns      0 perdidas\nintercambio                64 bytes   11.7 ns      0 perdidas\n",
+      "salida": "                         bytes  lecturas  escrituras  perdidas\nPeterson, 2 hilos          192         1           3         0\npanadería, 2 hilos         256         6           4         0\npanadería, 8 hilos        1024        24           4         0\npanadería, 64 hilos       8192       192           4         0\nrápida, 64 hilos          4288         2           5         0\nintercambio                 64         1           2         0\n",
       "errores": ""
     }
   ]

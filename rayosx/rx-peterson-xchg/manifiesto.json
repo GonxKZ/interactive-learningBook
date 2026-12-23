@@ -51,7 +51,7 @@
       "capa": "con-valla",
       "de": "atomic_thread_fence(memory_order_seq_cst);",
       "contiene": "lock orq\t$0, (%rsp)",
-      "texto": "La valla de GCC. No cambia nada en la memoria y obliga a vaciar la cola."
+      "texto": "La valla de GCC. No cambia nada en la memoria y obliga a vaciar la cola. Aquí basta con ella porque un x86 saca las escrituras en orden."
     }
   ]
 }

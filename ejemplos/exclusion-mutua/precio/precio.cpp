@@ -1,27 +1,17 @@
-// Lo que cuesta entrar y salir cuando no hay nadie más, y una prueba.
+// Cuántas veces se toca la memoria compartida si no hay nadie más.
 #include "algoritmos.h"
-#include <chrono>
 #include <memory>
 #include <print>
 #include <thread>
 #include <vector>
-using reloj = std::chrono::steady_clock;
-using nanosegundos = std::chrono::duration<double, std::nano>;
 
-// Un hilo solo entra y sale. Nanosegundos por vez en la mejor tanda.
+// Un hilo solo entra y sale una vez.
 template <class Algoritmo>
-double solo(Algoritmo& uno) {
-    double mejor = 1e9;
-    for (int tanda = 0; tanda < 500; tanda++) {
-        auto antes = reloj::now();
-        for (int i = 0; i < 1000; i++) {
-            uno.entra(0);
-            uno.sale(0);
-        }
-        nanosegundos tarda = reloj::now() - antes;
-        mejor = std::min(mejor, tarda.count() / 1000);
-    }
-    return mejor;
+Cuenta solo(Algoritmo& uno) {
+    cuenta = {};
+    uno.entra(0);
+    uno.sale(0);
+    return cuenta;
 }
 
 // Varios hilos suman en dos pasos con el algoritmo alrededor.
@@ -46,11 +36,14 @@ int pierde(Algoritmo& uno, int hilos) {
 template <class Algoritmo>
 void fila(const char* nombre, int hilos) {
     auto uno = std::make_unique<Algoritmo>();
-    std::println("{:22} {:6} bytes {:6.1f} ns {:6} perdidas", nombre,
-                 sizeof(Algoritmo), solo(*uno), pierde(*uno, hilos));
+    auto [lecturas, escrituras] = solo(*uno);
+    std::println("{:22}{:8}{:10}{:12}{:10}", nombre, sizeof(Algoritmo),
+                 lecturas, escrituras, pierde(*uno, hilos));
 }
 
 int main() {
+    std::println("{:22}{:>8}{:>10}{:>12}{:>10}", "", "bytes", "lecturas",
+                 "escrituras", "perdidas");
     fila<Peterson>("Peterson, 2 hilos", 2);
     fila<Panaderia<2>>("panadería, 2 hilos", 2);
     fila<Panaderia<8>>("panadería, 8 hilos", 4);

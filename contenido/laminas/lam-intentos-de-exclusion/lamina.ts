@@ -65,7 +65,7 @@ const lamina: Lamina = {
         'Falla cuando uno no quiere entrar. A entra, sale y cede el turno. B está haciendo otra cosa. A quiere volver a entrar y no puede.',
       ],
       cifras: [
-        { nombre: 'Situaciones posibles', valor: '24', categoria: 'observacion', matiz: 'recorridas todas' },
+        { nombre: 'Situaciones posibles', valor: '16', categoria: 'observacion', matiz: 'recorridas todas' },
       ],
       cita: { recurso: EWD, lugar: 'EWD123-12 y EWD123-13' },
     },
@@ -81,7 +81,7 @@ const lamina: Lamina = {
         'A mira y ve la de B bajada. B mira y ve la de A bajada. Los dos levantan la suya. Los dos están dentro.',
       ],
       cifras: [
-        { nombre: 'Pasos hasta el fallo', valor: '4', categoria: 'observacion', matiz: 'de 64 situaciones' },
+        { nombre: 'Pasos hasta el fallo', valor: '4', categoria: 'observacion', matiz: 'de 25 situaciones' },
       ],
       cita: { recurso: EWD, lugar: 'EWD123-14' },
     },
@@ -96,7 +96,7 @@ const lamina: Lamina = {
       sinElla: 'Dekker y Peterson parten de aquí.',
       detalle: ['A levanta la suya. B levanta la suya. Cada uno espera a que el otro la baje, para siempre.'],
       cifras: [
-        { nombre: 'Pasos hasta el fallo', valor: '2', categoria: 'observacion', matiz: 'de 45 situaciones' },
+        { nombre: 'Pasos hasta el fallo', valor: '2', categoria: 'observacion', matiz: 'de 21 situaciones' },
       ],
       cita: { recurso: EWD, lugar: 'EWD123-15' },
     },
@@ -110,7 +110,7 @@ const lamina: Lamina = {
       sinElla: 'No se vería que hace falta decidir quién cede.',
       detalle: ['Si van al mismo paso, la suben a la vez, la bajan a la vez, y así sin fin.'],
       cifras: [
-        { nombre: 'Situaciones posibles', valor: '69', categoria: 'observacion', matiz: 'recorridas todas' },
+        { nombre: 'Situaciones posibles', valor: '45', categoria: 'observacion', matiz: 'recorridas todas' },
       ],
       cita: { recurso: EWD, lugar: 'EWD123-16' },
     },
@@ -127,7 +127,7 @@ const lamina: Lamina = {
         'No hay camino malo. Un hilo lento puede ver entrar al otro muchas veces antes de volver a levantar la suya.',
       ],
       cifras: [
-        { nombre: 'Situaciones posibles', valor: '200', categoria: 'observacion', matiz: 'recorridas todas' },
+        { nombre: 'Situaciones posibles', valor: '140', categoria: 'observacion', matiz: 'recorridas todas' },
       ],
       cita: { recurso: EWD, lugar: 'EWD123-17 y EWD123-18' },
     },
@@ -143,7 +143,7 @@ const lamina: Lamina = {
       sinElla: 'Habría que quedarse con Dekker, que es más largo.',
       detalle: ['El otro se puede colar una vez como mucho desde que uno levanta la bandera.'],
       cifras: [
-        { nombre: 'Situaciones posibles', valor: '91', categoria: 'observacion', matiz: 'recorridas todas' },
+        { nombre: 'Situaciones posibles', valor: '58', categoria: 'observacion', matiz: 'recorridas todas' },
       ],
       termino: 'algoritmo-de-peterson',
       cita: { recurso: OSTEP, lugar: 'p. 7' },

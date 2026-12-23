@@ -203,7 +203,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^dekker-con-valla.txt: 753 situaciones\\n  los dos dentro +nunca$"
+          "patron": "^dekker-con-valla.txt: 534 situaciones\\n  los dos dentro +nunca$"
         }
       }
     }

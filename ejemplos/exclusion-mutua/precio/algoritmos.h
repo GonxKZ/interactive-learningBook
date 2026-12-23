@@ -5,11 +5,23 @@
 #include <atomic>
 #include <utility>
 
-// Cada variable en su propia línea de caché.
+// Veces que este hilo ha leído y ha escrito en la memoria compartida.
+struct Cuenta { int lecturas, escrituras; };
+inline thread_local Cuenta cuenta;
+
+// region: aparte
 template <class T>
-struct alignas(64) Aparte : std::atomic<T> {
-    using std::atomic<T>::operator=;
+struct alignas(64) Aparte { // en su propia línea de caché
+    std::atomic<T> valor{};
+
+    operator T() const { cuenta.lecturas++; return valor; }
+    void operator=(T nuevo) { cuenta.escrituras++; valor = nuevo; }
+    T exchange(T nuevo) {
+        cuenta.lecturas++, cuenta.escrituras++;
+        return valor.exchange(nuevo);
+    }
 };
+// endregion
 
 // region: peterson
 struct Peterson {
@@ -35,7 +47,7 @@ struct Panaderia {
     void entra(int yo) {
         eligiendo[yo] = true;
         unsigned mayor = 0;
-        for (auto& otro : numero) mayor = std::max(mayor, otro.load());
+        for (unsigned otro : numero) mayor = std::max(mayor, otro);
         const unsigned mio = mayor + 1;
         numero[yo] = mio;
         eligiendo[yo] = false;

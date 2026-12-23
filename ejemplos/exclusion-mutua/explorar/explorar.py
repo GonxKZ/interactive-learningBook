@@ -102,7 +102,8 @@ def dice(variable, valor, leido):
 def poner(situacion, yo, linea, cola, memoria):
     lineas, colas = list(situacion[0]), list(situacion[1])
     lineas[yo], colas[yo] = linea, tuple(cola)
-    return tuple(lineas), tuple(colas), tuple(sorted(memoria.items()))
+    return tuple(lineas), tuple(colas), tuple(sorted(
+        (v, x) for v, x in memoria.items() if x != INICIO.get(v, 0)))
 
 
 # region: recorrer

@@ -1,0 +1,43 @@
+{
+  "id": "salir-del-proceso/mensajes",
+  "titulo": "Mil mensajes por un par de sockets y mil por un anillo en memoria compartida",
+  "archivos": [
+    "mensajes.c"
+  ],
+  "pasos": [
+    {
+      "id": "par",
+      "titulo": "Por el par de sockets",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 mensajes.c -o mensajes && ./mensajes par",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 mensajes, suma 49500"
+        }
+      }
+    },
+    {
+      "id": "anillo",
+      "titulo": "Por el anillo",
+      "orden": "./mensajes anillo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 mensajes, suma 49500"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Cuántas llamadas al sistema hace cada uno para pasarlos",
+      "orden": "for modo in par anillo; do strace -f -o llamadas.txt ./mensajes $modo > /dev/null; echo \"$modo: $(grep -c \"write(4\\|recvfrom(3\" llamadas.txt)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anillo: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

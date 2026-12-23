@@ -1,0 +1,55 @@
+{
+  "id": "salir-del-proceso/barrera",
+  "titulo": "Mover la cola antes de tiempo",
+  "archivos": [
+    "avisar.c",
+    "a-medias.c"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, para x86-64",
+      "orden": "gcc -std=gnu23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -S avisar.c -o - | grep -v '^[[:space:]]*\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cola_atomica"
+        }
+      }
+    },
+    {
+      "id": "arm",
+      "titulo": "Clang, para AArch64",
+      "orden": "clang -std=gnu23 -O2 --target=aarch64-linux-gnu -ffreestanding -fno-asynchronous-unwind-tables -S avisar.c -o - | grep -v '^[[:space:]]*\\.' | grep -v '^[[:space:]]*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "stlr"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "El compilador deja el orden como está",
+      "orden": "gcc -std=gnu23 -Wall -O1 a-medias.c -o uno && ./uno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2000000 peticiones"
+        }
+      }
+    },
+    {
+      "id": "optimizando",
+      "titulo": "El compilador cambia el orden",
+      "orden": "gcc -std=gnu23 -Wall -O2 a-medias.c -o dos && ./dos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "2000000 peticiones, [1-9]"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

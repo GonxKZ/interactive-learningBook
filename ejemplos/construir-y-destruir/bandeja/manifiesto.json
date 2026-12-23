@@ -1,0 +1,21 @@
+{
+  "id": "construir-y-destruir/bandeja",
+  "titulo": "Una bandeja con sitio para tres cartas",
+  "archivos": [
+    "bandeja.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Poner y quitar cartas",
+      "orden": "g++ -std=c++23 -Wall -Wextra bandeja.cpp -o bandeja && ./bandeja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "una bandeja vacía"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

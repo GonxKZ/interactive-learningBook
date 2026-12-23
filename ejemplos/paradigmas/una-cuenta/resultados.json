@@ -1,0 +1,46 @@
+{
+  "id": "paradigmas/una-cuenta",
+  "huella": "2aa42ee99f76f05c95b0110b13d44ca21fe8cf7791925a3399063ec192eef2f9",
+  "huellas": {
+    "manifiesto": "f8b44f2a5ddbb51bb41b0f1ca071f90aef2814c5077d57b471a037c9f3386059",
+    "archivos": [
+      {
+        "nombre": "saltos.c",
+        "huella": "514320b82e428234e04f6a61a113f6fd1b31f8e7cc59d028a7ea84db8b3ac0a8"
+      },
+      {
+        "nombre": "bucle.c",
+        "huella": "01381b4915af4836cb60b1a5baaed815c8151846f5b5cc3f598a6c27133e7667"
+      },
+      {
+        "nombre": "Medir.java",
+        "huella": "24caaa7743ced999e5ff74e3aaf3a86a0b7a42c0d7dfd0b572055366248ade8d"
+      },
+      {
+        "nombre": "funciones.py",
+        "huella": "e80e6d40960e3e7bae199b383b302a5e814a16e3b1b1500903ad6e818e274112"
+      },
+      {
+        "nombre": "consulta.sql",
+        "huella": "3e12714b34c70815954d16272e1a7c0290f7b4f80944202672aea73c48de37f1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:42:13.864Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "todas",
+      "orden": "gcc -std=c23 -Wall -Wextra saltos.c -o saltos && gcc -std=c23 -Wall -Wextra bucle.c -o bucle && javac Medir.java && { echo \"saltos.c      $(./saltos)\"; echo \"bucle.c       $(./bucle)\"; echo \"Medir.java    $(java -Xshare:auto Medir)\"; echo \"funciones.py  $(python3 funciones.py)\"; echo \"consulta.sql  $(sqlite3 :memory: < consulta.sql)\"; }",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "saltos.c      54\nbucle.c       54\nMedir.java    54\nfunciones.py  54\nconsulta.sql  54\n",
+      "errores": ""
+    }
+  ]
+}

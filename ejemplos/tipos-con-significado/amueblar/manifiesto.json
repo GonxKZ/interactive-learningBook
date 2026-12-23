@@ -1,0 +1,31 @@
+{
+  "id": "tipos-con-significado/amueblar",
+  "titulo": "Lo que falta para usar un IdUsuario",
+  "determinista": true,
+  "archivos": [
+    "amueblar.cpp",
+    "biblioteca.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra amueblar.cpp -o amueblar && ./amueblar; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 es Ana\n10 es Ana"
+        }
+      }
+    },
+    {
+      "id": "biblioteca",
+      "titulo": "Un vector de Metros a una función que quiere double",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c biblioteca.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert"
+      }
+    }
+  ]
+}

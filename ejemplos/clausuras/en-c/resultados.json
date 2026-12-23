@@ -1,0 +1,38 @@
+{
+  "id": "clausuras/en-c",
+  "huella": "6b5f2625a11bfb1e327df7450144b85559c76ac7f409a6db32ec5e07f98433a8",
+  "huellas": {
+    "manifiesto": "e6a750f83e656dd11d771813c0940e2a82b0c8612671c574ab16860749ec4645",
+    "archivos": [
+      {
+        "nombre": "contexto.c",
+        "huella": "3a389e1ee05f418b9b561f708ad49c0109d7a4043192f4a16484281c21c27a72"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:31:01.625Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "valgrind": "valgrind-3.26.0"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -g contexto.c -o contexto && ./contexto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a va por 3\nb va por 1\n",
+      "errores": ""
+    },
+    {
+      "id": "fuga",
+      "orden": "valgrind -q --leak-check=full ./contexto 2>&1 | sed 's/^==[0-9]*== //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a va por 3\nb va por 1\n4 bytes in 1 blocks are definitely lost in loss record 1 of 1\n   at 0x4850858: malloc (vg_replace_malloc.c:447)\n   by 0x40011ED: crea_contador (contexto.c:20)\n   by 0x4001240: main (contexto.c:28)\n\n",
+      "errores": ""
+    }
+  ]
+}

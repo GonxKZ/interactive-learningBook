@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/mientras-tanto",
+  "huella": "2a29b5005652f98eac7f5d199b52a7137f39759336f444f6221e025da4711d58",
+  "huellas": {
+    "manifiesto": "1269dfa36f0adb13daf3c8c5309dc5b2d1b38c64104ef95b36b5e8fe07cd0438",
+    "archivos": [
+      {
+        "nombre": "cambia.py",
+        "huella": "bf21d5e45b130d113be126783c40c71ebedda0a3a1308c922fbf6402a925d8db"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:04:37.465Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 cambia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el total es 6\nlas rápidas son [3, 4, 5]\n",
+      "errores": ""
+    }
+  ]
+}

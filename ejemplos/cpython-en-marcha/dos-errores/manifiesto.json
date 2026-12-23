@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/dos-errores",
+  "titulo": "Un error que se ve antes y otro que se ve después",
+  "archivos": [
+    "sintaxis.py",
+    "nombre.py"
+  ],
+  "pasos": [
+    {
+      "id": "sintaxis",
+      "titulo": "Faltan los dos puntos",
+      "orden": "python3 sintaxis.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    },
+    {
+      "id": "nombre",
+      "titulo": "Un nombre que no existe",
+      "orden": "python3 nombre.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1
+      }
+    }
+  ],
+  "determinista": true
+}

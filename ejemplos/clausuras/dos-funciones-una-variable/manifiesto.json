@@ -1,0 +1,21 @@
+{
+  "id": "clausuras/dos-funciones-una-variable",
+  "titulo": "Dos funciones y la variable de otra que ya acabó",
+  "archivos": [
+    "contador.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Dos contadores",
+      "orden": "python3 contador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lee() da 2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

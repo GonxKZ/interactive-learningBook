@@ -1,0 +1,22 @@
+{
+  "id": "arrays-vectores-y-listas/copiada",
+  "titulo": "Una lista ordenada y la copia que se hace de ella",
+  "archivos": [
+    "copia.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sumar la lista y sumar su copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^su copia .* \\d\\.\\d ciclos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

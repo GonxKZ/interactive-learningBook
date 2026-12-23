@@ -1,0 +1,45 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/poste",
+  "huella": "aa8e0ee017357c23fc9ffbe4e17dc4825b58d9d0be37545c797f9b228e9c0ba1",
+  "huellas": {
+    "manifiesto": "8aacc42c16b611e62c7473c79feefcae7227603fc3e884870ec099b9d7a3ef44",
+    "archivos": [
+      {
+        "nombre": "poste.cpp",
+        "huella": "6011aff6a7ea7a905bf4377785f109ee1a4e19300b6219979d5ab2f0e89b33cf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:49:23.812Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "incremental",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror poste.cpp -o poste && ./poste incremental",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta  izquierdo  derecho   sube a     gira a\n     1      0.149    0.026   0.0116    -0.0928\n     2      0.149    0.026   0.0116    -0.0928\n     3      0.149    0.026   0.0116    -0.0928\n    10      0.149    0.026   0.0116    -0.0928\ncada uno tendría que llevar la mitad de 0.163\n",
+      "errores": ""
+    },
+    {
+      "id": "incremental-50",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror poste.cpp -o poste && ./poste incremental 50",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta  izquierdo  derecho   sube a     gira a\n     1      0.149    0.026   0.0116    -0.0928\n     2      0.149    0.026   0.0116    -0.0928\n     3      0.149    0.026   0.0116    -0.0928\n    50      0.149    0.026   0.0116    -0.0928\ncada uno tendría que llevar la mitad de 0.163\n",
+      "errores": ""
+    },
+    {
+      "id": "acumulado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror poste.cpp -o poste && ./poste acumulado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vuelta  izquierdo  derecho   sube a     gira a\n     1      0.149    0.026   0.0116    -0.0928\n     2      0.128    0.043   0.0080    -0.0637\n     3      0.114    0.055   0.0055    -0.0437\n    10      0.084    0.080   0.0004    -0.0031\ncada uno tendría que llevar la mitad de 0.163\n",
+      "errores": ""
+    }
+  ]
+}

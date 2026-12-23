@@ -1,0 +1,42 @@
+{
+  "id": "clases/estaticos",
+  "titulo": "Un contador que no está en ningún objeto",
+  "archivos": [
+    "cuantas.cpp",
+    "sin-this.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Contar las partículas",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuantas.cpp -o cuantas && ./cuantas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "creadas: 2"
+        }
+      }
+    },
+    {
+      "id": "donde",
+      "titulo": "Buscar el contador en el ejecutable",
+      "orden": "nm -C cuantas | grep creadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Particula::creadas_"
+        }
+      }
+    },
+    {
+      "id": "sin-this",
+      "titulo": "Una función estática que quiere un miembro",
+      "orden": "g++ -std=c++23 -c sin-this.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "in static member function"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/cache",
+  "huella": "8f1e1a760540bc517908437fd71b438d37eb07ab0fcd95b936dbb334c9163a96",
+  "huellas": {
+    "manifiesto": "ef2012a71fc8b9c7e02969b7da50f469c36deb74cda06d2c072a27fdb8036843",
+    "archivos": [
+      {
+        "nombre": "campos.py",
+        "huella": "8bf7adbade98eea6497855a95bb6a227008969350fa7dfa835fde565f12e4f45"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:53.914Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 campos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LOAD_ATTR_INSTANCE_VALUE x\n   versión de la clase: True  sitio: 32\nLOAD_ATTR_INSTANCE_VALUE v\n   versión de la clase: True  sitio: 24\n",
+      "errores": ""
+    }
+  ]
+}

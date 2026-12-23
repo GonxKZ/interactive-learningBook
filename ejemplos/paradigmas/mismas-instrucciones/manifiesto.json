@@ -1,0 +1,22 @@
+{
+  "id": "paradigmas/mismas-instrucciones",
+  "titulo": "Con saltos y con bucle, el mismo código máquina",
+  "archivos": [
+    "saltos.c",
+    "bucle.c"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Compilar los dos y comparar los bytes",
+      "orden": "for f in saltos bucle; do gcc -std=c23 -Wall -O1 -c $f.c -o $f.o; objcopy -O binary --only-section=.text $f.o $f.bin; echo \"$f.c: $(stat -c %s $f.bin) bytes de instrucciones\"; done; cmp saltos.bin bucle.bin && echo \"son los mismos bytes\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "son los mismos bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

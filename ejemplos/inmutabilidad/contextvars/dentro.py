@@ -1,4 +1,5 @@
 import gc
+import sys
 from collections import Counter
 from contextvars import ContextVar, copy_context
 
@@ -18,6 +19,9 @@ antes = copy_context()
 de_antes = nodos(antes, {})
 print("clases:", *sorted({type(o).__name__ for o in de_antes.values()}))
 print("objetos: más de", len(de_antes) // 100 * 100)
+for clase in ("hamt_array_node", "hamt_bitmap_node"):
+    ocupan = {sys.getsizeof(o) for o in de_antes.values() if type(o).__name__ == clase}
+    print(clase, "ocupa", min(ocupan), "bytes" + (" o más" if len(ocupan) > 1 else ""))
 
 nuevos = Counter()
 for v in variables:

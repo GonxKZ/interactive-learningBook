@@ -1,16 +1,16 @@
 {
   "id": "inmutabilidad/contextvars",
-  "huella": "292c8fc758a29e2577e53bcfc0297debe996b65b21ca1f8cac1796021e296a3c",
+  "huella": "909b2718305d270464e74622b4bac76e1420725f73e4b3e75aaa5eda1e30f410",
   "huellas": {
     "manifiesto": "1af7c245586f8956b9a9db33c4403ecdc04e56fef03b3722d0d67dc7f87e3eec",
     "archivos": [
       {
         "nombre": "dentro.py",
-        "huella": "88caf572f7ee3c52e4ca2b12d19d7ce07d5ceca860d54cc3db93b4512bb68f2c"
+        "huella": "f0c9a0f44be2958aff4641d75571d19bfb7f4ad26ba1850372a85098e5b17eed"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:28:23.229Z",
+  "ejecutado": "2026-12-23T04:37:19.722Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -22,7 +22,7 @@
       "orden": "python3 dentro.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "clases: hamt hamt_array_node hamt_bitmap_node\nobjetos: más de 600\nal cambiar una variable, lo normal es que haya 4 nuevos\n",
+      "salida": "clases: hamt hamt_array_node hamt_bitmap_node\nobjetos: más de 600\nhamt_array_node ocupa 296 bytes\nhamt_bitmap_node ocupa 64 bytes o más\nal cambiar una variable, lo normal es que haya 4 nuevos\n",
       "errores": ""
     }
   ]

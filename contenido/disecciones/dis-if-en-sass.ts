@@ -122,7 +122,7 @@ const diseccion: Diseccion = {
       padre: 'apuntar',
       nombre: '`B0`',
       categoria: 'observacion',
-      queEs: 'El sitio donde se apunta. Un `if` dentro de otro usa otro, `B1`.',
+      queEs: 'El sitio donde se apunta. Si dentro de una parte separada hay otra, la segunda usa `B1`.',
       porQue: 'Cada punto de reunión tiene su propia lista de hilos.',
     },
     {

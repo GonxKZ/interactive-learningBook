@@ -204,7 +204,7 @@ Mira la columna del medio en las cinco primeras filas. Con un warp en cada SM, u
 
 La CPU ataca el mismo problema por otro lado. Pone cachés grandes para que el dato esté cerca, adivina cuál se va a pedir, y con <C id="fuera-de-orden">la ejecución fuera de orden</C> busca en el mismo programa algo que se pueda adelantar. Todo eso sirve para que un hilo no espere. Un SM deja que esperen todos y se asegura de que siempre haya alguno listo.
 
-Las dos últimas filas enseñan el límite. De 16 a 32 warps, el trabajo se dobla y las lecturas por segundo solo crecen un 40 %. De 32 a 48, un 7 %. Lo que sube es la espera, que llega a 698 ns, porque las peticiones ya hacen cola unas detrás de otras. La cuenta cuadra. Con 48 warps en 36 SM hay 1728 lecturas en camino, y 2474 millones por segundo durante 698 ns son 1727. Cuando el <T id="caudal">caudal</T> no puede subir más, lo que añadas solo alarga la espera.
+Las dos últimas filas enseñan el límite. De 16 a 32 warps, el trabajo se dobla y las lecturas por segundo solo crecen un 40 %. De 32 a 48, un 7 %. Lo que sube es la espera, que llega a 698 ns, porque las peticiones ya hacen cola unas detrás de otras. Cada warp tiene siempre una lectura en camino, así que las dos columnas cuentan el mismo tiempo de dos maneras, y lo que hay que mirar es dónde deja de crecer la última. Cuando el <T id="caudal">caudal</T> no puede subir más, lo que añadas solo alarga la espera.
 
 En esta mesa la memoria tarda 100 ciclos y puedes elegir cuántos warps hay.
 
@@ -323,7 +323,15 @@ Tampoco espera a nadie, y sale bien.
 
 <Salida ejemplo="simt/el-de-al-lado" paso="solo-cuentas" />
 
-En los dos programas el compilador pone la cita después del bucle. En el segundo se respeta, y en el primero no. El documento de Volta explica por qué. Cuando en la parte separada hay operaciones con las que un hilo podría estar avisando a otro, juntarlos a la fuerza puede dejarlos bloqueados, así que la GPU no se arriesga <F id="17-2017-nvidia-volta-v100-whitepaper" en="pág. 28" />. Un kernel que cuenta con que el warp va junto puede funcionar durante años y romperse el día que alguien le mete un contador en el bucle.
+En los dos programas el compilador pone la cita después del bucle. En el segundo se respeta, y en el primero no. El documento de Volta explica por qué. Cuando en la parte separada hay operaciones con las que un hilo podría estar avisando a otro, juntarlos a la fuerza puede dejarlos bloqueados, así que la GPU no se arriesga <F id="17-2017-nvidia-volta-v100-whitepaper" en="pág. 28" />.
+
+La GPU no mira si el aviso existe. En este otro bucle no hay nada que compartir, porque el dato que se lee no lo escribe nadie. `volatile` obliga a leerlo de verdad en cada vuelta:
+
+<Codigo ejemplo="simt/el-de-al-lado" archivo="mirando.cu" region="kernel" />
+
+<Salida ejemplo="simt/el-de-al-lado" paso="mirando" />
+
+Vuelven a acertar ocho. Un kernel que cuenta con que el warp va junto puede funcionar durante años y romperse el día que alguien mete una lectura así en el bucle.
 
 <Nota titulo="La cita que no se respeta, en SASS">
 
@@ -331,7 +339,13 @@ Estas son las líneas del primer programa en las que se salta, se espera o se to
 
 <Salida ejemplo="simt/el-de-al-lado" paso="en-sass" />
 
-`STS` escribe en la memoria compartida y `LDS` la lee. Entre el bucle, que acaba en `0200`, y la escritura de `0240` están las dos citas, `BSYNC B1` y `BSYNC B0`. Dentro del bucle está `YIELD`, que NVIDIA describe como «Yield Control», ceder el control <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, tabla 7" />. En el programa que solo hace cuentas no lo hay.
+`STS` escribe en la memoria compartida y `LDS` la lee. Entre el bucle, que acaba en `0200`, y la escritura de `0240` están las dos citas, `BSYNC B1` y `BSYNC B0`. Dentro del bucle está `YIELD`, que NVIDIA describe como «Yield Control», ceder el control <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, tabla 7" />. En el programa que solo hace cuentas no lo hay, y en el de la lectura `volatile` sí.
+
+Tampoco basta con que haya un `YIELD`. El `#pragma unroll 1` de ese último programa prohíbe al compilador desplegar el bucle. Si se quita, lo despliega de cuatro en cuatro, sigue poniendo un `YIELD` y aciertan todos:
+
+<Salida ejemplo="simt/el-de-al-lado" paso="mirando-desplegado" />
+
+NVIDIA no explica cuándo se cede el control y cuándo no, así que un programa no puede apoyarse en ninguno de los dos resultados.
 
 </Nota>
 
@@ -458,7 +472,7 @@ Con `ancho` igual a 32, dibuja los hilos del 0 al 63 y marca dónde empieza cada
 
 De 1 a 16 no cambia nada, porque todos los warps ya estaban divididos. Con 32, cada grupo empieza ahora a mitad de un warp. Los grupos siguen siendo de 32 hilos, pero cada warp coge medio grupo de cada, y se vuelve a pagar el doble.
 
-Con 64 y con 128 hay warps enteros y warps partidos. Los cambios de grupo caen en los hilos 48, 112, 176 y 240, o solo en el 112 y el 240, así que se parten cuatro de los ocho warps de cada bloque, o dos. El tiempo baja menos de lo que esa cuenta hace esperar. El kernel no termina hasta que termina su último warp, y los partidos dan el doble de vueltas que los demás.
+Con 64 y con 128 hay warps enteros y warps partidos. Los cambios de grupo caen en los hilos 48, 112, 176 y 240, o solo en el 112 y el 240, así que se parten cuatro de los ocho warps de cada bloque, o dos. El tiempo baja menos de lo que esa cuenta hace esperar, y la razón es la misma por la que un warp solo no llenaba un planificador. Los warps enteros acaban antes y se van. En cada SM se quedan 24 partidos en el primer caso y 12 en el segundo, que son seis o tres por planificador, y les falta media faena. Cada vuelta del bucle es una cadena de instrucciones que se esperan unas a otras. Con tan pocos warps ya no se tapan esas esperas, y el planificador pasa ciclos sin lanzar nada.
 
 El fallo habitual es fijarse en el tamaño de los grupos. Hace falta también que empiecen donde empieza un warp.
 

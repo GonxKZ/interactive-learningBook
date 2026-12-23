@@ -1,8 +1,8 @@
 {
   "id": "simt/el-de-al-lado",
-  "huella": "afbd5340e74dc802311b441c1ec572ec36a265c5fef91f0fbbee4c8b3bfa21e7",
+  "huella": "9e5be9bf1a015f1db245e306b0ede1cf575ef29d4a7ec08029a621627fe6bbaf",
   "huellas": {
-    "manifiesto": "9df92f2a5d1aa810c2cf72dc981a8ca9ff282ffa4585fb94ff4af63bf6c75168",
+    "manifiesto": "9dc3d45c4f247e7d041942e8063191775aee2a277d5fa6eee0971bd361ab2583",
     "archivos": [
       {
         "nombre": "vecino.cu",
@@ -11,10 +11,14 @@
       {
         "nombre": "cuentas.cu",
         "huella": "d8ce38e9b646e972c12b31bd045884babde6bb26870a4d5c4b3bf529931bf0e7"
+      },
+      {
+        "nombre": "mirando.cu",
+        "huella": "e6831d8608604791bd436746d2c90d124b1fa4862828a001e8c1725cf56cf2b6"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:30:29.827Z",
+  "ejecutado": "2026-12-23T04:18:26.234Z",
   "herramientas": {
     "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -50,6 +54,22 @@
     {
       "id": "solo-cuentas",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuentas.cu -o cuentas && ./cuentas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de los 32, leen bien 32\n",
+      "errores": ""
+    },
+    {
+      "id": "mirando",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 mirando.cu -o mirando && ./mirando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de los 32, leen bien 8\n",
+      "errores": ""
+    },
+    {
+      "id": "mirando-desplegado",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DDESPLEGAR mirando.cu -o desplegado && ./desplegado",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "de los 32, leen bien 32\n",

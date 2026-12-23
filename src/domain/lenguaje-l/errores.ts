@@ -117,12 +117,19 @@ export const insertarDetras = ({ fin }: Tramo, nuevo: string, rotulo: string): A
   cambios: [{ tramo: { inicio: fin, fin }, nuevo }],
 });
 
+/** Lo que suena como una i al principio: también una y sola, que se lee «i griega», y no «hielo». */
+const EMPIEZA_POR_I = /^`?(?:h?[ií](?!e)|y(?![\p{L}\p{N}_]))/iu;
+const EMPIEZA_POR_O = /^`?h?[oó]/iu;
+
 /** Une nombres como se leen en una frase: «x, y o z». */
 export function enumerar(partes: readonly string[], union: 'y' | 'o' = 'y'): string {
   const ultima = partes.at(-1);
   if (ultima === undefined) return '';
   const resto = partes.slice(0, -1);
-  return resto.length === 0 ? ultima : `${resto.join(', ')} ${union} ${ultima}`;
+  if (resto.length === 0) return ultima;
+  // «i» y «o» chocan con la palabra que las une: se dice «x e y» y «siete u ocho».
+  const choca = (union === 'y' ? EMPIEZA_POR_I : EMPIEZA_POR_O).test(ultima);
+  return `${resto.join(', ')} ${choca ? { y: 'e', o: 'u' }[union] : union} ${ultima}`;
 }
 
 /** Un trozo de programa dentro de un mensaje. Un código no puede llevar un acento grave: entonces, comillas. */

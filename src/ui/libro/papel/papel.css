@@ -781,7 +781,7 @@
   /* — La tira de bits ——————————————————————————————————————————————— */
 
   .bits {
-    /* Un byte entero, con su nombre a un lado y su valor al otro, cabe en el teléfono más estrecho. */
+    /* Los ocho bits de un byte caben en un renglón en el teléfono más estrecho. */
     --casilla: clamp(1.5rem, (100cqi - 5rem) / 8, 1.75rem);
     container-type: inline-size;
     font-variant-numeric: tabular-nums;
@@ -883,15 +883,25 @@
 
   /* El 1 lleva tinta. Se distingue por el relleno y por la cifra, además de por el tono. */
   .bits__bit[data-bit='1'] > b {
-    border-color: var(--tinta);
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    border: var(--canto-del-1, var(--trazo)) solid var(--tinta);
+    background: var(--fondo-del-1, var(--tinta));
+    color: var(--cifra-del-1, var(--papel-elevado));
     font-weight: 700;
   }
 
   /* Entre dos unos seguidos, un hilo de papel. */
   .bits__bit[data-bit='1'] + .bits__bit[data-bit='1'] > b {
-    border-inline-start-color: var(--papel-elevado);
+    border-inline-start-color: var(--hilo-entre-unos, var(--papel-elevado));
+  }
+
+  /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el 1 es una casilla de canto grueso. */
+  @media print, (forced-colors: active) {
+    .bits {
+      --canto-del-1: 0.1875rem;
+      --fondo-del-1: none;
+      --cifra-del-1: var(--tinta);
+      --hilo-entre-unos: var(--tinta);
+    }
   }
 
   .bits__bit[data-bit='vacio'] > b {
@@ -911,7 +921,7 @@
   }
 
   .bits__bit[data-cambiada][data-bit='1'] > b:not([data-en-camino]) {
-    color: var(--papel-elevado);
+    color: var(--cifra-del-1, var(--papel-elevado));
   }
 
   .bits__peso {
@@ -959,10 +969,54 @@
     max-inline-size: none;
   }
 
+  .bits[data-forma='cinta'] :is(.bits__grupo, .bits__octeto) {
+    flex: none;
+    max-inline-size: none;
+  }
+
+  .bits[data-forma='cinta'] .bits__fila {
+    flex-wrap: nowrap;
+  }
+
+  /* En un sitio estrecho, el nombre y lo que vale cada fila van encima de sus casillas y no a su lado. */
+  @container (inline-size < 14.25rem) {
+    .bits:not([data-forma='cinta']) .bits__octeto {
+      display: grid;
+      justify-items: start;
+    }
+
+    .bits__desde {
+      inline-size: auto;
+    }
+  }
+
+  @container (inline-size < 17rem) {
+    .bits[data-forma='por-bytes'] .bits__grupo {
+      grid-template: 'nombre pie' auto 'filas filas' auto / 1fr auto;
+      row-gap: 0;
+      justify-content: start;
+    }
+
+    .bits[data-forma='por-bytes'] .bits__nombre {
+      grid-area: nombre;
+    }
+
+    .bits[data-forma='por-bytes'] .bits__pie {
+      grid-area: pie;
+    }
+
+    .bits[data-forma='por-bytes'] .bits__filas {
+      grid-area: filas;
+    }
+  }
+
   /* Con sitio, dos o cuatro bytes por renglón: nunca tres, que descuadran las filas. */
   @container (inline-size >= 30.25rem) {
-    .bits:not([data-forma='cinta']) .bits__filas:has(> :nth-child(2)) {
+    .bits:not([data-forma='cinta']):has(.bits__filas > :nth-child(2)) .bits__filas {
       --casilla: 1.5rem;
+    }
+
+    .bits:not([data-forma='cinta']) .bits__filas:has(> :nth-child(2)) {
       grid-template-columns: repeat(2, minmax(0, max-content));
     }
 

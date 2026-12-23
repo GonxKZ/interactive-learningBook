@@ -1,0 +1,23 @@
+{
+  "id": "vldb-1997-jagadish-incremental-organization",
+  "title": "Incremental Organization for Data Recording and Warehousing",
+  "authors": ["H. V. Jagadish", "P. P. S. Narayan", "S. Seshadri", "S. Sudarshan", "Rama Kanneganti"],
+  "year": 1997,
+  "first_year": 1997,
+  "edition": "las actas de VLDB 1997, páginas 16 a 25",
+  "opened": "2026-12-22",
+  "chapters": ["arboles-lsm"],
+  "category": "paper",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["LSM-Tree", "fusión por tamaños", "B+-Tree"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.vldb.org/conf/1997/P016.PDF",
+  "access_group": "author_or_institutional_repo",
+  "access_type": "version_autor_o_repositorio_institucional",
+  "license": "VLDB Endowment, 1997: se puede copiar sin ánimo de lucro y con su aviso",
+  "license_family": "Author-Authorized Free Distribution",
+  "related_ids": ["16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree"],
+  "why_essential": "Describe paso a paso la fusión por tamaños, aunque no la llama así: cuando un nivel junta K tandas ordenadas, se funden en una sola del nivel siguiente.",
+  "web_ready_summary": "Dos maneras de guardar un caudal continuo de datos sin pagar una escritura en disco por cada uno. La primera, *stepped-merge*, es una variante del árbol LSM pensada por separado, y el artículo explica en qué se diferencian."
+}

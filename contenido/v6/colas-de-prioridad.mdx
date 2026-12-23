@@ -201,7 +201,7 @@ Quince veces menos que aristas. En las calles son doce veces menos.
   </Respuesta>
 </Predice>
 
-Para que haya que bajar una clave, el camino nuevo tiene que ser mejor que todos los anteriores. Si llegaran en cualquier orden, el segundo mejoraría al primero la mitad de las veces, el tercero sería el mejor un tercio de las veces, y así hasta el treinta. La suma es casi tres por vértice. Salen dos, porque además los últimos llegan cuando el vértice ya está fuera.
+Para que haya que bajar una clave, el camino nuevo tiene que ser mejor que todos los anteriores. Si llegaran en cualquier orden, el segundo mejoraría al primero la mitad de las veces, el tercero sería el mejor un tercio de las veces, y así hasta el treinta. La suma es casi tres por vértice. Salen dos, porque el orden no es cualquiera. Dijkstra saca primero a los más cercanos, así que los caminos que se encuentran tarde ya empiezan con más distancia, y los últimos llegan cuando el vértice ya está fuera.
 
 `std::priority_queue` no sabe bajar una clave. Con ella se mete el vértice otra vez, con la distancia nueva, y al sacar se tiran los que ya no valen:
 
@@ -243,7 +243,7 @@ Hecho sin más, estropea la cuenta de antes. Cortando nietos se podría llegar a
 
 <Salida ejemplo="colas-de-prioridad/fibonacci" paso="bajar" />
 
-El asterisco es la marca. El 71 baja a 5 y se corta, y su padre, el 15, queda marcado. Luego baja el 28, que también colgaba del 15. Es el segundo que pierde, así que el 15 se corta y la marca pasa al 9. Cuando le toca al 22, el 9 ya la tenía y se corta también. Encima está el 7, que es una raíz, y a esas no se las marca.
+El asterisco es la marca, y el número que va detrás de cada bajada, los cortes que ha provocado. El 71 baja a 5 y se corta, y su padre, el 15, queda marcado. Luego baja el 28, que también colgaba del 15. Es el segundo que pierde, así que el 15 se corta y la marca pasa al 9. Cuando le toca al 22, el 9 ya la tenía y se corta también. Encima está el 7, que es una raíz, y a esas no se las marca.
 
 <Instrumento id="ins-fibonacci-cortes" />
 
@@ -273,7 +273,7 @@ Aquí están los ciclos por vértice de Dijkstra con cuatro colas. Las calles so
 
 <Salida ejemplo="colas-de-prioridad/caminos" paso="resumen" />
 
-Con cien aristas por vértice, el de Fibonacci tarda casi el doble que el de cuatro hijos. En las calles, más del triple. La fila «repitiendo» es `std::priority_queue` con los vértices repetidos, y aguanta bastante bien mientras las bajadas sean pocas.
+Con cien aristas por vértice, el de Fibonacci tarda alrededor del doble que el de cuatro hijos. En las calles, más del triple. La fila «repitiendo» es `std::priority_queue` con los vértices repetidos, y aguanta bastante bien mientras las bajadas sean pocas.
 
 Al montículo de Fibonacci la teoría le daba la ventaja en la última columna, y para dársela contaba una bajada por arista. Hay unas pocas por vértice. Con tan pocas no queda casi nada que ahorrar, y lo demás sí se paga. Cada vez que se saca hay que ir de nodo en nodo por la lista de sueltos y después colgar unos de otros, y cada puntero que se sigue lleva a una parte distinta de la memoria.
 
@@ -338,7 +338,7 @@ Los cuatro hermanos de un nodo están seguidos, y traer uno es traerlos todos. S
 
 Con saltos es al revés. El de dos hijos ya no espera en cada piso, y el de cuatro tiene tres `if` por piso que se pueden fallar. Gana el de dos, por 897 a 1074. Que con muchos números convengan cuatro hijos es verdad mientras cada piso obligue a esperar, que es lo que pasa cuando se elige sin saltar, y deja de serlo en cuanto las líneas llegan por adelantado.
 
-La última fila tiene dieciséis hijos, que con números de 4 bytes llenan una línea justa. Este ordenador compara los dieciséis con una instrucción, y encontrar al menor deja de costar quince comparaciones:
+La última fila tiene dieciséis hijos, que con números de 4 bytes llenan una línea justa. Este ordenador compara varios números a la vez, y para encontrar al menor le bastan cuatro comparaciones en lugar de quince. La primera enfrenta a ocho con otros ocho, y las siguientes, a cuatro con cuatro, a dos con dos y a uno con uno. Otra más dice en qué casilla estaba:
 
 <Codigo ejemplo="colas-de-prioridad/aridad" archivo="d-ario.hpp" region="de-golpe" />
 
@@ -368,7 +368,7 @@ Lo más que puede bajar un nodo es lo que hay hasta la hoja más honda de debajo
 
 Dibuja para cada nodo otro camino. Un paso a la derecha y después siempre a la izquierda. Dos de esos caminos no comparten ninguna línea. Una línea que va a la derecha solo puede ser el primer paso de uno, el del nodo del que sale. Una que va a la izquierda es del camino que empezó más arriba, en el último giro a la derecha, y ese también es uno solo. Las líneas que van siempre a la izquierda desde la raíz no son de nadie.
 
-A veces el camino nuevo es un paso más corto de lo que el nodo puede bajar. Pasa cuando la rama derecha tiene un piso menos que la izquierda, y en cada piso hay como mucho un nodo así, el que tiene debajo el final de la última fila. Los pasos que faltan son como mucho tantos como las líneas que bajan desde la raíz por la izquierda, y esas no las había usado nadie.
+A veces el camino nuevo es un paso más corto de lo que el nodo puede bajar. Pasa cuando la rama derecha tiene un piso menos que la izquierda, y en cada piso hay como mucho un nodo así, el que tiene debajo el final de la última fila. Si ese nodo tiene un solo hijo, no hay camino a la derecha y también le falta un paso. Los pasos que faltan son como mucho tantos como las líneas que bajan desde la raíz por la izquierda, y esas no las había usado nadie.
 
 El máximo exacto es n menos los unos que tiene n escrito en binario. Con 15 son 15 − 4.
 

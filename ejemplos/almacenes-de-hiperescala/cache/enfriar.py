@@ -17,7 +17,7 @@ pesos = list(accumulate(1 / n for n in range(1, CLAVES + 1)))
 
 
 # region: servicio
-def servicio(tope, segundos, se_vacia):
+def servicio(tope, guarda_tarde, segundos, se_vacia):
     """De cada cien peticiones de cada segundo, cuántas se contestan a
     tiempo. En la cola de la base no caben más de `tope`."""
     azar = random.Random(2019)
@@ -37,21 +37,23 @@ def servicio(tope, segundos, se_vacia):
                 cola.append((ahora, clave))
         for _ in range(min(len(cola), int(AGUANTA * PASO))):
             llego, clave = cola.popleft()
-            if ahora - llego < PACIENCIA:
+            a_tiempo = ahora - llego < PACIENCIA
+            bien[int(ahora)] += a_tiempo
+            if a_tiempo or guarda_tarde:
                 cache[clave] = ahora + CADUCA
-                bien[int(ahora)] += 1
-            # Si no, quien preguntó ya se ha ido y nadie lo guarda.
     return [100 * n / PIDEN for n in bien], van, len(cola)
 # endregion
 
 
 SE_VACIA, SEGUNDOS = 300, 600
-maneras = [("sin tope", float("inf")), ("con tope", 100)]
-salen = [servicio(tope, SEGUNDOS, SE_VACIA) for _, tope in maneras]
+maneras = [("lo tira", float("inf"), False),
+           ("lo guarda", float("inf"), True), ("con tope", 100, False)]
+salen = [servicio(tope, guarda, SEGUNDOS, SE_VACIA)
+         for _, tope, guarda in maneras]
 print(f"antes, de {PIDEN} peticiones por segundo pasan a la base"
       f" {sum(salen[0][1][240:300]) // 60}")
 print("se contestan a tiempo, de cada cien")
-print(f"{'':20}" + "".join(f"{nombre:>10}" for nombre, _ in maneras))
+print(f"{'':20}" + "".join(f"{nombre:>10}" for nombre, _, _ in maneras))
 for cuando in 299, 300, 301, 310, 350, 370, 400, 599:
     nombre = f"{cuando - SE_VACIA:+4} s" if cuando >= 300 else "antes"
     print(f"{nombre:20}"

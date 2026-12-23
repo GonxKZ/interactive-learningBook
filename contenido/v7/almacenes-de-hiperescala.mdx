@@ -1,9 +1,9 @@
 Un servicio contesta 2000 peticiones por segundo. Casi todas las saca de una caché que alguien puso hace dos años, y a la base de datos, que aguanta 400 consultas por segundo, le llegan menos de 200. Una noche se reinicia la caché y arranca vacía.
 
-<Predice id="la-cache-vacia" pregunta="La base de datos puede con el doble de lo que recibía, y quien lleva un segundo esperando se va. ¿Cuánto tarda el servicio en volver a contestar a todo el mundo?" ejemplo="almacenes-de-hiperescala/cache" paso="enfriar">
+<Predice id="la-cache-vacia" pregunta="La base de datos puede con el doble de lo que recibía. Si tarda más de un segundo, el servicio deja de esperar y tira lo que llegue después. ¿Cuánto tarda el servicio en volver a contestar a todo el mundo?" ejemplo="almacenes-de-hiperescala/cache" paso="enfriar">
   <Opcion>Unos segundos, lo que cuesta traer lo más pedido</Opcion>
   <Opcion>Un minuto, que es lo que dura cada cosa en la caché</Opcion>
-  <Opcion salida=" +70 s                       0       100">No vuelve</Opcion>
+  <Opcion salida=" +70 s                       0       100       100">No vuelve</Opcion>
   <Respuesta>
   No vuelve. A los cinco minutos sigue sin contestar a nadie, con la base de datos trabajando sin parar.
   </Respuesta>
@@ -11,7 +11,7 @@ Un servicio contesta 2000 peticiones por segundo. Casi todas las saca de una cac
 
 La base no está rota y la caché tampoco. Lo que ha pasado es que, sin la caché, el servicio era otro, y nadie lo había visto funcionar.
 
-Facebook y Amazon contaron entre 2010 y 2019 cómo guardaban cinco cosas distintas, las respuestas de sus bases de datos, las amistades, las fotos, las medidas de sus máquinas y las propias bases. Ningún programa de los que había aguantaba tanto, y cada vez que hicieron uno nuevo empezaron por mirar cuántos bytes ocupaba lo que querían guardar. Han pasado años y todo eso ha seguido cambiando. Aquí está como era cuando lo publicaron.
+Facebook y Amazon contaron entre 2010 y 2017 cómo guardaban cinco cosas distintas, las respuestas de sus bases de datos, las amistades, las fotos, las medidas de sus máquinas y las propias bases. Ningún programa de los que había aguantaba tanto, y cada vez que hicieron uno nuevo empezaron por mirar cuántos bytes ocupaba lo que querían guardar. Han pasado años y todo eso ha seguido cambiando. Aquí está como era cuando lo publicaron.
 
 ## La caché que nadie recuerda haber puesto
 
@@ -37,11 +37,11 @@ El fondo del asunto es que hay dos servicios. Uno contesta de memoria y otro va 
 
 <Salida ejemplo="almacenes-de-hiperescala/cache" paso="enfriar" />
 
-En el primer segundo entra en la caché lo más pedido, y con eso se contesta a más de la mitad. Lo demás hace cola en la base, y llega más deprisa de lo que sale. Al poco la cola mide más de un segundo. Desde ese momento, cuando la base contesta algo ya no hay nadie esperándolo, y como el que tenía que guardarlo en la caché era el que ha dejado de esperar, no se guarda. La base trabaja al cien por cien para nadie. Un minuto después caduca lo que había entrado al principio, y ya no queda nada.
+En el primer segundo entra en la caché lo más pedido, y con eso se contesta a más de la mitad. Lo demás hace cola en la base, y llega más deprisa de lo que sale. Al poco la cola mide más de un segundo. Desde ese momento, cuando la base contesta algo ya no hay nadie esperándolo, y como el que tenía que guardarlo en la caché era el que ha dejado de esperar, se tira. La base trabaja al cien por cien para nadie. Un minuto después caduca lo que había entrado al principio, y ya no queda nada. Lo hemos probado también con una base que aguanta 600, el triple de lo que le llegaba un día normal, y se hunde igual.
 
-Con una base que aguantara 800 se habría arreglado solo. Lo hemos probado también con 600, el triple de lo que le llegaba un día normal, y se hunde igual.
+El remedio más barato está en la segunda columna. Quien preguntó se ha ido, pero la respuesta es buena, y si se guarda le sirve al siguiente. En menos de un minuto vuelve a estar todo dentro. Con una base que solo pudiera con 300 no bastaría, porque lo que entró primero caduca antes de que haya entrado lo demás.
 
-La segunda columna es el mismo servicio con una línea distinta. En la cola de la base no caben más de cien, y a los demás se les dice que no enseguida. Es <T id="descarte-de-carga">descarte de carga</T>, lo que se cuenta en <C id="colas-y-contrapresion" />. Los que caben se atienden a tiempo, lo suyo se guarda, y en veinte segundos está todo dentro. En Amazon ponen ese tope, y además prueban de vez en cuando el servicio con la caché apagada, para ver si es verdad que aguanta <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 4" />.
+La tercera columna tira lo que llega tarde, como la primera, y lo que cambia es que no deja que llegue tarde nada. En la cola de la base no caben más de cien, y a los demás se les dice que no enseguida. Es <T id="descarte-de-carga">descarte de carga</T>, lo que se cuenta en <C id="colas-y-contrapresion" />. Los que caben se atienden a tiempo, lo suyo se guarda, y en veinte segundos está todo dentro. En Amazon ponen ese tope, y además prueban de vez en cuando el servicio con la caché apagada, para ver si es verdad que aguanta <F id="16_gui_2019_aws_builders_library_caching_challenges_strategies" en="p. 4" />.
 
 ### Dentro o fuera, en medio o al lado
 
@@ -65,7 +65,7 @@ Cuando no cabe más hay que echar algo, y casi todas echan lo que lleva más tie
 
 <Salida ejemplo="almacenes-de-hiperescala/cache" paso="tamano" />
 
-En la primera columna lo segundo más pedido se pide la mitad que lo primero, lo tercero un tercio, y así, que es una forma muy corriente de repartirse. Con sitio para una de cada cien cosas se acierta el 43 %, y para acercarse al 90 hay que guardar la mitad de todo. En la segunda se pide todo por igual, y una caché que guarda el diez por ciento acierta el diez por ciento. Si tus usuarios hacen eso, no pongas una caché.
+En la primera columna lo segundo más pedido se pide la mitad que lo primero, lo tercero un tercio, y así, que es una forma muy corriente de repartirse. Con sitio para una de cada cien cosas se acierta el 43 %, y para acercarse al 90 hay que guardar la mitad de todo. En la segunda se pide todo por igual, y una caché que guarda el diez por ciento acierta el diez por ciento. Si tus usuarios hacen eso, una caché pequeña no te ahorra nada.
 
 ## Mil millones de preguntas por segundo
 
@@ -145,7 +145,7 @@ Una sola caché enorme tiene sus problemas, y Facebook puso varias, cada una con
 
 Podría ir avisando el servidor web. Tendría que mandar muchos mensajes sueltos, y si uno se pierde, o si un error de configuración manda los borrados a donde no es, después no hay manera de saber cuáles faltan. Les pasó, y la única cura era reiniciar todas las cachés poco a poco <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, pp. 6-7" />.
 
-Lo que hicieron fue meter las claves que hay que borrar en la propia orden SQL. Cuando la transacción se confirma quedan apuntadas en el <T id="registro-de-escritura-anticipada">diario</T> de MySQL, que va a estar bien escrito porque de él depende la base entera. En cada base, un programa llamado mcsqueal va leyendo ese diario, saca los borrados y los reparte. Los manda en paquetes, y en cada uno caben 18 veces más que antes. Si algo se pierde, se vuelve a leer desde donde haga falta <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, pp. 6-7" />. En <C id="patrones-de-la-nube" /> la misma idea se llama <T id="bandeja-de-salida" adelanto="el mensaje se apunta en la misma transacción que el cambio, y otro programa lo manda después">bandeja de salida</T>.
+Lo que hicieron fue meter las claves que hay que borrar en la propia orden SQL. Cuando la transacción se confirma quedan apuntadas en el <T id="registro-de-escritura-anticipada">diario</T> de MySQL, que va a estar bien escrito porque de él depende la base entera. En cada base, un programa llamado mcsqueal va leyendo ese diario, saca los borrados y los reparte. Los manda en paquetes, y en cada uno van 18 veces más que antes. Si algo se pierde, se vuelve a leer desde donde haga falta <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, pp. 6-7" />. En <C id="patrones-de-la-nube" /> la misma idea se llama <T id="bandeja-de-salida" adelanto="el mensaje se apunta en la misma transacción que el cambio, y otro programa lo manda después">bandeja de salida</T>.
 
 Casi todos esos borrados sobran. Solo en el 4 % había algo que borrar <F id="16_pap_2013_nishtala_scaling_memcache_at_facebook_nsdi" en="§4.1, p. 6" />.
 
@@ -190,7 +190,7 @@ Todo eso estaba antes en memcached, con la lista entera guardada en una clave.
 
 <Salida ejemplo="almacenes-de-hiperescala/grafo" paso="listas" />
 
-La diferencia está en que la segunda sabe qué guarda. Puede poner el comentario nuevo delante, devolver solo lo que se pide, y contestar que no hay ninguno cuando la cuenta es cero sin preguntar a nadie. A memcached se le podría enseñar a manejar listas. Lo difícil es que varios servidores cambien la misma lista a la vez y no se estropee, y para eso alguien tiene que poner orden <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§2.1, p. 2" />.
+Las dos empiezan el segundo con la lista dentro. La diferencia está en que la segunda sabe qué guarda. Puede poner el comentario nuevo delante, devolver solo lo que se pide, y contestar que no hay ninguno cuando la cuenta es cero sin preguntar a nadie. A memcached se le podría enseñar a manejar listas. Lo difícil es que varios servidores cambien la misma lista a la vez y no se estropee, y para eso alguien tiene que poner orden <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§2.1, p. 2" />.
 
 ### Seguidores y líderes
 
@@ -394,7 +394,7 @@ En Amazon llaman zona a un grupo de edificios con su corriente y su red, que se 
 
 En un sistema con miles de discos hay siempre alguno roto. El día que se inunda una zona, a algunos datos les faltaba ya una copia en otra, y con tres se quedan en una. No se puede saber si esa es la buena. Con seis copias, dos por zona, cuatro para escribir y tres para leer, se puede perder una zona y seguir escribiendo, y perder además otra copia sin que se pierda ningún dato. De esas tres que quedan se vuelven a hacer las demás.
 
-Solo falla si antes de reponer una copia se rompe otra, y para que eso no pase hay que darse prisa. La base se parte en segmentos de 10 GB, y cada uno tiene sus seis copias en máquinas distintas de las de los demás. Copiar uno por una red de 10 Gb por segundo son unos diez segundos <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.2, pp. 2-3" />. Un disco de varios terabytes tardaría horas. Como romper y reponer un segmento es tan normal, lo aprovechan para otras cosas. Si una máquina va muy cargada, o si hay que instalarle algo, la dan por rota un rato <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.3, p. 3" />.
+Solo falla si antes de reponer una copia se rompe otra, y para que eso no pase hay que darse prisa. La base se parte en segmentos de 10 GB, y cada uno tiene sus seis copias en máquinas distintas de las de los demás. Copiar uno por una red de 10 Gb por segundo, si no va nada más por ella, son unos diez segundos <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.2, pp. 2-3" />. Un disco de varios terabytes tardaría horas. Como romper y reponer un segmento es tan normal, lo aprovechan para otras cosas. Si una máquina va muy cargada, o si hay que instalarle algo, la dan por rota un rato <F id="16_pap_2017_verbitski_amazon_aurora_cloud_native_rdbms_sigmod" en="§2.3, p. 3" />.
 
 ### El diario avanza solo
 
@@ -433,9 +433,9 @@ Poniendo los tamaños juntos se ve de dónde salió cada diseño:
 
 </Comparativa>
 
-Los índices de todas las fotos eran 139 TB y pasaron a 2,6. Las medidas de un día, 16 y 1,4. En los dos casos cambió lo mismo, que pasó a caber en la memoria de unas cuantas máquinas algo que antes había que ir a buscar al disco. Cuando Gorilla se puso en marcha, las 26 horas cabían en veinte <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4, p. 4" />.
+Los índices de todas las fotos habrían sido 139 TB y se quedaron en 2,6. Las medidas de un día pasaron de 16 a 1,4. En los dos casos cambió lo mismo, que pasó a caber en la memoria de unas cuantas máquinas algo que antes había que ir a buscar al disco. Cuando Gorilla se puso en marcha, las 26 horas cabían en veinte <F id="16_pap_2015_pelkonen_gorilla_time_series_database_vldb" en="§4, p. 4" />.
 
-TAO gana menos en cada entrada, y le compensa porque casi siempre se pregunta por algo que no existe. El 45 % de las veces que se pide una cuenta, la respuesta es cero <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§7, p. 8" />, y para guardar un cero bastan 10 bytes. Memcached no sabe qué guarda, y no puede quitar nada. Sirve para cualquier cosa.
+TAO gana menos en cada entrada, y le compensa porque muchas veces se pregunta por algo que no existe. El 45 % de las veces que se pide una cuenta, la respuesta es cero <F id="16_pap_2013_bronson_tao_facebook_social_graph_usenix_atc" en="§7, p. 8" />, y para guardar un cero bastan 10 bytes. Memcached no sabe qué guarda, y no puede quitar nada. Sirve para cualquier cosa.
 
 Cada byte que falta es algo que ya no se puede hacer. A una foto de Haystack no se le puede cambiar el dueño en el sistema de archivos, porque no tiene. Gorilla no sabe qué pasó anteayer, y en Aurora no pueden escribir dos máquinas a la vez. Ellos tenían contado lo que perdían. Con 64 GB de memoria caben los inodos enteros de 119 millones de fotos, y quien tenga menos que esas puede dejarlas en un sistema de archivos corriente y no perder nada.
 
@@ -483,7 +483,7 @@ Cuenta las que quedan en el peor caso, que con cinco copias es perder una de las
 
 1. Quedan tres copias. Se puede leer y no escribir, y con esas tres se hacen otras. Con una máquina más quedan dos, y no se puede ni leer, porque puede que ninguna tenga lo último.
 2. Perder una zona de las de dos deja tres, y se sigue leyendo y escribiendo. Perder además otra copia deja dos, y se para todo. Ese es justo el caso que querían aguantar.
-3. Son 160 segundos en lugar de 8. En ese rato hay veinte veces más posibilidades de que se rompa otra copia de las mismas, y es entonces cuando una zona que se apaga hace daño de verdad.
+3. Son 160 segundos en lugar de 8, contando solo los bytes. En ese rato hay veinte veces más posibilidades de que se rompa otra copia de las mismas, y es entonces cuando una zona que se apaga hace daño de verdad.
 
 </Solucion>
 

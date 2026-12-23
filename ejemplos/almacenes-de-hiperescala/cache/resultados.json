@@ -1,12 +1,12 @@
 {
   "id": "almacenes-de-hiperescala/cache",
-  "huella": "f1ffabf02de182fc4788eff8d08967d365178f90c2eb2045634605b7ae3cebcc",
+  "huella": "50f38c62b9fcbc29b833e3e2bd1327dd51dbd76e510b4f3cc0c6406b05f13790",
   "huellas": {
     "manifiesto": "d04239fe3352cb4a1f11596a0920f7e08f5b718ed76a65ad15f3a5a5718a0e71",
     "archivos": [
       {
         "nombre": "enfriar.py",
-        "huella": "cbf4c968f59af26a99d3f64a704b57cc194b62a3c6c3cccdd0329aae94d5b876"
+        "huella": "f89eae6dcdbed82601f991381a9999dffcb9d6d35a5ed73a4111e8c7eb7e2b90"
       },
       {
         "nombre": "tamano.py",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:43:38.646Z",
+  "ejecutado": "2026-12-23T14:32:03.029Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -26,7 +26,7 @@
       "orden": "python3 enfriar.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "antes, de 2000 peticiones por segundo pasan a la base 194\nse contestan a tiempo, de cada cien\n                      sin tope  con tope\nantes                      100       100\n  +0 s                      58        59\n  +1 s                      58        75\n +10 s                      50        98\n +50 s                      53       100\n +70 s                       0       100\n+100 s                       0       100\n+299 s                       0       100\nesperan en la base     417 925         0\n",
+      "salida": "antes, de 2000 peticiones por segundo pasan a la base 194\nse contestan a tiempo, de cada cien\n                       lo tira lo guarda  con tope\nantes                      100       100       100\n  +0 s                      58        58        59\n  +1 s                      58        60        75\n +10 s                      50        76        98\n +50 s                      53       100       100\n +70 s                       0       100       100\n+100 s                       0       100       100\n+299 s                       0       100       100\nesperan en la base     417 925         0         0\n",
       "errores": ""
     },
     {

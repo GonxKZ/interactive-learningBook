@@ -1834,7 +1834,7 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2023-cpython-refcount-qsbr-nogil'],
       instrumentos: ['ins-conteo-y-ciclos'],
       laminas: ['lam-cabecera-pyobject'],
-      rayosx: ['rx-pyobject-con-ctypes'],
+      rayosx: ['rx-contar-una-referencia'],
       terminos: ['objeto-inmortal', 'recolector-de-ciclos', 'conteo-sesgado'],
       fuentes: [
         '09-2026-cpython-include-object',

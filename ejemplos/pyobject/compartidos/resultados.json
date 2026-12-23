@@ -1,0 +1,29 @@
+{
+  "id": "pyobject/compartidos",
+  "huella": "f9118719f33fcf43845a13503cac756d839886cda0878dd4944fde17ba17e0d9",
+  "huellas": {
+    "manifiesto": "4a3064659c9a99537313168a92c6f06d4975c62b0528e696a5986ed0fb3795f1",
+    "archivos": [
+      {
+        "nombre": "textos.py",
+        "huella": "c5c99bea0692612f0f1ee6b5fae0722e7c8bf3645495aca85c90a2a8247323fd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:20:31.994Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 textos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritos:  True\npegado:    False True\ninternado: True\nen la tabla: True False\na True\nñ True\n€ False\n",
+      "errores": ""
+    }
+  ]
+}

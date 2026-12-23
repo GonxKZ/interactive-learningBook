@@ -16,7 +16,7 @@ interface Franja {
 /**
  * Cuánto hay que correr el listado para que se vea la línea que toca. Se enseña el primero de sus bloques que
  * quepa entero, desde el principio, y así no se mueve mientras se siga en él. Si no cabe ninguno, la línea va por
- * el medio del último, sin partir el renglón de arriba.
+ * el medio del último, sin partir el renglón de arriba mientras no se corte ella.
  */
 export function asomar(bloques: readonly Franja[], linea: Franja, alto: number, renglon: number): number {
   const cabe = bloques.find(({ arriba, abajo }) => abajo - arriba <= alto);
@@ -24,7 +24,7 @@ export function asomar(bloques: readonly Franja[], linea: Franja, alto: number, 
   const { arriba, abajo } = bloques.at(-1) ?? linea;
   const enMedio = Math.round((linea.arriba + linea.abajo - alto) / 2 / renglon) * renglon;
   // Si ella sola no cabe, desde donde empieza.
-  return Math.min(linea.arriba, Math.max(arriba, Math.min(abajo - alto, enMedio)));
+  return Math.min(linea.arriba, Math.max(arriba, linea.abajo - alto, Math.min(abajo - alto, enMedio)));
 }
 
 /** Cuánto hay que correr una hoja, y nada más, para que se vea entero lo que ha cambiado. */
@@ -79,7 +79,7 @@ const ENTRE_HILOS = 3;
 export interface Hilo {
   readonly desde: Caja;
   readonly hasta: Caja;
-  /** La fila de la memoria que hay encima de las letras, y que un hilo no puede cruzar. */
+  /** La última fila de la hoja de `main`. Las letras van encima, y entre las dos hay una calle libre. */
   readonly caja: Caja;
   /** De un borde a otro, la hoja de `main`. */
   readonly hoja: Caja;
@@ -88,54 +88,53 @@ export interface Hilo {
 }
 
 /**
- * El camino de un puntero hasta lo que señala, siempre por el papel que queda libre entre las casillas:
+ * El camino de un puntero hasta lo que señala, siempre por el papel que queda libre entre las casillas. A la caja y a
+ * las letras se llega por la calle que las separa:
  *
- * - si lo que señala está debajo y a la vista, baja, corre de lado y baja;
- * - si está al otro lado de la caja, la rodea por el margen;
- * - si el puntero está en la hoja de al lado, sale por su izquierda y sube o baja desde la calle del medio.
+ * - desde la hoja de al lado se sale por la izquierda, y de ahí a la calle;
+ * - desde la hoja de debajo se sube a la caja, y a las letras, rodeando la caja por el margen;
+ * - si el puntero es de `main`, está encima de las letras y las rodea por el margen.
  */
 export function caminoDelHilo({ desde, hasta, caja, hoja, cual }: Hilo): string {
-  const llega = hasta.x + hasta.ancho / 2;
-  const [arriba, bajoLaCaja] = [desde.y + desde.alto, caja.y + caja.alto];
   const separado = ENTRE_HILOS * (cual + 1);
-  if (arriba <= caja.y) {
-    const sale = desde.x + desde.ancho / 2;
-    const calle = caja.y - separado;
-    if (hasta.y < bajoLaCaja) {
-      return redondear(
-        [
-          { x: sale, y: arriba },
-          { x: sale, y: calle },
-          { x: llega, y: calle },
-          { x: llega, y: hasta.y },
-        ],
-        RADIO,
-      );
-    }
-    const margen = hoja.x + ENTRE_HILOS;
-    const otraCalle = (bajoLaCaja + hasta.y) / 2;
+  const [sale, llega] = [desde.x + desde.ancho / 2, hasta.x + hasta.ancho / 2];
+  const calle = caja.y - separado;
+  const margen = hoja.x + separado - 1;
+  const esDeLaCaja = hasta.y >= caja.y;
+  const porLaCalle: readonly Punto[] = [
+    { x: llega, y: calle },
+    { x: llega, y: esDeLaCaja ? hasta.y : hasta.y + hasta.alto },
+  ];
+  if (desde.x >= hoja.x + hoja.ancho) {
+    const medio = desde.y + desde.alto / 2;
+    const izquierda = desde.x - ENTRE_HILOS - separado;
     return redondear(
-      [
-        { x: sale, y: arriba },
-        { x: sale, y: calle },
-        { x: margen, y: calle },
-        { x: margen, y: otraCalle },
-        { x: llega, y: otraCalle },
-        { x: llega, y: hasta.y },
-      ],
+      [{ x: desde.x, y: medio }, { x: izquierda, y: medio }, { x: izquierda, y: calle }, ...porLaCalle],
       RADIO,
     );
   }
-  const medio = desde.y + desde.alto / 2;
-  const calle = bajoLaCaja + separado;
-  const bajada = desde.x - ENTRE_HILOS - separado;
+  if (desde.y >= caja.y + caja.alto) {
+    const debajo = caja.y + caja.alto + separado;
+    const hastaDebajo = [
+      { x: sale, y: desde.y },
+      { x: sale, y: debajo },
+    ];
+    return redondear(
+      esDeLaCaja
+        ? [...hastaDebajo, { x: llega, y: debajo }, { x: llega, y: hasta.y + hasta.alto }]
+        : [...hastaDebajo, { x: margen, y: debajo }, { x: margen, y: calle }, ...porLaCalle],
+      RADIO,
+    );
+  }
+  const suBorde = desde.y + desde.alto;
+  const bajoSuRenglon = suBorde + separado - ENTRE_HILOS / 2;
   return redondear(
     [
-      { x: desde.x, y: medio },
-      { x: bajada, y: medio },
-      { x: bajada, y: calle },
-      { x: llega, y: calle },
-      { x: llega, y: hasta.y < bajoLaCaja ? hasta.y + hasta.alto : hasta.y },
+      { x: sale, y: suBorde },
+      { x: sale, y: bajoSuRenglon },
+      { x: margen, y: bajoSuRenglon },
+      { x: margen, y: calle },
+      ...porLaCalle,
     ],
     RADIO,
   );

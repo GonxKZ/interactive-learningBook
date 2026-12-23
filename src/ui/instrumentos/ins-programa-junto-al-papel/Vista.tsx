@@ -1,6 +1,6 @@
 /**
  * El programa impreso y, a su lado, la hoja en la que se hace la misma cuenta a mano. Debajo está la memoria: una
- * hoja de papel por cada función en marcha, con la que trabaja encima de la que espera.
+ * hoja de papel por cada función en marcha. La que trabaja va debajo de la que espera, y se ven las dos enteras.
  */
 import { useId, useRef } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement } from 'react';
@@ -138,7 +138,9 @@ function Listado({ estado, sucesos, pieza, medio }: Props) {
       const { abajo } = renglon(hasta);
       const bloques = [desde, codigo].map((cual) => ({ arriba: renglon(cual).arriba, abajo }));
       const alto = Number.parseFloat(getComputedStyle(hoja).lineHeight);
-      hoja.scrollTop = asomar(bloques, renglon(marca.numero), hoja.clientHeight, alto);
+      // La marca es algo más alta que su renglón, y es lo que se tiene que ver.
+      const senal = franja(hoja.querySelector<HTMLElement>('.junto__marca'));
+      hoja.scrollTop = asomar(bloques, senal, hoja.clientHeight, alto);
       dejarCorrer(hoja);
       contarLoQueSeVe();
     };
@@ -381,8 +383,8 @@ function Funcion({
       data-espera={espera ? '' : undefined}
       {...pieza(`llamada-${llamada.id}`)}
     >
+      <strong className="junto__quien">{llamada.funcion}</strong>
       <div className="junto__sueltas">
-        <strong>{llamada.funcion}</strong>
         {suyos
           .filter(({ objeto }) => esSuelta(objeto))
           .map(({ id, objeto: { nombre, tipo, casillas } }) => {
@@ -537,13 +539,16 @@ function Memoria(props: Props) {
         >
           <path d="M0 0 8 4 0 8z" />
         </marker>
-        {hilos.map(({ desde, hacia }) => {
+        {/* Lo que se imprime no se mide, y sin medir no se sabe por dónde va un hilo. Su valor ya dice adónde lleva. */}
+        {(props.medio === 'papel' ? [] : hilos).map(({ desde, hacia }) => {
           // El que acaba de aparecer se tiende mientras dura el paso.
           const nuevo = deAntes !== null && !deAntes.includes(desde);
           const medidas: Medidas<'--desde'> = { '--desde': nuevo ? paso - 1 : -1 };
           return (
             <path
               key={desde}
+              // Hasta que se mide el dibujo no va a ningún sitio.
+              d="M0 0"
               pathLength={1}
               markerEnd={`url(#${punta})`}
               style={medidas}

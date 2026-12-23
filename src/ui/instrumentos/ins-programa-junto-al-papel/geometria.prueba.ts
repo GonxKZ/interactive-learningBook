@@ -24,6 +24,10 @@ describe('qué parte del listado se ve', () => {
     expect(asomar(bloques, franja(380, 400), 60, 20)).toBe(340);
   });
 
+  it('si por no partir ese renglón se cortara la línea, lo parte', () => {
+    expect(asomar([franja(100, 400)], franja(176, 222), 60, 20)).toBe(162);
+  });
+
   it('una línea más alta que la ventana se ve desde donde empieza', () => {
     expect(asomar([franja(100, 400)], franja(200, 280), 60, 20)).toBe(200);
   });
@@ -107,55 +111,67 @@ describe('las esquinas redondeadas', () => {
 });
 
 describe('el camino de un hilo', () => {
-  /** En una pantalla estrecha: la función encima, la caja debajo y las letras más abajo. */
-  const estrecha = { caja: caja(10, 100, 200, 30), hoja: caja(0, 0, 220, 200) };
+  /** En una pantalla estrecha: las letras, la caja debajo y, más abajo, la hoja de la otra función. */
+  const estrecha = { caja: caja(10, 150, 200, 50), hoja: caja(0, 0, 220, 210) };
 
-  it('baja por el hueco que hay encima de la caja', () => {
-    const hilo = { ...estrecha, desde: caja(60, 50, 40, 30), hasta: caja(150, 100, 20, 30) };
+  it('desde la hoja de debajo sube a la caja', () => {
+    const hilo = { ...estrecha, desde: caja(20, 240, 40, 30), hasta: caja(150, 150, 40, 50) };
     expect(esquinas(caminoDelHilo({ ...hilo, cual: 0 }))).toEqual([
-      [80, 80],
-      [80, 97],
-      [160, 97],
-      [160, 100],
+      [40, 240],
+      [40, 203],
+      [170, 203],
+      [170, 200],
     ]);
     // El segundo no se confunde con el primero.
-    expect(esquinas(caminoDelHilo({ ...hilo, cual: 1 }))[1]).toEqual([80, 94]);
+    expect(esquinas(caminoDelHilo({ ...hilo, cual: 1 }))[1]).toEqual([40, 206]);
   });
 
   it('para llegar a las letras rodea la caja por el margen de la hoja', () => {
-    const hilo = { ...estrecha, desde: caja(120, 50, 40, 30), hasta: caja(10, 142, 24, 30), cual: 1 };
+    const hilo = { ...estrecha, desde: caja(120, 240, 40, 30), hasta: caja(10, 100, 24, 38), cual: 1 };
     expect(esquinas(caminoDelHilo(hilo))).toEqual([
-      [140, 80],
-      [140, 94],
-      [3, 94],
-      [3, 136],
-      [22, 136],
-      [22, 142],
+      [140, 240],
+      [140, 206],
+      [5, 206],
+      [5, 144],
+      [22, 144],
+      [22, 138],
     ]);
   });
 
-  /** A lo ancho: la función al lado, a la derecha de la caja y de las letras. */
-  const ancha = { caja: caja(6, 46, 300, 30), hoja: caja(0, 0, 480, 120) };
-
-  it('desde la hoja de al lado sale por la izquierda y sube a la caja desde la calle del medio', () => {
-    const hilo = { ...ancha, desde: caja(336, 46, 60, 30), hasta: caja(100, 46, 60, 30), cual: 0 };
+  it('desde una variable de `main` rodea las letras por el margen, sin pisarlas', () => {
+    const hilo = { ...estrecha, desde: caja(100, 30, 60, 30), hasta: caja(110, 150, 40, 50), cual: 0 };
     expect(esquinas(caminoDelHilo(hilo))).toEqual([
-      [336, 61],
-      [330, 61],
-      [330, 79],
-      [130, 79],
-      [130, 76],
+      [130, 60],
+      [130, 61.5],
+      [2, 61.5],
+      [2, 147],
+      [130, 147],
+      [130, 150],
     ]);
   });
 
-  it('o baja a las letras por la misma calle, sin pisar al otro', () => {
-    const hilo = { ...ancha, desde: caja(336, 80, 60, 30), hasta: caja(30, 86, 24, 30), cual: 1 };
+  /** A lo ancho: la función al lado, a la derecha. */
+  const ancha = { caja: caja(6, 86, 300, 50), hoja: caja(0, 0, 320, 140) };
+
+  it('desde la hoja de al lado sale por la izquierda y baja a la caja desde la calle', () => {
+    const hilo = { ...ancha, desde: caja(336, 30, 60, 30), hasta: caja(100, 86, 60, 50), cual: 0 };
     expect(esquinas(caminoDelHilo(hilo))).toEqual([
-      [336, 95],
-      [327, 95],
-      [327, 82],
-      [42, 82],
-      [42, 86],
+      [336, 45],
+      [330, 45],
+      [330, 83],
+      [130, 83],
+      [130, 86],
+    ]);
+  });
+
+  it('o sube a las letras por la misma calle, sin pisar al otro', () => {
+    const hilo = { ...ancha, desde: caja(336, 64, 60, 30), hasta: caja(30, 46, 24, 30), cual: 1 };
+    expect(esquinas(caminoDelHilo(hilo))).toEqual([
+      [336, 79],
+      [327, 79],
+      [327, 80],
+      [42, 80],
+      [42, 76],
     ]);
   });
 });

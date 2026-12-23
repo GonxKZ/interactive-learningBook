@@ -1,7 +1,7 @@
 /** El programa junto al papel en Chrome: la marca que avanza, las notas, el listado que se corre y lo que cabe. */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -54,12 +54,13 @@ test('al entrar en «paso» aparece su hoja, y «p» lleva hasta la partícula C
   const hilo = mesa.locator('.junto__hilos > [data-relacion]');
   await expect(hilo).toHaveAttribute('data-hacia', 'llamada-1/caja/2');
   await expect(hilo).toHaveAttribute('d', /^M/u);
-  // El que trabaja va encima y el que espera, debajo.
+  // La que trabaja va al lado o debajo de la que espera, y no la tapa.
   const [trabaja, espera] = await Promise.all([
     mesa.locator('[data-funcion="otra"]').boundingBox(),
     mesa.locator('[data-funcion="main"]').boundingBox(),
   ]);
-  expect(trabaja?.y ?? 0).toBeLessThan(espera?.y ?? 0);
+  if (trabaja === null || espera === null) throw new Error('falta alguna de las dos hojas');
+  expect(trabaja.x >= espera.x + espera.width || trabaja.y >= espera.y + espera.height).toBe(true);
   await page.keyboard.press('End');
   await expect(pieza(mesa, 'llamada-1/caja/2/x').locator('[data-valor]')).toHaveText('8');
   await expect(pieza(mesa, 'llamada-1/caja/2/v').locator('[data-valor]')).toHaveText('-1');
@@ -103,6 +104,8 @@ test('al tocar una variable se abre su nota y se señalan las líneas que la nom
   expect(papel.y >= tocada.y + tocada.height - 1 || papel.y + papel.height <= tocada.y + 1).toBe(true);
   await page.keyboard.press('Escape');
   await expect(nota).toHaveCount(0);
+  // Al cerrar la nota, el foco se queda en la variable. Se deja de mirar al irse a otra cosa.
+  await tira(mesa).focus();
   await expect(mesa.locator('.junto__renglon [data-mirada]')).toHaveCount(0);
 });
 
@@ -207,9 +210,7 @@ for (const tema of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
     await tira(mesa).press('ArrowRight');
     await pieza(mesa, 'llamada-1/rebotes').click();
-    const { violations } = await new AxeBuilder({ page })
-      .include('estratos-banco[data-escena="un-rebote"]')
-      .analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html.slice(0, 160))])).toEqual([]);
+    const faltas = await fallosDeAccesibilidad(page, 'estratos-banco[data-escena="un-rebote"]');
+    expect(faltas).toEqual([]);
   });
 }

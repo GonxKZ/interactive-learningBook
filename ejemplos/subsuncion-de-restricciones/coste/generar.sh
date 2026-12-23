@@ -25,3 +25,6 @@ n=300
   for ((i = 0; i < n; i++)); do echo "+ elige(T$i{})"; done
   echo '; }'
 } > corrientes.cpp
+# Las mismas trescientas funciones con cien llamadas, y con las trescientas escritas dos veces.
+sed '/^+ elige(T[1-9][0-9]\{2\}{})/d' conceptos.cpp > cien.cpp
+sed 's/^+ elige(T[0-9]*{})$/& &/' conceptos.cpp > repetidas.cpp

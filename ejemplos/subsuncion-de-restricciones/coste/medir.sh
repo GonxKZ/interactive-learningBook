@@ -1,13 +1,18 @@
-# El menor de cinco tiempos de procesador de cada archivo, dividido entre el del primero.
+# El tiempo de procesador de cada archivo, el menor de tres vueltas, dividido entre el del primero.
+archivos='corrientes enable conceptos cien repetidas'
+for vuelta in 1 2 3; do
+  for c in g++ clang++; do
+    for f in $archivos; do
+      ( TIMEFORMAT=%U; time $c -std=c++23 -fsyntax-only $f.cpp ) 2>> "$c-$f"
+    done
+  done
+done
 printf '%-12s %5s %5s\n' '' GCC Clang
-for f in corrientes enable conceptos; do
+for f in $archivos; do
   printf '%-12s' "$f"
   for c in g++ clang++; do
-    menor=$(for v in 1 2 3 4 5; do
-      ( TIMEFORMAT=%U; time $c -std=c++23 -fsyntax-only $f.cpp ) 2>&1
-    done | sort -n | head -1)
-    [ "$f" = corrientes ] && echo "$menor" > "base-$c"
-    awk -v t="$menor" -v b="$(cat "base-$c")" 'BEGIN { printf " %5.1f", t / b }'
+    base=$(sort -n "$c-corrientes" | head -1)
+    awk -v t="$(sort -n "$c-$f" | head -1)" -v b="$base" 'BEGIN { printf " %5.1f", t / b }'
   done
   echo
 done

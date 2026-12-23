@@ -1,6 +1,6 @@
 {
   "id": "idiomas-de-cpp-y-rust/rapido",
-  "huella": "70cbac5fe1f2c66d01e36bead1643d4989fa9469abfff9b81653eb358f2538d1",
+  "huella": "fe37df4fe25c51e62b4cb8ede7fd1c19eb829d256d08af0b5be21c04291e9a7f",
   "huellas": {
     "manifiesto": "46015069cb6367e22a140665b4909ec9882e8fbfb36fe6fbbc8016449dab330e",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "bufer.cpp",
-        "huella": "3aa7ecc1b6d19683b1dcfcd37772a0dd62d40ea9bff8a92f3ecfb29e4466afca"
+        "huella": "47ff596b71f27f869978709b0a25c0d7b9e862e2029a49ed138ee0de481fcf33"
       },
       {
         "nombre": "crece.cpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:13:33.403Z",
+  "ejecutado": "2026-12-23T09:31:03.085Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

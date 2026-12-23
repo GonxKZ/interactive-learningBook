@@ -1,6 +1,6 @@
 {
   "id": "idiomas-de-cpp-y-rust/borrado",
-  "huella": "dad9786b1063516370f7cec6dd1e40086b12c16d546332e737223d097526cd6d",
+  "huella": "d182fe0c9a21ee477d94570c908ac1f747023ab756044dd867f875af0c085c86",
   "huellas": {
     "manifiesto": "c12975da2e585cd08796772703870824f8f5d3bab10c39896663b243cd6300e3",
     "archivos": [
@@ -22,15 +22,15 @@
       },
       {
         "nombre": "versiones.cpp",
-        "huella": "0a9318c1b450daee815147355ac2e3c147473a306f92d8c17eca538576f5b7d1"
+        "huella": "f228e4ba03bde04567a4a1d90d0273ff44e6a56b63538f70e5aeaeb85296a376"
       },
       {
         "nombre": "sin-querer.cpp",
-        "huella": "7d3ce5272c9d78158c99bbfdcb72818c515ea06c2390d1fcbd9747986b8c101e"
+        "huella": "3f9742e9e2b803fdea76a328127904b3c28223f6a649e8d226096376e21e4f49"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:07:23.203Z",
+  "ejecutado": "2026-12-23T09:30:10.045Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",

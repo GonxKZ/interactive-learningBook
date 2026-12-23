@@ -4,7 +4,7 @@ use std::ptr::{read_volatile, write_volatile};
 pub struct Entrada;
 pub struct Salida;
 
-/// Un pin de la placa. `estado` no guarda nada: solo lo mira el compilador.
+/// Un pin de la placa. El `estado` solo lo mira el compilador.
 pub struct Pin<Estado> {
     registro: *mut u32,
     #[allow(dead_code)]
@@ -19,7 +19,8 @@ const LEIDO: u32 = 1 << 5;
 // region: transicion
 impl Pin<Entrada> {
     /// # Safety
-    /// `registro` tiene que ser el de un pin, y no puede haber otro `Pin` con él.
+    /// `registro` tiene que ser el de un pin, y no puede haber otro `Pin`
+    /// con él.
     pub unsafe fn nuevo(registro: *mut u32) -> Self {
         Pin { registro, estado: Entrada }
     }

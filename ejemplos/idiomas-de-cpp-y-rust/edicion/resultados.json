@@ -1,12 +1,12 @@
 {
   "id": "idiomas-de-cpp-y-rust/edicion",
-  "huella": "9a470ead877c31f45c615f2b964affdb8eee2aa7f28268412513d89d07e4aac0",
+  "huella": "c716dd5c933bb4aba6e38e63ef12ae532db8396d29f4897b3d3417a7f5c9103b",
   "huellas": {
     "manifiesto": "2877876ca191e111ee7c29ed8c6c26496a0a3414f181b57c7cf83727f7e2e2c7",
     "archivos": [
       {
         "nombre": "escena.rs",
-        "huella": "cf9e1b5df76ff7956ac26944e0296b2256de6620c195a2108ef97140b0fe12c0"
+        "huella": "7967223d4629e170d1f131b3ffbd9ed1e0330723f59f1bbaf24e5ac8d3f74492"
       },
       {
         "nombre": "usa.rs",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:15:57.640Z",
+  "ejecutado": "2026-12-23T09:31:33.062Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

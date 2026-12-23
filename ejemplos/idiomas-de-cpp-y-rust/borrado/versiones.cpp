@@ -13,7 +13,8 @@ struct Vector2 {
 class Fuerza {
 public:
     template <class T>
-    Fuerza(T que) : dentro{std::make_shared<const Modelo<T>>(std::move(que))} {}
+    Fuerza(T que)
+        : dentro{std::make_shared<const Modelo<T>>(std::move(que))} {}
     Vector2 en(Vector2 p) const { return dentro->en(p); }
 
 private:

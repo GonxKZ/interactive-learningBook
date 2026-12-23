@@ -26,8 +26,8 @@ impl Edicion<'_> {
 }
 // endregion
 
-// region: drop
 #[cfg(not(sin_drop))]
+// region: drop
 impl Drop for Edicion<'_> {
     fn drop(&mut self) {
         let juntas = self.escena.chispas.iter();

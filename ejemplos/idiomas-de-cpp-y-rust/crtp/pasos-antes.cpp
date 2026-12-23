@@ -15,5 +15,7 @@ private:
     const char* textura = nullptr;
 };
 
-void prepara(ConTextura& receta) { receta.que_dure(2).pintada("humo.png"); }
+void prepara(ConTextura& receta) {
+    receta.que_dure(2).pintada("humo.png");
+}
 // endregion

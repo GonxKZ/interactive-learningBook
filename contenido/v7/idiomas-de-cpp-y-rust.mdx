@@ -22,9 +22,9 @@ Es la primera fila. `juego.cpp` se libra porque no incluye la cabecera.
   </Respuesta>
 </Predice>
 
-En las otras dos filas se compila un solo archivo. Son la misma clase escrita con un truco de C++ que tiene nombre propio, y en este capítulo hay unos cuantos así. Se les llama idiomas. Un patrón como Observer se puede escribir en cualquier lenguaje, mientras que un idioma funciona gracias a algo que hace uno en concreto, y fuera de él no tiene sentido o no hace falta.
+En las otras dos filas se compila un solo archivo. Son la misma clase escrita con un truco de C++ que tiene nombre propio. Hay bastantes, y se les llama idiomas. Un patrón como Observer se puede escribir en cualquier lenguaje, mientras que un idioma funciona gracias a algo que hace uno en concreto, y fuera de él no tiene sentido o no hace falta.
 
-Casi todos se explican por lo que evitan, y lo que cuestan se dice de pasada. Aquí se va a contar. De cada uno, cuántos bytes deja en la memoria, cuántas direcciones hay que seguir y cuántas veces se pide memoria.
+Casi todos se explican por lo que evitan, y lo que cuestan se dice de pasada, aunque es fácil de contar. Cada uno deja unos bytes en la memoria, obliga a seguir unas cuantas direcciones y pide memoria más o menos veces.
 
 <Lamina id="lam-idiomas-en-memoria" recorrido="una-chispa-por-dentro" />
 
@@ -172,7 +172,7 @@ Los tres salen de haber usado un puntero para algo que no es un puntero. El emis
 
 <Codigo ejemplo="idiomas-de-cpp-y-rust/valor" archivo="indirecto.hpp" region="indirecto" />
 
-Copiarla copia lo de dentro, y desde un `Indirecto` constante solo se llega a un `T` constante. Con ella, las funciones del emisor se declaran en la cabecera y en el `.cpp` son todas `= default`:
+Copiarla copia lo de dentro, y desde un `Indirecto` constante solo se llega a un `T` constante. Con ella, los constructores, la asignación y el destructor del emisor se declaran en la cabecera, y en el `.cpp` son todos `= default`:
 
 <Codigo ejemplo="idiomas-de-cpp-y-rust/valor" archivo="emisor.cpp" region="dentro" />
 

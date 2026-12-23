@@ -52,12 +52,13 @@ struct Cuenta : Expresion<Cuenta<Op, A, B>> {
 // endregion
 
 // region: operadores
-struct Suma { static double haz(double x, double y) { return x + y; } };
-struct Resta { static double haz(double x, double y) { return x - y; } };
-struct Division { static double haz(double x, double y) { return x / y; } };
+struct Suma { static auto haz(double x, double y) { return x + y; } };
+struct Resta { static auto haz(double x, double y) { return x - y; } };
+struct Division { static auto haz(double x, double y) { return x / y; } };
 
 template <class A, class B>
-Cuenta<Suma, A, B> operator+(const Expresion<A>& a, const Expresion<B>& b) {
+Cuenta<Suma, A, B> operator+(const Expresion<A>& a,
+                             const Expresion<B>& b) {
     return {a.yo(), b.yo()};
 }
 // endregion

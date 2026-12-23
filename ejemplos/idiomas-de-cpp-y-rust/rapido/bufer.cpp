@@ -16,7 +16,9 @@ public:
     int vivas() { return dentro()->vivas; }
 
 private:
-    Dentro* dentro() { return std::launder(reinterpret_cast<Dentro*>(&sitio)); }
+    Dentro* dentro() {
+        return std::launder(reinterpret_cast<Dentro*>(&sitio));
+    }
     bool activo = true;
     char sitio[16];  // sizeof(Dentro), mirado a mano
 };

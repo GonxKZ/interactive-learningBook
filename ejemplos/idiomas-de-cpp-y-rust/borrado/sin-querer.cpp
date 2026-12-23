@@ -19,6 +19,7 @@ int main() {
     Campo playa{viento};
     Campo monte = playa;  // una copia del campo, para retocarla
     viento->fuerza = 30;  // el viento del monte
-    std::println("en la playa {}, en el monte {}", playa[0]->x(), monte[0]->x());
+    std::println("en la playa {}, en el monte {}", playa[0]->x(),
+                 monte[0]->x());
     // endregion
 }

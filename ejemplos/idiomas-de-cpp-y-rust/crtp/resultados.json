@@ -1,6 +1,6 @@
 {
   "id": "idiomas-de-cpp-y-rust/crtp",
-  "huella": "f460877dd5b124e570ed20fe694b02ee3dd54a5c41d662c765262e2bc739b2d2",
+  "huella": "e3d5b4cb20d9d0beedf6ce869328db0e326c9bb1ae0d94f266bdfd2f05f1909e",
   "huellas": {
     "manifiesto": "d27f77ac3a53993254a39b641aba9836d49971f7ddcecff5c5c386b895d4c837",
     "archivos": [
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "equivocada.cpp",
-        "huella": "2e0b8d228f937a452c0b213649d1892459486f17bb6255ef461ca1330528116b"
+        "huella": "be3a471ec11a1a62783351c8f54668fe9f3cbe083111076295007f184bcf1f08"
       },
       {
         "nombre": "por-la-base.cpp",
@@ -26,11 +26,11 @@
       },
       {
         "nombre": "pasos.cpp",
-        "huella": "fe0e70561532cfa377796867cf3953ebaf0f1e73686386748f02d78e4e6e392e"
+        "huella": "f5df7494d6ce180cc6d29fb25db2c19e60330c5a00eef84b02c97de41e32fa07"
       },
       {
         "nombre": "pasos-antes.cpp",
-        "huella": "7d103cb77e775a76cfb8e2bc3e32a5a84af88de530aa4851db7621654f9145f9"
+        "huella": "8c21114cc3bd017e74842b6dbf0d5d279b28303f91d1fe39c10ab87a88ebe48c"
       },
       {
         "nombre": "copias.cpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:12:30.350Z",
+  "ejecutado": "2026-12-23T09:30:00.466Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -61,7 +61,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "equivocada.cpp:9:10: error: use of deleted function ‘Parpadeo::Parpadeo()’\n    9 | Parpadeo p;\n      |          ^\nequivocada.cpp:4:8: note: ‘Parpadeo::Parpadeo()’ is implicitly deleted because the default definition would be ill-formed:\n    4 | struct Parpadeo : recurrente::Curva<recurrente::Recta> {  // copiada de Recta\n      |        ^~~~~~~~\nequivocada.cpp:4:8: error: ‘constexpr recurrente::Curva<Concreta>::Curva() [with Concreta = recurrente::Recta]’ is private within this context\nIn file included from equivocada.cpp:1:\ncurvas.hpp:44:5: note: declared private here\n   44 |     Curva() = default;\n      |     ^~~~~\nequivocada.cpp:9:10: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    9 | Parpadeo p;\n      |          ^\n"
+      "errores": "equivocada.cpp:9:10: error: use of deleted function ‘Parpadeo::Parpadeo()’\n    9 | Parpadeo p;\n      |          ^\nequivocada.cpp:4:8: note: ‘Parpadeo::Parpadeo()’ is implicitly deleted because the default definition would be ill-formed:\n    4 | struct Parpadeo : recurrente::Curva<recurrente::Recta> {\n      |        ^~~~~~~~\nequivocada.cpp:4:8: error: ‘constexpr recurrente::Curva<Concreta>::Curva() [with Concreta = recurrente::Recta]’ is private within this context\nIn file included from equivocada.cpp:1:\ncurvas.hpp:44:5: note: declared private here\n   44 |     Curva() = default;\n      |     ^~~~~\nequivocada.cpp:9:10: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates\n    9 | Parpadeo p;\n      |          ^\n"
     },
     {
       "id": "por-la-base",
@@ -77,7 +77,7 @@
       "codigoDeSalida": 1,
       "senal": null,
       "salida": "",
-      "errores": "pasos-antes.cpp: In function ‘void prepara(ConTextura&)’:\npasos-antes.cpp:18:55: error: ‘class Chispero’ has no member named ‘pintada’\n   18 | void prepara(ConTextura& receta) { receta.que_dure(2).pintada(\"humo.png\"); }\n      |                                                       ^~~~~~~\n"
+      "errores": "pasos-antes.cpp: In function ‘void prepara(ConTextura&)’:\npasos-antes.cpp:19:24: error: ‘class Chispero’ has no member named ‘pintada’\n   19 |     receta.que_dure(2).pintada(\"humo.png\");\n      |                        ^~~~~~~\n"
     },
     {
       "id": "pasos",

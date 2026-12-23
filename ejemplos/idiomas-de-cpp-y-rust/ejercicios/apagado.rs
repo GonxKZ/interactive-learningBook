@@ -16,7 +16,8 @@ const ES_SALIDA: u32 = 1 << 1;
 
 impl<Estado> Pin<Estado> {
     /// Escribe unos bits, deja los demás y cambia de estado.
-    fn pasa_a<Otro>(self, quita: u32, pon: u32, estado: Otro) -> Pin<Otro> {
+    fn pasa_a<Otro>(self, quita: u32, pon: u32, estado: Otro)
+        -> Pin<Otro> {
         // SAFETY: lo ha prometido quien llamó a `nuevo`.
         unsafe {
             let r = read_volatile(self.registro);
@@ -31,7 +32,8 @@ impl<Estado> Pin<Estado> {
 
 impl Pin<Apagado> {
     /// # Safety
-    /// `registro` tiene que ser el de un pin, y no puede haber otro `Pin` con él.
+    /// `registro` tiene que ser el de un pin, y no puede haber otro `Pin`
+    /// con él.
     pub unsafe fn nuevo(registro: *mut u32) -> Self {
         Pin { registro, estado: Apagado }
     }

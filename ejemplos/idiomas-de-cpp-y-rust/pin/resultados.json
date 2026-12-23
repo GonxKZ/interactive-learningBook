@@ -1,12 +1,12 @@
 {
   "id": "idiomas-de-cpp-y-rust/pin",
-  "huella": "90dba98907f8610a7bb97438861248dba6e3fea433dd7cd75da80dcfdf137ba4",
+  "huella": "ec96bc28cad96f4802d3553b8e53a55f5450fbef6dac9532d934f6de62c872c0",
   "huellas": {
     "manifiesto": "316e81fb01001b4872493d65d365b4e9d37b3a4a66b6f73a8b5abd905f09ffce",
     "archivos": [
       {
         "nombre": "pin.rs",
-        "huella": "41b070e1a834d40a189d8339334ec9b229c19192670cd22b6f3dbacef499be26"
+        "huella": "2e339194f83b11554e4be5638ceaf988b430f4a4287d24fcdead1630e1bf2d08"
       },
       {
         "nombre": "usa.rs",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:09:06.510Z",
+  "ejecutado": "2026-12-23T09:30:35.032Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

@@ -14,7 +14,7 @@ import { PISTA, trazo } from './geometria.ts';
 import type { Plano, Puerto } from './geometria.ts';
 import { bitEn, hilosDe, loQueEntra, nodoEn, origenDe } from './mirada.ts';
 import type { Cambio, HiloEnTablero, Mirada } from './mirada.ts';
-import { dondeEscribir, flujos, orientar, puntosAjenos } from './rutas.ts';
+import { conSitio, dondeEscribir, flujos, orientar, puntosAjenos } from './rutas.ts';
 import type { Punto } from './rutas.ts';
 
 export type Tocable = (id: string) => AtributosDePieza;
@@ -111,9 +111,11 @@ interface PropsDeHilo {
   readonly hilo: HiloEnTablero;
   /** El letrero de este hilo, si es una salida. */
   readonly letrero: Puerto | undefined;
+  /** Por dónde van los cables de los demás hilos. */
+  readonly ajenos: ReadonlySet<string>;
 }
 
-function Hilo({ mirada, ruta, hilo, letrero }: PropsDeHilo) {
+function Hilo({ mirada, ruta, hilo, letrero, ajenos }: PropsDeHilo) {
   const { nodo, ramales, tomas } = hilo;
   const lectura = mirada.estado.lecturas[nodo];
   const aspecto = aspectoDe(lectura);
@@ -141,6 +143,13 @@ function Hilo({ mirada, ruta, hilo, letrero }: PropsDeHilo) {
   return (
     <>
       <path className="puertas__toque" d={entero} />
+      <path
+        className="puertas__toque"
+        data-holgado
+        d={conSitio(ramales, ajenos)
+          .map((trozo) => trazo(trozo))
+          .join('')}
+      />
       {nodo !== VDD && nodo !== GND && <path className="puertas__halo" d={entero} />}
       <path className="puertas__realce" d={entero} />
       <path className="puertas__sombra" d={entero} />
@@ -259,7 +268,14 @@ export function Hilos({ mirada, ruta, plano, pieza, conLetreros }: Props) {
   const puertos = new Set(plano.entradas.map(({ nombre }) => nodoEn(mirada, ruta, nombre)));
   const hilos = hilosDe(mirada, ruta, plano);
   const deCadaUno = (hilo: HiloEnTablero) => (
-    <Hilo key={hilo.nodo} mirada={mirada} ruta={ruta} hilo={hilo} letrero={letreros.get(hilo.nodo)} />
+    <Hilo
+      key={hilo.nodo}
+      mirada={mirada}
+      ruta={ruta}
+      hilo={hilo}
+      letrero={letreros.get(hilo.nodo)}
+      ajenos={puntosAjenos(plano.ramales, hilo.ramales[0]?.red ?? '')}
+    />
   );
   return (
     <>

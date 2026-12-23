@@ -370,6 +370,23 @@ export function dondeEscribir(ramales: readonly Ramal[], ajenos: ReadonlySet<str
 export const puntosAjenos = (ramales: readonly Ramal[], red: string): ReadonlySet<string> =>
   new Set(ramales.flatMap((ramal) => (ramal.red === red ? [] : ramal.puntos.map(claveDe))));
 
+/** Los trozos de un cable que no llevan otro pegado, donde hay sitio para el dedo a los dos lados. */
+export function conSitio(
+  ramales: readonly Ramal[],
+  ajenos: ReadonlySet<string>,
+): readonly (readonly Punto[])[] {
+  const libre = ([x, y]: Punto): boolean =>
+    [-1, 0, 1].every((dx) => [-1, 0, 1].every((dy) => !ajenos.has(claveDe([x + dx, y + dy]))));
+  return ramales.flatMap(({ puntos }) => {
+    const trozos: Punto[][] = [[]];
+    for (const punto of puntos) {
+      if (libre(punto)) trozos.at(-1)?.push(punto);
+      else trozos.push([]);
+    }
+    return trozos.filter(({ length }) => length > 1);
+  });
+}
+
 /** Un trozo de cable entre dos empalmes, escrito desde el lado por el que le llega la corriente. */
 export interface Tramo {
   readonly puntos: readonly Punto[];

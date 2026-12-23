@@ -133,8 +133,18 @@ test.describe('en un teléfono', () => {
       timeout: 10_000,
     });
     await hoja(mesa)
-      .getByRole('button')
+      .getByRole('button', { name: 'Cerrar NAND 1' })
       .tap({ position: { x: 8, y: 40 } });
     await expect(hoja(mesa)).toHaveCount(0);
+  });
+
+  test('la palanca más pequeña mide lo que se le pide a una pieza del dibujo', async ({ page }) => {
+    for (const escena of ['tres-rellanos', 'luz-de-la-escalera', 'decodificador', 'alu']) {
+      const mesa = await abrir(page, escena, 320, 568);
+      for (const una of await mesa.locator('.puertas__tablero .puertas__palanca').all()) {
+        const caja = await una.boundingBox();
+        expect(Math.min(caja?.width ?? 0, caja?.height ?? 0), escena).toBeGreaterThanOrEqual(24);
+      }
+    }
   });
 });

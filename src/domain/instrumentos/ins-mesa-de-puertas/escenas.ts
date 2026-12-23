@@ -204,7 +204,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
       'En una de las dos mesas, el transistor de arriba se ha cambiado por una resistencia. Las dos tablas salen iguales. Fíjate en qué pasa cuando la salida vale 0.',
     configuracion: con(BIBLIOTECA.no.tablero),
     comparar: {
-      rotulos: ['Con dos transistores', 'Con una resistencia'],
+      rotulos: ['Dos transistores', 'Una resistencia'],
       configuracion: con(BIBLIOTECA['no-con-resistencia'].tablero),
     },
     horizonte: 5,

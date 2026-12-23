@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { apreturas, cruces, dondeEscribir, flujos, orientar, puntosAjenos, tender } from './rutas.ts';
+import {
+  apreturas,
+  conSitio,
+  cruces,
+  dondeEscribir,
+  flujos,
+  orientar,
+  puntosAjenos,
+  tender,
+} from './rutas.ts';
 import type { Grupo, Problema, Punto, Ramal } from './rutas.ts';
 
 const grupo = (red: string, ...puntos: readonly Punto[]): Grupo => ({ red, puntos });
@@ -142,14 +151,36 @@ describe('orientar', () => {
   });
 });
 
-describe('dondeEscribir', () => {
-  const recto = (red: string, y: number, largo: number): Ramal => ({
-    id: red,
-    red,
-    puntos: Array.from({ length: largo + 1 }, (_, x): Punto => [x, y]),
-    aLaFuerza: false,
+const recto = (red: string, y: number, largo: number): Ramal => ({
+  id: red,
+  red,
+  puntos: Array.from({ length: largo + 1 }, (_, x): Punto => [x, y]),
+  aLaFuerza: false,
+});
+
+describe('conSitio', () => {
+  it('un cable solo tiene sitio en todo su recorrido', () => {
+    const uno = recto('a', 0, 5);
+    expect(conSitio([uno], new Set())).toEqual([uno.puntos]);
   });
 
+  it('al lado de otro, solo lo que queda a más de una pista', () => {
+    const [uno, otro] = [recto('a', 0, 8), recto('b', 1, 3)];
+    expect(conSitio([uno], puntosAjenos([uno, otro], 'a'))).toEqual([uno.puntos.slice(5)]);
+  });
+
+  it('un punto suelto no es un trozo', () => {
+    expect(conSitio([recto('a', 0, 2)], new Set(['4 0', '0 0']))).toEqual([]);
+    expect(conSitio([recto('a', 0, 3)], new Set(['0 0']))).toEqual([
+      [
+        [2, 0],
+        [3, 0],
+      ],
+    ]);
+  });
+});
+
+describe('dondeEscribir', () => {
   it('en medio de un trozo recto, si no hay nada cerca', () => {
     expect(dondeEscribir([recto('a', 0, 8)], new Set())).toEqual([4, 0]);
   });

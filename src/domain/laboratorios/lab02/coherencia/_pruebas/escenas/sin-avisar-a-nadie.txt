@@ -1,0 +1,94 @@
+Leer y luego escribir, sin nadie más
+
+Un núcleo lee un número de cada línea y escribe en él. El otro no hace nada. Compara lo que se oye en el bus con MSI y con MESI.
+
+¿Cuántas peticiones hacen falta con MESI por cada cuatro que hacen falta con MSI?
+  ( ) Una
+  (x) Dos
+  ( ) Cuatro
+
+Con MSI son 8: una para leer cada línea y otra para escribir en ella, aunque nadie más la tenga. Con MESI son 4. Al leer una línea que no tiene nadie, la copia queda en E, y pasar de E a M no hay que decírselo a nadie. Ha ocurrido 4 veces.
+
+MSI (24 pasos)
+1. El núcleo 0 lee `v[0]`
+   El núcleo 0 quiere leer `v[0]`. No tiene la línea 0. Pide GetS por el bus.
+2. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para leer. Contesta la memoria, que está al día.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en S. Lee `v[0]`, que vale 0.
+4. El núcleo 0 escribe 1 en `v[0]`
+   El núcleo 0 quiere escribir 1 en `v[0]`. Tiene la línea 0 en S, que deja leer y no escribir. Pide GetM por el bus.
+5. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para escribir. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+6. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 0 pasa a M. Escribe 1 en `v[0]`.
+7. El núcleo 0 lee `v[8]`
+   El núcleo 0 quiere leer `v[8]`. No tiene la línea 1. Pide GetS por el bus.
+8. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 1 para leer. Contesta la memoria, que está al día.
+9. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 1, y la guarda en S. Lee `v[8]`, que vale 0.
+10. El núcleo 0 escribe 2 en `v[8]`
+   El núcleo 0 quiere escribir 2 en `v[8]`. Tiene la línea 1 en S, que deja leer y no escribir. Pide GetM por el bus.
+11. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 1 para escribir. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+12. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 1 pasa a M. Escribe 2 en `v[8]`.
+13. El núcleo 0 lee `v[16]`
+   El núcleo 0 quiere leer `v[16]`. No tiene la línea 2. Pide GetS por el bus.
+14. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 2 para leer. Contesta la memoria, que está al día.
+15. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 2, y la guarda en S. Lee `v[16]`, que vale 0.
+16. El núcleo 0 escribe 3 en `v[16]`
+   El núcleo 0 quiere escribir 3 en `v[16]`. Tiene la línea 2 en S, que deja leer y no escribir. Pide GetM por el bus.
+17. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 2 para escribir. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+18. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 2 pasa a M. Escribe 3 en `v[16]`.
+19. El núcleo 0 lee `v[24]`
+   El núcleo 0 quiere leer `v[24]`. No tiene la línea 3. Pide GetS por el bus.
+20. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 3 para leer. Contesta la memoria, que está al día.
+21. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 3, y la guarda en S. Lee `v[24]`, que vale 0.
+22. El núcleo 0 escribe 4 en `v[24]`
+   El núcleo 0 quiere escribir 4 en `v[24]`. Tiene la línea 3 en S, que deja leer y no escribir. Pide GetM por el bus.
+23. Llega el GetM del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 3 para escribir. Contesta la memoria, que manda la línea aunque el 0 ya la tenga.
+24. Llega al núcleo 0 la línea que manda la memoria
+   El núcleo 0 ya puede escribir: su copia de la línea 3 pasa a M. Escribe 4 en `v[24]`.
+
+MESI (16 pasos)
+1. El núcleo 0 lee `v[0]`
+   El núcleo 0 quiere leer `v[0]`. No tiene la línea 0. Pide GetS por el bus.
+2. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 0 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+3. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 0, y la guarda en E. Lee `v[0]`, que vale 0.
+4. El núcleo 0 escribe 1 en `v[0]`
+   El núcleo 0 escribe 1 en `v[0]`. Tenía la línea 0 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.
+5. El núcleo 0 lee `v[8]`
+   El núcleo 0 quiere leer `v[8]`. No tiene la línea 1. Pide GetS por el bus.
+6. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 1 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+7. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 1, y la guarda en E. Lee `v[8]`, que vale 0.
+8. El núcleo 0 escribe 2 en `v[8]`
+   El núcleo 0 escribe 2 en `v[8]`. Tenía la línea 1 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.
+9. El núcleo 0 lee `v[16]`
+   El núcleo 0 quiere leer `v[16]`. No tiene la línea 2. Pide GetS por el bus.
+10. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 2 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+11. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 2, y la guarda en E. Lee `v[16]`, que vale 0.
+12. El núcleo 0 escribe 3 en `v[16]`
+   El núcleo 0 escribe 3 en `v[16]`. Tenía la línea 2 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.
+13. El núcleo 0 lee `v[24]`
+   El núcleo 0 quiere leer `v[24]`. No tiene la línea 3. Pide GetS por el bus.
+14. Llega el GetS del núcleo 0
+   Todos oyen que el núcleo 0 quiere la línea 3 para leer. No la tiene nadie. Contesta la memoria, y dice que es la única copia.
+15. Llega al núcleo 0 la línea que manda la memoria
+   Al núcleo 0 le llega la línea 3, y la guarda en E. Lee `v[24]`, que vale 0.
+16. El núcleo 0 escribe 4 en `v[24]`
+   El núcleo 0 escribe 4 en `v[24]`. Tenía la línea 3 en E y sabe que nadie más la tiene, así que la pasa a M sin decir nada.

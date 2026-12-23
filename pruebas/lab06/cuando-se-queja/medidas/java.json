@@ -1,0 +1,416 @@
+{
+  "herramientas": ["javac 21.0.13.1"],
+  "mensajes": [
+    "Caso.java:18: error: cannot find symbol\n    if (a.compareTo(b) > 0) return a;\n         ^\n  symbol:   method compareTo(T)\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>mayor(T,T)\nCaso.java:19: error: cannot find symbol\n    if (b.compareTo(a) > 0) return b;\n         ^\n  symbol:   method compareTo(T)\n  location: variable b of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>mayor(T,T)\nCaso.java:20: error: cannot find symbol\n    a.mostrar();\n     ^\n  symbol:   method mostrar()\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Object declared in method <T>mayor(T,T)\n3 errors",
+    "Caso.java:20: error: cannot find symbol\n    a.mostrar();\n     ^\n  symbol:   method mostrar()\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Comparable<T> declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:18: error: cannot find symbol\n    if (a.compareTo(b) > 0) return a;\n         ^\n  symbol:   method compareTo(T)\n  location: variable a of type T\n  where T is a type-variable:\n    T extends Mostrable declared in method <T>mayor(T,T)\nCaso.java:19: error: cannot find symbol\n    if (b.compareTo(a) > 0) return b;\n         ^\n  symbol:   method compareTo(T)\n  location: variable b of type T\n  where T is a type-variable:\n    T extends Mostrable declared in method <T>mayor(T,T)\n2 errors",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Sello(7), new Sello(9)).n());\n                       ^\n  required: T,T\n  found:    Sello,Sello\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Sello\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Sello(7), new Sello(7)).n());\n                       ^\n  required: T,T\n  found:    Sello,Sello\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Sello\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Carta(7), new Carta(9)).n());\n                       ^\n  required: T,T\n  found:    Carta,Carta\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Carta\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Carta(7), new Carta(7)).n());\n                       ^\n  required: T,T\n  found:    Carta,Carta\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Carta\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Punto(7), new Punto(9)).n());\n                       ^\n  required: T,T\n  found:    Punto,Punto\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Punto\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error",
+    "Caso.java:25: error: method mayor in class Caso cannot be applied to given types;\n    System.out.println(mayor(new Punto(7), new Punto(7)).n());\n                       ^\n  required: T,T\n  found:    Punto,Punto\n  reason: inference variable T has incompatible bounds\n    upper bounds: Object,Comparable<T>,Mostrable\n    lower bounds: Punto\n  where T is a type-variable:\n    T extends Comparable<T>,Mostrable declared in method <T>mayor(T,T)\n1 error"
+  ],
+  "casos": [
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": [
+            "if (a.compareTo(b) > 0) return a;",
+            "if (b.compareTo(a) > 0) return b;",
+            "a.mostrar();"
+          ],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 22,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: cannot find symbol … symbol: method mostrar()",
+          "largo": 8,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "compilar",
+          "senala": ["if (a.compareTo(b) > 0) return a;", "if (b.compareTo(a) > 0) return b;"],
+          "mensaje": "error: cannot find symbol … symbol: method compareTo(T)",
+          "largo": 15,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["System.out.println(mayor(new Sello(7), new Sello(9)).n());"],
+          "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+          "largo": 11,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["System.out.println(mayor(new Sello(7), new Sello(7)).n());"],
+          "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+          "largo": 11,
+          "entero": 4
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["System.out.println(mayor(new Carta(7), new Carta(9)).n());"],
+          "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+          "largo": 11,
+          "entero": 5
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["System.out.println(mayor(new Carta(7), new Carta(7)).n());"],
+          "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+          "largo": 11,
+          "entero": 6
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["System.out.println(mayor(new Punto(7), new Punto(9)).n());"],
+          "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+          "largo": 11,
+          "entero": 7
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["System.out.println(mayor(new Punto(7), new Punto(7)).n());"],
+          "mensaje": "error: method mayor in class Caso cannot be applied to given types; … reason: inference variable T has incompatible bounds",
+          "largo": 11,
+          "entero": 8
+        }
+      ],
+      "salida": ""
+    }
+  ]
+}

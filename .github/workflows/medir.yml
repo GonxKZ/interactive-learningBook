@@ -41,6 +41,10 @@ jobs:
           ARCHIVOS: ${{ inputs.archivos }}
         run: |
           read -ra nombres <<<"$ARCHIVOS"
+          # Cuánta memoria queda y quién la tiene: si a la máquina se le acaba, GitHub la apaga sin decir por qué.
+          while sleep 10; do
+            echo "memoria: $(free -m | awk '/^Mem/ {print $7 " MB libres"}') · $(ps -eo rss,comm --sort=-rss | awk 'NR > 1 && NR < 8 {printf "%s %d · ", $2, $1 / 1024}')"
+          done &
           pnpm navegador --workers=3 --grep="$CUALES" "${nombres[@]/#/pruebas/navegador/}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

@@ -1,0 +1,22 @@
+{
+  "id": "colas-de-prioridad/niveles",
+  "titulo": "Comparaciones con más hijos por nodo",
+  "archivos": [
+    "contada.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "De dos hijos a dieciséis",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "   16 1000000       6            4.9           75.7"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

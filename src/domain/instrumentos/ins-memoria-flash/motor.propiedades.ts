@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { expect } from 'vitest';
 import { probarAccionesDelLector } from '#aplicacion/laboratorio/_pruebas/arnes.ts';
-import { leerPagina } from './controlador.ts';
+import { enPeligro, leerPagina } from './controlador.ts';
 import type { Accion, Configuracion, Pedido } from './controlador.ts';
 import { instrumento } from './instrumento.ts';
 
@@ -82,6 +82,26 @@ test.prop([disco, fc.array(fc.nat({ max: 39 }), { maxLength: 80 })])(
           .every(({ clase }) => clase === 'borrada'),
       );
       expect(libres.length).toBeGreaterThanOrEqual(1);
+    }
+  },
+);
+
+test.prop([disco, fc.array(accion, { maxLength: 80 })])(
+  'en cada momento, cada página escrita está en la flash o es una de las que se perderían sin luz',
+  (configuracion, acciones) => {
+    let estado = motor.iniciar(configuracion);
+    for (const una of acciones) {
+      ({ estado } = motor.reducir(estado, una));
+      const expuestas = new Set(enPeligro(estado).map(({ pagina }) => pagina));
+      for (const [pagina, fisica] of estado.mapa.entries()) {
+        if (fisica === null) continue;
+        const enLaFlash = estado.celdas.some((celda) => celda.clase === 'viva' && celda.pagina === pagina);
+        // La que se está cambiando no cuenta: su versión nueva es la que ha pedido el ordenador.
+        const seCambia = estado.tareas.some(
+          (tarea) => tarea.que === 'programar' && tarea.motivo === 'pedido' && tarea.pagina === pagina,
+        );
+        if (!seCambia) expect(expuestas.has(pagina)).toBe(!enLaFlash);
+      }
     }
   },
 );

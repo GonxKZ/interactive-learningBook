@@ -1,0 +1,41 @@
+{
+  "id": "historia-de-c/cuantos-elementos",
+  "huella": "1eb95efd7adb259dd9e99995dffcf93b23ebfd6681960f0c7821dd73ad4fb232",
+  "huellas": {
+    "manifiesto": "131f856dfa2c978cc8048a69dcb77be8d3aa812e4dec85170ae52a71349a5dcc",
+    "archivos": [
+      {
+        "nombre": "division.c",
+        "huella": "d5ee5415ad16702ca6db986768371a6097e5d039c203e0a68ac69be1aba6275e"
+      },
+      {
+        "nombre": "operador.c",
+        "huella": "e4da003f5bbd2066d7ad77da36b16244b9d9835139e7cefab352c8c834832d87"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:49:58.199Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "division",
+      "orden": "clang -std=c23 division.c -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n2\n",
+      "errores": "division.c:4:28: warning: sizeof on array function parameter will return size of 'int *' instead of 'int[7]' [-Wsizeof-array-argument]\n    4 |     printf(\"%zu\\n\", sizeof notas / sizeof notas[0]);\n      |                            ^\ndivision.c:3:17: note: declared here\n    3 | void cuenta(int notas[7]) {\n      |                 ^\ndivision.c:4:34: warning: 'sizeof notas' will return the size of the pointer, not the array itself [-Wsizeof-pointer-div]\n    4 |     printf(\"%zu\\n\", sizeof notas / sizeof notas[0]);\n      |                     ~~~~~~~~~~~~ ^\ndivision.c:3:17: note: pointer 'notas' declared here\n    3 | void cuenta(int notas[7]) {\n      |                 ^\n2 warnings generated.\n"
+    },
+    {
+      "id": "operador",
+      "orden": "clang -std=c2y operador.c -o cuantos",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "operador.c:4:30: error: '_Countof' requires an argument of array type; 'int *' invalid\n    4 |     printf(\"%zu\\n\", _Countof notas);\n      |                              ^\n1 error generated.\n"
+    }
+  ]
+}

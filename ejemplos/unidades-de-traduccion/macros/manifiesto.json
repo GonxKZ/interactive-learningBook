@@ -1,0 +1,101 @@
+{
+  "id": "unidades-de-traduccion/macros",
+  "titulo": "Macros que cuentan mal y macros que hacen falta",
+  "archivos": [
+    "cuadrado.c",
+    "mayor.c",
+    "iguales.c",
+    "efectos.c",
+    "comprueba.c",
+    "envuelve.c"
+  ],
+  "pasos": [
+    {
+      "id": "cuadrado",
+      "titulo": "Lo que escribe",
+      "orden": "gcc -std=c23 -Wall cuadrado.c -o cuadrado && ./cuadrado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5\n9"
+        }
+      }
+    },
+    {
+      "id": "cuadrado-pegado",
+      "titulo": "Lo que lee el compilador",
+      "orden": "gcc -std=c23 -E -P cuadrado.c | tail -n 4",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 + 2 * 1 + 2"
+        }
+      }
+    },
+    {
+      "id": "mayor",
+      "titulo": "La macro y la función, con el mismo argumento",
+      "orden": "gcc -std=c23 -Wall mayor.c -o mayor && ./mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "macro:   6"
+        }
+      }
+    },
+    {
+      "id": "mayor-pegado",
+      "titulo": "Las dos llamadas después de preprocesar",
+      "orden": "gcc -std=c23 -E -P mayor.c | grep ' = \\|m = '",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "((edad++) > (3) ? (edad++) : (3))"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Las instrucciones con -O2",
+      "orden": "gcc -std=c23 -O2 -S iguales.c -o - | grep '^con_\\|cmp\\|mov\\|ret'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_funcion:"
+        }
+      }
+    },
+    {
+      "id": "efectos",
+      "titulo": "Dos incrementos sin orden",
+      "orden": "gcc -std=c23 -Wall -c efectos.c",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "-Wsequence-point"
+      }
+    },
+    {
+      "id": "comprueba",
+      "titulo": "El mensaje de la macro",
+      "orden": "gcc -std=c23 -Wall comprueba.c -o comprueba && ./comprueba",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comprueba.c:11: no se cumple y >= 0"
+        }
+      }
+    },
+    {
+      "id": "envuelve",
+      "titulo": "Una macro que se llama como la función",
+      "orden": "gcc -std=c23 -E -P envuelve.c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avanza(p, 0.25f)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

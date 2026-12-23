@@ -1,0 +1,77 @@
+{
+  "id": "evaluar-al-compilar/ejercicios",
+  "huella": "c10e328fde1ab7dcd8c370c5bbc70c078107ebcfd337d8af24fbf42538dd4e73",
+  "huellas": {
+    "manifiesto": "a2bfc1a8580a68a6961d8c5cabdb0544aa3d17442bf0d4afd6617cee03db9db0",
+    "archivos": [
+      {
+        "nombre": "ilog2.cpp",
+        "huella": "75e92364a5594dafe8c315711f2078c4e6298db8aa24658070c4ded435bb16cc"
+      },
+      {
+        "nombre": "crc.cpp",
+        "huella": "d660a4058454f38c27faca8735bc52bf0c1ab88ce2b2d6bbf5562294fac774bd"
+      },
+      {
+        "nombre": "sitios.cpp",
+        "huella": "b393d545182fe5e67dced240964aa26f06104bb087be86ad5331200d02d43c2a"
+      },
+      {
+        "nombre": "puntos.cpp",
+        "huella": "443268c18cf5c8446f0d930b5d31cb34a3067dc7ac3c9ce8abd19b83730e4397"
+      },
+      {
+        "nombre": "tienda.cpp",
+        "huella": "c638e2059cec5b59aca2fe88b9be763d5dc1aed4e793ff4ebed2c58172f9d063"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:45:34.851Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "puntos",
+      "orden": "for o in \"puntos.cpp tienda.cpp\" \"tienda.cpp puntos.cpp\"; do g++ -std=c++23 -Wall -Wextra $o -o p && PUNTOS=7 ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 14\n7 14\n",
+      "errores": ""
+    },
+    {
+      "id": "ilog2",
+      "orden": "g++ -std=c++23 -Wall -Wextra ilog2.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 3\n",
+      "errores": ""
+    },
+    {
+      "id": "crc",
+      "orden": "g++ -std=c++23 -Wall -Wextra crc.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "CBF43926\n",
+      "errores": ""
+    },
+    {
+      "id": "sitios",
+      "orden": "g++ -std=c++23 -Wall -Wextra sitios.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2 1 1 2 1\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "for f in ilog2 crc sitios; do clang++ -std=c++23 -Wall -Wextra $f.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "12 3\nCBF43926\n1 2 1 1 2 1\n",
+      "errores": ""
+    }
+  ]
+}

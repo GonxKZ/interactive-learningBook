@@ -1,0 +1,45 @@
+{
+  "id": "asincronia/grupo",
+  "titulo": "Lo que pasa con las demás cuando una falla",
+  "archivos": [
+    "sueltas.py",
+    "juntas.py",
+    "Bloque.java"
+  ],
+  "pasos": [
+    {
+      "id": "sueltas",
+      "titulo": "Dos tareas sueltas",
+      "orden": "python3 sueltas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reserva hecha"
+        }
+      }
+    },
+    {
+      "id": "juntas",
+      "titulo": "Las mismas, en un grupo",
+      "orden": "python3 juntas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compra anulada"
+        }
+      }
+    },
+    {
+      "id": "bloque",
+      "titulo": "El bloque de Java",
+      "orden": "java Bloque.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compra anulada"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,53 @@
+{
+  "id": "propiedad-en-rust/rama",
+  "huella": "57f7208b9fa6b70ad832b77b417383b15a19e81ac0c12d9ee1b93d7f0ebd23ea",
+  "huellas": {
+    "manifiesto": "0b7dba2b071b32518dba35e9c4cccc77e4b9f1d112b269baa121c7333c4fdd02",
+    "archivos": [
+      {
+        "nombre": "rama.rs",
+        "huella": "1c0f553ab88d67b1ee3e472fc230f757034bc9766985955596b43efd5ae42615"
+      },
+      {
+        "nombre": "usar.rs",
+        "huella": "80d48735b8b29dfa19502492ad5d289799922f40039394cf6e2935681a638724"
+      },
+      {
+        "nombre": "bucle.rs",
+        "huella": "954e84de8291202cd98538bd202ebb9aa7cf200a2a663692a63c218f54162f0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:43.925Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 rama.rs && ./rama",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin entregar:\n  última línea\n  se destruye a\nentregando:\n  guardar tiene a\n  se destruye a\n  última línea\n",
+      "errores": ""
+    },
+    {
+      "id": "usar",
+      "orden": "rustc --edition 2024 usar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: borrow of moved value: `nota`\n --> usar.rs:6:16\n  |\n2 |     let nota = String::from(\"hola\");\n  |         ---- move occurs because `nota` has type `String`, which does not implement the `Copy` trait\n3 |     if std::env::args().count() > 1 {\n4 |         drop(nota);\n  |              ---- value moved here\n5 |     }\n6 |     println!(\"{nota}\");\n  |                ^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n4 |         drop(nota.clone());\n  |                  ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    },
+    {
+      "id": "bucle",
+      "orden": "rustc --edition 2024 bucle.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0382]: use of moved value: `nota`\n --> bucle.rs:4:14\n  |\n2 |     let nota = String::from(\"hola\");\n  |         ---- move occurs because `nota` has type `String`, which does not implement the `Copy` trait\n3 |     for _ in 0..2 {\n  |     ------------- inside of this loop\n4 |         drop(nota);\n  |              ^^^^ value moved here, in previous iteration of loop\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n4 |         drop(nota.clone());\n  |                  ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+    }
+  ]
+}

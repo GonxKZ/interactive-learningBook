@@ -1,0 +1,91 @@
+{
+  "id": "deduccion-con-auto/parentesis",
+  "titulo": "decltype(auto) y un par de paréntesis",
+  "determinista": true,
+  "archivos": [
+    "tipo.hpp",
+    "variables.cpp",
+    "que-deduce.cpp",
+    "mala.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "variables",
+      "titulo": "Tres variables, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra variables.cpp -o variables && ./variables",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "variables-clang",
+      "titulo": "Tres variables, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra variables.cpp -o variables && ./variables",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "que-deduce-20",
+      "titulo": "C++20, con GCC",
+      "orden": "g++ -std=c++20 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int, int&"
+        }
+      }
+    },
+    {
+      "id": "que-deduce-20-clang",
+      "titulo": "C++20, con Clang",
+      "orden": "clang++ -std=c++20 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int, int &"
+        }
+      }
+    },
+    {
+      "id": "que-deduce-23",
+      "titulo": "C++23, con GCC",
+      "orden": "g++ -std=c++23 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int, int&&"
+        }
+      }
+    },
+    {
+      "id": "que-deduce-23-clang",
+      "titulo": "C++23, con Clang",
+      "orden": "clang++ -std=c++23 que-deduce.cpp -o que-deduce && ./que-deduce",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int, int &&"
+        }
+      }
+    },
+    {
+      "id": "mala",
+      "titulo": "Una nota que ya no está, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c mala.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "reference to local variable"
+      }
+    },
+    {
+      "id": "mala-clang",
+      "titulo": "Una nota que ya no está, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c mala.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "reference to stack memory"
+      }
+    }
+  ]
+}

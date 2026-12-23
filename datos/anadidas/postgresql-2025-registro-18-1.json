@@ -1,0 +1,23 @@
+{
+  "id": "postgresql-2025-registro-18-1",
+  "title": "PostgreSQL 18 Documentation: Reliability and the Write-Ahead Log",
+  "authors": ["PostgreSQL Global Development Group"],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "documentación de PostgreSQL 18.1",
+  "opened": "2026-12-23",
+  "chapters": ["registro-y-recuperacion"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["postgresql", "recuperacion"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://github.com/postgres/postgres/blob/refs/tags/REL_18_1/doc/src/sgml/wal.sgml",
+  "access_group": "official_spec_or_docs",
+  "access_type": "official_free_docs",
+  "license": "PostgreSQL License",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Dice qué hace PostgreSQL cuando un corte de luz deja una página a medio escribir.",
+  "web_ready_summary": "De qué fallos del disco protege el registro de PostgreSQL y de cuáles no, y cómo se ajustan la confirmación en grupo y los puntos de control."
+}

@@ -1,0 +1,93 @@
+{
+  "id": "tipos-con-significado/buscar",
+  "huella": "b83b4c75c9fb62ec601f3bc20dccabace1238d2dd544d27351a873db62c9fe10",
+  "huellas": {
+    "manifiesto": "743db0122d2e19ec766128960d04653f022e43766fe3c574612c24d151ad153f",
+    "archivos": [
+      {
+        "nombre": "menos-uno.cpp",
+        "huella": "10f3dfeced3a510f810472fabeb14a9fec06442c312528e761d296b403a2ee5d"
+      },
+      {
+        "nombre": "no-entra.cpp",
+        "huella": "f6eeda40100fa9c33b4fd22161cff66feb61122d709f389c03a808d7783ef17c"
+      },
+      {
+        "nombre": "con-if.cpp",
+        "huella": "f3b4c6ce896dfc799068437ac3a7c8f148cfec0f3ec04e64c1e73176aa0f710d"
+      },
+      {
+        "nombre": "sin-mirar.cpp",
+        "huella": "2395af04c9d71a6760766eed471539e11ec3afacd1c9d06dfcd271949d2b611a"
+      },
+      {
+        "nombre": "con-value.cpp",
+        "huella": "a9b651881ea79a8be9c233895720e472e55d260d3fd0a3b6320c9709c9a6deac"
+      },
+      {
+        "nombre": "medidas.cpp",
+        "huella": "a5acf29827a7cd36e2c89fd036ac0b0ab22cb6f4c5c013b76fe7a93453897d1e"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "adcc1ab66888196b0ad9a1ca63ea20bdee19d7aeac77fe408cc2eebaeb03cac9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:05:17.596Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "menos-uno",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra menos-uno.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuesta 90\ncuesta 0\ncuesta 90\ncuesta 0\n",
+      "errores": ""
+    },
+    {
+      "id": "no-entra",
+      "orden": "g++ -std=c++23 -Wall -Wextra no-entra.cpp 2>&1 | head -4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no-entra.cpp: In function ‘int main()’:\nno-entra.cpp:14:38: error: no match for ‘operator[]’ (operand types are ‘std::vector<int>’ and ‘std::optional<long unsigned int>’)\n   14 |     std::println(\"cuesta {}\", precios[buscar(ids, 99)]);\n      |                                      ^\n",
+      "errores": ""
+    },
+    {
+      "id": "con-if",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra con-if.cpp -o con-if && ./con-if; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no está en la tienda\nno está en la tienda\n",
+      "errores": ""
+    },
+    {
+      "id": "medidas",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           solo  optional\nbool          1         2\nint           4         8\ndouble        8        16\n           solo  optional\nbool          1         2\nint           4         8\ndouble        8        16\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha aceptado\nha aceptado\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 menos-uno.cpp -o p && exec ./p",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "/usr/include/c++/15/bits/stl_vector.h:1263: constexpr std::vector< <template-parameter-1-1>, <template-parameter-1-2> >::reference std::vector< <template-parameter-1-1>, <template-parameter-1-2> >::operator[](size_type) [with _Tp = int; _Alloc = std::allocator<int>; reference = int&; size_type = long unsigned int]: Assertion '__n < this->size()' failed.\n"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "semantica-de-valor/tabla",
+  "huella": "e22e3b51ab04f2d932fcf42b4dcd4729a0fe3f602d06535e15f749eb551d5d08",
+  "huellas": {
+    "manifiesto": "950b417502a3d6531db933ced68083a50efc227c3ec3892ffcf68804facb144b",
+    "archivos": [
+      {
+        "nombre": "tabla.cpp",
+        "huella": "a5625f2fa3a33e1e6c68d1b80ad26040f50e4a203287d140d515abfbb9c3dbf7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:57:32.812Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && ./tabla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la clase declara            T a;  T b = a;  b = a;  T b = mover(a); b = mover(a);\nnada                        sí    copia     copia   mueve           mueve\nun constructor suyo         -     copia     copia   mueve           mueve\nel constructor por defecto  sí    copia     copia   mueve           mueve\nel destructor               sí    copia     copia   copia           copia\nel constructor de copia     -     copia     copia   copia           copia\nla asignación de copia      sí    copia     copia   copia           copia\nel constructor de mover     -     -         -       mueve           -\nla asignación de mover      sí    -         -       -               mueve\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "g++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla && clang++ -std=c++23 -Wall -Wextra tabla.cpp -o tabla-clang && ./tabla > a.txt && ./tabla-clang > b.txt && cmp a.txt b.txt && echo \"las dos tablas son iguales\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "las dos tablas son iguales\n",
+      "errores": ""
+    }
+  ]
+}

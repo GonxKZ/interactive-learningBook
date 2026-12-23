@@ -1,0 +1,57 @@
+{
+  "id": "serializacion/varint",
+  "huella": "f0e8cd04643a71f666e1586a710c4d952e14cd81971a94d4f71d50c64e034807",
+  "huellas": {
+    "manifiesto": "35d587d41f9df09081cd69cb0aea0eb1690fc13f804899d323d869e5e09d6624",
+    "archivos": [
+      {
+        "nombre": "numero.proto",
+        "huella": "1f5fbddd3d431a864174749df7c1268c2f4fec0c839f78eafff569ef6b4c0429"
+      },
+      {
+        "nombre": "varint.py",
+        "huella": "0534f512ab7a495fd5fed8508223bf1e70af81bceaeae429874fcfc66abf472b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:00:55.442Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "tres-bytes",
+      "orden": "echo 'normal: 150' | protoc --encode=Numero numero.proto | xxd -g1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 08 96 01                                         ...\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "python3 varint.py tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              número  bytes\n                   0      1  00\n                   1      1  01\n                 127      1  7f\n                 128      2  80 01\n                 150      2  96 01\n               16383      2  ff 7f\n               16384      3  80 80 01\n           268435456      5  80 80 80 80 01\n          4294967295      5  ff ff ff ff 0f\n18446744073709551615     10  ff ff ff ff ff ff ff ff ff 01\n",
+      "errores": ""
+    },
+    {
+      "id": "menos-dos",
+      "orden": "for campo in normal zigzag fijo; do echo \"$campo\"; echo \"$campo: -2\" | protoc --encode=Numero numero.proto | xxd -g1; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normal\n00000000: 08 fe ff ff ff ff ff ff ff ff 01                 ...........\nzigzag\n00000000: 10 03                                            ..\nfijo\n00000000: 1d fe ff ff ff                                   .....\n",
+      "errores": ""
+    },
+    {
+      "id": "negativos",
+      "orden": "python3 varint.py negativos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "número   como int32                     como sint32\n     1   01                             02\n    -1   ff ff ff ff ff ff ff ff ff 01  01\n    -2   fe ff ff ff ff ff ff ff ff 01  03\n    63   3f                             7e\n   -64   c0 ff ff ff ff ff ff ff ff 01  7f\n    64   40                             80 01\n  -500   8c fc ff ff ff ff ff ff ff 01  e7 07\n",
+      "errores": ""
+    }
+  ]
+}

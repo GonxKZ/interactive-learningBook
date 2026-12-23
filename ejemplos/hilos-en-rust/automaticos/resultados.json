@@ -1,0 +1,41 @@
+{
+  "id": "hilos-en-rust/automaticos",
+  "huella": "78c9e3eccfff41189a49c3d1cdf02b2fde2d42efc792e0445a9e7955954145c6",
+  "huellas": {
+    "manifiesto": "deb490f806acc8ecde2974ced870355f736a727bcd756fce5261caff6885d0a8",
+    "archivos": [
+      {
+        "nombre": "puntero.rs",
+        "huella": "7853a0c0badfd992326ca12fa86e0de30bf97eed8435ab2b79c13a230b5b24db"
+      },
+      {
+        "nombre": "con-promesa.rs",
+        "huella": "64a58c4f98c2c862f4e549db9fd585c82dd6d008f8050a487c616e936f42bfcb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:23.882Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "puntero",
+      "orden": "rustc --edition 2024 puntero.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0277]: `*mut u8` cannot be sent between threads safely\n  --> puntero.rs:30:30\n   |\n30 |     let hilo = thread::spawn(move || imagen.puntos().iter().map(|&punto| punto as u32).sum::<u32>());\n   |                ------------- -------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n   |                |             |\n   |                |             `*mut u8` cannot be sent between threads safely\n   |                |             within this `{closure@puntero.rs:30:30: 30:37}`\n   |                required by a bound introduced by this call\n   |\n   = help: within `{closure@puntero.rs:30:30: 30:37}`, the trait `Send` is not implemented for `*mut u8`\nnote: required because it appears within the type `Imagen`\n  --> puntero.rs:3:8\n   |\n 3 | struct Imagen {\n   |        ^^^^^^\nnote: required because it's used within this closure\n  --> puntero.rs:30:30\n   |\n30 |     let hilo = thread::spawn(move || imagen.puntos().iter().map(|&punto| punto as u32).sum::<u32>());\n   |                              ^^^^^^^\nnote: required by a bound in `spawn`\n  --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/functions.rs:125:0\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0277`.\n"
+    },
+    {
+      "id": "con-promesa",
+      "orden": "rustc --edition 2024 con-promesa.rs && ./con-promesa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suman 7000\n",
+      "errores": ""
+    }
+  ]
+}

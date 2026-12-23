@@ -1,0 +1,21 @@
+{
+  "id": "swisstables/grupo-de-64",
+  "titulo": "Grupos de 16 y de 64 bytes de control",
+  "archivos": [
+    "anchos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Grupos y claves por búsqueda fallida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx512bw anchos.cpp -o anchos && ./anchos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^grupos de 64 +1\\.02 grupos +0\\.38 claves "
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,46 @@
+{
+  "id": "registros-de-gpu/letras",
+  "huella": "e537aa9bc8eaf4ad53907a45ce980d1761872827977729d4401f18d93f5f9539",
+  "huellas": {
+    "manifiesto": "ba5450e20f7775f404e4916ec538a3eb863ed05e133158946aaf93512c419357",
+    "archivos": [
+      {
+        "nombre": "letras.cu",
+        "huella": "bb2aec4e03dd182de48b60bb08e074a58856de810c48d21790aa9600dc376f98"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:00:36.543Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.35
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 letras.cu -o letras && ./letras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            registros  memoria local     ms\ncon indice       17           16 B      1.73\ncomparando       22            0 B      0.27\ncon & 3          27            0 B      0.29\n",
+      "errores": ""
+    },
+    {
+      "id": "en-sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin letras.cu -o letras.cubin && cuobjdump -sass -fun _Z10con_indicePKcPi letras.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'STL|LDL' | sed -n 1,5p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0070  STL.128 [R1], RZ ;\n0120  LDL R7, [R6] ;\n0150  STL [R6], R7 ;\n0160  LDL R9, [R8] ;\n0190  STL [R8], R9 ;\n",
+      "errores": ""
+    }
+  ]
+}

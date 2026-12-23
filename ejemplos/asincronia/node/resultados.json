@@ -1,0 +1,77 @@
+{
+  "id": "asincronia/node",
+  "huella": "d9afa88a322ae05d035c5b2646cee3da44b443fa3437cf875f36aad22809be98",
+  "huellas": {
+    "manifiesto": "b634512db071b7079d774e39c0fdd8d69b557fde9577e91624f51e3f8030ea59",
+    "archivos": [
+      {
+        "nombre": "orden.mjs",
+        "huella": "936f675849d58e8a9dbcbc57bfdc3e43b5c7ec9e1cc4e0ecc165cdb57c21b46a"
+      },
+      {
+        "nombre": "tandas.mjs",
+        "huella": "f5bc0847b3ed5ebbd15b5f02576ecfa7e9d9bbb43b13fd7f16805ca687c29d64"
+      },
+      {
+        "nombre": "acapara.mjs",
+        "huella": "09de72edb23c21917669d57a7335edb0a8b870b96043a2964c965cc59e3aa7ff"
+      },
+      {
+        "nombre": "estados.mjs",
+        "huella": "923416f19e3e44fc614b835b15b3d1d4ccd108d38ce790afe00936f0a150ebe1"
+      },
+      {
+        "nombre": "ejercicio.mjs",
+        "huella": "324cae81ff0aaaf556013fdbcc1f8596e6ac695782a2191d6ae83bd1823d6202"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:37.750Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "node orden.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la última línea\nla promesa\nel temporizador\n",
+      "errores": ""
+    },
+    {
+      "id": "tandas",
+      "orden": "node tandas.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "temporizador 1\n  promesa pedida en el 1\n  y la que venía detrás\ntemporizador 2\n",
+      "errores": ""
+    },
+    {
+      "id": "acapara",
+      "orden": "node acapara.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de promesas, y el temporizador esperando\nel temporizador, por fin\n",
+      "errores": ""
+    },
+    {
+      "id": "estados",
+      "orden": "node estados.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Promise { <pending> }\nPromise { 7 }\nPromise { <pending> }\n14 8\natrapado: no se puede\nrejected\n",
+      "errores": ""
+    },
+    {
+      "id": "ejercicio",
+      "orden": "node ejercicio.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana pide\nLuis pide\nfin del programa\nAna recibe\nLuis recibe\nLuis ha acabado\nel plazo\n",
+      "errores": ""
+    }
+  ]
+}

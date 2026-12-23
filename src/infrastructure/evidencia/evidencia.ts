@@ -5,14 +5,17 @@
  * recién generado. Lo que no se puede mostrar con garantías es un error que detiene la construcción
  * y dice cómo arreglarlo; nunca se muestra un resultado viejo.
  */
+import { EvidenciaPendiente } from '#aplicacion/libro/evidencia-pendiente.ts';
 import type { EjemploComprobado, Evidencia } from '#aplicacion/libro/libro.ts';
 import type { IdEjemplo, IdRayosX } from '#dominio/compartido/identificadores.ts';
 import { defectosDeEjemplo } from '#dominio/evidencia/defectos.ts';
 import { conComentarios, defectosDeEjecucion } from '#dominio/evidencia/ejecucion.ts';
-import type { Ejecucion, RayosX } from '#dominio/evidencia/evidencia.ts';
+import type { Ejecucion, Medicion, RayosX } from '#dominio/evidencia/evidencia.ts';
+import { conPalabrasDeHoy, defectosDeMedicion } from '#dominio/evidencia/medicion.ts';
 import { defectosDeRadiografia, radiografia } from '#dominio/evidencia/radiografia.ts';
 import { leerEjemplo, nombresDeEstaMaquina } from './carpetas.ts';
 import { leerEjecucion } from './ejecuciones.ts';
+import { leerMedicion } from './mediciones.ts';
 import { leerRayosX } from './rayosx.ts';
 
 export interface OpcionesDeEvidencia {
@@ -31,9 +34,6 @@ export class EvidenciaInservible extends Error {
     this.defectos = defectos;
   }
 }
-
-const todaviaNo = (que: string, herramienta: string): Promise<never> =>
-  Promise.reject(new EvidenciaInservible(que, [`todavía no se generan: llegan con «pnpm ${herramienta}»`]));
 
 export function abrirEvidencia(opciones: OpcionesDeEvidencia = {}): Evidencia {
   const raiz = opciones.raiz ?? process.cwd();
@@ -65,16 +65,27 @@ export function abrirEvidencia(opciones: OpcionesDeEvidencia = {}): Evidencia {
     const que = `La radiografía «${id}»`;
     const lectura = await leerRayosX(raiz, id, nombres);
     if (!lectura.bien) throw new EvidenciaInservible(que, lectura.defectos);
+    if (lectura.carpeta.capas.estado === 'falta')
+      throw new EvidenciaPendiente(`${que} todavía no tiene sus capas: genéralas con «pnpm rayosx ${id}»`);
     const defectos = defectosDeRadiografia(lectura.carpeta);
     const completa = radiografia(lectura.carpeta);
     if (defectos.length > 0 || completa === null) throw new EvidenciaInservible(que, defectos);
     return completa;
   };
 
-  return {
-    ejemplo,
-    ejecucion,
-    rayosX,
-    medicion: (id) => todaviaNo(`La medición de «${id}»`, 'mediciones'),
+  const medicion = async (id: IdEjemplo): Promise<Medicion> => {
+    const que = `La medición de «${id}»`;
+    const lectura = await leerMedicion(raiz, id, nombres);
+    if (!lectura.bien) throw new EvidenciaInservible(que, lectura.defectos);
+    const { manifiesto, medidas } = lectura.carpeta;
+    if (manifiesto.medicion === undefined)
+      throw new EvidenciaInservible(que, ['su manifiesto no tiene la clave «medicion»']);
+    const defectos = defectosDeMedicion(lectura.carpeta);
+    if (medidas.estado === 'falta')
+      throw new EvidenciaPendiente(`${que} está pendiente: ${defectos.join('; ')}`);
+    if (defectos.length > 0 || medidas.estado !== 'leido') throw new EvidenciaInservible(que, defectos);
+    return conPalabrasDeHoy(medidas.valor, manifiesto);
   };
+
+  return { ejemplo, ejecucion, rayosX, medicion };
 }

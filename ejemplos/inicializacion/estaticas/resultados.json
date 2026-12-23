@@ -1,0 +1,29 @@
+{
+  "id": "inicializacion/estaticas",
+  "huella": "2f2f0b3109477cbb012eb4a7c6d1e818a3e1c81ba5838e61d2f913e3101c1b6d",
+  "huellas": {
+    "manifiesto": "4c8c9493d3b9749d6688e8ff3077dc7ae082e53ebc5168cfc6dc043c3b031576",
+    "archivos": [
+      {
+        "nombre": "cero.cpp",
+        "huella": "37a883fbc71bb161be0c534a3694080e7792f69917df3ad7e0a28072c126bf4d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:16:28.281Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cero.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 0 0\n0 0 0\n",
+      "errores": ""
+    }
+  ]
+}

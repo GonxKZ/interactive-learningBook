@@ -1,0 +1,26 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/funciones",
+  "titulo": "Tres patrones con clases y con funciones",
+  "archivos": [
+    "con_clases.cpp",
+    "con_funciones.cpp",
+    "comparar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "El mismo programa de las dos maneras",
+      "orden": "bash comparar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con_funciones"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    }
+  ],
+  "determinista": true
+}

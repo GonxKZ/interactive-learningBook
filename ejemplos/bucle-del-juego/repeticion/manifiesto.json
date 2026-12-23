@@ -1,0 +1,33 @@
+{
+  "id": "bucle-del-juego/repeticion",
+  "titulo": "Una partida grabada que se repite dibujando la mitad de imágenes",
+  "archivos": [
+    "partida.cpp",
+    "dos-azares.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con un solo generador para todo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror partida.cpp -o partida && ./partida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "repetida, 30 imágenes por s:  62 golpes"
+        }
+      }
+    },
+    {
+      "id": "dos-azares",
+      "titulo": "Con un generador para la partida y otro para los adornos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror dos-azares.cpp -o dos-azares && ./dos-azares",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "repetida, 30 imágenes por s:  38 golpes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

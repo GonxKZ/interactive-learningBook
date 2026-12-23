@@ -1,0 +1,29 @@
+{
+  "id": "swisstables/mascara",
+  "huella": "cbfff10a5a5f31cbfd3f68869786bfe184afca7dd99c124d65c1a78ffecb02b3",
+  "huellas": {
+    "manifiesto": "69e089265ae6e8119c53efb5b15339d3172bc197e90cc2f252acc246e3be2873",
+    "archivos": [
+      {
+        "nombre": "mascara.cpp",
+        "huella": "ccaeeda825572fe24573389be523c530c1254b47338f906e56fe7d4ec5bdd3c5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:59:08.514Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 mascara.cpp -o mascara && ./mascara",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hay que mirar la casilla 1\nhay que mirar la casilla 6\nhay que mirar la casilla 12\n",
+      "errores": ""
+    }
+  ]
+}

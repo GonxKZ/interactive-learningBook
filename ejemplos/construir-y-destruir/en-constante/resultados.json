@@ -1,0 +1,64 @@
+{
+  "id": "construir-y-destruir/en-constante",
+  "huella": "98e119af256fe29747576a844c25563bf336cdb472dfcca12acbfefabd45d2de",
+  "huellas": {
+    "manifiesto": "6ebc04897b589bf29f03de97536fa804cc5620eff6cf2b80ec07536d01b2f47b",
+    "archivos": [
+      {
+        "nombre": "construir.cpp",
+        "huella": "df8a742b7755ff281da7116f6fb044f355c6abbbfefe19e00e46a2e6ee10f679"
+      },
+      {
+        "nombre": "copiar.cpp",
+        "huella": "7244856c4b426159eed6d9cbc5fd28c7e16f6e8c642703420d6d46caf806445f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:48.818Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.03
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "g++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir && echo compila",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-destruir",
+      "orden": "g++ -std=c++23 -DSIN_DESTRUIR -c construir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "construir.cpp:26:27: error: non-constant condition for static assertion\n   26 | static_assert(se_olvida() == 3);\n      |               ~~~~~~~~~~~~^~~~\nIn file included from /usr/include/c++/15/memory:67,\n                 from construir.cpp:1:\n/usr/include/c++/15/bits/allocator.h:200:52: error: ‘(se_olvida() == 3)’ is not a constant expression because allocated storage has not been deallocated\n  200 |             return static_cast<_Tp*>(::operator new(__n));\n      |                                      ~~~~~~~~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "antes",
+      "orden": "g++ -std=c++23 -DANTES_DE_CONSTRUIR -c construir.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "construir.cpp:38:29: error: non-constant condition for static assertion\n   38 | static_assert(se_adelanta() == 0);\n      |               ~~~~~~~~~~~~~~^~~~\nconstruir.cpp:38:26:   in ‘constexpr’ expansion of ‘se_adelanta()’\nconstruir.cpp:33:17: error: the content of uninitialized storage is not usable in a constant expression\n   33 |     int leido = *sitio;\n      |                 ^~~~~~\nIn file included from /usr/include/c++/15/memory:67,\n                 from construir.cpp:1:\n/usr/include/c++/15/bits/allocator.h:200:52: note: allocated here\n  200 |             return static_cast<_Tp*>(::operator new(__n));\n      |                                      ~~~~~~~~~~~~~~^~~~~\n"
+    },
+    {
+      "id": "copiar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiada la 1\ncopiada la 2\ndestruida la 1\ndestruida la 2\nla 3 no se deja copiar\nfin\ndestruida la 4\ndestruida la 3\ndestruida la 2\ndestruida la 1\n",
+      "errores": ""
+    }
+  ]
+}

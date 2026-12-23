@@ -1,0 +1,69 @@
+{
+  "id": "asincronia/node",
+  "titulo": "En qué orden van las cosas en Node",
+  "archivos": [
+    "orden.mjs",
+    "tandas.mjs",
+    "acapara.mjs",
+    "estados.mjs",
+    "ejercicio.mjs"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Tres mensajes",
+      "orden": "node orden.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el temporizador"
+        }
+      }
+    },
+    {
+      "id": "tandas",
+      "titulo": "Dos temporizadores y dos promesas",
+      "orden": "node tandas.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "temporizador 2"
+        }
+      }
+    },
+    {
+      "id": "acapara",
+      "titulo": "Una promesa que pide otra",
+      "orden": "node acapara.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el temporizador, por fin"
+        }
+      }
+    },
+    {
+      "id": "estados",
+      "titulo": "Los estados de una promesa",
+      "orden": "node estados.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rejected"
+        }
+      }
+    },
+    {
+      "id": "ejercicio",
+      "titulo": "Dos funciones asíncronas y un plazo",
+      "orden": "node ejercicio.mjs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Luis ha acabado"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

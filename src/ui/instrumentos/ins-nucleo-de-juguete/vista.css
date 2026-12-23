@@ -1,0 +1,317 @@
+@layer componentes {
+  /*
+   * Una bandeja con sus sitios hundidos en el papel y una ficha en cada uno. La ficha no se mueve de su sitio hasta que
+   * se retira, y los eslabones de la izquierda van de cada una a la que le tiene que dar algo.
+   */
+  .juguete {
+    --sitio: 1.625rem;
+    --cinta: 1.625rem;
+    /* El título, las cuentas en dos renglones y las unidades. */
+    --lo-demas: calc(1.125rem + 2 * var(--cinta) + 1.125rem + 2rem + 2.375rem + 0.625rem);
+    display: grid;
+    grid-template-rows: 1.125rem var(--cinta) minmax(calc(3.125rem + 3 * var(--sitio)), 1fr) 2.375rem var(
+        --cinta
+      );
+    row-gap: 0.15625rem;
+    box-sizing: border-box;
+    block-size: calc(
+      min(var(--alto-de-dibujo), calc(var(--lo-demas) + var(--filas) * var(--sitio))) + 2 * var(--contorno)
+    );
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .juguete p {
+    margin: 0;
+  }
+
+  .juguete i {
+    font-style: normal;
+  }
+
+  .juguete b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .juguete code {
+    font-family: var(--letra-codigo);
+    font-size: 0.625rem;
+    line-height: inherit;
+  }
+
+  .juguete-ciclo {
+    display: flex;
+    justify-content: space-between;
+    color: var(--tinta-secundaria);
+  }
+
+  .juguete-ciclo > b {
+    color: var(--tinta);
+  }
+
+  /* — Las cintas ———————————————————————————————————————————————————————————————— */
+
+  .juguete-cinta {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-items: center;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .juguete-cinta b {
+    color: var(--tinta);
+  }
+
+  .juguete-sellos {
+    display: flex;
+  }
+
+  .juguete-sellos > i {
+    flex: none;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 1px dashed var(--linea-firme);
+    border-inline-start-width: 0;
+    background: var(--papel);
+    color: var(--tinta-secundaria);
+    font-size: 0.625rem;
+  }
+
+  .juguete-sellos > i:first-child {
+    border-inline-start-width: 1px;
+  }
+
+  .juguete-cinta[data-grupo='retiradas'] i {
+    border-style: solid;
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La ventana ———————————————————————————————————————————————————————————————— */
+
+  .juguete-ventana {
+    display: grid;
+    grid-template-rows: 1.125rem minmax(0, 1fr) 2rem;
+    min-block-size: 0;
+  }
+
+  .juguete-titulo {
+    color: var(--tinta-secundaria);
+    line-height: 1.125rem;
+  }
+
+  .juguete-titulo b {
+    color: var(--tinta);
+  }
+
+  .juguete-titulo[data-llena] > span {
+    border-block-end: 2px solid var(--tinta);
+    color: var(--tinta);
+  }
+
+  .juguete-sitios {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: var(--sitio);
+  }
+
+  .juguete-sitio,
+  .juguete-ficha {
+    box-sizing: border-box;
+    block-size: 1.5rem;
+    margin-inline-start: 14%;
+    border-radius: 2px;
+  }
+
+  .juguete-sitio {
+    background: linear-gradient(var(--sombra-de-papel), transparent 5px), var(--papel-hundido);
+  }
+
+  .juguete-ficha {
+    position: absolute;
+    inset-block-start: calc(var(--sitio) * (var(--fila) - 1));
+    inset-inline-start: calc(25% * (var(--columna) - 1));
+    inline-size: 21.5%;
+    margin-inline-start: 3.5%;
+    display: flex;
+    gap: 0.1875rem;
+    align-items: center;
+    padding-inline: 0.1875rem;
+    background: var(--papel-elevado);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 2px 3px -1px var(--sombra-de-papel);
+    white-space: nowrap;
+  }
+
+  .juguete-ficha > code {
+    color: var(--tinta-secundaria);
+  }
+
+  .juguete-largo {
+    display: none;
+  }
+
+  .juguete-ficha > .juguete-marca {
+    margin-inline-start: auto;
+  }
+
+  .juguete-marca {
+    flex: none;
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .juguete-marca[data-aspecto='en-marcha'] {
+    fill: currentcolor;
+  }
+
+  .juguete-ficha[data-aspecto='espera'] {
+    background: var(--papel);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    color: var(--tinta-secundaria);
+  }
+
+  .juguete-ficha[data-aspecto='sin-unidad'] {
+    box-shadow:
+      0 0 0 1.5px var(--tinta),
+      0 3px 4px -1px var(--sombra-de-papel);
+  }
+
+  .juguete-ficha[data-aspecto='en-marcha'] {
+    background:
+      linear-gradient(var(--acento-suave) 0 0) left / calc(100% * var(--hecho)) 100% no-repeat,
+      var(--papel-elevado);
+    box-shadow:
+      0 0 0 1.5px var(--acento),
+      0 3px 4px -1px var(--sombra-de-papel);
+  }
+
+  .juguete-ficha[data-aspecto='hecha'] {
+    background: var(--acento-suave);
+    box-shadow: 0 0 0 1px var(--acento);
+  }
+
+  .juguete-enlaces {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .juguete-enlaces > path {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .juguete-enlaces > path[data-encendida] {
+    stroke: var(--acento);
+    stroke-width: 3;
+  }
+
+  .juguete-cuentas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1rem;
+    column-gap: 0.5rem;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .juguete-cuentas > [data-hay] {
+    color: var(--tinta);
+  }
+
+  .juguete-cuentas .juguete-marca {
+    margin-inline-end: 0.1875rem;
+  }
+
+  /* — Las unidades ——————————————————————————————————————————————————————————————— */
+
+  .juguete-unidades {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .juguete-unidad {
+    box-sizing: border-box;
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    padding-inline: 0.25rem;
+    border-block-start: 3px solid var(--linea-firme);
+    background: var(--papel-hundido);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .juguete-entradas {
+    display: flex;
+    gap: 1px;
+    block-size: 0.875rem;
+  }
+
+  .juguete-entradas > i {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    flex: 0 1 1rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel);
+    font-size: 0.5625rem;
+  }
+
+  .juguete-entradas > [data-ocupada] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--papel);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Con más sitio —————————————————————————————————————————————————————————————— */
+
+  @container vista (min-width: 25rem) {
+    .juguete {
+      --lo-demas: calc(1.125rem + 2 * var(--cinta) + 1.125rem + 1.125rem + 2.375rem + 0.625rem);
+    }
+
+    .juguete-ventana {
+      grid-template-rows: 1.125rem minmax(0, 1fr) 1.125rem;
+    }
+
+    .juguete-cuentas {
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+    }
+
+    .juguete-corto {
+      display: none;
+    }
+
+    .juguete-largo {
+      display: block;
+      overflow: hidden;
+    }
+  }
+}

@@ -68,6 +68,11 @@
     transform: translateX(-50%);
   }
 
+  /* Mientras nadie lo ha sumado no hay rama de la que colgar. */
+  .orden__nodo[data-suelto]::before {
+    display: none;
+  }
+
   .orden__nodo b {
     font-weight: inherit;
   }

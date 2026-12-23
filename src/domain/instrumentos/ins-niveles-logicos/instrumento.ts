@@ -1,9 +1,8 @@
 /** Un mensaje que cruza un cable con ruido, con puertas que lo reparan o sin ellas. */
+import { voltios } from '../../circuitos/tension.ts';
 import { registrar, type Mesa } from '../../laboratorios/nucleo/motor.ts';
 import { cuantasBien, motor, type Accion, type Configuracion, type Estado, type Suceso } from './motor.ts';
 import { margenDe } from './niveles.ts';
-
-const voltios = (mv: number): string => `${String(mv / 1000).replace('.', ',')} V`;
 
 /** El 65 en binario, que es la letra A en ASCII. */
 const LETRA_A = [0, 1, 0, 0, 0, 0, 0, 1];

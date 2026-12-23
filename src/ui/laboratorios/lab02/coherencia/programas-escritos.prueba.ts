@@ -94,6 +94,14 @@ describe('dónde caen las variables', () => {
     expect(defectosDe(puesta)).toEqual([]);
   });
 
+  it.each(
+    escenariosDeCoherencia.flatMap(({ id, configuracion }) =>
+      COLOCACIONES.map((una) => [id, una.id, configuracion] as const),
+    ),
+  )('la escena «%s» admite «%s»', (_, cual, configuracion) => {
+    expect(defectosDe(colocar(configuracion, cual))).toEqual([]);
+  });
+
   it('la escena libre empieza con a y b juntas, y una que no existe no cambia nada', () => {
     expect(colocacionDe(libre)).toBe('dos-y-una');
     expect(colocar(libre, 'otra')).toBe(libre);

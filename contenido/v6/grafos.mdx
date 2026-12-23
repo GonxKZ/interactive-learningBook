@@ -110,7 +110,7 @@ Este es el mismo recorrido, línea a línea, sobre el grafo de seis vértices:
 
 <Ejecucion id="grafos/paso-a-paso" />
 
-¿Seguro que las distancias son las buenas? La cola está siempre en orden, primero las que están a d pasos y detrás las que están a d + 1, porque las segundas las meten las primeras. Supón ahora que a alguna le ha tocado una distancia mayor de la que tiene, y coge la más cercana de todas las que están mal. Si de verdad está a d pasos, en su mejor camino hay una anterior a d − 1, y esa está bien. Cuando salió de la cola miró a todas sus vecinas. O la nuestra no se había visto y le puso d, o ya la había visto otra que salió antes, que no podía estar más lejos, y tampoco le puso más. En los dos casos le ha tocado d, así que no hay ninguna mal.
+¿Seguro que las distancias son las buenas? Menores de lo debido no pueden ser, porque a cada vértice se ha llegado por un camino que existe. Falta ver que tampoco son mayores. La cola está siempre en orden, primero las que están a d pasos y detrás las que están a d + 1, porque las segundas las meten las primeras. Supón ahora que a alguna le ha tocado una distancia mayor de la que tiene, y coge la más cercana de todas las que están mal. Si de verdad está a d pasos, en su mejor camino hay una anterior a d − 1, y esa está bien. Cuando salió de la cola miró a todas sus vecinas. O la nuestra no se había visto y le puso d, o ya la había visto otra que salió antes, que no podía estar más lejos, y tampoco le puso más. En los dos casos le ha tocado d, así que no hay ninguna mal.
 
 Cada vértice entra en la cola una vez y cada arista se mira una vez, y en total son del orden de n + m operaciones <F id="mit-6006-2020-lec10" en="p. 1" />.
 
@@ -177,7 +177,7 @@ Toma una arista cualquiera, de u a v. Hay que ver que v se cierra antes que u. S
 
 En la demostración se usa que no hay ciclos. Si los hay no existe ningún orden, y el mismo recorrido los encuentra. Al mirar una arista hacia un vértice que sigue abierto, el ciclo son todos los que se han abierto desde él. En el segundo intento el juego escribe un archivo que hace falta para compilar el juego, y la última línea es la vuelta completa.
 
-`make` recorre así las reglas de un proyecto, y si encuentra un ciclo avisa y se salta una de las aristas. El <T id="enlazador">enlazador</T>, en cambio, lee las bibliotecas en el orden en que se las dan, y cuando dos se necesitan la una a la otra hay que decírselo (<C id="enlazador">Enlazar</C>). También hay quien va empezando tareas en cuanto está hecho todo lo que necesitan, sin ponerlas antes en fila, y así puede hacer varias a la vez (<C id="robo-de-trabajo">Repartir tareas</C>).
+`make` recorre así las reglas de un proyecto, y si encuentra un ciclo <Epi c="implementacion">avisa y se salta una de las aristas</Epi>. El <T id="enlazador">enlazador</T>, en cambio, lee las bibliotecas en el orden en que se las dan, y cuando dos se necesitan la una a la otra hay que decírselo (<C id="enlazador">Enlazar</C>). También hay quien va empezando tareas en cuanto está hecho todo lo que necesitan, sin ponerlas antes en fila, y así puede hacer varias a la vez (<C id="robo-de-trabajo">Repartir tareas</C>).
 
 ## Ir y poder volver
 
@@ -330,11 +330,11 @@ Se recorre una vez, se mira a qué distancia ha quedado cada uno y se numeran de
 
 <Salida ejemplo="grafos/renumerar" paso="ciudad" />
 
-Barajadas, cinco de cada seis aristas traen una línea de más allá del segundo nivel. Por niveles es una de cada nueve.
+Con los números barajados son cinco líneas de más allá del segundo nivel por cada seis aristas, y por niveles, una por cada nueve. Barajar no estropea solo el array de los que se han visto. Cada vértice que sale de la cola está también en otra parte de `inicio`, y sus vecinos, en otra parte de `vecinos`.
 
 La fila que sorprende es la primera. Numerando por filas, a la segunda caché llegan las mismas líneas que por niveles, y el recorrido tardaba cuatro o cinco veces más. Un recorrido en anchura avanza por la ciudad en diagonal. La esquina que sale de la cola después de otra está en la fila de al lado, y entre los dos números hay 2047. En una diagonal hay hasta 2048 esquinas, y cada una está en una línea distinta. Todas esas líneas caben en 1 MiB, y cuando llega la diagonal siguiente siguen allí. En 32 KiB no caben. Por cada arista hay que ir casi una vez al segundo nivel.
 
-Con los números por niveles, las esquinas que salen de la cola seguidas son seguidas también en los arrays. El BFS se convierte en ir leyendo hacia delante, que es lo que mejor sabe hacer un procesador (<C id="cache">El muro de memoria</C>).
+Con los números por niveles, las esquinas que salen de la cola seguidas son seguidas también en los arrays. El BFS se convierte en ir leyendo hacia delante, y las líneas que faltan se piden antes de que hagan falta (<C id="cache">El muro de memoria</C>). Son tantas como numerando por filas y cuestan mucho menos.
 
 <Nota titulo="Cómo está medido">
 
@@ -366,7 +366,7 @@ La biblioteca Ligra, de Shun y Guy Blelloch, convierte esa decisión en parte de
 
 Para buscar hacia arriba hacen falta las aristas que llegan a cada vértice. Si el grafo es dirigido hay que tenerlo guardado dos veces, una en cada sentido.
 
-Y en la ciudad no sirve de nada. La frontera es una diagonal y nunca llega a la vigésima parte, así que siempre se va hacia abajo, y yendo siempre hacia arriba se miran 250 veces más aristas. Lo que funciona con un grafo al azar no funciona con un mapa <F id="mit-6172-2018-lec22" en="p. 42" />, y para saber qué clase de grafo se tiene hay que mirar cómo crece la frontera.
+Y en la ciudad no sirve de nada. La frontera es una diagonal y nunca llega a la vigésima parte, así que siempre se va hacia abajo. En la pequeña, de 256 por 256, yendo siempre hacia arriba se miran 250 veces más aristas. Lo que funciona con un grafo al azar no funciona con un mapa <F id="mit-6172-2018-lec22" en="p. 42" />, y para saber qué clase de grafo se tiene hay que mirar cómo crece la frontera.
 
 ## Ejercicios
 

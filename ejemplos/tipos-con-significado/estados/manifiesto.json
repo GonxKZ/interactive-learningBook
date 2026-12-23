@@ -1,0 +1,45 @@
+{
+  "id": "tipos-con-significado/estados",
+  "titulo": "Lo que puede estar haciendo un nivel",
+  "determinista": true,
+  "archivos": [
+    "banderas.cpp",
+    "estados.cpp",
+    "falta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "banderas",
+      "titulo": "Con tres banderas",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra banderas.cpp -o banderas && ./banderas; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pulsa para cargar\ncargando, 40 %\ncargando, 40 %"
+        }
+      }
+    },
+    {
+      "id": "estados",
+      "titulo": "Con un tipo por estado",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra estados.cpp -o estados && ./estados; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pulsa para cargar\ncargando, 40 %\nno se pudo cargar: no hay archivo"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Sin la función de uno de los estados",
+      "orden": "clang++ -std=c++23 -c falta.cpp 2>&1 | grep -m1 error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "invoke_result<Pintar, Fallido &>"
+        }
+      }
+    }
+  ]
+}

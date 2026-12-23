@@ -1,0 +1,78 @@
+{
+  "id": "tipos-con-significado/enumeraciones",
+  "titulo": "Colores y figuras",
+  "determinista": true,
+  "archivos": [
+    "mezcla.cpp",
+    "con-ambito.cpp",
+    "fuera.cpp",
+    "falta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mezcla-gcc",
+      "titulo": "GCC, con C++23",
+      "orden": "g++ -std=c++23 mezcla.cpp -o mezcla && ./mezcla",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "comparison between"
+      }
+    },
+    {
+      "id": "mezcla-clang",
+      "titulo": "Clang, con C++23",
+      "orden": "clang++ -std=c++23 mezcla.cpp -o mezcla && ./mezcla",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "is deprecated"
+      }
+    },
+    {
+      "id": "mezcla-26",
+      "titulo": "Clang, con C++26",
+      "orden": "clang++ -std=c++26 mezcla.cpp -o mezcla",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid comparison"
+      }
+    },
+    {
+      "id": "mezcla-26-gcc",
+      "titulo": "GCC, con C++26",
+      "orden": "g++ -std=c++26 mezcla.cpp -o mezcla && ./mezcla",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "comparison between"
+      }
+    },
+    {
+      "id": "con-ambito",
+      "titulo": "Con enum class",
+      "orden": "g++ -std=c++23 -c con-ambito.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for"
+      }
+    },
+    {
+      "id": "fuera",
+      "titulo": "Un 7 que no está en la lista",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra fuera.cpp -o fuera && ./fuera; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 byte, verde es el 1\nninguno de los tres"
+        }
+      }
+    },
+    {
+      "id": "falta",
+      "titulo": "Un caso que falta",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c falta.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "not handled in switch"
+      }
+    }
+  ]
+}

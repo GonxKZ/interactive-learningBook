@@ -1,0 +1,54 @@
+{
+  "id": "tipos-con-significado/coste",
+  "titulo": "La misma suma con int, con un envoltorio y con un destructor",
+  "determinista": true,
+  "archivos": [
+    "coste.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, con -O2",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-stack-protector -c coste.cpp -o coste.o && objdump -d -C --no-show-raw-insn -M intel coste.o | grep -E '^ +[0-9a-f]+:|<siguiente.*>:$' | grep -vE 'nop' | sed -E 's/^[0-9a-f]+ //; s/^ +[0-9a-f]+:/   /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lea    eax,[rdi+0x1]"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con -O2",
+      "orden": "clang++ -std=c++23 -O2 -fcf-protection=none -fno-stack-protector -c coste.cpp -o coste.o && objdump -d -C --no-show-raw-insn -M intel coste.o | grep -E '^ +[0-9a-f]+:|<siguiente.*>:$' | grep -vE 'nop' | sed -E 's/^[0-9a-f]+ //; s/^ +[0-9a-f]+:/   /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lea    eax,[rdi+0x1]"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar",
+      "titulo": "Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "IdUsuario::IdUsuario(int)"
+        }
+      }
+    },
+    {
+      "id": "sin-optimizar-gcc",
+      "titulo": "GCC, sin optimizar",
+      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-stack-protector -S -masm=intel coste.cpp -o - | c++filt | sed -n '/^siguiente(IdUsuario):/,/ret/p' | grep -vE '^ *[.#]|^\\s+\\.|^\\.' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "IdUsuario::IdUsuario(int)"
+        }
+      }
+    }
+  ]
+}

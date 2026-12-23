@@ -1,0 +1,36 @@
+{
+  "id": "exclusion-mutua/record",
+  "huella": "37d8b2d3f94290402034cb29a000458da2a136f75cc33837b7a5eb5aa94c8e82",
+  "huellas": {
+    "manifiesto": "e37b6e1f29f9050e3bdd3e29d5f07fb388d523e353b539ea52db9674c5132602",
+    "archivos": [
+      {
+        "nombre": "record.cpp",
+        "huella": "b416bc58cd50ee48c48dfd4a7e423af1887501a33b18f01f714792d182c35798"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:46:10.284Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 24.69
+  },
+  "pasos": [
+    {
+      "id": "apuntar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra record.cpp -o record && ./record",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en dos pasos: 265108 récords equivocados\ncomparando:   0 récords equivocados\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "arboles-lsm/vecinos-por-grupos",
+  "titulo": "Buscar el más cercano mirando solo en algunos grupos",
+  "archivos": ["vecinos.cpp"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Doscientas preguntas entre veinte mil puntos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra vecinos.cpp -o vecinos && ./vecinos",
+      "espera": { "clase": "exito", "salida": { "contiene": "grupos mirados" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,89 @@
+{
+  "id": "arboles-lsm/un-lsm",
+  "huella": "e659a8061a2181224d09427c8768b0fb799b6afbf55c4531da2a1d8f2c769461",
+  "huellas": {
+    "manifiesto": "c6cd048ecd652e0efb71e7cecb178fcf896dd9738d296434b7d79f932cba30cf",
+    "archivos": [
+      {
+        "nombre": "lsm.hpp",
+        "huella": "199ac15c8d77e11220e05b24ec66d6b69221caef4a7d1d084feaec05ebfc7a57"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "3048de8ede5ddf7a511bee85ff17161bd010a51226f045b2598b0b10916f2e47"
+      },
+      {
+        "nombre": "crecer.cpp",
+        "huella": "d12c18d90011f413a272ea0034dcb40ac5a31c97e8ce35b897cb13ed9f86dccb"
+      },
+      {
+        "nombre": "bytes.cpp",
+        "huella": "90e2871b0fc7f868c32f8efcef214e629b6a20d72aa2f7b87683f2511159f1f8"
+      },
+      {
+        "nombre": "borrar.cpp",
+        "huella": "7ec272febe6e59b091e07e9fddeeb4266e2dfcdf3487145e41c1e884af7d80f4"
+      },
+      {
+        "nombre": "recorrer.cpp",
+        "huella": "820f5dfc27828eb5b1d9fbc37645e851f3931f2ad2cdd2c6c1b0789d3b59355b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:04:56.131Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "escribir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir escribir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por niveles:\n  21952 bloques leídos, 25856 escritos\n  nivel 1: 16384\n  nivel 2: 196608\n  nivel 3: 786432\npor tamaños:\n  6912 bloques leídos, 10816 escritos\n  nivel 1: 16384\n  nivel 2: 65536 65536 65536\n  nivel 3: 262144 262144 262144\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "./medir buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por niveles:\n  sin filtros: 27677 si están, 30000 si no están\n  con filtros: 10169 si están, 244 si no están\npor tamaños:\n  sin filtros: 53118 si están, 70000 si no están\n  con filtros: 10355 si están, 552 si no están\n",
+      "errores": ""
+    },
+    {
+      "id": "crecer",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por niveles               por tamaños\n[ 4 ]                     [ 4 ]                     \n[ 8 ]                     [ 4 4 ]                   \n[ 12 ]                    [ 4 4 4 ]                 \n[ ] [ 16 ]                [ ] [ 16 ]                \n[ 4 ] [ 16 ]              [ 4 ] [ 16 ]              \n[ 8 ] [ 16 ]              [ 4 4 ] [ 16 ]            \n[ 12 ] [ 16 ]             [ 4 4 4 ] [ 16 ]          \n[ ] [ 32 ]                [ ] [ 16 16 ]             \n",
+      "errores": ""
+    },
+    {
+      "id": "bytes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra bytes.cpp -o bytes && rm -f tabla-* && ./bytes && od -A d -t x1 tabla-1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000 0a 00 00 00 00 00 00 00 07 00 00 00 00 00 00 00\n0000016 14 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00\n0000032 1e 00 00 00 00 00 00 00 ff ff ff ff ff ff ff ff\n0000048 28 00 00 00 00 00 00 00 09 00 00 00 00 00 00 00\n0000064 32 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00\n0000080 3c 00 00 00 00 00 00 00 05 00 00 00 00 00 00 00\n0000096 0a 00 00 00 00 00 00 00 32 00 00 00 00 00 00 00\n0000112 06 00 00 00 00 00 00 00 02 00 00 00 00 00 00 00\n0000128\n",
+      "errores": ""
+    },
+    {
+      "id": "borrar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al principio             65536 entradas,  1026 KiB\nborrada la mitad         98304 entradas,  1539 KiB\ndespués de fundir todo   32768 entradas,   513 KiB\n",
+      "errores": ""
+    },
+    {
+      "id": "recorrer",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra recorrer.cpp -o recorrer && ./recorrer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por niveles: 49 apuntes por cuenta, 3.2 bloques por consulta\npor tamaños: 49 apuntes por cuenta, 7.2 bloques por consulta\n",
+      "errores": ""
+    }
+  ]
+}

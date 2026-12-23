@@ -1,0 +1,45 @@
+{
+  "id": "arboles-lsm/un-arbol-de-verdad",
+  "huella": "66f8182adb0dde3b2f0180507c4a91a28cb5632d243d32d75e19458711aac3b6",
+  "huellas": {
+    "manifiesto": "9fd8a4c50289ecf6da732965c5a46472e665cd460279026e49525bd7776c250d",
+    "archivos": [
+      {
+        "nombre": "historia.c",
+        "huella": "ed34b645230b008e41e85d7352b46687799cb7e84095a6c1b1ad8f7d46893055"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:07:13.144Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "por-hora",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra historia.c -lsqlite3 -o historia && ./historia 'hora, cuenta' && stat -c '%s bytes de archivo' historia.db",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clave (hora, cuenta): 0 páginas leídas, 3604 escritas\n14757888 bytes de archivo\n",
+      "errores": ""
+    },
+    {
+      "id": "por-cuenta",
+      "orden": "./historia 'cuenta, hora' && stat -c '%s bytes de archivo' historia.db",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clave (cuenta, hora): 802565 páginas leídas, 806041 escritas\n14131200 bytes de archivo\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar",
+      "orden": "./historia 'cuenta, hora' buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "páginas leídas: 9320 si están, 9343 si no están\n",
+      "errores": ""
+    }
+  ]
+}

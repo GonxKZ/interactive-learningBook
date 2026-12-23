@@ -1,0 +1,44 @@
+{
+  "id": "arboles-lsm/un-lsm",
+  "titulo": "Un árbol LSM pequeño que escribe archivos de verdad",
+  "archivos": ["lsm.hpp", "medir.cpp", "crecer.cpp", "bytes.cpp", "borrar.cpp", "recorrer.cpp"],
+  "pasos": [
+    {
+      "id": "escribir",
+      "titulo": "El millón de apuntes, con las dos maneras de fundir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra medir.cpp -o medir && ./medir escribir",
+      "espera": { "clase": "exito", "salida": { "contiene": "por tamaños:" } }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Diez mil búsquedas, con filtros y sin ellos",
+      "orden": "./medir buscar",
+      "espera": { "clase": "exito", "salida": { "contiene": "sin filtros:" } }
+    },
+    {
+      "id": "crecer",
+      "titulo": "Las tablas de cada nivel después de cada volcado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra crecer.cpp -o crecer && ./crecer",
+      "espera": { "clase": "exito", "salida": { "contiene": "[ 4 ]" } }
+    },
+    {
+      "id": "bytes",
+      "titulo": "Los bytes de una tabla con seis entradas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra bytes.cpp -o bytes && rm -f tabla-* && ./bytes && od -A d -t x1 tabla-1",
+      "espera": { "clase": "exito", "salida": { "contiene": "ff ff ff ff ff ff ff ff" } }
+    },
+    {
+      "id": "borrar",
+      "titulo": "Lo que ocupan las tablas al borrar la mitad",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra borrar.cpp -o borrar && ./borrar",
+      "espera": { "clase": "exito", "salida": { "contiene": "borrada la mitad" } }
+    },
+    {
+      "id": "recorrer",
+      "titulo": "Los apuntes de una cuenta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra recorrer.cpp -o recorrer && ./recorrer",
+      "espera": { "clase": "exito", "salida": { "contiene": "bloques por consulta" } }
+    }
+  ],
+  "determinista": true
+}

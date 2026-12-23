@@ -1,29 +1,33 @@
 #!/bin/bash
 # Instrucciones por byte guardado, según las capas y la forma de ponerlas.
+# «de uno en uno» son las plantillas sin que GCC use varios bytes a la vez.
 set -euo pipefail
-g++ -std=c++23 -O3 -Wall -Wextra -Wpedantic -Werror una.cpp guardar.cpp -o una
+g() { g++ -std=c++23 -O3 -Wall -Wextra -Wpedantic -Werror una.cpp guardar.cpp "$@"; }
+g -o una
+g -fno-tree-vectorize -o de-uno-en-uno
 
-contar() {
-    valgrind -q --tool=callgrind --callgrind-out-file="$1.$2.$3.cg" \
-        ./una "$1" "$2" "$3" > "$1.$2.$3.txt" 2> /dev/null
+contar() { # programa, forma, capas, todo o nada
+    valgrind -q --tool=callgrind --callgrind-out-file="$1.$2.$3.$4.cg" \
+        "./$1" "$2" "$3" "$4" > "$1.$2.$3.$4.txt" 2> /dev/null
 }
-formas='virtual plantilla bloques'
-for f in $formas; do
+fila() { # nombre, programa, forma
+    printf '%-14s' "$1"
     for c in 1 2 3; do
-        contar "$f" $c nada &
-        contar "$f" $c todo &
+        contar "$2" "$3" $c nada &
+        contar "$2" "$3" $c todo &
     done
     wait
-    for c in 1 2 3; do cmp "$f.$c.todo.txt" "virtual.$c.todo.txt"; done
-done
-echo "capas           1      2      3"
-for f in $formas; do
-    printf '%-10s' "$f"
     for c in 1 2 3; do
-        a=$(sed -n 's/^summary: //p' "$f.$c.nada.cg")
-        b=$(sed -n 's/^summary: //p' "$f.$c.todo.cg")
+        cmp "$2.$3.$c.todo.txt" "una.virtual.$c.todo.txt"
+        a=$(sed -n 's/^summary: //p' "$2.$3.$c.nada.cg")
+        b=$(sed -n 's/^summary: //p' "$2.$3.$c.todo.cg")
         awk -v n=$((b - a)) \
             'BEGIN { s = sprintf("%7.1f", n / 1e6); sub(/\./, ",", s); printf "%s", s }'
     done
     echo
-done
+}
+echo 'capas               1      2      3'
+fila virtual una virtual
+fila plantilla una plantilla
+fila bloques una bloques
+fila 'de uno en uno' de-uno-en-uno plantilla

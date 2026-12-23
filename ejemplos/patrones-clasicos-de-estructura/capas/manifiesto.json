@@ -5,7 +5,7 @@
   "pasos": [
     { "id": "ocupa", "titulo": "Lo que se pide al apilar tres capas", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa", "espera": { "clase": "exito", "salida": { "contiene": "4 peticiones" } }, "limites": { "segundos": 600 } },
     { "id": "una-capa", "titulo": "Lo que ejecuta una capa para pasar un byte", "orden": "bash una-capa.sh", "espera": { "clase": "exito", "salida": { "contiene": "jmp" } }, "limites": { "segundos": 600 } },
-    { "id": "instrucciones", "titulo": "Instrucciones por byte guardado", "orden": "bash instrucciones.sh", "espera": { "clase": "exito", "salida": { "contiene": "bloques" } }, "limites": { "segundos": 900 } },
+    { "id": "instrucciones", "titulo": "Instrucciones por byte guardado", "orden": "bash instrucciones.sh", "espera": { "clase": "exito", "salida": { "contiene": "de uno en uno" } }, "limites": { "segundos": 900 } },
     { "id": "orden", "titulo": "Comprimir y cifrar, en los dos órdenes", "orden": "python3 orden.py", "espera": { "clase": "exito", "salida": { "contiene": "se cifra y se comprime" } }, "limites": { "segundos": 600 } }
   ],
   "determinista": true

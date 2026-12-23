@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-estructura/capas",
-  "huella": "9e1e3bf8184d6bbaf65e4b7563d2f1f00e9a54bfe4c9a7c25b272eefef60fdbe",
+  "huella": "acc4bd871a7d3fd767ab43405c4aa50faf7fae29ad173757bf73362a5a94cb6b",
   "huellas": {
     "manifiesto": "536b5960482fcfd7829bf17680956936008aa1d659bc0e9c3942170769d7afb7",
     "archivos": [
@@ -46,7 +46,7 @@
       },
       {
         "nombre": "instrucciones.sh",
-        "huella": "20f47b7548f8dc38125ac585e1f0c2dca25bf095f48c1f9bd1ea6187e49e66e5"
+        "huella": "24c23e0f2070b166fee4546d1bd681c11f8ab4304430ca677caaf92414ecf6d3"
       },
       {
         "nombre": "orden.py",
@@ -54,7 +54,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:52:10.278Z",
+  "ejecutado": "2026-12-23T07:04:37.089Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -84,7 +84,7 @@
       "orden": "bash instrucciones.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "capas           1      2      3\nvirtual      19,0   30,0   36,0\nplantilla     0,4   11,0   11,0\nbloques       0,5    9,5    9,5\n",
+      "salida": "capas               1      2      3\nvirtual          19,0   30,0   36,0\nplantilla         0,4   11,0   11,0\nbloques           0,5    9,5    9,5\nde uno en uno     6,0   11,0   11,0\n",
       "errores": ""
     },
     {

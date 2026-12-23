@@ -36,6 +36,17 @@
           "contiene": "cmovge"
         }
       }
+    },
+    {
+      "id": "sin-suponerlo",
+      "titulo": "Clang, con -O2, -fwrapv y -fno-finite-loops",
+      "orden": "clang -std=c23 -O2 -fwrapv -fno-finite-loops vueltas.c -o vueltas\ntimeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue dando vueltas"
+        }
+      }
     }
   ]
 }

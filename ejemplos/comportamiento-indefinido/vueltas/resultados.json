@@ -1,8 +1,8 @@
 {
   "id": "comportamiento-indefinido/vueltas",
-  "huella": "2ac00e6a9e75b8d7301ae8ad24fa45d5e4b90de7a2edae073dfe7fb11ca4dfbb",
+  "huella": "3b299dd8ae1b441dba2fb6cdaf355421f03aab0101cf70dd5893a742683c857f",
   "huellas": {
-    "manifiesto": "875aefae1308835b9095d9028dd04c4483fa73b4ff99af0e694d5974cd299350",
+    "manifiesto": "6633e7756c66de044e852f6fb75adf8a9abf175f44ee3a9eb431a7f132248a6f",
     "archivos": [
       {
         "nombre": "vueltas.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:31:49.632Z",
+  "ejecutado": "2026-12-23T12:13:41.162Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -39,6 +39,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "vueltas:\n\tlea\teax, [rdi + 1]\n\tcmp\teax, 2\n\tmov\tecx, 1\n\tcmovge\tecx, eax\n\txor\teax, eax\n\ttest\tedi, edi\n\tcmovns\teax, ecx\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-suponerlo",
+      "orden": "clang -std=c23 -O2 -fwrapv -fno-finite-loops vueltas.c -o vueltas\ntimeout 3 ./vueltas || echo 'tres segundos después sigue dando vueltas'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres segundos después sigue dando vueltas\n",
       "errores": ""
     }
   ]

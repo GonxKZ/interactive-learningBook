@@ -16,7 +16,7 @@ En este programa hay una función que felicita a quien gana. Léelo buscando qui
 
 <Salida ejemplo="comportamiento-indefinido/premio" paso="ensamblador" />
 
-Clang ha buscado en el archivo qué se guarda en `al_ganar`. Solo hay dos cosas, el nulo del principio y `felicita`. Llamar a un puntero nulo no tiene ningún significado en C, así que si se llega a la llamada, tiene que ser `felicita`.
+Clang ha buscado qué se guarda en `al_ganar`. Como es `static`, le basta con mirar este archivo, y solo hay dos cosas, el nulo del principio y `felicita`. Llamar a un puntero nulo no tiene ningún significado en C, así que si se llega a la llamada, tiene que ser `felicita`.
 
 Sin optimizar, el mismo Clang llama al puntero nulo y el programa muere.
 
@@ -158,9 +158,13 @@ C23 deja suponer que un bucle termina si se cumplen dos cosas. La condición no 
 
 <Salida ejemplo="comportamiento-indefinido/vueltas" paso="clang-fwrapv" />
 
-`lea` calcula $n + 1$, que con `INT_MAX` da la vuelta y se queda en el menor de los `int`. Las tres líneas siguientes eligen el mayor entre eso y 1, y sale el 1. GCC tiene el mismo permiso, y aquí no lo ha usado.
+`lea` calcula $n + 1$, que con `INT_MAX` da la vuelta y se queda en el menor de los `int`. Las tres líneas siguientes eligen el mayor entre eso y 1, y sale el 1. Clang tiene una opción para renunciar a este permiso, y con ella tampoco termina.
 
-Por eso no se puede contar con un bucle vacío para que un programa se quede parado, salvo que la condición sea una constante, como en `while (true)`.
+<Salida ejemplo="comportamiento-indefinido/vueltas" paso="sin-suponerlo" />
+
+En GCC, suponer que los bucles acaban es también una opción, `-ffinite-loops`, y con `-O2` solo viene puesta para C++ <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, «-ffinite-loops»" />.
+
+Por eso no se puede contar con un bucle vacío para que un programa se quede parado. En C se libra el que lleva una constante en la condición, como `while (true)`.
 
 ## La pregunta que llega tarde
 
@@ -204,11 +208,11 @@ Al quitar la lectura ha desaparecido la única prueba de que `l` no era nulo, y 
 
 <Salida ejemplo="comportamiento-indefinido/lampara" paso="otro-orden" />
 
-Clang va por el primer orden. En `apaga`, uno de los primeros pases se lleva la lectura, y cuando se mira la pregunta ya no queda nada de lo que deducir la respuesta. En el segundo no hay ni lectura ni pregunta. Sin optimizar, un puntero nulo habría matado al programa en la primera línea. Ahora llega hasta la escritura, que es bastante más peligrosa.
+Clang va por el primer orden. En `apaga`, uno de los primeros pases se lleva la lectura, y cuando se mira la pregunta ya no queda nada de lo que deducir la respuesta. En el segundo no hay ni lectura ni pregunta. Sin optimizar, un puntero nulo habría matado al programa en la primera línea. Ahora llega hasta la escritura. En un programa corriente también muere ahí. En el núcleo de Linux, si alguien ha conseguido que haya algo en la dirección 0, se escribe encima.
 
 Con esto se entiende que un programa que llevaba años funcionando deje de hacerlo al cambiar de versión. Basta con que un pase que ya estaba vea algo que antes no veía, porque otro ha empezado a trabajar un poco antes o un poco mejor.
 
-En <C id="enteros" /> quedó pendiente una discusión de 2007, la de quien había escrito `x + 100 < x` para ver si se pasaba y se encontró con que GCC le quitaba la pregunta. Su comprobación había servido hasta entonces, y había dejado de servir sin que nadie le avisara. La gente de GCC también tenía su parte de razón, porque la norma no promete esa respuesta y un pase no puede distinguir una pregunta importante de otra que sobra. Wang y sus compañeros cuentan aquella pelea, y sacan una conclusión para quien diseñe un lenguaje, que es que conviene dejar sin definir lo menos posible <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§1 y §2.2" />.
+En <C id="enteros" /> quedó pendiente una discusión de 2007, la de quien había escrito una comprobación como `x + 100 < x` para ver si se pasaba y se encontró con que GCC le quitaba la pregunta. Su comprobación había servido hasta entonces, y había dejado de servir sin que nadie le avisara. La gente de GCC también tenía su parte de razón, porque la norma no promete esa respuesta y un pase no puede distinguir una pregunta importante de otra que sobra. Wang y sus compañeros cuentan aquella pelea, y sacan una conclusión para quien diseñe un lenguaje, que es que conviene dejar sin definir lo menos posible <F id="06-2013-wang-et-al-optimization-safe-systems-stack" en="§1 y §2.2" />.
 
 ## Lo que pasó antes del error
 
@@ -220,10 +224,13 @@ Un aparato enciende una luz y después reparte. La luz es `volatile`, y encender
 
 Dividir entre 0 no está definido, y en un x86 mata al programa. ¿Tiene que haberse encendido la luz? En 2010, Regehr enseñó una función como esta compilada con GCC, con Clang y con el compilador de Intel. En los tres la división iba delante de la escritura <F id="06-2010-regehr-guide-to-undefined-behavior-part3" en="«An Example»" />. Le escribió Xavier Leroy, el autor de CompCert, un compilador de C que viene con una demostración de que traduce bien. Había dos maneras de entenderlo. O el programa compilado puede hacer cualquier cosa desde el principio, o tiene que comportarse como el original hasta llegar al error, y después lo que quiera <F id="06-2010-regehr-guide-to-undefined-behavior-part3" en="«Update from August 19, 2010»" />.
 
-Hoy C y C++ contestan cosas distintas.
+Hoy la respuesta depende del lenguaje, y también de la versión.
 
 - C23 añadió una nota a la definición. Todo lo observable que ocurra antes de la operación indefinida tiene que aparecer como dice la norma <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3, párr. 4" />.
 - C++23 dice que, si una ejecución contiene una operación indefinida, no se le exige nada con esos datos, tampoco sobre lo anterior <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.2, párr. 5" />.
+- C++26 se queda en medio. Se conserva lo observable que tenga detrás un {/* sin enlazar: punto de control */}punto de control, y esos puntos son pocos. Hay uno al entregar datos para que se escriban en un archivo, y otro donde se llame a `std::observable_checkpoint()` <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.2, párrs. 5, 6 y 8" />.
+
+Con C++26, un texto que ya se ha entregado no se puede perder, y la luz sí, porque escribir en una variable `volatile` no pone ningún punto de control.
 
 Eso es lo que está escrito. Lo que hacen los compiladores hay que mirarlo aparte. GCC 15, con `-O2`, escribe primero.
 
@@ -263,7 +270,7 @@ En <C id="optimizacion" /> no podíamos sacar de un bucle el producto `lado * la
 
 LLVM lo arregla aplazando el error. Si un `mul nsw` no cabe no pasa nada todavía, y lo que sale es un <Define id="valor-veneno">valor envenenado</Define>, *poison* en inglés. Casi todo lo que se calcule con él sale también envenenado. El programa solo pasa a ser indefinido si se usa para algo que se note, como decidir un salto, leer una dirección o dividir <F id="06-2026-llvm-language-reference-manual" en="«Poison Values»" />. Con `n` a 0 nadie usa `%3`, y no ocurre nada.
 
-Con una división no vale el truco. Si el divisor es 0, el procesador para el programa en ese momento, se use o no el resultado. Por eso en LLVM hay errores aplazados y errores inmediatos, y los inmediatos no se pueden adelantar <F id="06-2017-lee-regehr-lopes-taming-ub-in-llvm" en="§2.2, pág. 3" />.
+Con una división no vale el truco. Hay procesadores, como los x86, que paran el programa en ese momento si el divisor es 0, se use o no el resultado. Un ARM da 0 y sigue, pero las reglas de la representación intermedia son las mismas para todos. Por eso en LLVM hay errores aplazados y errores inmediatos, y los inmediatos no se pueden adelantar <F id="06-2017-lee-regehr-lopes-taming-ub-in-llvm" en="§2.2, pág. 3" />.
 
 LLVM tiene además otro valor de este estilo, que es más antiguo y se llama `undef`. Sale, por ejemplo, de una variable a la que no se le ha dado valor. Leerla en C es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.1, párr. 2" />.
 
@@ -443,7 +450,7 @@ Pregúntate si el resultado es uno de unos pocos que se pueden enumerar. Si lo e
 | 7 | Definido por la implementación | <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.8, párr. 5" /> |
 | 8 | Indefinido | <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo J.2, punto 9" /> |
 
-El 3 y el 4 se parecen mucho, y no están en el mismo grupo. Un entero que no cabe en otro más pequeño da algo que el manual explica. Un número con decimales que no cabe en un entero no da nada con lo que se pueda contar.
+El 3 y el 4 se parecen mucho, y no están en el mismo grupo. Un entero que no cabe en otro más pequeño da algo que el manual explica. Un número con decimales que no cabe en un entero no da nada con lo que se pueda contar. El anexo F, que es para las máquinas que siguen la norma de la coma flotante, lo suaviza. Allí salta una excepción y sale un número sin especificar <F id="04-especificacion-2024-wg14-c23-n3220" en="anexo F.4" />.
 
 </Solucion>
 

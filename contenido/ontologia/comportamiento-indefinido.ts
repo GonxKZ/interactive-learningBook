@@ -30,7 +30,7 @@ export default definirTermino({
       codigo: 'INT_MAX + 1',
     },
     cpp: {
-      como: 'Como en C, y además la norma se desentiende de lo que el programa hiciera antes de llegar ahí.',
+      como: 'Como en C. Hasta C++23, la norma se desentiende también de lo que el programa hiciera antes de llegar ahí. C++26 conserva lo que quede antes de un punto de control.',
     },
     java: {
       como: 'El lenguaje no lo tiene. Una suma que no cabe da la vuelta, y un índice malo lanza una excepción.',

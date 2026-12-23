@@ -34,9 +34,9 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: 'Al usarla',
       categoria: 'norma',
-      queEs: 'Tiene que ejecutarse.',
+      queEs: 'Casi siempre quiere decir que se ejecute.',
       porQue:
-        'Una división entre 0 en una rama a la que no se llega nunca no estropea nada. Por eso el compilador no la puede tratar como un error al compilar.',
+        'Una división entre 0 en una rama a la que no se llega nunca no estropea nada. Por eso el compilador no la puede tratar como un error al compilar. Hay excepciones, como una comilla sin cerrar.',
       sinElla: 'Bastaría con que estuviera escrita.',
       cita: DEFINICION,
     },

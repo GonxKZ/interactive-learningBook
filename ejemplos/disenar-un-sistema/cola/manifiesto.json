@@ -1,0 +1,21 @@
+{
+  "id": "disenar-un-sistema/cola",
+  "titulo": "Contestar antes de acabar",
+  "archivos": [
+    "cola.py"
+  ],
+  "pasos": [
+    {
+      "id": "cola",
+      "titulo": "Doscientas fotos en un segundo",
+      "orden": "python3 cola.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con cola                  0.02 s              9.07 s"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,77 @@
+{
+  "id": "recoleccion-generacional/edades",
+  "huella": "2f4c5059edc8859ba6e60ea84b8028c2f1bbb8f4184fafe9e9011a115051b29b",
+  "huellas": {
+    "manifiesto": "e0a6600048272d54d8284b369990c36295b9494c6340f1ffddbd1bfa1ec64735",
+    "archivos": [
+      {
+        "nombre": "Edades.java",
+        "huella": "489b7a7c1e02f42dec593bb0f07b6e93d539f9942597c2d98b0829e87dcd386a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:21:03.878Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 53.13
+  },
+  "pasos": [
+    {
+      "id": "pausas",
+      "orden": "javac Edades.java\njava -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '2,5p;$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Pause Young (Allocation Failure) 13M->1M(254M) 2.041ms\nGC(1) Pause Young (Allocation Failure) 14M->1M(254M) 5.117ms\nGC(2) Pause Young (Allocation Failure) 14M->1M(254M) 5.122ms\nGC(3) Pause Young (Allocation Failure) 14M->1M(254M) 3.949ms\n3000 siguen\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc Edades | grep -c Pause",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "14\n",
+      "errores": ""
+    },
+    {
+      "id": "mapa",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+heap=debug Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | sed -n '/GC(0).*invocations=0/,/tenured/p' | sed 's/GC(0) //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Heap before GC invocations=0 (full 0):\n def new generation   total 14784K, used 13184K [0x00000000f0000000, 0x00000000f1000000, 0x00000000f1000000)\n  eden space 13184K, 100% used [0x00000000f0000000, 0x00000000f0ce0000, 0x00000000f0ce0000)\n  from space 1600K,   0% used [0x00000000f0ce0000, 0x00000000f0ce0000, 0x00000000f0e70000)\n  to   space 1600K,   0% used [0x00000000f0e70000, 0x00000000f0e70000, 0x00000000f1000000)\n tenured generation   total 245760K, used 1074K [0x00000000f1000000, ‹A›, ‹A›)\n",
+      "errores": ""
+    },
+    {
+      "id": "cambio",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+heap Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep 'GC(0) DefNew'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) DefNew: 13184K(14784K)->342K(14784K) Eden: 13184K(13184K)->0K(13184K) From: 0K(1600K)->342K(1600K)\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "java -XX:+UseSerialGC -Xmn16m -Xms256m -Xmx256m -Xlog:gc+age=trace Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep -E 'GC\\([0-4]\\)' | sed -E 's/ +/ /g; s/ \\(max threshold 15\\)//; /Age table/d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(0) Desired survivor size 819200 bytes, new threshold 15\nGC(0) - age 1: 350568 bytes, 350568 total\nGC(1) Desired survivor size 819200 bytes, new threshold 15\nGC(1) - age 1: 277504 bytes, 277504 total\nGC(1) - age 2: 285032 bytes, 562536 total\nGC(2) Desired survivor size 819200 bytes, new threshold 15\nGC(2) - age 1: 277504 bytes, 277504 total\nGC(2) - age 2: 211968 bytes, 489472 total\nGC(2) - age 3: 285032 bytes, 774504 total\nGC(3) Desired survivor size 819200 bytes, new threshold 4\nGC(3) - age 1: 277504 bytes, 277504 total\nGC(3) - age 2: 211968 bytes, 489472 total\nGC(3) - age 3: 211968 bytes, 701440 total\nGC(3) - age 4: 285032 bytes, 986472 total\nGC(4) Desired survivor size 819200 bytes, new threshold 4\nGC(4) - age 1: 277504 bytes, 277504 total\nGC(4) - age 2: 211968 bytes, 489472 total\nGC(4) - age 3: 211968 bytes, 701440 total\nGC(4) - age 4: 211968 bytes, 913408 total\n",
+      "errores": ""
+    },
+    {
+      "id": "doble",
+      "orden": "java -XX:+UseSerialGC -Xmn32m -Xms256m -Xmx256m -Xlog:gc+age=trace Edades | sed -E 's/^(\\[[^]]*\\])+ *//' | grep 'GC(3)' | sed -E 's/ +/ /g; s/ \\(max threshold 15\\)//; /Age table/d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GC(3) Desired survivor size 1671168 bytes, new threshold 4\nGC(3) - age 1: 488448 bytes, 488448 total\nGC(3) - age 2: 421888 bytes, 910336 total\nGC(3) - age 3: 422912 bytes, 1333248 total\nGC(3) - age 4: 482664 bytes, 1815912 total\n",
+      "errores": ""
+    }
+  ]
+}

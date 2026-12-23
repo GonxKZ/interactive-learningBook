@@ -1,0 +1,74 @@
+{
+  "id": "prediccion-de-saltos/indirectos",
+  "huella": "a163a4b10e3293328cdcbe55073465cd3215d87b26ab3e42ac01b8786b9a0c84",
+  "huellas": {
+    "manifiesto": "41f694f1bee40147c141b0135a1d06909f7c1772bb027c30d1c87725ff36d360",
+    "archivos": [
+      {
+        "nombre": "ordenes.c",
+        "huella": "2a238ac9955cef19f8ef3b027e86c88e8d5d557d918a41c05c29384f7308479a"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "3be4d56517bb73816c4391ebe9a3a638271bd7a46b73a9443c24c1fb30ee6018"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      },
+      {
+        "nombre": "a-mano.s",
+        "huella": "501c6f8386d00d9724cfb23c010cf77a43b1e5278c4a3eed4589b8239714e863"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:34:49.908Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.27
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O2 ordenes.c medir.c -o ordenes && ./ordenes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "siempre la misma      6.9 ciclos por llamada\ncuatro, por turnos   30.9 ciclos por llamada\ndos, al azar         18.5 ciclos por llamada\ncuatro, al azar      20.8 ciclos por llamada\n",
+      "errores": ""
+    },
+    {
+      "id": "otro-sitio",
+      "orden": "gcc -std=c23 -O2 -falign-functions=2 ordenes.c medir.c -o juntas && for p in ordenes juntas; do echo \"$p\"; nm $p | grep -E ' (suma|mezcla|triplica|voltea)$'; ./$p | grep turnos; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ordenes\n0000000000001250 T mezcla\n0000000000001240 T suma\n0000000000001260 T triplica\n0000000000001270 T voltea\ncuatro, por turnos   30.5 ciclos por llamada\njuntas\n000000000000124a T mezcla\n0000000000001240 T suma\n0000000000001256 T triplica\n0000000000001260 T voltea\ncuatro, por turnos    7.3 ciclos por llamada\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "gcc -std=c23 -O2 -c ordenes.c && objcopy --weaken ordenes.o && for d in '18 34 48' '24 40 48' '16 32 48' '32 64 96'; do set -- $d; gcc -std=c23 -O2 -Wa,--defsym,B=$1,--defsym,C=$2,--defsym,D=$3 ordenes.o a-mano.s medir.c -o a-mano && echo \"acaban en $(nm a-mano | grep -E ' (suma|mezcla|triplica|voltea)$' | cut -c15-16 | sort | tr '\\n' ' ') $(./a-mano | grep turnos)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "acaban en 00 12 22 30  cuatro, por turnos    7.4 ciclos por llamada\nacaban en 00 18 28 30  cuatro, por turnos    7.9 ciclos por llamada\nacaban en 00 10 20 30  cuatro, por turnos   29.5 ciclos por llamada\nacaban en 00 20 40 60  cuatro, por turnos   28.8 ciclos por llamada\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=aplica ordenes | sed -n '/^<aplica>:/,/ret/p' | grep -v nop",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "<aplica>:\n\tendbr64\n\ttest   esi,esi\n\tjle    <aplica+0x50>\n\tmovsxd rsi,esi\n\tpush   r12\n\tlea    r12,[rip+0x2aec]        # <tabla>\n\tpush   rbp\n\tlea    rbp,[rdi+rsi*1]\n\tpush   rbx\n\tmov    rbx,rdi\n\tmov    edi,0x1\n\tmovzx  eax,BYTE PTR [rbx]\n\tadd    rbx,0x1\n\tcall   QWORD PTR [r12+rax*8]\n\tmov    rdi,rax\n\tcmp    rbx,rbp\n\tjne    <aplica+0x30>\n\tpop    rbx\n\tpop    rbp\n\tpop    r12\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

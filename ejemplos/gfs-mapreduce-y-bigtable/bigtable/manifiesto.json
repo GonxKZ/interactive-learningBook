@@ -1,0 +1,71 @@
+{
+  "id": "gfs-mapreduce-y-bigtable/bigtable",
+  "titulo": "Las filas de una tabla de páginas",
+  "archivos": [
+    "claves.py",
+    "grupos.py"
+  ],
+  "pasos": [
+    {
+      "id": "filas",
+      "titulo": "El orden de las direcciones",
+      "orden": "python3 claves.py filas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "com.google.maps/index.html"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "celdas",
+      "titulo": "Los bytes de cada clave",
+      "orden": "python3 claves.py celdas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ff ff ff"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "grupos",
+      "titulo": "El contenido, aparte",
+      "orden": "python3 grupos.py grupos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el contenido, aparte"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "comprime",
+      "titulo": "Lo que se parece, junto",
+      "orden": "python3 grupos.py comprime",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mezcladas"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

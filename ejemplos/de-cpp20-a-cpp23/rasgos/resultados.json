@@ -1,0 +1,46 @@
+{
+  "id": "de-cpp20-a-cpp23/rasgos",
+  "huella": "a6e0c8ed7b5ba3edc2e40d84b5a7c74be92448eb878e209f6faa76d8f7e84dbf",
+  "huellas": {
+    "manifiesto": "ac34b705f3ee8afb9957dbd8f57e5add588dc6ba126f6e02955359a2702ec6c4",
+    "archivos": [
+      {
+        "nombre": "rasgos.cpp",
+        "huella": "9ae6aab4dfb8ca9fca929be8f3b6aa5b0f751782691a6e61b3b6df721b5590e0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:10:47.753Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-- del lenguaje\nconceptos               202002L\ncorutinas               201902L\nmódulos                 no está\nobjeto explícito        202110L\nif consteval            202106L\ncorchetes con varios    202211L\nauto(x)                 202110L\n-- de la biblioteca\nrangos                  202302L\nstd::expected           202211L\nstd::print              202211L\nstd::flat_map           202207L\nstd::generator          202207L\nstd::stacktrace         202011L\nstd::mdspan             no está\nstd::start_lifetime_as  no está\nimport std              no está\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra rasgos.cpp -o rasgos && ./rasgos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "-- del lenguaje\nconceptos               202002\ncorutinas               201902L\nmódulos                 no está\nobjeto explícito        202110L\nif consteval            202106L\ncorchetes con varios    202211L\nauto(x)                 202110L\n-- de la biblioteca\nrangos                  202302L\nstd::expected           202211L\nstd::print              202211L\nstd::flat_map           202207L\nstd::generator          202207L\nstd::stacktrace         202011L\nstd::mdspan             no está\nstd::start_lifetime_as  no está\nimport std              no está\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-modulos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fmodules rasgos.cpp -o rasgos && ./rasgos | grep import && ./rasgos | grep módulos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "import std              202207L\nmódulos                 201810L\n",
+      "errores": ""
+    }
+  ]
+}

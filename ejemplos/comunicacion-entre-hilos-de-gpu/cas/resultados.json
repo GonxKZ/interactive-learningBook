@@ -1,0 +1,37 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/cas",
+  "huella": "d3b5a4873a9499c66a9dcb1752841263bec2bd1f969f1d9071a0f5ab42732033",
+  "huellas": {
+    "manifiesto": "cadac3ca494e110c68ecdbc09133c417f40d3aa4857d358759d279cf3b25098e",
+    "archivos": [
+      {
+        "nombre": "cas.cu",
+        "huella": "20e136dd6ca0ae259420dfc16f7df9faea718c6d8a244da632b4672b27af6d6e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:13:18.092Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.99
+  },
+  "pasos": [
+    {
+      "id": "intentos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cas.cu -o cas && ./cas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  hilos    producto   en la CPU   intentos por hilo\n      1    1.000010    1.000010         1.0\n      2    1.000020    1.000020         1.5\n      8    1.000080    1.000080         4.5\n     32    1.000320    1.000320        16.5\n    256    1.002563    1.002563       128.5\n   1024    1.010305    1.010305       380.6\n   8192    1.085485    1.085485      1502.1\n  55296    1.739677    1.739677      7317.3\n",
+      "errores": ""
+    }
+  ]
+}

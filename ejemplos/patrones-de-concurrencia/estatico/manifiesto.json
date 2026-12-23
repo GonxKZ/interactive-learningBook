@@ -1,0 +1,9 @@
+{
+  "id": "patrones-de-concurrencia/estatico",
+  "titulo": "El reloj de ajedrez, sin pedir memoria",
+  "archivos": ["reloj.c"],
+  "pasos": [
+    {"id": "reloj", "titulo": "Seis eventos en una mesa", "orden": "gcc -std=gnu23 -O2 -Wall -Wextra -Wpedantic -Werror reloj.c -o reloj && ./reloj", "espera": {"clase": "exito", "salida": {"contiene": "tres mesas ocupan"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

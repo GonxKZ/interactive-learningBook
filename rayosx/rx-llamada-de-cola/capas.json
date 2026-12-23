@@ -1,0 +1,15 @@
+{"id":"rx-llamada-de-cola","huella":"2f01c93fe6fe89768ea73a84a3c0799e0c70efb3ae85829c407c801eae9150d9","huellas":{"manifiesto":"6dccafa2cc774a5eed99bf29b67d239ac60e37dbaf696fc749b8c27ae9b0dd1d","archivos":[{"nombre":"informe.c","huella":"fcf3f16f38f8e88e1f501e9d913deff6b80344c6160e5fef1abcbd999e809912"}]},"generado":"2026-12-23T12:39:52.486Z","herramientas":{"gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"gcc-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fno-pic -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -fno-pic -fcf-protection=none -masm=intel -S -o - informe.c"},"lineas":[
+{"texto":"leer_cartas:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":23}]},
+{"texto":"\tmov\tedi, OFFSET FLAT:cartas","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":35}]},
+{"texto":"\tjmp\tcontar_palabras","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":35}]}
+]},
+{"id":"sin-llamadas-de-cola","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fno-optimize-sibling-calls -fno-pic -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -fno-optimize-sibling-calls -fno-pic -fcf-protection=none -masm=intel -S -o - informe.c"},"lineas":[
+{"texto":"leer_cartas:","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":23}]},
+{"texto":"\tsub\trsp, 8","origenes":[{"linea":5,"columna":24,"lineaFinal":5,"columnaFinal":25}]},
+{"texto":"\tmov\tedi, OFFSET FLAT:cartas","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":35}]},
+{"texto":"\tcall\tcontar_palabras","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":35}]},
+{"texto":"\tadd\trsp, 8","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
+{"texto":"\tret","origenes":[{"linea":7,"columna":1,"lineaFinal":7,"columnaFinal":2}]}
+]}
+]}

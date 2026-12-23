@@ -1,0 +1,34 @@
+{
+  "id": "genericos-o-virtuales/bosque",
+  "titulo": "Los mismos árboles, con cien mil hojas",
+  "determinista": false,
+  "archivos": [
+    "medir.hpp",
+    "virtual.cpp",
+    "variante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bosque",
+      "titulo": "La memoria y el tiempo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && g++ -std=c++23 -Wall -Wextra -O2 variante.cpp -o variante && (./virtual; ./variante) | awk '{print $1, $2, \"peticiones\"; t[NR] = $3} END {printf \"tiempo de variant entre el de virtual %.1f\\n\", t[2] / t[1]}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual 199999 peticiones\nvariant 99999 peticiones"
+        }
+      }
+    },
+    {
+      "id": "bosque-clang",
+      "titulo": "La memoria y el tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp -o virtual && clang++ -std=c++23 -Wall -Wextra -O2 variante.cpp -o variante && (./virtual; ./variante) | awk '{print $1, $2, \"peticiones\"; t[NR] = $3} END {printf \"tiempo de variant entre el de virtual %.1f\\n\", t[2] / t[1]}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual 199999 peticiones\nvariant 99999 peticiones"
+        }
+      }
+    }
+  ]
+}

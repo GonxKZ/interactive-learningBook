@@ -1,0 +1,22 @@
+{
+  "id": "grafos/profundidad",
+  "titulo": "Ocho páginas, siguiendo cada enlace hasta el final",
+  "archivos": [
+    "wiki.hpp",
+    "profundidad.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuándo se entra y cuándo se sale",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 profundidad.cpp -o profundidad && ./profundidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "molino -> café    hacia atrás"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

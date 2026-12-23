@@ -1,0 +1,45 @@
+{
+  "id": "streams-y-grafos/defecto",
+  "huella": "3fa4cfa309631f028b1efd57ccfb616a427c9af70998b1ce8494e4ccd89547da",
+  "huellas": {
+    "manifiesto": "96996f5a61c8447f9d8422f347f67238f8d2e7def79428cc6ed09dd5fd5c01cd",
+    "archivos": [
+      {
+        "nombre": "defecto.cu",
+        "huella": "ba9997ff4783a984fd6b28365818cf6ae8bbe53f844af704fd19f0e054314c31"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:11:31.303Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.54
+  },
+  "pasos": [
+    {
+      "id": "normal",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 defecto.cu -o defecto && ./defecto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un kernel solo:                   8.0 ms\ntres, con cudaStreamCreate:      24.0 ms\ntres, con cudaStreamNonBlocking:  8.0 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "por-hilo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -default-stream per-thread defecto.cu -o defecto && ./defecto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un kernel solo:                   8.0 ms\ntres, con cudaStreamCreate:       8.0 ms\ntres, con cudaStreamNonBlocking:  8.1 ms\n",
+      "errores": ""
+    }
+  ]
+}

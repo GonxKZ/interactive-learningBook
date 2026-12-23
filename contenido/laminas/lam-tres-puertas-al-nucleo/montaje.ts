@@ -393,7 +393,7 @@ function instrucciones({ instruccion, pedida }: Estado): readonly Solido[] {
       },
     ),
     caja('hueco-de-la-pagina', 'fallo', HUECO_DE_LA_PAGINA, [4.8, 0.12, 3.8], 'oxido', {
-      impresos: [letra('página', 1.1, [0.2, 0.3])],
+      impresos: [letra('página', 1.15, [0.2, 0.3])],
       tono: -0.3,
       aparte: [0, VUELO, 0],
       turno: 0.3,
@@ -985,7 +985,7 @@ function funciones(estado: Estado): readonly Solido[] {
         tono: 0.5,
         luz: paginaPuesta ? 0.6 : 0,
         ...detalle,
-        impresos: paginaPuesta ? [letra('página', 1.1, [0.2, 0.3])] : [],
+        impresos: paginaPuesta ? [letra('página', 1.15, [0.2, 0.3])] : [],
       },
     ),
     tarjeta('devintr', 'devintr'),

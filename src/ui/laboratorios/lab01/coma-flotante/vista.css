@@ -16,6 +16,8 @@
     overflow: hidden auto;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
+    print-color-adjust: exact;
   }
 
   .flotante :is(p, figure) {
@@ -283,8 +285,7 @@
 
   /* Las 17 cifras de un `double` no caben en media regla: cada marca lleva su número en un renglón. */
   .flotante[data-formato='binary64'] .flotante__regla {
-    grid-template:
-      'exacto' auto 'eje' 1.875rem 'abajo' auto 'arriba' auto 'elegido' auto / minmax(0, 1fr);
+    grid-template: 'exacto' auto 'eje' 1.875rem 'abajo' auto 'arriba' auto 'elegido' auto / minmax(0, 1fr);
   }
 
   .flotante__regla p > span {
@@ -502,7 +503,10 @@
   @container vista (inline-size >= 27rem) {
     .flotante {
       grid-template:
-        'formato avisos' auto 'programa camino' auto 'variables camino' auto 'variables regla' 1fr / minmax(0, 1fr)
+        'formato avisos' auto 'programa camino' auto 'variables camino' auto 'variables regla' 1fr / minmax(
+          0,
+          1fr
+        )
         minmax(0, 1fr);
       gap: 0.5rem 1rem;
     }

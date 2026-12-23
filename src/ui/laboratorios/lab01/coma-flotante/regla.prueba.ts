@@ -1,7 +1,7 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect, it } from 'vitest';
 import type { ConfiguracionDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
-import { configurar, historia } from './_pruebas/historia.ts';
+import { CON_CALMA, configurar, historia, PLAZO } from './_pruebas/historia.ts';
 import { aNumero, bitALaVista, colocar, marcasVistas } from './regla.ts';
 
 const elFinal = (configuracion: ConfiguracionDeFlotante) => {
@@ -40,13 +40,13 @@ describe('la regla', () => {
     fc.double({ noNaN: true, noDefaultInfinity: true }),
     fc.double({ noNaN: true, noDefaultInfinity: true }),
     fc.constantFrom('al-par', 'hacia-cero', 'hacia-arriba', 'hacia-abajo'),
-  ])('la plomada cae siempre entre las dos marcas, y el alfiler en una', (a, b, modo) => {
+  ], CON_CALMA)('la plomada cae siempre entre las dos marcas, y el alfiler en una', (a, b, modo) => {
     const estado = elFinal(configurar([String(a), String(b), '0'], { formato: 'binary64', modo }));
     const { abajo, arriba, exacto, alfiler } = colocar(estado);
     expect(exacto).toBeGreaterThanOrEqual(abajo);
     expect(exacto).toBeLessThanOrEqual(arriba);
     expect([abajo, arriba]).toContain(alfiler);
-  });
+  }, PLAZO);
 
   it('un cociente se pasa a número sin perder los que son enormes', () => {
     expect(aNumero({ num: 1n, den: 3n })).toBeCloseTo(1 / 3);

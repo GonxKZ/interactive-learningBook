@@ -48,6 +48,10 @@ const oPunto = (valor: string): string => (valor === 'sin calcular' ? '·' : val
 
 const SENAL = { hecha: '✓', toca: '▸', pendiente: '' } as const;
 
+const conLineas = (cuantas: number): CSSProperties & Readonly<Record<'--lineas', number>> => ({
+  '--lineas': cuantas,
+});
+
 function Programa({ estado, pieza }: Parte) {
   const marco = useRef<HTMLOListElement>(null);
   const { lineas, linea, respuestas, vueltas } = estado;
@@ -60,7 +64,7 @@ function Programa({ estado, pieza }: Parte) {
     <ol
       className="flotante__programa banco__desliza"
       ref={marco}
-      style={{ '--lineas': lineas.length } satisfies CSSProperties & Readonly<Record<'--lineas', number>>}
+      style={conLineas(lineas.length)}
       {...pieza('programa')}
     >
       {lineas.map((una, numero) => {
@@ -75,7 +79,9 @@ function Programa({ estado, pieza }: Parte) {
           >
             <span aria-hidden="true">{SENAL[va]}</span>
             <code>{escribirLinea(una)}</code>
-            {una.clase === 'siguiente' && <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>}
+            {una.clase === 'siguiente' && (
+              <small>{`${String(va === 'hecha' ? una.veces : vueltas)} de ${String(una.veces)}`}</small>
+            )}
             {respuesta !== null && <strong>{respuesta ? 'sí' : 'no'}</strong>}
           </li>
         );
@@ -318,8 +324,7 @@ function Regla({ estado, pieza }: Parte) {
       {...pieza('regla')}
     >
       <p className="flotante__exacto" {...pieza('regla/exacto')}>
-        <span>exacto</span>{' '}
-        <b data-valor>{regla === null ? 'sin calcular' : exactoCorto(regla.exacto)}</b>
+        <span>exacto</span> <b data-valor>{regla === null ? 'sin calcular' : exactoCorto(regla.exacto)}</b>
       </p>
       <div className="flotante__eje" aria-hidden="true">
         <i className="flotante__plomada" style={en(exacto)} />

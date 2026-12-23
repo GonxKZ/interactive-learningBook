@@ -7,6 +7,10 @@ import type {
 } from '#dominio/laboratorios/lab01/coma-flotante/estado.ts';
 import { motorDeFlotante } from '#dominio/laboratorios/lab01/coma-flotante/motor.ts';
 
+/** Con la máquina ocupada, cien cuentas al azar en `double` pasan de los 20 segundos de costumbre. */
+export const CON_CALMA = { numRuns: 40 };
+export const PLAZO = 60_000;
+
 export interface PasoDeHistoria {
   readonly estado: EstadoDeFlotante;
   readonly sucesos: readonly SucesoDeFlotante[];

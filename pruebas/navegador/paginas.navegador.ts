@@ -231,7 +231,8 @@ test('al pasar la hoja se cierra la ficha abierta, y el foco no devuelve el libr
 test('la dirección de algo que sigue en la página siguiente abre su pliego y no se mueve de él', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  // Abre veinte veces un capítulo con sus láminas.
+  test.setTimeout(300_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const capitulo = `${servidor.origen}/libro/memoria-virtual/`;
   /** Por qué página está abierto el libro, contando desde la primera, y con fracción si se ha quedado a medias. */

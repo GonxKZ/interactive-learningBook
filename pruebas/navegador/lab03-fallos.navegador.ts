@@ -1,6 +1,6 @@
 /** Los fallos de página en Chrome: reservar no gasta memoria, usarla sí, y `fork` no copia hasta que alguien escribe. */
 import { expect, test } from '@playwright/test';
-import { abrir, alPaso, pieza, recorrer, tocar } from '../lab03/en-marcha.ts';
+import { abrir, alPaso, historia, pieza, recorrer, tocar } from '../lab03/en-marcha.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -17,8 +17,9 @@ test.afterAll(async () => {
 
 test('después de `fork` los dos miran los mismos marcos, y al escribir se copia uno', async ({ page }) => {
   const { lamina, errores } = await abrir(page, url(), 'fork-sin-copiar');
-  const marcos = (proceso: string) => lamina.locator(`[data-pieza^="proceso-${proceso}/datos/pagina-"] b`);
-  const ocupados = pieza(lamina, 'ram').locator('[data-valor]');
+  const suya = historia(lamina, 0);
+  const marcos = (proceso: string) => suya.locator(`[data-pieza^="proceso-${proceso}/datos/pagina-"] b`);
+  const ocupados = pieza(suya, 'ram').locator('[data-valor]');
   await alPaso(lamina, 5);
   await expect(marcos('b')).toHaveText(await marcos('a').allTextContents());
   const antes = await ocupados.textContent();

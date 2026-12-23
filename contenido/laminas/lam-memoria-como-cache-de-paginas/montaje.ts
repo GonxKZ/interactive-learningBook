@@ -178,9 +178,9 @@ const QUIETOS: readonly Solido[] = [
     ],
   },
   // De qué es cada hoja se dice una vez, con una de muestra. En todas no cabría de un tamaño que se leyera.
+  // No son de ninguna pieza: al elegir la placa cogerían su verde, y solo se distinguen por el color.
   ...(['archivo', 'anonima'] as const).map((guarda, i): Solido => ({
     id: `muestra-de-${guarda}`,
-    pieza: 'ram',
     forma: 'caja',
     en: [-2.6 + i * 8.7, SUELO, 6.2],
     mide: [1.3, 0.14, 1.3],

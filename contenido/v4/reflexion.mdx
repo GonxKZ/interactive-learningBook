@@ -59,9 +59,9 @@ La tercera maña se lo pregunta a ese compilador de lado. GCC y Clang tienen un 
 
 <Codigo ejemplo="reflexion/texto-del-compilador" archivo="nombre.cpp" region="uso" />
 
-La función `nombre`, que no he puesto, recorta ese texto. Como no sabe qué valores hay en el `enum`, prueba con los 128 primeros números, del 0 al 127, y se queda con el que tenga nombre.
+La función `nombre`, que no he puesto, recorta ese texto. Como no sabe qué valores hay en el `enum`, prueba con los 128 primeros números, del 0 al 127, y se queda con el que tenga nombre. En este programa el `enum` tiene un estado más, `volando = 500`.
 
-<Predice id="volando" pregunta="En este programa el `enum` tiene un estado más, `volando = 500`. ¿Qué escribe la última línea?" ejemplo="reflexion/texto-del-compilador" paso="gcc">
+<Predice id="volando" pregunta="¿Qué escribe la última de las tres líneas?" ejemplo="reflexion/texto-del-compilador" paso="gcc">
   <Opcion salida="andando, ?, volando">andando, ?, volando</Opcion>
   <Opcion salida="andando, ?, ?">andando, ?, ?</Opcion>
   <Opcion salida="andando, 77, volando">andando, 77, volando</Opcion>
@@ -96,11 +96,13 @@ Y se puede llegar a uno por su nombre, aunque ese nombre no esté en el código.
 
 Que un programa trate sus propias declaraciones como datos se llama reflexión. En Java ocurre mientras el programa se ejecuta, y para eso los nombres tienen que haber llegado hasta allí. En un `.class`, cada campo tiene apuntado el suyo <F id="09-2026-jvms27" en="§4.5, p. 102" />.
 
-La misma `Particula` en C++, sin información de depuración, y con un `main` que escribe sus cuatro campos:
+La misma `Particula` en C++, con un `main` que escribe sus cuatro campos:
 
 <Codigo ejemplo="reflexion/rastro" archivo="ficha.cpp" />
 
-<Predice id="donde-esta-vecinas" pregunta="Se compilan los dos programas y se busca la palabra «vecinas» dentro de lo que sale. ¿Dónde está?" ejemplo="reflexion/rastro" paso="buscar">
+Se compilan los dos programas, el de C++ sin información de depuración, y se busca la palabra «vecinas» dentro de lo que sale.
+
+<Predice id="donde-esta-vecinas" pregunta="¿En cuál de los dos está?" ejemplo="reflexion/rastro" paso="buscar">
   <Opcion salida="ficha: 1">En los dos</Opcion>
   <Opcion salida={'class: 1\nficha: 0'}>Solo en el de Java</Opcion>
   <Opcion salida={'class: 0\nficha: 0'}>En ninguno</Opcion>
@@ -158,7 +160,7 @@ El operador iba a ser un solo `^`. Clang usa ese signo desde hace años para otr
 
 <Salida ejemplo="reflexion/hoy" paso="clang-operador" />
 
-Dos reflejos se pueden comparar, y no siempre sale lo que uno espera:
+Dos reflejos se pueden comparar. Aquí se comparan el de `double` y el de otro nombre suyo, `Metros`:
 
 <Codigo ejemplo="reflexion/con-reflexion" archivo="alias.cpp" region="alias">
 
@@ -166,7 +168,7 @@ Solo con GCC 16 y `-freflection`.
 
 </Codigo>
 
-<Predice id="metros-y-double" pregunta="`Metros` es otro nombre de `double`. ¿Cuánto valen `mismo_tipo` y `mismo_reflejo`?">
+<Predice id="metros-y-double" pregunta="¿Cuánto valen `mismo_tipo` y `mismo_reflejo` con GCC 16?">
   <Opcion>Los dos `true`</Opcion>
   <Opcion correcta>`true` y `false`</Opcion>
   <Opcion>Los dos `false`</Opcion>
@@ -266,7 +268,7 @@ Solo con GCC 16 y `-freflection`.
 
 </Codigo>
 
-Y en `main`:
+Y en `main`, que no es de la clase:
 
 <Codigo ejemplo="reflexion/con-reflexion" archivo="privados.cpp" region="saldo">
 
@@ -274,7 +276,7 @@ Solo con GCC 16 y `-freflection`.
 
 </Codigo>
 
-<Predice id="el-saldo-privado" pregunta="`saldo` es privado y `main` no es de la clase. ¿Qué pasa?">
+<Predice id="el-saldo-privado" pregunta="¿Qué hace GCC 16 con esa línea, si `saldo` es privado?">
   <Opcion>No compila, porque `main` no puede tocar `saldo`</Opcion>
   <Opcion>Escribe `2 de 2, y el saldo es 12.5`</Opcion>
   <Opcion correcta>Escribe `1 de 2, y el saldo es 12.5`</Opcion>
@@ -334,7 +336,7 @@ Solo con GCC 16 y `-freflection`.
 
 </Codigo>
 
-<Predice id="tamanos-del-paquete" pregunta="Se llama con `tamanos(1, 2.5)`. ¿Qué escribe?">
+<Predice id="tamanos-del-paquete" pregunta="¿Qué escribe `tamanos(1, 2.5)` si se compila con GCC 16?">
   <Opcion>`8 8 8`</Opcion>
   <Opcion correcta>`4 8 1`</Opcion>
   <Opcion>`4 8`</Opcion>
@@ -445,7 +447,7 @@ Un millón de partículas se puede guardar como un array de `struct` o como una 
 
 <Codigo ejemplo="reflexion/a-mano" archivo="columnas.cpp" region="columnas" />
 
-<Predice id="donde-empieza-masa" pregunta="`x` e `y` son `float`, y `vecinas`, `int`. ¿En qué byte de `Particulas` empieza `masa`?" ejemplo="reflexion/a-mano" paso="columnas">
+<Predice id="donde-empieza-masa" pregunta="¿En qué byte de `Particulas` empieza `masa`?" ejemplo="reflexion/a-mano" paso="columnas">
   <Opcion>En el 16, como en `Particula`</Opcion>
   <Opcion salida="8000 12000, 20000 bytes">En el 12000</Opcion>
   <Opcion>En el 3000</Opcion>
@@ -497,7 +499,7 @@ Solo con GCC 16 y `-freflection`.
 
 </Codigo>
 
-<Predice id="metros-o-centimetros" pregunta="¿Qué dice del segundo parámetro?">
+<Predice id="metros-o-centimetros" pregunta="¿Qué dice del segundo parámetro, compilado con GCC 16?">
   <Opcion>`double metros`, que se declaró primero</Opcion>
   <Opcion>`double centimetros`, que se declaró después</Opcion>
   <Opcion correcta>Que el nombre no se sabe</Opcion>

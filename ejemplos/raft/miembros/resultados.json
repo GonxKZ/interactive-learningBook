@@ -1,0 +1,29 @@
+{
+  "id": "raft/miembros",
+  "huella": "bed84f5422316e2b445f02adfa6fc34c7eb48f6d61a3c18583881e52a09e98b8",
+  "huellas": {
+    "manifiesto": "b06fa284378d25e73ccacee6b0a746c9bde7e98eb1c8bdf3c03f244be264958f",
+    "archivos": [
+      {
+        "nombre": "miembros.py",
+        "huella": "9422d7dff38bd41cb4d988425175d2415b7ad0a11cf79b06cdf4023bf4178ead"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:32:05.492Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "listas",
+      "orden": "python3 miembros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "unas cuentan con       y otras con            dos líderes\nla vieja               la nueva               12 y 345\nla vieja               las dos a la vez       no pueden\nlas dos a la vez       la nueva               no pueden\ntres                   cuatro                 no pueden\ncuatro                 cinco                  no pueden\n",
+      "errores": ""
+    }
+  ]
+}

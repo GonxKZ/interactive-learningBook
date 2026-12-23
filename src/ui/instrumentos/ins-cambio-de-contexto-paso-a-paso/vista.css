@@ -331,6 +331,23 @@
     .cdc-fila b {
       letter-spacing: -0.08em;
     }
+
+    .cdc {
+      gap: 0.3em;
+    }
+
+    .cdc-procesador {
+      gap: 0.15em;
+      padding-block: 0.2em 0.25em;
+    }
+
+    .cdc-memoria {
+      gap: 0.25em;
+    }
+
+    .cdc-hoja {
+      line-height: 1.08;
+    }
   }
 
   @container vista (min-width: 26rem) {

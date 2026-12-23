@@ -27,7 +27,7 @@ type Medidas<Cual extends `--${string}`> = CSSProperties & Readonly<Record<Cual,
 const preguntaPorSiMisma = ({ decisor, programa }: Props['estado']): boolean =>
   programa.tipo === 'contraria' && mismoDato(programa.de, decisor);
 
-/** Los espacios con los que empieza una línea. En un papel estrecho se juntan, para que quepa entera. */
+/** Los espacios con los que empieza una línea, que aquí son un margen. En un papel estrecho es menor. */
 const sangriaDe = (codigo: string): Medidas<'--sangria'> => ({
   '--sangria': codigo.length - codigo.trimStart().length,
 });
@@ -36,7 +36,7 @@ function Listado({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
   const { programa, juicio, vistos } = estado;
   const ultima = vistos >= 2 ? dondeSeQueda(programa, juicio.deVerdad) : null;
   return (
-    <pre className="diagonal__programa" {...pieza('programa')}>
+    <pre className="diagonal__programa banco__desliza" {...pieza('programa')}>
       {lineasDe(programa).map(({ codigo }, lugar) => (
         <code
           key={codigo}
@@ -44,7 +44,7 @@ function Listado({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
           data-aqui={ultima === lugar + 1 ? '' : undefined}
           {...pieza(`programa/linea-${lugar + 1}`)}
         >
-          {codigo}
+          {codigo.trimStart()}
         </code>
       ))}
     </pre>
@@ -76,6 +76,7 @@ function Regla({ estado: { juicio, vistos } }: Pick<Props, 'estado'>) {
   return (
     <div className="diagonal__regla" aria-hidden="true">
       <Barra de="decisor" pasos={vistos < 1 ? null : (respuesta?.pasos ?? 'sin-fin')} />
+      <i className="diagonal__raya" />
       <div className="diagonal__marcas">
         {MARCAS.map((pasos, lugar) => (
           <span key={pasos} data-larga={lugar % 3 === 0 ? '' : undefined}>
@@ -161,7 +162,7 @@ function Vista(props: Props) {
   const { estado, pieza, relacion } = props;
   return (
     <div className="diagonal banco__desliza">
-      <div className="apilado">
+      <div className="apilado diagonal__titulo">
         <div className="diagonal__decisor">
           <p>
             El decisor{' '}

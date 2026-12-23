@@ -9,11 +9,13 @@
     --margen-del-hilo: 1.75rem;
     --antes-del-codigo: calc(var(--e3) + 2px);
     --cuerpo: clamp(
-      9px,
+      11px,
       calc((100cqi - var(--antes-del-codigo) - var(--margen-del-hilo)) / var(--largo)),
       0.875rem
     );
-    --renglon-de-codigo: 1.375rem;
+    /* Cada línea se toca con el dedo. */
+    --renglon-de-codigo: 1.5rem;
+    --por-sangria: 1ch;
     /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
@@ -28,21 +30,30 @@
   @container vista (max-width: 24.5rem) {
     .diagonal {
       --largo: 23.5;
-      --sobra-de-sangria: -0.5ch;
+      --por-sangria: 0.5ch;
     }
   }
 
   @container vista (max-width: 18rem) {
     .diagonal {
-      --largo: 22.9;
-      --margen-del-hilo: 1.25rem;
-      --sobra-de-sangria: -0.75ch;
+      --largo: 21.9;
+      --margen-del-hilo: 1rem;
+      --por-sangria: 0.25ch;
+    }
+
+    pre.diagonal__programa {
+      letter-spacing: -0.03em;
     }
   }
 
   .diagonal :is(p, pre) {
     margin: 0;
     padding: 0;
+  }
+
+  /* El nombre más largo puede ocupar dos renglones. El que hay se apoya abajo, que es de donde sale el hilo. */
+  .diagonal > .diagonal__titulo {
+    align-items: end;
   }
 
   .diagonal .diagonal__decisor {
@@ -112,9 +123,12 @@
     display: grid;
     /* El más largo tiene cuatro líneas, y con el más corto el resto no se mueve. */
     grid-template-rows: repeat(4, var(--renglon-de-codigo));
-    overflow-x: clip;
+    margin: 0;
+    /* Con la letra al doble no cabe, y se corre con el dedo. */
+    overflow: auto hidden;
     border-inline-start: 2px solid var(--linea-firme);
-    padding-inline: var(--e3) 0;
+    padding: 0 0 0 var(--e3);
+    background: none;
     font: var(--cuerpo) / var(--renglon-de-codigo) var(--letra-codigo);
   }
 
@@ -122,7 +136,8 @@
     position: relative;
     justify-self: start;
     font: inherit;
-    text-indent: calc(var(--sangria) * var(--sobra-de-sangria, 0ch));
+    min-inline-size: 1.5rem;
+    padding-inline-start: calc(var(--sangria) * var(--por-sangria));
   }
 
   /* Un lápiz señala la línea en la que se ha quedado. */
@@ -171,11 +186,16 @@
       repeat-x;
   }
 
+  .diagonal__raya {
+    block-size: 1px;
+    margin-block-end: -0.1875rem;
+    background: var(--linea-firme);
+  }
+
   .diagonal__marcas {
     display: flex;
     justify-content: space-between;
     block-size: 1.625rem;
-    border-block-start: 1px solid var(--linea-firme);
   }
 
   .diagonal__marcas > span {
@@ -254,6 +274,17 @@
     text-decoration: underline wavy;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
+  }
+
+  /* Con la letra muy grande no caben al lado: uno debajo del otro, con el signo en medio. */
+  @container vista (max-width: 11rem) {
+    .diagonal__careo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .diagonal__signo {
+      justify-self: center;
+    }
   }
 
   /* Media página de un libro abierto es ancha y baja: el veredicto va debajo del signo, entre los dos papeles. */

@@ -30,8 +30,10 @@ Lo que no es de ningún objeto vivo va rayado. Así se ve hasta dónde llega lo 
 
 ## Lo que no cambia de un paso a otro
 
-El alto. El sitio de los bloques que aún no existen se guarda desde el principio, y mientras tanto es la cima, que es de donde se cortan. El de la tira de punteros también, porque cuenta desde el principio con los que habrá. Si el montón no cabe en la página, se desplaza dentro de su marco.
+El alto. El sitio de los bloques que aún no existen se guarda desde el principio, y mientras tanto es la cima, que es de donde se cortan. El de la tira de punteros también, porque cuenta desde el principio con los que habrá. Si el montón no cabe en la página, se desplaza dentro de su marco, y siempre se ven filas enteras.
 
 ## Lo que cambia con el ancho
 
 Ninguna letra baja de 11 píxeles, y lo que se toca mide al menos 24 de alto. Para que quepa a 320 píxeles se quitan los bytes por fila y las palabras que ya dice otra parte del dibujo, y no el tamaño.
+
+En un teléfono, cada historia mide al menos media página. Si dos cupieran justas en una, la tira se quedaría sola en la siguiente.

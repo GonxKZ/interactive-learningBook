@@ -45,6 +45,16 @@
     overflow-wrap: anywhere;
   }
 
+  /*
+   * En un teléfono, dos historias bajas cabrían en una página y la tira se quedaría sola en la siguiente. Con este alto,
+   * la segunda pasa de página y la tira va con ella.
+   */
+  @container vista (max-width: 27.99rem) {
+    .errores {
+      min-block-size: calc(var(--caja-alto, 0px) / 2 - 3.875rem);
+    }
+  }
+
   @container vista (min-width: 28rem) {
     .errores {
       grid-template:
@@ -329,9 +339,16 @@
 
   /* — El montón ——————————————————————————————————————————————————————————— */
 
-  .errores-memoria {
+  .errores .errores-memoria {
     grid-area: monton;
+    align-self: start;
     align-content: start;
+    /* Se ven filas enteras: una a medias parece un corte, y no algo que sigue más abajo. */
+    block-size: round(down, 100% + 1px, var(--fila-alta));
+    margin-block-end: 0;
+    padding-block-end: 0;
+    scroll-padding-block-start: var(--contorno);
+    scroll-snap-type: y mandatory;
     --fila-alta: 1.625rem;
   }
 
@@ -342,6 +359,10 @@
     /* Lo que nadie ha pedido todavía. */
     background: repeating-linear-gradient(135deg, transparent 0 5px, var(--linea) 5px 6px);
     box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  :is(.errores-cabecera, .errores-palabra, .errores-tabla, .errores-cima) {
+    scroll-snap-align: start;
   }
 
   /* La última fila es la de la cima, que solo ocupa la mitad. */
@@ -487,9 +508,14 @@
     /* Aquí no caben a la vez el tiempo y el montón: se desplaza el dibujo entero. */
     .errores {
       grid-template-rows: repeat(4, auto);
+      /* Los rótulos de las historias ocupan dos renglones, y la tira tiene que caber debajo. */
+      max-block-size: calc(var(--alto-de-dibujo) - 1rem);
     }
 
     .errores .errores-memoria {
+      block-size: auto;
+      margin-block-end: calc(-1 * var(--contorno));
+      padding-block-end: var(--contorno);
       overflow: visible;
       background: none;
     }

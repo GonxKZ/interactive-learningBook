@@ -29,9 +29,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content;
     gap: 5px;
-    /* Cabe entero. Solo se desliza con la letra al doble. */
+    /* Cabe entero, menos con la letra al doble. Al deslizarse lleva la sombra que avisa de que sigue. */
     overflow: visible;
-    background: none;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
 

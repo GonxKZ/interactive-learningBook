@@ -1,0 +1,32 @@
+{
+  "id": "structs-por-dentro/en-cada-maquina",
+  "huella": "7acf9117d6f25f88acd43161b517faa56312aa91184410d15fa30b883c8bc41b",
+  "huellas": {
+    "manifiesto": "285a5b33908a107fa374a8099809370431be79fe20cbc782b84bbe0b79a601a9",
+    "archivos": [
+      {
+        "nombre": "medidas.c",
+        "huella": "1d94fffbf77951927ffbc4fc47dd2a7d7837dff3de3d04824b3e65b676cff6a9"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "389d241973d02a742645076f7378d53c2484fdc3a7337aa22b668b38b6661393"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:52.464Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "sh medir.sh x86_64-linux-gnu aarch64-linux-gnu i386-linux-gnu msp430 avr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  struct  double  alineación  b en  c en\nx86_64-linux-gnu      24       8           8     8    16\naarch64-linux-gnu     24       8           8     8    16\ni386-linux-gnu        16       8           4     4    12\nmsp430                12       8           2     2    10\navr                    6       4           1     1     5\n",
+      "errores": "clang: warning: no target microcontroller specified, please pass -mmcu=<mcu name> [-Wavr-rtlib-linking-quirks]\n"
+    }
+  ]
+}

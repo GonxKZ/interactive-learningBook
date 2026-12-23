@@ -1,0 +1,23 @@
+{
+  "id": "funciones/peso-de-inline",
+  "titulo": "Lo que pesa la palabra en la decisión",
+  "archivos": [
+    "sin.cpp",
+    "con.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Llamadas que quedan en el ensamblador",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++      -O1   sin inline: 2   con inline: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

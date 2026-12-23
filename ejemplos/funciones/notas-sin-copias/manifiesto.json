@@ -1,0 +1,32 @@
+{
+  "id": "funciones/notas-sin-copias",
+  "titulo": "Contar las copias que se ahorran",
+  "archivos": [
+    "examen.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra examen.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra examen.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de paso: 0 copias"
+        }
+      }
+    },
+    {
+      "id": "sin-la-segunda",
+      "titulo": "Sin la versión de &&",
+      "orden": "sed -i '/notas() &&/d; s/ const & / const /' examen.cpp && g++ -std=c++23 -Wall -Wextra examen.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de paso: 1000 copias"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

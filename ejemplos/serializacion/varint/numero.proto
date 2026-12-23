@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+message Numero {
+  int32 normal = 1;
+  sint32 zigzag = 2;
+  sfixed32 fijo = 3;
+}

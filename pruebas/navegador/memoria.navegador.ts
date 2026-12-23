@@ -82,7 +82,8 @@ interface Recuerdo {
 }
 const OPCION = '.ed-apuesta-opcion';
 const RESPUESTA = 'textarea[data-respuesta]';
-const VEREDICTO = 'fieldset[data-veredicto]';
+/** El botón, y no el grupo que lo cierra: Playwright da por abierto cualquier `<fieldset>`. */
+const VEREDICTO = 'button[data-resuelto="true"]';
 /**
  * El ejercicio está cerrado hasta que lee lo guardado, y con la máquina cargada eso ha llegado a tardar 7 s. Se
  * espera a que se abra y entonces se mira: así, si falla, es que se ha perdido, y no que tardaba.
@@ -110,7 +111,7 @@ const RECUERDOS: readonly Recuerdo[] = [
     que: 'si el ejercicio salió',
     hacer: async (page) => {
       await expect(page.locator(VEREDICTO).first()).toBeEnabled(YA_HA_LEIDO);
-      await tocar(page, 'button[data-resuelto="true"]');
+      await tocar(page, VEREDICTO);
     },
     sigue: async (page) => {
       await expect(page.locator(VEREDICTO).first()).toBeEnabled(YA_HA_LEIDO);
@@ -333,7 +334,7 @@ test('con el capítulo abierto en dos pestañas, la segunda no borra lo que se e
     await expect(caja(pestana)).toBeEnabled(YA_HA_LEIDO);
   }
   await caja(una).fill('Esto me ha costado media hora');
-  await tocar(una, 'button[data-resuelto="true"]');
+  await tocar(una, VEREDICTO);
   await expect.poll(() => una.evaluate(() => Object.keys(localStorage))).toEqual([]);
 
   // Todas las pestañas de una prueba creen tener el foco: se avisa a mano de que se ha vuelto a esta.

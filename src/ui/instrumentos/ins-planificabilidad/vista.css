@@ -5,10 +5,9 @@
   .cab {
     --cuenta: 5rem;
     --fila: max(1.125rem, var(--dedo));
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    --marcas: 1.5rem;
+    --letra-menor: 0.6875rem;
     gap: var(--e2);
-    max-block-size: var(--alto-de-dibujo);
     font-size: 0.8125rem;
     line-height: 1.25;
   }
@@ -30,7 +29,7 @@
     --todo: calc(100% / var(--largo));
     position: relative;
     display: grid;
-    grid-template-rows: var(--fila) 1.5rem;
+    grid-template-rows: var(--fila) var(--marcas);
     margin-inline-end: 2.25rem;
   }
 
@@ -70,10 +69,10 @@
   .cab__cota {
     position: absolute;
     inset-block-end: 0;
-    block-size: 1.5rem;
+    block-size: var(--marcas);
     color: var(--tinta-secundaria);
-    font-size: 0.6875rem;
-    line-height: 1.5rem;
+    font-size: var(--letra-menor);
+    line-height: var(--marcas);
     white-space: nowrap;
   }
 
@@ -158,7 +157,7 @@
     align-items: center;
     block-size: 100%;
     color: var(--tinta-secundaria);
-    font-size: 0.75rem;
+    font-size: var(--letra-media, 0.75rem);
   }
 
   /* La que tiene el procesador lleva una flecha delante del nombre. */
@@ -200,7 +199,7 @@
   .cab__respuesta > b {
     align-self: end;
     background: var(--papel-elevado);
-    font-size: 0.6875rem;
+    font-size: var(--letra-menor);
     font-weight: var(--peso-normal);
     line-height: 1.25;
     white-space: nowrap;
@@ -316,6 +315,42 @@
 
   .cab .tiempo-eje > i {
     background: var(--papel-elevado);
+  }
+
+  /* Con la letra muy grande, el tiempo se queda con el sitio: lo demás va en menos renglones y algo más pequeño. */
+  @container vista (max-width: 12rem) {
+    .cab {
+      --cuenta: 3.75rem;
+      --fila: var(--dedo);
+      --marcas: max(1rem, var(--dedo));
+      --letra-menor: max(0.5625rem, 11px);
+      --letra-media: var(--letra-menor);
+      gap: var(--e1);
+      font-size: max(0.625rem, 11px);
+      line-height: 1.15;
+    }
+
+    .cab__regla {
+      margin-inline-end: 1.75rem;
+    }
+
+    .cab__reparto {
+      flex-wrap: nowrap;
+      gap: var(--e2);
+      white-space: nowrap;
+    }
+
+    .cab__reparto > span:first-child {
+      min-inline-size: 2.25rem;
+    }
+
+    .cab__reparte {
+      display: none;
+    }
+
+    .cab .tiempo-eje {
+      font-size: var(--letra-menor);
+    }
   }
 
   @media (forced-colors: active) {

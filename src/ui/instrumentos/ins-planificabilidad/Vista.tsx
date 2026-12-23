@@ -261,7 +261,7 @@ function Vista(props: Props) {
           <b data-valor>{ahora} ms</b>
         </span>
         <span {...pieza('procesador')}>
-          El procesador,{' '}
+          <span className="cab__reparte">El procesador, </span>
           <b data-valor>{quien === null ? 'libre' : `para «${tareas[quien]?.nombre ?? ''}»`}</b>
         </span>
       </p>

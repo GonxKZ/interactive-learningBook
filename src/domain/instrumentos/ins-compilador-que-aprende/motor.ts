@@ -65,6 +65,7 @@ export type Suceso =
       readonly fuente: IdFuente;
       readonly letra: Letra;
     } & ConPiezas)
+  | ({ readonly tipo: 'dos-veces'; readonly con: string; readonly fuente: IdFuente } & ConPiezas)
   | ({
       readonly tipo: 'comparados';
       readonly comparacion: Comparacion;
@@ -287,6 +288,12 @@ function compila(
         },
       ],
     };
+  // Reconoce la línea del bucle y mete detrás sus líneas, que en esta fuente ya estaban.
+  if (fuente === 'con-recuerdos' && compilador.recuerdos)
+    return {
+      estado,
+      sucesos: [{ tipo: 'dos-veces', con, fuente, piezas: [`estante/${con}`, `fuentes/${fuente}`] }],
+    };
   if (estado.estante.length >= SITIO)
     return quieto(estado, 'El estante está lleno. Vuelve al principio de la historia para seguir probando.');
   const libre = (uno: string): boolean => delEstante(estado, uno) === undefined;
@@ -385,7 +392,14 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       case 'no-la-conoce': {
         const { con, fuente, letra, piezas } = suceso;
         return {
-          texto: `El compilador ${conComillas(con)} lee ${archivo(fuente)}, llega a \`@${letra}\` y contesta «no conozco esa letra: ${letra}». No sale nada.`,
+          texto: `El compilador ${conComillas(con)} lee ${archivo(fuente)}, llega a \`@${letra}\` y no la conoce. Se para ahí y no sale nada.`,
+          piezas,
+        };
+      }
+      case 'dos-veces': {
+        const { con, fuente, piezas } = suceso;
+        return {
+          texto: `En lo que escribe ${conComillas(con)} a partir de ${archivo(fuente)}, unas líneas salen dos veces, y con dos cosas que se llaman igual gcc no lo acepta. No sale nada.`,
           piezas,
         };
       }

@@ -1,8 +1,8 @@
 {
   "id": "compiladores-que-se-compilan/tres-maquinas",
-  "huella": "6b0210ed00f618e8507f950e21f6a745c187265bb2d16df3c06af55598fb33e4",
+  "huella": "51bbb4c4e20c75beaf344e7f41e72157fc5405e1514b369597a8a03c287ded03",
   "huellas": {
-    "manifiesto": "1e501703f2e6e0bf47d9bc047ee6c41ef8285456056ee194d0846743a75dff9d",
+    "manifiesto": "b419e4f0ac4bb21847c706eab3b1a78ebef5ee49832ed22f8b91447dc092176e",
     "archivos": [
       {
         "nombre": "suma.c",
@@ -15,10 +15,14 @@
       {
         "nombre": "compila.sh",
         "huella": "f5162e9940c6e6f700e817d8b46bc913364fc2a8d0f3ab6d54cd222466134315"
+      },
+      {
+        "nombre": "ascii.c",
+        "huella": "80c985be4b5480b90a1dfcb4d14394f73b3020444adfa225a0a4e3e8fb9dea5f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:46:20.335Z",
+  "ejecutado": "2026-12-23T11:38:09.879Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -48,6 +52,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "x86_64-linux-gnu\n",
+      "errores": ""
+    },
+    {
+      "id": "sistema",
+      "orden": "for destino in aarch64-linux-gnu arm64-apple-macos; do echo \"$destino: $(clang --target=$destino -O1 -S ascii.c -o - | grep -E 'wzr|ubfx')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aarch64-linux-gnu: \tmov\tw0, wzr\narm64-apple-macos: \tubfx\tw0, w0, #7, #1\n",
       "errores": ""
     },
     {

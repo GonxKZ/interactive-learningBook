@@ -44,7 +44,7 @@ describe('las historias, contra las salidas de los programas', () => {
   it('la letra nueva no se conoce, se enseña con su número y se queda', () => {
     const { estado, textos } = hastaElFinal('aprender-una-letra');
     expect(textos[0]).toBe(
-      'El compilador `tres` lee `con-v.arr`, llega a `@v` y contesta «no conozco esa letra: v». No sale nada.',
+      'El compilador `tres` lee `con-v.arr`, llega a `@v` y no la conoce. Se para ahí y no sale nada.',
     );
     expect(parejas(estado)).toEqual(['sabe = recuerda']);
     expect(estado.estante.map(({ nombre }) => nombre)).toEqual(['tres', 'sabe', 'recuerda', 'nieto']);
@@ -82,6 +82,15 @@ describe('las historias, contra las salidas de los programas', () => {
 });
 
 describe('comparar', () => {
+  it('el escrito a mano y el que se ha compilado a sí mismo son el mismo archivo', () => {
+    const { estado } = hacer(hastaElFinal('tres-veces').estado, {
+      tipo: 'compara',
+      uno: 'cero',
+      otro: 'tres',
+    });
+    expect(parejas(estado).at(-1)).toBe('cero = tres');
+  });
+
   it('dice de quién es cada uno cuando no coinciden', () => {
     const { textos } = hastaElFinal('dos-caminos');
     expect(textos[3]).toBe(
@@ -137,6 +146,17 @@ describe('compilar', () => {
       'El programa `hola` saluda. Con él no se puede compilar nada.',
       'En el estante no hay ningún `nadie`.',
     ]);
+  });
+
+  it('la fuente con recuerdos no se puede compilar con uno que ya los manda', () => {
+    const { estado } = hastaElFinal('recuerdos');
+    for (const con of ['amable', 'nieto', 'bisnieto']) {
+      const paso = hacer(estado, { tipo: 'compila', fuente: 'con-recuerdos', con, nombre: null });
+      expect(paso.estado).toEqual(estado);
+      expect(paso.textos).toEqual([
+        `En lo que escribe \`${con}\` a partir de \`con-recuerdos.arr\`, unas líneas salen dos veces, y con dos cosas que se llaman igual gcc no lo acepta. No sale nada.`,
+      ]);
+    }
   });
 
   it('pone un nombre libre y se para cuando no cabe más', () => {

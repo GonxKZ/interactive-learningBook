@@ -3,9 +3,9 @@
   "titulo": "Un compilador de veinte líneas que se compila a sí mismo",
   "archivos": ["cero.c", "arroba.arr", "hola.arr", "con-v.arr", "ensena.arr", "recuerdos.txt", "mete.py", "otro.py", "compila.sh", "compara.sh"],
   "pasos": [
-    {"id": "traduce", "titulo": "Lo que escribe el compilador al leer hola.arr", "orden": "gcc cero.c -o cero && ./cero < hola.arr", "espera": {"clase": "exito", "salida": {"contiene": "printf(\"hola%c\", 10);"}}},
+    {"id": "traduce", "titulo": "Lo que escribe el compilador al leer hola.arr", "orden": "cp cero.c salida.c && gcc salida.c -o cero && ./cero < hola.arr", "espera": {"clase": "exito", "salida": {"contiene": "printf(\"hola%c\", 10);"}}},
     {"id": "hola", "titulo": "Compilar y ejecutar", "orden": "sh compila.sh cero hola.arr hola && ./hola", "espera": {"clase": "exito", "salida": {"contiene": "hola"}}},
-    {"id": "etapas", "titulo": "Tres veces seguidas", "orden": "remata=clang sh compila.sh cero arroba.arr uno && sh compila.sh uno arroba.arr dos && sh compila.sh dos arroba.arr tres && sh compara.sh uno dos && sh compara.sh dos tres", "espera": {"clase": "exito", "salida": {"contiene": "dos y tres son iguales, byte a byte"}}},
+    {"id": "etapas", "titulo": "Tres veces seguidas", "orden": "remata=clang sh compila.sh cero arroba.arr uno && sh compila.sh uno arroba.arr dos && sh compila.sh dos arroba.arr tres && sh compara.sh uno dos && sh compara.sh dos tres && sh compara.sh cero tres", "espera": {"clase": "exito", "salida": {"contiene": "dos y tres son iguales, byte a byte"}}},
     {"id": "niega", "titulo": "Una letra que no conoce", "orden": "./tres < con-v.arr > /dev/null", "espera": {"clase": "termina-con", "codigo": 1}},
     {"id": "ensena", "titulo": "Enseñársela con un número", "orden": "sh compila.sh tres ensena.arr sabe && sh compila.sh sabe con-v.arr recuerda && sh compara.sh sabe recuerda && ./recuerda < con-v.arr | grep \"'v'\"", "espera": {"clase": "exito", "salida": {"contiene": "return 11;"}}},
     {"id": "recuerdos", "titulo": "Un compilador que manda recuerdos", "orden": "python3 mete.py > con-recuerdos.arr && sh compila.sh tres con-recuerdos.arr amable && sh compila.sh amable hola.arr hola && ./hola", "espera": {"clase": "exito", "salida": {"contiene": "recuerdos del compilador"}}},

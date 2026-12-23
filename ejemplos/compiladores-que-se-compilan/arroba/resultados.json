@@ -1,8 +1,8 @@
 {
   "id": "compiladores-que-se-compilan/arroba",
-  "huella": "4fc5e38f776de33f75b34798b386395c781573fc7aa18d976656954839f9a06a",
+  "huella": "376c13630fc98302a41f7d87309634d27ba8b8eb0652631b44a6a56be2932200",
   "huellas": {
-    "manifiesto": "3e1f5b04e61f662fc1ee003f423e0de23e431d81c00ce1cadc00401100b751c6",
+    "manifiesto": "026f0b8f00dc5f929ae01f50ebc5d33883d81ebcaefce1262215da0e6f0225f2",
     "archivos": [
       {
         "nombre": "cero.c",
@@ -46,7 +46,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:56:03.019Z",
+  "ejecutado": "2026-12-23T11:38:17.817Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -57,7 +57,7 @@
   "pasos": [
     {
       "id": "traduce",
-      "orden": "gcc cero.c -o cero && ./cero < hola.arr",
+      "orden": "cp cero.c salida.c && gcc salida.c -o cero && ./cero < hola.arr",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "#include <stdio.h>\n\nint main(void) {\n  printf(\"hola%c\", 10);\n}\n",
@@ -73,10 +73,10 @@
     },
     {
       "id": "etapas",
-      "orden": "remata=clang sh compila.sh cero arroba.arr uno && sh compila.sh uno arroba.arr dos && sh compila.sh dos arroba.arr tres && sh compara.sh uno dos && sh compara.sh dos tres",
+      "orden": "remata=clang sh compila.sh cero arroba.arr uno && sh compila.sh uno arroba.arr dos && sh compila.sh dos arroba.arr tres && sh compara.sh uno dos && sh compara.sh dos tres && sh compara.sh cero tres",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "uno y dos son distintos\ndos y tres son iguales, byte a byte\n",
+      "salida": "uno y dos son distintos\ndos y tres son iguales, byte a byte\ncero y tres son iguales, byte a byte\n",
       "errores": ""
     },
     {

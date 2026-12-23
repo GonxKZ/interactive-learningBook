@@ -107,6 +107,8 @@ Los ejecutables de verdad dan lo mismo que la mesa:
 
 La fuente es la misma las tres veces. A `uno` lo ha escrito clang, y sus bytes son los de clang. A `dos` lo ha hecho `uno`, y a `tres` lo ha hecho `dos`. Como `uno` y `dos` son el mismo programa con distintas instrucciones, y los dos rematan con gcc, a partir de la misma fuente tienen que escribir el mismo archivo.
 
+La última línea compara `tres` con el que se escribió a mano. También son iguales. gcc no guarda los comentarios, ni si el 10 lo puso una persona o salió de un `@n`, y de dos fuentes distintas ha sacado el mismo archivo.
+
 Si no coinciden hay dos sospechosos. Puede que el compilador traduzca mal su propio código, y entonces el de la segunda etapa ya no hace lo mismo que el de la primera. O puede que no escriba siempre lo mismo con la misma entrada, porque mire la hora, una dirección de memoria o un dato que nadie ha inicializado. El manual de GCC lo resume en que los archivos tienen que ser los mismos sin importar cómo se compiló él <F id="06-2026-gcc-internals-manual-gccint" en="p. 70" />. En Rust también hay una tercera etapa, que es optativa y se llama la prueba del mismo resultado <F id="10-2026-rustc-dev-guide-print" en="«Stage 3: the same-result test»" />.
 
 Coincidir no quiere decir que esté bien. Si el compilador traduce mal algo que él no usa, las tres etapas salen perfectas.
@@ -115,7 +117,7 @@ Coincidir no quiere decir que esté bien. Si el compilador traduce mal algo que 
 
 <Desarrolla tema="otra-implementacion-para-arrancar" />
 
-Un proyecto que se llama Bootstrappable Builds recoge maneras de no depender de una fila de versiones que llega hasta los años setenta <F id="05-2026-bootstrappable-builds-best-practices" en="«For compiler writers»" />. La mejor es que haya otra implementación del mismo lenguaje, escrita en otro. Go la tiene en su propio pasado. La versión 1.4 no estaba escrita en Go, y con ella se puede construir la 1.5, que ya lo está. SBCL es un Common Lisp que se compila a sí mismo, y se puede construir con GNU clisp, que está escrito en C.
+Un proyecto que se llama Bootstrappable Builds recoge maneras de no depender de una fila de versiones a la que no se le ve el principio <F id="05-2026-bootstrappable-builds-best-practices" en="«For compiler writers»" />. La mejor es que haya otra implementación del mismo lenguaje, escrita en otro. Go la tiene en su propio pasado. La versión 1.4 no estaba escrita en Go, y con ella se puede construir la 1.5, que ya lo está. SBCL es un Common Lisp que se compila a sí mismo, y se puede construir con GNU clisp, que está escrito en C.
 
 Si no hay otra, piden que se conserve una pequeña. No hace falta que sea rápida ni completa, porque solo tiene que llegar a compilar el compilador. Guile, un Scheme, lleva para eso un intérprete escrito en C. Con los programas que sirven para construir otros pasa igual, y GNU Make, que se construye con Make, trae un guion de shell para quien no tenga ninguno.
 
@@ -151,7 +153,11 @@ Lo que va detrás de `--target=` es el triple. Lleva el procesador, el fabricant
 
   <RayosX id="rx-un-compilador-tres-maquinas" />
 
-  En x86-64 mira el bit del signo. En AArch64 y en RISC-V no mira nada y contesta siempre cero, porque para esos destinos un `char` no es negativo nunca. La norma deja que cada implementación elija si `char` se comporta como `signed char` o como `unsigned char` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, p. 40" />. Un programa que guarde números pequeños en un `char` puede funcionar en tu ordenador y fallar en el teléfono sin que nadie haya cambiado una letra.
+  En x86-64 mira el bit del signo. En los otros dos no mira nada y contesta siempre cero, porque para esos destinos un `char` no es negativo nunca. La norma deja que cada implementación elija si `char` se comporta como `signed char` o como `unsigned char` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, p. 40" />. Tampoco depende solo del procesador. Aquí va la misma función para un AArch64 con Linux y para otro con macOS:
+
+  <Salida ejemplo="compiladores-que-se-compilan/tres-maquinas" paso="sistema" />
+
+  La primera pone un cero y la segunda se queda con el bit del signo. Por eso el destino es el triple entero, y un programa que guarde números pequeños en un `char` puede funcionar en un sitio y fallar en otro sin que nadie haya cambiado una letra.
 
   </Respuesta>
 </Predice>
@@ -238,7 +244,7 @@ Son veintidós líneas que se leen en un minuto, y ninguna habla de recuerdos. T
 
 Thompson lo contó en el discurso con el que recogió el premio Turing, publicado en agosto de 1984 con el título <Hito id="ms-1984-thompson-trusting-trust">*Reflections on Trusting Trust*</Hito>. Su compilador reconocía el programa `login`, el que pide la contraseña para entrar en UNIX, y hacía que aceptara la de cada usuario y además otra que él sabía <F id="05-1984-thompson-reflections-on-trusting-trust" en="p. 763" />. Más tarde dijo que lo había probado con otro grupo de los Laboratorios Bell, que no lo descubrió, y que ese compilador no salió nunca de allí <F id="05-2009-wheeler-diverse-double-compiling" en="§2.1, p. 5" />.
 
-Su moraleja es que no te puedes fiar de un código que no hayas hecho entero tú, y que por mucho que se lea la fuente eso no se arregla. Eligió el compilador como podía haber elegido un ensamblador, un cargador o el microcódigo del procesador, y avisa de que cuanto más abajo esté, más costará encontrarlo. La idea la había leído en un informe de la Fuerza Aérea sobre Multics que ya no localizaba, y pedía que se lo mandaran. Era de Paul Karger y Roger Schell, de 1974. Se habían dado cuenta de que el compilador de PL/I estaba escrito en PL/I, y de que una trampa metida en él se mantendría sola aunque se volviera a compilar <F id="05-2009-wheeler-diverse-double-compiling" en="§2.1, p. 4" />.
+Su moraleja es que no te puedes fiar de un código que no hayas hecho entero tú, y que por mucho que se lea la fuente eso no se arregla. Eligió el compilador como podía haber elegido un ensamblador, un cargador o el microcódigo del procesador, y avisa de que cuanto más abajo esté, más costará encontrarlo <F id="05-1984-thompson-reflections-on-trusting-trust" en="p. 763" />. La idea la había leído en un informe de la Fuerza Aérea sobre Multics que ya no localizaba, y pedía que se lo mandaran. Por lo que cuenta, tiene que ser el que habían escrito Paul Karger y Roger Schell en 1974 <F id="05-2009-wheeler-diverse-double-compiling" en="[Karger1974], p. 178" />. Se habían dado cuenta de que el compilador de PL/I estaba escrito en PL/I, y de que una trampa metida en él se mantendría sola aunque se volviera a compilar <F id="05-2009-wheeler-diverse-double-compiling" en="§2.1, p. 4" />.
 
 La de este capítulo es frágil. Reconoce una línea exacta, y en cuanto alguien le cambie el nombre a la variable del bucle, los recuerdos se pierden en la siguiente compilación. Es una pista de por qué lo que parece imposible de descubrir no lo es tanto.
 
@@ -258,11 +264,11 @@ Lo primero que se le ocurre a uno es compilar con él la fuente y comparar lo qu
 
 Aquí se ha hecho con dos. `aparte` es lo que sale de la primera compilación, y sus bytes no son los de `tres`. `comprobado` es lo que sale de la segunda, y coincide con `tres`, que estaba limpio. Con `bisnieto` no coincide. Dentro de `bisnieto` hay algo que no viene de `arroba.arr`.
 
-El segundo compilador no tiene que ser bueno. Puede ser lentísimo, y puede llevar incluso una trampa, siempre que no afecte a esta prueba <F id="05-2009-wheeler-diverse-double-compiling" en="§4.2 y §4.3, pp. 35 y 36" />. Quien quiera engañarla tiene que haber tocado los dos compiladores, o el programa que compara los archivos.
+El segundo compilador no tiene que ser bueno. Puede ser lentísimo, y puede llevar incluso una trampa, siempre que no afecte a esta prueba <F id="05-2009-wheeler-diverse-double-compiling" en="§4.2 y §4.3, pp. 35 y 36" />. Lo que no puede estar tocado es lo que comparten los dos caminos. En este ejemplo los dos acaban en el mismo gcc, y si la trampa estuviera en él la llevarían `tres` y `comprobado`, y coincidirían. Wheeler pone en la lista de lo que hay que dar por bueno el ordenador en el que se hace la prueba, el programa que compara y las herramientas con las que se consiguen los archivos <F id="05-2009-wheeler-diverse-double-compiling" en="§4.3, p. 35" />.
 
 También hay que saber qué se ha demostrado, que es que ese ejecutable sale de esa fuente <F id="05-2009-wheeler-diverse-double-compiling" en="§4.3, p. 36" />. Si la trampa está escrita en la fuente, los dos caminos la llevan y coinciden. Hay que leerla. La diferencia es que una fuente se puede leer, y las instrucciones de un compilador entero no las lee nadie.
 
-Wheeler empezó con tcc, un compilador de C pequeño, y con GCC de compilador de confianza. No coincidía. Le costó mucho averiguar por qué, y eran dos fallos de tcc que no tenían que ver con ninguna trampa <F id="05-2009-wheeler-diverse-double-compiling" en="§7.1.2 a §7.1.4, pp. 102 a 105" />. Uno estaba en una conversión a ocho bits con signo, y hacía que tcc, compilado por él mismo, eligiera a veces la forma larga de una instrucción que tenía una corta. El otro estaba en los `long double`. Ocupan diez bytes y se guardaban en doce, y nadie escribía los dos últimos, así que se quedaban con lo que hubiera en la memoria. Los programas que compilaba iban bien. Arreglados los dos, coincidió, y con el compilador de C de GCC también <F id="05-2009-wheeler-diverse-double-compiling" en="§7.3.3, p. 117" />. Comparar dos implementaciones para encontrar fallos vuelve a salir en <C id="pruebas-que-buscan" />.
+Wheeler empezó con tcc, un compilador de C pequeño, y con GCC de compilador de confianza. No coincidía. Le costó mucho averiguar por qué, y eran dos fallos de tcc que no tenían que ver con ninguna trampa <F id="05-2009-wheeler-diverse-double-compiling" en="§7.1.2 a §7.1.4, pp. 102 a 105" />. Uno estaba en una conversión a ocho bits con signo. Con algunos números daba un programa mal traducido, y cuando tcc se compilaba a sí mismo solo hacía que eligiera la forma larga de una instrucción que tenía una corta. El otro estaba en los `long double`. Ocupan diez bytes y se guardaban en doce, y nadie escribía los dos últimos, así que se quedaban con lo que hubiera en la memoria. Ninguno de los dos impedía que tcc se compilara a sí mismo y funcionara. Wheeler los esquivó cambiando un par de líneas de su fuente, y entonces coincidió. Con el compilador de C de GCC coincidió también <F id="05-2009-wheeler-diverse-double-compiling" en="§7.3.3, p. 117" />. Comparar dos implementaciones para encontrar fallos vuelve a salir en <C id="pruebas-que-buscan" />.
 
 ## Dos veces lo mismo
 
@@ -288,7 +294,7 @@ El nombre se guarda en la tabla de símbolos, la lista de nombres que lleva dent
 
 <Salida ejemplo="compiladores-que-se-compilan/fecha" paso="carpeta" />
 
-En la segunda pareja se ha compilado con `-ffile-prefix-map`, que cambia una ruta por otra en todo lo que se guarda <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 43" />. Hay otra opción, `-frandom-seed`, para los nombres que gcc tiene que inventarse y que lleva un número al azar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.19, p. 312" />.
+En la segunda pareja se ha compilado con `-ffile-prefix-map`, que cambia una ruta por otra en todo lo que se guarda <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.2, p. 43" />. Hay otra opción, `-frandom-seed`, para los nombres que gcc tiene que inventarse y que llevan un número al azar <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.19, p. 312" />.
 
 Ninguna de estas diferencias se nota al ejecutar el programa. Lo que se pierde es poder decir si dos archivos son el mismo, y sin eso no hay etapas que comparar ni segundo camino que valga.
 

@@ -1,0 +1,110 @@
+---
+/** La historia entera: el testigo que se recorre con la lupa y, detrás, cada momento por épocas. */
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { nombreDeRuta } from '#aplicacion/biblioteca/nombres.ts';
+import { prepararCorte } from '#aplicacion/historia/corte.ts';
+import { prepararTestigo } from '#aplicacion/historia/testigo.ts';
+import { vinculosContados } from '#aplicacion/historia/uniones.ts';
+import { indexarHistoria } from '#dominio/hipergrafo/consultas.ts';
+import Documento from '#ui/armazon/Documento.astro';
+import Libro from '#ui/armazon/Libro.astro';
+import { abrirLibro } from '#ui/composicion/libro.ts';
+import Testigo from '#ui/historia/Testigo.astro';
+import '#ui/historia/historia.css';
+
+/** A menos años que estos, dos momentos del mismo volumen van en filas distintas: sus puntos se pisarían. */
+const SEPARACION = 1.2;
+const { biblioteca, contenido } = await abrirLibro();
+const { hipergrafo } = biblioteca;
+const raiz = import.meta.env.BASE_URL;
+const vista = prepararCorte({ hipergrafo, plan: contenido.plan }, { separacion: SEPARACION });
+const testigo = prepararTestigo(vista, vinculosContados(indexarHistoria(hipergrafo)));
+const { desde, hasta } = vista.anios;
+const primero = vista.hitos[0];
+---
+
+<Documento
+  titulo="Historia"
+  descripcion={`${vista.hitos.length} momentos de la informática, de ${desde} a ${hasta}, y cómo llevó cada uno al siguiente.`}
+>
+  <Libro
+    leido={0}
+    cabeceras={['Estratos', 'Historia']}
+    anterior={`${raiz}volumenes/8/`}
+    siguiente={primero === undefined ? null : direccionDe(`hito:${primero.id}`, raiz)}
+  >
+    <header class="portadilla">
+      <p class="portadilla__volumen">
+        <a href={`${raiz}volumenes/`}>Estratos. Índice general</a>
+      </p>
+      <p class="portadilla__numero">
+        {desde} a {hasta}
+      </p>
+      <h1>Un problema detrás de otro</h1>
+      <p class="portadilla__pregunta">
+        Casi todo lo que usa un programa se inventó porque lo anterior se había quedado corto. Y casi nada
+        salió gratis: cada solución trajo el problema siguiente.
+      </p>
+      <p class="portadilla__antes">
+        Aquí están los {vista.hitos.length} momentos que cuenta el libro. Se pueden recorrer de seguido,
+        pasando la página de cada uno, o empezar por una época, por <a href="#temas">los temas</a> o por
+        <a href="#rutas">las rutas de lectura</a>.
+      </p>
+      <ol class="his-epocas">
+        {vista.eras.map(({ desde: abre, hasta: cierra, nombre }) => (
+          <li>
+            <a href={`#epoca-${abre}`}>
+              <b>
+                {abre} a {cierra}
+              </b>
+              {nombre}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </header>
+    <Testigo testigo={testigo} abierto="ms-1972-ritchie-c-language" />
+    <h2 id="epocas">Por épocas</h2>
+    {vista.eras.map(({ desde: abre, hasta: cierra, nombre }) => (
+      <>
+        <h3 class="his-epoca" id={`epoca-${abre}`}>
+          <span>
+            {abre} a {cierra}
+          </span>
+          {nombre}
+        </h3>
+        <ul class="his-lista">
+          {vista.hitos
+            .filter(({ anio }) => anio >= abre && anio <= cierra)
+            .map(({ id, anio, titulo, estrato }) => (
+              <li data-volumen={estrato}>
+                <b>{anio}</b> <a href={direccionDe(`hito:${id}`, raiz)}>{titulo}</a>
+              </li>
+            ))}
+        </ul>
+      </>
+    ))}
+    <h2 id="temas">Por temas</h2>
+    <ul class="his-uniones">
+      {hipergrafo.hiperaristas.map(({ id, titulo, tema }) => (
+        <li>
+          <p>
+            <a href={direccionDe(`hiperarista:${id}`, raiz)}>{titulo}</a>
+          </p>
+          <p>{tema}</p>
+        </li>
+      ))}
+    </ul>
+    <h2 id="rutas">Rutas de lectura</h2>
+    <ul class="his-uniones">
+      {hipergrafo.rutas.map(({ id, titulo, descripcion }) => (
+        <li>
+          <p>
+            <a href={direccionDe(`ruta:${id}`, raiz)}>{nombreDeRuta(titulo)}</a>
+          </p>
+          <p>{descripcion}</p>
+        </li>
+      ))}
+    </ul>
+  </Libro>
+</Documento>

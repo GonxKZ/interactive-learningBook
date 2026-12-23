@@ -61,6 +61,7 @@ describe('lo que sale en cada escena', () => {
         'de los 583,3 ms que ha leído en el reloj ha tirado 116,7 ms',
       ],
     ],
+    ['una-decima-de-mas', '30', ['16,6 ms', '16,8', 'da 4 pasos', 'De 60 imágenes por segundo se pasa a 30']],
   ])('%s: %s', (id, opcion, dice) => {
     const respuesta = responderA(id);
     expect(respuesta.opcion).toBe(opcion);
@@ -93,6 +94,7 @@ describe('lo que sale en cada escena', () => {
       'paso-fijo',
       'entre-dos-pasos',
       'no-da-tiempo',
+      'una-decima-de-mas',
       'libre',
     ]);
   });

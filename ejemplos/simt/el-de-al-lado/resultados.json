@@ -1,0 +1,79 @@
+{
+  "id": "simt/el-de-al-lado",
+  "huella": "9e5be9bf1a015f1db245e306b0ede1cf575ef29d4a7ec08029a621627fe6bbaf",
+  "huellas": {
+    "manifiesto": "9dc3d45c4f247e7d041942e8063191775aee2a277d5fa6eee0971bd361ab2583",
+    "archivos": [
+      {
+        "nombre": "vecino.cu",
+        "huella": "d405f58a3fe7d7d4930a4e769d93b60690e3ac00e70ce3a95b62bf943fd9c3fa"
+      },
+      {
+        "nombre": "cuentas.cu",
+        "huella": "d8ce38e9b646e972c12b31bd045884babde6bb26870a4d5c4b3bf529931bf0e7"
+      },
+      {
+        "nombre": "mirando.cu",
+        "huella": "e6831d8608604791bd436746d2c90d124b1fa4862828a001e8c1725cf56cf2b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:26.234Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sin-esperar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vecino.cu -o vecino && ./vecino",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril 0: el vecino tiene el 32 y lee -1\ncarril 1: el vecino tiene el 56 y lee -1\ncarril 2: el vecino tiene el 72 y lee -1\ncarril 3: el vecino tiene el  4 y lee  4\ncarril 4: el vecino tiene el 35 y lee -1\ncarril 5: el vecino tiene el 58 y lee -1\ncarril 6: el vecino tiene el 73 y lee -1\ncarril 7: el vecino tiene el  8 y lee  8\n...\nde los 32, leen bien 8\n",
+      "errores": ""
+    },
+    {
+      "id": "en-sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin vecino.cu -o vecino.cubin && cuobjdump -sass vecino.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/EXIT/q' | grep -E 'BSSY|BSYNC|YIELD|ATOMG|BRA|STS|LDS|BAR'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0040  BSSY B0, 0x230 ;\n0070  STS [R11.X4], R2 ;\n00b0  BAR.SYNC.DEFER_BLOCKING 0x0 ;\n00d0  @!P0 BRA 0x220 ;\n00f0  BSSY B1, 0x220 ;\n0140  YIELD ;\n0190  @P0 ATOMG.E.ADD.STRONG.GPU PT, R9, [R2.64], R9 ;\n0200  @!P0 BRA 0x140 ;\n0210  BSYNC B1 ;\n0220  BSYNC B0 ;\n0240  STS [R11.X4], R7 ;\n02b0  LDS R9, [R0.X4] ;\n",
+      "errores": ""
+    },
+    {
+      "id": "con-syncwarp",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DESPERAR vecino.cu -o esperando && ./esperando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carril 0: el vecino tiene el 32 y lee 32\ncarril 1: el vecino tiene el 56 y lee 56\ncarril 2: el vecino tiene el 72 y lee 72\ncarril 3: el vecino tiene el  4 y lee  4\ncarril 4: el vecino tiene el 35 y lee 35\ncarril 5: el vecino tiene el 58 y lee 58\ncarril 6: el vecino tiene el 73 y lee 73\ncarril 7: el vecino tiene el  8 y lee  8\n...\nde los 32, leen bien 32\n",
+      "errores": ""
+    },
+    {
+      "id": "solo-cuentas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuentas.cu -o cuentas && ./cuentas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de los 32, leen bien 32\n",
+      "errores": ""
+    },
+    {
+      "id": "mirando",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 mirando.cu -o mirando && ./mirando",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de los 32, leen bien 8\n",
+      "errores": ""
+    },
+    {
+      "id": "mirando-desplegado",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DDESPLEGAR mirando.cu -o desplegado && ./desplegado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de los 32, leen bien 32\n",
+      "errores": ""
+    }
+  ]
+}

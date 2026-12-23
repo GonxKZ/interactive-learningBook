@@ -1,0 +1,18 @@
+{
+  "id": "rx-division-que-elige-cubeta",
+  "titulo": "Elegir casilla con una máscara, con una división y en std::unordered_map",
+  "archivo": "casilla.cpp",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c++23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    { "capa": "x86-o2", "contiene": "leaq -1(%rsi), %rax", "texto": "La máscara es el número de casillas menos uno. Con 1024 casillas son diez unos." },
+    { "capa": "x86-o2", "contiene": "andq %rdi, %rax", "texto": "Y con ella se queda uno con los bits de abajo de la clave. No hay más." },
+    { "capa": "x86-o2", "contiene": "divq %rsi", "texto": "`divq` da el cociente en `rax` y el resto en `rdx`. La casilla es el resto." },
+    { "capa": "x86-o2", "contiene": "movq (%rax,%rdx,8), %rdi", "texto": "Ya en `esta`, la primera lectura. La casilla guarda la dirección de un nodo, y no es el primero de los suyos. Es el que va delante de él en la lista." },
+    { "capa": "x86-o2", "contiene": "testq %rdi, %rdi", "texto": "Un puntero nulo quiere decir que la casilla está vacía, y se acabó. Si no, lo siguiente es la segunda lectura. Del nodo solo hace falta el puntero, que lleva al primero de esta casilla." },
+    { "capa": "x86-o2", "contiene": "movq 8(%rax), %rcx", "texto": "Tercera lectura, la clave. Ninguna de las tres puede empezar antes de que llegue la anterior." },
+    { "capa": "x86-o2", "contiene": "cmpq %r10, %rdx", "texto": "No era esa clave y se mira el nodo siguiente. Para saber si todavía es de esta casilla ha habido que dividir otra vez, con la clave de ese nodo." }
+  ]
+}

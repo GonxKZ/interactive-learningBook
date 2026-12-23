@@ -1,0 +1,21 @@
+{
+  "id": "inmutabilidad/lista",
+  "titulo": "Dos listas que comparten el final",
+  "archivos": [
+    "lista.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Añadir delante y detrás",
+      "orden": "python3 lista.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comparten algún nodo: False"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

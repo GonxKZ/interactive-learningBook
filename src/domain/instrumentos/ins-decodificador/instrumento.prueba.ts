@@ -130,7 +130,7 @@ describe('las piezas', () => {
       cifras: [{ nombre: 'Bits', valor: '26 a 24' }],
     });
     expect(pieza('trozo-1/w')?.cifras).toMatchObject([{ valor: '3' }]);
-    expect(pieza('trozo-5')).toMatchObject({ nombre: 'Sin leer', valor: '1 byte', partes: [] });
+    expect(pieza('trozo-5')).toMatchObject({ nombre: 'Sin leer, byte 6', valor: '1 byte', partes: [] });
     expect([pieza('trozo-2'), pieza('trozo-1/nada'), pieza('trozo-1/base/mas'), pieza('nada')]).toEqual([
       null,
       null,
@@ -258,5 +258,40 @@ describe('los invariantes', () => {
     expect(repartidos?.seCumple({ ...leida, trozos: [{ ...trozo, campos: trozo.campos.slice(1) }] })).toBe(
       false,
     );
+  });
+});
+
+describe('los nombres', () => {
+  // Lo encontró la CI con la semilla 1724994976: los dos se llamaban «Código de operación».
+  it('dos códigos de operación de dos instrucciones no se llaman igual', () => {
+    const leidos = hacer(
+      { isa: 'riscv64', bytes: '33 86 c6 00 83 36 05 00 23 30 d5 00 37 05 01 00', desde: 0 },
+      { tipo: 'cambiar-isa', isa: 'x86-64' },
+      LEER,
+      LEER,
+    );
+    const nombre = (id: string): string | undefined => motor.examinar(leidos, id)?.nombre;
+    expect(nombre('trozo-0/codigo')).toBe('Código de operación, byte 1');
+    expect(nombre('trozo-6/codigo')).toBe('Código de operación, byte 7');
+  });
+  it('dicen en qué bytes está cada cosa', () => {
+    const suma = hacer({ ...CUATRO, bytes: '48 81 c1 00 01 00 00 90' }, LEER);
+    const ids = ['trozo-0', ...(motor.examinar(suma, 'trozo-0')?.partes ?? [])];
+    expect(ids.map((id) => motor.examinar(suma, id)?.nombre)).toEqual([
+      '`addq $256, %rcx`, bytes 1 a 7',
+      'Prefijo REX, byte 1',
+      'W, byte 1',
+      'R, byte 1',
+      'X, byte 1',
+      'B, byte 1',
+      'Código de operación, byte 2',
+      'Modo, byte 3',
+      'Más código de operación, byte 3',
+      'Registro o memoria, byte 3',
+      'Inmediato, bytes 4 a 7',
+    ]);
+    // Sus bits están repartidos entre el primer byte y el último.
+    const guarda = hacer({ isa: 'riscv64', bytes: '23 30 d5 00', desde: 0 }, LEER);
+    expect(motor.examinar(guarda, 'trozo-0/inmediato')?.nombre).toBe('Inmediato, bytes 1 a 4');
   });
 });

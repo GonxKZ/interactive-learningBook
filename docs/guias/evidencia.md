@@ -42,7 +42,7 @@ Si todo va bien, aparece `resultados.json` en la carpeta. Léelo: es exactamente
 <Salida ejemplo="memoria-virtual/copia-en-escritura" paso="ejecutar" />
 ```
 
-Los trece ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
+Los catorce ejemplos de `ejemplos/_modelos/` sirven de plantilla: hay uno por lenguaje y por cada forma de fallar, y cinco que se siguen paso a paso.
 
 ## Qué escribo para conseguir esto
 
@@ -145,6 +145,27 @@ Al contar un resultado, di quién ha hecho cada parte. Unicorn ejecuta las instr
 Esa lista dice también qué pasa con lo que falta. Si el programa hace algo que en el chip es un fallo, se para con `ErrorDelPrograma`. Si llega a algo que el chip sabe hacer y el arnés no, como la MPU o el contador de ciclos, se para con `LimiteDelArnes`. Y hay cosas que siguen como si nada: que un programa funcione aquí no quiere decir que funcione en la placa.
 
 Tres tropiezos conocidos. Una interrupción que pides con `cpu.pedir()` se queda esperando si el programa no la ha permitido en `NVIC_ISER`, como en la placa. Con `-O1`, si `main` está en el mismo archivo que el arranque, Clang la mete dentro y nadie salta a ella: ponlas en archivos distintos. Y la memoria empieza llena de ruido, como en una placa: si el arranque no pone a cero `.bss`, se nota.
+
+## Programas de Rust con Miri
+
+Miri es un intérprete de Rust que ejecuta el programa paso a paso y se para en cuanto hace algo indefinido, también si el procesador no se quejaría. Se instala una vez, y sirve para todas las copias del repositorio que tengas:
+
+```sh
+herramientas/evidencia/miri/miri --instalar
+```
+
+Viene solo con la versión nocturna de Rust, y no hay que cambiar la tuya. El guion instala otra en `~/.cache/estratos`, con su propio `RUSTUP_HOME`, y no la pone en tu `PATH` ni en la lista de `rustup`. Necesita `rustup`, ocupa unos 700 MB y tarda unos minutos, porque prepara la biblioteca estándar. Para quitarla basta con borrar su carpeta, que es la que dice `miri --donde`.
+
+La versión está fijada por su fecha en `herramientas/evidencia/miri/miri`, y cada resultado guarda la suya. Solo hace falta tenerlo para ejecutar un ejemplo que lo use: `pnpm evidencia:comprobar` y GitHub miran lo guardado sin volver a ejecutar nada.
+
+En el manifiesto se usa como cualquier otro programa:
+
+```json
+{ "id": "miri", "titulo": "Con Miri", "orden": "miri colgante.rs",
+  "espera": { "clase": "detectado-por", "herramienta": "miri", "aviso": "has been freed" } }
+```
+
+Usa la edición 2024, y las opciones van delante del archivo: `miri -Zmiri-tree-borrows prestado.rs`. Que Miri no diga nada significa que esa ejecución no ha hecho nada indefinido que él sepa ver. Con otros datos, u otro orden de los hilos, puede haberlo.
 
 ## Dos ejecuciones, y qué se guarda
 
@@ -398,6 +419,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `_modelos/suma-en-ensamblador` | C y ensamblador x86-64 | `termina-con` y `no-enlaza` |
 | `_modelos/carrera-entre-hilos` | C++ con hilos | `exito` con `patron`, y `detectado-por` ThreadSanitizer, en un ejemplo que no es determinista |
 | `_modelos/prestamo-que-no-compila` | Rust | `no-compila` y la versión arreglada |
+| `_modelos/colgante-en-rust` | Rust con Miri | `exito` sin que nadie mire, y `detectado-por` Miri |
 | `_modelos/referencias-en-java` | Java | `exito` con `contiene`, y una `ejecucion` con dos referencias al mismo objeto |
 | `_modelos/identidad-en-python` | Python | `avisa`, y `no-compila` con los avisos convertidos en errores |
 | `_modelos/precision-en-typescript` | TypeScript con Node | `exito` con `contiene` |
@@ -417,7 +439,7 @@ Una nota tampoco guarda números de línea: cambian con cada versión del compil
 | `solo a veces` | El resultado depende del azar. Haz el ejemplo más robusto o cambia lo que esperas por algo que se cumpla siempre. |
 | `dice que el ejemplo es determinista, pero…` | Si el cambio es del programa (hilos, tiempos, `rand`), pon `"determinista": false`. Si es una dirección que no se ha reconocido, imprímela con `%p`. Si es el tiempo que tardó la herramienta, como «Finished … in 0.16s» de cargo o «Configuring done (0.3s)» de CMake, haz que calle (`cargo run -q`, `cmake -S . -B build > /dev/null`) y deja el ejemplo como determinista. |
 | `se cortó porque tardó más de…` | Sube `limites.segundos` solo si el ejemplo de verdad lo necesita. |
-| `usa «cortexm»… y aquí no está instalado` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes)). |
+| `usa «cortexm»… y aquí no está instalado`, o `usa «miri»…` | Instálalo con la orden que da el mensaje ([programas para una placa](#programas-para-una-placa-que-no-tienes), [Miri](#programas-de-rust-con-miri)). |
 | `está en la carpeta, pero el manifiesto no lo nombra` | Suele ser un ejecutable que compilaste a mano. Bórralo. |
 | `guardaría una ruta de esta máquina` | El programa escribe una ruta que la limpieza no conoce. Haz que escriba rutas relativas. |
 | `el depurador no se ha parado en ninguna línea` | Falta `-g` en `preparar`, o el programa no pasa por las `funciones` o la `region` que pides. |

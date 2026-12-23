@@ -45,7 +45,7 @@ Las operaciones de `buscar` son las de un puntero que recorre un array. No es ca
 
 <RayosX id="rx-iterador-es-un-puntero" />
 
-<Epi c="observacion">Con `-O2`, el bucle de las dos funciones tiene las mismas cinco instrucciones en GCC.</Epi> La versión del vector solo añade dos, que leen del objeto dónde empieza y dónde acaba.
+<Epi c="observacion">Con `-O2`, el bucle de las dos funciones tiene las mismas cinco instrucciones en GCC.</Epi> La versión del vector solo añade dos antes de empezar, que leen del objeto dónde empieza y dónde acaba.
 
 Un puntero es un iterador, y un iterador puede ser muchas otras cosas. El de una lista guarda la dirección de un nodo, y su `++` sigue el enlace al siguiente. Este no señala ningún sitio de la memoria:
 
@@ -69,7 +69,7 @@ El número de elementos es la resta, sin sumar ni quitar uno. Al partir por la m
 
 <Desarrolla tema="categorias" />
 
-No todos los iteradores saben lo mismo. El de un vector puede saltar cien sitios sumando a una dirección, y el de una lista tendría que pasar por los cien nodos. Se podría escribir un `+` para las listas que hiciera ese recorrido, y no lo hay a propósito. Todas las operaciones de un iterador tienen que tardar siempre lo mismo, sin que importe cuántos elementos haya <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.1, párr. 13" />, y lo que no se puede hacer así no se ofrece.
+No todos los iteradores saben lo mismo. El de un vector puede saltar cien sitios sumando a una dirección, y el de una lista tendría que pasar por los cien nodos. Se podría escribir un `+` para las listas que hiciera ese recorrido, y no lo hay a propósito. Todas las operaciones de un iterador tienen que tardar de media lo mismo, sin que importe cuántos elementos haya <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.1, párr. 13" />, y lo que no se puede hacer así no se ofrece.
 
 Según lo que sabe hacer, cada iterador es de una <Define id="categoria-de-iterador">categoría</Define>. Están ordenadas, y cada una puede todo lo de la anterior y algo más:
 
@@ -88,7 +88,7 @@ Según lo que sabe hacer, cada iterador es de una <Define id="categoria-de-itera
 
 </Comparativa>
 
-De la primera a la segunda hay un salto que cuesta ver. Lo que llega por la entrada del programa se lee una vez, y si guardas una copia del iterador y avanzas con el otro, la copia ya no sirve. Para buscar el más grande de una secuencia hay que acordarse de dónde estaba, y `std::max_element` pide por eso uno de avance. La última categoría es de C++20. El informe de 1995 tenía cinco <F id="08-paper-1995-stepanov-lee-stl" en="§5, pág. 6" />, y un deque y un vector eran de la misma, aunque solo los elementos del vector están todos seguidos y se le pueden dar a una función de C.
+De la primera a la segunda hay un salto que cuesta ver. Lo que llega por la entrada del programa se lee una vez, y si guardas una copia del iterador y avanzas con el otro, la copia ya no sirve. Para buscar el más grande de una secuencia hay que acordarse de dónde estaba, y `std::max_element` pide por eso uno de avance. La de los contiguos llegó mucho después. El informe de 1995 tenía las otras cinco <F id="08-paper-1995-stepanov-lee-stl" en="§5, pág. 6" />, y hasta C++17 no tuvo nombre <F id="07-spec-2017-wg21-cpp17-n4659" en="§27.2.1, párr. 5" />. Un deque y un vector eran de la misma, aunque solo los elementos del vector están todos seguidos y se le pueden dar a una función de C.
 
 ## Las categorías eran etiquetas y ahora son conceptos
 
@@ -126,7 +126,7 @@ Musser y Stepanov ya decían en 1988 de dónde sale lo que pide cada uno. Se par
 |---|---|---|
 | `std::find`, `std::count` | De entrada | Pasa una vez y no vuelve |
 | `std::max_element`, `std::lower_bound` | De avance | Guarda una posición y sigue con otra |
-| `std::reverse`, `std::stable_partition` | Bidireccional | Avanza desde los dos lados |
+| `std::reverse`, `std::next_permutation` | Bidireccional | Empieza también por el final |
 | `std::sort`, `std::nth_element` | De acceso aleatorio | Salta a la mitad |
 
 </Comparativa>
@@ -146,7 +146,7 @@ Musser y Stepanov ya decían en 1988 de dónde sale lo que pide cada uno. Se par
   </Respuesta>
 </Predice>
 
-Compara lo mismo. Para saber dónde está el centro tiene que contar primero el millón de elementos, y para llegar a cada centro, pasar por todos los que hay antes. Buscar de uno en uno habría costado 700&#8239;000 pasos. La norma lo admite porque hay comparaciones muy caras, y con ellas sale a cuenta andar para comparar poco.
+Compara lo mismo. Para saber dónde está el centro tiene que contar primero el millón de elementos, y para llegar a cada centro, pasar por todos los que hay antes. Buscar de uno en uno habría costado 700&#8239;000 pasos. Sale a cuenta cuando comparar es muy caro y andar no.
 
 Con un `std::set` engaña más, porque está ordenado y los algoritmos no se enteran. Lo único que ven son unos iteradores bidireccionales. Aquí se busca el mismo número de dos maneras, con el algoritmo y con la función `find` que trae el conjunto:
 
@@ -188,7 +188,7 @@ Esa promesa ha cambiado con los años. El informe de 1995 decía «aproximadamen
 
 Con los números barajados, los dos hacen lo mismo. Con diez mil números que ya estaban ordenados, el de la mano parte siempre en uno y todos los demás, y hace casi cincuenta millones de comparaciones, trescientas veces más que el de la biblioteca.
 
-<Epi c="implementacion">libstdc++ usa lo que se llama *introsort*. Empieza como *quicksort* y lleva la cuenta de cuántas veces ha partido. Si llega al doble del logaritmo de N, es que las particiones van mal, y termina ese trozo con un montículo, que nunca pasa de N log N. Los trozos de 16 elementos o menos los deja sin ordenar, y al final pasa una vez por todo con el método de inserción, que es el más rápido cuando cada cosa está cerca de su sitio.</Epi> Está en `bits/stl_algo.h`, en las funciones `__sort` e `__introsort_loop`, y se lee en cinco minutos. En la primera de ellas está la resta que la lista no sabe hacer, porque ahí se calcula ese logaritmo.
+<Epi c="implementacion">libstdc++ usa lo que se llama *introsort*. Empieza como *quicksort* y lleva la cuenta de cuántas veces ha partido. Si llega al doble del logaritmo de N, es que las particiones van mal, y termina ese trozo con un montículo, que crece siempre como N log N, llegue lo que llegue. Los trozos de 16 elementos o menos los deja sin ordenar, y al final pasa una vez por todo con el método de inserción, que es el más rápido cuando cada cosa está cerca de su sitio.</Epi> Está en `bits/stl_algo.h`, en las funciones `__sort` e `__introsort_loop`, y se lee en cinco minutos. En la primera de ellas está la resta que la lista no sabe hacer, porque ahí se calcula ese logaritmo.
 
 ### Pedir solo lo que se necesita
 
@@ -198,7 +198,7 @@ Muchas veces se ordena todo para quedarse con una parte. Para saber cuáles son 
 
 <Salida ejemplo="contenedores-iteradores-y-algoritmos/complejidad" paso="elegir" />
 
-`std::partial_sort` deja las tres primeras ordenadas y no dice nada de las demás. Casi todas se descartan con una sola comparación, que es la que se hace con la peor de las tres. `std::nth_element` deja una en el puesto que le tocaría si se ordenaran, con las mayores delante y las menores detrás, cada grupo sin orden, y la norma le pide un número de comparaciones proporcional a cuántas haya, de media <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.3, párrs. 3 y 5" />. <Epi c="implementacion">El de libstdc++ parte como *quicksort*, y después sigue solo con el lado en el que está el puesto que se busca.</Epi> El otro no lo vuelve a mirar.
+`std::partial_sort` deja las tres primeras ordenadas y no dice nada de las demás. <Epi c="implementacion">En libstdc++, casi todas se descartan con una sola comparación, que es la que se hace con la peor de las tres.</Epi> `std::nth_element` deja una en el puesto que le tocaría si se ordenaran, con las mayores delante y las menores detrás, cada grupo sin orden, y la norma le pide un número de comparaciones proporcional a cuántas haya, de media <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.3, párrs. 3 y 5" />. <Epi c="implementacion">El de libstdc++ parte como *quicksort*, y después sigue solo con el lado en el que está el puesto que se busca.</Epi> El otro no lo vuelve a mirar.
 
 ## Un bucle con nombre se lee antes
 
@@ -265,7 +265,7 @@ De un iterador que ya no vale se dice que está invalidado. Cada contenedor prom
 
 </Comparativa>
 
-Las reglas están repartidas por la norma, contenedor a contenedor <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párrs. 2 a 4; §24.3.8.4, párrs. 1 y 4; §24.3.10.4, párrs. 2 y 3; §24.2.7.1, párr. 175; §24.2.8.1" />. El deque tiene una rareza. Al añadir por un extremo se pierden los iteradores, y las referencias a los elementos siguen valiendo, porque los elementos no se mueven y lo que cambia es el índice que dice dónde están.
+Las reglas están repartidas por la norma, contenedor a contenedor <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párrs. 2 a 4; §24.3.8.4, párrs. 1 y 4; §24.3.10.4, párrs. 2 y 3; §24.2.7.1, párr. 175; §24.2.8.1" />. El deque tiene una rareza. Al añadir por un extremo se pierden los iteradores, y las referencias a los elementos siguen valiendo, porque los elementos no se mueven y lo que cambia es el índice que dice dónde están. En las tablas hash pasa lo mismo cuando la tabla crece. Quien guarda la dirección de un elemento de un `std::unordered_map` la puede seguir usando, y quien guarda un iterador, no.
 
 Borrar dentro de un bucle necesita tener esto en cuenta. `erase` devuelve un iterador que sí vale, al elemento que ha quedado detrás del borrado, y hay que seguir con ese.
 
@@ -334,12 +334,12 @@ C++17 trajo una salida, el <Define id="asignador-de-memoria-polimorfico">asignad
 
 <Desarrolla tema="algoritmos-paralelos" />
 
-Desde C++17, muchos algoritmos aceptan un primer argumento que dice cómo se pueden ejecutar. Con `std::execution::par` se da permiso para repartir el trabajo entre hilos <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.12.5, párr. 1" />. Este programa apunta qué hilos han trabajado, en una máquina con 16 núcleos:
+Desde C++17, muchos algoritmos aceptan un primer argumento que dice cómo se pueden ejecutar. Con `std::execution::par` se da permiso para repartir el trabajo entre hilos <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.12.5, párr. 1" />. Este programa apunta qué hilos han trabajado, en una máquina con 8 núcleos y 16 hilos:
 
 <Codigo ejemplo="contenedores-iteradores-y-algoritmos/paralelo" archivo="hilos.cpp" resalta="13-17" />
 
 <Predice id="cuantos-hilos" pregunta="¿Cuántos hilos distintos se han usado?">
-  <Opcion>16, uno por núcleo</Opcion>
+  <Opcion>16, uno por cada hilo de la máquina</Opcion>
   <Opcion>Un millón, uno por elemento</Opcion>
   <Opcion correcta>Uno</Opcion>
   <Respuesta>
@@ -357,7 +357,7 @@ Dar el permiso tiene condiciones. Lo que se hace con cada elemento puede ocurrir
 
 <Desarrolla tema="historia-de-la-stl" />
 
-Stepanov fecha la primera idea en octubre de 1976, cuando vio que para sumar <T id="paralelismo" adelanto="con varias manos trabajando a la vez">en paralelo</T> una lista de números lo único que hacía falta era que diera lo mismo cómo se agruparan las sumas. Cualquier operación con esa propiedad valía. Dedujo que detrás de cada algoritmo útil hay unas pocas propiedades, y se puso a buscarlas <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.8, pág. 17" />. Lo intentó en un lenguaje propio, en Scheme y en Ada. En Ada escribió con David Musser una biblioteca de listas, y quiso que los mismos algoritmos sirvieran también para arrays. Los compiladores de entonces no podían con ello <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.8, pág. 18" />. De ese trabajo sale el artículo de 1988 que le puso nombre a la programación genérica.
+Stepanov fecha la primera idea en octubre de 1976, cuando vio que para sumar <T id="paralelismo" adelanto="con varias manos trabajando a la vez">en paralelo</T> una lista de números lo único que hacía falta era que diera lo mismo cómo se agruparan las sumas. Cualquier operación con esa propiedad valía. Dedujo que detrás de cada algoritmo útil hay unas pocas propiedades, y se puso a buscarlas <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.8, pág. 17" />. Lo intentó en un lenguaje propio, en Scheme y en Ada. En Ada escribió con David Musser una biblioteca de listas, y quiso que los mismos algoritmos sirvieran también para arrays. Los compiladores de entonces no podían con ello <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.8, pág. 18" />. De ese trabajo sale el artículo de 1988, que se titula *Generic Programming*.
 
 A finales de 1993, Andrew Koenig le enseñó a Stroustrup lo que Stepanov había hecho en C++. Lo primero que sintió fue desconcierto. Aquella manera de usar contenedores le pareció «muy rara, incluso fea y verbosa» <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.2, pág. 10" />. Tenía desde hacía años una lista de doce cosas que le pedía a un contenedor, y la biblioteca cumplía once. La que faltaba era la última, que se le pudieran añadir servicios a todos a la vez, desde una clase base común, y eso ya no le parecía cosa de un contenedor.
 

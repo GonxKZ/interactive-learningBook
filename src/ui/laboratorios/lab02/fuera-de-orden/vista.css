@@ -15,7 +15,7 @@
     /* Lo que ocupa arriba lo que no es la lista: las cuentas, la cinta, los tres niveles y los puertos. */
     --cabecera: calc(6rem + 1.6875rem * var(--puertos));
     /* Debajo de la lista se dejan ver los registros de tres nombres, y a los demás se llega deslizando. */
-    --al-pie: calc(1.25rem + 1.625rem * min(3, var(--nombres) / 2));
+    --al-pie: calc(1.625rem + 1.625rem * min(3, var(--nombres) / 2));
     --de-la-lista: clamp(
       4 * var(--renglon),
       round(down, calc(var(--alto) - var(--cabecera) - var(--al-pie)), var(--renglon)),
@@ -28,7 +28,7 @@
     align-content: start;
     box-sizing: border-box;
     /* Lo que ocupan los registros y la memoria, debajo de la lista. */
-    --datos: calc(6.5rem + 1.625rem * round(up, var(--nombres) / 2, 1));
+    --datos: calc(6.875rem + 1.625rem * round(up, var(--nombres) / 2, 1));
     --entero: calc(var(--cabecera) + var(--de-la-lista) + var(--datos));
     /* Mide siempre lo mismo, pase lo que pase dentro. */
     block-size: calc(min(var(--alto), var(--entero)) + 2 * var(--contorno));
@@ -69,7 +69,8 @@
     box-sizing: border-box;
     min-inline-size: 1.375em;
     block-size: 1.375em;
-    padding-inline: 0.125em;
+    /* Con dos cifras, el redondeo no las toca. */
+    padding-inline: 0.25em;
     border-radius: 1em;
     background: var(--acento);
     color: var(--papel);
@@ -472,11 +473,14 @@
 
   .orden-titulo {
     flex: 0 0 100%;
+    display: flex;
+    gap: 0.375em;
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
   }
 
-  .orden-titulo {
-    color: var(--tinta-secundaria);
-    line-height: 1.125rem;
+  .orden .orden-titulo {
+    line-height: 1.5rem;
   }
 
   .orden-titulo > b {
@@ -542,6 +546,7 @@
 
   .orden-casilla[data-falta],
   .orden-linea[data-falta] {
+    color: var(--tinta);
     background: repeating-linear-gradient(135deg, var(--linea) 0 1px, transparent 1px 5px), var(--papel);
   }
 
@@ -586,7 +591,7 @@
     .orden {
       --cabecera: calc(4.5rem + 1.6875rem * var(--puertos));
       --al-pie: 0rem;
-      --datos: calc(8rem + 1.625rem * var(--nombres));
+      --datos: calc(8.375rem + 1.625rem * var(--nombres));
       --entero: max(var(--cabecera) + var(--de-la-lista), var(--datos));
       grid-template: 'salidas salidas' auto 'nucleo datos' auto / minmax(0, 1fr) 10rem;
       column-gap: 1rem;

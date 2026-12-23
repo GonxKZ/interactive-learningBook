@@ -290,7 +290,7 @@ function Registros({ estado, pieza }: Suyo) {
   return (
     <div className="orden-registros">
       <p className="orden-titulo">
-        <b {...pieza('mapa')}>Nombres</b> <span {...pieza('fisicos')}>y sus registros físicos</span>
+        <b {...pieza('mapa')}>Nombres</b> <span {...pieza('fisicos')}>y sus registros</span>
       </p>
       {nombresDe(estado).map((nombre) => (
         <NombreDibujado key={nombre.pieza} nombre={nombre} pieza={pieza} />

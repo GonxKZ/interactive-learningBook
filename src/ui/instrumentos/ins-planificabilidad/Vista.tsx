@@ -32,7 +32,14 @@ import { Eje, enElInstante, enElTiempo, Rollo } from '../linea-de-tiempo/Rollo.t
 import type { Medidas } from '../linea-de-tiempo/Rollo.tsx';
 import { DEDO } from '../linea-de-tiempo/tiempo.ts';
 import type { Escala, Trecho } from '../linea-de-tiempo/tiempo.ts';
-import { escalaDe, hastaDonde, largoDeLaRegla, saltosDe, zonasDelRenglon } from './geometria.ts';
+import {
+  escalaDe,
+  hastaDonde,
+  largoDeLaRegla,
+  saltoEnPapel,
+  saltosDe,
+  zonasDelRenglon,
+} from './geometria.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDePlanificabilidad>;
@@ -70,12 +77,12 @@ function Cuenta({ estado, pieza }: Con) {
   return (
     <div className="cab__cuenta" {...pieza('cuentas')}>
       <p className="cab__veredicto">
-        La cuenta dice que <b data-valor>{caben(estado) ? 'caben' : 'no caben'}</b>
+        Piden el {porcentaje(uso)}. En teoría, <b data-valor>{caben(estado) ? 'caben' : 'no caben'}</b>
       </p>
       <div className="cab__regla" style={largo}>
         <div className="cab__uso" {...pieza('cuentas/uso')}>
           {tareas.map(({ nombre, computo, periodo }, cual) => {
-            const parte: Medidas = { '--parte-de': computo / periodo };
+            const parte: Medidas = { '--parte-de': computo / periodo, '--letras': nombre.length + 1 };
             return (
               <span
                 key={nombre}
@@ -88,9 +95,6 @@ function Cuenta({ estado, pieza }: Con) {
               </span>
             );
           })}
-          <b className="cab__total" data-valor>
-            {porcentaje(uso)}
-          </b>
         </div>
         <i className="cab__lleno" aria-hidden>
           100&nbsp;%
@@ -120,13 +124,13 @@ const Marca = ({ bien }: { readonly bien: boolean }) => (
   </svg>
 );
 
-/** Lo que se apunta al cerrar un trabajo: lo que ha tardado o lo que le faltaba. */
-function Resultado({ trabajo: { como, llego, hasta, falta } }: { readonly trabajo: Trabajo }) {
+/** Lo que se apunta al cerrar un trabajo: lo que ha tardado, o que no llegó. */
+function Resultado({ trabajo: { como, llego, hasta } }: { readonly trabajo: Trabajo }) {
   if (como === 'pendiente') return null;
   return (
     <span className="cab__resultado">
       <Marca bien={como === 'acabado'} />
-      <span>{como === 'acabado' ? hasta - llego : `−${falta}`}</span>
+      {como === 'acabado' && <span>{hasta - llego}</span>}
     </span>
   );
 }
@@ -217,7 +221,7 @@ function Respuesta({ estado, pieza, cual, dedo }: Con & { readonly cual: number;
           {...pieza(idDeVuelta(cual, lugar))}
         />
       ))}
-      <b data-valor>{cabe ? `en ${acaba}` : 'se pasa'}</b>
+      <b data-valor>{cabe ? `≤\u00a0${acaba}` : 'se pasa'}</b>
     </span>
   );
 }
@@ -261,19 +265,19 @@ function Vista(props: Props) {
   const { estado, anterior, escena, configuracion, paso, medio, pieza } = props;
   const { tareas, ahora, regla } = estado;
   const escala = laEscala(escena, configuracion);
-  const ancho = hastaDonde(estado, escala.ventana);
   const enPapel = medio === 'papel';
+  const ancho = hastaDonde(estado, enPapel ? 0 : escala.ventana);
   const medidas: Medidas = {
     '--antes': anterior?.ahora ?? ahora,
     '--ahora': ahora,
     '--este-paso': paso,
-    // En papel no hay quien desplace nada: la historia entera se ajusta al ancho.
+    // En papel no hay quien desplace nada: la historia entera se ajusta al ancho, y a la derecha cabe lo escrito.
     '--minima': enPapel ? 0 : escala.minima,
-    '--ventana': enPapel ? ancho : escala.ventana,
+    '--ventana': enPapel ? ancho * 1.1 : escala.ventana,
   };
   const quien = elegida(estado);
   return (
-    <div className="tiempo cab" data-regla={regla} style={medidas}>
+    <div className="tiempo cab banco__desliza" data-regla={regla} style={medidas}>
       <Cuenta estado={estado} pieza={pieza} />
       <p className="cab__reparto">
         <span {...pieza('reloj')}>
@@ -296,7 +300,7 @@ function Vista(props: Props) {
             dedo={DEDO / escala.minima}
           />
         ))}
-        <Eje hasta={ancho} salto={escala.salto} />
+        <Eje hasta={ancho} salto={enPapel ? saltoEnPapel(ancho) : escala.salto} />
         <i className="tiempo-ahora" style={enElInstante(ahora)} />
       </Rollo>
     </div>

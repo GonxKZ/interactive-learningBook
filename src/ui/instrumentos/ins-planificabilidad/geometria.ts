@@ -44,6 +44,14 @@ const recorrer = (configuracion: Configuracion, pasos: number): Estado => {
 export const hastaDonde = ({ tareas, ahora }: Estado, ventana: number): number =>
   Math.max(ventana, ahora, ...tareas.map(plazoDe));
 
+/** El ancho de la línea de tiempo en el papel más estrecho y lo que ocupa un número del eje, en píxeles. */
+const PAPEL = 150;
+const NUMERO = 28;
+
+/** Cada cuánto hay un número en el eje impreso, donde el tiempo se encoge hasta que cabe entero. */
+export const saltoEnPapel = (ventana: number): number =>
+  [5, 10, 20, 50, 100, 200].find((salto) => (salto * PAPEL) / ventana >= NUMERO) ?? 500;
+
 /** Los renglones de una historia que se tocan con el dedo: los trabajos, los ratos y los saltos de cada tarea. */
 function renglonesDe(configuracion: Configuracion, pasos: number): readonly Historia[] {
   const estado = recorrer(configuracion, pasos);

@@ -5,7 +5,7 @@
     --cuenta: 5rem;
     --fila: max(1.5rem, var(--dedo));
     display: grid;
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--e2);
     max-block-size: var(--alto-de-dibujo);
     font-size: 0.8125rem;
@@ -53,7 +53,7 @@
     position: relative;
     display: grid;
     grid-template-rows: var(--fila) 1.5rem;
-    margin-inline-end: 3.25rem;
+    margin-inline-end: 2.25rem;
   }
 
   .cab__uso {
@@ -64,6 +64,7 @@
 
   .cab__parte {
     box-sizing: border-box;
+    container-type: inline-size;
     display: grid;
     align-items: center;
     flex: none;
@@ -75,14 +76,15 @@
     text-align: center;
   }
 
-  .cab__parte + .cab__parte {
-    border-inline-start: 0;
+  /* El nombre sale solo si cabe entero. */
+  .cab__parte > b {
+    inline-size: clamp(0px, (100cqi - var(--letras) * 0.55em) * 999, 100cqi);
+    overflow: hidden;
+    white-space: nowrap;
   }
 
-  .cab__total {
-    align-self: center;
-    margin-inline-start: var(--e2);
-    white-space: nowrap;
+  .cab__parte + .cab__parte {
+    border-inline-start: 0;
   }
 
   /* La pared del 100 %: lo que pasa de aquí no cabe con ninguna regla. */
@@ -119,16 +121,18 @@
     inset-inline-start: -1px;
   }
 
+  /* La cota solo asoma por debajo: no puede tapar los nombres. */
   .cab__cota::after {
+    inset-block-start: -0.1875rem;
     inset-inline-end: 0;
-    border-inline-start: 1.5px dashed var(--tinta);
   }
 
   /* — A quién le toca ————————————————————————————————————————————————————— */
 
   .cab__reparto {
     display: flex;
-    gap: var(--e3);
+    flex-wrap: wrap;
+    gap: 0 var(--e3);
     align-items: center;
   }
 
@@ -145,11 +149,6 @@
 
   /* — Un renglón por tarea —————————————————————————————————————————————————— */
 
-  .cab .tiempo-rollo {
-    overflow: auto;
-    min-block-size: 0;
-  }
-
   .cab__renglon {
     position: relative;
     display: grid;
@@ -165,7 +164,7 @@
   .cab__quien {
     position: sticky;
     inset-inline-start: 0;
-    z-index: 2;
+    z-index: 3;
     grid-area: 1 / 1 / 4;
     display: grid;
     grid-template-rows: subgrid;
@@ -202,8 +201,10 @@
 
   .cab__respuesta > b {
     position: absolute;
+    z-index: 2;
     inset-block-end: 0.125rem;
     inset-inline-start: calc(100% + 3px);
+    background: var(--papel-elevado);
     font-size: 0.6875rem;
     font-weight: var(--peso-normal);
     line-height: 1;
@@ -281,27 +282,51 @@
     );
   }
 
+  /* Junto al momento en que se cerró, y dentro de su trabajo. */
   .cab__resultado {
+    --cierre: calc((var(--hasta) - var(--desde)) * var(--ms));
+    container: resultado / inline-size;
     position: absolute;
-    inset-block-end: 0;
-    inset-inline-start: 0;
+    z-index: 2;
+    inset-block-end: 1px;
+    inset-inline: 0;
     display: flex;
-    gap: 1px;
     align-items: center;
     block-size: var(--fila);
-    padding-inline-start: 3px;
+    padding-inline-start: max(3px, var(--cierre) - 2.25rem);
     opacity: var(--cerrado);
     font-size: 0.6875rem;
     pointer-events: none;
   }
 
+  /* El hilo de ahora pasa por detrás de lo escrito. */
+  .cab__resultado > * {
+    background: var(--papel-elevado);
+  }
+
   .cab__resultado > svg {
+    flex: none;
     inline-size: 0.625rem;
     block-size: 0.625rem;
+    margin-inline-end: 1px;
     fill: none;
     stroke: currentcolor;
     stroke-width: 1.6;
     stroke-linecap: round;
+  }
+
+  /* En papel, con el tiempo encogido, el número no siempre cabe. */
+  @container resultado (max-width: 1.375rem) {
+    .cab__resultado > span {
+      display: none;
+    }
+  }
+
+  @container resultado (max-width: 0.75rem) {
+    .cab__resultado > svg {
+      inline-size: 0.5rem;
+      background: none;
+    }
   }
 
   /* El que no llegó deja la pared tachada. */

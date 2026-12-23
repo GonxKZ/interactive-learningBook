@@ -8,6 +8,7 @@ import {
   hastaDonde,
   largoDeLaRegla,
   repartirHuecos,
+  saltoEnPapel,
   saltosDe,
   zonasDelRenglon,
 } from './geometria.ts';
@@ -70,6 +71,10 @@ describe('hasta dónde llega el papel', () => {
   it('la regla llega al cien por cien, o hasta lo que pidan', () => {
     expect([0.4, 1, 1.17].map(largoDeLaRegla)).toEqual([1, 1, 1.17]);
   });
+});
+
+it('en papel los números del eje no se pisan', () => {
+  expect([20, 40, 80, 300, 1000].map(saltoEnPapel)).toEqual([5, 10, 20, 100, 200]);
 });
 
 describe('la escala', () => {

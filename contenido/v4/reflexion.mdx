@@ -1,0 +1,716 @@
+Un duende puede estar quieto, agachado, andando, corriendo o saltando. El juego lo guarda en un `enum`, y para enseñarlo por pantalla tiene los nombres en un array:
+
+<Codigo ejemplo="reflexion/tabla" archivo="estados.cpp" region="enum" />
+
+<Codigo ejemplo="reflexion/tabla" archivo="estados.cpp" region="tabla" />
+
+<Codigo ejemplo="reflexion/tabla" archivo="estados.cpp" region="uso" />
+
+<Predice id="el-duende-esta" pregunta="¿Qué escribe la última línea?" ejemplo="reflexion/tabla" paso="gcc">
+  <Opcion salida="andando">El duende está andando</Opcion>
+  <Opcion salida="corriendo">El duende está corriendo</Opcion>
+  <Opcion>No compila, porque faltan nombres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reflexion/tabla" paso="gcc" />
+
+Hay cinco estados y cuatro nombres. `agachado` llegó después, alguien lo puso en su sitio del `enum` y no se acordó del array, así que desde ahí todos los nombres van corridos uno. Ni GCC ni Clang dicen nada con `-Wall -Wextra`, porque el array está bien y el `enum` también.
+
+  </Respuesta>
+</Predice>
+
+Preguntar por `Estado::saltando` habría sido peor, porque ese nombre se busca en el sitio 4 y el array acaba en el 3. El fallo de fondo es que cada palabra está escrita dos veces, una para el compilador y otra para la gente, y nadie mira si van a la par.
+
+El compilador sabía de sobra que el estado 2 se llama `andando`, porque lo acababa de leer. Hasta C++23 no había manera de preguntárselo. En C++26 sí, y este capítulo va de cómo se pregunta, de qué contesta y de lo que se puede construir con las respuestas. Hay una pega, y es que los compiladores que usa este libro todavía no lo admiten. En cada programa diré con cuál se ha comprobado.
+
+## Arreglos de antes
+
+<Desarrolla tema="antes-de-la-reflexion" />
+
+Se puede cambiar el array por un `switch`. Entonces el compilador avisa si falta un caso, y con eso se evita el fallo del principio. Los nombres hay que seguir escribiéndolos dos veces.
+
+Para escribirlos una sola vez hay una maña muy vieja, que consiste en guardar la lista en una <T id="macro">macro</T> que recibe otra:
+
+<Codigo ejemplo="reflexion/macro" archivo="estados.cpp" region="macro" />
+
+`ESTADOS` tiene los cinco nombres y a cada uno le hace lo que diga `HAZ`. Con `UNO` se declaran, y con `SI_ES` se escribe un `if` por cada uno, donde `#nombre` es el nombre entre comillas. Esto es lo que queda cuando el <T id="preprocesador">preprocesador</T> ha terminado:
+
+<Salida ejemplo="reflexion/macro" paso="expandir" />
+
+Funciona, y se usa mucho. A cambio, el `enum` ya no parece un `enum`, y el editor y quien lo lea tienen que desplegar la macro de cabeza. Tampoco sirve para el que venga en la cabecera de otro, que está escrito de la manera corriente.
+
+Otra salida es un programa aparte que lea el archivo y escriba la función. Este tiene cuatro líneas de `awk`, y con el `enum` escrito a un nombre por línea lo hace bien:
+
+<Salida ejemplo="reflexion/generar" paso="bien" />
+
+Un día alguien toca la cabecera:
+
+<Codigo ejemplo="reflexion/generar" archivo="estados-de-hoy.hpp" />
+
+Sigue siendo C++ correcto. El generador escribe esto:
+
+<Salida ejemplo="reflexion/generar" paso="mal" />
+
+Se puede ir remendando para que entienda los comentarios, las comas, `#ifdef` y los números. Cada remiendo lo acerca a ser un compilador de C++, y ya había uno en la mesa.
+
+La tercera maña se lo pregunta a ese compilador de lado. GCC y Clang tienen un texto, `__PRETTY_FUNCTION__`, con el nombre completo de la función en la que se usa. Si la función es una plantilla que recibe un valor, el valor sale dentro:
+
+<Codigo ejemplo="reflexion/texto-del-compilador" archivo="nombre.cpp" region="texto" />
+
+<Codigo ejemplo="reflexion/texto-del-compilador" archivo="nombre.cpp" region="uso" />
+
+La función `nombre`, que no he puesto, recorta ese texto. Como no sabe qué valores hay en el `enum`, prueba con los 128 primeros números, del 0 al 127, y se queda con el que tenga nombre.
+
+<Predice id="volando" pregunta="En este programa el `enum` tiene un estado más, `volando = 500`. ¿Qué escribe la última línea?" ejemplo="reflexion/texto-del-compilador" paso="gcc">
+  <Opcion salida="andando, ?, volando">andando, ?, volando</Opcion>
+  <Opcion salida="andando, ?, ?">andando, ?, ?</Opcion>
+  <Opcion salida="andando, 77, volando">andando, 77, volando</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reflexion/texto-del-compilador" paso="gcc" />
+
+Del 500 no se entera, porque nunca lo ha probado. Se puede subir el tope, y entonces se instancian 501 funciones para sacar seis nombres.
+
+  </Respuesta>
+</Predice>
+
+El texto tampoco es igual en los dos compiladores, y la norma no lo menciona. El de Clang:
+
+<Salida ejemplo="reflexion/texto-del-compilador" paso="clang" />
+
+Las tres mañas esquivan el mismo hueco. El programa necesita una lista que el compilador tiene hecha, y no hay ninguna puerta por la que pedírsela.
+
+## Preguntárselo al propio programa
+
+<Desarrolla tema="que-es-reflexionar" />
+
+Otros lenguajes tienen esa puerta desde hace mucho. En Java, a una clase se le piden sus campos:
+
+<Codigo ejemplo="reflexion/rastro" archivo="Ficha.java" region="recorrer" />
+
+Y se puede llegar a uno por su nombre, aunque ese nombre no esté en el código. Aquí se escribe al arrancar el programa:
+
+<Codigo ejemplo="reflexion/rastro" archivo="Ficha.java" region="pedido" />
+
+<Salida ejemplo="reflexion/rastro" paso="java" />
+
+Que un programa trate sus propias declaraciones como datos se llama reflexión. En Java ocurre mientras el programa se ejecuta, y para eso los nombres tienen que haber llegado hasta allí. En un `.class`, cada campo tiene apuntado el suyo <F id="09-2026-jvms27" en="§4.5, p. 102" />.
+
+La misma `Particula` en C++, sin información de depuración, y con un `main` que escribe sus cuatro campos:
+
+<Codigo ejemplo="reflexion/rastro" archivo="ficha.cpp" />
+
+<Predice id="donde-esta-vecinas" pregunta="Se compilan los dos programas y se busca la palabra «vecinas» dentro de lo que sale. ¿Dónde está?" ejemplo="reflexion/rastro" paso="buscar">
+  <Opcion salida="ficha: 1">En los dos</Opcion>
+  <Opcion salida={'class: 1\nficha: 0'}>Solo en el de Java</Opcion>
+  <Opcion salida={'class: 0\nficha: 0'}>En ninguno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reflexion/rastro" paso="buscar" />
+
+En el ejecutable de C++, `p.vecinas` es un número de bytes desde el principio del objeto. El nombre ha servido para calcularlo y ya no hace falta.
+
+  </Respuesta>
+</Predice>
+
+Quien quiera preguntar en C++ tiene que hacerlo antes de que se tire todo eso, o sea mientras se compila. Es lo que hace la <Define id="reflexion-estatica">reflexión estática</Define> de C++26. El programa recibe valores que representan sus declaraciones, calcula con ellos y convierte el resultado otra vez en código, y cuando el ejecutable está hecho no queda nada de ese trabajo.
+
+De ahí sale una diferencia con Java. Al ejecutable solo llegan los nombres que el programa haya pedido. He compilado uno que cuenta los campos de `Particula` con reflexión y no escribe ninguno, y dentro no está «vecinas». Y el truco de `java Ficha masa 9` no sale gratis. Para atender un nombre que llega al ejecutar hay que dejar escritas antes las comparaciones con todos los posibles.
+
+### Con qué está probado lo que sigue
+
+Los programas de los apartados siguientes están en una carpeta aparte. Ni GCC 15.2 ni Clang 21.1 compilan ninguno, y GCC 15.2 ni siquiera conoce la opción que hace falta:
+
+<Salida ejemplo="reflexion/con-reflexion" paso="tabla" />
+
+Los he comprobado con una versión previa de GCC 16, la 16.0.1 del 22 de marzo de 2026, y las opciones `-std=c++26 -freflection`. Es probable que tú aún no la tengas instalada. Por eso las salidas que se ven en el capítulo son todas de GCC 15.2 y Clang 21.1. Debajo de cada trozo que solo compile con GCC 16 lo pone, y el texto cuenta al lado lo que escribió.
+
+## Un valor que representa un tipo
+
+<Desarrolla tema="operador-de-reflexion" />
+
+Se pregunta con `^^`, delante del nombre de algo:
+
+```cpp
+constexpr std::meta::info reflejo = ^^int;
+```
+
+`reflejo` es un valor corriente, que se guarda, se copia, se compara con `==` y se mete en un `std::vector`. Representa el tipo `int`. Su tipo es `std::meta::info`, de la cabecera `<meta>`, y dentro no hay nada que se pueda mirar. Es opaco, como un número de expediente, y para saber algo de él hay que preguntar.
+
+Detrás del operador puede ir el nombre de casi cualquier declaración <F id="08-spec-2026-eel-expr-reflect" en="párrs. 1, 4 y 5" />:
+
+<Comparativa titulo="Qué se puede reflejar">
+
+| Se escribe | Representa |
+|---|---|
+| `^^int`, `^^Particula` | un tipo <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10" /> |
+| `^^Particula::masa` | un miembro, sin que haga falta ninguna partícula <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.1" /> |
+| `^^Estado::andando` | un enumerador <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.1" /> |
+| `^^std::vector` | la plantilla, sin argumentos <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10, párr. 5.5" /> |
+| `^^std` | un espacio de nombres <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10, párr. 5.3" /> |
+| `^^::` | el espacio de nombres global <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10, párr. 4" /> |
+
+</Comparativa>
+
+Todos dan un `info`. Se pensó en tener un tipo distinto para cada cosa, uno para variables, otro para funciones, y se descartó. Los autores ponen de ejemplo que, si en C++03 hubiera existido un tipo «variable», en C++11 habría habido que cambiarlo, porque desde entonces la norma llama variable también a una referencia. Lo que está en la biblioteca estándar casi nunca se puede cambiar después <F id="08-paper-2025-childers-p2996r13-reflection" en="§2.2" />.
+
+El operador iba a ser un solo `^`. Clang usa ese signo desde hace años para otra cosa, los bloques de Apple, y los autores acabaron reconociendo que chocaban <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.1.1" />. El choque se ve en lo que contesta Clang 21.1 a la línea de arriba, que ni ha pensado en la reflexión:
+
+<Salida ejemplo="reflexion/hoy" paso="clang-operador" />
+
+Un `info` no sabe solo de qué tipo se trata. También recuerda con qué nombre se le preguntó.
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="alias.cpp" region="alias">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+<Predice id="metros-y-double" pregunta="`Metros` es otro nombre de `double`. ¿Cuánto valen `mismo_tipo` y `mismo_reflejo`?">
+  <Opcion>Los dos `true`</Opcion>
+  <Opcion correcta>`true` y `false`</Opcion>
+  <Opcion>Los dos `false`</Opcion>
+  <Respuesta>
+
+GCC 16.0.1 dice que `true` y `false`. En todo lo que conocías hasta ahora, un alias y su tipo no se podían distinguir. Aquí sí, porque `^^Metros` representa la declaración `using Metros = double;`, que no es lo mismo que `double`. `dealias(^^Metros)` quita el alias, y entonces sí son iguales <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.4.4" />.
+
+  </Respuesta>
+</Predice>
+
+Es útil cuando se quiere escribir el tipo como lo puso su autor, y una trampa si se comparan dos reflejos sin acordarse.
+
+Falta la condición que lo sostiene todo. Un `info` solo existe mientras se compila, y la norma lo llama un tipo *consteval-only*. Puede estar en una variable `constexpr`, en un argumento de plantilla o dentro de una cuenta que empiece y acabe al compilar <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.9.1, párr. 12" />. Con `auto r = ^^int;` dentro de `main`, GCC 16.0.1 responde que `r` no se ha declarado `constexpr`, y sugiere ponerlo. Lo mismo le pasa a todo lo que lleve un `info` dentro, como un `std::vector<std::meta::info>`, y de ahí salen muchos de los errores que da el compilador al empezar.
+
+## De vuelta al código
+
+<Desarrolla tema="empalmes" />
+
+Un valor que representa a `int` no es `int`, y con él no se puede declarar nada. Para volver se escribe entre `[:` y `:]`:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="ida-y-vuelta.cpp" region="entero">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+A esto se le llama <Define id="empalme">empalme</Define>. El compilador calcula lo que hay entre los corchetes, que tiene que salir al compilar, y sigue leyendo como si en ese sitio estuviera lo que representa. La tercera línea queda en `int cuantas = 3;`.
+
+Para llegar a `int` ha sido un rodeo. Empieza a servir cuando lo que se empalma no se sabe al escribir la línea, como aquí, donde el campo se elige arriba:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="ida-y-vuelta.cpp" region="miembro">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Con GCC 16.0.1 escribe `3 partículas, y la primera pesa 8`. Tócalo por partes, siguiendo el camino de `masa`:
+
+<Diseccion id="dis-reflexion-ida-y-vuelta" />
+
+Se parece a una macro, porque en los dos casos se pone algo donde no estaba. Una macro pega palabras, y lo que signifiquen depende de lo que haya alrededor. El empalme designa una cosa concreta, el campo `masa` de `Particula`, y le da igual que cerca haya otra variable llamada `masa`.
+
+El compilador tiene que saber qué clase de cosa espera antes de haber calculado cuál es. Por eso, según lo que haya dentro, el empalme lleva una palabra delante <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.2" />. Estos cinco son del mismo programa:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="cinco-empalmes.cpp" region="reflejos">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="cinco-empalmes.cpp" region="empalmes">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+GCC 16.0.1 escribe `1.5 2 3 42`. Un tipo lleva `typename`, y también una plantilla con sus argumentos, si el resultado es un tipo. Es la misma palabra que se pone delante de <C id="nombres-dependientes">un nombre dependiente</C>, por el mismo motivo. Se puede quitar donde solo cabe un tipo, como en `using Entero = [:reflejo:];`. Un espacio de nombres se reconoce por los `::` de detrás, y un miembro, una función o un valor van sin nada.
+
+El quinto, `valor`, no sale de `^^`, que solo acepta nombres y tipos. `std::meta::reflect_constant` da el reflejo de un valor ya calculado, y hará falta más abajo.
+
+Si se empalma una cosa donde se esperaba otra, no compila. Quitando el `typename` a la primera línea, GCC 16.0.1 explica que esperaba el reflejo de una expresión, que `double` es un tipo, y que delante se puede poner `typename`.
+
+<Lamina id="lam-ida-y-vuelta-de-la-reflexion" recorrido="de-masa-a-masa" />
+
+## Qué se le puede preguntar
+
+<Desarrolla tema="metafunciones" />
+
+Con ir y volver no se aprende nada nuevo. La gracia está en lo que se hace arriba, entre una cosa y otra, y para eso `<meta>` trae más de doscientas funciones, casi todas para hacerle una pregunta a un `info` <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.1" />. Son `consteval`. La palabra se añadió a C++ pensando en ellas, según cuenta su propuesta, porque el grupo de reflexión del comité iba a necesitar funciones que solo se pudieran llamar al compilar <F id="08-paper-2018-smith-p1073r3-consteval" en="«Notes»" />.
+
+Las que más se usan:
+
+<Comparativa titulo="Preguntas sobre un reflejo">
+
+| Función | Qué devuelve |
+|---|---|
+| `identifier_of(r)` | el nombre, como `std::string_view` <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.6, párr. 3" /> |
+| `display_string_of(r)` | un texto para enseñar, que cada compilador escribe a su manera <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.6, párrs. 5 y 6" /> |
+| `type_of(r)` | el reflejo del tipo que tiene <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.7" /> |
+| `nonstatic_data_members_of(t, permiso)` | los campos de una clase, en el orden en que se declararon <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.11, párr. 11" /> |
+| `members_of(t, permiso)` | además de esos, funciones, tipos y todo lo demás <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.11, párr. 4" /> |
+| `enumerators_of(e)` | los enumeradores, en orden <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.11, párr. 15" /> |
+| `offset_of(r)`, `size_of(r)` | dónde empieza un campo y cuánto mide <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.12" /> |
+| `substitute(p, {a, b})` | el reflejo de `p<a, b>`, una plantilla con sus argumentos puestos <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.15" /> |
+
+</Comparativa>
+
+No hace falta escribir `std::meta::` delante de cada una. Como su argumento es un `std::meta::info`, el compilador las busca también en ese espacio de nombres, que es lo que hace siempre con <C id="simbolos-y-contexto">las funciones que se llaman sin calificar</C>.
+
+Hay preguntas sin respuesta, como los enumeradores de una clase. Ahí la función lanza una excepción, `std::meta::exception`, mientras se compila <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.11, párr. 16" />. Si nadie la recoge, la cuenta no se puede hacer y el compilador da un error con el motivo. El de GCC 16.0.1 dice que el reflejo no representa una enumeración que se pueda recorrer. También se puede recoger con un `catch`, si se quiere hacer otra cosa.
+
+El `permiso` de la tabla es un argumento que no se puede olvidar, porque sin él no compila. Dice desde dónde se está mirando:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="privados.cpp" region="cuenta">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Y en `main`:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="privados.cpp" region="saldo">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+<Predice id="el-saldo-privado" pregunta="`saldo` es privado y `main` no es de la clase. ¿Qué pasa?">
+  <Opcion>No compila, porque `main` no puede tocar `saldo`</Opcion>
+  <Opcion>Escribe `2 de 2, y el saldo es 12.5`</Opcion>
+  <Opcion correcta>Escribe `1 de 2, y el saldo es 12.5`</Opcion>
+  <Respuesta>
+
+GCC 16.0.1 lo compila y escribe `1 de 2, y el saldo es 12.5`. Con `current()` se ve lo mismo que vería el código escrito en ese sitio, o sea un campo. Con `unchecked()` se ven todos <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.9, párrs. 5 y 9" />. El empalme ya no mira nada. Quien tiene el reflejo de `saldo` llega a `saldo` <F id="08-paper-2025-childers-p2996r13-reflection" en="§3.2" />.
+
+  </Respuesta>
+</Predice>
+
+El permiso se comprueba solo al pedir la lista. Una biblioteca que guarde objetos en disco puede llegar así a los campos privados, y `unchecked` queda escrito, de modo que en una revisión se encuentra buscando la palabra.
+
+## Un bucle que se gasta al compilar
+
+<Desarrolla tema="sentencias-de-expansion" />
+
+Con esto ya se puede escribir la ficha de una partícula. La lista de campos se tiene, y un `for` corriente parece lo natural:
+
+```cpp
+for (auto m : nonstatic_data_members_of(^^Particula, permiso))
+    std::println("{}", p.[:m:]);
+```
+
+No vale, por dos razones. La variable `m` cambia mientras el bucle da vueltas, y un empalme necesita un valor que se sepa al compilar. Y aunque se supiera, `p.x` es un `float` y `p.masa` un `double`. El cuerpo de un bucle se compila una vez, con un tipo para cada cosa.
+
+Hace falta que el cuerpo se compile una vez por campo. Lo hace `template for`:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="ficha.cpp" region="recorrer">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Es una <Define id="sentencia-de-expansion">sentencia de expansión</Define>. El compilador la sustituye por un bloque para cada elemento, uno detrás de otro, y en cada bloque `m` es una constante distinta <F id="08-spec-2026-eel-stmt-expand" en="párr. 5" />. Con los cuatro campos de esta partícula sale lo que habrías escrito a mano:
+
+<Codigo ejemplo="reflexion/a-mano" archivo="ficha.cpp" region="una-a-una" />
+
+Esta versión sí la compila GCC 15.2:
+
+<Salida ejemplo="reflexion/a-mano" paso="ficha" />
+
+La de `template for`, con GCC 16.0.1, escribe lo mismo letra por letra. Entre `vecinas` y `masa` se ven los cuatro bytes de <C id="structs-por-dentro">relleno</C>, porque la reflexión cuenta lo que hay de verdad en la memoria.
+
+<Diseccion id="dis-template-for" />
+
+La pieza más rara es `define_static_array`, y tiene que ver con dónde vive la lista. `nonstatic_data_members_of` devuelve un `std::vector`, que ha pedido su memoria mientras se compilaba. Esa memoria hay que devolverla <C id="evaluar-al-compilar">antes de que acabe la cuenta</C>, y el bucle necesita la lista en una variable `constexpr`, que dura más. `define_static_array` copia los elementos a un array fijo, que ya no es de nadie <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.3, párr. 16" />. En los primeros ejemplos de la reflexión no estaba, y P1306 cuenta que intentaron hacer una excepción para que valieran y acabaron renunciando <F id="08-paper-2025-katz-p1306r5-expansion-statements" en="§3.2" />. Sin ella, GCC 16.0.1 se queja de que el resultado apunta a algo que salió de `operator new`.
+
+La expansión no es solo para reflejos. Sirve para tres clases de listas <F id="08-paper-2025-katz-p1306r5-expansion-statements" en="§3" />. La primera va entre llaves, y dentro cabe <C id="paquetes-y-lambdas">un paquete</C>:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="repetir.cpp" region="paquete">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+<Predice id="tamanos-del-paquete" pregunta="Se llama con `tamanos(1, 2.5)`. ¿Qué escribe?">
+  <Opcion>`8 8 8`</Opcion>
+  <Opcion correcta>`4 8 1`</Opcion>
+  <Opcion>`4 8`</Opcion>
+  <Opcion>No compila, porque hay tres tipos distintos</Opcion>
+  <Respuesta>
+
+GCC 16.0.1 escribe `4 8 1`. Son tres copias del cuerpo. En la primera `cosa` es un `int`, en la segunda un `double` y en la tercera un `char`, por la `'z'` que he puesto detrás del paquete.
+
+  </Respuesta>
+</Predice>
+
+La segunda clase es la de lo que se puede repartir con `auto [a, b] = …`, como una tupla o una `struct` sencilla. La tercera es cualquier cosa que tenga principio y fin, si su tamaño se sabe al compilar:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="repetir.cpp" region="tres">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+En el último, `n` es `constexpr`, y se puede usar en el tipo de un array.
+
+Aunque no sea un bucle, `break` y `continue` funcionan. `continue` salta al bloque siguiente y `break` a lo que haya después del último. Lo mismo pasa con `return`, y esa es una de las ventajas sobre lo que se hacía antes, que era <C id="paquetes-y-lambdas">plegar</C> una llamada a una lambda. Un `return` dentro de la lambda sale de la lambda, y no de la función en la que está <F id="08-paper-2025-katz-p1306r5-expansion-statements" en="«Introduction»" />.
+
+## El nombre de cada estado
+
+<Desarrolla tema="enum-a-cadena" />
+
+El duende del principio se arregla con esto, que es un ejemplo de P2996 algo más corto <F id="08-paper-2025-childers-p2996r13-reflection" en="§3.6" />:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="nombre.cpp" region="nombre">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Con GCC 16.0.1, `nombre(Estado::andando)` da `andando`, y `nombre(Estado(77))`, `?`. Vale para cualquier `enum`, también para los de una cabecera ajena, y no hay ninguna lista que mantener.
+
+<Diseccion id="dis-enum-a-cadena" />
+
+La condición mezcla dos momentos. `valor` llega cuando el programa se ejecuta, y `[:e:]` es una constante puesta al compilar. El nombre también se decide al compilar. Por eso queda una fila de comparaciones, cada una con su respuesta al lado:
+
+<Codigo ejemplo="reflexion/a-mano" archivo="nombre.cpp" region="nombre" />
+
+Un `enum` de doscientos valores daría doscientas comparaciones, y parece un desperdicio. Pero a partir de aquí es código corriente, y el optimizador lo trata como si lo hubieras tecleado:
+
+<RayosX id="rx-nombre-de-un-estado" />
+
+De las cinco preguntas queda una, y el resto lo hace una tabla. La versión con `template for`, compilada con GCC 16.0.1 y `-O2`, da las mismas instrucciones que esta con GCC 15.2, salto por la tabla incluido, con los trozos del final en otro orden. Es una tabla como la del principio del capítulo, con la diferencia de que la ha escrito el compilador.
+
+Si los valores están muy separados no sale a cuenta una tabla. Para listas largas P2996 enseña otra versión, que busca en un `std::map` hecho al compilar <F id="08-paper-2025-childers-p2996r13-reflection" en="§3.6" />. Necesita guardar esa memoria más allá de la cuenta que la pidió, y C++26 no lo permite.
+
+Una última pregunta sobre esa fila de `if`. En un teclado, la misma tecla puede tener dos nombres:
+
+<Codigo ejemplo="reflexion/repetidos" archivo="teclas.cpp" region="teclas" />
+
+<Codigo ejemplo="reflexion/repetidos" archivo="teclas.cpp" region="si" />
+
+<Predice id="entrar-o-intro" pregunta="¿Qué devuelve `nombre(Tecla::intro)`?" ejemplo="reflexion/repetidos" paso="si">
+  <Opcion salida="intro">`intro`</Opcion>
+  <Opcion salida="entrar">`entrar`</Opcion>
+  <Opcion>No compila, porque hay dos comparaciones con el 13</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reflexion/repetidos" paso="si" />
+
+`Tecla::intro` es el 13, y al ejecutar ya no se sabe con qué nombre se escribió. Gana el que se declaró antes. La función con reflexión contesta lo mismo en GCC 16.0.1.
+
+  </Respuesta>
+</Predice>
+
+Con un `switch` no habría compilado, porque no admite dos casos con el mismo número:
+
+<Salida ejemplo="reflexion/repetidos" paso="switch" />
+
+Es una razón para expandir `if` sueltos cuando se escribe una función para cualquier `enum`.
+
+## Guardar una partícula sin nombrar sus campos
+
+<Desarrolla tema="recorrer-una-struct" />
+
+El juego tiene que guardar la partida, y una partícula lleva otra `struct` dentro:
+
+<Codigo ejemplo="reflexion/a-mano" archivo="json.cpp" region="tipos" />
+
+A mano hay una función para cada tipo, y en cada una se vuelven a escribir los campos:
+
+<Codigo ejemplo="reflexion/a-mano" archivo="json.cpp" region="json" />
+
+<Salida ejemplo="reflexion/a-mano" paso="json" />
+
+Si mañana se añade `velocidad` a `Particula`, esto sigue compilando y la partida se guarda sin ella. Con reflexión hay una función para todos:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="json.cpp" region="json">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+GCC 16.0.1 la compila y escribe el mismo texto. Léela con `Particula` en la cabeza. <C id="traits-y-sfinae">`if constexpr`</C> elige el segundo camino, porque no es un número. El `template for` saca tres bloques, para `donde`, `vecinas` y `masa`. En el primero, `valor.[:m:]` es un `Punto`, y llamar a `json` con él hace que el compilador escriba otra función más. En los otros dos es un número, y se acaba ahí. Los campos de `Particula` que vengan después se guardarán solos.
+
+Le falta para ser una biblioteca. No sabe de textos, ni de vectores, ni de clases base, que se piden aparte con `bases_of`. Y tiene un peligro que las funciones a mano no tenían. Los nombres del programa son ahora los del archivo, de manera que cambiar `masa` por `kilos`, que siempre había sido una limpieza sin riesgo, hace que las partidas guardadas ya no encajen. En un ejercicio del final se arregla. Qué más hay que pensar para que un archivo viejo se siga leyendo está en <C id="serializacion">el capítulo de serialización</C>.
+
+## Un tipo que no ha escrito nadie
+
+<Desarrolla tema="generar-tipos" />
+
+Un millón de partículas se puede guardar como un array de `struct` o como una `struct` de arrays, con todas las `x` seguidas, después todas las `y` y así. La segunda forma suele ser mejor cuando se recorren todas para tocar un solo campo, y <C id="datos-y-cache">más adelante se mide</C>. A mano obliga a escribir los campos otra vez:
+
+<Codigo ejemplo="reflexion/a-mano" archivo="columnas.cpp" region="columnas" />
+
+<Predice id="donde-empieza-masa" pregunta="`x` e `y` son `float`, y `vecinas`, `int`. ¿En qué byte de `Particulas` empieza `masa`?" ejemplo="reflexion/a-mano" paso="columnas">
+  <Opcion>En el 16, como en `Particula`</Opcion>
+  <Opcion salida="8000 12000, 20000 bytes">En el 12000</Opcion>
+  <Opcion>En el 3000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="reflexion/a-mano" paso="columnas" />
+
+Delante hay tres columnas de 1000 números de 4 bytes. El relleno ha desaparecido, y por eso las mil partículas ocupan 20 000 bytes y no 24 000.
+
+  </Respuesta>
+</Predice>
+
+La reflexión también construye tipos. A `define_aggregate` se le da una `struct` declarada y sin definir, y la descripción de cada campo:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="columnas.cpp" region="generar">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+`substitute` pide `std::array<float, 1000>` para `x`, y su segundo argumento es el reflejo del número 1000, que es para lo que estaba `reflect_constant`. `data_member_spec` describe un campo con ese tipo y el nombre de antes. Al terminar, `Columnas` tiene cuatro campos y se usa como cualquier otra. `todas.masa[7] = 0.5;` compila sin que la palabra `masa` esté escrita en ninguna `struct` de columnas. En GCC 16.0.1 los campos caen en los mismos sitios que en la versión a mano. P2996 hace lo mismo con un punto de tres coordenadas <F id="08-paper-2025-childers-p2996r13-reflection" en="§3.10" />.
+
+El bloque `consteval { … }` también es nuevo. No es una función, y se ejecuta una vez, cuando el compilador pasa por ahí. `define_aggregate` solo se puede llamar desde uno de esos bloques, y las demás reglas van en la misma dirección. Como la función cambia el programa mientras se compila, se quiere saber en qué momento lo cambia y que nadie dependa del orden en que el compilador haga su trabajo:
+
+- La `struct` tiene que estar incompleta. Definirla dos veces es un error <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.17, párr. 8" />.
+- Antes del bloque sigue incompleta. Un `sizeof` escrito más arriba no compila, igual que con cualquier <T id="tipo-incompleto">tipo incompleto</T>.
+- El bloque no puede estar dentro de una clase o de una función si la `struct` que define está fuera <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.7.6, párr. 3" />. De lo contrario, que el tipo exista o no dependería de si alguien ha instanciado una plantilla que no tiene nada que ver <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.4.8" />. Por eso arriba `Columnas` está dentro de `Tabla`, junto a su bloque.
+- Los nombres tienen que valer como nombres. Con `"dos palabras"` salta una excepción.
+
+He provocado los cuatro errores, y GCC 16.0.1 los da todos. Hay otro límite que ninguna regla rodea. `define_aggregate` hace campos públicos y nada más. No pone funciones, ni clases base, ni constructores <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.17, párr. 9" />.
+
+## Los parámetros, y notas para quien pregunte
+
+<Desarrolla tema="parametros-y-anotaciones" />
+
+De una función se pueden pedir los parámetros, con `parameters_of`. Con sus tipos se puede ofrecer una función de C++ a Python sin describirla a mano, y con los nombres, llamarla desde allí diciendo cuál es cada uno <F id="08-paper-2025-childers-p3096r12-param-reflection" en="§4.2" />. Los nombres traen un problema que no tenían los campos:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="parametros.cpp" region="declarar">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Esas dos líneas declaran la misma función, y C++ lo permite desde siempre porque ahí los nombres solo eran un comentario.
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="parametros.cpp" region="preguntar">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+<Predice id="metros-o-centimetros" pregunta="¿Qué dice del segundo parámetro?">
+  <Opcion>`double metros`, que se declaró primero</Opcion>
+  <Opcion>`double centimetros`, que se declaró después</Opcion>
+  <Opcion correcta>Que el nombre no se sabe</Opcion>
+  <Opcion>No compila, porque las dos declaraciones no coinciden</Opcion>
+  <Respuesta>
+
+GCC 16.0.1 escribe `int ficha` y `double, y el nombre no se sabe`. Un parámetro tiene nombre si todas las declaraciones a la vista que le ponen uno le ponen el mismo <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.6, párr. 1.8" />. En los ejemplos de la propuesta se ve que las que no le ponen ninguno no estorban <F id="08-paper-2025-childers-p3096r12-param-reflection" en="§7.3" />.
+
+  </Respuesta>
+</Predice>
+
+En un prototipo anterior contestaba la última declaración vista, y mover una función de sitio podía cambiar el resultado <F id="08-paper-2025-childers-p3096r12-param-reflection" en="§5.1" />.
+
+A veces la función que recorre los campos necesita saber algo que no está ni en el tipo ni en el nombre, como entre qué valores puede estar la vida de un jugador. Para eso están las <Define id="anotacion">anotaciones</Define>:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="limites.cpp" region="anotar">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Se parecen a un atributo como `[[nodiscard]]`, y llevan un `=` delante. Un atributo es un mensaje para el compilador, con un nombre que él conoce. Una anotación es un valor cualquiera de los que admite una plantilla, y el compilador lo deja pegado a la declaración sin hacerle caso <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.13.12, párrs. 1 y 2" />. Quien lo lee es otra parte del programa:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="limites.cpp" region="revisar">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+El segundo `template for` da una vuelta si el campo tiene una nota de tipo `Entre` y ninguna si no la tiene, como le pasa a `monedas`. `extract<Entre>` saca el valor del reflejo. Con un jugador de 120 de vida y 3000 monedas, GCC 16.0.1 escribe `vida es 120, y va de 0 a 100`.
+
+## Quién lo compila
+
+<Desarrolla tema="implementaciones" />
+
+P2996 se escribió con dos compiladores que lo iban probando. Uno era el de EDG y otro una copia de Clang que mantiene Bloomberg, y los dos se pueden usar desde el navegador en Compiler Explorer. Ninguno de los dos lo tenía todo <F id="08-paper-2025-childers-p2996r13-reflection" en="§2.3" />. En los que se instalan, según sus propias tablas:
+
+<Comparativa titulo="Cuándo llega a cada compilador">
+
+| Documento | GCC | Clang |
+|---|---|---|
+| Reflexión, P2996R13 | 16, con `-freflection` <F id="07-spec-2026-gcc-cxx-status" en="«C++26 Language Features»" /> | No <F id="07-spec-2026-clang-cxx-status" en="«C++2c implementation status»" /> |
+| Anotaciones, P3394R4 | 16, con `-freflection` <F id="07-spec-2026-gcc-cxx-status" en="«C++26 Language Features»" /> | No <F id="07-spec-2026-clang-cxx-status" en="«C++2c implementation status»" /> |
+| Parámetros, P3096R12 | 16, con `-freflection` <F id="07-spec-2026-gcc-cxx-status" en="«C++26 Language Features»" /> | No <F id="07-spec-2026-clang-cxx-status" en="«C++2c implementation status»" /> |
+| `template for`, P1306R5 | 16 <F id="07-spec-2026-gcc-cxx-status" en="«C++26 Language Features»" /> | 23, y solo para llaves y para lo que se reparte <F id="07-spec-2026-clang-cxx-status" en="«C++2c implementation status»" /> |
+
+</Comparativa>
+
+Con las versiones de este libro, ni el operador ni el bucle pasan de la primera línea. GCC 15.2:
+
+<Salida ejemplo="reflexion/hoy" paso="gcc-operador" />
+
+<Salida ejemplo="reflexion/hoy" paso="gcc-bucle" />
+
+En todos los programas de este capítulo, GCC 16.0.1 hizo lo que dicen los documentos. En dos sitios que no he usado hizo otra cosa:
+
+- N5050 permite anotar un parámetro, y dice que `annotations_of` acepta su reflejo <F id="07-spec-2026-wg21-cpp26-n5050" en="§21.4.13, párr. 3" />. GCC 16.0.1 compila la anotación, y al preguntar por ella lanza la excepción de las cosas que no se pueden anotar. Falla así el ejemplo que trae N5050 en §9.13.12.
+- Un ejemplo de N5050 compara el reflejo de una plantilla ya con sus argumentos, `^^X<true> < xv`, y lo da por bueno <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10, ejemplo 1" />. GCC 16.0.1 lo rechaza y dice que `X<true>` no es una plantilla. Con paréntesis, `(^^X<true>) < xv`, no hay duda posible.
+
+Las dos se entienden si se mira la fecha. Un programa puede preguntar qué tiene delante con `__cpp_impl_reflection`. En N5050 vale `202603L` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, tabla 22" />, y en esta versión previa, `202506L`, así que sigue un texto nueve meses anterior. Con esa macro se puede tener hoy la versión a mano y dejar preparada la otra:
+
+```cpp
+#if __cpp_impl_reflection >= 202506L
+// con template for
+#else
+// a mano
+#endif
+```
+
+## Fabricar también funciones
+
+<Desarrolla tema="inyeccion-de-codigo" />
+
+La reflexión de C++26 mira mucho y fabrica poco. Puede leer cualquier función y no puede escribir ninguna, y lo que se quiere generar muchas veces es eso, como un `vida()` y un `poner_vida()` para cada campo.
+
+Hay una propuesta para hacerlo, P3294, de la que tengo delante la versión de octubre de 2024. Su idea es que un trozo de código sin compilar también sea un valor. Se escribe entre `^{` y `}`, y dentro hay huecos que se rellenan:
+
+```cpp
+consteval void dar_lectura(std::string_view campo, std::meta::info tipo) {
+    queue_injection(^{
+        auto \id("leer_", campo)() const -> [:\(tipo):] const& { return \id(campo); }
+    });
+}
+```
+
+`\id(…)` hace un nombre pegando textos, y `\(…)` pone un valor. `queue_injection` mete el resultado en la clase desde la que se llame, al acabar su bloque `consteval` <F id="08-paper-2024-katz-p3294r2-code-injection" en="§4.1, §4.2 y §4.4" />. Los autores compararon varias maneras y acabaron en la de los trozos sueltos. Con la de C++26, que describe cada cosa con un objeto, ni siquiera encontraron cómo decir qué hay dentro de una función <F id="08-paper-2024-katz-p3294r2-code-injection" en="§3.1.4" />.
+
+El fragmento de arriba lo he escrito siguiendo el documento, y no lo he podido compilar con nada. Es una propuesta. No está en N5050, y la sintaxis va a cambiar seguro, porque el propio documento avisa de que `^{` choca con los bloques de Apple <F id="08-paper-2024-katz-p3294r2-code-injection" en="§4.1" />. Hasta que haya algo así, quien necesite funciones generadas seguirá con plantillas, con una macro o con un programa aparte.
+
+## Ejercicios
+
+<Ejercicio id="que-queda-del-json" titulo="Qué queda después de expandir" tipo="lapiz">
+
+Escribe a mano la función que resulta de `json<Punto>`, bloque por bloque y sin `template for`, `if constexpr` ni empalmes. ¿Cuántos de sus `if` se pueden quitar sin cambiar el resultado?
+
+<Pista>
+
+`Punto` tiene dos campos, `x` e `y`. Escribe las llaves de cada bloque y pon en cada una el nombre que toque. Fíjate en qué contiene `texto` al llegar a cada `if`.
+
+</Pista>
+
+<Solucion>
+
+```cpp
+std::string json(const Punto& valor) {
+    std::string texto;
+    {
+        if (!texto.empty()) texto += ", ";
+        texto += std::format("\"{}\": {}", "x", json(valor.x));
+    }
+    {
+        if (!texto.empty()) texto += ", ";
+        texto += std::format("\"{}\": {}", "y", json(valor.y));
+    }
+    return "{" + texto + "}";
+}
+```
+
+Los dos. En el primer bloque `texto` está siempre vacío, y en el segundo nunca, así que el primer `if` sobra y del segundo queda solo la coma. `json(valor.x)` es `json<double>`, que se compila aparte y solo tiene la línea del `std::format`.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="del-texto-al-estado" titulo="Del texto al estado" tipo="codigo">
+
+Al cargar la partida llega el texto `"andando"` y hace falta `Estado::andando`. Escribe `leer<E>(texto)` para cualquier `enum`. Tiene que poder decir que el texto no es ninguno.
+
+<Pista>
+
+Es la función `nombre` con las dos mitades cambiadas. Para no devolver nada está <C id="tipos-con-significado">`std::optional`</C>.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="de-texto.cpp" region="leer">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Solo compila con GCC 16. Con la 16.0.1, `leer<Estado>("andando")` da el estado 2 y `leer<Estado>("volando")` viene vacío.
+
+Ahora sí son comparaciones de textos, que el optimizador no puede convertir en una tabla tan fácilmente. Con cinco estados no importa. Y si el `enum` tiene dos nombres para el mismo valor, esta función acepta los dos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="los-campos-hoy" titulo="Los campos, con lo que hay" tipo="codigo">
+
+Con GCC 15.2 y sin reflexión, haz que `Particula` tenga sus campos escritos una sola vez, con su tipo, y que una función los escriba todos con el tipo, el nombre y el valor.
+
+<Pista>
+
+La macro del principio tenía listas de un nombre. Cada elemento puede llevar dos cosas.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="reflexion/ejercicios" archivo="campos.cpp" region="campos" />
+
+<Salida ejemplo="reflexion/ejercicios" paso="gcc" />
+
+Hace falta que quien escribe la `struct` la escriba así. Con una de una biblioteca ajena no se puede. Otra pega es que un tipo con comas, como `std::array<float, 3>`, rompe la macro, porque el preprocesador no sabe de `<>` y ve tres argumentos donde hay dos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cambiar-un-nombre" titulo="Cambiar un nombre sin perder las partidas" tipo="diseno">
+
+En `Particula`, `masa` pasa a llamarse `kilos`. Las partidas guardadas dicen `"masa"`. Diseña cómo indicar que un campo se guarda con otro nombre, y qué tiene que cambiar en `json`. ¿Qué pondrías por defecto en los campos que no digan nada?
+
+<Pista>
+
+La función que recorre los campos necesita saber algo que no está en el nombre ni en el tipo.
+
+</Pista>
+
+<Solucion>
+
+Con una anotación. Un texto suelto no puede ir en una, por la misma razón por la que <C id="evaluar-al-compilar">no puede ser argumento de una plantilla</C>. `std::define_static_string` lo copia a un array fijo, y lo que se guarda es un puntero a él:
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="otro-nombre.cpp" region="anotar">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+<Codigo ejemplo="reflexion/con-reflexion" archivo="otro-nombre.cpp" region="nombre">
+
+Solo con GCC 16 y `-freflection`.
+
+</Codigo>
+
+Con GCC 16.0.1, para `kilos` contesta `masa`, y para `vecinas`, `vecinas`. En `json` solo hay que cambiar `identifier_of(m)` por `nombre_en_el_archivo(m)`.
+
+Sobre los que no dicen nada hay dos posturas. Usar el nombre del programa es cómodo, y deja que el próximo cambio de nombre rompa las partidas sin que nadie lo vea. Exigir la anotación en todos cuesta una línea por campo, y a cambio cada nombre del archivo está escrito a propósito. Para un archivo que tenga que durar años me quedo con la segunda, y con la reflexión se puede obligar, porque basta con lanzar una excepción si falta la nota.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="dos-archivos" titulo="Una cabecera y dos respuestas" tipo="lapiz">
+
+En una cabecera hay una función `inline` que empieza con `if constexpr (has_identifier(parameters_of(^^mover)[1]))`. La incluyen dos archivos `.cpp`. Uno ha incluido antes otra cabecera que vuelve a declarar `mover`, con otro nombre para el segundo parámetro. ¿Qué pasa al enlazar?
+
+<Pista>
+
+Una función `inline` puede estar definida en muchos archivos. Recuerda con qué condición.
+
+</Pista>
+
+<Solucion>
+
+En un archivo la condición es cierta y en el otro no, así que la misma función tiene dos cuerpos distintos. Las definiciones de una función `inline` tienen que ser iguales en todos los archivos, y aquí las letras lo son y el significado no. El programa está mal, y ni el compilador ni el enlazador tienen que decirlo. Lo corriente es que quede una de las dos copias para todos.
+
+El ejemplo de P2996 es una función que mira si el número de declaraciones de `std` es par, y también avisa de las clases que en un archivo están completas y en otro no <F id="08-paper-2025-childers-p2996r13-reflection" en="§4.5" />. Su consejo es no decidir qué código se genera a partir de algo que pueda cambiar entre un punto del programa y otro. El nombre de un parámetro es una de esas cosas. El de un campo, no, porque una clase se define igual en todas partes.
+
+</Solucion>
+</Ejercicio>

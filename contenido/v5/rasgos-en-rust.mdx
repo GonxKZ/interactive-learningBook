@@ -1,0 +1,524 @@
+Este programa suma las áreas de unos cuadrados y de un rectángulo. Lo hace dos veces, con dos funciones que tienen el mismo cuerpo y se distinguen en la primera línea:
+
+<Codigo ejemplo="rasgos-en-rust/formas" archivo="formas.rs" />
+
+<Salida ejemplo="rasgos-en-rust/formas" paso="formas" />
+
+`total_generico` se usa con dos tipos, y `total_dyn` recibe los tres mezclados. En C++ la primera sería una plantilla y habría una copia por tipo. En Java habría una sola función, y cada objeto sabría cuál es su método.
+
+<Predice id="cuantas-total" pregunta="¿Cuántas funciones que se llamen total hay en el ejecutable de Rust?">
+  <Opcion>Dos, las que están escritas</Opcion>
+  <Opcion correcta>Tres</Opcion>
+  <Opcion>Cuatro, dos de cada una</Opcion>
+  <Respuesta>
+  Esto es lo que encuentra `nm`, con los bytes que ocupa cada una:
+
+  <Salida ejemplo="rasgos-en-rust/formas" paso="simbolos" />
+
+  </Respuesta>
+</Predice>
+
+Rust hace las dos cosas, y quien programa elige en cada función. La diferencia está en escribir `T: Forma` o `dyn Forma`, y las dos se apoyan en lo mismo, en `trait Forma`.
+
+## Lo que un tipo promete
+
+<Desarrolla tema="rasgos" />
+
+Un <Define id="rasgo">rasgo</Define> es una lista de cosas que un tipo promete tener. `Forma` pide un método, `area`. `impl Forma for Cuadrado` es donde el cuadrado cumple la promesa, y el compilador comprueba que no falta nada y que los tipos son los que tocan.
+
+Se parece a una interfaz de Java, y hay una diferencia que cambia la manera de trabajar. En Java, una clase dice qué interfaces cumple al declararse, y ya no se le puede añadir ninguna sin tocarla. Aquí, la implementación va aparte, y se puede escribir para tipos que no son tuyos:
+
+<Codigo ejemplo="rasgos-en-rust/ajeno" archivo="ajeno.rs" />
+
+<Salida ejemplo="rasgos-en-rust/ajeno" paso="ajeno" />
+
+`str` y `u32` vienen con el lenguaje, y ahora tienen un método más. Solo lo ve quien traiga el rasgo con `use`, así que no molesta a nadie. `resumen` tiene además un cuerpo dentro del rasgo, que vale para quien no escriba el suyo.
+
+Con un concepto de C++ la comparación es otra. Un concepto pregunta si unas cuantas expresiones compilan con un tipo, y el tipo no tiene que saber que existe. Si una clase tiene un `area()` que devuelve los metros cuadrados de un solar, cumple el concepto sin querer. Un rasgo no se cumple por casualidad, porque alguien ha tenido que escribir el `impl`.
+
+## Comprobar antes de copiar
+
+<Desarrolla tema="genericos-con-limites" />
+
+`T: Forma` es un límite. Dice que la función vale para cualquier `T` que cumpla `Forma`. Si hay varios o son largos se pueden poner detrás de la firma, en un `where`, y significan lo mismo.
+
+Dentro de la función solo se puede usar lo que el límite promete. Para ver qué se gana, mira una plantilla de C++ con una errata. Pone `erea` donde debería poner `area`:
+
+<Codigo ejemplo="rasgos-en-rust/limites" archivo="plantilla.cpp" />
+
+<Salida ejemplo="rasgos-en-rust/limites" paso="plantilla" />
+
+g++ la acepta con todos los avisos puestos, porque hasta que alguien la use no se sabe qué es `T`, y podría ser un tipo con un método `erea`. El error le saldrá a quien la use. En Rust ni siquiera hace falta la errata:
+
+<Codigo ejemplo="rasgos-en-rust/limites" archivo="sin-limite.rs" />
+
+<Salida ejemplo="rasgos-en-rust/limites" paso="sin-limite" />
+
+De un `T` sin límites no se sabe nada, así que no se le puede pedir nada. La función se comprueba una vez, sola, sin que nadie la llame. Y cuando se la llama, lo que se comprueba es el tipo que se le da:
+
+<Codigo ejemplo="rasgos-en-rust/limites" archivo="no-cumple.rs" />
+
+<Salida ejemplo="rasgos-en-rust/limites" paso="no-cumple" />
+
+El error está en la llamada y habla de la llamada. Quien usa la función no tiene que leerla por dentro para entenderlo. Los <C id="conceptos">Conceptos</C> de C++20 consiguen esta segunda mitad. La primera, no, porque el cuerpo de la plantilla puede seguir pidiendo más de lo que dice el concepto.
+
+## Una copia para cada tipo
+
+<Desarrolla tema="una-copia-por-tipo" />
+
+Una vez comprobada, la función genérica se copia. Es la <T id="monomorfizacion">monomorfización</T>, la misma que hacen las plantillas. En cada copia, `T` ya es un tipo concreto, y la llamada a `area` se puede resolver al compilar e incluso meter dentro.
+
+En los rayos X, la función `doble` es una sola en el MIR y dos en el ensamblador. `doble_dyn` es una en los dos sitios:
+
+<RayosX id="rx-monomorfizacion" />
+
+Fíjate en que en las dos copias de `doble` no hay ninguna llamada. La multiplicación del área está ahí mismo. En `doble_dyn` hay un `callq`, y no se puede quitar, porque no se sabe a quién va a llamar.
+
+Todo eso cuesta. Con cada tipo hay otra copia, que hay que compilar y que ocupa sitio en el ejecutable. En el programa del principio, cada copia de `total_generico` son 140 bytes y `total_dyn`, 145. Con dos tipos da igual. Con una función grande que se usa con treinta, son treinta funciones grandes, y el compilador trabaja en las treinta. Una salida habitual es que la genérica sea muy corta y llame enseguida a otra que no lo es.
+
+## Un puntero y una tabla
+
+<Desarrolla tema="objetos-rasgo" />
+
+Una lista de cuadrados y rectángulos mezclados no se puede sumar con la genérica. `T` tiene que ser un tipo, y no puede ser dos:
+
+<Codigo ejemplo="rasgos-en-rust/formas" archivo="mezcla.rs" />
+
+<Salida ejemplo="rasgos-en-rust/formas" paso="mezcla" />
+
+Para eso está `dyn Forma`, que es «algo que cumple `Forma`, no se sabe qué». Es un <Define id="objeto-rasgo">objeto rasgo</Define>. Como no se sabe cuánto ocupa, no puede estar suelto en una variable, y hay que llegar a él por un puntero. Ese puntero no es como los demás:
+
+<Codigo ejemplo="rasgos-en-rust/tabla" archivo="tabla.rs" />
+
+<Salida ejemplo="rasgos-en-rust/tabla" paso="tabla" />
+
+`&dyn Forma` ocupa 16 bytes. Es un <Define id="puntero-ancho">puntero ancho</Define>, con la dirección del dato y la de una <T id="vtable">tabla</T>. `mirar` lee las tres primeras casillas de la tabla. El 0 quiere decir que para destruir un cuadrado no hay que hacer nada. Después van el tamaño y la alineación del tipo, y detrás, la dirección de cada método.
+
+<Lamina id="lam-puntero-ancho" />
+
+El dato no lleva nada. Un `Cuadrado` son los 8 bytes de su lado, cumpla los rasgos que cumpla. En C++, como viste en <C id="herencia-y-despacho">Herencia y funciones virtuales</C>, la dirección de la tabla está dentro del objeto, y la pagan todos los objetos aunque nadie los use a través de la base. En Rust la lleva el puntero, y la pagan los punteros.
+
+Se nota en la llamada. En C++ hay que leer del objeto dónde está la tabla y saltar a lo que diga una casilla:
+
+<Salida ejemplo="rasgos-en-rust/tabla" paso="cpp" />
+
+En Rust, la dirección de la tabla ya viene en un registro, así que hay una lectura menos:
+
+<Salida ejemplo="rasgos-en-rust/tabla" paso="rust" />
+
+Lo que cuesta de verdad una llamada así no es esa lectura. Es que el compilador no puede meter la función dentro ni simplificar lo que queda alrededor. Cuánto se nota depende de lo que haga la función y de cuántas veces se llame, y las medidas están en <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
+
+| | `T: Forma` | `dyn Forma` |
+|---|---|---|
+| Funciones en el ejecutable | Una por tipo | Una |
+| Qué función se llama | Se sabe al compilar | Se mira en la tabla |
+| Una lista con tipos distintos | No | Sí |
+| Lo que ocupa cada elemento de la lista | Lo suyo | 16 bytes, y el dato aparte |
+| Añadir un tipo sin recompilar la función | No | Sí |
+
+## Lo que no cabe en una tabla
+
+<Desarrolla tema="compatibilidad-con-dyn" />
+
+No todos los rasgos se pueden usar con `dyn`. A este se le han añadido dos métodos:
+
+<Codigo ejemplo="rasgos-en-rust/compatible" archivo="no.rs" />
+
+<Salida ejemplo="rasgos-en-rust/compatible" paso="no" />
+
+Los motivos salen de lo que es una tabla. Quien llama a `doble` a través de ella tiene que reservar sitio para el resultado, y el resultado es un `Self`, que mide lo que mida el tipo que no conoce. Y un método genérico son muchas funciones, una por cada `E` con la que se use en todo el programa, así que no hay una dirección que poner en la casilla.
+
+La referencia tiene la lista entera de condiciones <F id="10-2026-the-rust-reference-print" en="«Dyn compatibility»" />. Casi todas dicen lo mismo. Para poder ir en la tabla, un método tiene que ser una función concreta que reciba el valor por un puntero y que no hable de `Self` en ningún otro sitio. Tampoco se admiten constantes en el rasgo.
+
+No hay que renunciar a esos métodos. Con `where Self: Sized` se dice que solo existen cuando se conoce el tipo, y se quedan fuera de la tabla. Y el genérico se puede cambiar por otro `dyn`:
+
+<Codigo ejemplo="rasgos-en-rust/compatible" archivo="si.rs" />
+
+<Salida ejemplo="rasgos-en-rust/compatible" paso="si" />
+
+En libros de hace unos años a esto se le llama *object safety*. Es la misma regla con otro nombre.
+
+## Dos bibliotecas que no se ponen de acuerdo
+
+<Desarrolla tema="regla-del-huerfano" />
+
+Se puede implementar un rasgo propio para un tipo ajeno, como `Resumen` para `u32`. También un rasgo ajeno para un tipo propio. Lo que no se puede es que los dos sean ajenos:
+
+<Codigo ejemplo="rasgos-en-rust/huerfano" archivo="no.rs" />
+
+<Salida ejemplo="rasgos-en-rust/huerfano" paso="no" />
+
+Imagina que se pudiera. Una biblioteca escribe los `Vec<u8>` como texto y otra, en hexadecimal. Un programa que use las dos tiene dos maneras de escribir lo mismo, y ninguna es la buena. Peor aún, cada una funcionaba por su cuenta, y lo que se rompe es el programa de un tercero que las ha juntado. Con esta regla, para cada rasgo y cada tipo hay una implementación como mucho en todo el programa. Se llama <Define id="coherencia-de-rasgos">coherencia</Define>, y a la prohibición, regla del huérfano <F id="10-2026-the-rust-reference-print" en="«Orphan rules»" />.
+
+Para salir del paso se envuelve el tipo ajeno en uno propio:
+
+<Codigo ejemplo="rasgos-en-rust/huerfano" archivo="envuelto.rs" />
+
+<Salida ejemplo="rasgos-en-rust/huerfano" paso="envuelto" />
+
+Los dos ocupan 24 bytes. `Bytes` es otro tipo para el compilador y los mismos bytes para la máquina. Con envoltorios así se pueden hacer más cosas, como que no se confundan unos metros con unos segundos, y de eso trata <C id="idiomas-de-cpp-y-rust">un capítulo del volumen 7</C>.
+
+## El tipo que pone quien implementa
+
+<Desarrolla tema="tipos-asociados" />
+
+El rasgo más usado de la biblioteca es seguramente `Iterator`. Pide un método, `next`, que da el siguiente elemento o `None`. De qué tipo son los elementos lo decide cada iterador, y lo escribe en `type Item`:
+
+<Codigo ejemplo="rasgos-en-rust/asociados" archivo="cuenta.rs" />
+
+<Salida ejemplo="rasgos-en-rust/asociados" paso="cuenta" />
+
+Con ese método, `CuentaAtras` tiene ya `sum`, `zip`, `map` y los demás, porque están escritos dentro del rasgo a partir de `next`.
+
+`Item` es un <Define id="tipo-asociado">tipo asociado</Define>. Podría haber sido un parámetro, `Iterator<u32>`, y la diferencia está en quién elige. Con un parámetro, un mismo tipo puede cumplir el rasgo varias veces, y entonces hay que decir cuál se quiere:
+
+<Codigo ejemplo="rasgos-en-rust/asociados" archivo="con-parametro.rs" />
+
+<Salida ejemplo="rasgos-en-rust/asociados" paso="con-parametro" />
+
+Una nota se puede sacar como número y como texto, y ahí el parámetro tiene sentido. Un iterador da elementos de un tipo y nada más. Con el tipo asociado no hay que decirlo nunca, porque del iterador se deduce.
+
+### Un tipo asociado que depende de cuánto se presta
+
+Con `Iterator` no se puede escribir un iterador que preste trozos de sí mismo para cambiarlos, si los trozos se solapan:
+
+<Codigo ejemplo="rasgos-en-rust/ventanas" archivo="con-iterator.rs" />
+
+<Salida ejemplo="rasgos-en-rust/ventanas" paso="con-iterator" />
+
+`Item` es un tipo fijo, y cada trozo es un préstamo distinto, que dura hasta la llamada siguiente. Haría falta un `Item` para cada tiempo de vida. Una propuesta de 2016 añadió justo eso, tipos asociados con parámetros <F id="10-2016-rfc-1598-generic-associated-types" en="«Summary» y «Motivation»" />, y con ellos se puede escribir un rasgo que `Iterator` no puede ser:
+
+<Codigo ejemplo="rasgos-en-rust/ventanas" archivo="ventanas.rs" />
+
+<Salida ejemplo="rasgos-en-rust/ventanas" paso="ventanas" />
+
+Cada pareja suma su primero al segundo, y la siguiente pareja ya ve el cambio. El compilador se asegura de que `trozo` no se use después de pedir otro, porque su tiempo de vida es el de `&mut self`.
+
+## Un número en el tipo
+
+<Desarrolla tema="genericos-sobre-constantes" />
+
+El tamaño de un array forma parte de su tipo. `[i32; 3]` y `[i32; 4]` son dos tipos, y durante años no se pudo escribir una función que valiese para los dos. La biblioteca estándar implementaba sus rasgos a mano para los tamaños del 0 al 32, y un array de 33 elementos tenía menos métodos que uno de 32. Lo cuenta la propuesta que lo arregló, de 2017 <F id="10-2017-rfc-2000-const-generics" en="«Motivation»" />.
+
+Ahora un parámetro puede ser un número. Esta multiplicación de matrices vale para cualquier tamaño, y la firma dice cuáles encajan:
+
+<Codigo ejemplo="rasgos-en-rust/constantes" archivo="matriz.rs" />
+
+<Salida ejemplo="rasgos-en-rust/constantes" paso="matriz" />
+
+`M` aparece en las dos matrices, así que las columnas de la primera tienen que ser las filas de la segunda. Si no, no hay nada que ejecutar:
+
+<Salida ejemplo="rasgos-en-rust/constantes" paso="no-encajan" />
+
+La matriz ocupa 24 bytes, los seis números. Las medidas están en el tipo y no hay que guardarlas en ningún sitio, ni mirar al ejecutar si coinciden. A cambio, hay una copia de `por` por cada combinación de tamaños que se use, como con cualquier otro parámetro.
+
+## Los que cumple casi todo el mundo
+
+<Desarrolla tema="rasgos-de-la-biblioteca-estandar" />
+
+Hay unos cuantos rasgos que se esperan de cualquier tipo. Que se pueda escribir para depurar, comparar, copiar, usar como clave de un diccionario o crear con valores por defecto. `#[derive]` los implementa todos, campo a campo:
+
+<Codigo ejemplo="rasgos-en-rust/derivar" archivo="punto.rs" />
+
+<Salida ejemplo="rasgos-en-rust/derivar" paso="punto" />
+
+En C++ hay que contestar a las mismas preguntas, y cada una se contesta de una manera:
+
+<Codigo ejemplo="rasgos-en-rust/derivar" archivo="punto.cpp" />
+
+| Qué se quiere | Rust | C++ |
+|---|---|---|
+| Copiarlo cuando se pida | `Clone` | El constructor de copia, que lo escribe el compilador |
+| Compararlo | `PartialEq` | `operator==`, con `= default` desde C++20 |
+| Ordenarlo | `PartialOrd` y `Ord` | `operator<=>` |
+| Usarlo como clave | `Hash` y `Eq` | Una especialización de `std::hash`, a mano |
+| Crearlo sin datos | `Default` | El constructor sin parámetros |
+| Escribirlo para depurar | `Debug` | Nada; un `operator<<` a mano |
+| Limpiar al destruirlo | `Drop` | El destructor |
+
+*Effective Rust* empareja la copia y la comparación, y avisa de que en Rust hay que pedir `Clone`, mientras que en C++ hay que prohibir la copia si no se quiere <F id="10-2024-drysdale-effective-rust-print" en="Item 10" />. El manual de Frank Brokken explica las del lado de C++, y avisa de que la copia que pone el compilador copia los punteros tal cual, sin lo que hay al otro lado <F id="07-book-2026-brokken-cpp-annotations" en="§9.5 y §12.3.12" />. En Rust, `#[derive(Clone)]` clona cada campo con su propio `clone`, y un <T id="puntero-crudo" adelanto="un puntero como los de C, del que Rust no se ocupa">puntero crudo</T> no libera nada al desaparecer, así que ese accidente es más difícil. <Hito id="ms-2026-rust-design-patterns-and-cpp-idioms">Los libros recientes de Rust</Hito> comparan con C++ a menudo, porque dan por hecho que muchos lectores vienen de ahí.
+
+`Default` parece poca cosa, un constructor con nombre. Lo que añade es que otras funciones pueden pedirlo. No se puede escribir una función genérica que llame al `new` de `T`, porque `new` es un nombre como cualquier otro, y con `T: Default` sí <F id="10-2026-rust-design-patterns-print" en="«The Default Trait»" />.
+
+Puede extrañar que haya dos rasgos para comparar. `Eq` no tiene ningún método. Promete que un valor siempre es igual a sí mismo, y hay un tipo muy corriente que no puede prometerlo:
+
+<Codigo ejemplo="rasgos-en-rust/derivar" archivo="nan.rs" />
+
+<Salida ejemplo="rasgos-en-rust/derivar" paso="nan" />
+
+Por eso una estructura con un `f64` puede tener `PartialEq` y no `Eq`, y no sirve de clave:
+
+<Salida ejemplo="rasgos-en-rust/derivar" paso="decimal" />
+
+## Devolver un error
+
+<Desarrolla tema="errores-con-result" />
+
+Una función que puede fallar devuelve un `Result<T, E>`, que es un `Ok` con el resultado o un `Err` con el motivo. No hay excepciones, y en la firma se ve que puede fallar. Esta lee una nota:
+
+<Codigo ejemplo="rasgos-en-rust/errores" archivo="leer.rs" />
+
+<Salida ejemplo="rasgos-en-rust/errores" paso="leer" />
+
+El `?` detrás de `parse` hace casi todo el trabajo. Si es un `Ok`, da lo de dentro y se sigue. Si es un `Err`, la función acaba ahí y devuelve el error.
+
+Se suele decir que `?` es un `return Err(e)`, y le falta una parte. `parse` da un `ParseIntError`, y `leer` promete un `ErrorDeNota`. `?` devuelve `Err(From::from(e))` <F id="10-2026-the-rust-reference-print" en="«The try propagation expression»" />. El `impl From<ParseIntError>` de arriba es lo que lo convierte, y sin él no compila:
+
+<Salida ejemplo="rasgos-en-rust/errores" paso="sin-from" />
+
+Así que el sitio donde se decide qué se cuenta de cada error es un `impl`, y no cada una de las llamadas.
+
+Para que un tipo sea un error como es debido se implementa `Error`, que está vacío en el ejemplo. Lo que pide es que el tipo cumpla antes `Debug` y `Display`, uno para quien programa y otro para quien usa el programa. A cambio, el error cabe en un `Box<dyn Error>`:
+
+<Codigo ejemplo="rasgos-en-rust/errores" archivo="caja.rs" />
+
+<Salida ejemplo="rasgos-en-rust/errores" paso="caja" />
+
+Aquí se mezclan un error de archivo, uno de número y un texto suelto, sin haber declarado ningún tipo. `Box<dyn Error>` es un objeto rasgo como los de antes, dos punteros. Lo que se pierde es saber qué error era, porque quien lo recibe solo puede escribirlo <F id="10-2024-drysdale-effective-rust-print" en="Item 4, «Trait Objects»" />. En un programa pequeño suele bastar. En una biblioteca conviene un `enum`, para que quien la use pueda distinguir los casos. Comparar esto con las excepciones es cosa de <C id="patrones-funcionales">otro capítulo</C>.
+
+## El valor que no puede ser
+
+<Desarrolla tema="optimizacion-de-nicho" />
+
+`Option<T>` es un `T` o nada, y tiene que guardar en algún sitio cuál de las dos cosas es. Este programa mide varios tipos, solos y dentro de un `Option`:
+
+<Codigo ejemplo="rasgos-en-rust/nicho" archivo="nicho.rs" />
+
+<Predice id="nicho" pregunta="¿Cuáles crecen al meterlos en un Option?">
+  <Opcion>Todos, porque hace falta una marca</Opcion>
+  <Opcion>Ninguno</Opcion>
+  <Opcion correcta>Los dos últimos, `u32` y `u64`</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="rasgos-en-rust/nicho" paso="nicho" />
+
+  </Respuesta>
+</Predice>
+
+Una referencia no puede valer 0. Ese valor sobra, y Rust lo usa para `None`. Un `bool` es un 0 o un 1, así que `None` es el byte 2. En un `String` sobran valores del campo que dice cuántos bytes caben, porque ningún trozo de memoria puede medir más de la mitad de las direcciones. En un `u32` no sobra ninguno, los cuatro mil millones son números posibles, y hay que poner una marca aparte, que con la alineación se lleva otros cuatro bytes.
+
+Es la <Define id="optimizacion-de-nicho">optimización de nicho</Define>. Con las referencias y con `Box` está prometida, y por eso un `Option<&T>` se puede pasar a C donde se espera un puntero que quizá sea nulo <F id="10-2026-rustonomicon-print" en="«The “nullable pointer optimization”»" />. Es el puntero nulo de siempre, con la diferencia de que no se puede usar sin mirar antes. Con los demás tipos es cosa del compilador, y puede cambiar.
+
+<Laboratorio id="lab06" escena="una-lista-de-numeros/rust-option-nicho" />
+
+## Un tipo para cada estado
+
+<Desarrolla tema="estado-de-tipo" />
+
+Un archivo se abre, se lee y se cierra. Leer uno cerrado es un error, y lo normal es enterarse al ejecutar. En 2009, Jonathan Aldrich y otros propusieron <Hito id="ms-2009-aldrich-typestate-ownership-usability">un lenguaje en el que el estado de un objeto fuera parte de su tipo</Hito>, y el ejemplo con el que empiezan es este <F id="10-2009-aldrich-et-al-typestate-oriented-programming-oopsla09" en="§1" />. En Rust se puede hacer con lo que ya hay:
+
+<Codigo ejemplo="rasgos-en-rust/estado" archivo="archivo.rs" />
+
+<Salida ejemplo="rasgos-en-rust/estado" paso="archivo" />
+
+`Archivo<Cerrado>` y `Archivo<Abierto>` son dos tipos, con métodos distintos. Para leer sin haber abierto habría que llamar a un método que ese tipo no tiene:
+
+<Codigo ejemplo="rasgos-en-rust/estado" archivo="cerrado.rs" region="uso" />
+
+<Salida ejemplo="rasgos-en-rust/estado" paso="cerrado" />
+
+A esto se le llama <Define id="estado-de-tipo">estado de tipo</Define>. Al ejecutar no queda nada. El archivo ocupa 24 bytes, los del texto con la ruta, y ningún campo dice si está abierto. `PhantomData`, que salió en <C id="lifetimes">Cuánto dura un préstamo</C>, es un campo que solo ve el compilador.
+
+Con el parámetro no basta. En Java se podría escribir lo mismo, y no serviría, porque al abrir el archivo seguiría habiendo una variable que lo ve cerrado, y al cerrarlo, una que lo ve abierto. Aldrich lo resolvía con permisos, que dicen si una referencia es la única que hay <F id="10-2009-aldrich-et-al-typestate-oriented-programming-oopsla09" en="§3.3" />. En Rust, `abrir` y `cerrar` reciben `self`. Se quedan con el valor, y la variable de antes ya no se puede usar:
+
+<Codigo ejemplo="rasgos-en-rust/estado" archivo="viejo.rs" region="uso" />
+
+<Salida ejemplo="rasgos-en-rust/estado" paso="viejo" />
+
+En el instrumento puedes llamar a los métodos en el orden que quieras y ver qué líneas compilan.
+
+<Instrumento id="ins-estado-de-tipo" escena="archivo" />
+
+### ¿Lo sabe usar la gente?
+
+<Desarrolla tema="tipos-avanzados-y-personas" />
+
+Que un compilador detecte más errores no quiere decir que se programe mejor. Puede que nadie consiga que el programa compile. En 2020, un grupo en el que estaba el propio Aldrich lo probó con veinte personas <F id="10-2020-coblenz-aldrich-myers-sunshine-ownership-and-typestate-obsidian" en="§8.2 y §9.2" />. Todas sabían Java. Diez usaron Obsidian, un lenguaje con propiedad y estados de tipo para escribir contratos en una cadena de bloques. Las otras diez, Solidity, que es el habitual y no tiene ninguna de las dos cosas. Casi ninguna conocía su lenguaje, y dedicaron alrededor de hora y media a aprenderlo.
+
+En una de las tareas había que completar una subasta. La terminaron bien siete de las diez de Obsidian y dos de las diez de Solidity. Otras siete de Solidity la dieron por acabada, y en las siete se podía perder el dinero de alguna puja, que en Obsidian no compila. El tiempo medio de quienes dijeron haber terminado fue de 12 minutos en los dos grupos.
+
+En otra tarea había que usar la propiedad para arreglar un fallo, y lo consiguieron seis de diez. Son pocas personas, una tarde y un lenguaje que no es Rust. Además podían compilar y no ejecutar, así que un fallo que habría salido al probar el programa contó como fallo. Lo que se ve es que estas ideas se aprenden en unas horas lo bastante como para que ayuden, y que a algunos se les atragantan.
+
+## Cuatro lenguajes con la misma lista
+
+<Desarrolla tema="rust-en-el-comparador" />
+
+En el laboratorio están la función genérica y la de `dyn` una al lado de la otra. Al añadir un triángulo, una tiene un bucle más y la otra no. Fíjate también en lo que cambia en la memoria, porque las figuras de la genérica van seguidas y las otras están repartidas:
+
+<Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/rust-monomorfizacion-y-dyn" />
+
+Con lo que ya sabes de los volúmenes anteriores se puede hacer la tabla entera:
+
+| | Plantilla de C++ | Genérico de Java | Genérico de Rust | `dyn` de Rust |
+|---|---|---|---|---|
+| Copias del código | Una por tipo | Una | Una por tipo | Una |
+| Cuándo se comprueba el cuerpo | Al usarla con un tipo | Al escribirla | Al escribirla | Al escribirla |
+| Qué queda del tipo al ejecutar | Nada, está en la copia | Se ha borrado | Nada, está en la copia | Una tabla |
+| Dónde está la tabla | No hay | En la clase del objeto | No hay | En el puntero |
+| Una lista de `int` | Los números seguidos | Objetos `Integer` | Los números seguidos | No se usa para esto |
+
+Rust comprueba como Java y genera como C++. La primera mitad evita los errores de cien líneas de las plantillas. La segunda evita las cajas de Java. A cambio se escribe más, porque todo lo que se use de `T` hay que ponerlo en los límites.
+
+## Ediciones
+
+<Desarrolla tema="edicion-2024" />
+
+Desde la 1.0, Rust promete que un programa que compila seguirá compilando con las versiones siguientes. Y a veces hace falta un cambio que rompe programas, como convertir `async` en palabra reservada. La solución son las ediciones. Cada paquete dice cuál usa, en su `Cargo.toml`:
+
+```toml
+[package]
+name = "notas"
+edition = "2024"
+```
+
+El mismo compilador entiende todas, y un paquete de la edición 2024 puede usar otro de la 2015, porque por dentro acaban siendo lo mismo <F id="10-2026-rust-edition-guide-print" en="«What are Editions?» y «Editions do not split the ecosystem»" />. Lo que no rompe nada llega a todas. Los tipos asociados con parámetros y los números en los tipos funcionan igual en la 2018.
+
+<Hito id="ms-2025-rust-edition-2024-std-primitives">La de 2024</Hito> salió con la versión 1.85. Uno de sus cambios tiene que ver con el capítulo anterior. Esta función devuelve `impl Display`, que quiere decir «algo que se puede escribir, y no digo qué»:
+
+<Codigo ejemplo="rasgos-en-rust/edicion" archivo="captura.rs" />
+
+Con la edición 2021 compila:
+
+<Salida ejemplo="rasgos-en-rust/edicion" paso="captura-2021" />
+
+Y con la 2024 no:
+
+<Salida ejemplo="rasgos-en-rust/edicion" paso="captura-2024" />
+
+En la 2021 se daba por hecho que el resultado no guardaba ninguna referencia, salvo que la firma lo dijera, así que al devolver un iterador que mira algo prestado había que escribirlo. En la 2024 es al revés <F id="10-2026-rust-edition-guide-print" en="«RPIT lifetime capture rules»" />. Quien quiera decir que no se queda con nada lo escribe con `use<>`, como propone el mensaje.
+
+El otro cambio que se nota enseguida está en los atributos. `no_mangle` pone a una función el nombre tal cual, sin adornos, y si ese nombre es el de una función de C puede romper el programa entero sin que haya ningún `unsafe`. Este programa define una función `write` que no escribe nada, que es justo el nombre de la que usa la biblioteca para escribir en la pantalla:
+
+<Codigo ejemplo="rasgos-en-rust/edicion" archivo="atributo.rs" />
+
+Con la 2021 compila sin un aviso, y el «hola» se pierde:
+
+<Salida ejemplo="rasgos-en-rust/edicion" paso="atributo-2021" />
+
+En la 2024 hay que escribir que el atributo es peligroso <F id="10-2026-rust-edition-guide-print" en="«Unsafe attributes»" />:
+
+<Salida ejemplo="rasgos-en-rust/edicion" paso="atributo" />
+
+`cargo fix --edition` hace casi todos estos cambios solo.
+
+## Ejercicios
+
+<Ejercicio id="cinco-rasgos" titulo="Cinco rasgos" tipo="lapiz">
+
+De estos cinco rasgos, di cuáles se pueden usar con `dyn`. Para los que no, explica qué habría que poner en la tabla que no se puede poner, y cambia lo mínimo para que se pueda.
+
+<Codigo ejemplo="rasgos-en-rust/ej-cinco" archivo="cinco.rs" />
+
+<Pista>
+
+Ponte en el lugar de quien llama. Tiene dos direcciones y no sabe el tipo. ¿Puede preparar los argumentos? ¿Puede recibir el resultado?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="rasgos-en-rust/ej-cinco" paso="cinco" />
+
+`Sonar` y `Gastar` se pueden usar. En `Gastar`, `nuevo` no recibe ningún valor, así que no habría de dónde sacar la tabla, y por eso lleva `where Self: Sized`. `gastar` recibe un `Box<Self>`, que es un puntero.
+
+`Copiar` devuelve un `Self`, del que no se sabe el tamaño. Puede devolver un `Box<dyn Copiar>`, que son 16 bytes sea lo que sea.
+
+`Etiqueta` tiene una constante. La tabla solo sirve para llamar a funciones, así que la constante puede pasar a ser un método que la devuelva.
+
+`Comparar` es el más interesante. Se puede recibir una dirección, pero nadie asegura que el otro sea del mismo tipo. Comparar un cuadrado con lo que hay en la dirección de un rectángulo sería leer basura. Tendría que recibir un `&dyn Comparar` y comparar algo que tengan los dos.
+
+El error más probable es dar por bueno `Comparar` porque recibe una referencia, que siempre mide lo mismo. El problema no es el tamaño.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-estados" titulo="Un estado más" tipo="instrumento">
+
+En el instrumento, el archivo tiene dos estados. Añade un tercero, «al final», al que se llega leyendo la última línea, y en el que se puede cerrar y volver al principio, pero no leer. Después busca una secuencia de llamadas que compile y que tú no querías permitir.
+
+<Pista>
+
+Cuando `leer` recibe `&self`, no puede cambiar el tipo de nadie.
+
+</Pista>
+
+<Solucion>
+
+`leer` tiene que pasar a recibir `self`, y devolver el archivo en el estado en que haya quedado. Como no se sabe al compilar si la línea leída era la última, el resultado es un `enum` con dos casos, uno para cada estado. Quien llama tiene que mirar cuál es antes de seguir.
+
+La secuencia que se cuela es no cerrar. Se puede abrir un archivo, leer una línea y no volver a tocarlo. Los tipos dicen qué se puede hacer, y no obligan a hacerlo. Para eso está el destructor, que cierra lo que haya quedado abierto.
+
+El error más probable es dejar `leer` con `&self` y añadir un campo que diga si se ha llegado al final. Funciona, y vuelve a ser una comprobación al ejecutar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-errores" titulo="Dos errores" tipo="codigo">
+
+`sumar` abre un archivo y suma los números que hay, uno por línea. Puede fallar de dos maneras, y tiene un tipo para contarlo, pero no compila:
+
+<Codigo ejemplo="rasgos-en-rust/ej-errores" archivo="original.rs" />
+
+Haz que compile sin tocar `sumar` ni `main`.
+
+<Pista>
+
+Lee la nota del final de cada error. Dice qué `impl` está buscando.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="rasgos-en-rust/ej-errores" archivo="arreglada.rs" region="conversiones" />
+
+<Salida ejemplo="rasgos-en-rust/ej-errores" paso="arreglada" />
+
+Cada `?` busca la conversión desde el error que tiene delante. Son dos tipos de partida, así que son dos implementaciones del mismo rasgo, y por eso `From` lleva el tipo como parámetro y no como tipo asociado.
+
+El error más probable es cambiar el resultado por `Box<dyn Error>`. Compila y es una buena solución en otros casos, pero hay que tocar `sumar`, y quien la llame ya no puede distinguir un archivo que falta de un número mal escrito.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-conexion" titulo="Una conexión" tipo="diseno">
+
+Una conexión con un servidor tiene que identificarse antes de enviar nada. Esta versión lleva el estado en el tipo:
+
+<Codigo ejemplo="rasgos-en-rust/ej-conexion" archivo="tipos.rs" />
+
+<Salida ejemplo="rasgos-en-rust/ej-conexion" paso="tipos" />
+
+Alguien quiere guardar en una lista todas las conexiones abiertas, estén identificadas o no, y no le compila. Explica por qué. Propón cómo hacerlo, y di en qué clase de programa dejarías el estado en el tipo y en cuál lo guardarías en un campo.
+
+<Pista>
+
+En una lista, todos los elementos son del mismo tipo. ¿Qué tipo podría ser el de «una conexión en cualquier estado»?
+
+</Pista>
+
+<Solucion>
+
+Son dos tipos, y un vector lleva uno:
+
+<Salida ejemplo="rasgos-en-rust/ej-conexion" paso="lista" />
+
+Se puede hacer un `enum` con un caso para cada estado:
+
+<Codigo ejemplo="rasgos-en-rust/ej-conexion" archivo="con-enum.rs" region="cualquiera" />
+
+<Salida ejemplo="rasgos-en-rust/ej-conexion" paso="con-enum" />
+
+Dentro de la lista, el estado vuelve a saberse al ejecutar, y hay que mirarlo con un `match`. En cuanto se saca una conexión y se sabe cuál es, los métodos vuelven a estar comprobados. También vale una lista por estado, si nunca hace falta recorrerlas juntas.
+
+Yo dejaría el estado en el tipo cuando el protocolo se sigue en una función o en unas pocas, de arriba abajo, como al montar una petición o al arrancar un aparato. Lo pondría en un campo si el estado cambia por cosas que llegan de fuera, como en un servidor con miles de conexiones que avanzan cuando les toca. Ahí casi todo el código trabaja sin saber en qué estado está cada una, y los tipos no ayudan.
+
+Fíjate en que `identificar` devuelve la conexión también cuando falla. Si no lo hiciera, una clave mal escrita obligaría a conectar otra vez, porque se la ha quedado.
+
+El error más probable es usar `dyn` con un rasgo que cumplan los dos estados. La lista compila, y solo se puede hacer con cada conexión lo que esté en los dos, así que `enviar` se queda fuera.
+
+</Solucion>
+
+</Ejercicio>

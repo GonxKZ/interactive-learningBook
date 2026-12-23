@@ -33,7 +33,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: '17-2026-w3c-wgsl-spec', lugar: '§15.6.3 y §13.3.1.1.18' },
+    { recurso: '17-2026-w3c-wgsl-spec', lugar: '§15.5 y §13.3.1.1.18' },
     { recurso: '17-2026-khronos-opencl-3-0-spec', lugar: 'págs. 34 y 35' },
     { recurso: '17-2025-khronos-sycl-2020-spec', lugar: 'pág. 36' },
   ],

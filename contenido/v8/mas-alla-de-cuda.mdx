@@ -75,7 +75,7 @@ El arreglo es preguntar cuántos son:
 
 <Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="suma.wgsl" region="con-los-que-haya" />
 
-Esta da 65 536 en los tres. La norma promete que el tamaño es una potencia de dos entre 4 y 128 <F id="17-2026-w3c-wgsl-spec" en="§15.6.3" />, y por eso basta con ir partiendo por la mitad. Pero es más fácil pedir la suma del subgrupo ya hecha, que es lo que hay en la fila `hecha`:
+Esta da 65 536 en los tres. La norma promete que el tamaño es una potencia de dos entre 4 y 128 <F id="17-2026-w3c-wgsl-spec" en="§15.5" />, y por eso se puede ir partiendo por la mitad. Lo que no promete es que el subgrupo esté lleno. Con un bloque de 10 hilos en la RTX habría sitio para 32 y solo 10 pidiendo números, y el bucle volvería a preguntar por hilos que no existen. Con bloques de 256 no pasa en ninguna de estas tres. Para no depender de eso se puede pedir la suma del subgrupo ya hecha, que es lo que hay en la fila `hecha`:
 
 <Codigo ejemplo="mas-alla-de-cuda/en-una-pagina" archivo="suma.wgsl" region="hecha" />
 
@@ -120,7 +120,7 @@ En OpenMP y en OpenACC casi nunca hace falta nombrar las piezas, porque las repa
 
 Con los nombres hay dos trampas. `local` es la memoria del bloque en OpenCL, y en CUDA la memoria local es la de un solo hilo, que está <C id="registros-de-gpu">en la memoria de la tarjeta</C>. Son casi lo contrario. La otra es el tamaño de lo que se lanza. En CUDA y en WebGPU se dice cuántos bloques, y en OpenCL y en SYCL, cuántos hilos. Con bloques de 256, copiar el número sin mirar lanza un trabajo 256 veces más pequeño o 256 veces más grande.
 
-Hay algo en lo que coinciden todas. Ninguna tiene una barrera para todos los bloques. La norma de OpenACC avisa de que programarla a mano probablemente falle <F id="17-2022-openacc-3-3-spec" en="pág. 11" />, por lo mismo que en CUDA. Los bloques que esperan pueden estar ocupando el sitio de los que faltan por llegar.
+Hay algo en lo que coinciden todas. En un lanzamiento corriente no se puede esperar a todos los bloques. La norma de OpenACC avisa de que programar esa barrera a mano probablemente falle <F id="17-2022-openacc-3-3-spec" en="pág. 11" />, porque los bloques que esperan pueden estar ocupando el sitio de los que faltan por llegar. CUDA tiene <C id="comunicacion-entre-hilos-de-gpu">un lanzamiento aparte</C> en el que sí se puede, y solo admite los bloques que caben a la vez. HIP tiene otro igual <F id="17-2026-amd-rocm-hip-model" en="§Cooperative groups thread model" />.
 
 ## HIP cambia los nombres
 
@@ -134,7 +134,7 @@ Hemos escrito en CUDA el mismo programa de los unos. Este es el kernel:
 
 En la RTX 4070 da 65 536. Se lo hemos pasado a `hipify-perl`, que son un millón de caracteres de Perl y se ejecuta sin instalar nada más.
 
-<Predice id="lineas-del-kernel" pregunta="El programa tiene 28 líneas y el kernel, 7. ¿Cuántas líneas del kernel cambia hipify?">
+<Predice id="lineas-del-kernel" pregunta="El kernel de este programa tiene 7 líneas. ¿Cuántas cambia hipify?">
   <Opcion>Las 7</Opcion>
   <Opcion>Las 3 donde sale algo del warp, para ponerlas a 64</Opcion>
   <Opcion correcta>Ninguna</Opcion>
@@ -274,7 +274,7 @@ El archivo entero son 1368 bytes, y empieza por el número `07230203`, que es co
 
 El −59 significa que ningún dispositivo admite lenguajes intermedios <F id="17-2026-khronos-opencl-3-0-spec" en="pág. 310" />. Ya lo había dicho antes, donde ponía «ninguno». Recibir SPIR-V es una de las cosas que la 3.0 dejó como opcionales.
 
-A Vulkan sí hay que dárselo en SPIR-V, y tampoco valdría este archivo. Las primeras líneas declaran qué va a usar, y dicen `Kernel` y `Addresses`. Es la manera de OpenCL, con punteros. En Vulkan un kernel es de la clase `GLCompute` y va por la de los sombreadores <F id="17-2025-khronos-spirv-unified-spec" en="pág. 55 del PDF" />. El formato es uno solo y hay dos dialectos, y cada compilador escribe el que le pidas.
+A Vulkan sí hay que dárselo en SPIR-V, y tampoco valdría este archivo. Las primeras líneas declaran qué va a usar, y dicen `Kernel` y `Addresses`. Es la manera de OpenCL, con punteros. En Vulkan un kernel es de la clase `GLCompute`, y se escribe como los programas de dibujar, con los búferes numerados <F id="17-2025-khronos-spirv-unified-spec" en="pág. 55 del PDF" />. El formato es uno solo y hay dos dialectos, y cada compilador escribe el que le pidas.
 
 SPIR-V casi nunca se escribe a mano. Sale de otros lenguajes, y en la norma hay una lista con los que tienen número asignado. Entre los últimos están WGSL, Rust y Zig <F id="17-2025-khronos-spirv-unified-spec" en="pág. 54 del PDF" />.
 

@@ -22,7 +22,7 @@ const lamina: Lamina = {
     hip('§Hierarchical thread model'),
     opencl('págs. 34 a 37'),
     sycl('pág. 36'),
-    wgsl('§14.3 y §15.6.3'),
+    wgsl('§14.3 y §15.5'),
     metal('pág. 153'),
     vulkan('§vkCmdDispatch'),
   ],
@@ -72,7 +72,7 @@ const lamina: Lamina = {
         'Es la única pieza cuyo tamaño no elige quien escribe el programa.',
       ],
       termino: 'subgrupo',
-      cita: wgsl('§15.6.3'),
+      cita: wgsl('§15.5'),
     },
     {
       id: 'hilo',

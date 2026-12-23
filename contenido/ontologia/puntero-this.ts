@@ -16,7 +16,7 @@ export default definirTermino({
       palabra: 'self',
       idioma: 'en',
       aclaracion:
-        'En Python y en Rust es un parámetro que se escribe en la lista y al que se le podría dar otro sentido. En C++ el compilador lo pone sin que se vea.',
+        'En Python y en Rust se escribe en la lista de parámetros, el primero. En C++ el compilador lo pone sin que se vea.',
     },
   ],
   lenguajes: {

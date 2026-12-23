@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Función de una clase, con su mismo nombre y sin tipo de respuesta, que se ejecuta al crear cada [[objeto]]. Cuando empieza su cuerpo, los miembros ya están inicializados, en el orden en que se declararon.',
   frontera:
-    'El constructor no pide la memoria, que ya está reservada cuando empieza. Si lanza una excepción, el objeto no ha llegado a existir. Se destruyen los miembros que ya estaban hechos, y el destructor del conjunto no se ejecuta. Hay clases sin ningún constructor escrito, y entonces el compilador pone los suyos.',
+    'El constructor no pide la memoria, que ya está reservada cuando empieza. Si lanza una excepción, el objeto no ha llegado a existir. Se destruyen los miembros que ya estaban hechos, y el destructor del conjunto no se ejecuta. Con un constructor que delega en otro cambia una cosa. Cuando el otro termina, el objeto ya está hecho, y si después lanza el que delega, sí se ejecuta su destructor. Hay clases sin ningún constructor escrito, y entonces el compilador pone los suyos.',
   falsosAmigos: [
     {
       palabra: 'new',

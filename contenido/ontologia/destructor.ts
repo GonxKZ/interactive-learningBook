@@ -29,7 +29,10 @@ export default definirTermino({
     c: {
       noExiste: 'Se escribe una función que recoge y se la llama a mano antes de cada salida.',
     },
-    cpp: { como: 'Lo llama el compilador al final del bloque.', codigo: '~Archivo() { std::fclose(f_); }' },
+    cpp: {
+      como: 'El compilador pone la llamada al final del bloque.',
+      codigo: '~Archivo() { std::fclose(f_); }',
+    },
     java: {
       noExiste:
         'Los objetos los recoge el recolector de basura sin avisar. Para cerrar algo en un punto fijo están el método `close` y el bloque `try` con recursos.',

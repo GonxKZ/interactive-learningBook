@@ -34,7 +34,7 @@ export default definirTermino({
         'class Fraccion {\npublic:\n    int denominador() const { return den_; }\n\nprivate:\n    int den_;\n};',
     },
     java: {
-      como: 'Con campos `private`. Además del compilador lo comprueba la máquina virtual al cargar el código.',
+      como: 'Con campos `private`. Además del compilador lo comprueba la máquina virtual, cuando el código usa ese nombre por primera vez.',
     },
     python: {
       como: 'Es un acuerdo. Un nombre que empieza por `_` pide que no lo toquen, y el lenguaje no lo impide.',

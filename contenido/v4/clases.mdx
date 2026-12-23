@@ -97,7 +97,7 @@ El verbo de la norma es *nombrar*. Se comprueba quién escribe el nombre `den_` 
   ejemplo="clases/copiar-bytes"
   paso="ejecutar"
 >
-  <Opcion salida="error">No compila, porque `num_` y `den_` son privados</Opcion>
+  <Opcion salida="error">No compila</Opcion>
   <Opcion salida="terminate">Compila y muere con la excepción del constructor</Opcion>
   <Opcion salida="3/0">Escribe `3/0`</Opcion>
   <Respuesta>
@@ -141,14 +141,14 @@ El tercero, el que no recibe nada, es el *constructor por defecto*. Con `= defau
   <Opcion salida={'d existe\n  no hay d'}>Las dos cosas</Opcion>
   <Respuesta>
 
-Solo la segunda. El constructor lanza y no termina, y un objeto cuyo constructor no termina no llega a existir. El programa salta al `catch`, donde `d` ni siquiera se puede nombrar.
+Solo la segunda. El constructor lanza y no termina, así que la fracción no llega a existir. El programa salta al `catch`, donde `d` ni siquiera se puede nombrar.
 
 <Salida ejemplo="clases/nacer" paso="ejecutar" />
 
   </Respuesta>
 </Predice>
 
-Fíjate también en el orden de `b`. Primero escribe el constructor encargado, y solo cuando ha acabado se ejecuta el cuerpo del que delega.
+Fíjate también en el orden de `b`. Primero escribe el constructor encargado, y solo cuando ha acabado se ejecuta el cuerpo del que delega. En ese momento el objeto ya está hecho. Si lanzara ese segundo cuerpo, la fracción se destruiría como cualquier otra <F id="07-spec-2023-wg21-cpp23-n4950" en="§14.3, párr. 4" />.
 
 {/* sin enlazar: código de error */}
 
@@ -177,7 +177,7 @@ Nace antes el ancho, que en la clase está declarado antes. El orden en que se e
   </Respuesta>
 </Predice>
 
-Los miembros se inicializan en el orden en que están declarados en la clase, se ponga como se ponga la lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 13" />. La norma da la razón en una nota. Una clase puede tener varios constructores con las listas en órdenes distintos, y al final los miembros se destruyen al revés de como nacieron. Para que haya un «al revés», el orden tiene que ser uno.
+Los miembros se inicializan en el orden en que están declarados en la clase, se ponga como se ponga la lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 13" />. Una nota de la norma dice por qué, y es para que se puedan destruir al revés de como nacieron. Se entiende pensando en una clase con dos constructores y las listas en órdenes distintos. El destructor es uno solo y no sabe cuál de los dos se usó, así que el orden tiene que estar fijado de antemano.
 
 Cuando un miembro se calcula con otro, no saberlo sale caro. Este tramo guarda dónde empieza y dónde acaba:
 
@@ -191,7 +191,11 @@ Con `-O2`, GCC escribe 5, como si `inicio_` valiera 0. Clang sin optimizar, tamb
 
 <Salida ejemplo="clases/orden-de-los-miembros" paso="clang-optimizando" />
 
-Es la respuesta correcta, y por eso es la peor de las cuatro. En su ensamblador hay un 105 escrito tal cual. Al hacer la cuenta mientras compilaba, usó el valor que `inicio_` iba a tener después. Quien pruebe el programa solo así lo dará por bueno. Los dos compiladores avisan, si se les pide:
+Es la respuesta correcta, y por eso es la peor de las cuatro. En su ensamblador hay un 105 escrito tal cual. Al hacer la cuenta mientras compilaba, usó el valor que `inicio_` iba a tener después. Quien pruebe el programa solo así lo dará por bueno. Si los dos números llegan de fuera, ese mismo Clang no puede hacer la cuenta por adelantado y también falla:
+
+<Salida ejemplo="clases/orden-de-los-miembros" paso="clang-de-fuera" />
+
+Los dos compiladores avisan, si se les pide:
 
 <Salida ejemplo="clases/orden-de-los-miembros" paso="avisos-gcc" />
 
@@ -215,7 +219,7 @@ Depende de la <T id="duracion-de-almacenamiento">duración de almacenamiento</T>
   ejemplo="clases/cuatro-muertes"
   paso="ejecutar"
 >
-  <Opcion>Nada, porque el programa ha terminado</Opcion>
+  <Opcion>Nada</Opcion>
   <Opcion salida={'main\nmuere primero\nmuere segundo\nmuere global\nmuere fijo'}>Mueren `primero`, `segundo`, `global` y `fijo`, en ese orden</Opcion>
   <Opcion salida={'main\nmuere segundo\nmuere primero\nmuere fijo\nmuere global'}>Mueren `segundo`, `primero`, `fijo` y `global`, en ese orden</Opcion>
   <Respuesta>
@@ -314,8 +318,8 @@ Para C, entonces, una función miembro es una función con un nombre muy feo. ¿
 <Codigo ejemplo="clases/por-dentro" archivo="desde-c.c" />
 
 <Predice id="llamar-desde-c" pregunta="Se compila este archivo de C y se enlaza con el objeto que salió de `fraccion.cpp`. ¿Qué pasa?" ejemplo="clases/por-dentro" paso="desde-c">
-  <Opcion salida="undefined reference">No enlaza, porque C no conoce las clases</Opcion>
-  <Opcion salida="3/4">Escribe `3/4`, porque `num_` es privado y no cambia</Opcion>
+  <Opcion salida="undefined reference">No enlaza</Opcion>
+  <Opcion salida="3/4">Escribe `3/4`</Opcion>
   <Opcion salida="7/4">Escribe `7/4`</Opcion>
   <Respuesta>
 
@@ -522,7 +526,7 @@ La tercera está mal, y el fallo es nuestro. Un medio y dos cuartos son el mismo
 
 <Codigo ejemplo="clases/iguales" archivo="reducida.cpp" region="clase" />
 
-`std::gcd` da el máximo común divisor, siempre positivo <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.10.14, párr. 3" />. El constructor divide por él los dos números y, si el de abajo era negativo, cambia el signo de los dos. (Con el `int` más pequeño de todos no funciona, porque su valor sin signo no cabe en otro `int`.) Ahora la invariante dice que `den_` es mayor que 0 y que no hay nada más por lo que dividir.
+`std::gcd` da el máximo común divisor, siempre positivo <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.10.14, párr. 3" />. El constructor divide por él los dos números y, si el de abajo era negativo, cambia el signo de los dos. (Con el `int` más pequeño de todos no funciona, porque su valor absoluto no cabe en otro `int`.) Ahora la invariante dice que `den_` es mayor que 0 y que no hay nada más por lo que dividir.
 
 <Salida ejemplo="clases/iguales" paso="reducida" />
 

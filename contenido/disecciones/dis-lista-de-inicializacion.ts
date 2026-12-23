@@ -90,10 +90,10 @@ const diseccion: Diseccion = {
       padre: 'lista/inicio',
       nombre: '`inicio_`',
       categoria: 'norma',
-      queEs: 'Delante de las llaves va siempre el nombre de un miembro.',
+      queEs: 'Delante de las llaves va el nombre de lo que se inicializa, que aquí es un miembro.',
       porQue: 'Dice cuál de ellos se está inicializando.',
       detalle: [
-        'El guion bajo del final es una costumbre para distinguir el miembro del parámetro. Podrían llamarse igual, porque el compilador sabe que fuera de las llaves solo cabe un miembro.',
+        'El guion bajo del final es una costumbre para distinguir el miembro del parámetro. Podrían llamarse igual, porque el compilador sabe que fuera de las llaves no cabe un parámetro.',
       ],
     },
     {

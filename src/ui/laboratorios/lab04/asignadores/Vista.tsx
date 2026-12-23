@@ -2,7 +2,7 @@
  * El programa, impreso arriba. Debajo, el terreno de cada asignador en una tira a escala, y los recortes de papel en
  * los que lo ha partido, en el orden de sus direcciones y con lo que mide cada parte escrito.
  */
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { trozosDe } from '#dominio/laboratorios/lab04/asignadores/asignadores.ts';
 import type { EstadoDeAsignador } from '#dominio/laboratorios/lab04/asignadores/asignadores.ts';
@@ -463,7 +463,10 @@ function Mandos({
   readonly tamanos: readonly number[];
   readonly elegido: string | null;
 }) {
-  const suyo = porLiberar(estado, elegido);
+  // La nota de un bloque tapa estos botones. Al cerrarla ya no hay nada elegido, y se sigue queriendo liberar ese.
+  const [ultimo, setUltimo] = useState<string | null>(null);
+  if (elegido !== null && elegido !== ultimo) setUltimo(elegido);
+  const suyo = porLiberar(estado, elegido ?? ultimo);
   return (
     <div className="reparto__mandos">
       {tamanos.map((bytes) => (

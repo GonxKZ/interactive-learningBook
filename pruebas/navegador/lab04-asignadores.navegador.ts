@@ -73,10 +73,14 @@ test('el lector pide, libera el que ha tocado y lo vacía todo', async ({ page }
   const mesa = await abrir(page, 'rompelo-tu');
   const antes = await bloquesDe(mesa, 'lista').count();
   await boton(mesa, 'Pide 24 bytes').click();
-  await expect(bloquesDe(mesa, 'lista')).toHaveCount(antes + 1);
+  await boton(mesa, 'Pide 56 bytes').click();
+  await expect(bloquesDe(mesa, 'lista')).toHaveCount(antes + 2);
   const suyo = bloquesDe(mesa, 'lista').last();
   const id = ((await suyo.getAttribute('data-pieza')) ?? '').replace('lista/bloque/', '');
   await suyo.click();
+  await expect(mesa.locator('.nota')).toBeVisible();
+  // La nota puede quedar encima de los botones. Al cerrarla se sigue ofreciendo el mismo.
+  await page.keyboard.press('Escape');
   await boton(mesa, `libera ${id}`).click();
   await expect(pieza(mesa, `lista/bloque/${id}`)).toHaveCount(0);
   await boton(mesa, 'vacía').click();

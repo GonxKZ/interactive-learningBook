@@ -339,13 +339,13 @@ const banco = ({ leidos, escrito }: Momento): readonly Solido[] => [
         SUELO + 0.4,
         -4.6 + (fila - 1.5) * (CASILLA + 0.1),
       ],
-      mide: [0.92, enUso ? 0.9 : 0.35, 1],
+      mide: [0.96, enUso ? 0.9 : 0.35, 1],
       material: 'papel',
       tono: fila % 2 === 0 ? 0.2 : -0.05,
       ...(enUso ? { luz: 0.5 } : {}),
       aparte: [0, VUELO + fila * 0.5, 0],
       turno: 0.4,
-      impresos: enCodigo(nombre, 0.36),
+      impresos: enCodigo(nombre, 0.38),
     };
   }),
 ];

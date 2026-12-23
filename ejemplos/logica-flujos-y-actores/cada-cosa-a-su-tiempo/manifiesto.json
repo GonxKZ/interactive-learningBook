@@ -1,0 +1,21 @@
+{
+  "id": "logica-flujos-y-actores/cada-cosa-a-su-tiempo",
+  "titulo": "Un programa escrito en cualquier orden",
+  "archivos": [
+    "orden.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutar cada línea cuando tiene sus datos",
+      "orden": "python3 orden.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "total = 222"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

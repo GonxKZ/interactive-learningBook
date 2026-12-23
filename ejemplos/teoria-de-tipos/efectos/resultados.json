@@ -1,0 +1,75 @@
+{
+  "id": "teoria-de-tipos/efectos",
+  "huella": "d8bd223a8ce965a68a829861fa817cf897fae5fdd91dca8d84b59718e07a2285",
+  "huellas": {
+    "manifiesto": "b0a7829bec7881469c1b22a580cf2e1dcd2c0f44188c6fe0ac569ac87dfe0924",
+    "archivos": [
+      {
+        "nombre": "tipo.cpp",
+        "huella": "8b62d9359f3a069f1b466e074632109218e046b02cfda6144f194dfc2c43980c"
+      },
+      {
+        "nombre": "miente.cpp",
+        "huella": "f15831aa401d8fe79c830dbf786b23337912070bfbf0a42b5f0c62756f0dd34d"
+      },
+      {
+        "nombre": "Efectos.java",
+        "huella": "e77f1fb305f6b2d659fd887768e42c198802ffa9811f2db6e26a3c706ed0ccdd"
+      },
+      {
+        "nombre": "sin-reservar.cpp",
+        "huella": "a1fd901bc99f7164980cb23e046abbaba3cd667aa53dd26327dda2836c1251d6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:24:03.819Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tipo.cpp:9:27: error: invalid conversion from ‘void (*)()’ to ‘void (*)() noexcept’ [-fpermissive]\n    9 | void (*otro)() noexcept = cualquiera;\n      |                           ^~~~~~~~~~\n      |                           |\n      |                           void (*)()\n"
+    },
+    {
+      "id": "tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c tipo.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "tipo.cpp:9:8: error: cannot initialize a variable of type 'void (*)() noexcept' with an lvalue of type 'void ()': different exception specifications\n    9 | void (*otro)() noexcept = cualquiera;\n      |        ^                  ~~~~~~~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "miente",
+      "orden": "g++ -std=c++23 -w miente.cpp -o miente && ./miente",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no era verdad\n"
+    },
+    {
+      "id": "java",
+      "orden": "javac Efectos.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Efectos.java:9: error: unreported exception IOException; must be caught or declared to be thrown\n        leer();\n            ^\n1 error\n"
+    },
+    {
+      "id": "nonblocking",
+      "orden": "clang++ -std=c++23 -Wfunction-effects -c sin-reservar.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-reservar.cpp:6:9: warning: function with 'nonblocking' attribute must not allocate or deallocate memory [-Wfunction-effects]\n    6 |     p = new int{7};\n      |         ^\n1 warning generated.\n"
+    }
+  ]
+}

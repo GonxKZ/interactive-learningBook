@@ -1,0 +1,573 @@
+En `libfisica.a` hemos guardado `avanza` y `rapidez`, ya compiladas. Con esa biblioteca y con `principal.o` tendría que salir el programa de las partículas.
+
+<Salida ejemplo="enlazador/orden" paso="delante" />
+
+`avanza` está en la biblioteca, y el enlazador acaba de abrirla. Cambiamos de sitio dos palabras de la orden.
+
+<Salida ejemplo="enlazador/orden" paso="detras" />
+
+Con otros dos enlazadores vale también el orden del principio.
+
+<Salida ejemplo="enlazador/orden" paso="otros" />
+
+Los tres han leído los mismos bytes. Se distinguen en cuándo mira cada uno dentro de la biblioteca, y eso se entiende siguiendo el trabajo de un enlazador desde que recibe el primer archivo.
+
+## Emparejar y después colocar
+
+<Desarrolla tema="que-hace-un-enlazador" />
+
+En <Hito id="ms-2007-taylor-linkers-abi-itanium">2007</Hito>, Ian Lance Taylor estaba escribiendo su tercer enlazador, y contó lo que sabía de ellos en una serie de veinte artículos. En el primero dice lo que hacen con pocas palabras. Un <Define id="enlazador">enlazador</Define> convierte archivos objeto en ejecutables y en bibliotecas compartidas <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 1" />.
+
+No le hace falta saber C ni ningún otro lenguaje, porque lo que le llega son nombres, bytes y huecos. Con ellos hace dos cosas. Primero empareja cada nombre que alguien usa con el sitio en que está definido. Después decide a qué dirección va cada sección, y como entonces todo tiene ya su dirección, puede rellenar los huecos <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 2" />.
+
+La segunda mitad la hicimos nosotros en <C id="archivos-objeto" />, con `carga.c`. La primera se quedó allí en un `strcmp`, porque solo había un nombre que buscar. En un programa de verdad son miles, repartidos en cientos de archivos, y algunos están repetidos.
+
+Cuando escribes `gcc principal.o fisica.o`, quien enlaza es `ld`. `gcc` le prepara una orden bastante larga, que desmontamos en <C id="compilar-un-programa-en-c" />.
+
+## Cada nombre, una definición
+
+<Desarrolla tema="resolver-simbolos" />
+
+El enlazador lleva dos listas. En una apunta los nombres que ya están definidos y en la otra los que alguien ha pedido y aún no han aparecido. De `principal.o` salen un nombre definido, `main`, y cuatro pendientes, que son `avanza`, `rapidez`, `pasos_dados` y `printf`. Al leer `fisica.o`, tres de esos cuatro pasan a la primera lista y en la segunda entra uno nuevo, `hypotf`. A este ir y venir se le llama <Define id="resolucion-de-simbolos">resolución de símbolos</Define>. Los nombres `static` no participan, y cada objeto puede tener su propio `doble` sin molestar a nadie.
+
+Si al acabar queda algo pendiente, sale el *undefined reference* del principio. El mensaje no dice que la función no exista. Dice que entre los archivos recibidos, y en el orden en que los ha recibido, no la ha encontrado, y señala qué objeto la pide. Suele faltar un archivo en la orden, aunque otras veces está y lo que falla es el nombre, porque se ha escrito de otra manera o porque un lado lo busca decorado y el otro lo ofrece sin decorar.
+
+En la otra lista también puede haber un problema. `atajo.c` trae una `rapidez` distinta de la que ya teníamos.
+
+<Codigo ejemplo="enlazador/orden" archivo="atajo.c" />
+
+<Salida ejemplo="enlazador/orden" paso="dos-veces" />
+
+Entre dos definiciones corrientes no elige, y tampoco mira si dicen lo mismo. Con las que se repiten a propósito, como las plantillas de C++, sí se queda con una y tira las demás (<C id="archivos-objeto" />).
+
+Hay un caso en el que un nombre sin definir no le molesta. Al construir una biblioteca compartida, GNU ld da por hecho que lo que falte lo pondrá quien la use, y el error aparece más tarde y en otra parte. Con `-Wl,-z,defs` se queja en el momento <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-z defs»" />.
+
+## Una caja de objetos
+
+<Desarrolla tema="bibliotecas-estaticas" />
+
+Una <Define id="biblioteca-estatica">biblioteca estática</Define> es un archivo `.a` con objetos dentro. La hemos hecho con `ar rcs`, y cada letra es una petición. La `r` mete los objetos, o cambia los que ya estén. La `c` crea el archivo sin avisar, y la `s` escribe un índice <F id="06-2026-gnu-binutils-manual" en="§1.1" />.
+
+<Salida ejemplo="enlazador/orden" paso="indice" />
+
+El índice dice qué objeto define cada nombre, y ahorra abrirlos todos. Cuando el enlazador llega a una biblioteca, mira si alguno de los nombres pendientes está en él. Si lo encuentra, saca ese objeto y lo trata como si lo hubieras escrito tú en la orden. Puede traer nombres pendientes nuevos, así que vuelve a mirar, hasta que la biblioteca no tenga nada más que dar <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 11" />.
+
+`resuelve.py` hace lo mismo con lo que dice `nm` de cada archivo.
+
+<Codigo ejemplo="enlazador/resuelve" archivo="resuelve.py" region="resolver" llamadas={['endswith(".o")', 'while utiles', 'tabla.pop']}>
+  1. Un objeto suelto entra siempre, haga falta o no.
+  2. De una biblioteca interesan los objetos que definan algo de lo que falta.
+  3. Se mete el primero y se vuelve a mirar. `mete` apunta lo que define y añade a los pendientes lo que pide.
+</Codigo>
+
+Entran solo los objetos que hacen falta.
+
+<Salida ejemplo="enlazador/orden" paso="entran" />
+
+`sopla` está en `viento.o` y se ha quedado fuera. `fisica.o` ha entrado con todo lo que tiene, y si el programa solo usara `rapidez` llevaría dentro `avanza` igualmente, porque el enlazador no parte los objetos. Por eso quien escribe una biblioteca para repartirla así suele poner cada función en su propio archivo. La de C tiene más de dos mil objetos.
+
+<Salida ejemplo="enlazador/orden" paso="glibc" />
+
+<Predice id="dos-en-biblioteca" pregunta="`atajo.o` define `rapidez`, y dentro de `libfisica.a` hay otra. ¿Qué pasa al enlazar `principal.o atajo.o libfisica.a`?">
+  <Opcion>Se usa la de `atajo.o`, que ha llegado antes</Opcion>
+  <Opcion>Se usa la de la biblioteca</Opcion>
+  <Opcion correcta>Da un error, porque `rapidez` está definida dos veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="enlazador/orden" paso="dos-en-biblioteca" />
+
+Para tener una `rapidez` no hacía falta abrir la biblioteca. Para tener `avanza` sí, y las dos están en el mismo objeto.
+
+  </Respuesta>
+</Predice>
+
+Falta el orden. GNU ld mira cada biblioteca una sola vez, cuando llega a ella <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-l»" />. Si `libfisica.a` va la primera, la lista de pendientes está todavía vacía y no hay nada que sacar. Después lee `principal.o`, aparece `avanza`, y ya no vuelve atrás. De ahí viene la costumbre de poner las bibliotecas al final, y cada una detrás de las que la necesitan.
+
+lld y mold apuntan qué ofrece cada biblioteca cuando pasan por ella, sin sacar nada, y lo recuerdan. Si un objeto pide `avanza` más tarde, saben de dónde sacarla <F id="06-2021-maskray-symbol-processing" en="«Archive processing»" />. Es cómodo, aunque así nadie se entera de que el orden está mal, y un programa que siempre se ha enlazado con lld puede fallar el primer día que alguien lo intente con el de GNU. Con `--warn-backrefs`, lld avisa de los nombres que ha tenido que ir a buscar hacia atrás.
+
+El instrumento deja ordenar los objetos y las bibliotecas, y elegir con qué reglas se leen.
+
+<Instrumento id="ins-resolver-simbolos" />
+
+## Nombres que ceden
+
+<Desarrolla tema="simbolos-debiles" />
+
+A veces se quiere dar una función por si nadie trae otra mejor, o usar una solo si existe. Este motor hace las dos cosas.
+
+<Codigo ejemplo="enlazador/debil" archivo="motor.c" llamadas={['const char *nombre', 'void graba', 'if (graba)']}>
+  1. `gnu::weak` hace débil la definición. Si aparece otra corriente con el mismo nombre, cede.
+  2. Aquí no se define nada, así que lo débil es el uso. Puede que `graba` no esté en ninguna parte.
+  3. Por eso se pregunta antes de llamarla.
+</Codigo>
+
+<Salida ejemplo="enlazador/debil" paso="solo" />
+
+Un <Define id="simbolo-debil">símbolo débil</Define> que se usa y nadie define no es un error. El enlazador le da la dirección 0 <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 5" />, y con eso funciona el `if`. En `nm`, la `W` es una definición débil y la `w`, un uso débil sin definición.
+
+<Salida ejemplo="enlazador/debil" paso="nombres" />
+
+Otro archivo trae las dos funciones.
+
+<Codigo ejemplo="enlazador/debil" archivo="propio.c" />
+
+<Salida ejemplo="enlazador/debil" paso="con-propio" />
+
+`motor.o` es el mismo de antes, sin tocar ni recompilar. En <C id="arranque-sin-sistema" /> se cambiaba así lo que hace un chip cuando le llega una interrupción.
+
+<Predice id="debil-en-biblioteca" pregunta="Guardamos `propio.o` en `libpropio.a` y enlazamos `motor.o libpropio.a`. ¿Qué escribe el programa?">
+  <Opcion>`motor de partículas` y `grabado el paso 1`, como antes</Opcion>
+  <Opcion>`motor de partículas` y `nadie graba`</Opcion>
+  <Opcion correcta>`motor de serie` y `nadie graba`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="enlazador/debil" paso="en-biblioteca" />
+
+De una biblioteca se saca lo que está pendiente, y aquí no hay nada pendiente, porque `nombre` ya está definida, aunque sea débil, y un uso débil no obliga a buscar <F id="06-2021-maskray-symbol-processing" en="«Archive processing»" />. El programa se enlaza sin un aviso y le faltan las dos funciones. Se arregla pidiendo la biblioteca entera.
+
+<Salida ejemplo="enlazador/debil" paso="entera" />
+
+  </Respuesta>
+</Predice>
+
+Lo de ceder solo cuenta al enlazar. Entre dos bibliotecas compartidas, al arrancar el programa vale la primera definición que se encuentre, sea débil o no <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5.2, p. 6" />.
+
+## Repartir direcciones
+
+<Desarrolla tema="colocar-y-relocalizar" />
+
+Con los nombres emparejados se sabe qué objetos forman el programa, y ya se pueden colocar. El enlazador junta las secciones que se llaman igual, una detrás de otra. Con `-Map` deja escrito dónde ha puesto cada una.
+
+<Salida ejemplo="enlazador/mapa" paso="mapa" />
+
+Las líneas sin sangrar son las secciones del ejecutable, y las demás, los trozos de que están hechas, cada uno con su dirección, su tamaño y el objeto del que viene. El código de `principal.o` está en `1150` y el de `fisica.o` en `12b0`, en el orden en que los hemos nombrado. Son direcciones contadas desde 0, porque este ejecutable se puede cargar en cualquier sitio y Linux les sumará a todas el mismo número cuando sepa cuál.
+
+`.text` empieza en `1060`, bastante antes de `main`.
+
+<Salida ejemplo="enlazador/mapa" paso="texto" />
+
+Delante va el código de arranque que añade el controlador. El byte de relleno que hay entre `principal.o` y `fisica.o` está porque la segunda pide empezar en un múltiplo de 16.
+
+En el mapa hay dos secciones que miden 0, las `.rodata.cst4` de los dos objetos. En los objetos no medían eso.
+
+<Salida ejemplo="enlazador/mapa" paso="constantes" />
+
+`principal.o` traía cuatro bytes, un 0,25, y `fisica.o` ocho, el −9,8 y el −0,9. Son las secciones con la `M` de <C id="archivos-objeto" />. El enlazador hace un solo montón con las constantes de todos los objetos y quita las repetidas, y el mapa ya no sabe de quién era cada una. En el ejecutable están las tres seguidas, desde `2004`.
+
+Ahora cada símbolo tiene dirección y se pueden rellenar los huecos, con la cuenta de siempre, S + A − P. Alguna vez el enlazador hace algo más y cambia también la instrucción. Dentro de dos apartados hay un caso.
+
+El orden de las secciones y la dirección de la primera los decide un <T id="guion-de-enlazado">guion de enlazado</T>. Si no le das ninguno usa el que lleva dentro, y para un programa de Linux casi nunca hay que cambiarlo.
+
+## Código que no sabe dónde está
+
+<Desarrolla tema="codigo-independiente-de-la-posicion" />
+
+Hasta aquí todo acababa en un solo archivo. Con una <T id="biblioteca-compartida">biblioteca compartida</T> no se copia nada. Se queda en el suyo, y la unión se hace cada vez que arranca el programa. Eso es el <Define id="enlazado-dinamico">enlazado dinámico</Define>.
+
+El ejecutable y la biblioteca caen en direcciones distintas en cada proceso, y a la vez sus páginas de código son las mismas para todos, así que nadie puede corregirlas. En <C id="del-archivo-al-proceso" /> vimos la salida, que es escribir distancias en vez de direcciones. A lo que está escrito así se le llama <Define id="codigo-independiente-de-la-posicion">código independiente de la posición</Define>.
+
+El `fisica.o` que hace GCC en Ubuntu ya está lleno de distancias. Vamos a convertirlo en una biblioteca.
+
+<Salida ejemplo="enlazador/copia" paso="sin-fpic" />
+
+Este mensaje lo conoce mucha gente, que hace lo que dice y sigue con lo suyo. Pero es raro, porque `pasos_dados` está definida en `fisica.c`, en el mismo objeto que la usa, y la distancia entre las dos cosas no va a cambiar nunca. El enlazador la sabe y se niega a escribirla.
+
+Hay tres maneras de compilar, y se distinguen en lo que dan por hecho.
+
+<Comparativa titulo="Cómo se lee una variable que está en otro archivo">
+
+| Opción | Qué da por hecho | Con GCC | Con Clang |
+|---|---|---|---|
+| `-fno-pic` | Que irá en un ejecutable <F id="06-2021-maskray-copy-relocations-canonical-plt" en="«Background»" /> | <Epi c="observacion">Directamente</Epi> | <Epi c="observacion">Directamente</Epi> |
+| `-fpie` | Que irá en un ejecutable, aunque no se sepa en qué dirección <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18, p. 294" /> | <Epi c="observacion">Directamente</Epi> | <Epi c="observacion">Con una dirección que saca de una tabla</Epi> |
+| `-fpic` | Nada. Puede acabar en una biblioteca <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18, p. 294" /> | <Epi c="observacion">Con una dirección que saca de una tabla</Epi> | <Epi c="observacion">Con una dirección que saca de una tabla</Epi> |
+
+</Comparativa>
+
+<Salida ejemplo="enlazador/oculta" paso="modos" />
+
+Con `-fpic`, la biblioteca sale y el programa funciona con ella.
+
+<Salida ejemplo="enlazador/copia" paso="con-fpic" />
+
+## La dirección se apunta aparte
+
+<Desarrolla tema="la-got" />
+
+En el rayo X, `leer` devuelve una variable que está definida tres líneas más arriba. Compara la primera capa con la segunda.
+
+<RayosX id="rx-la-got-antes-y-despues" />
+
+Con `-fpic` a secas, `leer` va a una casilla, saca de ella una dirección y con esa dirección lee la variable. La casilla está en la <Define id="got">GOT</Define>, una tabla de direcciones que cada archivo lleva entre sus datos. A la tabla sí se llega con una distancia, porque va en el mismo archivo que el código, y quien escribe en ella es el enlazador dinámico <F id="system-v-2025-amd64-psabi" en="§5.2, p. 82" />.
+
+La tabla tiene dos partes, `.got` para las variables y `.got.plt` para las funciones, y la segunda es la que a veces hay que dejar abierta para escribir en ella con el programa en marcha <F id="06-2021-maskray-all-about-got" en="«PT_GNU_RELRO»" />. De las funciones se ocupa el apartado siguiente.
+
+Son dos lecturas para una variable que está al lado. Antes de darlo por malo conviene ver dónde acaba esa variable cuando la usa un programa. Este compara su dirección con las del principio y el final del ejecutable, que son dos nombres que pone el propio enlazador.
+
+<Codigo ejemplo="enlazador/copia" archivo="donde.c" resalta="4, 12" />
+
+<Predice id="donde-vive" pregunta="`pasos_dados` está definida en `libfisica.so`, y este programa la lee. Mientras corre, ¿en qué archivo está la variable que usan los dos?">
+  <Opcion>En la biblioteca, que es quien la define</Opcion>
+  <Opcion correcta>En el ejecutable</Opcion>
+  <Opcion>Cada uno tiene la suya, y valen lo mismo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="enlazador/copia" paso="donde" />
+
+`donde.c` se compiló con `-fpie`, y GCC dio por hecho que la variable estaría en el ejecutable, a una distancia fija. El enlazador ha hecho que sea verdad.
+
+  </Respuesta>
+</Predice>
+
+Estos son los nombres de los dos archivos, y la nota que ha dejado el enlazador en `donde`.
+
+<Salida ejemplo="enlazador/copia" paso="notas" />
+
+Los dos archivos tienen una `B pasos_dados`. El enlazador ha guardado 4 bytes en el ejecutable y ha dejado una nota, `R_X86_64_COPY`, que pide copiar ahí al arrancar el valor que tenga la biblioteca. Es una *relocalización de copia* <F id="06-2021-maskray-copy-relocations-canonical-plt" en="principio" />. Desde entonces vale la del ejecutable, y la biblioteca tiene que usar esa y olvidarse de la suya. Puede hacerlo porque su código no fue directamente a la variable. Miró la casilla, y en la casilla está la dirección de la otra.
+
+Por eso no dejaba escribir la distancia. Mientras un nombre se vea desde fuera, otro archivo puede quedarse con él.
+
+Si no se va a ver, el rodeo sobra. En la segunda capa del rayo X, `-fvisibility=hidden` ha hecho desaparecer la casilla. Para una biblioteca se recomienda compilar así y marcar con `[[gnu::visibility("default")]]` las pocas funciones que son para los demás. El manual de GCC lo aconseja en cualquiera que se vaya a repartir, porque se carga antes y se puede optimizar mejor <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18, p. 297" />.
+
+Otras veces es el enlazador quien quita el rodeo. Así queda `leer` en el objeto, con `-fpic`.
+
+<Salida ejemplo="enlazador/oculta" paso="objeto" />
+
+Y así, cuando ese objeto acaba en un ejecutable.
+
+<Salida ejemplo="enlazador/oculta" paso="ejecutable" />
+
+El `mov` que leía la casilla es ahora un `lea`, que calcula la dirección de la variable sin leer nada. Ha cambiado un byte de la instrucción, `8b` por `8d`, y el hueco ya no lleva la distancia hasta la tabla. Lo permite la clase de la nota, `R_X86_64_REX_GOTPCRELX`, que el compilador pone solo en las instrucciones que se pueden cambiar así <F id="system-v-2025-amd64-psabi" en="§B.2, p. 148" />. En un ejecutable no hay riesgo, porque sus nombres son los primeros que se miran. En una biblioteca sí lo hay, y el mismo objeto se queda como estaba, con una nota para el enlazador dinámico.
+
+<Salida ejemplo="enlazador/oculta" paso="biblioteca" />
+
+## Una parada para cada función
+
+<Desarrolla tema="la-plt" />
+
+Con las funciones pasa algo parecido. `rapidez` salta a `hypotf`, que está en `libm.so.6`, y en la instrucción solo cabe una distancia que nadie sabe todavía. El enlazador añade al ejecutable un trozo de código por cada función de fuera y hace que el salto vaya a él. El conjunto es la <Define id="plt">PLT</Define>.
+
+<Salida ejemplo="enlazador/perezoso" paso="plt" />
+
+Cada parada mide 16 bytes. Estos son los de `hypotf`.
+
+<Diseccion id="dis-una-parada-de-la-plt" />
+
+Si la casilla está rellena, basta con la primera instrucción. Las otras dos son para cuando no lo está, y llevan a la cabecera, el trozo de `1020`, que no es de ninguna función. La cabecera guarda en la pila lo que hay en la segunda casilla de la GOT, que dice qué archivo está preguntando, y salta a la dirección de la tercera, la de una función del enlazador dinámico. Esas dos las escribe él antes de que empiece el programa <F id="system-v-2025-amd64-psabi" en="§5.2, p. 84" />.
+
+En <C id="del-archivo-al-proceso" />, cada parada estaba partida en dos secciones. Aquella la hizo el GCC de Ubuntu, que prepara el código para que el procesador compruebe a dónde caen los saltos indirectos <F id="system-v-2025-amd64-psabi" en="§12.2, fig. 12.1 y 12.2" />. El camino es el mismo.
+
+<Lamina id="lam-got-y-plt" />
+
+Llamar a una función de una biblioteca cuesta un salto y una lectura más que llamar a una propia. Con `-fno-plt`, el compilador escribe en cada llamada el salto que mira la casilla y la parada desaparece, aunque entonces hay que rellenar todas las casillas al arrancar, porque ya no hay nada detrás que busque la primera vez <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.18, p. 295" />.
+
+## La primera llamada no es como las demás
+
+<Desarrolla tema="perezoso-o-inmediato" />
+
+Rellenar la tabla entera antes de empezar es buscar funciones a las que quizá no llame nadie. Con el <Define id="enlazado-perezoso">enlazado perezoso</Define>, cada una se busca cuando se llama por primera vez <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 4" />. En esta secuencia, el programa calcula la rapidez de la partícula dos veces.
+
+<Secuencia id="sec-primera-llamada-a-hypotf" />
+
+Con un depurador se puede leer la casilla. Las órdenes de `mira.gdb` paran el programa en `main`, preguntan a qué apunta la dirección que hay en ella, dejan acabar la primera llamada a `rapidez` y vuelven a preguntar.
+
+<Salida ejemplo="enlazador/perezoso" paso="gdb" />
+
+`hypotf@plt + 6` es la segunda instrucción de la parada, y `hypotf32`, el nombre que le da glibc por dentro a la función buena. Si se enlaza con `-z now`, la casilla ya está rellena en `main`.
+
+<Salida ejemplo="enlazador/perezoso" paso="ahora" />
+
+GNU ld es perezoso si no se le dice otra cosa <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-z lazy»" />. <Epi c="observacion">El Clang de Ubuntu no le dice nada, y el GCC de Ubuntu le pasa `-z now`</Epi>, así que dos compiladores de la misma máquina hacen programas que arrancan de maneras distintas. En otros sistemas ni se elige. El enlazador dinámico de Android y el de musl, una biblioteca de C pequeña, lo buscan todo al principio <F id="06-2021-maskray-all-about-plt" en="«Eager binding»" />.
+
+Buscar todo al principio alarga el arranque. A cambio, la tabla se puede cerrar antes de que empiece `main`, y un fallo de memoria ya no puede desviar una llamada cambiando una casilla (<C id="defensas-de-memoria" />). También se quita una espera de un mal sitio, porque en un programa que tiene que contestar a tiempo la búsqueda de una función puede caer en mitad del trabajo, la primera vez que alguien la usa.
+
+## El primero que tenga el nombre
+
+<Desarrolla tema="interposicion" />
+
+El enlazador dinámico cuenta dónde busca si se le pide con la variable `LD_DEBUG`.
+
+<Salida ejemplo="enlazador/perezoso" paso="busca" />
+
+Empieza por el ejecutable y sigue por las bibliotecas, en orden. Se queda con la primera que tenga el nombre y no mira si hay más <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5.2, p. 6" />. Con otra variable, `LD_PRELOAD`, se le puede dar una biblioteca para que la ponga justo detrás del ejecutable, por delante de todas <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5.4, p. 11" />.
+
+Vamos a probarlo. En `libenergia.so` hay dos funciones, y la segunda llama a la primera.
+
+<Codigo ejemplo="enlazador/interponer" archivo="energia.c" resalta="4, 9" />
+
+`libcien.so` tiene otra `rapidez`.
+
+<Codigo ejemplo="enlazador/interponer" archivo="cien.c" />
+
+El programa llama a `rapidez` y a `energia` con una partícula que va a 5 m/s. De momento, sin `libcien.so`.
+
+<Salida ejemplo="enlazador/interponer" paso="normal" />
+
+<Predice id="energia" pregunta="Con `LD_PRELOAD=./libcien.so`, la `rapidez` que llama el programa da 100. ¿Y la energía?">
+  <Opcion>Sigue siendo 12,5, porque `energia` y su `rapidez` están en el mismo archivo</Opcion>
+  <Opcion correcta>Es 5000, la que corresponde a 100 m/s</Opcion>
+  <Opcion>El programa no arranca, porque `rapidez` está en dos bibliotecas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="enlazador/interponer" paso="delante" />
+
+`energia` llama a su vecina a través de la PLT, y la casilla la rellena el enlazador dinámico con la primera `rapidez` que encuentra. GCC no ha podido copiar una dentro de la otra, aunque las tuviera las dos delante, porque no sabe si al ejecutar será esa <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 215" />.
+
+  </Respuesta>
+</Predice>
+
+Colar una función delante de otra que se llama igual es una *interposición*. Sirve para cambiarle el `malloc` a un programa sin recompilarlo, o para vigilar qué archivos abre. El precio lo paga la biblioteca, que se queda sin algunas optimizaciones por si alguien le cambia una función que casi nunca le cambia nadie.
+
+Se puede renunciar de varias maneras. `-Bsymbolic`, al enlazar la biblioteca, ata sus nombres a sus propias definiciones <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «-Bsymbolic»" />. `-fno-semantic-interposition`, al compilarla, deja que GCC suponga que la sustituta, si la hay, hace lo mismo que la suya <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 215" />.
+
+<Salida ejemplo="enlazador/interponer" paso="atada" />
+
+Clang hace la mitad sin que se lo pidan. Copia `rapidez` dentro de `energia` si le conviene, y si no la copia, la llamada va por la PLT y se puede cambiar.
+
+<Salida ejemplo="enlazador/interponer" paso="con-clang" />
+
+Con él, que una función se pueda cambiar depende de lo larga que sea.
+
+Cuando la biblioteca se queda con la suya hay dos `rapidez` a la vez en el mismo proceso, y el programa usa una y la biblioteca, la otra. Con una función como esta salen cuentas raras. Con un `malloc` de un lado y un `free` del otro, el programa puede caerse muy lejos de la causa. Lo que una biblioteca no quiera que le cambien, lo tiene que esconder.
+
+## Un nombre con apellido
+
+<Desarrolla tema="versiones-de-simbolos" />
+
+El nombre que ha buscado `perezoso` no era `hypotf` a secas.
+
+<Salida ejemplo="enlazador/perezoso" paso="versiones" />
+
+Detrás de la arroba va la *versión del símbolo*, que aquí es la de glibc en la que apareció esa función. `libm.so.6` tiene dos `hypotf`. La que está entre paréntesis no se da a los programas nuevos <F id="06-2026-gnu-binutils-manual" en="§5, «--dynamic-syms»" />, y sigue ahí para los que se enlazaron cuando era la única.
+
+Vamos a hacer lo mismo con la nuestra. `rapidez` siempre ha dado metros por segundo, y ahora queremos kilómetros por hora. Los programas que ya la usan esperan los metros.
+
+<Codigo ejemplo="enlazador/versiones" archivo="nueva.c" llamadas={['rapidez@FISICA_1', 'rapidez@@FISICA_2']}>
+  1. `.symver` es una orden para el ensamblador. Dice que `en_metros` se verá desde fuera como `rapidez`, versión `FISICA_1`.
+  2. Con dos arrobas es la versión que se da a quien se enlace desde ahora.
+</Codigo>
+
+Las versiones se declaran en un archivo que recibe el enlazador, y cada una dice cuál es la anterior.
+
+<Codigo ejemplo="enlazador/versiones" archivo="nueva.map" />
+
+<Salida ejemplo="enlazador/versiones" paso="nombres" />
+
+Quedan dos bibliotecas y dos programas, uno enlazado con cada una. Los ejecutamos de las cuatro maneras.
+
+<Salida ejemplo="enlazador/versiones" paso="cruces" />
+
+El programa antiguo sigue recibiendo un 5 con la biblioteca nueva. El nuevo pide `rapidez@FISICA_2`, que en la vieja no está, y el enlazador dinámico no lo deja arrancar.
+
+El mismo mensaje, con `GLIBC_2.35` en el lugar de `FISICA_2`, sale al llevar un programa a un Linux que tiene una glibc más antigua. Las versiones sirven para poner una biblioteca más nueva debajo de un programa viejo, y no para lo contrario <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 13" />. Quien reparte ejecutables suele compilarlos en el sistema más antiguo en el que tengan que funcionar.
+
+La versión la pone una persona. Si alguien cambia lo que hace `rapidez` y deja la misma versión, los programas viejos se quedan con la función nueva y nadie avisa. De qué cambios rompen un programa y cuáles no se ocupa <C id="abi-y-ffi" />.
+
+## Lo que se paga al arrancar
+
+<Desarrolla tema="coste-del-enlazado-dinamico" />
+
+`LD_DEBUG=statistics` cuenta el trabajo que se hace antes de `main`. Lo hemos pedido con un programa que saluda, con Python sin nada que hacer y con `clang --version`.
+
+<Salida ejemplo="enlazador/coste" paso="cuantas" />
+
+Las relocalizaciones *relativas* son casillas a las que solo hay que sumar la dirección en que ha caído el archivo. Las otras llevan un nombre, y hay que buscarlo. Para escribir cuatro líneas, `clang --version` rellena antes más de 340 000 direcciones, porque el compilador entero está en bibliotecas y esas bibliotecas están llenas de tablas de punteros, que son direcciones y hay que corregir una por una.
+
+Ulrich Drepper escribió una guía muy leída sobre cómo hacer bibliotecas compartidas, y en ella dice que esto suele ser lo más caro de lo que hace el enlazador dinámico <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5, p. 5" />. Con los archivos ya en la memoria, calculaba que se iba en ello entre la mitad y el 70 % de lo que tarda ese enlazador <F id="03-especificacion-2011-drepper-dsohowto" en="§1.5.2, p. 8" />. La cuenta que propone tiene en cuenta que una búsqueda puede tener que pasar por todos los archivos.
+
+<Ecuacion id="ec-busquedas-al-arrancar" />
+
+Sube los archivos de 17 a 100 y mira qué parte crece. De ahí salen casi todos los consejos de la guía. Si se esconde lo que no es para los demás hay menos nombres que buscar. Con menos bibliotecas, cada búsqueda recorre menos archivos. Y una tabla de punteros que no cambia nunca puede escribirse a veces de otra forma, con los textos dentro de la propia tabla o con posiciones en vez de direcciones, y entonces no hay nada que rellenar <F id="03-especificacion-2011-drepper-dsohowto" en="§2.4.3, p. 27" />.
+
+## Terminar de compilar al enlazar
+
+<Desarrolla tema="optimizacion-en-el-enlazado" />
+
+`avanza` y `rapidez` son cortas. Si estuvieran en el archivo de `main`, el compilador habría copiado su código allí en lugar de llamarlas. No puede hacerlo porque compila un archivo sin ver el otro. El enlazador los ve juntos, pero no sabe compilar.
+
+La <Define id="optimizacion-en-el-enlazado">optimización en el enlazado</Define> une las dos cosas. Con `-flto`, los objetos llevan la <T id="representacion-intermedia">representación intermedia</T>, y al enlazar se pasa toda junta al compilador, que la optimiza como si viniera de un solo archivo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.12, p. 233" />. Este es el programa sin ella.
+
+<Salida ejemplo="enlazador/lto" paso="sin" />
+
+Y este, con ella.
+
+<Salida ejemplo="enlazador/lto" paso="con" />
+
+De las dos funciones no queda ni el nombre. Su código está dentro de `main`, y como nadie más las usa se han tirado los originales.
+
+Los objetos de GCC y los de Clang no se parecen.
+
+<Salida ejemplo="enlazador/lto" paso="objetos" />
+
+El de GCC es un ELF que lleva la representación repartida en diecisiete secciones. El de Clang es IR de LLVM y nada más, y un enlazador que no lo conozca no sabe ni abrirlo. Ninguno de los dos sirve para repartir una biblioteca, porque solo los entiende el compilador que los ha hecho.
+
+También cambia lo que cuesta corregir una línea. Compilar cada archivo es más rápido que antes, porque se deja a medias, y el trabajo pesado se hace entero en cada enlace. Lo corriente es usar `-flto` en la versión que se publica y prescindir de ella mientras se escribe.
+
+## Con qué enlazador
+
+<Desarrolla tema="cuatro-enlazadores" />
+
+Taylor decía que todo el mundo quiere enlazadores más rápidos, porque lo que hacen no tiene interés para nadie. Los comparaba con un badén, algo que obliga a frenar a quien programa sin darle nada a cambio <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 1" />. Aunque hayas cambiado una sola línea y se compile un solo archivo, se vuelve a enlazar el programa entero. Los que han aparecido después del de GNU nacieron casi todos de esa queja.
+
+<Comparativa titulo="Cuatro enlazadores para Linux">
+
+| Enlazador | De dónde viene | Qué tiene de particular |
+|---|---|---|
+| GNU ld | De Binutils | Lee y escribe muchos formatos, y obedece a los guiones de enlazado, que tienen su propio lenguaje <F id="06-2026-gnu-ld-linker-manual" en="§1" /> |
+| gold | De Taylor | Solo entiende ELF <F id="06-2007-taylor-linkers-complete-20-parts" en="parte 1" />. <Epi c="observacion">En Ubuntu va en un paquete aparte que se ha quedado en la versión 2.44, cuando el resto de Binutils va por la 2.46</Epi> |
+| lld | De LLVM | Recuerda las bibliotecas por las que ha pasado <F id="06-2021-maskray-symbol-processing" en="«Archive processing»" /> |
+| mold | Del primer autor de lld | Se presenta como un sustituto directo de los otros, y su autor lo ha medido 4,9 veces más rápido que lld <F id="06-2026-ueyama-mold-linker-readme" en="principio" /> |
+
+</Comparativa>
+
+Se elige con `-fuse-ld`, y lld y mold dejan su firma en lo que hacen.
+
+<Salida ejemplo="enlazador/tres-enlazadores" paso="firma" />
+
+El ejecutable de GNU ld es bastante mayor que los otros dos, y no porque lleve más código.
+
+<Salida ejemplo="enlazador/tres-enlazadores" paso="segmentos" />
+
+GNU ld empieza casi todos los segmentos en una página nueva del archivo, y rellena con ceros lo que sobra de la anterior. Los otros dos los ponen seguidos. En un programa grande, esos huecos no se notan.
+
+Cuál va más rápido con tu programa hay que medirlo con tu programa. Antes de cambiar conviene pasar todas las pruebas con el nuevo, porque un orden de bibliotecas que valía puede dejar de valer y un guion escrito para uno puede no significar lo mismo para otro.
+
+## Ejercicios
+
+<Ejercicio id="matematicas-delante" titulo="La misma orden con dos compiladores" tipo="lapiz">
+
+Con los objetos de siempre, `clang -lm principal.o fisica.o` funciona. Con `gcc` en lugar de `clang`, el enlazador dice que falta `hypotf`. Los dos llaman al mismo `ld`, y `libm.so.6` es una biblioteca compartida.
+
+¿Por qué con Clang no importa que `-lm` vaya delante? ¿Qué puede estar pidiendo GCC para que sí importe?
+
+<Pista>
+
+`gcc -###` enseña la orden que le da a `ld` sin ejecutarla. Busca una opción que hable de necesidad.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="enlazador/orden" paso="matematicas" />
+
+De una biblioteca compartida no se saca nada. El enlazador apunta en el ejecutable que hace falta y recuerda los nombres que ofrece, así que da igual que vaya delante.
+
+El GCC de Ubuntu añade `--as-needed`. Con esa opción, una biblioteca compartida se apunta solo si en ese momento hay algo pendiente que ella defina <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «--as-needed»" />. Al pasar por `-lm` todavía no se ha leído ningún objeto, y se descarta. Es otra vez la regla de las estáticas. Sirve para que un programa no cargue bibliotecas que no usa, y el remedio es el de siempre, ponerlas detrás.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="se-necesitan" titulo="Dos bibliotecas que se necesitan" tipo="instrumento">
+
+`mueve`, de `libmundo.a`, llama a `choca`, que está en `libchoques.a`. Y `choca` llama a `altura_del_suelo`, que está en `libmundo.a`, en otro objeto.
+
+Monta el caso en el instrumento con las reglas de GNU ld. ¿Hay algún orden que funcione nombrando cada biblioteca una sola vez? Encuentra después dos maneras de arreglarlo sin tocar el código, y di qué cambiarías si pudieras tocarlo.
+
+<Pista>
+
+Apunta qué hay en la lista de pendientes al salir de cada archivo. El manual de `ld` describe una pareja de opciones, `--start-group` y `--end-group`.
+
+</Pista>
+
+<Solucion>
+
+No hay ninguno. Con `libmundo.a` delante, al pasar por ella solo se ha pedido `mueve`, y `suelo.o` se queda dentro.
+
+<Salida ejemplo="enlazador/ciclo" paso="una-vez" />
+
+Con `libchoques.a` delante es peor, porque cuando se mira no se ha pedido nada.
+
+<Salida ejemplo="enlazador/ciclo" paso="arreglos" />
+
+La primera solución nombra `libmundo.a` dos veces. La segunda pide a GNU ld que dé vueltas a las dos hasta que ninguna aporte nada. El manual avisa de que cuesta tiempo, y la recomienda solo cuando no hay otro remedio <F id="06-2026-gnu-ld-linker-manual" en="§2.1, «--start-group»" />. La tercera es usar un enlazador que recuerde.
+
+Si se puede tocar el código, lo que hay que deshacer es el ciclo. Dos bibliotecas que no pueden vivir la una sin la otra son una sola, o les falta una tercera, con el suelo, de la que dependan las dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-memoria" titulo="Un enlazador que recuerda" tipo="codigo">
+
+Cambia `resuelve.py` para que siga la regla de lld. `libmundo.a libchoques.a principal.o` tiene que dar el mismo resultado que cualquier otro orden. Usa `objetos`, que devuelve, para cada objeto de un archivo, el conjunto de nombres que define y el de los que le faltan.
+
+Después piensa en dos bibliotecas que definan las dos `rapidez`. ¿Sigue dando igual el orden?
+
+<Pista>
+
+Hay que separar en dos partes lo que ahora se hace en el mismo bucle. ¿Qué se puede hacer sin saber todavía quién pide qué?
+
+</Pista>
+
+<Solucion>
+
+En la primera vuelta entran los objetos sueltos, y los de las bibliotecas se guardan. En la segunda se sacan los que hagan falta, vengan de donde vengan.
+
+<Codigo ejemplo="enlazador/resuelve" archivo="recuerda.py" region="recordar" />
+
+<Salida ejemplo="enlazador/resuelve" paso="con-memoria" />
+
+`printf` sigue faltando porque no le hemos dado la biblioteca de C.
+
+Con dos `rapidez` el orden vuelve a contar. `guardados` se recorre en el orden de la línea y sale la de la biblioteca que se nombró antes. La diferencia con GNU ld es que ya no puede faltar una función que estaba ahí. Cuál de las dos se elige lo sigue decidiendo quien escribió la orden.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="energia-firme" titulo="Una energía que no se pueda cambiar" tipo="codigo">
+
+Cambia `energia.c` para que con `LD_PRELOAD=./libcien.so` la energía siga siendo 12,5, compilando con GCC y sin ninguna opción especial. `rapidez` tiene que seguir siendo pública, y no vale escribir la cuenta dos veces.
+
+Comprueba con `nm -D` qué nombres se ven desde fuera, y con `objdump -d` cuántas llamadas de `energia` pasan por la PLT.
+
+<Pista>
+
+`energia` no necesita llamar a la función que ven los demás. Le basta con una que haga la misma cuenta.
+
+</Pista>
+
+<Solucion>
+
+La cuenta pasa a una función escondida, y las dos públicas la usan.
+
+<Codigo ejemplo="enlazador/interponer" archivo="firme.c" resalta="4-6" />
+
+<Salida ejemplo="enlazador/interponer" paso="firme" />
+
+`mide` no está en la lista, así que nadie puede ponerse en su lugar, y el compilador puede copiarla dentro de las otras dos. La única llamada que sigue pasando por la PLT es la de `hypotf`, que está en otra biblioteca. También valdría `static`, si las dos funciones están en el mismo archivo. `hidden` permite usarla desde cualquier archivo de la biblioteca.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contador-que-crece" titulo="El contador que quiso ser cuatro" tipo="diseno">
+
+Mantienes `libpasos.so`, que usan programas que no son tuyos. Tiene una variable pública, `int pasos_dados`, y muchos de ellos la leen directamente. Ahora el motor trabaja con cuatro hilos y quieres un contador para cada uno.
+
+Un compañero propone cambiarla por `int pasos_dados[4]` y dejar el primero para los programas antiguos. Lo ha probado con uno sin recompilarlo.
+
+<Salida ejemplo="enlazador/crece" paso="despues" />
+
+El resultado es correcto y solo sale un aviso. ¿Aceptas el cambio? Di qué está pasando en la memoria, qué harías en esta versión y qué te gustaría haber hecho en la primera.
+
+<Pista>
+
+Mira en qué archivo está la variable cuando la usa un programa, y quién decidió cuántos bytes ocupa.
+
+</Pista>
+
+<Solucion>
+
+No. El programa se enlazó cuando la variable medía 4 bytes, y tiene guardados 4 en el ejecutable. La biblioteca nueva cree que son 16, y como vale la del ejecutable, cuando el segundo hilo sume en su contador escribirá en los bytes de detrás, que son de otra variable. La prueba ha salido bien porque solo se ha tocado el primero.
+
+En esta versión, `pasos_dados` tiene que seguir siendo un `int`. Los cuatro contadores pueden ir en otra variable escondida, y una función nueva, `cuenta_de_hilo`, los da a quien los quiera. Queda decidir qué se escribe en la antigua. La suma de los cuatro es lo que esperan los programas que la leen, y hay que elegir quién la actualiza y cuándo.
+
+En la primera habría sido mejor no publicar la variable. Con una función `pasos()`, el ejecutable no guarda sitio para nada, y por dentro se puede cambiar lo que haga falta. Cuesta una llamada más. Una variable pública obliga a no cambiar nunca su tamaño, y con ella cualquier programa puede escribir en el contador.
+
+Ponerle una versión nueva al símbolo no basta. El programa antiguo seguiría con su copia de 4 bytes, la biblioteca sumaría en otra variable, y él leería siempre un 0.
+
+</Solucion>
+
+</Ejercicio>

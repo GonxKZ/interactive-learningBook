@@ -1,0 +1,33 @@
+{
+  "id": "teoria-de-tipos/contar",
+  "titulo": "Cuántos valores tiene un tipo",
+  "determinista": true,
+  "archivos": [
+    "contar.hpp",
+    "contar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cinco tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pair<Palo, bool>              8\nvariant<Palo, bool>           6"
+        }
+      }
+    },
+    {
+      "id": "contar-clang",
+      "titulo": "Cinco tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pair<Palo, bool>              8\nvariant<Palo, bool>           6"
+        }
+      }
+    }
+  ]
+}

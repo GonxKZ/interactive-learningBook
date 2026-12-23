@@ -1,0 +1,511 @@
+Este programa ordena los mismos cuatro números guardados de cuatro maneras, en un array de C, en un vector, en un deque y en una lista. La línea de la lista solo se compila si se pide con `-DLISTA`:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/uno-para-todos" archivo="ordenar.cpp" resalta="13-18" />
+
+<Predice id="y-la-lista" pregunta="¿Qué pasa al compilarlo con `-DLISTA`?">
+  <Opcion>Se ordenan los cuatro</Opcion>
+  <Opcion>Se ordenan los cuatro, y la lista tarda más</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/uno-para-todos" paso="lista" />
+
+  </Respuesta>
+</Predice>
+
+Sin esa línea, las otras tres funcionan:
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/uno-para-todos" paso="ordenar" />
+
+`std::sort` es una sola plantilla. No pregunta de qué clase es lo que recibe, no hay ninguna clase común de la que hereden los tres, y con un array de C, que no es ni una clase, también vale. El error de la lista dice qué ha pasado. Falta el operador `-`, y ningún compilador ha dicho nada de listas. `std::sort` necesita restar dos posiciones, y las de una lista no se pueden restar.
+
+De esa resta sale casi todo lo demás. La biblioteca estándar de C++ está cortada en piezas que solo se conocen por lo que saben hacer, y el corte lo pensó Alexander Stepanov antes de que C++ tuviera plantillas.
+
+## Los algoritmos no conocen los contenedores
+
+<Desarrolla tema="tres-piezas" />
+
+Si hay que buscar, ordenar y copiar en arrays, listas y árboles, y en ellos puede haber números o nombres, cada combinación parece un programa distinto. Stepanov y Meng Lee hicieron la cuenta en el informe con el que presentaron su biblioteca. Con *i* tipos de datos, *j* maneras de guardarlos y *k* algoritmos hay que escribir *i* × *j* × *k* versiones. Las plantillas quitan de la cuenta los tipos, y quedan *j* × *k*. Si además el algoritmo no sabe dónde están guardados los datos, bastan *j* + *k* <F id="08-paper-1995-stepanov-lee-stl" en="§2, pág. 3" />. Con diez contenedores y cien algoritmos son ciento diez piezas en lugar de mil.
+
+Los <Define id="contenedor">contenedores</Define> guardan y se ocupan de la memoria. Los algoritmos calculan. Entre unos y otros van los <Define id="iterador">iteradores</Define>, que dicen dónde está algo y cómo se llega a lo siguiente. Cabe en cuatro líneas:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/uno-para-todos" archivo="buscar.cpp" resalta="8-12,22-26" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/uno-para-todos" paso="buscar" />
+
+`buscar` usa cuatro operaciones, que son comparar, leer con `*`, avanzar con `++` y copiar. Con eso busca en un array, en un vector, en una lista que solo va hacia delante y en un árbol, que es lo que hay dentro de un `std::set`. La última línea busca en un texto que se va leyendo, donde los números no están guardados en ningún sitio. A una función así se la llama <Define id="algoritmo-generico">algoritmo genérico</Define>, y la de la biblioteca es `std::find`.
+
+La idea se nota sobre todo en lo que no hace falta. Quien escribe un contenedor nuevo y le pone iteradores puede usar con él todos los algoritmos que hay, y quien escribe un algoritmo no tiene que tocar ningún contenedor.
+
+## Un iterador se usa como un puntero
+
+<Desarrolla tema="iterador-y-puntero" />
+
+Las operaciones de `buscar` son las de un puntero que recorre un array. No es casualidad. La norma empieza diciendo que los iteradores son una generalización de los punteros <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.1, párr. 1" />, y por eso un puntero de C se le puede dar a cualquier algoritmo sin envolverlo en nada. El recorrido con el iterador de un vector y el recorrido con punteros acaban siendo lo mismo:
+
+<RayosX id="rx-iterador-es-un-puntero" />
+
+<Epi c="observacion">Con `-O2`, el bucle de las dos funciones tiene las mismas cinco instrucciones en GCC.</Epi> La versión del vector solo añade dos, que leen del objeto dónde empieza y dónde acaba.
+
+Un puntero es un iterador, y un iterador puede ser muchas otras cosas. El de una lista guarda la dirección de un nodo, y su `++` sigue el enlace al siguiente. Este no señala ningún sitio de la memoria:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/propio" archivo="cuadrados.cpp" resalta="9-10,14-18,24,30-32" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/propio" paso="cuadrados" />
+
+`Cuadrados` guarda un número. Al leerlo da su cuadrado y al avanzar pasa al siguiente. Con eso se rellena un vector, se suman siete cuadrados y se busca el 25, que resulta ser el de 5, sin que los cuadrados hayan estado nunca en un array. Los dos `using` del principio son los únicos datos que la biblioteca no puede averiguar sola, de qué tipo es lo que se lee y con qué se cuenta la distancia.
+
+### El final queda detrás del último
+
+`v.end()` no señala el último elemento. Señala el sitio que hay detrás, donde no hay nada, y leer ahí es un error <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.1, párr. 7" />. A un trozo dado así, con el principio dentro y el final fuera, se le llama <Define id="rango-semiabierto">rango semiabierto</Define>, y se escribe `[i, j)`. Tres cosas salen bien solas:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/semiabierto" archivo="partes.cpp" resalta="7,9-12,16-17" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/semiabierto" paso="partes" />
+
+El número de elementos es la resta, sin sumar ni quitar uno. Al partir por la mitad, el final de la primera parte y el principio de la segunda son el mismo iterador, y ningún elemento se queda fuera ni se cuenta dos veces. Un rango vacío es el que empieza donde acaba, `[i, i)`, y si el final fuera el último elemento no habría manera de escribirlo. Además queda un valor libre para decir que no hay nada. `std::find` devuelve el final cuando no encuentra lo que busca, y por eso hay que comparar antes de leer.
+
+## Cada categoría añade una operación
+
+<Desarrolla tema="categorias" />
+
+No todos los iteradores saben lo mismo. El de un vector puede saltar cien sitios sumando a una dirección, y el de una lista tendría que pasar por los cien nodos. Se podría escribir un `+` para las listas que hiciera ese recorrido, y no lo hay a propósito. Todas las operaciones de un iterador tienen que tardar siempre lo mismo, sin que importe cuántos elementos haya <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.1, párr. 13" />, y lo que no se puede hacer así no se ofrece.
+
+Según lo que sabe hacer, cada iterador es de una <Define id="categoria-de-iterador">categoría</Define>. Están ordenadas, y cada una puede todo lo de la anterior y algo más:
+
+<Lamina id="lam-jerarquia-de-iteradores" recorrido="subir" />
+
+<Comparativa titulo="Lo que añade cada categoría">
+
+| Categoría | Lo que añade | Quién da uno así |
+|---|---|---|
+| De entrada | `*i` para leer y `++i`, una sola vez | `std::istream_iterator` |
+| De avance | Volver a recorrer lo mismo con una copia | `std::forward_list` |
+| Bidireccional | `--i` | `std::list`, `std::set`, `std::map` |
+| De acceso aleatorio | `i + n`, `j - i`, `i < j` | `std::deque` |
+| Contiguo | Los elementos están seguidos en la memoria | `std::vector`, los punteros |
+| De salida, aparte | `*i = x` | `std::back_inserter` |
+
+</Comparativa>
+
+De la primera a la segunda hay un salto que cuesta ver. Lo que llega por la entrada del programa se lee una vez, y si guardas una copia del iterador y avanzas con el otro, la copia ya no sirve. Para buscar el más grande de una secuencia hay que acordarse de dónde estaba, y `std::max_element` pide por eso uno de avance. La última categoría es de C++20. El informe de 1995 tenía cinco <F id="08-paper-1995-stepanov-lee-stl" en="§5, pág. 6" />, y un deque y un vector eran de la misma, aunque solo los elementos del vector están todos seguidos y se le pueden dar a una función de C.
+
+## Las categorías eran etiquetas y ahora son conceptos
+
+<Desarrolla tema="conceptos-de-iteradores" />
+
+Un algoritmo que sirve para todos puede ir más deprisa con algunos. Para avanzar dos sitios, un vector salta y una lista da dos pasos, y los compiladores de 1995 no tenían ninguna manera directa de preguntar cuál de los dos era. El informe lo resolvió con clases vacías, una por categoría, que se pasan como argumento para que la sobrecarga elija <F id="08-paper-1995-stepanov-lee-stl" en="§5.6, págs. 10 y 11" />. `saltar` está hecho así, y `avanzar`, con los conceptos de C++20:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/conceptos" archivo="etiqueta.cpp" resalta="6-10,12-16,18-21,23-27,29-33" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/conceptos" paso="etiqueta" />
+
+Con etiquetas hacen falta tres funciones, y el requisito está escondido en un parámetro sin nombre. Con conceptos hay dos, y se lee en la primera línea. El compilador escoge la segunda para el vector porque `std::random_access_iterator` pide todo lo de `std::input_iterator` y más (<C id="conceptos">Conceptos</C>).
+
+Un concepto se puede además comprobar sin llamar a nada. Este programa le pregunta a cada iterador a qué peldaño llega, empezando por arriba:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/conceptos" archivo="escalera.cpp" resalta="9-17" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/conceptos" paso="escalera" />
+
+Las etiquetas siguen ahí, porque hay treinta años de código que las usa. La del iterador de un vector dice todavía `random_access_iterator_tag`, y que es contiguo solo lo dice el concepto.
+
+## Cada algoritmo pide lo que necesita para ser rápido
+
+<Desarrolla tema="requisitos-de-cada-algoritmo" />
+
+Ordenar una lista se puede. Lo que no se puede es ordenarla como ordena `std::sort`, que parte la secuencia en dos una y otra vez y va dando saltos. Por eso pide iteradores de acceso aleatorio, y la lista trae su propia función, `l.sort()`, que no mueve los elementos y cambia los enlaces entre nodos.
+
+<Lamina id="lam-jerarquia-de-iteradores" recorrido="ordenar-una-lista" />
+
+Musser y Stepanov ya decían en 1988 de dónde sale lo que pide cada uno. Se parte de un algoritmo concreto y eficiente, y se le quita lo que no usa <F id="08-paper-1988-musser-stepanov-generic-programming" en="§1, pág. 1" />. El requisito es lo que queda.
+
+<Comparativa titulo="Lo mínimo que admite cada uno">
+
+| Algoritmo | Categoría | Para qué la necesita |
+|---|---|---|
+| `std::find`, `std::count` | De entrada | Pasa una vez y no vuelve |
+| `std::max_element`, `std::lower_bound` | De avance | Guarda una posición y sigue con otra |
+| `std::reverse`, `std::stable_partition` | Bidireccional | Avanza desde los dos lados |
+| `std::sort`, `std::nth_element` | De acceso aleatorio | Salta a la mitad |
+
+</Comparativa>
+
+`std::lower_bound` llama la atención en esa tabla. Hace una búsqueda binaria, que mira el del centro y descarta la mitad, y admite iteradores que solo avanzan. Aquí se busca el mismo número entre un millón, en un vector y en una lista, y se cuentan las comparaciones y los pasos que da el iterador de la lista:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/requisitos" archivo="binaria.cpp" resalta="11-12,15-19,37,41-42" />
+
+<Predice id="binaria-en-una-lista" pregunta="En el vector ha hecho 20 comparaciones. ¿Y en la lista?" ejemplo="contenedores-iteradores-y-algoritmos/requisitos" paso="binaria">
+  <Opcion salida={'vector: 700000, 20 comparaciones\nlista:  700000, 20 comparaciones y 20 pasos'}>20 comparaciones y 20 pasos</Opcion>
+  <Opcion salida={'vector: 700000, 20 comparaciones\nlista:  700000, 20 comparaciones y 1999992 pasos'}>20 comparaciones y casi dos millones de pasos</Opcion>
+  <Opcion salida={'vector: 700000, 20 comparaciones\nlista:  700000, 700001 comparaciones y 700000 pasos'}>700&#8239;001 comparaciones, porque va de uno en uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/requisitos" paso="binaria" />
+
+  </Respuesta>
+</Predice>
+
+Compara lo mismo. Para saber dónde está el centro tiene que contar primero el millón de elementos, y para llegar a cada centro, pasar por todos los que hay antes. Buscar de uno en uno habría costado 700&#8239;000 pasos. La norma lo admite porque hay comparaciones muy caras, y con ellas sale a cuenta andar para comparar poco.
+
+Con un `std::set` engaña más, porque está ordenado y los algoritmos no se enteran. Lo único que ven son unos iteradores bidireccionales. Aquí se busca el mismo número de dos maneras, con el algoritmo y con la función `find` que trae el conjunto:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/requisitos" archivo="miembro.cpp" resalta="26,30" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/requisitos" paso="miembro" />
+
+`std::find` pasa por todos hasta dar con él. La función del conjunto conoce el árbol que hay dentro, y baja por él con una cantidad de comparaciones que crece como el logaritmo <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.7.1, párr. 143" />. Es el precio de que las piezas no se conozcan. Cuando un contenedor trae una función con el nombre de un algoritmo, como `sort` en la lista o `find` en los conjuntos y en los mapas, es porque sabe hacerlo mejor que el algoritmo, y se usa la suya.
+
+<Instrumento id="ins-que-algoritmo-acepta" />
+
+### Una comparación que contesta mal
+
+`std::sort` acepta además una función que decide quién va antes:
+
+<Diseccion id="dis-sort-con-comparador" />
+
+Esa función tiene que contestar que no cuando los dos son iguales. Escribir `<=` en lugar de `<` parece inofensivo, compila sin avisos y rompe el algoritmo, que se fía de ella para saber dónde parar:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/requisitos" archivo="orden.cpp" resalta="6-7" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/requisitos" paso="orden-asan" />
+
+Ha leído fuera del vector. La norma pide lo que se llama un <T id="orden-debil-estricto" adelanto="una comparación en la que nadie va antes que sí mismo, y que no se contradice al encadenarla">orden débil estricto</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.1, párrs. 3 y 4" />, y con otra cosa no promete nada. Compilando con `-D_GLIBCXX_DEBUG`, libstdc++ lo comprueba y lo dice claro:
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/requisitos" paso="orden-vigilado" />
+
+## La norma promete comparaciones, y no un método
+
+<Desarrolla tema="complejidad" />
+
+Es corriente oír que `std::sort` es *quicksort*. La norma no lo dice en ningún sitio. Dice que ordena y que hace O(N log N) comparaciones <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.2.1, párr. 5" />, y cada biblioteca lo consigue como quiere.
+
+Esa promesa ha cambiado con los años. El informe de 1995 decía «aproximadamente N log N comparaciones de media», y mandaba a otro algoritmo a quien le importara el caso peor <F id="08-paper-1995-stepanov-lee-stl" en="§10.3.1" />. La norma decía lo mismo todavía en 2005 <F id="07-spec-2005-wg21-cpp03-n1905" en="§25.3.1.1, párr. 3" />, y en C++11 desapareció el «de media» <F id="07-spec-2012-wg21-cpp11-n3337" en="§25.4.1.1, párr. 3" />. Con ese cambio, un *quicksort* corriente dejó de valer. `a_mano` es uno, que usa siempre el primer elemento para partir:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/complejidad" archivo="comparaciones.cpp" resalta="15-23,39-41" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/complejidad" paso="comparaciones" />
+
+Con los números barajados, los dos hacen lo mismo. Con diez mil números que ya estaban ordenados, el de la mano parte siempre en uno y todos los demás, y hace casi cincuenta millones de comparaciones, trescientas veces más que el de la biblioteca.
+
+<Epi c="implementacion">libstdc++ usa lo que se llama *introsort*. Empieza como *quicksort* y lleva la cuenta de cuántas veces ha partido. Si llega al doble del logaritmo de N, es que las particiones van mal, y termina ese trozo con un montículo, que nunca pasa de N log N. Los trozos de 16 elementos o menos los deja sin ordenar, y al final pasa una vez por todo con el método de inserción, que es el más rápido cuando cada cosa está cerca de su sitio.</Epi> Está en `bits/stl_algo.h`, en las funciones `__sort` e `__introsort_loop`, y se lee en cinco minutos. En la primera de ellas está la resta que la lista no sabe hacer, porque ahí se calcula ese logaritmo.
+
+### Pedir solo lo que se necesita
+
+Muchas veces se ordena todo para quedarse con una parte. Para saber cuáles son las tres notas más altas no hace falta que las otras estén en orden, y para la mediana basta con que haya caído en su sitio la del centro. Hay un algoritmo para cada cosa, y aquí se cuentan las comparaciones de los tres con las mismas diez mil notas:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/complejidad" archivo="elegir.cpp" resalta="17,22,27" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/complejidad" paso="elegir" />
+
+`std::partial_sort` deja las tres primeras ordenadas y no dice nada de las demás. Casi todas se descartan con una sola comparación, que es la que se hace con la peor de las tres. `std::nth_element` deja una en el puesto que le tocaría si se ordenaran, con las mayores delante y las menores detrás, cada grupo sin orden, y la norma le pide un número de comparaciones proporcional a cuántas haya, de media <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.8.3, párrs. 3 y 5" />. <Epi c="implementacion">El de libstdc++ parte como *quicksort*, y después sigue solo con el lado en el que está el puesto que se busca.</Epi> El otro no lo vuelve a mirar.
+
+## Un bucle con nombre se lee antes
+
+<Desarrolla tema="sin-bucles-crudos" />
+
+En 2013, Sean Parent propuso cambiar todas las guías de estilo de una empresa por una sola regla, «No Raw Loops» <F id="07-paper-2013-sean-parent-cpp-seasoning" en="diap. 8" />. Un bucle crudo es, para él, cualquiera que esté dentro de una función que sirve para algo más que para ese bucle <F id="07-paper-2013-sean-parent-cpp-seasoning" en="diap. 4" />. No le molesta que haya un bucle. Le molesta que no tenga nombre, porque entonces hay que leerlo entero para saber qué hace, y fiarse de que lo hace bien. Este quita los números negativos de un vector:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/parent" archivo="bucle.cpp" resalta="5-8,15" />
+
+<Predice id="quitar-negativos" pregunta="El vector tiene 3, −1, −2, 8, −5 y 4. ¿Qué queda después del bucle?" ejemplo="contenedores-iteradores-y-algoritmos/parent" paso="bucle">
+  <Opcion salida={'[3, 8, 4]\n[3, 8, 4]'}>3, 8 y 4</Opcion>
+  <Opcion salida={'[3, -2, 8, 4]\n[3, 8, 4]'}>3, −2, 8 y 4</Opcion>
+  <Opcion salida={'[3, -2, 8, -5, 4]\n[3, 8, 4]'}>3, −2, 8, −5 y 4</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/parent" paso="bucle" />
+
+  </Respuesta>
+</Predice>
+
+Al borrar el −1, el −2 pasa a ocupar su sitio, y el bucle ya ha avanzado. Con un solo negativo entre positivos sale bien, así que una prueba corta no lo habría visto. Además, cada `erase` mueve todo lo que hay detrás. `std::erase_if` pasa una sola vez, y su nombre dice lo que hace.
+
+El ejemplo más conocido de Parent es una lista en la pantalla de la que se eligen varias filas para arrastrarlas a otro sitio. Hecho con bucles son dos casos, varias copias y un puñado de índices. Mirado de cerca, llevar un trozo a otro lado es girar lo que hay entre los dos, y de eso ya hay un algoritmo, `std::rotate`. Su función se llama `slide` <F id="07-paper-2013-sean-parent-cpp-seasoning" en="diaps. 10 a 19" />, y aquí está con otros nombres:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/parent" archivo="slide.cpp" resalta="7-14,20" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/parent" paso="slide" />
+
+Eva y Fran, que estaban en los puestos 4 y 5 contando desde cero, han pasado a los puestos 1 y 2, y los demás se han corrido sin cambiar de orden. Devuelve dónde ha quedado el trozo, que es lo que hace falta para dejarlo marcado en la pantalla. Lo segundo que enseña, cómo juntar filas sueltas, está en los ejercicios.
+
+Las cuentas no salen siempre a favor. Un `for` que recorre un vector y suma se entiende tan bien como `std::accumulate`, y hay operaciones para las que ningún algoritmo de la biblioteca encaja. Parent contaba con ello, y en esos casos pide que el bucle vaya en una función aparte, con su nombre <F id="07-paper-2013-sean-parent-cpp-seasoning" en="diap. 7" />.
+
+## Un iterador puede quedarse señalando nada
+
+<Desarrolla tema="invalidacion" />
+
+Un vector pide sitio de más para no tener que mudarse cada vez que crece. Cuando se llena, pide otro más grande, lo pasa todo y suelta el anterior:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/invalidacion" archivo="crecer.cpp" resalta="7-10" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/invalidacion" paso="crecer" />
+
+<Epi c="implementacion">En libstdc++ la capacidad se dobla.</Epi> En cada mudanza, los iteradores que había se quedan con la dirección antigua:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/invalidacion" archivo="realojar.cpp" resalta="6-8" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/invalidacion" paso="realojar-asan" />
+
+`primero` señala una memoria que ya se ha devuelto. Sin AddressSanitizer el programa escribe cualquier cosa y termina tan tranquilo. Con `-D_GLIBCXX_DEBUG` los iteradores de libstdc++ se acuerdan de su contenedor, y el mensaje es más claro:
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/invalidacion" paso="realojar-vigilado" />
+
+De un iterador que ya no vale se dice que está invalidado. Cada contenedor promete una cosa, y se deduce de cómo guarda los datos. Una lista no mueve nunca sus nodos, y por eso añadir no estropea nada:
+
+<Comparativa titulo="Qué iteradores dejan de valer">
+
+| Contenedor | Al añadir | Al borrar uno |
+|---|---|---|
+| `std::vector` | Todos, si no cabía. Si cabía, los de ese sitio en adelante | El borrado y todos los de detrás |
+| `std::deque` | Todos | Todos. Si es el primero, solo el suyo. Si es el último, el suyo y el final |
+| `std::list`, `std::forward_list` | Ninguno | Solo el borrado |
+| `std::map`, `std::set` | Ninguno | Solo el borrado |
+| `std::unordered_map`, `std::unordered_set` | Todos, si la tabla crece. Si no, ninguno | Solo el borrado |
+
+</Comparativa>
+
+Las reglas están repartidas por la norma, contenedor a contenedor <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párrs. 2 a 4; §24.3.8.4, párrs. 1 y 4; §24.3.10.4, párrs. 2 y 3; §24.2.7.1, párr. 175; §24.2.8.1" />. El deque tiene una rareza. Al añadir por un extremo se pierden los iteradores, y las referencias a los elementos siguen valiendo, porque los elementos no se mueven y lo que cambia es el índice que dice dónde están.
+
+Borrar dentro de un bucle necesita tener esto en cuenta. `erase` devuelve un iterador que sí vale, al elemento que ha quedado detrás del borrado, y hay que seguir con ese.
+
+## Iteradores que cambian lo que hace `*`
+
+<Desarrolla tema="adaptadores-de-iteradores" />
+
+A un algoritmo le da igual lo que pase dentro de `*` y de `++`. Se puede escribir un iterador que haga otra cosa y dárselo a uno que ya existe. El más usado resuelve un problema de `std::copy`, que solo sabe escribir encima. Un vector vacío no tiene ningún sitio donde escribir, y copiar encima acaba así:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/adaptadores" archivo="sin-sitio.cpp" resalta="7-8" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/adaptadores" paso="sin-sitio" />
+
+`std::back_inserter` da un iterador en el que asignar es añadir:
+
+<Diseccion id="dis-back-inserter" />
+
+Hecho a mano no tiene misterio. Su `*` y su `++` no hacen nada y devuelven el propio objeto, y el trabajo está en el `operator=`:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/adaptadores" archivo="a-mano.cpp" resalta="13-19,22,29" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/adaptadores" paso="a-mano" />
+
+La biblioteca trae unos cuantos más:
+
+<Comparativa titulo="Adaptadores de iteradores">
+
+| Se escribe | Qué cambia |
+|---|---|
+| `std::back_inserter(w)` | Asignar llama a `push_back` |
+| `v.rbegin()`, `v.rend()` | `++` va hacia atrás |
+| `std::istream_iterator<int>(entrada)` | `++` lee el siguiente número |
+| `std::make_move_iterator(i)` | `*` da algo que se puede mover, en lugar de copiar |
+
+</Comparativa>
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/adaptadores" archivo="adaptadores.cpp" resalta="11-12,15,19-20" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/adaptadores" paso="adaptadores" />
+
+La línea 15 ordena de mayor a menor sin tocar la comparación. Ordena de menor a mayor, y como recorre el vector al revés, el más pequeño acaba en el último puesto. En la última línea, los textos han pasado de un vector al otro sin copiarse, y en el primero han quedado dos cadenas vacías.
+
+## De dónde sale la memoria forma parte del tipo
+
+<Desarrolla tema="asignadores" />
+
+Los contenedores piden la memoria a otro objeto, el asignador, que es su segundo parámetro de plantilla. Stroustrup cuenta que la idea de reunir en un objeto todo lo que tiene que ver con la memoria fue suya <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.2, pág. 12" />, y el informe de 1995 la explicaba por las máquinas de entonces, que tenían varias clases de punteros <F id="08-paper-1995-stepanov-lee-stl" en="§7" />. Un asignador mínimo son poco más que dos funciones:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/asignadores" archivo="contador.cpp" resalta="9-21,24-27" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/asignadores" paso="contador" />
+
+El vector pide sitio para tres `int` y después para seis. La lista pide de uno en uno, y no pide `int`, pide nodos de 24 bytes, con el número y los dos enlaces. Para eso hace falta el constructor que recibe un `Avisa<U>`. Quien lo usa todo es `std::allocator_traits`, que pone lo que el asignador no haya definido, y así basta con escribir dos funciones <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.2.9.1, párr. 1" />.
+
+La última línea es el problema. `std::vector<int, Avisa<int>>` y `std::vector<int>` son tipos distintos, y una función que pide un `std::vector<int>` no acepta el otro, aunque dentro haya lo mismo. Cambiar de dónde sale la memoria obliga a cambiar todas las funciones por las que pasa.
+
+C++17 trajo una salida, el <Define id="asignador-de-memoria-polimorfico">asignador de memoria polimórfico</Define>. Es siempre el mismo tipo, y lleva dentro un puntero al objeto que da la memoria, que se elige al ejecutar <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.4.3.1, párr. 1" />:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/asignadores" archivo="polimorfico.cpp" resalta="7,14-15,17-18" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/asignadores" paso="polimorfico" />
+
+`cerca` tiene sus números en un array de la pila, y `lejos`, donde siempre. `sumar` los acepta a los dos. `std::pmr::monotonic_buffer_resource` va dando trozos de ese array uno detrás de otro y no recoge nada hasta el final, que es lo más rápido que hay cuando todo se tira a la vez. A cambio, cada vector lleva 8 bytes más, los del puntero, y pide la memoria a través de una función virtual. Cómo se reparte la memoria por dentro está en <C id="asignador-por-dentro">Un asignador por dentro</C>.
+
+## Permiso para usar varios hilos
+
+<Desarrolla tema="algoritmos-paralelos" />
+
+Desde C++17, muchos algoritmos aceptan un primer argumento que dice cómo se pueden ejecutar. Con `std::execution::par` se da permiso para repartir el trabajo entre hilos <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.12.5, párr. 1" />. Este programa apunta qué hilos han trabajado, en una máquina con 16 núcleos:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/paralelo" archivo="hilos.cpp" resalta="13-17" />
+
+<Predice id="cuantos-hilos" pregunta="¿Cuántos hilos distintos se han usado?">
+  <Opcion>16, uno por núcleo</Opcion>
+  <Opcion>Un millón, uno por elemento</Opcion>
+  <Opcion correcta>Uno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/paralelo" paso="hilos" />
+
+  </Respuesta>
+</Predice>
+
+<Epi c="implementacion">libstdc++ reparte el trabajo con una biblioteca de Intel, TBB. Si no está instalada, como aquí, los algoritmos con `par` compilan igual y lo hacen todo en el hilo de siempre.</Epi> La norma lo permite, porque la política dice lo que se puede hacer y no lo que se va a hacer. Quien necesite de verdad los hilos tiene que comprobarlo, y no fiarse de que la palabra esté escrita.
+
+Dar el permiso tiene condiciones. Lo que se hace con cada elemento puede ocurrir a la vez que con otro, y si dos escriben en el mismo sitio hace falta un candado, como el de la línea 15. Una excepción que se escape de ahí acaba con el programa <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.12.5, párr. 2" />.
+
+## Lo que Stepanov buscaba desde 1976
+
+<Desarrolla tema="historia-de-la-stl" />
+
+Stepanov fecha la primera idea en octubre de 1976, cuando vio que para sumar <T id="paralelismo" adelanto="con varias manos trabajando a la vez">en paralelo</T> una lista de números lo único que hacía falta era que diera lo mismo cómo se agruparan las sumas. Cualquier operación con esa propiedad valía. Dedujo que detrás de cada algoritmo útil hay unas pocas propiedades, y se puso a buscarlas <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.8, pág. 17" />. Lo intentó en un lenguaje propio, en Scheme y en Ada. En Ada escribió con David Musser una biblioteca de listas, y quiso que los mismos algoritmos sirvieran también para arrays. Los compiladores de entonces no podían con ello <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.8, pág. 18" />. De ese trabajo sale el artículo de 1988 que le puso nombre a la programación genérica.
+
+A finales de 1993, Andrew Koenig le enseñó a Stroustrup lo que Stepanov había hecho en C++. Lo primero que sintió fue desconcierto. Aquella manera de usar contenedores le pareció «muy rara, incluso fea y verbosa» <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.2, pág. 10" />. Tenía desde hacía años una lista de doce cosas que le pedía a un contenedor, y la biblioteca cumplía once. La que faltaba era la última, que se le pudieran añadir servicios a todos a la vez, desde una clase base común, y eso ya no le parecía cosa de un contenedor.
+
+Quedaba el comité, que ya estaba cerrando la norma. Stepanov dio una charla en San José en octubre de 1993, y en marzo de 1994 llevó una descripción completa. Era demasiado grande. Stroustrup cogió un bolígrafo y tachó unas dos terceras partes, pidiendo por cada cosa una razón para no quitarla. Stepanov dijo después que le había roto el corazón <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§4.1.2, pág. 11" />. Lo que sobrevivió se votó en octubre de 1994, y es la biblioteca que salió en C++98 (<C id="historia-de-cpp">De C con clases a C++26</C>). Las tablas hash se quedaron fuera por falta de tiempo para describirlas <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="§6.2, pág. 32" />, y no llegaron hasta C++11.
+
+En la charla de San José solo hubo un algoritmo. Era `find`, el de las cuatro líneas de arriba.
+
+## Ejercicios
+
+<Ejercicio id="quien-acepta-a-quien" titulo="Compila o no compila" tipo="lapiz">
+
+Di cuáles de estas llamadas compilan, y por qué fallan las otras. `l` es un `std::list<int>`, `f` un `std::forward_list<int>`, `d` un `std::deque<int>` y `s` un `std::set<int>`.
+
+1. `std::reverse(f.begin(), f.end())`
+2. `std::find(s.begin(), s.end(), 7)`
+3. `std::sort(d.begin(), d.end())`
+4. `std::max_element(f.begin(), f.end())`
+5. `std::nth_element(l.begin(), l.begin(), l.end())`
+6. `std::sort(s.begin(), s.end())`
+
+<Pista>
+
+Mira la categoría que pide cada algoritmo y la que tiene cada contenedor. En la última hay algo más.
+
+</Pista>
+
+<Solucion>
+
+Compilan la segunda, la tercera y la cuarta. La primera pide retroceder, y una `std::forward_list` solo avanza. La quinta pide saltos, y una lista no los tiene. La sexta falla dos veces, porque los iteradores de un conjunto tampoco saltan y porque no dejan escribir. Un conjunto ya está ordenado, y si se pudieran cambiar sus elementos dejaría de estarlo.
+
+Para comprobarlo sin que el programa deje de compilar se puede preguntar a las versiones de `std::ranges`, que llevan escrito lo que piden:
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" archivo="seis.cpp" resalta="8-18" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="seis" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="iterador-propio" titulo="Tu lista, con los algoritmos de todos" tipo="codigo">
+
+Tienes una <T id="lista-enlazada" adelanto="nodos sueltos en los que cada uno guarda la dirección del siguiente">lista enlazada</T> hecha con `struct Nodo { int valor; Nodo* siguiente; };`. Escribe un iterador para ella y úsala con `std::find`, `std::max_element` y `std::replace`. Prueba después con `std::sort`.
+
+<Pista>
+
+El iterador guarda un `Nodo*`. ¿Cuál es el que está detrás del último?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" archivo="lista-propia.cpp" resalta="11-28,33-36" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="lista-propia" />
+
+El final es el puntero nulo, que es a lo que se llega siguiendo los enlaces. El `static_assert` comprueba que el iterador es de avance, y si faltara algo diría qué. Con `std::sort` sale el mismo error que con `std::list`:
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="lista-propia-ordenar" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="borrar-sin-perderse" titulo="Borrar sin perderse" tipo="codigo">
+
+Escribe `sin_negativos(c)`, que quita los negativos de un `std::vector` o de una `std::list` con un bucle y con `erase`, sin dejarse ninguno.
+
+<Pista>
+
+Después de borrar no se avanza. ¿Qué devuelve `erase`?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" archivo="borrar.cpp" resalta="6-11" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="borrar" />
+
+`c.end()` se pide en cada vuelta, porque al borrar en un vector el final también cambia. Con la lista cada borrado cuesta lo mismo. Con el vector hay que mover lo que queda detrás, y con muchos elementos es mejor `std::erase_if`, que vale para los dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="juntar-lo-elegido" titulo="Juntar las filas elegidas" tipo="codigo">
+
+En una lista hay varias filas marcadas, separadas unas de otras. Escribe `recoger(primero, ultimo, sitio, elegido)`, que las junta alrededor de `sitio` sin cambiar el orden ni de las marcadas ni de las demás, y devuelve dónde han quedado. No escribas ningún bucle.
+
+<Pista>
+
+`std::stable_partition` pone delante los que cumplen una condición y conserva el orden. Mira por separado lo que hay antes de `sitio` y lo que hay después.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" archivo="recoger.cpp" resalta="7-11,16" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="recoger" />
+
+Antes de `sitio`, los elegidos tienen que quedar detrás, así que delante van los que no cumplen la condición. Después de `sitio`, al revés. Es la función `gather` de Parent <F id="07-paper-2013-sean-parent-cpp-seasoning" en="diaps. 20 a 28" />. `std::not_fn` da la condición contraria.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-ultimo-ocho" titulo="El último que hay" tipo="codigo">
+
+Encuentra el último 8 de `{4, 8, 15, 8, 23}` con `std::find` y bórralo del vector. `erase` no acepta un iterador que va al revés.
+
+<Pista>
+
+Un iterador al revés guarda uno corriente, que se saca con `base()`. Comprueba en qué sitio está.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" archivo="ultimo.cpp" resalta="7,9" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="ultimo" />
+
+El 8 está en el puesto 3, y `base()` señala el 4. Va siempre uno por delante, y tiene su lógica. `v.rbegin()` lleva dentro `v.end()`, que no se puede leer, así que `*` retrocede uno antes de leer. Por eso hay que restar uno antes de borrar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-palabras" titulo="Cuántas veces sale cada palabra" tipo="codigo">
+
+Lee palabras de una entrada y escribe cada una con las veces que sale. Usa un `std::vector` y algoritmos, sin ningún mapa.
+
+<Pista>
+
+Si las palabras están ordenadas, las iguales están juntas. ¿Dónde acaba cada grupo?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" archivo="palabras.cpp" resalta="10-11,13-19" />
+
+<Salida ejemplo="contenedores-iteradores-y-algoritmos/ejercicios" paso="palabras" />
+
+El vector se rellena leyendo la entrada, porque su constructor acepta dos iteradores de cualquier clase. `{}` es el final, un `std::istream_iterator` que no está leyendo nada. Cada grupo es un rango semiabierto, `[i, j)`, y el siguiente empieza donde acaba el anterior.
+
+</Solucion>
+
+</Ejercicio>

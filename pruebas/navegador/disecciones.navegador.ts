@@ -111,18 +111,7 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         );
         if (letra !== undefined) {
           letra.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-          const primera = (): DOMRect => letra.getClientRects()[0] ?? letra.getBoundingClientRect();
-          // De una pieza de varias líneas se toca la primera, que puede haber quedado fuera del marco.
-          const marco = letra.closest('.diseccion__marco');
-          if (marco !== null) {
-            const { left, width } = marco.getBoundingClientRect();
-            const antes = primera();
-            marco.scrollBy({
-              left: antes.left + antes.width / 2 - (left + width / 2),
-              behavior: 'instant',
-            });
-          }
-          const caja = primera();
+          const caja = letra.getClientRects()[0] ?? letra.getBoundingClientRect();
           const enMedio = document
             .elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2)
             ?.closest('[data-pieza]');
@@ -238,6 +227,108 @@ for (const id of DISECCIONES) {
     }
   });
 }
+
+/** Lo que no se ve entero sin desplazar nada: un trozo que se sale de la hoja, o una caja que se mueve por dentro. */
+const fueraDeLaHoja = (pagina: Page): Promise<readonly string[]> =>
+  pagina.evaluate(() => {
+    const figura = document.querySelector('.diseccion[id]');
+    const programa = figura?.querySelector('.diseccion__programa') ?? null;
+    if (figura === null || programa === null) return ['No hay programa'];
+    const hoja = figura.getBoundingClientRect();
+    const fuera = [...programa.querySelectorAll('.renglon, .trozo > span, .llave')].filter((uno) =>
+      [...uno.getClientRects()].some(({ left, right }) => left < hoja.left - 0.5 || right > hoja.right + 0.5),
+    );
+    const cajas = [programa, ...programa.querySelectorAll('*'), programa.parentElement].filter(
+      (una) => una !== null && /auto|scroll|hidden/u.test(getComputedStyle(una).overflowX),
+    );
+    return [
+      ...fuera.map((uno) => `se sale «${uno.textContent.trim().slice(0, 40)}»`),
+      ...cajas.map((una) => `se desplaza por dentro ${una?.className ?? ''}`),
+      ...(document.documentElement.scrollWidth > innerWidth ? ['la página se desborda a lo ancho'] : []),
+    ];
+  });
+
+for (const id of DISECCIONES) {
+  test(`${id}: el programa cabe en la hoja sin desplazar nada`, async ({ page }) => {
+    await abrir(page, { sola: id });
+    const fuera: Record<string, readonly string[]> = {};
+    for (const width of ANCHOS) {
+      await page.setViewportSize({ width, height: 900 });
+      fuera[`${width} px`] = await fueraDeLaHoja(page);
+    }
+    expect(Object.entries(fuera).filter(([, suyos]) => suyos.length > 0)).toEqual([]);
+  });
+}
+
+test('la línea que no cabe sigue debajo, más adentro, y las llaves miden lo que ocupa', async ({ page }) => {
+  await abrir(page, { ancho: 320, sola: 'dis-clase-en-cpp' });
+  const medidas = await page.evaluate(() => {
+    const lineas = [...document.querySelectorAll<HTMLElement>('.renglon')];
+    const alto = Math.min(...lineas.map((una) => una.getBoundingClientRect().height));
+    const letras = (una: HTMLElement): readonly DOMRect[] => {
+      const todo = document.createRange();
+      todo.selectNodeContents(una);
+      return [...todo.getClientRects()].filter(({ width }) => width > 0);
+    };
+    return {
+      partidas: lineas
+        .filter((una) => una.getBoundingClientRect().height > alto * 1.5)
+        .map((una) => {
+          const cajas = letras(una);
+          const primera = Math.min(...cajas.map(({ top }) => top));
+          const de = (arriba: boolean): number =>
+            Math.min(
+              ...cajas.filter(({ top }) => top < primera + alto / 2 === arriba).map(({ left }) => left),
+            );
+          return { principio: de(true), sigue: de(false) };
+        }),
+      llaves: [...document.querySelectorAll<HTMLElement>('.llave')].map((llave) => {
+        const suyas = [...(llave.parentElement?.querySelectorAll('.renglon') ?? [])].map((una) =>
+          una.getBoundingClientRect(),
+        );
+        const { top, bottom } = llave.getBoundingClientRect();
+        return [
+          top - Math.min(...suyas.map((una) => una.top)),
+          bottom - Math.max(...suyas.map((una) => una.bottom)),
+        ];
+      }),
+    };
+  });
+  expect(medidas.partidas.length).toBeGreaterThan(0);
+  for (const { principio, sigue } of medidas.partidas) expect(sigue).toBeGreaterThan(principio + 10);
+  expect(medidas.llaves.length).toBeGreaterThan(1);
+  for (const desvio of medidas.llaves.flat()) expect(Math.abs(desvio)).toBeLessThan(1);
+});
+
+test('al copiar el programa sale como está escrito, sin los saltos de donde se ha partido', async ({
+  page,
+}) => {
+  await abrir(page, { ancho: 320, sola: 'dis-mmap' });
+  const { copiado, escrito } = await page.evaluate(() => {
+    const programa = document.querySelector('.diseccion__texto > code');
+    if (programa !== null) getSelection()?.selectAllChildren(programa);
+    return { copiado: getSelection()?.toString() ?? '', escrito: programa?.textContent ?? '' };
+  });
+  expect(escrito.trimEnd().split('\n')).toHaveLength(6);
+  expect(copiado.trimEnd()).toBe(escrito.trimEnd());
+});
+
+test('una pieza escrita en dos líneas se llama como empieza, se oye entera y se marca entera', async ({
+  page,
+}) => {
+  await abrir(page, { sola: 'dis-mmap' });
+  const llamada = page.locator('.trozo[data-pieza="llamada"]');
+  await expect(llamada).toHaveCount(2);
+  // Se llama como se ve donde se toca, y lo de la línea siguiente se oye detrás.
+  await expect(llamada.first()).toHaveAccessibleName('La llamada: mmap(NULL, 4 * sizeof(struct particula),');
+  await expect(llamada.first()).toHaveAccessibleDescription(
+    /^.*PROT_READ \| PROT_WRITE.*MAP_SHARED.*fd.*0\) .+/u,
+  );
+  await llamada.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(abierto(page)).toHaveAttribute('data-nota', 'llamada');
+  for (const parte of await llamada.all()) await expect(parte).toHaveAttribute('data-elegida');
+});
 
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true });

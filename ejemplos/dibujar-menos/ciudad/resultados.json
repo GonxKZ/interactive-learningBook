@@ -1,0 +1,97 @@
+{
+  "id": "dibujar-menos/ciudad",
+  "huella": "aedca044ccf7bfe7ff50f350a63e9d4b214c4b5e5031fe1f12f55dafdbe6d2ea",
+  "huellas": {
+    "manifiesto": "b828d6e999696dcd6fba69f1346692770f46fd8314f14b5f541526630baf9cec",
+    "archivos": [
+      {
+        "nombre": "gl.hpp",
+        "huella": "14d109e7e1eaf26f31760e7e68bb0bd2bc82f9b9300f276d78d04dd379f39d13"
+      },
+      {
+        "nombre": "entorno.sh",
+        "huella": "144a6d6d054883e6d38bc66e54814080299ce11f4f8cc0e2d2fea5923d3039cf"
+      },
+      {
+        "nombre": "ciudad.hpp",
+        "huella": "6df2dc2b181f405635143bdce5ded214476db7669c396caa06fd2b7fb9b2939c"
+      },
+      {
+        "nombre": "pintor.hpp",
+        "huella": "eb895768c6918c793adad6b7459bd766981535d94593bb2d28bb06f525a93339"
+      },
+      {
+        "nombre": "precios.hpp",
+        "huella": "4e12e36eb885e7aff68a04f33be2cf5b1a70e30fc04f63ad5986f56a01e563b1"
+      },
+      {
+        "nombre": "frustum.cpp",
+        "huella": "bc660540f0d96f8c60810155cca7d2c3be69376a06f27a137d4749c6cf40a096"
+      },
+      {
+        "nombre": "capas.cpp",
+        "huella": "6c92dd9803c597f792caf85168758a604dc93cbfb580c5d92c1caeb032c4be6c"
+      },
+      {
+        "nombre": "consultas.cpp",
+        "huella": "18ac11236d15b85c31aeb872a118932d0489c4a94cb1918be9d98b9fa9a5f29c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:17:56.501Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "capas",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror capas.cpp -o capas && ./capas quedan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde la calle           objetos  triángulos  llamadas\n  la ciudad                40000    10000000     40000\n  dentro del frustum        8423     2132900      8423\n  sin tapar                  126       40800       126\n  con el detalle justo       126       12540       126\n  con instancias             126       12540         4\n  en la imagen salen 103\ndesde el aire            objetos  triángulos  llamadas\n  la ciudad                40000    10000000     40000\n  dentro del frustum       31764     7977000     31764\n  sin tapar                 5655     3580500      5655\n  con el detalle justo      5655       65370      5655\n  con instancias            5655       65370         2\n  en la imagen salen 5508\n",
+      "errores": ""
+    },
+    {
+      "id": "frustum",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror frustum.cpp -o frustum && ./frustum",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          quedan   cajas  planos\ndesde la calle\n  objeto a objeto           8423   40000   93789\n  árbol, hojas de 1         8423    1895    2048\n  árbol, hojas de 4         8423    1691    1836\n  árbol, hojas de 64        8423    2609    2800\ndesde el aire\n  objeto a objeto          31764   40000  204188\n  árbol, hojas de 1        31764    2685    2838\n  árbol, hojas de 4        31764    2326    2471\n  árbol, hojas de 64       31764    3414    3570\n",
+      "errores": ""
+    },
+    {
+      "id": "calle",
+      "orden": ". ./entorno.sh && g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror consultas.cpp -o consultas && ./consultas calle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "calle                 preguntas  dibujados  CPU parada     tarda    mal\ndibujarlo todo                0       8710      0,0 ms    8,7 ms      0\nde uno en uno              8710        135     87,2 ms  100,4 ms      0\npor ramas                   610        302      6,9 ms    8,1 ms      0\ncon lo de ayer             8710        387      0,0 ms   13,1 ms     41\nramas y lo de ayer          313        315      0,0 ms    0,8 ms      0\nmal: los píxeles que no son como al dibujarlo todo\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": ". ./entorno.sh && ./consultas vueltas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si la vuelta son        0,01 ms   0,1 ms     1 ms     5 ms\ndibujarlo todo              8,7      8,7      8,7      8,7\ncon lo de ayer             13,1     13,1     13,1     13,1\nramas y lo de ayer          0,8      1,1      4,7     20,7\n",
+      "errores": ""
+    },
+    {
+      "id": "aire",
+      "orden": ". ./entorno.sh && ./consultas aire",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aire                  preguntas  dibujados  CPU parada     tarda    mal\ndibujarlo todo                0      31697      0,0 ms   31,7 ms      0\npor ramas                 19817      13187    199,2 ms  242,1 ms      0\nramas y lo de ayer        10409      13686      0,0 ms   29,3 ms      0\nmal: los píxeles que no son como al dibujarlo todo\n",
+      "errores": ""
+    },
+    {
+      "id": "cuesta",
+      "orden": ". ./entorno.sh && ./capas cuesta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde la calle                decidir     CPU     GPU    tarda\n  dibujar la ciudad             0,000   40,00    5,00 40,00 ms\n  frustum, objeto a objeto      0,469    8,89    1,07  8,89 ms\n  frustum, por ramas            0,009    8,43    1,07  8,43 ms\n  y detalle e instancias        0,051    0,22    0,11  0,22 ms\ndesde el aire                 decidir     CPU     GPU    tarda\n  dibujar la ciudad             0,000   40,00    5,00 40,00 ms\n  frustum, objeto a objeto      1,021   32,78    3,99 32,78 ms\n  frustum, por ramas            0,012   31,78    3,99 31,78 ms\n  y detalle e instancias        0,171    0,81    0,33  0,81 ms\n",
+      "errores": ""
+    }
+  ]
+}

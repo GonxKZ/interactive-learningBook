@@ -1,0 +1,54 @@
+{
+  "id": "evaluar-al-compilar/factorial",
+  "huella": "90e1f867d5cf4115ac4d89cee9d6bb5b618cdc8c0cf021b75f1d56a2e4f92750",
+  "huellas": {
+    "manifiesto": "1113e48c811355aaf274c289871bfab104f41e51c35fa97fdcf2beb8ba6e0a74",
+    "archivos": [
+      {
+        "nombre": "factorial.cpp",
+        "huella": "83892f0db281907824a1edc88e64627358d61c14fe4716c030ca1aea248a49e3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:12:53.201Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang-corriente",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^corriente/,/ret/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corriente():\n\tpush\trbp\n\tmov\trbp, rsp\n\tsub\trsp, 16\n\tmov\tedi, 10\n\tcall\tfactorial(int)\n\tmov\tdword ptr [rbp - 4], eax\n\tmov\teax, dword ptr [rbp - 4]\n\tadd\trsp, 16\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang-exigida",
+      "orden": "clang++ -std=c++23 -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^exigida/,/ret/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "exigida():\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tdword ptr [rbp - 4], 3628800\n\tmov\teax, 3628800\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc-corriente",
+      "orden": "g++ -std=c++23 -O0 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | sed -n \"/^corriente/,/ret/p\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "corriente():\n\tpush\trbp\n\tmov\trbp, rsp\n\tmov\tDWORD PTR -4[rbp], 3628800\n\tmov\teax, DWORD PTR -4[rbp]\n\tpop\trbp\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "o2",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -masm=intel -S factorial.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\" | sed \"s/ *#.*//\" | grep 3628800; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tmov\teax, 3628800\n\tmov\teax, 3628800\n\tmov\teax, 3628800\n\tmov\teax, 3628800\n",
+      "errores": ""
+    }
+  ]
+}

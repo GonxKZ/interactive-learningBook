@@ -1,0 +1,552 @@
+En un juego hay que saber de cuántas maneras se pueden ordenar diez cartas, que es el factorial de 10. Alguien ha leído que con `constexpr` las cuentas se hacen al compilar, así que pone la palabra delante de la función, la llama y da el asunto por resuelto.
+
+<Codigo ejemplo="evaluar-al-compilar/factorial" archivo="factorial.cpp" resalta="8,13" />
+
+`corriente` y `exigida` piden la misma cuenta. Se diferencian en una palabra, y está en la variable.
+
+<Predice id="donde-queda-la-llamada" pregunta="Compilado con Clang y sin optimizar, ¿en cuál de las dos queda una llamada a `factorial`?">
+  <Opcion>En ninguna, porque `factorial` es `constexpr`</Opcion>
+  <Opcion correcta>Solo en `corriente`</Opcion>
+  <Opcion>En las dos, porque no se ha pedido optimizar</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="evaluar-al-compilar/factorial" paso="clang-corriente" />
+
+<Salida ejemplo="evaluar-al-compilar/factorial" paso="clang-exigida" />
+
+  </Respuesta>
+</Predice>
+
+`corriente` llama a `factorial` cada vez que se ejecuta. En `exigida` la cuenta ya está hecha y el resultado va escrito dentro de la instrucción. Si se compila el mismo archivo con GCC, también sin optimizar, el número aparece en las dos, y con `-O2` lo ponen las dos en los dos compiladores. Lo que pase en `corriente` depende de quién compile y de con qué opciones, mientras que en `exigida` no depende de nada, porque ahí el lenguaje lo pide.
+
+Delante de una función, `constexpr` es un permiso para ejecutarla al compilar. Delante de una variable es una orden. Todo lo que viene ahora sale de esa diferencia.
+
+## Cuatro palabras que empiezan igual
+
+<Desarrolla tema="cuatro-preguntas" />
+
+Hay cuatro palabras que se confunden, `const`, `constexpr`, `constinit` y `consteval`. Cada una contesta una pregunta distinta:
+
+| Palabra | Qué contesta |
+|---|---|
+| `const` | ¿Se puede cambiar después? |
+| `constexpr` | En una variable, ¿se sabe su valor al compilar? En una función, ¿se puede ejecutar al compilar? |
+| `constinit` | ¿Nace la variable con su valor ya puesto? |
+| `consteval` | ¿Tiene que ejecutarse la función al compilar? |
+
+Para no fiarnos de la tabla, este guion compila cuatro líneas con cada una de las cuatro palabras y apunta cuáles pasan. `leer` es una función que está en otro archivo, y al compilar no se sabe qué devuelve.
+
+<Salida ejemplo="evaluar-al-compilar/cuatro-palabras" paso="gcc" />
+
+Mírala por columnas. Con `const` se puede guardar lo que devuelva `leer()`, porque solo se promete no cambiarlo. Con `constexpr` no se puede, y a cambio la variable sirve para decir el tamaño de un array. `constinit` tampoco admite `leer()`, pero deja escribir `vidas = 2;`, y como su valor puede cambiar ya no sirve para el array. Y `consteval` no se puede poner en una variable. En una función rechaza `doble(leer())`, que con `constexpr` compila.
+
+<Lamina id="lam-cuatro-palabras-de-constancia" recorrido="quien-obliga" />
+
+La primera fila de `const` tiene una trampa que ya salió en <C id="type-id-y-const">Tipos sin nombre y const por capas</C>. Un `const int` que nace con un número escrito sirve también para el tamaño de un array, y uno que nace con `leer()`, no, aunque las dos líneas empiecen igual. Si lo que quieres es una constante que se sepa al compilar, `constexpr` lo dice y el compilador lo comprueba.
+
+## La misma línea, escrita en dos sitios
+
+<Desarrolla tema="funciones-constexpr" />
+
+Una <Define id="funcion-constexpr">función `constexpr`</Define> se puede llamar en los dos momentos. Desde C++23 puede además preguntar en cuál está, con `if consteval`, y eso permite hacer una que lo cuente:
+
+<Codigo ejemplo="evaluar-al-compilar/donde" archivo="donde.cpp" resalta="4,8,11-13,19" />
+
+<Predice id="quien-contesta" pregunta="Las líneas 8 y 11 dicen lo mismo, `= donde()`. ¿Qué guarda la 11, la de dentro de `main`?">
+  <Opcion>«compilador», como la de fuera</Opcion>
+  <Opcion correcta>«programa»</Opcion>
+  <Opcion>Depende de si se compila con `-O2`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="evaluar-al-compilar/donde" paso="donde" />
+
+  </Respuesta>
+</Predice>
+
+Una variable de fuera de las funciones, o una `static`, tiene un sitio fijo en la memoria y su primer valor puede ir ya escrito en el ejecutable. El compilador intenta calcularlo, y como `donde()` se deja, lo consigue. Una local se crea cada vez que se entra en la función, así que su valor se calcula entonces.
+
+La norma llama <Define id="evaluacion-constante">evaluación constante</Define> a la que hace el compilador, y tiene una lista cerrada de los sitios donde la hay seguro <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 19" />:
+
+- donde se pide una constante, como el tamaño de un array, un argumento de plantilla, un `case` o un `static_assert`;
+- la condición de un `if constexpr`;
+- una llamada a una función `consteval`;
+- el valor inicial de una variable que se puede usar como constante o que nace con el valor ya puesto.
+
+En el último punto cabe algo que casi nadie espera. Esta otra versión de `donde` devuelve 1 en el compilador y 2 en el programa:
+
+<Codigo ejemplo="evaluar-al-compilar/donde" archivo="const.cpp" resalta="9-12" />
+
+<Salida ejemplo="evaluar-al-compilar/donde" paso="const" />
+
+Al poner `const` delante de `b`, la función ha contestado otra cosa. Un `const int` se puede usar como constante si nace con una, de modo que el compilador prueba a calcularlo, y mientras lo prueba `donde()` está en una evaluación constante. Con `const double` no hay ese permiso y sale un 2. Y con `d` el compilador lo intenta, tropieza con `a`, que no conoce, y deja la línea entera para cuando se ejecute. La propia norma trae un ejemplo así, con una variable que vale 13 o 17 según quién llame <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 19, ejemplo 10" />.
+
+Fuera de esa lista el compilador puede adelantar la cuenta o no hacerlo. Y si la adelanta, la función sigue contestando «programa», porque optimizar no puede cambiar lo que el programa escribe. Por eso con `-O2` sale exactamente la misma tabla.
+
+### De una sola línea a casi todo
+
+La idea se publicó en 2010, un año antes de que entrara en la norma. Gabriel Dos Reis y Bjarne Stroustrup empiezan por un array de distancias que se declara `const` y se rellena con una función que pasa millas a kilómetros. Los números no cambian nunca, y aun así el programa los calculaba al arrancar, con lo que no se podían dejar en una memoria de solo lectura <F id="08-paper-2010-dos-reis-stroustrup-constexpr" en="p. 1" />. En un aparato pequeño eso importa, porque la memoria de solo lectura es la que sobra.
+
+Las primeras funciones `constexpr` eran muy pobres. El cuerpo tenía que ser un `return` y nada más <F id="08-paper-2010-dos-reis-stroustrup-constexpr" en="p. 5" />, y así entró en C++11 <F id="07-spec-2012-wg21-cpp11-n3337" en="§7.1.5, párr. 3" />. Sin variables ni bucles, un factorial había que escribirlo con una función que se llamara a sí misma. Las ediciones siguientes han ido quitando prohibiciones, y aquí están seis funciones pequeñas pasadas por las cinco:
+
+<Salida ejemplo="evaluar-al-compilar/ediciones" paso="gcc" />
+
+`memoria` hace un `new` y un `delete`, `intento` lleva un `try`, y `virtual` llama a una función virtual. En C++23 la definición solo prohíbe ya dos cosas, que sea una corrutina y que sea un constructor de una clase con bases virtuales <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.6, párr. 3" />. Lo que queda prohibido es ejecutar ciertas cosas durante la cuenta. La función `estatica` tiene una variable `static` dentro de un `if`, y compila porque con un 4 no se pasa por ahí.
+
+## Qué cuenta se puede hacer antes de tiempo
+
+<Desarrolla tema="expresion-constante" />
+
+Una <Define id="expresion-constante">expresión constante</Define> es la que el compilador puede calcular entera. La norma lo define al revés, con una lista de treinta cosas que la estropean si llegan a pasar mientras se calcula <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5" />. Las que te vas a encontrar son estas seis:
+
+| Archivo | Qué hace | Por qué no vale |
+|---|---|---|
+| `llama` | Llama a una función corriente | Solo se puede llamar a las que tienen permiso |
+| `lee` | Lee una variable global sin `const` | Al ejecutar puede valer otra cosa |
+| `desborda` | Suma 1 al `int` más grande | Es <T id="comportamiento-indefinido" adelanto="una operación para la que el lenguaje no promete ningún resultado">comportamiento indefinido</T> |
+| `fuera` | Lee la cuarta nota de tres | También |
+| `sin_valor` | Usa una variable a la que no se ha dado valor | No hay nada que leer |
+| `caducado` | Usa una referencia a algo que ya no existe | El objeto se ha acabado |
+
+La primera y la segunda se rechazan porque falta un dato. Las otras cuatro son errores del programa, de los que fuera de aquí a menudo no avisa nadie. Este es `fuera`:
+
+<Codigo ejemplo="evaluar-al-compilar/impedimentos" archivo="fuera.cpp" resalta="3,6" />
+
+Al ejecutar, ese `<=` leería los cuatro bytes que hubiera detrás del array y seguiría como si nada. Aquí es un error de compilación, y se debe al punto más útil de la lista, que descarta cualquier operación con comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.8" />.
+
+## Un intérprete dentro del compilador
+
+<Desarrolla tema="interprete-en-el-compilador" />
+
+Para saber que `notas[3]` está fuera, el compilador tiene que ejecutar el bucle. Lo hace paso a paso, sin traducir nada a instrucciones, y de cada objeto recuerda cuánto ocupa, si tiene valor y si sigue vivo. Un procesador no guarda nada de eso, y por eso no protesta. Esto es lo que dicen los dos compiladores de los seis archivos:
+
+<Salida ejemplo="evaluar-al-compilar/impedimentos" paso="gcc" />
+
+<Salida ejemplo="evaluar-al-compilar/impedimentos" paso="clang" />
+
+Los de Clang suelen decir qué ha pasado y los de GCC, qué expresión no vale. Con `sin_valor` se ve bien. Uno habla de incrementar un objeto sin valor y el otro, de que `veces` no se puede usar. En los dos conviene leer también las notas que vienen detrás, porque enseñan la cadena de llamadas con los argumentos de cada una, que es lo que aquí hace de depurador.
+
+Viendo esto dan ganas de probarlo todo con `static_assert`, y es buena idea mientras se recuerde que el intérprete solo ve el camino por el que pasa. Esta función de la media lleva su prueba en la línea 10, y la prueba es correcta:
+
+<Codigo ejemplo="evaluar-al-compilar/caminos" archivo="media.cpp" resalta="6,10,13" />
+
+<Predice id="media-de-nada" pregunta="Compila, y con tres argumentos escribe un 7. ¿Qué hace si se ejecuta sin ninguno, que es pedir la media de cero notas?">
+  <Opcion>Escribe 0</Opcion>
+  <Opcion>No habría compilado, porque el evaluador ve la división entre cero</Opcion>
+  <Opcion correcta>Muere por la división</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="evaluar-al-compilar/caminos" paso="cero" />
+
+  </Respuesta>
+</Predice>
+
+La prueba usó tres notas y con tres no se divide entre cero. Un `static_assert(media(notas, 0) == 0)` lo habría encontrado al compilar. Que una función sea `constexpr` y tenga una prueba quiere decir que ese caso está bien, y de los demás no se sabe nada.
+
+### Hasta que se cansa
+
+Un bucle que no acaba dejaría colgado al compilador, y nadie puede saber en general si un bucle va a acabar. Lo que hacen es poner un tope. La norma recomienda admitir por lo menos 512 llamadas una dentro de otra y 1 048 576 expresiones en una misma cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="anexo B, puntos 2.38 y 2.39" />.
+
+<Salida ejemplo="evaluar-al-compilar/limites" paso="gcc" />
+
+<Salida ejemplo="evaluar-al-compilar/limites" paso="clang" />
+
+En las llamadas coinciden. En los bucles, GCC cuenta las vueltas de cada uno y se para en 262 144, y Clang cuenta los pasos de toda la cuenta y se para hacia el millón. Un programa puede compilar con uno y no con el otro sin tener nada mal. Los dos topes se cambian, en GCC con `-fconstexpr-loop-limit` y en Clang con `-fconstexpr-steps`, y quien reciba tu código tendrá que poner la misma opción.
+
+## Los tipos que el compilador sabe construir
+
+<Desarrolla tema="tipos-literales" />
+
+Si en la cuenta participa un objeto de una clase, el compilador tiene que construirlo y destruirlo él. Los tipos con los que puede se llaman <Define id="tipo-literal">tipos literales</Define>. Lo son los números, los punteros, las referencias, los arrays de tipos literales y las clases que cumplen dos condiciones, tener un destructor `constexpr` y poder construirse, bien por no tener constructores, bien por tener alguno que sea `constexpr` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 10" />.
+
+<Codigo ejemplo="evaluar-al-compilar/literales" archivo="tipos.cpp" resalta="5,10,13,14" />
+
+<Salida ejemplo="evaluar-al-compilar/literales" paso="gcc" />
+
+`Punto` vale. `Aviso` no, porque su destructor escribe en la pantalla y no se ha dicho que se pueda ejecutar al compilar. Aunque se le pusiera el `constexpr` seguiría sin valer para la línea 14, porque `puts` no lo es.
+
+A una clase con un destructor que libera memoria sí se le puede poner desde C++20:
+
+<Codigo ejemplo="evaluar-al-compilar/literales" archivo="reserva.cpp" resalta="4,8" />
+
+<Salida ejemplo="evaluar-al-compilar/literales" paso="reserva" />
+
+Con C++17 ninguna clase que tuviera un destructor escrito a mano era un tipo literal, así que `std::vector`, `std::string` y casi todo lo que maneja memoria se quedaba fuera. Al quitar esa regla entraron de golpe.
+
+## Memoria que se pide y se devuelve sin salir del compilador
+
+<Desarrolla tema="memoria-al-compilar" />
+
+Esta función busca los números primos con dos vectores. No tiene nada especial, y se puede llamar al compilar:
+
+<Codigo ejemplo="evaluar-al-compilar/primos" archivo="primos.cpp" resalta="6,18,19" />
+
+<Salida ejemplo="evaluar-al-compilar/primos" paso="primos" />
+
+Mientras se compila no hay ningún <T id="monton">montón</T>. El intérprete lleva la cuenta de lo que se ha pedido, y cada `new` tiene que acabar en un `delete` antes de que termine la cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.18" />. Los dos vectores se destruyen al acabar, y lo que queda es la copia que se ha hecho en el array.
+
+Por eso `primos_hasta(100)` se llama dos veces, en las líneas 18 y 19. El tamaño de un `std::array` tiene que ser una constante, y el de un vector no se sabe hasta llenarlo. La primera llamada solo sirve para contar. Parece un gasto tonto y es la forma corriente de sacar algo de tamaño desconocido, porque el vector no se puede quedar:
+
+<Codigo ejemplo="evaluar-al-compilar/primos" archivo="se_queda.cpp" resalta="3" />
+
+<Salida ejemplo="evaluar-al-compilar/primos" paso="se-queda" />
+
+Dentro de `notas` hay un puntero, y ese puntero lleva a una memoria que solo ha existido dentro del compilador. En el programa no habría nada al otro lado. La propuesta de 2019 quería que esa memoria pasara al ejecutable, y el grupo que la revisó la aceptó quitando esa parte <F id="07-paper-2019-dimov-p0784r7-constexpr-new" en="historia de las revisiones y «Non-transient allocation»" />.
+
+De la regla se saca algo bueno. Olvidarse de liberar es un error de compilación:
+
+<Codigo ejemplo="evaluar-al-compilar/primos" archivo="olvido.cpp" resalta="2" />
+
+<Salida ejemplo="evaluar-al-compilar/primos" paso="olvido-clang" />
+
+## Una función que solo existe mientras se compila
+
+<Desarrolla tema="consteval" />
+
+En la configuración de un juego los colores se escriben como en una página web, `#d01c1c`. Si alguien escribe una letra que no es, lo mejor es enterarse antes de repartir el programa, y con `constexpr` no hay seguridad, porque `int rojo = color("#d01c1g");` dentro de una función puede quedarse para el momento de ejecutar. Con `consteval` toda llamada la hace el compilador. Es una <Define id="funcion-inmediata">función inmediata</Define>.
+
+<Codigo ejemplo="evaluar-al-compilar/color" archivo="errata.cpp" resalta="3,6,18" />
+
+<Salida ejemplo="evaluar-al-compilar/color" paso="errata" />
+
+Se lee de abajo arriba. En la línea 18 se llama a `color`, que en la 12 llama a `cifra` con un 103, el código de la `g`, y en la 6 se lanza una excepción. Lanzar no está permitido en una evaluación constante <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 5.25" />, así que el `throw` hace aquí de mensaje de error. Con el color bien escrito, en el ejecutable quedan el número y ninguna de las dos funciones:
+
+<Salida ejemplo="evaluar-al-compilar/color" paso="sin-rastro" />
+
+<Diseccion id="dis-consteval" />
+
+La propuesta decía que la parte del compilador que genera las instrucciones no necesita ni verlas <F id="08-paper-2018-smith-p1073r3-consteval" en="«Introduction and motivation»" />. Eso tiene consecuencias, que están en las líneas 3, 5 y 7 de este archivo:
+
+<Codigo ejemplo="evaluar-al-compilar/inmediata" archivo="doble.cpp" resalta="3,5,7,9" />
+
+<Salida ejemplo="evaluar-al-compilar/inmediata" paso="gcc" />
+
+No se puede guardar su dirección, porque no hay dirección. No se la puede llamar con un dato que llega al ejecutar. Y tampoco desde una función `constexpr` con uno de sus parámetros, que es lo que más sorprende. `desde_otra` podría llamarse al ejecutar, y entonces `n` no se conocería. La línea 9 sí compila, porque a `cuadruple` solo la va a ejecutar el compilador <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 15" />.
+
+Usas una de estas funciones cada vez que escribes algo con `std::println`. El texto con los huecos pasa por un constructor `consteval` que cuenta cuántos hay y comprueba que cada uno tiene su dato:
+
+<Codigo ejemplo="evaluar-al-compilar/formato" archivo="saludo.cpp" resalta="4" />
+
+<Salida ejemplo="evaluar-al-compilar/formato" paso="clang" />
+
+El mensaje es feo y está en el nombre de la función, `__invalid_arg_id_in_format_string`. La biblioteca llama ahí a una función que no es `constexpr` a propósito, para que la cuenta falle y ese nombre salga en el error. Es el mismo truco que nuestro `throw`. También la <C id="reflexion">reflexión estática</C> de C++26 está hecha de funciones así.
+
+## Una variable que llega con el valor puesto
+
+<Desarrolla tema="constinit" />
+
+El juego tiene dos archivos. En uno se calculan las vidas y en el otro, los corazones que se pintan, dos por vida.
+
+<Codigo ejemplo="evaluar-al-compilar/orden" archivo="reglas.cpp" resalta="1,2" />
+
+<Codigo ejemplo="evaluar-al-compilar/orden" archivo="partida.cpp" resalta="3,4" />
+
+<Predice id="orden-al-enlazar" pregunta="Compilado con `g++ reglas.cpp partida.cpp` escribe «vidas 3, corazones 6». ¿Y con `g++ partida.cpp reglas.cpp`?">
+  <Opcion>Lo mismo, porque el orden de los archivos solo afecta al enlazador</Opcion>
+  <Opcion>No enlaza</Opcion>
+  <Opcion correcta>vidas 3, corazones 0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="evaluar-al-compilar/orden" paso="mal" />
+
+  </Respuesta>
+</Predice>
+
+`calcular_vidas` no es `constexpr`, así que `vidas` empieza a cero y recibe su valor en un trozo de código que se ejecuta antes de `main`. Con `corazones` pasa igual. Dentro de un archivo esos trozos van en orden, y entre dos archivos la norma no dice cuál va primero <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.3, párr. 3" />. Aquí lo decide el orden en que se han dado al enlazador, y si `partida.cpp` va delante, multiplica por dos una variable que todavía vale cero. Tiene nombre propio, el «fiasco del orden de inicialización estática».
+
+Aún peor es que a veces se tapa solo. Con el mismo orden malo, <Epi c="observacion">Clang con `-O2` da 6</Epi>, porque ha visto que `calcular_vidas` siempre devuelve 3 y ha dejado el valor puesto en el ejecutable, cosa que la norma le permite <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 3" />. El fallo aparece con unas opciones y desaparece con otras.
+
+Si el valor se puede calcular al compilar, no hay ningún trozo de código que ordenar. A eso se le llama <Define id="inicializacion-constante">inicialización constante</Define>, y todo lo que nace así está listo antes de que se ejecute la primera línea de cualquier archivo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />. `constinit` la exige:
+
+<Codigo ejemplo="evaluar-al-compilar/orden" archivo="pedido.cpp" resalta="2" />
+
+<Salida ejemplo="evaluar-al-compilar/orden" paso="pedido" />
+
+El fallo que dependía del orden es ahora un error que sale siempre y dice dónde está. Se arregla poniendo `constexpr` a la función, y entonces da 6 en los dos órdenes.
+
+<Diseccion id="dis-constinit" />
+
+En `reglas.cpp` habría bastado con hacer `constexpr` la función, sin tocar la variable, y el resultado sería el mismo. `constinit` sirve para que siga siendo así. Si dentro de un año alguien cambia `calcular_vidas` para que lea un archivo, sin la palabra el programa volvería a compilar y a fallar según el orden. La propuesta lo explica así, con la idea de que falle pronto en vez de calcularse al arrancar sin decir nada <F id="08-paper-2019-fiselier-p1143r2-constinit" en="«Introduction»" />.
+
+La variable no es constante. Al jugador se le quitan vidas, y con `constexpr` no se podría. Y `constinit` solo vale en variables que duren todo el programa o todo un hilo, porque a una local nadie puede llegar antes de tiempo.
+
+## Un camino para el compilador y otro para el programa
+
+<Desarrolla tema="if-consteval" />
+
+Queremos una raíz cuadrada que valga en los dos momentos. Al ejecutar, `std::sqrt` se traduce en una instrucción del procesador y no hay nada mejor. Al compilar, con Clang no se puede usar:
+
+<Codigo ejemplo="evaluar-al-compilar/raiz" archivo="sin_ella.cpp" resalta="3" />
+
+<Salida ejemplo="evaluar-al-compilar/raiz" paso="sin-ella" />
+
+<Epi c="observacion">GCC 15.2 lo acepta, porque conoce esa función y hace él la cuenta.</Epi> En C++26 `std::sqrt` es `constexpr` <F id="07-spec-2026-wg21-cpp26-n5050" en="§29.7.1" />, y mientras llega a las bibliotecas la solución es escribir los dos caminos:
+
+<Codigo ejemplo="evaluar-al-compilar/raiz" archivo="raiz.cpp" resalta="5-8,10" />
+
+En el compilador se usa el método de Newton, que solo suma y divide. En el programa, la instrucción. `if consteval` no lleva condición, y el primer bloque se ejecuta si se está en una evaluación constante <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.5.2, párrs. 4 y 5" />.
+
+<Predice id="dos-raices-de-dos" pregunta="La raíz de 2 se calcula una vez por cada camino. ¿Dan lo mismo?" ejemplo="evaluar-al-compilar/raiz" paso="raiz">
+  <Opcion salida="true">Sí, las dos son la raíz de 2 con 64 bits</Opcion>
+  <Opcion salida="false">No, se diferencian en la última cifra</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="evaluar-al-compilar/raiz" paso="raiz" />
+
+  </Respuesta>
+</Predice>
+
+Newton se queda a un paso de la mejor respuesta y la instrucción la da redondeada como manda la norma de coma flotante. El error de 0,0000000000000001 no importa en un juego, pero una comparación con `==` da falso, y quien escribe dos caminos se compromete a que sean equivalentes sin que nadie lo compruebe. Con decimales ni siquiera hace falta tener dos. La norma avisa de que la misma expresión, calculada al compilar y al ejecutar, puede dar resultados distintos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.7, párr. 14, nota 9" />.
+
+<Diseccion id="dis-if-consteval" />
+
+### La pregunta que siempre contestaba que sí
+
+`if consteval` es de C++23. En C++20 se preguntaba con una función de la biblioteca, `std::is_constant_evaluated()`, y mucha gente la escribía así:
+
+<Codigo ejemplo="evaluar-al-compilar/siempre" archivo="siempre.cpp" resalta="5,13" />
+
+<Salida ejemplo="evaluar-al-compilar/siempre" paso="clang" />
+
+`local` es una variable corriente de `main` y tendría que salir «programa». Pero la condición de un `if constexpr` se calcula siempre al compilar, y mientras se calcula, la respuesta a «¿estamos compilando?» es que sí. El segundo camino no se usa nunca. GCC avisa:
+
+<Salida ejemplo="evaluar-al-compilar/siempre" paso="gcc" />
+
+<Epi c="observacion">Clang 21 no dice nada, ni con `-Wall -Wextra`.</Epi> Con un `if` normal funciona, y aun así tiene un segundo problema. Desde ese `if` no se puede llamar a una función `consteval` con un parámetro, porque para el compilador es un `if` como otro cualquiera y la llamada tiene que valer en los dos momentos:
+
+<Codigo ejemplo="evaluar-al-compilar/puente" archivo="puente.cpp" resalta="6,11" />
+
+<Salida ejemplo="evaluar-al-compilar/puente" paso="clang" />
+
+Solo protesta por la línea 6. La 11 hace lo mismo con `if consteval` y compila. Los autores de la propuesta pusieron estas dos trampas como motivo para que fuera una sentencia nueva, que no se puede escribir mal <F id="08-paper-2021-revzin-p1938r3-if-consteval" en="§3 y §4" />.
+
+## Un texto entre los ángulos de una plantilla
+
+<Desarrolla tema="clases-como-argumentos" />
+
+El argumento de una plantilla puede ser un valor, además de un tipo, como el 3 de `std::array<int, 3>`. Hasta C++17 tenía que ser un entero, un puntero o poco más. Como ahora el compilador sabe construir objetos y compararlos, C++20 admite también clases:
+
+<Codigo ejemplo="evaluar-al-compilar/etiquetas" archivo="contador.cpp" resalta="5,7,12,20-22" />
+
+<Salida ejemplo="evaluar-al-compilar/etiquetas" paso="contar" />
+
+Con `"saltos"` se crea un `Texto<7>`, seis letras y el cero del final, y ese objeto entero es el argumento. Dos textos distintos dan dos funciones distintas, cada una con su `veces`, y el mismo texto lleva siempre a la misma. Los nombres de los contadores se han resuelto sin comparar ni una letra al ejecutar.
+
+Para decidir si dos argumentos son el mismo, el compilador mira dentro y compara miembro a miembro. Por eso no vale cualquier clase. Tiene que ser un tipo literal con todos sus miembros públicos, y lo mismo los tipos de sus miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 7" />. La norma los llama *tipos estructurales*. Con un miembro privado se acaba:
+
+<Codigo ejemplo="evaluar-al-compilar/etiquetas" archivo="privado.cpp" resalta="2,8" />
+
+<Salida ejemplo="evaluar-al-compilar/etiquetas" paso="privado" />
+
+`std::string` tampoco vale, porque sus miembros son privados, y de ahí que haya que escribir un `Texto` como el nuestro. Los demás usos de los argumentos de plantilla están en <C id="plantillas-de-clase">Familias de tipos</C>.
+
+## Pruebas que pasan antes de que haya programa
+
+<Desarrolla tema="static-assert" />
+
+`static_assert` ha salido varias veces. Recibe una expresión constante, y si da falso el programa no compila. En C++11 había que añadirle siempre un texto <F id="07-spec-2012-wg21-cpp11-n3337" en="§7, párr. 1" />, y desde C++17 se puede dejar solo <F id="07-spec-2017-wg21-cpp17-n4659" en="§10, párr. 1" />.
+
+Con funciones `constexpr` se convierte en una prueba que no hay que acordarse de pasar. Ponerla justo debajo de la función, como en la media de antes, tiene otra ventaja, que quien la lee ve un ejemplo que se sabe correcto. Y como la hace el intérprete, comprueba a la vez que ese caso no se sale de ningún array ni deja memoria sin liberar.
+
+Lo que faltaba era poder decir en el error cuánto se ha fallado. En C++26 el texto lo puede construir el propio programa <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.1, párrs. 11 y 12" />:
+
+<Codigo ejemplo="evaluar-al-compilar/mensaje" archivo="cabecera.cpp" resalta="9,15" />
+
+<Salida ejemplo="evaluar-al-compilar/mensaje" paso="gcc" />
+
+Sin el mensaje habría que ir a buscar cuánto ocupa cada miembro. Son 24 bytes porque alrededor del `long` quedan huecos, y poniendo los dos `char` juntos se quedaría en 16.
+
+## Lo que añade C++26
+
+<Desarrolla tema="constexpr-en-cpp26" />
+
+C++26 quita unas cuantas prohibiciones más. Estos tres archivos construyen un objeto en un sitio ya reservado, leen un entero a través de un `const void*` y lanzan una excepción que se recoge dentro de la misma cuenta:
+
+<Salida ejemplo="evaluar-al-compilar/cpp26" paso="tabla" />
+
+Las dos primeras funcionan en los dos compiladores, y hacen falta para escribir contenedores como `std::vector` sin trucos de la biblioteca. La tercera está en la norma, y <Epi c="implementacion">ni GCC 15.2 ni Clang 21 la tienen. GCC la añade en la versión 16 <F id="07-spec-2026-gcc-cxx-status" en="«constexpr exceptions»" />, y en la tabla de Clang sigue en «No» <F id="07-spec-2026-clang-cxx-status" en="P3068R6" /></Epi>. Cuando llegue, `color` podrá decir en su error qué letra está mal, y una función que use excepciones podrá probarse entera con `static_assert`.
+
+El resto de la edición está en <C id="cpp26">Lo que trae C++26</C>.
+
+## Exigirlo o que salga bien
+
+<Desarrolla tema="verlo-en-el-ensamblador" />
+
+Volvamos a `factorial`. En estos rayos X hay tres llamadas, una con un dato que no se conoce, otra con un 10 y otra con el resultado guardado en una variable `constexpr`. Compara las dos profundidades:
+
+<RayosX id="rx-constexpr-desaparece" />
+
+Sin optimizar, `suelta` llama a la función y `usar` lleva el número. Con `-O2` ya no se distinguen. El optimizador ha metido el cuerpo de `factorial` en `suelta`, ha visto que con un 10 todo se conoce y ha dejado el resultado. Lo hace también con funciones que no son `constexpr`, como explica <C id="optimizacion">Optimizar sin cambiar el significado</C>, y no hay ninguna promesa. Con una función más larga, o en otra versión del compilador, puede quedarse la llamada.
+
+Así que para saber si algo se calcula al compilar hay dos preguntas. Si es una necesidad, se escribe `constexpr` en la variable, `constinit` o `consteval`, y el compilador responde con un error cuando no puede. Si es una curiosidad, se mira el ensamblador con `-S`. Lo que no sirve es mirar una vez el ensamblador y darlo por garantizado.
+
+## Lo que se paga
+
+<Desarrolla tema="lo-que-cuesta" />
+
+La cuenta no sale gratis, cambia de sitio. Se hace cada vez que se compila, en un intérprete que va mucho más despacio que el procesador, y si está en una cabecera se repite en cada archivo que la incluya. Por eso los topes de antes están donde están.
+
+El resultado también ocupa. Aquí hay diez mil cuadrados calculados al compilar y una función de una línea que los calcula cuando se los piden:
+
+<Codigo ejemplo="evaluar-al-compilar/tabla-o-cuenta" archivo="tabla.cpp" resalta="4,9" />
+
+<Salida ejemplo="evaluar-al-compilar/tabla-o-cuenta" paso="medir" />
+
+Son 40 000 bytes de tabla frente a una multiplicación. Con la tabla cada consulta es además una lectura de memoria, que puede tardar más que multiplicar. Una tabla compensa cuando la cuenta es larga, se consulta mucho y los datos caben cerca del procesador.
+
+Y los errores cuestan más de seguir. No se puede poner un punto de parada ni escribir en la pantalla desde una evaluación constante, y si la función está dentro de una plantilla el mensaje puede ocupar varias pantallas. Lo que mejor funciona es llamar a la misma función desde `main` con los mismos datos, porque para eso sirve en los dos sitios, y depurarla allí.
+
+De todo lo que se gana, lo de la velocidad es lo menos interesante. Un color mal escrito, un hueco de más en un `println` o una tabla que no cuadra son errores que con estas palabras no llegan a existir en el programa que se reparte.
+
+## Ejercicios
+
+<Ejercicio id="seis-sitios" titulo="Uno o dos" tipo="lapiz">
+
+`donde()` devuelve 1 si la ejecuta el compilador y 2 si la ejecuta el programa. Di qué escribe este, número a número, antes de compilarlo.
+
+<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="sitios.cpp" resalta="8,11-15" />
+
+<Pista>
+
+Pregúntate en cada línea si el compilador necesita el valor o si puede dejarlo puesto en el ejecutable.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="evaluar-al-compilar/ejercicios" paso="sitios" />
+
+`a` está fuera de las funciones y su valor se puede dejar puesto. `b` es una local corriente. `c` es un `const int`, y el compilador prueba a usarlo como constante. El tamaño de `d` tiene que saberse, así que hay una casilla. `d[0] = donde()` es una asignación, que se ejecuta. Y `e` es `static`, como `a`.
+
+La que más se falla es `c`. Un `const` ha cambiado el resultado de una función, y es una buena razón para no escribir funciones que hagan cosas distintas en cada sitio salvo que den lo mismo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-logaritmos" titulo="El mismo logaritmo con dos palabras" tipo="codigo">
+
+Escribe una función que diga cuántas veces se puede partir un entero por dos antes de llegar a 1, que es el logaritmo en base 2 sin decimales. Haz una versión `consteval` y otra `constexpr`, que protesten si les llega un 0, y di qué llamadas admite cada una.
+
+<Pista>
+
+`while (n >>= 1) ++cuenta;`. Para protestar vale un `throw`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="ilog2.cpp" resalta="3,4,10,17,18,21,22" />
+
+Los cuerpos son iguales. `siempre(4096)` vale para el tamaño de un array, y `depende(4096)` también valdría. La diferencia está en la línea 22. `depende` acepta un dato que llega al ejecutar, y `siempre` no.
+
+Con el 0 se nota otra cosa. `siempre(0)` no compila nunca. `depende(0)` no compila si se le pide una constante, y en otro caso lanza una excepción cuando el programa ya está en marcha. Si solo la vas a usar con números escritos en el programa, `consteval` es mejor.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="crc-comprobado" titulo="Una tabla que se comprueba sola" tipo="codigo">
+
+CRC-32 es la suma de comprobación de los archivos ZIP. Se suele calcular con una tabla de 256 números, que muchos programas llevan copiada a mano. Genérala al compilar y pon un `static_assert` que la compruebe. Con el texto «123456789» tiene que salir `0xCBF43926`.
+
+Cada entrada sale de su índice. Se repite ocho veces lo mismo, partir por dos y, si el bit que se ha caído era un 1, hacer un o exclusivo con `0xEDB88320`.
+
+<Pista>
+
+La tabla puede ser el resultado de una lambda que se llama en la misma línea, como en los primos.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="crc.cpp" resalta="6,11,20,23,27" />
+
+La línea 27 comprueba la tabla y la función a la vez. Cambia una cifra de `0xEDB88320` y el programa deja de compilar, mientras que en una tabla copiada a mano una errata puede pasar años sin que nadie la vea.
+
+La función se puede usar también al ejecutar, con el contenido de un archivo, y ahí la tabla ya está hecha. Es el reparto más corriente, con lo que nunca cambia calculado antes y lo que depende de los datos, después.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="lo-que-no-se-sabe" titulo="Cuando `constinit` no puede ayudar" tipo="codigo">
+
+En `reglas.cpp` los puntos iniciales dejan de ser fijos y se leen de una variable de entorno. Otro archivo, `tienda.cpp`, tiene fuera de las funciones `int precio = 2 * puntos;`. ¿Qué pasa si pones `constinit` a `puntos`? Arréglalo para que `precio` salga bien con los archivos en cualquier orden.
+
+<Pista>
+
+Si no se puede tener el valor antes de empezar, se puede calcular la primera vez que alguien lo pida.
+
+</Pista>
+
+<Solucion>
+
+Con `constinit` no compila, y hace bien. Al compilar nadie sabe qué pondrá en el entorno.
+
+Se cambia la variable por una función con la variable dentro:
+
+<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="puntos.cpp" resalta="8,9" />
+
+<Codigo ejemplo="evaluar-al-compilar/ejercicios" archivo="tienda.cpp" resalta="3,4" />
+
+Una `static` de dentro de una función recibe su valor la primera vez que se pasa por ella. Da igual qué archivo vaya primero, porque quien pide los puntos hace que se calculen. Con `PUNTOS=7`, en los dos órdenes:
+
+<Salida ejemplo="evaluar-al-compilar/ejercicios" paso="puntos" />
+
+Se paga una comprobación en cada llamada, para saber si ya se ha hecho. Si el valor se puede calcular al compilar, `constinit` es mejor, porque no hay nada que comprobar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mover-la-llamada" titulo="Cuándo deja de haber llamada" tipo="instrumento">
+
+En el instrumento, pon `factorial(10)` como valor de una variable corriente y busca un nivel de optimización con el que desaparezca la llamada. Después, sin tocar el nivel, cambia de sitio hasta que desaparezca con `-O0`. ¿En cuál de los dos casos puedes prometer que no habrá llamada en otro compilador?
+
+<Instrumento id="ins-que-se-evalua-cuando" />
+
+<Pista>
+
+Uno de los dos cambios lo entiende el lenguaje y el otro solo el compilador.
+
+</Pista>
+
+<Solucion>
+
+Con un nivel de optimización suficiente la llamada desaparece, y no puedes prometer nada. La norma no habla de niveles.
+
+En una variable `constexpr`, un argumento de plantilla o un `static_assert`, la llamada desaparece con `-O0` y la promesa vale para cualquier compilador que siga la norma, porque ahí el valor hace falta para compilar.
+
+Hay un caso que engaña. GCC quita la llamada también en una variable corriente con `-O0`, y Clang la deja. Si solo se prueba con uno, parece que el lenguaje lo asegura.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-adelantar" titulo="Qué se calcula antes de repartir el juego" tipo="diseno">
+
+En un juego hay cinco cosas que se podrían calcular al compilar: los mapas de los niveles, escritos como texto con `#` y `.`; los colores de la interfaz; una tabla con un millón de senos; el idioma del jugador; y el precio de los objetos de la tienda, que se cambia cada semana desde un servidor. Di qué harías con cada una y con qué palabra.
+
+<Pista>
+
+En cada una hay dos preguntas, si se sabe al compilar y si compensa. No contestan siempre lo mismo.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende.
+
+Los mapas, sí. Una función `consteval` que reciba el texto y compruebe que todas las filas miden lo mismo, que hay una sola entrada y que hay una salida. Un nivel sin salida dejaría de compilar. Si son cientos, o los hace alguien que no programa, es mejor que estén en archivos y que los compruebe un programa aparte, porque nadie quiere recompilar el juego para mover una pared.
+
+Los colores, también con `consteval`. Son pocos y las erratas no se ven hasta que alguien abre esa pantalla.
+
+El millón de senos no. Son ocho megabytes en el ejecutable, pasarían del tope de vueltas de GCC y leerlos de memoria puede ser más lento que calcularlos. Si hace falta una tabla, una de 256 y se interpola.
+
+El idioma no se sabe hasta que el juego arranca. Los textos de cada idioma sí, y pueden ser tablas `constexpr`.
+
+Los precios llegan de fuera. Lo que se puede dejar puesto con `constinit` son los que tenga la tienda si no hay conexión, porque nacen con el programa y después cambian.
+
+</Solucion>
+
+</Ejercicio>

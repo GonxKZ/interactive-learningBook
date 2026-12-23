@@ -31,11 +31,13 @@ import type { Encuadre, OpcionesDeEscena, Pintor, Sitio } from './escena.ts';
 import { crearLienzos, pintaElProcesador } from './gpu.ts';
 import type { Gl, Lienzos, Mapa, Programa } from './gpu.ts';
 import { SITIO_DEL_ATLAS } from './letras.ts';
+import type { Tramo } from './letras.ts';
 import { POR_SOLIDO } from './nivel.ts';
 import type { Grupo, MallaArmada, MallaEnGpu, NivelVivo, Vivo } from './nivel.ts';
 import { Programas } from './programas.ts';
 import type { Aparte } from './programas.ts';
 import { CAPAS, FILAS_DE_MARGEN } from './sombreadores.ts';
+import { SITIO_DE_LAS_TINTAS } from './tintas.ts';
 import { LADO_DE_HUELLA, LADO_DE_LEJOS, LADO_DE_SOMBRA, prepararUtiles } from './utiles.ts';
 import type { Utiles } from './utiles.ts';
 import { alrededor, alrededorDe, loQueAsoma, planosDe } from './ventanas.ts';
@@ -201,6 +203,8 @@ export class Motor implements Pintor {
   private visible = true;
   private calidad: number = NITIDEZ;
   private tiempos: number[] = [];
+  /** Fotogramas en los que no se ha podido pintar porque la tarjeta no había acabado. */
+  private retrasos = 0;
   /** Tandas de imágenes que han ido bien seguidas, y las que hacen falta para probar con más nitidez. */
   private seguidas = 0;
   private espera = 4;
@@ -373,6 +377,10 @@ export class Motor implements Pintor {
     return mejor;
   }
 
+  get sinCorte(): boolean {
+    return this.programas.sinCorte;
+  }
+
   pintarAhora(escena: Escena, muestras: number, en: ((fraccion: number) => void) | null): void {
     // Se ha pedido ya: lo que falte se prepara de una vez, al dibujar.
     this.preparando = null;
@@ -406,7 +414,12 @@ export class Motor implements Pintor {
       this.antes = 0;
       return;
     }
-    if (this.falta(escena) || (escena !== null && this.vaConRetraso(ahora))) {
+    if (this.falta(escena)) {
+      this.agendar();
+      return;
+    }
+    if (escena !== null && this.vaConRetraso(ahora)) {
+      this.retrasos += 1;
       this.agendar();
       return;
     }
@@ -419,6 +432,14 @@ export class Motor implements Pintor {
       // Ya no hay nada que pintar: es buen momento para compilar lo que hará falta si se corta.
       this.antes = 0;
       if (this.programas.estan(TODOS)) return;
+      this.compilar(TODOS);
+      this.agendar();
+      return;
+    }
+    if (!seMueve && this.muestra > 0 && !this.programas.estan(TODOS) && escena.sePuedeCortar) {
+      // En cuanto el dibujo se para, el lector puede ir a cortarlo. Lo que hará falta va antes que afinar la imagen.
+      this.antes = 0;
+      this.quietoDesde = ahora;
       this.compilar(TODOS);
       this.agendar();
       return;
@@ -544,8 +565,10 @@ export class Motor implements Pintor {
   }
 
   /**
-   * Si el equipo no llega, baja la nitidez y no el ritmo. Si después va sobrado un buen rato, la vuelve a subir, y
-   * cada vez que tiene que bajarla otra vez espera el doble: un tropiezo suelto no deja el dibujo borroso.
+   * Si la tarjeta no llega, baja la nitidez y no el ritmo. Que la página vaya despacio no basta: un teléfono que ahorra
+   * batería la deja a 30 imágenes por segundo, y con el dibujo borroso no iría más deprisa. Si después va sobrado un
+   * buen rato, la vuelve a subir, y cada vez que tiene que bajarla otra vez espera el doble: un tropiezo suelto no deja
+   * el dibujo borroso.
    */
   private medir(milisegundos: number): void {
     this.cuentas.intervalo = milisegundos;
@@ -553,10 +576,13 @@ export class Motor implements Pintor {
     this.tiempos.push(milisegundos);
     if (this.tiempos.length < 20) return;
     const media = this.tiempos.reduce((a, b) => a + b, 0) / this.tiempos.length;
+    // De cada cinco imágenes, al menos una ha tenido que esperar a que la tarjeta acabara la anterior.
+    const esLaTarjeta = this.retrasos * 5 >= this.tiempos.length;
     this.tiempos = [];
+    this.retrasos = 0;
     const actual = Math.min(devicePixelRatio, this.calidad);
     this.seguidas = media < 18 ? this.seguidas + 1 : 0;
-    if (media > 20.5 && actual > 0.75) {
+    if (media > 20.5 && esLaTarjeta && actual > 0.75) {
       this.calidad = Math.max(0.75, actual * 0.8);
       this.espera *= 2;
     } else if (this.seguidas >= this.espera && this.calidad < NITIDEZ) {
@@ -803,16 +829,11 @@ export class Motor implements Pintor {
     }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.BLEND);
-    const revelar = this.usar('revelar');
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.poner(5, lienzos.suma);
-    gl.uniform1i(revelar.u('u_suma'), 5);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
     // La letra va encima de lo ya sumado, sin temblar: así se ve de qué color ha quedado la cara y se elige la tinta.
     const fija = revela ? producto(perspectiva(semi, CERCA, LEJOS, desvio), vista(ejes)) : this.vp;
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    this.dibujarLetras(escena, (programa) => {
+    const impresas = this.aMano.letras.deTodos(escena.vivos);
+    const deLetra = (programa: Programa): void => {
       const { u } = programa;
       comun(programa);
       gl.uniformMatrix4fv(u('u_vp'), false, fija);
@@ -821,6 +842,18 @@ export class Motor implements Pintor {
       gl.uniform1i(u('u_suma'), 5);
       gl.uniform1i(u('u_fondo'), 4);
       gl.uniform1i(u('u_marca'), 6);
+    };
+    if (materia > 0) this.elegirTintas(escena, impresas, deLetra);
+    const revelar = this.usar('revelar');
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, lienzos.ancho, lienzos.alto);
+    gl.uniform1i(revelar.u('u_suma'), 5);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    this.dibujarTextos(escena, 'letra', impresas, deLetra, ({ vao, desde, cuantos }) => {
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLES, desde, cuantos);
     });
     gl.disable(gl.BLEND);
     this.muestra = enReposo ? n + 1 : 0;
@@ -1349,16 +1382,39 @@ export class Motor implements Pintor {
     });
   }
 
-  private dibujarLetras(escena: Escena, comun: (programa: Programa) => void): void {
+  /** Antes de pintar los textos, con qué tinta va cada uno. */
+  private elegirTintas(
+    escena: Escena,
+    impresas: readonly (readonly Tramo[])[],
+    comun: (programa: Programa) => void,
+  ): void {
+    const { gl } = this;
+    this.aMano.letras.tintas.elegir(() => {
+      this.dibujarTextos(escena, 'tintas', impresas, comun, ({ vao, desde, cuantos, textos }) => {
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.POINTS, textos, desde + cuantos - textos);
+      });
+    });
+    gl.bindVertexArray(null);
+  }
+
+  private dibujarTextos(
+    escena: Escena,
+    nombre: 'letra' | 'tintas',
+    impresas: readonly (readonly Tramo[])[],
+    comun: (programa: Programa) => void,
+    dibujar: (tramo: Tramo) => void,
+  ): void {
     const { gl } = this;
     const { letras, texturaDePiezas } = this.aMano;
-    const impresas = letras.deTodos(escena.vivos);
     if (impresas.every((tramos) => tramos.length === 0)) return;
-    const programa = this.usar('letra');
+    const programa = this.usar(nombre);
     comun(programa);
     this.poner(SITIO_DEL_ATLAS, letras.textura);
+    this.poner(SITIO_DE_LAS_TINTAS, letras.tintas.textura);
     this.poner(0, texturaDePiezas);
     gl.uniform1i(programa.u('u_atlas'), SITIO_DEL_ATLAS);
+    gl.uniform1i(programa.u('u_tintas'), SITIO_DE_LAS_TINTAS);
     gl.uniform1i(programa.u('u_piezas'), 0);
     escena.vivos.forEach((nivel, k) => {
       const sitio = escena.situacion.niveles[k];
@@ -1367,12 +1423,11 @@ export class Motor implements Pintor {
       gl.uniform4f(programa.u('u_nivel'), ...sitio.d, sitio.s);
       gl.uniform4f(programa.u('u_encaje'), ...sitio.q);
       gl.uniform2f(programa.u('u_despiece'), escena.despieceDe(k), nivel.turnos);
-      for (const { vao, desde, cuantos, corta } of tramos) {
-        const plano = corta === null ? null : escena.plano(k, corta);
+      for (const tramo of tramos) {
+        const plano = tramo.corta === null ? null : escena.plano(k, tramo.corta);
         gl.uniform1f(programa.u('u_conCorte'), plano === null ? 0 : 1);
-        if (plano !== null) gl.uniform4f(programa.u('u_corte'), ...plano);
-        gl.bindVertexArray(vao);
-        gl.drawArrays(gl.TRIANGLES, desde, cuantos);
+        if (plano !== null) gl.uniform4fv(programa.u('u_corte'), plano);
+        dibujar(tramo);
       }
     });
   }

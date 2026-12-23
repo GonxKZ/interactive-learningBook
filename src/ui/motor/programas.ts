@@ -19,6 +19,7 @@ const RECETAS: ReadonlyMap<string, Receta> = new Map([
   ['rincones', [PANTALLA, sombreadores.RINCONES]],
   ['reunir', [PANTALLA, sombreadores.REUNIR]],
   ['revelar', [PANTALLA, sombreadores.REVELAR]],
+  ['tintas', [sombreadores.LETRA_VERTICES, sombreadores.TINTA_DEL_TEXTO, 'TINTAS']],
   ['letra', [sombreadores.LETRA_VERTICES, sombreadores.LETRA]],
   ['identidad', [VERTICES, IDENTIDAD]],
   // Solo lo usan las retículas de miles de copias, donde su superficie se desvanece.
@@ -31,16 +32,20 @@ const RECETAS: ReadonlyMap<string, Receta> = new Map([
 ]);
 /** Lo que no hace falta en todas las láminas. */
 export type Aparte = 'corte' | 'fondo';
+const esDelCorte = (nombre: string): boolean => nombre.endsWith('Corte');
 const haceFalta = (nombre: string, tambien: readonly Aparte[]): boolean =>
-  nombre.endsWith('Corte') ? tambien.includes('corte') : nombre !== 'fondo' || tambien.includes('fondo');
+  esDelCorte(nombre) ? tambien.includes('corte') : nombre !== 'fondo' || tambien.includes('fondo');
 export const NOMBRES: readonly string[] = [...RECETAS.keys()];
 
 export class Programas {
   private readonly gl: Gl;
   private readonly hechos = new Map<string, Programa>();
-  private readonly quedan = [...NOMBRES];
+  private quedan = [...NOMBRES];
   /** El que está compilando la tarjeta. */
   private enMarcha: { readonly nombre: string; readonly programa: Programa } | null = null;
+
+  /** La tarjeta no ha podido con alguno del corte: todo lo demás funciona, pero nada se corta. */
+  sinCorte = false;
 
   constructor(gl: Gl) {
     this.gl = gl;
@@ -63,11 +68,18 @@ export class Programas {
    */
   avanzar(tambien: readonly Aparte[] = []): boolean {
     if (this.enMarcha !== null) {
-      const { programa } = this.enMarcha;
+      const { nombre, programa } = this.enMarcha;
       if (!programa.listo()) return false;
       this.enMarcha = null;
-      // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
-      programa.u('u_vp');
+      try {
+        // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
+        programa.u('u_vp');
+      } catch (error) {
+        if (!esDelCorte(nombre)) throw error;
+        reportError(error);
+        this.sinCorte = true;
+        this.quedan = this.quedan.filter((uno) => !esDelCorte(uno));
+      }
     }
     const nombre = this.quedan.find((uno) => haceFalta(uno, tambien));
     if (nombre === undefined) return false;

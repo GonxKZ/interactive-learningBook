@@ -503,7 +503,7 @@ function Enchufe({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
       type="button"
       className="luz__enchufe"
       data-con-luz={conLuz ? '' : undefined}
-      aria-label={conLuz ? 'Desenchufar el disco' : 'Enchufar el disco'}
+      aria-label={conLuz ? 'Desenchufar el disco, que está con luz' : 'Enchufar el disco, que está sin luz'}
       onClick={() => {
         actuar({ tipo: conLuz ? 'cortar' : 'encender' });
       }}

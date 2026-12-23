@@ -4,16 +4,12 @@
  * 1.5rem por cada lado.
  */
 @layer componentes {
-  /* Lo que hay de alto, para saber si cabe todo, y alrededor, sitio para el contorno de lo que está en el borde. */
+  /* Lo que hay de alto, para saber si cabe todo. */
   .texto-sitio {
-    --contorno: 5px;
     --hay: min(var(--alto-de-dibujo, 28rem), 30rem);
 
     container: sitio / size;
-    box-sizing: border-box;
-    block-size: calc(var(--hay) + 2 * var(--contorno));
-    margin: calc(-1 * var(--contorno));
-    padding: var(--contorno);
+    block-size: var(--hay);
   }
 
   /* Si no lee nadie, no queda un hueco en su sitio. */
@@ -28,13 +24,12 @@
 
     display: grid;
     box-sizing: border-box;
-    block-size: 100%;
+    /* Con el margen que lleva alrededor, para el contorno de lo que está en el borde. */
+    block-size: calc(100% + 2 * var(--contorno));
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: max-content max-content minmax(4.125rem, 1fr) max-content;
     gap: 5px;
     /* Cabe entero. Solo se desliza con la letra al doble. */
-    margin: 0;
-    padding: 0;
     overflow: visible;
     background: none;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
@@ -666,9 +661,6 @@
   /* Con la lupa puede no caber ni así, y entonces se desliza hasta lo que acaba de cambiar. */
   @container sitio (12rem <= inline-size < 27rem) and (block-size < 21rem) {
     .texto:has(> .texto__sitio-de-la-lupa) {
-      block-size: calc(100% + 2 * var(--contorno));
-      margin: calc(-1 * var(--contorno));
-      padding: var(--contorno);
       overflow: hidden auto;
     }
   }
@@ -688,9 +680,6 @@
 
   @container vista (inline-size < 12rem) {
     .texto {
-      margin: calc(-1 * var(--contorno));
-      padding: var(--contorno);
-      block-size: calc(100% + 2 * var(--contorno));
       overflow: var(--se-desliza, visible);
     }
 

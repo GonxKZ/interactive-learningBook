@@ -94,7 +94,7 @@ describe('<Ecuacion>', () => {
 
   it('la flecha mueve un paso del símbolo, y debajo de la tira está entre qué valores se mueve', async () => {
     const { html } = await dibujar('ec-prueba-signo-y-exponente');
-    const exponente = html.match(/<input[^>]*data-mando="e"[^>]*>/u)?.[0] ?? '';
+    const exponente = /<input[^>]*data-mando="e"[^>]*>/u.exec(html)?.[0] ?? '';
     expect(exponente).toMatch(/max="253"/u);
     expect(exponente).toMatch(/step="1"/u);
     expect(leido(html)).toMatch(/1 ?254/u);

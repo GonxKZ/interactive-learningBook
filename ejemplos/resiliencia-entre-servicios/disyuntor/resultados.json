@@ -1,0 +1,58 @@
+{
+  "id": "resiliencia-entre-servicios/disyuntor",
+  "huella": "92b874530e973457143d834605ca41fa7838043868a7524aa2e8ba216a6d77c3",
+  "huellas": {
+    "manifiesto": "f767d14097bb2fe9491516f65012777073af80a9d98e49acc3db917cc1a9f034",
+    "archivos": [
+      {
+        "nombre": "disyuntor.rs",
+        "huella": "315ed55bbd7c6abcd9ee6f8f23cabc41a2a1506a32b58d009ed5f8e24e2aca35"
+      },
+      {
+        "nombre": "historia.rs",
+        "huella": "2b690e18873db2707efa4e904df00eb681719ca97536316d4bde9a5f3c8e17e7"
+      },
+      {
+        "nombre": "hilos.rs",
+        "huella": "32c605faf581ab9a0692482b608307c9975ab2ff83c9572ec15ce5c3dc44c093"
+      },
+      {
+        "nombre": "ventana.py",
+        "huella": "fbb48156ebb928da1f744eaef5277bcfca04dd00b46776d101e10617b37d3137"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:49:03.373Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "historia",
+      "orden": "rustc --edition 2024 -O historia.rs && ./historia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    ms  estado         qué pasa\n  1000  Cerrado        llama y le contestan\n  2000  Cerrado        llama y falla\n  3000  Cerrado        llama y falla\n  4000  Cerrado        llama y falla\n  5000  Abierto        error en el acto, sin llamar\n  9000  MedioAbierto   llama y falla\n 10000  Abierto        error en el acto, sin llamar\n 14000  MedioAbierto   llama y le contestan\n 15000  Cerrado        llama y le contestan\nocupa 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos",
+      "orden": "rustc --edition 2024 -O hilos.rs && ./hilos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mirando el estado, pasan 8 de 8\ncambiando la hora, pasa 1\n",
+      "errores": ""
+    },
+    {
+      "id": "ventana",
+      "orden": "python3 ventana.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bien tres fallos juntos lo abren\nbien tres fallos separados no\nbien abierto no llama\nbien la pausa deja probar\nbien una prueba mala lo vuelve a abrir\nbien y la pausa empieza otra vez\nbien dos pruebas buenas lo cierran\n",
+      "errores": ""
+    }
+  ]
+}

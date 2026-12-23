@@ -1,0 +1,21 @@
+{
+  "id": "herencia-y-despacho/subobjeto",
+  "titulo": "Dónde está la base",
+  "archivos": [
+    "dentro.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tamaños y posiciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra dentro.cpp -o dentro && ./dentro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el Nodo está en el byte 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

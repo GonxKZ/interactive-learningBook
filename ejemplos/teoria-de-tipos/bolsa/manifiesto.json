@@ -1,0 +1,73 @@
+{
+  "id": "teoria-de-tipos/bolsa",
+  "titulo": "Lo que encaja y lo que se comporta",
+  "determinista": true,
+  "archivos": [
+    "bolsa.cpp",
+    "forma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bolsa",
+      "titulo": "Una cola donde se pide una pila, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra bolsa.cpp -o bolsa && ./bolsa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido un 1"
+        }
+      }
+    },
+    {
+      "id": "bolsa-clang",
+      "titulo": "Una cola donde se pide una pila, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra bolsa.cpp -o bolsa && ./bolsa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ha salido un 1"
+        }
+      }
+    },
+    {
+      "id": "forma",
+      "titulo": "Por la forma, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bip"
+        }
+      }
+    },
+    {
+      "id": "forma-clang",
+      "titulo": "Por la forma, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra forma.cpp -o forma && ./forma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bip"
+        }
+      }
+    },
+    {
+      "id": "nombre",
+      "titulo": "Por el nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DPOR_NOMBRE forma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid initialization of reference"
+      }
+    },
+    {
+      "id": "nombre-clang",
+      "titulo": "Por el nombre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPOR_NOMBRE forma.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no known conversion from"
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "envoltorio-de-invocacion/reenvio",
+  "huella": "d91db0b4dfd44c10a40a0f5bf228602e2458ab296e47cfbff0a8703505772d90",
+  "huellas": {
+    "manifiesto": "c50521f68f3e7432493cf88c015c430074773c3d21e4fd30e18c0389b8f1fd65",
+    "archivos": [
+      {
+        "nombre": "copias.cpp",
+        "huella": "c4f1d5a9f46682ceaf36baf39d8ee7c0eac0707c12fe38560d3e6a21fcc276ca"
+      },
+      {
+        "nombre": "quien-llama.cpp",
+        "huella": "4230dbe8a985da6d8d35a3e92077a9ff51695e3a085de992827c446407d96ae8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:55:43.989Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "copias",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia leída\nleída\nmudanza copia guardada\nmudanza guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "copias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia leída\nleída\nmudanza copia guardada\nmudanza guardada\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-llama",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien-llama.cpp -o quien-llama && ./quien-llama",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se puede repetir\núltima vez\n",
+      "errores": ""
+    },
+    {
+      "id": "quien-llama-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quien-llama.cpp -o quien-llama && ./quien-llama",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se puede repetir\núltima vez\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "envoltorio-de-invocacion/despues",
+  "titulo": "Hacer algo cuando la llamada acaba",
+  "determinista": true,
+  "archivos": [
+    "despues.cpp",
+    "variable.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "despues",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "principio\nun 7\nfin\nprincipio\nfin\n9"
+        }
+      }
+    },
+    {
+      "id": "despues-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "principio\nun 7\nfin\nprincipio\nfin\n9"
+        }
+      }
+    },
+    {
+      "id": "variable",
+      "titulo": "Guardando el resultado, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c variable.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced type ‘void’ for ‘r’ is incomplete"
+      }
+    },
+    {
+      "id": "variable-clang",
+      "titulo": "Guardando el resultado, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c variable.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "variable has incomplete type"
+      }
+    }
+  ]
+}

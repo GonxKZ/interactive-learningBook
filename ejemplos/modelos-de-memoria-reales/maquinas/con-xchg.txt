@@ -1,0 +1,12 @@
+al escribir: r1=0 r2=0
+    xchg x = 1 | xchg y = 1
+    r1 = y     | r2 = x
+
+en la pila: r1=0 r2=0
+    x = 1      | y = 1
+    xchg p = 1 | xchg q = 1
+    r1 = y     | r2 = x
+
+en un hilo solo: r1=0 r2=0
+    xchg x = 1 | y = 1
+    r1 = y     | r2 = x

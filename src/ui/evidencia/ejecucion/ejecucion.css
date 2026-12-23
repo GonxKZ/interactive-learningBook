@@ -168,7 +168,7 @@
     height: clamp(
       var(--renglon-de-codigo),
       round(down, var(--libre), var(--renglon-de-codigo)),
-      5 * var(--renglon-de-codigo)
+      var(--renglones-de-tira, 5) * var(--renglon-de-codigo)
     );
     overflow: clip;
     contain: strict;
@@ -189,10 +189,12 @@
   }
 
   .ej-mesa {
+    --cuarto: 0.25rem;
+
     position: relative;
     display: none;
     container-type: inline-size;
-    height: calc(var(--alto) * 0.25rem);
+    height: calc(var(--alto) * var(--cuarto));
     min-width: 0;
     break-inside: avoid;
   }
@@ -253,6 +255,84 @@
       }
     }
   }
+  /*
+   * En una ventana baja, como la de un teléfono tumbado o la de un portátil con barras, la lámina no cabe en una página y
+   * ocupa las dos del libro abierto: el dibujo en la izquierda y, en la derecha, el código, la frase y los pasos. El
+   * libro la pone al principio de un pliego (`en-su-pliego.ts`), y el listado entero va detrás.
+   */
+  @media screen and (min-width: 40rem) and (21.25rem <= height <= 32rem),
+    screen and (min-width: 64rem) and (min-aspect-ratio: 6/5) and (32rem < height < 40rem) {
+    html[data-js] .paginas > es-ejecucion {
+      margin-block: 0;
+      break-before: column;
+
+      .ejecucion {
+        overflow: visible;
+      }
+      .ej-plana {
+        gap: 0;
+        reading-flow: grid-order;
+      }
+      .ej-lamina {
+        --mesa: 0;
+        --renglones-de-tira: 12;
+
+        order: -2;
+        display: grid;
+        grid-template:
+          'dibujo codigo' auto
+          'dibujo frase' auto
+          'dibujo pasos' 1fr / minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: calc(2 * var(--blanco));
+        inline-size: calc(2 * var(--ancho-hoja) - 2 * var(--blanco));
+        block-size: var(--caja-alto);
+      }
+      .ej-tira {
+        grid-area: codigo;
+      }
+      .ej-frase {
+        grid-area: frase;
+      }
+      .ej-mandos {
+        grid-area: pasos;
+        align-self: start;
+      }
+      /* Si el dibujo es más alto que la página, se aprieta; si es más bajo, se separa un poco. */
+      .ej-lamina .ej-mesa {
+        --cuarto: min(0.3rem, var(--caja-alto) / var(--alto));
+
+        grid-area: dibujo;
+        margin-block-start: 0;
+      }
+      /* Guarda la página derecha, para que el listado no se meta debajo de la lámina. */
+      .ej-plana::before {
+        content: '';
+        order: -1;
+        block-size: var(--caja-alto);
+        break-before: column;
+      }
+    }
+
+    /* Con una página entera para él, en un portátil cabe el dibujo de las ventanas medianas. */
+    @media (height >= 34.5rem) {
+      @container ejecucion (width < 25rem) {
+        .paginas > es-ejecucion .ej-mesa[data-cabe~='columna-baja'] {
+          display: none;
+        }
+        .paginas > es-ejecucion .ej-mesa[data-cabe~='columna-media'] {
+          display: block;
+        }
+      }
+      @container ejecucion (width >= 25rem) {
+        .paginas > es-ejecucion .ej-mesa[data-cabe~='fila-baja'] {
+          display: none;
+        }
+        .paginas > es-ejecucion .ej-mesa[data-cabe~='fila-media'] {
+          display: block;
+        }
+      }
+    }
+  }
   @container ejecucion (width >= 46rem) {
     .ej-plana {
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -273,9 +353,9 @@
     position: absolute;
     box-sizing: border-box;
     left: calc(var(--x) * var(--byte));
-    top: calc(var(--y) * 0.25rem);
+    top: calc(var(--y) * var(--cuarto));
     width: calc(var(--an) * var(--byte));
-    height: calc(var(--al) * 0.25rem);
+    height: calc(var(--al) * var(--cuarto));
   }
   .ej-hoja {
     transform-origin: 50% 100%;
@@ -299,16 +379,16 @@
     flex-wrap: wrap;
     gap: 0 var(--e2);
     justify-content: space-between;
-    height: 1.75rem;
+    height: calc(7 * var(--cuarto));
     padding-inline: 0.5rem;
     overflow: hidden;
-    line-height: 1.75rem;
+    line-height: calc(7 * var(--cuarto));
     white-space: nowrap;
   }
   .ej-pestana b {
     max-width: 100%;
     overflow: hidden;
-    font: var(--peso-fuerte) var(--cuerpo-nota) / 1.75rem var(--letra-codigo);
+    font: var(--peso-fuerte) var(--cuerpo-nota) / calc(7 * var(--cuarto)) var(--letra-codigo);
     text-overflow: ellipsis;
   }
   .ej-pestana span {
@@ -626,7 +706,7 @@
       linear-gradient(var(--linea) 1px, transparent 1px),
       linear-gradient(90deg, var(--linea) 1px, transparent 1px);
     background-size:
-      100% 1.5rem,
+      100% calc(6 * var(--cuarto)),
       var(--byte) 100%;
     box-shadow: inset 0 0 0 1px var(--linea);
     opacity: 0.45;

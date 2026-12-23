@@ -14,10 +14,9 @@ import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
-  test.setTimeout(300_000);
+  test.setTimeout(600_000);
   const { bien, avisos } = await construir('glosario', { 'v2/procesos.mdx': 'Un programa en marcha.' });
   expect(bien, avisos).toBe(true);
   servidor = await servirCarpeta(
@@ -153,12 +152,12 @@ async function coloresDe(pagina: Page, tira: { x: number; y: number; alto: numbe
 test('un estrato que sigue en la página siguiente llega hasta el borde de abajo, y el último acaba en una línea', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(300_000);
   for (const ancho of [390, 1366]) {
     await abrir(page, ancho);
     let miradas = 0;
     let suelos = 0;
-    for (let hoja = 0; hoja < 40 && suelos === 0; hoja += 1) {
+    for (let hoja = 0; hoja < 200 && suelos === 0; hoja += 1) {
       await page.keyboard.press('ArrowRight');
       // Lo último de cada página abierta, si es un trozo de estrato, y si el estrato se acaba en él.
       const trozos = await page.evaluate(() => {
@@ -322,22 +321,25 @@ test('con movimiento, cada una llega a su sitio y los hilos se tienden después'
   expect(await page.locator('[style*="view-transition-name"]').count()).toBe(0);
 });
 
-test('sin fallos de accesibilidad, en la página y con la lámina, en los dos temas', async ({ page }) => {
-  await abrir(page);
-  const { media } = await elegidas(page);
-  for (const colorScheme of ['light', 'dark'] as const) {
+// Una prueba por tema: el glosario entero son cientos de palabras, y las cuatro miradas seguidas no caben en el plazo.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`sin fallos de accesibilidad, en la página y con la lámina, con el tema «${colorScheme}»`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme });
+    await abrir(page);
+    const { media } = await elegidas(page);
     for (const donde of ['#palabra-nada', `#palabra-${media}`]) {
       await abrir(page, 768, donde);
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       const { violations } = await new AxeBuilder({ page }).include('[data-libro]').analyze();
       expect(
         violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`),
-        `${colorScheme}, ${donde}`,
+        donde,
       ).toEqual([]);
     }
-  }
-});
+  });
+}
 
 test('sin JavaScript, cada palabra lleva a su página', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });

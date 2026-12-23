@@ -1,0 +1,41 @@
+{
+  "id": "analisis-de-flujo-de-datos/resumen",
+  "titulo": "Llamar a una función que no se ve, y a una que sí",
+  "archivos": ["fuera.c", "dentro.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "fuera",
+      "titulo": "No se ve lo que hace «triple»",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - fuera.c | sed -n '/^.L3:/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Está en el mismo archivo",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - dentro.c | sed -n '/^repite:/,/call/p;/^.L5:/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Las llamadas que quedan en el bucle, con Clang",
+      "orden": "for f in fuera dentro; do\n  clang -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - $f.c > $f.s\n  # Las líneas de la llamada y del primer salto hacia atrás.\n  echo \"$f: llama en la $(grep -n 'call' $f.s | cut -d: -f1), y el bucle empieza en la $(grep -n '^.LBB0_[45]:' $f.s | head -n 1 | cut -d: -f1)\"\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fuera"
+        }
+      }
+    }
+  ]
+}

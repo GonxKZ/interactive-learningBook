@@ -1,0 +1,45 @@
+{
+  "id": "patrones-de-juegos/localizador",
+  "huella": "55f6da079ae52b661cab042108f5f89a67e3783890975dbc8d34c8c22f2bed36",
+  "huellas": {
+    "manifiesto": "ea48ffd71efd5ede9b3b1c18febf57cdbdf5b7f06cab583029c1fb944362ea06",
+    "archivos": [
+      {
+        "nombre": "audio.hpp",
+        "huella": "b18f8a5b4ea5ce8e5ff3d611a4c0154461d0a48de1094c3cf7fb42ed940de9cb"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "f5b1b7c0c4f7483f11de41258e8593ae9bb6dd6a31d87d27942ec26bf2d75de3"
+      },
+      {
+        "nombre": "sin-nadie.cpp",
+        "huella": "d32b589ba444db7928c82e7729d1558e50cce6bb51b931fa8d6838837f6ade63"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:40:36.504Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el menú, antes que el audio\nel menú, después\n  suena 1\n  suena 1\n  suena 7\nen el diario hay 2\n",
+      "errores": ""
+    },
+    {
+      "id": "nulo",
+      "orden": "g++ -std=c++23 sin-nadie.cpp -o sin-nadie && ./sin-nadie",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

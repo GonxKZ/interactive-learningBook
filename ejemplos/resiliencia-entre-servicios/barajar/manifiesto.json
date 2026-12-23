@@ -1,0 +1,21 @@
+{
+  "id": "resiliencia-entre-servicios/barajar",
+  "titulo": "Particiones barajadas",
+  "archivos": [
+    "barajar.py"
+  ],
+  "pasos": [
+    {
+      "id": "barajar",
+      "titulo": "Un cliente malo",
+      "orden": "python3 barajar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "28 parejas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

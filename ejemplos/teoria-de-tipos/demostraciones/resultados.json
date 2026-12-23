@@ -1,0 +1,71 @@
+{
+  "id": "teoria-de-tipos/demostraciones",
+  "huella": "6c5c99c9503deae479dd29b0bcc4a95c2eb2d5ecb08f7daa07d429adf5f321a3",
+  "huellas": {
+    "manifiesto": "7f58ee5403582a9d886b141ba91be2339a299fcc0a03dfa7de548b1589a68e05",
+    "archivos": [
+      {
+        "nombre": "pruebas.cpp",
+        "huella": "49efc1b21b54860c347095a3c32bc431c6f0140e6da3b272ef1382d9c14558aa"
+      },
+      {
+        "nombre": "falsa.cpp",
+        "huella": "833063c18732591b3c81197c1fbf5d799261bd3bbf9a89084513cacddd2d942c"
+      },
+      {
+        "nombre": "prueba.rs",
+        "huella": "8e7c8d27dea428708411e37d5094448c0d5d5c28b610050f77d2e26f1b3358a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:32:20.886Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "pruebas",
+      "orden": "g++ -std=c++23 -Wall -Wextra pruebas.cpp -o pruebas && ./pruebas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\nsuspende\n",
+      "errores": ""
+    },
+    {
+      "id": "pruebas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pruebas.cpp -o pruebas && ./pruebas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n7\nsuspende\n",
+      "errores": ""
+    },
+    {
+      "id": "falsa",
+      "orden": "g++ -std=c++23 -Wall -Wextra falsa.cpp -o falsa && ./falsa",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'char const*'\n"
+    },
+    {
+      "id": "falsa-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra falsa.cpp -o falsa && ./falsa",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'char const*'\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 prueba.rs && ./prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compila\n",
+      "errores": "warning: function cannot return without recursing\n --> prueba.rs:1:1\n  |\n1 | fn lo_que_sea<A, B>(a: A) -> B {\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot return without recursing\n2 |     lo_que_sea(a)\n  |     ------------- recursive call site\n  |\n  = help: a `loop` may express intention better if this is on purpose\n  = note: `#[warn(unconditional_recursion)]` on by default\n\nwarning: 1 warning emitted\n\n"
+    }
+  ]
+}

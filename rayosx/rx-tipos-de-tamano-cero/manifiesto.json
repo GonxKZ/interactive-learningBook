@@ -1,0 +1,41 @@
+{
+  "id": "rx-tipos-de-tamano-cero",
+  "titulo": "Un pin que cambia de estado, hasta las instrucciones",
+  "archivo": "pin.rs",
+  "capas": [
+    { "id": "mir", "genera": "mir", "opciones": "--edition 2024 --crate-type=lib" },
+    { "id": "ir", "genera": "llvm-ir", "opciones": "--edition 2024 --crate-type=lib -C opt-level=3" },
+    { "id": "asm", "genera": "ensamblador", "opciones": "--edition 2024 --crate-type=lib -C opt-level=3" }
+  ],
+  "notas": [
+    {
+      "capa": "mir",
+      "de": "fn a_salida(pin: Pin<Entrada>) -> Pin<Salida>",
+      "contiene": "fn a_salida(_1: Pin<Entrada>) -> Pin<Salida>",
+      "texto": "Aquí todavía son dos tipos distintos, y es donde Rust comprueba que nadie use el de antes."
+    },
+    {
+      "capa": "mir",
+      "de": "Pin { registro, estado: Salida }",
+      "contiene": "estado: const Salida",
+      "texto": "El estado nuevo se escribe como cualquier otro campo. Son cero bytes, y ninguna capa de las que siguen lo menciona."
+    },
+    {
+      "capa": "ir",
+      "de": "fn a_salida(pin: Pin<Entrada>) -> Pin<Salida>",
+      "contiene": "define noundef ptr @a_salida(ptr",
+      "texto": "Los dos tipos se han quedado en lo mismo, una dirección."
+    },
+    {
+      "capa": "ir",
+      "contiene": "ret i64 0",
+      "texto": "Lo que ocupa el estado, ya calculado."
+    },
+    {
+      "capa": "asm",
+      "de": "registro.write_volatile(antes | ES_SALIDA)",
+      "contiene": "orl\t$2, (%rdi)",
+      "texto": "Leer el registro, poner el bit y escribirlo, en una sola instrucción. Es lo único que queda del cambio."
+    }
+  ]
+}

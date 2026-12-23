@@ -1,0 +1,41 @@
+{
+  "id": "analisis-de-flujo-de-datos/memoria",
+  "titulo": "Leer dos veces lo mismo, con otra escritura en medio",
+  "archivos": ["apunta.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "titulo": "Con dos direcciones y con una",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 apunta.c -o apunta\n./apunta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el mismo:  2"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "Lo que genera GCC",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - apunta.c | sed -n '/^con_/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eax, DWORD PTR [rdi]"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Y Clang",
+      "orden": "clang -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - apunta.c | grep -v '^\\s*[.#]' | sed -n 's/ *#.*//;/^con_/,/ret/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eax, dword ptr [rdi]"
+        }
+      }
+    }
+  ]
+}

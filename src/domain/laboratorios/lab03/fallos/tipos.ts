@@ -93,6 +93,8 @@ export interface ConfiguracionDeFallos {
   /** Al copiar las tablas, `fork` quita el permiso de escritura. Sin eso, padre e hijo se pisan. */
   readonly protegerAlCopiar: boolean;
   readonly detalle: 'pasos' | 'ordenes';
+  /** El lector puede escribir, devolver páginas, crear hijos y terminar procesos por su cuenta. */
+  readonly mandaElLector: boolean;
 }
 
 /** De dónde sale el marco con el que se atiende un fallo. */
@@ -306,7 +308,14 @@ export const PAGINAS_MAXIMAS_POR_REGION = 4096;
 export const PAGINA_MAXIMA = 2 ** 35 - 2;
 
 type Opcionales =
-  'marcos' | 'archivos' | 'compromiso' | 'alrededor' | 'fork' | 'protegerAlCopiar' | 'detalle';
+  | 'marcos'
+  | 'archivos'
+  | 'compromiso'
+  | 'alrededor'
+  | 'fork'
+  | 'protegerAlCopiar'
+  | 'detalle'
+  | 'mandaElLector';
 
 export function configurar(
   resto: Omit<ConfiguracionDeFallos, Opcionales> & Partial<Pick<ConfiguracionDeFallos, Opcionales>>,
@@ -319,6 +328,7 @@ export function configurar(
     fork: 'al-escribir',
     protegerAlCopiar: true,
     detalle: 'pasos',
+    mandaElLector: false,
     ...resto,
   };
 }

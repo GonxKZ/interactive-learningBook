@@ -1,0 +1,46 @@
+{
+  "id": "error-numerico/fma",
+  "huella": "dd9ac3510aa33be06dcb073e07cf7e0ce84b533e944d39409d220d7dc9c6468a",
+  "huellas": {
+    "manifiesto": "9c7938c0962d5eaa98fede4a05e3c690cdb56cfab45c9144583682a9b7443b5b",
+    "archivos": [
+      {
+        "nombre": "fma.c",
+        "huella": "504d2996490641aebcfb5a34a7f041f3a7e4c19bdaa0bbe1052d741b3d2bab0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:42:51.077Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c23",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -march=native fma.c -o fma -lm && ./fma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x * x - 1:      0.0016006231\nfmaf(x, x, -1): 0.0016006671\nexacto:         0.0016006671\n",
+      "errores": ""
+    },
+    {
+      "id": "gnu23",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -march=native fma.c -o fma -lm && ./fma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x * x - 1:      0.0016006671\nfmaf(x, x, -1): 0.0016006671\nexacto:         0.0016006671\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang -std=c23 -Wall -Wextra -O2 -march=native fma.c -o fma -lm && ./fma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x * x - 1:      0.0016006671\nfmaf(x, x, -1): 0.0016006671\nexacto:         0.0016006671\n",
+      "errores": ""
+    }
+  ]
+}

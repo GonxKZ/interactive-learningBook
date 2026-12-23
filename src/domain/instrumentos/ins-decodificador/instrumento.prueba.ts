@@ -174,6 +174,13 @@ describe('las piezas', () => {
     const [trozo] = lectura(isa, bytes).trozos;
     expect(trozo === undefined ? -1 : renglonesDeCampos(isa, trozo)).toBe(esperados);
   });
+  it('al volver a empezar no se cita una instrucción que ya no se veía', () => {
+    const doce = lectura('x86-64', 'c3'.repeat(12));
+    const { sucesos } = motor.reducir(doce, { tipo: 'empezar-en', lugar: 3 });
+    const citadas = sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? []);
+    expect(citadas).toContain('trozo-5');
+    expect(citadas).not.toContain('trozo-4');
+  });
   it('se ven las últimas que caben, y un byte no apunta a una que no se ve', () => {
     const doce = lectura('x86-64', 'c3'.repeat(12));
     // Siete renglones con el texto y uno con los campos de la última.

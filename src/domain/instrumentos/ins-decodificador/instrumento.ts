@@ -251,12 +251,13 @@ function examinar(estado: Estado, id: IdPieza): PiezaViva | null {
   return campo === undefined ? null : examinarCampo(trozo, campo);
 }
 
+/** Las piezas que se ven. Las instrucciones que ya no caben en la página siguen leídas, pero no se citan. */
 const todas = (estado: Estado): readonly IdPieza[] => [
   'reglamento',
   'bytes',
   ...estado.bytes.map((_, lugar) => `byte-${lugar}`),
   'lectura',
-  ...estado.trozos.flatMap((trozo) => [
+  ...trozosALaVista(estado).flatMap((trozo) => [
     idDeTrozo(trozo),
     ...camposALaVista(estado, trozo).map(({ id }) => `${idDeTrozo(trozo)}/${id}`),
   ]),

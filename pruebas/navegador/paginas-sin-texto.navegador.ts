@@ -59,7 +59,7 @@ const dondeEsta = (pagina: Page) =>
     return { cual, total, hojas: Number(getComputedStyle(libro).getPropertyValue('--hojas')) };
   });
 
-/** Las páginas del capítulo que no tienen ni una letra y, de ellas, si lo son todas las que se ven. */
+/** Qué páginas del capítulo no tienen ni una letra y cuál es la primera que se ve. La primera de todas es la 0. */
 const enBlanco = (pagina: Page) =>
   pagina.evaluate(() => {
     const paginas = document.querySelector('.paginas');
@@ -74,16 +74,19 @@ const enBlanco = (pagina: Page) =>
     while (textos.nextNode() !== null) {
       if (textos.currentNode.textContent?.trim() === '') continue;
       tramo.selectNodeContents(textos.currentNode);
-      for (const { left, width } of tramo.getClientRects())
-        if (width > 0) conLetras.add(Math.floor((left - inicio) / ancho));
+      // El texto que no cabe en una lámina queda tapado a su derecha, a la altura de otra página: vale la lámina.
+      const caja = textos.currentNode.parentElement?.closest('[data-caja]') ?? tramo;
+      for (const { left, right, width } of caja.getClientRects()) {
+        if (width === 0) continue;
+        for (let cual = Math.floor((left - inicio) / ancho); cual * ancho < right - inicio - 1; cual += 1)
+          conLetras.add(cual);
+      }
     }
-    const primera = Math.round(paginas.scrollLeft / ancho);
     const total = Math.round(paginas.scrollWidth / ancho);
     return {
-      cuantas: Array.from({ length: total }, (_, cual) => cual).filter((cual) => !conLetras.has(cual)).length,
-      aqui: Array.from({ length: hojas }, (_, lugar) => primera + lugar).every(
-        (cual) => !conLetras.has(cual),
-      ),
+      hojas,
+      blancas: Array.from({ length: total }, (_, cual) => cual).filter((cual) => !conLetras.has(cual)),
+      primera: Math.round(paginas.scrollLeft / ancho),
     };
   });
 
@@ -139,7 +142,7 @@ test.describe('en un capítulo con una lámina más alta que la página', () => 
         const pagina = await abrir(browser, ancho, alto, movimiento, donde());
         const gestos = await gestosDe(pagina, ancho, alto);
         const { cual: primera, total, hojas } = await dondeEsta(pagina);
-        expect((await enBlanco(pagina)).cuantas, 'hay una página en blanco').toBeGreaterThan(0);
+        expect((await enBlanco(pagina)).blancas, 'hay una página en blanco').not.toEqual([]);
         for (const [nombre, pasar] of Object.entries(gestos)) {
           for (const sentido of [1, -1] as const) {
             const ultima = sentido === 1 ? primera + hojas * Math.floor((total - primera) / hojas) : primera;
@@ -162,10 +165,16 @@ test.describe('en un capítulo con una lámina más alta que la página', () => 
     browser,
   }) => {
     const pagina = await abrir(browser, 390, 844, 'reduce', donde());
-    for (let vuelta = 0; vuelta < 20 && !(await enBlanco(pagina)).aqui; vuelta += 1) {
+    const todoEnBlanco = async (): Promise<boolean> => {
+      const { blancas, primera, hojas } = await enBlanco(pagina);
+      return Array.from({ length: hojas }, (_, lugar) => primera + lugar).every((cual) =>
+        blancas.includes(cual),
+      );
+    };
+    for (let vuelta = 0; vuelta < 20 && !(await todoEnBlanco()); vuelta += 1) {
       await pagina.keyboard.press('ArrowRight');
     }
-    expect((await enBlanco(pagina)).aqui).toBe(true);
+    expect(await todoEnBlanco()).toBe(true);
     for (const [width, height] of [
       [844, 390],
       [390, 844],
@@ -194,6 +203,9 @@ const CAPITULOS = CONSTRUIDO ? readdirSync(`${SITIO}libro`) : [];
 const ANCHOS_DEL_LIBRO =
   process.env['LIBRO_A_TODOS_LOS_ANCHOS'] === undefined ? ([[390, 844]] as const) : TAMANOS;
 
+/** Cada cuántas hojas llega una letra nueva, además de en las páginas sin letras y en las de al lado. */
+const UNA_DE_CADA = 10;
+
 test.describe('en el libro entero', () => {
   let publicado: Servidor;
   test.beforeAll(async () => {
@@ -211,31 +223,47 @@ test.describe('en el libro entero', () => {
       test(`en «${capitulo}», a ${ancho} × ${alto}, se llega a la última página sin repetir ninguna`, async ({
         browser,
       }) => {
-        test.setTimeout(180_000);
+        test.setTimeout(90_000);
         const pagina = await abrir(browser, ancho, alto, 'reduce', { origen: publicado.origen, capitulo });
-        const { numeros, total, hojas } = await pagina.evaluate(async () => {
-          const libro = document.querySelector('[data-libro]');
-          const aviso = document.querySelector('[data-aviso]');
-          if (libro === null || aviso === null) throw new Error('No hay libro');
-          const hojas = Number(getComputedStyle(libro).getPropertyValue('--hojas'));
-          const leer = () => {
-            const [cual = 0, total = 0] = (aviso.textContent.match(/\d+/gu) ?? []).map(Number);
-            return { cual, total };
-          };
-          const numeros = [leer().cual];
-          // Al pasar de la última se sale del capítulo.
-          for (
-            let { cual, total } = leer();
-            cual + hojas <= total && numeros.length <= total;
-            { cual, total } = leer()
-          ) {
-            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-            document.fonts.dispatchEvent(new Event('loadingdone'));
-            for (let cuadro = 0; cuadro < 2; cuadro += 1) await new Promise(requestAnimationFrame);
-            numeros.push(leer().cual);
-          }
-          return { numeros, hojas, total: leer().total };
-        });
+        const { blancas } = await enBlanco(pagina);
+        const { numeros, total, hojas } = await pagina.evaluate(
+          async ({ sinLetras, unaDeCada }) => {
+            const libro = document.querySelector('[data-libro]');
+            const aviso = document.querySelector('[data-aviso]');
+            const paginas = document.querySelector('.paginas');
+            if (libro === null || aviso === null || paginas === null) throw new Error('No hay libro');
+            const hojas = Number(getComputedStyle(libro).getPropertyValue('--hojas'));
+            const leer = () => {
+              const [cual = 0, total = 0] = (aviso.textContent.match(/\d+/gu) ?? []).map(Number);
+              return { cual, total };
+            };
+            const cuadro = (): Promise<unknown> => new Promise(requestAnimationFrame);
+            /** Componer el capítulo entero es lo que tarda: solo donde el libro no tiene una letra que recordar, y al lado. */
+            const conviene = (vez: number): boolean => {
+              const aqui = Math.round((paginas.scrollLeft / paginas.clientWidth) * hojas);
+              const cerca = sinLetras.some((blanca) => blanca >= aqui - hojas && blanca < aqui + 2 * hojas);
+              return cerca || vez % unaDeCada === 0;
+            };
+            const numeros = [leer().cual];
+            // Al pasar de la última se sale del capítulo.
+            for (
+              let { cual, total } = leer();
+              cual + hojas <= total && numeros.length <= total;
+              { cual, total } = leer()
+            ) {
+              document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+              if (leer().cual === cual) await cuadro();
+              if (conviene(numeros.length)) {
+                document.fonts.dispatchEvent(new Event('loadingdone'));
+                await cuadro();
+                await cuadro();
+              }
+              numeros.push(leer().cual);
+            }
+            return { numeros, hojas, total: leer().total };
+          },
+          { sinLetras: blancas, unaDeCada: UNA_DE_CADA },
+        );
         const [primera = 0] = numeros;
         expect(numeros).toEqual(numeros.map((_, vez) => primera + vez * hojas));
         expect((numeros.at(-1) ?? 0) + hojas).toBeGreaterThan(total);

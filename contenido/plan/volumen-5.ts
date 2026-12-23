@@ -1936,7 +1936,6 @@ export const volumen5: PlanDeVolumen = {
       hitos: ['ms-2026-python-314-capi-internals-transparency'],
       instrumentos: ['ins-bytecode-que-se-especializa'],
       laminas: ['lam-de-texto-a-bytecode', 'lam-marcos-en-la-pila-por-hilo'],
-      rayosx: ['rx-dis-adaptativo'],
       terminos: ['objeto-de-codigo', 'especializacion-adaptativa', 'gil'],
       fuentes: [
         '09-2026-cpython-compiler',

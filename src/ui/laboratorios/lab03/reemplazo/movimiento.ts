@@ -74,16 +74,21 @@ export function viajes({ sucesos }: { readonly sucesos: readonly SucesoDeReempla
   return portes.map((porte, lugar) => ({ ...porte, tramo: [lugar * cada, (lugar + 1) * cada] }));
 }
 
-/** Suspender un proceso, cambiar la ventana y, en la escena libre, escribir en una página. */
+const cuantasPide = ({ configuracion }: Estado, nombre: string): number =>
+  configuracion.programas.find(({ proceso }) => proceso === nombre)?.peticiones.length ?? 0;
+
+/** Suspender un proceso que aún tenga algo que pedir, cambiar la ventana y, en la escena libre, escribir en una página. */
 export function accionesDelLector(estado: Estado): readonly AccionDeReemplazo[] {
   const { procesos, configuracion, ventana, enCurso } = estado;
   const deProceso =
     procesos.length < 2
       ? []
-      : procesos.map(({ nombre, suspendido }): AccionDeReemplazo => ({
-          tipo: suspendido ? 'reanudar' : 'suspender',
-          proceso: nombre,
-        }));
+      : procesos
+          .filter(({ nombre, hechas, suspendido }) => suspendido || hechas < cuantasPide(estado, nombre))
+          .map(({ nombre, suspendido }): AccionDeReemplazo => ({
+            tipo: suspendido ? 'reanudar' : 'suspender',
+            proceso: nombre,
+          }));
   const deVentana =
     configuracion.politica !== 'conjunto-de-trabajo'
       ? []

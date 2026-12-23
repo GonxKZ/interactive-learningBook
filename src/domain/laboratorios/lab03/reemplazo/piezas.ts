@@ -370,11 +370,16 @@ function loQueHayDespuesDePerder(marco: number | null, pendientes: number, hayCo
 
 function estadoDeProceso(estado: EstadoDeReemplazo, indice: number, proceso: Proceso, total: number): string {
   const cuenta = `${numeroEscrito(proceso.hechas)} de ${unaOVarias(total, 'petición', 'peticiones')}`;
-  if (estado.enCurso?.peticion.proceso === proceso.nombre) return `Espera su página, ${cuenta}`;
-  if (total === 0) return 'No tiene nada que pedir';
-  if (proceso.hechas >= total)
-    return total === 1 ? 'Ha terminado su petición' : `Ha terminado sus ${numeroEscrito(total)} peticiones`;
-  if (proceso.suspendido) return `Suspendido, ${cuenta}`;
+  const { suspendido } = proceso;
+  if (estado.enCurso?.peticion.proceso === proceso.nombre) {
+    return suspendido ? `Suspendido con una página en camino, ${cuenta}` : `Espera su página, ${cuenta}`;
+  }
+  if (total === 0) return suspendido ? 'Suspendido, y sin nada que pedir' : 'No tiene nada que pedir';
+  if (proceso.hechas >= total) {
+    const todas = total === 1 ? 'su petición' : `sus ${numeroEscrito(total)} peticiones`;
+    return `Ha terminado ${todas}${suspendido ? ' y está suspendido' : ''}`;
+  }
+  if (suspendido) return `Suspendido, ${cuenta}`;
   return estado.enCurso === null && quienPide(estado)?.indice === indice
     ? `Le toca, ${cuenta}`
     : `Esperando, ${cuenta}`;

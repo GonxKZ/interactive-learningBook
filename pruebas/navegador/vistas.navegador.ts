@@ -54,12 +54,16 @@ test.use({ launchOptions: { args: [...ARGUMENTOS_DE_CHROME] } });
 const PLAZO = 600_000;
 test.describe.configure({ timeout: PLAZO });
 
+/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
+const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
 let hojas: Hojas | undefined;
 test.beforeAll(async () => {
   test.setTimeout(PLAZO);
   hojas = await abrirHojas();
 });
 test.afterAll(async () => {
+  // El mismo proceso puede volver a este archivo más tarde, con otro servidor: lo elegido llevaba la dirección de este.
+  yaElegidas.clear();
   await hojas?.cerrar();
 });
 
@@ -71,9 +75,6 @@ const dibujar: Hojas['dibujar'] = async (mesa, cuales) => abiertas().dibujar(mes
 
 /** Momentos en los que se mira lo que más tarda. Con más, serían demasiados minutos para tantas mesas. */
 const CON_CUIDADO = 16;
-
-/** Las hojas ya elegidas: las usan varias pruebas, y elegir obliga a dibujar la mesa entera. */
-const yaElegidas = new Map<IdMotor, Awaited<ReturnType<Hojas['dibujar']>>>();
 
 /** La hoja con los momentos en los que es más fácil que algo falle, elegidos después de verlos todos colocados. */
 async function dibujarAlgunos(browser: Browser, mesa: IdMotor): ReturnType<Hojas['dibujar']> {

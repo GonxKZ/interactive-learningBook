@@ -4,7 +4,8 @@
   "determinista": true,
   "archivos": [
     "utiles.h",
-    "puerta.cpp"
+    "puerta.cpp",
+    "floats.cpp"
   ],
   "pasos": [
     {
@@ -49,6 +50,24 @@
         "salida": {
           "contiene": "al 200 %"
         }
+      }
+    },
+    {
+      "id": "floats",
+      "titulo": "Todo en float, con C++20",
+      "orden": "g++ -std=c++20 -c floats.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous"
+      }
+    },
+    {
+      "id": "floats-clang",
+      "titulo": "Todo en float, con C++20 y Clang",
+      "orden": "clang++ -std=c++20 -c floats.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous"
       }
     }
   ]

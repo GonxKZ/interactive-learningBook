@@ -1,0 +1,732 @@
+# struct S { int met(); int soloLee() const; int izq() &; int der() &&; int dos() &; int dos() const &; int tres(int) &; int cuatro(this S&); int cinco(this S&, int); };
+# extern S s; extern const S cs; S crear(); const S fija(); extern volatile S vs; extern S* ps; extern const S* pcs;
+✓ s.met() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ cs.met()
+    El objeto es `const`, y `cs.met` no lleva `const` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✓ crear().met() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ fija().met()
+    El objeto es `const`, y `fija().met` no lleva `const` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✗ vs.met()
+    El objeto es `volatile`, y `vs.met` no lleva `volatile` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✗ pcs->met()
+    El objeto es `const`, y `pcs->met` no lleva `const` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✓ cs.soloLee() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ vs.soloLee()
+    El objeto es `volatile`, y `vs.soloLee` no lleva `volatile` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✓ s.izq() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ cs.izq()
+    El objeto es `const`, y `cs.izq` no lleva `const` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✗ crear().izq()
+    `crear().izq` lleva `&` detrás de los paréntesis: solo se puede llamar sobre un lvalue, y aquí el objeto es un prvalue. [over.match.funcs.general] ¶4
+✗ std::move(s).izq()
+    `std::move(s).izq` lleva `&` detrás de los paréntesis: solo se puede llamar sobre un lvalue, y aquí el objeto es un xvalue. [over.match.funcs.general] ¶4
+✗ s.der()
+    `s.der` lleva `&&` detrás de los paréntesis: solo se puede llamar sobre algo que se pueda vaciar, y aquí el objeto es un lvalue. [over.match.funcs.general] ¶4
+✗ ps->der()
+    `ps->der` lleva `&&` detrás de los paréntesis: solo se puede llamar sobre algo que se pueda vaciar, y aquí el objeto es un lvalue. [over.match.funcs.general] ¶4
+✓ crear().der() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ std::move(cs).der()
+    El objeto es `const`, y `std::move(cs).der` no lleva `const` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✓ crear().dos() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ vs.dos()
+    Ninguna versión de `vs.dos` se puede llamar sobre un lvalue de tipo `volatile S`. [over.match.funcs.general] ¶4
+✗ s.tres()
+    `s.tres` es de tipo `int (int) &`, y no se puede llamar sin darle nada. [over.match.viable] ¶1
+✗ cs.tres(1)
+    El objeto es `const`, y `cs.tres` no lleva `const` detrás de los paréntesis: no promete respetarlo. [over.match.funcs.general] ¶4
+✗ cs.cuatro()
+    `cs.cuatro` recibe su objeto en un `S &`, y eso no admite un lvalue de tipo `const S`. [over.match.funcs.general] ¶4
+✓ s.cuatro() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ crear().cuatro()
+    `crear().cuatro` recibe su objeto en un `S &`, y eso no admite un prvalue de tipo `S`. [over.match.funcs.general] ¶4
+✗ cs.cinco(1)
+    `cs.cinco` recibe su objeto en un `S &`, y eso no admite un lvalue de tipo `const S`. [over.match.funcs.general] ¶4
+✗ cs.cinco()
+    `cs.cinco` es de tipo `int (S &, int)`, y no se puede llamar sin darle nada. [over.match.viable] ¶1
+# struct F { int b3 : 3; unsigned u3 : 3; unsigned u32 : 32; long l3 : 3; long l40 : 40; bool bo : 1; const int k4 : 4; int n; };
+# extern F fb; extern const F cfb; F fF(); extern int x; extern long l; extern int arr[3]; extern int* p;
+# int oo(int); char oo(unsigned);
+# struct OB { int operator[](int, int); long operator[](int); }; extern OB ob;
+# struct A { int m; static int s; int f(); }; struct D1 : A { int k; }; extern D1 d1; extern A a0; extern D1* pd; extern A* pa;
+# struct EX { enum { rojo, verde }; struct IN { int m; } in; int z; }; extern EX ex; extern EX* pex;
+# struct AN { union { int i; float f; }; int z; }; extern AN an; extern const AN can;
+# struct W { int n; W& operator=(int); }; extern W w; extern const W cw;
+# struct EQ { int n; bool operator==(const EQ&) const; }; extern EQ eq; struct EQI { bool operator==(int) const; }; extern EQI eqi;
+# struct EQN { bool operator==(const EQN&) const; char operator!=(const EQN&) const; }; extern EQN eqn;
+# struct EQF { int n; }; bool operator==(const EQF&, int); extern EQF eqf;
+# struct AB { virtual int f() = 0; }; struct AB2 { int x; virtual int f(); };
+# extern decltype(x + 1) y1; extern decltype(*p) y2; extern decltype(oo(1)) y3; extern decltype(a0.m) y4; extern decltype(std::move(x)) y5; extern decltype((x)) y6; extern const decltype(x + 1l) y7; extern decltype((a0.m))& y8;
+# class Z { int priv; int mp(); Z(int); public: int pub; Z(); protected: int prot; static int sp; }; extern Z z;
+# struct NC { int n; NC(int); NC(const NC&) = delete; NC& operator=(const NC&) = delete; }; extern NC nc; int hnc(NC); NC fnc();
+# struct U { int n; U(int); U(U&&); }; extern U u; int pasa(U);
+# struct CR { int& r; }; extern CR cr; int hcr(CR); struct CK { const int k; int j; }; extern CK ck; int hck(CK);
+# int del(int); int del(double) = delete;
+# struct EC { EC(int); explicit EC(const EC&); }; extern EC ec; int hec(EC);
+# struct PM { int n; PM(int); PM(PM&); }; extern PM pm; extern const PM cpm; int hpm(PM);
+# struct DD { DD() = delete; int n; }; struct DE { int n = 4; DE() = default; }; struct RI { int& r; int n; };
+# struct B { int m; int me(); static int st(int); }; extern B b; extern int (B::*pmf)(); extern int B::* pmd;
+# struct CONU { U u; int n; }; extern CONU conu; int hconu(CONU); struct CONPM { PM p; }; extern CONPM conpm; extern const CONPM cconpm; int hconpm(CONPM);
+# struct MO { int n; MO(int); MO(MO&&) = default; }; extern MO mo; int hmo(MO); struct SI { int n; ~SI(); }; extern SI si; int hsi(SI); int hsir(SI&&);
+# enum class K { k1, k2 }; K operator|(K, K); bool operator!(K); extern K k; enum E1 { ea, eb }; long operator+(E1, E1); extern E1 e1;
+# struct CL { int operator()(int); }; extern CL cl; struct NOP { int n; }; extern NOP nop;
+✓ fb.b3 · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. Ocupa 3 bits, y no tiene dirección propia. [expr.ref] ¶6
+✓ +fb.u3 · prvalue · int
+    El resultado es un número recién calculado. No está en ningún objeto. [expr.unary.op] ¶2
+✓ +fb.u32 · prvalue · unsigned int
+    El resultado es un número recién calculado. No está en ningún objeto. [expr.unary.op] ¶2
+✓ +fb.l3 · prvalue · int
+    El resultado es un número recién calculado. No está en ningún objeto. [expr.unary.op] ¶2
+✓ +fb.l40 · prvalue · long
+    El resultado es un número recién calculado. No está en ningún objeto. [expr.unary.op] ¶2
+✓ fb.u3 + 1 · prvalue · int
+    El resultado es un valor recién calculado. No está en ningún objeto. [expr.add] ¶1
+✓ fb.u3 << 1 · prvalue · int
+    El resultado es un valor recién calculado. No está en ningún objeto. [expr.shift] ¶1
+✓ c ? fb.u3 : 1 · prvalue · int
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? fb.u3 : 1u · prvalue · unsigned int
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? fb.b3 : fb.n · lvalue · int &
+    Las dos ramas son un lvalue del mismo tipo, así que el resultado es uno de esos dos objetos. [expr.cond] ¶5
+✓ oo(fb.u3) · prvalue · char
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ ri(fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✓ rci(fb.b3) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ rri(fb.b3)
+    `rri` es de tipo `int (int &&)`, y no admite un lvalue de tipo `int`. [over.match.viable] ¶1
+✓ rri(std::move(fb).b3) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ rri(fF().b3) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ ri((fb.b3))
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✗ ri(++fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✗ ri(fb.b3 = 2)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✗ ri(fb.b3 += 2)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✗ ri((1, fb.b3))
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✗ ri(c ? fb.b3 : fb.n)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✓ rci(c ? fb.b3 : fb.n) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ rci(cfb.b3) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ &fb.b3
+    `fb.b3` es un campo de bits: comparte bytes con sus vecinos y no tiene dirección propia. Es un lvalue, y ni así se le puede poner un `&` delante. [class.bit] ¶3
+✗ &(c ? fb.b3 : fb.n)
+    `c ? fb.b3 : fb.n` es un campo de bits: comparte bytes con sus vecinos y no tiene dirección propia. Es un lvalue, y ni así se le puede poner un `&` delante. [class.bit] ¶3
+✗ &F::b3
+    No hay punteros a `b3`: es un campo de bits, comparte bytes con sus vecinos y no tiene dirección propia. [class.bit] ¶3
+✗ std::move(fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✓ std::move(cfb.b3) · xvalue · const int &&
+    Es un `static_cast` a `const int &&`, y nada más. Antes, el valor de `cfb.b3` se guarda en un temporal, porque una referencia necesita un objeto. De ese temporal habla el resultado. [forward] ¶9
+✓ std::move(std::move(fb).b3) · xvalue · int &&
+    Es un `static_cast` a `int &&`, y nada más. Antes, el valor de `std::move(fb).b3` se guarda en un temporal, porque una referencia necesita un objeto. De ese temporal habla el resultado. [forward] ¶9
+✗ std::as_const(fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✓ std::as_const(cfb.b3) · lvalue · const int &
+    Un campo de bits no tiene dirección: su valor se copia a un temporal, y de él habla el resultado. [utility.as.const] ¶1
+✗ std::forward<int>(fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✓ static_cast<int&&>(fb.b3) · xvalue · int &&
+    Convertir a `int &&` da un xvalue de un temporal nuevo, hecho con el valor de `fb.b3`. A `fb.b3` no le pasa nada. [expr.static.cast] ¶1
+✗ static_cast<int&>(fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✓ static_cast<const int&>(fb.b3) · lvalue · const int &
+    Convertir a `const int &` da un lvalue de un temporal nuevo, hecho con el valor de `fb.b3`. A `fb.b3` no le pasa nada. [expr.static.cast] ¶1
+✗ const_cast<int&>(fb.b3)
+    Un campo de bits no tiene dirección, y `int &` necesita un objeto al que ligarse. [class.bit] ¶3
+✗ sizeof(fb.b3)
+    `fb.b3` es un campo de bits. Su tamaño no se cuenta en bytes enteros, y `sizeof` solo sabe contar bytes. [expr.sizeof] ¶1
+✓ sizeof(+fb.b3) · prvalue · unsigned long
+    Una pregunta al compilador. La respuesta es un número, y lo que hay dentro no se llega a ejecutar. [expr.sizeof] ¶1
+✗ sizeof((1, fb.b3))
+    `1, fb.b3` es un campo de bits. Su tamaño no se cuenta en bytes enteros, y `sizeof` solo sabe contar bytes. [expr.sizeof] ¶1
+✗ sizeof(F::b3)
+    `F::b3` es un campo de bits. Su tamaño no se cuenta en bytes enteros, y `sizeof` solo sabe contar bytes. [expr.sizeof] ¶1
+✓ sizeof(F::n) · prvalue · unsigned long
+    Una pregunta al compilador. La respuesta es un número, y lo que hay dentro no se llega a ejecutar. [expr.sizeof] ¶1
+✓ sizeof(F::n + 1) · prvalue · unsigned long
+    Una pregunta al compilador. La respuesta es un número, y lo que hay dentro no se llega a ejecutar. [expr.sizeof] ¶1
+✓ noexcept(F::n) · prvalue · bool
+    Una pregunta al compilador: su respuesta es un valor. [expr.unary.noexcept] ¶2
+✗ fb.k4 = 1
+    `fb.k4` es `const` y no se puede cambiar. [expr.ass] ¶1
+✗ F::n
+    `F::n` es un dato de cada objeto: hay que decir de cuál, como en `s.n`. [expr.prim.id.general] ¶3
+✓ arr[(1, 2)] · lvalue · int &
+    El elemento está dentro del array: tiene su sitio y sigue ahí. [expr.sub] ¶2
+✓ ob[1, 2] · prvalue · int
+    `[]` es aquí una función de la clase. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ ob[(1, 2)] · prvalue · long
+    `[]` es aquí una función de la clase. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ ob[1, 2, 3]
+    Ningún `operator[]` admite esos operandos. [over.match.oper] ¶2
+? d1.m
+    `D1` hereda de `A`, y la herencia no se sigue en esta mesa.
+✓ d1.k · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+? d1.s
+    `D1` hereda de `A`, y la herencia no se sigue en esta mesa.
+? d1.f()
+    `D1` hereda de `A`, y la herencia no se sigue en esta mesa.
+? a0 = d1
+    `D1` hereda de `A`, y la herencia no se sigue en esta mesa.
+? pa = pd
+    `D1` hereda de `A`, y la herencia no se sigue en esta mesa.
+? pa == pd
+    `D1` hereda de `A`, y la herencia no se sigue en esta mesa.
+✓ ex.rojo · prvalue · EX::(sin nombre)
+    Es uno de los valores de un `enum` de la clase, y no una parte del objeto. [expr.ref] ¶6
+✓ ex.rojo + 1 · prvalue · int
+    El resultado es un valor recién calculado. No está en ningún objeto. [expr.add] ¶1
+✗ &ex.rojo
+    `&` pide un lvalue, y `ex.rojo` es un prvalue: todavía no es ningún objeto. [expr.unary.op] ¶3
+✓ pex->verde · prvalue · EX::(sin nombre)
+    Es uno de los valores de un `enum` de la clase, y no una parte del objeto. [expr.ref] ¶6
+✓ ex.in.m · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ ex.in · lvalue · EX::IN & o EX::IN
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ ex.in = EX::IN{3} · lvalue · EX::IN &
+    `=` es aquí una función de la clase. La función devuelve `EX::IN &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✓ an.i · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ can.f · lvalue · const float & o float
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ std::move(an).i · xvalue · int && o int
+    Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. [expr.ref] ¶6
+✓ an.z · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ w = w · lvalue · W &
+    `=` es aquí una función de la clase. La función devuelve `W &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✓ w = 3 · lvalue · W &
+    `=` es aquí una función de la clase. La función devuelve `W &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✓ w = std::move(w) · lvalue · W &
+    `=` es aquí una función de la clase. La función devuelve `W &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✗ cw = w
+    Lo de la izquierda es `const`, y el `operator=` de su clase no lo admite. [over.match.oper] ¶2
+✓ eq != eq · prvalue · bool
+    Nadie ha escrito un `operator!=`, y no hace falta: `a != b` se lee como `!(a == b)`. [over.match.oper] ¶10
+✓ 1 == eqi · prvalue · bool
+    El `operator==` que hay recibe los operandos en el otro orden, y el compilador les da la vuelta: `a == b` se lee como `b == a`. [over.match.oper] ¶10
+✓ 1 != eqi · prvalue · bool
+    El `operator==` que hay recibe los operandos en el otro orden, y el compilador les da la vuelta: `a != b` se lee como `!(b == a)`. [over.match.oper] ¶10
+✓ eqi != 1 · prvalue · bool
+    Nadie ha escrito un `operator!=`, y no hace falta: `a != b` se lee como `!(a == b)`. [over.match.oper] ¶10
+✓ 1 == eqf · prvalue · bool
+    El `operator==` que hay recibe los operandos en el otro orden, y el compilador les da la vuelta: `a == b` se lee como `b == a`. [over.match.oper] ¶10
+✓ 1 != eqf · prvalue · bool
+    El `operator==` que hay recibe los operandos en el otro orden, y el compilador les da la vuelta: `a != b` se lee como `!(b == a)`. [over.match.oper] ¶10
+✓ eqn != eqn · prvalue · char
+    `!=` es aquí una función de la clase. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ 1 == eq
+    Ningún `operator==` admite esos operandos. [over.match.oper] ¶2
+✗ eq < eq
+    Nadie ha escrito un `operator<` para eso. [over.match.oper] ¶2
+✗ AB{}
+    `AB` tiene una función sin escribir, con `= 0`. Solo sirve de base para otras clases, y no se puede construir ninguno. [class.abstract] ¶2
+✗ AB()
+    `AB` tiene una función sin escribir, con `= 0`. Solo sirve de base para otras clases, y no se puede construir ninguno. [class.abstract] ¶2
+✓ AB2{} · prvalue · AB2
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ AB2{1}
+    Ninguna versión del constructor de `AB2` admite un prvalue de tipo `int`. [over.match.viable] ¶1
+✓ y1 = 1 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y1`, ya con su valor nuevo. [expr.ass] ¶1
+✓ y2 = 1 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y2`, ya con su valor nuevo. [expr.ass] ¶1
+✓ y3 = 1 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y3`, ya con su valor nuevo. [expr.ass] ¶1
+✓ y4 = 2 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y4`, ya con su valor nuevo. [expr.ass] ¶1
+✓ y5 = 1 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y5`, ya con su valor nuevo. [expr.ass] ¶1
+✓ y6 = 1 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y6`, ya con su valor nuevo. [expr.ass] ¶1
+✓ y7 · lvalue · const long & o const long
+    Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. [expr.prim.id.unqual] ¶3
+✗ y7 = 2
+    `y7` es `const` y no se puede cambiar. [expr.ass] ¶1
+✓ y8 · lvalue · int &
+    Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. [expr.prim.id.unqual] ¶3
+✓ y8 = 2 · lvalue · int &
+    Asignar devuelve el objeto de la izquierda, `y8`, ya con su valor nuevo. [expr.ass] ¶1
+✗ z.priv
+    `priv` no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✗ z.mp()
+    `mp` no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✓ z.pub · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✗ z.prot
+    `prot` no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✗ Z::sp
+    `sp` no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✗ Z(1)
+    El constructor de `Z` que hace falta no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✓ Z() · prvalue · Z
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ Z{} · prvalue · Z
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ &Z::priv
+    `priv` no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✗ hnc(nc)
+    El constructor que toca, `NC(const NC &)`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✓ hnc(NC(1)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ hnc(fnc()) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ hnc(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ NC(nc)
+    El constructor que toca, `NC(const NC &)`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✓ NC(NC(1)) · prvalue · NC
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ NC{NC(1)} · prvalue · NC
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ nc = nc
+    La función que toca, `operator=(const NC &)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. [dcl.fct.def.delete] ¶2
+✗ c ? nc : NC(1)
+    El constructor que toca, `NC(const NC &)`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✓ c ? nc : nc · lvalue · NC &
+    Las dos ramas son un lvalue del mismo tipo, así que el resultado es uno de esos dos objetos. [expr.cond] ¶5
+✗ static_cast<NC>(nc)
+    El constructor que toca, `NC(const NC &)`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✓ static_cast<NC>(1) · prvalue · NC
+    Convertir a una clase es construir un objeto nuevo de ella. [expr.static.cast] ¶1
+✗ (NC)nc
+    El constructor que toca, `NC(const NC &)`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✗ pasa(u)
+    `U` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia. [class.copy.ctor] ¶6
+✓ pasa(std::move(u)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ pasa(U(1)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ pasa(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ u = u
+    `U` declara cómo se mueve y no cómo se asigna una copia. Entonces el compilador borra esa asignación. [class.copy.assign] ¶2
+✗ u = std::move(u)
+    `U` declara cómo se mueve y no cómo se asigna una copia. Entonces el compilador borra esa asignación. [class.copy.assign] ¶2
+✗ cr = cr
+    A un `CR` no se le puede asignar otro: su miembro `r` es una referencia, y una referencia no cambia de objeto. [class.copy.assign] ¶7
+✓ hcr(cr) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ CR{}
+    `r` es una referencia, y se queda sin ningún objeto al que ligarse. [dcl.init.aggr] ¶5
+✓ CR{x} · prvalue · CR
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ CR()
+    Un `CR` no se puede construir sin darle nada: su miembro `r` es una referencia y necesita un objeto al que ligarse. [class.default.ctor] ¶2.3
+✓ CR(x) · prvalue · CR
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ ck = ck
+    A un `CK` no se le puede asignar otro: su miembro `k` es `const`. [class.copy.assign] ¶7
+✓ hck(ck) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ CK{} · prvalue · CK
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ CK{1} · prvalue · CK
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ CK{1, 2} · prvalue · CK
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ CK{1, 2, 3}
+    `CK` tiene 2 datos a los que dar valor, y aquí hay 3. [dcl.init.aggr] ¶8
+✗ CK()
+    Un `CK` no se puede construir sin darle nada: su miembro `k` es `const` y se quedaría sin valor. [class.default.ctor] ¶2.4
+✓ CK(1, 2) · prvalue · CK
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ del(1.0)
+    La función que toca, `del(double)`, está borrada: se declaró con `= delete`. El compilador la elige porque es la que encaja, y solo después mira si se puede usar. [dcl.fct.def.delete] ¶2
+✓ del(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ del('a') · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ hec(ec)
+    El constructor de `EC` que haría falta es `explicit`: solo se usa cuando se escribe `EC` para pedirlo, y aquí nadie lo escribe. [class.conv.ctor] ¶2
+✓ hec(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ EC(ec) · prvalue · EC
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ hec(EC(1)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ hpm(cpm)
+    Ninguna versión del constructor de `PM` admite un lvalue de tipo `const PM`. [over.match.viable] ¶1
+✓ hpm(pm) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ hpm(PM(1)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ hpm(std::move(pm))
+    Ninguna versión del constructor de `PM` admite un xvalue de tipo `PM`. [over.match.viable] ¶1
+✗ PM(cpm)
+    Ninguna versión del constructor de `PM` admite un lvalue de tipo `const PM`. [over.match.viable] ¶1
+✗ DD{}
+    El constructor que toca, `DD()`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✗ DD()
+    El constructor que toca, `DD()`, está borrado: se declaró con `= delete` para que nadie lo use. [dcl.fct.def.delete] ¶2
+✓ DE{} · prvalue · DE
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ DE() · prvalue · DE
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ RI{x} · prvalue · RI
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ RI{x, 1} · prvalue · RI
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ RI{}
+    `r` es una referencia, y se queda sin ningún objeto al que ligarse. [dcl.init.aggr] ¶5
+✗ b.*pmf
+    `b.*pmf` es un método ya unido a su objeto, y lo único que se puede hacer con él es llamarlo: `(b.*pmf)()`. [expr.mptr.oper] ¶6
+✓ (b.*pmf)() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ b.*pmd · lvalue · int &
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.mptr.oper] ¶6
+✗ (b.*pmf)
+    `b.*pmf` es un método ya unido a su objeto, y lo único que se puede hacer con él es llamarlo: `(b.*pmf)()`. [expr.mptr.oper] ¶6
+✗ b.me
+    `me` es un método, y lo único que se puede hacer con él detrás del punto es llamarlo. [expr.ref] ¶6
+✓ b.st · lvalue · int (&)(int) o int (int)
+    Es una función de la clase, y no necesita ningún objeto. Dice de cuál se habla. [expr.ref] ¶6
+✓ b.st(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ &b.st · prvalue · int (*)(int)
+    La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba. [expr.unary.op] ¶3
+✓ b.me() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ sizeof(b.*pmf)
+    `b.*pmf` es un método ya unido a su objeto, y lo único que se puede hacer con él es llamarlo: `(b.*pmf)()`. [expr.mptr.oper] ¶6
+✗ hconu(conu)
+    Un `CONU` no se puede copiar: su miembro `u` no lo permite. [class.copy.ctor] ¶10
+✓ hconu(std::move(conu)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ conu = conu
+    A un `CONU` no se le puede asignar otro: su miembro `u` no lo permite. [class.copy.assign] ¶7
+✗ CONU(conu)
+    Un `CONU` no se puede copiar: su miembro `u` no lo permite. [class.copy.ctor] ¶10
+✓ hconpm(conpm) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ hconpm(cconpm)
+    Ninguna versión del constructor de `CONPM` admite un lvalue de tipo `const CONPM`. [over.match.viable] ¶1
+✗ hmo(mo)
+    `MO` declara cómo se mueve y no cómo se copia. Entonces el compilador borra la copia. [class.copy.ctor] ¶6
+✓ hmo(std::move(mo)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ mo = mo
+    `MO` declara cómo se mueve y no cómo se asigna una copia. Entonces el compilador borra esa asignación. [class.copy.assign] ¶2
+✗ mo = MO(1)
+    `MO` declara cómo se mueve y no cómo se asigna una copia. Entonces el compilador borra esa asignación. [class.copy.assign] ¶2
+✓ hsi(si) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ hsi(std::move(si)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ hsir(std::move(si)) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ si = std::move(si) · lvalue · SI &
+    `=` es aquí una función de la clase. La función devuelve `SI &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✓ SI{} · prvalue · SI
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ SI{1} · prvalue · SI
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ K::k1 | K::k2 · prvalue · K
+    `|` es aquí una función escrita aparte. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ !k · prvalue · bool
+    `!` es aquí una función escrita aparte. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ K::k1 & K::k2
+    `&` no se puede aplicar a `K` y `K`. [expr.bit.and] ¶1
+✓ k == K::k1 · prvalue · bool
+    El resultado es un `bool` recién calculado. [expr.eq] ¶1
+✓ e1 + e1 · prvalue · long
+    `+` es aquí una función escrita aparte. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ e1 + 1 · prvalue · int
+    El resultado es un valor recién calculado. No está en ningún objeto. [expr.add] ¶1
+✓ ea | eb · prvalue · int
+    El resultado es un valor recién calculado. No está en ningún objeto. [expr.or] ¶1
+? cl(1)
+    Su clase define qué pasa al llamarlo, y eso no se sigue en esta mesa.
+✗ nop(1)
+    `nop` es de tipo `NOP`, y eso no se puede llamar. [expr.call] ¶1
+✗ nop->n
+    `->` va detrás de un puntero, y `nop` es de tipo `NOP`, que no tiene ningún `operator->`. [expr.ref] ¶2
+✓ (nop, 1) · prvalue · int
+    Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. [expr.prim.paren] ¶1
+✗ *nop
+    Nadie ha escrito un `operator*` para eso. [over.match.oper] ¶2
+✗ nop ? 1 : 2
+    `nop` no se puede leer como un sí o un no. [conv.general] ¶4
+✗ b ? 1 : 2
+    `b` no se puede leer como un sí o un no. [conv.general] ¶4
+✗ i = nop
+    `nop`, de tipo `NOP`, no vale para un `int`. [expr.ass] ¶3
+✗ i += nop
+    `nop`, de tipo `NOP`, no vale para un `int`. [expr.ass] ¶3
+✗ i = k
+    `k`, de tipo `K`, no vale para un `int`. [expr.ass] ¶3
+# struct F { int b3 : 3; unsigned u3 : 3; int n; }; extern F fb; extern const F cfb; extern const int ci;
+# struct S { int n; int met(); S* yo(); int a[3]; static int st(int); }; extern S s; extern const S cs; extern S* ps; extern int (S::*pmf)(); S fs(); const S fcs(); extern S arr[2]; int gs(S);
+# struct T5 { int x; T5(int); T5(const T5&); T5(T5&&); ~T5(); }; extern T5 tc5; extern const T5 cct5; int f3(int, ...); struct TV { int n; }; extern TV tv;
+# struct NCM { NCM(NCM&&); }; extern NCM ncm; int f3b(...);
+# struct DUP { int f(); int f() const; int g(int); int g(double); }; extern DUP dup;
+# struct ARR { int a[2]; int b; }; struct IN2 { S s; int z; }; struct UN { int i; float f; }; union UU { int i; float f; }; union UE { S s; int k; };
+# struct PRI { private: int x; public: int y; }; class CP { public: int y; }; struct PCOPY { PCOPY(int); private: PCOPY(const PCOPY&); }; extern PCOPY pcopy; int hpc(PCOPY);
+# struct HASP { PCOPY p; }; extern HASP hasp; int hhp(HASP);
+# struct DFT { S s; const int k = 3; int& r; }; struct AGN { S s; S t; int z; };
+# struct FR { int n; friend bool operator==(const FR&, const FR&); friend int amiga(FR); }; extern FR fr; bool operator<(const FR&, const FR&);
+# struct EQD { int n; bool operator==(const EQD&) const = default; }; extern EQD eqd;
+# struct AMB { AMB(int); AMB(double); }; int hamb(AMB); struct OPX { int n; OPX& operator ++(); OPX operator++(int); int operator*() const; int operator&(); }; extern OPX opx;
+# struct ALI { int m; static int q; enum { uno }; }; using AL = ALI; typedef ALI AL2; extern AL al; struct { int m; } anon1; struct { int m; } anon2; typedef struct { int m; } TDS; extern TDS tds;
+# template<class T> struct PL { T t; }; extern PL<int> pl; template<class T> T tpl(T);
+? c ? fb.b3 : cfb.b3
+    Con un campo de bits y distinto `const` a cada lado, la norma da un lvalue, y GCC y Clang no se ponen de acuerdo.
+? c ? fb.b3 : cfb.n
+    Con un campo de bits y distinto `const` a cada lado, la norma da un lvalue, y GCC y Clang no se ponen de acuerdo.
+? c ? cfb.b3 : fb.b3
+    Con un campo de bits y distinto `const` a cada lado, la norma da un lvalue, y GCC y Clang no se ponen de acuerdo.
+? rci(c ? fb.b3 : cfb.n)
+    Con un campo de bits y distinto `const` a cada lado, la norma da un lvalue, y GCC y Clang no se ponen de acuerdo.
+? c ? std::move(s) : cs
+    Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. La norma da un lvalue desde que se corrigió en 2024. GCC 15 y Clang 21 siguen dando un prvalue, como en C++14, y al ejecutarlo GCC mueve y Clang copia.
+? c ? cs : std::move(s)
+    Con un xvalue a un lado y un lvalue con más `const` al otro no hay una sola respuesta. La norma da un lvalue desde que se corrigió en 2024. GCC 15 y Clang 21 siguen dando un prvalue, como en C++14, y al ejecutarlo GCC mueve y Clang copia.
+✓ c ? std::move(s) : s · prvalue · S
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? std::move(cs) : s · prvalue · const S
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? s : cs · lvalue · const S &
+    Las dos ramas son un lvalue del mismo tipo, así que el resultado es uno de esos dos objetos. [expr.cond] ¶5
+✓ c ? fs() : cs · prvalue · const S
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? fs() : s · prvalue · S
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? fcs() : s · prvalue · const S
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ c ? std::move(i) : ci · prvalue · int
+    Las ramas no son la misma clase de cosa, así que se calcula un valor nuevo a partir de la que toque. [expr.cond] ¶6
+✓ (S().*pmf)() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ (s.*pmf)() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ (ps->*pmf)() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ ps->*pmf
+    `ps->*pmf` es un método ya unido a su objeto, y lo único que se puede hacer con él es llamarlo: `(ps->*pmf)()`. [expr.mptr.oper] ¶6
+✓ S().n · xvalue · int && o int
+    Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. [expr.ref] ¶6
+✓ (S().n) · xvalue · int &&
+    Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. [expr.prim.paren] ¶1
+✓ (S().yo()->n) · lvalue · int &
+    Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. [expr.prim.paren] ¶1
+✓ sizeof(S().n) · prvalue · unsigned long
+    Una pregunta al compilador. La respuesta es un número, y lo que hay dentro no se llega a ejecutar. [expr.sizeof] ¶1
+✗ sizeof(S())
+    Un `S ()` no tiene tamaño que preguntar. [expr.sizeof] ¶1
+✓ (S()).n · xvalue · int && o int
+    Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. [expr.ref] ¶6
+✓ (int()) · prvalue · int
+    Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. [expr.prim.paren] ¶1
+✗ (int()) + 1
+    Un `int` no se puede convertir así en `int ()`. [expr.cast] ¶1
+✓ S().met() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ (S().met()) · prvalue · int
+    Los paréntesis no cambian ni el tipo ni la categoría de lo que hay dentro. [expr.prim.paren] ¶1
+✓ f3(1, tv) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+? f3(1, tc5)
+    Pasar por los puntos suspensivos un objeto que se copia a su manera depende de cada compilador.
+? f3(1, T5(1))
+    Pasar por los puntos suspensivos un objeto que se copia a su manera depende de cada compilador.
+✓ f3(1, s) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+? f3b(ncm)
+    Pasar por los puntos suspensivos un objeto que se copia a su manera depende de cada compilador.
+✓ dup.f() · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+? dup.f
+    Hay varios `f`, y solo se sabe cuál es al llamarlo con sus argumentos.
+✓ dup.g(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ dup.g(1.0) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ dup.g(1u)
+    Hay varias versiones de `dup.g` igual de buenas: `int (int)` y `int (double)`. El compilador no elige por ti. [over.match.best.general] ¶2
+? dup.g
+    Hay varios `g`, y solo se sabe cuál es al llamarlo con sus argumentos.
+✓ &dup · prvalue · DUP *
+    La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba. [expr.unary.op] ¶3
+✓ &S::met · prvalue · int (S::*)()
+    No es una dirección: dice qué miembro es, para usarlo después con cualquier objeto de la clase. [expr.unary.op] ¶3
+✓ &S::n · prvalue · int S::*
+    No es una dirección: dice qué miembro es, para usarlo después con cualquier objeto de la clase. [expr.unary.op] ¶3
+✓ &S::st · prvalue · int (*)(int)
+    La dirección es un valor nuevo. El objeto del que se ha tomado sigue donde estaba. [expr.unary.op] ¶3
+✓ S::st(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ S::st · lvalue · int (&)(int) o int (int)
+    Es el nombre de una función: dice de cuál se habla. [expr.prim.id.unqual] ¶3
+✓ s.st · lvalue · int (&)(int) o int (int)
+    Es una función de la clase, y no necesita ningún objeto. Dice de cuál se habla. [expr.ref] ¶6
+? ARR{1, 2, 3}
+    Aquí los valores se reparten entre los datos de dentro, y eso no se sigue.
+✓ ARR{} · prvalue · ARR
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ ARR(1, 2)
+    `a` es de tipo `int[2]`, y no admite un prvalue de tipo `int`. [dcl.init.aggr] ¶4
+✓ ARR() · prvalue · ARR
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+? IN2{1, 2}
+    Aquí los valores se reparten entre los datos de dentro, y eso no se sigue.
+✓ IN2{s, 2} · prvalue · IN2
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ IN2{s} · prvalue · IN2
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ IN2{} · prvalue · IN2
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ IN2(s, 2) · prvalue · IN2
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ IN2(1, 2)
+    `s` es de tipo `S`, y no admite un prvalue de tipo `int`. [dcl.init.aggr] ¶4
+✓ UU{1} · prvalue · UU
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ UU{1, 2}
+    `UU` tiene un dato a los que dar valor, y aquí hay 2. [dcl.init.aggr] ¶8
+✓ UU{} · prvalue · UU
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ UU(1) · prvalue · UU
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ UE{s} · prvalue · UE
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ UE{} · prvalue · UE
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ PRI{} · prvalue · PRI
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ PRI{1}
+    Ninguna versión del constructor de `PRI` admite un prvalue de tipo `int`. [over.match.viable] ¶1
+✓ PRI() · prvalue · PRI
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ PRI().y · xvalue · int && o int
+    Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. [expr.ref] ¶6
+✓ CP{1} · prvalue · CP
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ CP() · prvalue · CP
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ PCOPY(pcopy)
+    El constructor de `PCOPY` que hace falta no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✗ hpc(pcopy)
+    El constructor de `PCOPY` que hace falta no es público: solo se puede nombrar desde dentro de su clase. [class.access.general] ¶1
+✓ hpc(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ hhp(hasp)
+    Un `HASP` no se puede copiar: su miembro `p` no lo permite. [class.copy.ctor] ¶10
+✓ HASP{1} · prvalue · HASP
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ DFT{}
+    `r` es una referencia, y se queda sin ningún objeto al que ligarse. [dcl.init.aggr] ¶5
+✓ DFT{s, 1, i} · prvalue · DFT
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✗ DFT{s, 1}
+    `r` es una referencia, y se queda sin ningún objeto al que ligarse. [dcl.init.aggr] ¶5
+✓ AGN{} · prvalue · AGN
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ AGN{s} · prvalue · AGN
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ AGN() · prvalue · AGN
+    Construye un valor nuevo. Todavía no es ningún objeto: lo será donde haga falta uno. [expr.type.conv] ¶2
+✓ fr == fr · prvalue · bool
+    `==` es aquí una función escrita aparte. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ fr != fr · prvalue · bool
+    Nadie ha escrito un `operator!=`, y no hace falta: `a != b` se lee como `!(a == b)`. [over.match.oper] ¶10
+✓ fr < fr · prvalue · bool
+    `<` es aquí una función escrita aparte. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ fr > fr
+    Nadie ha escrito un `operator>` para eso. [over.match.oper] ¶2
+✓ amiga(fr) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ eqd == eqd · prvalue · bool
+    `==` es aquí una función de la clase. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ eqd != eqd · prvalue · bool
+    Nadie ha escrito un `operator!=`, y no hace falta: `a != b` se lee como `!(a == b)`. [over.match.oper] ¶10
+✓ hamb(1) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ hamb('a') · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ hamb(1L)
+    `hamb` es de tipo `int (AMB)`, y no admite un prvalue de tipo `long`. [over.match.viable] ¶1
+✓ hamb(1.5f) · prvalue · int
+    La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✗ AMB(1L)
+    Hay varias versiones del constructor de `AMB` igual de buenas: `(int)` y `(double)`. El compilador no elige por ti. [over.match.best.general] ¶2
+✓ ++opx · lvalue · OPX &
+    `++` es aquí una función de la clase. La función devuelve `OPX &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✓ opx++ · prvalue · OPX
+    `++` es aquí una función de la clase. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+✓ *opx · prvalue · int
+    `*` es aquí una función de la clase. La función devuelve un valor: todavía no es ningún objeto. Lo será donde haga falta uno. [expr.call] ¶13
+? &opx
+    Su clase define qué hace `&`, y eso no se sigue en esta mesa.
+✗ opx--
+    Nadie ha escrito un `operator--` para eso. [over.match.oper] ¶2
+✓ AL::q · lvalue · int & o int
+    Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. [expr.prim.id.unqual] ¶3
+✓ AL2::q · lvalue · int & o int
+    Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. [expr.prim.id.unqual] ¶3
+✓ &AL::m · prvalue · int ALI::*
+    No es una dirección: dice qué miembro es, para usarlo después con cualquier objeto de la clase. [expr.unary.op] ¶3
+✓ al.m · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ al.*&ALI::m · lvalue · int &
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.mptr.oper] ¶6
+✓ al.*&AL::m · lvalue · int &
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.mptr.oper] ¶6
+✓ al.uno · prvalue · ALI::(sin nombre)
+    Es uno de los valores de un `enum` de la clase, y no una parte del objeto. [expr.ref] ¶6
+✓ AL::uno · prvalue · ALI::(sin nombre)
+    Es el nombre de un valor, y no el de un objeto. [expr.prim.id.unqual] ¶3
+✗ anon1 = anon2
+    Ningún `operator=` admite esos operandos. [over.match.oper] ¶2
+✓ anon1 = anon1 · lvalue · (sin nombre) &
+    `=` es aquí una función de la clase. La función devuelve `(sin nombre) &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+✓ anon1.m · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ tds.m · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ tds = tds · lvalue · (sin nombre) &
+    `=` es aquí una función de la clase. La función devuelve `(sin nombre) &`: habla de un objeto que ya existía y que sigue ahí. [expr.call] ¶13
+? pl.t
+    `PL<int>` sale de una plantilla, y aquí no se sabe qué tiene dentro.
+✓ pl · lvalue · PL<int> & o PL<int>
+    Es el nombre de una variable: dice de qué objeto se habla, y ese objeto sigue ahí después. [expr.prim.id.unqual] ¶3
+? pl = pl
+    `PL<int>` sale de una plantilla, y aquí no se sabe qué tiene dentro.
+? tpl(1)
+    `tpl` es una plantilla, y deducir sus tipos es cosa de la otra mesa.
+✗ nadie
+    Nadie ha declarado `nadie`. [basic.lookup.unqual] ¶1
+✗ s.nadie
+    `S` no tiene ningún miembro `nadie`. [expr.ref] ¶4
+✗ s.n.x
+    `s.n` es de tipo `int`, y eso no tiene miembros. [expr.ref] ¶4
+✗ gs(s, s)
+    `gs` es de tipo `int (S)`, y no admite un lvalue de tipo `S` y un lvalue de tipo `S`. [over.match.viable] ¶1
+✗ gs()
+    `gs` es de tipo `int (S)`, y no se puede llamar sin darle nada. [over.match.viable] ¶1
+✓ arr[0].n · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✗ arr[1, 0]
+    Desde C++23, la coma dentro de los corchetes separa argumentos, y un array solo admite uno. Entre paréntesis, `[(1, 2)]`, vuelve a ser la coma de siempre. [expr.sub] ¶2
+✓ (c ? s : s).n · lvalue · int & o int
+    Es una parte de un objeto que sigue ahí, así que ella también. [expr.ref] ¶6
+✓ (c ? s : fs()).n · xvalue · int && o int
+    Es una parte de un objeto que se puede vaciar, así que ella también se puede vaciar. [expr.ref] ¶6

@@ -1,0 +1,31 @@
+Proteger solo a uno
+
+`xchg` escribe y a la vez hace de barrera. Espera a que el búfer esté vacío y va directa a la memoria. Aquí solo la usa el núcleo 0. Busca los dos ceros.
+
+¿Pueden leer un 0 los dos, si uno de ellos levanta su bandera con `xchg`?
+  (x) Sí
+  ( ) No
+
+Sí. El núcleo 1 deja su escritura en el búfer y lee `x` antes que nadie. Después el 0 hace su `xchg`, lee `y` y encuentra un 0, porque esa escritura sigue en el búfer del otro. En 20 millones de rondas en un Ryzen 9 8945HS ha pasado 3554 veces. Con `xchg` en uno solo se llega a 4 finales. Con `xchg` en los dos, a 3, y los dos ceros no están.
+
+`xchg` en uno (5 pasos)
+1. El núcleo 0 ejecuta `xchg(x, 1)`
+   El núcleo 0 hace `x = 1` con `xchg`. Tiene el búfer vacío, y la escritura va directa a la memoria.
+2. El núcleo 0 ejecuta `r1 = y`
+   El núcleo 0 lee `y` en la memoria. En `r1` queda 0.
+3. El núcleo 1 ejecuta `y = 1`
+   El núcleo 1 hace `y = 1`. La escritura se queda en su búfer, y de momento solo la ve él.
+4. Sale del búfer del núcleo 1 `y = 1`
+   Sale del búfer del núcleo 1 `y = 1`. Ya está en la memoria, a la vista de todos.
+5. El núcleo 1 ejecuta `r2 = x`
+   El núcleo 1 lee `x` en la memoria. En `r2` queda 1. Se acabó la ronda, con `r1 = 0` y `r2 = 1`. Es un final nuevo.
+
+`xchg` en los dos (4 pasos)
+1. El núcleo 0 ejecuta `xchg(x, 1)`
+   El núcleo 0 hace `x = 1` con `xchg`. Tiene el búfer vacío, y la escritura va directa a la memoria.
+2. El núcleo 0 ejecuta `r1 = y`
+   El núcleo 0 lee `y` en la memoria. En `r1` queda 0.
+3. El núcleo 1 ejecuta `xchg(y, 1)`
+   El núcleo 1 hace `y = 1` con `xchg`. Tiene el búfer vacío, y la escritura va directa a la memoria.
+4. El núcleo 1 ejecuta `r2 = x`
+   El núcleo 1 lee `x` en la memoria. En `r2` queda 1. Se acabó la ronda, con `r1 = 0` y `r2 = 1`. Es un final nuevo.

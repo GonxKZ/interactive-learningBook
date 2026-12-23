@@ -160,6 +160,42 @@ test('las hojas se pasan con las flechas, con la rueda y por la esquina, una cad
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
 });
 
+test('pasar la hoja no vuelve a cargar la letra, aunque haya hojas de estilo entre los párrafos', async ({
+  page,
+}) => {
+  await abrir(page);
+  // Astro las deja ahí al escribir el capítulo. Una por bloque, para que caiga en la hoja que se pase. Cada una es
+  // distinta, como las suyas: con varias iguales, Chrome carga las letras hasta por una hoja vacía.
+  await page.evaluate(() => {
+    for (const [cual, bloque] of document.querySelectorAll('.hojas > .paginas > p').entries()) {
+      const hoja = document.createElement('style');
+      hoja.textContent = `@layer componentes { .de-prueba-${String(cual)} { color: red } }`;
+      bloque.before(hoja);
+    }
+  });
+  const estarQuieto = () =>
+    page.evaluate(async () => {
+      for (let vez = 0; vez < 3; vez += 1) await new Promise(requestAnimationFrame);
+      await document.fonts.ready;
+    });
+  await estarQuieto();
+  await page.evaluate(() => {
+    document.fonts.addEventListener('loading', () => {
+      document.body.dataset['cargas'] = String(Number(document.body.dataset['cargas'] ?? 0) + 1);
+    });
+  });
+  for (const pagina of [4, 6, 8]) {
+    await page.keyboard.press('PageDown');
+    await expect(lugar(page)).toHaveText(new RegExp(`^Página ${String(pagina)} de`, 'u'));
+    await expect(hojaEnElAire(page)).toHaveCount(0);
+    await estarQuieto();
+  }
+  await expect(page.locator('body')).not.toHaveAttribute('data-cargas');
+  // Si Chrome no las cargara de nuevo con una hoja así, lo de arriba no probaría nada.
+  await page.addStyleTag({ content: '@layer componentes { .de-prueba { color: blue } }' });
+  await expect(page.locator('body')).toHaveAttribute('data-cargas', /[1-9]/u);
+});
+
 test('con un diálogo encima, las teclas no pasan las hojas ni cambian el tema de lo que hay debajo', async ({
   page,
 }) => {

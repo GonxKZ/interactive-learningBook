@@ -9,7 +9,9 @@ pnpm-lock.yaml
 datos/instantanea
 contenido/**/*.mdx
 ejemplos
-rayosx
+/rayosx
+# Lo que escribieron los compiladores, tal cual: las pruebas lo leen así.
+herramientas/evidencia/rayosx/muestras
 *.md
 LICENSE
 

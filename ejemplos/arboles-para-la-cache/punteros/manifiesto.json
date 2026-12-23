@@ -1,0 +1,22 @@
+{
+  "id": "arboles-para-la-cache/punteros",
+  "titulo": "Lo que le pasa a la dirección de una clave",
+  "archivos": [
+    "arbol-mas.hpp",
+    "mover.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Guardar una dirección y seguir metiendo",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después un 45, y el 50 está en otro sitio"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

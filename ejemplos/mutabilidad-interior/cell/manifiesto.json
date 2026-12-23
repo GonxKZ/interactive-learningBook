@@ -1,0 +1,53 @@
+{
+  "id": "mutabilidad-interior/cell",
+  "titulo": "Contar las visitas de una página",
+  "archivos": [
+    "sin.rs",
+    "con.rs",
+    "texto.rs",
+    "prestar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Con un campo corriente",
+      "orden": "rustc --edition 2024 sin.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0594]"
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con una celda",
+      "orden": "rustc --edition 2024 con.rs && ./con",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2 visitas, 4 bytes"
+        }
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "Una celda con un texto",
+      "orden": "rustc --edition 2024 texto.rs && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada, Grace y \"\""
+        }
+      }
+    },
+    {
+      "id": "prestar",
+      "titulo": "Pedir una copia de lo que no se copia",
+      "orden": "rustc --edition 2024 prestar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0599]"
+      }
+    }
+  ],
+  "determinista": true
+}

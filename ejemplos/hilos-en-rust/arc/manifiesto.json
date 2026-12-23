@@ -1,0 +1,29 @@
+{
+  "id": "hilos-en-rust/arc",
+  "titulo": "Compartir no es cambiar",
+  "archivos": [
+    "solo.rs",
+    "con-refcell.rs"
+  ],
+  "pasos": [
+    {
+      "id": "solo",
+      "titulo": "Cambiar lo que hay en un Arc",
+      "orden": "rustc --edition 2024 solo.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0594]"
+      }
+    },
+    {
+      "id": "con-refcell",
+      "titulo": "Con una RefCell dentro",
+      "orden": "rustc --edition 2024 con-refcell.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    }
+  ],
+  "determinista": true
+}

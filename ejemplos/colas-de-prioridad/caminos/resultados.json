@@ -1,0 +1,72 @@
+{
+  "id": "colas-de-prioridad/caminos",
+  "huella": "5feecaf0bc82c8526fb887aac4eb4b2256e21318a01582660f4802201b69d9d9",
+  "huellas": {
+    "manifiesto": "e0554286e5f769bae7b1ee170c8994f093c58a151bd6d2298ee672d1f9bd6db3",
+    "archivos": [
+      {
+        "nombre": "con-posiciones.hpp",
+        "huella": "b2ef5b4865d5e4662c64d56477c27fc382459c34b57327ba6b0852fe2993a736"
+      },
+      {
+        "nombre": "grafo.hpp",
+        "huella": "c48aa74b2c2e36839d4bafdd7ddce465043adb5dda264574abc8975d02a0f69a"
+      },
+      {
+        "nombre": "caminos.hpp",
+        "huella": "fe50231b07fb9a056815797f39405ec1e2b6c561cfa7c641f5ae5fba08fb31a5"
+      },
+      {
+        "nombre": "fibonacci.hpp",
+        "huella": "79fc38c0ad97dbd6e05f3b9b53cbc3ca0c6e7be3c22c5b72fdba6e50d6e5356e"
+      },
+      {
+        "nombre": "cola-fibonacci.hpp",
+        "huella": "ab22b2d229a7c996bfc4efab1b8a99488b90a6b5c3814ef8b2138f55768b1b6e"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "1a3234670d2d08d70dddffbe7708a8e35adcdc0d4be1245d297d506447cea850"
+      },
+      {
+        "nombre": "resumen.awk",
+        "huella": "0dd333731e99cb333775239c60737327c6d17410c8e83e1746c6fbbfdef48c27"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:27:41.976Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.83
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 medir.cpp -o medir && ./medir | tee medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes por vértice en la cola: con posiciones 12, Fibonacci 49\ncalles 2-hijos 793\ncalles 4-hijos 780\ncalles repitiendo 763\ncalles fibonacci 1932\nal-azar-4 2-hijos 2046\nal-azar-4 4-hijos 1724\nal-azar-4 repitiendo 1908\nal-azar-4 fibonacci 6329\nal-azar-100 2-hijos 2996\nal-azar-100 4-hijos 2772\nal-azar-100 repitiendo 4874\nal-azar-100 fibonacci 6731\ncalles 2-hijos 757\ncalles 4-hijos 703\ncalles repitiendo 661\ncalles fibonacci 1998\nal-azar-4 2-hijos 2125\nal-azar-4 4-hijos 1716\nal-azar-4 repitiendo 1933\nal-azar-4 fibonacci 5809\nal-azar-100 2-hijos 3129\nal-azar-100 4-hijos 2806\nal-azar-100 repitiendo 5328\nal-azar-100 fibonacci 6219\ncalles 2-hijos 725\ncalles 4-hijos 595\ncalles repitiendo 726\ncalles fibonacci 1996\nal-azar-4 2-hijos 2390\nal-azar-4 4-hijos 1862\nal-azar-4 repitiendo 2197\nal-azar-4 fibonacci 5982\nal-azar-100 2-hijos 2755\nal-azar-100 4-hijos 2547\nal-azar-100 repitiendo 4430\nal-azar-100 fibonacci 4765\ncalles 2-hijos 641\ncalles 4-hijos 622\ncalles repitiendo 666\ncalles fibonacci 2138\nal-azar-4 2-hijos 2066\nal-azar-4 4-hijos 1931\nal-azar-4 repitiendo 1886\nal-azar-4 fibonacci 5962\nal-azar-100 2-hijos 2782\nal-azar-100 4-hijos 2703\nal-azar-100 repitiendo 4702\nal-azar-100 fibonacci 5563\ncalles 2-hijos 637\ncalles 4-hijos 589\ncalles repitiendo 658\ncalles fibonacci 2109\nal-azar-4 2-hijos 2084\nal-azar-4 4-hijos 2011\nal-azar-4 repitiendo 2021\nal-azar-4 fibonacci 7236\nal-azar-100 2-hijos 3256\nal-azar-100 4-hijos 3056\nal-azar-100 repitiendo 5583\nal-azar-100 fibonacci 5756\n",
+      "errores": ""
+    },
+    {
+      "id": "resumen",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cola               calles    al-azar-4  al-azar-100\n2-hijos               637         2046         2755\n4-hijos               589         1716         2547\nrepitiendo            658         1886         4430\nfibonacci            1932         5809         4765\n",
+      "errores": ""
+    }
+  ]
+}

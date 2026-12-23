@@ -1,0 +1,44 @@
+{
+  "id": "esperar-y-avisar/esperar",
+  "huella": "6526dd5dbb5825ce5fb6af6bdeb2dbf88fbc0285418e54a807c29753802b327b",
+  "huellas": {
+    "manifiesto": "6b5996b4cdf72d10e441b0d21fb8e64890350fe794e1f4fb7bc63294a0452c89",
+    "archivos": [
+      {
+        "nombre": "esperar.cpp",
+        "huella": "5706cf57c14b9bdbd0845d8d3278908e16b4468ae8b3a1972f3bbfb9a78c81dc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:05:20.869Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 44.53
+  },
+  "pasos": [
+    {
+      "id": "una-larga",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra esperar.cpp -o esperar && ./esperar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  procesador  siestas\ngirar               984.7 ms        0\natómico               0.1 ms        1\nsemáforo              0.1 ms        1\ncondición             0.0 ms        1\n",
+      "errores": ""
+    },
+    {
+      "id": "ida-y-vuelta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra esperar.cpp -o esperar && ./esperar varias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                  siestas\ngirar                0.00\natómico              0.01\nsemáforo             0.00\ncondición            2.01\n",
+      "errores": ""
+    }
+  ]
+}

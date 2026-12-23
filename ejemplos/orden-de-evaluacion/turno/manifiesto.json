@@ -1,0 +1,32 @@
+{
+  "id": "orden-de-evaluacion/turno",
+  "titulo": "Dos nombres en una frase",
+  "archivos": [
+    "turno.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con cada compilador",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra turno.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: Juegan Blas y Ada\nclang++: Juegan Ada y Blas"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Con cada compilador y -O2",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra turno.cpp -o p && echo \"$c: $(./p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g++: Juegan Blas y Ada\nclang++: Juegan Ada y Blas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

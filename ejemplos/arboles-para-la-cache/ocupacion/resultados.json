@@ -1,0 +1,45 @@
+{
+  "id": "arboles-para-la-cache/ocupacion",
+  "huella": "2fc774369bfc887b3bf0e69bf5564a88b58b723ea2bf5c2fada56fc3590b02a9",
+  "huellas": {
+    "manifiesto": "25b8a8b1c6df4affabb520271b1fb9630780c8f08b84ceda179c280681f04817",
+    "archivos": [
+      {
+        "nombre": "arbol-b.hpp",
+        "huella": "cc8f74d69bd97dc7f96f04b6a92a3821e4183fc488420c905f95a4a16a02b05c"
+      },
+      {
+        "nombre": "ocupar.cpp",
+        "huella": "7edf0c4a17a1f4777f8cd1261bbff06ead18adde128353c987cbf00d59453a8c"
+      },
+      {
+        "nombre": "alturas.cpp",
+        "huella": "0f06517514cc1e0f905c5b4c07c1555d8019a1c9b94fa0654157fa7d7d2b98b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:20.528Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "alturas",
+      "orden": "g++ -std=c++23 -Wall -Wextra alturas.cpp -o alturas && ./alturas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pisos        menos claves          más claves   en un árbol binario\n    1                   1                 120    6.9 pisos\n    2                 121               14640   13.8 pisos\n    3                7441             1771560   20.8 pisos\n    4              453961           214358880   27.7 pisos\n    5            27691681         25937424600   34.6 pisos\n",
+      "errores": ""
+    },
+    {
+      "id": "ocupar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ocupar.cpp -o ocupar && ./ocupar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  claves  llegan       páginas   llenas    pisos  escritas por inserción\n    5000  en orden          82     50.8 %   2   1.03\n    5000  revueltas         65     64.1 %   2   1.03\n  100000  en orden        1666     50.0 %   3   1.03\n  100000  revueltas       1180     70.6 %   3   1.02\n 1000000  en orden       16666     50.0 %   4   1.03\n 1000000  revueltas      12035     69.2 %   4   1.02\n",
+      "errores": ""
+    }
+  ]
+}

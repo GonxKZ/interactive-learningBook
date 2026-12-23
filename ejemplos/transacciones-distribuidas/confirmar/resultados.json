@@ -1,6 +1,6 @@
 {
   "id": "transacciones-distribuidas/confirmar",
-  "huella": "82360bb159a0d352d47884cec8b25627a19f6affb3f33ca6d2f60515b5c37b8d",
+  "huella": "cf99b24afb259c5775b4d474baacb5b2a0bd8360ad288537c8e34bde759cd07b",
   "huellas": {
     "manifiesto": "17c02762f85d5bf40780642cb191e4e6508409c412056e2991e9d1787c2c50ef",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "paxos_commit.py",
-        "huella": "2a5bb9f0002e90c2c0d54f78590d6cd8963e0faf4fba2d65712938150c29dc1f"
+        "huella": "1e0f15068e9683bece33de1bc80046bad82280e0597bf310747e6a09947245df"
       },
       {
         "nombre": "tresfases.py",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:36:42.468Z",
+  "ejecutado": "2026-12-23T13:07:37.110Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",

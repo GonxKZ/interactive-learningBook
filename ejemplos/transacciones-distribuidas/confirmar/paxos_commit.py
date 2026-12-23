@@ -13,6 +13,7 @@ class Aceptador:
     def voto(self, papeleta, votos, avisar):             # fase 2a
         if papeleta < self.promesa:
             return
+        self.promesa = papeleta
         for quien, dice_si in votos.items():
             self.votos[quien] = (papeleta, dice_si)
         de_esta = [v for v in self.votos.values() if v[0] == papeleta]

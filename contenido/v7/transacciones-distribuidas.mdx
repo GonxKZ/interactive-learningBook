@@ -90,7 +90,7 @@ Si el problema es que falta quien coordina, lo primero que se ocurre es nombrar 
 
 <Salida ejemplo="transacciones-distribuidas/confirmar" paso="tres" />
 
-Con apagones funciona, y ya no se queda esperando nadie. En los cortes de red, uno de los tres se queda incomunicado en un momento al azar, y en uno de cada cuatro acaba cada lado con una cosa distinta. Si Madrid y Fráncfort estaban avisados y Bogotá todavía no, los dos de aquí confirman, Bogotá aborta, y los cien euros vuelven a perderse.
+Con apagones funciona, y ya no se queda esperando nadie. En los cortes de red, uno de los tres se queda incomunicado en un momento al azar, y en uno de cada cuatro acaba cada lado con una cosa distinta. Lo que ya iba de camino llega, y si se perdiera sería uno de cada cinco. Si Madrid y Fráncfort estaban avisados y Bogotá todavía no, los dos de aquí confirman, Bogotá aborta, y los cien euros vuelven a perderse.
 
 La regla da por hecho que quien no contesta está apagado, y desde fuera <C id="limites-de-lo-distribuido">eso no se distingue</C> de un cable cortado o de una máquina lenta. Funcionaría en una red en la que los mensajes llegaran siempre antes de un plazo conocido. Como las de verdad no son así, hay apuntes de universidad que la nombran en una frase y dicen que no la van a explicar <F id="16_lib_2021_kleppmann_distributed_systems_cambridge_notes" en="§7.1, p. 67" />. Y tarda el doble, porque Madrid no lo sabe hasta el milisegundo 163.
 
@@ -137,7 +137,7 @@ Más mensajes. Cada voto va a F + 1 aceptadores en lugar de ir a un coordinador,
 
 <Salida ejemplo="transacciones-distribuidas/confirmar" paso="cuenta" />
 
-El programa cuenta los mensajes que se mandan de verdad en cada caso, y comprueba que son los de la fórmula. La variante rápida es la que se salta al líder. Los aceptadores mandan los votos a todos los participantes, cada uno saca su cuenta y se ahorra un viaje, a cambio de tres mensajes más con cinco participantes.
+El programa cuenta los mensajes que se mandan de verdad en cada caso, y comprueba que son los de la fórmula. La variante rápida es la que se salta al líder. Los aceptadores mandan los votos a todos los participantes, cada uno saca su cuenta y se ahorra un viaje, a cambio de tres mensajes más con cinco participantes y una avería.
 
 En los discos se nota poco. Hay F escrituras más, y se hacen a la vez que otra que ya había que hacer, así que se espera lo mismo <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§4.3, p. 17" />. Los autores escribían pensando en máquinas de una misma red local, donde un mensaje cuesta mucho menos que un disco, y les parecía un buen trato <F id="16_pap_2004_gray_lamport_consensus_on_transaction_commit_paxos_commit" en="§7, p. 21" />.
 
@@ -301,7 +301,7 @@ Spanner hace esperar a quien escribe, y CockroachDB hace repetir a quien lee. La
   <Opcion salida="según la hora a la que se lea, la suma da 0 100">0 o 100, según con qué hora lea</Opcion>
   <Opcion>Siempre 100</Opcion>
   <Respuesta>
-  0 o 100. El reloj de Bogotá va atrasado, y la retirada lleva una marca menor que el ingreso. Quien lea con una hora entre las dos ve que falta el dinero de Bogotá y no ve el de Madrid. Una suma de 0 no la ha habido en ningún momento.
+  0 o 100. El reloj de Bogotá va atrasado, y la retirada lleva una marca menor que el ingreso. Pon que el que suma mira Madrid un momento antes de tu ingreso, y Bogotá un rato después, cuando tu hermana ya ha sacado el dinero. En Madrid no había nada que le hiciera dudar. En Bogotá encuentra una marca más vieja que la suya y la da por buena. Una suma de 0 no la ha habido en ningún momento.
   </Respuesta>
 </Predice>
 

@@ -1,8 +1,8 @@
 {
   "id": "enlazador/oculta",
-  "huella": "4f2a25ceb97051c28be0bc11b43bc5f2ad924e1fff4ca94320b0518dc89c8d8f",
+  "huella": "98f6c53c783bf4b5f2e62788b7a6de93cd1c6bc10b23e7dff0f8ec5a6913f438",
   "huellas": {
-    "manifiesto": "6299cd53c78a3a5fe5dc907dc298b1a1314e0344de753d775258d98670cb80ff",
+    "manifiesto": "71afd60229571d3acf1d84958b7c440646115b5949ac7e02ee2f6ac6c344f81d",
     "archivos": [
       {
         "nombre": "acceso.c",
@@ -11,10 +11,14 @@
       {
         "nombre": "principal.c",
         "huella": "73ddb9fc0e2533a33e84e6ab082cd147d29ba6c083dbe1c016d3f5efa18d4bda"
+      },
+      {
+        "nombre": "fuera.c",
+        "huella": "6b75eb4e159c82efab3c167a54570dff92c86477a34f99140b479e7c4972548c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:15:27.932Z",
+  "ejecutado": "2026-12-23T08:27:03.708Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -23,6 +27,14 @@
     "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.46"
   },
   "pasos": [
+    {
+      "id": "modos",
+      "orden": "for c in gcc clang; do for o in -fno-pic -fpie -fpic; do\n  printf '%-5s %-9s' $c $o\n  $c -std=c23 -O2 $o -S fuera.c -o - | grep -m 1 pasos_dados\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gcc   -fno-pic \tmovl\tpasos_dados(%rip), %eax\ngcc   -fpie    \tmovl\tpasos_dados(%rip), %eax\ngcc   -fpic    \tmovq\tpasos_dados@GOTPCREL(%rip), %rax\nclang -fno-pic \tmovl\tpasos_dados(%rip), %eax\nclang -fpie    \tmovq\tpasos_dados@GOTPCREL(%rip), %rax\nclang -fpic    \tmovq\tpasos_dados@GOTPCREL(%rip), %rax\n",
+      "errores": ""
+    },
     {
       "id": "objeto",
       "orden": "gcc -std=c23 -O2 -fpic -fcf-protection=none -c acceso.c principal.c\nobjdump -dr acceso.o | sed -n '/<leer>:/,/ret/p'",

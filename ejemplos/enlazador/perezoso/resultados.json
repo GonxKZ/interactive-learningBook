@@ -1,8 +1,8 @@
 {
   "id": "enlazador/perezoso",
-  "huella": "fb163e4b2467912c46807c91be19ab6d0ac8d1005d0bbb42e01692d82a45fdf3",
+  "huella": "7b167b92d3b6982a5f76cd05eccb23be9869634e21cebcb2c35cb15a310bf896",
   "huellas": {
-    "manifiesto": "d6656f1a70d6bc26150f510000c4bd465977091e60bce421693626fc10e6399a",
+    "manifiesto": "4075131c59057c46a8d86ebc95a36c723764dbe384ef4712bebbee55144cbfd2",
     "archivos": [
       {
         "nombre": "particulas.h",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:22:09.015Z",
+  "ejecutado": "2026-12-23T08:22:53.885Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "gdb": "GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1",
@@ -35,6 +35,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "0000000000001020 <printf@plt-0x10>:\n    1020:\tff 35 ca 2f 00 00    \tpush   0x2fca(%rip)        # 3ff0 <_GLOBAL_OFFSET_TABLE_+0x8>\n    1026:\tff 25 cc 2f 00 00    \tjmp    *0x2fcc(%rip)        # 3ff8 <_GLOBAL_OFFSET_TABLE_+0x10>\n    102c:\t0f 1f 40 00          \tnopl   0x0(%rax)\n\n0000000000001030 <printf@plt>:\n    1030:\tff 25 ca 2f 00 00    \tjmp    *0x2fca(%rip)        # 4000 <printf@GLIBC_2.2.5>\n    1036:\t68 00 00 00 00       \tpush   $0x0\n    103b:\te9 e0 ff ff ff       \tjmp    1020 <_init+0x20>\n\n0000000000001040 <hypotf@plt>:\n    1040:\tff 25 c2 2f 00 00    \tjmp    *0x2fc2(%rip)        # 4008 <hypotf@GLIBC_2.35>\n    1046:\t68 01 00 00 00       \tpush   $0x1\n    104b:\te9 d0 ff ff ff       \tjmp    1020 <_init+0x20>\n",
+      "errores": ""
+    },
+    {
+      "id": "parada",
+      "orden": "xxd -s 0x1040 -l 16 -g 1 perezoso",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00001040: ff 25 c2 2f 00 00 68 01 00 00 00 e9 d0 ff ff ff  .%./..h.........\n",
       "errores": ""
     },
     {

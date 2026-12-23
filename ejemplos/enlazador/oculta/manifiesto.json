@@ -3,9 +3,21 @@
   "titulo": "El mismo acceso, antes y después de enlazar",
   "archivos": [
     "acceso.c",
-    "principal.c"
+    "principal.c",
+    "fuera.c"
   ],
   "pasos": [
+    {
+      "id": "modos",
+      "titulo": "La primera lectura, con cada opción",
+      "orden": "for c in gcc clang; do for o in -fno-pic -fpie -fpic; do\n  printf '%-5s %-9s' $c $o\n  $c -std=c23 -O2 $o -S fuera.c -o - | grep -m 1 pasos_dados\ndone; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos_dados@GOTPCREL"
+        }
+      }
+    },
     {
       "id": "objeto",
       "titulo": "En el objeto",

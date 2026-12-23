@@ -1,8 +1,8 @@
 {
   "id": "enlazador/tres-enlazadores",
-  "huella": "795cb4a3ce8190ec2839eefc98aa151aaf532762416b966217537c8dbf3d6e20",
+  "huella": "5ea014cfcecf7750faf9e299f815330ed88da6fbf1efdf6ee8c9e399a2bd3197",
   "huellas": {
-    "manifiesto": "87ca14fc2b67ddb08c855fbd4147f5008e22b3b40c55ac5634bf0633ba6583e3",
+    "manifiesto": "ac7ac280b4529d76884725166d7bb777375ee385ab78f32a85d0fa6ad8d39d73",
     "archivos": [
       {
         "nombre": "particulas.h",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:07:04.607Z",
+  "ejecutado": "2026-12-23T08:27:12.082Z",
   "herramientas": {
     "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -32,6 +32,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "bfd: 16192 bytes\nlld: 6976 bytes\nLinker: Ubuntu LLD 21.1.8\nmold: 9584 bytes\nmold 2.40.4 (compatible with GNU ld)\n",
+      "errores": ""
+    },
+    {
+      "id": "segmentos",
+      "orden": "for e in bfd lld mold; do\n  echo \"$e: $(readelf -lW con-$e | awk '/LOAD/ {print $2}' | xargs)\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bfd: 0x000000 0x001000 0x002000 0x002dc0\nlld: 0x000000 0x000730 0x000a70 0x000c58\nmold: 0x000000 0x0006d0 0x000a20 0x000c60\n",
       "errores": ""
     },
     {

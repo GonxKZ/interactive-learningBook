@@ -71,4 +71,47 @@ describe('buscar solo en un cajón', () => {
     expect(buscarOrdenes('piezas', ordenes).map(({ cajon }) => cajon)).toEqual(['laminas']);
     expect(buscarOrdenes('mitos', ordenes).map(({ titulo }) => titulo)).toEqual(['Buscar solo en los mitos']);
   });
+
+  it('cada una dice en qué cajón busca y no lleva nada al lado', () => {
+    expect(ordenesDeCajones().map(({ id, titulo, detalle }) => [id, titulo, detalle])).toEqual([
+      ['solo-terminos', 'Buscar solo en los términos', ''],
+      ['solo-capitulos', 'Buscar solo en los capítulos', ''],
+      ['solo-laminas', 'Buscar solo en las láminas', ''],
+      ['solo-laboratorios', 'Buscar solo en los laboratorios', ''],
+      ['solo-formulas', 'Buscar solo en las fórmulas', ''],
+      ['solo-secuencias', 'Buscar solo en el paso a paso', ''],
+      ['solo-rayosx', 'Buscar solo en los rayos X', ''],
+      ['solo-mitos', 'Buscar solo en los mitos', ''],
+      ['solo-historia', 'Buscar solo en la historia', ''],
+      ['solo-biblioteca', 'Buscar solo en la biblioteca', ''],
+    ]);
+  });
+
+  // Quien busca no tiene por qué saber cómo se llama aquí cada cosa.
+  it.each([
+    ['glosario', ['terminos']],
+    ['palabras', ['terminos']],
+    ['apartados', ['capitulos']],
+    ['libro', ['capitulos', 'biblioteca']],
+    ['dibujos', ['laminas']],
+    ['despieces', ['laminas']],
+    ['instrumentos', ['laboratorios']],
+    ['escenas', ['laboratorios']],
+    ['simuladores', ['laboratorios']],
+    ['ecuaciones', ['formulas']],
+    ['secuencias', ['secuencias']],
+    ['protocolos', ['secuencias']],
+    ['ensamblador', ['rayosx']],
+    ['errores', ['mitos']],
+    ['creencias', ['mitos']],
+    ['hitos', ['historia']],
+    ['temas', ['historia']],
+    ['rutas', ['historia']],
+    ['obras', ['biblioteca']],
+    ['libros', ['biblioteca']],
+    ['artículos', ['biblioteca']],
+    ['autores', ['biblioteca']],
+  ])('«%s» también lleva a su cajón', (palabra, cajones) => {
+    expect(buscarOrdenes(palabra, ordenesDeCajones()).map(({ cajon }) => cajon)).toEqual(cajones);
+  });
 });

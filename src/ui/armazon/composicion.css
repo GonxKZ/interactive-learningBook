@@ -617,6 +617,14 @@
     break-after: avoid;
   }
 
+  /*
+   * Sin esto iría dentro de una línea, y en una línea también tiene que caber el margen de abajo: cerrada se iba a
+   * la página siguiente y al abrirla volvía a la de antes.
+   */
+  .paginas > anatomia-viva {
+    display: block;
+  }
+
   .paginas .lamina__cabecera {
     break-inside: avoid;
     break-after: avoid;

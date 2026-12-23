@@ -1,0 +1,53 @@
+{
+  "id": "procedencia-de-punteros/rust",
+  "huella": "b0a1d9e0260d6937bcb6f8450e491afabbaf16bd472e720b15ba4623c7c0dd08",
+  "huellas": {
+    "manifiesto": "2e051f0f98da63e9c8c19368375d648f8c4de2be938d48b6b7e6f62d86f57034",
+    "archivos": [
+      {
+        "nombre": "vecinos.rs",
+        "huella": "9d6b4c60b560f58a2fffb98c199b99879f320241ad9072d31ced3e00e6e235bd"
+      },
+      {
+        "nombre": "marca.rs",
+        "huella": "336fc3f1f066b89db6ca896cefea2d0726d506b963678c43f3bd819b8ad939d5"
+      },
+      {
+        "nombre": "expuesta.rs",
+        "huella": "952b67b8cce1c801b3fed6edb4e38553947ccce426a2aa9076b867d2d49701fb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:41:32.566Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "vecinos",
+      "orden": "rustc --edition 2024 -A warnings vecinos.rs -o p && echo \"sin optimizar: $(./p)\" && rustc --edition 2024 -A warnings -O vecinos.rs -o p && echo \"con -O: $(./p)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin optimizar: 10\ncon -O: 42\n",
+      "errores": ""
+    },
+    {
+      "id": "marca",
+      "orden": "rustc --edition 2024 -O marca.rs -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "marca: 1\nx: 11\n",
+      "errores": ""
+    },
+    {
+      "id": "expuesta",
+      "orden": "rustc --edition 2024 -O expuesta.rs -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "misma dirección: true\nx: 12\n",
+      "errores": ""
+    }
+  ]
+}

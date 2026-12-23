@@ -65,7 +65,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     id: 'libre',
     titulo: 'A tu manera',
     invitacion:
-      'Elige cómo se guardan y qué se hace con ellas. Busca un trabajo en el que gane cada una de las cuatro.',
+      'Elige cómo se guardan y qué se hace con ellas. Compara las cuentas de los cuatro trabajos.',
     configuracion: { disposicion: 'bloques', recorrido: 'solo-la-x' },
     horizonte: 32,
     fotogramas: [0, 32],

@@ -188,25 +188,29 @@ export function altosDe(configuracion: ConfiguracionDeErrores): Altos {
   return altos;
 }
 
-/** Un trozo de fila: bytes seguidos que se dibujan de una vez porque no tienen nada escrito. */
+/** Bytes seguidos que se dibujan de una vez, con un solo elemento. */
 export interface Tramo {
   readonly desde: number;
-  readonly cuantos: number;
-  readonly byte: Byte;
+  readonly bytes: readonly [Byte, ...Byte[]];
+  /** No ponía esto un paso antes. */
+  readonly nuevo: boolean;
 }
 
-/** Las zonas rojas y los huecos sin escribir son una sola mancha, y así no hay un elemento por cada byte. */
-export function enTramos(bytes: readonly Byte[]): readonly Tramo[] {
+/**
+ * Los bytes sin letra que no ha tocado nadie van juntos: así una fila de ceros es un elemento, y no ocho. Los demás, de
+ * uno en uno. `previa` es la misma fila un paso antes.
+ */
+export function enTramos(bytes: readonly Byte[], previa: readonly Byte[] | null): readonly Tramo[] {
   const tramos: Tramo[] = [];
   for (const [i, byte] of bytes.entries()) {
+    const antes = previa?.[i];
+    const nuevo = previa !== null && (antes?.cifras !== byte.cifras || antes.como !== byte.como);
     const ultimo = tramos.at(-1);
-    const sigue =
-      byte.como === 'fuera' &&
-      byte.tocado === null &&
-      ultimo?.byte.como === 'fuera' &&
-      ultimo.byte.tocado === null;
-    if (sigue) tramos.splice(-1, 1, { ...ultimo, cuantos: ultimo.cuantos + 1 });
-    else tramos.push({ desde: i, cuantos: 1, byte });
+    const junta = (otro: Byte): boolean =>
+      otro.letra === null && otro.tocado === null && otro.como === byte.como;
+    if (ultimo?.nuevo === nuevo && junta(byte) && junta(ultimo.bytes[0]))
+      tramos.splice(-1, 1, { ...ultimo, bytes: [...ultimo.bytes, byte] });
+    else tramos.push({ desde: i, bytes: [byte], nuevo });
   }
   return tramos;
 }

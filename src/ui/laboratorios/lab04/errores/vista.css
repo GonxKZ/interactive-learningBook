@@ -335,7 +335,13 @@
     line-height: 0.6875rem;
     letter-spacing: -0.03em;
     text-align: center;
-    white-space: pre;
+    white-space: pre-line;
+  }
+
+  /* Varios juntos se reparten el ancho, y cada uno queda en medio de su casilla. */
+  .defensas-byte[style] {
+    padding-inline: calc((100% / var(--cuantos) - 2ch) / 2);
+    text-align-last: justify;
   }
 
   .defensas-byte::first-line {

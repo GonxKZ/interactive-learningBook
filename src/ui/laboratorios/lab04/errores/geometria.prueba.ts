@@ -13,6 +13,7 @@ import { altosDe, dibujar, enTramos } from './geometria.ts';
 import type { PuestoDibujado } from './geometria.ts';
 import { ajustesDeErrores, lineasPosibles, viajesDe } from './gestos.ts';
 import { LINEAS_COMO_MUCHO, leerPrograma } from './leer.ts';
+import type { Byte } from './trozos.ts';
 
 const { motor, escenarios } = mesaDeErrores;
 
@@ -89,19 +90,25 @@ describe('la memoria de cada protección', () => {
   });
 
   it.each(TODAS)('en «%s» los tramos de una fila son sus ocho bytes, en orden', (_, configuracion) => {
+    let antes = new Map<string, readonly Byte[]>();
     for (const { estado } of historia(configuracion)) {
-      for (const { bytes } of dibujados(estado).flatMap(({ trozos }) =>
-        trozos.flatMap(({ filas }) => filas),
-      )) {
-        const tramos = enTramos(bytes);
-        expect(tramos.flatMap(({ byte, cuantos }) => Array.from({ length: cuantos }, () => byte))).toEqual(
-          bytes,
-        );
-        for (const { desde, cuantos, byte } of tramos) {
-          expect(bytes[desde]).toBe(byte);
-          if (cuantos > 1) expect([byte.como, byte.tocado]).toEqual(['fuera', null]);
+      const filas = dibujados(estado).flatMap(({ trozos }) => trozos.flatMap((trozo) => trozo.filas));
+      for (const { id, bytes } of filas) {
+        const previa = antes.get(id) ?? null;
+        const tramos = enTramos(bytes, previa);
+        expect(tramos.flatMap((tramo) => tramo.bytes)).toEqual(bytes);
+        for (const { desde, bytes: suyos, nuevo } of tramos) {
+          expect(suyos).toEqual(bytes.slice(desde, desde + suyos.length));
+          if (suyos.length > 1)
+            for (const { letra, tocado, como } of suyos)
+              expect([letra, tocado, como]).toEqual([null, null, suyos[0].como]);
+          for (const [i, { cifras, como }] of suyos.entries()) {
+            const era = previa?.[desde + i];
+            expect(nuevo).toBe(previa !== null && (era?.cifras !== cifras || era.como !== como));
+          }
         }
       }
+      antes = new Map(filas.map(({ id, bytes }) => [id, bytes]));
     }
   });
 

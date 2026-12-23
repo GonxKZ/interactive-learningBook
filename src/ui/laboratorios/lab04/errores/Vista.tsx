@@ -9,7 +9,7 @@ import { useALaVista } from '#ui/instrumentos/comun/a-la-vista.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista } from '#ui/laboratorio/vista.ts';
 import { altosDe, curva, dibujar, enTramos, vuelta } from './geometria.ts';
-import type { Hilo, PuestoDibujado, TrozoEnSuSitio, VariableEnSuSitio } from './geometria.ts';
+import type { Hilo, PuestoDibujado, Tramo, TrozoEnSuSitio, VariableEnSuSitio } from './geometria.ts';
 import { ajustesDeErrores, lineasPosibles, viajesDe } from './gestos.ts';
 import type { Byte, Renglon } from './trozos.ts';
 
@@ -98,28 +98,22 @@ function Programa({
 
 /* — La memoria ———————————————————————————————————————————————————————————— */
 
-/** La letra en un renglón y las cifras en otro: con miles de bytes en la página, un solo elemento para cada uno. */
-function ByteDibujado({
-  byte: { cifras, letra, como, tocado },
-  cuantos,
-  nuevo,
-}: {
-  readonly byte: Byte;
-  readonly cuantos: number;
-  readonly nuevo: boolean;
-}) {
+/** La letra en un renglón y las cifras en otro. No es un componente: hay cientos en una página. */
+const tramoDibujado = ({ desde, bytes, nuevo }: Tramo) => {
+  const [{ letra, como, tocado }] = bytes;
   return (
     <span
+      key={desde}
       className="defensas-byte"
       data-como={como}
       data-tocado={tocado ?? undefined}
       data-nuevo={nuevo ? '' : undefined}
-      style={cuantos === 1 ? undefined : conNumeros({ '--cuantos': cuantos })}
+      style={bytes.length === 1 ? undefined : conNumeros({ '--cuantos': bytes.length })}
     >
-      {`${letra ?? ' '}\n${cifras}`}
+      {`${letra ?? ''}\n${bytes.map(({ cifras }) => cifras).join(' ')}`}
     </span>
   );
-}
+};
 
 /** Lo que ponía en cada fila un paso antes, para saber qué bytes han cambiado. */
 type Antes = ReadonlyMap<string, readonly Byte[]>;
@@ -150,24 +144,11 @@ function TrozoDibujado({
           </span>
         )}
       </p>
-      {filas.map((fila) => {
-        const previa = antes?.get(fila.id);
-        return (
-          <span key={fila.id} className="defensas-fila" {...pieza(fila.id)}>
-            {enTramos(fila.bytes).map(({ desde, cuantos, byte }) => (
-              <ByteDibujado
-                key={desde}
-                byte={byte}
-                cuantos={cuantos}
-                nuevo={
-                  previa !== undefined &&
-                  (previa[desde]?.cifras !== byte.cifras || previa[desde].como !== byte.como)
-                }
-              />
-            ))}
-          </span>
-        );
-      })}
+      {filas.map(({ id: suya, bytes }) => (
+        <span key={suya} className="defensas-fila" {...pieza(suya)}>
+          {enTramos(bytes, antes?.get(suya) ?? null).map(tramoDibujado)}
+        </span>
+      ))}
     </div>
   );
 }

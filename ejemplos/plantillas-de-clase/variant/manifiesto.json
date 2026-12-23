@@ -4,7 +4,8 @@
   "determinista": true,
   "archivos": [
     "variant.cpp",
-    "visitar.cpp"
+    "visitar.cpp",
+    "silencio.cpp"
   ],
   "pasos": [
     {
@@ -48,6 +49,28 @@
         "clase": "exito",
         "salida": {
           "contiene": "un texto de 5 letras"
+        }
+      }
+    },
+    {
+      "id": "silencio",
+      "titulo": "Un 2.75 y una función de enteros, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un entero, 2"
+        }
+      }
+    },
+    {
+      "id": "silencio-clang",
+      "titulo": "Un 2.75 y una función de enteros, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un entero, 2"
         }
       }
     }

@@ -15,7 +15,7 @@ Un `int` se puede guardar en un `long`, y nadie se extraña. Aquí se hace eso m
 
 `std::vector<int>` y `std::vector<long>` se escriben casi igual y han salido del mismo archivo de la biblioteca. Para el compilador son dos clases sin ningún parentesco, tan distintas como una fecha y un color. Y `std::vector`, sin nada entre ángulos, no es ninguna clase.
 
-En este capítulo se ve qué es entonces, y qué otras cosas caben entre esos ángulos además de un tipo. La segunda mitad se dedica a cuatro plantillas de la biblioteca que van a salir en todo lo que queda de libro, `tuple`, `optional`, `variant` y `expected`, y a cómo quedan en la memoria.
+`std::vector` es una plantilla, y entre sus ángulos caben más cosas además de un tipo. Con lo que se puede poner ahí están hechas cuatro piezas de la biblioteca que van a salir en todo lo que queda de libro, `tuple`, `optional`, `variant` y `expected`. Al final se abren las cuatro, para ver cómo quedan en la memoria.
 
 ## Un tipo distinto por cada relleno
 
@@ -27,7 +27,7 @@ En <C id="parametrizar">Parametrizar lo que estaba fijo</C> se le hizo un hueco 
 
 <Salida ejemplo="plantillas-de-clase/caja" paso="caja" />
 
-Aquí hay tres cosas que conviene no mezclar. `Caja` es una <T id="plantilla">plantilla</T>, y no se puede tener una variable de tipo `Caja`. `Caja<int>` es un tipo, con su tamaño y sus funciones. Y `numero` es un objeto de ese tipo. A veces se ve `Caja numero{10};`, sin ángulos. Ahí el compilador rellena el hueco por ti mirando el 10, y el tipo de la variable sigue siendo `Caja<int>`. Con qué reglas lo hace se cuenta en <C id="deduccion-de-plantillas">Cómo se deduce T</C>. La norma dice de una plantilla de clase que define la forma y las operaciones de una cantidad ilimitada de tipos emparentados <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.2.1, párr. 1" />. En el curso de C++ de Stanford lo resumen con dos dibujos, uno al lado del otro. Debajo del primero pone «esto es una plantilla, no es un tipo», y debajo del segundo, «esto es un tipo» <F id="08-course-2026-stanford-cs106l-08" en="diap. 21" />.
+Aquí hay tres cosas que se confunden con facilidad. `Caja` es una <T id="plantilla">plantilla</T>, y no se puede tener una variable de tipo `Caja`. `Caja<int>` es un tipo, con su tamaño y sus funciones. Y `numero` es un objeto de ese tipo. A veces se ve `Caja numero{10};`, sin ángulos. Ahí el compilador rellena el hueco por ti mirando el 10, y el tipo de la variable sigue siendo `Caja<int>`. Con qué reglas lo hace se cuenta en <C id="deduccion-de-plantillas">Cómo se deduce T</C>. La norma dice de una plantilla de clase que define la forma y las operaciones de una cantidad ilimitada de tipos emparentados <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.2.1, párr. 1" />. En el curso de C++ de Stanford lo resumen con dos dibujos, uno al lado del otro. Debajo del primero pone «esto es una plantilla, no es un tipo», y debajo del segundo, «esto es un tipo» <F id="08-course-2026-stanford-cs106l-08" en="diap. 21" />.
 
 Que estén emparentados solo quiere decir que salen de las mismas líneas. `Caja<int>` no hereda de nada, y `Caja<long>` tampoco. Un vector de `int` guarda sus números de cuatro en cuatro bytes y uno de `long`, de ocho en ocho, así que ni siquiera se podría tomar uno por el otro sin mover nada. Para pasar los datos hay que copiarlos, y el programa tiene que decirlo:
 
@@ -43,7 +43,11 @@ Tampoco hay parentesco cuando los argumentos sí lo tienen. Aunque `Perro` hered
 
 <Salida ejemplo="plantillas-de-clase/caja" paso="partir" />
 
-Cuando se usa `Caja<std::string>`, el compilador se queda con las *declaraciones* de todas sus funciones, para saber cuáles hay. Los cuerpos no los toca hasta que alguien los necesita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 3.1 y 4" />. Una `std::list` de cosas que no se pueden ordenar funciona por lo mismo, y solo falla el día en que se le pide `sort()`.
+Cuando se usa `Caja<std::string>`, el compilador se queda con las *declaraciones* de todas sus funciones, para saber cuáles hay. Los cuerpos no los toca hasta que alguien los necesita <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 3.1 y 4" />. Una `std::list` de cosas que no se pueden ordenar funciona por lo mismo, y solo falla el día en que se le pide `sort()`. Con las <T id="funcion-virtual">funciones virtuales</T> no se puede contar con eso. La norma deja a cada compilador decidir si las fabrica aunque nadie las llame <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 11" />, y GCC y Clang lo hacen, porque su dirección va en una tabla. Con `mitad` como virtual, una caja de texto que nadie parte ya no compila:
+
+<Codigo ejemplo="plantillas-de-clase/caja" archivo="virtual.cpp" resalta="6,9" />
+
+<Salida ejemplo="plantillas-de-clase/caja" paso="virtual-clang" />
 
 Fuera de la clase, una función miembro se define como en `cambiar`:
 
@@ -132,7 +136,7 @@ La otra mitad del programa usa la misma pieza para contestar preguntas. `es_larg
 
 <Desarrolla tema="parametros-que-no-son-tipos" />
 
-`std::array<double, 3>` tiene dos argumentos, y el segundo no es un tipo. Es un <Define id="parametro-que-no-es-tipo">parámetro que no es un tipo</Define>, y se declara diciendo de qué tipo es el valor. Muchos textos lo llaman por sus siglas en inglés, NTTP, de *non-type template parameter*, y el borrador de hoy ha cambiado ese nombre por el de *constant template parameter* <F id="08-spec-2026-eel-temp-param" en="párr. 11" />.
+`std::array<double, 3>` tiene dos argumentos, y el segundo no es un tipo. Es un <Define id="parametro-que-no-es-tipo">parámetro que no es un tipo</Define>, y se declara diciendo de qué tipo es el valor. Muchos textos lo llaman por sus siglas en inglés, NTTP, de *non-type template parameter*, y el borrador de hoy ha cambiado ese nombre por el de *constant template parameter* <F id="08-spec-2026-eel-temp-param" en="párr. 2.2" />.
 
 <Codigo ejemplo="plantillas-de-clase/valores" archivo="bloque.cpp" resalta="3-7,10-11,15,18-19" />
 
@@ -197,7 +201,7 @@ Hace falta que las letras viajen por valor. Un <T id="array">array</T> no sirve,
 
 «metros» tiene seis letras y su `Texto` es de siete, por el cero que cierra los textos de C.
 
-No vale cualquier clase. La propuesta de Jeff Snyder y Louis Dionne partía de una pregunta, la de cuándo son iguales dos argumentos, porque de eso depende que dos tipos sean el mismo <F id="08-paper-2018-sutter-p0732r2-class-nttp" en="§4, pág. 3" />. La respuesta que quedó en la norma es comparar los miembros uno a uno, y para eso todos tienen que estar a la vista <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.6, párr. 2.10" />. A un tipo que sirve de argumento se le llama <Define id="tipo-estructural">tipo estructural</Define>. Lo son los números, los punteros, los `enum` y las clases <T id="tipo-literal">literales</T> cuyos miembros y bases son públicos, no llevan `mutable` y son también estructurales <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 7" />. Con un solo dato privado ya no se puede:
+No vale cualquier clase. La propuesta de Jeff Snyder y Louis Dionne partía de una pregunta, la de cuándo son iguales dos argumentos, porque de eso depende que dos tipos sean el mismo <F id="08-paper-2018-sutter-p0732r2-class-nttp" en="§4, pág. 3" />. La respuesta que quedó en la norma es comparar los miembros uno a uno, y para eso todos tienen que estar a la vista <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.6, párr. 2.10" />. A un tipo que sirve de argumento se le llama <Define id="tipo-estructural">tipo estructural</Define>. Lo son los números, los punteros, las referencias, los `enum` y las clases <T id="tipo-literal">literales</T> cuyos miembros y bases son públicos, no llevan `mutable` y son también estructurales <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.2, párr. 7" />. Con un solo dato privado ya no se puede:
 
 <Codigo ejemplo="plantillas-de-clase/etiqueta" archivo="privado.cpp" resalta="5-6,9" />
 
@@ -227,7 +231,7 @@ La biblioteca eligió otro camino. `std::stack` recibe el contenedor ya relleno,
 
 <Codigo ejemplo="plantillas-de-clase/contenedor" archivo="tipo.cpp" resalta="4,15,19" />
 
-Así vale cualquier contenedor, tenga los huecos que tenga, y quien no quiere elegir no escribe nada. A cambio, nadie impide pedir una pila de `int` guardada en una cola de `double`. Los parámetros que son plantillas se ven poco, y sobre todo dentro de las bibliotecas.
+Así vale cualquier contenedor, tenga los huecos que tenga, y quien no quiere elegir no escribe nada. A cambio, el tipo de los elementos se dice dos veces, y pueden no coincidir. A nuestra `Pila` se le puede pedir que guarde sus `int` en una cola de `double`. `std::stack` lo comprueba aparte, y no compila si los dos no son el mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.6.1, párr. 2" />. Los parámetros que son plantillas se ven poco, y sobre todo dentro de las bibliotecas.
 
 ## Lo que no has escrito y está en el tipo
 
@@ -344,7 +348,17 @@ Igual que `optional`, tiene prohibido pedir memoria aparte <F id="07-spec-2023-w
 
 <Salida ejemplo="plantillas-de-clase/variant" paso="visitar" />
 
-Las dos funciones están escritas ahí mismo y no tienen nombre, y por eso se las llama lambdas. `Segun` las junta en un solo objeto, y cómo lo hace se explica en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>. Si faltara una, no compilaría, porque tiene que haber una llamada válida para cada alternativa <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.7, párr. 5" />. En el borrador de hoy, `visit` está además como función miembro, y se puede escribir `v.visit(…)` <F id="08-spec-2026-eel-variant" en="[variant.visit], párr. 9 a 13" />.
+Las dos funciones están escritas ahí mismo, sin nombre, y se llaman lambdas. `Segun` las junta en un solo objeto, y cómo lo hace se explica en <C id="paquetes-y-lambdas">Paquetes y lambdas</C>. Tiene que haber una llamada válida para cada alternativa <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.7, párr. 5" />, y si aquí faltara la de los textos no compilaría.
+
+Válida no quiere decir que sea la buena. En esta variante falta la función de `double`, y la de `int` también se puede llamar con un `double`:
+
+<Codigo ejemplo="plantillas-de-clase/variant" archivo="silencio.cpp" resalta="5-6" />
+
+<Salida ejemplo="plantillas-de-clase/variant" paso="silencio" />
+
+Ni GCC ni Clang avisan con `-Wall -Wextra`. Con alternativas que se convierten unas en otras hay que escribirlas todas.
+
+En el borrador de hoy, `visit` está además como función miembro, y se puede escribir `v.visit(…)` <F id="08-spec-2026-eel-variant" en="[variant.visit], párr. 9 a 13" />.
 
 Cuesta poco. Aquí hay cuatro figuras y se pide el área de una:
 
@@ -358,7 +372,7 @@ El árbol de una fórmula es un buen sitio para una variante. Un nodo es un núm
 
 <Salida ejemplo="plantillas-de-clase/arbol" paso="arbol" />
 
-`Operacion` guarda sus dos hijos a través de punteros. No puede llevarlos dentro, porque un nodo que contiene dos nodos no acabaría nunca. Cada nodo ocupa 40 bytes, los 32 del texto y 8 para el índice, y un número suelto también.
+`Operacion` guarda sus dos hijos a través de punteros. No puede llevarlos dentro, porque un nodo que contiene dos nodos no acabaría nunca. Cada nodo ocupa 40 bytes, los 32 del texto, uno para el índice y siete de relleno. Un número suelto también.
 
 ### Cuando se queda sin nada
 
@@ -381,7 +395,7 @@ El tipo dice que hay una de las dos cosas, y no hay ninguna. `valueless_by_excep
 
 El comité lo sabía cuando la aprobó, y le dio muchas vueltas. Una salida era reservar sitio para dos valores, construir el nuevo al lado y borrar el viejo después. En una de las encuestas tuvo cinco votos, y las dos opciones más votadas, con doce y trece, admitían un estado sin valor <F id="08-paper-2016-naumann-p0088r3-variant" en="«Results of the LEWG review in Lenexa»" />. El nombre también costó. La función se llamó primero `valid`, después `corrupted_by_exception`, y acabó siendo `valueless_by_exception` tras otra votación por correo con 32 respuestas <F id="08-paper-2016-naumann-p0088r3-variant" en="«Results of LEWG Session in Kona»" />.
 
-Solo pasa si algo lanza una excepción a mitad de un cambio. Con números y otras cosas que no fallan al copiarse no hay que preocuparse, y con textos es muy raro.
+Hace falta que algo lance una excepción a mitad de un cambio. Asignar un `std::string` no deja nunca la variante vacía, aunque falte memoria para copiarlo. Cuando construir lo nuevo puede fallar y moverlo no, la norma manda construirlo aparte y moverlo después <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.6.3.4, párr. 13.3" />. Quien se expone es quien usa `emplace`, que construye en el sitio, y quien guarda tipos que pueden fallar también al moverse, como `Fragil`.
 
 ## Un valor, o el motivo de que no lo haya
 
@@ -397,7 +411,7 @@ Un `optional` vacío no explica por qué lo está. `std::expected<T, E>`, de <Hi
 
 La línea 24 encadena tres pasos sin ningún `if`. `and_then` llama a una función que también puede fallar, y `transform`, a una que no. Si alguno ha fallado, los siguientes no se ejecutan y el fallo pasa de largo hasta el final <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.6.7" />. El texto vacío se ha parado en `leer`, y el −4, en `positivo`.
 
-Quienes la propusieron la comparaban con las dos maneras que ya había de avisar de un error. Una excepción puede llevar toda la información que se quiera, y quien lee la llamada no la ve venir. Un número devuelto por la función se ve en su declaración, y se puede no hacerle caso. `expected` está a la vista en el tipo de retorno, y para llegar al valor hay que pasar por ella <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2" />. Cuándo conviene cada una de las tres se discute en <C id="errores-y-excepciones">Cuando algo sale mal</C>.
+Quienes la propusieron la comparaban con las dos maneras que ya había de avisar de un error. Una excepción puede llevar toda la información que se quiera, y quien lee la llamada no la ve venir. Un número devuelto por la función se ve en su declaración, y se puede no hacerle caso. `expected` está a la vista en el tipo de retorno, y quien quiere el valor tiene que sacarlo de ahí <F id="08-paper-2022-botet-p0323r12-std-expected" en="§2" />. Nadie obliga a mirar antes, eso sí. `*doble` con un fallo dentro es comportamiento indefinido, igual que en `optional` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.6.6, párr. 3" />. Cuándo usar cada una de las tres se discute en <C id="errores-y-excepciones">Cuando algo sale mal</C>.
 
 En el mini-lenguaje de este libro hacen falta las dos. El árbol es una variante, y evaluarlo puede salir mal, porque hay divisiones entre cero y variables que nadie ha definido. En el último ejercicio se juntan.
 
@@ -450,7 +464,7 @@ Pregúntate cuándo se sabe, y si dos objetos con valores distintos deberían po
 
 1. Vale con una constante, porque siempre es 8. Una plantilla solo hace falta si hay juegos con tableros de otro tamaño, y entonces sí va en los ángulos.
 2. En el constructor. Se sabe al ejecutar, y dos simulaciones con distinta cantidad son la misma clase de cosa.
-3. En los ángulos. Se sabe al escribir el programa, y mezclar una velocidad del plano con otra del espacio es un error que conviene que salga al compilar.
+3. En los ángulos. Se sabe al escribir el programa, y mezclar una velocidad del plano con otra del espacio es un error, y así sale al compilar.
 4. En el constructor, porque lo decide quien instala el servidor. Con una plantilla habría que volver a compilar para cambiarlo.
 5. Depende de cuándo se sepa. En un programa que solo trabaja con euros y dólares, en los ángulos, y sumar los dos no compila. En un banco que lee la moneda de una base de datos no se puede, y tiene que ser un dato que se compruebe al sumar.
 

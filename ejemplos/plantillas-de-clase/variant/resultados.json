@@ -1,8 +1,8 @@
 {
   "id": "plantillas-de-clase/variant",
-  "huella": "0edcd6abfb8097eba20d15fa570b263664adfce0652a87b81d9a95933a845d39",
+  "huella": "0b251b6780340ca4d3153a624c5dd838f37061aca69c382ceadf80fcb616adac",
   "huellas": {
-    "manifiesto": "d41fcc4eb38eb38b7db467b17339ae92c95ec67261e98fd6ccf69814e0c70d10",
+    "manifiesto": "f1c9c1f56d5b92bf40c8fd53971ee8315dda6c0057e5b18e1cd818257b8d8d32",
     "archivos": [
       {
         "nombre": "variant.cpp",
@@ -11,10 +11,14 @@
       {
         "nombre": "visitar.cpp",
         "huella": "6ec0929f3ec57a5d3be47efd3bc545ccbb231f528a4c1be5dbb5eb0de72fc2c8"
+      },
+      {
+        "nombre": "silencio.cpp",
+        "huella": "8a036fcaa86fdf2332688d71765e624d2a7db4f5bac5515d19e907da32c6d604"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:50:16.463Z",
+  "ejecutado": "2026-12-23T10:22:34.036Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -52,6 +56,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "un número, 7\nun texto de 5 letras\nstd::get: wrong index for variant\n",
+      "errores": ""
+    },
+    {
+      "id": "silencio",
+      "orden": "g++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un entero, 2\n",
+      "errores": ""
+    },
+    {
+      "id": "silencio-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra silencio.cpp -o silencio && ./silencio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un entero, 2\n",
       "errores": ""
     }
   ]

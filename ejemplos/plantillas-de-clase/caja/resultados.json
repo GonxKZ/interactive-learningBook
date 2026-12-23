@@ -1,16 +1,20 @@
 {
   "id": "plantillas-de-clase/caja",
-  "huella": "69af8e65a33712a206f4618bb86ae0156cbcfa136888bf8c5edf7febec8a3774",
+  "huella": "84e54fb0b1a5bff58963fe486f796907804619435c7ec97f47d23931f9e726ce",
   "huellas": {
-    "manifiesto": "07a6be570ae52b3bc1965cd5203d6739b7fb8e80a1fa085d33d2eef492d3d9e8",
+    "manifiesto": "76c726bf6e5c3857665a8f86314a7894e73aa3ba256a4ddf1f9b5757acf6d2a4",
     "archivos": [
       {
         "nombre": "caja.cpp",
         "huella": "bc0e1708f212b148fb4d9e7866d10cb2a70cba48353ecad2d58eb0e47b746416"
+      },
+      {
+        "nombre": "virtual.cpp",
+        "huella": "bfa533251aaaaa746e4394f04c5c8ba41bee910babb33a04f89681eb73d33e40"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:46:06.280Z",
+  "ejecutado": "2026-12-23T10:23:26.319Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -49,6 +53,22 @@
       "senal": null,
       "salida": "",
       "errores": "caja.cpp:9:37: error: invalid operands to binary expression ('std::basic_string<char>' and 'int')\n    9 |     void partir() { valor_ = valor_ / 2; }\n      |                              ~~~~~~ ^ ~\ncaja.cpp:30:11: note: in instantiation of member function 'Caja<std::basic_string<char>>::partir' requested here\n   30 |     texto.partir();\n      |           ^\n1 error generated.\n"
+    },
+    {
+      "id": "virtual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c virtual.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "virtual.cpp: In instantiation of ‘T Caja<T>::mitad() const [with T = std::__cxx11::basic_string<char>]’:\nvirtual.cpp:6:15:   required from here\n    6 |     virtual T mitad() const { return valor / 2; }\n      |               ^~~~~\nvirtual.cpp:6:44: error: no match for ‘operator/’ (operand types are ‘const std::__cxx11::basic_string<char>’ and ‘int’)\n    6 |     virtual T mitad() const { return valor / 2; }\n      |                                      ~~~~~~^~~\n"
+    },
+    {
+      "id": "virtual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c virtual.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "virtual.cpp:6:44: error: invalid operands to binary expression ('const std::basic_string<char>' and 'int')\n    6 |     virtual T mitad() const { return valor / 2; }\n      |                                      ~~~~~ ^ ~\nvirtual.cpp:9:19: note: in instantiation of member function 'Caja<std::basic_string<char>>::mitad' requested here\n    9 | Caja<std::string> texto;\n      |                   ^\n1 error generated.\n"
     }
   ]
 }

@@ -3,7 +3,8 @@
   "titulo": "Una clase con un hueco y una función que no vale para todos",
   "determinista": true,
   "archivos": [
-    "caja.cpp"
+    "caja.cpp",
+    "virtual.cpp"
   ],
   "pasos": [
     {
@@ -41,6 +42,24 @@
       "id": "partir-clang",
       "titulo": "Partir por la mitad un texto, con Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra -c -DPARTIR caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "virtual",
+      "titulo": "La misma función, virtual y sin que nadie la llame, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c virtual.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator/’"
+      }
+    },
+    {
+      "id": "virtual-clang",
+      "titulo": "La misma función, virtual y sin que nadie la llame, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c virtual.cpp",
       "espera": {
         "clase": "no-compila",
         "diagnostico": "invalid operands to binary expression"

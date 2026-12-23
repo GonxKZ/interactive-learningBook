@@ -45,6 +45,6 @@ export default definirTermino({
   ],
   citas: [
     { recurso: '07-spec-2023-wg21-cpp23-n4950', lugar: '§13.2, párr. 6, y §13.4.3, párr. 2' },
-    { recurso: '08-spec-2026-eel-temp-param', lugar: 'párr. 11' },
+    { recurso: '08-spec-2026-eel-temp-param', lugar: 'párr. 2.2' },
   ],
 });

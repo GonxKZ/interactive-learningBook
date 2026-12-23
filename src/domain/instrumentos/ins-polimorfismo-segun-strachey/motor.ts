@@ -90,7 +90,7 @@ function piezaDeLlamada(estado: Estado, dato: Dato, id: IdPieza): PiezaViva {
       relaciones: [],
     };
   const { cuerpo, conversion, deLaTabla } = respuesta;
-  const antes = conversion === null ? 'Lo que se le da llega tal cual' : conversion;
+  const antes = conversion ?? 'Lo que se le da llega tal cual';
   return {
     ...comun,
     valor: `ejecuta ${cuerpo}`,

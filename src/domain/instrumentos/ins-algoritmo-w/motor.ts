@@ -337,6 +337,21 @@ function contarPaso(paso: Paso): string {
   }
 }
 
+function describirPaso(paso: Paso): string {
+  switch (paso.tipo) {
+    case 'entra':
+      return `Pone una letra a \`${paso.nombre}\``;
+    case 'nombra':
+      return `Decide qué letras de \`${paso.nombre}\` quedan libres`;
+    case 'copia':
+      return `Copia el tipo de \`${paso.nombre}\``;
+    case 'iguala':
+      return `Mira la llamada \`${paso.igualdad.trozo}\``;
+    case 'acaba':
+      return 'Escribe el tipo del programa';
+  }
+}
+
 function contarEjecucion(resultado: Resultado, conTipo: boolean): string {
   const que = `Se ejecuta sin mirar los tipos. ${contarResultado(resultado)}.`;
   if (conTipo) return resultado.clase === 'mal' ? `${que} Se había aceptado, y no se debía.` : que;
@@ -384,18 +399,7 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
         const paso = pasos[estado.hechos];
         if (ejecutado) return 'No queda nada que hacer';
         if (paso === undefined) return 'Ejecuta el programa';
-        switch (paso.tipo) {
-          case 'entra':
-            return `Pone una letra a \`${paso.nombre}\``;
-          case 'nombra':
-            return `Decide qué letras de \`${paso.nombre}\` quedan libres`;
-          case 'copia':
-            return `Copia el tipo de \`${paso.nombre}\``;
-          case 'iguala':
-            return `Mira la llamada \`${paso.igualdad.trozo}\``;
-          case 'acaba':
-            return 'Escribe el tipo del programa';
-        }
+        return describirPaso(paso);
       }
       case 'escribe':
         return 'Empieza con el programa que has escrito';

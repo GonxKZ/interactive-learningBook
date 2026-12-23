@@ -116,7 +116,7 @@ Hay una parada antes de la primera línea y otra después de la última, y las d
 
 <Desarrolla tema="tipo-promesa" />
 
-En cada parada se hace lo que diga el tipo que devuelve la función. El compilador busca dentro de él otro que se llame `promise_type`, el <Define id="tipo-promesa">tipo promesa</Define>, y si no lo encuentra se queja. (Cuando el tipo es de otro y no se puede tocar, se le pone una promesa desde fuera especializando `std::coroutine_traits` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.12.3.2" />.)
+En cada parada se hace lo que diga el tipo que devuelve la función. El compilador busca dentro de él otro que se llame `promise_type`, el <Define id="tipo-promesa">tipo promesa</Define>, y si no lo encuentra se queja. (A un tipo de otra biblioteca se le puede poner una promesa desde fuera, especializando `std::coroutine_traits` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.12.3.2" />.)
 
 <Codigo ejemplo="corutinas-en-cpp/sin-promesa" archivo="pares.cpp" region="tipo" />
 

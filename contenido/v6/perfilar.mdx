@@ -147,7 +147,7 @@ Callgrind es una de las herramientas de Valgrind. Ejecuta el programa instrucci�
 
 <Salida ejemplo="perfilar/perfilador" paso="callgrind" />
 
-Son el 60, el 30 y el 10 % clavados. En el texto de las cartas hay 780\u202f000 letras, y cada una cuesta diez instrucciones, así que las veinte veces salen 156 millones. Las 360 que sobran son las de las propias llamadas. Si lo repites vuelve a dar lo mismo, por muy ocupada que esté la máquina, así que sirve para comparar dos versiones tan parecidas que con un reloj no se distinguirían.
+Son el 60, el 30 y el 10 % clavados. En el texto de las cartas hay 780 000 caracteres, y cada uno cuesta diez instrucciones, así que las veinte veces salen 156 millones. Las 360 que sobran son las de las propias llamadas. Si lo repites vuelve a dar lo mismo, por muy ocupada que esté la máquina, así que sirve para comparar dos versiones tan parecidas que con un reloj no se distinguirían.
 
 Tiene un límite. Estas dos funciones tienen las mismas líneas y pasean por las mismas casillas:
 
@@ -409,7 +409,7 @@ El tiempo propio es de la última función de cada línea.
 <Solucion>
 
 1. De mil llamadas, 10 son de `cerrar_mes`, y le tocan 0,02 s. A `apuntar_venta`, 1,98.
-2. `cerrar_mes` ordena 90\u202f000 elementos y `apuntar_venta`, 9900. Entre los dos suman 99\u202f900. A `cerrar_mes` le corresponden 2 · 90\u202f000 / 99\u202f900 = 1,80 s, y a la otra, 0,20.
+2. `cerrar_mes` ordena 90 000 elementos y `apuntar_venta`, 9900. Entre los dos suman 99 900. A `cerrar_mes` le corresponden 2 · 90 000 / 99 900 = 1,80 s, y a la otra, 0,20.
 3. Mejorarías `apuntar_venta`, que tiene la décima parte. Con las pilas enteras se vería enseguida.
 
 </Solucion>

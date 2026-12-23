@@ -20,12 +20,15 @@
     display: flex;
     flex-direction: column;
     max-block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+    overflow: visible;
+    background: none;
   }
 
   .reem .reem-rollo {
     flex: 0 1 auto;
     margin-block: 0;
-    padding-block: 0;
+    /* Al traer una petición a la vista queda entera aunque el alto no sea un número redondo de píxeles. */
+    padding-block: 1px;
   }
 
   /* Donde el lector pide páginas la historia crece, y su sitio está reservado desde el principio. */
@@ -347,6 +350,7 @@
     inset-inline: 0;
     inset-block-start: calc((var(--lugar) - 1) * var(--fila));
     block-size: var(--fila);
+    scroll-margin-block: 1px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -552,9 +556,14 @@
   /* — Con la letra muy grande, se corre la lámina entera ————————————————————— */
 
   @container vista (max-width: 13rem) {
+    .reem.banco__desliza {
+      overflow: auto;
+    }
+
     .reem .reem-rollo {
       flex: none;
       overflow: visible;
+      background: none;
     }
 
     .reem.banco__desliza[data-se-pide] {

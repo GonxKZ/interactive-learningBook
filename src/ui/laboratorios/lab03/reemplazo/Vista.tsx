@@ -247,7 +247,7 @@ function useSeguirElAhora(estado: Props['estado']) {
     }
     const { bottom, height } = ahora.getBoundingClientRect();
     // Debajo del ahora quedan a la vista las tres peticiones siguientes.
-    elemento.scrollTop += bottom + 3 * height - elemento.getBoundingClientRect().bottom;
+    elemento.scrollTop += Math.ceil(bottom + 3 * height - elemento.getBoundingClientRect().bottom) + 1;
   }, [estado]);
   return rollo;
 }

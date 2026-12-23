@@ -22,7 +22,8 @@ test('con más marcos hay más fallos, y las dos historias van a la vez', async 
   await alPaso(lamina, 4);
   await expect(marco(0)).toHaveText('4');
   await expect(marco(1)).toHaveText('1');
-  await alPaso(lamina, 12);
+  // Las dos historias van a la misma hora, y la que falla más acaba más tarde: se mira el final de la tira.
+  await lamina.getByRole('slider').press('End');
   await expect(pieza(historia(lamina, 0), 'cuentas')).toContainText('9 fallos de 12');
   await expect(pieza(historia(lamina, 1), 'cuentas')).toContainText('10 fallos de 12');
   await recorrer(page, lamina);

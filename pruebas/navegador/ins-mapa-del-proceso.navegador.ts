@@ -56,10 +56,16 @@ async function abreSuNota(pagina: Page, mesa: Locator, id: string, dice: string)
 
 const regiones = (mesa: Locator): Locator => mesa.locator('.mapa__region');
 
+/** Antes del primer paso solo está la página que Linux pone en todos los procesos. */
+async function soloVsyscall(mesa: Locator): Promise<void> {
+  await expect(regiones(mesa)).toHaveCount(1);
+  await expect(pieza(mesa, 'vsyscall')).toBeVisible();
+}
+
 test('cada llamada pone sus regiones, y la última que cambia siempre se ve', async ({ page }) => {
   const mesa = await abrir(page, 'hasta-main', 390, 844);
-  await expect(regiones(mesa)).toHaveCount(0);
-  let habia = 0;
+  await soloVsyscall(mesa);
+  let habia = 1;
   for (let paso = 1; paso <= 7; paso += 1) {
     await tira(mesa).press('ArrowRight');
     await expect.poll(() => regiones(mesa).count(), `paso ${paso}`).toBeGreaterThan(habia);
@@ -89,7 +95,7 @@ test('arrastrar la tira arriba y abajo no deja nada de otro paso', async ({ page
   const alFinal = await regiones(mesa).count();
   await arrastrar(page, mesa);
   await tira(mesa).press('Home');
-  await expect(regiones(mesa)).toHaveCount(0);
+  await soloVsyscall(mesa);
   await tira(mesa).press('End');
   await expect(regiones(mesa)).toHaveCount(alFinal);
 });

@@ -1,8 +1,8 @@
 {
   "id": "que-es-un-tipo/la-caja-crece",
-  "huella": "702207c7bdd05b7a4972a1ff754aaa1440b4aff5240cbe71bd45d26f5227ba84",
+  "huella": "c35cc8483bdb44e0a80e7dfa2dfb27bcb7ea704bbb8fa9c278fb5c158b9cbcd0",
   "huellas": {
-    "manifiesto": "e87a25aed926bf3f36a4c6bc4dfc1e85e3b91a522d8bf21ed35ef9d54431bd99",
+    "manifiesto": "01a486989383ac1153b579ea3adf001604aa88a3a699e1a40918dcd7aa3c1f71",
     "archivos": [
       {
         "nombre": "crece.cpp",
@@ -11,10 +11,14 @@
       {
         "nombre": "crece.rs",
         "huella": "128e03eaea7f373b7cab30f46412dc82d223211dae91efd182cebcc45609a7e6"
+      },
+      {
+        "nombre": "quien.cpp",
+        "huella": "87f6a71fe1feded09a655c342e3d58eef0109b09bd0ce6d556b2b7cb88aa20b1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:58:35.053Z",
+  "ejecutado": "2026-12-23T03:16:10.902Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -24,10 +28,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 49.33
+    "carga": 49.66
   },
   "pasos": [
     {
@@ -35,7 +39,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece && ./crece && ./crece",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "está en 1097918740\nestá en -185484827\nestá en -1847902496\n",
+      "salida": "está en 1375572111\nestá en -642700273\nestá en 2040864538\n",
       "errores": ""
     },
     {
@@ -43,7 +47,7 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra crece.cpp -o crece && ./crece && ./crece && ./crece",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "está en 112782446\nestá en -884500312\nestá en -1369015990\n",
+      "salida": "está en -1412884536\nestá en -1177859201\nestá en -348980764\n",
       "errores": ""
     },
     {
@@ -68,6 +72,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "==4==ERROR: AddressSanitizer: heap-use-after-free on address ‹A›\nREAD of size 4 at ‹A›\n",
+      "errores": ""
+    },
+    {
+      "id": "quien",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien.cpp -o quien && ./quien && ./quien && ./quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "caben 1\ncaben 2\nleído     aaeb8ddd\ndirección aaeb8ddd\ncaben 1\ncaben 2\nleído     37e1bc27\ndirección 37e1bc27\ncaben 1\ncaben 2\nleído     31317ec0\ndirección 31317ec0\n",
       "errores": ""
     }
   ]

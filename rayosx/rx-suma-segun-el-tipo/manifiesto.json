@@ -3,10 +3,66 @@
   "titulo": "La misma suma escrita, con `int` y con `double`",
   "archivo": "sumar.cpp",
   "capas": [
-    { "id": "arbol", "genera": "arbol-clang", "opciones": "-std=c++23" },
-    { "id": "ir-o2", "genera": "llvm-ir", "compilador": "clang", "opciones": "-std=c++23 -O2" },
-    { "id": "x86-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2" },
-    { "id": "bytes-o2", "genera": "codigo-maquina", "compilador": "gcc", "opciones": "-std=c++23 -O2" }
+    {
+      "id": "arbol",
+      "genera": "arbol-clang",
+      "opciones": "-std=c++23"
+    },
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "bytes-o2",
+      "genera": "codigo-maquina",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2"
+    }
   ],
-  "notas": []
+  "notas": [
+    {
+      "capa": "arbol",
+      "de": "a + b",
+      "contiene": "BinaryOperator 'int'",
+      "texto": "La suma de dos `int` da un `int`. El tipo está apuntado en el propio nudo."
+    },
+    {
+      "capa": "arbol",
+      "de": "x + y",
+      "contiene": "BinaryOperator 'double'",
+      "texto": "El mismo signo. Lo que cambia es el tipo, y con él se elige la instrucción."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "a + b",
+      "contiene": "add nsw",
+      "texto": "Suma de enteros de 32 bits. `nsw` apunta que el resultado se da por bueno sin comprobar si se desborda, porque en C++ eso no puede pasar en un programa correcto."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "x + y",
+      "contiene": "fadd",
+      "texto": "Suma en coma flotante. Aquí ya son dos operaciones con nombres distintos."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "a + b",
+      "contiene": "leal",
+      "texto": "Los dos enteros llegan en `rdi` y `rsi`. `lea` los suma y deja el resultado en `eax`."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "x + y",
+      "contiene": "addsd",
+      "texto": "Los dos `double` llegan en `xmm0` y `xmm1`, que son otros registros. `addsd` los suma en la unidad de coma flotante."
+    }
+  ]
 }

@@ -3,7 +3,8 @@
   "titulo": "Una referencia a una partícula que se ha mudado",
   "archivos": [
     "crece.cpp",
-    "crece.rs"
+    "crece.rs",
+    "quien.cpp"
   ],
   "pasos": [
     {
@@ -55,6 +56,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "heap-use-after-free"
+        }
+      }
+    },
+    {
+      "id": "quien",
+      "titulo": "De dónde sale el número",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien.cpp -o quien && ./quien && ./quien && ./quien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "leído +([0-9a-f]{8})\\ndirección +\\1"
         }
       }
     }

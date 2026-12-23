@@ -1,4 +1,4 @@
-{"id":"rx-suma-segun-el-tipo","huella":"b39181a2bdc561cdc95b7ffbb588e00a739916c84b7a64b318f3fdee659ca0d5","huellas":{"manifiesto":"cb602b4092d0cb47c61bafdc0f3cf78f4fbbbdcc0fa7d5e466c932e7331b86a3","archivos":[{"nombre":"sumar.cpp","huella":"dc3f5996e9a5e99a085bd438e9db6d177e7cadae49da23118495335b08e2186d"}]},"generado":"2026-12-23T02:55:34.228Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"rx-suma-segun-el-tipo","huella":"0f653429827395efaaea42991f14bb5902a313984b3adbdc07ca427554e3c5b5","huellas":{"manifiesto":"cb602b4092d0cb47c61bafdc0f3cf78f4fbbbdcc0fa7d5e466c932e7331b86a3","archivos":[{"nombre":"sumar.cpp","huella":"45ab2a78a8f20f54d499bd1a00f265699d22e97dd2309dcdb744509d409359c9"}]},"generado":"2026-12-23T03:08:31.302Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
 {"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump sumar.cpp"},"lineas":[
 {"texto":"FunctionDecl sumar 'int (int, int)'","origenes":[{"linea":1,"columna":1,"lineaFinal":3,"columnaFinal":2}]},
 {"texto":"|-ParmVarDecl used a 'int'","origenes":[{"linea":1,"columna":11,"lineaFinal":1,"columnaFinal":16}]},
@@ -11,15 +11,15 @@
 {"texto":"      `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":2,"columna":16,"lineaFinal":2,"columnaFinal":17}]},
 {"texto":"        `-DeclRefExpr 'int' lvalue ParmVar 'b' 'int'","origenes":[{"linea":2,"columna":16,"lineaFinal":2,"columnaFinal":17}]},
 {"texto":"FunctionDecl sumar 'double (double, double)'","origenes":[{"linea":5,"columna":1,"lineaFinal":7,"columnaFinal":2}]},
-{"texto":"|-ParmVarDecl used a 'double'","origenes":[{"linea":5,"columna":14,"lineaFinal":5,"columnaFinal":22}]},
-{"texto":"|-ParmVarDecl used b 'double'","origenes":[{"linea":5,"columna":24,"lineaFinal":5,"columnaFinal":32}]},
+{"texto":"|-ParmVarDecl used x 'double'","origenes":[{"linea":5,"columna":14,"lineaFinal":5,"columnaFinal":22}]},
+{"texto":"|-ParmVarDecl used y 'double'","origenes":[{"linea":5,"columna":24,"lineaFinal":5,"columnaFinal":32}]},
 {"texto":"`-CompoundStmt","origenes":[{"linea":5,"columna":34,"lineaFinal":7,"columnaFinal":2}]},
 {"texto":"  `-ReturnStmt","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":17}]},
 {"texto":"    `-BinaryOperator 'double' '+'","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":17}]},
 {"texto":"      |-ImplicitCastExpr 'double' <LValueToRValue>","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":13}]},
-{"texto":"      | `-DeclRefExpr 'double' lvalue ParmVar 'a' 'double'","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":13}]},
+{"texto":"      | `-DeclRefExpr 'double' lvalue ParmVar 'x' 'double'","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":13}]},
 {"texto":"      `-ImplicitCastExpr 'double' <LValueToRValue>","origenes":[{"linea":6,"columna":16,"lineaFinal":6,"columnaFinal":17}]},
-{"texto":"        `-DeclRefExpr 'double' lvalue ParmVar 'b' 'double'","origenes":[{"linea":6,"columna":16,"lineaFinal":6,"columnaFinal":17}]}
+{"texto":"        `-DeclRefExpr 'double' lvalue ParmVar 'y' 'double'","origenes":[{"linea":6,"columna":16,"lineaFinal":6,"columnaFinal":17}]}
 ]},
 {"id":"ir-o2","profundidad":"intermedia","variante":"Clang 21.1 · -O2","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O2 -fno-discard-value-names -S -emit-llvm -o - sumar.cpp"},"lineas":[
 {"texto":"define dso_local noundef i32 @_Z5sumarii(i32 noundef %a, i32 noundef %b) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":24}]},
@@ -28,9 +28,9 @@
 {"texto":"  ret i32 %add","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":17}]},
 {"texto":"}","origenes":[]},
 {"texto":"","origenes":[]},
-{"texto":"define dso_local noundef double @_Z5sumardd(double noundef %a, double noundef %b) local_unnamed_addr {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":33}]},
+{"texto":"define dso_local noundef double @_Z5sumardd(double noundef %x, double noundef %y) local_unnamed_addr {","origenes":[{"linea":5,"columna":1,"lineaFinal":5,"columnaFinal":33}]},
 {"texto":"entry:","origenes":[]},
-{"texto":"  %add = fadd double %a, %b","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":17}]},
+{"texto":"  %add = fadd double %x, %y","origenes":[{"linea":6,"columna":12,"lineaFinal":6,"columnaFinal":17}]},
 {"texto":"  ret double %add","origenes":[{"linea":6,"columna":5,"lineaFinal":6,"columnaFinal":17}]},
 {"texto":"}","origenes":[]}
 ]},

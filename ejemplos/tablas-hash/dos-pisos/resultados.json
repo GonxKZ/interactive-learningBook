@@ -1,16 +1,16 @@
 {
   "id": "tablas-hash/dos-pisos",
-  "huella": "380e5ba4e7adf5bc38577ada2c70b6b3eea5f8456744c09964b731848a994548",
+  "huella": "6f4791d90c4c3c27ae659870e4a91a1f2947c2ad6ec0710f4f603d8e5b37cbfa",
   "huellas": {
     "manifiesto": "c9d1f87e80f3c0c8f4d112facbf4ca621b64221cf8130cb0d20ac8953283e56d",
     "archivos": [
       {
         "nombre": "dos.cpp",
-        "huella": "d33e60e4079ed263c78611fa9478a7be1fa44a40adbcd31893c0d3326d5c2b5b"
+        "huella": "9f4b3092b5dacae50b3b447523ff45d1f0639019aaa02c971c1cf1aa4fcf1e71"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:03:41.398Z",
+  "ejecutado": "2026-12-23T04:47:24.008Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 dos.cpp -o dos && ./dos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "100000 claves\nfunciones probadas arriba          1\ncasillas abajo                199888  (2.00 por clave)\ncubos con alguna clave         63198\n  resueltos a la primera       56165\n  el que más ha necesitado         9\nclaves encontradas            100000\n",
+      "salida": "100000 claves\nfunciones probadas arriba          1\ncasillas abajo                199888  (2.00 por clave)\ntablas con alguna clave        63198\n  resueltas a la primera       56165\n  la que más ha necesitado         9\nclaves encontradas            100000\n",
       "errores": ""
     }
   ]

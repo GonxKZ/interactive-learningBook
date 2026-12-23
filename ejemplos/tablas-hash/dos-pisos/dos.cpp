@@ -23,7 +23,7 @@ struct Funcion {
 // endregion
 
 // region: piso-de-abajo
-struct Cubo {
+struct Tabla {
     Funcion h{1};
     std::vector<Clave> casilla;  // el 0 es «vacía»
     int intentos = 0;
@@ -39,8 +39,8 @@ bool caben(const Funcion& h, const std::vector<Clave>& claves, std::vector<Clave
 }
 
 // Con l claves, l² casillas. Se sacan funciones hasta que no choque ninguna pareja.
-Cubo construir(const std::vector<Clave>& claves) {
-    Cubo c;
+Tabla construir(const std::vector<Clave>& claves) {
+    Tabla c;
     c.casilla.resize(claves.size() * claves.size());
     do {
         c.h = Funcion(c.casilla.size());
@@ -70,20 +70,20 @@ int main() {
     } while (abajo > 4 * n);
     // endregion
 
-    std::vector<Cubo> cubos;
+    std::vector<Tabla> tablas;
     int peor = 0;
     std::size_t a_la_primera = 0, con_claves = 0;
     for (const auto& g : grupos) {
-        cubos.push_back(construir(g));
+        tablas.push_back(construir(g));
         if (g.empty()) continue;
         ++con_claves;
-        a_la_primera += cubos.back().intentos == 1;
-        peor = std::max(peor, cubos.back().intentos);
+        a_la_primera += tablas.back().intentos == 1;
+        peor = std::max(peor, tablas.back().intentos);
     }
 
     // region: buscar
     auto esta = [&](Clave k) {
-        const Cubo& c = cubos[arriba(k)];
+        const Tabla& c = tablas[arriba(k)];
         return !c.casilla.empty() && c.casilla[c.h(k)] == k;
     };
     // endregion
@@ -91,8 +91,8 @@ int main() {
     std::printf("%zu claves\n", n);
     std::printf("funciones probadas arriba   %8d\n", intentos);
     std::printf("casillas abajo              %8zu  (%.2f por clave)\n", abajo, double(abajo) / double(n));
-    std::printf("cubos con alguna clave      %8zu\n", con_claves);
-    std::printf("  resueltos a la primera    %8zu\n", a_la_primera);
-    std::printf("  el que más ha necesitado  %8d\n", peor);
+    std::printf("tablas con alguna clave     %8zu\n", con_claves);
+    std::printf("  resueltas a la primera    %8zu\n", a_la_primera);
+    std::printf("  la que más ha necesitado  %8d\n", peor);
     std::printf("claves encontradas          %8ld\n", std::ranges::count_if(claves, esta));
 }

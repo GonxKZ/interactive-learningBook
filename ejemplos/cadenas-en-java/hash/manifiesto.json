@@ -5,7 +5,8 @@
     "Hash.java",
     "Guarda.java",
     "Elige.java",
-    "Chocan.java"
+    "Chocan.java",
+    "Casilla.java"
   ],
   "pasos": [
     {
@@ -49,6 +50,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "1024 textos distintos, 1 hash"
+        }
+      }
+    },
+    {
+      "id": "casilla",
+      "titulo": "Un mapa con todas las claves en la misma casilla",
+      "orden": "java Casilla.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin orden:  8431082"
         }
       }
     },

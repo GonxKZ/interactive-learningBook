@@ -26,7 +26,9 @@ export default definirTermino({
       como: 'Un `char` es una unidad, así que cada mitad ocupa un `char`. `length()` las cuenta por separado.',
       codigo: '"\\uD834\\uDD1E".length() // 2',
     },
-    python: { como: 'Un `str` guarda puntos de código. Los pares solo aparecen al convertirlo a UTF-16.' },
+    python: {
+      como: 'Un `str` guarda puntos de código, y un carácter no necesita un par. Admite mitades sueltas si se le dan escritas, y falla al convertirlas a UTF-8.',
+    },
     rust: {
       noExiste: '`char` no puede valer la mitad de un par, y `String` es UTF-8.',
     },

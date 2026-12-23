@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/tabla",
-  "huella": "d6ac5ca793b6f7a849c75b3e9d04b6e12e284f676a11b2f06087731f81851bc6",
+  "huella": "74a1d8471db72505f61510d0e016443c3b2bdf41483b827cb7be5e9932ed3f96",
   "huellas": {
-    "manifiesto": "53161334837cd30c38396a887db61d97cf55480d1569df34968a262704c6679e",
+    "manifiesto": "ab0a8e7b3465a7c280a3bfc6e3e9c3524831c61596ba5404418e2a12592fe3db",
     "archivos": [
       {
         "nombre": "Interna.java",
@@ -19,10 +19,14 @@
       {
         "nombre": "Suelta.java",
         "huella": "e3a2ab035559cf0aa4736a9f6318ec3d688f77598756dce54c5ac9c0cb72728e"
+      },
+      {
+        "nombre": "Repasa.java",
+        "huella": "c280d048b761f2d9862f50fc708787368fb3e5e58f22f8ac2476881f8ab5557b"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:08:55.894Z",
+  "ejecutado": "2026-12-23T09:41:42.030Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -34,7 +38,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 48.88
+    "carga": 50.05
   },
   "pasos": [
     {
@@ -67,6 +71,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "antes:   == false, un array false\ndespués: == false, un array true\n",
+      "errores": ""
+    },
+    {
+      "id": "repasa",
+      "orden": "javac Repasa.java && java -Xmx1g -XX:+UseG1GC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(1\\) *(StringTable Weak|Pause Remark).*/G1:         \\1/p' && java -Xmx1g -XX:+UseShenandoahGC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(0\\) *(Pause Final Mark|Concurrent weak roots).*/Shenandoah: \\1/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "G1:         StringTable Weak\nG1:         Pause Remark\nShenandoah: Pause Final Mark\nShenandoah: Concurrent weak roots\n",
       "errores": ""
     },
     {

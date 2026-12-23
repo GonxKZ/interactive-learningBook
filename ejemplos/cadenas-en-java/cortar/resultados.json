@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/cortar",
-  "huella": "a967a37c7d754a9d58fcadf65fb2f4f8fa7a85df110df254c5ce64b6c4d63906",
+  "huella": "b6daaa02d19d61125ee8be82290d22e5fe9569865ca010375c0f1a8ce77cab55",
   "huellas": {
-    "manifiesto": "f59f62c16fbe1beca05527b2aa4ef750dbe9481d130dd6d63054aab1466b816f",
+    "manifiesto": "07fc0630397567bb7f5761a437fad4094c44dee9deb87e5db1265f5b4c379626",
     "archivos": [
       {
         "nombre": "Cortar.java",
@@ -30,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:56:47.144Z",
+  "ejecutado": "2026-12-23T09:40:56.959Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -61,6 +61,14 @@
       "senal": null,
       "salida": "d834\n",
       "errores": ""
+    },
+    {
+      "id": "letra-25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Letra.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Letra.java:4: error: character literal contains more than one UTF-16 code unit\n        char clave = '𝄞';\n                     ^\n1 error\nerror: compilation failed\n"
     },
     {
       "id": "enteros",

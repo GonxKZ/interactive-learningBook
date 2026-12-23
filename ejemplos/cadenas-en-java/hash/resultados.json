@@ -1,8 +1,8 @@
 {
   "id": "cadenas-en-java/hash",
-  "huella": "da4a8bcf2d5546501d39291f41d4031bb2aeeeb20c15d474404233506613dfd2",
+  "huella": "0216b22299730eae172dc1ae819d49b10dfa656b977ed38073a4dd1345ab3a40",
   "huellas": {
-    "manifiesto": "96211b468bc6f0f3683ac1f7197666c3727310f0487f07ace4516f8200e8635a",
+    "manifiesto": "85cba36146e99a01e21095486252c30fb590b5e5dd421757800b916fa3229eae",
     "archivos": [
       {
         "nombre": "Hash.java",
@@ -19,10 +19,14 @@
       {
         "nombre": "Chocan.java",
         "huella": "b2f90933b8973c543e6ad530be4679ad4c21ba3e17c69182751f0467ce7bc278"
+      },
+      {
+        "nombre": "Casilla.java",
+        "huella": "fcb2ba14dfc067a0f024441a5922cb6377b48dd2cdf1db0279e4632b49e4af55"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:31:29.217Z",
+  "ejecutado": "2026-12-23T09:40:39.389Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "java": "openjdk version \"21.0.13.1\" 2026-11-17",
@@ -62,6 +66,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "1024 textos distintos, 1 hash\nAaAaAaAaAaAaAaAaAaAa y BBBBBBBBBBBBBBBBBBBB\n",
+      "errores": ""
+    },
+    {
+      "id": "casilla",
+      "orden": "java Casilla.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4096 claves con el mismo hash\nsin orden:  8431082\ncon orden:  155762\n",
       "errores": ""
     },
     {

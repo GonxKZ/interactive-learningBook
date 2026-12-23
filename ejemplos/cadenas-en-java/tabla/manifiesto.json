@@ -5,7 +5,8 @@
     "Interna.java",
     "Repetidos.java",
     "Recolector.java",
-    "Suelta.java"
+    "Suelta.java",
+    "Repasa.java"
   ],
   "pasos": [
     {
@@ -49,6 +50,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "después: == false, un array true"
+        }
+      }
+    },
+    {
+      "id": "repasa",
+      "titulo": "En qué momento se repasa la tabla",
+      "orden": "javac Repasa.java && java -Xmx1g -XX:+UseG1GC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(1\\) *(StringTable Weak|Pause Remark).*/G1:         \\1/p' && java -Xmx1g -XX:+UseShenandoahGC -XX:+ExplicitGCInvokesConcurrent -Xlog:gc,gc+phases=debug Repasa | sed -nE 's/.*GC\\(0\\) *(Pause Final Mark|Concurrent weak roots).*/Shenandoah: \\1/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Concurrent weak roots"
         }
       }
     },

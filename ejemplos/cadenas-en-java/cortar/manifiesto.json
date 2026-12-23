@@ -44,6 +44,15 @@
       }
     },
     {
+      "id": "letra-25",
+      "titulo": "Lo mismo con Java 25",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java Letra.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "character literal contains more than one UTF-16 code unit"
+      }
+    },
+    {
       "id": "enteros",
       "titulo": "Cortar por puntos de código",
       "orden": "java Enteros.java",

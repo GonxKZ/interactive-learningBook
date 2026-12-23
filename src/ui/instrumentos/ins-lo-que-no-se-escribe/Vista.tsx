@@ -28,17 +28,22 @@ const SENAS: Readonly<Record<Operacion, ReactNode>> = {
   terminar: <path d="M3 3h6v6H3z" />,
 };
 
+/** El texto de un programa pasa de página, y con el teclado hay que poder llegar a él para pasarla. En papel, no. */
+const paginas = (medio: Props['medio'], archivo: string) =>
+  medio === 'pantalla' ? { role: 'group', tabIndex: 0, 'aria-label': `El texto de ${archivo}` } : {};
+
 function Lengua({
   lenguaje,
   estado: { calculo, calladas },
   pieza,
-}: { readonly lenguaje: Lenguaje } & Pick<Props, 'estado' | 'pieza'>) {
+  medio,
+}: { readonly lenguaje: Lenguaje } & Pick<Props, 'estado' | 'pieza' | 'medio'>) {
   const programa = PROGRAMAS[lenguaje];
   const trozo = useALaVista<HTMLDivElement>('[data-ahora]', `${lenguaje} ${String(calculo.paso)}`);
   return (
     <div className="callado-hoja" data-lenguaje={lenguaje} {...pieza('programa')}>
-      <h4 className="callado-archivo">{programa.archivo}</h4>
-      <div className="callado-texto banco__desliza" ref={trozo}>
+      <p className="callado-archivo">{programa.archivo}</p>
+      <div className="callado-texto banco__desliza" ref={trozo} {...paginas(medio, programa.archivo)}>
         {leer(programa, calculo.operacion, calladas).map((renglon) => (
           <RenglonDibujado key={renglon.numero} renglon={renglon} ahora={calculo.operacion} pieza={pieza} />
         ))}
@@ -107,13 +112,13 @@ const enCodigo = (texto: string): ReactNode =>
   texto.split('`').map((trozo, i) => (i % 2 === 1 ? <code key={i}>{trozo}</code> : trozo));
 
 /** El de C, al lado, sin señas: solo por dónde va. */
-function AlLado({ estado: { calculo }, pieza }: Pick<Props, 'estado' | 'pieza'>) {
+function AlLado({ estado: { calculo }, pieza, medio }: Pick<Props, 'estado' | 'pieza' | 'medio'>) {
   const { c } = PROGRAMAS;
   const trozo = useALaVista<HTMLDivElement>('[data-ahora]', calculo.paso);
   return (
     <div className="callado-hoja" data-de-c="" {...pieza('programa-de-c')}>
-      <h4 className="callado-archivo">{c.archivo}</h4>
-      <div className="callado-texto banco__desliza" ref={trozo}>
+      <p className="callado-archivo">{c.archivo}</p>
+      <div className="callado-texto banco__desliza" ref={trozo} {...paginas(medio, c.archivo)}>
         {leer(c, calculo.operacion, false).map(({ numero, trozos }) => (
           <div
             className="callado-fila"
@@ -180,8 +185,8 @@ function Vista({ estado, pieza, actuar, medio }: Props) {
   return (
     <div className="callado" data-dos={estado.alLadoDeC ? '' : undefined}>
       {medio === 'pantalla' && <Lenguas estado={estado} actuar={actuar} />}
-      <Lengua lenguaje={estado.lenguaje} estado={estado} pieza={pieza} />
-      {estado.alLadoDeC && <AlLado estado={estado} pieza={pieza} />}
+      <Lengua lenguaje={estado.lenguaje} estado={estado} pieza={pieza} medio={medio} />
+      {estado.alLadoDeC && <AlLado estado={estado} pieza={pieza} medio={medio} />}
       <Valores estado={estado} pieza={pieza} />
     </div>
   );

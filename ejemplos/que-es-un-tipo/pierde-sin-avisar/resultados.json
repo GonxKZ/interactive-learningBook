@@ -1,0 +1,59 @@
+{
+  "id": "que-es-un-tipo/pierde-sin-avisar",
+  "huella": "05964f6d860aa7c1876b0f802f584ecc1dce9ea8c39bf0aa6fa8744ade3d21b8",
+  "huellas": {
+    "manifiesto": "c36368679ca9bd36d9052fb7610bc177425e28f8a69b3a49e014a75d356f75e4",
+    "archivos": [
+      {
+        "nombre": "pierde.cpp",
+        "huella": "387dd7ac5191d88693aefa7ef3805452a2d15b07c252c38cf26e5703d0f84f81"
+      },
+      {
+        "nombre": "numeros.rs",
+        "huella": "6b2d586016a475362c9e7a6430df9bf8687876bbaea0a172924008f43b192302"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:07.254Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra pierde.cpp -o pierde && ./pierde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 true 4294967295 -24\n",
+      "errores": "pierde.cpp: In function ‘int main()’:\npierde.cpp:7:18: warning: overflow in conversion from ‘int’ to ‘char’ changes value from ‘1000’ to ‘-24’ [-Woverflow]\n    7 |     char letra = 1000;\n      |                  ^~~~\n"
+    },
+    {
+      "id": "conversion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wconversion -Wsign-conversion pierde.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "pierde.cpp: In function ‘int main()’:\npierde.cpp:4:13: warning: conversion from ‘double’ to ‘int’ changes value from ‘3.8999999999999999e+0’ to ‘3’ [-Wfloat-conversion]\n    4 |     int n = 3.9;\n      |             ^~~\npierde.cpp:6:22: warning: unsigned conversion from ‘int’ to ‘unsigned int’ changes value from ‘-1’ to ‘4294967295’ [-Wsign-conversion]\n    6 |     unsigned resta = -1;\n      |                      ^~\npierde.cpp:7:18: warning: overflow in conversion from ‘int’ to ‘char’ changes value from ‘1000’ to ‘-24’ [-Woverflow]\n    7 |     char letra = 1000;\n      |                  ^~~~\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra pierde.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "pierde.cpp:4:13: warning: implicit conversion from 'double' to 'int' changes value from 3.9 to 3 [-Wliteral-conversion]\n    4 |     int n = 3.9;\n      |         ~   ^~~\npierde.cpp:7:18: warning: implicit conversion from 'int' to 'char' changes value from 1000 to -24 [-Wconstant-conversion]\n    7 |     char letra = 1000;\n      |          ~~~~~   ^~~~\n2 warnings generated.\n"
+    },
+    {
+      "id": "rust",
+      "orden": "rustc --edition 2024 numeros.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0308]: mismatched types\n --> numeros.rs:2:18\n  |\n2 |     let n: i32 = 3.9;\n  |            ---   ^^^ expected `i32`, found floating-point number\n  |            |\n  |            expected due to this\n\nerror[E0308]: mismatched types\n --> numeros.rs:3:18\n  |\n3 |     let x: f64 = 3;\n  |            ---   ^ expected `f64`, found integer\n  |            |\n  |            expected due to this\n  |\nhelp: use a float literal\n  |\n3 |     let x: f64 = 3.0;\n  |                   ++\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+    }
+  ]
+}

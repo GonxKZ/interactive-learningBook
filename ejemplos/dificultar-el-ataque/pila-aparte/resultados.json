@@ -1,0 +1,29 @@
+{
+  "id": "dificultar-el-ataque/pila-aparte",
+  "huella": "3d9a24b412c5941e8e22eea1ba8b0d94416b3216084c1375b881ad844a260933",
+  "huellas": {
+    "manifiesto": "13b9ee4a62eec9be18a7344b11182c95b1be0848e76dddc3194f5f7a43562835",
+    "archivos": [
+      {
+        "nombre": "sombra.c",
+        "huella": "914db8c4b40ee1282c9892f7faec63f6f0d16dfd00880d479f4d48b9a2b89baf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:43:49.701Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -fstack-protector-strong -finstrument-functions sombra.c -o sombra && exec ./sombra",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "con el 3, apunta ha vuelto\n",
+      "errores": "la dirección de vuelta ha cambiado\n"
+    }
+  ]
+}

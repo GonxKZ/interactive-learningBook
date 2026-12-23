@@ -1,0 +1,21 @@
+{
+  "id": "historia-de-c/elegir-por-tipo",
+  "titulo": "Elegir una expresión según el tipo de otra",
+  "archivos": [
+    "tipos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con C11",
+      "orden": "gcc -std=c11 -Wall -Wextra tipos.c -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "char int double"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

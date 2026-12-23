@@ -1,0 +1,58 @@
+{
+  "id": "nombres-en-python/contenedores",
+  "titulo": "Lo que guarda una lista",
+  "archivos": [
+    "tablero.py",
+    "filas.py",
+    "tupla.py",
+    "dentro.py"
+  ],
+  "pasos": [
+    {
+      "id": "tablero",
+      "titulo": "Dos filas que son una",
+      "orden": "python3 tablero.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[[9, 0, 0], [9, 0, 0]]\nla misma fila: True"
+        }
+      }
+    },
+    {
+      "id": "filas",
+      "titulo": "Dos filas de verdad",
+      "orden": "python3 filas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[[9, 0, 0], [0, 0, 0]]\nla misma fila: False"
+        }
+      }
+    },
+    {
+      "id": "tupla",
+      "titulo": "Una tupla con una lista dentro",
+      "orden": "python3 tupla.py",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 1,
+        "salida": {
+          "contiene": "([0, 3, 8], 'azul')"
+        }
+      }
+    },
+    {
+      "id": "dentro",
+      "titulo": "Una lista dentro de sí misma",
+      "orden": "python3 dentro.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[0, 3, [...]]\nTrue 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

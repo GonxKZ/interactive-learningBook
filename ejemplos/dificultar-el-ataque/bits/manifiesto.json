@@ -1,0 +1,21 @@
+{
+  "id": "dificultar-el-ataque/bits",
+  "titulo": "Qué bits de una dirección cambian",
+  "archivos": [
+    "bits.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cien ejecuciones",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra bits.c -o bits && ./bits",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bits"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

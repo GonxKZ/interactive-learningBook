@@ -1,0 +1,50 @@
+{
+  "id": "raii/salir-de-golpe",
+  "titulo": "Las salidas que no pasan por la llave",
+  "archivos": [
+    "salir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "return",
+      "titulo": "Con return",
+      "orden": "g++ -std=c++23 -Wall -Wextra salir.cpp -o salir && ./salir return",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se suelta el archivo"
+        }
+      }
+    },
+    {
+      "id": "exit",
+      "titulo": "Con std::exit",
+      "orden": "./salir exit",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se suelta el registro"
+        }
+      }
+    },
+    {
+      "id": "abort",
+      "titulo": "Con std::abort",
+      "orden": "stdbuf -oL ./salir abort",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "throw",
+      "titulo": "Con una excepción que nadie atiende",
+      "orden": "stdbuf -oL ./salir throw",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": false
+}

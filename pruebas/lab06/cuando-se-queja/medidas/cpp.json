@@ -1,0 +1,267 @@
+{
+  "herramientas": ["g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0"],
+  "mensajes": [
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:26:7: error: 'struct Carta' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Carta]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Carta{7}, Carta{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:26:7: error: 'struct Carta' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{9}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:24:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   24 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:25:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   25 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:26:7: error: 'struct Punto' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~",
+    "caso.cpp: In instantiation of 'T mayor(T, T) [with T = Punto]':\ncaso.cpp:31:30:   required from here\n   31 |     std::printf(\"%d\\n\", mayor(Punto{7}, Punto{7}).n);\n      |                         ~~~~~^~~~~~~~~~~~~~~~~~~~\ncaso.cpp:24:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   24 |     if (a > b) return a;\n      |         ~~^~~\ncaso.cpp:25:11: error: no match for 'operator>' (operand types are 'Punto' and 'Punto')\n   25 |     if (b > a) return b;\n      |         ~~^~~\ncaso.cpp:26:7: error: 'struct Punto' has no member named 'mostrar'\n   26 |     a.mostrar();\n      |     ~~^~~~~~~"
+  ],
+  "casos": [
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [],
+      "salida": "9\n"
+    },
+    {
+      "quejas": [],
+      "salida": "7\n7\n"
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 0
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["a.mostrar();"],
+          "mensaje": "error: 'struct Carta' has no member named 'mostrar'",
+          "largo": 7,
+          "entero": 1
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 2
+        }
+      ],
+      "salida": ""
+    },
+    {
+      "quejas": [
+        {
+          "momento": "usar",
+          "senala": ["if (a > b) return a;", "if (b > a) return b;", "a.mostrar();"],
+          "mensaje": "error: no match for 'operator>' (operand types are 'Punto' and 'Punto')",
+          "largo": 13,
+          "entero": 3
+        }
+      ],
+      "salida": ""
+    }
+  ]
+}

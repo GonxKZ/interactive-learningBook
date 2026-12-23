@@ -1,0 +1,31 @@
+{
+  "id": "concurrencia-y-paralelismo/soltar",
+  "titulo": "Lo que hace cada hilo al destruirse",
+  "archivos": [
+    "soltar.cpp",
+    "parar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "soltar",
+      "titulo": "Un jthread y un thread que nadie espera",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra soltar.cpp -o soltar && ./soltar",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "parar",
+      "titulo": "Pedirle a un hilo que pare",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra parar.cpp -o parar && ./parar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "primera petición: true, segunda: false"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

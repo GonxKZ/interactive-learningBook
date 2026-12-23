@@ -1,0 +1,29 @@
+{
+  "id": "patrones-de-juegos/anillo",
+  "huella": "b5af116960972102a134a5752d7cfe2fc4cd74c3a66aa3cf446c6324d4e8278b",
+  "huellas": {
+    "manifiesto": "11b65427813214043959d54e25fac702f306a9182272f091d5490db53c9bc9f5",
+    "archivos": [
+      {
+        "nombre": "anillo.cpp",
+        "huella": "1b454e70631ed1c0f35c8c07881db461038d0e9c58fe9744276c56e3b629b2bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:39:42.819Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "anillo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 anillo.cpp -o anillo && ./anillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puestas 14, dice que hay 14\npuestas 15, dice que hay 15\npuestas 16, dice que hay 0\npuestas 17, dice que hay 1\npuestas 18, dice que hay 2\nla primera que sale es la 17\n\ndejando un hueco caben 15, contando caben 16\nerrores en un millón: 0 y 0\ncon cuentas de un byte, 16 sitios: 0, y 10 sitios: 5140\n",
+      "errores": ""
+    }
+  ]
+}

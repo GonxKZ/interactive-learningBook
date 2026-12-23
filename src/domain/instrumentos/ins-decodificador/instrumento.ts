@@ -161,11 +161,18 @@ export function renglonesDeCampos(isa: Isa, { largo, campos }: Trozo): number {
   return campos.filter(esDeBytes).reduce((suma, { bits }) => suma - bits.length / 8 + 1, largo);
 }
 
-/** Los renglones que caben en una página debajo de los bytes. */
-export const RENGLONES = 8;
+/** Los renglones de lectura que caben en una página, si los bytes son pocos. */
+const RENGLONES = 8;
 /** Con más bytes que estos, solo se ve la lectura. */
 const POCOS_BYTES = 16;
 const seSeparan = ({ bytes }: Estado): boolean => bytes.length <= POCOS_BYTES;
+/** En una página estrecha hay ocho bytes por fila, y a partir de la tercera cada una le quita sitio a la lectura. */
+const BYTES_POR_FILA = 8;
+const LOS_MENOS = 3;
+const renglonesQueCaben = (estado: Estado): number =>
+  seSeparan(estado)
+    ? RENGLONES
+    : Math.max(LOS_MENOS, RENGLONES - Math.ceil(estado.bytes.length / BYTES_POR_FILA));
 /** Los de la última instrucción leída. En RISC-V, los de todas, que se leen en columna. */
 export function camposALaVista(estado: Estado, trozo: Trozo): readonly Campo[] {
   const { isa, trozos } = estado;
@@ -175,7 +182,7 @@ export function camposALaVista(estado: Estado, trozo: Trozo): readonly Campo[] {
 }
 /** Las últimas instrucciones leídas, tantas como quepan. */
 export function trozosALaVista(estado: Estado): readonly Trozo[] {
-  let quedan = RENGLONES;
+  let quedan = renglonesQueCaben(estado);
   const desde = estado.trozos.findLastIndex((trozo) => {
     quedan -= 1 + (camposALaVista(estado, trozo).length === 0 ? 0 : renglonesDeCampos(estado.isa, trozo));
     return quedan < 0;

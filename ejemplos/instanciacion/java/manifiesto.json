@@ -1,0 +1,21 @@
+{
+  "id": "instanciacion/java",
+  "titulo": "Un método para todos los tipos",
+  "determinista": true,
+  "archivos": [
+    "Maximo.java"
+  ],
+  "pasos": [
+    {
+      "id": "javap",
+      "titulo": "El código que sale de `javac`",
+      "orden": "javac Maximo.java\njavap -c Maximo | sed -n '/ maximo(/,$p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "checkcast"
+        }
+      }
+    }
+  ]
+}

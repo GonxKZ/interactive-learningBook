@@ -3,14 +3,20 @@
  * que sobra y se corren hasta la que se está escribiendo.
  */
 @layer componentes {
+  /* Lo que hay de alto, para saber si cabe todo. */
+  .flotante-sitio {
+    container: sitio / size;
+    block-size: min(var(--alto-de-dibujo, 30rem), 34rem);
+  }
+
   .flotante {
     display: grid;
     box-sizing: border-box;
-    block-size: min(var(--alto-de-dibujo, 30rem), 34rem);
+    block-size: 100%;
     grid-template:
       'formato' max-content 'programa' max-content 'variables' minmax(5.25rem, 1fr)
       'camino' max-content 'regla' max-content 'avisos' max-content / minmax(0, 1fr);
-    gap: 0.1875rem;
+    gap: 0.3125rem;
     /* A media página o en una entera cabe todo. */
     margin: 0;
     padding: 0;
@@ -37,22 +43,20 @@
   /* En un teléfono, la cuenta por dentro no cabe de una vez: se desliza hasta donde acaba de pasar algo. */
   @container banco (max-width: 28rem) {
     .flotante {
-      block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+      block-size: calc(100% + 2 * var(--contorno));
       margin: calc(-1 * var(--contorno));
       padding: var(--contorno);
       overflow: hidden auto;
     }
   }
 
-  /* Con dos historias a la par en un portátil bajo pasa lo mismo. */
-  @media (max-height: 54rem) {
-    @container vista (inline-size < 27rem) {
-      .flotante {
-        block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
-        margin: calc(-1 * var(--contorno));
-        padding: var(--contorno);
-        overflow: hidden auto;
-      }
+  /* En un portátil bajo, con dos historias a la par, tampoco. */
+  @container sitio (inline-size < 27rem) and (block-size < 28.5rem) {
+    .flotante[data-por-dentro] {
+      block-size: calc(100% + 2 * var(--contorno));
+      margin: calc(-1 * var(--contorno));
+      padding: var(--contorno);
+      overflow: hidden auto;
     }
   }
 
@@ -152,7 +156,7 @@
     position: relative;
     grid-area: variables;
     display: grid;
-    gap: 3px;
+    gap: 2px;
     align-content: start;
     overflow: hidden auto;
   }
@@ -161,7 +165,7 @@
     display: flex;
     gap: var(--e2);
     align-items: baseline;
-    line-height: 1.15;
+    line-height: 1.05;
   }
 
   .flotante__nombre {
@@ -542,6 +546,8 @@
   }
 
   .flotante__zona code {
+    padding: 0;
+    background: none;
     font: 0.75rem / 1 var(--letra-codigo);
   }
 

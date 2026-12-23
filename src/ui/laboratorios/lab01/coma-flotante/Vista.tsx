@@ -453,26 +453,28 @@ function Vista(props: Props) {
   const cuentas = estado.lineas.some(({ clase }) => clase === 'cuenta');
   const hasta = recorrido(estado);
   return (
-    <div
-      className="flotante banco__desliza"
-      ref={hoja}
-      data-por-dentro={cuentas && estado.porDentro ? '' : undefined}
-      data-censo={hasta === null ? undefined : ''}
-      data-formato={estado.formato}
-    >
-      <p className="flotante__formato" {...pieza('formato')}>
-        <b data-valor>
-          {estado.formato === 'ocho-bits'
-            ? 'un formato de 8 bits'
-            : sinAcentos(`${NOMBRES_DE_TIPO[estado.formato]}, ${String(formatoDe(estado).anchura)} bits`)}
-        </b>
-      </p>
-      <Programa estado={estado} pieza={pieza} />
-      <Variables {...props} />
-      {cuentas && estado.porDentro && <Camino estado={estado} pieza={pieza} medio={props.medio} />}
-      {cuentas && <Regla estado={estado} pieza={pieza} />}
-      {cuentas && <Sellos estado={estado} pieza={pieza} />}
-      {hasta !== null && <Censo estado={estado} pieza={pieza} hasta={hasta} />}
+    <div className="flotante-sitio">
+      <div
+        className="flotante banco__desliza"
+        ref={hoja}
+        data-por-dentro={cuentas && estado.porDentro ? '' : undefined}
+        data-censo={hasta === null ? undefined : ''}
+        data-formato={estado.formato}
+      >
+        <p className="flotante__formato" {...pieza('formato')}>
+          <b data-valor>
+            {estado.formato === 'ocho-bits'
+              ? 'un formato de 8 bits'
+              : sinAcentos(`${NOMBRES_DE_TIPO[estado.formato]}, ${String(formatoDe(estado).anchura)} bits`)}
+          </b>
+        </p>
+        <Programa estado={estado} pieza={pieza} />
+        <Variables {...props} />
+        {cuentas && estado.porDentro && <Camino estado={estado} pieza={pieza} medio={props.medio} />}
+        {cuentas && <Regla estado={estado} pieza={pieza} />}
+        {cuentas && <Sellos estado={estado} pieza={pieza} />}
+        {hasta !== null && <Censo estado={estado} pieza={pieza} hasta={hasta} />}
+      </div>
     </div>
   );
 }

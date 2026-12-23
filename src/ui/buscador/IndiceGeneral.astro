@@ -1,0 +1,58 @@
+---
+/**
+ * El índice alfabético entero, compuesto en las columnas del pliego. Está en el HTML: sin JavaScript se lee,
+ * se pasa y se salta de letra en letra.
+ */
+import { letraDe } from '#aplicacion/busqueda/alfabetico.ts';
+import type { LetraDelIndice } from '#aplicacion/busqueda/alfabetico.ts';
+import { direccionDe } from '#aplicacion/direcciones.ts';
+import { compuesto } from './renglones.ts';
+
+interface Props {
+  readonly indice: readonly LetraDelIndice[];
+}
+
+const { indice } = Astro.props;
+const raiz = import.meta.env.BASE_URL;
+/** «#» no puede ir en un ancla. */
+const anclaDe = (letra: string): string => `letra-${letra === letraDe('') ? 'otros' : letra}`;
+---
+
+<div
+  class="pliego__columnas indice-general"
+  data-hoja="general"
+  tabindex="0"
+  role="region"
+  aria-label="Índice por letras"
+>
+  {indice.map(({ letra, renglones }) => (
+    <section aria-labelledby={anclaDe(letra)}>
+      <h2 class="indice-general__letra" id={anclaDe(letra)}>
+        {letra === letraDe('') ? 'Números' : letra}
+      </h2>
+      <ul class="indice-general__renglones">
+        {renglones.map(({ nombre, elemento, vease, detalle, lugar }) => (
+          <li>
+            <a class="renglon" href={direccionDe(elemento, raiz)}>
+              <span
+                class="renglon__nombre"
+                set:html={
+                  vease === null
+                    ? compuesto(nombre)
+                    : `${compuesto(nombre)}. <span class="indice-general__vease">Véase</span> ${compuesto(vease)}`
+                }
+              />
+              {lugar !== '' && (
+                <>
+                  <span class="renglon__puntos" aria-hidden="true" />{' '}
+                  <span class="renglon__lugar">{lugar}</span>
+                </>
+              )}
+              {detalle !== '' && <span class="renglon__detalle">{detalle}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>

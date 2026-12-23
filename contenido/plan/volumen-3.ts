@@ -615,7 +615,7 @@ const inferenciaDeTipos = planificar({
     {
       id: 'dos-polimorfismos-de-strachey',
       compromiso:
-        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con una función que invierte listas como ejemplos.',
+        'Qué separó Strachey en 1967 entre polimorfismo *ad hoc* y paramétrico, con el `+` de enteros y reales y con `Map`, que aplica una función a cada elemento de una lista, como ejemplos.',
     },
     {
       id: 'ml-dentro-de-lcf',
@@ -815,7 +815,6 @@ const mapaDeLenguajes = planificar({
   hiperaristas: ['he-causal-evolutionary-spine-1936-2026'],
   laminas: ['lam-mapa-no-lineal-de-lenguajes'],
   instrumentos: ['ins-cuatro-fechas-de-un-lenguaje'],
-  rayosx: ['rx-suma-de-masas-en-seis-lenguajes'],
   terminos: ['normalizacion-de-un-lenguaje', 'implementacion-de-referencia'],
   fuentes: [
     '05-1993-stroustrup-hopl2-history-of-cpp-1979-1991',
@@ -954,7 +953,6 @@ const criteriosDeDisenoDeLenguajes = planificar({
   ],
   laminas: ['lam-criterios-que-chocan'],
   instrumentos: ['ins-balanza-de-disenos'],
-  rayosx: ['rx-sangria-como-sintaxis'],
   terminos: ['ortogonalidad', 'azucar-sintactico', 'valor-de-primera-clase'],
   fuentes: [
     '05-1966-landin-next-700-programming-languages',
@@ -3091,6 +3089,9 @@ const enlazador = planificar({
     '06-2021-maskray-all-about-plt',
     '06-2021-maskray-copy-relocations-canonical-plt',
     '06-2021-maskray-symbol-processing',
+    'system-v-2025-amd64-psabi',
+    '06-2026-gcc-using-gnu-compiler-collection',
+    '06-2026-gnu-binutils-manual',
   ],
   lecturas: [
     '06-2020-maskray-all-about-symbol-versioning',
@@ -3187,6 +3188,8 @@ const abiYFfi = planificar({
     '03-especificacion-2011-drepper-dsohowto',
     '09-2024-jep-454-foreign-function-memory-api',
     '10-2026-rustonomicon-print',
+    '03-especificacion-2025-man-man2_clone',
+    '07-spec-2023-wg21-cpp23-n4950',
   ],
   lecturas: ['06-2014-cmu-15411-pfenning-11-calling-conventions'],
   hilos: ['particulas'],

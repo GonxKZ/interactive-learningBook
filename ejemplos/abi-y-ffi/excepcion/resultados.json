@@ -1,0 +1,50 @@
+{
+  "id": "abi-y-ffi/excepcion",
+  "huella": "0ac129ff9de46945278498713339acfa652832d2fb6aceee40f7b517e6e87da7",
+  "huellas": {
+    "manifiesto": "44a9d400c5a9328d8954bbe458fa4ea8257dac373e76913a87e81bbbb305772f",
+    "archivos": [
+      {
+        "nombre": "programa.cpp",
+        "huella": "c47aa28f1c9d63f530c411682b215a4fb0083f1b52badf7904dc09970b5d3051"
+      },
+      {
+        "nombre": "mirona.c",
+        "huella": "47be5838d625df2440b4bc459584685c89b6e5b799ab1a20be00d014035b1864"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:26:38.322Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sola",
+      "orden": "g++ -std=c++23 -Wall -Wextra -rdynamic programa.cpp -o programa\n./programa -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    destruye el aviso de comprueba\n    destruye el aviso de mueve\nmain: se ha salido por la izquierda\n",
+      "errores": ""
+    },
+    {
+      "id": "fases",
+      "orden": "gcc -std=c23 -Wall -Wextra -fpic -shared mirona.c -o mirona.so\nLD_PRELOAD=./mirona.so ./programa -1 | c++filt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca  comprueba(int): nada, sigue\nbusca  mueve(int): nada, sigue\nbusca  intenta(int): nada, sigue\nbusca  main: aquí se captura\nlimpia comprueba(int): hay trabajo\n    destruye el aviso de comprueba\nlimpia comprueba(int): nada, sigue\nlimpia mueve(int): hay trabajo\n    destruye el aviso de mueve\nlimpia mueve(int): nada, sigue\nlimpia intenta(int): nada, sigue\nlimpia main: hay trabajo\nmain: se ha salido por la izquierda\n",
+      "errores": ""
+    },
+    {
+      "id": "nadie",
+      "orden": "LD_PRELOAD=./mirona.so ./programa 12 2>&1 | c++filt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "busca  comprueba(int): nada, sigue\nbusca  mueve(int): nada, sigue\nbusca  intenta(int): nada, sigue\nbusca  main: nada, sigue\nterminate called after throwing an instance of 'int'\n",
+      "errores": ""
+    }
+  ]
+}

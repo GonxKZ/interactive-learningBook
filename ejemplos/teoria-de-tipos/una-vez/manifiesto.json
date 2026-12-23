@@ -1,0 +1,54 @@
+{
+  "id": "teoria-de-tipos/una-vez",
+  "titulo": "Usar un valor una sola vez",
+  "determinista": true,
+  "archivos": [
+    "mover.cpp",
+    "mover.rs",
+    "olvidar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "Usarlo después de darlo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "me he quedado sin ficha"
+        }
+      }
+    },
+    {
+      "id": "mover-clang",
+      "titulo": "Usarlo después de darlo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "me he quedado sin ficha"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Usarlo después de darlo, en Rust",
+      "orden": "rustc --edition 2024 mover.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "borrow of moved value"
+      }
+    },
+    {
+      "id": "olvidar",
+      "titulo": "No usarlo",
+      "orden": "rustc --edition 2024 olvidar.rs && ./olvidar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se ha quedado sin confirmar"
+        }
+      }
+    }
+  ]
+}

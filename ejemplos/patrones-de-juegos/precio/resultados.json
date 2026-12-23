@@ -1,0 +1,41 @@
+{
+  "id": "patrones-de-juegos/precio",
+  "huella": "216ed5ddc4cfe270e415b1507fab31373d67457e4c19cd74adf0619e4b98705a",
+  "huellas": {
+    "manifiesto": "6dea2d61797f99a0d0cbf9241b5d848812591323655f91b80385d113077297f0",
+    "archivos": [
+      {
+        "nombre": "maneras.hpp",
+        "huella": "77883791f444dec4ef12fe3456f617a185d3672700bdf529fd3b41926d6ae5a8"
+      },
+      {
+        "nombre": "maneras.cpp",
+        "huella": "fd517cc6f7f2d1e75e1ad79a240042767801e789c3dce787508703048bc4ee3a"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "a61cef5efd226c66240000a0d79423093a6fb4ef04cc32ec4dab9a227324c356"
+      },
+      {
+        "nombre": "cuesta.sh",
+        "huella": "d1a52e3f30ed283a02a3b2d04f09631ee9e64daf60a6624fac61feff13be2e9a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:41:41.331Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuesta",
+      "orden": "bash cuesta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una función corriente     10,1\nel audio, como parámetro  14,1\npor el localizador         15,1\npor la cola                21,1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "patrones-funcionales/cadena",
+  "titulo": "El teléfono del entrenador, con if y encadenado",
+  "archivos": ["carrera.hpp", "llama.cpp", "consulta.cpp", "cuesta.sh", "carrera.rs", "iguales.sh"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Instrucciones por consulta, en C++", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "850 de 1000"}}, "limites": {"segundos": 900}},
+    {"id": "iguales", "titulo": "Las tres versiones de Rust", "orden": "bash iguales.sh", "espera": {"clase": "exito", "salida": {"contiene": "encadenada: las mismas"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

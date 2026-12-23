@@ -1,0 +1,14 @@
+{
+  "id": "genericos-en-java/formas",
+  "titulo": "Una lista cruda, una de lo que sea y una de objetos",
+  "archivos": ["Formas.java"],
+  "pasos": [
+    {
+      "id": "formas",
+      "titulo": "Tres maneras de quitarle el tipo a una lista",
+      "orden": "javac -Xlint:unchecked Formas.java",
+      "espera": { "clase": "no-compila", "diagnostico": "cannot be converted to List<Object>" }
+    }
+  ],
+  "determinista": true
+}

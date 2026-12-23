@@ -1,0 +1,78 @@
+{
+  "id": "conversiones/explicito",
+  "titulo": "Lo que cambia explicit",
+  "archivos": [
+    "caja.cpp",
+    "caja-explicita.cpp",
+    "envoltorio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sin",
+      "titulo": "Sin explicit",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\n2\nfalse"
+        }
+      }
+    },
+    {
+      "id": "con",
+      "titulo": "Con explicit",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja-explicita.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hay monedas\nfalse\nllena"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Comparar dos cajas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOMPARAR caja-explicita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for ‘operator==’"
+      }
+    },
+    {
+      "id": "guardar",
+      "titulo": "Guardarla en un bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DGUARDAR caja-explicita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert ‘Caja’ to ‘bool’ in initialization"
+      }
+    },
+    {
+      "id": "devolver",
+      "titulo": "Devolverla como bool",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDEVOLVER caja-explicita.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot convert ‘Caja’ to ‘bool’ in return"
+      }
+    },
+    {
+      "id": "segun",
+      "titulo": "Explícito según el tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c envoltorio.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "segun-copia",
+      "titulo": "Y con un igual",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCOPIA envoltorio.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "conversion from ‘double’ to non-scalar type ‘Envoltorio<Metros>’ requested"
+      }
+    }
+  ],
+  "determinista": true
+}

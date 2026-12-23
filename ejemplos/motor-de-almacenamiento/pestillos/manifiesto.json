@@ -1,0 +1,33 @@
+{
+  "id": "motor-de-almacenamiento/pestillos",
+  "titulo": "Dos hilos en el mismo árbol",
+  "archivos": [
+    "ordenes.py",
+    "cangrejo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ordenes",
+      "titulo": "Todas las maneras de cruzarse",
+      "orden": "python3 ordenes.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "140"
+        }
+      }
+    },
+    {
+      "id": "cangrejo",
+      "titulo": "Cuatro hilos a la vez",
+      "orden": "clang++ -std=c++23 -stdlib=libstdc++ -Wall -Wextra -O1 -g -fsanitize=thread cangrejo.cpp -o cangrejo && setarch -R ./cangrejo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 al acabar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

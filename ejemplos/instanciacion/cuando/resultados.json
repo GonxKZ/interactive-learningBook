@@ -1,0 +1,74 @@
+{
+  "id": "instanciacion/cuando",
+  "huella": "f6bb0692caab24c9f9c69ac9465e3c1df84934290eedf3364f9633a94c872c08",
+  "huellas": {
+    "manifiesto": "4f5dc78f8b767d47c0dabb45c16c66766239d92ded974a5f894a801dcbee00a6",
+    "archivos": [
+      {
+        "nombre": "cuando.cpp",
+        "huella": "d0b0605a1057f4a8e5401f5834fcfbf2175ce3a9f68804e92aaf63c7de249ab5"
+      },
+      {
+        "nombre": "conversion.cpp",
+        "huella": "120c598676cacc710ec8230bc26d482bcf4b20240653d1f9c312b7abe96fc4f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:30:39.674Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cuando.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "cuando-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cuando.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "objeto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DOBJETO cuando.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cuando.cpp: In instantiation of ‘struct Caja<Enorme>’:\ncuando.cpp:15:14:   required from here\n   15 | Caja<Enorme> caja;\n      |              ^~~~\ncuando.cpp:3:29: error: static assertion failed: no cabe en la caja\n    3 |     static_assert(sizeof(T) <= 64, \"no cabe en la caja\");\n      |                   ~~~~~~~~~~^~~~~\ncuando.cpp:3:29: note: the comparison reduces to ‘(1000 <= 64)’\n"
+    },
+    {
+      "id": "objeto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DOBJETO cuando.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cuando.cpp:3:19: error: static assertion failed due to requirement 'sizeof(Enorme) <= 64': no cabe en la caja\n    3 |     static_assert(sizeof(T) <= 64, \"no cabe en la caja\");\n      |                   ^~~~~~~~~~~~~~~\ncuando.cpp:15:14: note: in instantiation of template class 'Caja<Enorme>' requested here\n   15 | Caja<Enorme> caja;\n      |              ^\ncuando.cpp:3:29: note: expression evaluates to '1000 <= 64'\n    3 |     static_assert(sizeof(T) <= 64, \"no cabe en la caja\");\n      |                   ~~~~~~~~~~^~~~~\n1 error generated.\n"
+    },
+    {
+      "id": "conversion",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c conversion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "conversion.cpp: In instantiation of ‘struct Limite<Enorme>’:\nconversion.cpp:7:8:   required from ‘struct Caja<Enorme>’\n    7 | struct Caja : Limite<T> {};\n      |        ^~~~\nconversion.cpp:16:45:   required from here\n   16 | void probar(Caja<Enorme>* caja) { mirar(caja); }\n      |                                             ^\nconversion.cpp:3:29: error: static assertion failed: no cabe en la caja\n    3 |     static_assert(sizeof(T) <= 64, \"no cabe en la caja\");\n      |                   ~~~~~~~~~~^~~~~\nconversion.cpp:3:29: note: the comparison reduces to ‘(1000 <= 64)’\n"
+    },
+    {
+      "id": "conversion-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c conversion.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "conversion.cpp:3:19: error: static assertion failed due to requirement 'sizeof(Enorme) <= 64': no cabe en la caja\n    3 |     static_assert(sizeof(T) <= 64, \"no cabe en la caja\");\n      |                   ^~~~~~~~~~~~~~~\nconversion.cpp:7:15: note: in instantiation of template class 'Limite<Enorme>' requested here\n    7 | struct Caja : Limite<T> {};\n      |               ^\nconversion.cpp:16:41: note: in instantiation of template class 'Caja<Enorme>' requested here\n   16 | void probar(Caja<Enorme>* caja) { mirar(caja); }\n      |                                         ^\nconversion.cpp:3:29: note: expression evaluates to '1000 <= 64'\n    3 |     static_assert(sizeof(T) <= 64, \"no cabe en la caja\");\n      |                   ~~~~~~~~~~^~~~~\n1 error generated.\n"
+    }
+  ]
+}

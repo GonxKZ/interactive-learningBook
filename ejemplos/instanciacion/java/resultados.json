@@ -1,0 +1,30 @@
+{
+  "id": "instanciacion/java",
+  "huella": "03a6e60330fc3c104359a1f6dc845c412819fea9bf51e9cded0fb36c1c9dfa78",
+  "huellas": {
+    "manifiesto": "1f610e3dce431c84fe13f4ca47993c4b672a603cc08bd76b007531cd73b7e8d6",
+    "archivos": [
+      {
+        "nombre": "Maximo.java",
+        "huella": "7bc1068f98544dababec016ac342af2137c515d501c8a737e5adac0ee33c32c2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:26:36.796Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "javap",
+      "orden": "javac Maximo.java\njavap -c Maximo | sed -n '/ maximo(/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static <T extends java.lang.Comparable<T>> T maximo(T, T);\n    Code:\n       0: aload_0\n       1: aload_1\n       2: invokeinterface #7,  2            // InterfaceMethod java/lang/Comparable.compareTo:(Ljava/lang/Object;)I\n       7: ifge          14\n      10: aload_1\n      11: goto          15\n      14: aload_0\n      15: areturn\n\n  static int enteros();\n    Code:\n       0: iconst_3\n       1: invokestatic  #13                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n       4: bipush        7\n       6: invokestatic  #13                 // Method java/lang/Integer.valueOf:(I)Ljava/lang/Integer;\n       9: invokestatic  #19                 // Method maximo:(Ljava/lang/Comparable;Ljava/lang/Comparable;)Ljava/lang/Comparable;\n      12: checkcast     #14                 // class java/lang/Integer\n      15: invokevirtual #25                 // Method java/lang/Integer.intValue:()I\n      18: ireturn\n\n  static java.lang.String textos();\n    Code:\n       0: ldc           #29                 // String Ana\n       2: ldc           #31                 // String Zoe\n       4: invokestatic  #19                 // Method maximo:(Ljava/lang/Comparable;Ljava/lang/Comparable;)Ljava/lang/Comparable;\n       7: checkcast     #33                 // class java/lang/String\n      10: areturn\n}\n",
+      "errores": ""
+    }
+  ]
+}

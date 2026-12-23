@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/estaticos",
+  "huella": "813c6c2d5624ee52b138f5a7385ecc75380edb87cca3ecb52d24efd0542b494c",
+  "huellas": {
+    "manifiesto": "cbf8fa4849309482935162a9784e66f2b8832d08d1018b6fa72234c0ba2ad2bd",
+    "archivos": [
+      {
+        "nombre": "contador.cpp",
+        "huella": "ea32301d36c3bfdf6151d7165d019a81adb1f2fdf4c86767daedb2ed0c885455"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:47:21.062Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contador",
+      "orden": "g++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 1\n",
+      "errores": ""
+    },
+    {
+      "id": "contador-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contador.cpp -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 1\n",
+      "errores": ""
+    }
+  ]
+}

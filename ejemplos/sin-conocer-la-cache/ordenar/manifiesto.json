@@ -1,0 +1,41 @@
+{
+  "id": "sin-conocer-la-cache/ordenar",
+  "titulo": "Ordenar con un embudo",
+  "archivos": [
+    "ordenar.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Ordena bien, de 1 a 65 536 elementos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -fsanitize=address,undefined ordenar.cpp -o o && for n in 0 3 6 9 12 16; do for como in mezcla embudo-64 embudo; do ./o $como $n; done; done | sort | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "18 ordenado"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Lo que cuesta cada elemento",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra ordenar.cpp -o ordenar && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "embudo"
+        }
+      },
+      "limites": {
+        "segundos": 1500,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

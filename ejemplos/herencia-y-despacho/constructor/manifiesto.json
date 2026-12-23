@@ -1,0 +1,32 @@
+{
+  "id": "herencia-y-despacho/constructor",
+  "titulo": "Una virtual llamada desde el constructor",
+  "archivos": [
+    "construir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Quién contesta en cada momento",
+      "orden": "g++ -std=c++23 -Wall -Wextra construir.cpp -o construir && ./construir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al construir el Nodo:   soy un Nodo"
+        }
+      }
+    },
+    {
+      "id": "tablas",
+      "titulo": "Quién escribe el puntero",
+      "orden": "g++ -std=c++23 -O0 -c construir.cpp && objdump -dr -C construir.o | awk '/>:$/ {f = $0; sub(/^[0-9a-f]+ </, \"\", f); sub(/>:$/, \"\", f)} /vtable for/ {t = $NF; sub(/[+]0x.*/, \"\", t); print f \" guarda la tabla de \" t}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Numero::Numero() guarda la tabla de Numero"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

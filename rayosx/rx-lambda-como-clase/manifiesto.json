@@ -1,0 +1,72 @@
+{
+  "id": "rx-lambda-como-clase",
+  "titulo": "La clase que hay detrás de una lambda",
+  "archivo": "usar.cpp",
+  "capas": [
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fno-stack-protector -fcf-protection=none"
+    },
+    {
+      "id": "clang-o0",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O0"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "[factor](int n) { return n * factor; }",
+      "texto": "Un objeto con un `int` dentro y una función que lo usa."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "por(7)",
+      "texto": "Se llama a esa función, con el objeto y con el 7."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "_ZZ4usariENKUliE_clEi:",
+      "texto": "La función tiene nombre. Es `usar(int)::{lambda(int)#1}::operator()(int) const`, el `operator()` de una clase que está dentro de `usar`."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "movl\t%eax, -4(%rbp)",
+      "texto": "Construir el objeto es esto. Copia `factor` en cuatro bytes de la pila."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "leaq\t-4(%rbp), %rax",
+      "texto": "La dirección del objeto, que se pasa en `%rdi` como el `this` de cualquier función miembro."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "movl\t$7, %esi",
+      "texto": "El 7 es el segundo argumento."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "movl\t(%rax), %eax",
+      "texto": "Dentro, sigue el puntero que le han dado y lee la copia de `factor`."
+    },
+    {
+      "capa": "clang-o0",
+      "contiene": "callq\t_ZZ4usariENK3$_0clEi",
+      "texto": "Clang le pone otro nombre a la clase, `usar(int)::$_0`, y hace lo mismo."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "leal\t0(,%rdi,8), %eax",
+      "texto": "No queda ni objeto ni llamada. Calcula 8n, y la línea siguiente le quita n."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "optimizacion/division",
+  "huella": "8711d8e2fe7ca5494adf3ff8abe4fba876e6e129bc6a96224771aba9779e96c9",
+  "huellas": {
+    "manifiesto": "f44870f17b3e33632c4457969a2c430a05e105333ec98e02bab1f79961d91b88",
+    "archivos": [
+      {
+        "nombre": "mezcla.c",
+        "huella": "ed4264d0d43128e0d66bfdb9c898008866fd4d0b3f23a72c3c1a8101b3ca68ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:46:05.052Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "clang",
+      "orden": "clang -O2 -fno-vectorize -fno-unroll-loops -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - mezcla.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#\\|^.Lfunc' | sed 's/ *#.*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mezcla:\n\ttest\tedi, edi\n\tjle\t.LBB0_1\n\tmov\tecx, edx\n\tmov\teax, esi\n\tcdq\n\tidiv\tecx\n\tmov\tecx, eax\n\txor\teax, eax\n.LBB0_4:\n\txor\teax, ecx\n\tinc\tecx\n\tdec\tedi\n\tjne\t.LBB0_4\n\tret\n.LBB0_1:\n\txor\teax, eax\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

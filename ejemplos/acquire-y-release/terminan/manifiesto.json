@@ -1,0 +1,64 @@
+{
+  "id": "acquire-y-release/terminan",
+  "titulo": "Cuatro hilos terminan y uno espera",
+  "archivos": [
+    "terminan.cpp",
+    "terminan.rs",
+    "corriente.rs"
+  ],
+  "pasos": [
+    {
+      "id": "cuenta",
+      "titulo": "La suma, con relaxed",
+      "orden": "g++ -std=c++23 -O2 -DRELAJADO terminan.cpp -o t && ./t",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^499500$"
+        }
+      }
+    },
+    {
+      "id": "relajado",
+      "titulo": "La suma con relaxed, vigilada",
+      "orden": "set -o pipefail; g++ -std=c++23 -O1 -g -fsanitize=thread -DRELAJADO terminan.cpp -o t && ./t 2>&1 >/dev/null | head -8 | grep -E 'WARNING|of size|terminan.cpp:' | sed 's/ (BuildId.*//; s/ (t+0x.*//; s/<lambda().*const/{lambda}/; s|/[^ ]*/||' >&2",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "thread",
+        "aviso": "data race"
+      }
+    },
+    {
+      "id": "ordenado",
+      "titulo": "La suma con release y acquire, vigilada",
+      "orden": "g++ -std=c++23 -O1 -g -fsanitize=thread terminan.cpp -o t && ./t 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^499500$"
+        }
+      }
+    },
+    {
+      "id": "en-rust",
+      "titulo": "La misma suma en Rust",
+      "orden": "rustc --edition 2024 -O terminan.rs && ./terminan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^499500$"
+        }
+      }
+    },
+    {
+      "id": "corriente",
+      "titulo": "En Rust, sin atómicos",
+      "orden": "rustc --edition 2024 corriente.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "E0594"
+      }
+    }
+  ],
+  "determinista": false
+}

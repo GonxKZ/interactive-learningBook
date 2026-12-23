@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/tres-virtuales",
+  "huella": "271f246ed19521c571466a258ffbc2a6f5b55dbac7dd7582ca9fa495505d84c8",
+  "huellas": {
+    "manifiesto": "8328122daa9d08a0e4ef3adabdbb7b9a2785ceb919ff4cae3033be895131eb1b",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "5f4cd79b07e4722c868e12b5c72355f4f3a551cbe3a0bb51d7c93e835396217c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:23:20.504Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "volcado",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c tres.cpp && sed -n '/^Vtable/,/^$/p' tres.cpp.*.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Vtable for Nodo\nNodo::_ZTV4Nodo: 5 entries\n0     (int (*)(...))0\n8     (int (*)(...))(& _ZTI4Nodo)\n16    (int (*)(...))Nodo::valor\n24    (int (*)(...))Nodo::escribir\n32    (int (*)(...))Nodo::prioridad\n\nVtable for Suma\nSuma::_ZTV4Suma: 6 entries\n0     (int (*)(...))0\n8     (int (*)(...))(& _ZTI4Suma)\n16    (int (*)(...))Suma::valor\n24    (int (*)(...))Nodo::escribir\n32    (int (*)(...))Suma::prioridad\n40    (int (*)(...))Suma::conmuta\n\n",
+      "errores": ""
+    }
+  ]
+}

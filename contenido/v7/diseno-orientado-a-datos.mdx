@@ -1,0 +1,648 @@
+En una batalla saltan chispas de todas partes, y esta clase tiene lo que hace falta para una. Ha crecido como crecen todas. Alguien necesitó un color, otro el sonido que hace al chocar, y alguien le puso un nombre la tarde en que buscaba un fallo y lo dejó puesto.
+
+<Codigo ejemplo="diseno-orientado-a-datos/chispas" archivo="chispas.hpp" region="objeto" />
+
+Hay 400 000 encendidas. Mover una son tres multiplicaciones y cuatro sumas. Las movemos todas en un portátil, guardadas de cuatro maneras, y de cada una nos quedamos con el mejor de cuarenta intentos:
+
+<Salida ejemplo="diseno-orientado-a-datos/reloj" paso="medir" />
+
+Un juego a 60 imágenes por segundo tiene 16,7 ms para todo, y en la segunda fila no caben ni las chispas solas. Las cuentas son las mismas en las cuatro. Después de diez pasos hemos comparado los bits de todas las posiciones, y no hay ninguno distinto.
+
+Lo raro es que las dos primeras filas son el mismo programa con los mismos objetos en los mismos sitios. En la primera, el array de punteros va en el orden en que se crearon las chispas. En la segunda lo hemos barajado, que es como queda después de encender y apagar unas cuantas miles, y tarda casi cinco veces más.
+
+Con una cuenta de un minuto se puede ver esto antes de medirlo, y colocar los datos para que el programa sea el de la última fila. A diseñar así se le llama <Define id="diseno-orientado-a-datos">diseño orientado a datos</Define>. Se hacía desde mucho antes, y el nombre se lo puso Noel Llopis en un artículo de 2009 <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data-Oriented Design»" />. En <Hito id="ms-2014-gpp-dod-fibers-ecs">2014</Hito>, Mike Acton explicó en un congreso de C++ cómo lo hacían en su estudio, y de esa charla salen varias de las cuentas que vienen ahora. Se da por sabido lo que cuenta <C id="datos-y-cache" />.
+
+## Cuenta en una servilleta lo que vas a esperar
+
+<Desarrolla tema="cuentas-de-servilleta" />
+
+Acton coge una función corta y escribe al lado de cada línea lo que cuesta. Leer dos números que están juntos, pero no en la caché, unos 200 ciclos. Multiplicar y sumar, unos 10. Una raíz cuadrada, unos 30. Escribir donde se acaba de leer, unos 3. Leer y sumar otro número que está en otra parte, otros 200 <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 94 a 98" />. Por cada ciclo de calcular hay unos diez de esperar. El compilador solo puede mejorar el de calcular, porque no puede cambiar los datos de sitio <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 99 a 103" />.
+
+Eso es una <Define id="calculo-de-servilleta">cuenta de servilleta</Define>. Son números redondos, y sirve para saber qué es lo grande antes de escribir nada. Con las chispas de la segunda fila sale así:
+
+1. `malloc` pone los objetos de 112 bytes cada 128, y los campos que usa el bucle caen casi siempre en dos <T id="linea-de-cache">líneas de caché</T>. El puntero que hay que leer para llegar son 8 bytes, un octavo de línea. En total, 2,13 líneas.
+2. Esperar 2,13 líneas a 200 ciclos son 426. Las cuentas son tres de multiplicar y sumar y una suma suelta, unos 35.
+3. 400 000 chispas por 461 ciclos son 184 millones.
+
+A 3 GHz, un fotograma tiene 50 millones de ciclos. No cabe ni de lejos, y de cada trece ciclos, doce son de esperar.
+
+<Ecuacion id="ec-calculo-de-servilleta" />
+
+<Instrumento id="ins-cuentas-de-servilleta" />
+
+La cuenta se puede hacer una sola vez para todo el juego. En 50 millones de ciclos caben 250 000 esperas de 200, y ese es el presupuesto de un fotograma, 250 000 líneas para repartir entre todos los sistemas.
+
+<Predice
+  id="lineas-de-cada-manera"
+  pregunta="Los objetos desordenados piden 853 743 líneas, el 341,5 % del presupuesto. Si se guardan en un array, uno detrás de otro y sin punteros, ¿cuánto piden?"
+  ejemplo="diseno-orientado-a-datos/chispas"
+  paso="lineas"
+>
+  <Opcion>Menos del 100 %, y ya cabe</Opcion>
+  <Opcion correcta>El 280 %</Opcion>
+  <Opcion>Lo mismo, el 341,5 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="diseno-orientado-a-datos/chispas" paso="lineas" />
+
+Se ahorran los punteros y lo que `malloc` deja entre un objeto y el siguiente. Los 112 bytes siguen viajando, y son 1,75 líneas por chispa. Lo que baja la cuenta de verdad es la tercera fila, que solo guarda lo que el bucle usa.
+
+  </Respuesta>
+</Predice>
+
+<Nota titulo="Cómo se ha contado">
+
+Con `callgrind`, como en el capítulo de la caché. Ejecuta el programa instrucción a instrucción y apunta las líneas que no están en una caché de 1 MiB. Antes de cada paso se tocan 8 MiB de otras cosas, que es lo que hace el resto de un juego entre un fotograma y el siguiente.
+
+</Nota>
+
+### La servilleta no dice cuánto va a tardar
+
+Pasados a tiempo, los 184 millones de ciclos son 61 ms, y el portátil ha tardado 19,6. A los objetos seguidos les salen 51 y han tardado 3,4. La cuenta se queda siempre por encima, y más cuanto más en orden se recorre.
+
+Supone que las líneas se esperan de una en una. Un procesador que <T id="ejecucion-fuera-de-orden">ejecuta fuera de orden</T> tiene varias pedidas a la vez, y cuando ve que van seguidas las pide antes de que hagan falta, con la <T id="prebusqueda-por-hardware">prebúsqueda</T>. Para lo que va en orden acierta más la otra cuenta, la de <C id="datos-y-cache" a="de-los-bytes-al-tiempo">De los bytes al tiempo</C>. Son 112 bytes de ida y 112 de vuelta por chispa, y con los 33,73 GB por segundo que llegó a dar la memoria de este portátil salen 2,7 ms.
+
+La servilleta vale para otra cosa. Dice que casi todo el tiempo se va en esperar, y que afinar las multiplicaciones no servirá de nada. También dice cuándo no hay que tocar nada. Con la misma clase y 200 chispas en lugar de 400 000, salen estas líneas:
+
+<Salida ejemplo="diseno-orientado-a-datos/chispas" paso="pocas" />
+
+## De cada línea se usa solo un trozo
+
+<Desarrolla tema="bytes-desperdiciados" />
+
+La memoria viaja en líneas de 64 bytes, y un bucle que mira 4 bytes en cada una tira los otros 60. En los dos ejemplos de Acton se aprovechan 8 bytes de 64 y 4 de 64. Uno y otro desperdician alrededor del 90 % de lo que traen <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 106 a 109" />. Para saber cuánto desperdicia el tuyo hacen falta dos listas, la de los campos con su sitio y la de los que toca el bucle. La primera la puede dar el propio programa:
+
+<Salida ejemplo="diseno-orientado-a-datos/chispas" paso="campos" />
+
+Al mover una chispa se lee la dirección de la tabla virtual para saber a qué función llamar. Luego se mira `activa`, y se usan la posición, la velocidad y la edad. Son 8, 1, 8, 8 y 4 bytes, 29 de 112. El nombre va en medio y ocupa más que todo eso junto.
+
+<Lamina id="lam-linea-de-cache-desperdiciada" recorrido="de-112-a-20" />
+
+Lo que hace falta para mover una chispa son cinco números. Los demás campos se guardan en otro array, con el mismo orden, y los usará quien pinte. Es la separación en <T id="caliente-y-frio">calientes y fríos</T>:
+
+<Codigo ejemplo="diseno-orientado-a-datos/chispas" archivo="chispas.hpp" region="justa" />
+
+Cada chispa ocupa 20 bytes y se usan los 20. En una línea caben tres y un trozo de la cuarta, y de 2,13 líneas por chispa se pasa a 0,31.
+
+Acton echa la misma cuenta en un ejemplo suyo. Con 32 elementos de 12 bytes, cada línea da para 5,33 vueltas del bucle. Como en su caso cada vuelta calcula unos 40 ciclos, hay 213 de trabajo por línea, que es más de lo que tarda en llegar la siguiente <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 113 a 117" />. Si el procesador la pide a tiempo, casi no se espera.
+
+La cuarta fila de la tabla de las líneas guarda cada campo en su propio array, en <T id="soa">columnas</T>, y sale lo mismo que la tercera. Este bucle usa los cinco campos, así que separarlos no ahorra nada. Otro que solo mirase la edad traería la quinta parte. Antes de elegir hay que saber qué bucles hay y qué lee cada uno, y por eso la pregunta de si es mejor un array de estructuras o una estructura de arrays no tiene respuesta sin un bucle delante.
+
+## Lo caro es no saber qué línea viene después
+
+<Desarrolla tema="arrays-contiguos" />
+
+Entre recorrer un array de punteros a objetos y un array de objetos hay dos diferencias que se ven en el código. Con punteros se lee uno más por chispa, y los objetos pueden estar en cualquier sitio del montón. En líneas, la primera es poca cosa, un octavo por chispa. La segunda apenas cambia la cuenta, porque un objeto suelto trae casi las mismas líneas que uno que va seguido.
+
+Y sin embargo, de 19,6 a 3,4 ms hay casi seis veces. La pista está en la primera fila de la tabla del principio, que tarda 4,2 ms. También son objetos sueltos y también se llega a ellos por punteros, pero como se crearon uno detrás de otro, `malloc` los puso en fila. El procesador ve que las direcciones avanzan siempre igual y pide las líneas por adelantado. En cuanto los punteros se desordenan ya no hay nada que ver, y cada chispa se empieza a pedir cuando le toca.
+
+En el laboratorio puedes seguir los dos caminos por la memoria.
+
+<Laboratorio id="lab10" escena="arquitecturas/objetos-desperdigados" />
+
+Un array de objetos no se puede desordenar de esa manera. Si se cambia el orden, los que se mueven son los objetos, y siguen estando seguidos. A cambio, ninguna dirección es para siempre, y quien quiera acordarse de una chispa tiene que guardar un número en vez de un puntero. Cómo se hace está en <C id="datos-y-cache" a="quién-sigue-encontrando-a-carla">Quién sigue encontrando a Carla</C>.
+
+Con los objetos recién creados, el programa de la primera fila parece bueno. Quien lo mida al arrancar el juego no encontrará el problema, porque aparece después de un rato de partida.
+
+## La misma cuenta puede tardar cincuenta veces más
+
+<Desarrolla tema="mismo-calculo-cincuenta-veces-mas-lento" />
+
+Mientras preparaba su capítulo sobre este asunto, Robert Nystrom escribió dos programas pequeños, parecidos a un juego, que hacían exactamente el mismo cálculo. Solo se distinguían en cuántos fallos de caché provocaban, y uno era cincuenta veces más lento que el otro. Avisa enseguida de que hay muchos peros. Otra máquina tiene otras cachés, una consola se parece poco a un PC y un PC a un móvil <F id="15_lib_2014_nystrom_gpp_data_locality" en="«Wait, data is performance?»" />.
+
+El programa rápido no se consigue siempre. Vamos a hacer uno como los suyos y a cambiar lo que tiene alrededor. Hay 20 000 entidades, y cada una apunta a sus tres componentes. En cada fotograma se actualiza uno de los tres, y de él solo cambian 4 bytes. Se puede ir de entidad en entidad:
+
+<Codigo ejemplo="diseno-orientado-a-datos/entidades" archivo="entidades.cpp" region="entidad" />
+
+O tener juntos todos los componentes de la misma clase y recorrerlos:
+
+<Codigo ejemplo="diseno-orientado-a-datos/entidades" archivo="entidades.cpp" region="seguidos" />
+
+<Predice
+  id="componentes-gordos"
+  pregunta="Con componentes de 4 bytes, ir saltando trae 21 veces más líneas. ¿Y si el componente ocupa 64 bytes, de los que se siguen cambiando 4?"
+  ejemplo="diseno-orientado-a-datos/entidades"
+  paso="contar"
+>
+  <Opcion>Más de 21 veces, porque hay más memoria que traer</Opcion>
+  <Opcion>Las mismas 21, porque los accesos son los mismos</Opcion>
+  <Opcion correcta>Unas 2 veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="diseno-orientado-a-datos/entidades" paso="contar" />
+
+Cada componente de 64 bytes llena una línea, vaya seguido o suelto. Lo único que se ahorra es pasar por la entidad.
+
+  </Respuesta>
+</Predice>
+
+Nystrom cambió después un bucle parecido a este, de punteros a componentes seguidos, y midió otra vez cincuenta veces de diferencia <F id="15_lib_2014_nystrom_gpp_data_locality" en="«Contiguous arrays»" />. El último bloque explica por qué no hay que esperar esa cifra. Es el mismo programa con una caché de 32 MiB. Ahí cabe todo, y después del primer fotograma no se vuelve a traer nada. La ventaja de tener los datos seguidos depende de lo que ocupan, de lo que se usa de ellos y de la caché que haya, y las tres cosas cambian de un programa a otro.
+
+## Un programa coge unos datos y los convierte en otros
+
+<Desarrolla tema="programas-que-transforman-datos" />
+
+Acton empieza su charla diciendo para qué sirve un programa. «The purpose of all programs, and all parts of those programs, is to transform data from one form to another» <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 29" />. Todos los programas, y todas las partes de esos programas, están para convertir unos datos en otros. De ahí saca que, si los datos son distintos, el problema es distinto <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 33" />. Mover 200 chispas y mover 400 000 se escribe igual, y el primero está resuelto con cualquier clase.
+
+Una <Define id="transformacion-de-datos">transformación de datos</Define> es un trozo de programa del que se sabe qué entra y qué sale. La batalla tiene tres con las chispas:
+
+- Mover coge la posición, la velocidad y la edad de las que están encendidas y devuelve otras. Son 400 000, en todos los fotogramas.
+- Apagar coge la edad y lo que tiene que durar cada una, y devuelve los números de las que han terminado. Salen unos pocos miles.
+- Pintar coge la posición, el color y la textura, y devuelve la lista de lo que hay que mandar a la tarjeta gráfica. Solo entran las que se ven.
+
+La clase del principio esconde todo esto. Desde fuera se ve que tiene una función `avanza`, y para saber lo que lee hay que abrirla. En la lista se ve que mover y pintar solo comparten la posición, y por eso el color no tiene que viajar cuando se mueve. Se ve también que apagar devuelve algo mucho más pequeño que lo que recibe, y quizá se pueda hacer sin mirarlas todas.
+
+El segundo principio de Richard Fabian va por ahí. Dice que los datos son también con qué frecuencia llegan, cuántos hay, qué forma tienen y qué valores son probables, y que quien piensa que todo esto va de fallos de caché se queda con una parte <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data and statistics»" />. En la lista de arriba, que las que terminan sean pocas es un dato más, y decide el diseño tanto como los 112 bytes.
+
+## Donde hay uno, hay muchos
+
+<Desarrolla tema="donde-hay-uno-hay-muchos" />
+
+`avanza` está escrita para una chispa, y nadie tiene nunca una sola. Acton lo da como una regla práctica, que donde hay uno hay muchos, y añade que hay que mirar también a lo largo del tiempo <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 40" />.
+
+Una función que recibe una chispa decide para una chispa. Pregunta si está encendida, calcula la gravedad por el paso y mira qué clase es, y vuelve a hacerlo todo con la siguiente. Una que recibe el array decide una vez para todas. Lo que no depende de la chispa se calcula antes del bucle, y el compilador ve el bucle entero. Eso se nota aunque los datos estén en el mismo sitio. En una prueba de más abajo, el bucle que le suma la velocidad a cada posición son 2 instrucciones por chispa. Otro igual de sencillo, que llama a una función con cada una, son 9.
+
+Si algún día hace falta mover una suelta, se le pasa un trozo de array con un elemento. Al revés no se puede. De una función que mueve una no sale otra que mueva muchas sin repetir muchas veces lo mismo.
+
+Con el tiempo pasa igual, y se ve menos. El jugador es uno, pero a 60 imágenes por segundo, en una hora de partida se han procesado 216 000 jugadores, y casi todos son idénticos al anterior. Puesto en fila, uno por fotograma, lo que parecía único resulta ser un array larguísimo en el que casi nada cambia. En ese array se encuentra lo que se puede guardar de un fotograma a otro, y también lo que no hace falta preguntar.
+
+## Los datos no son las cosas del juego
+
+<Desarrolla tema="el-dato-no-es-el-dominio" />
+
+Un bosque de 256 por 256 casillas puede arder. Lo primero que se le ocurre a mucha gente es una clase `Casilla`, porque en el juego hay casillas:
+
+<Codigo ejemplo="diseno-orientado-a-datos/mapa" archivo="mapa.cpp" region="objetos" />
+
+Son 65 536 objetos, y cada uno sabe dónde está, cómo se llama y quiénes son sus vecinas. Fabian usa un mapa de ese tamaño para enseñar su primer principio, que los datos no son el mundo del que trata el programa <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data is not the problem domain»" />. En la memoria no hay hierba. Hay un número, y quien lo lee sabe que significa hierba. Si se escribe el programa mirando el bosque sale la clase, y si se mira lo que necesita el fuego sale un byte por casilla. Dónde está cada una ya lo dice su lugar en el array, y sus vecinas son la anterior, la siguiente y las que están una fila más allá.
+
+<Codigo ejemplo="diseno-orientado-a-datos/mapa" archivo="mapa.cpp" region="bytes" />
+
+Tras 300 pasos, el fuego ha llegado a las mismas casillas en los dos:
+
+<Salida ejemplo="diseno-orientado-a-datos/mapa" paso="igual" />
+
+<Salida ejemplo="diseno-orientado-a-datos/mapa" paso="contar" />
+
+El segundo cuadro cuenta un paso del fuego. Se traen 81 veces menos líneas y se ejecuta la mitad de instrucciones, y además el mapa se guarda en el disco escribiendo los bytes tal cual.
+
+También se pierde algo. Al parar el programa de los objetos con un depurador se lee que esta casilla está en (12, 40), que es hierba y que tiene cuatro vecinas. En el otro se ve un 0. El significado ha pasado de los datos a las funciones que los leen, y quien solo tenga delante el array no sabe qué está mirando. Por eso conviene que las conversiones estén en pocos sitios y que la clase de suelo sea un `enum` con nombres, que cuesta lo mismo que el número.
+
+Cuando de algo hay veinte y cada uno es distinto, como los personajes principales de una historia, el objeto con nombre se entiende mejor y no hay nada que ganar.
+
+## Las encendidas, delante y seguidas
+
+<Desarrolla tema="activos-al-principio" />
+
+Las 400 000 chispas no están siempre encendidas. Lo corriente es reservar el sitio al arrancar el nivel y tener un `bool` en cada una:
+
+<Codigo ejemplo="diseno-orientado-a-datos/chispas" archivo="contar.cpp" region="preguntando" />
+
+El bucle trae de la memoria las 400 000 para saltarse casi todas. Nystrom propone que las encendidas vayan siempre al principio del array, y apuntar cuántas son <F id="15_lib_2014_nystrom_gpp_data_locality" en="«Packed data»" />. Para encender una se pone en el primer sitio libre, y para apagarla, la última encendida se copia encima y se cuenta una menos:
+
+<Codigo ejemplo="diseno-orientado-a-datos/chispas" archivo="chispas.hpp" region="delante" />
+
+El `bool` ya no hace falta. Si el número de una chispa es menor que `activas`, está encendida.
+
+<Salida ejemplo="diseno-orientado-a-datos/chispas" paso="activas" />
+
+<Instrumento id="ins-activos-delante" />
+
+Al preguntar se traen las mismas 150 003 líneas haya las que haya encendidas. Los saltos fallados son peores cuantas más dudas hay. Con la mitad encendidas y sin ningún orden, el procesador se equivoca la mitad de las veces al adivinar el `if`, y cada equivocación tira el trabajo que llevaba adelantado, como se ve en <C id="prediccion-de-saltos" />. Con las encendidas delante solo falla al empezar y al acabar.
+
+<Predice
+  id="apagar-al-recorrer"
+  pregunta="Se recorren las encendidas y se apagan las que ya han durado bastante, con `for (i = 0; i < c.activas; ++i)` y un `apaga(i)` dentro. ¿Qué sale?"
+  ejemplo="diseno-orientado-a-datos/chispas"
+  paso="apagar"
+>
+  <Opcion>Se apagan las que tienen que apagarse</Opcion>
+  <Opcion correcta>Quedan encendidas algunas que ya deberían estar apagadas</Opcion>
+  <Opcion>Se apaga alguna que todavía no debía</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="diseno-orientado-a-datos/chispas" paso="apagar" />
+
+Al apagar la número 7, en el sitio 7 cae la última, y el `++i` pasa a la 8 sin haberla mirado. Si esa también había terminado, sigue encendida un fotograma más.
+
+<Codigo ejemplo="diseno-orientado-a-datos/chispas" archivo="apagar.cpp" region="apagar" />
+
+  </Respuesta>
+</Predice>
+
+El precio está en el orden. Cada vez que se apaga una, otra cambia de sitio, y quien se hubiera apuntado su número encuentra a otra distinta. El <T id="conjunto-disperso">conjunto disperso</T> lo arregla con otro array que dice en qué sitio está cada una. Y una chispa ya no puede apagarse sola, porque no sabe en qué lugar del array está. Lo tiene que hacer quien guarda el array, que es lo que avisa Nystrom al final de ese apartado.
+
+## Si tiene fila, hay que procesarla
+
+<Desarrolla tema="procesar-por-existencia" />
+
+Diez mil naves, y a veces alguna arde. La que arde pierde vida hasta que se apaga:
+
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="estados.cpp" region="pregunta" />
+
+Este `if` se ejecuta diez mil veces, y casi siempre la respuesta es que no. Se puede llevar la idea de antes un poco más lejos y tener una tabla solo para las que arden, con el número de la nave y lo que le queda:
+
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="estados.cpp" region="tabla" />
+
+No hay ningún `if (arde)`. Que la nave tenga una fila en la tabla es la respuesta, y para que empiece a arder se añade una. Fabian lo llama <Define id="procesamiento-existencial">procesamiento existencial</Define>, y lo cuenta con la vida que se recupera poco a poco. Quien está sano no necesita recuperar nada, quien está muerto no puede, y los que quedan son pocos. En lugar de preguntar a todos, tiene una tabla de heridos <F id="15_lib_2018_fabian_dodbook_03_existential_processing" en="«Don't use booleans»" />.
+
+Con tres de cada cien naves ardiendo, un fotograma cuesta esto:
+
+<Salida ejemplo="diseno-orientado-a-datos/estados" paso="arden" />
+
+La fila de en medio pregunta igual que la primera, con el `bool`, la vida y el tiempo en columnas separadas. Trae pocas líneas, porque en una caben 64 `bool`. Pero ejecuta las mismas instrucciones, y el procesador se equivoca al adivinar las mismas veces. La tabla ahorra las tres cosas, porque el trabajo que no hay que hacer no aparece por ninguna parte.
+
+<Instrumento id="ins-tablas-por-estado" />
+
+### Una tabla por clase
+
+Lo mismo sirve para decidir qué función toca. Las naves son de cuatro clases, y cada una piensa a su manera. Con funciones virtuales, como en <C id="herencia-y-despacho" />, cada objeto lleva la dirección de su tabla y el procesador tiene que adivinar en cada nave adónde va a saltar.
+
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="estados.cpp" region="por-clase" />
+
+Aquí cada clase tiene su array. El tipo de una nave es el array en el que está, y no se apunta en ningún otro sitio. Cada bucle llama siempre a la misma función:
+
+<Salida ejemplo="diseno-orientado-a-datos/estados" paso="clases" />
+
+De 7486 saltos fallados quedan 34. Quien escribe `piensan` tiene que conocer todas las clases, y añadir una quinta es tocar esa función. Con objetos y funciones virtuales, la quinta puede venir en otro archivo sin que el bucle se entere. Las cinco maneras de hacer esto, con lo que cuesta añadir un tipo en cada una, son el tema de <C id="cinco-arquitecturas" />.
+
+### Mudarse de tabla también se paga
+
+Si cada nave tiene un estado de cuatro posibles, puede haber cuatro tablas y pasar la nave de una a otra cuando cambia. Fabian avisa de que mover filas tiene un coste, y de que un `enum` cuyo valor cambia mucho es mejor dejarlo como está <F id="15_lib_2018_fabian_dodbook_03_existential_processing" en="«Don't use enums quite as much»" />. Mudarse es copiar la fila, tapar el hueco con la última y apuntar dónde ha quedado cada una:
+
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="mudar.hpp" region="mudanza" />
+
+Hay 100 000 naves de 64 bytes, y en cada fotograma se trabaja con las que están en uno de los cuatro estados. ¿Cuántas tienen que cambiar de estado para que gane el `enum`? Nosotros lo calculamos en una servilleta y nos equivocamos dos veces. Está más adelante, en <C id="diseno-orientado-a-datos" a="predice-cambia-una-cosa-y-vuelve-a-medir">Predice, cambia una cosa y vuelve a medir</C>.
+
+## Un `bool` que casi nunca cambia no dice casi nada
+
+<Desarrolla tema="booleanos-que-casi-no-dicen-nada" />
+
+En el juego de Acton había un objeto con un `bool` que decía si tenía que soltar algo en ese fotograma. Grabó lo que valía durante 10 000 fotogramas, comprimió el archivo con un `zip` y salieron 915 bytes. Son 0,732 bits por fotograma <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 139 a 143" />. Para leerlo se traían unas dos líneas en cada fotograma, que en los 10 000 son 1 280 000 bytes <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 146 a 148" />.
+
+Comprimir es una manera práctica de saber cuánto dice algo. Un compresor quita lo que se puede adivinar, y si el valor de ahora es casi siempre el de antes, se adivina casi siempre. También se puede calcular. Si lo que se guarda es «ha cambiado» o «no ha cambiado», y cambia con probabilidad `p`, los bits que dice cada fotograma son la entropía de Claude Shannon:
+
+<Codigo ejemplo="diseno-orientado-a-datos/interruptor" archivo="bits.py" region="entropia" />
+
+Hemos inventado cuatro interruptores y los hemos comprimido:
+
+<Salida ejemplo="diseno-orientado-a-datos/interruptor" paso="medir" />
+
+El primero es una moneda, y dice un bit entero en cada fotograma. No hay quien lo comprima. El que cambia una vez por minuto dice cuatro milésimas de bit, y para leerlo se traen los 64 bytes de su línea.
+
+Lo que se hace en su lugar depende de por qué cambia:
+
+- Si es un estado que tienen pocos, se convierte en estar o no en una tabla, como las naves que arden.
+- Si cambia porque pasa el tiempo, se guarda cuándo va a cambiar. Con las horas en una lista ordenada, en cada fotograma se mira solo la primera. Así propone Fabian esperar a que un herido empiece a recuperarse <F id="15_lib_2018_fabian_dodbook_03_existential_processing" en="«Don't use booleans»" />.
+- Si de verdad hay que preguntárselo a muchos, los `bool` van juntos. En una línea caben 512 bits, y Acton señala que se estaba usando uno <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 151" />.
+
+## Cada dato en un solo sitio, con su clave
+
+<Desarrolla tema="tablas-normalizadas" />
+
+Las naves llevan cañones, y cada cañón es de una clase que hace cierto daño. La hoja de cálculo de quien diseña el juego lo tiene todo en una tabla con una fila por cañón. Esta es la misma información repartida en tres, con SQLite:
+
+<Codigo ejemplo="diseno-orientado-a-datos/tablas" archivo="hangar.py" region="tres" />
+
+<Salida ejemplo="diseno-orientado-a-datos/tablas" paso="hangar" />
+
+Repartirla así se llama normalizar, y es de cuando se inventaron las bases de datos relacionales. Fabian aplica las mismas reglas a los datos de un nivel <F id="15_lib_2018_fabian_dodbook_02_relational_databases" en="«Normalising your data» y «Normalisation»" />. Las tres primeras se pueden contar con las naves.
+
+La *primera forma normal* pide un solo valor en cada casilla, sin listas. Una nave con tres cañones no lleva una lista de cañones, son tres filas. Lo que distingue una fila de otra es su *clave*, que aquí son dos columnas, la nave y el hueco donde va montado.
+
+La *segunda* pide que lo demás dependa de la clave entera. En la tabla `junta`, el modelo depende solo de la nave, y por eso se repite tantas veces como cañones tenga. Se va a la tabla `naves`.
+
+La *tercera*, que dependa de la clave y no de otra columna. Todos los láseres hacen el mismo daño, así que el daño es cosa de la clase, y se va a `clases`. William Kent lo resumió en una frase que Fabian recoge, «the key, the whole key, and nothing but the key», la clave, toda la clave y nada más que la clave.
+
+Se ve al cambiar algo. Subir el daño del láser son 4167 filas en la primera tabla y una en la última. En la primera, además, basta con que un cambio se quede a medias para que haya láseres de 12 y láseres de 15.
+
+En un juego que está corriendo, estas tablas son arrays, y la clave de una nave es su posición. No hace falta ninguna base de datos dentro. Lo que se aprovecha es el reparto, y que casi todo lo que pasa en el juego se convierte en añadir, quitar o cambiar filas.
+
+### Juntar dos tablas en una pasada
+
+Lo repartido hay que volver a juntarlo. El fuego gasta también el escudo, y hace falta saber qué naves están a la vez en la tabla de las que arden y en la de las que tienen escudo. Si las dos van ordenadas por nave, se recorren juntas, avanzando siempre en la que se ha quedado atrás:
+
+<Codigo ejemplo="diseno-orientado-a-datos/tablas" archivo="juntar.cpp" region="a-la-vez" />
+
+<Salida ejemplo="diseno-orientado-a-datos/tablas" paso="juntar" />
+
+Cuando arden pocas, sale a cuenta buscar cada una en la otra tabla, que son unas trece comparaciones por nave. Cuando arden miles, ir a la vez hace siete veces menos. Además se leen las dos siempre hacia delante, y la prebúsqueda sabe lo que viene.
+
+Así, casi todo el juego son unas tablas que entran en una función y otras que salen. Si la función no escribe en nada que no sea lo suyo, las filas se pueden repartir entre varios hilos sin que se molesten. Fabian lo llama proceso en flujo, y es como trabajan los programas de una tarjeta gráfica <F id="15_lib_2018_fabian_dodbook_02_relational_databases" en="«Stream Processing»" />. Con <C id="trabajos-del-fotograma" /> ya sabes qué hacer con esas filas.
+
+## Busca donde lo dejaste y ordena solo lo que vas a usar
+
+<Desarrolla tema="buscar-y-ordenar-con-datos" />
+
+Un personaje anda, y su animación son 600 posturas, una cada décima de segundo. En cada fotograma hay que encontrar entre qué dos está. Es una búsqueda en un array ordenado, y con mil personajes se hace mil veces.
+
+<Codigo ejemplo="diseno-orientado-a-datos/buscar" archivo="claves.cpp" region="claves" />
+
+La primera función busca en el array de posturas, que son 44 bytes cada una. En cada salto de la búsqueda trae una línea para mirar un tiempo de 4 bytes. La segunda busca en los tiempos solos, y cuando ya está cerca, los que quedan van en la misma línea. La tercera no busca. Entre un fotograma y el siguiente pasan 17 milésimas, y la postura de ahora es la de antes o la siguiente.
+
+<Salida ejemplo="diseno-orientado-a-datos/buscar" paso="contar" />
+
+Cada cifra es de un personaje en un fotograma. De las tres, la que menos se parece a un algoritmo de búsqueda es la que gana, porque usa algo que se sabe de los datos. Fabian hizo una prueba parecida en un i5-4430. Buscando en las claves enteras tardaba 11,13 ms, y 7,79 con los tiempos aparte. Le quedaba sitio en la línea donde estaban los punteros a las claves, metió ahí un índice con once tiempos repartidos y bajó a 1,45 ms, recorriéndolo de uno en uno <F id="15_lib_2018_fabian_dodbook_06_searching" en="«Data-oriented Lookup»" />.
+
+### ¿Hace falta ordenarlas todas?
+
+Hay 10 000 luces, y la tarjeta admite las ocho más cercanas. Fabian dice que buscar el mínimo es un problema de ordenar <F id="15_lib_2018_fabian_dodbook_06_searching" en="«Finding lowest or highest is a sorting problem»" />, y lo primero que recomienda antes de ordenar es preguntarse si hace falta <F id="15_lib_2018_fabian_dodbook_07_sorting" en="«Do you need to?»" />. Ordenar del todo da mucho más de lo que se ha pedido:
+
+<Salida ejemplo="diseno-orientado-a-datos/buscar" paso="cerca" />
+
+Las cinco dan las mismas ocho luces, que es lo que comprueba la segunda columna. Con `std::partial_sort`, la segunda fila, se hacen unas dieciséis veces menos comparaciones, y además salen en orden.
+
+La cuarta fila es para cuando se necesita el orden completo. Las luces de ahora están casi en el mismo orden que hace un fotograma, y sobre algo casi ordenado, este repaso solo mueve las que se han adelantado a su vecina:
+
+<Codigo ejemplo="diseno-orientado-a-datos/buscar" archivo="cerca.cpp" region="insercion" />
+
+Si se guarda el orden de un fotograma para otro, son 13 275 comparaciones. Si se tira y se empieza de cero, la misma función hace 25 millones, que es la última fila. Un algoritmo malo para unos datos cualesquiera es el mejor para estos, y lo que lo decide es cuánto se mueven las luces entre un fotograma y el siguiente.
+
+## El compilador relee lo que no puede dar por seguro
+
+<Desarrolla tema="accesos-fantasma" />
+
+Las chispas están ya en columnas, y alguien las vuelve a meter en una clase para tenerlas recogidas. De paso apunta cuáles se ven:
+
+<Codigo ejemplo="diseno-orientado-a-datos/bucles" archivo="fantasma.cpp" region="miembros" />
+
+En cada vuelta hacen falta dos lecturas, `x[i]` y `vx[i]`.
+
+<Predice
+  id="lecturas-por-vuelta"
+  pregunta="Compilado con `-O3`, ¿cuántas veces lee la memoria en cada vuelta?"
+  ejemplo="diseno-orientado-a-datos/bucles"
+  paso="ensamblador"
+>
+  <Opcion>2, las que hacen falta</Opcion>
+  <Opcion>4, porque también lee `dt` y `borde`</Opcion>
+  <Opcion correcta>8</Opcion>
+  <Respuesta>
+
+<Diseccion id="dis-bucle-con-lecturas-fantasma" />
+
+Las otras seis son los seis miembros de la clase, que no cambian en todo el bucle. Con `-O2` y con `-O3` sale lo mismo.
+
+  </Respuesta>
+</Predice>
+
+Son <Define id="acceso-fantasma">accesos fantasma</Define>, el nombre que les da Acton <F id="15_pap_2014_acton_data_oriented_design_cppcon" en="diap. 132 a 138" />. En lo que has escrito no están, y las hace el programa en cada vuelta. No tienen nada que ver con la <T id="lectura-fantasma" adelanto="Una búsqueda que, repetida dentro de la misma transacción, encuentra filas nuevas que ha metido otra.">lectura fantasma</T> de las bases de datos.
+
+El compilador no puede hacer otra cosa. `x`, `visible` y los demás son miembros, y se llega a ellos por `this`, que es un puntero. El bucle escribe a través de otros punteros, y nadie le ha dicho que no lleven al propio objeto. Es el <T id="aliasing">aliasing</T> de <C id="punteros-y-arrays" />. La regla de los tipos descarta unos cuantos casos. Al escribir un `float` en `x[i]` no puede haber cambiado un puntero, pero sí `dt` o `borde`, que son `float`. Y al escribir en `visible[i]` puede haber cambiado cualquier cosa, porque un `std::uint8_t` es un `unsigned char`, y con ese tipo se puede llegar a cualquier objeto.
+
+La solución de Acton es copiar los miembros en variables locales antes del bucle. A una variable cuya dirección no ha salido de la función no puede llegar nadie más:
+
+<Codigo ejemplo="diseno-orientado-a-datos/bucles" archivo="fantasma.cpp" region="copias" />
+
+Hemos probado otras tres, que solo tocan las declaraciones:
+
+<Salida ejemplo="diseno-orientado-a-datos/bucles" paso="fantasmas" />
+
+Cambiar `std::uint8_t` por `bool` quita la mitad de las lecturas con `-O2`, porque un `bool` solo puede haber cambiado otro `bool`. Quedan las de `dt` y `borde`. Con `-O3`, GCC comprueba una vez, antes de empezar, que `x` no los pisa, y sale lo mismo que con las copias. En los punteros, que es donde parece que hay que ponerlo, `__restrict` no sirve de nada. Donde sirve es en la función, `void avanza() __restrict`, porque el puntero del que hay que prometer algo es `this`. Las dos cosas son extensiones de GCC y de Clang, y las copias funcionan en cualquier compilador.
+
+Con `-O3`, además, desaparecen tres de cada cuatro instrucciones. No es por las lecturas. Mientras `cuantas` pueda cambiar a mitad del bucle, el compilador no sabe cuántas vueltas va a haber, y no hace cuatro chispas a la vez.
+
+En Rust, el bucle con los mismos seis miembros sale bien a la primera:
+
+<Salida ejemplo="diseno-orientado-a-datos/en-rust" paso="contar" />
+
+Mientras existe la `&mut self` nadie más puede llegar al objeto, y rustc se lo dice a LLVM, que es quien genera las instrucciones. Las de más en la primera fila son las que comprueban que `i` no se sale de los tres vectores.
+
+## Quítale motivos para ir de uno en uno
+
+<Desarrolla tema="ayudar-al-compilador" />
+
+Un registro de 16 bytes guarda cuatro `float`, y una instrucción los suma a la vez, como se explica en <C id="simd" />. El compilador lo hace por su cuenta si está seguro de que el resultado es el mismo. Estos son ocho bucles sobre columnas de 100 000 números, con GCC y `-O3`:
+
+<Salida ejemplo="diseno-orientado-a-datos/bucles" paso="contar" />
+
+`mueve` es el de las posiciones, y son 2 instrucciones por elemento. Los demás tienen algo que estorba.
+
+`llama` usa una función que está en otro archivo. El compilador no sabe lo que hace, y tiene que llamarla con los elementos de uno en uno.
+
+`apaga_a_veces` y `apaga_siempre` hacen lo mismo:
+
+<Codigo ejemplo="diseno-orientado-a-datos/bucles" archivo="bucles.cpp" region="si" />
+
+La primera escribe solo cuando la chispa se ha pasado de tiempo. El compilador no puede inventarse una escritura que tú no has pedido, porque otro hilo podría estar mirando ese sitio, y deja el salto. Como las edades no llevan ningún orden, el procesador falla en casi la mitad. La segunda escribe siempre, a veces lo mismo que había, y no hay ningún salto que adivinar.
+
+Otra manera de quitar los fallos es que los datos vayan en orden. Fabian midió un bucle con una condición sobre datos al azar y sobre los mismos datos ordenados, y pasó de 4,40 a 1,15 ms. Con un trabajo tan sencillo que el compilador lo resolvía sin saltos, ordenar no servía de nada, 0,80 y 0,76 <F id="15_lib_2018_fabian_dodbook_09_helping_the_compiler" en="«Branch prediction»" />.
+
+`busca` se para en la primera que encuentra, y mirar las cuatro siguientes sería leer donde a lo mejor ya no hay array. `arrastra` suma a cada elemento el anterior, que se acaba de calcular, y ahí no hay nada que hacer a la vez.
+
+La suma es el caso más interesante, porque parece que no le estorba nada:
+
+<Codigo ejemplo="diseno-orientado-a-datos/bucles" archivo="bucles.cpp" region="orden" />
+
+<Salida ejemplo="diseno-orientado-a-datos/bucles" paso="sumas" />
+
+Con números con coma, sumar en otro orden da otro resultado, como viste en <C id="error-numerico" />. El compilador respeta el orden que has escrito, y suma de uno en uno. Al llevar ocho montones a la vez, quien ha cambiado el orden eres tú, y él ya puede usar los registros enteros. Son tres veces menos instrucciones, y dos décimas de diferencia en casi 10 000. Fabian lo dice de otra manera, que si el compilador no puede saber que el orden te da igual, no puede adelantar trabajo <F id="15_lib_2018_fabian_dodbook_09_helping_the_compiler" en="«Reducing order dependence»" />.
+
+Entre hilos, lo que estorba es escribir en la misma línea aunque sea en bytes distintos, la <T id="comparticion-falsa">compartición falsa</T>. Se evita acumulando en una variable de cada hilo y juntando al final. Fabian cuenta que, para enseñarla con un ejemplo pequeño, tuvo que compilar sin optimizar, porque el compilador ya guardaba la suma en un registro <F id="15_lib_2018_fabian_dodbook_09_helping_the_compiler" en="«False sharing»" />. Antes de arreglarla, comprueba que la tienes.
+
+## Predice, cambia una cosa y vuelve a medir
+
+<Desarrolla tema="definir-medir-analizar" />
+
+Fabian propone cinco pasos para optimizar, y los compara con los que usa Toyota para mejorar sus fábricas <F id="15_lib_2018_fabian_dodbook_08_optimisations" en="«A strategy for optimisation»" />. Con las chispas son estos:
+
+1. Definir el problema como lo ve quien juega, por ejemplo que la batalla del nivel tres va a 40 imágenes por segundo y tiene que ir a 60. Que haya que pasar las chispas a columnas es una solución, y todavía no toca.
+2. Medir cuánto tarda cada sistema en ese nivel, y volver a medirlo. Si no sale lo mismo antes de tocar nada, después no sabrás qué has conseguido.
+3. Analizar lo medido y buscar una causa. Aquí van las cuentas de servilleta, y aquí se escribe cuánto se espera ganar.
+4. Implementar el cambio, primero en un programa pequeño y aparte, y luego en el juego.
+5. Confirmar que ha servido, midiendo otra vez en el nivel tres y comparándolo con lo que se había escrito.
+
+La predicción se escribe antes para que se pueda fallar. Al preparar las tablas por estado hicimos la servilleta de mudar una nave. Hay que mirar en qué fila está y en qué tabla, leer la fila, escribirla en la otra tabla, traer la última para tapar el hueco y corregir dónde ha quedado. Son unas seis líneas. Con el `enum` dentro de la nave se traen las 100 000, y con tablas solo las 25 000 que están en el estado que interesa. Las 75 000 de ventaja, a cinco más por mudanza, se gastan con 15 000 mudanzas. Escribimos que con más de un 15 % de naves cambiando en cada fotograma ganaría el `enum`.
+
+<Predice
+  id="cuando-gana-el-enum"
+  pregunta="¿Con qué parte de las naves cambiando de estado en cada fotograma empieza a tardar menos el `enum` que las tablas?"
+  ejemplo="diseno-orientado-a-datos/reloj-de-estados"
+  paso="medir"
+>
+  <Opcion correcta>Hacia un 5 %</Opcion>
+  <Opcion>Alrededor del 15 %, como dice la servilleta</Opcion>
+  <Opcion>Ni siquiera con un 40 %</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="diseno-orientado-a-datos/reloj-de-estados" paso="medir" />
+
+Mientras no cambia ninguna, las tablas van más de cinco veces más rápido. Con un 5 % ya van igual, y con un 40 % tardan cuatro veces más que el `enum`.
+
+  </Respuesta>
+</Predice>
+
+Para saber dónde está el error hay que contar las líneas de verdad:
+
+<Salida ejemplo="diseno-orientado-a-datos/estados" paso="cambian" />
+
+Cada mudanza cuesta 1,7 líneas, y no seis. Una es la fila de la nave que se muda, que está en cualquier parte. Los dos arrays que dicen dónde está cada una suman menos de otra, porque en una línea caben los números de dieciséis naves. Y taparle el hueco sale casi gratis. La última fila de una tabla es la que se acaba de añadir o la de al lado, y sigue en la caché. La servilleta contaba como nuevas unas líneas que se acababan de usar.
+
+Corregir eso la empeora. Cambiar el `enum` de una nave tampoco es gratis, porque hay que ir a buscarla, y cuesta 0,9 líneas. Con una diferencia de 0,8, las 75 000 de ventaja no se gastarían hasta que cambiara un 90 %, y el reloj dice que basta con un 5. El segundo error es haber restado líneas como si todas costaran igual. Las 100 000 naves van seguidas, el procesador las pide por adelantado y salen a 5,1 ns cada una. Una mudanza cae en un sitio que nadie puede adivinar, y tarda 102 ns aunque sean menos de dos líneas. Cambiar el `enum` son 12, porque basta con saber qué nave es y el procesador va buscando varias a la vez, mientras que para mudarla hay que leer antes en qué fila está. Las líneas que ahorran las tablas eran de las baratas. Suman 0,42 ms, que a 90 ns de diferencia se gastan con unas 4600 mudanzas, y eso es un 5 %.
+
+La última columna cuenta lo mismo por otro lado. Ahí el estado se ha sacado de la nave y es un byte en su propio array, como el `bool` de las que arden:
+
+<Codigo ejemplo="diseno-orientado-a-datos/estados" archivo="mudar.hpp" region="aparte" />
+
+Preguntar a las 100 000 naves cuesta ahora 1563 líneas, y de las demás solo se traen las que interesan. Son casi cuatro veces menos líneas que con el estado dentro, y mientras no cambia ninguna tarda un poco más. Las naves de ese estado están salteadas y al procesador le cuesta anticiparse. Así que el aviso de Fabian se cumple aquí con los dos. Un `enum` que cambia mucho está bien donde está, y las tablas son para lo que cambia poco.
+
+De haber cambiado el programa sin escribir antes ese 15 %, habríamos visto que iba más rápido y no habríamos aprendido nada. Fabian insiste en el último paso por eso. Pide un informe con lo que se ha hecho y lo que ha salido, porque al escribirlo aparecen las medidas que no cuadran, y porque se lo ahorra al siguiente que tenga el mismo problema <F id="15_lib_2018_fabian_dodbook_08_optimisations" en="«Confirm»" />.
+
+Una medida rara vez dice toda la verdad. Las líneas de `callgrind` salen siempre iguales, y no dicen cuáles son caras. En la primera y la segunda fila del principio son casi las mismas, con una diferencia de cinco veces en el reloj. El reloj dice lo que pasa, pero cambia con la temperatura, con lo que haya abierto y con el procesador. Con las dos se entiende más que con cualquiera sola.
+
+## Probar una tabla es comparar dos listas
+
+<Desarrolla tema="mantener-datos-ordenados" />
+
+Para probar que un objeto se quema bien hay que construirlo, y con él lo que necesite, llamarle y preguntarle luego por su vida si tiene una función para eso. Con tablas, la prueba es la tabla que entra y la que tiene que salir:
+
+<Codigo ejemplo="diseno-orientado-a-datos/probar" archivo="probar.cpp" region="casos" />
+
+El tercer caso existe por el fallo de las chispas que se apagaban a medias. Fabian dice que no hace falta ni una biblioteca de pruebas, solo las dos tablas y una función que las compare <F id="15_lib_2018_fabian_dodbook_10_maintenance_and_reuse" en="«Unit testing»" />. Si el estado de un fallo son arrays, se pueden guardar en un archivo los de ese fotograma y repetirlo cien veces.
+
+Los punteros nulos desaparecen casi todos. Un puntero dice dónde está algo y además, sin que nadie lo haya pedido, si existe o no, y eso segundo hay que mirarlo en cada uso <F id="15_lib_2018_fabian_dodbook_10_maintenance_and_reuse" en="«Avoiding pointers»" />. Una fila que está en la tabla se puede procesar, y si no se podía, no tenía que estar.
+
+En su lugar aparece otro fallo. Una nave muere y su fila se queda en la tabla de las que arden:
+
+<Codigo ejemplo="diseno-orientado-a-datos/probar" archivo="probar.cpp" region="naves" />
+
+<Salida ejemplo="diseno-orientado-a-datos/probar" paso="probar" />
+
+El programa no se cae. Nace otra nave, le toca el número de la que murió y empieza a perder vida sin que la haya tocado nadie. Fabian lo reconoce y dice que es más fácil de encontrar que un puntero suelto, porque la regla es sencilla. Quien borra una nave borra sus filas de todas las tablas <F id="15_lib_2018_fabian_dodbook_10_maintenance_and_reuse" en="«Lifetimes»" />. Y se puede comprobar, como hace `huerfanas`, en todos los fotogramas mientras se desarrolla. Con un <T id="handle-con-generacion">handle con generación</T>, además, la fila vieja no confundiría a la nave nueva con la suya.
+
+También se pueden parar las mudanzas y los borrados a mitad de un fotograma y mirar las tablas. No hay nada escondido, y el fotograma siguiente depende solo de ellas.
+
+## Lo que Fabian les reprocha a los objetos
+
+<Desarrolla tema="la-critica-a-los-objetos" />
+
+Uno de los últimos capítulos de su libro es una lista de quejas. Son sus opiniones, y conviene saber en qué se apoyan.
+
+La primera es contra esconder el estado. Se hace para poder cambiar lo de dentro sin tocar lo de fuera, y él responde que quien usa la clase acaba dependiendo de cosas que nadie le había prometido, como el orden en que salen las cosas o que una función sea barata. Lo único que da garantías, dice, son las pruebas <F id="15_lib_2018_fabian_dodbook_11_whats_wrong" en="«Internalised state»" />. En la chispa del principio lo escondido era que `avanza` traía el color y el nombre.
+
+La segunda es contra pensar en uno. Pone un juego de ciudades en el que cada habitante calcula si es feliz, y para eso busca el camino hasta su trabajo, hasta el parque y hasta la fábrica. Son miles de búsquedas que se parecen mucho. Si lo calcula la ciudad, basta con un mapa de distancias a cada clase de edificio, y cada habitante lee el número que hay en su casilla <F id="15_lib_2018_fabian_dodbook_11_whats_wrong" en="«Instance oriented development»" />. Con la clase `Habitante` delante, esa solución no se le ocurre a nadie, porque no es de ningún habitante.
+
+La tercera es contra las jerarquías. En *Unreal Tournament*, la munición de la ametralladora era una munición de torneo, que era munición, que era algo que se recoge, que era algo del inventario, que era un actor, que era un objeto <F id="15_lib_2018_fabian_dodbook_11_whats_wrong" en="«Hierarchical design vs change»" />. Cada escalón fue una buena idea el día que se puso. El problema llega cuando el juego cambia y algo tiene que estar en dos ramas a la vez.
+
+Él mismo dice dónde no valen sus quejas. Un `FILE` de C, `malloc` y `free` o las capas de un controlador son grandes, hay pocos y lo que significan no cambia. Ahí un objeto con unas cuantas funciones es mejor que unas tablas a la vista de todos <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data can change»" /> <F id="15_lib_2018_fabian_dodbook_11_whats_wrong" en="«Divisions of labour»" />. También cuenta que muchos programas de móvil y de escritorio parecen necesitar menos este enfoque, y lo explica porque los juegos que se hacen para ellos piden menos <F id="15_lib_2018_fabian_dodbook_01_data_oriented_design" en="«Data-Oriented Design»" />. Nystrom recomienda asegurarse antes de que el problema son los fallos de caché, porque el código que sale suele ser más complicado <F id="15_lib_2014_nystrom_gpp_data_locality" en="«When to Use It»" />.
+
+Las dos maneras pueden estar en el mismo programa. El menú, el sonido y la conexión pueden ser objetos corrientes, y las chispas, cinco columnas como las de <C id="particulas-en-cpu" />. Lo que las separa se ve en una servilleta, cuántos hay y cada cuánto se tocan.
+
+## Ejercicios
+
+<Ejercicio id="la-servilleta-de-las-luces" titulo="Mil luces en una servilleta" tipo="lapiz">
+
+Una `Luz` ocupa 48 bytes. Guarda la posición y el radio, cuatro `float`, y otros 32 bytes con el color, el nombre de su textura y cosas del editor. En cada fotograma, un bucle mira la posición y el radio de todas para saber cuáles se ven. Van seguidas en un array que empieza al principio de una línea, y ninguna está en la caché.
+
+1. Con 1000 luces, ¿cuántas líneas trae? ¿Y si la posición y el radio van en su propio array?
+2. Con el precio de Acton, 200 ciclos por línea, ¿qué parte de un fotograma de 50 millones de ciclos son las dos?
+3. ¿Merece la pena separarlas? ¿Y con 200 000 luces?
+
+<Pista>
+
+Un array seguido trae sus bytes divididos entre 64, se use lo que se use de cada elemento, mientras los elementos sean más pequeños que una línea.
+
+</Pista>
+
+<Solucion>
+
+1. 48 000 bytes entre 64 son 750 líneas. Con la posición y el radio aparte son 16 000 bytes, 250 líneas.
+2. 150 000 ciclos y 50 000. Son un 0,3 % y un 0,1 % del fotograma.
+3. No. Se ganaría un 0,2 %, y habría dos arrays que mantener a la vez. Con 200 000 luces, la cuenta se multiplica por doscientos, y pasa del 60 % al 20 %. Ahí sí. Como el array va seguido, la prebúsqueda hará que las dos cifras de verdad sean bastante menores, pero la proporción entre ellas se mantiene.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="busca-el-cruce" titulo="Busca cuándo deja de importar el orden" tipo="instrumento">
+
+En el laboratorio de los objetos desperdigados, compara las dos historias, la de los objetos recién creados y la de los desordenados.
+
+1. Antes de darle, ¿en cuál de las dos toca más líneas el programa?
+2. Mira el camino que sigue en cada una. ¿Cuál de los dos podría adivinar un circuito que solo ve las direcciones?
+3. Aquí hay pocas partículas. ¿Qué tendría que pasar para que las dos tardasen lo mismo en un ordenador de verdad?
+
+<Pista>
+
+Piensa en la tabla de las 20 000 entidades y en su último bloque.
+
+</Pista>
+
+<Solucion>
+
+1. En ninguna. Son los mismos objetos en los mismos sitios, y las líneas son las mismas.
+2. El de los recién creados, que avanza siempre la misma distancia. En el otro, cada salto es distinto del anterior.
+3. Que cupieran en la caché. Con todas las líneas dentro no hay nada que pedir por adelantado, y da igual en qué orden se visiten. Es lo que pasa en el bloque de los 32 MiB. También se acercarían si por cada partícula hubiera tantas cuentas que la línea siguiente llegase antes de acabarlas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-la-pregunta" titulo="Las que arden, sin preguntar y sin olvidar" tipo="codigo">
+
+Escribe `apaga_lejanas`, que recibe la `Reserva` de chispas del capítulo y una distancia, y apaga las que tengan la `x` más allá. No puede haber ningún `bool` dentro de la chispa. Después escribe su prueba, con una tabla que entra y otra que sale. Elige los casos para que falle si alguien vuelve a poner el `++i` donde no va.
+
+<Pista>
+
+Con una sola chispa lejana, las dos versiones dan lo mismo.
+
+</Pista>
+
+<Pista>
+
+¿Qué cae en el hueco de la que apagas, y qué pasa si esa también está lejos?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="diseno-orientado-a-datos/lejanas" archivo="lejanas.cpp" region="apaga" />
+
+Para que la prueba vigile el `++i` hace falta que la última sea lejana y que haya otra lejana antes. Al apagar la primera cae en su sitio la última, y el `++i` de más se la salta:
+
+<Codigo ejemplo="diseno-orientado-a-datos/lejanas" archivo="lejanas.cpp" region="prueba" />
+
+<Salida ejemplo="diseno-orientado-a-datos/lejanas" paso="probar" />
+
+En la comparación hay que ordenar antes las que quedan, porque apagar cambia el orden y dos resultados buenos pueden tenerlas en sitios distintos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-hospital-de-soldados" titulo="Un hospital para diez mil soldados" tipo="diseno">
+
+En un juego de estrategia hay diez mil soldados. Cada uno tiene posición, equipo, vida, un arma de entre doce y un nombre que solo se enseña al pinchar en él. En una batalla normal, unos trescientos están heridos y se curan un poco en cada fotograma si llevan cinco segundos sin que les den. Cada soldado mira además, dos veces por segundo, quién es el enemigo más cercano.
+
+Di qué tablas pondrías, qué hay en cada una y cómo se sabe que un soldado tiene que curarse. Di también qué harías con la búsqueda del enemigo.
+
+<Pista>
+
+Haz primero la lista de transformaciones, con lo que entra, lo que sale, cuántos son y cada cuánto.
+
+</Pista>
+
+<Pista>
+
+Lo de los cinco segundos no hay que preguntarlo en cada fotograma. Cuando le dan a un soldado, ya se sabe a qué hora podrá empezar a curarse.
+
+</Pista>
+
+<Solucion>
+
+Una manera, entre otras:
+
+- `posiciones` y `equipos`, dos columnas de diez mil. Las usan mover, pintar y buscar enemigos.
+- `vidas`, otra columna. Se escribe al recibir un disparo y al curarse.
+- `armas_de`, un byte por soldado con el número del arma, y `armas`, una tabla de doce filas con el daño y el alcance. Es la tercera forma normal, y al ajustar un arma se cambia una fila.
+- `nombres`, aparte, porque se lee uno cada muchos fotogramas.
+- `esperan`, con el soldado y la hora a la que puede empezar a curarse. Como todos esperan lo mismo, los que se añaden al final son los últimos en salir, y la tabla está siempre ordenada. En cada fotograma se empieza por la primera y se sigue mientras a la que toca le haya llegado la hora, porque pueden cumplirla varios a la vez. Si a un soldado le vuelven a dar antes, se añade otra fila, y al llegar a la vieja se comprueba que su hora sea la de su último golpe, que hay que tener apuntada.
+- `heridos`, con los que se están curando ahora. Estar en ella es la respuesta, y se sale al llegar a la vida completa, al recibir otro disparo o al morir.
+
+La búsqueda del enemigo es la transformación más cara. Diez mil soldados mirando a otros tantos son cien millones de distancias, y dos veces por segundo tocan a 3,3 millones por fotograma si se reparten. Aquí cambia más hacerla para todos a la vez que colocar bien los campos. Se reparten los soldados en una cuadrícula una vez, y cada uno mira solo sus casillas cercanas, como en la <C id="deteccion-de-colisiones" />. Los soldados de una misma casilla hacen casi la misma pregunta, y se pueden contestar juntos.
+
+Antes de escribirlo hay que echar la cuenta. Las cuatro columnas calientes son menos de 200 KB, que caben en la caché de casi cualquier máquina. Si el juego va lento con diez mil soldados, lo más probable es que sea por la búsqueda, y no por dónde está guardada la vida.
+
+</Solucion>
+
+</Ejercicio>

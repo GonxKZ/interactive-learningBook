@@ -176,7 +176,6 @@ const lamina: Lamina = {
       queEs: 'El final de la búsqueda. Si la clave estuviera, se habría quedado aquí.',
       porQue: 'Es la única prueba de que la clave no está.',
       sinElla: 'Una búsqueda que falla daría la vuelta a la tabla entera.',
-      termino: 'lapida',
     },
   ],
   relaciones: [

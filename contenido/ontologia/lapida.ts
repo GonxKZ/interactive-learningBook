@@ -27,7 +27,7 @@ export default definirTermino({
     },
   ],
   citas: [
-    { recurso: 'morin-ods-2015', lugar: '§5.2, pp. 115 y 117' },
+    { recurso: 'morin-ods-2015', lugar: '§5.2, pp. 115 a 117' },
     { recurso: '06-2021-nystrom-crafting-interpreters-20-hash-tables', lugar: '§20.4.5' },
   ],
 });

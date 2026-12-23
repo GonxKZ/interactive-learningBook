@@ -22,6 +22,8 @@
     gap: 6px var(--e1);
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
+    print-color-adjust: exact;
   }
 
   /* — La rueda ——————————————————————————————————————————————————————— */

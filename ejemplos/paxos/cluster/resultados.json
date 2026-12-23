@@ -1,16 +1,24 @@
 {
   "id": "paxos/cluster",
-  "huella": "e50a1239354c8ce50a5d8384d551b34bc19fc846e8182ff4176c01f2c72e19a8",
+  "huella": "bb263a984c85e54552497ed532cdcc4c652d7c81efd58d0391749e2706b85147",
   "huellas": {
-    "manifiesto": "e69979836377b95ff8397b23325965fbdf9be51c64dada35d1e1248c74f8429b",
+    "manifiesto": "4ba49380aaa3493f2ba7be463191ee12237fdf8c779563355f61bbf174c468b7",
     "archivos": [
       {
         "nombre": "cluster.py",
         "huella": "73a0b359d73f708811d69d909e80341db5d3f1dd5dfbeadebdaf82f61ac97367"
       },
       {
+        "nombre": "arreglos.py",
+        "huella": "4d9d1c82be4b767a4d28baca374d665072310a13c1d4f8d0eec41918b2ed066e"
+      },
+      {
         "nombre": "probar.py",
-        "huella": "ebfe1605de16d6137cbb61d88f2184878ab995787a65031fb049ab778a3f64d7"
+        "huella": "521abaf9c1a3a71bd818f5bf9d1bdf65eed64c41543f289a04e603c6d077b407"
+      },
+      {
+        "nombre": "dos.py",
+        "huella": "bee82193f6e4baf25eb8615aa7a3c0b03fd3c3945faf3786490456eba73a3c11"
       },
       {
         "nombre": "LICENSE-500lines.txt",
@@ -18,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:28:08.930Z",
+  "ejecutado": "2026-12-23T08:24:38.411Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -30,7 +38,23 @@
       "orden": "python3 probar.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "de 100 veces, cuántas acaban      sin pérdidas   pierde el 5 %   dos órdenes\ncomo está publicado                         92              31             0\nsigue con lo que hay                        98              79             0\ny repite si se lo piden                    100              90             0\ne insiste en la buena                      100             100             0\n",
+      "salida": "de 100 veces, cuántas acaban      sin pérdidas   pierde el 5 %   dos órdenes\ncomo está publicado                         92              31             0\nmira de qué número le hablan                92              31             0\ny sigue con lo que hay                      98              79             0\ny repite si se lo piden                    100              90             0\ne insiste en la buena                      100             100             0\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "python3 dos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    A usa\na A le piden «uno» en la 1          (0, A)\nA → C  Prepare (0, A)               (0, A)\nC → A  Promise (0, A)               (0, A) y manda\na A le piden «uno» en la 1          (0, A) y manda\na A le piden «dos» en la 2          (0, A) y manda\na B le piden «nueve» en la 9        (0, A) y manda\nB → C  Prepare (0, B)               (0, A) y manda\nC → B  Promise (0, B)               (0, A) y manda\nA → C  Accept (0, A) en la 1        (0, A) y manda\nC → A  Accepted (0, B) en la 1      (1, A)\na A le piden «rojo» en la 3         (1, A)\nA → C  Prepare (1, A)               (1, A)\na B le piden «nueve» en la 9        (1, A)\nB → C  Accept (0, B) en la 9        (1, A)\nC → B  Accepted (1, A) en la 9      (1, A)\na B le piden «azul» en la 3         (1, A)\nB → C  Prepare (2, B)               (1, A)\nC → B  Promise (2, B)               (1, A)\nA → B  Accept (0, A) en la 2        (1, A)\nB → A  Accepted (2, B) en la 2      (3, A)\nC → A  Promise (1, A)               (3, A) y manda\na B le piden «azul» en la 3         (3, A) y manda\nB → C  Accept (2, B) en la 3        (3, A) y manda\nC → B  Accepted (2, B) en la 3      (3, A) y manda\na A le piden «rojo» en la 3         (3, A) y manda\nA → C  Accept (3, A) en la 3        (3, A) y manda\nC → A  Accepted (3, A) en la 3      (3, A) y manda\nen la 3, A tiene rojo\nen la 3, B tiene azul\n",
+      "errores": ""
+    },
+    {
+      "id": "arreglado",
+      "orden": "python3 dos.py arreglado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    A usa\na A le piden «uno» en la 1          (0, A)\nA → C  Prepare (0, A)               (0, A)\nC → A  Promise (0, A)               (0, A) y manda\na A le piden «uno» en la 1          (0, A) y manda\na A le piden «dos» en la 2          (0, A) y manda\na B le piden «nueve» en la 9        (0, A) y manda\nB → C  Prepare (0, B)               (0, A) y manda\nC → B  Promise (0, B)               (0, A) y manda\nA → C  Accept (0, A) en la 1        (0, A) y manda\nC → A  Accepted (0, B) en la 1      (1, A)\na A le piden «rojo» en la 3         (1, A)\nA → C  Prepare (1, A)               (1, A)\na B le piden «nueve» en la 9        (1, A)\nB → C  Accept (0, B) en la 9        (1, A)\nC → B  Accepted (1, A) en la 9      (1, A)\na B le piden «azul» en la 3         (1, A)\nB → C  Prepare (2, B)               (1, A)\nC → B  Promise (2, B)               (1, A)\nA → B  Accept (0, A) en la 2        (1, A)\nB → A  Accepted (2, B) en la 2      (3, A)\nC → A  Promise (1, A)               (3, A)\na B le piden «azul» en la 3         (3, A)\nB → C  Accept (2, B) en la 3        (3, A)\nC → B  Accepted (2, B) en la 3      (3, A)\na A le piden «rojo» en la 3         (3, A)\nA → C  Accept no se ha mandado      (3, A)\nC → A  Accepted no se ha mandado    (3, A)\nen la 3, A tiene nada\nen la 3, B tiene azul\n",
       "errores": ""
     }
   ]

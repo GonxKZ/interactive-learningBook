@@ -47,6 +47,8 @@ def pasos(estado, reglas):
             continue                    # ya ha propuesto
         promesas = [m[2:] for m in enviado if m[:2] == ("promete", n)]
         for unas in combinations(promesas, reglas.promesas):
+            if len({i for _, i in unas}) < reglas.promesas:
+                continue                # dos de la misma máquina no valen
             valor = reglas.propone([aceptada for aceptada, _ in unas], mio)
             quienes = "".join(sorted(LETRAS[i] for _, i in unas))
             yield (f"el {n}, con lo que le ha dicho {quienes or 'nadie'},"

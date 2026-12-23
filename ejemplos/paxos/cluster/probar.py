@@ -5,42 +5,12 @@ import heapq
 import logging
 from collections import defaultdict
 
+from arreglos import (InsisteEnLaBuena, MiraElNumero, RepiteSiSePide,
+                      SigueConLoQueHay)
 from cluster import Bootstrap, Leader, Network, Replica, Requester, Seed
 
 logging.disable(logging.CRITICAL)
 NOMBRES = ["N0", "N1", "N2", "N3", "N4"]
-
-
-# region: arreglos
-class SigueConLoQueHay(Leader):
-    """Al ganar, vuelve a mandar todo lo que le han contado."""
-
-    def do_Adopted(self, sender, ballot_num, accepted_proposals):
-        super().do_Adopted(sender, ballot_num, accepted_proposals)
-        self.proposals = dict(accepted_proposals)
-        for slot in accepted_proposals:
-            self.spawn_commander(ballot_num, slot)
-
-
-class RepiteSiSePide(SigueConLoQueHay):
-    """Si le piden una que ya tenía, la manda otra vez."""
-
-    def do_Propose(self, sender, slot, proposal):
-        if self.active and slot in self.proposals:
-            self.spawn_commander(self.ballot_num, slot)
-        else:
-            super().do_Propose(sender, slot, proposal)
-
-
-class InsisteEnLaBuena(Replica):
-    """Insiste en la posición que todavía no ha perdido."""
-
-    def do_Invoke(self, sender, caller, client_id, input_value):
-        self.proposals = {slot: suya for slot, suya in
-                          self.proposals.items()
-                          if self.decisions.get(slot, suya) == suya}
-        super().do_Invoke(sender, caller, client_id, input_value)
-# endregion
 
 
 class RedQueSeRepite(Network):
@@ -106,7 +76,8 @@ print("de 100 veces, cuántas acaban      sin pérdidas   pierde el 5 %"
       "   dos órdenes")
 for titulo, lider, replica in (
         ("como está publicado", Leader, Replica),
-        ("sigue con lo que hay", SigueConLoQueHay, Replica),
+        ("mira de qué número le hablan", MiraElNumero, Replica),
+        ("y sigue con lo que hay", SigueConLoQueHay, Replica),
         ("y repite si se lo piden", RepiteSiSePide, Replica),
         ("e insiste en la buena", RepiteSiSePide, InsisteEnLaBuena)):
     acaban, distintas = [], 0

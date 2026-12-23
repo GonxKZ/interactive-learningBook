@@ -1,4 +1,5 @@
-"""Varios proponentes a la vez. ¿Cuánto tardan en elegir algo?"""
+"""Varios proponentes a la vez. ¿Cuánto tardan en elegir algo, y cuánto en
+saberlo alguno?"""
 
 from heapq import heappop, heappush
 from itertools import count
@@ -15,7 +16,8 @@ class Simulacion:
         self.azar, self.espera = Random(semilla), espera
         self.cola, self.orden, self.ahora = [], count(), 0
         self.grupo = [Aceptador() for _ in range(MAQUINAS)]
-        self.votos, self.elegido, self.intentos = {}, None, 0
+        self.aceptan, self.votos, self.intentos = {}, {}, 0
+        self.elegido = self.sabido = None
         self.cuantos = cuantos
         for yo in range(cuantos):
             self.dentro_de(self.azar.uniform(0, 20), self.empieza, yo, 0)
@@ -39,6 +41,11 @@ class Simulacion:
 
     def llega(self, i, intento, que, *datos):
         contesta = getattr(self.grupo[i], que)(*datos)
+        if que == "acepta" and contesta:
+            aceptan = self.aceptan.setdefault(intento["n"], set())
+            aceptan.add(i)
+            if len(aceptan) == MAYORIA and self.elegido is None:
+                self.elegido = self.ahora       # y no lo sabe nadie
         self.dentro_de(self.viaje(), self.vuelve, i, intento, contesta,
                        self.grupo[i].prometido)
 
@@ -61,14 +68,14 @@ class Simulacion:
             votos = self.votos.setdefault(contesta[1], set())
             votos.add(i)
             if len(votos) == MAYORIA:
-                self.elegido = self.ahora
+                self.sabido = self.ahora
     # endregion
 
     def corre(self):
-        while self.elegido is None and self.ahora < UN_MINUTO:
+        while self.sabido is None and self.ahora < UN_MINUTO:
             self.ahora, _, hacer, con = heappop(self.cola)
             hacer(*con)
-        return self.ahora, self.intentos
+        return self.elegido, self.sabido, self.intentos
 
 
 # region: esperas
@@ -84,16 +91,19 @@ def un_rato(azar, vuelta):
 
 def fila(cuantos, espera, titulo, veces=200):
     fin = [Simulacion(cuantos, espera, n).corre() for n in range(veces)]
-    tiempos = sorted(tiempo for tiempo, _ in fin)
-    print(f"{cuantos:2}  {titulo:18}"
-          f"{tiempos[veces // 2]:8.0f} ms"
-          f"{tiempos[veces * 99 // 100]:8.0f} ms"
-          f"{sum(intentos for _, intentos in fin) / veces:9.1f}"
-          f"{sum(t >= UN_MINUTO for t in tiempos):9}")
+    elegido, sabido, intentos = zip(*fin)
+
+    def a_la_mitad(tiempos):
+        """Lo que tarda la prueba que queda en medio."""
+        return sorted(t or UN_MINUTO for t in tiempos)[veces // 2]
+    print(f"{cuantos:2}  {titulo:18}{a_la_mitad(elegido):6.0f} ms"
+          f"{a_la_mitad(sabido):8.0f} ms{sum(intentos) / veces:10.1f}"
+          f"{elegido.count(None):11}{sabido.count(None):10}")
 
 
-print("                      la mitad     99 de                sin nada")
-print("proponen              tarda menos  cada 100   intentos  en 1 min")
+print("                     la mitad tarda menos   intentos  en un minuto")
+print("proponen           en elegir  en saberlo             sin    sin")
+print("                                                    elegir  saberlo")
 fila(1, enseguida, "")
 for cuantos in 2, 5, 10:
     fila(cuantos, enseguida, "vuelve enseguida")

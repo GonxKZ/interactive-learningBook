@@ -1,6 +1,6 @@
 {
   "id": "paxos/una-decision",
-  "huella": "28f6cf35777c40176ef0e0a66c8563709d8cc8cf90017b5504b0dbea40645eb1",
+  "huella": "ca646911f636b29bd68025c3953e500d9d354d48b65483c36fae4b01f4878bdc",
   "huellas": {
     "manifiesto": "1171cc144a871740cf15ac5fbc0dbd41a1d8acd16ddd17087128d31d413bb65d",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "explorar.py",
-        "huella": "64bbbc75e76aed56a8801d186e0ad345bc07d009750e663e1beb2653b12a67b1"
+        "huella": "0a527ac06cb9d6ae3918f0bb911f23cef5f29ac5c9197e7f21c65caa22c83771"
       },
       {
         "nombre": "quitar.py",
@@ -22,15 +22,15 @@
       },
       {
         "nombre": "duelo.py",
-        "huella": "d847721c36655e054669f4a024e1313c1d89219325c24f568ec293f9e9d656c7"
+        "huella": "a9a393088350ff76347240c26b4e1ee88d91f1c0bf040fcaf9c993e531716ac1"
       },
       {
         "nombre": "disco.py",
-        "huella": "05c10fe42be6436cdece3cef6d8f0113f9cf51dae687b673393ff26dbcbb3147"
+        "huella": "405cab9b1b9f2827953e6338c7782eaee597e86a5cecc0c808eeda209b1109d4"
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:40:38.532Z",
+  "ejecutado": "2026-12-23T08:27:51.033Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -50,7 +50,7 @@
       "orden": "python3 quitar.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                 estados   dos valores\ntodas las reglas                    1696   nunca\ntodas, con tres números            71104   nunca\nbasta con una máquina               1194   en 6 pasos\nno se prepara                       2565   en 6 pasos\npropone lo suyo                     1388   en 10 pasos\npropone la de número más bajo      55782   en 14 pasos\nacepta aunque haya prometido        3549   en 10 pasos\nal aceptar no promete             158887   en 14 pasos\nno promete, y guarda la más alta  209272   nunca\nolvida al apagarse                 38252   en 11 pasos\n",
+      "salida": "                                 estados   dos valores\ntodas las reglas                    1696   nunca\ntodas, con tres números            71104   nunca\nbasta con una máquina               1194   en 6 pasos\nno se prepara                       2565   en 6 pasos\npropone lo suyo                     1388   en 10 pasos\npropone la de número más bajo      55782   en 14 pasos\nacepta aunque haya prometido        3549   en 10 pasos\nal aceptar no promete             158887   en 14 pasos\nno promete, y guarda la más alta  209272   nunca\nolvida al apagarse                 36711   en 11 pasos\n",
       "errores": ""
     },
     {
@@ -90,7 +90,7 @@
       "orden": "python3 duelo.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                      la mitad     99 de                sin nada\nproponen              tarda menos  cada 100   intentos  en 1 min\n 1                         121 ms     153 ms      1.0        0\n 2  vuelve enseguida       192 ms     735 ms      5.5        0\n 2  espera un rato         120 ms     191 ms      2.1        0\n 5  vuelve enseguida      1370 ms    8626 ms    175.7        0\n 5  espera un rato         123 ms     262 ms      6.0        0\n10  vuelve enseguida     10250 ms   60000 ms   3095.6        4\n10  espera un rato         167 ms     449 ms     14.4        0\n",
+      "salida": "                     la mitad tarda menos   intentos  en un minuto\nproponen           en elegir  en saberlo             sin    sin\n                                                    elegir  saberlo\n 1                        93 ms     121 ms       1.0          0         0\n 2  vuelve enseguida     113 ms     192 ms       5.5          0         0\n 2  espera un rato        92 ms     120 ms       2.1          0         0\n 5  vuelve enseguida     689 ms    1370 ms     175.7          0         0\n 5  espera un rato        95 ms     123 ms       6.0          0         0\n10  vuelve enseguida    4756 ms   10250 ms    3095.6          0         4\n10  espera un rato       125 ms     167 ms      14.4          0         0\n",
       "errores": ""
     },
     {
@@ -98,7 +98,7 @@
       "orden": "python3 disco.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ContestaAntes  1106 casos, y en  989 olvida algo que había dicho\nEnDisco        3121 casos, y en    0 olvida algo que había dicho\n",
+      "salida": "ContestaAntes  2168 casos, y en 2051 olvida algo que había dicho\nEnDisco       11511 casos, y en    0 olvida algo que había dicho\n",
       "errores": ""
     }
   ]

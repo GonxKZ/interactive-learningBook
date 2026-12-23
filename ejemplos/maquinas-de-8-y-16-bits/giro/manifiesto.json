@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/giro",
+  "titulo": "Un vector que da vueltas de grado en grado",
+  "archivos": [
+    "giro.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una vuelta, diez y cien",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror giro.c -o giro -lm && ./giro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "    100    99.213"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

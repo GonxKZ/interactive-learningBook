@@ -1,0 +1,40 @@
+{
+  "id": "maquinas-de-8-y-16-bits/hoy",
+  "titulo": "Ocho puntos por vuelta, con decimales y con enteros",
+  "archivos": [
+    "girar.c"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar para un procesador de hoy",
+      "orden": "gcc -std=c23 -O3 -march=x86-64-v3 -fcf-protection=none -fno-asynchronous-unwind-tables -S girar.c -o girar.s",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle de los decimales",
+      "orden": "sed -n '/^en_float:/,/ret/p' girar.s | sed -n '/^\\.L3:/,/jne/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vmulps"
+        }
+      }
+    },
+    {
+      "id": "contar",
+      "titulo": "Instrucciones que trabajan con ocho puntos",
+      "orden": "for f in en_float en_fija; do echo \"$f: $(sed -n \"/^$f:/,/ret/p\" girar.s | grep -c ymm)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "en_fija: 32"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

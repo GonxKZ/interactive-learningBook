@@ -140,7 +140,7 @@ Son los tiempos que publicó RedLynx, puestos uno detrás de otro. En la ciudad,
 
 <Salida ejemplo="dibujo-dirigido-por-gpu/ciudad" paso="fotogramas" />
 
-«De ayer» es lo que dibuja la primera fase, y «nuevos», lo que añade la segunda. De esos, «asoman» cuenta los que han dejado algún píxel. «Se ven» son los grupos que tienen algo en la imagen final, y «mal», los píxeles distintos de los que salen dibujando la ciudad entera sin descartar nada. En esa columna no hay ninguno.
+«De ayer» son los grupos que dibuja la primera fase, y «nuevos», los que añade la segunda. En «en duda» se juntan objetos enteros y grupos sueltos, porque un objeto tapado no llega a mirarse por grupos. De esos, «asoman» cuenta los que han dejado algún píxel. «Se ven» son los grupos que tienen algo en la imagen final, y «mal», los píxeles distintos de los que salen dibujando la ciudad entera sin descartar nada. En esa columna no hay ninguno.
 
 En el primer fotograma no hay ayer, y se dibuja todo lo que cae en la pantalla. En el siguiente es la décima parte. Al andar un metro se añaden 10 grupos que ayer se daban por tapados y hoy no se puede asegurar, aunque tapados estaban. Con cinco metros a la derecha son 368, y tampoco se ve ninguno. Al volver diez hacia el otro lado son 735, y 15 de ellos sí se ven. Sin la segunda fase habría un agujero en su sitio.
 
@@ -154,7 +154,7 @@ Se siguen dibujando unos quince grupos por cada uno que se ve. La pirámide, cua
 
 *Assassin’s Creed Unity* salió en 2014 para PS4, Xbox One y PC, y sus autores dieron las cuentas un año después. En la CPU había entre diez y cien veces menos llamadas de dibujo, y con diez veces más objetos que en el juego anterior de la serie se gastaba un 75 % de lo que gastaba aquel <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 37" />.
 
-En la misma página están las de la GPU, que se citan menos. Al descartar por grupos se quitaba entre el 20 y el 40 % de los triángulos, y con eso se ganaba menos del 10 % de lo que se tardaba en dibujar la geometría. Es lo que cabe esperar, porque un triángulo tapado ya le costaba poco a la tarjeta, que compara profundidades antes de dar color. Donde más se quitaba era en las sombras, entre el 30 y el 80 %. En aquellas consolas lo que más escaseaba era la CPU <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 9" />, y ahí es donde se nota.
+En la misma página están las de la GPU, que se citan menos. Con las cajas de los grupos y los que dan la espalda se quitaba entre el 20 y el 40 % de los triángulos, y con eso se ganaba menos del 10 % de lo que se tardaba en dibujar la geometría. No dicen por qué. Supongo que porque la tarjeta ya tiraba ella sola los que dan la espalda, y los tapados le costaban poco, ya que compara profundidades antes de dar color. Donde más se quitaba era en las sombras, entre el 30 y el 80 %. En aquellas consolas lo que más escaseaba era la CPU <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="p. 9" />, y ahí es donde se nota.
 
 La prueba de RedLynx es otra cosa, una escena hecha para apurar el sistema. Con 250 000 objetos moviéndose, a 1080p en una Xbox One, la GPU tardaba 2,3 ms y la CPU 0,2 <F id="15_pap_2015_haar_aaltonen_gpu_driven_rendering_pipelines" en="pp. 53 y 54" />. No es el fotograma de un juego. Detrás faltan la luz, las sombras y todo lo demás.
 
@@ -210,7 +210,7 @@ Un grupo se dibuja cuando a su padre se le notaría y a él no. Para que haya un
 
 <Salida ejemplo="dibujo-dirigido-por-gpu/grafo" paso="cortes" />
 
-`rotas` cuenta las aristas a las que les falta el triángulo de un lado. A cada distancia se mezclan grupos de dos o tres niveles y no hay ninguna. La última línea es la misma regla con un cambio que parece inocente. Cada grupo mide la distancia hasta su propio centro, que es más exacto que medirla hasta la esfera de toda la familia. Los cuatro que se simplificaron juntos dejan de estar de acuerdo. Uno contesta que se cambia por la versión simple, el de al lado contesta que no, y queda un agujero o un trozo dibujado dos veces. Por eso los hermanos guardan los mismos números, copiados.
+`rotas` cuenta las aristas a las que les falta el triángulo de un lado. A media distancia se mezclan grupos de varios niveles, hasta cuatro a 100 metros, y no hay ninguna. La última línea es la misma regla con un cambio que parece inocente. Cada grupo mide la distancia hasta su propio centro, que es más exacto que medirla hasta la esfera de toda la familia. Los cuatro que se simplificaron juntos dejan de estar de acuerdo. Uno contesta que se cambia por la versión simple, el de al lado contesta que no, y queda un agujero o un trozo dibujado dos veces. Por eso los hermanos guardan los mismos números, copiados.
 
 <Instrumento id="ins-corte-de-detalle" />
 
@@ -362,7 +362,7 @@ Al preparar cada modelo, Lumen calcula su campo y lo guarda en una rejilla, solo
 
 <Codigo ejemplo="dibujo-dirigido-por-gpu/esferas" archivo="esferas.cpp" region="tabique" />
 
-El tabique cae entre dos muestras, y las dos dicen «7 centímetros». En medio se interpola entre 7 y 7, así que el campo no llega a cero en ningún sitio y los rayos pasan. Los 73 que no lo cruzan es que iban casi paralelos y no han llegado. Si al otro lado es de día, la luz entra en la habitación a oscuras a través de la pared. La cura de Lumen es engordar las cosas medio paso de la rejilla. Para no perder las sombras de lo que se toca, el engorde empieza en cero y crece según el rayo se aleja <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 48–52" />.
+El tabique cae entre dos muestras, y las dos dicen «7 centímetros». En medio se interpola entre 7 y 7, así que el campo no llega a cero en ningún sitio y los rayos pasan. Los 73 que no lo cruzan es que iban casi paralelos y no han llegado. Si al otro lado es de día, la luz entra en la habitación a oscuras a través de la pared. La cura de Lumen es engordar las cosas medio paso de la rejilla, o media diagonal de su celda, que es lo que hace falta cuando la pared no va derecha. Para no perder las sombras de lo que se toca, el engorde empieza en cero y crece según el rayo se aleja <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 48–52" />.
 
 ¿Y por qué no usar el <C id="trazado-de-rayos">circuito de trazar rayos</C>, que da con el triángulo exacto? Se puede, y Lumen lo usa si se lo piden. Depende de la escena. En una PS5 a 1080p, la cueva de la primera demostración, con unas cien mallas amontonadas en cada punto de la pared, costaba 0,94 ms con el campo de toda la escena junta y 10,03 con el circuito. En otra, *Lyra*, donde las mallas casi no se solapan, 1,21 y 1,41 <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 134 y 135" />.
 
@@ -418,7 +418,7 @@ Este suelo tiene encima ese techo con un agujero, y en medio, un poste:
 
 Con cuatro veces menos rayos, el error medio baja de cinco veces y media lo que hay que medir a la tercera parte. Los 64 rayos de una sonda van uno a cada zona del cielo, y ninguna se queda sin mirar.
 
-La última columna es lo que se paga. Al pie del poste, por el lado que no ve el agujero, debería estar casi a oscuras, y con las sondas hay unas cuatro veces más luz de la cuenta. El poste mide 8 píxeles y cabe entre dos sondas, así que ninguna está en su sombra. Lo que da la fila de un rayo por píxel ahí, 0.000, es suerte. Son ocho píxeles y no ha acertado ninguno.
+La última columna es lo que se paga. Al pie del poste, por el lado que no ve el agujero, debería estar casi a oscuras, y con las sondas hay unas cuatro veces más luz de la cuenta. Hay una sonda a cuatro píxeles del poste que sí está en su sombra. Pero los píxeles de alrededor mezclan lo que ve ella con lo que ven las otras tres, y dos de esas están al otro lado del poste, donde llega toda la luz. Lo que da la fila de un rayo por píxel ahí, 0.000, es suerte. Son ocho píxeles y no ha acertado ninguno.
 
 Por eso Lumen pone más sondas donde hay más relieve, y las sombras de menos de 16 píxeles las calcula aparte, a resolución completa <F id="15_pap_2022_wright_narkowicz_kelly_lumen_ue5_siggraph" en="pp. 146, 148 y 168" />.
 
@@ -571,7 +571,7 @@ Dos copias del mismo modelo a la misma distancia usan las mismas páginas.
 1. Son 1000 millones de triángulos, algo más de 2000 con todos los niveles, y ocupan unos 17,7 GB. Cabe un 3 %.
 2. Hay 3,7 millones de píxeles, y a 8,7 bytes son 32 MB. En la memoria hay sitio para 59 millones de triángulos, dieciséis por píxel. Lo que la llena es la variedad. Cada modelo distinto a cada distancia distinta es otro trozo de grafo, las páginas traen familias enteras, y mucho de lo cargado está detrás de algo o acaba de salir de la pantalla.
 3. En 0,25 segundos llegan 500 MB, casi 4000 páginas. El disco puede cambiar toda la memoria en lo que dura el giro. Queda el retraso, porque la petición sale de la GPU, la recoge la CPU, y tarda en volver unos cuantos fotogramas. Mientras tanto se ve lo que haya, que es más basto, y no hay agujeros. Se puede disimular pidiendo también lo que queda un poco fuera de la imagen.
-4. La primera página de los 200 modelos, 25 MB, para que haya algo que dibujar pase lo que pase, y las medidas de todas las familias, que hacen falta para saber qué pedir. Si se piden 700, yo subiría el error que se tolera, por ejemplo de 1 píxel a 1,3, y la escena pierde un poco en todas partes. Si se deja que falte lo último de la cola, unos sitios se quedan bastos al lado de otros perfectos, y en cada fotograma pueden ser distintos.
+4. La primera página de los 200 modelos, 25 MB, para que haya algo que dibujar pase lo que pase, y las medidas de todas las familias, que hacen falta para saber qué pedir. Si se piden 700, yo subiría el error que se tolera, y la escena pierde un poco en todas partes. En la rosquilla, cada vez que los triángulos se quedan en la mitad el error se multiplica por 2,3 más o menos, y con eso habría que pasar de 1 píxel a 1,5. Si se deja que falte lo último de la cola, unos sitios se quedan bastos al lado de otros perfectos, y en cada fotograma pueden ser distintos.
 
 A los artistas ya no se les pone límite de triángulos por modelo, y hay que ponerles otro. Doscientos modelos muy distintos en la misma plaza cuestan más memoria que uno repetido diez mil veces.
 

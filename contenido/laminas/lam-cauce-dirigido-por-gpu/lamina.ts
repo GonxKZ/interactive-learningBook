@@ -102,7 +102,7 @@ const lamina: Lamina = {
       queEs: 'Lo que ayer habría estado tapado.',
       porQue: 'Son los únicos en los que la primera fase se puede haber equivocado.',
       sinElla: 'Habría que repasar los 40 000 objetos.',
-      cifras: [{ nombre: 'Con la cámara quieta', valor: '9361', categoria: 'observacion' }],
+      cifras: [{ nombre: 'Objetos y grupos, con la cámara quieta', valor: '9361', categoria: 'observacion' }],
     },
     {
       id: 'orden',

@@ -1,17 +1,12 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
+
+#include "ciclos.h"
 
 #define N 100000
 
 uint64_t aplica(const uint8_t *ordenes, int n); // en ordenes.c
-
-double nanosegundos(void) {
-    struct timespec t;
-    timespec_get(&t, TIME_MONOTONIC);
-    return t.tv_sec * 1e9 + t.tv_nsec;
-}
 
 // Órdenes nuevas en cada pasada, para que nadie se las aprenda de memoria.
 void mide(const char *nombre, int funciones, int al_azar) {
@@ -28,7 +23,7 @@ void mide(const char *nombre, int funciones, int al_azar) {
             menor = tarda;
     }
     (void)resultado;
-    printf("%-20s %.2f ns por llamada\n", nombre, menor / N);
+    printf("%-20s %4.1f ciclos por llamada\n", nombre, menor / N / un_ciclo());
 }
 
 int main(void) {

@@ -2,7 +2,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
+
+#include "ciclos.h"
 
 #define CELDAS 20000
 #define VECINAS 36 // nueve celdas de lado 1 con cuatro partículas en cada una
@@ -16,12 +17,6 @@ Punto sin_salto(Punto p, const Punto *v, int n);
 Punto con_maximo(Punto p, const Punto *v, int n);
 
 static Punto centro[CELDAS], alrededor[CELDAS][VECINAS], fuerza[3][CELDAS];
-
-double nanosegundos(void) {
-    struct timespec t;
-    timespec_get(&t, TIME_MONOTONIC);
-    return t.tv_sec * 1e9 + t.tv_nsec;
-}
 
 float entre(float a, float b) {
     return a + (b - a) * (rand() / 2147483648.0f);
@@ -52,7 +47,7 @@ int main(void) {
                 menor = tarda;
         }
         int iguales = memcmp(fuerza[0], fuerza[cual], sizeof fuerza[0]) == 0;
-        printf("%s: %.2f ns por pareja, %s\n", nombres[cual], menor / CELDAS / VECINAS,
-               iguales ? "mismos bits" : "bits distintos");
+        printf("%s: %.1f ciclos por pareja, %s\n", nombres[cual],
+               menor / CELDAS / VECINAS / un_ciclo(), iguales ? "mismos bits" : "bits distintos");
     }
 }

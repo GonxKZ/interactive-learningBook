@@ -1,7 +1,11 @@
 {
   "id": "prediccion-de-saltos/pila-de-vueltas",
   "titulo": "Lo que cuesta una llamada según lo hondo que se esté",
-  "archivos": ["baja.c", "medir.c"],
+  "archivos": [
+    "baja.c",
+    "medir.c",
+    "ciclos.h"
+  ],
   "pasos": [
     {
       "id": "medir",
@@ -9,7 +13,9 @@
       "orden": "gcc -std=c23 -Wall -O1 baja.c medir.c -o baja && ./baja",
       "espera": {
         "clase": "exito",
-        "salida": { "patron": "32 llamadas de fondo: 1\\.\\d\\d ns(.|\\n)*64 llamadas de fondo: [23]\\.\\d\\d ns" }
+        "salida": {
+          "patron": "32 llamadas de fondo: +[5-8]\\.\\d ciclos(.|\\n)*64 llamadas de fondo: +(9|1\\d)\\.\\d ciclos"
+        }
       }
     }
   ],

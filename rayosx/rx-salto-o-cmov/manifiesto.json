@@ -49,7 +49,6 @@
     },
     {
       "capa": "vectorizado",
-      "de": "suma += v[i]",
       "contiene": "pand xmm11, xmm14",
       "texto": "Con la máscara, los números pequeños se convierten en 0 y se pueden sumar todos sin preguntar. Hay ocho como esta, cada una con dos números."
     }

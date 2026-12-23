@@ -1,13 +1,8 @@
 #include <stdio.h>
-#include <time.h>
+
+#include "ciclos.h"
 
 void cadena(void); // SALTOS saltos seguidos y un ret
-
-double nanosegundos(void) {
-    struct timespec t;
-    timespec_get(&t, TIME_MONOTONIC);
-    return t.tv_sec * 1e9 + t.tv_nsec;
-}
 
 int main(void) {
     double menor = 1e12;
@@ -18,5 +13,5 @@ int main(void) {
         if (tarda < menor)
             menor = tarda;
     }
-    printf("%6d saltos: %.2f ns cada uno\n", SALTOS, menor / SALTOS);
+    printf("%6d saltos: %4.1f ciclos cada uno\n", SALTOS, menor / SALTOS / un_ciclo());
 }

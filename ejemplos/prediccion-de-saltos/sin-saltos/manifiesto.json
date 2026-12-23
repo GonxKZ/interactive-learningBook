@@ -3,7 +3,8 @@
   "titulo": "La misma suma, con una máscara en lugar de un `if`",
   "archivos": [
     "sumar.c",
-    "medir.c"
+    "medir.c",
+    "ciclos.h"
   ],
   "pasos": [
     {
@@ -13,7 +14,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^desordenados: 0\\.\\d\\d ns por número, suma 95568952\\nordenados: +0\\.\\d\\d ns por número, suma 95568952$"
+          "patron": "^desordenados: [23]\\.\\d ciclos por número, suma 95568952\\nordenados: +[23]\\.\\d ciclos por número, suma 95568952$"
         }
       }
     },

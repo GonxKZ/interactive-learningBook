@@ -1,0 +1,44 @@
+{
+  "id": "prediccion-de-saltos/pila-de-vueltas",
+  "huella": "e2ef139fcfde0987aa8f0eb121cab0093195d926c529999fd09fee2375185583",
+  "huellas": {
+    "manifiesto": "e7271bcdeb5599a9369403ac840d31c97b7345ca46d27131c06379cd8bbbd2c9",
+    "archivos": [
+      {
+        "nombre": "baja.c",
+        "huella": "2b1c5f602ff31568bdbf825af8bbf7091fe87a6205dee1a68ad22c10844b86dd"
+      },
+      {
+        "nombre": "medir.c",
+        "huella": "d97b81f16fa05e1d7a2c4efe9cf4032cf30d93b0658916132cccf7926edece36"
+      },
+      {
+        "nombre": "ciclos.h",
+        "huella": "0a871e0988a5eb5744db97f113ae4c047069c13034c168cbb141d44146395b68"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:47:27.274Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 52.72
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -Wall -O1 baja.c medir.c -o baja && ./baja",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 8 llamadas de fondo:  6.9 ciclos cada una\n16 llamadas de fondo:  6.6 ciclos cada una\n24 llamadas de fondo:  6.2 ciclos cada una\n32 llamadas de fondo:  7.1 ciclos cada una\n40 llamadas de fondo:  9.0 ciclos cada una\n48 llamadas de fondo:  9.3 ciclos cada una\n56 llamadas de fondo: 11.2 ciclos cada una\n64 llamadas de fondo: 11.3 ciclos cada una\n",
+      "errores": ""
+    }
+  ]
+}

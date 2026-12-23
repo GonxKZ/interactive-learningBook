@@ -1,14 +1,9 @@
 #include <stdint.h>
 #include <stdio.h>
-#include <time.h>
+
+#include "ciclos.h"
 
 long baja(int fondo, uint64_t camino); // en baja.c
-
-double nanosegundos(void) {
-    struct timespec t;
-    timespec_get(&t, TIME_MONOTONIC);
-    return t.tv_sec * 1e9 + t.tv_nsec;
-}
 
 int main(void) {
     static volatile long resultado;
@@ -22,7 +17,8 @@ int main(void) {
             if (tarda < menor)
                 menor = tarda;
         }
-        printf("%2d llamadas de fondo: %.2f ns cada una\n", fondo, menor / 20 / fondo);
+        printf("%2d llamadas de fondo: %4.1f ciclos cada una\n", fondo,
+               menor / 20 / fondo / un_ciclo());
     }
     return resultado == 1;
 }

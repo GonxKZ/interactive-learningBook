@@ -1,19 +1,14 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
+
+#include "ciclos.h"
 
 #define N 1000000
 
 long suma_grandes(const uint8_t *v, int n); // en sumar.c
 
 // region: cronometro
-double nanosegundos(void) {
-    struct timespec t;
-    timespec_get(&t, TIME_MONOTONIC);
-    return t.tv_sec * 1e9 + t.tv_nsec;
-}
-
 // Suma cien veces y se queda con la que menos tarda.
 void mide(const char *nombre, const uint8_t *v) {
     double menor = 1e12;
@@ -25,7 +20,8 @@ void mide(const char *nombre, const uint8_t *v) {
         if (tarda < menor)
             menor = tarda;
     }
-    printf("%-13s %.2f ns por número, suma %ld\n", nombre, menor / N, suma);
+    printf("%-13s %.1f ciclos por número, suma %ld\n", nombre,
+           menor / N / un_ciclo(), suma);
 }
 // endregion
 

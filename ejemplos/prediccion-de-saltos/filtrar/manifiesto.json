@@ -1,7 +1,11 @@
 {
   "id": "prediccion-de-saltos/filtrar",
   "titulo": "El mismo filtro, con los números en otro orden",
-  "archivos": ["filtrar.c", "medir.c"],
+  "archivos": [
+    "filtrar.c",
+    "medir.c",
+    "ciclos.h"
+  ],
   "pasos": [
     {
       "id": "medir",
@@ -10,7 +14,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^desordenados: 3\\.\\d\\d ns por número, 499057 copiados\\nordenados: +0\\.[67]\\d ns por número, 499057 copiados$"
+          "patron": "^desordenados: 1\\d\\.\\d ciclos por número, 499057 copiados\\nordenados: +[23]\\.\\d ciclos por número, 499057 copiados$"
         }
       }
     },
@@ -18,7 +22,12 @@
       "id": "bucle",
       "titulo": "El bucle, en ensamblador",
       "orden": "objdump -d -M intel --no-show-raw-insn --no-addresses --disassemble=filtrar filtrar | sed -n '/^<filtrar>:/,/ret/p' | grep -v nop",
-      "espera": { "clase": "exito", "salida": { "contiene": "jns" } }
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jns"
+        }
+      }
     },
     {
       "id": "con-clang",
@@ -26,7 +35,9 @@
       "orden": "clang -std=c23 -O2 filtrar.c medir.c -o por-separado && ./por-separado; echo; clang -std=c23 -O2 -flto filtrar.c medir.c -o juntos && ./juntos",
       "espera": {
         "clase": "exito",
-        "salida": { "patron": "desordenados: 3\\.\\d\\d ns(.|\\n)*desordenados: 0\\.\\d\\d ns" }
+        "salida": {
+          "patron": "desordenados: 1\\d\\.\\d ciclos(.|\\n)*desordenados: [01]\\.\\d ciclos"
+        }
       }
     }
   ],

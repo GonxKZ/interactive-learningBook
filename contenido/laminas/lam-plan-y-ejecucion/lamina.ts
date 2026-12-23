@@ -1,0 +1,186 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const cufft = (lugar: string) => ({ recurso: '17-2026-nvidia-cufft-13-5', lugar });
+
+const lamina: Lamina = {
+  id: 'lam-plan-y-ejecucion',
+  titulo: 'Lo que hay dentro de un plan de cuFFT',
+  pregunta: '¿Qué se paga al preparar una transformada, y qué se paga cada vez que se hace?',
+  omite: [
+    'cuFFT no publica cómo elige los kernels. Solo dice que los escoge según el tamaño y la GPU.',
+    'Los kernels y los tiempos son los de una transformada de 16 777 216 números reales en la RTX 4070 de este portátil. Con otro tamaño salen otros.',
+  ],
+  fuentes: [cufft('cap. 2 y §2.2')],
+  piezas: [
+    {
+      id: 'programa',
+      padre: null,
+      nombre: 'Tu programa, en la CPU',
+      categoria: 'implementacion',
+      queEs: 'Pide el plan una vez y luego lo ejecuta cuando quiere.',
+      porQue: 'Es quien sabe cuántas transformadas del mismo tamaño va a hacer.',
+      sinElla: 'La biblioteca no hace nada por su cuenta.',
+    },
+    {
+      id: 'plan',
+      padre: null,
+      nombre: 'El plan',
+      ingles: 'plan',
+      categoria: 'implementacion',
+      queEs:
+        'Lo que devuelve `cufftPlan1d`. Vale para un tamaño, un tipo de números y una cantidad de transformadas.',
+      porQue: 'Guarda lo que ha costado decidir y preparar, para no repetirlo.',
+      sinElla: 'Cada transformada volvería a pagar la preparación, que aquí tarda más que ella.',
+      cifras: [
+        { nombre: 'Primera vez', valor: '194 ms', categoria: 'observacion' },
+        { nombre: 'Otro igual', valor: '3,7 ms', categoria: 'observacion' },
+      ],
+      termino: 'plan-de-fft',
+      cita: cufft('cap. 2'),
+    },
+    {
+      id: 'plan/kernels',
+      padre: 'plan',
+      nombre: 'Los kernels elegidos',
+      categoria: 'implementacion',
+      queEs: 'Cuatro kernels ya compilados, con el tamaño de su rejilla decidido.',
+      porQue:
+        'cuFFT los trae a medio compilar, y el controlador termina el trabajo la primera vez. Por eso el primer plan es tan lento.',
+      sinElla: 'Habría que compilarlos en la primera ejecución.',
+      cabida: [{ cuantos: 4, de: 'kernels' }],
+      cita: cufft('§2.2.2'),
+    },
+    {
+      id: 'plan/borrador',
+      padre: 'plan',
+      nombre: 'La memoria de trabajo',
+      ingles: 'work area',
+      categoria: 'implementacion',
+      queEs: 'Un trozo de la memoria de la GPU donde un kernel deja lo que recoge el siguiente.',
+      porQue: 'Se reserva al hacer el plan, porque pedir memoria a media transformada la pararía.',
+      sinElla: 'Los kernels solo podrían usar tu entrada y tu salida.',
+      cifras: [{ nombre: 'Ocupa', valor: '64 MiB', categoria: 'observacion' }],
+      cita: cufft('§2.2'),
+    },
+    {
+      id: 'entrada',
+      padre: null,
+      nombre: 'Tus datos',
+      categoria: 'implementacion',
+      queEs: '16 777 216 números `float`, que ya están en la memoria de la GPU.',
+      porQue: 'La biblioteca los recibe como un puntero y no los copia desde la CPU.',
+      sinElla: 'No habría nada que transformar.',
+      cifras: [{ nombre: 'Ocupan', valor: '64 MiB', categoria: 'norma' }],
+    },
+    {
+      id: 'ejecucion',
+      padre: null,
+      nombre: 'Una ejecución',
+      categoria: 'implementacion',
+      queEs: 'Los cuatro kernels del plan, lanzados en orden con los punteros que le das.',
+      porQue: 'Es la parte que se repite. Con datos nuevos solo cambian los punteros.',
+      sinElla: 'El plan no calcula nada.',
+      cifras: [{ nombre: 'Tarda', valor: '2,3 ms', categoria: 'observacion' }],
+      cita: cufft('cap. 2'),
+    },
+    {
+      id: 'ejecucion/factores',
+      padre: 'ejecucion',
+      nombre: 'Tres kernels que transforman',
+      ingles: 'regular_fft_factor',
+      categoria: 'observacion',
+      queEs: 'Cada uno lee todos los números, hace transformadas cortas con ellos y los vuelve a escribir.',
+      porQue: 'En la memoria compartida de un bloque no caben dieciséis millones. Hay que ir por partes.',
+      cifras: [{ nombre: 'Cada uno', valor: '0,56 ms', categoria: 'observacion' }],
+      cita: cufft('§2.13'),
+    },
+    {
+      id: 'ejecucion/ultimo',
+      padre: 'ejecucion',
+      nombre: 'Un kernel que recoloca',
+      ingles: 'postprocess_kernel',
+      categoria: 'observacion',
+      queEs: 'Combina las parejas de resultados que hacen falta cuando la entrada son números reales.',
+      porQue:
+        'Los otros tres trabajan con números complejos, y han tratado cada dos reales como si fueran uno.',
+      cita: cufft('§2.13'),
+    },
+    {
+      id: 'salida',
+      padre: null,
+      nombre: 'Las frecuencias',
+      categoria: 'implementacion',
+      queEs: '8 388 609 números complejos.',
+      porQue: 'Con una entrada real, la otra mitad se deduce de esta, y cuFFT no la escribe.',
+      sinElla: 'Los kernels no tendrían dónde dejar el resultado.',
+      cifras: [{ nombre: 'Ocupan', valor: '64 MiB', categoria: 'norma' }],
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'posee',
+      desde: 'programa',
+      hacia: 'plan',
+      explicacion: 'Lo pide con `cufftPlan1d` y lo paga una vez.',
+    },
+    {
+      tipo: 'controla',
+      desde: 'programa',
+      hacia: 'ejecucion',
+      explicacion: 'La lanza con `cufftExecR2C`, tantas veces como quiera.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'plan/kernels',
+      hacia: 'ejecucion',
+      explicacion: 'Los lanza tal como los encuentra.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'entrada',
+      hacia: 'ejecucion/factores',
+      explicacion: 'El primer kernel lee de aquí.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'plan/borrador',
+      hacia: 'ejecucion/factores',
+      explicacion: 'Lo que escribe un kernel lo lee el siguiente.',
+    },
+    {
+      tipo: 'precede',
+      desde: 'ejecucion/factores',
+      hacia: 'ejecucion/ultimo',
+      explicacion: 'El último necesita las transformadas acabadas.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'ejecucion/ultimo',
+      hacia: 'salida',
+      explicacion: 'Escribe el resultado donde le has dicho.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'una-vez-y-muchas',
+      titulo: 'Lo que pasa una vez y lo que pasa siempre',
+      pasos: [
+        { pieza: 'programa', texto: 'El programa pide un plan para 16 777 216 números reales.' },
+        {
+          pieza: 'plan/kernels',
+          texto: 'La biblioteca elige cuatro kernels y los acaba de compilar. Son 194 ms.',
+        },
+        { pieza: 'plan/borrador', texto: 'También reserva 64 MiB para lo que se pasan de uno a otro.' },
+        { pieza: 'ejecucion', texto: 'Con el plan hecho, una transformada son 2,3 ms.' },
+        {
+          pieza: 'ejecucion/factores',
+          texto: 'Los tres primeros leen y escriben todos los números cada uno.',
+        },
+        { pieza: 'ejecucion/ultimo', texto: 'El cuarto acaba el trabajo.' },
+        { pieza: 'salida', texto: 'Para otros datos se vuelve a la ejecución. El plan no se toca.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

@@ -5,9 +5,10 @@
  * Las pulsaciones imitan a quien escribe: nombres del propio índice tecleados letra a letra, y algunos con
  * una errata. Antes de medir se calienta el motor con unas consultas, como hará el buscador al cargar.
  *
+ * Los tiempos son de procesador, no de reloj: así no cambian porque la máquina esté haciendo otras cosas.
+ *
  * Uso: node --expose-gc herramientas/busqueda/medir.ts [semilla]
  */
-import { performance } from 'node:perf_hooks';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { escribirIndice, leerIndice, parteDe } from '#aplicacion/busqueda/formato.ts';
 import type { ParteDelIndice } from '#aplicacion/busqueda/formato.ts';
@@ -34,9 +35,10 @@ const pesar = ({ texto, numeros }: ParteDelIndice) => {
   };
 };
 function cronometrar<Resultado>(hacer: () => Resultado): [Resultado, number] {
-  const inicio = performance.now();
+  const inicio = process.threadCpuUsage();
   const resultado = hacer();
-  return [resultado, performance.now() - inicio];
+  const { user, system } = process.threadCpuUsage(inicio);
+  return [resultado, (user + system) / 1000];
 }
 const recoger = (): void => {
   if (typeof globalThis.gc === 'function') globalThis.gc();

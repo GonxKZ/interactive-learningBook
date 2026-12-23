@@ -1,0 +1,21 @@
+{
+  "id": "datos-y-cache/bloques",
+  "titulo": "Mover partículas en bloques de dieciséis",
+  "archivos": [
+    "bloques.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Los mismos bits que las otras tres",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -ffp-contract=off bloques.cpp -o bloques && ./bloques",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bloques   40cb2881ca358df0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

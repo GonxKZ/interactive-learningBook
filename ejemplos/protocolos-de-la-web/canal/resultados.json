@@ -1,0 +1,73 @@
+{
+  "id": "protocolos-de-la-web/canal",
+  "huella": "87e75f7c6532ca123b9737584c7dc60c9a286d0c27c523b988eb70afc222ab6d",
+  "huellas": {
+    "manifiesto": "e8eec6a6d9ebdf2d175c513884b64f3786b7f4ced0a8e7305004f42fda9ac9d3",
+    "archivos": [
+      {
+        "nombre": "sctp.py",
+        "huella": "e9e5217903d14d367e26535e1c1b6b341757fd20e78336806a9fc9f76d55eea5"
+      },
+      {
+        "nombre": "leer.py",
+        "huella": "59f00224d4f0cb7b379d6ed2f4ba9fa891214af1ed8a8378fa381abd5f009a07"
+      },
+      {
+        "nombre": "chrome.txt",
+        "huella": "710563d2510898cf676f8c8af51847cea0f6c1d6fc53398a00f76da0a97543bd"
+      },
+      {
+        "nombre": "oferta.txt",
+        "huella": "415caf31eee2de9ac71a093095dc7b62bb440e3f295cf80eadd60bc7842313bd"
+      },
+      {
+        "nombre": "entrega.py",
+        "huella": "12d560d79f57bdd475ef33d074282638980a27334eeb93073786af993fc0470f"
+      },
+      {
+        "nombre": "entero.py",
+        "huella": "099a5be6a187406d5c025c9c5e898847576a24ccfceab92bdb8e4759b6dc10f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:04:58.779Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "oferta",
+      "orden": "grep -E '^(m|a=(candidate|ice-ufrag|fingerprint|setup|sctp|max))' oferta.txt | cut -c1-94",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m=application 9 UDP/DTLS/SCTP webrtc-datachannel\na=candidate:2054714541 1 udp 2113937151 f30335fd-28ec-4f8b-b221-7e0cd9e46ff8.local 40959 typ h\na=candidate:839762083 1 udp 2113939711 739e2daf-d7f8-4915-8bfc-20f3d8589cc8.local 56888 typ ho\na=ice-ufrag:AImR\na=fingerprint:sha-256 A9:0A:9C:64:FA:85:10:4C:1A:DE:07:F4:51:A9:29:09:B7:C7:56:5C:88:11:D4:3D:\na=setup:actpass\na=sctp-port:5000\na=max-message-size:262144\n",
+      "errores": ""
+    },
+    {
+      "id": "paquetes",
+      "orden": "python3 leer.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "15 de 15 paquetes con la suma bien\n  44 bytes  INIT\n  96 bytes  INIT ACK\n  64 bytes  COOKIE ECHO\n  16 bytes  COOKIE ACK\n  44 bytes  DATA n.º 0  flujo 1  turno 0  -BE  orden   abre «chat», tipo 0x00\n  48 bytes  DATA n.º 1  flujo 3  turno 0  -BE  orden   abre «raton», tipo 0x81\n  32 bytes  DATA n.º 2  flujo 1  turno 1  -BE  texto   b'hola', 4 bytes\n  32 bytes  DATA n.º 3  flujo 3  turno 1  -BE  texto   b'hola', 4 bytes\n  48 bytes  DATA n.º 4  flujo 3  turno 2  -BE  binario b'\\x00\\x01\\x02\\x03\\x04\\x05', 20 bytes\n1188 bytes  DATA n.º 5  flujo 1  turno 2  -B-  texto   b'zzzzzz', 1160 bytes\n1188 bytes  DATA n.º 6  flujo 1  turno 2  ---  texto   b'zzzzzz', 1160 bytes\n 708 bytes  DATA n.º 7  flujo 1  turno 2  --E  texto   b'zzzzzz', 680 bytes\n  28 bytes  SACK\n  28 bytes  SACK\n  36 bytes  DATA n.º 8  flujo 3  turno 0  UBE  texto   b'tarde', 5 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "entrega",
+      "orden": "python3 entrega.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ordenado y fiable\n  se ve en el ms 1:28  2:78  3:334  4:334  5:334  6:334  7:334  8:378\n  el rato más largo sin nada nuevo: 256 ms\nsin orden, fiable\n  se ve en el ms 1:28  2:78  3:334  4:178  5:228  6:278  7:328  8:378\n  el rato más largo sin nada nuevo: 100 ms\nsin orden y sin reintentos\n  se ve en el ms 1:28  2:78  3:-  4:178  5:228  6:278  7:328  8:378\n  el rato más largo sin nada nuevo: 100 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "entero",
+      "orden": "python3 entero.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1 KB     1 paquetes   99,9 %   99,0 %   98,0 %\n  10 KB     9 paquetes   99,1 %   91,4 %   83,4 %\n  40 KB    36 paquetes   96,5 %   69,6 %   48,3 %\n 120 KB   107 paquetes   89,8 %   34,1 %   11,5 %\n",
+      "errores": ""
+    }
+  ]
+}

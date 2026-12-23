@@ -1,0 +1,45 @@
+{
+  "id": "arboles-equilibrados/buscar",
+  "huella": "1900ae31be062659cf6ed61f9d35e87294d2915981e6ba9937926bca812cace9",
+  "huellas": {
+    "manifiesto": "6e11ef025d0d80d88a89e6aac4650e40c3ad184adf5b2457e959103221e68365",
+    "archivos": [
+      {
+        "nombre": "arbol.hpp",
+        "huella": "eba7552435b653a988f4a31a9847683b03267dfb5ae15e335e0ec5c2cdd7ddf6"
+      },
+      {
+        "nombre": "orden.cpp",
+        "huella": "c51063867296738e0a67ebac3124ed15af7d3178fb90b6eb484b89651797c687"
+      },
+      {
+        "nombre": "quitar.cpp",
+        "huella": "b1fbdbe54d9ea12b5a6f9269d914ac2429e147fe3b8afef2209ceced84a50c8c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:41:26.079Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "revueltas            17.6 claves miradas por búsqueda\nen orden          10000.5 claves miradas por búsqueda\n",
+      "errores": ""
+    },
+    {
+      "id": "quitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined quitar.cpp -o quitar && ./quitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "doscientas mil operaciones, y siempre lo mismo que std::set\n",
+      "errores": ""
+    }
+  ]
+}

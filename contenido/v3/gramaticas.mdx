@@ -1,0 +1,763 @@
+Este programa le suma uno a `a` después de usarla y se lo suma a `b` antes.
+
+<Codigo ejemplo="gramaticas/c" archivo="con-espacios.c" />
+
+<Salida ejemplo="gramaticas/c" paso="con-espacios" />
+
+En C los espacios casi nunca importan. `x=1+2;` y `x = 1 + 2;` son lo mismo.
+
+<Predice
+  id="sin-los-espacios"
+  pregunta="Quitamos los espacios de la suma y queda `a+++++b`. ¿Qué hace el compilador?"
+  ejemplo="gramaticas/c"
+  paso="cinco-mas"
+>
+  <Opcion>Lo mismo, y `c` vale 12</Opcion>
+  <Opcion correcta>Da un error</Opcion>
+  <Opcion>Suma de otra manera y sale otro número</Opcion>
+  <Respuesta>
+
+El error dice que hay algo a lo que no se le puede asignar un valor. Existe una manera de leer esa línea que está bien, la del principio, y el compilador no la ha buscado. En el apartado del corte más largo se ve por qué.
+
+  </Respuesta>
+</Predice>
+
+Antes de mirar qué significa un programa, el compilador lo parte en palabras, y después averigua cómo se juntan esas palabras en frases. Las dos cosas se describen con reglas muy cortas. Con las primeras se construye el programa que parte el texto. Las segundas son las que traen las normas de los lenguajes, y cuando sepas leerlas podrás abrir la de uno que no conoces y contestar tú a preguntas como si en Rust se puede escribir un `if` sin llaves.
+
+## El compilador no lee letras
+
+<Desarrolla tema="de-caracteres-a-fichas" />
+
+Esto es una regla de L, el lenguaje pequeño que se construye en este volumen.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="suelo.l" />
+
+En la quinta línea tú ves palabras, números y signos. En el archivo hay 31 caracteres seguidos, con los espacios incluidos. Lo primero que se hace con ellos es juntarlos así:
+
+<Salida ejemplo="gramaticas/de-l" paso="linea-5" />
+
+Cada renglón es una <Define id="token">ficha</Define>, que en inglés se llama *token*. Es un trozo de texto que a partir de aquí se trata como una sola cosa, y lleva tres datos. La clase dice si es un nombre, un número real o un símbolo, y con eso basta para saber si la frase está bien construida. El texto hará falta más tarde, cuando haya que buscar qué variable es esa `p`. El sitio, con su línea y su columna, es para los mensajes de error. Se apunta ahora porque las etapas siguientes ya no ven el archivo.
+
+La parte del compilador que saca las fichas es el <Define id="analizador-lexico">analizador léxico</Define> (*lexer* o *scanner*). Los espacios no han salido, y los comentarios tampoco salen, porque solo servían para separar una cosa de otra. No en todos los lenguajes es así. En Python, donde el sangrado dice qué hay dentro de un `if`, la gramática usa fichas para el salto de línea y para los cambios de sangrado, que se llaman `NEWLINE`, `INDENT` y `DEDENT` <F id="06-2026-python-full-grammar-specification" en="regla `block`" />.
+
+Se podría describir un lenguaje entero letra a letra, sin este paso, aunque entonces cada regla tendría que decir en qué puntos se admite un espacio o un comentario. La especificación de Java lo reparte en dos gramáticas. La léxica está hecha de caracteres y termina en las fichas, y la sintáctica está hecha de fichas y termina en el programa <F id="06-2023-jls-se21-chapter-2-grammars" en="§2.2 y §2.3" />. Este capítulo sigue ese orden.
+
+<Lamina id="lam-del-texto-a-las-fichas" pieza="operador-y" />
+
+Fíjate en las dos `y` de la línea. Una es el nombre de un campo y la otra quiere decir que se tienen que cumplir las dos condiciones. Para el analizador léxico son iguales, dos nombres. Quién las distingue se cuenta más abajo.
+
+## Cómo se describe una palabra
+
+<Desarrolla tema="expresiones-regulares" />
+
+Los nombres que se pueden escribir en L no caben en una lista, porque no se acaban, así que hace falta una descripción corta de un conjunto infinito de textos. Para eso están las <Define id="expresion-regular">expresiones regulares</Define>. Se hacen con letras sueltas y tres operaciones <F id="06-2014-cmu-15411-pfenning-07-lexical-analysis" en="§2, pág. L7.2" />:
+
+- Una detrás de otra. `ab` describe un solo texto, «ab».
+- Una u otra. `a|b` describe dos textos, «a» y «b».
+- Repetida, cero veces o las que sean. `a*` describe el texto vacío, «a», «aa» y todos los que siguen.
+
+Los paréntesis agrupan, como en una cuenta. Lo demás que se suele ver son abreviaturas. `a+` es `aa*`, `a?` es `a` o nada, y `[0-9]` es una alternativa de diez letras. El programa que las lee, en este capítulo, las deshace al vuelo:
+
+<Codigo ejemplo="gramaticas/de-l" archivo="expresion.ts" region="abreviaturas" />
+
+Con esto se puede escribir todo el léxico de L.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="reglas.ts" region="reglas" />
+
+Un entero es un cero solo, o una cifra distinta de cero seguida de más cifras, cada una con un `_` delante si quieres. Así se pueden escribir `7`, `1024` y `1_000_000`. No hay manera de llegar a `1_`, ni a `1__0`, ni a `007`. Ninguna regla los prohíbe, y tampoco hace falta, porque con esa expresión no se pueden formar.
+
+Las expresiones regulares de los lenguajes de programación traen además cosas que no son abreviaturas. En Python, `(a*)b\1` describe un texto con las mismas aes a un lado que al otro de la `b`. Con las tres operaciones no se puede escribir, y en el apartado de la jerarquía está la razón. En este capítulo, una expresión regular solo tiene las tres.
+
+## Una máquina que solo recuerda dónde está
+
+<Desarrolla tema="automatas-finitos" />
+
+Para comprobar a mano si un texto es un entero de L basta con esta tabla.
+
+<Salida ejemplo="gramaticas/de-l" paso="tabla-entero" />
+
+Se empieza en la fila 0. Con cada letra se pasa a la fila que diga su casilla, y una raya quiere decir que por ahí no se sigue. Cuando se acaba el texto, la última columna contesta. Con `12_3` se pasa por las filas 2, 2, 3 y 2, y la 2 dice que sí. Con `1_` se acaba en la 3, y no vale. El cero lleva a la fila 1, de la que no se sale, y por eso `0` vale y `007` no.
+
+Esa tabla es un <Define id="automata-finito">autómata finito</Define>. Es una <T id="maquina-de-estados">máquina de estados</T> que contesta sí o no a un texto, y de lo que ha leído no recuerda nada más que la fila en la que está. Al ejecutarlo, cada letra cuesta una consulta en la tabla, por complicada que sea la expresión.
+
+El de la tabla es *determinista*, porque desde cada fila y con cada letra se va a un solo sitio. En uno *no determinista* puede haber varios, y además puede haber pasos libres, que cambian de estado sin leer ninguna letra. Un autómata así acepta un texto si alguno de los caminos posibles acaba bien. Parece que con tanta libertad debería reconocer más cosas, y no es así. Para cada uno no determinista hay uno determinista que acepta los mismos textos <F id="06-2014-cmu-15411-pfenning-07-lexical-analysis" en="§5, pág. L7.7" />, y un poco más abajo lo vamos a construir. Si aun así se usan los no deterministas, es porque salen casi solos de la expresión regular.
+
+## Un trozo de autómata para cada operación
+
+<Desarrolla tema="construccion-de-thompson" />
+
+El programa que lee la expresión la deja en un árbol, con un nodo por operación. De ahí al autómata hay una función.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="thompson" />
+
+Cada nodo se convierte en un trozo con una entrada y una salida, y `une` pone un paso libre. Para dos cosas seguidas, la salida de la primera se une con la entrada de la segunda. Para una alternativa se abre un camino por cada lado y se vuelven a juntar. Para la repetición hay cuatro pasos libres, y el que va de la salida a la entrada es el que da otra vuelta. No hay que pensar en qué hay dentro de cada trozo, así que da igual lo larga que sea la expresión.
+
+La idea es de Ken Thompson, que la publicó en 1968 <Hito id="ms-1968-thompson-regex-nfa">para buscar textos</Hito>. Su programa leía una expresión regular y escribía código máquina del IBM 7094 que la buscaba. Lo usaba la orden de búsqueda de un editor de texto <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 419" />.
+
+Queda ejecutar algo que en cada letra puede ir a varios sitios. Thompson lo resolvió con una lista de todos los estados en los que se podría estar, de la que sale la siguiente mirando adónde lleva desde cada uno la letra que se acaba de leer. En su artículo se llaman `CLIST` y `NLIST`, la de ahora y la que viene <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 420" />.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="a-la-vez" />
+
+Aquí está leyendo `12_3` con la expresión de los enteros. La última columna es la lista. Las otras dos son los autómatas deterministas del apartado que viene.
+
+<Salida ejemplo="gramaticas/de-l" paso="pasea-entero" />
+
+El texto se recorre una sola vez y no se vuelve atrás. La lista tampoco puede hacerse más larga que el número de estados, si se tiene cuidado de no apuntar el mismo dos veces. Thompson lo avisa y dice cómo evitarlo <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 422" />, y nosotros usamos un `Set`.
+
+<Instrumento id="ins-thompson-nfa-dfa" escena="de-la-expresion-al-automata" />
+
+## Volver atrás puede salir muy caro
+
+<Desarrolla tema="retroceso-exponencial" />
+
+Hay otra manera de buscar, que es la que primero se le ocurre a casi todo el mundo. Se prueba un camino y, si no sale bien, se vuelve al último cruce y se prueba el siguiente.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="retroceso.ts" region="prueba-y-vuelve" />
+
+Es más corta que las otras y no necesita ningún autómata. Vamos a ponerla a buscar `(a+)+b`, que es una o más aes, todo eso una o más veces, y al final una `b`. El texto solo tiene aes, así que la respuesta es que no está. Con doce aes, `encaja` se llama 24 574 veces para averiguarlo. Con dieciséis, 393 214.
+
+<Predice
+  id="cuatro-letras-mas"
+  pregunta="¿Cuántas veces se llama a `encaja` con veinte aes?"
+  ejemplo="gramaticas/de-l"
+  paso="retroceso"
+>
+  <Opcion>491 518, una cuarta parte más</Opcion>
+  <Opcion>786 430, el doble</Opcion>
+  <Opcion correcta>6 291 454, dieciséis veces más</Opcion>
+  <Respuesta>
+
+Con cada letra de más, los pasos se doblan. Con *n* letras son 6 · 2ⁿ − 2.
+
+La culpa es de los dos `+`. Veinte aes se pueden repartir en grupos de muchas maneras. Entre cada dos seguidas se puede cortar o no cortar, y eso da 2¹⁹ repartos. Todos valen para la parte `(a+)+` y a todos les falta la `b`. La función los prueba uno a uno, porque no tiene manera de saber que ya ha estado en ese punto del texto con la misma parte de la expresión por delante.
+
+  </Respuesta>
+</Predice>
+
+Con esas mismas veinte aes, la lista de Thompson suma 237 estados entre todas las letras. Si dos caminos llegan al mismo estado, en la lista está una sola vez.
+
+El `re` de Python también vuelve atrás. Este programa busca lo mismo en tantas aes como se le pidan.
+
+<Codigo ejemplo="gramaticas/python" archivo="retroceso.py" />
+
+Con veinte contesta `None`, que quiere decir que no la ha encontrado. Con cuarenta le hemos dado cinco segundos de plazo con la orden `timeout`, y ha tenido que cortarlo ella, que es lo que significa el código 124.
+
+<Salida ejemplo="gramaticas/python" paso="cuarenta" />
+
+`grep` responde a la misma pregunta y dice que hay cero líneas que encajen.
+
+<Salida ejemplo="gramaticas/python" paso="con-grep" />
+
+Una expresión así en un formulario web es un problema, porque cualquiera puede mandar cuarenta aes. Thompson ya escribió en 1968 que los programas de búsqueda anteriores al suyo volvían atrás y por eso eran lentos <F id="05-1968-thompson-regular-expression-search-algorithm" en="pág. 419" />.
+
+## Un estado que son muchos
+
+<Desarrolla tema="subconjuntos-y-minimizacion" />
+
+Vuelve a mirar el recorrido de `12_3`. La lista después del `2` y la lista después del `3` son la misma. Y como la siguiente solo depende de la que hay y de la letra que llega, a partir de ahí todo se repetiría igual.
+
+Si las listas distintas son pocas, se pueden calcular antes de leer ningún texto. Se empieza por la primera, se mira a qué lista lleva cada letra, y se sigue con las que vayan saliendo hasta que no aparezca ninguna nueva. Cada lista pasa a ser un estado de otro autómata, y ese es determinista. Se llama construcción de subconjuntos.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="subconjuntos" />
+
+La expresión de los enteros tiene 17 estados en la construcción de Thompson y 5 en el determinista. Todavía sobra uno. En el recorrido, después del `1` el determinista está en el estado 2, y después del `2`, en el 3. Desde los dos se puede seguir exactamente de las mismas maneras, así que pueden ser uno solo. En la columna del mínimo ya lo son.
+
+Para encontrar esas parejas se empieza por el lado contrario. Se supone que son iguales todos los estados que aceptan la misma clase de ficha, y se separan los que se puedan distinguir con una letra. Se repite hasta que ninguna separe a nadie.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="automata.ts" region="minimiza" />
+
+Lo que queda es el autómata determinista más pequeño que hace ese trabajo, y solo hay uno <F id="06-2010-mogensen-basics-of-compiler-design" en="§2.8, pág. 30" />. Por eso, para saber si dos expresiones distintas describen los mismos textos, basta con sacar el mínimo de cada una y compararlos.
+
+Un analizador léxico tiene que probar todas sus reglas a la vez. Basta con un estado inicial nuevo, con un paso libre a la entrada de cada una, y con apuntar en cada estado final a qué regla pertenece <F id="06-2010-mogensen-basics-of-compiler-design" en="§2.9, pág. 36" />. Con las siete reglas de L salen 343 estados.
+
+<Predice
+  id="estados-del-lexico"
+  pregunta="Cada estado del determinista es un subconjunto de esos 343. ¿Cuántos hacen falta?"
+  ejemplo="gramaticas/de-l"
+  paso="cuenta"
+>
+  <Opcion correcta>Menos, 103</Opcion>
+  <Opcion>Más, unos dos mil</Opcion>
+  <Opcion>Los mismos, 343</Opcion>
+  <Respuesta>
+
+Hay 2³⁴³ subconjuntos, y casi ninguno aparece. Al leer un programa de L se está dentro de un número, de un nombre o de un símbolo. En dos reglas a la vez se está sobre todo mientras no se sabe si una palabra es reservada, y por eso las reservadas, ellas solas, ya dan 54 estados. Después de juntar los iguales quedan 57.
+
+  </Respuesta>
+</Predice>
+
+También se puede escribir una expresión pensada para que salgan muchos. Aquí se busca una `a` que tenga detrás una letra, dos, tres o cuatro.
+
+<Salida ejemplo="gramaticas/de-l" paso="cuenta-doble" />
+
+Los estados se doblan con cada letra. El autómata no sabe cuándo se va a acabar el texto, así que tiene que recordar cuáles de las últimas letras eran una `a`, y no puede apuntarlo en ningún sitio que no sea el estado. Con las palabras de un lenguaje de programación esto pasa pocas veces <F id="06-2010-mogensen-basics-of-compiler-design" en="§2.7, pág. 30" />.
+
+Hay herramientas que hacen todo este camino y entregan la tabla. También hay compiladores que prefieren escribir el analizador léxico a mano. GCC lo hace así para C <F id="06-2012-stanford-cs143-04-lexical-analysis" en="pág. 4" />, y el de L en este libro también.
+
+## La más larga
+
+<Desarrolla tema="coincidencia-mas-larga" />
+
+El autómata dice si un texto entero es una ficha. Un programa son muchas seguidas, y hay que decidir dónde acaba cada una. En `sinónimo` podría acabar en la segunda letra, porque `si` es una palabra de L.
+
+La regla es quedarse con la más larga. Se sigue leyendo mientras el autómata tenga por dónde seguir, y se corta en el último sitio en el que valía. En inglés se llama *maximal munch*, algo así como el bocado más grande <F id="06-2021-nystrom-crafting-interpreters-04-scanning" en="§4.7" />. Si dos reglas cubren lo mismo, gana la que está antes en la lista <F id="06-2014-cmu-15411-pfenning-07-lexical-analysis" en="pág. L7.3" />. `sea` encaja como palabra reservada y como nombre, y es una palabra reservada porque esa regla va primero.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="fichas.ts" region="corta" />
+
+Estas son unas cuantas fichas que se podrían haber cortado de otra manera.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="pegadas.l" />
+
+<Salida ejemplo="gramaticas/de-l" paso="pegadas" />
+
+El caso de `1..5` es el que obliga a guardar el último sitio bueno en `mejor`. El `1` ya vale como entero, pero detrás hay un punto y podría estar empezando un real, así que hay que seguir leyendo.
+
+<Salida ejemplo="gramaticas/de-l" paso="pasea-real" />
+
+Con el segundo punto el autómata se queda sin salida. Hay que devolver el primer punto al texto y volver a donde valía, detrás del `1`. Desde ahí la ficha más larga es `..`, el símbolo que L usa en los `para`.
+
+La norma de C pide lo mismo. La ficha siguiente es la secuencia de caracteres más larga que pueda formar una <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4, ¶4" />. Con `a+++b` se corta `a`, `++`, `+` y `b`, y la suma usa el valor de `a` antes de aumentarlo.
+
+<RayosX id="rx-maximo-bocado-en-c" />
+
+Con la línea del principio salen estas:
+
+<Salida ejemplo="gramaticas/c" paso="fichas" />
+
+Es `((a++)++) + b`. Lo que da `a++` es un número, y a un número no se le puede sumar uno para guardarlo, porque no está en ninguna variable. Quien corta no lo sabe ni le importa. La norma de C pone este mismo ejemplo y dice que falla aunque hubiera otra lectura correcta <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4, ¶6" />. El corte más largo da a veces resultados más raros.
+
+<Codigo ejemplo="gramaticas/c" archivo="numero.c" />
+
+<Salida ejemplo="gramaticas/c" paso="numero" />
+
+`0xe` es 14 en hexadecimal. Pero en C los números se cortan con una regla muy ancha, en la que cabe un signo detrás de una `e` por si es un exponente <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.4.8" />. Se corta `0xe+1` entero, y después resulta que no es ningún número.
+
+C++ añadió una excepción que se nota mucho. En `vector<vector<int>>` hay al final dos `>` pegados, y `>>` es el operador que desplaza bits. Hasta C++11 había que escribir `> >`. Desde entonces la norma manda que, al cerrar la lista que va entre los dos ángulos, el primer `>>` que no esté dentro de otra cosa cuente como dos `>` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.3, ¶4" />. Para eso, el que corta tiene que saber dónde está, y ya no vale con mirar letras.
+
+## Palabras que no puedes usar
+
+<Desarrolla tema="palabras-reservadas-y-blandas" />
+
+Una <Define id="palabra-reservada">palabra reservada</Define> tiene forma de nombre y no puede serlo. L tiene catorce. Gracias a eso, al ver un `si` al principio de una sentencia se sabe qué viene detrás.
+
+El primer FORTRAN no reservaba ninguna. `DIMENSION IF(100)` declaraba un array que se llamaba `IF`, y encima los espacios no contaban, así que ni siquiera separaban las palabras <F id="06-2012-stanford-cs143-04-lexical-analysis" en="pág. 13" />. Para saber si algo era una palabra del lenguaje había que leer lo que tenía alrededor.
+
+Reservar también tiene su precio. El día que un lenguaje reserva una palabra nueva, dejan de compilar todos los programas que la usaban de nombre. Python se encontró con eso al añadir `match`, que ya era el nombre de una función muy usada, `re.match`.
+
+<Codigo ejemplo="gramaticas/python" archivo="blandas.py" />
+
+<Predice
+  id="match-match"
+  pregunta="¿Qué pasa con las cuatro líneas que hay dentro del texto `programa`?"
+  ejemplo="gramaticas/python"
+  paso="blandas"
+>
+  <Opcion>Error de sintaxis en la primera, porque `match` es una palabra de Python</Opcion>
+  <Opcion>Error de sintaxis en la segunda, porque `match` ya es una variable</Opcion>
+  <Opcion correcta>Se ejecutan y escriben 3</Opcion>
+  <Respuesta>
+
+`match` solo es una palabra del lenguaje en el sitio en el que empieza una sentencia `match`, y en los demás es un nombre como otro cualquiera. En `match match:` están las dos cosas seguidas.
+
+Lo que escribe después son las fichas. El analizador léxico dice `NAME` en todas partes, también donde es la palabra, porque quien lo decide es la gramática.
+
+  </Respuesta>
+</Predice>
+
+En L pasa algo parecido con `y` y con `o`. Reservarlas habría sido un fastidio, porque casi todas las simulaciones del libro tienen una coordenada que se llama `y`. Lo que se hace es dejarlas como nombres corrientes y tomarlas por operadores solo cuando van detrás de una expresión completa. A las palabras que tienen significado propio en unos sitios y en los demás son nombres se las llama *palabras blandas*.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="y-o.l" />
+
+En `o o o`, la primera es el parámetro, la segunda es el operador y la tercera vuelve a ser el parámetro. No hay duda posible, porque en L nunca van dos expresiones seguidas sin nada en medio. En la línea 5 de `suelo.l` pasa lo mismo, porque detrás del punto hace falta un nombre y detrás de `0.0` hace falta un operador.
+
+Cuando un lenguaje tiene blandas, su gramática lo dice en alguna parte. En la de Python, las palabras reservadas van entre comillas simples y las blandas entre comillas dobles <F id="06-2026-python-full-grammar-specification" en="comentario del principio" />. En la de Java se llaman *contextual keywords* y tienen su propia lista <F id="09-2026-jls27" en="§3.9" />.
+
+## El léxico de L
+
+<Desarrolla tema="lexico-de-l" />
+
+Con esas siete reglas y la función que corta ya hay un analizador léxico.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="fichas.ts" region="fichas" />
+
+Los nombres pueden llevar tildes y eñes, para poder escribir `año` sin que se lea otra cosa. Eso trae un problema que se ve mejor en Java.
+
+<Codigo ejemplo="gramaticas/tildes" archivo="Arboles.java" />
+
+<Predice
+  id="dos-arboles-en-java"
+  pregunta="¿Qué pasa con este programa?"
+  ejemplo="gramaticas/tildes"
+  paso="java"
+>
+  <Opcion>No compila, porque la variable se declara dos veces</Opcion>
+  <Opcion correcta>Escribe `1 2`</Opcion>
+  <Opcion>Escribe `2 2`</Opcion>
+  <Respuesta>
+
+Los dos nombres se ven iguales y no están escritos igual. En uno, la `á` es un solo carácter. En el otro hay una `a` corriente y detrás el acento suelto, que ocupa dos bytes, `cc 81`.
+
+<Salida ejemplo="gramaticas/tildes" paso="bytes" />
+
+Java compara los nombres carácter a carácter, y su especificación avisa de que con las letras compuestas pasa esto <F id="09-2026-jls27" en="§3.8" />. El mismo programa en Python y en Rust escribe `2 2`, porque los dos pasan los nombres a una forma única antes de compararlos. En Rust es la NFC <F id="10-2026-the-rust-reference-print" en="«Normalization»" />.
+
+  </Respuesta>
+</Predice>
+
+L <C id="bytes-y-texto">normaliza</C> el programa entero a NFC antes de cortarlo. Es lo primero que hace `fichasDe`, y así todo lo que viene detrás puede comparar los nombres sin pensar en ello. Los números de columna se cuentan sobre el texto ya normalizado.
+
+De lo demás, casi todo está en las reglas:
+
+- Un entero puede llevar `_` entre cifra y cifra. El mayor es 9 223 372 036 854 775 807, y eso se comprueba aparte, después de cortar.
+- Un real lleva cifras a los dos lados del punto. Ni `.5` ni `5.` valen, y por eso `1..5` no se confunde con dos reales.
+- Un texto empieza y acaba en la misma línea. La regla acepta cualquier carácter detrás de una barra invertida, y luego se mira si es uno de los escapes de L, que son `\"`, `\\`, `\n`, `\t` y `\u{…}`.
+- Un comentario va desde `#` hasta el final de la línea.
+
+Falta lo que está mal. Aquí hay tres descuidos corrientes.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="raro.l" />
+
+<Salida ejemplo="gramaticas/de-l" paso="raro" />
+
+El `&` no empieza ninguna ficha y se dice en el momento. Los otros dos pasan sin que nadie se queje. `007` se ha cortado en tres enteros y `1_` en un entero y un nombre, que es lo que mandan las reglas. El error lo dará la etapa siguiente, y como lo único que verá es un número donde esperaba un punto y coma, hablará del punto y coma y no del cero.
+
+El analizador léxico de L que lleva este libro acepta a propósito más de lo que permiten las reglas. Coge `007` entero, ve que empieza por cero, y puede decir «el entero `007` empieza por cero» y proponer `7`. En el tutorial de LLVM se ve el descuido contrario. Su analizador léxico lee `1.23.45.67` como si pusiera `1.23` y sigue adelante, y el propio tutorial lo avisa <F id="06-2026-llvm-kaleidoscope-01-lexer" en="§1.2" />.
+
+<Instrumento id="ins-lexer-de-l" escena="la-regla-suelo" />
+
+## Frases con otras frases dentro
+
+<Desarrolla tema="gramaticas-libres-de-contexto" />
+
+Ya tenemos una fila de fichas y hay que saber si es un programa. Aquí las expresiones regulares se quedan cortas, porque dentro de una expresión puede haber otra, y dentro de esa, otra más, y ninguna de las tres operaciones sirve para decir «aquí va otra vez lo mismo que estoy describiendo».
+
+Para eso hay que ponerle un nombre a lo que se describe.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="ambigua.ebnf" />
+
+Una <Define id="gramatica">gramática</Define> es una lista de reglas como estas. A la izquierda va un nombre que se ha inventado quien la escribe, como `expresion`, y a la derecha las formas que puede tener. La primera dice que una expresión pueden ser dos expresiones con un operador en medio. Esos nombres se llaman *no terminales*, porque siempre se pueden cambiar por algo. Lo que va entre comillas y `NUMERO` son fichas, los *terminales*. Cada forma posible es una *producción*, y hay un no terminal por el que se empieza, que aquí es `expresion` <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 2" />.
+
+En estas reglas, a la izquierda hay siempre un solo nombre. Eso quiere decir que `expresion` se puede cambiar por cualquiera de sus formas esté donde esté, sin mirar qué tiene al lado. Las gramáticas así se llaman *libres de contexto* <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 5" />, y son las que se usan para describir lenguajes de programación.
+
+Una frase es correcta si se puede llegar a ella desde el nombre inicial, cambiando nombres por sus formas hasta que solo queden fichas. Cada una de esas secuencias de cambios es una *derivación*.
+
+<Salida ejemplo="gramaticas/de-l" paso="deriva" />
+
+## El árbol guarda quién contiene a quién
+
+<Desarrolla tema="arbol-de-derivacion" />
+
+Esa salida trae dos derivaciones de `10 - 2`. En la primera se cambia siempre el nombre que está más a la izquierda, y en la segunda el que está más a la derecha. Pasan por filas distintas. En la segunda el `2` aparece antes que el `10`.
+
+Lo de abajo es lo que tienen en común, y es el *árbol de derivación*. La raíz es el nombre inicial, y debajo de cada nombre está aquello por lo que se cambió. Si lees las hojas de arriba abajo, sale la frase.
+
+El árbol no dice en qué orden se hicieron los cambios <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 3" />, y no se pierde nada, porque es una decisión de quien deriva y no dice nada del programa. Lo que hace falta para compilar es saber que `10` y `2` son los dos lados de esa resta, y eso sí está en el árbol. Como muchas derivaciones de la misma frase dan el mismo árbol, para saber si dos lecturas son distintas se comparan los árboles.
+
+## Qué vale una cuenta
+
+<Desarrolla tema="ambiguedad" />
+
+Con un árbol se puede calcular el resultado. Se calcula cada hijo, y después el padre.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="cuentas.ts" region="vale" />
+
+Vamos a hacerlo con una cuenta un poco más larga y la misma gramática.
+
+<Predice
+  id="diez-menos-dos-por-cinco"
+  pregunta="Buscamos los árboles de `10 - 2 * 5` y calculamos lo que vale cada uno. ¿Qué sale?"
+  ejemplo="gramaticas/de-l"
+  paso="dos-arboles"
+>
+  <Opcion>Un árbol, que vale 0</Opcion>
+  <Opcion>Un árbol, que vale 40</Opcion>
+  <Opcion correcta>Un árbol que vale 0 y otro que vale 40</Opcion>
+  <Respuesta>
+
+La primera regla dice que a cada lado de un operador hay una expresión, y no dice cuál. `2 * 5` puede ser el lado derecho de la resta, y `10 - 2` puede ser el lado izquierdo del producto. Las dos lecturas respetan la gramática.
+
+  </Respuesta>
+</Predice>
+
+Para describir qué se puede escribir en un lenguaje da igual cuántos árboles tenga cada frase, porque con uno basta para que sea correcta. Para compilarla no da igual, porque hay que hacer una sola cosa. Si en una gramática hay alguna frase con más de un árbol se dice que tiene <Define id="ambiguedad">ambigüedad</Define>. A veces se puede coger cualquiera, como en `1 + 2 + 3`, que vale 6 se agrupe por donde se agrupe, y otras veces cada árbol vale una cosa y la gramática no dice cuál es el bueno.
+
+<Instrumento id="ins-dos-arboles-para-una-frase" escena="diez-menos-dos-por-cinco" />
+
+El número de árboles crece deprisa con los operadores.
+
+<Salida ejemplo="gramaticas/de-l" paso="cuantos-arboles" />
+
+¿Se puede saber si una gramática es ambigua? Si aparece una frase con dos árboles, lo es. Este programa inventa frases siguiendo las reglas al azar y las prueba. Compara la gramática de antes con la del apartado siguiente.
+
+<Salida ejemplo="gramaticas/de-l" paso="frases" />
+
+De la segunda solo sabemos que en quinientas frases no ha aparecido ninguna, y puede que la siguiente tenga dos árboles. Tampoco se puede escribir un programa mejor que este, que conteste sí o no y acierte con cualquier gramática, porque la pregunta es <C id="lo-indecidible">indecidible</C>, como la de si un programa se para <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 6" />. Hasta existen lenguajes que no tienen ninguna gramática sin ambigüedad <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§3.1" />.
+
+Lo que sí hay son clases de gramáticas en las que nunca pasa, y es fácil comprobar si una gramática está en ellas. Los analizadores de los dos capítulos siguientes trabajan con esas.
+
+## Un escalón para cada operador
+
+<Desarrolla tema="quitar-la-ambiguedad" />
+
+Lo que falta en la gramática es decir que el producto se hace antes. Se consigue con más nombres.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="por-niveles.ebnf" />
+
+Los corchetes quieren decir que eso puede estar o no estar. Una expresión es una suma de términos, y un término es un producto de factores. En un término no cabe una resta, a menos que vaya entre paréntesis, así que `10 - 2` ya no puede ser el lado izquierdo de un producto y solo queda la otra lectura.
+
+<Salida ejemplo="gramaticas/de-l" paso="por-niveles" />
+
+El árbol es más alto, con escalones por los que solo se pasa. Es lo que se paga por tener uno solo, y el capítulo siguiente los quita al construir el árbol que usa el compilador.
+
+La misma regla decide hacia qué lado se agrupa. En `expresion`, a la izquierda del signo puede haber otra expresión y a la derecha solo un término, y por eso `10 - 2 - 5` es `(10 - 2) - 5`, que vale 3. Si pusiéramos la expresión a la derecha, valdría 13.
+
+La gramática de L tiene diez escalones, del que menos aprieta al que más.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="l-expresiones.ebnf" />
+
+Fíjate en `orden` y en `igualdad`. Tienen corchetes donde `suma` tiene llaves, que quieren decir cero o más veces. Una comparación puede aparecer una vez y no puede encadenarse, así que `a < b < c` no se puede escribir en L. Se decidió porque significa cosas distintas según el lenguaje. En C compara `a` con `b`, y después compara el 0 o el 1 que haya salido con `c`. En Python quiere decir que `b` está entre `a` y `c`.
+
+Con las llaves se pierde algo. `producto , { ( "+" | "-" | "++" ) , producto }` describe una fila de productos separados por signos, y no dice si se agrupan por la izquierda o por la derecha. Las gramáticas escritas así lo cuentan en el texto que las acompaña, y el de L dice que todos los que llevan llaves se agrupan por la izquierda.
+
+## Hasta dónde llega cada clase de gramática
+
+<Desarrolla tema="jerarquia-de-chomsky" />
+
+Las dos partes del capítulo han usado dos herramientas, y con la primera sola no se podía. Se puede demostrar con el autómata del léxico de L, que tiene 57 estados.
+
+Supón que alguien lo modifica, sin añadir estados, para que acepte los paréntesis bien cerrados, como `(())` o `((()))`. Le damos 57 paréntesis de abrir seguidos. Ha estado en 58 sitios contando el principio, y solo hay 57 estados, así que en dos momentos distintos estaba en el mismo. Pongamos que después de abrir 4 y después de abrir 11. Desde ese estado, si lee cuatro de cerrar tiene que decir que sí, por el primer caso, y entonces también dice que sí a once abiertos y cuatro cerrados. Añadir estados solo sirve para que falle con un número mayor.
+
+La misma cuenta explica lo del `(a*)b\1` de Python. Exige recordar cuántas aes había, y un número sin límite no cabe en una cantidad fija de estados. La gramática lo consigue porque `"(" , expresion , ")"` pone los dos paréntesis en la misma regla, y lo que haya dentro es otra expresión que se cierra sola.
+
+Noam Chomsky ordenó las gramáticas según lo que se permite en sus reglas.
+
+<Comparativa titulo="Los cuatro tipos de gramáticas de Chomsky">
+
+| Tipo | Cómo son las reglas | Qué hace falta para leerlas |
+|---|---|---|
+| 3, regulares | Un nombre se cambia por una ficha, o por una ficha y otro nombre detrás | Un autómata finito |
+| 2, libres de contexto | Un nombre se cambia por cualquier fila de nombres y fichas | Un autómata y una pila. Para muchas hay analizadores rápidos |
+| 1, sensibles al contexto | Un nombre se cambia por otra cosa, si a los lados tiene lo que diga la regla | No hay analizadores rápidos que valgan para todas |
+| 0, sin restricciones | Una fila cualquiera se cambia por otra | Ningún programa puede contestar sí o no con todas |
+
+</Comparativa>
+
+La tabla sigue los apuntes de Stanford <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 4 y 5" />, menos lo de la pila, que es de Mogensen <F id="06-2010-mogensen-basics-of-compiler-design" en="§3.18, pág. 104" />. Con las reglas del tipo 0 se puede describir cualquier cosa que calcule un programa <F id="06-2010-mogensen-basics-of-compiler-design" en="§3.19, pág. 105" />, y por eso su última casilla es otro caso <C id="lo-indecidible">indecidible</C>. Cada fila puede describir todo lo que describe la de encima, dejando aparte el texto vacío, y algunas cosas más.
+
+Lo que ganan en alcance lo pagan en trabajo. Un autómata finito da un paso por letra. Para una gramática libre de contexto cualquiera, el algoritmo CYK necesita un tiempo que crece con el cubo de la longitud <F id="06-2014-cmu-15411-pfenning-08-context-free-grammars" en="§4, pág. L8.5" />. El contador de árboles de este capítulo se le parece. Prueba cada trozo del texto, con su principio y su final, y cada punto por el que se puede partir en dos.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="arboles.ts" region="cuenta" />
+
+Con las 73 fichas de `suelo.l` va bien. Con un archivo de cien mil, no. Los compiladores usan gramáticas con condiciones extra que se pueden leer de una pasada.
+
+## Cada norma lo escribe a su manera
+
+<Desarrolla tema="bnf-y-sus-variantes" />
+
+El informe de ALGOL 60 explica cómo hay que leer su gramática con un ejemplo inventado <F id="05-1960-naur-backus-report-algol60" en="§1.1, pág. 301" />:
+
+```txt
+<ab> ::= ( | [ | <ab>( | <ab><d>
+```
+
+Los nombres van entre ángulos, `::=` separa los dos lados y la barra separa las formas. Un `ab` es un paréntesis, un corchete, un `ab` seguido de un paréntesis o un `ab` seguido de una cifra. No hay más. Se llama <Define id="bnf">BNF</Define>, por John Backus y Peter Naur, y para decir que algo se repite hay que nombrarlo dentro de su propia regla, como hace `<ab>`.
+
+{/* sin enlazar: norma ISO */}
+
+Eso cansa, y cada autor fue añadiendo sus abreviaturas. En 1996, lo que iba a ser la norma ISO 14977 empezaba quejándose de que se usaban muchas notaciones casi iguales y de que tanta variedad confundía <F id="06-1996-iso-14977-ebnf-final-draft" en="pág. iv" />. Proponía una sola, a partir de otra que había presentado Niklaus Wirth en 1977 <F id="06-1996-iso-14977-ebnf-final-draft" en="pág. vi" />. Es la que usan los archivos `.ebnf` de este capítulo. Las fichas van entre comillas, la coma une, la barra separa, los corchetes son opcionales, las llaves repiten y cada regla acaba en punto y coma.
+
+Las normas de los lenguajes no le hicieron caso.
+
+<Comparativa titulo="Lo mismo en cinco notaciones">
+
+| | ISO 14977 | Java | Python | Rust | C y C++ |
+|---|---|---|---|---|---|
+| La ficha `if` | `"if"` | `if`, en letra de máquina | `'if'` | `if`, en letra de máquina | `if`, en letra de máquina |
+| Otra regla | `bloque` | *Block*, en cursiva | `block` | *BlockExpression*, en cursiva | *statement*, en cursiva |
+| Puede no estar | `[ x ]` | `[x]` | `[x]` o `x?` | `x?` | *x* con un «opt» pequeño |
+| Cero o más | `{ x }` | `{x}` | `x*` | `x*` | con otra regla que se nombra a sí misma |
+| Una o más | `x , { x }` | `x {x}` | `x+` | `x+` | igual, y en C++ se llama *x-seq* |
+| Esto o lo otro | `\|` | un renglón para cada forma | `\|` | `\|` | un renglón para cada forma |
+
+</Comparativa>
+
+La tabla sale de los apartados en los que cada una explica su notación <F id="06-1996-iso-14977-ebnf-final-draft" en="pág. 1 y 2" /> <F id="06-2023-jls-se21-chapter-2-grammars" en="§2.4" /> <F id="06-2026-python-full-grammar-specification" en="comentario del principio" /> <F id="06-2026-rust-reference-grammar-notation" en="«Grammar»" /> <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.3" />. En casi todas, el tipo de letra importa. Una llave en letra de máquina es una llave del programa, y una llave corriente quiere decir que lo de dentro se repite, así que al copiar la regla en un archivo de texto se pierde justo lo que hace falta para leerla.
+
+## Leer una norma sin aprendérsela
+
+<Desarrolla tema="leer-una-especificacion" />
+
+La gramática de C++ ocupa más de veinte páginas al final de su norma <F id="07-spec-2023-wg21-cpp23-n4950" en="anexo A" />, y nadie la lee seguida. Se va a ella con una pregunta. Se busca primero el apartado que explica la notación, después la regla de lo que quieres escribir, y desde ahí se siguen solo los nombres que te hagan falta.
+
+Por ejemplo, ¿son obligatorias las llaves en un `if`? En Java, el `if` sin `else` es así <F id="06-2023-jls-se21-chapter-2-grammars" en="§2.4" />:
+
+```txt
+IfThenStatement:
+    if ( Expression ) Statement
+```
+
+Los paréntesis van en letra de máquina, así que hay que escribirlos. Detrás va un *Statement*, y como un bloque entre llaves es solo una de las muchas cosas que pueden ser un *Statement*, se puede escribir sin ellas. En C es igual <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.5.1" />. En Rust, no <F id="10-2026-the-rust-reference-print" en="«if expressions»" />:
+
+```txt
+IfExpression →
+    if Conditions BlockExpressionNoInnerAttributes
+    ( else ( BlockExpressionNoInnerAttributes | IfExpression ) )?
+```
+
+No hay ningún paréntesis en letra de máquina, y lo que va detrás de la condición es siempre un bloque. Sin llaves no compila. De paso se ve que detrás de un `else` puede ir otro `if`.
+
+Python tiene la regla repartida en dos formas <F id="06-2026-python-full-grammar-specification" en="«If statement»" />:
+
+```txt
+if_stmt:
+    | 'if' named_expression ':' block elif_stmt
+    | 'if' named_expression ':' block [else_block]
+```
+
+Las dos empiezan igual, y en BNF daría lo mismo cuál fuera primero. En la gramática de Python no. Es una *PEG*, y su barra quiere decir «prueba esta y, si no encaja, prueba la siguiente». Se queda con la primera que encaje, así que una frase nunca tiene dos árboles, y a cambio el orden cuenta. En otra parte de esa misma gramática hay un comentario en mayúsculas que avisa de que las asignaciones tienen que ir antes que las expresiones <F id="06-2026-python-full-grammar-specification" en="regla `simple_stmt`" />.
+
+A veces leer la regla descubre algo que no buscabas. La de C++ es esta, con los «opt» pequeños escritos aquí detrás de una raya <F id="07-spec-2023-wg21-cpp23-n4950" en="§A.6" />:
+
+```txt
+if constexpr_opt ( init-statement_opt condition ) statement
+```
+
+Antes de la condición cabe un *init-statement*. Se puede escribir `if (int n = lee(); n > 0)`, y la variable `n` solo existe dentro de ese `if`.
+
+El texto que rodea a la gramática también hay que leerlo. Ahí están las reglas que ninguna notación recoge.
+
+## Lo que la gramática no dice
+
+<Desarrolla tema="lo-que-la-gramatica-no-dice" />
+
+`"hola" * 3` sale de la gramática de L sin ningún problema, porque es un producto de dos expresiones. Tampoco protesta si usas un nombre que no has declarado.
+
+Con más reglas no se arreglaría. Para exigir que un nombre se haya declarado hay que comprobar que en dos sitios separados del programa pone lo mismo, y como los nombres no tienen un largo máximo, una gramática libre de contexto no puede con eso. Ni siquiera puede describir los textos que consisten en repetir dos veces otro texto cualquiera <F id="06-2010-mogensen-basics-of-compiler-design" en="§3.18, pág. 104" />. Lo mismo pasa con los tipos <F id="06-2010-mogensen-basics-of-compiler-design" en="§6.1, pág. 133" />.
+
+Así que el trabajo se reparte. La gramática acepta de más, y otra etapa, el <C id="analisis-semantico">análisis semántico</C>, recorre el árbol y rechaza lo que no tenga sentido. La norma de C++ lo dice al presentar la suya. Es una ayuda para entender el lenguaje, no una definición exacta, y admite más programas de los que son C++ <F id="07-spec-2023-wg21-cpp23-n4950" en="§A.1" />.
+
+En C hay un sitio en el que ese reparto no funciona. Estas dos funciones tienen la misma línea.
+
+<Codigo ejemplo="gramaticas/c" archivo="producto.c" />
+
+<Codigo ejemplo="gramaticas/c" archivo="puntero.c" />
+
+<Predice
+  id="por-o-puntero"
+  pregunta="Las fichas de `T * x;` son las mismas en los dos archivos. ¿Y el árbol?"
+  ejemplo="gramaticas/c"
+  paso="puntero"
+>
+  <Opcion>También es el mismo, y luego cada uno se interpreta a su manera</Opcion>
+  <Opcion correcta>En uno es un producto y en el otro declara una variable</Opcion>
+  <Opcion>El primero no tiene árbol, porque esa línea sola no compila</Opcion>
+  <Respuesta>
+
+En el primero, `T` es un entero y la línea multiplica dos números y tira el resultado.
+
+<Salida ejemplo="gramaticas/c" paso="producto" />
+
+En el segundo, `T` es un tipo y la línea declara `x`, un puntero a `T`. Es lo que se ve arriba.
+
+  </Respuesta>
+</Predice>
+
+Para elegir entre las dos formas hay que saber si `T` es un tipo, y eso se dijo en otra línea, que puede estar hasta en otro archivo. El analizador de C tiene que llevar la cuenta de los `typedef` según los va leyendo y consultarla antes de seguir. La gramática de C++ lo cuenta como que cada declaración de un tipo añade una palabra nueva al lenguaje <F id="07-spec-2023-wg21-cpp23-n4950" en="§A.2" />.
+
+En L eso no puede pasar. Una variable se declara siempre con `sea` o con `var`, así que con la primera ficha de la línea ya se sabe si declara algo.
+
+## La gramática de L
+
+<Desarrolla tema="gramatica-de-l" />
+
+Las expresiones ya las has visto. Un programa es una lista de declaraciones.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="l-programa.ebnf" />
+
+Dentro de las funciones y de las reglas hay sentencias.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="l-sentencias.ebnf" />
+
+Con lo que hay en este capítulo puedes contestar varias preguntas sobre L sin que nadie te las explique. ¿Las llaves del `si` son obligatorias? ¿Se puede dejar una coma detrás del último campo de una estructura? ¿Y detrás del último argumento de una llamada? Las respuestas son sí, sí y no.
+
+La condición del `si` no es una `expresion`. Tiene su propia regla, y hacen falta otras nueve para llevarla hasta abajo, casi iguales que las de antes.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="l-condicion.ebnf" />
+
+La diferencia está en las dos últimas. En `c-primario` un nombre no puede llevar detrás los campos de una estructura, y en `c-sufijo` falta el `con`. Existe por programas como este:
+
+<Codigo ejemplo="gramaticas/de-l" archivo="sin-parentesis.l" />
+
+Cuando el compilador ha leído `si p == Punto` y ve una llave, puede que empiece una estructura o puede que empiece el bloque del `si`. Con `Punto { x: 1.0 }` se sale de dudas dos fichas después, pero con unas llaves vacías habría que ver qué hay detrás de ellas, y en L se decidió no mirar. En una condición, la llave es siempre la del bloque, y para escribir ahí una estructura se pone entre paréntesis, porque dentro de ellos vuelve a valer cualquier expresión.
+
+<Salida ejemplo="gramaticas/de-l" paso="programas" />
+
+Rust hace lo mismo por el mismo motivo. En su gramática, la condición es una expresión *except StructExpression* <F id="10-2026-the-rust-reference-print" en="«if expressions»" />, y el error de `rustc` dice hasta dónde van los paréntesis:
+
+<Salida ejemplo="gramaticas/rust" paso="sin-parentesis" />
+
+En Rust hay más razones que en L. Allí un bloque suelto es una sentencia, y `if a == Punto {} {}` tendría dos lecturas. En L un bloque no puede ir suelto, y al quitar la restricción y buscar frases con más de un árbol no ha salido ninguna.
+
+<Salida ejemplo="gramaticas/de-l" paso="sin-restriccion" />
+
+En L la restricción sirve para que el analizador pueda decidir mirando solo la ficha que tiene delante. El capítulo siguiente escribe ese analizador, una función por cada regla de estos archivos.
+
+## Ejercicios
+
+<Ejercicio id="tabla-de-los-reales" titulo="La tabla de los reales" tipo="lapiz">
+
+Un real, sin los guiones bajos, es `[0-9]+\.[0-9]+([eE][+\-]?[0-9]+)?`. Dibuja la tabla de su autómata determinista con los menos estados que puedas. Después di en qué fichas se corta `2.5e;`.
+
+<Pista>
+
+Apunta qué se puede leer después de cada trozo. Antes del punto hay dos situaciones distintas, no haber leído nada y haber leído alguna cifra. ¿Cuántas hay después de la `e`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="gramaticas/de-l" paso="tabla-real" />
+
+Son siete. Después de la `e` hay tres. En la fila 4 se admite un signo o una cifra, en la 5 ya hubo signo y solo vale una cifra, y en la 6 ya hay alguna. Es corriente juntar la 4 y la 5, y entonces se aceptaría `1.0e+-3`.
+
+`2.5e;` se queda sin salida en el `;`, con el autómata en la fila 4, que no vale. El último sitio bueno era detrás de `2.5`. Sale el real `2.5`, después el nombre `e` y después el `;`. Como con `007`, las reglas no dan ningún error, y el analizador del libro lo busca aparte para poder decir que faltan las cifras del exponente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-espacios-que-hacen-falta" titulo="Los espacios que hacen falta" tipo="instrumento">
+
+Quieres escribir un programa que quite de un programa de L todos los espacios que sobren. Busca en el instrumento qué parejas de fichas cambian si se escriben pegadas. Que las palabras y los números se juntan ya lo sabes. Busca los símbolos.
+
+<Instrumento id="ins-lexer-de-l" escena="fichas-pegadas" />
+
+<Pista>
+
+Solo pueden dar problemas los símbolos que son el principio de otro más largo.
+
+</Pista>
+
+<Solucion>
+
+Se puede coger una ficha de cada clase y probar todas las parejas. Se escriben juntas, se cortan y se mira si las dos primeras fichas son las que había.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="pares.ts" region="se-pegan" />
+
+<Salida ejemplo="gramaticas/de-l" paso="pares" />
+
+`+ ++` y `++ +` se escriben pegados de la misma manera, y el corte más largo siempre elige la segunda. Por eso `+ ++` necesita un espacio y `++ +` no.
+
+Con una muestra de cada clase se escapa alguna. `1 _5`, pegado, es el entero `1_5`, y `1 . 5` es un real, aunque ni `1.` ni `.5` avisen. En L no hacen daño, porque detrás de un número nunca va un nombre que no sea `y` u `o`, ni un punto con otro número. En otro lenguaje habría que mirarlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-misma-busqueda-sin-explotar" titulo="La misma búsqueda sin explotar" tipo="codigo">
+
+Con `(a|aa)*b` también se dispara el retroceso.
+
+<Salida ejemplo="gramaticas/de-l" paso="retroceso-aa" />
+
+Explica de dónde salen tantos pasos, y por qué crecen más despacio que con `(a+)+b`. Escribe después una expresión equivalente a cada una con la que `encaja` dé un número de pasos que crezca como la longitud del texto, y comprueba con `retroceso.ts` que lo has conseguido.
+
+<Pista>
+
+¿De cuántas maneras se pueden sumar unos y doses para llegar a 5? ¿Y a 6, sabiendo las de 4 y las de 5?
+
+</Pista>
+
+<Pista>
+
+Una expresión es peligrosa cuando el mismo trozo de texto se puede repartir de varias maneras. Busca una en la que cada `a` solo pueda ir en un sitio.
+
+</Pista>
+
+<Solucion>
+
+Cada `a` se lee sola o con la siguiente. Las maneras de llegar a *n* letras son las de llegar a *n* − 1 más las de llegar a *n* − 2, y eso es la sucesión de Fibonacci. Crece como las potencias de 1,618, y en la tabla se nota, porque cuatro letras más multiplican los pasos por casi 7. En `(a+)+b` cada letra dobla los repartos, y cuatro letras los multiplican por 16.
+
+`(a|aa)*` describe cualquier fila de aes, también la vacía, así que `a*b` vale igual. `(a+)+b` pide al menos una, y es `a+b`.
+
+<Salida ejemplo="gramaticas/de-l" paso="retroceso-arreglado" />
+
+Tres pasos por cada letra. Para estar seguro de que las expresiones son equivalentes, saca el autómata mínimo de cada una con `tabla.ts` y compara las tablas. Es la manera de no equivocarse con el texto vacío, que es lo que se suele escapar aquí.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="preguntas-a-las-normas" titulo="Preguntas a las normas" tipo="lapiz">
+
+Contesta solo con las reglas.
+
+1. En Java, `for ( [ForInit] ; [Expression] ; [ForUpdate] ) Statement`. ¿Es correcto `for (;;) x++;`? Si no existieran los corchetes, ¿cuántos renglones haría falta escribir?
+2. En Python, `while_stmt: 'while' named_expression ':' block [else_block]`. ¿Hay algo que no esperabas?
+3. En L, ¿se puede escribir `para i en 0..n - 1 { }`? ¿Y `para i en 0..Rango { hasta: 5 }.hasta { }`?
+
+<Pista>
+
+En la tercera, mira qué regla va detrás de `..` y qué puede haber en su último escalón.
+
+</Pista>
+
+<Solucion>
+
+1. Es correcto, porque las tres partes son opcionales y los dos puntos y coma no. Cada corchete dobla los renglones, y con tres serían ocho. La especificación los cuenta para explicar la abreviatura <F id="06-2023-jls-se21-chapter-2-grammars" en="§2.4" />.
+2. Un `while` puede llevar `else`. La gramática no dice cuándo se ejecuta, y para eso hay que leer el texto. Es cuando el bucle termina sin pasar por un `break`.
+3. La primera sí, porque `0` y `n - 1` son condiciones. La segunda no. En una condición, un nombre no puede llevar detrás una llave, así que la gramática toma `{ hasta: 5 }` por el bloque, y dentro de un bloque `hasta: 5` no es una sentencia. Con paréntesis alrededor de la estructura sí se puede.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="potencias-en-l" titulo="Potencias en L" tipo="diseno">
+
+Queremos añadir a L el operador `^`, y que `2 ^ 3 ^ 2` sea `2 ^ (3 ^ 2)`, que `-2 ^ 2` valga −4, como en matemáticas, y que se pueda escribir `2 ^ -1`. Di qué cambia en el léxico y en la gramática, y cómo te convences de que no se ha roto nada.
+
+<Pista>
+
+`^` aprieta más que el signo menos que tiene a la izquierda, y menos que el que tiene a la derecha. Eso no se arregla con un escalón corriente.
+
+</Pista>
+
+<Pista>
+
+Para que se agrupe por la derecha, el lado derecho tiene que poder contener otra potencia, y el izquierdo no.
+
+</Pista>
+
+<Solucion>
+
+En el léxico basta con añadir `\^` a la regla de los símbolos. Ninguna ficha de L empieza por `^`, así que ningún programa correcto se corta ahora de otra manera. Los que lo llevan dentro de un texto o de un comentario siguen igual.
+
+En la gramática, lo primero que se ocurre es poner un escalón nuevo encima de `unario`, porque una potencia se hace con dos cosas que pueden llevar signo.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="potencia-encima.ebnf" />
+
+<Salida ejemplo="gramaticas/de-l" paso="potencia-encima" />
+
+No es ambigua, y está mal. En `-2 ^ 2` el signo se queda con el 2 antes de que llegue la potencia, y sale 4. Buscar frases con dos árboles no sirve para encontrar esto. Hay que calcular los ejemplos del enunciado. Si se intenta arreglar dejando que el signo coja una potencia entera, con `unario = "-" , potencia`, entonces sí aparecen dos árboles:
+
+<Salida ejemplo="gramaticas/de-l" paso="potencia-mal" />
+
+El escalón va debajo de `unario`, y su lado derecho vuelve a subir.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="potencia.ebnf" />
+
+<Salida ejemplo="gramaticas/de-l" paso="potencia" />
+
+Python lo resuelve así, con su regla `power` <F id="06-2026-python-full-grammar-specification" en="regla `power`" />. En L, entre `unario` y `primario` está `sufijo`, que es el que lee los campos y las llamadas. A la izquierda de `^` va ese, para que se pueda escribir `p.x ^ 2`, y hay que hacer el mismo cambio en las condiciones.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="con-potencias.ebnf" />
+
+<Salida ejemplo="gramaticas/de-l" paso="con-potencias" />
+
+Que las frases al azar no encuentren nada no lo demuestra, pero en estas reglas se puede razonar. Desde `unario`, la ficha siguiente dice qué forma toca, y en `potencia`, si detrás del sufijo hay un `^`, solo puede ser el suyo. Los programas de antes tampoco cambian. Sin ningún `^`, una `potencia` es su `sufijo` y nada más, así que cada árbol es el que era con un escalón añadido.
+
+Falta lo que la gramática no dice. Hay que decidir qué tipo tiene `2 ^ -1` si los dos lados son `Ent`, y qué pasa cuando el resultado no cabe.
+
+</Solucion>
+
+</Ejercicio>

@@ -1,0 +1,29 @@
+{
+  "id": "operadores/restar",
+  "huella": "49db0309c12a44849e2bd0d3955338794f1b3644d58584f1cf0fae4352e99618",
+  "huellas": {
+    "manifiesto": "0f709eed22ab85946402ee6a0329cbc603a71cba145039fc8449d6da458ddb09",
+    "archivos": [
+      {
+        "nombre": "restar.cpp",
+        "huella": "6bb681a580b5e87c1fddebce84a8a592834c43e1a36968f2492d8d883798500c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:47.731Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra restar.cpp -o restar && ./restar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1/2 1/6 -1/2\n0/1\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "mover/nombres",
+  "huella": "f04aa48c8975e86cedffd54cacce02fc92a1f6718f847e14d33d3b39d2dee281",
+  "huellas": {
+    "manifiesto": "6c025b2b0a8396f131e461b17799e553a2ba230d61bfffbfa6b83802d9e0923d",
+    "archivos": [
+      {
+        "nombre": "nombres.cpp",
+        "huella": "4d97c041cf78fb944c1eab162f5c2a1d537a6d9a55a680ad6af83c20cd3d45f0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:54:42.383Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra nombres.cpp -o nombres && ./nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien nombres, 227 reservas\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DMOVER -fsanitize=address nombres.cpp -o nombres && ./nombres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien nombres, 100 reservas\n",
+      "errores": ""
+    }
+  ]
+}

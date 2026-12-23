@@ -1,0 +1,31 @@
+{
+  "id": "operadores/temporal",
+  "titulo": "Asignar a una suma",
+  "archivos": [
+    "fraccion.hpp",
+    "temporal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con Fraccion",
+      "orden": "g++ -std=c++23 -Wall -Wextra temporal.cpp -o temporal && ./temporal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1/2 1/2 1/2"
+        }
+      }
+    },
+    {
+      "id": "estricta",
+      "titulo": "Con una clase que no lo deja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DESTRICTA -c temporal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "discards qualifiers"
+      }
+    }
+  ],
+  "determinista": true
+}

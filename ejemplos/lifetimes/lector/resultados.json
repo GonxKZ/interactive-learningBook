@@ -1,0 +1,77 @@
+{
+  "id": "lifetimes/lector",
+  "huella": "7d74dc61ec892bbc13c1c5ccf570ef175f012cd9f7364c70865d785a23814273",
+  "huellas": {
+    "manifiesto": "9bd91b2a29a23e33c725024c069a5999d6cb26b361be59bf7b6d0209aae1d619",
+    "archivos": [
+      {
+        "nombre": "una-a-una.rs",
+        "huella": "ff51ff390831c62d66452280cec6a839cc5ee202d0ef6aa03b5190bf2dc93224"
+      },
+      {
+        "nombre": "de-self.rs",
+        "huella": "e7b9699944fdb6630c454e0d90d1ff811121ed2b602a0a42f76796639e12604f"
+      },
+      {
+        "nombre": "todo-a.rs",
+        "huella": "9033e740925783971dfb697c36d985bec73df62a53deb9dc836c19e284338caf"
+      },
+      {
+        "nombre": "del-texto.rs",
+        "huella": "5e1766b0ce985ed823e3abc78ccf8e1a265a64b8d4dc2aae6311c5d538dd427f"
+      },
+      {
+        "nombre": "dura-mas.rs",
+        "huella": "5c8241b773da6b6874c53c8662efedbae34fc2fb975e29c05af72bf8df235975"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:54:02.068Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "una-a-una",
+      "orden": "rustc --edition 2024 una-a-una.rs && ./una-a-una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola\na\n",
+      "errores": ""
+    },
+    {
+      "id": "de-self",
+      "orden": "rustc --edition 2024 de-self.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `lector` as mutable more than once at a time\n  --> de-self.rs:18:16\n   |\n17 |     let una = lector.palabra();\n   |               ------ first mutable borrow occurs here\n18 |     let otra = lector.palabra();\n   |                ^^^^^^ second mutable borrow occurs here\n19 |     println!(\"{una}, {otra}\");\n   |                --- first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "todo-a",
+      "orden": "rustc --edition 2024 todo-a.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `lector` as mutable more than once at a time\n  --> todo-a.rs:18:20\n   |\n17 |     println!(\"{}\", lector.palabra());\n   |                    ------ first mutable borrow occurs here\n18 |     println!(\"{}\", lector.palabra());\n   |                    ^^^^^^\n   |                    |\n   |                    second mutable borrow occurs here\n   |                    first borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "del-texto",
+      "orden": "rustc --edition 2024 del-texto.rs && ./del-texto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, a\n",
+      "errores": ""
+    },
+    {
+      "id": "dura-mas",
+      "orden": "rustc --edition 2024 dura-mas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0597]: `texto` does not live long enough\n  --> dura-mas.rs:9:34\n   |\n 8 |         let texto = String::from(\"hola a todos\");\n   |             ----- binding `texto` declared here\n 9 |         lector = Lector { resto: &texto };\n   |                                  ^^^^^^ borrowed value does not live long enough\n10 |     }\n   |     - `texto` dropped here while still borrowed\n11 |     println!(\"{}\", lector.resto);\n   |                    ------------ borrow later used here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0597`.\n"
+    }
+  ]
+}

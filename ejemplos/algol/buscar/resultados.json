@@ -1,0 +1,42 @@
+{
+  "id": "algol/buscar",
+  "huella": "8b48910da8f74bf5c5679af5a6b4289d31ee98c165efb529bac8d4786b96ab98",
+  "huellas": {
+    "manifiesto": "6184321ad49489d0610fbef18f807ee23a22f514cb29f8ab2c71af3de5c09705",
+    "archivos": [
+      {
+        "nombre": "buscar.c",
+        "huella": "56addbb8224ec31a6e700870f2c9b8c224d720787c0f9cc4954c927530b12910"
+      },
+      {
+        "nombre": "buscar.rs",
+        "huella": "907a3139bdd588a2eb3fff786c97d7a20fe2ba0854921dcb00ddcb95091b6bf3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:03.095Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "salto",
+      "orden": "gcc -std=c23 -Wall -Wextra buscar.c -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30 buscado 0 veces\n10 buscado 2 veces\n20 buscado 0 veces\n50 buscado 1 veces\n",
+      "errores": ""
+    },
+    {
+      "id": "bloque",
+      "orden": "rustc --edition 2024 buscar.rs -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30 buscado 0 veces\n10 buscado 2 veces\n20 buscado 0 veces\n50 buscado 1 veces\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "tensor-cores/escalera",
+  "huella": "a8833593f997238f2fc819fd96b8647f544b1e0dc70eea77e7c35cdf6ee88657",
+  "huellas": {
+    "manifiesto": "0046c8d59d34ce0dccc25935c80bf99a4d2affffe47f5af477cdaaec4d902acf",
+    "archivos": [
+      {
+        "nombre": "kernels.cu",
+        "huella": "e1ac25edc90f91a2ecd407b0ad5e32741fe65badc0289de57894809cd6d9a0cc"
+      },
+      {
+        "nombre": "medir.cu",
+        "huella": "6e5b4491253a2fc9c9743ee63b0f16bcdf13f2e2018b36e4eea3307d05a5f256"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:09:53.894Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 35.53
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -lcublas -o medir && ./medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                   ms    TFLOP/s      error\ndesde la memoria global          13.0       10.6    4.2e-05\ncon teselas en la compartida      4.0       34.7    4.2e-05\n  y warps de 64 x 64              3.7       37.3    4.2e-05\n  y dos buferes                   3.6       38.3    4.2e-05\n  y tramos de 16                  3.4       40.3    4.2e-05\n  tramos de 16 y un bufer         4.5       30.3    4.2e-05\ncuBLAS                            3.2       42.7    4.2e-05\n",
+      "errores": ""
+    }
+  ]
+}

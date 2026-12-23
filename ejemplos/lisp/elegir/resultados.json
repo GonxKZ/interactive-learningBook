@@ -1,0 +1,29 @@
+{
+  "id": "lisp/elegir",
+  "huella": "3ea3ea9635cc78d0ef22fcf09470055e88b459de5eed9f3faa94dbaf60b16f37",
+  "huellas": {
+    "manifiesto": "734a75589fbdec343eccc5088c153dd4eb72992b150d90dc28887e1ad8a203ec",
+    "archivos": [
+      {
+        "nombre": "elegir.py",
+        "huella": "d0b48d82454fd673712546f691a5ecd9339c03c8d1294cf3913c3d1029ca5c3f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:44:35.275Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 elegir.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con XIF: demasiadas llamadas\ncon la condicional: 120\n",
+      "errores": ""
+    }
+  ]
+}

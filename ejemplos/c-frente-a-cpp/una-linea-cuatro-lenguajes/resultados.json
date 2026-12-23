@@ -1,0 +1,53 @@
+{
+  "id": "c-frente-a-cpp/una-linea-cuatro-lenguajes",
+  "huella": "73f875a83dbf204d13081e87f67d1a0c027313808360596fa23049d5e76370cf",
+  "huellas": {
+    "manifiesto": "5457a9c70cd345d148a2ed2d7e8a69d78f48e50bb565b608982f0b2ccdc5c4ea",
+    "archivos": [
+      {
+        "nombre": "media.c",
+        "huella": "2004f12b68ca11b9fb9a3066ce034a801839fba89c5f69204bd24fdde6862a86"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:06.796Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c89",
+      "orden": "gcc -std=c89 media.c -o p 2> /dev/null && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n",
+      "errores": ""
+    },
+    {
+      "id": "c17",
+      "orden": "gcc -std=c17 media.c",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "media.c: In function ‘main’:\nmedia.c:4:10: error: type defaults to ‘int’ in declaration of ‘media’ [-Wimplicit-int]\n    4 |     auto media = 7.8;\n      |          ^~~~~\n"
+    },
+    {
+      "id": "c23",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra media.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ media.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n0\n",
+      "errores": ""
+    }
+  ]
+}

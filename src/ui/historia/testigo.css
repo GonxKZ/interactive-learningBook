@@ -199,7 +199,7 @@
     display: flex;
     flex: none;
     flex-wrap: wrap;
-    gap: 0.1em 0.9em;
+    gap: 0.1em 0.6em;
     margin: 0.5rem 0 0;
     font: 0.75rem / 1.5 var(--letra-interfaz);
   }

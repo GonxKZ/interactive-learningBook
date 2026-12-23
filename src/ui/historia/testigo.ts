@@ -99,11 +99,14 @@ class TestigoDeLaHistoria extends HTMLElement {
     }
     this.#escuchar(columna);
     this.dataset['vivo'] = '';
-    this.#vigia = new ResizeObserver(() => {
+    const colocarTodo = (): void => {
       this.#medir();
       this.#pintar();
-    });
+    };
+    this.#vigia = new ResizeObserver(colocarTodo);
     this.#vigia.observe(this);
+    // Con la letra del libro los nombres no ocupan lo mismo que con la del sistema.
+    document.fonts.addEventListener('loadingdone', colocarTodo);
   }
 
   #escuchar(columna: HTMLElement): void {
@@ -199,6 +202,7 @@ class TestigoDeLaHistoria extends HTMLElement {
       const visto = enSuSitio.get(k);
       const momento = visto === undefined ? undefined : this.#momentos[visto.lugar];
       nombre.sitio.style.visibility = momento === undefined ? 'hidden' : '';
+      nombre.sitio.toggleAttribute('data-elegido', visto?.lugar === elegido);
       if (visto === undefined || momento === undefined) continue;
       nombre.sitio.style.transform = `translateY(${String(Math.round(10 * visto.y) / 10)}px)`;
       nombre.sitio.style.opacity = String(visto.seVe);
@@ -208,7 +212,6 @@ class TestigoDeLaHistoria extends HTMLElement {
         nombre.enlace.href = momento.direccion;
         nombre.sitio.dataset['volumen'] = String(momento.volumen);
       }
-      nombre.sitio.toggleAttribute('data-elegido', visto.lugar === elegido);
       if (visto.seVe < 1) continue;
       const x = String(Math.round(deLaColumna + (momento.x / VETAS) * columna.offsetWidth));
       const y = String(Math.round(10 * momento.y * porAnio) / 10);

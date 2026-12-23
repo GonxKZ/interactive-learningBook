@@ -108,7 +108,7 @@ La culpa es de los paréntesis. Fuera de una clase, `int contar(…)` puede ser 
 | Lo que devuelve una función | No |
 | Entre los ángulos de un `static_cast` | No |
 | Una variable dentro de una función | Sí |
-| El parámetro de una función que no es de una clase | Sí |
+| El parámetro de una función suelta | Sí |
 | Entre los ángulos de otra plantilla, como `std::vector<…>` | Sí <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.8.1, párr. 4" /> |
 
 </Comparativa>
@@ -205,7 +205,17 @@ Buscar va antes que elegir. El de fuera encaja mejor y no ha llegado a presentar
 
 <Salida ejemplo="nombres-dependientes/ambitos" paso="clase-clang" />
 
-Con `::avisar(7)`, como en la línea 15, no se busca de dentro afuera, porque ya se ha dicho dónde está. Dentro de una plantilla se hace igual, con dos diferencias. La base que depende de `T` se salta, como acabamos de ver, y una llamada con argumentos que dependen de `T` se vuelve a mirar al rellenarla, que está al final del capítulo. Cómo se elige cuando en el mismo sitio hay varias funciones que se llaman igual está en <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>.
+Un `using namespace` cambia lo que se ve, y no donde uno esperaría. `app` trae aquí todo lo de `lib`:
+
+<Codigo ejemplo="nombres-dependientes/ambitos" archivo="directiva.cpp" resalta="4,7,10,14" />
+
+<Salida ejemplo="nombres-dependientes/ambitos" paso="directiva" />
+
+Los nombres de `lib` no entran en `app`. Se ven como si estuvieran en el espacio que contiene a los dos, que es el global <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.3, párr. 2.2" />. Allí se encuentran a la vez el `avisar` de `lib` y el de fuera, y entonces sí se elige, y gana el que pide un `int`. Si `app` tuviera un `avisar` suyo, taparía a los dos, aunque no sirviera. Es lo que hacen las líneas 11 a 13 si se activan:
+
+<Salida ejemplo="nombres-dependientes/ambitos" paso="tapar-clang" />
+
+Con `::avisar(7)`, como en la línea 15 del primer programa, no se busca de dentro afuera, porque ya se ha dicho dónde está. Dentro de una plantilla se hace igual, con dos diferencias. La base que depende de `T` se salta, como acabamos de ver, y una llamada con argumentos que dependen de `T` se vuelve a mirar al rellenarla, que está al final del capítulo. Cómo se elige cuando en el mismo sitio hay varias funciones que se llaman igual está en <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>.
 
 ## El espacio de nombres del argumento
 
@@ -227,6 +237,7 @@ Con los operadores no hay más remedio. `std::cout << p` es una llamada a una fu
 |---|---|
 | Un `int`, un `double` o un `char` | Ningún sitio más <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3.1" /> |
 | Un objeto de una clase | Su espacio de nombres y los de sus clases base <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3.2" /> |
+| Un objeto de una clase que está dentro de otra | También el de la que la contiene <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3.2" /> |
 | Un `std::vector<geo::Punto>` | `std`, y también `geo` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3.2" /> |
 | Un valor de una enumeración | El espacio donde se declaró <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3.3" /> |
 | Un puntero o un array | Los de aquello a lo que apunta o de lo que está hecho <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.5.4, párr. 3.4" /> |
@@ -314,7 +325,7 @@ Que sea un objeto tiene otra consecuencia. La búsqueda por los argumentos solo 
 
 `dibujo::pintar` pone el marco siempre y llama a la función del tipo cuando la hay. En la línea 29 se llama a `pintar` sin más, y contesta la de `geo` directamente, sin marco. En la 31 el nombre ya es el del objeto, y vuelve a haber marco.
 
-La función borrada de la línea 5 está para detener la primera búsqueda. Al llegar a `pintar(x)`, el compilador la encuentra en `detalle` y no sigue hacia fuera, donde podría haber cualquier otra cosa con ese nombre. Como es una función, la búsqueda por los argumentos se hace igual. La norma usa el mismo truco, con un `void swap(T&, T&) = delete`, para describir `std::ranges::swap` <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.4.9, párr. 2.1" />.
+La función borrada de la línea 5 está para detener la primera búsqueda. Al llegar a `pintar(x)`, el compilador la encuentra en `detalle` y no sigue hacia fuera, donde podría haber cualquier otra cosa con ese nombre. Como es una función, la búsqueda por los argumentos se hace igual. La norma usa una parecida para describir `std::ranges::swap`, una plantilla borrada que acepta dos objetos de cualquier tipo. Esa, además de tapar lo de fuera, se presenta a la elección, y no deja ganar a un `swap` del programa que también valga para todo <F id="07-spec-2023-wg21-cpp23-n4950" en="§18.4.9, párr. 2.1 y nota 2" />.
 
 ## Antes o después de la plantilla
 
@@ -342,13 +353,13 @@ Si la línea 12 se pusiera antes de la 9, `probar(2.5)` llamaría a la de `doubl
 
 Con los tipos de la biblioteca esto se nota antes o después. `Pareja` es otro nombre para `std::pair<int, int>`, y tiene su operador para escribirla:
 
-<Codigo ejemplo="nombres-dependientes/operador" archivo="pareja.cpp" resalta="11,14-16,20-21" />
+<Codigo ejemplo="nombres-dependientes/operador" archivo="pareja.cpp" resalta="12,15-17,21-22" />
 
-La línea 20 funciona. La 21 hace lo mismo, a través de un iterador que escribe todo lo que se le da, y no compila:
+La línea 21 funciona. La 22 hace lo mismo, a través de un iterador que escribe todo lo que se le da, y no compila:
 
 <Salida ejemplo="nombres-dependientes/operador" paso="par" />
 
-El error sale en un archivo de la biblioteca, que es donde está escrito el `<<`. La búsqueda de siempre parte de ahí, encuentra los operadores de `std` y se para, sin llegar al global. La de los argumentos mira en `std`, que es donde se declaró `std::pair`. El nombre `Pareja` no cuenta, y en el espacio global no mira nadie.
+El error sale en un archivo de la biblioteca, que es donde está escrito el `<<`. La búsqueda de siempre parte de ahí, encuentra los operadores de `std` y se para, sin llegar al global. La de los argumentos mira en `std`, que es donde se declaró `std::pair`. El nombre `Pareja` no cuenta, así que ninguna de las dos llega a mirar en el espacio global.
 
 Meter el operador en `std` haría que apareciera, y la norma lo prohíbe <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.5.2.1, párr. 1" />. La salida es tener un tipo propio. Si `Pareja` es una `struct`, la búsqueda va a donde está declarada, y encuentra el operador que tiene al lado:
 

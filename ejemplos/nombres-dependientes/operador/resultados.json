@@ -1,16 +1,16 @@
 {
   "id": "nombres-dependientes/operador",
-  "huella": "2b7c4fd2d0a63bffb4c4d730f233f94ed8edf007706278284efc6f704fbd1c3b",
+  "huella": "8ff0833ea392c8ca4b987ba66fb34df7f1f52796e82840c110be3d43ef232aa6",
   "huellas": {
     "manifiesto": "451598ef042f59e2e1b7b1a856fd844ed5a8a491cd59ca9801ae0d767d10a0ab",
     "archivos": [
       {
         "nombre": "pareja.cpp",
-        "huella": "05d2c49a0e341025c49cfca7fed423b8392e425652dea0f8b33c2546fdbbc52d"
+        "huella": "3ead97d58da3c77ba359889d8c4c47f7f9aab93b020daeb8d408dc5116499655"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:29:09.088Z",
+  "ejecutado": "2026-12-23T12:57:49.148Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

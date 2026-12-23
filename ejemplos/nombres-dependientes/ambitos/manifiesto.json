@@ -3,7 +3,8 @@
   "titulo": "De dentro afuera",
   "determinista": true,
   "archivos": [
-    "ambitos.cpp"
+    "ambitos.cpp",
+    "directiva.cpp"
   ],
   "pasos": [
     {
@@ -44,6 +45,46 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "cannot initialize a parameter of type 'const char *' with an rvalue of type 'int'"
+      }
+    },
+    {
+      "id": "directiva",
+      "titulo": "Con `using namespace`, y GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra directiva.cpp -o directiva && ./directiva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lib::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "directiva-clang",
+      "titulo": "Con `using namespace`, y Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra directiva.cpp -o directiva && ./directiva",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lib::avisar(int)"
+        }
+      }
+    },
+    {
+      "id": "tapar",
+      "titulo": "Con una `avisar` en `app`, y GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTAPAR directiva.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘int’ to ‘const char*’"
+      }
+    },
+    {
+      "id": "tapar-clang",
+      "titulo": "Con una `avisar` en `app`, y Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTAPAR directiva.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no matching function for call to 'avisar'"
       }
     }
   ]

@@ -1,8 +1,8 @@
 @layer componentes {
   .haz {
     --rotulo: clamp(11px, 4cqi, var(--cuerpo-rotulo));
-    /* Doce líneas que se tocan con el dedo, y lo demás se reparte lo que sobra. */
-    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 27rem) - 6.5rem) / 12), 28px);
+    /* Ocho líneas que se tocan con el dedo. Lo demás se reparte lo que sobra. */
+    --renglon: clamp(24px, calc((var(--alto-de-dibujo, 24rem) - 9rem) / 8), 30px);
     display: grid;
     gap: var(--e2);
     font-size: var(--rotulo);
@@ -23,7 +23,7 @@
     flex-wrap: wrap;
     align-items: center;
     column-gap: 0.6em;
-    min-block-size: calc(2.4em + 8px);
+    min-block-size: calc(2.4em + 10px);
     padding: 3px var(--e2);
     border: 2px solid var(--tinta);
     background: var(--papel-elevado);
@@ -67,7 +67,7 @@
 
   .haz-lineas {
     position: relative;
-    block-size: calc(12 * var(--renglon));
+    block-size: calc(8 * var(--renglon));
     outline: var(--trazo) solid var(--linea-firme);
     background: var(--papel-elevado);
   }
@@ -125,14 +125,20 @@
     content: '';
     position: absolute;
     inset-inline: 0;
-    inset-block-start: -2px;
+    inset-block-start: 0;
     border-block-start: 3px dashed var(--tinta);
+    pointer-events: none;
   }
 
   /* — La lectura ———————————————————————————————————————————————————————————————————————————————— */
 
   .haz-monitor {
     padding-inline-start: 24px;
+  }
+
+  /* El rótulo empieza donde la marca, para que quepa entero con la letra grande. */
+  .haz .haz-monitor > p {
+    margin-inline-start: -24px;
   }
 
   .haz-marca {

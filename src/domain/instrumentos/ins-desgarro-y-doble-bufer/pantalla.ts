@@ -1,13 +1,13 @@
-/** Una pantalla de doce líneas con una figura que se mueve, y lo que cuesta llevarla a la tarjeta. */
+/** Una pantalla de ocho líneas con una figura que se mueve, y lo que cuesta llevarla a la tarjeta. */
 
-export const ALTO = 12;
+export const ALTO = 8;
 export const ANCHO = 24;
 /** Los turnos en los que el monitor no lee nada, mientras vuelve arriba. */
-export const VUELTA = 3;
+export const VUELTA = 2;
 export const TURNOS_POR_IMAGEN = ALTO + VUELTA;
 
 /** La figura es un rectángulo. Va de una línea a otra, y solo cambia de columna. */
-export const FIGURA = { primera: 2, ultima: 9, ancho: 4 } as const;
+export const FIGURA = { primera: 1, ultima: 6, ancho: 4 } as const;
 /** Las columnas que avanza en cada imagen que dibuja el programa. */
 const AVANCE = 5;
 const COLUMNAS = 4;

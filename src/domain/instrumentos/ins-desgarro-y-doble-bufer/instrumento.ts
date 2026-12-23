@@ -9,7 +9,7 @@ const ABRASH = '15_lib_1997_abrash_graphics_programming_black_book_complete';
 /** Los turnos que hacen falta para que el monitor acabe tantas imágenes. */
 const hastaAcabar = (imagenes: number): number => (imagenes - 1) * TURNOS_POR_IMAGEN + ALTO;
 
-const ENTERAS = ['Ninguna', 'Una', 'Dos', 'Las tres'] as const;
+const ENTERAS = ['Ninguna', 'Una', 'Dos', 'Tres', 'Las cuatro'] as const;
 const PUESTAS = [
   'Siete los dos',
   'Siete, y el que tarda más, seis',
@@ -29,7 +29,7 @@ export const mesaDelHaz: Mesa<Configuracion, Estado, Accion, Suceso> = {
       'Con dos páginas, el programa que espera se queda parado hasta que se acaba la imagen que se está leyendo.',
     ],
     omite: [
-      'La pantalla tiene 12 líneas de 24 bytes, y no 200 de 320. La figura es siempre el mismo rectángulo.',
+      'La pantalla tiene 8 líneas de 24 bytes, y no 200 de 320. La figura es siempre el mismo rectángulo.',
       'Dentro de una línea no hay cortes, porque se lee y se escribe entera.',
       'Dibujar en la RAM no gasta turnos. Solo cuenta lo que se lleva a la tarjeta.',
       'Sin esperar, la página cambia en el acto. Un VGA solo mira qué página toca una vez por imagen.',
@@ -46,41 +46,41 @@ export const mesaDelHaz: Mesa<Configuracion, Estado, Accion, Suceso> = {
       titulo: 'Dibujar en la que se ve',
       invitacion:
         'El programa cambia la figura de sitio en la misma memoria que lee el monitor. Avanza turno a turno y mira qué línea escribe cada uno.',
-      configuracion: { manera: 'directo', rapidez: 3, cuentas: 4 },
-      horizonte: hastaAcabar(3),
+      configuracion: { manera: 'directo', rapidez: 3, cuentas: 3 },
+      horizonte: hastaAcabar(4),
       prediccion: {
         segun: 'esta-historia',
         hastaElHorizonte: true,
-        pregunta: '¿Cuántas de las tres primeras imágenes salen enteras?',
+        pregunta: '¿Cuántas de las cuatro primeras imágenes salen enteras?',
         opciones: ENTERAS,
         correcta: ([{ estado }]) => estado.imagenes - estado.partidas,
         explicacion: ([{ estado }]) =>
-          `De ${estado.imagenes} imágenes salen partidas ${estado.partidas}. El programa va más deprisa que la lectura y no la mira, así que cada vez la alcanza en una línea distinta.`,
+          `De ${estado.imagenes} imágenes salen partidas ${estado.partidas}. El programa no mira por dónde va la lectura. Unas veces la alcanza en mitad de la figura, y otras, fuera de ella, y entonces no se nota.`,
       },
-      fotogramas: [4, 6, 12, 42],
+      fotogramas: [3, 5, 8, 38],
     },
     {
       id: 'dos-paginas',
       titulo: 'Esperar o no esperar',
       invitacion:
         'Los dos dibujan en la página que no se ve. El de la derecha cambia en cuanto acaba, y el otro espera a que el monitor termine la imagen.',
-      configuracion: { manera: 'paginas', rapidez: 3, cuentas: 4 },
+      configuracion: { manera: 'paginas', rapidez: 3, cuentas: 3 },
       comparar: {
         rotulos: ['Esperando', 'Sin esperar'],
-        configuracion: { manera: 'paginas-sin-esperar', rapidez: 3, cuentas: 4 },
+        configuracion: { manera: 'paginas-sin-esperar', rapidez: 3, cuentas: 3 },
       },
       horizonte: hastaAcabar(3),
-      fotogramas: [8, 12, 27, 42],
+      fotogramas: [6, 8, 18, 28],
     },
     {
       id: 'por-un-turno',
       titulo: 'Un turno de más',
       invitacion:
         'Los dos usan dos páginas y esperan. El de la derecha tarda un turno más en las cuentas de cada imagen.',
-      configuracion: { manera: 'paginas', rapidez: 1, cuentas: 3 },
+      configuracion: { manera: 'paginas', rapidez: 1, cuentas: 2 },
       comparar: {
-        rotulos: ['Tres turnos de cuentas', 'Cuatro turnos'],
-        configuracion: { manera: 'paginas', rapidez: 1, cuentas: 4 },
+        rotulos: ['Dos turnos de cuentas', 'Tres turnos'],
+        configuracion: { manera: 'paginas', rapidez: 1, cuentas: 3 },
       },
       horizonte: hastaAcabar(8),
       prediccion: {
@@ -95,29 +95,29 @@ export const mesaDelHaz: Mesa<Configuracion, Estado, Accion, Suceso> = {
         explicacion: ([corto, largo]) =>
           `${corto.estado.acabadas} y ${largo.estado.acabadas}. El segundo acaba cuando el cambio ya ha pasado y tiene que esperar al siguiente. Pasa parado ${largo.estado.parado} turnos y cada imagen suya se ve dos veces.`,
       },
-      fotogramas: [15, 30, 57, 117],
+      fotogramas: [10, 20, 38, 78],
     },
     {
       id: 'solo-lo-que-cambia',
       titulo: 'Copiar solo lo que cambia',
       invitacion:
         'Los dos escriben en la única página que hay. El de la izquierda lleva la imagen entera y el otro, el rectángulo en el que se ha movido la figura.',
-      configuracion: { manera: 'directo', rapidez: 3, cuentas: 8 },
+      configuracion: { manera: 'directo', rapidez: 2, cuentas: 4 },
       comparar: {
         rotulos: ['Entera', 'Rectángulos sucios'],
-        configuracion: { manera: 'sucios', rapidez: 3, cuentas: 8 },
+        configuracion: { manera: 'sucios', rapidez: 2, cuentas: 4 },
       },
       horizonte: hastaAcabar(3),
-      fotogramas: [9, 12, 27, 42],
+      fotogramas: [5, 8, 18, 28],
     },
     {
       id: 'libre',
       titulo: 'A tu manera',
       invitacion:
         'Elige cómo dibuja el programa, lo rápido que escribe y lo que tarda en las cuentas. Busca la manera de que no salga ningún corte.',
-      configuracion: { manera: 'directo', rapidez: 3, cuentas: 4 },
+      configuracion: { manera: 'directo', rapidez: 3, cuentas: 3 },
       horizonte: hastaAcabar(5),
-      fotogramas: [12, 42, 72],
+      fotogramas: [8, 28, 48],
     },
   ],
 };

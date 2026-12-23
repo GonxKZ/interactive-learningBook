@@ -1,0 +1,21 @@
+{
+  "id": "sumar-con-puertas/restar-bytes",
+  "titulo": "Restar con un sumador y avisar de lo que no cabe",
+  "archivos": [
+    "restar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra restar.c -o restar && ./restar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "65536 restas, 16384 no caben en ocho bits\nde las que caben, mal hechas: 0\nveces que el aviso se equivoca: 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

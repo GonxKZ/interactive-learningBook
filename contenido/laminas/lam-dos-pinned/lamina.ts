@@ -80,7 +80,7 @@ const piezas: readonly Pieza[] = [
     nombre: 'La tarjeta',
     categoria: 'implementacion',
     queEs: 'Copia por su cuenta, sin que la CPU lleve los datos.',
-    porQue: 'No puede leer directamente de una memoria que el sistema pueda mover.',
+    porQue: 'En 2012 no podía leer directamente de una memoria que el sistema pudiera mover.',
     cita: cuda,
   },
   {
@@ -101,9 +101,10 @@ const lamina: Lamina = {
   pregunta: '¿Qué tienen que ver `Pin` y la memoria fijada de una tarjeta gráfica?',
   omite: [
     '`mlock` es una tercera. Pide al sistema que unas páginas no salgan de la memoria, sin tarjeta de por medio.',
-    'Las medidas de velocidad, que están en el capítulo sobre cruzar el bus.',
+    'Las medidas de velocidad, que son cosa del capítulo sobre cruzar el bus.',
+    'Los equipos en los que la tarjeta llega a toda la memoria del sistema, fijada o no.',
   ],
-  fuentes: [pin, cuda],
+  fuentes: [pin, cuda, { recurso: '17-2026-nvidia-cuda-programming-guide-13-5', lugar: '§2.6.2.2' }],
   piezas,
   relaciones: [
     {

@@ -525,11 +525,11 @@
     }
   }
 
-  /* — Y si además se comparan dos historias, sus nombres ocupan más renglones y la tira tiene que caber ——————— */
+  /* — Y si además se comparan dos historias, los rótulos de la tira ocupan más renglones y tienen que caber ———————— */
 
-  @container vista (max-width: 7rem) {
-    .arena {
-      block-size: calc(min(var(--alto-de-dibujo), 36rem) - 1rem);
+  @container vista (max-width: 13.5rem) {
+    .banco__historias[data-dos] .arena {
+      block-size: calc(min(var(--alto-de-dibujo), 36rem) - 2.5rem);
     }
   }
 

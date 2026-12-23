@@ -108,7 +108,7 @@ test('al tocar un objeto se abre su nota y se señalan las páginas en las que e
 
 test('el lector pide, escribe y vacía, también en un teléfono', async ({ page }) => {
   const mesa = await abrir(page, 'libre', 390, 844);
-  await mesa.getByRole('button', { name: 'Pide 5000 bytes' }).click();
+  await mesa.getByRole('button', { name: 'pide 5000 B' }).click();
   await expect(mesa.locator('.arena__objeto')).toHaveCount(1);
   await mesa.getByRole('button', { name: 'escribe a' }).click();
   await expect(conMarco(mesa)).toHaveCount(2);

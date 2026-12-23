@@ -281,7 +281,6 @@ function Mandos({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
           <button
             key={cuantos}
             type="button"
-            aria-label={`Pide ${cuantos % KIB === 0 ? loQueMide(cuantos) : bytes(cuantos)}`}
             disabled={actuar === null || avance + cuantos > RESERVA}
             onClick={() => {
               actuar?.({ tipo: 'pedir', bytes: cuantos });

@@ -1,0 +1,44 @@
+{
+  "id": "caminos-y-flujos/bateria",
+  "titulo": "Lo que gasta un coche eléctrico",
+  "archivos": [
+    "montes.hpp",
+    "bateria.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "pasadas",
+      "titulo": "Desde Valle, con cada algoritmo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bateria.cpp -o bateria && ./bateria pasadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasada 5           0      36      25      32      25      14"
+        }
+      }
+    },
+    {
+      "id": "altura",
+      "titulo": "Los mismos tramos, sin contar las cuestas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bateria.cpp -o bateria && ./bateria altura",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Puerto -> Lago       -11       9"
+        }
+      }
+    },
+    {
+      "id": "errata",
+      "titulo": "Con la bajada de Faro a Sima restada dos veces",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 bateria.cpp -o bateria && ./bateria errata",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Faro -> Sima -> Ermita -> Faro, -1 en cada vuelta"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

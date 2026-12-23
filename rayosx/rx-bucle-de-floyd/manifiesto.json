@@ -1,0 +1,31 @@
+{
+  "id": "rx-bucle-de-floyd",
+  "titulo": "El bucle de dentro de Floyd-Warshall, de uno en uno y de ocho en ocho",
+  "archivo": "floyd.c",
+  "capas": [
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O2" },
+    { "id": "gcc-o3", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c23 -O3 -march=x86-64-v3" }
+  ],
+  "notas": [
+    {
+      "capa": "gcc-o2",
+      "contiene": "cmovg",
+      "texto": "El menor de los dos, sin saltar. Hay una suma, una comparación y una escritura para cada pueblo."
+    },
+    {
+      "capa": "gcc-o3",
+      "contiene": "vpbroadcastd\t%xmm1, %ymm1",
+      "texto": "La distancia hasta `k` es la misma en toda la fila. Se copia ocho veces en un registro."
+    },
+    {
+      "capa": "gcc-o3",
+      "contiene": "vpaddd\t(%rsi,%rax), %ymm1, %ymm0",
+      "texto": "Ocho sumas de una vez, con ocho números seguidos de la fila de `k`."
+    },
+    {
+      "capa": "gcc-o3",
+      "contiene": "vpminsd\t(%rdi,%rax), %ymm0, %ymm0",
+      "texto": "Y los ocho menores. Se puede porque ninguno de los ocho hace falta para calcular los otros siete."
+    }
+  ]
+}

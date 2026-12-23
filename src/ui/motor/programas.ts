@@ -19,6 +19,7 @@ const RECETAS: ReadonlyMap<string, Receta> = new Map([
   ['rincones', [PANTALLA, sombreadores.RINCONES]],
   ['reunir', [PANTALLA, sombreadores.REUNIR]],
   ['revelar', [PANTALLA, sombreadores.REVELAR]],
+  ['tintas', [sombreadores.LETRA_VERTICES, sombreadores.TINTA_DEL_TEXTO, 'TINTAS']],
   ['letra', [sombreadores.LETRA_VERTICES, sombreadores.LETRA]],
   ['identidad', [VERTICES, IDENTIDAD]],
   // Solo lo usan las retículas de miles de copias, donde su superficie se desvanece.
@@ -31,8 +32,9 @@ const RECETAS: ReadonlyMap<string, Receta> = new Map([
 ]);
 /** Lo que no hace falta en todas las láminas. */
 export type Aparte = 'corte' | 'fondo';
+const esDelCorte = (nombre: string): boolean => nombre.endsWith('Corte');
 const haceFalta = (nombre: string, tambien: readonly Aparte[]): boolean =>
-  nombre.endsWith('Corte') ? tambien.includes('corte') : nombre !== 'fondo' || tambien.includes('fondo');
+  esDelCorte(nombre) ? tambien.includes('corte') : nombre !== 'fondo' || tambien.includes('fondo');
 export const NOMBRES: readonly string[] = [...RECETAS.keys()];
 
 export class Programas {

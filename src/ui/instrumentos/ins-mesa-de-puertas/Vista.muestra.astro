@@ -3,7 +3,15 @@
 import { mesaDePuertas } from '#dominio/instrumentos/ins-mesa-de-puertas/instrumento.ts';
 import Mesa from '../../laboratorio/Mesa.astro';
 
-const ESCENAS = ['luz-de-la-escalera', 'inversor', 'xor-con-cuatro'];
+const ESCENAS = [
+  'luz-de-la-escalera',
+  'inversor',
+  'xor-con-cuatro',
+  // Las de más palancas, que en un teléfono son las más apretadas.
+  'tres-rellanos',
+  'decodificador',
+  'alu',
+];
 ---
 
 <section aria-labelledby="muestra-puertas">

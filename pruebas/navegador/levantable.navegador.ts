@@ -173,7 +173,7 @@ for (const { donde, opciones } of SITIOS) {
           const repartido = new Promise((listo) => {
             new MutationObserver(listo).observe(libro, { attributes: true, attributeFilter: ['style'] });
           });
-          parrafo.append(` ${(parrafo.textContent ?? '').repeat(2)}`);
+          parrafo.append(` ${parrafo.textContent.repeat(2)}`);
           await repartido;
           const hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
           const principio = paginas.getBoundingClientRect().left - paginas.scrollLeft;

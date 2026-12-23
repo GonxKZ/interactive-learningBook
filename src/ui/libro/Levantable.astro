@@ -207,7 +207,7 @@ const partesDe = (id: string): string | undefined => {
           data-partes={partesDe(pieza.id)}
         >
           <h3>
-            {cual !== undefined && <span class="numero">{cual}</span>}
+            {cual !== undefined && <span class="numero-de-pieza">{cual}</span>}
             <Marcado texto={pieza.nombre} />
             {pieza.ingles && <i lang="en">{pieza.ingles}</i>}
           </h3>

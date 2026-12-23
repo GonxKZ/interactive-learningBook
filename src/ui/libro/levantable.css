@@ -411,7 +411,7 @@
     hyphens: none;
   }
 
-  .relato h3 .numero {
+  .relato h3 .numero-de-pieza {
     color: var(--acento);
     font-size: 0.62em;
     vertical-align: 0.42em;

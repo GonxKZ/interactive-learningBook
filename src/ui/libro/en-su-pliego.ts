@@ -102,8 +102,7 @@ function comoEstan(paginas: HTMLElement, ancho: number, hojas: number): string {
   const texto = document.createRange();
   const laminas = [...paginas.querySelectorAll<HTMLElement>(':scope > .levantable')].map((lamina) => {
     let anterior = lamina.previousElementSibling;
-    while (anterior !== null && anterior.getClientRects().length === 0)
-      anterior = anterior.previousElementSibling;
+    while (anterior?.getClientRects().length === 0) anterior = anterior.previousElementSibling;
     if (anterior !== null) texto.selectNodeContents(anterior);
     const renglon = anterior === null ? undefined : [...texto.getClientRects()].at(-1);
     return [

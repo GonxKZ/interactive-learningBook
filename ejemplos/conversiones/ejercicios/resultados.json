@@ -1,0 +1,62 @@
+{
+  "id": "conversiones/ejercicios",
+  "huella": "f36edae46348b2ebf13317a2c4af12066405d7589fdf0e02b69b12da68d45164",
+  "huellas": {
+    "manifiesto": "3921b499428edf51fca39cd177ec984c2eb1060af04677446ca253a487d7db55",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "4b1de6f5474e61c79ff4835f14582b6d885b5338ebc6909735feab5208da9641"
+      },
+      {
+        "nombre": "cuenta-atras.cpp",
+        "huella": "f51010cde7ba1b0549724374dab7e826c540f1d8327067f8dbc147de3737d27b"
+      },
+      {
+        "nombre": "a-entero.cpp",
+        "huella": "58027692651fe8841baf6dfd66d0f0636801483cb86547f9eaffadd4d1781a67"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:58:44.036Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -w cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4294967295 60000 false 65\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuenta-atras.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n9\n7\n",
+      "errores": ""
+    },
+    {
+      "id": "cuenta-mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMAL cuenta-atras.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "cuenta-atras.cpp: In function ‘int main()’:\ncuenta-atras.cpp:7:32: warning: comparison of unsigned expression in ‘>= 0’ is always true [-Wtype-limits]\n    7 |     for (unsigned i = n - 1; i >= 0; --i) std::println(\"{}\", notas[i]);\n      |                              ~~^~~~\n"
+    },
+    {
+      "id": "a-entero",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -fsanitize=undefined,float-cast-overflow -fno-sanitize-recover=all a-entero.cpp -o a && ./a",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.9 -> 3\n-3.9 -> -3\n2147483647.5 -> 2147483647\n3e+10 no cabe\nnan no cabe\n",
+      "errores": ""
+    }
+  ]
+}

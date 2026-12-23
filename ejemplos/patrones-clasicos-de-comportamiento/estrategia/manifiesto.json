@@ -1,0 +1,73 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/estrategia",
+  "titulo": "Cinco maneras de elegir cómo se mezcla un color",
+  "archivos": [
+    "contar.hpp",
+    "formas.hpp",
+    "filas.cpp",
+    "ocupa.cpp",
+    "memoria.cpp",
+    "una.cpp",
+    "llamadas.sh",
+    "bucle.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ocupa",
+      "titulo": "Lo que se guarda y lo que se pide al crearla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp filas.cpp -o ocupa && ./ocupa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::function, con una curva"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "memoria",
+      "titulo": "Los bytes de una estrategia, y tres en un vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror memoria.cpp filas.cpp -o memoria && ./memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6 peticiones"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "bucle",
+      "titulo": "El bucle que llama a la función virtual",
+      "orden": "bash bucle.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "call"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Instrucciones por cada color mezclado",
+      "orden": "bash llamadas.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "plantilla"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,53 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/ordenes",
+  "huella": "613639bf46028a25bd7e80065473a9f21898554972d90f5c6c98eb92b52ffe00",
+  "huellas": {
+    "manifiesto": "73ca254aada032f4edcbcd3b7458a0804c7b30388d69211b81c365837a46717f",
+    "archivos": [
+      {
+        "nombre": "lienzo.hpp",
+        "huella": "cba63bf9999fdabcd30ce6263c181d921f7c16243652342b1eba8f77553c780e"
+      },
+      {
+        "nombre": "orden.hpp",
+        "huella": "6ee8d962c96c1f18275cce83fb99da6682d399a887a175d7a29fb1d209b91f7c"
+      },
+      {
+        "nombre": "trazos.hpp",
+        "huella": "9d1838dfddb4ab8983c6c25d10b70a1f1731d63aec21efc9611c39980c7fd43c"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "60d1c09a6cad03fa89ec2a184aa1067a4e56aab423abf51885861aba3aaf3146"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "4247e4e209e846598ee498b9d711310076b62769174a44113f0844e1b21317da"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:35.766Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "memoria",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror memoria.cpp -o memoria && ./memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el lienzo, de 2000 x 1500, ocupa 12 MB\ncien trazos, de 4937 píxeles de media\n  lo que cambia                  4.0 MB\n  una copia cada vez          1200.0 MB\n  las baldosas que toca         13.2 MB\nllenar el lienzo entero con el cubo\n  lo que cambia                 24.0 MB\n  una copia                     12.0 MB\n  las baldosas que toca         12.6 MB\n",
+      "errores": ""
+    },
+    {
+      "id": "probar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20000 pasos entre hacer, deshacer y rehacer, y siempre igual\nlas mismas órdenes en otro lienzo dejan la misma imagen: sí\n",
+      "errores": ""
+    }
+  ]
+}

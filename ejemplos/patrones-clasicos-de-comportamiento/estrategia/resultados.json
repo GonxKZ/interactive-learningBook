@@ -1,0 +1,82 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/estrategia",
+  "huella": "4fb69a980de41416318c775b078047db6bdd9717c51908a7759f0a87252552fd",
+  "huellas": {
+    "manifiesto": "350e8b7cd753757121736cf20c4108696dc48c38e834f41eac8a3422cfd8fc4a",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "2d3de3716bca0005de8ce8e85388486a50670a59141799ba6384f45c29e72f7c"
+      },
+      {
+        "nombre": "formas.hpp",
+        "huella": "72a4891b22e9ec2c3caa00e1d0304c81737b60489e8f88233baa8f4d7d3738a1"
+      },
+      {
+        "nombre": "filas.cpp",
+        "huella": "7a6ed1643b94eb68003a2989c9339274f47b636092e859f85dc7e8c3a2a9e594"
+      },
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "1f1c55ae384d2ff944aafdd1438c03a084c9841d3eacd0465b6f7ad388eb13b1"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "05cf9fc4fae3946fb31060a65cdaa1e643816623bc910b87e0db2fd7e2f7a82f"
+      },
+      {
+        "nombre": "una.cpp",
+        "huella": "2a1d57b94475412be41329923554c819c2a4e3b801c6f6fa025c8a40d518f718"
+      },
+      {
+        "nombre": "llamadas.sh",
+        "huella": "55a8b2250b84f51c3f35399828dcfa80bea8ca6ea1e87d8509f6512663903bb6"
+      },
+      {
+        "nombre": "bucle.sh",
+        "huella": "d0f3c1ad32a6c21b0b3f5ee56c509d80f17a818ae1d7c2b848756e3905f8b92d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:42:03.643Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ocupa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp filas.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                    guarda  peticiones   bytes\nobjeto virtual, sin datos                8           1       8\nobjeto virtual, con la opacidad          8           1      16\npuntero a función                        8           0       0\nstd::function, con la opacidad          32           0       0\nstd::function, con una curva            32           1     256\nlambda, con la opacidad                  4           0       0\nlambda, con una curva                  256           0       0\nenum                                     1           0       0\n",
+      "errores": ""
+    },
+    {
+      "id": "memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror memoria.cpp filas.cpp -o memoria && ./memoria",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Opacidad ocupa 16 y Multiplicar 8\nbytes 0 a 7, la tabla\n  dos Opacidad la comparten:       sí\n  Opacidad y Multiplicar, también: no\nbytes 8 a 15, uno a uno:           80 00 00 00 y cuatro de relleno\ntres capas: 6 peticiones, 104 bytes\ncon el sitio reservado: 4 peticiones, 72 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "bucle",
+      "orden": "bash bucle.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   mov    (%r12),%rax\n   movzbl (%rbx),%edx\n   mov    %r12,%rdi\n   add    $0x1,%rbx\n   movzbl 0x0(%rbp),%esi\n   add    $0x1,%rbp\n   call   *0x10(%rax)\n   mov    %al,-0x1(%rbp)\n   cmp    %rbx,%r13\n   jne    <_Z12fila_virtualSt4spanIhLm18446744073709551615EES_IKhLm18446744073709551615EERK6Mezcla+0x20>\n",
+      "errores": ""
+    },
+    {
+      "id": "llamadas",
+      "orden": "bash llamadas.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "forma         por canal\nvirtual            19,0\npuntero            17,0\nfunction           23,0\nenum                1,3\nplantilla           1,3\n",
+      "errores": ""
+    }
+  ]
+}

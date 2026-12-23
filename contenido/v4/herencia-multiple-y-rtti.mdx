@@ -490,7 +490,7 @@ Un reparto posible es `Dibujable` 2, `Nodo` 3, `Texto` 5, `Imagen` 7, `Etiqueta`
 
 Con el mismo primo, `Texto` e `Imagen` tendrían el mismo identificador, 10. Uno se dividiría exactamente entre el otro, y cada una diría que es la otra. Que nadie derive de las dos no lo arregla. Los hermanos tienen que ser distintos siempre. Los que pueden repetir primo son los hijos de cada una. `Foto` podría llevar el 11 de `Etiqueta`, y sería 11 × 14 = 154, que no se puede dividir entre 330 ni al revés.
 
-Ahí sí importa que nadie derive de `Texto` y de `Imagen` a la vez, ni ahora ni nunca <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 141" />. Supón que alguien escribe un `Sello` que deriva de `Foto`, de `Texto` y de `Nodo`, y le da el 17. Su identificador es 17 × 154 × 10 × 3 = 78 540, que entre 330 da 238 justos. El programa diría que un sello es una etiqueta, y no lo es.
+Ahí sí importa que nadie derive de `Texto` y de `Imagen` a la vez, ni ahora ni nunca <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 141" />. Supón que alguien escribe un `Sello` que deriva de `Foto`, de `Texto` y de `Nodo`, y le da el 17. Su identificador es 17 × 154 × 10 × 3 = 78 540, que entre 330 da 238 justos. El programa diría que un sello es una etiqueta, y no lo es.
 
 </Solucion>
 </Ejercicio>

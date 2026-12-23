@@ -1,0 +1,61 @@
+{
+  "id": "cpp-en-la-gpu/avisos",
+  "huella": "c38c684d6399afe1c7271045f6f98a8fbfef15e2307aa4ec50a9e345d7c1ac6b",
+  "huellas": {
+    "manifiesto": "ba082becf4b949b2c90217dce4c9d2ec78bd7cf9491063f7533d22b737efbe4c",
+    "archivos": [
+      {
+        "nombre": "saluda.cu",
+        "huella": "2f99b7be4a3a042b3c6f26727f964d2a22cbc783f659f33a3418905cfb20496e"
+      },
+      {
+        "nombre": "todos.cu",
+        "huella": "d2ea59888023ad3d51eeb1e221316738e7df934497031040d10903da0867412d"
+      },
+      {
+        "nombre": "comprueba.cu",
+        "huella": "3bc741fa343845a038b375371111b904f8214b78e17c31c27ed4adb2f32cf05f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:45:22.200Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 54.55
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "nvcc -std=c++20 -arch=sm_89 saluda.cu -o saluda\n./saluda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloque 5\nbloque 2\nbloque 7\nbloque 4\nbloque 1\nbloque 6\nbloque 3\nbloque 0\n",
+      "errores": ""
+    },
+    {
+      "id": "perdidas",
+      "orden": "nvcc -std=c++20 -arch=sm_89 todos.cu -o todos\n./todos | wc -l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7196\n",
+      "errores": ""
+    },
+    {
+      "id": "assert",
+      "orden": "nvcc -std=c++20 -arch=sm_89 comprueba.cu -o comprueba\n./comprueba 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "comprueba.cu:9: void comprueba(int *): block: [1,0,0], thread: [2,0,0] Assertion `i < 6` failed.\ncomprueba.cu:9: void comprueba(int *): block: [1,0,0], thread: [3,0,0] Assertion `i < 6` failed.\nal esperar: device-side assert triggered\nal pedir memoria: device-side assert triggered\nal lanzar otro kernel: device-side assert triggered\n",
+      "errores": ""
+    }
+  ]
+}

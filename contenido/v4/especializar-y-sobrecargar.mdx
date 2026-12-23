@@ -66,9 +66,11 @@ Con `= delete` se hace a propósito. Si solo existiera `cobrar(int)`, un `cobrar
 
 <Salida ejemplo="especializar-y-sobrecargar/no-se-mira" paso="borrada-clang" />
 
-Lo que devuelve una función no cuenta ni al principio ni al final. Dos que solo se distinguen en eso no se pueden ni declarar juntas <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, párr. 4" />, porque para el lenguaje son la misma declarada de dos maneras:
+Lo que devuelve una función no cuenta ni al principio ni al final. Dos funciones corrientes que solo se distinguen en eso no se pueden ni declarar juntas <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, párr. 4.3.1" />, porque para el lenguaje son la misma declarada de dos maneras:
 
 <Salida ejemplo="especializar-y-sobrecargar/no-se-mira" paso="devuelve-clang" />
+
+Con dos plantillas sí se puede <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.4.1, párr. 4.3.2" />. No sirve de mucho, porque la llamada tampoco las distingue y es ella la que no compila.
 
 ## Lo que cuesta llegar
 
@@ -161,6 +163,14 @@ De `int` a `long` y de `int` a `double` son dos conversiones de la misma fila. Q
 
 En la lista de debajo solo entran las viables, y comparándolas argumento a argumento se llega al motivo. Para salir del empate se puede escribir el argumento con el tipo que se quiere, como `anotar(7L)`, o declarar una versión más que coincida del todo, como `anotar(int)`. Si es una biblioteca que usarán otros, lo segundo.
 
+Con una clase propia, el empate suele venir de dar demasiadas facilidades. `Dinero` se construye con un `int` y se convierte en un `int`:
+
+<Codigo ejemplo="especializar-y-sobrecargar/ambigua" archivo="dinero.cpp" resalta="8-9,14,18" />
+
+<Salida ejemplo="especializar-y-sobrecargar/ambigua" paso="dinero" />
+
+Las operaciones que trae el lenguaje se presentan también, como si fueran funciones <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.3, párr. 3.3" />. Se puede convertir el 0 en `Dinero` y usar la de la línea 14, o convertir `saldo` en `int` y comparar dos números. Cada una coincide en un lado y convierte el otro. Se arregla quitando una de las dos conversiones, o escribiendo `explicit` delante para que solo se haga cuando alguien la pide. Con `-DARREGLO`, que se lo pone a la de la línea 9, el programa compila.
+
 ### Un nombre sin argumentos
 
 A veces se escribe el nombre de la función sin llamarla, para que la llame otro. Entonces no hay argumentos con los que elegir:
@@ -233,7 +243,7 @@ Todo lo que acepta `T const*` lo acepta también `T*`, y todo lo que acepta `T*`
 
 <Salida ejemplo="especializar-y-sobrecargar/orden" paso="tocar-clang" />
 
-Se llama parcial por eso, porque hay parejas que no se pueden ordenar. Si las dos plantillas son iguales y una exige algo más, como la segunda `contar`, gana la que exige. Cómo se sabe cuál exige más está en <C id="subsuncion-de-restricciones">Qué restricción es más específica</C>.
+Se llama parcial por eso, porque hay parejas que no se pueden ordenar. Si las dos plantillas son iguales y una exige algo más, como la segunda `contar`, gana la que exige <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.7.3, párr. 2" />. Cómo se sabe cuál exige más está en <C id="subsuncion-de-restricciones">Qué restricción es más específica</C>.
 
 ## Una versión para un tipo
 
@@ -241,11 +251,11 @@ Se llama parcial por eso, porque hay parejas que no se pueden ordenar. Si las do
 
 `Etiqueta` pone cualquier cosa entre comillas. Para un `bool` queremos otra cosa:
 
-<Codigo ejemplo="especializar-y-sobrecargar/completa" archivo="etiqueta.cpp" resalta="4-7,9-13,16-17" />
+<Codigo ejemplo="especializar-y-sobrecargar/completa" archivo="etiqueta.cpp" resalta="5-8,10-14,17-18" />
 
 <Salida ejemplo="especializar-y-sobrecargar/completa" paso="etiqueta" />
 
-Las líneas 9 a 13 son una <Define id="especializacion-explicita">especialización completa</Define>. Dicen que, cuando alguien pida `Etiqueta<bool>`, no se fabrique a partir de la plantilla, porque ya está hecha:
+Las líneas 10 a 14 son una <Define id="especializacion-explicita">especialización completa</Define>. Dicen que, cuando alguien pida `Etiqueta<bool>`, no se fabrique a partir de la plantilla, porque ya está hecha:
 
 <Diseccion id="dis-especializacion-completa" />
 
@@ -290,6 +300,14 @@ Las de las líneas 10, 14 y 18 son <Define id="especializacion-parcial">especial
 <Salida ejemplo="especializar-y-sobrecargar/parcial" paso="cruce-clang" />
 
 Una acepta cualquier cosa en el segundo sitio, y la otra, en el primero. Se arregla escribiendo la que falta, la que tiene punteros en los dos, como en la línea 10.
+
+Desde C++20, lo que distingue a una versión puede ser una exigencia. Esta es para todos los que hereden de `Animal`:
+
+<Codigo ejemplo="especializar-y-sobrecargar/parcial" archivo="heredan.cpp" resalta="8,10-13,14-17,21" />
+
+<Salida ejemplo="especializar-y-sobrecargar/parcial" paso="heredan" />
+
+El patrón de la línea 15 es `T` a secas, y encajaría con cualquier tipo. La diferencia está en la línea 14, que pide que `T` derive de `Animal`. Entre dos versiones que encajan igual se prefiere la que exige más <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.7.3, párr. 2" />.
 
 ## La que no se llama nunca
 
@@ -376,7 +394,7 @@ En `std` no se puede añadir casi nada. Está permitido especializar una plantil
 
 Sobrecargar, especializar y sobrescribir son tres maneras de que el mismo nombre haga cosas distintas. Este programa usa las tres:
 
-<Codigo ejemplo="especializar-y-sobrecargar/tres-palabras" archivo="tres.cpp" resalta="8-11,15,18,21-22,24,29-30" />
+<Codigo ejemplo="especializar-y-sobrecargar/tres-palabras" archivo="tres.cpp" resalta="9-12,16,19,22-23,25,30-31" />
 
 <Salida ejemplo="especializar-y-sobrecargar/tres-palabras" paso="tres" />
 
@@ -489,7 +507,7 @@ Piensa en el vector de un tipo que todavía no existe. ¿Cómo encuentra tu cód
 
 Con sobrecargas, la versión del vector llama a `a_texto` con cada elemento, y la encuentra si está en el espacio de nombres del tipo. Funciona, y tiene dos riesgos. Para un tipo de otra biblioteca no hay dónde ponerla sin meterse en casa ajena, y una plantilla demasiado general que ande cerca puede ganar sin que nadie lo note.
 
-Con una plantilla de clase, `Texto<T>`, la versión del vector es una especialización parcial y la de cada tipo, una completa. No depende de la búsqueda ni de cuál encaje mejor, y un tipo sin versión da un error claro si la general se declara y no se define. A cambio, quien añade un tipo escribe más, y no puede dar una versión para todos los que hereden de una clase. `std::formatter` y `std::hash` son así.
+Con una plantilla de clase, `Texto<T>`, la versión del vector es una especialización parcial y la de cada tipo, una completa. No depende de la búsqueda ni de cuál encaje mejor, y un tipo sin versión da un error claro si la general se declara y no se define. A cambio, quien añade un tipo escribe más. Con una función corriente que reciba la clase base ya estarían todas las derivadas, y aquí hay que escribir una versión que lo pida, como la de `Ficha`. `std::formatter` y `std::hash` son así.
 
 Es habitual juntar las dos, con una función corriente por fuera, que es la que se llama, y la clase por dentro.
 

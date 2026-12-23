@@ -1,12 +1,12 @@
 {
   "id": "especializar-y-sobrecargar/completa",
-  "huella": "a5e58580fc025ff0a63075e472197c04c49392290360b97c0009479076efb704",
+  "huella": "c0aa1f07bf1e591e6ea309b01f15f3c687e3aba8f3a7bbd3e1d6a61b98a19d5d",
   "huellas": {
     "manifiesto": "db273e403826976f718206b7c22818100d24043105c3244616b4c33a02380449",
     "archivos": [
       {
         "nombre": "etiqueta.cpp",
-        "huella": "08da4f8913da89a80c03d66a6c2c16f08bf6ae8a40f28e65af3be357848da6e3"
+        "huella": "fe92bc8d737dbb04f1406226aadd7cb26585c92381abf704f7cac8f5050da487"
       },
       {
         "nombre": "tarde.cpp",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:38:36.267Z",
+  "ejecutado": "2026-12-23T13:17:47.166Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

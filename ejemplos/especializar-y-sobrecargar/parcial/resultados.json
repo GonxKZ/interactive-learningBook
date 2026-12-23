@@ -1,8 +1,8 @@
 {
   "id": "especializar-y-sobrecargar/parcial",
-  "huella": "c642b12d0088bb33fc905c6ddc7a7f3c711eaa1be64f0cd4d15b539dbe1aae43",
+  "huella": "0a73ca32902d23d9cfd5e57181a5a5b24cbeb7e2d268b49a5d9380f4f89ab3e1",
   "huellas": {
-    "manifiesto": "9e69ed997787573208928b248fcfac75e5daae8bfe2171223b0affe3d3cc7ca5",
+    "manifiesto": "c983d56659cb9ecc0f2897bd3a7c70f0d5ab5e7ffe072683b764c52f2fd080e9",
     "archivos": [
       {
         "nombre": "tipo.cpp",
@@ -11,10 +11,14 @@
       {
         "nombre": "cruce.cpp",
         "huella": "602b194b03891d7748ff093f9f87877917ffa182c8312882d54c65fa59986448"
+      },
+      {
+        "nombre": "heredan.cpp",
+        "huella": "2e5e1258d243077cb0d177473b7e14d5c133d352ddda1f4b105f200913d3c654"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:48:27.486Z",
+  "ejecutado": "2026-12-23T13:17:13.889Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -68,6 +72,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "heredan",
+      "orden": "g++ -std=c++23 -Wall -Wextra heredan.cpp -o heredan && ./heredan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "algo Luna\n",
+      "errores": ""
+    },
+    {
+      "id": "heredan-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra heredan.cpp -o heredan && ./heredan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "algo Luna\n",
       "errores": ""
     }
   ]

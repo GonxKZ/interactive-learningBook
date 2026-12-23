@@ -135,7 +135,7 @@ const lamina: Lamina = {
       categoria: 'norma',
       queEs: 'Entre dos con los mismos parámetros, la de la condición más estricta.',
       porQue: 'Dice más sobre lo que acepta.',
-      cita: { recurso: CPP23, lugar: '§12.2.4.1, párr. 2.6' },
+      cita: { recurso: CPP23, lugar: '§12.2.4.1, párr. 2.6, y §13.7.7.3, párr. 2' },
     },
     {
       id: 'despues',

@@ -1,0 +1,75 @@
+{
+  "id": "deduccion-con-auto/patrones",
+  "titulo": "Lo que deduce cada patrón",
+  "determinista": true,
+  "archivos": [
+    "tipo.hpp",
+    "patrones.cpp",
+    "con-ampersand.cpp",
+    "temporal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "patrones",
+      "titulo": "Ocho valores y tres patrones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra patrones.cpp -o patrones && ./patrones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::move(nota)"
+        }
+      }
+    },
+    {
+      "id": "patrones-clang",
+      "titulo": "Ocho valores y tres patrones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra patrones.cpp -o patrones && ./patrones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::move(nota)"
+        }
+      }
+    },
+    {
+      "id": "con-ampersand",
+      "titulo": "Con auto&, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-ampersand.cpp -o con-ampersand && ./con-ampersand",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(&)[3]"
+        }
+      }
+    },
+    {
+      "id": "con-ampersand-clang",
+      "titulo": "Con auto&, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra con-ampersand.cpp -o con-ampersand && ./con-ampersand",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(&)[3]"
+        }
+      }
+    },
+    {
+      "id": "temporal",
+      "titulo": "auto& y algo sin nombre, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c temporal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "temporal-clang",
+      "titulo": "auto& y algo sin nombre, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c temporal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind to a temporary"
+      }
+    }
+  ]
+}

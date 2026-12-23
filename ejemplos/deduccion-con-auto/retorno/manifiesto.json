@@ -1,0 +1,131 @@
+{
+  "id": "deduccion-con-auto/retorno",
+  "titulo": "Funciones que no dicen lo que devuelven",
+  "determinista": true,
+  "archivos": [
+    "distintos.cpp",
+    "recursion.cpp",
+    "recursion-mal.cpp",
+    "sin-cuerpo.cpp",
+    "elemento.cpp",
+    "no-escribe.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "distintos",
+      "titulo": "Dos return distintos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c distintos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "inconsistent deduction for auto return type"
+      }
+    },
+    {
+      "id": "distintos-clang",
+      "titulo": "Dos return distintos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c distintos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced as 'double' here but deduced as 'int'"
+      }
+    },
+    {
+      "id": "recursion",
+      "titulo": "El factorial de 20, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra recursion.cpp -o recursion && ./recursion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2432902008176640000"
+        }
+      }
+    },
+    {
+      "id": "recursion-clang",
+      "titulo": "El factorial de 20, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra recursion.cpp -o recursion && ./recursion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2432902008176640000"
+        }
+      }
+    },
+    {
+      "id": "recursion-mal",
+      "titulo": "Llamarse antes de saber qué devuelve, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c recursion-mal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "before deduction of"
+      }
+    },
+    {
+      "id": "recursion-mal-clang",
+      "titulo": "Llamarse antes de saber qué devuelve, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c recursion-mal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be used before it is defined"
+      }
+    },
+    {
+      "id": "sin-cuerpo",
+      "titulo": "Solo la declaración, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c sin-cuerpo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "before deduction of"
+      }
+    },
+    {
+      "id": "sin-cuerpo-clang",
+      "titulo": "Solo la declaración, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-cuerpo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot be used before it is defined"
+      }
+    },
+    {
+      "id": "elemento",
+      "titulo": "auto y decltype(auto), con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 6"
+        }
+      }
+    },
+    {
+      "id": "elemento-clang",
+      "titulo": "auto y decltype(auto), con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra elemento.cpp -o elemento && ./elemento",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 6"
+        }
+      }
+    },
+    {
+      "id": "no-escribe",
+      "titulo": "Escribir en lo que devuelve auto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c no-escribe.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lvalue required"
+      }
+    },
+    {
+      "id": "no-escribe-clang",
+      "titulo": "Escribir en lo que devuelve auto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c no-escribe.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "expression is not assignable"
+      }
+    }
+  ]
+}

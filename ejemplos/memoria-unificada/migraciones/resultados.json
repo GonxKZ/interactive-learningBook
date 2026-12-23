@@ -1,0 +1,102 @@
+{
+  "id": "memoria-unificada/migraciones",
+  "huella": "1923bc26134324760af07d0d02c528190c54db24ff743a4bc793e575abe8a05c",
+  "huellas": {
+    "manifiesto": "5cff3e3de07fd5bc2216a38e91d15ae6158be250a9c2af01912eb659b7f064fa",
+    "archivos": [
+      {
+        "nombre": "ida-y-vuelta.cu",
+        "huella": "4a846fc9cd6a3d1075033019de4e31791fecc881e3de6367e2d162d414c9a540"
+      },
+      {
+        "nombre": "una-a-una.cu",
+        "huella": "53c82b5c5147aef575cd7e1ecd95b642dd039de594dfc6cde93e607efd1a9951"
+      },
+      {
+        "nombre": "pocas.cu",
+        "huella": "d42345db2e29c171a459a6bc2ab1b7e67a93dcbccd014e1050afcb0fbbeace9d"
+      },
+      {
+        "nombre": "contar.py",
+        "huella": "132819f22e21c70192d78c7a69a08ed3a9ef9a385b4f3d8747b85de7254b97a2"
+      },
+      {
+        "nombre": "bloque.py",
+        "huella": "1b3d3ec408b81f740c8c0a8ac10148e3936640dc9fb624b6db3c324c14006f62"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:07:31.709Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.15
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ida-y-vuelta.cu -o ida-y-vuelta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "nsys profile -t cuda -f true -o registro ./ida-y-vuelta > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el kernel dura 74.6 ms\n\nsuben    64 MiB en 2025 viajes\n   un fallo              980   11.0 MiB    2.8 ms\n   por si acaso         1045   53.0 MiB    6.4 ms\nbajan    64 MiB en  384 viajes\n   un fallo              192    0.8 MiB    0.3 ms\n   por si acaso          192   63.2 MiB    5.3 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "bloque",
+      "orden": "python3 bloque.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la CPU toca      falla     por si acaso\n      0 KiB      4 KiB        60 KiB\n     64 KiB      4 KiB        60 KiB\n    128 KiB      4 KiB       124 KiB\n    256 KiB      4 KiB       252 KiB\n    512 KiB      4 KiB       508 KiB\n   1024 KiB      4 KiB      1020 KiB\n",
+      "errores": ""
+    },
+    {
+      "id": "con-prefetch",
+      "orden": "nsys profile -t cuda -f true -o registro ./ida-y-vuelta prefetch > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el kernel dura 0.5 ms\n\nsuben    64 MiB en   32 viajes\n   lo pide el prefetch    32   64.0 MiB    5.3 ms\nbajan    64 MiB en  384 viajes\n   un fallo              192    0.8 MiB    0.3 ms\n   por si acaso          192   63.2 MiB    5.3 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "una-a-una",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 una-a-una.cu -o una-a-una && nsys profile -t cuda -f true -o registro ./una-a-una > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el kernel dura 8.2 ms\n\nsuben     0 MiB en    0 viajes\nbajan    16 MiB en 4096 viajes\n   un fallo             4096   16.0 MiB    9.7 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "seguidas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 pocas.cu -o pocas && nsys profile -t cuda -f true -o registro ./pocas > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py | sed -n '/^bajan/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bajan     1 MiB en   10 viajes\n   un fallo                5    0.0 MiB    0.0 ms\n   por si acaso            5    1.0 MiB    0.1 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "repartidas",
+      "orden": "nsys profile -t cuda -f true -o registro ./pocas repartidas > /dev/null 2>&1 && nsys export -t sqlite -q true --force-overwrite true -o registro.sqlite registro.nsys-rep > /dev/null 2>&1 && python3 contar.py | sed -n '/^bajan/,$p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bajan    16 MiB en  512 viajes\n   un fallo              256    1.0 MiB    0.4 ms\n   por si acaso          256   15.0 MiB    1.5 ms\n",
+      "errores": ""
+    }
+  ]
+}

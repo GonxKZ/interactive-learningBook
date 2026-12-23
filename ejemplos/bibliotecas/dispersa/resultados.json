@@ -1,0 +1,73 @@
+{
+  "id": "bibliotecas/dispersa",
+  "huella": "362f0c6b9d004f251277582afb44017b60a4ca337f5179f63a107512f4bd7bd5",
+  "huellas": {
+    "manifiesto": "23ac95a402389abcc8a6d15c71968cdeec0193d3791bbb502e7f1e01aa50cc0e",
+    "archivos": [
+      {
+        "nombre": "dispersa.cu",
+        "huella": "c8fff6bcf4b84a571674b5cc48287cc1dd0d671682465e03145bc1d0894435b1"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "937e0e86c16a498e704043cc2e3f92fc05c598fc9ed2ab815bccf8fc0219ca7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:23:14.168Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.09
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 dispersa.cu -lcusparse -o dispersa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./dispersa > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "placa",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la placa: 4194304 filas y 20963328 numeros\n  en CSR 176 MiB, con todos sus ceros 64.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio              1.03\n  cuSPARSE, ALG1                0.95                          1\n  cuSPARSE, ALG2                0.96                          1\n  se separan, como mucho, 2e-07 del mayor\n",
+      "errores": ""
+    },
+    {
+      "id": "desigual",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "filas desiguales: 2097152 filas y 74949424 numeros\n  en CSR 580 MiB, con todos sus ceros 16.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio              6.43\n  cuSPARSE, ALG1                3.47                         20\n  cuSPARSE, ALG2                2.51                          1\n  se separan, como mucho, 2e-06 del mayor\n",
+      "errores": ""
+    },
+    {
+      "id": "una-fila",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una fila de cuatro millones: 1048576 filas y 8388604 numeros\n  en CSR 68 MiB, con todos sus ceros 4.0 TiB\n                                  ms     resultados en 20 veces\n  el kernel propio            161.61\n  cuSPARSE, ALG1                0.30                         13\n  cuSPARSE, ALG2                0.30                          1\n  se separan, como mucho, 1e-03 del mayor\n",
+      "errores": ""
+    }
+  ]
+}

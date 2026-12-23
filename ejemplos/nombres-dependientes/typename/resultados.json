@@ -1,0 +1,74 @@
+{
+  "id": "nombres-dependientes/typename",
+  "huella": "e37f2dd8e2ac4f1488214b9f395555e6fb4d8c86cb788fbc26dd0e3ff3e8558d",
+  "huellas": {
+    "manifiesto": "79ea7c022c279f5a207c4cc6b1235d85e5933bc182b89f214832ea2cd6c4bf72",
+    "archivos": [
+      {
+        "nombre": "mayor.cpp",
+        "huella": "81ca04cd023b520ffdca3290972a9cac584a0252b7211fb3f520814b4d362cad"
+      },
+      {
+        "nombre": "actual.cpp",
+        "huella": "6b4d9b78c840c28c151837d47bc59c04564c12f0d7d826d8cc08e11a02e6c998"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:19:01.394Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mayor",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "mayor-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor.cpp -o mayor && ./mayor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "sin",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSIN mayor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mayor.cpp: In function ‘typename Lista::value_type mayor(const Lista&)’:\nmayor.cpp:8:5: error: need ‘typename’ before ‘Lista::const_iterator’ because ‘Lista’ is a dependent scope [-Wtemplate-body]\n    8 |     Lista::const_iterator i = lista.begin();\n      |     ^~~~~\nmayor.cpp:12:47: error: ‘i’ was not declared in this scope [-Wtemplate-body]\n   12 |     typename Lista::value_type hasta_ahora = *i;\n      |                                               ^\n"
+    },
+    {
+      "id": "sin-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSIN mayor.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "mayor.cpp:8:5: error: missing 'typename' prior to dependent type name 'Lista::const_iterator'\n    8 |     Lista::const_iterator i = lista.begin();\n      |     ^~~~~~~~~~~~~~~~~~~~~\n      |     typename \n1 error generated.\n"
+    },
+    {
+      "id": "actual",
+      "orden": "g++ -std=c++23 -Wall -Wextra actual.cpp -o actual && ./actual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\n",
+      "errores": ""
+    },
+    {
+      "id": "actual-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra actual.cpp -o actual && ./actual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true false\n",
+      "errores": ""
+    }
+  ]
+}

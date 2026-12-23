@@ -365,4 +365,4 @@ function Vista(props: Props) {
   );
 }
 
-export default registrarVista(mesaDelBuddy, { Vista, viajes: viajesDe });
+export default registrarVista(mesaDelBuddy, { Vista, altoFijo: true, viajes: viajesDe });

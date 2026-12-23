@@ -1016,7 +1016,7 @@ const compiladoresQueSeCompilan = planificar({
     {
       id: 'programa-que-se-reproduce',
       compromiso:
-        'Cómo funciona un programa que imprime su propio código, la primera etapa de Thompson, con uno de C de 173 bytes que el lector puede comprobar con `cmp`.',
+        'Cómo funciona un programa que imprime su propio código, la primera etapa de Thompson, con uno de C de 146 bytes que el lector puede comprobar con `cmp`.',
     },
     {
       id: 'compilador-que-recuerda',
@@ -1188,7 +1188,7 @@ const lenguajeEImplementacion = planificar({
   hitos: ['ms-1987-ungar-self-prototypes-jit'],
   laminas: ['lam-del-texto-a-la-ejecucion'],
   instrumentos: ['ins-especular-y-volver'],
-  rayosx: ['rx-mismo-programa-con-y-sin-jit', 'rx-especulacion-que-falla'],
+  rayosx: ['rx-un-bucle-que-nadie-nota', 'rx-tres-sumas-de-java'],
   terminos: [
     'interprete',
     'bytecode',
@@ -1212,11 +1212,15 @@ const lenguajeEImplementacion = planificar({
     '05-1996-gosling-mcgilton-java-wp-04-architecture-neutral-portable-robust',
     '05-1996-gosling-mcgilton-java-wp-08-performance-comparisons',
     '05-2012-bolz-meta-tracing-jit-rpython-thesis',
+    '05-1960-mccarthy-recursive-functions-symbolic-expressions',
+    '09-2026-jvms27',
+    '08-guide-2026-python-datamodel',
+    '05-2026-pypy-architecture-overview',
+    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
   ],
   lecturas: [
     '06-2021-nystrom-crafting-interpreters-01-introduction',
     '05-1996-gosling-mcgilton-java-wp-05-interpreted-dynamic',
-    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
   ],
   hilos: ['mini-lenguaje'],
 });

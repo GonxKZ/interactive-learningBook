@@ -1,0 +1,42 @@
+{
+  "id": "mover-lo-vivo/ejercicios",
+  "huella": "b66328a02b3d3e76a8c91efb6051a98db2646a1b7f262d3d9c802ec4d930bbf3",
+  "huellas": {
+    "manifiesto": "e482974d08fb9de382cb000eed7553253ac474d07f5d8168993317d9ceccc980",
+    "archivos": [
+      {
+        "nombre": "seis.py",
+        "huella": "3292f5213b34668d70e3e7dba8fe28db72ce73d39163ade80f2d9b16904b0526"
+      },
+      {
+        "nombre": "escondido.c",
+        "huella": "5e246a9697263947ce76b6fe3e1d1ccf4ed8e100b23a0a047f2c348a287ac3ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:35:04.520Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "seis",
+      "orden": "python3 seis.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes: {'s': 0, 'r': 2, 'u': 5, 't': 7, 'q': 11, 'p': 13} | raíces: [7, 2]\nt en 20: [27, 30, None], libre=32\nr en 24: [30, None], libre=32\np en 27: [24, 32], libre=34\ns en 30: [None], libre=34\nq en 32: [20], libre=34\nraíces: [20, 24]\n",
+      "errores": ""
+    },
+    {
+      "id": "escondido",
+      "orden": "gcc -std=c23 -O1 escondido.c -l:libgc.so.1 -o escondido && ./escondido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se va el que se guardó como p ^ clave\nse va el que se guardó como dos mitades\nfin\n",
+      "errores": ""
+    }
+  ]
+}

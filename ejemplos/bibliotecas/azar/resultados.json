@@ -1,0 +1,85 @@
+{
+  "id": "bibliotecas/azar",
+  "huella": "fba19a8a4d5b3e2d09a1e3d50faca68291948a7a1f86535e2a4e63ace44c89b5",
+  "huellas": {
+    "manifiesto": "b06e983c15260b706a1a9380ac4d1db8af04c05e5829847b2fcf4a614b692caa",
+    "archivos": [
+      {
+        "nombre": "azar.cu",
+        "huella": "22ed509d647a7d72fa0254f1bc7dee9546118a473ecba0c77414bea1bc941636"
+      },
+      {
+        "nombre": "philox.h",
+        "huella": "92a13761a34916586683a4473b96bad25efed22cc3781814c71578918bde429d"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "937e0e86c16a498e704043cc2e3f92fc05c598fc9ed2ab815bccf8fc0219ca7d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:15:45.561Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.72
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 azar.cu -lcurand -o azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "./azar > tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "generar",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2^27 numeros     preparar    generar     GB/s\nXORWOW            28.5 ms    2.27 ms      236\nPhilox             0.6 ms    2.58 ms      208\nMTGP32             6.5 ms    3.28 ms      164\nMRG32k3a          36.5 ms    2.81 ms      191\nSobol             17.8 ms    2.52 ms      213\n",
+      "errores": ""
+    },
+    {
+      "id": "los-mismos",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mismo generador en la GPU y en la CPU: los mismos numeros\nnuestro Philox y el de cuRAND, 2^26 turnos: 0 distintos\n",
+      "errores": ""
+    },
+    {
+      "id": "en-el-kernel",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "pi con 2^26 puntos               ms\ncuRAND y otro kernel           5.08\ngenerando en el kernel         0.45\n",
+      "errores": ""
+    },
+    {
+      "id": "sobol",
+      "orden": "awk -v RS= 'NR == 4' tabla.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    puntos        al azar      con Sobol\n      1024      0.0498475      0.0068448\n     16384      0.0113737      0.0012296\n    262144      0.0032247      0.0001005\n   4194304      0.0007065      0.0000165\n  67108864      0.0001950      0.0000007\n",
+      "errores": ""
+    }
+  ]
+}

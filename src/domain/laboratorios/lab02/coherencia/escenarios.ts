@@ -184,7 +184,7 @@ const falsoCompartir: Escena = {
     'Cada paso es una suma entera, y cada núcleo hace seis. Compara las copias invalidadas de las dos historias.',
   configuracion: dosContadores(JUNTAS, 6, 'operacion'),
   comparar: {
-    rotulos: ['Los dos contadores juntos', 'Con 56 bytes de relleno en medio'],
+    rotulos: ['Sin relleno', 'Con relleno'],
     configuracion: dosContadores(SEPARADAS, 6, 'operacion'),
   },
   horizonte: 12,

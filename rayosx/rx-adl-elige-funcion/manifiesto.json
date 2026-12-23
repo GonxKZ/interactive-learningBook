@@ -1,0 +1,46 @@
+{
+  "id": "rx-adl-elige-funcion",
+  "titulo": "El mismo intercambio, escrito de tres maneras",
+  "archivo": "elegir.cpp",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "void swap(Mapa&, Mapa&) noexcept;",
+      "texto": "La función de quien ha hecho el tipo, junto a él."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "call\t_ZN3geo4MapaC1EOS0_",
+      "texto": "`std::swap` con el nombre completo. Construye un mapa moviendo el primero, y las dos llamadas que vienen después son las dos asignaciones. De `geo::swap` no hay ni rastro."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z12en_dos_pasosRN3geo4MapaES1_:",
+      "texto": "Con `using std::swap`, la función entera es un salto a `geo::swap`."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z10con_rangesRN3geo4MapaES1_:",
+      "texto": "Con el objeto de la biblioteca, el mismo salto. El objeto ha desaparecido."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "_Z12en_dos_pasosRN3geo4MapaES1_:",
+      "texto": "Clang elige lo mismo, porque quién se llama lo decide el lenguaje y no el compilador."
+    }
+  ]
+}

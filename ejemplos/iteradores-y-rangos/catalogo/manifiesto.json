@@ -1,0 +1,55 @@
+{
+  "id": "iteradores-y-rangos/catalogo",
+  "titulo": "Catorce vistas y una más",
+  "determinista": true,
+  "archivos": [
+    "catalogo.cpp",
+    "concat.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "catalogo",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra catalogo.cpp -o catalogo && ./catalogo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "chunk      [[1, 2, 3], [4, 5, 6], [7]]"
+        }
+      }
+    },
+    {
+      "id": "catalogo-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra catalogo.cpp -o catalogo && ./catalogo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "chunk      [[1, 2, 3], [4, 5, 6], [7]]"
+        }
+      }
+    },
+    {
+      "id": "concat",
+      "titulo": "C++26, con GCC",
+      "orden": "g++ -std=c++26 -Wall -Wextra concat.cpp -o concat && ./concat",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 2, 3, 8, 9]"
+        }
+      }
+    },
+    {
+      "id": "concat-clang",
+      "titulo": "C++26, con Clang",
+      "orden": "clang++ -std=c++26 -Wall -Wextra concat.cpp -o concat && ./concat",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 2, 3, 8, 9]"
+        }
+      }
+    }
+  ]
+}

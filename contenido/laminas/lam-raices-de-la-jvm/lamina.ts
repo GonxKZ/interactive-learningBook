@@ -1,0 +1,222 @@
+import type { Lamina } from '#dominio/anatomia/lamina.ts';
+
+const lamina: Lamina = {
+  id: 'lam-raices-de-la-jvm',
+  titulo: 'Desde dónde empieza a mirar el recolector de Java',
+  pregunta: '¿Qué referencias valen por sí mismas, sin que nadie tenga que apuntar a quien las guarda?',
+  omite: [
+    'Cuántas hay de cada clase. En un programa que casi no hace nada eran unas ochocientas, y casi todas las ponía la propia máquina virtual.',
+    'Los objetos que se quedan por razones de otro tipo, como los que esperan a que se ejecute su `finalize`.',
+    'Que un recolector que solo mira los objetos nuevos toma como raíces también las referencias que vienen de los viejos.',
+  ],
+  fuentes: [
+    { recurso: '06-2021-nystrom-crafting-interpreters-26-garbage-collection', lugar: '§26.3' },
+    { recurso: '09-2026-jvms27', lugar: '§2.5, pp. 15 a 18' },
+  ],
+  piezas: [
+    {
+      id: 'hilos',
+      padre: null,
+      nombre: 'Los hilos en marcha',
+      categoria: 'implementacion',
+      queEs: 'Cada hilo tiene su pila, y en ella un marco por cada método que ha empezado y no ha acabado.',
+      porQue: 'Lo que un hilo tiene a mano lo puede usar en la instrucción siguiente.',
+    },
+    {
+      id: 'hilos/variable',
+      padre: 'hilos',
+      nombre: 'Una variable local',
+      categoria: 'implementacion',
+      queEs: 'Una casilla de un marco que guarda una referencia.',
+      porQue:
+        'El método la puede leer. Deja de ser raíz cuando el método acaba, o antes si el código está compilado y ya no la va a leer.',
+      termino: 'marco-de-llamada',
+    },
+    {
+      id: 'hilos/operando',
+      padre: 'hilos',
+      nombre: 'Un valor a medio usar',
+      categoria: 'implementacion',
+      queEs: 'Una referencia que está en la pila de operandos, entre una instrucción y la siguiente.',
+      porQue: 'No tiene nombre en el programa, y sin ella se perdería el objeto que se acaba de crear.',
+      termino: 'pila-de-operandos',
+    },
+    {
+      id: 'hilos/registro',
+      padre: 'hilos',
+      nombre: 'Un registro del procesador',
+      categoria: 'implementacion',
+      queEs: 'El código compilado lleva ahí las referencias que más usa.',
+      porQue:
+        'El compilador deja apuntado, en cada sitio donde el hilo se puede parar, qué registros guardan una.',
+    },
+    {
+      id: 'hilos/objeto',
+      padre: 'hilos',
+      nombre: 'El propio `Thread`',
+      categoria: 'implementacion',
+      queEs: 'El objeto que representa al hilo.',
+      porQue: 'Mientras el hilo corre no hace falta que nadie lo guarde.',
+    },
+    {
+      id: 'clases',
+      padre: null,
+      nombre: 'Las clases',
+      categoria: 'implementacion',
+      queEs: 'Lo que la máquina virtual sabe de cada clase cargada.',
+      porQue: 'Duran más que cualquier método.',
+    },
+    {
+      id: 'clases/static',
+      padre: 'clases',
+      nombre: 'Una variable `static`',
+      categoria: 'implementacion',
+      queEs: 'Una referencia que guarda la clase.',
+      porQue:
+        'Se puede leer desde cualquier método y en cualquier momento, así que mientras la clase esté, el objeto se queda.',
+    },
+    {
+      id: 'clases/cargador',
+      padre: 'clases',
+      nombre: 'El cargador',
+      categoria: 'implementacion',
+      queEs: 'Quien cargó la clase.',
+      porQue:
+        'Una clase del sistema no se va nunca. Las de otro cargador se van con él, y con ellas sus variables.',
+    },
+    {
+      id: 'nativo',
+      padre: null,
+      nombre: 'El código que no es Java',
+      categoria: 'implementacion',
+      queEs: 'Funciones en C o en C++ que reciben objetos de Java.',
+      porQue: 'El recolector no entiende sus variables, y hay que decirle qué están usando.',
+    },
+    {
+      id: 'nativo/llamada',
+      padre: 'nativo',
+      nombre: 'Una referencia de una llamada',
+      ingles: 'JNI local reference',
+      categoria: 'implementacion',
+      queEs: 'La que tiene una función de C mientras no vuelve.',
+      porQue: 'La máquina virtual la apunta en una tabla y la borra al volver.',
+    },
+    {
+      id: 'nativo/siempre',
+      padre: 'nativo',
+      nombre: 'Una referencia para todo el programa',
+      ingles: 'JNI global reference',
+      categoria: 'implementacion',
+      queEs: 'La que la función ha pedido conservar.',
+      porQue: 'Se queda hasta que alguien la suelta a mano, y olvidarse es una fuga.',
+    },
+    {
+      id: 'monton',
+      padre: null,
+      nombre: 'El montón',
+      categoria: 'implementacion',
+      queEs: 'Donde están los objetos.',
+      porQue: 'Que un objeto esté aquí no dice si alguien puede llegar a él.',
+    },
+    {
+      id: 'monton/llega',
+      padre: 'monton',
+      nombre: 'Un objeto al que se llega',
+      categoria: 'implementacion',
+      queEs: 'Tiene detrás un camino que empieza en una de las raíces.',
+      porQue: 'Da igual lo largo que sea.',
+      termino: 'alcanzabilidad',
+    },
+    {
+      id: 'monton/no-llega',
+      padre: 'monton',
+      nombre: 'Dos que se apuntan',
+      categoria: 'implementacion',
+      queEs: 'Cada uno tiene quien le apunte, y ninguno tiene un camino desde fuera.',
+      porQue: 'Nadie los volverá a ver, y su sitio se puede usar para otra cosa.',
+      termino: 'ciclo-de-referencias',
+    },
+  ],
+  relaciones: [
+    {
+      tipo: 'apunta',
+      desde: 'hilos/variable',
+      hacia: 'monton/llega',
+      explicacion: 'El programa lo puede usar por su nombre.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'hilos/operando',
+      hacia: 'monton/llega',
+      explicacion: 'Está a punto de guardarse o de pasarse a un método.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'hilos/registro',
+      hacia: 'monton/llega',
+      explicacion: 'Es la misma referencia que tendría la variable, en otro sitio.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'hilos/objeto',
+      hacia: 'monton/llega',
+      explicacion: 'Lo que el hilo lleva dentro se queda con él.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'clases/static',
+      hacia: 'monton/llega',
+      explicacion: 'Vale mientras la clase esté cargada.',
+    },
+    {
+      tipo: 'posee',
+      desde: 'clases/cargador',
+      hacia: 'clases/static',
+      explicacion: 'Al irse el cargador se van sus clases, y con ellas sus variables.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'nativo/llamada',
+      hacia: 'monton/llega',
+      explicacion: 'Vale hasta que la función de C vuelve.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'nativo/siempre',
+      hacia: 'monton/llega',
+      explicacion: 'Vale hasta que alguien la suelta.',
+    },
+    {
+      tipo: 'apunta',
+      desde: 'monton/no-llega',
+      hacia: 'monton/llega',
+      explicacion:
+        'Que uno de los perdidos apunte a uno de los que se quedan no lo salva. El camino tiene que venir en el otro sentido.',
+    },
+  ],
+  recorridos: [
+    {
+      id: 'un-metodo',
+      titulo: 'Lo que sujeta un método',
+      pasos: [
+        { pieza: 'hilos/variable', texto: 'Una variable con nombre.' },
+        { pieza: 'hilos/operando', texto: 'Un valor que todavía no lo tiene.' },
+        { pieza: 'hilos/registro', texto: 'Y si está compilado, un registro.' },
+        { pieza: 'monton/llega', texto: 'Los tres llevan al mismo sitio.' },
+      ],
+    },
+    {
+      id: 'lo-que-dura',
+      titulo: 'De lo que menos dura a lo que más',
+      pasos: [
+        { pieza: 'hilos/operando', texto: 'Una instrucción.' },
+        { pieza: 'hilos/variable', texto: 'Un método.' },
+        { pieza: 'hilos/objeto', texto: 'Un hilo.' },
+        { pieza: 'clases/static', texto: 'Una clase, que suele ser todo el programa.' },
+        { pieza: 'nativo/siempre', texto: 'Hasta que alguien se acuerde de soltarla.' },
+      ],
+    },
+  ],
+};
+
+export default lamina;

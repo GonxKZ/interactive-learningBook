@@ -1,0 +1,46 @@
+{
+  "id": "contratos/mezcla",
+  "titulo": "Dos archivos con distinta opción",
+  "archivos": [
+    "saldo.hpp",
+    "tienda.cpp",
+    "banco.cpp",
+    "principal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tienda-antes",
+      "titulo": "Enlazando antes la tienda",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore -c tienda.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on -c banco.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -c principal.cpp && g++ principal.o tienda.o banco.o -o cuentas -lstdc++exp && ./cuentas 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el banco, -200"
+        }
+      }
+    },
+    {
+      "id": "banco-antes",
+      "titulo": "Enlazando antes el banco",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-semantic=default:ignore -c tienda.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -fcontract-continuation-mode=on -c banco.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -c principal.cpp && g++ principal.o banco.o tienda.o -o cuentas -lstdc++exp && ./cuentas 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el banco, -200"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Las dos, optimizando",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fcontracts -O2 -fcontract-semantic=default:ignore -c tienda.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -O2 -fcontract-continuation-mode=on -c banco.cpp && g++ -std=c++23 -Wall -Wextra -fcontracts -O2 -c principal.cpp && g++ principal.o tienda.o banco.o -o cuentas -lstdc++exp && ./cuentas 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el banco, -200"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

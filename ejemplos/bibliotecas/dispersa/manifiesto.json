@@ -1,0 +1,80 @@
+{
+  "id": "bibliotecas/dispersa",
+  "titulo": "Una matriz dispersa por un vector",
+  "archivos": [
+    "dispersa.cu",
+    "reloj.h"
+  ],
+  "pasos": [
+    {
+      "id": "compilar",
+      "titulo": "Compilar con cuSPARSE",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 dispersa.cu -lcusparse -o dispersa",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "Medir las dos matrices",
+      "orden": "./dispersa > tabla.txt",
+      "espera": {
+        "clase": "exito"
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "placa",
+      "titulo": "Todas las filas parecidas",
+      "orden": "awk -v RS= 'NR == 1' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +cuSPARSE, ALG2 +\\d\\.\\d+ +1$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "desigual",
+      "titulo": "Unas pocas filas muy largas",
+      "orden": "awk -v RS= 'NR == 2' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +cuSPARSE, ALG2 +\\d\\.\\d+ +1$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    },
+    {
+      "id": "una-fila",
+      "titulo": "Una sola fila larga",
+      "orden": "awk -v RS= 'NR == 3' tabla.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +cuSPARSE, ALG2 +\\d\\.\\d+ +1$"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8192
+      }
+    }
+  ],
+  "determinista": false
+}

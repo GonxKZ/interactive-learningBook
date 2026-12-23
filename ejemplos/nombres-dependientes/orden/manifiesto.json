@@ -1,0 +1,32 @@
+{
+  "id": "nombres-dependientes/orden",
+  "titulo": "Antes y después de la plantilla",
+  "determinista": true,
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Las tres llamadas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "::medir(int)\ngeo::medir(Punto)\n::medir(double)"
+        }
+      }
+    },
+    {
+      "id": "orden-clang",
+      "titulo": "Las tres llamadas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "::medir(int)\ngeo::medir(Punto)\n::medir(double)"
+        }
+      }
+    }
+  ]
+}

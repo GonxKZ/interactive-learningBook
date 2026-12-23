@@ -1,0 +1,78 @@
+{
+  "id": "dos-streams/capas",
+  "titulo": "Lo que hace cada capa alrededor de un archivo",
+  "archivos": [
+    "Cuenta.java",
+    "AlReves.java",
+    "Pendiente.java",
+    "Olvida.java",
+    "Letra.java"
+  ],
+  "pasos": [
+    {
+      "id": "directo",
+      "titulo": "Veinte mil bytes, de uno en uno, sin nada en medio",
+      "orden": "head -c 20000 /dev/zero > datos.bin && javac Cuenta.java && strace -f -P datos.bin -e trace=read -o traza java Cuenta 2>/dev/null && echo \"llamadas a read: $(grep -c 'read(' traza)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas a read: 20001"
+        }
+      }
+    },
+    {
+      "id": "con-bufer",
+      "titulo": "Los mismos, con un BufferedInputStream alrededor",
+      "orden": "strace -f -P datos.bin -e trace=read -o traza java Cuenta con-bufer 2>/dev/null && echo \"llamadas a read: $(grep -c 'read(' traza)\" && sed -n 's/.*, \\(8192\\)) *= \\([0-9]*\\).*/pide \\1, llegan \\2/p' traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamadas a read: 4"
+        }
+      }
+    },
+    {
+      "id": "letra",
+      "titulo": "Una sola letra, con InputStreamReader",
+      "orden": "javac Letra.java && strace -f -P datos.bin -e trace=read -o traza java Letra 2>/dev/null; sed -n 's/.*, \\(8192\\)) *= \\([0-9]*\\).*/pide \\1, llegan \\2/p' traza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pide 8192, llegan 8192"
+        }
+      }
+    },
+    {
+      "id": "al-reves",
+      "titulo": "Poner la capa de letras debajo de la que convierte",
+      "orden": "javac AlReves.java",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "incompatible types"
+      }
+    },
+    {
+      "id": "pendiente",
+      "titulo": "Lo que falta por llegar al archivo",
+      "orden": "javac Pendiente.java && java Pendiente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "después de cerrar: 11 bytes"
+        }
+      }
+    },
+    {
+      "id": "olvida",
+      "titulo": "Acabar sin cerrar",
+      "orden": "javac Olvida.java && java Olvida && echo \"$(wc -c < notas.txt) bytes en el archivo\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

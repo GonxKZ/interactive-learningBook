@@ -1,0 +1,29 @@
+{
+  "id": "medir/servidor",
+  "huella": "38d5b0c892884582fe5443c1f7d89ae6342caa39b925d1f6bc0800c68c101323",
+  "huellas": {
+    "manifiesto": "75d6014d8b73d2ebe9b6d02e82bde7062e2f6d8b9d53cf76e54236674e25b71a",
+    "archivos": [
+      {
+        "nombre": "servidor.py",
+        "huella": "7f8997b845d61273916cd6ef04e2f8d18034d346281f2685882d0c8ee6acd988"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:56.073Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 servidor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     medidas    p50    p99  p99,9  mayor\nespera la respuesta     9901    0.1    0.1    0.1  100.1\na su hora              10000    0.1   10.1   91.1  100.1\nespera y corrige       10000    0.1   10.1   91.1  100.1\n",
+      "errores": ""
+    }
+  ]
+}

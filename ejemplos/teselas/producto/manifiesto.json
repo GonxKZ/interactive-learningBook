@@ -1,0 +1,123 @@
+{
+  "id": "teselas/producto",
+  "titulo": "Una multiplicación de matrices escrita con teselas",
+  "archivos": [
+    "teselas.cuh",
+    "kernels.cuh",
+    "a_mano.cuh",
+    "banco.cuh",
+    "comparar.cu",
+    "contar.awk",
+    "orden.cu",
+    "cuenta.cu",
+    "ajuste.cu"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Dos matrices de 4096 x 4096, el tiempo más corto de 60 intentos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 comparar.cu -lcublas -o comparar && ./comparar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "las dos primeras: 0\\n"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "fundir",
+      "titulo": "El producto y después max(x, 0)",
+      "orden": "./comparar fundir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "las dos ultimas: 0\\n"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "instrucciones",
+      "titulo": "Lo que hay en el programa ya compilado",
+      "orden": "cuobjdump -sass comparar | awk -f contar.awk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "a mano +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "El mismo kernel, con los bloques en otro orden",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 orden.cu -lcublas -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "cuBLAS +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Lo que viaja de la memoria a la L2, y lo que tarda",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuenta.cu -lcublas -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "caben 72"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "ajuste",
+      "titulo": "La configuración más rápida para cada tamaño",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 ajuste.cu -lcublas -o ajuste && ./ajuste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "8192 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "otra-vez",
+      "titulo": "Lo mismo, repetido",
+      "orden": "./ajuste",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "8192 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    }
+  ],
+  "determinista": false
+}

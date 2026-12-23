@@ -1,0 +1,50 @@
+{
+  "id": "iteradores-y-rangos/coste",
+  "titulo": "La vista contra el bucle",
+  "determinista": false,
+  "archivos": [
+    "suma.cpp",
+    "fallos.cpp",
+    "medir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fallos",
+      "titulo": "Saltos que no acierta un procesador simulado, con GCC",
+      "orden": "g++ -std=c++23 -O2 -g suma.cpp fallos.cpp -o fallos && for que in nada vista bucle; do valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./fallos $que 2>&1 >/dev/null | awk -v q=$que '/Mispredicts/ {gsub(\",\", \"\"); printf \"%-6s %7d\\n\", q, $3}'; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "fallos-clang",
+      "titulo": "Saltos que no acierta un procesador simulado, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -g suma.cpp fallos.cpp -o fallos && for que in nada vista bucle; do valgrind --tool=cachegrind --cache-sim=no --branch-sim=yes --cachegrind-out-file=/dev/null ./fallos $que 2>&1 >/dev/null | awk -v q=$que '/Mispredicts/ {gsub(\",\", \"\"); printf \"%-6s %7d\\n\", q, $3}'; done",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "medir",
+      "titulo": "El tiempo, con GCC",
+      "orden": "g++ -std=c++23 -O2 suma.cpp medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    },
+    {
+      "id": "medir-clang",
+      "titulo": "El tiempo, con Clang",
+      "orden": "clang++ -std=c++23 -O2 suma.cpp medir.cpp -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true"
+        }
+      }
+    }
+  ]
+}

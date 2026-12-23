@@ -1,0 +1,145 @@
+{
+  "id": "reenvio-perfecto/fallos",
+  "titulo": "Lo que no se puede reenviar",
+  "determinista": true,
+  "archivos": [
+    "fallos.cpp",
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fallos",
+      "titulo": "Las cuatro directas, y las cuatro arregladas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fallos.cpp -o fallos && ./fallos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 notas\nnada\n14\n23\n3 notas\nnada\n14\n23"
+        }
+      }
+    },
+    {
+      "id": "fallos-clang",
+      "titulo": "Las cuatro directas, y las cuatro arregladas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fallos.cpp -o fallos && ./fallos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 notas\nnada\n14\n23\n3 notas\nnada\n14\n23"
+        }
+      }
+    },
+    {
+      "id": "llaves",
+      "titulo": "Unas llaves, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLLAVES fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘T’"
+      }
+    },
+    {
+      "id": "llaves-clang",
+      "titulo": "Unas llaves, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLLAVES fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'T'"
+      }
+    },
+    {
+      "id": "cero",
+      "titulo": "Un 0 para un puntero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCERO fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid conversion from ‘int’ to ‘const int*’"
+      }
+    },
+    {
+      "id": "cero-clang",
+      "titulo": "Un 0 para un puntero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCERO fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot initialize a parameter of type 'const int *' with an rvalue of type 'int'"
+      }
+    },
+    {
+      "id": "sobrecargada",
+      "titulo": "Una función con dos versiones, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSOBRECARGADA fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn’t deduce template parameter ‘T’"
+      }
+    },
+    {
+      "id": "sobrecargada-clang",
+      "titulo": "Una función con dos versiones, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSOBRECARGADA fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "couldn't infer template argument 'T'"
+      }
+    },
+    {
+      "id": "bits",
+      "titulo": "Un campo de bits, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DBITS fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind bit-field"
+      }
+    },
+    {
+      "id": "bits-clang",
+      "titulo": "Un campo de bits, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DBITS fallos.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "non-const reference cannot bind to bit-field"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Una constante sin definir, con GCC y sin optimizar",
+      "orden": "g++ -std=c++23 -O0 constante.cpp -o constante",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "Clase::plazas"
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "Una constante sin definir, con Clang y sin optimizar",
+      "orden": "clang++ -std=c++23 -O0 constante.cpp -o constante",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "Clase::plazas"
+      }
+    },
+    {
+      "id": "constante-o2",
+      "titulo": "La misma, optimizando, con GCC",
+      "orden": "g++ -std=c++23 -O2 constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30\n30"
+        }
+      }
+    },
+    {
+      "id": "constante-o2-clang",
+      "titulo": "La misma, optimizando, con Clang",
+      "orden": "clang++ -std=c++23 -O2 constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "30\n30"
+        }
+      }
+    }
+  ]
+}

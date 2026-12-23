@@ -53,7 +53,7 @@ describe('lo que se cuenta', () => {
     expect(motor.examinar(estado, 'acuerdo')?.valor).toBe('1,2 por pedido');
     expect(motor.examinar(estado, 'rinden')?.valor).toBe('rinden como 2,22');
     expect(motor.examinar(estado, 'mejor')?.valor).toBe('2,27, con 5 hilos');
-    expect(motor.examinar(estado, 'medidas')?.cifras?.map(({ valor }) => valor)).toEqual(['2,36', '2,22']);
+    expect(motor.examinar(estado, 'medidas')?.cifras?.map(({ valor }) => valor)).toEqual(['2,37', '2,22']);
     expect(motor.examinar(hasta(5), 'medidas')).toBeNull();
   });
 });

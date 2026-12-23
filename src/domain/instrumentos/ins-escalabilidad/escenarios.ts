@@ -6,7 +6,7 @@ import { cifra, coeficiente } from './narracion.ts';
 type Escena = Escenario<Configuracion, Estado, Accion>;
 
 /** Lo que ha dado `leyes-del-rendimiento/hilos`, paso «totales», con entre uno y ocho hilos. */
-export const MEDIDOS = [1, 1.7, 2.3, 2.45, 2.43, 2.36, 2.29, 2.22] as const;
+export const MEDIDOS = [1, 1.73, 2.29, 2.43, 2.41, 2.37, 2.28, 2.21] as const;
 
 const CON_CUATRO = ajuste(MEDIDOS.slice(0, 4));
 const CON_TODOS = ajuste(MEDIDOS);

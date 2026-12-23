@@ -1,0 +1,46 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/azucar",
+  "huella": "1ecc7aae7b5ddf150a76f8b5a02241f0b389b5fbc5ab8579bab6c1379e7f2d96",
+  "huellas": {
+    "manifiesto": "123c2ee0faad04267b08920bc4965631c07588725ce3ebd8abdff016c7707924",
+    "archivos": [
+      {
+        "nombre": "con_for.c",
+        "huella": "b993d87b8765aa3da0fb5009cf5a6c7f7997d3f5d43ed1b949f9be2afc42202b"
+      },
+      {
+        "nombre": "con_while.c",
+        "huella": "c1aa6a35dde1f750c1af5ef450431b63bc3eb67f02a0275ee4b59aaa02a93899"
+      },
+      {
+        "nombre": "salta.c",
+        "huella": "7f7d7c57facbdf87c057f12c0b1735a6c3cc92917655c3248a58b7077efb2670"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:58:13.443Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "iguales",
+      "orden": "gcc -O0 -c con_for.c && gcc -O0 -c con_while.c && objdump -d con_for.o | tail -n +4 > a && objdump -d con_while.o | tail -n +4 > b && cmp a b && echo 'son el mismo código'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "son el mismo código\n",
+      "errores": ""
+    },
+    {
+      "id": "salta",
+      "orden": "gcc salta.c -o salta && stdbuf -o0 timeout 1 ./salta || echo \"terminó con $?\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 3 4 \n0 1 terminó con 124\n",
+      "errores": ""
+    }
+  ]
+}

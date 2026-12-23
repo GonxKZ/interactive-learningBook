@@ -1,0 +1,52 @@
+{
+  "id": "optimizacion/alias",
+  "titulo": "Escribir por un puntero y leer por otro",
+  "archivos": ["borra.c", "pregunta.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "titulo": "Con el límite dentro del array",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra borra.c -o borra\n./borra",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 0 0 5 5"
+        }
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "borra, con GCC",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - borra.c | sed '/^borra_floats/,$d' | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jg"
+        }
+      }
+    },
+    {
+      "id": "gcc-floats",
+      "titulo": "borra_floats, con GCC",
+      "orden": "gcc -O2 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - borra.c | sed -n '/^borra_floats/,/^\\.LC/p' | grep -v '^\\s*\\.[a-z]\\|^\\s*#' | grep -v LC",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp\tmemset"
+        }
+      }
+    },
+    {
+      "id": "llvm",
+      "titulo": "Lo que contesta LLVM",
+      "orden": "clang -std=c23 -O2 -Xclang -disable-llvm-passes -S -emit-llvm pregunta.c\nopt -passes='sroa,aa-eval' -evaluate-aa-metadata -print-all-alias-modref-info \\\n  -disable-output pregunta.ll 2>&1 | grep -E 'Function|load.*<->' |\n  sed -E 's/:? [0-9]* ?pointers.*//; s/, align 4, !tbaa ![0-9]+//g; s/, 0 call sites//; s/: 2$//; s/   +/  /'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "NoAlias"
+        }
+      }
+    }
+  ]
+}

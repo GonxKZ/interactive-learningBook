@@ -1,0 +1,7 @@
+f(c)
+entrada:
+  salta espera
+espera:
+  si c, espera, fin
+fin:
+  devuelve c

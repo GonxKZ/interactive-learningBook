@@ -1,0 +1,120 @@
+{
+  "id": "parametrizar/ejercicios",
+  "titulo": "Soluciones de los ejercicios",
+  "determinista": true,
+  "archivos": [
+    "cuantas.cpp",
+    "una-vez.cpp",
+    "arreglos.cpp",
+    "media.cpp",
+    "media-texto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cuantas",
+      "titulo": "Las funciones que se generan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cuantas.cpp && nm -C cuantas.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "short maximo<short>(short, short)"
+        }
+      }
+    },
+    {
+      "id": "cuantas-clang",
+      "titulo": "Las funciones que se generan, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cuantas.cpp && nm -C cuantas.o | grep maximo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "short maximo<short>(short, short)"
+        }
+      }
+    },
+    {
+      "id": "una-vez",
+      "titulo": "La plantilla en vez de la macro, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra una-vez.cpp -o una-vez && ./una-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m = 5, i = 6"
+        }
+      }
+    },
+    {
+      "id": "una-vez-clang",
+      "titulo": "La plantilla en vez de la macro, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra una-vez.cpp -o una-vez && ./una-vez",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "m = 5, i = 6"
+        }
+      }
+    },
+    {
+      "id": "arreglos",
+      "titulo": "Tres arreglos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglos.cpp -o arreglos && ./arreglos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3\n1.5"
+        }
+      }
+    },
+    {
+      "id": "arreglos-clang",
+      "titulo": "Tres arreglos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglos.cpp -o arreglos && ./arreglos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3\n3\n1.5"
+        }
+      }
+    },
+    {
+      "id": "media",
+      "titulo": "Una media de double y otra de int, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.3333333333333335\n2"
+        }
+      }
+    },
+    {
+      "id": "media-clang",
+      "titulo": "Una media de double y otra de int, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2.3333333333333335\n2"
+        }
+      }
+    },
+    {
+      "id": "media-texto",
+      "titulo": "Una media de textos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c media-texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no match for"
+      }
+    },
+    {
+      "id": "media-texto-clang",
+      "titulo": "Una media de textos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c media-texto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "invalid operands"
+      }
+    }
+  ]
+}

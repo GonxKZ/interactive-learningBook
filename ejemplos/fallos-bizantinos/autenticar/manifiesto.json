@@ -1,0 +1,25 @@
+{
+  "id": "fallos-bizantinos/autenticar",
+  "titulo": "Firmar y calcular un código",
+  "archivos": [
+    "autenticar.c"
+  ],
+  "pasos": [
+    {
+      "id": "mide",
+      "titulo": "Lo que tarda cada una",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 autenticar.c -lcrypto -o autenticar && ./autenticar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "firmar cuesta como"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 512
+      }
+    }
+  ],
+  "determinista": false
+}

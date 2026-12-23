@@ -1,0 +1,62 @@
+{
+  "id": "abi-y-ffi/tipos",
+  "huella": "8dc3205f95ac96bf5d9d57700248f5d1a4416304feed092f031f4275a10ea117",
+  "huellas": {
+    "manifiesto": "875d4a9736af3fd0ca07c30e4cdbfc29951334fb7f1f6c25ccc0238038b89967",
+    "archivos": [
+      {
+        "nombre": "caida-1.h",
+        "huella": "bd0a8d84fd4804b26e97b7d832b2e52fa6a1c6d4a8e59a445cbf6cfab34334de"
+      },
+      {
+        "nombre": "caida-2.h",
+        "huella": "0ca1abde4fdc886ec230870dd415cd35bc2fb437e3780655b2f705cfad9b47e1"
+      },
+      {
+        "nombre": "caida-1.c",
+        "huella": "62041f25028717c32a448fb910ceffbdbcb766525fb19247273c41966f779008"
+      },
+      {
+        "nombre": "caida-2.c",
+        "huella": "c09ea9f2459fe1b47005a239344ee06421d0f7f897bf8333f96c75ba9417919d"
+      },
+      {
+        "nombre": "programa.c",
+        "huella": "b9fad86e30fe768b784728bd4f2c61df34c274ea15dfd5888a4493c0377da51e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:46:17.002Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -O2 -fpic -shared caida-1.c -o libcaida.so\ngcc -std=c23 -O2 programa.c -L. -lcaida -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ngcc -std=c23 -O2 -fpic -shared caida-2.c -o libcaida.so\n./programa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\nen 2 s cae 0.00 m\n",
+      "errores": ""
+    },
+    {
+      "id": "recompilado",
+      "orden": "sed s/caida-1/caida-2/ programa.c > otra-vez.c\ngcc -std=c23 -O2 otra-vez.c -L. -lcaida -Wl,-rpath,'$ORIGIN' -o otra-vez\n./otra-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n",
+      "errores": ""
+    },
+    {
+      "id": "en-cpp",
+      "orden": "g++ -x c++ -O2 -fpic -shared caida-1.c -o libcaida.so\ng++ -x c++ -O2 programa.c -L. -lcaida -Wl,-rpath,'$ORIGIN' -o programa\n./programa\ng++ -x c++ -O2 -fpic -shared caida-2.c -o libcaida.so\n./programa 2>&1",
+      "codigoDeSalida": 127,
+      "senal": null,
+      "salida": "en 2 s cae 19.60 m\n./programa: symbol lookup error: ./programa: undefined symbol: _Z5caidaf\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "herencia-multiple-y-rtti/coste",
+  "titulo": "Instrucciones de cada operación",
+  "archivos": [
+    "clases.hpp",
+    "clases.cpp",
+    "operaciones.cpp",
+    "principal.cpp",
+    "cadena.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Un millón de cada una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 clases.cpp operaciones.cpp principal.cpp -o coste && b= && for que in nada por_la_primera por_la_segunda comparar_typeid a_su_clase a_una_del_medio de_lado de_lado_y_no; do n=$(valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./coste $que 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'); [ -n \"$b\" ] || b=$n; printf '%-16s %4d\\n' $que $(((n - b + 500000) / 1000000)); done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de_lado"
+        }
+      }
+    },
+    {
+      "id": "cadena",
+      "titulo": "Una conversión que falla, según la altura",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cadena.cpp -o cadena && b= && i=0 && for nivel in ninguno 1 2 4 8 16; do n=$(valgrind --tool=cachegrind --cache-sim=no --cachegrind-out-file=/dev/null ./cadena $i 2>&1 >/dev/null | awk '/I +refs/ {gsub(\",\", \"\"); print $NF}'); [ -n \"$b\" ] || b=$n; [ $i = 0 ] || printf 'altura %2d  %5d\\n' $nivel $(((n - b + 50000) / 100000)); i=$((i + 1)); done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "altura 16"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

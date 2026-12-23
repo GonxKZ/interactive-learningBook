@@ -17,8 +17,6 @@ const CAPITULO = '/libro/procesos/';
 const CON_NOMBRES = 'Un procesador x86-64 lee UTF-8, igual que uno RISC-V o un Cortex-M4. '.repeat(8).trim();
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
 
-// Construir el sitio tarda unos segundos: una vez, y las pruebas en fila.
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);

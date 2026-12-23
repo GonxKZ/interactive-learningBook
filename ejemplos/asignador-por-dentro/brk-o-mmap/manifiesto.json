@@ -1,0 +1,20 @@
+{
+  "id": "asignador-por-dentro/brk-o-mmap",
+  "titulo": "Con qué llamada pide glibc la memoria",
+  "archivos": ["umbral.c", "dos-vueltas.c"],
+  "pasos": [
+    {
+      "id": "umbral",
+      "titulo": "Bloques por debajo y por encima de 128 KiB",
+      "orden": "gcc -std=gnu23 -Wall -Wextra umbral.c -o umbral && strace -e trace=write,brk,mmap,munmap ./umbral 2>&1 >/dev/null | sed -n '/cien bytes/,$p'",
+      "espera": { "clase": "exito", "salida": { "contiene": "munmap" } }
+    },
+    {
+      "id": "dos-vueltas",
+      "titulo": "Pedir y liberar veinte millones de bytes, dos veces",
+      "orden": "gcc -std=gnu23 -Wall -Wextra dos-vueltas.c -o dos-vueltas && strace -e trace=write,brk,mmap,munmap,madvise ./dos-vueltas 2>&1 >/dev/null | sed -n '/primera/,$p'",
+      "espera": { "clase": "exito", "salida": { "contiene": "segunda vuelta" } }
+    }
+  ],
+  "determinista": true
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { deslizarHasta } from './a-la-vista.ts';
 
 describe('deslizar un trozo hasta lo que ha cambiado', () => {
-  const trozo = { arriba: 100, alto: 200 };
+  const trozo = { visto: 100, largo: 200 };
 
   it.each([
     ['si ya se ve, no se mueve', { desde: 120, hasta: 300 }, 100],

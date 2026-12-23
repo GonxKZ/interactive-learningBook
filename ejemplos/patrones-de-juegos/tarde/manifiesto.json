@@ -1,0 +1,12 @@
+{
+  "id": "patrones-de-juegos/tarde",
+  "titulo": "Lo que cambia mientras el evento espera",
+  "archivos": ["tarde.cpp", "puntero.cpp", "vuelta.cpp"],
+  "pasos": [
+    {"id": "tarde", "titulo": "El sitio ya es de otro", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tarde.cpp -o tarde && ./tarde", "espera": {"clase": "exito", "salida": {"contiene": "ya no es él"}}, "limites": {"segundos": 300}},
+    {"id": "puntero", "titulo": "Un puntero a algo que ya no está", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -g -fsanitize=address puntero.cpp -o puntero && ./puntero", "espera": {"clase": "detectado-por", "herramienta": "address", "aviso": "heap-use-after-free"}, "limites": {"segundos": 300}},
+    {"id": "acto", "titulo": "Dos que se avisan, sin cola", "orden": "g++ -std=c++23 vuelta.cpp -o vuelta && ./vuelta en-el-acto", "espera": {"clase": "muere-por", "senal": "SIGSEGV"}, "limites": {"segundos": 300}},
+    {"id": "vuelta", "titulo": "Dos que se avisan, con cola", "orden": "g++ -std=c++23 vuelta.cpp -o vuelta && ./vuelta", "espera": {"clase": "exito", "salida": {"contiene": "en el siguiente"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

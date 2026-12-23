@@ -1,0 +1,62 @@
+{
+  "id": "herencia-multiple-y-rtti/diamante",
+  "huella": "c74127a6908b3fbd0c507d2532144b762e814e60c27dc6b79f54c92da72f93b5",
+  "huellas": {
+    "manifiesto": "0320dddd838842a8dce250b426cdcc3e270f7af9b94d3a1f39e2230bcc3577f0",
+    "archivos": [
+      {
+        "nombre": "repetida.cpp",
+        "huella": "18c5d332d50e9619468c4f65f07f542af8dead21e81ef7b5250a08d329dce96f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:32:26.871Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra repetida.cpp -o repetida && ./repetida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "calculo el 1\naviso al 2\n",
+      "errores": ""
+    },
+    {
+      "id": "ambiguo",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DA_SECAS -c repetida.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "repetida.cpp:38:47: error: request for member ‘id’ is ambiguous\nrepetida.cpp:39:55: error: ‘Numerado’ is an ambiguous base of ‘Celda’\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -fno-caret-diagnostics -DA_SECAS -c repetida.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "repetida.cpp:38:47: error: non-static member 'id' found in multiple base-class subobjects of type 'Numerado':\nrepetida.cpp:39:55: error: ambiguous conversion from derived class 'const Celda' to base class 'const Numerado':\n",
+      "errores": ""
+    },
+    {
+      "id": "con-nombre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DCON_NOMBRE -c repetida.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "volcado",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c repetida.cpp && sed -n '/^Class Celda/,/^$/p' repetida.cpp.*.class | grep -vE 'vptr|primary-for' | sed -E 's/ [(]0x[^)]*[)]//; s/ nearly-empty//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Class Celda\n   size=40 align=8\n   base size=40 base align=8\nCelda 0\nNodo 0\nNumerado 8\nObservador 16\nNumerado 24\n\n",
+      "errores": ""
+    }
+  ]
+}

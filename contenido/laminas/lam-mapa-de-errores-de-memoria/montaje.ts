@@ -110,7 +110,7 @@ export const LOSAS: readonly Losa[] = [
   },
   {
     pieza: 'perdido',
-    desde: -40,
+    desde: -32,
     bytes: 24,
     nace: 0,
     muere: null,

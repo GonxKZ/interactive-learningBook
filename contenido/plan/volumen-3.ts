@@ -124,8 +124,12 @@ const antesDeLosLenguajes = planificar({
   dialogaCon: ['leer-ensamblador', 'llamadas-y-pila', 'lenguaje-e-implementacion', 'archivos-objeto'],
   hitos: ['ms-1957-fortran-optimizing-compiler'],
   laminas: ['lam-traductor-fortran-1957'],
-  instrumentos: ['ins-analisis-de-niveles-fortran', 'ins-ensamblador-de-dos-pasadas'],
-  rayosx: ['rx-subrutina-a-mano-x86-64'],
+  instrumentos: [
+    'ins-programa-en-numeros',
+    'ins-ensamblador-de-dos-pasadas',
+    'ins-analisis-de-niveles-fortran',
+  ],
+  rayosx: ['rx-copiar-o-llamar'],
   terminos: ['subrutina', 'lenguaje-de-alto-nivel'],
   fuentes: [
     '05-1957-backus-fortran-automatic-coding-system',

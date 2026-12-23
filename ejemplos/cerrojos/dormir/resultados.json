@@ -1,0 +1,93 @@
+{
+  "id": "cerrojos/dormir",
+  "huella": "e2dc5ba1b855e8759520b4a31856677cc28ca3d836d5b4bfdd8c4ef647572a7f",
+  "huellas": {
+    "manifiesto": "0dbc78a18353fe74beae5a025eff47f21f29172fd537ad19660496b465192bc0",
+    "archivos": [
+      {
+        "nombre": "dormir.py",
+        "huella": "fce3e04f8a63ca90ba9f46e57a239b6562dafee24ff67e380e58844894e69445"
+      },
+      {
+        "nombre": "uno.txt",
+        "huella": "f9b0b79f0188fe5cf5fe06d50da102b5d2b878a9e1734cfaad98d99a02842ce3"
+      },
+      {
+        "nombre": "dos.txt",
+        "huella": "e5f99e4872630675104c3573f8ef288249dfcb0c198a428b84ce098eaab5d283"
+      },
+      {
+        "nombre": "tres.txt",
+        "huella": "501d04037d8ad5de9359f84a24526a4702afc15b6b66aa025f67962641dcea22"
+      },
+      {
+        "nombre": "glibc.txt",
+        "huella": "f740cbb56e2d3f014c7aeb76acd9cdb5b95baae2eabc20c4a9f0849216b855b0"
+      },
+      {
+        "nombre": "sin-mirar.txt",
+        "huella": "60c7542e3dd8bab54827c8c61c3884a99e0051e44305181ee48b6ba21e01c955"
+      },
+      {
+        "nombre": "con-un-uno.txt",
+        "huella": "02f271fb1cc031188298aee9e13e22718c0d9650a11cd3b6dab2fafa43b1d066"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:38:16.068Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "uno",
+      "orden": "python3 dormir.py uno.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "uno.txt: 5079 situaciones\n  dos dentro                               puede pasar\n  A  c = val++, y c es 0\n  B  c = val++, y c es 1\n  C  c = val++, y c es 2\n  B  no se duerme, porque val es 3\n  B  c = val++, y c es 3\n  C  no se duerme, porque val es 4\n  C  c = val++, y c es 4\n  B  no se duerme, porque val es 5\n  B  c = val++, y c es 5\n  C  no se duerme, porque val es 6\n  C  c = val++, y c es 6\n  B  no se duerme, porque val es 7\n  B  c = val++, y c es 7\n  C  no se duerme, porque val es 0\n  C  c = val++, y c es 0\n  llamadas al núcleo sin nadie más         1\n  llamadas seguidas que no duermen a nadie sin tope\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "python3 dormir.py dos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos.txt: 2499 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 nunca\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 2\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "python3 dormir.py tres.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres.txt: 1644 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 nunca\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 2\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "glibc",
+      "orden": "python3 dormir.py glibc.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "glibc.txt: 1245 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 nunca\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 2\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-mirar",
+      "orden": "python3 dormir.py sin-mirar.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-mirar.txt: 1854 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 puede pasar\n  A  c = cambia 0 por 1, y puede\n  A  DENTRO\n  B  c = cambia 0 por 1, y no: vale 1\n  B  c = pon 2, y c es 1\n  A  c = val--, y c es 2\n  A  val = 0\n  A  despierta, y no había nadie\n  B  se duerme\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 0\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "con-un-uno",
+      "orden": "python3 dormir.py con-un-uno.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-un-uno.txt: 2669 situaciones\n  dos dentro                               nunca\n  uno dormido para siempre                 puede pasar\n  A  c = cambia 0 por 1, y puede\n  A  DENTRO\n  B  c = cambia 0 por 1, y no: vale 1\n  B  c = cambia 1 por 2, y puede\n  A  c = val--, y c es 2\n  C  c = cambia 0 por 1, y no: vale 1\n  C  c = cambia 1 por 2, y puede\n  B  se duerme\n  C  se duerme\n  A  val = 0\n  A  despierta\n  B  c = cambia 0 por 1, y puede\n  B  DENTRO\n  B  c = val--, y c es 1\n  llamadas al núcleo sin nadie más         0\n  llamadas seguidas que no duermen a nadie 2\n  avisos sin nadie dormido                 puede pasar\n",
+      "errores": ""
+    }
+  ]
+}

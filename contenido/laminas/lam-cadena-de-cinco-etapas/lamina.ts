@@ -497,7 +497,7 @@ const lamina: Lamina = {
         { pieza: 'atajo-ex', texto: 'El atajo lo devuelve a la entrada.' },
         { pieza: 'selectores', texto: 'El selector deja pasar el del atajo y no el que se leyó del banco.' },
         {
-          pieza: 'instruccion',
+          pieza: 'alu',
           texto: 'La resta se calcula con el número bueno y no se ha perdido ningún ciclo.',
         },
       ],
@@ -530,9 +530,9 @@ const lamina: Lamina = {
           texto: 'Ciclo 5. El dato sale del último registro hacia la ALU, y la suma se hace por fin.',
         },
         {
-          pieza: 'instruccion',
+          pieza: 'burbuja',
           texto:
-            'Todas vuelven a avanzar, pero la suma y las que lleva detrás van ya un ciclo más tarde. Ningún cable lo habría evitado, porque el dato no existía.',
+            'Todas vuelven a avanzar, con la burbuja delante de la suma. La suma y las que lleva detrás van ya un ciclo más tarde. Ningún cable lo habría evitado, porque el dato no existía.',
         },
         { pieza: 'burbuja', texto: 'Ciclo 6. La burbuja llega a WB. En este ciclo no termina nadie.' },
       ],

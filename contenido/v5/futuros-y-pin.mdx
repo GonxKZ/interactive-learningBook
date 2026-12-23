@@ -1,0 +1,436 @@
+Este programa llama a una función que escribe un saludo:
+
+<Codigo ejemplo="futuros-y-pin/nadie" archivo="nadie.rs" />
+
+<Predice id="que-imprime" pregunta="¿Qué imprime?">
+  <Opcion>El saludo y después la línea de `main`</Opcion>
+  <Opcion>La línea de `main` y después el saludo</Opcion>
+  <Opcion correcta>Solo la línea de `main`</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="futuros-y-pin/nadie" paso="ejecutar" />
+
+  Y el compilador ya había avisado:
+
+  <Salida ejemplo="futuros-y-pin/nadie" paso="avisa" />
+
+  </Respuesta>
+</Predice>
+
+En JavaScript, lo que hay antes del primer `await` se ejecuta al hacer la llamada. En Rust no se ejecuta nada, y no es un despiste, porque en la propuesta que añadió `async` se estudió hacerlo como los demás lenguajes y se descartó <F id="10-2018-rfc-2394-async-await" en="«Hot async functions»" />. De esa decisión sale casi todo lo que hay en este capítulo.
+
+## Un valor con la función dentro
+
+<Desarrolla tema="futuro-como-maquina-de-estados" />
+
+Lo que devuelve una función `async` es un <T id="futuro">futuro</T>, un valor de un tipo que el compilador inventa para ella. En <C id="corutinas">Funciones que se detienen y siguen después</C> se ve escribir una de estas máquinas de estados en C. Aquí la escribe el compilador, y se puede mirar. Esta tiene cien bytes, una referencia a diez de ellos y una espera:
+
+<Codigo ejemplo="futuros-y-pin/tamano" archivo="espera.rs" region="espera" />
+
+<Salida ejemplo="futuros-y-pin/tamano" paso="ejecutar" />
+
+El compilador puede contar en qué se van esos bytes, con una opción que todavía no es estable:
+
+<Salida ejemplo="futuros-y-pin/tamano" paso="por-dentro" />
+
+Son cuatro estados, como un `enum`. *Unresumed* es sin empezar, y no guarda nada porque la función no tiene parámetros. *Suspend0* es la primera espera, que aquí es la única, y guarda lo que hace falta para seguir después. *Returned* y *Panicked* son los finales. Un byte dice en cuál está, y el tamaño es el del estado que más ocupa.
+
+<Lamina id="lam-maquina-de-estados-de-un-futuro" />
+
+En el *Suspend0* hay tres cosas. Una es la espera, que es otro futuro. Las otras dos son `datos` y `trozo`, y `trozo` es la dirección de una parte de `datos`. Dentro de este valor hay un puntero a otro sitio de él mismo. De momento déjalo ahí.
+
+## Preguntar si ha acabado
+
+<Desarrolla tema="poll-y-pending" />
+
+Un futuro es cualquier tipo que cumpla el rasgo `Future`, que tiene un solo método:
+
+```rust
+fn poll(self: Pin<&mut Self>, contexto: &mut Context) -> Poll<Self::Output>;
+```
+
+`poll` quiere decir preguntar. La respuesta es `Ready` con el resultado, o `Pending`, que es «todavía no». `Pin` y `Context` se explican más abajo, y mientras tanto se puede leer como si fuera una `&mut self`.
+
+`Parada` está escrita a mano. Dice que no la primera vez y que sí la segunda. Y `main` hace de ejecutor, preguntando dos veces:
+
+<Codigo ejemplo="futuros-y-pin/poll" archivo="poll.rs" />
+
+<Salida ejemplo="futuros-y-pin/poll" paso="ejecutar" />
+
+Cada `poll` ejecuta la función hasta el siguiente `await` que no esté listo. Ahí vuelve, y quien ha preguntado puede hacer otra cosa. `await` es eso. Le pregunta al futuro de dentro, y si contesta `Pending`, contesta `Pending` también. Así una pregunta que entra por arriba baja de futuro en futuro hasta el que de verdad está esperando a algo.
+
+Después de un `Ready` no se vuelve a preguntar. El futuro de una función `async` ya no tiene nada dentro, y si se insiste el programa se detiene con un pánico.
+
+## Que avise cuando pueda
+
+<Desarrolla tema="despertadores" />
+
+Para esperar 200 milisegundos, un ejecutor que solo sepa preguntar tiene que preguntar en bucle, y ocupa un núcleo entero para nada. Haría falta que alguien avisara.
+
+Ese aviso es el <Define id="despertador">despertador</Define>, `Waker` en Rust. Va dentro del `Context` que recibe `poll`. Un futuro que contesta `Pending` se guarda una copia y se la da a quien vaya a enterarse de que la espera ha terminado, y quien se entere llama a `wake` <F id="10-2026-rust-async-book-print" en="«Task Wakeups with Waker»" />. En este temporizador, quien se entera es un hilo que duerme:
+
+<Codigo ejemplo="futuros-y-pin/despertar" archivo="temporizador.rs" />
+
+El `Mutex` hace falta porque el hilo puede terminar justo mientras se pregunta. Con él, o el futuro ve que ya está hecho, o el hilo encuentra el despertador guardado.
+
+Este programa espera de las dos maneras, y cuenta las preguntas:
+
+<Codigo ejemplo="futuros-y-pin/despertar" archivo="despertar.rs" />
+
+<Salida ejemplo="futuros-y-pin/despertar" paso="ejecutar" />
+
+Con el despertador bastan dos, una para empezar y otra cuando ya está. `thread::park` duerme al hilo hasta que otro lo llame con `unpark`.
+
+Un futuro que conteste `Pending` y no le dé el despertador a nadie se queda parado para siempre. No hay ningún error que leer, porque el programa está esperando, y desde fuera eso se ve igual que si estuviera trabajando.
+
+## Un ejecutor en una pantalla
+
+<Desarrolla tema="ejecutores" />
+
+Para tener varias esperas a la vez hace falta quien las guarde. Un <Define id="ejecutor-asincrono">ejecutor</Define> tiene una cola de futuros. Saca uno y le pregunta. Si contesta que no, lo deja aparte y pasa al siguiente, y ya volverá a la cola cuando lo llame su despertador:
+
+<Codigo ejemplo="futuros-y-pin/ejecutor" archivo="ejecutor.rs" />
+
+<Salida ejemplo="futuros-y-pin/ejecutor" paso="ejecutar" />
+
+Las tres tareas comparten el hilo de `main`, y tardan lo que tarda la más lenta. El orden en que acaban es el de los temporizadores.
+
+`Tarea` es la pieza que lo une todo. Tiene un futuro y sabe volver a la cola, y por eso sirve de despertador. La biblioteca hace un `Waker` con cualquier `Arc` de algo que cumpla `Wake`. Se pide `Send` porque ese `Arc` acaba en el hilo del temporizador, y con él va lo que el futuro tenga guardado. Si hubiera un `Rc` vivo durante una espera, no compilaría, por lo que se cuenta en <C id="hilos-en-rust">Compartir datos entre hilos en Rust</C>.
+
+<Instrumento id="ins-poll-y-despertar" escena="dos-tareas" />
+
+A un ejecutor de verdad le falta la otra mitad. En vez de un hilo por espera, le pide al sistema que lo avise de todas a la vez, con `epoll` en Linux, y despierta a la que toque <F id="10-2026-rust-async-book-print" en="«Executors and System IO»" />. Es el <T id="bucle-de-eventos">bucle de eventos</T> de <C id="asincronia">Esperar sin bloquear un hilo</C>.
+
+Rust no trae ninguno. Antes de la versión 1.0 llevaba dentro un sistema de hilos propios, y se quitó porque afectaba a todos los programas, también a los que no lo usaban <F id="10-2018-rfc-2394-async-await" en="«Motivation»" />. En la biblioteca están el rasgo y el despertador, que es lo que hay que compartir, y el ejecutor se elige. El más usado es Tokio. En un microcontrolador sin sistema operativo, ni hilos ni montón, tendrá que ser otro.
+
+## Un futuro dentro de otro
+
+<Desarrolla tema="futuros-sin-reserva" />
+
+Una corutina de C++ pide memoria para su estado, y una de Python también. El futuro de Rust es un valor como otro cualquiera y vive donde se ponga. Aquí `suma` espera dos veces a `lee`, que tiene un vector de mil bytes, y el programa cuenta las peticiones de memoria:
+
+<Codigo ejemplo="futuros-y-pin/reserva" archivo="reserva.rs" />
+
+<Predice id="cuanto-suma" pregunta="lee ocupa 1002 bytes. ¿Cuánto ocupa suma?">
+  <Opcion>Unos pocos, porque solo guarda dónde están los otros dos</Opcion>
+  <Opcion correcta>Poco más de mil</Opcion>
+  <Opcion>Poco más de dos mil</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="futuros-y-pin/reserva" paso="ejecutar" />
+
+  El futuro de `suma` lleva dentro el de `lee`, entero. Como los dos no están vivos a la vez, comparten el sitio, igual que las variantes de un `enum`. Y no se pide memoria ninguna vez.
+
+  </Respuesta>
+</Predice>
+
+Un árbol de funciones `async` que se esperan unas a otras acaba siendo un solo valor, del tamaño del camino más largo. Era lo que se quería. En un servidor con cien mil conexiones, una petición de memoria por cada `await` se notaría.
+
+La cuenta deja de salir cuando una función se espera a sí misma, porque su futuro tendría que contener otro igual:
+
+<Codigo ejemplo="futuros-y-pin/reserva" archivo="recursiva.rs" />
+
+<Salida ejemplo="futuros-y-pin/reserva" paso="recursiva" />
+
+Se arregla con una caja, igual que un `struct` que se contiene a sí mismo. También hace falta `Box::pin` cuando hay que guardar juntos futuros de tipos distintos, y por eso los encargos del ejecutor van en cajas. En `en_cajas` se ve el cambio, 16 bytes a cambio de dos peticiones.
+
+## Apuntarse a sí mismo
+
+<Desarrolla tema="valores-que-se-apuntan" />
+
+Queda la dirección que `espera` llevaba dentro. En Rust, mover un valor es copiar sus bytes a otro sitio, y no se avisa a nadie. Esto es lo que guarda `espera` cuando está parada, escrito a mano con un puntero:
+
+<Codigo ejemplo="futuros-y-pin/se-apunta" archivo="se-apunta.rs" />
+
+<Salida ejemplo="futuros-y-pin/se-apunta" paso="mover" />
+
+Los cien bytes están ahora en el montón. El puntero se ha copiado tal cual, y sigue teniendo la dirección de la pila, donde ya no hay nada suyo. A un valor así se le llama <Define id="estructura-autorreferencial">autorreferencial</Define>, y al moverlo se rompe.
+
+He tenido que usar un puntero crudo porque con una referencia no se puede. Este sería el tipo, y falta una cosa:
+
+```rust
+enum Espera {
+    SinEmpezar,
+    EnLaEspera { trozo: &'¿? [u8], datos: [u8; 100], esperado: Parada },
+    Acabada,
+    ConPanico,
+}
+```
+
+En `'¿?` iría lo que dura el préstamo. `trozo` está prestado de `datos`, que es su vecino, y no hay ningún nombre para «mientras exista el valor en el que estoy» <F id="10-2024-without-boats-pin" en="«Requirements»" />.
+
+El compilador sí los hace, con las funciones `async`. En el ensamblador se ve cómo el futuro calcula la dirección de su byte 26 y la guarda en su byte 0:
+
+<RayosX id="rx-tamano-de-un-futuro" />
+
+Ahora hay que imaginar que `poll` recibiera una `&mut` corriente. Este programa no usa `unsafe` en `main`, y todo lo que hace ahí es legal:
+
+<Codigo ejemplo="futuros-y-pin/se-apunta" archivo="rompe.rs" />
+
+Pregunta una vez, saca el futuro de su caja y vuelve a preguntar. Valgrind cuenta lo que ha pasado:
+
+<Salida ejemplo="futuros-y-pin/se-apunta" paso="rompe" />
+
+Ha leído memoria liberada. Un ejecutor que guardara los futuros en un `Vec` haría lo mismo sin querer, el día que el `Vec` creciera.
+
+## No dar la `&mut`
+
+<Desarrolla tema="pin" />
+
+Una idea que se propone a menudo es que los valores se arreglen al moverse, como hace C++ con sus constructores de movimiento. En Rust no se podía, porque hay mucho código escrito contando con que mover es copiar bytes, y porque los punteros que habría que corregir pueden estar en cualquier parte. Tampoco valía guardar distancias en lugar de direcciones, porque una misma referencia puede apuntar dentro o fuera del futuro según por dónde haya ido el programa <F id="10-2024-without-boats-pin" en="«Non-solutions: move constructors and offset pointers»" />.
+
+Quedaba no moverlos. Y tampoco desde el principio, porque un futuro se crea, se mete en otro y se pasa a un ejecutor, y todo eso es moverlo. Antes de la primera pregunta no hay problema, porque aún no ha guardado ninguna dirección. El compromiso tiene que empezar ahí.
+
+A ese compromiso se le llama <Define id="anclaje">anclaje</Define>, y se expresa con `Pin`. `Pin` envuelve un puntero, y lo que promete es que lo que hay al otro lado no se moverá hasta que se destruya <F id="10-2018-rfc-2349-pin" en="«Guide-level explanation»" />. Como `poll` lo pide, quien quiera preguntar tiene que haberse comprometido antes.
+
+La manera de cumplirlo es sencilla. Para mover algo que está detrás de un puntero hace falta ser su dueño o tener una `&mut`, así que `Pin` no da ninguna de las dos cosas. No se puede sacar el futuro de su caja:
+
+<Codigo ejemplo="futuros-y-pin/pin" archivo="mover.rs" />
+
+<Salida ejemplo="futuros-y-pin/pin" paso="mover" />
+
+Ni cambiarlo por otro:
+
+<Codigo ejemplo="futuros-y-pin/pin" archivo="cambiar.rs" />
+
+<Salida ejemplo="futuros-y-pin/pin" paso="cambiar" />
+
+Con cada puntero se puede hacer una cosa distinta, cuando lo que hay detrás es un futuro de estos:
+
+| | Mirarlo | Cambiarlo | Sacarlo de su sitio |
+|---|---|---|---|
+| `&T` | Sí | No | No |
+| `&mut T` | Sí | Sí | Sí, dejando otro en su lugar |
+| `Box<T>` | Sí | Sí | Sí |
+| `Pin<&mut T>` y `Pin<Box<T>>` | Sí | Con `unsafe`, o entero con `set` | No |
+
+`set` destruye el que había antes de poner otro, así que nadie se queda con una dirección que ya no vale.
+
+Y no hay más. `Pin` no le dice nada al sistema operativo, es un acuerdo entre quien escribe una biblioteca y quien la usa <F id="10-2026-rust-std-pin" en="«Pinning as a library contract»" />, y en el programa ya compilado queda un puntero corriente. Lo que sí se puede hacer está aquí:
+
+<Codigo ejemplo="futuros-y-pin/pin" archivo="pin.rs" />
+
+<Salida ejemplo="futuros-y-pin/pin" paso="ejecutar" />
+
+Con `Box::pin`, el futuro va al montón. La caja se puede llevar a donde sea, porque lo que se mueve es ella y el futuro sigue en su dirección, y gracias a eso el ejecutor puede tener una cola. Con `pin!`, se queda en la pila de la función que lo ha creado, sin pedir memoria. A cambio no puede salir de ella.
+
+Del `String` del final sí se ha podido sacar el valor. Falta explicar por qué.
+
+## A casi todos les da igual
+
+<Desarrolla tema="unpin" />
+
+A un `String` no le pasa nada por moverse, y sería absurdo que estar detrás de un `Pin` se lo impidiera. Los tipos a los que les da igual cumplen `Unpin`, y para ellos `Pin` no quita nada. Es otro <T id="rasgo-automatico">rasgo automático</T>, como `Send`. Lo tiene un tipo si lo tienen todos sus campos.
+
+Para no tenerlo hay que pedirlo, con un campo `PhantomPinned`, que no ocupa y solo sirve para esto:
+
+<Codigo ejemplo="futuros-y-pin/unpin" archivo="unpin.rs" region="tipos" />
+
+<Salida ejemplo="futuros-y-pin/unpin" paso="tipos" />
+
+`Box<Atada>` es `Unpin` aunque `Atada` no lo sea, y lo mismo pasa con la `&mut`. Mover la caja no mueve lo que hay al otro lado, así que a la caja le da igual. Con `Vec` podría decirse lo mismo, pero la biblioteca no lo dice, y se queda con lo que digan sus elementos.
+
+Fíjate en el `*const u8`. Los <T id="puntero-crudo" adelanto="un puntero como los de C, del que Rust no se ocupa">punteros crudos</T> son `Unpin`, y por eso la `Parada` del puntero también lo es, porque el compilador no puede saber que ese puntero va hacia dentro. Si escribes un tipo así y no le pones `PhantomPinned`, `Pin` no lo protege de nada.
+
+Los futuros de las funciones `async` no son `Unpin`, ninguno, ni siquiera los que no guardan referencias. Por eso no vale con envolver una `&mut`:
+
+<Codigo ejemplo="futuros-y-pin/pin" archivo="sin-pin.rs" />
+
+<Salida ejemplo="futuros-y-pin/pin" paso="sin-pin" />
+
+`Pin::new` solo acepta tipos `Unpin`, porque con los demás no puede comprobar que nadie vaya a usar después la `&mut` de la que salió. El mensaje dice qué hacer. `pin!` se queda con el valor, y deja solo el `Pin`.
+
+## Del conjunto a una de sus partes
+
+<Desarrolla tema="proyeccion-y-drop" />
+
+Hasta aquí no ha hecho falta `unsafe` para usar un `Pin`. Hace falta cuando se escribe un futuro que lleva otro dentro. Este se rinde si el de dentro no ha acabado en unas cuantas preguntas:
+
+<Codigo ejemplo="futuros-y-pin/proyectar" archivo="limite.rs" region="poll" />
+
+<Salida ejemplo="futuros-y-pin/proyectar" paso="limite" />
+
+Le llega un `Pin` al conjunto, y a partir de él necesita un `Pin` a `futuro`, porque sin él no le puede preguntar, y una `&mut` a `quedan` para restar. A pasar de lo uno a lo otro se le llama *proyectar*, y lo tiene que justificar quien escribe el tipo. Para cada campo se decide una cosa. O está anclado con el conjunto, y entonces no se da nunca una `&mut` a él, o no lo está, y entonces no se da un `Pin`. Si se dieran las dos, alguien podría anclarlo, preguntarle y después moverlo. En los proyectos de verdad esto lo escribe una macro, como la de `pin-project-lite`.
+
+El compromiso tiene una segunda mitad. No basta con no mover el valor. Mientras no se haya ejecutado su `drop`, su memoria no se puede usar para otra cosa <F id="10-2026-rust-std-pin" en="«Drop guarantee»" />. Esto importa cuando la dirección la guarda otro. En esta cartelera se apunta quién espera, con la dirección de cada uno, y los que esperan están en la pila de quien los ha creado:
+
+<Codigo ejemplo="futuros-y-pin/proyectar" archivo="lista.rs" />
+
+<Salida ejemplo="futuros-y-pin/proyectar" paso="lista" />
+
+Al cerrarse el bloque, Grace se borra de la cartelera antes de que su sitio sea de otro. Si alguien pudiera saltarse ese `drop` y aprovechar la memoria, la cartelera leería lo que hubiera allí. Se puede dejar de ejecutar un `drop` olvidando una caja con `mem::forget`, pero entonces la memoria no se libera nunca y la dirección sigue valiendo. En una lista *intrusiva* ni siquiera hace falta el `Vec` de la cartelera, porque cada elemento lleva dentro los punteros al anterior y al siguiente, y así se puede escribir la lista de los que esperan a un cerrojo sin pedir memoria.
+
+## Seis años después
+
+<Desarrolla tema="historia-de-pin" />
+
+El primer intento fue un rasgo, `Move`. Los tipos que no lo tuvieran no se podrían mover después de haberles sacado una referencia, y de comprobarlo se encargaría el compilador. Llegó a estar hecho en una rama. El problema era lo que ya había. `mem::swap` mueve dos valores a partir de dos `&mut`, y estaba escrito sin pedir `Move`, porque cuando se escribió no existía. Añadirlo a esa función y a muchas otras habría roto programas que funcionaban <F id="10-2024-without-boats-pin" en="«?Move»" />.
+
+Así que se le dio la vuelta. En vez de una propiedad de los tipos, <Hito id="ms-2018-rust-pin-async-vs-cuda-pinned">un puntero nuevo</Hito>, con sus propias reglas, que no tocaba nada de lo anterior. La propuesta es de febrero de 2018, y no cambiaba el sistema de tipos <F id="10-2018-rfc-2349-pin" en="«Guide-level explanation»" />.
+
+Quien la escribió firma como *without boats*, y en 2024 publicó un artículo sobre cómo había salido. Dice que `Pin` es de lo menos accesible y peor entendido del Rust asíncrono, y también que es el trabajo del que está más orgulloso. La culpa la echa a que sea un tipo de biblioteca. Una `&mut` se puede pasar a dos funciones seguidas porque el compilador la vuelve a prestar sin decirlo, y con un `Pin` eso no ocurre, así que hay que escribir `as_mut()` cada vez, como en los programas de este capítulo. Lo mismo ocurre al asignar y al llegar a un campo <F id="10-2024-without-boats-pin" en="«The problems with Pin»" />.
+
+El precio fue ese. A cambio, las funciones `async` pueden tener referencias entre sus variables, como las demás funciones, y no se rompió ningún programa.
+
+## Soltarlo a la mitad
+
+<Desarrolla tema="cancelar-un-futuro" />
+
+Si un futuro solo avanza cuando le preguntan, para cancelarlo basta con no preguntarle más. Se suelta, como cualquier valor. En este traspaso se pide una confirmación que no llega:
+
+<Codigo ejemplo="futuros-y-pin/cancelar" archivo="cancelar.rs" />
+
+<Predice id="saldos" pregunta="Ada tenía 100 y Grace 0. ¿Qué queda?">
+  <Opcion>Ada 100 y Grace 0, porque el traspaso no se ha hecho</Opcion>
+  <Opcion>Ada 0 y Grace 100</Opcion>
+  <Opcion correcta>Ada 0 y Grace 0</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="futuros-y-pin/cancelar" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El recibo se ha roto, porque estaba guardado en el futuro y al soltarlo se destruye lo que lleva dentro. La segunda mitad de la función no se ha ejecutado, y no se va a ejecutar. A la función no le avisa nadie.
+
+En una función corriente hay pocos sitios por los que salir a la mitad, los `return`, los `?` y los pánicos, y casi todos se ven. En una `async`, cada `await` es otro <F id="10-2026-rust-async-book-print" en="«Cancellation»" />. Y se cancela más de lo que parece. Cuando se ponen dos futuros a competir, uno con la respuesta y otro con un límite de tiempo, el que pierde se suelta.
+
+Hay dos maneras de defenderse. Una es no dejar nada a medias durante una espera, y aquí bastaría con pedir la confirmación antes de tocar las cuentas. La otra es que lo que esté a medias lo sepa deshacer un `drop`, como el del recibo.
+
+## Fijar páginas para la tarjeta
+
+<Desarrolla tema="pinned-de-cuda" />
+
+*Pinned* también sale en los programas para tarjetas gráficas, y es otra cosa. Cuando un programa pide memoria, el sistema puede llevarse sus páginas al disco o cambiarlas de sitio en la memoria física, y el programa no se entera, porque sus direcciones virtuales no cambian. La tarjeta no puede copiar directamente de una memoria así. Con `cudaMallocHost` se pide una que el sistema se compromete a dejar quieta, y a esa la llaman *pinned*, o <T id="memoria-fijada" adelanto="memoria de la CPU que el sistema se compromete a no mover mientras el programa la tenga">memoria fijada</T>. Si los datos están en memoria corriente, la biblioteca los copia antes a un trozo fijado suyo <F id="10-2012-nvidia-how-to-optimize-data-transfers-cuda-pinned-memory" en="«Pinned Host Memory»" />.
+
+<Lamina id="lam-dos-pinned" />
+
+En aquel artículo, de 2012, con ella se iba a más del doble de velocidad en el portátil de su autor. Con un equipo de ahora depende mucho del tamaño de lo que se copie, y las medidas están en <C id="cruzar-el-bus">Cruzar el bus</C>.
+
+Un valor con un `Pin` puede estar en una página que el sistema se acaba de llevar al disco. Cuando vuelva, estará en la misma dirección virtual, que es la que guardaba. Y en memoria pedida con `cudaMallocHost` se puede mover un valor de Rust y dejarlo roto.
+
+## Ejercicios
+
+<Ejercicio id="dos-esperas" titulo="Dos esperas" tipo="lapiz">
+
+Estas dos funciones calculan lo mismo. `suma` recibe una referencia, y `Parada` ocupa un byte:
+
+<Codigo ejemplo="futuros-y-pin/ej-estados" archivo="estados.rs" region="larga" />
+
+<Codigo ejemplo="futuros-y-pin/ej-estados" archivo="estados.rs" region="corta" />
+
+Dibuja los estados de cada una y escribe qué guarda en cada uno. Después di cuánto ocupa cada futuro, bytes arriba o abajo.
+
+<Pista>
+
+Una variable a la que se le ha sacado una referencia se guarda mientras esté en su ámbito, aunque no se vuelva a nombrar.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="futuros-y-pin/ej-estados" paso="medir" />
+
+Las dos tienen cinco estados, sin empezar, dos esperas y dos finales. Sin empezar solo guardan `veces`.
+
+En la primera espera, `larga` guarda `pagina`, `total` y la espera. En la segunda, las mismas y `recibo`. `pagina` sigue ahí porque se le sacó una referencia para dársela a `suma`, y el compilador no comprueba que nadie se la haya quedado. En `corta`, el bloque la destruye antes de esperar, y quedan `total`, la espera y al final `recibo`.
+
+La cuenta de la segunda espera de `larga` es 4096 + 64 + 4 de `total` + 1 de la espera. Faltan los 4 de `veces`, que también se guarda, el byte del estado y lo que se pierde al alinear.
+
+El error más probable es dar por hecho que solo se guarda lo que se usa después.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="a-la-vez" titulo="Preguntar a dos" tipo="codigo">
+
+`juntos` espera a dos respuestas, y tarda la suma de las dos:
+
+<Codigo ejemplo="futuros-y-pin/ej-juntar" archivo="original.rs" />
+
+<Salida ejemplo="futuros-y-pin/ej-juntar" paso="original" />
+
+Haz que esperen a la vez, sin crear más hilos y sin tocar `main`.
+
+<Pista>
+
+Los dos futuros existen ya cuando empieza la función. `std::future::poll_fn` hace un futuro con un cierre que recibe el contexto.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="futuros-y-pin/ej-juntar" archivo="arreglada.rs" region="juntos" />
+
+<Salida ejemplo="futuros-y-pin/ej-juntar" paso="arreglada" />
+
+Cada vez que le preguntan, pregunta a los dos. Los dos reciben el mismo despertador, así que con que avise uno se vuelve a preguntar a los que falten. Los temporizadores corren a la vez porque los dos han empezado con la primera pregunta.
+
+Los `pin!` hacen falta porque no se sabe nada de `A` ni de `B`, y podrían ser autorreferenciales. No hay que pedir memoria, porque quedan dentro del futuro de `juntos`.
+
+El error más probable es volver a preguntarle al que ya había contestado. Con una función `async` eso es un pánico, y por eso se mira `is_none()` antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sin-despertador" titulo="El que no avisa" tipo="instrumento">
+
+En el instrumento hay dos tareas y un ejecutor. Haz que acaben las dos y cuenta las preguntas. Después repite quitando el despertador de una de ellas, y di qué se ve desde fuera. Por último, haz que alguien avise dos veces seguidas a la misma.
+
+<Pista>
+
+La cola solo la rellenan los despertadores.
+
+</Pista>
+
+<Solucion>
+
+Cada tarea necesita una pregunta para empezar y otra después de cada aviso.
+
+Sin despertador, la espera termina y nadie lo sabe. La tarea no vuelve a la cola, la otra acaba, y el ejecutor se queda esperando. Con el ejecutor de este capítulo pasaría algo distinto. Cuando no queda ningún despertador no queda nadie que pueda meter nada en la cola, `recv` falla y el programa termina con una tarea sin acabar.
+
+Con dos avisos hay una pregunta de más, y se contesta que todavía no o que ya se había acabado. Por eso se puede avisar por si acaso.
+
+El error más probable es pensar que `wake` ejecuta el futuro. Lo pone en la cola.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mensajes-a-medias" titulo="Mensajes a medias" tipo="diseno">
+
+Por una conexión llegan mensajes de cuatro letras. Si uno no está completo cuando se pregunta, el programa suelta la lectura, hace otra cosa y lo intenta más tarde. Han mandado `hola`, `luna` y `mesa`, con dos pausas en medio:
+
+<Codigo ejemplo="futuros-y-pin/ej-mensajes" archivo="perdido.rs" />
+
+<Salida ejemplo="futuros-y-pin/ej-mensajes" paso="perdido" />
+
+Explica qué ha pasado, y propón otro diseño en el que se pueda soltar la lectura en cualquier momento.
+
+<Pista>
+
+¿De quién es el `String` que se va llenando?
+
+</Pista>
+
+<Solucion>
+
+`ho` se había leído de la conexión y estaba en una variable de `mensaje`. Al soltar el futuro se ha destruido con él, y la siguiente lectura ha empezado por donde iba la conexión. A partir de ahí todos los mensajes están corridos.
+
+Lo que ya se ha sacado de la conexión tiene que estar en algo que dure más que la lectura:
+
+<Codigo ejemplo="futuros-y-pin/ej-mensajes" archivo="arreglado.rs" region="lee" />
+
+<Salida ejemplo="futuros-y-pin/ej-mensajes" paso="arreglado" />
+
+Ahora entre sacar una letra y guardarla no hay ninguna espera, así que no hay un momento en el que se pueda perder.
+
+Otra salida es no soltar la lectura. Una tarea se dedica a leer y manda los mensajes enteros por un canal, y lo que se suelta es la espera en el canal. Hay una cola más, y la lectura se escribe como si nadie la fuera a cancelar.
+
+El error más probable es arreglar el caso que se ha visto, con un límite de tiempo más largo.
+
+</Solucion>
+
+</Ejercicio>

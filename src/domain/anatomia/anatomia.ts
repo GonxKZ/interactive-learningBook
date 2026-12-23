@@ -70,6 +70,16 @@ export interface Tramo {
   readonly hasta: Lugar;
 }
 
+/** Qué ocurre en una situación concreta: está llena, falta el dato, la instrucción cruza dos líneas. */
+export interface Caso {
+  /** La situación, en pocas palabras: «Está llena». */
+  readonly cuando: string;
+  readonly pasa: string;
+  readonly cita?: Cita;
+  /** El recorrido de la lámina que lo hace ocurrir paso a paso. */
+  readonly recorrido?: string;
+}
+
 export interface Pieza extends FichaDePieza {
   readonly categoria: CategoriaEpistemica;
   /** Qué es, en una frase que entienda quien nunca ha oído el nombre. */
@@ -80,6 +90,8 @@ export interface Pieza extends FichaDePieza {
   readonly sinElla?: string;
   /** Todo lo demás que merece la pena saber, párrafo a párrafo. */
   readonly detalle?: readonly string[];
+  /** Lo que le puede pasar: lo normal, los límites, el error y lo que sorprende. */
+  readonly casos?: readonly Caso[];
   readonly familia?: Familia;
   /**
    * Lo que cabe en ella, de fuera adentro: 64 conjuntos, de 8 vías, de 64 bytes. El dibujo enseña las que

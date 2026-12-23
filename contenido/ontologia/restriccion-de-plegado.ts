@@ -20,7 +20,7 @@ export default definirTermino({
     java: { noExiste: 'No hay paquetes de tipos.' },
     python: { noExiste: 'No hay restricciones.' },
     rust: { noExiste: 'No hay paquetes de tipos.' },
-    cuda: { como: 'La tendrá cuando su compilador admita C++26.' },
+    cuda: { como: 'Igual que en C++, con un compilador que admita C++26.' },
   },
   vecinos: [
     {

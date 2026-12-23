@@ -17,7 +17,10 @@ export default definirTermino({
     cpp: { como: 'La función más restringida gana si en todo lo demás hay un empate.' },
     java: { noExiste: 'Entre dos métodos con el mismo nombre decide el tipo de los parámetros.' },
     python: { noExiste: 'Cada función se llama de una manera, y no hay que elegir.' },
-    rust: { noExiste: 'No se puede escribir un `impl` para un caso general y otro para uno particular.' },
+    rust: {
+      noExiste:
+        'En la versión estable no se puede escribir un `impl` para un caso general y otro para uno particular.',
+    },
     cuda: { como: 'Igual que en C++.' },
   },
   vecinos: [

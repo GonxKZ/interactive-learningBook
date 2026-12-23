@@ -2,10 +2,10 @@
  * Las láminas que funcionan, en Chrome: lo que se ve entre un paso y el siguiente, el dedo en la tira del tiempo,
  * el teclado, y lo que queda sin JavaScript y en papel.
  */
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
 import { calentar } from '../laboratorio/calentar.ts';
+import { fallosDeAccesibilidad } from '../laboratorio/accesibilidad.ts';
 import { servirMuestra } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
@@ -654,8 +654,7 @@ for (const tema of ['light', 'dark'] as const) {
     await abrir(page);
     await boton(banco(page, 0), 'Prefiero mirar sin apostar').click();
     await pieza(banco(page, 0), 'cuenta').click();
-    const { violations } = await new AxeBuilder({ page }).include('main').analyze();
-    expect(violations.map(({ id, nodes }) => [id, nodes.map(({ target }) => target)])).toEqual([]);
+    expect(await fallosDeAccesibilidad(page)).toEqual([]);
   });
 }
 

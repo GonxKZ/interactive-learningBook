@@ -1,6 +1,6 @@
 {
   "id": "indices-de-texto/sufijos",
-  "huella": "0a1a696cf9cd68c2e64f1f6ff15dd6c7d4f025cd272b74c9b46e788068c5ec46",
+  "huella": "1ea4b0d1ca740b7294e51c6c8a34000eae198180668abc6ad6d0dca44561919e",
   "huellas": {
     "manifiesto": "a236223eb54a230fbd03fefd6a0bcbcc66ee4eb3a2369c1991a99bd5a6c79a17",
     "archivos": [
@@ -26,7 +26,7 @@
       },
       {
         "nombre": "sufijos.hpp",
-        "huella": "4a34bc677198a71247dd4e3bcce2c948e08b22d3fab19823944f4bc9bf3dafbe"
+        "huella": "dc463ddebeb1a46bdb1e172ebc649cb2b9bd499ba36a8a1416d2d0bfa37cbc9c"
       },
       {
         "nombre": "tiempos.cpp",
@@ -34,7 +34,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:19:03.341Z",
+  "ejecutado": "2026-12-23T16:59:33.642Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -42,10 +42,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 64.18
+    "carga": 58.79
   },
   "pasos": [
     {
@@ -77,7 +77,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 tiempos.cpp -o tiempos && ./tiempos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "114463 letras              comparando    doblando  rondas\n4 letras al azar             51.5 ms     17.0 ms       5\neste libro                   52.6 ms     20.9 ms       6\nmedio libro, dos veces      158.7 ms     57.6 ms      16\ntodo aes                   3569.1 ms     20.7 ms      17\n",
+      "salida": "114463 letras              comparando    doblando  rondas\n4 letras al azar             60.0 ms     15.4 ms       5\neste libro                   57.1 ms     17.5 ms       6\nmedio libro, dos veces      160.2 ms     55.2 ms      16\ntodo aes                   3718.5 ms     22.0 ms      17\n",
       "errores": ""
     }
   ]

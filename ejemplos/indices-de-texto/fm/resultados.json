@@ -1,6 +1,6 @@
 {
   "id": "indices-de-texto/fm",
-  "huella": "3c4e1f58fee5155a52ea303a89fc4a2c54443b23b24f01861062b5d84377a802",
+  "huella": "ea287269709f49b2feed49bb67238d8518a5f0ca0a32bef68b616cc8dace35bb",
   "huellas": {
     "manifiesto": "5d8ddcda94ef38ad94c14d07c7fc6b55e253dbcfc2ae38fb00ff7594ad88a4b1",
     "archivos": [
@@ -34,11 +34,11 @@
       },
       {
         "nombre": "sufijos.hpp",
-        "huella": "4a34bc677198a71247dd4e3bcce2c948e08b22d3fab19823944f4bc9bf3dafbe"
+        "huella": "dc463ddebeb1a46bdb1e172ebc649cb2b9bd499ba36a8a1416d2d0bfa37cbc9c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:20:58.422Z",
+  "ejecutado": "2026-12-23T17:09:46.589Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -46,10 +46,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 67.41
+    "carga": 40.1
   },
   "pasos": [
     {
@@ -65,7 +65,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 compensa.cpp -o compensa && ./compensa",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "16 777 216 letras\nleerlo todo con memmem       24.2 ms\nordenar los finales        9299.5 ms\npreguntar al array         0.0050 ms\nsale a cuenta a partir de 384 preguntas\n",
+      "salida": "16 777 216 letras\nleerlo todo con memmem       23.2 ms\nordenar los finales        9555.4 ms\npreguntar al array         0.0045 ms\nsale a cuenta a partir de 412 preguntas\n",
       "errores": ""
     },
     {
@@ -73,7 +73,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 24",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "            array de sufijos        índice FM\n    letras       KB   ciclos       KB   ciclos\n     16384       80      419        5      829\n     65536      320      529       21      831\n    262144     1280      833       85      885\n   1048576     5120     1624      341     1148\n   4194304    20480     2528     1365     2044\n  16777216    81920     3320     5461     2369\n",
+      "salida": "            array de sufijos        índice FM\n    letras       KB   ciclos       KB   ciclos\n     16384       80      420        5      800\n     65536      320      571       21      871\n    262144     1280      860       85      914\n   1048576     5120     1731      341     1364\n   4194304    20480     2290     1365     2002\n  16777216    81920     3343     5461     2331\n",
       "errores": ""
     },
     {
@@ -89,7 +89,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 situar.cpp -o situar && ./situar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "bits por letra\n  el texto, a byte por letra    8.00\n  el array de sufijos          32.00\n  el índice, para contar        2.67\n  y para decir dónde            2.50\n\nGATTACA sale 241 veces\ncontarlas cuesta           260 ciclos en total\ndecir dónde está cada una  467 ciclos\n",
+      "salida": "bits por letra\n  el texto, a byte por letra    8.00\n  el array de sufijos          32.00\n  el índice, para contar        2.67\n  y para decir dónde            2.50\n\nGATTACA sale 241 veces\ncontarlas cuesta           254 ciclos en total\ndecir dónde está cada una  443 ciclos\n",
       "errores": ""
     }
   ]

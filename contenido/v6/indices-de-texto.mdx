@@ -3,9 +3,9 @@ Abre el buscador de este libro y escribe «memcp». Salen decenas de páginas co
 <Predice id="sin-la-primera-letra" pregunta="¿Qué páginas salen al buscar «emcpy»?">
   <Opcion>Las mismas</Opcion>
   <Opcion>Las mismas y alguna más</Opcion>
-  <Opcion correcta>Ninguna por tener `memcpy`</Opcion>
+  <Opcion correcta>Ninguna de esas</Opcion>
   <Respuesta>
-  Ninguna por tener `memcpy`. Si sale alguna es porque tiene otra palabra que empieza parecido.
+  Ninguna de esas. Si sale alguna otra es porque tiene una palabra que empieza parecido.
   </Respuesta>
 </Predice>
 
@@ -127,7 +127,7 @@ A cada uno se le miran las tres primeras letras. Los tríos se ordenan con tres 
 
 <Codigo ejemplo="indices-de-texto/dc3" archivo="dc3.py" region="dc3" />
 
-El tercio que queda sale casi solo. Un final que empieza en un múltiplo de tres es una letra y, detrás, un final de los que dejan 1, que ya tiene puesto, de modo que basta con una pasada más por esa letra.
+El tercio que queda sale casi solo. Un final que empieza en un múltiplo de tres es una letra y, detrás, un final de los que dejan 1, que ya tiene puesto, de modo que basta con una pasada más por esa letra. Si el último es de estos, detrás no tiene nada, y por eso el programa añade a la lista un final vacío.
 
 Falta juntar las dos listas, y para eso hay que poder comparar uno de cada en un solo paso:
 
@@ -191,7 +191,7 @@ Se construye añadiendo letras por la derecha. Cada letra nueva trae un estado, 
 
 El primer bloque es el de «patata», y el estado que salió de aquel corte es el 5. Si lees «ata» desde el 0 pasas por el 5 y el 7 y acabas en el 9, y con «ta» llegas al mismo sitio.
 
-La tabla de en medio tiene el peor caso de todos los textos que se pueden escribir con tres letras. Los estados no pasan de 2*n* − 1. Se empieza con uno, las dos primeras letras traen uno cada una, y las demás, dos como mucho <F id="cpalg-2026-suffix_automaton" en="«Number of states»" />. Las flechas no pasan de 3*n* − 4. Para llegar a todos los estados hace falta una flecha menos que estados, 2*n* − 2. A cada una de las que sobran le corresponde un final distinto del texto, y nunca el texto entero, así que son *n* − 1 como mucho. Eso daría 3*n* − 3, y los dos topes no se pueden alcanzar a la vez <F id="cpalg-2026-suffix_automaton" en="«Number of transitions»" />.
+La tabla de en medio tiene el peor caso de todos los textos que se pueden escribir con tres letras. Los estados no pasan de 2*n* − 1. Se empieza con uno, las dos primeras letras traen uno cada una, y las demás, dos como mucho <F id="cpalg-2026-suffix_automaton" en="«Number of states»" />. Las flechas no pasan de 3*n* − 4. Para llegar a todos los estados hace falta una flecha menos que estados, 2*n* − 2. A cada una de las que sobran le corresponde un final distinto del texto, y nunca el texto entero, así que son *n* − 1 como mucho. Eso daría 3*n* − 3, pero para llegar ahí harían falta los 2*n* − 1 estados. Solo los tienen los textos como «abbb», una letra y detrás otra repetida, y a esos no les sobran tantas flechas <F id="cpalg-2026-suffix_automaton" en="«Number of transitions»" />.
 
 Con textos corrientes son algo más de un estado y medio y de dos flechas por letra, bastante más que los cuatro bytes del array. A cambio, el texto puede ir llegando poco a poco, y buscar cuesta un paso por letra del patrón.
 
@@ -356,9 +356,9 @@ Se puede contar cuántas líneas de caché distintas toca cada búsqueda. Son si
 
 En el array, cada paso lee un número de la lista y va al texto a mirar. Son dos líneas lejos una de otra. Al multiplicar el texto por cuatro hay dos pasos más, y cuatro líneas más. En el índice, los dos extremos empiezan en bloques distintos, y cuando ya quedan pocas filas caen los dos en el mismo. Con un texto cuatro veces mayor eso ocurre una letra más tarde, y es más o menos una línea más.
 
-Y además las tiene más cerca. Con 16 millones de letras, el array y el texto son 80 MB, y la caché de tercer nivel de esta máquina tiene 16. El índice entero son 5 y cabe.
+Y además las tiene más cerca. Con 16 millones de letras, el array y el texto son 80 MB, y la caché de tercer nivel de esta máquina tiene 16. Para contar, el índice solo usa 5 y caben.
 
-La diferencia de tiempo ronda el doble como mucho, y la de memoria es de quince veces. Por eso, si hay sitio de sobra y los textos son cortos, el array es más sencillo y va mejor. El índice FM se hizo para cuando no lo hay.
+La diferencia de tiempo ronda el doble como mucho, y la de memoria, si solo se quiere contar, es de quince veces. Por eso, si hay sitio de sobra y los textos son cortos, el array es más sencillo y va mejor. El índice FM se hizo para cuando no lo hay.
 
 <Comparativa titulo="Qué guarda cada índice y qué contesta">
 

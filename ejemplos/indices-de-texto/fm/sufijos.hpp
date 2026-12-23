@@ -36,6 +36,7 @@ template <class Mira>
 Puestos doblando(std::string_view texto, Mira mira) {
     const auto n = static_cast<std::uint32_t>(texto.size());
     Puestos sa(n), puesto(n), otro(n);
+    if (n == 0) return sa;
     for (std::uint32_t i = 0; i < n; ++i) puesto[i] = static_cast<unsigned char>(texto[i]);
     std::iota(otro.begin(), otro.end(), 0u);
     reparte(otro, puesto, 256, sa);                          // por una letra

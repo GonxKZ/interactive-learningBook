@@ -1,16 +1,16 @@
 {
   "id": "crdt/basura",
-  "huella": "4ece18eeec8ba6349589c93c453c634293a5b230de35682e2d12cdf6e3321233",
+  "huella": "3e3e8f07fde05da4b277d31fab6dfd5760bb99dbdb91de0f26bcdd123eaafa75",
   "huellas": {
     "manifiesto": "a6e8800493063e053d4454121764ec08649952ac26513056a7d96da9b1a20576",
     "archivos": [
       {
         "nombre": "vector.py",
-        "huella": "9a55a12ff9b52e67dc56047fcf0dfbc76675a197fe8f35c2a7f51c602a42d841"
+        "huella": "d9efe951120e0afe6cc3568e7c54ab3973d058da9c89a522bbc865ae33455c74"
       },
       {
         "nombre": "lapidas.py",
-        "huella": "a229a3fa7bf51fb51f77962bf25753cfecb68a271ea0da7ef7c9d33e66d09f39"
+        "huella": "0df44cdca03732a525d93013c916155544eb9ca97c8199e293302d77f5d5e1eb"
       },
       {
         "nombre": "pesan.py",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T11:37:46.596Z",
+  "ejecutado": "2026-12-23T12:07:02.911Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -38,7 +38,7 @@
       "orden": "python3 lapidas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "lo que guarda una copia tras   1000    5000   10000   reaparecen\ncon lápidas                    989    4988    9948            0\ny se recogen                   105     110     132            0\nuna copia apagada              105    4105    9107            0\ny no se la espera              105      87      93           63\nsin lápidas                    105      98     114            0\nuna copia apagada              105      87      93            0\n",
+      "salida": "lo que guarda una copia tras   1000    5000   10000   reaparecen\ncon lápidas                    989    4988    9948            0\ny se recogen                   105     110     132            0\nuna copia apagada              105    4105    9107            0\ny no se la espera              105      87      93           63\nsin lápidas                    105      98     114            0\nuna copia apagada              105      87      93            0\n\nun mensaje de antes llega cuando ya se ha recogido, y el pan\n  con lápidas: vuelve\n  sin lápidas: no vuelve\n",
       "errores": ""
     },
     {

@@ -35,7 +35,7 @@ Con cada versión va un <T id="reloj-vectorial">reloj vectorial</T>, con una cas
 
 La máquina A guarda el libro y después la lámpara. El segundo reloj incluye al primero, y la versión vieja se borra sin preguntar a nadie. Entonces se corta la red. El móvil escribe en la máquina B y el portátil en la C, los dos a partir de lo que habían leído antes del corte. Al reloj del móvil le falta la casilla de C, y al del portátil la de B, así que ninguno incluye al otro. El almacén no puede tirar ninguna de las dos versiones y se queda con ambas.
 
-En nuestro programa hay un agujero. Si dos cambios parten de la misma lectura y además pasan por la misma máquina, los dos llevan el mismo reloj, y el segundo borra al primero como si lo hubiera visto. Para que no ocurra, la máquina tiene que mirar también lo que tiene ella guardado y no fiarse solo de lo que le dice el cliente.
+En nuestro programa hay un agujero. Si dos cambios parten de la misma lectura y además pasan por la misma máquina, los dos llevan el mismo reloj, y el segundo borra al primero como si lo hubiera visto. Ponerle al segundo un número mayor no lo arregla, porque su reloj incluiría al del primero y lo borraría en las otras copias. Hay que apuntar por separado qué cambio es este y cuáles se habían visto antes de hacerlo.
 
 ### Quién decide
 
@@ -74,9 +74,9 @@ Hemos hecho sesenta historias de sesenta versiones con dieciséis máquinas, y l
 
 <Salida ejemplo="crdt/carrito" paso="poda" />
 
-Con diez casillas, en una de cada diez parejas que iban seguidas ya no se sabe cuál es la nueva, y con tres, en siete de cada diez. En la otra columna no hay ni un fallo, y tiene que ser así. Una máquina que guarda una versión acaba de cambiar su propia casilla, que es la más reciente y por tanto no es la que se quita. Para incluir a esa versión hace falta tener esa casilla, y solo la tiene quien la ha visto.
+Con diez casillas, en una de cada diez parejas que iban seguidas ya no se sabe cuál es la nueva, y con tres, en siete de cada diez. En la otra columna no hay ni un fallo. Una máquina que guarda una versión acaba de cambiar su propia casilla, que es la más reciente y por tanto no es la que se quita. Para incluir a esa versión hace falta tener esa casilla, y solo la tiene quien la ha visto.
 
-De modo que recortar el reloj no hace perder cambios. Hace que vuelvan cosas viejas. Los autores cuentan que no les había dado problemas y que por eso no lo habían estudiado más.
+De modo que recortar el reloj no hace perder cambios. Hace que vuelvan cosas viejas. Pero la más reciente se sabe por la hora que pone cada máquina. Si el reloj de una va muy atrasado, la casilla que se quita puede ser la que acaba de poner, y entonces las otras copias creen que ese cambio ya lo tenían y se pierde. Los autores cuentan que no les había dado problemas y que por eso no lo habían estudiado más.
 
 ### Cuántas veces pasa
 
@@ -238,7 +238,7 @@ Con estas tres réplicas se puede cortar la red, cambiar algo a cada lado y ver 
 
 <Desarrolla tema="el-carrito-con-crdt" />
 
-Shapiro y sus compañeros rehacen el carrito con esto. Cada línea lleva el libro, cuántos se quieren y una etiqueta. Poner un libro quita las líneas de ese libro que se ven desde aquí y añade una nueva, y lo que viaja a las otras copias son las líneas que salen y la que entra <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§5.1, pp. 41-42" />:
+Shapiro y sus compañeros rehacen el carrito con esto. Cada línea lleva el libro, cuántos se quieren y una etiqueta. Poner un libro quita las líneas de ese libro que se ven desde aquí y añade una nueva, y lo que viaja a las otras copias son las líneas que salen y la que entra <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="especificación 21, p. 41" />:
 
 <Codigo ejemplo="crdt/carrito" archivo="cesta.py" region="cesta" />
 
@@ -248,7 +248,7 @@ El Quijote que ha quitado el móvil ya no vuelve, el Lazarillo del portátil est
 
 Queda alguna sorpresa. Dos personas de la misma casa cambian a la vez de un Quijote a tres, y en el carrito hay seis, porque cada una ha sustituido la línea vieja por la suya y al leer se suman. Las copias están de acuerdo, y nadie quería seis. Lo que se puede hacer es enseñarlo antes de cobrar.
 
-El artículo tiene además un descuido. Dice que, para subir de una cantidad a otra, la página llame a poner con la diferencia <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§5.2, p. 42" />. Pero poner quita antes las líneas que ve. Quien tenía dos y quería cinco se queda con tres, y se ve en la salida. Hay que llamar con los cinco.
+El artículo tiene además un descuido. Cuando explica el carrito dice que la línea nueva convive con las que había, y en el algoritmo las sustituye. La página de la tienda se fía de la explicación, y para subir de una cantidad a otra llama a poner con la diferencia <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§5.1 y §5.2, p. 42" />. Con el algoritmo, quien tenía dos y quería cinco se queda con tres, y se ve en la salida. Hay que llamar con los cinco.
 
 ## Dos personas en la misma frase
 
@@ -309,7 +309,7 @@ En casi todos estos tipos quitar es apuntar una cosa más. Tenemos una lista en 
 
 <Salida ejemplo="crdt/basura" paso="lapidas" />
 
-En la primera fila, para tener unas cien cosas se acaban guardando casi diez mil. Una lápida se puede olvidar cuando la tienen todas las copias, porque ya no puede llegar de ningún sitio un alta que no sepa que se quitó <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§4.1, p. 40" />. Para saberlo hay que preguntarles a todas, y eso es coordinarse, aunque sin prisa. Se hace cuando haya un rato, y si falta alguna se deja para otro día, porque mientras tanto los datos están bien y solo ocupan más.
+En la primera fila, para tener unas cien cosas se acaban guardando casi diez mil. Una lápida se puede olvidar cuando la tienen todas las copias y no queda de camino ningún mensaje de antes, porque entonces ya no puede llegar de ningún sitio un alta que no sepa que se quitó <F id="16_pap_2011_shapiro_preguica_baquero_zawirski_crdts_rr7506" en="§4.1, p. 40" />. Si queda uno, lo que se quitó vuelve, como el pan del final de la salida. Para saberlo hay que preguntarles a todas, y eso es coordinarse, aunque sin prisa. Se hace cuando haya un rato, y si falta alguna se deja para otro día, porque mientras tanto los datos están bien y solo ocupan más.
 
 La tercera fila es un móvil que se apagó tras los primeros mil cambios y sigue en un cajón. Como no contesta no se puede olvidar nada, y las otras dos guardan 9107 apuntes. Podríamos cansarnos de esperarlo y borrar las lápidas igual. Entonces el día que alguien lo encienda reaparecerán 63 cosas que se habían quitado, porque él las tiene y ya no queda nadie que recuerde que se borraron.
 
@@ -317,7 +317,7 @@ Con este tipo hay algo mejor. Las etiquetas de cada copia van numeradas, 1, 2, 3
 
 <Codigo ejemplo="crdt/basura" archivo="vector.py" region="sin-lapidas" />
 
-Si la otra copia conoce la etiqueta y no tiene la cosa, es que la ha quitado. No hay lápidas que guardar, y el móvil del cajón ya no molesta a nadie. Puestos a hacer los mismos sesenta mil pasos al azar, este conjunto y el de las lápidas dicen siempre lo mismo.
+Si la otra copia conoce la etiqueta y no tiene la cosa, es que la ha quitado. No hay lápidas que guardar, y el móvil del cajón ya no molesta a nadie. Un mensaje que llega tarde tampoco, porque el vector ya dice que esa etiqueta se conocía. Puestos a hacer los mismos sesenta mil pasos al azar, con mensajes atrasados entre medias, este conjunto y el de las lápidas dicen siempre lo mismo.
 
 <RayosX id="rx-or-set-en-memoria" />
 

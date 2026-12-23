@@ -83,7 +83,7 @@ const FIJOS: readonly Solido[] = [
       texto: String(INT * i),
       // Empieza un poco después que su byte, tenga una cifra o dos: por ahí baja el hilo de `v`.
       en: [xDe(INT * i) + 0.22 + String(INT * i).length * 0.19, 0.78],
-      cuerpo: 0.62,
+      cuerpo: 0.64,
       letra: 'codigo',
     })),
   },

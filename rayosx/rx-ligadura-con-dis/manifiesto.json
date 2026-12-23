@@ -14,7 +14,7 @@
       "capa": "bytecode",
       "de": "b += 1",
       "contiene": "BINARY_OP",
-      "texto": "Le pide la suma al objeto. Un número da otro objeto, y una lista se cambia y se da a sí misma."
+      "texto": "Le pide la suma al objeto de `b`. De un número sale otro objeto. Una lista no sabe sumarse un 1, y se lanzaría un `TypeError`."
     }
   ]
 }

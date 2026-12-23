@@ -1,0 +1,55 @@
+{
+  "id": "cpp26/erronea",
+  "titulo": "Una ficha a la que le falta un campo",
+  "archivos": [
+    "fuga.cpp",
+    "letras.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fuga",
+      "titulo": "Los 32 bytes de la ficha",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 fuga.cpp -o fuga && ./fuga 2> /dev/null | xxd -c 8 -g 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tortuga-"
+        }
+      }
+    },
+    {
+      "id": "relleno",
+      "titulo": "Lo mismo, rellenando",
+      "orden": "g++ -std=c++26 -Wall -Wextra -O2 -ftrivial-auto-var-init=pattern fuga.cpp -o fuga && ./fuga 2> /dev/null | xxd -c 8 -g 1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "fe fe fe fe fe fe fe fe"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Lo que dicen de [[indeterminate]]",
+      "orden": "g++ -std=c++26 -fno-diagnostics-show-caret -c letras.cpp 2>&1 && clang++ -std=c++26 -fno-caret-diagnostics -c letras.cpp 2>&1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ignored"
+        }
+      }
+    },
+    {
+      "id": "letras",
+      "titulo": "Con qué rellena cada función",
+      "orden": "for c in g++ clang++; do $c -std=c++26 -w -O2 -ftrivial-auto-var-init=pattern -c letras.cpp -o $c.o; for f in sin_mas de_la_norma de_hoy; do objdump -d --no-show-raw-insn -r $c.o | awk -v c=$c -v f=$f '$2 ~ f { dentro = 1 } dentro && /rep stos|memset|jmp .*sin_mas/ { r = 1 } dentro && NF == 0 { exit } END { printf \"%-8s %-12s %s\\n\", c, f, r ? \"rellena\" : \"no rellena\" }'; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no rellena"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

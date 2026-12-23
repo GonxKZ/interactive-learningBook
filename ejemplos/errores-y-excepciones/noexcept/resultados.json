@@ -1,0 +1,54 @@
+{
+  "id": "errores-y-excepciones/noexcept",
+  "huella": "e264597e47242bf281355bcbb0726d7d1928d9f6f4cca47406d6ca7bf38f40c7",
+  "huellas": {
+    "manifiesto": "0180abf4e687070b757bda9a98bd6d155f6031661ff0774f2572782ffdd4e36a",
+    "archivos": [
+      {
+        "nombre": "promesa.cpp",
+        "huella": "448807a3ee5f19d056b410df9833a2fb27f51e998e1b08c118f815ec9baf48c1"
+      },
+      {
+        "nombre": "preguntar.cpp",
+        "huella": "a87b4b66803e7f208ef740fd28981c80a1a8bcfd0255eba5b7ccdc2704ceee32"
+      },
+      {
+        "nombre": "llamadas.cpp",
+        "huella": "4a2fe823842614eb61a8788b14a3027ecb4bb691cb6fb78bccf6de1d3a118b66"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:44:45.836Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "llamadas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fcf-protection=none -fno-stack-protector -c llamadas.cpp && nm -S -C -t d llamadas.o | awk '/ [Tt] / {n = $4 \" \" $5 \" \" $6; printf \"%3d bytes  %s\\n\", $2, n}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 42 bytes  llamar_a_la_que_puede()  \n 18 bytes  llamar_a_la_que_puede() [clone .cold]\n 32 bytes  llamar_a_la_que_promete()  \n",
+      "errores": ""
+    },
+    {
+      "id": "promesa",
+      "orden": "g++ -std=c++23 -Wall -Wextra promesa.cpp -o promesa && ./promesa",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no se abre\n"
+    },
+    {
+      "id": "preguntar",
+      "orden": "g++ -std=c++23 -Wall -Wextra preguntar.cpp -o preguntar && ./preguntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer_puerto()                      puede lanzar\npuerto()                           no lanza\n1 + 1                              no lanza\nv.size()                           no lanza\nv.push_back(1)                     puede lanzar\nstd::string(s)                     puede lanzar\nstd::string(std::move(s))          no lanza\nAviso().~Aviso()                   no lanza\nnew int                            puede lanzar\n",
+      "errores": ""
+    }
+  ]
+}

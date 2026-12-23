@@ -1,0 +1,69 @@
+{
+  "id": "errores-y-excepciones/sin-excepciones",
+  "huella": "c6067ecb76efa8a54ad29bf9fe790d545993dcdab46d540cfafaec7e413c5ae0",
+  "huellas": {
+    "manifiesto": "111d356d79e8fca23af546ddc830aee3c47984fa49a81ea145d1cfba08eaafc2",
+    "archivos": [
+      {
+        "nombre": "lanzar.cpp",
+        "huella": "65a9ff0bb3590d1ad3567ce0815b47ca542b77d6fe8cee4f6fdb36dba788aeef"
+      },
+      {
+        "nombre": "biblioteca.cpp",
+        "huella": "7ac095ceec34f5563427557c011976291e25102cb46a075b948cfb2dccf3df8d"
+      },
+      {
+        "nombre": "lector.hpp",
+        "huella": "fc3734ec5e7df862f9ba8c2ac6a0a5b395100206f0931db860dc41628c24b4d1"
+      },
+      {
+        "nombre": "registro.cpp",
+        "huella": "4e84533bce028c9d3d069fc7d04e1d6392824a6d199b5657b55d3b93a17d08d0"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "2d38d16de1bb44d98630efe3bb2493e89b29fcfe33fb9978333f198b4310666b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:35:41.336Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lanzar",
+      "orden": "g++ -std=c++23 -fno-exceptions -fno-diagnostics-show-caret -c lanzar.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "lanzar.cpp:4:53: error: exception handling disabled, use ‘-fexceptions’ to enable\n",
+      "errores": ""
+    },
+    {
+      "id": "biblioteca",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-exceptions biblioteca.cpp -o biblioteca && ./biblioteca",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "voy a pedir el que no hay\n",
+      "errores": "terminate called after throwing an instance of 'std::out_of_range'\n  what():  vector::_M_range_check: __n (which is 7) >= this->size() (which is 3)\n"
+    },
+    {
+      "id": "con",
+      "orden": "g++ -std=c++23 -Wall -Wextra registro.cpp principal.cpp -o lector && ./lector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se suelta el cerrojo\natrapada: no se abre\n",
+      "errores": ""
+    },
+    {
+      "id": "mezcla",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-exceptions -c registro.cpp && g++ -std=c++23 -Wall -Wextra -c principal.cpp && g++ registro.o principal.o -o lector && ./lector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "atrapada: no se abre\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "errores-y-excepciones/relevo",
+  "huella": "6bf792c8248b23c5f13269f8df9cf8848d7426e3b35353fecf4bcd181544ef1c",
+  "huellas": {
+    "manifiesto": "17fa4627f3dcd5a2d6259f360f92331dd2183050630aad39dfa196ffcb4ff899",
+    "archivos": [
+      {
+        "nombre": "hilo.cpp",
+        "huella": "f8b0b262dfb65e468799e277e17c8bfcd167b98c2f5ea32a69d7a7aafa2eea8d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:33:20.396Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "recoger",
+      "orden": "g++ -std=c++23 -Wall -Wextra hilo.cpp -o hilo && ./hilo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "atrapada en el hilo principal: no se abre\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-recoger",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DSIN_RECOGER hilo.cpp -o hilo && ./hilo",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "terminate called after throwing an instance of 'std::runtime_error'\n  what():  no se abre\n"
+    }
+  ]
+}

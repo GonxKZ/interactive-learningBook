@@ -1,0 +1,43 @@
+{
+  "id": "errores-y-excepciones/noexcept",
+  "titulo": "Prometer que no sale nada",
+  "archivos": [
+    "promesa.cpp",
+    "preguntar.cpp",
+    "llamadas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "llamadas",
+      "titulo": "Bytes de cada función",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -fcf-protection=none -fno-stack-protector -c llamadas.cpp && nm -S -C -t d llamadas.o | awk '/ [Tt] / {n = $4 \" \" $5 \" \" $6; printf \"%3d bytes  %s\\n\", $2, n}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "llamar_a_la_que_promete()"
+        }
+      }
+    },
+    {
+      "id": "promesa",
+      "titulo": "Una promesa que no se cumple",
+      "orden": "g++ -std=c++23 -Wall -Wextra promesa.cpp -o promesa && ./promesa",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "preguntar",
+      "titulo": "Preguntar por expresiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra preguntar.cpp -o preguntar && ./preguntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "puede lanzar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

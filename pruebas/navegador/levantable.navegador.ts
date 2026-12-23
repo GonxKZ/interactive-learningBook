@@ -232,6 +232,7 @@ for (const { donde, opciones } of SITIOS) {
       await page.goto(`${servidor.origen}/libro/coherencia/#lam-organizacion-de-la-dram`);
       const lamina = page.locator('.levantable');
       await expect(lamina).toHaveAttribute('data-viva', '');
+      const dar = await contar(page);
       const tocar = (x: number, y: number): Promise<void> =>
         conElDedo ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
       const dicho = lamina.locator('.dicho');
@@ -254,7 +255,7 @@ for (const { donde, opciones } of SITIOS) {
         throw new Error('No se ve ningún chip');
       });
       await tocar(x, y);
-      await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+      await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
       await expect(nombre).toHaveCSS('opacity', '1', { timeout: 60_000 });
       const [losOcho = ''] = await dicho.allTextContents();
       expect(losOcho).not.toBe('');
@@ -266,9 +267,11 @@ for (const { donde, opciones } of SITIOS) {
       await expect(nombre).toHaveCSS('opacity', '1', { timeout: 60_000 });
       await page.keyboard.press('Escape');
       await expect(dicho).toHaveText(losOcho);
-      await expect(lamina).toHaveAttribute('data-levantada', '');
+      await expect(lamina).toHaveAttribute('data-en-el-aire', '');
       await page.keyboard.press('Escape');
-      await expect(lamina).not.toHaveAttribute('data-levantada', { timeout: 60_000 });
+      await expect(lamina).not.toHaveAttribute('data-en-el-aire', { timeout: 60_000 });
+      // Sus textos llevan notas, y ni al levantarse ni al volver han cambiado de página.
+      expect((await dar()).compuesto).toBe(0);
     });
 
     /** Se compara con pasar la hoja sin tocar nada: así da lo mismo lo rápido que vaya el equipo. */
@@ -301,7 +304,7 @@ for (const { donde, opciones } of SITIOS) {
           // Sin tarjeta gráfica no se levanta: se señala en la estampa.
           await page.waitForFunction(
             () =>
-              document.querySelector('.levantable[data-levantada], .levantable [data-encendida]') !== null,
+              document.querySelector('.levantable[data-en-el-aire], .levantable [data-encendida]') !== null,
           );
           await pasar(page, 'ArrowRight');
         });
@@ -347,7 +350,7 @@ test('si se pasa la hoja mientras llega el motor, la lámina no sale encima de o
   await pasar(page, 'ArrowLeft');
   // Al volver se levanta con normalidad, y es la primera vez que lo hace.
   await lamina.locator('a[data-senala]').filter({ visible: true }).first().click();
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   expect(await levantadas.evaluate((dar) => dar())).toBe(1);
 });
 
@@ -397,7 +400,7 @@ test('de cerca lleva siempre su filete, también si el equipo se para a mitad de
   const capa = page.locator('.capa-de-lamina');
   for (let vez = 1; vez <= 6; vez += 1) {
     await page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2);
-    await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 30_000 });
+    await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 30_000 });
     // Una vez de cada dos, el equipo se queda parado y se pierde casi todo el viaje de la cámara.
     if (vez % 2 === 0)
       await page.evaluate(() => {
@@ -488,7 +491,7 @@ test('mientras llega la primera imagen se ve qué se ha tocado, y tocarlo otra v
   // «Celda de DRAM» no está dibujada: lo están sus partes, y se encienden ellas.
   await expect(lamina.locator('.estampa [data-encendida]').filter({ visible: true })).not.toHaveCount(0);
   await expect(lamina).toHaveAttribute('data-despega', '');
-  await expect(lamina).not.toHaveAttribute('data-levantada');
+  await expect(lamina).not.toHaveAttribute('data-en-el-aire');
   await expect(lamina.locator('.vista').filter({ visible: true })).toHaveCSS(
     'transform',
     'matrix(1, 0, 0, 1, 0, -14)',
@@ -496,7 +499,7 @@ test('mientras llega la primera imagen se ve qué se ha tocado, y tocarlo otra v
   await expect.poll(() => levantadas.evaluate((dar) => dar())).toBe(1);
   await nombre.click();
   await acabar();
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   await expect(lamina).not.toHaveAttribute('data-despega');
   await expect(relato).toHaveAttribute('data-presente', '');
   await expect(page.locator('.capa-de-lamina')).toHaveCount(1);
@@ -537,7 +540,7 @@ test('lo que se toca se señala y se lee antes de abrir el motor, que puede para
   const lamina = page.locator('.levantable');
   await expect(lamina).toHaveAttribute('data-viva', '');
   await lamina.locator('.vista a[data-senala]').filter({ visible: true }).first().click();
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   await expect(page.locator('html')).toHaveAttribute('data-al-abrir', 'true');
 });
 
@@ -592,7 +595,7 @@ test('si quien lee pide gastar menos datos, el motor espera a que toque algo', a
   await page.waitForTimeout(2000);
   expect(await motores()).toBe(0);
   await lamina.locator('a[data-senala]').filter({ visible: true }).first().click();
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   expect(await motores()).toBeGreaterThan(0);
 });
 
@@ -605,17 +608,17 @@ test('si el navegador se queda con la tarjeta, se sigue leyendo sobre la estampa
   const lamina = page.locator('.levantable');
   const nombre = lamina.locator('a[data-senala]').filter({ visible: true }).first();
   await nombre.click();
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   await page.evaluate(() => {
     const lienzo = document.querySelector<HTMLCanvasElement>('.capa-de-lamina canvas');
     lienzo?.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
   });
   await expect(page.locator('.capa-de-lamina')).toHaveCount(0);
-  await expect(lamina).not.toHaveAttribute('data-levantada');
+  await expect(lamina).not.toHaveAttribute('data-en-el-aire');
   await expect(lamina).toHaveAttribute('data-contando', '');
   await expect(lamina.locator('.estampa [data-encendida]').first()).toBeAttached();
   await nombre.click();
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
 });
 
 test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los devuelve a su sitio', async ({
@@ -629,7 +632,7 @@ test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los d
   // Con el tabulador se llega a los nombres del hilo. Los del dibujo se tocan, y al levantarse se van.
   await lamina.locator('.hilo-de-paradas a[data-senala="chip"]').focus();
   await page.keyboard.press('Enter');
-  await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
+  await expect(lamina).toHaveAttribute('data-en-el-aire', '', { timeout: 60_000 });
   // Hasta que no han llegado, pedirlos otra vez es pedir lo mismo.
   await expect(page.locator('.capa-de-lamina .rotulo')).toHaveCSS('opacity', '1', { timeout: 60_000 });
   const dicho = lamina.locator('.dicho');

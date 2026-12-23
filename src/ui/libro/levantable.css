@@ -214,11 +214,11 @@
 
   /* Con el dibujo en el aire manda el lienzo. La estampa sigue ahí para quien imprima. */
   @media not print {
-    .levantable[data-levantada] :is(.plancha .lineas, .plancha .nombre) {
+    .levantable[data-en-el-aire] :is(.plancha .lineas, .plancha .nombre) {
       visibility: hidden;
     }
 
-    .levantable[data-levantada] :is(.estampa, .plancha .lineas, .plancha .nombre) {
+    .levantable[data-en-el-aire] :is(.estampa, .plancha .lineas, .plancha .nombre) {
       opacity: 0;
     }
 
@@ -226,7 +226,7 @@
      * La estampa tiene miles de trazos y `visibility` se hereda: habría que recorrerlos uno a uno. Transparente basta, y
      * para que no se pueda tocar lleva esto delante.
      */
-    .levantable[data-levantada] .vista::after {
+    .levantable[data-en-el-aire] .vista::after {
       content: '';
       position: absolute;
       inset: 0;
@@ -238,7 +238,7 @@
     animation: entintar 150ms linear;
   }
 
-  .levantable[data-levantada] .estampa {
+  .levantable[data-en-el-aire] .estampa {
     transition: opacity 0s 150ms;
   }
 
@@ -248,11 +248,11 @@
       visibility 0s;
   }
 
-  .levantable[data-levantada] :is(.plancha .lineas, .plancha .nombre) {
+  .levantable[data-en-el-aire] :is(.plancha .lineas, .plancha .nombre) {
     transition-delay: 0s, 150ms;
   }
 
-  .levantable[data-levantada] .plancha {
+  .levantable[data-en-el-aire] .plancha {
     cursor: grab;
     /* De lado, el dedo es de la lámina. De arriba abajo, de la página. */
     touch-action: pan-y pinch-zoom;

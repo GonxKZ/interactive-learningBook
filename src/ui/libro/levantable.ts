@@ -549,6 +549,8 @@ class Levantable {
     hilo.setAttribute('class', 'lineas');
     const rotulo = document.createElement('p');
     rotulo.className = 'rotulo';
+    // Sin escribir nada todavía, y ya transparente: si se borrara después, se vería cómo se apaga.
+    rotulo.style.opacity = '0';
     capa.append(marco, hilo, rotulo);
     // Hereda el color de su volumen aunque no cuelgue de su página.
     const volumen = this.raiz.closest<HTMLElement>('[data-volumen]')?.dataset['volumen'];
@@ -556,7 +558,6 @@ class Levantable {
     document.body.append(capa);
     this.situar(capa);
     // El nombre se escribirá al llegar. Se mide ya, con la lámina quieta: después sería un tirón a mitad del vuelo.
-    rotulo.style.opacity = '0';
     this.escribirNombre(capa, rotulo, this.leyendo?.dataset['nombre'] ?? '');
     const puntos = this.puntosEn(marco);
     const escena = motor.montar(marco, conPoses(montada, this.poses), {
@@ -576,7 +577,7 @@ class Levantable {
           easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)',
         });
         this.separarDelPapel(false);
-        this.raiz.dataset['levantada'] = '';
+        this.raiz.dataset['enElAire'] = '';
         this.entera.ariaExpanded = 'true';
         this.fijarEnLaEstampa(null);
         this.salir();
@@ -896,7 +897,7 @@ class Levantable {
     // La próxima vez sale del papel tal como está impresa.
     this.giro = { gira: 0, sube: 0 };
     this.deshacerGiro = () => undefined;
-    delete this.raiz.dataset['levantada'];
+    delete this.raiz.dataset['enElAire'];
     delete this.raiz.dataset['enMano'];
     this.entera.ariaExpanded = 'false';
   }

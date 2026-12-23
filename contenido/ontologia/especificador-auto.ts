@@ -21,7 +21,7 @@ export default definirTermino({
   ],
   lenguajes: {
     c: {
-      como: 'Desde C23, para una variable con su `=`. No admite `auto*` ni `auto&`.',
+      como: 'Desde C23, para una variable con su `=`. La norma no asegura que valga `auto*`, y no hay referencias.',
       codigo: 'auto x = 1.5;',
     },
     cpp: {

@@ -55,7 +55,7 @@
     },
     {
       "id": "temporal",
-      "titulo": "auto& y algo sin nombre, con GCC",
+      "titulo": "auto& y un valor recién hecho, con GCC",
       "orden": "g++ -std=c++23 -Wall -Wextra -c temporal.cpp",
       "espera": {
         "clase": "no-compila",
@@ -64,7 +64,7 @@
     },
     {
       "id": "temporal-clang",
-      "titulo": "auto& y algo sin nombre, con Clang",
+      "titulo": "auto& y un valor recién hecho, con Clang",
       "orden": "clang++ -std=c++23 -Wall -Wextra -c temporal.cpp",
       "espera": {
         "clase": "no-compila",

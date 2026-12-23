@@ -90,13 +90,13 @@ En la segunda línea nadie ha escrito `const`. El compilador lo ha puesto en el 
 
 <Diseccion id="dis-auto-ref-a-array" />
 
-Como cualquier referencia sin `const`, `auto&` no se puede ligar a algo que no tiene nombre:
+Como cualquier referencia sin `const`, `auto&` no se puede ligar a un valor recién hecho, que no está guardado en ninguna variable:
 
 <Salida ejemplo="deduccion-con-auto/patrones" paso="temporal" />
 
 `auto const&` sí, y además hace que ese objeto viva tanto como ella (<C id="referencias">Referencias</C>). Es la segunda columna de la tabla, y acepta las ocho filas.
 
-La tercera, `auto&&`, también las acepta todas, y no añade ningún `const`. Es la plantilla `void f(U&&)`, que tiene una regla propia. Si llega algo con nombre, sale un `int&`, y si llega algo sin nombre o un `std::move`, un `int&&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 3" />. Se llama <T id="referencia-de-reenvio" adelanto="un `T&&` en el que `T` se deduce, y que por eso se liga a cualquier cosa">referencia de reenvío</T>, y en <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C> se ve de dónde sale esa regla. Un `for (int n : datos)` lleva una dentro. La norma lo define con un `auto &&range = datos;` que no se ve, para poder recorrer cualquier cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.6.5, párr. 1" />.
+La tercera, `auto&&`, también las acepta todas, y no añade ningún `const`. Es la plantilla `void f(U&&)`, que tiene una regla propia. Si a la derecha hay algo que ya existía, como `nota`, `datos[0]` o lo que devuelve una función por referencia, sale un `int&`. Si hay un valor recién hecho o un `std::move`, sale un `int&&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.10.3.2, párr. 3" />. Se llama <T id="referencia-de-reenvio" adelanto="un `T&&` en el que `T` se deduce, y que por eso se liga a cualquier cosa">referencia de reenvío</T>, y en <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C> se ve de dónde sale esa regla. Un `for (int n : datos)` lleva una dentro. La norma lo define con un `auto &&range = datos;` que no se ve, para poder recorrer cualquier cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§8.6.5, párr. 1" />.
 
 En una misma línea puede haber varias variables, cada una con su patrón. El hueco es de todas, y tienen que estar de acuerdo:
 
@@ -172,7 +172,9 @@ Para ver si se pueden intercambiar, un guion coge cada una de las cuatro líneas
 
 <Salida ejemplo="deduccion-con-auto/cuatro" paso="cambiar" />
 
-Nueve de los doce no compilan. `turnos` se incrementa, y con `const` o `constexpr` no se podría. `jugadores` depende de con cuántos argumentos se arranque el programa, y eso no se sabe al compilar.
+Nueve de los doce no compilan. `consteval` solo vale para funciones, y ahí caen tres, `casillas`, `turnos` y `jugadores`. `turnos` se incrementa, y con `const` o `constexpr` no se podría. `jugadores` depende de con cuántos argumentos se arranque el programa, y eso no se sabe al compilar, así que tampoco puede ser `constexpr`.
+
+`constinit` solo se puede poner en una variable que viva todo el programa. `color` es una función y `jugadores` vive lo que dura `main`. `casillas` sí vive todo el programa, y falla por otra razón. `constinit` la inicializa al compilar y después deja cambiarla, y algo que puede cambiar no sirve como tamaño de un array.
 
 Los tres que compilan son los que mantienen vivo el malentendido. Con `const int casillas = 8;` el tamaño del tablero sigue valiendo, porque a un entero constante con un valor conocido se le permite. Si algún día el 8 pasa a leerse de un archivo, con `constexpr` el error sale en esa línea, y con `const`, en todas las que lo usaban como tamaño.
 
@@ -351,9 +353,9 @@ En un parámetro no hay ningún valor inicial, porque el valor llega con cada ll
 
 <Salida ejemplo="deduccion-con-auto/parametros" paso="cuantas" />
 
-Con dos parámetros `auto` hay dos huecos distintos, y cada uno se rellena por su lado. Por eso `mayor(1, 2.5)` compila, y con `template <class T> T mayor(T a, T b)` no lo haría. Cómo se hacen esas copias está en <C id="parametrizar">Parametrizar lo que estaba fijo</C>, y cómo pedir algo al tipo que llegue, en <C id="conceptos">Conceptos</C>.
+Con dos parámetros `auto` hay dos huecos distintos, y cada uno se rellena por su lado. Por eso compila `mayor(1, 2.5)`, que en el programa es una <T id="expresion-lambda" adelanto="una función sin nombre que se escribe en el sitio donde se usa">lambda</T>, y con `template <class T> T mayor(T a, T b)` no lo haría. Cómo se hacen esas copias está en <C id="parametrizar">Parametrizar lo que estaba fijo</C>, y cómo pedir algo al tipo que llegue, en <C id="conceptos">Conceptos</C>.
 
-En las <T id="expresion-lambda" adelanto="una función sin nombre que se escribe en el sitio donde se usa">lambdas</T> se puede desde C++14. En las funciones hubo que esperar a C++20. Stroustrup lo había enseñado al comité en 2003, y cuenta que ninguna otra idea suya ha sido tan mal recibida <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" />.
+En las lambdas se puede desde C++14. En las funciones hubo que esperar a C++20. Stroustrup lo había enseñado al comité en 2003, y cuenta que ninguna otra idea suya ha sido tan mal recibida <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" />.
 
 ## Preguntárselo al compilador
 
@@ -387,7 +389,7 @@ C lo adoptó en 2023, con menos ambición. Pone a una variable el tipo de su val
 
 El mismo programa compilado como C++ escribe `8 8 1`. Una letra entre comillas simples es un `int` en C y un `char` en C++, y `auto` copia lo que encuentra.
 
-La norma de C solo asegura que funcione con un nombre y un `=`. Lo demás depende del compilador. Con `-pedantic-errors`, GCC no acepta ninguna de estas tres:
+La norma de C solo asegura que funcione con un nombre y un `=`. Sin el `=` no hay de dónde deducir. Con dos nombres en la misma línea, cada compilador puede hacer lo que quiera <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.1, párr. 12" />. Con `-pedantic-errors`, GCC no acepta ninguna de estas tres:
 
 <Codigo ejemplo="deduccion-con-auto/c23" archivo="no-vale.c" resalta="3-5" />
 
@@ -458,7 +460,7 @@ Las dieciocho que valen están en este programa, y si alguna estuviera mal no co
 
 <Codigo ejemplo="deduccion-con-auto/ejercicios" archivo="tabla.cpp" />
 
-Las otras dos fallan por razones distintas. `auto& d2 = 7;` intenta ligar una referencia corriente a algo sin nombre. `decltype(auto) c5 = datos;` pide un `int[3]` nuevo, y un array no se puede inicializar con otro.
+Las otras dos fallan por razones distintas. `auto& d2 = 7;` intenta ligar una referencia corriente a un valor recién hecho. `decltype(auto) c5 = datos;` pide un `int[3]` nuevo, y un array no se puede inicializar con otro.
 
 <Salida ejemplo="deduccion-con-auto/ejercicios" paso="no-valen-clang" />
 
@@ -484,7 +486,7 @@ No hay un solo tipo de retorno que sirva para los tres. Fíjate en qué da `v[i]
 
 El tercero es el nombre que da la biblioteca de GCC a `std::vector<bool>::reference`.
 
-Con `auto` se devolvería una copia, y `elemento(notas, 0) = 10;` no compilaría. Con `auto&` funcionarían los dos primeros y no el tercero, porque `v[i]` da ahí un objeto sin nombre al que no se puede ligar un `auto&`.
+Con `auto` se devolvería una copia, y `elemento(notas, 0) = 10;` no compilaría. Con `auto&` funcionarían los dos primeros y no el tercero, porque `v[i]` da ahí un objeto recién hecho, y a ese no se le puede ligar un `auto&`.
 
 El parámetro lleva `auto&`, y por eso no se le puede pasar un vector recién creado. Es una suerte. Devolvería una referencia a un elemento de algo que muere en el punto y coma.
 

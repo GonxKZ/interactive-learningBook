@@ -1,0 +1,53 @@
+{
+  "id": "transacciones-distribuidas/foundationdb",
+  "huella": "6153dd498fb47c215b2c2164032880b8b068e58ec373e98a07ec9b5f9e1b8df3",
+  "huellas": {
+    "manifiesto": "84b635a49129bc532e141196491b2074069d4c8b204b7e181abdf62609c65383",
+    "archivos": [
+      {
+        "nombre": "resolutor.py",
+        "huella": "1afb2a1a489f6b89de7f50451c3bf7e360f657841ff504aa98654a0dc692fef7"
+      },
+      {
+        "nombre": "simula.py",
+        "huella": "49a52e9959b0e92d7103637dd1802048ebac1e047c13eec2fe80cbd351a7ca34"
+      },
+      {
+        "nombre": "coordinador.py",
+        "huella": "f613d38b99836f2827775e51dc1906d8868c404f46de92394231822f2327e7bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:38:54.615Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "resolutor",
+      "orden": "python3 resolutor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cuentas      rechazadas     y sin que hubiera cambiado nada\n            1 resolutor      1 resolutor     2 resolutores\n    100         56.77 %           0.00 %            8.31 %\n   1000         15.66 %           0.00 %            0.72 %\n  10000          1.84 %           0.00 %            0.02 %\n 100000          0.18 %           0.00 %            0.00 %\n",
+      "errores": ""
+    },
+    {
+      "id": "simula",
+      "orden": "python3 simula.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                               fallan   la primera semilla\nvota y luego guarda                38             1522\nlo mismo, molestando              448               63\nguarda y luego vota                 0          ninguna\nlo mismo, molestando                0          ninguna\n\nla semilla 1522, dos veces: abortada confirmada\n  14 sucesos, y todos iguales\n",
+      "errores": ""
+    },
+    {
+      "id": "coordinador",
+      "orden": "python3 coordinador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 confirmada   abortada   alguno espera   distintos\nsin disco             15688       3945               0         367\ncon disco             15530       4470               0           0\n",
+      "errores": ""
+    }
+  ]
+}

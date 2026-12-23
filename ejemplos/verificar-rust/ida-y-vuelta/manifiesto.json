@@ -1,0 +1,21 @@
+{
+  "id": "verificar-rust/ida-y-vuelta",
+  "titulo": "Una función con préstamos, escrita sin ellos",
+  "archivos": [
+    "ida-y-vuelta.rs"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "Las dos, con todos los datos",
+      "orden": "kani --output-format=terse ida-y-vuelta.rs",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "VERIFICATION:- SUCCESSFUL"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

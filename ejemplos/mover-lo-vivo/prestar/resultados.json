@@ -1,0 +1,51 @@
+{
+  "id": "mover-lo-vivo/prestar",
+  "huella": "0e54ed8756e51ae09f579a5e13aa9e5422f4f4be3ed3b0f8d1f512095da3d004",
+  "huellas": {
+    "manifiesto": "384b0f1a60e3e318a3eb6d2e0b73b52610074f107b729fa24f6a61734e984912",
+    "archivos": [
+      {
+        "nombre": "Prestar.java",
+        "huella": "e7fa62760a6033ee81fb7414a7fbd7cdaf23566a3b737f55e443b78390f19f6d"
+      },
+      {
+        "nombre": "prestar.c",
+        "huella": "c7b3e7ccc91a8c8f589c6d7ebb6ef20b9107a764130307e29aa2ee5cf96c86a2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:35:16.119Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mira",
+      "orden": "javac Prestar.java && gcc -std=gnu23 -shared -fPIC -I$(dirname \"$(dirname \"$(readlink -f \"$(which javac)\")\")\")/include -I$(dirname \"$(dirname \"$(readlink -f \"$(which javac)\")\")\")/include/linux prestar.c -o libprestar.so && java Prestar \"$PWD/libprestar.so\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GetIntArrayElements:       una copia\nGetPrimitiveArrayCritical: el array de verdad\n",
+      "errores": ""
+    },
+    {
+      "id": "espera",
+      "orden": "java -XX:+UseG1GC -Xlog:gc Prestar \"$PWD/libprestar.so\" y 2>&1 | grep -E '^C |gc[(][)]' | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9]+M->.*//; s/^GC.[0-9]. //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C tiene la dirección del array\nC la suelta\nPause Full (System.gc())\n",
+      "errores": ""
+    },
+    {
+      "id": "sujeta",
+      "orden": "/usr/lib/jvm/java-25-openjdk-amd64/bin/java -XX:+UseG1GC -Xlog:gc Prestar \"$PWD/libprestar.so\" y 2>&1 | grep -E '^C |gc[(][)]' | sed -E 's/^.*(GC.[0-9])/\\1/; s/ [0-9]+M->.*//; s/^GC.[0-9]. //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "C tiene la dirección del array\nPause Full (System.gc())\nC la suelta\n",
+      "errores": ""
+    }
+  ]
+}

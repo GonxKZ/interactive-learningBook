@@ -1,0 +1,69 @@
+{
+  "id": "repartir-carga-y-maquinas/borg",
+  "huella": "3040695f8aa99436acc3f1ac58a166f908b9b660a5aab5dfe440f8666c51cd53",
+  "huellas": {
+    "manifiesto": "659f8fb6154d25a14890dbc3d4e96b87fa47ac3ec1bd6546a705f44191caa75e",
+    "archivos": [
+      {
+        "nombre": "colocar.py",
+        "huella": "79693fe1d4b6b2cb7c35f944442a5879825375258e1f7a5b1f30c9cf66ed2b37"
+      },
+      {
+        "nombre": "deprisa.py",
+        "huella": "3e21a97e9b5ba98e5b77ca9cfa8f98f7e9ee953698aaff71e911f4b835037fe2"
+      },
+      {
+        "nombre": "reserva.py",
+        "huella": "18c541fcf5f593b06790f3f20c79c09c42b97d3095a22ad7cf2edafc0928de34"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:59:53.939Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "grandes",
+      "orden": "python3 colocar.py grandes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200 máquinas a medio llenar, y después tareas de media máquina\n               pequeñas  grandes que caben\nrepartiendo        2200                  0\napretando          2200                 97\n",
+      "errores": ""
+    },
+    {
+      "id": "celdas",
+      "orden": "python3 colocar.py celdas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "máquinas que hacen falta para 800 tareas\napretando                           55    +0 %\nrepartiendo                         68   +24 %\napretando, y en potencias de dos    75   +36 %\n",
+      "errores": ""
+    },
+    {
+      "id": "deprisa",
+      "orden": "python3 -B deprisa.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 tareas de seis trabajos, en 1000 máquinas vacías\n                                 veces que se puntúa  máquinas usadas\nmirándolas todas cada vez                  1 000 000               35\nparando al encontrar veinte                   20 007              142\nuna vez por clase, guardándolo                 6 994               35\nlas dos cosas                                  5 855              142\n\nen una celda a medio llenar, tareas de media máquina que caben después\nmirándolas todas                                 278\ncon veinte                                       278\n",
+      "errores": ""
+    },
+    {
+      "id": "historia",
+      "orden": "python3 reserva.py historia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "minuto   pide   gasta   se le guarda   queda para otros\n     0     24     5.6           24.0            1 tarea\n    10     24     6.4           12.0           20 tareas\n    20     24     5.9            8.1           23 tareas\n    30     24     6.3            7.9           24 tareas\n    40     24    20.1           24.0            8 tareas\n    41     24    20.2           24.0            8 tareas\n    50     24     6.2           12.0           20 tareas\n    60     24     6.3            7.9           24 tareas\n",
+      "errores": ""
+    },
+    {
+      "id": "pico",
+      "orden": "python3 reserva.py pico",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "procesador: hay 32 núcleos y quieren 40\n   servicio 20, lote 1 2.4, lote 2 2.4, lote 3 2.4, lote 4 2.4, lote 5 2.4\nmemoria: hay 32 GB y quieren 40\n   servicio 20, lote 1 4, lote 2 4, lote 3 4\n",
+      "errores": ""
+    }
+  ]
+}

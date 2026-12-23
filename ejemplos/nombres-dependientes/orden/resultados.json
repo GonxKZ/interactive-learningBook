@@ -1,0 +1,38 @@
+{
+  "id": "nombres-dependientes/orden",
+  "huella": "c854ea6dfa25ba4e065a06b90e127afa3ee3597e0828b931063d65e37065d41b",
+  "huellas": {
+    "manifiesto": "f6fa23278cfc36f1db7cc3842948d878c7549d726c385c8f885bb104eb9bfade",
+    "archivos": [
+      {
+        "nombre": "orden.cpp",
+        "huella": "1a4f172fa8c094a380582546806a96295bbbcecaedce26278cf8d2c96b047422"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:28:34.283Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "orden",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "::medir(int)\ngeo::medir(Punto)\n::medir(double)\n",
+      "errores": ""
+    },
+    {
+      "id": "orden-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "::medir(int)\ngeo::medir(Punto)\n::medir(double)\n",
+      "errores": ""
+    }
+  ]
+}

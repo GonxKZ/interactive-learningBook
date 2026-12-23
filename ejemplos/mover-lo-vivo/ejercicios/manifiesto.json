@@ -1,0 +1,33 @@
+{
+  "id": "mover-lo-vivo/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": [
+    "seis.py",
+    "escondido.c"
+  ],
+  "pasos": [
+    {
+      "id": "seis",
+      "titulo": "Seis objetos y dos raíces",
+      "orden": "python3 seis.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "raíces: [20, 24]"
+        }
+      }
+    },
+    {
+      "id": "escondido",
+      "titulo": "Tres maneras de guardar una dirección",
+      "orden": "gcc -std=c23 -O1 escondido.c -l:libgc.so.1 -o escondido && ./escondido",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos mitades"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

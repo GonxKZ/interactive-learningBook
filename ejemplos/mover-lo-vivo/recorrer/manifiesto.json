@@ -1,0 +1,21 @@
+{
+  "id": "mover-lo-vivo/recorrer",
+  "titulo": "Lo que cuesta recorrer el array",
+  "archivos": [
+    "Recorrer.java"
+  ],
+  "pasos": [
+    {
+      "id": "recorrer",
+      "titulo": "Veces lo que tarda en orden",
+      "orden": "javac Recorrer.java && java -XX:+UseParallelGC -Xms1g -Xmx1g Recorrer",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veces"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,44 @@
+{
+  "id": "patologias-concurrentes/vivo",
+  "huella": "237260680fd22250993e84b660f7c8ebe501141511a2703cd97d41fa5ce6a81a",
+  "huellas": {
+    "manifiesto": "4a165b3d38d8d2c1e5b0bf76dfbc2b50741f5cd8ef81a4fd38a5b43764e93854",
+    "archivos": [
+      {
+        "nombre": "pasillo.cpp",
+        "huella": "b716ae9f151d9974901be0eafd0cfdf9137c4be693d5199bb0c328e94e0662be"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:57:02.946Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 60.68
+  },
+  "pasos": [
+    {
+      "id": "igual",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasillo.cpp -o pasillo && ./pasillo igual",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a la primera               2\nentre 2 y 10 intentos    159\nmás de 10                838\ndiez mil y nada            1\n",
+      "errores": ""
+    },
+    {
+      "id": "azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra pasillo.cpp -o pasillo && ./pasillo azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a la primera               0\nentre 2 y 10 intentos    999\nmás de 10                  1\ndiez mil y nada            0\n",
+      "errores": ""
+    }
+  ]
+}

@@ -25,7 +25,7 @@ const piezas: readonly Pieza[] = [
   {
     id: 'relojes/antes',
     padre: 'relojes',
-    nombre: 'Libro y lámpara, [A2]',
+    nombre: 'Libro y lámpara, con reloj A2',
     categoria: 'ilustracion',
     queEs: 'Lo que leyeron los dos aparatos antes de que se cortara la red.',
     porQue: 'La máquina A lo ha cambiado dos veces, y por eso hay un 2 en su casilla.',
@@ -34,7 +34,7 @@ const piezas: readonly Pieza[] = [
   {
     id: 'relojes/movil',
     padre: 'relojes',
-    nombre: 'Lámpara, [A2 B1]',
+    nombre: 'Lámpara, con reloj A2 B1',
     categoria: 'ilustracion',
     queEs: 'El móvil ha quitado el libro, y su cambio ha pasado por la máquina B.',
     porQue: 'Que hubo un libro no está escrito en ningún sitio. Solo falta.',
@@ -43,7 +43,7 @@ const piezas: readonly Pieza[] = [
   {
     id: 'relojes/portatil',
     padre: 'relojes',
-    nombre: 'Libro, lámpara y taza, [A2 C1]',
+    nombre: 'Libro, lámpara y taza, con reloj A2 C1',
     categoria: 'ilustracion',
     queEs: 'El portátil ha puesto una taza, y su cambio ha pasado por la máquina C.',
     porQue: 'El libro sigue porque el portátil no lo ha tocado. Mirando el carrito, eso no se nota.',
@@ -52,7 +52,7 @@ const piezas: readonly Pieza[] = [
   {
     id: 'relojes/union',
     padre: 'relojes',
-    nombre: 'Libro, lámpara y taza, [A3 B1 C1]',
+    nombre: 'Libro, lámpara y taza, con reloj A3 B1 C1',
     categoria: 'implementacion',
     queEs: 'Lo que escribe la tienda después de leer las dos versiones y unirlas.',
     porQue: 'Su reloj incluye a los dos, así que las sustituye en todas las máquinas, con el libro dentro.',
@@ -122,13 +122,13 @@ const lamina: Lamina = {
       tipo: 'precede',
       desde: 'relojes/antes',
       hacia: 'relojes/movil',
-      explicacion: 'El móvil parte de [A2] y añade la casilla de B.',
+      explicacion: 'El móvil parte del reloj A2 y añade la casilla de B.',
     },
     {
       tipo: 'precede',
       desde: 'relojes/antes',
       hacia: 'relojes/portatil',
-      explicacion: 'El portátil parte también de [A2] y añade la de C.',
+      explicacion: 'El portátil parte también de A2 y añade la de C.',
     },
     {
       tipo: 'compite',

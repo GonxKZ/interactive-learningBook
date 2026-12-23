@@ -1,0 +1,559 @@
+Esta función de L usa dos veces la misma variable, `a`, para guardar cosas distintas.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="cuota.l" />
+
+Con `n` a 4, `a` vale primero 12, `b` vale 14, y el nuevo valor de `a` es 14 por 14, que son 196. Devuelve 192.
+
+<Predice id="poner-un-999" pregunta="Justo después de calcular `b`, alguien entra en la memoria y pone un 999 en `a`. ¿Qué devuelve ahora `cuota(4)`?">
+  <Opcion correcta>192, como antes</Opcion>
+  <Opcion>995</Opcion>
+  <Opcion>Otro número</Opcion>
+  <Respuesta>La línea siguiente escribe en `a` sin mirar lo que había. El 999 no lo lee nadie, aunque la variable se vuelva a usar un poco más abajo.</Respuesta>
+</Predice>
+
+A un compilador le interesa saber en qué puntos de un programa lo que guarda una variable ya no le sirve a nadie, porque desde ahí puede usar su sitio para otra cosa. Tú lo averiguas leyendo cuatro líneas. En este capítulo vas a hacer que lo averigüe un programa, sin ejecutar nada, en funciones con `si` y con bucles, y después verás que con el mismo programa se contestan otras preguntas.
+
+## Viva mientras alguien la vaya a leer
+
+<Desarrolla tema="vivacidad" />
+
+Una variable está <Define id="variable-viva">viva</Define> en un punto del programa si lo que guarda en ese momento se puede leer más adelante, antes de que se le dé otro valor. Si no, está muerta. No es algo que le pase a la variable para siempre. `a` está viva detrás de la primera línea, muerta detrás de la segunda y otra vez viva detrás de la tercera.
+
+Trabajaremos con la <T id="representacion-intermedia">representación intermedia</T> de L, la de <C id="representacion-intermedia" />, antes de ponerla en forma SSA. En ella cada línea hace una sola cosa, y se ve enseguida qué lee y qué escribe. Un programa puede hacer el experimento del 999 con cada variable y en cada línea.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="basura-cuota" />
+
+Hay un «sí» donde ensuciar la variable justo antes de esa línea cambia el resultado, probando con 4, 5 y 6. Para eso hay que ejecutar la función una vez con cada variable, cada línea y cada número. Leyendo el programa de abajo arriba se llega a lo mismo sin ejecutarlo.
+
+Se empieza por el final. Detrás de `devuelve` no hay nada que leer, así que ahí no hay ninguna viva. Después se sube línea a línea. Si se sabe cuáles están vivas detrás de una línea, para saber las de delante se quita la que la línea escribe, porque su valor viejo se pierde, y se añaden las que lee.
+
+$$
+\text{antes} = (\text{después} \setminus \text{escribe}) \cup \text{lee}
+$$
+
+$\setminus$ es quitar y $\cup$ es juntar. El orden importa. En `a = suma_e a, 1`, la `a` se quita y se vuelve a añadir, y está bien, porque para sumarle uno hay que leerla.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="vivas.ts" region="vivas" llamadas={["hacia: 'atras'", 'antes.delete(destino)', 'antes.add(usado)']}>
+  1. Va de abajo arriba.
+  2. Se quita la que se escribe.
+  3. Y se añaden las que se leen. Los números no cuentan, porque `esVariable` los deja fuera.
+</Codigo>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="vivas-cuota" />
+
+Detrás de cada línea del programa están las vivas de justo antes de ejecutarla. Son las casillas con un «sí», y la cuenta de en medio, `%3`, que la otra tabla no enseñaba. En un programa sin saltos este cálculo es exacto <F id="06-2014-cmu-15411-pfenning-04-liveness-analysis" en="§2, pág. L4.2" />. Una variable está en la lista si se va a leer, y si no está es que no se va a leer.
+
+Quien reparte los registros vive de esto. Si dos variables no están vivas nunca a la vez pueden ir en el mismo, y con los quince que deja libres x86-64 hay que aprovecharlos. Es lo primero que hace falta en <C id="generar-codigo" />.
+
+También sirve para encontrar líneas inútiles. Si lo que escribe una línea está muerto justo después, nadie lo va a leer.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="sobra.l" />
+
+<Predice id="borrar-la-linea" pregunta="`a` está muerta desde que se escribe. ¿Se puede borrar esa línea sin que cambie nunca lo que hace la función?">
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+Con un 4 y dieciocho ceros en `n`, esto es lo que hace la función con la línea y sin ella.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="corre-sobra" />
+
+`n * 5` no cabe en 64 bits, y en L eso para el programa. Lo que guarda la línea no lo necesita nadie, y lo que hace al calcularlo, sí.
+
+Que un valor esté muerto permite borrar una copia o una comparación. Con una cuenta que puede fallar hay que saber además que no va a fallar.
+
+  </Respuesta>
+</Predice>
+
+## Por los dos caminos
+
+<Desarrolla tema="todos-los-caminos" />
+
+¿Y si detrás de una línea hay un `si`? Se puede seguir por dos sitios, y al leer el programa no se sabe por cuál se irá. Una variable está viva antes del salto si lo está en alguno de los dos, porque basta con que un camino la lea para que haya que guardarla. Los conjuntos que llegan se juntan.
+
+$$
+\text{sale}(B) = \text{entra}(S_1) \cup \text{entra}(S_2)
+$$
+
+$B$ es un <T id="bloque-basico">bloque</T>, y $S_1$ y $S_2$, los dos a los que puede saltar. Lo que está vivo al salir de un bloque es lo que está vivo al entrar en cualquiera de los siguientes.
+
+Vamos a probar la regla con esta función.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="camino.l" />
+
+Para llegar a `r = doble`, `r` tiene que valer 1, y para eso `n` tenía que ser mayor que 10. Pero también hay que haber entrado en el segundo `si`, con `n` menor que 5. Esa línea no se ejecuta con ningún número.
+
+<Predice id="doble-viva" pregunta="¿Dirá el análisis que `doble` está viva después de la primera línea?">
+  <Opcion correcta>Sí</Opcion>
+  <Opcion>No, porque nadie la lee nunca</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="basura-camino" />
+
+Los signos de interrogación son sitios en los que el análisis dice que la variable está viva y ensuciarla no ha cambiado el resultado con ningún número de −5 a 25. En la columna de `doble` no hay ni un «sí».
+
+El camino que entra en los tres `si` está en el dibujo, y en ninguna ejecución.
+
+  </Respuesta>
+</Predice>
+
+Una regla como esta no lee las condiciones. De cada `si` salen dos flechas, y todo camino que se pueda dibujar siguiendo flechas en el <T id="grafo-de-flujo-de-control">grafo</T> es un camino por el que se puede ir. Hay análisis que apuntan también qué condiciones se han cumplido, y con esta función podrían acertar <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§7.2, pág. 91" />. Tienen que guardar mucho más, y siempre habrá otra función con la que se equivoquen.
+
+## Equivocarse hacia el lado bueno
+
+<Desarrolla tema="aproximar-es-obligatorio" />
+
+En <C id="lo-indecidible" /> vimos que esto no se arregla con un análisis más listo. Por el <T id="teorema-de-rice">teorema de Rice</T>, en un lenguaje como C ningún programa contesta bien siempre a preguntas como «¿devuelve siempre 3?». Con «¿vale esta variable siempre 3 aquí?» y con «¿se va a leer?» pasa lo mismo, y se demuestra poniendo la línea que importa detrás de un cálculo del que no se sabe si acaba <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§1.2, pág. 4" />.
+
+En L esa excusa no vale del todo. Un programa de L acaba siempre, así que para saber si alguien lee `doble` se podría ejecutar `camino` con todos los números que caben en un `Ent`, uno detrás de otro. Son $2^{64}$. A mil millones por segundo se tarda casi seiscientos años. Los análisis de este capítulo se equivocan por otra razón, que es no distinguir los caminos imposibles de los demás, y eso pasa en cualquier lenguaje.
+
+Si se va a equivocar, conviene elegir hacia dónde. El que reparte los registros usa la respuesta «está muerta» para poner otra cosa en ese sitio. Si es mentira, el programa lee un valor que no es el suyo. La respuesta «está viva» la usa para no tocarlo, y si es mentira se gasta un registro en balde. Por eso el análisis de las vivas dice «muerta» solo cuando está seguro, y en la duda dice «viva». Una aproximación que se equivoca solo hacia el lado que no hace daño se llama *segura*, o *conservadora* <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§1.2, pág. 5" />.
+
+El lado bueno depende de quién pregunte. A una herramienta que avise de los valores que se guardan y nadie lee, decir «viva» de más le hace callarse avisos, y decir «muerta» de más, dar avisos falsos. Cuál de las dos cosas es peor lo decide quien la hace.
+
+Un análisis seguro se puede poner a prueba. Hemos hecho cinco mil funciones al azar, con saltos a cualquier parte, y hemos comparado línea a línea lo que dicen los cuatro análisis de este capítulo con lo que pasa al ejecutarlas.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="prueba" />
+
+Un fallo de las vivas sería una variable que el análisis da por muerta y que alguien lee después. De las vivas de más no se cuenta ninguna, porque no son fallos.
+
+## Un bucle se pregunta a sí mismo
+
+Volvamos a la suma de cuadrados de <C id="representacion-intermedia" />.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="suma.ir" />
+
+Las vivas al entrar en `para.1.vuelta` dependen de las que haya al salir, que son las que haya al entrar en `para.1.mira`. Y esas dependen de las de `para.1.vuelta`, porque se puede ir a ella. No hay ningún bloque por el que empezar.
+
+Lo que sí se puede hacer es escribirlo. De cada bloque se apunta qué variables lee antes de haberlas escrito y cuáles escribe, y sale una ecuación por bloque. Las incógnitas son conjuntos.
+
+$$
+\begin{aligned}
+\text{entra}(\texttt{entrada}) &= \{\texttt{hasta}\} \cup (\text{entra}(\texttt{mira}) \setminus \{\texttt{s}, \texttt{i.cuenta}, \texttt{i.limite}\}) \\
+\text{entra}(\texttt{mira}) &= \{\texttt{i.cuenta}, \texttt{i.limite}\} \cup \text{entra}(\texttt{vuelta}) \cup \text{entra}(\texttt{fin}) \\
+\text{entra}(\texttt{vuelta}) &= \{\texttt{i.cuenta}, \texttt{s}\} \cup (\text{entra}(\texttt{mira}) \setminus \{\texttt{i}, \texttt{s}, \texttt{i.cuenta}\}) \\
+\text{entra}(\texttt{fin}) &= \{\texttt{s}\}
+\end{aligned}
+$$
+
+A los nombres de los bloques les falta el `para.1.`, y las cuentas de en medio, `%4` y `%6`, se han quitado, porque nacen y mueren dentro de su bloque. Contestar así a una pregunta sobre un programa, con una ecuación por bloque que dice lo que se sabe en un extremo a partir de lo que se sabe en el otro, es un <Define id="analisis-de-flujo-de-datos">análisis de flujo de datos</Define>.
+
+Para resolverlas se empieza suponiendo que no hay ninguna viva en ningún sitio. Con eso se calcula el lado derecho de cada ecuación y sale otra cosa. Se vuelve a calcular con lo nuevo, y así hasta que en una vuelta entera no cambie nada.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="vueltas-suma" />
+
+En la primera vuelta, en `para.1.vuelta` falta `i.limite`. Los bloques se han mirado del último al primero, y cuando le ha tocado a él todavía no se sabía nada de `para.1.mira`. En la segunda ya se sabe. La tercera sale igual que la segunda, y entonces se cumplen las cuatro ecuaciones y se puede parar.
+
+<Lamina id="lam-ecuaciones-de-flujo" />
+
+<Diseccion id="dis-ecuacion-de-una-cabecera" />
+
+El programa que resuelve las ecuaciones no sabe que son de variables vivas. Lo que cambia de un análisis a otro va aparte, y es esto.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="marco.ts" region="analisis" llamadas={['hacia', 'alEmpezar', 'enElBorde', 'junta', 'cruza']}>
+  1. Si lo que se sabe viene de lo que hay más abajo o de lo que ha pasado antes.
+  2. En las vivas, el conjunto vacío.
+  3. Detrás de `devuelve` no hay ninguna viva. Al entrar en la función, en otros análisis, estarán los parámetros.
+  4. Lo que se hace con lo que llega por dos caminos.
+  5. Lo que cambia al pasar por una línea.
+</Codigo>
+
+## Según por dónde se empiece
+
+<Desarrolla tema="menor-punto-fijo" />
+
+Hemos llegado a unos conjuntos que cumplen las ecuaciones. Que sean los que buscamos es otra cosa, porque podría haber más.
+
+<Predice id="otra-solucion" pregunta="Queremos decir de una variable más que está viva al entrar en `para.1.mira`, y que las cuatro ecuaciones se sigan cumpliendo. ¿Con cuál de estas se puede?">
+  <Opcion>Con `i`</Opcion>
+  <Opcion correcta>Con `hasta`</Opcion>
+  <Opcion>Con ninguna</Opcion>
+  <Respuesta>
+
+Este programa prueba, variable a variable, todas las maneras de decir en qué bloques está viva, y se queda con las que cumplen las ecuaciones.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="soluciones" />
+
+`hasta` tiene dos. Dentro del bucle no la lee nadie, y si se dice que está viva en `para.1.mira` y en `para.1.vuelta` a la vez, no hay ecuación que proteste. Con `i` no se puede, porque la vuelta la escribe.
+
+  </Respuesta>
+</Predice>
+
+En un bucle, dos bloques se pueden dar la razón el uno al otro. En el primero una variable está viva porque lo está en el segundo, que es uno de los siguientes, y en el segundo lo está porque lo está en el primero, y por el camino nadie la escribe. Las ecuaciones se cumplen, y puede que no haya ninguna lectura detrás.
+
+Todas las soluciones son seguras <F id="06-2026-moller-schwartzbach-static-program-analysis" en="cap. 5, pág. 51" />. Con unas se guarda durante el bucle algo que nadie va a leer, y no pasa nada más. La que queremos es la más pequeña, la que solo dice que algo está vivo si no hay más remedio. Se llama <Define id="menor-punto-fijo">menor punto fijo</Define>. {/* sin enlazar: punto fijo */}*Punto fijo*, porque si se calculan otra vez los lados derechos sale lo mismo. *Menor*, porque está contenida en todas las demás.
+
+Es la que hemos encontrado, y ha sido por empezar en el conjunto vacío. Si hubiéramos supuesto que todas están vivas en todas partes y hubiéramos ido quitando, habríamos acabado en la más grande.
+
+## Una escalera con el último peldaño a la vista
+
+<Desarrolla tema="reticulos" />
+
+«Más pequeña» y «juntar» tienen que querer decir algo también cuando lo que se apunta no sean conjuntos. Lo que hace falta es un orden y una manera de juntar.
+
+Con dos variables, lo que se puede decir de un punto son cuatro cosas. Una flecha va de cada una a la que dice un poco más.
+
+$$
+\begin{array}{ccc}
+ & \{\texttt{hasta}, \texttt{s}\} & \\
+\nearrow & & \nwarrow \\
+\{\texttt{hasta}\} & & \{\texttt{s}\} \\
+\nwarrow & & \nearrow \\
+ & \varnothing &
+\end{array}
+$$
+
+Abajo está el conjunto vacío, $\varnothing$, que es por donde se empieza. Entre `{hasta}` y `{s}` no hay flecha, porque ninguno contiene al otro. Juntarlos es subir hasta el primero que está por encima de los dos. Un orden en el que cada dos elementos tienen uno así, que sea el más bajo de los que están por encima de ambos, y otro igual por debajo, es un <Define id="reticulo">retículo</Define>. Los símbolos son $\sqsubseteq$, «está por debajo o es el mismo», $\sqcup$, que es juntar, y $\bot$, el de abajo del todo.
+
+El número de flechas del camino más largo de abajo arriba es la *altura*. Con conjuntos de variables, es el número de variables, porque en cada peldaño hay que añadir una por lo menos. En este dibujo es 2. En una función con cien variables, 100. Lo que importa es que sea finita.
+
+A veces no lo es. Supón que de cada variable queremos saber entre qué dos números está. «De 1 a 1» está por debajo de «de 1 a 2», que está por debajo de «de 1 a 3». Con ese análisis, esto es lo que se sabe de la cuenta del bucle de `suma_cuadrados` en cada vuelta.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="intervalos" />
+
+En L los números se acaban, y esto también acabaría, después de unos nueve trillones de vueltas. Los análisis que hacen esto van subiendo a zancadas. Solo dejan usar unos cuantos números como extremos, y cuando uno crece pasa de golpe al siguiente de esos, o al infinito <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§6.2, págs. 83 y 84" />.
+
+## Que con más nunca salga menos
+
+<Desarrolla tema="funciones-monotonas" />
+
+Una función es *monótona* si, cuando se le da algo que está más arriba, lo que devuelve no baja. Con las vivas se cumple. Si detrás de una línea hay más variables vivas que antes, delante de ella habrá las mismas o más, porque la línea quita siempre la misma y añade siempre las mismas.
+
+Para ver de qué sirve, nada mejor que una regla que no lo sea. En esta, `x` está al entrar en un bloque si no está al salir.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="vaiven.ts" region="regla" resalta="6-9" />
+
+Con un bucle que salta a sí mismo, pasa esto.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="vaiven" />
+
+Con esa ecuación no hay solución que encontrar. `x` estaría en `espera` si y solo si no estuviera.
+
+Si todas las reglas son monótonas y la altura es finita, eso no puede pasar, y se demuestra en unas pocas líneas <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§4.4, pág. 47" />. Llama $f$ a una vuelta entera, la que coge lo que se sabe de todos los bloques y da lo que se sabe después.
+
+La primera vuelta sale de $\bot$, y por debajo de $\bot$ no hay nada, así que solo puede subir o quedarse. Ya sabemos que $\bot \sqsubseteq f(\bot)$. Como $f$ es monótona, a lo que está más arriba le toca un resultado que no está más abajo, y de ahí sale que $f(\bot) \sqsubseteq f(f(\bot))$. Con el mismo razonamiento, la tercera vuelta no baja de la segunda, ni la cuarta de la tercera.
+
+$$
+\bot \sqsubseteq f(\bot) \sqsubseteq f(f(\bot)) \sqsubseteq f(f(f(\bot))) \sqsubseteq \cdots
+$$
+
+Nunca se baja, y solo se puede subir un número finito de veces. En alguna vuelta no se sube, y ahí está el punto fijo.
+
+Falta que sea el menor. Coge otra solución cualquiera, $x$. Está por encima de $\bot$, porque todo lo está. Si a los dos lados se les da una vuelta, a la izquierda sale $f(\bot)$, y a la derecha sale $x$ otra vez, porque es una solución. Luego $f(\bot) \sqsubseteq x$. Se puede repetir las veces que haga falta, y el punto fijo al que hemos llegado también queda por debajo de $x$. El teorema es de Stephen Kleene.
+
+Nuestro programa hace trampa en una cosa. No espera a acabar la vuelta para usar lo nuevo, y cada bloque mira ya lo último que se sabe de los otros. Se llega al mismo sitio, y antes <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.3, págs. 58 a 60" />.
+
+## Volver a mirar solo donde ha cambiado algo
+
+<Desarrolla tema="lista-de-trabajo" />
+
+En la segunda y la tercera vuelta de `suma_cuadrados` se ha vuelto a evaluar `para.1.fin`, que no depende de nadie. En una función con mil bloques, casi todo el trabajo sería como ese.
+
+Se puede llevar una lista con los bloques que falta mirar. Al principio están todos. Se saca uno cualquiera y se evalúa <F id="06-2020-cornell-cs6120-lesson-04-data-flow-analysis" en="«The Data Flow Framework»" />. Si lo que se sabe de él ha cambiado, se apuntan los que dependen de él, y si no ha cambiado no se apunta nada. Cuando la lista se queda vacía se cumplen todas las ecuaciones.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="resuelve.ts" region="lista" llamadas={['lista.shift()', 'if (evalua(bloque))', 'if (!lista.includes(otro))']}>
+  1. Aquí, el primero de la lista.
+  2. `evalua` dice si ha salido algo distinto que la última vez.
+  3. Si ya está esperando, no hace falta apuntarlo dos veces.
+</Codigo>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="lista-suma" />
+
+Han sido seis evaluaciones en lugar de doce. Tenemos además un tope. Cada vez que un bloque cambia sube al menos un peldaño, así que cambia como mucho tantas veces como la altura, y cada cambio hace volver a mirar un bloque por cada flecha que sale de él hacia los que lo usan.
+
+<Ecuacion id="ec-tope-de-la-lista-de-trabajo" />
+
+El resultado no depende del orden en que se saquen los bloques, y lo que se tarda, sí. Con las vivas conviene empezar por el final, para que cada bloque se encuentre ya calculados los siguientes. Con un análisis que vaya hacia delante, al revés. Solo los bucles obligan a volver.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="ordenes" />
+
+`vueltas` y `lista` están en el buen orden, y a su derecha, en el contrario. En `camino`, que no tiene bucles, con el bueno cada bloque se evalúa una sola vez. La última columna sale de probar todos los órdenes que hay.
+
+En el instrumento puedes cambiar el análisis, el orden y la función.
+
+<Instrumento id="ins-marco-de-flujo-de-l" escena="vivas-con-lista" />
+
+## Quién ha escrito lo que se lee
+
+<Desarrolla tema="definiciones-que-alcanzan" />
+
+La segunda pregunta mira hacia atrás en el tiempo. Cuando `para.1.fin` lee `s`, ¿qué línea le ha dado el valor que tiene? A cada línea que escribe una variable se la llama *definición*. Una <Define id="definicion-que-alcanza">definición alcanza</Define> un punto si se puede llegar de la una al otro sin que nadie vuelva a escribir esa variable.
+
+Se va hacia delante, de arriba abajo. Una línea que escribe `s` quita todas las definiciones de `s` que hubiera, y pone la suya.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="definiciones.ts" region="definiciones" llamadas={['enElBorde', 'junta: une', 'despues.delete(definicion)', 'return despues.add']}>
+  1. Los parámetros se escriben al llamar a la función. Se les pone la línea 1.
+  2. Por dos caminos pueden llegar definiciones distintas, y valen las dos.
+  3. Las de esa variable que venían de antes.
+  4. La nueva, con el número de su línea.
+</Codigo>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="definiciones-suma" />
+
+Las líneas son las de `suma.ir`. A la cabecera del bucle llegan dos definiciones de `s`, la de la línea 3, que pone el 0, y la de la línea 14, que es la suma de la vuelta anterior. También hay dos de `i.cuenta`. De `i` y de `i.limite`, una.
+
+Compáralo con la <T id="forma-ssa">forma SSA</T>. En esa misma cabecera había una φ para `s` y otra para `i.cuenta`, y ninguna más. Es el mismo sitio y son las mismas variables, porque una φ hace falta donde se juntan dos definiciones de algo que se va a leer. En SSA cada nombre tiene una sola definición, y preguntar cuál alcanza un punto ya no tiene interés <F id="06-2014-cmu-15411-pfenning-05-dataflow-analysis" en="§6, pág. L5.8" />. Es el trabajo que se ha ahorrado.
+
+Si a una lectura de `x` le llega una sola definición, y es `x = 3`, ahí se puede poner un 3. Y si una lectura no tiene ninguna, alguien se ha olvidado de dar un valor.
+
+## Cuentas que ya están hechas
+
+<Desarrolla tema="expresiones-disponibles" />
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="area.l" />
+
+Cuando se llega a la segunda `n * k`, esa cuenta está hecha. Se hizo al principio y ni `n` ni `k` han cambiado. Si alguien guardó el resultado, no hace falta repetirla. Y en L hay otra ganancia, porque si la primera vez cabía en un `Ent`, la segunda también cabe, y tampoco hay que comprobarlo.
+
+Una expresión está *disponible* en un punto si se ha calculado por todos los caminos que llevan a él y desde entonces no ha cambiado nada de lo que usa. La palabra importante es «todos». Con las vivas bastaba un camino, porque lo peligroso era olvidarse de alguien. Aquí, si por un camino no se ha hecho la cuenta, no hay nada guardado que usar. Al juntar dos caminos hay que quedarse con lo que esté en los dos, que es la intersección, $\cap$.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="disponibles.ts" region="disponibles" resalta="2-4" />
+
+Fíjate en `alEmpezar`. Todas las expresiones de la función.
+
+<Predice id="empezar-sin-nada" pregunta="¿Y si empezáramos con el conjunto vacío, como en las vivas? ¿Sabría el análisis que `n * k` está hecha al llegar al `si`?">
+  <Opcion>Sí, tarda un poco más y llega a lo mismo</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="disponibles-nada" />
+
+A la cabecera del bucle se llega desde `entrada`, donde está hecha, y desde el final de la vuelta, del que al principio no se sabe nada. De lo que está en los dos no queda nada, y con eso se calcula el final de la vuelta. Ya no hay manera de que `n * k` aparezca. Lo que sale también cumple las ecuaciones y también es seguro, y es lo que menos dice.
+
+  </Respuesta>
+</Predice>
+
+Empezando por todas, sale esto.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="disponibles-area" />
+
+En este análisis el retículo está del revés. Decir de más es peligroso y decir de menos es quedarse corto, así que abajo, donde se empieza, está el conjunto con todas las expresiones, y se sube quitando <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.5, pág. 67" />.
+
+A la mejora que aprovecha esto, usar el resultado guardado en vez de repetir la cuenta, se la llama eliminación de subexpresiones comunes. La haremos en <C id="optimizacion" />.
+
+## Un número, o varios
+
+<Desarrolla tema="propagacion-de-constantes-como-analisis" />
+
+Queda la otra pregunta del principio, saber que en un punto una variable vale siempre 3. De cada variable se pueden decir tres clases de cosas. Que todavía no se sabe nada de ella, que vale siempre tal número, o que varía.
+
+$$
+\begin{array}{ccccccc}
+ & & & \text{varía} & & & \\
+ & \nearrow & \nearrow & \uparrow & \nwarrow & \nwarrow & \\
+\cdots & 1 & 2 & 3 & 4 & 5 & \cdots \\
+ & \nwarrow & \nwarrow & \uparrow & \nearrow & \nearrow & \\
+ & & & \text{nada} & & &
+\end{array}
+$$
+
+Es un retículo muy ancho, con todos los números en la fila de en medio, y muy bajo. De abajo arriba hay dos flechas, así que de cada variable se cambia de opinión dos veces como mucho.
+
+Si por un camino llega un 5 y por otro también, es un 5. Si por uno llega un 5 y del otro no se sabe nada, por ahora es un 5, y ya se verá. Si llegan un 0 y un 20, varía.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="constantes.ts" region="junta" />
+
+Con la función de los descuentos de <C id="representacion-intermedia" />, donde quien es socio paga 20 menos, sale esto.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="constantes-precio" />
+
+`margen` vale 5 en los tres bloques. `descuento` vale 0 al entrar en el `si`, y al salir, varía. Es lo que se le escapaba al primer programa de aquel capítulo. Esta fue una de las primeras cosas para las que se usaron los análisis de este tipo, en un trabajo de Gary Kildall de 1973 <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.2, pág. 58" />.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="tres.l" />
+
+<Predice id="siempre-tres" pregunta="`tres` devuelve 3 con cualquiera de los dos valores de `socio`. ¿Lo descubre este análisis?">
+  <Opcion>Sí</Opcion>
+  <Opcion correcta>No, dice que varía</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="constantes-tres" />
+
+Al juntar los caminos, de `x` llegan un 1 y un 2, y de `y`, un 2 y un 1. Las dos varían. Que varíen a la vez, y que cuando una sube la otra baje, no hay dónde apuntarlo.
+
+El análisis junta y después suma. Si sumara por cada camino y juntara después, daría 3 y 3. Un análisis en el que da igual juntar antes o después se llama *distributivo*. El de las vivas lo es <F id="06-2026-moller-schwartzbach-static-program-analysis" en="§5.4, ejercicio 5.26" />, y este no.
+
+  </Respuesta>
+</Predice>
+
+Los compiladores tienen además otras maneras de llegar a un resultado así. Esta es la misma función en C, con `-O1`.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/tres" paso="gcc" />
+
+<Salida ejemplo="analisis-de-flujo-de-datos/tres" paso="clang" />
+
+GCC suma. Clang devuelve 3 sin preguntar por `socio`. <Epi c="observacion">Con `-O2` también lo descubre GCC 15.</Epi>
+
+## Una escritura que puede caer en cualquier sitio
+
+<Desarrolla tema="memoria-en-el-analisis" />
+
+Hasta ahora cada línea decía el nombre de lo que cambiaba. En L es siempre así, porque no hay <T id="puntero">punteros</T>. En C, no.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/memoria" archivo="apunta.c" region="dos" />
+
+<Predice id="leer-otra-vez" pregunta="¿Puede el compilador hacer que `con_puntero` devuelva 1 directamente, sin leer otra vez la memoria?">
+  <Opcion>Sí, acaba de escribir un 1 ahí</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+Esto es lo que devuelve si le damos dos direcciones distintas, y si le damos dos veces la misma.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/memoria" paso="ejecuta" />
+
+Y esto, lo que genera GCC para las dos funciones. `rdi` lleva el primer parámetro, y `rsi`, el segundo.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/memoria" paso="gcc" />
+
+En `con_puntero` escribe el 1, escribe el 2 y vuelve a leer. En `con_variable` devuelve el 1 sin leer nada. Clang hace igual las dos.
+
+  </Respuesta>
+</Predice>
+
+Las dos funciones se distinguen en quién puede tocar cada cosa. Para el análisis, `*q = 2` es una línea que no se sabe qué escribe. Puede cambiar `*p`, y también cualquier otra cosa que esté en memoria y a la que `q` pueda apuntar. Lo que se supiera de todas ellas deja de valer. `x` se salva porque nadie ha tomado su dirección, y ningún puntero puede llevar a ella.
+
+Es muy caro. Una sola escritura por un puntero borra casi todo lo que se había averiguado, y en un programa de C hay una cada pocas líneas. Para perder menos hay que contestar antes a otra pregunta, si dos punteros pueden llevar al mismo sitio. A eso se dedica el <T id="analisis-de-alias" adelanto="averiguar si dos punteros pueden llevar al mismo sitio">análisis de alias</T>, que Pfenning deja para más adelante en su curso porque seguir la pista a la memoria es difícil <F id="06-2014-cmu-15411-pfenning-05-dataflow-analysis" en="§2, pág. L5.2" />. Lo veremos en <C id="optimizacion" />.
+
+## Al otro lado de una llamada
+
+<Desarrolla tema="mas-alla-de-una-funcion" />
+
+Con una llamada pasa algo parecido. Si no se sabe qué hace la función, hay que suponer lo peor. Puede cambiar cualquier variable global, puede escribir en pantalla y puede no devolver dos veces lo mismo.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/resumen" archivo="fuera.c" />
+
+`^=` va mezclando los números en `s`, y evita que el compilador se quite de encima el bucle con una fórmula. `triple(x)` se llama en cada vuelta con la misma `x`. El compilador solo sabe de ella su nombre y sus tipos, y deja la llamada donde está.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/resumen" paso="fuera" />
+
+Ahora la función está en el mismo archivo. Le hemos prohibido copiarla dentro del bucle, con `noinline`, para que siga habiendo una llamada.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/resumen" archivo="dentro.c" />
+
+<Salida ejemplo="analisis-de-flujo-de-datos/resumen" paso="dentro" />
+
+La llamada está antes del bucle, y se hace una vez. GCC ha mirado `triple` por dentro y ha apuntado que no toca la memoria y que con el mismo argumento da siempre lo mismo. Con esa nota le basta. No tiene que volver a mirar la función en cada sitio que la llame.
+
+Esa nota se llama *resumen*. Para hacer los de todo un programa se dibuja el *grafo de llamadas*, con una flecha de cada función a las que llama, y se empieza por las que no llaman a ninguna. Si hay recursión, el resumen de una función depende de sí mismo, y vuelve a hacer falta un punto fijo.
+
+Un resumen es el mismo para todas las llamadas, y eso lo hace poco preciso. Si una función escribe en `i` solo cuando se la llama de cierta manera, el resumen dice que puede escribir en `i`, y quien la llame de otra tiene que creérselo. Se puede hacer uno distinto según quién llame. Con $n$ funciones, serían hasta $n^2$. Si además importa quién llamó a quien llama, $n^3$ <F id="06-2020-cornell-cs6120-lesson-08-global-optimization-loops" en="«Context Sensitivity»" />. Y muchas veces ni siquiera se tienen todas las funciones delante, porque cada archivo se compila por su lado y hay bibliotecas que llegan ya compiladas <F id="06-2020-cornell-cs6120-lesson-08-global-optimization-loops" en="«Open vs. Closed World»" />. Por eso casi todos los compiladores se quedan con resúmenes sencillos, y para ver más allá copian la función pequeña en el sitio de la llamada, donde los análisis de una sola función ya alcanzan.
+
+## Cuatro respuestas para la misma máquina
+
+<Comparativa titulo="Qué cambia de un análisis a otro">
+
+| | Vivas | Definiciones | Disponibles | Constantes |
+|---|---|---|---|---|
+| Pregunta | ¿Se puede leer aún? | ¿Quién lo ha escrito? | ¿Qué cuentas están hechas? | ¿Cuánto vale? |
+| Va | Hacia atrás | Hacia delante | Hacia delante | Hacia delante |
+| Empieza con | Ninguna | Ninguna | Todas | Nada de ninguna |
+| Al juntar | Las de cualquiera | Las de cualquiera | Las que estén en todos | El número, si es el mismo |
+| Si se equivoca | Dice viva de más | Dice definiciones de más | Calla cuentas hechas | Dice que varía |
+
+</Comparativa>
+
+La última fila es la que hay que recordar al usarlos. Cada uno puede equivocarse, y siempre hacia el mismo lado. Un compilador que se apoye en el otro lado, en el que sí se puede confiar, no estropeará ningún programa. En <C id="optimizacion" /> cambiaremos el código de L con estas respuestas en la mano.
+
+## Ejercicios
+
+<Ejercicio id="vivas-de-alterna" titulo="Las vivas de un si con sino, dentro de un bucle" tipo="lapiz">
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="alterna.l" />
+
+Dibuja los bloques, apunta de cada uno qué lee antes de escribirlo y qué escribe, y resuelve las ecuaciones de las vivas. ¿Hay algún bloque del bucle en el que `sube` esté muerta? ¿Y `baja`?
+
+<Pista>
+
+Son siete bloques. El `para` da cuatro, el de antes, el que mira si quedan vueltas, el principio de la vuelta y el de después. El `si` da los otros tres, las dos ramas y el sitio donde se juntan.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="vivas-alterna" />
+
+`sube` está muerta al entrar en la rama que la escribe, y `baja`, al entrar en la suya. En todo lo demás del bucle están vivas las dos, porque desde cualquier punto se puede ir por la otra rama en alguna vuelta.
+
+En esa rama se podría guardar otra cosa en el sitio de `sube` antes de escribirla, si hiciera falta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-peor-orden" titulo="El orden en contra, cada vez peor" tipo="instrumento">
+
+Con `camino`, la lista de trabajo evalúa siete bloques para las vivas en el orden bueno y veinte en el contrario. Escribe en el instrumento una función sin bucles en la que, con las definiciones, el orden contrario cueste por lo menos cuatro veces más que el bueno. ¿Se puede hacer que cueste cien veces más?
+
+<Pista>
+
+En el orden contrario, lo que se averigua en un bloque llega solo hasta los siguientes. ¿Qué forma tiene que tener el grafo para que haya que llevarlo muy lejos?
+
+</Pista>
+
+<Solucion>
+
+Una función larga. Esta tiene ocho `si` en fila.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="cadena.l" />
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="orden-cadena" />
+
+En el orden bueno, cada bloque se evalúa cuando ya se sabe todo de los que necesita, y una vez basta. En el contrario, el primero se evalúa el último, y lo suyo baja un bloque cada vez que se da la vuelta a la lista. Con el doble de `si`, el bueno cuesta el doble y el contrario, más o menos el cuádruple. Alargando la función se llega a cien veces y a las que se quiera.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="vivas-y-necesarias" titulo="Viva y sin hacer falta" tipo="codigo">
+
+En este bucle, `penultimo` no la lee nadie, y `antes` la lee solo la línea que escribe `penultimo`.
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="ultimo.l" />
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="vivas-ultimo" />
+
+`antes` está viva en todo el bucle, y ninguna de las dos sirve para nada. Cambia `vivas.ts` para que no cuente una lectura si lo que se calcula con ella no hace falta. ¿Pasaría lo mismo si la línea fuera `penultimo = antes + 1`?
+
+<Pista>
+
+En `cruza` se sabe qué hace falta detrás de la línea. Si lo que la línea escribe no está ahí, ¿qué lecturas suyas hay que contar? Acuérdate de `sobra`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="analisis-de-flujo-de-datos/marco" archivo="necesarias.diff" />
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="necesarias" />
+
+Una copia que nadie necesita no lee nada, y `antes` desaparece del bucle. Ya se pueden borrar las dos líneas. Pfenning llama a esto *neededness*, si una variable es necesaria, y lo separa de si está viva <F id="06-2014-cmu-15411-pfenning-05-dataflow-analysis" en="§4, pág. L5.3" />.
+
+Con `antes + 1` no se puede. La suma puede no caber, y entonces el programa tiene que pararse, así que `antes` hace falta aunque el resultado no lo lea nadie. Por eso en `SIN_MAS` están las copias y las comparaciones, y las cuentas no.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="solo-el-signo" titulo="Un análisis que solo sabe de signos" tipo="diseno">
+
+Diseña un análisis que diga de cada `Ent` si es negativo, cero o positivo. Dibuja su retículo, di qué se hace al juntar dos caminos y escribe las tablas de `+`, `-`, `*` y `/`. ¿En qué casos se pierde información? ¿Para qué le serviría a un compilador de L?
+
+<Pista>
+
+Empieza por el retículo de las constantes y cambia la fila de en medio. En las tablas hará falta una respuesta para «puede ser cualquiera».
+
+</Pista>
+
+<Solucion>
+
+El retículo es el de las constantes con tres elementos en medio, −, 0 y +. Al juntar dos signos distintos sale «cualquiera», `?`. Las tablas se pueden sacar probando con todos los números de −6 a 6.
+
+<Salida ejemplo="analisis-de-flujo-de-datos/marco" paso="signos" />
+
+La suma de un positivo y un negativo puede dar cualquier cosa, y la resta de dos positivos también. La multiplicación no pierde nada. En la división, 1 entre 2 es 0 en L, así que dos positivos dan un positivo o un cero. «nada» es que no hay resultado, porque el programa se para.
+
+Las tablas valen para todos los números y no solo para los trece que se han probado, y eso hay que razonarlo aparte. Un desbordamiento no las estropea, porque en L después de uno no hay ningún valor del que hablar.
+
+Le sirve para quitar comprobaciones. Si el divisor es positivo no hay que mirar si es cero. Y añadiendo a la fila de en medio «positivo o cero» y «negativo o cero» se perdería menos, porque al juntar un 0 y un + no habría que rendirse.
+
+</Solucion>
+
+</Ejercicio>

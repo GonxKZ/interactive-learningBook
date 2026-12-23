@@ -344,7 +344,7 @@
     background: var(--papel-hundido);
   }
 
-  .coh-hoja[data-caducada] .coh-dato > * {
+  .coh-hoja[data-caducada] > .coh-casillas > .coh-dato > * {
     padding-inline: 0.1em;
     background: var(--papel-hundido);
   }

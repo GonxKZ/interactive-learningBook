@@ -1,6 +1,7 @@
 /** Lo que se mueve de un paso a otro y lo que puede mandar el lector. */
 import type { IdPieza } from '#dominio/compartido/identificadores.ts';
 import { estaVivo } from '#dominio/laboratorios/lab03/fallos/consultas.ts';
+import { mesaDeFallos } from '#dominio/laboratorios/lab03/fallos/mesa.ts';
 import {
   ID_DE_CEROS,
   idDeMarco,
@@ -150,6 +151,10 @@ function ordenesDe({ nombre, regiones, tabla }: Proceso): readonly Orden[] {
   ];
 }
 
+/** Con la memoria llena, `fork` contesta que no y todo se queda como estaba. */
+const seNiega = (estado: EstadoDeFallos, accion: AccionDeFallos): boolean =>
+  mesaDeFallos.motor.reducir(estado, accion).sucesos.some(({ tipo }) => tipo === 'fork-sin-sitio');
+
 /** Lo que no se hace tocando una página: escribir, devolver, crear un hijo y terminar. */
 export function accionesDelLector(estado: EstadoDeFallos): readonly AccionDeFallos[] {
   if (estado.enCurso !== null) return [];
@@ -160,5 +165,7 @@ export function accionesDelLector(estado: EstadoDeFallos): readonly AccionDeFall
     padre === undefined || hijo === undefined || vivos.length >= PROCESOS_MAXIMOS
       ? []
       : [{ tipo: 'fork', proceso: padre.nombre, hijo }];
-  return [...vivos.flatMap(ordenesDe), ...crear].map((orden) => ({ tipo: 'mandar', orden }));
+  return [...vivos.flatMap(ordenesDe), ...crear]
+    .map((orden) => ({ tipo: 'mandar', orden }) as const)
+    .filter((accion) => !seNiega(estado, accion));
 }

@@ -40,8 +40,6 @@ const DECIMAL_DE_PAGINA = 4096;
 
 // ── Los procesos ──
 
-const LO_QUE_SE_VE = { nada: '', ceros: 'cero' } as const;
-
 /** La ventana de una página: de puntos si no hay nada detrás, con el número del marco si se ve uno. */
 function Ventana({
   pagina: { como, marco, laQuiere },
@@ -61,7 +59,7 @@ function Ventana({
       onClick={leer}
       {...pieza(id)}
     >
-      <b data-valor>{como === 'nada' || como === 'ceros' ? LO_QUE_SE_VE[como] : marco}</b>
+      {como === 'nada' ? <b /> : <b data-valor>{como === 'ceros' ? 'cero' : marco}</b>}
     </span>
   );
 }
@@ -278,10 +276,12 @@ function Archivo({ nombre, estado, pieza }: { readonly nombre: string } & SoloEs
 
 // ── Las cuentas ──
 
+const cuantos = (numero: number, uno: string, varios: string): string =>
+  `${numero} ${numero === 1 ? uno : varios}`;
+
 function Cuentas({ estado, pieza }: SoloEstado) {
-  const { menores, mayores } = estado.cuentas;
+  const { accesos, menores, mayores } = estado.cuentas;
   const { tope } = loQueCabe(estado);
-  const total = menores + mayores;
   return (
     <div className="fal-cuentas" {...pieza('cuentas')}>
       {Object.entries(tresCuentas(estado)).map(([nombre, paginas]) => (
@@ -294,7 +294,11 @@ function Cuentas({ estado, pieza }: SoloEstado) {
         </span>
       ))}
       <span className="fal-fallos" data-valor>
-        {`${total} ${total === 1 ? 'fallo' : 'fallos'}${mayores === 0 ? '' : `, ${mayores} ${mayores === 1 ? 'mayor' : 'mayores'}`}`}
+        {[
+          cuantos(accesos, 'acceso', 'accesos'),
+          cuantos(menores + mayores, 'fallo', 'fallos'),
+          ...(mayores === 0 ? [] : [cuantos(mayores, 'mayor', 'mayores')]),
+        ].join(', ')}
       </span>
     </div>
   );
@@ -314,7 +318,9 @@ function Vista({ estado, configuracion, pieza, actuar, escena }: Props) {
         ))}
       </div>
       <div className="fal-derecha">
-        {configuracion.detalle === 'pasos' && <ElFallo estado={estado} pieza={pieza} />}
+        {(configuracion.detalle === 'pasos' || estado.enCurso !== null) && (
+          <ElFallo estado={estado} pieza={pieza} />
+        )}
         <Ram estado={estado} pieza={pieza} />
         {archivos.map((nombre) => (
           <Archivo key={nombre} nombre={nombre} estado={estado} pieza={pieza} />

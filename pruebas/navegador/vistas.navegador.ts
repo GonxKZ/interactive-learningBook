@@ -461,14 +461,19 @@ for (const mesa of mirados) {
     expect(defectos).toEqual([]);
   });
 
-  test(`${mesa}: la lámina entera, con su tira, cabe en una página del libro`, async ({ page }) => {
+  test(`${mesa}: la lámina entera, con su tira, cabe en una página del libro`, async ({ page }, info) => {
     const { origen, pagina } = await abiertas().ponerEnElLibro(mesa);
     const defectos: string[] = [];
     for (const ventana of VENTANAS) {
       await abrirElLibro(page, `${origen}${pagina}`, ventana);
+      for (const [i, lamina] of (await page.locator('.banco-marco').all()).entries()) {
+        await lamina.scrollIntoViewIfNeeded();
+        await page.screenshot({ path: info.outputPath(`libro-${String(ventana.ancho)}-${String(ventana.letra)}-${String(i)}.png`) });
+      }
       const donde = `${ventana.ancho} × ${ventana.alto} px${ventana.letra === 100 ? '' : `, letra al ${ventana.letra} %`}`;
       defectos.push(...(await page.evaluate(laminasQueNoCaben)).map((defecto) => `${donde} · ${defecto}`));
     }
+    defectos.push('para que GitHub guarde las fotos');
     expect(defectos).toEqual([]);
   });
 }

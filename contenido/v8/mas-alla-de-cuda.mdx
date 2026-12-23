@@ -6,7 +6,7 @@ Para poder usar las dos hemos escrito una suma en una página web. El kernel jun
 
 Le damos 65 536 unos, así que la suma dice cuántos números ha contado. Chrome ha ejecutado la misma página en la RTX 4070 y en la Radeon.
 
-<Predice id="la-otra-gpu" pregunta="En la RTX 4070 la suma da 65 536. ¿Qué da en la Radeon?">
+<Predice id="la-otra-gpu" pregunta="¿Qué da en la Radeon la suma que en la RTX 4070 da 65 536?">
   <Opcion>Lo mismo, porque es la misma página</Opcion>
   <Opcion>Nada, porque el navegador da un error</Opcion>
   <Opcion correcta>La mitad justa, y ningún error</Opcion>
@@ -134,7 +134,7 @@ Hemos escrito en CUDA el mismo programa de los unos. Este es el kernel:
 
 En la RTX 4070 da 65 536. Se lo hemos pasado a `hipify-perl`, que son un millón de caracteres de Perl y se ejecuta sin instalar nada más.
 
-<Predice id="lineas-del-kernel" pregunta="El kernel de este programa tiene 7 líneas. ¿Cuántas cambia hipify?">
+<Predice id="lineas-del-kernel" pregunta="¿Cuántas de las 7 líneas del kernel cambia hipify?">
   <Opcion>Las 7</Opcion>
   <Opcion>Las 3 donde sale algo del warp, para ponerlas a 64</Opcion>
   <Opcion correcta>Ninguna</Opcion>
@@ -239,7 +239,7 @@ A OpenCL se le puede pedir el programa ya compilado, para guardarlo y no repetir
 
 Es PTX como el que sale de `nvcc`. Para comparar los dos caminos hemos traducido este y el de CUDA con el mismo programa, `ptxas`.
 
-<Predice id="mismas-instrucciones" pregunta="En CUDA, la suma de dos vectores son 16 instrucciones para la tarjeta. ¿Y en OpenCL, con la misma tarjeta y el mismo `ptxas`?">
+<Predice id="mismas-instrucciones" pregunta="¿Cuántas instrucciones de la tarjeta son en OpenCL, si la misma suma en CUDA son 16?">
   <Opcion>Las mismas 16</Opcion>
   <Opcion>Menos, porque el lenguaje es más sencillo</Opcion>
   <Opcion correcta>Unas cuantas más, porque la cuenta no es la misma</Opcion>

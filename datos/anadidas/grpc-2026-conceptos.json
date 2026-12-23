@@ -3,7 +3,7 @@
   "title": "Core concepts, architecture and lifecycle",
   "authors": ["gRPC Authors"],
   "year": 2026,
-  "first_year": 2015,
+  "first_year": 2020,
   "edition": "commit a71aa72, del 21 de diciembre de 2026",
   "opened": "2026-12-23",
   "chapters": ["llamadas-remotas"],

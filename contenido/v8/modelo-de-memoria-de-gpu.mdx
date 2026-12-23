@@ -60,7 +60,7 @@ El programa que acierta está igual de mal que el otro. Si alguien añade unos c
 
 Hay dos preguntas distintas, y conviene separarlas.
 
-La <T id="coherencia-de-cache">coherencia</T> habla de una sola dirección. Una memoria es coherente si todos los accesos a esa dirección se pueden poner en fila, con los de cada hilo en su orden, de forma que cada lectura devuelva lo último que se escribió antes que ella en la fila <F id="17-2023-cmu-15418-lec10-coherence" en="pág. 14" />. El total del cerrojo no la cumplía.
+La <T id="coherencia-de-cache">coherencia</T> habla de una sola dirección. Pide que lo que escribe un hilo acabe llegando a los demás, y que todos vean las escrituras en el mismo orden, sin que nadie pase de un valor nuevo a otro anterior <F id="17-2023-cmu-15418-lec10-coherence" en="pág. 15" />. El total del cerrojo cumplía lo segundo, porque una copia que se queda vieja no va hacia atrás. Lo primero no, y cada bloque se quedó con su cuenta.
 
 La <T id="consistencia-de-memoria">consistencia</T> habla de varias direcciones, y de en qué orden se ven desde fuera los accesos que hace un hilo <F id="17-2025-stanford-cs149-memory-consistency" en="págs. 22 y 24" />. Un hilo escribe una carta y después pone un aviso para que se sepa que está. Son dos variables, y aunque todas las lecturas fueran a la L2 y nadie tuviera copias, faltaría saber si otro hilo puede ver el aviso antes que la carta.
 
@@ -120,9 +120,9 @@ De momento interesa la primera columna. Las otras tres llevan vallas, y volverem
 
 <Desarrolla tema="lo-que-se-ve-en-ada" />
 
-<Epi c="observacion">Tres de las cuatro salen, y las tres son cosa del hardware, porque el SASS tiene los accesos en su sitio.</Epi> Ocurren entre una vez de cada cincuenta mil y una de cada doscientas mil. Un programa que mandara mil cartas por segundo se encontraría con un aviso sin carta cada dos o tres minutos, y no habría manera de repetirlo a propósito.
+<Epi c="observacion">Tres de las cuatro salen, y las tres son cosa del hardware. Hemos mirado el SASS de los kernels que las lanzan, y los accesos están en su sitio.</Epi> Ocurren entre una vez de cada cincuenta mil y una de cada doscientas mil. Un programa que mandara mil cartas por segundo con la memoria así de cargada se encontraría con un aviso sin carta cada dos o tres minutos, y no habría manera de repetirlo a propósito.
 
-El adelanto es el que más extraña, porque parece que un hilo lee el futuro. Lo que ocurre es que el hilo manda la lectura y, sin esperar a que vuelva, manda la escritura. Son dos peticiones a sitios distintos, y la segunda puede llegar antes que la primera.
+El adelanto es el que más extraña, porque parece que un hilo lee el futuro. Lo más probable es que el hilo mande la lectura y, sin esperar a que vuelva, mande la escritura. Son dos peticiones a sitios distintos, y la segunda puede llegar antes que la primera.
 
 Con las dos variables en la misma línea, el aviso sin carta no sale:
 
@@ -322,7 +322,7 @@ En la salida de los arreglos, la última línea dice que con el total declarado 
 
 Lo que no hace es ordenar una variable con otra. El mismo apartado aclara que las instrucciones no cambian de sitio, pero que lo que hacen en la memoria sí puede hacerlo. En la salida de las variantes, el aviso con `volatile` falla más o menos lo mismo que con `relaxed`.
 
-El cerrojo con el total `volatile` tiene ese mismo problema, porque el 0 con el que se suelta puede adelantar por el camino al total recién escrito. En la prueba del aviso ocurre más o menos una vez de cada cien mil, así que en cien mil sumas es fácil no verlo. NVIDIA recomienda usar los atómicos `relaxed` en su lugar, que además pueden ser más rápidos <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.4.2" />. Lo que `volatile` hace y no hace en C++ está en <C id="registros-del-hardware">el capítulo sobre hablar con el hardware</C>.
+El cerrojo con el total `volatile` tiene ese mismo problema, porque el 0 con el que se suelta puede adelantar por el camino al total recién escrito. En la prueba del aviso ocurre más o menos una vez de cada doscientas mil, así que en cien mil sumas es fácil no verlo. NVIDIA recomienda usar los atómicos `relaxed` en su lugar, que además pueden ser más rápidos <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.4.2" />. Lo que `volatile` hace y no hace en C++ está en <C id="registros-del-hardware">el capítulo sobre hablar con el hardware</C>.
 
 ## Lo que dicen las reglas
 
@@ -334,7 +334,7 @@ El modelo de PTX no describe cachés ni colas. Se mira una ejecución ya termina
 
 | Regla | Qué pide | Dónde ha salido |
 | --- | --- | --- |
-| Coherencia | Si una escritura va antes que otra de la misma variable, quedan guardadas en ese orden | El total del cerrojo |
+| Coherencia | Si una escritura va antes que otra de la misma variable, quedan guardadas en ese orden | Las cien mil sumas del cerrojo arreglado |
 | Vallas `sc` | Las vallas `seq_cst` se pueden poner en fila sin contradecir lo demás | El cruce |
 | Atomicidad | Nadie escribe entre la lectura y la escritura de un atómico, si son moralmente fuertes | El 1 del cerrojo |
 | Nada sale del aire | Un valor no se puede justificar a sí mismo | El adelanto, cuando lo que se escribe depende de lo leído |
@@ -467,7 +467,7 @@ Escribe un kernel que sume un vector entero de una vez, sin lanzar otro para jun
 
 <Codigo ejemplo="modelo-de-memoria-de-gpu/ultimo" archivo="ultimo.cu" region="kernel" />
 
-El orden tiene que ser `acq_rel`. La parte de `release` hace que la suma del bloque se vea antes que su apunte en el contador, y la de `acquire`, que el último lea las sumas de los demás y no lo que hubiera en su L1. El último solo encuentra lo que dejó el penúltimo, pero cada apunte se hace encima del anterior y la cadena llega hasta el primero.
+El orden tiene que ser `acq_rel`. La parte de `release` hace que la suma del bloque se vea antes que su apunte en el contador, y la de `acquire`, que el último lea las sumas de los demás y no lo que hubiera en su L1. El último solo encuentra lo que dejó el penúltimo, pero cada apunte se hace encima del anterior y la cadena llega hasta el primero <F id="17-2026-nvidia-ptx-isa-9-5" en="§8.9.2" />.
 
 Nadie espera a nadie, así que funciona con cualquier número de bloques. Lo hemos lanzado dos mil veces con cada orden:
 

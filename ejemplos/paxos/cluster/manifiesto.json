@@ -1,0 +1,27 @@
+{
+  "id": "paxos/cluster",
+  "titulo": "El Cluster de «500 Lines», con cientos de semillas",
+  "archivos": [
+    "cluster.py",
+    "probar.py",
+    "LICENSE-500lines.txt"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Cuántas veces acaba",
+      "orden": "python3 probar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e insiste en la buena"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

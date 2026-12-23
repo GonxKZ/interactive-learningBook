@@ -1,0 +1,37 @@
+{
+  "id": "paxos/cluster",
+  "huella": "e50a1239354c8ce50a5d8384d551b34bc19fc846e8182ff4176c01f2c72e19a8",
+  "huellas": {
+    "manifiesto": "e69979836377b95ff8397b23325965fbdf9be51c64dada35d1e1248c74f8429b",
+    "archivos": [
+      {
+        "nombre": "cluster.py",
+        "huella": "73a0b359d73f708811d69d909e80341db5d3f1dd5dfbeadebdaf82f61ac97367"
+      },
+      {
+        "nombre": "probar.py",
+        "huella": "ebfe1605de16d6137cbb61d88f2184878ab995787a65031fb049ab778a3f64d7"
+      },
+      {
+        "nombre": "LICENSE-500lines.txt",
+        "huella": "e56869e7e1a132e69e2ae610c6ba83afd30269d3464b6204de7732354de91546"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:28:08.930Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "probar",
+      "orden": "python3 probar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de 100 veces, cuántas acaban      sin pérdidas   pierde el 5 %   dos órdenes\ncomo está publicado                         92              31             0\nsigue con lo que hay                        98              79             0\ny repite si se lo piden                    100              90             0\ne insiste en la buena                      100             100             0\n",
+      "errores": ""
+    }
+  ]
+}

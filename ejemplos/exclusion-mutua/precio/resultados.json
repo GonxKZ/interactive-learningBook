@@ -1,0 +1,40 @@
+{
+  "id": "exclusion-mutua/precio",
+  "huella": "dad68416ab5601246c6e1207191f22c7346b97ffdcdad69c7ec8e02929c07d76",
+  "huellas": {
+    "manifiesto": "9ca320e53f6deb673743743c59198e7d1f3c90e1d0a3c1d95d386fbe2bb0bc5a",
+    "archivos": [
+      {
+        "nombre": "algoritmos.h",
+        "huella": "1528a85f999e22dac6ba627c0e95ca2a646fadc25f80747eccc32d85bd89ab70"
+      },
+      {
+        "nombre": "precio.cpp",
+        "huella": "ca578c2d41447e7a592c5cd68d58d457c37cc0843bdd18ba8e54128237e568f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:43:35.336Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.29
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra precio.cpp -o precio && ./precio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Peterson, 2 hilos         192 bytes   17.3 ns      0 perdidas\npanadería, 2 hilos        256 bytes   23.8 ns      0 perdidas\npanadería, 8 hilos       1024 bytes   33.3 ns      0 perdidas\npanadería, 64 hilos      8192 bytes  252.6 ns      0 perdidas\nrápida, 64 hilos         4288 bytes   29.7 ns      0 perdidas\nintercambio                64 bytes   11.7 ns      0 perdidas\n",
+      "errores": ""
+    }
+  ]
+}

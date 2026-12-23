@@ -1,0 +1,22 @@
+{
+  "id": "exclusion-mutua/precio",
+  "titulo": "Lo que cuesta entrar",
+  "archivos": [
+    "algoritmos.h",
+    "precio.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cuando no hay nadie más",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra precio.cpp -o precio && ./precio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^intercambio +64 bytes +\\d+\\.\\d ns +0 perdidas$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

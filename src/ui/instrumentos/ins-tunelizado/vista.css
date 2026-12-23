@@ -1,0 +1,343 @@
+@layer componentes {
+  /*
+   * El camino va de lado en la pared y hacia abajo en el suelo. Todo se coloca con dos medidas: a lo largo del camino,
+   * en unidades de la historia, y a lo ancho, por calles.
+   */
+  .tunel {
+    --alto: var(--alto-de-dibujo, 30rem);
+    /* De 0 a 1 mientras dura el paso, también hacia atrás. */
+    --parte: clamp(0, var(--paso, 9999) - var(--este-paso) + 1, 1);
+    --al-pie: 3.25rem;
+    --cabecera: 1.5rem;
+    --margen: 2rem;
+    --para-calles: calc(var(--alto) - var(--al-pie) - var(--cabecera));
+    /* Lo que mide una unidad: la mayor con la que cabe el camino, y las bolas en sus calles. */
+    --u: min(
+      calc((100cqi - var(--margen) - 0.5rem) / var(--largo)),
+      calc(var(--para-calles) / (var(--calles) * var(--ancho) * 1.15))
+    );
+    --via: max(1.5rem, min(calc(var(--para-calles) / var(--calles)), calc(1.4 * var(--ancho) * var(--u))));
+    --diametro: calc(var(--ancho) * var(--u));
+    box-sizing: border-box;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    max-block-size: calc(var(--alto) + 2 * var(--contorno));
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tunel p {
+    margin: 0;
+  }
+
+  .tunel i {
+    font-style: normal;
+  }
+
+  .tunel-mundo {
+    position: relative;
+    block-size: calc(var(--cabecera) + var(--calles) * var(--via));
+    inline-size: calc(var(--margen) + var(--largo) * var(--u));
+    margin-inline: auto;
+  }
+
+  /* — Las calles ———————————————————————————————————————————————————————————————— */
+
+  .tunel-calle {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(var(--cabecera) + var(--calle) * var(--via));
+    block-size: var(--via);
+    border-block-start: var(--trazo) dotted var(--linea-firme);
+    /* Se toca por su nombre y por sus bolas. Donde cruza la pared, se toca la pared. */
+    pointer-events: none;
+  }
+
+  .tunel-calle > :not([data-antes]) {
+    pointer-events: auto;
+  }
+
+  .tunel-nombre {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: grid;
+    align-content: center;
+    inline-size: var(--margen);
+    color: var(--tinta-secundaria);
+  }
+
+  .tunel-bola,
+  .tunel-cuerpo {
+    position: absolute;
+    box-sizing: border-box;
+    inset-inline-start: calc(var(--margen) + (var(--x) - var(--desde)) * var(--u));
+    inset-block-start: calc((var(--via) - var(--diametro)) / 2);
+    inline-size: var(--diametro);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  /* Lo que se vio en un destello. */
+  .tunel-bola {
+    border: 1.5px solid var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* Donde estaba en el destello anterior. */
+  .tunel-bola[data-antes] {
+    border: 1px dashed var(--linea-firme);
+    background: none;
+  }
+
+  .tunel-bola.tunel-iba {
+    inset-block-start: calc(var(--cabecera) + (var(--calle) + 0.5) * var(--via) - var(--diametro) / 2);
+    border: 1.5px dashed var(--tinta);
+  }
+
+  .tunel-cuerpo {
+    /* En camino, entre donde estaba y donde está. */
+    --ahora: calc(var(--venia) + (var(--x) - var(--venia)) * var(--parte));
+    --por: calc(var(--de-calle) + (var(--calle) - var(--de-calle)) * var(--parte));
+    z-index: 3;
+    inset-inline-start: calc(var(--margen) + (var(--ahora) - var(--desde)) * var(--u));
+    inset-block-start: calc(var(--cabecera) + (var(--por) + 0.5) * var(--via) - var(--diametro) / 2);
+    background: radial-gradient(
+      circle at 35% 30%,
+      color-mix(in oklch, var(--acento) 45%, var(--papel-elevado)),
+      var(--acento) 65%
+    );
+    box-shadow: 0 2px 4px -1px var(--sombra-de-papel);
+  }
+
+  /* Por pequeños que sean, se aciertan con el dedo. */
+  .tunel-cuerpo::after,
+  .tunel-sin-mirar::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    inline-size: max(100%, 1.5rem);
+    block-size: max(100%, 1.5rem);
+    translate: -50% -50%;
+  }
+
+  /* — Lo que no ha mirado nadie ————————————————————————————————————————————————— */
+
+  .tunel-sin-mirar {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inset-block: 3px;
+    inset-inline-start: calc(var(--margen) + (var(--x) - var(--desde)) * var(--u));
+    inline-size: calc(var(--mide) * var(--u));
+    background: repeating-linear-gradient(135deg, var(--tinta-secundaria) 0 1px, transparent 1px 5px);
+  }
+
+  .tunel-sin-mirar > b {
+    padding-inline: 2px;
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  /* — La pared ——————————————————————————————————————————————————————————————————— */
+
+  .tunel-pared {
+    position: absolute;
+    box-sizing: border-box;
+    inset-block: 0;
+    inset-inline-start: calc(var(--margen) + (var(--x) - var(--desde)) * var(--u));
+    inline-size: calc(var(--mide) * var(--u));
+    background: var(--papel-hundido);
+  }
+
+  .tunel-pared > b {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    translate: -50%;
+    line-height: calc(var(--cabecera) - 2px);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .tunel-cara {
+    position: absolute;
+    z-index: 2;
+    inset-block: var(--cabecera) 0;
+    inset-inline-start: calc(var(--margen) + (var(--x) - var(--desde)) * var(--u) - 1.5px);
+    inline-size: 3px;
+    background: var(--tinta);
+  }
+
+  /* La zona del dedo va hacia fuera, para que las de las dos caras no se junten. */
+  .tunel-cara::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -4px;
+    inline-size: 1.5rem;
+  }
+
+  .tunel-cara[data-cual='2']::after {
+    inset-inline: -4px auto;
+  }
+
+  .tunel-cara[data-tocada] {
+    outline: 3px solid var(--acento);
+  }
+
+  /* — El suelo: lo mismo, hacia abajo ———————————————————————————————————————————————— */
+
+  .tunel[data-cae] {
+    --margen: 2.25rem;
+    --para-calles: calc(100cqi - var(--margen));
+    --u: min(
+      calc((var(--alto) - var(--al-pie) - var(--cabecera) - 0.25rem) / var(--largo)),
+      calc(var(--para-calles) / (var(--calles) * var(--ancho) * 1.15))
+    );
+    --via: max(1.5rem, min(calc(var(--para-calles) / var(--calles)), 5rem));
+  }
+
+  .tunel[data-cae] .tunel-mundo {
+    block-size: calc(var(--cabecera) + var(--largo) * var(--u));
+    inline-size: calc(var(--margen) + var(--calles) * var(--via));
+  }
+
+  .tunel[data-cae] .tunel-calle {
+    inset-block: 0;
+    inset-inline: calc(var(--calle) * var(--via)) auto;
+    block-size: auto;
+    inline-size: var(--via);
+    border-block-start: 0;
+    border-inline-start: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .tunel[data-cae] .tunel-nombre {
+    inset-block: 0 auto;
+    inline-size: 100%;
+    block-size: var(--cabecera);
+    text-align: center;
+  }
+
+  .tunel[data-cae] .tunel-bola {
+    inset-block-start: calc(var(--cabecera) + (var(--x) - var(--desde)) * var(--u));
+    inset-inline-start: calc((var(--via) - var(--diametro)) / 2);
+  }
+
+  .tunel[data-cae] .tunel-iba {
+    inset-inline-start: calc((var(--calle) + 0.5) * var(--via) - var(--diametro) / 2);
+  }
+
+  .tunel[data-cae] .tunel-cuerpo {
+    inset-block-start: calc(var(--cabecera) + (var(--ahora) - var(--desde)) * var(--u));
+    inset-inline-start: calc((var(--por) + 0.5) * var(--via) - var(--diametro) / 2);
+  }
+
+  .tunel[data-cae] .tunel-sin-mirar {
+    inset-inline: 3px;
+    inset-block: calc(var(--cabecera) + (var(--x) - var(--desde)) * var(--u)) auto;
+    inline-size: auto;
+    block-size: calc(var(--mide) * var(--u));
+  }
+
+  .tunel[data-cae] .tunel-pared {
+    inset-inline: 0;
+    inset-block: calc(var(--cabecera) + (var(--x) - var(--desde)) * var(--u)) auto;
+    inline-size: auto;
+    block-size: calc(var(--mide) * var(--u));
+    border-block: 2px solid var(--tinta);
+  }
+
+  /* Sigue por debajo de lo que se dibuja. */
+  .tunel[data-cae] .tunel-pared[data-rota] {
+    border-block-end: 2px dashed var(--linea-firme);
+  }
+
+  /* El grosor va escrito encima del suelo, donde no hay ninguna calle. */
+  .tunel[data-cae] .tunel-pared > b {
+    inset-block: auto calc(100% + 2px);
+    inset-inline: auto 0;
+    translate: none;
+    line-height: 1.25rem;
+  }
+
+  /* Un suelo muy fino también se acierta con el dedo. */
+  .tunel[data-cae] .tunel-pared::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: max(100%, 1.5rem);
+    translate: 0 -50%;
+  }
+
+  /* Lo que hay que moverla por cada lado. La raya gruesa es la corta, y cada número va por fuera del suelo. */
+  .tunel-salida {
+    position: absolute;
+    z-index: 2;
+    box-sizing: border-box;
+    inset-block-start: calc(var(--cabecera) + (var(--x) - var(--desde)) * var(--u));
+    inset-inline-start: calc((var(--calle) + 0.35) * var(--via));
+    block-size: calc(var(--mide) * var(--u));
+    border-inline-start: 1.5px dashed var(--tinta-secundaria);
+    pointer-events: none;
+  }
+
+  .tunel-salida[data-hacia='detras'] {
+    inset-inline-start: calc((var(--calle) + 0.65) * var(--via));
+  }
+
+  .tunel-salida[data-corta] {
+    border-inline-start: 3px solid var(--tinta);
+  }
+
+  .tunel-salida > b {
+    position: absolute;
+    inset-block-end: calc(100% + 2px);
+    translate: -50%;
+    line-height: 1.25rem;
+  }
+
+  .tunel-salida[data-hacia='detras'] > b {
+    inset-block: calc(100% + 2px) auto;
+  }
+
+  /* — Las cien salidas ———————————————————————————————————————————————————————————— */
+
+  .tunel-cien {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .tunel-cien > p {
+    line-height: 1.125rem;
+  }
+
+  .tunel-fila {
+    position: relative;
+    display: flex;
+    block-size: 1.125rem;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .tunel-fila > [data-atraviesan] {
+    background: var(--tinta-secundaria);
+  }
+
+  /* La de esta historia. */
+  .tunel-fila::after {
+    content: '';
+    position: absolute;
+    inset-block: -3px;
+    inset-inline-start: calc(var(--salida) * 100%);
+    inline-size: 3px;
+    translate: -50%;
+    background: var(--acento);
+    outline: 1.5px solid var(--papel-elevado);
+  }
+}

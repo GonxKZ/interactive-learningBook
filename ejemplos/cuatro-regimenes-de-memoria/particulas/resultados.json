@@ -1,8 +1,8 @@
 {
   "id": "cuatro-regimenes-de-memoria/particulas",
-  "huella": "7e9c32a2623461e08c73ea58d55f886019f3b3f84df529418260e63d6bed9286",
+  "huella": "36811944926f98881e0f732e970ef7c8e923a63469d7142d75eff611e250f367",
   "huellas": {
-    "manifiesto": "d9622b227db6a8122ac334dd6d85acfc028c6c2e07101751ab0eb06483afa8bc",
+    "manifiesto": "739257e7f2bb5348d6b240e402e4faac943f51a2d4091e9cef6f67d7466d6672",
     "archivos": [
       {
         "nombre": "particulas.c",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "medir.py",
-        "huella": "b1cf06c38f673e9a9dc7bf417e35d74d77bc55fe62ea1cc194c1f372de820565"
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
       },
       {
         "nombre": "todos.txt",
@@ -30,10 +30,11 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:55:18.721Z",
+  "ejecutado": "2026-12-23T14:48:13.544Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
     "javac": "javac 21.0.13.1",
     "linux": "Linux 7.0.0-48-generic",
     "python3": "Python 3.14.4",
@@ -44,7 +45,7 @@
     "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 53.12
+    "carga": 51.44
   },
   "pasos": [
     {
@@ -57,10 +58,18 @@
     },
     {
       "id": "tabla",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 -DARENA particulas.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Particulas.java && python3 medir.py 3 < todos.txt",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 -DARENA particulas.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Particulas.java && python3 medir.py 4 < todos.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nC, malloc y free             0.70 s      10 MiB                1053\nC, arena                     0.10 s      10 MiB                1045\nRust, Box                    0.86 s      10 MiB                1059\nRust, Rc                     0.99 s      10 MiB                1450\nJava, Serial y 128 MiB       0.78 s      81 MiB               15684\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nC, malloc y free              0.73 s   0.01 s       5 MiB               1057\nC, arena                      0.12 s   0.00 s       5 MiB               1057\nRust, Box                     0.84 s   0.01 s       5 MiB               1072\nRust, Rc                      0.97 s   0.00 s       7 MiB               1461\nJava, Serial y 128 MiB        0.68 s   0.11 s      81 MiB              15641\n",
+      "errores": ""
+    },
+    {
+      "id": "recolector",
+      "orden": "javac Particulas.java && java -XX:+UseSerialGC -Xmx128m -Xlog:gc:file=r Particulas > n; grep -o '[0-9.,]*ms$' r | tr , . | awk '{s += $1} END {printf \"%d pausas, que suman %.0f ms\\n\", NR, s}'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "27 pausas, que suman 204 ms\n",
       "errores": ""
     }
   ]

@@ -1,8 +1,8 @@
 {
   "id": "cuatro-regimenes-de-memoria/arbol",
-  "huella": "e483089ca61353c0602f0d9fa93214497f45e6a906055dd240159694147a5a91",
+  "huella": "aa74aacf0917cae11846cf82f4bd70eea783e5583a11ecf93cb3e2790729cb59",
   "huellas": {
-    "manifiesto": "59bdcd84486cd7c5e0a6c8d6f15d321e2913fbc22c95091e4e5ce76947808fe0",
+    "manifiesto": "673cb5ec86b04dc376834e85916cd8d2f235a2eccdbd84c8cc46fc8eb0cfb600",
     "archivos": [
       {
         "nombre": "arbol.c",
@@ -29,8 +29,12 @@
         "huella": "07596bb48ff4f38a2f8de02dd9ef97105bce4c2babbc492b021f081eb8d6f158"
       },
       {
+        "nombre": "brk.py",
+        "huella": "23391efe49eec94297525ff5bba51e16a0fd1e2165f30381513f5b6da8c1716a"
+      },
+      {
         "nombre": "medir.py",
-        "huella": "b1cf06c38f673e9a9dc7bf417e35d74d77bc55fe62ea1cc194c1f372de820565"
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
       },
       {
         "nombre": "todos.txt",
@@ -50,7 +54,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:15:34.509Z",
+  "ejecutado": "2026-12-23T15:02:00.429Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -62,10 +66,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1497,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 72.02
+    "carga": 51.28
   },
   "pasos": [
     {
@@ -78,18 +82,18 @@
     },
     {
       "id": "tabla",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Arbol.java && python3 medir.py 3 < todos.txt",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Arbol.java && python3 medir.py 4 < todos.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nC, malloc y free             9.65 s      33 MiB              222822\nC, arena                     0.56 s      17 MiB                4163\nRust, Box                   10.36 s      34 MiB              222831\nRust, Rc                    11.59 s      50 MiB              354603\nJava, Serial y 128 MiB       1.71 s     113 MiB               24041\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nC, malloc y free              6.47 s   1.53 s      33 MiB             222832\nC, arena                      0.41 s   0.02 s      17 MiB               4176\nRust, Box                     8.40 s   1.52 s      34 MiB             222844\nRust, Rc                      8.96 s   2.10 s      50 MiB             354608\nJava, Serial y 128 MiB        1.39 s   0.17 s     113 MiB              24065\n",
       "errores": ""
     },
     {
       "id": "brk",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && strace -e trace=brk -o t ./malloc > n && echo \"como viene, $(grep -c brk t) llamadas a brk\" && GLIBC_TUNABLES=glibc.malloc.trim_threshold=1073741824 strace -e trace=brk -o t ./malloc > n && echo \"sin devolver nada, $(grep -c brk t)\"",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && strace -e trace=brk -o t ./malloc > n && echo \"como viene: $(python3 brk.py < t)\" && GLIBC_TUNABLES=glibc.malloc.trim_threshold=1073741824 strace -e trace=brk -o t ./malloc > n && echo \"sin devolver nada: $(python3 brk.py < t)\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "como viene, 10787 llamadas a brk\nsin devolver nada, 251\n",
+      "salida": "como viene: 10787 llamadas, 3875 para bajar, 1360 de ellas 128 KiB justos\nsin devolver nada: 251 llamadas, 0 para bajar, 0 de ellas 128 KiB justos\n",
       "errores": ""
     },
     {
@@ -97,7 +101,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && python3 medir.py 3 < umbral.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nComo viene                   7.81 s      33 MiB              222821\nSin devolver nada            7.31 s      33 MiB                8717\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nComo viene                    6.32 s   1.34 s      33 MiB             222830\nSin devolver nada             6.05 s   0.06 s      33 MiB               8726\n",
       "errores": ""
     },
     {
@@ -105,7 +109,7 @@
       "orden": "javac Arbol.java && python3 medir.py 3 < java.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\n32 MiB                       3.88 s      70 MiB               13117\n48 MiB                       2.35 s      86 MiB               17192\n64 MiB                       2.07 s      98 MiB               20308\n128 MiB                      1.52 s     112 MiB               24058\n512 MiB                      1.67 s     198 MiB               45975\n2 GiB                        1.79 s     198 MiB               45983\nSin recolector, 2 GiB        4.01 s    1579 MiB              399516\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\n32 MiB                        3.92 s   0.13 s      70 MiB              13136\n48 MiB                        2.19 s   0.14 s      86 MiB              17244\n64 MiB                        1.76 s   0.20 s      98 MiB              20321\n128 MiB                       1.38 s   0.20 s     113 MiB              24092\n512 MiB                       1.25 s   0.29 s     198 MiB              45996\n2 GiB                         1.17 s   0.28 s     198 MiB              45983\nSin recolector, 2 GiB         1.46 s   2.48 s    1579 MiB             399512\n",
       "errores": ""
     },
     {
@@ -121,7 +125,7 @@
       "orden": "javac Arbol.java && echo 'Java, altura 4: java -XX:+UseSerialGC -Xmx128m Arbol 4' | python3 medir.py 3",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nJava, altura 4               0.20 s      37 MiB                4835\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nJava, altura 4                0.10 s   0.06 s      38 MiB               4830\n",
       "errores": ""
     },
     {
@@ -129,7 +133,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && python3 medir.py 2 < python.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nC, malloc y free             1.80 s      10 MiB               39525\nPython                       9.90 s      21 MiB               39600\nPython, sin buscar ciclos    9.88 s      21 MiB               39609\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nC, malloc y free              1.44 s   0.27 s       9 MiB              39536\nPython                       10.67 s   0.32 s      21 MiB              39612\nPython, sin buscar ciclos     8.90 s   0.31 s      21 MiB              39630\n",
       "errores": ""
     }
   ]

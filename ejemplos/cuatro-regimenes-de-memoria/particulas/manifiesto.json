@@ -28,7 +28,7 @@
     {
       "id": "tabla",
       "titulo": "Los cinco, tres veces cada uno",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 -DARENA particulas.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Particulas.java && python3 medir.py 3 < todos.txt",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 -DARENA particulas.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Particulas.java && python3 medir.py 4 < todos.txt",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -38,6 +38,17 @@
       "limites": {
         "segundos": 300,
         "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "recolector",
+      "titulo": "Lo que tarda el recolector en Java",
+      "orden": "javac Particulas.java && java -XX:+UseSerialGC -Xmx128m -Xlog:gc:file=r Particulas > n; grep -o '[0-9.,]*ms$' r | tr , . | awk '{s += $1} END {printf \"%d pausas, que suman %.0f ms\\n\", NR, s}'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pausas, que suman"
+        }
       }
     }
   ],

@@ -1,25 +1,27 @@
-"""Ejecuta cada programa varias veces y se queda con la vez que menos procesador ha gastado."""
+"""Ejecuta varios programas por turnos y se queda con la vez que menos procesador ha gastado cada uno."""
 
-import os
 import shlex
+import subprocess
 import sys
+from pathlib import Path
 
 
 # region: mide
 def mide(orden):
-    pid = os.posix_spawnp(orden[0], orden, os.environ, file_actions=SIN_SALIDA)
-    _, estado, uso = os.wait4(pid, 0)
-    if estado != 0:
-        sys.exit(f"ha fallado: {orden}")
-    return uso.ru_utime + uso.ru_stime, uso.ru_maxrss // 1024, uso.ru_minflt
+    apunta = ["/usr/bin/time", "-o", "cuenta", "-f", "%U %S %M %R"]
+    subprocess.run([*apunta, *orden], stdout=subprocess.DEVNULL, check=True)
+    programa, nucleo, kib, fallos = Path("cuenta").read_text().split()
+    return float(programa), float(nucleo), int(kib) // 1024, int(fallos)
+
+
+def por_turnos(ordenes, vueltas):
+    veces = [[mide(orden) for orden in ordenes] for _ in range(vueltas)]
+    return [min(suyas, key=lambda una: una[0] + una[1]) for suyas in zip(*veces)]
 # endregion
 
 
-SIN_SALIDA = [(os.POSIX_SPAWN_OPEN, 1, os.devnull, os.O_WRONLY, 0)]
-VECES = int(sys.argv[1])
-
-print(f"{'':26}{'CPU':>9}{'memoria':>12}{'fallos de página':>20}")
-for linea in sys.stdin:
-    nombre, orden = linea.strip().split(": ")
-    segundos, mib, fallos = min(mide(shlex.split(orden)) for _ in range(VECES))
-    print(f"{nombre:26}{segundos:7.2f} s{mib:8} MiB{fallos:20}")
+nombres, ordenes = zip(*(linea.strip().split(": ") for linea in sys.stdin))
+print(f"{'':26}{'programa':>10}{'núcleo':>9}{'memoria':>12}{'fallos de página':>19}")
+for nombre, medida in zip(nombres, por_turnos([shlex.split(una) for una in ordenes], int(sys.argv[1]))):
+    programa, nucleo, mib, fallos = medida
+    print(f"{nombre:26}{programa:8.2f} s{nucleo:7.2f} s{mib:8} MiB{fallos:19}")

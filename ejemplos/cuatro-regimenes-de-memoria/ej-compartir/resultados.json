@@ -1,6 +1,6 @@
 {
   "id": "cuatro-regimenes-de-memoria/ej-compartir",
-  "huella": "5cd1d8970a59f56e508e4b2b6a44ef49932c671beb653106e7edbc7c80dc27d8",
+  "huella": "7f5b99c5847b26b94890b19bf4102662d3625d7b22139b3d27512dcf50590c96",
   "huellas": {
     "manifiesto": "08e9a49de7ab4a6e7699ff15245514f0c3144300bc2fa20a207c63ecfea573bd",
     "archivos": [
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "medir.py",
-        "huella": "b1cf06c38f673e9a9dc7bf417e35d74d77bc55fe62ea1cc194c1f372de820565"
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
       },
       {
         "nombre": "dos.txt",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:50:39.965Z",
+  "ejecutado": "2026-12-23T14:46:22.160Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -31,10 +31,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 63.42
+    "carga": 51.28
   },
   "pasos": [
     {
@@ -42,7 +42,7 @@
       "orden": "rustc --edition 2024 -O compartir.rs && rustc --edition 2024 -O copiar.rs && python3 medir.py 3 < dos.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nRc                           0.02 s      11 MiB                2523\nBox                          1.05 s     488 MiB              124625\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nRc                            0.00 s   0.01 s      11 MiB               2535\nBox                           0.23 s   0.72 s     488 MiB             124637\n",
       "errores": ""
     }
   ]

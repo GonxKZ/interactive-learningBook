@@ -1,6 +1,6 @@
 {
   "id": "cuatro-regimenes-de-memoria/ej-indices",
-  "huella": "537c3f2a7c25d0d03ad6ba5e9ef11a3b173efe37a55e4ca6715dccd28b7d1c2e",
+  "huella": "77f84bbc92e50cc8190bb8148bac445ee9907d5bec430adb09db1b240fc059fa",
   "huellas": {
     "manifiesto": "e05937b684f1789950bcce596bf9c0b1091e48adc225ebf9374166f77da81550",
     "archivos": [
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "medir.py",
-        "huella": "b1cf06c38f673e9a9dc7bf417e35d74d77bc55fe62ea1cc194c1f372de820565"
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
       },
       {
         "nombre": "dos.txt",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T13:50:45.886Z",
+  "ejecutado": "2026-12-23T14:46:42.480Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -36,10 +36,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 63.42
+    "carga": 51.15
   },
   "pasos": [
     {
@@ -55,7 +55,7 @@
       "orden": "gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O indices.rs && ./indices && python3 medir.py 3 < dos.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "67283631 nodos\n                                CPU     memoria    fallos de página\nC, con punteros              0.45 s      17 MiB                4164\nRust, con índices            1.09 s      10 MiB                2130\n",
+      "salida": "67283631 nodos\n                            programa   núcleo     memoria   fallos de página\nC, con punteros               0.43 s   0.02 s      17 MiB               4175\nRust, con índices             1.04 s   0.01 s      10 MiB               2142\n",
       "errores": ""
     }
   ]

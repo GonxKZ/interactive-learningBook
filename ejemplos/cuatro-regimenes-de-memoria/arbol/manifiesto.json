@@ -8,6 +8,7 @@
     "con-rc.rs",
     "Arbol.java",
     "arbol.py",
+    "brk.py",
     "medir.py",
     "todos.txt",
     "umbral.txt",
@@ -33,7 +34,7 @@
     {
       "id": "tabla",
       "titulo": "Los cinco, tres veces cada uno",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Arbol.java && python3 medir.py 3 < todos.txt",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Arbol.java && python3 medir.py 4 < todos.txt",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -48,7 +49,7 @@
     {
       "id": "brk",
       "titulo": "Cuántas veces cambia el programa de tamaño",
-      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && strace -e trace=brk -o t ./malloc > n && echo \"como viene, $(grep -c brk t) llamadas a brk\" && GLIBC_TUNABLES=glibc.malloc.trim_threshold=1073741824 strace -e trace=brk -o t ./malloc > n && echo \"sin devolver nada, $(grep -c brk t)\"",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && strace -e trace=brk -o t ./malloc > n && echo \"como viene: $(python3 brk.py < t)\" && GLIBC_TUNABLES=glibc.malloc.trim_threshold=1073741824 strace -e trace=brk -o t ./malloc > n && echo \"sin devolver nada: $(python3 brk.py < t)\"",
       "espera": {
         "clase": "exito",
         "salida": {

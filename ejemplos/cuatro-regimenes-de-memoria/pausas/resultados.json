@@ -1,6 +1,6 @@
 {
   "id": "cuatro-regimenes-de-memoria/pausas",
-  "huella": "456aea8f95a7f08a90b6d5843a0af50ca44844bb1ffd94a9951543b10f890bd8",
+  "huella": "05f7338653ff1cd4793e54a062ebbeeab55b1de12103a90fa2cb334cc044db05",
   "huellas": {
     "manifiesto": "5df5ba77c62f87af62f267753c4657980004f25d43c06478a9a0d444fc140380",
     "archivos": [
@@ -18,7 +18,7 @@
       },
       {
         "nombre": "medir.py",
-        "huella": "b1cf06c38f673e9a9dc7bf417e35d74d77bc55fe62ea1cc194c1f372de820565"
+        "huella": "8800f006aed3ae831bec9f45a7590dfae2f709871746074a7013f3d6d0175313"
       },
       {
         "nombre": "tres.txt",
@@ -26,7 +26,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T14:02:55.370Z",
+  "ejecutado": "2026-12-23T14:49:49.388Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -36,10 +36,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 72.02
+    "carga": 56.36
   },
   "pasos": [
     {
@@ -47,7 +47,7 @@
       "orden": "javac Arbol.java && for g in Serial G1 Z; do java -XX:+Use\"$g\"GC $([ $g = Z ] && echo -XX:+ZGenerational) -Xmx256m -Xlog:gc,gc+phases:file=r Arbol > n; python3 resume.py $g < r; done",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Serial    22 pausas, la de en medio 1.03 ms, la mayor 158.41 ms\nG1        12 pausas, la de en medio 3.40 ms, la mayor 74.62 ms\nZ        101 pausas, la de en medio 0.03 ms, la mayor 0.09 ms\n",
+      "salida": "Serial    22 pausas, la de en medio 1.25 ms, la mayor 102.51 ms\nG1        12 pausas, la de en medio 6.35 ms, la mayor 71.57 ms\nZ         99 pausas, la de en medio 0.03 ms, la mayor 0.06 ms\n",
       "errores": ""
     },
     {
@@ -55,7 +55,7 @@
       "orden": "javac Arbol.java && python3 medir.py 3 < tres.txt",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                                CPU     memoria    fallos de página\nSerial                       2.06 s     135 MiB               29911\nG1                           2.14 s     216 MiB               50611\nZGC                          3.78 s     263 MiB               67076\n",
+      "salida": "                            programa   núcleo     memoria   fallos de página\nSerial                        1.38 s   0.23 s     136 MiB              29947\nG1                            1.42 s   0.40 s     216 MiB              50617\nZGC                           2.73 s   0.96 s     302 MiB              76938\n",
       "errores": ""
     },
     {
@@ -63,7 +63,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 soltar.c -o s && ./s",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "soltar 524287 nodos: 29.4 ms\n",
+      "salida": "soltar 524287 nodos: 25.2 ms\n",
       "errores": ""
     }
   ]

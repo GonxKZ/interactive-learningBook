@@ -1,16 +1,20 @@
 {
   "id": "subsuncion-de-restricciones/miente",
-  "huella": "fdd86d4187507d1e8c92f8e578c0d2914cd4f2bd9b28abf214d13adac11fe26d",
+  "huella": "09c9a89d2ce999ade9c8165e2a95f5b4fbfbe755706d668867132f3aefd3aafc",
   "huellas": {
-    "manifiesto": "899d5696634fcae90ca15e6d6d1c91039485094d9ea1ccb88e67f36f5d5755a8",
+    "manifiesto": "aa8569313b4ef9f94d50444747d04cef592366de4d1342e83e133a15916f0ec3",
     "archivos": [
       {
         "nombre": "miente.cpp",
         "huella": "2516b08d13a620006cbf2d641a5e2dd5abc7d2d2475ae3db6a895790980fff9a"
+      },
+      {
+        "nombre": "biblioteca.cpp",
+        "huella": "059e8eba9481b23f26a19802364d5ff15438bdbde543512baf6e327365070a72"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:42:40.718Z",
+  "ejecutado": "2026-12-23T16:34:38.851Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -49,6 +53,22 @@
       "senal": null,
       "salida": "",
       "errores": "miente.cpp:7:61: error: invalid operands to binary expression ('const SinIgual' and 'const SinIgual')\n    7 |     bool operator==(Caja const& otra) const { return dentro == otra.dentro; }\n      |                                                      ~~~~~~ ^  ~~~~~~~~~~~\nmiente.cpp:24:29: note: in instantiation of member function 'Caja<SinIgual>::operator==' requested here\n   24 |     return Caja<SinIgual>{} == Caja<SinIgual>{};\n      |                             ^\n1 error generated.\n"
+    },
+    {
+      "id": "biblioteca",
+      "orden": "g++ -std=c++23 -Wall -Wextra biblioteca.cpp -o biblioteca && ./biblioteca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector   == true   copiar true\noptional == false  copiar false\n",
+      "errores": ""
+    },
+    {
+      "id": "biblioteca-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra biblioteca.cpp -o biblioteca && ./biblioteca",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vector   == true   copiar true\noptional == false  copiar false\n",
+      "errores": ""
     }
   ]
 }

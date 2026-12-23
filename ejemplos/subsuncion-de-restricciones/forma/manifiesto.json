@@ -3,7 +3,8 @@
   "titulo": "Un concepto hecho de otros",
   "determinista": true,
   "archivos": [
-    "forma.cpp"
+    "forma.cpp",
+    "proteger.cpp"
   ],
   "pasos": [
     {
@@ -44,6 +45,46 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "proteger",
+      "titulo": "La condición de delante protege, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra proteger.cpp -o proteger && ./proteger",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "proteger-clang",
+      "titulo": "La condición de delante protege, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra proteger.cpp -o proteger && ./proteger",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "suelto",
+      "titulo": "Sin nada delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTO proteger.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is not a class, struct, or union type"
+      }
+    },
+    {
+      "id": "suelto-clang",
+      "titulo": "Sin nada delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTO proteger.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "type 'int' cannot be used prior to '::'"
       }
     }
   ]

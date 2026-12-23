@@ -1,16 +1,20 @@
 {
   "id": "subsuncion-de-restricciones/forma",
-  "huella": "508dc386b40374dc2328ce2f404a4072faa01f3d3cc67f4ce513c4b07c9fdb2e",
+  "huella": "f25835266e0744325036baba83af89a1e9f912c87bcb212e098eaee81c4e25a5",
   "huellas": {
-    "manifiesto": "d9bff9f4236cd223b0aef0fd117ddb1ce051300df492b526e51268dad842b7d9",
+    "manifiesto": "2d966e73cdedeeb047ad620dd16ee549135fb14735dc1cecf40470f5b58637d9",
     "archivos": [
       {
         "nombre": "forma.cpp",
         "huella": "37ac2743c3cdd97b9bb3bc88809795eadb98919ede7c6d262aca8ea0f21e08e6"
+      },
+      {
+        "nombre": "proteger.cpp",
+        "huella": "468454c84f9fd164aaf32148777dc7e428c635cbc1529e710c3a3a54e274dd41"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:40:33.326Z",
+  "ejecutado": "2026-12-23T16:33:25.311Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -49,6 +53,38 @@
       "senal": null,
       "salida": "",
       "errores": "forma.cpp:22:5: error: call to 'ver' is ambiguous\n   22 |     ver(7);\n      |     ^~~\nforma.cpp:14:6: note: candidate function [with auto:1 = int]\n   14 | void ver(Corto auto) { std::println(\"número corto\"); }\n      |      ^\nforma.cpp:16:6: note: candidate function [with auto:1 = int]\n   16 | void ver(Entero auto) { std::println(\"entero\"); }\n      |      ^\n1 error generated.\n"
+    },
+    {
+      "id": "proteger",
+      "orden": "g++ -std=c++23 -Wall -Wextra proteger.cpp -o proteger && ./proteger",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "proteger-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra proteger.cpp -o proteger && ./proteger",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n",
+      "errores": ""
+    },
+    {
+      "id": "suelto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DSUELTO proteger.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "proteger.cpp: In instantiation of ‘constexpr bool grande() [with T = int]’:\nproteger.cpp:11:27:   required from here\n   11 | concept Suelto = grande<T>();\n      |                  ~~~~~~~~~^~\nproteger.cpp:4:34: error: ‘int’ is not a class, struct, or union type\n    4 | constexpr bool grande() { return sizeof(typename T::tipo) > 4; }\n      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "suelto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DSUELTO proteger.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "proteger.cpp:4:50: error: type 'int' cannot be used prior to '::' because it has no members\n    4 | constexpr bool grande() { return sizeof(typename T::tipo) > 4; }\n      |                                                  ^\nproteger.cpp:11:18: note: in instantiation of function template specialization 'grande<int>' requested here\n   11 | concept Suelto = grande<T>();\n      |                  ^\nproteger.cpp:11:18: note: while substituting template arguments into constraint expression here\n   11 | concept Suelto = grande<T>();\n      |                  ^~~~~~~~~~~\nproteger.cpp:16:24: note: while checking the satisfaction of concept 'Suelto<int>' requested here\n   16 |     std::println(\"{}\", Suelto<int>);\n      |                        ^~~~~~~~~~~\nproteger.cpp:11:18: error: substitution into constraint expression resulted in a non-constant expression\n   11 | concept Suelto = grande<T>();\n      |                  ^~~~~~~~~~~\nproteger.cpp:16:24: note: while checking the satisfaction of concept 'Suelto<int>' requested here\n   16 |     std::println(\"{}\", Suelto<int>);\n      |                        ^~~~~~~~~~~\nproteger.cpp:11:18: note: subexpression not valid in a constant expression\n   11 | concept Suelto = grande<T>();\n      |                  ^\n2 errors generated.\n"
     }
   ]
 }

@@ -1,12 +1,12 @@
 {
   "id": "subsuncion-de-restricciones/ejercicios",
-  "huella": "69205f6ef160696b146f8498d6addca474b999f30423ef62a0dac402259a7524",
+  "huella": "5a4d6f3e1ab80cd7e295978850ab56df672ba41d3f02886df838172acd5f511c",
   "huellas": {
     "manifiesto": "7857209fb4074cc2e0d21f3ac060a3008d85e10268217178fe31da9aaec72693",
     "archivos": [
       {
         "nombre": "pares.cpp",
-        "huella": "dfdaa668edad9ea67fa4fc4eba04b61b0f3c07b46ff84eb50cf5de17ec4f7eca"
+        "huella": "331b357ae63e58120bd4db61ddb6c3c6cae9d6171d7813cb5935ac19a1f96b4d"
       },
       {
         "nombre": "guardar.cpp",
@@ -22,7 +22,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:44:39.650Z",
+  "ejecutado": "2026-12-23T16:33:48.541Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",

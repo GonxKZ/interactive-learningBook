@@ -3,7 +3,8 @@
   "titulo": "Dos cajas que se comparan",
   "determinista": true,
   "archivos": [
-    "miente.cpp"
+    "miente.cpp",
+    "biblioteca.cpp"
   ],
   "pasos": [
     {
@@ -44,6 +45,28 @@
       "espera": {
         "clase": "no-compila",
         "diagnostico": "invalid operands to binary expression"
+      }
+    },
+    {
+      "id": "biblioteca",
+      "titulo": "Dos clases de la biblioteca, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra biblioteca.cpp -o biblioteca && ./biblioteca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector   == true   copiar true\noptional == false  copiar false"
+        }
+      }
+    },
+    {
+      "id": "biblioteca-clang",
+      "titulo": "Dos clases de la biblioteca, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra biblioteca.cpp -o biblioteca && ./biblioteca",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vector   == true   copiar true\noptional == false  copiar false"
+        }
       }
     }
   ]

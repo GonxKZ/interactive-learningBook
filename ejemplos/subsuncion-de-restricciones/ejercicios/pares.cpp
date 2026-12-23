@@ -1,5 +1,6 @@
 #include <concepts>
 #include <print>
+#include <type_traits>
 
 template <typename T> concept E = std::integral<T>;
 template <typename T> concept S = sizeof(T) <= 4;

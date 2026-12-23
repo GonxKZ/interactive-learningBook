@@ -551,8 +551,41 @@
     }
   }
 
-  /* Con dos historias, además, lo que ocupa cada cosa va debajo de su nombre. */
+  /* Y si además el teléfono es pequeño, lo que iba al lado va debajo. */
   @container vista (max-width: 7rem) {
+    .caida {
+      font-size: 0.5625rem;
+    }
+
+    .caida__linea,
+    .caida__firma {
+      padding-inline-start: 1ch;
+      text-indent: -1ch;
+    }
+
+    .caida__linea {
+      padding-inline-start: calc(1ch + 0.1875rem);
+    }
+
+    .caida__cuerpo > .caida__linea {
+      margin-inline-start: 0.5ch;
+    }
+
+    .caida__vuelta {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .caida__zona[data-cual='monton'] > .caida__objeto {
+      flex-direction: column;
+      gap: 0;
+      block-size: calc(2 * var(--renglon));
+      line-height: calc(var(--renglon) - 1px);
+    }
+
+    .caida__mandos > .caida__tiron:nth-of-type(-n + 3) {
+      grid-column: span 3;
+    }
+
     .caida__ocupa {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: var(--renglon) calc(var(--renglon) - 0.1875rem) 0.1875rem;
@@ -588,7 +621,7 @@
     }
 
     .caida__mandos {
-      grid-template-columns: minmax(0, 1fr) repeat(5, auto);
+      grid-template-columns: minmax(0, 1fr) repeat(5, minmax(2.75rem, auto));
     }
 
     .caida__mandos > button {

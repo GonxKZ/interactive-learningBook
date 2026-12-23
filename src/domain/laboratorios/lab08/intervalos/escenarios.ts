@@ -85,7 +85,7 @@ const losDosExtremos: Escena = {
   horizonte: 12,
   fotogramas: [0, 2, 9],
   prediccion: {
-    pregunta: 'Cambia el elemento 3. ¿Cuántas casillas tiene que cambiar la tabla de sumas?',
+    pregunta: '¿Cuántas casillas tiene que cambiar la tabla de sumas si cambia el elemento 3?',
     opciones: ['Una, la suya', 'Unas pocas', 'Casi todas'],
     segun: 'las-dos-historias',
     correcta: ([, tabla]) => enCual(coste(tabla, 'escrituras', 1), 2, 32),
@@ -154,7 +154,7 @@ const cubrirUnTramo: Escena = {
   horizonte: 6,
   fotogramas: [0, 1, 2, 3],
   prediccion: {
-    pregunta: 'Son catorce elementos. ¿Cuántas casillas hay que leer?',
+    pregunta: '¿Cuántas casillas hay que leer para sumar los catorce elementos?',
     opciones: ['Dos', 'Seis', 'Catorce'],
     segun: 'esta-historia',
     correcta: ([final]) => enCual(coste(final, 'lecturas'), 3, 10),
@@ -203,9 +203,9 @@ const cuandoBastaElArray: Escena = {
     configuracion: { ...FENWICK, inicial: SESENTA_Y_CUATRO, programa: A_PARTES_IGUALES },
   },
   horizonte: 30,
-  fotogramas: [0, 3, 8, 14],
+  fotogramas: [0, 3, 6, 9],
   prediccion: {
-    pregunta: 'Sumando las cuatro operaciones, ¿cuál toca menos líneas de caché?',
+    pregunta: '¿Cuál toca menos líneas de caché, sumando las cuatro operaciones?',
     opciones: ['El array', 'El de Fenwick', 'Las mismas los dos'],
     segun: 'las-dos-historias',
     correcta: ([array, fenwick]) => compara(coste(array, 'lineas'), coste(fenwick, 'lineas')),
@@ -249,7 +249,7 @@ const laNotaPendiente: Escena = {
   horizonte: 8,
   fotogramas: [0, 1, 3, 5],
   prediccion: {
-    pregunta: 'Cuando se ha leído el 6, ¿cuántos de los dieciséis tienen ya el 5 sumado en su casilla?',
+    pregunta: '¿Cuántos de los dieciséis tienen ya el 5 sumado en su casilla cuando se ha leído el 6?',
     opciones: ['Dos', 'Ocho', 'Los dieciséis'],
     segun: 'esta-historia',
     correcta: ([final]) => enCual(alDia(final), 5, 12),

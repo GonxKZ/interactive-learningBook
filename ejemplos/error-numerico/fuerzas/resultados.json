@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/fuerzas",
+  "huella": "daee1c3cc959a09bf3f7f2cb8ab1fa1eab68e86bc5f0243f38c42fb32bac0172",
+  "huellas": {
+    "manifiesto": "16fd553a68ed141f47297dc0d9d5ebff5cf444e509c5507272b5dc86789aad6a",
+    "archivos": [
+      {
+        "nombre": "fuerzas.c",
+        "huella": "24ba8f6a56ef1e1b77df4c6253a301b22fe9f94c4f35d96f46e6712779ab6fbd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:43:04.390Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 fuerzas.c -o fuerzas -lm && ./fuerzas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la partícula 1 tiene 12 vecinas\n  la empujan -24.2386074 en un orden y -24.2386055 en el otro\n  la diferencia es 0.0000019 y se permiten 0.0000666\nde 4096 partículas, 2783 no coinciden y 0 se salen de lo permitido\nla que más se acerca gasta el 23 % de su margen\nla más rodeada tiene 24 vecinas\n",
+      "errores": ""
+    }
+  ]
+}

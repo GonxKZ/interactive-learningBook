@@ -1,0 +1,73 @@
+{
+  "id": "sin-sistema-operativo/entero-pequeno",
+  "titulo": "Las cuatro partículas del segundo capítulo, con campos de un byte, en Linux y en un Cortex-M4",
+  "archivos": [
+    "caja.c",
+    "caja.h",
+    "linux.c",
+    "chip.c",
+    "arranque.c",
+    "enlazado.ld",
+    "emular.py",
+    "traza.txt",
+    "traza-con-signo.txt"
+  ],
+  "pasos": [
+    {
+      "id": "linux",
+      "titulo": "En este ordenador",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 caja.c linux.c -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella 3bd5f"
+        }
+      }
+    },
+    {
+      "id": "chip",
+      "titulo": "En un Cortex-M4 emulado: el programa es el de la traza, y esto es lo que dejó en la SRAM",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c chip.c arranque.c -o caja.elf && head -n 1 traza.txt | sha256sum --check --quiet && tail -n +2 traza.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella, en 0x20000000: 0x3c5e1"
+        }
+      }
+    },
+    {
+      "id": "sin-signo",
+      "titulo": "En este ordenador, pidiendo que char no tenga signo",
+      "orden": "gcc -std=c23 -O2 -funsigned-char caja.c linux.c -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella 3c5e1"
+        }
+      }
+    },
+    {
+      "id": "con-signo",
+      "titulo": "En el Cortex-M4 emulado, con signed char",
+      "orden": "sed -i 's/^  char /  signed char /' caja.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -nostdlib -fuse-ld=lld -Wl,-T,enlazado.ld caja.c chip.c arranque.c -o con-signo.elf && head -n 1 traza-con-signo.txt | sha256sum --check --quiet && tail -n +2 traza-con-signo.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "huella, en 0x20000000: 0x3bd5f"
+        }
+      }
+    },
+    {
+      "id": "tamano",
+      "titulo": "Lo que ocupa el programa entero para el chip",
+      "orden": "llvm-size con-signo.elf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con-signo.elf"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

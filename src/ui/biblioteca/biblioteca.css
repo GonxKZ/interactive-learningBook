@@ -398,6 +398,7 @@ a:focus-visible {
 }
 
 .ficha__aviso-comercial,
+.ficha__aviso-anadida,
 .ficha__aviso-copia {
   margin: var(--e4) 0;
   padding: var(--e3) var(--e4);
@@ -411,6 +412,7 @@ a:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.ficha__aviso-anadida,
 .ficha__aviso-copia {
   background: var(--papel-elevado);
 }

@@ -1,9 +1,9 @@
 #include <stdio.h>
 
 // region: precios
-// Nanosegundos. Una lectura y una escritura en la memoria de vídeo, y un
-// OUT, que son 11 ciclos de un 386 a 20 MHz.
-enum { LEER = 1000, ESCRIBIR = 300, OUT = 11 * 50 };
+// Nanosegundos que se tarda en leer de la memoria de vídeo, en escribir
+// en ella y en hacer un OUT, en las mejores tarjetas que midió Abrash.
+enum { LEER = 1000, ESCRIBIR = 300, OUT = 800 };
 enum { FOTOGRAMA = 1000000000 / 60, PIXELES = 320 * 240 };
 // endregion
 
@@ -14,6 +14,7 @@ static void contar(const char *que, long ns) {
 
 int main(void) {
     contar("un color, píxel a píxel     ", PIXELES * ESCRIBIR);
+    contar("un color, de dos en dos      ", PIXELES / 2 * ESCRIBIR);
     contar("un color, de cuatro en cuatro", PIXELES / 4 * ESCRIBIR);
     contar("el fondo, con los latches   ",
            PIXELES / 4 * (long)(LEER + ESCRIBIR));

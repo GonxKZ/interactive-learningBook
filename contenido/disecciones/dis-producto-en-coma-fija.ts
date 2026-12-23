@@ -169,7 +169,10 @@ const diseccion: Diseccion = {
           pasa: 'En un x86 la instrucción de dividir falla y el sistema mata el programa.',
         },
       ],
-      cita: { recurso: 'id-software-1997-linuxdoom-1-10', lugar: 'm_fixed.c, FixedDiv2' },
+      cita: {
+        recurso: '15_lib_1997_abrash_graphics_programming_black_book_complete',
+        lugar: 'cap. 52, «Three Keys to Realtime Animation Performance»',
+      },
     },
     {
       id: 'entre/ancho',

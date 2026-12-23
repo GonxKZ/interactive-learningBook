@@ -14,6 +14,8 @@ int main(void) {
     float xf = 100, yf = 0;
     const float cf = cosf((float)grado), sf = sinf((float)grado);
 
+    printf("seno de un grado: %.3f pasos, se guarda %d\n",
+           sin(grado) * 65536, s);
     puts("vueltas   coma fija        float");
     for (int paso = 1; paso <= 36000; paso++) {
         // region: girar

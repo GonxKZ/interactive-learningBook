@@ -19,7 +19,7 @@ const tabla: TablaExplicada = {
         {
           columna: 'Qué faltaba',
           causa:
-            'Con tres bytes por píxel, una pantalla de 320 × 200 son 192 000, y por la ventana de un PC solo se ven 65 536. Además hay que escribirlos.',
+            'Con tres bytes por píxel, una pantalla de 320 × 200 son 192 000, y por la ventana de un PC solo se ven 65 536. Además, escribirlos lleva el doble de lo que dura una imagen.',
           citas: [{ recurso: ABRASH, lugar: 'caps. 31 y 33' }],
         },
         {
@@ -52,8 +52,7 @@ const tabla: TablaExplicada = {
       celdas: [
         {
           columna: 'Qué faltaba',
-          causa:
-            'Cada escritura en la tarjeta tardaba al menos 300 ns, fuera de un byte o de cuatro píxeles.',
+          causa: 'Cada escritura en la tarjeta tardaba al menos 300 ns, dejara un píxel o cuatro.',
           citas: [{ recurso: ABRASH, lugar: 'caps. 45 y 47' }],
         },
         {
@@ -87,7 +86,8 @@ const tabla: TablaExplicada = {
       celdas: [
         {
           columna: 'Qué faltaba',
-          causa: 'Un nivel de veinte pantallas dibujado entero no cabía en ninguna de estas máquinas.',
+          causa:
+            'Un nivel de veinte pantallas dibujado entero ocupa más de un megabyte. En un Commodore 64 hay 64 KiB para todo.',
         },
         {
           columna: 'Qué queda hoy',
@@ -152,7 +152,8 @@ const tabla: TablaExplicada = {
       celdas: [
         {
           columna: 'Qué faltaba',
-          causa: 'Copiar 64 000 bytes a la tarjeta gastaba más tiempo del que hay en un fotograma.',
+          causa:
+            'Copiar 64 000 bytes a la tarjeta se llevaba dos tercios del fotograma en la mejor y el fotograma entero en una corriente.',
           citas: [{ recurso: ABRASH, lugar: 'cap. 45' }],
         },
         {
@@ -164,7 +165,7 @@ const tabla: TablaExplicada = {
               pasa: 'Se copia el 9 % de la pantalla.',
               visto: {
                 ejemplo: 'maquinas-de-8-y-16-bits/sucios',
-                linea: '20 sprites:   5760 bytes por fotograma, de 64000',
+                linea: '20 sprites:   5760 bytes por fotograma,  5760 distintos',
               },
             },
             {
@@ -172,7 +173,7 @@ const tabla: TablaExplicada = {
               pasa: 'Se copia más que con la pantalla entera.',
               visto: {
                 ejemplo: 'maquinas-de-8-y-16-bits/sucios',
-                linea: '400 sprites: 115200 bytes por fotograma, de 64000',
+                linea: '400 sprites: 115200 bytes por fotograma, 21960 distintos',
               },
             },
           ],

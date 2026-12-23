@@ -4,7 +4,7 @@ Echando cuentas, no debería. Ese procesador da 20 millones de ciclos por segund
 
 <Ecuacion id="ec-presupuesto-del-fotograma" />
 
-Con cuatro ciclos no se hace casi nada. Escribir un número en la memoria ya cuesta dos <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV" />, y eso en la memoria corriente. La de la pantalla está en la tarjeta de vídeo, al otro lado de un bus, y en los PC de entonces ninguna atendía más de un encargo cada 300 nanosegundos, que son seis ciclos de este 386. Leer de ella era peor, alrededor de un microsegundo <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «VGA Access Times»" />. Pintar la pantalla entera de un solo color, byte a byte, son 23 milisegundos. Entre dos imágenes hay 16,7.
+Con cuatro ciclos no se hace casi nada. Escribir un número en la memoria ya cuesta dos <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV" />, y eso en la memoria corriente. La de la pantalla está en la tarjeta de vídeo, al otro lado de un bus, y el tiempo lo marca la tarjeta. Abrash midió unas cuantas en un 486 a 33 MHz. La mejor de las que se enchufaban al bus corriente del PC atendía una escritura cada 300 nanosegundos, que son seis ciclos de nuestro 386, y muchas tardaban la mitad más o el doble. Leer era peor, alrededor de un microsegundo <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «VGA Access Times»" />. Con la mejor, pintar la pantalla entera de un solo color, byte a byte, son 23 milisegundos. Entre dos imágenes hay 16,7.
 
 Las cometas vuelan porque Abrash no hace ninguna de las dos cosas que acabamos de suponer. No repinta la pantalla y no escribe los píxeles de uno en uno. Vamos a rehacer su demostración por partes, en orden, y cada parte sale de un número como estos.
 
@@ -18,7 +18,9 @@ Lo que sobra en una imagen no se guarda para la siguiente. Y si el dibujo está 
 
 Contado en encargos sale la cifra que manda en este capítulo. Con uno cada 300 ns, en 16,7 ms caben 55 555, y da lo mismo lo deprisa que vaya el procesador. En la pantalla hay más píxeles que eso. Se puede cambiar el 386 por otro el doble de rápido, o reescribir el programa entero en ensamblador, y la pantalla seguirá sin dejarse pintar byte a byte en una imagen.
 
-Quedan dos salidas, que son tocar menos píxeles y conseguir que cada encargo valga por varios. Y hay un tercer gasto, el de las cuentas. Un 386 no trae unidad de coma flotante, y los decimales hay que hacerlos con enteros. Eso va al final.
+Lo primero que se le ocurre a cualquiera es mandar los bytes de dos en dos, porque en ese bus caben. Con la mejor tarjeta son 11,5 ms, más de dos tercios del fotograma, y con una corriente, entre 17 y 23. Eso para llevar una imagen que alguien ha tenido que dibujar antes.
+
+Para que sobre tiempo quedan dos salidas, que son tocar menos píxeles y conseguir que cada encargo valga por muchos. Y hay un tercer gasto, el de las cuentas. Un 386 no trae unidad de coma flotante, y los decimales hay que hacerlos con enteros. Eso va al final.
 
 ## La imagen es un array que otro lee sin parar
 
@@ -70,7 +72,7 @@ En un Commodore 64 la solución está en el manual. El circuito de vídeo tiene 
 
 <Desarrolla tema="color-indexado" />
 
-Un color es una cantidad de rojo, otra de verde y otra de azul. Con un byte para cada una, una pantalla de 320 × 200 son 192 000 bytes, y a 300 ns por byte se tarda en escribirlos tres imágenes y media. Tampoco caben por la ventana, porque desde un programa del PC la memoria de la tarjeta se ve en un trozo de 64 KiB.
+Un color es una cantidad de rojo, otra de verde y otra de azul. Con un byte para cada una, una pantalla de 320 × 200 son 192 000 bytes. De dos en dos y en la mejor tarjeta se tarda en escribirlos 28,8 ms, el doble de lo que dura una imagen en ese modo. Tampoco caben por la ventana, porque desde un programa del PC la memoria de la tarjeta se ve en un trozo de 64 KiB.
 
 El VGA guarda un solo byte por píxel, y ese byte es un número de casilla. En un chip aparte, el DAC, hay una tabla con 256 colores. Cuando la tarjeta lee un píxel camino del monitor, mira qué color tiene la casilla con ese número y manda el color. Es lo que se llama <Define id="color-indexado">color indexado</Define>, y a la tabla se le llama paleta. Cada casilla guarda 18 bits, seis para cada componente, de modo que los 256 se eligen entre 262 144 <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 33, «The DAC»" />.
 
@@ -101,7 +103,7 @@ Sigue un `#` de un fotograma a otro y verás que avanza una columna. Se han escr
   <Opcion correcta>No</Opcion>
   <Respuesta>
 
-Tarda unos 2 ms <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 34, «The Heart of the Problem»" />, y el fotograma dura 14,3. Tiempo hay de sobra. El problema es que solo se puede usar una parte muy pequeña.
+Tarda unos 2 ms <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 34, «The Heart of the Problem»" />, y en un modo de 70 imágenes por segundo el fotograma dura 14,3. Tiempo hay de sobra. El problema es que solo se puede usar una parte muy pequeña.
 
 Mientras se manda la imagen, la tarjeta consulta la tabla con cada píxel. Si el programa escribe en ella a la vez, salen puntos sueltos por la pantalla, que Abrash llama nieve. Hay que esperar al rato en el que no se manda nada, entre la última línea de una imagen y la primera de la siguiente. En un modo de 400 líneas, el VGA cuenta 447 con las que no se ven <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «Hi-Res VGA Page Flipping»" />, así que ese rato es de milisegundo y medio.
 
@@ -151,7 +153,7 @@ La segunda manera hace las mismas escrituras y se ahorra casi todos los `OUT`. E
   <Opcion correcta>Casi diez</Opcion>
   <Respuesta>
 
-Cuatro veces es lo que le saca a la segunda, y la segunda es 2,5 veces más rápida que la primera <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 47, «Designing from a Mode X Perspective» y «Hardware Assist from an Unexpected Quarter»" />. Cambiar de plano también es un encargo a la tarjeta, y en la primera manera hay uno por píxel. Un `OUT` son 11 ciclos en el manual del 386 <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, OUT" />, y además hay que esperar a la tarjeta.
+Cuatro veces es lo que le saca a la segunda, y la segunda es 2,5 veces más rápida que la primera <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 47, «Designing from a Mode X Perspective» y «Hardware Assist from an Unexpected Quarter»" />. Cambiar de plano también es un encargo a la tarjeta, y en la primera manera hay uno por píxel. Un `OUT` son 11 ciclos en el manual del 386 <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, OUT" />, poco más de medio microsegundo, y eso sin contar lo que tarde la tarjeta en contestar. Abrash cronometró dos en un 486. Donde el manual decía 0,3 microsegundos, una tardaba 0,8 y la otra llegó a 2,5 <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 45, «VGA Access Times» y tabla 45.1" />.
 
   </Respuesta>
 </Predice>
@@ -215,7 +217,7 @@ Entre la segunda y la tercera solo cambia el orden. Lo que se pinta después tap
 
 <Lamina id="lam-sprite-con-mascara" />
 
-Preguntar en cada píxel sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes hay que leerlo, compararlo y saltar o no, y eso son más de diez aunque se escriba en ensamblador.
+Preguntar en cada píxel sale caro. Un 386 copia una fila sin mirar a cuatro ciclos por cada cuatro bytes, uno por píxel, con `REP MOVSD` <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, REP" />. Para mirarlo antes, lo menos que se puede hacer en ensamblador es leerlo, que son 4 ciclos, compararlo, 2, no saltar, 3, y escribirlo, otros 2. Son 11, y si es transparente salen más, porque un salto que se da cuesta 7 y lo que se tarde en cargar la instrucción siguiente <F id="intel-1986-80386-programmers-reference-manual" en="cap. 17, MOV, CMP y Jcc" />.
 
 DOOM no pregunta. Guarda cada figura por columnas, y cada columna es una lista de tramos. De cada tramo se apunta en qué fila empieza, cuántos píxeles tiene y cuáles son. Los huecos no están en ningún sitio. `V_DrawPatch` va de tramo en tramo y copia <F id="id-software-1997-linuxdoom-1-10" en="v_video.c, V_DrawPatch" />. La decisión se tomó una vez, cuando se preparó el dibujo.
 
@@ -262,12 +264,12 @@ Ya se pueden sumar los encargos de la demostración con los precios del principi
 
 <Salida ejemplo="maquinas-de-8-y-16-bits/cuentas" paso="ejecutar" />
 
-Cada cuatro píxeles son una lectura y una escritura, y leer cuesta más de tres veces lo que escribir. Ni con los latches da tiempo a reponer el fondo entero. La última fila es lo que hace la demostración. En cada imagen se copia el fondo donde estaba cada cometa y se pinta la cometa en el sitio nuevo. Con veinte se va la cuarta parte del fotograma en hablar con la tarjeta.
+Cada cuatro píxeles son una lectura y una escritura, y leer cuesta más de tres veces lo que escribir. Ni con los latches da tiempo a reponer el fondo entero. La última fila es lo que hace la demostración. En cada imagen se copia el fondo donde estaba cada cometa y se pinta la cometa en el sitio nuevo. Con veinte se va algo más de la cuarta parte del fotograma en hablar con la tarjeta.
 
   </Respuesta>
 </Predice>
 
-En esa cuenta no está lo que hace el procesador entre un encargo y otro, y los precios son redondos. <Epi c="implementacion">En una tarjeta buena las lecturas salían más baratas, y en las que vinieron después, con un bus más rápido, a veces ganaba traer los píxeles de la RAM.</Epi> Lo dice el propio Abrash <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 48, «Copying Pixel Blocks within Display Memory»" />.
+En esa cuenta no está lo que hace el procesador entre un encargo y otro, y los precios son redondos y de los buenos. <Epi c="implementacion">En una tarjeta buena las lecturas salían más baratas, y en las que vinieron después, con un bus más rápido, a veces ganaba traer los píxeles de la RAM.</Epi> Lo dice el propio Abrash <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 48, «Copying Pixel Blocks within Display Memory»" />.
 
 ## Se cambia de imagen entre una lectura y la siguiente
 
@@ -277,7 +279,7 @@ Con esto las cometas van a tiempo y siguen parpadeando, porque se borran y se pi
 
 <Secuencia id="sec-cambio-de-pagina" />
 
-El orden importa. La tarjeta no mira la dirección de inicio a todas horas. Coge una copia una vez por imagen, normalmente justo cuando empieza el sincronismo vertical, el pulso que separa una imagen de la siguiente <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Page Flipping»" />. Este programa lo imita con dos variables, `registro`, donde escribe el programa, y `en_pantalla`, que es la copia:
+La tarjeta no mira la dirección de inicio a todas horas. Si lo hiciera, cambiarla a mitad de una imagen la partiría en dos. Coge una copia una vez por imagen, normalmente justo cuando empieza el sincronismo vertical, el pulso que separa una imagen de la siguiente <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 23, «Page Flipping»" />. Este programa lo imita con dos variables, `registro`, donde escribe el programa, y `en_pantalla`, que es la copia:
 
 <Codigo ejemplo="maquinas-de-8-y-16-bits/pagina" archivo="pagina.c" />
 
@@ -311,7 +313,7 @@ Tener dos páginas no arregla nada por sí solo. Si se cambia de una a otra cuan
 
 <Desarrolla tema="rectangulos-sucios" />
 
-En el modo 13h no hay sitio para dos páginas. La alternativa es dibujar en la RAM, que es rápida y no la mira nadie, y llevar el resultado a la tarjeta. Llevarlo entero son 64 000 bytes, y ya sabemos que no caben. Pero de una imagen a otra casi todo sigue igual. Si se apunta qué <Define id="rectangulos-sucios">rectángulos</Define> se han tocado, los que se llaman sucios, basta con copiar esos.
+En el modo 13h no hay sitio para dos páginas. La alternativa es dibujar en la RAM, que es rápida y no la mira nadie, y llevar el resultado a la tarjeta. Llevarlo entero son 64 000 bytes. De dos en dos, en la mejor tarjeta, se va en ello 9,6 ms de los 14,3 que hay, y en una corriente el fotograma entero. Pero de una imagen a otra casi todo sigue igual. Si se apunta qué <Define id="rectangulos-sucios">rectángulos</Define> se han tocado, los que se llaman sucios, basta con copiar esos.
 
 <Codigo ejemplo="maquinas-de-8-y-16-bits/sucios" archivo="sucios.c" region="fotograma" />
 
@@ -323,25 +325,25 @@ Con veinte se copia un 9 % de la pantalla. Es menos de lo que gasta un cambio de
 
 <Predice
   id="cuatrocientos-cuadrados"
-  pregunta="Con cuatrocientos cuadrados, que se amontonan y tapan casi toda la pantalla, ¿cuántos bytes copia por fotograma?"
+  pregunta="Con cuatrocientos cuadrados, amontonados en una franja que es la tercera parte de la pantalla, ¿cuántos bytes copia por fotograma?"
   ejemplo="maquinas-de-8-y-16-bits/sucios"
   paso="muchos"
 >
-  <Opcion salida="400 sprites:  5">Unos 57 600, el 90 % de la pantalla</Opcion>
+  <Opcion salida="400 sprites:  2">Unos 22 000, lo que ocupa la franja</Opcion>
   <Opcion salida="400 sprites:  64000">Los 64 000 de la pantalla entera, que es lo más que se puede copiar</Opcion>
   <Opcion salida="400 sprites: 115200">Más de 115 000</Opcion>
   <Respuesta>
 
 <Salida ejemplo="maquinas-de-8-y-16-bits/sucios" paso="muchos" />
 
-Donde se juntan cinco cuadrados, el mismo trozo se copia cinco veces. A partir de unos doscientos compensa olvidarse de los rectángulos y copiarlo todo.
+La columna de la derecha dice cuántos bytes distintos había que llevar. Donde se juntan cinco cuadrados, el mismo trozo se copia cinco veces, y con cuatrocientos se copia casi el doble que llevando la pantalla entera.
 
   </Respuesta>
 </Predice>
 
 Los programas que lo hacían en serio partían los rectángulos que se pisaban para no copiar nada dos veces, y así nunca se copia más que la pantalla <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 46, «Dirty-Rectangle Management»" />. Quake lo dejó en algo mucho más sencillo. En cada imagen decide entre tres zonas: la pantalla entera, todo menos la barra de abajo, o solo la vista en tres dimensiones <F id="id-software-1997-quake" en="WinQuake/screen.c, SCR_UpdateScreen" />.
 
-Aquí no se espera a nadie, y eso se paga. La copia puede pillar a la lectura a mitad de un rectángulo, y en esa imagen sale partido. Es un desgarro pequeño, dentro de una figura, y Abrash lo llama *shearing*, cizalla. Con figuras pequeñas casi no se nota. Para que se notara todavía menos, ordenaba los rectángulos de arriba abajo antes de copiarlos <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 46, «Drawing Order and Visual Quality»" />.
+Aquí no se espera a nadie, y eso se paga. La copia puede pillar a la lectura a mitad de un rectángulo, y en esa imagen sale partido. Es un desgarro pequeño, dentro de una figura, y Abrash lo llama *shearing*, cizalla. Con figuras pequeñas casi no se nota. Se nota más si primero se copian todos los rectángulos que borran y luego todos los que pintan, porque entre uno y otro pasa un rato y hay medias figuras a la vista. Abrash los ordena por la línea en que empiezan y luego por la columna, y así los dos de cada figura van casi seguidos <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 46, «Drawing Order and Visual Quality»" />.
 
 Y hay un caso en el que no sirve de nada. Si el fondo entero se desplaza, han cambiado todos los píxeles.
 
@@ -393,7 +395,7 @@ El 386 parecía hecho para esto. Su `IMUL` multiplica dos números de 32 bits y 
 
 <RayosX id="rx-multiplicacion-en-punto-fijo" />
 
-En las columnas de hoy la de decimales es una sola instrucción. Guárdalo para el final del capítulo.
+En la columna del 386, el producto con decimales es una llamada a `__mulsf3`, la función que lo hace a base de enteros, y sus instrucciones no salen aquí. En las de hoy es una sola instrucción. Guárdalo para el final del capítulo.
 
 Con esta aritmética, y sin ningún chip aparte, Abrash hacía girar doce cubos a unas 15 imágenes por segundo en el mismo 386 de las cometas. Son 96 vértices y 72 caras en cada imagen. El programa entero, con lo que tarda en pintar, iba más de diez veces más rápido que la versión con decimales <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52" />.
 
@@ -420,7 +422,7 @@ Con 16 bits de parte entera y signo se llega a 32 767. Un mundo no puede medir
 
 <Salida ejemplo="maquinas-de-8-y-16-bits/fuera" paso="cabe" />
 
-Los 64 bits del producto están bien. Al volver a 32 se pierde el de más peso, y 40 000 pasa a ser 40 000 − 65 536. Nadie avisa. Basta con calcular la distancia entre dos cosas que estén a 200 unidades para que salga un disparate.
+Los 64 bits del producto están bien, y al volver a 32 tampoco se pierde ninguno. Lo que cambia es cómo se lee el de más peso. En el resultado valía 32 768, y en un entero con signo ese lugar es el del signo. 40 000 se convierte en 40 000 − 65 536 sin que avise nadie, y con elevar al cuadrado una distancia de 200 unidades ya ha pasado.
 
   </Respuesta>
 </Predice>
@@ -435,11 +437,11 @@ La última línea es otra trampa. Para dibujar en perspectiva se divide entre `z
 
 El remedio de Abrash es no dibujar nada que esté a menos de una unidad de los ojos, y así `z` nunca baja de ahí <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52, «Drawbacks»" />. El de DOOM está dentro de la propia división. Antes de hacerla compara los dos números, y si el resultado no va a caber devuelve el mayor o el menor que haya <F id="id-software-1997-linuxdoom-1-10" en="m_fixed.c, FixedDiv" />.
 
-El tercer límite tarda más en verse. El paso mide lo mismo para todos los números, 1/65 536, y en cada producto se pierde un resto. Si un objeto gira un grado en cada imagen a partir de como estaba en la anterior, los restos se suman. Aquí hay un vector que mide 100 y da vueltas de grado en grado. La tabla dice cuánto mide después de una vuelta, de diez y de cien, y cuánto se ha separado de su sitio, que es el 0:
+El tercer límite tarda más en verse. Los números van de paso en paso, de 1/65 536 cada uno, y lo que cae entre dos se redondea. Para girar un grado hace falta su seno, y aquí hay un vector que mide 100 y da vueltas de grado en grado, cada vez a partir de donde estaba. La tabla dice cuánto mide después de una vuelta, de diez y de cien, y cuánto se ha separado de su sitio, que es el 0:
 
 <Salida ejemplo="maquinas-de-8-y-16-bits/giro" paso="ejecutar" />
 
-Después de cien vueltas está 13 unidades fuera de donde debería y ha encogido casi una. El `float` también se equivoca, 0,05 en lo que mide. Un cubo que girase así se iría deformando. Abrash propone rehacer de vez en cuando una fila de la matriz a partir de las otras dos, o lo más limpio, que es no girar lo ya girado y partir siempre del original y del ángulo total <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52, «Drawbacks»" />. De cómo se juntan los errores pequeños se habla en <C id="error-numerico">Cuando sumar está mal</C>.
+El seno se ha redondeado en menos de un cuarto de paso. Basta para que el vector gire en cada imagen un pelo más de un grado, y ese pelo se repite 36 000 veces. Después de cien vueltas está 13 unidades fuera de donde debería, y como el coseno también está redondeado, ha encogido casi una. El `float` se equivoca menos, 0,05 en lo que mide. Un cubo que girase así se iría deformando. Abrash propone rehacer de vez en cuando una fila de la matriz a partir de las otras dos, o lo más limpio, que es no girar lo ya girado y partir siempre del original y del ángulo total. Así el seno se redondea una sola vez <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 52, «Drawbacks»" />. De cómo se juntan los errores pequeños se habla en <C id="error-numerico">Cuando sumar está mal</C>.
 
 ## Qué se quedó y qué ya no hace falta
 
@@ -476,7 +478,7 @@ Cada técnica del capítulo contestaba a algo que faltaba. Para saber si una sig
 
 </Comparativa>
 
-Las cuentas del modo X se podrían tirar enteras. Lo que hay debajo de las demás no depende de ningún chip. Leer de un sitio lejano sigue costando más que calcular, y un monitor sigue sin preguntar si has terminado.
+Las cuentas del modo X se podrían tirar enteras, porque eran las de un circuito que ya no se fabrica. Las otras se apoyan en cosas que siguen pasando, como que leer de un sitio lejano cueste más que calcular o que el monitor no pregunte si has terminado.
 
 La demostración de las cometas ya está completa. El fondo y las cuatro cometas corridas viven en la parte de la tarjeta que no se ve. En cada imagen se borran veinte con los latches, se pintan veinte, se pide la otra página y se espera. Con lo que sobra se puede hacer un juego. Lo que no se puede es andar por él, porque una cometa tiene siempre el mismo tamaño y una pared crece al acercarse. Eso necesita otra manera de decidir qué se pinta.
 
@@ -626,11 +628,11 @@ En el modo X, mover el fondo entero son dos bytes.
 
 <Solucion>
 
-Con el fondo en marcha cambian todos los píxeles, y los rectángulos sucios se quedan en copiar la pantalla entera, que no cabe en un fotograma. Hace falta que lo mueva la tarjeta. Modo X, dos páginas algo más anchas que la pantalla, la dirección de inicio para desplazarlas y los latches para poner las teselas de la franja que asoma. Las teselas se guardan en la parte de la tarjeta que no se ve, y los enemigos también, corridos de cuatro maneras.
+Con el fondo en marcha cambian todos los píxeles, y los rectángulos sucios se quedan en copiar la pantalla entera. En la mejor tarjeta se lleva dos tercios del fotograma, y en una corriente no cabe. Hace falta que lo mueva la tarjeta. Modo X, dos páginas algo más anchas que la pantalla, la dirección de inicio para desplazarlas y los latches para poner las teselas de la franja que asoma. Las teselas se guardan en la parte de la tarjeta que no se ve, y los enemigos también, corridos de cuatro maneras.
 
-Con páginas de 336 × 240 se gastan 161 280 píxeles y quedan 100 864 para dibujos. Borrar y pintar diez enemigos de 16 × 16 son 2,5 ms con los precios de antes, y copiar una franja de teselas de 16 píxeles de ancho son 960 grupos de cuatro y otros 1,2 ms. Hay tiempo de sobra.
+Con páginas de 336 × 240 se gastan 161 280 píxeles y quedan 100 864 para dibujos. Borrar y pintar diez enemigos de 16 × 16 son 2,7 ms con los precios de antes, y copiar una franja de teselas de 16 píxeles de ancho son 960 grupos de cuatro y otros 1,2 ms. Hay tiempo de sobra.
 
-Con la pantalla fija la cuenta cambia. Cien enemigos que avanzan dos píxeles son 28 800 bytes por imagen con rectángulos sucios, 8,6 ms a 300 ns por byte. Con páginas y latches son 100 veces borrar y pintar, unos 25 ms, que no caben. Ganan los rectángulos sucios, y además se puede usar el modo 13h, que es mucho más sencillo. Se paga con alguna figura cortada de vez en cuando.
+Con la pantalla fija la cuenta cambia. Cien enemigos que avanzan dos píxeles son 28 800 bytes por imagen con rectángulos sucios, que de dos en dos se escriben en 4,3 ms, o en 8,7 con una tarjeta de las lentas. Con páginas y latches son 100 veces borrar y pintar, unos 27 ms, que no caben. Ganan los rectángulos sucios, y además se puede usar el modo 13h, que es mucho más sencillo. Se paga con alguna figura cortada de vez en cuando.
 
 Si los enemigos se amontonan, los rectángulos se pisan y hay que juntarlos. Y si más adelante alguien pide que la pantalla tiemble al explotar una bomba, habrá que volver a empezar.
 

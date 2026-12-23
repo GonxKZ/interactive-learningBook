@@ -1,16 +1,16 @@
 {
   "id": "maquinas-de-8-y-16-bits/sucios",
-  "huella": "60405938675cc243ccebca0b29236edda3449f78dcb0a50ba0fb34ec708ae8cd",
+  "huella": "a9a25acb64a48d3b57532d84e3494db7d00e794ee7b6f01d89c50eba2a95d673",
   "huellas": {
     "manifiesto": "f8b7fcc49c8d8cd659038086c82023169a147b24fcf73cde6aeb5aa190ff1ce7",
     "archivos": [
       {
         "nombre": "sucios.c",
-        "huella": "a42ba03edf91e466c39dd71d23fbea46d4ee4895753c4b8fbe945c158587a38c"
+        "huella": "1f61ba05da4f971f35dd6a872631399017cd09cac3680fe13ab5128b5cdde303"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:39:15.538Z",
+  "ejecutado": "2026-12-23T13:24:29.401Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror sucios.c -o sucios && ./sucios 20",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": " 20 sprites:   5760 bytes por fotograma, de 64000\n",
+      "salida": " 20 sprites:   5760 bytes por fotograma,  5760 distintos\n",
       "errores": ""
     },
     {
@@ -30,7 +30,7 @@
       "orden": "./sucios 100 && ./sucios 200 && ./sucios 400",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "100 sprites:  28800 bytes por fotograma, de 64000\n200 sprites:  57600 bytes por fotograma, de 64000\n400 sprites: 115200 bytes por fotograma, de 64000\n",
+      "salida": "100 sprites:  28800 bytes por fotograma, 19126 distintos\n200 sprites:  57600 bytes por fotograma, 20775 distintos\n400 sprites: 115200 bytes por fotograma, 21960 distintos\n",
       "errores": ""
     }
   ]

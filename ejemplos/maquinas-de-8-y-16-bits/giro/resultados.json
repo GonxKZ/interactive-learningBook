@@ -1,16 +1,16 @@
 {
   "id": "maquinas-de-8-y-16-bits/giro",
-  "huella": "d488bd27c6de09ae5db78ac404c74fe69a8f816294ab5d71d36752f345b23383",
+  "huella": "8a6ca9b2e3a7f634c499665fc453f9391d99f3734609b31de199aab30cc049b7",
   "huellas": {
     "manifiesto": "3286fc0c0215b79cc54120cf9fa8393bf6ad3a40843e1bf7803fa906a7397f89",
     "archivos": [
       {
         "nombre": "giro.c",
-        "huella": "21dd4aaef9c2ebe39ad1da4929693d48f85e35563d7087fc7b2c0f48212c2db2"
+        "huella": "7907ac29560dbba33cf50107081ef08034f59e398190a830f839e4a5bd8c9f1c"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:39:11.159Z",
+  "ejecutado": "2026-12-23T13:24:27.651Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror giro.c -o giro -lm && ./giro",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "vueltas   coma fija        float\n      1    99.992  +0.132   100.0005\n     10    99.921  +1.314   100.0049\n    100    99.213  +13.010   100.0514\n",
+      "salida": "seno de un grado: 1143.761 pasos, se guarda 1144\nvueltas   coma fija        float\n      1    99.992  +0.132   100.0005\n     10    99.921  +1.314   100.0049\n    100    99.213  +13.010   100.0514\n",
       "errores": ""
     }
   ]

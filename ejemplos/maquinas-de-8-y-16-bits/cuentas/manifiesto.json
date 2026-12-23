@@ -7,12 +7,12 @@
   "pasos": [
     {
       "id": "ejecutar",
-      "titulo": "Con los precios de 1991",
+      "titulo": "Con los mejores precios",
       "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror cuentas.c -o cuentas && ./cuentas",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "veinte cometas                 4.03 ms    24 %"
+          "contiene": "veinte cometas                 4.35 ms    26 %"
         }
       }
     }

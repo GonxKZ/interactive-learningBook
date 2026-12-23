@@ -814,10 +814,10 @@
     .banco__leyenda {
       display: block;
       /*
-       * En una página de menos de 11 rem no caben la rueda, el paso y lo que se cuenta, que al empezar está vacío. El
+       * En una página de menos de 12 rem no caben la rueda, el paso y lo que se cuenta, que al empezar está vacío. El
        * paso se va entonces con ello a la siguiente, empujado por un margen que el navegador quita al cambiar de página.
        */
-      margin-block-start: clamp(var(--e2), (11rem - var(--caja-alto, 44rem)) * 100, 100svh);
+      margin-block-start: clamp(var(--e2), (12.25rem - var(--caja-alto, 44rem)) * 100, 100svh);
     }
 
     .banco__leyenda > * + * {

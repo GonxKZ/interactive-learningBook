@@ -700,6 +700,13 @@
    * Con la letra al doble, las diez casillas se llevan todo el ancho. El número de cada fila va encima de ella, y el
    * rótulo de un caso, encima del suyo.
    */
+  /* En 16rem no caben el rótulo y las cuatro parejas: sin quitarlo, a la D se le corta la velocidad. */
+  @container vista (max-width: 17rem) {
+    .caja-papel__numeros > i {
+      display: none;
+    }
+  }
+
   @container vista (max-width: 13rem) {
     .caja-papel {
       --alto-caja: 3rem;
@@ -730,10 +737,6 @@
     .caja-papel__numeros {
       display: grid;
       grid-template-columns: 1fr 1fr;
-    }
-
-    .caja-papel__numeros > i {
-      display: none;
     }
 
     .caja-papel__caso {

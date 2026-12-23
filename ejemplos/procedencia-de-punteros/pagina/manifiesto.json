@@ -1,0 +1,21 @@
+{
+  "id": "procedencia-de-punteros/pagina",
+  "titulo": "Un asignador que encuentra la cabecera quitando bits",
+  "archivos": [
+    "pagina.c"
+  ],
+  "pasos": [
+    {
+      "id": "niveles",
+      "titulo": "Con dos compiladores y dos niveles",
+      "orden": "for f in pagina; do for c in gcc clang; do for o in -O0 -O2; do $c -std=c23 $o -w $f.c -o p && echo \"$f.c, $c $o: $(./p)\"; done; done; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "clang -O2: a mide 32, b mide 256"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

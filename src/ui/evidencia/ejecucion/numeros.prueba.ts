@@ -2,11 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import {
   alGuardar,
+  bytesDe,
   cabe,
   calcular,
   cambiarSigno,
   comparar,
   elegido,
+  moldear,
   entero,
   esComparacion,
   numeroDeDato,
@@ -95,6 +97,56 @@ describe('las cuentas dan lo que en C', () => {
     expect(sinSaber === null ? null : calcular('/', sinSaber, entero(2))).toBeNull();
     expect(sinSaber?.numero).toBe(1);
   });
+
+  it('si la otra rama puede ser un `float`, un entero grande se redondea y no se sabe a cuál', () => {
+    expect(elegido(entero(16777217), de('metros', '3'))).toBeNull();
+    expect(elegido(entero(16777217), null)).toBeNull();
+    expect(elegido(entero(16777216), de('metros', '3'))?.numero).toBe(16777216);
+  });
+
+  it.each<readonly [valor: Numero, tipo: string, queda: number | null]>([
+    [literal('3.7'), 'int', 3],
+    [literal('-3.7'), 'int', -3],
+    [literal('-0.5'), 'int', 0],
+    [literal('3e9'), 'int', null],
+    [literal('3e9'), 'unsigned', 3e9],
+    [literal('300.0'), 'uint8_t', null],
+    [entero(-6), 'uint8_t', 250],
+    [entero(-6), 'unsigned', 4294967290],
+    [entero(200), 'signed char', -56],
+    [entero(1), 'double', 1],
+    [literal('0.1'), 'float', Math.fround(0.1)],
+    [entero(7), '_Bool', 1],
+    [entero(7), 'int_fast16_t', null],
+    [entero(7), 'metros', null],
+  ])('un molde: $1 de %o', (valor, tipo, queda) => {
+    const sale = moldear(valor, tipo);
+    expect(sale?.numero ?? null).toBe(queda);
+    expect(Object.is(sale?.numero, -0)).toBe(false);
+  });
+
+  it('después de un molde se cuenta con el tipo nuevo', () => {
+    const partido = moldear(entero(7), 'double');
+    expect(partido === null ? null : calcular('/', partido, entero(2))?.numero).toBe(3.5);
+    const cortado = moldear(literal('7.9'), 'long');
+    expect(cortado === null ? null : calcular('/', cortado, entero(2))?.numero).toBe(3);
+  });
+
+  it.each([
+    ['char', 1],
+    ['unsigned short', 2],
+    ['uint16_t', 2],
+    ['int', 4],
+    ['float', 4],
+    ['size_t', 8],
+    ['long long', 8],
+    ['double', 8],
+    ['long double', null],
+    ['int_fast16_t', null],
+    ['struct nodo', null],
+  ])('%s ocupa %s', (tipo, bytes) => {
+    expect(bytesDe(tipo)).toBe(bytes);
+  });
 });
 
 describe('lo que queda al guardar', () => {
@@ -102,9 +154,16 @@ describe('lo que queda al guardar', () => {
     ['bool = 2', entero(2), '_Bool', 1, 1],
     ['float = 0.1', literal('0.1'), 'float', 4, Math.fround(0.1)],
     ['double = 0.1', literal('0.1'), 'double', 8, 0.1],
-    ['char = 300', entero(300), 'char', 1, null],
+    ['char = 300', entero(300), 'char', 1, 44],
+    ['char = 200', entero(200), 'char', 1, -56],
     ['int = -2147483648', de('long', '-2147483648'), 'int', 4, -2147483648],
-    ['unsigned = -1', entero(-1), 'unsigned int', 4, null],
+    ['unsigned = -1', entero(-1), 'unsigned int', 4, 4294967295],
+    ['uint8_t = 510', entero(510), 'uint8_t', 1, 254],
+    ['uint8_t = 300.0', literal('300.0'), 'uint8_t', 1, null],
+    ['uint8_t = metros', de('metros', '300'), 'uint8_t', 1, null],
+    ['uint64_t = -1', entero(-1), 'uint64_t', 8, null],
+    ['unsigned : 3 = 9', entero(9), 'unsigned int : 3', 1, 1],
+    ['int : 3 = 5', entero(5), 'int : 3', 1, -3],
     ['int = 2.5', literal('2.5'), 'int', 4, null],
     ['metros = 7', entero(7), 'metros', 4, 7],
     ['metros = 16777217', entero(16777217), 'metros', 4, null],
@@ -112,7 +171,7 @@ describe('lo que queda al guardar', () => {
     ['si = 2', entero(2), 'si', 1, null],
     ['long double = 1', entero(1), 'long double', 16, null],
   ])('%s', (_, valor, tipo, bytes, queda) => {
-    const guardado = alGuardar(valor, { tipo });
+    const guardado = alGuardar(valor, { tipo, bytes });
     expect(cabe(guardado, { tipo, bytes }) ? guardado.numero : null).toBe(queda);
   });
 

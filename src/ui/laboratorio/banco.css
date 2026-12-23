@@ -457,14 +457,6 @@
       --pliegue: var(--e5);
     }
 
-    /*
-     * Si un rótulo ocupa dos renglones, al otro le sobra uno, y los dibujos arrancan a la misma altura. Con `subgrid`
-     * también, pero entonces Chrome puede partir la hoja entre los rótulos y los dibujos.
-     */
-    .banco__historias[data-dos] > .banco__historia {
-      grid-template-rows: 1fr auto;
-    }
-
     /* Una raya de sombra y otra de luz, que se pierden al llegar a la tira. */
     .banco__historias[data-dos]::before {
       content: '';

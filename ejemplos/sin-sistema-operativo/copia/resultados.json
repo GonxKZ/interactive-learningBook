@@ -1,0 +1,62 @@
+{
+  "id": "sin-sistema-operativo/copia",
+  "huella": "fe642c4f4c300bc9f2e9936b8791c374883eb3eecef3db6532da9566b2092f5b",
+  "huellas": {
+    "manifiesto": "edbbb0cfef6a96e130f408d8fcbd5f7af9eb43079d85ad2fd31e8e753cb9951d",
+    "archivos": [
+      {
+        "nombre": "copia.c",
+        "huella": "af1c5367a56bd79818abf24bf3e4bd0f8ce3e0e180e73e06f229556aa584811a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:37.980Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8"
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Wall -Wextra -Os -ffreestanding -c copia.c && echo 'copia.o, sin avisos'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia.o, sin avisos\n",
+      "errores": ""
+    },
+    {
+      "id": "enlazar",
+      "orden": "ld.lld -e guardar copia.o -o copia.elf",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ld.lld: error: undefined symbol: __aeabi_memcpy4\n>>> referenced by copia.c\n>>>               copia.o:(guardar)\n"
+    },
+    {
+      "id": "instrucciones",
+      "orden": "llvm-objdump -dr copia.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\ncopia.o:\tfile format elf32-littlearm\n\nDisassembly of section .text:\n\n00000000 <guardar>:\n       0: b580         \tpush\t{r7, lr}\n       2: f44f 7280    \tmov.w\tr2, #0x100\n       6: f7ff fffe    \tbl\t0x6 <guardar+0x6>       @ imm = #-0x4\n\t\t\t00000006:  R_ARM_THM_CALL\t__aeabi_memcpy4\n       a: bd80         \tpop\t{r7, pc}\n",
+      "errores": ""
+    },
+    {
+      "id": "umbral",
+      "orden": "for n in 1 2 4 8 9 16 32; do sed \"s/\\[32\\]/[$n]/\" copia.c > otra.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c otra.c && echo \"$n particulas, $((8 * n)) bytes: $(llvm-nm -u otra.o | sed 's/^ *U //' | grep . || echo 'no llama a nadie')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 particulas, 8 bytes: no llama a nadie\n2 particulas, 16 bytes: no llama a nadie\n4 particulas, 32 bytes: no llama a nadie\n8 particulas, 64 bytes: no llama a nadie\n9 particulas, 72 bytes: __aeabi_memcpy4\n16 particulas, 128 bytes: __aeabi_memcpy4\n32 particulas, 256 bytes: __aeabi_memcpy4\n",
+      "errores": ""
+    },
+    {
+      "id": "alineacion",
+      "orden": "for tipo in char int 'long long'; do echo \"struct s { $tipo d[256 / sizeof($tipo)]; }; void f(struct s *a, const struct s *b) { *a = *b; }\" > otra.c && clang --target=thumbv7em-none-eabi -mcpu=cortex-m4 -std=c23 -Os -ffreestanding -c otra.c && echo \"256 bytes de $tipo: $(llvm-nm -u otra.o | sed 's/^ *U //')\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "256 bytes de char: __aeabi_memcpy\n256 bytes de int: __aeabi_memcpy4\n256 bytes de long long: __aeabi_memcpy8\n",
+      "errores": ""
+    }
+  ]
+}

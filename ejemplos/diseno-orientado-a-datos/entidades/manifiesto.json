@@ -1,0 +1,26 @@
+{
+  "id": "diseno-orientado-a-datos/entidades",
+  "titulo": "El mismo cálculo, saltando o seguido",
+  "archivos": [
+    "entidades.cpp",
+    "contar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Las líneas de diez fotogramas, con dos cachés",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror entidades.cpp -o entidades && sh contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "32 MiB"
+        }
+      },
+      "limites": {
+        "segundos": 400,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

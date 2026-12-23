@@ -1,0 +1,83 @@
+{
+  "id": "motor-de-almacenamiento/archivo",
+  "titulo": "Un millón de reservas, página a página",
+  "archivos": [
+    "reservas.py",
+    "agrupa.py",
+    "lector.py",
+    "una.py",
+    "consulta.py",
+    "fijar.py",
+    "marcos.py",
+    "politicas.py"
+  ],
+  "pasos": [
+    {
+      "id": "crear",
+      "titulo": "Un millón de filas",
+      "orden": "python3 reservas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12352 páginas"
+        }
+      }
+    },
+    {
+      "id": "una",
+      "titulo": "Buscar una reserva",
+      "orden": "python3 una.py 738214",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pablo Gil"
+        }
+      }
+    },
+    {
+      "id": "agrupar",
+      "titulo": "Las mismas, por vuelo",
+      "orden": "python3 agrupa.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8714"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "La lista de un vuelo",
+      "orden": "python3 consulta.py EX3520",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "605"
+        }
+      }
+    },
+    {
+      "id": "fijar",
+      "titulo": "Soltar demasiado pronto",
+      "orden": "python3 fijar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "691225"
+        }
+      }
+    },
+    {
+      "id": "politicas",
+      "titulo": "A quién se echa",
+      "orden": "python3 politicas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos listas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

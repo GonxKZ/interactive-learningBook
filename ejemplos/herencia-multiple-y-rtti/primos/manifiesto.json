@@ -1,0 +1,21 @@
+{
+  "id": "herencia-multiple-y-rtti/primos",
+  "titulo": "Preguntar con una división",
+  "archivos": [
+    "primos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Tres restos y un tope",
+      "orden": "g++ -std=c++23 -Wall -Wextra primos.cpp -o primos && ./primos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "caben 15"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

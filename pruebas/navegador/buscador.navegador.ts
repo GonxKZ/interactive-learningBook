@@ -25,8 +25,6 @@ const VENTANAS = [
   [1920, 1080],
 ] as const;
 
-// Construir el sitio tarda: una vez, y las pruebas en fila.
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);

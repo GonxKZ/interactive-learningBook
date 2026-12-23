@@ -161,7 +161,7 @@ Para calcular sin huecos hacen falta 16 warps si cada uno tiene una cadena. Para
 
 <Codigo ejemplo="ocupacion/cuspide" archivo="cuspide.cu" region="kernel" />
 
-Lo hemos lanzado con distintos números de `FFMA` por lectura. En cada caso buscamos con cuántos warps se llega al 90 % de lo más rápido que puede ir.
+Lo hemos lanzado con distintos números de `FFMA` por lectura. En cada caso buscamos con cuántos warps se llega al 90 % de lo más rápido que ha ido. Volkov lo compara con lo máximo que dan la memoria o las unidades, y con su cuenta los del medio necesitan aún más.
 
 <Predice id="donde-hacen-falta-mas-warps" pregunta="¿En qué caso hacen falta más warps?">
   <Opcion>Con una `FFMA` por lectura, porque casi todo es esperar a la memoria</Opcion>
@@ -182,7 +182,7 @@ Con pocas cuentas por lectura manda la memoria. Hacen falta los warps que la lle
 
 <Ecuacion id="ec-warps-que-hacen-falta" />
 
-La última columna de la tabla es esa cuenta, hecha con la velocidad que se ha medido en cada caso. Se queda corta en todas las filas menos en la última. A Volkov le pasaba lo mismo, y por la misma razón de antes, que la memoria tarda más cuando está ocupada <F id="17-2016-volkov-latency-hiding-thesis" en="§4.5" />.
+La última columna de la tabla es esa cuenta, hecha con la velocidad que se ha medido en cada caso. Se queda corta en todas las filas menos en la última. A Volkov le pasaba lo mismo, y por la razón de antes, que la memoria tarda más cuando está ocupada <F id="17-2016-volkov-latency-hiding-thesis" en="§4.5" />.
 
 ## Dos medidas para dibujar un tejado
 
@@ -224,7 +224,7 @@ Cuando un kernel está debajo de la parte plana, darle datos más deprisa no sir
 
 <Desarrolla tema="cada-kernel-en-su-sitio" />
 
-Sin contadores se puede contar a mano. En el código se ve cuántos bytes pide un warp a la memoria global y cuántas operaciones hace con ellos. Si todos vinieran de la DRAM, el máximo sería el de la tercera columna. La cuarta es lo que medimos en cada capítulo.
+Sin contadores se puede contar a mano. En el código se ve cuántos bytes pide un warp a la memoria global y cuántas operaciones hace con ellos. En la primera versión de las matrices, por ejemplo, para 32 `FFMA` lee 32 números de A, cada uno en un sector distinto, y uno de B que es el mismo para todos. Son 64 operaciones con 33 sectores de 32 bytes, un 0,06. Si todos vinieran de la DRAM, el máximo sería el de la tercera columna. La cuarta es lo que medimos en cada capítulo.
 
 | | Operaciones por byte | Techo de la memoria, en TFLOP/s | Medido |
 |---|---|---|---|
@@ -251,11 +251,11 @@ Quedaba una pregunta de aquel capítulo. La séptima versión y cuBLAS se quedan
 
 <Salida ejemplo="ocupacion/que-frena" paso="partes" />
 
-Sin las lecturas de la memoria global tarda un 19 % menos, y sin las de la compartida, un 24 %. Ninguna de las dos es el freno. Quitando las dos se ahorra un 29 %, bastante menos que la suma, porque parte de lo que tardaba una quedaba tapado por la otra.
+Sin las lecturas de la memoria global tarda un 18 % menos, y sin las de la compartida, un 23 %. Ninguna de las dos es el freno. Quitando las dos se ahorra un 28 %, bastante menos que la suma, porque parte de lo que tardaba una quedaba tapado por la otra.
 
-Las barreras no cuestan nada que se pueda medir. Y aun sin leer nada, sale a 20 billones y no a 22,6. La última fila hace el mismo número de `FFMA`, pero uno de los tres números que multiplica y suma es una constante. <Epi c="observacion">Sacar tres registros distintos por instrucción cuesta más de una décima parte de la velocidad.</Epi> Una multiplicación de matrices no puede evitarlo, porque necesita un número de A, otro de B y el resultado que lleva acumulado.
+Las barreras no cuestan nada que se pueda medir. Y aun sin leer nada, sale a 20 billones y no a los 22,8 del tejado. Las dos últimas filas son de un kernel que solo hace esas `FFMA`. Con tres números distintos en cada una va a 17, y si uno de los tres es una constante, a 22. <Epi c="observacion">Sacar tres registros distintos por instrucción cuesta entre una décima y una cuarta parte de la velocidad, según cómo los haya repartido el compilador.</Epi> Una multiplicación de matrices no puede evitarlo, porque necesita un número de A, otro de B y el resultado que lleva acumulado.
 
-El techo de 22,8 es, entonces, uno que este kernel no puede tocar. Williams y los demás ya contaban con eso, y dibujaban más líneas por debajo del tejado para lo que cada programa no puede aprovechar <F id="williams-waterman-patterson-2008-roofline" en="§4" />. Contra 20, la séptima versión va al 70 %.
+El techo de 22,8 es, entonces, uno que este kernel no va a tocar. Williams y los demás ya contaban con eso, y dibujaban más líneas por debajo del tejado para lo que cada programa no puede aprovechar <F id="williams-waterman-patterson-2008-roofline" en="§4" />. Contra los 20 que da con los registros como los tiene, la séptima versión va al 70 %.
 
 ## Menos warps y más registros
 
@@ -302,7 +302,7 @@ En las matrices de 4096 tenemos 1024 bloques, y caben 72. Son catorce ondas y pi
 
 <Salida ejemplo="ocupacion/que-frena" paso="con-4096" />
 
-Con 4608 iba a 14,2. La diferencia es de un 3 %, bastante menos de lo que podría costar una onda casi vacía entre quince, porque después de catorce ondas los bloques ya no acaban a la vez y los SM que van quedando libres se llevan los últimos poco a poco. A cuBLAS, que hace teselas de otro tamaño, no le ayuda nada.
+Con 4608 iba a 14,4. La diferencia es de un 4 %, bastante menos de lo que podría costar una onda casi vacía entre quince, porque después de catorce ondas los bloques ya no acaban a la vez y los SM que van quedando libres se llevan los últimos poco a poco. A cuBLAS, que hace teselas de otro tamaño, no le ayuda nada.
 
 <RayosX id="rx-ondas-de-bloques" />
 

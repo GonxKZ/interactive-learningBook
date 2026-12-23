@@ -187,7 +187,7 @@ test('al tumbar el teléfono se sigue en el mismo paso, y al ponerlo de pie todo
         uno.matches('p:not([data-sigue]), h2, h3, es-ejecucion'),
       );
       return bloques.flatMap((uno, i) =>
-        uno.matches('es-ejecucion') ? [bloques[i - 1]?.textContent?.slice(0, 40) ?? ''] : [],
+        uno.matches('es-ejecucion') ? [bloques[i - 1]?.textContent.slice(0, 40) ?? ''] : [],
       );
     });
   const deAntes = await orden();

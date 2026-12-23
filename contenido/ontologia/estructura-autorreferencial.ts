@@ -41,12 +41,14 @@ export default definirTermino({
     {
       termino: 'anclaje',
       vinculo: 'se-distingue-de',
-      explicacion: 'Una es la forma del valor. La otra, el compromiso de no moverlo que Rust pide para usarlo.',
+      explicacion:
+        'Una es la forma del valor. La otra, el compromiso de no moverlo que Rust pide para usarlo.',
     },
     {
       termino: 'corutina-sin-pila',
       vinculo: 'parte-de',
-      explicacion: 'Es la forma que toma el estado de una corutina parada en cuanto una variable suya apunta a otra.',
+      explicacion:
+        'Es la forma que toma el estado de una corutina parada en cuanto una variable suya apunta a otra.',
     },
   ],
   citas: [{ recurso: '10-2026-rust-std-pin', lugar: '«A self-referential struct»' }],

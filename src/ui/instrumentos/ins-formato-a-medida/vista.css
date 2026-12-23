@@ -45,8 +45,9 @@
     font-weight: var(--peso-fuerte);
   }
 
-  .formato__cuenta > i {
-    color: var(--tinta-tenue);
+  .formato__cuenta > i:nth-child(2) {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-interfaz);
     font-style: normal;
   }
 
@@ -54,7 +55,7 @@
 
   .formato__reglas {
     display: grid;
-    grid-template: 'regla' 3.125rem 'cono' 0.875rem 'lupa' 5.375rem / minmax(0, 1fr);
+    grid-template: 'regla' 3.125rem 'cono' 0.75rem 'lupa' 5.125rem / minmax(0, 1fr);
     margin-inline: var(--vuelo);
   }
 
@@ -268,7 +269,7 @@
 
   .formato__extremos {
     position: absolute;
-    inset-block-start: calc(100% + 1rem);
+    inset-block-start: calc(100% + 0.9375rem);
     inset-inline: calc(-1 * var(--vuelo));
     display: flex;
     justify-content: space-between;
@@ -445,9 +446,17 @@
     }
   }
 
-  /* Con la letra al doble en un teléfono, cada cosa ocupa dos renglones y se escriben menos. */
+  /*
+   * Con la letra al doble en un teléfono, cada cosa ocupa dos renglones y se escriben menos. No cabe todo a la vez, y lo
+   * primero que se ve son las dos reglas. Se deja un hueco para que la tira quepa debajo.
+   */
   @container vista (max-width: 12rem) {
+    .formato__reglas {
+      order: -1;
+    }
+
     .formato {
+      max-block-size: calc(var(--alto-de-dibujo) - 1rem);
       --vuelo: 1rem;
       --alto-del-letrero: 2rem;
     }

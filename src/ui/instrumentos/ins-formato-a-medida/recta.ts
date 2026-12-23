@@ -214,13 +214,14 @@ const AMPLIADO = 8;
 /** Bits que caben debajo de cada raya de la lupa. */
 const SE_LEEN = 3;
 
+const CIFRAS_DEL_LETRERO = 8;
 const CIFRAS_DE_MAS = 12;
 /** Los letreros de dos vecinos: se añaden cifras hasta que se distinguen. */
 function letreros(
   formato: Formato,
   negativo: boolean,
   ordenes: readonly string[],
-  cifras = CIFRAS,
+  cifras = CIFRAS_DEL_LETRERO,
 ): readonly string[] {
   const suyos = ordenes.map((orden) => {
     const valor = valorDeOrden(formato, BigInt(orden));

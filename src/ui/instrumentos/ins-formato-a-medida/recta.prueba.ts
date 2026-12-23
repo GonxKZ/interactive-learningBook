@@ -187,7 +187,7 @@ describe('los letreros de los dos vecinos', () => {
   it('llevan las cifras justas para que no se lean iguales', () => {
     const rotulosDe = (cambios: Partial<Configuracion>) =>
       trozoDe(tras(4, cambios))?.vecinos.map(({ rotulo }) => rotulo);
-    expect(rotulosDe({ valor: '0,1' })).toEqual(['0,09375', '0,101562…']);
+    expect(rotulosDe({ valor: '0,1' })).toEqual(['0,09375', '0,1015625']);
     const [abajo, arriba] = rotulosDe({ exponente: 8, fraccion: 23, valor: '0,1' }) ?? [];
     expect(abajo).not.toBe(arriba);
   });

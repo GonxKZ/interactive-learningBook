@@ -1,0 +1,578 @@
+Este kernel suma uno en un contador. Lo lanzamos con 262 144 bloques de 256 hilos, así que el contador, que empieza en cero, debería acabar en 67 108 864.
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/contador" archivo="kernels.cu" region="perdidas" />
+
+<Predice id="contador-de-la-gpu" pregunta="¿En cuánto queda el contador?">
+  <Opcion>En algo menos de 67 millones, porque alguna suma se pierde</Opcion>
+  <Opcion>En unos 262 000, uno por bloque</Opcion>
+  <Opcion correcta>En unos pocos miles</Opcion>
+  <Opcion>En 1</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/contador" paso="contar" />
+
+Se pierden casi todas, y cada vez sale una cantidad distinta. Las dos líneas del final son con las funciones que vamos a usar en el resto del capítulo.
+
+  </Respuesta>
+</Predice>
+
+Para sumar uno hay que leer el contador, sumar y escribirlo. En <C id="exclusion-mutua">el capítulo de los cerrojos</C> pasaba esto con dos hilos de la CPU, que de vez en cuando leían a la vez el mismo número. Aquí hay 55 296 hilos dentro de la GPU, y todos hacen lo mismo en el mismo momento. Mientras una suma va y vuelve de la memoria, miles de hilos leen el valor antiguo. Han quedado unas 4000, menos que bloques, de modo que lo que suma un bloque entero suele borrarlo otro.
+
+Los hilos de una GPU se estorban mucho más que los de una CPU, y también tienen más maneras de ponerse de acuerdo. En este capítulo están las dos cosas, los atómicos y lo que cuestan cuando todos van al mismo sitio, y cómo pueden hablar entre sí los hilos para no tener que ir.
+
+<Nota titulo="Cómo está medido">
+
+<Epi c="observacion">Es la GeForce RTX 4070 Laptop de este portátil, con nvcc 13.4 y `-O3`.</Epi> Los tiempos los toma la propia GPU con eventos, y cada uno es el menor de veinte, después de una décima de segundo repitiendo el kernel para que suba de reloj. Los de la barra del final, que son largos, son el menor de cinco. Los programas que cuentan o suman comprueban que el resultado está bien.
+
+</Nota>
+
+## Con quién puede hablar un hilo
+
+<Desarrolla tema="tres-niveles-para-cooperar" />
+
+Un hilo puede necesitar algo de otro de su <T id="warp">warp</T>, de otro warp de su <T id="bloque-de-hilos">bloque</T> o de otro bloque. Cuanto más lejos esté, menos cosas comparten.
+
+<Lamina id="lam-niveles-de-cooperacion" recorrido="de-cerca-a-lejos" />
+
+Los hilos de un warp son 32 carriles de la misma instrucción y tienen los registros en el mismo circuito, así que uno puede leer un registro de otro. No hay que escribir en ninguna memoria.
+
+Dos warps del mismo bloque ya no pueden, porque cada uno va a su paso. Tienen la <T id="memoria-compartida-de-bloque">memoria compartida</T> para dejar datos y la <T id="barrera-de-bloque">barrera</T> `__syncthreads()` para saber que el otro ha llegado. Los vimos en <C id="memoria-compartida-de-gpu">la memoria que comparte un bloque</C>.
+
+Entre bloques distintos solo queda la <T id="memoria-global">memoria global</T>, y en un kernel corriente no hay ninguna forma segura de esperarse. Puede que el otro bloque no haya empezado, y si a este le ha tocado antes, el otro quizá esté esperando a que se vaya. Lo único seguro es que cuando el kernel termina han acabado todos. Para seguir a partir de lo que han hecho los demás se lanza otro kernel <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.7.3.6.2.1" />.
+
+Lo que sí puede hacer un bloque es dejar algo en la memoria global sin esperar a nadie, siempre que lo haga con una operación que no se pueda partir.
+
+## Una suma que no se puede partir
+
+<Desarrolla tema="atomicos-de-la-gpu" />
+
+`atomicAdd` lee, suma y escribe en una sola <T id="operacion-atomica">operación atómica</T>, y devuelve lo que había antes:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/contador" archivo="kernels.cu" region="buenas" />
+
+Hay una función así para restar, intercambiar, quedarse con el mayor o con el menor y hacer las operaciones de bits, y otra, `atomicCAS`, con la que se construyen las demás. Funcionan igual sobre la memoria global y sobre la compartida. Con `float` solo están la suma y el intercambio <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.5.1" />.
+
+Sobre la memoria global, el hilo no hace la suma. Manda la dirección y el sumando, y la cuenta se hace en la L2, que es la misma para todos los SM <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="pág. 63" />. Como se hace fuera, hay dos instrucciones distintas. Si el programa usa el valor que devuelve la función, el compilador pone `ATOMG`, que lo trae de vuelta. Si no lo usa, pone `RED`, que manda la suma y se olvida. NVIDIA llama a la primera «Atomic Operation on Global Memory» y a la segunda «Reduction Operation on Generic Memory» <F id="17-2026-nvidia-cuda-binary-utilities-13-5" en="§4.2, tabla 7" />.
+
+El valor devuelto sirve para repartir. Como cada suma ve un número distinto, dos hilos no pueden sacar el mismo:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/contador" archivo="kernels.cu" region="turno" />
+
+En la salida del principio, la línea de los turnos repetidos dice cero. Con esto se llena una lista desde muchos hilos a la vez sin que dos escriban en la misma casilla, y lo usaremos más abajo.
+
+La guía llama heredadas a las funciones `atomicAdd` y compañía, y recomienda otras, las de `cuda::atomic_ref` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.5" />:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/contador" archivo="kernels.cu" region="referencia" />
+
+Se escriben más largo porque dicen dos cosas que en `atomicAdd` están escondidas. La primera es el alcance, es decir, entre qué hilos no se puede partir la operación. `thread_scope_device` son todos los de la tarjeta, y hay otros para el bloque y para el sistema entero, con la CPU. En las funciones de siempre eso va en el nombre. `atomicAdd` vale para la tarjeta, `atomicAdd_block` para el bloque y `atomicAdd_system` para todos.
+
+La segunda es el orden. `memory_order_relaxed` quiere decir que la suma no se parte, y nada más. No garantiza que otro hilo que vea el contador cambiado vea también lo demás que escribió este. Las funciones de siempre son todas así <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.5.1" />. Para contar da igual, y para avisar a otro hilo de que hay un dato listo no basta. De eso trata <C id="modelo-de-memoria-de-gpu">qué ve un hilo de lo que escribe otro</C>.
+
+En este capítulo se usa `atomicAdd` porque es más corto y es lo que vas a encontrar en casi todo el código que hay escrito.
+
+## Las sumas al mismo sitio hacen cola
+
+<Desarrolla tema="contencion" />
+
+Ahora los hilos se reparten entre varios contadores. Este kernel recibe cuántos hay y a qué distancia está cada uno del siguiente:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/contencion" archivo="kernel.cu" region="kernel" />
+
+Si `cuantos` vale 1 todos suman en el mismo, y hace exactamente lo mismo que el `atomicAdd(contador, 1)` de antes, que con estos 67 millones de hilos tarda alrededor de un milisegundo.
+
+<Predice id="uno-o-treinta-y-dos" pregunta="¿Cuánto tarda este kernel si le decimos que hay un solo contador?">
+  <Opcion>Lo mismo, porque hace las mismas sumas en el mismo sitio</Opcion>
+  <Opcion>El doble, por la división y la multiplicación que hay que hacer para elegirlo</Opcion>
+  <Opcion correcta>Unas treinta veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/contencion" paso="formas" />
+
+Los dos dejan el mismo número. La explicación de esas treinta veces está en lo que ha hecho el compilador con el primero, y la vemos en el apartado siguiente. El que hace lo que está escrito es el lento.
+
+  </Respuesta>
+</Predice>
+
+Son 30,9 milisegundos para 67 millones de sumas, o sea, 0,46 nanosegundos cada una. No parece mucho, pero en ese tiempo los 36 SM juntos podrían haber hecho miles de cuentas. Dos sumas sobre la misma dirección no pueden ir a la vez, porque la segunda necesita el resultado de la primera, y se hacen de una en una. Da igual cuántos procesadores haya detrás.
+
+A eso se le llama contención. La lección de Carnegie Mellon sobre rendimiento la explica con el despacho de un profesor. Si los alumnos llegan de uno en uno, cada uno tarda lo que dura su pregunta. Si llegan todos a las tres, el último espera a que acaben los demás <F id="17-2023-cmu-15418-lec08-perf2" en="págs. 52 y 53" />.
+
+La cola se acorta repartiendo a los hilos entre más contadores. En la primera columna están seguidos en la memoria, y en la segunda, cada uno en su propia línea de 128 bytes:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/contencion" paso="repartir" />
+
+Con dos contadores no se gana nada, con 32 se va seis veces más rápido y con mil la cola casi ha desaparecido. A partir de 16 384 contadores seguidos el tiempo es el de lanzar los bloques.
+
+La segunda columna sorprende más. En una CPU pondríamos cada contador en su <T id="linea-de-cache">línea</T> para que los núcleos no se la quitasen unos a otros. En la GPU es al revés, y con muchos contadores va peor. Un warp hace los 32 atómicos con una instrucción. Con las direcciones seguidas les basta una línea, y con los contadores separados tocan 32. Es lo mismo que contamos para las lecturas en <C id="memoria-global-de-gpu">memoria global</C>. En la última fila hay además 128 MiB de contadores, que no caben en los 32 MiB de la L2, y muchas sumas tienen que esperar a que el suyo venga de la memoria de la tarjeta.
+
+Así que un atómico cuesta por dos motivos distintos. Uno es que muchos hilos quieran la misma dirección. El otro es el de cualquier lectura, que los carriles de un warp pidan cosas que están lejos unas de otras. Separar los contadores alivia el primero y empeora el segundo.
+
+En la primera salida hay otra forma, un contador para cada bloque en su memoria compartida, y es la más rápida de todas:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/contencion" archivo="kernel.cu" region="bloque" />
+
+A un contador de esos solo van los 256 hilos de su bloque, y hay hasta 216 bloques a la vez, cada uno con el suyo. A la memoria global llega un atómico por bloque. Volveremos a esto en cuanto sepamos qué hizo el compilador.
+
+## El compilador ya había juntado las sumas
+
+<Desarrolla tema="un-atomico-por-warp" />
+
+`atomicAdd(contador, 1)` tarda un milisegundo y no treinta porque el kernel que se ejecuta no es el que hemos escrito:
+
+<Diseccion id="dis-atomico-agregado" />
+
+El compilador ha visto que la dirección sale de un parámetro del kernel, y que por tanto es la misma en los 32 carriles. En lugar de 32 sumas de uno manda una de 32. De 67 millones de atómicos pasan a dos, y 30,9 milisegundos entre 32 son 0,97, que es lo que se ha medido.
+
+Es un <Define id="atomico-agregado-por-warp">atómico agregado por warp</Define>. Con `reparte` no puede hacerlo, porque la dirección se calcula con el número del hilo, y que `cuantos` valga 1 solo se sabe al lanzar.
+
+<Ecuacion id="ec-cola-de-un-contador" />
+
+Si el programa usa el valor devuelto, también lo hace. Un solo carril coge del contador tantos números como carriles hay, y luego se los reparten. Está en la segunda función de estos rayos X:
+
+<RayosX id="rx-atomico-agregado" />
+
+Vale la pena saber hacerlo a mano, porque el compilador solo lo hace cuando está seguro de que todos van al mismo sitio. Para eso hay que contar carriles, elegir a uno y repartir lo que traiga, y son las funciones de los tres apartados que vienen.
+
+## Leer el registro de otro carril
+
+<Desarrolla tema="leer-el-registro-de-otro-hilo" />
+
+`__shfl_sync(máscara, x, c)` devuelve la `x` que tiene el carril `c`. Es un <Define id="shuffle-de-warp">barajado</Define>, y va de registro a registro. Hay otras tres que dicen a quién se pide de otra manera <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.5" />:
+
+<Comparativa titulo="A quién le pide el valor cada carril">
+
+| Función | El carril *c* recibe el valor de |
+| --- | --- |
+| `__shfl_sync(m, x, k)` | El carril *k*, que puede ser distinto en cada hilo |
+| `__shfl_down_sync(m, x, d)` | El carril *c + d* |
+| `__shfl_up_sync(m, x, d)` | El carril *c − d* |
+| `__shfl_xor_sync(m, x, d)` | El que sale de cambiar en *c* los bits de *d* |
+
+</Comparativa>
+
+Con `down` y con `up` hay carriles que pedirían a uno que no existe. Esos reciben su propio valor.
+
+El uso más corriente es sumar lo que tienen los 32. Así lo hacen Lin y Grover, de NVIDIA, en el artículo que presentó estas funciones <F id="17-2018-lin-warp-level-primitives" en="§Warp-level Primitives" />:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/barajado" archivo="barajado.cu" region="suma" />
+
+En la primera ronda, cada carril suma lo del que está 16 más allá, y el 0 pasa a tener dos números. En la segunda le llega el 8, que ya había sumado el suyo con el del 24, y tiene cuatro. Con cinco rondas acaba con los 32. En la salida están las tres últimas, que juntan los carriles de ocho en ocho:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/barajado" paso="rondas" />
+
+Con `__shfl_down_sync`, el carril 0 termina con 31, que es la suma buena. Los demás tienen números que no significan nada, porque los del final han sumado su propio valor varias veces. Con `__shfl_xor_sync` se cruzan por parejas. El 0 y el 4 se dan el suyo, y se quedan los dos con lo mismo. Así, al final, el total lo tienen todos:
+
+<Lamina id="lam-mariposa-de-un-warp" recorrido="tres-rondas" />
+
+Al dibujo que hacen las líneas cruzadas se le llama mariposa, y es el mismo que sale en la transformada rápida de Fourier. Cada resultado depende de los ocho datos y se llega a él en tres pasos, porque en cada uno se dobla lo que sabe cada carril.
+
+Hacerlo por la memoria compartida pediría una escritura, una espera y una lectura en cada ronda, y además un registro para la dirección <F id="17-2018-lin-warp-level-primitives" en="§Warp-level Primitives" />.
+
+## Preguntar a los 32
+
+<Desarrolla tema="votar-en-un-warp" />
+
+En una <Define id="votacion-de-warp">votación de warp</Define> cada carril da un sí o un no, y todos reciben el resultado:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/votar" archivo="votar.cu" region="votar" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/votar" paso="votar" />
+
+`__ballot_sync` devuelve un bit por carril, con el 0 a la derecha. Las otras dos resumen esa <T id="mascara-de-bits">máscara</T>. `__any_sync` dice si hay algún sí y `__all_sync` si lo son todos.
+
+Con la máscara en un entero se puede hacer casi todo lo que falta. `__popc` cuenta cuántos bits tiene encendidos. `__ffs` dice dónde está el primero, contando desde uno, y sirve para elegir un carril. Y si se borran los bits a partir del propio y se cuentan los que quedan, cada uno sabe cuántos hay delante de él.
+
+`__activemask()` se le parece y no es una votación. Dice qué carriles están ejecutando esa línea en ese momento. Este kernel la usa para que se sumen los doce que han entrado en el `if`:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/votar" archivo="doce.cu" region="dentro" />
+
+<Predice id="mascara-dentro-del-if" pregunta="¿Qué suma obtiene cada uno de los doce carriles, del 0 al 11?">
+  <Opcion>66, porque están todos dentro del mismo `if`</Opcion>
+  <Opcion correcta>Unos 12, otros 15, otros 18 y otros 21</Opcion>
+  <Opcion>Cada uno la suya, del 0 al 11</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/votar" paso="dentro" />
+
+`entretener` da entre una y cuatro vueltas, según el carril. Los que daban las mismas han salido juntos del bucle, y cada grupo de tres ha creído que no había nadie más.
+
+  </Respuesta>
+</Predice>
+
+Lo malo de este error es que a veces no se nota. Si se quita el bucle, los doce llegan juntos y la suma sale bien:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/votar" paso="tranquilos" />
+
+Un programa así puede pasar años funcionando y romperse cuando alguien añade una línea, o con otra versión del compilador. La guía avisa de que `__activemask()` no sirve para averiguar qué carriles han entrado en una rama <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.1" />. Hay que preguntarlo antes de separarse, cuando se sabe que están los 32:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/votar" archivo="doce.cu" region="antes" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/votar" paso="antes" />
+
+El bucle sigue ahí y los carriles salen de él en momentos distintos, pero ahora la suma dice a quiénes hay que esperar.
+
+## La máscara dice a quién se espera
+
+<Desarrolla tema="mascaras-y-syncwarp" />
+
+El primer argumento de todas estas funciones es la lista de los carriles que participan. La función los espera, hace su trabajo y los suelta. Tiene tres condiciones <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.6" />. El hilo que llama tiene que estar en la máscara, los demás que estén en ella también tienen que llamar, y todos han de pasar la misma. Si no se cumplen, el kernel se puede quedar parado o dar cualquier cosa.
+
+Hasta CUDA 9, de 2017, no había máscara. Las funciones se llamaban `__shfl` o `__ballot`, y daban por hecho que los 32 carriles iban juntos. En las GPU de entonces casi siempre era verdad. Volta trajo la <T id="planificacion-independiente-de-hilos">planificación independiente de hilos</T>, que vimos en <C id="simt">treinta y dos a la vez</C>, y desde entonces dos carriles pueden ir por sitios distintos aunque el código parezca decir que están juntos. El programa que contaba con eso funcionaba o no según la tarjeta y la versión del compilador <F id="17-2018-lin-warp-level-primitives" en="§Implicit Warp-Synchronous Programming is Unsafe" />.
+
+Cuando lo que se comparte está en la memoria, y no en un registro, la espera se pide aparte con `__syncwarp(máscara)`. Es como `__syncthreads()` para un warp, y también asegura que lo escrito antes por unos lo ven los otros después. Con ella dentro de un bucle hay que tener cuidado. Lin y Grover ponen de ejemplo una suma por mitades en la que cada ronda hace `hoja[yo] += hoja[yo + 16]` y luego `__syncwarp()`. Está mal, porque en la misma ronda un carril puede leer una casilla que su dueño ya ha cambiado. Hacen falta dos esperas, una entre leer y escribir y otra entre escribir y la siguiente lectura <F id="17-2018-lin-warp-level-primitives" en="§Warp Synchronization" />.
+
+## Juntar a los que van al mismo sitio
+
+<Desarrolla tema="match-y-reduce" />
+
+En la suma de los doce carriles ha salido `__reduce_add_sync`. Hace la suma entera, sin las cinco rondas, y le da el total a cada uno. En el SASS es una sola instrucción:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/barajado" paso="redux" />
+
+`REDUX` deja el total en `UR6`, un registro del que hay uno por warp. Existe desde la capacidad 8.0, la de las GPU Ampere, y solo para enteros, con la suma, el mínimo, el máximo y tres operaciones de bits <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.6.4" />. Con `float` o con una GPU anterior siguen haciendo falta las rondas.
+
+La otra que falta es `__match_any_sync(máscara, valor)`. Le dice a cada carril qué otros tienen el mismo valor que él. Con ella se puede juntar a los que van al mismo contador aunque en el warp haya varios.
+
+Un caso corriente es contar cuántas partículas hay en cada celda de una rejilla, que es también el ejemplo de la lección de Carnegie Mellon <F id="17-2023-cmu-15418-lec08-perf2" en="págs. 55 a 61" />. Lo más corto es un atómico por partícula:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/celdas" archivo="kernels.cu" region="directo" />
+
+Y esto es lo mismo con un atómico por cada celda distinta que haya en el warp. Los que coinciden cuentan cuántos son, y suma el primero:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/celdas" archivo="kernels.cu" region="iguales" />
+
+Si además hace falta el valor devuelto, por ejemplo para darle a cada partícula su sitio en una lista, el elegido lo reparte con un barajado y cada uno le suma los que tiene delante. Para el caso en que todos van al mismo contador hay una forma más cómoda, que CUDA llama `coalesced_threads()`. Da un grupo con los carriles que están ahí en ese momento, sean los que sean:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/por-warp" archivo="turnos.cu" region="grupo" />
+
+Aquí sí vale usar los que estén activos, porque la cuenta sale bien con cualquiera. Si un warp llega partido en dos grupos, cada uno hace su atómico y nadie se queda sin sitio. A eso NVIDIA lo llama programación oportunista <F id="17-2018-lin-warp-level-primitives" en="§Opportunistic Warp-level Programming" />. Harris y Perelygin ponen esta misma función como ejemplo <F id="17-2017-harris-cooperative-groups" en="§Discovering Thread Concurrency" />.
+
+La hemos usado para copiar los números pares de una lista en otra, sin huecos, y la hemos comparado con el `atomicAdd` a secas y con otro que el compilador no puede agrupar:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/por-warp" paso="medir" />
+
+Las dos últimas tardan lo mismo, porque el compilador ya hacía por su cuenta lo que hemos escrito nosotros. Hacerlo a mano compensa cuando la dirección está en una variable y el compilador no puede saber que es igual en todos.
+
+## Que cada bloque lleve su cuenta
+
+<Desarrolla tema="privatizar" />
+
+Los tres kernels de las celdas dan el mismo resultado. El tercero es la idea de antes, la de un contador por bloque, con 256 contadores:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/celdas" archivo="kernels.cu" region="copia" />
+
+Se han probado con 67 millones de partículas. En la primera fila están repartidas por igual, y en las siguientes hay cada vez más en la celda 0:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/celdas" paso="medir" />
+
+El directo empeora cuanto más desigual es el reparto, y acaba en los 31 milisegundos de un solo contador. El que junta a los iguales mejora, porque cada vez hay más carriles que coinciden. Con las partículas bien repartidas casi no gana nada, ya que en un warp hay unas treinta celdas distintas y hace casi tantos atómicos como el otro.
+
+Al de las copias le da igual. Dar a cada uno su copia para que nadie se estorbe se llama <Define id="privatizacion">privatización</Define>. Los atómicos sobre la memoria global son 256 por bloque, y con 216 bloques salen 55 296, en lugar de 67 millones. Los demás van a la memoria compartida, donde a cada contador solo lo buscan los 256 hilos de su bloque.
+
+A cambio pide memoria y trabajo. Cada copia ocupa 1 KiB, que hay que poner a cero al empezar y sumar al final. Con 216 bloques eso no se nota, porque cada uno cuenta unas 310 000 partículas. Con un bloque por cada 256 partículas habría que reunir 256 contadores para haber contado 256 cosas, y no se habría ganado nada. Para que salga a cuenta, cada bloque tiene que hacer mucho trabajo antes de juntarlo. Y la copia tiene que caber. Con un millón de celdas no entra en la memoria compartida, y habría que ordenar las partículas por celda, como en la última solución de la lección, o agrupar por warp.
+
+La privatización sirve cuando da lo mismo juntar los trozos en cualquier orden. En <C id="scan-e-histograma">sumas de prefijos, histogramas y ordenar</C> está el histograma completo, con los casos en los que no cabe.
+
+## Cualquier operación, con `atomicCAS`
+
+<Desarrolla tema="cualquier-atomico-con-cas" />
+
+No hay un atómico para multiplicar. Con `atomicCAS(sitio, visto, nuevo)`, que es <T id="comparar-e-intercambiar">comparar e intercambiar</T>, se hace cualquiera. Se lee el valor, se calcula el nuevo aparte y se escribe solo si nadie lo ha cambiado mientras tanto. Si lo han cambiado, se repite con lo que haya ahora:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/cas" archivo="cas.cu" region="multiplica" />
+
+Se comparan los bits, y no los `float`. Si el valor llegara a ser NaN, que no es igual a sí mismo, la comparación fallaría siempre y el bucle no acabaría. La guía hace lo mismo en su ejemplo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.5.1, pág. 628" />.
+
+Hemos puesto a multiplicar a muchos hilos a la vez, sobre el mismo número, y hemos contado los intentos:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/cas" paso="intentos" />
+
+El producto sale siempre bien, pero cuesta. Con 32 hilos, los 32 carriles lo intentan a la vez y solo uno acierta. Los otros 31 han hecho la cuenta con un valor que ya no está. En la segunda vuelta acierta otro, y así hasta el último, que lo ha intentado 32 veces. Entre todos son 32 más 31 más 30, y así hasta 1. Suman 528, que son 16,5 por hilo.
+
+Con 55 296 hilos pasa de siete mil intentos por hilo, 400 millones en total para 55 296 multiplicaciones. Siempre acierta alguien, así que el programa avanza, como en los algoritmos <C id="sin-cerrojos">sin cerrojos</C>. Pero casi todo lo que se hace se tira. Con `atomicAdd` cada petición sirve para algo, y con un bucle de CAS solo sirve una de las que van a la vez.
+
+Por eso conviene mirar antes si la operación se puede escribir con otra que sí exista. Una multiplicación se puede hacer dentro de cada bloque y dejar para el final un solo intento por bloque. Y hay trucos con los bits. En los ejercicios se busca el punto más cercano, y quién es, con un `atomicMin`.
+
+## Una suma de `float` que cambia en cada ejecución
+
+<Desarrolla tema="sumas-que-cambian-cada-vez" />
+
+El mismo kernel del principio puede sumar una lista de números. Son 16 777 216, entre 0 y 1, y cada hilo añade el suyo al total con un atómico. Lo hemos hecho con `float`, con `double` y con enteros:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/flotantes" archivo="sumas.cu" region="kernels" />
+
+<Predice id="suma-de-float" pregunta="¿Qué da la versión de `float` si se ejecuta cinco veces con los mismos números?">
+  <Opcion>Lo mismo las cinco veces, porque cada suma es atómica</Opcion>
+  <Opcion>Varios resultados que se diferencian en el último decimal, todos cerca del bueno</Opcion>
+  <Opcion correcta>Varios resultados distintos, y ninguno cerca del bueno</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/flotantes" paso="cinco" />
+
+Con `float` cambia cada vez, y además falta un 2 %, más de cien mil. Con `double` también cambia, a partir de la séptima cifra decimal. Con enteros sale siempre igual.
+
+  </Respuesta>
+</Predice>
+
+Ningún atómico se ha perdido. Lo que ocurre es que al sumar números de <T id="coma-flotante">coma flotante</T> hay que redondear, y el resultado depende del orden <F id="17-2026-nvidia-floating-point-13-5" en="§2.2" />. Los hilos no llegan al total siempre en el mismo orden, así que cada ejecución redondea de una forma.
+
+El 2 % que falta es otro asunto. Cuando el total pasa de cuatro millones, entre un `float` y el siguiente hay medio. Si se le suma un número menor que un cuarto, el resultado se redondea a lo que ya había, como si no se hubiera sumado nada. La mitad de nuestros números son así. Es lo que se contaba en <C id="error-numerico">cuando sumar está mal</C>, y aquí es peor que en otros sitios porque se van sumando números pequeños a un total enorme, uno a uno.
+
+`double` arregla la precisión y no el orden. Si hace falta que dos ejecuciones den exactamente lo mismo, hay dos caminos. Uno es sumar siempre en el mismo orden, con un árbol que no dependa de quién llega antes, y se cuenta en <C id="reduccion">sumar un vector entre miles de hilos</C>. El otro es que el orden no importe. Los enteros se suman sin redondear, así que basta con pasar cada número a <T id="coma-fija">coma fija</T>, que aquí es contar cuántos trozos de 2<sup>−40</sup> tiene, y sumar trozos en un entero de 64 bits.
+
+Hay que elegir bien el tamaño del trozo. Con 40 bits para la parte pequeña quedan 23 para la grande, y el total no puede pasar de 8 388 608. Nuestra suma es de cinco millones y medio y cabe. Con números el doble de grandes se habría pasado, y el resultado habría salido negativo sin ningún aviso.
+
+## Barreras que no todos alcanzan
+
+<Desarrolla tema="barreras-dentro-de-un-if" />
+
+En este kernel, el carril 0 lee un número y se lo pasa a los demás. Quien lo ha escrito ha querido asegurarse de que el dato está leído antes de repartirlo:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/barreras" archivo="cuelgue.cu" region="kernel" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/barreras" paso="cuelgue" />
+
+No termina nunca. El carril 0 está en la barrera esperando a los otros 31, y los otros 31 están en el barajado esperando al 0. Es un <T id="interbloqueo">interbloqueo</T>, y no sale ningún error. Algunos sistemas ponen un límite de tiempo a los kernels y acaban matándolo <F id="17-2026-nvidia-cuda-runtime-api-13-5" en="«cudaDevAttrKernelExecTimeout»" />. Aquí no lo hay, y a los cinco segundos lo hemos parado nosotros.
+
+`__syncthreads()` no es una espera cualquiera. Todos los hilos del bloque tienen que llegar a la misma llamada, así que dentro de un `if` solo vale si la condición sale igual en todos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.4.1" />. `if (carril == 0)` no lo cumple nunca. `if (paso % 10 == 0)` sí, porque el paso es el mismo para el bloque entero. Aquí sobraba, porque el barajado ya espera al carril 0.
+
+Otras veces, los hilos necesitan ponerse de acuerdo para saber si siguen. Hay tres barreras que además preguntan. `__syncthreads_count(p)` dice en cuántos hilos se cumple `p`, `__syncthreads_and(p)` si en todos y `__syncthreads_or(p)` si en alguno. Todos reciben la misma respuesta, y con ella sí se puede decidir si se da otra vuelta.
+
+Este kernel numera las islas de un mapa de una fila. Cada casilla empieza con su propio número y, en cada vuelta, las que tienen tierra a la izquierda copian el de esa vecina:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/barreras" archivo="isla.cu" region="kernel" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/barreras" paso="islas" />
+
+La isla más larga tiene siete casillas y se han dado siete vueltas, seis para que el 12 llegue a la última y una más en la que no ha cambiado nada. Con `while (cambia)` cada hilo decidiría por su cuenta cuándo sale. Preguntando a todos salen a la vez, y a ninguna barrera le falta nadie.
+
+## Decir con quién se espera una función
+
+<Desarrolla tema="grupos-cooperativos" />
+
+Una función con `__syncthreads()` dentro solo funciona si la llama el bloque entero, y eso no se ve desde fuera. Harris y Perelygin ponen el ejemplo de una función `sum` a la que alguien llama desde `if (threadIdx.x < blockDim.x / 2)` sin saber lo que hay dentro <F id="17-2017-harris-cooperative-groups" en="§Modularity" />.
+
+CUDA 9 trajo los <Define id="grupo-cooperativo">grupos cooperativos</Define>, que son objetos que representan a un conjunto de hilos. Un grupo dice cuántos son con `size()`, qué número tiene cada uno con `thread_rank()` y los espera con `sync()`. La función los recibe como parámetro, y ya no hay duda de quién la tiene que llamar:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/grupos" archivo="grupos.cu" region="suma" />
+
+`suma` no sabe si está trabajando con 256 hilos o con cuatro. Quien la llama le da el grupo:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/grupos" archivo="grupos.cu" region="usos" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/grupos" paso="sumar" />
+
+`this_thread_block()` es el bloque. `tiled_partition<32>` lo parte en grupos de 32 seguidos, que son los warps, y se puede volver a partir. Cuando el tamaño va entre `< >` el compilador lo conoce, y si es de 32 o menos hay funciones que usan las instrucciones del warp, como `cg::reduce`, la de la última línea.
+
+`coalesced_threads()`, el de antes, es distinto. Los otros dos se saben de antemano, y este da los carriles que estén activos en ese instante. La guía advierte de que no promete cuáles serán, ni que sigan juntos después <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.4" />. Sirve para agrupar trabajo que sale bien con cualquier reparto. No sirve para dar por hecho que ahí están los que han entrado en el `if`, por la misma razón que con `__activemask()`.
+
+Un grupo no crea hilos ni cambia quién va con quién. Los hilos ya estaban colocados así, y el objeto solo les pone nombre.
+
+## Esperar a toda la rejilla
+
+<Desarrolla tema="sincronizar-la-rejilla" />
+
+Decíamos que un bloque no puede esperar a otro. En este kernel lo intentan, y todos se quedan dando vueltas hasta que el último bloque escribe un 1:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/rejilla" archivo="esperar.cu" region="kernel" />
+
+En esta GPU caben seis bloques de 256 hilos en cada SM, y hay 36. Son 216, y con 216 el kernel acaba.
+
+<Predice id="un-bloque-de-mas" pregunta="¿Y si se lanza con 217 bloques?">
+  <Opcion>Acaba también, y tarda un poco más</Opcion>
+  <Opcion>Da un error al lanzarlo, porque no caben</Opcion>
+  <Opcion correcta>No acaba</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/rejilla" paso="esperar" />
+
+El bloque 217 es el que tiene que dar la salida, y no puede entrar hasta que se vaya alguno. Ninguno se va hasta que él la dé.
+
+  </Respuesta>
+</Predice>
+
+Un kernel corriente puede tener un millón de bloques porque se espera que cada uno acabe por su cuenta y deje el sitio. En cuanto uno depende de otro que quizá no ha entrado, se puede quedar parado. Y que con 216 funcione no quiere decir que esté bien. En una tarjeta con menos SM se colgaría con menos, y en esta también si otro kernel estuviera ocupando sitio.
+
+Un <Define id="lanzamiento-cooperativo">lanzamiento cooperativo</Define> hace esa cuenta antes. `cudaLaunchCooperativeKernel` mete todos los bloques a la vez o no lanza ninguno, y a cambio el kernel puede usar un grupo con todos los hilos, el que devuelve `this_grid()` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.7.3.6.2.1" />.
+
+Se usa cuando hay muchos pasos cortos y cada uno necesita el anterior. Este simula el calor en una barra. En cada paso, cada trozo pasa a tener la media de él y de sus dos vecinos, que pueden ser de otro bloque:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/rejilla" archivo="barra.cu" region="todos" />
+
+Con un kernel corriente habría que lanzar 10 000, uno por paso. Aquí se lanza uno que da los 10 000 pasos, y en cada uno los bloques se esperan. En la tabla está lo que tarda un paso de las dos maneras:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/rejilla" paso="barra" />
+
+Esperar a los 55 296 hilos cuesta alrededor de un microsegundo. Es muchísimo comparado con una suma, y poco comparado con volver a lanzar. La primera columna depende sobre todo de la CPU, que tiene que dar 10 000 órdenes, y se midió con el portátil ocupado en otras cosas. En calma la diferencia es menor.
+
+Con 217 bloques la función devuelve un error en lugar de colgarse. Es lo que tiene de bueno, y también su límite, porque el problema entero tiene que caber en 55 296 hilos.
+
+Sin `rejilla.sync()` el kernel acaba antes, y con la barra mal. Los bloques que van adelantados leen trozos que los otros aún no han calculado:
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/rejilla" paso="sin-barrera" />
+
+Si los pasos son largos, lanzar un kernel para cada uno es lo mismo de rápido y mucho más sencillo. Y si son cortos, antes de pasar a esto conviene mirar <C id="streams-y-grafos">los grafos de CUDA</C>, que abaratan el lanzamiento sin pedir que quepa todo a la vez.
+
+<Comparativa titulo="Qué usar para cada cosa">
+
+| Lo que hace falta | Con qué | Cuidado con |
+| --- | --- | --- |
+| Sumar en un sitio al que van todos | Una copia por bloque en la memoria compartida, y un atómico al final | Que cada bloque haga bastante trabajo |
+| Sumar en muchos sitios, cada hilo en uno | `atomicAdd` | Los sitios a los que van muchos |
+| Coger un número distinto cada hilo | `atomicAdd`, y usar lo que devuelve | El orden cambia en cada ejecución |
+| Juntar lo de un warp | `__reduce_add_sync`, o cinco barajados con `float` | La máscara, que se calcula antes del `if` |
+| Juntar lo de un bloque | Memoria compartida y `__syncthreads()` | Que lleguen todos a la misma barrera |
+| Una operación que no existe | Un bucle con `atomicCAS` | Muchos hilos en la misma dirección |
+| Que se esperen todos los bloques | Acabar el kernel y lanzar otro | Si los pasos son muy cortos, un lanzamiento cooperativo |
+
+</Comparativa>
+
+## Ejercicios
+
+<Ejercicio id="siete-turnos" titulo="Siete carriles cogen turno" tipo="lapiz">
+
+A `coge_sitio` llegan juntos los carriles 3, 5, 8, 9, 20, 21 y 30. El contador `fin` vale 40. ¿Qué carril hace el atómico y cuánto suma? ¿Qué número se lleva el 20? ¿En cuánto queda `fin`?
+
+<Pista>
+
+`thread_rank()` numera desde cero a los que están en el grupo, por orden de carril.
+
+</Pista>
+
+<Solucion>
+
+Lo hace el carril 3, que es el 0 del grupo, y suma 7. Recibe 40 y se lo pasa a los demás.
+
+El carril 20 tiene delante al 3, al 5, al 8 y al 9. Es el 4 del grupo, y se lleva 40 más 4, el 44. Los otros se reparten del 40 al 46 y `fin` queda en 47.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuanto-tarda-la-cola" titulo="Cuánto tarda la cola" tipo="lapiz">
+
+Un kernel simula fotones. Lanza 10 millones de hilos, y cada uno suma en el mismo contador, de 64 bits, 20 veces a lo largo de su vida. Las sumas van repartidas en el tiempo y los carriles casi nunca coinciden, así que el compilador no puede agruparlas. Con los 0,46 nanosegundos de esta GPU, ¿cuánto se va en el contador? ¿Y si cada hilo lleva su cuenta en un registro y la suma una vez al acabar?
+
+<Pista>
+
+Un millón de veces un nanosegundo es un milisegundo.
+
+</Pista>
+
+<Solucion>
+
+Son 200 millones de sumas. Por 0,46 salen 92 milisegundos, y ninguna GPU con más SM lo mejoraría, porque la cola es una sola.
+
+Con la cuenta en un registro hay 10 millones de sumas, 4,6 milisegundos. Es privatizar por hilo, sin memoria compartida ni barreras. Si además acaban juntos los carriles de cada warp, la dirección es la misma para todos y el compilador agrupa. Quedarían 312 500 atómicos y unos 0,14 milisegundos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-mayor-de-un-warp" titulo="El mayor de un warp" tipo="codigo">
+
+Escribe una función que devuelva a los 32 carriles el mayor de los números que traen, con barajados. Después, otra que devuelva el mayor de los que cumplen una condición, distinta en cada carril.
+
+<Pista>
+
+En la suma cruzada solo hay que cambiar una operación. Para la segunda, ¿cuándo hay que calcular la máscara?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/maximo" archivo="maximo.cu" region="solucion" />
+
+Con el máximo no importa sumar dos veces el mismo número, así que con `__shfl_down_sync` el carril 0 también acabaría bien.
+
+Para la segunda, la máscara se pide cuando están los 32, y solo llaman a la reducción los que cumplen:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/maximo" archivo="maximo.cu" region="algunos" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/maximo" paso="probar" />
+
+`__reduce_max_sync` necesita capacidad 8.0. Con barajados y una máscara a medias es más difícil, porque alguna pareja puede ser un carril que no está. Lo habitual es que participen los 32 y que los que no cumplen traigan el menor entero posible, que no le gana a nadie.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-mas-cercano" titulo="El más cercano, y quién es" tipo="codigo">
+
+Hay un millón de puntos y se busca el más cercano al origen. Con `atomicMin` se encuentra la distancia menor, pero no de quién es, y si se guarda el número del punto en otra variable, entre una escritura y la otra se puede colar otro hilo. Además `atomicMin` no admite `float`. ¿Cómo se hacen las dos cosas con un solo atómico?
+
+<Pista>
+
+`atomicMin` funciona con enteros de 64 bits, y la distancia y el número del punto ocupan 32 cada uno. ¿Qué pasa con el orden de dos `float` positivos si se comparan sus bits como si fueran enteros?
+
+</Pista>
+
+<Solucion>
+
+Se empaquetan. La distancia va arriba, para que mande al comparar, y el número debajo:
+
+<Codigo ejemplo="comunicacion-entre-hilos-de-gpu/cercano" archivo="cercano.cu" region="kernel" />
+
+<Salida ejemplo="comunicacion-entre-hilos-de-gpu/cercano" paso="buscar" />
+
+Dos `float` positivos quedan en el mismo orden que sus bits leídos como enteros sin signo, porque el exponente está delante de la mantisa. Con negativos no vale, pero una suma de cuadrados no lo es nunca. Si dos puntos están a la misma distancia gana el de número menor, y eso hace que el resultado sea siempre el mismo.
+
+El contador tiene que empezar en el mayor entero de 64 bits, y se consigue llenando la memoria de `0xff`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="reparte-los-contadores" titulo="Reparte los contadores" tipo="instrumento">
+
+Busca en el instrumento cuántos contadores hacen falta para que la cola deje de mandar, primero con ellos seguidos y después con uno por línea. ¿Por qué el mejor reparto no es el mismo?
+
+<Instrumento id="ins-contencion-de-atomicos" />
+
+<Solucion>
+
+Seguidos, el tiempo baja hasta que solo queda el de lanzar los bloques, y a partir de ahí añadir contadores no cambia nada. Con uno por línea se deja de ganar mucho antes, porque los 32 carriles de cada warp piden 32 líneas distintas y manda ese coste. Si se sigue separando llega un momento en que no caben en la L2, y empeora de golpe.
+
+Al final hay que sumar todos los contadores para saber el total, así que tampoco interesa tener un millón.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="funcionaba-en-mi-tarjeta" titulo="En mi tarjeta funcionaba" tipo="lapiz">
+
+Alguien reparte trabajo con un bloque que hace de jefe. Los demás dan vueltas hasta que el jefe, que es el último, les escribe una tarea en la memoria global. Lo lanza con 200 bloques de 256 hilos y funciona. En el ordenador de una compañera, con una tarjeta de la misma familia y 24 SM, se cuelga. ¿Por qué? ¿Se arregla poniendo de jefe al bloque 0?
+
+<Solucion>
+
+En la de 24 SM caben 24 por 6, 144 bloques. Los 144 primeros esperan al 199, que no puede entrar. En la de 36 caben 216 y los 200 estaban dentro.
+
+Con el bloque 0 de jefe funcionaría en las dos si los bloques entran por orden de número, que es lo que suele pasar y no lo promete nadie. Y se volvería a colgar si el jefe necesitara respuesta de todos los demás. Para depender de otro bloque hace falta un lanzamiento cooperativo, que con 200 bloques en la segunda tarjeta habría dado un error desde el principio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-lista-de-choques" titulo="Una lista de choques" tipo="diseno">
+
+En un juego hay 200 000 objetos. Un kernel mira cada uno con sus vecinos y apunta en una lista las parejas que se tocan. La mayoría de los objetos no toca a ninguno, unos pocos tocan a veinte, y no se sabe cuántas parejas habrá. La lista tiene sitio para 500 000. Diseña cómo se reservan los sitios, qué se hace si no caben y qué cambia si hace falta que la lista salga en el mismo orden en cada ejecución.
+
+<Pista>
+
+Un hilo puede encontrar varias parejas antes de pedir sitio. ¿Qué devuelve `atomicAdd` cuando la lista ya está llena?
+
+</Pista>
+
+<Solucion>
+
+Cada hilo cuenta sus parejas en registros, o en un hueco pequeño de la memoria compartida, y pide todos los sitios de una vez con `atomicAdd(fin, cuantas)`. Los que no tienen ninguna no piden. Los demás de su warp van a la misma dirección, así que el compilador puede juntar sus peticiones, y si no, se hace con `coalesced_threads()` sumando antes lo que pide cada carril.
+
+El atómico no sabe cuánto mide la lista y seguirá subiendo aunque esté llena. Cada hilo tiene que comprobar que sus sitios caben antes de escribir. Al acabar el kernel, `fin` dice cuántos hacían falta. Si son más de 500 000, la CPU pide una lista mayor y lo lanza otra vez. En un juego quizá sea mejor quedarse con las que han cabido, y agrandarla para el fotograma siguiente.
+
+El orden depende de quién llegue antes, y cambia en cada ejecución. Si el resultado de la física depende de él, dos partidas iguales acabarán distintas. Se puede ordenar la lista después por los números de los dos objetos. O se puede hacer en dos pasadas, sin atómicos. La primera cuenta las parejas de cada objeto, una suma de prefijos dice dónde empieza cada uno, y la segunda las escribe en su sitio. Es más trabajo, no se queda corta nunca y sale siempre igual. Se explica en <C id="scan-e-histograma">el capítulo de las sumas de prefijos</C>.
+
+Nadie debe leer la lista mientras se llena. Que `fin` haya subido no quiere decir que los sitios ya estén escritos.
+
+</Solucion>
+
+</Ejercicio>

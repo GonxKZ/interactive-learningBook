@@ -158,10 +158,10 @@ export const motor: Motor<Configuracion, Estado, Accion, Suceso> = {
       seCumple: ({ punteros, granos }) =>
         punteros
           .filter(({ vivo }) => vivo)
-          .every(({ nombre, etiqueta, ...resto }) =>
-            granosDe({ nombre, etiqueta, ...resto }).every(
-              (grano) => granos[grano]?.etiqueta === etiqueta && granos[grano]?.dueno === nombre,
-            ),
+          .every((puntero) =>
+            granosDe(puntero)
+              .map((cual) => granos[cual])
+              .every((grano) => grano?.etiqueta === puntero.etiqueta && grano.dueno === puntero.nombre),
           ),
     },
     {

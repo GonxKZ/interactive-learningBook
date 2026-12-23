@@ -57,7 +57,7 @@ const tabla: TablaExplicada = {
       celdas: [
         {
           columna: PASA,
-          causa: 'La nota es un bit de un registro, y no dice qué instrucción lo puso.',
+          causa: 'El fallo queda apuntado en un registro del procesador, que no dice qué instrucción fue.',
           despues: [
             'El programa sigue con lo que tenga entre manos.',
             'Hace una llamada al sistema, o lo interrumpe el reloj, y se entra en el núcleo.',

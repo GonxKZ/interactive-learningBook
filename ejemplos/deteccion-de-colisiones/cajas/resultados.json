@@ -1,6 +1,6 @@
 {
   "id": "deteccion-de-colisiones/cajas",
-  "huella": "6565c5c5402ffea7927891eb63372be5152c38ad672372b04ab5c5ecd75e8b7b",
+  "huella": "35a83c2b0d59380bf8a18047eb20279f4a8069cb98443aaec51fdb5e2fa6cc35",
   "huellas": {
     "manifiesto": "fe7cda952a9a7fc0e6299cf0f09a45d4ec261e287f9581cef46dbf680b99df7b",
     "archivos": [
@@ -46,7 +46,7 @@
       },
       {
         "nombre": "nodos.cpp",
-        "huella": "b92c441e7458537b8109a91f9bc19cb8faf7799257a5d3d865d4a117de3ade3f"
+        "huella": "0b6d69c5492bb3c54afe94406c3ec42fc094caaa589339d1abcbfdba442dd355"
       },
       {
         "nombre": "plaza.cpp",
@@ -54,7 +54,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:57:02.660Z",
+  "ejecutado": "2026-12-23T05:18:43.706Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -138,7 +138,7 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror nodos.cpp -o nodos && ./nodos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "con índices:        44 bytes\ncon punteros:       64 bytes\ndos cajas por nodo: 64 bytes, 64 por cosa\nel árbol de 9000:   791 kB, 1151 kB y 575 kB\nrejilla, un vector por casilla: 1099 kB\nrejilla, todo en dos arrays:    291 kB\nlíneas de caché que toca cada consulta\n  punteros, pedidos con new:  76.8\n  índices, según llegan:      67.6\n  índices, en profundidad:    48.1\n  dos cajas, según llegan:    21.7\n",
+      "salida": "con índices:        44 bytes\ncon punteros:       64 bytes\ndos cajas por nodo: 64 bytes, 64 por cosa\nel árbol de 9000:   792 kB, 1152 kB y 576 kB\nrejilla, un vector por casilla: 1100 kB\nrejilla, todo en dos arrays:    292 kB\nlíneas de caché que toca cada consulta\n  punteros, pedidos con new:  76.8\n  punteros, en un array:      44.4\n  índices, según llegan:      67.6\n  índices, en profundidad:    48.1\n  dos cajas, según llegan:    21.7\n",
       "errores": ""
     }
   ]

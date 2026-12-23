@@ -26,6 +26,8 @@ struct Pareja {
 };
 // endregion
 
+std::size_t enKb(std::size_t bytes) { return (bytes + 500) / 1000; }
+
 int main() {
     std::println("con índices:        {} bytes", sizeof(Nodo));
     std::println("con punteros:       {} bytes", sizeof(NodoConPunteros));
@@ -38,16 +40,16 @@ int main() {
         a.insertar(i, cajas[static_cast<std::size_t>(i)], true);
     const int n = static_cast<int>(a.nodos.size());
     std::println("el árbol de 9000:   {} kB, {} kB y {} kB",
-                 static_cast<std::size_t>(n) * sizeof(Nodo) / 1000,
-                 static_cast<std::size_t>(n) * sizeof(NodoConPunteros) / 1000,
-                 8999 * sizeof(Pareja) / 1000);
+                 enKb(static_cast<std::size_t>(n) * sizeof(Nodo)),
+                 enKb(static_cast<std::size_t>(n) * sizeof(NodoConPunteros)),
+                 enKb(8999 * sizeof(Pareja)));
 
     // La rejilla de casillas de un metro, con sus 32 574 apuntes.
     constexpr std::size_t casillas = 201 * 201, apuntes = 32574;
     std::println("rejilla, un vector por casilla: {} kB",
-                 (casillas * sizeof(std::vector<int>) + apuntes * sizeof(int)) / 1000);
+                 enKb(casillas * sizeof(std::vector<int>) + apuntes * sizeof(int)));
     std::println("rejilla, todo en dos arrays:    {} kB",
-                 ((casillas + 1) * sizeof(int) + apuntes * sizeof(int)) / 1000);
+                 enKb((casillas + 1) * sizeof(int) + apuntes * sizeof(int)));
 
     // Dónde queda cada nodo si se guardan en el orden en que se visitan.
     std::vector<int> enProfundidad(static_cast<std::size_t>(n));
@@ -105,6 +107,9 @@ int main() {
     std::println("líneas de caché que toca cada consulta");
     std::println("  punteros, pedidos con new:  {:.1f}",
                  lineas(sizeof(NodoConPunteros), conNew, false));
+    std::println("  punteros, en un array:      {:.1f}",
+                 lineas(sizeof(NodoConPunteros), alLlegar(sizeof(NodoConPunteros)),
+                        false));
     std::println("  índices, según llegan:      {:.1f}",
                  lineas(sizeof(Nodo), alLlegar(sizeof(Nodo)), false));
     std::println("  índices, en profundidad:    {:.1f}",

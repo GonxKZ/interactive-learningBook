@@ -228,11 +228,11 @@ Con esos giros, las farolas en orden dan el mejor árbol de los cuatro. Se parec
 
 <Instrumento id="ins-arbol-dinamico" />
 
-## Un nodo de 44 bytes pisa dos líneas de caché
+## Dónde empieza un nodo importa más que lo que mide
 
 <Desarrolla tema="memoria-de-una-estructura-espacial" />
 
-El nodo tiene 24 bytes de caja, cuatro enteros de 4 y un `bool` con tres bytes de relleno, 44 en total. Con punteros en lugar de índices, cada enlace pasa a ocupar 8 y el nodo llega a 64. Para nueve mil cosas son 791 kB frente a 1151, y ninguno de los dos cabe entero en la L1.
+El nodo tiene 24 bytes de caja, cuatro enteros de 4 y un `bool` con tres bytes de relleno, 44 en total. Con punteros en lugar de índices, cada enlace pasa a ocupar 8 y el nodo llega a 64. Para nueve mil cosas son 792 kB frente a 1152, y ninguno de los dos cabe entero en la L1.
 
 Los índices tienen otras ventajas. El array se puede copiar o guardar en un archivo tal cual, y si crece y cambia de sitio los enlaces siguen valiendo. Con 32 bits hay para dos mil millones de nodos.
 
@@ -240,7 +240,11 @@ De 64 a 44 bytes se podría esperar que las consultas tocasen un tercio menos de
 
 <Salida ejemplo="deteccion-de-colisiones/cajas" paso="nodos" />
 
-De 76,8 a 67,6 hay solo un 12 %. Una línea tiene 64 bytes, y con nodos de 44 seguidos, cinco de cada ocho empiezan en una línea y acaban en la siguiente. Hay que cargar las dos. Además, dos nodos que se visitan seguidos suelen estar lejos en el array, porque están en el orden en que se crearon. Volviéndolos a colocar en el orden en que se recorren, la cuenta baja a 48,1.
+De 76,8 a 67,6 hay solo un 12 %. Una línea tiene 64 bytes, y `new` deja cada nodo de 64 en un hueco de 80, porque guarda 16 suyos delante. Tres de cada cuatro empiezan en una línea y acaban en la siguiente, y hay que cargar las dos. A los de 44, puestos seguidos, les pasa a cinco de cada ocho.
+
+En la segunda fila los nodos de 64 están en un array que empieza donde empieza una línea. Cada uno cabe entero en la suya, y la cuenta baja a 44,4, una por cada nodo que se visita. El nodo grande bien puesto gana al pequeño.
+
+Los de 44 también se pueden poner mejor. Dos nodos que se visitan seguidos suelen estar lejos en el array, porque están en el orden en que se crearon. Colocándolos en el orden en que se recorren, al que se parte le suele seguir otro que también hacía falta, y la cuenta queda en 48,1.
 
 La última fila cambia lo que se guarda. Para saber si hay que bajar por un hijo hace falta su caja, y en los nodos de antes está en el hijo, así que hay que traerlo de memoria aunque sea para descartarlo. Si cada nodo guarda las cajas de sus dos hijos, una sola línea sirve para decidir los dos, y las hojas dejan de existir como nodos:
 
@@ -248,7 +252,7 @@ La última fila cambia lo que se guarda. Para saber si hay que bajar por un hijo
 
 Mide 64 bytes justos y toca 21,7 líneas. El árbol es el mismo y se hacen las mismas pruebas. Es la clase de cambio que se cuenta en <C id="datos-y-cache">Datos a la medida de la caché</C>.
 
-En la rejilla, la memoria se va en las casillas vacías. Un `std::vector` ocupa 24 bytes aunque no tenga nada dentro, y con 40 401 casillas y los apuntes sale más de un megabyte. Se arregla con dos arrays. En uno van los apuntes de todas las casillas, seguidos, y en el otro, en qué posición empieza cada una. Son 4 bytes por casilla, y el total baja a 291 kB. A cambio, para añadir una cosa hay que correr todo lo que va detrás, así que se rehace entera en cada paso.
+En la rejilla, la memoria se va en las casillas vacías. Un `std::vector` ocupa 24 bytes aunque no tenga nada dentro, y con 40 401 casillas y los apuntes sale más de un megabyte. Se arregla con dos arrays. En uno van los apuntes de todas las casillas, seguidos, y en el otro, en qué posición empieza cada una. Son 4 bytes por casilla, y el total baja a 292 kB. A cambio, para añadir una cosa hay que correr todo lo que va detrás, así que se rehace entera en cada paso.
 
 ## Si cabe una recta entre dos formas, no se tocan
 
@@ -258,7 +262,7 @@ La fase amplia ha dejado unas pocas parejas de cajas alineadas que se solapan. L
 
 Las formas tienen que ser convexas, sin entrantes. Si dos puntos están dentro, todo el segmento que los une también lo está. Una silla no es convexa, y se parte en trozos que lo sean.
 
-Entre dos formas convexas que no se tocan siempre cabe una recta. Si te pones a mirar a lo largo de esa recta, ves un hueco entre las dos. A la dirección perpendicular se la llama <Define id="eje-separador">eje separador</Define>, porque las sombras de las dos formas sobre ella no se pisan. Direcciones hay infinitas, y con polígonos basta con probar las perpendiculares a sus lados. Si hay un hueco, hay una recta por en medio, y se puede girar hasta que se apoye en un lado de alguno de los dos sin dejar de separarlos.
+Entre dos formas convexas que no se tocan siempre cabe una recta. Si te pones a mirar a lo largo de esa recta, ves un hueco entre las dos. A la dirección perpendicular se la llama <Define id="eje-separador">eje separador</Define>, porque las sombras de las dos formas sobre ella no se pisan. Direcciones hay infinitas, y con polígonos basta con probar las perpendiculares a sus lados. Si hay un hueco, hay una recta por en medio, y sin dejar de separarlos se puede correr y girar hasta que se apoye en un lado de alguno de los dos.
 
 <Codigo ejemplo="deteccion-de-colisiones/formas" archivo="ejes.hpp" region="ejes" />
 
@@ -280,9 +284,9 @@ En la tabla hay una fila que engaña. Dos cajas separadas en diagonal, 30 centí
 
 Entre dos polígonos el camino más corto puede ir de esquina a esquina, de esquina a lado o de lado a lado. A finales de los ochenta, Gilbert, Johnson y Keerthi encontraron una forma de no tener que probarlos todos, y el método lleva sus iniciales, <Define id="algoritmo-gjk">GJK</Define> <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="p. 94" />.
 
-Lo primero que hace es cambiar la pregunta por otra con una sola forma. Resta cada punto de la primera a cada punto de la segunda. Cada resta es la flecha que va del uno al otro, así que su largo es la distancia entre ellos, y la más corta de todas es la distancia entre las dos formas. Juntas, todas esas flechas puestas desde el mismo origen rellenan otro polígono convexo, la diferencia de Minkowski <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 141–155" />. La pregunta pasa a ser cuál de sus puntos está más cerca del origen. Si el origen está dentro, hay dos puntos cuya resta es cero, y las formas se tocan.
+Lo primero que hace es cambiar la pregunta por otra con una sola forma. Resta cada punto de la primera a cada punto de la segunda. Cada resta es la flecha que va del uno al otro. Del punto (1, 1) al (4, 2) va la flecha (3, 1). Su largo es la distancia entre ellos, y la más corta de todas es la distancia entre las dos formas. Si todas las flechas salen del mismo origen, sus puntas rellenan otro polígono convexo, la diferencia de Minkowski <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 141–155" />. La pregunta pasa a ser cuál de sus puntos está más cerca del origen. Si el origen está dentro, hay dos puntos cuya resta es cero, y las formas se tocan.
 
-Las esquinas de ese polígono salen de restar esquinas. Con un triángulo y un rombo son doce restas, y con dos ruedas de 256 lados, 65 536. No hace falta hacerlas. Lo único que el método le pregunta al polígono es cuál de sus esquinas está más lejos en una dirección, y eso se contesta con los originales. La que más avanza hacia la derecha en la resta es la que más avanza hacia la derecha en la segunda forma menos la que más avanza hacia la izquierda en la primera <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 156 y 157" />.
+Las esquinas de ese polígono salen de restar esquinas, aunque muchas de las restas caen dentro y no son esquina de nada. Con un triángulo y un rombo son doce restas, y con dos ruedas de 256 lados, 65 536. No hace falta hacerlas. Lo único que el método le pregunta al polígono es cuál de sus esquinas está más lejos en una dirección, y eso se contesta con los originales. La que más avanza hacia la derecha en la resta es la que más avanza hacia la derecha en la segunda forma menos la que más avanza hacia la izquierda en la primera <F id="15_pap_2010_catto_gjk_distance_algorithm_gdc" en="pp. 156 y 157" />.
 
 <Codigo ejemplo="deteccion-de-colisiones/formas" archivo="gjk.hpp" region="gjk" />
 
@@ -290,7 +294,7 @@ Se empieza con una esquina cualquiera. Desde ella se mira hacia el origen y se p
 
 <Salida ejemplo="deteccion-de-colisiones/formas" paso="gjk" />
 
-Las ruedas del final son la mejor parte. Con 256 lados hay 65 536 esquinas en la resta, y de media se mira siete veces.
+Las ruedas del final son la mejor parte. Con 256 lados serían 65 536 restas, y de media se mira siete veces.
 
 <Lamina id="lam-gjk-paso-a-paso" recorrido="cuatro-vueltas" />
 
@@ -438,7 +442,7 @@ La otra columna trata la separación como una función del tiempo y busca dónde
 
 <Codigo ejemplo="deteccion-de-colisiones/impacto" archivo="impacto.cpp" region="biseccion" />
 
-Cada vuelta deja la mitad de lo que había, y con una docena basta para saber el instante con cuatro decimales, esté la otra punta donde esté. Para poder hacerlo hay que dejar que la separación sea negativa, y GJK no da distancias negativas. Se usa el eje separador que había al empezar y se mide a lo largo de él. Catto alterna esto con otro método que tira una recta entre los dos extremos, que acierta antes cuando el movimiento es casi recto <F id="15_pap_2013_catto_continuous_collision_gdc" en="pp. 20–34" />.
+Cada vuelta deja la mitad de lo que había, y con una docena basta para saber el instante con tres decimales, esté la otra punta donde esté. Para poder hacerlo hay que dejar que la separación sea negativa, y GJK no da distancias negativas. Se usa el eje separador que había al empezar y se mide a lo largo de él. Catto alterna esto con otro método que tira una recta entre los dos extremos, que acierta antes cuando el movimiento es casi recto <F id="15_pap_2013_catto_continuous_collision_gdc" en="pp. 20–34" />.
 
 Tiene un punto ciego, y está en la última línea de la salida. Un palo que gira 5,5 radianes en un paso, casi una vuelta, empieza por encima del suelo y acaba por encima del suelo. En medio ha estado 77 centímetros por debajo. Como los dos extremos tienen el mismo signo, se da por bueno que no ha chocado. Catto lo sabe, y prefiere no pagar lo que costaría mirarlo, porque dice que en un juego nadie lo nota <F id="15_pap_2013_catto_continuous_collision_gdc" en="p. 40" />.
 

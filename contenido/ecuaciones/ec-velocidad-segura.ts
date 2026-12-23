@@ -40,7 +40,7 @@ const ecuacion: Ecuacion = {
       queEs: 'Dar el doble de pasos cuesta el doble en toda la simulación.',
       unidad: 'pasos/s',
       minimo: 30,
-      maximo: 1000,
+      maximo: 10_000,
       paso: 10,
       inicial: 60,
       escala: 'logaritmica',

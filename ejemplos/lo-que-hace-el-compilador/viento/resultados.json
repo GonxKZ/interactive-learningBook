@@ -1,0 +1,85 @@
+{
+  "id": "lo-que-hace-el-compilador/viento",
+  "huella": "dd171dc5a9dc5bda9b1214039d0fa3987932e7281ba407889e77730a07d00e52",
+  "huellas": {
+    "manifiesto": "0e9e80e131138b4ed011e189a8ab66249f6caa2944df72b221936d313ad02024",
+    "archivos": [
+      {
+        "nombre": "viento.cpp",
+        "huella": "617c91e9047caf0f848f217d60298dc23181f93ae5364a2935ba505e8b02bfcf"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "844b335608ac77dd14786be49070cb68798049913764a5301efc2427926a5dc5"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "b95dbc15e97abe3b462903348fa5e26eb889728ef79ae100d08ccd998374da79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:40:15.839Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.68
+  },
+  "pasos": [
+    {
+      "id": "mismo-sitio",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 viento.cpp principal.cpp -o viento && ./viento",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 3 3 3 3 3 \n",
+      "errores": ""
+    },
+    {
+      "id": "ciclos",
+      "orden": "./viento medir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "empuja            1.8 ciclos por partícula\nempuja_restrict   0.4 ciclos por partícula\nempuja_con_copia  0.4 ciclos por partícula\n",
+      "errores": ""
+    },
+    {
+      "id": "informe",
+      "orden": "g++ -std=c++23 -O2 -fopt-info-vec-optimized -fopt-info-vec-missed -c viento.cpp 2>&1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "viento.cpp:3:23: missed: couldn't vectorize loop\nviento.cpp:3:37: missed: not vectorized: no vectype for stmt: _4 = *_3;\n scalar_type: float\nviento.cpp:9:23: optimized: loop vectorized using 16 byte vectors\nviento.cpp:16:23: optimized: loop vectorized using 16 byte vectors\n",
+      "errores": ""
+    },
+    {
+      "id": "o3",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec-optimized -c viento.cpp 2>&1 | grep \":3:\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "viento.cpp:3:23: optimized: loop vectorized using 16 byte vectors\nviento.cpp:3:23: optimized:  loop versioned for vectorization because of possible aliasing\nviento.cpp:3:23: optimized: loop vectorized using 8 byte vectors\n",
+      "errores": ""
+    },
+    {
+      "id": "dentro",
+      "orden": "g++ -std=c++23 -O2 -fopt-info-vec-missed-internals -c viento.cpp 2>&1 | grep '^viento.cpp:3:' | awk '!visto[$0]++'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "viento.cpp:3:42: missed:   versioning for alias required: can't determine dependence between *viento_12(D) and *_3\nviento.cpp:3:23: missed:   would need a runtime alias check\nviento.cpp:3:23: missed:   not vectorized: no vectype for stmt: _4 = *_3;\nviento.cpp:3:37: missed:   not vectorized: no vectype for stmt: _4 = *_3;\nviento.cpp:3:23: missed:  bad data references.\nviento.cpp:3:23: missed: couldn't vectorize loop\nviento.cpp:3:37: missed: not vectorized: no vectype for stmt: _4 = *_3;\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O2 -Rpass-missed=licm -Rpass=loop-vectorize -c viento.cpp 2>&1 | grep '^viento.cpp:3:' | awk '!visto[$0]++'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "viento.cpp:3:42: remark: failed to move load with loop-invariant address because the loop may invalidate its value [-Rpass-missed=licm]\nviento.cpp:3:5: remark: vectorized loop (vectorization width: 4, interleaved count: 2) [-Rpass=loop-vectorize]\n",
+      "errores": ""
+    }
+  ]
+}

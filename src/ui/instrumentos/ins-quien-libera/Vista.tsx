@@ -242,4 +242,4 @@ function Vista({ estado, paso, pieza, actuar }: Props) {
   );
 }
 
-export default registrarVista(insQuienLibera, { Vista, viajes: viajesDe });
+export default registrarVista(insQuienLibera, { Vista, altoFijo: true, viajes: viajesDe });

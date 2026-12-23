@@ -168,6 +168,16 @@ const lasDelFinal = (estado: Estado): readonly number[] =>
 /** Todas asoman menos una, que se ve entera. */
 const altoDeMuchas = (cuantas: number): number => (cuantas - 1) * BORDE + 1;
 
+/** Alguna de las que faltan irá en medio. Mientras se pone se ven enteras dos, ella y la última. */
+function entraEnMedio({ paginas, tarea, guion }: Estado): boolean {
+  let ultima = paginas.at(-1) ?? -1;
+  for (const pagina of [...(tarea === null ? [] : [tarea.pagina]), ...guion.flatMap(paginasDe)]) {
+    if (pagina < ultima) return true;
+    ultima = pagina;
+  }
+  return false;
+}
+
 /** Lo que ocupan unos renglones, del primero al último. */
 function franjaDe(renglones: readonly Renglon[]): Franja {
   const [primero, ultimo] = [renglones[0], renglones.at(-1)];
@@ -344,9 +354,10 @@ export function alAcabar(estado: Estado): {
 } {
   const todas = lasDelFinal(estado);
   const seguidas = apilar(todas, { entra: null, foco: null, anteriores: null, muchas: false });
+  const muchas = altoDeMuchas(todas.length) + (entraEnMedio(estado) ? 1 - BORDE : 0);
   return {
     paginas: todas.length,
     tablas: tablasPara(todas).length,
-    alto: todas.length > DE_CERCA ? altoDeMuchas(todas.length) : seguidas.alto,
+    alto: todas.length > DE_CERCA ? muchas : seguidas.alto,
   };
 }

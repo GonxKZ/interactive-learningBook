@@ -1,0 +1,54 @@
+{
+  "id": "deduccion-de-plantillas/autos",
+  "huella": "51c13868a7c5dc5b43c25a42ade8cd275dfb3c42f84bf8e1b67ff5a4fbf2842f",
+  "huellas": {
+    "manifiesto": "8350b84f931e68913e51b787715eb4d3dbf70cfa42d6786badab0d449db5406b",
+    "archivos": [
+      {
+        "nombre": "autos.cpp",
+        "huella": "246a988bf82dec04703f63813749b5bdcbcadc7642efd5a49eea75739f4e6339"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:03:30.609Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "autos",
+      "orden": "g++ -std=c++23 -Wall -Wextra autos.cpp -o autos && ./autos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.5 3.5\n",
+      "errores": ""
+    },
+    {
+      "id": "autos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra autos.cpp -o autos && ./autos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3.5 3.5\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DUNA autos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "autos.cpp: In function ‘int main()’:\nautos.cpp:16:32: error: no matching function for call to ‘una_sola(int, double)’\n   16 |     std::println(\"{}\", una_sola(1, 2.5));\n      |                        ~~~~~~~~^~~~~~~~\nautos.cpp:16:32: note: there is 1 candidate\nautos.cpp:10:6: note: candidate 1: ‘template<class T> auto una_sola(T, T)’\n   10 | auto una_sola(T a, T b) { return a + b; }\n      |      ^~~~~~~~\nautos.cpp:10:6: note: template argument deduction/substitution failed:\nautos.cpp:16:32: note:   deduced conflicting types for parameter ‘T’ (‘int’ and ‘double’)\n   16 |     std::println(\"{}\", una_sola(1, 2.5));\n      |                        ~~~~~~~~^~~~~~~~\n"
+    },
+    {
+      "id": "una-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DUNA autos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "autos.cpp:16:24: error: no matching function for call to 'una_sola'\n   16 |     std::println(\"{}\", una_sola(1, 2.5));\n      |                        ^~~~~~~~\nautos.cpp:10:6: note: candidate template ignored: deduced conflicting types for parameter 'T' ('int' vs. 'double')\n   10 | auto una_sola(T a, T b) { return a + b; }\n      |      ^\n1 error generated.\n"
+    }
+  ]
+}

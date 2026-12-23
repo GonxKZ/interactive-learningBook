@@ -1,9 +1,9 @@
 extern int *p;
 template <class T> struct B { }; struct D : B<int> { }; extern D *pd; template <class T> void f(B<T> *x);
 f(p);
-  => error: `B<T> *x` no encaja sobre `p`. El molde pide una clase hecha con `B`, y debajo hay un tipo del lenguaje: `int`.
+  => error: `B<T> *x` no encaja sobre `p`. El patrón pide una clase hecha con `B`, y debajo hay un tipo del lenguaje: `int`.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `B<T>` sobre `int`] `B<T>` sobre `int`. El molde pide una clase hecha con `B`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `B<T>` sobre `int`] `B<T>` sobre `int`. El patrón pide una clase hecha con `B`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(B<T> *x)`] `template <class T> void f(B<T> *x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 template <class T> struct B { }; template <class T> struct D : B<T> { }; extern D<int> d2; template <class T> void f(const B<T> &x);
@@ -15,9 +15,9 @@ f(d2);
 
 template <class T> struct B { }; struct D : B<int> { }; extern std::vector<D> d2; template <class T> void f(std::vector<B<T>> x);
 f(d2);
-  => error: `std::vector<B<T>> x` no encaja sobre `d2`. El molde pide un `B` con algo dentro, y debajo hay `D`.
+  => error: `std::vector<B<T>> x` no encaja sobre `d2`. El patrón pide un `B` con algo dentro, y debajo hay `D`.
   [Apoyar `std::vector<…>` sobre `std::vector<…>`] `std::vector<…>` sobre `std::vector<…>`. Las dos clases salen de `std::vector`. Se comparan sus argumentos.
-  [Apoyar `B<T>` sobre `D`] `B<T>` sobre `D`. El molde pide un `B` con algo dentro, y debajo hay `D`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `B<T>` sobre `D`] `B<T>` sobre `D`. El patrón pide un `B` con algo dentro, y debajo hay `D`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> void f(std::vector<B<T>> x)`] `template <class T> void f(std::vector<B<T>> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern int i;
@@ -95,7 +95,7 @@ Caja c(3);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
   [Pasar `3`] `3` llega a `int` tal como es.
-  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Caja<int>`] La clase es `Caja<int>`. El constructor que toca, `Caja(T)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
@@ -107,7 +107,7 @@ Caja c(3);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
   [Pasar `3`] `3` llega a `int` tal como es.
-  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Caja<int>`] La clase es `Caja<int>`. `Caja` no es un constructor público: solo se puede usar desde dentro de su clase. Lo dice `[class.access.general]` ¶1.
@@ -119,7 +119,7 @@ Caja c(n);
   [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
   [Escribir la clase que sale] Con `T = N`, sale `Caja<N>`.
   [Pasar `n`] `n` llega a `N` tal como es.
-  [Apoyar `Caja<T>` sobre `N`] `Caja<T>` sobre `N`. El molde pide un `Caja` con algo dentro, y debajo hay `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `N`] `Caja<T>` sobre `N`. El patrón pide un `Caja` con algo dentro, y debajo hay `N`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Caja<N>`] La clase es `Caja<N>`. El constructor que toca, `N(const N &)`, está borrado: se declaró con `= delete` para que nadie lo use. Lo dice `[dcl.fct.def.delete]` ¶2.
@@ -131,7 +131,7 @@ Caja c(&n);
   [Decidir `T`] De `T` solo habla una pareja, y dice `N *`.
   [Escribir la clase que sale] Con `T = N *`, sale `Caja<N *>`.
   [Pasar `&n`] `&n` llega a `N *` tal como es.
-  [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El molde pide una clase hecha con `Caja`, y debajo hay un puntero: `N *`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `*`] `Caja<T>` sobre `*`. El patrón pide una clase hecha con `Caja`, y debajo hay un puntero: `N *`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Caja<N *>`] La clase es `Caja<N *>`, y el objeto lo hace su constructor `Caja(N *)`.
@@ -140,11 +140,11 @@ struct N { N(const N &) = delete; }; extern N n; template <class T> struct Caja 
 Caja c(n);
   => sale: Caja<N>
   [Preparar la pareja `const T &` sobre `n`] Se pide una referencia. Se compara `const T`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const T` sobre `N`] `const T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `N`] `const T` sobre `N`. El hueco se queda con lo que hay debajo: `N`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `N`.
   [Escribir la clase que sale] Con `T = N`, sale `Caja<N>`.
   [Pasar `n`] `const N &` se liga a `n`, sin copiar nada.
-  [Apoyar `Caja<T>` sobre `N`] `Caja<T>` sobre `N`. El molde pide un `Caja` con algo dentro, y debajo hay `N`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `N`] `Caja<T>` sobre `N`. El patrón pide un `Caja` con algo dentro, y debajo hay `N`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(const T &)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Caja<N>`] La clase es `Caja<N>`, y el objeto lo hace su constructor `Caja(const N &)`.
@@ -185,20 +185,20 @@ Caja c(k);
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
   [Pasar `k`] `k` llega a `Caja<int>` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(Caja<T>) -> Caja<T>`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
   [Construir `Caja<int>`] La clase es `Caja<int>`. Esta mesa no sabe si un `Caja<int>` se puede copiar: depende de lo que lleva dentro.
 
 template <class T> struct Caja { Caja(const Caja &) = delete; Caja(T); }; extern Caja<int> k; template <class T> void f(T x);
 Caja c(3);
   => sale: Caja<int>
   [Preparar la pareja `const Caja<T> &` sobre `3`] Se pide una referencia. Se compara `const Caja<T>`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const Caja<T>` sobre `int`] `const Caja<T>` sobre `int`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Caja<T>` sobre `int`] `const Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(const Caja<T> &)`] `template <class T> Caja(const Caja<T> &)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
   [Escribir la clase que sale] Con `T = int`, sale `Caja<int>`.
   [Pasar `3`] `3` llega a `int` tal como es.
-  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El molde pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `Caja<T>` sobre `int`] `Caja<T>` sobre `int`. El patrón pide una clase hecha con `Caja`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> Caja(Caja<T>) -> Caja<T>`] `template <class T> Caja(Caja<T>) -> Caja<T>` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class T> Caja(T)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
   [Construir `Caja<int>`] La clase es `Caja<int>`, y el objeto lo hace su constructor `Caja(int)`.

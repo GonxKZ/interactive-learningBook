@@ -1,0 +1,30 @@
+{
+  "id": "compilacion-jit/nada",
+  "huella": "e9b83399dbd9d444314fd5fcab950f40c32239476cbb3cecf526644e7f3849a9",
+  "huellas": {
+    "manifiesto": "eca4faebc3a1b87f95801c04cc5c39ba3fdd6836d81a46974772a18dc9106dce",
+    "archivos": [
+      {
+        "nombre": "Nada.java",
+        "huella": "6bf4705db14719654a894ecd4b616cfbfd11b27048bbe45d3922ad74ef9fbbaa"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:10:26.264Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "javac Nada.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:CompileCommand=quiet '-XX:CompileCommand=print,Nada::raices*' Nada 2>&1 | grep -A5 'method (c2).*  4  *Nada' | grep -E 'raices|main code' | sed 's/.*Nada/Nada/; s/.*main code.* = /    bytes: /' | sed '/%/d'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Nada::raices @ 2 (22 bytes)\n    bytes: 120\nNada::raices (22 bytes)\n    bytes: 80\nNada::raicesSumadas @ 4 (27 bytes)\n    bytes: 680\nNada::raicesSumadas (27 bytes)\n    bytes: 488\n",
+      "errores": ""
+    }
+  ]
+}

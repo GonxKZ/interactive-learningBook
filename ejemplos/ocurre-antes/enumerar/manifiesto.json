@@ -9,7 +9,8 @@
     "sueltas.txt",
     "normales.txt",
     "si-el-otro.txt",
-    "tres.txt"
+    "tres.txt",
+    "a-mano.txt"
   ],
   "pasos": [
     {
@@ -86,6 +87,17 @@
         "clase": "exito",
         "salida": {
           "patron": "^      r1=1 r2=1 r3=42$"
+        }
+      }
+    },
+    {
+      "id": "a-mano",
+      "titulo": "Un cerrojo hecho con las dos banderas",
+      "orden": "python3 enumerar.py a-mano.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^      carrera en `dato`, hilos 1 y 2$"
         }
       }
     }

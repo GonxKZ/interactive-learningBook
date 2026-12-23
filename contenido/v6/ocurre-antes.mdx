@@ -103,7 +103,7 @@ La regla parece bastar, y casi basta. Un compilador no sabe qué hay dentro de `
 
 En los tres casos, el programa cumple la regla de la biblioteca y el compilador cumple la del lenguaje, y juntos dan un resultado malo. La biblioteca no puede mandar sobre el compilador. Lo tenía que decir el lenguaje.
 
-Ada lo había hecho en 1983, sin llegar a precisarlo del todo <F id="boehm-adve-2008-pldi" en="p. 2" />. Java nació con un modelo de memoria que resultó estar roto, y lo rehízo en 2005 <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="p. 2" />. C y C++ lo tienen desde 2011.
+Ada lo había hecho en 1983, sin llegar a precisarlo del todo <F id="boehm-adve-2008-pldi" en="p. 2" />. Java nació con un modelo de memoria que resultó estar roto, y lo rehízo en Java 5.0 <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="p. 1 y 2" />. C y C++ lo tienen desde 2011.
 
 ## Antes, pero sin mirar el reloj
 
@@ -183,7 +183,7 @@ Mira qué pasa en el laboratorio al cambiar el orden del aviso.
   </Respuesta>
 </Predice>
 
-En la primera lista pone que cuatro de las seis filas tienen una carrera. Son aquellas en las que dos accesos que chocan van seguidos. Si están pegados es que nada los separa, y podrían haber ido al revés o a la vez <F id="boehm-2008-threadsintro" en="«Data races and a more restrictive model»" />.
+En la primera lista pone que cuatro de las seis filas tienen una carrera, y con la definición de arriba saldrían las seis, porque en ninguna hay flechas de un hilo al otro. Es que ahí se busca de otra manera. En una fila basta con mirar si dos accesos que chocan van seguidos. Si están pegados es que nada los separa, y podrían haber ido al revés o a la vez <F id="boehm-2008-threadsintro" en="«Data races and a more restrictive model»" />. Fila a fila no coinciden, y en el programa entero sí. Con cerrojos y con atómicas en su orden por omisión, si hay una carrera de las unas también la hay de las otras.
 
 Una carrera de datos y una <T id="condicion-de-carrera">condición de carrera</T> son cosas distintas. La primera la define el lenguaje mirando los accesos. La segunda depende de lo que tú querías que hiciera el programa. El contador de <C id="concurrencia-y-paralelismo" a="las-sumas-que-faltan" /> que lee con `load`, suma y guarda con `store` no tiene ninguna carrera de datos, porque todos sus accesos son atómicos, y pierde sumas igual.
 
@@ -198,7 +198,7 @@ Una carrera de datos y una <T id="condicion-de-carrera">condición de carrera</T
 
 La casilla rara es la de arriba a la derecha. Más adelante verás por qué tampoco vale.
 
-Que no haya flecha es una cuestión de lo que está escrito en el programa. Da igual que en la prueba el dato llegara siempre un segundo antes.
+Con el aviso en `relaxed`, la flecha falta en todas las ejecuciones. Da igual que en la prueba el dato llegara siempre un segundo antes.
 
 ## Qué es un sitio de la memoria
 
@@ -208,7 +208,7 @@ La definición dice «el mismo sitio», y era uno de los agujeros. La norma le p
 
 Eso obliga al compilador. Con dos `char` seguidos en una `struct`, un hilo puede escribir en uno y otro hilo en el otro. Antes de 2011 un compilador podía copiar la `struct` entera a un registro, cambiar un byte y devolverla entera, y se llevaba por delante lo que hubiera escrito el otro hilo <F id="boehm-adve-2008-pldi" en="p. 2" />. Ya no puede. En los primeros Alpha no se podía hacer bien sin más, porque no tenían una instrucción que escribiera un solo byte <F id="boehm-2005-slides" en="p. 10" />.
 
-Con los campos de bits no hay manera, porque ningún procesador escribe tres bits sueltos. Hay que leer la palabra, cambiar los tres y guardarla. Por eso la norma los cuenta como un sitio solo, y si los quieres separar tienes que poner en medio uno de cero bits. En <C id="structs-por-dentro" a="dos-hilos-en-la-misma-palabra" /> tienes a dos hilos perdiendo sumas por esto.
+Con los campos de bits no hay manera, porque los procesadores escriben de byte en byte como poco. Para cambiar tres bits hay que leer la palabra, cambiar los tres y guardarla. Por eso la norma los cuenta como un sitio solo, y si los quieres separar puedes poner en medio uno de cero bits, o dejar de usar campos de bits. En <C id="structs-por-dentro" a="dos-hilos-en-la-misma-palabra" /> tienes a dos hilos perdiendo sumas por esto.
 
 Dos posiciones distintas pueden estar en la misma línea de caché. Para el lenguaje es correcto, y va más despacio, como viste en <C id="coherencia" />.
 
@@ -220,7 +220,7 @@ Con la palabra *carrera* bien definida se puede escribir la promesa. Si un progr
 
 Se apoya en dos observaciones. Las cosas que hace un compilador, como adelantar una lectura o guardar una cuenta en un registro, no cambian nunca lo que hace un programa con un solo hilo. Y para que otro hilo las note tiene que estar mirando esas variables a la vez, que es justo una carrera <F id="adve-boehm-2010-cacm" en="§3" />. Prohibidas las carreras, no queda nadie que pueda ver la diferencia. Quien programa razona con la fila, y el compilador hace de todo menos inventarse escrituras y cruzar las operaciones de sincronización.
 
-La idea de Adve y Hill, de 1990, era para procesadores <F id="adve-hill-1990-weak-ordering-drf0" en="§3 y §4" />. Java la adoptó en 2005 y C++, en 2011. Juntar a quienes hacían lenguajes, compiladores y procesadores alrededor de la misma promesa es lo que se cuenta como <Hito id="ms-2008-memory-models-jmm-cpp11-arm-lkmm">los modelos de memoria modernos</Hito>, y costó más de veinte años.
+La idea de Adve y Hill, de 1990, era para procesadores <F id="adve-hill-1990-weak-ordering-drf0" en="§3 y §4" />. Java la adoptó en Java 5.0 y C++, en 2011. Juntar a quienes hacían lenguajes, compiladores y procesadores alrededor de la misma promesa es lo que se cuenta como <Hito id="ms-2008-memory-models-jmm-cpp11-arm-lkmm">los modelos de memoria modernos</Hito>, y costó más de veinte años.
 
 Tiene letra pequeña en C++. Hace falta que las atómicas vayan en su orden por omisión, `seq_cst`, o que se usen solo cerrojos <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, nota 18" />. Con `release` y `acquire`, las banderas no tienen ninguna carrera, y sale un final que en la fila no está:
 
@@ -250,9 +250,17 @@ Queda el agujero de la regla que daba vueltas. Boehm preguntaba por este program
 
 En la fila, nadie ve un 1 porque nadie ha escrito ninguno, y entonces nadie escribe. No hay choque. Con la regla de la biblioteca se podía dudar. Un compilador que escribiera por adelantado y se arrepintiera después haría que los dos vieran un 1 y se dieran la razón el uno al otro <F id="boehm-adve-2008-pldi" en="fig. 1" />. La definición corta el nudo. Para saber si un programa tiene carreras se miran solo sus ejecuciones en una fila, y si en ninguna la hay, está limpio en cualquier máquina. No hace falta saber nada del compilador ni del procesador.
 
-Eso vale con cerrojos y con atómicas en su orden por omisión. Con `relaxed` hay que mirar las flechas. En la fila, el aviso parece que ordena, y según la norma no lo hace:
+Eso vale con cerrojos y con atómicas en su orden por omisión. Con cualquier otro orden hay que mirar las flechas, porque la fila puede salir limpia y el programa tener una carrera. Con el aviso en `relaxed` ya ha pasado:
 
 <Salida ejemplo="ocurre-antes/enumerar" paso="relajado" />
+
+Ahí la flecha que falta se echa de menos enseguida. Este otro engaña más. Es un cerrojo hecho a mano con las dos banderas, y cada hilo solo escribe el dato si no ha visto la del otro.
+
+<Codigo ejemplo="ocurre-antes/enumerar" archivo="a-mano.txt" />
+
+<Salida ejemplo="ocurre-antes/enumerar" paso="a-mano" />
+
+En una fila nunca escriben los dos, porque los dos ceros no caben. Con `release` y `acquire` sí pueden leer un 0 los dos, y entonces escriben en `dato` a la vez.
 
 ## Ninguna carrera es inofensiva
 
@@ -271,11 +279,11 @@ if (cuantos > vistos) f();
 
 `cuantos` es una copia, y parece que da igual que `contador` cambie después. Pero si el compilador se queda sin registros tiene que dejar la copia en algún sitio, y puede ahorrarse ese sitio volviendo a leer `contador`, que según él no ha cambiado <F id="boehm-2011-benign-races" en="§2.2" />. Si la segunda vez encuentra otro número, el primer `if` ha dicho que no y el segundo dice que sí, y se llama a una función que nadie ha preparado. No es ni lo que se habría hecho con el valor viejo ni con el nuevo.
 
-<Epi c="observacion">Con treinta variables de por medio no hemos conseguido que GCC 15 ni Clang 21 lo hagan.</Epi> Nada se lo impide, y al compilar con otra versión puede cambiar.
+<Epi c="observacion">No hemos conseguido que GCC 15 ni Clang 21 lo hagan.</Epi> Nada se lo impide, y al compilar con otra versión puede cambiar.
 
 La casilla rara de la tabla, la de dos hilos que escriben lo mismo, cae de una manera más retorcida. Si el programa escribe seguro en una variable, el compilador puede dar por hecho que nadie más la está tocando, y entonces ya le está permitido añadir otras escrituras en ella. En uno de los ejercicios verás a dos hilos poner un contador a cero y dejarlo en 17.
 
-Por eso en C++ no se habla de carreras buenas <F id="boehm-adve-2008-pldi" en="p. 1" />. Si de verdad da igual el orden, se escribe con `std::atomic` y `relaxed`. En un x86 suele costar lo mismo que la variable corriente, y el compilador ya sabe que hay alguien al otro lado.
+Por eso en C++ no se habla de carreras buenas <F id="boehm-adve-2008-pldi" en="p. 1" />. Si de verdad da igual el orden, se escribe con `std::atomic` y `relaxed`. En un x86, leer y guardar cuesta lo mismo que con la variable corriente, y el compilador ya sabe que hay alguien al otro lado. Sumar sí es más caro, porque `fetch_add` lleva un `lock` aunque sea `relaxed`. Si el contador de visitas puede perder alguna, se escribe con un `load` y un `store`.
 
 ## Java no puede encogerse de hombros
 
@@ -299,7 +307,7 @@ El primero ya no se va a enterar nunca. La máquina virtual ha compilado su bucl
 
 <T id="volatile">`volatile`</T> en Java no es el de C++. El de Java se parece a un `std::atomic` en su orden por omisión. El de C y C++ sirve para hablar con dispositivos y no ordena nada entre hilos, y por eso el comité de C++ no quiso usar esa palabra para los atómicos <F id="boehm-adve-2008-pldi" en="nota 2" />.
 
-La segunda parte es para los programas que sí tienen carreras. Una lectura puede dar un valor viejo o uno nuevo, y no uno inventado que no haya escrito nadie <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="§2.2" />. Decir con exactitud qué es «inventado» sin prohibir lo que ya hacían los compiladores ocupa la mayor parte del artículo, y seis años después Boehm contaba que esa parte no había salido bien <F id="boehm-2011-benign-races" en="p. 1" />.
+La segunda parte es para los programas que sí tienen carreras. Una lectura puede dar un valor viejo o uno nuevo, y no uno inventado que no haya escrito nadie <F id="09-2005-manson-pugh-adve-the-java-memory-model" en="§2.2" />. Decir con exactitud qué es «inventado» sin prohibir lo que ya hacían los compiladores ocupa la mayor parte del artículo, y en 2011 Boehm contaba que esa parte no había salido bien <F id="boehm-2011-benign-races" en="p. 1" />.
 
 ## Una norma que se puede ejecutar
 
@@ -336,7 +344,7 @@ En este procesador el dato llega siempre a tiempo y el programa imprime 42. Thre
 
 Sin `-DRELAJADO`, con `release` y `acquire`, no dice nada.
 
-Cuando avisa hay que creerle, con una excepción. No entiende las vallas, que verás en <C id="acquire-y-release" />, y si el programa las usa puede dar por carrera lo que no lo es. GCC lo advierte al compilar. Cuando calla, solo se sabe que en esa ejecución no había ninguna carrera. En este programa `total` se suma sin cerrojo, y es una carrera en cuanto se lee el código:
+Cuando avisa hay que creerle, con una excepción. No entiende las vallas, que verás en <C id="acquire-y-release" />, ni ve lo que hace una biblioteca compilada sin él, y entonces puede dar por carrera lo que no lo es. De las vallas, GCC lo advierte al compilar. Cuando calla, solo se sabe que en esa ejecución no había ninguna carrera. En este programa `total` se suma sin cerrojo, y es una carrera en cuanto se lee el código:
 
 <Codigo ejemplo="ocurre-antes/vigilar" archivo="escapa.cpp" />
 

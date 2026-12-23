@@ -1,8 +1,8 @@
 {
   "id": "ocurre-antes/enumerar",
-  "huella": "7a48bf389c6a0bec5cfeb181de0000e71eae5287a493b52e81f2dcda20403290",
+  "huella": "9ebe71a59280b17ada226955992da7da149d0119328610374147a97f19a2ce1b",
   "huellas": {
-    "manifiesto": "a3202bb8bc60399f847e037356e6fec6878ecebb70e005c876e5f848938c3506",
+    "manifiesto": "a42ab09e0b17bf569c958755b965f337fd6b5213cc483a2c0f72008e3849b165",
     "archivos": [
       {
         "nombre": "enumerar.py",
@@ -35,10 +35,14 @@
       {
         "nombre": "tres.txt",
         "huella": "77beb6577d9780ec981039f7f564ba28dd7a3013dafa9197d36524291ef62ba4"
+      },
+      {
+        "nombre": "a-mano.txt",
+        "huella": "2614bbfdf46cf770f6a9fb60b873fa34f651196f2025cddedbed8c094da9b1ad"
       }
     ]
   },
-  "ejecutado": "2026-12-23T08:00:50.178Z",
+  "ejecutado": "2026-12-23T08:34:23.205Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -99,6 +103,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "tres.txt\n  en una fila, 13 maneras\n      r1=0 r2=0\n      r1=1 r2=0\n      r1=1 r2=1 r3=42\n  según la norma\n      r1=0 r2=0\n      r1=1 r2=0\n      r1=1 r2=1 r3=42\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "python3 enumerar.py a-mano.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-mano.txt\n  en una fila, 10 maneras\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n  según la norma, no significa nada\n      carrera en `dato`, hilos 1 y 2\n",
       "errores": ""
     }
   ]

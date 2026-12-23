@@ -16,6 +16,8 @@
     scrollbar-width: thin;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    /* Impreso, lo que va en tinta sigue en tinta aunque el navegador quite los fondos. */
+    print-color-adjust: exact;
   }
 
   .bytes :is(p, ol) {
@@ -131,6 +133,8 @@
 
   .bytes__taller {
     position: relative;
+    /* El papel de las casillas va detrás de sus letras, pero delante de la sombra del borde. */
+    isolation: isolate;
     inline-size: max(100%, 16 * 1.625rem);
     block-size: calc(var(--alto) * 1rem);
   }
@@ -195,6 +199,11 @@
     color: var(--tinta-secundaria);
     font-family: var(--letra-codigo);
     letter-spacing: -0.03em;
+  }
+
+  /* Debajo, «uint32_t copiado» tiene que caber en el ancho de sus cuatro fichas. */
+  .bytes__variable:not([data-encima]) > .bytes__rotulo > span {
+    letter-spacing: -0.06em;
   }
 
   .bytes__rotulo strong {

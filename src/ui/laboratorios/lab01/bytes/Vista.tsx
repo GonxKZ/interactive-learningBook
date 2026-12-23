@@ -150,7 +150,8 @@ function Variable({ estado, pieza, taller, una }: PropsDeVariable) {
     >
       <p className="bytes__rotulo">
         <span>
-          {tipo} <strong>{nombre}</strong> =
+          {tipo} <strong>{nombre}</strong>
+          {una.encima && ' ='}
         </span>
         <b data-valor>{loQueVale(variable)}</b>
       </p>

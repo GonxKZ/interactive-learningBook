@@ -1,0 +1,77 @@
+{
+  "id": "especializar-y-sobrecargar/ignorada",
+  "titulo": "Una versión que no se llama nunca",
+  "determinista": true,
+  "archivos": [
+    "guardar.cpp",
+    "arreglada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "guardar",
+      "titulo": "La escrita antes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardar(T*)"
+        }
+      }
+    },
+    {
+      "id": "guardar-clang",
+      "titulo": "La escrita antes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guardar(T*)"
+        }
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "La escrita después, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDESPUES guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la escrita para int*"
+        }
+      }
+    },
+    {
+      "id": "despues-clang",
+      "titulo": "La escrita después, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DDESPUES guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la escrita para int*"
+        }
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Como una función más, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la escrita para int*"
+        }
+      }
+    },
+    {
+      "id": "arreglada-clang",
+      "titulo": "Como una función más, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la escrita para int*"
+        }
+      }
+    }
+  ]
+}

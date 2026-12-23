@@ -1,0 +1,74 @@
+{
+  "id": "especializar-y-sobrecargar/parcial",
+  "huella": "c642b12d0088bb33fc905c6ddc7a7f3c711eaa1be64f0cd4d15b539dbe1aae43",
+  "huellas": {
+    "manifiesto": "9e69ed997787573208928b248fcfac75e5daae8bfe2171223b0affe3d3cc7ca5",
+    "archivos": [
+      {
+        "nombre": "tipo.cpp",
+        "huella": "b6f4ae061cca3d5be0e1a28e2939630a1c279414af73927dafa14344bd88933f"
+      },
+      {
+        "nombre": "cruce.cpp",
+        "huella": "602b194b03891d7748ff093f9f87877917ffa182c8312882d54c65fa59986448"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:48:27.486Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "otra cosa\nun puntero\nun puntero de solo lectura\ndos iguales\notra cosa\nnada\n",
+      "errores": ""
+    },
+    {
+      "id": "tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "otra cosa\nun puntero\nun puntero de solo lectura\ndos iguales\notra cosa\nnada\n",
+      "errores": ""
+    },
+    {
+      "id": "cruce",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cruce.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cruce.cpp: In function ‘int main()’:\ncruce.cpp:16:23: error: ambiguous template instantiation for ‘struct Cruce<int*, int*>’\n   16 |     Cruce<int*, int*> los_dos;\n      |                       ^~~~~~~\ncruce.cpp:4:8: note: candidates are: ‘template<class A, class B> struct Cruce<A*, B> [with A = int; B = int*]’\n    4 | struct Cruce<A*, B> {};\n      |        ^~~~~~~~~~~~\ncruce.cpp:6:8: note:                 ‘template<class A, class B> struct Cruce<A, B*> [with A = int*; B = int]’\n    6 | struct Cruce<A, B*> {};\n      |        ^~~~~~~~~~~~\ncruce.cpp:16:23: error: aggregate ‘Cruce<int*, int*> los_dos’ has incomplete type and cannot be defined\n   16 |     Cruce<int*, int*> los_dos;\n      |                       ^~~~~~~\n"
+    },
+    {
+      "id": "cruce-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cruce.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "cruce.cpp:16:23: error: ambiguous partial specializations of 'Cruce<int *, int *>'\n   16 |     Cruce<int*, int*> los_dos;\n      |                       ^\ncruce.cpp:4:8: note: partial specialization matches [with A = int, B = int *]\n    4 | struct Cruce<A*, B> {};\n      |        ^\ncruce.cpp:6:8: note: partial specialization matches [with A = int *, B = int]\n    6 | struct Cruce<A, B*> {};\n      |        ^\n1 error generated.\n"
+    },
+    {
+      "id": "arreglo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO cruce.cpp -o cruce && ./cruce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "arreglo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO cruce.cpp -o cruce && ./cruce",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

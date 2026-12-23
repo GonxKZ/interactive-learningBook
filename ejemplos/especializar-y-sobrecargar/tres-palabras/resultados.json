@@ -1,0 +1,38 @@
+{
+  "id": "especializar-y-sobrecargar/tres-palabras",
+  "huella": "fc7e3f38cc7630a703a53ac5e1c0236730b2889177b36e18e7219b0fa4fc1d47",
+  "huellas": {
+    "manifiesto": "fbd0a27c4af0346624d3b35978e4d6bfe774e0e59ba89ddc58a3d874fc31575e",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "19b791b26578873514dd7150cd04e8f0b65489e3516a325a15c7bdba65e2a5a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:50:23.778Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "> sí\n> hola\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "> sí\n> hola\n",
+      "errores": ""
+    }
+  ]
+}

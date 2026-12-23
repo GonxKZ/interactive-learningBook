@@ -1,0 +1,50 @@
+{
+  "id": "especializar-y-sobrecargar/orden",
+  "titulo": "De la más general a la más particular",
+  "determinista": true,
+  "archivos": [
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Tres plantillas, y dos con requisito, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T\nT*\nT const*\nentero\ncualquiera"
+        }
+      }
+    },
+    {
+      "id": "orden-clang",
+      "titulo": "Tres plantillas, y dos con requisito, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T\nT*\nT const*\nentero\ncualquiera"
+        }
+      }
+    },
+    {
+      "id": "tocar",
+      "titulo": "Por valor y por referencia, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTOCAR orden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is ambiguous"
+      }
+    },
+    {
+      "id": "tocar-clang",
+      "titulo": "Por valor y por referencia, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTOCAR orden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'tocar' is ambiguous"
+      }
+    }
+  ]
+}

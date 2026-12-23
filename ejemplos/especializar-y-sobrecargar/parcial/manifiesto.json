@@ -1,0 +1,67 @@
+{
+  "id": "especializar-y-sobrecargar/parcial",
+  "titulo": "Una versión para muchos tipos",
+  "determinista": true,
+  "archivos": [
+    "tipo.cpp",
+    "cruce.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tipo",
+      "titulo": "Seis tipos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra cosa\nun puntero\nun puntero de solo lectura\ndos iguales\notra cosa\nnada"
+        }
+      }
+    },
+    {
+      "id": "tipo-clang",
+      "titulo": "Seis tipos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otra cosa\nun puntero\nun puntero de solo lectura\ndos iguales\notra cosa\nnada"
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "titulo": "Dos que encajan igual, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c cruce.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous template instantiation"
+      }
+    },
+    {
+      "id": "cruce-clang",
+      "titulo": "Dos que encajan igual, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c cruce.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "ambiguous partial specializations"
+      }
+    },
+    {
+      "id": "arreglo",
+      "titulo": "Con una tercera, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DARREGLO cruce.cpp -o cruce && ./cruce",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "arreglo-clang",
+      "titulo": "Con una tercera, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DARREGLO cruce.cpp -o cruce && ./cruce",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

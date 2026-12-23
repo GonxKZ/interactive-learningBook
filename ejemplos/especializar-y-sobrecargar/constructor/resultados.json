@@ -1,0 +1,38 @@
+{
+  "id": "especializar-y-sobrecargar/constructor",
+  "huella": "3c35df1db1a01f7ce360f2f67fb1e348a35b8ca633850016dcd54c1406dd0136",
+  "huellas": {
+    "manifiesto": "90dbd8502b6f0345362be04ca550c550a26d064c0bfe654a85aa7f1079c51d89",
+    "archivos": [
+      {
+        "nombre": "lista.cpp",
+        "huella": "9f365197905efa8f2ad2bedebd3f543471a36ec9f3c21ef20cab04df606f13e6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:57:51.306Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde un sitio hasta otro\n[7, 7, 7]\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "desde un sitio hasta otro\n[7, 7, 7]\n",
+      "errores": ""
+    }
+  ]
+}

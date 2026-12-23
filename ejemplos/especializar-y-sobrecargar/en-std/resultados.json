@@ -1,0 +1,54 @@
+{
+  "id": "especializar-y-sobrecargar/en-std",
+  "huella": "73738fcc87e9c56ec52587aa98c25aa82a206131f53cdb9148b15499d2decfde",
+  "huellas": {
+    "manifiesto": "c4114e41191cedff886fb7f6c1ddf656be7b6b42afc8d93fb2cd7f80b12344f7",
+    "archivos": [
+      {
+        "nombre": "punto.cpp",
+        "huella": "fba8c8a6b58c57b9bfb7e5e3779865bc9a7e45c859d77e788a1d5d369bf85e8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:42:21.241Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "punto",
+      "orden": "g++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 (5, 6)\n",
+      "errores": ""
+    },
+    {
+      "id": "punto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra punto.cpp -o punto && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 (5, 6)\n",
+      "errores": ""
+    },
+    {
+      "id": "mal",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DMAL punto.cpp -o punto && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 (5, 6)\n¿entero? true  ¿clase? true\n",
+      "errores": ""
+    },
+    {
+      "id": "mal-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -DMAL punto.cpp -o punto && ./punto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 (5, 6)\n¿entero? true  ¿clase? true\n",
+      "errores": ""
+    }
+  ]
+}

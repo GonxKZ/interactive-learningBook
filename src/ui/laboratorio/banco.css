@@ -365,6 +365,11 @@
     rotate: 2deg;
   }
 
+  /* Con dos historias en un teléfono la hoja sí se parte, y la tira va entera con la segunda. */
+  .banco__hoja > .tira {
+    break-inside: avoid;
+  }
+
   .banco__historias,
   .banco__historia {
     display: grid;

@@ -25,7 +25,7 @@ const diseccion: Diseccion = {
     'observador/virtual': [{ linea: 2, columna: 21, lineaFinal: 2, columnaFinal: 28 }],
     celda: [{ linea: 3, columna: 1, lineaFinal: 3, columnaFinal: 34 }],
     'celda/bases': [{ linea: 3, columna: 16, lineaFinal: 3, columnaFinal: 32 }],
-    constructor: [{ linea: 4, columna: 5, lineaFinal: 4, columnaFinal: 29 }],
+    constructor: [{ linea: 4, columna: 5, lineaFinal: 4, columnaFinal: 29 }] as const,
     'constructor/base': [{ linea: 4, columna: 15, lineaFinal: 4, columnaFinal: 26 }],
   },
   piezas: [

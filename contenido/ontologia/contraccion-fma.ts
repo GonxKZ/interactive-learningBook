@@ -26,6 +26,11 @@ export default definirTermino({
     cpp: {
       como: 'GCC lo hace en todos los modos si el procesador tiene FMA. Se quita con `-ffp-contract=off`.',
     },
+    java: { como: 'No existe. El resultado de cada operación está fijado, y la FMA se pide con `Math.fma`.' },
+    python: { como: 'No existe. CPython hace cada operación por separado, y la FMA se pide con `math.fma`.' },
+    rust: {
+      como: 'No existe. El compilador no junta nada por su cuenta, y la FMA se pide con `mul_add`.',
+    },
     cuda: { como: '`nvcc` lo hace de serie. Se quita con `--fmad=false`.' },
   },
   vecinos: [

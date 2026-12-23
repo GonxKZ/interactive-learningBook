@@ -1,0 +1,55 @@
+{
+  "id": "instanciacion/tamano",
+  "titulo": "Ocho tipos y el mismo trabajo",
+  "determinista": true,
+  "archivos": [
+    "ordenar.cpp",
+    "lista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ordenar",
+      "titulo": "Un tipo y ocho",
+      "orden": "g++ -std=c++23 -O2 -c ordenar.cpp -o uno.o\ng++ -std=c++23 -O2 -DOCHO -c ordenar.cpp -o ocho.o\nsize uno.o ocho.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocho.o"
+        }
+      }
+    },
+    {
+      "id": "ordenar-clang",
+      "titulo": "Un tipo y ocho, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -c ordenar.cpp -o uno.o\nclang++ -std=c++23 -O2 -DOCHO -c ordenar.cpp -o ocho.o\nsize uno.o ocho.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "ocho.o"
+        }
+      }
+    },
+    {
+      "id": "lista",
+      "titulo": "Ocho vectores de punteros, o uno para todos",
+      "orden": "g++ -std=c++23 -O2 -c lista.cpp -o gorda.o\ng++ -std=c++23 -O2 -DDELGADA -c lista.cpp -o delgada.o\nsize gorda.o delgada.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delgada.o"
+        }
+      }
+    },
+    {
+      "id": "lista-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 -O2 -c lista.cpp -o gorda.o\nclang++ -std=c++23 -O2 -DDELGADA -c lista.cpp -o delgada.o\nsize gorda.o delgada.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "delgada.o"
+        }
+      }
+    }
+  ]
+}

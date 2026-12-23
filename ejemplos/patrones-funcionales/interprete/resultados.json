@@ -1,0 +1,45 @@
+{
+  "id": "patrones-funcionales/interprete",
+  "huella": "3e5e44d4d21f67e87ab34cb07c96ac38e48129e19ec423894621a33aed92a21e",
+  "huellas": {
+    "manifiesto": "045da5a6ab7d2d11935996d5b81cd60f9c9c4e58a08ce4ad0a9102956620ac49",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "6cfd79bb748bf29371111a7b832bf2906e1784f2de3d7ac5c84e11045060421b"
+      },
+      {
+        "nombre": "lenguaje.hpp",
+        "huella": "30786f202508244c0b1056525e34c92ad2c00458a3e81746dca8d8da9cb68834"
+      },
+      {
+        "nombre": "interpreta.hpp",
+        "huella": "2b03b969025c38ea7916fc645743ccbe7e0a63dcf226b52210e90de6690e667e"
+      },
+      {
+        "nombre": "monadas.hpp",
+        "huella": "af54eb7d08823c528de88fc1442aace04846130317b9c8d69abdd0e6e99f37b0"
+      },
+      {
+        "nombre": "prueba.cpp",
+        "huella": "ac5a2e13e8504b2e081e02689fc6030ebe708befe54f78222fc106969bf8bd74"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:02:44.962Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "prueba",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 prueba.cpp -o prueba && ./prueba",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin nada: 21\ncon errores: 21 y «entre cero»\ncon cuenta: 21, en 3 operaciones\ncon varios: 36 resultados, 6 veces el 7\n\n                cálculo  peticiones\nsin nada              8           0\ncon errores          40           0\ncon cuenta           32           3\ncon varios           24          13\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "envoltorio-de-invocacion/reenvio",
+  "titulo": "Qué se copia por el camino",
+  "determinista": true,
+  "archivos": [
+    "copias.cpp",
+    "quien-llama.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "copias",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copia leída\nleída\nmudanza copia guardada\nmudanza guardada"
+        }
+      }
+    },
+    {
+      "id": "copias-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copias.cpp -o copias && ./copias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "copia leída\nleída\nmudanza copia guardada\nmudanza guardada"
+        }
+      }
+    },
+    {
+      "id": "quien-llama",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien-llama.cpp -o quien-llama && ./quien-llama",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se puede repetir\núltima vez"
+        }
+      }
+    },
+    {
+      "id": "quien-llama-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra quien-llama.cpp -o quien-llama && ./quien-llama",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se puede repetir\núltima vez"
+        }
+      }
+    }
+  ]
+}

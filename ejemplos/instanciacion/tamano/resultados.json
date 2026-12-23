@@ -1,0 +1,58 @@
+{
+  "id": "instanciacion/tamano",
+  "huella": "70b9ba0b9078c69ef3667478a8ab0258b00e970ab977a317b7c166e9fa881249",
+  "huellas": {
+    "manifiesto": "a1a207d3d06e2a7d768314a60cdd8ff90c297b95cc527584b2a65d889ba1a784",
+    "archivos": [
+      {
+        "nombre": "ordenar.cpp",
+        "huella": "16a3548558e49659b8278e56cccd5d997dda89c608024a3f78f46a249824a433"
+      },
+      {
+        "nombre": "lista.cpp",
+        "huella": "5fd5e2595b3bff02a88d5196d9cd0ff0e9e3340f2bcd310487fead82cb6ca180"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:27:17.991Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ordenar",
+      "orden": "g++ -std=c++23 -O2 -c ordenar.cpp -o uno.o\ng++ -std=c++23 -O2 -DOCHO -c ordenar.cpp -o ocho.o\nsize uno.o ocho.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n   1798\t      0\t      0\t   1798\t    706\tuno.o\n  13960\t      0\t      0\t  13960\t   3688\tocho.o\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenar-clang",
+      "orden": "clang++ -std=c++23 -O2 -c ordenar.cpp -o uno.o\nclang++ -std=c++23 -O2 -DOCHO -c ordenar.cpp -o ocho.o\nsize uno.o ocho.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n   1548\t      0\t      0\t   1548\t    60c\tuno.o\n  12184\t      0\t      0\t  12184\t   2f98\tocho.o\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -O2 -c lista.cpp -o gorda.o\ng++ -std=c++23 -O2 -DDELGADA -c lista.cpp -o delgada.o\nsize gorda.o delgada.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n   4634\t      0\t      0\t   4634\t   121a\tgorda.o\n   2139\t      0\t      0\t   2139\t    85b\tdelgada.o\n",
+      "errores": ""
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -O2 -c lista.cpp -o gorda.o\nclang++ -std=c++23 -O2 -DDELGADA -c lista.cpp -o delgada.o\nsize gorda.o delgada.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   text\t   data\t    bss\t    dec\t    hex\tfilename\n   5146\t      0\t      0\t   5146\t   141a\tgorda.o\n   1783\t      0\t      0\t   1783\t    6f7\tdelgada.o\n",
+      "errores": ""
+    }
+  ]
+}

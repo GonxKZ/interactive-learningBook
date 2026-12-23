@@ -1,0 +1,38 @@
+{
+  "id": "envoltorio-de-invocacion/invocar",
+  "huella": "d79e192b017f48b4c784a1df3cc68ffef2276422ab5637c5791aef07f28b8c13",
+  "huellas": {
+    "manifiesto": "369a3c597a12cc00847ba7340f33f51914c73931464ef4f0552e17aac576f99f",
+    "archivos": [
+      {
+        "nombre": "invocar.cpp",
+        "huella": "d8d385d419d08095b5e094078936b6e315a69cbf1e01712ee935dd766fc8becc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:54:10.811Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "invocar",
+      "orden": "g++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n5\n5\n15\nAna saluda a Zoe\n31\n32\n",
+      "errores": ""
+    },
+    {
+      "id": "invocar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra invocar.cpp -o invocar && ./invocar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n5\n5\n15\nAna saluda a Zoe\n31\n32\n",
+      "errores": ""
+    }
+  ]
+}

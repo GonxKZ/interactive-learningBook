@@ -1,0 +1,29 @@
+{
+  "id": "patrones-de-juegos/sonido",
+  "huella": "487c52e716e663089226a2eef0ab009b7e577aa7f1e3832bce770f3ffad4e5ec",
+  "huellas": {
+    "manifiesto": "f0f95cef9917a2a671818f9836e65ebe8ea6277861c54a9d6e06fbb5029a0fb1",
+    "archivos": [
+      {
+        "nombre": "sonido.cpp",
+        "huella": "d41e27e3027a6eac91aa222f5d26bd1ed3d8d84b2456d287dc9fc9907ab8d6e5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:41:46.347Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sonido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sonido.cpp -o sonido && ./sonido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              peticiones  suenan     aviso\nsin juntar           201      16        no\njuntando               5       5        sí\n\n 1 iguales a la vez:    1 veces de alto, 0 dB más\n 2 iguales a la vez:    2 veces de alto, 6 dB más\n 4 iguales a la vez:    4 veces de alto, 12 dB más\n16 iguales a la vez:   16 veces de alto, 24 dB más\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+@layer componentes {
+  /* Un trozo de la tabla mide siempre lo mismo a lo ancho, y lo que cada copia tiene para ella, en proporción. */
+  .numero {
+    --trozo: clamp(24px, calc((100cqi - 14rem) / (var(--partes) + var(--suya))), 2.25rem);
+    --fila: 24px;
+    --primera: 28px;
+    --rotulo: max(11px, min(3.9cqi, var(--cuerpo-rotulo)));
+    display: flex;
+    flex-direction: column;
+    gap: min(var(--e2), 8px);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .numero p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .numero [data-pieza] {
+    outline-offset: -2px;
+  }
+
+  .numero-titulo {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--e2);
+    white-space: nowrap;
+  }
+
+  .numero .banco__desliza {
+    --contorno: 0px;
+  }
+
+  /* — Lo que hay en la memoria, medido a lo largo ———————————————————————————————————————————————— */
+
+  .numero-regla {
+    display: flex;
+    box-sizing: border-box;
+    block-size: 6px;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .numero-grupo .numero-regla {
+    block-size: 14px;
+  }
+
+  .numero [data-que='tabla'] {
+    --muestra: var(--acento-suave);
+  }
+
+  .numero [data-que='propia'] {
+    --muestra: var(--acento);
+  }
+
+  .numero [data-que='sistema'] {
+    --muestra: var(--linea);
+  }
+
+  .numero [data-que='grupo'] {
+    --muestra: var(--tinta-secundaria);
+  }
+
+  .numero [data-que='archivos'] {
+    --muestra: repeating-linear-gradient(135deg, var(--linea-firme) 0 2px, transparent 2px 5px);
+  }
+
+  .numero-regla > span {
+    box-sizing: border-box;
+    background: var(--muestra);
+    border-inline-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .numero-leyenda {
+    display: flex;
+    align-items: center;
+    gap: 0 min(var(--e3), 3cqi);
+    white-space: nowrap;
+    color: var(--tinta-secundaria);
+  }
+
+  .numero-leyenda > [data-que] {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-block-size: 24px;
+  }
+
+  .numero-leyenda > [data-que]::before {
+    content: '';
+    box-sizing: border-box;
+    inline-size: 9px;
+    block-size: 9px;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--muestra);
+  }
+
+  .numero-leyenda b {
+    color: var(--tinta);
+  }
+
+  .numero-tope {
+    margin-inline-start: auto;
+  }
+
+  /* En un teléfono no cabe al lado de los nombres. Con un máximo puesto, ya está encima de la regla. */
+  @container (width < 28rem) {
+    .numero-tope {
+      display: none;
+    }
+  }
+
+  .numero-maquina,
+  .numero-grupo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .numero-grupo {
+    margin-block-start: 2px;
+  }
+
+  /* — Las copias, una por fila, y los trozos de la tabla, que las cruzan ———————————————————————————— */
+
+  .numero-medio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px var(--e3);
+  }
+
+  .numero-cabeza,
+  .numero-copia,
+  .numero-filas {
+    display: grid;
+    grid-template-columns:
+      minmax(var(--primera), 1fr) calc(var(--trozo) * var(--suya))
+      repeat(var(--partes), var(--trozo));
+  }
+
+  /* La cabecera se queda arriba al bajar por las copias, y va con ellas si hay que moverse a lo ancho. */
+  .numero-cabeza {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: 0;
+    block-size: var(--cabeza);
+    background: var(--papel-elevado);
+    color: var(--tinta-secundaria);
+    font-size: 11px;
+    line-height: var(--cabeza);
+    white-space: nowrap;
+  }
+
+  .numero-copias {
+    inline-size: max-content;
+    min-inline-size: 100%;
+  }
+
+  .numero-cabeza i {
+    font-style: normal;
+    text-align: center;
+  }
+
+  .numero-ventana {
+    --cabeza: 15px;
+    block-size: calc(4 * var(--fila) + var(--cabeza));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: var(--cabeza);
+    scrollbar-width: none;
+    background: var(--papel-hundido);
+  }
+
+  .numero-filas {
+    grid-template-rows: repeat(var(--copias), var(--fila));
+  }
+
+  /* Si no caben todos los trozos, la ventana acaba donde acaba uno: así no queda ningún número a medias. */
+  @container (width < 28rem) {
+    .numero-ventana {
+      --antes: calc(var(--primera) + var(--suya) * 24px);
+      max-inline-size: calc(var(--antes) + round(down, 100cqi - var(--antes), 24px));
+    }
+  }
+
+  .numero-copia {
+    position: relative;
+    grid-column: 1 / span 2;
+    grid-template-columns: subgrid;
+    border-block-end: var(--trazo) solid var(--linea);
+    background: var(--papel);
+  }
+
+  /* El resto de la fila es de las barras, y al tocarlo responden ellas. */
+  .numero-copia::after {
+    content: '';
+    position: absolute;
+    inset-block: 0 calc(-1 * var(--trazo));
+    inset-inline-start: 100%;
+    inline-size: calc(var(--partes) * var(--trozo));
+    border-block-end: inherit;
+    background: inherit;
+    pointer-events: none;
+  }
+
+  .numero-copia > b {
+    align-self: center;
+    padding-inline-start: 4px;
+  }
+
+  .numero-suya {
+    margin-block: 3px;
+    background: var(--acento);
+  }
+
+  .numero-tabla {
+    position: relative;
+    grid-area: 1 / 3 / -1 / -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .numero-barra rect {
+    x: calc(var(--columna) * var(--trozo) + 1.5px);
+    y: calc(var(--desde) * var(--fila) + 3px);
+    width: calc(var(--trozo) - 3px);
+    height: calc(var(--filas) * var(--fila) - 6px);
+    pointer-events: none;
+  }
+
+  /* Responde la celda entera, sin el aire que separa una barra de la de al lado. */
+  .numero-barra > g > .numero-toca {
+    x: calc(var(--columna) * var(--trozo));
+    y: calc(var(--desde) * var(--fila));
+    width: var(--trozo);
+    height: calc(var(--filas) * var(--fila));
+    fill: transparent;
+    pointer-events: all;
+  }
+
+  .numero-trozo {
+    fill: var(--acento-suave);
+    stroke: var(--acento);
+    stroke-width: var(--trazo);
+  }
+
+  /* Lo que le toca a cada copia: el trozo repartido entre quienes lo ven. */
+  .numero-barra > g > .numero-parte {
+    --alto: calc((var(--fila) - var(--arriba) - var(--abajo)) * var(--parte));
+    y: calc((var(--fila-suya) + 1) * var(--fila) - var(--abajo) - var(--alto));
+    height: var(--alto);
+    fill: var(--acento);
+  }
+
+  /* Por donde pasa sin que esa copia la vea, va por detrás: solo queda un hilo que une sus dos partes. */
+  .numero-barra > .numero-hilo {
+    x: calc((var(--columna) + 0.5) * var(--trozo) - 1px);
+    width: 2px;
+    fill: var(--linea-firme);
+  }
+
+  .numero .numero-barra {
+    outline: none;
+  }
+
+  .numero-barra[data-vecina] .numero-trozo {
+    stroke: var(--tinta);
+  }
+
+  .numero-barra:is([data-senalada], [data-elegida]) .numero-trozo {
+    stroke: var(--tinta);
+    stroke-width: 3px;
+  }
+
+  /* — Las tres cuentas de cada copia ————————————————————————————————————————————————————————————— */
+
+  .numero-cuentas {
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .numero-cuentas table {
+    inline-size: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font: inherit;
+    line-height: 1.2;
+  }
+
+  .numero-cuentas :is(th, td) {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .numero-cuentas :is(th, td):first-child {
+    text-align: start;
+  }
+
+  .numero-cuentas th {
+    font-weight: normal;
+  }
+
+  .numero-cuentas :is(th, td) + :is(th, td) {
+    padding-inline-start: var(--e2);
+  }
+
+  .numero-cuentas thead th {
+    color: var(--tinta-secundaria);
+  }
+
+  .numero-cuentas td {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* El signo de cada cuenta: todo el cuadro, su parte de tinta, o entero de tinta. */
+  .numero [data-cual]::before {
+    content: '';
+    display: inline-block;
+    box-sizing: border-box;
+    inline-size: 0.7em;
+    block-size: 0.7em;
+    margin-inline-end: 0.3em;
+    border: var(--trazo) solid var(--acento);
+    background: linear-gradient(to top, var(--acento) var(--tinta-del-signo, 0%), var(--acento-suave) 0);
+  }
+
+  .numero [data-cual='proporcional'] {
+    --tinta-del-signo: 40%;
+  }
+
+  .numero [data-cual='unica'] {
+    --tinta-del-signo: 100%;
+  }
+
+  /* — Las cuatro preguntas ———————————————————————————————————————————————————————————————————— */
+
+  .numero-preguntas {
+    display: grid;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .numero-preguntas > p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: min(var(--e2), 2cqi);
+    min-block-size: 24px;
+    border-block-end: var(--trazo) solid var(--linea);
+    white-space: nowrap;
+  }
+
+  /* — Con ancho, las cuentas van al lado, y con más, las preguntas de dos en dos ————————————————————————— */
+
+  @container (min-width: 28rem) {
+    .numero {
+      --rotulo: max(11px, min(2.4cqi, var(--cuerpo-rotulo)));
+    }
+
+    .numero-medio {
+      grid-template-columns: minmax(0, max-content) minmax(10rem, 1fr);
+      align-items: start;
+    }
+  }
+
+  @container (min-width: 40rem) {
+    .numero-preguntas {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--e4);
+    }
+  }
+
+  /* En una pantalla muy baja no cabe entera, y se mueve ella. En las demás no recorta nada. */
+  @media (height < 600px) {
+    .numero:not([data-medio='papel']) {
+      max-block-size: var(--alto-de-dibujo, none);
+      overflow: hidden auto;
+      scrollbar-width: none;
+    }
+  }
+
+  /* — Lo que contesta a la pregunta que se toca ————————————————————————————————————————————————— */
+
+  .numero:is([data-pregunta='cerrar'], [data-pregunta='otra-mas'])
+    .numero-copia:nth-last-child(1 of .numero-copia) {
+    background: var(--acento-tenue);
+  }
+
+  .numero[data-pregunta='cerrar'] .numero-copia:nth-last-child(1 of .numero-copia) > .numero-suya,
+  .numero[data-pregunta='otra-mas'] .numero-copia:nth-last-child(1 of .numero-copia) > .numero-suya,
+  .numero[data-pregunta='entre-todas'] .numero-suya {
+    outline: var(--trazo-firme) solid var(--tinta);
+    outline-offset: -1px;
+  }
+
+  .numero[data-pregunta='cerrar'] .numero-barra[data-unica] .numero-trozo,
+  .numero[data-pregunta='entre-todas'] .numero-parte {
+    stroke: var(--tinta);
+    stroke-width: var(--trazo-firme);
+  }
+
+  .numero[data-pregunta='cuantas-caben'] .numero-grupo .numero-regla {
+    outline: var(--trazo-firme) solid var(--acento);
+    outline-offset: 1px;
+  }
+
+  /* — En papel no hay ventanas ————————————————————————————————————————————————————————————————— */
+
+  .numero[data-medio='papel'] :is(.numero-ventana, .numero-cuentas) {
+    block-size: auto;
+    max-block-size: none;
+    overflow: visible;
+  }
+}

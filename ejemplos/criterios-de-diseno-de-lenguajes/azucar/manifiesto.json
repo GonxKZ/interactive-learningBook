@@ -1,0 +1,10 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/azucar",
+  "titulo": "Un for escrito con while",
+  "archivos": ["con_for.c", "con_while.c", "salta.c"],
+  "pasos": [
+    { "id": "iguales", "titulo": "El código de los dos, comparado byte a byte", "orden": "gcc -O0 -c con_for.c && gcc -O0 -c con_while.c && objdump -d con_for.o | tail -n +4 > a && objdump -d con_while.o | tail -n +4 > b && cmp a b && echo 'son el mismo código'", "espera": { "clase": "exito", "salida": { "contiene": "son el mismo código" } } },
+    { "id": "salta", "titulo": "Con un continue dentro, y un segundo de paciencia", "orden": "gcc salta.c -o salta && stdbuf -o0 timeout 1 ./salta || echo \"terminó con $?\"", "espera": { "clase": "exito", "salida": { "contiene": "0 1 3 4" } } }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,153 @@
+{
+  "id": "patrones-de-concurrencia/club",
+  "huella": "c3d451e66cdf3a76be5b985591f80f611a21d23c56212e2b13af055b9d5baa0f",
+  "huellas": {
+    "manifiesto": "397fc0e475405e2516e80f3a882fb87d7bb24565a3b33586a85dce4b861ce470",
+    "archivos": [
+      {
+        "nombre": "club.hpp",
+        "huella": "ab88dbe290e6ce645dae8a5beea54726ac27feced4102ab8e9c7c610d630a6cc"
+      },
+      {
+        "nombre": "memoria.cpp",
+        "huella": "5732ecc7e12db488ff1ac5122809c7c943f8f3b4536b1f3439133c763a620560"
+      },
+      {
+        "nombre": "hilos.cpp",
+        "huella": "2a9bf6b6c52a839ba3442a1466e8d6587057f5ca9f67fc772fdf85751ebfab55"
+      },
+      {
+        "nombre": "reactor.hpp",
+        "huella": "59acd6f29352250d69087cb8a6cacf8814e3ff559e1e28c3b2921abbdcc484f2"
+      },
+      {
+        "nombre": "reactor.cpp",
+        "huella": "71ff44e10533b35f8d0994955358ac486d2e021b66426b65a381d8ae19f99940"
+      },
+      {
+        "nombre": "anillo.hpp",
+        "huella": "034e31f4c50bb15728e5990fb2135e8bd5b5f5112fef64e9792ea56abe5791b5"
+      },
+      {
+        "nombre": "proactor.cpp",
+        "huella": "55450764d9843eb2d4c4130908f2ffcbcd886967f19438498042d6a31c14170e"
+      },
+      {
+        "nombre": "pendiente.cpp",
+        "huella": "6903b46aef61329269e10fba74778e130a57d0f3c0c2f0c7d578cddf19e807b8"
+      },
+      {
+        "nombre": "mitades.cpp",
+        "huella": "180588989c0ef32f488f85f4f87e08d2b135f2a7f535ec2e73dfc7bf3993196f"
+      },
+      {
+        "nombre": "lider.cpp",
+        "huella": "9b8c20f9e7a594c31864f8eaebca31c96bfaaac9cda4b619561f2a489689ac87"
+      },
+      {
+        "nombre": "corutinas.cpp",
+        "huella": "a07cc80d5ab906269960ad6a722929123aec2677540a76a1349f026d0be51401"
+      },
+      {
+        "nombre": "aceptor.cpp",
+        "huella": "d477a5efcf89307bdc06d21e978fee361802829a50d164bd23e1305b2b856cf0"
+      },
+      {
+        "nombre": "marco.cpp",
+        "huella": "06af0456b7a598b6a2b894caddc3396d34fee296e4322aa00d9b80f805cbe570"
+      },
+      {
+        "nombre": "jugadores.cpp",
+        "huella": "b858916f0befdde82e543b3beaaeb9e1420c54e7e8af088933df096bf4c119a9"
+      },
+      {
+        "nombre": "pregunta.cpp",
+        "huella": "39b824c2dc3f5bdb02d5d8e2d8528b64c7a0bc1f0fea9b6ca2ccfe5ef2a11852"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "c410200465c563dcde06faf988a9a6cfd18cced3c9f90b351c1e67a5f3659e6f"
+      },
+      {
+        "nombre": "callados.sh",
+        "huella": "31b92d5edde39e77886d3294d17b9392b1d6bcdd7fc9809209c5372aeca4da16"
+      },
+      {
+        "nombre": "pregunta.sh",
+        "huella": "1ebeba185a1a9e620100a542917141c50f3c22f94aa73366c263040a1be496d4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:37:38.393Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 33.47
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno   entra al núcleo   se duerme   pide memoria\nhilos                       2,0         1,0            0,0\nreactor                     3,0         1,0            0,0\nproactor                    2,0         1,0            0,0\ncorutinas                   4,0         1,0            0,0\nmitades                     7,0         2,0            1,0\nlider                       7,0         2,0            0,0\nveinte a la vez\nhilos                       2,0         1,0            0,0\nreactor                     2,1         0,0            0,0\nproactor                    0,1         0,0            0,0\ncorutinas                   3,1         0,0            0,0\n",
+      "errores": ""
+    },
+    {
+      "id": "callados",
+      "orden": "bash callados.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por jugador   pedido con new   todo el programa\nhilos                 32 bytes           7,2 KB\nreactor              107 bytes           0,4 KB\nproactor             352 bytes           0,3 KB\ncorutinas            384 bytes           0,3 KB\n",
+      "errores": ""
+    },
+    {
+      "id": "pregunta",
+      "orden": "bash pregunta.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos      4 han tenido su respuesta antes que él\nreactor    0 han tenido su respuesta antes que él\nproactor   0 han tenido su respuesta antes que él\ncorutinas  0 han tenido su respuesta antes que él\nmitades    4 han tenido su respuesta antes que él\nlider      4 han tenido su respuesta antes que él\n",
+      "errores": ""
+    },
+    {
+      "id": "pendiente",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result -O2 pendiente.cpp -o pendiente && ./pendiente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "e2e4ido Luis:\n",
+      "errores": ""
+    },
+    {
+      "id": "pendiente-vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result -O1 -g -fsanitize=address pendiente.cpp -o pendiente && ./pendiente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Querido Luis:\n",
+      "errores": ""
+    },
+    {
+      "id": "aceptor",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result -O2 aceptor.cpp -o aceptor && ./aceptor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres llamadas hechas, y seguimos\n7465: Success\n7466: Success\n7467: Connection refused\ndice «hola»\ndice «e2e4»\n",
+      "errores": ""
+    },
+    {
+      "id": "marco",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra -Wno-unused-result marco.cpp -o marco && ./marco; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con el trozo dentro, 296 bytes\ncon el trozo fuera, 40\ncon el trozo dentro, 32 bytes\ncon el trozo fuera, 32\n",
+      "errores": ""
+    }
+  ]
+}

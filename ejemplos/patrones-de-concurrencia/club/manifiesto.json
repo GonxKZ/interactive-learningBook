@@ -1,0 +1,125 @@
+{
+  "id": "patrones-de-concurrencia/club",
+  "titulo": "Un club de ajedrez servido de seis maneras",
+  "archivos": [
+    "club.hpp",
+    "memoria.cpp",
+    "hilos.cpp",
+    "reactor.hpp",
+    "reactor.cpp",
+    "anillo.hpp",
+    "proactor.cpp",
+    "pendiente.cpp",
+    "mitades.cpp",
+    "lider.cpp",
+    "corutinas.cpp",
+    "aceptor.cpp",
+    "marco.cpp",
+    "jugadores.cpp",
+    "pregunta.cpp",
+    "contar.sh",
+    "callados.sh",
+    "pregunta.sh"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Lo que gasta cada servidor por jugada",
+      "orden": "bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veinte a la vez"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "callados",
+      "titulo": "Cuatrocientos jugadores pensando",
+      "orden": "bash callados.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todo el programa"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "pregunta",
+      "titulo": "Uno pide un análisis y cuatro mueven",
+      "orden": "bash pregunta.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 han tenido su respuesta"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "pendiente",
+      "titulo": "Un trozo liberado antes de tiempo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result -O2 pendiente.cpp -o pendiente && ./pendiente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "e2e4ido Luis"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "pendiente-vigilado",
+      "titulo": "Lo mismo con AddressSanitizer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result -O1 -g -fsanitize=address pendiente.cpp -o pendiente && ./pendiente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Querido Luis"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "aceptor",
+      "titulo": "Tres llamadas a la vez",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result -O2 aceptor.cpp -o aceptor && ./aceptor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Connection refused"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "marco",
+      "titulo": "El marco de una corutina, con GCC y con Clang",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -O2 -Wall -Wextra -Wno-unused-result marco.cpp -o marco && ./marco; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con el trozo fuera"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -21,7 +21,7 @@ const diseccion: Diseccion = {
   seLee:
     'Prueba a leer el archivo. Si no está abierto, dilo. Si falta memoria, escribe eso, y si ha fallado cualquier otra cosa conocida, escribe lo que cuente ella.',
   tramos: {
-    intento: [{ linea: 1, columna: 1, lineaFinal: 1, columnaFinal: 6 }],
+    intento: [{ linea: 1, columna: 1, lineaFinal: 4, columnaFinal: 2 }],
     'intento/lanzar': [{ linea: 2, columna: 19, lineaFinal: 2, columnaFinal: 57 }],
     'intento/objeto': [{ linea: 2, columna: 25, lineaFinal: 2, columnaFinal: 57 }],
     'intento/llamada': [{ linea: 3, columna: 5, lineaFinal: 3, columnaFinal: 18 }],
@@ -37,7 +37,7 @@ const diseccion: Diseccion = {
       padre: null,
       nombre: '`try`',
       categoria: 'norma',
-      queEs: 'Abre el bloque del que se recogen las excepciones.',
+      queEs: 'El bloque del que se recogen las excepciones.',
       porQue: 'Vale también para lo que se lance dentro de las funciones que se llamen desde aquí.',
       cita: cpp23('§14.1, párr. 1'),
     },

@@ -1,0 +1,32 @@
+{
+  "id": "iteradores-y-rangos/centinelas",
+  "titulo": "Un final que es una pregunta",
+  "determinista": true,
+  "archivos": [
+    "texto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "texto",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n11\n1 4 9 16 25 36 49"
+        }
+      }
+    },
+    {
+      "id": "texto-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra texto.cpp -o texto && ./texto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4\n11\n1 4 9 16 25 36 49"
+        }
+      }
+    }
+  ]
+}

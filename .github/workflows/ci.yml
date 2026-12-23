@@ -171,6 +171,7 @@ jobs:
           # La fusión del PR y la rama de destino: con eso se sabe qué propiedades cambian.
           fetch-depth: 2
       - uses: ./.github/actions/preparar
+      - run: mkdir -p coverage
       - name: Tiempos del explorador, sin nada más en marcha
         env:
           EXPLORADOR_MEDIDAS: coverage/tiempos-del-explorador.json

@@ -1,0 +1,55 @@
+{
+  "id": "paquetes-y-lambdas/medidas",
+  "titulo": "Lo que ocupa cada una",
+  "archivos": [
+    "medidas.cpp",
+    "funcion.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "medidas",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32"
+        }
+      }
+    },
+    {
+      "id": "medidas-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra medidas.cpp -o medidas && ./medidas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[]         1\n[n]        4\n[&n]       8\n[r]        4\n[s]       32\n[&n, &s]  16\nfunction  32"
+        }
+      }
+    },
+    {
+      "id": "funcion",
+      "titulo": "Cuándo pide memoria std::function, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos long: 16 bytes, 0 peticiones\ntres long: 24 bytes, 1 peticiones\nun shared_ptr: 16 bytes, 1 peticiones"
+        }
+      }
+    },
+    {
+      "id": "funcion-clang",
+      "titulo": "Cuándo pide memoria std::function, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra funcion.cpp -o funcion && ./funcion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dos long: 16 bytes, 0 peticiones\ntres long: 24 bytes, 1 peticiones\nun shared_ptr: 16 bytes, 1 peticiones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

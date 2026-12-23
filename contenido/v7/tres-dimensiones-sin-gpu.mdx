@@ -1,0 +1,611 @@
+<Salida ejemplo="tres-dimensiones-sin-gpu/rayos" paso="ver" />
+
+Esto lo ha pintado con letras un programa de unas setenta líneas. A la izquierda hay una pared que se va alejando, al fondo otra que la cierra, y a la derecha asoma la esquina de un bloque que está casi encima. El programa no tiene guardado nada parecido a esa imagen. Tiene este plano y un sitio desde el que mirar, la casilla 9 de la cuarta fila, con los ojos vueltos hacia la derecha:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/rayos" archivo="rayos.cpp" region="mapa" />
+
+Un PC de los primeros noventa no llevaba nada que supiera de tres dimensiones. Tenía un procesador y una pantalla que había que escribir byte a byte, la de <C id="maquinas-de-8-y-16-bits">Mucho con casi nada</C>. Con eso se hicieron <Hito id="ms-1997-doom-quake-real-time-engines">Wolfenstein 3D, DOOM y Quake</Hito>.
+
+Pintar una pared no era lo más difícil. Un Pentium a 100 MHz, a 30 imágenes por segundo de 320 × 200, tiene 52 ciclos para cada píxel, y el bucle de Quake que pone la textura gasta 7,5 <F id="15_lib_1997_abrash_gpbb_ch68_quake_lighting_surface_caching" en="§ Size and Speed" />. Pero un nivel tiene unos 10 000 polígonos, y hay sitios desde los que se amontonan, de media, diez capas de pared en cada píxel <F id="15_lib_1997_abrash_gpbb_ch64_quake_visible_surface_determination" en="§ Overdraw" />. Si se pintan todas son 75 ciclos, y ya no caben. Hay que pintar solo lo que se ve, y averiguar qué se ve tiene que costar menos que pintarlo.
+
+La respuesta de aquellos años sale una y otra vez en este capítulo. Lo que se pueda averiguar cuando se hace el nivel no se averigua cuando se juega.
+
+## Un rayo por cada columna de la pantalla
+
+<Desarrolla tema="lanzar-un-rayo-por-columna" />
+
+El plano es una rejilla. Cada `#` es una casilla maciza, todas las paredes miden lo mismo de alto y el suelo es llano. Con esas condiciones, en una columna de la pantalla no puede haber más que techo, un trozo de pared y suelo, y para pintarla basta con saber a qué distancia está la pared. Se sale del ojo en línea recta, en la dirección de esa columna, y se anda por el plano hasta dar con un `#`. Es el <Define id="lanzamiento-de-rayos">lanzamiento de rayos</Define>, y así funcionaba Wolfenstein 3D <F id="15_gui_2009_sanglard_wolfenstein3d_code_review" en="primer párrafo" />.
+
+<Codigo
+  ejemplo="tres-dimensiones-sin-gpu/rayos"
+  archivo="rayos.cpp"
+  region="rayo"
+  llamadas={['double paso_x', 'double tx', 'bool de_lado']}
+>
+  1. Cuánto hay que andar por el rayo para ir de una línea vertical de la rejilla a la siguiente. `paso_y` es lo mismo con las horizontales.
+  2. Lo que falta para la primera vertical. Depende de hacia dónde vaya el rayo.
+  3. Se cruza la línea que esté más cerca, vertical u horizontal.
+</Codigo>
+
+Un rayo solo cambia de casilla al cruzar una línea, así que yendo de línea en línea no se salta ninguna. En cada vuelta hay una comparación, dos sumas y una mirada al plano, sin productos ni divisiones. A esta manera de andar se la conoce por las siglas DDA. Los 64 rayos de la imagen han pasado por 341 casillas, poco más de cinco cada uno. Con un plano mil veces más grande habrían sido las mismas, porque nadie mira lo que hay detrás de la primera pared.
+
+Con la distancia de cada rayo se pinta su columna:
+
+<Codigo
+  ejemplo="tres-dimensiones-sin-gpu/rayos"
+  archivo="rayos.cpp"
+  region="columnas"
+  llamadas={['double giro', 'int alto', 'k.de_lado']}
+>
+  1. El ángulo entre esta columna y el centro de la pantalla.
+  2. Lo que mide la pared en letras. La cuenta es la del apartado que viene.
+  3. Las paredes que miran al este o al oeste se pintan con otra letra para que se note la esquina.
+</Codigo>
+
+<Predice
+  id="sin-el-coseno"
+  pregunta="Antes de usar la distancia, el programa la multiplica por el coseno de `giro`. ¿Qué se ve si se quita esa cuenta?"
+>
+  <Opcion>Lo mismo, con todo un poco más lejos</Opcion>
+  <Opcion correcta>Las paredes menguan hacia los lados y sus bordes se curvan</Opcion>
+  <Opcion>Las paredes de los lados salen más altas que las del centro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/rayos" paso="sin-corregir" />
+
+Mira el bloque de la derecha. Lo tienes de frente, y su cara debería medir lo mismo de una punta a otra. El rayo que va a la punta sale torcido, recorre más camino, y con ese camino la pared sale más baja. Se le llama efecto ojo de pez. Lo que cuenta para el tamaño es cuánto hay hacia delante, sin lo que el rayo se haya ido hacia un lado, y eso es el camino por el coseno.
+
+  </Respuesta>
+</Predice>
+
+<Instrumento id="ins-lanzador-de-rayos" />
+
+Con una rejilla así no hay escaleras, ni ventanas, ni una pared en diagonal, ni un cuarto encima de otro. Para tener algo de eso hay que partir de paredes sueltas, cada una con sus extremos donde le toque, y pintarlas una a una.
+
+## Pasar del mundo a la pantalla es dividir
+
+<Desarrolla tema="proyectar-en-perspectiva" />
+
+Una pared que está el doble de lejos se ve la mitad de alta.
+
+<Ecuacion id="ec-altura-de-una-columna" />
+
+Lleva `z` de 4 a 2 y la columna pasa de 100 píxeles a 200. Llévala de 40 a 38 y no llega a cambiar en uno. Cerca del ojo todo pasa muy deprisa, y ahí es donde se notan los errores.
+
+Con un punto cualquiera, el tamaño es lo de menos y lo que se busca es dónde cae. El mapa mide desde su esquina, y la pantalla necesita saber cuánto hay desde el ojo hacia delante y cuánto hacia la derecha. Se resta la posición del ojo y se gira:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="pintar.cpp" region="girar" />
+
+Después se divide lo que está a la derecha entre lo que está delante, y se multiplica por la misma distancia de la ecuación:
+
+$$
+\text{columna} = \frac{w}{2} + d\,\frac{x}{z} \qquad\qquad d = \frac{w}{2 \tan(\alpha / 2)}
+$$
+
+En tres dimensiones, girar son nueve productos en lugar de cuatro. La división se hace una vez, porque 1/z sirve para la columna y para la fila. En un 386 costaba 43 ciclos y en un Pentium, 39 con la precisión más alta <F id="15_lib_1997_abrash_graphics_programming_black_book_complete" en="cap. 63, «Pentium Floating-Point Optimization»" />.
+
+Haz la cuenta para Quake. En sus peores escenas llega a dibujar unos 500 polígonos <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ Drawing the World" />. Con cuatro esquinas cada uno son 2000 divisiones, 78 000 ciclos de los más de tres millones que hay por imagen. Proyectar sale barato. Lo que gasta el tiempo es llenar los píxeles de dentro, y a eso va casi todo lo que viene ahora.
+
+## Una recta reparte las paredes en dos montones
+
+<Desarrolla tema="construir-un-bsp" />
+
+Con paredes sueltas hay que saber cuál está delante de cuál. Si hay 1024 y se comparan todas con todas, son más de medio millón de comparaciones, y al dar un paso hay que empezar otra vez.
+
+En 1980, Henry Fuchs, Zvi Kedem y Bruce Naylor propusieron hacer el trabajo una sola vez y guardarlo en un árbol. Por tiempo real entendían una imagen en un treintavo de segundo <F id="15_pap_1980_fuchs_kedem_naylor_bsp_visible_surface" en="§1" />. Se coge una pared y se alarga su recta por los dos extremos, hasta que cruza el mapa de lado a lado. Unas paredes quedan delante de la recta y otras detrás. En cada montón se hace lo mismo con otra pared, y así hasta que no quedan. Eso es un <Define id="arbol-bsp">árbol BSP</Define>, por *binary space partitioning*, partir el espacio en dos.
+
+De qué lado está un punto lo dice el signo de esta cuenta:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="bsp.hpp" region="lado" />
+
+Si los dos extremos de una pared dan el mismo signo, va entera a un montón. Si dan signos distintos, la recta la atraviesa y hay que partirla:
+
+<Codigo
+  ejemplo="tres-dimensiones-sin-gpu/paredes"
+  archivo="bsp.hpp"
+  region="repartir"
+  llamadas={['NADA = 1e-9', 'double t = a / (a - b)', '(a > 0 ? delante : detras)']}
+>
+  1. Un extremo que está justo en la recta puede dar una millonésima de millonésima por culpa del redondeo. Sin este margen saldrían trozos que no miden nada.
+  2. `lado` cambia a ritmo constante de una punta a otra de la pared, así que el sitio donde vale 0 sale con una regla de tres.
+  3. Elige el montón, que es una variable, y le añade el trozo.
+</Codigo>
+
+Construir el árbol es repetirlo:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="bsp.hpp" region="construir" />
+
+<Lamina id="lam-arbol-bsp-de-un-mapa" />
+
+Queda por decidir con qué pared se corta, que en el código es la función `elegir`. Con una sale un árbol y con otra, otro distinto. Hay dos cosas razonables que pedir, que se partan pocas y que los dos montones se parezcan:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="elegir.cpp" region="precios" />
+
+`la_mejor` prueba todas las paredes y se queda con la del precio más bajo. `r` trae cuántas quedan delante, cuántas detrás y cuántas se cortan.
+
+<Predice
+  id="cortar-lo-menos-posible"
+  pregunta="En una plaza con 1024 paredes, se corta siempre por la que menos paredes parte. ¿Qué árbol sale, comparado con coger siempre la primera de la lista?"
+  ejemplo="tres-dimensiones-sin-gpu/paredes"
+  paso="elegir"
+>
+  <Opcion>Con menos trozos y con menos niveles</Opcion>
+  <Opcion correcta>Con menos trozos y con más niveles</Opcion>
+  <Opcion>Con más trozos y con menos niveles</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/paredes" paso="elegir" />
+
+Una pared del borde no parte a ninguna, porque las tiene a todas al mismo lado. Es la más barata, y al elegirla casi todo el mapa va al mismo montón. El árbol crece por una sola rama.
+
+La última fila de cada grupo cuenta cada corte como si fueran ocho paredes de desequilibrio. El ocho está puesto a ojo, y con él se consiguen a la vez pocos trozos y pocos niveles.
+
+  </Respuesta>
+</Predice>
+
+Los trozos importan más. Para ordenar las paredes hay que pasar por todos los nodos, esté como esté el árbol, y cada trozo de más se paga en cada imagen. Los niveles solo cuentan cuando se baja por una rama nada más, como al buscar en qué parte del mapa está el ojo. Quien construye los niveles de Quake elige siempre la pared que menos corta. Encontrar el mejor árbol de todos es un problema NP-completo, y con esa regla sobra entre un 10 y un 15 % de polígonos <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ Preprocessing the World" />. En los árboles de <C id="arboles-equilibrados">Árboles que se equilibran</C>, que se bajan siempre por una rama, se mira lo contrario.
+
+## Se empieza por el lado en el que está el ojo
+
+<Desarrolla tema="orden-de-visibilidad" />
+
+El árbol no sabe desde dónde se le va a mirar, y aun así tiene el orden guardado. Sale con seis líneas:
+
+<Diseccion id="dis-recorrer-el-arbol" />
+
+En cada nodo se hace la cuenta del signo y nada más. No se mide ninguna distancia, ni se compara ninguna pared con otra. Si hay 1613 nodos, son 1613 cuentas. Es difícil ordenar algo por menos <F id="15_lib_1997_abrash_gpbb_ch59_quake_bsp_trees" en="§ Visibility Determination" />.
+
+Para fiarse, este programa lanza cien mil rayos desde sitios al azar de una plaza con 256 paredes. Por cada rayo recorre el árbol y apunta a qué distancia corta a cada pared. Si alguna sale antes que otra más cercana, la cuenta:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="orden.cpp" region="comprobar" />
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/paredes" paso="orden" />
+
+Lo de arriba es el árbol de la lámina, y debajo, el orden desde dos sitios. Entre paréntesis van las paredes que dan la espalda al ojo. Se sabe por el mismo signo, y no hace falta pintarlas. La E y la F salen dos veces porque la recta de B las partió.
+
+<Predice
+  id="girar-la-cabeza"
+  pregunta="El jugador se queda en su sitio y se gira para mirar a su espalda. ¿Cómo cambia el orden en que salen las paredes?"
+>
+  <Opcion>Se da la vuelta, y la primera pasa a ser la última</Opcion>
+  <Opcion>Cambia solo en las que ahora le dan la espalda</Opcion>
+  <Opcion correcta>No cambia</Opcion>
+  <Respuesta>
+
+`recorrer` recibe dónde está el ojo y nadie le dice hacia dónde mira. La pared más cercana lo sigue siendo cuando queda detrás de la cabeza. Al girar cambian las que caen dentro de la pantalla, y eso se mira aparte.
+
+  </Respuesta>
+</Predice>
+
+<Instrumento id="ins-recorrido-bsp" />
+
+Las dos llamadas de la función se pueden cambiar de sitio, y entonces salen de lejos a cerca. En ese orden se pinta cada pared encima de lo que hubiera, y al final queda a la vista lo que está delante. Es el <Define id="algoritmo-del-pintor">algoritmo del pintor</Define>. De cerca a lejos hay que acordarse de qué píxeles están ya pintados, y a cambio se puede parar en cuanto no quede ninguno libre.
+
+## Una pared que se mueve deja mal los cortes
+
+<Desarrolla tema="limites-del-bsp" />
+
+Si una pared cambia de sitio, su recta pasa por otra parte, y todo lo que cuelga de su nodo está mal repartido. Habría que construir el árbol otra vez, y con un mundo grande eso son minutos o incluso horas <F id="15_lib_1997_abrash_gpbb_ch59_quake_bsp_trees" en="§ Limitations of BSP Trees" />. El mundo tiene que estarse quieto.
+
+Fíjate en las puertas de DOOM. Se abren hacia arriba. El árbol está hecho con el plano del nivel, visto desde el techo, y al subir una puerta en ese plano no se mueve ninguna línea. Lo que cambia es la altura del techo en un trozo de suelo <F id="id-software-1997-linuxdoom-1-10" en="p_doors.c, T_VerticalDoor" />.
+
+Un monstruo no se puede arreglar así. Abrash repasa lo que se había probado <F id="15_lib_1997_abrash_gpbb_ch59_quake_bsp_trees" en="§ Limitations of BSP Trees" />:
+
+- Pintar las figuras después del mundo, como dibujos planos, y comparar su distancia con la de las paredes que ya están pintadas. Es lo que hace DOOM.
+- Hacer un árbol pequeño para cada cosa que se mueva y fundirlo con el grande en cada imagen. Es más rápido que construirlo de cero, porque los dos vienen ya ordenados.
+- Hacer que cada cosa quepa entera en un solo trozo del mapa. Entonces se puede tratar como un punto.
+- Guardar a qué distancia está cada píxel. Es lo más sencillo, y a 640 × 480 pedía 600 KB, una barbaridad para la época. Quake acabó haciendo esto.
+
+## DOOM llena la pantalla por columnas
+
+<Desarrolla tema="doom-por-columnas" />
+
+Un nivel de DOOM es un dibujo de líneas en un plano, y cada zona cerrada tiene su altura de suelo y su altura de techo. El programa que prepara el nivel trocea las líneas y las agrupa en zonas sin esquinas hacia dentro, que son las hojas del árbol <F id="15_gui_2010_sanglard_doom_classic_renderer" en="§ From designer screen to player screen" />. Todas las paredes están de pie. Por eso le vale un árbol hecho con rectas, y por eso en DOOM no hay nunca un cuarto encima de otro.
+
+Las paredes se pintan de cerca a lejos, y se lleva la cuenta de qué columnas de la pantalla están ya ocupadas. Con paredes que llegan del suelo al techo, detrás de una columna ocupada no se puede ver nada:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="pintar.cpp" region="ocupadas" />
+
+`proyectar` calcula qué columnas ocupa la pared y a qué distancia está en cada una, y se las va dando a la función que recibe.
+
+DOOM no guarda un sí o un no por columna. Guarda los intervalos ya tapados, treinta y dos como mucho, y los va uniendo. Si la pared tiene una ventana, su intervalo no se apunta, porque por el hueco se ve lo de detrás <F id="id-software-1997-linuxdoom-1-10" en="r_bsp.c, R_ClipSolidWallSegment y R_ClipPassWallSegment" />. Y antes de bajar por la rama lejana de un nodo comprueba la caja que la envuelve. Si las columnas de la caja están todas tapadas, se salta la rama con lo que tenga dentro <F id="id-software-1997-linuxdoom-1-10" en="r_bsp.c, R_CheckBBox" />.
+
+### Una columna tiene siempre la misma distancia
+
+En una pared de pie, los puntos que caen en la misma columna de la pantalla están todos igual de lejos. Dentro de una columna, la textura avanza a pasos iguales y la luz no cambia. El bucle que las pinta se queda en esto:
+
+<RayosX id="rx-columna-texturizada" />
+
+Son once instrucciones por píxel en la columna del 386. `s` es una posición en 16.16 dentro de la textura. `sombra` es una tabla de 256 bytes que cambia cada número de color por el mismo color más oscuro, y DOOM elige una u otra según lo lejos que esté la pared. Las texturas se guardan giradas un cuarto de vuelta, y los píxeles que se pintan uno debajo de otro están seguidos en la memoria <F id="15_gui_2010_sanglard_doom_classic_renderer" en="§ Walls" />.
+
+Al publicar el código, en 1997, John Carmack encontró en él bastantes cosas que le parecían tontas. La idea de pintar por líneas de la misma distancia, no. Esa había dado en el clavo, *dead-on* <F id="15_esp_1997_id_software_doom_source_readme" en="«The basic rendering concept»" />.
+
+### Un ángulo que da la vuelta solo
+
+Para saber en qué columna cae un punto, DOOM no divide. Calcula su ángulo y busca la columna en una tabla. Los ángulos son enteros de 32 bits en los que la vuelta entera vale 2<sup>32</sup>. Este es el ángulo recto:
+
+<Bytes valor={1073741824} tipo="uint32" editable />
+
+Al sumar cuatro ángulos rectos el número se desborda y queda en 0, que es donde está uno después de dar una vuelta. Nadie tiene que comprobar si se ha pasado de 360 grados. Se llaman BAM, por *binary angular measurement*. Si se quitan los 19 bits de abajo quedan 13, y con ellos se entra en una tabla de 8192 casillas <F id="id-software-1997-linuxdoom-1-10" en="tables.h, ANGLETOFINESHIFT" />.
+
+## El suelo es lo que no tapan las paredes
+
+<Desarrolla tema="suelos-y-techos" />
+
+Al pintar una columna de pared se sabe dónde acaba por abajo, y lo que hay desde ahí hasta el borde de la pantalla es suelo. DOOM lo apunta. Por cada suelo distinto guarda su altura, su textura, su luz, entre qué columnas aparece y, en cada una de ellas, dónde empieza y dónde acaba. Con el techo hace lo mismo. A esa ficha la llama *visplane* <F id="id-software-1997-linuxdoom-1-10" en="r_defs.h, visplane_t" />.
+
+Ya están las columnas y no sirven para pintar. En una columna de suelo, cada píxel está a una distancia distinta, y habría que dividir en todos. En un suelo llano, lo que está igual de lejos son las filas. Hay que pasar de lo uno a lo otro:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/suelo" archivo="suelo.cpp" region="filas" />
+
+`tramos` cuenta las veces que se llama a `pintar`. En esa función está la única división:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/suelo" archivo="suelo.cpp" region="distancia" />
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/suelo" paso="ejecutar" />
+
+En este suelo hay una columna de piedra en medio y una pared que se acerca por la derecha. Son 460 letras y trece divisiones. DOOM hace esta conversión en `R_MakeSpans`, y además se guarda la distancia de cada fila por si vuelve a salir el mismo suelo <F id="id-software-1997-linuxdoom-1-10" en="r_plane.c, R_MakeSpans y R_MapPlane" />.
+
+Una ficha guarda un solo trozo por columna. Dos zonas con el mismo suelo, la misma altura y la misma luz comparten ficha si no coinciden en ninguna columna. Si coinciden, porque hay algo en medio, hace falta otra. Una sala con muchos escalones o con muchas luces distintas las gasta enseguida, y hay sitio para 128. Al pedir una más, el juego se para con el mensaje *no more visplanes*. Fue una plaga para quienes hacían niveles por su cuenta <F id="15_gui_2010_sanglard_doom_classic_renderer" en="§ Flats" />.
+
+Al final, con las paredes y los suelos puestos, van las figuras. Esas sí se pintan de lejos a cerca, unas encima de otras.
+
+## Lo que queda tapado también se ha pintado
+
+<Desarrolla tema="sobredibujo" />
+
+El algoritmo del pintor es más sencillo que llevar la lista de columnas:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/paredes" archivo="pintar.cpp" region="pintor" />
+
+En lugar de pintar, el programa cuenta. Cada letra de la pantalla guarda las veces que se ha escrito en ella, y el suelo y el techo cuentan una.
+
+<Predice
+  id="cuantas-veces-cada-letra"
+  pregunta="Se mira desde el borde de una plaza con 144 columnas cuadradas. Pintando de lejos a cerca, ¿cuántas veces se escribe de media cada letra?"
+  ejemplo="tres-dimensiones-sin-gpu/paredes"
+  paso="pintar"
+>
+  <Opcion salida="de media, 1.4">Una y pico, porque casi siempre se ve la columna de delante</Opcion>
+  <Opcion salida="de media, 3.6">Entre tres y cuatro</Opcion>
+  <Opcion salida="de media, 14">Más de diez</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/paredes" paso="pintar" />
+
+Cada número dice las veces que se ha escrito en ese sitio, y un `+`, que han sido más de nueve. Las filas del medio se llevan la peor parte, porque ahí caen todas las columnas, también las del fondo.
+
+  </Respuesta>
+</Predice>
+
+A escribir varias veces en el mismo sitio se le llama <Define id="sobredibujo">sobredibujo</Define>. Las dos últimas filas de la salida cuentan lo que pasa al dar una vuelta entera sin moverse. El pintor escribe 1280 letras cuando mira hacia fuera de la plaza y 5124 cuando mira hacia dentro. Es cuatro veces más trabajo con la misma pantalla. Con la lista de columnas son siempre 1280.
+
+En Quake no hay lista de columnas que valga. Se puede mirar hacia arriba y hacia abajo, las paredes se inclinan, y lo que tapa un polígono en la pantalla puede tener cualquier forma. Al principio pintaba de lejos a cerca, y en algunos sitios se atascaba pintando cientos de polígonos que acababan tapados <F id="15_lib_1997_abrash_gpbb_ch66_quake_hidden_surface_removal" en="§ Leveling and Improving Performance" />.
+
+<Instrumento id="ins-sobredibujo" />
+
+## Cada habitación lleva apuntado lo que se ve desde ella
+
+<Desarrolla tema="conjunto-visible-precalculado" />
+
+Carmack probó durante meses maneras de descartar lo tapado mientras se dibuja. Todas tenían el mismo defecto, y es que tardaban más donde más cosas había, que es donde menos tiempo sobra. Un lunes a las tres y media de la madrugada, en la cama, pensó en hacerlo antes. En cada hoja del árbol se guarda la lista de las hojas que se pueden ver desde ella, y al jugar se mira en qué hoja está el ojo y se dibujan las de su lista <F id="15_lib_1997_abrash_gpbb_ch64_quake_visible_surface_determination" en="§ Breakthrough!" />. Es el <Define id="conjunto-potencialmente-visible">conjunto potencialmente visible</Define>, PVS por sus siglas en inglés.
+
+Este programa lo hace con un nivel de 32 × 32 habitaciones iguales. Desde nueve sitios de cada una lanza 720 rayos, y apunta por dónde pasa cada rayo hasta que choca:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/conjunto" archivo="conjunto.cpp" region="marcar" />
+
+`ve` tiene un bit por habitación. `hoja / 8` es el byte en el que está y `hoja % 8`, el lugar dentro del byte.
+
+<Predice
+  id="desde-la-que-mas-ve"
+  pregunta="De cada cinco paredes entre dos habitaciones, cuatro tienen una puerta. De las 1024 habitaciones del nivel, ¿cuántas se ven desde la que más ve?"
+  ejemplo="tres-dimensiones-sin-gpu/conjunto"
+  paso="ejecutar"
+>
+  <Opcion salida="y 27 como mucho">Menos de treinta</Opcion>
+  <Opcion salida="y 140 como mucho">Unas ciento cincuenta</Opcion>
+  <Opcion salida="y 500 como mucho">Casi la mitad</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/conjunto" paso="ejecutar" />
+
+La `@` es la que más ve, y las `o`, las que se ven desde ella. Para ver una habitación lejana hay que tener muchas puertas en línea, y eso casi nunca pasa.
+
+  </Respuesta>
+</Predice>
+
+Con un bit para cada una, la lista de una habitación son 128 bytes, casi todos a cero. Los ceros seguidos se pueden guardar como un cero y cuántos son:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/conjunto" archivo="conjunto.cpp" region="comprimir" />
+
+De 131 072 bytes se pasa a 18 741. Quake lo guarda de la misma manera, y lo deshace en `Mod_DecompressVis` <F id="id-software-1997-quake" en="WinQuake/model.c, Mod_DecompressVis" />. Las primeras listas de un nivel ocupaban varios megabytes. Con los ceros comprimidos, un árbol con menos hojas y sin las caras que dan al exterior, que no ve nadie, se quedaron en unos 20 KB. Al jugar se busca en qué hoja está el ojo, se deshace su lista y se marcan las hojas que salen en ella <F id="15_gui_2011_sanglard_quake_software_renderer" en="R_MarkLeaves" />.
+
+Nuestro programa puede dejarse alguna. Si una rendija cae entre dos rayos, la habitación que hay detrás desaparecerá cuando alguien se asome. Quake calcula los huecos con planos, y cuando no puede ser exacto se pasa. Mete en la lista hojas que no se ven <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ The Potentially Visible Set (PVS)" />. Pintar de más cuesta tiempo, y pintar de menos es un agujero en la pared.
+
+La lista vale además para cualquier sitio de la hoja, y desde uno concreto se ve menos. Queda un sobredibujo de un 50 % de media, que en algunos sitios llega al 150 %. El PVS quita casi todo el trabajo inútil y no todo.
+
+<Instrumento id="ins-pvs" />
+
+## Lo que se queda fuera de la pantalla se descarta en bloque
+
+<Desarrolla tema="recortar-al-frustum" />
+
+La lista dice qué se puede ver desde un sitio y no hacia dónde se mira. Lo que cabe en la pantalla es una pirámide tumbada, con la punta en el ojo y cuatro planos que pasan por los cuatro bordes. Se la suele llamar *frustum*, y aquí <Define id="frustum-de-vision">pirámide de visión</Define>.
+
+Cada nodo del árbol lleva una caja que envuelve todo lo que cuelga de él. Quake mira, para cada plano, la esquina de la caja que más adentro cae. Si está fuera, la caja entera lo está, y se deja la rama sin mirar nada más. Si la esquina contraria está dentro, dentro está la caja, y a las ramas de más abajo ya no se les pregunta por ese plano <F id="id-software-1997-quake" en="WinQuake/r_bsp.c, R_RecursiveWorldNode" />.
+
+A los polígonos que quedan a medias hay que cortarles lo que sobra. Un plano se guarda como una dirección, la que apunta hacia dentro, y una distancia. Con eso, un producto escalar dice a qué lado está cada vértice <F id="15_lib_1997_abrash_gpbb_ch65_3d_clipping_and_other_thoughts" en="§ Intersecting a Line Segment with a Plane y § Polygon Clipping" />:
+
+<Codigo
+  ejemplo="tres-dimensiones-sin-gpu/recorte"
+  archivo="recorte.cpp"
+  region="recortar"
+  llamadas={['if (da >= 0) sale.push_back(a)', '(da >= 0) != (db >= 0)', 'double t = da / (da - db)']}
+>
+  1. Los vértices de dentro se quedan.
+  2. La arista empieza a un lado y acaba al otro. Ahí nace un vértice nuevo.
+  3. La misma regla de tres que partía una pared al construir el árbol.
+</Codigo>
+
+`s` es la posición en la textura, y se corta con la misma fracción que las coordenadas. Si no, al asomar por un borde la pared, su dibujo se encogería.
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/recorte" paso="ejecutar" />
+
+La pared empieza detrás del ojo, con `z` a −1, y se sale por un lado. Primero se corta con un plano que está un poco por delante del ojo. Este corte no es para ahorrar. Un punto que está detrás tiene la `z` negativa, y al dividir entre ella saldría del revés en mitad de la pantalla.
+
+## Cada línea se reparte antes de pintarla
+
+<Desarrolla tema="spans-ordenados" />
+
+Con el PVS y la pirámide quedan unos cientos de polígonos que todavía se tapan unos a otros. Quake no los pinta según le llegan. Proyecta todos, apunta en una lista dónde empieza y dónde acaba cada uno en cada línea de la pantalla, y reparte la línea. Esta es una con seis polígonos. `turno` es el orden en que han salido del árbol:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/tramos" archivo="tramos.cpp" region="barrer" />
+
+`abiertos` es un conjunto ordenado por el turno, así que el primero es siempre el más cercano. Entre un borde y el siguiente nadie empieza ni acaba, y ese trozo entero es suyo.
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/tramos" paso="ejecutar" />
+
+Las seis primeras líneas son lo que ocuparía cada polígono si estuviera solo. La `e` queda tapada del todo y no se pinta ni una vez. Bajo la raya está el reparto, y la línea de las `M` es del apartado siguiente. De 176 escrituras se pasa a 64, que son las letras que tiene la línea.
+
+Quake probó a ordenar los trozos por su distancia en vez de por su turno, para no tener que partir polígonos al hacer el árbol. Donde dos superficies se tocan, los errores de redondeo daban unas veces una y otras veces la otra, y arreglarlo costaba lo que se había ganado. Volvió al orden del árbol, que se compara con enteros y no falla <F id="15_lib_1997_abrash_gpbb_ch67_sorted_spans_in_action" en="§ Quake and Sorted Spans" />. La distancia se usa solo cuando dos puertas o dos plataformas caen en la misma hoja, porque el árbol no dice nada de ellas <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ BSP Models" />.
+
+## El mundo apunta su distancia y los monstruos la consultan
+
+<Desarrolla tema="rellenar-profundidad" />
+
+Un monstruo puede estar a medias en varias hojas y cruzarse con otro. Con el orden del árbol no se arregla. Para eso Quake lleva una segunda imagen, el <Define id="bufer-de-profundidad">búfer de profundidad</Define>, con un número por píxel que dice lo cerca que está lo pintado.
+
+Los tramos del mundo escriben ese número al pasar, y no miran el que había, porque ya se sabe que son los que mandan:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/tramos" archivo="tramos.cpp" region="rellenar" />
+
+El monstruo se pinta después, y en cada píxel pregunta:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/tramos" archivo="tramos.cpp" region="monstruo" />
+
+En `cerca` se guarda 1/z, y el número mayor es el que está delante. La `M` tapa a la `d` y asoma entre la `c` y la `b`.
+
+Que Quake usaba un búfer de profundidad se oye mucho, y es verdad a medias. Las paredes lo rellenan sin leerlo, que es bastante más barato que comparar. A 320 × 200 son 128 000 bytes, dos por píxel, en un juego que pedía 8 MB. Rellenarlo se lleva alrededor del 10 % del tiempo, y dibujar las figuras y los modelos, un 20 % que varía mucho <F id="15_lib_1997_abrash_gpbb_ch66_quake_hidden_surface_removal" en="§ Performance Impact" />. A cambio, una explosión se puede mezclar con una columna y con dos soldados, y cada píxel queda bien.
+
+## Qué tabla de la pared le toca a cada píxel
+
+<Desarrolla tema="textura-con-perspectiva" />
+
+<Predice
+  id="a-mitad-de-la-pantalla"
+  pregunta="Una pared hecha con diez tablas iguales empieza a un metro de los ojos y acaba a ocho, y ocupa la pantalla de lado a lado. ¿Por qué tabla va la mitad de la pantalla?"
+>
+  <Opcion>Por la sexta, porque es la mitad de la pared</Opcion>
+  <Opcion>Por la cuarta</Opcion>
+  <Opcion correcta>Por la segunda</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/textura" paso="ejecutar" />
+
+Las tablas van alternando `#` y `.`, y la segunda fila es la buena. La primera tabla, que está encima, llena ella sola casi media pantalla, y entre las cinco últimas suman siete letras. En la primera fila se han repartido a partes iguales, y en algún sitio se equivoca en casi cinco tablas.
+
+  </Respuesta>
+</Predice>
+
+La primera fila es lo que sale si se avanza por la textura a pasos iguales, como en las columnas de DOOM. Una pared que se aleja no tiene los píxeles a la misma distancia. Lo que sí cambia a ritmo constante de un lado a otro de la pantalla es 1/z, y también la posición en la textura partida por z. Se avanzan los dos y en cada píxel se divide uno entre otro:
+
+$$
+s = \frac{s / z}{1 / z}
+$$
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/textura" archivo="textura.cpp" region="las-tres" />
+
+`mezcla` va de un valor a otro en línea recta. Con la fórmula sale una <Define id="textura-con-perspectiva">textura con perspectiva</Define>, y también una división por píxel. Son 39 ciclos, y para el píxel entero había 52.
+
+La tercera manera es la de Quake. Hace la cuenta exacta cada 16 píxeles y en medio avanza a pasos iguales. En esta pared el error no pasa de un cuarto de tabla. Y la división sale casi gratis, porque en un Pentium la coma flotante trabaja por su cuenta mientras los enteros pintan <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ Rasterization" />:
+
+<Secuencia id="sec-dividir-mientras-se-pinta" />
+
+<Epi c="implementacion">Eso lo hace la versión en ensamblador. La que está escrita en C y se publicó con el resto divide cada 8 píxeles <F id="id-software-1997-quake" en="WinQuake/d_scan.c, D_DrawSpans8" />.</Epi>
+
+## La luz se mezcla con la pared una vez
+
+<Desarrolla tema="cache-de-superficies" />
+
+En DOOM la luz es una por zona, y va a menos con la distancia. En Quake una lámpara deja un cerco en la pared y las columnas dan sombra. Eso no cabe en las esquinas de un polígono, y calcularlo en cada píxel es demasiado caro.
+
+Se calcula al hacer el nivel. Cada pared lleva pegada una rejilla de medidas de luz, el <Define id="mapa-de-luz">mapa de luz</Define>, con una cada 16 téxeles, que es como se llama a los píxeles de una textura. Entre una medida y otra se promedia:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/superficies" archivo="superficies.cpp" region="luz" />
+
+La textura son ladrillos, y el mismo dibujo se repite por toda la pared. Con la luz mezclada ya no hay dos iguales:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/superficies" archivo="superficies.cpp" region="construir" />
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/superficies" paso="ejecutar" />
+
+En Quake, hacer un téxel iluminado cuesta 2,25 ciclos, y pintarlo, 7,5 <F id="15_lib_1997_abrash_gpbb_ch68_quake_lighting_surface_caching" en="§ Size and Speed" />. Lo primero se puede ahorrar casi siempre, porque una pared que se ve en esta imagen se veía también en la anterior. Las paredes ya mezcladas se guardan en un trozo de memoria, la <Define id="cache-de-superficies">caché de superficies</Define>. Cuando no cabe una nueva se tiran las que se hicieron antes <F id="id-software-1997-quake" en="WinQuake/d_surf.c, D_SCAlloc" />.
+
+El problema fue el tamaño. Cada pared ocupa lo que mida, se vea entera o por una rendija, y al principio la caché pedía varios megabytes en un juego para máquinas de 8. Se arregló con dos cosas. Una es el reparto de las líneas, porque una pared que no se queda con ningún tramo no se llega a hacer. La otra es guardar cada textura en cuatro tamaños, cada uno con la cuarta parte de téxeles que el anterior, y usar para las paredes lejanas los pequeños. Con 600 KB bastó a 320 × 200, y con poco más de 1 MB a 640 × 480 <F id="15_lib_1997_abrash_gpbb_ch68_quake_lighting_surface_caching" en="§ Mipmapping To The Rescue" />.
+
+Si la luz cambia, lo guardado ya no vale. Una explosión obliga a rehacer las paredes que ilumina en cada imagen que dure.
+
+## Se juega a la velocidad de la peor escena
+
+<Desarrolla tema="disenar-para-el-peor-caso" />
+
+Todo lo que ha hecho Quake hasta aquí tiene algo en común. El reparto de las líneas es más lento que pintar sin más cuando nada tapa a nada, y aun así lo usa siempre.
+
+Abrash lo explica con dos juegos. Uno va a 30 imágenes por segundo de media, y en una de cada diez escenas baja a 5. El otro va siempre a 15. El segundo es la mitad de rápido y se juega mejor, porque los tirones del primero saltan a la vista precisamente por lo bien que va el resto del tiempo <F id="15_lib_1997_abrash_gpbb_ch66_quake_hidden_surface_removal" en="§ Leveling and Improving Performance" />. Y llegan cuando más cosas hay en la pantalla, que es cuando hace falta apuntar.
+
+La diferencia entre la mejor imagen de Quake y la peor es de unas cuatro veces. Pintando los polígonos directamente podía llegar a diez o más <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ Drawing the World" />. Quien diseña un nivel tiene que hacerlo para la peor, así que acercar las dos deja poner más cosas en todas las demás. Es la misma cuenta del <T id="presupuesto-de-fotograma">presupuesto de fotograma</T>, y la que se hace en <C id="tiempo-real">Llegar a tiempo</C> con un airbag. Lo que se promete es el peor caso, y la media no se la cree nadie.
+
+Con la plaza de antes se puede ver sin ningún juego. La lista de columnas escribe 1280 letras se mire adonde se mire. El pintor va de 1280 a 5124, y al que esté mirando hacia fuera le parecerá estupendo.
+
+## Lo que se pagó por tenerlo hecho de antemano
+
+<Desarrolla tema="precio-del-preproceso" />
+
+Ya está el recorrido entero:
+
+<Lamina id="lam-cauce-de-quake" />
+
+El grupo de la izquierda no lo ve el jugador, y lo sufría quien hacía los niveles. Calcular lo visible en uno de Quake tardaba entre 10 y 30 minutos en un ordenador con cuatro procesadores Alpha. En Quake 2, con una luz más elaborada, hasta una hora. Mover una pared y ver cómo queda costaba eso, y el propio Carmack dudaba de si no se habían pasado <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ The Potentially Visible Set (PVS)" />.
+
+<Comparativa id="tab-que-se-calcula-antes" titulo="Qué se hace antes y qué se pierde por ello">
+
+| | Qué se calcula antes | Qué queda para cada imagen | Qué se pierde |
+|---|---|---|---|
+| **Árbol BSP** | Dónde cortar y qué cae a cada lado | Un signo por nodo | Las paredes no se mueven |
+| **Conjunto visible** | Qué hojas se ven desde cada una | Descomprimir una lista | Una puerta cerrada no quita nada de la lista |
+| **Mapa de luz** | La luz de las lámparas quietas | Mezclarla la primera vez | Una luz que cambia obliga a repetir |
+| **Texturas giradas** | Un cuarto de vuelta | Leer bytes seguidos | Las paredes tienen que estar de pie |
+
+</Comparativa>
+
+También se pagó en ensamblador. Al publicar Quake en 1999 se avisaba de que, sin él, la versión que dibuja con el procesador pierde casi la mitad de la velocidad <F id="15_esp_1999_id_software_quake_source_readme" en="«the software rendering versions»" />. Y a veces no se aprovechó lo que ya estaba pagado. Carmack cuenta que en DOOM usó el árbol para dibujar y no cayó en que servía también para saber si un monstruo ve al jugador o si alguien choca con una pared. Lo hizo aparte, y peor <F id="15_esp_1997_id_software_doom_source_readme" en="«The movement and line of sight checking»" />.
+
+Estas técnicas valen mientras el mundo se esté quieto y tenga unos cientos de polígonos a la vista. Una tarjeta gráfica que compara la profundidad de cada píxel en su propio circuito no necesita que nadie le ordene las paredes, y ahí empieza <C id="del-triangulo-al-pixel">Del triángulo al píxel</C>. Para lo que se mueve hacen falta árboles que se puedan retocar en cada imagen. Los hay en <C id="deteccion-de-colisiones">Detectar choques</C> y en <C id="trazado-de-rayos">Trazar rayos</C>, donde se vuelve a lanzar un rayo por cada columna, y uno por cada fila. No dibujar lo que no se ve sigue siendo un oficio, el de <C id="dibujar-menos">Dibujar menos</C>.
+
+## Ejercicios
+
+<Ejercicio id="cinco-paredes-a-mano" titulo="Un árbol de cinco paredes" tipo="lapiz">
+
+Estas son las paredes de un mapa, cada una con sus dos extremos:
+
+1. De (3, 3) a (9, 3).
+2. De (11, 1) a (11, 6).
+3. De (3, 6) a (9, 6).
+4. De (5, 1) a (7, 1).
+5. De (1, 4) a (1, 6).
+
+Dibújalas y construye el árbol cogiendo siempre la primera que quede en cada montón. ¿Cuál se parte y por dónde? Después di en qué orden las pinta el algoritmo del pintor con el ojo en (6, 4) y con el ojo en (6, 2).
+
+<Pista>
+
+La recta de la primera es la horizontal que pasa por la altura 3. Mira cuáles tienen un extremo a cada lado.
+
+</Pista>
+
+<Pista>
+
+Con el ojo en (6, 4), todo lo que está por debajo de la altura 3 va en el lado contrario. El pintor empieza por ahí.
+
+</Pista>
+
+<Solucion>
+
+La primera parte a la 2 en (11, 3). Con las alturas mayores que 3 quedan el trozo 2 de arriba, la 3 y la 5, y con las menores, el trozo 2 de abajo y la 4.
+
+En el montón de arriba se corta por el trozo de la 2. La 3 y la 5 están las dos a su izquierda. Se corta por la 3, y la 5 queda por debajo de su recta, porque llega hasta la altura 6 y no la pasa. En el de abajo se corta por el otro trozo de la 2, y la 4 está a su izquierda.
+
+De cerca a lejos, desde (6, 4) salen 5, 3, el trozo de arriba de la 2, 1, 4 y el trozo de abajo de la 2. El pintor va al revés: el trozo de abajo de la 2, 4, 1, el de arriba de la 2, 3 y 5.
+
+Desde (6, 2), de cerca a lejos salen 4, el trozo de abajo, 1, 5, 3 y el trozo de arriba. El pintor empieza por el trozo de arriba y acaba en la 4.
+
+La 5 sale antes que la 3 desde los dos sitios, y desde ninguno se tapan. El árbol da un orden que vale, y puede haber otros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-mas-se-repite" titulo="El peor sitio de la plaza" tipo="instrumento">
+
+En el instrumento del sobredibujo, busca un sitio y una dirección en los que el pintor escriba más de tres veces de media cada píxel. Luego, sin moverte, gira hasta que baje de una y media. Cambia entonces al dibujo de cerca a lejos y repite los dos giros. ¿Qué número cambia y cuál no?
+
+<Pista>
+
+Ponte en un borde y mira hacia donde haya más paredes en fila.
+
+</Pista>
+
+<Solucion>
+
+Desde el borde de la plaza y mirando hacia dentro se pasa de tres con facilidad. En el programa del capítulo son 3,6. Mirando hacia fuera queda el suelo y el techo, y la media baja a uno.
+
+De cerca a lejos la media es uno en los dos casos. Lo que cambia es cuántas paredes se miran antes de llenar la pantalla. Al mirar hacia dentro se llena enseguida, y si hay huecos entre las columnas se sigue bajando por el árbol hasta taparlos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tablas-en-el-laberinto" titulo="Tablas en las paredes del laberinto" tipo="codigo">
+
+Haz que las paredes del primer programa parezcan de tablas, con cuatro por casilla. `lanzar` tiene que decir, además de la distancia, en qué parte de la cara ha dado el rayo, de 0 a 1. ¿Hace falta dividir en cada píxel para que la perspectiva salga bien?
+
+<Pista>
+
+El punto del choque está a `t` del ojo en la dirección (`dx`, `dy`). Si la línea cruzada es vertical, lo que cambia a lo largo de la cara es la `y`.
+
+</Pista>
+
+<Pista>
+
+`std::floor` da la parte entera. Con lo que queda al restarla ya tienes la fracción.
+
+</Pista>
+
+<Solucion>
+
+Dentro de `lanzar`, al encontrar la pared:
+
+<Codigo ejemplo="tres-dimensiones-sin-gpu/rayos" archivo="tablas.cpp" region="corte" />
+
+Y al pintar la columna se elige la letra según la tabla en la que cae:
+
+```cpp
+pantalla[arriba + f][c] = int(k.corte * 4) % 2 ? ':' : '#';
+```
+
+<Salida ejemplo="tres-dimensiones-sin-gpu/rayos" paso="tablas" />
+
+Las tablas de la izquierda se estrechan al alejarse sin que nadie haya dividido por píxel. Cada columna tiene su rayo, y el rayo ha calculado el punto exacto. Son 64 cuentas para las 1280 letras. En la pared del fondo las tablas ocupan dos letras o tres, y alguna se pierde entre una columna y la siguiente. Para eso se guardan las texturas en varios tamaños.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-puerta-en-quake" titulo="Una puerta que se abre" tipo="diseno">
+
+Estás haciendo un juego con árbol BSP y conjunto visible. En un pasillo hay una puerta que se abre hacia un lado, y detrás, una sala enorme llena de cosas. ¿La puerta entra en el árbol del mundo? ¿El conjunto visible del pasillo incluye la sala? ¿Qué harías para no gastar tiempo en la sala mientras la puerta está cerrada?
+
+<Pista>
+
+Piensa qué pasa el día en que la puerta se abre si la sala no está en la lista.
+
+</Pista>
+
+<Pista>
+
+Decide qué parte se puede calcular antes, con la puerta abierta y con la puerta cerrada, y qué hay que mirar al jugar.
+
+</Pista>
+
+<Solucion>
+
+La puerta se mueve, así que no va en el árbol del mundo. Es un modelo aparte, que en cada imagen se corta con el árbol y se mete en el reparto de las líneas con el turno de la hoja en la que cae. Así tapa lo de detrás píxel a píxel.
+
+El conjunto visible se calcula como si la puerta no estuviera. Si se calculara con ella cerrada, al abrirla se vería un agujero donde debería estar la sala. Es lo que hace Quake. Con la puerta cerrada, la sala se proyecta y entra en la lista de aristas para no pintar ni un píxel <F id="15_lib_1997_abrash_gpbb_ch70_quake_pvs_and_bsps" en="§ BSP Models" />.
+
+Para ahorrárselo se puede apuntar, al hacer el nivel, qué hojas se ven solo a través de esa puerta. Mientras esté cerrada se quitan de la lista con una operación de bits, y en cuanto se mueva un poco vuelven todas. Cuesta otra lista por puerta, y una pregunta por puerta en cada imagen. Con muchas puertas en fila hay que decidir qué pasa si una está abierta y otra no, y sale mejor guardar los huecos y mirar por cuáles se puede pasar.
+
+Comprueba con la peor escena si compensa. Si la sala solo se nota cuando la puerta está abierta, el juego ya tiene que aguantarla, y lo que se ahorra con ella cerrada no deja poner ni un barril más.
+
+</Solucion>
+
+</Ejercicio>

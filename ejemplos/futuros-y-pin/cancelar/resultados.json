@@ -1,0 +1,29 @@
+{
+  "id": "futuros-y-pin/cancelar",
+  "huella": "d083ee9459a65540a0aa30484cb61baf145886707b7bc5dc686ce85586694655",
+  "huellas": {
+    "manifiesto": "ccfe12a1ca69511ea6e0464490d4a96f471f6e777f151b80fc592dbcf0fbd5ac",
+    "archivos": [
+      {
+        "nombre": "cancelar.rs",
+        "huella": "0b436946f9566eb295c4c1d596c50cd41c7ae7e244d62f7aa8c06f4ed71acd13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:09:58.107Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 cancelar.rs && ./cancelar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "me canso de esperar\nse rompe el recibo de cien euros\nAda tiene 0 y Grace 0\n",
+      "errores": ""
+    }
+  ]
+}

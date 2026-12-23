@@ -1,0 +1,29 @@
+{
+  "id": "futuros-y-pin/ej-estados",
+  "huella": "759edcdb2aa20ed3a627232bb260462cdf107660fd893a48fe995ceb91e689a3",
+  "huellas": {
+    "manifiesto": "625e7f330569f7ff71c640b1f5ff54bd917d55fe2af40a1a51d44a0ccec74486",
+    "archivos": [
+      {
+        "nombre": "estados.rs",
+        "huella": "a0831e3433d296f0725ac8eebd4f833629ae65c23585469f76ed5d9beea2baf1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:10:08.259Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "rustc --edition 2024 estados.rs && ./estados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "larga ocupa 4176 bytes\ncorta ocupa 80 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,568 @@
+Cada vez que pagas con tarjeta, tu banco añade una fila a una tabla, con tu cuenta, la hora y el importe. La tabla no para de crecer y casi nadie la mira. De vez en cuando alguien abre la aplicación y pide los movimientos de su cuenta, y la respuesta tiene que salir en un momento aunque haya mil millones de filas. Para eso hace falta un índice.
+
+Vamos a guardar un millón de movimientos en una base de datos de verdad y a contar lo que cuesta. SQLite es una biblioteca de C que guarda tablas en un archivo. Se le habla en SQL, un lenguaje para describir tablas y preguntar por ellas, y con esto se crea la nuestra:
+
+<Codigo ejemplo="arboles-lsm/un-arbol-de-verdad" archivo="historia.c" region="tabla" />
+
+`CREATE TABLE` da nombre a la tabla y a sus dos columnas. `PRIMARY KEY` es la clave, y dice en qué orden se guardan las filas. Con `WITHOUT ROWID`, <Epi c="implementacion">SQLite guarda la tabla entera en un <T id="arbol-b">árbol B</T> ordenado por esa clave</Epi>. En lugar del `%s` pondremos una vez `hora, cuenta` y otra `cuenta, hora`.
+
+Después se meten los movimientos según van llegando. La cuenta sale al azar entre cien millones, porque no hay manera de saber quién va a pagar ahora, y la hora es cada vez una más:
+
+<Codigo ejemplo="arboles-lsm/un-arbol-de-verdad" archivo="historia.c" region="poner" />
+
+Los dos `?` de la orden son huecos. `sqlite3_bind_int` rellena uno, `sqlite3_step` ejecuta la orden y `sqlite3_reset` la deja lista para la fila siguiente.
+
+SQLite lee y escribe páginas de 4096 bytes. Le hemos dejado guardar 256 en la memoria, que son 1 MiB, y el árbol acabará midiendo unos 14 MB. Con la hora delante pasa esto:
+
+<Salida ejemplo="arboles-lsm/un-arbol-de-verdad" paso="por-hora" />
+
+Cada fila nueva va detrás de la última, en la misma página. Cuando la página se llena, se escribe y no se vuelve a tocar. Salen 3604 escrituras, las páginas que tiene el archivo y poco más, y no ha hecho falta leer ninguna.
+
+Esa tabla no le sirve al cliente. Está ordenada por hora, así que los movimientos de una cuenta andan repartidos por todo el archivo. Para tenerlos juntos hay que poner la cuenta delante.
+
+<Predice
+  id="la-cuenta-delante"
+  pregunta="Las mismas filas, en el mismo orden de llegada y con la misma memoria. Solo cambia la clave, que ahora es `cuenta, hora`. ¿Cuántas páginas escribe SQLite?"
+  ejemplo="arboles-lsm/un-arbol-de-verdad"
+  paso="por-cuenta"
+>
+  <Opcion salida="3604 escritas">Las mismas, unas 3600</Opcion>
+  <Opcion>Unas 36 000, diez veces más</Opcion>
+  <Opcion salida="806041 escritas">Unas 800 000, más de doscientas veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-lsm/un-arbol-de-verdad" paso="por-cuenta" />
+
+El árbol acaba teniendo 3450 páginas y en la memoria caben 256. La fila que llega va a una cualquiera, y casi siempre hay que ir a leerla al disco. Para hacerle sitio sale otra, que hace un rato recibió su fila y hay que escribirla antes de soltarla. Son 4096 bytes de ida y otros 4096 de vuelta por una fila que ocupa unos catorce.
+
+  </Respuesta>
+</Predice>
+
+Los dos archivos miden casi lo mismo. Lo que cambia es el orden de la clave, y con él que las filas lleguen ya colocadas o cada una a su rincón.
+
+## Cincuenta discos más por un índice
+
+<Desarrolla tema="un-indice-que-dobla-los-discos" />
+
+Patrick O'Neil, Edward Cheng, Dieter Gawlick y Elizabeth O'Neil hicieron esta cuenta en <Hito id="ms-1996-lsm-tree-write-optimized-storage">1996</Hito> con los precios de un año antes. Partían de TPC-A, una prueba de rendimiento que imita a un banco. Cada transacción cambia el saldo de una cuenta, el de un cajero y el de una sucursal, y añade una fila de 50 bytes a la historia. Hay cien millones de cuentas y se quieren atender mil transacciones por segundo <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="ejemplo 1.1, p. 2" />.
+
+Los cajeros y las sucursales son pocos y caben en la memoria. Las cuentas no. Por cada transacción hay que leer la página de una cuenta y escribir otra para hacerle sitio, igual que le ha pasado a SQLite. Son 2000 accesos por segundo, cada uno en un punto distinto del disco. Un disco de entonces podía dar unos 40, porque en cada acceso tiene que mover el brazo y esperar a que el sector pase por debajo. Hacen falta 50 discos <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="ejemplo 1.1, p. 2" />.
+
+Eso es sin el índice. El que quiere el cliente va ordenado por cuenta y hora, como nuestra segunda tabla. En veinte días de trabajo junta 576 millones de entradas de 16 bytes, que son 9,2 GB repartidos en 2,3 millones de páginas. Cada transacción mete una entrada en una página al azar, o sea, otra lectura y otra escritura. Salen 2000 accesos más por segundo y otros 50 discos <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="ejemplo 1.2, p. 3" />.
+
+Mira lo que se está comprando. Un disco de aquellos guardaba 1 GB y costaba unos mil dólares <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.1, p. 12" />. El índice cabe en diez. Se compran cincuenta porque hacen falta cincuenta brazos, y cuatro quintas partes del espacio se quedan vacías.
+
+Un SSD no tiene brazo, y aun así no se libra. Sigue leyendo y escribiendo páginas enteras, de modo que meter 16 bytes le cuesta lo mismo que meter 4096. Y <C id="sistemas-de-archivos" a="una-memoria-que-no-se-puede-sobrescribir">su memoria se gasta con cada borrado</C>, así que cada página escrita de más le quita un poco de vida.
+
+## Una página que se usa cada minuto merece quedarse en la memoria
+
+<Desarrolla tema="regla-de-los-cinco-minutos" />
+
+Lo primero que se le ocurre a cualquiera es comprar memoria hasta que quepa el árbol entero. Para saber si compensa hay que comparar dos gastos. Una página en la memoria cuesta lo que valen sus 4096 bytes, se use o no. Una página en el disco gasta un trozo del brazo cada vez que se pide. Si se pide una vez por segundo se lleva una cuadragésima parte de un disco de mil dólares, que son 25. Si se pide una vez por minuto, sesenta veces menos.
+
+En algún punto las dos cosas cuestan lo mismo:
+
+<Ecuacion id="ec-regla-de-los-cinco-minutos" />
+
+Con los precios de 1995 salen 62,5 segundos <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.1, p. 12" />. Una página que se usa más a menudo sale más barata en la memoria, y la que se usa menos, en el disco. Jim Gray y Franco Putzolu habían publicado la cuenta en 1987, cuando daba cinco minutos, y se quedó con el nombre de regla de los cinco minutos aunque el resultado cambie. En ocho años había bajado a uno. En parte se calculaba de otra manera, y en parte los discos habían empezado a fabricarse en masa y costaban muy poco. Los autores contaban con que volviera a subir, porque la memoria se abarata más deprisa que los brazos <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="«The Five Minute Rule», p. 2" />. Prueba a dividir por diez el precio de la memoria y verás cuánto sube.
+
+Vuelve al índice del banco. Tiene 2,3 millones de páginas y recibe mil entradas por segundo, así que a cada página le toca una cada 2300 segundos, casi cuarenta minutos. La regla pide una por minuto. Tenerlo entero en la memoria habría costado, a cien dólares el megabyte, unos 920 000. Los cincuenta discos costaban 50 000.
+
+Comprar memoria no compensa porque cada página se pasa cuarenta minutos ocupándola para recibir una sola fila. En esos cuarenta minutos han llegado más de dos millones de filas, y ninguna tenía prisa por estar en su sitio.
+
+## Dejar las filas en la memoria hasta que haya muchas
+
+<Desarrolla tema="componentes-c0-y-c1" />
+
+Cuando llega una fila hay dos cosas que no pueden esperar. Si alguien pregunta por ella hay que encontrarla, y si se va la luz no se puede perder. Para lo primero basta con tenerla en la memoria, en una estructura ordenada. Para lo segundo basta con apuntarla en el <T id="registro-de-escritura-anticipada" adelanto="un archivo en el que se apunta cada cambio, uno detrás de otro, antes de darlo por hecho">registro</T>, y añadir algo al final de un archivo es lo más barato que se le puede pedir a un disco. Llevarla a su página del árbol grande puede quedar para luego.
+
+De ahí sale el <Define id="arbol-lsm">árbol LSM</Define>, de *log-structured merge-tree*. Reparte las entradas en dos partes. $C_0$ es pequeña, está en la memoria y recibe todo lo nuevo. $C_1$ es grande y está en el disco. Guardar una fila es apuntarla en el registro y meterla en $C_0$, sin leer nada. Cuando $C_0$ llega a su tope, unas cuantas entradas seguidas pasan a $C_1$. Quien busca mira primero en $C_0$ y después en $C_1$ <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2, p. 4" />.
+
+$C_0$ no va nunca al disco, así que no tiene por qué estar hecha de páginas. Los autores proponen un árbol 2-3 o un AVL <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 6" />. $C_1$ se parece a un árbol B, con dos diferencias. Sus hojas están llenas del todo, porque nadie va a venir a meter una fila en medio. Y las hojas que son vecinas por su clave son vecinas también en el disco, en bloques de 256 KB que se leen y se escriben de una vez <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2, p. 4" />.
+
+Lo segundo ya ahorra mucho. En un disco de 1995, leer una página suelta de 4 KB costaba unos 16 milisegundos, y casi todos se iban en colocarse. Leer 64 seguidas costaba 95, a milisegundo y medio cada una. Es diez veces menos por página <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.1, p. 11" />.
+
+El otro ahorro sale de haber esperado. Cuando por fin se va a escribir una hoja de $C_1$, en $C_0$ hay varias entradas que le tocan, y se meten todas en el mismo viaje. Cuántas son depende de lo grande que sea $C_0$ al lado de $C_1$:
+
+<Ecuacion id="ec-entradas-por-pagina" />
+
+Con entradas de 16 bytes y un árbol en el disco 25 veces mayor que el de la memoria, cada hoja recibe unas diez. Los dos ahorros se multiplican. Escribir seguido cuesta diez veces menos y cada página trabaja para diez filas, así que el artículo habla de casi dos órdenes de magnitud, unas cien veces menos que un árbol B <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.2, p. 14" />.
+
+Aquí tienes los dos sistemas con las mismas doce escrituras. Fíjate en cuándo se mueve el disco en cada uno:
+
+<Laboratorio id="lab11" escena="almacenamiento/apuntar-ahora-ordenar-luego" />
+
+## La mezcla da la vuelta al árbol y vuelve a empezar
+
+<Desarrolla tema="mezcla-rodante" />
+
+Falta ver cómo pasan las entradas de $C_0$ a $C_1$ sin volver a caer en las páginas al azar. Las dos partes están ordenadas, y dos listas ordenadas se juntan leyéndolas a la vez desde el principio.
+
+Se trae del disco un bloque de hojas de $C_1$, que los autores llaman el bloque que se vacía (*emptying block*). En la memoria hay otro que empieza vacío, el que se llena (*filling block*). En cada paso se toma la hoja siguiente del primero, se junta con las entradas de $C_0$ que caen en ese tramo, y el resultado va al segundo. Cuando el que se llena está completo, se escribe en el disco <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2, pp. 4-5" />.
+
+Lo que dice por dónde va la mezcla es un cursor que avanza por las claves. Las que ha dejado atrás están recién escritas, con lo que hubiera en $C_0$ para ellas. Las que tiene delante están como las dejó la vuelta anterior. Cuando llega a la mayor de todas, salta a la menor y empieza otra vuelta. A esto lo llamaron <Define id="mezcla-rodante">mezcla rodante</Define> (*rolling merge*), y mientras lleguen filas no se acaba nunca <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 6" />.
+
+<Lamina id="lam-mezcla-rodante" />
+
+El ritmo lo ponen los clientes. En cada vuelta el cursor se lleva lo que ha llegado desde la anterior, y entre una y otra eso tiene que caber en $C_0$. Si se la hace más pequeña hay que dar más vueltas en el mismo tiempo, y en cada una se vuelve a escribir $C_1$ entero. Llevado al límite, con una $C_0$ de una sola entrada habría que reescribir todo el árbol por cada fila que llega <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.3, p. 15" />.
+
+## Lo viejo se queda donde estaba
+
+<Desarrolla tema="no-sobrescribir-nunca" />
+
+El bloque que se acaba de llenar no se escribe encima del que se leyó. Va a un sitio libre, y el viejo se da por perdido cuando el nuevo ya está en el disco. La idea la tomaron de LFS, <C id="sobrevivir-a-un-apagon" a="escribir-siempre-en-un-sitio-nuevo">el sistema de archivos de Rosenblum y Ousterhout</C>, y de ahí viene también lo de *log-structured* <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 7" />.
+
+Si la luz se va a mitad de una mezcla, los bloques que se estaban leyendo siguen enteros en su sitio. $C_0$ sí se pierde, porque estaba en la memoria, y se rehace con el registro. Se vuelven a leer los apuntes de las filas que no habían llegado al disco y se meten otra vez <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2, p. 4" />. Para no tener que leer el registro desde el primer día, cada cierto tiempo se manda al disco todo lo que está a medias y se anota hasta dónde se ha llegado. Eso es un punto de control, y lo que hay apuntado antes de él ya no hace falta.
+
+LFS pagaba un precio que aquí no aparece. Sus trozos viejos suelen tener dentro algo que todavía sirve, y para reaprovecharlos hay que leerlos y copiar lo que vale a otro lado. Cuando el cursor ha pasado por un bloque de $C_1$, todo lo que había en él está ya en los bloques nuevos. Se puede usar otra vez sin leerlo <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.1, p. 7" />.
+
+## Partes intermedias para no subir de golpe
+
+<Desarrolla tema="varios-componentes" />
+
+Vuelve a la ecuación de antes y haz el árbol del disco mil veces mayor que el de la memoria. Sale 0,26. Por cada página que se lee y se vuelve a escribir entra, de media, un cuarto de fila nueva, o lo que es igual, cada fila obliga a mover cuatro páginas. Siguen siendo páginas seguidas, que son baratas, pero la espera ha dejado de ahorrar y ahora sale cara. A eso se llega tarde o temprano, porque los datos crecen y la memoria cuesta dinero.
+
+La salida es poner partes intermedias. $C_0$ se mezcla con una $C_1$ que es, por ejemplo, diez veces mayor. Cuando $C_1$ llega a su tope se mezcla con $C_2$, que es diez veces mayor que ella, y $C_2$ con $C_3$. Con tres escalones de diez se llega a mil. Cada fila se escribe varias veces a lo largo de su vida, porque en cada escalón la vuelven a escribir, y a cambio en cada escritura viaja muy acompañada. En el artículo se demuestra que, con la primera parte y la última de un tamaño fijo, lo que menos accesos cuesta es que todos los escalones sean iguales <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="teorema 3.1, p. 17" />.
+
+Lo pagan las búsquedas. Una clave puede estar en cualquiera de las partes, así que en principio hay que mirar en todas, y cada una que esté en el disco puede costar una lectura. A veces se puede parar antes. Si cada clave se escribe una sola vez, como la de un movimiento con su hora, en cuanto aparece se ha terminado. Y si se pregunta por algo de hace un minuto, y se sabe que en un minuto nada llega a $C_2$, no hace falta mirar más abajo <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.2, p. 7" />.
+
+## Google lo hizo con archivos enteros
+
+<Desarrolla tema="memtable-y-sstable" />
+
+Una mezcla que no termina nunca, con bloques a medio vaciar y a medio llenar en cada escalón, es difícil de programar bien. Los sistemas de hoy han dejado de hacerla así <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.1, p. 2" />. Trabajan con archivos completos, como contaron en 2006 Fay Chang, Jeffrey Dean y otros siete ingenieros de Google al explicar Bigtable, el almacén donde guardaban, entre otras cosas, su índice de la web <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="«Abstract», p. 1" />.
+
+Una escritura se apunta primero en el registro. Después va a la <Define id="memtable">memtable</Define>, una tabla ordenada que está en la memoria y hace el papel de $C_0$. Cuando la memtable llega a un tamaño, se congela y ya no admite nada más. Las escrituras siguientes van a otra vacía, y la congelada se vuelca entera en un archivo ordenado, una <Define id="sstable">SSTable</Define> (*sorted string table*) <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.3-5.4, p. 6" />. Una SSTable se escribe una vez y no cambia nunca. En cuanto está en el disco, lo que el registro decía de esas filas sobra.
+
+Hemos escrito un árbol LSM pequeño en C++ para poder contarle los bloques. Usa archivos de verdad. La memtable es un `std::map`, que ya está ordenado, y con esto se guarda una fila:
+
+<Codigo ejemplo="arboles-lsm/un-lsm" archivo="lsm.hpp" region="poner" />
+
+`Escritor` recibe las entradas de menor a mayor y las va soltando en bloques de 4096 bytes, el tamaño de una página de SQLite. `recibe` coloca la tabla en el primer nivel. No hay registro, así que si el programa muere se pierde lo que hubiera en la memtable. Al SQLite de antes se lo habíamos quitado también, con `journal_mode = OFF`, para que la comparación sea justa.
+
+Con este código solo, cada memtable llena dejaría un archivo más. A mil filas por segundo, en un día habría más de cinco mil, y buscar una clave sería mirar en todos. Por eso de vez en cuando se funden unos cuantos en uno, y a eso se le llama <Define id="compactacion-de-sstables">compactación</Define>. Es la mezcla de O'Neil con principio y final:
+
+<Codigo ejemplo="arboles-lsm/un-lsm" archivo="lsm.hpp" region="fundir" />
+
+Cada `Lector` recorre una tabla con un solo bloque en la memoria, así que para leerlas da igual lo que midan. En cada vuelta se busca la clave menor entre las que están a la vista. Las tablas llegan de la más nueva a la más vieja y la comparación es `<`, así que si varias tienen la misma clave gana la primera, que es la más reciente. Después avanzan todos los lectores que la tuvieran, y las versiones viejas se quedan sin copiar. La última condición tiene que ver con borrar, y se entenderá cuando lleguemos a eso.
+
+El artículo de Bigtable les pone nombre a las tres clases. Volcar una memtable es una compactación menor. Juntar unas cuantas tablas es una compactación de mezcla. Si las junta todas en una sola, es una compactación mayor <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.4, p. 6" />.
+
+### Cuándo fundir y con quién
+
+Nuestro programa sabe hacerlo de dos maneras. **Por niveles** (*leveling*), en cada nivel hay una sola tabla. La que llega se funde con ella, y cuando el resultado llega al tope de ese nivel baja al siguiente, que es cuatro veces mayor. Es lo que proponía O'Neil. **Por tamaños** (*tiering*), en cada nivel se dejan estar hasta juntar cuatro parecidas, y entonces se funden las cuatro y el resultado baja <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.2.1, p. 3" />. Esta segunda la describieron en 1997 H. V. Jagadish y otros cuatro autores, que habían llegado a ella por su cuenta <F id="vldb-1997-jagadish-incremental-organization" en="§2.1, p. 17" />.
+
+Estos son los ocho primeros volcados, con una memtable en la que solo caben cuatro filas. Cada corchete es un nivel, y cada número, una tabla con las entradas que tiene:
+
+<Salida ejemplo="arboles-lsm/un-lsm" paso="crecer" />
+
+La columna de la derecha está contando en base cuatro. Cada nivel es una cifra, que dice cuántas tablas hay, y fundir cuatro es llevarse una. Por eso cada fila se copia una vez por nivel. En la izquierda, la tabla de cada nivel se vuelve a escribir con cada una que llega, y la misma fila puede copiarse tres veces antes de bajar.
+
+Ahora, una memtable de 16 384 filas. En un `std::map` cada una ocupa <C id="arboles-equilibrados">un nodo de 48 bytes</C>, que `malloc` redondea a 64, y todas suman 1 MiB. Es la memoria que le dimos a SQLite. El encargo también es el mismo, un millón de movimientos ordenados por cuenta.
+
+<Predice
+  id="bloques-por-niveles"
+  pregunta="SQLite escribió 806 041 páginas. Las filas ocupan 3907 bloques. ¿Cuántos escribe el árbol LSM fundiendo por niveles?"
+  ejemplo="arboles-lsm/un-lsm"
+  paso="escribir"
+>
+  <Opcion>3907, porque escribe siempre en orden</Opcion>
+  <Opcion salida="25856 escritos">Unos 26 000</Opcion>
+  <Opcion>Unos 400 000, la mitad que SQLite</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-lsm/un-lsm" paso="escribir" />
+
+Por niveles, 31 veces menos que SQLite, y por tamaños, 75 veces menos. Y son bloques seguidos, no páginas sueltas. Cada fila se ha copiado varias veces y aun así sale mucho más barato, porque se copian de 256 en 256.
+
+  </Respuesta>
+</Predice>
+
+Las cuentas no suman el millón. Faltan 576 filas, que siguen en la memtable.
+
+Puedes ver las dos maneras de fundir trabajando a la vez, tabla a tabla. Aquí las tablas de un nivel están partidas en trozos, y cuando uno baja se funde solo con los que pisa:
+
+<Laboratorio id="lab11" escena="almacenamiento/fundir-niveles" />
+
+Partir los niveles así es lo que hacen LevelDB y RocksDB, que funden por niveles <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.2.2, p. 4" />. Ninguna compactación tiene que mover un nivel entero, y si las claves llegan ordenadas casi no hay nada que fundir. Cassandra 4.1 va por tamaños si no se le pide otra cosa, y también <Epi c="implementacion">espera a tener cuatro tablas</Epi> <F id="cassandra-2022-compaction-4-1" en="«Common options», `min_threshold`" />.
+
+## Una tabla que dice al final por dónde empezar
+
+<Desarrolla tema="una-sstable-por-dentro" />
+
+Una SSTable puede medir muchos gigabytes, y quien busca quiere una clave. Este archivo lo ha escrito nuestro programa con seis entradas y bloques de cuatro. `od` lo enseña en hexadecimal, dieciséis bytes por línea, con la posición delante:
+
+<Salida ejemplo="arboles-lsm/un-lsm" paso="bytes" />
+
+Sin la columna de las posiciones queda esto. Tócalo:
+
+<Diseccion id="dis-una-sstable" />
+
+El formato es nuestro, el más corto que funciona. El de Bigtable tiene la misma idea. Los bloques suelen medir 64 KB, y el índice está al final y se carga en la memoria al abrir el archivo <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§4, p. 4" />. Buscar es entonces poca cosa:
+
+<Codigo ejemplo="arboles-lsm/un-lsm" archivo="lsm.hpp" region="en-una-tabla" />
+
+Salta la primera línea, que es para dentro de un rato. `upper_bound` busca por mitades en el índice la primera clave mayor que `c`. El bloque anterior a ese es el único donde `c` puede estar. Si no hay anterior, `c` es menor que todas y no está en la tabla. `lee_bloque` es la única línea que va al disco, y va una vez.
+
+El índice es pequeño. Una tabla de 64 MB con bloques de 64 KB tiene mil bloques, así que en la memoria hay que guardar mil claves. Con bloques más pequeños el índice crece, y con bloques más grandes hay que traer más bytes para leer una sola fila.
+
+## Buscar es ir de la tabla más nueva a la más vieja
+
+<Desarrolla tema="leer-de-varios-sitios" />
+
+Con las tablas repartidas por niveles, encontrar una clave es ir preguntando:
+
+<Codigo ejemplo="arboles-lsm/un-lsm" archivo="lsm.hpp" region="buscar" />
+
+El orden importa. Una clave puede tener una versión en la memtable, otra en el primer nivel y otra en el último, y la buena es la más reciente. Como se pregunta de lo más nuevo a lo más viejo, la primera que aparece es la que vale y no hace falta mirar las demás.
+
+El peor caso es una clave que no está. Cada tabla contesta solo por ella misma, y hasta que no han contestado todas no se puede decir que no.
+
+<Predice
+  id="una-que-no-esta"
+  pregunta="El árbol que funde por tamaños ha acabado con siete tablas. Los índices están en la memoria. ¿Cuántos bloques hay que leer para contestar que un movimiento no existe?"
+>
+  <Opcion>Ninguno. Los índices ya dicen qué claves hay</Opcion>
+  <Opcion>Uno, el del sitio donde tendría que estar</Opcion>
+  <Opcion correcta>Siete</Opcion>
+  <Respuesta>
+
+Un índice solo tiene la primera clave de cada bloque. Con él se sabe en qué bloque estaría la clave, y para saber si está hay que leerlo. En cada tabla hay un bloque candidato, y son siete tablas.
+
+  </Respuesta>
+</Predice>
+
+Un árbol B contesta lo mismo leyendo una sola hoja. Hemos ahorrado al escribir a costa de quien lee, y sería un mal trato si no hubiera manera de preguntarle a una tabla sin ir al disco.
+
+## Un filtro por tabla evita casi todos los viajes
+
+<Desarrolla tema="filtros-por-sstable" />
+
+Un <T id="filtro-de-bloom">filtro de Bloom</T> contesta «seguro que no» o «puede que sí», y le basta con diez bits por clave. Si cada tabla lleva el suyo en la memoria, casi siempre se sabe que la clave no está antes de leer nada. Es la línea que nos habíamos saltado. Bigtable los hace para quien los pida, y sus autores cuentan que con ellos casi ninguna búsqueda de algo que no existe llega al disco <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§6, «Bloom filters», p. 7" />.
+
+Estos son los bloques leídos en diez mil búsquedas de movimientos que están y otras diez mil de movimientos que no:
+
+<Salida ejemplo="arboles-lsm/un-lsm" paso="buscar" />
+
+Mira la última columna. <Epi c="observacion">Por tamaños se pasa de 70 000 bloques a 552</Epi>. Esos 552 son los <T id="tasa-de-falsos-positivos">falsos positivos</T>, un 0,8 % de las 70 000 preguntas, lo que corresponde a diez bits por clave. Los movimientos que sí están cuestan algo más de un bloque, el suyo y alguna falsa alarma.
+
+Un filtro de Bloom tiene un defecto, y es que no se le puede quitar una clave. Aquí no se nota, porque a una SSTable tampoco se le quita nada. Se hace al escribir la tabla y se tira con ella.
+
+La memoria que piden no es poca. Diez bits por cada una de un millón de filas son 1,25 MB, más que la propia memtable. Nuestras filas son diminutas, y por eso el filtro abulta tanto a su lado. Si cada una ocupara 1000 bytes, esos mismos 1,25 MB servirían para un gigabyte de datos.
+
+<Laboratorio id="lab11" escena="almacenamiento/donde-esta-esta-clave" />
+
+Hay una pregunta a la que el filtro no sabe responder, y es la que hace el cliente del banco. Quiere todos los movimientos de su cuenta desde el día 1, y eso es un tramo de claves. El filtro solo sabe de claves completas. Para un tramo hay que leer en todas las tablas, y uno de los ejercicios mide cuánto cuesta.
+
+## Un trie lo sabe antes de llegar al final
+
+<Desarrolla tema="tries-y-arboles-radix" />
+
+En un <T id="arbol-b-mas">árbol B+</T> también hay que llegar hasta el fondo para saber que algo no está. Los nodos de arriba solo dicen por dónde seguir, y una clave que sale en uno de ellos puede haberse borrado de la hoja. Cada piso que no esté en la memoria es una página que se lee para acabar en un no <F id="16_gui_2024_cmu_15445_09_indexes2" en="§3, p. 3" />.
+
+Un trie guarda la clave cifra a cifra. De cada nodo sale un camino por cada cifra que puede venir después, y si para la siguiente no hay camino, la búsqueda ha terminado. Hemos metido en uno cien mil números de cuenta de ocho cifras y hemos preguntado por diez mil al azar. Esto es cuántas cifras ha habido que mirar:
+
+<Salida ejemplo="arboles-lsm/saber-que-no-esta" paso="ejecutar" />
+
+Nueve de cada diez se descartan con la quinta o la sexta. Cada cifra divide por diez las cuentas que siguen siendo posibles, y a la quinta, de cien mil queda una.
+
+A partir de ahí el camino no se bifurca, y seguir cifra a cifra es ir de nodo en nodo sin elegir nada. Un <T id="arbol-radix">árbol radix</T> junta en uno los nodos que tienen un solo hijo, lo que se llama compresión vertical. La horizontal comprime cada nodo por dentro. Si se sabe cuántos valores puede tomar una cifra, basta un array con un hueco para cada uno, sin guardar cuál es cuál. Con la vertical hay que tener cuidado, porque las cifras que se han saltado no las ha mirado nadie, y al llegar al final hay que comparar la clave entera <F id="16_gui_2024_cmu_15445_09_indexes2" en="§3, p. 4" />.
+
+Un trie suele estar en la memoria. En el disco cada nodo podría costar una lectura, y para eso ya está el árbol B, que con cientos de claves en cada página tiene tres o cuatro pisos.
+
+## Borrar ocupa más sitio
+
+<Desarrolla tema="borrados-que-viajan" />
+
+En nuestro árbol hay 65 536 filas y vamos a borrar la mitad.
+
+<Predice
+  id="borrar-la-mitad"
+  pregunta="Las tablas ocupan 1026 KiB. Se borran 32 768 filas, y se vuelca y se funde como siempre. ¿Cuánto ocupan justo después?"
+  ejemplo="arboles-lsm/un-lsm"
+  paso="borrar"
+>
+  <Opcion>La mitad, unos 513 KiB</Opcion>
+  <Opcion>Lo mismo, 1026 KiB</Opcion>
+  <Opcion salida="borrada la mitad         98304 entradas,  1539 KiB">La mitad más, 1539 KiB</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-lsm/un-lsm" paso="borrar" />
+
+Hay 65 536 entradas de antes y 32 768 nuevas, una por cada fila borrada. Solo al fundirlo todo en una tabla desaparecen las unas y las otras.
+
+  </Respuesta>
+</Predice>
+
+La fila que se quiere borrar está en un archivo que no se puede tocar. Lo que se hace es escribir otra entrada con la misma clave que dice que está borrada. Es una <Define id="entrada-de-borrado">entrada de borrado</Define>, que muchos llaman lápida (*tombstone*). Se guarda en la memtable como cualquier otra y tapa a la vieja, porque las búsquedas la encuentran antes. En nuestro programa es una entrada con el valor `BORRADA`, y `si_vale` la convierte en un «no está».
+
+Con las compactaciones va bajando de nivel en nivel. Cuando coincide en la misma con la entrada vieja, la vieja no se copia. O'Neil decía que la aniquila <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.3, p. 8" />. Parece que después de eso la lápida sobra, y no siempre es verdad. Puede haber otra versión todavía más vieja en un nivel de más abajo. Si se tira la lápida, esa versión queda a la vista. En la mesa de la izquierda se tira en la primera ocasión:
+
+<Laboratorio id="lab11" escena="almacenamiento/borrar-es-escribir" />
+
+Eso es lo que decide `nada_debajo` en la última línea de `funde`. Una lápida solo se puede dejar de copiar cuando no hay nada más viejo por debajo de la tabla que se está escribiendo.
+
+Entre que se borra una fila y desaparece de verdad del disco puede pasar mucho tiempo, y a veces importa. Si alguien pide que borres sus datos, que no salgan en las búsquedas no basta. Bigtable pasa cada cierto tiempo una compactación mayor por todas sus tablas para que lo borrado se vaya, y el artículo pone de ejemplo los servicios que guardan datos delicados <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5.4, p. 6" />.
+
+También hay borrados que salen gratis. El banco quería conservar veinte días de historia. En vez de escribir una lápida por cada movimiento caducado, se le dice a la mezcla que no copie las entradas con más de veinte días, y al pasar por ellas las deja atrás <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§2.3, p. 8" />.
+
+## Tres cuentas que tiran cada una de su lado
+
+<Desarrolla tema="escribir-leer-y-ocupar-de-mas" />
+
+Ya hay bastantes números para comparar. A los bytes que se escriben en el disco por cada byte que se pidió guardar se les llama <Define id="amplificacion-de-escritura">amplificación de escritura</Define>. Nuestro millón de filas de 16 bytes son 16 MB. Por niveles se han escrito 25 856 bloques de 4096, que son casi 106, y la amplificación es de 6,6. Por tamaños sale 2,8. Contando igual, la de SQLite pasa de 200. En las tres hemos dejado fuera el registro. Con él cada byte se escribe una vez más, y serían 7,6 y 3,8.
+
+Las otras dos cuentas se llevan de la misma forma. La de lectura es cuántas páginas hay que leer para contestar a una consulta. La de espacio es cuánto ocupan los archivos comparados con lo que ocuparían los datos que valen, sin versiones viejas ni lápidas.
+
+<Comparativa titulo="Un millón de movimientos ordenados por cuenta, con 1 MiB de memoria">
+
+| | Árbol B (SQLite) | LSM por niveles | LSM por tamaños |
+|---|---|---|---|
+| Páginas escritas al guardar | 806 041 | 25 856 | 10 816 |
+| Páginas leídas al guardar | 802 565 | 21 952 | 6912 |
+| Páginas por búsqueda, si está | 0,93 | 1,02 | 1,04 |
+| Páginas por búsqueda, si no está | 0,93 | 0,02 | 0,06 |
+
+</Comparativa>
+
+SQLite lee menos de una página por búsqueda porque alguna de las que necesita ya está entre las 256 de la memoria. Los dos LSM llevan sus filtros, y esa memoria va aparte.
+
+En la tabla no está el espacio, porque con esta carga no hay nada que contar. Cada movimiento tiene una clave distinta y nadie lo cambia, así que no sobra ninguna versión. Si las filas se actualizan, la cosa cambia. Fundiendo por niveles con un escalón de $T$, casi todos los datos están en el último nivel, y las versiones repetidas de los de arriba suponen como mucho una parte de cada $T$. Por tamaños puede haber $T$ tablas grandes con las mismas claves, y ocupar $T$ veces lo que hace falta <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.3, pp. 6-7" />.
+
+Cambiar la manera de fundir mueve el gasto de una cuenta a otra. Por niveles se escribe más, y se lee de menos sitios y se ocupa menos. Por tamaños es al revés. En 2016 Athanassoulis y otros propusieron que a cualquier estructura le pasa lo mismo, y que ninguna puede ser la mejor en las tres a la vez. La llaman la conjetura RUM, y como conjetura sigue sin demostrar <F id="arxiv-2019-luo-carey-lsm-survey" en="§3.1, p. 7" />. Aquí tienes las tres cuentas con una carga mezclada, que guarda, borra, busca y lee tramos:
+
+<Laboratorio id="lab11" escena="almacenamiento/las-tres-cuentas" />
+
+## Una memtable en la que se puede leer mientras otro escribe
+
+<Desarrolla tema="memtable-con-lista-de-saltos" />
+
+En nuestro programa hay un solo hilo y `std::map` va bien. En un servidor hay muchos, y todos pasan por la memtable, unos para escribir y otros para leer. Un `std::map` es un árbol que se reequilibra con rotaciones, y cada rotación cambia varios punteros. Un lector que pase por ahí en ese momento puede acabar en la rama equivocada, así que habría que cerrarle el paso cada vez que alguien inserta.
+
+Una <T id="skip-list">skip list</T> no se reequilibra nunca, y por eso es una elección corriente para la memtable <F id="16_gui_2024_cmu_15445_09_indexes2" en="§2, pp. 1-3" />. Buscar en ella es ir por el piso más alto mientras no te pases y bajar uno cuando ya no puedas seguir:
+
+<Codigo ejemplo="arboles-lsm/lista-a-medias" archivo="lista.cpp" region="buscar" />
+
+Para meter una clave hay que enlazarla en cada piso que le haya tocado en suerte, y cada enlace cambia un solo puntero de la lista:
+
+<Codigo ejemplo="arboles-lsm/lista-a-medias" archivo="lista.cpp" region="enlazar" />
+
+Escribir un puntero se puede hacer de forma atómica, de modo que ningún lector lo verá a medias. Entre un piso y el siguiente sí puede llegar alguien. En la lista hay cuatro claves. El 10 y el 20 están solo en el piso 0, el 30 llega hasta el 1 y el 40 hasta el 2.
+
+<Predice
+  id="el-piso-de-arriba-primero"
+  pregunta="Metemos el 15 con sus tres pisos y empezamos por el de arriba. Con solo ese enlazado llega un lector y busca las cinco claves. ¿Cuáles no encuentra?"
+  ejemplo="arboles-lsm/lista-a-medias"
+  paso="ejecutar"
+>
+  <Opcion>Ninguna, porque la lista de abajo sigue entera</Opcion>
+  <Opcion>El 15, que todavía está a medias</Opcion>
+  <Opcion salida="enlazado el piso 2, no encuentra: 20 30">El 20 y el 30, que ya estaban en la lista</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="arboles-lsm/lista-a-medias" paso="ejecutar" />
+
+El lector que busca el 20 va por el piso 2 y llega al 15. El siguiente es el 40, que se pasa, así que quiere bajar. El 15 no tiene todavía nada en el piso 1 ni en el 0, y la búsqueda termina ahí. El 20 sigue en su sitio y no hay manera de llegar a él desde el 15.
+
+  </Respuesta>
+</Predice>
+
+De abajo arriba no falla ningún paso. En cuanto está el piso 0, la clave nueva se encuentra, y los demás pisos son atajos que se van abriendo hacia un sitio que ya funciona. Con el orden contrario se abre un atajo a un nodo del que no se puede salir.
+
+También se podrían rellenar primero todos los punteros del nodo nuevo y enlazarlo después en el orden que fuera. Con un solo hilo escribiendo vale. Si hay dos, lo que apuntó el primero puede haber envejecido cuando se enlaza, porque el otro ha metido una clave en medio. En los dos casos el puntero que da acceso al nodo tiene que publicarse con `release`, para que quien lo siga <C id="ocurre-antes">vea el nodo ya relleno</C>.
+
+Hay algo más que ayuda, y es que en una memtable no se quita ningún nodo. Borrar es insertar una lápida. Nadie tiene que preocuparse de si otro hilo está mirando el nodo que va a liberar, y cuando la tabla está volcada y ya no la lee nadie se suelta su memoria entera de una vez, como en una <C id="arenas-pools-y-slabs">arena</C>.
+
+## Lo que se ahorra quien no cambia sus archivos
+
+<Desarrolla tema="archivos-que-no-cambian" />
+
+Los autores de Bigtable dedican un apartado a lo que se les simplificó porque sus SSTables no cambian <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§6, «Exploiting immutability», p. 8" />.
+
+Para leer una SSTable no hace falta ningún cerrojo. Cien hilos pueden leer el mismo bloque a la vez, y el que está guardado en una caché no se queda nunca antiguo. Lo único que cambia mientras se lee es la memtable, así que todo el cuidado se pone en ella.
+
+Borrar se convierte en recoger basura. Cuando una compactación termina, las tablas de antes sobran, pero alguien puede estar leyéndolas todavía. En una tabla especial están apuntadas las SSTables que forman cada trozo de datos. Un proceso las recorre, marca las que alguien menciona y borra el resto. Es el mismo *mark-and-sweep* con el que <C id="recolectar-basura">un lenguaje recoge sus objetos</C>, con archivos.
+
+Y partir una tabla en dos es inmediato. Bigtable reparte cada tabla en tabletas de entre 100 y 200 MB <F id="16_pap_2006_chang_dean_ghemawat_bigtable_osdi" en="§5, p. 4" />. Cuando una crece demasiado, las dos hijas empiezan compartiendo los archivos de la madre, cada una con su mitad de las claves. Ya se separarán cuando les llegue una compactación. En <C id="gfs-mapreduce-y-bigtable">el capítulo sobre Bigtable</C> verás quién decide todo esto y en qué máquinas.
+
+## Un buscador tiene el mismo problema multiplicado
+
+<Desarrolla tema="indices-invertidos" />
+
+Hasta ahora cada fila iba a un sitio. Piensa en un buscador, que tiene que encontrar los documentos en los que sale una palabra. Un índice por título no le sirve de nada. Lo que necesita es un <Define id="indice-invertido">índice invertido</Define>, que va de cada palabra a la lista de los documentos que la contienen <F id="16_gui_2024_cmu_15445_09_indexes2" en="§4, p. 4" />. Con un diccionario de Python son pocas líneas:
+
+<Codigo ejemplo="arboles-lsm/buscar-palabras" archivo="indice.py" />
+
+`re.findall(r"\w+", texto)` saca las palabras, `set` quita las repetidas y `setdefault` crea la lista la primera vez que aparece cada una:
+
+<Salida ejemplo="arboles-lsm/buscar-palabras" paso="ejecutar" />
+
+Para buscar «disco» y «orden» a la vez se cruzan las dos listas. Como los números están ordenados se recorren las dos a la par, igual que al fundir tablas.
+
+La última línea es la que duele. Un documento de nueve palabras distintas toca nueve listas, que están en nueve sitios. Una página web tiene cientos. Es el problema del banco con cientos de cuentas por movimiento, y se resuelve igual.
+
+PostgreSQL lleva una lista aparte de cosas pendientes. Lo que llega se apunta ahí, y cuando hay bastante se pasa todo junto al índice <F id="16_gui_2024_cmu_15445_09_indexes2" en="§4, «PostgreSQL Implementation», p. 4" />. Mientras tanto, quien busca tiene que mirar en los dos sitios. Es una $C_0$ y una $C_1$ con otros nombres.
+
+Lucene, una biblioteca para hacer buscadores, usa índices que se escriben una vez y no cambian. Como no van a crecer, los puede apretar mucho. En lugar de los números de los documentos guarda lo que va de cada uno al siguiente, que son cifras más pequeñas y ocupan menos bits. Las palabras las mete en un transductor de estados finitos, un trie que además junta los finales iguales y lleva un peso en cada letra. Supón que tiene «mar», «mes» y «mil» en las posiciones 0, 1 y 2. La «e» pesa 1, la «i» pesa 2 y las demás, nada. Se recorre la palabra sumando lo que se encuentra, y al terminar «mil» la suma es 2, que es donde está su lista <F id="16_gui_2024_cmu_15445_09_indexes2" en="§4, «Lucene Implementation», p. 4 y fig. 6" />.
+
+## Buscar lo que se parece
+
+<Desarrolla tema="indices-de-vectores" />
+
+Un índice invertido encuentra palabras. Si buscas «grupos de rap que hablan de vender en la calle» y el texto lo cuenta con otras, no sale nada. Para eso se usan modelos que convierten cada texto en una lista de números, un **vector**, de manera que los textos que quieren decir cosas parecidas den vectores cercanos. Buscar es entonces encontrar los más cercanos al vector de la pregunta <F id="16_gui_2024_cmu_15445_09_indexes2" en="§5, pp. 4-5" />.
+
+El orden, que es en lo que se apoya todo este capítulo, aquí no sirve. Dos vectores con el primer número igual pueden estar en la otra punta por los demás. Compararlos todos funciona y es carísimo.
+
+Una manera de ahorrar es agruparlos antes. Se eligen unos cuantos centros, cada vector va al grupo de su centro más cercano, y al buscar se mira solo en los grupos cuyos centros están más cerca de la pregunta. Es lo que hace el índice IVFFlat. Hemos repartido 20 000 vectores de 16 números al azar en 128 grupos y hemos hecho doscientas preguntas. «Distancias» es con cuántos vectores se ha comparado cada una, contando los centros, y «acierta» es cuántas veces ha salido el que de verdad estaba más cerca:
+
+<Salida ejemplo="arboles-lsm/vecinos-por-grupos" paso="ejecutar" />
+
+<Epi c="observacion">Mirando un solo grupo se falla dos de cada tres veces</Epi>. El vecino más cercano puede estar justo al otro lado de la frontera entre dos grupos. Con dieciséis se acierta casi siempre y se hace la quinta parte de las comparaciones.
+
+Hemos sido malos con él. Unos vectores sueltos al azar no forman grupos, y los textos sí, porque hablan de temas. Estos son otros 20 000, repartidos cerca de cien puntos que hacen de temas:
+
+<Salida ejemplo="arboles-lsm/vecinos-por-grupos" paso="por-temas" />
+
+Ahora con cuatro grupos basta. Quien monta el índice prueba con sus propios datos y elige en qué línea de la tabla quiere estar.
+
+La otra manera es un grafo. Cada vector se une con unos cuantos de sus vecinos. Se entra por uno fijado de antemano y se salta siempre al que esté más cerca de la pregunta, hasta que ninguno mejora <F id="16_gui_2024_cmu_15445_09_indexes2" en="§5, «Navigable Small Worlds», p. 5" />. También puede quedarse atascado en un sitio que solo es el mejor de los alrededores.
+
+En todos los índices de antes, una respuesta era correcta o no lo era. Aquí hay dos cosas que pueden fallar. El índice puede dejarse el vector más cercano. Y aunque lo encuentre, que sea el más cercano no garantiza que sea lo que la persona quería, porque eso lo ha decidido el modelo y nadie puede comprobarlo con una resta.
+
+## Cuándo compensa
+
+<Desarrolla tema="cuando-conviene-un-lsm" />
+
+O'Neil y los demás lo dejaron escrito en la primera página. Un árbol LSM es para cuando se inserta mucho más de lo que se pregunta con prisa <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="«Abstract», p. 1" />. La historia de un banco es así, y también los mensajes de una conversación, lo que mide un sensor cada segundo o lo que apunta un servidor de lo que hace.
+
+El árbol B gana en casos que no son raros. Si las claves llegan en orden, ya lo has visto al principio, cuando SQLite guardó el millón por hora escribiendo 3604 páginas. Nuestro LSM escribe 25 856 vengan como vengan, porque funde tablas enteras sin mirar si hacía falta. El propio artículo de 1996 avisa de que con claves que siempre crecen el árbol B ya va bien <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="§3.2, p. 12" />. También gana si el índice cabe en la memoria, porque entonces cada página recibe muchas filas antes de que haya que escribirla. Y gana si lo que más se hace es leer tramos cortos, que en un LSM hay que ir a buscar a todas las tablas.
+
+Hay otro gasto que no sale en ninguna de las tres cuentas, y es cuándo llega. Un árbol B paga cada escritura en el momento. Un LSM la deja a deber, y las compactaciones se la van cobrando mientras los clientes trabajan. Si las filas entran más deprisa de lo que se funden, las tablas se amontonan, cada búsqueda mira en más sitios y al final hay que parar a los que escriben hasta que se ponga al día <F id="arxiv-2019-luo-carey-lsm-survey" en="§3.1, «Merge Operations», p. 7" />. Un sistema que tarda un milisegundo casi siempre y un segundo de vez en cuando puede ser peor que uno que tarda cinco cada vez.
+
+Todo este capítulo ha tratado las filas de una en una. La transacción del banco cambiaba cuatro cosas, el saldo de la cuenta, el del cajero, el de la sucursal y la historia. Apuntar cada una en el registro garantiza que no se pierda esa, y no dice nada de las otras tres. Si la luz se va cuando se han apuntado dos, al volver habrá dinero que ha salido de una cuenta y no consta en ningún movimiento. De que cuatro cambios valgan todos o ninguno se ocupa <C id="transacciones">el capítulo siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuantos-escalones" titulo="Cuántos escalones hacen falta" tipo="lapiz">
+
+Una base de datos guarda 1 TiB en un árbol LSM con una memtable de 64 MiB, y cada nivel es diez veces mayor que el anterior. ¿Cuántos niveles necesita en el disco? Si funde por niveles y cada nivel está casi lleno, ¿cuántas veces se escribe cada fila, más o menos, desde que llega hasta que alcanza el fondo?
+
+<Pista>
+
+Divide 1 TiB entre 64 MiB y mira cuántas veces tienes que multiplicar por diez para pasar de ahí.
+
+</Pista>
+
+<Pista>
+
+Para que una tanda baje a un nivel diez veces mayor hay que volver a escribir ese nivel entero. ¿Cuántas filas viejas se copian por cada nueva?
+
+</Pista>
+
+<Solucion>
+
+1 TiB entre 64 MiB son 16 384. Con cuatro niveles el último mide 10 000 memtables, que no llega, así que hacen falta cinco.
+
+Cuando un nivel está casi lleno, por cada fila que baja a él se copian unas diez que ya estaban. Son once escrituras por nivel, y con cinco niveles salen 55. Es la cuenta del artículo, que para $K$ niveles de razón $r$ da $K(1 + r)$ escrituras y casi otras tantas lecturas <F id="16_pap_1996_oneil_cheng_gawlick_oneil_lsm_tree" en="teorema 3.1, p. 17" />.
+
+Es el peor caso, y en marcha sale bastante menos. Un nivel que se funde de una vez empieza vacío y se va llenando, y de media se copia la mitad. El quinto, además, está lleno solo en una sexta parte. Por eso nuestro programa, con tres niveles de razón cuatro, escribió 6,6 veces cada fila y no quince.
+
+El error más corriente es quedarse en cuatro niveles porque $10^4$ «casi» llega a 16 384. Con cuatro habría que subir la razón a algo más de once.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-lapida-que-queda" titulo="La lápida que sigue ahí" tipo="instrumento">
+
+Vuelve a la escena de borrar y sigue hasta el final la mesa de la derecha, la que conserva la lápida. ¿Cuántas de las entradas que quedan en el disco no sirven para nada? ¿Cuántas claves nuevas hay que guardar para que desaparezcan?
+
+<Laboratorio id="lab11" escena="almacenamiento/borrar-es-escribir" />
+
+<Pista>
+
+En esa mesa caben tres claves en la memoria, y se funde en cuanto hay dos tablas en un nivel.
+
+</Pista>
+
+<Pista>
+
+Apunta en qué nivel está la lápida y en cuál la 20 de verdad. Tienen que coincidir en la misma fusión.
+
+</Pista>
+
+<Solucion>
+
+Quedan 18 entradas en dos tablas y sobran dos, la 20 antigua y su lápida.
+
+Están en niveles distintos. Para que la lápida baje tiene que juntarse otra tabla en su nivel, y a ese nivel se llega cuando se funden dos volcados. Cada volcado son tres claves, así que hacen falta seis. Al guardar la sexta se vuelca la memoria, se funden los dos volcados, el resultado se funde con la tabla de la lápida, y lo que sale, con la del fondo. Ahí se encuentran las dos entradas de la 20, debajo no hay nada más viejo, y no se copia ninguna.
+
+Una sola escritura ha puesto en marcha tres fusiones seguidas. En un motor de verdad van en segundo plano y quien ha guardado esa clave no espera, pero el disco sí lo nota.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-movimientos-de-una-cuenta" titulo="Los movimientos de una cuenta" tipo="codigo">
+
+Escribe `recorre(lsm, desde, hasta)`, que devuelva en orden las entradas con `desde <= clave < hasta`. Tiene que mirar en la memtable y en todas las tablas, quedarse con la versión más nueva de cada clave y dejar fuera lo borrado. Usa el índice para no leer bloques que no hagan falta.
+
+Después mide cuántos bloques lee al pedir los movimientos de una cuenta, que son las claves entre `cuenta << 32` y `(cuenta + 1) << 32`.
+
+<Pista>
+
+`std::map::insert` no hace nada si la clave ya está. Si insertas primero lo más nuevo, lo viejo no lo pisará.
+
+</Pista>
+
+<Pista>
+
+Las lápidas tienen que entrar en el mapa. Si las descartas al leerlas, la versión vieja que tapaban ocupará su sitio. Quítalas al final.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="arboles-lsm/un-lsm" archivo="recorrer.cpp" region="recorrer" />
+
+El primer bloque que puede interesar es el anterior a la primera clave del índice mayor que `desde`, como en `busca_en`. A partir de él se sigue mientras los bloques empiecen antes de `hasta`.
+
+Con un millón de movimientos de 20 000 cuentas, a cada una le tocan unos cincuenta, y cincuenta filas caben de sobra en un bloque:
+
+<Salida ejemplo="arboles-lsm/un-lsm" paso="recorrer" />
+
+Hay que leer al menos un bloque de cada tabla, tres por niveles y siete por tamaños, y a veces el tramo cae a caballo entre dos. Los filtros no ayudan, porque ninguno sabe contestar por una cuenta sin la hora. En un árbol B los cincuenta estarían juntos, en una hoja o en dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-aplicacion-de-mensajes" titulo="Una aplicación de mensajes" tipo="diseno">
+
+Tienes que guardar los mensajes de una aplicación. Llegan miles por segundo, de millones de conversaciones. Al abrir una conversación se enseñan los cincuenta últimos. Casi nadie sube a leer los de hace un año, y a veces alguien borra uno.
+
+Decide la clave, si usas un árbol B o un LSM, cómo fundes y qué pones en los filtros. Di qué pierdes con cada decisión.
+
+<Pista>
+
+Empieza por la consulta más frecuente. ¿Qué claves tienen que quedar juntas para contestarla con pocas lecturas?
+
+</Pista>
+
+<Solucion>
+
+La clave es la conversación y después la hora, para que los mensajes de una conversación estén seguidos. Con la hora delante se escribiría en orden y cada pantalla habría que buscarla por todo el archivo.
+
+Con esa clave las inserciones caen en puntos al azar, como los movimientos del banco. Son muchas y nadie espera a que estén colocadas, así que un LSM encaja. Los mensajes recientes de las conversaciones activas estarán a menudo en la memtable o en las tablas de arriba, que son pocas y pequeñas y seguramente están en la memoria.
+
+La consulta es un tramo corto y hay que mirar en todas las tablas. Eso empuja a fundir por niveles, que deja menos, a cambio de escribir más. Si las escrituras apretaran mucho, se podría fundir por tamaños en los niveles de arriba y por niveles en el de abajo.
+
+En los filtros conviene apuntar la conversación sola, sin la hora. Así una tabla puede contestar «de esta conversación no tengo nada», y al abrir una que lleva meses parada se descartan casi todas las de arriba. Se pierde la posibilidad de preguntar por un mensaje concreto sin leer, y nadie lo hace.
+
+Borrar un mensaje es escribir una lápida. Si la aplicación promete que lo borrado desaparece en unos días, hay que obligar a que cada tabla pase por una compactación en ese plazo, aunque no le toque.
+
+Otra solución razonable es un árbol B partido por meses. Lo viejo se queda quieto en sus archivos y solo se escribe en el mes actual, cuyo índice puede caber en la memoria. Funciona mientras quepa.
+
+</Solucion>
+
+</Ejercicio>

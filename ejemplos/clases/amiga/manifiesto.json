@@ -1,0 +1,30 @@
+{
+  "id": "clases/amiga",
+  "titulo": "Solo la caja puede numerar partículas",
+  "archivos": [
+    "caja.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Pedir dos partículas a la caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra caja.cpp -o caja && ./caja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 y 1"
+        }
+      }
+    },
+    {
+      "id": "por-mi-cuenta",
+      "titulo": "Crear una sin pasar por la caja",
+      "orden": "g++ -std=c++23 -DPOR_MI_CUENTA -c caja.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "is private within this context"
+      }
+    }
+  ],
+  "determinista": true
+}

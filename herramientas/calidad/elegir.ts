@@ -18,13 +18,16 @@ export function mutables(): readonly string[] {
 }
 
 /**
- * Lo que ha cambiado respecto a `ref`. En un PR, la CI trabaja sobre la fusión con la rama de destino, y
- * `HEAD^1` es esa rama: la diferencia es justo lo que aporta el PR, aunque salga de otra rama o la haya
- * fusionado varias veces.
+ * Lo que ha cambiado respecto a `ref`, con lo borrado y con los dos nombres de lo renombrado. En un PR, la CI
+ * trabaja sobre la fusión con la rama de destino, y `HEAD^1` es esa rama: la diferencia es justo lo que aporta el
+ * PR, aunque salga de otra rama o la haya fusionado varias veces.
  */
+export const cambiadosDesde = (ref: string): readonly string[] =>
+  lineas(['diff', '--name-only', '--no-renames', `${ref}...HEAD`]);
+
 export function mutablesDesde(ref: string): readonly string[] {
   const existentes = lineas(['ls-files', '--cached', '--others', '--exclude-standard']);
-  return archivosQueMutar(lineas(['diff', '--name-only', '--no-renames', `${ref}...HEAD`]), existentes);
+  return archivosQueMutar(cambiadosDesde(ref), existentes);
 }
 
 /** Líneas con código: ni vacías ni de comentario. Es una aproximación al número de mutantes. */

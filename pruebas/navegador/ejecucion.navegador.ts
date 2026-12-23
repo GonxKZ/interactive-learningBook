@@ -115,9 +115,12 @@ test('cada hilo sale de su puntero, en la página y con el papel levantado', asy
       }),
     );
   for (let paso = 0; paso < 14; paso++) {
-    for (const [i, lejos] of (await separados()).entries()) {
-      expect(lejos, `hilo ${i} tras ${paso} pasos`).toBeLessThan(3);
-    }
+    // Un hilo nuevo sale del que se ha copiado, y en un equipo cargado puede tardar en ponerse en camino.
+    await expect
+      .poll(async () => (await separados()).filter((lejos) => lejos >= 3), {
+        message: `los hilos sueltos tras ${paso} pasos`,
+      })
+      .toEqual([]);
     await uno.locator('[data-tirador]').press('ArrowRight');
     await quieta(uno);
   }

@@ -191,7 +191,7 @@
     min-width: 0;
     break-inside: avoid;
   }
-  @container ejecucion (width < 26rem) {
+  @container ejecucion (width < 25rem) {
     .ej-lamina {
       --mesa: var(--columna-alta);
       --renglones: var(--frase-en-columna);
@@ -218,13 +218,14 @@
       }
     }
   }
-  /* En un teléfono estrecho, a la frase más larga le hace falta un renglón más. */
+  /* En un teléfono estrecho, la frase va en letra pequeña: con la del texto pediría otro renglón, y no hay sitio. */
   @container ejecucion (width < 19.5rem) {
     .ej-lamina {
-      --renglones: calc(var(--frase-en-columna) + 1);
+      --renglon-de-frase: 1.3125rem;
+      --letra-de-frase: 0.875rem;
     }
   }
-  @container ejecucion (width >= 26rem) {
+  @container ejecucion (width >= 25rem) {
     @media (height >= 56rem) {
       .ej-mesa[data-cabe~='fila-alta'] {
         display: block;
@@ -367,6 +368,12 @@
     font: var(--cuerpo-rotulo) / 1.2 var(--letra-interfaz);
     white-space: nowrap;
   }
+  /* Los nombres de lo que no se enseña: si no caben todos, acaban en puntos y no a mitad de letra. */
+  .ej-doblez {
+    display: block;
+    align-content: center;
+    text-overflow: ellipsis;
+  }
   .ej-rotulo.es-al-reves {
     justify-content: end;
   }
@@ -426,7 +433,7 @@
   .ej-frase {
     /* El sitio de la más larga: al cambiar de paso no se mueve nada. */
     height: calc(var(--renglones) * var(--renglon-de-frase));
-    font: var(--cuerpo-prosa) / var(--renglon-de-frase) var(--letra-prosa);
+    font: var(--letra-de-frase, var(--cuerpo-prosa)) / var(--renglon-de-frase) var(--letra-prosa);
     overflow-wrap: anywhere;
   }
   .ej-mandos {

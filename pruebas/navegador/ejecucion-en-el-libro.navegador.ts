@@ -22,6 +22,7 @@ const VENTANAS = [
   // Lo que dejan libre el navegador de un portátil y el de un teléfono.
   { width: 1366, height: 641, renglones: 1 },
   { width: 390, height: 664, renglones: 1 },
+  { width: 320, height: 640, renglones: 1 },
 ] as const;
 
 /** Un libro de prueba no trae ejemplos: estos capítulos los piden ellos. */

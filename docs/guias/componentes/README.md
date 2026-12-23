@@ -143,12 +143,13 @@ Cada participante tiene su línea, el tiempo baja y cada mensaje es una flecha. 
 <Secuencia id="sec-fallo-de-pagina" />
 ```
 
-- `texto` es lo que se dice, en pocas palabras: va escrito encima de su flecha. El porqué va en `explicacion`.
+- `texto` es lo que se dice, en pocas palabras: va escrito encima de su flecha y, si se encuentra con una barra, se parte en dos renglones. El porqué va en `explicacion`.
+- Detrás de la explicación salen solos el paso que acaba justo ahí, el que empieza después y, en una espera, el mensaje que la termina. No los repitas.
 - `llega: null` es un mensaje que se pierde: se queda a medio camino, con una cruz. Si `llega` es igual que `sale`, la flecha es horizontal.
 - `espera: true` raya la barra. Una espera suele ser lo que importa: dale nombre y explicación.
 - De tres a cinco participantes se leen bien en un teléfono, y una docena de pasos cabe en una página. Si hay más, el dibujo se parte en dos y repite los nombres.
 - Con `unidadDeTiempo`, cada momento lleva escrito su valor en el margen. Las distancias del dibujo no son proporcionales al tiempo.
-- Un paso que habla de alguien que no participa, que acaba antes de empezar o que repite un `id` detiene la construcción.
+- Un paso que habla de alguien que no participa, que acaba antes de empezar o que repite un `id` detiene la construcción. También dos mensajes que serían la misma flecha.
 
 ### `<Bytes valor|bytes tipo orden? editable?>`
 

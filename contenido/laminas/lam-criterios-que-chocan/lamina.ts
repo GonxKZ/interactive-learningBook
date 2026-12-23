@@ -250,7 +250,11 @@ const lamina: Lamina = {
           texto: 'El compilador sabe el tamaño de cada array, y no deja cambiar de tipo.',
         },
         { pieza: 'despues/crecer', texto: 'Kernighan no pudo hacer una biblioteca con él.' },
-        { pieza: 'despues/salida', texto: 'No había ninguna, y cada grupo alargó el lenguaje a su manera.' },
+        {
+          pieza: 'despues/salida',
+          texto:
+            'Quedaba un agujero en los registros y ninguna orden, y cada grupo alargó el lenguaje a su manera.',
+        },
       ],
     },
     {

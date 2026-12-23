@@ -80,11 +80,11 @@ Que C se quede a medias tiene su explicación. Si las variables de una función 
 
 En octubre de 1973, en un congreso en Boston, Tony Hoare dio una charla con consejos para quien fuera a diseñar un lenguaje. Hablaba de lo que llevaba años pensando y probando. En <Hito id="ms-1973-hoare-hints-pl-design">*Hints on Programming Language Design*</Hito> resume lo que hay que pedir en cinco palabras <F id="05-1973-hoare-hints-on-programming-language-design" en="§13.3, p. 5" />. Aquí van con lo que quiere decir cada una y un caso que ya ha salido en el libro.
 
-La primera es la sencillez, y su medida es que quien usa el lenguaje lo pueda conocer entero. Hoare no se conforma con que cada cual aprenda la parte que necesita. Si un programa tropieza sin querer con una pieza que su autor no conoce, el mensaje de error hablará de algo de lo que no ha oído hablar nunca. Java quitó por eso los operadores que podía definir cada uno, para que un `+` significara lo que dice el lenguaje <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.7" />.
+La primera es la sencillez, y su medida es que quien usa el lenguaje lo pueda conocer entero. Hoare no se conforma con que cada cual aprenda la parte que necesita. Si un programa tropieza sin querer con una pieza que su autor no conoce, el mensaje de error hablará de algo de lo que no ha oído hablar nunca. Java se quedó sin los operadores que en C++ puede definir cada uno. Sus autores decían que lo mismo se hace con una clase y sus métodos, y que el código queda más sencillo <F id="05-1996-gosling-mcgilton-java-wp-02-simple-familiar" en="§2.2.7" />.
 
 La segunda es la seguridad, que para él no tiene que ver con los ladrones. Los errores deben salir al compilar, y los que no se pueda, al ejecutar, y sin costar mucho. Lo que no admite es que un error tenga efectos que dependan de la máquina, porque no hay forma de explicarlos con el lenguaje en la mano <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 3" />. Es una descripción bastante exacta del <T id="comportamiento-indefinido" adelanto="lo que la norma de C no dice qué hace, y donde por tanto puede pasar cualquier cosa">comportamiento indefinido</T> de C, escrita dieciséis años antes de que C tuviera norma.
 
-Después viene la traducción rápida. Un programa se compila muchas veces mientras se arregla, y cada una es una espera. C obliga a declarar las cosas antes de usarlas, y eso viene de B, cuyo compilador no tenía sitio para guardar el programa entero y lo traducía de una pasada <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
+Después viene la traducción rápida. Un programa se compila muchas veces mientras se arregla, y cada una es una espera. La máquina de B tenía tan poca memoria que su compilador no podía guardar el programa entero y tuvo que traducirlo de una pasada. Para eso hubo que cambiar algo la manera de escribir, y el cambio pasó a C <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
 
 La cuarta es que el código sea eficiente. Le parece aceptable perder un diez o un veinte por ciento de velocidad a cambio de un lenguaje mejor, y hasta un cuarenta. Lo que no acepta es que se pierda la mitad, o nueve décimas partes, con la excusa de que las máquinas son cada vez más baratas <F id="05-1973-hoare-hints-on-programming-language-design" en="p. 8" />. Y tampoco le vale que lo arregle después un compilador listo.
 
@@ -214,7 +214,7 @@ De los de <C id="mapa-de-lenguajes" />, hay varios que lo siguieron. Java se pre
 
 PL/I salió de IBM en los años sesenta con la idea de que valiera para todo. Dijkstra dijo de él, al recoger el premio Turing en 1972, que usarlo tenía que ser como pilotar un avión con 7000 botones, interruptores y palancas. Y contó una conferencia en la que un usuario entusiasta lo defendió durante una hora y, mientras lo defendía, pidió unas cincuenta cosas más <F id="05-1972-dijkstra-ewd340-the-humble-programmer-transcription" en="párrafo sobre PL/1" />.
 
-Seis años después, John Backus, el de FORTRAN, recogió el mismo premio con una queja parecida. Los lenguajes son cada vez más enormes y no más fuertes, y han acabado gordos y débiles a la vez <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 1" />.
+Cinco años después, John Backus, el de FORTRAN, recogió el mismo premio con una queja parecida. Los lenguajes son cada vez más enormes y no más fuertes, y han acabado gordos y débiles a la vez <F id="05-1978-backus-liberated-from-von-neumann-style" en="p. 1" />.
 
 Una manera de medir el tamaño es contar las páginas del documento que define el lenguaje.
 
@@ -233,7 +233,7 @@ Una manera de medir el tamaño es contar las páginas del documento que define e
 
 </Comparativa>
 
-La tabla se lee mal con mucha facilidad. El documento de C++ incluye la biblioteca estándar, que empieza en la página 550 y se lleva 1833 páginas de las 2679 <F id="07-spec-2026-wg21-cpp26-n5050" en="§16 a §33" />. En el de Java, la biblioteca no está, porque va aparte. Y un documento también crece cuando explica mejor lo mismo. ALGOL cabía en dieciséis páginas y se dejó bastantes cosas sin decidir, que hubo que discutir después. Lo que sí se ve es que C ha pasado de 31 a 759 siendo todavía el mismo lenguaje, y que nadie lee ya entero el que usa.
+La tabla se lee mal con mucha facilidad. El documento de C++ incluye la biblioteca estándar, que empieza en la página 550 del PDF y se lleva 1833 de las 2679 <F id="07-spec-2026-wg21-cpp26-n5050" en="§16 a §33" />. En el de C23 hay 269 de lo mismo <F id="04-especificacion-2024-wg14-c23-n3220" en="§7" />, y el manual de 1975 no tiene ninguna. En el de Java, la biblioteca no está, porque va aparte. Y un documento también crece cuando explica mejor lo mismo. ALGOL cabía en dieciséis páginas y se dejó bastantes cosas sin decidir, que hubo que discutir después. Lo que sí se ve es que explicar C, sin su biblioteca, ha pasado de 31 páginas a unas 180 <F id="04-especificacion-2024-wg14-c23-n3220" en="§5 y §6" />, y que casi nadie lee ya entero el documento del lenguaje que usa.
 
 ## Palabra a palabra
 
@@ -261,7 +261,7 @@ La versión de Backus no dice en qué orden se multiplica, así que se podría h
 
 APL empezó siendo una notación con la que Kenneth Iverson escribía y daba clase, y tardó varios años en ejecutarse en un ordenador. Al recibir el premio Turing de 1979, Iverson defendió que un lenguaje de programación debería servir para pensar, como sirve la notación de las matemáticas <F id="05-1980-iverson-notation-as-a-tool-of-thought" en="pp. 2 y 3" />.
 
-Las matemáticas tienen buena notación, y no se ejecuta. Además cambia de un autor a otro, y a veces dentro del mismo libro. Los lenguajes de programación se ejecutan y no son ambiguos, así que con ellos se puede hacer un experimento con una idea. Pero pocos matemáticos los usarían para pensar, porque dicen con diez líneas lo que ellos dicen con cuatro signos. Iverson quería las dos cosas.
+Las matemáticas tienen buena notación, y no se ejecuta. Además cambia de un autor a otro, y a veces dentro del mismo libro. Los lenguajes de programación se ejecutan y no son ambiguos, así que con ellos se puede hacer un experimento con una idea. Pero para pensar los veía bastante peores que la notación de los matemáticos. Iverson quería las dos cosas.
 
 En APL, `⍳5` son los números del uno al cinco, y `+/` pone un `+` entre los que haya. La suma de los cinco primeros se escribe `+/⍳5` y vale 15 <F id="05-1980-iverson-notation-as-a-tool-of-thought" en="p. 4" />. Si cambias el `+` por un `×` tienes el factorial, y si en vez de `⍳5` pones otra lista, su suma. Lo que él llama sugerente es eso, que una expresión que resuelve un problema se parezca a las de otros problemas y te los recuerde. Aprender los signos cuesta, y para quien no los sabe un programa de APL no se puede leer ni en voz alta. La legibilidad de Hoare depende de quién lee.
 
@@ -269,7 +269,7 @@ En APL, `⍳5` son los números del uno al cinco, y `+/` pone un `+` entre los q
 
 <Desarrolla tema="pascal-segun-kernighan" />
 
-Entre marzo de 1980 y enero de 1981, Brian Kernighan y P. J. Plauger reescribieron en Pascal los programas de su libro *Software Tools*, que estaban en una versión arreglada de Fortran. Kernighan venía de C, y al acabar escribió *Why Pascal Is Not My Favorite Programming Language* <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§1" />. Reconoce que quizá sea admirable para enseñar, y que las comprobaciones le encontraron algún error de vez en cuando, sobre todo de índices. Lo demás es una lista de lo que no pudo hacer.
+Entre marzo de 1980 y enero de 1981, Brian Kernighan y P. J. Plauger reescribieron en Pascal los programas de su libro *Software Tools*, que estaban en una versión arreglada de Fortran. Kernighan venía de C, y al acabar escribió *Why Pascal Is Not My Favorite Programming Language* <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§1 y §6" />. Reconoce que quizá sea admirable para enseñar, y que las comprobaciones le encontraron algún error de vez en cuando, sobre todo de índices. Lo demás es una lista de lo que no pudo hacer.
 
 Lo peor, según él, es que el tamaño de un array es parte de su tipo. En Pascal, un array de diez enteros y otro de veinte son de tipos distintos, y una función que ordena el primero no admite el segundo <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.1" />. En Rust hay un tipo que es así, y sirve para ver el problema.
 
@@ -289,9 +289,9 @@ La función esperaba diez, le han dado veinte y ella cree que son dos, que es lo
 
 <Codigo ejemplo="criterios-de-diseno-de-lenguajes/tamano-en-el-tipo" archivo="trozo.rs" />
 
-La segunda queja es que no hay salida. En Pascal no se puede tomar un valor de un tipo y decir que se trate como de otro. Entonces no se puede escribir en Pascal la función que reparte la memoria, porque lo que devuelve tendría que ser de un tipo cualquiera <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.6" />. Wirth, el autor de Pascal, puso en sus lenguajes alguna salida de ese tipo, y en 2005 seguía arrepintiéndose. La llama virus. Da el mismo ejemplo que Kernighan, el del que reparte la memoria, y cuenta que en cuanto existe la usa todo el mundo, aunque el manual pida que no se use <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.8, p. 19" />.
+La segunda queja es que no hay salida. En Pascal no hay ninguna orden para tomar un valor de un tipo y decir que se trate como de otro. Entonces no se puede escribir en Pascal la función que reparte la memoria, porque lo que devuelve tendría que ser de un tipo cualquiera <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.6" />. Entre paréntesis reconoce que hay un agujero. Un registro puede tener varias formas, y si se escribe por una y se lee por otra, el compilador no dice nada. Wirth, el autor de Pascal, pone ese agujero en la misma lista que las salidas a propósito de sus lenguajes siguientes, y en 2005 seguía arrepintiéndose. La llama virus. Da el mismo ejemplo que Kernighan, el del que reparte la memoria, y cuenta que en cuanto existe la usa todo el mundo, aunque el manual pida que no se use <F id="05-2005-wirth-good-ideas-through-the-looking-glass" en="§4.8, p. 19" />.
 
-La tercera es que el Pascal oficial no permitía compilar un programa por trozos, y para cambiar una línea había que volver a compilarlo entero <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.4 y §6" />. A Hoare eso le parecía bien. Decía que compilar por separado es un remedio para compiladores lentos y que estropea las comprobaciones, porque el compilador ya no ve los dos lados de una llamada <F id="05-1973-hoare-hints-on-programming-language-design" en="pp. 6 a 8" />. Los dos tienen razón en lo suyo, y Wirth ya había dado con una respuesta que sirve para los dos. En Modula-2 cada módulo se compila por su lado y deja un archivo con los tipos de lo que ofrece, y el compilador lo lee cuando compila a quien lo usa <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="p. 6" />.
+La tercera es que el Pascal oficial no permitía compilar un programa por trozos, y para cambiar una línea había que volver a compilarlo entero <F id="05-1981-kernighan-why-pascal-is-not-my-favorite-language" en="§2.4 y §6" />. A Hoare eso le parecía bien. Decía que compilar por separado es un remedio para compiladores lentos y que estropea las comprobaciones, porque el compilador ya no ve los dos lados de una llamada <F id="05-1973-hoare-hints-on-programming-language-design" en="pp. 6 a 8" />. Los dos tienen razón en lo suyo, y en Xerox tenían una respuesta que sirve para los dos, la del lenguaje Mesa, que Wirth se trajo de allí. En Modula-2 cada módulo se compila por su lado y deja un archivo con los tipos de lo que ofrece, y el compilador lo lee cuando compila a quien lo usa <F id="05-2007-wirth-hopl3-modula2-and-oberon" en="pp. 2 y 6" />.
 
 ## Peor es mejor
 
@@ -301,7 +301,7 @@ Richard Gabriel era uno de los que habían diseñado Common Lisp, y en 1991 se p
 
 La escena que cuenta es una conversación entre los dos. Un programa le pide al sistema algo que tarda, como leer, y a mitad de la lectura llega una interrupción de la que tiene que ocuparse el programa. ¿Qué pasa con la lectura? Lo correcto, dice el del MIT, es deshacer lo hecho y volver a empezarla después, sin que el programa se entere. Eso por dentro es difícil. En UNIX, le contesta el otro, la lectura falla, devuelve un error, y el programa que quiera la repite.
 
-Todavía es así. Este programa pone una alarma dentro de un segundo y se queda leyendo de un tubo en el que otro escribirá dentro de dos.
+Todavía es así, si la señal se pide con `sigaction`. La función más antigua, `signal`, arregla esto por su cuenta en Linux. Este programa pone una alarma dentro de un segundo y se queda leyendo de un tubo en el que otro escribirá dentro de dos.
 
 <Codigo ejemplo="criterios-de-diseno-de-lenguajes/interrumpida" archivo="lee.c" region="lee" />
 
@@ -315,7 +315,7 @@ En Python nadie se tiene que acordar de la opción, porque la lectura se repite 
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/interrumpida" paso="python" />
 
-Gabriel cree que la escuela que menos le gusta es la que gana. Un sistema sencillo por dentro se lleva pronto a cualquier máquina, también a las malas, y hace la mitad de lo que hacía falta o algo más. La gente lo adopta, se acostumbra a sus rarezas y luego hay muchos interesados en mejorarlo. UNIX y C son, dice, los virus informáticos definitivos. El correcto, mientras tanto, tarda mucho en salir y solo va bien en las máquinas buenas.
+Gabriel cree que la escuela que menos le gusta es la que gana. Un sistema sencillo por dentro se lleva pronto a cualquier máquina, también a las malas, y hace entre la mitad y ocho décimas partes de lo que hacía falta. La gente lo adopta, se acostumbra a sus rarezas y luego hay muchos interesados en mejorarlo. UNIX y C son, dice, los virus informáticos definitivos. El correcto, mientras tanto, tarda mucho en salir y solo va bien en las máquinas buenas.
 
 ## Una charla con palabras cortas
 
@@ -353,7 +353,7 @@ Los compiladores han ido poniendo remedios. gcc avisa si se le pide con `-Wall`,
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="clang" />
 
-En los lenguajes que vinieron luego se puede ver qué aprendió cada uno. Todos se quedaron el `=`, porque la gente ya estaba acostumbrada, y buscaron el arreglo en otra parte. En Java una condición tiene que ser un `boolean` y un número no vale. En Rust una asignación vale siempre `()`, que no es un `bool` ni un número.
+En los lenguajes que vinieron luego se puede ver qué aprendió cada uno. Aquí hay tres que se quedaron el `=` y buscaron el arreglo en otra parte. En Java una condición tiene que ser un `boolean` y un número no vale. En Rust una asignación vale siempre `()`, que no es un `bool` ni un número.
 
 <Salida ejemplo="criterios-de-diseno-de-lenguajes/igual" paso="rust" />
 
@@ -397,7 +397,7 @@ En la mesa hay siete decisiones como esa. Los criterios se ponen en orden, y en 
 
 <Instrumento id="ins-balanza-de-disenos" escena="la-seguridad-primero" />
 
-Con la seguridad arriba sale Pascal entero. Con el orden de la historia siguiente sale C, y se ve qué le pasa a C si se va subiendo la seguridad de puesto en puesto.
+Con la seguridad arriba sale Pascal entero. Con el orden de la historia siguiente sale C, menos el tamaño de los arrays, que en C va en el tipo y se pierde por el camino. Ahí se ve qué le pasa a C si se va subiendo la seguridad de puesto en puesto.
 
 <Instrumento id="ins-balanza-de-disenos" escena="sube-la-seguridad" />
 
@@ -427,7 +427,7 @@ Fíjate en las cosas que C deja sin poner a cero, en las que convierte sin avisa
 
 Una que vale es que las variables locales no empiezan con ningún valor. La otra opción es ponerlas a cero, como hace Java con los campos, o negarse a compilar si se leen antes de escribirlas, como hace con las locales.
 
-Gana el código eficiente, porque un array local de un megabyte no cuesta nada si solo se van a usar los diez primeros. Pierde la seguridad, en el sentido de Hoare, porque leer una sin haberla escrito da un valor que depende de lo que hubiera antes en la pila.
+Gana el código eficiente, porque un array local de un megabyte no cuesta nada si solo se van a usar los diez primeros. Pierde la seguridad, en el sentido de Hoare, porque leer una sin haberla escrito es comportamiento indefinido. Suele salir lo que hubiera antes en la pila, y la norma no promete ni eso.
 
 Le viene bien a quien reserva espacio grande en una función que se llama mucho. Le viene mal a quien se deja una rama sin escribir, porque el programa suele funcionar en las pruebas y falla cuando la pila tiene otra cosa. Java demuestra que con las variables sueltas se puede tener lo uno y lo otro, porque el compilador comprueba que se hayan escrito.
 
@@ -454,11 +454,11 @@ En cada decisión solo cuentan dos criterios. Haz una lista de parejas, con el q
 
 <Solucion>
 
-Se separa en tres. En el final de los bloques, la comodidad tiene que adelantar a la seguridad. En el signo de asignar, la comodidad a la legibilidad. En el `+` de los tipos nuevos, que no se quede corto tiene que adelantar a la sencillez. {/* sin enlazar: tipos nuevos */}
+Se separa en cuatro. En el final de los bloques, la comodidad tiene que adelantar a la seguridad. En el signo de asignar, la comodidad a la legibilidad. En el `+` de los tipos nuevos, que no se quede corto tiene que adelantar a la sencillez, y en el tamaño de un array, a la seguridad. {/* sin enlazar: tipos nuevos */}
 
-Basta con mover dos. Se sube la comodidad hasta el primer puesto y el de no quedarse corto por encima de la sencillez. La seguridad sigue por encima del código rápido, así que los índices se comprueban.
+Basta con mover dos. Se sube la comodidad hasta el primer puesto y el de no quedarse corto por encima de la seguridad. La seguridad sigue por encima del código rápido, así que los índices se comprueban.
 
-Con C coincide en que los dos ponen la comodidad por delante de la legibilidad, y por eso asignan con `=`. En lo demás van al revés. C pone el código rápido por encima de la seguridad y la sencillez por encima de poder crecer.
+Con C coincide en que los dos ponen la comodidad por delante de la legibilidad, y por eso asignan con `=`. También en que poder crecer va por delante de la seguridad. En lo demás van al revés. C pone el código rápido por encima de la seguridad y la sencillez por encima de poder crecer.
 
 De Lua, Hoare aprobaría la estructura única, porque es sencilla y se puede conocer entera. El signo de asignar no le gustaría por lo mismo que a Wirth, y a él la legibilidad le importaba muchísimo más que escribir deprisa. Con el `+` es más difícil. Hace que se lea bien una suma de vectores y también que haya que buscar qué significa cada `+`. Si has contestado una cosa o la otra y has dicho por qué criterio, está bien contestado.
 

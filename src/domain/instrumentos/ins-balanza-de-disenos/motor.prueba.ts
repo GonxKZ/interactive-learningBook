@@ -124,18 +124,21 @@ describe('subir un criterio', () => {
       'Sube al primer puesto «que los errores se detecten». No cambia ninguna decisión.',
       'Ya está el primero «que los errores se detecten».',
     ]);
-    expect(contar(estado.resueltas, 'c').distintas).toEqual(['indices', 'tamano', 'salida']);
+    expect(contar(estado.resueltas, 'c')).toMatchObject({
+      distintas: ['indices', 'salida'],
+      aparte: ['tamano'],
+    });
   });
 });
 
 describe('comparar', () => {
   it('cuenta aparte las que un lenguaje resuelve de otra manera', () => {
     const { textos, estado } = hacer(mesa(), ...TODAS_PESADAS, { tipo: 'compara', con: 'java' });
-    expect(textos.at(-1)).toBe('Lo que ha salido coincide con Java en 3 de 4.');
+    expect(textos.at(-1)).toBe('Lo que ha salido coincide con Java en 3 de 5.');
     expect(motor.examinar(estado, 'parecido')?.explicacion).toBe(
-      'Se separa en el signo de asignar. En el tamaño de un array, el permiso para saltarse los tipos y la lectura interrumpida no toma ninguna de las dos salidas.',
+      'Se separa en el signo de asignar y el tamaño de un array. En el permiso para saltarse los tipos y la lectura interrumpida no toma ninguna de las dos salidas.',
     );
-    expect(motor.examinar(estado, 'decisiones/tamano')?.explicacion).toContain('Java va por otro lado');
+    expect(motor.examinar(estado, 'decisiones/salida')?.explicacion).toContain('Java va por otro lado');
     expect(motor.examinar(estado, 'decisiones/asignar')?.valor).toBe('se escribe «:=», al revés que en Java');
   });
 

@@ -131,10 +131,10 @@ export const DECISIONES: Readonly<Record<IdDecision, Decision>> = {
       },
     },
     toma: {
-      c: 'otra',
+      c: { aparte: 'el tamaño va en el tipo y se pierde al pasar el array a una función' },
       pascal: 'una',
-      java: { aparte: 'cada array lleva guardado su tamaño y se le puede preguntar' },
-      python: { aparte: 'las listas cambian de tamaño, y se les puede preguntar' },
+      java: 'otra',
+      python: 'otra',
     },
   },
   salida: {

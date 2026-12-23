@@ -49,7 +49,7 @@ export const mesaDeLaBalanza: Mesa<Configuracion, Estado, Accion, Suceso> = {
     omite: [
       'Los motivos que tuvo cada diseñador. Que un orden dé las decisiones de C no quiere decir que Ritchie lo tuviera en la cabeza.',
       'Que los criterios no se obedecen a rajatabla. Se suele aceptar perder un poco de uno para ganar mucho de otro, y aquí manda por entero el que está más arriba.',
-      'Las salidas que evitan elegir, como la de Java con el tamaño de los arrays. Se cuentan aparte.',
+      'Las salidas que evitan elegir, como la de C, que pone el tamaño en el tipo del array y lo pierde al pasarlo a una función. Se cuentan aparte.',
       'Que en Pascal quedaba un agujero por el que saltarse los tipos, el de los registros con variantes.',
       'Que en C una lectura interrumpida se puede repetir sola si el programa lo pide antes, con `SA_RESTART`.',
     ],
@@ -97,7 +97,7 @@ export const mesaDeLaBalanza: Mesa<Configuracion, Estado, Accion, Suceso> = {
       id: 'sube-la-seguridad',
       titulo: 'Un C cada vez más seguro',
       invitacion:
-        'Con este orden salen las siete decisiones de C, y la seguridad está en el quinto puesto. Luego se la va subiendo de uno en uno hasta el primero.',
+        'Con este orden sale lo que decidió C, y la seguridad está en el quinto puesto. Solo queda aparte el tamaño de un array, en el que C no toma ninguna de las dos salidas. Luego se la va subiendo de uno en uno hasta el primero.',
       configuracion: {
         orden: EL_DE_C,
         guion: [

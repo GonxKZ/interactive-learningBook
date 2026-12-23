@@ -30,7 +30,7 @@ A `std::unordered_map` no se le puede hacer esto. La norma le exige que <Epi c="
 
 Leer una clave cuesta entonces tres lecturas, la casilla, el nodo de delante y el nodo. Cada una trae la dirección de la siguiente, así que no se pueden pedir a la vez, y si la tabla es mucho más grande que la caché son hasta tres viajes a la memoria, uno detrás de otro. Más abajo está medido.
 
-Meter una clave también sale caro. `emplace` casi siempre pide memoria para el nodo antes de saber si la clave estaba, y si estaba lo tira <F id="abseil-2026-swisstables" en="«Allocation Optimizations»" />.
+Meter una clave también sale caro, porque hay que pedir memoria para el nodo. A veces se pide para nada. Si `emplace` tiene que construir la clave a partir de otra cosa, un `std::string` a partir de un literal, por ejemplo, hace primero el nodo, y si la clave ya estaba lo tira <F id="abseil-2026-swisstables" en="«Allocation Optimizations»" />.
 
 Las tablas abiertas se ahorran todo eso, y a cambio no se pueden llenar. Vuelve a la primera salida y baja por las filas del sondeo lineal. A 0,4375 compara con una clave por fallo. A 0,75, con siete y media. A 0,875, con treinta y dos. Si las claves son números de 8 bytes, están seguidas y se comparan deprisa. Con textos es peor, porque un `std::string` largo tiene las letras en otra parte, y cada comparación puede ser otro viaje.
 
@@ -88,7 +88,7 @@ En las instrucciones que genera el compilador se reconocen los tres pasos.
 
 <RayosX id="rx-swisstable-coincidencia-h2" />
 
-Comparar y juntar son una instrucción cada uno. Copiar el byte cuesta más con el x86-64 básico, que no sabe hacerlo de una vez y va doblando las copias. AVX2 trae una instrucción para eso. De todas formas la copia se hace una vez por búsqueda.
+Comparar y juntar son una instrucción cada uno. Copiar el byte cuesta más con el x86-64 básico, que no sabe hacerlo de una vez y lo hace en tres pasos, con dos copias, con cuatro y con dieciséis. AVX2 trae una instrucción para eso. De todas formas la copia se hace una vez por búsqueda.
 
 Falta recorrer la máscara. Lo normal es que tenga un uno o ninguno, y un bucle de dieciséis vueltas sería tirar el tiempo que se acaba de ganar. Hay un truco que va de uno en uno. Avanza y fíjate en cómo cambia `mascara`.
 
@@ -136,6 +136,8 @@ En una tabla abierta, vaciar una casilla sin más pierde claves, las que pasaron
 
 Piensa en un grupo donde queda una casilla vacía. Las vacías se gastan al meter claves, y esta función solo devuelve una si queda otra en el grupo, de modo que cuando se gasta la última ya no vuelve a haber ninguna hasta que se rehaga la tabla entera. Por eso, si hay una, el grupo no ha estado lleno nunca. Y si no ha estado lleno, ninguna clave ha tenido que pasar de largo, y se puede vaciar otra casilla sin perder a nadie.
 
+Vale porque en esta tabla los grupos no se solapan, y una casilla es siempre del mismo. Si una búsqueda pudiera empezar en cualquier casilla y mirar dieciséis desde ahí, un hueco en un trozo no diría nada de otro que lo cruza. Las tablas que lo hacen así tienen que contar cuántas casillas seguidas hay sin vacías a los dos lados.
+
 <Predice
   id="cuantos-dejan-lapida"
   pregunta="Una tabla tiene ocupadas siete de cada dieciséis casillas. Se hacen cien mil relevos, y en cada uno sale la clave más antigua y entra una nueva. ¿Qué parte de los borrados deja una lápida?"
@@ -174,7 +176,7 @@ La cuenta supone que lo que pasa en una casilla no tiene que ver con las de al l
 
 Con el dato bueno, la media se acerca. El primer grupo está lleno el 47,2 % de las veces. El de detrás de uno lleno, el 58,5 %, porque recibe lo que le sobra al primero. Si a partir de ahí fuera siempre igual, saldrían 1 + 0,472 / (1 − 0,585), unos 2,1.
 
-Dos grupos son 32 bytes, y muchas veces están en la misma línea de caché. Se puede permitir. Un poco más allá empieza a doler, porque con quince dieciseisavos son ya cuatro. Por eso <Epi c="implementacion">Abseil para en el 87,5 % y dobla la tabla, que se queda a la mitad de llena. Casi siempre está entre 0,4375 y 0,875</Epi> <F id="abseil-2026-containers" en="«absl::flat_hash_map and absl::flat_hash_set»" />. En la primera salida, con 0,4375 las búsquedas que fallan miran un solo grupo.
+Dos grupos son 32 bytes, y muchas veces están en la misma línea de caché. Se puede permitir. Un poco más allá empieza a doler, porque con quince dieciseisavos son ya cuatro. <Epi c="implementacion">Abseil para en el 87,5 % y dobla la tabla, que se queda a la mitad de llena. Casi siempre está entre 0,4375 y 0,875</Epi> <F id="abseil-2026-containers" en="«absl::flat_hash_map and absl::flat_hash_set»" />. En la primera salida, con 0,4375 las búsquedas que fallan miran un solo grupo.
 
 ## Direcciones que dejan de valer
 
@@ -273,13 +275,13 @@ Multiplicar por un número impar, con 64 bits, siempre tiene vuelta atrás. Hay 
 
 Con claves normales, cuarenta mil inserciones tardan unos pocos milisegundos. Con las elegidas, segundos. Fíjate en cómo crece. Al doblar las claves el tiempo se multiplica por cuatro, porque cada una que entra se compara con todas las que ya están. Son 1 + 2 + 3 + … hasta `n`, que da n²/2. Con cuarenta mil claves, ochocientos millones de comparaciones.
 
-La tabla con bytes de control aguanta un poco mejor y cae igual. Leer dieciséis bytes de una vez no ayuda cuando los dieciséis coinciden. Y las cuarenta mil claves ocupan 320 KB, que se mandan en un momento.
+La tabla con bytes de control cae igual. Leer dieciséis bytes de una vez no ayuda cuando los dieciséis coinciden. Y las cuarenta mil claves ocupan 320 KB, que se mandan en un momento.
 
 ## Un número que no sabe nadie
 
 <Desarrolla tema="semilla-aleatoria" />
 
-Mejorar la función no sirve si está publicada, porque quien ataca puede probar claves en su ordenador hasta juntar bastantes. Lo que hace falta es que no la conozca. Es la idea del <T id="hashing-universal">hashing universal</T>. La función se elige al azar cuando se crea la tabla, y lo que promete vale para cualquier juego de claves escogido sin saber cuál ha salido <F id="mit-6046j-2015-lec08" en="p. 2" />.
+Mejorar la función no sirve si está publicada, porque quien ataca puede probar claves en su ordenador hasta juntar bastantes. Lo que hace falta es que no la conozca. Es la idea del <T id="hashing-universal">hashing universal</T>. La función se elige al azar cuando se crea la tabla, y lo que promete vale para cualquier juego de claves escogido sin saber cuál ha salido <F id="mit-6046j-2015-lec08" en="pp. 2 y 3" />.
 
 En la práctica se deja fija la función y se le añade una semilla, un número al azar que entra en la cuenta con la clave. El `HashMap` de Rust lo hace sin que nadie se lo pida.
 
@@ -313,13 +315,13 @@ A `std::unordered_map` se le ha dejado la suya, la que usa si no se dice nada, y
 
 <Salida ejemplo="swisstables/ciclos" paso="resumen" />
 
-La fila «nada» es el bucle sin tabla, y sus dieciocho ciclos están sumados en todas las demás.
+La fila «nada» es el bucle sin tabla, y sus dieciocho o diecinueve ciclos están sumados en todas las demás.
 
-La de Rust y la nuestra van parecidas. Las dos hacen lo mismo, y con cien líneas ya se tiene la idea entera.
+La de Rust y la nuestra van parecidas. La suya tiene más detalles y la idea es la misma.
 
 `std::unordered_map` es la última en las cuatro cargas. En la tabla grande tarda entre una vez y media y tres veces lo que las que no tienen nodos.
 
-El sondeo lineal, que no lleva bytes de control ni instrucciones especiales, gana en la tabla grande cuando la clave está. Lee una línea y suele acabar ahí. La SwissTable lee dos, una de bytes de control y otra con la pareja, y no puede pedir la segunda hasta que la primera le ha dicho qué casilla es. En ese caso, todo lo que se gana frente a `std::unordered_map` viene de haber quitado los nodos, y los bytes de control no ponen nada.
+El sondeo lineal, que no lleva bytes de control ni instrucciones especiales, gana en la tabla grande cuando la clave está. Lee una línea y suele acabar ahí. La SwissTable lee dos, una de bytes de control y otra con la pareja, y no puede pedir la segunda hasta que la primera le ha dicho qué casilla es. En la fila «suiza-pidiendo» se piden antes las cuatro líneas de parejas del grupo, sin saber cuál hará falta, y se queda a la altura del sondeo lineal. Lo que costaba era esperar. A cambio van peor las búsquedas que fallan, que pedían una línea y ahora piden cinco. Cuando la clave está, todo lo que se gana frente a `std::unordered_map` viene de haber quitado los nodos, y los bytes de control no ponen nada.
 
 Cuando la clave no está cambia todo. A la SwissTable le bastan los bytes de control y casi nunca lee una pareja. A siete octavos y en la tabla grande tarda la mitad que el sondeo lineal, que tiene que llegar hasta una casilla vacía.
 

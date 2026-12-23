@@ -48,12 +48,12 @@
     },
     {
       "id": "contar",
-      "titulo": "Qué hay en una vuelta del bucle en cada versión",
+      "titulo": "Los productos de antes del bucle y lo que hay en una vuelta, en cada versión",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin topes.cu -o topes.cubin && python3 contar.py topes.cubin",
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^ +6 +64 +47 +17$"
+          "patron": "^ +6 +64 +0 +64 +47 +17$"
         }
       }
     },

@@ -1,4 +1,4 @@
-"""Cuenta qué instrucciones hay en el último bucle de cada kernel del cubin."""
+"""Cuenta los productos que hay antes del último bucle de cada kernel, y lo que hay dentro."""
 import re
 import subprocess
 import sys
@@ -10,8 +10,11 @@ for kernel in sass.split("Function : ")[1:]:
     lineas = [(int(donde, 16), que) for donde, que in re.findall(r"/\*([0-9a-f]{4})\*/ +(.*?) ;", kernel)]
     fin, salto = [(donde, que) for donde, que in lineas if re.match(r"@!?P\d BRA", que)][-1]
     inicio = int(salto.split("0x")[1], 16)
-    bucle = [re.sub(r"^@\S+ ", "", que).split(".")[0].split()[0] for donde, que in lineas if inicio <= donde <= fin]
-    filas[caben] = [bucle.count("FFMA"), bucle.count("LDL"), bucle.count("STL")]
-print("pedidos   FFMA   LDL   STL")
+    nombres = [(donde, re.sub(r"^@\S+ ", "", que).split(".")[0].split()[0]) for donde, que in lineas]
+    antes = [que for donde, que in nombres if donde < inicio]
+    bucle = [que for donde, que in nombres if inicio <= donde <= fin]
+    filas[caben] = [antes.count("FMUL"), *map(bucle.count, ("FMUL", "FFMA", "LDL", "STL"))]
+print("bloques   antes del   dentro del bucle")
+print("pedidos   bucle FMUL  FMUL  FFMA   LDL   STL")
 for caben, cuentas in sorted(filas.items()):
-    print(f"{caben:>4}" + "".join(f"{n:7d}" if i == 0 else f"{n:6d}" for i, n in enumerate(cuentas)).replace("   ", "   ", 1))
+    print(f"{caben:>4}{cuentas[0]:13d}   " + "".join(f"{n:6d}" for n in cuentas[1:]))

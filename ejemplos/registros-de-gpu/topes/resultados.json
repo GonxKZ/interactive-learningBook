@@ -1,6 +1,6 @@
 {
   "id": "registros-de-gpu/topes",
-  "huella": "09b459191b9ba0bff07d49bd931b81b31dc29c1e20e2fa4ae36e23e95bc7ea77",
+  "huella": "c8aaee04af13b97db6b51c68ed5119a9225356aa3fd31e20df968963164598b7",
   "huellas": {
     "manifiesto": "8288fedb969b3d07fdf4e22091757c84475dfdb6d69eb7376c85126036217a71",
     "archivos": [
@@ -22,11 +22,11 @@
       },
       {
         "nombre": "contar.py",
-        "huella": "4d795cd7de911edfe126d66a80616d376acce2723d6306b8d0db846116a97cee"
+        "huella": "f3172f6a7fc9de710065effc2b2dd09a16597c9706f5529dcad0918347bbe7be"
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:24:58.133Z",
+  "ejecutado": "2026-12-23T05:32:20.084Z",
   "herramientas": {
     "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -37,10 +37,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1398,
+    "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 46.35
+    "carga": 34.22
   },
   "pasos": [
     {
@@ -48,7 +48,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 topes.cu -o topes && ./topes",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "bloques  registros  bytes en       bloques\npedidos  por hilo   memoria local  que caben     ms\n   1        138            0             1      0.68\n   2        127            0             2      0.36\n   3         80            0             3      0.36\n   4         64           88             4      1.57\n   5         48          200             5      4.24\n   6         40          240             6      4.46\n",
+      "salida": "bloques  registros  bytes en       bloques\npedidos  por hilo   memoria local  que caben     ms\n   1        138            0             1      0.69\n   2        127            0             2      0.36\n   3         80            0             3      0.36\n   4         64           88             4      1.52\n   5         48          200             5      4.18\n   6         40          240             6      4.21\n",
       "errores": ""
     },
     {
@@ -72,7 +72,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin topes.cu -o topes.cubin && python3 contar.py topes.cubin",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "pedidos   FFMA   LDL   STL\n   1     64     0     0\n   2     64     0     0\n   3     64     0     0\n   4     64    12     6\n   5     64    39    17\n   6     64    47    17\n",
+      "salida": "bloques   antes del   dentro del bucle\npedidos   bucle FMUL  FMUL  FFMA   LDL   STL\n   1           64        0    64     0     0\n   2           64        0    64     0     0\n   3           64        0    64     0     0\n   4           64        0    64    12     6\n   5           64        0    64    39    17\n   6           64        0    64    47    17\n",
       "errores": ""
     },
     {
@@ -80,7 +80,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloques.cu -o por-bloques && ./por-bloques",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "bloques en  KiB de pila  ms sin     ms con     ms que suma\ncada SM     en cada SM   derrames   derrames   el ultimo bloque\n     1           60        0.14       0.83         0.83\n     2          120        0.13       1.47         0.64\n     3          180        0.23       2.16         0.69\n     4          240        0.26       2.84         0.68\n     5          300        0.34       3.53         0.69\n     6          360        0.37       4.15         0.63\n",
+      "salida": "bloques en  KiB de pila  ms sin     ms con     ms que suma\ncada SM     en cada SM   derrames   derrames   el ultimo bloque\n     1           60        0.13       0.82         0.82\n     2          120        0.13       1.46         0.64\n     3          180        0.23       2.14         0.68\n     4          240        0.25       2.83         0.69\n     5          300        0.33       3.51         0.68\n     6          360        0.36       4.15         0.64\n",
       "errores": ""
     },
     {

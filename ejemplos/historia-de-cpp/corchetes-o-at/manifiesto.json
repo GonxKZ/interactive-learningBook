@@ -1,0 +1,21 @@
+{
+  "id": "historia-de-cpp/corchetes-o-at",
+  "titulo": "Leer un elemento comprobando y sin comprobar",
+  "archivos": [
+    "mirar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC con -O2",
+      "orden": "g++ -std=c++23 -O2 -S -masm=intel -fcf-protection=none mirar.cpp -o - | c++filt | grep -vE '^\\s*(\\.|#)|^\\.' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mov\teax, DWORD PTR [rax+rsi*4]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

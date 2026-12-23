@@ -1,0 +1,588 @@
+En julio de 2026 lees dos entradas de un blog. La primera enseña a sacar el primer argumento de una función que admite cualquier número de ellos, escribiendo `cosas...[0]`, y dice que eso «ya está en C++26». La segunda cuenta que el compilador podrá escribir él solo el `++` de detrás, el de `turno++`, y que «se votó en la última reunión». Parece que las dos digan lo mismo, así que pruebas las dos.
+
+<Codigo ejemplo="historia-de-cpp/dos-frases" archivo="primera.cpp" resalta="5" />
+
+Los tres puntos quieren decir «los que haya», y `[0]` pide el primero. Compila con `-std=c++26` en GCC 15.2 y en Clang 21, y escribe lo que tiene que escribir.
+
+<Salida ejemplo="historia-de-cpp/dos-frases" paso="primera-gcc" />
+
+En el segundo programa, `Turno` ya sabe sumarse uno por delante, `++turno`. Con `= default` se le pide al compilador que saque de ahí la versión de detrás.
+
+<Codigo ejemplo="historia-de-cpp/dos-frases" archivo="turno.cpp" resalta="7" />
+
+<Predice id="el-turno-de-detras" pregunta="Los mismos compiladores y la misma opción, `-std=c++26`. ¿Qué pasa?">
+  <Opcion>Compila en los dos</Opcion>
+  <Opcion>Compila con un aviso, porque es muy reciente</Opcion>
+  <Opcion correcta>No compila en ninguno</Opcion>
+  <Respuesta>
+
+GCC no sabe hacerlo.
+
+<Salida ejemplo="historia-de-cpp/dos-frases" paso="turno-gcc" />
+
+Clang lo dice con otras palabras y tampoco lo acepta.
+
+  </Respuesta>
+</Predice>
+
+La primera entrada habla de una edición terminada y la segunda, de una votación. En la reunión de junio de 2026, el comité de C++ aprobó lo de `turno++` <F id="07-spec-2026-wg21-n5055-editors-report" en="«CWG Poll 5»" />. Para entonces C++26 ya no admitía novedades y aquello fue a parar a C++29. Meses después, GCC seguía sin tenerlo en ninguna versión <F id="07-spec-2026-gcc-cxx-status" en="«C++29 Language Features»" />.
+
+Para entender las dos frases hay que saber qué es una edición, quién vota y por cuántas manos pasa una idea antes de llegar a tu compilador. Lo más fácil es seguir la historia desde el principio, cuando todo eso lo decidía una sola persona.
+
+## Un simulador bien ordenado que no acababa nunca
+
+<Desarrolla tema="c-con-clases" />
+
+A finales de los setenta, Bjarne Stroustrup hacía la tesis en Cambridge. Estudiaba cómo repartir el software de un sistema entre varios ordenadores, y para probar sus ideas escribió un simulador en Simula, el lenguaje del que salieron las clases (<C id="objetos-y-abstraccion">Objetos y abstracción</C>). Le gustó mucho. Había una clase para los ordenadores y otra para cada manera de mandarse mensajes, y el compilador encontraba casi todos los despistes.
+
+Luego intentó usarlo. Más del 80 % del tiempo se iba en el recolector de basura, el encargado de liberar la memoria que ya no hace falta, y eso que aquel programa nunca dejaba nada que recoger. Compilar una treintava parte y enlazarla con el resto tardaba más que compilarlo y enlazarlo entero <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 3" />.
+
+Para no dejar la tesis a medias, lo reescribió en BCPL, el abuelo de C (<C id="de-cpl-a-c">De CPL a C</C>). BCPL no comprueba ningún tipo, y Stroustrup dice que la experiencia fue «horrible». El resultado, eso sí, corría lo bastante para darle los datos que buscaba. De Cambridge salió sabiendo lo que le pediría a una herramienta <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="pp. 3 y 4" />:
+
+- clases y comprobación de tipos, como en Simula;
+- programas igual de rápidos que los de BCPL, que se puedan enlazar con piezas escritas en otros lenguajes;
+- y que se pueda llevar a otra máquina sin arrastrar un sistema de apoyo complicado.
+
+En abril de 1979, ya en los laboratorios Bell, empezó a estudiar si el núcleo de Unix se podía repartir por una red, y volvió a echar en falta esa herramienta. En octubre tenía funcionando un preprocesador, Cpre, que le añadía a C unas clases parecidas a las de Simula <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 4" />. Aquel lenguaje se llamó *C with Classes*, <Hito id="ms-1982-stroustrup-c-with-classes-cpp">C con clases</Hito>. El artículo que lo presenta es de agosto de 1981, y para entonces ya se usaba en más de treinta máquinas. Su primer ejemplo es una pila con `push` y `pop` a la vista y todo lo demás escondido <F id="07-paper-1982-stroustrup-classes-for-c" en="p. 42" />.
+
+### Qué hace un traductor con una clase
+
+Cpre leía tu programa y escribía otro en C. La traducción se puede hacer a mano. Esta clase guarda un total, y su función le suma un número y dice cuánto queda. `total` es privado, porque en una `class` lo es todo hasta que se escribe `public`.
+
+<Codigo ejemplo="historia-de-cpp/cuenta-por-dentro" archivo="cuenta.cpp" />
+
+En C no caben funciones dentro de una `struct`, pero una función corriente que recibe su dirección hace el mismo trabajo.
+
+<Codigo ejemplo="historia-de-cpp/cuenta-por-dentro" archivo="cuenta.c" />
+
+<Predice id="clase-y-struct" pregunta="Con `-O2`, ¿en qué se diferencian las instrucciones de las dos funciones?">
+  <Opcion>La de la clase comprueba antes que quien llama tiene permiso</Opcion>
+  <Opcion>La de la clase busca la función en una tabla</Opcion>
+  <Opcion correcta>En nada</Opcion>
+  <Respuesta>
+
+La de C++:
+
+<Salida ejemplo="historia-de-cpp/cuenta-por-dentro" paso="cpp" />
+
+La de C:
+
+<Salida ejemplo="historia-de-cpp/cuenta-por-dentro" paso="c" />
+
+  </Respuesta>
+</Predice>
+
+A la función de una clase le llega un argumento que no se ve en el programa, la dirección del objeto con el que se la ha llamado. Viaja en `rdi`, como cualquier primer argumento (<C id="llamadas-y-pila">Llamar y volver</C>), y dentro de la función se llama `this`. De `private` no queda ni rastro. Lo mira el compilador al traducir, y en las instrucciones ya no hace falta.
+
+Lo que cambia es el nombre. El enlazador conoce la función de C como `cuenta_sumar`, tal como está escrita. A la de C++ la conoce así:
+
+<Salida ejemplo="historia-de-cpp/cuenta-por-dentro" paso="nombre" />
+
+`6Cuenta` y `5sumar` son los dos nombres con sus letras contadas, y la `i` del final dice que recibe un `int`. Tiene que caber todo eso porque otra clase puede tener también un `sumar`, y esta misma podría tener otro para números con decimales. Cfront, el compilador con el que Stroustrup sustituyó a Cpre, ya hacía algo parecido, y en 1982 empezó a pedir que los enlazadores admitieran nombres largos. Lo corriente era que no pasaran de ocho letras <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 20" />.
+
+Que la clase no costara nada era una exigencia. En una ocasión alguien demostró que los programas perdían un 3 % de velocidad respecto a C. Se consideró inaceptable y se corrigió enseguida <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 5" />.
+
+<Nota titulo="Un compilador que escribía C">
+
+Cfront se escribió entre 1982 y 1983, y era un compilador de verdad. Analizaba el programa entero, con su sintaxis y sus tipos, y si había un error lo daba él. Al final escribía C, y por eso mucha gente creyó que era otro preprocesador, algo que a Stroustrup todavía le molestaba diez años después. Eligió C porque lo veía como «el ensamblador más portable» que había. Escribir ensamblador para el 90 % de sus usuarios le habría obligado a mantener seis versiones <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="pp. 18 y 19" />.
+
+</Nota>
+
+## Lo que le faltaba para llamarse C++
+
+<Desarrolla tema="de-cfront-al-arm" />
+
+<Predice id="que-habia-en-1981" pregunta="¿Cuál de estas cosas tenía ya C con clases en 1981?">
+  <Opcion>Funciones que se eligen mientras el programa corre</Opcion>
+  <Opcion>Dos funciones con el mismo nombre</Opcion>
+  <Opcion correcta>Constructores y destructores</Opcion>
+  <Opcion>Plantillas</Opcion>
+  <Respuesta>
+
+Estaban desde 1980, junto con las <T id="clase-derivada" adelanto="las que parten de otra clase y le añaden o le cambian algo">clases derivadas</T> y la separación entre lo público y lo privado <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 5" />. El constructor se escribía entonces como una función llamada `new` y el destructor como otra llamada `delete` <F id="07-paper-1982-stroustrup-classes-for-c" en="p. 43" />, y esos nombres confundían a la gente <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 21" />. Lo demás es posterior.
+
+  </Respuesta>
+</Predice>
+
+Con Cfront el lenguaje creció bastante. Estas son las cosas que lo separan de C con clases <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 21" />:
+
+- Las <T id="funcion-virtual" adelanto="las que cada clase derivada puede escribir a su manera, y se eligen mientras el programa corre">funciones virtuales</T>. Sin ellas, un programa de dibujo tenía que apuntar en cada figura si era un círculo o un cuadrado, y poner un `switch` en cada operación. El día que llegaban los triángulos había que tocarlas todas <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 22" />. Cómo funcionan se ve en <C id="herencia-y-despacho">Herencia y funciones virtuales</C>.
+- La sobrecarga, que permite que varias funciones se llamen igual si reciben cosas distintas, y que `+` sirva para tus propios tipos.
+- Las referencias, otro nombre para un objeto que ya existe. Hacían falta para escribir esos operadores con comodidad.
+- `const`, que C copió después <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 17" />.
+- Los comentarios con `//`, que venían de BCPL, y poder declarar una variable en mitad de un bloque, que venía de Algol 68.
+
+También cambió de nombre. Durante unos meses se llamó C84, que no le gustaba a nadie. Stroustrup pidió ideas y se quedó con la de Rick Mascitti, C++. En C, `++` pasa al siguiente, así que se puede leer como «lo que viene después de C» <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 17" />. El libro que lo describía y la primera versión a la venta salieron en octubre de 1985 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 1" />.
+
+En los años siguientes, preguntar qué era C++ era preguntar qué aceptaba el último Cfront <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 20" />:
+
+| Cfront | Fecha | Qué añadió |
+|---|---|---|
+| 1.1 y 1.2 | Junio de 1986 y febrero de 1987 | <T id="puntero-a-miembro" adelanto="el sitio que ocupa un miembro dentro de cualquier objeto de su clase">Punteros a miembros</T> y `protected`, además de arreglos |
+| 2.0 | Junio de 1989 | <T id="herencia-multiple" adelanto="una clase que deriva de dos o más">Herencia múltiple</T> |
+| 2.1 | Abril de 1990 | Arreglos, para acercarse a lo que decía el manual nuevo |
+| 3.0 | Septiembre de 1991 | Plantillas |
+
+El manual nuevo era *The Annotated C++ Reference Manual*, de Margaret Ellis y Stroustrup, que todo el mundo llama ARM. Se publicó en 1990 y cuenta cómo son las plantillas y las excepciones, que Cfront no tenía todavía. Lo hicieron a propósito. Un manual que se quedara en lo que hacía el compilador de AT&T habría confundido el lenguaje con uno de sus compiladores <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 42" />. Es la misma separación que viste en <C id="historia-de-c">Quién decide qué es C</C>, y con ella hecha ya se podía escribir una norma.
+
+## La biblioteca que casi se queda fuera
+
+<Desarrolla tema="cpp98-y-cpp03" />
+
+El comité de Estados Unidos se reunió por primera vez en diciembre de 1989, y el internacional se le unió en junio de 1991. Calculaban tener la norma hacia 1995 <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 46" />. Salió en 1998, y uno de los motivos del retraso es la parte que más se usa.
+
+Alexander Stepanov llevaba más de diez años buscando la manera de escribir un algoritmo una sola vez y usarlo con cualquier colección de datos. En octubre de 1993 lo invitaron a contárselo al comité. No enseñó ningún contenedor, y de los algoritmos solo uno, `find`. La sala pasó de «es imposible meter algo grande a estas alturas» a «vamos a echarle un vistazo».
+
+En marzo de 1994 volvió con la biblioteca completa, y era demasiada. Stroustrup cogió un bolígrafo y tachó dos tercios del texto. Por cada pieza había que explicarle en pocas palabras por qué le hacía falta a casi todo el mundo. Stepanov diría después que aquello le rompió el corazón. Lo que quedó se aprobó en octubre, y revisarlo retrasó la norma más de un año <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 11" />.
+
+Es lo que usa este programa, que ordena tres nombres de más corto a más largo y está escrito como se escribía en 1998:
+
+<Codigo ejemplo="historia-de-cpp/ordenar-antes-y-despues" archivo="antes.cpp" />
+
+<Salida ejemplo="historia-de-cpp/ordenar-antes-y-despues" paso="antes" />
+
+`std::vector` guarda los nombres y `std::sort` los ordena, y ninguno de los dos sabe nada del otro. A `sort` se le dan dos posiciones, la del primero y la de después del último, y una forma de comparar. `MasCorto` es esa forma. Es una clase con un `operator()`, así que un objeto suyo se puede llamar como si fuera una función. Con estas tres piezas, contenedores, posiciones y algoritmos, está hecha la biblioteca entera, y se desmonta en <C id="contenedores-iteradores-y-algoritmos">Un algoritmo para cualquier contenedor</C>.
+
+La norma de 1998 tiene 718 páginas, y algo más de la mitad son de biblioteca <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 9" />.
+
+En 2003 salió otra edición que casi nadie nota. Los años anteriores se habían dedicado a contestar avisos de fallos, párrafos que se contradecían o que no decían lo que todo el mundo entendía. C++03 es el mismo lenguaje con esas correcciones hechas <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 29" />.
+
+## Trece años para la edición siguiente
+
+<Desarrolla tema="tr1-y-cpp11" />
+
+A la biblioteca de 1998 le faltaban cosas que la gente pedía a gritos, como las tablas hash y las expresiones regulares. Esperar a otra edición era esperar demasiado, así que el comité las publicó aparte, en un informe que llamamos TR1 y que se aprobó en 2004 <F id="05-2007-stroustrup-hopl3-evolving-cpp-1991-2006" en="p. 32" />. Funciona como las <T id="especificacion-tecnica">especificaciones técnicas</T> de C. Describe algo entero que ningún compilador está obligado a tener.
+
+La edición siguiente se llamaba C++0x, porque iba a salir en 2008 o en 2009. Salió en 2011, y de ahí viene la broma de que la `x` era de hexadecimal, porque `0xB` es 11 <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 13" />.
+
+Uno de los tropiezos fueron los <T id="concepto" adelanto="una condición con nombre que se le pone al tipo que recibe una plantilla">conceptos</T>. Servirían para escribir qué le pide `sort` a los tipos con los que trabaja, en lugar de descubrirlo con un error incomprensible. En 2006 estaban en el borrador y casi todo el mundo los daba por hechos. En 2009 el comité votó sacarlos, por una mayoría aplastante, porque eran demasiado complicados de usar <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 70" />.
+
+Stroustrup saca otra lección de aquellos años. Si pasan doce entre una edición y la siguiente, nadie quiere que lo suyo se quede fuera, y siempre hay quien pide retrasarlo todo un poco más <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 21" />.
+
+Cuando por fin salió, escribió que parecía un lenguaje nuevo <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 29" />. Este es el programa de antes, con lo que trajo C++11:
+
+<Codigo ejemplo="historia-de-cpp/ordenar-antes-y-despues" archivo="ahora.cpp" />
+
+La lista entre llaves da los valores al crear el vector. `for (const auto& nombre : nombres)` lo recorre sin posiciones a la vista. La clase `MasCorto` se ha convertido en una <T id="expresion-lambda" adelanto="una función sin nombre, escrita donde se usa">lambda</T>, que empieza en los corchetes. El compilador fabrica con ella una clase como la de antes, pero ya no hay que ponerle nombre ni escribirla lejos.
+
+Tres novedades más no se ven aquí y han cambiado cómo se escribe C++. Un objeto grande puede entregar lo que lleva dentro en vez de copiarlo (<C id="mover">Mover un objeto</C>). Con `constexpr` hay funciones que se calculan al compilar (<C id="evaluar-al-compilar">Calcular al compilar</C>). Y las plantillas admiten un número cualquiera de argumentos, que es de donde salen los tres puntos del principio (<C id="paquetes-y-lambdas">Paquetes y lambdas</C>).
+
+Hay otra que no tiene sintaxis. Hasta 2011, la norma no decía qué pasa cuando dos <T id="hilo">hilos</T> tocan la misma variable, y cada compilador prometía lo que quería. C++11 lo escribió, en lo que se llama su <Hito id="ms-2008-memory-models-jmm-cpp11-arm-lkmm">modelo de memoria</Hito>, y C lo adoptó ese mismo año <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 31" />.
+
+El programa de 1998 no ha caducado. Con `-std=c++26` compila sin un solo aviso y escribe lo mismo. En la otra dirección no funciona, y GCC da ocho errores si se le pide que lea el de 2011 como C++98.
+
+## Un cerrojo que no se podía devolver
+
+<Desarrolla tema="cpp14-y-cpp17" />
+
+C++14 llegó a los tres años y se quedó pequeña a propósito. Completó lo que la gente había echado de menos en C++11, como las lambdas que reciben `auto`, y poco más. En lo que más se discutió fue en cómo separar las cifras de un número largo. Ganó el apóstrofo, `1'234'567` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 64" />.
+
+<Hito id="ms-2017-cpp17-elision-ctad-sumtypes">C++17</Hito> se entiende mejor con los problemas delante. Aquí hay uno. Un `Cerrojo` representa una puerta que alguien ha cerrado. Dos copias del mismo cerrojo no tienen sentido, así que copiarlo está prohibido, que es lo que dice `= delete`. La función `cerrar` crea uno y lo devuelve.
+
+<Codigo ejemplo="historia-de-cpp/sin-copiar" archivo="cerrojo.cpp" />
+
+<Predice id="devolver-un-cerrojo" pregunta="¿Compila con `-std=c++14`?">
+  <Opcion>Sí, porque nadie lo copia</Opcion>
+  <Opcion>Sí, pero al ejecutarlo hay dos cerrojos</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+GCC se queja dos veces, en el `return` y donde se guarda.
+
+<Salida ejemplo="historia-de-cpp/sin-copiar" paso="catorce" />
+
+  </Respuesta>
+</Predice>
+
+En C++14, `cerrar` crea un cerrojo, y devolverlo es copiarlo en el sitio donde lo espera quien ha llamado. Los compiladores se ahorraban esa copia desde hacía años, pero la norma exigía que se pudiera hacer aunque luego no se hiciera. C++17 cambió qué significa `Cerrojo(puerta)`. Ya no es un objeto que haya que llevar a ninguna parte. Dice cómo crear uno, y se crea directamente en `mio` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.1, párr. 16.6.1" />. Con la misma línea y otra edición:
+
+<Salida ejemplo="historia-de-cpp/sin-copiar" paso="diecisiete" />
+
+Estos son otros problemas que resolvió la misma edición <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 96" />:
+
+| El problema | Lo que se escribe con C++17 |
+|---|---|
+| Hay que decir `std::vector<int>` aunque los números que le das ya dicen que es de `int` | `std::vector notas{7, 4, 9};` |
+| De un par se sacan `.first` y `.second`, que no dicen qué son | `auto& [nombre, edad]` |
+| «No está» se decía con un −1 que alguien olvidaba mirar | `std::optional<int>` |
+| Una `union` no recuerda cuál de sus miembros está dentro | `std::variant<int, std::string>` |
+| Una plantilla no podía dejar sin compilar la parte que no vale para un tipo | `if constexpr (…)` |
+
+Este programa junta las cuatro primeras.
+
+<Codigo ejemplo="historia-de-cpp/diecisiete" archivo="novedades.cpp" />
+
+<Salida ejemplo="historia-de-cpp/diecisiete" paso="gcc" />
+
+Stroustrup no quedó contento. Titula el apartado de C++17 «Perdidos en el mar», y dice que cada novedad iba por su lado porque nadie tenía un plan <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="pp. 95 y 96" />.
+
+## El tren sale aunque no llegues
+
+<Desarrolla tema="el-tren-de-tres-anos" />
+
+Que C++14 y C++17 salieran a su hora se debe a una idea de Herb Sutter, que presidía el comité cuando acabó C++11. Propuso hacer como los trenes. Sale el día que toca, y quien no haya llegado se sube al siguiente. Stroustrup defendió que el plazo fuera corto. Con cinco años, alguien volvería a decir que lo suyo es demasiado importante para esperar. Quedaron en tres <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 21" />.
+
+Cada edición tiene su número, que un programa puede leer en `__cplusplus`. Son el año y el mes en que se dio por terminada:
+
+<Salida ejemplo="historia-de-cpp/que-edicion" paso="numeros" />
+
+Si no dices nada, los dos trabajan con C++17, así que la edición se escribe siempre. El número de la última fila no es todavía el de C++26, y más abajo se ve por qué.
+
+En C++20 llegaron a la vez cuatro cosas grandes. Volvieron los conceptos, once años después de que los sacaran, y con ellos entraron los rangos, las <T id="corutina" adelanto="funciones que se pueden parar a medias y seguir más tarde">corutinas</T> y los módulos (<Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>). La siguiente es <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito>. ISO tardó en publicarla, y por eso su número oficial es ISO/IEC 14882:2024. Las dos tienen su capítulo, <C id="de-cpp20-a-cpp23">Lo que trajeron C++20 y C++23</C>, y C++26 tiene el suyo, <C id="cpp26">Lo que trae C++26</C>.
+
+Señala una edición y verás qué trajo, en qué documento se puede leer gratis y desde cuándo la tienen los compiladores:
+
+<Lamina id="lam-linea-de-las-normas-de-cpp" recorrido="de-una-edicion-a-otra" />
+
+## C++26 está cerrado y el comité ya escribe C++29
+
+<Desarrolla tema="cpp29" />
+
+Ya se puede volver al blog. El comité publica cada pocas semanas dos documentos, el <T id="borrador-de-trabajo">borrador</T> entero y un informe de los editores que dice qué ha cambiado desde el anterior. En el verano de 2026 salieron estos:
+
+| Documento | Fecha | Qué es |
+|---|---|---|
+| N5046 | 12 de mayo | El último borrador que se aprobó en una reunión |
+| N5050 | 1 de junio | «El borrador final de C++26 y el inicial de C++29» <F id="07-spec-2026-wg21-n5051-editors-report" en="«New papers»" /> |
+| N5054 | 16 de julio | El borrador de C++29, con lo que se votó en junio <F id="07-spec-2026-wg21-n5055-editors-report" en="«New papers»" /> |
+
+`cosas...[0]` está en N5050 <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.5.5.4" />, y `turno++` con `= default`, solo en N5054 <F id="07-spec-2026-wg21-cpp29-n5054" en="§12.4.7.2" />. La reunión de junio fue en Brno, y para entonces N5050 ya estaba cerrado y camino de la votación de los países <F id="07-spec-2026-wg21-n5051-editors-report" en="«Editorial changes»" />. La primera página de los dos, por cierto, advierte de que lo que hay dentro está «incomplet» e «incorrekt».
+
+Hay una excepción que complica las cosas. En junio se votaron veinte asuntos del lenguaje, y once se aceptaron como corrección, en inglés *Defect Report* <F id="07-spec-2026-wg21-n5055-editors-report" en="«Core working group polls»" />. El comité considera entonces que la edición anterior estaba mal, y los compiladores lo aplican también a ella. En las tablas de GCC y de Clang llevan un `(DR)` al lado. Una de las once se titula «Consteval-only Values for C++26». De algo así sí se puede decir que se votó en junio y que vale para C++26.
+
+<Nota titulo="El borrador que cambia mientras lo lees">
+
+En eel.is hay una versión del borrador en páginas web, muy cómoda para buscar, y es la que sale primero cuando buscas una regla de C++. Se rehace con cada cambio. El párrafo que cites hoy puede tener mañana otro número u otro texto, y a lo mejor todavía no pertenece a ninguna edición. Para citar, N4950 si hablas de C++23 y N5050 si hablas de C++26, y en los dos casos con el nombre del documento (<Hito id="ms-2026-cpp29-opening-and-living-specs">por qué en este libro se hace así</Hito>).
+
+</Nota>
+
+## Quién levanta la mano
+
+<Desarrolla tema="como-trabaja-wg21" />
+
+El comité se llama <Define id="comite-wg21">WG21</Define>, igual que el de C se llama <T id="comite-wg14">WG14</T>. Son voluntarios. A cada reunión van hasta 250 personas <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 18" />, y ninguna cobra del comité por estar. Para votar basta con pagar la cuota, 1280 dólares en Estados Unidos en 2018, y haber ido a dos reuniones <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 22" />.
+
+El trabajo se reparte en dos pasos, y cada paso tiene un grupo para el lenguaje y otro para la biblioteca <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 19" />:
+
+| | Lenguaje | Biblioteca |
+|---|---|---|
+| **¿Conviene tenerlo?** | EWG, *Evolution* | LEWG, *Library Evolution* |
+| **¿Con qué palabras se escribe en la norma?** | CWG, *Core* | LWG, *Library* |
+
+Las propuestas grandes empiezan antes, en un grupo de estudio. SG1 es el de concurrencia, SG7 el de reflexión y SG16 el de Unicode, por ejemplo.
+
+Una idea entra por escrito. El papel se llama <Define id="documento-p">documento P</Define> y lleva un número y una versión. P3668R4 es la quinta versión de la propuesta 3668, porque se empieza en R0. Los que empiezan por N son los papeles del propio comité, como los borradores y las actas. El de `turno++` es P3668, y el índice del comité guarda por dónde ha pasado <F id="07-spec-2026-wg21-papers-index" en="«P3668R3» y «P3668R4»" />:
+
+| Documento | Fecha | Lo tiene | Decisión |
+|---|---|---|---|
+| P3668R3 | 11 de mayo de 2026 | CWG | |
+| P3668R4 | 9 de junio de 2026 | CWG | *Adopted 2026-06* |
+
+En ese índice, a finales de septiembre, había más de 650 documentos de 2026, y solo 78 decían *Adopted*.
+
+Las votaciones de los grupos no se ganan por un voto. Hace falta *consenso*, que en la práctica es un 9 a 1 o un 8 a 2, y a veces ni el 8 a 2 basta <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 20" />. Si pasa, la reunión entera vuelve a votar, con un voto por organización, y se cuenta aparte la opinión de cada país <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 21" />. Cuando la edición está completa la votan los países, que pueden mandar comentarios, y el comité los trata como una propuesta más. En el índice hay un documento que se titula, entre paréntesis, «US NB comment 49», el comentario 49 de Estados Unidos <F id="07-spec-2026-wg21-papers-index" en="«P3856R4»" />.
+
+<Lamina id="lam-como-trabaja-wg21" recorrido="por-los-grupos" />
+
+## Una idea, ocho versiones y tres años
+
+<Desarrolla tema="vida-de-una-propuesta" />
+
+La propuesta P0847 empezó con un fastidio que conoce cualquiera que haya escrito una clase. `Notas` deja mirar una nota y también cambiarla. Si el objeto es `const`, solo se puede mirar, así que hacen falta dos funciones:
+
+<Codigo ejemplo="historia-de-cpp/nombrar-el-objeto" archivo="antes.cpp" resalta="7-8" />
+
+El cuerpo es el mismo y solo cambian dos `const`. Con un cuerpo de treinta líneas, el día que se arregla un fallo en una se olvida la otra. Lo que falta es una manera de decir «con el objeto como venga». Cuatro personas, Gašper Ažman, Sy Brand, Ben Deane y Barry Revzin, propusieron ponerle nombre a ese objeto, que hasta entonces solo se podía llamar `this`:
+
+<Codigo ejemplo="historia-de-cpp/nombrar-el-objeto" archivo="ahora.cpp" resalta="7" />
+
+`this auto& self` declara el objeto como un parámetro más y deja que se deduzca su tipo. Llamada con `mias`, `self` es un `Notas&`, y con `leidas`, un `const Notas&`. Los dos programas escriben un 5.
+
+Llegar a esa línea costó ocho versiones. El propio documento lleva la cuenta <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§2, «Revision History»" />:
+
+| Versión | Dónde se vio | Qué pasó después |
+|---|---|---|
+| R0 | Rapperswil, junio de 2018 | EWG pide que miren otra sintaxis y otra forma de buscar los nombres |
+| R1 | San Diego, noviembre de 2018 | Llevan muchas a la vez. Salen problemas con las lambdas |
+| R2 | Kona, 2019 | Se quedan con una. Gusta |
+| R3 | Belfast | «Tiene buena pinta, volved con la redacción y un compilador que lo haga» |
+| R4 a R6 | | La redacción y un compilador que lo hace. La R6 vuelve a contar las sintaxis descartadas, para que consten |
+| R7 | Julio de 2021 | Retoques después de repasar el texto por teléfono con CWG |
+
+La votación no sale en ese documento, que es anterior. Se deduce del número que la norma le puso a la novedad, 202110, octubre de 2021 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Clang la tuvo en la versión 18 <F id="07-spec-2026-clang-cxx-status" en="«Deducing this»" /> y GCC en la 14 <F id="07-spec-2026-gcc-cxx-status" en="«Deducing this»" />. Desde la primera versión pasaron tres años hasta que se votó, y algunos más hasta que alguien pudo usarla.
+
+<Lamina id="lam-como-trabaja-wg21" recorrido="p0847" />
+
+## Cuánto cuesta lo que no escribes a mano
+
+<Desarrolla tema="cero-sobrecoste" />
+
+Aquella exigencia del 3 % acabó convertida en una regla del lenguaje, la del <Define id="cero-sobrecoste">cero sobrecoste</Define>. Stroustrup la escribe en dos frases <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 5" />:
+
+- Lo que no usas no lo pagas.
+- Lo que usas no lo podrías escribir mejor a mano.
+
+La primera se cumple casi siempre. Que C++ tenga funciones virtuales no añade ni un byte a `Cuenta`, que no tiene ninguna. Con las excepciones ya hubo que elegir. Se pueden hacer de manera que un programa que no lanza ninguna no pierda tiempo, a cambio de que ocupe más <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 46" />. La segunda hay que comprobarla en cada caso, y se puede. Aquí la misma suma está escrita con dos punteros y con el `for` que recorre un `std::vector`. Señala cada bucle y busca sus instrucciones:
+
+<RayosX id="rx-recorrer-notas" />
+
+Por cada nota hay cuatro instrucciones en los dos. Una suma, otra avanza cuatro bytes, otra compara con el final y otra salta. `con_vector` hace dos lecturas más antes de empezar, para sacar del vector dónde empieza y dónde acaba, y a mano habría que hacer lo mismo.
+
+Prueba ahora con un `std::unique_ptr`, que es un puntero con dueño. Dentro solo lleva la dirección, y cuando el dueño desaparece libera lo que tenía (<C id="punteros-inteligentes">Punteros inteligentes</C>). Estas dos funciones pasan a otra lo que han recibido:
+
+<Codigo ejemplo="historia-de-cpp/coste-de-un-dueno" archivo="dueno.cpp" />
+
+<Predice id="pasar-un-dueno" pregunta="Un `unique_ptr<int>` mide 8 bytes, como un puntero. ¿Cuesta lo mismo pasárselo a otra función?">
+  <Opcion>Sí, las dos acaban en las mismas instrucciones</Opcion>
+  <Opcion>Sí, menos una comprobación de que no sea nulo</Opcion>
+  <Opcion correcta>No, cuesta bastante más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="historia-de-cpp/coste-de-un-dueno" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+`con_puntero` es un salto. La dirección ya estaba en `rdi` y se queda ahí. `con_dueno` tiene que ir a la memoria. <Epi c="abi">Un objeto que hace algo al destruirse no puede viajar en un registro, y lo que se pasa es la dirección del sitio donde está</Epi> <F id="system-v-2025-amd64-psabi" en="§3.2.3, «Classification», regla 2" />. Hay que leerlo de allí, guardarlo en la pila para `guardar` y, a la vuelta, mirar si todavía queda algo que liberar. Y esto está compilado con las excepciones apagadas, que es como sale más corto. Cambiarlo dejaría sin funcionar los programas y las bibliotecas que ya están compilados, así que se queda como está.
+
+A favor de C++ hay casos al revés, en los que lo de más alto nivel va más deprisa. En 1999, Stroustrup ordenó los mismos números con `qsort`, de C, y con `std::sort`, y ganó `sort` con claridad <F id="07-paper-1999-stroustrup-learning-standard-cpp" en="p. 7" />. `qsort` recibe la dirección de la función que compara y la llama en cada comparación. `sort` es una plantilla, así que el compilador sabe cuál es y la mete en el sitio.
+
+Y hay casos en los que Stroustrup admite que la regla no se cumple. `dynamic_cast` es uno. Quien escribe a mano la misma pregunta para sus propias clases suele ganarle <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="p. 10" />.
+
+## Preguntarle al compilador qué sabe hacer
+
+<Desarrolla tema="estado-real-por-compilador" />
+
+El borrador final de C++26 dice que `__cplusplus` vale `202603L` <F id="07-spec-2026-wg21-cpp26-n5050" en="§15.12, párr. 1" />. En la tabla de antes, con `-std=c++26`, GCC 15.2 y Clang 21 daban `202400L`. Es un número de paso, mayor que el de C++23 y menor que el de verdad. Un programa que pregunte si está en C++26 completo recibirá un no, y hacen bien, porque les faltan cosas.
+
+¿Cuáles? El número no lo dice. Para eso cada novedad tiene su propia <Define id="macro-de-prueba-de-rasgo">macro de prueba de rasgo</Define>, un nombre que solo existe si el compilador sabe hacerla y que vale el año y el mes en que se votó. Las hay del lenguaje, que ya están definidas al empezar, y de la biblioteca, que están en `<version>`. Se usan así:
+
+<Diseccion id="dis-macro-de-rasgo" />
+
+<Codigo ejemplo="historia-de-cpp/rasgos" archivo="por-si-acaso.cpp" />
+
+Con `-std=c++20`, GCC va por el camino de abajo y con `-std=c++26`, por el de arriba, y las dos veces sale un 7. El otro programa del ejemplo escribe unas cuantas macros. Con GCC y C++26 sale esto:
+
+<Salida ejemplo="historia-de-cpp/rasgos" paso="gcc-26" />
+
+La reflexión, que es de lo más grande que trae C++26, no está (<C id="reflexion">Reflexión estática</C>). Ni aquí ni en Clang 21.
+
+<Predice id="clang-con-veinte" pregunta="`cosas...[0]` es de C++26. ¿Está definida `__cpp_pack_indexing` en Clang 21 si se le pide C++20?">
+  <Opcion>No, porque C++20 no lo tiene</Opcion>
+  <Opcion correcta>Sí, con el mismo valor que en C++26</Opcion>
+  <Opcion>Sí, con el valor 0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="historia-de-cpp/rasgos" paso="clang-20" />
+
+  </Respuesta>
+</Predice>
+
+Clang sabe hacerlo, y lo permite en cualquier edición como añadido suyo. GCC solo define la macro en C++26. Los dos contestan a la verdad y contestan a preguntas distintas. La macro dice «puedo», y no dice «esta edición lo tiene». Si además le pides a Clang que se ciña a C++20, con `-pedantic-errors`, define la macro y luego rechaza el programa que se ha fiado de ella:
+
+<Salida ejemplo="historia-de-cpp/rasgos" paso="clang-estricto" />
+
+Para saberlo sin compilar están las tablas de los dos proyectos. Cada fila lleva la novedad, su documento P, la versión que la trae y, en la de GCC, la macro. La reflexión, por ejemplo, está en GCC desde la 16, con una opción aparte <F id="07-spec-2026-gcc-cxx-status" en="«Reflection»" />, y Clang tiene un «No» <F id="07-spec-2026-clang-cxx-status" en="«Reflection»" />.
+
+<Instrumento id="ins-macros-de-rasgos" />
+
+## Lo que deja de compilar y lo que cambia sin avisar
+
+<Desarrolla tema="compatibilidad-entre-ediciones" />
+
+Este programa lo podría haber escrito cualquiera en el año 2000. Usa tres cosas que C++17 quitó.
+
+<Codigo ejemplo="historia-de-cpp/lo-retirado" archivo="viejo.cpp" />
+
+Con C++14, GCC lo compila y avisa de dos. Dicen *deprecated*, que es la palabra de C++ para lo que en C viste como obsolescente. Todavía vale, y más adelante se quitará.
+
+<Salida ejemplo="historia-de-cpp/lo-retirado" paso="catorce" />
+
+Con C++17 llega el adelante.
+
+<Salida ejemplo="historia-de-cpp/lo-retirado" paso="diecisiete" />
+
+| Qué | Para qué servía | Por qué se quitó | Qué se escribe ahora |
+|---|---|---|---|
+| `throw(int)` | Prometer qué excepciones salen de una función | Complicado y frágil <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.3.7" /> | Nada, o `noexcept` si no sale ninguna |
+| `register` | Pedir que una variable viva en un registro | Para poder usar la palabra en otra cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.3.4, párr. 1" /> | Nada |
+| `std::auto_ptr` | Un puntero con dueño, anterior al movimiento | Hay algo mejor <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.3.12, párr. 1" /> | `std::unique_ptr` |
+
+Fíjate en que solo la primera es un error. A `register` GCC le pone un aviso, y Clang la rechaza. `auto_ptr` sigue ahí en los dos, porque la biblioteca de GCC, que usan ambos, no la ha borrado. La norma quita algo de sus páginas y cada proyecto decide cuándo lo quita de las suyas.
+
+Los párrafos que cita la tabla están en el anexo C, que se dedica entero a esto. Tiene un apartado por cada edición anterior, desde C++03 hasta C++20, y otro para C. En cada entrada dice qué ha cambiado, por qué, y qué le pasa a un programa que ya estaba escrito. Antes de cambiar de edición un proyecto grande, es lo primero que conviene leer.
+
+Que algo deje de compilar es incómodo y se nota. Esto otro no se nota:
+
+<Codigo ejemplo="historia-de-cpp/cambio-callado" archivo="apuntar.cpp" />
+
+La `u8` de delante pide que el texto se guarde en UTF-8. Hay dos funciones `apuntar`, una para textos y otra para lo que está encendido o apagado. Con C++17 se llama a la primera y sale `un texto: año`.
+
+<Predice id="apuntar-con-veinte" pregunta="¿Y con `-std=c++20`, con todos los avisos?" ejemplo="historia-de-cpp/cambio-callado" paso="veinte">
+  <Opcion salida="un texto: año">Lo mismo, `un texto: año`</Opcion>
+  <Opcion salida="un bool: 1">`un bool: 1`</Opcion>
+  <Opcion>No compila</Opcion>
+  <Respuesta>
+
+Ninguno de los dos compiladores dice nada.
+
+<Salida ejemplo="historia-de-cpp/cambio-callado" paso="veinte" />
+
+  </Respuesta>
+</Predice>
+
+Hasta C++17, un texto con `u8` estaba hecho de `char`. En C++20 está hecho de `char8_t`, un tipo aparte que sirve para distinguir el texto en UTF-8 del que no se sabe cómo está codificado <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.2.2, párr. 5" />. Ya no encaja en `const char*`. Pero cualquier puntero se convierte en `bool`, y eso es lo que elige el compilador. El anexo advierte de que un programa que contara con el tipo antiguo «no es válido» en C++20. El nuestro sigue siendo válido porque tenía otra función a la que agarrarse, y hace otra cosa.
+
+Contra esto no hay aviso que valga. Se compila con las dos ediciones, se pasan las mismas pruebas y se comparan los resultados.
+
+## Por dónde se empieza a aprender
+
+<Desarrolla tema="ensenar-cpp" />
+
+Un segundo ejercicio típico es pedir un nombre y saludar. En C, con lo que se sabe la primera semana, sale esto:
+
+<Codigo ejemplo="historia-de-cpp/como-te-llamas" archivo="nombre.c" />
+
+Con «Hubert» va bien. Con un apellido de 35 letras, que no caben en 20 casillas, muere. <Epi c="implementacion">La comprobación de la pila que añade GCC en Ubuntu lo ha parado.</Epi>
+
+<Salida ejemplo="historia-de-cpp/como-te-llamas" paso="c-largo" />
+
+Arreglarlo exige explicar arrays, el cero del final y por qué el tamaño hay que escribirlo dentro del `%s`. En C++ el programa equivalente no tiene ese fallo:
+
+<Codigo ejemplo="historia-de-cpp/como-te-llamas" archivo="nombre.cpp" />
+
+<Salida ejemplo="historia-de-cpp/como-te-llamas" paso="cpp-largo" />
+
+Es el ejemplo con el que Stroustrup defendió en 1999 que C++ se enseñaba al revés <F id="07-paper-1999-stroustrup-learning-standard-cpp" en="p. 1 y 2" />. La respuesta de costumbre a «¿por dónde empiezo?» era el C que C++ lleva dentro. Él proponía empezar por la biblioteca, con `string` y `vector`, y abrirlos más adelante para ver los punteros que hay detrás. Usar el C++ de la norma solo como un C «glorificado», escribe, es desperdiciarlo <F id="07-paper-1999-stroustrup-learning-standard-cpp" en="pp. 9 y 10" />.
+
+Se ha ido imponiendo despacio. En las notas del curso 6.096 del MIT, de 2011, los punteros son la lección 5 y las clases, la 6 <F id="07-course-2011-mit-6096-lec05" en="«Lecture 5»" /> <F id="07-course-2011-mit-6096-lec06" en="«Lecture 6»" />. En el CS106L de Stanford de 2026, la lección 3 va de dar valor a las variables y de referencias, y sus ejemplos usan ya `string`, `map` y `vector` <F id="07-course-2026-stanford-cs106l-03" en="diapositivas 1 y 3" />. A las clases se llega en la 7, después de los iteradores <F id="07-course-2026-stanford-cs106l-07" en="diapositivas 1 y 2" />.
+
+De los libros que se pueden leer gratis, dos llevan décadas ayudando. <Hito id="ms-2003-eckel-thinking-in-cpp-open-pedagogy">*Thinking in C++*</Hito>, de Bruce Eckel, son dos tomos de la época de C++98 que el autor puso enteros en su web <F id="07-book-2000-eckel-thinking-in-cpp-vol1" en="prefacio, «How to get Volume 2»" />. *C++ Annotations*, de Frank Brokken, se empezó en 1994 y en 2026 cuenta ya C++26. Está escrito para quien sabe mucho C <F id="07-book-2026-brokken-cpp-annotations" en="pp. 1, 3 y 29" />.
+
+Tú has venido por el camino largo, el de la memoria y C. Para lo que queda de volumen sirve de mucho, con una condición, que es acordarse de que en C++ casi todo aquello viene ya hecho y que lo normal es usarlo.
+
+## Ejercicios
+
+<Ejercicio id="que-dice-cada-frase" titulo="Cinco frases que parecen la misma" tipo="lapiz">
+
+Di de qué habla cada una, si de una edición, de un borrador, de una votación o de un compilador. Después, si te sirve para usar la novedad hoy en un proyecto.
+
+1. «Está en C++23.»
+2. «Se adoptó en Brno, en junio de 2026.»
+3. «Clang 21 lo acepta con `-std=c++20`.»
+4. «Está en N5054.»
+5. «La han aceptado como DR contra C++20.»
+
+<Pista>
+
+Solo una de las cinco dice qué hace un programa que ya existe.
+
+</Pista>
+
+<Solucion>
+
+1. De una edición publicada. No dice si tu compilador la tiene. C++23 sigue como parcial en la tabla de Clang.
+2. De una votación. En junio de 2026, C++26 ya estaba cerrado, así que será C++29, salvo que se votara como corrección.
+3. De un compilador, y es la única que te deja usarlo hoy con ese compilador. No dice que sea C++20. `cosas...[0]` cumple esta frase y es de C++26.
+4. De un borrador, el de C++29. Puede cambiar, y puede haber entrado antes. Todo lo de C++26 está también en N5054.
+5. De una votación que afecta hacia atrás. Los compiladores lo aplicarán también cuando se les pida C++20.
+
+El error más frecuente es contestar a la 4 que es de C++29. El borrador contiene la norma entera, con lo nuevo y con lo de 1998.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="seguir-la-pista" titulo="Del nombre de una novedad a tu compilador" tipo="codigo">
+
+Con las tablas de GCC y de Clang delante, busca de estas tres novedades el documento P, la macro y la primera versión de cada compilador: `if consteval`, `static operator()` e indexar un paquete. Después comprueba las macros con los compiladores que tengas.
+
+<Pista>
+
+La tabla de GCC está partida por ediciones y lleva las macros. La de Clang no.
+
+</Pista>
+
+<Solucion>
+
+| Novedad | Documento | Macro | Edición | GCC | Clang |
+|---|---|---|---|---|---|
+| `if consteval` | P1938R3 | `__cpp_if_consteval`, 202106 | C++23 | 12 | 14 |
+| `static operator()` | P1169R4 | `__cpp_static_call_operator`, 202207 | C++23 | 13 | 16 |
+| Indexar un paquete | P2662R3 | `__cpp_pack_indexing`, 202311 | C++26 | 15 | 19 |
+
+Son las filas de las dos tablas <F id="07-spec-2026-gcc-cxx-status" en="«C++23 Language Features» y «C++26 Language Features»" /> <F id="07-spec-2026-clang-cxx-status" en="«C++23» y «C++2c implementation status»" />. Para las macros vale un `echo`, como `echo __cpp_if_consteval | g++ -std=c++23 -E -P -x c++ -`. Si contesta con el mismo nombre que le has dado, la macro no está definida.
+
+Quien busca solo el año se confunde con la tercera. 2023 no quiere decir C++23. Se votó en noviembre de ese año, cuando C++23 ya estaba cerrado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="final-que-nadie-aprobo" titulo="Un borrador final que nadie aprobó" tipo="lapiz">
+
+N5051 dice que N5050 es el borrador final de C++26, y N5055, que N5050 no se aprobó en ninguna reunión <F id="07-spec-2026-wg21-n5055-editors-report" en="«New papers»" />. ¿Se contradicen? Usa las fechas de los tres borradores del capítulo.
+
+<Pista>
+
+Mira qué dice N5051 de los cambios que hay entre N5046 y N5050.
+
+</Pista>
+
+<Solucion>
+
+No. El contenido de C++26 se aprobó con N5046. Entre ese y N5050 no hubo ninguna votación, y los cambios son de redacción, los que pidió el equipo que revisa el texto antes de mandarlo a los países <F id="07-spec-2026-wg21-n5051-editors-report" en="«Editorial changes»" />. Ahí se puso también el `202603L`. N5050 salió el 1 de junio y la reunión empezó el 8, así que nadie había tenido ocasión de aprobarlo.
+
+Por eso N5055 pide a la reunión siguiente que, al aprobar N5054, tenga en cuenta los dos informes y no solo el último.
+
+Quien contesta que N5050 «no vale» confunde aprobar una novedad con aprobar un documento.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="lo-que-no-usas" titulo="La comprobación que se paga y la que no" tipo="codigo">
+
+`notas[i]` no comprueba si `i` se sale y `notas.at(i)` sí. Escribe una función con cada una, compílalas con `-O2 -S` y cuenta qué se añade. ¿Cuál de las dos frases del cero sobrecoste explica que existan las dos?
+
+<Solucion>
+
+<Codigo ejemplo="historia-de-cpp/corchetes-o-at" archivo="mirar.cpp" />
+
+<Salida ejemplo="historia-de-cpp/corchetes-o-at" paso="gcc" />
+
+Con corchetes son tres instrucciones, leer dónde empiezan los datos, leer el número y volver. `at` calcula además cuántos elementos hay, lo compara con `i` y salta a otra parte si se sale.
+
+Las explica la primera. Quien ya sabe que `i` está dentro no paga por comprobarlo otra vez, y quien no lo sabe puede pedirlo. La segunda también se cumple, porque a mano la comprobación sería la misma.
+
+El fallo habitual es sacar de aquí que `at` es lento. Son dos lecturas, una resta, una comparación y un salto que casi nunca se toma. Que se note o no en un programa hay que medirlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cambiar-de-edicion" titulo="Un proyecto de 2012 que pasa a C++20" tipo="diseno">
+
+Tienes que pasar a C++20 una biblioteca de cien mil líneas que se compila con C++11. La usan otros equipos, y dos de ellos no pueden cambiar de compilador este año. Escribe en qué orden harías las cosas.
+
+<Pista>
+
+Hay cambios que se ven al compilar y cambios que no. Piensa además qué pasa con las cabeceras, que las compila quien usa la biblioteca.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende bien:
+
+1. Compilar tal cual con C++11 y con los avisos de *deprecated* encendidos, y quitar lo que salga sin cambiar de edición. `std::auto_ptr` y `throw(…)` caen aquí.
+2. Leer el anexo C, los apartados de C++11, C++14 y C++17, y buscar en el código lo que mencionan. Los `u8"…"` y el `register` se encuentran con un `rg`.
+3. Subir de una en una, primero a C++14 y después a C++17, y pasar las pruebas en cada parada. Si algo cambia de resultado, se sabe en qué edición ha sido.
+4. Compilar durante un tiempo con las dos ediciones, la vieja y la nueva, y con dos compiladores. Lo que un compilador acepta como añadido suyo, el otro lo rechaza.
+5. En las cabeceras, seguir en C++11 hasta que los dos equipos puedan cambiar. Lo nuevo va en los `.cpp`, o detrás de una macro de prueba de rasgo.
+
+El paso que se suele saltar es el 4, y es el único que encuentra un cambio como el de `apuntar`.
+
+</Solucion>
+
+</Ejercicio>

@@ -128,7 +128,11 @@ it('cuándo compensa tener una tabla por estado, en líneas y en tiempo', async 
   const porMudanza = ((muchas[2] ?? 0) - quietas) / 40_000;
   const texto = await capitulo();
   expect(texto).toContain(`Cada mudanza cuesta ${escrito(porMudanza, 1)} líneas`);
-  expect(texto).toContain(`no ganaría hasta un ${Math.round(75 / Number(porMudanza.toFixed(1)))} %`);
+  const porCambio = ((muchas[1] ?? 0) - dentro) / 40_000;
+  expect(texto).toContain(
+    `y cuesta ${escrito(porCambio, 1)} líneas. Con una diferencia de ${escrito(porMudanza - porCambio, 1)}`,
+  );
+  expect(Math.round((dentro - quietas) / (porMudanza - porCambio) / 1000)).toBe(90);
   expect((dentro / aparte).toFixed(1)).toBe('3.8');
 
   const [[, enNave = 0, enTablas = 0, enColumna = 0] = [], , cinco = [], , , cuarenta = []] = enTiempo;
@@ -136,7 +140,10 @@ it('cuándo compensa tener una tabla por estado, en líneas y en tiempo', async 
   expect(texto).toContain(`salen a ${escrito((enNave / dentro) * 1e6, 1)} ns cada una`);
   expect(texto).toContain(`tarda ${Math.floor(nsPorMudanza)} ns`);
   expect(texto).toContain(`Suman ${escrito(enNave - enTablas, 2)} ms`);
-  expect(((enNave - enTablas) * 1e6) / nsPorMudanza / 100).toBeCloseTo(41, 0);
+  const nsPorCambio = (((cuarenta[1] ?? 0) - enNave) / 40_000) * 1e6;
+  expect(texto).toContain(`Cambiar el \`enum\` son ${Math.round(nsPorCambio)}`);
+  expect(Math.floor(nsPorMudanza - nsPorCambio)).toBe(90);
+  expect(Math.round(((enNave - enTablas) * 1e6) / (nsPorMudanza - nsPorCambio) / 100)).toBe(46);
   expect(enNave / enTablas).toBeGreaterThan(5);
   expect(enColumna).toBeGreaterThan(enNave);
   expect(Math.abs((cinco[1] ?? 0) - (cinco[2] ?? 0))).toBeLessThan(0.1);

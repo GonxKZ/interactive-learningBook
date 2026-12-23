@@ -1,0 +1,27 @@
+{
+  "id": "rx-ptx-en-linea",
+  "titulo": "Una línea de PTX dentro de C++",
+  "archivo": "carril.cu",
+  "region": "carril",
+  "capas": [
+    { "id": "ptx", "genera": "ptx" },
+    { "id": "sass", "genera": "sass" }
+  ],
+  "notas": [
+    {
+      "capa": "ptx",
+      "contiene": "mov.u32 %r1, %laneid;",
+      "texto": "La línea escrita a mano. nvcc ha puesto `%r1` donde decía `%0`, y ha copiado lo demás sin mirarlo."
+    },
+    {
+      "capa": "ptx",
+      "contiene": "mad.lo.s32",
+      "texto": "La cuenta de C++ de alrededor, `carril() * 7 + 1`. Usa el mismo registro."
+    },
+    {
+      "capa": "sass",
+      "contiene": "SR_LANEID",
+      "texto": "`mov` ha pasado a ser `S2R`, que es la instrucción que lee los registros especiales."
+    }
+  ]
+}

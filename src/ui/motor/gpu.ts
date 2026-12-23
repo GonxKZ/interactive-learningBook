@@ -5,9 +5,23 @@ export interface Programa {
   readonly u: (nombre: string) => WebGLUniformLocation | null;
   /** Pone un entero, si no lo tenía ya. El programa ha de estar en uso. */
   readonly entero: (nombre: string, valor: number) => void;
+  /** Si ya está compilado. Preguntarlo no hace esperar a nadie; usarlo antes de tiempo para la página. */
+  readonly listo: () => boolean;
 }
 
+const COMPLETION_STATUS_KHR = 0x91b1;
+
 export type Gl = WebGL2RenderingContext;
+
+/**
+ * Si no hay tarjeta gráfica y lo pinta todo el procesador. Chrome tiene una opción para no dar el contexto en ese caso,
+ * pero no siempre la cumple, así que se mira cómo se llama quien pinta.
+ */
+export function pintaElProcesador(gl: Gl): boolean {
+  const ficha = gl.getExtension('WEBGL_debug_renderer_info');
+  const quien: unknown = gl.getParameter(ficha === null ? gl.RENDERER : ficha.UNMASKED_RENDERER_WEBGL);
+  return /swiftshader|llvmpipe|softpipe|software|basic render/iu.test(String(quien));
+}
 
 export function crearPrograma(
   gl: Gl,
@@ -23,6 +37,7 @@ export function crearPrograma(
     gl.compileShader(sombreador);
     return sombreador;
   };
+  const enParalelo = gl.getExtension('KHR_parallel_shader_compile') !== null;
   const programa = gl.createProgram();
   const partes = [compilar(gl.VERTEX_SHADER, vertices), compilar(gl.FRAGMENT_SHADER, fragmentos)];
   for (const parte of partes) gl.attachShader(programa, parte);
@@ -34,7 +49,7 @@ export function crearPrograma(
     // Preguntar por el enlace obliga a esperar a que acabe de compilar: se deja para el primer uso.
     if (!comprobado) {
       comprobado = true;
-      if (gl.getProgramParameter(programa, gl.LINK_STATUS) !== true)
+      if (gl.getProgramParameter(programa, gl.LINK_STATUS) !== true && !gl.isContextLost())
         throw new Error(
           [gl.getProgramInfoLog(programa), ...partes.map((p) => gl.getShaderInfoLog(p))].join('\n'),
         );
@@ -53,6 +68,7 @@ export function crearPrograma(
       enteros.set(nombre, valor);
       gl.uniform1i(u(nombre), valor);
     },
+    listo: () => !enParalelo || gl.getProgramParameter(programa, COMPLETION_STATUS_KHR) !== false,
   };
 }
 

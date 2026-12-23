@@ -7,7 +7,7 @@
  *
  * Cada color sale ya como se verá en pantalla. Así una línea de tinta pesa lo mismo que la que pinta el navegador.
  */
-import { CRUCE, EMPUJE, LUZ_CON_HUECO, TINTE_DE_LA_LUZ } from '#dominio/grabado/letra.ts';
+import { CRUCE, EMPUJE, LUZ_CON_HUECO, PARTE_DE_LETRA, TINTE_DE_LA_LUZ } from '#dominio/grabado/letra.ts';
 import { CONTORNO, PASO_MINIMO, TONO_DE_CRUCE, TONO_MAXIMO } from '#dominio/grabado/rayado.ts';
 import { MATERIALES } from '#dominio/montaje/montaje.ts';
 import { POR_NIVEL } from './nivel.ts';
@@ -508,12 +508,21 @@ layout(location=0) in vec3 a_en; layout(location=1) in vec2 a_uv; layout(locatio
 layout(location=4) in vec4 a_rotulo;   // desde el centro del texto, y medio texto: en altos de letra
 layout(location=5) in vec3 a_centro; layout(location=6) in vec3 a_lado; layout(location=7) in vec3 a_alto;   // en medio del texto, y de ahí a su derecha y a su borde de arriba
 uniform mat4 u_vp; uniform vec4 u_nivel; uniform vec4 u_encaje; uniform vec2 u_despiece; uniform sampler2D u_piezas; uniform vec3 u_centro; uniform vec3 u_haciaLuz; uniform vec4 u_desde;
+uniform vec4 u_legible;   // lo que mide el lienzo en la página, la letra más pequeña que se enseña y si se mueve la cámara
+flat out float v_seLee;
 out vec3 v_rel; out vec2 v_uv; out float v_fase; out vec2 v_rotulo; flat out vec2 v_medio; flat out float v_tinta; flat out float v_resalte; flat out vec2 v_cuerpo; flat out float v_luz;
 flat out vec3 v_enMedio; flat out vec3 v_aLoAncho; flat out vec3 v_aLoAlto;   // el texto entero, en la imagen: de 0 a 1 y con su profundidad
 ${NUMERO_DE_CUERPO}
 vec3 girar(vec3 v, vec4 q){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 vec3 visto(vec3 p){ return girar(p, u_encaje) * u_nivel.w + u_nivel.xyz; }
 vec3 enLaImagen(vec3 p){ vec4 q = u_vp * vec4(visto(p), 1.); return q.xyz / max(q.w, 1e-6) * .5 + .5; }
+/* Cuánto se enseña un texto, por lo que mide su letra tal como se ve. Es la cuenta de altoDeLetra. */
+float seLee(vec3 centro){
+  vec2 ancho = (enLaImagen(centro + a_lado) - enLaImagen(centro - a_lado)).xy * u_legible.xy; vec2 alto = (enLaImagen(centro + a_alto) - enLaImagen(centro - a_alto)).xy * u_legible.xy;
+  float mide = abs(ancho.x * alto.y - ancho.y * alto.x) / max(length(ancho), 1e-6) * ${PARTE_DE_LETRA};
+  // Con la cámara quieta, está o no está, como en la estampa. En movimiento, entre 9 píxeles y 8 y medio se va apagando.
+  float desde = u_legible.z * (1. - .055 * u_legible.w) - .01; return clamp((mide - desde) / (u_legible.z - desde), 0., 1.);
+}
 void main(){
   float t = clamp(u_despiece.x * u_despiece.y - a_aparte.w, 0., 1.); int pieza = int(a_pieza.x);
   vec3 lleva = a_aparte.xyz * t * t * (3. - 2. * t) + texelFetch(u_piezas, ivec2(pieza, 1), 0).xyz; v_rel = visto(a_en + lleva);
@@ -521,13 +530,14 @@ void main(){
   v_uv = a_uv; v_tinta = a_pieza.y; v_rotulo = a_rotulo.xy; v_medio = a_rotulo.zw; v_resalte = texelFetch(u_piezas, ivec2(pieza, 0), 0).x;
   v_fase = u_desde.w > 0. ? clamp(length(v_rel - u_desde.xyz) / u_desde.w, 0., 1.) : .5 - .5 * clamp(dot(v_rel - u_centro, u_haciaLuz) / .3, -1., 1.);
   v_cuerpo = numeroDe(uint(a_pieza.z + .5)); v_luz = a_pieza.w;
+  v_seLee = seLee(a_centro + lleva);
   // Del revés no se lee: es la cara de atrás de una hoja.
-  gl_Position = v_aLoAncho.x * v_aLoAlto.y > v_aLoAncho.y * v_aLoAlto.x ? u_vp * vec4(v_rel, 1.) : vec4(2., 2., 2., 1.);
+  gl_Position = v_seLee > 0. && v_aLoAncho.x * v_aLoAlto.y > v_aLoAncho.y * v_aLoAlto.x ? u_vp * vec4(v_rel, 1.) : vec4(2., 2., 2., 1.);
 }`;
 
 export const LETRA = `#version 300 es
 precision highp float; precision highp sampler2D;
-in vec3 v_rel; in vec2 v_uv; in float v_fase; in vec2 v_rotulo; flat in vec2 v_medio; flat in float v_tinta; flat in float v_resalte; flat in vec2 v_cuerpo; flat in float v_luz;
+flat in float v_seLee; in vec3 v_rel; in vec2 v_uv; in float v_fase; in vec2 v_rotulo; flat in vec2 v_medio; flat in float v_tinta; flat in float v_resalte; flat in vec2 v_cuerpo; flat in float v_luz;
 flat in vec3 v_enMedio; flat in vec3 v_aLoAncho; flat in vec3 v_aLoAlto;
 uniform vec4 u_corte; uniform float u_conCorte; uniform sampler2D u_atlas; uniform sampler2D u_suma; uniform sampler2D u_fondo; uniform sampler2D u_marca;
 uniform vec3 u_tinta; uniform vec3 u_acento; uniform vec3 u_papel; uniform vec3 u_sobre; uniform vec3 u_dato; uniform float u_materia; uniform float u_foco;
@@ -537,9 +547,10 @@ const float MEDIO = .179;              // sobre esta claridad, el negro y el bla
 float luminancia(vec3 c){ return dot(c, vec3(.2126, .7152, .0722)); }
 vec3 aPantalla(vec3 c){ return mix(c * 12.92, 1.055 * pow(max(c, 0.), vec3(1. / 2.4)) - .055, step(.0031308, c)); }
 vec3 deLaPantalla(vec3 c){ return mix(c / 12.92, pow((c + .055) / 1.055, vec3(2.4)), step(.04045, c)); }
+bool esOscuro(){ return u_papel.r + u_papel.g + u_papel.b < 1.5; }
 /* En el grabado, la letra que se lee en una cara con esta luz. Es la cuenta de colorDeLetra. */
 vec3 enElGrabado(float luz){
-  bool oscuro = u_papel.r + u_papel.g + u_papel.b < 1.5; float cruce = oscuro ? ${CRUCE.oscuro} : ${CRUCE.claro}; vec3 suyo = vec3(oscuro ? 1. : 0.);
+  bool oscuro = esOscuro(); float cruce = oscuro ? ${CRUCE.oscuro} : ${CRUCE.claro}; vec3 suyo = vec3(oscuro ? 1. : 0.);
   if(luz <= cruce) return mix(u_tinta, suyo, clamp((luz - cruce + ${EMPUJE.antes}) / ${EMPUJE.durante}, 0., 1.));
   return mix(1. - suyo, u_sobre, clamp((luz - cruce) / ${EMPUJE.vuelta}, 0., 1.));
 }
@@ -558,7 +569,8 @@ void main(){
   float z = gl_FragCoord.z; vec2 cae = vec2(dFdx(z), dFdy(z)); float roce = (abs(cae.x) + abs(cae.y)) * 1.5 + 2e-6; float a = texture(u_atlas, v_uv, -.6).a;
   if(u_conCorte > .5 && dot(u_corte.xyz, v_rel) + u_corte.w > 0.) discard;
   float cuanto = smoothstep(0., 1., clamp(u_materia * 1.7 - v_fase * .7, 0., 1.)); bool esHueco = v_tinta > ${DEBAJO - 0.5};
-  // En la estampa, la serigrafía de un chip y la letra de lo encendido se leen por el hueco que dejan en el rayado.
+  // En la estampa, la letra se lee por el hueco que deja en el rayado. Quién lo deja es la cuenta de colorDelHuecoEnCss.
+  if(esHueco && v_tinta < ${DEBAJO + 0.5} && v_luz <= ${LUZ_CON_HUECO} && !esOscuro()) discard;
   // A medio camino, un recuadro de papel sobre la pieza oscura se vería como una mancha: se va en cuanto entra la materia.
   if(esHueco) a = (1. - smoothstep(0., .35, cuanto)) * smoothstep(${HOLGURA_DE_LETRA.toFixed(2)}, ${(HOLGURA_DE_LETRA * 0.7).toFixed(2)}, length(max(abs(v_rotulo) - v_medio, 0.)));
   if(a < .01) discard;
@@ -567,7 +579,7 @@ void main(){
     float g = float(i) * .7854; vec2 d = vec2(cos(g), sin(g)); vec2 al = mirar(vec3(uv + d * 2.5 * px, z + dot(cae, d * 2.5)), roce); aqui += al;
     libre += tapa(vec3(uv + d * px, z + dot(cae, d)), roce) ? 0. : .125;
   }
-  a *= libre * texelFetch(u_suma, ivec2(gl_FragCoord.xy), 0).a; if(a < .004) discard;
+  a *= v_seLee * libre * texelFetch(u_suma, ivec2(gl_FragCoord.xy), 0).a; if(a < .004) discard;
   if(esHueco){ o_color = vec4(v_tinta > ${DEBAJO + 1.5} ? u_papel : mix(u_papel, u_acento, v_luz * ${TINTE_DE_LA_LUZ}), 1.) * a; return; }
   bool delDato = v_tinta > .5 && v_tinta < 1.5; vec3 c = u_tinta;
   // La serigrafía clara va sobre su hueco, que es papel. La del color del dato no se vería sobre el dato.

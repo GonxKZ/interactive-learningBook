@@ -1,24 +1,84 @@
-/** Todos los programas del motor. Se mandan compilar a la vez, y nadie espera a uno hasta que lo usa. */
+/**
+ * Los programas del motor, que se compilan de uno en uno. Todos a la vez tardan más, y mientras tanto el navegador no
+ * presenta ni un fotograma: ni el del texto que se está leyendo.
+ */
 import { crearPrograma } from './gpu.ts';
 import type { Gl, Programa } from './gpu.ts';
 import * as sombreadores from './sombreadores.ts';
 
-export function crearProgramas(gl: Gl): Readonly<Record<string, Programa>> {
-  const { VERTICES, SOLIDO, SOMBRA, IDENTIDAD, SILUETA, PANTALLA } = sombreadores;
-  // Los que llevan `CORTE` calculan la sección píxel a píxel: solo se usan con lo que el corte parte.
-  return {
-    solido: crearPrograma(gl, VERTICES, SOLIDO),
-    solidoCorte: crearPrograma(gl, VERTICES, SOLIDO, 'CORTE'),
-    sombra: crearPrograma(gl, VERTICES, SOMBRA),
-    sombraCorte: crearPrograma(gl, VERTICES, SOMBRA, 'CORTE'),
-    identidad: crearPrograma(gl, VERTICES, IDENTIDAD),
-    identidadCorte: crearPrograma(gl, VERTICES, IDENTIDAD, 'CORTE'),
-    papel: crearPrograma(gl, VERTICES, SILUETA, 'PAPEL'),
-    papelCorte: crearPrograma(gl, VERTICES, SILUETA, 'PAPEL', 'CORTE'),
-    difuminar: crearPrograma(gl, PANTALLA, sombreadores.DIFUMINAR),
-    letra: crearPrograma(gl, sombreadores.LETRA_VERTICES, sombreadores.LETRA),
-    rincones: crearPrograma(gl, PANTALLA, sombreadores.RINCONES),
-    reunir: crearPrograma(gl, PANTALLA, sombreadores.REUNIR),
-    revelar: crearPrograma(gl, PANTALLA, sombreadores.REVELAR),
-  };
+const { VERTICES, SOLIDO, SOMBRA, IDENTIDAD, SILUETA, PANTALLA } = sombreadores;
+
+type Receta = readonly [vertices: string, fragmentos: string, ...opciones: readonly string[]];
+
+/** En el orden en que se compilan: primero, los que hacen falta para la primera imagen y para saber qué se toca. */
+const RECETAS: ReadonlyMap<string, Receta> = new Map([
+  ['solido', [VERTICES, SOLIDO]],
+  ['sombra', [VERTICES, SOMBRA]],
+  ['papel', [VERTICES, SILUETA, 'PAPEL']],
+  ['difuminar', [PANTALLA, sombreadores.DIFUMINAR]],
+  ['rincones', [PANTALLA, sombreadores.RINCONES]],
+  ['reunir', [PANTALLA, sombreadores.REUNIR]],
+  ['revelar', [PANTALLA, sombreadores.REVELAR]],
+  ['letra', [sombreadores.LETRA_VERTICES, sombreadores.LETRA]],
+  ['identidad', [VERTICES, IDENTIDAD]],
+  // Calculan la sección píxel a píxel: solo se usan con lo que un corte parte.
+  ['solidoCorte', [VERTICES, SOLIDO, 'CORTE']],
+  ['sombraCorte', [VERTICES, SOMBRA, 'CORTE']],
+  ['papelCorte', [VERTICES, SILUETA, 'PAPEL', 'CORTE']],
+  ['identidadCorte', [VERTICES, IDENTIDAD, 'CORTE']],
+]);
+const esDelCorte = (nombre: string): boolean => nombre.endsWith('Corte');
+export const NOMBRES: readonly string[] = [...RECETAS.keys()];
+
+export class Programas {
+  private readonly gl: Gl;
+  private readonly hechos = new Map<string, Programa>();
+  private readonly quedan = [...NOMBRES];
+  /** El que está compilando la tarjeta. */
+  private enMarcha: { readonly nombre: string; readonly programa: Programa } | null = null;
+
+  constructor(gl: Gl) {
+    this.gl = gl;
+  }
+
+  /** Si ya están todos o, sin `conCorte`, todos menos los del corte. */
+  estan(conCorte: boolean): boolean {
+    const faltan = this.enMarcha === null ? this.quedan : [this.enMarcha.nombre, ...this.quedan];
+    return faltan.every((nombre) => !conCorte && esDelCorte(nombre));
+  }
+
+  /** Si ese se puede usar sin esperar a la tarjeta. */
+  esta(nombre: string): boolean {
+    return this.hechos.has(nombre) && this.enMarcha?.nombre !== nombre;
+  }
+
+  /**
+   * Si el último ya está, empieza el siguiente; los del corte, solo si se piden. Se llama en cada fotograma y no espera a
+   * nadie.
+   */
+  avanzar(conCorte: boolean): void {
+    if (this.enMarcha !== null) {
+      const { programa } = this.enMarcha;
+      if (!programa.listo()) return;
+      this.enMarcha = null;
+      // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
+      programa.u('u_vp');
+    }
+    const nombre = this.quedan.find((uno) => conCorte || !esDelCorte(uno));
+    if (nombre !== undefined) this.enMarcha = { nombre, programa: this.crear(nombre) };
+  }
+
+  /** El que se pide. Si aún no está, la página se para hasta que esté. */
+  dar(nombre: string): Programa {
+    return this.hechos.get(nombre) ?? this.crear(nombre);
+  }
+
+  private crear(nombre: string): Programa {
+    const receta = RECETAS.get(nombre);
+    if (receta === undefined) throw new Error(`No hay ningún programa «${nombre}»`);
+    const programa = crearPrograma(this.gl, ...receta);
+    this.hechos.set(nombre, programa);
+    this.quedan.splice(this.quedan.indexOf(nombre), 1);
+    return programa;
+  }
 }

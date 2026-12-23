@@ -108,7 +108,7 @@ function conValor(dato: DatoEnMemoria, valor: Valor): DatoEnMemoria {
 /** El texto con un byte cambiado. */
 function conByte(dato: DatoEnMemoria, byte: number, valor: Valor): DatoEnMemoria {
   if (valor.clase === 'puntero' || !cabe(valor, { ...dato, tipo: 'char', bytes: 1 })) throw new NoSeSabe();
-  if (byte >= dato.bytes) throw new NoSeSabe();
+  if (dato.bytes === null || byte >= dato.bytes) throw new NoSeSabe();
   const base = (dato.representacion ?? '').padEnd(dato.bytes * 2, '_');
   const nuevo = (valor.numero & 0xff).toString(16).padStart(2, '0');
   const representacion = base.slice(0, byte * 2) + nuevo + base.slice(byte * 2 + 2);

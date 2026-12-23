@@ -107,7 +107,14 @@ export function leerListado(texto: string): Listado {
     } else if (DATOS.has(nombre)) {
       const enCodigo = incrustado || traeCodigo.has(seccion);
       if (enCodigo) traeCodigo.add(seccion);
-      lineas.push({ ...comun, enCodigo, clase: 'dato', seccion, simbolo: null, punto: enCodigo ? punto : null });
+      lineas.push({
+        ...comun,
+        enCodigo,
+        clase: 'dato',
+        seccion,
+        simbolo: null,
+        punto: enCodigo ? punto : null,
+      });
     }
   }
   const propias = lineas.filter((linea) => !AJENAS.test(linea.seccion));
@@ -119,7 +126,8 @@ export function leerListado(texto: string): Listado {
   );
   return {
     lineas: propias.filter(
-      ({ clase, simbolo }) => clase !== 'etiqueta' || simbolo?.startsWith('.L') !== true || usadas.has(simbolo),
+      ({ clase, simbolo }) =>
+        clase !== 'etiqueta' || simbolo?.startsWith('.L') !== true || usadas.has(simbolo),
     ),
     conCodigo: [...conCodigo].filter((una) => !AJENAS.test(una)),
   };

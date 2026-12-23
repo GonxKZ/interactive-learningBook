@@ -110,9 +110,20 @@ function mudo(vivo: Element): Element {
   return copia;
 }
 
+/**
+ * Astro deja hojas de estilo entre los párrafos. Copiada, una hoja con `@layer` hace que Chrome vuelva a cargar todas
+ * las letras del libro, al poner la copia y al quitarla. Se copian vacías: su sitio cuenta para saber qué sigue a qué.
+ */
+function sinEstilos(copia: Element): void {
+  for (const uno of [copia, ...copia.querySelectorAll('style, link')])
+    if (uno.matches('style')) uno.textContent = '';
+    else if (uno.matches('link')) uno.removeAttribute('href');
+}
+
 function copiaDe(elemento: Element): Element {
   const copia = elemento.cloneNode(true);
   if (!(copia instanceof Element)) throw new TypeError('Un bloque del texto es un elemento');
+  sinEstilos(copia);
   for (const dentro of copia.querySelectorAll('*')) mudo(dentro);
   return sinIdentificadores(mudo(copia));
 }

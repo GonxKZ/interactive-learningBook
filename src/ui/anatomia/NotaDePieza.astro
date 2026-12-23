@@ -38,71 +38,73 @@ if (alcance !== null && obra !== undefined) {
 ---
 
 <li class="papelito" id={id} data-nota={pieza.id}>
-  <p class="papelito__nombre">
-    <span data-nombre>
-      <Marcado texto={pieza.nombre} />
-    </span>
-    <span class="papelito__lugar">{lugar}</span>
-  </p>
-  <p id={`${id}-que-es`} data-que-es>
-    <Marcado texto={queEs} />
-  </p>
-  <p>
-    <b>Por qué está.</b> <Marcado texto={porQue} />
-  </p>
-  {detalle.map((parrafo) => (
-    <p>
-      <Marcado texto={parrafo} />
+  <div class="papelito__texto">
+    <p class="papelito__nombre">
+      <span data-nombre>
+        <Marcado texto={pieza.nombre} />
+      </span>
+      <span class="papelito__lugar">{lugar}</span>
+      {/* Al tocar un trozo, aquí se dice qué pieza lo rodea en ese sitio. */}
+      <span class="papelito__dentro" data-dentro hidden={madre === undefined}>
+        {madre !== undefined && (
+          <>
+            dentro de{' '}
+            <a href={`#${idDe(madre.id)}`} data-ir={madre.id}>
+              <Marcado texto={madre.nombre} />
+            </a>
+          </>
+        )}
+      </span>
     </p>
-  ))}
-  {sinElla !== undefined && (
-    <p>
-      <b>Si faltara.</b> <Marcado texto={sinElla} />
+    <p id={`${id}-que-es`} data-que-es>
+      <Marcado texto={queEs} />
     </p>
-  )}
-  {vinculos.length > 0 && (
-    <ul class="papelito__vinculos">
-      {vinculos.map(({ otra, verbo, explicacion }) => (
-        <li data-vinculo>
-          <span class="papelito__verbo">{verbo}</span>{' '}
-          <a href={`#${idDe(otra)}`} data-ir={otra}>
-            <Marcado texto={nombreDe(otra)} />
-          </a>
-          <span class="papelito__explicacion">
-            <Marcado texto={explicacion} />
-          </span>
-        </li>
-      ))}
-    </ul>
-  )}
-  <p class="papelito__pie">
-    {/* Al tocar un trozo, aquí se dice qué pieza lo rodea en ese sitio. */}
-    <span data-dentro hidden={madre === undefined}>
-      {madre !== undefined && (
-        <>
-          Dentro de{' '}
-          <a href={`#${idDe(madre.id)}`} data-ir={madre.id}>
-            <Marcado texto={madre.nombre} />
-          </a>
-        </>
-      )}
-    </span>
-    <span>
-      {FICHAS_EPISTEMICAS[categoria].etiqueta}
-      {cita !== undefined && obra !== undefined && (
-        <>
-          {': '}
-          <a
-            href={direccionDe(`recurso:${cita.recurso}`, import.meta.env.BASE_URL)}
-            data-abre={`recurso:${cita.recurso}`}
-            data-elemento={`recurso:${cita.recurso}`}
-            data-lugar={cita.lugar}
-          >
-            {obra.titulo}
-          </a>
-          , <Marcado texto={cita.lugar} />
-        </>
-      )}
-    </span>
-  </p>
+    <p>
+      <b>Por qué está.</b> <Marcado texto={porQue} />
+    </p>
+    {detalle.map((parrafo) => (
+      <p>
+        <Marcado texto={parrafo} />
+      </p>
+    ))}
+    {sinElla !== undefined && (
+      <p>
+        <b>Si faltara.</b> <Marcado texto={sinElla} />
+      </p>
+    )}
+    {vinculos.length > 0 && (
+      <ul class="papelito__vinculos">
+        {vinculos.map(({ otra, verbo, explicacion }) => (
+          <li data-vinculo>
+            <span class="papelito__verbo">{verbo}</span>{' '}
+            <a href={`#${idDe(otra)}`} data-ir={otra}>
+              <Marcado texto={nombreDe(otra)} />
+            </a>
+            <span class="papelito__explicacion">
+              <Marcado texto={explicacion} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    )}
+    <p class="papelito__pie">
+      <span>
+        {FICHAS_EPISTEMICAS[categoria].etiqueta}
+        {cita !== undefined && obra !== undefined && (
+          <>
+            {': '}
+            <a
+              href={direccionDe(`recurso:${cita.recurso}`, import.meta.env.BASE_URL)}
+              data-abre={`recurso:${cita.recurso}`}
+              data-elemento={`recurso:${cita.recurso}`}
+              data-lugar={cita.lugar}
+            >
+              {obra.titulo}
+            </a>
+            , <Marcado texto={cita.lugar} />
+          </>
+        )}
+      </span>
+    </p>
+  </div>
 </li>

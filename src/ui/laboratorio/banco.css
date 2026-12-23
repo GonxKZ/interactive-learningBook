@@ -397,9 +397,18 @@
         0 2px 3px -1px var(--sombra-leve);
     }
 
-    /* La tira va con la segunda, que es la que tiene encima. */
+    /* La tira va con la segunda, que es la que tiene encima. Detrás de una rejilla no la seguiría: van en bloque. */
+    .banco__historias[data-dos] {
+      display: block;
+    }
+
+    .banco__historias[data-dos] > .banco__historia + .banco__historia {
+      margin-block-start: var(--e4);
+    }
+
     .banco__historias[data-dos] + .tira {
       break-before: avoid;
+      break-inside: avoid;
     }
   }
 

@@ -337,6 +337,28 @@ test('en el libro, una respuesta de más de una página se tapa con una solapa q
   expect(await page.evaluate(laminasQueNoCaben)).toEqual([]);
 });
 
+for (const ventana of [
+  { ancho: 390, alto: 844, letra: 100 },
+  { ancho: 320, alto: 568, letra: 100 },
+]) {
+  test(`a ${ventana.ancho} × ${ventana.alto}, con dos historias la tira va entera con la segunda, midan lo que midan`, async ({
+    page,
+  }) => {
+    const { origen, pagina } = await abiertas().ponerEnElLibro('ins-muestra');
+    await abrirElLibro(page, `${origen}${pagina}`, ventana);
+    const hoja = await page.addStyleTag({ content: '/* el alto lo pone cada vuelta */' });
+    const mal: string[] = [];
+    for (let alto = 40; alto < ventana.alto; alto += 12) {
+      await hoja.evaluate((suya, medida) => {
+        suya.textContent = `.banco__dibujo { block-size: min(${medida}px, var(--alto-de-dibujo)); overflow: hidden }`;
+      }, alto);
+      const defectos = await page.evaluate(laminasQueNoCaben);
+      mal.push(...defectos.filter((uno) => /su tira|la tira/u.test(uno)).map((uno) => `${alto} px, ${uno}`));
+    }
+    expect(mal).toEqual([]);
+  });
+}
+
 test('dos momentos que solo se diferencian en un atributo se ven iguales', async ({ page }) => {
   const momento = (paso: number, fase: string) =>
     `<div data-momento="paso ${paso}"><p data-fase="${fase}">Hilo 1</p></div>`;

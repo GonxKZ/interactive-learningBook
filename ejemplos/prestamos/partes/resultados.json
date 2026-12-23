@@ -1,0 +1,53 @@
+{
+  "id": "prestamos/partes",
+  "huella": "ac9f9fd11eef2874b55e340428db9d2cd8110e9b74388bf68e4e88de177e9083",
+  "huellas": {
+    "manifiesto": "2d527bbccb5c7b34af9cceb55edd5e06ee27cba3902bfc9b574999627633fec2",
+    "archivos": [
+      {
+        "nombre": "campos.rs",
+        "huella": "e4afc8b6d163bd9efc0d18f605af47db3393dc2e7338b9349cf883df07038fe8"
+      },
+      {
+        "nombre": "casillas.rs",
+        "huella": "87eebf7ea668c24488d4a99e5564cd180814fed7ad8b0342c8c51c4af207022a"
+      },
+      {
+        "nombre": "casillas-bien.rs",
+        "huella": "bfeef54e9ba44f5915a930b34f88166a97e9bad0d9bcac34b7222831962e73ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:39.030Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "campos",
+      "orden": "rustc --edition 2024 campos.rs && ./campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada: [9, 10]\n",
+      "errores": ""
+    },
+    {
+      "id": "casillas",
+      "orden": "rustc --edition 2024 casillas.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `notas` as mutable more than once at a time\n --> casillas.rs:4:21\n  |\n3 |     let una = &mut notas[0];\n  |                    ----- first mutable borrow occurs here\n4 |     let otra = &mut notas[2];\n  |                     ^^^^^ second mutable borrow occurs here\n5 |     std::mem::swap(una, otra);\n  |                    --- first borrow later used here\n  |\n  = help: use `.split_at_mut(position)` to obtain two mutable non-overlapping sub-slices\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "partido",
+      "orden": "rustc --edition 2024 casillas-bien.rs && ./casillas-bien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[9, 8, 7]\n",
+      "errores": ""
+    }
+  ]
+}

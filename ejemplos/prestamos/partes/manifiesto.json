@@ -1,0 +1,43 @@
+{
+  "id": "prestamos/partes",
+  "titulo": "Prestar partes distintas",
+  "archivos": [
+    "campos.rs",
+    "casillas.rs",
+    "casillas-bien.rs"
+  ],
+  "pasos": [
+    {
+      "id": "campos",
+      "titulo": "Dos campos",
+      "orden": "rustc --edition 2024 campos.rs && ./campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada: [9, 10]"
+        }
+      }
+    },
+    {
+      "id": "casillas",
+      "titulo": "Dos casillas",
+      "orden": "rustc --edition 2024 casillas.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    },
+    {
+      "id": "partido",
+      "titulo": "Partir el vector en dos",
+      "orden": "rustc --edition 2024 casillas-bien.rs && ./casillas-bien",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[9, 8, 7]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

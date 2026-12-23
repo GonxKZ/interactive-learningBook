@@ -1,0 +1,43 @@
+{
+  "id": "prestamos/ultimo-uso",
+  "titulo": "Dónde acaba un préstamo",
+  "archivos": [
+    "ultimo.rs",
+    "rama.rs",
+    "con-drop.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ultimo",
+      "titulo": "Añadir después del último uso",
+      "orden": "rustc --edition 2024 ultimo.rs && ./ultimo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n4"
+        }
+      }
+    },
+    {
+      "id": "rama",
+      "titulo": "Añadir en la rama donde no hay préstamo",
+      "orden": "rustc --edition 2024 rama.rs && ./rama",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2"
+        }
+      }
+    },
+    {
+      "id": "con-drop",
+      "titulo": "Un último uso que no se ve",
+      "orden": "rustc --edition 2024 con-drop.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    }
+  ],
+  "determinista": true
+}

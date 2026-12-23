@@ -1,0 +1,41 @@
+{
+  "id": "prestamos/ej-negativa",
+  "huella": "a82ddcd6cba9f00b8adcb733f4b2d537cd81400fa3514a5965b4de9171f491ac",
+  "huellas": {
+    "manifiesto": "057e065a9c72752e6b22e19459512608265bbf71995b0df07c1fd07e7cc82f02",
+    "archivos": [
+      {
+        "nombre": "original.rs",
+        "huella": "2be6ea492085e011a3208a6a6bfe9ced6ae19b081fa10f88c39d0d09f79307c1"
+      },
+      {
+        "nombre": "arreglada.rs",
+        "huella": "2aeaa513357990930fca6de45c41e83feda0474c6d4d67dec23f14f543099e30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:28.189Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "original",
+      "orden": "rustc --edition 2024 original.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `*notas` as mutable more than once at a time\n --> original.rs:7:5\n  |\n1 | fn primera_negativa(notas: &mut Vec<i32>) -> &mut i32 {\n  |                            - let's call the lifetime of this reference `'1`\n2 |     for nota in notas.iter_mut() {\n  |                 ----- first mutable borrow occurs here\n3 |         if *nota < 0 {\n4 |             return nota;\n  |                    ---- returning this value requires that `*notas` is borrowed for `'1`\n...\n7 |     notas.push(-1);\n  |     ^^^^^ second mutable borrow occurs here\n\nerror[E0499]: cannot borrow `*notas` as mutable more than once at a time\n --> original.rs:8:5\n  |\n1 | fn primera_negativa(notas: &mut Vec<i32>) -> &mut i32 {\n  |                            - let's call the lifetime of this reference `'1`\n2 |     for nota in notas.iter_mut() {\n  |                 ----- first mutable borrow occurs here\n3 |         if *nota < 0 {\n4 |             return nota;\n  |                    ---- returning this value requires that `*notas` is borrowed for `'1`\n...\n8 |     notas.last_mut().unwrap()\n  |     ^^^^^ second mutable borrow occurs here\n\nerror: aborting due to 2 previous errors\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    },
+    {
+      "id": "arreglada",
+      "orden": "rustc --edition 2024 arreglada.rs && ./arreglada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[7, 0, 9, 5]\n",
+      "errores": ""
+    }
+  ]
+}

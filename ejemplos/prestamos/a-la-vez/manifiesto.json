@@ -1,0 +1,61 @@
+{
+  "id": "prestamos/a-la-vez",
+  "titulo": "Mirar y cambiar a la vez",
+  "archivos": [
+    "recorrer.rs",
+    "juntar.cpp",
+    "juntar.rs",
+    "hilos.rs"
+  ],
+  "pasos": [
+    {
+      "id": "recorrer",
+      "titulo": "Añadir mientras se recorre",
+      "orden": "rustc --edition 2024 recorrer.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "juntar-cpp",
+      "titulo": "El mismo vector dos veces, en C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra juntar.cpp -o juntar && ./juntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    },
+    {
+      "id": "juntar-vigilado",
+      "titulo": "Lo mismo, con un vigilante de memoria",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address juntar.cpp -o juntar && ./juntar",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "juntar-rust",
+      "titulo": "El mismo vector dos veces, en Rust",
+      "orden": "rustc --edition 2024 juntar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0502]"
+      }
+    },
+    {
+      "id": "hilos",
+      "titulo": "Dos hilos que suman en el mismo sitio",
+      "orden": "rustc --edition 2024 hilos.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0499]"
+      }
+    }
+  ],
+  "determinista": true
+}

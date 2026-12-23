@@ -1,0 +1,74 @@
+{
+  "id": "prestamos/a-la-vez",
+  "huella": "782c34266d1a94054fb8a984aef309669436ccfcaf1e6a011112fa8339e250e1",
+  "huellas": {
+    "manifiesto": "51f9c017adf27d231291d4b216ea283865083bc7c1066966f39839d842ada519",
+    "archivos": [
+      {
+        "nombre": "recorrer.rs",
+        "huella": "8269cee2f09fa08b02267e243d2639f38fc4013e264443107f7c70aa24103854"
+      },
+      {
+        "nombre": "juntar.cpp",
+        "huella": "aec10b41752f63f3a09412e767aecbfb5b383c0ba9a5108bce0ff9cc0adb1d17"
+      },
+      {
+        "nombre": "juntar.rs",
+        "huella": "f1ee9f349019fd3909a644c479fcd7fce429f89b33c8a6c7e37046424530a1ae"
+      },
+      {
+        "nombre": "hilos.rs",
+        "huella": "b1a7f7809ff3665e0bab8257fe3bb30eeede5a2ef94c6387b099eb3efb8eac8b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:34:25.217Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "recorrer",
+      "orden": "rustc --edition 2024 recorrer.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `notas` as mutable because it is also borrowed as immutable\n --> recorrer.rs:5:13\n  |\n3 |     for nota in &notas {\n  |                 ------\n  |                 |\n  |                 immutable borrow occurs here\n  |                 immutable borrow later used here\n4 |         if *nota == 8 {\n5 |             notas.push(80);\n  |             ^^^^^^^^^^^^^^ mutable borrow occurs here\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "juntar-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra juntar.cpp -o juntar && ./juntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "6\n",
+      "errores": ""
+    },
+    {
+      "id": "juntar-vigilado",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=address juntar.cpp -o juntar && ./juntar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in anadir_todos(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> > const&) juntar.cpp:5\n    #1 ‹B+0x25c› in main juntar.cpp:12\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x252› in _start (juntar+0x1324) (BuildId: fbbc82ea3e082dcd9bc6972c9d8f3a2b1d391988)\n\n‹A› is located 4 bytes inside of 12-byte region [‹A-0x4›,‹A+0x8›)\nfreed by thread T0 here:\n    #0 ‹E› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹B+0x2d64› in std::__new_allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹B+0x2356› in std::allocator<int>::deallocate(int*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹B+0x2356› in std::allocator_traits<std::allocator<int> >::deallocate(std::allocator<int>&, int*, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:649\n    #4 ‹B+0x2356› in std::_Vector_base<int, std::allocator<int> >::_M_deallocate(int*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:396\n    #5 ‹B+0x283c› in std::vector<int, std::allocator<int> >::_Guard_alloc::~_Guard_alloc() /usr/include/c++/15/bits/stl_vector.h:1883\n    #6 ‹B+0x2190› in void std::vector<int, std::allocator<int> >::_M_realloc_append<int const&>(int const&) /usr/include/c++/15/bits/vector.tcc:640\n    #7 ‹B+0x13da› in std::vector<int, std::allocator<int> >::push_back(int const&) /usr/include/c++/15/bits/stl_vector.h:1427\n    #8 ‹B+0x4a› in anadir_todos(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> > const&) juntar.cpp:6\n    #9 ‹B+0x25c› in main juntar.cpp:12\n    #10 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹B-0x252› in _start (juntar+0x1324) (BuildId: fbbc82ea3e082dcd9bc6972c9d8f3a2b1d391988)\n\npreviously allocated by thread T0 here:\n    #0 ‹E-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹B+0x167d› in std::__new_allocator<int>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹B+0xf46› in std::allocator<int>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹B+0xf46› in std::allocator_traits<std::allocator<int> >::allocate(std::allocator<int>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹B+0xf46› in std::_Vector_base<int, std::allocator<int> >::_M_allocate(unsigned long) /usr/include/c++/15/bits/stl_vector.h:387\n    #5 ‹B+0x841› in void std::vector<int, std::allocator<int> >::_M_range_initialize_n<int const*, int const*>(int const*, int const*, unsigned long) /usr/include/c++/15/bits/stl_vector.h:1985\n    #6 ‹B+0x4e0› in std::vector<int, std::allocator<int> >::vector(std::initializer_list<int>, std::allocator<int> const&) /usr/include/c++/15/bits/stl_vector.h:712\n    #7 ‹B+0x234› in main juntar.cpp:11\n    #8 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #9 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #10 ‹B-0x252› in _start (juntar+0x1324) (BuildId: fbbc82ea3e082dcd9bc6972c9d8f3a2b1d391988)\n\nSUMMARY: AddressSanitizer: heap-use-after-free juntar.cpp:5 in anadir_todos(std::vector<int, std::allocator<int> >&, std::vector<int, std::allocator<int> > const&)\nShadow bytes around the buggy address:\n  ‹A-0x294›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x214›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x194›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x114›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x94›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x14›: fa fa[fd]fd fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x6c›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xec›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x16c›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1ec›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x26c›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "juntar-rust",
+      "orden": "rustc --edition 2024 juntar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0502]: cannot borrow `notas` as immutable because it is also borrowed as mutable\n --> juntar.rs:9:30\n  |\n9 |     anadir_todos(&mut notas, &notas);\n  |     ------------ ----------  ^^^^^^ immutable borrow occurs here\n  |     |            |\n  |     |            mutable borrow occurs here\n  |     mutable borrow later used by call\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0502`.\n"
+    },
+    {
+      "id": "hilos",
+      "orden": "rustc --edition 2024 hilos.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0499]: cannot borrow `cuenta` as mutable more than once at a time\n --> hilos.rs:7:22\n  |\n5 |     thread::scope(|ambito| {\n  |                    ------ has type `&'1 Scope<'1, '_>`\n6 |         ambito.spawn(|| cuenta += 1);\n  |         ----------------------------\n  |         |            |  |\n  |         |            |  first borrow occurs due to use of `cuenta` in closure\n  |         |            first mutable borrow occurs here\n  |         argument requires that `cuenta` is borrowed for `'1`\n7 |         ambito.spawn(|| cuenta += 1);\n  |                      ^^ ------ second borrow occurs due to use of `cuenta` in closure\n  |                      |\n  |                      second mutable borrow occurs here\n  |\nnote: requirement that the value outlives `'1` introduced here\n --> /rustc/48a229ceaefd4985c50990b14116b6d856af0985/library/std/src/thread/scoped.rs:203:34\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0499`.\n"
+    }
+  ]
+}

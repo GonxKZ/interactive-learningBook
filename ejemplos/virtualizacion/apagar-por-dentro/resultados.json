@@ -1,0 +1,29 @@
+{
+  "id": "virtualizacion/apagar-por-dentro",
+  "huella": "1762bf5b29657e62e0b2ab2f373b0dd36d0bc2d182b2b9c0ec319077f2877044",
+  "huellas": {
+    "manifiesto": "c095e1aa544a2342f231f8d87bb0286ec7e9791bb7edeedcc9f5d7816f426306",
+    "archivos": [
+      {
+        "nombre": "maquina.c",
+        "huella": "802600fd402b9adb6c5ba820b45144c338c98fd4dd9351a8523c553b20495405"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:47:27.815Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 maquina.c -o maquina && ./maquina",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelto al invitado\nhe vuelto: Interrupted system call\nva por la dirección 1, con las interrupciones apagadas\n",
+      "errores": ""
+    }
+  ]
+}

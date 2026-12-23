@@ -1,0 +1,33 @@
+{
+  "id": "virtualizacion/sin-ayuda",
+  "huella": "a379fe4c10720fc3a3c84626be46aa90a74634c59a22c1b6774273234e520429",
+  "huellas": {
+    "manifiesto": "886459ef30bd75cf584e377cab3a32e2e58dbd9e634c423245b02234ac6ec9e6",
+    "archivos": [
+      {
+        "nombre": "nucleo.s",
+        "huella": "fa0bb1721d7b1c731f7fa8a49adf853baa618f0ff826630ad07a352073ffa9c1"
+      },
+      {
+        "nombre": "hipervisor.c",
+        "huella": "9cdffe796c2c6697a3ffb4b751033b1c1f3f67b36ba2eac2ef4f964b03f5ce5f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:57.430Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -O2 hipervisor.c nucleo.s -o hipervisor && ./hipervisor",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "antes:   encendidas = 1\ndespués: encendidas = 0, y el encargo hecho 1 vez\n",
+      "errores": ""
+    }
+  ]
+}

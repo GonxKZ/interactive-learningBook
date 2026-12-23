@@ -1,0 +1,24 @@
+{
+  "id": "virtualizacion/cuantas-salidas",
+  "titulo": "Cuántas veces sale el procesador del invitado",
+  "archivos": [
+    "maquina.h",
+    "sumar.s",
+    "preguntar.s",
+    "contar.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar tres veces",
+      "orden": "as sumar.s -o sumar.o && objcopy -O binary sumar.o sumar.bin && as preguntar.s -o preguntar.o && objcopy -O binary preguntar.o preguntar.bin && gcc -std=c23 -Wall -O2 contar.c -o contar && ./contar && ./contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "salidas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

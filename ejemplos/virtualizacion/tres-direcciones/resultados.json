@@ -1,0 +1,45 @@
+{
+  "id": "virtualizacion/tres-direcciones",
+  "huella": "9c563dd98540e9281ea83b9878f91e28f3fdd27f39ab6413371f90c308767d5f",
+  "huellas": {
+    "manifiesto": "6e4576b5d01bdcc56bb2d6a3d0734daf9ac443e051af48080bb5a2418684258c",
+    "archivos": [
+      {
+        "nombre": "maquina.h",
+        "huella": "74dff84d28cfcbf2b96999232d717032b40be94fa2e6ade63ad2e96110730382"
+      },
+      {
+        "nombre": "invitado.s",
+        "huella": "1f3cd2004082594e279d222c96066b1eb1d0c067107100855a7fadeea46d0a5b"
+      },
+      {
+        "nombre": "direcciones.c",
+        "huella": "8a54f9bcd8dc99c8bf76662bbb61af3e49f96dae828b8ba47a6c85bdddc63ff7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:46:30.530Z",
+  "herramientas": {
+    "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.95
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "as invitado.s -o invitado.o && objcopy -O binary invitado.o invitado.bin && gcc -std=c23 -Wall -O2 direcciones.c -o direcciones && ./direcciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "virtual del invitado   ‹A›\n«física» del invitado  0x9a010\nvirtual del anfitrión  ‹B›\nel invitado ha sumado, y aquí se lee 42\ntras la mudanza, sigue sumando: 43\n",
+      "errores": ""
+    }
+  ]
+}

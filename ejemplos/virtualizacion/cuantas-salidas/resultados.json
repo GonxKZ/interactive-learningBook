@@ -1,0 +1,49 @@
+{
+  "id": "virtualizacion/cuantas-salidas",
+  "huella": "cd3cef00c82c5e5f8a3de4253956281f19e6334305ff7b8b159bd15358561015",
+  "huellas": {
+    "manifiesto": "472436f7a76eecb1ff2fb64b992fa35d17247d76762a1337e0588ccae3526d6e",
+    "archivos": [
+      {
+        "nombre": "maquina.h",
+        "huella": "74dff84d28cfcbf2b96999232d717032b40be94fa2e6ade63ad2e96110730382"
+      },
+      {
+        "nombre": "sumar.s",
+        "huella": "b69ca21ff946cdd34517eb6161419622a471f4369c113b78473316a3de6294f8"
+      },
+      {
+        "nombre": "preguntar.s",
+        "huella": "1e067273ffb6aa1c919ec387af1a7ce6634c4273860fed95743fe08f0f2f3820"
+      },
+      {
+        "nombre": "contar.c",
+        "huella": "c8488f08b0dd6e99ced05382dc2dd4182a9330a60fb575499bea84387eb1fed6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:46:28.173Z",
+  "herramientas": {
+    "as": "GNU assembler (GNU Binutils for Ubuntu) 2.46",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 56.29
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "as sumar.s -o sumar.o && objcopy -O binary sumar.o sumar.bin && as preguntar.s -o preguntar.o && objcopy -O binary preguntar.o preguntar.bin && gcc -std=c23 -Wall -O2 contar.c -o contar && ./contar && ./contar && ./contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un millón de sumas               7 salidas\nmil veces cpuid                1007 salidas\nun millón de sumas               8 salidas\nmil veces cpuid                1007 salidas\nun millón de sumas              27 salidas\nmil veces cpuid                1006 salidas\n",
+      "errores": ""
+    }
+  ]
+}

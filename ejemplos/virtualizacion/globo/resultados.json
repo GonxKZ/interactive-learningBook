@@ -1,0 +1,44 @@
+{
+  "id": "virtualizacion/globo",
+  "huella": "087898c22e089da490d6768784b34ec19ef52b423941b99a893a8f1b2efb5b82",
+  "huellas": {
+    "manifiesto": "2577f8a9efb6ebecc863bb13457f424f0239c353542eea384082a285c11819af",
+    "archivos": [
+      {
+        "nombre": "maquina.h",
+        "huella": "74dff84d28cfcbf2b96999232d717032b40be94fa2e6ade63ad2e96110730382"
+      },
+      {
+        "nombre": "invitado.c",
+        "huella": "fe6e4e55d79ff9bd7db5234b913144243ed96b80bcaf36aadc43703e69d45e97"
+      },
+      {
+        "nombre": "anfitrion.c",
+        "huella": "a8ffcb2ee59a6f15b132b02163b62d00aa81da240b5c6f86384d59af11dcc0a9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:46:31.976Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.95
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Os -ffreestanding -nostdlib -static -fno-pic -no-pie -mno-red-zone -mgeneral-regs-only -fno-stack-protector -fcf-protection=none -Wl,-Ttext=0x10000,-e,inicio,--oformat=binary,--build-id=none invitado.c -o invitado.bin && gcc -std=c23 -Wall -O2 anfitrion.c -o anfitrion && ./anfitrion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   2 MiB, recién creada\n  50 MiB, el invitado escribe en 48 MiB\n  50 MiB, el invitado ha liberado 40\n  18 MiB, el globo se ha quedado con 32\n          en esa página lee 0\n  18 MiB, el invitado ha tocado una del globo\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,597 @@
+Este programa quiere guardar dónde empieza y dónde acaba una lista de notas, y contar cuántas hay restando.
+
+<Codigo ejemplo="declaradores/coma" archivo="notas.cpp" resalta="5,7" />
+
+No compila, y el error señala la línea 7, que está bien:
+
+<Salida ejemplo="declaradores/coma" paso="gcc-clang" />
+
+Clang propone quitar el `&`, pero si le haces caso `ultima` pasa a ser un 5, que es el valor de la última nota, y la resta de la línea siguiente deja de tener sentido. El fallo está dos líneas más arriba. `int* primera, ultima;` ha declarado un puntero y un entero.
+
+Quien lo escribió leyó «dos `int*`». La gramática de C dice otra cosa, y es la misma que permite escribir esto, que sale tal cual en la norma <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.9, párr. 7" />:
+
+```c
+void (*signal(int, void (*)(int)))(int);
+```
+
+Las dos líneas se leen con las mismas cuatro reglas. Al final del capítulo las habrás usado en los dos sentidos, para leer y para escribir.
+
+## Un tipo para toda la línea y un declarador para cada nombre
+
+<Desarrolla tema="especificadores-y-declarador" />
+
+Una declaración tiene dos partes. Al principio van unas palabras como `int`, `const`, `unsigned` o `static`, que son los <Define id="especificador-de-declaracion">especificadores</Define>. Juntas dan un tipo, el tipo base, y valen para toda la línea. Después viene, para cada nombre, un <Define id="declarador">declarador</Define>, que es el nombre con los asteriscos, corchetes y paréntesis que lo rodean. El declarador coge el tipo base y le añade cosas.
+
+<Diseccion id="dis-coma-en-declaracion" />
+
+La norma dice que cada declarador se analiza por separado, «como si estuviera solo en una declaración» <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.1, párr. 3" />. Con eso se resuelve el programa del principio. La línea 5 es lo mismo que estas dos:
+
+```cpp
+int* primera;
+int ultima;
+```
+
+El asterisco pertenece al declarador, y pegarlo a `int` no lo mueve de sitio, porque los espacios ya han desaparecido cuando el compilador mira la gramática. Para declarar dos punteros hay que ponérselo a los dos:
+
+<Codigo ejemplo="declaradores/coma" archivo="arreglo.cpp" resalta="5" />
+
+De ahí que haya dos escuelas. Unos escriben `int *p`, que enseña de quién es el asterisco, y otros escriben `int* p`, que enseña de qué tipo es `p`. Para el compilador son la misma línea. En este libro usamos la segunda y declaramos un nombre por línea, con lo que el problema no aparece.
+
+Los especificadores, en cambio, se pueden barajar. `static const unsigned long a = 1;` y `long const static unsigned a = 1;` son la misma declaración, aunque de la segunda no te lo agradecerá nadie.
+
+<Laboratorio id="lab05" escena="declaraciones/tres-punteros-o-tres-arrays" />
+
+## Se declara como se va a usar
+
+<Desarrolla tema="la-declaracion-imita-al-uso" />
+
+La forma viene de principios de los setenta. Dennis Ritchie estaba añadiendo tipos a un lenguaje que no los tenía, y necesitaba una manera de escribir «puntero a entero» o «función que devuelve un entero». En las expresiones ya había una para llegar al entero, seguir el puntero con `*` o llamar a la función con `()`. Decidió que la declaración fuera igual que la expresión <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 7" />.
+
+<Codigo ejemplo="declaradores/imita-al-uso" archivo="uso.cpp" resalta="4,7" />
+
+La línea 4 se puede leer como una promesa. Cuando escribas `*p`, `a[1]` o `f()`, lo que salga será un `int`. La línea 7 los usa así y los suma, y el resultado es 127.
+
+<Comparativa titulo="Lo que promete cada declaración">
+
+| Declaración | Expresión que da un `int` | Entonces el nombre es |
+|---|---|---|
+| `int *p;` | `*p` | Un puntero a `int` |
+| `int a[3];` | `a[i]` | Un array de `int` |
+| `int f();` | `f()` | Una función que devuelve un `int` |
+| `int *g();` | `*g()` | Una función que devuelve un puntero a `int` |
+| `int (*h)();` | `(*h)()` | Un puntero a una función que devuelve un `int` |
+
+</Comparativa>
+
+Con esta idea se puede leer cualquier declaración preguntando «¿qué tengo que escribir para llegar al `int`?». Y también se entiende por qué el asterisco es del declarador. En `int *p, a[3], f();` cada nombre se usa a su manera, así que cada uno lleva sus propios símbolos.
+
+La imitación tiene dos fisuras. En `int a[3];` el 3 es cuántos hay, y usar `a[3]` se sale del array. Y las referencias de C++ la rompen del todo, porque en `int& r = n;` el entero sale escribiendo `r`, y `&r` es otra cosa, su dirección.
+
+Veinte años después, Ritchie reconocía que a mucha gente le cuesta leer «de dentro afuera», y contaba que Ravi Sethi había visto por dónde se podía arreglar. Si el asterisco fuera detrás, como los corchetes y los paréntesis, muchas declaraciones se leerían seguidas. Para entonces «era demasiado tarde» <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 12" />.
+
+## Un declarador dentro de otro
+
+<Desarrolla tema="gramatica-recursiva" />
+
+Esta es la gramática de C++ para los declaradores, sin los atributos ni las piezas que usarás poco <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.1, párr. 5" />:
+
+```text
+ptr-declarator :
+    noptr-declarator
+    ptr-operator ptr-declarator          * D    & D    && D
+
+noptr-declarator :
+    declarator-id                        el nombre
+    noptr-declarator ( parámetros )      D (…)
+    noptr-declarator [ tamaño ]          D […]
+    ( ptr-declarator )                   ( D )
+```
+
+Hay dos niveles. Lo que va delante, los asteriscos y los signos de referencia, está en el de arriba. Lo que va detrás, los corchetes y los paréntesis de los parámetros, está en el de abajo, pegado al nombre. La última línea cierra el círculo, porque unos paréntesis dejan meter un declarador entero de los de arriba donde solo cabía uno de los de abajo.
+
+Un declarador contiene siempre otro más pequeño, hasta que solo queda el nombre. La norma aprovecha eso para decir qué tipo sale con lo que llama «un procedimiento recursivo» <F id="07-spec-2026-eel-dcl-meaning" en="[dcl.meaning.general], párr. 5" />. Llama *T* al tipo del principio y *D* al declarador, y va quitando una pieza de *D* cada vez <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.1, párrs. 6 a 8, y §9.3.4.2 a §9.3.4.6" />:
+
+- si *D* es un nombre, su tipo es *T*;
+- si es `* D1`, se mira qué saldría con `T D1` y donde pondría «*T*» se pone «puntero a *T*»;
+- si es `D1 [3]`, se pone «array de 3 *T*»;
+- si es `D1 (int)`, se pone «función que recibe un `int` y devuelve *T*»;
+- si es `( D1 )`, no se pone nada. Los paréntesis no añaden tipo, y solo sirven para cambiar qué se quita antes.
+
+Con `int* a[3];`, *D* es `* a[3]`. Se quita el asterisco y queda `a[3]` con «puntero a `int`». Se quitan los corchetes y queda `a` con «array de 3 punteros a `int`».
+
+En esta lámina está el árbol entero de dos declaraciones largas. Un recorrido sube desde el nombre, que es como se leen, y otro baja desde el tipo, que es como lo cuenta la norma.
+
+<Lamina id="lam-arbol-del-declarador" recorrido="como-lo-cuenta-la-norma" />
+
+La gramática deja encadenar piezas que después no significan nada. Las cinco líneas de este archivo están bien escritas, y ninguna es un tipo que exista:
+
+<Codigo ejemplo="declaradores/imposibles" archivo="imposibles.cpp" />
+
+<Salida ejemplo="declaradores/imposibles" paso="gcc-clang" />
+
+Una función no puede devolver un array ni otra función, no hay arrays de funciones ni de referencias, y a una referencia no se le puede apuntar. En los cuatro primeros casos se usa un puntero en su lugar, y de ahí salen casi todas las declaraciones con paréntesis raros que te vas a encontrar.
+
+## Primero lo que está a la derecha
+
+<Desarrolla tema="sufijos-antes-que-prefijos" />
+
+De los dos niveles sale una regla. Lo que va detrás del nombre se junta con él antes que lo que va delante.
+
+<Codigo ejemplo="declaradores/dos-capas" archivo="capas.cpp" resalta="7,8" />
+
+<Predice id="sizeof-de-las-dos" pregunta="¿Qué escribe la línea 11, los tamaños de `a` y de `b`, en x86-64?">
+  <Opcion>24 y 24</Opcion>
+  <Opcion correcta>24 y 8</Opcion>
+  <Opcion>12 y 8</Opcion>
+  <Opcion>8 y 8</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="declaradores/dos-capas" paso="capas" />
+
+  </Respuesta>
+</Predice>
+
+En `int* a[3]` los corchetes llegan antes. `a` es un array de tres, y lo que hay en cada casilla es un puntero. Son tres direcciones de ocho bytes.
+
+<Diseccion id="dis-array-de-punteros" />
+
+En `int (*b)[3]`, los paréntesis hacen que el asterisco llegue antes. `b` es un puntero, y señala a un array de tres. Es una dirección, y ocupa ocho bytes tenga lo que tenga al otro lado.
+
+<Diseccion id="dis-puntero-a-array" />
+
+Es la misma regla de las expresiones, y por eso los usos llevan los mismos paréntesis. `*a[2]` elige la casilla y sigue el puntero que hay en ella, y `(*b)[2]` sigue el puntero y elige la casilla. En estos rayos X, la capa del árbol tiene las dos declaraciones y los dos usos. Mira qué está más adentro en cada uno.
+
+<RayosX id="rx-declarador-en-el-ast" />
+
+En <C id="punteros-y-arrays">Punteros y arrays en C</C> está para qué sirve cada uno. Lo que importa ahora es que los paréntesis que rodean a un nombre agrupan, y los que lo siguen llevan parámetros.
+
+## El método, con diez declaraciones
+
+<Desarrolla tema="metodo-de-lectura" />
+
+Todo lo anterior cabe en cuatro pasos:
+
+1. Busca el nombre que se declara. Es el que no conocías, y suele estar en lo más hondo de los paréntesis.
+2. Lee lo que tiene a la derecha, `[ ]` o `( )`, hasta que se acabe o tropieces con un `)` que cierra un grupo.
+3. Lee lo que tiene a la izquierda, `*`, `&` o `const`, hasta que tropieces con el `(` de ese grupo.
+4. Sal del grupo y vuelve al paso 2. Cuando no quede ninguno, di el tipo base.
+
+Al leer, `[3]` se dice «un array de tres», `(double)` se dice «una función que recibe un `double` y devuelve» y `*` se dice «un puntero a».
+
+Estas son diez, de menos a más. Tapa la tercera columna y ve bajando.
+
+<Comparativa titulo="Diez declaraciones, leídas">
+
+| | Declaración | Cómo se lee |
+|---|---|---|
+| 1 | `int n;` | n es un int |
+| 2 | `int* p;` | p es un puntero a int |
+| 3 | `int** pp;` | pp es un puntero a un puntero a int |
+| 4 | `int a[3];` | a es un array de tres int |
+| 5 | `int f(double);` | f es una función que recibe un double y devuelve un int |
+| 6 | `int* ap[3];` | ap es un array de tres punteros a int |
+| 7 | `int (*pa)[3];` | pa es un puntero a un array de tres int |
+| 8 | `int* fp(double);` | fp es una función que recibe un double y devuelve un puntero a int |
+| 9 | `int (*pf)(double);` | pf es un puntero a una función que recibe un double y devuelve un int |
+| 10 | `int (*tabla[4])(double);` | tabla es un array de cuatro punteros a funciones que reciben un double y devuelven un int |
+
+</Comparativa>
+
+La 8 y la 9 se diferencian en unos paréntesis, y una es una función y la otra una variable. La 10 tiene dentro la 9. Hacia la derecha del nombre está `[4]`, hacia la izquierda el asterisco, y al salir, `(double)`.
+
+No hace falta que te fíes de la tabla, porque las cinco últimas están comprobadas con `static_assert` contra el mismo tipo escrito de otra forma:
+
+<Codigo ejemplo="declaradores/diez" archivo="diez.cpp" resalta="20-24" />
+
+<Laboratorio id="lab05" escena="declaraciones/del-nombre-hacia-fuera" />
+
+### Que lo diga el compilador
+
+Cuando dudes de una declaración, se le puede sacar la respuesta al compilador con un error a propósito. `Dime` es una plantilla que se declara y no se define nunca, así que no se puede crear ninguna, y el compilador se queja diciendo cuál querías.
+
+<Codigo ejemplo="declaradores/preguntar" archivo="tabla.cpp" resalta="1,2,6" />
+
+<Salida ejemplo="declaradores/preguntar" paso="tabla-clang" />
+
+Entre los ángulos está el tipo, escrito como en la declaración y con un hueco donde iría el nombre. Es un tipo sin nombre, de los que trata <C id="type-id-y-const">Tipos sin nombre y const por capas</C>. El truco vale también para saber qué ha deducido un `auto`.
+
+## Funciones que devuelven funciones
+
+<Desarrolla tema="punteros-a-funcion" />
+
+Una función no puede devolver otra, pero puede devolver un <T id="puntero-a-funcion">puntero a función</T>. Aquí hay dos búsquedas, la primera nota que supera un límite y la primera que se queda por debajo, y `crear` elige una.
+
+<Codigo ejemplo="declaradores/crear" archivo="crear.cpp" resalta="17,22-24" />
+
+<Predice id="que-es-crear" pregunta="¿Qué es `crear`, y qué escribe la línea 25?">
+  <Opcion>Un puntero a función, y escribe 5</Opcion>
+  <Opcion>Una función, y escribe 5</Opcion>
+  <Opcion correcta>Una función, y escribe 4</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="declaradores/crear" paso="crear" />
+
+`crear(2)` da la segunda búsqueda, y la primera nota menor que 7,5 es el 4.
+
+  </Respuesta>
+</Predice>
+
+La línea 17 es la definición de `crear`. Con el método sale por partes. A la derecha de `crear` está `(int modo)`, así que es una función que recibe un `int`. A la izquierda, un asterisco, y devuelve un puntero. Se acaba el grupo, se sale, y a la derecha está `(double)`. El puntero señala a una función que recibe un `double`. A la izquierda queda el otro asterisco, y esa función devuelve un puntero a `int const`.
+
+<Diseccion id="dis-crear" />
+
+La línea 22 declara una variable del tipo que devuelve `crear`. Es la misma línea con `buscar` en el sitio de `crear(int modo)`. Y la 23 encadena las tres cosas en el orden de la lectura. `crear(1)` da el puntero, `(8.5)` llama a la función y `*` va a la nota.
+
+### La de `signal`
+
+Un programa puede pedir que se llame a una función suya cuando llegue una <T id="senal">señal</T>. Con `signal` se dice cuál, y `signal` contesta quién estaba puesto antes, por si hay que volver a ponerlo. Recibe un puntero a función y devuelve otro del mismo tipo.
+
+<Codigo ejemplo="declaradores/senal" archivo="senal.c" resalta="9,11" />
+
+<Salida ejemplo="declaradores/senal" paso="gcc" />
+
+Sabiendo lo que hace, la declaración se puede casi adivinar:
+
+<Diseccion id="dis-signal" />
+
+El truco para no perderse es buscar bien el nombre. Aquí hay tres, `signal`, `sig` y `func`, y los dos últimos están dentro de una lista de parámetros. Cada parámetro es una declaración aparte, con su tipo base y su declarador, y se lee cuando se termina con la de fuera.
+
+<Laboratorio id="lab05" escena="declaraciones/una-funcion-que-devuelve-un-puntero-a-funcion" />
+
+## Un array de arrays
+
+<Desarrolla tema="arrays-de-arrays" />
+
+`int mapa[2][3];` tiene dos sufijos, y se leen seguidos. `mapa` es un array de dos arrays de tres `int`. Son seis enteros en fila, sin ningún puntero.
+
+<Codigo ejemplo="declaradores/mapa" archivo="mapa.cpp" resalta="3,9-11" />
+
+<Salida ejemplo="declaradores/mapa" paso="pintar" />
+
+La primera línea de la salida va quitando corchetes. El mapa entero ocupa 24 bytes, `mapa[0]` es una fila y ocupa 12, y `mapa[0][0]` es un `int`.
+
+Al pasarlo a una función, un array se convierte en un puntero a su primer elemento. El primer elemento de `mapa` es una fila, un array de tres, así que lo que recibe `pintar` es un puntero a un array de tres `int`. Lo escribe el parámetro `int (*filas)[3]`. 
+
+<Predice id="mapa-a-doble-puntero" pregunta="Si `mapa` tiene dos pares de corchetes, ¿se le puede pasar a una función que espera un `int**`?">
+  <Opcion>Sí, cada par de corchetes se convierte en un asterisco</Opcion>
+  <Opcion>Sí, pero con un aviso</Opcion>
+  <Opcion correcta>No compila</Opcion>
+  <Respuesta>
+
+<Codigo ejemplo="declaradores/mapa" archivo="doble.cpp" resalta="1,5" />
+
+<Salida ejemplo="declaradores/mapa" paso="doble" />
+
+  </Respuesta>
+</Predice>
+
+Detrás de un `int**` tiene que haber un puntero guardado en algún sitio, y en `mapa` solo hay enteros, así que no hay nada a lo que apuntar. Con `int (*)[3]` el compilador sabe que cada fila son doce bytes, y con eso calcula dónde está `filas[1]`.
+
+El parámetro también se puede escribir `int filas[][3]` o `int filas[2][3]`. Las tres formas declaran la misma función, porque un parámetro que parece un array se ajusta a puntero <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 5" />, y solo se ajusta la primera dimensión. El 2 no lo comprueba nadie. El 3 forma parte del tipo.
+
+## Dos recetas que se equivocan
+
+<Desarrolla tema="donde-fallan-los-atajos" />
+
+En internet circulan dos maneras rápidas de leer declaraciones. La de la espiral dice que des vueltas alrededor del nombre, una pieza a la derecha, otra a la izquierda, otra a la derecha. La otra dice que leas la línea de derecha a izquierda. Las dos aciertan con las declaraciones de todos los días, y por eso se siguen recomendando a quien empieza.
+
+Prueba la espiral con esta:
+
+<Diseccion id="dis-espiral-falla" />
+
+<Predice id="espiral" pregunta="Según la espiral, `int* m[2][3]` es un array de dos punteros a arrays de tres `int`, y ocuparía 16 bytes. ¿Cuánto ocupa?" ejemplo="declaradores/espiral" paso="comparar">
+  <Opcion>16, lo que dice la espiral</Opcion>
+  <Opcion salida="48 16">48</Opcion>
+  <Opcion>24</Opcion>
+  <Respuesta>
+
+El programa compara el tipo de `m` con lo que dice el compilador y con lo que dice la espiral, y luego escribe los dos tamaños.
+
+<Codigo ejemplo="declaradores/espiral" archivo="espiral.cpp" resalta="5,10-12" />
+
+<Salida ejemplo="declaradores/espiral" paso="comparar" />
+
+  </Respuesta>
+</Predice>
+
+La espiral cambia de lado después de cada pieza. La gramática pide seguir por la derecha mientras quede algo. Con un solo sufijo las dos cosas son la misma, y con dos corchetes seguidos se separan.
+
+Leer de derecha a izquierda falla antes. En `int (*b)[3]` lo primero que se encuentra es `[3]`, y saldría un array de tres punteros. Es lo que habría salido con `int* a[3]`, que es otro tipo. La receta se salta los paréntesis, y los paréntesis estaban ahí para algo.
+
+<Comparativa titulo="En qué aciertan las recetas">
+
+| Declaración | De derecha a izquierda | La espiral | El método |
+|---|---|---|---|
+| `int const* const p` | Acierta | Acierta | Acierta |
+| `int* a[3]` | Acierta | Acierta | Acierta |
+| `int (*b)[3]` | **Falla** | Acierta | Acierta |
+| `int m[2][3]` | **Falla**, array de 3 arrays de 2 | Acierta, porque a la izquierda no hay nada | Acierta |
+| `int* m[2][3]` | **Falla** | **Falla** | Acierta |
+
+</Comparativa>
+
+La de derecha a izquierda es cómoda para una cosa concreta, los `const` entre asteriscos, que no llevan sufijos. Vale la pena quedársela para eso.
+
+<Laboratorio id="lab05" escena="declaraciones/donde-falla-la-espiral" />
+
+<Instrumento id="ins-espiral-contra-gramatica" />
+
+## De la frase a la declaración
+
+<Desarrolla tema="escribir-declaraciones" />
+
+Escribir es el mismo camino empezando por el nombre y añadiendo pisos alrededor. Vamos a declarar `buscar`, «un puntero a una función que recibe un `double` y devuelve un puntero a `int` constante».
+
+1. Se escribe el nombre, `buscar`.
+2. «Un puntero a», y se pone un asterisco a la izquierda, `*buscar`.
+3. «Una función que recibe un `double`» iría a la derecha, `*buscar(double)`. Pero la derecha se lee antes, y eso ya sería una función. Hay que encerrar lo que llevamos, `(*buscar)(double)`.
+4. «Y devuelve un puntero a», otro asterisco a la izquierda, `*(*buscar)(double)`.
+5. «Un `int` constante», y se pone el tipo base, `int const* (*buscar)(double);`.
+
+La única decisión está en el paso 3. Hacen falta paréntesis cuando se acaba de poner un asterisco y toca un array o una función. En los demás casos no.
+
+<Codigo ejemplo="declaradores/al-reves" archivo="callback.cpp" resalta="3" />
+
+Al terminar, léela con el método. Si no sale la frase de la que partías, casi siempre es que faltan esos paréntesis.
+
+<Laboratorio id="lab05" escena="declaraciones/de-la-frase-al-codigo" />
+
+## Poner nombre a los pisos
+
+<Desarrolla tema="alias-para-leer" />
+
+Nadie tiene por qué escribir la declaración de `signal` de un tirón. Aquí `instalar` tiene el mismo tipo que `signal`, y está declarada cuatro veces:
+
+<Codigo ejemplo="declaradores/cuatro-formas" archivo="cuatro.cpp" resalta="3,5-8" />
+
+Compila, y eso ya demuestra que las cuatro líneas dicen lo mismo. Si alguna tuviera otro tipo, sería otra función o daría un error. La norma de C hace lo mismo con `signal`, la escribe de tres formas y dice que «la primera no usa ningún typedef» <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.9, párr. 7" />.
+
+La línea 6 usa un alias. `Manejador` dice qué papel tiene ese puntero, y la línea se lee de izquierda a derecha.
+
+La línea 8 no necesita alias. Desde C++11 se puede poner `auto` delante y el tipo que se devuelve detrás de una flecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 2" />. Es casi lo que proponía Sethi, porque todo queda a la derecha del nombre y se lee seguido. `crear` quedaría así:
+
+```cpp
+auto crear(int) -> auto (*)(double) -> int const*;
+```
+
+En C, y en mucho C++ de antes de 2011, los alias se escriben con `typedef`, y al principio desconciertan porque no hay ningún `=`:
+
+<Codigo ejemplo="declaradores/typedef" archivo="typedef.cpp" resalta="3,4" />
+
+`typedef` es un especificador más. Para leer la línea, tápalo y lee lo que queda como una declaración corriente. `void (*Manejador)(int)` declararía una variable, un puntero a función. Con `typedef` delante, `Manejador` es el nombre de ese tipo. En la línea 4 hay dos declaradores, y salen un alias para un array y otro para un puntero. Los `static_assert` comprueban que son los mismos tipos que con `using`.
+
+Un alias también puede tapar lo que hacía falta ver. Vuelve a la línea del principio, ahora con uno que esconde el asterisco:
+
+<Codigo ejemplo="declaradores/alias" archivo="alias.cpp" resalta="4,7" />
+
+<Predice id="alias-y-coma" pregunta="Con `int* a, b;`, la segunda era un `int`. ¿Y con `Puntero a, b;`?">
+  <Opcion>Igual, `b` es un `int`</Opcion>
+  <Opcion correcta>Las dos son punteros</Opcion>
+  <Opcion>No compila</Opcion>
+  <Respuesta>
+
+El asterisco ya no está en ningún declarador. Está dentro del tipo base, y el tipo base vale para toda la línea.
+
+<Salida ejemplo="declaradores/alias" paso="alias" />
+
+  </Respuesta>
+</Predice>
+
+Un alias no se sustituye como si fuera texto. Es un nombre para el tipo entero. Aquí ha salido lo que se quería, pero quien lea `Puntero a` tiene que ir a buscar qué es, y con un `const` delante la sorpresa es peor (<C id="type-id-y-const">Tipos sin nombre y const por capas</C>). Un alias ayuda cuando dice para qué sirve la cosa, como `Manejador` o `Fila`, y estorba cuando solo ahorra un asterisco.
+
+## Lo que añade C++
+
+<Desarrolla tema="lo-que-anade-cpp" />
+
+C++ no cambió la gramática de los declaradores. Le puso piezas nuevas en los dos niveles que ya había, así que el método vale igual.
+
+<Codigo ejemplo="declaradores/anade-cpp" archivo="anade.cpp" resalta="8,10,15,23" />
+
+<Salida ejemplo="declaradores/anade-cpp" paso="anadir" />
+
+<Comparativa titulo="Piezas nuevas y dónde van">
+
+| Pieza | Dónde va | Un ejemplo | Cómo se lee |
+|---|---|---|---|
+| `&`, `&&` | Delante, como `*` | `Punto const (&puntos)[3]` | puntos es una referencia a un array de tres Punto constantes |
+| `Clase::*` | Delante, como `*` | `int Punto::* cual` | cual es un puntero a un miembro de Punto de tipo int |
+| `...` | Delante del nombre | `Ts const&... valores` | valores son referencias a constantes, una por cada tipo de Ts |
+| `const`, `&`, `noexcept` | Detrás de los parámetros | `int suma() const` | suma es una función miembro que no cambia el objeto |
+| `-> tipo` | Lo último | `auto f() -> int*` | f es una función que devuelve un puntero a int |
+
+</Comparativa>
+
+En la línea 8, `(&puntos)[3]` necesita los paréntesis por la misma razón que `(*b)[3]`. Sin ellos sería un array de referencias, que no existe.
+
+Con las referencias, además, una función puede dar un array sin copiarlo. Esta devuelve una fila del mapa, y lo que se escribe en ella queda en el mapa:
+
+<Codigo ejemplo="declaradores/devolver-fila" archivo="fila.cpp" resalta="5,8" />
+
+<Salida ejemplo="declaradores/devolver-fila" paso="gcc" />
+
+La línea 5 tiene la forma de `crear`. `fila` es una función que recibe un `int` y devuelve una referencia a un array de tres `int`. El `[3]` queda al final, después de los parámetros, y por eso mucha gente prefiere escribir `auto fila(int cual) -> int (&)[3]`.
+
+`cual` no guarda una dirección. Dice qué miembro, sin decir de qué objeto, y para usarlo hace falta uno, `punto.*cual`. La línea 23 es lo mismo con una función miembro. `(Punto::*funcion)()` se lee «funcion es un puntero a una función miembro de Punto», y el `const` del final forma parte de su tipo. Dónde se usan está en <C id="funciones">Una función de arriba abajo</C>, y las referencias, en <C id="referencias">Referencias</C>.
+
+## Cuando no se sabe si declara
+
+<Desarrolla tema="declaraciones-o-expresiones" />
+
+En <C id="simbolos-y-contexto">El contexto manda</C> viste que `T(x);` es una declaración con unos paréntesis que sobran. Entre los parámetros de una función pasa algo parecido, y el resultado engaña más. Este programa quiere guardar una media sin sus decimales:
+
+<Codigo ejemplo="declaradores/irritante" archivo="media.cpp" resalta="10,11" />
+
+<Salida ejemplo="declaradores/irritante" paso="gcc-clang" />
+
+El error está en la línea 11 y dice que `redondeada` es de tipo `Nota (int)`, una función. La línea 10 se puede leer de dos maneras. Como quería quien la escribió, es una `Nota` que se crea con `media` convertida a `int`. Para la gramática, `int(media)` es también un parámetro que se llama `media`, de tipo `int`, con unos paréntesis de más. Queda `Nota redondeada(int media);`, la declaración de una función.
+
+La norma no lo deja a medias. Si algo se puede leer como la declaración de un parámetro, lo es <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.3, párr. 1" />. Se conoce como «<T id="analisis-mas-irritante" adelanto="una línea que parece crear un objeto y que el compilador lee como la declaración de una función">el análisis más irritante</T>», y los dos compiladores avisan con `-Wvexing-parse`. Con llaves no hay duda, porque los parámetros de una función no van entre llaves:
+
+<Codigo ejemplo="declaradores/irritante" archivo="llaves.cpp" resalta="10" />
+
+También lo evita poner el valor detrás de un `=`. Las demás formas de dar el primer valor, con sus trampas, están en <C id="inicializacion">Declarar, inicializar, asignar, llamar</C>.
+
+## Ejercicios
+
+<Ejercicio id="leer-x" titulo="Una con todo" tipo="lapiz">
+
+Lee en voz alta `char (*(*x())[5])();` y escribe la expresión que llega al `char`.
+
+<Pista>
+
+El nombre es `x`, y a su derecha están `()`. Hay dos grupos de paréntesis de los que salir.
+
+</Pista>
+
+<Solucion>
+
+`x` es una función sin parámetros que devuelve un puntero a un array de cinco punteros a funciones sin parámetros que devuelven un `char`.
+
+Por pasos. A la derecha de `x`, `()`, una función. A la izquierda, `*`, que devuelve un puntero. Se sale del primer grupo y a la derecha está `[5]`, a un array de cinco. A la izquierda, `*`, punteros. Se sale del segundo y a la derecha está `()`, a funciones. A la izquierda solo queda `char`.
+
+Para llegar al `char` se escribe lo mismo que en la declaración, con un número en los corchetes. `(*(*x())[0])()` llama a `x`, va al array, elige la primera casilla, va a la función y la llama.
+
+El compilador lo confirma, dejando el hueco del nombre:
+
+<Salida ejemplo="declaradores/preguntar" paso="x-clang" />
+
+El fallo típico es empezar por `(*x`, como si `x` fuera un puntero. Los paréntesis de `x()` están a la derecha y van antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="escribir-tabla" titulo="Cuatro lectores" tipo="codigo">
+
+Escribe sin alias la declaración de `tabla`, «un array de cuatro punteros a funciones que reciben un `char` y devuelven un puntero a un array de diez `double`». Después escribe el mismo tipo con alias, y comprueba con `static_assert` y `std::is_same_v` que coinciden.
+
+<Pista>
+
+Hay dos sitios en los que se acaba de poner un asterisco y toca algo a la derecha.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="declaradores/al-reves" archivo="tabla.cpp" resalta="3,6,7" />
+
+Paso a paso queda `tabla`, `tabla[4]`, `*tabla[4]`, `(*tabla[4])(char)`, `*(*tabla[4])(char)`, `(*(*tabla[4])(char))[10]` y, con el tipo base, la línea 3.
+
+Los paréntesis se han puesto dos veces, antes de `(char)` y antes de `[10]`. Quien se deja los segundos escribe `double *(*tabla[4])(char)[10]`, que pide funciones que devuelven arrays, y el compilador lo rechaza.
+
+La versión con alias son dos líneas, y cada una se entiende sola. En un programa de verdad sería la buena.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arreglar-lineas" titulo="Cinco líneas que no hacen lo que dicen" tipo="codigo">
+
+Al lado de cada línea está lo que quería quien la escribió. Encuentra las que están mal, di qué declaran de verdad y arréglalas.
+
+1. `int* izquierda, derecha;` (dos punteros)
+2. `int* filas[3];` (un puntero a un array de tres `int`)
+3. `double *area(double);` (un puntero a una función)
+4. `int cuentas[4][2];` (cuatro parejas de `int`)
+5. `std::string nombre();` (un texto vacío)
+
+<Pista>
+
+Una está bien.
+
+</Pista>
+
+<Solucion>
+
+1. Declara un puntero y un `int`. `int *izquierda, *derecha;`, o dos líneas.
+2. Declara un array de tres punteros. `int (*filas)[3];`.
+3. Declara una función que devuelve un `double*`. `double (*area)(double);`.
+4. Está bien. `cuentas` es un array de cuatro arrays de dos.
+5. Declara una función que no recibe nada y devuelve un `std::string`. `std::string nombre;` o `std::string nombre{};`.
+
+La 3 y la 5 son las que dan guerra, porque compilan. El error aparece al usar el nombre, en otra línea y con un mensaje que habla de funciones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="recetas-a-prueba" titulo="Dónde falla cada receta" tipo="instrumento">
+
+En el laboratorio, abre la lectura con las tres recetas a la vez. Busca una declaración que la espiral lea bien y la de derecha a izquierda no. Después busca una al revés. ¿Existen las dos? Explica por qué.
+
+<Pista>
+
+La espiral falla cuando hay dos sufijos seguidos y algo a la izquierda. ¿Qué le pasa a la otra con dos sufijos seguidos?
+
+</Pista>
+
+<Solucion>
+
+Solo la espiral es fácil, `int (*b)[3]`. Con los paréntesis, la otra lee los corchetes antes de tiempo.
+
+Solo la de derecha a izquierda pasa de casualidad. Para que la espiral falle hacen falta dos sufijos seguidos y un asterisco, y la otra empieza por el sufijo de más afuera, así que también los lee cambiados. Con `int* m[2][2]` acierta porque los dos números son iguales y al cambiarlos no se nota. Pasa lo mismo con cualquier lista de tamaños capicúa, como `[2][3][2]`.
+
+Quien diga que no existe ninguna ha razonado bien y se ha dejado ese caso. En un programa donde los tamaños se elijan al azar, la receta sigue siendo mala.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="imita-al-uso" titulo="De la expresión a la declaración" tipo="lapiz">
+
+Quieres que cada una de estas expresiones sea un `int`. Escribe la declaración de `q` con la regla de Ritchie, y di qué es.
+
+1. `**q`
+2. `*q[4]`, con cinco casillas
+3. `(*q)[4]`, con cinco casillas
+4. `q[1](2.5)`, con tres casillas
+
+<Pista>
+
+Pon `int` delante, cambia los números por tamaños y los argumentos por tipos.
+
+</Pista>
+
+<Solucion>
+
+1. `int **q;`, un puntero a un puntero a `int`.
+2. `int *q[5];`, un array de cinco punteros a `int`.
+3. `int (*q)[5];`, un puntero a un array de cinco `int`.
+4. Saldría `int q[3](double);`, un array de tres funciones, que no existe. Hace falta un puntero, `int (*q[3])(double);`.
+
+La 4 enseña el límite de la regla. `q[1](2.5)` y `(*q[1])(2.5)` son las dos correctas al usarlo, porque llamar a un puntero a función sigue el puntero sin que se le pida. Al declararlo hay que escribir el asterisco.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="avisos-del-juego" titulo="Quién se entera cuando acaba la partida" tipo="diseno">
+
+La biblioteca de un juego tiene que dejar que el programa diga a qué función llamar cuando acabe una partida. La función recibe los puntos y no devuelve nada. Como `signal`, la de instalar devuelve la que había. Decide cómo la declaras en la cabecera, si pones alias y de qué, y qué pasa si alguien quiere guardar también el nombre del jugador.
+
+<Pista>
+
+Mira las cuatro formas de `instalar`. ¿Cuál entenderías sin haber leído este capítulo?
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende:
+
+```cpp
+using AlAcabar = void (*)(int puntos);
+AlAcabar al_acabar(AlAcabar nueva);
+```
+
+El alias dice cuándo se la llama, y el nombre del parámetro, qué recibe, aunque para el compilador no cuente. Devolver la anterior permite volver a ponerla, y `nullptr` puede querer decir «ninguna».
+
+Se podría poner el alias al tipo función, `using AlAcabar = void(int);`, y escribir `AlAcabar*` en los dos sitios. Se ve que es un puntero, y es igual de bueno.
+
+Un puntero a función solo lleva una dirección, así que no hay dónde guardar el nombre del jugador. En C se añade un `void*` que el programa entrega al instalarla y recibe al ser llamado. En C++ se cambia el puntero por un `std::function`, que puede guardar una lambda con lo que haya capturado, y el tipo se escribe `std::function<void(int)>`, con un declarador sin nombre dentro.
+
+No haría un alias para el puntero que se llamara `FuncionPtr`. Quien lo lea seguirá sin saber qué recibe ni cuándo se la llama.
+
+</Solucion>
+
+</Ejercicio>

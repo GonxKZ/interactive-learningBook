@@ -1,8 +1,8 @@
 {
   "id": "reduccion/versiones",
-  "huella": "19c384e7741d720eb91e1229f7b69b94677b7d8bf85fc507c6d8976dfff32de5",
+  "huella": "a078598ce763a81693df58c8d86011399938b19f24c6eb9ecf30813c6810abb4",
   "huellas": {
-    "manifiesto": "070aa169d765655570ea8cdd74365b726352cab950348a3bf1de15c9873b578a",
+    "manifiesto": "c326f899fe51781942ba382bb900ed118b066d9f481ade831c67a898c8767c2d",
     "archivos": [
       {
         "nombre": "version-1.cu",
@@ -15,6 +15,10 @@
       {
         "nombre": "version-2.cu",
         "huella": "7a53bad654aef3aa1be62fa4bee88995950752de6014dac392fc37b1b9606451"
+      },
+      {
+        "nombre": "version-2-con-resto.cu",
+        "huella": "2b4973ace95b67a9a1cb7e21d34f5f7ec8ccf74e181a3a3132d21652953258ea"
       },
       {
         "nombre": "version-3.cu",
@@ -46,15 +50,19 @@
       },
       {
         "nombre": "version-9.cu",
-        "huella": "4c0686d7987cfe8211177081128f56b02b7f8478aee5e8930bfae550930903b0"
+        "huella": "93b71d1c1eb88328de0f2634449a416850cf0a3fc946aa0684487652ee374faa"
+      },
+      {
+        "nombre": "version-9-sin-sueltos.cu",
+        "huella": "17d82416bfc5b7ef9df3340fc1d7713841db5968b9dfec6e00e2e965205aefb2"
       },
       {
         "nombre": "medir.cu",
-        "huella": "c07dc55590b0d64ce6ea000d8f3d87b79fe16e0b0f78796aefa88eaebda9c954"
+        "huella": "e287b65d11d3f168a17cbf16a13cbabd35aad475455c24b6a8596111b0465eee"
       }
     ]
   },
-  "ejecutado": "2026-12-23T03:25:57.930Z",
+  "ejecutado": "2026-12-23T03:57:15.881Z",
   "herramientas": {
     "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -67,7 +75,7 @@
     "megahercios": 1399,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 52.03
+    "carga": 32.75
   },
   "pasos": [
     {
@@ -91,7 +99,7 @@
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin version-9.cu -o v.cubin && cuobjdump -sass v.cubin | sed -nE 's|^ +/\\*[0-9a-f]+\\*/ +(.*;).*|\\1|p' | grep -E 'LDG|REDUX|LDS|STS|BAR|RED'",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "LDG.E.128 R8, [R2.64] ;\nREDUX.SUM.S32 UR5, R4 ;\n@!P0 STS [R2.X4], R3 ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\n@!P1 LDS R2, [R0.X4] ;\nREDUX.SUM.S32 UR4, R2 ;\nREDUX.SUM UR5, R4 ;\n@P0 RED.E.ADD.STRONG.GPU [R2.64], R5 ;\n",
+      "salida": "LDG.E.128 R8, [R2.64] ;\nLDG.E R3, [R2.64] ;\nREDUX.SUM.S32 UR4, R4 ;\n@!P0 STS [R2.X4], R3 ;\nBAR.SYNC.DEFER_BLOCKING 0x0 ;\n@!P1 LDS R2, [R0.X4] ;\nREDUX.SUM.S32 UR4, R2 ;\nREDUX.SUM UR5, R4 ;\n@P0 RED.E.ADD.STRONG.GPU [R2.64], R5 ;\n",
       "errores": ""
     },
     {
@@ -103,11 +111,19 @@
       "errores": ""
     },
     {
+      "id": "longitudes",
+      "orden": "./medir longitudes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1               0 mal de 12\n1, sin %        0 mal de 12\n2               0 mal de 12\n2, con %        0 mal de 12\n3               0 mal de 12\n4               0 mal de 12\n5               0 mal de 12\n5, esperando    0 mal de 12\n6               0 mal de 12\n7               0 mal de 12\n8               0 mal de 12\n9               0 mal de 12\nCUB             0 mal de 12\nThrust          0 mal de 12\n9, sin sueltos  con 2 da 0 y son 1; 10 mal de 12\n",
+      "errores": ""
+    },
+    {
       "id": "medir",
       "orden": "./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ms (GB/s)      16 MiB en la L2  16 MiB, vaciada          256 MiB\n1                 0.189 (  89)     0.145 ( 115)     1.846 ( 145)\n1, sin %          0.146 ( 115)     0.122 ( 138)     1.378 ( 195)\n2                 0.148 ( 114)     0.122 ( 138)     1.376 ( 195)\n3                 0.145 ( 115)     0.119 ( 141)     1.346 ( 199)\n4                 0.082 ( 206)     0.103 ( 162)     1.108 ( 242)\n5                 0.044 ( 379)     0.103 ( 162)     1.105 ( 243)\n5, esperando      0.047 ( 357)     0.102 ( 164)     1.106 ( 243)\n6                 0.046 ( 366)     0.102 ( 164)     1.108 ( 242)\n7                 0.036 ( 462)     0.108 ( 156)     1.128 ( 238)\n8                 0.034 ( 497)     0.098 ( 171)     1.111 ( 242)\n9                 0.028 ( 590)     0.099 ( 169)     1.098 ( 245)\nCUB               0.035 ( 476)     0.100 ( 167)     1.108 ( 242)\nThrust            0.096 ( 174)     0.167 ( 101)     1.249 ( 215)\n",
+      "salida": "ms (GB/s)      16 MiB en la L2  16 MiB, vaciada          256 MiB\n1                 0.124 ( 136)     0.124 ( 135)     1.843 ( 146)\n1, sin %          0.095 ( 177)     0.093 ( 180)     1.364 ( 197)\n2                 0.096 ( 175)     0.093 ( 180)     1.372 ( 196)\n2, con %          0.126 ( 133)     0.128 ( 131)     1.890 ( 142)\n3                 0.095 ( 177)     0.091 ( 184)     1.341 ( 200)\n4                 0.053 ( 316)     0.075 ( 224)     1.101 ( 244)\n5                 0.030 ( 553)     0.074 ( 227)     1.100 ( 244)\n5, esperando      0.031 ( 540)     0.075 ( 225)     1.100 ( 244)\n6                 0.031 ( 539)     0.074 ( 227)     1.099 ( 244)\n7                 0.025 ( 675)     0.076 ( 221)     1.118 ( 240)\n8                 0.024 ( 709)     0.072 ( 234)     1.095 ( 245)\n9                 0.021 ( 792)     0.072 ( 234)     1.088 ( 247)\nCUB               0.022 ( 747)     0.072 ( 234)     1.088 ( 247)\nThrust            0.060 ( 280)     0.111 ( 152)     1.146 ( 234)\n",
       "errores": ""
     }
   ]

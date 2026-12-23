@@ -275,8 +275,8 @@
     display: grid;
     gap: 0.1875rem;
     justify-items: end;
-    min-inline-size: 1.5rem;
-    min-block-size: 1.5rem;
+    min-inline-size: 1.5625rem;
+    min-block-size: 1.5625rem;
     white-space: nowrap;
   }
 
@@ -343,7 +343,7 @@
     gap: 0.0625rem 0.3125rem;
     place-content: center;
     align-items: baseline;
-    min-block-size: 2.75rem;
+    min-block-size: 2.8125rem;
     padding: 0;
     border: 1px dashed var(--linea-firme);
     background: var(--papel);
@@ -367,7 +367,7 @@
 
   .buddy__liberar > button {
     min-inline-size: 4rem;
-    min-block-size: 2.75rem;
+    min-block-size: 2.8125rem;
     font-family: var(--letra-prosa);
     white-space: nowrap;
   }
@@ -386,7 +386,7 @@
   .buddy__liberar > input {
     appearance: none;
     inline-size: 100%;
-    block-size: 2.75rem;
+    block-size: 2.8125rem;
     margin: 0;
     background: linear-gradient(var(--linea-firme) 0 0) center / 100% 1px no-repeat;
     cursor: pointer;
@@ -474,7 +474,7 @@
     .buddy__sin-servir {
       display: flex;
       gap: 0.375rem;
-      min-block-size: 24px;
+      min-block-size: 25px;
     }
 
     .buddy__bloque[data-orden='1'] small,
@@ -507,8 +507,8 @@
 
     .buddy__en-blanco > button,
     .buddy__liberar > :is(input, button) {
-      min-block-size: 44px;
-      block-size: 44px;
+      min-block-size: 45px;
+      block-size: 45px;
     }
   }
 

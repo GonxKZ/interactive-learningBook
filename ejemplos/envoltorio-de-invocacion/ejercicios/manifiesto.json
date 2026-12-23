@@ -7,7 +7,8 @@
     "contado.cpp",
     "repetir-mal.cpp",
     "repetir.cpp",
-    "candado.cpp"
+    "candado.cpp",
+    "candado-copia.cpp"
   ],
   "pasos": [
     {
@@ -105,7 +106,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "true\nfalse"
+          "contiene": "true\n0"
         }
       }
     },
@@ -116,7 +117,29 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "true\nfalse"
+          "contiene": "true\n0"
+        }
+      }
+    },
+    {
+      "id": "candado-copia",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra candado-copia.cpp -o candado-copia && ./candado-copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\n100"
+        }
+      }
+    },
+    {
+      "id": "candado-copia-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra candado-copia.cpp -o candado-copia && ./candado-copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false\n100"
         }
       }
     }

@@ -1,5 +1,72 @@
-{ "id": "rx-invocar-desaparece", "titulo": "Una suma llamada directamente y a través de `invocar`", "archivo": "llamar.cpp",
+{
+  "id": "rx-invocar-desaparece",
+  "titulo": "Una suma llamada directamente y a través de `invocar`",
+  "archivo": "llamar.cpp",
   "capas": [
-    { "id": "gcc-o0", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O0 -fno-stack-protector -fcf-protection=none" },
-    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none" },
-    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" } ] }
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fno-stack-protector -fcf-protection=none"
+    },
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o2",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return sumar(a, b);",
+      "texto": "La llamada, sin nadie en medio."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "return invocar(sumar, a, b);",
+      "texto": "La misma llamada, a través del envoltorio."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "leaq\t-8(%rbp), %rdx",
+      "texto": "`invocar` recibe referencias, y en lugar de `b` se le pasa la dirección de `b`."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_Z7invocarI",
+      "texto": "`envuelta` llama a `invocar`."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_ZSt6invokeI",
+      "texto": "`invocar` llama a `std::invoke`."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t_ZSt8__invokeI",
+      "texto": "Y esta, a una función que libstdc++ guarda para sí, que llama a otra."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "call\t*%rcx",
+      "texto": "Aquí se llega por fin a `sumar`, a través de la dirección que ha ido pasando de una a otra."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "_Z8envueltaii:",
+      "texto": "Lo que queda de `envuelta` es un salto a `sumar`, igual que en `directa`."
+    },
+    {
+      "capa": "clang-o2",
+      "contiene": "_Z8envueltaii:",
+      "texto": "Clang llega a lo mismo."
+    }
+  ]
+}

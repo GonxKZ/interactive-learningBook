@@ -1,8 +1,8 @@
 {
   "id": "envoltorio-de-invocacion/ejercicios",
-  "huella": "20f667e764472091e649f782ce325b6bf8c7ec9fe5121438b98d0b5c25774ed4",
+  "huella": "48a18eac71eece0479c222ce80c1f4d101eeb534f28b0e44ea54f13f4bd3b05b",
   "huellas": {
-    "manifiesto": "fd1f55e15b245654a2fcccaf70ae4d6c603d58a737af03b3d64ba1f25899dd16",
+    "manifiesto": "8dd3a41dd6e8f89fa4785a1b725a2e544ec334c976a13b5d480c77bba9173565",
     "archivos": [
       {
         "nombre": "lecturas.cpp",
@@ -22,11 +22,15 @@
       },
       {
         "nombre": "candado.cpp",
-        "huella": "ef09a61a988c34df2dfe6e6c8fde524d83c5c451ee1dc4eaf052c3157092d778"
+        "huella": "7bf549bbe85418d59c6c72ae37ff3eaba5d7c097cdc514a3bca3c04aa4092ff3"
+      },
+      {
+        "nombre": "candado-copia.cpp",
+        "huella": "bacb27fc880d34d083dcb2c6cdcf3f9bc1dca67e23040e3b267b3b3fc5f23c4e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:54:44.367Z",
+  "ejecutado": "2026-12-23T11:04:20.968Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -103,7 +107,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra candado.cpp -o candado && ./candado",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "true\nfalse\n",
+      "salida": "true\n0\n",
       "errores": ""
     },
     {
@@ -111,7 +115,23 @@
       "orden": "clang++ -std=c++23 -Wall -Wextra candado.cpp -o candado && ./candado",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "true\nfalse\n",
+      "salida": "true\n0\n",
+      "errores": ""
+    },
+    {
+      "id": "candado-copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra candado-copia.cpp -o candado-copia && ./candado-copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n100\n",
+      "errores": ""
+    },
+    {
+      "id": "candado-copia-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra candado-copia.cpp -o candado-copia && ./candado-copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "false\n100\n",
       "errores": ""
     }
   ]

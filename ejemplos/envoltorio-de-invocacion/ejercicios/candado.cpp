@@ -13,9 +13,10 @@ decltype(auto) con_candado(F&& f, Args&&... args) {
     return std::invoke(std::forward<F>(f), std::forward<Args>(args)...);
 }
 
+int& ver() { return saldo; }
+
 int main() {
-    auto ver = []() -> int& { return saldo; };
-    auto copiar = [] { return saldo; };
     std::println("{}", std::is_reference_v<decltype(con_candado(ver))>);
-    std::println("{}", std::is_reference_v<decltype(con_candado(copiar))>);
+    con_candado(ver) = 0;
+    std::println("{}", saldo);
 }

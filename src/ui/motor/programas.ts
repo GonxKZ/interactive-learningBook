@@ -34,9 +34,12 @@ export const NOMBRES: readonly string[] = [...RECETAS.keys()];
 export class Programas {
   private readonly gl: Gl;
   private readonly hechos = new Map<string, Programa>();
-  private readonly quedan = [...NOMBRES];
+  private quedan = [...NOMBRES];
   /** El que está compilando la tarjeta. */
   private enMarcha: { readonly nombre: string; readonly programa: Programa } | null = null;
+
+  /** La tarjeta no ha podido con alguno del corte: todo lo demás funciona, pero nada se corta. */
+  sinCorte = false;
 
   constructor(gl: Gl) {
     this.gl = gl;
@@ -59,11 +62,18 @@ export class Programas {
    */
   avanzar(conCorte: boolean): boolean {
     if (this.enMarcha !== null) {
-      const { programa } = this.enMarcha;
+      const { nombre, programa } = this.enMarcha;
       if (!programa.listo()) return false;
       this.enMarcha = null;
-      // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
-      programa.u('u_vp');
+      try {
+        // La primera vez que se le pide un nombre se espera a la tarjeta: mejor ahora, que no tiene nada encargado.
+        programa.u('u_vp');
+      } catch (error) {
+        if (!esDelCorte(nombre)) throw error;
+        reportError(error);
+        this.sinCorte = true;
+        this.quedan = this.quedan.filter((uno) => !esDelCorte(uno));
+      }
     }
     const nombre = this.quedan.find((uno) => conCorte || !esDelCorte(uno));
     if (nombre === undefined) return false;

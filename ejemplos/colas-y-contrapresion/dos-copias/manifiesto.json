@@ -1,0 +1,9 @@
+{
+  "id": "colas-y-contrapresion/dos-copias",
+  "titulo": "Los mismos mensajes, dos veces en la memoria",
+  "archivos": ["dos-copias.c"],
+  "pasos": [
+    { "id": "medir", "titulo": "Memoria del programa y memoria del archivo", "orden": "gcc -std=c23 -O1 -Wall -Wextra dos-copias.c -o dos-copias && echo '                                      del programa     del archivo' && ./dos-copias guarda && ./dos-copias", "espera": { "clase": "exito", "salida": { "contiene": "recién arrancado" } } }
+  ],
+  "determinista": true
+}

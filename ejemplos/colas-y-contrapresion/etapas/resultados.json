@@ -1,0 +1,49 @@
+{
+  "id": "colas-y-contrapresion/etapas",
+  "huella": "7a49a39075ae7eaf499767da552f7b15a5ae2de2e59fcbb5d3b4ad5dda0a4e88",
+  "huellas": {
+    "manifiesto": "07bf387ab3637ea57b2056e12e702b8a763500ca135bd03e686cf68434838ee4",
+    "archivos": [
+      {
+        "nombre": "hilos.py",
+        "huella": "9c5b7808c9ce20f3fa3714ea8efc720eb4bc1ea386a734ae471c66aee76cc0d3"
+      },
+      {
+        "nombre": "lote.py",
+        "huella": "19a2e64c9f288c764190d0f50cfb167d5219d1b3c06866c04c3c4557cd879693"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:35:19.694Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "doce",
+      "orden": "python3 hilos.py 300",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segundo   hilos   en la cola\n      0       1            0\n     10       6         2250\n     20      11         3250\n     30      16         3000\n     40      20         1500\n     60      12            0\n     80       2            0\n    120       2            0\n",
+      "errores": ""
+    },
+    {
+      "id": "no-bastan",
+      "orden": "python3 hilos.py 600",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "segundo   hilos   en la cola\n      0       1            0\n     10       6         5250\n     20      11         9250\n     30      16        12000\n     40      20        13500\n     60      20        15499\n     80      20         6700\n    120       3            0\n",
+      "errores": ""
+    },
+    {
+      "id": "lote",
+      "orden": "python3 lote.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en cada tanda   por segundo   tarda la tanda\n            1           222           4.5 ms\n            2           400           5.0 ms\n            5           769           6.5 ms\n           10          1111           9.0 ms\n           20          1429          14.0 ms\n          100          1852          54.0 ms\n",
+      "errores": ""
+    }
+  ]
+}

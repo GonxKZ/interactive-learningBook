@@ -78,9 +78,9 @@ Hay otros dos límites. En un SM de Ada no caben más de 24 bloques ni más de 1
 
 Los warps que hay dentro, divididos entre los que caben, son la <Define id="ocupacion">ocupación</Define> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />. Con seis bloques de 256 hilos es del 100 %. Con tres, del 50 %. NVIDIA recomienda tenerla lo más alta posible, porque así se tapan las esperas <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.7" />.
 
-Vuelve a la tabla del principio. Con la versión de un bloque hay ocho warps en el SM, dos por <T id="planificador-de-warps">planificador</T>. Cada cuenta del bucle necesita el total de la anterior, y tarda cuatro ciclos en estar. Lo vimos en el capítulo anterior, con dos warps solo se usa la mitad de los ciclos y hacen falta cuatro. Con dos bloques ya hay cuatro por planificador y el tiempo baja a la mitad, pero el tercero llega cuando no queda ningún ciclo libre en el que lanzar, así que no mejora nada.
+Vuelve a la tabla del principio. Con la versión de un bloque hay ocho warps en el SM, dos por <T id="planificador-de-warps">planificador</T>. Cada cuenta del bucle necesita el total de la anterior, y tarda cuatro ciclos en estar. En el capítulo anterior vimos que así, con dos warps, solo se usa la mitad de los ciclos. Con dos bloques ya hay cuatro por planificador y el tiempo baja a la mitad, pero el tercero llega cuando no queda ningún ciclo libre en el que lanzar, así que no mejora nada.
 
-Así que con un 33 % de ocupación este kernel ya va todo lo deprisa que puede. Los demás warps harían falta si esperase a la memoria.
+Con un 33 % de ocupación, este kernel ya va todo lo deprisa que puede. Los demás warps harían falta si esperase a la memoria.
 
 ## Pedirle al compilador que deje sitio
 
@@ -113,7 +113,7 @@ Los primeros de la versión de seis bloques se ven así:
 
 <Salida ejemplo="registros-de-gpu/topes" paso="en-sass" />
 
-`STL` escribe y `LDL` lee. La primera instrucción carga en `R1` una dirección que ha dejado preparada el sistema, y desde ella se cuentan todos los sitios. Es el puntero de pila. Todos los kernels del libro empiezan con esa línea.
+`STL` escribe y `LDL` lee. La primera instrucción carga en `R1` una dirección que ha dejado preparada el sistema, y desde ella se cuentan todos los sitios. Es el puntero de pila. Esa línea está al principio de todos los que hemos compilado, aunque no lo usen.
 
 En una vuelta del bucle hay esto:
 

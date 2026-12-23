@@ -21,6 +21,7 @@ const lamina: Lamina = {
       verbo: 'posee',
       directa: 'guarda lo que hay en',
       inversa: 'se guarda en',
+      detras: { directa: 'lo que hay guardado aquí', inversa: 'la memoria en la que está' },
       queSignifica: 'Los datos de ese espacio están físicamente en esa memoria.',
     },
   ],

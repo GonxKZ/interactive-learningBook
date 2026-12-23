@@ -1,0 +1,23 @@
+{
+  "id": "chu-2013-rfc6928-initial-window-10",
+  "title": "Increasing TCP's Initial Window",
+  "authors": ["J. Chu", "N. Dukkipati", "Y. Cheng", "M. Mathis"],
+  "year": 2013,
+  "first_year": 2013,
+  "edition": "RFC 6928",
+  "opened": "2026-12-23",
+  "chapters": ["pila-de-red"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["TCP", "control de congestión"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc6928.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "El documento que propuso empezar con diez segmentos.",
+  "web_ready_summary": "La propuesta de Google de empezar cada conexión con diez segmentos y los experimentos que la apoyan."
+}

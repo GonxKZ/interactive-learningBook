@@ -616,7 +616,7 @@
   }
 
   /* Si hay poco alto, todo se aprieta: el programa, con lo que sobre, y las medidas, en un renglón. */
-  @container sitio (12rem <= inline-size < 27rem) and (block-size < 22.5rem) {
+  @container sitio (12rem <= inline-size < 27rem) and (block-size < 23.5rem) {
     .texto:is([data-lee], :has(> .texto__sitio-de-la-lupa)) {
       --alto-del-programa: max(
         1.5rem,

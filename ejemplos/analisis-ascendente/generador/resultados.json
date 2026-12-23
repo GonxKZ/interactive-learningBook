@@ -1,0 +1,453 @@
+{
+  "id": "analisis-ascendente/generador",
+  "huella": "0492099cc7c4f78c62166e53f57b7df9c411c2c6f05259fc9e2c784103bf94af",
+  "huellas": {
+    "manifiesto": "fc8bf3065aae4421831039773f987924127b7e2587962497356f1c15d0fee5e0",
+    "archivos": [
+      {
+        "nombre": "ambigua.y",
+        "huella": "73b9b9636e7d521ccfd0cce7ebdf7787706006fba9a37e41acb82f9dab78672c"
+      },
+      {
+        "nombre": "analiza.ts",
+        "huella": "5b148498243c0276aafa6ac0405f1cfe60352c3d9cd26e3a00f3de8fe1c4e442"
+      },
+      {
+        "nombre": "asigna.y",
+        "huella": "3166b8a20e93de9d1765758e896e4e53c3a2dbe7bfc0950d74e4e634b1877b12"
+      },
+      {
+        "nombre": "automata.ts",
+        "huella": "c48a21713e0f2561991f2748f64a1d43cd0cc59fc04e78a85414e1c26f7fd73e"
+      },
+      {
+        "nombre": "calcula.y",
+        "huella": "82a2849adbdeaac0ba230c54b09766915bf775b13c9697134dc9001d875dd1c1"
+      },
+      {
+        "nombre": "capicuas.y",
+        "huella": "56d0a1c3cd354dabbeb9f0a47e5f2145a49d6b1a0b7ce929e4d1d38de8f7c35b"
+      },
+      {
+        "nombre": "centro.y",
+        "huella": "c86c5a1645405db457b19f586579e4a24da7ebbfc051eef063c5c3616d7be7fd"
+      },
+      {
+        "nombre": "conjuntos.ts",
+        "huella": "21c22b6d3b8d55fde408f0eb81271d23c45daf47921361cb958db1cc576f81aa"
+      },
+      {
+        "nombre": "de-yacc.y",
+        "huella": "8a9bd4f0687fa9d916b47feb2d2fdd93bd447a37139fa915377c1ff0afaa5d45"
+      },
+      {
+        "nombre": "earley.ts",
+        "huella": "89ea850cf1582dabab99e214b8ac83ccce570b3084187473665208fb36d1deb0"
+      },
+      {
+        "nombre": "ejemplo.ts",
+        "huella": "5a9e35f2fc20d0a8a3e8432e49c831d828dd3734313fe2ea63532e5b69ce193f"
+      },
+      {
+        "nombre": "expresiones-de-l.y",
+        "huella": "62f00b4e3733ea9fb79cced12e54252872eb68d37907bf26b0fc578f78e72224"
+      },
+      {
+        "nombre": "expresiones.y",
+        "huella": "e7d7f304f094f6b1b71be1d9cff54e6b75e9287afa36e30ee781dc7efffb7df8"
+      },
+      {
+        "nombre": "falta-uno.l",
+        "huella": "c2f020638bba2c4bdb9c165d047d7bd5e24d75f6a6e1490804c9e2b078f92200"
+      },
+      {
+        "nombre": "fuerzas.y",
+        "huella": "875aadbd41362e4e6560a56104c95f69cb31df91f36925b3e3839ab767e1bb46"
+      },
+      {
+        "nombre": "genera.ts",
+        "huella": "d854fcd8094c367c3566c6e794781f17247bacd20a2be53c0cf37f17482c250f"
+      },
+      {
+        "nombre": "gramatica.ts",
+        "huella": "ff21681fe11edfcf2b49fe786c12e4a427ae8e0b94cf23b00f2e4936b61056fc"
+      },
+      {
+        "nombre": "l.y",
+        "huella": "e9118ded734e87e55b1c8ea1c3d273d63650b50df806bc2c4b09fd7fc8f3c790"
+      },
+      {
+        "nombre": "lineas.y",
+        "huella": "26a53619835ec2a4eff123f927d1c680348b068c12587df55ee2a5bbe2b4ba07"
+      },
+      {
+        "nombre": "motor-que-sigue.mjs",
+        "huella": "02b7563114030745b0b51ed29a21326bd363275e1c418fa05642ad36cc859c51"
+      },
+      {
+        "nombre": "motor.mjs",
+        "huella": "f5241e93ebef949cede2ec3106b3a18fa90a7c458499a2811fe7d0f980424cc2"
+      },
+      {
+        "nombre": "no-lalr.y",
+        "huella": "35bb790364e553de59b23d5f4759438da467df4a601d0b967ec53d9ea23af946"
+      },
+      {
+        "nombre": "parentesis.y",
+        "huella": "dd4bfe8936caf45ce138a5498ddd028829e866ff9989d925d57dafa726a1dadd"
+      },
+      {
+        "nombre": "si-al-reves.y",
+        "huella": "fd62c12c14160991a68954b88102fd50c2389ebcddcb3b640b86f99f03423e1e"
+      },
+      {
+        "nombre": "si.y",
+        "huella": "9399c8a1b82f81a3d03a1bffb0eaf9b2a51785e15366a5f98e2c65360eb6d417"
+      },
+      {
+        "nombre": "suelo.l",
+        "huella": "fadea531946e158ca6c75cf36071620f66979e6203b87f1e7d2770b650966b2f"
+      },
+      {
+        "nombre": "tabla.ts",
+        "huella": "461bdf0408c5ffbe24dd2a538437ca311396226746fd9a90eba9ba8a78fe8021"
+      },
+      {
+        "nombre": "traduce.y",
+        "huella": "59c9c63f0644c43df2fe6e309289912dd8f6ac547cecf34cf5b30ef1df4cba15"
+      },
+      {
+        "nombre": "ver.ts",
+        "huella": "da7ac9d9d9cded7db6e025ab6265802197d4e2df1cd1853e1d0430455c523144"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:09:23.966Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "genera",
+      "orden": "node genera.ts calcula.y > calcula.mjs\nwc -l calcula.y calcula.mjs | sed '$d'\nnode calcula.mjs '2 * 3 + 4' '10 - 4 - 3'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  23 calcula.y\n  91 calcula.mjs\n2 * 3 + 4  →  10\n10 - 4 - 3  →  3\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fuerzas",
+      "orden": "sed '/^%left/d' calcula.y > sin.y\nnode genera.ts sin.y 2>&1 > sin.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin.y: 16 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-fuerzas-calcula",
+      "orden": "node sin.mjs '2 * 3 + 4' '10 - 4 - 3'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 * 3 + 4  →  14\n10 - 4 - 3  →  9\n",
+      "errores": ""
+    },
+    {
+      "id": "errores",
+      "orden": "node calcula.mjs '2 + + 3' '2 + 3 )' '(2 + 3'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 + + 3  →  no esperaba «+». Valía  (  NUM\n2 + 3 )  →  no esperaba «)». Valía  +  -  *  /  el final\n(2 + 3  →  no esperaba el final. Valía  )  +  -  *  /\n",
+      "errores": ""
+    },
+    {
+      "id": "generado",
+      "orden": "sed -n '10,17p;26,29p' calcula.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "const ACCIONES = [\n  {\"'('\":2,\"NUM\":3},\n  {\"'+'\":4,\"'-'\":5,\"'*'\":6,\"'/'\":7,\"$\":0},\n  {\"'('\":2,\"NUM\":3},\n  {\"$\":-6,\"'+'\":-6,\"'-'\":-6,\"'*'\":-6,\"'/'\":-6,\"')'\":-6},\n  {\"'('\":2,\"NUM\":3},\n  {\"'('\":2,\"NUM\":3},\n  {\"'('\":2,\"NUM\":3},\nconst IR = [\n  {\"cuenta\":1},\n  {},\n  {\"cuenta\":8},\n",
+      "errores": ""
+    },
+    {
+      "id": "reglas",
+      "orden": "node ver.ts reglas expresiones.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 0  S' → E\n 1  E → E + T\n 2  E → T\n 3  T → T * F\n 4  T → F\n 5  F → ( E )\n 6  F → id\n",
+      "errores": ""
+    },
+    {
+      "id": "pila",
+      "orden": "node ver.ts pila expresiones.y slr 'id + id * id'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "             id + id * id $   desplaza\nid           + id * id $      reduce F → id\nF            + id * id $      reduce T → F\nT            + id * id $      reduce E → T\nE            + id * id $      desplaza\nE +          id * id $        desplaza\nE + id       * id $           reduce F → id\nE + F        * id $           reduce T → F\nE + T        * id $           desplaza\nE + T *      id $             desplaza\nE + T * id   $                reduce F → id\nE + T * F    $                reduce T → T * F\nE + T        $                reduce E → E + T\nE            $                acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "estados",
+      "orden": "node ver.ts estados expresiones.y lr0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0   S' → · E\n    E → · E + T\n    E → · T\n    T → · T * F\n    T → · F\n    F → · ( E )\n    F → · id\n    con E 1, T 2, F 3, ( 4, id 5\n1   S' → E ·\n    E → E · + T\n    con + 6\n2   E → T ·\n    T → T · * F\n    con * 7\n3   T → F ·\n4   F → ( · E )\n    E → · E + T\n    E → · T\n    T → · T * F\n    T → · F\n    F → · ( E )\n    F → · id\n    con E 8, T 2, F 3, ( 4, id 5\n5   F → id ·\n6   E → E + · T\n    T → · T * F\n    T → · F\n    F → · ( E )\n    F → · id\n    con T 9, F 3, ( 4, id 5\n7   T → T * · F\n    F → · ( E )\n    F → · id\n    con F 10, ( 4, id 5\n8   F → ( E · )\n    E → E · + T\n    con ) 11, + 6\n9   E → E + T ·\n    T → T · * F\n    con * 7\n10  T → T * F ·\n11  F → ( E ) ·\n",
+      "errores": ""
+    },
+    {
+      "id": "tabla",
+      "orden": "node ver.ts tabla expresiones.y slr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estado  +       *       (       )       id      $       E       T       F\n0                       d4              d5              1       2       3\n1       d6                                      acepta\n2       r2      d7              r2              r2\n3       r4      r4              r4              r4\n4                       d4              d5              8       2       3\n5       r6      r6              r6              r6\n6                       d4              d5                      9       3\n7                       d4              d5                              10\n8       d6                      d11\n9       r1      d7              r1              r1\n10      r3      r3              r3              r3\n11      r5      r5              r5              r5\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "node ver.ts traza expresiones.y slr 'id + id * id'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0                             id + id * id $   desplaza y va al 5\n0  id 5                       + id * id $      reduce F → id\n0  F 3                        + id * id $      reduce T → F\n0  T 2                        + id * id $      reduce E → T\n0  E 1                        + id * id $      desplaza y va al 6\n0  E 1  + 6                   id * id $        desplaza y va al 5\n0  E 1  + 6  id 5             * id $           reduce F → id\n0  E 1  + 6  F 3              * id $           reduce T → F\n0  E 1  + 6  T 9              * id $           desplaza y va al 7\n0  E 1  + 6  T 9  * 7         id $             desplaza y va al 5\n0  E 1  + 6  T 9  * 7  id 5   $                reduce F → id\n0  E 1  + 6  T 9  * 7  F 10   $                reduce T → T * F\n0  E 1  + 6  T 9              $                reduce E → E + T\n0  E 1                        $                acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "expresiones-lr0",
+      "orden": "node ver.ts conflictos expresiones.y lr0",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0), 12 estados\n\nestado 2, con *\n    E → T ·\n    T → T · * F\n  d7    desplaza\n  r2    reduce E → T\n  queda d7, por costumbre\n  por ejemplo  id · *\n\nestado 9, con *\n    E → E + T ·\n    T → T · * F\n  d7    desplaza\n  r1    reduce E → E + T\n  queda d7, por costumbre\n  por ejemplo  id + id · *\n\nconflictos: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "expresiones-cuenta",
+      "orden": "node ver.ts cuenta expresiones.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)      12 estados    2 conflictos\nSLR(1)     12 estados    0 conflictos\nLR(1)      22 estados    0 conflictos\nLALR(1)    12 estados    0 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "asigna-slr",
+      "orden": "node ver.ts conflictos asigna.y slr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SLR(1), 10 estados\n\nestado 2, con =\n    S → L · = R\n    R → L ·\n  d6    desplaza\n  r5    reduce R → L\n  queda d6, por costumbre\n  por ejemplo  id · =\n\nconflictos: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "asigna-dos",
+      "orden": "node ver.ts estado:2,8,10 asigna.y lr1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2   S → L · = R           mira $\n    R → L ·               mira $\n8   R → L ·               mira $ =\n10  R → L ·               mira $\n",
+      "errores": ""
+    },
+    {
+      "id": "asigna-cuenta",
+      "orden": "node ver.ts cuenta asigna.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)      10 estados    1 conflicto\nSLR(1)     10 estados    1 conflicto\nLR(1)      14 estados    0 conflictos\nLALR(1)    10 estados    0 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "asigna-parejas",
+      "orden": "node ver.ts estado:4,11,5,12 asigna.y lr1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4   L → * · R             mira $ =\n    R → · L               mira $ =\n    L → · * R             mira $ =\n    L → · id              mira $ =\n11  L → * · R             mira $\n    R → · L               mira $\n    L → · * R             mira $\n    L → · id              mira $\n5   L → id ·              mira $ =\n12  L → id ·              mira $\n",
+      "errores": ""
+    },
+    {
+      "id": "no-lalr-lr1",
+      "orden": "node ver.ts cuenta no-lalr.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)      13 estados    6 conflictos\nSLR(1)     13 estados    2 conflictos\nLR(1)      14 estados    0 conflictos\nLALR(1)    13 estados    2 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "no-lalr",
+      "orden": "node ver.ts conflictos no-lalr.y lalr",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LALR(1), 13 estados\n\nestado 6, con c\n    B → e ·               mira c d\n    C → e ·               mira c d\n  r5    reduce B → e\n  r6    reduce C → e\n  queda r5, por costumbre\n  por ejemplo  a e · c\n\nestado 6, con d\n    B → e ·               mira c d\n    C → e ·               mira c d\n  r6    reduce C → e\n  r5    reduce B → e\n  queda r5, por costumbre\n  por ejemplo  a e · d\n\nconflictos: 2\n",
+      "errores": ""
+    },
+    {
+      "id": "l-cuenta",
+      "orden": "node ver.ts cuenta l.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)     223 estados  134 conflictos\nSLR(1)    223 estados    0 conflictos\nLR(1)    1482 estados    0 conflictos\nLALR(1)   223 estados    0 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "l-sin-condicion",
+      "orden": "sed 's/ c_expresion/ expresion/; /^c_/,$d' l.y > l-sin.y\nnode ver.ts conflictos l-sin.y | sed -E 's/ +mira .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LALR(1), 165 estados\n\nestado 54, con {\n    primario → nombre ·\n    primario → nombre · campos_dados\n    campos_dados → · { dados }\n  d93   desplaza\n  r85   reduce primario → nombre\n  queda d93, por costumbre\n  por ejemplo  fn NOMBRE ( ) { si NOMBRE · {\n\nconflictos: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "l-analiza",
+      "orden": "node genera.ts l.y > l.mjs\nnode l.mjs suelo.l falta-uno.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelo.l: es un programa de L\nfalta-uno.l: no esperaba «escribe». Valía  <  <=  >  >=  ==  !=  ;  o  y  +  -  ++  *  /  %  (  .  con  )  ,  }\n",
+      "errores": ""
+    },
+    {
+      "id": "l-analiza-lr1",
+      "orden": "node genera.ts l.y motor.mjs lr1 > l1.mjs\nwc -c l.mjs l1.mjs | sed '$d'\nnode l1.mjs falta-uno.l",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 41998 l.mjs\n236625 l1.mjs\nfalta-uno.l: no esperaba «escribe». Valía  <  <=  >  >=  ==  !=  ;  o  y  +  -  ++  *  /  %  (  .  con\n",
+      "errores": ""
+    },
+    {
+      "id": "si",
+      "orden": "node ver.ts conflictos si.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LALR(1), 8 estados\n\nestado 5, con else\n    S → if c S ·          mira $ else\n    S → if c S · else S   mira $ else\n  d6    desplaza\n  r1    reduce S → if c S\n  queda d6, por costumbre\n  por ejemplo  if c if c otra · else\n\nconflictos: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "si-pila",
+      "orden": "node ver.ts pila si.y lalr 'if c if c otra else otra'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        if c if c otra else otra $   desplaza\nif                      c if c otra else otra $      desplaza\nif c                    if c otra else otra $        desplaza\nif c if                 c otra else otra $           desplaza\nif c if c               otra else otra $             desplaza\nif c if c otra          else otra $                  reduce S → otra\nif c if c S             else otra $                  desplaza\nif c if c S else        otra $                       desplaza\nif c if c S else otra   $                            reduce S → otra\nif c if c S else S      $                            reduce S → if c S else S\nif c S                  $                            reduce S → if c S\nS                       $                            acepta\n",
+      "errores": ""
+    },
+    {
+      "id": "si-al-reves",
+      "orden": "node ver.ts pila si-al-reves.y lalr 'if c otra else otra'",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "            if c otra else otra $   desplaza\nif          c otra else otra $      desplaza\nif c        otra else otra $        desplaza\nif c otra   else otra $             reduce S → otra\nif c S      else otra $             reduce S → if c S\nS           else otra $             error\n",
+      "errores": ""
+    },
+    {
+      "id": "quita-una",
+      "orden": "sed 's/ | b B d//' no-lalr.y > tres.y\nnode ver.ts cuenta tres.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)      12 estados    6 conflictos\nSLR(1)     12 estados    1 conflicto\nLR(1)      12 estados    0 conflictos\nLALR(1)    12 estados    0 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "fuerzas",
+      "orden": "node ver.ts conflictos fuerzas.y | sed -E 's/ +mira .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LALR(1), 10 estados\n\nestado 7, con +\n    E → E + E ·\n    E → E · + E\n    E → E · * E\n  d4    desplaza\n  r1    reduce E → E + E\n  queda r1, por las fuerzas\n  por ejemplo  id + id · +\n\nestado 7, con *\n    E → E + E ·\n    E → E · + E\n    E → E · * E\n  d5    desplaza\n  r1    reduce E → E + E\n  queda d5, por las fuerzas\n  por ejemplo  id + id · *\n\nestado 8, con +\n    E → E * E ·\n    E → E · + E\n    E → E · * E\n  d4    desplaza\n  r2    reduce E → E * E\n  queda r2, por las fuerzas\n  por ejemplo  id * id · +\n\nestado 8, con *\n    E → E * E ·\n    E → E · + E\n    E → E · * E\n  d5    desplaza\n  r2    reduce E → E * E\n  queda r2, por las fuerzas\n  por ejemplo  id * id · *\n\nconflictos: 4\n",
+      "errores": ""
+    },
+    {
+      "id": "traduce",
+      "orden": "node genera.ts traduce.y > traduce.mjs\nnode traduce.mjs '(1 + 2) * 3 - 4'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "apila 1\napila 2\nsuma\napila 3\nmultiplica\napila 4\nresta\n",
+      "errores": ""
+    },
+    {
+      "id": "sigue",
+      "orden": "node genera.ts lineas.y motor-que-sigue.mjs > lineas.mjs\nnode lineas.mjs 'a = 2 + ; b = 3 * 4; c = (5)) 6 (7; d = 1;'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no esperaba «;». Valía  (  NUM\n    sigue detrás del ;\nb vale 12\nno esperaba «)». Valía  ;  +  -  *  /\n    tira «)»\n    tira «6»\n    tira «(»\n    tira «7»\n    sigue detrás del ;\nd vale 1\n",
+      "errores": ""
+    },
+    {
+      "id": "calla",
+      "orden": "node lineas.mjs 'a = 2 + ; = 7; b = 3 * 4;'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no esperaba «;». Valía  (  NUM\n    sigue detrás del ;\n    tira «=»\n    tira «7»\n    sigue detrás del ;\nb vale 12\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-parar",
+      "orden": "sed \"s/error ';' */error     /\" lineas.y > otra.y\nnode genera.ts otra.y motor-que-sigue.mjs > otra.mjs\nnode otra.mjs 'a = 2 ) x = 3 ; b = 3 * 4;'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no esperaba «)». Valía  ;  +  -  *  /\n    tira «)»\n    sigue detrás del ;\nx vale 3\nb vale 12\n",
+      "errores": ""
+    },
+    {
+      "id": "de-yacc",
+      "orden": "node ver.ts conflictos de-yacc.y lr1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(1), 7 estados\n\nestado 5, con ID\n    regla → ID : partes ·  mira $ ID\n    partes → partes · ID  mira $ ID\n  d6    desplaza\n  r3    reduce regla → ID : partes\n  queda d6, por costumbre\n  por ejemplo  ID : · ID\n\nconflictos: 1\n",
+      "errores": ""
+    },
+    {
+      "id": "centro",
+      "orden": "node ver.ts cuenta centro.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)       9 estados    0 conflictos\nSLR(1)      9 estados    0 conflictos\nLR(1)      23 estados    0 conflictos\nLALR(1)     9 estados    0 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "capicuas",
+      "orden": "node ver.ts cuenta capicuas.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)       8 estados    6 conflictos\nSLR(1)      8 estados    6 conflictos\nLR(1)      20 estados    6 conflictos\nLALR(1)     8 estados    2 conflictos\n",
+      "errores": ""
+    },
+    {
+      "id": "earley-capicuas",
+      "orden": "node earley.ts capicuas.y 'a b b a' 'a b a b' 'a*20' 'a*40' 'a*80'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a b b a                    4 fichas  sí        34 apuntes\na b a b                    4 fichas  no        30 apuntes\na*20                      20 fichas  sí       326 apuntes\na*40                      40 fichas  sí      1046 apuntes\na*80                      80 fichas  sí      3686 apuntes\n",
+      "errores": ""
+    },
+    {
+      "id": "earley",
+      "orden": "for n in 10 20 40; do\n  suma=\"id$(printf ' + id%.0s' $(seq 2 $n))\"\n  for g in expresiones ambigua; do\n    printf '%-12s ' $g; node earley.ts $g.y \"$suma\"\n  done\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "expresiones  id + id + id + id + i…    19 fichas  sí       134 apuntes\nambigua      id + id + id + id + i…    19 fichas  sí       605 apuntes\nexpresiones  id + id + id + id + i…    39 fichas  sí       264 apuntes\nambigua      id + id + id + id + i…    39 fichas  sí      2905 apuntes\nexpresiones  id + id + id + id + i…    79 fichas  sí       524 apuntes\nambigua      id + id + id + id + i…    79 fichas  sí     16605 apuntes\n",
+      "errores": ""
+    },
+    {
+      "id": "parentesis",
+      "orden": "node ver.ts estados parentesis.y lr0\nnode ver.ts conflictos parentesis.y lr0 | tail -n 1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0   S' → · S\n    S → · ( S )\n    S → · x\n    con S 1, ( 2, x 3\n1   S' → S ·\n2   S → ( · S )\n    S → · ( S )\n    S → · x\n    con S 4, ( 2, x 3\n3   S → x ·\n4   S → ( S · )\n    con ) 5\n5   S → ( S ) ·\nconflictos: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "ejercicio-l",
+      "orden": "node ver.ts cuenta expresiones-de-l.y",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "LR(0)      65 estados   81 conflictos, y 272 que resuelven las fuerzas\nSLR(1)     65 estados    0 conflictos, y 272 que resuelven las fuerzas\nLR(1)     218 estados    0 conflictos, y 1088 que resuelven las fuerzas\nLALR(1)    65 estados    0 conflictos, y 272 que resuelven las fuerzas\n",
+      "errores": ""
+    },
+    {
+      "id": "ejercicio-l-encadena",
+      "orden": "node ver.ts traza expresiones-de-l.y slr 'NOMBRE == NOMBRE == NOMBRE'",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "0                         NOMBRE == NOMBRE == NOMBRE $   desplaza y va al 7\n0  NOMBRE 7               == NOMBRE == NOMBRE $          reduce e → NOMBRE\n0  e 1                    == NOMBRE == NOMBRE $          desplaza y va al 11\n0  e 1  == 11             NOMBRE == NOMBRE $             desplaza y va al 7\n0  e 1  == 11  NOMBRE 7   == NOMBRE $                    reduce e → NOMBRE\n0  e 1  == 11  e 32       == NOMBRE $                    error\n",
+      "errores": ""
+    },
+    {
+      "id": "ejercicio-l-no",
+      "orden": "node ver.ts traza expresiones-de-l.y slr 'NOMBRE == no NOMBRE'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0                               NOMBRE == no NOMBRE $   desplaza y va al 7\n0  NOMBRE 7                     == no NOMBRE $          reduce e → NOMBRE\n0  e 1                          == no NOMBRE $          desplaza y va al 11\n0  e 1  == 11                   no NOMBRE $             desplaza y va al 2\n0  e 1  == 11  no 2             NOMBRE $                desplaza y va al 7\n0  e 1  == 11  no 2  NOMBRE 7   $                       reduce e → NOMBRE\n0  e 1  == 11  no 2  e 26       $                       reduce e → no e\n0  e 1  == 11  e 32             $                       reduce e → e == e\n0  e 1                          $                       acepta\n",
+      "errores": ""
+    }
+  ]
+}

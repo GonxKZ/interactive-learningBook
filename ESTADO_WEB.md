@@ -10,7 +10,7 @@ Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra
 |---|---|---|
 | 0 | Decisiones de arquitectura, tipos compartidos, calidad automática, esqueleto de la aplicación | Terminada |
 | 1 | Biblioteca, lectura, láminas, núcleo de los laboratorios, evidencia, componentes del texto, historia, explorador, buscador, auditorías | En `main`, también las láminas que se levantan, las páginas de la historia, el glosario y los mitos. Faltan los dibujos de los simuladores |
-| 2 | Los ocho volúmenes y los doce laboratorios | 141 capítulos de 292 escritos, revisados y en `main`. Los simuladores calculan, y casi todos esperan a su dibujo |
+| 2 | Los ocho volúmenes y los doce laboratorios | 144 capítulos de 292 escritos, revisados y en `main`. Los simuladores calculan, y casi todos esperan a su dibujo |
 | 3 | Auditorías técnica, visual y de rendimiento del libro entero | Sin empezar |
 
 ## Qué se puede leer hoy
@@ -22,11 +22,11 @@ Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra
 | 3 | 14 de 31 | Programar sin lenguaje. Funciones y símbolos. Bloques y gramáticas. De CPL a C. Objetos y abstracción. Leer cualquier gramática. Del texto al árbol. Un intérprete que recorre el árbol. Una máquina virtual. Bajar hasta LLVM. Qué pasa al escribir cc. La representación intermedia. Elegir instrucciones y registros. Unidades de traducción |
 | 4 | 18 de 50 | Quién decide qué es C. De C con clases a C++26. C++ no contiene a C. Qué es un tipo. Tipos que significan algo. El contexto manda. Base más declarador. Tipos sin nombre y const por capas. Referencias. Una función de arriba abajo. Calcular al compilar. Una clase y su invariante. Construir y destruir. Liberar al salir del ámbito. Copiar un objeto. Operadores para tus tipos. Categorías de valor. Mover un objeto |
 | 5 | 16 de 31 | Lo que cambia de un estilo de programar a otro. Programas que no dan órdenes paso a paso. Funciones que recuerdan. Calcular solo cuando hace falta. Datos que no cambian nunca. Funciones que se detienen y siguen después. Esperar sin bloquear un hilo. La máquina virtual de Java. En Python las variables son nombres. En CPython todo es un PyObject. Cómo ejecuta CPython tu programa. En Rust cada valor tiene un dueño. Prestar un valor sin entregarlo. Cuánto dura un préstamo. Rasgos y genéricos en Rust. Cambiar algo a través de una referencia compartida |
-| 6 | 8 de 35 | Arrays, vectores y listas. Tablas hash. SwissTables. Árboles que se equilibran. Datos a la medida de la caché. Varias cosas a la vez. Uno cada vez. Cerrojos de verdad |
+| 6 | 11 de 35 | Arrays, vectores y listas. Tablas hash. SwissTables. Árboles que se equilibran. Árboles para la caché. Datos a la medida de la caché. Trabajar por teselas. Varias cosas a la vez. Uno cada vez. Cerrojos de verdad. Esperar y avisar |
 | 7 | 17 de 51 | El bucle del juego. Mover cuerpos. Detectar choques. Repartir un fotograma. Dividir para entender. Patrones clásicos I: comportamiento. Patrones clásicos II: estructura. Salir del proceso: avisos, copias y anillos compartidos. Latencia, TCP, UDP y TLS. HTTP, WebSocket y WebRTC byte a byte. Llamar a otra máquina. Del objeto a los bytes y vuelta. Escribir en orden, ordenar después. Hacer como si nadie más estuviera. Volver a un estado correcto tras una caída. Ordenar sucesos sin un reloj común. Lo que ningún protocolo puede prometer |
 | 8 | 7 de 26 | Treinta y dos a la vez. Registros y memorias pequeñas. Memoria compartida del bloque. Sumar un vector entre miles de hilos. Sumas de prefijos, histogramas y ordenar. Multiplicar matrices en la GPU. Las unidades de multiplicar matrices |
 
-El texto, las citas, los programas y los ejercicios están completos. Se leen pasando páginas, a doble página o de una en una según la ventana, y sus programas se tocan pieza a pieza. Las láminas que ya tienen montaje, 68 de 173, se levantan del papel y se descomponen; las demás enseñan sus piezas en texto. Donde va un simulador que aún no tiene dibujo, la página lo dice.
+El texto, las citas, los programas y los ejercicios están completos. Se leen pasando páginas, a doble página o de una en una según la ventana, y sus programas se tocan pieza a pieza. Las láminas que ya tienen montaje, 68 de 177, se levantan del papel y se descomponen; las demás enseñan sus piezas en texto. Donde va un simulador que aún no tiene dibujo, la página lo dice.
 
 ## Qué hay en `main`
 

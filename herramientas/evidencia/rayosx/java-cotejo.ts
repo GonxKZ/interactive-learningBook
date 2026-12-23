@@ -266,16 +266,18 @@ export function cotejar(
     /** Si el valor se usa después, se deja una copia debajo: la del valor nuevo o, en «i++», la del que había. */
     const calculado = (patron: RegExp): boolean =>
       (copia !== 'antes' || llamada(de, patron)) && calcula() && (copia !== 'despues' || llamada(de, patron));
+    /** Si lo que había no se lee, un cambio de tipo que venga ahora es de lo último que se ha calculado. */
+    const leido = (): boolean => !lee || evaluado(donde, true);
     const [objeto, indice] = donde.hijos;
     const campo = (sitio: () => boolean): boolean =>
       sitio() &&
       (!lee || (llamada(de, /^dup$/u) && usa(donde, /^getfield$/u, donde.nombre))) &&
-      evaluado(donde, true) &&
+      leido() &&
       calculado(/^dup2?_x1$/u) &&
       usa(de, /^putfield$/u, donde.nombre);
     const estatico = (): boolean =>
       (!lee || usa(donde, /^getstatic$/u, donde.nombre)) &&
-      evaluado(donde, true) &&
+      leido() &&
       calculado(/^dup2?$/u) &&
       usa(de, /^putstatic$/u, donde.nombre);
     if (donde.clase === 'ARRAY_ACCESS') {
@@ -284,7 +286,7 @@ export function cotejar(
         valor(objeto) &&
         valor(indice) &&
         (!lee || (llamada(de, /^dup2$/u) && llamada(donde, /^[ilfdabcs]aload$/u))) &&
-        evaluado(donde, true) &&
+        leido() &&
         calculado(/^dup2?_x2$/u) &&
         llamada(de, /^[ilfdabcs]astore$/u)
       );
@@ -294,7 +296,7 @@ export function cotejar(
     return alguna(
       () =>
         (!lee || local(donde, 'load', donde.nombre)) &&
-        evaluado(donde, true) &&
+        leido() &&
         calculado(/^dup2?$/u) &&
         local(de, 'store', donde.nombre),
       () => campo(() => esteObjeto(donde)),

@@ -254,11 +254,12 @@ function declaraciones({ nodos, codigo, posicion }: Archivo): {
   const unico = (candidatos: readonly NodoDeJava[]): NodoDeJava | null =>
     candidatos.length === 1 ? (candidatos[0] ?? null) : null;
   const tipos = nodos.filter(({ clase }) => /^(?:CLASS|INTERFACE|ENUM|RECORD|ANNOTATION_TYPE)$/u.test(clase));
-  const estaEn =
+  /** Se mira dónde acaba el rango: el de una sentencia con una lambda puede empezar antes de donde debe. */
+  const acabaEn =
     ({ desde, hasta }: Trozo) =>
-    ({ codigo: [linea, columna] }: Rango): boolean => {
+    ({ codigo: [, , linea, columna] }: Rango): boolean => {
       const sitio = posicion(linea, columna);
-      return sitio !== null && desde <= sitio && sitio < hasta;
+      return sitio !== null && desde < sitio && sitio <= hasta;
     };
   return {
     clase: (linea, metodos) => {
@@ -272,7 +273,7 @@ function declaraciones({ nodos, codigo, posicion }: Archivo): {
       // Dos clases sin nombre se distinguen por dónde está escrito lo que hacen.
       const cuerpo =
         unico(suyos) ??
-        (rangos.length === 0 ? null : unico(suyos.filter((uno) => rangos.every(estaEn(uno)))));
+        (rangos.length === 0 ? null : unico(suyos.filter((uno) => rangos.every(acabaEn(uno)))));
       // La que no tiene nombre se declara al crear su objeto: «new Iterator<T>() { … }». La de una constante de una
       // enumeración, «VERDE(2) { … }», no lleva «new».
       const crea = nodos.find(
@@ -336,8 +337,15 @@ export function unir(
       throw new Error(
         `un trozo del código acaba antes de empezar: ${codigo.slice(trozo.hasta, trozo.desde)}`,
       );
-    // La coma de «int i = 0, j = n» separa las dos variables: no es de ninguna.
-    return [tramo(codigo[trozo.hasta - 1] === ',' ? { ...trozo, hasta: trozo.hasta - 1 } : trozo)];
+    // En «int i = 0, j = n», para javac las dos empiezan en el tipo. La segunda empieza en su nombre, y la coma que
+    // las separa no es de ninguna.
+    const suyas = archivo.nodos.filter(({ clase, desde }) => clase === 'VARIABLE' && desde === trozo.desde);
+    const anterior = suyas.some(({ hasta }) => hasta === trozo.hasta)
+      ? suyas.findLast(({ hasta }) => hasta < trozo.hasta)
+      : undefined;
+    const desde =
+      anterior === undefined ? trozo.desde : anterior.hasta + codigo.slice(anterior.hasta).search(/[^\s,]/u);
+    return [tramo({ desde, hasta: codigo[trozo.hasta - 1] === ',' ? trozo.hasta - 1 : trozo.hasta })];
   };
   const deNodo = (nodo: NodoDeJava | null | undefined): readonly Tramo[] =>
     de(nodo ? deCabecera(nodo) : null);

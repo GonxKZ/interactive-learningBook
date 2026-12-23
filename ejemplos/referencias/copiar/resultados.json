@@ -1,0 +1,38 @@
+{
+  "id": "referencias/copiar",
+  "huella": "449b1bd2b5ffe7b9440fc088f2bf306efbb1c5a9a0748f0922d506031ecfeb75",
+  "huellas": {
+    "manifiesto": "d311e28737ff847164ef6614e672b334cb7b4e076ac8608685a953d629ee0884",
+    "archivos": [
+      {
+        "nombre": "copiar.cpp",
+        "huella": "6d12af48822ca1878a540ed03726a90c921c1ee253aebc366faedccc9f532ac9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:57:53.600Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30 10 10\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "30 10 10\n",
+      "errores": ""
+    }
+  ]
+}

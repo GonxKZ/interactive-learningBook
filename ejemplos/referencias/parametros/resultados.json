@@ -1,0 +1,50 @@
+{
+  "id": "referencias/parametros",
+  "huella": "be13ca5190c20e50ebfdb0bb26a9d8df6f1fffb33f28b69a363e0e870258fdd8",
+  "huellas": {
+    "manifiesto": "11e6b0f0aaa3380778ead2d53807cb51eba048cb76eb7ff3cbe4988a725cf341",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "7258ed70594f48ff1fc62d8002b17e526de5927ef3b7cabf393c3b2f56112a9e"
+      },
+      {
+        "nombre": "suma.cpp",
+        "huella": "66dce4c667f58002f85cca08c45edc5bd303138baf4573654090c1482d15704e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:51:42.771Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia\nAda\nnadie\nmiro a nadie\nmiro a Grace\n",
+      "errores": ""
+    },
+    {
+      "id": "tres-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copia\nAda\nnadie\nmiro a nadie\nmiro a Grace\n",
+      "errores": ""
+    },
+    {
+      "id": "suma",
+      "orden": "g++ -std=c++23 -O2 -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -S suma.cpp -o - | c++filt | grep -vE \"^\\s+\\.|^\\s*#|^\\.L[A-Zf]\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por_valor(Punto):\n\taddsd\txmm0, xmm1\n\tret\npor_referencia(Punto const&):\n\tmovsd\txmm0, QWORD PTR [rdi]\n\taddsd\txmm0, QWORD PTR 8[rdi]\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

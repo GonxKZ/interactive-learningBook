@@ -1,0 +1,38 @@
+{
+  "id": "referencias/mito",
+  "huella": "e8a49aa49193f572651da0f5f0bcf9989702f577cddce46c9c21646e0982ba6c",
+  "huellas": {
+    "manifiesto": "a2c1c05412f6b8efc59642cfc58604aa8ab007e3b8edaa751f198656fec87e4b",
+    "archivos": [
+      {
+        "nombre": "marcador.cpp",
+        "huella": "357d810bcf3a9c5788fc7ecaa12421833d480e8d8b340466f1e1050e60cc4b2e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:50:03.225Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20 99 20\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra marcador.cpp -o marcador && ./marcador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "20 99 20\n",
+      "errores": ""
+    }
+  ]
+}

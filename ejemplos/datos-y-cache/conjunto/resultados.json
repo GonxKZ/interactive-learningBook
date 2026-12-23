@@ -1,0 +1,29 @@
+{
+  "id": "datos-y-cache/conjunto",
+  "huella": "13f0a2fef1c57a12a01854cb36b81e81a8566b496133807ce4be8ff31633c115",
+  "huellas": {
+    "manifiesto": "7f33736a88896fd87f71ab92e4a8c8b93421c2339e3530cbc2eb3de900c569ab",
+    "archivos": [
+      {
+        "nombre": "conjunto.cpp",
+        "huella": "6f7e012e11b7228831176efc22c1efc2feb11d6fa8f330461c021b814e77b36d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:29:14.899Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra conjunto.cpp -o conjunto && ./conjunto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dentro: 5 1 4\n¿está el 9? false\nsin el 5: 4 1\nvacío:\n¿está el 4? false\n",
+      "errores": ""
+    }
+  ]
+}

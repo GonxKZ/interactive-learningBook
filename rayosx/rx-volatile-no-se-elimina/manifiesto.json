@@ -1,0 +1,45 @@
+{
+  "id": "rx-volatile-no-se-elimina",
+  "titulo": "Dos escrituras y dos lecturas, con `volatile` y sin él",
+  "archivo": "registro.cpp",
+  "capas": [
+    {
+      "id": "ir-o2",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O2"
+    },
+    {
+      "id": "x86-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O2 -fcf-protection=none"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir-o2",
+      "de": "normal = 1; normal = 2;",
+      "contiene": "store",
+      "texto": "Solo queda la segunda. Nadie podía ver el 1."
+    },
+    {
+      "capa": "ir-o2",
+      "de": "registro = 1; registro = 2;",
+      "contiene": "store volatile i32 1",
+      "texto": "Con `volatile` la escritura del 1 sigue aquí, y la del 2 va detrás."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return normal + normal;",
+      "contiene": "addl",
+      "texto": "Una lectura, y la suma consigo misma."
+    },
+    {
+      "capa": "x86-o2",
+      "de": "return registro + registro;",
+      "contiene": "registro(%rip), %edx",
+      "texto": "La segunda lectura de la misma dirección. Entre una y otra podría haber cambiado."
+    }
+  ]
+}

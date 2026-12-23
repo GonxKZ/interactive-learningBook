@@ -1,0 +1,22 @@
+{
+  "id": "mover/heredar",
+  "titulo": "El movimiento de una clase que hereda",
+  "archivos": [
+    "espia.hpp",
+    "heredar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con std::move y sin él",
+      "orden": "g++ -std=c++23 -Wall -Wextra heredar.cpp -o heredar && ./heredar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quedan 0 letras"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

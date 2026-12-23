@@ -1,0 +1,551 @@
+Un juego guarda la partida en un archivo. El mapa tiene un millón de casillas, casi todas de hierba, así que conviene comprimirlo. También se quiere cifrar, para que nadie busque en el archivo dónde está el tesoro. Comprimir y cifrar no tienen nada que ver, y se escriben por separado, cada una como una capa que recibe unos datos, les hace lo suyo y se los pasa a la de dentro:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/capas" archivo="orden.py" region="capas" />
+
+Las dos se usan igual, con `pon` y `cierra`, y cualquiera puede ir encima de la otra. El archivo se puede volver a leer en los dos órdenes, deshaciendo primero lo último que se hizo.
+
+<Predice
+  id="comprimir-o-cifrar"
+  pregunta="¿Qué pasa con el archivo, que ocupa 8 KB si se comprime primero, cuando se cifra primero y se comprime después?"
+  ejemplo="patrones-clasicos-de-estructura/capas"
+  paso="orden"
+>
+  <Opcion>Ocupa lo mismo, porque se hacen las dos cosas</Opcion>
+  <Opcion>Ocupa unos KB más</Opcion>
+  <Opcion correcta>Ocupa 1000 KB, como si no se comprimiera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-estructura/capas" paso="orden" />
+
+Comprimir es encontrar cosas que se repiten, y lo cifrado no repite nada.
+
+  </Respuesta>
+</Predice>
+
+Poner un objeto delante de otro es lo que hacen casi todos los patrones de este capítulo. Se escribe en cinco líneas y parece que no cuesta nada. Cada capa añade un salto, decide algo sobre las demás y promete, sin decirlo, que quien la use no va a notar la diferencia. Las tres cosas se pueden mirar.
+
+## Casi todos son un objeto que señala a otro
+
+<Desarrolla tema="componer-objetos" />
+
+En 1993, Gamma, Helm, Johnson y Vlissides ordenaron su catálogo por dos preguntas. Una es para qué sirve cada <T id="patron-de-diseno">patrón</T>, y los que unen clases u objetos para formar algo más grande son los de estructura. La otra es entre quiénes, y tiene tres respuestas <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3, tabla 1, pp. 3 y 4" />. Entre una clase y sus hijas, y entonces se usa la herencia. Entre objetos, y entonces uno guarda la dirección del otro. O entre objetos que contienen a otros como ellos, como un árbol.
+
+La diferencia importa. Lo que se une con herencia queda decidido al compilar, mientras que lo que se une con un puntero se puede cambiar con el programa en marcha, y los autores ponen ahí la ventaja <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.2, p. 6" />. Es también donde está el coste, porque para cambiarlo en marcha hay que ir a mirar cada vez a quién se señala.
+
+Los siete que vienen se dibujan casi igual, una caja con una flecha a otra. Lo que cambia es para qué está la flecha. Unas veces traduce, otras añade algo, otras esconde, otras comparte y otras decide si se pasa.
+
+## Cada capa pide memoria y añade un salto
+
+<Desarrolla tema="decorar-por-capas" />
+
+Una capa que tiene las mismas funciones que lo que envuelve, hace algo y le pasa la llamada es un <Define id="decorator">Decorator</Define>. En C++, el juego empieza con una salida que sabe escribir bytes:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/capas" archivo="virtuales.hpp" region="salida" />
+
+Y cada capa guarda la siguiente:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/capas" archivo="virtuales.hpp" region="capas" />
+
+`ConClave` solo cambia unos bits. No es un cifrado de verdad, como tampoco lo es el de Python del principio, que usa siempre los mismos bytes. Está para que la capa haga lo menos posible y se vea lo que cuesta tenerla.
+
+<Diseccion id="dis-capas-apiladas" />
+
+Con tres capas hay cuatro objetos, cada uno en su sitio:
+
+<Salida ejemplo="patrones-clasicos-de-estructura/capas" paso="ocupa" />
+
+La segunda línea es la misma pila hecha con plantillas. Cada capa lleva dentro la siguiente, sin puntero, y el tipo entero dice cuáles son y en qué orden:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/capas" archivo="ocupa.cpp" region="directa" />
+
+Son 24 bytes seguidos, sin pedir memoria y sin ninguna tabla que consultar. A cambio, no se puede leer de la configuración si el jugador quiere cifrar y poner la capa o no ponerla, porque con capas distintas el tipo es otro y hay que tenerlo escrito al compilar.
+
+Esto es lo que ejecuta la capa de la clave cuando le llega un byte:
+
+<Salida ejemplo="patrones-clasicos-de-estructura/capas" paso="una-capa" />
+
+La primera línea solo marca un sitio al que se puede saltar. Una hace el trabajo, el `xor`, otra recorta el resultado a un byte y las otras tres son para encontrar a la siguiente. Se lee dónde está, se lee la dirección de su tabla y se salta a la función que pone en la tercera casilla. Acaba en un `jmp` y no en un `call`, porque a la capa no le queda nada que hacer cuando la siguiente termine, así que ni siquiera vuelve.
+
+El artículo de 1993 trae un consejo que ahorra mucho código. Si lo que se envuelve tiene veinte funciones y la capa solo cambia una, se escribe una clase base que pasa las veinte tal como llegan, y cada capa redefine la suya <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="«Wrapper», p. 21" />. Aquí es `Capa`, y como solo hay una función, no se nota.
+
+## Seis instrucciones por capa y por byte
+
+<Desarrolla tema="capas-en-un-bucle-caliente" />
+
+Para saber si eso se nota hay que ponerlo en un bucle. El juego guarda un millón de bytes con una capa, con dos y con tres. La primera cambia los bits, la segunda suma los bytes para comprobar luego que el archivo está bien, y la tercera los cuenta. Son instrucciones por cada byte guardado:
+
+<Salida ejemplo="patrones-clasicos-de-estructura/capas" paso="instrucciones" />
+
+Primero la fila de arriba. Pasar de dos capas a tres son 6 instrucciones más, y la tercera capa solo suma uno a un contador. En la segunda fila, con plantillas, esa misma capa no cuesta nada, porque el compilador ve que contar un millón de bytes de uno en uno es sumar un millón.
+
+Con la segunda capa pasa algo que no se espera. Añade 11 instrucciones con funciones virtuales y 10,6 con plantillas, y parece que ahí da igual cómo se haga. Es casualidad. La última fila son las mismas plantillas con GCC obligado a ir byte a byte, y dice lo que vale sumar, 5. En las virtuales, los otros 6 son el salto. En las plantillas los pone la capa de al lado. Cambiar bits costaba 0,4 por byte porque se hacían dieciséis a la vez, y al añadir la suma, en la que cada byte necesita el resultado del anterior, el bucle entero tiene que ir de uno en uno y la clave pasa a costar 6. Una capa puede estropear a otra sin tocarla, y en el código no se ve.
+
+La tercera fila son capas virtuales que reciben 4096 bytes en cada llamada:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/capas" archivo="bloques.hpp" region="bloques" />
+
+Es igual de flexible que la primera, porque las capas se siguen eligiendo en marcha, y va mejor que las plantillas. El salto se reparte entre 4096 bytes. Además, cada capa tiene su propio bucle, así que la clave sigue yendo de dieciséis en dieciséis aunque la suma no pueda. Lo que se paga es que cada capa que cambie los datos necesita sitio para su copia, y que hay que pensar qué se hace con el último bloque, que suele venir a medias. Por eso las capas de Python del principio tienen un `cierra`.
+
+La pregunta de cuántas capas aguanta un bucle no tiene un número. Tiene una división, las instrucciones de la capa entre las del trabajo que hace. Seis para sumar uno es mucho, y seis para comprimir un bloque entero no es nada. Son instrucciones y no tiempo, y el tiempo depende además de si el procesador adivina adónde va cada salto. En un bucle como este acierta, porque siempre se llama a las mismas.
+
+<Instrumento id="ins-cadena-de-decoradores" />
+
+## Una capa puede cumplir con las firmas y romper lo demás
+
+<Desarrolla tema="envolver-sin-cambiar-el-contrato" />
+
+El juego lleva un diario de lo que ha ido pasando. Las líneas se añaden al final y no se tocan más:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/contrato" archivo="diario.py" region="diario" />
+
+Una parte de la pantalla enseña lo nuevo. Se acuerda de por dónde iba y, cuando le toca, lee desde ahí hasta el final:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/contrato" archivo="diario.py" region="lector" />
+
+Alguien pide que el diario salga en mayúsculas, y otra persona, que solo se vean las cinco últimas líneas. Son dos capas:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/contrato" archivo="diario.py" region="capas" />
+
+Las dos tienen las tres funciones del diario. Con la primera todo sigue bien, y con la segunda la pantalla enseña cinco líneas y se queda muda para el resto de la partida. Cuando ha leído cinco, `cuantas` vuelve a decir cinco por muchas líneas que entren, así que para ella ya no hay nada nuevo.
+
+El lector no tiene ningún error. Se fiaba de dos cosas que el diario cumplía y que no estaban en ninguna firma, que lo ya leído no cambia y que anotar una línea hace que haya una más. Liskov y Wing distinguen dos clases de promesas. Unas hablan de un momento, como que nunca hay más líneas de las que caben. Las otras, que llaman propiedades de historia, hablan de dos momentos, el de antes y el de después <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="p. 1812" />. Las del lector son de estas, y no se ven probando una llamada suelta. Hay que hacer algo, y comparar:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/contrato" archivo="diario.py" region="propiedades" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/contrato" paso="ejecutar" />
+
+`SoloLasUltimas` rompe las dos. En 272 de las mil pruebas parece que cumple la segunda, y son las que no llegaron a seis líneas. `EnMayusculas` las cumple, y rompe la tercera, porque lo que se anota no es lo que luego se lee. Al lector le da igual. A quien busque «turno 7» en el diario, no.
+
+El <T id="requisito-de-subtipo">requisito de subtipo</T> pide que todo lo que se podía demostrar del diario valga también para lo que se ponga en su lugar. Lo que se puede demostrar depende de lo que se haya prometido, y por eso la frase que encabeza la clase `Diario` importa. Promete las dos primeras y no dice nada de la tercera, así que la capa de las mayúsculas vale. Si la prometiera, habría que hacer las mayúsculas en la pantalla.
+
+En los patrones que envuelven es lo más fácil de romper, porque el sentido de la capa es que nadie se entere de que está. Con las pruebas escritas, se le pasan a cada capa nueva. Lo de las cinco líneas no necesitaba una capa. Es cosa de la pantalla, que puede leerlo todo y dibujar lo último.
+
+## Un Adapter traduce y no añade nada
+
+<Desarrolla tema="adaptar-una-interfaz" />
+
+El juego hace ruido a través de una función que recibe qué ha pasado y a qué volumen, de 0 a 1:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="adaptar.cpp" region="sonido" />
+
+La biblioteca que hay quiere el nombre de un archivo y un porcentaje, y no se puede tocar:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="altavoz.hpp" region="altavoz" />
+
+Hace falta algo en medio que traduzca, un <Define id="adapter">Adapter</Define>. En C++ se puede hacer de dos maneras. En la primera, el adaptador hereda de lo que el juego espera y también, en privado, de lo que hay:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="adaptar.cpp" region="de-clase" />
+
+En la segunda guarda la dirección del altavoz:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="adaptar.cpp" region="de-objeto" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/adaptar" paso="adaptar" />
+
+El artículo cuenta la primera como un patrón de clases <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.1, p. 5" />. El altavoz va dentro, la llamada es directa y no hay nada más que seguir. La segunda ocupa menos y necesita que el altavoz exista en otro sitio y siga vivo, aunque por eso mismo vale para un altavoz que ya estaba creado o para uno que comparten dos partes del juego, y la primera no.
+
+Entre una y otra hay una lectura de memoria de diferencia, y en un juego se oyen unas decenas de ruidos por segundo. No es eso lo que hay que vigilar en un adaptador. Lo que falla son las cosas que las firmas no dicen. Aquí, el volumen del juego es un número con decimales y el del altavoz no los tiene, así que un ruido al 0,4 % se redondea a cero y no se oye. Si uno contara el tiempo en segundos y el otro en milisegundos, también compilaría.
+
+### En Rust, el tipo nuevo no ocupa nada
+
+Al guardar la partida se quiere escribir cuánto se ha jugado, 02:05. La biblioteca de Rust tiene `Duration` para los tiempos y el rasgo `Display` para lo que se puede escribir, y no los une. Lo primero que se intenta es unirlos uno mismo:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="ajeno.rs" region="ajeno" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/adaptar" paso="ajeno" />
+
+Ni el rasgo ni el tipo son del programa, y Rust no lo permite. Si dos bibliotecas pudieran hacerlo, un programa que usara las dos tendría dos maneras distintas de escribir la misma cosa y no sabría cuál elegir. Lo que se hace es un <T id="tipo-nuevo" adelanto="un tipo propio que lleva otro dentro y nada más">tipo nuevo</T> con el otro dentro:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="nuevo.rs" region="nuevo" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/adaptar" paso="nuevo" />
+
+Es un adaptador que solo existe para el compilador. Los dos ocupan 16 bytes, y no queda ni puntero ni salto.
+
+## Un puntero de por medio deja cambiar lo de dentro
+
+<Desarrolla tema="separar-abstraccion-e-implementacion" />
+
+El mapa del juego está en una biblioteca, `libmapa.so`. La versión 2 añade la humedad de cada zona, en unos datos privados que nadie de fuera puede usar:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/puente" archivo="directo-2.hpp" region="directo" />
+
+Las funciones son las mismas. Se compila la biblioteca, se copia encima de la vieja y no se toca el juego, que se compiló con la versión 1. La otra mitad de la prueba usa esta clase:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/puente" archivo="puente.hpp" region="puente" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/puente" paso="cambia" />
+
+Privado quiere decir que no se puede usar, y no que no se sepa. Para poner un `Mapa` en la pila, el juego tiene que saber cuánto ocupa, y eso quedó escrito en él al compilarlo, 8 bytes. La versión nueva construye uno de 40 en ese hueco y escribe encima de lo que haya detrás. Sin AddressSanitizer puede que no diga nada, y entonces se ve como un fallo rarísimo en otra parte.
+
+Con la segunda clase, el juego solo reserva un puntero. Lo que hay al otro lado se pide y se construye dentro de la biblioteca, que es la única que sabe cuánto mide:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/puente" archivo="puente.cpp" region="dentro" />
+
+Separar lo que se ve de cómo está hecho, y unirlo con un puntero, es un <Define id="bridge">Bridge</Define>. El artículo lo define como algo que permite cambiar la implementación sin que se note y con el programa en marcha <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="«A Catalog Overview», p. 13" />. Cuando solo hay una implementación y lo que se busca es esconderla, en C++ se le llama PImpl, y tiene su sitio en <C id="idiomas-de-cpp-y-rust">Idiomas de C++ y de Rust</C>.
+
+Se paga una petición de memoria por mapa y una lectura más en cada función. Para un mapa no se nota. Para cada una de sus casillas sería un disparate.
+
+## Una fachada es lo que un módulo exporta
+
+<Desarrolla tema="fachada-y-modulos" />
+
+Para guardar la partida hay que comprimir, calcular la suma y poner las dos cosas en orden. Quien pulsa «Guardar» no quiere saber nada de eso. Una <Define id="facade">Facade</Define> es una pieza que hace esas llamadas por él y enseña una sola función.
+
+En un lenguaje con módulos no hay que fabricar ninguna pieza:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/fachada" archivo="partida.rs" region="partida" />
+
+Los dos módulos de dentro no llevan `pub`, y desde fuera solo se ve `guarda`. Si alguien quiere saltársela y comprimir por su cuenta, no puede:
+
+<Salida ejemplo="patrones-clasicos-de-estructura/fachada" paso="saltarse" />
+
+Norvig lo dice en una línea, que con módulos la fachada es invisible y que basta con exportar los nombres que la forman <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 29" />. Tiene razón en lo que se escribe, y queda por decidir lo mismo que antes, qué nombres se exportan. Una fachada con cuarenta funciones no ha simplificado nada. Y si es tan cerrada que quien necesita algo raro no puede pedirlo, acabarán metiéndole una función nueva para cada caso.
+
+## El mismo árbol cabe en un array
+
+<Desarrolla tema="arboles-de-objetos" />
+
+Una casa del juego tiene ventanas, y cada ventana, un cristal y una cortina. Si se mueve la casa se mueve todo. La posición de cada cosa se guarda respecto a lo que la contiene, y para dibujar hay que ir sumando desde arriba. Con un <Define id="composite">Composite</Define>, un grupo se usa igual que un dibujo suelto:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/escena" archivo="arbol.hpp" region="nodo" />
+
+Quien llama a `coloca` no sabe si le ha tocado un dibujo o una ciudad entera. El grupo se lo pide a cada hijo, y si uno de ellos es otro grupo, vuelve a empezar.
+
+Cada objeto está donde haya caído al pedirlo, y entre ellos hay punteros. El mismo árbol se puede guardar en un array, si cada pieza recuerda en qué sitio está su padre:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/escena" archivo="plana.hpp" region="plana" />
+
+Hay que cumplir una sola regla, que cada padre vaya antes que sus hijos. Entonces, cuando le toca a una pieza, su padre ya está colocado, y con una pasada de principio a fin se colocan todas. Las posiciones de la pantalla van a otro array, porque si se escribieran encima de las suyas, en el fotograma siguiente se sumarían dos veces.
+
+<Lamina id="lam-composite-en-memoria" recorrido="de-puntero-en-puntero" />
+
+<Predice
+  id="objetos-o-array"
+  pregunta="¿Qué gana el array al colocar un millón de dibujos, si los objetos se crearon en un orden cualquiera?"
+  ejemplo="patrones-clasicos-de-estructura/escena"
+  paso="millon"
+>
+  <Opcion>Ejecuta la mitad de instrucciones</Opcion>
+  <Opcion correcta>Casi las mismas instrucciones, y trae de la memoria tres veces menos</Opcion>
+  <Opcion>Nada, hacen el mismo trabajo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-estructura/escena" paso="millon" />
+
+El array ejecuta incluso dos instrucciones más por pieza. La segunda columna son las veces que hubo que traer una línea de 64 bytes porque no estaba en una caché de 32 KB, repartidas entre las piezas. La caché es de mentira, la imita valgrind. Una de verdad se adelanta a pedir lo que va seguido, y eso aleja todavía más a los revueltos.
+
+  </Respuesta>
+</Predice>
+
+Los tres números de la segunda columna se pueden sacar a mano. En el array hay cuatro piezas por línea, un cuarto de línea por pieza, y su sitio en la pantalla son otros 8 bytes, un octavo. Salen 0,38. Con los objetos recién creados y en orden, cada dibujo de 16 bytes ocupa 32 con lo que añade el asignador, media línea, y su puntero, que son 8 bytes, otro octavo, 0,63 en total. Y si se crearon revueltos, cada dibujo está en una línea que no tiene nada que ver con la anterior, una entera más el octavo del puntero.
+
+Quien solo cuente instrucciones no ve la diferencia. Tampoco la ve quien mide su juego con una escena recién cargada, en la que los objetos están en orden, y luego recibe quejas de quien lleva dos horas editándola.
+
+El array tiene lo suyo. Meter una pieza en el medio obliga a correr las de detrás y a corregir los números de sus padres. Borrar un grupo es más fácil si detrás de cada uno va todo lo suyo, que es más de lo que pedía la regla. Y todas las piezas miden lo mismo, así que lo que solo tienen algunas hay que guardarlo en otro sitio. Cuando el árbol cambia poco y se recorre en cada fotograma, compensa. En un editor en el que se arrastran cosas todo el rato, los objetos son más cómodos, y se puede sacar de ellos un array cada vez que cambian.
+
+## Un millón de casillas y tres terrenos
+
+<Desarrolla tema="compartir-estado-intrinseco" />
+
+Cada casilla del mapa es de hierba, de monte o de río. De cada terreno se guarda lo que tarda en cruzarse, si tiene agua y un dibujo:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/terreno" archivo="terreno.cpp" region="terreno" />
+
+El ejemplo es de Nystrom, que se fija en que nada de eso depende de dónde está la casilla <F id="15_lib_2014_nystrom_gpp_flyweight" en="«A Place To Put Down Roots»" />. Toda la hierba es la misma hierba. Basta con tener tres terrenos y que cada casilla señale al suyo:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/terreno" archivo="terreno.cpp" region="mapa" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/terreno" paso="memoria" />
+
+De 776 MB se pasa a 8. Es un <Define id="flyweight">Flyweight</Define>. Lo que es igual en todos se guarda una vez, y el catálogo lo llama estado intrínseco. Lo que cambia de uno a otro, aquí las coordenadas, es el extrínseco, y se le pasa a la función cuando hace falta <F id="15_lib_2014_nystrom_gpp_flyweight" en="«The Flyweight Pattern»" />.
+
+<Ecuacion id="ec-compartir-lo-comun" />
+
+La última fila de la tabla guarda un número de un byte en lugar de un puntero, y va a un array de tres terrenos. Ocupa la octava parte y es lo que se hace en un mapa grande. Lo que se pierde es que con un puntero ya se tiene el terreno, y con el número hay que tener a mano el array.
+
+Seguir el puntero puede costar un viaje a la memoria. Nystrom lo midió frente a un `switch` y el suyo salió más rápido, y avisa de que depende por completo de cómo esté colocado lo demás <F id="15_lib_2014_nystrom_gpp_flyweight" en="«What About Performance?»" />. Tres terrenos de 776 bytes caben de sobra en la caché más pequeña. Con tres mil, cada casilla puede ser una espera.
+
+### Lo que es de todos no se toca
+
+En el juego llueve sobre una casilla de monte, y cruzarla tiene que costar más:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/terreno" archivo="terreno.cpp" region="llueve" />
+
+<Predice
+  id="cuantas-se-embarran"
+  pregunta="¿Cuántas casillas se embarran, si una de cada diez del mapa es de monte?"
+  ejemplo="patrones-clasicos-de-estructura/terreno"
+  paso="lluvia"
+>
+  <Opcion>Una</Opcion>
+  <Opcion>Ninguna, porque se cambia una copia</Opcion>
+  <Opcion correcta>Unas cien mil</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-estructura/terreno" paso="lluvia" />
+
+`en(10, 20)` devuelve el monte, el único que hay.
+
+  </Respuesta>
+</Predice>
+
+En la línea que falla no se ve nada raro. Por eso lo compartido se hace constante, y Nystrom dice que casi siempre lo es <F id="15_lib_2014_nystrom_gpp_flyweight" en="«A Place To Put Down Roots»" />. Si `en` devolviera un `const Terreno&`, esa línea no compilaría. Para que llueva hay que decidir de quién es el barro. Puede ser un terreno más, el cuarto, y entonces la casilla pasa a señalarlo. O puede ser algo de la casilla, y entonces va fuera de lo compartido, en un mapa aparte con las pocas que estén mojadas.
+
+Las tarjetas gráficas hacen esto mismo con los árboles de un bosque. Reciben un solo modelo y una lista de sitios, y Nystrom cree que puede ser el único patrón del catálogo con ayuda del hardware <F id="15_lib_2014_nystrom_gpp_flyweight" en="«A Thousand Instances»" />. Se cuenta en <C id="dibujar-menos">Dibujar menos</C>.
+
+## Un Proxy decide cuándo se llega al de verdad
+
+<Desarrolla tema="tres-proxies" />
+
+El menú del juego enseña los nombres de cien personajes, y al pasar por encima sale el retrato. Si se cargan todos al abrirlo son 26 MB de disco, y lo normal es que se acaben viendo tres. Un <Define id="proxy">Proxy</Define> tiene las mismas funciones que el retrato, y no lo carga hasta que alguien quiere dibujarlo:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/apoderados" archivo="retratos.cpp" region="aplazado" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/apoderados" paso="retratos" />
+
+El ancho lo contesta sin cargar nada, que es lo que hace falta para repartir el sitio en la pantalla. A cambio, la primera vez que se dibuja uno hay que esperar al disco, y quien llama a `dibuja` no tiene manera de saber que esa vez va a tardar. En un juego eso es un tirón, y el arreglo es pedir la carga con tiempo.
+
+El artículo cuenta tres usos <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.2, p. 6" />. Este es el de un objeto grande que se carga cuando se pide. Otro protege, y deja pasar unas llamadas y otras no. El tercero representa a un objeto que está en otra máquina, y tiene su propio apartado más abajo.
+
+Por dentro no se distingue de un Decorator, un objeto con un puntero a otro. Lo que cambia es lo que se espera de él. Un Decorator siempre pasa la llamada y añade algo, y un Proxy puede no pasarla.
+
+### Los punteros inteligentes son proxies
+
+Un <T id="puntero-inteligente">puntero inteligente</T> como `std::unique_ptr` también está en lugar de otra cosa, un puntero corriente, y se usa igual. Lo que decide es cuándo se destruye el objeto. Esto es lo que se compila para leer la vida de un personaje con un puntero corriente y con dos inteligentes:
+
+<Salida ejemplo="patrones-clasicos-de-estructura/apoderados" paso="puntero" />
+
+Son las mismas instrucciones. El proxy existe para el compilador, y al leer ya no está. Los dos se pagan en otros momentos, sobre todo `shared_ptr` cuando se copia, y está contado en <C id="punteros-inteligentes">Punteros inteligentes</C>.
+
+Con `operator->` se pueden hacer cosas menos corrientes. Este puntero cierra un cerrojo antes de cada llamada y lo abre después:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/apoderados" archivo="cerrojo.cpp" region="guardado" />
+
+La flecha devuelve un `Paso`, que cierra al nacer. A él se le vuelve a aplicar la flecha, que ya da la mochila, y al acabar la frase el `Paso` muere y abre. Dos hilos no pueden meter algo a la vez, y nadie tiene que acordarse de cerrar. Entonces alguien escribe esto:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/apoderados" archivo="cerrojo.cpp" region="hueco" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/apoderados" paso="cerrojo" />
+
+Entre el primer `abre` y el segundo `cierra` puede entrar otro hilo y meter lo suyo, y habrá tres cosas. Cada llamada está protegida y la frase entera no. Un proxy ve llamadas sueltas y no sabe cuáles van juntas. Y con dos flechas en la misma frase es peor:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/apoderados" archivo="cerrojo.cpp" region="dos" />
+
+Son las últimas líneas de la salida. Cierra dos veces antes de abrir ninguna, porque los dos `Paso` viven hasta el final de la frase. Con un cerrojo de verdad, el hilo se quedaría esperándose a sí mismo. Para estas cosas la mochila tiene que ofrecer una función que lo haga todo de una vez.
+
+<Instrumento id="ins-tipos-de-proxy" />
+
+## El proxy que esconde una red engaña a quien lo usa
+
+<Desarrolla tema="proxy-remoto-que-engana" />
+
+El juego tiene una tienda, con doscientos precios y un monedero. Al hacerlo en red, la tienda pasa a otro ordenador, y se escribe un proxy con las mismas funciones que manda cada llamada por el cable:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/remoto" archivo="tienda.py" region="remota" />
+
+La función que enseña el catálogo no se cambia. Pide cuántos hay y va pidiendo los precios de uno en uno, que es lo natural con un array:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/remoto" archivo="tienda.py" region="catalogo" />
+
+<Salida ejemplo="patrones-clasicos-de-estructura/remoto" paso="catalogo" />
+
+El programa supone que ir y volver son 30 ms. El catálogo sigue saliendo bien, y tarda seis segundos en salir. Nadie ha escrito nada lento. Lo que era leer un array se ha convertido en 201 viajes, y donde se llama no hay nada que lo diga. Se arregla con una función que los pida todos juntos, y esa función no estaba en la tienda de antes, porque allí no hacía falta.
+
+<Ecuacion id="ec-viajes-a-otra-maquina" />
+
+Con la lentitud todavía se podría vivir. Lo que no se puede esconder es que la red falle por el camino.
+
+<Predice
+  id="cuantas-monedas-quedan"
+  pregunta="¿Cuántas monedas quedan de 100 al comprar algo que vale 7, si la respuesta de la tienda se pierde y el proxy lo intenta otra vez?"
+  ejemplo="patrones-clasicos-de-estructura/remoto"
+  paso="compra"
+>
+  <Opcion>93</Opcion>
+  <Opcion>100, porque la compra no se ha hecho</Opcion>
+  <Opcion correcta>86</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-estructura/remoto" paso="compra" />
+
+La primera compra sí se hizo. Lo que se perdió fue la noticia.
+
+  </Respuesta>
+</Predice>
+
+<Secuencia id="sec-una-compra-repetida" />
+
+En 1994, Jim Waldo y otros tres ingenieros de Sun escribieron una nota sobre esto. Entre una llamada de aquí y una de allí ven cuatro diferencias, y la del tiempo, que entonces era de entre cuatro y cinco órdenes de magnitud, les parece la más visible y la menos importante <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4 y §4.1, pp. 4 y 5" />. La grave es que puede fallar una parte y seguir la otra. Dentro de un programa, una llamada acaba bien o acaba mal, y se sabe. Con una red en medio puede pasar que nadie conteste, y desde aquí no se distingue si se ha caído el cable o la máquina del otro lado <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="§4.3, p. 7" />.
+
+Cuentan una historia muy parecida a la de la tienda. Alguien pone sus trabajos en una cola remota, le fallan por tiempo, los reintenta hasta que funcionan y descubre que algunos se han hecho dos, tres o cuatro veces. No se arregla con una cola mejor, porque la cola no tiene cómo saber que dos trabajos iguales son el mismo. Hay que añadir un número a cada petición, y eso es cambiar la interfaz <F id="16_pap_1994_waldo_wyant_wollrath_kendall_note_distributed_computing" en="«The Myth of “Quality of Service”», p. 9" />. Es lo que hace la última fila, con un recibo:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/remoto" archivo="tienda.py" region="sellada" />
+
+El proxy remoto no es una mala idea, porque escribir a mano cada mensaje es peor. Lo que no funciona es que tenga las mismas funciones que el objeto de aquí, porque a las de aquí les faltan los sitios donde se dice que algo ha tardado demasiado, que no se sabe si se ha hecho o que esta petición es la misma de antes. Se sigue en <C id="llamadas-remotas">Llamar a otra máquina</C>.
+
+## Los nombres de 1993 no son los de hoy
+
+<Desarrolla tema="catalogo-que-cambio" />
+
+En la tabla de 1993 hay nombres que hoy no conoce casi nadie. Al lado de Adapter, Bridge y Proxy están Wrapper y Glue, y en las otras columnas, Solitaire y Walker <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="tabla 1, p. 3" />. El apéndice dice qué era cada uno en un par de frases <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="«A Catalog Overview», p. 13" />.
+
+<Comparativa titulo="Cuatro nombres de 1993 y lo que decían de ellos">
+
+| En 1993 | Lo que hace, según el artículo | A qué se parece hoy |
+|---|---|---|
+| Wrapper | Añade servicios o propiedades a un objeto, y se pueden poner unos dentro de otros | Decorator |
+| Glue | Un solo punto de acceso a los objetos de un subsistema | Facade |
+| Solitaire | Un objeto único que da acceso a algo muy conocido | Singleton |
+| Walker | Reúne en una clase las operaciones sobre una estructura de objetos | Visitor |
+
+</Comparativa>
+
+La tercera columna es una lectura de las descripciones. El artículo no dice cómo se iban a llamar después.
+
+«Wrapper» era un buen nombre y tenía un problema, que envolver envuelven todos. El artículo ya tenía que explicar que el suyo cambia las propiedades de un objeto y no su interfaz, y que el que le da una interfaz nueva es Adapter <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="«Wrapper», p. 21" />. Para eso sirven estos nombres, para que una frase corta diga cuál de las flechas es. Si en una revisión alguien pregunta si esa clase es un Adapter o un Decorator, está preguntando si cambia las funciones o las conserva, y esa pregunta tiene respuesta aunque nadie se acuerde del libro.
+
+Los nombres tampoco son un inventario de lo que hay que tener. En este juego, el diario se ha quedado sin capa, la fachada es un módulo, el árbol se guarda en un array y la tienda remota ha dejado de fingir. Las capas del archivo, el altavoz y los tres terrenos se han quedado como los describe el catálogo, porque lo que permiten cambiar cambia de verdad.
+
+<Ejercicio id="siete-piezas" titulo="Siete piezas en la memoria" tipo="lapiz">
+
+Una casa tiene dos ventanas y cada ventana, dos dibujos:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/escena" archivo="siete.cpp" region="siete" />
+
+Un `Dibujo` ocupa 16 bytes y un `Grupo`, 40, de los que 24 son el vector.
+
+1. ¿Cuántas peticiones de memoria se hacen, y de cuántos bytes en total?
+2. Escribe el mismo árbol como un array de piezas, con el número de su padre. ¿Cuánto ocupa?
+3. Se borra la primera ventana. ¿Qué hay que hacer en cada caso?
+
+<Pista>
+
+En la biblioteca de GCC, un vector vacío no pide nada. Al meter el primero pide sitio para uno, y al meter el segundo, para dos.
+
+</Pista>
+
+<Pista>
+
+Hay tres vectores, el de la casa y los de las ventanas, y los tres acaban con dos hijos.
+
+</Pista>
+
+<Solucion>
+
+1. Son siete objetos, tres grupos de 40 bytes y cuatro dibujos de 16, que suman 184. Cada vector pide 8 bytes y luego 16, así que son seis peticiones más y 72 bytes. En total, 13 y 256.
+
+<Salida ejemplo="patrones-clasicos-de-estructura/escena" paso="siete" />
+
+2. Siete piezas de 16 bytes, 112. Los padres son −1, 0, 1, 1, 0, 4 y 4:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/escena" archivo="siete.cpp" region="siete-plana" />
+
+3. Con objetos, se borra un puntero del vector de la casa, y la ventana se destruye con sus dibujos y su vector. En el array se quitan los sitios 1, 2 y 3, que van seguidos, y los que quedan se corren tres. La segunda ventana pasa del sitio 4 al 1, y sus dos dibujos tienen que cambiar el 4 de su padre por un 1. El número de la ventana, el 0, no cambia, porque la casa está antes de lo borrado.
+
+El array gana en la memoria y en el recorrido, y el borrado le obliga a revisar a todos los que van detrás.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="juntar-los-viajes" titulo="Cuántos viajes te puedes permitir" tipo="instrumento">
+
+Con la fórmula puedes cambiar los viajes y lo que tarda cada uno.
+
+<Ecuacion id="ec-viajes-a-otra-maquina" />
+
+1. La pantalla del catálogo tiene que salir en 200 ms como mucho. Con viajes de 30 ms y mandando 0,01 ms por precio, ¿cuántos te puedes permitir?
+2. Alguien propone poner el servidor en el edificio de al lado, con viajes de 1 ms, y dejar el código como está. ¿En qué casos lo arregla y en cuáles no?
+3. ¿Con cuántos precios empieza a importar lo que se tarda en mandarlos, si se piden todos en un viaje de 30 ms?
+
+<Pista>
+
+Mandar los doscientos precios son 2 ms, se pidan como se pidan.
+
+</Pista>
+
+<Solucion>
+
+1. Quedan 198 ms para viajes, y 198 entre 30 son 6,6. Seis viajes. Con uno por precio no hay nada que hacer, y pidiéndolos de cuarenta en cuarenta serían cinco, más el que pregunta cuántos hay.
+2. Con 201 preguntas de 1 ms y 2 ms de mandar salen 203, que casi vale. Deja de valer en cuanto un jugador esté en otra ciudad o la tienda tenga cuatrocientas cosas, porque se ha acortado cada espera y su número sigue creciendo con el catálogo.
+3. A 0,01 ms cada uno hacen falta 3000 para igualar los 30 ms del viaje. Hasta unos cientos, un precio más no cuesta casi nada, y por eso compensa pedir de más y no volver.
+
+La fórmula tiene dos sumandos y solo uno depende de cómo se escriba la interfaz. Con un objeto de aquí, pedir de uno en uno o todos a la vez viene a ser lo mismo, y con uno de allí es lo que decide.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-altavoz-en-rust" titulo="El altavoz, en Rust" tipo="codigo">
+
+El juego está ahora en Rust y espera cualquier cosa que cumpla este rasgo:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="altavoz.rs" region="sonido" />
+
+La biblioteca trae un `Altavoz` con una función `toca(&mut self, archivo: &str, porcentaje: u8)`.
+
+1. Haz que se le pueda pasar un `Altavoz` a `pelea`.
+2. ¿Hace falta un tipo nuevo, como con `Jugado`? ¿Por qué?
+3. ¿Dónde está ahora la dirección de la tabla que en C++ iba dentro del objeto?
+
+<Pista>
+
+En el caso de `Duration` eran ajenos el rasgo y el tipo. Mira cuál de los dos es tuyo aquí.
+
+</Pista>
+
+<Pista>
+
+Una referencia a un `dyn Sonido` ocupa el doble que una corriente.
+
+</Pista>
+
+<Solucion>
+
+1. Se escribe el rasgo para el tipo de la biblioteca:
+
+<Codigo ejemplo="patrones-clasicos-de-estructura/adaptar" archivo="altavoz.rs" region="directo" />
+
+2. No hace falta. El rasgo es del juego, y con que uno de los dos sea propio Rust lo permite, porque nadie más podrá escribir lo mismo. El adaptador se ha quedado en un trozo de código sin ningún objeto. Haría falta un tipo nuevo si el rasgo fuera de otra biblioteca, o si se quisieran dos maneras distintas de usar el mismo altavoz, porque cada tipo solo puede cumplir un rasgo de una manera.
+3. En la referencia. `&mut dyn Sonido` son dos direcciones, la del altavoz y la de la tabla, y se forma al llamar a `pelea`. El altavoz sigue siendo como era:
+
+<Salida ejemplo="patrones-clasicos-de-estructura/adaptar" paso="altavoz" />
+
+Por eso en Rust se puede adaptar algo que ya estaba creado sin envolverlo ni copiarlo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cinco-mil-enemigos" titulo="Cinco mil enemigos y doce modelos" tipo="diseno">
+
+En una batalla hay cinco mil enemigos de doce clases. El modelo de cada clase ocupa 4 MB, y la mayoría de las batallas solo usan tres o cuatro. Cada enemigo tiene su sitio, su vida y su color, y algunos pierden el casco si les dan en la cabeza.
+
+1. ¿Qué guardarías en cada enemigo y qué compartirías?
+2. ¿Cómo evitarías cargar los doce modelos? ¿Qué se nota al jugar?
+3. El casco está en el modelo. ¿Qué haces cuando uno lo pierde?
+
+<Pista>
+
+Cada dato es de la clase, del enemigo o de los dos. Los de los dos son los que dan problemas.
+
+</Pista>
+
+<Pista>
+
+Acuérdate de la lluvia.
+
+</Pista>
+
+<Solucion>
+
+1. El modelo se comparte, y es constante. En el enemigo van el sitio, la vida, el color y qué clase es, un byte. Son unas decenas de bytes, y cinco mil enemigos caben en unos cientos de KB. Con un modelo cada uno serían 20 GB.
+2. Con algo que cargue cada modelo la primera vez que haga falta. Si se hace al dibujar, el primer enemigo de cada clase da un tirón, justo cuando empieza la pelea. Es mejor preguntar qué clases van a salir y cargarlas antes de empezar, y dejar la carga al dibujar para lo que nadie haya previsto. También hay que decidir cuándo se tira un modelo. Contar cuántos enemigos lo usan funciona, y si se tira en cuanto el último muere y al momento aparece otro, se carga dos veces.
+3. No se puede cambiar el modelo, porque se quedarían sin casco todos los de su clase. Hay dos salidas. El casco puede ser una pieza aparte, y entonces en el enemigo hay un bit que dice si lo lleva. O puede haber una clase más, «arquero sin casco», y el enemigo cambia de número. Lo primero va mejor si hay varias cosas que se pueden perder, porque con tres piezas serían ocho modelos por clase.
+
+La pregunta del casco sale siempre. Lo que se comparte se eligió porque nunca cambiaba, y un día alguien quiere que cambie en uno.
+
+</Solucion>
+
+</Ejercicio>

@@ -87,7 +87,7 @@ describe('la carga', () => {
 describe('lo que está mal escrito', () => {
   it.each([
     [['LOAD nadie'], 'La línea 0 nombra a «nadie», y ese nombre no es la etiqueta de ninguna línea.'],
-    [['a: 1', 'a: 2'], '«a» ya estaba en la tabla. Un nombre no puede ser el de dos celdas.'],
+    [['a: 1', 'a: 2'], 'El nombre «a» ya estaba en la tabla, y no puede ser el de dos celdas.'],
     [
       ['a: 1', 'RESTA a'],
       'En la línea 1 pone `RESTA a`, que no es una orden ni un número de los que caben en una celda.',

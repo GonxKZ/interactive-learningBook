@@ -162,7 +162,7 @@ function contarFallo(linea: number, texto: string, fallo: Fallo): string {
     case 'no-se-entiende':
       return `En la línea ${linea} ${texto === '' ? 'no hay nada' : `pone \`${texto}\``}, que no es una orden ni un número de los que caben en una celda.`;
     case 'repetida':
-      return `«${fallo.nombre}» ya estaba en la tabla. Un nombre no puede ser el de dos celdas.`;
+      return `El nombre «${fallo.nombre}» ya estaba en la tabla, y no puede ser el de dos celdas.`;
     case 'sin-etiqueta':
       return `La línea ${linea} nombra a «${fallo.nombre}», y ese nombre no es la etiqueta de ninguna línea.`;
     case 'no-cabe':

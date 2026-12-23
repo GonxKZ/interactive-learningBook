@@ -181,7 +181,7 @@
 
   .tubo-celda > i {
     position: absolute;
-    inset: 1px auto auto 2px;
+    inset: 3px auto auto 4px;
     color: var(--tinta-secundaria);
     font-size: 9px;
     line-height: 1;

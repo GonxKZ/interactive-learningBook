@@ -70,7 +70,8 @@ export interface Hoja {
     | {
         readonly clase: 'bloque';
         readonly numero: number;
-        readonly bytes: number;
+        /** `null` si el lenguaje no lo dice, como en Python y en Java. */
+        readonly bytes: number | null;
         readonly tipo: string;
         readonly libre: boolean;
       }
@@ -610,7 +611,10 @@ export class Disposicion {
     const [raiz] = bloque.contenido;
     const filas =
       raiz === undefined
-        ? filasDe([], { tramo: { desde: 0, hasta: bloque.bytes }, maximo: this.#seguidas })
+        ? filasDe([], {
+            tramo: bloque.bytes === null ? undefined : { desde: 0, hasta: bloque.bytes },
+            maximo: this.#seguidas,
+          })
         : filasDe(bloque.contenido, {
             maximo: detalle === 'doblada' ? POCAS_FILAS : this.#seguidas,
             interes: enfoque.interes,
@@ -960,7 +964,8 @@ function tiraDe(hoja: Hoja, memoria: Memoria, ficha: Ficha): Impreso | undefined
   const [arriba, abajo] = tiras;
   if (arriba === undefined || abajo === undefined) return arriba;
   const primera = hoja.impresos.find(({ clase, caja }) => clase === 'casilla' && caja.y > arriba.caja.y);
-  const cae = primera?.clase === 'casilla' && ficha.dato.desplazamiento < primera.dato.desplazamiento;
+  const orden = [...memoria.fichas.keys()];
+  const cae = primera?.clase === 'casilla' && orden.indexOf(ficha.dato.id) < orden.indexOf(primera.dato.id);
   return cae ? arriba : abajo;
 }
 

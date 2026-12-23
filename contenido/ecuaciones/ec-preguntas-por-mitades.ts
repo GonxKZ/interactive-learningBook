@@ -13,7 +13,7 @@ const ecuacion: Ecuacion = {
       seLee: 'ene',
       queEs:
         'Cuántos números hay en la lista, que tiene que estar ordenada. El mando dobla el tamaño cada vez que avanza lo mismo.',
-      unidad: 'números',
+      unidad: ['número', 'números'],
       minimo: 1,
       maximo: 1073741824,
       paso: 1,
@@ -25,7 +25,7 @@ const ecuacion: Ecuacion = {
     tex: 'p',
     nombre: 'preguntas',
     seLee: 'pe',
-    unidad: 'preguntas',
+    unidad: ['pregunta', 'preguntas'],
     queEs: 'Los números que hay que mirar en el peor caso, cuando el que se busca sale el último o no está.',
   },
   calcular: ({ n = 1 }) => Math.floor(Math.log2(n)) + 1,

@@ -24,7 +24,7 @@
     {
       "capa": "x86-o2",
       "de": "}\n  caja[0] = 50;",
-      "contiene": "(%rbx)",
+      "contiene": "$50, (%rbx)",
       "texto": "`rbx` guarda la dirección de antes de llamar a `realloc`. Si el trozo se ha mudado, se escribe en memoria que ya no es de este programa."
     }
   ]

@@ -239,11 +239,11 @@ export interface DatoEnMemoria {
   /**
    * Su dirección menos la del origen de su región: el primer byte del bloque o de la sección y, en la
    * pila, el byte que sigue al marco más antiguo, así que ahí es negativo. Las direcciones absolutas
-   * cambian en cada ejecución.
+   * cambian en cada ejecución. `null` si el lenguaje no deja saberla, como en Python.
    */
-  readonly desplazamiento: number;
-  /** Lo que ocupa; 0 si el lenguaje no deja saberlo, como en Python. */
-  readonly bytes: number;
+  readonly desplazamiento: number | null;
+  /** Lo que ocupa; `null` si el lenguaje no deja saberlo. Un 0 es que no ocupa nada. */
+  readonly bytes: number | null;
   readonly valor: string;
   /** Contenido en hexadecimal, en el orden en que está en memoria; `null` si el lenguaje no lo expone. */
   readonly representacion: string | null;
@@ -305,7 +305,8 @@ export interface BloqueDinamico {
    * uno después de otro. Falta si el asignador lo ha puesto en otra zona o el lenguaje no lo expone.
    */
   readonly desplazamiento?: number;
-  readonly bytes: number;
+  /** `null` si el lenguaje no deja saberlo. */
+  readonly bytes: number | null;
   readonly estado: 'reservado' | 'liberado';
   readonly contenido: readonly DatoEnMemoria[];
 }
@@ -474,6 +475,8 @@ export interface CapaGeneradaPedida {
   readonly arquitectura?: Arquitectura;
   /** Lo que se añade a la orden: «-O2», «-std=c++23 -O2 -march=x86-64-v3». La depuración la pide la herramienta. */
   readonly opciones?: string;
+  /** En el LLVM IR, qué etiquetas se enseñan, como `tbaa`, con las fichas a las que llevan. Por omisión, ninguna. */
+  readonly fichas?: readonly string[];
 }
 
 /** Las profundidades que no escribe ninguna herramienta: las explica alguien que ha leído el documento. */

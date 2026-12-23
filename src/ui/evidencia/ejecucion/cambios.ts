@@ -90,6 +90,8 @@ function bytesDistintos(antes: string | null, despues: string | null): readonly 
 function haCambiado(antes: DatoEnMemoria | undefined, despues: DatoEnMemoria): boolean {
   if (despues.estado === 'sin-inicializar') return false;
   if (antes === undefined || antes.estado === 'sin-inicializar') return true;
+  // En Python y en Java no se ve la dirección: solo a qué objeto lleva.
+  if (despues.bytes === null && antes.apuntaA !== despues.apuntaA) return true;
   // Una dirección que no cambia puede pasar a señalar otra cosa: el bloque que malloc ha puesto ahí.
   return antes.valor !== despues.valor || antes.representacion !== despues.representacion;
 }

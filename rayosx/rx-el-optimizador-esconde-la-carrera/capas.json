@@ -1,4 +1,4 @@
-{"id":"rx-el-optimizador-esconde-la-carrera","huella":"9eaaec7192a5189fa885cea973e271a6cf80194d84d36022ef7be0d0c961f688","huellas":{"manifiesto":"4ab27b265e928cf9e54beac10718e7f6ebaee3a8252f5d64bd241f47b8c62513","archivos":[{"nombre":"cuenta.c","huella":"bf7ad7fca2c4cdbcca4fae0e06e890b37155d32de5b10ea359668fd58432bef5"}]},"generado":"2026-12-22T10:09:10.420Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
+{"id":"rx-el-optimizador-esconde-la-carrera","huella":"9eaaec7192a5189fa885cea973e271a6cf80194d84d36022ef7be0d0c961f688","huellas":{"manifiesto":"4ab27b265e928cf9e54beac10718e7f6ebaee3a8252f5d64bd241f47b8c62513","archivos":[{"nombre":"cuenta.c","huella":"bf7ad7fca2c4cdbcca4fae0e06e890b37155d32de5b10ea359668fd58432bef5"}]},"generado":"2026-12-22T14:46:21.184Z","herramientas":{"clang":"Ubuntu clang version 21.1.8 (6ubuntu1)","gcc":"gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic","objdump":"GNU objdump (GNU Binutils for Ubuntu) 2.46"},"capas":[
 {"id":"x86-o0","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O0","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O0 -S -o - cuenta.c"},"lineas":[
 {"texto":"\t.comm\tcontador,4,4","origenes":[{"linea":4,"columna":1,"lineaFinal":4,"columnaFinal":24}]},
 {"texto":"","origenes":[]},
@@ -110,7 +110,7 @@
 {"id":"x86-o2","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -S -o - cuenta.c"},"lineas":[
 {"texto":"suma:","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":26}]},
 {"texto":"\tendbr64","origenes":[{"linea":6,"columna":27,"lineaFinal":6,"columnaFinal":28}]},
-{"texto":"\taddl\t$10000000, contador(%rip)","origenes":[{"linea":7,"columna":21,"lineaFinal":7,"columnaFinal":33}]},
+{"texto":"\taddl\t$10000000, contador(%rip)","origenes":[]},
 {"texto":"\txorl\t%eax, %eax","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
 {"texto":"\tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
 {"texto":".LC0:","origenes":[]},
@@ -155,7 +155,7 @@
 {"id":"bytes-o2","profundidad":"bytes","variante":"x86-64 · GCC 15.2 · -O2","gramatica":"asm","procedencia":{"clase":"generada","orden":"gcc -std=gnu23 -O2 -c -o cuenta.o cuenta.c && objdump -drw cuenta.o"},"lineas":[
 {"texto":"0000000000000000 <suma>:","origenes":[{"linea":6,"columna":1,"lineaFinal":6,"columnaFinal":26}]},
 {"texto":"   0:\tf3 0f 1e fa          \tendbr64","origenes":[{"linea":6,"columna":27,"lineaFinal":6,"columnaFinal":28}]},
-{"texto":"   4:\t81 05 00 00 00 00 80 96 98 00 \taddl   $0x989680,0x0(%rip)        # e <suma+0xe>\t6: R_X86_64_PC32\t.bss-0x8","origenes":[{"linea":7,"columna":21,"lineaFinal":7,"columnaFinal":33}]},
+{"texto":"   4:\t81 05 00 00 00 00 80 96 98 00 \taddl   $0x989680,0x0(%rip)        # e <suma+0xe>\t6: R_X86_64_PC32\t.bss-0x8","origenes":[]},
 {"texto":"   e:\t31 c0                \txor    %eax,%eax","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
 {"texto":"  10:\tc3                   \tret","origenes":[{"linea":9,"columna":1,"lineaFinal":9,"columnaFinal":2}]},
 {"texto":"","origenes":[]},

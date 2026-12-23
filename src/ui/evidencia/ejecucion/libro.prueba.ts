@@ -3,16 +3,17 @@ import { globSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { abrirEvidencia } from '#infra/evidencia/evidencia.ts';
 import { Historia } from './cambios.ts';
-import { esPuntero } from './memoria.ts';
+import { esPuntero, estaVacio } from './memoria.ts';
 import { mesasDe } from './mesas.ts';
 import { valorVisible } from './pintar.ts';
 import { prepararEjecucion } from './preparar.ts';
 
 const evidencia = abrirEvidencia();
+const DE_OTROS_LENGUAJES = ['_modelos/nombres-en-python', '_modelos/referencias-en-java'];
 const grabadas = globSync('ejemplos/**/ejecucion.json')
   .map((ruta) => ruta.replaceAll('\\', '/').slice('ejemplos/'.length, -'/ejecucion.json'.length))
-  // Los modelos son para escribir ejemplos nuevos: ningún capítulo los enseña.
-  .filter((id) => !id.startsWith('_'))
+  // Los modelos son para escribir ejemplos nuevos: ningún capítulo los enseña. Estos dos son los únicos en Python y Java.
+  .filter((id) => !id.startsWith('_') || DE_OTROS_LENGUAJES.includes(id))
   .toSorted();
 /** Dos renglones de código, que la tira cede cuando la página es baja, en cuartos de rem. */
 const CEDE_LA_TIRA = 12;
@@ -60,7 +61,10 @@ describe.each(grabadas)('%s', { timeout: 60_000 }, (id) => {
         const { hojas } = disposicion.escena(paso);
         const { fichas } = historia.memoria(paso);
         for (const { id: escrito } of historia.cambios(paso - 1).escrituras) {
-          const hoja = hojas.get(fichas.get(escrito)?.contenedor.id ?? '');
+          const ficha = fichas.get(escrito);
+          const hoja = hojas.get(ficha?.contenedor.id ?? '');
+          // De un objeto que nace vacío no hay nada que imprimir.
+          if (ficha !== undefined && estaVacio(ficha.dato)) continue;
           // De un compuesto que se escribe entero se ven sus partes, o las primeras si es muy largo.
           const suyos = hoja?.impresos.filter(
             (impreso) => impreso.clase === 'casilla' && impreso.dato.id.startsWith(escrito),
@@ -88,27 +92,31 @@ describe.each(grabadas)('%s', { timeout: 60_000 }, (id) => {
     }
   });
 
-  it('el listado empieza en la cabecera de una función, y no a mitad del cuerpo', async () => {
-    const { instantes, listados } = await abrir(id);
-    const funciones = new Set(
-      instantes.flatMap(({ hilos }) =>
-        hilos.flatMap(({ pila }) =>
-          pila.map(({ funcion }) => funcion.replace(/\(.*$/u, '').split('::').at(-1)),
+  // Dónde empieza una función solo se sabe leer en C.
+  it.skipIf(DE_OTROS_LENGUAJES.includes(id))(
+    'el listado empieza en la cabecera de una función, y no a mitad del cuerpo',
+    async () => {
+      const { instantes, listados } = await abrir(id);
+      const funciones = new Set(
+        instantes.flatMap(({ hilos }) =>
+          hilos.flatMap(({ pila }) =>
+            pila.map(({ funcion }) => funcion.replace(/\(.*$/u, '').split('::').at(-1)),
+          ),
         ),
-      ),
-    );
-    for (const { archivo, lineas } of listados) {
-      const cabecera = lineas
-        .slice(0, 3)
-        .map(({ trozos }) => trozos.map(({ texto }) => texto).join(''))
-        .join(' ');
-      const nombres = cabecera.match(/[\p{L}_][\p{L}\d_]*(?=\s*\()/gu) ?? [];
-      expect(
-        nombres.some((nombre) => funciones.has(nombre)),
-        `${archivo}: ${cabecera}`,
-      ).toBe(true);
-    }
-  });
+      );
+      for (const { archivo, lineas } of listados) {
+        const cabecera = lineas
+          .slice(0, 3)
+          .map(({ trozos }) => trozos.map(({ texto }) => texto).join(''))
+          .join(' ');
+        const nombres = cabecera.match(/[\p{L}_][\p{L}\d_]*(?=\s*\()/gu) ?? [];
+        expect(
+          nombres.some((nombre) => funciones.has(nombre)),
+          `${archivo}: ${cabecera}`,
+        ).toBe(true);
+      }
+    },
+  );
 });
 
 it('escribir en un bloque que ya está libre no es no hacer nada', async () => {

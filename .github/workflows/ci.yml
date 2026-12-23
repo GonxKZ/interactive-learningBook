@@ -152,12 +152,25 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La fusión del PR y la rama de destino: con eso se sabe qué dibujos hay que mirar.
+          fetch-depth: 2
       - uses: ./.github/actions/preparar
       - name: Ningún hilo suelto en el libro
         run: pnpm contenido:comprobar
       - run: pnpm build
       - run: pnpm pruebas:construccion
+      - name: Qué dibujos usan algo de lo que cambia
+        id: dibujos
+        # En `main` no se elige: se miran todos.
+        if: github.event_name == 'pull_request'
+        # Con `bash` puesto, un fallo del guion no se pierde detrás de `tee`.
+        shell: bash
+        run: node herramientas/calidad/dibujos-afectados.ts HEAD^1 | tee -a "$GITHUB_OUTPUT"
       - run: pnpm navegador
+        env:
+          DIBUJOS: ${{ steps.dibujos.outputs.cuales }}
+          DIBUJOS_PORQUE: ${{ steps.dibujos.outputs.porque }}
 
   mutacion:
     name: Mutación de lo que cambia (${{ matrix.parte }} de ${{ strategy.job-total }})

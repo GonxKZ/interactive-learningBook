@@ -16,6 +16,7 @@ import {
   esRaizDeBloque,
   esTexto,
   estaLibre,
+  estaVacio,
   hojas,
   nombrar,
   rutaDe,
@@ -30,6 +31,7 @@ export function enumerar(partes: readonly string[]): string {
   return partes.length < 2 ? ultima : `${partes.slice(0, -1).join(', ')} y ${ultima}`;
 }
 
+const enBytes = (cuantos: number): string => `${numeroEscrito(cuantos)} ${cuantos === 1 ? 'byte' : 'bytes'}`;
 const mayuscula = (texto: string): string => texto.charAt(0).toUpperCase() + texto.slice(1);
 
 /** «el bloque 2», «`main`»: con artículo si no es un nombre del programa. */
@@ -67,8 +69,16 @@ function procedencia(previa: Memoria, fuentes: readonly Fuente[], quien: string)
 export const aDonde = (memoria: Memoria, apuntaA: string): string =>
   `${aAlgo(nombrar(memoria, apuntaA))}${estaLibre(memoria, apuntaA) ? ', que ya está libre' : ''}`;
 
+/**
+ * En Python y en Java una variable no guarda una dirección que se pueda ver: es un nombre que lleva a un objeto, y el
+ * lenguaje no dice ni dónde está ni cuánto ocupa.
+ */
+const sinSitio = ({ bytes }: { readonly bytes: number | null }): boolean => bytes === null;
+
 function contarPuntero(posterior: Memoria, { id, despues, origen }: Escritura): string {
   const quien = sujeto(posterior, id);
+  if (sinSitio(despues) && despues.apuntaA !== null)
+    return `${quien} apunta ${aDonde(posterior, despues.apuntaA)}.`;
   // Se acaba de decir qué bloque nace.
   if (origen.clase === 'reserva') return `${quien} guarda su dirección.`;
   if (origen.clase === 'direccion')
@@ -100,6 +110,12 @@ function contarValor(previa: Memoria, posterior: Memoria, escritura: Escritura):
   if (caracter !== null) return caracter;
   const quien = sujeto(posterior, id);
   const valor = valorDe(despues);
+  if (sinSitio(despues)) {
+    if (despues.tipo === 'type') return `Queda definida la clase ${valor}.`;
+    if (despues.tipo === 'function') return `Queda definida la función ${valor}.`;
+    if (antes !== null && antes.apuntaA !== null)
+      return `${quien} apuntaba ${aDonde(previa, antes.apuntaA)} y ahora vale ${valor}.`;
+  }
   const cambio =
     antes === null ? `${quien} empieza valiendo ${valor}` : `${quien} pasa de ${valorDe(antes)} a ${valor}`;
   if (origen.clase !== 'fuentes') return `${cambio}.`;
@@ -157,9 +173,11 @@ function contarJuntas(posterior: Memoria, escrituras: readonly Escritura[]): str
 function contarEscrituras(
   historia: Historia,
   indice: number,
-  escrituras: readonly Escritura[],
+  todas: readonly Escritura[],
 ): readonly string[] {
   const [previa, posterior] = [historia.memoria(indice), historia.memoria(indice + 1)];
+  // De un objeto que nace vacío ya se ha dicho que aparece.
+  const escrituras = todas.filter(({ despues }) => !estaVacio(despues));
   if (escrituras.length <= CASILLAS_CONTADAS) {
     const uno = (escritura: Escritura): string =>
       esPuntero(escritura.despues) && !esTexto(escritura.despues)
@@ -183,6 +201,27 @@ function contarEscrituras(
   return [`Cambian de una vez ${escrituras.length} casillas: ${enumerar(partes)}.`];
 }
 
+/** Lo que deja de estar en Python o en Java: un elemento que sale de su lista, un nombre que se borra con `del`. */
+function contarIdos(previa: Memoria, posterior: Memoria): readonly string[] {
+  const idos = new Map<string, string[]>();
+  for (const { dato, contenedor } of previa.fichas.values()) {
+    const sigue = posterior.contenedores.get(contenedor.id);
+    const suyo = sinSitio(dato) && dato.partes.length === 0 && !estaVacio(dato);
+    if (!suyo || sigue === undefined || posterior.fichas.has(dato.id)) continue;
+    if (sigue.clase === 'bloque' && sigue.bloque.estado === 'liberado') continue;
+    idos.set(contenedor.id, [...(idos.get(contenedor.id) ?? []), dato.id]);
+  }
+  return [...idos].flatMap(([sitio, suyos]) => {
+    const contenedor = posterior.contenedores.get(sitio);
+    const raiz = contenedor?.clase === 'bloque' ? contenedor.bloque.contenido[0] : undefined;
+    const donde = conArticulo(nombrar(posterior, sitio));
+    if (raiz !== undefined && estaVacio(raiz)) return [`${donde} queda vacío.`];
+    if (suyos.length > CASILLAS_CONTADAS)
+      return [`Desaparecen ${numeroEscrito(suyos.length)} datos ${deAlgo(nombrar(posterior, sitio))}.`];
+    return suyos.map((id) => `${sujeto(previa, id)} desaparece.`);
+  });
+}
+
 /** «`n` vale 3», «`v` apunta a `numeros` de `main`»: un argumento con el que entra una llamada. */
 function contarArgumento(posterior: Memoria, dato: DatoEnMemoria): string {
   const nombre = nombrar(posterior, dato.id);
@@ -191,6 +230,14 @@ function contarArgumento(posterior: Memoria, dato: DatoEnMemoria): string {
   if (dato.partes.length > 0) return `${nombre} es un \`${dato.tipo}\``;
   if (!esPuntero(dato)) return `${nombre} vale ${valorDe(dato)}`;
   return esNulo(dato) ? `${nombre} está en nulo` : `${nombre} es un puntero`;
+}
+
+function loDevuelto(memoria: Memoria, id: string): string {
+  const contenedor = memoria.fichas.get(id)?.contenedor ?? memoria.contenedores.get(id);
+  const nombre = nombrar(memoria, id);
+  return contenedor?.clase === 'bloque' && sinSitio(contenedor.bloque)
+    ? conArticulo(nombre)
+    : `la dirección ${deAlgo(nombre)}`;
 }
 
 function contarVueltas(historia: Historia, indice: number, cambios: Cambios): readonly string[] {
@@ -202,7 +249,7 @@ function contarVueltas(historia: Historia, indice: number, cambios: Cambios): re
     const destino = devuelto.apuntaA === null ? null : destinoDe(posterior, devuelto.apuntaA);
     const que =
       destino !== null
-        ? `la dirección ${deAlgo(nombrar(posterior, destino.id))}`
+        ? loDevuelto(posterior, destino.id)
         : devuelto.valor.startsWith('‹')
           ? 'una dirección'
           : `\`${devuelto.valor}\``;
@@ -249,12 +296,22 @@ export function contarPaso(historia: Historia, indice: number): string {
     ...contarVueltas(historia, indice, cambios),
     ...cambios.bloquesNuevos.map((id) => {
       const contenedor = posterior.contenedores.get(id);
-      const bytes = contenedor?.clase === 'bloque' ? contenedor.bloque.bytes : 0;
-      return `Se reserva ${conArticulo(nombrar(posterior, id))}, de ${numeroEscrito(bytes)} ${bytes === 1 ? 'byte' : 'bytes'}.`;
+      const nombre = conArticulo(nombrar(posterior, id));
+      if (contenedor?.clase !== 'bloque') return `Aparece ${nombre}.`;
+      const { bytes, contenido } = contenedor.bloque;
+      if (bytes !== null) return `Se reserva ${nombre}, de ${enBytes(bytes)}.`;
+      // En Python y en Java no hay ningún `malloc` a la vista, ni se sabe lo que ocupa: se dice qué es.
+      const tipo = contenido[0]?.tipo ?? '';
+      return tipo === '' ? `Aparece ${nombre}.` : `Aparece ${nombre}, de tipo \`${tipo}\`.`;
     }),
     ...contarEscrituras(historia, indice, propias),
+    ...contarIdos(historia.memoria(indice), posterior),
     ...contarEnLibre(posterior, cambios),
-    ...cambios.bloquesLiberados.map((id) => `Se libera ${conArticulo(nombrar(posterior, id))}.`),
+    ...cambios.bloquesLiberados.map((id) => {
+      const contenedor = posterior.contenedores.get(id);
+      const destruido = contenedor?.clase === 'bloque' && sinSitio(contenedor.bloque);
+      return `Se ${destruido ? 'destruye' : 'libera'} ${conArticulo(nombrar(posterior, id))}.`;
+    }),
     // Lo que escribe la línea antes de llamar va antes: el `i++` de `for (…; i++) insertar(…)`.
     ...contarLlamadas(posterior, cambios),
     ...(texto === '' ? [] : [visible === '' ? 'Escribe un salto de línea.' : `Escribe \`${visible}\`.`]),
@@ -289,6 +346,12 @@ function contarContenido(memoria: Memoria, ficha: Ficha): string {
   if (esPuntero(dato) && esNulo(dato)) return `${quien} está en nulo: no apunta a nada`;
   const letra = /^‹(?<letra>.+)›$/u.exec(dato.valor)?.groups?.['letra'];
   if (letra !== undefined) return `${quien} guarda la dirección ${letra}, que aquí no es de nadie`;
+  if (estaVacio(dato)) return `${quien} no guarda nada que se vea`;
+  if (dato.valor === '' && dato.partes.length > 0) {
+    const partes = dato.partes.map(({ nombre }) => `\`${nombre}\``);
+    const muchas = partes.length > CASILLAS_CONTADAS;
+    return `${quien} guarda ${muchas ? `${numeroEscrito(partes.length)} datos` : enumerar(partes)}`;
+  }
   if (dato.valor === '') return `${quien} guarda una dirección que aquí no es de nadie`;
   return `${quien} vale ${valorDe(dato)}`;
 }
@@ -302,9 +365,7 @@ export function explicarDato(historia: Historia, indice: number, id: string): Ex
   const tipo = dato.tipo === '' ? '' : ` Es un \`${dato.tipo}\``;
   // Un puntero ocupa la fila entera, y todos miden lo mismo.
   const bytes =
-    dato.bytes === 0 || esPuntero(dato)
-      ? ''
-      : ` de ${numeroEscrito(dato.bytes)} ${dato.bytes === 1 ? 'byte' : 'bytes'}`;
+    dato.bytes === null || dato.bytes === 0 || esPuntero(dato) ? '' : ` de ${enBytes(dato.bytes)}`;
   const que = `${mayuscula(contarContenido(memoria, ficha))}.${tipo === '' ? '' : `${tipo}${bytes}.`}`;
   if (dato.estado === 'sin-inicializar') return { que, escrito: null };
   const suyos = new Set([id, ...hojas(dato).map((hoja) => hoja.id)]);

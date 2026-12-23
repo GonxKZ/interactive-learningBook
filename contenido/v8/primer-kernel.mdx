@@ -30,7 +30,7 @@ El 89 es la <C id="de-dibujar-a-calcular">capacidad de cómputo</C> de la tarjet
 
 `suma.cu` tiene código para la CPU y código para la GPU, uno al lado del otro. A la CPU con su memoria se la llama <Define id="anfitrion-cuda">anfitrión</Define>, y a la GPU con la suya, <Define id="dispositivo-cuda">dispositivo</Define> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§1.2.1" />. `nvcc` separa las dos partes y compila cada una para su máquina.
 
-El programa empieza en `main`, en el anfitrión, como cualquier otro. Es él quien manda. Pide sitio en la otra memoria, lleva los datos, encarga el trabajo y va a recoger el resultado:
+El programa empieza en `main`, en el anfitrión, como cualquier otro, y es él quien manda. Pide sitio en la otra memoria y hace las tres cosas que hacen todos los programas de CUDA, llevar los datos, encargar el trabajo y recoger el resultado <F id="17-2020-cuda-refresher-programming-model" en="párrafo de «host» y «device»" />:
 
 <Codigo ejemplo="primer-kernel/suma" archivo="suma.cu" region="lanzar" />
 
@@ -226,7 +226,7 @@ Se lanza, y se le pregunta cómo va en cuanto vuelve la llamada. La `marca` es u
   </Respuesta>
 </Predice>
 
-Lanzar es dejar un encargo. La CPU lo apunta en una cola, tarda <C id="streams-y-grafos">unos 4 microsegundos</C> y sigue con lo suyo. El kernel puede no haber empezado siquiera <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.4" />. `cudaDeviceSynchronize` hace que la CPU espere a que la GPU haya terminado con todo.
+Lanzar es dejar un encargo. La CPU lo apunta en una cola, tarda <C id="streams-y-grafos">unos 4 microsegundos</C> y sigue con lo suyo. El kernel puede no haber empezado siquiera <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.1.4" />. Si te lo han explicado de otra manera, no eres el único. En unas transparencias de Carnegie Mellon pone que la llamada vuelve cuando han terminado todos los hilos <F id="17-2023-cmu-15418-lec05-cuda" en="diap. 22" />, que es más sencillo de contar y no es lo que ocurre. `cudaDeviceSynchronize` hace que la CPU espere a que la GPU haya terminado con todo.
 
 En el programa del principio no aparecía, y daba bien. La tercera línea de la salida explica por qué. El `cudaMemcpy` que trae el resultado va a la misma cola, detrás del kernel, y no vuelve hasta que ha copiado. Tampoco hay que esperar entre un kernel y el siguiente. Los de una misma cola van uno detrás de otro, y cada uno encuentra acabado lo que hizo el anterior.
 

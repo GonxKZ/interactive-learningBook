@@ -197,6 +197,24 @@ const diseccion: Diseccion = {
   ],
   relaciones: [
     {
+      tipo: 'controla',
+      desde: 'firma/global',
+      hacia: 'indice',
+      explicacion: 'Solo en una función para la GPU existen `blockIdx` y las demás.',
+    },
+    {
+      tipo: 'acuerda',
+      desde: 'firma/void',
+      hacia: 'lanzar',
+      explicacion: 'Como no promete nada de vuelta, la CPU puede seguir sin esperar.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'indice/hilo',
+      hacia: 'cuenta',
+      explicacion: 'Con él, cada hilo del bloque acaba en un sitio distinto de las listas.',
+    },
+    {
       tipo: 'alimenta',
       desde: 'lanzar/argumentos',
       hacia: 'firma',

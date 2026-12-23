@@ -50,6 +50,7 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: '8 bytes con la dirección del objeto.',
       porQue: 'Todas las mezclas caben en el mismo hueco, porque lo que se guarda es dónde están.',
+      sinElla: 'La capa tendría que guardar la mezcla entera, y no todas ocupan lo mismo.',
       cabida: [{ cuantos: 8, de: 'bytes' }],
     },
     {
@@ -109,6 +110,8 @@ const lamina: Lamina = {
       categoria: 'implementacion',
       queEs: '8 bytes con la dirección del código.',
       porQue: 'No hay objeto ni tabla. Tampoco hay sitio para la opacidad, que habría que pasar aparte.',
+      sinElla:
+        'La función estaría escrita dentro del bucle y no se podría cambiar con el programa en marcha.',
       cifras: [
         { nombre: 'Peticiones de memoria', valor: '0', categoria: 'implementacion' },
         { nombre: 'Instrucciones por color', valor: '17', categoria: 'implementacion' },

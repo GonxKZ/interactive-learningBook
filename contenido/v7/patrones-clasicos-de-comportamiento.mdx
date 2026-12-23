@@ -1,0 +1,595 @@
+En un programa de dibujo, cada capa se puede mezclar con las de abajo de varias maneras. Una tapa, otra oscurece, otra suma la luz. Quien escribe el bucle que recorre los colores no quiere saber cuál han elegido, y lo que se suele hacer es darle un objeto que sepa mezclar dos. Hay una clase base con una función virtual, y una clase para cada mezcla:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estrategia" archivo="formas.hpp" region="virtual" />
+
+El bucle llama a `con` una vez por color. También se puede escribir como una plantilla que recibe una función pequeña, y entonces hay un bucle compilado para cada mezcla.
+
+<Predice
+  id="virtual-o-plantilla"
+  pregunta="¿Cuántas instrucciones más ejecuta la del objeto, si las dos multiplican un millón de colores y dan lo mismo?"
+  ejemplo="patrones-clasicos-de-comportamiento/estrategia"
+  paso="llamadas"
+>
+  <Opcion>Un 10 %, lo que cuesta la llamada</Opcion>
+  <Opcion>El doble</Opcion>
+  <Opcion correcta>Unas quince veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estrategia" paso="llamadas" />
+
+La primera fila es la del objeto y la quinta, la de la plantilla. Son 19 instrucciones por color contra 1,3.
+
+  </Respuesta>
+</Predice>
+
+Lo raro es la segunda fila. Con un puntero a función no hay objeto ni tabla que consultar, y solo se ahorran dos instrucciones. El salto no es lo que cuesta. Cuando el compilador ve la multiplicación dentro del bucle, usa instrucciones que mezclan dieciséis colores de golpe. Con una función que recibe un color y devuelve otro no puede. Y la última fila vuelve a ser un objeto con funciones virtuales, y va casi igual de bien que la plantilla. Antes de elegir entre todas estas hay que saber qué pone cada una en la memoria.
+
+## El catálogo dio nombre a lo que ya se hacía
+
+<Desarrolla tema="de-donde-salen" />
+
+Esa manera de cambiar un algoritmo por otro se llama <Define id="strategy">Strategy</Define>, y es uno de los <T id="patron-de-diseno">patrones</T> que Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides presentaron en un congreso en 1993 <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.2, pp. 6 y 7" />. Su ejemplo era un editor de textos que podía partir las líneas de varias formas. Al año siguiente salió el libro, <Hito id="ms-1995-gof-posa2-design-patterns">*Design Patterns*</Hito> <F id="15_lib_2014_nystrom_gpp_observer" en="«Observers Today»" />, y a los autores se los conoce desde entonces como la banda de los cuatro, o GoF por las siglas en inglés.
+
+En el artículo los ordenaban por lo que hacen. Unos se ocupan de crear objetos, otros de unirlos, y los de comportamiento, de cómo se reparten un trabajo que ninguno puede hacer solo <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§3.2, p. 6" />. Aquí van los de este último grupo, con un solo programa, un editor de imágenes. Tiene que saber cómo se mezcla una capa, qué hace el ratón según lo que se estaba haciendo, a quién hay que avisar cuando cambia el lienzo y cómo se deshace lo último.
+
+La manera de contarlos sirvió enseguida para otras cosas. Douglas Schmidt la usó para explicar cómo se reparte el trabajo en un servidor. Su Reactor, de 1995, se subtitula «An Object Behavioral Pattern», que es la casilla del catálogo en la que lo ponía <F id="16_pap_1995_schmidt_reactor_event_demultiplexing_pattern" en="p. 1" />. En el año 2000 salió con otros como él en el segundo volumen de *Pattern-Oriented Software Architecture* <F id="16_pap_2000_schmidt_pyarali_leader_followers_pattern" en="p. 15, referencia 2" />. Son los de <C id="patrones-de-concurrencia">Servidores que atienden a miles a la vez</C>.
+
+## Una estrategia con objetos son dos lecturas y un salto
+
+<Desarrolla tema="strategy-en-memoria" />
+
+La capa guarda un puntero, y el objeto está en memoria pedida aparte. El bucle solo conoce la clase base:
+
+<Diseccion id="dis-estrategia-y-su-llamada" />
+
+El objeto de `Opacidad` mide 16 bytes. Este programa los mira uno a uno:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estrategia" paso="memoria" />
+
+Los primeros 8 son la dirección de una tabla que escribe el compilador, y todos los objetos de la misma clase apuntan a la misma <F id="06-2026-itanium-cxx-abi" en="§2.5.2" />. En <C id="herencia-y-despacho">Herencia y funciones virtuales</C> se cuenta entera. Luego va el dato, 128, que en hexadecimal es 80, y cuatro bytes que no se usan.
+
+En el bucle compilado se ven los dos viajes:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estrategia" paso="bucle" />
+
+La primera línea va al objeto y se trae la dirección de la tabla. El `call` va a la tabla, 16 bytes más allá del principio, coge la dirección que hay y salta a ella. Son dos lecturas de memoria y un salto por color. La petición de memoria solo se paga una vez, al crear la mezcla. Aunque el bucle dé un millón de vueltas, el compilador repite las dos lecturas en cada una, porque no sabe si la función a la que ha llamado ha cambiado algo.
+
+### Se arregla subiendo la frontera
+
+Se puede dejar la función virtual y sacarla del bucle. En vez de pedirle un color se le pide la fila entera:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estrategia" archivo="formas.hpp" region="por-filas" />
+
+Con filas de mil hay una llamada cada mil colores, y dentro de cada mezcla el compilador vuelve a verlo todo. Son 1,4 instrucciones por color, la última fila de la tabla del principio. A cambio, cada clase tiene que escribir su bucle. Casi siempre que una función virtual sale cara es porque se le pide muy poco cada vez.
+
+## Lo que se gana sin el objeto es que el compilador vea dentro
+
+<Desarrolla tema="strategy-sin-objetos" />
+
+Hay otras cuatro maneras de decir cómo se mezcla. Esto es lo que ocupa cada una y lo que pide al crearla:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estrategia" paso="ocupa" />
+
+Un <T id="puntero-a-funcion">puntero a función</T> son 8 bytes y no pide nada. Tampoco lleva datos, y la opacidad habría que pasarla aparte en cada llamada.
+
+`std::function` guarda cualquier cosa que se pueda llamar con esa firma, y siempre ocupa 32 bytes. En la biblioteca de GCC, 16 son un hueco para lo que se guarda, 8 señalan a una función que sabe copiarlo y destruirlo, y los otros 8, a la que sabe llamarlo. La opacidad cabe en el hueco. Una curva de tonos, que es una tabla de 256 bytes, no cabe, y hay que pedir memoria. La norma de C++ solo recomienda no pedirla para cosas pequeñas y no dice cuánto es pequeño <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.10.17.3.2, párr. 15" />.
+
+La lambda que se pasa a una plantilla ocupa justo lo que ha capturado. Qué función es no hay que guardarlo en ninguna parte, porque lo dice su tipo. El compilador hace una copia del bucle para cada tipo, con la mezcla dentro.
+
+Con un `enum` de un byte y un `switch` salen tan pocas instrucciones como con la plantilla:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estrategia" archivo="filas.cpp" region="enum" />
+
+La pregunta está escrita dentro del bucle, y con `-O3` GCC la saca fuera. Mira una vez cuál es y se queda en un bucle que ya solo hace eso.
+
+<Lamina id="lam-strategy-en-cinco-formas" recorrido="dos-lecturas" />
+
+<Comparativa titulo="Qué permite cada forma de guardar una mezcla">
+
+| Forma | ¿Se puede cambiar en marcha? | ¿Quién puede añadir una? | ¿Lleva datos? |
+|---|---|---|---|
+| Objeto virtual | Sí | Cualquiera, sin recompilar el bucle | Los que quiera |
+| Puntero a función | Sí | Cualquiera | No |
+| `std::function` | Sí | Cualquiera | Sí, y si pasan de 16 bytes pide memoria |
+| `enum` y `switch` | Sí, y se puede guardar en un archivo | Quien pueda tocar el `switch` | Aparte |
+| Lambda y plantilla | No, se decide al compilar | Cualquiera, recompilando el bucle | Sí |
+
+</Comparativa>
+
+Un editor que admite mezclas hechas por otros necesita una de las tres primeras filas. Uno con doce mezclas fijas tiene bastante con el `enum`, y se ahorra las doce clases. Cuando no hay más que una, sobra todo y se escribe la multiplicación. La misma elección, con los genéricos de Rust al lado, está en <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
+
+## Un `switch` basta hasta que los estados tienen datos
+
+<Desarrolla tema="estado-con-switch" />
+
+Mover el ratón pinta, o no, según lo que se estuviera haciendo. Si no hay ningún botón apretado no pasa nada. Si se acaba de apretar, empieza un trazo, y si ya se estaba trazando, el trazo sigue. Apretar y soltar sin moverse deja un punto, y con Escape se abandona. Es una <T id="maquina-de-estados">máquina de estados</T> con tres, y se escribe tal cual:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_switch.hpp" region="switch" />
+
+Se lee de arriba abajo y no pide más memoria que la de los puntos. Para tres estados está bien así. Lo que empieza a molestar son las dos últimas líneas de la clase. `desde` solo significa algo mientras el botón está apretado y no se ha movido, y `puntos`, solo durante el trazo. Están siempre ahí, y nada impide leerlas cuando no toca.
+
+A Bob Nystrom le pasa lo mismo con la heroína de un juego que carga un ataque mientras está agachada. El tiempo de carga solo vale en ese estado, y para llevar la cuenta tiene que tocar dos funciones, la que atiende los botones y la que hace pasar el tiempo <F id="15_lib_2014_nystrom_gpp_state" en="«Enums and Switches»" />. Con cada estado nuevo hay que repasar todos los `switch` del programa, y con cada dato, acordarse de ponerlo a cero en todas las transiciones que llegan a él.
+
+## Un estado que se guarda como objeto se lleva sus datos
+
+<Desarrolla tema="objetos-estado" />
+
+El patrón <Define id="state">State</Define> hace una clase por estado. Cada una tiene sus datos y sabe qué hacer con cada suceso:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_objetos.hpp" region="objetos" />
+
+El ratón se queda en un puntero al estado que toca, y le pasa todo lo que ocurre:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_objetos.hpp" region="raton" />
+
+`desde` ya no existe si no se está en `Apretado`. En la memoria es lo mismo que Strategy, un puntero a un objeto con su tabla. Se distinguen en quién lo cambia. Una estrategia la elige alguien de fuera y puede no cambiar nunca, y aquí es cada estado quien dice cuál viene después:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_objetos.hpp" region="apretado" />
+
+Devolver el estado nuevo tiene su motivo. Si `Apretado` cambiase él mismo el puntero del ratón, se estaría destruyendo en mitad de una de sus funciones. Nystrom lo resuelve igual, y deja que borre el viejo quien lo guarda <F id="15_lib_2014_nystrom_gpp_state" en="«Instantiated states»" />.
+
+### Crear un estado en cada cambio pide memoria
+
+En cada trazo se pasa por tres estados, y cada uno es una petición. Hay otras dos maneras. En una, los tres estados viven siempre dentro del ratón y el puntero va de uno a otro. Entonces ya no se construyen al llegar, y hace falta una función que los ponga a punto, lo que se suele llamar una acción de entrada:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="con_fijos.hpp" region="trazando" />
+
+La otra es `std::variant`, que tiene sitio para el estado más grande y apunta cuál de ellos hay. Los cuatro ratones hacen exactamente lo mismo, y no cuestan igual:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estados" paso="comparar" />
+
+De las 7 peticiones, 3 son los estados y las otras 4, el vector de puntos, que nace pequeño y crece en cada trazo. Los que conservan el vector de un trazo para el siguiente no piden nada. Para un ratón da igual. Con diez mil enemigos cambiando de estado en cada fotograma, no.
+
+Si un estado no tiene datos, con un solo objeto hay para todos. No guarda más que la dirección de su tabla, y diez mil enemigos dormidos pueden apuntar al mismo <F id="15_lib_2014_nystrom_gpp_state" en="«Static states»" />.
+
+En Rust, el `enum` lleva los datos dentro y el `match` hace de `switch`:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/rust" archivo="estados.rs" region="raton" />
+
+`desde` solo se puede leer en la rama de `Apretado`. Si mañana se añade un estado y nadie dice qué hacer con él, el compilador no deja pasar el programa. Eso, mientras no se escriban ramas para todo lo demás. Aquí las dos últimas lo son, y con ellas se ha perdido el aviso.
+
+<Instrumento id="ins-maquina-de-estados" />
+
+## Para volver a lo de antes hace falta una pila
+
+<Desarrolla tema="maquinas-de-estados-compuestas" />
+
+Con la barra espaciadora apretada, el editor cambia a la mano, que mueve el lienzo, y al soltarla vuelve la herramienta que había. Con Alt sale el cuentagotas. Lo primero que se le ocurre a cualquiera es apuntar la anterior:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="pila.py" region="anterior" />
+
+<Predice
+  id="que-herramienta-queda"
+  pregunta="¿Con qué herramienta te quedas si, con el pincel en la mano, aprietas espacio, aprietas Alt, sueltas Alt y sueltas espacio?"
+  ejemplo="patrones-clasicos-de-comportamiento/estados"
+  paso="pila"
+>
+  <Opcion>Con el pincel</Opcion>
+  <Opcion correcta>Con la mano</Opcion>
+  <Opcion>Con el cuentagotas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estados" paso="pila" />
+
+Al apretar Alt se apuntó la mano encima del pincel, y el pincel se perdió.
+
+  </Respuesta>
+</Predice>
+
+Las cosas que empiezan una dentro de otra se acaban al revés, y para eso está una pila. Apretar mete una herramienta y soltar saca la de arriba. Nystrom lo llama autómata con pila, y lo usa para que un personaje dispare y vuelva a lo que hiciera, corriendo, saltando o agachado, sin escribir un estado de disparar para cada uno <F id="15_lib_2014_nystrom_gpp_state" en="«Pushdown Automata»" />. Esta pila da por hecho que las teclas se sueltan en orden. Si alguien suelta el espacio antes que Alt, hay que buscar la mano y quitarla de en medio.
+
+Otras veces lo que pasa es que hay dos cosas que no dependen una de otra. El ratón puede estar quieto, apretado o trazando, y el archivo, guardado, con cambios o guardándose. En una sola máquina son nueve estados, y en dos separadas, tres y tres <F id="15_lib_2014_nystrom_gpp_state" en="«Concurrent State Machines»" />. Con cinco y seis serían treinta u once. Si en algún momento una tiene que mirar a la otra, basta con un `if`, y si hay muchos es que no eran tan independientes.
+
+La tercera composición sirve para lo que se repite. En `Apretado` y en `Trazando`, Escape hace lo mismo. Se pueden meter los dos dentro de un estado más grande, «a medias», y escribirlo allí una vez. Es una <T id="maquina-de-estados-jerarquica">máquina jerárquica</T>, que se construye paso a paso en <C id="patrones-empotrados">Programas empotrados que no se enredan</C>.
+
+## En C, el estado es la dirección de una función
+
+<Desarrolla tema="estados-como-funciones" />
+
+Miro Samek escribe máquinas jerárquicas en C para aparatos con muy poca memoria, y no necesita ni una clase por estado ni una tabla de transiciones. Cada estado es una función, y todas tienen la misma firma. Reciben la máquina y el suceso, y contestan qué han hecho con él <F id="samek-2009-uml-statecharts-cpp-2ed" en="§1.7.1, p. 58 del PDF" />. El ratón, hecho así, solo guarda a qué función le toca:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="funciones.c" region="tipos" />
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="funciones.c" region="estados" />
+
+`trazando` no dice nada de Escape. Contesta que suba, y a quién. El bucle que reparte los sucesos sube hasta que alguien lo trata:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estados" archivo="funciones.c" region="ocurre" />
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estados" paso="funciones" />
+
+Samek lo compara con la herencia. Un estado de dentro hereda lo que hace el de fuera, y solo escribe lo que cambia <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.3.3, pp. 88 y 89 del PDF" />. La búsqueda se parece a la de un método en una clase, con una diferencia. Aquí la hace el programa en cada suceso, preguntando función a función, y con una tabla virtual la dejó hecha el compilador.
+
+## Avisar a todos es recorrer una lista
+
+<Desarrolla tema="observer-por-dentro" />
+
+Cuando se pinta en el lienzo hay que volver a dibujar la ventana, la miniatura de la esquina y el histograma, y decirle al autoguardado que hay cambios. El lienzo no debería conocerlos. Lo que tiene es una lista de gente a la que avisar, y cada uno se apunta solo. Es el patrón <Define id="observer">Observer</Define>:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="lienzo.hpp" region="observador" />
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="lienzo.hpp" region="lista" />
+
+No hay nada más. Avisar es dar una vuelta por un array de punteros y hacer una llamada virtual en cada uno. A Nystrom le decían a menudo que el patrón es lento, y contesta que se lo confunde con sus parientes, los sistemas de sucesos y de mensajes. Esos sí pueden pedir memoria en cada aviso, meterlo en una cola y repartirlo más tarde <F id="15_lib_2014_nystrom_gpp_observer" en="«It’s Too Slow»" />. Aquí el aviso es una llamada, y cuando `pinta` vuelve se ha enterado todo el mundo.
+
+Que sea una llamada tiene otro lado. Quien pinta espera a que acaben todos:
+
+<Secuencia id="sec-un-aviso-sincrono" />
+
+Quien tenga algo largo que hacer debe apuntarse lo que ha cambiado, volver enseguida y hacerlo en otro momento o en otro hilo. Con cerrojos hay que tener más cuidado. Si quien avisa tiene uno cogido y un observador intenta coger el mismo, se quedan parados los dos <F id="15_lib_2014_nystrom_gpp_observer" en="«It’s too fast?»" />.
+
+Lo que de verdad se paga es que ya no se ve quién escucha. Leyendo `pinta` no se sabe qué va a pasar después, y para averiguarlo hay que parar el programa y mirar la lista. Por eso Nystrom lo recomienda entre partes que casi no tienen que ver, y no dentro de una misma parte, donde para entender algo hay que leer los dos lados <F id="15_lib_2014_nystrom_gpp_observer" en="«What’s going on?»" />.
+
+## La lista puede ir dentro de los propios observadores
+
+<Desarrolla tema="observar-sin-pedir-memoria" />
+
+Avisar no pide memoria, pero apuntarse sí, porque el vector crece. Donde eso importe, cada observador puede llevar dentro el enlace con el siguiente y con el anterior:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="enlazado.hpp" region="enlazado" />
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="enlazado.hpp" region="lienzo" />
+
+Con mil observadores y cien trazos sale esto:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/observadores" paso="registrar" />
+
+A una lista así se la llama intrusiva, porque se mete en la definición de lo que enlaza. Apuntarse es cambiar cuatro punteros, borrarse también, y no hay que buscar nada. Se paga con 16 bytes en cada observador, y con que solo puede estar en una lista. Si uno tiene que mirar a dos lienzos, los enlaces van en nodos aparte, y para no pedir uno cada vez se sacan de un <T id="pool">pool</T> <F id="15_lib_2014_nystrom_gpp_observer" en="«Linked observers» y «A pool of list nodes»" />.
+
+### Alguien se borra mientras le avisan
+
+El globo de ayuda que dice «haz tu primer trazo» solo quiere enterarse una vez. Cuando le llega el aviso, se da de baja:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="a_mitad.cpp" region="una-vez" />
+
+<Predice
+  id="quien-no-se-entera"
+  pregunta="¿Quién se queda sin enterarse del primer trazo, si en el vector están, por orden, la ventana, la ayuda, la miniatura y la copia?"
+  ejemplo="patrones-clasicos-de-comportamiento/observadores"
+  paso="a-mitad"
+>
+  <Opcion>Nadie</Opcion>
+  <Opcion>La ayuda</Opcion>
+  <Opcion correcta>La miniatura</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/observadores" paso="a-mitad" />
+
+Al borrarse la ayuda, la miniatura ocupa su sitio, y el bucle pasa al siguiente.
+
+  </Respuesta>
+</Predice>
+
+Es un fallo muy desagradable, porque quien lo sufre no ha hecho nada. Y si el bucle estuviera escrito con iteradores, borrar en mitad del recorrido sería <T id="comportamiento-indefinido">comportamiento indefinido</T>. La lista enlazada se salva porque mira cuál es el siguiente antes de avisar. Tampoco es perfecta. Si la ayuda, en lugar de borrarse ella, borrase a la miniatura, el siguiente ya no estaría en la lista. Lo más sencillo que aguanta todos los casos es no borrar nada durante el recorrido. Se pone a nulo la casilla de quien se va, el bucle se salta las nulas, y al terminar se quitan.
+
+<Laboratorio id="lab11" escena="objetos/darse-de-baja-a-mitad" />
+
+## Un panel cerrado puede seguir trabajando
+
+<Desarrolla tema="observadores-olvidados" />
+
+En la lista hay punteros, y nadie le dice al lienzo que uno de ellos ha dejado de valer:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="colgado.cpp" region="colgado" />
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/observadores" paso="colgado" />
+
+El segundo `pinta` lee la dirección de la tabla en una memoria que ya se ha devuelto. Es un <T id="puntero-colgante">puntero colgante</T>, y sin AddressSanitizer puede parecer que funciona durante meses. Con la lista intrusiva no pasa, porque el destructor de `Enlazado` se borra de la lista. Cuando se guardan punteros en un vector hay que poner esa misma baja en el destructor de cada observador, o mejor en el de la clase base, para que no dependa de que alguien se acuerde. Entonces cada uno tiene que saber a quién observa.
+
+Si el que muere es el lienzo, los observadores se quedan esperando avisos que no van a llegar. Con un último aviso antes de destruirse pueden enterarse <F id="15_lib_2014_nystrom_gpp_observer" en="«Destroying subjects and observers»" />.
+
+Rust no deja escribir el fallo. La lista guarda préstamos, y mientras haya uno no se puede destruir lo prestado:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/rust" paso="colgado" />
+
+A cambio, un observador que tenga que cambiar algo suyo cuando le avisan necesita un tipo que lo permita a través de un préstamo compartido, como `Cell`. Muchos programas acaban con contadores de referencias o con índices en lugar de préstamos.
+
+### El recolector no lo limpia
+
+Con recolector de basura la memoria no se devuelve mientras alguien la señale, y no hay punteros colgantes. Lo que hay es lo contrario. Este programa de Python abre y cierra cien veces un panel, y después pinta una vez:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="olvidado.py" region="panel" />
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/observadores" paso="olvidado" />
+
+Los cien paneles siguen vivos, con sus cien miniaturas, y se repintan los cien aunque en la pantalla no haya ninguno. Para el recolector están en uso, porque el lienzo los tiene en la lista. A cada uno se le llama <Define id="oyente-olvidado">oyente olvidado</Define>, y pasa tanto que en inglés tiene nombre propio, *lapsed listener* <F id="15_lib_2014_nystrom_gpp_observer" en="«Don’t worry, I’ve got a GC»" />. No falla nada. El programa va cada vez más lento, y quien lo nota lo arregla cerrándolo y volviéndolo a abrir.
+
+La segunda fila guarda referencias débiles, que no cuentan para mantener vivo a nadie:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/observadores" archivo="olvidado.py" region="debil" />
+
+Funciona, y tiene una trampa. Si lo único que mantenía vivo a un observador era la lista, desaparece antes de recibir nada, y buscar por qué no llega un aviso es peor que buscar por qué llegan de más. Es preferible que cerrar el panel lo dé de baja, y dejar las débiles para cuando no hay un momento claro de cierre.
+
+## Una llamada se puede guardar para después
+
+<Desarrolla tema="ordenes-como-datos" />
+
+Cuando se escribe `lienzo.pinta(zona)`, se pinta y no queda nada. Si se mete en un objeto lo que hace falta para hacer esa llamada, se puede hacer más tarde, dos veces o en otro sitio. Es el patrón <Define id="command">Command</Define>, y Nystrom lo define en una línea, «a command is a reified method call», una llamada convertida en cosa <F id="15_lib_2014_nystrom_gpp_command" en="«Command»" />.
+
+El primer uso son los atajos de teclado. Si cada tecla lleva escrita dentro su función, no se pueden cambiar. Con una tabla que dice qué orden tiene cada tecla, configurarlos es escribir en la tabla:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_funciones.cpp" region="botones" />
+
+Aquí no hay clases. Una lambda que captura lo que necesita ya es una llamada guardada, y lo mismo pasa en cualquier lenguaje con <C id="clausuras">funciones que recuerdan</C>. Dice Nystrom que el patrón es una manera de imitarlas donde no las hay <F id="15_lib_2014_nystrom_gpp_command" en="«Classy and Dysfunctional?»" />.
+
+Si además la orden recibe sobre quién actúa, vale para cualquiera. En un juego, el teclado da órdenes al jugador y la inteligencia artificial se las da a los enemigos, y son las mismas <F id="15_lib_2014_nystrom_gpp_command" en="«Directions for Actors»" />. En el editor, lo que se hizo en un lienzo se puede repetir en otro. Basta con guardar las órdenes en una lista y volver a recorrerla, y eso es una macro.
+
+La clase vuelve a hacer falta cuando a una orden se le pide algo más que ejecutarse.
+
+## Deshacer cuesta lo que ocupe lo que había
+
+<Desarrolla tema="deshacer-y-rehacer" />
+
+Para deshacer un trazo hay que saber qué color había debajo. La orden lo apunta justo antes de pintar:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/ordenes" archivo="orden.hpp" region="trazo" />
+
+Eso la ata a un lienzo y a un momento. La orden de una tecla se usa mil veces, y esta sirve para una <F id="15_lib_2014_nystrom_gpp_command" en="«Undo and Redo»" />. Si una macro la repitiera en otro lienzo, `antes` se llenaría con los colores del otro, y al deshacer en el primero saldrían los que no eran. Para una macro se copian las órdenes. El historial es una lista de órdenes y un número que dice cuántas están hechas:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/ordenes" archivo="orden.hpp" region="historial" />
+
+Deshacer baja el número y rehacer lo sube. Si se pinta algo nuevo después de haber deshecho, lo que quedaba por rehacer se tira, porque ya no parte del mismo dibujo. Todo descansa en que cada orden deje el lienzo exactamente como lo encontró, y eso se puede probar sin pensar en casos. Se hacen, se deshacen y se rehacen cosas al azar, y se compara con una copia:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/ordenes" paso="probar" />
+
+La alternativa es guardar una copia del lienzo entero antes de cada orden. Es más fácil y no hay que escribir ningún `deshaz`. Con el pincel sale carísima, porque en un lienzo de 2000 por 1500 un trazo toca unos cinco mil píxeles de tres millones.
+
+<Predice
+  id="orden-o-copia"
+  pregunta="¿Qué ocupa más en el historial cuando se llena el lienzo entero de rojo con el cubo de pintura?"
+  ejemplo="patrones-clasicos-de-comportamiento/ordenes"
+  paso="memoria"
+>
+  <Opcion>La copia, como siempre</Opcion>
+  <Opcion>Las dos lo mismo</Opcion>
+  <Opcion correcta>La orden, el doble que la copia</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/ordenes" paso="memoria" />
+
+La orden guarda el color de cada píxel y también su sitio. La copia se ahorra los sitios, porque están todos.
+
+  </Respuesta>
+</Predice>
+
+Las dos cuentas se cruzan cuando se toca la mitad del lienzo:
+
+<Ecuacion id="ec-orden-o-copia" />
+
+Las baldosas quedan en medio. El lienzo se divide en cuadrados de 64 por 64, y solo se copian los que se van a tocar. Con los trazos cuesta más que apuntar los píxeles, 13 MB en lugar de 4, y cuando se toca todo ocupa solo un poco más que una copia. No hay que recordar el sitio de cada píxel, vale para cualquier herramienta y tampoco hay que escribir cómo se deshace cada una.
+
+Un historial sin límite se come la memoria tarde o temprano. Ponerle un tope de veinte pasos tiene poco sentido si uno ocupa 40 KB y otro 24 MB. Es mejor poner el tope en bytes y tirar lo más viejo.
+
+<Instrumento id="ins-historial-de-ordenes" />
+
+## Un hueco en una función y una pregunta que pasa de mano en mano
+
+<Desarrolla tema="plantilla-y-cadena" />
+
+Exportar una imagen es siempre lo mismo. Se escribe la cabecera, se recorren las filas y se cierra el archivo. Entre un formato y otro solo cambia cómo se escribe cada cosa. En el catálogo, a dejar escrito el esqueleto en la clase base y los huecos en funciones virtuales se le llama Template Method. Aquí hay uno más pequeño, que escribe una lista de capas:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_clases.cpp" region="plantilla" />
+
+El esqueleto está en un solo sitio, y cada hueco es una llamada virtual. Tiene un inconveniente que no se ve en la memoria. Para rellenar un hueco hay que heredar, y quien hereda se lleva todo lo demás de la clase base, sepa o no lo que hace. Con una función como argumento queda más corto y no hay nada que heredar:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_funciones.cpp" region="plantilla" />
+
+Con un hueco o dos es mejor así. Con siete, siete argumentos se confunden, y un objeto con siete funciones los mantiene juntos.
+
+El otro patrón sirve para una pregunta que no se sabe quién va a contestar. Al hacer clic en un punto, la capa de arriba mira si tiene algo ahí. Si no, le pasa la pregunta a la de debajo. Es una Chain of Responsibility, y en la memoria es una lista enlazada:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/cadena" archivo="cadena.cpp" region="capa" />
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/cadena" paso="cadena" />
+
+Con Observer se enteran todos. Aquí el primero que contesta para la cadena. Cuesta tantas llamadas como haya que bajar, y el peor clic es el que no es de nadie, que las pregunta a todas y se pierde sin que nadie se queje. Conviene que la última conteste siempre. Los estados de C de hace unas páginas eran también una cadena, la que va de cada estado al que lo contiene.
+
+Si los eslabones están en un vector, un bucle que para en el primero que diga que sí hace lo mismo y se sigue mejor con un depurador. La lista enlazada tiene sentido cuando cada uno puede decidir a quién le pasa la pregunta.
+
+## Dos campos atados se corrigen el uno al otro
+
+<Desarrolla tema="mediador-y-recuerdo" />
+
+En el diálogo «Nuevo lienzo», el ancho y el alto guardan la proporción de 3 a 2. Si cada campo conoce al otro y lo corrige cuando cambia, salen cosas raras:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/cadena" archivo="dialogo.py" region="atados" />
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/cadena" paso="dialogo" />
+
+Alguien escribe 100 y el campo se pone en 99. El ancho ha corregido el alto a 66, y el alto ha corregido el ancho, porque a 66 le corresponden 99. Ninguno sabe cuál de los dos ha escrito la persona. Quien lo sabe es el diálogo, y el patrón Mediator consiste en que los campos solo le hablen a él y sea él quien decida.
+
+Con dos campos parece mucho aparato. Con ocho que dependan todos de todos hay 56 maneras de que uno llame a otro, y con un mediador, ocho. Lo que se ha quitado de los campos no desaparece. Está en el mediador, que conoce a todos y crece con cada regla, y si nadie lo vigila acaba siendo la clase más grande del programa.
+
+El último patrón ya ha salido. La copia del lienzo que se guarda para poder volver es un Memento, un objeto con el estado de otro dentro que nadie más tiene por qué abrir. El historial lo guarda y lo devuelve sin saber qué hay en él. Nystrom avisa de que para deshacer suele salir caro, porque cada orden cambia muy poco y la copia lo guarda todo <F id="15_lib_2014_nystrom_gpp_command" en="«Undo and Redo», al margen" />. Es la cuenta de antes. Sale bien cuando el estado es pequeño, como el de un diálogo que se puede cancelar.
+
+## Con funciones que se guardan, algunos patrones dejan de verse
+
+<Desarrolla tema="patrones-que-desaparecen" />
+
+En 1996, Peter Norvig repasó los 23 patrones del libro buscando cuáles hacían falta en Lisp y en Dylan. En 16 encontró algo bastante más sencillo que en C++, al menos para algunos de sus usos <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 9" />. Los ordenó por lo que los hacía innecesarios. Con las funciones que se pueden guardar y pasar se iban cuatro, entre ellos Command, Strategy y Template Method. Los demás, con tipos que se manejan como valores, con macros, con módulos o con maneras de combinar métodos que C++ no tiene <F id="16_pap_1996_norvig_design_patterns_in_dynamic_programming" en="p. 10" />.
+
+C++ no tenía lambdas entonces. Ahora sí, y se puede hacer la prueba. Estos dos programas ordenan una lista de capas, tienen tres botones y la escriben de dos formas. Uno usa los tres patrones con clases y el otro, con funciones:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/funciones" paso="comparar" />
+
+La clase que queda es `Capa`, que son los datos. Las otras nueve solo estaban para llevar una función.
+
+<Comparativa titulo="Qué queda de cada patrón de comportamiento">
+
+| Patrón | En C++ | En Rust | Cuándo vuelve la clase |
+|---|---|---|---|
+| Strategy | Una lambda, o un `enum` | Una clausura, o un `enum` | Si la mezcla tiene varias funciones o la escribe otro |
+| Command | `std::function` | `Box<dyn FnMut()>` | Si hay que deshacer o saber cuánto ocupa |
+| Template Method | Un parámetro que es una función | Un rasgo con funciones ya escritas | Si hay muchos huecos |
+| State | `std::variant` | Un `enum` con datos | Si los estados los añade otro |
+| Iterator | El `for` de rangos | El rasgo `Iterator` | Casi nunca, lo trae el lenguaje |
+| Observer | Una lista de funciones | Una lista, y pensar quién es el dueño | Si hay que darse de baja |
+| Mediator y Chain | Igual | Igual | No se ha ido. Norvig los simplificaba con cosas que ni C++ ni Rust tienen |
+| Memento | Una copia | `clone()` | Si nadie más debe poder abrir la copia |
+
+</Comparativa>
+
+Que un patrón desaparezca no quiere decir que fuera un error. En el C++ de 1994, para llevar una función con datos hacía falta un objeto, y alguien tenía que explicar cómo. Lo que sobra hoy es escribir las nueve clases porque el libro las dibuja. El nombre sigue sirviendo. «Esto es una estrategia» dice qué cambia y qué se queda quieto, aunque debajo haya una lambda.
+
+## Una cola con las funciones de una pila no es una pila
+
+<Desarrolla tema="sustituir-sin-sorpresas" />
+
+Todos estos patrones se apoyan en lo mismo, que donde se espera una pieza se pueda poner otra. El compilador comprueba que las funciones se llamen igual y reciban lo mismo. Esta cola cumple:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/sustituir" archivo="sustituir.cpp" region="tipos" />
+
+Alguien la pasa donde el historial espera una pila, y compila sin un aviso:
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/sustituir" paso="ejecutar" />
+
+Deshacer borra el primer trazo en lugar del último. El ejemplo es de Barbara Liskov y Jeannette Wing, que en 1994 pidieron algo más fuerte que las firmas <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="p. 1812" />. Es el <Define id="requisito-de-subtipo">requisito de subtipo</Define>. Si algo se puede demostrar de todos los objetos de un tipo, tiene que seguir siendo verdad para los de sus subtipos. De una pila se puede demostrar que lo último que se mete es lo primero que sale:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/sustituir" archivo="sustituir.cpp" region="propiedad" />
+
+La cola lo cumple 244 veces de mil, cuando estaba vacía, y basta una que falle.
+
+Lo que se puede demostrar sale de lo que el tipo promete, y casi nadie lo escribe. ¿Una mezcla puede guardar el color anterior y usarlo en el siguiente? El compilador la acepta, y el día que las filas se repartan entre varios hilos saldrán rayas. ¿Puede un observador volver a pintar en el lienzo cuando le avisan? Compila, y avisará a todos otra vez, incluido él. Quien escribe la clase base tiene que decirlo, y la manera más útil es una prueba como la de arriba, que se le pueda pasar a cualquier subtipo nuevo.
+
+A los estados que contienen a otros les pasa igual. Si estar «a medias» quiere decir que hay un botón apretado, ningún estado de dentro puede dejar de cumplirlo sin salir de él. Samek pone de ejemplo un horno. En «calentando», la resistencia está encendida, y si el estado «tostando», que va dentro, la apagara, quien mirase solo el de fuera se equivocaría <F id="samek-2009-uml-statecharts-cpp-2ed" en="§2.3.4, p. 90 del PDF" />.
+
+El editor ha acabado con varios patrones, y ninguno se puso por el nombre. Las mezclas las añaden otros, el ratón tiene estados con datos, hay cuatro interesados en el lienzo y alguien quiere deshacer. Con una mezcla, un interesado y sin deshacer, son un bucle y una llamada.
+
+<Ejercicio id="tres-capas-en-memoria" titulo="Tres mezclas en un vector" tipo="lapiz">
+
+Un lienzo tiene tres capas, y cada una su opacidad:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/estrategia" archivo="memoria.cpp" region="capas" />
+
+1. Dibuja lo que hay en la memoria al acabar el bucle. ¿Cuántas peticiones se han hecho, y de cuántos bytes?
+2. ¿Cuántas lecturas hay que hacer para llegar a la función de mezclar en las tres capas, contando la del vector?
+3. Todas son `Opacidad`. ¿Cómo lo guardarías para que las tres quepan en una <T id="linea-de-cache">línea de caché</T>?
+
+<Pista>
+
+Un `std::vector` al que no se le ha dicho cuántos va a tener empieza, en la biblioteca de GCC, pidiendo sitio para uno, luego para dos y luego para cuatro.
+
+</Pista>
+
+<Pista>
+
+El vector guarda punteros de 8 bytes. Cada uno señala un objeto, y los tres objetos señalan la misma tabla.
+
+</Pista>
+
+<Solucion>
+
+1. Quedan un array con sitio para cuatro punteros, tres objetos de 16 bytes y una sola tabla, que no se pide porque la escribió el compilador. Se han hecho seis peticiones. Tres son los objetos, 48 bytes, y otras tres el vector, que ha crecido dos veces, con 8, 16 y 32.
+
+<Salida ejemplo="patrones-clasicos-de-comportamiento/estrategia" paso="capas" />
+
+2. Tres por capa, nueve en total. Una para sacar el puntero del vector, otra para sacar del objeto la dirección de la tabla y otra para sacar de la tabla la de la función. Aparte, cada función lee su opacidad, que está al lado de la dirección de la tabla y viene en la misma línea.
+3. Un `std::vector<int>` con las tres opacidades son 12 bytes seguidos. Ya no hay nada virtual, y el compilador puede mezclar las tres capas en el mismo bucle.
+
+Lo que se pierde en la tercera es poder poner mañana una capa que multiplique. Si las hubiera de cuatro clases se podría hacer un vector para cada una, siempre que no importase el orden, y con capas importa. Lo que queda entonces es guardar, seguidos, un `enum` y su dato.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuando-conviene-copiar" titulo="A partir de cuándo conviene copiar" tipo="instrumento">
+
+Con la fórmula puedes cambiar el tamaño del lienzo y los píxeles que toca una orden. Un píxel son 4 bytes, y su sitio, otros 4.
+
+<Ecuacion id="ec-orden-o-copia" />
+
+1. En un icono de 200 por 100, ¿a partir de cuántos píxeles ocupa más la orden que la copia?
+2. Un filtro cambia un tercio de los píxeles de una foto de 4000 por 3000. ¿Qué guardarías, y cuánto ocupa?
+3. Invertir los colores toca todos los píxeles. ¿Hace falta guardar alguno?
+
+<Pista>
+
+El sitio cuesta lo mismo que el color. Una orden que toca la mitad del lienzo guarda dos números por cada píxel tocado, o sea uno por cada píxel del lienzo.
+
+</Pista>
+
+<Solucion>
+
+1. Cuando pasa de 10 000, la mitad de los 20 000 que tiene.
+2. Son 4 millones de píxeles de 12. La orden ocupa 32 MB y la copia 48, así que gana la orden. Si el filtro cambia un rectángulo seguido no hacen falta los sitios. Bastan las esquinas y los colores, y son 16 MB.
+3. Ninguno. Invertir dos veces deja lo que había, y para deshacerlo se vuelve a hacer. Girar 90 grados o dar la vuelta a la imagen tampoco necesitan guardar nada. Aclarar un 20 % parece igual y no lo es, porque se redondea, y lo que pasaba de blanco se ha quedado en blanco.
+
+Por eso cada orden tiene que decidir qué guarda. El historial solo le pide que sepa volver.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-patrones-sin-clases" titulo="Tres patrones de Norvig, sin clases" tipo="codigo">
+
+Este programa ordena una lista de capas con un Strategy y ata cada orden a un botón con un Command:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_clases.cpp" region="strategy" />
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_clases.cpp" region="command" />
+
+1. Escribe las dos partes con lambdas.
+2. Hazlo también con la clase `Lista`, la que escribe las capas en corto y en largo.
+3. ¿Qué pasa si la lista de capas se destruye antes que los botones? ¿Ocurría también con las clases?
+
+<Pista>
+
+`std::ranges::sort` admite un criterio y además una proyección, que dice qué mirar de cada elemento. `&Capa::nombre` sirve de proyección.
+
+</Pista>
+
+<Pista>
+
+Un botón es algo que se llama sin argumentos y no devuelve nada, y `std::function<void()>` guarda cualquiera de esos.
+
+</Pista>
+
+<Solucion>
+
+1. No queda ninguna de las seis clases:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_funciones.cpp" region="botones" />
+
+2. La lista se queda en una función con un parámetro. Se llama con un miembro o con una lambda:
+
+<Codigo ejemplo="patrones-clasicos-de-comportamiento/funciones" archivo="con_funciones.cpp" region="escribir" />
+
+3. Los botones se quedan con una referencia a algo que ya no existe, y al pulsar uno pasa lo mismo que con la miniatura cerrada. Con las clases también, y se veía mejor, porque `std::vector<Capa>& capas` estaba escrito en la clase. En la lambda es un `&` entre corchetes. Al guardar lambdas que van a vivir más que la función que las crea, conviene escribir qué se captura, `[&capas]`, y pensar en cada una quién muere antes.
+
+El programa de los botones hace lo mismo con 31 líneas que con 76. Si mañana hay que deshacer lo que hace cada botón, `std::function` no tiene dónde ponerlo, y vuelve a hacer falta un tipo con dos funciones.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-autoguardado" titulo="El autoguardado que frena el pincel" tipo="diseno">
+
+El autoguardado se apunta al lienzo como un observador más. Cada vez que le avisan, escribe la imagen entera en el disco. Con un lienzo grande, el pincel va a tirones.
+
+1. ¿Por qué el tirón se nota en el pincel, si quien escribe en el disco es otro objeto?
+2. Rediséñalo para que el pincel no espere.
+3. ¿Qué puede salir mal ahora que antes no podía?
+
+<Pista>
+
+Mira otra vez quién está parado en el dibujo de los tres avisos.
+
+</Pista>
+
+<Pista>
+
+Mientras el disco escribe, alguien puede seguir pintando.
+
+</Pista>
+
+<Solucion>
+
+1. Porque el aviso es una llamada. El pincel ha llamado a `pinta`, que ha llamado al autoguardado, y hasta que el disco no acaba no vuelve nadie.
+2. Lo que hace al recibir el aviso tiene que ser muy corto. Apunta que hay cambios, o qué baldosas han cambiado, y vuelve. Un temporizador mira cada medio minuto si hay algo apuntado. Si lo hay, copia las baldosas marcadas y le da la copia a otro hilo, que es quien escribe. Así además se guarda una vez aunque haya habido doscientos trazos.
+3. Tres cosas. El otro hilo no puede leer el lienzo mientras se pinta en él, porque guardaría medio trazo, y por eso se le da una copia. Si el programa se cierra de golpe se pierde lo del último medio minuto, y antes no se perdía casi nada. Y al salir hay que esperar a que el otro hilo acabe, o quedará un archivo a medias. Para esto último ayuda escribir en un archivo aparte y cambiarle el nombre al final.
+
+También se podría dejar el patrón como está y poner una cola entre el lienzo y todos sus observadores, para que nadie frene a nadie. Entonces la ventana dibujaría con retraso y recibiría avisos de zonas que han vuelto a cambiar. Solo uno de los cuatro era lento, y es mejor arreglar ese.
+
+</Solucion>
+
+</Ejercicio>

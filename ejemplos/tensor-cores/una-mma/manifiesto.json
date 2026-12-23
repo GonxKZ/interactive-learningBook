@@ -1,0 +1,40 @@
+{
+  "id": "tensor-cores/una-mma",
+  "titulo": "Una sola instrucción, contra los tres bucles",
+  "archivos": [
+    "una-mma.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que guardan seis de los 32 carriles, y el resultado",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 una-mma.cu -o una-mma && ./una-mma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^128 de los 128 resultados"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Cuántas instrucciones salen",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin una-mma.cu -o u.cubin && cuobjdump -sass u.cubin | awk '/Function :/ { k = $NF ~ /wmma/ ? \"wmma::mma_sync de 16 x 16 x 16\" : \"mma.sync.aligned.m16n8k16\" } /MMA/ { n[k]++; que = $2 } END { for (k in n) printf \"%-32s %d %s\\n\", k, n[k], que }' | sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^wmma::mma_sync de 16 x 16 x 16 +2 HMMA"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -61,6 +61,8 @@ export interface Estampa {
   readonly trazos: number;
   /** Contorno de todo lo dibujado, en puntos, para que el texto lo rodee. */
   readonly silueta: readonly Punto[];
+  /** La sombra que echa en la página al despegarse de ella, en décimas de punto: la de los cuerpos grandes, sin detalle. */
+  readonly sombra: string;
 }
 
 /** Líneas del mismo tono, juntas. Su grosor depende del tema, así que lo decide la hoja de estilos. */
@@ -315,6 +317,8 @@ function deDentro(caras: readonly (readonly Punto[])[]): readonly string[] {
   return trazos.map((trazo) => linea(...trazo));
 }
 
+/** Lo que ocupa menos que esta parte del cuerpo mayor no se nota en la sombra que echa el dibujo entero. */
+const PEQUENO = 0.05;
 /** Lo repetido que ocupa menos que esto, en puntos cuadrados, no echa sombra: serían motas, y pesan. */
 const SIN_SOMBRA = 40;
 
@@ -374,18 +378,21 @@ const enTexto = (texto: string): string =>
 /** Lo que ocupa hacia dentro el borde de una pieza, en puntos. */
 const BORDE = 0.7;
 
+interface ComoSeImprime {
+  readonly caras: readonly Cara[];
+  /** Por dónde asoma la pieza, si no se ve entera. */
+  readonly ventanas: readonly (readonly Punto[])[] | null;
+  /** La que lleva la pieza. */
+  readonly luz: number;
+  readonly desdeQueAncho: OpcionesDeEstampa['desdeQueAncho'] | undefined;
+}
+
 /**
  * Letra impresa en una superficie, con la inclinación que toma ahí. La de una cara que no se ve no se imprime. En una
  * pieza encendida cambia de color para que se lea, también la de acento, que sería del color de la pieza. El trazo es el
  * hueco que deja en el rayado, más estrecho si al lado está el borde de la pieza.
  */
-function letrero(
-  c: Camara,
-  letra: Letra,
-  caras: readonly Cara[],
-  ventanas: readonly (readonly Punto[])[] | null,
-  luz: number,
-): string {
+function letrero(c: Camara, letra: Letra, { caras, ventanas, luz, desdeQueAncho }: ComoSeImprime): string {
   const { impreso, centro, derecha, abajo, normal } = letra;
   if (punto(normal, mas(c.ojo, centro, -1)) <= 0) return '';
   const [o, x, z] = [
@@ -395,11 +402,13 @@ function letrero(
   ];
   if (ventanas !== null && !ventanas.some((ventana) => estaDentro(ventana, o))) return '';
   const m = [x[0] - o[0], x[1] - o[1], z[0] - o[0], z[1] - o[1]].map((n) => Math.round(n * 1e4) / 1e4);
-  const [aLoAncho, aLoAlto] = [
-    Math.hypot(m[0] ?? 0, m[1] ?? 0) * 100,
-    Math.hypot(m[2] ?? 0, m[3] ?? 0) * 100,
-  ];
+  const [ax = 0, ay = 0, bx = 0, by = 0] = m;
+  const [aLoAncho, aLoAlto] = [Math.hypot(ax, ay) * 100, Math.hypot(bx, by) * 100];
   if (aLoAncho < 3) return '';
+  // De un renglón al siguiente: una letra inclinada mide menos que su lado.
+  const desde = desdeQueAncho?.(tamanoDeLetra((Math.abs(ax * by - ay * bx) * 1e4) / aLoAncho));
+  if (desde === null) return '';
+  const siCabe = desde === undefined || desde === 0 ? '' : ` data-desde="${desde}"`;
   const { tinta = 'tinta' } = impreso;
   const deSuLuz = luz > 0 && (tinta === 'tinta' || (tinta === 'acento' && luz > LUZ_CON_HUECO));
   const clases = [
@@ -413,16 +422,21 @@ function letrero(
   const hueco = huecoDe(letra, caras, BORDE / Math.max(1, Math.min(aLoAncho, aLoAlto)));
   const justo = hueco < HUECO ? `;stroke-width:${Math.round(hueco * 100 * DECIMAS)}` : '';
   const color = ` style="${relleno}stroke:${colorDelHuecoEnCss(luz, tinta)}${justo}"`;
-  return `<text class="${clases}"${color} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${decima(LINEA_BASE * 100)}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
+  return `<text class="${clases}"${siCabe}${color} transform="matrix(${m.join(' ')} ${decima(o[0])} ${decima(o[1])})" font-size="${decima(tamanoDeLetra(100))}" dy="${decima(LINEA_BASE * 100)}" text-anchor="middle">${enTexto(impreso.texto)}</text>`;
 }
 
 export interface OpcionesDeEstampa {
   readonly ancho: number;
   readonly alto: number;
   readonly titulo: string;
+  /**
+   * De lo que mide la letra de un letrero, en puntos de la estampa, a qué anchura en píxeles tiene que verse ella para que
+   * se lea: 0, a cualquiera; `null`, a ninguna, y no se imprime. Si falta, se imprimen todos.
+   */
+  readonly desdeQueAncho?: (alto: number) => number | null;
 }
 
-export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEstampa): Estampa {
+export function grabar(montaje: Montaje, { ancho, alto, titulo, desdeQueAncho }: OpcionesDeEstampa): Estampa {
   const c = camaraDeEstampa(montaje.pose, ancho, alto);
   const puntosPorUnidad = (en: V3): number => {
     const [a, b] = [proyectar(c, en), proyectar(c, mas(en, c.delMontaje.ejes.derecha))];
@@ -433,6 +447,11 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
     .flatMap((cuerpo) => porDelante(c, cuerpo) ?? []);
   const luz = haciaElMundo(c, LUZ);
   const porCapas = capas(c, cuerpos);
+  const huellas = cuerpos.map(({ vertices }) => {
+    const contorno = envolvente(vertices.map((p) => proyectar(c, p)));
+    return { contorno, ocupa: Math.abs(area(contorno)) };
+  });
+  const laMayor = huellas.reduce((mayor, { ocupa }) => Math.max(mayor, ocupa), 0);
   const conSombra = cuerpos.filter(
     ({ solido, vertices }) =>
       solido.copias === undefined ||
@@ -539,7 +558,8 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
           enAnillos,
         );
       }
-      letras.push(...cuerpo.letras.map((letra) => letrero(c, letra, cuerpo.caras, ventanas, luzPropia)));
+      const como = { caras: cuerpo.caras, ventanas, luz: luzPropia, desdeQueAncho };
+      letras.push(...cuerpo.letras.map((letra) => letrero(c, letra, como)));
     }
     for (const d of [...aristas.values(), ...manojos.values()]) trazos += d.length;
     return [
@@ -568,5 +588,9 @@ export function grabar(montaje: Montaje, { ancho, alto, titulo }: OpcionesDeEsta
     alto,
     trazos,
     silueta: envolvente(porCapas.flat().flatMap(({ siluetas }) => siluetas.flat())),
+    sombra: huellas
+      .filter(({ ocupa }) => ocupa > laMayor * PEQUENO)
+      .map(({ contorno }) => cerrado(contorno))
+      .join(''),
   };
 }

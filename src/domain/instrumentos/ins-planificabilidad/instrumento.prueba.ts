@@ -229,7 +229,7 @@ describe('lo que se lee al señalar cada pieza', () => {
         { nombre: 'Plazos incumplidos', valor: '0', categoria: 'ilustracion' },
         { nombre: 'Lo más que ha tardado', valor: 'todavía nada', categoria: 'ilustracion' },
       ],
-      partes: ['tarea-2/trabajo', 'tarea-2/plazo', 'tarea-2/respuesta'],
+      partes: ['tarea-2/trabajo', 'tarea-2/plazo', 'tarea-2/respuesta', 'tarea-2/historia'],
       relaciones: [
         {
           tipo: 'espera',
@@ -244,7 +244,7 @@ describe('lo que se lee al señalar cada pieza', () => {
     expect(motor.examinar(edf, 'tarea-1')).toMatchObject({
       valor: 'espera, y le faltan 2 ms',
       cifras: [{ valor: '1' }, { valor: '0' }, { valor: '2 ms' }],
-      partes: ['tarea-1/trabajo', 'tarea-1/plazo'],
+      partes: ['tarea-1/trabajo', 'tarea-1/plazo', 'tarea-1/historia'],
       relaciones: [
         { hacia: 'tarea-2', explicacion: 'El plazo de «B» vence en el 7 y el de esta, en el 10.' },
       ],
@@ -265,7 +265,7 @@ describe('lo que se lee al señalar cada pieza', () => {
   it('por dentro de una tarea', () => {
     expect(leer(rm, 'tarea-2/trabajo')).toEqual([
       'Trabajo entre manos',
-      'faltan 1 de 4 ms',
+      'falta 1 de 4 ms',
       'Llegó en el 0. Si vence el plazo antes de que acabe, lo que falte se tira.',
     ]);
     expect(leer(enElPaso('dos-reglas', 0, 1), 'tarea-1/trabajo')).toEqual([

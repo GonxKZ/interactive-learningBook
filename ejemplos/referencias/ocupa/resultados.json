@@ -1,0 +1,38 @@
+{
+  "id": "referencias/ocupa",
+  "huella": "d1e5ead7e6444aa2279daaf958d8484c65a31d868ddcc894dcfed2da85246775",
+  "huellas": {
+    "manifiesto": "26c9cbd83ac1adc25ef0ef224392b6259293741c17b9f3684b106306e93e4fa0",
+    "archivos": [
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "7e4caf4303caced3bebb9b74b5bc8e888f3f1f9a203ca985db529c902850b95b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:51:25.421Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Copia 4, Senala 8, Atada 8\nr 4\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Copia 4, Senala 8, Atada 8\nr 4\n",
+      "errores": ""
+    }
+  ]
+}

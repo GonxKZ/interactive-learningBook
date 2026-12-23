@@ -206,6 +206,8 @@ const rotulo = (
     ...mas,
   });
 
+/** Pegado a esa cara y escrito de abajo arriba, como el lomo de una ficha. */
+const DE_LADO: V3 = [90, 0, 90];
 /** Un letrero pegado a una cara que mira hacia delante. */
 const pegado = (id: string, pieza: string, en: V3, ancho: number, alto: number, texto: string, mas: Mas) =>
   caja(id, pieza, en, [ancho, 0.1, alto], 'papel', {
@@ -356,22 +358,22 @@ function tarjetaDeEtiquetas(estado: Estado, guion: Guion): readonly Solido[] {
       pegado(
         `etiqueta-guardada/${String(via)}`,
         mia ? 'etiqueta-elegida' : 'etiqueta-guardada',
-        [x, y + 2.9, cara],
-        1.5,
-        0.9,
+        [x - 0.3, y + 2, cara],
+        3.7,
+        1.05,
         nueva ? pedida.etiqueta : (etiquetas[via] ?? ''),
-        { luz: coincide || nueva ? 0.6 : 0, aparte: [-3, 9, 8], turno: 0.4 },
+        { giro: DE_LADO, luz: coincide || nueva ? 0.6 : 0, aparte: [-3, 9, 8], turno: 0.4 },
       ),
-      pegado(`bit-de-valido/${String(via)}`, 'bit-de-valido', [x - 0.42, y + 1.3, cara], 0.76, 1.1, '1', {
+      pegado(`bit-de-valido/${String(via)}`, 'bit-de-valido', [x + 0.54, y + 2.9, cara], 0.58, 1.2, '1', {
         aparte: [-3, 9, 11],
         turno: 0.3,
       }),
       pegado(
         `bit-de-sucio/${String(via)}`,
         'bit-de-sucio',
-        [x + 0.42, y + 1.3, cara],
-        0.76,
-        1.1,
+        [x + 0.54, y + 1.2, cara],
+        0.58,
+        1.2,
         sucias.includes(via) ? '1' : '0',
         {
           luz: mia && estado.saliente === 'sucio' ? 1 : 0,

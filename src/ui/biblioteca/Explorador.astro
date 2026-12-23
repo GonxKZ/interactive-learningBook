@@ -2,33 +2,40 @@
 /**
  * El explorador de las obras de la biblioteca (`/biblioteca/`).
  *
- * Al construir se dibujan la gráfica de noventa años, las siete facetas con sus recuentos y las
- * primeras obras en HTML. El índice completo (`/biblioteca/catalogo.json`) solo se pide al navegador
- * cuando el lector filtra, busca, ordena, llega con filtros en la dirección o se acerca al final de
- * las primeras filas. Sin JavaScript, los enlaces a las diecisiete carpetas permiten recorrerlo entero.
+ * Al construir se dibujan el mapa de noventa años, siete facetas con sus recuentos y las primeras obras en
+ * HTML. La octava, la pregunta de cada capítulo, tiene 292 opciones y se busca desde el mapa. El índice
+ * completo (`/biblioteca/catalogo.json`) solo se pide al navegador cuando el lector filtra, busca, ordena,
+ * toca el mapa, llega con filtros en la dirección o se acerca al final de las primeras filas. Sin
+ * JavaScript, los enlaces a las diecisiete carpetas permiten recorrerlo entero.
  */
-import type { CatalogoCompacto } from '#aplicacion/biblioteca/catalogo.ts';
 import type { Resultado } from '#aplicacion/biblioteca/explorar.ts';
 import { filaDe } from '#aplicacion/biblioteca/fila.ts';
 import { FACETAS, FILTRO_INICIAL, ORDENES } from '#aplicacion/biblioteca/filtro.ts';
 import type { Faceta } from '#aplicacion/biblioteca/filtro.ts';
-import type { Indice } from '#aplicacion/biblioteca/indice.ts';
+import type { FichaDeObra } from '#aplicacion/biblioteca/mapa/ficha.ts';
+import type { Mapa } from '#aplicacion/biblioteca/mapa/mapa.ts';
 import { cifra, cuantasObras, NOMBRE_DE_FACETA, NOMBRE_DE_ORDEN } from '#aplicacion/biblioteca/nombres.ts';
 import { direccionDe } from '#aplicacion/direcciones.ts';
+import type { PlanDeVolumen } from '#dominio/curriculo/capitulo.ts';
 import type { Carpeta } from '#dominio/hipergrafo/hipergrafo.ts';
 import FilaDeObra from './FilaDeObra.astro';
-import Grafica from './Grafica.astro';
+import MapaDeLaBiblioteca from './Mapa.astro';
 
 interface Props {
-  readonly catalogo: CatalogoCompacto;
-  readonly indice: Indice;
+  readonly mapa: Mapa;
+  readonly plan: readonly PlanDeVolumen[];
+  readonly ejemplo: FichaDeObra;
   readonly inicial: Resultado;
   readonly carpetas: readonly Carpeta[];
   readonly urlCatalogo: string;
+  readonly urlMapa: string;
 }
 
-const { catalogo, indice, inicial, carpetas, urlCatalogo } = Astro.props;
+const { mapa, plan, ejemplo, inicial, carpetas, urlCatalogo, urlMapa } = Astro.props;
+const { indice } = mapa;
+const { catalogo } = indice;
 const FILAS_INICIALES = 40;
+const FACETAS_DEL_PANEL = FACETAS.filter((faceta) => faceta !== 'capitulo');
 const ABIERTAS_AL_EMPEZAR: ReadonlySet<Faceta> = new Set(['carpeta', 'tipo', 'acceso']);
 
 const total = inicial.obras.length;
@@ -40,6 +47,8 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <explorador-de-obras data-catalogo={urlCatalogo} data-base={base} data-total={total}>
+  <MapaDeLaBiblioteca mapa={mapa} plan={plan} ejemplo={ejemplo} urlCatalogo={urlCatalogo} urlMapa={urlMapa} />
+
   <div class="explorador__rejilla">
     <aside class="explorador__barra-lateral" aria-label="Filtros de la biblioteca">
       <details class="explorador__filtros" open>
@@ -48,7 +57,7 @@ const base = import.meta.env.BASE_URL;
           <span class="explorador__filtros-cuenta" data-filtros-activos hidden></span>
         </summary>
         <div class="explorador__filtros-cuerpo">
-          {FACETAS.map((faceta) => (
+          {FACETAS_DEL_PANEL.map((faceta) => (
             <details class="faceta" data-faceta={faceta} open={ABIERTAS_AL_EMPEZAR.has(faceta)}>
               <summary class="faceta__cabecera">{NOMBRE_DE_FACETA[faceta]}</summary>
               <ul class="faceta__lista">
@@ -104,13 +113,6 @@ const base = import.meta.env.BASE_URL;
           </select>
         </label>
       </div>
-
-      <Grafica
-        total={indice.totalPorAnio}
-        filtradas={inicial.porAnio}
-        anios={catalogo.anios}
-        seleccion={null}
-      />
 
       <div class="explorador__barra">
         <p class="explorador__estado" role="status" aria-live="polite" data-estado>

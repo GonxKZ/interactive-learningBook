@@ -1,0 +1,41 @@
+{
+  "id": "lifetimes/dos-textos",
+  "titulo": "Una referencia que sale de dos",
+  "archivos": [
+    "sin-nombre.rs",
+    "solo-la-primera.rs",
+    "con-nombre.rs"
+  ],
+  "pasos": [
+    {
+      "id": "sin-nombre",
+      "titulo": "El más largo de dos textos",
+      "orden": "rustc --edition 2024 sin-nombre.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0106]"
+      }
+    },
+    {
+      "id": "solo-la-primera",
+      "titulo": "Da siempre el primero",
+      "orden": "rustc --edition 2024 solo-la-primera.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0106]"
+      }
+    },
+    {
+      "id": "con-nombre",
+      "titulo": "Con un nombre en la firma",
+      "orden": "rustc --edition 2024 con-nombre.rs && ./con-nombre",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cinco"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

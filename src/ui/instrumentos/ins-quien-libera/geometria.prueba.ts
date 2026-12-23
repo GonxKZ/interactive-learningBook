@@ -19,7 +19,7 @@ interface Paso {
 /** La historia entera de un programa. */
 function historia(configuracion: Configuracion): readonly Paso[] {
   const pasos: Paso[] = [{ estado: empezar(configuracion), anterior: null, sucesos: [] }];
-  for (let ultimo = pasos[0]; ultimo !== undefined && ultimo.estado.fin === null; ultimo = pasos.at(-1)) {
+  for (let ultimo = pasos[0]; ultimo?.estado.fin === null; ultimo = pasos.at(-1)) {
     const { estado, sucesos } = aplicar(ultimo.estado, { tipo: 'seguir' });
     pasos.push({ estado, anterior: ultimo.estado, sucesos });
   }

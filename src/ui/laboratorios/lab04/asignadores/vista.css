@@ -525,6 +525,11 @@
   }
 
   @container vista (max-width: 16rem) {
+    /* Con la sangría se montaría en «ocupa». */
+    .reparto__cabecera > :first-child {
+      text-indent: 0;
+    }
+
     .reparto__mandos {
       grid-template-columns: repeat(2, minmax(2.75rem, 1fr)) auto auto;
     }

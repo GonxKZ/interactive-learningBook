@@ -337,7 +337,7 @@
     }
 
     .juguete__cambios {
-      flex-basis: 4rem;
+      flex-basis: 3.5rem;
     }
 
     .juguete__cambios > span {
@@ -345,7 +345,8 @@
     }
 
     .juguete__reloj {
-      min-inline-size: 2.25rem;
+      min-inline-size: 2rem;
+      padding-inline: 4px 0;
     }
 
     .abaco {

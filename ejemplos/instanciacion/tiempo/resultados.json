@@ -1,0 +1,69 @@
+{
+  "id": "instanciacion/tiempo",
+  "huella": "6e6f722cdb642950c8a39208438460b4f7b0ea27b161db1cef87c5c85ad815ab",
+  "huellas": {
+    "manifiesto": "7a675564c534b7cbab3419cea1163e8442aba980d4515a7ba08646e3ab300480",
+    "archivos": [
+      {
+        "nombre": "vacio.cpp",
+        "huella": "dae92fb4ae582c5fffe3bf9f834a448f8fb10264d84129c938fdbb7ce6471be6"
+      },
+      {
+        "nombre": "incluye.cpp",
+        "huella": "acea52caf4df555250aa6190f476c078f1da27c2b53a5c903bce64b738c0a6cf"
+      },
+      {
+        "nombre": "llama.cpp",
+        "huella": "b1fc8e865db09f14dd35eea01a8d0f3825cd4b635b423f89359c7055655655d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:28:47.593Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 47.97
+  },
+  "pasos": [
+    {
+      "id": "tres",
+      "orden": "for f in vacio incluye llama; do\n  /usr/bin/time -f \"$f %U s\" g++ -std=c++23 -O2 -c $f.cpp\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "vacio 0.03 s\nincluye 2.16 s\nllama 9.89 s\n"
+    },
+    {
+      "id": "tres-clang",
+      "orden": "for f in vacio incluye llama; do\n  /usr/bin/time -f \"$f %U s\" clang++ -std=c++23 -O2 -c $f.cpp\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "vacio 0.04 s\nincluye 3.26 s\nllama 7.03 s\n"
+    },
+    {
+      "id": "informe",
+      "orden": "g++ -std=c++23 -O2 -ftime-report -c llama.cpp 2>&1 | grep -E 'variable|phase parsing|phase opt|template inst|TOTAL'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Time variable                                  wall           GGC\n phase parsing                      :   1.60 ( 16%)    84M ( 42%)\n phase opt and generate             :   7.62 ( 74%)    77M ( 39%)\n template instantiation             :   1.08 ( 10%)    44M ( 22%)\n TOTAL                              :  10.31          200M\n",
+      "errores": ""
+    },
+    {
+      "id": "traza",
+      "orden": "clang++ -std=c++23 -O2 -ftime-trace -c llama.cpp\njq -r '.traceEvents[] | select(.name | test(\"^Total (Frontend|Backend|InstantiateFunction)$\")) | \"\\(.dur / 1000 | round) ms  \\(.name)  \\(.args.count)\"' llama.json",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3752 ms  Total Frontend  2\n3569 ms  Total Backend  1\n1547 ms  Total InstantiateFunction  237\n",
+      "errores": ""
+    }
+  ]
+}

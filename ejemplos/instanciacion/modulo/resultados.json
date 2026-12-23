@@ -1,0 +1,63 @@
+{
+  "id": "instanciacion/modulo",
+  "huella": "55bd00eea100f090deae70eec299b77d38776459dfcf6e05c9b90fa16baf236b",
+  "huellas": {
+    "manifiesto": "fed40451a6fdde4b96ee5a755a0d7d389a4bc49a48dd52245ae247f8a23e2f1d",
+    "archivos": [
+      {
+        "nombre": "mates.cppm",
+        "huella": "29417b5987dbc60f1b176fe9396b74a5753d4937195a89f78b250923d64e81f3"
+      },
+      {
+        "nombre": "usa.cpp",
+        "huella": "37773da41ce1bc4c2aca7879c1b569b0e5efe1af4c9b824da36f74a60fc92f17"
+      },
+      {
+        "nombre": "con-int.cppm",
+        "huella": "8eb87916eda8781f786281a77c30b89c32b752d703ac7d733b4a97656d9ed77e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:31:16.085Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "objetos",
+      "orden": "g++ -std=c++23 -fmodules -c -x c++ mates.cppm -o mates.o\ng++ -std=c++23 -fmodules -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mates.o\n0000000000000000 T initializer for module mates\nusa.o\n0000000000000000 T usa(int, int)\n0000000000000000 W int maximo@mates<int>(int, int)\n0000000000000000 W bool va_antes@mates<int>(int const&, int const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "objetos-clang",
+      "orden": "clang++ -std=c++23 --precompile mates.cppm -o mates.pcm\nclang++ -std=c++23 -c mates.pcm -o mates.o\nclang++ -std=c++23 -fmodule-file=mates=mates.pcm -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mates.o\n0000000000000000 T initializer for module mates\nusa.o\n0000000000000000 T usa(int, int)\n0000000000000000 W int maximo@mates<int>(int, int)\n0000000000000000 W bool va_antes@mates<int>(int const&, int const&)\n",
+      "errores": ""
+    },
+    {
+      "id": "escondida",
+      "orden": "g++ -std=c++23 -fmodules -c -x c++ mates.cppm -o mates.o\ng++ -std=c++23 -fmodules -DESCONDIDA -c usa.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "usa.cpp: In function ‘bool prueba()’:\nusa.cpp:5:24: error: ‘va_antes’ was not declared in this scope\n    5 | bool prueba() { return va_antes(1, 2); }\n      |                        ^~~~~~~~\n"
+    },
+    {
+      "id": "con-int",
+      "orden": "g++ -std=c++23 -fmodules -c -x c++ con-int.cppm -o mates.o\ng++ -std=c++23 -fmodules -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mates.o\n0000000000000000 T initializer for module mates\n0000000000000000 W int maximo@mates<int>(int, int)\nusa.o\n0000000000000000 T usa(int, int)\n                 U int maximo@mates<int>(int, int)\n",
+      "errores": ""
+    }
+  ]
+}

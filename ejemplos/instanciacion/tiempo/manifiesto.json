@@ -1,0 +1,50 @@
+{
+  "id": "instanciacion/tiempo",
+  "titulo": "En qué se va el tiempo",
+  "determinista": false,
+  "archivos": [
+    "vacio.cpp",
+    "incluye.cpp",
+    "llama.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Los tres, con GCC",
+      "orden": "for f in vacio incluye llama; do\n  /usr/bin/time -f \"$f %U s\" g++ -std=c++23 -O2 -c $f.cpp\ndone",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Los tres, con Clang",
+      "orden": "for f in vacio incluye llama; do\n  /usr/bin/time -f \"$f %U s\" clang++ -std=c++23 -O2 -c $f.cpp\ndone",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "informe",
+      "titulo": "El informe de GCC",
+      "orden": "g++ -std=c++23 -O2 -ftime-report -c llama.cpp 2>&1 | grep -E 'variable|phase parsing|phase opt|template inst|TOTAL'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "template instantiation"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "La traza de Clang",
+      "orden": "clang++ -std=c++23 -O2 -ftime-trace -c llama.cpp\njq -r '.traceEvents[] | select(.name | test(\"^Total (Frontend|Backend|InstantiateFunction)$\")) | \"\\(.dur / 1000 | round) ms  \\(.name)  \\(.args.count)\"' llama.json",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "InstantiateFunction"
+        }
+      }
+    }
+  ]
+}

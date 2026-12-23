@@ -99,11 +99,12 @@ test('al acabar cada paso, las ramas van de un nodo a otro', async ({ page }) =>
 test('se cambia el nice de la que va a correr, y las tareas se escriben a mano', async ({ page }) => {
   const banco = await abrir(page, 'libre');
   const papel = banco.getByRole('textbox', { name: 'Las tareas' });
+  const empezar = banco.getByRole('button', { name: 'Empezar con esto' });
   await papel.fill('A; nice 30');
-  await papel.blur();
+  await empezar.click();
   await expect(banco.getByText('En el renglón 1, el nice es un número entero de −20 a 19.')).toBeVisible();
   await papel.fill('X; nice 0; porción 2\nY; nice 5; porción 2');
-  await papel.blur();
+  await empezar.click();
   await expect(tarea(banco, 'x')).toBeVisible();
   await expect(tarea(banco, 'y')).toBeVisible();
   await expect(tarea(banco, 'a')).toHaveCount(0);

@@ -36,16 +36,16 @@ export interface Escalas {
   readonly virtuales: readonly Escala[];
 }
 
-function correr(configuracion: Configuracion, pasos: number): { final: Estado; lejos: number } {
-  let final = iniciar(configuracion);
-  let lejos = loMasLejos(final);
+/** Los momentos por los que pasa una historia si nadie toca nada. */
+function correr(configuracion: Configuracion, pasos: number): readonly Estado[] {
+  const momentos = [iniciar(configuracion)];
   for (let paso = 0; paso < pasos; paso += 1) {
-    const accion = siguiente(final);
-    if (accion === null) break;
-    ({ estado: final } = avanzar(final, accion));
-    lejos = Math.max(lejos, loMasLejos(final));
+    const ultimo = momentos.at(-1);
+    const accion = ultimo === undefined ? null : siguiente(ultimo);
+    if (ultimo === undefined || accion === null) break;
+    momentos.push(avanzar(ultimo, accion).estado);
   }
-  return { final, lejos };
+  return momentos;
 }
 
 /** Cuántas veces más larga que la otra puede ser una historia sin que la corta se quede en nada. */
@@ -53,13 +53,13 @@ const COMPARABLES = 4;
 
 export function escalasDe(historias: readonly Configuracion[], pasos: number): Escalas {
   const corridas = historias.map((una) => correr(una, pasos));
-  const lejos = corridas.map((una) => una.lejos);
+  const lejos = corridas.map((momentos) => Math.max(...momentos.map(loMasLejos)));
   const juntas = Math.max(...lejos) <= COMPARABLES * Math.min(...lejos);
   return {
     real: escalaPara(
-      corridas.map(({ final }) => ({
-        trozos: final.ratos.map(({ desde, hasta }) => ({ desde: desde / EN_MS, hasta: hasta / EN_MS })),
-        hasta: final.ahora / EN_MS,
+      corridas.flat().map(({ ratos, ahora }) => ({
+        trozos: ratos.map(({ desde, hasta }) => ({ desde: desde / EN_MS, hasta: hasta / EN_MS })),
+        hasta: ahora / EN_MS,
       })),
     ),
     virtuales: lejos.map((suyo) => escalaPara([{ trozos: [], hasta: juntas ? Math.max(...lejos) : suyo }])),
@@ -80,7 +80,7 @@ export function cadaCuantos(ventana: number, tareas: readonly Pick<Tarea, 'peso'
 /* — El árbol en el papel ———————————————————————————————————————————————————— */
 
 /** Lo que hay como poco entre una y la siguiente, en partes de la línea del tiempo. */
-const SEPARACION = 0.075;
+const SEPARACION = 0.085;
 
 /**
  * Cada una donde marca su reloj, y si no hay sitio, lo más cerca que se pueda sin perder el orden. Las que se molestan

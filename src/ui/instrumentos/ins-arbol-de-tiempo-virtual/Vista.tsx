@@ -190,6 +190,11 @@ function Reloj({
       className="arb-reloj"
       data-tinte={tinteDe(estado, nombre)}
       style={estilo}
+      data-auditoria={
+        tarea.despierta === null
+          ? undefined
+          : 'permite-solape: la que duerme se acuesta en la fila de su propio reloj'
+      }
       {...pieza(idDeReloj(tarea))}
     >
       <span className="arb-cuenta">
@@ -299,6 +304,20 @@ function Vista(props: Props) {
         <p className="arb-al-lado">
           <b>Árbol</b> <small>{reglas.reparto === 'cfs' ? 'por tiempo virtual' : 'por plazo'}</small>
         </p>
+        {tareas.map((tarea) => (
+          <Rama key={tarea.nombre} tarea={tarea} momentos={momentos} relacion={relacion} />
+        ))}
+        {tareas.map((tarea, lugar) => (
+          <Nodo
+            key={tarea.nombre}
+            {...{ tarea, momentos, pieza, relacion }}
+            carril={lugar}
+            toca={tarea === sigue}
+            espera={
+              reglas.reparto === 'eevdf' && tarea.despierta === null && !puedeElegirse(despiertas, tarea)
+            }
+          />
+        ))}
       </div>
       <div className="arb-medio">
         {enReposo && (
@@ -332,19 +351,7 @@ function Vista(props: Props) {
         </span>
         {hayMedia && <i className="arb-hilo-de-la-media" />}
       </div>
-      {tareas.map((tarea) => (
-        <Rama key={tarea.nombre} tarea={tarea} momentos={momentos} relacion={relacion} />
-      ))}
       <i className="arb-ranura" />
-      {tareas.map((tarea, lugar) => (
-        <Nodo
-          key={tarea.nombre}
-          {...{ tarea, momentos, pieza, relacion }}
-          carril={lugar}
-          toca={tarea === sigue}
-          espera={reglas.reparto === 'eevdf' && tarea.despierta === null && !puedeElegirse(despiertas, tarea)}
-        />
-      ))}
     </div>
   );
 }

@@ -9,12 +9,14 @@
   .arb {
     --cuenta: 3.25rem;
     --piso: 1.75rem;
-    --carril: 1.5rem;
+    --carril: 1.625rem;
     --nodo: 1.5rem;
     --alto-de-titulo: 1.25rem;
     --alto-de-eje: 1rem;
     --principio: calc(var(--cuenta) + 0.75rem);
-    --largo: calc(100cqi - var(--cuenta) - 1.75rem);
+    /* Con la letra al doble hay menos sitio del que piden seis nodos: entonces el dibujo se desliza entero. */
+    --hoja: max(100cqi, 14rem);
+    --largo: calc(var(--hoja) - var(--cuenta) - 1.75rem);
     --ms-virtual: calc(var(--largo) / var(--ventana-virtual));
     --instante: calc(var(--antes) + (var(--ahora) - var(--antes)) * var(--corre));
     --y-arbol: calc(var(--alto-de-titulo) + var(--alto-de-tira) + var(--alto-de-eje));
@@ -32,6 +34,10 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .arb > :is(div, p) {
+    inline-size: var(--hoja);
+  }
+
   .arb p {
     margin: 0;
   }
@@ -45,7 +51,7 @@
   }
 
   .arb small {
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     line-height: 0.6875rem;
   }
 
@@ -112,6 +118,7 @@
 
   /* — El árbol ————————————————————————————————————————————————————————————— */
 
+  /* Sus nodos cuelgan de aquí, pero se colocan en el dibujo entero: al salir a correr pasan por encima de todo. */
   .arb-copa {
     box-sizing: border-box;
     block-size: calc(var(--pisos) * var(--piso));
@@ -239,7 +246,7 @@
     inline-size: var(--cuenta);
     padding-inline-end: 0.25rem;
     color: var(--tinta-secundaria);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     outline-offset: -2px;
   }
 

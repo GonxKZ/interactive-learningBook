@@ -100,7 +100,7 @@ export function vigilar(
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['open', 'hidden', 'data-apostado'],
+    attributeFilter: ['open', 'hidden', 'data-apostado', 'data-levantada'],
   });
 
   /** Una letra nueva puede pasar una llamada a la página de al lado sin que su párrafo cambie de tamaño. */

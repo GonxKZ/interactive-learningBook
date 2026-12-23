@@ -1,0 +1,27 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/por-warp",
+  "titulo": "Un atómico para todos los carriles que llegan a la vez",
+  "archivos": [
+    "turnos.cu",
+    "medir.h",
+    "medir.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Apartar los pares con un atómico por hilo y con uno por warp",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 medir.cu -o medir && ./medir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^con coalesced_threads .*están todos$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

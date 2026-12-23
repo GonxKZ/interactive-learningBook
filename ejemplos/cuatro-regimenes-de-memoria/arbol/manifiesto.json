@@ -1,0 +1,141 @@
+{
+  "id": "cuatro-regimenes-de-memoria/arbol",
+  "titulo": "El mismo árbol en cuatro lenguajes",
+  "archivos": [
+    "arbol.c",
+    "arena.c",
+    "con-box.rs",
+    "con-rc.rs",
+    "Arbol.java",
+    "arbol.py",
+    "brk.py",
+    "medir.py",
+    "todos.txt",
+    "umbral.txt",
+    "java.txt",
+    "python.txt"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "Que todos cuenten lo mismo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Arbol.java && for p in ./malloc ./arena ./con-box ./con-rc \"java Arbol\" \"python3 arbol.py\"; do echo \"$p: $($p)\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "python3 arbol.py: 67283631 nodos"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Los cinco, tres veces cada uno",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 arena.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Arbol.java && python3 medir.py 4 < todos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Rust, Rc"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "brk",
+      "titulo": "Cuántas veces cambia el programa de tamaño",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && strace -e trace=brk -o t ./malloc > n && echo \"como viene: $(python3 brk.py < t)\" && GLIBC_TUNABLES=glibc.malloc.trim_threshold=1073741824 strace -e trace=brk -o t ./malloc > n && echo \"sin devolver nada: $(python3 brk.py < t)\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10787"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "umbral",
+      "titulo": "Lo que cuesta devolver la memoria al sistema",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && python3 medir.py 3 < umbral.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Sin devolver nada"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Java con más y con menos memoria",
+      "orden": "javac Arbol.java && python3 medir.py 3 < java.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Sin recolector"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "colecciones",
+      "titulo": "Cuántas veces pasa el recolector",
+      "orden": "javac Arbol.java && for m in 32 48 64 128 512; do java -XX:+UseSerialGC -Xmx\"$m\"m -Xlog:gc:file=r Arbol > n; echo \"$m MiB: $(grep -c \"Pause Young\" r) jóvenes y $(grep -c \"Pause Full\" r) completas\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "128 MiB: 45 jóvenes y 0 completas"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "La JVM con un árbol de 31 nodos",
+      "orden": "javac Arbol.java && echo 'Java, altura 4: java -XX:+UseSerialGC -Xmx128m Arbol 4' | python3 medir.py 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "altura 4"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Python, con un árbol cuatro veces menor",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 arbol.c -o malloc && python3 medir.py 2 < python.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin buscar ciclos"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

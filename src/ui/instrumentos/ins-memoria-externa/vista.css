@@ -1,0 +1,407 @@
+@layer componentes {
+  .externa {
+    --rotulo: max(11px, min(4.6cqi, var(--cuerpo-rotulo)));
+    --casilla: 24px;
+    --plano: 150px;
+    --plano-de-ancho: min(var(--plano), 46cqi);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .externa p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .externa-la {
+    font-style: normal;
+  }
+
+  .externa [data-pieza] {
+    outline-offset: -2px;
+  }
+
+  .externa .banco__desliza {
+    --contorno: 0px;
+  }
+
+  .externa-titulo {
+    display: flex;
+    justify-content: space-between;
+    gap: 0 var(--e2);
+    white-space: nowrap;
+  }
+
+  .externa-titulo span,
+  .externa-cuenta > span {
+    color: var(--tinta-secundaria);
+  }
+
+  .externa-lejos {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+
+  /* — La tabla: cada renglón es una fila, y los huecos separan los bloques ——————————————————————————— */
+
+  .externa-tabla {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    column-gap: 2px;
+  }
+
+  .externa-bloque {
+    display: grid;
+    grid-column: span var(--por-bloque);
+    grid-template-columns: subgrid;
+    column-gap: 0;
+    padding-block-end: 3px;
+  }
+
+  /* El que tiene copia cerca va subrayado. */
+  .externa-bloque[data-cerca] {
+    background: linear-gradient(to top, var(--tinta) 3px, transparent 0);
+  }
+
+  .externa-dato {
+    box-sizing: border-box;
+    display: grid;
+    place-content: center;
+    block-size: var(--casilla);
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-start-width: 0;
+    background: var(--papel);
+    color: var(--tinta-secundaria);
+    font-size: max(11px, 0.85em);
+    line-height: 1;
+  }
+
+  .externa-dato:first-of-type {
+    border-inline-start-width: var(--trazo);
+  }
+
+  /* Con la letra al doble la página se queda en 188 px. Las casillas se arriman, y toman algo del margen. */
+  @container vista (max-width: 200px) {
+    .externa-tabla {
+      column-gap: 0;
+      margin-inline: -4px;
+    }
+
+    .externa-tabla > .externa-bloque + .externa-bloque > .externa-dato:first-of-type {
+      border-inline-start-width: 2px;
+    }
+  }
+
+  /* Costó un viaje. */
+  .externa :is(.externa-dato, .externa-plano > i)[data-coste='viaje'] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* Lo trajo otro: solo la raya de abajo. */
+  .externa :is(.externa-dato, .externa-plano > i)[data-coste='gratis'] {
+    background: linear-gradient(to top, var(--acento) 20%, var(--acento-suave) 0);
+    color: var(--tinta);
+  }
+
+  .externa :is(.externa-dato, .externa-plano > i)[data-ahora] {
+    outline: 2px solid var(--tinta);
+    outline-offset: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* — Una tabla grande: entera y en pequeño a un lado, y sus bloques al otro ————————————————————————— */
+
+  .externa-lupa {
+    display: grid;
+    grid-template-columns: var(--plano-de-ancho) minmax(0, 1fr);
+    gap: var(--e2);
+    block-size: var(--plano);
+  }
+
+  .externa-plano {
+    display: grid;
+    grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    border-block-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .externa-plano > i {
+    margin-block-end: 2px;
+    background: var(--papel-hundido);
+  }
+
+  .externa-plano > [data-acaba] {
+    margin-inline-end: 2px;
+  }
+
+  .externa-plano > [data-cerca] {
+    margin-block-end: 0;
+    border-block-end: 2px solid var(--tinta);
+  }
+
+  /* Al lado de otra igual, una casilla responde en un píxel menos de lo que mide. */
+  .externa-bloques {
+    --casilla: 26px;
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(100%, calc((var(--por-bloque) + 1) * var(--casilla))), 1fr)
+    );
+    align-content: start;
+    gap: 3px var(--e2);
+  }
+
+  .externa-bloques > .externa-bloque {
+    grid-column: auto;
+    grid-template-columns: repeat(auto-fill, var(--casilla));
+    align-content: start;
+  }
+
+  .externa-bloques > .externa-bloque > b {
+    align-self: center;
+    padding-inline-end: 4px;
+    text-align: end;
+    color: var(--tinta-secundaria);
+    font-weight: normal;
+  }
+
+  .externa-bloques > .externa-bloque[data-cerca] > b {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — La memoria de cerca ————————————————————————————————————————————————————————————————————— */
+
+  .externa-lado {
+    flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-block-size: 0;
+  }
+
+  .externa-cerca {
+    flex: 0 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 3px;
+    min-block-size: 0;
+  }
+
+  .externa-huecos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    grid-auto-rows: 24px;
+    gap: 2px;
+    max-block-size: 50px;
+  }
+
+  .externa-hueco {
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 3px;
+    padding-inline: 9px 3px;
+    background: var(--papel-hundido);
+  }
+
+  .externa-hueco[data-lleno] {
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  /* La misma punta que en la caché: el próximo en salir. */
+  .externa-hueco[data-irse]::before,
+  .externa-clave > span::before {
+    content: '';
+    inline-size: 6px;
+    block-size: 11px;
+    background: var(--tinta);
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  }
+
+  .externa-hueco[data-irse]::before {
+    position: absolute;
+    inset-inline-start: 2px;
+  }
+
+  .externa-copia {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    block-size: 12px;
+    border: var(--trazo) solid var(--linea-firme);
+  }
+
+  .externa-copia > i + i {
+    border-inline-start: var(--trazo) solid var(--linea-firme);
+  }
+
+  .externa-copia > i[data-leido] {
+    background: var(--tinta);
+  }
+
+  .externa-clave {
+    display: none;
+    color: var(--tinta-secundaria);
+  }
+
+  .externa-clave > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /*
+   * En un teléfono bajo no cabe todo de arriba abajo. La memoria de cerca se pone en una columna al lado de la tabla,
+   * que es donde sobra sitio, y la cuenta queda debajo de las dos.
+   */
+  @media (max-height: 40rem) {
+    @container vista (230px <= width < 28rem) {
+      .externa:not([data-grande]) {
+        display: grid;
+        grid-template: 'lejos cerca' auto 'cuenta cuenta' auto / minmax(0, 1fr) 34px;
+        align-content: start;
+        gap: 3px;
+      }
+
+      .externa:not([data-grande]) .externa-lado {
+        display: contents;
+      }
+
+      .externa:not([data-grande]) .externa-lejos {
+        grid-area: lejos;
+        gap: 2px;
+      }
+
+      .externa:not([data-grande]) .externa-cerca {
+        grid-area: cerca;
+        gap: 2px;
+      }
+
+      .externa:not([data-grande]) .externa-cuenta {
+        grid-area: cuenta;
+      }
+
+      .externa:not([data-grande]) .externa-cerca > .externa-titulo :is(span, .externa-la) {
+        display: none;
+      }
+
+      .externa:not([data-grande]) .externa-huecos {
+        grid-template-columns: minmax(0, 1fr);
+        max-block-size: none;
+      }
+
+      .externa:not([data-grande]) .externa-hueco {
+        grid-template: minmax(0, 1fr) 7px / minmax(0, 1fr);
+        gap: 1px;
+        padding: 1px 2px;
+        text-align: center;
+        line-height: 1;
+      }
+
+      .externa:not([data-grande]) .externa-hueco[data-irse]::before {
+        inset-block-start: 2px;
+        block-size: 9px;
+      }
+
+      .externa:not([data-grande]) .externa-copia {
+        block-size: 7px;
+      }
+
+      /* La raya de los que tienen copia cerca toma un píxel del borde de la casilla. */
+      .externa:not([data-grande]) .externa-bloque {
+        padding-block-end: 1px;
+      }
+
+      .externa:not([data-grande]) .externa-bloque[data-cerca] {
+        background-image: linear-gradient(to top, var(--tinta) 1px, transparent 0);
+      }
+
+      .externa:not([data-grande]) .externa-bloque[data-cerca] > .externa-dato {
+        border-block-end-color: var(--tinta);
+      }
+    }
+  }
+
+  /* — La cuenta ————————————————————————————————————————————————————————————————————————————————— */
+
+  .externa-cuenta {
+    flex: none;
+    display: grid;
+    grid-template-columns: auto minmax(2rem, 1fr) auto;
+    align-items: center;
+    gap: var(--e2);
+    min-block-size: 24px;
+    white-space: nowrap;
+  }
+
+  /* Todas las lecturas de la tabla, de punta a punta: primero los viajes y detrás las que salen gratis. */
+  .externa-barra {
+    --hasta-viajes: calc(var(--viajes) * 100%);
+    --hasta-gratis: calc((var(--viajes) + var(--gratis)) * 100%);
+    box-sizing: border-box;
+    block-size: 14px;
+    border: var(--trazo) solid var(--linea-firme);
+    background:
+      linear-gradient(
+          to right,
+          transparent var(--hasta-viajes),
+          var(--acento) 0 var(--hasta-gratis),
+          transparent 0
+        )
+        0 100% / 100% 3px no-repeat,
+      linear-gradient(
+        to right,
+        var(--acento) var(--hasta-viajes),
+        var(--acento-suave) 0 var(--hasta-gratis),
+        var(--papel) 0
+      );
+  }
+
+  @container (min-width: 28rem) {
+    .externa {
+      --rotulo: max(11px, min(2.6cqi, var(--cuerpo-rotulo)));
+      --plano: 180px;
+    }
+
+    .externa:not([data-grande]) {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: var(--e4);
+    }
+
+    .externa:not([data-grande]) .externa-clave {
+      display: block;
+    }
+
+    .externa[data-grande] .externa-lado {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      align-items: start;
+      gap: var(--e3);
+    }
+  }
+
+  .externa[data-medio='papel'],
+  .externa[data-medio='papel'] :is(.externa-huecos, .externa-lupa) {
+    block-size: auto;
+    max-block-size: none;
+  }
+
+  .externa[data-medio='papel'] .externa-plano {
+    block-size: var(--plano);
+  }
+}

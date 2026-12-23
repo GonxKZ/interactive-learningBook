@@ -411,6 +411,10 @@
     text-decoration: line-through;
   }
 
+  .ord-hoja[data-caducada] > .ord-letra {
+    background: var(--papel-hundido);
+  }
+
   .ord-hoja[data-caducada] .ord-valor > * {
     padding-inline: 0.1em;
     background: var(--papel-hundido);

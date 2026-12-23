@@ -1,0 +1,48 @@
+{
+  "id": "salir-del-proceso/sondeo",
+  "huella": "3afbc73d26365e238ef9dad6f8bc79fa9af7a6ca524b7c209758c14c34dc7956",
+  "huellas": {
+    "manifiesto": "905c2b38ed30c240ebf91ab6472e4be249c48d7d454dd4b077d796038a7f0a06",
+    "archivos": [
+      {
+        "nombre": "anillo.h",
+        "huella": "fef513d7a3f7fdaa43b38b1aeb1f680bc8960bc4e03c2ce1a9a04d27a9379d66"
+      },
+      {
+        "nombre": "sondeo.c",
+        "huella": "166ed1c6cda6cd2a498f6a3680d8fe41e6a751e603a431991d16ea64f6ab1ee4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:18.692Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.94
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function sondeo.c -o sondeo && ./sondeo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10000 letras escritas. Hilos de este proceso:\nsondeo\niou-sqp-2080959\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "for i in 1 2 3; do strace -o llamadas.txt ./sondeo > /dev/null; echo \"io_uring_enter: $(grep -c '^io_uring_enter' llamadas.txt)\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "io_uring_enter: 1\nio_uring_enter: 0\nio_uring_enter: 1\n",
+      "errores": ""
+    }
+  ]
+}

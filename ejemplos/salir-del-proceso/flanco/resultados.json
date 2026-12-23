@@ -1,0 +1,29 @@
+{
+  "id": "salir-del-proceso/flanco",
+  "huella": "4dcb3b5417f9e7dbe2fc5ef422306f218a4a2e9fd953436328528f519b7e7a7e",
+  "huellas": {
+    "manifiesto": "6624bbc5f4dd751eea4994dfed469a47cd0ab66e84444003403e767d3816a728",
+    "archivos": [
+      {
+        "nombre": "flanco.c",
+        "huella": "b546c8572ba2e6e304a0fd853243d364a03f4a1ab3a46958b9de5b225b5fdd4b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:13.112Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 flanco.c -o flanco && ./flanco",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "por nivel :  avisos 1, leo 4;  avisos 1, leo 4;  avisos 1, leo 2;  avisos 0, leo 0;\npor flanco:  avisos 1, leo 4;  avisos 0, leo 0;  avisos 0, leo 0;  avisos 0, leo 0;\n",
+      "errores": ""
+    }
+  ]
+}

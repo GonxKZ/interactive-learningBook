@@ -1,0 +1,21 @@
+{
+  "id": "salir-del-proceso/flanco",
+  "titulo": "El mismo descriptor, avisado por nivel y por flanco",
+  "archivos": [
+    "flanco.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Diez bytes, leídos de cuatro en cuatro",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 flanco.c -o flanco && ./flanco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por flanco:  avisos 1, leo 4;  avisos 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

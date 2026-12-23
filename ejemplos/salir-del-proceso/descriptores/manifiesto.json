@@ -1,0 +1,21 @@
+{
+  "id": "salir-del-proceso/descriptores",
+  "titulo": "Un servidor que se queda sin descriptores",
+  "archivos": [
+    "descriptores.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un cliente en la puerta y ningún descriptor libre",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 descriptores.c -o descriptores && ./descriptores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Too many open files"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

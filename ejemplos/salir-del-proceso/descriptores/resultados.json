@@ -1,0 +1,29 @@
+{
+  "id": "salir-del-proceso/descriptores",
+  "huella": "08d1fc7b57e1314a9084b69d6ee1e91daf8445037c441898168d1ddfd65646b3",
+  "huellas": {
+    "manifiesto": "524e7ee7c48b5f5652e8af6865fb1ecf3019e7e45bb4d0fb65583a406b8c807f",
+    "archivos": [
+      {
+        "nombre": "descriptores.c",
+        "huella": "2524168654ad5ff697322be57ec97d1de58a56d5e239f54c6e7c395da792b1f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:09.060Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 descriptores.c -o descriptores && ./descriptores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "puedo tener abiertos 1024\navisos 1, accept devuelve -1: Too many open files\navisos 1, accept devuelve -1: Too many open files\navisos 1, accept devuelve -1: Too many open files\n",
+      "errores": ""
+    }
+  ]
+}

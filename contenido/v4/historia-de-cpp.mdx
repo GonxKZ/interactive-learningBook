@@ -25,7 +25,7 @@ Clang lo dice con otras palabras y tampoco lo acepta.
   </Respuesta>
 </Predice>
 
-La primera entrada habla de una edición terminada y la segunda, de una votación. En la reunión de junio de 2026, el comité de C++ aprobó lo de `turno++` <F id="07-spec-2026-wg21-n5055-editors-report" en="«CWG Poll 5»" />. Para entonces C++26 ya no admitía novedades y aquello fue a parar a C++29. Meses después, GCC seguía sin tenerlo en ninguna versión <F id="07-spec-2026-gcc-cxx-status" en="«C++29 Language Features»" />.
+La primera entrada habla de una edición terminada y la segunda, de una votación. En la reunión de junio de 2026, el comité de C++ aprobó lo de `turno++` <F id="07-spec-2026-wg21-n5055-editors-report" en="«CWG Poll 5»" />. Para entonces C++26 ya no admitía novedades y aquello fue a parar a C++29. Meses después, GCC seguía sin tenerlo en ninguna versión <F id="07-spec-2026-gcc-cxx-status" en="«C++29 Language Features»" />, y Clang lo apuntaba para la 24 <F id="07-spec-2026-clang-cxx-status" en="«C++2d implementation status»" />.
 
 Para entender las dos frases hay que saber qué es una edición, quién vota y por cuántas manos pasa una idea antes de llegar a tu compilador. Lo más fácil es seguir la historia desde el principio, cuando todo eso lo decidía una sola persona.
 
@@ -238,7 +238,7 @@ Señala una edición y verás qué trajo, en qué documento se puede leer gratis
 
 <Desarrolla tema="cpp29" />
 
-Ya se puede volver al blog. El comité publica cada pocas semanas dos documentos, el <T id="borrador-de-trabajo">borrador</T> entero y un informe de los editores que dice qué ha cambiado desde el anterior. En el verano de 2026 salieron estos:
+Ya se puede volver al blog. El comité publica varias veces al año dos documentos, el <T id="borrador-de-trabajo">borrador</T> entero y un informe de los editores que dice qué ha cambiado desde el anterior. En el verano de 2026 salieron estos:
 
 | Documento | Fecha | Qué es |
 |---|---|---|
@@ -252,7 +252,7 @@ Hay una excepción que complica las cosas. En junio se votaron veinte asuntos de
 
 <Nota titulo="El borrador que cambia mientras lo lees">
 
-En eel.is hay una versión del borrador en páginas web, muy cómoda para buscar, y es la que sale primero cuando buscas una regla de C++. Se rehace con cada cambio. El párrafo que cites hoy puede tener mañana otro número u otro texto, y a lo mejor todavía no pertenece a ninguna edición. Para citar, N4950 si hablas de C++23 y N5050 si hablas de C++26, y en los dos casos con el nombre del documento (<Hito id="ms-2026-cpp29-opening-and-living-specs">por qué en este libro se hace así</Hito>).
+En eel.is hay una versión del borrador en páginas web, muy cómoda para buscar y para enlazar una regla. Se rehace con cada cambio. El párrafo que cites hoy puede tener mañana otro número u otro texto, y a lo mejor todavía no pertenece a ninguna edición. Para citar, N4950 si hablas de C++23 y N5050 si hablas de C++26, y en los dos casos con el nombre del documento (<Hito id="ms-2026-cpp29-opening-and-living-specs">por qué en este libro se hace así</Hito>).
 
 </Nota>
 
@@ -439,7 +439,7 @@ Contra esto no hay aviso que valga. Se compila con las dos ediciones, se pasan l
 
 <Desarrolla tema="ensenar-cpp" />
 
-Un segundo ejercicio típico es pedir un nombre y saludar. En C, con lo que se sabe la primera semana, sale esto:
+Un ejercicio típico de la primera semana es pedir un nombre y saludar. En C, con lo que se sabe entonces, sale esto:
 
 <Codigo ejemplo="historia-de-cpp/como-te-llamas" archivo="nombre.c" />
 

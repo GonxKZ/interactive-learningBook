@@ -16,7 +16,7 @@ Las dos se leen igual, «el cuadrado de `v` para cada `v` de `velocidades` que s
   <Respuesta>
   <Salida ejemplo="paradigmas/dos-corchetes" paso="ejecutar" />
 
-  Con los corchetes, Python construye una lista con medio millón de cuadrados y luego los suma. <Epi c="observacion">En CPython 3.14, la lista guarda 8 bytes por cada uno, y casi todos son además un entero recién creado que ocupa 32.</Epi> Sin ellos, `sum` pide un cuadrado, lo suma y pide el siguiente, así que nunca hay más de uno esperando.
+  Con los corchetes, Python construye una lista con medio millón de cuadrados y luego los suma. <Epi c="observacion">En CPython 3.14, la lista guarda 8 bytes por cada uno, y casi todos son además un entero recién creado, para el que pide 32 (`sys.getsizeof` dice 28, que es lo que usa de ellos).</Epi> Sin ellos, `sum` pide un cuadrado, lo suma y pide el siguiente, así que nunca hay más de uno esperando.
 
   </Respuesta>
 </Predice>
@@ -56,7 +56,7 @@ Los irás viendo de uno en uno, y a cada uno le harás las mismas seis preguntas
 
 Se entiende, porque es corta. Ahora ponte en `siguiente:` y di qué vale `suma` cuando el programa llega ahí. Se llega de dos sitios, desde la línea de encima y saltando desde el segundo `if`. Para saberlo has tenido que buscar por todo el texto quién dice `goto siguiente`, y en un programa largo podría haber un tercero mil líneas más abajo.
 
-Al cuerpo del `for` solo se entra de una manera, empezando una vuelta. Por eso se puede escribir una frase que es cierta cada vez que se pasa por ahí: *al empezar la vuelta `i`, `suma` tiene la energía de las `i` primeras partículas*. Es cierta en la primera, porque no se ha mirado ninguna y `suma` es 0. Si lo es en una vuelta, el `if` la deja cierta para la siguiente. Y al salir, `i` vale `n`, así que `suma` tiene la energía de todas. Acabas de demostrar que la función está bien sin ejecutarla, y una frase así es un <T id="invariante-de-bucle">invariante de bucle</T>.
+Al cuerpo del `for`, si no tiene dentro ninguna etiqueta, solo se entra de una manera, empezando una vuelta. Por eso se puede escribir una frase que es cierta cada vez que se pasa por ahí: *al empezar la vuelta `i`, `suma` tiene la energía de las `i` primeras partículas*. Es cierta en la primera, porque no se ha mirado ninguna y `suma` es 0. Si lo es en una vuelta, el `if` la deja cierta para la siguiente. Y al salir, `i` vale `n` (que es 0 o más), así que `suma` tiene la energía de todas. Acabas de demostrar que la función está bien sin ejecutarla, y una frase así es un <T id="invariante-de-bucle">invariante de bucle</T>.
 
 Edsger Dijkstra explicó en 1968 por qué los saltos estropean esto, con una habitación vacía en la que va entrando gente. Una variable `n` lleva la cuenta y sube 1 cada vez que entra alguien. Entre que la persona cruza la puerta y se hace la suma, `n` vale uno menos que la gente que hay <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful-transcription" en="ejemplo de la habitación" />. Lo que significa una variable depende de por dónde vaya el programa. Con sentencias seguidas, `if`, bucles y llamadas, ese «por dónde» se dice con muy poco: en qué línea está, en qué vuelta y dentro de qué llamada. Si se puede saltar a cualquier línea desde cualquier otra, solo queda contar cuántas instrucciones se han ejecutado desde el principio, y con ese número no se entiende nada.
 
@@ -204,7 +204,7 @@ Son cien arrays de un millón de enteros de 4 bytes, más 16 bytes en cada uno p
 
 <Desarrolla tema="declarativo" />
 
-La quinta versión está en SQL, el lenguaje de casi todas las bases de datos. Las velocidades están en una tabla que se llama `particula`:
+La quinta versión está en SQL, el lenguaje de casi todas las bases de datos que guardan tablas. Las velocidades están en una tabla que se llama `particula`:
 
 <Codigo ejemplo="paradigmas/una-cuenta" archivo="consulta.sql" region="consulta" />
 
@@ -280,7 +280,7 @@ El segundo une programas enteros. Si `g` consume lo que produce `f`, se pueden e
 
 <Salida ejemplo="paradigmas/raiz" paso="raiz" />
 
-Solo se han calculado cinco. En un bucle corriente las dos mitades estarían mezcladas, y aquí se puede cambiar una sin tocar la otra. Hughes cambia la segunda por una que mira el cociente entre dos aproximaciones, que va mejor con números muy grandes o muy pequeños <F id="09-1989-hughes-why-functional-programming-matters" en="p. 11" />.
+Ha pedido cinco y ahí se ha quedado. En un bucle corriente las dos mitades estarían mezcladas, y aquí se puede cambiar una sin tocar la otra. Hughes cambia la segunda por una que mira el cociente entre dos aproximaciones, que va mejor con números muy grandes o muy pequeños <F id="09-1989-hughes-why-functional-programming-matters" en="p. 11" />.
 
 La pereza tiene un precio, y se ve en cuanto una de las partes hace algo más que calcular. `con_pasos` entrega las cosas que le das de una en una, y antes de entregar cada una lo escribe en la pantalla:
 
@@ -323,9 +323,9 @@ La última línea de cada tanda, `ordenada`, es la misma tubería con un `.sorte
 
 <Salida ejemplo="paradigmas/memoria-de-cada-estilo" paso="java" />
 
-El objeto del medidor ocupa 24 bytes. La tubería pide 344, y son los mismos con dos mil velocidades que con un millón, porque son los objetos que la forman. Las velocidades pasan por ella de una en una y no se quedan en ningún sitio, que es lo que promete la documentación de Java <F id="09-2026-java-util-stream-package-javadoc" en="«No storage»" />.
+<Epi c="observacion">Con OpenJDK 21, el objeto del medidor ocupa 24 bytes.</Epi> La tubería pide 344, y son los mismos con dos mil velocidades que con un millón, porque son los objetos que la forman. Las velocidades pasan por ella de una en una y no se quedan en ningún sitio, que es lo que promete la documentación de Java <F id="09-2026-java-util-stream-package-javadoc" en="«No storage»" />.
 
-`sorted` rompe esa promesa. Hasta que no ha visto la última velocidad no puede saber cuál va primera, así que las guarda todas, y lo que pide crece con los datos. Para saber dónde va a aparecer memoria temporal, busca en cada paso si puede entregar algo antes de haberlo recibido todo.
+`sorted` rompe esa promesa. Hasta que no ha visto la última velocidad no puede saber cuál va primera, así que las guarda todas, y lo que pide crece con los datos. Medio millón de enteros son 2 millones de bytes, y aquí hay más del doble porque los guarda más de una vez antes de tenerlos en orden. Para saber dónde va a aparecer memoria temporal, busca en cada paso si puede entregar algo antes de haberlo recibido todo.
 
 <Comparativa titulo="Un millón de velocidades, y lo que pide cada versión además de ellas">
 
@@ -335,13 +335,19 @@ El objeto del medidor ocupa 24 bytes. La tubería pide 344, y son los mismos con
 | Bucle en Java | 0 | |
 | Objeto en Java | 24 | El medidor, con su suma |
 | Tubería en Java | 344 | Los objetos que la forman |
-| Tubería en Java con `sorted` | 6 100 320 | Las velocidades positivas, guardadas para ordenarlas |
+| Tubería en Java con `sorted` | 4 098 240 | Varias copias de las velocidades positivas |
 | Python sin corchetes | 376 | El generador y el cuadrado del momento |
 | Python con corchetes | 19 911 264 | Todos los cuadrados |
 
 </Comparativa>
 
 Las filas de C y de Java cuentan todo lo que se pidió, y las de Python, lo máximo que hubo a la vez. Son cuentas distintas y no se pueden restar entre sí, aunque el tamaño de cada una dice de sobra qué está pasando. SQL no tiene fila porque lo que pide depende del plan.
+
+Las cifras de Java son las de un programa que acaba de arrancar. Mientras corre, la máquina virtual compila lo que más se repite, y puede quitar memoria que no hacía falta. Con dos mil velocidades, después de llamar 60 000 veces a cada versión, queda esto:
+
+<Salida ejemplo="paradigmas/memoria-de-cada-estilo" paso="java-caliente" />
+
+El medidor ya no se crea. El compilador ha visto que nadie lo usa fuera de la función y se ha ahorrado el objeto. Cuándo puede hacerlo y cuándo no lo cuenta <C id="compilacion-jit" />.
 
 Pon tú los datos y mira qué hace cada estilo con cada velocidad:
 
@@ -361,7 +367,7 @@ En `tuberia` no hay ninguna multiplicación ni ningún salto hacia atrás. La mu
 
 <RayosX id="rx-bucle-frente-a-stream" />
 
-Que la segunda tarde más o menos que la primera depende de lo que haga con esas llamadas el compilador que trabaja mientras el programa corre, y eso se ve en <C id="compilacion-jit" />.
+Que la segunda tarde más o menos que la primera depende de lo que haga con esas llamadas el compilador que trabaja mientras el programa corre, y eso también toca en <C id="compilacion-jit" />.
 
 ### Los estilos, uno al lado de otro
 
@@ -451,7 +457,7 @@ Los tres lenguajes de los que se ocupan los capítulos que siguen tienen bucles,
 | | Java | CPython | Rust |
 |---|---|---|---|
 | **Pasar una función que recuerda variables** | Un objeto que lleva dentro lo que captura | Un objeto función y una celda por cada variable | Un valor con lo que captura dentro, sin pedir memoria dinámica |
-| **Elegir el método al ejecutar** | Es lo normal en los métodos que se pueden redefinir | Se busca el nombre en cada llamada | Solo si escribes `dyn` |
+| **Elegir el método al ejecutar** | Es lo normal en los métodos que se pueden redefinir | Se busca por su nombre. Si la línea se repite, se apunta lo encontrado y se comprueba que siga valiendo | Solo si escribes `dyn` |
 | **Que dos partes cambien el mismo dato** | Basta con que tengan el mismo objeto | Igual que en Java | El compilador lo rechaza mientras no uses un tipo hecho para eso |
 | **Calcular solo lo que se pide** | Las tuberías de `java.util.stream` | Los generadores | Los iteradores |
 | **Recoger los valores que ya no sirven** | Un recolector | Un contador en cada objeto, y un recolector para los ciclos | El dueño de cada valor, al salir de su bloque |

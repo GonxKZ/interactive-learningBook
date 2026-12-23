@@ -1,8 +1,8 @@
 {
   "id": "paradigmas/memoria-de-cada-estilo",
-  "huella": "dff9e3f89e6a5c7aaea90f95b90ecbe93d1e2c45c8d79e8b2af26f792b21a897",
+  "huella": "20f026aa8694776355f99cb790e7997e7d93be3e8ecaed82c7f93adc0f8732bc",
   "huellas": {
-    "manifiesto": "fbf85af3d91d5fa908d95fe845822addc5b13f500471dcfdae8ea60f5d451d9f",
+    "manifiesto": "9f94a160b4a4086429ad4d69d461a42ed1b2b8f0c3e052fefd506968e238e63c",
     "archivos": [
       {
         "nombre": "bucle.c",
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "Pedidos.java",
-        "huella": "c0fd22a41b99af1a605a581dd9128ce21e40d2e35818944087e4d870a1f4f603"
+        "huella": "b5a9ead8f8577b5824485e6a9280038aead309305f30eda910a01060642dc48d"
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:42:17.949Z",
+  "ejecutado": "2026-12-23T03:19:11.790Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -36,7 +36,15 @@
       "orden": "javac Pedidos.java && java Pedidos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "2000 velocidades\n  bucle    0 bytes\n  objeto   24 bytes\n  tubería  344 bytes\n  ordenada 8816 bytes\n1000000 velocidades\n  bucle    0 bytes\n  objeto   24 bytes\n  tubería  344 bytes\n  ordenada 6100320 bytes\n",
+      "salida": "2000 velocidades\n  bucle    0 bytes\n  objeto   24 bytes\n  tubería  344 bytes\n  ordenada 8816 bytes\n1000000 de velocidades\n  bucle    0 bytes\n  objeto   24 bytes\n  tubería  344 bytes\n  ordenada 4098240 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "java-caliente",
+      "orden": "java -Xbatch Pedidos despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2000 velocidades, tras 60000 llamadas a cada una\n  bucle    0 bytes\n  objeto   0 bytes\n  tubería  344 bytes\n  ordenada 8760 bytes\n",
       "errores": ""
     }
   ]

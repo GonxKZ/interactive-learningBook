@@ -19,12 +19,23 @@
     },
     {
       "id": "java",
-      "titulo": "Tres estilos en Java",
+      "titulo": "Cuatro estilos en Java",
       "orden": "javac Pedidos.java && java Pedidos",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "1000000 velocidades"
+          "contiene": "1000000 de velocidades"
+        }
+      }
+    },
+    {
+      "id": "java-caliente",
+      "titulo": "Lo mismo, cuando el programa ya lleva un rato",
+      "orden": "java -Xbatch Pedidos despues",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tras 60000 llamadas"
         }
       }
     }

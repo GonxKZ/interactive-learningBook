@@ -1,4 +1,5 @@
 import java.lang.management.ManagementFactory;
+import java.util.Random;
 import java.util.function.LongSupplier;
 import java.util.stream.IntStream;
 
@@ -56,16 +57,37 @@ public class Pedidos {
         return HILO.getThreadAllocatedBytes(hilo) - antes;
     }
 
-    public static void main(String[] args) {
-        for (int n : new int[] {2_000, 1_000_000}) {
-            velocidades = new int[n];
-            for (int i = 0; i < n; i++) velocidades[i] = i % 2000 - 999;
+    static void llena(int n) {
+        velocidades = new int[n];
+        for (int i = 0; i < n; i++) velocidades[i] = i % 2000 - 999;
+        var azar = new Random(2026);
+        for (int i = n - 1; i > 0; i--) {
+            int j = azar.nextInt(i + 1), v = velocidades[i];
+            velocidades[i] = velocidades[j];
+            velocidades[j] = v;
+        }
+    }
+
+    static void informe(String cuando, int antes) {
+        for (int i = 0; i < antes; i++) {
             pedidos(Pedidos::bucle); pedidos(Pedidos::objeto); pedidos(Pedidos::tuberia); pedidos(Pedidos::ordenada);
-            System.out.println(n + " velocidades");
-            System.out.println("  bucle    " + pedidos(Pedidos::bucle) + " bytes");
-            System.out.println("  objeto   " + pedidos(Pedidos::objeto) + " bytes");
-            System.out.println("  tubería  " + pedidos(Pedidos::tuberia) + " bytes");
-            System.out.println("  ordenada " + pedidos(Pedidos::ordenada) + " bytes");
+        }
+        System.out.println(cuando);
+        System.out.println("  bucle    " + pedidos(Pedidos::bucle) + " bytes");
+        System.out.println("  objeto   " + pedidos(Pedidos::objeto) + " bytes");
+        System.out.println("  tubería  " + pedidos(Pedidos::tuberia) + " bytes");
+        System.out.println("  ordenada " + pedidos(Pedidos::ordenada) + " bytes");
+    }
+
+    public static void main(String[] args) {
+        if (args.length == 0) {
+            llena(2_000);
+            informe("2000 velocidades", 1);
+            llena(1_000_000);
+            informe("1000000 de velocidades", 1);
+        } else {
+            llena(2_000);
+            informe("2000 velocidades, tras 60000 llamadas a cada una", 60_000);
         }
     }
 }

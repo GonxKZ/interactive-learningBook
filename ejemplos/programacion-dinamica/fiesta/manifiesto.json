@@ -1,0 +1,25 @@
+{
+  "id": "programacion-dinamica/fiesta",
+  "titulo": "Una fiesta sin jefes",
+  "archivos": [
+    "fiesta.py"
+  ],
+  "pasos": [
+    {
+      "id": "fiesta",
+      "titulo": "A quién se invita",
+      "orden": "python3 fiesta.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "si no va, 8"
+        }
+      },
+      "limites": {
+        "segundos": 120,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

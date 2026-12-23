@@ -1,0 +1,25 @@
+{
+  "id": "programacion-dinamica/mochila",
+  "titulo": "Lo que cabe en una mochila",
+  "archivos": [
+    "mochila.py"
+  ],
+  "pasos": [
+    {
+      "id": "mochila",
+      "titulo": "La misma mochila en tres unidades",
+      "orden": "python3 mochila.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "gramos       46 €     25 004 casillas"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

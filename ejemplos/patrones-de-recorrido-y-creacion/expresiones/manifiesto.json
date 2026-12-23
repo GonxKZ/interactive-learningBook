@@ -1,11 +1,12 @@
 {
   "id": "patrones-de-recorrido-y-creacion/expresiones",
   "titulo": "Una expresión guardada de cinco maneras",
-  "archivos": ["contar.hpp", "objetos.hpp", "visitante.hpp", "variante.hpp", "seguido.hpp", "todas.hpp", "ocupa.cpp", "en32.cpp", "iguales.cpp", "hondo.cpp", "hondo.sh", "una.cpp", "nodos.sh"],
+  "archivos": ["contar.hpp", "objetos.hpp", "visitante.hpp", "variante.hpp", "seguido.hpp", "todas.hpp", "ocupa.cpp", "en32.cpp", "iguales.cpp", "fuera.cpp", "fuera.py", "hondo.cpp", "hondo.sh", "una.cpp", "nodos.sh"],
   "pasos": [
     {"id": "ocupa", "titulo": "Los bytes de la misma expresión", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa", "espera": {"clase": "exito", "salida": {"contiene": "con objetos"}}, "limites": {"segundos": 600}},
     {"id": "en32", "titulo": "Los nodos de Nystrom en 32 bits", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -m32 -fsyntax-only en32.cpp && echo \"las tres comprobaciones se cumplen\"", "espera": {"clase": "exito", "salida": {"contiene": "se cumplen"}}, "limites": {"segundos": 600}},
     {"id": "iguales", "titulo": "Diez mil expresiones al azar", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror -O2 iguales.cpp -o iguales && ./iguales", "espera": {"clase": "exito", "salida": {"contiene": "iguales bit a bit"}}, "limites": {"segundos": 600}},
+    {"id": "fuera", "titulo": "Mil expresiones, calculadas también en Python", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror fuera.cpp -o fuera && ./fuera | python3 fuera.py", "espera": {"clase": "exito", "salida": {"contiene": "en 1000 y no en 0"}}, "limites": {"segundos": 600}},
     {"id": "hondo", "titulo": "Medio millón de sumas, una dentro de otra", "orden": "bash hondo.sh", "espera": {"clase": "exito", "salida": {"contiene": "array    vale 500001"}}, "limites": {"segundos": 600}},
     {"id": "nodos", "titulo": "Lo que cuesta evaluar un nodo", "orden": "bash nodos.sh", "espera": {"clase": "exito", "salida": {"contiene": "órdenes"}}, "limites": {"segundos": 900}}
   ],

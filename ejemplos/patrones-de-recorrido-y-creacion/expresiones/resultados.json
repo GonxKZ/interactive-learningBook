@@ -1,8 +1,8 @@
 {
   "id": "patrones-de-recorrido-y-creacion/expresiones",
-  "huella": "d6cf569eb899719bb7a822c29c19c689be5990aac824adcd2cae654dfa2e19ec",
+  "huella": "c3a13ded61b0f2bad3a4f29770038408a16f1490f209f2c27b983268227fda95",
   "huellas": {
-    "manifiesto": "69af8e747188872879b9b25ebf41a36325f47e5c6281f73551c41c00514512e7",
+    "manifiesto": "ad6d869de4e5f08e734721dcb739bfda8b43b42917f0fbc523c841083c52377c",
     "archivos": [
       {
         "nombre": "contar.hpp",
@@ -41,6 +41,14 @@
         "huella": "9c454559d7c19f7c6a4bc504ee96ebe44ba83ab70f151ab64f9aeea896911c53"
       },
       {
+        "nombre": "fuera.cpp",
+        "huella": "7f05187352f7b5b111be8bd40f063b022a537be9f0ce72aed5ebe2b172c124a7"
+      },
+      {
+        "nombre": "fuera.py",
+        "huella": "dcf2b1aa875a806ec2be6de03639732864ed4666d9e0af9ec66c68e37e8a6a46"
+      },
+      {
         "nombre": "hondo.cpp",
         "huella": "edc8e8049c39baa82e21ba6a001c532565f5627c6f4986583c9b1d94daa23ee9"
       },
@@ -58,12 +66,13 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T07:38:23.264Z",
+  "ejecutado": "2026-12-23T08:17:39.462Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
-    "linux": "Linux 7.0.0-48-generic"
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
   },
   "pasos": [
     {
@@ -88,6 +97,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "10000 expresiones, 398164 nodos, cinco resultados iguales bit a bit\nuna de ellas: ((-9 - y) + ((y + (9 + x)) + -9))\n",
+      "errores": ""
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror fuera.cpp -o fuera && ./fuera | python3 fuera.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Python está de acuerdo en 1000 y no en 0\n",
       "errores": ""
     },
     {

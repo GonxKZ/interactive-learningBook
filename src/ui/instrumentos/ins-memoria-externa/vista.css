@@ -260,6 +260,27 @@
     gap: 4px;
   }
 
+  /*
+   * En una ventana baja se quita aire antes que casillas.
+   */
+  @media (max-height: 40rem) {
+    .externa:not([data-grande]) {
+      gap: 3px;
+    }
+
+    .externa:not([data-grande]) :is(.externa-lejos, .externa-lado, .externa-cerca) {
+      gap: 2px;
+    }
+
+    .externa-tabla > .externa-bloque {
+      padding-block-end: 2px;
+    }
+
+    .externa-tabla > .externa-bloque[data-cerca] {
+      background-image: linear-gradient(to top, var(--tinta) 2px, transparent 0);
+    }
+  }
+
   /* — La cuenta ————————————————————————————————————————————————————————————————————————————————— */
 
   .externa-cuenta {

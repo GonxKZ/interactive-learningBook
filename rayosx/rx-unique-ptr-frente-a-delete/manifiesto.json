@@ -1,0 +1,8 @@
+{"id":"rx-unique-ptr-frente-a-delete","titulo":"Un delete escrito a mano y otro que no se escribe","archivo":"dueno.cpp",
+"capas":[{"id":"gcc-o2","genera":"ensamblador","compilador":"gcc","opciones":"-std=c++23 -O2 -fno-stack-protector"},{"id":"clang-o2","genera":"ensamblador","compilador":"clang","opciones":"-std=c++23 -O2"}],
+"notas":[
+{"capa":"gcc-o2","contiene":"call __cxa_begin_catch@PLT","texto":"El `catch` de la versión a mano. Solo se llega aquí si `usar` lanza, y por eso está apartado."},
+{"capa":"gcc-o2","contiene":"call __cxa_rethrow@PLT","texto":"El `throw;` del final. Vuelve a lanzar la misma excepción."},
+{"capa":"gcc-o2","contiene":"pushq %r14","texto":"Lo único de más en el camino normal. Guarda un registro que solo hará falta si algo lanza."},
+{"capa":"gcc-o2","contiene":"movq %r14, %rdi","texto":"Libera la partícula y deja que la excepción siga. Como no la ha cogido nadie, no hay que volver a lanzarla."}
+]}

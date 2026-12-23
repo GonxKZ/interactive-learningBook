@@ -1,0 +1,53 @@
+{
+  "id": "lifetimes/ej-config",
+  "huella": "fdaae07a26892799f00f27ce2aa34f4d201dceb2199ce9c7772c3a33f270cb4a",
+  "huellas": {
+    "manifiesto": "0b8a57c3d0930e249ff7745aa9468297a173a71b3bf4a2bbb3e091b75311d857",
+    "archivos": [
+      {
+        "nombre": "prestado.rs",
+        "huella": "47e0c0fcc2812b12f7e483b25553d2d8c8ed846fc05483ddf767302a11c11a52"
+      },
+      {
+        "nombre": "cargar.rs",
+        "huella": "c307bf789fa89fd8fa4143f4900b3358040359eb558dcc9dc028b633d6a9c78b"
+      },
+      {
+        "nombre": "propio.rs",
+        "huella": "47d21148f7233fe9cff965c84c2ed9d92a41066c2b1c85d43606818904d3d742"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:52:18.999Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "prestado",
+      "orden": "rustc --edition 2024 prestado.rs && ./prestado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]\n",
+      "errores": ""
+    },
+    {
+      "id": "cargar",
+      "orden": "rustc --edition 2024 cargar.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0515]: cannot return value referencing local variable `texto`\n  --> cargar.rs:13:5\n   |\n13 |     leer(&texto)\n   |     ^^^^^------^\n   |     |    |\n   |     |    `texto` is borrowed here\n   |     returns a value referencing data owned by the current function\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0515`.\n"
+    },
+    {
+      "id": "propio",
+      "orden": "rustc --edition 2024 propio.rs && ./propio",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]\n",
+      "errores": ""
+    }
+  ]
+}

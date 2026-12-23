@@ -1,0 +1,43 @@
+{
+  "id": "lifetimes/ej-config",
+  "titulo": "Prestar o guardar",
+  "archivos": [
+    "prestado.rs",
+    "cargar.rs",
+    "propio.rs"
+  ],
+  "pasos": [
+    {
+      "id": "prestado",
+      "titulo": "Prestar los trozos del texto",
+      "orden": "rustc --edition 2024 prestado.rs && ./prestado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]"
+        }
+      }
+    },
+    {
+      "id": "cargar",
+      "titulo": "Leer el archivo dentro",
+      "orden": "rustc --edition 2024 cargar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0515]"
+      }
+    },
+    {
+      "id": "propio",
+      "titulo": "Guardar el texto y prestar trozos",
+      "orden": "rustc --edition 2024 propio.rs && ./propio",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[(\"idioma\", \"es\"), (\"letra\", \"grande\")]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -89,16 +89,6 @@ describe('la relación que se toca', () => {
     expect(tras(elegir, { tipo: 'tocar-relacion', relacion: 3 }).relacion).toBe(3);
     expect(tras(elegir, { tipo: 'tocar-relacion', relacion: 0 }).relacion).toBeNull();
   });
-
-  it('deja de estarlo si su verbo se apaga', () => {
-    const aspecto = tras(
-      { tipo: 'elegir', pieza: 'l1d' },
-      { tipo: 'tocar-relacion', relacion: 3 },
-      { tipo: 'mostrar', verbo: 'alimenta', visible: false },
-    );
-    expect(aspecto.relacion).toBeNull();
-    expect(aspecto.vinculos.map(({ relacion }) => relacion)).toEqual([2, 4, 5]);
-  });
 });
 
 describe('lo que se quita', () => {

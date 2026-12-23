@@ -13,7 +13,7 @@ export default definirTermino({
     'El `&&` limita con qué se la puede ligar, y nada más. Una vez ligada, su nombre es un [[lvalue]] como el de cualquier variable. Y en una plantilla, `T&&` puede acabar siendo una referencia corriente.',
   falsosAmigos: [
     {
-      palabra: '`&&`',
+      palabra: '&&',
       idioma: 'es',
       aclaracion: 'Entre dos expresiones es el «y» lógico. Pegado a un tipo es parte del tipo.',
     },

@@ -269,7 +269,7 @@ La información de depuración de Rust dice dónde está cada variable, pero no 
 
 ### Python y Java
 
-Se pueden grabar, pero el visor todavía no sabe enseñarlos. Hasta que lo sepa, no pongas `<Ejecucion>` en un capítulo con un ejemplo en Python o en Java.
+Se graban y se enseñan igual que los demás. Como no se sabe lo que ocupa cada dato, en el dibujo va uno por fila, sin escala, y la frase dice a qué objeto lleva cada nombre, sin hablar de bytes ni de direcciones.
 
 En estos lenguajes una variable no es un trozo de memoria: es un nombre que lleva a un objeto, y el lenguaje no dice dónde está ni cuánto ocupa. La grabación tiene el mismo formato que las demás, con estas diferencias:
 

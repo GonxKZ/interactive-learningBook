@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { destinoDe, esTexto, indexar, mismoSitio, nombrar, rutaDe } from './memoria.ts';
+import {
+  destinoDe,
+  esTexto,
+  indexar,
+  mismoSitio,
+  nombrar,
+  rutaDe,
+  sinLasQueEsperanSuSitio,
+} from './memoria.ts';
 import { bloque, dato, instante, marco } from './_pruebas/fabrica.ts';
 
 const nodo = dato('n/0', {
@@ -121,5 +129,34 @@ describe('cómo se nombra cada cosa', () => {
     expect(esTexto(dato('x', { tipo: 'char [8]', bytes: 8, valor: '"Ana"' }))).toBe(true);
     expect(esTexto(dato('x', { tipo: 'int', bytes: 4, valor: '3' }))).toBe(false);
     expect(esTexto(dato('x', { tipo: 'str', bytes: 0, valor: '"Ana"' }))).toBe(false);
+  });
+});
+
+describe('dos variables en los mismos bytes', () => {
+  const [tabla, robin, suelta] = [
+    dato('m1/tabla:46', { nombre: 'tabla', bytes: 40, desplazamiento: -64 }),
+    dato('m1/robin:51', { nombre: 'robin', bytes: 40, desplazamiento: -64, estado: 'sin-inicializar' }),
+    dato('m1/i:52', { nombre: 'i', bytes: 4, desplazamiento: -24, estado: 'sin-inicializar' }),
+  ];
+  const nombres = (datos: Parameters<typeof sinLasQueEsperanSuSitio>[0]) =>
+    sinLasQueEsperanSuSitio(datos).map(({ nombre }) => nombre);
+
+  it('la que aún no ha nacido espera a que la otra se vaya', () => {
+    expect(nombres([tabla, robin, suelta])).toEqual(['tabla', 'i']);
+    expect(nombres([robin, tabla])).toEqual(['tabla']);
+    expect(nombres([robin, suelta])).toEqual(['robin', 'i']);
+  });
+
+  it('si ninguna de las dos ha nacido, se ve la primera', () => {
+    expect(nombres([{ ...tabla, estado: 'sin-inicializar' }, robin])).toEqual(['tabla']);
+  });
+
+  it('dos que están vivas a la vez se ven las dos', () => {
+    expect(nombres([tabla, { ...robin, estado: 'vivo' }])).toEqual(['tabla', 'robin']);
+  });
+
+  it('la que está justo al lado no le quita el sitio a nadie', () => {
+    expect(nombres([tabla, { ...robin, desplazamiento: -24 }])).toEqual(['tabla', 'robin']);
+    expect(nombres([tabla, { ...robin, desplazamiento: null }])).toEqual(['tabla', 'robin']);
   });
 });

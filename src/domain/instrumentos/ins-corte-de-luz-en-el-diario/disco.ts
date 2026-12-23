@@ -63,6 +63,10 @@ export function escriturasDe(configuracion: Configuracion): readonly Escritura[]
   ];
 }
 
+/** La tanda de una escritura, o `null` si con este método no se escribe. */
+export const tandaDe = (escrituras: readonly Escritura[], cual: IdEscritura): number | null =>
+  escrituras.find(({ id }) => id === cual)?.tanda ?? null;
+
 export type Llegadas = readonly IdEscritura[];
 
 /** Las que el disco puede escribir ahora. */
@@ -88,22 +92,27 @@ function repasar({ metodo, conSuma }: Configuracion, llegadas: Llegadas): Repaso
   return faltaAlguna && conSuma ? 'no-cuadra' : 'repetido';
 }
 
+/** Lo que hay en cada sitio si solo se ha escrito lo que ha llegado. */
+export function loQueHay(llegadas: Llegadas): Disco {
+  const contenido = (sitio: Sitio): Contenido => (llegadas.includes(sitio) ? 'nuevo' : 'viejo');
+  return { mapa: contenido('mapa'), inodo: contenido('inodo'), datos: contenido('datos') };
+}
+
+/** Los bloques que se vuelven a escribir desde el diario. */
+export const porCopiar = ({ metodo }: Configuracion, repaso: Repaso): readonly Sitio[] =>
+  repaso === 'repetido' ? COPIAS[metodo] : [];
+
 /** Lo que hay en el disco después de repasar el diario. */
 export function encender(
   configuracion: Configuracion,
   llegadas: Llegadas,
 ): { readonly repaso: Repaso; readonly disco: Disco } {
   const repaso = repasar(configuracion, llegadas);
-  const contenido = (sitio: Sitio): Contenido => {
-    if (repaso === 'repetido' && COPIAS[configuracion.metodo].includes(sitio)) {
-      return llegadas.includes(`copia-${sitio}`) ? 'nuevo' : 'ceros';
-    }
-    return llegadas.includes(sitio) ? 'nuevo' : 'viejo';
-  };
-  return {
-    repaso,
-    disco: { mapa: contenido('mapa'), inodo: contenido('inodo'), datos: contenido('datos') },
-  };
+  // En el hueco de una copia que no llegó hay ceros, y es lo que se copia.
+  const copiados = porCopiar(configuracion, repaso).map(
+    (sitio) => [sitio, llegadas.includes(`copia-${sitio}`) ? 'nuevo' : 'ceros'] as const,
+  );
+  return { repaso, disco: { ...loQueHay(llegadas), ...Object.fromEntries(copiados) } };
 }
 
 export type Nota = 'antigua' | 'nueva' | 'con-la-carta' | 'con-ceros' | 'ilegible';

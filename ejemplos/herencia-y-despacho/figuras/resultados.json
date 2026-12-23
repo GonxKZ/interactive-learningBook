@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/figuras",
+  "huella": "0fbe493c9344eb4505a54289bcb26c9e367d9fdefe183ecb5d433bce7f578f30",
+  "huellas": {
+    "manifiesto": "e40212196971c4086f23e0e399e34762bde81cea9a70e6c6e3fc32a99dd34199",
+    "archivos": [
+      {
+        "nombre": "figuras.cpp",
+        "huella": "9a22d22d60e5b515fa7e4dc457a0b35d692e9d9c53d1318b167bf397e6e45427"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:38.260Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra figuras.cpp -o figuras && ./figuras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9\n18\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "parametrizar/macro",
+  "huella": "28d2a40a3c4165b7e0c546dde86acb07fca872e3705f1326a53709bcbdd9ff35",
+  "huellas": {
+    "manifiesto": "a281fcf6a61341113432e7854a28fc93d975ad514c49061c267a4a81bd30c3fa",
+    "archivos": [
+      {
+        "nombre": "macro.c",
+        "huella": "7779d3207794f9a70ed3df2907ac4a5d798e8ddf218b97ea83139ec597747866"
+      },
+      {
+        "nombre": "max.cpp",
+        "huella": "0406f7fa9c4153e7853dd8c5edc67796b417b9d6e13a58b20da2aeaef3ba7d6c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:11:21.995Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "macro",
+      "orden": "gcc -std=c23 -Wall -Wextra macro.c -o macro && ./macro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m = 6, i = 7\n",
+      "errores": ""
+    },
+    {
+      "id": "macro-clang",
+      "orden": "clang -std=c23 -Wall -Wextra macro.c -o macro && ./macro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "m = 6, i = 7\n",
+      "errores": ""
+    },
+    {
+      "id": "cambiada",
+      "orden": "gcc -std=c23 -E macro.c | grep \"int m\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "int main(void) {\n    int m = ((i++) > (j) ? (i++) : (j));\n",
+      "errores": ""
+    },
+    {
+      "id": "max",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c max.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "max.cpp: In function ‘int main()’:\nmax.cpp:2:19: error: expected unqualified-id before ‘(’ token\n    2 | #define max(a, b) ((a) > (b) ? (a) : (b))\n      |                   ^\nmax.cpp:5:17: note: in expansion of macro ‘max’\n    5 |     return std::max(3, 7);\n      |                 ^~~\n"
+    },
+    {
+      "id": "max-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c max.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "max.cpp:5:17: error: expected unqualified-id\n    5 |     return std::max(3, 7);\n      |                 ^\nmax.cpp:2:19: note: expanded from macro 'max'\n    2 | #define max(a, b) ((a) > (b) ? (a) : (b))\n      |                   ^\n1 error generated.\n"
+    }
+  ]
+}

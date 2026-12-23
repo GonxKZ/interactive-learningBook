@@ -1,0 +1,33 @@
+{
+  "id": "diseno-orientado-a-datos/tablas",
+  "titulo": "El armamento de cinco mil naves",
+  "archivos": [
+    "hangar.py",
+    "juntar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "hangar",
+      "titulo": "De una tabla a tres",
+      "orden": "python3 hangar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "dirían otra cosa: 0"
+        }
+      }
+    },
+    {
+      "id": "juntar",
+      "titulo": "Las que arden y tienen escudo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror juntar.cpp -o juntar && ./juntar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a la vez"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

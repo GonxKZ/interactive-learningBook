@@ -1,0 +1,14 @@
+{
+  "id": "mapa-de-lenguajes/heredado-sin-querer",
+  "titulo": "Dos restos de 1995 que siguen funcionando",
+  "archivos": ["restos.js"],
+  "pasos": [
+    {
+      "id": "restos",
+      "titulo": "En Node 24",
+      "orden": "node restos.js",
+      "espera": { "clase": "exito", "salida": { "contiene": "la línea de arriba no molesta" } }
+    }
+  ],
+  "determinista": true
+}

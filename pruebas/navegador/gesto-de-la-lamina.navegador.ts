@@ -16,7 +16,8 @@ const PARRAFO =
 const TEXTO = Array.from({ length: 14 }, () => PARRAFO.repeat(6)).join('\n\n');
 const LAMINA = 'lam-celda-dram';
 
-test.describe.configure({ mode: 'serial' });
+// Dibuja en 3D sin tarjeta gráfica: dos a la vez se quitan el procesador y se les acaba el tiempo.
+test.describe.configure({ mode: 'default' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   // Con el equipo ocupado, construir el libro lleva varios minutos.

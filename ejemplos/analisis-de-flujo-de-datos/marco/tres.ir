@@ -1,0 +1,12 @@
+tres(socio)
+entrada:
+  x = copia 1
+  y = copia 2
+  si socio, si.1.cierto, si.1.fin
+si.1.cierto:
+  x = copia 2
+  y = copia 1
+  salta si.1.fin
+si.1.fin:
+  %3 = suma_e x, y
+  devuelve %3

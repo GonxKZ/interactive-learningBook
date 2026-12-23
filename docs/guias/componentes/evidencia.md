@@ -55,11 +55,15 @@ Qué ve el lector:
 
 - El título del paso, la orden, cómo terminó (código de salida o señal), lo que se esperaba cuando no lo dice ya el final («No compila, a propósito», «AddressSanitizer encuentra el fallo»), las versiones y, si hay más de un error o aviso, cuántos.
 - La salida estándar y la de errores, cada una con su nombre si escribieron las dos, o «No escribió nada».
-- Lo que es prosa se parte al ancho de la columna y lo que pasa a la línea de abajo queda dos columnas más adentro que su texto. El código citado, las marcas `^~~~` y lo que va en columnas (un desensamblado) no se parten nunca, porque perderían la columna a la que señalan: se desplazan.
+- Lo que no va en columnas se parte al ancho de la hoja, y lo que pasa a la línea de abajo queda dos columnas más adentro que su texto. En el código que cita un compilador, más adentro que el código.
+- Una tabla no se parte nunca. Si no cabe, primero se encogen los blancos comunes a todas sus filas. Si no basta, baja la letra, hasta 11 px. Y si tampoco, la hoja se dobla detrás de la última columna que cabe entera. Al tocar el doblez se abre en una hoja suelta, y en un teléfono de pie sale tumbada. Solo una tabla que ni así cabe se mueve de lado, dentro de su hoja.
+- Todo eso es a la vista. En la página está lo que escribió el programa, con todos sus blancos y sus tabuladores, y es lo que se copia.
 - Si la salida pasa de 24 líneas, cada error se pliega por separado con su gravedad, su lugar y su mensaje, y el primero queda abierto. Una salida larga sin errores enseña las 24 primeras líneas y pliega el resto.
 - Cada lugar de nuestro código (`historial.c:12`) es un botón que abre encima las dos líneas de antes y de después. Si otro `<Codigo>` de la página enseña esa línea, la ventana lleva a ella.
 
 Los diagnósticos se reconocen por su forma en GCC, Clang, rustc, javac, nvcc, Python, la JVM, el enlazador, AddressSanitizer, UndefinedBehaviorSanitizer, ThreadSanitizer, LeakSanitizer y Valgrind. Lo que no se reconoce se enseña igual, como texto.
+
+Se toma por tabla lo que tiene al menos dos líneas con dos blancos seguidos, o un tabulador, entre palabra y palabra. Con ellas van las que encajan en sus huecos aunque separen con un solo espacio, como una cabecera. Quien decide es `src/ui/evidencia/salida/columnas.ts`; el resto lo hace la hoja de estilos con lo que mide la caja, sin JavaScript.
 
 ## `<Ejecucion>`
 
@@ -171,9 +175,9 @@ Lo que Shiki no conoce (PTX, SASS, volcados hexadecimales) se enseña sin colore
 
 ## Sin JavaScript, con teclado y en papel
 
-- Todo se ve y funciona sin JavaScript, salvo el botón de copiar, que entonces no aparece. Las ventanas de cada lugar son `popover` del navegador y los pliegues, `details`.
+- Todo se ve y funciona sin JavaScript, salvo el botón de copiar, que entonces no aparece. Las ventanas de cada lugar y las hojas sueltas son `popover` del navegador y los pliegues, `details`. Sin JavaScript, la hoja suelta se abre con el botón del doblez, que está en sus dos primeras filas, y no sale tumbada.
 - El marco del código y el de cada salida se alcanzan con el tabulador y se desplazan con las flechas. Los números de línea no se leen. Una llamada se lee como «Llamada 2»; una línea de una comparación, como «Línea añadida» o «Línea quitada»; las líneas resaltadas se nombran en el pie de la figura.
-- Al imprimir, las líneas largas se parten y lo plegado se abre.
+- Al imprimir, las líneas largas se parten, lo plegado se abre y las tablas salen sin doblar, con la letra que haga falta para que quepan.
 
 ## En la galería
 

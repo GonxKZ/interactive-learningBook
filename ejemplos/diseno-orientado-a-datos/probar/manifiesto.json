@@ -1,0 +1,21 @@
+{
+  "id": "diseno-orientado-a-datos/probar",
+  "titulo": "Una prueba por fila",
+  "archivos": [
+    "probar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Tres casos y una nave que muere a medias",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror probar.cpp -o probar && ./probar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "de vida"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

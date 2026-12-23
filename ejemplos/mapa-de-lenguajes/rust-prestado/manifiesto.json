@@ -1,0 +1,14 @@
+{
+  "id": "mapa-de-lenguajes/rust-prestado",
+  "titulo": "Un programa de Rust hecho de ideas de otros",
+  "archivos": ["prestado.rs"],
+  "pasos": [
+    {
+      "id": "prestado",
+      "titulo": "Lo que escribe",
+      "orden": "rustc --edition 2024 prestado.rs -o prestado && ./prestado",
+      "espera": { "clase": "exito", "salida": { "contiene": "Caja(2.0, 3.0) mide 6" } }
+    }
+  ],
+  "determinista": true
+}

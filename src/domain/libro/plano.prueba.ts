@@ -8,6 +8,8 @@ import type { Tamano } from './estampas.ts';
 import { altoDeLetra, letrerosDe } from './legible.ts';
 import { esquinasDe, miradaDe } from './llamadas.ts';
 import { planoDe } from './plano.ts';
+import { yendoA } from './recorrido.ts';
+import type { Parada } from './recorrido.ts';
 
 const caja = (pieza: string, en: V3, mide: V3, mas: Partial<Pick<Solido, 'aparte'>> = {}): Solido => ({
   id: pieza,
@@ -170,17 +172,62 @@ describe('planoDe', () => {
       solidos: [caja('placa', [0, 0, 0], [96, 1, 12]), ...tarjetas],
     };
     const suyo = planoDe(lamina, { enReposo: solo, enElPaso: () => solo });
-    const { acercarseEnEstrecho } = suyo.paradas.find((una) => una.pieza === 'chip') ?? {};
     const { ancho, alto } = PAPELES.estrecho;
-    if (acercarseEnEstrecho === undefined) throw new Error('No se acerca');
-    const mirada = miradaDe(camaraDeEstampa(acercarseEnEstrecho.pose, ancho, alto));
-    const mide = letrerosDe(tarjetas.slice(0, 1)).map((uno) => altoDeLetra(uno, mirada));
+    /** Lo que mide la letra de la tarjeta de en medio, desde lo más cerca que se llega. */
+    const letraDesde = ({ poseEstrecha, acercarseEnEstrecho }: Partial<Parada> = {}): number => {
+      const pose = acercarseEnEstrecho?.pose ?? poseEstrecha;
+      if (pose === undefined) throw new Error('No se acerca');
+      const mirada = miradaDe(camaraDeEstampa(pose, ancho, alto));
+      return Math.min(...letrerosDe(tarjetas.slice(2, 3)).map((uno) => altoDeLetra(uno, mirada)));
+    };
+    const enElHilo = letraDesde(suyo.paradas.find((una) => una.pieza === 'chip'));
     // Al tamaño más pequeño, un punto del papel son 0,65 píxeles.
-    expect(Math.min(...mide) * 0.65).toBeGreaterThan(9);
-    expect(acercarseEnEstrecho.letra[1]).toBeCloseTo(Math.min(...mide), 1);
+    expect(enElHilo * 0.65).toBeGreaterThan(9);
+    expect(letraDesde(suyo.casos['leer']?.[0])).toBeLessThan(enElHilo / 2);
+  });
 
-    const enElCaso = suyo.casos['leer']?.[0]?.acercarseEnEstrecho;
-    expect(enElCaso?.letra[1] ?? 0).toBeLessThan(acercarseEnEstrecho.letra[1] / 2);
+  it.each(['ancho', 'estrecho'] as const)(
+    'a una pieza diminuta se llega hasta que se ve bien, aunque lo de alrededor se salga del papel %s',
+    (tamano) => {
+      const grano = caja('cristal', [15, 1, 3], [0.2, 0.2, 0.2], { aparte: [0, 2, 0] });
+      const con = [...FUERA.filter((uno) => uno.pieza !== 'cristal'), grano];
+      const { paradas, reposo } = planoDe(lamina, { ...dibujo, enReposo: { ...montaje, solidos: con } });
+      const suya = paradas.find((una) => una.pieza === 'cristal');
+      const pose = (tamano === 'ancho' ? suya?.pose : suya?.poseEstrecha) ?? montaje.pose;
+      const { arriba, abajo, izquierda, derecha } = enElPapel(puntosDe(con, 1, 'cristal'), pose, tamano);
+      expect(Math.max(abajo - arriba, derecha - izquierda)).toBeGreaterThan(0.17);
+      expect(pose.distancia).toBeLessThan(reposo[tamano].distancia / 4);
+    },
+  );
+
+  it('de varias iguales que con todas a la vista no se distinguen, se va a la de en medio y las demás asoman', () => {
+    const iguales = Array.from({ length: 8 }, (_, i) => ({
+      ...caja('cristal', [-17.5 + i * 5, 1, 0], [0.8, 0.8, 0.8], { aparte: [0, 3, 0] }),
+      id: `cristal/${String(i)}`,
+    }));
+    const con = [caja('placa', [0, 0, 0], [40, 1, 12]), ...iguales];
+    const { paradas } = planoDe(lamina, { ...dibujo, enReposo: { ...montaje, solidos: con } });
+    const suya = paradas.find((una) => una.pieza === 'cristal');
+    const pose = suya?.pose ?? montaje.pose;
+    const cajas = iguales.map((uno) => enElPapel(puntosDe([uno], 1), pose, 'ancho'));
+    const alto = ({ arriba, abajo }: { arriba: number; abajo: number }) => abajo - arriba;
+    expect(Math.max(...cajas.map(alto))).toBeGreaterThan(0.17);
+    const enMedio = cajas[3];
+    expect(((enMedio?.izquierda ?? 0) + (enMedio?.derecha ?? 0)) / 2).toBeCloseTo(0.5, 1);
+    const seVen = cajas.filter(({ izquierda, derecha }) => derecha > 0 && izquierda < 1).length;
+    expect(seVen).toBeGreaterThan(1);
+    expect(seVen).toBeLessThan(8);
+    // Y el nombre sale de ella, no de la de al lado.
+    expect(Math.abs((suya?.ancla?.[0] ?? 0) - -2.5)).toBeLessThan(1);
+
+    // Si se ha tocado otra, la cámara y el nombre van a esa.
+    expect(suya?.iguales).toMatchObject({ una: 'cristal/3', lejos: { 'cristal/3': [0, 0, 0] } });
+    const alSitio = paradas.findIndex((una) => una.pieza === 'cristal');
+    const otra = yendoA(paradas, alSitio, 'cristal/6')[alSitio];
+    const suCaja = enElPapel(puntosDe(iguales.slice(6, 7), 1), otra?.pose ?? montaje.pose, 'ancho');
+    expect((suCaja.izquierda + suCaja.derecha) / 2).toBeCloseTo(0.5, 1);
+    expect(otra?.ancla?.[0]).toBeCloseTo((suya?.ancla?.[0] ?? 0) + 15, 3);
+    expect(yendoA(paradas, alSitio, 'placa')).toEqual(paradas);
   });
 
   it('una pieza se coge con la mano y se lleva lo que tiene dentro; la lámina entera, no', () => {

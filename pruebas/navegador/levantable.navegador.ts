@@ -415,18 +415,15 @@ test('sin tarjeta gráfica no se levanta, y se puede señalar cada pieza y leer 
 
 /** La tarjeta parece ocupada compilando hasta que se le dice otra cosa: la primera imagen tarda lo que se quiera. */
 async function conLaTarjetaOcupada(page: Page): Promise<() => Promise<void>> {
-  await page.addInitScript(() => {
-    document.documentElement.dataset['compilando'] = '';
-  });
   await cambiar(page, ['WebGL2RenderingContext', 'getExtension'], (pedir, cual) =>
     cual === 'KHR_parallel_shader_compile' ? {} : pedir(cual),
   );
   await cambiar(page, ['WebGL2RenderingContext', 'getProgramParameter'], (preguntar, programa, que) =>
-    que === 0x91b1 ? document.documentElement.dataset['compilando'] === undefined : preguntar(programa, que),
+    que === 0x91b1 ? document.documentElement.dataset['compilado'] !== undefined : preguntar(programa, que),
   );
   return () =>
     page.evaluate(() => {
-      delete document.documentElement.dataset['compilando'];
+      document.documentElement.dataset['compilado'] = '';
     });
 }
 
@@ -459,7 +456,7 @@ test('mientras llega la primera imagen se ve qué se ha tocado, y tocarlo otra v
   await expect(lamina).not.toHaveAttribute('data-levantada');
   await expect(lamina.locator('.vista').filter({ visible: true })).toHaveCSS(
     'transform',
-    'matrix(1, 0, 0, 1, 0, -6)',
+    'matrix(1, 0, 0, 1, 0, -14)',
   );
   await expect.poll(() => levantadas.evaluate((dar) => dar())).toBe(1);
   await nombre.click();
@@ -484,7 +481,6 @@ test('lo que se toca se señala y se lee antes de abrir el motor, que puede para
   await conElProcesador(page);
   // Pedir el lienzo es lo que tarda: se apunta si para entonces ya se había pintado la pieza señalada.
   await page.addInitScript(() => {
-    const apuntado = document.documentElement.dataset;
     // Sin ratos libres, el motor no se abre hasta que se toca algo.
     Object.defineProperty(window, 'requestIdleCallback', { value: () => 0 });
     new MutationObserver((_, observador) => {
@@ -492,7 +488,7 @@ test('lo que se toca se señala y se lee antes de abrir el motor, que puede para
       observador.disconnect();
       requestAnimationFrame(() => {
         setTimeout(() => {
-          apuntado['pintada'] = '';
+          document.documentElement.dataset['pintada'] = '';
         });
       });
     }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-encendida'] });
@@ -595,7 +591,8 @@ test('con el teclado, volver a pedir los ocho chips acerca uno, y otra vez los d
   await page.goto(`${servidor.origen}/libro/coherencia/#lam-organizacion-de-la-dram`);
   const lamina = page.locator('.levantable');
   await expect(lamina).toHaveAttribute('data-viva', '');
-  await lamina.locator('a[data-senala="chip"]').filter({ visible: true }).first().focus();
+  // Con el tabulador se llega a los nombres del hilo. Los del dibujo se tocan, y al levantarse se van.
+  await lamina.locator('.hilo-de-paradas a[data-senala="chip"]').focus();
   await page.keyboard.press('Enter');
   await expect(lamina).toHaveAttribute('data-levantada', '', { timeout: 60_000 });
   // Hasta que no han llegado, pedirlos otra vez es pedir lo mismo.

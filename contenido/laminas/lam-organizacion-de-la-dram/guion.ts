@@ -8,8 +8,8 @@ import { suma } from '#dominio/montaje/algebra.ts';
 import type { Montaje, V3 } from '#dominio/montaje/montaje.ts';
 import { estadoEn } from './casos.ts';
 import type { Caso } from './casos.ts';
-import { banco, dram, enReposo } from './montaje.ts';
-import type { EstadoDeDram } from './montaje.ts';
+import { banco, dram, enReposo } from './solidos.ts';
+import type { EstadoDeDram } from './solidos.ts';
 
 const estado = enReposo();
 const cerrada = dram(estado);

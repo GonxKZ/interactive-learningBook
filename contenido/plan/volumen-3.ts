@@ -2141,7 +2141,7 @@ const compilarUnProgramaEnC = planificar({
     {
       id: 'el-texto-que-ve-el-compilador',
       compromiso:
-        'Cómo pasa `fisica.c` de 20 a 1192 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
+        'Cómo pasa `fisica.c` de 22 a 1294 líneas tras el preprocesador, de dónde salen las cabeceras del sistema y en qué se convierte `GRAVEDAD * dt`.',
     },
     {
       id: 'tres-representaciones',

@@ -1,0 +1,44 @@
+{
+  "id": "de-dibujar-a-calcular/ficha",
+  "titulo": "Lo que dice de sí misma cada tarjeta",
+  "archivos": [
+    "consulta.cu",
+    "las-dos.sh"
+  ],
+  "pasos": [
+    {
+      "id": "consulta",
+      "titulo": "Lo que contesta la GPU del libro",
+      "orden": "nvcc -std=c++20 -arch=sm_89 consulta.cu -o consulta && ./consulta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8.9"
+        }
+      }
+    },
+    {
+      "id": "las-dos",
+      "titulo": "Las dos gráficas del portátil",
+      "orden": "bash las-dos.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "AMD"
+        }
+      }
+    },
+    {
+      "id": "reloj",
+      "titulo": "El reloj más alto de la memoria de la NVIDIA",
+      "orden": "nvidia-smi --query-gpu=clocks.max.memory --format=csv,noheader",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8001 MHz"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

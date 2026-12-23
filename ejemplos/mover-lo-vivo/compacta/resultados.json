@@ -1,0 +1,29 @@
+{
+  "id": "mover-lo-vivo/compacta",
+  "huella": "24c190ce929481f8e37a2b0effece9d86a993a95907149eaf12ba7898010914c",
+  "huellas": {
+    "manifiesto": "85a41c192e0882d867761e6c61e338f5b24cd34bee959caf691502992028522c",
+    "archivos": [
+      {
+        "nombre": "compacta.py",
+        "huella": "9c3a50ae6f61eed51380f67cf9713fc9ed6937a6a48ee6d960a68e79157ca9ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:02.932Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "compacta",
+      "orden": "python3 compacta.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0:f(15, ·)  3:e(0, ·)  6:d(3, ·)  9:c(3, ·)  12:b(6, 3)  15:a(12, 9)  \nlista está en 15 y lo libre empieza en 18\n",
+      "errores": ""
+    }
+  ]
+}

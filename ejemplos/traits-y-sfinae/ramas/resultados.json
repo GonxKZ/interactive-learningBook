@@ -1,0 +1,38 @@
+{
+  "id": "traits-y-sfinae/ramas",
+  "huella": "a819158e810b9de0bb203c4a3f3311af252c27f562b9e391941cd08051fa9ce4",
+  "huellas": {
+    "manifiesto": "b97f43b8c59ca72db09800417edf64c1e5b23839f8a75eeff2f24e35709a4ecb",
+    "archivos": [
+      {
+        "nombre": "tamano.cpp",
+        "huella": "cf99fe57fa7e570fcca54445ff52388b8bd14756502702884f0958833597e90b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:07:35.244Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamano",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    }
+  ]
+}

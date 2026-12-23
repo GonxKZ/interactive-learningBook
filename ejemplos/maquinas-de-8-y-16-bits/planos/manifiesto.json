@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/planos",
+  "titulo": "El mismo cuadrado, pintado de tres maneras",
+  "archivos": [
+    "planos.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que cuesta cada una",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror planos.c -o planos && ./planos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 OUT, 1024 escrituras"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

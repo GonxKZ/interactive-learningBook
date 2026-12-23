@@ -1,0 +1,19 @@
+{
+  "id": "cpp-en-la-gpu/libcu",
+  "titulo": "La misma suma, con libcu++",
+  "archivos": ["suma.cu"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "titulo": "Con cinco números y con nueve",
+      "orden": "nvcc -std=c++20 -arch=sm_89 suma.cu -o suma\n./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con 5 números: suma 10, primer negativo -2, no error"
+        }
+      }
+    }
+  ]
+}

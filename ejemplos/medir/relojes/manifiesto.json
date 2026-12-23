@@ -1,0 +1,26 @@
+{
+  "id": "medir/relojes",
+  "titulo": "Lo que cuesta mirar la hora",
+  "archivos": [
+    "relojes.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Seis maneras de mirar la hora",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lfence rdpru lfence"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,40 @@
+{
+  "id": "medir/relojes",
+  "huella": "ff377696e968e5cdf6c08988f64f7f3958c88fe5f982cdf012d60eeedb562776",
+  "huellas": {
+    "manifiesto": "49927b58f8400eb945246018771b71de31e4edef56a50f0fc0758165f5da4863",
+    "archivos": [
+      {
+        "nombre": "relojes.cpp",
+        "huella": "7e8ff9bc549b7f979fa510d5342a3a52c53b43a998efcef4478146a8932b4ce8"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "1b57d6f14927f08aec0d876981d3b07015e6e8d7dd743789d0008d3e7b2b9c11"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:30:55.372Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.31
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra relojes.cpp -o relojes && ./relojes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           ciclos   iguales   menores\nCLOCK_MONOTONIC                89         0         0\nCLOCK_MONOTONIC_COARSE         25    999977         0\nCLOCK_PROCESS_CPUTIME_ID     3007         0         0\nrdtsc                          35         0         0\nrdpru                          21         0       208\nlfence rdpru lfence            78         0         0\n",
+      "errores": ""
+    }
+  ]
+}

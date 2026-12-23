@@ -14,7 +14,7 @@
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^  vaciando la casilla +6170$"
+          "patron": "^  vaciando la casilla +4753 +6170$"
         }
       }
     },

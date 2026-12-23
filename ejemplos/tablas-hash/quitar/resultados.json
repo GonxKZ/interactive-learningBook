@@ -1,6 +1,6 @@
 {
   "id": "tablas-hash/quitar",
-  "huella": "df4f0506c278cae3ee56a5795adf8e55f757c54ceede722abe6a57231d6edb1e",
+  "huella": "10d0847dcb819034e793edb9cd422045b6bea3ab741b7083f31f25174a8aa2f6",
   "huellas": {
     "manifiesto": "b2cb2418adfd65ad6b5bcd1aae23e55ae67ed23e9ba441e042a6e430992308ea",
     "archivos": [
@@ -10,7 +10,7 @@
       },
       {
         "nombre": "perdidas.cpp",
-        "huella": "80059cc3951ef8ceda19ec7c161467abee49d4a2d38eaf92098028404fae7048"
+        "huella": "b23dd7a2226c29fe2f2945935e87fafe53f0e9c75bc14a6c095167497d5e45a3"
       },
       {
         "nombre": "desgaste.cpp",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:02:51.987Z",
+  "ejecutado": "2026-12-23T04:47:13.781Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -30,7 +30,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 perdidas.cpp -o perdidas && ./perdidas",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Se quitan 4915 claves de 49152. De las otras 44237, no se encuentran:\n  vaciando la casilla     6170\n  dejando una lápida         0\n  cerrando el hueco          0\n",
+      "salida": "49152 claves. Hay que quitar 4915 y dejar 44237.\n                          quitadas   no se encuentran\n  vaciando la casilla         4753               6170\n  dejando una lápida         4915                  0\n  cerrando el hueco           4915                  0\n",
       "errores": ""
     },
     {

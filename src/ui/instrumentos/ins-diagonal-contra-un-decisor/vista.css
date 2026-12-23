@@ -14,16 +14,13 @@
       0.875rem
     );
     --renglon-de-codigo: 1.375rem;
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
     gap: var(--e2);
     grid-template-columns: minmax(0, 1fr);
+    box-sizing: content-box;
     max-block-size: var(--tope);
-    margin: -3px;
-    overflow: hidden auto;
-    padding: 3px;
-    scrollbar-width: thin;
     line-height: 1.4;
   }
 

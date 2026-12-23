@@ -142,7 +142,7 @@ function EnElSuelo(props: Props) {
   const { estado, pieza } = props;
   const lado = estado.fin?.tipo === 'sale' ? estado.fin.respuesta : null;
   return (
-    <div className="bucle">
+    <div className="bucle banco__desliza">
       <SueloDibujado {...props} />
       <div className="bucle__alPie">
         <Cuentas {...props} />

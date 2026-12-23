@@ -4,17 +4,13 @@
  */
 @layer componentes {
   .analizador {
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
     grid-template: auto minmax(4.5rem, auto) auto minmax(5rem, auto) auto / minmax(0, 1fr);
     gap: var(--e2);
+    box-sizing: content-box;
     max-block-size: var(--tope);
-    /* Sitio para la sombra de las fichas y el contorno de lo que se elige. */
-    margin: -3px;
-    overflow: hidden auto;
-    padding: 3px;
-    scrollbar-width: thin;
   }
 
   .analizador :is(p, pre) {

@@ -4,16 +4,13 @@
  */
 @layer componentes {
   .bucle {
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --pagina: var(--alto-de-dibujo, 100rem);
     display: grid;
     gap: var(--e2);
     grid-template-columns: minmax(0, 1fr);
+    box-sizing: content-box;
     max-block-size: var(--pagina);
-    margin: -3px;
-    overflow: hidden auto;
-    padding: 3px;
-    scrollbar-width: thin;
     line-height: 1.4;
   }
 

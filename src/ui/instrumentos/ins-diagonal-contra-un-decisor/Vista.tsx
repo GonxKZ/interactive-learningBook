@@ -160,7 +160,7 @@ function Careo({ estado, pieza, relacion }: Pick<Props, 'estado' | 'pieza' | 're
 function Vista(props: Props) {
   const { estado, pieza, relacion } = props;
   return (
-    <div className="diagonal">
+    <div className="diagonal banco__desliza">
       <div className="apilado">
         <div className="diagonal__decisor">
           <p>

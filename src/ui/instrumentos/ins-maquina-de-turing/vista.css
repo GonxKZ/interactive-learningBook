@@ -8,16 +8,13 @@
     --cuantas: 13;
     --paso: calc(100cqi / var(--cuantas));
     --alto: clamp(2.25rem, calc(var(--paso) * 1.2), 3.75rem);
-    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desplaza por dentro. */
+    /* Lo que deja la página, con la tira del tiempo debajo. Si no cabe, se desliza. */
     --tope: var(--alto-de-dibujo, 100rem);
     display: grid;
     gap: var(--e2);
     grid-template: auto auto minmax(6rem, auto) / minmax(0, 1fr);
+    box-sizing: content-box;
     max-block-size: var(--tope);
-    margin: -3px;
-    overflow: hidden auto;
-    padding: 3px;
-    scrollbar-width: thin;
   }
 
   /* — La cinta —————————————————————————————————————————————————————————— */

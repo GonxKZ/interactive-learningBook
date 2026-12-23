@@ -186,7 +186,7 @@ function Vista({ estado, pieza, actuar, medio }: Props) {
     evento.stopPropagation();
   };
   return (
-    <div className="turing" onKeyDown={alTeclear} {...mano}>
+    <div className="turing banco__desliza" onKeyDown={alTeclear} {...mano}>
       <Maquina estado={estado} pieza={pieza} medio={medio} />
       {actuar !== null && (
         <div className="turing__cajetin">

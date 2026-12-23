@@ -172,7 +172,7 @@ function Vista(props: Props) {
     ultima ?? null,
   );
   return (
-    <div className="analizador" data-medio={medio}>
+    <div className="analizador banco__desliza" data-medio={medio}>
       <Politica {...props} />
       {medio === 'pantalla' && <Codigo {...props} />}
       <div className="analizador__fichas banco__desliza" ref={fichas} {...pieza('funciones')}>

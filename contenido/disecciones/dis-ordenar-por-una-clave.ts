@@ -9,7 +9,7 @@ const diseccion: Diseccion = {
   titulo: 'Ordenar por una sola cosa',
   pregunta: '¿Qué se le está diciendo a `std::stable_sort` para que mire los minutos y no el nombre?',
   gramatica: 'cpp',
-  texto: texto,
+  texto,
   seLee:
     'Ordena las llegadas de principio a fin. Una va antes que otra si ha tardado menos minutos, y las que empatan se quedan como estaban.',
   fuentes: [

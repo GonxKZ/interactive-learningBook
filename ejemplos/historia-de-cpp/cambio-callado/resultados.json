@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-cpp/cambio-callado",
+  "huella": "dcb88581fed3dc755d182369bec6124e92938c5e6da7b62fa17f03ffec37feb9",
+  "huellas": {
+    "manifiesto": "6d98ae92831b857eeade17895665a67e130bd3572da45ae5be676bae28895f29",
+    "archivos": [
+      {
+        "nombre": "apuntar.cpp",
+        "huella": "70c4b4b91a3e02883910fb4ff8edc61303d6a22de8b92a2048f7b45cf08e58b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:51:56.791Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "diecisiete",
+      "orden": "g++ -std=c++17 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar && clang++ -std=c++17 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un texto: año\nun texto: año\n",
+      "errores": ""
+    },
+    {
+      "id": "veinte",
+      "orden": "g++ -std=c++20 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar && clang++ -std=c++20 -Wall -Wextra apuntar.cpp -o apuntar && ./apuntar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un bool: 1\nun bool: 1\n",
+      "errores": ""
+    }
+  ]
+}

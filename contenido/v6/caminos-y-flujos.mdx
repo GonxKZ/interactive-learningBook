@@ -1,0 +1,541 @@
+En una ciudad cuadriculada hay 1344 esquinas, y cada calle tarda entre 10 y 20 segundos en recorrerse. Un programa busca la manera más rápida de ir de `A` a `B`. Encuentra un camino de 341 segundos, y para estar seguro de que no hay otro mejor ha tenido que averiguar cuánto se tarda hasta 835 esquinas.
+
+Hay otro programa que da el mismo camino y que también puede demostrar que es el mejor.
+
+<Predice id="las-que-hay-que-mirar" pregunta="¿Cuántas esquinas necesita?">
+  <Opcion>Las mismas, porque por cualquiera que se deje podría haber un atajo</Opcion>
+  <Opcion>Algo más de la mitad, unas 500</Opcion>
+  <Opcion correcta>152</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="caminos-y-flujos/dibujo" paso="ejecutar" />
+
+Las `#` son el camino, y las `o`, las demás esquinas de las que se sabe con seguridad cuánto se tarda. En los puntos no se ha llegado a tanto, y en casi ninguno se ha mirado nada.
+
+  </Respuesta>
+</Predice>
+
+El segundo se ha desentendido de todo lo que quedaba a la espalda. Lo difícil es hacerlo sin perder la seguridad, y para eso hay que saber primero de dónde la saca el otro. En la segunda mitad del capítulo los grafos son los mismos y cambia la pregunta. En lugar de por dónde se llega antes, cuánto cabe a la vez.
+
+## Lo mejor que se sabe hasta ahora
+
+<Desarrolla tema="caminos-minimos-y-relajacion" />
+
+Cada arista del <T id="grafo">grafo</T> tiene un coste, que pueden ser segundos, kilómetros o dinero, y lo que cuesta un camino es la suma de las suyas. Se busca un <Define id="camino-minimo">camino mínimo</Define>, uno de los que menos suman. Compararlos todos no es una opción. En una cuadrícula de diez manzanas por diez, para ir de una punta a la otra sin dar rodeos hay ya 184 756.
+
+Lo que se hace es llevar apuntado, para cada vértice, lo que cuesta el mejor camino que se conoce hasta él. Al empezar, el origen tiene un cero y los demás nada. Luego se coge una arista, la que va de v a w, y se pregunta si pasando por ella se llega a w por menos de lo que tiene apuntado. Si es así, se apunta. Eso se llama <Define id="relajacion">relajar</Define> la arista, y es una suma y una comparación:
+
+<RayosX id="rx-relajar-arista" />
+
+Todos los algoritmos de esta mitad del capítulo se dedican a relajar. Funciona por dos cosas. La primera es que lo apuntado nunca es menos de lo que debe, porque es siempre lo que cuesta un camino que existe. La segunda, que cuando ya no queda ninguna arista que mejore nada, todo lo apuntado está bien.
+
+Para ver la segunda, toma el mejor camino hasta un vértice cualquiera y recórrelo desde el origen, que tiene un cero. Como la primera arista no mejora nada, lo que tiene el segundo vértice no pasa de lo que cuesta esa arista. Lo del tercero no pasa de eso más la segunda. Al llegar al final, lo apuntado no es más de lo que cuesta el camino entero, y ya se sabía que menos no podía ser <F id="erickson-algorithms-2019" en="pp. 276 y 277" />. Cada uno de esos pasos es una *desigualdad triangular*, que dice que llegar a w no puede costar más que llegar a v y de ahí ir a w.
+
+En la demostración no aparece el orden. Se puede relajar como se quiera, y mientras se siga hasta que nada cambie el resultado será el mismo. Lo que cambia, y muchísimo, es las veces que hay que hacerlo.
+
+## El más cercano ya no puede mejorar
+
+<Desarrolla tema="algoritmo-de-dijkstra" />
+
+Estos son los siete pueblos que se unieron con un cable en <C id="grafos">Recorrer un grafo</C>:
+
+<Codigo ejemplo="caminos-y-flujos/pueblos" archivo="mapa.hpp" region="tramos" />
+
+Ahora se quiere saber a cuántos kilómetros están de Haya. De Haya salen dos carreteras, una de 6 a Encina y otra de 12 a Fresno. Encina está a 6 y no hace falta mirar nada más para asegurarlo. Cualquier otro camino empezaría por Fresno, y solo en ese tramo ya se irían 12. Con Fresno no se puede decir lo mismo, porque quizá pasando por Encina se llegue antes. Y así es.
+
+El <Define id="algoritmo-de-dijkstra">algoritmo de Dijkstra</Define> repite ese razonamiento. De los vértices que tienen algo apuntado y no están cerrados, coge el que está más cerca, lo cierra y relaja las aristas que salen de él:
+
+<Codigo ejemplo="caminos-y-flujos/pueblos" archivo="pasos.cpp" region="pasos" />
+
+<Salida ejemplo="caminos-y-flujos/pueblos" paso="pasos" />
+
+Fresno baja de 12 a 11 al cerrar Encina, y Cardo de 17 a 16 al cerrar Duna. Una vez cerrado, ninguno cambia. Con menos pueblos se puede seguir línea a línea:
+
+<Ejecucion id="caminos-y-flujos/paso-a-paso" />
+
+Hay que comprobar que se puede cerrar siempre. Supón que todos los que se han cerrado hasta ahora están bien y que le toca a v. Piensa en su mejor camino. En algún punto sale de los cerrados, y al primero de fuera lo llamamos y. El vértice anterior a y estaba cerrado, bien calculado y con sus aristas relajadas, así que y tiene su distancia buena. Esa distancia no es mayor que la de v, porque y está antes en el camino y lo que queda de ahí hasta v no puede restar. Pero la cola ha dado v y no y, de modo que lo apuntado en v no es mayor que lo apuntado en y. Las dos cosas solo encajan si lo de v también es lo bueno <F id="mit-6006-2020-lec13" en="p. 3" />.
+
+En ese razonamiento se ha usado que ninguna arista cuesta menos que cero. Dentro de un momento se verá qué pasa si se quita.
+
+Cada vértice se cierra una vez y cada arista se relaja una vez, así que lo que tarda depende de lo que cueste encontrar al más cercano y corregir a los que mejoran:
+
+<Comparativa titulo="Dijkstra, según quién le dé el siguiente">
+
+| | Sacar al más cercano | Corregir a uno | En total |
+|---|---|---|---|
+| Mirarlos todos en un array <F id="mit-6006-2020-lec13" en="p. 4" /> | n | 1 | n² |
+| Un montículo binario <F id="mit-6006-2020-lec13" en="p. 4" /> | log n | log n | m · log n |
+| Uno de Fibonacci <F id="mit-6006-2020-lec13" en="p. 4" /> | log n | 1 | m + n · log n |
+
+</Comparativa>
+
+En la primera fila está el programa de los siete pueblos, y con un grafo en el que todos están unidos con todos no hay nada mejor. En un mapa, con tres o cuatro aristas por vértice, se usa la segunda. La tercera es la que gana en el papel, y en <C id="colas-de-prioridad">Colas de prioridad</C> se midió por qué casi nadie la usa.
+
+Si todas las aristas cuestan lo mismo, los vértices entran en la cola ya ordenados y sale siempre el que lleva más tiempo. Entonces sobra la cola de prioridad, y lo que queda es un <T id="recorrido-en-anchura">recorrido en anchura</T>.
+
+## Tres páginas de 1959
+
+<Desarrolla tema="la-nota-de-1959" />
+
+Edsger Dijkstra lo publicó en una nota sobre dos problemas de grafos. El primero es el del árbol más corto, y el segundo, el del camino entre dos vértices, a los que llama P y Q <F id="dijkstra-1959-graphs" en="pp. 269 y 270" />.
+
+Leída hoy, llama la atención lo que falta. No habla de colas de prioridad ni de cuánto crece el tiempo con n. Los vértices están repartidos en tres grupos. En el A están los que ya tienen su camino, en el B los que están unidos a alguno de A y esperan, y en el C los demás. De cada uno de B se guarda una sola rama, la mejor hasta el momento, y si aparece otra que la mejora la anterior se tira. El método se para cuando Q pasa al grupo A <F id="dijkstra-1959-graphs" en="p. 270" />.
+
+Los dos problemas se resuelven con el mismo procedimiento. En el primero sale de B el que tiene la rama más corta, y en el segundo, el que está más cerca del origen contando todo el camino. En un programa es una línea:
+
+<Codigo ejemplo="caminos-y-flujos/pueblos" archivo="nota.cpp" region="nota" />
+
+<Salida ejemplo="caminos-y-flujos/pueblos" paso="nota" />
+
+Con la red más corta, Brezo queda a 19 kilómetros de Haya. Hay un camino de 17, pero para eso habría que poner un tramo de 9 donde bastaba uno de 3.
+
+Lo que Dijkstra defiende de su método es lo poco que hay que recordar. El de Kruskal, y el que L. R. Ford había dado para los caminos, necesitan tener a mano los datos de todas las ramas a la vez. El suyo guarda como mucho n <F id="dijkstra-1959-graphs" en="pp. 269 a 271" />. En el programa son 6 de 11. Con mil puntos, todos unidos con todos, serían mil de medio millón.
+
+## Bajar gastando menos que nada
+
+<Desarrolla tema="bellman-ford" />
+
+Un coche eléctrico de dos toneladas gasta en subir cien metros algo más de medio kilovatio hora, aparte de lo que se le va en el roce. Al bajarlos lo recupera, o por lo menos una parte. Para este ejemplo se supone que lo recupera todo. Hay entonces tramos que cuestan menos que cero, y al final de ellos queda más batería que al principio:
+
+<Codigo ejemplo="caminos-y-flujos/bateria" archivo="montes.hpp" region="tramos" />
+
+De Valle a Puerto se gastan 36 décimas, y bajando de Puerto a Lago se recuperan 11. Por la carretera de abajo, de Valle a Lago directamente, son 34.
+
+<Predice id="dijkstra-en-el-monte" pregunta="Si Dijkstra sale de Valle, ¿en cuántos de los otros cinco pueblos se equivoca?">
+  <Opcion>En ninguno, porque dando vueltas no se gana batería</Opcion>
+  <Opcion>Solo en Lago</Opcion>
+  <Opcion correcta>En cuatro</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="caminos-y-flujos/bateria" paso="pasadas" />
+
+Cierra Lago con 34, porque Puerto está a 36 y parece más lejos. Cuando llega a Puerto descubre que por ahí Lago sale por 25, pero Lago está cerrado y desde él ya se ha seguido. A Ermita, a Faro y a Sima también les ha sumado 9 de más.
+
+  </Respuesta>
+</Predice>
+
+Se podría dejar que Dijkstra volviera a abrir a los que mejoran. Así acierta, y en un grafo malo repite tanto que el tiempo se dobla cada dos vértices <F id="erickson-algorithms-2019" en="p. 289" />.
+
+Las filas de debajo son de otro algoritmo que no intenta acertar con el orden. Relaja todas las aristas, una detrás de otra, y luego otra vez, y otra:
+
+<Codigo ejemplo="caminos-y-flujos/bateria" archivo="bateria.cpp" region="bellman-ford" />
+
+Se llama <Define id="bellman-ford">Bellman-Ford</Define>. Después de la primera pasada están bien los pueblos cuyo mejor camino tiene un solo tramo. Después de la segunda, los de dos, porque el anterior ya estaba bien cuando se ha vuelto a pasar por el último tramo. Un camino que no repite vértices tiene como mucho n − 1 aristas, y con esas pasadas basta <F id="dpv-2006-ch04" en="pp. 128 y 129" />. Con seis pueblos son cinco, y aquí han hecho falta todas porque los tramos están en la lista en el peor orden. Con suerte se acaba antes, y por eso se mira en cada pasada si algo ha cambiado.
+
+Son del orden de n · m operaciones. En un mapa de carreteras, donde todos los costes son positivos, sería un disparate usarlo en lugar de Dijkstra.
+
+### Una carretera que da batería
+
+Si después de n − 1 pasadas la siguiente todavía mejora algo, es que hay un camino mejor con n aristas o más. Ese camino repite algún vértice, así que tiene un ciclo, y el ciclo tiene que costar menos que cero, porque si no se podría quitar <F id="dpv-2006-ch04" en="p. 129" />. Entonces no hay camino mínimo. Dando otra vuelta siempre sale más barato.
+
+En el monte no puede pasar. Al volver al punto de partida se ha bajado lo mismo que se ha subido, y queda el roce. Si pasa, los datos están mal. Aquí alguien ha restado dos veces la bajada de Faro a Sima:
+
+<Codigo ejemplo="caminos-y-flujos/bateria" archivo="bateria.cpp" region="ciclo" />
+
+<Salida ejemplo="caminos-y-flujos/bateria" paso="errata" />
+
+El pueblo que ha mejorado en la última pasada puede no estar en el ciclo. Solo se sabe que desde el ciclo se llega a él. Por eso el programa da primero n pasos hacia atrás, y con eso seguro que está dentro.
+
+## Una pasada, si se sabe el orden
+
+<Desarrolla tema="caminos-en-un-dag" />
+
+Bellman-Ford repite porque no sabe en qué orden relajar. Si el grafo no tiene ciclos hay uno perfecto, el <T id="orden-topologico">orden topológico</T>. Todas las aristas van de uno anterior a uno posterior, y en cualquier camino los vértices aparecen en ese orden. Cuando le toca el turno a un vértice, los que podían mejorarlo ya han pasado. Con una sola pasada está todo hecho, n + m operaciones, y da igual que haya costes negativos <F id="dpv-2006-ch04" en="pp. 130 y 131" />.
+
+Como da igual el signo, también se puede buscar el camino más largo. Basta con cambiar el «menor» por un «mayor». El juego que se compilaba en <C id="grafos">Recorrer un grafo</C> tarda en hacerse lo que tarde su cadena más larga, por muchos núcleos que tenga la máquina:
+
+<Codigo ejemplo="caminos-y-flujos/construir" archivo="construir.cpp" region="camino" />
+
+<Salida ejemplo="caminos-y-flujos/construir" paso="ejecutar" />
+
+Uno detrás de otro son 24 segundos. Con todos los núcleos que hagan falta, 15. Para bajar de ahí no sirve de nada que `principal.o` se compile más deprisa, porque no está en la cadena. En un circuito esa misma cuenta es el <T id="camino-critico">camino crítico</T>, y fija cada cuánto puede dar un paso el reloj.
+
+## Contar sin las cuestas
+
+<Desarrolla tema="potenciales-y-costes-reducidos" />
+
+De los costes del monte se puede quitar lo que los hace negativos. Llama f(v) a lo que gastaría el coche en subir desde el pueblo v hasta la altura de Puerto, sin roce. Desde Lago son 20 décimas, y desde Puerto, ninguna. A cada tramo se le suma lo que falta al llegar y se le resta lo que faltaba al salir:
+
+<Ecuacion id="ec-coste-reducido" />
+
+<Salida ejemplo="caminos-y-flujos/bateria" paso="altura" />
+
+Queda el roce, que es siempre positivo. Con estos números Dijkstra no se equivoca.
+
+Falta ver que los caminos que salen son los de antes. Suma los costes reducidos de un camino entero. Lo que se añade al llegar a un pueblo se quita al salir de él, y de todas las f solo quedan la del final y la del principio. El camino cuesta lo que costaba, más f(final) menos f(origen). Eso es lo mismo para todos los que van de un sitio al otro, y al sumarles lo mismo a todos gana el que ganaba <F id="mehlhorn-sanders-2007-toolbox" en="p. 205" />.
+
+A esos números se les llama *potenciales*. En este ejemplo son energía potencial de verdad, la de un coche a cierta altura, y la demostración no lo necesita. Sirve cualquier número en cada vértice, siempre que ningún coste quede por debajo de cero.
+
+Si no hay un mapa de alturas se pueden calcular. Se empieza con ceros y, mientras algún coste salga negativo, se sube la f del pueblo al que llega. Es Bellman-Ford con el signo cambiado, saliendo de todos los vértices a la vez, y termina si no hay ciclos negativos <F id="mehlhorn-sanders-2007-toolbox" en="p. 206" />:
+
+<Codigo ejemplo="caminos-y-flujos/todos" archivo="todos.hpp" region="potenciales" />
+
+Cuesta n · m, y se hace una vez. Merece la pena si después hay que buscar desde muchos orígenes. Para tener la tabla completa, de cada uno a cada uno, se calculan los potenciales y se lanza un Dijkstra desde cada vértice:
+
+<Codigo ejemplo="caminos-y-flujos/todos" archivo="todos.hpp" region="todos" />
+
+<Salida ejemplo="caminos-y-flujos/todos" paso="tabla" />
+
+Los potenciales han salido distintos de las alturas y sirven igual. En total son n · m + n² · log n, y n veces Bellman-Ford serían n² · m <F id="mehlhorn-sanders-2007-toolbox" en="pp. 205 y 206" />. Se conoce como algoritmo de Johnson <F id="erickson-algorithms-2019" en="p. 312" />. Con grafos pequeños y llenos de aristas hay otra manera más sencilla, que se cuenta en <C id="programacion-dinamica">Programación dinámica</C>.
+
+## Parar antes, o salir de los dos lados
+
+<Desarrolla tema="parada-temprana-y-bidireccional" />
+
+{/* sin enlazar: A a */}
+
+Para ir de A a B no hace falta terminar el mapa. En cuanto B se cierra, su distancia es definitiva y se puede parar, que es lo que decía la nota de 1959. Haberlo visto no basta. Mientras está en la cola puede aparecer un camino mejor <F id="mehlhorn-sanders-2007-toolbox" en="p. 207" />.
+
+Lo que se ahorra depende de lo lejos que esté. Si es el más lejano, nada. De media es la mitad, y con un mapa de todo un continente y un viaje de unos cientos de kilómetros, casi todo <F id="mehlhorn-sanders-2007-toolbox" en="p. 207" />.
+
+Dijkstra crece alrededor del origen como un círculo. Se puede lanzar otro desde el destino, por las calles al revés, y que crezcan los dos hasta tocarse. Un círculo tiene el doble de área que dos con la mitad de radio, así que habría que mirar la mitad de esquinas <F id="mehlhorn-sanders-2007-toolbox" en="p. 208" />:
+
+<Codigo ejemplo="caminos-y-flujos/cuentas" archivo="dos-lados.hpp" region="dos-lados" />
+
+La primera esquina que cierran las dos búsquedas no tiene por qué estar en el mejor camino, y es fácil caer en esa trampa. Puede haber una calle que una directamente las dos zonas y que sea mejor, aunque cada uno de sus extremos lo haya cerrado solo uno de los lados. Por eso el programa va apuntando la mejor suma que ve, y devuelve esa <F id="mehlhorn-sanders-2007-toolbox" en="pp. 207 y 208" />. En esta tabla hay veinte viajes al azar por una ciudad de cuatro millones de esquinas:
+
+<Salida ejemplo="caminos-y-flujos/cuentas" paso="viajes" />
+
+En nueve de los veinte, quien se hubiera fiado del primer encuentro habría dado un camino que no era. Desde los dos lados se ahorra menos de la mitad, porque a los círculos grandes les corta los bordes la ciudad y lo que cae fuera no le cuesta nada a nadie.
+
+## Una pista que no se pasa
+
+<Desarrolla tema="busqueda-a-estrella" />
+
+La tercera fila de la tabla es la del segundo programa del principio. Parte de algo que Dijkstra no aprovecha. En una ciudad cuadriculada se sabe cuántas calles hay que recorrer como mínimo hasta el destino, contando las que faltan a lo ancho y a lo alto, y ninguna se recorre en menos de 10 segundos. Multiplicando sale una cota de lo que falta. Se queda corta casi siempre, y nunca se pasa.
+
+Usa esa cota como potencial. Una calle que acerca al destino baja lo que falta en 10, y su coste reducido es lo que dura menos 10. Una que aleja lo sube, y cuesta lo que dura más 10. Ninguno queda por debajo de cero, porque ninguna calle dura menos de 10. Entonces Dijkstra funciona, y como avanzar hacia el destino se ha vuelto barato y alejarse caro, el círculo se estira hacia donde hay que ir <F id="mehlhorn-sanders-2007-toolbox" en="pp. 208 y 209" />.
+
+En la práctica no hay que tocar los costes. Una esquina a la que se tarda d desde el origen tendría, con los reducidos, d + f(esquina) − f(origen). El último término es el mismo para todas, así que da igual quitarlo, y basta con ordenar la cola por d + f. Es la <Define id="busqueda-a-estrella">búsqueda A\*</Define>, que se lee «A estrella»:
+
+<Diseccion id="dis-buscar-con-una-pista" />
+
+<Instrumento id="ins-dijkstra-y-a-estrella" />
+
+Si la cota fuera exacta, los tramos del mejor camino tendrían coste reducido cero y el programa iría derecho sin mirar a los lados <F id="mehlhorn-sanders-2007-toolbox" en="p. 209" />. Da ganas de ayudarla un poco. En esta ciudad el mejor camino sale a unos 12 segundos por calle, y con un 10 se queda corta. Esto es lo que pasa si se sube:
+
+<Salida ejemplo="caminos-y-flujos/cuentas" paso="exagerar" />
+
+Con 12 se cierran casi tres veces menos esquinas y el camino es un 0,3 % más largo. Con 20 va casi en línea recta y tarda un 10,6 % más. A veces es un buen trato. Lo peligroso es que el programa no avisa. Devuelve un camino que parece bueno, y para saber que no es el mejor hay que haber hecho también la búsqueda buena.
+
+Un navegador que tiene Europa entera no puede empezar de cero cada vez. El mapa cambia poco, y para ir lejos se usan casi siempre las mismas carreteras, así que eso se puede dejar calculado de antemano. Una manera es olvidarse de las demás en cuanto se está lejos de los dos extremos, y con ella Mehlhorn y Sanders hablan de miles de veces más rápido que Dijkstra. Otra es elegir los pocos cruces por los que se acaba pasando y guardar la distancia entre cada dos. De cada sitio se sale por alrededor de diez de ellos, así que basta con unas cien consultas a la tabla <F id="mehlhorn-sanders-2007-toolbox" en="pp. 209 y 210" />.
+
+## Menos esquinas, y cada una más cara
+
+<Desarrolla tema="dijkstra-en-el-silicio" />
+
+En un viaje largo por la ciudad grande, A\* cierra poco más de la tercera parte de las esquinas que Dijkstra. El tiempo no baja tanto:
+
+<Salida ejemplo="caminos-y-flujos/tiempos" paso="medir" />
+
+Cada esquina que cierra le cuesta alrededor de una cuarta parte más. Lo primero que se piensa es que es por calcular la cota, y para salir de dudas está la fila de en medio, que es Dijkstra calculándola y tirándola. Casi no se nota.
+
+La diferencia está en la cola. Una esquina entra una vez por cada mejora, y las que sobran hay que sacarlas igual. En Dijkstra una calle dura entre 10 y 20, y la primera manera de llegar a una esquina suele ser la buena. Con los costes reducidos, las que avanzan cuestan entre 0 y 10. Hay mucha más diferencia entre una y otra, y es más fácil que alguien llegue después con algo mejor. Por cada esquina cerrada entran 1,38 en lugar de 1,17. Además hay más esperando. La cola mide de media casi el doble, y eso en un montículo es un piso más.
+
+Cada vez que se saca el menor de un montículo hay que bajar por él, y en cada piso se elige un hijo que no se puede adivinar (<C id="prediccion-de-saltos">Adivinar el camino</C>). Por eso cerrar una esquina cuesta varios cientos de ciclos. Un recorrido en anchura con los números bien puestos, en una ciudad igual de grande, gastaba unos veinte.
+
+<Nota titulo="Cómo está medido">
+
+El procesador cuenta sus propios ciclos. El programa mira la cuenta cada 4096 esquinas, repite la búsqueda nueve veces y se queda, en cada trozo, con la vez más rápida. Así se cuela mucho menos lo que hacían otros programas en ese momento. Con GCC 15.2 y `-O2`.
+
+</Nota>
+
+## Seis litros por segundo
+
+<Desarrolla tema="redes-de-flujo" />
+
+Una presa manda agua a una villa por ocho tubos. De cada uno se sabe cuántos litros por segundo caben:
+
+<Codigo ejemplo="caminos-y-flujos/agua" archivo="agua.cpp" region="tubos" />
+
+Se quiere saber cuánta puede llegar. Hay dos reglas. Por un tubo no pasa más de lo que cabe, y en los nudos de en medio sale lo mismo que entra. Un reparto que las cumple es un *flujo*, y lo que vale es lo que sale de la presa <F id="mit-6046j-2015-lec13" en="transparencias 3, 6 y 7" />. El mayor posible es el <Define id="flujo-maximo">flujo máximo</Define>.
+
+Lo que se ocurre es buscar un camino por el que quepa algo, llenarlo y buscar otro. El primero que aparece va por Arco y por Dique, y se lleva 3 litros. Luego cabe otro más por Arco y por Balsa. Y ahí se acaba, porque a Dique se puede llegar todavía desde Canal, pero de Dique a la villa ya no cabe nada. Son 4 litros en total.
+
+No es el máximo. El primer camino ha llenado el tubo de Dique a la villa con agua que podría haber ido por Balsa. Hace falta poder arrepentirse, y para eso se pone al lado de cada tubo otro en sentido contrario, en el que cabe justo lo que está pasando por el primero. Mandar un litro por él es quitárselo al de verdad.
+
+<Codigo ejemplo="caminos-y-flujos/agua" archivo="red.hpp" region="red" />
+
+Lo que queda por usar, con los tubos de vuelta incluidos, es la <Define id="red-residual">red residual</Define> <F id="dpv-2006-ch07" en="p. 214" />. El programa saca partido de los números. El tubo de vuelta del 6 es el 7, y el del 7, el 6, y con `t ^ 1` se pasa de uno a otro.
+
+<Codigo ejemplo="caminos-y-flujos/agua" archivo="agua.cpp" region="aumentar" />
+
+<Salida ejemplo="caminos-y-flujos/agua" paso="agua" />
+
+En el tercer camino, la flecha al revés es la que arregla el error. Llegan 2 litros a Dique desde Canal, y 2 de los que venían de Arco dejan de ir allí y se van por Balsa.
+
+## Por donde ya no cabe más
+
+<Desarrolla tema="flujo-maximo-y-corte-minimo" />
+
+El programa se ha parado porque no encuentra más caminos. Eso no demuestra todavía que siete litros sean imposibles, porque quizá con otros tres primeros habría llegado más lejos.
+
+Parte los nudos en dos grupos, con la presa en uno y la villa en otro. Toda el agua que llega tiene que pasar en algún momento de un grupo al otro, así que no puede llegar más de lo que cabe por los tubos que cruzan en ese sentido. Eso vale para cualquier flujo y para cualquier manera de partir. Si se encuentra un flujo y una partición con el mismo número, el flujo es el mayor posible y la partición la más estrecha <F id="mit-6046j-2015-lec13" en="transparencias 10 a 13" />.
+
+Y siempre se encuentra. Cuando ya no quedan caminos, pon a un lado los nudos a los que todavía se llega desde la presa por la red residual:
+
+<Lamina id="lam-red-residual" recorrido="hasta-donde" />
+
+Un tubo que sale de ese grupo tiene que ir lleno. Si le cupiera algo se podría cruzar, y el nudo del otro lado estaría en el grupo. Uno que vuelve tiene que ir vacío. Si llevara algo se le podría quitar, y sería otra manera de cruzar. Por tanto pasa todo lo que cabe y no vuelve nada, y el flujo vale lo mismo que el corte <F id="dpv-2006-ch07" en="p. 215" />.
+
+Es el teorema del flujo máximo y el <Define id="corte-minimo">corte mínimo</Define>. Quien recibe la respuesta «6» puede comprobarla en un momento, sin fiarse del programa. Mira los tubos de Arco a Balsa y de Dique a la villa, ve que caben 3 y 3, y que quitándolos no se llega de la presa a la villa. Si alguien quiere que llegue más agua, ya sabe también cuáles son los tubos que hay que cambiar. Ensanchar cualquiera de los otros seis no serviría de nada.
+
+## Mala suerte al elegir
+
+<Desarrolla tema="ford-fulkerson-y-edmonds-karp" />
+
+Buscar un camino, llenarlo y volver a empezar es el método de Ford y Fulkerson. No dice qué camino hay que coger, y hay redes en las que importa mucho:
+
+<Codigo ejemplo="caminos-y-flujos/agua" archivo="vueltas.cpp" region="red-mala" />
+
+Con dos caminos está hecho, uno por `ALTO` y otro por `BAJO`. Quien tenga mala suerte irá primero de `ALTO` a `BAJO` por el tubo de en medio, en el que cabe un litro. El siguiente camino puede ir de `BAJO` a `ALTO`, devolviendo ese litro, y con eso avanza otro. Y así hasta llenar:
+
+<Salida ejemplo="caminos-y-flujos/agua" paso="vueltas" />
+
+Con capacidades enteras cada camino añade por lo menos uno, y tarde o temprano se acaba. Pero el número de caminos depende de lo grandes que sean las capacidades, y para escribir una diez veces mayor solo hace falta una cifra más <F id="erickson-algorithms-2019" en="pp. 334 y 335" />. Si no son enteras puede ser todavía peor. Uri Zwick encontró una red de seis nudos, con un tubo de 0,618…, en la que se puede estar eligiendo caminos para siempre, cada vez más pequeños, sin acercarse siquiera al máximo <F id="erickson-algorithms-2019" en="p. 335" />.
+
+El arreglo es coger siempre el camino con menos tubos, con un recorrido en anchura:
+
+<Codigo ejemplo="caminos-y-flujos/agua" archivo="red.hpp" region="camino" />
+
+Es el algoritmo de Edmonds y Karp, y el número de caminos ya no tiene que ver con las capacidades. Cada camino llena por lo menos un tubo. Para que ese mismo tubo se vuelva a llenar, antes tiene que haberse vaciado, y eso ocurre cuando un camino lo recorre al revés. Como los caminos son los más cortos y las distancias desde la presa nunca bajan, entre una vez y la siguiente el nudo del que sale se ha alejado por lo menos dos pasos. Lo más lejos que puede estar es n − 1, de modo que cada tubo se llena como mucho n/2 veces. Son del orden de n · m caminos, y encontrar cada uno cuesta m <F id="erickson-algorithms-2019" en="pp. 341 y 342" />.
+
+<Instrumento id="ins-flujo-y-corte" />
+
+## Todos los que miden lo mismo, de una vez
+
+<Desarrolla tema="algoritmo-de-dinic" />
+
+Después de encontrar un camino, Edmonds-Karp tira el recorrido y hace otro, y casi siempre las distancias no han cambiado. En 1970, un estudiante llamado Yefim Dinitz propuso aprovecharlo, como respuesta a un ejercicio de clase <F id="erickson-algorithms-2019" en="p. 341" />. Se hace un recorrido en anchura y se apunta a qué nivel queda cada nudo:
+
+<Codigo ejemplo="caminos-y-flujos/fases" archivo="dinic.hpp" region="niveles" />
+
+Luego se baja desde la fuente, pasando siempre al nivel siguiente, y se empuja por todos los caminos que se encuentren sin recalcular nada:
+
+<Codigo ejemplo="caminos-y-flujos/fases" archivo="dinic.hpp" region="bajar" />
+
+La velocidad está en `por_cual`. Si por un tubo no se ha podido bajar, en este recorrido ya no se podrá, y la próxima vez que se pase por el nudo se empieza por el siguiente. Cuando no se puede bajar más, cualquier camino que vaya de nivel en nivel tiene algún tubo lleno. Eso es un *flujo bloqueante* <F id="cpalg-2026-dinic_max_flow" en="«Definitions»" />, y se vuelve a empezar con otros niveles:
+
+<Codigo ejemplo="caminos-y-flujos/fases" archivo="dinic.hpp" region="dinic" />
+
+Los recorridos son menos de n. Después de bloquear, los únicos tubos nuevos de la red residual son los de vuelta, y esos suben de nivel en vez de bajar. Por los que ya estaban se baja un nivel como mucho. Para llegar al destino en los mismos pasos que antes habría que bajar uno en cada tubo, y esos caminos tienen ya alguno lleno. Por tanto el destino queda cada vez más lejos, y no puede pasar de n − 1 <F id="cpalg-2026-dinic_max_flow" en="«Number of phases»" />. Encontrar cada flujo bloqueante cuesta como mucho n · m, y en total son n² · m <F id="cpalg-2026-dinic_max_flow" en="«Finding blocking flow» y «Complexity»" />. Los de Edmonds y Karp eran n · m², y en una red hay más tubos que nudos.
+
+## Quién hace cada turno
+
+<Desarrolla tema="emparejamientos-bipartitos" />
+
+Cinco personas se reparten los cinco turnos de una semana, y cada una tiene sus días:
+
+<Codigo ejemplo="caminos-y-flujos/parejas" archivo="turnos.cpp" region="turnos" />
+
+Una pareja es una arista entre una persona y un día, y nadie puede estar en dos. Es un <Define id="emparejamiento">emparejamiento</Define>, y se quiere el más grande. Ir dando a cada una el primer día libre no funciona, porque a veces hay que quitarle el turno a alguien que tenía otras opciones. Quitar algo que ya se ha puesto es lo que hacen los tubos de vuelta.
+
+Se pone una fuente con un tubo de un litro hacia cada persona, otro de un litro de cada persona a cada uno de sus días, y otro más de cada día al destino. Un flujo de enteros en esa red es un reparto, y al revés. Que el máximo salga con enteros está garantizado, porque se empieza con enteros y en cada camino se suma o se resta uno <F id="dpv-2006-ch07" en="pp. 219 y 220" />.
+
+<Codigo ejemplo="caminos-y-flujos/parejas" archivo="parejas.hpp" region="emparejar" />
+
+<Salida ejemplo="caminos-y-flujos/parejas" paso="turnos" />
+
+La explicación de abajo es el corte. En la red residual, desde Eloy, que se ha quedado fuera, se llega al lunes y al martes, de ahí a quienes los tienen, y de ellos a ningún otro día. Son tres personas para dos días. No hay que creerse que el programa haya buscado bien, porque eso se comprueba con la vista.
+
+Con más gente se nota mucho qué algoritmo se use. Aquí hay tantas personas como turnos, y cada una puede hacer tres elegidos al azar. «De uno en uno» es Edmonds-Karp, que se obtiene parando el de Dinitz después del primer camino:
+
+<Salida ejemplo="caminos-y-flujos/fases" paso="contar" />
+
+Con diez mil personas, uno hace 9373 recorridos y el otro 9. Las veces que se mira un tubo pasan de mil cien millones a menos de dos.
+
+Que sean tan pocos tiene una explicación. En esta red, por cada persona y por cada turno pasa un litro como mucho, así que los caminos que faltan por encontrar no comparten ningún nudo. Llama V a los nudos que hay. Después de √V recorridos, todos los que quedan tienen más de √V nudos, y sin compartir ninguno no pueden ser más de √V. Aunque cada recorrido encontrara solo uno, se acabaría en otros √V <F id="cpalg-2026-dinic_max_flow" en="«Unit networks»" />:
+
+<Ecuacion id="ec-fases-de-dinic" />
+
+Cada recorrido cuesta m, y en total sale m · √V. En la tabla se queda muy lejos de ese tope, y cada vez que se multiplica por diez el número de personas solo hacen falta dos o tres recorridos más.
+
+## La misma demostración, sumando
+
+<Desarrolla tema="programacion-lineal-y-dualidad" />
+
+El problema del agua se puede escribir sin hablar de tubos ni de caminos. Hay ocho números, uno por tubo. Se quiere que la suma de los que salen de la presa sea lo mayor posible. Cada número es por lo menos cero y como mucho lo que cabe, y en cada nudo de en medio lo que entra menos lo que sale es cero <F id="dpv-2006-ch07" en="p. 212" />. Es un *programa lineal*, y de resolverlos en general se ocupa la <Define id="programacion-lineal">programación lineal</Define>. Todo son sumas, sin ningún producto entre las incógnitas.
+
+Escrito así, para demostrar que no se puede pasar de 6 basta con sumar algunas de las condiciones. Se cogen las de los tres nudos que están al lado de la presa y las de los dos tubos que cruzan el corte. Cada columna es un tubo, con las iniciales de sus dos nudos:
+
+<Salida ejemplo="caminos-y-flujos/certificado" paso="sumar" />
+
+La última fila dice que lo que sale de la presa, más lo que vuelve de Balsa a Dique, no pasa de 6. Lo que vuelve no puede ser negativo, así que lo que sale tampoco pasa de 6. Es el corte de antes sin ningún dibujo.
+
+Elegir qué condiciones se suman, y cuántas veces cada una, para que el tope sea lo más bajo posible es otro programa lineal. Se le llama *dual* del primero. Cualquier solución del segundo es un tope para el primero, y lo sorprendente es que el mejor tope y la mejor solución coinciden siempre <F id="dpv-2006-ch07" en="pp. 220 a 222" />. Que el flujo máximo sea igual al corte mínimo es un caso. En cualquier otro problema que se pueda escribir con sumas, la respuesta también puede ir acompañada de una suma que demuestra que no hay otra mejor.
+
+Los caminos mínimos son otro caso, y este se puede tocar. Haz un nudo por cada pueblo y únelos con cuerdas, cada una tan larga como su carretera. Coge Haya con una mano, Alba con la otra, y separa las manos todo lo que puedas <F id="dpv-2006-ch07" en="p. 223" />.
+
+<Predice id="tirar-de-las-cuerdas" pregunta="¿A qué distancia se quedan las manos?">
+  <Opcion>A lo que mida el camino más largo entre los dos</Opcion>
+  <Opcion correcta>A lo que mida el camino más corto</Opcion>
+  <Opcion>Depende de por dónde se tensen primero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="caminos-y-flujos/cuerdas" paso="colgar" />
+
+A 20, que es lo que había salido con Dijkstra. Dos nudos no pueden estar más separados que la cuerda que los une, y el camino más corto es el primero que se tensa.
+
+  </Respuesta>
+</Predice>
+
+Se buscaba un mínimo y se encuentra tirando, que es buscar un máximo. En el programa, cada pueblo cuelga de Haya todo lo que le dejan las cuerdas:
+
+<Codigo ejemplo="caminos-y-flujos/cuerdas" archivo="cuerdas.cpp" region="colgar" />
+
+Lo que cuelga cada uno es un potencial. Una cuerda tensa es un tramo con coste reducido cero, y las que hacen comba son las que Dijkstra miró y no usó.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-vertices-y-un-error" titulo="Cuatro vértices y un error" tipo="lapiz">
+
+Busca un grafo de cuatro vértices con una sola arista negativa y sin ciclos negativos en el que Dijkstra dé mal la distancia a dos de ellos. ¿Se arregla sumando a todas las aristas el mismo número, para que ninguna sea negativa?
+
+<Pista>
+
+La arista negativa tiene que salir de un vértice que parezca lejano y llegar a uno que ya se haya cerrado.
+
+</Pista>
+
+<Solucion>
+
+De S a A, 2. De S a B, 3. De B a A, −2. De A a C, 1. Dijkstra cierra A con 2 y le da 3 a C. Las distancias buenas son 1 y 2.
+
+Sumar 2 a todas no lo arregla. De S a A directamente son ahora 4, y por B, 5 y 0, que son 5. El camino que ganaba tiene dos aristas y se le ha sumado dos veces, y al otro una. Los potenciales sí respetan el orden, porque a todos los caminos entre los mismos vértices les suman lo mismo.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-pista-coherente" titulo="Una pista coherente" tipo="lapiz">
+
+La cota de A\* se ha pedido de dos maneras. Una es que ningún coste reducido salga negativo, y la otra, que nunca se pase de lo que falta de verdad. Demuestra que si se cumple la primera y la cota vale cero en el destino, se cumple también la segunda.
+
+<Pista>
+
+Suma los costes reducidos del mejor camino desde un vértice hasta el destino.
+
+</Pista>
+
+<Solucion>
+
+Toma el mejor camino desde v hasta el destino, que cuesta c. La suma de sus costes reducidos es c + f(destino) − f(v), y como f(destino) es cero, es c − f(v). Ninguno de los sumandos es negativo, así que la suma tampoco. Entonces f(v) no pasa de c, que es lo que falta de verdad.
+
+Al revés no es cierto. Una cota puede quedarse corta en todas partes y dar algún coste reducido negativo, si en dos vértices vecinos se queda corta de manera muy distinta. En ese caso el programa del capítulo, que no vuelve a abrir las esquinas cerradas, puede equivocarse.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="calles-casi-iguales" titulo="Calles casi iguales" tipo="codigo">
+
+Repite los veinte viajes con calles que duren 10 u 11 segundos. ¿Quién sale ganando, y por qué?
+
+<Pista>
+
+¿Cuánto se queda corta la cota por cada calle, comparada con antes?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="caminos-y-flujos/cuentas" paso="parecidas" />
+
+Gana A\*, y con más diferencia que antes. Pasa de cerrar el 16,6 % de la ciudad a cerrar el 9,4 %. A los otros dos no les ayuda nada que las calles se parezcan.
+
+La cota cuenta 10 segundos por cada calle. Antes se podía quedar corta hasta en otros 10, y ahora se queda en 1 como mucho. Una esquina que obligue a dar un rodeo se nota enseguida, y no llega a cerrarse.
+
+Ya casi no sale del rectángulo que tiene la salida y la llegada en dos esquinas opuestas, y dentro cierra muchas. Todos los caminos que lo cruzan sin retroceder tienen las mismas calles, y como duran casi lo mismo hay que mirar un buen número para saber cuál gana.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-muro-en-medio" titulo="Un muro en medio" tipo="instrumento">
+
+En la rejilla, pon un muro entre el origen y el destino, de manera que haya que rodearlo. ¿Qué esquinas cierra A\* antes de encontrar la salida? ¿Se puede hacer que cierre más que Dijkstra?
+
+<Instrumento id="ins-dijkstra-y-a-estrella" />
+
+<Pista>
+
+La cota no sabe que el muro está ahí.
+
+</Pista>
+
+<Solucion>
+
+Cierra las que hay delante del muro, que son las que parecen estar más cerca, y va ensanchando la mancha hasta que asoma por un extremo. Cuanto mayor es el rodeo, más se equivoca la cota y más se parece a Dijkstra. Con un muro en forma de U abierto hacia el origen hay que llenar todo el hueco antes de salir.
+
+Dijkstra cierra siempre por lo menos las mismas, salvo en los empates. Los dos se paran cuando sale el destino, con el mismo número, y para salir antes que él A\* le pide a cada esquina que lo que se lleva y lo que falta sumen menos. A Dijkstra le basta con lo que se lleva.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="la-red-de-la-mala-suerte" titulo="La red de la mala suerte" tipo="instrumento">
+
+Construye una red de cuatro nudos en la que haya que hacer cien caminos si se eligen mal y dos si se eligen los más cortos. ¿Cuál es el corte mínimo? ¿Cambia algo si el tubo de en medio se hace más ancho?
+
+<Instrumento id="ins-flujo-y-corte" />
+
+<Pista>
+
+Es la del capítulo, con otra capacidad.
+
+</Pista>
+
+<Solucion>
+
+Cuatro tubos de 50 y uno de 1 en medio. El flujo máximo es 100, y pasando siempre por el de en medio, una vez en cada sentido, se avanza de uno en uno.
+
+Hay varios cortes mínimos. Sirve dejar sola la fuente, con sus dos tubos de 50, o dejar solo el destino. Ensanchar el de en medio no cambia el máximo, porque no está en ninguno de esos dos. Lo que cambia es la mala suerte. Con uno de 25, cada camino malo avanza 25, y bastan cuatro.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="repartir-los-turnos" titulo="Repartir los turnos" tipo="codigo">
+
+Escribe una función que reciba qué turnos puede hacer cada persona y devuelva el reparto más grande. Pruébala con grupos de hasta ocho personas contra otra que mire todas las maneras posibles.
+
+<Pista>
+
+Al terminar, el turno de cada persona se lee en los tubos. Es el que se ha quedado sin sitio.
+
+</Pista>
+
+<Solucion>
+
+La función es `emparejar`, la del capítulo. La prueba comprueba que nadie tenga un turno que no puede hacer y que no haya dos en el mismo, y luego que no quepan más:
+
+<Codigo ejemplo="caminos-y-flujos/parejas" archivo="probar.cpp" region="probar" />
+
+<Salida ejemplo="caminos-y-flujos/parejas" paso="probar" />
+
+Entre los casos los hay sin ninguna persona y con gente que no puede ningún día, que son los que rompen estas funciones.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-algoritmo-usar" titulo="Qué algoritmo usar" tipo="diseno">
+
+Di cuál usarías en cada caso y qué te haría cambiar de idea:
+
+1. Un personaje de un juego que persigue al jugador por un mapa de casillas, treinta veces por segundo.
+2. La ruta de un camión eléctrico por una sierra, con las alturas conocidas.
+3. Entre setecientas monedas, saber si cambiando de una a otra se puede volver a la primera con más dinero.
+4. A cuántos enlaces está una página de la portada de una enciclopedia, para todas las páginas.
+5. Asignar mil conductores a mil viajes, cuando cada uno solo puede hacer los que le quedan cerca.
+
+<Pista>
+
+Fíjate en si hay costes negativos, en si se busca un destino o todos, y en si todas las aristas cuestan igual.
+
+</Pista>
+
+<Solucion>
+
+1. A\* con la distancia en casillas como cota. Si hay muchos perseguidores y un solo jugador, sale mejor un recorrido desde el jugador hacia todas partes, una vez, y que cada uno mire por dónde baja la distancia.
+2. Dijkstra con las alturas como potencial. Si al frenar solo se recupera una parte, los costes reducidos siguen siendo positivos y sigue valiendo.
+3. Bellman-Ford. Se toma como coste el logaritmo del cambio con el signo menos, porque multiplicar cambios es sumar logaritmos. Una vuelta que gana dinero es un ciclo negativo. Con setecientas monedas y medio millón de cambios son unos cientos de millones de operaciones, y se puede parar en cuanto una pasada no cambie nada.
+4. Un recorrido en anchura. Todas las aristas cuestan uno.
+5. Un emparejamiento con el algoritmo de Dinitz. Si además se quiere que la suma de los kilómetros sea la menor ya no basta, y en cada paso hay que buscar el camino más barato en lugar del más corto.
+
+</Solucion>
+</Ejercicio>

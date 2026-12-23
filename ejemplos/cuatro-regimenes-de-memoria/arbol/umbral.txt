@@ -1,0 +1,2 @@
+Como viene: ./malloc
+Sin devolver nada: env GLIBC_TUNABLES=glibc.malloc.trim_threshold=1073741824 ./malloc

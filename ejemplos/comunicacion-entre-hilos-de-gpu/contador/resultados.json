@@ -1,0 +1,58 @@
+{
+  "id": "comunicacion-entre-hilos-de-gpu/contador",
+  "huella": "c83e466cf5915d17feb410de2308343426f92892d622266af62794e3ed3eab00",
+  "huellas": {
+    "manifiesto": "182aa52bac4bfce47e72a334c32c5a0d51aa83d2e170b9ac34b8a242952ac62f",
+    "archivos": [
+      {
+        "nombre": "kernels.cu",
+        "huella": "f0cce1fdbb5a88fb85493f0c49d7bed3d5899bc2dec20e6d98aacbcf4308dd03"
+      },
+      {
+        "nombre": "contador.cu",
+        "huella": "77978bf9c4047b75aca958a101a803e6d12b52002b504d2701cdd6662f1f547f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:08:51.857Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.26
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 contador.cu -o contador && ./contador",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos que suman uno         67108864\ncon ++*contador                 4022\n                                3934\n                                4133\n                                3858\ncon atomicAdd               67108864\ncon cuda::atomic_ref        67108864\nturnos repetidos                   0\n",
+      "errores": ""
+    },
+    {
+      "id": "sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin kernels.cu -o kernels.cubin && cuobjdump -sass -fun '_Z11con_atomicoPi' kernels.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  IMAD.MOV.U32 R1, RZ, RZ, c[0x0][0x28] ;\n0010  S2R R0, SR_LANEID ;\n0020  VOTEU.ANY UR4, UPT, PT ;\n0030  MOV R2, c[0x0][0x160] ;\n0040  UFLO.U32 UR5, UR4 ;\n0050  POPC R5, UR4 ;\n0060  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0070  ISETP.EQ.U32.AND P0, PT, R0, UR5, PT ;\n0080  ULDC.64 UR4, c[0x0][0x118] ;\n0090  @P0 RED.E.ADD.STRONG.GPU [R2.64], R5 ;\n00a0  EXIT ;\n",
+      "errores": ""
+    },
+    {
+      "id": "turno-en-sass",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin kernels.cu -o kernels.cubin && cuobjdump -sass -fun '_Z10coge_turnoPiS_' kernels.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | sed '/^....  EXIT/q'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0010  S2R R3, SR_LANEID ;\n0020  VOTEU.ANY UR6, UPT, PT ;\n0030  MOV R2, c[0x0][0x160] ;\n0040  FLO.U32 R0, UR6 ;\n0050  ULDC.64 UR4, c[0x0][0x118] ;\n0060  POPC R9, UR6 ;\n0070  ISETP.EQ.U32.AND P0, PT, R0, R3, PT ;\n0080  IMAD.MOV.U32 R3, RZ, RZ, c[0x0][0x164] ;\n0090  @P0 ATOMG.E.ADD.STRONG.GPU PT, R3, [R2.64], R9 ;\n00a0  MOV R11, 0x4 ;\n00b0  S2R R6, SR_LTMASK ;\n00c0  S2R R4, SR_CTAID.X ;\n00d0  S2R R5, SR_TID.X ;\n00e0  LOP3.LUT R6, R6, UR6, RZ, 0xc0, !PT ;\n00f0  POPC R6, R6 ;\n0100  IMAD R4, R4, c[0x0][0x0], R5 ;\n0110  IMAD.WIDE.U32 R4, R4, R11, c[0x0][0x168] ;\n0120  SHFL.IDX PT, R7, R3, R0, 0x1f ;\n0130  IMAD.IADD R7, R7, 0x1, R6 ;\n0140  STG.E [R4.64], R7 ;\n0150  EXIT ;\n",
+      "errores": ""
+    }
+  ]
+}

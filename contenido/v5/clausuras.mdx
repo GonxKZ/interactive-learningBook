@@ -494,8 +494,10 @@ También se puede vaciar la lista entera al cambiar de nivel. Con eso los muerto
 
 </Ejercicio>
 
-## Una variable de todos
+## Una variable compartida
 
 Compartir la variable le permite a `lee` ver lo que ha sumado `suma`, y es lo mismo que estropea los tres botones. Quien recibe una función no puede saber, mirándola, qué comparte ni con quién. Si dos hilos llaman a la vez a la misma `suma`, los dos cambian la misma celda.
 
 Java prohíbe cambiar lo capturado, y Rust, que lo cambie alguien mientras otro lo está leyendo. Sin cambios, copiar y compartir dan lo mismo. Queda por ver qué pasa si no se cambia ningún dato nunca. Parece que habría que copiarlo todo a cada paso. En <C id="inmutabilidad" /> verás que casi todo se puede compartir.
+
+Antes hay algo más que hacer con una función que recuerda. `lambda: cuenta(x)` guarda `x` y no calcula nada hasta que se la llama, y puede que no la llame nadie. Un lenguaje que trate así todos los argumentos se ahorra las cuentas que no hacían falta. A cambio tiene que guardar en alguna parte todas las que están pendientes, y eso se ve en <C id="evaluacion-perezosa" />.

@@ -139,7 +139,7 @@ Una textura la usan el suelo, dos paredes y un personaje. Puede desaparecer cual
 
 Para eso está la <Define id="propiedad-compartida">propiedad compartida</Define>. `std::shared_ptr` se puede copiar, y cada copia es un dueño más. Se lleva la cuenta de cuántos hay, y el que se destruye el último suelta el objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.2.2.1, párr. 1" />.
 
-La idea es muy anterior. Cuando Peter Dimov, Beman Dawes y Greg Colvin lo propusieron para la biblioteca, en 2003, decían que un puntero así se había reinventado miles de veces y que casi nunca salía bien a la primera <F id="07-paper-2003-dimov-n1450-shared-weak-ptr" en="«I.A» y «I.D»" />. Citaban a Scott Meyers, que en 1996 publicó uno en un libro después de que lo revisara mucha gente con experiencia, y durante años le siguieron llegando avisos de errores que lo eran.
+La idea es muy anterior. Cuando Peter Dimov, Beman Dawes y Greg Colvin lo propusieron para la biblioteca, en 2003, decían que un puntero así se había reinventado miles de veces y que es muy difícil especificarlo y programarlo bien <F id="07-paper-2003-dimov-n1450-shared-weak-ptr" en="«I.A» y «I.D»" />. Citaban a Scott Meyers, que en 1996 publicó uno en un libro después de que lo revisara mucha gente con experiencia, y durante años le siguieron llegando avisos de errores que lo eran.
 
 En la tabla de los tamaños ocupa 16 bytes, dos direcciones. Una es la del objeto. La otra es la de la cuenta, que no puede estar dentro de ninguno de los dueños porque la tienen que ver todos.
 
@@ -365,13 +365,13 @@ En un programa que ya existe no se puede cumplir de un día para otro. Para esos
 
 <Salida ejemplo="punteros-inteligentes/apoyo" paso="ejecutar" />
 
-`avanzar` no pregunta si `p` es nulo, porque el tipo ya lo ha comprobado, una vez y en la entrada. Si además se le pasa `nullptr` a la vista, no llega a compilar. Con `owner` el compilador no comprueba nada. `clang-tidy` sí, con `cppcoreguidelines-owning-memory`, que protesta por cada `new` que no va a parar a uno y por cada `delete` de algo que no lo es.
+`avanzar` no pregunta si `p` es nulo, porque el tipo ya lo ha comprobado, una vez y en la entrada. Si además se le pasa `nullptr` a la vista, no llega a compilar. Con `owner` el compilador no comprueba nada. `clang-tidy` sí, con `cppcoreguidelines-owning-memory`, que protesta por cada `new` que no va a parar a uno y por cada `delete` de algo que no lo es. Solo reconoce el nombre `gsl::owner`, y por eso las dos ayudas están aquí en un espacio de nombres `gsl`.
 
 ## Lo que se puede comprobar
 
 <Desarrolla tema="cpp-del-siglo-21" />
 
-Unas reglas que hay que recordar se olvidan. En 2025, Bjarne Stroustrup publicó un artículo sobre <Hito id="ms-2025-cpp-core-guidelines-modern-safety">cómo debería escribirse C++ hoy</Hito>. Entre lo que habría que garantizar a todos los programas pone que no se pierda ningún recurso, que no haya punteros colgantes y que no se use nada que un contenedor haya cambiado de sitio <F id="07-paper-2025-stroustrup-21st-century" en="p. 19" />. Dice también que es casi imposible seguir las reglas a mano en un programa grande, y que hace falta que alguien las haga cumplir <F id="07-paper-2025-stroustrup-21st-century" en="p. 22" />.
+Unas reglas que hay que recordar se olvidan. En 2025, Bjarne Stroustrup publicó un artículo sobre <Hito id="ms-2025-cpp-core-guidelines-modern-safety">cómo debería escribirse C++ hoy</Hito>. Entre las reglas que espera que algún día sirvan a todo el mundo están que no se pierda ningún recurso, que no haya punteros colgantes y que no se use nada que un contenedor haya cambiado de sitio <F id="07-paper-2025-stroustrup-21st-century" en="p. 19" />. Dice también que es casi imposible seguir las reglas a mano en un programa grande, y que hace falta que alguien las haga cumplir <F id="07-paper-2025-stroustrup-21st-century" en="p. 22" />.
 
 Lo que propone son *perfiles*. Un perfil es un grupo de reglas que se hacen cumplir y que juntas garantizan algo. Se pide en el propio archivo, con algo como `[[profiles::enforce(type)]]`, y desde ahí el compilador rechaza lo que se salga de las reglas y deja unas pocas comprobaciones, como la de los índices, para cuando se ejecute. Los primeros serían cuatro, el de los tipos, el de la vida de los objetos, el de los límites de los arrays y el de las cuentas que desbordan <F id="07-paper-2025-stroustrup-21st-century" en="p. 22" />. El mismo artículo reconoce que no están disponibles, salvo versiones experimentales y parciales <F id="07-paper-2025-stroustrup-21st-century" en="p. 18" />, y el borrador final de C++26 no habla de ellos.
 
@@ -383,13 +383,13 @@ Mientras llegan, se puede mirar qué ve cada herramienta. Este programa es suyo,
 
 <Salida ejemplo="punteros-inteligentes/vector-que-crece" paso="ejecutar" />
 
-Las reglas del artículo lo rechazarían al compilar. Una función que recibe un `std::vector<int>&` podría añadir elementos, así que después de llamarla no se deja usar ningún puntero que se hubiera tomado antes. Cuenta que hay comprobadores que lo hacen desde 2019 <F id="07-paper-2025-stroustrup-21st-century" en="p. 21" />. Con los dos compiladores del libro, tal como vienen, hay que ejecutarlo con ayuda. AddressSanitizer lo encuentra, y también la biblioteca de depuración de GCC, que se pide con `-D_GLIBCXX_DEBUG`:
+Las reglas del artículo lo rechazarían al compilar. Una función que recibe un `std::vector<int>&` podría añadir elementos, así que no se la deja llamar si antes se ha tomado un puntero a uno de ellos. La línea señalada sería `f(vi)`, y no la que escribe el 7. Cuenta que hay comprobadores que lo hacen desde 2019 <F id="07-paper-2025-stroustrup-21st-century" en="p. 21" />. Con los dos compiladores del libro, tal como vienen, hay que ejecutarlo con ayuda. AddressSanitizer lo encuentra, y también la biblioteca de depuración de GCC, que se pide con `-D_GLIBCXX_DEBUG`:
 
 <Salida ejemplo="punteros-inteligentes/vector-que-crece" paso="depuracion" />
 
 Los errores de este capítulo se reparten así:
 
-| Error | Al compilar | Al ejecutar |
+| Error | Al compilar, con `-Wall -Wextra` | Al ejecutar |
 | --- | --- | --- |
 | Copiar un `std::unique_ptr` | no compila | |
 | Vista de un temporal | aviso de Clang | AddressSanitizer |
@@ -397,7 +397,7 @@ Los errores de este capítulo se reparten así:
 | Dos bloques de control | nadie | AddressSanitizer |
 | Ciclo de `std::shared_ptr` | nadie | LeakSanitizer |
 
-La columna de la derecha solo encuentra lo que se llega a ejecutar. Si una prueba no pasa por ahí, no hay aviso. La primera fila es distinta, porque ese error no puede existir, y es lo que se gana al poner la propiedad en un tipo. Rust lleva la idea más lejos, y su compilador comprueba también que ninguna vista dure más que el dueño. Se cuenta en <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>.
+En las tres filas en las que pone «nadie», `clang-tidy` tampoco encuentra nada. La columna de la derecha solo encuentra lo que se llega a ejecutar. Si una prueba no pasa por ahí, no hay aviso. La primera fila es distinta, porque ese error no puede existir, y es lo que se gana al poner la propiedad en un tipo. Rust lleva la idea más lejos, y su compilador comprueba también que ninguna vista dure más que el dueño. Se cuenta en <C id="propiedad-en-rust">En Rust cada valor tiene un dueño</C>.
 
 ## El que vino antes
 

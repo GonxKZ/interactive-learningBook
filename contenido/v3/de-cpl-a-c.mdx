@@ -1,0 +1,456 @@
+En este programa hay un espacio raro, o un signo cambiado de sitio. Decide qué escribe.
+
+<Codigo ejemplo="de-cpl-a-c/fosiles" archivo="fosil.c" />
+
+<Predice id="el-igual-y-el-mas" pregunta="¿Qué sale al compilarlo hoy con GCC, con todos los avisos puestos?">
+  <Opcion>Un error, porque `=+` no existe</Opcion>
+  <Opcion>7</Opcion>
+  <Opcion correcta>2</Opcion>
+  <Respuesta>
+
+  <Salida ejemplo="de-cpl-a-c/fosiles" paso="con-gcc" />
+
+  Compila sin una queja. Para el compilador de hoy ahí pone `x = +2`, y el `+` delante de un número no hace nada.
+
+  </Respuesta>
+</Predice>
+
+En 1975 habría salido 7. El manual de C de aquel año dice que `=+` suma y guarda, lo mismo que ahora hace `+=` <F id="05-1975-ritchie-c-reference-manual" en="§7.14, p. 8" />. El programa ha seguido siendo válido y ha pasado a decir otra cosa.
+
+C está lleno de restos así. Hay uno en cada `break` que se olvida, en cada array que se pasa a una función y deja de saber cuánto mide, y en los paréntesis que hay que poner en `(a & b) == 0`. Vistos sueltos parecen caprichos. Casi todos tienen una fecha, una máquina y un motivo, y los contó quien los puso, Dennis Ritchie, en un artículo de 1993. Este capítulo lo sigue desde un lenguaje enorme que no llegó a terminarse hasta uno que cabía en 8K.
+
+## Lo que le sobraba a CPL
+
+<Desarrolla tema="cpl-y-su-recorte" />
+
+A principios de los sesenta, Cambridge esperaba un ordenador nuevo, un Atlas, y quería para él un lenguaje a su altura. En Londres había otro Atlas, y las dos universidades decidieron hacerlo juntas. Lo llamaron CPL, *Combined Programming Language*. Seguía el camino de ALGOL con muchas cosas más, entre ellas muchas clases de datos y unas reglas de tipos estrictas. Martin Richards trabajó en su compilador, y cuenta que el lenguaje resultó demasiado grande y complicado para las máquinas de entonces. Se trabajó en él hasta 1967 más o menos, y ahí se quedó <F id="05-2023-richards-bcpl-cintsys-manual" en="§2, p. 13" />.
+
+El compilador tenía otro problema, y es que había que cambiarlo de máquina a mitad del proyecto. Para poder hacerlo, el equipo lo escribió en un trozo pequeño y sencillo del propio CPL. De ese trozo salió el lenguaje de Richards, que se llevó la idea al MIT y la acabó allí en 1967. Es <Hito id="ms-1967-bcpl-systems-portability">BCPL</Hito>, y su manual empieza diciendo lo que le falta. Viene de CPL quitándole lo que lo hacía difícil de compilar, que son las reglas para casar tipos y la variedad de formas de definir cosas, cada una con sus reglas de ámbito <F id="05-1967-richards-bcpl-reference-manual-mac-m-352" en="p. 1" />.
+
+Uno de los recortes toca a lo que viste en <C id="algol-y-bloques" />. En BCPL se puede declarar una función dentro de otra, pero la de dentro no puede usar las variables locales de la de fuera. Con esa prohibición ya no hace falta que cada activación guarde dónde está la que la contiene. B y C fueron más tajantes y no dejan meter una función dentro de otra <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
+
+Quitar los tipos es un recorte mucho mayor. Un compilador con tipos tiene que apuntar el de cada nombre, calcular el de cada expresión y decidir en cada operación si las dos partes casan y qué conversión hace falta. Si no hay tipos, todo eso se borra.
+
+## Todo es una palabra
+
+<Desarrolla tema="todo-es-una-palabra" />
+
+BCPL y B son <Define id="lenguaje-sin-tipos">lenguajes sin tipos</Define>. Más exacto es decir que tienen uno solo, la <T id="palabra">palabra</T> de la máquina, que ellos llaman también celda. La memoria es una fila de celdas numeradas, y lo que quiere decir lo que hay en una lo decide el operador que se le aplica <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 4" />. `+` suma lo que haya con la instrucción de sumar enteros. `*` toma lo que haya por el número de otra celda y va a ella. Los paréntesis lo toman por la dirección de una función y la llaman.
+
+Este programa de C hace de memoria de B. Tiene 64 celdas de 16 bits, y en una de ellas pone un vector como lo ponía B:
+
+<Codigo ejemplo="de-cpl-a-c/celdas" archivo="celdas.c" region="vector" />
+
+`auto v[4]` reserva cinco celdas. En las cuatro últimas van los elementos, y en la primera, que se llama `v`, el número de la celda en la que empiezan. Llegar al tercero es sumarle 2 a lo que haya en `v` e ir allí. Por eso `v[i]` se define como `*(v+i)`, y como da igual el orden de la suma, el manual de B avisa de que el vector y el índice se pueden cambiar de sitio <F id="05-1972-thompson-users-reference-to-b" en="§4.1" />. En C sigue siendo así, y `2[v]` compila.
+
+La otra mitad del programa mira una sola palabra de cuatro maneras:
+
+<Codigo ejemplo="de-cpl-a-c/celdas" archivo="celdas.c" region="palabra" />
+
+<Salida ejemplo="de-cpl-a-c/celdas" paso="ejecutar" />
+
+Las cuatro son legales y nadie puede decir cuál es la buena. Sumar dos direcciones no tiene sentido, y se hace. Llamar a un número como si fuera una función se compila igual. El manual lo dice sin rodeos, que no hay ninguna comprobación de que los tipos casen, y que tampoco hay conversiones, ni queridas ni sin querer <F id="05-1972-thompson-users-reference-to-b" en="§3.0" />. Cuando algo sale mal, no hay un mensaje que lo diga. Hay un resultado raro bastante más adelante.
+
+## Llevarse el compilador a otra máquina
+
+<Desarrolla tema="ocode-y-portabilidad-de-bcpl" />
+
+Richards había visto lo que costaba mudar el compilador de CPL, y el de BCPL lo partió en dos. La primera parte lee el programa y escribe órdenes para una máquina que no existe. La segunda pasa esas órdenes a la máquina de verdad. El lenguaje de en medio se llama OCODE <F id="05-2023-richards-bcpl-cintsys-manual" en="§8, p. 181" />.
+
+La máquina inventada tiene una pila, y casi todo pasa en ella. Esta función suma los números desde `n` hasta 1. Está escrita a mano con las órdenes del manual actual, que ha cambiado algunas desde los años sesenta:
+
+<Codigo ejemplo="de-cpl-a-c/ocode" archivo="suma.ocode" />
+
+`LP 3` pone en la pila lo que hay en la casilla 3 de la función, que es `n`. `LN 1` pone un 1. `SUB` quita los dos de arriba y deja la resta, y `SP 3` la guarda en la casilla 3. `JF L3` salta si lo de arriba es falso.
+
+Para llevar esto a una máquina hace falta decir qué instrucciones corresponden a cada orden. Aquí hay dos tablas, una para x86-64 y otra para un ARM de 64 bits:
+
+<Codigo ejemplo="de-cpl-a-c/ocode" archivo="traduce.py" region="tablas" />
+
+<Salida ejemplo="de-cpl-a-c/ocode" paso="x86" />
+
+<Salida ejemplo="de-cpl-a-c/ocode" paso="arm" />
+
+La del ARM se ha ensamblado y no se ha ejecutado, porque este ordenador no lo es. Lo que hay que rehacer para estrenar una máquina son esas once líneas. La parte que entiende BCPL no se toca. A lo poco que cuesta llevar un programa de una máquina a otra, comparado con escribirlo de nuevo, se le llama <Define id="portabilidad">portabilidad</Define>, y aquí se ha conseguido apartando en un sitio pequeño todo lo que depende de la máquina.
+
+El precio se ve contando. Traducida orden a orden, la función sale en treinta y tantas instrucciones, y una persona la escribiría con cinco o seis. Un traductor más cuidadoso puede mirar varias órdenes a la vez y ahorrarse casi todos los viajes a la pila. OCODE se pensó como un arreglo entre las dos cosas, y permite empezar por el traductor tonto y mejorarlo después <F id="05-2023-richards-bcpl-cintsys-manual" en="§8.2 y §8.9, pp. 182 y 190" />.
+
+## Ocho mil palabras
+
+<Desarrolla tema="b-en-la-pdp-7" />
+
+En 1968, Ken Thompson empezó a trabajar en Bell Labs con una PDP-7. Tenía 8K palabras de 18 bits, que son unos 18 KB, y ningún programa que le sirviera. Escribió para ella la primera versión de UNIX, en ensamblador. Cuando ya andaba, decidió que el sistema necesitaba un lenguaje. Probó un momento con FORTRAN, lo dejó, y se hizo uno. Ritchie lo define como BCPL apretado para que quepa en 8K bytes y filtrado por el cerebro de Thompson. Se llama B <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 2" />.
+
+Apretarlo cambió el lenguaje. El compilador de BCPL leía el programa entero, lo guardaba en memoria en forma de árbol y después escribía el resultado. Así podía admitir que una función usara otra declarada más abajo, o que dentro de una expresión hubiera un bloque con sus declaraciones. En la PDP-7 no había sitio para el árbol. El compilador de B tenía que escribir cada cosa en cuanto la leía, y lo que no se podía compilar así se quitó <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 3" />.
+
+Una pasada da para mucho. Este compilador lee asignaciones de B pieza a pieza, no guarda lo que ha leído y va escribiendo órdenes para una máquina de pila:
+
+<Codigo ejemplo="de-cpl-a-c/una-pasada" archivo="b.py" region="compila" />
+
+<Salida ejemplo="de-cpl-a-c/una-pasada" paso="ejecutar" />
+
+A la izquierda está lo que había leído en el momento de escribir cada orden. Para sumar tiene que esperar al segundo sumando, y nada más. Lo único que recuerda son los signos pendientes.
+
+De esta manera de compilar le quedan a C unas cuantas costumbres. Hay que declarar las cosas antes de usarlas, porque el compilador no va a mirar más abajo. Las variables se declaran con una palabra delante, que dice qué viene, y las funciones van una detrás de otra y sin meterse en otras.
+
+## Una lista de direcciones
+
+<Desarrolla tema="threaded-code-de-b" />
+
+Aquel compilador tampoco escribía instrucciones. Escribía una lista de direcciones, y cada una era la de un trozo de código que ya estaba hecho. El manual de Thompson trae un ejemplo, `automatic = external + 100` <F id="05-1972-thompson-users-reference-to-b" en="§12.0" />:
+
+```
+va; 4           la dirección de la primera variable automática
+x; .external    el valor de la externa
+c; 100.         la constante
+b12             el operador número 12, que es la suma
+b1              el operador número 1, que es la asignación
+```
+
+Son las mismas órdenes que ha escrito nuestro compilador, con otros nombres. A esto se le llama *threaded code*, porque las direcciones van ensartadas como en un hilo. Lo ingenioso es cómo se pasa de una a otra. No hay un bucle que lea la lista y decida. Cada trozo acaba con un salto a la dirección que hay detrás de la suya. En la PDP-11 ese salto era una sola instrucción, que además dejaba el puntero en la siguiente.
+
+En C se puede escribir igual. Cada trozo es una función que termina llamando al trozo que viene, y con `musttail` el compilador se compromete a que esa llamada sea un salto:
+
+<Codigo ejemplo="de-cpl-a-c/hilos" archivo="hilos.c" region="trozos" />
+
+<Codigo ejemplo="de-cpl-a-c/hilos" archivo="hilos.c" region="programa" />
+
+Este es el trozo que suma, tal como lo deja GCC:
+
+<Salida ejemplo="de-cpl-a-c/hilos" paso="trozo" />
+
+Las dos primeras instrucciones suman. La tercera ajusta la pila y las otras cuatro son para ir al trozo siguiente. La asignación entera, escrita directamente con instrucciones, es más corta que ese trozo:
+
+<Salida ejemplo="de-cpl-a-c/hilos" paso="directo" />
+
+Thompson hizo esta cuenta en su manual. Frente a las tres instrucciones evidentes, un programa de B iba unas cinco veces más despacio y ocupaba el doble. Los trozos se escriben una vez y valen para todos los programas, así que el compilador no necesita saber nada de instrucciones ni de registros. Para llevar B a la PDP-11 hubo que reescribir los trozos y un ensamblador sencillo, y poco más <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />.
+
+<Instrumento id="ins-threaded-code-de-b" escena="lista-e-instrucciones" />
+
+La otra manera de no generar instrucciones es guardar la expresión como un árbol y recorrerlo cada vez. Compáralas, y fíjate en el orden en que se acaban los nodos:
+
+<Instrumento id="ins-threaded-code-de-b" escena="lista-y-arbol" />
+
+La lista es el árbol recorrido de antemano. El paseo por las ramas lo da el compilador una vez, y no el programa cada vez que pasa por ahí. Las máquinas virtuales de hoy hacen algo muy parecido, con números de un byte en lugar de direcciones, y se construye una en <C id="maquina-virtual" />.
+
+## De dónde sale `++`
+
+<Desarrolla tema="origen-de-mas-mas" />
+
+<Predice id="de-donde-viene-el-mas-mas" pregunta="La PDP-11 tiene instrucciones que leen de una dirección y le suman 1 de paso. ¿De ahí viene `++`?">
+  <Opcion>Sí, C se diseñó para esa máquina</Opcion>
+  <Opcion correcta>No, `++` ya existía cuando llegó la PDP-11</Opcion>
+  <Opcion>Sí, aunque Thompson lo copió de BCPL</Opcion>
+  <Respuesta>
+
+  `++` es de B, y cuando se hizo B no había ninguna PDP-11. Ritchie dice que la gente lo supone a menudo y que es históricamente imposible.
+
+  </Respuesta>
+</Predice>
+
+Lo inventó Thompson, y no estaba en las primeras versiones de B. La PDP-7 sí tenía unas pocas celdas de memoria con una rareza. Al usarlas para llegar a otra celda, se sumaban 1 solas. Ritchie cree que probablemente le dieron la idea. Que se pueda poner delante o detrás, para quedarse con el valor de después o con el de antes, es de Thompson.
+
+El compilador tampoco usaba esas celdas para hacer los `++`. El motivo de más peso, según Ritchie, era que `++x` se traducía en menos código que `x=x+1` <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />. En una lista de direcciones se entiende enseguida. Para `x=x+1` hacen falta la dirección de `x`, su valor, el 1, la suma y la asignación. Para `++x`, la dirección y un trozo que lo haga todo. El compilador estaba escrito en B, y cada vez que se le añadía algo al lenguaje, dejaba de caber. Después se reescribía usando lo nuevo y volvía a encoger.
+
+## Una máquina que cuenta en bytes
+
+<Desarrolla tema="bytes-de-la-pdp-11" />
+
+La PDP-11 llegó en 1970. Sus palabras eran de 16 bits, y cada byte tenía su propia dirección. En las máquinas de antes, una dirección era siempre la de una palabra, y la celda de B encajaba sola. En esta empezó a molestar por tres sitios <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 6" />.
+
+El primero son las letras. En una palabra caben dos. Para leer una, B tenía que averiguar en qué palabra estaba, leerla y quedarse con la mitad, en una máquina que podía haber leído el byte directamente.
+
+El segundo son los números con coma. El fabricante había prometido que la PDP-11 los tendría pronto. En otras máquinas con palabras más largas, los de Bell Labs les habían añadido a los compiladores de BCPL unos operadores aparte, y funcionaba porque un número con coma cabía en una palabra. En 16 bits no cabía.
+
+El tercero eran los propios punteros. Para B un puntero es el número de una celda, y la máquina quiere el de un byte, así que en cada acceso había que multiplicar por 2 mientras el programa se ejecutaba. Está a la vista en los trozos del manual de Thompson. El que calcula la dirección de una variable acaba dividiéndola entre 2, y el que asigna empieza multiplicándola por 2 para poder usarla.
+
+<Instrumento id="ins-celdas-frente-a-bytes" escena="el-mismo-uno" />
+
+Con un tipo, el compilador sabe cuánto mide lo que hay al otro lado, y puede guardar en el puntero la dirección que quiere la máquina. La multiplicación se hace al compilar, sobre el 1 que se suma:
+
+<Instrumento id="ins-celdas-frente-a-bytes" escena="segun-el-tipo" />
+
+Donde más se nota es con las letras:
+
+<Instrumento id="ins-celdas-frente-a-bytes" escena="letra-a-letra" />
+
+Los tipos volvieron para esto, para distinguir una letra de un número y un puntero de otro al generar el código. Evitar errores no era lo que preocupaba. Ritchie lo dice así, que lo de comprobar los tipos no parecía entonces tan importante como pareció después. Y se nota. Si declaras un tipo que no es, C te cree:
+
+<Instrumento id="ins-celdas-frente-a-bytes" escena="el-tipo-que-no-es" />
+
+## El paso del medio
+
+<Desarrolla tema="de-nb-a-c" />
+
+En 1971, Ritchie le añadió a B un tipo para los caracteres, y a la vez rehízo el compilador para que escribiera instrucciones de la PDP-11 en lugar de la lista de direcciones. Las dos cosas iban juntas. Con la lista, los programas eran tan lentos que nadie se planteaba escribir el sistema operativo en B.
+
+Al resultado lo llamó NB, *new B*. Tenía `int` y `char`, arrays de los dos y punteros a los dos. Duró tan poco que nunca se escribió una descripción completa, y tampoco queda ningún programa. Lo que hay son dos cintas con dos compiladores un poco posteriores, de 1972 o 1973. En el primero no aparece la palabra `struct` en ningún sitio, y el segundo ya las compila. Ritchie los publicó con cierto apuro. Para ahorrar memoria, los dos guardan sus cosas encima de su propio código de arranque, que ya se ha ejecutado y no va a hacer falta más <F id="05-2000-ritchie-very-early-c-compilers" en="«Primeval C: two very early compilers»" />.
+
+Durante 1972 Ritchie completó la manera de combinar tipos, y le pareció que el lenguaje ya merecía otro nombre. Lo llamó C. Dejó sin aclarar si era por seguir el alfabeto o por seguir las letras de BCPL. Ese mismo año, Thompson intentó escribir el núcleo de UNIX en una versión que todavía no tenía estructuras, y lo dejó. A principios de 1973 lo esencial estaba hecho, y ese verano el núcleo se reescribió entero en <Hito id="ms-1972-ritchie-c-language">C</Hito> <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="pp. 8 y 9" />.
+
+<Lamina id="lam-genealogia-cpl-bcpl-b-c" />
+
+## El puntero que no se guarda
+
+<Desarrolla tema="arrays-que-se-vuelven-punteros" />
+
+Lo que separa NB de C es una idea sobre los arrays, y salió de un problema concreto.
+
+En NB, `int v[10]` seguía siendo lo de B, diez enteros y una celda más con la dirección del primero. Al añadir estructuras, Ritchie quería que una estructura fuese también la descripción de unos bytes que ya están en algún sitio, por ejemplo en el disco. Una línea de un directorio de UNIX eran un número de dos bytes y catorce letras:
+
+<Codigo ejemplo="de-cpl-a-c/punteros" archivo="directorio.c" region="c" />
+
+Con las reglas de NB, dentro de la estructura tendría que haber una celda con la dirección de las letras. ¿Dónde se pone? En el disco no está. Y si se pusiera, alguien tendría que darle valor cada vez que se crea una estructura, aunque estuviese dentro de un array que estuviese dentro de otra <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 7" />.
+
+El programa lee los mismos dieciséis bytes de las dos maneras:
+
+<Salida ejemplo="de-cpl-a-c/punteros" paso="ejecutar" />
+
+Con las reglas de NB, las dos primeras letras del nombre se toman por una dirección. La solución de Ritchie fue no guardar ningún puntero. El array son sus elementos y nada más. Cuando su nombre aparece en una expresión, el compilador fabrica en ese momento un puntero al primero. Es la <T id="conversion-de-array-a-puntero">conversión de array a puntero</T>, y a ella se deben las dos últimas líneas de la salida. `nombre` mide 14 bytes, y `nombre + 0`, 8, porque ya es un puntero.
+
+Ritchie lo llama el salto decisivo entre BCPL y C. Casi todo el código de B siguió funcionando, porque `v[i]` sigue siendo `*(v+i)` y `v` sigue dando la dirección del primero. Solo dejó de tener sentido asignarle algo a `v`, y eso lo hacían pocos programas.
+
+De la forma vieja queda un resto. En NB, `int p[]` sin número era la manera de declarar un puntero, y C la conservó en un solo sitio, los parámetros de las funciones:
+
+<Codigo ejemplo="de-cpl-a-c/fosiles" archivo="resto.c" region="parametro" />
+
+`a` es un puntero, diga lo que diga el 10. Dentro de la función mide 8 bytes, y fuera, 40. Ritchie lo llama un fósil viviente, y reconoce que confunde a quien aprende tanto como avisa a quien lee <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 12" />. Lo que se puede hacer con estos punteros y dónde fallan está en <C id="punteros-y-arrays" />.
+
+## Se declara como se usa
+
+<Desarrolla tema="declaracion-que-imita-el-uso" />
+
+La otra idea propia de C es cómo se escriben los tipos. Con `int`, arrays, punteros y funciones se pueden formar tantos tipos como se quiera, y hacía falta una manera de nombrarlos. Ritchie se fijó en que para llegar al `int` que hay debajo de cada uno ya había una forma de escribirlo, la de usarlo. Si `p` es un puntero, `*p` es un `int`. Pues se declara `int *p` <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 7" />.
+
+Una declaración de C se lee entonces como una promesa. «Si escribes esto, tendrás un `int`»:
+
+<Codigo ejemplo="de-cpl-a-c/declaraciones" archivo="declara.c" region="pareja" />
+
+<Salida ejemplo="de-cpl-a-c/declaraciones" paso="ejecutar" />
+
+En las expresiones, los paréntesis de llamar y los corchetes van antes que el asterisco. `*f()` llama a `f` y sigue el puntero que devuelve. Para que el asterisco vaya primero hay que decirlo, `(*pf)()`, y entonces es `pf` lo que se sigue y la función está al otro lado. En las declaraciones pasa lo mismo, porque es la misma escritura. De ahí que `api` sean diez punteros, 80 bytes, y `pai` uno solo, 8.
+
+El problema es que el asterisco se pone delante, y las otras dos cosas, detrás. Hay que empezar por el nombre e ir saliendo hacia los lados. Ravi Sethi hizo ver que si el asterisco fuera detrás, como los corchetes, muchas de esas declaraciones se simplificarían, pero para entonces ya era tarde. A Ritchie le seguía pareciendo un buen principio, y admitía que a mucha gente se le atraganta <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 12" />. En <C id="declaradores" /> hay un método para leer las peores.
+
+## Un signo del revés
+
+<Desarrolla tema="asignacion-compuesta-de-1975" />
+
+Volvamos al `=+` del principio. La idea de sumar y guardar en un solo operador venía de Algol 68, y Thompson la puso en B con el igual delante. Ritchie lo llama directamente un error, y cuenta por qué se cometió. A la parte del compilador que separa las palabras le resultaba muy cómodo así. Ve un `=`, mira qué hay detrás, y si es un operador ya sabe lo que tiene <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 5" />.
+
+Lo malo es que en `x =- 1` y en `x = -1` hay los mismos signos en el mismo orden. El manual de B tiene que avisar de que `x=*10` es `x=x*10`, y no es lo mismo que `x= *10`, con un espacio <F id="05-1972-thompson-users-reference-to-b" en="§4.11" />. En 1976 se le dio la vuelta. En `x -= 1` no hay duda, porque ninguna expresión acaba en un menos.
+
+Mira lo que ve el compilador de hoy en cada caso:
+
+<RayosX id="rx-fosil-de-la-asignacion-compuesta" />
+
+GCC no dice nada ni con `-Wall -Wextra`. Clang sospecha sin que se lo pidan:
+
+<Salida ejemplo="de-cpl-a-c/fosiles" paso="con-clang" />
+
+Hay otro resto que se cuela en los programas de ahora. En B, dentro de un `if`, `&` servía también de «y», y era cómodo que `a==b & c` se leyera como `(a==b) & c`. Cuando C separó los dos usos e inventó `&&`, a `&` se le dejó la precedencia que tenía, para no romper los programas que se estaban pasando de un lenguaje a otro <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 8" />. Ritchie pensaba después que habría sido mejor cambiarla. Lo que se escribe ahora es esto:
+
+<Codigo ejemplo="de-cpl-a-c/fosiles" archivo="resto.c" region="mascara" />
+
+Con `banderas` igual a 6 y `mascara` igual a 4, la primera da 0 y la segunda 1. Sin los paréntesis se compara 4 con 4, sale 1, y `6 & 1` es 0.
+
+## Un programa que pasa antes
+
+<Desarrolla tema="preprocesador-opcional" />
+
+El `#include` y el `#define` llegaron hacia 1972 o 1973, en parte porque Alan Snyder insistió, y en parte porque BCPL y PL/I ya tenían una manera de meter un archivo dentro de otro. Al principio solo había eso, incluir archivos y cambiar un nombre por un texto. Mike Lesk primero y John Reiser después añadieron las macros con argumentos y la compilación condicional <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 8" />.
+
+Se consideraba un añadido y no una parte de C. Durante unos años, el preprocesador ni siquiera se ejecutaba si el archivo no lo pedía. El manual de 1975 dice cómo se pedía en UNIX. El primer carácter del archivo tenía que ser `#` <F id="05-1975-ritchie-c-reference-manual" en="nota B.8, p. 30" />. Por eso muchos programas de entonces empiezan con una almohadilla sola en la primera línea.
+
+Que naciera aparte explica cómo es. Trabaja con trozos de texto, antes de que nadie haya mirado si aquello es C, y no sabe qué es una expresión:
+
+<Codigo ejemplo="de-cpl-a-c/macros" archivo="macros.c" />
+
+<Predice id="el-doble-de-cinco" pregunta="¿Qué escribe?" ejemplo="de-cpl-a-c/macros" paso="ejecutar">
+  <Opcion salida="10">10</Opcion>
+  <Opcion salida="6">6</Opcion>
+  <Opcion salida="9">9</Opcion>
+  <Respuesta>
+  <Salida ejemplo="de-cpl-a-c/macros" paso="ejecutar" />
+
+  Al compilador le llega esto, y multiplica antes de sumar:
+
+  <Salida ejemplo="de-cpl-a-c/macros" paso="sustituido" />
+
+  </Respuesta>
+</Predice>
+
+Las macros de <C id="lisp" /> recibían el programa ya analizado, como una lista. Estas reciben letras, y por eso en C se rodea todo de paréntesis.
+
+## Tres cuartas partes hechas
+
+<Desarrolla tema="compilador-portatil-de-johnson" />
+
+C se hizo para una máquina. Al principio, dice Ritchie, no pensaban mucho en la portabilidad, y el interés vino después <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 2" />. Vino al querer llevar los programas de UNIX a otros sitios. El compilador original estaba hecho para la PDP-11, y Steve Johnson escribió otro que fuera fácil de cambiar de máquina, <Hito id="ms-1978-johnson-pcc-portable-compiler">pcc</Hito>.
+
+Lo habitual era la receta de OCODE. Una parte traduce a las órdenes de una máquina inventada y la otra parte las lee. Johnson conocía ese camino, y le vio inconvenientes. Hay cosas, como empezar una función o dar los valores iniciales a los datos, que son difíciles de decir sin hablar de una máquina concreta. Prefirió no fingir que la primera parte era independiente del todo <F id="06-1978-johnson-tour-through-portable-c-compiler-pcc" en="p. 1" />.
+
+Su compilador tiene dos pasadas con un archivo de texto en medio. La primera lee el C, comprueba los tipos y escribe los árboles de las expresiones. La segunda los lee y busca en una tabla de plantillas qué instrucciones sirven para cada trozo. Lo que la primera ya sabe decir en ensamblador lo escribe tal cual, con un paréntesis de cerrar delante, y la segunda copia esas líneas sin mirarlas <F id="06-1978-johnson-tour-through-portable-c-compiler-pcc" en="pp. 2 y 3" />.
+
+Johnson contó las líneas que dependían de la máquina en el compilador para la Interdata 8/32:
+
+| Parte | Líneas | Dependen de la máquina |
+|---|---|---|
+| Primera pasada | 4600 | 600 |
+| Segunda pasada | 3400 | 1000 |
+| En total | 8000 | 1600, el 20 % |
+
+En el de IBM eran el 22 %, y en el de Honeywell, el 25 %. De ahí sale la frase con la que se suele citar, que si necesitas un compilador de C para una máquina razonable, ya tienes hechas tres cuartas partes. Un poco antes avisa de que esos números engañan tanto que casi no quieren decir nada. Mucho de lo que hay que cambiar se cambia de forma mecánica, y otra parte, la de elegir bien las instrucciones, cuesta un esfuerzo de verdad.
+
+pcc hizo de C un lenguaje de muchas máquinas. A principios de los ochenta, casi todos los compiladores de C salían de él <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 10" />.
+
+## Un libro que hacía de norma
+
+<Desarrolla tema="un-libro-y-un-comite" />
+
+En 1978, Brian Kernighan y Dennis Ritchie publicaron *The C Programming Language*. Kernighan escribió casi toda la explicación, y Ritchie, el apéndice con el manual de referencia. Durante más de diez años, C fue lo que decía ese apéndice <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 9" />.
+
+Un libro así vale mientras todos se conocen. Al poco tiempo ya no describía el lenguaje que se usaba. No hablaba de `void` ni de `enum`, ni de que se pudiera pasar una estructura entera a una función. En algunos detalles no era lo bastante preciso, y lo que se hacía en caso de duda era mirar qué hacía pcc, que tampoco cumplía el libro del todo. Además empezaba a haber contratos que pedían C, y un contrato necesita algo a lo que referirse. En 1983 se formó un comité, el X3J11 de ANSI, que acabó a finales de 1989. Al año siguiente su norma pasó a ser también la de ISO <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 10" />.
+
+El comité procuró escribir lo que ya había y no inventar. Ritchie encuentra un solo cambio importante de verdad en el lenguaje. En el C del libro, una declaración decía lo que devuelve la función y nada de lo que recibe:
+
+<Codigo ejemplo="de-cpl-a-c/sin-prototipo" archivo="como-antes.c" />
+
+<Codigo ejemplo="de-cpl-a-c/sin-prototipo" archivo="mitad.c" />
+
+<Salida ejemplo="de-cpl-a-c/sin-prototipo" paso="antes" />
+
+GCC lo ha compilado sin un aviso, con todos puestos. `mitad` espera un `double`, y le han pasado un entero. En x86-64 los enteros viajan en unos registros y los números con coma en otros, así que `mitad` ha mirado en el que no era y ha usado lo que hubiera. Acertar con los tipos era cosa del programador. Ritchie explica que evitó el problema de comprobar llamadas entre archivos que se compilan por separado, y que no había terminado de entender lo que suponía pasar de un lenguaje sin tipos a uno con ellos <F id="05-1993-ritchie-hopl2-development-of-c-language-pdf" en="p. 12" />.
+
+El comité tomó de C++ la manera de decirlo:
+
+<Salida ejemplo="de-cpl-a-c/sin-prototipo" paso="ahora" />
+
+Lo único distinto es que la declaración pone `double mitad(double x)`. Al verla, el compilador convierte el 7 en 7,0 antes de pasarlo. La forma antigua no se pudo prohibir, porque había demasiados programas escritos con ella, y siguió admitida más de treinta años. En C23 unos paréntesis vacíos ya quieren decir que la función no recibe nada:
+
+<Salida ejemplo="de-cpl-a-c/sin-prototipo" paso="c23" />
+
+Pasar de un libro a una norma cambia a quién se le pregunta. Antes se miraba lo que hacía un compilador, y ahora un compilador puede estar mal. También cambia lo que se deja sin decir. La norma de C no describe lo que hacen los programas con fórmulas, y tiene una lista larga de cosas que no define a propósito. Una de ellas es la llamada que acabas de ver. Cómo se escribe esa norma y qué ha cambiado en cada edición se cuenta en <C id="historia-de-c" />.
+
+## Ejercicios
+
+<Ejercicio id="una-cadena-en-b" titulo="La misma función sin tipos" tipo="lapiz">
+
+Esta función de C cuenta las letras de una cadena:
+
+```c
+int largo(char *s) {
+  int n = 0;
+  while (s[n] != '\0') n++;
+  return n;
+}
+```
+
+1. Escríbela en B. Las cadenas de B llevan dos letras en cada celda y acaban en `'*e'`, y `char(s, n)` da la letra número `n` de la cadena `s`.
+2. ¿Qué información había en la de C que en la tuya no está?
+3. Alguien llama a `largo(42)`. ¿Qué dice el compilador de B, y qué pasa al ejecutarlo?
+4. ¿Por qué no se puede escribir `s[n]` en lugar de `char(s, n)`?
+
+<Pista>
+
+En B las variables se declaran con `auto`, y las funciones de fuera, con `extrn`.
+
+</Pista>
+
+<Solucion>
+
+1. Con lo que dice el manual <F id="05-1972-thompson-users-reference-to-b" en="§5 a §8" />:
+
+   ```
+   largo(s) {
+     extrn char;
+     auto n;
+     n = 0;
+     while (char(s, n) != '*e') n++;
+     return (n);
+   }
+   ```
+
+2. Que `s` señala letras, que `n` es un número y que la función devuelve un número. En B son tres palabras.
+3. No dice nada. Al ejecutarlo, toma la celda 42 por el principio de una cadena y cuenta hasta que encuentre por casualidad el final. En C, `largo(42)` da un aviso en cualquier compilador y un error en los de ahora.
+4. `s[n]` es `*(s+n)`, la celda que está `n` más allá. Es una palabra entera con dos letras dentro, y además avanza de dos en dos letras.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-byte-siguiente" titulo="Un puntero a cada cosa" tipo="instrumento">
+
+Con el instrumento de las celdas y los bytes:
+
+1. ¿Con qué tipo de C son iguales `p + 1` y `(char *)p + 1`?
+2. ¿Cuántas veces hay que sumar 1 para ir del principio de la primera línea del directorio al de la segunda, con cada tipo de C y con las celdas de B?
+3. En B, leyendo letra a letra, ¿qué trabajo se repite sin necesidad cuando `i` pasa de 0 a 1? ¿Y cuando pasa de 1 a 2?
+
+<Pista>
+
+Una línea ocupa 16 bytes. Para la tercera, mira qué celda se calcula en cada letra.
+
+</Pista>
+
+<Solucion>
+
+1. Con `char`, que mide 1. Con los demás, el 1 se multiplica por algo mayor.
+2. Con `char`, 16. Con `short`, 8, y con las celdas de B, también 8. Con `int`, 4. Con la estructura, 1.
+3. De 0 a 1 la letra está en la misma celda. Se vuelve a calcular cuál es, a pasarla a bytes y a leerla, y bastaba con quedarse con la otra mitad de la palabra. De 1 a 2 cambia la celda, y todo hace falta. Un programa que recorriera la cadena por celdas leería la mitad de veces, y sería más largo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="los-tipos-en-un-numero" titulo="Un tipo en un número" tipo="codigo">
+
+pcc guardaba cada tipo en un entero sin signo. En los cuatro bits de la derecha va el tipo de base. Encima, de dos en dos bits, van los «puntero a», «función que devuelve» y «array de», empezando por el de más afuera, y acaban cuando hay un 0 <F id="06-1978-johnson-tour-through-portable-c-compiler-pcc" en="p. 4" />.
+
+1. Escribe un programa que lea uno de esos números y diga el tipo en palabras.
+2. ¿Cuántas capas caben en los 16 bits de un entero de la PDP-11?
+3. Falta algo para saber cuánto mide un array. ¿Qué es?
+
+<Pista>
+
+Al desplazar el número cuatro bits a la derecha quedan solo las capas. La de más afuera es la que está más a la derecha.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="de-cpl-a-c/tipos" archivo="tipos.c" />
+
+<Salida ejemplo="de-cpl-a-c/tipos" paso="ejecutar" />
+
+1. Cada vuelta mira dos bits y los quita. Los tres primeros son los tipos de `f`, `pf` y `api` de este capítulo.
+2. Quedan 12 bits, así que seis capas.
+3. Cuántos elementos tiene. En dos bits no cabe, y pcc lo guardaba aparte, en los nodos de la primera pasada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="si-hubiera-contado-en-palabras" titulo="Una PDP-11 que contase en palabras" tipo="diseno">
+
+Imagina que la PDP-11 hubiera dado direcciones a las palabras de 16 bits y no a los bytes.
+
+1. De los tres motivos que tenía Ritchie para poner tipos, ¿cuáles seguirían en pie?
+2. ¿Cómo sería un puntero a `char`? Da dos maneras de hacerlo y di qué cuesta cada una.
+3. ¿Qué valdría `sizeof(char)`?
+
+<Pista>
+
+Un número de 16 bits que señala palabras no tiene ningún bit de sobra para decir cuál de las dos mitades.
+
+</Pista>
+
+<Solucion>
+
+1. El de los punteros desaparece, porque la celda de B y la palabra de la máquina serían lo mismo. El de los números con coma sigue igual, ya que en 16 bits no caben. El de las letras cambia. Seguiría siendo incómodo sacarlas de la palabra, y un tipo ayudaría a que lo hiciera el compilador, aunque la máquina no podría leerlas directamente.
+2. Una es que cada `char` ocupe una palabra entera. Los punteros son todos iguales y las cadenas ocupan el doble. Otra es que un puntero a `char` lleve la dirección de la palabra y un bit más que diga la mitad. No cabe en 16 bits si se quiere llegar a toda la memoria, así que mediría más que los otros punteros y cada lectura costaría separar la letra.
+3. Con cualquiera de las dos vale 1, porque en C `sizeof` cuenta en `char`. Con la primera, un `char` tendría 16 bits y `sizeof(int)` sería 1. La norma lo permite, y por eso no dice que un byte tenga 8 bits. Dice que tiene por lo menos 8 <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.7 y §5.2.5.3.2" />.
+
+</Solucion>
+
+</Ejercicio>

@@ -83,6 +83,46 @@ Una gráfica admite tres series. Con más no se distinguen: haz dos mediciones.
 
 Antes de enseñarla se comprueba que `medidas.json` es de las fuentes de hoy y que cada repetición la escribió el paso que mide. Si algo no cuadra, la página no se construye. Si `medidas.json` todavía no existe, la página deja su sitio y `pnpm contenido:comprobar` lo da por hacer; con `--publicar` es un error.
 
+## `<Ejecucion>`
+
+Un programa grabado con el depurador, para verlo funcionar por dentro. Tiene dos partes:
+
+- **El listado entero**, desde la cabecera de la primera función por la que se pasa. Puede seguir en la página siguiente.
+- **La lámina**: unos renglones con el código en curso, la memoria con cada dato en su sitio y al tamaño que ocupa, la frase de lo que acaba de pasar y el hilo de los pasos. Cabe en una página y no se parte.
+
+```mdx
+<Ejecucion id="ambito-y-vida/recursion" />
+
+<Ejecucion id="estructuras/lista" desde={3} hasta={9} />
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | `capitulo/nombre`, el del ejemplo. Tiene que tener su `ejecucion.json` (`pnpm ejecuciones`). |
+| `desde`, `hasta` | Opcionales. Primer y último instante que se enseñan, contados desde 1. Por omisión, todos. |
+
+Qué puede hacer el lector:
+
+- Tocar una línea la ejecuta: el programa avanza hasta la próxima vez que pasa por ella. Si ya no vuelve a pasar, va a la primera. Vale igual en el listado que en los renglones de la lámina. Si la lámina está en otra página, el libro va a ella.
+- Tirar del hilo del pie lleva el programa adelante y atrás, también a medio paso.
+- Tocar una casilla dice qué vale o a qué apunta, de qué tipo es, cuánto ocupa y qué línea lo escribió. Esa línea lleva a su paso.
+- Tocar un trozo de la salida lleva a la línea que lo escribió.
+- Tocar fuera, o la tecla Escape, posa otra vez el papel en la página.
+
+Cómo se lee la memoria:
+
+- Una hoja es una llamada, un bloque del montón o una zona de memoria fija. Cada fila son ocho bytes y cada casilla mide lo que ocupa su dato. Los bytes que no son de nadie llevan trama.
+- La pila crece hacia arriba, hacia las direcciones más bajas. Las llamadas que no caben se cierran y enseñan solo el canto.
+- Un puntero no enseña su dirección, que cambia en cada ejecución. Enseña un hilo hasta lo que señala. Si lo que señalaba ya no existe, el hilo es de puntos y acaba en un aro vacío.
+- «?» es un dato en el que nadie ha escrito todavía.
+- Si no cabe todo, en cada paso se abre lo que importa en él: donde se escribe y lo que señala la función en curso. Lo demás se cierra y se lee su nombre, y lo que nadie señala se queda de canto. En una página muy baja, la función en curso también se dobla por los datos que no toca.
+
+El alto de la página depende de la ventana, y al construir no se conoce. Por eso la lámina se imprime para tres altos con la pila y el montón uno al lado del otro, y para otros tres con uno encima del otro (`mesas.ts`). Las que salen iguales se imprimen una vez, y la hoja de estilos enseña la que toca. Lo que sobra de la página se lo quedan los renglones de código, de uno a cinco.
+
+La frase de cada paso la escribe `contar.ts` a partir de la grabación. No hay que redactarla, y no afirma de dónde sale un valor si la grabación no lo demuestra.
+
+Sin JavaScript se ven el listado y la memoria en el primer instante, y la lista con todos los pasos contados. En papel, la lista sale siempre. Con movimiento reducido el papel no se levanta y cada paso aparece ya hecho.
+
 ## Colores
 
 Los colores del código son los de los bloques de código del texto: la hoja de la página los define con los nombres de Shiki (`--astro-code-foreground`, `--astro-code-background`, `--astro-code-token-keyword`…) y estos componentes solo los leen, con una clase por variable. Lo que añaden ellos sale de los tokens:

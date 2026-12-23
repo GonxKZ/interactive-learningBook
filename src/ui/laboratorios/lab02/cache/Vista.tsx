@@ -10,7 +10,7 @@ import { mesaDeCache } from '#dominio/laboratorios/lab02/cache/mesa.ts';
 import { conjuntosDe } from '#dominio/laboratorios/lab02/comun/cache.ts';
 import type { ProgramaPreparado } from '#dominio/laboratorios/lab02/cache/programas.ts';
 import { cifrasDe } from '#dominio/laboratorios/lab02/cache/textos.ts';
-import { contar, hexadecimal } from '#dominio/laboratorios/lab02/comun/palabras.ts';
+import { conMayuscula, contar, hexadecimal } from '#dominio/laboratorios/lab02/comun/palabras.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { useEfectoDeDibujo } from '#ui/laboratorio/Lienzos.tsx';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
@@ -378,7 +378,7 @@ function Nivel({ nivel, ...calle }: DeCalle & { readonly nivel: NivelDibujado })
       {...pieza(id)}
     >
       <p className="cache-titulo" data-regla={puesto(conRegla)}>
-        <b>{nombre}</b>
+        <b>{conMayuscula(nombre)}</b>
         {conRegla ? (
           // Con las vías de dos en dos, la segunda lleva su propia regla.
           [false, true].map((otra) =>
@@ -616,7 +616,8 @@ function Carrera({ calles, pieza }: Repartir & { readonly calles: readonly Calle
   );
 }
 
-function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
+/** La usa también `ins-simulador-de-cache`, que lleva el mismo motor con otras cachés. */
+export function Vista({ estado, anterior, sucesos, pieza, medio }: Props) {
   const calles = callesDe(estado, anterior);
   const { ritmo, gemela } = estado.configuracion;
   const dibujadas = calles.map((calle, indice) => (

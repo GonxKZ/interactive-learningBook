@@ -427,7 +427,11 @@ function Vista({ estado, anterior, paso, pieza, relacion }: Props) {
   return (
     <div
       className="ord banco__desliza"
-      style={con({ '--este-paso': paso, '--nucleos': programas.length })}
+      style={con({
+        '--este-paso': paso,
+        '--nucleos': programas.length,
+        '--columnas': columnas.length,
+      })}
       data-nucleos={programas.length}
       data-al-lado={alLado ? '' : undefined}
       data-grande={filas.length > FILAS_DEBAJO ? '' : undefined}

@@ -74,7 +74,7 @@ export function lasQueNoHaVisto(anterior: Estado | null, { maquina, ronda }: Est
     ({ hechas }, cual) => hechas !== anterior.maquina.nucleos[cual]?.hechas,
   );
   const hecha = quien === -1 ? null : instruccionSiguiente(anterior.configuracion, anterior.maquina, quien);
-  if (hecha === null || (hecha.tipo !== 'leer' && hecha.tipo !== 'intercambiar')) return [];
+  if (hecha?.tipo !== 'leer' && hecha?.tipo !== 'intercambiar') return [];
   return maquina.nucleos.flatMap(({ bufer }, cual) =>
     cual === quien ? [] : bufer.filter(({ variable }) => variable === hecha.variable).map(idDeEscritura),
   );

@@ -10,7 +10,7 @@ Clang dice lo mismo a su manera:
 
 <Salida ejemplo="c-frente-a-cpp/la-linea-del-malloc" paso="clang" />
 
-El programa no ha cambiado ni en una letra, pero ahora se lee en otro lenguaje y en ese lenguaje la quinta línea está prohibida. Es la diferencia más famosa entre los dos. Hay varias docenas más, todas apuntadas en la propia norma de C++, y aquí están las que te vas a encontrar.
+El programa no ha cambiado ni en una letra, pero ahora se lee en otro lenguaje y en ese lenguaje la quinta línea está prohibida. Es la diferencia más famosa entre los dos. Hay más de treinta apuntadas en la propia norma de C++, y alguna que no está ahí. Aquí tienes las que te vas a encontrar.
 
 ## Lo que está escrito en los dos no siempre dice lo mismo
 
@@ -120,7 +120,7 @@ En C++, sí. Una constante entera que nace con un valor conocido se puede usar d
 
 <Salida ejemplo="c-frente-a-cpp/constante-de-tamano" paso="gcc" />
 
-Para C, `LIMITE` es una variable que nadie va a cambiar, y el tamaño de un array que está fuera de las funciones tiene que ser una <T id="expresion-constante" adelanto="una cuenta que el compilador puede hacer sin ejecutar el programa">expresión constante</T>. Los nombres que valen son los de constantes escritas, como las de `constexpr` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.6, párrs. 7 y 8" />. Clang lo acepta como añadido suyo y lo dice si se le pide con `-Wpedantic`. Durante más de treinta años la solución en C fue `#define LIMITE 10`. Desde C23 basta con cambiar la palabra, y vale en los dos lenguajes:
+Para C, `LIMITE` es una variable que nadie va a cambiar, y el tamaño de un array que está fuera de las funciones tiene que ser una <T id="expresion-constante" adelanto="una cuenta que el compilador puede hacer sin ejecutar el programa">expresión constante</T>. Los nombres que valen ahí son los de una enumeración y los de `constexpr` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.6, párrs. 7 y 8" />. Clang lo acepta como añadido suyo y lo dice si se le pide con `-Wpedantic`. Durante más de treinta años, en C se ha escrito `#define LIMITE 10` o `enum { LIMITE = 10 };`, y las dos cosas siguen valiendo en los dos lenguajes. Desde C23 basta con cambiar la palabra:
 
 <Codigo ejemplo="c-frente-a-cpp/constante-de-tamano" archivo="turnos23.c" />
 
@@ -198,7 +198,7 @@ En C++, `int area();` es una función sin parámetros, y llamarla con un 3 es un
 
 <Salida ejemplo="c-frente-a-cpp/parentesis-vacios" paso="cpp" />
 
-Es de las pocas diferencias que se han cerrado, porque C23 hizo lo mismo que C++ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 13" />. C17 tenía todavía la forma vieja en la lista de lo que algún día se quitaría <F id="07-spec-2018-wg14-c17-n2310" en="§6.11.6" />. En C17 y en lo anterior, para decir que no recibe nada se escribe `int area(void);`, que vale en todos. Stroustrup la tuvo en C con clases y la quitó cuando Dennis Ritchie y Doug McIlroy le dijeron que era «una abominación». Años más tarde volvió a admitirla para parecerse más a C <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 7 y 8" />.
+Es de las pocas diferencias que se han cerrado, porque C23 hizo lo mismo que C++ <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.7.4, párr. 13" />. La norma de C++23 cuenta aún la regla vieja de C, porque salió antes, y C17 la tenía en la lista de lo que algún día se quitaría <F id="07-spec-2018-wg14-c17-n2310" en="§6.11.6" />. En C17 y en lo anterior, para decir que no recibe nada se escribe `int area(void);`, que vale en todos. Stroustrup la tuvo en C con clases y la quitó cuando Dennis Ritchie y Doug McIlroy le dijeron que era «una abominación». Años más tarde volvió a admitirla para parecerse más a C <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 7 y 8" />.
 
 C++ quitó también dos restos de los setenta. Uno es llamar a una función que no se ha declarado, que en C estuvo permitido hasta que C99 lo quitó <F id="07-spec-2007-wg14-c99-n1256" en="prólogo, párr. 5" />. El otro es la definición a la antigua, con los tipos después de los paréntesis:
 
@@ -226,7 +226,7 @@ C23 ha tomado una cosa de aquí. Se puede elegir con qué entero se guarda la en
 
 <Codigo ejemplo="c-frente-a-cpp/colores" archivo="fijo.c" resalta="3-4" />
 
-Los cuatro compiladores escriben `4 1`.
+GCC y Clang escriben `4 1` en los dos lenguajes.
 
 ## Tres comodidades de C que en C++ se quedan a medias
 
@@ -250,7 +250,7 @@ La segunda es dar los valores de una `struct` diciendo el nombre de cada uno. C+
 
 <Salida ejemplo="c-frente-a-cpp/con-nombre" paso="orden-gcc" />
 
-Tienen que ir en el orden en que están declarados. En C++ los miembros se crean en ese orden y se destruyen en el contrario, y crear uno puede ejecutar una función tuya. Escritos de otra manera, leerías un orden y ocurriría otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 9" />. Tampoco se pueden mezclar con valores sin nombre, ni usarse para una posición de un array, `{[3] = 90}`.
+Tienen que ir en el orden en que están declarados. <Epi c="observacion">Clang 21 lo deja pasar con un aviso, y con `-pedantic-errors` lo rechaza también.</Epi> En C++ los miembros se crean en ese orden y se destruyen en el contrario, y crear uno puede ejecutar una función tuya. Escritos de otra manera, leerías un orden y ocurriría otro <F id="07-spec-2023-wg21-cpp23-n4950" en="§C.6.6, párr. 9" />. Tampoco se pueden mezclar con valores sin nombre, ni usarse para una posición de un array, `{[3] = 90}`.
 
 La tercera es el *literal compuesto*, una `struct` escrita donde se usa, sin darle nombre:
 
@@ -322,11 +322,11 @@ Una excepción de C++ que sale por una función de C es un problema aparte, y es
 
 <Desarrolla tema="auto-en-c23-y-cpp" />
 
-C23 es la edición que más ha copiado. Este archivo compila sin avisos en los cuatro:
+C23 es la edición que más ha copiado. Este archivo compila sin avisos en los dos lenguajes y con los dos compiladores:
 
 <Codigo ejemplo="c-frente-a-cpp/lo-que-c23-tomo" archivo="iguales.c" />
 
-`constexpr`, `static_assert` con un solo argumento, los atributos entre dobles corchetes, `bool` sin incluir nada y `nullptr`. Hasta 2023 ninguna de las cinco líneas era C.
+`constexpr`, `static_assert` con un solo argumento, los atributos entre dobles corchetes, `bool` sin incluir nada y `nullptr`. Hasta 2023 ninguna de las cinco cosas era C.
 
 El parecido se acaba en cuanto se sale de lo más sencillo, porque el comité de C fue cogiendo solo la parte que necesitaba:
 
@@ -379,7 +379,7 @@ Y `auto` ya existía. En C venía de los setenta y significaba «variable local�
 
 <Desarrolla tema="rivalidad-entre-hermanos" />
 
-En 2002 Stroustrup escribió tres artículos sobre esto. Se titulan «Rivalidad entre hermanos», porque según él C++ no es hijo del C de hoy. Los dos salen del C de Kernighan y Ritchie y han ido cada uno por su camino <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 1 y 2" />. Sostenía que casi todas las diferencias venían de accidentes de la historia y de prisas del momento, así que se podían quitar si los dos lenguajes cambiaban a la vez.
+En 2002 Stroustrup escribió una serie de tres artículos sobre esto. El que usamos aquí se titula «Rivalidad entre hermanos», porque según él C++ no es hijo del C de hoy. Los dos salen del C de Kernighan y Ritchie y han ido cada uno por su camino <F id="07-paper-2002-stroustrup-sibling-rivalry" en="pp. 1 y 2" />. Sostenía que casi todas las diferencias venían de accidentes de la historia y de prisas del momento, así que se podían quitar si los dos lenguajes cambiaban a la vez.
 
 Enumeraba cuatro respuestas posibles <F id="07-paper-2002-stroustrup-sibling-rivalry" en="p. 19" />:
 
@@ -392,11 +392,17 @@ Lo que ha ocurrido se parece a la cuarta, sin que nadie la votara. Hay gente que
 
 En la práctica son dos lenguajes, y un archivo se escribe para uno, salvo las cabeceras que tengan que servir a los dos. Si tienes que pasar de C a C++ uno que ya funciona:
 
-1. Compílalo como C con `-Wall -Wextra` y deja los avisos a cero.
+1. Compílalo como C con `-Wall -Wextra -Wc++-compat` y deja los avisos a cero.
 2. Cámbiale la terminación y arregla los errores. Los moldes de `malloc`, los colores y las palabras reservadas salen solos.
-3. Busca a mano lo que no avisa, `sizeof` de una letra o de un nombre que también sea una `struct`.
+3. Busca a mano lo que nadie avisa, `sizeof` de una letra o de un nombre que también sea una `struct`, y las constantes que se usan desde otro archivo.
 4. Compáralo con el de antes, con las mismas pruebas.
 5. Y ya con todo verde, empieza a cambiar `malloc` por `std::vector` y `char*` por `std::string`. Hasta aquí tenías un programa de C que un compilador de C++ acepta.
+
+La opción `-Wc++-compat` del primer paso la tienen GCC y Clang, y sirve también para una cabecera que vayan a compartir los dos lenguajes. Compila como C y avisa de lo que C++ no entendería. Así ve seis de las diferencias de este capítulo:
+
+<Salida ejemplo="c-frente-a-cpp/avisos-en-c" paso="tabla" />
+
+Caza las tres que iban a dar un error de todos modos y se calla con las tres que cambian de significado, que son las que hay que buscar a mano.
 
 ## Ejercicios
 
@@ -503,7 +509,7 @@ En tu equipo se discute si en C hay que escribir `(int *)malloc(…)`. Alguien d
 
 <Solucion>
 
-Se pide el sitio de un `int` por altura y cada `double` necesita el doble. La función sin molde compila sin un aviso, en GCC y en Clang. La otra, no:
+Se pide el sitio de un `int` por altura y cada `double` necesita el doble. La función sin molde compila sin un aviso, en GCC y en Clang. Con la otra, Clang 21 avisa y GCC no sigue:
 
 <Salida ejemplo="c-frente-a-cpp/molde-o-no" paso="con" />
 
@@ -512,6 +518,8 @@ Así que quien decía que protege tiene parte de razón. El molde dice en voz al
 <Codigo ejemplo="c-frente-a-cpp/molde-o-no" archivo="mejor.c" resalta="4" />
 
 Con `sizeof *todas` no hay ningún tipo que pueda no coincidir. En C, esta forma es la que da menos ocasiones de equivocarse. El molde queda para los archivos que se compilan también como C++.
+
+Es posible que te den un motivo en contra del molde que ya no vale. En C89, si se olvidaba incluir `<stdlib.h>`, `malloc` se tomaba por una función que devolvía `int`, y el molde callaba el aviso. C99 prohibió llamar a una función sin declararla, y los dos compiladores de este libro lo rechazan en C23 con molde y sin él.
 
 </Solucion>
 

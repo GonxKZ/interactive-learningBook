@@ -1,0 +1,29 @@
+{
+  "id": "c-frente-a-cpp/avisos-en-c",
+  "huella": "c7356797338a640bcc852d18a7f8aeda324e3ba80a0f127d15723cd3a861fb53",
+  "huellas": {
+    "manifiesto": "347e66ede620fbbe88adb02e4a3c7327d6c00e3b961c7aa9e6d96c276dd2a47a",
+    "archivos": [
+      {
+        "nombre": "probar.sh",
+        "huella": "2a7bd5bd40fc98ff8fd4284da326ff92905236590e6a8f66bdff7c0e6c7c3ba1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:12:18.947Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tabla",
+      "orden": "bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "GCC    Clang\navisa  avisa   int *notas(void *p) { return p; }\navisa  avisa   enum color { rojo, verde } c = 5;\navisa  avisa   struct caja { struct tapa { int n; } t; }; struct tapa suelta;\ncalla  calla   int cuanto = sizeof('a');\ncalla  calla   const int LIMITE = 10;\ncalla  calla   int a[9]; int f(void) { struct a { int n; }; return sizeof(a); }\n",
+      "errores": ""
+    }
+  ]
+}

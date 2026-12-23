@@ -1,0 +1,633 @@
+Un marcador empieza a cero y suma tres puntos. No puede ser más sencillo, y no compila:
+
+<Codigo ejemplo="inicializacion/marcador" archivo="marcador.cpp" resalta="7,8" />
+
+<Salida ejemplo="inicializacion/marcador" paso="gcc" />
+
+GCC no se queja de la línea 7, donde está el fallo. Se queja de la 8, y dice que `casa` es del tipo `Marcador()`. La línea 7 no ha creado ningún marcador. Ha dicho que en alguna parte hay una función llamada `casa`, sin parámetros, que devuelve uno.
+
+El segundo susto no da ningún error. Son dos vectores con los mismos dos números:
+
+<Codigo ejemplo="inicializacion/marcador" archivo="sietes.cpp" resalta="5,6" />
+
+<Predice id="dos-vectores" pregunta="¿Qué escribe la primera línea?">
+  <Opcion>[3, 7]</Opcion>
+  <Opcion correcta>[7, 7, 7]</Opcion>
+  <Opcion>[3, 3, 3, 3, 3, 3, 3]</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/marcador" paso="sietes" />
+
+  </Respuesta>
+</Predice>
+
+En los dos casos el programa ha hecho algo distinto de lo que parece, y todo depende de unos paréntesis o unas llaves detrás de un nombre. C++ tiene seis maneras de escribirlo. Las reglas que hay debajo son menos, y con ellas se puede saber qué hace cualquiera.
+
+## Declarar, definir y dar el primer valor
+
+<Desarrolla tema="cuatro-verbos" />
+
+Una línea como `int vidas = 3;` hace tres cosas a la vez, y a veces va cada una por su lado:
+
+- *declara*, porque dice que hay algo que se llama `vidas` y que es un `int`;
+- <Define id="definicion">define</Define>, porque además reserva su sitio, cosa que `extern int vidas;` no hace;
+- <Define id="inicializacion">inicializa</Define>, porque le da su primer valor cuando nace.
+
+La cuarta es la <Define id="asignacion">asignación</Define>, `vidas = 2;`, que cambia el valor de algo que ya existía. Se escribe con el mismo signo. Con un entero apenas se nota la diferencia, así que esta clase la cuenta en voz alta:
+
+<Codigo ejemplo="inicializacion/verbos" archivo="nota.cpp" resalta="8,12,20-22" />
+
+<Predice id="tres-iguales" pregunta="Hay un `=` en cada una de las tres últimas líneas. ¿En cuántas se llama a `operator=`?">
+  <Opcion>En las tres</Opcion>
+  <Opcion correcta>Solo en la última</Opcion>
+  <Opcion>En las dos últimas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/verbos" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Las líneas 20 y 21 llaman a constructores, porque `a` y `b` están naciendo. En la 22 `b` ya existe, así que se le asigna. Antes hace falta una `Nota` con un 9, y como a la derecha solo hay un número, se crea una para la ocasión.
+
+La diferencia importa cuando el objeto guarda algo que hay que liberar. Un constructor se encuentra el sitio vacío. Una asignación se encuentra un objeto que quizá tenga memoria o un archivo abierto, y tiene que ocuparse de ellos antes de poner lo nuevo.
+
+## El mismo número escrito de seis maneras
+
+<Desarrolla tema="mapa-de-la-inicializacion" />
+
+La norma dedica unas dieciséis páginas a dar el primer valor a un objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4, pp. 209 a 225" />. Antes de los nombres, mejor ver qué sale. Este guion crea una variable con un 65 en las seis formas y con cuatro tipos distintos, un entero, una `struct` con dos enteros, un `std::string` y un `std::vector<int>`:
+
+<Salida ejemplo="inicializacion/formas" paso="gcc" />
+
+Donde pone `--` no compila, y donde pone `?` la variable no tiene ningún valor que se pueda leer. Clang escribe la misma tabla.
+
+La columna del entero es aburrida, y de ahí viene la confianza con la que se mezclan las formas. Las otras no se parecen. Un 65 entre llaves es una `A` en un texto y un elemento en un vector. Entre paréntesis, el texto lo rechaza y el vector crea 65 ceros. Con `=` a secas, solo compila el entero.
+
+Cada fila pone en marcha una regla con nombre propio:
+
+| Se escribe | La norma lo llama | Lo que hace |
+|---|---|---|
+| `T x;` | por defecto | Una clase llama a su constructor sin argumentos. Un número se queda sin valor |
+| `T x{};` | por valor | Lo mismo con las clases, y un número queda a cero |
+| `T x(65);` | directa | Elige entre todos los constructores |
+| `T x = 65;` | por copia | Busca cómo convertir el 65 en un `T` |
+| `T x{65};` y `T x = {65};` | de lista | Prefiere los constructores que reciben una lista, y no deja perder nada |
+
+Hay dos más que aparecen por el camino. Si el tipo es una clase sin constructores, los valores van a sus miembros uno a uno y se llama *de agregado*. Y si es una referencia no hay valor que dar, porque lo que se hace es ligarla a un objeto (<C id="referencias">Referencias</C>).
+
+<Lamina id="lam-familias-de-inicializacion" recorrido="un-vector" />
+
+## Una variable sin valor
+
+<Desarrolla tema="por-defecto" />
+
+`T x;` es la <Define id="inicializacion-por-defecto">inicialización por defecto</Define>, y con un número no hace nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.1, párr. 7.3" />. El nombre engaña, porque ningún valor se pone por defecto. La variable ocupa cuatro bytes que ya tenían algo y se queda con ello.
+
+<Codigo ejemplo="inicializacion/basura" archivo="puntos.cpp" resalta="4,5" />
+
+Sin ningún argumento, `puntos` no recibe nada. Ejecutado dos veces, sin optimizar, ha escrito esto:
+
+<Salida ejemplo="inicializacion/basura" paso="dos-veces" />
+
+<Predice id="basura-optimizada" pregunta="¿Y si se compila con `-O2` y se ejecuta también sin argumentos?" ejemplo="inicializacion/basura" paso="optimizado">
+  <Opcion salida="0">0</Opcion>
+  <Opcion salida="10">10</Opcion>
+  <Opcion>Otros dos números cualesquiera</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/basura" paso="optimizado" />
+
+  </Respuesta>
+</Predice>
+
+Escribe un 10, que es el valor que se da cuando hay argumentos, y no los hay. En C++23 leer un entero que no tiene valor es <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.4, párr. 2" />, y al optimizar GCC supone que no pasa. Si no se puede leer sin valor, entonces la línea 5 siempre se cumple, y si siempre se cumple sobra el `if`.
+
+Con las clases no hay problema, porque se llama a su constructor. `std::string nombre;` es un texto vacío. Tampoco lo hay con lo que dura todo el programa, sea una variable de fuera de las funciones o una `static`, que empieza siempre a cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />:
+
+<Codigo ejemplo="inicializacion/estaticas" archivo="cero.cpp" resalta="5,6,9,10" />
+
+<Salida ejemplo="inicializacion/estaticas" paso="ejecutar" />
+
+La línea 10 enseña cómo pedir ese cero en una variable local. Con las llaves vacías hay <Define id="inicializacion-por-valor">inicialización por valor</Define>, y un número o un agregado quedan a cero. Si después se escribe otra cosa encima sin haberla leído, el optimizador suele quitar el cero, así que no hay motivo para ahorrárselo.
+
+### No cuentes con que te avisen
+
+El programa de arriba se ha compilado con `-Wall -Wextra`, y ninguno de los dos compiladores ha dicho nada. Con una función más corta, que devuelve la variable directamente, Clang sí se da cuenta:
+
+<Codigo ejemplo="inicializacion/avisos" archivo="devolver.cpp" resalta="2-4" />
+
+<Salida ejemplo="inicializacion/avisos" paso="clang" />
+
+<Epi c="observacion">GCC 15.2 compila esas cinco líneas con los mismos avisos activados y sigue callado, con `-O0` y con `-O2`.</Epi> Para encontrar estas lecturas cuando el programa ya está en marcha hay herramientas que vigilan cada acceso, y se ven en el <C id="errores-de-memoria" a="leer-lo-que-nadie-ha-escrito">catálogo de errores de memoria</C>.
+
+### Un error que ya no puede hacer cualquier cosa
+
+C++26 cambia la regla. Una variable local sin valor inicial tiene un *valor erróneo*, uno que elige el compilador sin mirar lo que hubiera en la memoria. Leerlo sigue estando mal, y el programa puede avisar o pararse <F id="07-spec-2026-wg21-cpp26-n5050" en="§4.1.2, párr. 6" />. Si no lo hace, la lectura da ese valor y no otro <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.8.5, párrs. 1 y 2" />. El `if` de antes ya no se podría borrar. Quien de verdad no quiera pagar por rellenar un array enorme lo escribe con `[[indeterminate]]`, y vuelve a tener la regla vieja <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.13.6" />.
+
+<Epi c="implementacion">Hoy no sirve de nada poner `-std=c++26`. GCC lo tiene desde la versión 16 <F id="07-spec-2026-gcc-cxx-status" en="P2795R5" />, y Clang, en ninguna <F id="07-spec-2026-clang-cxx-status" en="P2795R5" />.</Epi> Lo que sí hay en los dos es una opción que se le parece mucho, `-ftrivial-auto-var-init=pattern`, que rellena las variables locales con un número reconocible. Con ella GCC ha escrito dos veces lo mismo, por las dos veces que se ha ejecutado:
+
+<Salida ejemplo="inicializacion/basura" paso="patron" />
+
+Ese número raro son cuatro bytes iguales, `FE FE FE FE`. Se eligen así para que quien lo vea en un depurador sepa de dónde viene.
+
+## Una partida que es una función
+
+<Desarrolla tema="analisis-mas-irritante" />
+
+Queremos crear siete partidas. Una necesita un `Reloj` y otra, unos puntos:
+
+<Codigo ejemplo="inicializacion/irritante" archivo="partidas.cpp" resalta="22-28" />
+
+<Predice id="cuantas-funciones" pregunta="`b`, con los paréntesis vacíos, es una función, como `casa` al principio. ¿Hay alguna más?">
+  <Opcion>No, las otras seis son objetos</Opcion>
+  <Opcion>Sí, una más</Opcion>
+  <Opcion correcta>Sí, dos más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/irritante" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+La `d` se lee como una función que recibe otra función, una sin parámetros que devuelve un `Reloj`. En la `g`, `int(puntos)` se lee como `int puntos`, un parámetro con unos paréntesis de más alrededor del nombre, que C++ permite. A esto se le llama el <Define id="analisis-mas-irritante">análisis más irritante</Define>.
+
+Cuando una línea se puede leer de dos maneras hace falta una regla, y la de la norma es que todo lo que pueda ser una declaración lo es <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.3, párr. 1" />. C++ no podía elegir la contraria, porque `Partida b();` ya declaraba una función en C.
+
+<Diseccion id="dis-analisis-irritante" />
+
+Los compiladores avisan sin que se les pida nada, y proponen el arreglo:
+
+<Salida ejemplo="inicializacion/irritante" paso="avisos" />
+
+El arreglo de siempre es rodear el argumento con otro par de paréntesis, como en `f`, porque un parámetro no se puede escribir así. Desde C++11 basta con usar llaves, como en `e` y en `c`, ya que ninguna función se declara con ellas.
+
+El error más peligroso de esta familia compila y no tiene que ver con funciones. `std::lock_guard<std::mutex>(cerrojo);` declara una variable llamada `cerrojo` en lugar de cerrar nada, y está contado en <C id="raii" a="el-guardián-sin-nombre">Liberar al salir del ámbito</C>.
+
+## Con paréntesis se construye y con igual se convierte
+
+<Desarrolla tema="directa-y-por-copia" />
+
+`T x(a);` y `T x = a;` dan casi siempre lo mismo. No hacen lo mismo. La primera pide construir un `T` con `a`, y se elige entre todos sus constructores. La segunda pide convertir `a` en un `T`, y los constructores marcados con `explicit` no se tienen en cuenta <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.1, párrs. 16.6.2 y 16.6.3" />, porque quien los escribió no quería que se usaran sin nombrarlos.
+
+En esta clase el constructor de los enteros es `explicit` y el de los decimales, no:
+
+<Codigo ejemplo="inicializacion/explicita" archivo="nota.cpp" resalta="4,5,9,10" />
+
+<Predice id="el-mismo-tres" pregunta="El 3 es un entero en las dos líneas. ¿Qué dice la segunda, `Nota b = 3;`?" ejemplo="inicializacion/explicita" paso="ejecutar">
+  <Opcion salida={'recibe un entero\nrecibe un entero'}>«recibe un entero», igual que la primera</Opcion>
+  <Opcion salida={'recibe un entero\nrecibe un decimal'}>«recibe un decimal»</Opcion>
+  <Opcion>No compila, porque el constructor de los enteros es `explicit`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/explicita" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+En la línea 10 el constructor de los enteros no existe. Queda el otro, y el 3 pasa a ser 3,0 para poder usarlo. Con llaves y un `=` delante cambia otra vez. Ahí sí se miran los dos, gana el `explicit`, y como no se puede usar es un error <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.8, párr. 1" />:
+
+<Salida ejemplo="inicializacion/explicita" paso="llaves" />
+
+Lo normal es encontrarse `explicit` en la biblioteca, y casi siempre donde construir sin querer sería caro o peligroso. `std::unique_ptr` se queda con lo que se le dé y lo libera al morir, así que no acepta un puntero que pasaba por allí:
+
+<Codigo ejemplo="inicializacion/explicita" archivo="dueno.cpp" resalta="3,4" />
+
+<Salida ejemplo="inicializacion/explicita" paso="dueno-gcc" />
+
+Cómo se diseñan estas conversiones se ve en <C id="conversiones">Conversiones y moldes</C>.
+
+## Llamar a una función también es inicializar
+
+<Desarrolla tema="llamar-es-inicializar" />
+
+Un parámetro es una variable que nace en cada llamada, y el argumento es su valor inicial. Lo que devuelve una función también es un objeto que nace. La norma mete las dos cosas en la misma bolsa que `T x = a;` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.1, párr. 14" />, y con eso se explican de una vez varias cosas que suelen aprenderse por separado.
+
+<Codigo ejemplo="inicializacion/llamar" archivo="pasar.cpp" resalta="11,12,15,17,19" />
+
+<Salida ejemplo="inicializacion/llamar" paso="pasar" />
+
+`leer(7)` se comporta como si dentro de `leer` pusiera `Nota n = 7;`. Hay una conversión, y nadie ha escrito `Nota`. En `leer(nota)` el parámetro nace como copia, y por eso cambiarlo dentro de la función no cambia el de fuera.
+
+En la línea 17 solo nace un objeto, aunque parezca que `crear` hace uno y después se copia. Lo que devuelve `return 5;` es directamente `nota`, que se construye en su sitio. Desde C++17 el lenguaje lo garantiza, y una clase que no se puede copiar se puede devolver:
+
+<Codigo ejemplo="inicializacion/llamar" archivo="unica.cpp" resalta="3,6,8" />
+
+<Salida ejemplo="inicializacion/llamar" paso="unica" />
+
+El resto de los casos, con los que siguen copiando o moviendo, están en <C id="mover">Mover un objeto</C>.
+
+Y si pasar un argumento es una inicialización por copia, un constructor `explicit` no vale para pasarlo. Es exactamente la misma regla de antes:
+
+<Codigo ejemplo="inicializacion/llamar" archivo="explicita.cpp" resalta="2,6,9,10" />
+
+<Salida ejemplo="inicializacion/llamar" paso="explicita-gcc" />
+
+Hay que escribir `leer(Nota{7})`. Es más largo, y en la llamada se ve que se está construyendo algo.
+
+## Las llaves prefieren una lista
+
+<Desarrolla tema="inicializacion-de-lista" />
+
+La <Define id="inicializacion-de-lista">inicialización de lista</Define> llegó en C++11 para que hubiera una sola forma que valiera en todas partes. Se puede usar con un número, un array, una clase, un argumento o un `return`. Para que `std::vector<int>{4, 6, 8}` fuera un vector con esos tres números hizo falta una clase de constructor nueva, el que recibe una `std::initializer_list`, y una regla que le diera preferencia.
+
+Con llaves se elige en dos vueltas <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.2.8, párr. 1" />. En la primera solo se miran esos constructores, con toda la lista como único argumento. Si alguno vale, se usa. Solo si no vale ninguno se da la segunda, con todos los demás. Unas llaves vacías se saltan la primera cuando hay un constructor sin argumentos.
+
+<Codigo ejemplo="inicializacion/llaves" archivo="elige.cpp" resalta="6,7,13-16" />
+
+<Predice id="dos-enteros-o-lista" pregunta="Hay un constructor que recibe exactamente dos enteros. ¿Lo usa `Bolsa b{1, 2}`?">
+  <Opcion>Sí, porque encaja sin ninguna conversión</Opcion>
+  <Opcion correcta>No, usa el de la lista de decimales</Opcion>
+  <Opcion>No compila, porque hay dos que valen</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/llaves" paso="elige" />
+
+  </Respuesta>
+</Predice>
+
+Los dos enteros se convierten en decimales y el otro constructor ni se mira. Con eso se entiende el principio del capítulo:
+
+<Diseccion id="dis-vector-con-llaves" />
+
+La preferencia es tan fuerte que puede elegir uno que no sirve. Aquí hay un constructor hecho a medida para un entero y un decimal, y otro que recibe una lista de `bool`:
+
+<Codigo ejemplo="inicializacion/llaves" archivo="cabezona.cpp" resalta="4,5,8,9" />
+
+<Salida ejemplo="inicializacion/llaves" paso="cabezona-gcc" />
+
+Un 80 se puede convertir en un `bool`, así que en la primera vuelta hay un candidato y se queda con él. Que la conversión pierda el valor se mira después, cuando ya no hay vuelta atrás.
+
+### Los textos que se comen a otros textos
+
+Con los vectores de textos hay otras dos sorpresas. Los tres vectores se escriben con llaves:
+
+<Codigo ejemplo="inicializacion/llaves" archivo="textos.cpp" resalta="6-8" />
+
+<Salida ejemplo="inicializacion/llaves" paso="textos" />
+
+`b{10}` tiene diez textos vacíos. Un 10 no se puede convertir en un `std::string`, así que en la primera vuelta no vale ninguno, y en la segunda está el constructor de cuántos. `c{10}` tiene un elemento. Una plantilla que escriba `std::vector<T> v{10};` hace una cosa u otra según qué sea `T`.
+
+La segunda aparece al poner las llaves dos veces:
+
+<Codigo ejemplo="inicializacion/llaves" archivo="doble.cpp" resalta="6" />
+
+<Predice id="llaves-dobles" pregunta="Compila sin avisos. ¿Cuántos elementos tiene el vector?">
+  <Opcion>2, porque las llaves de más no molestan</Opcion>
+  <Opcion>1, un vector dentro de otro</Opcion>
+  <Opcion correcta>Depende del compilador, porque el programa está mal</Opcion>
+  <Respuesta>
+
+Con GCC, el programa muere:
+
+<Salida ejemplo="inicializacion/llaves" paso="doble-gcc" />
+
+Con Clang escribe un 1.
+
+  </Respuesta>
+</Predice>
+
+Las llaves de fuera son la lista de textos, y tiene un solo elemento, `{"rojo", "azul"}`. Ese elemento es un `std::string` que se construye con dos punteros a letras, y hay un constructor para eso, el que recibe dónde empieza un trozo de texto y dónde acaba. Se copia todo lo que haya en la memoria desde la `r` de `"rojo"` hasta la `a` de `"azul"`, que son dos textos sin relación. Si el primero está antes en la memoria, sale un solo texto con los bytes que haya entre los dos. Si está después, el tamaño sale negativo y se pide una cantidad de memoria imposible.
+
+Una última limitación. Lo que va en la lista es un array de constantes, y los elementos se copian al vector <F id="07-spec-2026-eel-dcl-init-list" en="[dcl.init.list], párr. 5" />. Un tipo que no se puede copiar, como `std::unique_ptr`, no se puede poner en una, y hay que añadirlo con `push_back` o `emplace_back`.
+
+Con `auto` las llaves tienen su propia regla, y `auto x = {7};` no es un entero (<C id="deduccion-con-auto">Lo que deducen auto y decltype</C>).
+
+## Lo que no cabe entre unas llaves
+
+<Desarrolla tema="estrechamiento" />
+
+`int puntos = 7.9;` compila y guarda un 7, igual que en C. Las llaves no lo permiten, y es su mejor argumento. Una conversión que puede perder parte del valor se llama <Define id="estrechamiento">estrechamiento</Define>. La norma da la lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 7" />:
+
+- de un decimal a un entero;
+- de un decimal a otro con menos precisión, como de `double` a `float`;
+- de un entero a un decimal;
+- de un entero a otro en el que no caben todos los valores del primero;
+- de un puntero a un `bool`.
+
+Las tres del medio tienen una excepción, y es que no cuentan si el valor es una constante y cabe. Este guion prueba doce, con `n` y `p` como variables corrientes, un entero y un puntero:
+
+<Salida ejemplo="inicializacion/estrechar" paso="tabla" />
+
+`{65}` cabe en un `char` y el compilador lo sabe. `{n}` no, aunque `n` valga 65, porque podría valer otra cosa. `12.0` tampoco pasa a `int`, aunque no se pierda nada, porque la primera línea de la lista no tiene excepción.
+
+Las dos filas de `float` parecen contradecirse. 0,1 no se puede guardar exacto en un `float` y pasa. 16777217 tampoco, y se rechaza. Es que a una constante decimal solo se le pide estar dentro de los límites, y a una entera se le pide volver a ser la misma al convertirla de nuevo.
+
+En tres filas GCC se queda en un aviso. La norma exige que el compilador diga algo cuando un programa rompe una regla <F id="07-spec-2023-wg21-cpp23-n4950" en="§4.1.1, párr. 2.3" />, y con un aviso ya ha cumplido. <Epi c="observacion">Si el valor es una constante, GCC da un error, y si es una variable avisa y compila.</Epi> Un proyecto que compila limpio con GCC puede no compilar con Clang por esto.
+
+Cuando se quiere perder la parte que sobra, se escribe. `int puntos{static_cast<int>(7.9)};` compila, y quien lo lea sabe que es a propósito.
+
+## Clases que solo juntan datos
+
+<Desarrolla tema="agregados" />
+
+A una `struct` con unos cuantos miembros públicos y ningún constructor se le pueden dar los valores en orden, como a un array. Es un <Define id="agregado">agregado</Define>, y no hace falta escribirle nada más:
+
+<Codigo ejemplo="inicializacion/agregados" archivo="ajustes.cpp" resalta="3-7,14-17" />
+
+<Salida ejemplo="inicializacion/agregados" paso="ajustes" />
+
+Los miembros a los que no se da valor toman el que tengan en la clase, y si no tienen ninguno, como `completa`, quedan a cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.2, párr. 5" />. Con el nombre delante se puede elegir cuáles se dan. Es de C++20:
+
+<Diseccion id="dis-designadores" />
+
+En C los nombres se pueden poner en cualquier orden, repetir y usar con las casillas de un array. C++ solo los admite en el orden en que están declarados, porque los miembros se construyen en ese orden y si uno se calcula llamando a una función se notaría.
+
+<Codigo ejemplo="inicializacion/agregados" archivo="desorden.cpp" resalta="7" />
+
+<Salida ejemplo="inicializacion/agregados" paso="desorden" />
+
+<Epi c="observacion">Clang 21 lo compila con un aviso, y los pone en el orden de la clase.</Epi> En el borrador de hoy se pueden nombrar también los miembros de una <T id="clase-base" adelanto="la clase de la que otra toma sus miembros">clase base</T> <F id="07-spec-2026-eel-dcl-init-list" en="[dcl.init.list], párr. 3.1, ejemplo 2" />, y GCC lo apunta para su versión 17 <F id="07-spec-2026-gcc-cxx-status" en="P2287R6" />.
+
+Qué clases cuentan como agregados ha cambiado en casi todas las ediciones. Aquí está lo que admite GCC en cada una, y Clang da la misma tabla:
+
+<Salida ejemplo="inicializacion/agregados" paso="ediciones" />
+
+En la fila de `A() = default;` se pierde algo por el camino. Una clase con esa línea era un agregado hasta C++17, porque solo se miraba si alguien había escrito el cuerpo del constructor <F id="07-spec-2017-wg21-cpp17-n4659" en="§11.6.1, párr. 1" />. Desde C++20 basta con haberlo declarado para que deje de serlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.2, párr. 1.1" />. Un programa correcto deja así de compilar al pasar de una edición a otra. Se arregla borrando la línea, que no hacía falta.
+
+Los paréntesis valen con agregados desde C++20, y hacían falta por una razón práctica. `emplace_back` construye el elemento dentro del vector con lo que se le da, y por dentro usa paréntesis. Con un agregado no compilaba:
+
+<Codigo ejemplo="inicializacion/agregados" archivo="emplazar.cpp" resalta="3,7" />
+
+<Salida ejemplo="inicializacion/agregados" paso="emplazar" />
+
+## Cambiar lo que ya existe
+
+<Desarrolla tema="asignacion" />
+
+Asignar es otra operación. En un número cambia los bytes, y en una clase llama a `operator=`, que devuelve el objeto de la izquierda <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.19, párr. 1" />. Por eso se puede encadenar, y por eso se puede seguir trabajando con el resultado:
+
+<Codigo ejemplo="inicializacion/asignar" archivo="cadena.cpp" resalta="12,13,17" />
+
+<Salida ejemplo="inicializacion/asignar" paso="cadena" />
+
+`a = b = 5` se agrupa por la derecha, así que `b` recibe el 5 y `a` recibe `b`. En la línea 13, `a += 2` da el propio `a`, que después se multiplica. La 17 es un truco cómodo. A la derecha hay unas llaves vacías, que construyen una `Partida` recién nacida, y al asignarla la vieja vuelve a estar como el primer día.
+
+¿Qué se calcula antes, dónde se guarda o lo que se guarda?
+
+<Codigo ejemplo="inicializacion/asignar" archivo="orden.cpp" resalta="5,6,8" />
+
+<Salida ejemplo="inicializacion/asignar" paso="orden" />
+
+El lado derecho va primero, y es una regla de C++17. Antes no estaba decidido, y el mismo GCC con `-std=c++14` lo hace al revés:
+
+<Salida ejemplo="inicializacion/asignar" paso="orden-14" />
+
+Las demás reglas de este tipo están en <C id="orden-de-evaluacion">Precedencia no es orden</C>.
+
+No todo lo que se inicializa se puede asignar. A un `const`, a una referencia y a un array se les da un valor al nacer y ya no se les puede dar otro entero. Una clase con un miembro `const` o con una referencia tampoco tiene asignación, porque el compilador no sabría qué hacer con él.
+
+## El primer valor de un miembro
+
+<Desarrolla tema="miembros" />
+
+Un miembro puede recibir su primer valor en tres sitios:
+
+<Codigo ejemplo="inicializacion/miembros" archivo="nave.cpp" resalta="6,7,10,11" />
+
+<Predice id="numero-de-la-tercera" pregunta="`main` crea una nave, después otra con el número 70 y después una tercera sin decir nada. ¿Qué número lleva la tercera?">
+  <Opcion correcta>2</Opcion>
+  <Opcion>3</Opcion>
+  <Opcion>71</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/miembros" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+El valor escrito en la clase, `siguiente++`, es una expresión que se calcula cada vez que nace una nave, si nadie da otro. La segunda nave trae su número en la lista del constructor, y entonces el de la clase no se usa y la cuenta no se hace <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.3, párr. 10" />. Por eso la tercera es la 2.
+
+En la línea 11, `vidas = v;` va dentro del cuerpo. Es una asignación, y llega cuando `vidas` ya había nacido sin valor. Con un entero sale bien. Con un `std::string` se construiría uno vacío para tirarlo, y con un `const` o una referencia no compilaría.
+
+Los miembros nacen en el orden en que están declarados, se ponga como se ponga la lista. Con ejemplos y con el aviso que lo detecta, está en <C id="clases" a="los-miembros-se-inicializan-antes-de-la-primera-llave">Una clase y su invariante</C>.
+
+## Lo que ya tiene valor al arrancar
+
+<Desarrolla tema="estatica-y-dinamica" />
+
+Las variables que duran todo el programa se inicializan en dos fases <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.9.3.2, párr. 2" />. En la *estática* no se ejecuta nada. Las que tienen un valor que el compilador ha podido calcular lo llevan escrito en el ejecutable, y todas las demás están a cero. Después viene la *dinámica*, en la que se ejecutan las cuentas que quedaban, de arriba abajo en cada archivo.
+
+Entre las dos fases hay un momento en el que se puede ver el cero:
+
+<Codigo ejemplo="inicializacion/globales" archivo="antes.cpp" resalta="5-7,9" />
+
+<Predice id="corazones-antes-que-vidas" pregunta="`corazones` son dos por cada vida, y hay tres vidas. ¿Qué escribe?" ejemplo="inicializacion/globales" paso="antes">
+  <Opcion salida="3 6">3 6</Opcion>
+  <Opcion salida="3 0">3 0</Opcion>
+  <Opcion>Cualquier cosa, porque `vidas` aún no tiene valor</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="inicializacion/globales" paso="antes" />
+
+  </Respuesta>
+</Predice>
+
+La línea 6 se ejecuta antes que la 7. `vidas` todavía no vale 3, y sí vale algo, el cero de la primera fase. El resultado es siempre el mismo y no hay nada indefinido, lo que no lo hace menos sorprendente.
+
+Aquí basta con cambiar dos líneas de orden. Cuando `vidas` y `corazones` están en archivos distintos, nadie dice cuál va primero, y hay que recurrir a `constinit` o a una función. Está contado en <C id="evaluar-al-compilar" a="una-variable-que-llega-con-el-valor-puesto">Calcular al compilar</C>.
+
+Que el cero venga gratis se nota en el tamaño del ejecutable. Estas dos tablas miden lo mismo en memoria:
+
+<RayosX id="rx-inicializacion-a-cero-en-bss" />
+
+La primera va a `.bss`, una parte del archivo de la que solo se guarda cuánto mide. La segunda va a `.data`, con sus cuatro mil bytes escritos. Con cien mil enteros, el ejecutable pasa de 15 800 bytes a 415 816 por cambiar un cero por un uno:
+
+<Salida ejemplo="inicializacion/globales" paso="tamanos" />
+
+Qué hay en cada parte del archivo y quién pone esos ceros está en <C id="del-archivo-al-proceso">De un archivo a un proceso</C>.
+
+## Con cuál quedarse
+
+<Desarrolla tema="que-forma-usar" />
+
+Un curso de Stanford cierra el tema con un consejo de tres palabras, «Use uniform initialization!», que son las llaves, y da dos razones, que no dejan estrechar y que sirven en todas partes <F id="07-course-2026-stanford-cs106l-03" en="pp. 15 y 61" />. Las guías de C++ también las prefieren, con una excepción para los contenedores, donde la costumbre es usar llaves para los elementos y paréntesis para los tamaños <F id="07-guide-2026-isocpp-core-guidelines" en="ES.23" />.
+
+En contra está todo lo que hemos visto en el apartado de las listas. Las llaves significan una cosa u otra según los constructores que tenga la clase, y si alguien le añade mañana uno que reciba una lista, el código que ya estaba escrito con llaves cambia de significado sin tocarlo. Con paréntesis no pasa.
+
+La biblioteca estándar tuvo que elegir por todos en las funciones que construyen algo en nombre de otro, y eligió paréntesis <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.1.5, párr. 2" />:
+
+<Codigo ejemplo="inicializacion/fabricas" archivo="fabricas.cpp" resalta="6,8,9" />
+
+<Salida ejemplo="inicializacion/fabricas" paso="ejecutar" />
+
+`make_unique` y `emplace_back` hacen tres sietes. Con `push_back` las llaves las escribe uno mismo, y salen dos elementos.
+
+Un reparto que funciona:
+
+| Quieres | Escribe | Porque |
+|---|---|---|
+| Un número o un texto que tienes delante | `int vidas = 3;` | Se lee solo, y no hay nada que perder |
+| Algo vacío o a cero | `int puntos{};` | Nunca declara una función ni deja nada sin valor |
+| Una lista de elementos | `std::vector<int> v{4, 6, 8};` | Para eso están |
+| Un agregado | `Ajustes a{.alto = 1080};` | Se ve a qué miembro va cada valor |
+| Un tamaño, una repetición o cualquier otro argumento de un contenedor | `std::vector<int> v(3, 7);` | Los paréntesis no miran los constructores de lista |
+| Convertir un número que puede no caber | `char c{n};` | No compila hasta que alguien lo resuelva |
+
+Hay una costumbre que ahorra más errores que cualquiera de las filas, y es no declarar una variable hasta tener algo que ponerle <F id="07-guide-2026-isocpp-core-guidelines" en="ES.20" />.
+
+## Ejercicios
+
+<Ejercicio id="cuantos-hay" titulo="Cuántos hay en cada uno" tipo="lapiz">
+
+¿Cuántos elementos tiene cada uno? En los dos primeros, cuenta letras.
+
+<Codigo ejemplo="inicializacion/ejercicios" archivo="contar.cpp" resalta="6-12" />
+
+<Pista>
+
+En los que llevan llaves, pregúntate primero si lo que hay dentro puede ser una lista de elementos de ese tipo. Un 3 puede ser una letra.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="inicializacion/ejercicios" paso="contar" />
+
+`a` son tres equis. `b` son dos letras, la que tiene el número 3, que no se ve al escribirla, y una equis. `c` tiene tres ceros, y `d`, un 3.
+
+`e` tiene tres textos vacíos, porque un 3 no puede ser un texto y se pasa a la segunda vuelta. En `f` pasa igual, y el constructor que encaja con un 3 y una `"x"` es el de cuántos y cuál, así que son tres equis. En `g` los dos son textos, y es una lista.
+
+De `e` a `g` solo ha cambiado lo que hay entre las llaves, y en cada una se ha llamado a un constructor diferente.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="leer-un-archivo" titulo="Un vector que no lee nada" tipo="codigo">
+
+Este programa quiere leer todos los números de un archivo. No compila. Explica qué ha entendido el compilador en la línea 9 y arréglalo de dos maneras.
+
+<Codigo ejemplo="inicializacion/ejercicios" archivo="leer.cpp" resalta="9,10" />
+
+<Pista>
+
+Lee el tipo que da el mensaje de Clang. `Numeros(archivo)` puede ser un parámetro que se llama `archivo`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="inicializacion/ejercicios" paso="leer" />
+
+Ha declarado una función llamada `notas` con dos parámetros. El primero es un `Numeros` que se llama `archivo`, y el segundo, un puntero a una función sin parámetros que devuelve un `Numeros`. Es la `d` y la `g` del capítulo en la misma línea.
+
+<Codigo ejemplo="inicializacion/ejercicios" archivo="leida.cpp" resalta="9,12" />
+
+<Salida ejemplo="inicializacion/ejercicios" paso="leida" />
+
+Con unos paréntesis de más en el primer argumento ya no puede ser una lista de parámetros. Con llaves tampoco, y aquí son seguras, porque un iterador no se puede convertir en un `int` y el constructor de lista no vale. Con un vector de iteradores habría salido uno con dos elementos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="miembro-olvidado" titulo="Unas llaves vacías que no limpian" tipo="codigo">
+
+`Nave n{};` debería dejarlo todo a cero, y el `static_assert` de este programa dice que no. ¿Por qué? Cambia la clase para que ningún miembro pueda quedarse sin valor.
+
+<Codigo ejemplo="inicializacion/ejercicios" archivo="olvido.cpp" resalta="4,8,12" />
+
+<Pista>
+
+La inicialización por valor pone ceros si la clase no tiene un constructor escrito por alguien.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="inicializacion/ejercicios" paso="olvido" />
+
+Hay un constructor escrito a mano, así que `{}` se limita a llamarlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.1, párr. 9.1.1" />. Él se ocupa de `escudo` y no nombra `vidas`, que nace sin valor. Si se borrara el constructor, las mismas llaves pondrían un cero.
+
+Lo más seguro es dejar los valores en la propia clase:
+
+<Codigo ejemplo="inicializacion/ejercicios" archivo="recordado.cpp" resalta="2,3,11,12" />
+
+Los tienen todos los constructores que se escriban después, y sin ninguno la clase es un agregado, que deja cambiar solo lo que haga falta.
+
+Fíjate en cómo se ha encontrado. Al ejecutar, `vidas` habría podido valer cero por casualidad. El compilador sabe que nadie le ha dado un valor, y basta con pedirle que haga la cuenta.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="explicar-explicit" titulo="Un 10 que no se deja pasar" tipo="lapiz">
+
+La clase `Tamano` tiene un constructor `explicit Tamano(int)`. Di cuáles de estas líneas compilan y qué regla lo decide en cada una.
+
+1. `Tamano a(10);`
+2. `Tamano b{10};`
+3. `Tamano c = 10;`
+4. `Tamano d = {10};`
+5. `reservar(10);`, con `void reservar(Tamano);`
+6. `reservar(Tamano(10));`
+7. `return 10;` en una función que devuelve un `Tamano`
+
+<Pista>
+
+Separa las que son inicialización directa de las que son por copia. El párrafo de la norma que hace la lista de las segundas es el 14 de §9.4.1.
+
+</Pista>
+
+<Solucion>
+
+Compilan la 1, la 2 y la 6.
+
+En la 1 y la 2 hay inicialización directa, con paréntesis y con llaves, y se miran todos los constructores. En la 6, `Tamano(10)` también es directa. Lo que se pasa después ya es un `Tamano`, y no hay nada que convertir.
+
+La 3, la 5 y la 7 son por copia. El `=`, el argumento y el `return` están en la misma frase de la norma, así que `explicit` las prohíbe a las tres. La 4 es una lista con un `=`, que elige el constructor y lo rechaza por ser `explicit`.
+
+Con una sola palabra en el constructor se han cerrado cuatro sitios distintos, y quien la escribió no tuvo que pensar en ninguno.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="seis-formas" titulo="La fila que cambia" tipo="instrumento">
+
+En el instrumento, elige `std::vector<int>` y escribe `{65}`. Cambia una sola cosa cada vez, el tipo o la forma, y busca tres cambios que llamen a tres constructores distintos. ¿Hay algún tipo en el que las seis formas compilen?
+
+<Instrumento id="ins-que-inicializacion-es" />
+
+<Pista>
+
+Mira primero la columna de `T x = 65;` en la tabla del capítulo. Es la que más cosas rechaza.
+
+</Pista>
+
+<Solucion>
+
+Con `(65)` se llama al de cuántos, y salen 65 ceros. Con `{}`, al que no recibe nada. Cambiando el tipo a `std::string` y dejando `{65}`, al de la lista de letras.
+
+Un `int` compila en las seis. Las clases que lo consiguen son las que tienen un constructor de un entero sin `explicit` y otro sin argumentos, como la `Nota` del principio si se le añade el segundo.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="crear-una-ventana" titulo="Una ventana con muchas opciones" tipo="diseno">
+
+Una biblioteca crea ventanas con ocho opciones: título, ancho, alto, pantalla completa, sincronización vertical, muestras por píxel, icono y si se puede cambiar de tamaño. Casi todo el mundo cambia dos o tres. Decide cómo se crea una y escribe dos llamadas de ejemplo. Compara al menos un constructor con ocho parámetros, un agregado con nombres y un objeto con funciones que se encadenan. Piensa también qué pasa cuando se añada la novena opción.
+
+<Pista>
+
+Mira cada propuesta desde la llamada, que es donde se va a leer. `Ventana v("Caja", 800, 600, false, true, 4);` no dice qué es el 4.
+
+</Pista>
+
+<Solucion>
+
+Una respuesta posible.
+
+Un agregado `Opciones` con todos los valores puestos en la clase, y una función que lo recibe: `abrir({.titulo = "Caja", .ancho = 800});`. En la llamada se ve qué se cambia, lo demás tiene un valor razonable y ningún miembro se queda sin él. No hay que escribir ningún constructor.
+
+Tiene tres costes. Los nombres van en el orden de la clase, y si se cambia el orden las llamadas dejan de compilar, así que la novena opción se añade al final. No se puede comprobar nada mientras se rellena, y un ancho negativo hay que rechazarlo dentro de `abrir`. Y hace falta C++20.
+
+El constructor de ocho parámetros obliga a contar comas, y como hay varios `bool` y varios enteros seguidos, dos argumentos cambiados de sitio compilan igual. Se puede mejorar dando a cada cosa su tipo, como se ve en <C id="tipos-con-significado">Tipos que significan algo</C>.
+
+Las funciones encadenadas, `Ventana::nueva().titulo("Caja").ancho(800).abrir()`, admiten cualquier orden y pueden comprobar cada valor. Se paga escribiendo una función por opción. Merecen la pena si unas opciones dependen de otras.
+
+</Solucion>
+
+</Ejercicio>

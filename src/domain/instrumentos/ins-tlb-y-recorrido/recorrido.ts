@@ -40,8 +40,23 @@ export function cuantosAccesos(recorrido: Recorrido): number {
     : recorrido.filas * recorrido.columnas;
 }
 
-const enLaPosicion = (nombre: string, entero: number): Acceso => ({
-  nombre,
+/** Cuántas páginas ocupa lo que se lee, desde la 0 hasta la del último entero. */
+export function cuantasPaginas(recorrido: Recorrido): number {
+  const ultimo =
+    recorrido.forma === 'array'
+      ? recorrido.enteros - 1
+      : (recorrido.filas - 1) * recorrido.ancho + recorrido.columnas - 1;
+  return Math.floor(ultimo / ENTEROS_POR_PAGINA) + 1;
+}
+
+/** Cómo se escribe en C el entero que ocupa ese lugar, contando desde el principio. */
+export const nombreDe = (recorrido: Recorrido, entero: number): string =>
+  recorrido.forma === 'array'
+    ? `v[${entero}]`
+    : `a[${Math.floor(entero / recorrido.ancho)}][${entero % recorrido.ancho}]`;
+
+const enLaPosicion = (recorrido: Recorrido, entero: number): Acceso => ({
+  nombre: nombreDe(recorrido, entero),
   pagina: Math.floor(entero / ENTEROS_POR_PAGINA),
   byte: (entero % ENTEROS_POR_PAGINA) * BYTES_POR_ENTERO,
 });
@@ -49,15 +64,14 @@ const enLaPosicion = (nombre: string, entero: number): Acceso => ({
 /** La lectura que ocupa el lugar `numero`, contando desde 0. */
 export function leerAcceso(recorrido: Recorrido, numero: number): Acceso {
   if (recorrido.forma === 'array') {
-    const entero = (numero % porVuelta(recorrido)) * recorrido.paso;
-    return enLaPosicion(`v[${entero}]`, entero);
+    return enLaPosicion(recorrido, (numero % porVuelta(recorrido)) * recorrido.paso);
   }
   const { filas, columnas, ancho, orden } = recorrido;
   const [fila, columna] =
     orden === 'por-filas'
       ? [Math.floor(numero / columnas), numero % columnas]
       : [numero % filas, Math.floor(numero / filas)];
-  return enLaPosicion(`a[${fila}][${columna}]`, fila * ancho + columna);
+  return enLaPosicion(recorrido, fila * ancho + columna);
 }
 
 /** Cuántas lecturas seguidas caen en la misma página que la número `desde`, contándola a ella. */

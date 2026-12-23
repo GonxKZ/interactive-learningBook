@@ -1,8 +1,8 @@
 {
   "id": "primer-kernel/ej-tres-fallos",
-  "huella": "d1bbde1c07950aea6c67658f8e7375e4a90b8362d5fcf3c406748615c0d940b2",
+  "huella": "a0d0e3014d485f9c3c71099d947a24de5f865196b04040bd4554f1296e2260a0",
   "huellas": {
-    "manifiesto": "ebfa1dbabada794b9e4a9c7334528bddf0385c46c684d84b0f692d087cab2e41",
+    "manifiesto": "e683e23a27b2022bbd986b165a1d8754e19b6a44693d96ea55ad877d12b93387",
     "archivos": [
       {
         "nombre": "roto.cu",
@@ -14,12 +14,20 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T16:50:47.935Z",
+  "ejecutado": "2026-12-23T17:32:39.320Z",
   "herramientas": {
+    "compute-sanitizer": "Version 2026.3.0.0 (build 38855100) (public-release)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
     "linux": "Linux 7.0.0-48-generic",
     "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 49.99
   },
   "pasos": [
     {
@@ -28,6 +36,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "cudaSuccess. Doblados: 250 de 1000\n",
+      "errores": ""
+    },
+    {
+      "id": "sanitizador",
+      "orden": "compute-sanitizer --tool memcheck ./roto | head -9",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "========= COMPUTE-SANITIZER\n========= Invalid __global__ read of size 4 bytes\n=========     at dobla(float *, int)+0x90\n=========     by thread (250,0,0) in block (0,0,0)\n=========     Access to ‹A› is out of bounds\n=========     and is 1 bytes after the nearest allocation at ‹A-0x3e8› of size 1000 bytes\n=========     Saved host backtrace up to driver entry point at kernel launch time\n=========         Host Frame: main [0x8b73] in roto\n========= \n",
       "errores": ""
     },
     {

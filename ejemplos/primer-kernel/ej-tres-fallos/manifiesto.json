@@ -18,6 +18,17 @@
       }
     },
     {
+      "id": "sanitizador",
+      "titulo": "Lo que dice compute-sanitizer del programa roto",
+      "orden": "compute-sanitizer --tool memcheck ./roto | head -9",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "by thread (250,0,0) in block (0,0,0)"
+        }
+      }
+    },
+    {
       "id": "bien",
       "titulo": "Arreglado",
       "orden": "nvcc -std=c++20 -O3 -arch=sm_89 bien.cu -o bien && ./bien",
@@ -29,5 +40,5 @@
       }
     }
   ],
-  "determinista": true
+  "determinista": false
 }

@@ -1,0 +1,77 @@
+{
+  "id": "patrones-de-la-nube/eventos",
+  "huella": "5a6837472a50472c9c9d678ee62d5e202b38ef6512d58211d6395158b787c5bd",
+  "huellas": {
+    "manifiesto": "3b9acbaa9abfeba9b9d9d5531ac3c6c541aa6a233466ec675dd447749df55c28",
+    "archivos": [
+      {
+        "nombre": "puntos.py",
+        "huella": "0f6352bf8b741efcdc6992bc942a397badcc00b1d42c637f4c26a37c0562ac6a"
+      },
+      {
+        "nombre": "largo.py",
+        "huella": "ea3a4ebfa72c6c59cd368cd8d881127519a703b6e27e939ab8c695ba89ec6786"
+      },
+      {
+        "nombre": "mundo.py",
+        "huella": "2ddbaaf04eeee5c8dace365ca47014a95bcae6af82f98928dfbd153fc4df8c25"
+      },
+      {
+        "nombre": "versiones.py",
+        "huella": "7e1757ab45b4c33d12bc6b98a6ee447c755e4c66a085a3bc349fff3995feace8"
+      },
+      {
+        "nombre": "lectura.py",
+        "huella": "3b089dac9cf9793ab31cf5277ca5aeca698d32c7277273f9a6fa5dd64f49c9a6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:42.004Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "puntos",
+      "orden": "python3 puntos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ahora 1420\nel 1 de marzo 470\ncorregido 1300\nlo que creíamos el 1 de marzo 470\nlo que tenía el 1 de marzo 350\nA canjea 600\nB llega tarde, y tiene que volver a leer\nquedan 350\n",
+      "errores": ""
+    },
+    {
+      "id": "largo",
+      "orden": "python3 largo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los eventos ocupan 300048 bytes, y los puntos, 6\nsin instantáneas se aplican 10000\ncon una cada 100, son 99 y se aplican 100\n",
+      "errores": ""
+    },
+    {
+      "id": "mundo",
+      "orden": "python3 mundo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el día que pasó         (1420, 7.5) 4 correos\nsin cuidado             (1420, 6.6) 8 correos\nrepasando con las puertas (1420, 7.5) 4 correos\n",
+      "errores": ""
+    },
+    {
+      "id": "versiones",
+      "orden": "python3 versiones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin subirlos: [None, 950, 120, 950]\n  9495 km, el 2026-01-01    949 puntos\n  9500 km, el 2026-01-01   1899 puntos\n  1200 km, el 2026-01-01   2019 puntos\n  9500 km, el 2026-11-20   3206 puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "lectura",
+      "orden": "python3 lectura.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al día       {'Madrid-Lima': 2, 'Vigo-Bilbao': 1}\nrecién leído {'Madrid-Lima': 2, 'Vigo-Bilbao': 1}\nesperando    {'Madrid-Lima': 2, 'Vigo-Bilbao': 2}\n",
+      "errores": ""
+    }
+  ]
+}

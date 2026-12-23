@@ -1,4 +1,6 @@
 /** Por dónde sigue el tabulador después de pasar páginas. */
+import { hayDialogoEncima } from './encima.ts';
+
 const ENFOCABLES =
   'a[href], button:not(:disabled), summary, input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]';
 
@@ -21,6 +23,7 @@ export function llevarElTabulador({ paginas, siguiente, pagina, paginaDe, aLaVis
   document.addEventListener('keydown', (evento) => {
     if (evento.key !== 'Tab' || evento.defaultPrevented || evento.ctrlKey || evento.altKey || evento.metaKey)
       return;
+    if (hayDialogoEncima()) return;
     const foco = document.activeElement;
     const perdido = foco === null || foco === document.body || foco === paginas;
     if (pagina() === 1 || (!perdido && (!paginas.contains(foco) || aLaVista(foco)))) return;

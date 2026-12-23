@@ -7,6 +7,8 @@
  * construye el libro los arregle de una vez.
  */
 import type { DecisionDeAcceso } from '../catalogo/acceso.ts';
+import { comprobarAnadidas, marcarAnadidas } from '../catalogo/anadidas.ts';
+import type { ObraAnadida } from '../catalogo/anadidas.ts';
 import { defectosDeLasObras } from '../catalogo/coherencia.ts';
 import { corregirObras, defectosTrasCorregir } from '../catalogo/correcciones.ts';
 import type { CorreccionDeObra } from '../catalogo/correcciones.ts';
@@ -31,6 +33,8 @@ export interface Correcciones {
   readonly fichas: readonly FichaEscrita[];
   /** Lo que el catálogo dice mal de una obra, comprobado en su archivo. */
   readonly catalogo: readonly CorreccionDeObra[];
+  /** Las obras que el libro cita y la biblioteca no tiene. */
+  readonly anadidas?: readonly ObraAnadida[];
 }
 
 export interface BibliotecaPreparada {
@@ -38,7 +42,7 @@ export interface BibliotecaPreparada {
   readonly hipergrafo: Hipergrafo;
   /** Lo que se ha corregido en cada obra y en cada elemento del grafo, para que su página pueda decirlo. */
   readonly correcciones: ReadonlyMap<string, readonly CorreccionAplicada[]>;
-  /** Obras que todavía usan el texto del catálogo porque nadie ha escrito su ficha. */
+  /** Obras de la biblioteca que todavía usan el texto del catálogo porque nadie ha escrito su ficha. */
   readonly sinFicha: readonly IdRecurso[];
 }
 
@@ -50,7 +54,10 @@ export function prepararBiblioteca(datos: DatosOriginales, correcciones: Correcc
   const textos = corregirTextos(datos, correcciones.ortografia, correcciones.grafo);
   const obras = corregirObras(datos.obras, correcciones.catalogo);
   const grafo = traducirGrafo({ ...textos.datos, obras: obras.obras });
-  const catalogo = traducirCatalogo(obras.obras, correcciones);
+  const { anadidas = [] } = correcciones;
+  const sumadas = comprobarAnadidas(anadidas, obras.obras);
+  const catalogo = traducirCatalogo([...obras.obras, ...sumadas.obras], correcciones);
+  const recursos = marcarAnadidas(catalogo.recursos, anadidas);
   const problemas = [
     ...defectosDeLasObras(datos.obras),
     ...defectosDeIntegridad(datos),
@@ -58,17 +65,18 @@ export function prepararBiblioteca(datos: DatosOriginales, correcciones: Correcc
     ...obras.problemas,
     ...defectosTrasCorregir(obras),
     ...grafo.problemas,
+    ...sumadas.problemas,
     ...catalogo.problemas,
-    ...identificadoresALaVista(catalogo.recursos, grafo.hipergrafo),
+    ...identificadoresALaVista(recursos, grafo.hipergrafo),
   ];
   if (problemas.length > 0) return { ok: false, problemas };
   return {
     ok: true,
     valor: {
-      recursos: catalogo.recursos,
+      recursos,
       hipergrafo: grafo.hipergrafo,
       correcciones: new Map([...textos.correcciones, ...obras.anotaciones]),
-      sinFicha: catalogo.sinFicha,
+      sinFicha: catalogo.sinFicha.filter((id) => recursos.get(id)?.anadida === undefined),
     },
   };
 }

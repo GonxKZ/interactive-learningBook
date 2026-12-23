@@ -206,6 +206,10 @@
     color: var(--tinta-secundaria);
   }
 
+  .registro-hueco > b {
+    visibility: hidden;
+  }
+
   .registro-acceso[data-cambiada],
   .registro-copia[data-cambiada] {
     border-color: var(--acento);

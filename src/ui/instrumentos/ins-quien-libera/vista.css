@@ -81,7 +81,9 @@
     background: linear-gradient(var(--tinta-secundaria) 0 0) 0 50% / 0.5rem 1px no-repeat;
   }
 
+  /* Cómo acaba puede ocupar dos renglones. Tiene su sitio desde el principio. */
   .libera-cierre {
+    min-block-size: 2rem;
     font-family: var(--letra-interfaz);
   }
 
@@ -156,6 +158,10 @@
     border: var(--trazo) solid var(--tinta);
     background: var(--papel-elevado);
     box-shadow: 0 1px 2px var(--sombra-leve);
+  }
+
+  .libera-papelitos > [data-fuera] {
+    visibility: hidden;
   }
 
   .libera-papelitos > :is(code, [aria-pressed='true']) {

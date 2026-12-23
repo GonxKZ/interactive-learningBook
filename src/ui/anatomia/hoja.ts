@@ -38,21 +38,48 @@ export function arrastrarHoja(figura: HTMLElement, alSoltar: (cerrar: boolean) =
   });
 }
 
-/** Lo que ahora está puesto encima de la página: la hoja de la ficha o el paso de un recorrido. */
+/** Lo que se puede poner encima del dibujo, y cómo está colocado cuando lo está. */
+const TAPAS = [
+  ['.lamina__leyenda', 'fixed'],
+  ['.lamina__paso', 'sticky'],
+] as const;
+
+/** Lo que ahora está puesto encima del dibujo: la hoja de la ficha o el paso de un recorrido. */
 export function tapasDe(figura: HTMLElement): readonly Caja[] {
-  return [...figura.querySelectorAll<HTMLElement>('.lamina__leyenda, .lamina__paso')]
-    .filter((una) => !una.hidden && getComputedStyle(una).position === 'fixed')
-    .map(cajaDeElemento);
+  return TAPAS.flatMap(([selector, posicion]) => {
+    const una = figura.querySelector<HTMLElement>(selector);
+    return una === null || una.hidden || getComputedStyle(una).position !== posicion
+      ? []
+      : [cajaDeElemento(una)];
+  });
 }
 
+/** Hasta dónde se ve la página. Lo que tapa el dibujo está siempre pegado al borde de abajo. */
+const finDeLaVista = (figura: HTMLElement): number =>
+  innerHeight - Math.max(0, ...tapasDe(figura).map(({ alto }) => alto));
+
 /**
- * Desplaza la página lo justo para que la pieza se vea entre el borde de arriba y `limite`. Si no cabe,
- * se ve su comienzo, que es donde está su nombre.
+ * Cuánto hay que correr algo que va de `de` a `a` para que quede entre `desde` y `hasta`. Lo justo, y si no cabe se
+ * ve su comienzo, que es donde está su nombre.
  */
-export function asomar(pieza: Caja, limite: number): void {
-  const sobra = pieza.y + pieza.alto + AIRE - limite;
-  const falta = pieza.y - AIRE;
-  const top = falta < 0 ? falta : Math.min(Math.max(0, sobra), falta);
-  const deGolpe = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (Math.abs(top) >= 1) scrollBy({ top, behavior: deGolpe ? 'auto' : 'smooth' });
+function loQueFalta(de: number, a: number, desde: number, hasta: number): number {
+  const falta = de - AIRE - desde;
+  return falta < 0 ? falta : Math.min(Math.max(0, a + AIRE - hasta), falta);
+}
+
+const comoSeMueve = (): ScrollBehavior =>
+  matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+/** Desplaza la página para que la pieza se vea entera de arriba abajo, sin nada encima. */
+export function asomar(pieza: Caja, figura: HTMLElement): void {
+  const top = loQueFalta(pieza.y, pieza.y + pieza.alto, 0, finDeLaVista(figura));
+  if (Math.abs(top) >= 1) scrollBy({ top, behavior: comoSeMueve() });
+}
+
+/** Desliza el dibujo dentro de su marco para que la pieza se vea entera de lado a lado. */
+export function deslizar(pieza: Caja, sitio: HTMLElement): void {
+  const desde = cajaDeElemento(sitio).x + sitio.clientLeft;
+  const falta = loQueFalta(pieza.x, pieza.x + pieza.ancho, desde, desde + sitio.clientWidth);
+  // También si no falta nada: así se queda donde está, aunque el dibujo viniera deslizándose hacia otro sitio.
+  sitio.scrollTo({ left: sitio.scrollLeft + falta, behavior: comoSeMueve() });
 }

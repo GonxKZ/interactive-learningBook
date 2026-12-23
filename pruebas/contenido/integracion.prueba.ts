@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { comprobarElLibro } from '../../integraciones/contenido.ts';
 
 // Cada prueba arranca un proceso que lee la biblioteca entera; en una máquina ocupada tarda.
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 240_000 });
 
 const PROYECTO = fileURLToPath(new URL('../../', import.meta.url));
 

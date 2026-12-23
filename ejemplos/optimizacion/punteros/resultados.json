@@ -1,0 +1,37 @@
+{
+  "id": "optimizacion/punteros",
+  "huella": "92f08e83d8381c94ff34b0a91851cd8aea9e0a155a6d2fc1f9eb901e5306331c",
+  "huellas": {
+    "manifiesto": "03fc59fd89eacba8748025aa6586add08697e01dd2e33a02cd904f5e1e16898d",
+    "archivos": [
+      {
+        "nombre": "alturas.c",
+        "huella": "375feabaaefa1167f69fac1dd0c136d99a01f578fc640ea3509b7167bbdee0f2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:46:00.202Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -O0 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - alturas.c | sed -n '/^.L3:/,/^.L2:/p' | head -n -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".L3:\n\tmov\trax, QWORD PTR -8[rbp]\n\timul\trdx, rax, 28\n\tmov\trax, QWORD PTR -24[rbp]\n\tadd\trax, rdx\n\tmovss\txmm0, DWORD PTR 8[rax]\n\tmovss\txmm1, DWORD PTR -12[rbp]\n\taddss\txmm0, xmm1\n\tmovss\tDWORD PTR -12[rbp], xmm0\n\tadd\tQWORD PTR -8[rbp], 1\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizado",
+      "orden": "gcc -O1 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - alturas.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "alturas:\n\ttest\trsi, rsi\n\tjle\t.L4\n\tmov\trax, rdi\n\timul\trsi, rsi, 28\n\tadd\trdi, rsi\n\tpxor\txmm0, xmm0\n.L3:\n\taddss\txmm0, DWORD PTR 8[rax]\n\tadd\trax, 28\n\tcmp\trax, rdi\n\tjne\t.L3\n\tret\n.L4:\n\tpxor\txmm0, xmm0\n\tret\n",
+      "errores": ""
+    }
+  ]
+}

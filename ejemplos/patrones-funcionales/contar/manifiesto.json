@@ -1,0 +1,9 @@
+{
+  "id": "patrones-funcionales/contar",
+  "titulo": "Letras, líneas y palabras",
+  "archivos": ["recorridos.hpp", "a-mano.cpp", "por-partes.cpp", "wc.cpp", "cuesta.sh"],
+  "pasos": [
+    {"id": "cuesta", "titulo": "Por cada mil letras", "orden": "bash cuesta.sh", "espera": {"clase": "exito", "salida": {"contiene": "de una vez"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

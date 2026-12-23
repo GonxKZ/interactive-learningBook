@@ -1,0 +1,10 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/sumar",
+  "titulo": "Sumar lo que trae el lenguaje y sumar lo que se le añade",
+  "archivos": ["Sumar.java", "sumar.py"],
+  "pasos": [
+    { "id": "java", "titulo": "En Java", "orden": "java Sumar.java", "espera": { "clase": "exito", "salida": { "contiene": "43" } } },
+    { "id": "python", "titulo": "En Python", "orden": "python3 sumar.py", "espera": { "clase": "exito", "salida": { "contiene": "4 6" } } }
+  ],
+  "determinista": true
+}

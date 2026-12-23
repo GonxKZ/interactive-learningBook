@@ -1,0 +1,26 @@
+{
+  "id": "paquetes-y-lambdas/boton",
+  "titulo": "Un botón que falla al pulsarlo",
+  "determinista": true,
+  "archivos": [
+    "boton.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "boton",
+      "titulo": "Se compila sin avisos, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c boton.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "boton-clang",
+      "titulo": "Se compila sin avisos, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c boton.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

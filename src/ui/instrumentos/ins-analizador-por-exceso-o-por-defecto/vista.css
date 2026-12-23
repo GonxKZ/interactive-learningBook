@@ -36,8 +36,8 @@
 
   /* La función más larga tiene once líneas de hasta 31 letras. Cada una ocupa las once, y con las cortas nada se mueve. */
   .analizador .analizador__codigo {
-    /* Cada línea se toca con el dedo. */
-    --renglon: 1.5rem;
+    /* Cada línea se toca con el dedo. Dos renglones seguidos se reparten el borde, y 24 px justos no llegan. */
+    --renglon: 1.625rem;
     max-block-size: calc(11 * var(--renglon));
     margin: 0;
     overflow: hidden auto;
@@ -72,7 +72,7 @@
   }
 
   .analizador__leer {
-    min-block-size: 1.75rem;
+    min-block-size: 2.75rem;
     white-space: nowrap;
   }
 
@@ -81,7 +81,7 @@
   }
 
   .analizador__leer > button {
-    min-block-size: 1.75rem;
+    min-block-size: 2.75rem;
     margin: 0;
     border: 0;
     padding: 0;
@@ -232,6 +232,24 @@
     }
   }
 
+  /* Con la letra al doble los dos letreros no caben al lado: uno debajo del otro. */
+  @container vista (max-width: 12rem) {
+    .analizador__balanza {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--e1);
+    }
+
+    .analizador .analizador__lado {
+      justify-items: start;
+      border-inline: 0;
+      text-align: start;
+    }
+
+    .analizador .analizador__lado > .analizador__pesas {
+      flex-direction: row;
+    }
+  }
+
   /* Media página de un libro abierto: ancha y baja. El código a un lado y las fichas al otro. */
   @container vista (min-width: 26rem) {
     .analizador {
@@ -320,6 +338,13 @@
 
   .analizador[data-medio='papel'] > * {
     grid-area: auto;
+  }
+
+  /* Cada ficha lleva su código, y la línea más larga tiene 31 letras. */
+  .analizador[data-medio='papel'] .analizador__fichas {
+    grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+    grid-auto-rows: auto;
+    overflow: visible;
   }
 
   .analizador[data-medio='papel'] .analizador__ficha {

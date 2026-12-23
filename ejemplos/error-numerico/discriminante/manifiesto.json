@@ -1,0 +1,21 @@
+{
+  "id": "error-numerico/discriminante",
+  "titulo": "Dos soluciones que solo se separan con la FMA",
+  "archivos": [
+    "discriminante.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 discriminante.c -o discriminante -lm && ./discriminante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con la FMA:    raíz 1, soluciones -5000 y -5001"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

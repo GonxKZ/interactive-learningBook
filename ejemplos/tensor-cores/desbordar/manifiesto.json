@@ -1,0 +1,41 @@
+{
+  "id": "tensor-cores/desbordar",
+  "titulo": "Cuando la suma no cabe",
+  "archivos": [
+    "positivos.cu",
+    "por-la-mitad.cu"
+  ],
+  "pasos": [
+    {
+      "id": "positivos",
+      "titulo": "Matrices de 4096 con números positivos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 positivos.cu -lcublas -o positivos && ./positivos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^8\\.1 +\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 8000
+      }
+    },
+    {
+      "id": "por-la-mitad",
+      "titulo": "Una suma que da cero y pasa por 80 000",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-la-mitad.cu -lcublas -o por-la-mitad && ./por-la-mitad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^256 x 256, sin juntar las partes en FP16 +0 +0$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

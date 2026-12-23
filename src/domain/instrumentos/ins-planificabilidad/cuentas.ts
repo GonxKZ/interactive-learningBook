@@ -33,21 +33,30 @@ export interface Respuesta {
 export function tiempoDeRespuesta(tareas: readonly Pedida[], cual: number): Respuesta {
   const tarea = tareas[cual];
   if (tarea === undefined) return { pasos: [], cabe: true };
-  const urgentes = tareas.filter((_, i) => masFrecuente(tareas, i, cual));
   const pasos = [tarea.computo];
   let ultimo = tarea.computo;
   while (ultimo <= tarea.periodo) {
-    const rato = ultimo;
-    const nuevo = urgentes.reduce(
-      (suma, { computo, periodo }) => suma + Math.ceil(rato / periodo) * computo,
-      tarea.computo,
-    );
+    const nuevo = loQueQuitan(tareas, cual, ultimo).reduce((suma, { ms }) => suma + ms, tarea.computo);
     if (nuevo === ultimo) return { pasos, cabe: true };
     pasos.push(nuevo);
     ultimo = nuevo;
   }
   return { pasos, cabe: false };
 }
+
+export interface Quita {
+  readonly tarea: number;
+  readonly veces: number;
+  readonly ms: number;
+}
+
+/** Lo que le quitan a una tarea las más urgentes en un rato, si todas llegan al empezar. */
+export const loQueQuitan = (tareas: readonly Pedida[], cual: number, rato: number): readonly Quita[] =>
+  tareas.flatMap(({ computo, periodo }, tarea) => {
+    if (!masFrecuente(tareas, tarea, cual)) return [];
+    const veces = Math.ceil(rato / periodo);
+    return [{ tarea, veces, ms: veces * computo }];
+  });
 
 const divisor = (a: number, b: number): number => (b === 0 ? a : divisor(b, a % b));
 

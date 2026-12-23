@@ -366,7 +366,7 @@ const CPP: Estilo = { lenguaje: 'cpp' };
 /** Une dos trozos con un espacio solo si hace falta: `int` y `*p` sí; `int` y `[3]`, `*` y `p` no. */
 function unir(izquierda: string, derecha: string): string {
   if (izquierda === '' || derecha === '' || /^(?:\[|\.\.\.)/u.test(derecha)) return izquierda + derecha;
-  return /[\w>)]$/u.test(izquierda) ? `${izquierda} ${derecha}` : izquierda + derecha;
+  return /[\p{L}\p{N}_>)]$/u.test(izquierda) ? `${izquierda} ${derecha}` : izquierda + derecha;
 }
 
 function conCv(cv: Cv, nombre: string): string {

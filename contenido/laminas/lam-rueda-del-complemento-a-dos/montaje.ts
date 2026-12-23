@@ -244,7 +244,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       tono: negativo ? 0.6 : 0.1,
       luz: negativo ? luz : 0,
       aparte: [-0.06, sube(0.5) + 0.35, 0],
-      impresos: [{ texto: bits.slice(0, 1), en: [0, 0], cuerpo: 0.51, letra: 'codigo' }],
+      impresos: [{ texto: bits.slice(0, 1), en: [0, 0], cuerpo: 0.52, letra: 'codigo' }],
     },
     {
       ...suya,
@@ -255,7 +255,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       tono: 0.2,
       luz,
       aparte: [0, sube(0.5) + 0.18, 0],
-      impresos: [{ texto: bits.slice(1), en: [0, 0], cuerpo: 0.51, letra: 'codigo' }],
+      impresos: [{ texto: bits.slice(1), en: [0, 0], cuerpo: 0.52, letra: 'codigo' }],
     },
     {
       ...numero,
@@ -275,7 +275,7 @@ function marcaDeLaRueda(marca: number, { avance, doblada }: EstadoDeLaRueda): re
       mide: [0.94, 0.09, 0.72],
       aparte: [0, sube(0.35), 0],
       turno: TURNOS.fuera,
-      impresos: [{ texto: String(marca), en: [0, 0], cuerpo: 0.62, letra: 'codigo' }],
+      impresos: [{ texto: String(marca), en: [0, 0], cuerpo: 0.635, letra: 'codigo' }],
     },
   ];
 }

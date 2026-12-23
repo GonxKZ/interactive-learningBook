@@ -1,8 +1,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { numeroEscrito } from '../texto/numeros.ts';
 import { pieza, vinculo } from './_pruebas/nucleo.ts';
 import { indexarAnatomia } from './anatomia.ts';
-import type { Anatomia } from './anatomia.ts';
+import type { Anatomia, Cifra, Pieza } from './anatomia.ts';
 import { defectosDeRelato, destinosDe, partir, relatoDe } from './relato.ts';
 
 describe('partir', () => {
@@ -90,6 +91,15 @@ it('destinosDe reúne a dónde se puede ir desde un relato', () => {
 });
 
 describe('relatoDe', () => {
+  it('de una unión con una pieza que no existe no dice nada', () => {
+    const suelta = pieza('suelta', null, { union: { a: 'nadie', con: 'hilo', explicacion: 'Se pierde.' } });
+    const { apartados } = relatoDe(
+      suelta,
+      indexarAnatomia({ piezas: [suelta], relaciones: [], recorridos: [] }),
+    );
+    expect(apartados.map(({ titulo }) => titulo)).not.toContain('Con qué está unida');
+  });
+
   const cita = { recurso: 'la-guia', lugar: '§2, p. 3' };
   const cola = pieza('cola', null, {
     nombre: 'La *cola*, `rob`',
@@ -106,6 +116,7 @@ describe('relatoDe', () => {
       { nombre: 'Ancho', valor: '6', categoria: 'implementacion' },
     ],
     sinElla: 'Habría que parar.',
+    union: { a: 'nucleo', con: 'encaje', explicacion: 'Así no se mueve' },
     cita,
   });
   const anatomia: Anatomia = {
@@ -145,6 +156,7 @@ describe('relatoDe', () => {
         {
           titulo: 'Con qué está unida',
           parrafos: [
+            'Encaja en [nucleo](nucleo). Así no se mueve.',
             '[nucleo](nucleo), ‹adonde van sus datos›. Le da trabajo.{la-guia §2, p. 3}',
             '[nucleo](nucleo), ‹al mando de esto›. nucleo y cola.',
             'cola y nucleo.',
@@ -157,6 +169,31 @@ describe('relatoDe', () => {
         { titulo: 'Si faltara', parrafos: ['Habría que parar.'] },
       ],
     });
+  });
+
+  it('entre las cifras dice lo que ocupa y lo que cabe dentro', () => {
+    const cifras: readonly Cifra[] = [{ nombre: 'Ancho', valor: '6', categoria: 'implementacion' }];
+    const cabida: Pieza['cabida'] = [
+      { cuantos: 4096, de: 'conjuntos' },
+      { cuantos: 8, de: 'vías' },
+    ];
+    const enCifras = (datos: Partial<Pieza>) => {
+      const sola = pieza('sola', null, datos);
+      const { apartados } = relatoDe(sola, indexarAnatomia({ ...anatomia, piezas: [sola], relaciones: [] }));
+      return apartados.find(({ titulo }) => titulo === 'En cifras')?.parrafos;
+    };
+    expect(
+      enCifras({ cifras, cabida, ocupa: { regla: 'bits de la dirección', desde: 6, hasta: 11 } }),
+    ).toEqual([
+      'Bits de la dirección: 6 a 11.',
+      `Dentro caben: ${numeroEscrito(4096)} conjuntos × 8 vías.`,
+      'Ancho: 6.',
+    ]);
+    expect(enCifras({ ocupa: { regla: 'bits', desde: 0, hasta: 0 } })).toEqual(['Bits: 0.']);
+    expect(enCifras({ ocupa: { regla: 'direcciones', desde: '0x0', hasta: '0xffff' } })).toEqual([
+      'Direcciones: 0x0 a 0xffff.',
+    ]);
+    expect(enCifras({})).toBeUndefined();
   });
 
   it('cuenta en una frase lo que la une a varias por la misma razón, con las palabras de su matiz', () => {

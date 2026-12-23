@@ -8,9 +8,10 @@ import { crearResorte, evaluar } from '#dominio/fisica/resorte.ts';
 import type { Resorte } from '#dominio/fisica/resorte.ts';
 import {
   alReves,
-  encadenar,
   cuaternion,
+  encadenar,
   girar,
+  largo,
   limitar,
   mezcla,
   mezclaV,
@@ -23,7 +24,10 @@ import {
 import type { Cuaternion, Ejes } from '#dominio/montaje/algebra.ts';
 import { camaraDe } from '#dominio/montaje/camara.ts';
 import type { Mirada } from '#dominio/montaje/camara.ts';
+import type { Falta } from '#dominio/anatomia/falta.ts';
 import { distanciaDelCorte } from '#dominio/montaje/corte.ts';
+import { conFalta } from '#dominio/montaje/faltar.ts';
+import type { Fase } from '#dominio/montaje/faltar.ts';
 import { niveles as nivelesDe } from '#dominio/montaje/montaje.ts';
 import type { Corta, Corte, Montaje, Pose, Solido, V3 } from '#dominio/montaje/montaje.ts';
 import { NivelVivo } from './nivel.ts';
@@ -174,10 +178,56 @@ const LO_QUE_FUNDE = 0.18;
 const DE_SOBRA = 10;
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
 
+/**
+ * Cuándo pasa cada cosa al quitar una pieza, en segundos: se ven los hilos que la unen con lo demás, se levanta y se va.
+ * Después se apaga lo que ha dejado de funcionar, una tanda detrás de otra. Por muchas que sean, no tardan más que `tope`.
+ */
+const AL_QUITAR = { alzada: 0.7, ida: 1.1, primera: 1.5, entreTandas: 0.45, tope: 2.4 } as const;
+
+/** Hasta qué nivel se puede bajar cuando faltan unas piezas. */
+function honduraSin({ dentro }: Montaje, seVan: readonly string[]): number {
+  return dentro === undefined || seVan.includes(dentro.pieza) ? 0 : 1 + honduraSin(dentro.montaje, seVan);
+}
+
+/** Lo que falta en el dibujo y por dónde va el contarlo. */
+interface Quitada {
+  readonly falta: Falta;
+  reloj: number;
+  fase: Fase;
+  /** Cuántas tandas se han apagado ya. */
+  tandas: number;
+}
+
+/** Los grados entre los que se mueve la cámara: ni por debajo del suelo ni justo encima, donde se daría la vuelta. */
+const [MAS_BAJA, MAS_ALTA] = [2, 89];
+/** El sitio de la altura en `enLista`. */
+const ALTURA_DE_LA_POSE = 5;
+
+/** Una pieza que lleva el lector: por dónde la ha cogido y dónde tiene ahora el dedo. */
+interface Agarrada {
+  readonly quien: string;
+  readonly numeros: readonly number[];
+  /** En píxeles de la ventana. */
+  dedo: { readonly x: number; readonly y: number };
+  /** Del dedo al centro de la pieza, en píxeles del lienzo, y lo que medía de ancho el lienzo entonces. */
+  readonly desvio: readonly [x: number, y: number];
+  readonly ancho: number;
+  /** Lo lejos que está del ojo: se mueve en paralelo a la página. */
+  readonly fondo: number;
+  readonly desde: V3;
+  readonly unidas: readonly {
+    readonly numeros: readonly number[];
+    readonly parte: number;
+    readonly desde: V3;
+  }[];
+}
+
 /** Lo que una escena le pide a quien la pinta. */
 export interface Pintor extends Pick<Taller, 'gl' | 'mallas'> {
   readonly lienzo: HTMLCanvasElement;
   readonly sinMovimiento: boolean;
+  /** Si la tarjeta no puede con los cortes. */
+  readonly sinCorte: boolean;
   /** Que la pinte cuando toque. */
   readonly pedir: () => void;
   readonly pintarAhora: (escena: Escena, muestras: number, en: ((fraccion: number) => void) | null) => void;
@@ -216,10 +266,17 @@ export class Escena {
   private piezasSucias = true;
   private readonly quienes = new Map<number, { vivo: Vivo; nivel: NivelVivo }>();
   private destacadas: ReadonlySet<number> = new Set();
+  /** El último montaje que se le ha dado, con todas sus piezas. */
+  private entero: Montaje;
+  private quitada: Quitada | null = null;
+  /** Las que han dejado de funcionar y ya se ven en gris. */
+  private apagadas: ReadonlySet<number> = new Set();
   private readonly manos = new Map<
     number,
     { readonly ejes: readonly [Movil, Movil, Movil]; resorte: Resorte }
   >();
+  /** Las que se tienen cogidas: con dos dedos se pueden llevar dos. */
+  private readonly enManos: Agarrada[] = [];
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
   private readonly puntos: number | null;
@@ -251,6 +308,7 @@ export class Escena {
   ) {
     this.motor = motor;
     this.figura = figura;
+    this.entero = montaje;
     this.margen = margen;
     this.puntos = puntos ?? null;
     this.taller = {
@@ -285,7 +343,22 @@ export class Escena {
   /** Lleva cada sólido a su sitio en el montaje nuevo. */
   poner(montaje: Montaje, como: 'moviendo' | 'de-golpe' = 'moviendo'): void {
     if (this.retirada) return;
-    this.colocar(montaje, como === 'de-golpe' || this.motor.sinMovimiento);
+    this.entero = montaje;
+    this.colocar(this.comoSeVe(), como === 'de-golpe' || this.motor.sinMovimiento);
+    this.pedir();
+  }
+
+  /**
+   * Quita unas piezas y enseña qué pasa con lo demás, en el orden que diga `falta`. Con `null` las devuelve. Lo que se
+   * ponga mientras tanto sale también sin ellas.
+   *
+   * Si se está mirando dentro de algo que se va, hay que salir antes: hasta que se sale no se levanta.
+   */
+  quitar(falta: Falta | null): void {
+    if (this.retirada || falta === (this.quitada?.falta ?? null)) return;
+    this.quitada = falta === null ? null : { falta, reloj: 0, fase: 'unida', tandas: 0 };
+    this.apagar();
+    this.colocar(this.comoSeVe(), this.motor.sinMovimiento);
     this.pedir();
   }
 
@@ -333,38 +406,78 @@ export class Escena {
   }
 
   /**
-   * La coge el lector por el punto que ha tocado. Mientras la lleva, sigue al dedo con su inercia, y las que lleva
-   * unidas van detrás en la medida que diga `unidas` (0 se quedan, 1 van con ella).
+   * La coge el lector por el punto que ha tocado. Mientras la lleva, sigue al dedo con su inercia, aunque el dibujo cambie
+   * de tamaño o se mueva por debajo, y las que lleva unidas van detrás en la medida que diga `unidas` (0 se quedan, 1 van
+   * con ella). `null` si no se ve, o si ya la lleva otro dedo.
    */
   coger(quien: string, x: number, y: number, unidas: Readonly<Record<string, number>> = {}): Agarre | null {
     const hallada = this.centroDe(quien);
-    if (hallada === null) return null;
-    const { k, fondo } = hallada;
-    const { ejes, niveles } = this.situacion;
-    const { s, q } = niveles[k] ?? SIN_SITIO;
-    const { semi, ancho, alto } = this.motor.encuadre(this);
-    const juntas = Object.entries({ ...unidas, [quien]: 1 }).map(([una, parte]) => ({
-      parte,
-      numeros: this.elegidas(una),
-      desde: this.manoDe(this.elegidas(una)[0] ?? 0),
-    }));
-    const llevar = (dx: number, dy: number, resorte: Resorte): void => {
-      const enElAire = suma(
-        por(ejes.derecha, (dx * 2 * semi[0] * fondo) / ancho),
-        por(ejes.arriba, (-dy * 2 * semi[1] * fondo) / alto),
-      );
-      const paso = girar(por(enElAire, 1 / s), alReves(q));
-      for (const { parte, numeros, desde } of juntas)
-        this.llevar(numeros, suma(desde, por(paso, parte)), resorte, this.motor.sinMovimiento);
+    const suyos = this.elegidas(quien);
+    if (hallada === null || this.enManos.some(({ numeros }) => numeros.some((i) => suyos.includes(i))))
+      return null;
+    const desde = this.manoDe(suyos[0] ?? 0);
+    const centro = this.enLienzo(hallada.k, suma(hallada.centro, desde));
+    const dedo = this.enElDibujo(x, y);
+    const agarrada: Agarrada = {
+      quien,
+      numeros: suyos,
+      dedo: { x, y },
+      desvio: [centro.x - dedo[0], centro.y - dedo[1]],
+      ancho: this.motor.encuadre(this).ancho,
+      fondo: centro.fondo,
+      desde,
+      unidas: Object.entries(unidas)
+        .filter(([una]) => una !== quien)
+        .map(([una, parte]) => {
+          const numeros = this.elegidas(una);
+          return { numeros, parte, desde: this.manoDe(numeros[0] ?? 0) };
+        }),
     };
+    this.enManos.push(agarrada);
     return {
-      mover: (hastaX, hastaY) => llevar(hastaX - x, hastaY - y, DE_MANO),
+      mover: (hastaX, hastaY) => {
+        agarrada.dedo = { x: hastaX, y: hastaY };
+        this.seguirAlDedo(agarrada);
+      },
       soltar: (vuelve = true) => {
-        if (vuelve)
-          for (const { numeros } of juntas)
-            this.llevar(numeros, [0, 0, 0], DE_VUELTA, this.motor.sinMovimiento);
+        const cual = this.enManos.indexOf(agarrada);
+        if (cual === -1) return;
+        this.enManos.splice(cual, 1);
+        if (!vuelve) return;
+        for (const { numeros } of [agarrada, ...agarrada.unidas])
+          this.llevar(numeros, [0, 0, 0], DE_VUELTA, this.motor.sinMovimiento);
       },
     };
+  }
+
+  /** Lleva una pieza a donde está ahora el dedo que la sujeta, con la cámara y el tamaño que tiene ahora el dibujo. */
+  private seguirAlDedo({ quien, numeros, dedo, desvio, ancho, fondo, desde, unidas }: Agarrada): void {
+    const hallada = this.centroDe(quien);
+    if (hallada === null) return;
+    const ahora = this.motor.encuadre(this);
+    const [x, y] = this.enElDibujo(dedo.x, dedo.y);
+    const escala = ahora.ancho / ancho;
+    const donde = this.enElAire(x + desvio[0] * escala, y + desvio[1] * escala, fondo);
+    const va = resta(this.enNivel(hallada.k, donde), hallada.centro);
+    this.llevar(numeros, va, DE_MANO, this.motor.sinMovimiento);
+    const paso = resta(va, desde);
+    for (const una of unidas)
+      this.llevar(una.numeros, suma(una.desde, por(paso, una.parte)), DE_MANO, this.motor.sinMovimiento);
+  }
+
+  /** Un punto de la ventana, en píxeles del lienzo. */
+  private enElDibujo(x: number, y: number): readonly [x: number, y: number] {
+    const { left, top } = this.motor.lienzo.getBoundingClientRect();
+    return [x - left, y - top];
+  }
+
+  /** Lo que hay en un punto del lienzo a esa distancia, visto desde el ojo. Es lo contrario de `enLienzo`. */
+  private enElAire(x: number, y: number, fondo: number): V3 {
+    const { ejes } = this.situacion;
+    const { semi, desvio, ancho, alto } = this.motor.encuadre(this);
+    const derecha = ((x / ancho) * 2 - 1 - desvio[0]) * semi[0] * fondo;
+    const arriba = (1 - (y / alto) * 2 - desvio[1]) * semi[1] * fondo;
+    return suma(por(ejes.adelante, fondo), suma(por(ejes.derecha, derecha), por(ejes.arriba, arriba)));
   }
 
   /** Qué hay en un punto de la ventana. */
@@ -487,7 +600,7 @@ export class Escena {
   avanzar(lapso: number): boolean {
     // Si se pide menos movimiento a mitad de un viaje, lo que falta llega de golpe.
     const dt = this.motor.sinMovimiento ? DE_SOBRA : lapso;
-    let vivo = false;
+    let vivo = this.contarLoQueFalta(dt);
     let mira = this.aMano;
     this.aMano = false;
     const mover = (movil: Movil, resorte: Resorte): void => {
@@ -520,6 +633,7 @@ export class Escena {
       mover(nivel.gradosDeCorte, RESORTES.gradosDeCorte);
     }
     for (const nivel of this.niveles) if (nivel.avanzar(dt)) vivo = true;
+    for (const una of this.enManos) this.seguirAlDedo(una);
     for (const [i, { ejes, resorte }] of this.manos) {
       ejes.forEach((movil, eje) => {
         mover(movil, resorte);
@@ -528,16 +642,61 @@ export class Escena {
       if (ejes.every(({ valor, destino, velocidad }) => valor === 0 && destino === 0 && velocidad === 0))
         this.manos.delete(i);
     }
-    for (const i of this.piezas.values()) {
-      const meta = this.destacadas.has(i) ? 1 : 0;
-      const ahora = this.datosDePiezas[i * 4] ?? 0;
-      if (ahora === meta) continue;
-      const paso = this.motor.sinMovimiento ? 1 : dt * 7;
-      this.anotar(i * 4, limitar(ahora + Math.sign(meta - ahora) * paso));
+    const llevarA = (sitio: number, meta: number, cuanto: number): void => {
+      const ahora = this.datosDePiezas[sitio] ?? 0;
+      if (ahora === meta) return;
+      const falta = meta - ahora;
+      this.anotar(sitio, Math.abs(falta) <= cuanto ? meta : ahora + Math.sign(falta) * cuanto);
       vivo = true;
+    };
+    for (const i of this.piezas.values()) {
+      llevarA(i * 4, this.destacadas.has(i) ? 1 : 0, dt * 7);
+      llevarA(i * 4 + 1, this.apagadas.has(i) ? 1 : 0, dt * 3);
     }
     this.situacion = this.situar();
     return vivo;
+  }
+
+  /** Adelanta lo que se cuenta al quitar una pieza. Devuelve si todavía queda algo por contar. */
+  private contarLoQueFalta(dt: number): boolean {
+    const { quitada } = this;
+    if (quitada === null) return false;
+    const tandas = quitada.falta.caidas.at(-1)?.orden ?? 0;
+    if (quitada.fase === 'ida' && quitada.tandas === tandas) return false;
+    // Si está mirando dentro de lo que se va, se espera a que salga.
+    const queda = honduraSin(this.entero, quitada.falta.seVan);
+    const { hondura } = this.mandos;
+    hondura.destino = Math.min(hondura.destino, queda);
+    const dentro = hondura.valor > queda + 0.02 && !this.motor.sinMovimiento;
+    quitada.reloj = Math.min(quitada.reloj + dt, dentro ? AL_QUITAR.alzada - 0.01 : Infinity);
+    const { reloj } = quitada;
+    const fase = reloj >= AL_QUITAR.ida ? 'ida' : reloj >= AL_QUITAR.alzada ? 'alzada' : 'unida';
+    if (fase !== quitada.fase) {
+      quitada.fase = fase;
+      this.colocar(this.comoSeVe(), this.motor.sinMovimiento);
+    }
+    const entre = Math.min(AL_QUITAR.entreTandas, AL_QUITAR.tope / Math.max(1, tandas));
+    const van = Math.min(tandas, Math.max(0, Math.floor((reloj - AL_QUITAR.primera) / entre) + 1));
+    if (van !== quitada.tandas) {
+      quitada.tandas = van;
+      this.apagar();
+    }
+    return true;
+  }
+
+  private apagar(): void {
+    const { falta, tandas } = this.quitada ?? { falta: { caidas: [] }, tandas: 0 };
+    this.apagadas = new Set(
+      falta.caidas.flatMap(({ pieza, orden }) => (orden <= tandas ? this.elegidas(pieza) : [])),
+    );
+  }
+
+  /** El montaje que hay que pintar: el que se le ha dado, sin lo que se haya quitado. */
+  private comoSeVe(): Montaje {
+    if (this.quitada === null) return this.entero;
+    const { falta, fase } = this.quitada;
+    const despieces = this.niveles.map((_, k) => this.despieceDe(k));
+    return conFalta(this.entero, falta, fase, despieces);
   }
 
   /** Lo que se le ha hecho a cada pieza, o `null` si es lo mismo que la última vez que se pidió. */
@@ -557,8 +716,14 @@ export class Escena {
     );
   }
 
+  /** Si algún montaje de los que hay dice por dónde se corta. */
+  get sePuedeCortar(): boolean {
+    return this.niveles.some(({ montaje }) => montaje.corte !== undefined);
+  }
+
   /** Plano de corte de un nivel para una clase de sólidos, visto desde el ojo. */
   plano(k: number, corta: Corta): readonly [number, number, number, number] | null {
+    if (this.motor.sinCorte) return null;
     const corte = this.niveles[k]?.montaje.corte;
     const sitio = this.situacion.niveles[k];
     const mandos = this.porNivel[k];
@@ -655,8 +820,15 @@ export class Escena {
     for (const cual of Object.keys(RESORTES)) {
       if (!esMando(cual) || cual === 'hondura') continue;
       const valor = resto[cual];
-      if (valor !== undefined) yield [this.movilDe(cual, nivel), valor];
+      if (valor !== undefined)
+        yield [this.movilDe(cual, nivel), cual === 'sube' ? this.sinPasarse(valor) : valor];
     }
+  }
+
+  /** Lo que puede subir la cámara desde donde la deja la pose. Al volver atrás, el dibujo responde en el acto. */
+  private sinPasarse(sube: number): number {
+    const altura = this.porNivel[this.nivelActual()]?.pose.at(ALTURA_DE_LA_POSE)?.destino ?? 0;
+    return limitar(sube, MAS_BAJA - altura, MAS_ALTA - altura);
   }
 
   private colocar(montaje: Montaje, deGolpe: boolean): void {
@@ -705,6 +877,13 @@ export class Escena {
   }
 
   private llevar(numeros: readonly number[], donde: V3, resorte: Resorte, deGolpe: boolean): void {
+    // Con el dedo quieto se vuelve a pedir lo mismo en cada imagen: el dibujo tiene que poder pararse.
+    const yaVa = numeros.every((i) =>
+      this.manos
+        .get(i)
+        ?.ejes.every(({ valor, destino }, eje) => destino === donde[eje] && (!deGolpe || valor === destino)),
+    );
+    if (yaVa) return;
     for (const i of numeros) {
       const [x, y, z] = this.manoDe(i);
       const mano = this.manos.get(i) ?? { ejes: [quieto(x), quieto(y), quieto(z)], resorte };
@@ -755,10 +934,6 @@ export class Escena {
     return null;
   }
 
-  /**
-   * Lo que alumbra el dato: los sólidos encendidos más fuertes, como puntos de luz vistos desde el ojo. Los alargados
-   * se reparten en varios puntos. Cada uno, x, y, z y fuerza.
-   */
   /** De 0 a 1, cuánto le queda a una señal por apagarse. Lo que no es una señal vale siempre 1. */
   private seNotaLaSenal({ solido, ahora }: Vivo, escala: number): number {
     if (solido.senal !== true || solido.minimo === undefined) return 1;
@@ -767,6 +942,10 @@ export class Escena {
     return 1 - suave(SENAL_DESDE, SENAL_HASTA, (fino * escala * alto) / (semi[1] * solido.minimo));
   }
 
+  /**
+   * Lo que alumbra el dato: los sólidos encendidos más fuertes, como puntos de luz vistos desde el ojo. Los alargados
+   * se reparten en varios puntos. Cada uno, x, y, z y fuerza.
+   */
   luces(tope: number): Float32Array {
     const puntos: { p: V3; fuerza: number }[] = [];
     this.niveles.forEach((nivel, k) => {
@@ -774,23 +953,26 @@ export class Escena {
       const { d, s, q } = this.situacion.niveles[k] ?? SIN_SITIO;
       for (const vivo of nivel.vivos.values()) {
         const suya = vivo.solido.material === 'dato' ? 1 : (vivo.ahora[LUZ_DE_VIVO] ?? 0);
-        const luz = suya * this.seNotaLaSenal(vivo, s);
-        if (luz < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
-        const [o, x, y, , z] = nivel
-          .esquinas(vivo, this.despieceDe(k))
-          .map((p) => suma(girar(por(this.conMano(p, vivo.pieza), s), q), d));
-        if (o === undefined || x === undefined || y === undefined || z === undefined) continue;
-        const lados = [resta(x, o), resta(y, o), resta(z, o)].sort((a, b) => punto(b, b) - punto(a, a));
-        const [largo = o, ancho = o, fino = o] = lados;
-        const [l, w] = [Math.hypot(...largo), Math.hypot(...ancho)];
-        const desde = suma(o, por(suma(ancho, fino), 0.5));
+        if (suya < 0.02 || vivo.solido.copias?.luces !== undefined) continue;
+        const luz = suya * this.seNotaLaSenal(vivo, s) * (1 - (this.datosDePiezas[vivo.pieza * 4 + 1] ?? 0));
+        if (luz < 0.02) continue;
+        const [esquina, x, y, z] = nivel.ocupa(vivo, this.despieceDe(k));
+        let [mayor, ancho, fino] = [x, y, z];
+        if (punto(mayor, mayor) < punto(ancho, ancho)) [mayor, ancho] = [ancho, mayor];
+        if (punto(ancho, ancho) < punto(fino, fino)) [ancho, fino] = [fino, ancho];
+        if (punto(mayor, mayor) < punto(ancho, ancho)) [mayor, ancho] = [ancho, mayor];
+        const alOjo = (lado: V3): V3 => girar(por(lado, s), q);
+        const eje = alOjo(mayor);
+        const [l, w] = [largo(eje), largo(ancho) * s];
+        const enElEje = suma(esquina, por(suma(ancho, fino), 0.5));
+        const desde = suma(alOjo(this.conMano(enElEje, vivo.pieza)), d);
         // De lo que es más largo que el cuadro solo cuenta el trozo que se ve.
-        const enMedio = punto(resta(this.situacion.ejes.adelante, desde), largo) / (l * l || 1);
+        const enMedio = punto(resta(this.situacion.ejes.adelante, desde), eje) / (l * l || 1);
         const [t0, t1] = [limitar(enMedio - 0.9 / l), limitar(enMedio + 0.9 / l)];
         if (t1 <= t0) continue;
         const trozos = (t1 - t0) * l > w * 3 ? 5 : 1;
         for (let i = 0; i < trozos; i += 1) {
-          const p = suma(desde, por(largo, t0 + ((t1 - t0) * (i + 0.5)) / trozos));
+          const p = suma(desde, por(eje, t0 + ((t1 - t0) * (i + 0.5)) / trozos));
           const fuerza = (luz * (t1 - t0) * l * limitar(w, 0.006, 0.3)) / trozos;
           if (punto(p, p) < 9) puntos.push({ p, fuerza });
         }
@@ -861,7 +1043,7 @@ export class Escena {
         mira,
         distancia,
         grados: grados + this.mandos.gira.valor,
-        altura: this.camara?.altura ?? limitar(altura + this.mandos.sube.valor, 2, 89),
+        altura: this.camara?.altura ?? limitar(altura + this.mandos.sube.valor, MAS_BAJA, MAS_ALTA),
       },
       this.medida,
     );

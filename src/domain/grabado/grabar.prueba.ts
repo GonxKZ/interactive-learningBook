@@ -177,6 +177,31 @@ describe('una caja sola', () => {
   });
 });
 
+it('un letrero que no se lee a ninguna anchura no se imprime, y el que se lee a partir de una, lo dice', () => {
+  const placa = (id: string, x: number, cuerpo: number): Solido =>
+    caja(id, [x, 0, 0], [8, 1, 8], { impresos: [{ texto: id, en: [0, 0], cuerpo }] });
+  const medidas: number[] = [];
+  const { svg } = grabar(montaje([placa('grande', -9, 4), placa('mediano', 0, 2), placa('menudo', 9, 1)]), {
+    ancho: ANCHO,
+    alto: ALTO,
+    titulo: '',
+    desdeQueAncho: (alto) => {
+      medidas.push(alto);
+      return alto > 40 ? 0 : alto > 20 ? 640 : null;
+    },
+  });
+  expect(
+    [...svg.matchAll(/<text class="i"( data-desde="\d+")? [^>]*>(\w+)</gu)].map(([, a, b]) => [a, b]),
+  ).toEqual([
+    [undefined, 'grande'],
+    [' data-desde="640"', 'mediano'],
+  ]);
+  // Lo que se mide es el alto del renglón tal como se ve: una letra de la mitad mide la mitad, o casi.
+  const [menudo = 0, mediano = 0, grande = 0] = medidas.toSorted((a, b) => a - b);
+  expect(mediano / menudo).toBeCloseTo(2, 0);
+  expect(grande / mediano).toBeCloseTo(2, 0);
+});
+
 describe('lo que llega hasta detrás de quien mira', () => {
   const dado = caja('dado', [0, 0, 0], [4, 4, 4]);
   const deLado = (mide: number) => caja('suelo', [0, -1, 0], [mide, 1, mide]);
@@ -295,6 +320,17 @@ describe('una cara muy oscura', () => {
     expect(tonos(svg, 'r').filter((tono) => tono > 0.04 && tono < 0.12)).toEqual([]);
     const { svg: dePapel } = estampar([caja('una', [0, -4, 0], [10, 8, 10], { material: 'papel' })]);
     expect(deClase(dePapel, 'r s')).toEqual([]);
+  });
+});
+
+describe('la sombra que echa al despegarse de la página', () => {
+  it('es la de los cuerpos grandes, tal como caen en el papel, y sin los detalles', () => {
+    const [placa, patilla] = [caja('placa', [0, 0, 0], [20, 1, 12]), caja('patilla', [14, 0, 0], [1, 1, 1])];
+    const sola = estampar([placa]);
+    const contornos = leer(estampar([placa, patilla]).sombra);
+    expect(contornos).toHaveLength(1);
+    expect(Math.abs(area(contornos[0] ?? []))).toBeCloseTo(Math.abs(area(sola.silueta)), -2);
+    expect(leer(estampar([placa, caja('otra', [0, 0, 14], [10, 1, 8])]).sombra)).toHaveLength(2);
   });
 });
 

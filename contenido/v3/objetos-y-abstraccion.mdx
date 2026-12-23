@@ -1,0 +1,532 @@
+Por un puente pasan camiones y autobuses. Hay un peaje, y delante del peaje, una cola en la que esperan todos. Escribe la cola.
+
+Con los camiones no tiene misterio. Cada uno lleva apuntado quién va detrás, y para añadir uno se le apunta al último. Luego llegan los autobuses, que son otra clase de cosa porque de un autobús interesan los viajeros y de un camión las toneladas, y también se ponen a la cola. ¿A qué apunta entonces el que va delante de un autobús, a un camión o a un autobús? Puedes escribir la cola dos veces, y tres cuando lleguen las motos. O puedes hacer un vehículo con sitio para todo lo que podría ser, y tocarlo cada vez que aparezca uno nuevo.
+
+Dos noruegos, Kristen Nygaard y Ole-Johan Dahl, estaban pensando en ese puente en diciembre de 1966, y se les ocurrió otra cosa <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§3.1, p. 258" />. La llamaron poner un prefijo. Hoy la llamamos heredar.
+
+En los diez años siguientes se inventó casi todo lo que cuenta este capítulo, en cuatro sitios que no se pusieron de acuerdo. En Oslo querían simular colas. En Pittsburgh, dividir un programa sin arrepentirse. En el MIT, crear tipos. Y en Palo Alto, un ordenador que pudiera usar un niño. A los cuatro les preocupaba lo mismo, cómo cambiar algo en un programa grande sin tener que tocarlo entero.
+
+## Vehículos con vida propia
+
+<Desarrolla tema="procesos-de-simula-i" />
+
+Nygaard y Dahl trabajaban en el Centro Noruego de Cálculo. Estudiaban sistemas en los que se espera, como el de la salida de un aeropuerto, con programas que los imitaban. Hay dos maneras de contar una tarde en el peaje. Una es la lista de todo lo que pasa, por orden. La otra es contar la vida de cada vehículo por separado, desde que llega hasta que se va, y dejar que el ordenador las mezcle. La segunda se escribe mucho mejor:
+
+<Codigo ejemplo="objetos/peaje" archivo="peaje.py" region="vehiculo" />
+
+Está en Python, con una <T id="corutina" adelanto="una función que se para a la mitad y más tarde sigue por donde iba">corutina</T> para cada vehículo. En cada `yield` dice cuántos segundos va a estar sin hacer nada. Quien las mezcla es este bucle, que despierta siempre a la que toque antes:
+
+<Codigo ejemplo="objetos/peaje" archivo="peaje.py" region="agenda" />
+
+<Salida ejemplo="objetos/peaje" paso="ejecutar" />
+
+El autobús ha llegado en el segundo 3 y ha tenido que esperar al camión. Los tres vehículos existen a la vez, cada uno con su nombre, su `tarda` y el sitio por el que va.
+
+Esto no se podía hacer en ALGOL, que era su punto de partida. En <C id="algol-y-bloques" /> las variables de un bloque se borran al acabar el bloque, y lo último que se crea es lo primero que se va. Un vehículo tiene que seguir ahí cuando el que lo ha creado ya está a otra cosa, y se marcha cuando le toca. Lo primero que pensaron fue un programa que tradujera la simulación a ALGOL, y lo dejaron porque ALGOL obligaba a borrar los bloques en el orden contrario al de llegada. Dahl escribió entonces otra manera de repartir la memoria, con listas de trozos libres. Con eso, en febrero de 1964 ya tenían los procesos <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§2.3.2, p. 250" />. El lenguaje se llamó Simula.
+
+Dos años más tarde, un estudiante recién llegado a la Universidad de Utah se encontró la mesa llena de cintas y listados, con una nota. «Esto es el ALGOL de la 1108. No funciona. Haz que funcione». La documentación parecía noruego pasado al inglés palabra por palabra, y lo era. Él y otro desenrollaron el listado por el pasillo, veinticuatro metros, y lo leyeron a gatas. Lo más raro era el trozo que repartía la memoria, porque no usaba una pila <F id="05-1993-kay-hopl2-early-history-of-smalltalk" en="«Sketchpad and Simula»" />. El estudiante se llamaba Alan Kay, y volverá a salir.
+
+## Un bloque que no se va
+
+<Desarrolla tema="clase-de-simula-67" />
+
+Con Simula en marcha vieron que la gente lo usaba para algo que no esperaban. Escribían procesos que no hacían nada. Eran un puñado de variables con los procedimientos que las manejaban, y estaban ahí para que otros los usaran <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§3.1, p. 258" />. En el lenguaje siguiente, Simula 67, eso fue lo principal:
+
+```txt
+class cuenta(saldo); integer saldo;
+begin
+  procedure mete(n); integer n;
+    saldo := saldo + n;
+  procedure saca(n); integer n;
+    if n <= saldo then saldo := saldo - n
+end;
+
+ref(cuenta) una;
+una :- new cuenta(100);
+una.mete(20)
+```
+
+(Aquí no hay un compilador de Simula, así que estas líneas no están ejecutadas.) Se parece mucho a un procedimiento de ALGOL con otros dos dentro. La diferencia está en `new`. Al llegar a él se crea una activación del bloque, con su `saldo`, como al llamar a un procedimiento, y se ejecuta lo que haya entre `begin` y `end`. Al acabar no se borra. Quien ha escrito `new` recibe una referencia a ella, y con la referencia puede llamar a los procedimientos de dentro. El `:-` es para que se vea que lo que se copia es la referencia y no la cuenta.
+
+A lo que está escrito lo llamaron <Define id="clase">clase</Define>, y a cada activación que se crea con ella, objeto. «Proceso» ya no servía, porque muchos no hacían nada. En 1978 se quejaban de que mucha gente decía clase cuando quería decir objeto <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§3.1, p. 259" />.
+
+Falta algo que ahora parece inseparable de las clases. Con `una` en la mano se podía escribir `una.saldo := 1000` y saltarse los procedimientos. Una manera de prohibirlo fue lo último que se añadió al lenguaje, y la propuso un sueco, Jacob Palme, cuando se vio que en los programas grandes hacía falta <F id="05-2002-dahl-birth-of-object-orientation-simula" en="§4, p. 7" />.
+
+## La misma cola para todos
+
+<Desarrolla tema="subclases-desde-hoare" />
+
+Volvamos al puente. Tony Hoare había propuesto añadir a ALGOL registros con subclases. Un registro `vehículo` tendría lo común, y `camión` y `autobús` serían dos clases de vehículo con campos de más. A Nygaard y a Dahl les gustó, y pasaron el otoño de 1966 intentando adaptarlo sin conseguirlo, porque Hoare hablaba de datos y ellos necesitaban procesos con sus acciones. Además, la parte común tenía que poder escribirse sin saber para qué se iba a usar. Quien escribe la cola no ha oído hablar de camiones.
+
+La solución fue pegar. La cola necesita que cada uno lleve apuntado quién va detrás, y ese apunte es una clase pequeña. Al declarar los vehículos se pone su nombre delante, y cada objeto que se cree será de una pieza, con el apunte al principio y lo demás a continuación. Contaron que solían atacar cada idea nueva con violencia, para ver si aguantaba, y que con esta no hizo falta <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§3.1, pp. 258 y 259" />.
+
+C++ nació para tener en C las clases de Simula <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="§1, p. 1" />, y en él se escribe poniendo el nombre después de dos puntos. Primero la cola, que solo conoce enlaces:
+
+<Codigo ejemplo="objetos/capas" archivo="capas.cpp" region="a-mano" />
+
+`hueco` señala el sitio donde hay que apuntar al que llegue. Al principio es `primero`, y después, el `siguiente` del último. Y ahora los vehículos:
+
+<Codigo ejemplo="objetos/capas" archivo="capas.cpp" region="prefijos" />
+
+<Codigo ejemplo="objetos/capas" archivo="capas.cpp" region="usa" />
+
+<Salida ejemplo="objetos/capas" paso="ejecutar" />
+
+`mete` espera un enlace y le han llegado un camión y un autobús. Se puede porque los dos lo llevan dentro, en el mismo sitio. Clang enseña cómo queda un camión en la memoria, con el byte en el que empieza cada cosa:
+
+<Salida ejemplo="objetos/capas" paso="disposicion" />
+
+El enlace está en el byte 0, así que la dirección de un camión es también la de su enlace, y la cola puede ir de uno a otro sin enterarse de lo que hay detrás. Cuando lleguen las motos, se declara `struct moto : vehiculo` y la cola no se toca.
+
+A que una clase empiece teniendo todo lo de otra se le llama <Define id="herencia">herencia</Define>. En Simula se heredaban los parámetros, las variables, los procedimientos y también las acciones. Como el cuerpo de la clase de delante se podía partir en dos con la palabra `inner`, lo de la subclase se ejecutaba en medio, y así un proceso tenía escrito en un solo sitio lo que había que hacer al empezar y al acabar <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§3.2, p. 260" />.
+
+## Un procedimiento sin escribir
+
+<Desarrolla tema="atributos-virtuales" />
+
+En el peaje cada uno paga lo suyo. Aquí hay una función que cobra, y dos maneras de preguntar cuánto:
+
+<Codigo ejemplo="objetos/tarifa" archivo="tarifa.cpp" region="clases" />
+
+<Codigo ejemplo="objetos/tarifa" archivo="tarifa.cpp" region="cobra" />
+
+<Predice id="cobrar-a-un-camion" pregunta="¿Qué escribe `cobra` cuando se le da un camión?" ejemplo="objetos/tarifa" paso="ejecutar">
+  <Opcion salida="cuota 9, tarifa 9">`cuota 9, tarifa 9`</Opcion>
+  <Opcion salida="cuota 2, tarifa 9">`cuota 2, tarifa 9`</Opcion>
+  <Opcion salida="cuota 2, tarifa 2">`cuota 2, tarifa 2`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="objetos/tarifa" paso="ejecutar" />
+
+  `cobra` está escrita para vehículos. Con `cuota`, el compilador mira lo que pone en la declaración de `v` y elige la de `vehiculo`. Con `tarifa`, que lleva `virtual`, se espera a tener el objeto delante.
+
+  </Respuesta>
+</Predice>
+
+La palabra `virtual` es de Simula, y la idea llegó con prisas. El artículo que presentaba el lenguaje se mandó a finales de marzo de 1967 a los invitados a una conferencia, y no la menciona. La desarrollaron en abril y mayo. La conferencia empezó el 22 de mayo en Lysebu, a las afueras de Oslo, y allí repartieron otro papel con ella <F id="05-1978-nygaard-dahl-hopl1-development-of-simula" en="§3.2, pp. 259 y 260" />.
+
+Hacía falta por algo que dejamos atrás en el capítulo de ALGOL. Lo común a todos los vehículos se escribe sin saber cómo cobra cada uno, así que hay un hueco que alguien tiene que rellenar. En ALGOL se habría pasado un procedimiento como parámetro, y con objetos eso es peligroso, porque el parámetro pertenece a quien crea el objeto y el objeto puede durar más que él. Buscaban un parámetro que estuviera en sitio seguro, y el más seguro es el propio objeto. El hueco se rellena más abajo, en la subclase <F id="05-2002-dahl-birth-of-object-orientation-simula" en="§3, p. 6" />.
+
+El compilador puede preparar una tabla por clase con el procedimiento bueno de cada hueco, y al llamar se mira en la tabla del objeto. Dahl lo cuenta así, y es lo que hacen los compiladores de C++. Lo que cuesta se mide en <C id="herencia-y-despacho" />.
+
+## Pedir sin decir cómo
+
+<Desarrolla tema="mensajes-de-smalltalk" />
+
+Alan Kay entendió en aquel pasillo de Utah lo que hacía Simula, y vio otra cosa. Unos días antes había oído decir a Bob Barton, que diseñaba ordenadores, que las partes tenían que tener el mismo poder que el todo. Kay pensó en el todo como un ordenador entero. ¿Por qué partirlo en cosas más débiles, unos datos por aquí y unos procedimientos por allá? Se podía hacer con miles de ordenadores pequeños <F id="05-1993-kay-hopl2-early-history-of-smalltalk" en="«Sketchpad and Simula»" />. También había estudiado biología. Imaginaba células que protegen lo que llevan dentro y que solo se tratan mandándose mensajes, y al estilo de programar que salió de ahí lo llamó orientado a objetos <F id="05-1993-kay-hopl2-early-history-of-smalltalk" en="«Introduction» y «Abstract»" />.
+
+En el centro de investigación de Xerox en Palo Alto, en septiembre de 1972, presumió ante dos compañeros de que el lenguaje más potente del mundo se podía definir en una página. Le dijeron que lo demostrara. Fue a trabajar dos semanas a las cuatro de la mañana, y hacia el octavo día tenía una versión que parecía funcionar <F id="05-1993-kay-hopl2-early-history-of-smalltalk" en="§IV" />. Es el primer <Hito id="ms-1972-simula-smalltalk-oop">Smalltalk</Hito> de una serie que acabó en Smalltalk-80, que es del que hay un libro y el que se explica aquí.
+
+En Smalltalk hay objetos y mensajes. Un mensaje dice qué operación se quiere y no cómo hacerla. Eso lo decide quien lo recibe <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="p. 6" />. El trozo de programa que lo atiende es un <Define id="metodo">método</Define>, y está en la clase del receptor o en una de las de encima. Buscarlo son diez líneas:
+
+<Codigo ejemplo="objetos/mensajes" archivo="envia.py" region="clases" />
+
+<Codigo ejemplo="objetos/mensajes" archivo="envia.py" region="manda" />
+
+<Salida ejemplo="objetos/mensajes" paso="ejecutar" />
+
+La primera es directa. La última no la entiende nadie, y eso solo se sabe después de haber mirado en todas partes. Cuando pasa, Smalltalk le manda al mismo objeto otro mensaje, `doesNotUnderstand:`, con el que no se ha entendido dentro, para que haga con él lo que quiera <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="p. 61" />.
+
+La que importa es la segunda. `recibo` está escrito en `Vehiculo`, donde se cobra 2, y dentro pide la tarifa. ¿A quién se la pide?
+
+<Instrumento id="ins-mensaje-y-busqueda-de-metodo" escena="el-recibo-de-un-camion" />
+
+Se la pide al mismo objeto que ha recibido el mensaje, que en Smalltalk se llama `self`, y la búsqueda vuelve a empezar desde su clase. Quien escribió `recibo` no conocía los camiones y su método funciona con ellos. Es lo que hacía `virtual`, y aquí no hay que marcar nada, porque todos los mensajes se buscan así.
+
+Otras veces se quiere añadir algo a lo que ya hacía la clase de encima, y para eso está `super`:
+
+<Instrumento id="ins-mensaje-y-busqueda-de-metodo" escena="self-y-super" />
+
+Con `super` el receptor sigue siendo el mismo, y lo que cambia es dónde se empieza a buscar. Es fácil pensar que se empieza encima de la clase del objeto. Se empieza encima de la clase donde está escrito el método, que puede ser otra <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="pp. 63 a 65" />.
+
+## También el 3
+
+<Desarrolla tema="todo-es-un-objeto" />
+
+<Predice id="sumar-y-multiplicar-en-smalltalk" pregunta="En Smalltalk, `2 + 3 * 4` son dos mensajes. ¿Cuánto da?">
+  <Opcion>14</Opcion>
+  <Opcion correcta>20</Opcion>
+  <Opcion>No se puede escribir sin paréntesis</Opcion>
+  <Respuesta>
+
+  Al objeto 2 le llega el mensaje `+` con un 3, y contesta 5. Al 5 le llega `*` con un 4, y contesta 20. Los mensajes de este tipo se mandan de izquierda a derecha <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="pp. 28 a 30" />. Para el lenguaje, `*` es un nombre como otro cualquiera, y no hay motivo para que vaya antes.
+
+  </Respuesta>
+</Predice>
+
+En Smalltalk un número es un objeto y sumar es mandarle un mensaje. Una clase es otro objeto, y para crear una cuenta se le manda `new` a la clase. Tampoco hay un `if`, porque verdadero y falso son dos objetos y lo que se hace es mandarle a uno de ellos un mensaje con dos trozos de programa, para que ejecute el que le toque <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="pp. 13, 34 y 76" />. Con tan pocas reglas, lo que añades tú se usa igual que lo que venía puesto. Si haces una clase de fracciones, `+` funciona con ellas sin pedir permiso a nadie.
+
+A quien tiene que hacer que eso funcione le sale caro. Tomado al pie de la letra, para sumar dos números hay que buscar `+` en la clase del primero y crear en la memoria un objeto para el resultado, y eso cada vez que un bucle cuenta una vuelta. El libro de Smalltalk-80 explica cómo se evita. Los enteros pequeños no están en la memoria. La referencia mide 16 bits, y si el último es un 1, los otros quince son el propio número <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="p. 565" />. Para `+` y otros mensajes muy usados hay una instrucción especial, que antes de buscar nada mira si el receptor es uno de esos enteros y hace la cuenta <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="p. 618" />. Y las búsquedas que ya se han hecho se guardan, por si se repiten <F id="05-1983-goldberg-robson-smalltalk80-blue-book" en="p. 605" />.
+
+Python sigue siendo así en buena parte, y las tres ideas aparecen en otros lenguajes. Java prefirió dejar fuera los números. Un `int` no es un objeto, no tiene clase y no se le puede mandar nada. Cómo se han ido acelerando estas llamadas se cuenta en <C id="lenguaje-e-implementacion" />.
+
+## Lo que va a cambiar
+
+<Desarrolla tema="modulos-que-esconden-decisiones" />
+
+En la universidad Carnegie-Mellon, en Pittsburgh, a David Parnas le preocupaba otra cosa. Todo el mundo decía que un programa hay que dividirlo en módulos, y casi nadie decía por dónde. En 1972 lo explicó con un programa de una semana o dos de trabajo, y pidió que se mirase como si fuera grande <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 1054" />.
+
+El programa hace un índice. Recibe unos títulos, y de cada uno saca todas las versiones que salen al ir pasando la primera palabra al final. Después las ordena. Así un título se encuentra por cualquiera de sus palabras:
+
+<Salida ejemplo="objetos/kwic" paso="pasos" />
+
+La primera división es la que saldría de dibujar un esquema de lo que ocurre. Leer, girar, ordenar, escribir, y un módulo para cada paso:
+
+<Codigo ejemplo="objetos/kwic" archivo="por_pasos.py" region="pasos" />
+
+En la segunda no hay pasos. Un módulo guarda las líneas y contesta cuántas palabras tiene una y cuál es la tercera. Los demás solo preguntan:
+
+<Codigo ejemplo="objetos/kwic" archivo="por_decisiones.py" region="giros" />
+
+<Predice id="cambia-la-entrada" pregunta="Un día los títulos llegan en otro formato. ¿Qué división aguanta mejor ese cambio?">
+  <Opcion>La de los pasos, porque leer es un paso</Opcion>
+  <Opcion>La segunda, porque cada módulo esconde algo</Opcion>
+  <Opcion correcta>Igual las dos</Opcion>
+  <Respuesta>
+
+  En las dos hay un solo módulo que lee, y es el único que cambia. Parnas empieza por este ejemplo. Dividir de cualquier manera ya sirve para algo, y la diferencia está en los demás cambios.
+
+  </Respuesta>
+</Predice>
+
+Parnas hizo una lista de lo que probablemente cambiaría algún día y miró a cuántos módulos tocaba cada cosa <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="pp. 1055 y 1056" />:
+
+| Lo que cambia | Dividido en pasos | Dividido en decisiones |
+|---|---|---|
+| El formato en que llegan los títulos | Uno | Uno |
+| Guardar las líneas fuera de la memoria | Todos | El que las guarda |
+| Cómo se empaquetan las letras | Todos | El que las guarda |
+| Cómo se guardan los giros, o si se calculan al pedirlos | Los de girar, ordenar y escribir | El de los giros |
+| Ordenar poco a poco | El de ordenar y el de escribir | El de ordenar |
+
+La tercera fila se puede probar. Aquí el módulo de las líneas está escrito de dos maneras, una con todo el texto seguido y otra con una lista de palabras por título, y se elige al arrancar. `giro` y lo demás no se han tocado:
+
+<Salida ejemplo="objetos/kwic" paso="tira" />
+
+<Salida ejemplo="objetos/kwic" paso="listas" />
+
+En `por_pasos.py` hay que rehacer tres de las cinco funciones, `entrada`, `giros` y `leido`, porque las tres saben que cada título acaba en un `$`. Las otras dos se libran porque aquí solo pasan lo que les dan. En el programa de Parnas también el que ordena y el que escribe iban a mirar las letras por su cuenta.
+
+El criterio es empezar por la lista de decisiones difíciles, o que puedan cambiar, y hacer un módulo para esconder cada una <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 1058" />. Lo que el módulo deja ver es su <Define id="interfaz">interfaz</Define>, y hay que procurar que cuente lo menos posible de lo que hay dentro. Fíjate en que no hace falta ninguna palabra especial del lenguaje. Parnas lo había probado en clase con programas de FORTRAN, y bastaba con que todos respetasen el acuerdo. Esta manera de dividir se lleva a sistemas de verdad en <C id="dividir-un-sistema" />.
+
+## Un tipo como los que vienen de fábrica
+
+<Desarrolla tema="tipo-abstracto-en-clu" />
+
+Barbara Liskov había escrito también sobre módulos, y a finales de 1972 no estaba contenta con lo que se publicaba, tampoco con lo suyo. Decían las propiedades que debía tener un buen módulo, y no cómo encontrarlo. Se fijó en que muchos de los que se ponían de ejemplo eran, mirados de cerca, tipos de datos. Un programador ya sabe pensar en tipos. Usa `int` sin preguntarse cómo están puestos los bits, y suma porque hay una operación que suma <F id="05-1992-liskov-hopl2-history-of-clu" en="§2, p. 2" />.
+
+Un <Define id="tipo-abstracto-de-datos">tipo abstracto de datos</Define> es eso con los tipos que haces tú. Hay unos objetos y unas operaciones, y a los objetos solo se llega con las operaciones. El lenguaje que Liskov diseñó con tres estudiantes para probarlo es <Hito id="ms-1977-clu-abstract-data-types">CLU</Hito>. El nombre sale de *cluster*, que es como llamaba al trozo de programa donde está la representación junto con todo lo que puede tocarla.
+
+En C se consigue algo parecido con un <T id="tipo-opaco">tipo opaco</T>. Esto es un conjunto de números, visto desde fuera:
+
+<Codigo ejemplo="objetos/conjunto" archivo="conjunto.h" />
+
+La `struct` está anunciada y no se dice qué lleva. Hay dos maneras de hacerla. En una es una lista, y para saber si un número está se miran uno a uno:
+
+<Codigo ejemplo="objetos/conjunto" archivo="lista.c" />
+
+En la otra son 64 bits, y el bit 17 dice si está el 17:
+
+<Codigo ejemplo="objetos/conjunto" archivo="bits.c" />
+
+El programa que lo usa se compila igual con las dos y da lo mismo:
+
+<Codigo ejemplo="objetos/conjunto" archivo="uso.c" />
+
+<Salida ejemplo="objetos/conjunto" paso="lista" />
+
+<Salida ejemplo="objetos/conjunto" paso="bits" />
+
+Si alguien intenta mirar dentro, el compilador no le deja:
+
+<Codigo ejemplo="objetos/conjunto" archivo="mira.c" />
+
+<Salida ejemplo="objetos/conjunto" paso="mira" />
+
+Liskov conocía Simula y pensó en usarlo. Le faltaba esconder la representación, y le sobraba la herencia, que le parecía una distracción de lo que quería hacer <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.2, p. 7" />. CLU no la tiene. Hay además una diferencia que se nota menos. En Simula y en Smalltalk las operaciones son del objeto, y en Smalltalk cada uno solo ve lo suyo por dentro. En CLU son del tipo. Para unir dos conjuntos de bits hay que ver los dos a la vez, y con una operación del tipo es una sola instrucción, mientras que con un mensaje el que lo recibe ve sus bits y tiene que preguntarle al otro número por número. A cambio, el mensaje puede llegarle a un conjunto hecho de otra manera, y en un programa de CLU cada tipo solo puede estar hecho de una <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.4, p. 9" />.
+
+## Recorrer lo que no se ve
+
+<Desarrolla tema="iteradores-y-excepciones-de-clu" />
+
+Esconder la representación trae un problema. Un array se recorre con un índice, y una lista, siguiendo enlaces. ¿Cómo se recorre un conjunto, si no se sabe qué es? Se podría copiar todo en un array y devolverlo, y con un millón de números es un derroche.
+
+La respuesta de CLU se diseñó en un avión. El grupo volvía de Pittsburgh, donde habían visto un mecanismo parecido que les pareció demasiado complicado, y Russ Atkinson hizo uno más sencillo antes de llegar a Boston <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.10, p. 16" />. El conjunto tiene una operación que va dando los elementos de uno en uno, con `yield`, y un `for` que los recibe. Es lo que tiene ahora Python:
+
+<Codigo ejemplo="objetos/iterador" archivo="elementos.py" region="conjunto" />
+
+<Codigo ejemplo="objetos/iterador" archivo="elementos.py" region="usa" />
+
+`elementos` es a la manera de CLU. `con_cada_uno` hace lo mismo con una función corriente, a la que se le da lo que hay que hacer con cada número. Las dos escriben igual, y CLU por dentro se parecía más a la segunda. Cada `yield` llamaba al cuerpo del `for`, y bastaba con una pila. Lo que se pierde es ir por dos conjuntos a la vez, como aquí:
+
+<Codigo ejemplo="objetos/iterador" archivo="elementos.py" region="a-la-vez" />
+
+<Salida ejemplo="objetos/iterador" paso="ejecutar" />
+
+Liskov lo pone como ejemplo de lo que CLU no podía hacer. Python puede porque cada generador guarda por dónde va, y eso se explica en <C id="corutinas" />.
+
+Con los errores hay un problema del mismo estilo. Aquí hay una agenda hecha de dos maneras:
+
+<Codigo ejemplo="objetos/iterador" archivo="se_escapa.py" region="agendas" />
+
+A las dos se les pide el teléfono de Luis, que no está:
+
+<Salida ejemplo="objetos/iterador" paso="se-escapa" />
+
+Quien las usa se entera de si dentro hay un diccionario o una lista, y si escribe un `except KeyError`, su programa dejará de funcionar el día que alguien cambie una por la otra creyendo que no se nota desde fuera. En CLU, la descripción de una operación dice de qué maneras puede terminar, la normal y las demás. Si dentro salta una excepción y nadie la atiende, no sale con su nombre. Se convierte en una sola, `failure`, que quiere decir que algo ha ido mal y nada más <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.9, p. 15" />. Java tiene una parte de eso, las excepciones que hay que declarar con `throws`. En Python y en C++, si nadie la atiende, la excepción sigue subiendo con su nombre.
+
+## Un conjunto de lo que sea
+
+<Desarrolla tema="tipos-parametrizados-de-clu" />
+
+En CLU había arrays de enteros y arrays de letras, y Liskov quería que los tipos nuevos no fueran menos. Hacer un conjunto de cualquier cosa tiene una pega. Para saber si algo ya está dentro hay que compararlo con lo que hay, y no todo se puede comparar. Al principio pensaron en mirarlo al ejecutar. Después inventaron una cláusula que lo dice en la cabecera:
+
+```txt
+set = cluster [t: type] is create, member, size, insert, delete, elements
+      where t has equal: proctype (t, t) returns (bool)
+```
+
+Se lee casi como una frase. Un conjunto de `t`, donde `t` tiene una operación `equal` que recibe dos y contesta sí o no. Dentro del cluster no se puede usar nada de `t` que no esté en esa lista, y al hacer un conjunto de fechas el compilador comprueba que las fechas se pueden comparar, así que todo queda mirado antes de ejecutar <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, p. 13" />.
+
+En C++ se tardó mucho más en poder decirlo. Esta función busca algo en un vector, y no avisa de lo que necesita:
+
+<Codigo ejemplo="objetos/donde" archivo="tiene.hpp" region="sin" />
+
+Se usa con billetes, que no tienen `==`, y el compilador se queja de una línea que quien la usa no ha escrito:
+
+<Salida ejemplo="objetos/donde" paso="sin" />
+
+Desde 2020 se puede poner lo que se le exige:
+
+<Codigo ejemplo="objetos/donde" archivo="tiene.hpp" region="con" />
+
+<Salida ejemplo="objetos/donde" paso="con" />
+
+El error está ahora en la llamada, y dice qué le falta al billete. Hay todavía una diferencia con CLU. En C++ nadie comprueba que el cuerpo de `esta` se conforme con lo que ha pedido en la cabecera. Los conceptos tienen capítulo propio, <C id="conceptos" />, y los tipos con parámetros aparecen en el siguiente, <C id="inferencia-de-tipos" />.
+
+## Lo que se ve y lo que se ejecuta
+
+<Desarrolla tema="interfaz-y-metodo" />
+
+Ya están las dos mitades. Una es la interfaz, lo que se puede pedir. La otra es el método, lo que se ejecuta cuando se pide, que depende del objeto. En Java se escriben por separado:
+
+<Codigo ejemplo="objetos/interfaz" archivo="Figuras.java" region="interfaz" />
+
+<Codigo ejemplo="objetos/interfaz" archivo="Figuras.java" region="metodos" />
+
+<Codigo ejemplo="objetos/interfaz" archivo="Figuras.java" region="usa" />
+
+`implements` promete que el cuadrado tiene todo lo de `Figura`. `cuenta` no sabe qué figura le va a llegar. En Python solo está la segunda mitad. Se escriben los métodos y se confía en que estén:
+
+<Codigo ejemplo="objetos/interfaz" archivo="figura.py" />
+
+En C hay que hacerlo todo. La interfaz es una `struct` con <T id="puntero-a-funcion">punteros a función</T>, y cada figura lleva la dirección de la suya:
+
+<Codigo ejemplo="objetos/interfaz" archivo="figura.h" />
+
+<Codigo ejemplo="objetos/interfaz" archivo="figura.c" region="metodos" />
+
+Los tres programas escriben que hay un cuadrado de 9. Donde se separan es en lo que pasa si se te olvida `nombre`. Java no lo compila:
+
+<Salida ejemplo="objetos/interfaz" paso="falta-java" />
+
+Python crea el cuadrado sin problemas y se queja cuando alguien le pide el nombre:
+
+<Salida ejemplo="objetos/interfaz" paso="falta-python" />
+
+En C, el hueco de la tabla se queda a cero. Si se escribe `{area_cuadrado}`, GCC avisa con `-Wextra` de que falta uno. Si se pone el nombre del campo, `{.area = area_cuadrado}`, supone que los demás se han dejado vacíos a propósito y no dice nada, así que la primera noticia es que el programa salta a la dirección 0 y se muere:
+
+<Salida ejemplo="objetos/interfaz" paso="falta-c" />
+
+En la <T id="maquina-virtual-de-proceso" adelanto="el programa que ejecuta lo que produce el compilador de Java">máquina virtual</T> de Java se ve que pedir a través de una interfaz y pedir a través de una clase son dos cosas distintas:
+
+<RayosX id="rx-envio-de-mensaje-en-la-jvm" />
+
+## Heredar no basta
+
+<Desarrolla tema="heredar-y-ser-subtipo" />
+
+Una pila y una cola tienen los mismos métodos, uno que mete y otro que saca. En Java las dos pueden decir que son una bolsa:
+
+<Codigo ejemplo="objetos/subtipo" archivo="Sustituye.java" region="bolsa" />
+
+<Codigo ejemplo="objetos/subtipo" archivo="Sustituye.java" region="dos" />
+
+Y aquí hay dos funciones que reciben una bolsa. Una cuenta letras y la otra da la vuelta a una palabra:
+
+<Codigo ejemplo="objetos/subtipo" archivo="Sustituye.java" region="usos" />
+
+<Salida ejemplo="objetos/subtipo" paso="ejecutar" />
+
+Todo ha compilado. Con la cola, `alReves` devuelve la palabra tal como estaba. La cola hace lo que tiene que hacer. `alReves` pide una bolsa y cuenta con que salga lo último que entró, y eso una bolsa no lo promete.
+
+Liskov volvió sobre el asunto en 1994, con Jeannette Wing. Los tipos de los métodos, dicen, son una parte muy pequeña de lo que hace falta para que un programa esté bien. Lo que piden es que cualquier cosa que se pueda demostrar de los objetos de un tipo sea verdad también en los de sus subtipos <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="pp. 1811 y 1812" />. Se le suele llamar <Define id="principio-de-sustitucion">principio de sustitución</Define>. Su primer ejemplo es este mismo, el de la pila y la cola.
+
+Depende entonces de lo que se haya prometido:
+
+<Instrumento id="ins-sustitucion-de-liskov" escena="una-cola-en-dos-sitios" />
+
+Y las promesas no hablan solo de cada operación. Prueba con una bolsa a la que le cabe cada vez más:
+
+<Instrumento id="ins-sustitucion-de-liskov" escena="la-que-se-ensancha" />
+
+Con esa vara de medir caen cosas que parecían evidentes. Un array que se puede cambiar no es subtipo de una secuencia que no cambia, aunque tenga todos sus métodos, porque quien tiene la secuencia cuenta con encontrarla igual la próxima vez que mire. Un entero de 32 bits no es subtipo de uno de 64, porque hay sumas que al segundo le caben y al primero no <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="p. 1813" />.
+
+Heredar es otra cosa. Sirve para no escribir dos veces lo mismo, y Liskov señala que los lenguajes de objetos usan el mismo mecanismo para las dos <F id="05-1992-liskov-hopl2-history-of-clu" en="§4, p. 18" />. Se puede heredar el código de una lista para hacer una pila que no se comporte como una lista. Y se puede ser una figura, como el cuadrado de antes, sin heredar ni una línea.
+
+## Sin clases
+
+<Desarrolla tema="prototipos-de-self" />
+
+Si todo es un objeto y todo objeto es de una clase, la clase de los coches es un objeto y tiene que ser de otra clase, y esa también. Smalltalk-80 lo resuelve con unas clases de clases que, según una frase que recoge Kay, han confundido a muchos y quizá den más confusión que provecho <F id="05-1993-kay-hopl2-early-history-of-smalltalk" en="§VI" />.
+
+En 1987, David Ungar y Randall Smith propusieron quitarlas. En su lenguaje, Self, un objeto es un puñado de casillas con nombre, y en cada una hay un dato o un método. Una de ellas señala a otro objeto, el padre, y ahí se sigue buscando lo que no esté. Para hacer un objeto nuevo se copia uno que ya existe <F id="05-1987-ungar-smith-self-power-of-simplicity" en="pp. 2 y 3" />.
+
+JavaScript se hizo en 1995 con prisas y sin clases, y su autor tomó de Self, al que admiraba, la idea de que cada objeto tenga un enlace a otro del que recibe lo que no tiene <F id="05-2020-wirfsbrock-eich-hopl4-javascript-first-20-years" en="pp. 8 y 17" />. Así que se puede probar en él. `__proto__` es el padre, y para copiar hacen falta un objeto nuevo con el mismo padre y una copia de cada casilla:
+
+<Codigo ejemplo="objetos/prototipos" archivo="copia.mjs" region="clona" />
+
+<Codigo ejemplo="objetos/prototipos" archivo="copia.mjs" region="dos-ejes" />
+
+La ambulancia no paga, y es una sola. Con clases habría que escribir una para ella. Aquí se copia un coche y se le cambia lo que tiene distinto:
+
+<Codigo ejemplo="objetos/prototipos" archivo="copia.mjs" region="uno-raro" />
+
+Lo que tienen en común sigue estando en un solo sitio, y se cambia una vez para todos:
+
+<Codigo ejemplo="objetos/prototipos" archivo="copia.mjs" region="cambia-el-padre" />
+
+<Salida ejemplo="objetos/prototipos" paso="ejecutar" />
+
+Al coche y al camión les ha subido la tarifa. La ambulancia tiene la suya y ni se entera. La búsqueda es la de Smalltalk, y empieza un paso antes, en el propio objeto, porque ahí es donde puede haber algo distinto:
+
+<Instrumento id="ins-mensaje-y-busqueda-de-metodo" escena="uno-distinto" />
+
+En la lámina están Oslo, Palo Alto y el MIT, con lo que quería hacer cada uno y lo que pasó de unos a otros:
+
+<Lamina id="lam-tres-cunas-de-la-abstraccion" />
+
+## Lo que se nota desde fuera
+
+<Desarrolla tema="abstraccion-y-sus-fugas" />
+
+Una <Define id="abstraccion">abstracción</Define> es una promesa sobre lo que hace algo, que permite olvidarse de cómo lo hace. El conjunto de antes lo cumplía, con su lista o con sus 64 bits, y el programa que lo usaba no notó el cambio. Este otro sí lo nota:
+
+<Codigo ejemplo="objetos/conjunto" archivo="fuga.c" />
+
+<Salida ejemplo="objetos/conjunto" paso="fuga-lista" />
+
+<Salida ejemplo="objetos/conjunto" paso="fuga-bits" />
+
+En los bits solo caben números del 0 al 63, y en la lista, cien números cualesquiera. La cabecera decía que `conjunto_mete` devuelve falso si no ha podido, y no decía cuándo puede pasar. Los dos la cumplen y no son intercambiables. Se nota también en lo que tarda, porque la lista mira los números de uno en uno. Y se nota en lo que mide, porque quien solo ve la cabecera no sabe cuánto ocupa un `conjunto`, así que no puede declarar uno en la pila y hay que pedir memoria para cada uno.
+
+Algunas de estas fugas se tapan diciendo más. Si en la cabecera pone que caben los números del 0 al 63 y todos ellos a la vez, valen las dos versiones y nadie se lleva una sorpresa. Otras no se pueden tapar, y entonces conviene saber que están. Un programa que pregunta un millón de veces si algo está en el conjunto depende de lo que tarda, lo diga la interfaz o no.
+
+También se puede decir de más. Parnas repasa su división buena y se encuentra un error. Había prometido que los giros de cada título saldrían en un orden, el primero el original, el segundo con una palabra pasada, y así. Nadie lo necesitaba, y al prometerlo cerraba la puerta a una versión que los fuese dando ya ordenados, con la que sobraría el módulo que ordena <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 1056" />. Lo publicó en el mismo artículo, justo después de explicar el criterio.
+
+## Ejercicios
+
+<Ejercicio id="decisiones-de-una-agenda" titulo="Qué puede cambiar" tipo="lapiz">
+
+Vas a escribir una agenda para el móvil. Guarda contactos, los ordena por nombre, los busca mientras se escribe y los enseña.
+
+1. Divídela en pasos, como en la primera división de Parnas.
+2. Haz una lista de cinco cosas que podrían cambiar en los próximos años.
+3. Divídela de manera que cada una toque un solo módulo.
+4. Di qué funciones ofrece el módulo que guarda los contactos, y quita las que cuenten cómo los guarda.
+
+<Pista>
+
+Si en la cuarta te sale una función que devuelve «la lista de contactos», pregúntate qué puede hacer con ella quien la recibe.
+
+</Pista>
+
+<Solucion>
+
+1. Leer el archivo, ordenar, buscar y dibujar.
+2. Por ejemplo, dónde se guardan (un archivo, un servidor), qué datos tiene un contacto, cómo se ordenan los nombres en cada idioma, cómo se busca (por el principio, por cualquier letra) y el tamaño de la pantalla.
+3. Uno guarda, uno sabe qué es un contacto, uno compara dos nombres, uno busca y uno dibuja. El que busca pregunta al que guarda, y el que ordena, al que compara.
+4. Valen `añade`, `borra`, `cuántos` y `da el número n`, o una que los recorra. Devolver la lista de dentro deja que otros la cambien o cuenten con que es una lista. Si «da el número n» promete un orden, repite el error de Parnas, a no ser que alguien lo necesite.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="quien-contesta" titulo="Quién contesta" tipo="instrumento">
+
+Con el instrumento de los mensajes:
+
+1. ¿Cuántos sitios se miran al mandarle `recibo` a un frigorífico, con `super`?
+2. Borra `tarifa` de `Camion` y repite. ¿Qué contesta, y por qué?
+3. ¿Quién ha cambiado lo que paga un frigorífico, y qué tendría que haber mirado antes de hacerlo?
+4. Pasa a los prototipos. ¿Cuántos sitios más se miran, y en qué mensajes?
+
+<Pista>
+
+En la tercera, mira qué métodos dependen de que `Camion` tenga su `tarifa`.
+
+</Pista>
+
+<Solucion>
+
+1. Cinco. `recibo` se busca en `Frigorifico`, `Camion` y `Vehiculo`. `tarifa` empieza otra vez en `Frigorifico`, que la tiene, y la de `super` se encuentra en `Camion`.
+2. Contesta 5. La de `super` no está en `Camion`, sigue hasta `Vehiculo`, que da 2, y se le suman 3.
+3. Tú, al borrar una línea de `Camion`. El frigorífico sumaba 3 a lo que diera la clase de encima, y nada en `Camion` avisa de eso. Habría que haber mirado todas las clases que heredan de ella. Por eso Liskov no quiere que se herede código en programas en los que trabaja mucha gente <F id="05-1992-liskov-hopl2-history-of-clu" en="§4, p. 18" />.
+4. Uno más en cada mensaje que empieza desde abajo, porque se mira primero en el propio objeto. En `recibo` son dos, el mensaje de fuera y el de `self`. El de `super` empieza donde antes.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-conjunto-sin-tope" titulo="Un conjunto sin tope" tipo="codigo">
+
+Escribe una tercera versión del conjunto de C que admita cualquier `int` y no tenga tope, sin tocar `conjunto.h`.
+
+1. Compruébala con `uso.c` y con `fuga.c`.
+2. ¿Cuándo devuelve falso ahora `conjunto_mete`?
+3. Añade a la interfaz una operación que haga la unión de dos conjuntos. ¿Qué puede ver esa función que no puede ver `uso.c`? ¿Funcionaría con un conjunto de lista y otro de bits?
+
+<Pista>
+
+La `struct` puede guardar un puntero a los números, cuántos hay y cuántos caben, y pedir más sitio con `realloc`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="objetos/conjunto" archivo="crece.c" />
+
+<Salida ejemplo="objetos/conjunto" paso="fuga-crece" />
+
+1. Con `uso.c` da lo mismo que las otras dos. Con `fuga.c` caben el 1967 y los mil que se intentan.
+2. Cuando no hay memoria. Sigue siendo una fuga, aunque sea difícil encontrarla.
+3. Está en el mismo archivo que la `struct`, así que ve lo de dentro de los dos, como en un cluster de CLU. No funcionaría con uno de cada clase, y ni siquiera se puede intentar, porque en un programa solo se enlaza una de las versiones. Para mezclarlas habría que llegar a los números con las operaciones, sin mirar dentro, y que cada conjunto llevase la tabla de las suyas, como las figuras.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuadrado-y-rectangulo" titulo="El cuadrado y el rectángulo" tipo="diseno">
+
+Un rectángulo tiene `ancho`, `alto`, `cambia_ancho` y `cambia_alto`. Alguien hace un cuadrado que hereda de él, y para que siga siendo un cuadrado, cambiar un lado cambia los dos.
+
+1. Escribe una función que reciba un rectángulo y falle con el cuadrado.
+2. ¿Qué propiedad del rectángulo ha dejado de ser verdad? Escríbela.
+3. Quita `cambia_ancho` y `cambia_alto`, de manera que los rectángulos no se puedan cambiar. ¿Es ahora el cuadrado un subtipo?
+4. En matemáticas todo cuadrado es un rectángulo. ¿Qué tiene de distinto el del programa?
+
+<Pista>
+
+Piensa en lo que esperas que valga el alto después de haber cambiado el ancho.
+
+</Pista>
+
+<Solucion>
+
+1. Una que ponga el ancho a 5 y el alto a 4 y compruebe que el área es 20. Con el cuadrado sale 16.
+2. Que cambiar el ancho no cambia el alto. Seguramente nadie la escribió, y quien usa rectángulos cuenta con ella. Si el rectángulo hubiera avisado de que el otro lado puede moverse, el cuadrado valdría.
+3. Sí. Todo lo que se puede preguntar a un rectángulo que no cambia se le puede preguntar a un cuadrado, y las respuestas cumplen lo mismo.
+4. Que cambia. Los de las matemáticas son siempre el mismo, y allí hacer otro más ancho es hablar de otro rectángulo. Con objetos que se modifican hay más cosas que demostrar, y más maneras de incumplirlas.
+
+</Solucion>
+
+</Ejercicio>

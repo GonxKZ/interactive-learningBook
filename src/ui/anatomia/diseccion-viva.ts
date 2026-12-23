@@ -9,6 +9,7 @@
 import type { Caja } from '../editorial/cliente/colocar.ts';
 import { ponerVuelta } from '../libro/vuelta.ts';
 import type { Vuelta } from '../libro/vuelta.ts';
+import { anclaDe } from './ancla.ts';
 import { dondeCae } from './donde-cae.ts';
 
 const MARGEN = 8;
@@ -114,7 +115,7 @@ export class DiseccionViva extends HTMLElement {
 
   /** En su propia página, `#bucle/while` lleva a esa pieza. Dentro de un capítulo, el ancla es otra. */
   #notaDelAncla(): HTMLElement | undefined {
-    const ancla = decodeURIComponent(location.hash.slice(1));
+    const ancla = anclaDe(location.hash);
     if (ancla === '') return undefined;
     const enSuPagina = this.dataset['modo'] === 'pagina' ? this.#notaDe(ancla) : undefined;
     return enSuPagina ?? this.#notas().find(({ id }) => id === ancla);

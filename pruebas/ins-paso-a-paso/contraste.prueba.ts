@@ -42,40 +42,35 @@ const FUERA = [
 ];
 
 describe('cada nombre con cada clase de operandos, contra el ensamblador de GNU', () => {
-  const [version = '', ...renglones] = lineasDe('rejilla.txt', 'REJILLA');
-  const casos = renglones.map((renglon) => {
-    const espacio = renglon.indexOf(' ');
-    const texto = renglon.slice(espacio + 1);
-    return { gnu: renglon.slice(0, espacio), texto, aqui: ensamblar(texto.replaceAll(' ; ', '\n'), 0) };
-  });
+  const [version = '', ...casos] = lineasDe('rejilla.txt', 'REJILLA');
 
   it('la muestra dice qué versión ha contestado', () => {
     expect(version).toMatch(/^# GNU assembler .*\d\.\d+.*, as -march=/u);
     expect(casos.length).toBeGreaterThan(5000);
   });
-  it('lo que se admite aquí también lo admite GNU, y con los mismos bytes', () => {
-    const distintas = casos.flatMap(({ gnu, texto, aqui }) => {
-      if (aqui.tipo !== 'listo') return [];
-      const bytes = enTexto(aqui.lineas[0]?.bytes ?? []);
-      return bytes === gnu ? [] : [`${texto}: ${bytes}, y GNU ${gnu}`];
+  // Se ensambla todo dentro de la prueba. Fuera, la mutación tendría que recargar el archivo con cada mutante.
+  it('lo que se admite aquí también lo admite GNU, con los mismos bytes, y cada rechazo se explica', () => {
+    const distintas: string[] = [];
+    const fuera: string[] = [];
+    const mudos: string[] = [];
+    for (const caso of casos) {
+      const espacio = caso.indexOf(' ');
+      const [gnu, texto] = [caso.slice(0, espacio), caso.slice(espacio + 1)];
+      const aqui = ensamblar(texto.replaceAll(' ; ', '\n'), 0);
+      if (aqui.tipo === 'listo') {
+        const bytes = enTexto(aqui.lineas[0]?.bytes ?? []);
+        if (bytes !== gnu) distintas.push(`${texto}: ${bytes}, y GNU ${gnu}`);
+        continue;
+      }
+      const motivos = aqui.errores.map(({ motivo }) => motivo);
+      if (!motivos.every((motivo) => /^\S+ .*\S\.$/u.test(motivo))) mudos.push(texto);
+      if (gnu !== '-' && !motivos.some((motivo) => motivo.includes('no cabe'))) fuera.push(texto);
+    }
+    expect({ distintas, mudos, fuera: fuera.toSorted() }).toEqual({
+      distintas: [],
+      mudos: [],
+      fuera: FUERA.toSorted(),
     });
-    expect(distintas).toEqual([]);
-  });
-  it('lo que GNU admite y aquí no es un número recortado o algo de una lista corta', () => {
-    const fuera = casos.flatMap(({ gnu, texto, aqui }) =>
-      gnu === '-' || aqui.tipo === 'listo' || aqui.errores.some(({ motivo }) => motivo.includes('no cabe'))
-        ? []
-        : [texto],
-    );
-    expect(fuera.toSorted()).toEqual(FUERA.toSorted());
-  });
-  it('cada rechazo explica qué pasa con una frase entera', () => {
-    const mudos = casos.flatMap(({ texto, aqui }) =>
-      aqui.tipo === 'listo' || aqui.errores.every(({ motivo }) => /^\S+ .*\S\.$/u.test(motivo))
-        ? []
-        : [texto],
-    );
-    expect(mudos).toEqual([]);
   });
 });
 

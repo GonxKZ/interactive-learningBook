@@ -38,9 +38,9 @@ Los tres papeles llevan el mismo pautado, con un renglón de 25 px, que es lo me
 
 **A lo ancho de la página.** El código, el ejecutable y el proceso, uno al lado de otro y los tres abiertos. Una declaración larga se dobla. Las zonas no van a escala, y dentro de un marco las distancias a `%rbp` van escritas.
 
-**Teléfono.** Uno debajo de otro. Dos están abiertos, los que hacen falta en ese momento, y el otro se queda en un renglón al lado de su nombre, que también se corre. Mientras se colocan las declaraciones se pliega el proceso; al proyectar, el código; y al ejecutar, el ejecutable. Los hilos bajan por el margen derecho.
+**Teléfono.** Uno debajo de otro. Dos están abiertos, los que hacen falta en ese momento, y el otro se queda en dos renglones al lado de su nombre, que también se corre. Mientras se colocan las declaraciones se pliega el proceso; al proyectar, el código; y al ejecutar, el ejecutable. Los hilos bajan por el margen derecho.
 
-**Con la letra al doble en un teléfono.** El renglón es de 32 px y la letra, algo menor que la del texto. Las lengüetas para cambiar una declaración pasan a dos filas.
+**Con la letra al doble en un teléfono.** El renglón es de 32 px y la letra, algo menor que la del texto. El nombre del papel plegado va encima, porque al lado no cabe. Las lengüetas para cambiar una declaración pasan a dos filas.
 
 **Dos historias a la vez.** El banco las pone una al lado de otra, a media página cada una, y cada una se dibuja como en el teléfono.
 

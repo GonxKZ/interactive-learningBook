@@ -6,7 +6,7 @@ Clang la puede traducir para máquinas muy distintas. Estas son un PC, un teléf
 
 <Salida ejemplo="rutas-y-especialidades/una-linea" paso="maquinas" />
 
-En el PC la cuenta la hace una instrucción pensada para calcular direcciones. En RISC-V, si el procesador lleva la extensión de direcciones, hay una que multiplica por dos y suma, y detrás va otra que arregla el signo. WebAssembly trabaja con una pila. Y estas son cinco de las que conoce este Clang:
+En el PC la cuenta la hace una instrucción pensada para calcular direcciones. En RISC-V, si el procesador lleva la extensión de direcciones, hay una que multiplica por dos y suma, y detrás va otra que arregla el signo. WebAssembly trabaja con una pila. Este Clang conoce muchas más, aunque alguna sale con dos nombres:
 
 <Salida ejemplo="rutas-y-especialidades/una-linea" paso="cuantas" />
 
@@ -106,7 +106,7 @@ Xavier Leroy y su equipo escribieron un compilador de C, CompCert, con una demos
 
 No siempre se llega tan lejos. Alive2, que salió en <C id="optimizacion" />, no demuestra nada del compilador entero. Coge una función antes y después de un pase e intenta demostrar que ese cambio está bien, mirando solo unas cuantas vueltas de cada bucle <F id="06-2021-lopes-lee-regehr-et-al-alive2-translation-validation-llvm" en="«Abstract»" />. A cambio funciona con el LLVM que usa todo el mundo.
 
-La base es <C id="semantica-formal" />, y también <C id="pruebas-que-buscan" />, porque sale mucho más barato buscar antes un caso en el que falle que descubrirlo a mitad de la demostración. En el quinto volumen, <C id="verificar-rust" /> cuenta cómo se hace con otro lenguaje. Para aprender, *Software Foundations*, una serie de libros abiertos que van de la lógica más básica a la comprobación de programas en C. Cada capítulo es a la vez un archivo que entiende el demostrador, así que él mismo te dice si has acertado un ejercicio. El cuarto volumen trata de las propiedades del capítulo anterior <F id="06-2026-pierce-software-foundations-vol1-preface" en="«Preface»" />.
+La base es <C id="semantica-formal" />, y también <C id="pruebas-que-buscan" />, porque sale mucho más barato buscar antes un caso en el que falle que descubrirlo a mitad de la demostración. En el quinto volumen, <C id="verificar-rust" /> cuenta cómo se hace con otro lenguaje. Para aprender está *Software Foundations*, una serie de libros abiertos que van de la lógica más básica a la comprobación de programas en C. Cada capítulo es a la vez un archivo para Rocq, el demostrador con el que se hizo también CompCert y que entonces se llamaba Coq, así que él mismo te dice si has acertado un ejercicio. El cuarto volumen trata de las propiedades del capítulo anterior <F id="06-2026-pierce-software-foundations-vol1-preface" en="«Preface»" />.
 
 Con L, escribe en Rocq las reglas de las sumas y las comparaciones y demuestra que una expresión que pasa el comprobador de tipos no se queda atascada. Lo que más cuesta es decir exactamente qué se quiere demostrar.
 
@@ -130,7 +130,7 @@ Aquí se cobra por encontrar fallos. La misma persona que hace un <T id="fuzzing
 
 Del volumen anterior hacen falta <C id="errores-de-memoria" />, <C id="detectores-de-memoria" /> y <C id="dificultar-el-ataque" />. De este, <C id="comportamiento-indefinido" />, <C id="investigar-una-duda" /> y <C id="pruebas-que-buscan" />. En <C id="detectores-de-memoria" /> están también los sanitizadores, que son los que convierten un fallo callado en uno que se ve. Para empezar bastan la guía de libFuzzer <F id="06-2026-llvm-libfuzzer-documentation" en="«Introduction» y «Corpus»" /> y la de AFL++ <F id="06-2026-aflplusplus-fuzzing-in-depth" en="«Selecting sanitizers»" />.
 
-Con L, prueba el analizador sintáctico. Dale textos al azar, o programas buenos con un carácter cambiado. Puede decir que están mal, y no puede quedarse colgado ni acabar con una excepción de JavaScript. No es fácil. Le he dado diez mil paréntesis seguidos, que es de lo primero que se le ocurre a uno, y contesta «Esto tiene más de 200 niveles».
+Con L, prueba el analizador sintáctico. Dale textos al azar, o programas buenos con un carácter cambiado. Puede decir que están mal, y no puede quedarse colgado ni acabar con una excepción de JavaScript. El primer fallo está a la vista. Al `leer.ts` de estos capítulos le he dado cinco mil paréntesis seguidos, que es de lo primero que se le ocurre a uno, y acaba con un `RangeError` porque se le agota la pila. El L de los instrumentos de la página, que lleva la cuenta de los niveles, contesta «Esto tiene más de 200 niveles». Se cuenta por qué en <C id="interprete" />. A ese segundo ya cuesta más encontrarle algo.
 
 ## Que lo escriba otro programa
 
@@ -172,7 +172,9 @@ Esperar más no habría servido. GCC ha dejado esto:
 
 Lee `listo` una vez. Si es cero, se queda en `.L3` saltando a sí mismo. Sacar del bucle una lectura que no cambia es lo que te proponía hacer con L hace un momento, y con un hilo es correcto, porque dentro del bucle nadie escribe en `listo`. Lo que falla es el «nadie».
 
-La lección 13 parte de un artículo de Hans Boehm, que ya en el título dice que los hilos no se pueden hacer como una biblioteca. Hay cambios que están bien con un hilo y son del todo incorrectos con varios, y pasa aunque en el trozo que se optimiza no haya nada que recuerde a un hilo <F id="06-2020-cornell-cs6120-lesson-13-synthesis-and-concurrency" en="«Gist»" />. El lenguaje tiene que decir qué puede ver un hilo de lo que escribe otro, y el compilador tiene que respetarlo. En C, ese `listo` tendría que ser atómico. Como no lo es y los dos hilos lo tocan a la vez, el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5, párr. 35" />.
+La lección 13 parte de un artículo de Hans Boehm, que ya en el título dice que los hilos no se pueden hacer como una biblioteca. Hay cambios que están bien con un hilo y son del todo incorrectos con varios, y pasa aunque en el trozo que se optimiza no haya nada que recuerde a un hilo <F id="06-2020-cornell-cs6120-lesson-13-synthesis-and-concurrency" en="«Gist»" />. El lenguaje tiene que decir qué puede ver un hilo de lo que escribe otro, y el compilador tiene que respetarlo. En C, ese `listo` tendría que ser atómico. Como no lo es y los dos hilos lo tocan a la vez, el comportamiento es indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.5, párr. 35" />. Cambiando `int` por `atomic_int` en los dos archivos, el mismo `-O2` acaba:
+
+<Salida ejemplo="rutas-y-especialidades/dos-hilos" paso="atomica" />
 
 La base está en <C id="orden-de-la-memoria" />, y el camino sigue en el volumen 6, en <C id="ocurre-antes" />, <C id="acquire-y-release" /> y <C id="modelos-de-memoria-reales" />.
 
@@ -268,7 +270,7 @@ El orden de los capítulos es una propuesta. Cada uno dice en su primera página
 
 Sale bastante más de lo que uno esperaba. Es verdad que son los que se recomiendan, y que si ya sabes C, y lo que es una pila, te puedes saltar unos cuantos. Márcalos como leídos y verás lo que encoge.
 
-Al revés también se aprende algo. De los treinta y un capítulos de este volumen, a cinco no los pide ninguno, ni de este ni de los otros: <C id="criterios-de-diseno-de-lenguajes" />, <C id="compiladores-que-se-compilan" />, <C id="analisis-ascendente" />, <C id="abi-y-ffi" /> y <C id="pruebas-que-buscan" />. Son finales de camino, y se pueden dejar para cuando apetezcan. En el otro extremo están <C id="objetos-y-abstraccion" />, <C id="analisis-semantico" /> y <C id="comportamiento-indefinido" />, que los piden capítulos de otros volúmenes. Si solo vas a leer unos pocos de este, que estén esos.
+Al revés también se aprende algo. De los treinta y un capítulos de este volumen, a cinco no los pide ninguno, ni de este ni de los otros: <C id="criterios-de-diseno-de-lenguajes" />, <C id="compiladores-que-se-compilan" />, <C id="analisis-ascendente" />, <C id="abi-y-ffi" /> y <C id="pruebas-que-buscan" />. Son finales de camino, y se pueden dejar para cuando apetezcan. A quince los piden desde otros volúmenes, y los que más, <C id="objetos-y-abstraccion" /> y <C id="comportamiento-indefinido" />. Si solo vas a leer unos pocos de este, que estén esos dos.
 
 ## Qué hacer mañana con L
 
@@ -346,6 +348,8 @@ Un ejemplo sirve si descarta todas las expresiones más cortas que la buscada.
 </Solucion>
 
 </Ejercicio>
+
+{/* sin enlazar: Garbage Collection */}
 
 <Ejercicio id="ordenar-un-curso" titulo="Ordenar un curso" tipo="lapiz">
 

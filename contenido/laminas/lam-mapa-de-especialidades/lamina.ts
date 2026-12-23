@@ -33,7 +33,7 @@ const lamina: Lamina = {
       nombre: 'Leer cualquier gramática',
       categoria: 'ilustracion',
       queEs: 'Con ella se describe cómo se escribe un lenguaje.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Sin ella no se puede escribir un lenguaje que otro entienda.',
     },
     {
       id: 'capitulos/analisis-sintactico',
@@ -41,7 +41,7 @@ const lamina: Lamina = {
       nombre: 'Del texto al árbol',
       categoria: 'ilustracion',
       queEs: 'Convierte el texto en un árbol, y dice dónde está mal.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'De aquí salen los mensajes de error.',
     },
     {
       id: 'capitulos/analisis-semantico',
@@ -49,7 +49,7 @@ const lamina: Lamina = {
       nombre: 'Del árbol al significado',
       categoria: 'ilustracion',
       queEs: 'Averigua a qué se refiere cada nombre y de qué tipo es cada cosa.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Lo usan quien diseña y quien analiza.',
     },
     {
       id: 'capitulos/semantica-formal',
@@ -57,7 +57,7 @@ const lamina: Lamina = {
       nombre: 'Decir exactamente qué hace un programa',
       categoria: 'ilustracion',
       queEs: 'Son las reglas que dicen qué significa cada construcción.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Lleva a verificar, a diseñar y a sintetizar.',
     },
     {
       id: 'capitulos/interprete',
@@ -65,7 +65,7 @@ const lamina: Lamina = {
       nombre: 'Un intérprete que recorre el árbol',
       categoria: 'ilustracion',
       queEs: 'Es la manera más corta de ejecutar un lenguaje.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Es la vara de medir. Dice lo que tenía que salir.',
     },
     {
       id: 'capitulos/maquina-virtual',
@@ -73,7 +73,7 @@ const lamina: Lamina = {
       nombre: 'Una máquina virtual',
       categoria: 'ilustracion',
       queEs: 'Ejecuta instrucciones que se ha inventado el propio lenguaje.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Aquí empieza quien quiera compilar en marcha.',
     },
     {
       id: 'capitulos/representacion-intermedia',
@@ -81,7 +81,7 @@ const lamina: Lamina = {
       nombre: 'La representación intermedia',
       categoria: 'ilustracion',
       queEs: 'Es la forma en la que el compilador trabaja con el programa.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Lleva a tres oficios, y los tres trabajan sobre ella.',
     },
     {
       id: 'capitulos/analisis-de-flujo-de-datos',
@@ -89,7 +89,7 @@ const lamina: Lamina = {
       nombre: 'Saber sin ejecutar',
       categoria: 'ilustracion',
       queEs: 'Averigua cosas que son verdad en todas las ejecuciones.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Sirve para optimizar y para avisar.',
     },
     {
       id: 'capitulos/optimizacion',
@@ -97,7 +97,7 @@ const lamina: Lamina = {
       nombre: 'Optimizar sin cambiar el significado',
       categoria: 'ilustracion',
       queEs: 'Cambia una parte del programa por otra que hace lo mismo.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Con más de un hilo, estas mismas reglas dejan de bastar.',
     },
     {
       id: 'capitulos/comportamiento-indefinido',
@@ -105,7 +105,7 @@ const lamina: Lamina = {
       nombre: 'Comportamiento indefinido',
       categoria: 'ilustracion',
       queEs: 'Dice qué puede suponer el compilador de C.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Unos se aprovechan de él y otros lo persiguen.',
     },
     {
       id: 'capitulos/generar-codigo',
@@ -113,7 +113,7 @@ const lamina: Lamina = {
       nombre: 'Elegir instrucciones y registros',
       categoria: 'ilustracion',
       queEs: 'Es el último paso antes del procesador.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Lleva a los procesadores de siempre y a las tarjetas.',
     },
     {
       id: 'capitulos/enlazador',
@@ -121,7 +121,7 @@ const lamina: Lamina = {
       nombre: 'Enlazar',
       categoria: 'ilustracion',
       queEs: 'Junta los trozos en un ejecutable.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Es el principio de las herramientas.',
     },
     {
       id: 'capitulos/abi-y-ffi',
@@ -129,7 +129,7 @@ const lamina: Lamina = {
       nombre: 'API, ABI y hablar entre lenguajes',
       categoria: 'ilustracion',
       queEs: 'Lo que tienen que respetar dos trozos compilados por separado.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'La tienen que respetar quien genera código y quien lo enlaza.',
     },
     {
       id: 'capitulos/pruebas-que-buscan',
@@ -137,7 +137,7 @@ const lamina: Lamina = {
       nombre: 'Pruebas que encuentran lo que no imaginas',
       categoria: 'ilustracion',
       queEs: 'Las maneras de buscar un fallo sin saber dónde está.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Es el oficio de unos y la ayuda de casi todos los demás.',
     },
     {
       id: 'capitulos/orden-de-la-memoria',
@@ -145,7 +145,7 @@ const lamina: Lamina = {
       nombre: 'El orden que nadie prometió',
       categoria: 'ilustracion',
       queEs: 'Es del volumen 1. Cuenta qué ve un núcleo de lo que escribe otro.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Explica por qué un cambio que está bien con un hilo no lo está con dos.',
     },
     {
       id: 'capitulos/de-cuda-a-sass',
@@ -153,7 +153,7 @@ const lamina: Lamina = {
       nombre: 'De CUDA a SASS',
       categoria: 'ilustracion',
       queEs: 'Es del volumen 8. Sigue un programa hasta las instrucciones de una GPU.',
-      porQue: 'De aquí salen uno o varios oficios.',
+      porQue: 'Enseña el final del camino antes de empezarlo.',
     },
     {
       id: 'disenar',
@@ -184,7 +184,7 @@ const lamina: Lamina = {
       padre: 'disenar',
       nombre: 'Un operador nuevo',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Elevar a una potencia, con `**`.',
       porQue: 'Escribirlo es rápido. Decidir qué hace con los casos raros lleva más.',
     },
     {
@@ -216,7 +216,7 @@ const lamina: Lamina = {
       padre: 'optimizar',
       nombre: 'Sacar cuentas de un bucle',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Las cuentas que dan lo mismo en cada vuelta se hacen una vez, antes de entrar.',
       porQue: 'Obliga a pensar qué pasa cuando el bucle no da ninguna vuelta.',
     },
     {
@@ -248,7 +248,7 @@ const lamina: Lamina = {
       padre: 'generar',
       nombre: 'Un emisor para RISC-V',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'De la representación de L a instrucciones, sin pasar por LLVM.',
       porQue: 'Se puede comparar con el intérprete desde el primer día.',
     },
     {
@@ -280,7 +280,7 @@ const lamina: Lamina = {
       padre: 'en-marcha',
       nombre: 'Pasar a LLVM lo que más se repite',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Un contador en cada función, y a las mil llamadas se traduce.',
       porQue: 'Hay que decidir qué se hace con una función que está a la mitad.',
     },
     {
@@ -312,7 +312,7 @@ const lamina: Lamina = {
       padre: 'herramientas',
       nombre: 'Un programa en dos archivos',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Una función en uno y quien la llama en el otro.',
       porQue: 'Hay que decir qué pasa si falta un nombre o si está dos veces.',
     },
     {
@@ -344,7 +344,7 @@ const lamina: Lamina = {
       padre: 'verificar',
       nombre: 'Que una expresión bien tipada no se atasque',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Las reglas de las sumas y de las comparaciones, escritas en Rocq.',
       porQue: 'Es el teorema más pequeño que dice algo de un lenguaje entero.',
     },
     {
@@ -376,7 +376,7 @@ const lamina: Lamina = {
       padre: 'analizar',
       nombre: 'Avisar de las divisiones entre cero',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Mirar cada divisor y decir si puede ser cero.',
       porQue: 'Se aprende enseguida lo que molesta un aviso falso.',
     },
     {
@@ -408,7 +408,7 @@ const lamina: Lamina = {
       padre: 'probar',
       nombre: 'Textos raros para el analizador de L',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Programas buenos con un carácter cambiado, y textos larguísimos.',
       porQue: 'Puede decir que están mal, y no puede romperse.',
     },
     {
@@ -440,7 +440,7 @@ const lamina: Lamina = {
       padre: 'sintetizar',
       nombre: 'Un buscador de expresiones',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Probar expresiones de L, de la más corta a la más larga.',
       porQue: 'Con dos ejemplos encuentra una que no es.',
     },
     {
@@ -472,7 +472,7 @@ const lamina: Lamina = {
       padre: 'hilos',
       nombre: 'Dos reglas a la vez',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Cada una en su hilo, sobre las mismas partículas.',
       porQue: 'Hay que decidir qué pasa si las dos cambian la misma partícula.',
     },
     {
@@ -504,7 +504,7 @@ const lamina: Lamina = {
       padre: 'otro-hardware',
       nombre: 'Una regla en PTX',
       categoria: 'ilustracion',
-      queEs: 'Un primer proyecto con L.',
+      queEs: 'Un emisor para las tarjetas de NVIDIA.',
       porQue: 'Una regla de L no toca nada de fuera, así que cabe una en cada hilo.',
     },
   ],

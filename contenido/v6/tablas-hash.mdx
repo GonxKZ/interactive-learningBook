@@ -130,7 +130,7 @@ Lo segundo es que cada función da una pareja `r`, `s` diferente, porque se pued
 
 Queda contar cuántas parejas dan el mismo resto entre `m`, que son las que chocan. Con un `r` dado, los números de 0 a `p − 1` que comparten su resto son como mucho ⌈p/m⌉ contando el propio `r`, y eso deja (p − 1)/m valores para `s`, o menos.
 
-En total hay p·(p − 1)/m funciones que las hacen chocar, de p·(p − 1). Una de cada `m`.
+En total hay p·(p − 1)/m funciones que las hacen chocar, como mucho, de p·(p − 1). Una de cada `m`.
 
 En lo segundo hay escondido algo más. Con un primo pequeño da tiempo a probar todas las funciones con todas las parejas de claves, y se puede ver.
 
@@ -208,14 +208,14 @@ Con dos coeficientes, la mayoría de las funciones van bien y unas pocas van muy
 
 Con tres coeficientes ya no se ve nada raro, pero eso vale para estas claves. Hay funciones 4-independientes con las que el coste esperado crece con log n, y con cinco coeficientes se ha demostrado que es constante, para cualquier juego de claves <F id="mit-6851-lec10" en="§5, p. 6" />.
 
-De dónde sale el cinco se puede entender a grandes rasgos. Un tramo de largo `L` alrededor de una clave cuesta `L`. Para que lo haya, a un trozo de ese tamaño en una tabla a medias le tienen que caer unas `L` claves, el doble de las que le tocan. La probabilidad de desviarse tanto se puede acotar mirando las claves de dos en dos, y sale del orden de 1/L. O mirándolas de cuatro en cuatro, y sale 1/L². Hay que sumar lo que cuestan los tramos de largo 2, 4, 8, 16 y así hasta `n`.
+De dónde sale el cinco se puede entender a grandes rasgos. Un tramo de largo `L` alrededor de una clave cuesta `L`. Para que lo haya, a un trozo de ese tamaño en una tabla a medias le tienen que caer unas `L` claves, el doble de las que le tocan. La probabilidad de desviarse tanto se puede acotar mirando esas claves de dos en dos, y sale del orden de 1/L. O mirándolas de cuatro en cuatro, y sale 1/L². Hay que sumar lo que cuestan los tramos de largo 2, 4, 8, 16 y así hasta `n`.
 
 - De dos en dos, cada tamaño aporta L · 1/L, siempre lo mismo. Hay log n tamaños, y el total crece con log n.
 - De cuatro en cuatro, cada uno aporta L · 1/L² = 1/L. La suma 1/2 + 1/4 + 1/8 + … no pasa de 1.
 
-Hacen falta cuatro claves independientes entre sí y además de la que se busca, que es la que dice de qué trozo se trata. Cuatro y una son cinco.
+Hacen falta cuatro claves independientes entre sí y además de la que se busca, que es la que dice de qué trozo se trata. Cuatro y una son cinco. Por lo mismo, el log n que sale de las parejas pide tres.
 
-En la práctica se usan más otras funciones que no llegan a tanto sobre el papel. Una es la **tabulación**, que parte la clave en trozos, busca cada uno en una tabla de números al azar y los junta con un XOR. Solo es 3-independiente, y aun así está demostrado que con ella el sondeo lineal cuesta lo mismo que con el azar perfecto <F id="mit-6851-lec10" en="§2.4 y §5, pp. 3 y 6" />.
+En la práctica se usan más otras funciones que no llegan a tanto sobre el papel. Una es la **tabulación**, que parte la clave en trozos, busca cada uno en una tabla de números al azar y los junta con un XOR. Solo es 3-independiente, y aun así está demostrado que con ella el coste del sondeo lineal es del mismo orden que con el azar perfecto <F id="mit-6851-lec10" en="§2.4 y §5, pp. 3 y 6" />.
 
 ## Quitar una clave sin perder a las demás
 
@@ -227,13 +227,13 @@ Con listas, quitar una clave es quitar un nodo. En una tabla abierta parece más
 
 <Predice
   id="las-que-se-pierden"
-  pregunta="En una tabla con 49 152 claves se quitan 4915 vaciando su casilla. Después se buscan las otras 44 237, que nadie ha tocado. ¿Cuántas no se encuentran?"
+  pregunta="En una tabla con 49 152 claves hay que quitar 4915, y para cada una se vacía su casilla. Después se buscan las otras 44 237, que nadie ha tocado. ¿Cuántas no se encuentran?"
   ejemplo="tablas-hash/quitar"
   paso="perdidas"
 >
   <Opcion>Ninguna</Opcion>
   <Opcion>Unas cien</Opcion>
-  <Opcion salida="  vaciando la casilla     6170">Más de seis mil</Opcion>
+  <Opcion salida="  vaciando la casilla         4753               6170">Más de seis mil</Opcion>
   <Respuesta>
 
 <Salida ejemplo="tablas-hash/quitar" paso="perdidas" />
@@ -243,7 +243,7 @@ La búsqueda se para en la primera casilla vacía. Una clave que al entrar tuvo 
   </Respuesta>
 </Predice>
 
-Siguen en la tabla y nadie las encuentra. Lo peor es que el programa no avisa. Si alguien vuelve a meter una de ellas, estará dos veces.
+Siguen en la tabla y nadie las encuentra. A 162 de las que había que quitar les pasó también. Cuando les tocaba el turno ya no aparecían, y dentro se han quedado. Lo peor es que el programa no avisa. Si alguien vuelve a meter una de ellas, estará dos veces.
 
 Hay dos arreglos. Con el primero se deja una marca en la casilla que diga que ahí hubo algo. Es una <Define id="lapida">lápida</Define>. Quien busca pasa por encima como si estuviera ocupada, y quien inserta puede aprovecharla <F id="morin-ods-2015" en="§5.2, pp. 115 a 117" />. Quitar cuesta una escritura. El intérprete de Lox, que Robert Nystrom construye pieza a pieza en su libro, borra así <F id="06-2021-nystrom-crafting-interpreters-20-hash-tables" en="§20.4.5" />.
 
@@ -337,7 +337,7 @@ Con `m` = `n` se esperan menos de 2n casillas abajo. Que salgan más de 4n solo 
 
 <Salida ejemplo="tablas-hash/dos-pisos" paso="ejecutar" />
 
-Dos casillas por clave donde antes hacían falta cien mil. Buscar son siempre dos cuentas y dos casillas, la del piso de arriba, que dice qué función y qué tabla usar, y la de abajo, que tiene la clave o no la tiene. Si luego hay que meter una clave nueva, puede chocar en su tabla pequeña, y entonces se rehace esa y las demás se dejan como están.
+Abajo hay dos casillas por clave, donde antes hacían falta cien mil. Arriba hay otra más, que guarda la función y la dirección de su tabla. Buscar son siempre dos cuentas y dos casillas, la del piso de arriba, que dice qué función y qué tabla usar, y la de abajo, que tiene la clave o no la tiene. Si luego hay que meter una clave nueva, puede chocar en su tabla pequeña, y entonces se rehace esa y las demás se dejan como están.
 
 ## Cuándo crecer, y con qué función
 
@@ -392,7 +392,7 @@ Con lo de las referencias queda casi todo decidido. Si un elemento no se puede m
 
 <Salida ejemplo="tablas-hash/la-de-la-biblioteca" paso="ejecutar" />
 
-<Epi c="implementacion">En libstdc++ el hash de un entero es el propio entero, y el número de casillas es siempre primo.</Epi> Las dos decisiones van juntas. La función no mezcla nada, y es la división entre un primo la que usa todos los bits de la clave, como en la segunda columna de `repartos`. Con claves seguidas ni siquiera hay colisiones. El peligro aparece si alguien toma ese hash y lo usa en una tabla suya con <T id="mascara-de-bits">máscara</T>. Vuelve a la primera columna, y los múltiplos de 64 se quedan en 16 casillas.
+<Epi c="implementacion">En libstdc++ el hash de un entero es el propio entero, y al crecer elige siempre un número primo de casillas.</Epi> Las dos decisiones van juntas. La función no mezcla nada, y es la división entre un primo la que usa todos los bits de la clave, como en la segunda columna de `repartos`. Con claves seguidas ni siquiera hay colisiones. El peligro aparece si alguien toma ese hash y lo usa en una tabla suya con <T id="mascara-de-bits">máscara</T>. Vuelve a la primera columna, y los múltiplos de 64 se quedan en 16 casillas.
 
 Las cadenas llevan 8 bytes de más. En el nodo se guarda también su hash, porque calcularlo es recorrer el texto y así no hay que repetirlo al crecer.
 
@@ -422,11 +422,11 @@ Unos quince ciclos parecen muchos al lado de uno. Hay que ponerlos junto a lo de
 
 <Desarrolla tema="lineas-por-busqueda" />
 
-Todas las cuentas del capítulo han sido en claves comparadas o en casillas miradas. Lo que se paga en un ordenador son sobre todo los viajes a la memoria. Este programa llena cuatro tablas con las mismas claves, de 16 bytes cada pareja, y apunta por cuántas líneas distintas pasa cada búsqueda.
+Todas las cuentas del capítulo han sido en claves comparadas o en casillas miradas. Lo que se paga en un ordenador son sobre todo los viajes a la memoria. Este programa llena cuatro tablas con las mismas claves, de 16 bytes cada pareja, y apunta cuántas casillas mira cada búsqueda y por cuántas líneas distintas pasa. A `std::unordered_map` se le piden las mismas casillas que a las otras, y ella pone el primo siguiente de su lista.
 
 <Salida ejemplo="tablas-hash/lineas-y-ciclos" paso="contar" />
 
-En la tabla de la biblioteca, encontrar una clave toca tres líneas y media, casi igual con cualquier carga. Son la casilla, el nodo de delante, el nodo de la clave y a veces un trozo más. Las abiertas tocan poco más de una mientras no se llenan. La cuco toca dos como mucho, y cuando acierta a la primera, una.
+En la tabla de la biblioteca, encontrar una clave toca unas tres líneas, casi igual con cualquier carga. Son la casilla, el nodo de delante y el de la clave. Las abiertas tocan poco más de una mientras no se llenan. La cuco toca dos como mucho, y cuando acierta a la primera, una.
 
 El número de líneas todavía no son ciclos. Hay que saber además si se pueden pedir a la vez. En las tablas abiertas, la segunda línea es la que va detrás de la primera, y el procesador la pide sin esperar. En la de listas no se conoce la siguiente dirección hasta que llega la anterior. Es la <T id="persecucion-de-punteros">persecución de punteros</T> del capítulo anterior, con tres saltos por búsqueda.
 
@@ -440,9 +440,15 @@ Hay dos tamaños de tabla. La de 65 536 casillas ocupa 1 MiB y está en las ca
 
 La fila «nada» es el bucle sin tabla, unos veinte ciclos que están sumados en todas las demás.
 
-En la tabla grande, encontrar una clave en las abiertas cuesta un viaje a la memoria, unos cuatrocientos ciclos, y en `std::unordered_map` cuesta tres. Es lo que decía la cuenta de líneas. La cuco, que garantiza dos casillas, no va mejor que las otras, porque cuando la clave no está en la primera tabla hay que ir a la segunda, que está en otra línea.
+En la tabla grande, encontrar una clave en las abiertas cuesta un viaje a la memoria, unos trescientos ciclos, y en `std::unordered_map`, más del doble. Es lo que hacía temer la cuenta de líneas, con tres lecturas en fila.
 
-En la pequeña el orden es el mismo con cifras menores. Aquí los quince ciclos de la división sí cuentan, y también las veces que el procesador se equivoca al adivinar si habrá que mirar otra casilla.
+La cuco garantiza dos casillas, y cuando la clave está es la más lenta de las abiertas. Cuando no está, va como las otras o mejor, aunque entonces lea siempre las dos. Para entenderlo he separado las claves según la tabla en la que viven.
+
+<Salida ejemplo="tablas-hash/lineas-y-ciclos" paso="cuco" />
+
+Si todas están en la segunda, el procesador se acostumbra y pide las dos líneas a la vez, sin esperar a ver qué había en la primera. Mezcladas no puede adivinarlo. Unas veces acierta y otras se da cuenta tarde, y sale más caro que cualquiera de los dos casos por separado. Con las que no están vuelve a ser fácil, porque siempre hay que ir a la segunda.
+
+En la tabla pequeña eso pesa más. Leer la segunda línea cuesta unos diez ciclos, y equivocarse al adivinar, más que eso. Ahí también se notan los quince ciclos de la división.
 
 Con todo esto se entiende por qué la frase «el encadenamiento es lento porque hay que recorrer listas» se queda corta. Las listas tienen una clave o dos, y casi no se recorren. Lo caro es llegar al primer nodo.
 
@@ -452,13 +458,13 @@ Con todo esto se entiende por qué la frase «el encadenamiento es lento porque 
 
 Compara las filas del sondeo lineal y de Robin Hood con la carga de 0,90. Cuando la clave está, van casi a la par. Tiene sentido, porque la media de casillas miradas es la misma. Robin Hood hace además una cuenta en cada una, para saber a qué distancia está la clave que hay dentro, y no gana nada con ella.
 
-Cuando la clave no está, Robin Hood tarda la mitad.
+Cuando la clave no está, Robin Hood tarda la mitad en la tabla pequeña. En la grande la ventaja cambia al repetir la medida, y va de la mitad a dos tercios del tiempo.
 
-La razón la conoces. El sondeo lineal tiene que llegar a una casilla vacía, y en una tabla tan llena están lejos, a cincuenta casillas de media. Robin Hood para en cuanto ve una clave más cerca de su sitio.
+La razón la conoces. El sondeo lineal tiene que llegar a una casilla vacía, y en una tabla tan llena están lejos, a más de cincuenta casillas de media. Robin Hood para en cuanto ve una clave más cerca de su sitio.
 
-Lo que llama la atención es que sea solo la mitad. En casillas eran 50 contra 6, y en líneas, 15 contra 2. La diferencia se encoge porque las quince líneas del sondeo lineal están seguidas. Cuando el procesador ha pedido las primeras, las otras ya vienen de camino. Leer quince líneas seguidas se parece mucho más a un viaje que a quince.
+Lo que llama la atención es que sea solo la mitad. En la tabla de 65 536 casillas se miran 58 contra 6, y en líneas, 15 contra 2. La diferencia se encoge porque las quince líneas del sondeo lineal están seguidas. Cuando el procesador ha pedido las primeras, las otras ya vienen de camino. Leer quince líneas seguidas se parece mucho más a un viaje que a quince.
 
-Hemos contado lo mismo de tres maneras. En casillas, Robin Hood gana ocho a uno. En líneas, siete a uno. En ciclos, dos a uno. Las tres cuentas están bien hechas, y quien usa el programa solo nota la última.
+Hemos contado lo mismo de tres maneras y en la misma tabla. En casillas, Robin Hood gana nueve a uno. En líneas, siete a uno. En ciclos, dos a uno. Las tres cuentas están bien hechas, y quien usa el programa solo nota la última.
 
 Si en tu programa casi todas las búsquedas aciertan, la regla de Celis no te dará nada de media. Si muchas fallan, como cuando se mira si algo es nuevo, puedes llenar la tabla más sin apenas pagarlo. <C id="swisstables">SwissTables</C> ataca el mismo problema por otro lado, mirando dieciséis casillas de una vez.
 
@@ -549,7 +555,7 @@ Las claves están en el orden de sus casillas. Si la que va detrás del hueco no
 
 Cada clave retrocede una casilla, hasta que aparece una vacía o una que ya está en la suya. Ninguna de las que van detrás de esa puede querer el hueco, porque sus casillas son esa o alguna posterior.
 
-La comprobación mira cada casilla y la siguiente. Al avanzar una casilla, la distancia puede subir uno, si las dos claves quieren la misma, o bajar. Si subiera más, la segunda debería haberle quitado el sitio a la primera.
+La comprobación mira cada casilla y la siguiente. Al avanzar una casilla, la distancia puede subir uno, si las dos claves quieren la misma, quedarse igual, si quieren dos seguidas, o bajar. Si subiera más, la segunda debería haberle quitado el sitio a la primera.
 
 <Codigo ejemplo="tablas-hash/cerrar-robin" archivo="cerrar.cpp" region="invariante" />
 
@@ -577,7 +583,7 @@ Pregúntate en cada caso si las claves cambian, si lo normal es acertar o fallar
 
 1. Las claves no van a cambiar, así que vale el hashing perfecto, y se puede construir la tabla al compilar el compilador. Cada búsqueda compara con una palabra como mucho. Como casi todas fallan, ayuda guardar también la longitud o el hash para no comparar los textos.
 2. Los punteros tienen que seguir valiendo cuando entre otro documento. `std::unordered_map` lo promete, y con unas decenas de búsquedas por segundo nadie va a notar tres viajes a la memoria. Con una tabla abierta habría que guardar punteros a los objetos en lugar de los objetos.
-3. Se pide un tope. Con dos casillas por búsqueda, una tabla cuco lo da, y con medio millón de claves basta con algo más de un millón de casillas. Como cambia una vez al día, si hay que rehacerla no molesta. También valdría la de dos pisos, que tiene el mismo tope. El sondeo lineal tendría mejor media y alguna búsqueda mucho más larga. Y las direcciones de los paquetes las elige quien los manda, así que la función tiene que llevar una parte al azar.
+3. Se pide un tope. Con dos casillas por búsqueda, una tabla cuco lo da, y con medio millón de claves basta con algo más de un millón de casillas. Como cambia una vez al día, si hay que rehacerla no molesta. También valdría la de dos pisos, que tiene el mismo tope. El sondeo lineal tendría mejor media y alguna búsqueda mucho más larga, y si alguien consigue que le bloqueen las direcciones que él quiera, puede alargarla a propósito. Con dos casillas de tope, eso no puede pasar.
 4. Casi todas las búsquedas aciertan y nadie guarda punteros a los contadores. Una tabla abierta con sondeo lineal, sin llenarla de tres cuartos, es la más sencilla y va tan deprisa como cualquiera. No hace falta borrar, y se ahorra todo lo de las lápidas.
 
 </Solucion>

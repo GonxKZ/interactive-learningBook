@@ -15,10 +15,12 @@ import PrecargaDeLetra from '#ui/estilo/PrecargaDeLetra.astro';
 import tokens from '#ui/estilo/tokens.css?inline';
 
 const SITIO_DEL_INDICE = '<!-- general -->';
-const [antes = '', despues = ''] = marcoDelIndice({ modo: 'pagina', general: SITIO_DEL_INDICE }).split(
-  SITIO_DEL_INDICE,
-);
 const indice = indiceAlfabetico(await nombradosDelSitio());
+const [antes = '', despues = ''] = marcoDelIndice({
+  modo: 'pagina',
+  general: SITIO_DEL_INDICE,
+  conNombres: new Set(indice.map(({ letra }) => letra)),
+}).split(SITIO_DEL_INDICE);
 ---
 
 <!doctype html>

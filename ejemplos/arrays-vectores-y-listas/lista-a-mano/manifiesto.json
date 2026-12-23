@@ -1,0 +1,57 @@
+{
+  "id": "arrays-vectores-y-listas/lista-a-mano",
+  "titulo": "Meter y sacar nodos en una lista doblemente enlazada",
+  "archivos": [
+    "lista.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lista.cpp -o lista && ./lista",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^20 30 $"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 lista.cpp -o lista",
+    "programa": "./lista",
+    "funciones": [
+      "main",
+      "enlazar",
+      "desenlazar"
+    ],
+    "comentarios": [
+      {
+        "en": "Nodo centinela{0, &centinela, &centinela};",
+        "texto": "La lista vacía es un nodo que se apunta a sí mismo por los dos lados."
+      },
+      {
+        "en": "nuevo->anterior = sitio;",
+        "texto": "Primero se rellenan los dos punteros del nodo nuevo. Todavía no lo ve nadie de la lista."
+      },
+      {
+        "en": "sitio->siguiente->anterior = nuevo;",
+        "texto": "El que iba detrás de `sitio` tiene que mirar ahora al nuevo. Hay que hacerlo antes de tocar `sitio->siguiente`, porque ese puntero es la única manera de llegar a él."
+      },
+      {
+        "en": "sitio->siguiente = nuevo;",
+        "texto": "Con este último cambio, el nodo queda dentro."
+      },
+      {
+        "en": "nodo->anterior->siguiente = nodo->siguiente;",
+        "texto": "El de delante se salta el nodo que se va."
+      },
+      {
+        "en": "nodo->siguiente->anterior = nodo->anterior;",
+        "texto": "Y el de detrás, también. El nodo sigue existiendo y sus dos punteros no han cambiado, pero desde la lista ya no se llega a él."
+      }
+    ]
+  }
+}

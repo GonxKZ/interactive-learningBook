@@ -1,0 +1,55 @@
+{
+  "id": "mutabilidad-interior/rc",
+  "titulo": "Varios dueños",
+  "archivos": [
+    "contar.rs",
+    "cambiar.rs",
+    "compartida.rs",
+    "copiar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Cuántos dueños hay",
+      "orden": "rustc --edition 2024 contar.rs && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "al salir 1, 8 bytes"
+        }
+      }
+    },
+    {
+      "id": "cambiar",
+      "titulo": "Cambiar lo que es de varios",
+      "orden": "rustc --edition 2024 cambiar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0596]"
+      }
+    },
+    {
+      "id": "compartida",
+      "titulo": "Compartido y con celda",
+      "orden": "rustc --edition 2024 compartida.rs && ./compartida",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[\"Ada\", \"Grace\"]"
+        }
+      }
+    },
+    {
+      "id": "copiar",
+      "titulo": "Copiar solo si hace falta",
+      "orden": "rustc --edition 2024 copiar.rs && ./copiar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 8, 9, 10] [7, 8, 9]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

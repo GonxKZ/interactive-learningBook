@@ -1,0 +1,29 @@
+{
+  "id": "clases/composicion",
+  "huella": "6b549a05acf44d0b687bdf8967aa91c9c3ccb16dfb488b9a8c8dea05f679b776",
+  "huellas": {
+    "manifiesto": "df35a8520fdad2c91a49c5ca7f6fc40d076c417f3cf3667645b931a80734a9dd",
+    "archivos": [
+      {
+        "nombre": "composicion.cpp",
+        "huella": "c8368f373bd10c3f2646b19e86c58d13a7b8dd7a2a9e7a44ea4c84506600588e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:08.406Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra composicion.cpp -o composicion && ./composicion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entra en el bloque\n  nace posicion_\n  nace velocidad_\n  cuerpo del constructor\n  p ya se puede usar\n  cuerpo del destructor\n  muere velocidad_\n  muere posicion_\nfuera del bloque\n",
+      "errores": ""
+    }
+  ]
+}

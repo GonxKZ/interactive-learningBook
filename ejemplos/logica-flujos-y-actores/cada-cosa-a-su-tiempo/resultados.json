@@ -1,0 +1,29 @@
+{
+  "id": "logica-flujos-y-actores/cada-cosa-a-su-tiempo",
+  "huella": "7627c15a3e60357408e73d5194f1f3e9fbbfcc910822792aa64cca2771bc6340",
+  "huellas": {
+    "manifiesto": "79a1d7a7a7c5f336012afced84bf5291bdc80387cd4791c6bd3c19eb459a8a83",
+    "archivos": [
+      {
+        "nombre": "orden.py",
+        "huella": "8abaa8e8116150b7891c371c8dc2f6d97fd37dc735820cb8782ea454482cfa08"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:25.568Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 orden.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "turno 1: precio = 50, cantidad = 4\nturno 2: base = 200\nturno 3: impuesto = 42, rebaja = 20\nturno 4: total = 222\n",
+      "errores": ""
+    }
+  ]
+}

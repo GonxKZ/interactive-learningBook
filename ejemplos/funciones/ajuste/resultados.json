@@ -1,0 +1,74 @@
+{
+  "id": "funciones/ajuste",
+  "huella": "4842414c82062d74e2c906980da142e7a8a54ea18a5c949339f354d2d08cc060",
+  "huellas": {
+    "manifiesto": "c258939e257bb21a297f21d512004b377593483148633a500a154bbee5f82c1a",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "5399ad8eb77f5590ece223a5635bfbb3256281daafa969b69a132459684c115c"
+      },
+      {
+        "nombre": "tipos.cpp",
+        "huella": "74cc3fee6c1aefa10e656dab450526061766d05b2b0718443fe75b38d969a870"
+      },
+      {
+        "nombre": "repetida.cpp",
+        "huella": "425455cb0e303b00595d3c3795c2d0e265a1c8eee8c44d6c1a61abff200872b5"
+      },
+      {
+        "nombre": "referencia.cpp",
+        "huella": "b42826f717d68293b351951d3168bf9c5b7e2a3d63a7b06c09e27d63eb813902"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:14:49.715Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "compila",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -c suma.cpp && echo \"$c no dice nada\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++ no dice nada\nclang++ no dice nada\n",
+      "errores": ""
+    },
+    {
+      "id": "vigilado",
+      "orden": "g++ -std=c++23 -g -fsanitize=address suma.cpp -o p && ./p",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: stack-buffer-overflow on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x10›\nREAD of size 4 at ‹A› thread T0\n    #0 ‹B-0x1› in sumar(int*) suma.cpp:5\n    #1 ‹B+0x15a› in main suma.cpp:11\n    #2 ‹D› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #3 ‹D+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #4 ‹B-0x131› in _start (p+0x1184) (BuildId: 190c7a50169baada3462b457b9fe3f47abd0e9a3)\n\nAddress ‹A› is located in stack of thread T0 at offset 44 in frame\n    #0 ‹B+0x23› in main suma.cpp:9\n\n  This frame has 1 object(s):\n    [32, 44) 'tres' (line 10) <== Memory access at offset 44 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow suma.cpp:5 in sumar(int*)\nShadow bytes around the buggy address:\n  ‹A-0x2ac›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x22c›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1ac›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x12c›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xac›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x2c›: f1 f1 f1 f1 00[04]f3 f3 00 00 00 00 00 00 00 00\n  ‹A+0x54›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0xd4›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x154›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x1d4›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A+0x254›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c tipos.cpp && clang++ -std=c++23 -Wall -Wextra -c tipos.cpp && echo \"se cumple\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se cumple\n",
+      "errores": ""
+    },
+    {
+      "id": "repetida",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c repetida.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "repetida.cpp:2:5: error: redefinition of ‘int doble(int)’\n    2 | int doble(const int n) { return n + n; }\n      |     ^~~~~\nrepetida.cpp:1:5: note: ‘int doble(int)’ previously defined here\n    1 | int doble(int n) { return 2 * n; }\n      |     ^~~~~\n"
+    },
+    {
+      "id": "referencia",
+      "orden": "clang++ -std=c++23 -Wall -Wextra referencia.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "referencia.cpp:13:25: error: no matching function for call to 'sumar'\n   13 |     std::printf(\"%d\\n\", sumar(cuatro));\n      |                         ^~~~~\nreferencia.cpp:3:5: note: candidate function not viable: no known conversion from 'int[4]' to 'const int[3]' for 1st argument\n    3 | int sumar(const int (&notas)[3]) {\n      |     ^     ~~~~~~~~~~~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

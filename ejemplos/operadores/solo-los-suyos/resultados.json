@@ -1,0 +1,37 @@
+{
+  "id": "operadores/solo-los-suyos",
+  "huella": "10124ec1419e94e2dba25432bdfbfddbdd6c2859c4bc73aa7b7dd86412e34e90",
+  "huellas": {
+    "manifiesto": "58d8095453a215f08db658ddfd917748c962b2591f5475f8079b93ba459f4182",
+    "archivos": [
+      {
+        "nombre": "compas.cpp",
+        "huella": "e6c3bace31a7b3012002d0f01938f578f0911ca0c9a710c6e11147e68073545d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:31:38.199Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "libre",
+      "orden": "g++ -std=c++23 -Wall -Wextra compas.cpp -o compas && ./compas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\n",
+      "errores": ""
+    },
+    {
+      "id": "amiga",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DAMIGA -c compas.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "compas.cpp: In function ‘int main()’:\ncompas.cpp:30:53: error: no match for ‘operator==’ in ‘tres_por_cuatro == seis_por_ocho’ (operand types are ‘const Compas’ and ‘const Compas’)\n"
+    }
+  ]
+}

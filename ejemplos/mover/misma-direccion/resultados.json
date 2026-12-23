@@ -1,0 +1,29 @@
+{
+  "id": "mover/misma-direccion",
+  "huella": "6bab8579f17e56f2a0123f05ee32b21818f63fcf0a9f74d07c02a1777293362e",
+  "huellas": {
+    "manifiesto": "98e446b2ee38c1b390e2cdf27ed411ffd4371b33c04dcfbaafee9613ba05f390",
+    "archivos": [
+      {
+        "nombre": "direccion.cpp",
+        "huella": "eae8043ef7bdf4980f541529366ec71b43a0aafaebaa99c052d354a08834a952"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:02:54.649Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra direccion.cpp -o direccion && ./direccion",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un vector ocupa            24 bytes\n¿son el mismo objeto?      false\n¿los números siguen donde estaban? true\n",
+      "errores": ""
+    }
+  ]
+}

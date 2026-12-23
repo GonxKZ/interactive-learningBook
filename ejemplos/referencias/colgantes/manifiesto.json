@@ -1,0 +1,116 @@
+{
+  "id": "referencias/colgantes",
+  "titulo": "Dos referencias que cuelgan",
+  "determinista": true,
+  "archivos": [
+    "local.cpp",
+    "crece.cpp",
+    "devuelto.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "local-20",
+      "titulo": "C++20, con GCC",
+      "orden": "g++ -std=c++20 -Wall -c local.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "reference to local variable"
+      }
+    },
+    {
+      "id": "local-20-clang",
+      "titulo": "C++20, con Clang",
+      "orden": "clang++ -std=c++20 -Wall -c local.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "reference to stack memory associated with local variable"
+      }
+    },
+    {
+      "id": "local-23",
+      "titulo": "C++23, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c local.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind non-const lvalue reference"
+      }
+    },
+    {
+      "id": "local-23-clang",
+      "titulo": "C++23, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c local.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot bind to a temporary of type 'int'"
+      }
+    },
+    {
+      "id": "crece",
+      "titulo": "Con AddressSanitizer",
+      "orden": "g++ -std=c++23 -g -fsanitize=address crece.cpp -o crece && ./crece",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "address",
+        "aviso": "heap-use-after-free"
+      }
+    },
+    {
+      "id": "crece-avisos",
+      "titulo": "Los avisos de GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c crece.cpp && echo \"GCC no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "GCC no dice nada"
+        }
+      }
+    },
+    {
+      "id": "crece-avisos-clang",
+      "titulo": "Los avisos de Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c crece.cpp && echo \"Clang no dice nada\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Clang no dice nada"
+        }
+      }
+    },
+    {
+      "id": "devuelto-23",
+      "titulo": "Devolver un temporal en C++23, con GCC",
+      "orden": "g++ -std=c++23 -Wall -c devuelto.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "returning reference to temporary"
+      }
+    },
+    {
+      "id": "devuelto-23-clang",
+      "titulo": "Devolver un temporal en C++23, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -c devuelto.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "returning reference to local temporary object"
+      }
+    },
+    {
+      "id": "devuelto-26",
+      "titulo": "Devolver un temporal en C++26, con GCC",
+      "orden": "g++ -std=c++26 -Wall -c devuelto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "returning reference to temporary"
+      }
+    },
+    {
+      "id": "devuelto-26-clang",
+      "titulo": "Devolver un temporal en C++26, con Clang",
+      "orden": "clang++ -std=c++26 -Wall -c devuelto.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "returning reference to local temporary object"
+      }
+    }
+  ]
+}

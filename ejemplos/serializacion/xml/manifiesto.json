@@ -1,0 +1,20 @@
+{
+  "id": "serializacion/xml",
+  "titulo": "Analizar encima de los propios bytes",
+  "archivos": ["xml.h", "xml.c", "chispa.c", "archivo.c"],
+  "pasos": [
+    {
+      "id": "chispa",
+      "titulo": "Un documento pequeño, antes y después",
+      "orden": "gcc -std=c23 -Wall -Wextra -O1 chispa.c xml.c -o chispa && ./chispa",
+      "espera": { "clase": "exito", "salida": { "contiene": "el último hijo es edad" } }
+    },
+    {
+      "id": "archivo",
+      "titulo": "Un archivo de 20 MB proyectado en memoria",
+      "orden": "gcc -std=c23 -D_DEFAULT_SOURCE -Wall -Wextra -O1 archivo.c xml.c -o archivo && ./archivo",
+      "espera": { "clase": "exito", "salida": { "contiene": "el archivo sigue empezando por <notas><nota>" } }
+    }
+  ],
+  "determinista": true
+}

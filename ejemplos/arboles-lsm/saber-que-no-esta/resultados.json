@@ -1,0 +1,29 @@
+{
+  "id": "arboles-lsm/saber-que-no-esta",
+  "huella": "5eff81616fe505c9e16494263b8dd964a86f9ec5da4173e2b78d1860c0f65642",
+  "huellas": {
+    "manifiesto": "3a30a44c9c3133c2fee71668c919865a5acca24d66a492d033743e8f352a34f1",
+    "archivos": [
+      {
+        "nombre": "trie.cpp",
+        "huella": "c5f6f6b01f22cbe7beafb79111ea9a4a47df58f6a02b3aec9498d51eea136c1e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:02:25.256Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra trie.cpp -o trie && ./trie",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 cifras:     0\n2 cifras:     0\n3 cifras:     0\n4 cifras:     0\n5 cifras:  3719\n6 cifras:  5343\n7 cifras:   848\n8 cifras:    90\n",
+      "errores": ""
+    }
+  ]
+}

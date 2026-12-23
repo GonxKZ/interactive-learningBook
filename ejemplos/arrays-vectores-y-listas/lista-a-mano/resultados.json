@@ -1,0 +1,29 @@
+{
+  "id": "arrays-vectores-y-listas/lista-a-mano",
+  "huella": "0a2ae9067a708d20a605de8f57d46340c7acfd9c61c7763728a8babb007e4355",
+  "huellas": {
+    "manifiesto": "1617ba9ee33b7ff470418f190c12a16f5a8dd4f7ec6807d78339260fdd8d3564",
+    "archivos": [
+      {
+        "nombre": "lista.cpp",
+        "huella": "bf6d3181a7412e5d3437310e4eecdb76e685ec5a6a8cf2fb05ff8f8779b6efbf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:36.965Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 lista.cpp -o lista && ./lista",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 20 30 \n20 30 \n",
+      "errores": ""
+    }
+  ]
+}

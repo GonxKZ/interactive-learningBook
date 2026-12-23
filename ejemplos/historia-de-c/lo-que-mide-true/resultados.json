@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-c/lo-que-mide-true",
+  "huella": "c78276bc4506f2d6006f1fbd6ae01d40aef4f32b181ccf9fc91289d47c0c0dc2",
+  "huellas": {
+    "manifiesto": "010dd0264bb79e2ef00d9110b75206084a183f796be6ce99fb7acb235fab580c",
+    "archivos": [
+      {
+        "nombre": "verdadero.c",
+        "huella": "f196ab0eacf0bf495926bd6a7888d9e7cc1b6118fb28faf9be32768a9a1c2e23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:07.070Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c17",
+      "orden": "gcc -std=c17 -Wall -Wextra verdadero.c -o v && ./v && clang -std=c17 -Wall -Wextra verdadero.c -o v && ./v",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    },
+    {
+      "id": "c23",
+      "orden": "gcc -std=c23 -Wall -Wextra verdadero.c -o v && ./v && clang -std=c23 -Wall -Wextra verdadero.c -o v && ./v",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1\n1\n",
+      "errores": ""
+    }
+  ]
+}

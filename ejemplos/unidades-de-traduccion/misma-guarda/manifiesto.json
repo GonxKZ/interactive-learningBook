@@ -1,0 +1,32 @@
+{
+  "id": "unidades-de-traduccion/misma-guarda",
+  "titulo": "Dos cabeceras que comparten el nombre de la guarda",
+  "archivos": [
+    "red.h",
+    "disco.h",
+    "principal.c"
+  ],
+  "pasos": [
+    {
+      "id": "compila",
+      "titulo": "El error",
+      "orden": "gcc -std=c23 -c principal.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "implicit declaration of function"
+      }
+    },
+    {
+      "id": "pistas",
+      "titulo": "Lo que ha quedado después de preprocesar",
+      "orden": "gcc -std=c23 -E -P principal.c | head -n 3",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "abre_conexion"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

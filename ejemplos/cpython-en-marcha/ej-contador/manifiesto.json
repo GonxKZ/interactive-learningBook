@@ -1,0 +1,21 @@
+{
+  "id": "cpython-en-marcha/ej-contador",
+  "titulo": "Un contador que no pierde nada",
+  "archivos": [
+    "contador.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro hilos",
+      "orden": "python3 contador.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "faltan 0"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

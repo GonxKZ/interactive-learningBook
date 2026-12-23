@@ -1,0 +1,88 @@
+{
+  "id": "salir-del-proceso/cuatro-ecos",
+  "huella": "582703fee77d3d4023b6ac3cdf95101dcdf4c4429db71ce4105e8f6578ddb411",
+  "huellas": {
+    "manifiesto": "388bc1f48836c042bb984a9481d213bb9eff52cb4cfcb9608583437b5a1738e9",
+    "archivos": [
+      {
+        "nombre": "red.h",
+        "huella": "54487aa52bcc08780132ad3b7031d5958c9d23e38fa43952b31d7db00ed08aa8"
+      },
+      {
+        "nombre": "hilos.c",
+        "huella": "fbd43f0f6adce4752baf96d73db8d411a8d9db49f02c919e8fe296cb0474ed42"
+      },
+      {
+        "nombre": "nivel.c",
+        "huella": "f8056817d4ed0eeb81e23e0d276f871c78a8109e44c2b8a1992ea4159b9bc201"
+      },
+      {
+        "nombre": "flanco.c",
+        "huella": "84a5dfd59b1a3b5e04bc977ede6a517cea483da5a8277db2b6bbfe52fc345087"
+      },
+      {
+        "nombre": "anillos.c",
+        "huella": "df330feacb25a3abdc1594a145265d98494987810160f59210c75b63a40162c6"
+      },
+      {
+        "nombre": "clientes.c",
+        "huella": "280ebde775b30bb33b294f9b37f7d71f4b727b7d29c1880cf7612bdfbbd726e9"
+      },
+      {
+        "nombre": "anillo.h",
+        "huella": "fef513d7a3f7fdaa43b38b1aeb1f680bc8960bc4e03c2ce1a9a04d27a9379d66"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "1573a0e70c26a7d0f41e3953819f06f4fc6b45d1d0b7729cc3221f8f605b7838"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:05:32.031Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 55.63
+  },
+  "pasos": [
+    {
+      "id": "compilar",
+      "orden": "for p in clientes hilos nivel flanco anillos; do gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function $p.c -o $p || exit 1; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar",
+      "orden": "for modo in hilos nivel flanco anillos; do ./$modo & ./clientes; wait; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3200 mensajes de ida y vuelta\n3200 mensajes de ida y vuelta\n3200 mensajes de ida y vuelta\n3200 mensajes de ida y vuelta\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos    2.01 por mensaje   read 3233  write 3200\nnivel    2.06 por mensaje   write 3200  read 3233  epoll_wait 144\nflanco   3.02 por mensaje   write 3200  read 6355  epoll_wait 119\nanillos  0.06 por mensaje   io_uring_enter 203  read 1\n",
+      "errores": ""
+    },
+    {
+      "id": "de-uno-en-uno",
+      "orden": "for p in clientes hilos nivel flanco anillos; do gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function -DCLIENTES=1 $p.c -o $p || exit 1; done; bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos    2.00 por mensaje   write 3200  read 3202\nnivel    3.00 por mensaje   write 3200  read 3202  epoll_wait 3201\nflanco   2.05 por mensaje   write 3200  read 3278  epoll_wait 77\nanillos  2.00 por mensaje   io_uring_enter 6401  read 1\n",
+      "errores": ""
+    }
+  ]
+}

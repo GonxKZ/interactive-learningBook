@@ -1,0 +1,29 @@
+{
+  "id": "corutinas/rust",
+  "huella": "c174858d94796c60db71bb4bff51a3d313d675245e85c676a93bd113b8469505",
+  "huellas": {
+    "manifiesto": "6198b67924035579e33327415675a23cec8a90fefb2c0ecbef01a72d167dcf31",
+    "archivos": [
+      {
+        "nombre": "estado.rs",
+        "huella": "5236e3e7eda6171205058b7ce0649639ed4c3b3f9b8df1b033b4f656b62940a5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:54.817Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "rustc --edition 2024 -O estado.rs && ./estado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suelta los datos antes de parar: 16 bytes\nno los suelta:                   1016 bytes\nlos usa después:                 1002 bytes\nprimera vez: Pending\nsegunda vez: Ready(7000)\n",
+      "errores": ""
+    }
+  ]
+}

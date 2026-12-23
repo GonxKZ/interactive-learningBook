@@ -1,0 +1,17 @@
+expresion       = conjuncion , { "o" , conjuncion } ;
+conjuncion      = negacion , { "y" , negacion } ;
+negacion        = "no" , negacion | igualdad ;
+igualdad        = orden , [ ( "==" | "!=" ) , orden ] ;
+orden           = suma , [ ( "<" | "<=" | ">" | ">=" ) , suma ] ;
+suma            = producto , { ( "+" | "-" | "++" ) , producto } ;
+producto        = unario , { ( "*" | "/" | "%" ) , unario } ;
+unario          = "-" , unario | sufijo ;
+sufijo          = primario , { llamada | "." , NOMBRE
+                             | "con" , inicializadores } ;
+llamada         = "(" , [ expresion , { "," , expresion } ] , ")" ;
+primario        = ENTERO | REAL | TEXTO | "cierto" | "falso"
+                | NOMBRE , [ inicializadores ]
+                | "(" , expresion , ")"
+                | "fn" , firma , bloque ;
+inicializadores = "{" , [ inicial , { "," , inicial } , [ "," ] ] , "}" ;
+inicial         = NOMBRE , ":" , expresion ;

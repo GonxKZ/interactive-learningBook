@@ -1,0 +1,4 @@
+bandera[yo] = 1
+espera bandera[otro] == 0
+DENTRO
+bandera[yo] = 0

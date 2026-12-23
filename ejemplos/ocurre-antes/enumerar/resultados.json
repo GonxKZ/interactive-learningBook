@@ -1,0 +1,117 @@
+{
+  "id": "ocurre-antes/enumerar",
+  "huella": "9ebe71a59280b17ada226955992da7da149d0119328610374147a97f19a2ce1b",
+  "huellas": {
+    "manifiesto": "a42ab09e0b17bf569c958755b965f337fd6b5213cc483a2c0f72008e3849b165",
+    "archivos": [
+      {
+        "nombre": "enumerar.py",
+        "huella": "60f90c5769900275ceb566402dd0233f1428a0270b5ab144fc427a9d2b036288"
+      },
+      {
+        "nombre": "mensaje.txt",
+        "huella": "2a710770310e4ba8c6b233112e5b7c6da8ff1642dbe99c3f727fc8fd74dce4f9"
+      },
+      {
+        "nombre": "relajado.txt",
+        "huella": "df6e5328b01ee73bc3b129b0ee03bc38b075d87c434deb045559cfa388eed2fc"
+      },
+      {
+        "nombre": "banderas.txt",
+        "huella": "4a32734c4b8ea50043af056dfc7e85f1170de65aad0d75496c958f53e6566357"
+      },
+      {
+        "nombre": "sueltas.txt",
+        "huella": "436f828d895f8d0127575bc518ff66defa65ad5bf0f6c068f2aca388e891871d"
+      },
+      {
+        "nombre": "normales.txt",
+        "huella": "69d3c3861a786a6745f4e99a8b53d6ed3da63bd2bf4f7f50fb323ed8f1c15a9c"
+      },
+      {
+        "nombre": "si-el-otro.txt",
+        "huella": "e91f1bce13102870edff49d253b450080639aaa9823536b294fd626a0f48690f"
+      },
+      {
+        "nombre": "tres.txt",
+        "huella": "77beb6577d9780ec981039f7f564ba28dd7a3013dafa9197d36524291ef62ba4"
+      },
+      {
+        "nombre": "a-mano.txt",
+        "huella": "2614bbfdf46cf770f6a9fb60b873fa34f651196f2025cddedbed8c094da9b1ad"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:34:23.205Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "mensaje",
+      "orden": "python3 enumerar.py mensaje.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mensaje.txt\n  en una fila, 3 maneras\n      r1=0\n      r1=1 r2=42\n  según la norma\n      r1=0\n      r1=1 r2=42\n",
+      "errores": ""
+    },
+    {
+      "id": "relajado",
+      "orden": "python3 enumerar.py relajado.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "relajado.txt\n  en una fila, 3 maneras\n      r1=0\n      r1=1 r2=42\n  según la norma, no significa nada\n      carrera en `dato`, hilos 1 y 2\n",
+      "errores": ""
+    },
+    {
+      "id": "banderas",
+      "orden": "python3 enumerar.py banderas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "banderas.txt\n  en una fila, 6 maneras\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n  según la norma\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n",
+      "errores": ""
+    },
+    {
+      "id": "sueltas",
+      "orden": "python3 enumerar.py sueltas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sueltas.txt\n  en una fila, 6 maneras\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n  según la norma\n      r1=0 r2=0\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n",
+      "errores": ""
+    },
+    {
+      "id": "normales",
+      "orden": "python3 enumerar.py normales.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "normales.txt\n  en una fila, 6 maneras, 4 con una carrera\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n  según la norma, no significa nada\n      carrera en `x`, hilos 1 y 2\n",
+      "errores": ""
+    },
+    {
+      "id": "si-el-otro",
+      "orden": "python3 enumerar.py si-el-otro.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si-el-otro.txt\n  en una fila, 2 maneras\n      r1=0 r2=0\n  según la norma\n      r1=0 r2=0\n",
+      "errores": ""
+    },
+    {
+      "id": "tres",
+      "orden": "python3 enumerar.py tres.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tres.txt\n  en una fila, 13 maneras\n      r1=0 r2=0\n      r1=1 r2=0\n      r1=1 r2=1 r3=42\n  según la norma\n      r1=0 r2=0\n      r1=1 r2=0\n      r1=1 r2=1 r3=42\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "python3 enumerar.py a-mano.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-mano.txt\n  en una fila, 10 maneras\n      r1=0 r2=1\n      r1=1 r2=0\n      r1=1 r2=1\n  según la norma, no significa nada\n      carrera en `dato`, hilos 1 y 2\n",
+      "errores": ""
+    }
+  ]
+}

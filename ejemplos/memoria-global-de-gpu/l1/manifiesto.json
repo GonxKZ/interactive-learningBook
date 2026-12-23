@@ -1,0 +1,52 @@
+{
+  "id": "memoria-global-de-gpu/l1",
+  "titulo": "Lo que ve un SM de lo que escribe otro",
+  "archivos": [
+    "vieja.cu",
+    "esperar.cu"
+  ],
+  "pasos": [
+    {
+      "id": "vieja",
+      "titulo": "Leer dos veces un dato que cambia otro SM",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 vieja.cu -o vieja && ./vieja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "despues de un __threadfence()    1000"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "sass",
+      "titulo": "Lo que pone una valla en el SASS",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin vieja.cu -o vieja.cubin && cuobjdump -sass vieja.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -m1 -A2 MEMBAR",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "CCTL.IVALL ;"
+        }
+      }
+    },
+    {
+      "id": "esperar",
+      "titulo": "Esperar a una bandera con una carga corriente",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 esperar.cu -o esperar && ./esperar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1048576 vueltas, y se rinde"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

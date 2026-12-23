@@ -1,0 +1,45 @@
+{
+  "id": "jvm/metaespacio",
+  "titulo": "Dónde vive lo que se sabe de una clase",
+  "archivos": [
+    "Llena.java",
+    "Clase.java",
+    "Zonas.java"
+  ],
+  "pasos": [
+    {
+      "id": "zonas",
+      "titulo": "Las zonas de memoria de HotSpot",
+      "orden": "javac *.java && java Zonas | sort -k2",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Metaspace"
+        }
+      }
+    },
+    {
+      "id": "guarda",
+      "titulo": "Treinta mil clases, guardadas",
+      "orden": "java -XX:MaxMetaspaceSize=40m Llena guarda",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "OutOfMemoryError: Metaspace"
+        }
+      }
+    },
+    {
+      "id": "suelta",
+      "titulo": "Treinta mil clases, soltadas",
+      "orden": "java -XX:MaxMetaspaceSize=40m Llena suelta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cargada 30000 veces"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

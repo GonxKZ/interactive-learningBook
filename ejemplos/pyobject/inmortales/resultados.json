@@ -1,0 +1,29 @@
+{
+  "id": "pyobject/inmortales",
+  "huella": "df6dddb32aeb59ac0d1d9846a6a28987be9d73b8c0ae73dd7042657231661842",
+  "huellas": {
+    "manifiesto": "6b5c7209895ea4c2ce3c095ecaeac1a3da89c114c793220fb69a14ee54593c90",
+    "archivos": [
+      {
+        "nombre": "ninguno.py",
+        "huella": "4426015f604e28f381ffc5b05c80fdc54a72d049ba15290057b9559b78c37e3f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:11.302Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 ninguno.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "None:           3221225472\nun millón más:  3221225472\n3 << 30:        3221225472\nTrue   None\nTrue   True\nTrue   0\nTrue   256\nFalse  257\nTrue   ()\nTrue   ''\nTrue   'a'\nTrue   <class 'int'>\nFalse  <built-in function print>\n",
+      "errores": ""
+    }
+  ]
+}

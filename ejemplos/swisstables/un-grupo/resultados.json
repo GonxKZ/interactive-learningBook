@@ -1,0 +1,33 @@
+{
+  "id": "swisstables/un-grupo",
+  "huella": "174fabdf7685d0834f71fd397d135253909586a20a10deb815697b85ae0e2048",
+  "huellas": {
+    "manifiesto": "1d4655a7c2e119bcdaf842f9c3c3be59990ace65f60870a63a4d026b50a0a16b",
+    "archivos": [
+      {
+        "nombre": "suiza.hpp",
+        "huella": "91f926cf8de9a0025cbf362c7d4af60a1143f8b492ed133423cfee61eaf921c1"
+      },
+      {
+        "nombre": "grupo.cpp",
+        "huella": "7e1ce87b4835d941f5a2fb00ac5e027027f6f9e3b6999eb6df6cdad494b9ecdb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:45:43.484Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 grupo.cpp -o grupo && ./grupo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bytes de control       35 6b 5a 56 4e 35 7b 2c 10 1c 09 80 80 80 80 80\n\nla clave 7 tiene H2 = 7b\n  casillas iguales      0  0  0  0  0  0  1  0  0  0  0  0  0  0  0  0\n\nla clave 12 tiene H2 = 6b\n  casillas iguales      0  1  0  0  0  0  0  0  0  0  0  0  0  0  0  0\n\ncasillas vacías        0  0  0  0  0  0  0  0  0  0  0  1  1  1  1  1\n",
+      "errores": ""
+    }
+  ]
+}

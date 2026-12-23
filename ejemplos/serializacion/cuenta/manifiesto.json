@@ -1,0 +1,22 @@
+{
+  "id": "serializacion/cuenta",
+  "titulo": "Un millón de partículas con Protobuf",
+  "archivos": [
+    "nube.proto",
+    "cuenta.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Contar lo que pide en cada paso",
+      "orden": "protoc --cpp_out=. nube.proto && g++ -std=c++23 -O2 -Wall cuenta.cpp nube.pb.cc -lprotobuf -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sumar la x de todas                       0 peticiones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

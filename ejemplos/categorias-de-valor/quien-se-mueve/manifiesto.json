@@ -1,0 +1,32 @@
+{
+  "id": "categorias-de-valor/quien-se-mueve",
+  "titulo": "Qué se mueve al devolverlo",
+  "archivos": [
+    "devolver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "cpp23",
+      "titulo": "En C++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un parámetro &&    se mueve"
+        }
+      }
+    },
+    {
+      "id": "cpp17",
+      "titulo": "En C++17",
+      "orden": "g++ -std=c++17 -Wall -Wextra devolver.cpp -o devolver && ./devolver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "un parámetro &&    se copia"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

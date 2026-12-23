@@ -325,4 +325,13 @@
     text-decoration-thickness: 1.5px;
     text-underline-offset: 0.2em;
   }
+
+  /* En un portátil la página es ancha y baja: la letra la marca la altura. */
+  @media (max-height: 52rem) {
+    @container vista (min-width: 26rem) {
+      .cnt {
+        font-size: clamp(0.6875rem, 2.5cqi, 1rem);
+      }
+    }
+  }
 }

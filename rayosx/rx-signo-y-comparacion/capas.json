@@ -1,0 +1,49 @@
+{"id":"rx-signo-y-comparacion","huella":"4829f6a4c2cb270e3a3f48a83a3e8034584028489637b4716f31e5cfd20f59ec","huellas":{"manifiesto":"5e5a2d22f1b9f380a7f9e9f117f823f400d304efedc48942f63e7133e62ca99d","archivos":[{"nombre":"comparar.cpp","huella":"808c537ab5039e4a70c2735f41cd208c639e9eaacaa7b01d031c515ac61c3e2f"}]},"generado":"2026-12-23T08:57:07.963Z","herramientas":{"clang++":"Ubuntu clang version 21.1.8 (6ubuntu1)","g++":"g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0","glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"arbol","profundidad":"arbol","variante":"Clang 21.1","gramatica":"texto","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump comparar.cpp"},"lineas":[
+{"texto":"FunctionDecl mezclados 'bool (int, unsigned int)'","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":52}]},
+{"texto":"|-ParmVarDecl used a 'int'","origenes":[{"linea":1,"columna":16,"lineaFinal":1,"columnaFinal":21}]},
+{"texto":"|-ParmVarDecl used b 'unsigned int'","origenes":[{"linea":1,"columna":23,"lineaFinal":1,"columnaFinal":33}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":1,"columna":35,"lineaFinal":1,"columnaFinal":52}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":1,"columna":37,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"    `-BinaryOperator 'bool' '<'","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"      |-ImplicitCastExpr 'unsigned int' <IntegralCast>","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":45}]},
+{"texto":"      | `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":45}]},
+{"texto":"      |   `-DeclRefExpr 'int' lvalue ParmVar 'a' 'int'","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":45}]},
+{"texto":"      `-ImplicitCastExpr 'unsigned int' <LValueToRValue>","origenes":[{"linea":1,"columna":48,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"        `-DeclRefExpr 'unsigned int' lvalue ParmVar 'b' 'unsigned int'","origenes":[{"linea":1,"columna":48,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"FunctionDecl con_signo 'bool (int, int)'","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":47}]},
+{"texto":"|-ParmVarDecl used a 'int'","origenes":[{"linea":2,"columna":16,"lineaFinal":2,"columnaFinal":21}]},
+{"texto":"|-ParmVarDecl used b 'int'","origenes":[{"linea":2,"columna":23,"lineaFinal":2,"columnaFinal":28}]},
+{"texto":"`-CompoundStmt","origenes":[{"linea":2,"columna":30,"lineaFinal":2,"columnaFinal":47}]},
+{"texto":"  `-ReturnStmt","origenes":[{"linea":2,"columna":32,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"    `-BinaryOperator 'bool' '<'","origenes":[{"linea":2,"columna":39,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"      |-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":2,"columna":39,"lineaFinal":2,"columnaFinal":40}]},
+{"texto":"      | `-DeclRefExpr 'int' lvalue ParmVar 'a' 'int'","origenes":[{"linea":2,"columna":39,"lineaFinal":2,"columnaFinal":40}]},
+{"texto":"      `-ImplicitCastExpr 'int' <LValueToRValue>","origenes":[{"linea":2,"columna":43,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"        `-DeclRefExpr 'int' lvalue ParmVar 'b' 'int'","origenes":[{"linea":2,"columna":43,"lineaFinal":2,"columnaFinal":44}]}
+]},
+{"id":"ir","profundidad":"intermedia","variante":"Clang 21.1 · -O1","gramatica":"llvm","procedencia":{"clase":"generada","orden":"clang++ -std=c++23 -O1 -fno-discard-value-names -S -emit-llvm -o - comparar.cpp"},"lineas":[
+{"texto":"define dso_local noundef zeroext i1 @_Z9mezcladosij(i32 noundef %a, i32 noundef %b) local_unnamed_addr {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":34}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %cmp = icmp ult i32 %a, %b","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"  ret i1 %cmp","origenes":[{"linea":1,"columna":37,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"}","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"define dso_local noundef zeroext i1 @_Z9con_signoii(i32 noundef %a, i32 noundef %b) local_unnamed_addr {","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":29}]},
+{"texto":"entry:","origenes":[]},
+{"texto":"  %cmp = icmp slt i32 %a, %b","origenes":[{"linea":2,"columna":39,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"  ret i1 %cmp","origenes":[{"linea":2,"columna":32,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"}","origenes":[]}
+]},
+{"id":"gcc","profundidad":"ensamblador","variante":"x86-64 · GCC 15.2 · -O2 -fcf-protection=none -masm=intel","gramatica":"asm","procedencia":{"clase":"generada","orden":"g++ -std=c++23 -O2 -fcf-protection=none -masm=intel -S -o - comparar.cpp"},"lineas":[
+{"texto":"_Z9mezcladosij:","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":34}]},
+{"texto":"\tcmp\tedi, esi","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"\tsetb\tal","origenes":[{"linea":1,"columna":44,"lineaFinal":1,"columnaFinal":49}]},
+{"texto":"\tret","origenes":[{"linea":1,"columna":51,"lineaFinal":1,"columnaFinal":52}]},
+{"texto":"","origenes":[]},
+{"texto":"_Z9con_signoii:","origenes":[{"linea":2,"columna":1,"lineaFinal":2,"columnaFinal":29}]},
+{"texto":"\tcmp\tedi, esi","origenes":[{"linea":2,"columna":39,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"\tsetl\tal","origenes":[{"linea":2,"columna":39,"lineaFinal":2,"columnaFinal":44}]},
+{"texto":"\tret","origenes":[{"linea":2,"columna":46,"lineaFinal":2,"columnaFinal":47}]}
+]}
+]}

@@ -2,19 +2,19 @@ En una hoja de cálculo, una celda hace dos papeles. Para quien calcula una fór
 
 <Codigo ejemplo="herencia-multiple-y-rtti/dos-direcciones" archivo="celda.cpp" region="clases" />
 
-Este programa guarda la celda como observador y compara los dos punteros. Primero tal como están, y después convertidos en direcciones a secas:
+Este programa guarda la celda como observador y compara los dos punteros. Los dos señalan a la misma. Primero los compara tal como están, y después convertidos en direcciones a secas:
 
 <Codigo ejemplo="herencia-multiple-y-rtti/dos-direcciones" archivo="celda.cpp" region="comparar" />
 
 <Predice
   id="iguales-o-distintos"
-  pregunta="Los dos señalan a la misma celda. ¿Qué escribe?"
+  pregunta="¿Qué escribe?"
   ejemplo="herencia-multiple-y-rtti/dos-direcciones"
   paso="ejecutar"
 >
-  <Opcion salida={'como punteros, iguales\ncomo direcciones, iguales'}>Iguales las dos veces, porque es un solo objeto</Opcion>
+  <Opcion salida={'como punteros, iguales\ncomo direcciones, iguales'}>Iguales las dos veces</Opcion>
   <Opcion salida={'como punteros, iguales\ncomo direcciones, distintas'}>Iguales como punteros y distintas como direcciones</Opcion>
-  <Opcion salida={'como punteros, distintos\ncomo direcciones, distintas'}>Distintos las dos veces, porque son de dos tipos</Opcion>
+  <Opcion salida={'como punteros, distintos\ncomo direcciones, distintas'}>Distintos las dos veces</Opcion>
   <Respuesta>
 
 <Salida ejemplo="herencia-multiple-y-rtti/dos-direcciones" paso="ejecutar" />
@@ -56,7 +56,7 @@ Se ha llamado a `avisar` y se ha ejecutado `valor`. `cambiar` esperaba en esa di
 
 <Salida ejemplo="herencia-multiple-y-rtti/molde" paso="aviso" />
 
-GCC no dice nada, ni con `-Wall -Wextra`. Un molde escrito a la manera de C, `(Observador*)&celda`, sí hace la conversión buena mientras el compilador haya visto que `Celda` deriva de `Observador`. Si en ese archivo solo ha visto `struct Celda;`, hace la mala y no avisa, mientras que un `static_cast` en el mismo sitio no compila.
+<Epi c="implementacion">GCC 15.2 no dice nada, ni con `-Wall -Wextra`.</Epi> Un molde escrito a la manera de C, `(Observador*)&celda`, sí hace la conversión buena mientras el compilador haya visto que `Celda` deriva de `Observador`. Si en ese archivo solo ha visto `struct Celda;`, hace la mala y no avisa, mientras que un `static_cast` en el mismo sitio no compila.
 
 ## Corregir la dirección antes de entrar
 
@@ -74,7 +74,7 @@ Con `-O2` GCC va más lejos. En vez de saltar, copia el cuerpo de la función y 
 
 <Salida ejemplo="herencia-multiple-y-rtti/ajuste" paso="dos" />
 
-`al_dia` estaba en el byte 24 de la celda, que es el 16 contando desde el observador. La resta aparece solo al final, porque a `repintar` hay que darle la celda de verdad. Clang lo hace así desde `-O1`.
+`al_dia` estaba en el byte 24 de la celda, que es el 16 contando desde el observador. La resta aparece solo al final, porque a `repintar` hay que darle la celda de verdad. <Epi c="implementacion">Clang 21 lo hace así desde `-O1`.</Epi>
 
 <Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/ajuste-de-this" />
 
@@ -182,7 +182,7 @@ Se crean un nodo suelto y una celda, así que el mismo constructor se ejecuta do
   ejemplo="herencia-multiple-y-rtti/construccion"
   paso="a-medias"
 >
-  <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 4Nodo y mi id está a 8 bytes'}>Nada, porque las dos veces es un `Nodo`</Opcion>
+  <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 4Nodo y mi id está a 8 bytes'}>Nada</Opcion>
   <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 4Nodo y mi id está a 24 bytes'}>La distancia</Opcion>
   <Opcion salida={'soy un 4Nodo y mi id está a 8 bytes\nsoy un 5Celda y mi id está a 24 bytes'}>La clase y la distancia</Opcion>
   <Respuesta>
@@ -216,7 +216,7 @@ En todas las tablas que han salido, la segunda posición era una dirección que 
 
 <Salida ejemplo="herencia-multiple-y-rtti/preguntar" paso="ejecutar" />
 
-El asterisco importa. `typeid(nodo)` pregunta por el puntero, y ese tipo se sabe al compilar. `typeid(*nodo)` pregunta por el objeto, y como `Nodo` tiene funciones virtuales hay que ir a mirarlo. Con una clase que no las tuviera, también contestaría el tipo escrito <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.8, párr. 3 y 4" />.
+El asterisco importa. `typeid(nodo)` pregunta por el puntero, y ese tipo se sabe al compilar. `typeid(*nodo)` pregunta por el objeto, y como `Nodo` tiene funciones virtuales hay que ir a mirarlo. Si el puntero es nulo no hay objeto al que preguntar, y se lanza `std::bad_typeid`, que es la última línea. Con una clase sin funciones virtuales también contestaría el tipo escrito <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.8, párr. 3 y 4" />.
 
 De una ficha se puede sacar poco. Se compara con otra y da un nombre, y la norma no dice cuál <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.7.3, párr. 1 y 8" />. <Epi c="abi">GCC y Clang dan el que usa el enlazador</Epi>, que es `5Celda` para `Celda` y `PK4Nodo` para `const Nodo*` <F id="06-2026-itanium-cxx-abi" en="§2.9.5" />. El número es cuántas letras vienen detrás. El 3.5 es un `double`, y el suyo es `d`. Para traducirlos, la ABI trae una función:
 
@@ -295,7 +295,7 @@ Dividir cuesta lo mismo con dos clases que con doscientas. El inconveniente es q
 
 Con el resto se sabe si la conversión se puede hacer. Falta saber cuánto hay que sumar, y para eso proponen otro número por clase, que se calcula con el teorema chino del resto <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 151" />.
 
-Veinte años después, GCC y Clang siguen llamando a `__dynamic_cast`. Hay dos obstáculos escritos. El primero está en el propio artículo. Los números los tiene que repartir el enlazador, porque es el que ve todas las clases a la vez, y eso deja de cumplirse cuando hay bibliotecas que se cargan con el programa ya en marcha. Los autores esbozan una salida y no se pronuncian sobre si sería práctica <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 152" />. El segundo lo dan las Guidelines. Les parece que `dynamic_cast` es más lento de lo que debería y citan este artículo, y añaden que la compatibilidad hace difícil cambiarlo aunque todos estén de acuerdo <F id="07-guide-2026-isocpp-core-guidelines" en="C.146" />. Las fichas y las tablas están en la ABI, y cambiarlas obligaría a volver a compilarlo todo.
+Veinte años después, GCC y Clang siguen llamando a `__dynamic_cast`. En los documentos que cita este libro ninguno de los dos explica por qué, pero hay dos obstáculos que sí están escritos. El primero está en el propio artículo. Los números los tiene que repartir el enlazador, porque es el que ve todas las clases a la vez, y eso deja de cumplirse cuando hay bibliotecas que se cargan con el programa ya en marcha. Los autores esbozan una salida y no se pronuncian sobre si sería práctica <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 152" />. El segundo lo dan las Guidelines. Les parece que `dynamic_cast` es más lento de lo que debería y citan este artículo, y añaden que la compatibilidad hace difícil cambiarlo aunque todos estén de acuerdo <F id="07-guide-2026-isocpp-core-guidelines" en="C.146" />. Las fichas y las tablas están en la ABI, y cambiarlas obligaría a volver a compilarlo todo.
 
 ## Lo que cuesta cada cosa
 
@@ -313,7 +313,7 @@ Aquí están las mismas operaciones, con GCC 15.2:
 
 Las dos llamadas virtuales cuestan lo mismo. El ajuste ha desaparecido dentro del *thunk*, porque la función es corta y GCC la ha copiado con las distancias ya corregidas. Si no la copia, son una resta y un salto. En el informe de 2006 ya había dos compiladores en los que la segunda base no costaba más que la primera <F id="07-spec-2006-iso-tr18015" en="p. 28" />.
 
-Comparar dos fichas son 11, así que lo de que `typeid` es lento se ha quedado viejo.
+Comparar dos fichas son 11, y ya no hay ninguna función de por medio.
 
 En `dynamic_cast` depende de lo que se pida. Si la clase del objeto es justo la que se busca, la función lo ve enseguida, y son 58. Si es una del medio hay que recorrer, y son 326. De lado, 470. El último es un `Numero` al que se le pregunta si escucha, y decir que no cuesta 201. En la ABI está escrito que esto se hizo a propósito. Se descartó una tabla que habría acelerado los casos difíciles, para no perjudicar un poco al más corriente <F id="06-2026-itanium-cxx-abi" en="§2.9.7" />.
 
@@ -329,7 +329,7 @@ Con `-fno-rtti` el compilador no escribe las fichas, y lo que dependía de ellas
 
 <Salida ejemplo="herencia-multiple-y-rtti/sin-rtti" paso="prohibido" />
 
-`dynamic_cast<const void*>` no está en la lista, porque solo necesita la distancia, que sigue en la tabla. Las funciones virtuales funcionan igual, y también las excepciones. Para atrapar una hay que saber de qué tipo es, y <Epi c="implementacion">GCC escribe esas fichas aunque se le haya dicho que no.</Epi>
+`dynamic_cast<const void*>` no está en la lista, porque solo necesita la distancia, que sigue en la tabla. Las funciones virtuales funcionan igual, y también las excepciones. Para atrapar una hay que saber de qué tipo es, y <Epi c="implementacion">GCC escribe esas fichas aunque se le haya dicho que no.</Epi> El programa de más abajo se compila así, y lanza una y la atrapa.
 
 Se quitan por el espacio. El informe de 2006 calculaba unos 40 bytes por clase <F id="07-spec-2006-iso-tr18015" en="p. 24" />, y en nuestro `Numero` son 24 de la ficha y 8 del nombre. Parece poco. En un aparato con unos cuantos kilobytes para todo el programa se nota, y además es difícil de quitar, porque cada tabla señala a su ficha y el enlazador no puede saber que nadie la va a leer <F id="wg21-2019-p0829r4-freestanding" en="apartado «RTTI»" />. En los videojuegos también es corriente apagarlo. La documentación de EnTT, una biblioteca muy usada en ellos, dice que es una de las cosas que más se desactivan de C++, y trae su propio sistema <F id="15_esp_2026_entt_core_architecture_docs" en="«Built-in RTTI support»" />.
 
@@ -347,7 +347,7 @@ La sustitución más sencilla es que cada objeto diga lo que es:
 
 <Desarrolla tema="alternativas" />
 
-La herencia múltiple llegó a C++ en 1989, con la versión 2.0, y Stroustrup escribió después que ponerla ahí había sido un error. No porque sobrara, sino porque las plantillas hacían más falta. Se había dicho que era muy difícil de implementar bien, y él sabía cómo. La idea venía de Stein Krogdahl, que la había pensado para Simula, y luego descubrieron que Ole-Johan Dahl la había descartado en 1966 porque complicaba el recolector de basura <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 33" />.
+La herencia múltiple llegó a C++ en 1989, con la versión 2.0, y Stroustrup escribió después que ponerla ahí había sido un error. No porque sobrara, sino porque las plantillas hacían más falta. La tenía en la cabeza desde 1982. Todo el mundo decía que era muy difícil de implementar bien, y en 1984 él había encontrado una manera sencilla. Ese año conoció a Stein Krogdahl, que quería ponerla en Simula, y la implementación de C++ partió de lo que Krogdahl proponía. Luego descubrieron que era casi lo mismo que Ole-Johan Dahl había descartado en 1966, también para Simula, porque complicaba el recolector de basura <F id="05-1993-stroustrup-hopl2-history-of-cpp-1979-1991" en="p. 33" />.
 
 El uso que casi nadie discute es el de este capítulo, una clase que cumple dos interfaces. Las Guidelines lo recomiendan, y avisan de que lo normal es que esas bases sean abstractas <F id="07-guide-2026-isocpp-core-guidelines" en="C.135" />. Si no tienen datos, que haya dos copias de una da igual, porque no hay nada que se pueda contradecir, y los diamantes dejan de ser un problema. Lo que ocupan es un puntero cada una:
 
@@ -489,6 +489,8 @@ Un reparto posible es `Dibujable` 2, `Nodo` 3, `Texto` 5, `Imagen` 7, `Etiqueta`
 330 entre 2 da exacto, luego una etiqueta se puede dibujar. 182 entre 3 deja 2, y una foto no es un nodo. 330 entre 14 deja 8, y una etiqueta no es una imagen.
 
 Con el mismo primo, `Texto` e `Imagen` tendrían el mismo identificador, 10. Uno se dividiría exactamente entre el otro, y cada una diría que es la otra. Que nadie derive de las dos no lo arregla. Los hermanos tienen que ser distintos siempre. Los que pueden repetir primo son los hijos de cada una. `Foto` podría llevar el 11 de `Etiqueta`, y sería 11 × 14 = 154, que no se puede dividir entre 330 ni al revés.
+
+Ahí sí importa que nadie derive de `Texto` y de `Imagen` a la vez, ni ahora ni nunca <F id="07-paper-2006-gibbs-stroustrup-dynamic-cast" en="p. 141" />. Supón que alguien escribe un `Sello` que deriva de `Foto`, de `Texto` y de `Nodo`, y le da el 17. Su identificador es 17 × 154 × 10 × 3 = 78 540, que entre 330 da 238 justos. El programa diría que un sello es una etiqueta, y no lo es.
 
 </Solucion>
 </Ejercicio>

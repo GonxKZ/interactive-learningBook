@@ -1,8 +1,8 @@
 {
   "id": "instanciacion/modulo",
-  "huella": "55bd00eea100f090deae70eec299b77d38776459dfcf6e05c9b90fa16baf236b",
+  "huella": "4e219731c04ba04acb1dbc6569059eb5ce0c69e40b7ecf34b1c57b49a23f5ca5",
   "huellas": {
-    "manifiesto": "fed40451a6fdde4b96ee5a755a0d7d389a4bc49a48dd52245ae247f8a23e2f1d",
+    "manifiesto": "3881fe9055164dce59d919b1cb586c593ff57535cac0f9a22499266e66738d5b",
     "archivos": [
       {
         "nombre": "mates.cppm",
@@ -18,7 +18,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T10:31:16.085Z",
+  "ejecutado": "2026-12-23T10:51:23.927Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -54,6 +54,14 @@
     {
       "id": "con-int",
       "orden": "g++ -std=c++23 -fmodules -c -x c++ con-int.cppm -o mates.o\ng++ -std=c++23 -fmodules -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mates.o\n0000000000000000 T initializer for module mates\n0000000000000000 W int maximo@mates<int>(int, int)\nusa.o\n0000000000000000 T usa(int, int)\n                 U int maximo@mates<int>(int, int)\n",
+      "errores": ""
+    },
+    {
+      "id": "con-int-clang",
+      "orden": "clang++ -std=c++23 --precompile con-int.cppm -o mates.pcm\nclang++ -std=c++23 -c mates.pcm -o mates.o\nclang++ -std=c++23 -fmodule-file=mates=mates.pcm -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "mates.o\n0000000000000000 T initializer for module mates\n0000000000000000 W int maximo@mates<int>(int, int)\nusa.o\n0000000000000000 T usa(int, int)\n                 U int maximo@mates<int>(int, int)\n",

@@ -220,7 +220,7 @@ Si los once archivos van a tirar diez copias, sale a cuenta que la escriba uno s
 
 <Salida ejemplo="instanciacion/explicita" paso="usa" />
 
-La `U` quiere decir que `maximo<int>` falta en este objeto y que hay que buscarla en otro. La de `long` ni aparece. De ella la cabecera no dice nada, y con `-O2` el compilador ha metido la comparación dentro de `usa`. `template` sin nada entre ángulos, seguido de una función concreta, es una <Define id="instanciacion-explicita">instanciación explícita</Define>. Con `extern` delante es una promesa de que alguien la ha hecho en otra parte <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.3, párr. 2" />. Si nadie cumple la promesa, el programa no enlaza.
+La `U` quiere decir que `maximo<int>` falta en este objeto y que hay que buscarla en otro. La de `long` ni aparece. De ella la cabecera no dice nada, y con `-O2` el compilador ha metido la comparación dentro de `usa`. `template` sin ángulos detrás, seguido de una función concreta, es una <Define id="instanciacion-explicita">instanciación explícita</Define>. Con `extern` delante es una promesa de que alguien la ha hecho en otra parte <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.3, párr. 2" />. Si nadie cumple la promesa, el programa no enlaza.
 
 Ahí se ve también lo que cuesta. Las dos funciones `usa` son iguales salvo en el tipo. La de `long` compara y devuelve. La de `int` tiene que llamar a otra, porque al compilador se le ha dicho que está fuera y la busca fuera. Con `inline` delante de la plantilla vuelve a poder hacerlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 1.1" />. `extern template` ahorra trabajo con funciones largas. En una de una línea casi siempre se pierde.
 
@@ -264,7 +264,7 @@ Con ocho tipos de puntero, la versión que guarda un `std::vector<T*>` y la que 
 
 <Salida ejemplo="instanciacion/tamano" paso="lista" />
 
-Menos de la mitad. Se parece al `qsort` de <C id="parametrizar">Parametrizar lo que estaba fijo</C>, y ha perdido el tipo por dentro igual que él. La diferencia es que por fuera se conserva. Quien usa `Lista<Perro>` no puede meter un gato, y los dos moldes peligrosos están en una clase de diez líneas que se revisa una vez.
+Menos de la mitad. Se parece al `qsort` de <C id="parametrizar">Parametrizar lo que estaba fijo</C>, y ha perdido el tipo por dentro igual que él. La diferencia es que por fuera se conserva. Quien usa `Lista<Perro>` no puede meter un gato, y el único molde, el `static_cast` de `ver`, está en una clase de diez líneas que se revisa una vez.
 
 ## Lo que tarda
 
@@ -276,15 +276,17 @@ El tiempo es lo que más se nota. Tres archivos, compilados con `-O2`. Uno está
 
 <Salida ejemplo="instanciacion/tiempo" paso="tres" />
 
-<Epi c="observacion">Son segundos de procesador en un ordenador que estaba haciendo otras cosas, y en el tuyo serán menos. Lo que se repite es la proporción.</Epi> Leer la cabecera cuesta muchísimo más que compilar el programa vacío, y una sola llamada multiplica eso otra vez, por más de cuatro en GCC y por más de dos en Clang. En esa cabecera casi todo son plantillas, y hasta que alguien no las usa no se instancia casi nada.
+<Epi c="observacion">Son segundos de procesador en un ordenador que estaba haciendo otras cosas, y en el tuyo serán menos. Lo que se repite es la proporción.</Epi> Leer la cabecera cuesta muchísimo más que compilar el programa vacío, y una sola llamada multiplica eso otra vez, por más de cuatro en GCC y por más de dos en Clang.
 
-GCC dice en qué se le va con `-ftime-report`, y Clang, con `-ftime-trace`, que deja un archivo con todo lo que ha hecho. Estas son las partidas mayores de cada uno:
+GCC dice en qué se le va con `-ftime-report`, y Clang, con `-ftime-trace`, que deja un archivo con todo lo que ha hecho. Estas son las partidas mayores, primero en el archivo que solo incluye la cabecera y después en el que la usa:
 
 <Salida ejemplo="instanciacion/tiempo" paso="informe" />
 
 <Salida ejemplo="instanciacion/tiempo" paso="traza" />
 
-<Epi c="observacion">Instanciar se lleva la décima parte en GCC y la quinta en Clang.</Epi> Lo que más pesa viene después, que es optimizar todo lo que ha salido de ahí y convertirlo en instrucciones. Clang dice que esa única línea ha puesto en marcha 237 instanciaciones. Y se paga una vez por cada archivo que use `std::format`. En un proyecto con quinientos, un segundo de más en una cabecera que usan todos son ocho minutos de procesador en cada compilación completa.
+Uno esperaría que la llamada pusiera en marcha cientos de instanciaciones. <Epi c="observacion">Con la cabecera sola, Clang ya cuenta 235 funciones, y con la llamada, 237.</Epi> La propia cabecera usa sus plantillas para definir otras cosas, y al leerla se instancia casi todo. Lo que se dispara es la otra partida, la de optimizar y escribir instrucciones, que en Clang pasa de 8 milésimas a 3683. Mientras nadie llamaba a `std::format`, su código no hacía falta en el objeto, y con una sola línea hay que escribirlo entero.
+
+Ese trabajo es el que se ahorra con una instanciación explícita en otro archivo. El de leer la cabecera lo pagan todos los que la incluyen, la usen o no. En un proyecto con quinientos, un segundo de más en una cabecera que usan todos son ocho minutos de procesador en cada compilación completa.
 
 Aquel periodo de arranque de 1988 no llegó a terminar. Lo que hoy se hace es incluir menos, instanciar una vez lo que se usa mucho con los mismos tipos, y pasar a módulos.
 
@@ -332,7 +334,7 @@ Eso se arregla con una instanciación explícita dentro del propio módulo, y ya
 
 <Salida ejemplo="instanciacion/modulo" paso="con-int" />
 
-Quien lo importa sabe que la de `int` está hecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 1" />, y la deja apuntada con una `U`.
+Quien lo importa sabe que la de `int` está hecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.9.2, párr. 1" />, y la deja apuntada con una `U`. Clang hace lo mismo.
 
 Lo que sí cambia es lo que se ve. `maximo` llama a `va_antes`, que no está exportada, y funciona, porque la búsqueda de la primera fase se hizo dentro del módulo. Desde fuera, nadie la puede nombrar:
 
@@ -492,8 +494,8 @@ Mira primero si se conocen todos los tipos con los que se va a usar. Después, s
 <Solucion>
 
 1. En la cabecera. Son tan cortas que se meterán en el sitio de la llamada, y nadie sabe con qué tipos se usarán.
-2. En un `.cpp`, instanciada para los dos. Quien la usa compila deprisa, y quien la pida con `int` tendrá un error al enlazar que conviene documentar.
-3. En la cabecera, con `extern template` para `char`. Es lo que hace libstdc++, y se puede comprobar buscando `extern template class basic_string<char>` en sus archivos. Quien la use con otro tipo de letra la instanciará él.
+2. En un `.cpp`, instanciada para los dos. Quien la usa compila deprisa, y quien la pida con `int` tendrá un error al enlazar, y hay que contarlo en la documentación.
+3. En la cabecera, con `extern template` para `char`. Quien la use con otro tipo de letra la instanciará él. Es lo que hace libstdc++ hasta C++17. Desde C++20 ya no, y en su archivo `basic_string.tcc` un comentario explica el motivo. Las instancias que lleva escritas la biblioteca solo tienen los miembros que había en C++17, y con la promesa puesta nadie escribiría los nuevos, como `starts_with`. Al crecer la clase, la promesa se quedó corta.
 4. Una parte común con `void*` y una plantilla fina encima. Las cincuenta versiones harían lo mismo con punteros que miden igual.
 
 </Solucion>

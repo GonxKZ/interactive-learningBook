@@ -49,6 +49,17 @@
           "contiene": "U int maximo@mates<int>(int, int)"
         }
       }
+    },
+    {
+      "id": "con-int-clang",
+      "titulo": "Lo mismo, con Clang",
+      "orden": "clang++ -std=c++23 --precompile con-int.cppm -o mates.pcm\nclang++ -std=c++23 -c mates.pcm -o mates.o\nclang++ -std=c++23 -fmodule-file=mates=mates.pcm -c usa.cpp\necho mates.o; nm -C mates.o\necho usa.o; nm -C usa.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "U int maximo@mates<int>(int, int)"
+        }
+      }
     }
   ]
 }

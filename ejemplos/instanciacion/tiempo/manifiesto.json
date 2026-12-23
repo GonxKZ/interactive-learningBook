@@ -26,8 +26,8 @@
     },
     {
       "id": "informe",
-      "titulo": "El informe de GCC",
-      "orden": "g++ -std=c++23 -O2 -ftime-report -c llama.cpp 2>&1 | grep -E 'variable|phase parsing|phase opt|template inst|TOTAL'",
+      "titulo": "El informe de GCC, sin la llamada y con ella",
+      "orden": "for f in incluye llama; do\n  echo $f\n  g++ -std=c++23 -O2 -ftime-report -c $f.cpp 2>&1 | grep -E 'phase parsing|phase opt|template inst'\ndone",
       "espera": {
         "clase": "exito",
         "salida": {
@@ -37,8 +37,8 @@
     },
     {
       "id": "traza",
-      "titulo": "La traza de Clang",
-      "orden": "clang++ -std=c++23 -O2 -ftime-trace -c llama.cpp\njq -r '.traceEvents[] | select(.name | test(\"^Total (Frontend|Backend|InstantiateFunction)$\")) | \"\\(.dur / 1000 | round) ms  \\(.name)  \\(.args.count)\"' llama.json",
+      "titulo": "La traza de Clang, sin la llamada y con ella",
+      "orden": "for f in incluye llama; do\n  echo $f\n  clang++ -std=c++23 -O2 -ftime-trace -c $f.cpp\n  jq -r '.traceEvents[] | select(.name | test(\"^Total (Frontend|Backend|InstantiateFunction|InstantiateClass)$\")) | \"\\(.dur / 1000 | round) ms  \\(.name)  \\(.args.count)\"' $f.json\ndone",
       "espera": {
         "clase": "exito",
         "salida": {

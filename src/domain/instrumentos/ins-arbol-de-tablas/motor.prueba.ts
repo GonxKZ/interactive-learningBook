@@ -68,12 +68,22 @@ describe('lo que señala cada paso', () => {
     ]);
   });
 
-  it('en tandas, todas las que entran; y al quitar, la que se va', () => {
+  it('en tandas, las páginas juntas, y sus tablas si son varias', () => {
+    const [seguidas, cruzan, lejos] = [[0, 2, 1], [511, 2, 1], [0, 3, 512]] as const; // prettier-ignore
+    const alPoner = ([desde, cuantas, salto]: readonly [number, number, number]): readonly string[] =>
+      senala([{ tipo: 'poner-varias', desde, cuantas, salto }]);
+    expect(alPoner(seguidas)).toEqual(['paginas', 'cuentas']);
+    expect(alPoner(cruzan)).toEqual(['piso-0', 'paginas', 'cuentas']);
+    expect(alPoner(lejos)).toEqual(['piso-0', 'paginas', 'cuentas']);
+    expect(alPoner([5, 1, 1])).toEqual(['pagina-5', 'cuentas']);
+  });
+
+  it('al quitar, la que se va, y si no se puede, la que lo impide', () => {
     const tanda: Accion = { tipo: 'poner-varias', desde: 5, cuantas: 3, salto: 2 };
-    expect(senala([tanda])).toEqual(['pagina-5', 'pagina-7', 'pagina-9', 'cuentas']);
-    expect(senala([tanda, { tipo: 'quitar', pagina: 7 }])).toEqual(['pagina-7', 'cuentas']);
+    const puestas = hacer([tanda]).estado;
+    expect(senala([{ tipo: 'quitar', pagina: 7 }], puestas)).toEqual(['pagina-7', 'cuentas']);
     expect(senala([{ tipo: 'quitar', pagina: 7 }])).toEqual([]);
-    expect(senala([tanda, { tipo: 'poner', pagina: 9 }])).toEqual(['pagina-9']);
+    expect(senala([{ tipo: 'poner', pagina: 9 }], puestas)).toEqual(['pagina-9']);
   });
 });
 
@@ -249,8 +259,7 @@ describe('las piezas', () => {
       `tabla-2-${tablaDe(X, 2).cual}`,
       `tabla-1-${tablaDe(X, 1).cual}`,
       `tabla-0-${tablaDe(X, 0).cual}`,
-      `pagina-${X}`,
-      `pagina-${X + 1}`,
+      'paginas',
     ]);
   });
 

@@ -11,14 +11,14 @@ f(ci, ci);
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
   [Preparar la pareja `const Ts &... xs` sobre `ci`] Se pide una referencia. Se compara `const Ts`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Preparar la pareja `const Ts &... xs` sobre `ci`] Se pide una referencia. Se compara `const Ts`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Ts` sobre `const int`] `const Ts` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int, int>`.
   [Escribir la función que sale] Con `Ts = <int, int>`, los parámetros quedan así: `f(const int &, const int &)`.
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
   [Pasar `ci`] `const int &` se liga a `ci`, sin copiar nada.
-  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> double f(const Ts &... xs)`. Reciben los argumentos igual de bien, y el molde de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
+  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> double f(const Ts &... xs)`. Reciben los argumentos igual de bien, y el patrón de cada una encaja sobre el de la otra. Entre dos referencias es más concreta la de `&` que la de `&&`, y la que lleva `const` que la que no. Lo dice `[temp.deduct.partial]` ¶9.
 
 template <class... Ts> int f(Ts &&...xs); template <class... Ts> double f(const Ts &...xs);
 f(3);
@@ -29,7 +29,7 @@ f(3);
   [Escribir la función que sale] Con `Ts = <int>`, los parámetros quedan así: `f(int &&)`.
   [Pasar `3`] `int &&` se liga a un temporal en el que se guarda `3`.
   [Preparar la pareja `const Ts &... xs` sobre `3`] Se pide una referencia. Se compara `const Ts`, sin el `&`, y al argumento no se le quita nada. Lo dice `[temp.deduct.call]` ¶3.
-  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const Ts` sobre `int`] `const Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `Ts`] En el paquete `Ts` va, por orden, lo que se ha dicho de él: `<int>`.
   [Escribir la función que sale] Con `Ts = <int>`, los parámetros quedan así: `f(const int &)`.
   [Pasar `3`] `const int &` se liga a un temporal en el que se guarda `3`.
@@ -56,7 +56,7 @@ f(i);
   [Decidir `Ts`] Para el paquete `Ts` no ha llegado ningún argumento, y se queda vacío.
   [Escribir la función que sale] Con `T = int` y `Ts = <>`, los parámetros quedan así: `f(int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T, class... Ts> double f(T x, Ts... xs)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, class... Ts> double f(T x, Ts... xs)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 extern int i;
 extern double d;
@@ -81,7 +81,7 @@ f(i, d, p);
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `d`] `d` llega a `double` tal como es.
   [Pasar `p`] `p` llega a `int *` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T, class... Ts> double f(T x, Ts... xs)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T, class... Ts> double f(T x, Ts... xs)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 extern std::vector<int> v;
 extern std::vector<const char *> vc;
@@ -102,7 +102,7 @@ f(v, vc);
   [Escribir la función que sale] Con `Ts = <int, const char *>`, los parámetros quedan así: `f(std::vector<int>, std::vector<const char *>)`.
   [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
   [Pasar `vc`] `vc` llega a `std::vector<const char *>` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> double f(std::vector<Ts>... xs)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> double f(std::vector<Ts>... xs)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 extern int i;
 extern std::vector<int> v;
@@ -117,7 +117,7 @@ f(v, i);
   [Pasar `i`] `i` llega a `int` tal como es.
   [Apoyar `std::vector<…>` sobre `std::vector<…>`] `std::vector<…>` sobre `std::vector<…>`. Las dos clases salen de `std::vector`. Se comparan sus argumentos.
   [Apoyar `Ts` sobre `int`] `Ts` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `std::vector<Ts>` sobre `int`] `std::vector<Ts>` sobre `int`. El molde pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `std::vector<Ts>` sobre `int`] `std::vector<Ts>` sobre `int`. El patrón pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class... Ts> double f(std::vector<Ts>... xs)`] `template <class... Ts> double f(std::vector<Ts>... xs)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Elegir entre las que valen] Se queda con la llamada `template <class... Ts> int f(Ts... xs)`. Es la única que se puede llamar. Lo dice `[over.match.viable]` ¶1.
 
@@ -127,7 +127,7 @@ template <class T> using Lejos = const T *; template <class T> void f(Lejos<T> x
 f(p, i);
   => sale: void
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *, int)`.
@@ -140,7 +140,7 @@ template <class T> using Lejos = const T *; template <class T> void f(Lejos<T> x
 f(p, d);
   => error: De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos.
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `int`] `const T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. El `const` lo añade el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `T` sobre `double`] `T` sobre `double`. El hueco se queda con lo que hay debajo: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` se dicen dos cosas: `int` y `double`. El compilador no busca un tipo que valga para las dos. Lo dice `[temp.deduct.type]` ¶2.
 
@@ -149,7 +149,7 @@ template <class T> using Lejos = const T *; template <class T> void f(Lejos<T> x
 f(pc, 3);
   => sale: void
   [Apoyar `*` sobre `*`] `*` sobre `*`. Los dos llevan `*` aquí. Se quita de los dos y se sigue por dentro.
-  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el molde. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `const T` sobre `const int`] `const T` sobre `const int`. El hueco se queda con lo que hay debajo: `int`. El `const` ya lo pone el patrón. Lo dice `[temp.deduct.type]` ¶8.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] Todas las parejas que hablan de `T` dicen lo mismo: `int`.
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(const int *, int)`.
@@ -171,17 +171,17 @@ f(par);
 extern std::vector<int> v;
 template <class A, class B> using Vuelta = std::pair<B, A>; template <class A, class B> A f(Vuelta<A, B> x);
 f(v);
-  => error: `std::pair<B, A> x` no encaja sobre `v`. El molde pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`.
-  [Apoyar `std::pair<B, A>` sobre `std::vector<int>`] `std::pair<B, A>` sobre `std::vector<int>`. El molde pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::pair<B, A> x` no encaja sobre `v`. El patrón pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`.
+  [Apoyar `std::pair<B, A>` sobre `std::vector<int>`] `std::pair<B, A>` sobre `std::vector<int>`. El patrón pide un `std::pair` con algo dentro, y debajo hay `std::vector<int>`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class A, class B> A f(std::pair<B, A> x)`] `template <class A, class B> A f(std::pair<B, A> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::pair<int, double> par;
 template <class T, class U = T *> using Junto = std::pair<T, U>; template <class T> T f(Junto<T> x);
 f(par);
-  => error: `std::pair<T, T *> x` no encaja sobre `par`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `double`.
+  => error: `std::pair<T, T *> x` no encaja sobre `par`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `double`.
   [Apoyar `std::pair<…>` sobre `std::pair<…>`] `std::pair<…>` sobre `std::pair<…>`. Las dos clases salen de `std::pair`. Se comparan sus argumentos.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
-  [Apoyar `*` sobre `double`] `*` sobre `double`. El molde pide un puntero, y debajo hay un tipo del lenguaje: `double`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `*` sobre `double`] `*` sobre `double`. El patrón pide un puntero, y debajo hay un tipo del lenguaje: `double`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> T f(std::pair<T, T *> x)`] `template <class T> T f(std::pair<T, T *> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern int i;
@@ -267,8 +267,8 @@ f(par);
 extern int i;
 template <class... Ts> using Dos = std::pair<Ts...>; template <class T> T f(Dos<T, double> x);
 f(i);
-  => error: `std::pair<T, double> x` no encaja sobre `i`. El molde pide una clase hecha con `std::pair`, y debajo hay un tipo del lenguaje: `int`.
-  [Apoyar `std::pair<T, double>` sobre `int`] `std::pair<T, double>` sobre `int`. El molde pide una clase hecha con `std::pair`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  => error: `std::pair<T, double> x` no encaja sobre `i`. El patrón pide una clase hecha con `std::pair`, y debajo hay un tipo del lenguaje: `int`.
+  [Apoyar `std::pair<T, double>` sobre `int`] `std::pair<T, double>` sobre `int`. El patrón pide una clase hecha con `std::pair`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> T f(std::pair<T, double> x)`] `template <class T> T f(std::pair<T, double> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
 
 extern std::vector<int> v;
@@ -284,13 +284,13 @@ f(v);
   [Decidir `T`] De `T` solo habla una pareja, y dice `std::vector<int>`.
   [Escribir la función que sale] Con `T = std::vector<int>`, los parámetros quedan así: `f(std::vector<int>)`.
   [Pasar `v`] `v` llega a `std::vector<int>` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(std::vector<T> x)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(std::vector<T> x)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 extern int i;
 template <class T> int f(std::vector<T> x); template <class T> double f(T x);
 f(i);
   => sale: double
-  [Apoyar `std::vector<T>` sobre `int`] `std::vector<T>` sobre `int`. El molde pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
+  [Apoyar `std::vector<T>` sobre `int`] `std::vector<T>` sobre `int`. El patrón pide una clase hecha con `std::vector`, y debajo hay un tipo del lenguaje: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Descartar `template <class T> int f(std::vector<T> x)`] `template <class T> int f(std::vector<T> x)` se descarta: hay una pareja que no encaja, y ningún valor de los huecos lo arregla.
   [Apoyar `T` sobre `int`] `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
   [Decidir `T`] De `T` solo habla una pareja, y dice `int`.
@@ -315,7 +315,7 @@ f(i, i);
   [Escribir la función que sale] Con `T = int` y `U = int`, los parámetros quedan así: `f(int, int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, T y)`. Reciben los argumentos igual de bien, y esta es más concreta: el molde de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
+  [Elegir entre las que valen] Se queda con la llamada `template <class T> int f(T x, T y)`. Reciben los argumentos igual de bien, y esta es más concreta: el patrón de la otra encaja sobre el suyo, y al revés no. Lo dice `[over.match.best.general]` ¶2.5.
 
 extern int i;
 extern double d;
@@ -350,7 +350,7 @@ f(i, i);
   [Escribir la función que sale] Con `T = int`, los parámetros quedan así: `f(int, int)`.
   [Pasar `i`] `i` llega a `int` tal como es.
   [Pasar `i`] `i` llega a `int` tal como es.
-  [Elegir entre las que valen] `template <class T> int f(T x, int y)` y `template <class T> double f(int x, T y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el molde de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
+  [Elegir entre las que valen] `template <class T> int f(T x, int y)` y `template <class T> double f(int x, T y)` empatan. Reciben los argumentos igual de bien, y ninguna es más concreta: el patrón de una no encaja sobre el de la otra, ni al revés. El compilador no elige por ti, y la línea no compila. Lo dice `[over.match.best.general]` ¶3.
 
 extern int i;
 extern double d;

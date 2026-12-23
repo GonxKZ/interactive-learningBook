@@ -1,0 +1,21 @@
+{
+  "id": "maquinas-de-8-y-16-bits/cuentas",
+  "titulo": "Lo que se gasta un fotograma en hablar con la tarjeta",
+  "archivos": [
+    "cuentas.c"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Con los mejores precios",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -Wpedantic -Werror cuentas.c -o cuentas && ./cuentas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "veinte cometas                 4.35 ms    26 %"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

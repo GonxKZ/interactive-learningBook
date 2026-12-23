@@ -1,0 +1,50 @@
+{
+  "id": "deduccion-de-plantillas/chocan",
+  "titulo": "Dos textos del mismo largo, y dos que no",
+  "determinista": true,
+  "archivos": [
+    "iguales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "Ana y Eva, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "iguales-clang",
+      "titulo": "Ana y Eva, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra iguales.cpp -o iguales && ./iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "false"
+        }
+      }
+    },
+    {
+      "id": "marta",
+      "titulo": "Ana y Marta, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DMARTA iguales.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter"
+      }
+    },
+    {
+      "id": "marta-clang",
+      "titulo": "Ana y Marta, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DMARTA iguales.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "deduced conflicting types for parameter 'T' ('char[4]' vs. 'char[6]')"
+      }
+    }
+  ]
+}

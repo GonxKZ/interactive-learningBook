@@ -12,7 +12,7 @@ import type { DatoEnMemoria, InstanteDeEjecucion, MarcoDeLlamada } from '#domini
 import { seCuentanJuntas } from './cambios.ts';
 import type { Historia } from './cambios.ts';
 import { filasDe, PALABRA } from './filas.ts';
-import type { Fila } from './filas.ts';
+import type { Fila, LugarDelResto } from './filas.ts';
 import { destinoDe, esRaizDeBloque, hojas, sinLasQueEsperanSuSitio } from './memoria.ts';
 import type { Ficha, Memoria } from './memoria.ts';
 
@@ -46,7 +46,7 @@ export type Impreso = { readonly id: string; readonly caja: Caja } & (
       /** El compuesto al que le faltan. */
       readonly de: DatoEnMemoria;
       readonly cuantos: number;
-      readonly lugar: 'antes' | 'despues';
+      readonly lugar: LugarDelResto;
     }
   /** Por aquí va doblada la hoja: lo que guarda no se toca en este paso. */
   | { readonly clase: 'doblez'; readonly de: readonly DatoEnMemoria[] }
@@ -202,7 +202,8 @@ function imprimir(id: string, filas: readonly Fila[], y: number, altoDeUna: numb
     if (fila.clase === 'resto') {
       const caja = { x: 0, y: cursor, ancho: PALABRA, alto: ALTO.resto };
       const { de, cuantos, lugar } = fila;
-      poner({ id: `${de.id}~${lugar}`, clase: 'resto', de, cuantos, lugar, caja });
+      const cual = lugar === 'entre' ? `${lugar}-${fila.fila}` : lugar;
+      poner({ id: `${de.id}~${cual}`, clase: 'resto', de, cuantos, lugar, caja });
       cursor += ALTO.resto;
       continue;
     }
@@ -271,6 +272,10 @@ const conMenosALaVista = (enfoque: Enfoque): readonly Enfoque[] => {
   const soloLoEscrito = { ...enfoque, aLaVista: enfoque.recien };
   return [soloLoEscrito, { ...soloLoEscrito, filas: 2 }, { ...soloLoEscrito, filas: 1 }];
 };
+
+/** Lo recién escrito que la frase nombra casilla a casilla, y que por eso tiene que verse. */
+const sueltas = ({ recien, juntas }: Enfoque): ReadonlySet<string> | undefined =>
+  juntas ? undefined : recien;
 
 /**
  * Cuántas filas de cada compuesto hacen falta para que se vea todo lo que nombra la frase. Una basta si solo se ha
@@ -634,6 +639,7 @@ export class Disposicion {
       tramo,
       maximo: doblada ? (enfoque.filas ?? this.#seguidas) : this.#seguidas,
       interes: enfoque.interes,
+      recien: sueltas(enfoque),
       aLaVista: doblada ? enfoque.aLaVista : undefined,
     });
     // Con una fila de cada compuesto ya no va a escala, y los bytes que no son de nadie se callan.
@@ -670,6 +676,7 @@ export class Disposicion {
         : filasDe(bloque.contenido, {
             maximo: detalle === 'doblada' ? POCAS_FILAS : this.#seguidas,
             interes: enfoque.interes,
+            recien: sueltas(enfoque),
             sinRotulo: raiz.id,
           });
     return imprimir(bloque.id, filas, ALTO.pestana, altoDeFila(this.mesa, detalle));
@@ -688,6 +695,7 @@ export class Disposicion {
     const filas = filasDe(datos, {
       maximo: doblada ? filasParaVerLoEscrito(datos, enfoque) : 2,
       interes: enfoque.interes,
+      recien: sueltas(enfoque),
       aLaVista: doblada ? enfoque.aLaVista : undefined,
     }).filter(({ clase }) => clase !== 'hueco');
     return imprimir(id, filas, ALTO.pestana, altoDeFila(this.mesa, detalle));

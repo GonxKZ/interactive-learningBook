@@ -1,0 +1,42 @@
+{
+  "id": "dos-streams/ordenar",
+  "huella": "0237d299677d91e0fe70272df155ed56bc2efe1726a671b4ce940793ba0240fa",
+  "huellas": {
+    "manifiesto": "6f5b9c20c35279773f2c1897d4baf81e7b30683c7bfd0956f9eb661170923959",
+    "archivos": [
+      {
+        "nombre": "Ordena.java",
+        "huella": "9ee076b62df51435cf79f662bf52ab7071d2d0d29c09e28eaea6eb12ed8ae44a"
+      },
+      {
+        "nombre": "Contar.java",
+        "huella": "ecaa97831bc9407ba4c04e276ab4441c6fdc3c08270d0724c4b77814795dda5a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:06:53.168Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ordena",
+      "orden": "javac Ordena.java && java Ordena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entra 3, entra 1, entra 2, sale 1, Optional[1]\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "javac Contar.java && java Contar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3\n--\npasa 3\npasa 1\npasa 2\n3\n",
+      "errores": ""
+    }
+  ]
+}

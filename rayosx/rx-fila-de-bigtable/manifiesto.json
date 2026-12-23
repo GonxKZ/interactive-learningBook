@@ -1,0 +1,45 @@
+{
+  "id": "rx-fila-de-bigtable",
+  "titulo": "Lo que cuesta poner dos celdas en orden",
+  "archivo": "clave.c",
+  "capas": [
+    {
+      "id": "sitios",
+      "genera": "disposicion",
+      "opciones": "-std=gnu23"
+    },
+    {
+      "id": "x86-64",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=gnu23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "sitios",
+      "contiene": "8 |   uint64_t cuando",
+      "texto": "La fecha cae en el 8 porque los dos largos ocupan cuatro cada uno."
+    },
+    {
+      "capa": "sitios",
+      "contiene": "20 |   unsigned char[] letras",
+      "texto": "Las letras empiezan en el 20 y la estructura mide 24. Quien reserve `sizeof` más las letras pide cuatro bytes de sobra."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "movq 8(%r14), %rax",
+      "texto": "Solo se llega a la fecha si la fila y la columna son iguales. Se carga la de la segunda para que gane la más reciente."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "notq %rax",
+      "texto": "Lo que le falta a la fecha para el número más grande de 64 bits."
+    },
+    {
+      "capa": "x86-64",
+      "contiene": "bswapq %rax",
+      "texto": "El byte que más pesa pasa a ser el primero, que es por donde empieza a mirar `memcmp`."
+    }
+  ]
+}

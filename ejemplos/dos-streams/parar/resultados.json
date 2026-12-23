@@ -1,0 +1,54 @@
+{
+  "id": "dos-streams/parar",
+  "huella": "7130cc2289b9b916653b5ff1f9c98734da14f0e44b85a367eed8e107d3cbaa57",
+  "huellas": {
+    "manifiesto": "788de5597bea725cd6ca6d61193d6410b2585795b0109401682a4f82c9993603",
+    "archivos": [
+      {
+        "nombre": "Infinitos.java",
+        "huella": "819f957e7bb47f01956b4c770a4e8972189d788e687378ca6e6317761ee42aab"
+      },
+      {
+        "nombre": "Desborda.java",
+        "huella": "77bcc10db27ac06ae1aa46595f943259af2bd4e8eeaefc14cb80238039e85f31"
+      },
+      {
+        "nombre": "Agota.java",
+        "huella": "f3f946a60bbcd41a6002e3c4a3aed165cf375a90d53c1dcd6b0410f6a0a535d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:08:05.900Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "infinitos",
+      "orden": "javac Infinitos.java && java Infinitos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 4, 8, 16, 32, 64, 128]\n[2, 4, 6]\n[2, 4, 6, 8, 10, 12]\n",
+      "errores": ""
+    },
+    {
+      "id": "desborda",
+      "orden": "javac Desborda.java && java Desborda",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[1, 2, 3, -2147483648, -2147483647]\n[1, 2, 3]\n",
+      "errores": ""
+    },
+    {
+      "id": "agota",
+      "orden": "javac Agota.java && java -Xmx64m Agota 2>&1 | head -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Exception in thread \"main\" java.lang.OutOfMemoryError: Java heap space\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "de-cpp20-a-cpp23/profundidad",
+  "huella": "22f7452aa4c5c596312b972eaf37ac77d27082f7348d5b09065424e1e5b73f3c",
+  "huellas": {
+    "manifiesto": "121e26e7b4f2478fe5aea910f5a4ec1eaa478a1e469a536167d4d64db8080b5d",
+    "archivos": [
+      {
+        "nombre": "hondo.cpp",
+        "huella": "8bbc57097f63a28235ca1b75babd887cebb24ecf629574215736a86316d85c9e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:10:15.844Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra hondo.cpp -o hondo && ./hondo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "3 niveles, 9 llamadas\n",
+      "errores": ""
+    }
+  ]
+}

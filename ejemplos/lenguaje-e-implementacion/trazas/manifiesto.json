@@ -1,0 +1,32 @@
+{
+  "id": "lenguaje-e-implementacion/trazas",
+  "titulo": "Grabar una vuelta de un bucle",
+  "archivos": [
+    "traza.py"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "solo-traza",
+      "titulo": "La cuarta vuelta, grabada",
+      "orden": "python3 traza.py | sed '/^$/,$d'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "guarda r != 0"
+        }
+      }
+    },
+    {
+      "id": "cuenta",
+      "titulo": "Mil vueltas con la traza",
+      "orden": "python3 traza.py | tail -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "896 vueltas"
+        }
+      }
+    }
+  ]
+}

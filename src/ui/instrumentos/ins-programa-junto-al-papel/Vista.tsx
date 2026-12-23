@@ -580,6 +580,7 @@ function Vista(props: Props) {
 
 export default registrarVista(mesaDelPrograma, {
   Vista,
+  altoFijo: true,
   viajes: viajesDe,
   acciones: (estado) => {
     const toca = loQueToca(programaDe(estado), estado.maquina);

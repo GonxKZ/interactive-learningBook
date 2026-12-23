@@ -1,0 +1,21 @@
+{
+  "id": "de-cpp20-a-cpp23/tapado",
+  "titulo": "Un miembro con el nombre repetido",
+  "archivos": [
+    "tapado.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos saldos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tapado.cpp -o tapado && ./tapado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mira_bien  100"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

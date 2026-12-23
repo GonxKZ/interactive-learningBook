@@ -1,0 +1,49 @@
+{
+  "id": "ordenar/comparador",
+  "huella": "2a2e27f405f0d8c6c873d22f7683616f2bc90f315a9612b03c42d350e1c38b2e",
+  "huellas": {
+    "manifiesto": "643a1daf65b0b61969edcc09e485a5be86718ddd72a03130146be80f88f5e571",
+    "archivos": [
+      {
+        "nombre": "nan.cpp",
+        "huella": "27196bab5d87398830d2aca4c47cf847857ff5aee9bf82edcaba967866b4870d"
+      },
+      {
+        "nombre": "iguales.cpp",
+        "huella": "4a2f0e5629dd4a45d7ea7f25c672f5b7b6bff27790214cec463e866d856bee8a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:01:17.348Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "nan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 nan.cpp -o nan && ./nan",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con <         41.0  44.0  47.0  52.0   nan  58.0  61.0   nan  49.0  55.0\nstrong_order  41.0  44.0  47.0  49.0  52.0  55.0  58.0  61.0   nan   nan\n",
+      "errores": ""
+    },
+    {
+      "id": "iguales",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address iguales.cpp -o iguales && ./iguales 2>&1 | grep -m3 -E \"ERROR|READ|#1\" | sed -E \"s/0x[0-9a-f]+/0x…/g; s/==[0-9]+==//; s/ in __unguarded_partition.*(stl_algo.h:[0-9]+)/ in __unguarded_partition  \\1/\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ERROR: AddressSanitizer: heap-buffer-overflow on address 0x… at pc 0x… bp 0x… sp 0x…\nREAD of size 4 at 0x… thread T0\n    #1 0x… in __unguarded_partition  stl_algo.h:1836\n",
+      "errores": ""
+    },
+    {
+      "id": "avisa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG iguales.cpp -o iguales && ./iguales 2>&1 | grep Error",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Error: comparison doesn't meet irreflexive requirements, assert(!(a < a)).\n",
+      "errores": ""
+    }
+  ]
+}

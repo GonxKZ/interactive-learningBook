@@ -1,0 +1,91 @@
+{
+  "id": "compilacion-jit/ejercicios",
+  "titulo": "Los programas de los ejercicios",
+  "archivos": [
+    "Biblioteca.java",
+    "Tercera.java",
+    "Grande.java",
+    "Repartido.java",
+    "Estorba.java"
+  ],
+  "pasos": [
+    {
+      "id": "lee",
+      "titulo": "Una lista para leer",
+      "orden": "javac Biblioteca.java && java -Xbatch -XX:+PrintCompilation Biblioteca | grep -E 'Biblioteca.*(paginas|largo)|^[0-9]+$' | sed 's/^ *[0-9]*  *\\([0-9]*  *[%bns ]*  *[0-4]  *Biblio\\)/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "made not entrant"
+        }
+      }
+    },
+    {
+      "id": "tercera",
+      "titulo": "Las trampas, y lo que se compila después",
+      "orden": "javac Tercera.java && java -Xbatch -Xlog:deoptimization=debug:stdout:none -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Tercera | sed -n '/^llega/,$p' | grep -E 'trap_bci|@ 27|TypeProfile' | sed 's/ pc=.*//; s/^          *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual call"
+        }
+      }
+    },
+    {
+      "id": "bytecodes",
+      "titulo": "El byte 27",
+      "orden": "javap -c Tercera | sed -n '/double suma/,/dreturn/p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "27: invokeinterface"
+        }
+      }
+    },
+    {
+      "id": "grande",
+      "titulo": "Con las comprobaciones dentro",
+      "orden": "javac Grande.java && java -Xbatch Grande | head -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "96 bytes en cada vuelta"
+        }
+      }
+    },
+    {
+      "id": "por-que",
+      "titulo": "Lo que dice C2",
+      "orden": "java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Grande | grep -A9 ' b  4 .*Grande::suma (' | grep 'Vec::mas' | sed 's/^ *//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "hot method too big"
+        }
+      }
+    },
+    {
+      "id": "repartido",
+      "titulo": "Con las comprobaciones aparte",
+      "orden": "javac Repartido.java && java -Xbatch Repartido | head -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 bytes en cada vuelta"
+        }
+      }
+    },
+    {
+      "id": "estorba",
+      "titulo": "En qué acaba cada medida",
+      "orden": "javac Estorba.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+PrintInlining -XX:+PrintCompilation Estorba | grep -E -A6 ' b  4 .*suma \\(|nanosegundos' | grep -E '@ 27|nanosegundos' | sed -E 's/^ +//; s/ +[0-9]+ nanosegundos/ (medidos)/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "virtual call"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,33 @@
+{
+  "id": "perfilar/incluido",
+  "huella": "dcc2ea9f4f786a82d3bd5505fe8617693f08bcc856311c0e97db085a4ab5e790",
+  "huellas": {
+    "manifiesto": "2ccf671577f71b733d14e285de897f7a0d7be0107362e120fcdf024a45047c37",
+    "archivos": [
+      {
+        "nombre": "pilas.txt",
+        "huella": "6d5f637bd4b1f4be926c38fa29d4b6892065215a57a1f2bad44c3d3071c987b5"
+      },
+      {
+        "nombre": "incluido.py",
+        "huella": "772d0a710300b2efae67b6c33416777ae401cc627849ae7ebabb7132f9799802"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:10:47.484Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 incluido.py pilas.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              propio  incluido\nmain              4%      100%\ndibujar          40%       60%\nreservar         44%       44%\ncargar            4%       36%\nleer_linea        8%       32%\n",
+      "errores": ""
+    }
+  ]
+}

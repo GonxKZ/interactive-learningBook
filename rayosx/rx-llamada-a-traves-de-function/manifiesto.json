@@ -1,0 +1,18 @@
+{
+  "id": "rx-llamada-a-traves-de-function",
+  "titulo": "La misma llamada, por una tabla y por `std::function`",
+  "archivo": "llamadas.cpp",
+  "capas": [
+    { "id": "gcc-o2", "genera": "ensamblador", "compilador": "gcc", "opciones": "-std=c++23 -O2 -fcf-protection=none -fno-stack-protector" },
+    { "id": "clang-o2", "genera": "ensamblador", "compilador": "clang", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    { "capa": "fuente", "contiene": "return b.hacer(7);", "texto": "Quién es `hacer` lo dice la tabla del objeto." },
+    { "capa": "fuente", "contiene": "return f(7);", "texto": "Qué se ejecuta lo dice un puntero a función que `f` lleva dentro." },
+    { "capa": "gcc-o2", "contiene": "jmp\t*%rax", "texto": "Con `virtual` son dos lecturas y un salto. El 7 va en un registro." },
+    { "capa": "gcc-o2", "contiene": "movl\t$7, 12(%rsp)", "texto": "Aquí el 7 se escribe en la pila, porque a la función de dentro los argumentos le llegan por referencia." },
+    { "capa": "gcc-o2", "contiene": "cmpq\t$0, 16(%rdi)", "texto": "Se mira si `f` está vacía. Si lo está, se lanza `std::bad_function_call`." },
+    { "capa": "gcc-o2", "contiene": "call\t*24(%rdi)", "texto": "Y se salta a la dirección que hay en el byte 24 de `f`." },
+    { "capa": "clang-o2", "contiene": "callq\t*24(%rdi)", "texto": "Clang hace lo mismo, con las mismas tres cosas." }
+  ]
+}

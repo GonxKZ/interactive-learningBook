@@ -1,0 +1,56 @@
+{
+  "id": "lenguaje-e-implementacion/sin-ejecutable",
+  "huella": "ebfa2c7f411ea27bbe42ac90ee386fc926eb24f44f842e53d404cae58e610b78",
+  "huellas": {
+    "manifiesto": "f467d85ae9ba6c75c32c8761bfe649ea3e3f9968ab04f48d270e69926c2fc032",
+    "archivos": [
+      {
+        "nombre": "cuadrados.c",
+        "huella": "90b167ccbd3a9e5e77fb2c6a7ff675d4dc4b7179b7a2584a4b49a937470478ac"
+      },
+      {
+        "nombre": "Cuadrados.java",
+        "huella": "cec96f8c5852d848ea2ff47f32ed69f2897cf640579c8be95b997809b667f567"
+      },
+      {
+        "nombre": "cuadrados.py",
+        "huella": "93b792139cd621f6a071e2ef6a5076496eaba24b8355b7864562a6aac3a6546f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:25:33.716Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "linux": "Linux 7.0.0-48-generic",
+    "lli": "Ubuntu LLVM version 21.1.8",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "clang -S -emit-llvm cuadrados.c\nlli --force-interpreter cuadrados.ll",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "332833500\n",
+      "errores": ""
+    },
+    {
+      "id": "java",
+      "orden": "java Cuadrados.java\nls",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "332833500\nCuadrados.java\ncuadrados.c\ncuadrados.ll\ncuadrados.py\n",
+      "errores": ""
+    },
+    {
+      "id": "python",
+      "orden": "unset PYTHONDONTWRITEBYTECODE\npython3 -c \"import cuadrados\"\nls __pycache__",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "332833500\ncuadrados.cpython-314.pyc\n",
+      "errores": ""
+    }
+  ]
+}

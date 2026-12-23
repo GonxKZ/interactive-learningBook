@@ -1,0 +1,36 @@
+{
+  "id": "rx-llamada-de-cola",
+  "titulo": "Una función que desaparece del perfil",
+  "archivo": "informe.c",
+  "capas": [
+    {
+      "id": "gcc-o2",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O2 -fno-pic -fcf-protection=none -masm=intel"
+    },
+    {
+      "id": "sin-llamadas-de-cola",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=gnu23 -O2 -fno-optimize-sibling-calls -fno-pic -fcf-protection=none -masm=intel"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "return contar_palabras(cartas);",
+      "texto": "Después de esta llamada no queda nada que hacer, salvo devolver lo que haya devuelto."
+    },
+    {
+      "capa": "gcc-o2",
+      "contiene": "jmp",
+      "texto": "Salta a la otra función sin dejar dirección de vuelta. Cuando acabe, volverá directamente a quien llamó a `leer_cartas`."
+    },
+    {
+      "capa": "sin-llamadas-de-cola",
+      "contiene": "call",
+      "texto": "Aquí sí se guarda en la pila por dónde seguir, y esa dirección es la que encuentra el perfilador."
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "simd/tipos",
+  "titulo": "La suma, con un tipo vectorial",
+  "archivos": [
+    "suma.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "En tres niveles, sin ningún permiso",
+      "orden": "for compilador in g++ clang++; do\n  echo $compilador\n  for nivel in v2 v3 v4; do\n    $compilador -std=c++23 -O2 -march=x86-64-$nivel -Wno-psabi suma.cpp principal.cpp -o suma && ./suma $nivel\n  done\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "clang\\+\\+\\nv2 +0\\.\\d+ .*\\nv3 +0\\.\\d+ .*\\nv4 +0\\.[01]\\d"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto se gana si el orden de las sumas lo escribe quien programa?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "El nivel de instrucciones",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía."
+    ]
+  }
+}

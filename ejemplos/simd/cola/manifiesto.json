@@ -1,0 +1,55 @@
+{
+  "id": "simd/cola",
+  "titulo": "Los números que no llenan un vector",
+  "archivos": [
+    "escala.cpp",
+    "principal.cpp",
+    "medir.hpp",
+    "medir.sh"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Ciclos de cada llamada",
+      "orden": "sh medir.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "máscara en todo +\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    },
+    {
+      "id": "bucle-con-mascara",
+      "titulo": "El bucle, con máscara en todas las vueltas",
+      "orden": "g++ -std=c++23 -O3 -march=x86-64-v4 --param vect-partial-vector-usage=2 -c escala.cpp\nobjdump -d --no-show-raw-insn --no-addresses -M intel escala.o | c++filt |\n  sed -n '/^<suma_escalada/,/^$/p' | grep -v 'nop' | sed -n '/vmovups zmm.*{k1}/,/j[a-z]* /p'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{k1}"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto cuestan los números que sobran?",
+    "magnitud": "Ciclos por llamada",
+    "unidad": "ciclos",
+    "variable": "Cuántos números hay y cómo se hacen los últimos",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Se repite doscientas veces y se apunta la más corta, a la que se le resta lo que cuesta medir una función vacía.",
+      "Se escribe en 64 arrays por turnos. Con uno solo, cada llamada tendría que esperar a lo que escribió la anterior."
+    ]
+  }
+}

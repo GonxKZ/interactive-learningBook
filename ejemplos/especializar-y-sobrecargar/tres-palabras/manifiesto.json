@@ -1,0 +1,32 @@
+{
+  "id": "especializar-y-sobrecargar/tres-palabras",
+  "titulo": "Las tres en el mismo programa",
+  "determinista": true,
+  "archivos": [
+    "tres.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Una salida marcada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "> sí\n> hola"
+        }
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Una salida marcada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "> sí\n> hola"
+        }
+      }
+    }
+  ]
+}

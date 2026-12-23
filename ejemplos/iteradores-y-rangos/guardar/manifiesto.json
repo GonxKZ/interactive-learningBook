@@ -1,0 +1,32 @@
+{
+  "id": "iteradores-y-rangos/guardar",
+  "titulo": "De una vista a un contenedor",
+  "determinista": true,
+  "archivos": [
+    "guardar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "guardar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 4, 9, 16, 25] {1, 2, 4} {\"dos\": 2, \"tres\": 3, \"uno\": 1}"
+        }
+      }
+    },
+    {
+      "id": "guardar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guardar.cpp -o guardar && ./guardar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[1, 4, 9, 16, 25] {1, 2, 4} {\"dos\": 2, \"tres\": 3, \"uno\": 1}"
+        }
+      }
+    }
+  ]
+}

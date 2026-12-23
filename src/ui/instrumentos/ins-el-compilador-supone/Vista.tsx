@@ -127,6 +127,7 @@ function Vista(props: Props) {
 
 export default registrarVista(mesaDelCompilador, {
   Vista,
+  altoFijo: true,
   ajustables: ['float', 'libre'],
   ajustes: [
     {

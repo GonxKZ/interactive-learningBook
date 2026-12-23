@@ -2,9 +2,21 @@
  * El mapa es una tira larga con pliegues, y los archivos, las hojas de las que se ha copiado. La trama del canto dice
  * de qué archivo sale cada región.
  */
+
+/*
+ * Vale 1 si los segmentos caben uno debajo de otro, y 0 si no. No se compara dentro de `style()` porque quien comprime el
+ * CSS no entiende ahí un `>=`.
+ */
+@property --mapa-cabe-alto {
+  syntax: '<integer>';
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer componentes {
   .mapa {
     --papel-puesto: 0 0 0 1px var(--sombra-leve), 0 2px 4px -2px var(--sombra-de-papel);
+    --mapa-cabe-alto: max(0, sign(var(--alto-de-dibujo) - 29.5rem + 0.01px));
     display: grid;
     gap: 0.5rem;
     grid-template:
@@ -377,7 +389,7 @@
     }
   }
   /* Con más alto, un segmento debajo de otro, que es como están en el archivo. */
-  @container style(--alto-de-dibujo >= 29.5rem) {
+  @container style(--mapa-cabe-alto: 1) {
     @container vista (min-width: 26rem) {
       .mapa__archivo {
         grid-template: 1.5rem repeat(4, 1.5625rem) / minmax(0, 1fr) auto;

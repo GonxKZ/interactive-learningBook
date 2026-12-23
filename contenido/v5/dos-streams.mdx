@@ -28,9 +28,11 @@ En la primera fila hay cinco números y en la segunda, cuatro. La `ñ` son dos b
 
 `InputStreamReader` es el que convierte. Lee de un flujo de bytes y da letras, y hay que decirle con qué codificación se escribió el archivo, porque en el archivo no lo pone. Si no se le dice, usa la que tenga puesta la máquina <F id="09-2022-eck-introduction-to-programming-using-java-9th-edition" en="§11.1.3, p. 570" />.
 
-<Predice id="contar-hasta-menos-uno" pregunta="El archivo `datos.bin` tiene cuatro bytes, 10, 20, 255 y 30. ¿Cuántos cuenta este programa?">
-  <Codigo ejemplo="dos-streams/bytes" archivo="Corta.java" region="corta" />
+Y este programa cuenta los bytes de otro archivo, `datos.bin`, que tiene cuatro, 10, 20, 255 y 30:
 
+<Codigo ejemplo="dos-streams/bytes" archivo="Corta.java" region="corta" />
+
+<Predice id="contar-hasta-menos-uno" pregunta="¿Cuántos bytes dice que hay?">
   <Opcion>Cuatro</Opcion>
   <Opcion>Tres</Opcion>
   <Opcion correcta>Dos</Opcion>
@@ -109,9 +111,11 @@ Ha acabado sin ningún error y la nota se ha perdido. Eck aconseja vaciar y cerr
 
 Los otros *streams* llegaron con Java 8, en el paquete `java.util.stream` <F id="09-2026-java-util-stream-package-javadoc" en="«Since»" />. En este libro se llaman <Define id="tuberia-de-stream">tuberías</Define>, para que cada cosa tenga su nombre. Una tubería tiene una fuente, una fila de operaciones detrás y una última que da el resultado. Lo primero que dice de ellas la documentación, al compararlas con las listas y los conjuntos, es que no guardan elementos. Los llevan desde la fuente a través de las operaciones <F id="09-2026-java-util-stream-package-javadoc" en="«No storage»" />.
 
-<Predice id="anadir-despues" pregunta="Cuando se hace la tubería, la lista tiene dos notas. ¿Qué se imprime?">
-  <Codigo ejemplo="dos-streams/etapas" archivo="Tarde.java" region="tarde" />
+Aquí se añade una nota a la lista cuando la tubería ya está hecha:
 
+<Codigo ejemplo="dos-streams/etapas" archivo="Tarde.java" region="tarde" />
+
+<Predice id="anadir-despues" pregunta="¿Qué notas salen en la lista que se imprime?">
   <Opcion>`[do, re]`, lo que había al hacerla</Opcion>
   <Opcion correcta>`[do, re, mi]`</Opcion>
   <Opcion>Una excepción, porque la lista ha cambiado</Opcion>
@@ -165,9 +169,11 @@ Los preparativos están en `wrapAndCopyInto`. Empieza por la última operación,
 
 Hay que escribirlas del revés, porque cada una necesita conocer a la siguiente. Y se ve por qué cada elemento recorre la tubería entera antes de que entre otro, porque entre `filtra` y `multiplica` no hay ningún sitio en el que se pueda quedar a esperar.
 
-<Predice id="ordenar-en-medio" pregunta="`peek` deja mirar lo que pasa por un punto sin cambiarlo. Aquí hay uno antes de ordenar y otro después. ¿Qué se imprime?">
-  <Codigo ejemplo="dos-streams/ordenar" archivo="Ordena.java" region="ordena" />
+`peek` deja mirar lo que pasa por un punto sin cambiarlo. En esta tubería hay uno antes de ordenar y otro después:
 
+<Codigo ejemplo="dos-streams/ordenar" archivo="Ordena.java" region="ordena" />
+
+<Predice id="ordenar-en-medio" pregunta="¿Qué se imprime, y en qué orden?">
   <Opcion>`entra 3, sale 3`, porque a `findFirst` le basta con uno</Opcion>
   <Opcion>`entra 3, entra 1, sale 1`, porque el 1 es el menor</Opcion>
   <Opcion correcta>`entra 3, entra 1, entra 2, sale 1`</Opcion>
@@ -226,9 +232,11 @@ Si se puede parar, la fuente no tiene por qué acabarse. `iterate` empieza en un
 
 Las dos últimas tuberías tienen las mismas operaciones. `limit` cuenta los que pasan por donde está él. Delante del filtro deja pasar seis números, y tres son pares. Detrás, espera hasta que hayan salido seis pares.
 
-<Predice id="cinco-menores-que-cuatro" pregunta="Se piden cinco números menores que 4, empezando en el 1. ¿Qué hace este programa?">
-  <Codigo ejemplo="dos-streams/parar" archivo="Desborda.java" region="desborda" />
+Esta pide cinco números menores que 4, empezando en el 1:
 
+<Codigo ejemplo="dos-streams/parar" archivo="Desborda.java" region="desborda" />
+
+<Predice id="cinco-menores-que-cuatro" pregunta="¿Qué hace el programa?">
   <Opcion>Escribe `[1, 2, 3]` y acaba</Opcion>
   <Opcion>No acaba nunca</Opcion>
   <Opcion correcta>Escribe `[1, 2, 3]` y dos números negativos</Opcion>
@@ -370,9 +378,11 @@ La segunda es que lo que devuelve la función dependa solo de lo que recibe. Un 
 
 <Desarrolla tema="efectos-en-paralelo" />
 
-<Predice id="cien-mil-en-paralelo" pregunta="Este trozo se repite ocho veces, y si salta un error se escribe cuál. ¿Qué sale?">
-  <Codigo ejemplo="dos-streams/perder" archivo="Pierde.java" region="pierde" />
+Este trozo mete cien mil números en una lista con varios hilos. Se repite ocho veces, y si salta un error se escribe cuál:
 
+<Codigo ejemplo="dos-streams/perder" archivo="Pierde.java" region="pierde" />
+
+<Predice id="cien-mil-en-paralelo" pregunta="¿Qué sale en las ocho líneas?">
   <Opcion>Ocho veces 100000, y ningún `null`</Opcion>
   <Opcion>Ocho veces el mismo número, menor que 100000</Opcion>
   <Opcion correcta>Números distintos, y a veces un error</Opcion>
@@ -428,9 +438,11 @@ Para sumar no hacen falta listas. `reduce` recibe un valor para empezar y una fu
 
 Seguida, la cuenta es 0 − 1 − 2 − … − 8, que da −36. Repartida en ocho trozos de un número, cada uno hace 0 − n y se queda en −1, −2, hasta −8. Al juntar los dos primeros sale −1 − (−2), que es 1. De las otras tres parejas también sale 1, y 1 − 1 es 0.
 
-<Predice id="empezar-en-cien" pregunta="Sumar sí es asociativo. Los números del 1 al 8 suman 36, y aquí se empieza en 100. La primera línea imprime 136. ¿Y la segunda?">
-  <Codigo ejemplo="dos-streams/reducir" archivo="Principio.java" region="principio" />
+Sumar sí es asociativo. Los números del 1 al 8 suman 36, y aquí se suman dos veces empezando en 100:
 
+<Codigo ejemplo="dos-streams/reducir" archivo="Principio.java" region="principio" />
+
+<Predice id="empezar-en-cien" pregunta="¿Qué imprime la segunda línea, si en la primera sale 136?">
   <Opcion>136 también</Opcion>
   <Opcion>236</Opcion>
   <Opcion correcta>836</Opcion>

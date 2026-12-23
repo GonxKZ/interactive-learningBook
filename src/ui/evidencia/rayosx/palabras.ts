@@ -35,5 +35,22 @@ export function decirCapa(encendidas: number, todas: number, capas: number): str
   return capas === 1 ? de : `${de}, contando las ${numeroEscrito(capas)} capas`;
 }
 
+/** Letras de lo que se dice al empezar y al tocar, sin contar el trozo, y lo que ocupa una letra de código. */
+const [AL_EMPEZAR, AL_TOCAR, LETRA_DE_CODIGO] = [90, 74, 1.2];
+
+/** Los renglones que llega a ocupar la frase del pie: su sitio está desde el principio, y al tocar nada se mueve. */
+export function renglonesDeFrase(
+  trozos: readonly string[],
+  inicial: number,
+  porRenglon: number,
+): number {
+  const ocupa = (fijas: number, letras: number): number =>
+    Math.ceil((fijas + letras * LETRA_DE_CODIGO) / porRenglon);
+  return Math.max(
+    ocupa(AL_EMPEZAR, trozos[inicial]?.length ?? 0),
+    ocupa(AL_TOCAR, Math.max(0, ...trozos.map(({ length }) => length))),
+  );
+}
+
 /** «Al ensamblador», «a los bytes». */
 export const haciaAbajo = (nombre: string): string => `a ${nombre}`.replace(/^a el /u, 'al ');

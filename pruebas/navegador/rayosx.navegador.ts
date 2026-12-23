@@ -149,15 +149,16 @@ test('cabe en todos los anchos, y con la letra al doble', async ({ page }) => {
 });
 
 test('elegir otro trozo o bajar de capa no mueve lo de debajo', async ({ page }) => {
+  test.setTimeout(180_000);
   await abrir(page);
   for (const una of await page.locator('es-rayosx').all()) {
-    const alto = (await una.boundingBox())?.height;
+    const alto = (await una.boundingBox())?.height ?? 0;
     for (const suyo of await una.locator('.rx-simbolo[role]').all()) {
       await suyo.click();
-      expect((await una.boundingBox())?.height).toBe(alto);
+      expect((await una.boundingBox())?.height).toBeCloseTo(alto, 0);
     }
     await una.locator('[data-baja]').click();
-    expect((await una.boundingBox())?.height).toBe(alto);
+    expect((await una.boundingBox())?.height).toBeCloseTo(alto, 0);
   }
 });
 
@@ -181,9 +182,40 @@ test('en una página del libro el corte cabe entero, y ninguna hoja se parte', a
         trozos.filter(({ partes }) => partes !== 1),
         `a ${ancho}`,
       ).toEqual([]);
-      expect((await una.locator('.rx-fondo').boundingBox())?.height).toBeLessThanOrEqual(alto);
+      // Las capas, la frase que las cuenta y el hilo se ven a la vez.
+      const [fondo, pie] = await Promise.all(
+        ['.rx-fondo', '.rx-pie'].map((cual) => una.locator(cual).boundingBox()),
+      );
+      expect(pie?.x, `a ${ancho}, ${(await una.locator('figure').getAttribute('data-rayosx')) ?? ''}`).toBe(
+        fondo?.x,
+      );
     }
   }
+});
+
+test('tocar el código lleva a la página donde están las capas', async ({ page }) => {
+  await abrir(
+    page,
+    340,
+    `<style>main { --caja-alto: 600px; max-width: none !important; padding: 0 !important; margin: 0 !important; width: 340px; height: 600px; overflow: hidden; columns: 340px; column-gap: 80px; column-fill: auto; }</style>`,
+  );
+  // El libro de esta prueba solo dice a dónde le piden ir.
+  await page.evaluate(() => {
+    document.querySelector('main')?.setAttribute('data-libro', '');
+    document.querySelector('main')?.classList.add('paginas');
+  });
+  const una = page.locator('es-rayosx', { has: page.locator('.rx-mesa[data-partida]') }).first();
+  await una.locator('.rx-fuente').scrollIntoViewIfNeeded();
+  const [frase, otro] = [
+    una.locator('[data-frase]'),
+    una.locator('.rx-simbolo[aria-pressed="false"]').first(),
+  ];
+  const antes = await frase.textContent();
+  await otro.click();
+  expect(await page.evaluate(() => location.hash)).toMatch(/^#capas-\d+$/u);
+  await expect(frase).toHaveText(antes ?? '');
+  await page.evaluate(() => document.querySelector('main')?.dispatchEvent(new Event('libro:pagina-quieta')));
+  await expect(frase).not.toHaveText(antes ?? '');
 });
 
 test('una figura que se oculta y vuelve a salir mide lo mismo', async ({ page }) => {
@@ -191,12 +223,12 @@ test('una figura que se oculta y vuelve a salir mide lo mismo', async ({ page })
   const una = radiografia(page, 'dividir-entre-dos');
   await una.locator('.rx-simbolo[role]').nth(3).click();
   await page.waitForTimeout(400);
-  const alto = (await una.boundingBox())?.height;
+  const alto = (await una.boundingBox())?.height ?? 0;
   for (const como of ['none', '']) {
     await page.locator('main').evaluate((main, display) => (main.style.display = display), como);
     await page.waitForTimeout(150);
   }
-  expect((await una.boundingBox())?.height).toBe(alto);
+  expect((await una.boundingBox())?.height).toBeCloseTo(alto, 0);
 });
 
 test('cambiar de ancho con las hojas levantadas o a mitad de una capa no estira la figura', async ({

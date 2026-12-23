@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CapaDeRayosX, LineaDeCapa, Tramo } from '#dominio/evidencia/evidencia.ts';
-import { decirCapa, decirCorte, haciaAbajo, yMas } from './palabras.ts';
+import { decirCapa, decirCorte, haciaAbajo, renglonesDeFrase, yMas } from './palabras.ts';
 import { codigoHtml, losQueLoContienen } from './pintar.ts';
 import { deQueSale, numerar, repartir, simboloDe, simbolosDe } from './simbolos.ts';
 import { elegirInicial, huecoEntre, recortar, tender, topeQueCabe } from './tira.ts';
@@ -111,16 +111,16 @@ describe('el corte', () => {
     expect(recortar(enciende(9), 0)).toEqual({ lugares: [0, 1, 2, 3, 4, 5], quedan: 3 });
   });
 
-  it('con una de más, la enseña: el aviso ocuparía lo mismo', () => {
-    expect(recortar(enciende(7), 0).quedan).toBe(0);
+  it('si caben todas, no queda ninguna', () => {
+    expect(recortar(enciende(6), 0).quedan).toBe(0);
   });
 
   it('el hilo pasa de largo por la capa vacía y acaba en la última línea encendida', () => {
     const tendidas = tender([
-      { encendidos: 1, quedan: 0 },
-      { encendidos: 0, quedan: 0 },
-      { encendidos: 2, quedan: 0 },
-      { encendidos: 0, quedan: 0 },
+      { encendidos: 1 },
+      { encendidos: 0 },
+      { encendidos: 2 },
+      { encendidos: 0 },
     ]);
     expect(tendidas.map(({ lengueta }) => lengueta.hilo)).toEqual(['pasa', 'pasa', 'pasa', 'nada']);
     expect(tendidas.map(({ pie }) => pie?.hilo ?? null)).toEqual([null, 'pasa', null, 'nada']);
@@ -129,15 +129,15 @@ describe('el corte', () => {
 
   it('la luz llega a cada renglón después que al de encima', () => {
     const ordenes = tender([
-      { encendidos: 2, quedan: 3 },
-      { encendidos: 1, quedan: 0 },
+      { encendidos: 2 },
+      { encendidos: 0 },
     ]).flatMap(({ puente, lengueta, renglones, pie }) => [
       puente,
       lengueta.orden,
       ...renglones.map(({ orden }) => orden),
       ...(pie === null ? [] : [pie.orden]),
     ]);
-    expect(ordenes).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(ordenes).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
   describe('el trozo con el que se imprime', () => {
@@ -175,9 +175,10 @@ describe('el corte', () => {
         0,
       );
     expect(tope(1)).toBe(6);
-    // Tres capas son 3 × (1,4 de nombre + 0,83 de hueco + 6 líneas y «3 líneas más») = 27,7: con seis no caben.
-    expect(tope(3)).toBe(5);
-    expect(tope(6)).toBe(1);
+    expect(tope(3)).toBe(6);
+    // Cuatro capas son 4 × (1,4 de nombre + 0,83 de hueco) = 8,9 renglones: de 26 quedan 17, a cuatro líneas por capa.
+    expect(tope(4)).toBe(4);
+    expect(tope(6)).toBe(2);
     expect(tope(20)).toBe(1);
   });
 });
@@ -196,6 +197,14 @@ describe('lo que se dice al pie', () => {
     expect(decirCapa(0, 8, 1)).toBe('aquí no sale ninguna línea');
     expect(decirCapa(1, 8, 1)).toBe('aquí sale una de 8 líneas');
     expect(decirCapa(9, 14, 3)).toBe('aquí salen 9 de 14 líneas, contando las 3 capas');
+  });
+
+  it('su sitio es el de lo más largo que se llega a decir', () => {
+    expect(renglonesDeFrase(['a > b', 'b'], 0, 70)).toBe(2);
+    expect(renglonesDeFrase(['a > b', 'b'], 0, 42)).toBe(3);
+    const largo = 'void esperar_con(volatile uint32_t *registro)';
+    expect(renglonesDeFrase(['a > b', largo], 0, 42)).toBe(4);
+    expect(renglonesDeFrase([], 0, 70)).toBe(2);
   });
 
   it('lo que queda por enseñar y a dónde se baja', () => {

@@ -13,9 +13,7 @@ export function recortar(
   tope = TOPE,
 ): { readonly lugares: readonly number[]; readonly quedan: number } {
   const lugares = lineas.flatMap(({ enciende }, lugar) => (enciende.includes(simbolo) ? [lugar] : []));
-  // «Y una línea más» ocupa lo mismo que la línea.
-  const caben = lugares.length <= tope + 1 ? lugares.length : tope;
-  return { lugares: lugares.slice(0, caben), quedan: lugares.length - caben };
+  return { lugares: lugares.slice(0, tope), quedan: Math.max(0, lugares.length - tope) };
 }
 
 /** Lo que hace el hilo en un renglón: pasar de largo, entrar en él y seguir, entrar y acabar, o no llegar. */
@@ -31,24 +29,24 @@ export interface CapaTendida {
   readonly puente: number;
   readonly lengueta: Renglon;
   readonly renglones: readonly Renglon[];
-  /** El renglón que dice cuántas líneas quedan sin enseñar, o que no hay ninguna. */
+  /** El renglón que dice que no hay ninguna línea. */
   readonly pie: Renglon | null;
 }
 
 /** Tiende el hilo por las capas, de arriba abajo: por los renglones que enciende cada una, hasta el último. */
 export function tender(
-  capas: readonly { readonly encendidos: number; readonly quedan: number }[],
+  capas: readonly { readonly encendidos: number }[],
 ): readonly CapaTendida[] {
   const ultima = capas.findLastIndex(({ encendidos }) => encendidos > 0);
   let orden = 0;
-  return capas.map(({ encendidos, quedan }, capa) => ({
+  return capas.map(({ encendidos }, capa) => ({
     puente: ++orden,
     lengueta: { orden: ++orden, hilo: capa <= ultima ? 'pasa' : 'nada' },
     renglones: Array.from({ length: encendidos }, (_, lugar) => ({
       orden: ++orden,
       hilo: capa === ultima && lugar === encendidos - 1 ? 'acaba' : 'entra',
     })),
-    pie: encendidos > 0 && quedan === 0 ? null : { orden: ++orden, hilo: capa < ultima ? 'pasa' : 'nada' },
+    pie: encendidos > 0 ? null : { orden: ++orden, hilo: capa < ultima ? 'pasa' : 'nada' },
   }));
 }
 
@@ -114,7 +112,7 @@ export function topeQueCabe(
   const ocupa = (tope: number): number => {
     const cortes = capas.map((lineas) => ({ lineas, ...recortar(lineas, simbolo, tope) }));
     const suyas = cortes.map(({ lineas, lugares }) => lugares.flatMap((lugar) => lineas[lugar] ?? []));
-    const pies = cortes.filter(({ lugares, quedan }) => lugares.length === 0 || quedan > 0).length;
+    const pies = cortes.filter(({ lugares }) => lugares.length === 0).length;
     return renglonesDe(suyas) + pies + capas.length * (HUECO_MINIMO / 1.5);
   };
   return Array.from({ length: TOPE }, (_, i) => TOPE - i).find((tope) => ocupa(tope) <= RENGLONES_MAXIMOS) ?? 1;

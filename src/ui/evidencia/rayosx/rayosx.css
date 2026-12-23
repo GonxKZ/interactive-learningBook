@@ -45,6 +45,13 @@
   .rx-mesa[data-partida] {
     break-inside: auto;
   }
+  .rx-mesa[data-partida] .rx-tira:first-child::before {
+    content: none;
+  }
+  /* Y si ni así caben el corte y lo que se lee debajo, eso va entero en otra. */
+  .rx-mesa[data-suelta] + .rx-pie {
+    break-before: column;
+  }
   .rx-plano {
     transform-origin: 50% 50%;
     transform-style: preserve-3d;
@@ -237,7 +244,7 @@
     min-width: 0;
     padding-block: 0.3rem 0.45rem;
   }
-  .rx-hoja .rx-lengueta {
+  :is(.rx-hoja, .rx-tira) .rx-lengueta {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -265,9 +272,10 @@
     container: rayosx / inline-size;
     margin-block-start: var(--e4);
     break-inside: avoid;
+    break-before: avoid;
   }
   .rx-frase {
-    min-height: calc(3 * var(--interlinea-prosa) * 1em);
+    min-height: calc(var(--frase-ancha) * var(--interlinea-prosa) * 1em);
     font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
     overflow-wrap: anywhere;
   }
@@ -337,11 +345,15 @@
     justify-content: space-between;
     min-height: 2.75rem;
   }
-  /* En una página estrecha las dos citas no caben en un renglón: el sitio de la segunda está desde el principio. */
   @container rayosx (width < 30rem) {
-    .rx-seguir {
-      align-content: start;
-      min-height: 5.5rem;
+    .rx-frase {
+      min-height: calc(var(--frase-estrecha) * var(--interlinea-prosa) * 1em);
+    }
+  }
+  /* A dónde lleva cada enlace cabe entero solo si hay sitio para los dos en un renglón. */
+  @container rayosx (width < 44rem) {
+    .rx-variante {
+      display: none;
     }
   }
   .rayosx .rx-cita {
@@ -428,8 +440,7 @@
   }
   .con-vida .rx-simbolo,
   .con-vida .rx-renglon[data-propio],
-  .con-vida .rx-tira .rx-lengueta,
-  .con-vida .rx-tira .rx-mas[data-quedan] {
+  .con-vida .rx-tira .rx-lengueta {
     cursor: pointer;
   }
   .con-vida .rx-simbolo:hover {

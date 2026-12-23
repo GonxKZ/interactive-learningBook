@@ -11,7 +11,7 @@ import hojaDeEvidencia from '../evidencia.css?inline';
 import { ordenHtml } from '../codigo/html.ts';
 import { reclamarHoja } from '../pagina.ts';
 import Lengueta from './Lengueta.astro';
-import { NOMBRES, yMas } from './palabras.ts';
+import { NOMBRES, renglonesDeFrase, yMas } from './palabras.ts';
 import { codigoHtml, decirSimbolo } from './pintar.ts';
 import type { RadiografiaPreparada } from './preparar.ts';
 import hojaDeRayosX from './rayosx.css?inline';
@@ -34,7 +34,8 @@ const tope = topeQueCabe(
   inicial,
 );
 const cortes = capas.map(({ lineas }) => recortar(lineas, inicial, tope));
-const tendidas = tender(cortes.map(({ lugares, quedan }) => ({ encendidos: lugares.length, quedan })));
+const tendidas = tender(cortes.map(({ lugares }) => ({ encendidos: lugares.length })));
+const trozos = simbolos.map(decirSimbolo);
 const nace = codigo.findIndex(({ numero }) => numero === elegido?.linea);
 const veces = codigo.length - nace;
 const hueco = huecoEntre(
@@ -67,6 +68,7 @@ const hueco = huecoEntre(
               <section class="rx-tira" data-capa={i} data-clase={capa.procedencia.clase} style={`--piso:${i + 1};--puente:${tendida?.puente ?? 0}`}>
                 <p class="rx-lengueta" data-hilo={tendida?.lengueta.hilo} style={`--orden:${tendida?.lengueta.orden ?? 0}`}>
                   <Lengueta capa={capa} />
+                  {(cortes[i]?.quedan ?? 0) > 0 && <span class="rx-parte">{yMas(cortes[i]?.quedan ?? 0)}</span>}
                 </p>
                 {cortes[i]?.lugares.map((lugar, j) => {
                   const linea = capa.lineas[lugar];
@@ -76,7 +78,7 @@ const hueco = huecoEntre(
                 })}
                 {tendida !== undefined && tendida.pie !== null && (
                   <p class="rx-mas" data-hilo={tendida.pie.hilo} style={`--orden:${tendida.pie.orden}`}>
-                    {(cortes[i]?.quedan ?? 0) > 0 ? yMas(cortes[i]?.quedan ?? 0) : 'De aquí no sale ninguna línea.'}
+                    De aquí no sale ninguna línea.
                   </p>
                 )}
               </section>
@@ -86,7 +88,10 @@ const hueco = huecoEntre(
         </div>
       </div>
     </div>
-    <figcaption class="rx-pie">
+    <figcaption
+      class="rx-pie"
+      style={`--frase-ancha:${renglonesDeFrase(trozos, inicial, 70)};--frase-estrecha:${renglonesDeFrase(trozos, inicial, 42)}`}
+    >
       <p class="rx-frase" data-frase aria-live="polite">
         {elegido !== undefined && (
           <>

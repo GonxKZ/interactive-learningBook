@@ -44,7 +44,7 @@ test.prop([linea])('cada letra lleva el trozo más corto de los que la contienen
 });
 
 test.prop([
-  fc.array(fc.record({ encendidos: fc.nat({ max: 7 }), quedan: fc.nat({ max: 3 }) }), { maxLength: 8 }),
+  fc.array(fc.record({ encendidos: fc.nat({ max: 7 }) }), { maxLength: 8 }),
 ])('el hilo acaba una sola vez, y detrás de su final no hay nada encendido', (capas) => {
   const renglones = tender(capas).flatMap((capa) => [
     capa.lengueta,

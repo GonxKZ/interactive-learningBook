@@ -1,0 +1,31 @@
+{
+  "id": "errores-y-excepciones/jerarquia",
+  "titulo": "Las excepciones de la biblioteca",
+  "archivos": [
+    "estandar.cpp",
+    "orden.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "estandar",
+      "titulo": "Siete errores corrientes",
+      "orden": "g++ -std=c++23 -Wall -Wextra estandar.cpp -o estandar && ./estandar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "std::out_of_range"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "titulo": "La base delante",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "earlier handler"
+      }
+    }
+  ],
+  "determinista": true
+}

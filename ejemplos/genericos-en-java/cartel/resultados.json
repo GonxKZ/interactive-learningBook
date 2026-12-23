@@ -1,0 +1,75 @@
+{
+  "id": "genericos-en-java/cartel",
+  "huella": "94cb988e01afd7838c608deeaa888b1fd09cb0cec69fe2e1e1d6414a2b182d4b",
+  "huellas": {
+    "manifiesto": "350938ef979a7525d996483b83847692b746d501dc4576dc72e6c51f101f0e4d",
+    "archivos": [
+      {
+        "nombre": "Archivo.java",
+        "huella": "e84844fc077ef44dc69b8d2e7c6d2d070c03b62ae07e328b1c50e22f0667efac"
+      },
+      {
+        "nombre": "Cartel.java",
+        "huella": "e987380df9812e6b2615a702581c4297e03ef38dbbe90f8b65503334b1b9751c"
+      },
+      {
+        "nombre": "Vigilado.java",
+        "huella": "bfdd998c4b59a88f4585e38b5bf284c5b305a493a1d52c133b5c2c6112d81416"
+      },
+      {
+        "nombre": "Misma.java",
+        "huella": "5a388d63a06f8812b8f7b17d57e1af993bcc58a110dda6d967b4032c90bf8ea1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:16:26.922Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "javap": "21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "falla",
+      "orden": "javac Archivo.java Cartel.java 2>/dev/null && java Cartel",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "hay 2\n",
+      "errores": "Exception in thread \"main\" java.lang.ClassCastException: class java.lang.Integer cannot be cast to class java.lang.String (java.lang.Integer and java.lang.String are in module java.base of loader 'bootstrap')\n\tat Cartel.ancho(Cartel.java:8)\n\tat Cartel.main(Cartel.java:19)\n"
+    },
+    {
+      "id": "bytecodes",
+      "orden": "javap -c Cartel | sed -n '/int ancho/,/length:/p'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  static int ancho(java.util.List<java.lang.String>);\n    Code:\n       0: iconst_0\n       1: istore_1\n       2: aload_0\n       3: invokeinterface #7,  1            // InterfaceMethod java/util/List.iterator:()Ljava/util/Iterator;\n       8: astore_2\n       9: aload_2\n      10: invokeinterface #13,  1           // InterfaceMethod java/util/Iterator.hasNext:()Z\n      15: ifeq          40\n      18: aload_2\n      19: invokeinterface #19,  1           // InterfaceMethod java/util/Iterator.next:()Ljava/lang/Object;\n      24: checkcast     #23                 // class java/lang/String\n      27: astore_3\n      28: iload_1\n      29: aload_3\n      30: invokevirtual #25                 // Method java/lang/String.length:()I\n",
+      "errores": ""
+    },
+    {
+      "id": "misma",
+      "orden": "javac Misma.java && java Misma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nclass java.util.ArrayList\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "javac -Xlint:unchecked Archivo.java",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "Archivo.java:6: warning: [unchecked] unchecked call to add(E) as a member of the raw type List\n        lista.add(\"Una red de máquinas\");\n                 ^\n  where E is a type-variable:\n    E extends Object declared in interface List\nArchivo.java:7: warning: [unchecked] unchecked call to add(E) as a member of the raw type List\n        lista.add(1944);\n                 ^\n  where E is a type-variable:\n    E extends Object declared in interface List\n2 warnings\n"
+    },
+    {
+      "id": "vigilado",
+      "orden": "javac Vigilado.java 2>/dev/null && java Vigilado",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Exception in thread \"main\" java.lang.ClassCastException: Attempt to insert class java.lang.Integer element into collection with element type class java.lang.String\n\tat java.base/java.util.Collections$CheckedCollection.typeCheck(Collections.java:3356)\n\tat java.base/java.util.Collections$CheckedCollection.add(Collections.java:3404)\n\tat Archivo.apunta(Archivo.java:7)\n\tat Vigilado.main(Vigilado.java:10)\n"
+    }
+  ]
+}

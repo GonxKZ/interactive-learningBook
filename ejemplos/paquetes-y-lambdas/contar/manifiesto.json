@@ -1,0 +1,55 @@
+{
+  "id": "paquetes-y-lambdas/contar",
+  "titulo": "Contar lo que ha llegado",
+  "archivos": [
+    "contar.cpp",
+    "suma.c"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 y 0\n1 y 1\n3 y 3"
+        }
+      }
+    },
+    {
+      "id": "contar-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contar.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 y 0\n1 y 1\n3 y 3"
+        }
+      }
+    },
+    {
+      "id": "funciones",
+      "titulo": "Las funciones que salen",
+      "orden": "g++ -std=c++23 -c contar.cpp && nm -C contar.o | grep -o \"void contar.*\" | LC_ALL=C sort",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "void contar<>()\nvoid contar<int, double, char>(int const&, double const&, char const&)\nvoid contar<int>(int const&)"
+        }
+      }
+    },
+    {
+      "id": "suma",
+      "titulo": "Lo mismo en C",
+      "orden": "gcc -std=c23 -Wall -Wextra suma.c -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "6"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

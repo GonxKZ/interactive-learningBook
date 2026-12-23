@@ -1,0 +1,38 @@
+{
+  "id": "paquetes-y-lambdas/puntos",
+  "huella": "a235f17ca086873fdb822d4604ccbe5f76ffbdd7309a39cb16820a976a5f3a21",
+  "huellas": {
+    "manifiesto": "8dfae092432ff533f4747988ef4ca2c0ac21dc4e0af17963116c7d26030c3ede",
+    "archivos": [
+      {
+        "nombre": "restas.cpp",
+        "huella": "3795578e7a91b98fae3ee58dc3ccccb7887ee1a35a2f23ecaf92a57b8975df79"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:58:24.461Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "restas",
+      "orden": "g++ -std=c++23 -Wall -Wextra restas.cpp -o restas && ./restas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n9\n",
+      "errores": ""
+    },
+    {
+      "id": "restas-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra restas.cpp -o restas && ./restas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n9\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "repartir-datos/merkle",
+  "titulo": "Encontrar lo que no coincide entre dos copias",
+  "archivos": [
+    "merkle.py"
+  ],
+  "pasos": [
+    {
+      "id": "merkle",
+      "titulo": "Comparar dos árboles de resúmenes",
+      "orden": "python3 merkle.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4727"
+        }
+      },
+      "limites": {
+        "segundos": 60,
+        "memoriaMiB": 1024
+      }
+    }
+  ],
+  "determinista": true
+}

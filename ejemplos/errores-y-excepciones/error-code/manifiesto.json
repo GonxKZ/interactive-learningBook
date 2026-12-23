@@ -1,0 +1,33 @@
+{
+  "id": "errores-y-excepciones/error-code",
+  "titulo": "Un número con apellido",
+  "archivos": [
+    "sistema.cpp",
+    "propia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "sistema",
+      "titulo": "Un archivo que no está",
+      "orden": "g++ -std=c++23 -Wall -Wextra sistema.cpp -o sistema && ./sistema",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "¿no existe? sí"
+        }
+      }
+    },
+    {
+      "id": "propia",
+      "titulo": "Una categoría propia",
+      "orden": "g++ -std=c++23 -Wall -Wextra propia.cpp -o propia && ./propia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "configuración"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

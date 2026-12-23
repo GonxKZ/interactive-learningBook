@@ -27,7 +27,7 @@
     --renglones: var(--pisos);
     --canto: max(18px, min(1.5rem, 6cqi));
     --puesto: max(22px, min(2.25rem, 9cqi));
-    --cifra: min(0.875rem, calc((100cqi - 40px) / var(--columnas) * 0.44));
+    --cifra: clamp(11px, calc((100cqi - 40px) / var(--columnas) * 0.44), 0.875rem);
     --fila: max(26px, calc(1.75 * var(--cifra)));
     --rotulo: clamp(11px, 5cqi, var(--cuerpo-rotulo));
     --renglon-de-codigo: max(25px, calc(1.35 * var(--rotulo)));
@@ -351,7 +351,7 @@
   }
 
   .cache-abajo[data-con-gemela] {
-    min-block-size: calc(var(--titulo) + var(--alto-de-linea) + 28px);
+    min-block-size: calc(var(--titulo) + var(--alto-de-linea) + 29px);
   }
 
   .cache-titulo {
@@ -636,7 +636,8 @@
     box-sizing: border-box;
     display: grid;
     place-content: center;
-    min-block-size: 24px;
+    /* Uno más de los 24 que hay que poder tocar: si cae a mitad de píxel, el de encima se lleva una fila. */
+    min-block-size: 25px;
     border: var(--trazo) solid var(--linea-firme);
     background: var(--papel);
     font-size: var(--rotulo);
@@ -726,7 +727,11 @@
 
   @container (min-width: 28rem) {
     .cache-calle[data-parejas] {
-      --cifra: min(0.875rem, calc((50cqi - var(--canto) / 2 - var(--puesto)) / var(--columnas) * 0.5));
+      --cifra: clamp(
+        11px,
+        calc((50cqi - var(--canto) / 2 - var(--puesto)) / var(--columnas) * 0.5),
+        0.875rem
+      );
       --puesto: 24px;
     }
 

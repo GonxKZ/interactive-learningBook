@@ -1,0 +1,58 @@
+{
+  "id": "envoltorio-de-invocacion/despues",
+  "huella": "bb29bd392b10f8f084cdf5724fb7a55bbff8dc7ec1094aad44c29c22265cf1a0",
+  "huellas": {
+    "manifiesto": "b745506670c8b318b2c043ded858ab1a8d98303b7d662253b12ec2e920c5d73e",
+    "archivos": [
+      {
+        "nombre": "despues.cpp",
+        "huella": "85b3d08b280beedfd4012e2c384f5a5bd5c58c0248565ed210548364ea63e13a"
+      },
+      {
+        "nombre": "variable.cpp",
+        "huella": "87993601b996ef054b736be47d70a9a1bcb3d1d4c437a663dc73717c845f79d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:53:29.018Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "despues",
+      "orden": "g++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principio\nun 7\nfin\nprincipio\nfin\n9\n",
+      "errores": ""
+    },
+    {
+      "id": "despues-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra despues.cpp -o despues && ./despues",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "principio\nun 7\nfin\nprincipio\nfin\n9\n",
+      "errores": ""
+    },
+    {
+      "id": "variable",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c variable.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "variable.cpp: In instantiation of ‘decltype(auto) con_aviso(F&&, Args&& ...) [with F = void (&)(int); Args = {int}]’:\nvariable.cpp:16:23:   required from here\n   16 | int main() { con_aviso(escribir, 7); }\n      |              ~~~~~~~~~^~~~~~~~~~~~~\nvariable.cpp:8:20: error: deduced type ‘void’ for ‘r’ is incomplete\n    8 |     decltype(auto) r =\n      |                    ^\n"
+    },
+    {
+      "id": "variable-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c variable.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "variable.cpp:8:20: error: variable has incomplete type 'invoke_result_t<void (&)(int), int>' (aka 'void')\n    8 |     decltype(auto) r =\n      |                    ^\nvariable.cpp:16:14: note: in instantiation of function template specialization 'con_aviso<void (&)(int), int>' requested here\n   16 | int main() { con_aviso(escribir, 7); }\n      |              ^\n1 error generated.\n"
+    }
+  ]
+}

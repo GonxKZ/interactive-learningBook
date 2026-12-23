@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { idDeTabla } from './identificadores.ts';
 import { motor } from './motor.ts';
 import type { Accion, Estado } from './motor.ts';
 
@@ -14,7 +15,7 @@ function con(...acciones: readonly Accion[]): Estado {
 }
 
 const estado = con(poner(X, 1), { tipo: 'poner-varias', desde: X + 512, cuantas: 1, salto: 1 });
-const [, pml4, pdpt, pd, pt, otraPt] = motor.piezas(estado);
+const [pml4, pdpt, pd, pt, otraPt] = estado.tablas.map(idDeTabla);
 
 /** Lo que enseña una pieza. Las explicaciones se miran aparte. */
 function ver(id: string | undefined): object | null {
@@ -49,7 +50,7 @@ describe('las tablas', () => {
     expect(ver(id)).toEqual({
       nombre,
       valor,
-      padre: null,
+      padre: id === pt || id === otraPt ? 'piso-0' : null,
       partes: lineas.map((linea) => `${id ?? ''}/linea-${linea}`),
       termino: 'tabla-de-paginas',
       relaciones: [],
@@ -102,7 +103,7 @@ describe('las páginas y las cuentas', () => {
     expect(ver(`pagina-${X + 512}`)).toEqual({
       nombre: 'La página `0x555555758000`',
       valor: 'líneas 170, 341, 171 y 344',
-      padre: null,
+      padre: 'paginas',
       partes: [],
       termino: 'pagina',
       relaciones: [`necesita ${otraPt ?? ''}`],
@@ -124,6 +125,43 @@ describe('las páginas y las cuentas', () => {
     });
     expect(explica('cuentas')).toContain('tenga una línea escrita o las 512');
     expect(motor.examinar(estado, 'cuentas')?.cifras?.[2]?.matiz).toContain('48 bits');
+  });
+});
+
+describe('lo que va junto', () => {
+  it('las tablas de un piso, en cuanto hay más de una', () => {
+    expect(motor.piezas(estado)).toEqual(['cuentas', pml4, pdpt, pd, 'piso-0', 'paginas']);
+    expect(ver('piso-0')).toEqual({
+      nombre: 'Las 2 PT',
+      valor: '8 KiB entre todas',
+      padre: null,
+      partes: [pt, otraPt],
+      termino: 'tabla-de-paginas',
+      relaciones: [],
+      cifras: [],
+    });
+    expect(explica('piso-0')).toContain('caben 1024 líneas, y hay 3 ocupadas.');
+    expect(motor.examinar(estado, 'piso-1')).toBeNull();
+  });
+
+  it('las páginas, y a cuánto están la primera y la última', () => {
+    expect(ver('paginas')).toMatchObject({
+      nombre: 'Las 3 páginas',
+      valor: '12 KiB de datos',
+      padre: null,
+      partes: [X, X + 1, X + 512].map((pagina) => `pagina-${pagina}`),
+      termino: 'pagina',
+    });
+    expect(explica('paginas')).toContain('De la primera a la última hay 2 MiB.');
+  });
+
+  it('con una sola página no hay ningún grupo', () => {
+    const una = con({ tipo: 'poner-varias', desde: X, cuantas: 1, salto: 1 });
+    expect(motor.examinar(una, 'paginas')).toBeNull();
+    expect(motor.examinar(una, 'piso-0')).toBeNull();
+    expect(motor.piezas(una)).toEqual(['cuentas', pml4, pdpt, pd, pt, `pagina-${X}`]);
+    expect(motor.examinar(una, pt ?? '')?.padre).toBeNull();
+    expect(motor.examinar(una, `pagina-${X}`)?.padre).toBeNull();
   });
 });
 

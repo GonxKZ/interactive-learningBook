@@ -1,0 +1,29 @@
+{
+  "id": "circuitos-con-memoria/cuantos-transistores",
+  "huella": "09e16f498de27c4465ed467b1f8ddeeb94e9c71956259a4fb3375181b0a217ac",
+  "huellas": {
+    "manifiesto": "76e28c3c0b980f36b42c006e9d8b2535da26ee1e89f52c8873fa7f3933a1fc18",
+    "archivos": [
+      {
+        "nombre": "cuantos.c",
+        "huella": "4f9b017df7840a2872b9e669ad68eb24707e771b1d5cabaaf76d8639485299d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-21T23:02:34.596Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wextra cuantos.c -o cuantos && ./cuantos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "L1 de datos:     32768 bytes,    1572864 transistores en celdas\nL2         :   1048576 bytes,   50331648 transistores en celdas\nL3         :  16777216 bytes,  805306368 transistores en celdas\n",
+      "errores": ""
+    }
+  ]
+}

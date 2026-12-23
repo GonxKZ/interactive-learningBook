@@ -1,5 +1,6 @@
 import { fc, test } from '@fast-check/vitest';
 import { describe, expect } from 'vitest';
+import { casos } from '#dominio/compartido/_pruebas/casos.ts';
 import { BIBLIOTECA } from './biblioteca.ts';
 import { abrirHastaPuertas, evaluadorDe, ordenar } from './puertas.ts';
 import { DISENOS, sumadorDe } from './sumadores.ts';
@@ -19,7 +20,7 @@ describe.each(DISENOS)('el sumador de 64 bits en %s', (diseno) => {
   if (orden === null) throw new Error('el sumador vuelve sobre sí mismo');
   const sumar = evaluadorDe(orden);
 
-  test.prop([palabra, palabra, bit], { numRuns: 60 })(
+  test.prop([palabra, palabra, bit], { numRuns: casos(60) })(
     'da lo mismo que la suma de enteros exactos',
     (a, b, entra) => {
       const bits = sumar({ ...enBits('a', a), ...enBits('b', b), entra });

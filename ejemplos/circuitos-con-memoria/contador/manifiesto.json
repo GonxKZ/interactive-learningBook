@@ -1,0 +1,20 @@
+{
+  "id": "circuitos-con-memoria/contador",
+  "titulo": "Un contador de tres biestables, y el mismo cambiándolos de uno en uno",
+  "archivos": ["contador.c", "de-uno-en-uno.c"],
+  "pasos": [
+    {
+      "id": "a-la-vez",
+      "titulo": "Los tres biestables copian a la vez",
+      "orden": "gcc -std=c23 -Wall -Wextra contador.c -o contador && ./contador",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 1 2 3 4 5 6 7 0 1" } }
+    },
+    {
+      "id": "de-uno-en-uno",
+      "titulo": "Cada uno copia lo que acaba de cambiar el anterior",
+      "orden": "gcc -std=c23 -Wall -Wextra de-uno-en-uno.c -o de-uno-en-uno && ./de-uno-en-uno",
+      "espera": { "clase": "exito", "salida": { "contiene": "0 7 6 5 4 3 2 1 0 7" } }
+    }
+  ],
+  "determinista": true
+}

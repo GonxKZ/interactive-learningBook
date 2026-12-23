@@ -255,6 +255,8 @@ function EnColumnas({ valor }: { readonly valor: string }) {
 function Camino({ estado, pieza, medio }: Parte & Pick<Props, 'medio'>) {
   const ventana = useRef<HTMLDivElement>(null);
   const suma = valorDePieza({ estado }, 'camino/registro');
+  // «s = a + b: terminado». Delante, lo que cambia en cada paso: la cuenta ya está señalada en el programa.
+  const [etapa, cuenta] = valorDePieza({ estado }, 'camino').split(': ').reverse();
   // Lo que se redondea está al final: en cuanto hay algo sumado, la ventana se corre hasta ahí.
   useEfectoDeDibujo(() => {
     const marco = ventana.current;
@@ -271,7 +273,10 @@ function Camino({ estado, pieza, medio }: Parte & Pick<Props, 'medio'>) {
   return (
     <div className="flotante__camino" {...pieza('camino')}>
       <p className="flotante__etapa">
-        <b data-valor>{valorDePieza({ estado }, 'camino')}</b>
+        <b data-valor>
+          {etapa}
+          {cuenta !== undefined && <code>{` ${cuenta}`}</code>}
+        </b>
       </p>
       <div className="flotante__cuentas banco__desliza" ref={ventana} data-medio={medio}>
         {fila('camino/a', 'a')}

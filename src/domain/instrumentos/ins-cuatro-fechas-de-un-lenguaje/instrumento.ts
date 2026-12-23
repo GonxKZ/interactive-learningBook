@@ -30,6 +30,7 @@ export const mesaDeLasFechas: Mesa<Configuracion, Estado, Accion, Suceso> = {
     ],
     omite: [
       'La cuarta fecha no mide lo mismo en todos. En unos es una venta, en otros una encuesta y en otros el día en que se pudo descargar.',
+      'De Java y de Rust no se sabe cuándo empezaron a funcionar, solo cuándo ya lo hacían. Se ordenan por esa fecha.',
       'Lo que ha pasado después de cada fecha. Un lenguaje con norma de 1989 ha tenido más.',
     ],
     fuentes: [

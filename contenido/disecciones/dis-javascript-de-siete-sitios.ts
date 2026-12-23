@@ -144,7 +144,7 @@ const diseccion: Diseccion = {
       tipo: 'transforma',
       desde: 'push',
       hacia: 'corchetes',
-      explicacion: 'Le añade un 6 al array que se ha escrito con sus elementos.',
+      explicacion: 'Le añade un 8 al array que se ha escrito con sus elementos.',
     },
     {
       tipo: 'alimenta',

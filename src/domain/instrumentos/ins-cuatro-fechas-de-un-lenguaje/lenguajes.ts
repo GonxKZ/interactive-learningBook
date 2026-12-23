@@ -135,7 +135,7 @@ export const LENGUAJES = {
         HOPL2,
         '§2.2, p. 4, y p. 36',
       ),
-      norma: el(1998, null, '1998', 'la primera de ISO', HOPL3, 'pp. 1 y 9'),
+      norma: el(1998, null, '1998', 'la primera de ISO', HOPL3, 'pp. 1 y 6'),
       adopcion: el(1985, 10, 'octubre de 1985', 'se vende, y se calculan 500 usuarios', HOPL2, 'pp. 1 y 36'),
     },
   },
@@ -201,8 +201,8 @@ export const LENGUAJES = {
       primera: el(
         1995,
         4,
-        'abril de 1995',
-        'Sun publica una versión alfa',
+        'como tarde, abril de 1995',
+        'Sun reparte una versión de pruebas',
         JAVASCRIPT,
         'apéndice E.1, p. 136',
       ),
@@ -225,7 +225,7 @@ export const LENGUAJES = {
         1995,
         5,
         'mayo de 1995',
-        'el prototipo se enseña a toda la empresa',
+        'el prototipo se enseña a los ingenieros de Netscape',
         JAVASCRIPT,
         '§2.2, p. 9',
       ),
@@ -254,7 +254,7 @@ export const LENGUAJES = {
       primera: el(
         2010,
         7,
-        'julio de 2010',
+        'como tarde, julio de 2010',
         'funciona, en bruto, el 90 % del lenguaje',
         HOARE,
         '«Implementation status»',
@@ -273,7 +273,7 @@ export const LENGUAJES = {
   go: {
     nombre: 'Go',
     marcas: {
-      invencion: el(2007, 12, 'finales de 2007', 'se piensa mientras compila un programa', PIKE, '§1 y §6'),
+      invencion: el(2007, 12, 'finales de 2007', 'se concibe en Google', PIKE, '§1 y §6'),
       primera: noSeSabe(SIN_FECHA),
       norma: noHay(SIN_NORMA),
       adopcion: noSeSabe(SIN_FECHA),

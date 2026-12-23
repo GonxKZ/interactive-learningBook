@@ -61,7 +61,7 @@ const lamina: Lamina = {
       nombre: 'Los ochenta',
       categoria: 'ilustracion',
       queEs: 'Según su autor, Rust sale sobre todo de aquí y de los primeros noventa.',
-      porQue: 'Muchos no llegaron a usarse fuera, y sus ideas sí.',
+      porQue: 'Hay de todo, desde lenguajes de un solo laboratorio hasta C++.',
     },
     {
       id: 'los-noventa',
@@ -218,7 +218,7 @@ const lamina: Lamina = {
       nombre: 'Newsqueak',
       categoria: 'observacion',
       queEs: 'Un lenguaje de 1988 con procesos que se comunican por canales.',
-      porQue: 'Graydon Hoare lo pone entre los que tenían lecciones que se estaban olvidando.',
+      porQue: 'Graydon Hoare lo pone entre los que Rust ha usado para elegir.',
       cita: { recurso: HOARE, lugar: '«Nothing new?»' },
     },
     {

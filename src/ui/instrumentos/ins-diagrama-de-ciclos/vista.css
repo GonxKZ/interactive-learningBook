@@ -205,7 +205,11 @@
     justify-self: start;
     display: flex;
     align-items: center;
+    block-size: 1.125rem;
     margin-inline-start: calc(-1 * var(--sangria));
+    padding-inline: 0.125rem;
+    /* Tapa la columna del ciclo, que si no le cruza las letras. */
+    background: var(--papel-elevado);
     white-space: pre;
   }
 

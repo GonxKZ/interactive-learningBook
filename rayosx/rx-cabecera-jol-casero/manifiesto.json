@@ -1,0 +1,50 @@
+{
+  "id": "rx-cabecera-jol-casero",
+  "titulo": "Leer, marcar y cerrar un objeto",
+  "archivo": "Cabecera.java",
+  "capas": [{ "id": "bytecode", "genera": "bytecode-jvm" }],
+  "explicadas": [
+    {
+      "id": "maquina-hotspot",
+      "explica": "maquina",
+      "variante": "HotSpot de 64 bits",
+      "categoria": "implementacion",
+      "cita": {
+        "recurso": "09-2025-jep-450-compact-object-headers-exp",
+        "lugar": "«Current object headers» y «Locking»"
+      },
+      "lineas": [
+        {
+          "texto": "Se leen los ocho primeros bytes. En un objeto recién creado valen 1, porque la etiqueta de «sin cerrojo» es 01 y lo demás está a cero.",
+          "en": "long nueva = u.getLong(o, 0L);",
+          "sigueEn": ["termino:cabecera-de-objeto"]
+        },
+        {
+          "texto": "Si los bits del hash están a cero, se elige un número y se apunta en la cabecera. Si no, se devuelve el que hay.",
+          "en": "int hash = System.identityHashCode(o);"
+        },
+        {
+          "texto": "Los mismos ocho bytes, ahora con el hash dentro. La lectura no ha cambiado, y el objeto sí.",
+          "en": "long despues = u.getLong(o, 0L);"
+        },
+        {
+          "texto": "Java 21 copia la marca en la pila del hilo y deja en su sitio la dirección de la copia. Java 25 solo cambia los dos bits de la etiqueta. Al salir, todo vuelve a como estaba.",
+          "en": "synchronized (o) {"
+        }
+      ]
+    }
+  ],
+  "notas": [
+    {
+      "capa": "bytecode",
+      "de": "long nueva = u.getLong(o, 0L);",
+      "contiene": "getLong",
+      "texto": "Para el compilador es una llamada como cualquier otra. Nada comprueba que en el byte 0 haya un `long`."
+    },
+    {
+      "capa": "bytecode",
+      "contiene": "monitorenter",
+      "texto": "Cerrar un objeto tiene su propia instrucción, porque cualquier objeto de Java se puede cerrar."
+    }
+  ]
+}

@@ -56,6 +56,7 @@ function iniciar(configuracion: ConfiguracionDeReemplazo): EstadoDeReemplazo {
     escrituras: {},
     enCurso: null,
     atendidas: [],
+    estancias: [],
     instante: 0,
     cuentas: {
       aciertos: 0,
@@ -109,6 +110,19 @@ const invariantes: readonly Invariante<EstadoDeReemplazo>[] = [
     seCumple: ({ marcos }) => {
       const claves = marcos.flatMap((marco) => (marco === null ? [] : [claveDePagina(marco)]));
       return new Set(claves).size === claves.length;
+    },
+  },
+  {
+    nombre:
+      'cada página que está en un marco tiene abierta su estancia, y las que salieron la tienen cerrada',
+    seCumple: ({ marcos, estancias }) => {
+      const dentro = marcos.flatMap((marco, indice) =>
+        marco === null ? [] : [`${claveDePagina(marco)} ${indice} ${marco.cargadaEn}`],
+      );
+      const abiertas = estancias.flatMap((una) =>
+        una.hasta === null ? [`${claveDePagina(una)} ${una.marco} ${una.desde}`] : [],
+      );
+      return dentro.toSorted().join() === abiertas.toSorted().join();
     },
   },
   {

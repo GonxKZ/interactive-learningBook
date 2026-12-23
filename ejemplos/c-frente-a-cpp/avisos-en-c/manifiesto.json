@@ -1,0 +1,21 @@
+{
+  "id": "c-frente-a-cpp/avisos-en-c",
+  "titulo": "Lo que avisa -Wc++-compat antes de cambiar de lenguaje",
+  "archivos": [
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "tabla",
+      "titulo": "Seis líneas, compiladas como C",
+      "orden": "bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "calla  calla   int cuanto = sizeof('a');"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,78 @@
+{
+  "id": "corutinas/compilador",
+  "titulo": "La misma cuenta, traducida por el compilador",
+  "archivos": [
+    "cuenta.cpp",
+    "vivas.cpp",
+    "trozo.awk"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -O2 cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el marco pide 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "ensamblador",
+      "titulo": "Las instrucciones que la reanudan",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -S cuenta.cpp -o - | c++filt | awk -f trozo.awk",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24(%rdi)"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang, sin optimizar",
+      "orden": "clang++ -std=c++23 -O0 cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el marco pide 32 bytes"
+        }
+      }
+    },
+    {
+      "id": "clang-optimizado",
+      "titulo": "Con Clang, optimizando",
+      "orden": "clang++ -std=c++23 -O2 cuenta.cpp -o cuenta && ./cuenta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 1 2"
+        }
+      }
+    },
+    {
+      "id": "vivas-gcc",
+      "titulo": "Lo que guarda GCC",
+      "orden": "g++ -std=c++23 -O2 vivas.cpp -o vivas && ./vivas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suman 7000"
+        }
+      }
+    },
+    {
+      "id": "vivas-clang",
+      "titulo": "Lo que guarda Clang",
+      "orden": "clang++ -std=c++23 -O2 vivas.cpp -o vivas && ./vivas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "24 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

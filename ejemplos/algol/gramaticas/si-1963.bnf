@@ -1,0 +1,6 @@
+<sentencia> ::= <incondicional> | <condicional> | <sentencia for>
+<incondicional> ::= S1 | S2 | begin <sentencia> end
+<sentencia for> ::= for..do <sentencia>
+<cláusula if> ::= if B1 then | if B2 then
+<sentencia if> ::= <cláusula if> <incondicional>
+<condicional> ::= <sentencia if> | <sentencia if> else <sentencia> | <cláusula if> <sentencia for>

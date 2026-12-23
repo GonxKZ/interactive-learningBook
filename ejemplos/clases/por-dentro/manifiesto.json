@@ -1,0 +1,78 @@
+{
+  "id": "clases/por-dentro",
+  "titulo": "Una función miembro, después de compilar",
+  "archivos": [
+    "fraccion.hpp",
+    "fraccion.cpp",
+    "usar.cpp",
+    "fraccion.c",
+    "desde-c.c"
+  ],
+  "pasos": [
+    {
+      "id": "miembro",
+      "titulo": "Las dos funciones miembro, en ensamblador",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c fraccion.cpp && llvm-objdump -d --no-show-raw-insn fraccion.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "_ZNK8Fraccion9numeradorEv"
+        }
+      }
+    },
+    {
+      "id": "en-c",
+      "titulo": "Las mismas funciones escritas en C",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c fraccion.c -o en-c.o && llvm-objdump -d --no-show-raw-insn en-c.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "<numerador>"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Los nombres, traducidos",
+      "orden": "nm fraccion.o && nm -C fraccion.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Fraccion::numerador() const"
+        }
+      }
+    },
+    {
+      "id": "usar",
+      "titulo": "Usar la clase desde otro archivo",
+      "orden": "g++ -std=c++23 -O1 -fcf-protection=none -fno-stack-protector -no-pie usar.cpp fraccion.o -o usar && ./usar",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 7
+      }
+    },
+    {
+      "id": "la-llamada",
+      "titulo": "Las dos llamadas, en main",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main usar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "callq"
+        }
+      }
+    },
+    {
+      "id": "desde-c",
+      "titulo": "Llamar desde C a una función miembro",
+      "orden": "gcc -std=c23 -Wall -Wextra desde-c.c fraccion.o -o desde-c && ./desde-c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7/4"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

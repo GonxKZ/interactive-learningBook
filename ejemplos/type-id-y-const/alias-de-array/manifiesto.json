@@ -1,0 +1,28 @@
+{
+  "id": "type-id-y-const/alias-de-array",
+  "titulo": "Un alias de un array",
+  "determinista": true,
+  "archivos": [
+    "fila.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "fila",
+      "titulo": "Escribir en una casilla, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c fila.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "read-only location"
+      }
+    },
+    {
+      "id": "fila-clang",
+      "titulo": "Escribir en una casilla, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c fila.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot assign to variable"
+      }
+    }
+  ]
+}

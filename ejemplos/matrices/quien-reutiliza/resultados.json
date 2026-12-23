@@ -1,0 +1,37 @@
+{
+  "id": "matrices/quien-reutiliza",
+  "huella": "b2e2c76696849dc77058a13e73e097302bb2a7d677cbadd4ff0b97e53005fab9",
+  "huellas": {
+    "manifiesto": "639b9a1df8f1e4bd19b6b0307e81607d57469275489596ddb3418d9e62236f78",
+    "archivos": [
+      {
+        "nombre": "agrupada.cu",
+        "huella": "1b1605163857fbd33fcfa327cfae4a51db9dafc8988fe61c90edf7867c81231f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:20:58.157Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 61.18
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 agrupada.cu -o agrupada && ./agrupada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la segunda version             ms\nbloques de 32 x 32          112.4\n  sin L1 para A             141.0\n  sin L1 para B             180.5\n  sin L1 para ninguna       208.0\nbloques de un warp          165.7\n",
+      "errores": ""
+    }
+  ]
+}

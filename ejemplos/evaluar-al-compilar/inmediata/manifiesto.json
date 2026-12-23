@@ -1,0 +1,28 @@
+{
+  "id": "evaluar-al-compilar/inmediata",
+  "titulo": "Lo que no se puede hacer con una función consteval",
+  "archivos": [
+    "doble.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "cannot take address of consteval function"
+      }
+    },
+    {
+      "id": "gcc",
+      "titulo": "En GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c doble.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "taking address of an immediate function"
+      }
+    }
+  ],
+  "determinista": true
+}

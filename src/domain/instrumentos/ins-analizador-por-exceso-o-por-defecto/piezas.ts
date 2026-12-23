@@ -113,7 +113,7 @@ function examinarCuenta({ juicios }: Estado): PiezaViva {
   return suelta({
     id: 'cuenta',
     nombre: 'Los errores',
-    valor: `${errores(positivos, 'positivo')} y ${errores(negativos, 'negativo')}`,
+    valor: `${errores(positivos, 'positivo')}, ${errores(negativos, 'negativo')}`,
     explicacion: 'Un falso positivo es un aviso sin fallo. Un falso negativo es un fallo sin aviso.',
     termino: 'falso-positivo',
     relaciones: [{ tipo: 'describe', hacia: 'analizador', explicacion: 'Dice hacia qué lado se equivoca.' }],

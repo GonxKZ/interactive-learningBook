@@ -1,0 +1,28 @@
+{
+  "id": "orden-de-evaluacion/flujo",
+  "huella": "441e6fc45bb5e7f248b109e617f29b823ca241f1e82e026e1e87727909cc0c3b",
+  "huellas": {
+    "manifiesto": "807f9e5831774d8697ea0ec9fa281eb41fcf719b98038313017f5c9e3dd8ac8a",
+    "archivos": [
+      {
+        "nombre": "flujo.cpp",
+        "huella": "6a09918a9fafaaf1702de79c81628abb19498fdf7c9d1863f5854573e5dea585"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:48:40.096Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 flujo.cpp -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 2\n3 y 4\n1 2\n3 y 4\n",
+      "errores": ""
+    }
+  ]
+}

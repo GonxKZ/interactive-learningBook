@@ -51,7 +51,7 @@ export function crearCamara(
   /** Anchura a la que se leen, a esa escala, los nombres de la vista y los verbos de sus vínculos. */
   const anchoParaLeer = (escala: number): number => {
     const nombres = indice.partes(vista).map(({ id }) => `.rotulo--nombre[data-para="${CSS.escape(id)}"]`);
-    const verbos = `.vinculo[data-vista="${CSS.escape(vista ?? '')}"] .rotulo`;
+    const verbos = `.verbo[data-vista="${CSS.escape(vista ?? '')}"] .rotulo`;
     const cuerpos = [...svg.querySelectorAll([...nombres, verbos].join())]
       .map((rotulo) => Number(rotulo.getAttribute('data-cuerpo')))
       .filter((cuerpo) => cuerpo > 0);

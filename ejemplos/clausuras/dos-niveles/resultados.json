@@ -1,0 +1,29 @@
+{
+  "id": "clausuras/dos-niveles",
+  "huella": "b6486e435f237fbba5b7da36023b09ccdc4d8b27eaf15d49689bd50ca1199ef9",
+  "huellas": {
+    "manifiesto": "3e88585446294e12e51652437f0a18462cf81050676dac74b9ede98685e832ca",
+    "archivos": [
+      {
+        "nombre": "niveles.py",
+        "huella": "442cd4da455399b45a08347edf7debfb32f97e7b7146209fae10a75405394460"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:50:27.408Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 niveles.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "13 16\nla misma celda para x: True\nla misma celda para y: False\nmedia lleva ('x',) y dentro lleva ('x', 'y')\n",
+      "errores": ""
+    }
+  ]
+}

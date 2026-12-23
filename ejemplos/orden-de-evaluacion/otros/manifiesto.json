@@ -1,0 +1,45 @@
+{
+  "id": "orden-de-evaluacion/otros",
+  "titulo": "La misma línea en Java, en Python y en Rust",
+  "archivos": [
+    "Turno.java",
+    "turno.py",
+    "turno.rs"
+  ],
+  "pasos": [
+    {
+      "id": "java",
+      "titulo": "En Java",
+      "orden": "java Turno.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Java: Ada y Blas\n++i + ++i es 5"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "En Python",
+      "orden": "python3 turno.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Python: Ada y Blas"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "En Rust",
+      "orden": "rustc --edition 2021 turno.rs -o turno && ./turno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Rust: Ada y Blas"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

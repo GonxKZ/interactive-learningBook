@@ -1,0 +1,51 @@
+{
+  "id": "rx-cadena-corta-sin-pedir-memoria",
+  "titulo": "Un texto de quince letras y otro de dieciséis",
+  "archivo": "cadena.cpp",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c++23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    {
+      "capa": "x86-o2",
+      "contiene": "leaq 16(%rdi), %rdx",
+      "texto": "`rdi` trae la dirección donde tiene que nacer el texto, 32 bytes que ha reservado quien llama. Aquí se calcula la del byte 16, que es donde empieza el hueco para las letras."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movabsq $7523094288207667809, %rcx",
+      "texto": "Este número son las ocho primeras letras, de la `a` a la `h`. El compilador las ha metido en la instrucción, y no hay que ir a buscarlas a ningún sitio."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq %rdx, (%rdi)",
+      "texto": "El puntero del texto recibe la dirección de sus propios bytes. Por eso un texto corto no se puede mudar copiando sus 32 bytes."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq %rsi, 23(%rdi)",
+      "texto": "Las otras ocho, desde el byte 23. La `h` se escribe dos veces, porque quince letras no son múltiplo de ocho y sale más barato pisar una que escribir de una en una."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq $15, 8(%rdi)",
+      "texto": "El tamaño, y se acabó. Son nueve instrucciones, sin contar la primera ni el `ret`, y ninguna llamada."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movl $17, %edi",
+      "texto": "Con una letra más ya no cabe. Se piden 17 bytes, las dieciséis letras y el cero del final."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "call _Znwm@PLT",
+      "texto": "`_Znwm` es `operator new`. Quien reciba este texto tendrá que devolver esa memoria, y quien lo copie tendrá que pedir otra."
+    },
+    {
+      "capa": "x86-o2",
+      "contiene": "movq $16, 16(%rbx)",
+      "texto": "El hueco del byte 16 cambia de oficio. Ahora guarda para cuántas letras hay sitio fuera."
+    }
+  ]
+}

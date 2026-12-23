@@ -12,7 +12,7 @@ const ecuacion: Ecuacion = {
       nombre: 'número de tareas',
       seLee: 'eme',
       queEs: 'Cuántas tareas periódicas se reparten el procesador.',
-      unidad: 'tareas',
+      unidad: ['tarea', 'tareas'],
       minimo: 1,
       maximo: 50,
       paso: 1,

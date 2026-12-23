@@ -1,0 +1,45 @@
+{
+  "id": "nombres-en-python/claves",
+  "titulo": "Qué puede ser clave",
+  "archivos": [
+    "cuales.py",
+    "unos.py",
+    "perdida.py"
+  ],
+  "pasos": [
+    {
+      "id": "cuales",
+      "titulo": "Cinco claves",
+      "orden": "python3 cuales.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(0, [3]) no:"
+        }
+      }
+    },
+    {
+      "id": "unos",
+      "titulo": "Tres unos",
+      "orden": "python3 unos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "{1: 'cierto'}"
+        }
+      }
+    },
+    {
+      "id": "perdida",
+      "titulo": "Una clave que cambia",
+      "orden": "python3 perdida.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "está: True\nestá: False"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

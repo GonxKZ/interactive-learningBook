@@ -11,6 +11,7 @@ import type {
   Ejecucion,
   HuellasDeFuentes,
   InstanteDeEjecucion,
+  LenguajeObservable,
   ManifiestoDeEjemplo,
 } from './evidencia.ts';
 import { cambiosEntre } from './huella.ts';
@@ -81,6 +82,9 @@ const sitiosDe = (
 ): readonly { readonly comentario: ComentarioDeEjecucion; readonly sitio: LineaDeComentario | string }[] =>
   (ejecucion?.comentarios ?? []).map((comentario) => ({ comentario, sitio: lineaDe(comentario, fuentes) }));
 
+/** Con qué se lanza un programa que no es un ejecutable. */
+const LANZADORES: Partial<Record<LenguajeObservable, string>> = { python: 'python3', java: 'java' };
+
 /** Lo que está mal en la clave «ejecucion» del manifiesto, sin mirar lo grabado. */
 export function defectosDeLaConfiguracion(
   manifiesto: ManifiestoDeEjemplo,
@@ -93,6 +97,10 @@ export function defectosDeLaConfiguracion(
     defectos.push(
       `la ejecución usa una ruta de esta máquina («${ruta}»): dentro del aislamiento solo existe la carpeta del ejemplo`,
     );
+  }
+  const lanzador = LANZADORES[ejecucion.lenguaje];
+  if (lanzador !== undefined && !ejecucion.programa.startsWith(`${lanzador} `)) {
+    defectos.push(`«programa» tiene que ser la orden que lo lanza, que empieza por «${lanzador} »`);
   }
   const lineas = lineasPedidas(manifiesto, fuentes);
   if (lineas !== null && Object.keys(lineas).length === 0) {

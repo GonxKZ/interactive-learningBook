@@ -1,0 +1,14 @@
+{
+  "id": "de-cpl-a-c/tipos",
+  "titulo": "Un tipo de C en un entero, como lo guardaba pcc",
+  "archivos": ["tipos.c"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro tipos en palabras",
+      "orden": "gcc -std=c23 -Wall -Wextra tipos.c -o tipos && ./tipos",
+      "espera": { "clase": "exito", "salida": { "contiene": "array de puntero a función que devuelve double" } }
+    }
+  ],
+  "determinista": true
+}

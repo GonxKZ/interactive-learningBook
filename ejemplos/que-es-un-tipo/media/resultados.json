@@ -1,0 +1,42 @@
+{
+  "id": "que-es-un-tipo/media",
+  "huella": "13785207e83b23237e1e42e6a6c3bb4526ff5f5c52dc4f99ec7407cebbea9860",
+  "huellas": {
+    "manifiesto": "07c554b01f1dad52a3375c8eeebbb056731308a5b7d5f4e34bf7afc45c5b88b2",
+    "archivos": [
+      {
+        "nombre": "media.cpp",
+        "huella": "07320b279d7560cb2e7b86912b4a34e5c537baf0f085315693b5293a8e37c5b7"
+      },
+      {
+        "nombre": "sola.cpp",
+        "huella": "faed6740ebed019eda709924fbac7e0bf0463ea617cc50c9988b211da2cc2c29"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:52:41.094Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o media && ./media",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "clang++ -std=c++23 -fsyntax-only -Xclang -ast-dump -Xclang -ast-dump-filter=main -fno-color-diagnostics sola.cpp | sed -E 's/ 0x[0-9a-f]+//; s/ <[^<>]*(line|col):[^<>]*>//; s/ (line|col):[0-9:]+//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Dumping main:\nFunctionDecl main 'int ()'\n`-CompoundStmt\n  `-DeclStmt\n    `-VarDecl media 'double' cinit\n      `-ImplicitCastExpr 'double' <IntegralToFloating>\n        `-BinaryOperator 'int' '/'\n          |-ParenExpr 'int'\n          | `-BinaryOperator 'int' '+'\n          |   |-IntegerLiteral 'int' 7\n          |   `-IntegerLiteral 'int' 8\n          `-IntegerLiteral 'int' 2\n\n",
+      "errores": ""
+    }
+  ]
+}

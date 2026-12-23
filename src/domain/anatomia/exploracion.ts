@@ -3,13 +3,12 @@
  *
  * Un solo estado reúne todo lo que el dibujo enseña en cada momento: la pieza señalada con el puntero o
  * el foco, la elegida (cuya ficha está abierta), la pieza en la que se ha entrado (la vista), las
- * quitadas para ver qué se rompe, el paso del recorrido y los verbos que se han apagado. El controlador
+ * quitadas para ver qué se rompe y el paso del recorrido. El controlador
  * de la página solo traduce gestos a este estado y el estado a dibujo, así que todo lo que puede salir
  * mal se prueba aquí, sin navegador.
  */
 import type { IdPieza } from '../compartido/identificadores.ts';
 import type { Anatomia, IndiceDeAnatomia, Vinculo } from './anatomia.ts';
-import type { TipoDeRelacion } from './relacion.ts';
 
 export interface Exploracion {
   readonly senalada: IdPieza | null;
@@ -18,8 +17,6 @@ export interface Exploracion {
   readonly vista: IdPieza | null;
   readonly quitadas: readonly IdPieza[];
   readonly recorrido: { readonly id: string; readonly paso: number } | null;
-  /** Verbos cuyos vínculos no se dibujan. */
-  readonly ocultos: readonly TipoDeRelacion[];
   /** El vínculo que se está tocando, por su posición en `anatomia.relaciones`. */
   readonly relacion: number | null;
 }
@@ -30,7 +27,6 @@ export const EXPLORACION_INICIAL: Exploracion = {
   vista: null,
   quitadas: [],
   recorrido: null,
-  ocultos: [],
   relacion: null,
 };
 
@@ -48,7 +44,8 @@ export type Gesto =
   /** Con `null`, termina el que estuviera en marcha. */
   | { readonly tipo: 'recorrer'; readonly recorrido: string | null }
   | { readonly tipo: 'paso'; readonly paso: number }
-  | { readonly tipo: 'mostrar'; readonly verbo: TipoDeRelacion; readonly visible: boolean };
+  /** Volver a la lámina entera, sin nada elegido. Lo quitado sigue quitado. */
+  | { readonly tipo: 'cerrar' };
 
 /** La vista desde la que una pieza se ve con su nombre: la de su contenedor, salvo que ya sea la abierta. */
 function vistaPara(pieza: IdPieza, vista: IdPieza | null, indice: IndiceDeAnatomia): IdPieza | null {
@@ -123,16 +120,9 @@ export function explorar(
     case 'paso':
       if (estado.recorrido === null) return estado;
       return irAlPaso(estado, anatomia, indice, estado.recorrido.id, gesto.paso);
-    case 'mostrar': {
-      const oculto = estado.ocultos.includes(gesto.verbo);
-      if (oculto !== gesto.visible) return estado;
-      return {
-        ...estado,
-        ocultos: gesto.visible
-          ? estado.ocultos.filter((verbo) => verbo !== gesto.verbo)
-          : [...estado.ocultos, gesto.verbo],
-      };
-    }
+    case 'cerrar':
+      if (estado.vista === null && estado.elegida === null && estado.recorrido === null) return estado;
+      return { ...estado, vista: null, elegida: null, relacion: null, recorrido: null };
   }
 }
 
@@ -171,6 +161,6 @@ export function vinculosALaVista(estado: Exploracion, indice: IndiceDeAnatomia):
   if (foco === null) return [];
   return indice
     .vinculos(foco)
-    .filter(({ lamina, relacion }) => lamina === null && !estado.ocultos.includes(relacion.tipo))
+    .filter(({ lamina }) => lamina === null)
     .map((vinculo) => ({ vinculo, extremo: extremoVisible(vinculo.otra, estado.vista, indice) }));
 }

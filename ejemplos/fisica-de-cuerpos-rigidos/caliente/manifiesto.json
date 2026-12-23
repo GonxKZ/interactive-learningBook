@@ -1,0 +1,55 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/caliente",
+  "titulo": "La torre, empezando cada paso con los empujones del anterior",
+  "archivos": [
+    "caliente.cpp",
+    "pila.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "torre",
+      "titulo": "La torre de diez discos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10    3.42 m        9.99 m"
+        }
+      }
+    },
+    {
+      "id": "quitar",
+      "titulo": "Quitar de golpe un peso",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente quitar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tal cual    : de 3.71 m a 5.02 m"
+        }
+      }
+    },
+    {
+      "id": "alta",
+      "titulo": "Una torre de 32",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente alta",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "139 % de su peso"
+        }
+      }
+    },
+    {
+      "id": "asentarse",
+      "titulo": "Cuánto tarda en asentarse un disco pesado",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror caliente.cpp -o caliente && ./caliente asentarse",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20 veces                      11"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,55 @@
+{
+  "id": "asincronia/anclaje",
+  "titulo": "Un hilo virtual que no suelta el del sistema",
+  "archivos": [
+    "Ancla.java",
+    "Tienda.java"
+  ],
+  "pasos": [
+    {
+      "id": "java-21",
+      "titulo": "Con Java 21",
+      "orden": "javac Ancla.java && java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 Ancla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "despierta\n  la segunda"
+        }
+      }
+    },
+    {
+      "id": "java-25",
+      "titulo": "El mismo archivo compilado, con Java 25",
+      "orden": "javac Ancla.java && /usr/lib/jvm/java-25-openjdk-amd64/bin/java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 Ancla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cerrojo\n  la primera despierta\n"
+        }
+      }
+    },
+    {
+      "id": "traza",
+      "titulo": "Lo que dice Java 21 si se le pregunta",
+      "orden": "javac Ancla.java && java -Djdk.tracePinnedThreads=short Ancla | grep -m1 -A1 reason",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "reason:MONITOR"
+        }
+      }
+    },
+    {
+      "id": "tienda",
+      "titulo": "La tienda, de tres maneras",
+      "orden": "java -Djdk.tracePinnedThreads=short Tienda.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Tienda.precio(Tienda.java"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -1,0 +1,600 @@
+{
+  "herramienta": "libraft 0.22.1",
+  "semilla": 20261222,
+  "historias": 4000,
+  "pasos": 80,
+  "sucesos": 272833,
+  "respuestasSinAbrir": 1321,
+  "historiasPorHuella": 50,
+  "historiasDistintas": [],
+  "huellas": [
+    "7519a71d7c643742",
+    "b29036d7fa9fe7c3",
+    "8c55ea4991ad6a67",
+    "986c76c064c778af",
+    "b2238e36fc1518fa",
+    "d410daffe723a0bd",
+    "154ead58e48661f2",
+    "30c30fff16ff2153",
+    "5adc63921ff3a038",
+    "1727851cc955d9fb",
+    "9357a1078910a285",
+    "12dcf5409286ae8a",
+    "1962e1f69fef8cbf",
+    "636faf30867dd5f9",
+    "c42fabbcfbc50014",
+    "aac4621e46c1a74f",
+    "52a32ba9c6a78cd6",
+    "13e05604e7d5385e",
+    "3a21b6aa4418e621",
+    "f2fbd583b2c6bdce",
+    "edf83cfa07ae59a2",
+    "f4104b8ae7574f35",
+    "d317e4df122adeeb",
+    "9880dbd27f096a1c",
+    "2c25d77825f34577",
+    "47f1faaa4a8f82b1",
+    "9a6a24d4c46c524b",
+    "b494b52dacb2454d",
+    "cbaedee6b4286816",
+    "e4aa51c24b912773",
+    "5fc6e2dc78a90e7e",
+    "d470d214bfbedf1a",
+    "c4b981effe85e68a",
+    "bbdb5a61f2c55e1f",
+    "a60c7d515f3c49c0",
+    "e31c8750e6d2dbf1",
+    "50fa41e816a72b8c",
+    "6f4d0dd1d3ded229",
+    "f26cacfc5cc83ae9",
+    "69d51592f1eefba8",
+    "f3edea08a5728331",
+    "bb1aa2c6c81a3641",
+    "8d3ca4c4df6d1d83",
+    "7002ebda4df3e966",
+    "1850c1bab9e2400b",
+    "871c817bba8d6881",
+    "594c4be732180df5",
+    "f55f7eb45220b1b0",
+    "af2b335dad670feb",
+    "34d6b594bf4d2de5",
+    "ef022c4dfea1c6e6",
+    "68840c606a10e3df",
+    "b4a9606e2f86f6cd",
+    "4a8813fab4b07db4",
+    "fc75d58efa728bac",
+    "5892b1052c094f46",
+    "37ae91f9711f1ee4",
+    "251a15f6b2624596",
+    "03a80228d8a3d487",
+    "042e57e6fcc5ba6b",
+    "3ec21312293cc14b",
+    "bf0459c3272ca790",
+    "4f865ffe6b8e8eb4",
+    "7f4577a0e223096a",
+    "98b85f3c027e8dfe",
+    "9032918d05875e28",
+    "8e79e36c3884ca82",
+    "816ac1f6a3fe4c81",
+    "41e65340a59e21ab",
+    "fe5c637b4401bc06",
+    "9a6babe909ed3015",
+    "b1d65f3f9f8dc443",
+    "baed6e94bec0eed0",
+    "08eae8ca557e2caf",
+    "3ca88a556b8971d7",
+    "ec540ad3807efa35",
+    "c77a9ddb4f66bbd5",
+    "dac8511217c1c2f8",
+    "44edca2ae3b771e3",
+    "8a3f0d7664bbbcbb"
+  ],
+  "exploracion": {
+    "conTodas": {
+      "historias": 200000,
+      "estados": 8334582,
+      "rotas": []
+    },
+    "sinCada": [
+      {
+        "regla": "un-voto-por-mandato",
+        "historias": 20000,
+        "estados": 871468,
+        "rotas": [
+          {
+            "nombre": "un líder por mandato",
+            "historia": 0,
+            "paso": 9
+          },
+          {
+            "nombre": "registros que coinciden",
+            "historia": 10,
+            "paso": 17
+          },
+          {
+            "nombre": "el líder está completo",
+            "historia": 10,
+            "paso": 23
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 111,
+            "paso": 50
+          }
+        ]
+      },
+      {
+        "regla": "votar-al-que-esta-al-dia",
+        "historias": 20000,
+        "estados": 917596,
+        "rotas": [
+          {
+            "nombre": "el líder está completo",
+            "historia": 1,
+            "paso": 52
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 5,
+            "paso": 37
+          }
+        ]
+      },
+      {
+        "regla": "esperar-a-la-mayoria",
+        "historias": 20000,
+        "estados": 1029904,
+        "rotas": [
+          {
+            "nombre": "un líder por mandato",
+            "historia": 0,
+            "paso": 5
+          },
+          {
+            "nombre": "registros que coinciden",
+            "historia": 0,
+            "paso": 7
+          },
+          {
+            "nombre": "el líder está completo",
+            "historia": 0,
+            "paso": 16
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 0,
+            "paso": 7
+          }
+        ]
+      },
+      {
+        "regla": "rechazar-al-lider-viejo",
+        "historias": 20000,
+        "estados": 831780,
+        "rotas": [
+          {
+            "nombre": "el líder está completo",
+            "historia": 229,
+            "paso": 3
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 654,
+            "paso": 19
+          }
+        ]
+      },
+      {
+        "regla": "comprobar-la-anterior",
+        "historias": 20000,
+        "estados": 904432,
+        "rotas": [
+          {
+            "nombre": "registros que coinciden",
+            "historia": 0,
+            "paso": 29
+          },
+          {
+            "nombre": "el líder está completo",
+            "historia": 0,
+            "paso": 25
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 0,
+            "paso": 29
+          }
+        ]
+      },
+      {
+        "regla": "borrar-lo-que-choca",
+        "historias": 20000,
+        "estados": 856733,
+        "rotas": [
+          {
+            "nombre": "registros que coinciden",
+            "historia": 15,
+            "paso": 29
+          },
+          {
+            "nombre": "el líder está completo",
+            "historia": 15,
+            "paso": 21
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 14,
+            "paso": 15
+          }
+        ]
+      },
+      {
+        "regla": "contar-solo-lo-de-su-mandato",
+        "historias": 20000,
+        "estados": 834039,
+        "rotas": [
+          {
+            "nombre": "el líder está completo",
+            "historia": 725,
+            "paso": 33
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 725,
+            "paso": 36
+          }
+        ]
+      },
+      {
+        "regla": "guardar-el-voto",
+        "historias": 20000,
+        "estados": 959244,
+        "rotas": [
+          {
+            "nombre": "un líder por mandato",
+            "historia": 0,
+            "paso": 39
+          },
+          {
+            "nombre": "registros que coinciden",
+            "historia": 112,
+            "paso": 20
+          },
+          {
+            "nombre": "el líder está completo",
+            "historia": 55,
+            "paso": 42
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 55,
+            "paso": 48
+          }
+        ]
+      },
+      {
+        "regla": "guardar-el-registro",
+        "historias": 20000,
+        "estados": 846492,
+        "rotas": [
+          {
+            "nombre": "el líder está completo",
+            "historia": 9,
+            "paso": 9
+          },
+          {
+            "nombre": "máquinas de estado iguales",
+            "historia": 9,
+            "paso": 11
+          }
+        ]
+      }
+    ]
+  },
+  "elecciones": {
+    "corto": [
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 150
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 10013,
+        "media": 10012.7,
+        "peor": 10050,
+        "sinLider": 1000
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 151
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 240,
+        "media": 274.4,
+        "peor": 1797,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 155
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 127,
+        "media": 153.8,
+        "peor": 755,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 175
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 126,
+        "media": 130.4,
+        "peor": 339,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 200
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 134,
+        "media": 136.6,
+        "peor": 365,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 300
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 163,
+        "media": 168.2,
+        "peor": 438,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 12,
+          "maximo": 24
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 17,
+        "media": 18.2,
+        "peor": 61,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 25,
+          "maximo": 50
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 31,
+        "media": 32.3,
+        "peor": 94,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 50,
+          "maximo": 100
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 57,
+        "media": 59.4,
+        "peor": 169,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 100,
+          "maximo": 200
+        },
+        "viaje": {
+          "minimo": 1,
+          "maximo": 2
+        },
+        "intentos": 1000,
+        "mediana": 110,
+        "media": 113.6,
+        "peor": 293,
+        "sinLider": 0
+      }
+    ],
+    "largo": [
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 150
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 10013,
+        "media": 10012.7,
+        "peor": 10050,
+        "sinLider": 1000
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 151
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 4951,
+        "media": 5506,
+        "peor": 10085,
+        "sinLider": 163
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 155
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 741,
+        "media": 961.2,
+        "peor": 5319,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 175
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 156,
+        "media": 211.6,
+        "peor": 1462,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 200
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 155,
+        "media": 178.4,
+        "peor": 685,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 150,
+          "maximo": 300
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 180,
+        "media": 194,
+        "peor": 598,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 12,
+          "maximo": 24
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 56,
+        "media": 67,
+        "peor": 316,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 25,
+          "maximo": 50
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 52,
+        "media": 62.2,
+        "peor": 344,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 50,
+          "maximo": 100
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 76,
+        "media": 85.7,
+        "peor": 287,
+        "sinLider": 0
+      },
+      {
+        "plazo": {
+          "minimo": 100,
+          "maximo": 200
+        },
+        "viaje": {
+          "minimo": 5,
+          "maximo": 10
+        },
+        "intentos": 1000,
+        "mediana": 129,
+        "media": 140.6,
+        "peor": 466,
+        "sinLider": 0
+      }
+    ]
+  }
+}

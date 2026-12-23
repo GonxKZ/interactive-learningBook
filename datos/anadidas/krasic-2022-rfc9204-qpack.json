@@ -1,0 +1,32 @@
+{
+  "id": "krasic-2022-rfc9204-qpack",
+  "title": "QPACK: Field Compression for HTTP/3",
+  "authors": [
+    "C. Krasic",
+    "M. Bishop",
+    "A. Frindell"
+  ],
+  "year": 2022,
+  "first_year": 2022,
+  "edition": "RFC 9204",
+  "opened": "2026-12-23",
+  "chapters": [
+    "protocolos-de-la-web"
+  ],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": [
+    "HTTP/3",
+    "compresión"
+  ],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc9204.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Explica por qué HPACK no valía sobre QUIC.",
+  "web_ready_summary": "Una compresión de cabeceras que aguanta que los flujos lleguen desordenados."
+}

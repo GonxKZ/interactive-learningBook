@@ -1,0 +1,30 @@
+{
+  "id": "whatwg-2026-html-server-sent-events",
+  "title": "HTML Living Standard, 9.2: Server-sent events",
+  "authors": [
+    "WHATWG"
+  ],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "norma viva, consultada el 23 de diciembre de 2026",
+  "opened": "2026-12-23",
+  "chapters": [
+    "protocolos-de-la-web"
+  ],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": [
+    "HTTP",
+    "navegador"
+  ],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "CC BY 4.0",
+  "license_family": "Creative Commons BY",
+  "related_ids": [],
+  "why_essential": "Define el formato de los eventos que manda un servidor a una página.",
+  "web_ready_summary": "Una respuesta que no acaba, con renglones data: y uno vacío entre evento y evento."
+}

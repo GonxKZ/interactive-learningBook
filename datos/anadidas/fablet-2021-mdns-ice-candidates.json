@@ -1,0 +1,32 @@
+{
+  "id": "fablet-2021-mdns-ice-candidates",
+  "title": "Using Multicast DNS to protect privacy when exposing ICE candidates",
+  "authors": [
+    "Y. Fablet",
+    "J. Uberti",
+    "J. de Borst",
+    "Q. Wang"
+  ],
+  "year": 2021,
+  "first_year": 2021,
+  "edition": "borrador 03, caducado",
+  "opened": "2026-12-23",
+  "chapters": [
+    "protocolos-de-la-web"
+  ],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": [
+    "WebRTC"
+  ],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.ietf.org/archive/id/draft-ietf-mmusic-mdns-ice-candidates-03.txt",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Explica los nombres acabados en .local que pone Chrome en sus candidatos.",
+  "web_ready_summary": "Cómo se dice dónde está una máquina de la red de casa sin enseñar su dirección."
+}

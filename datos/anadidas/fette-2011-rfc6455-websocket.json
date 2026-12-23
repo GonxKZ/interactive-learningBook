@@ -1,0 +1,30 @@
+{
+  "id": "fette-2011-rfc6455-websocket",
+  "title": "The WebSocket Protocol",
+  "authors": [
+    "I. Fette",
+    "A. Melnikov"
+  ],
+  "year": 2011,
+  "first_year": 2011,
+  "edition": "RFC 6455",
+  "opened": "2026-12-23",
+  "chapters": [
+    "protocolos-de-la-web"
+  ],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": [
+    "WebSocket"
+  ],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc6455.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define el saludo, las tramas y la máscara de WebSocket.",
+  "web_ready_summary": "El formato de las tramas, qué se puede partir y por qué el navegador tapa lo que manda."
+}

@@ -1,0 +1,30 @@
+{
+  "id": "tamplin-2013-websocket-multiplexing",
+  "title": "A Multiplexing Extension for WebSockets",
+  "authors": [
+    "J. Tamplin",
+    "T. Yoshino"
+  ],
+  "year": 2013,
+  "first_year": 2013,
+  "edition": "borrador 11, caducado",
+  "opened": "2026-12-23",
+  "chapters": [
+    "protocolos-de-la-web"
+  ],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": [
+    "WebSocket"
+  ],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.ietf.org/archive/id/draft-ietf-hybi-websocket-multiplexing-11.txt",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Es el borrador que citaba el libro de Grigorik para compartir una conexión.",
+  "web_ready_summary": "Un número de canal delante de cada trama. No llegó a norma."
+}

@@ -12,6 +12,7 @@ static unsigned char memoria[128];
 static bool vale[128 / 16]; // una marca por cada 16 bytes
 // endregion
 
+// region: permite
 static bool permite(struct registro r, uint32_t bytes, uint32_t que) {
     if (!r.vale) { puts("  no: no es una capacidad"); return false; }
     if (r.c.direccion < r.c.base || r.c.direccion + bytes > r.c.limite) {
@@ -20,6 +21,7 @@ static bool permite(struct registro r, uint32_t bytes, uint32_t que) {
     if (!(r.c.permisos & que)) { puts("  no: sin permiso"); return false; }
     return true;
 }
+// endregion
 
 // region: operaciones
 static struct registro estrecha(struct registro r, uint32_t base,
@@ -72,12 +74,8 @@ static void revoca(uint32_t base, uint32_t limite) {
 }
 // endregion
 
-int main(void) {
-    struct registro todo = {{0, 0, 128, LEER | ESCRIBIR}, true};
-    memoria[64] = 10;  // el saldo de la ficha
-    memoria[65] = 50;  // el de otro
-
-    // region: principal
+// region: principal
+static void espacio(struct registro todo) {
     // La ficha: 16 bytes de apodo y una capacidad que lleva a su saldo.
     struct registro ficha = estrecha(todo, 0, 32, LEER | ESCRIBIR);
     struct registro saldo = estrecha(todo, 64, 65, LEER);
@@ -98,16 +96,30 @@ int main(void) {
         escribe_byte(letra, 'A');
     }
     ensena(lee_capacidad(hueco));
-    // endregion
+}
+// endregion
 
-    // region: tiempo
-    puts("dos copias de una capacidad, y se libera su bloque");
+// region: tiempo
+static void tiempo(struct registro todo) {
     struct registro bloque = estrecha(todo, 96, 112, LEER | ESCRIBIR);
     struct registro una = estrecha(todo, 32, 48, LEER | ESCRIBIR);
     struct registro otra = estrecha(todo, 48, 64, LEER | ESCRIBIR);
-    escribe_capacidad(una, bloque);
+    escribe_capacidad(una, bloque); // dos copias en la memoria
     escribe_capacidad(otra, bloque);
+
+    puts("se libera el bloque, que queda en cuarentena");
+    ensena(lee_capacidad(otra));
+    puts("se revoca lo que lleve a él, y ya se puede volver a dar");
     revoca(96, 112);
     ensena(lee_capacidad(otra));
-    // endregion
+}
+// endregion
+
+int main(int cuantas, char **) {
+    struct registro todo = {{0, 0, 128, LEER | ESCRIBIR}, true};
+    memoria[64] = 10; // el saldo de la ficha
+    memoria[65] = 50; // el de otro
+    memoria[96] = 7;
+    if (cuantas == 1) espacio(todo);
+    else tiempo(todo);
 }

@@ -1,16 +1,16 @@
 {
   "id": "defensas-de-memoria/capacidad",
-  "huella": "341ae23f9d7fbc9774e9cefcd457466fe8fd79ffa8942ea579dddbccc58e6e79",
+  "huella": "199c6781d0b199195529de8e2e9540aff26413cc66261612dd2bb0afee973a45",
   "huellas": {
-    "manifiesto": "126230f4f1fe17b8058569b73dbba11fae52f76f6563d3aa4da45def465406ea",
+    "manifiesto": "e8038053584adf36455ea4346b900a921fc5af0701d4c8266978364d37bf9255",
     "archivos": [
       {
         "nombre": "capacidad.c",
-        "huella": "da3a5a491e068a3e75f49a5cd6cd7447db12a2b61292d522654974b9ea774aee"
+        "huella": "076c1b4825709e753771fe7866d9117f5bdae949b3bce1cc6e92003b1584a8a1"
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:19:56.251Z",
+  "ejecutado": "2026-12-23T04:46:34.655Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -18,11 +18,19 @@
   },
   "pasos": [
     {
-      "id": "ejecutar",
+      "id": "espacio",
       "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "leer el saldo por la ficha\n  en el 64 hay un 10\nescribir en el saldo\n  no: sin permiso\nensanchar la del saldo para ver el de al lado\n  no: no es una capacidad\nun apodo de 17 letras, y volver a leer el saldo\n  no: no es una capacidad\ndos copias de una capacidad, y se libera su bloque\n  anuladas: 2\n  no: no es una capacidad\n",
+      "salida": "leer el saldo por la ficha\n  en el 64 hay un 10\nescribir en el saldo\n  no: sin permiso\nensanchar la del saldo para ver el de al lado\n  no: no es una capacidad\nun apodo de 17 letras, y volver a leer el saldo\n  no: no es una capacidad\n",
+      "errores": ""
+    },
+    {
+      "id": "tiempo",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad tiempo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se libera el bloque, que queda en cuarentena\n  en el 96 hay un 7\nse revoca lo que lleve a él, y ya se puede volver a dar\n  anuladas: 2\n  no: no es una capacidad\n",
       "errores": ""
     }
   ]

@@ -3544,7 +3544,7 @@ const defensasDeMemoria = planificar({
   laboratorios: ['lab04'],
   laminas: ['lam-una-capacidad-cheri'],
   instrumentos: ['ins-etiquetas-de-memoria'],
-  rayosx: ['rx-handle-caducado'],
+  rayosx: ['rx-limites-que-sobran', 'rx-handle-caducado', 'rx-etiquetar-y-leer'],
   terminos: ['etiquetado-de-memoria', 'handle-con-generacion', 'capacidad-de-cheri'],
   fuentes: [
     '04-paper-2018-serebryany-mte-2018',
@@ -3559,6 +3559,7 @@ const defensasDeMemoria = planificar({
     '04-paper-2024-whitehouse-oncd-2024',
     '04-guia_curso-2024-chromium-memsafety',
     '04-guia_curso-2018-floooh-handles',
+    '07-spec-2026-wg21-cpp26-n5050',
   ],
   lecturas: ['04-paper-2014-woodruff-cheri-tr850-2014', '04-paper-2015-chisnall-cheri-tr876-2015'],
 });

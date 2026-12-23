@@ -6,9 +6,20 @@
   ],
   "pasos": [
     {
-      "id": "ejecutar",
-      "titulo": "Compilar y ejecutar",
+      "id": "espacio",
+      "titulo": "Leer, escribir, ensanchar y pisar",
       "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sin permiso"
+        }
+      }
+    },
+    {
+      "id": "tiempo",
+      "titulo": "Liberar y revocar",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra capacidad.c -o capacidad && ./capacidad tiempo",
       "espera": {
         "clase": "exito",
         "salida": {

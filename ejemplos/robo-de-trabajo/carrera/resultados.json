@@ -1,0 +1,65 @@
+{
+  "id": "robo-de-trabajo/carrera",
+  "huella": "a3bb4be75902d9c8573bb4225b403caba06905a03be514297ea37f89384de077",
+  "huellas": {
+    "manifiesto": "9e33488ecad653b197dacb9b9e1c78357d9cf3896c887bf1796be172d771d156",
+    "archivos": [
+      {
+        "nombre": "detector.cpp",
+        "huella": "fec69cecc06968119ae6a58fd6aa15febeab9a7b63382caa83f521eae4a300cc"
+      },
+      {
+        "nombre": "cola-con-cerrojo.h",
+        "huella": "7fa49006e616315f5d63e082282d469935c0eeda343f69ec648ae388d261db81"
+      },
+      {
+        "nombre": "cola.h",
+        "huella": "29f0ce55057055c74912fa8896f0c6cecff83707ebd933cbf570f1ee890643e4"
+      },
+      {
+        "nombre": "equipo.h",
+        "huella": "cc7e7b91ccb301e2099a71d78d2165a30bf4947a285dbdb29a2026a20975329c"
+      },
+      {
+        "nombre": "hermanas.cpp",
+        "huella": "f2d28919941996258a720237341eb84541e4742254733ec25fef55c2ae3a55c2"
+      },
+      {
+        "nombre": "muchas.py",
+        "huella": "9f52819b07871e39a4b93720a9bcce409512b458e236ef40bb501483b9aa7855"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:45:05.141Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1400,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.04
+  },
+  "pasos": [
+    {
+      "id": "muchas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wno-tsan -g -fsanitize=thread hermanas.cpp -o hermanas && python3 -B muchas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ejecuciones           300\nel total sale bien    300\nTSan avisa            162\n",
+      "errores": ""
+    },
+    {
+      "id": "detector",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra detector.cpp -o detector && ./detector",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "carrera en total: «A escribe» con «B lee»\ncarrera en total: «A lee» con «B escribe»\ncarrera en total: «A escribe» con «B escribe»\ntotal = 100\n\nsuma = 100\n",
+      "errores": ""
+    }
+  ]
+}

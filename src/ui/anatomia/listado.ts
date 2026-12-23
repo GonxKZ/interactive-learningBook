@@ -35,18 +35,19 @@ function manchasDe(lineas: readonly LineaColoreada[]): readonly Mancha[] {
 }
 
 /** Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con algo de sangría. */
-const PALABRA_LARGA = 36;
+export const PALABRA_LARGA = 36;
 
 /**
- * Dónde se puede partir una línea: detrás de un espacio y, en una palabra que no cabe en un móvil, detrás de una barra o
- * de un paréntesis que se abre. En ningún otro sitio: `->` y `!=` no se separan nunca.
+ * Dónde se puede partir una línea: detrás de un espacio y, en una palabra que no cabe en un móvil, detrás de una barra, de
+ * un paréntesis que se abre o del `<` de una plantilla. En ningún otro sitio: `->`, `<<` y `!=` no se separan nunca.
  */
-function cortesDe(texto: string): ReadonlySet<number> {
+export function cortesDe(texto: string): ReadonlySet<number> {
   const cortes = new Set<number>();
   for (const { 0: blancos, index } of texto.matchAll(/[ \t]+/gu)) cortes.add(index + blancos.length);
   for (const { 0: palabra, index } of texto.matchAll(/\S+/gu)) {
     if (palabra.length <= PALABRA_LARGA) continue;
-    for (const corte of palabra.matchAll(/\/(?=[^/])|\((?=[^)])/gu)) cortes.add(index + corte.index + 1);
+    for (const corte of palabra.matchAll(/\/(?=[^/])|\((?=[^)])|(?<!<)<(?![<=>])/gu))
+      cortes.add(index + corte.index + 1);
   }
   return cortes;
 }

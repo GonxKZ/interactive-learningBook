@@ -150,7 +150,7 @@ El artículo de Bigtable les pone nombre a las tres clases. Volcar una memtable 
 
 ### Cuándo fundir y con quién
 
-Nuestro programa sabe hacerlo de dos maneras. **Por niveles** (*leveling*), en cada nivel hay una sola tabla. La que llega se funde con ella, y cuando el resultado llega al tope de ese nivel baja al siguiente, que es cuatro veces mayor. Es lo que proponía O'Neil. **Por tamaños** (*tiering*), en cada nivel se dejan estar hasta juntar cuatro parecidas, y entonces se funden las cuatro y el resultado baja <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.2.1, p. 3" />. Esta segunda la describieron en 1997 H. V. Jagadish y otros cuatro autores, que habían llegado a ella por su cuenta <F id="vldb-1997-jagadish-incremental-organization" en="§2.1, p. 17" />.
+Nuestro programa sabe hacerlo de dos maneras. **Por niveles** (*leveling*), en cada nivel hay una sola tabla. La que llega se funde con ella, y cuando el resultado llega al tope de ese nivel baja al siguiente, que es cuatro veces mayor. Es lo que proponía O'Neil. **Por tamaños** (*tiering*), en cada nivel se dejan estar hasta juntar cuatro parecidas, y entonces se funden las cuatro y el resultado baja <F id="arxiv-2019-luo-carey-lsm-survey" en="§2.2.1, p. 3" />. Esta segunda la describieron en 1997 H. V. Jagadish y otros cuatro autores, que habían llegado a ella por su cuenta <F id="vldb-1997-jagadish-incremental-organization" en="§2.1, p. 17, y §8, p. 24" />.
 
 Estos son los ocho primeros volcados, con una memtable en la que solo caben cuatro filas. Cada corchete es un nivel, y cada número, una tabla con las entradas que tiene:
 

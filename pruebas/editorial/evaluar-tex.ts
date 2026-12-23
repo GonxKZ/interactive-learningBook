@@ -46,11 +46,12 @@ class Cuenta {
   #lugar = 0;
 
   constructor(tex: string, valores: Readonly<Record<string, string>>) {
-    // El tamaño de los paréntesis y los espacios no cambian la cuenta. `30\,000` es un número.
+    // El tamaño de los paréntesis y los espacios no cambian la cuenta. `30\,000` es un número, y `299{,}79` también.
     const limpio = tex
       .replace(/(\d)\\,(?=\d)/gu, '$1')
+      .replace(/(\d)\{,\}(?=\d)/gu, '$1.')
       .replace(/\\(?:left|right|bigl|bigr|Bigl|Bigr)(?![a-z])|\\[,!; ]|\\q?quad|\s+/gu, ' ');
-    this.#fichas = limpio.match(/\\[a-zA-Z]+|\d+|[^\s\\]/gu) ?? [];
+    this.#fichas = limpio.match(/\\[a-zA-Z]+|\d+(?:\.\d+)?|[^\s\\]/gu) ?? [];
     this.#valores = valores;
   }
 
@@ -127,7 +128,7 @@ class Cuenta {
   }
   #pieza(): number {
     const ficha = this.#coge();
-    if (/^\d+$/u.test(ficha)) return Number(ficha);
+    if (/^\d/u.test(ficha)) return Number(ficha);
     switch (ficha) {
       case '(':
         return this.#entre(')');
@@ -147,6 +148,8 @@ class Cuenta {
         const base = this.#grupo();
         return Math.log2(this.#potencia()) / Math.log2(base);
       }
+      case '\\ln':
+        return Math.log(this.#potencia());
       case 'e':
         return Math.E;
       case '\\vale': {
@@ -178,7 +181,12 @@ export function hacerLaCuenta(ecuacion: Ecuacion, valores: Readonly<Record<strin
   if (partes[0]?.trim() !== resultado.tex) throw new Error(`No empieza por ${resultado.tex}`);
   const conAclaraciones = aclaraciones.reduce((entera, aclaracion) => {
     const [cual = '', cuanto = ''] = aclaracion.split('=');
-    return entera.replaceAll(cual.trim(), `(${cuanto})`);
+    // Entero: la «c» que se explica no es la de `\frac`.
+    const nombre = new RegExp(
+      `(?<![\\\\a-zA-Z])${cual.trim().replace(/[\\^$.*+?()[\]{}|]/gu, '\\$&')}(?![a-zA-Z])`,
+      'gu',
+    );
+    return entera.replace(nombre, () => `(${cuanto})`);
   }, suyo);
   return new Cuenta(
     cambiarSimbolos(conAclaraciones, marcas, (id) => `\\vale{${id}}`, true).tex,

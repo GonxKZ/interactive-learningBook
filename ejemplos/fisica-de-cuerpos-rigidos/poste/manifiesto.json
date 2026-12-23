@@ -1,0 +1,43 @@
+{
+  "id": "fisica-de-cuerpos-rigidos/poste",
+  "titulo": "Una caja sobre un poste, acotando de dos maneras",
+  "archivos": [
+    "poste.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "incremental",
+      "titulo": "Acotar cada empujón",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror poste.cpp -o poste && ./poste incremental",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10      0.149    0.026   0.0116    -0.0928"
+        }
+      }
+    },
+    {
+      "id": "incremental-50",
+      "titulo": "Acotar cada empujón, con cincuenta vueltas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror poste.cpp -o poste && ./poste incremental 50",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "50      0.149    0.026   0.0116    -0.0928"
+        }
+      }
+    },
+    {
+      "id": "acumulado",
+      "titulo": "Acotar la suma",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror poste.cpp -o poste && ./poste acumulado",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10      0.084    0.080"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

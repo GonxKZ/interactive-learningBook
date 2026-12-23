@@ -1,0 +1,46 @@
+{
+  "id": "raii/sin-nombre",
+  "huella": "4bfe4c6bde0569910877a8418088c21a3e464e5ca631c99824b4223f16d62769",
+  "huellas": {
+    "manifiesto": "fef293c65d837e2fd4f22403f428a3c44dc4a6075f7a3848fe6dc7595363e229",
+    "archivos": [
+      {
+        "nombre": "sin-nombre.cpp",
+        "huella": "b1938587e2e61dffb95942c58a0a947efc92d106ff288585948e016eeb47b24f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:13:37.059Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -w sin-nombre.cpp -o sin-nombre && ./sin-nombre",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "libre   std::lock_guard<std::mutex>{cerrojo};\nlibre   std::unique_lock<std::mutex>(cerrojo);\nechado  std::lock_guard<std::mutex> guardian{cerrojo};\n",
+      "errores": ""
+    },
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c sin-nombre.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-nombre.cpp: In function ‘int main()’:\nsin-nombre.cpp:22:44: warning: ignoring return value of ‘std::lock_guard<_Mutex>::lock_guard(mutex_type&) [with _Mutex = std::mutex; mutex_type = std::mutex]’, declared with attribute ‘nodiscard’ [-Wunused-result]\nIn file included from /usr/include/c++/15/mutex:49,\n                 from sin-nombre.cpp:1:\n/usr/include/c++/15/bits/std_mutex.h:251:16: note: declared here\nsin-nombre.cpp:26:37: warning: unnecessary parentheses in declaration of ‘cerrojo’ [-Wparentheses]\nsin-nombre.cpp:26:37: note: remove parentheses\n"
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c sin-nombre.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "sin-nombre.cpp:22:9: warning: ignoring temporary created by a constructor declared with 'nodiscard' attribute [-Wunused-value]\n   22 |         std::lock_guard<std::mutex>{cerrojo};\n      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nsin-nombre.cpp:26:37: warning: parentheses were disambiguated as redundant parentheses around declaration of variable named 'cerrojo' [-Wvexing-parse]\n   26 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^~~~~~~~~\nsin-nombre.cpp:26:37: note: add a variable name to declare a 'std::unique_lock<std::mutex>' initialized with 'cerrojo'\n   26 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^\n      |                                      varname\nsin-nombre.cpp:26:9: note: add enclosing parentheses to perform a function-style cast\n   26 |         std::unique_lock<std::mutex>(cerrojo);\n      |         ^                                    \n      |         (                                    )\nsin-nombre.cpp:26:37: note: remove parentheses to silence this warning\n   26 |         std::unique_lock<std::mutex>(cerrojo);\n      |                                     ^       ~\n2 warnings generated.\n"
+    }
+  ]
+}

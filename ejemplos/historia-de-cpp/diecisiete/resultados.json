@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-cpp/diecisiete",
+  "huella": "96a677ecb8040fc5e36acb04b317f613010877c223f30baa0d836d5afb62cea0",
+  "huellas": {
+    "manifiesto": "dcabc4670257b8c258bbae9f71d10345cc2a6bb628de3e24a1a290688519cc85",
+    "archivos": [
+      {
+        "nombre": "novedades.cpp",
+        "huella": "c5cf5732fd6e202f97f19b0f04027e96d8dfae45acb78d8a4c74ff8864b1b5f8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:08.166Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++17 -pedantic -Wall -Wextra novedades.cpp -o novedades && ./novedades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada tiene 36\nAlan tiene 41\nel 9, en 2\nningún 5\nguarda un texto\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++17 -pedantic -Wall -Wextra novedades.cpp -o novedades && ./novedades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ada tiene 36\nAlan tiene 41\nel 9, en 2\nningún 5\nguarda un texto\n",
+      "errores": ""
+    }
+  ]
+}

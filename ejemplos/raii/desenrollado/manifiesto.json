@@ -1,0 +1,44 @@
+{
+  "id": "raii/desenrollado",
+  "titulo": "Lo que muere mientras sube una excepción",
+  "archivos": [
+    "subir.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Lanzar desde la tercera función",
+      "orden": "g++ -std=c++23 -Wall -Wextra subir.cpp -o subir && ./subir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada: una partícula sin masa"
+        }
+      }
+    }
+  ],
+  "determinista": true,
+  "ejecucion": {
+    "lenguaje": "cpp",
+    "preparar": "g++ -std=c++23 -g -O0 subir.cpp -o subir",
+    "programa": "./subir",
+    "comentarios": [
+      {
+        "en": "Aviso simulacion{\"simulación\"};",
+        "texto": "Este nace dentro del `try`, así que una excepción que salga del bloque lo destruirá antes de llegar al `catch`. `ventana` está fuera y no corre peligro."
+      },
+      {
+        "en": "if (masa == 0) throw std::domain_error{\"una partícula sin masa\"};",
+        "texto": "La línea siguiente no se va a ejecutar. `aceleracion` no llega a nacer, y por eso nadie la destruye."
+      },
+      {
+        "en": "mover(0);",
+        "texto": "A la vuelta de esta llamada debería nacer `resumen`. No va a haber vuelta."
+      },
+      {
+        "en": "std::println(\"capturada: {}\", e.what());",
+        "texto": "Las pilas de `mover` y de `paso` ya no están. Todo lo que vivía en ellas se destruyó por el camino, y solo queda `ventana`."
+      }
+    ]
+  }
+}

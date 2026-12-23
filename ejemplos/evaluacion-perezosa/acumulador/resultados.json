@@ -1,0 +1,29 @@
+{
+  "id": "evaluacion-perezosa/acumulador",
+  "huella": "e733c44f7dab8ecf5eee847ac3121a470c0aee55c68a520f5238403d6e3cfd21",
+  "huellas": {
+    "manifiesto": "30f65665eb2818c7aa696b8f9c677d4ffd74e3abf7676d59aa5c8f7ade6187e7",
+    "archivos": [
+      {
+        "nombre": "fuga.py",
+        "huella": "c79ae85bb6d32e97a5819f690fb2768ffc5dbcc6b0c90d4eb14bdcc39dc715f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:57.592Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 fuga.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma_dejandolo(100000) tiene ocupados 35.2 millones de bytes\n  y al pedirle el valor, RecursionError\nsuma_forzando(100000) tiene ocupados 0.0 millones de bytes\n  y da 4999950000\n",
+      "errores": ""
+    }
+  ]
+}

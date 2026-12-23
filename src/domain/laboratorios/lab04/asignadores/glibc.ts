@@ -577,8 +577,13 @@ function cambiar(
   const bloque = bloqueDe(estado, id);
   if (bloque === undefined) return noLoTiene(estado, id);
   const { desde, bytes: antes } = bloque;
-  const enSuSitio = (bytes: number, gracias: 'cabia' | 'cima' | 'hueco'): void => {
-    operacion.usar(desde, bytes, { id, pedidos, uso: 'bloque' });
+  const enSuSitio = (bytes: number, gracias: 'cabia' | 'cima' | 'hueco', resto = 0): void => {
+    operacion.poner(desde, desde + bytes + resto, [
+      { desde, bytes, id, pedidos, uso: 'bloque' },
+      ...(resto > 0
+        ? [{ desde: desde + bytes, bytes: resto, id: '', pedidos: 0, uso: 'en-mano' as const }]
+        : []),
+    ]);
     operacion.tocar(desde + 16, pedidos);
     operacion.contar({ tipo: 'en-su-sitio', id, desde, antes, bytes, gracias });
   };
@@ -593,11 +598,7 @@ function cambiar(
       enSuSitio(bytes, gracias);
       return;
     }
-    enSuSitio(necesita, gracias);
-    operacion.poner(desde, desde + bytes, [
-      { desde, bytes: necesita, id, pedidos, uso: 'bloque' },
-      { desde: desde + necesita, bytes: resto, id: '', pedidos: 0, uso: 'en-mano' },
-    ]);
+    enSuSitio(necesita, gracias, resto);
     operacion.soltar(desde + necesita);
   };
   if (antes >= necesita) {

@@ -15,7 +15,7 @@ export default definirTermino({
   necesidad:
     'Miles de programas pedían una `struct` a `malloc` y escribían en ella sin construirla. Funcionaban, y según la norma de C++ no había allí ningún objeto. Hacía falta un nombre para los que pueden aparecer así.',
   definicion:
-    '[[objeto]] que ciertas operaciones, como `malloc` o `memcpy`, crean sin que nadie lo construya, si con eso el programa tiene sentido. Solo puede ser de un [[tipo]] para el que nacer y morir no ejecuten nada.',
+    '[[objeto]] que ciertas operaciones, como `malloc` o `memcpy`, crean sin que nadie lo construya, si con eso el programa tiene sentido. Solo vale para algunos [[tipo|tipos]]: los números y punteros, los arrays, las `struct` de datos sin destructor escrito y las clases con un constructor y un destructor triviales.',
   frontera:
     'Nace el objeto y no su valor. Sus miembros llevan lo que hubiera en los bytes. Si dentro tiene un miembro que necesita constructor, ese no nace. La regla está en C++ desde C++20; en C no hace falta, porque allí un trozo de memoria ya es un objeto.',
   falsosAmigos: [
@@ -37,7 +37,7 @@ export default definirTermino({
       noExiste: 'Un objeto es una región de memoria. Al escribir en ella con un tipo queda marcada con él.',
     },
     cpp: {
-      como: 'Números, punteros, arrays, `struct` sin constructores ni destructor propios y clases con un constructor y un destructor triviales.',
+      como: 'Lo hacen `malloc` y sus parientes, `operator new`, `memcpy`, `memmove`, `std::bit_cast` y los arrays de `unsigned char` o de `std::byte`.',
       codigo: 'struct X { int a, b; };\nX* p = static_cast<X*>(std::malloc(sizeof(X)));\np->a = 1;',
     },
     java: {

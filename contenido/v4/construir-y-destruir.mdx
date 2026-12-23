@@ -10,7 +10,7 @@ Una carta es una `struct` con un texto dentro. Este programa pide sitio para una
   ejemplo="construir-y-destruir/carta"
   paso="con-malloc"
 >
-  <Opcion salida={'carta\nhola'}>Escribe `hola`, porque hay sitio de sobra</Opcion>
+  <Opcion salida={'carta\nhola'}>Escribe `hola`</Opcion>
   <Opcion salida="aquí hubo">Escribe un trozo de lo que había antes</Opcion>
   <Opcion salida="hay sitio para una carta">El programa muere en esa línea</Opcion>
   <Respuesta>
@@ -162,7 +162,7 @@ La cuarta fila se puede provocar. Un pebibyte, 2 elevado a 50, no cabe en el esp
 
 <Salida ejemplo="construir-y-destruir/sin-memoria" paso="ejecutar" />
 
-`new` no da nunca un puntero nulo por falta de memoria, y comprobarlo después no sirve de nada. Si se prefiere mirar un puntero a atender una excepción, hay que decirlo con `std::nothrow` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.3.2, párr. 5 a 9" />.
+El `new` corriente no da nunca un puntero nulo por falta de memoria, y comprobarlo después no sirve de nada. Si se prefiere mirar un puntero a atender una excepción, hay que decirlo con `std::nothrow` <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.3.2, párr. 5 a 9" />.
 
 La última fila es una obligación. Lo que da `new` se libera con `delete`, lo de `new[]` con `delete[]`, y lo de `malloc` con `free`. Cruzarlos es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.9, párr. 2" />, aunque en Linux un `new int` liberado con `free` puede pasar años sin dar problemas. La norma no dice si `operator new` usa `malloc` por debajo <F id="07-spec-2023-wg21-cpp23-n4950" en="§17.6.3.2, párr. 4" />, y además `free` no llama a ningún destructor. AddressSanitizer lo detecta:
 
@@ -258,7 +258,7 @@ Un objeto suele estar hecho de otros. Este reloj tiene una caja, un muelle y una
 >
   <Opcion salida={'lanza\n  destructor de Reloj'}>Todo el reloj, empezando por su destructor</Opcion>
   <Opcion salida={'lanza\n  muere la caja\n  muere la base'}>La caja y la base</Opcion>
-  <Opcion salida={'lanza\nno hay reloj'}>Nada, porque no hay reloj</Opcion>
+  <Opcion salida={'lanza\nno hay reloj'}>Nada</Opcion>
   <Respuesta>
 
 Solo lo que había terminado de construirse, y al revés de como nació.
@@ -308,7 +308,7 @@ Parece una lista de formalidades hasta que el compilador se apoya en ella. Esta 
   ejemplo="construir-y-destruir/antes-de-nacer"
   paso="optimizando"
 >
-  <Opcion salida="vale 0">`vale 0`, porque los ceros están escritos</Opcion>
+  <Opcion salida="vale 0">`vale 0`</Opcion>
   <Opcion salida="vale 16843009">`vale 16843009`</Opcion>
   <Respuesta>
 
@@ -382,16 +382,16 @@ Compilado como C++, con el molde que hace falta para el `void*`, en la práctica
 
 En lugar de declarar rotos miles de programas que iban bien, el comité cambió la regla. Desde C++20 hay operaciones que crean por sí solas los objetos que hagan falta para que el programa tenga sentido, siempre que sean de un tipo que lo permita <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.7.2, párr. 10" />. Es una regla rara, porque mira hacia delante. En el momento del `malloc` no se sabe qué se va a crear, y la norma dice que se crea lo que después resulte necesario.
 
-Un <Define id="objeto-de-vida-implicita">objeto de vida implícita</Define> es uno de los que pueden nacer así. Lo permiten los tipos en los que nacer y morir no cuesta ninguna instrucción <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 9, y §11.2, párr. 9" />:
+Un <Define id="objeto-de-vida-implicita">objeto de vida implícita</Define> es uno de los que pueden nacer así. La idea es que sea de un tipo cuyos objetos nazcan y mueran sin que haya que ejecutar nada propio de ellos. La norma lo concreta en una lista <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.8.1, párr. 9, y §11.2, párr. 9" />:
 
 - los números, los punteros y las enumeraciones;
 - los arrays, de lo que sean;
-- las `struct` sin constructores propios, si nadie les ha escrito un destructor;
-- las clases que tengan algún constructor que no haga nada especial, aunque sea el de copiar, y un destructor que tampoco.
+- las `struct` de datos, sin constructores, miembros privados ni <T id="funcion-virtual" adelanto="funciones cuya versión se elige según el objeto">funciones virtuales</T>, si nadie les ha escrito un destructor;
+- las demás clases, si su destructor no hace nada y tienen al menos un constructor de los que pone el compilador y se limita a no hacer nada o a copiar los bytes.
 
 Y lo hacen `malloc` y sus parientes, `operator new`, `std::memcpy`, `std::memmove`, `std::bit_cast` y crear un array de `unsigned char` o de `std::byte`.
 
-Volvamos con eso a la carta del principio. `Carta` es una `struct` sin constructores, así que `malloc` sí la creó. Lo que no nació fue su `texto`, porque la regla no alcanza a los miembros que necesitan constructor, y un `std::string` lo necesita. La carta existía con un hueco donde tenía que haber un texto.
+Volvamos con eso a la carta del principio. `Carta` es una `struct` de datos y está en la lista, así que `malloc` podría haberla creado. Con su `texto` no puede, porque un `std::string` tiene constructores y destructor propios y ninguno es de los que no hacen nada. La regla solo se aplica si con los objetos que crea el programa queda bien, y aquí ninguno lo arregla. Asignar a un texto que no ha nacido seguía siendo comportamiento indefinido, y ya vimos cómo acababa.
 
 También se puede contestar ya a la pregunta del capítulo. Una `Particula` con dos enteros y sin destructor propio puede nacer de un `malloc`. Nace sin que se ejecute su constructor, con lo que hubiera en esos ocho bytes. Si la clase promete algo sobre ellos, la promesa está rota desde el primer momento y nadie avisa.
 
@@ -431,9 +431,9 @@ En una `union` todos los miembros están en la misma dirección y solo uno puede
 
 <Salida ejemplo="construir-y-destruir/uniones" paso="union" />
 
-La unión no sabe cuál de los dos está vivo, y por eso hay un `bool` al lado. Toda la clase existe para que ese `bool` y el miembro activo digan lo mismo. Si `poner` olvidara llamar a `vaciar`, se perdería la memoria del texto. Si lo hiciera cuando hay un número, el destructor de `std::string` tomaría los bytes de un 7 por un puntero.
+La unión no sabe cuál de los dos está vivo, y por eso hay un `bool` al lado. Toda la clase existe para que ese `bool` y el miembro activo digan lo mismo. Por eso `vaciar` deja un 0 puesto. Si el constructor del texto nuevo lanza por falta de memoria, el dato se queda siendo un número, y no un sitio sin nada. Si `poner` olvidara llamar a `vaciar`, se perdería la memoria del texto. Si lo hiciera cuando hay un número, el destructor de `std::string` tomaría los bytes de un 7 por un puntero.
 
-En C se lee a veces por un miembro lo que se escribió por otro. En C++ eso es comportamiento indefinido, y dentro de una constante el compilador lo dice:
+En C se lee a veces por un miembro lo que se escribió por otro. En C++ eso es comportamiento indefinido, con una excepción para el principio de dos `struct` que empiezan igual <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.5.1, párr. 2" />. Dentro de una constante el compilador lo dice:
 
 <Codigo ejemplo="construir-y-destruir/uniones" archivo="inactivo.cpp" />
 

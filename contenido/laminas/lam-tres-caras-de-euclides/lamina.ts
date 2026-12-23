@@ -8,8 +8,8 @@ const lamina: Lamina = {
   titulo: 'La misma receta con palabras, con un dibujo y con un programa',
   pregunta: '¿Qué parte de cada versión hace lo mismo que las otras dos?',
   omite: [
-    'El programa no lleva la línea que escribe los números en la pantalla, porque para calcular no hace falta.',
-    'El dibujo no enseña los números de cada vuelta. Los estados de verdad son las parejas (a, b), y con números sin tope hay infinitas.',
+    'El programa no lleva la línea que escribe los números en la pantalla, porque para calcular no hace falta. Tampoco las llaves que abren y cierran la función.',
+    'Los números de cada vuelta solo salen al contar la cuenta. Los estados de verdad son las parejas (a, b), y con números sin tope hay infinitas.',
     'Las palabras se paran cuando el resto es 0 y las otras dos dan un paso más y miran si b es 0. El resultado es el mismo.',
   ],
   fuentes: [DPV, { recurso: 'lee-seshia-2025-embedded-systems-2ed', lugar: '§3.4, p. 60' }],

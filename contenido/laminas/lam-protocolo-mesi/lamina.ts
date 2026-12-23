@@ -378,7 +378,7 @@ const lamina: Lamina = {
       cifras: [
         {
           nombre: 'Etiquetas',
-          valor: '131 072',
+          valor: '131 072',
           categoria: 'implementacion',
           matiz: 'ocho L2 de 1 MiB, con 16 384 líneas cada una',
           cita: zen4('§2.6.3 y §2.6.4, p. 19'),

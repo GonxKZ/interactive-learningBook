@@ -7,6 +7,7 @@
  * la instantánea se lee junto al original sin saltos.
  */
 import { z } from 'zod';
+import type { ObraAnadida } from '#dominio/catalogo/anadidas.ts';
 import { ACCESOS } from '#dominio/catalogo/recurso.ts';
 import type { Prerrequisito } from '#dominio/catalogo/recurso.ts';
 import type { CorreccionDeObra } from '#dominio/catalogo/correcciones.ts';
@@ -20,7 +21,7 @@ import {
 } from '#dominio/catalogo/original.ts';
 import type { ObraOriginal } from '#dominio/catalogo/original.ts';
 import { BLOQUES, CARPETAS } from '#dominio/compartido/identificadores.ts';
-import { TIPOS_DE_ARISTA } from '#dominio/hipergrafo/hipergrafo.ts';
+import { TIPOS_DEL_ORIGINAL } from '#dominio/hipergrafo/hipergrafo.ts';
 import { CLASES_DE_EXTREMO, DIRECCIONES_DEL_GRAFO, NIVELES_DE_RUTA } from '#dominio/hipergrafo/original.ts';
 import type {
   AristaOriginal,
@@ -114,7 +115,7 @@ export const esquemaDeArista = z.strictObject({
   source_type: z.enum(CLASES_DE_EXTREMO),
   target: extremo,
   target_type: z.enum(CLASES_DE_EXTREMO),
-  type: z.enum(TIPOS_DE_ARISTA),
+  type: z.enum(TIPOS_DEL_ORIGINAL),
   rationale: texto,
 }) satisfies z.ZodType<AristaOriginal>;
 
@@ -260,7 +261,7 @@ export const esquemaDelGrafo = z.strictObject({
     folder_nodes: entero,
     causal_milestones: entero,
     directed_edges: entero,
-    edges_by_type: z.record(z.enum(TIPOS_DE_ARISTA), entero),
+    edges_by_type: z.record(z.enum(TIPOS_DEL_ORIGINAL), entero),
     transversal_hyperedges: entero,
     reading_tracks: entero,
     year_span: intervalo,
@@ -312,18 +313,25 @@ export const esquemaDePrerrequisitos = z.record(
     }),
 );
 
-/** `datos/correcciones/grafo.json`: erratas y errores de contenido del grafo. */
-export const esquemaDeCorrecciones = z.array(
-  z.strictObject({
-    id: texto,
-    campo: texto,
-    clase: z.enum(['errata', 'contenido']),
-    dice: texto,
-    debeDecir: texto,
-    motivo: texto,
-    fuentes: z.array(idObra),
-  }) satisfies z.ZodType<CorreccionDeContenido>,
-);
+/**
+ * `datos/correcciones/grafo.json`: erratas y errores de contenido del grafo. Una fila vale para varios elementos si
+ * todos dicen lo mismo y se corrigen por lo mismo: entonces `id` es una lista.
+ */
+export const esquemaDeCorrecciones = z
+  .array(
+    z.strictObject({
+      id: z.union([texto, z.array(texto).min(2)]),
+      campo: texto,
+      clase: z.enum(['errata', 'contenido']),
+      dice: texto,
+      debeDecir: texto,
+      motivo: texto,
+      fuentes: z.array(idObra),
+    }),
+  )
+  .transform((filas): readonly CorreccionDeContenido[] =>
+    filas.flatMap(({ id, ...fila }) => [id].flat().map((uno) => ({ id: uno, ...fila }))),
+  );
 
 /** Una fila de `datos/correcciones/catalogo.json`: un campo del catálogo, lo que dice y lo que debe decir. */
 const filaDelCatalogo = <
@@ -375,6 +383,46 @@ export const esquemaDeCorreccionesDelCatalogo = z
       (typeof fila.id === 'string' ? [fila.id] : fila.id).map((id) => ({ ...fila, id })),
     ),
   ) satisfies z.ZodType<readonly CorreccionDeObra[]>;
+
+/** Un día que ya ha llegado en algún lugar del mundo: quien la abre puede ir por delante de quien la comprueba. */
+const diaPasado = z.iso
+  .date()
+  .refine(
+    (dia) => dia <= new Date(Date.now() + 14 * 3_600_000).toISOString().slice(0, 10),
+    'todavía no ha llegado',
+  );
+
+/**
+ * `datos/anadidas/<id>.json`: una obra que el libro cita y la biblioteca no tiene. Son los campos del catálogo, con
+ * sus mismas reglas, menos los que describen el documento guardado y su sitio en el grafo.
+ */
+export const esquemaDeAnadida = esquemaDeObra
+  .pick({
+    id: true,
+    title: true,
+    authors: true,
+    year: true,
+    first_year: true,
+    category: true,
+    topic_folder: true,
+    subtopics: true,
+    level: true,
+    language: true,
+    canonical_url: true,
+    access_group: true,
+    access_type: true,
+    license: true,
+    related_ids: true,
+    why_essential: true,
+    web_ready_summary: true,
+  })
+  .extend({
+    authors: z.array(texto.refine((autor) => autor.trim() !== '', 'está en blanco')).min(1),
+    license_family: z.enum([...FAMILIAS_DE_LICENCIA, ...FAMILIAS_ANADIDAS]),
+    edition: texto,
+    opened: diaPasado,
+    chapters: z.array(z.string().regex(PATRON_DE_ID)),
+  }) satisfies z.ZodType<ObraAnadida>;
 
 /** `datos/ortografia/grafo.es.json`: elemento → campo original → texto con tildes. */
 export const esquemaDeOrtografia = z.record(texto, z.record(texto, texto));

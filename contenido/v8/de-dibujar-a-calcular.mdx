@@ -53,7 +53,7 @@ Ese rectángulo son cuatro esquinas. Al dibujarlo, la tarjeta averigua qué punt
   </Respuesta>
 </Predice>
 
-Cuando el programa empieza, su punto ya tiene sitio. Puede decidir el color y nada más <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.2.1" />. Para un dibujo es lo razonable, porque así dos programas no pueden escribir en el mismo punto y no hay que ponerlos de acuerdo. Para calcular es un fastidio. No se puede ordenar una lista ni contar cuántas veces sale cada número, al menos de la manera en que lo harías.
+Cuando el programa empieza, su punto ya tiene sitio. Puede decidir el color y nada más <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.2.1" />. Para un dibujo es lo razonable. En este rectángulo cada punto sale una vez, y nadie pisa a nadie. Cuando hay triángulos que se tapan, varios programas acaban en el mismo punto, y de cuál se queda se encarga la tarjeta, sin que ellos se enteren. Para calcular es un fastidio. No se puede ordenar una lista ni contar cuántas veces sale cada número, al menos de la manera en que lo harías. El programa que coloca las esquinas sí elige dónde va cada una, y por ahí se podía llegar a cualquier sitio, a cambio de dibujar un punto suelto por cada número <F id="17-2005-harris-mapping-concepts-gpus-gpugems2" en="§31.2.1" />.
 
 Había más pegas. NVIDIA las enumeró años más tarde, cuando ya vendía la solución <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 3" />. Hacía falta saber de gráficos y de cómo era cada tarjeta por dentro. Todo tenía que ser un triángulo, una textura o un color. No se podía leer y escribir en la memoria donde uno quisiera. Y faltaban los números de doble precisión, así que algunos científicos no podían usarlo aunque aprendieran todo lo demás.
 
@@ -73,7 +73,7 @@ Y se repite hasta que queda uno:
 
 <Salida ejemplo="de-dibujar-a-calcular/dibujo" paso="reduce" />
 
-Funciona, y quien lo lea dentro de un mes no sabrá que era una suma. En <Hito id="ms-2004-brookgpu-gpgpu-birth">2004</Hito>, Ian Buck y otros seis de Stanford presentaron Brook, un C con unas pocas palabras más <F id="17-2004-buck-brook-for-gpus-siggraph" en="resumen" />. Las listas son *flujos*, y la cuenta que se hace con cada elemento es un *kernel*. Si de la lista queda un solo número, es una *reducción*. Con lo que cuenta el artículo, las dos cosas que hemos hecho quedarían más o menos así:
+Funciona, y quien lo lea dentro de un mes no sabrá que era una suma. En <Hito id="ms-2004-brookgpu-gpgpu-birth">2004</Hito>, Ian Buck y otros seis de Stanford presentaron Brook, un C con unas pocas palabras más <F id="17-2004-buck-brook-for-gpus-siggraph" en="resumen" />. Las listas son *flujos*, y la cuenta que se hace con cada elemento es un *kernel*. Si de la lista queda un solo número, es una *reducción*. La suma quedaría más o menos así, y la reducción es la que ponen ellos de ejemplo, con otro nombre <F id="17-2004-buck-brook-for-gpus-siggraph" en="§3" />:
 
 ```c
 kernel void suma(float a<>, float b<>, out float c<>) {
@@ -112,9 +112,9 @@ También cambió lo que era un hilo. Antes, cada procesador trabajaba con cuatro
 
 Lo que ha pasado desde entonces se entiende mejor si se mira quién se quejaba de qué. En junio de 2008 llegó la GT200, que pasó de 128 a 240 unidades de cálculo y dobló los registros, para que cupieran más hilos. El propio hardware juntaba en un solo viaje las lecturas de hilos vecinos. Y traía la doble precisión que pedían los científicos <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 4" />.
 
-Para la siguiente, Fermi, NVIDIA publicó la lista de lo que le habían pedido <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="págs. 4 y 5" />. Son las quejas de gente que ya no dibujaba:
+Para la siguiente, Fermi, NVIDIA publicó la lista de lo que le habían pedido <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="págs. 4 y 5" />. Son seis, y estas cuatro son las quejas de gente que ya no dibujaba:
 
-- Una caché de verdad. La <T id="memoria-compartida-de-bloque" adelanto="una memoria pequeña que tienen a medias los hilos de un bloque">memoria compartida</T> va muy bien si sabes de antemano qué vas a leer, y hay programas que no lo saben. Hasta la GT200 no había ninguna L1 ni ninguna L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 11" />, y Fermi puso una L1 en cada SM y una L2 para todos.
+- Una caché de verdad. La <T id="memoria-compartida-de-bloque" adelanto="una memoria pequeña que tienen a medias los hilos de un bloque">memoria compartida</T> va muy bien si sabes de antemano qué vas a leer, y hay programas que no lo saben. Hasta la GT200, para lo que un kernel lee con un puntero no había ninguna L1 ni ninguna L2 <F id="17-2009-nvidia-fermi-gf100-whitepaper" en="pág. 11" />, y Fermi puso una L1 en cada SM y una L2 para todos.
 - Memoria que corrija errores. En un juego, un bit que cambia solo es un punto de otro color durante un instante. En una radiografía es un resultado equivocado que nadie ve. Fermi fue la primera GPU con <T id="ecc">ECC</T>, unos bits de más con los que se nota si otro ha cambiado y se arregla.
 - Más memoria compartida, porque 16 KB se quedaban cortos.
 - Operaciones atómicas más rápidas, para que muchos hilos puedan sumar en el mismo sitio.
@@ -178,9 +178,9 @@ De las dos siguientes solo puedo contar lo que dicen sus documentos, porque aqu�
 
 Hopper, de 2022, es una GPU para centros de datos. Es la primera con HBM3, y su memoria da más de 3 TB por segundo <F id="17-2022-choquette-hopper-in-depth" en="introducción" />, doce veces lo que da esta. Los hilos se lanzan en bloques, y todos los bloques de un lanzamiento forman una rejilla. En medio añade otro escalón, el grupo de bloques. {/* sin enlazar: bloque de hilos */} Los que van en el mismo grupo se ejecutan a la vez y pueden leer y escribir en la memoria compartida de los otros <F id="17-2022-choquette-hopper-in-depth" en="«Thread block clusters» y «Distributed shared memory»" />. Hasta entonces, lo que un SM quería contarle a otro tenía que dar la vuelta por la memoria global. Tiene también la TMA, una unidad que copia trozos enteros de una matriz con un solo encargo <F id="17-2022-choquette-hopper-in-depth" en="«Asynchronous execution»" />.
 
-Blackwell es de 2024. Un chip no puede ser más grande de lo que cabe en la máquina que lo imprime. Este son dos de ese tamaño máximo, unidos para que se comporten como uno, con 208 000 millones de transistores <F id="17-2024-nvidia-blackwell-brief" en="págs. 6 y 7" />. Sus Tensor Cores trabajan con números de seis bits y hasta de cuatro. Con cuatro bits solo hay dieciséis valores posibles, y resulta que a muchas redes les basta. La NVLink de esta generación, la quinta, sirve para unir hasta 576 GPU <F id="17-2024-nvidia-blackwell-brief" en="pág. 8" />.
+Blackwell es de 2024. Un chip no puede ser más grande de lo que cabe en la máquina que lo imprime. Este son dos de ese tamaño máximo, unidos para que se comporten como uno, con 208 000 millones de transistores <F id="17-2024-nvidia-blackwell-brief" en="págs. 6 y 7" />. Sus Tensor Cores trabajan con números de seis bits y hasta de cuatro <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="pág. 15" />. Con cuatro bits solo hay dieciséis valores posibles, y resulta que a muchas redes les basta. La NVLink de esta generación, la quinta, sirve para unir hasta 576 GPU <F id="17-2024-nvidia-blackwell-brief" en="pág. 8" />.
 
-Si pones todas las generaciones en fila, llama la atención cuántas novedades no son para calcular. Hay cachés, copias que se hacen solas, memorias más anchas y escalones intermedios, y hasta los números más cortos sirven en parte para que quepan más en cada viaje. Desde Fermi, mucho del trabajo ha sido que los datos lleguen.
+Si pones todas las generaciones en fila, llama la atención cuántas novedades no son para calcular. Hay cachés, copias que se hacen solas, memorias más anchas y escalones intermedios, y hasta los números más cortos sirven en parte para que quepan más en cada viaje. Yo diría que desde Fermi la mitad del trabajo ha sido que los datos lleguen.
 
 ## Estrecha y rápida, o ancha y al lado
 
@@ -190,7 +190,7 @@ Lo que da una memoria se calcula multiplicando los cables que la unen al procesa
 
 La <Define id="memoria-gddr">GDDR</Define> va en chips sueltos, soldados en la placa alrededor de la GPU. En una placa caben pocos cables, así que se hace que cada uno vaya lo más deprisa posible.
 
-La <Define id="memoria-hbm">HBM</Define> va dentro del mismo paquete que la GPU. Los chips de memoria se ponen unos encima de otros, atravesados por miles de hilos verticales, y la pila y la GPU se apoyan en una lámina de silicio que las une <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 16" />. En el silicio los cables pueden ser finísimos y caben miles.
+La <Define id="memoria-hbm">HBM</Define> va dentro del mismo paquete que la GPU. Los chips de memoria se ponen unos encima de otros, atravesados por miles de conductores verticales, y la pila y la GPU se apoyan en una lámina de silicio que las une <F id="17-2016-nvidia-pascal-gp100-whitepaper" en="pág. 16" />. En el silicio los cables pueden ser finísimos y caben miles.
 
 <Lamina id="lam-gddr-frente-a-hbm" />
 
@@ -201,11 +201,17 @@ La <Define id="memoria-hbm">HBM</Define> va dentro del mismo paquete que la GPU.
 | RTX 4070 de portátil, <Epi c="observacion">según ella misma</Epi> | GDDR6 | 128 | 16 | 256 |
 | RTX 4090 <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="pág. 47" /> | GDDR6X | 384 | 21 | 1008 |
 | RTX 5090 <F id="17-2025-nvidia-rtx-blackwell-whitepaper" en="pág. 47" /> | GDDR7 | 512 | 28 | 1792 |
-| V100 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="pág. 36" /> | HBM2 | 4096 | 1,8 | 900 |
+| V100 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="págs. 36 y 37" /> | HBM2 | 4096 | 1,8 | 900 |
 | A100 <F id="17-2020-nvidia-ampere-a100-whitepaper" en="págs. 35 y 36" /> | HBM2 | 5120 | 2,4 | 1555 |
 | MI300X <F id="17-2023-amd-cdna3-mi300-whitepaper" en="págs. 11 y 24" /> | HBM3 | 8192 | 5,2 | 5300 |
 
 </Comparativa>
+
+Los cables de la primera fila los ha dicho el programa de antes. La velocidad sale del reloj de su memoria, que se puede preguntar, y por cada cable pasan dos bits en cada vuelta:
+
+<Salida ejemplo="de-dibujar-a-calcular/ficha" paso="reloj" />
+
+De qué clase es la memoria no lo contesta ninguno de los dos. Es GDDR6 según la página de portátiles de NVIDIA.
 
 Por un cable de la V100 pasan nueve veces menos bits que por uno de este portátil. Cuando se dice que la HBM es más rápida, se está diciendo que es más ancha.
 
@@ -346,7 +352,7 @@ Con las reglas de 2003, un punto lee donde quiera y escribe solo en el suyo. Di 
 1. 192 · 21 / 8 = 504 GB/s.
 2. 1792 · 8 / 1,755 ≈ 8170. Son dieciséis veces los que lleva.
 3. Son 8,2 GB a 256 GB/s, 32 milisegundos. En la MI300X, 192 entre 5300 son 36. Da veinte veces más, tiene más de veinte veces más que leer, y se queda casi igual.
-4. 256 / 7 ≈ 36, y ninguna más por mucho que calcule. Con otros números y a más escala, es la razón de que las tarjetas para modelos lleven HBM.
+4. 256 / 7 son 36 y medio, y ninguna más por mucho que calcule. Con otros números y a más escala, es la razón de que las tarjetas para modelos lleven HBM.
 
 </Solucion>
 

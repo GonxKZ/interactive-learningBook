@@ -27,6 +27,17 @@
           "contiene": "AMD"
         }
       }
+    },
+    {
+      "id": "reloj",
+      "titulo": "El reloj más alto de la memoria de la NVIDIA",
+      "orden": "nvidia-smi --query-gpu=clocks.max.memory --format=csv,noheader",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8001 MHz"
+        }
+      }
     }
   ],
   "determinista": false

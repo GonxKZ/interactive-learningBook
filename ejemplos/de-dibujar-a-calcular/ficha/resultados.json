@@ -1,8 +1,8 @@
 {
   "id": "de-dibujar-a-calcular/ficha",
-  "huella": "3cb9685117a737f58ed15fb071ae0e85587d30a4ede3b1fe7ca9c4191443e9c8",
+  "huella": "b8fd51fb248facfdde754a04bd6c2d28472c27bd598b148253e24d3769196708",
   "huellas": {
-    "manifiesto": "301bbd0a416dc27eb1c203e4be687a5fe3bdcbb9caa345434db1003d627474c7",
+    "manifiesto": "1e80486294aecce157ac9c79daef774d7771b69cfd8b6a1f8fab2cfc8c79745f",
     "archivos": [
       {
         "nombre": "consulta.cu",
@@ -10,11 +10,11 @@
       },
       {
         "nombre": "las-dos.sh",
-        "huella": "a7e2ae43fb729b5055ef3fb9ce976b8fdc4a64fc89ad6e9832b2132e2b0c8dea"
+        "huella": "43dcab833aa330eb9ea71e0ec2462e7d56537840e773504d7c4068937de18450"
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:47:50.316Z",
+  "ejecutado": "2026-12-23T16:50:16.604Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,7 +27,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 46.81
+    "carga": 43.18
   },
   "pasos": [
     {
@@ -43,7 +43,15 @@
       "orden": "bash las-dos.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "AMD\n  memoria apartada solo para ella:  512 MiB\n  de la memoria del ordenador:      15408 MiB\nNVIDIA, al otro lado de 8 pares de cables a 16.0 GT/s PCIe\n",
+      "salida": "AMD\n  memoria apartada solo para ella:  512 MiB\n  de la memoria del ordenador:      15408 MiB\nNVIDIA, al otro lado de 8 carriles de PCIe a 16.0 GT/s\n",
+      "errores": ""
+    },
+    {
+      "id": "reloj",
+      "orden": "nvidia-smi --query-gpu=clocks.max.memory --format=csv,noheader",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8001 MHz\n",
       "errores": ""
     }
   ]

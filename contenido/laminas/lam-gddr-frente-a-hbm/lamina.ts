@@ -93,7 +93,7 @@ const lamina: Lamina = {
     {
       id: 'paquete/pila/agujeros',
       padre: 'paquete/pila',
-      nombre: 'Los hilos que la atraviesan',
+      nombre: 'Los conductores que la atraviesan',
       categoria: 'implementacion',
       queEs: 'Pasan de un chip al de abajo por agujeros hechos en el silicio.',
       porQue: 'Cada piso tiene su camino hasta la base.',

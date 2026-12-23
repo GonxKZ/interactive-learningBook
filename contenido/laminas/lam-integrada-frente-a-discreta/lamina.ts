@@ -53,7 +53,7 @@ const lamina: Lamina = {
       padre: null,
       nombre: 'El cable, PCIe',
       categoria: 'observacion',
-      queEs: 'Ocho pares hasta la tarjeta. Por ahí pasan 13 GB/s.',
+      queEs: 'Ocho carriles hasta la tarjeta. Por ahí pasan 13 GB/s.',
       porQue: 'Es lo más estrecho de todo el dibujo.',
       sinElla: 'La discreta no recibiría ni los datos ni el trabajo.',
       capitulo: 'cruzar-el-bus',

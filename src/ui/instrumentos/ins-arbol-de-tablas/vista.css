@@ -400,9 +400,9 @@
   /* — Según el sitio ————————————————————————————————————————————————————————— */
 
   /* Con la letra al doble, los márgenes del papel también crecen, y a las columnas les falta sitio. Se toma de ahí. */
-  @container vista (inline-size < 236px) {
+  @container vista (inline-size < 228px) {
     .arb {
-      margin-inline: calc((100cqi - 236px) / 2);
+      margin-inline: calc((100cqi - 230px) / 2);
     }
   }
 

@@ -2,9 +2,9 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'miembro-mutable',
-  nombre: 'miembro `mutable`',
+  nombre: 'miembro mutable',
   ingles: 'mutable member',
-  variantes: ['miembro mutable', 'miembros mutable', 'mutable'],
+  variantes: ['miembros mutable', 'mutable'],
   necesidad:
     'Una clase quiere guardarse una suma para no repetirla. Para quien la usa, pedir la suma no cambia nada, pero el objeto tiene que apuntarla en algún sitio.',
   definicion:

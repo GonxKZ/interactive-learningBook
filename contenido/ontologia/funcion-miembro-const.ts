@@ -2,9 +2,9 @@ import { definirTermino } from '#dominio/ontologia/termino.ts';
 
 export default definirTermino({
   id: 'funcion-miembro-const',
-  nombre: 'función miembro `const`',
+  nombre: 'función miembro const',
   ingles: 'const member function',
-  variantes: ['función miembro const', 'funciones miembro const', 'función const'],
+  variantes: ['funciones miembro const', 'función const'],
   necesidad:
     'A quien solo puede mirar un marcador hay que dejarle leer los puntos y no sumar. El compilador necesita saber qué funciones son de cada clase.',
   definicion:

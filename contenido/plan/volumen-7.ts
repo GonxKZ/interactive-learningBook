@@ -2870,7 +2870,7 @@ const c25 = planificar({
   hitos: ['ms-2006-plpp-berkeley-parallel-patterns'],
   laminas: ['lam-espacios-de-plpp'],
   instrumentos: ['ins-patron-y-dependencias', 'ins-enanos-y-limites'],
-  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'maestro-y-trabajadores'],
+  terminos: ['enano-de-berkeley', 'descomposicion-geometrica', 'zona-halo', 'spmd', 'maestro-y-trabajadores'],
   fuentes: [
     '16_pap_2005_massingill_mattson_sanders_parallel_pattern_language_plpp',
     '16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns',

@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'Un grupo de hilos iguales que se turnan para esperar. Solo espera uno, el líder. Cuando llega algo, deja el puesto a otro y lo atiende él mismo.',
   frontera:
-    'Dejar el puesto también despierta a un hilo, solo que nadie está esperando a que lo haga. Como no hay cola, no se puede ver lo que espera ni ordenarlo.',
+    'Hace falta cuando solo puede esperar un hilo, como con `select`. Con `epoll` pueden esperar todos y el núcleo despierta a uno, que sale más barato. Con turnos o sin ellos no hay cola, así que no se puede ver lo que espera ni ordenarlo.',
   falsosAmigos: [
     {
       palabra: 'leader',
@@ -20,7 +20,9 @@ export default definirTermino({
     },
   ],
   lenguajes: {
-    c: { como: 'Un mutex, una variable de condición y `epoll_wait` llamado por un solo hilo cada vez.' },
+    c: {
+      como: 'Un mutex, una variable de condición y `select` llamado por un solo hilo cada vez. Con `epoll_wait` no hace falta.',
+    },
     cpp: {
       como: 'Igual. Se sueltan el puesto y el cerrojo antes de atender.',
       codigo: 'vacante.wait(cerrojo, [] { return !hay_lider; });',
@@ -45,5 +47,7 @@ export default definirTermino({
       explicacion: 'Los seguidores duermen en ella hasta que queda libre el puesto.',
     },
   ],
-  citas: [{ recurso: '16_pap_2000_schmidt_pyarali_leader_followers_pattern', lugar: '§5 y §13, p. 2 y 14' }],
+  citas: [
+    { recurso: '16_pap_2000_schmidt_pyarali_leader_followers_pattern', lugar: '§5 y §13, p. 2, 5 y 14' },
+  ],
 });

@@ -1,8 +1,8 @@
 {
   "id": "patrones-de-concurrencia/club",
-  "huella": "c3d451e66cdf3a76be5b985591f80f611a21d23c56212e2b13af055b9d5baa0f",
+  "huella": "2b09c3bf088a7d01511d088bb4ea4a2935071a7cc007c181ae6a683fe8d7666f",
   "huellas": {
-    "manifiesto": "397fc0e475405e2516e80f3a882fb87d7bb24565a3b33586a85dce4b861ce470",
+    "manifiesto": "ca356de2d61abeadda2d04f574cbefd8adbe5b0e759560986ab2d9f3b2f268da",
     "archivos": [
       {
         "nombre": "club.hpp",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "reactor.cpp",
-        "huella": "71ff44e10533b35f8d0994955358ac486d2e021b66426b65a381d8ae19f99940"
+        "huella": "2b243cb3e64e823f4a5586017933a8fd89c34c57f2733c06d0d2d7eeb07adb0e"
       },
       {
         "nombre": "anillo.hpp",
@@ -41,8 +41,16 @@
         "huella": "180588989c0ef32f488f85f4f87e08d2b135f2a7f535ec2e73dfc7bf3993196f"
       },
       {
+        "nombre": "turnos.hpp",
+        "huella": "8bdd202772636494c6c31950721059d282f58886eb6e631344936ac2647e1bb1"
+      },
+      {
         "nombre": "lider.cpp",
-        "huella": "9b8c20f9e7a594c31864f8eaebca31c96bfaaac9cda4b619561f2a489689ac87"
+        "huella": "ba41b9489344ffb6c36e2999cc00940f536b46d670f4aaf747a39d6a668712d4"
+      },
+      {
+        "nombre": "todos.cpp",
+        "huella": "5fb5f304c53effdca8a2977411d5fa6d3362b751d9889d0565a3ef360648799c"
       },
       {
         "nombre": "corutinas.cpp",
@@ -66,7 +74,7 @@
       },
       {
         "nombre": "contar.sh",
-        "huella": "c410200465c563dcde06faf988a9a6cfd18cced3c9f90b351c1e67a5f3659e6f"
+        "huella": "44a7614309e790423d9720787a8c9df978c2552af446375e02f0a9d5444cc6c8"
       },
       {
         "nombre": "callados.sh",
@@ -74,11 +82,15 @@
       },
       {
         "nombre": "pregunta.sh",
-        "huella": "1ebeba185a1a9e620100a542917141c50f3c22f94aa73366c263040a1be496d4"
+        "huella": "c03ce232d42d9c575d6612d7b4bb06df266df8bc3e925808edf6ae08fa39db93"
+      },
+      {
+        "nombre": "marco.sh",
+        "huella": "74363ba584eb230170f1e2d376c45c96e77ecf9b731dc9708fa23cdf37f8e404"
       }
     ]
   },
-  "ejecutado": "2026-12-23T12:37:38.393Z",
+  "ejecutado": "2026-12-23T13:51:32.888Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -87,18 +99,42 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1399,
+    "megahercios": 1401,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 33.47
+    "carga": 40.92
   },
   "pasos": [
     {
       "id": "contar",
-      "orden": "bash contar.sh",
+      "orden": "bash contar.sh \"uno veinte\" \"hilos reactor proactor corutinas\"",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "de uno en uno   entra al núcleo   se duerme   pide memoria\nhilos                       2,0         1,0            0,0\nreactor                     3,0         1,0            0,0\nproactor                    2,0         1,0            0,0\ncorutinas                   4,0         1,0            0,0\nmitades                     7,0         2,0            1,0\nlider                       7,0         2,0            0,0\nveinte a la vez\nhilos                       2,0         1,0            0,0\nreactor                     2,1         0,0            0,0\nproactor                    0,1         0,0            0,0\ncorutinas                   3,1         0,0            0,0\n",
+      "salida": "de uno en uno   entra al núcleo   se duerme   pide memoria\nhilos                       2,0         1,0            0,0\nreactor                     3,0         1,0            0,0\nproactor                    2,0         1,0            0,0\ncorutinas                   4,0         1,0            0,0\nveinte a la vez\nhilos                       2,0         1,0            0,0\nreactor                     2,1         0,0            0,0\nproactor                    0,1         0,0            0,0\ncorutinas                   3,1         0,0            0,0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-mitades",
+      "orden": "bash contar.sh uno mitades",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno   entra al núcleo   se duerme   pide memoria\nmitades                     7,0         2,0            1,0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-lider",
+      "orden": "bash contar.sh uno lider",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno   entra al núcleo   se duerme   pide memoria\nlider                       7,0         2,0            0,0\n",
+      "errores": ""
+    },
+    {
+      "id": "contar-todos",
+      "orden": "bash contar.sh uno todos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de uno en uno   entra al núcleo   se duerme   pide memoria\ntodos                       4,0         1,0            0,0\n",
       "errores": ""
     },
     {
@@ -106,7 +142,7 @@
       "orden": "bash callados.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "por jugador   pedido con new   todo el programa\nhilos                 32 bytes           7,2 KB\nreactor              107 bytes           0,4 KB\nproactor             352 bytes           0,3 KB\ncorutinas            384 bytes           0,3 KB\n",
+      "salida": "por jugador   pedido con new   todo el programa\nhilos                 32 bytes           6,6 KB\nreactor              107 bytes           0,1 KB\nproactor             352 bytes           0,3 KB\ncorutinas            384 bytes           0,5 KB\n",
       "errores": ""
     },
     {
@@ -114,7 +150,7 @@
       "orden": "bash pregunta.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "hilos      4 han tenido su respuesta antes que él\nreactor    0 han tenido su respuesta antes que él\nproactor   0 han tenido su respuesta antes que él\ncorutinas  0 han tenido su respuesta antes que él\nmitades    4 han tenido su respuesta antes que él\nlider      4 han tenido su respuesta antes que él\n",
+      "salida": "hilos      4 han tenido su respuesta antes que él\nreactor    0 han tenido su respuesta antes que él\nproactor   0 han tenido su respuesta antes que él\ncorutinas  0 han tenido su respuesta antes que él\nmitades    4 han tenido su respuesta antes que él\nlider      4 han tenido su respuesta antes que él\ntodos      4 han tenido su respuesta antes que él\n",
       "errores": ""
     },
     {
@@ -147,6 +183,14 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "con el trozo dentro, 296 bytes\ncon el trozo fuera, 40\ncon el trozo dentro, 32 bytes\ncon el trozo fuera, 32\n",
+      "errores": ""
+    },
+    {
+      "id": "marco-del-club",
+      "orden": "bash marco.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++      marco de 376 bytes\nclang++  marco de 352 bytes\n",
       "errores": ""
     }
   ]

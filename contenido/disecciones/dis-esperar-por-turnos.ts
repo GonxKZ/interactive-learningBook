@@ -45,7 +45,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Un bloque que coge el cerrojo, espera si hace falta y lo suelta al salir.',
       porQue: 'Entre mirar si hay líder y decir «soy yo» no puede colarse otro.',
-      sinElla: 'Dos hilos esperarían en `epoll_wait` a la vez.',
+      sinElla:
+        'Con `select`, dos hilos se despertarían para la misma jugada. Con `epoll` no pasa, porque despierta a uno solo.',
     },
     {
       id: 'ocupar/dormir',
@@ -165,7 +166,7 @@ const diseccion: Diseccion = {
       ],
     },
   ],
-  fuentes: [{ recurso: '16_pap_2000_schmidt_pyarali_leader_followers_pattern', lugar: '§5, p. 2' }],
+  fuentes: [{ recurso: '16_pap_2000_schmidt_pyarali_leader_followers_pattern', lugar: '§5, p. 2 y 5' }],
 };
 
 export default diseccion;

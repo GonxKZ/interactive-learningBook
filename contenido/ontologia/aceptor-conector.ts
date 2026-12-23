@@ -6,7 +6,7 @@ export default definirTermino({
   ingles: 'Acceptor-Connector',
   variantes: ['aceptor', 'conector', 'aceptores', 'conectores', 'Acceptor-Connector'],
   necesidad:
-    'Cada servicio nuevo de un servidor repite el mismo código para abrir la puerta, aceptar la conexión y crear a quien la atiende. Y lo que hace el servicio cambia mucho más que eso.',
+    'Cada servicio nuevo de un servidor repite el mismo código para abrir la puerta, aceptar la conexión y crear a quien la atiende. Y lo que hace el servicio cambia más a menudo que eso.',
   definicion:
     'Separar quien establece una conexión de quien la usa. El aceptor espera llamadas y el conector las hace. Los dos, cuando hay conexión, crean al que va a hablar por ella y ya no se ocupan más.',
   frontera:

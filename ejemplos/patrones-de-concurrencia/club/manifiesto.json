@@ -1,6 +1,6 @@
 {
   "id": "patrones-de-concurrencia/club",
-  "titulo": "Un club de ajedrez servido de seis maneras",
+  "titulo": "Un club de ajedrez servido de siete maneras",
   "archivos": [
     "club.hpp",
     "memoria.cpp",
@@ -11,7 +11,9 @@
     "proactor.cpp",
     "pendiente.cpp",
     "mitades.cpp",
+    "turnos.hpp",
     "lider.cpp",
+    "todos.cpp",
     "corutinas.cpp",
     "aceptor.cpp",
     "marco.cpp",
@@ -19,17 +21,60 @@
     "pregunta.cpp",
     "contar.sh",
     "callados.sh",
-    "pregunta.sh"
+    "pregunta.sh",
+    "marco.sh"
   ],
   "pasos": [
     {
       "id": "contar",
       "titulo": "Lo que gasta cada servidor por jugada",
-      "orden": "bash contar.sh",
+      "orden": "bash contar.sh \"uno veinte\" \"hilos reactor proactor corutinas\"",
       "espera": {
         "clase": "exito",
         "salida": {
           "contiene": "veinte a la vez"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "contar-mitades",
+      "titulo": "Lo que cuesta pasar por la cola",
+      "orden": "bash contar.sh uno mitades",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mitades"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "contar-lider",
+      "titulo": "Lo que cuesta turnarse",
+      "orden": "bash contar.sh uno lider",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "lider"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "contar-todos",
+      "titulo": "Los cuatro esperando a la vez",
+      "orden": "bash contar.sh uno todos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "todos"
         }
       },
       "limites": {
@@ -118,6 +163,20 @@
       },
       "limites": {
         "segundos": 300
+      }
+    },
+    {
+      "id": "marco-del-club",
+      "titulo": "El marco de la corutina del club, con GCC y con Clang",
+      "orden": "bash marco.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "marco de"
+        }
+      },
+      "limites": {
+        "segundos": 900
       }
     }
   ],

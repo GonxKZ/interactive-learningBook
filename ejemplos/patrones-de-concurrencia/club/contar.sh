@@ -1,9 +1,10 @@
 #!/bin/bash
 # Lo que gasta cada servidor por jugada. Se juegan diez rondas y luego 110, y
 # se reparte la diferencia entre las 2000 jugadas de más.
+#   contar.sh <«uno», o «uno veinte»> <servidores>
 set -euo pipefail
 C='g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-unused-result'
-for m in hilos reactor proactor mitades lider corutinas; do
+for m in $2; do
     $C $m.cpp memoria.cpp -o $m
 done
 $C jugadores.cpp -o jugadores
@@ -30,6 +31,8 @@ cuadro() {  # cómo, modos
     done
 }
 echo 'de uno en uno   entra al núcleo   se duerme   pide memoria'
-cuadro uno 'hilos reactor proactor corutinas mitades lider'
-echo 'veinte a la vez'
-cuadro veinte 'hilos reactor proactor corutinas'
+cuadro uno "$2"
+if [[ $1 == *veinte* ]]; then
+    echo 'veinte a la vez'
+    cuadro veinte "$2"
+fi

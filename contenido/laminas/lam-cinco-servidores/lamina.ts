@@ -13,7 +13,7 @@ const lamina: Lamina = {
     { recurso: '16_pap_1995_schmidt_reactor_event_demultiplexing_pattern', lugar: '§3 y §7, p. 1 y 2' },
     { recurso: '16_pap_1997_pyarali_harrison_schmidt_proactor_pattern', lugar: '§2, p. 4' },
     { recurso: '16_pap_1995_schmidt_cranor_half_sync_half_async_pattern', lugar: 'p. 5' },
-    { recurso: '16_pap_2000_schmidt_pyarali_leader_followers_pattern', lugar: '§5, p. 2' },
+    { recurso: '16_pap_2000_schmidt_pyarali_leader_followers_pattern', lugar: '§5, p. 2 y 5' },
   ],
   piezas: [
     {
@@ -33,7 +33,7 @@ const lamina: Lamina = {
       categoria: 'ilustracion',
       queEs: 'Ahí están la partida, el trozo que se lee y por dónde iba la conversación.',
       porQue: 'El hilo la guarda sin que nadie se lo pida.',
-      detalle: ['Más de siete kilobytes en el programa y 26 en el núcleo, por cada jugador.'],
+      detalle: ['Unos siete kilobytes en el programa y 26 en el núcleo, por cada jugador.'],
       sinElla: 'Lo que recuerda habría que guardarlo a mano, como en los otros.',
     },
     {
@@ -132,8 +132,11 @@ const lamina: Lamina = {
       nombre: 'El puesto de líder',
       categoria: 'ilustracion',
       queEs: 'Un `bool`, con su cerrojo y una condición en la que duermen los demás.',
-      porQue: 'Garantiza que solo hay uno en `epoll_wait`.',
-      sinElla: 'Se despertarían varios para la misma jugada.',
+      porQue: 'Garantiza que solo hay uno esperando a la red.',
+      detalle: [
+        'Con `epoll` se puede quitar, y entonces son cuatro entradas al núcleo y un hilo que se despierta.',
+      ],
+      sinElla: 'Con `select`, se despertarían varios para la misma jugada.',
     },
     {
       id: 'lider/seguidores',

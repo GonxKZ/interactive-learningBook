@@ -16,7 +16,8 @@ public:
         if (n <= 0) return false;
         std::string respuesta;
         partida_.atiende({trozo, std::size_t(n)}, respuesta);
-        write(fd_, respuesta.data(), respuesta.size());
+        if (!respuesta.empty())
+            write(fd_, respuesta.data(), respuesta.size());
         return true;
     }
 

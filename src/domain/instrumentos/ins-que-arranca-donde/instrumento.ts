@@ -2,7 +2,7 @@
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor, Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { examinar, piezas } from './piezas.ts';
-import { conPunto, mirarCubin, mirarPtx, versionDePtx } from './reglas.ts';
+import { conPunto, mirarCubin, mirarPtx, porQueNoVale, versionDePtx } from './reglas.ts';
 import type { Motivo, Tarjeta, Virtual } from './reglas.ts';
 
 export interface Configuracion {
@@ -91,19 +91,10 @@ function lanzar(estado: Estado): readonly [Estado, Suceso] {
 
 const HACER = { mirar, traducir, lanzar };
 
-function porQue(motivo: Motivo, suya: string, tarjeta: Tarjeta): string {
-  const esta = conPunto(tarjeta);
-  switch (motivo) {
-    case 'vale':
-      return `vale para una ${esta}`;
-    case 'otra-generacion':
-      return `no vale, porque una ${esta} es de otra generación`;
-    case 'mas-nueva':
-      return `no vale, porque pide una ${suya} y esta es una ${esta}`;
-    case 'solo-esa':
-      return `no vale, porque es solo para la ${suya}`;
-  }
-}
+const siVale = (motivo: Motivo, suya: string, tarjeta: Tarjeta): string =>
+  motivo === 'vale'
+    ? `vale para una ${conPunto(tarjeta)}`
+    : `no vale, porque ${porQueNoVale(motivo, suya, tarjeta)}`;
 
 function contarElFinal({
   final,
@@ -130,12 +121,12 @@ function narrar(suceso: Suceso): Narracion {
   switch (suceso.tipo) {
     case 'cubin':
       return {
-        texto: `El cubin \`sm_${suceso.cubin}\` ${porQue(suceso.motivo, conPunto(suceso.cubin), suceso.tarjeta)}.`,
+        texto: `El cubin \`sm_${suceso.cubin}\` ${siVale(suceso.motivo, conPunto(suceso.cubin), suceso.tarjeta)}.`,
       };
     case 'ptx': {
       const suya = suceso.virtual.replace(/^(\d)/u, '$1.');
       return {
-        texto: `No hay ningún cubin que valga y se mira el PTX. El de \`compute_${suceso.virtual}\` ${porQue(suceso.motivo, suya.replace('a', ''), suceso.tarjeta)}.`,
+        texto: `No hay ningún cubin que valga y se mira el PTX. El de \`compute_${suceso.virtual}\` ${siVale(suceso.motivo, suya.replace('a', ''), suceso.tarjeta)}.`,
       };
     }
     case 'acaba':

@@ -1,7 +1,15 @@
 /** Lo que se puede tocar: las traducciones del ejecutable, la tarjeta, el controlador y cómo ha acabado. */
 import type { PiezaViva } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Estado, Final } from './instrumento.ts';
-import { TARJETAS, conPunto, mirarCubin, mirarPtx, versionDeCuda, versionDePtx } from './reglas.ts';
+import {
+  TARJETAS,
+  conPunto,
+  mirarCubin,
+  mirarPtx,
+  porQueNoVale,
+  versionDeCuda,
+  versionDePtx,
+} from './reglas.ts';
 import type { Motivo, Tarjeta, Virtual } from './reglas.ts';
 
 type Datos = Pick<PiezaViva, 'nombre' | 'valor' | 'explicacion'> &
@@ -74,16 +82,22 @@ const FINALES: Readonly<Record<Final['tipo'], Pick<Datos, 'valor' | 'explicacion
 };
 
 function deUnaTraduccion(estado: Estado, una: Traduccion): Datos {
-  const { con } = estado;
+  const { con, final } = estado;
   const motivo = una.motivos[TARJETAS.indexOf(con.tarjeta)];
   const valen = TARJETAS.filter((_, lugar) => una.motivos[lugar] === 'vale').map(conPunto);
   const donde = `De las cinco tarjetas del dibujo, vale para ${valen.length === 1 ? 'la' : 'las'} ${new Intl.ListFormat('es').format(valen)}.`;
+  const suya = una.nombre.replace(/^\D+(\d)(\d+)a?$/u, '$1.$2');
+  let porQue = '';
+  if (una.mirada && motivo !== undefined && motivo !== 'vale')
+    porQue = `Aquí no vale, porque ${porQueNoVale(motivo, suya, con.tarjeta)}. `;
+  else if (!una.mirada && final?.tipo === 'con-cubin')
+    porQue = 'No se ha usado, porque hay un cubin que vale. ';
   return {
     nombre: una.esPtx ? `PTX ${una.nombre}` : `Cubin ${una.nombre}`,
     valor: una.mirada ? (motivo === 'vale' ? 'sí' : 'no') : '–',
     explicacion: una.esPtx
-      ? `${donde} Lo ha escrito CUDA ${versionDeCuda(con.compilador)}, en PTX ${versionDePtx(con.compilador)}.`
-      : donde,
+      ? `${porQue}${donde} Lo ha escrito CUDA ${versionDeCuda(con.compilador)}, en PTX ${versionDePtx(con.compilador)}.`
+      : `${porQue}${donde}`,
     ...(una.esPtx ? {} : { termino: 'cubin' }),
     relaciones:
       usada(estado) === una.id

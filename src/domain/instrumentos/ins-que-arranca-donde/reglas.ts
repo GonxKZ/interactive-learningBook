@@ -18,6 +18,19 @@ const generacion = (numero: number): number => Math.floor(numero / 10);
 
 export type Motivo = 'vale' | 'otra-generacion' | 'mas-nueva' | 'solo-esa';
 
+/** Por qué no vale algo que se compiló para la tarjeta `suya`, dicho de la que hay. */
+export function porQueNoVale(motivo: Exclude<Motivo, 'vale'>, suya: string, tarjeta: Tarjeta): string {
+  const esta = conPunto(tarjeta);
+  switch (motivo) {
+    case 'otra-generacion':
+      return `una ${esta} es de otra generación`;
+    case 'mas-nueva':
+      return `pide una ${suya} y esta es una ${esta}`;
+    case 'solo-esa':
+      return `es solo para la ${suya}`;
+  }
+}
+
 /** El primer número tiene que ser el mismo, y el segundo de la tarjeta, igual o mayor. */
 export function mirarCubin(cubin: Tarjeta, tarjeta: Tarjeta): Motivo {
   if (generacion(cubin) !== generacion(tarjeta)) return 'otra-generacion';

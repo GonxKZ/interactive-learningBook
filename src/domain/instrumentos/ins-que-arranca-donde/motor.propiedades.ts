@@ -117,3 +117,17 @@ it('cuenta por qué no vale cada cosa', () => {
     ]
   `);
 });
+
+describe('cada traducción dice por qué no se usa', () => {
+  const explica = (cambios: Partial<Configuracion>, id: string): string =>
+    motor.examinar(acabar(cambios), id)?.explicacion ?? '';
+
+  it.each<readonly [Partial<Configuracion>, string, string]>([
+    [{ cubins: [75], ptx: null }, 'ejecutable/cubin-75', 'una 8.9 es de otra generación'],
+    [{ cubins: [89], ptx: null, tarjeta: 86 }, 'ejecutable/cubin-89', 'pide una 8.9 y esta es una 8.6'],
+    [{ cubins: [], ptx: '90a' }, 'ejecutable/ptx', 'pide una 9.0 y esta es una 8.9'],
+    [{}, 'ejecutable/ptx', 'No se ha usado, porque hay un cubin que vale.'],
+  ])('%j, %s: %s', (cambios, id, dice) => {
+    expect(explica(cambios, id)).toContain(dice);
+  });
+});

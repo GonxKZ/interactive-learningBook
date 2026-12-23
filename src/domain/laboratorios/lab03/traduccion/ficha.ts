@@ -22,7 +22,7 @@ export const fichaDeTraduccion: FichaDeMesa = {
     'Las claves de protección, la traducción anidada de las máquinas virtuales y el aislamiento de las tablas del sistema operativo frente a Meltdown.',
     'En AArch64, los límites que pueden poner las tablas intermedias, la protección que impide al sistema operativo leer páginas de los programas y la regla que impide al sistema operativo ejecutar lo que un programa puede escribir.',
     'En Sv39, el procesador enciende él mismo los bits de acceso y de modificada. La especificación también permite que salte una excepción y los encienda el sistema operativo.',
-    'Si la TLB recuerda menos permisos de los que hay ahora en las tablas, aquí salta la excepción, como permite Intel. Un Zen 4 vuelve a leer las tablas y sigue.',
+    'Si el núcleo recuerda menos permisos de los que hay ahora en las tablas, aquí salta la excepción, como permite Intel. Un Zen 4 vuelve a leer las tablas y sigue.',
     'La TLB es la misma para los datos y para las instrucciones. En un Zen 4 son dos, y lo que aprende una no lo sabe la otra.',
     'Con PCID, escribir en CR3 borra también lo que se recordaba del proceso que llega, a no ser que se encienda el bit 63 del valor. Aquí se enciende siempre.',
     'En AArch64 los avisos van también por interrupción. Uno de verdad puede usar `TLBI` con el sufijo `IS`, que llega a los demás núcleos sin interrumpirlos.',

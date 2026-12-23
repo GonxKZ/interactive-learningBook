@@ -1,0 +1,10 @@
+bloque     = "{" , { sentencia } , "}" ;
+sentencia  = ligadura | asignacion | si | para | devuelve
+           | expresion , ";" ;
+ligadura   = ( "sea" | "var" ) , NOMBRE , [ ":" , tipo ] ,
+             "=" , expresion , ";" ;
+asignacion = NOMBRE , "=" , expresion , ";" ;
+si         = "si" , condicion , bloque , [ "sino" , ( si | bloque ) ] ;
+para       = "para" , NOMBRE , "en" , condicion , ".." , condicion ,
+             bloque ;
+devuelve   = "devuelve" , [ expresion ] , ";" ;

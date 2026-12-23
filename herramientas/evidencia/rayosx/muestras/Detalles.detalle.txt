@@ -1,0 +1,310 @@
+{
+  int[] datos;
+    flags: (0x0000)
+  int suma;
+    flags: (0x0000)
+  int resta;
+    flags: (0x0000)
+  static int cuenta;
+    flags: (0x0008) ACC_STATIC
+  Detalles();
+    flags: (0x0000)
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: aload_0
+         5: bipush        9
+         7: newarray       int
+         9: putfield      #7                  // Field datos:[I
+        12: return
+      LineNumberTable:
+        line 3: 0
+        line 4: 4
+      CharacterRangeTable:
+             4, 11,   1005,   101e,    1        //  4, 11,    4:05,    4:30, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      13     0  this   LDetalles;
+  void prueba(java.util.List<java.lang.Integer>, Detalles);
+    flags: (0x0000)
+    Code:
+         0: iconst_1
+         1: istore_3
+         2: iconst_2
+         3: istore        4
+         5: aload_1
+         6: aload_2
+         7: invokedynamic #13,  0             // InvokeDynamic #0:accept:(LDetalles;)Ljava/util/function/Consumer;
+        12: invokeinterface #17,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+        17: aload_1
+        18: aload_2
+        19: invokedynamic #23,  0             // InvokeDynamic #1:accept:(LDetalles;)Ljava/util/function/Consumer;
+        24: invokeinterface #17,  2           // InterfaceMethod java/util/List.forEach:(Ljava/util/function/Consumer;)V
+        29: aload_2
+        30: iload_3
+        31: putfield      #24                 // Field suma:I
+        34: aload_2
+        35: aload_1
+        36: iconst_0
+        37: invokeinterface #28,  2           // InterfaceMethod java/util/List.get:(I)Ljava/lang/Object;
+        42: checkcast     #32                 // class java/lang/Integer
+        45: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+        48: iload         4
+        50: iadd
+        51: putfield      #38                 // Field resta:I
+        54: return
+      LineNumberTable:
+        line 15: 0
+        line 16: 5
+        line 17: 17
+        line 18: 29
+        line 19: 54
+      CharacterRangeTable:
+             0,  1,   3c09,   3c13,    1        //  0,  1,   15:09,   15:19, statement
+             2,  4,   3c09,   3c1a,    1        //  2,  4,   15:09,   15:26, statement
+             5, 16,    401,   402f,    1        //  5, 16,    1:01,   16:47, statement
+            17, 28,    401,   4430,    1        // 17, 28,    1:01,   17:48, statement
+            29, 33,   4809,   4817,    1        // 29, 33,   18:09,   18:23, statement
+            34, 53,   4818,   4836,    1        // 34, 53,   18:24,   18:54, statement
+             0, 54,   3835,   4c06,    2        //  0, 54,   14:53,   19:06, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      55     0  this   LDetalles;
+            0      55     1 notas   Ljava/util/List;
+            0      55     2  otra   LDetalles;
+            2      53     3     x   I
+            5      50     4     y   I
+      LocalVariableTypeTable:
+        Start  Length  Slot  Name   Signature
+            0      55     1 notas   Ljava/util/List<Ljava/lang/Integer;>;
+  private static void lambda$prueba$1(Detalles, java.lang.Integer);
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: aload_0
+         1: getfield      #7                  // Field datos:[I
+         4: aload_1
+         5: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+         8: dup2
+         9: iaload
+        10: aload_1
+        11: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+        14: iadd
+        15: iastore
+        16: return
+      LineNumberTable:
+        line 17: 0
+      CharacterRangeTable:
+             0, 15,   441c,   4429,    1        //  0, 15,   17:28,   17:41, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      17     0  otra   LDetalles;
+            0      17     1     e   Ljava/lang/Integer;
+  private static void lambda$prueba$0(Detalles, java.lang.Integer);
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: aload_0
+         1: getfield      #7                  // Field datos:[I
+         4: aload_1
+         5: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+         8: aload_1
+         9: invokevirtual #34                 // Method java/lang/Integer.intValue:()I
+        12: iastore
+        13: return
+      LineNumberTable:
+        line 16: 0
+      CharacterRangeTable:
+             0, 12,   401c,   402d,    1        //  0, 12,   16:28,   16:45, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      14     0  otra   LDetalles;
+            0      14     1     e   Ljava/lang/Integer;
+}
+{
+  public static final Detalles$Pares NADA;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+  public static final Detalles$Pares ALGO;
+    flags: (0x4019) ACC_PUBLIC, ACC_STATIC, ACC_FINAL, ACC_ENUM
+  private static final Detalles$Pares[] $VALUES;
+    flags: (0x101a) ACC_PRIVATE, ACC_STATIC, ACC_FINAL, ACC_SYNTHETIC
+  public static Detalles$Pares[] values();
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+         0: getstatic     #10                 // Field $VALUES:[LDetalles$Pares;
+         3: invokevirtual #14                 // Method "[LDetalles$Pares;".clone:()Ljava/lang/Object;
+         6: checkcast     #15                 // class "[LDetalles$Pares;"
+         9: areturn
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+  public static Detalles$Pares valueOf(java.lang.String);
+    flags: (0x0009) ACC_PUBLIC, ACC_STATIC
+    Code:
+         0: ldc           #1                  // class Detalles$Pares
+         2: aload_0
+         3: invokestatic  #19                 // Method java/lang/Enum.valueOf:(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;
+         6: checkcast     #1                  // class Detalles$Pares
+         9: areturn
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      10     0  name   Ljava/lang/String;
+  private Detalles$Pares();
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: invokespecial #25                 // Method java/lang/Enum."<init>":(Ljava/lang/String;I)V
+         6: return
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   LDetalles$Pares;
+  int peso();
+    flags: (0x0000)
+    Code:
+         0: iconst_0
+         1: ireturn
+      LineNumberTable:
+        line 11: 0
+      CharacterRangeTable:
+             0,  1,   2c16,   2c1f,    1        //  0,  1,   11:22,   11:31, statement
+             0,  1,   2c14,   2c21,    2        //  0,  1,   11:20,   11:33, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       2     0  this   LDetalles$Pares;
+  private static Detalles$Pares[] $values();
+    flags: (0x100a) ACC_PRIVATE, ACC_STATIC, ACC_SYNTHETIC
+    Code:
+         0: iconst_2
+         1: anewarray     #1                  // class Detalles$Pares
+         4: dup
+         5: iconst_0
+         6: getstatic     #3                  // Field NADA:LDetalles$Pares;
+         9: aastore
+        10: dup
+        11: iconst_1
+        12: getstatic     #7                  // Field ALGO:LDetalles$Pares;
+        15: aastore
+        16: areturn
+      LineNumberTable:
+        line 8: 0
+      CharacterRangeTable:
+  static {};
+    flags: (0x0008) ACC_STATIC
+    Code:
+         0: new           #29                 // class Detalles$Pares$1
+         3: dup
+         4: ldc           #31                 // String NADA
+         6: iconst_0
+         7: invokespecial #32                 // Method Detalles$Pares$1."<init>":(Ljava/lang/String;I)V
+        10: putstatic     #3                  // Field NADA:LDetalles$Pares;
+        13: new           #33                 // class Detalles$Pares$2
+        16: dup
+        17: ldc           #35                 // String ALGO
+        19: iconst_1
+        20: invokespecial #36                 // Method Detalles$Pares$2."<init>":(Ljava/lang/String;I)V
+        23: putstatic     #7                  // Field ALGO:LDetalles$Pares;
+        26: invokestatic  #37                 // Method $values:()[LDetalles$Pares;
+        29: putstatic     #10                 // Field $VALUES:[LDetalles$Pares;
+        32: return
+      LineNumberTable:
+        line 9: 0
+        line 10: 13
+        line 8: 26
+      CharacterRangeTable:
+             0, 12,   2005,   2455,    1        //  0, 12,    8:05,    9:85, statement
+            13, 25,   2005,   282a,    1        // 13, 25,    8:05,   10:42, statement
+}
+{
+  int a;
+    flags: (0x0000)
+  java.lang.Runnable r;
+    flags: (0x0000)
+  private Detalles$Pares$1(java.lang.String, int);
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: invokespecial #1                  // Method Detalles$Pares."<init>":(Ljava/lang/String;I)V
+         6: aload_0
+         7: iconst_2
+         8: putfield      #7                  // Field a:I
+        11: aload_0
+        12: aload_0
+        13: invokedynamic #13,  0             // InvokeDynamic #0:run:(LDetalles$Pares$1;)Ljava/lang/Runnable;
+        18: putfield      #17                 // Field r:Ljava/lang/Runnable;
+        21: return
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+             6, 10,   2410,   241a,    1        //  6, 10,    9:16,    9:26, statement
+            11, 20,    401,   243a,    1        // 11, 20,    1:01,    9:58, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      22     0  this   LDetalles$Pares$1;
+  int peso();
+    flags: (0x0000)
+    Code:
+         0: aload_0
+         1: getfield      #7                  // Field a:I
+         4: ireturn
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+             0,  4,   2448,   2451,    1        //  0,  4,    9:72,    9:81, statement
+             0,  4,   2446,   2453,    2        //  0,  4,    9:70,    9:83, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       5     0  this   LDetalles$Pares$1;
+  private void lambda$$0();
+    flags: (0x1002) ACC_PRIVATE, ACC_SYNTHETIC
+    Code:
+         0: getstatic     #21                 // Field Detalles.cuenta:I
+         3: aload_0
+         4: getfield      #7                  // Field a:I
+         7: iadd
+         8: putstatic     #21                 // Field Detalles.cuenta:I
+        11: return
+      LineNumberTable:
+        line 9: 0
+      CharacterRangeTable:
+             0, 10,   242e,   2439,    1        //  0, 10,    9:46,    9:57, statement
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0      12     0  this   LDetalles$Pares$1;
+}
+{
+  private Detalles$Pares$2(java.lang.String, int);
+    flags: (0x0002) ACC_PRIVATE
+    Code:
+         0: aload_0
+         1: aload_1
+         2: iload_2
+         3: invokespecial #1                  // Method Detalles$Pares."<init>":(Ljava/lang/String;I)V
+         6: return
+      LineNumberTable:
+        line 10: 0
+      CharacterRangeTable:
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       7     0  this   LDetalles$Pares$2;
+  int peso();
+    flags: (0x0000)
+    Code:
+         0: iconst_3
+         1: ireturn
+      LineNumberTable:
+        line 10: 0
+      CharacterRangeTable:
+             0,  1,   281d,   2826,    1        //  0,  1,   10:29,   10:38, statement
+             0,  1,   281b,   2828,    2        //  0,  1,   10:27,   10:40, block
+      LocalVariableTable:
+        Start  Length  Slot  Name   Signature
+            0       2     0  this   LDetalles$Pares$2;
+}

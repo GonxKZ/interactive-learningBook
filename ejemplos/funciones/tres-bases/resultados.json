@@ -1,0 +1,38 @@
+{
+  "id": "funciones/tres-bases",
+  "huella": "553513be59b9a5f096266982373c34aea6e4099152f125ad765a7d9585c4046c",
+  "huellas": {
+    "manifiesto": "98d07f001ed0efe5a354ed4200e1d4963b3e675ea311ae3d9676c05e41b9a13a",
+    "archivos": [
+      {
+        "nombre": "bases.cpp",
+        "huella": "fdf59aaaf2b3deaf330104e1618219bfda0a3765dc07c9348b9d129699434b63"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:27:48.911Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra bases.cpp -o p && ./p && clang++ -std=c++23 -Wall -Wextra bases.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "girar 0\nsonar 8\nlucir 16\ngirar 0\nsonar 8\nlucir 16\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "sed -i 's/Pieza, Sonido, Luz/Sonido, Pieza, Luz/' bases.cpp && grep Enemigo bases.cpp | head -1 && g++ -std=c++23 -Wall -Wextra bases.cpp -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct Enemigo : Sonido, Pieza, Luz {};\ngirar 0\nsonar 8\nlucir 16\n",
+      "errores": ""
+    }
+  ]
+}

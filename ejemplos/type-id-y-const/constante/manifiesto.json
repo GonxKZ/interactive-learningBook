@@ -1,0 +1,28 @@
+{
+  "id": "type-id-y-const/constante",
+  "titulo": "Qué const se conoce al compilar",
+  "determinista": true,
+  "archivos": [
+    "constante.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "constante",
+      "titulo": "Cuatro preguntas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘mitad’ is not usable in a constant expression"
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "Cuatro preguntas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "not an integral constant expression"
+      }
+    }
+  ]
+}

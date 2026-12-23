@@ -36,13 +36,19 @@ function manchasDe(lineas: readonly LineaColoreada[]): readonly Mancha[] {
 
 const blancosDe = (texto: string): number => /^[ \t]*/u.exec(texto)?.[0].length ?? 0;
 
-/** Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con una sangría de cuatro. */
-export const PALABRA_LARGA = 36;
+/**
+ * Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con una sangría de cuatro.
+ * Con la letra del libro caben 36. Con la de repuesto, que es más ancha, 32.
+ */
+export const PALABRA_LARGA = 32;
 const CON_SANGRIA = 4;
+/** El nombre de una instrucción de la GPU va por partes, separadas por puntos: `mma.sync.aligned.m16n8k16.row.col.f32`. */
+const INSTRUCCION = /^\w+(?:\.\w+)+[,;]?$/u;
 
 /**
  * Dónde se puede partir una línea: detrás de un espacio y, en una palabra que no cabe en un móvil, detrás de una barra, de
- * un paréntesis que se abre o del `<` de una plantilla. En ningún otro sitio: `->`, `<<` y `!=` no se separan nunca.
+ * un paréntesis que se abre o del `<` de una plantilla. Una instrucción, detrás de un punto. En ningún otro sitio: `->`,
+ * `<<` y `!=` no se separan nunca.
  */
 export function cortesDe(texto: string): ReadonlySet<number> {
   const cortes = new Set<number>();
@@ -52,8 +58,8 @@ export function cortesDe(texto: string): ReadonlySet<number> {
       texto.slice(texto.lastIndexOf('\n', index) + 1, index).replaceAll('\t', '    '),
     );
     if (palabra.length + Math.max(0, sangria - CON_SANGRIA) <= PALABRA_LARGA) continue;
-    for (const corte of palabra.matchAll(/\/(?=[^/])|\((?=[^)])|(?<!<)<(?![<=>])/gu))
-      cortes.add(index + corte.index + 1);
+    const donde = INSTRUCCION.test(palabra) ? /\.(?=\w)/gu : /\/(?=[^/])|\((?=[^)])|(?<!<)<(?![<=>])/gu;
+    for (const corte of palabra.matchAll(donde)) cortes.add(index + corte.index + 1);
   }
   return cortes;
 }

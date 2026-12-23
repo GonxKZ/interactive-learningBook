@@ -98,7 +98,7 @@ class Cuenta {
     let total = this.#potencia();
     for (;;) {
       const ficha = this.#mira();
-      if (ficha === undefined || /^(?:[-+})\],]|\\r(?:ceil|floor))$/u.test(ficha)) return total;
+      if (ficha === undefined || /^(?:[-+})\],>]|\\r(?:ceil|floor))$/u.test(ficha)) return total;
       if (ficha === '/') {
         this.#coge();
         total /= this.#potencia();
@@ -134,6 +134,11 @@ class Cuenta {
         return this.#entre(')');
       case '{':
         return this.#entre('}');
+      case '[': {
+        // Los corchetes de Iverson: 1 si lo de dentro es verdad y 0 si no.
+        const uno = this.#entre('>');
+        return uno > this.#entre(']') ? 1 : 0;
+      }
       case '\\lceil':
         return Math.ceil(this.#entre('\\rceil'));
       case '\\lfloor':

@@ -1,0 +1,412 @@
+En <C id="multiplicar-matrices">el capítulo anterior</C>, un kernel que solo hacía `FFMA` llegaba a 21 billones de operaciones por segundo, y con eso dimos por medido el techo de esta GPU. La ficha de su familia dice otra cosa. El documento de NVIDIA sobre la arquitectura Ada trae la tabla de la RTX 4090, y donde uno espera una cifra de rendimiento hay más de una docena. La de los `float` es de 82,6 billones por segundo. Unas filas más abajo hay otra de 660,6, ocho veces más, en la misma tarjeta y a la misma frecuencia <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="págs. 29 y 30" />.
+
+La diferencia está en unas unidades que nuestros kernels no han tocado, los <Define id="tensor-core">Tensor Cores</Define>. Hay cuatro en cada SM <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 10" />. Solo saben hacer una cosa, multiplicar dos matrices pequeñas y sumar el resultado a otra, y casi todas las filas de la tabla dependen de con cuántos bits lo hagan.
+
+## Lo que cuesta dar una orden
+
+<Desarrolla tema="por-que-una-instruccion-de-matrices" />
+
+Una `FFMA` hace dos operaciones con tres números. Antes de hacerlas, el SM ha tenido que buscar la instrucción, decodificarla, elegir un warp y sacar los tres números de los registros, y después tiene que guardar el resultado. Todo eso gasta energía, y la cuenta en sí gasta poca.
+
+En las clases de arquitectura de Stanford lo estiman así. Con números de 16 bits, lo que rodea a una multiplicación con suma cuesta un 2000 % de lo que cuesta ella, o sea, veinte veces más. Si una sola instrucción multiplica dos vectores de cuatro números y suma los productos, baja al 500 %. Si multiplica dos matrices de 4 × 4, se queda en el 27 % <F id="17-2025-stanford-cs149-accelerators-tensor-cores" en="diap. 32" />. La instrucción cuesta parecido, pero ahora la pagan 64 multiplicaciones.
+
+Se puede ver en lo que consume. La GPU lleva un contador de la energía que ha gastado, y cuBLAS sabe multiplicar las mismas matrices de `float` de dos maneras. Una usa `FFMA`. La otra redondea los números a un formato más corto, TF32, y usa los Tensor Cores. En esta GPU las dos tienen casi el mismo máximo de operaciones por segundo.
+
+<Predice id="la-energia-de-tf32" pregunta="¿Cuánta energía gasta la multiplicación de 4096 × 4096 con los Tensor Cores, comparada con la de `FFMA`?">
+  <Opcion>La misma, porque se hacen las mismas operaciones</Opcion>
+  <Opcion correcta>Bastante menos, alrededor de un 60 %</Opcion>
+  <Opcion>Una vigésima parte, según la estimación de Stanford</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tensor-cores/julios" paso="medir" />
+
+La GPU gasta casi los mismos vatios en los cuatro casos. Con TF32 acaba antes, y por eso cada multiplicación sale por poco más de la mitad de julios. Las dos últimas filas usan formatos más cortos todavía, que veremos ahora.
+
+No es la vigésima parte porque el contador lo mide todo, y aquí hay también una memoria que leer, unas cachés y una GPU que gasta aunque no haga nada. Además, en TF32 los números que se multiplican tienen menos cifras, y eso ya abarata la cuenta. Las medidas bailan bastante de una vez a otra, así que quédate con el orden y no con los decimales.
+
+  </Respuesta>
+</Predice>
+
+## Un producto entre treinta y dos
+
+<Desarrolla tema="una-mma-en-un-warp" />
+
+La instrucción se llama `mma`, *matrix multiply-accumulate*. En PTX se escribe con el tamaño en el nombre. `mma.sync.aligned.m16n8k16` multiplica una matriz A de 16 × 16 por otra B de 16 × 8 y suma el resultado a una C de 16 × 8. Son 2048 multiplicaciones y otras tantas sumas en una instrucción.
+
+A tiene 256 números, y no caben en los registros de un hilo. La instrucción la ejecuta un <T id="warp">warp</T> entero, y las tres matrices están repartidas entre los 32 hilos. En esta disección puedes ver qué dice cada parte del nombre y qué registros pone cada hilo:
+
+<Diseccion id="dis-nombre-de-una-mma" />
+
+El reparto está escrito en el manual de PTX con unas fórmulas <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.16.5.8" />. Aquí están pasadas a C++:
+
+<Codigo ejemplo="tensor-cores/una-mma" archivo="una-mma.cu" region="reparto" />
+
+Para saber si las habíamos entendido, un programa coloca los números en los registros con esas tres funciones, ejecuta una sola `mma` y compara lo que sale con los tres bucles de siempre:
+
+<Salida ejemplo="tensor-cores/una-mma" paso="ejecutar" />
+
+El hilo 0 tiene ocho números de A, que están en las filas 0 y 8. Con ellos no puede calcular ningún resultado, porque a la fila 0 le faltan doce, que los tienen los hilos 1, 2 y 3. Por eso la instrucción lleva `.sync` en el nombre. Cada hilo espera ahí a los otros 31, y si alguno se ha ido por otra rama, el manual dice que el resultado queda sin definir <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.16.5.14" />.
+
+La lámina enseña el mismo reparto, con las matrices delante. Toca un hilo y verás qué números pone en cada una.
+
+<Lamina id="lam-una-mma-en-un-warp" />
+
+## No saber qué tienes en los registros
+
+<Desarrolla tema="wmma-y-mma-sync" />
+
+Colocar los números a mano es pesado y fácil de hacer mal. CUDA trae unas funciones de C++ que lo hacen por ti, en el espacio de nombres `wmma`. Lo que un warp tiene repartido se llama <Define id="fragmento-de-matriz">fragmento</Define>, y se usa como si fuera una variable:
+
+<Codigo ejemplo="tensor-cores/una-mma" archivo="una-mma.cu" region="wmma" />
+
+`load_matrix_sync` carga la matriz y la reparte. `mma_sync` multiplica. `store_matrix_sync` junta otra vez el resultado y lo escribe. Las tres las tienen que llamar los 32 hilos, con los mismos argumentos.
+
+A cambio de la comodidad, `wmma` no dice qué número le ha tocado a cada hilo, y avisa de que el reparto puede cambiar en otra arquitectura <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.11.1" />. Puedes recorrer los números de un fragmento para multiplicarlos todos por dos, porque para eso da igual cuáles sean. Lo que no puedes hacer es preguntar por el de la fila 3.
+
+Tampoco llega a todo. Sus tamaños son pocos y no trae el formato de 8 bits de coma flotante. Con `mma.sync`, escrita dentro del kernel con `asm`, están todos los tamaños y todos los formatos, y por eso CUTLASS usa esa <F id="17-2022-sun-dissecting-tensor-cores" en="pág. 3" />. Las dos acaban en las mismas instrucciones de SASS:
+
+<Salida ejemplo="tensor-cores/una-mma" paso="sass" />
+
+La de `wmma` multiplica matrices de 16 × 16 × 16, y como el hardware llega hasta 16 × 8 × 16, el compilador pone dos. La misma traducción la vieron en 2022 Wei Sun y sus compañeros en las GPU Ampere <F id="17-2022-sun-dissecting-tensor-cores" en="pág. 3" />. Con otros formatos cambia el nombre de la instrucción, pero la idea es la misma:
+
+<Salida ejemplo="tensor-cores/caudal" paso="sass" />
+
+`HMMA` es la de coma flotante de 16 bits, y también la de TF32. `QMMA` es la de 8 bits e `IMMA`, la de enteros. Aquí las puedes ver dentro de su bucle:
+
+<RayosX id="rx-hmma-en-sass" />
+
+## Números que caben en un byte
+
+<Desarrolla tema="formatos-de-coma-flotante-pequenos" />
+
+Un <C id="coma-flotante">número de coma flotante</C> tiene un signo, unos bits de exponente que dicen de qué tamaño es y unos bits de mantisa que dicen sus cifras. En un `float` son 8 de exponente y 23 de mantisa. Si los números son más cortos, en los mismos registros caben más y por la memoria pasan más deprisa, y lo que hay que decidir es de cuál de los dos se quita.
+
+<Salida ejemplo="tensor-cores/formatos" paso="tabla" />
+
+La columna `tras el 1 va` es el número que sigue al 1, y dice con cuánto detalle se cuenta. En FP16 es 1,00098. En la variante e4m3 de FP8 es 1,125, así que entre 1 y 2 solo hay siete números.
+
+FP16 le quita al `float` tres bits de exponente, y su número más grande es 65 504. BF16 se queda con los 8 y paga con la mantisa. Llega tan lejos como un `float`, con dos o tres cifras decimales buenas. <Define id="tf32">TF32</Define> tiene el exponente de un `float` y la mantisa de FP16. Son 19 bits, pero cada número se guarda en 32, así que no ahorra memoria. Las matrices siguen siendo de `float` y se redondean cuando van a multiplicarse.
+
+<Define id="fp8">FP8</Define> son dos formatos. El e5m2 tiene el alcance de FP16 con dos bits de mantisa. El e4m3 cambia un bit de exponente por uno de mantisa, y para no quedarse corto renuncia a los infinitos y gasta esos códigos en números normales <F id="17-2026-nvidia-ptx-isa-9-5" en="§5.2.3" />. Por eso llega a 448 y no a 240. Los de seis y cuatro bits los trajo Blackwell. En FP4 los números positivos son 0,5, 1, 1,5, 2, 3, 4 y 6, y no hay más.
+
+Con tan pocos, los datos hay que escalarlos antes de guardarlos. Si los números de una matriz están entre 0 y 0,001, en FP8 e4m3 acaban casi todos en cero. Se multiplican por mil, se guarda aparte ese mil, y al final se divide el resultado.
+
+En esta mesa puedes escribir un número y verlo en todos los formatos a la vez, con sus bits y con lo que se ha perdido:
+
+<Instrumento id="ins-formatos-de-coma-flotante" />
+
+## Lo que da cada formato
+
+<Desarrolla tema="caudal-por-formato" />
+
+Para medir el máximo hace falta un kernel que no lea nada. Cada warp lleva cuatro matrices de resultados en registros y va encadenando `mma` sobre ellas:
+
+<Codigo ejemplo="tensor-cores/caudal" archivo="caudal.cu" region="kernel" />
+
+La GPU sube la frecuencia a medida que trabaja, así que los ocho kernels se lanzan por turnos sesenta veces y se apunta el mejor intento de cada uno.
+
+En la lista hay formatos que se multiplican igual y se suman distinto. Los productos de dos números de FP16 se pueden ir sumando en FP32 o en FP16. Las multiplicaciones son las mismas, y de la suma solo cambia el formato en el que se guarda.
+
+<Predice id="sumar-en-fp16" pregunta="¿Cuánto sube el caudal en esta GPU si los productos de FP16 se suman en FP16 y no en FP32?">
+  <Opcion>Nada, porque las multiplicaciones son las mismas</Opcion>
+  <Opcion>Un poco, porque hay menos bits que mover</Opcion>
+  <Opcion correcta>Se dobla</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tensor-cores/caudal" paso="medir" />
+
+De 46 billones por segundo pasa a 91. Con FP8 ocurre otra vez, de 92 a 181.
+
+En las GPU de centro de datos es distinto. Sun midió una A100 y daba lo mismo sumar de una manera que de otra. Después midió una RTX 3070 Ti, que es de la misma arquitectura y se vende para jugar, y ahí sumar en FP32 iba a la mitad <F id="17-2022-sun-dissecting-tensor-cores" en="pág. 7" />. El documento de Ada da también la mitad para la RTX 4090 <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 30" />. No hemos encontrado dónde explica NVIDIA la razón.
+
+  </Respuesta>
+</Predice>
+
+Ya se puede contestar de dónde salen los 180 billones. Son multiplicaciones de números de 8 bits, y si son de coma flotante hay que sumarlas en FP16. Cuando alguien da los TFLOPS de una GPU sin decir de qué formato y sumando en cuál, la misma tarjeta puede tener veintiuno o ciento ochenta.
+
+En la tabla llama la atención TF32, que solo va algo más de un 10 % por encima de las `FFMA`. Sobre el papel empatan <F id="17-2022-nvidia-ada-lovelace-whitepaper" en="pág. 30" />. Lo que gana cuBLAS con TF32 en el capítulo anterior no viene de que la unidad sea más rápida, sino de que una instrucción trae trabajo para mucho rato y es fácil tenerla ocupada.
+
+## Un warp, una cadena y un cronómetro
+
+<Desarrolla tema="medir-una-unidad-de-matrices" />
+
+El caudal no dice cuánto tarda una instrucción sola. Para saberlo se mide como lo hicieron Sun y sus compañeros. Se pone un warp en un SM y se encadenan las `mma`, cada una sumando sobre el resultado de la anterior, para que ninguna pueda empezar antes de que acabe la de delante. Después se añaden cadenas independientes en el mismo warp, y después más warps <F id="17-2022-sun-dissecting-tensor-cores" en="págs. 5 y 6" />.
+
+<Salida ejemplo="tensor-cores/caudal" paso="latencia" />
+
+Empieza por la primera tabla. Una cadena sola tarda 33 ciclos por instrucción, y esa es la <T id="latencia">latencia</T>. Con dos cadenas la vuelta dura 64, así que la segunda ha tenido que esperar a que la unidad quedara libre. Un Tensor Core está ocupado 32 ciclos con cada `mma` de estas. Como la latencia es casi igual, a un warp con una sola cadena le basta para llenar el suyo, y con cuatro warps se llenan los cuatro.
+
+Sumando en FP16, la latencia baja a 24 ciclos y la unidad se libera a los 16. Ahí una cadena no basta, porque deja ocho ciclos vacíos de cada veinticuatro, y hacen falta dos.
+
+Son casi los números que publicó Sun para la RTX 3070 Ti, 33 y 24 ciclos, y unas 250 y 507 multiplicaciones por ciclo en cada SM <F id="17-2022-sun-dissecting-tensor-cores" en="tabla 4" />. Entre las dos hay una generación.
+
+<Nota titulo="Cero ciclos">
+
+La primera versión de este programa decía que la cadena de FP16 tardaba 0,0 ciclos. Para que el compilador no borre un bucle cuyo resultado no usa nadie, al final se comprueba si la suma vale algo improbable, y habíamos puesto 1,5. Los registros de esa versión son enteros. El compilador dedujo que una suma de enteros no puede valer 1,5, quitó la comprobación y detrás de ella las 1024 instrucciones, aunque llevaran `volatile`. Con un 3 las respeta. Cuando un cronómetro da un resultado demasiado bueno, lo primero es mirar el SASS y contar las instrucciones que quedan.
+
+</Nota>
+
+## Multiplicar con pocos bits y sumar con muchos
+
+<Desarrolla tema="precision-mixta" />
+
+Usar un formato para multiplicar y otro más largo para sumar se llama <Define id="precision-mixta">precisión mixta</Define>. Tiene su lógica, porque el problema está en la suma. Cada resultado de una matriz de 4096 junta 4096 productos y se redondea 512 veces, ya que los productos entran de ocho en ocho, como verás en un ejercicio. Mientras tanto la suma crece. Cuando vale 1000, en FP16 los números van de medio en medio, y ocho productos que sumen 0,2 no la mueven.
+
+Hemos multiplicado dos matrices de 4096 × 4096 con números al azar entre −1 y 1 en seis formatos. Para saber cuánto se equivoca cada uno, mil resultados se han calculado también en `double`. La columna de error es la peor de esas mil diferencias, comparada con el tamaño que suelen tener los resultados.
+
+<Predice id="el-error-de-sumar" pregunta="¿Cuántas veces crece el error de sumar si los productos de FP16 se suman en FP16 y no en FP32?">
+  <Opcion>Dos veces, porque la suma tiene la mitad de bits</Opcion>
+  <Opcion>Unas diez veces</Opcion>
+  <Opcion correcta>Varios cientos de veces</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tensor-cores/precision" paso="con-signo" />
+
+Mira la última columna. Sumando en FP32, el resultado que peor sale se equivoca en cuatro cienmilésimas. Sumando en FP16 se equivoca en dos centésimas, casi quinientas veces más.
+
+  </Respuesta>
+</Predice>
+
+Hay algo raro en la primera fila de la tabla. La multiplicación con `FFMA` también suma en FP32 y se equivoca siete veces menos que la de FP16 que suma en FP32. Se puede preguntar por qué con una sola instrucción. Partimos de 8 388 608, que es 2²³ y donde los `float` empiezan a ir de uno en uno, y le sumamos unos pocos productos pequeños:
+
+<Salida ejemplo="tensor-cores/redondeo" paso="ejecutar" />
+
+Las FMA van de una en una, y cada una redondea al número más cercano. El Tensor Core suma ocho productos de golpe, y eso le ayuda con los de 0,5, que las FMA pierden todos. Pero antes de sumarlos corta cada uno. Aquí se queda con las mitades y tira lo que sobra, así que cuatro de 0,25 no suman nada, y de cada 0,96 solo cuenta 0,5.
+
+La regla completa es corta. De la suma y los ocho productos se mira el más grande, y todos se cortan a 24 bits por debajo de él. Se suman, y el resultado se corta a las 24 cifras de un `float`. El tamaño de un producto se saca sumando los exponentes de sus dos factores, sin mirar el resultado:
+
+<Codigo ejemplo="tensor-cores/redondeo" archivo="regla.cu" region="regla" />
+
+La hemos comparado con la GPU en casos al azar:
+
+<Salida ejemplo="tensor-cores/redondeo" paso="regla" />
+
+<Epi c="observacion">Acierta en los 16 000 casos, y cortar solo la suma no basta.</Epi> Lo hemos probado con FP16 sumando en FP32. Cortar tira siempre hacia cero, de modo que con números positivos la suma se va quedando corta, mientras que los errores de redondear al más cercano se compensan en parte.
+
+La columna `todo` es lo que verías tú si partes de matrices de `float`. Cuenta también lo que se perdió al pasarlas al formato corto, y con eso cambia el orden. En FP16 con la suma en FP32 casi todo el error es de haber redondeado los datos, y sumar mejor ya no lo arregla. BF16 suma igual de bien, pero sus datos tienen tres bits menos y el error es ocho o nueve veces mayor. Con FP8 llega al 12 %.
+
+### Cuando la suma no cabe
+
+FP16 tiene otro límite, y no avisa con un error pequeño. Pasados los 65 504 no hay más números, y lo que se guarda es infinito. Con datos de los dos signos no se ve, porque las sumas se quedan cerca de cero. Con números positivos sí. Aquí las matrices tienen números entre 0 y el que dice la primera columna:
+
+<Salida ejemplo="tensor-cores/desbordar" paso="positivos" />
+
+Si van de 0 a 8, cada producto vale 16 de media, y 4096 productos suman unos 65 536. Es justo el límite. La mitad de los resultados se pasan y la otra mitad no. Con 7,9 fallan uno de cada treinta, que es lo peor que puede pasar, porque se nota menos.
+
+El manual de PTX promete que con la suma en FP16 los productos se hacen al menos en FP32 y se acumulan al menos en FP16 <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.16.5.14" />. El orden en que se suman y la manera de redondear quedan sin especificar, así que lo que hemos visto aquí puede cambiar en otra GPU.
+
+## La escalera otra vez
+
+<Desarrolla tema="la-escalera-con-tensor-cores" />
+
+El kernel más corto con `wmma` cabe en veinte líneas. Cada warp calcula una tesela de 16 × 16 y lee de la memoria global los fragmentos de A y de B:
+
+<Codigo ejemplo="tensor-cores/escalera" archivo="kernels.cu" region="ingenua" />
+
+Da 10,6 billones de operaciones por segundo, con una unidad que puede hacer 46. Es menos de lo que daba el mejor kernel de `FFMA` del capítulo anterior. Una unidad más rápida no arregla nada si lo que falta son datos, y aquí cada número que se lee sirve para dieciséis multiplicaciones.
+
+Lo que hay que hacer ya lo sabes. Una <T id="tesela-de-bloque">tesela de bloque</T> de 128 × 128, los trozos de A y de B en la <T id="memoria-compartida-de-bloque">memoria compartida</T>, y dentro de cada warp varios fragmentos de resultado, para que cada fragmento que se carga sirva para varias multiplicaciones:
+
+<Codigo ejemplo="tensor-cores/escalera" archivo="kernels.cu" region="multiplicar" />
+
+Con <T id="tesela-de-warp">teselas de warp</T> de 64 × 32 hacen falta seis cargas para ocho multiplicaciones. Con 64 × 64 son ocho para dieciséis. También hay un paso que esta vez no hace falta. La instrucción que carga los fragmentos, `ldmatrix`, puede trasponerlos por el camino, así que las dos matrices se quedan guardadas por filas <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.16.5.15" />.
+
+Los dos últimos peldaños son el doble búfer y el tamaño del tramo de K, y se entienden mejor juntos. Con dos búferes, los tramos de 16 van algo mejor que los de 32.
+
+<Predice id="tramos-cortos-sin-bufer" pregunta="¿Y si los tramos son de 16 pero hay un solo búfer?">
+  <Opcion>Va igual de bien, porque lee los mismos bytes</Opcion>
+  <Opcion>Va igual que con tramos de 32 y un búfer</Opcion>
+  <Opcion correcta>Va peor que con tramos de 32 y un búfer</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tensor-cores/escalera" paso="medir" />
+
+Con un solo búfer, cada tramo paga una espera a la memoria global. Si los tramos son la mitad de largos hay el doble de esperas, y el caudal cae a 30. Con dos búferes la espera transcurre mientras se multiplica, y ya no importa cuántas haya.
+
+  </Respuesta>
+</Predice>
+
+Del primer kernel al mejor el caudal casi se multiplica por cuatro, sin cambiar de instrucción. Queda a un 6 % de cuBLAS, y cuBLAS queda a otro 6 % del máximo. Nsight Systems dice que el kernel que elige la biblioteca usa también teselas de 128 × 128 y cuatro warps. No sabemos de dónde saca lo que nos falta.
+
+## Pedírselo a cuBLAS
+
+<Desarrolla tema="llamar-a-cublas-en-fp16" />
+
+`cublasSgemm` solo admite `float`. Para lo demás está `cublasGemmEx`, que recibe el tipo de cada matriz por separado y, además, el tipo de cálculo <F id="17-2026-nvidia-cublas-13-5" en="§2.8.12" />:
+
+<Codigo ejemplo="tensor-cores/precision" archivo="precision.cu" region="gemmex" />
+
+El tipo de cálculo es donde se suma. `CUBLAS_COMPUTE_32F` con matrices de FP16 suma en FP32, y `CUBLAS_COMPUTE_16F` suma en FP16. Ojo con α y β, que van en el formato de la suma. Si pasas la dirección de un `float` donde espera un `half`, cuBLAS lee los dos primeros bytes, que en un 1 son cero. La llamada dice que todo ha ido bien y C sale llena de ceros.
+
+Si tus matrices son de `float` y no quieres tocarlas, hay un tipo de cálculo, `CUBLAS_COMPUTE_32F_FAST_TF32`, que las redondea por el camino. Con FP8 hay que pasar a cuBLASLt, la versión con más mandos de la misma biblioteca, que <C id="bibliotecas-de-gpu">verás más adelante</C>.
+
+Con la tabla de los errores ya se puede elegir. Sumar en FP32 con datos de FP16 da el error de TF32, el doble de caudal y la mitad de memoria, así que suele ser lo primero que hay que probar. BF16 cuesta lo mismo y se equivoca más, y se justifica si hay números por encima de 65 504 o tan pequeños que en FP16 se quedarían sin cifras. Sumar en FP16 tiene sentido si un 2 % te da igual y sabes que ninguna suma se va a pasar.
+
+## Comprobar lo que sale
+
+<Desarrolla tema="verificar-con-formatos-pequenos" />
+
+Con `float`, en el capítulo anterior, se podían comparar los bits. Aquí no coincide nada y hay que decidir qué error es normal. Hemos usado esta receta:
+
+<Codigo ejemplo="tensor-cores/precision" archivo="precision.cu" region="referencia" />
+
+La referencia se calcula en `double` y en la CPU, pero solo para mil posiciones al azar, porque las 16 millones serían 68 700 millones de productos. Y el error se divide por el tamaño típico de los resultados, no por cada resultado. Con números de los dos signos siempre hay alguno que cae casi en cero, y dividir por él da un error enorme que no significa nada.
+
+Después hay que repetirlo con otros datos. Con números positivos la misma tabla cambia:
+
+<Salida ejemplo="tensor-cores/precision" paso="positivos" />
+
+Los resultados son mucho mayores y el error de haber redondeado los datos se reparte, así que FP8 parece casi bueno. En cambio, la suma en FP16 sigue cerca del 1 %, y es la peor de la tabla. Quien pruebe solo con unos datos saca la conclusión contraria a quien pruebe con los otros.
+
+Queda un fallo que no se ve ni con esas dos pruebas. Las matrices de este programa están hechas aposta. Cada resultado suma 80 000 con la primera mitad de los productos y los vuelve a restar con la segunda, así que el resultado bueno es cero. A cuBLAS le pedimos que calcule en FP32 y guarde en FP16.
+
+<Predice id="ochenta-mil-y-vuelta" pregunta="¿Qué hay en C al acabar?">
+  <Opcion>Ceros, porque los 80 000 caben de sobra en FP32</Opcion>
+  <Opcion>Números pequeños que no son cero, por el redondeo</Opcion>
+  <Opcion correcta>Infinitos en todas las posiciones</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="tensor-cores/desbordar" paso="por-la-mitad" />
+
+El resultado es de 256 × 256 y son pocas teselas para 36 SM. cuBLAS hace entonces un <T id="reparto-de-k">reparto de K</T>, con un bloque para la primera mitad de los productos y otro para la segunda. Cada uno suma en FP32, pero lo que se escribe en C es ya FP16, y 80 000 no cabe. Al infinito que ha quedado se le suman después los −80 000 del otro, y sigue siendo infinito.
+
+La documentación lo cuenta y da la salida, un modo que obliga a juntar las partes en el formato de cálculo <F id="17-2026-nvidia-cublas-13-5" en="§2.1.10" />:
+
+<Codigo ejemplo="tensor-cores/desbordar" archivo="por-la-mitad.cu" region="modo" />
+
+  </Respuesta>
+</Predice>
+
+Que la suma sea en FP32 no basta para estar a salvo, si por el camino se guarda en otra cosa. Y el fallo aparece o no según el tamaño. Con matrices de 128 × 128, el mismo programa se queda a cuatro milésimas del cero.
+
+## Cuatro warps juntos
+
+<Desarrolla tema="wgmma-en-hopper" />
+
+Lo que queda del capítulo no lo podemos ejecutar. Esta GPU es Ada, y las dos generaciones siguientes cambiaron la manera de lanzar estas instrucciones. Lo contamos con el manual de PTX delante y con las medidas de otros.
+
+Has visto que un warp guarda en registros las sumas a medias, los fragmentos de A y los de B. En nuestro mejor kernel cada hilo usa unos 200 registros, y el máximo son 255. Si la unidad quiere teselas más grandes, los operandos tienen que salir de ahí.
+
+En Hopper, la GPU de centro de datos de 2022, la instrucción se llama `wgmma` y la ejecuta un <Define id="grupo-de-warps">grupo de warps</Define>, que son cuatro seguidos <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.17.1" />. Los resultados siguen en registros, ahora entre 128 hilos. B se lee directamente de la memoria compartida, y A puede venir de cualquiera de los dos sitios <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.17.5.1" />. Con una sola instrucción se llega a multiplicar 64 × 256 × 16.
+
+El otro cambio es que no se espera. `wgmma.mma_async` la deja en marcha y los hilos siguen. Cuando has lanzado unas cuantas las cierras en un grupo con `commit_group`, y más tarde esperas a ese grupo con `wait_group` <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.17.7" />. Mientras tanto, los registros de los resultados no se pueden tocar. Es lo mismo que hacías con el doble búfer, con la espera escrita en el programa.
+
+## Un hilo lanza y los demás hacen otra cosa
+
+<Desarrolla tema="tcgen05-y-tmem-en-blackwell" />
+
+En Blackwell los resultados a medias también salen de los registros. Hay una memoria nueva dentro del chip, solo para estas unidades, la <Define id="memoria-de-tensores">memoria de tensores</Define> o TMEM. Tiene 512 columnas y 128 filas de 32 bits <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.18.1" />, que son 256 KiB, tanto como todos los registros de un SM de los nuestros. La reserva y la libera el programa.
+
+Con las tres matrices fuera de los registros, ya no hace falta que cada hilo ponga su parte. `tcgen05.mma` la lanza un hilo solo, y el manual lo subraya comparándola con las dos anteriores <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.18.10.10.1" />. Los demás pueden dedicarse a traer datos o a preparar el siguiente paso.
+
+A cambio, un kernel escrito con `wgmma` no sirve en Blackwell y hay que rehacerlo <F id="17-2025-jarmusch-dissecting-blackwell-microbenchmarks" en="pág. 3" />. En la diapositiva de Stanford que explica estas instrucciones hay una nota al margen, «Not your father’s CUDA» <F id="17-2025-stanford-cs149-accelerators-tensor-cores" en="diap. 45" />.
+
+También trae los formatos de seis y de cuatro bits. Aaron Jarmusch y Sunita Chandrasekaran midieron una B200, <Hito id="ms-2025-jarmusch-blackwell-microbenchmarks">una de esas GPU</Hito>. Con FP16 daba 1930 billones de operaciones por segundo, con FP8 el doble, y con FP4 otra vez el doble, 7700 <F id="17-2025-jarmusch-blackwell-architectural-analysis" en="tabla VII" />. La RTX 5080 tiene la misma arquitectura en su versión para jugar, y ahí FP4 y FP6 funcionan con la `mma.sync` de siempre. Las instrucciones `tcgen05` todavía no estaban cuando la midieron <F id="17-2025-jarmusch-dissecting-blackwell-microbenchmarks" en="tabla IV" />.
+
+## Casi todo el cálculo está ahí
+
+<Desarrolla tema="casi-todo-el-calculo-esta-ahi" />
+
+En esta GPU, las `FFMA` dan 21 billones y los Tensor Cores llegan a 181. En una de centro de datos la proporción es más exagerada. Una H100 da 67 billones con `float` y 989 con FP16 en los Tensor Cores <F id="17-2025-stanford-cs149-accelerators-tensor-cores" en="diap. 41" />. En los mismos apuntes hay una gráfica con la parte de los TFLOPS que está en estas unidades, y en las últimas generaciones pasa del 95 % <F id="17-2025-stanford-cs149-accelerators-tensor-cores" en="diap. 43" />.
+
+Para un programa eso quiere decir que, si no multiplica matrices, está usando la parte pequeña de la tarjeta. Una <T id="reduccion-paralela">reducción</T>, <C id="scan-e-histograma">un histograma</C> o una ordenación no pasan por ahí. A veces se puede reescribir. Aplicar el mismo filtro a muchas imágenes, o comparar cada elemento de una lista con todos los de otra mediante un producto escalar, son multiplicaciones de matrices si juntas los datos en lotes. Otras veces la forma no encaja, y la cifra de la caja no te sirve de nada.
+
+Hay un cálculo que encaja casi entero, el de los modelos de lenguaje, y que además tiene un problema de memoria muy parecido al de este capítulo. Es <C id="tensor-cores-y-atencion">el que viene ahora</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-ffma-son" titulo="Cuántas instrucciones se ahorra" tipo="lapiz">
+
+¿Cuántas `FFMA` de un warp hacen falta para lo que hace una `mma.m16n8k16`? ¿Y para una de FP8, que es `m16n8k32`? Con los ciclos de la tabla de latencias, calcula después cuántas `FFMA` lanza una partición en el tiempo en que su Tensor Core hace una `mma` de FP16 que suma en FP32.
+
+<Pista>
+
+Una `FFMA` de un warp son 32 multiplicaciones con suma, y una partición puede empezar una en cada ciclo.
+
+</Pista>
+
+<Solucion>
+
+Son 16 · 8 · 16 = 2048 multiplicaciones con suma. Entre 32 salen 64 instrucciones. Con FP8 son 4096, y 128 instrucciones.
+
+El Tensor Core está ocupado 32 ciclos con cada `mma`. En ese rato la partición puede lanzar 32 `FFMA`, la mitad de las 64 que harían falta. Por eso el caudal de la tabla es el doble, 46 contra 21 o 23. Con TF32 la instrucción es `m16n8k8`, con la mitad de productos, y salen empatadas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-la-4090-a-esta" titulo="De la ficha de otra a la tuya" tipo="lapiz">
+
+La RTX 4090 tiene 128 SM y su ficha usa una frecuencia de 2520 MHz. Con los 660,6 billones de FP8 sumando en FP16, calcula cuántas multiplicaciones con suma hace cada SM en un ciclo. Después predice lo que da esta GPU, que tiene 36 SM y trabaja a unos 2500 MHz, y compáralo con la medida.
+
+<Solucion>
+
+660,6 · 10¹² entre 128 SM, entre 2,52 · 10⁹ ciclos y entre dos operaciones son 1024 multiplicaciones por ciclo y SM. Cada uno de los cuatro Tensor Cores hace 256.
+
+Con 36 SM a 2500 MHz salen 1024 · 2 · 36 · 2,5 · 10⁹ = 184 billones. Medimos 181. La arquitectura es la misma, y lo que cambia entre una tarjeta y otra es cuántos SM hay y a qué frecuencia van.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="matrices-de-unos" titulo="Una suma que se atasca" tipo="codigo">
+
+Llena A, B y C de unos y ceros para que cada `mma` sume 16 a todos los resultados, y repítela muchas veces sumando en FP16. ¿En qué número se queda la suma? Haz la cuenta antes de ejecutarlo, y si no coincide busca por qué.
+
+<Codigo ejemplo="tensor-cores/unos" archivo="unos.cu" region="kernel" />
+
+<Pista>
+
+En FP16, a partir de 16 384 los números van de 16 en 16, y a partir de 32 768, de 32 en 32. Cuando una suma cae justo en medio de dos números, se queda con el que tiene la mantisa par.
+
+</Pista>
+
+<Solucion>
+
+La cuenta fácil dice 32 768. Hasta ahí, sumar 16 lleva a un número que existe. Pasado ese punto, el 32 784 cae en medio de dos, se redondea al par y la suma vuelve a 32 768 para siempre.
+
+<Salida ejemplo="tensor-cores/unos" paso="unos" />
+
+Se atasca antes, en 16 384. Desde ahí, sumar 16 debería dar 16 400, que existe. Sumar 8 no, porque cae en medio. Eso hace pensar que la instrucción no suma los dieciséis productos de una vez. Se puede probar con una sola `mma` que parta de 16 384 y sume 16 de varias maneras:
+
+<Salida ejemplo="tensor-cores/unos" paso="dos-mitades" />
+
+Con los ocho primeros productos a 2 y los demás a 0, sale 16 400. Si el 16 está repartido entre las dos mitades, se pierde. Las dos últimas líneas enseñan que en FP16 no corta. Ocho unos sobre 16 400 caen en medio de dos números, y el resultado sube a 16 416, que es el de la mantisa par. <Epi c="observacion">En esta GPU, la `mma` de K = 16 que suma en FP16 redondea dos veces al más cercano, una cada ocho productos.</Epi> El manual no lo dice, pero deja sitio para que sea así, porque avisa de que el orden de las sumas no está especificado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sumar-un-vector-con-matrices" titulo="Un vector disfrazado de matriz" tipo="diseno">
+
+Quieres sumar un vector de mil millones de números con los Tensor Cores. ¿Qué pondrías en A, en B y en C? ¿Qué parte del trabajo de cada instrucción se aprovecha? Di después si le ganaría a la reducción con `FFMA`, y qué es lo que decide.
+
+<Pista>
+
+Multiplicar por una matriz de unos suma las filas.
+
+</Pista>
+
+<Solucion>
+
+El vector va en A, de 256 en 256 números, y B se llena de unos. Cada resultado es la suma de una fila de A, así que salen 16 sumas distintas. Pero C tiene ocho columnas y las ocho dicen lo mismo. De las 2048 multiplicaciones sirven 256, una de cada ocho.
+
+Aun así, 256 números sumados en 32 ciclos son ocho por ciclo en cada partición, y con sumas corrientes una partición hace 32. Pierde por cuatro. Y ninguna de las dos cosas importa mucho, porque en <C id="reduccion">una reducción</C> de mil millones de números lo que frena es leerlos de la memoria. Donde sí se gana es guardándolos en FP16, que ocupan la mitad.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="lo-que-cabe-en-tmem" titulo="La tesela más grande" tipo="lapiz">
+
+En Blackwell las sumas a medias van en la memoria de tensores, que tiene 512 columnas y 128 filas de 32 bits. ¿De qué tamaño es la mayor tesela cuadrada de resultados en FP32 que cabe? En nuestra GPU, un bloque de cuatro warps lleva 128 × 128. ¿Cuántos registros de cada hilo ocupan solo esas sumas, y cuántos ocuparían con la tesela de Blackwell?
+
+<Solucion>
+
+512 · 128 son 65 536 números, y una tesela cuadrada con esos es de 256 × 256.
+
+Aquí, 128 × 128 resultados entre 128 hilos son 128 registros por hilo, la mitad de los que puede tener. Con 256 × 256 serían 512 registros por hilo, el doble del máximo. Con esa tesela no se podría ni compilar.
+
+</Solucion>
+
+</Ejercicio>

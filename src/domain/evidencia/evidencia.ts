@@ -239,7 +239,8 @@ export interface DatoEnMemoria {
   /**
    * Su dirección menos la del origen de su región: el primer byte del bloque o de la sección y, en la
    * pila, el byte que sigue al marco más antiguo, así que ahí es negativo. Las direcciones absolutas
-   * cambian en cada ejecución. `null` si el lenguaje no deja saberla, como en Python.
+   * cambian en cada ejecución. `null` si el lenguaje no deja saberla, como en Python, o si no está en su
+   * marco, como lo que ve un cierre de Rust de quien lo escribió.
    */
   readonly desplazamiento: number | null;
   /** Lo que ocupa; `null` si el lenguaje no deja saberlo. Un 0 es que no ocupa nada. */

@@ -1,0 +1,29 @@
+{
+  "id": "categorias-de-valor/elegir",
+  "huella": "94c6c0079fd39a8b494bd3b713d9f2183c40a908a0fb4d1c875fa001447c599b",
+  "huellas": {
+    "manifiesto": "58942a302028d7a516a73516d548452544c4e7949e0f5eb0eb41996e4ce6ccea",
+    "archivos": [
+      {
+        "nombre": "elegir.cpp",
+        "huella": "471423247744aa28a53ce5d48539ab2b18daf675a376461eed3546ea65116129"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:27:24.816Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra elegir.cpp -o elegir && ./elegir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copio       Ada\nme lo quedo Ada Byron\nme lo quedo Lea\nme lo quedo Ada\ncopio       Eva\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "varias-gpu/reparto",
+  "titulo": "El mismo trabajo entre la CPU y la GPU",
+  "archivos": [
+    "reparto.cu"
+  ],
+  "pasos": [
+    {
+      "id": "repartir",
+      "titulo": "64 millones de senos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xcompiler -march=native reparto.cu -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "sobre la marcha"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 8000
+      }
+    }
+  ],
+  "determinista": false
+}

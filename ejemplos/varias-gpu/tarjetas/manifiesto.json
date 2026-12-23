@@ -1,0 +1,86 @@
+{
+  "id": "varias-gpu/tarjetas",
+  "titulo": "Cuatro tarjetas de mentira",
+  "archivos": [
+    "red.h",
+    "colectivas.h",
+    "ver.cpp",
+    "carrera.cpp",
+    "matrices.cpp",
+    "entrenar.cpp",
+    "etapas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Cinco operaciones con cuatro tarjetas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^AllReduce"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "carrera",
+      "titulo": "Lo que tarda un AllReduce de tres maneras",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra carrera.cpp -o carrera && ./carrera",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^si cada una suma por su cuenta, [1-9]"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "matrices",
+      "titulo": "Dos multiplicaciones entre cuatro tarjetas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra matrices.cpp -o matrices && ./matrices",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^A por columnas y B por filas +4096 de 4096"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    },
+    {
+      "id": "entrenar",
+      "titulo": "El mismo entrenamiento, en una tarjeta y en cuatro",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra entrenar.cpp -o entrenar && ./entrenar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "mismos bits: si"
+        }
+      },
+      "limites": {
+        "segundos": 300
+      }
+    },
+    {
+      "id": "etapas",
+      "titulo": "Lo que hace cada tarjeta en cada momento",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra etapas.cpp -o etapas && ./etapas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +32 +91 %"
+        }
+      },
+      "limites": {
+        "segundos": 120
+      }
+    }
+  ],
+  "determinista": true
+}

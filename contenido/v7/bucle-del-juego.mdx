@@ -384,7 +384,7 @@ Vamos a hacer lo mismo con un juego diminuto, una nave que esquiva meteoritos.
 
 <Salida ejemplo="bucle-del-juego/repeticion" paso="ejecutar" />
 
-La chispa saca su número de la misma serie que los meteoritos. Con la mitad de imágenes se gastan menos números, y desde la segunda el siguiente meteorito cae en otra columna.
+La chispa saca su número de la misma serie que los meteoritos. Con la mitad de imágenes se gastan menos números, y el tercer meteorito que se sortea ya cae en otra columna.
 
   </Respuesta>
 </Predice>
@@ -395,7 +395,7 @@ Dibujar no tendría que cambiar nada, y aquí cambia la partida. DOOM tiene por 
 
 Por ese agujero entra el dibujo en la partida. Hay otros parecidos, como leer la hora dentro de un paso, recorrer objetos en un orden que depende de sus direcciones o usar una variable sin inicializar que en tu máquina resulta que vale 0.
 
-Cuando están todos tapados, los fallos se buscan de otra manera. Quien prueba el juego y ve algo raro a los veinte minutos te manda la grabación, que en DOOM serían 168 kB, y el fallo ocurre delante de ti, en el mismo paso, tantas veces como quieras. Puedes repetir hasta el paso anterior y poner ahí el depurador.
+Cuando están todos tapados, los fallos se buscan de otra manera. Quien prueba el juego y ve algo raro a los diez minutos te manda la grabación, que en DOOM serían 84 kB, y el fallo ocurre delante de ti, en el mismo paso, tantas veces como quieras. Puedes repetir hasta el paso anterior y poner ahí el depurador.
 
 ### Los mismos bits después de diez mil pasos
 
@@ -444,7 +444,7 @@ Lo otro sorprende. Ese procesador tiene una instrucción que multiplica y suma r
 
 <Salida ejemplo="bucle-del-juego/diez-mil-pasos" paso="cuanto-se-separan" />
 
-Después del primer paso hay una partícula cambiada, y en menos de una millonésima. A los 100 pasos lo están todas y seguiría sin verse. A los 300, que son dos segundos y medio, alguna está a más de dos metros de donde tendría que estar, en una caja de ocho de lado. Los empujones dependen de la distancia, un error pequeño cambia un poco un choque, y ese choque cambia los siguientes.
+Después del primer paso hay una partícula cambiada, y en menos de una millonésima. A los 100 pasos lo están todas y seguiría sin verse. A los 300, que son algo más de dos segundos, alguna está a más de dos metros de donde tendría que estar, en una caja de ocho de lado. Los empujones dependen de la distancia, un error pequeño cambia un poco un choque, y ese choque cambia los siguientes.
 
 En una simulación así, dos partidas casi iguales lo son durante un par de segundos. Por eso se pide que coincidan todos los bits. Mandar las mismas teclas a dos programas compilados con opciones distintas no da la misma partida, y DOOM se niega a reproducir una grabación hecha con otra versión del juego <F id="id-software-1997-linuxdoom-1-10" en="g_game.c, G_DoPlayDemo" />.
 
@@ -480,7 +480,7 @@ Los juegos de estrategia siguen usando lockstep con miles de unidades, porque ma
 
 Quake, en 1996, cambió de modelo. Hay una máquina, el servidor, en la que está el mundo de verdad. Las demás, los clientes, le mandan las teclas, y él les contesta con el estado de lo que tienen cerca. Los clientes no simulan nada, solo dibujan lo que les cuentan. Ya no hace falta que todos calculen los mismos bits, y quien va lento solo se perjudica a sí mismo.
 
-Sigue habiendo un viaje de ida y vuelta entre que aprietas y te mueves. Carmack había contado con conexiones de menos de 200 ms, y se encontró con que casi todo el mundo entraba por un módem con más de 300. «Ok, I made a bad call», escribió, y explicó que en su casa tenía una línea T1 y no sabía cómo se vivía con un módem <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Client/Server», citando a John Carmack" />.
+Sigue habiendo un viaje de ida y vuelta entre que aprietas y te mueves. Carmack había contado con conexiones de menos de 200 ms, y se encontró con que casi todo el mundo entraba por un módem con más de 300. «Ok, I made a bad call», escribió, y explicó que en su casa tenía una conexión digital, una línea T1, y no sabía cómo se vivía con un módem <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Client/Server», citando a John Carmack" />.
 
 Lo que hizo después está en QuakeWorld. El cliente lleva otra vez dentro las reglas del movimiento, y las usa para adelantarse. A Carmack le dio pena perder la sencillez del modelo anterior y lo dijo <F id="15_gui_2009_fiedler_what_every_programmer_needs_to_know_game_networking" en="«Client-Side Prediction», citando a John Carmack" />. Cuando aprietas, te mueve enseguida, sin esperar permiso, y le manda la tecla al servidor. Se llama <Define id="prediccion-en-el-cliente">predicción en el cliente</Define>.
 
@@ -502,7 +502,7 @@ En el paso 10 pasa del 9 al 5. El cliente siguió andando a través de una puert
 
 En `CL_PredictMove`, el bucle que repite las órdenes pendientes acaba mezclando los dos últimos estados con la fracción de tiempo que sobra, como hacíamos con la pantalla <F id="id-software-1997-quake" en="QW/client/cl_pred.c, CL_PredictMove" />. El cliente guarda las 64 últimas órdenes. Si el servidor lleva más tiempo que eso sin contestar, deja de adivinar.
 
-Lo que se corrige es, como mucho, lo que te da tiempo a andar mientras un mensaje va y otro vuelve. A 5 metros por segundo y con 200 ms de viaje, un metro. Y solo se corrige cuando alguien te ha cambiado los planes.
+Cuando algo te cierra el paso, lo que se corrige es, como mucho, lo que te da tiempo a andar mientras un mensaje va y otro vuelve. A 5 metros por segundo y con 200 ms de viaje, un metro. Si te lanza una explosión puede ser más. Y solo se corrige cuando alguien te ha cambiado los planes.
 
 Con los demás jugadores el cliente está peor. De ti tiene las teclas que acabas de pulsar. De ellos, solo la última orden que vio el servidor, que es de hace un rato. QuakeWorld prolonga esa orden, como si siguieran haciendo lo mismo, y la prolonga solo la mitad del tiempo que haría falta, para no pasarse <F id="id-software-1997-quake" en="QW/client/cl_ents.c, CL_LinkPlayers" />. Si el otro ha girado mientras tanto, lo estás viendo donde no está. Le disparas, la orden llega al servidor, y el servidor tiene a tu rival medio metro más allá. Si da el disparo por malo, falla quien apuntó bien a lo que veía. Si lo da por bueno, muere alguien que en su pantalla ya estaba a cubierto.
 

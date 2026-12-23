@@ -2978,7 +2978,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'relojes',
           compromiso:
-            'Mide el coste y la resolución real de clock_gettime, rdtsc, rdtscp y APERF, y explica por qué dos rdtsc seguidos pueden diferir en un solo tic.',
+            'Mide lo que cuesta leer clock_gettime, rdtsc y APERF, y explica por qué dos lecturas seguidas de un contador pueden salir al revés y por qué rdtsc no cuenta ciclos.',
         },
         {
           id: 'el-compilador-vacia-el-banco',

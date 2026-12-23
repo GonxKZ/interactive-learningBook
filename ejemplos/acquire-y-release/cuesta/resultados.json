@@ -1,0 +1,36 @@
+{
+  "id": "acquire-y-release/cuesta",
+  "huella": "ec7eadb3ebfd65304a0056be3375f07a5cb181b1f4c57fd2eb2fdf3a9f5e04b6",
+  "huellas": {
+    "manifiesto": "009a6172bb7223e2dce530d15956b209f5705692d1485ad9ad4f147e3d24945a",
+    "archivos": [
+      {
+        "nombre": "cuesta.cpp",
+        "huella": "7ea1c1f14559b107220c46208432829efe3af07f7912104bca134f727454561c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:41:27.428Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 40.61
+  },
+  "pasos": [
+    {
+      "id": "sumas",
+      "orden": "g++ -std=c++23 -O2 cuesta.cpp -o cuesta && ./cuesta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             sumas\nleer, relaxed                  0.5\nleer, acquire                  0.5\nleer, seq_cst                  0.5\nguardar, relaxed               0.8\nguardar, release               0.8\nguardar, seq_cst               9.0\nfetch_add, relaxed             8.9\nfetch_add, seq_cst             8.5\nvalla release                  0.1\nvalla seq_cst                  8.6\n",
+      "errores": ""
+    }
+  ]
+}

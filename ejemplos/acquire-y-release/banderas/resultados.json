@@ -1,0 +1,44 @@
+{
+  "id": "acquire-y-release/banderas",
+  "huella": "f7d116df43370fa7993c708aa9b14bd08c7473f8406e65096b1d3cbeefb4eae6",
+  "huellas": {
+    "manifiesto": "41d574cd3aa39a808971777bcb85c89aa16fa5041e1a1e18986071c6f54d32ce",
+    "archivos": [
+      {
+        "nombre": "banderas.cpp",
+        "huella": "00062b725e6d687fcae14d2a248b1c0fceed0aff981a822a2bc98b8378435023"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:45:07.119Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 30.39
+  },
+  "pasos": [
+    {
+      "id": "rondas",
+      "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && ./banderas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un millón de rondas, los dos ceros salen en\nrelaxed             101621\nrelease, acquire    566034\nseq_cst, acquire         0\nseq_cst                  0\nrelaxed y valla          0\n",
+      "errores": ""
+    },
+    {
+      "id": "mismo-nucleo",
+      "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && taskset -c $(cat /sys/devices/system/cpu/cpu2/topology/thread_siblings_list) ./banderas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de un millón de rondas, los dos ceros salen en\nrelaxed             112258\nrelease, acquire    104059\nseq_cst, acquire         0\nseq_cst                  0\nrelaxed y valla          0\n",
+      "errores": ""
+    }
+  ]
+}

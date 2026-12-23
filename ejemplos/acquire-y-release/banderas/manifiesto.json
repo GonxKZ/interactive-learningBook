@@ -1,0 +1,32 @@
+{
+  "id": "acquire-y-release/banderas",
+  "titulo": "Las dos banderas, un millón de veces",
+  "archivos": [
+    "banderas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "rondas",
+      "titulo": "Cuántas veces salen los dos ceros",
+      "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && ./banderas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seq_cst +0$"
+        }
+      }
+    },
+    {
+      "id": "mismo-nucleo",
+      "titulo": "Los dos hilos, en el mismo núcleo",
+      "orden": "g++ -std=c++23 -O2 banderas.cpp -o banderas && taskset -c $(cat /sys/devices/system/cpu/cpu2/topology/thread_siblings_list) ./banderas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^seq_cst +0$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

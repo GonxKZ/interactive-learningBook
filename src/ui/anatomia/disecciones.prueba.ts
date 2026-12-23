@@ -9,6 +9,7 @@ import {
   previstasEn,
   trozosDe,
 } from './disecciones.ts';
+import { cortesDe, PALABRA_LARGA } from './listado.ts';
 
 const bucle = disecciones.get('dis-bucle-de-euclides');
 if (bucle === undefined) throw new Error('Falta dis-bucle-de-euclides');
@@ -22,6 +23,15 @@ describe('las disecciones del libro', () => {
     expect(trozosDe(una).length).toBeGreaterThan(0);
     expect(() => lenguajeDe(una)).not.toThrow();
   });
+
+  it.each([...disecciones.values()].map((una) => [una.id, una] as const))(
+    '%s cabe en un móvil: no tiene ningún trozo largo sin sitio por donde partirse',
+    (_, { texto }) => {
+      const cortes = cortesDe(texto);
+      const partido = Array.from(texto, (letra, i) => (cortes.has(i) ? ` ${letra}` : letra)).join('');
+      expect(partido.split(/\s+/u).filter(({ length }) => length > PALABRA_LARGA)).toEqual([]);
+    },
+  );
 
   it('una con defectos detiene la construcción y los dice todos', () => {
     const { 'bucle/while': _, ...tramos } = bucle.tramos;

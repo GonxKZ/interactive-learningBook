@@ -1,0 +1,24 @@
+firme(n)
+entrada:
+  paso = copia 1
+  s = copia 0
+  i.cuenta = copia 0
+  i.limite = copia n
+  salta para.1.mira
+para.1.mira:
+  %5 = menor_e i.cuenta, i.limite
+  si %5, para.1.vuelta, para.1.fin
+para.1.vuelta:
+  gasta
+  i = copia i.cuenta
+  s = suma_e s, paso
+  %7 = mayor_e s, 100
+  si %7, si.1.cierto, si.1.fin
+si.1.cierto:
+  paso = copia 1
+  salta si.1.fin
+si.1.fin:
+  i.cuenta = suma_e i.cuenta, 1
+  salta para.1.mira
+para.1.fin:
+  devuelve s

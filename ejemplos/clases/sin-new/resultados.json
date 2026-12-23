@@ -1,0 +1,29 @@
+{
+  "id": "clases/sin-new",
+  "huella": "fef8209f3b1359d9fa2f65468ed078716283fae2a2ea2e745d12dfbca23db42f",
+  "huellas": {
+    "manifiesto": "a46fb773f6f2ca1abf917162d08d8f93b86af0bda3583d28aba7bb39e067105b",
+    "archivos": [
+      {
+        "nombre": "donde.cpp",
+        "huella": "a918867232ff4386a68227c7465ea22e53047bcebf4555e6f5113a93aeea4b54"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:53:34.236Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra donde.cpp -o donde && ./donde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "global        donde\nlocal         [stack]\ndentro de otro, a 4 bytes del principio\ncon new       [heap]\n",
+      "errores": ""
+    }
+  ]
+}

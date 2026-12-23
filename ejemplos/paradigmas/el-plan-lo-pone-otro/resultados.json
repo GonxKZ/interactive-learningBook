@@ -1,0 +1,52 @@
+{
+  "id": "paradigmas/el-plan-lo-pone-otro",
+  "huella": "2eb1cacddc9c465c33359dfcf5aa9dffd65de8c8d732d0f90f44ed85502a9a88",
+  "huellas": {
+    "manifiesto": "3a93b3cf21d7119563b8cf4b5c524b1caaa6248bdcca9020b1ebbda0261c64a3",
+    "archivos": [
+      {
+        "nombre": "plan.sql",
+        "huella": "0e8af1075587f16552fdc936be027017468e175657684d0d73b1791858ec75d3"
+      },
+      {
+        "nombre": "orden.sql",
+        "huella": "0f678a6008ac5c3d1ed7503e832147aeb99c20bf15608b19f5d5733a1ca3d042"
+      },
+      {
+        "nombre": "tipos.sql",
+        "huella": "45ff23fafd272824564f866a2ec7d2298091cf753bbb7bc8744c22730abce30a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:40:04.147Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "plan",
+      "orden": "sqlite3 :memory: < plan.sql",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin índice\nQUERY PLAN\n`--SCAN particula\n495514250\nVM-steps: 302012\ncon índice\nQUERY PLAN\n`--SEARCH particula USING COVERING INDEX por_v (v>?)\n495514250\nVM-steps: 2512\n",
+      "errores": ""
+    },
+    {
+      "id": "orden",
+      "orden": "sqlite3 :memory: < orden.sql",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin índice\nQUERY PLAN\n|--SCAN particula\n`--USE TEMP B-TREE FOR ORDER BY\ncon índice\nQUERY PLAN\n`--SCAN particula USING COVERING INDEX por_v\n",
+      "errores": ""
+    },
+    {
+      "id": "tipos",
+      "orden": "sqlite3 :memory: < tipos.sql 2>&1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "3|integer\nrápida|text\nParse error near line 4: no such column: w\n  SELECT sum(w) FROM particula;\n             ^--- error here\n",
+      "errores": ""
+    }
+  ]
+}

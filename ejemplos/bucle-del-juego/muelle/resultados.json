@@ -1,0 +1,49 @@
+{
+  "id": "bucle-del-juego/muelle",
+  "huella": "14a1798124e5bf7a1cca72fa4cbad87752126001e0c0cc5eca7b67f2ff667646",
+  "huellas": {
+    "manifiesto": "b980d48206a4796dc784e33d87b1bb12d73be291f47460727163e2f3818990c9",
+    "archivos": [
+      {
+        "nombre": "muelle.cpp",
+        "huella": "4c7db46311279ed4b7b2ce4e7835a0b51dde49fa5e9e1be4ca6f8771b547e191"
+      },
+      {
+        "nombre": "tiron.cpp",
+        "huella": "589e33a3860b096a2db92b0ca71f2f966393755e2e0619d5eee669c6219192a4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:00:07.071Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "de-120-a-30",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror muelle.cpp -o muelle && ./muelle",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "120 imágenes por segundo: 1.01 m\n 60 imágenes por segundo: 1.04 m\n 30 imágenes por segundo: 1.18 m\n",
+      "errores": ""
+    },
+    {
+      "id": "a-15",
+      "orden": "./muelle 15",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 15 imágenes por segundo: 709395866 m\n",
+      "errores": ""
+    },
+    {
+      "id": "tiron",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror tiron.cpp -o tiron && ./tiron",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar            500 J    500 J\nantes del tirón       561 J    508 J\njusto después      779125 J    516 J\na los 10 s         969717 J    569 J\n",
+      "errores": ""
+    }
+  ]
+}

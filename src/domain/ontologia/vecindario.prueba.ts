@@ -124,6 +124,14 @@ describe('los defectos de la ontología', () => {
     ]);
   });
 
+  it('avisa de unas marcas en el nombre, que sale también donde solo cabe texto llano', () => {
+    const marcado = definirTermino({ ...nombre, id: 'volatile', nombre: '`volatile`', ingles: '*volatile*' });
+    expect(defectosDeTerminos([...todos, marcado], existe)).toEqual([
+      'El término «volatile» lleva marcas en `nombre`, que es texto llano: «volatile».',
+      'El término «volatile» lleva marcas en `ingles`, que es texto llano: «volatile».',
+    ]);
+  });
+
   it('avisa de un texto vacío', () => {
     const vacio = definirTermino({ ...nombre, id: 'vacio', frontera: '  ' });
     expect(defectosDeTerminos([...todos, vacio], existe)).toEqual([

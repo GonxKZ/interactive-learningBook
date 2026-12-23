@@ -31,5 +31,11 @@ int main() {
     // endregion
     std::println("en un array    {:2} petición, {} bytes", peticiones,
                  plana.size() * sizeof(Pieza));
-    std::println("colocan igual: {}", coloca(plana) == suma ? "sí" : "no");
+    std::vector<Punto> en_pantalla;
+    const bool una = coloca(plana, en_pantalla) == suma;
+    const bool otra = coloca(plana, en_pantalla) == casa->coloca(0, 0);
+    std::println("y para la pantalla, {} bytes que se usan en cada fotograma",
+                 en_pantalla.size() * sizeof(Punto));
+    std::println("colocan igual: {}, y en el fotograma siguiente: {}",
+                 una ? "sí" : "no", otra ? "sí" : "no");
 }

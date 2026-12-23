@@ -5,18 +5,26 @@
 // region: plana
 struct Pieza {
     int padre;  // su sitio en el array, o -1
-    int x, y;
+    int x, y;   // respecto al padre
     bool dibujo;
 };
+struct Punto {
+    int x, y;
+};
 
-inline long coloca(std::vector<Pieza>& escena) {
+inline long coloca(const std::vector<Pieza>& escena,
+                   std::vector<Punto>& en_pantalla) {
     long suma = 0;
-    for (Pieza& p : escena) {  // aquí x, y pasan a ser las de la pantalla
+    en_pantalla.resize(escena.size());
+    for (std::size_t i = 0; i < escena.size(); ++i) {
+        const Pieza& p = escena[i];
+        Punto aqui{p.x, p.y};
         if (p.padre >= 0) {
-            p.x += escena[p.padre].x;
-            p.y += escena[p.padre].y;
+            aqui.x += en_pantalla[p.padre].x;
+            aqui.y += en_pantalla[p.padre].y;
         }
-        if (p.dibujo) suma += 3L * p.x + p.y;
+        en_pantalla[i] = aqui;
+        if (p.dibujo) suma += 3L * aqui.x + aqui.y;
     }
     return suma;
 }

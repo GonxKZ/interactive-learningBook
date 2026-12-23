@@ -42,7 +42,10 @@ int main(int, char** argv) {
     std::vector<Pieza> plana;
     plana.reserve(1'001'001);
     aplana(*escena, -1, plana);
+    std::vector<Punto> en_pantalla(plana.size());
     long suma = 0;
-    if (todo) suma = cual == "array" ? coloca(plana) : escena->coloca(0, 0);
+    if (todo)
+        suma = cual == "array" ? coloca(plana, en_pantalla)
+                               : escena->coloca(0, 0);
     if (todo) std::println("{}", suma);
 }

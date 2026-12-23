@@ -1,6 +1,6 @@
 {
   "id": "patrones-clasicos-de-estructura/escena",
-  "huella": "d0a0bcdb2dbae4ccc6738696a08df2ab67446c13db63ba5ff3242e904adbe6ab",
+  "huella": "d73e72ea4cf0ab8dfc1635226e57174ae6789589ff3297b8f53f2c7810727573",
   "huellas": {
     "manifiesto": "f708d18b62071df33e01a6056bd55c059f7b0d46be82ce16ed70edf21e48ddc9",
     "archivos": [
@@ -14,23 +14,23 @@
       },
       {
         "nombre": "plana.hpp",
-        "huella": "c4bc9fe016a860af7ba46ba49f737e4876dc896088cd3138070e5415f326b419"
+        "huella": "2b0bf6d55a3c92c24dce0711893e868b5b535b45fcd8138614528035babbd31f"
       },
       {
         "nombre": "siete.cpp",
-        "huella": "d7ce698ec390068d6101172bc32c8e6fe4f27e61fbe3cd9577f68498a3cb77d4"
+        "huella": "33852bd36e2aa9e5f311c19110746218f4eb850301424ad808a7a07a4a745b41"
       },
       {
         "nombre": "millon.cpp",
-        "huella": "b319530021e6b753c3e486566777c24dcc44644b695187a1aea32abdbed233cb"
+        "huella": "af158e8f8ed5520ec3e2f06166c0df096c7d869c65f474ec01d3cbc20fbcc185"
       },
       {
         "nombre": "millon.sh",
-        "huella": "115845ded132cf48971dcfdf8f3304112f5c4209f9cd0f439c7d5f8a90ee7a85"
+        "huella": "f9fe1ff68888a55a88d65d671ef38ae21f0d55d9f22929024bdded401374af2e"
       }
     ]
   },
-  "ejecutado": "2026-12-23T06:43:44.733Z",
+  "ejecutado": "2026-12-23T07:11:10.527Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
@@ -43,7 +43,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror siete.cpp -o siete && ./siete",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "Dibujo ocupa 16 bytes, Grupo 40 y Pieza 16\ncon objetos    13 peticiones, 256 bytes\nen un array     1 petición, 112 bytes\ncolocan igual: sí\n",
+      "salida": "Dibujo ocupa 16 bytes, Grupo 40 y Pieza 16\ncon objetos    13 peticiones, 256 bytes\nen un array     1 petición, 112 bytes\ny para la pantalla, 56 bytes que se usan en cada fotograma\ncolocan igual: sí, y en el fotograma siguiente: sí\n",
       "errores": ""
     },
     {
@@ -51,7 +51,7 @@
       "orden": "bash millon.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                 instrucciones   líneas que faltan\nrecién creados           19,0                0,63\nrevueltos                 19,0                1,13\nen un array               18,0                0,25\nlos dos últimos colocan igual\n",
+      "salida": "                 instrucciones   líneas que faltan\nrecién creados           19,0                0,63\nrevueltos                 19,0                1,13\nen un array               21,0                0,38\nlos dos últimos colocan igual\n",
       "errores": ""
     }
   ]

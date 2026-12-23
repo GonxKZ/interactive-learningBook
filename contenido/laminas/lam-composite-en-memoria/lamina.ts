@@ -94,7 +94,7 @@ const lamina: Lamina = {
       sinElla: 'Solo quedaría la otra manera.',
       cifras: [
         { nombre: 'Peticiones de memoria', valor: '1', categoria: 'implementacion' },
-        { nombre: 'Bytes pedidos', valor: '112', categoria: 'implementacion' },
+        { nombre: 'Bytes del árbol', valor: '112', categoria: 'implementacion' },
       ],
     },
     {
@@ -137,6 +137,16 @@ const lamina: Lamina = {
         'Hace de puntero y ocupa la mitad. Además sigue valiendo si el array cambia de sitio o se guarda en un archivo.',
       sinElla: 'El árbol sería una lista.',
       cabida: [{ cuantos: 4, de: 'bytes' }],
+    },
+    {
+      id: 'array/pantalla',
+      padre: 'array',
+      nombre: 'Dónde ha caído cada una',
+      categoria: 'implementacion',
+      queEs: 'Otro array, con 8 bytes por pieza, que se vuelve a escribir en cada fotograma.',
+      porQue: 'Las posiciones respecto al padre no se tocan, y así sirven para el fotograma siguiente.',
+      sinElla: 'Cada fotograma sumaría otra vez lo del padre, y la casa se iría deshaciendo.',
+      cabida: [{ cuantos: 56, de: 'bytes' }],
     },
     {
       id: 'linea',
@@ -188,6 +198,12 @@ const lamina: Lamina = {
       desde: 'array/padre',
       hacia: 'array/ventana',
       explicacion: 'En los dos dibujos de la ventana pone un 1.',
+    },
+    {
+      tipo: 'alimenta',
+      desde: 'array/pantalla',
+      hacia: 'array/dibujo',
+      explicacion: 'De aquí sale dónde ha caído la ventana.',
     },
     {
       tipo: 'precede',

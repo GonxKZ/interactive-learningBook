@@ -7,6 +7,7 @@ import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
 import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
 import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 
@@ -287,6 +288,56 @@ describe('<Ejercicio>', () => {
   });
 });
 
+describe('<Mito>', () => {
+  const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
+
+  it('pone la creencia, el programa, las opciones y lo que pasó, en ese orden', async () => {
+    const { locals, alcance } = await pagina({
+      capitulo: 'ambito-y-vida',
+      evidencia: evidenciaDelRepositorio,
+    });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).toContain('<ed-mito data-mito="10">');
+    expect(html).toContain('id="mito-10" data-elemento="mito:10"');
+    expect(html).toContain('<a href="/mitos/10/">Mito 10</a>');
+    const orden = [
+      'En Java los objetos se pasan por referencia',
+      'Le das un objeto a un método',
+      'Paso.java',
+      '¿Qué imprime',
+      'Lo que hace el programa',
+      'Terminó con el código 0',
+      'el valor de saludo se copia',
+      'Java copia siempre el valor',
+      'Cambiar el objeto y cambiar la variable',
+      '§8.4.1',
+    ].map((trozo) => leido(html).indexOf(trozo));
+    expect(orden).not.toContain(-1);
+    expect(orden).toEqual(orden.toSorted((a, b) => a - b));
+    expect([...html.matchAll(/data-acierta="(\w+)"/gu)].map(([, acierta]) => acierta)).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(leido(html)).not.toMatch(/ [.,;:]/u);
+  });
+
+  it('sin resultados no marca ninguna opción ni enseña salidas', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).not.toContain('data-acierta');
+    expect(html).not.toContain('<figure');
+  });
+
+  it('un número que no existe llega al informe y deja el sitio con su ancla', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    expect(await dibujarMito(locals, 7)).toContain('id="mito-7"');
+    expect(alcance.informe()).toContain('<Mito n="7">: no hay ningún mito 7.');
+  });
+});
+
 describe('<Comparativa>', () => {
   const tabla = (columnas: readonly string[]) =>
     `<table><thead><tr>${columnas.map((nombre) => `<th>${nombre}</th>`).join('')}</tr></thead><tbody><tr>${columnas.map(() => '<td>x</td>').join('')}</tr></tbody></table>`;
@@ -555,6 +606,25 @@ describe('las fichas', () => {
     });
     expect(sinDocumento).not.toContain('/documentos/');
     expect(sinDocumento).toContain('Página oficial');
+  });
+
+  it('el cajón de una obra añadida dice que no está descargada, y no ofrece ningún documento', async () => {
+    const id = '04-especificacion-2024-wg14-c23-n3220';
+    const libro = crearLibroDePrueba();
+    const obra = libro.biblioteca.recursos.get(id);
+    if (obra === undefined) throw new Error('Falta la obra de prueba');
+    const anadida = { edicion: 'borrador N3220', abierta: '2026-12-22', capitulos: [] };
+    const recursos = new Map([[id, { ...obra, archivo: null, anadida }]]);
+    const locals = {};
+    await banco.abrirAlcance(locals, '/', {
+      libro: { ...libro, biblioteca: { ...libro.biblioteca, recursos } },
+    });
+    const html = await dibujar('cajon/FichaDeObra', { locals, props: { id } });
+    expect(leido(html)).toContain(
+      'No está descargada: se consulta en su sitio. Edición: borrador N3220. La abrimos el 22 de diciembre de 2026.',
+    );
+    expect(html).toContain('Página oficial');
+    expect(html).not.toContain('/documentos/');
   });
 
   it('la de una clase de afirmación dice qué se puede concluir y qué no', async () => {

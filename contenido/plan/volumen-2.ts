@@ -1017,6 +1017,11 @@ const fallosDePagina = planificar({
     '03-especificacion-2025-man-man2_getrusage',
     '03-especificacion-2025-man-man2_mmap',
     '03-especificacion-2025-man-man2_mprotect',
+    '03-especificacion-2025-man-man2_madvise',
+    '03-especificacion-2025-man-man2_fork',
+    '03-especificacion-2025-man-man5_proc_meminfo',
+    '03-especificacion-2025-man-man5_proc_pid_smaps',
+    '03-especificacion-2025-man-man5_proc_pid_status',
     '03-especificacion-2025-kdoc-mm_overcommit_accounting',
     '03-especificacion-2025-kdoc-admin_sysctl_vm',
     '03-especificacion-2025-kdoc-admin_mm_userfaultfd',
@@ -1942,7 +1947,7 @@ const formasDeLlegarAUnObjeto = planificar({
     {
       id: 'identidad-e-igualdad',
       compromiso:
-        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si valen 256 y dos objetos distintos si valen 257, un detalle de CPython que el lenguaje no promete.',
+        'Distinguir identidad de igualdad, y explicar por qué en CPython dos enteros iguales calculados por separado son el mismo objeto si son pequeños y dos objetos distintos si no, con una frontera que cambia con la versión y que el lenguaje no promete.',
     },
     {
       id: 'objeto-en-otros-lenguajes',
@@ -1961,6 +1966,7 @@ const formasDeLlegarAUnObjeto = planificar({
   mitos: [3],
   laboratorios: ['lab04'],
   laminas: ['lam-cinco-formas-de-llegar'],
+  instrumentos: ['ins-cinco-maneras-de-llegar'],
   rayosx: ['rx-identidad-o-igualdad'],
   terminos: ['puntero', 'handle', 'indice'],
   fuentes: [
@@ -3135,7 +3141,7 @@ const procedenciaDePunteros = planificar({
     {
       id: 'optimizaciones-que-chocan',
       compromiso:
-        'Seguir el ejemplo de Ralf Jung en el que tres optimizaciones correctas por separado producen juntas un programa que imprime lo que el original no podía imprimir.',
+        'Cambiar en un programa un entero por otro que vale lo mismo, ver que imprime otra cosa y explicar por qué dos optimizaciones que parecen correctas no pueden estar permitidas a la vez, como contó Ralf Jung.',
     },
     {
       id: 'procedencia-en-llvm',

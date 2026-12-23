@@ -94,7 +94,7 @@ describe('los vínculos', () => {
       cuerpo: 12,
       ancla: 'start',
       caja: { x: 60, y: 40, ancho: 80, alto: 20 },
-      renglones: [{ texto, x: 64, y: 54 }],
+      renglones: [{ texto, x: 64, base: 54, ancho: 72 }],
       llamada: null,
     },
   });

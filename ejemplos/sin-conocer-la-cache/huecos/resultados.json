@@ -1,0 +1,29 @@
+{
+  "id": "sin-conocer-la-cache/huecos",
+  "huella": "a1f517aafde905e53c4ae002800f2ceaa2d42cb1140d235024a950930e24365f",
+  "huellas": {
+    "manifiesto": "d0c8092de1c83cc0c06f1fd4fe79a12f6ff659322d22848dfcbd71a6198219ee",
+    "archivos": [
+      {
+        "nombre": "huecos.cpp",
+        "huella": "aea3cad9062376d6aba9a8bc7aab08de464a037a531c84ab0bd61161d0224658"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:14:05.860Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra huecos.cpp -o huecos && ./huecos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "elementos movidos por cada uno que se mete\n            con huecos             sin huecos\n       n    al azar  por delante      al azar   log² n\n    1000       10.7         26.5          250       99\n   10000       11.2         46.6         2500      177\n  100000       16.5         79.1        25000      276\n 1000000       20.3        117.3       250000      397\n",
+      "errores": ""
+    }
+  ]
+}

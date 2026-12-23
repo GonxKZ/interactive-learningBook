@@ -1,0 +1,38 @@
+{
+  "id": "plantillas-de-clase/expected",
+  "huella": "337706114f59a404b99c7cbc158c3e47d5a73d10a8c3a8c6f0f3b3b75ba8a928",
+  "huellas": {
+    "manifiesto": "33ef1c3aa2d94f299211a3bc0484b83afabdfc1e5a864f2a696171b43679f5e8",
+    "archivos": [
+      {
+        "nombre": "expected.cpp",
+        "huella": "6e5cf7a992fbc5f69439300cfbd441991c213e8a00e0326dc2304aaf81cde4b2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:47:45.475Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "expected",
+      "orden": "g++ -std=c++23 -Wall -Wextra expected.cpp -o expected && ./expected",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«21» da 42\n«» da el fallo 0\n«x» da el fallo 1\n«-4» da el fallo 2\n8 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "expected-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra expected.cpp -o expected && ./expected",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "«21» da 42\n«» da el fallo 0\n«x» da el fallo 1\n«-4» da el fallo 2\n8 bytes\n",
+      "errores": ""
+    }
+  ]
+}

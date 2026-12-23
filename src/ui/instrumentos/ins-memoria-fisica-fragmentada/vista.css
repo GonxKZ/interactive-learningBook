@@ -1,0 +1,688 @@
+/*
+ * Una cajonera vista de frente. Los huecos están hundidos y las fichas, apoyadas en ellos. Las regiones del proceso
+ * llevan la misma cuadrícula, con el mismo margen a la izquierda, para que cada columna siga siendo la misma.
+ */
+@layer componentes {
+  .marcos {
+    container: marcos / size;
+    --por-fila: 8;
+    --margen: 1.5rem;
+    --entre: 0.4375rem;
+    /* Lo que mide un hueco, y lo que miden entonces todos los cajones. */
+    --hueco-mayor: 2.25rem;
+    --todos: calc(
+      var(--cajones) * 16 / var(--por-fila) * var(--hueco-mayor) + (var(--cajones) - 1) * var(--entre) + 4px
+    );
+    display: grid;
+    gap: 0.5rem;
+    grid-template: auto minmax(48px, 1fr) auto / minmax(0, 1fr);
+    /* Con los cajones abiertos del todo y, debajo, una hoja por región. Si no caben, los cajones encogen. */
+    block-size: min(var(--alto-de-dibujo), var(--todos) + 3.75rem + var(--regiones) * 2.625rem);
+    font-family: var(--letra-codigo);
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+
+  .marcos,
+  .marcos * {
+    box-sizing: border-box;
+  }
+
+  .marcos :is(p, i) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .marcos b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .marcos__memoria {
+    display: grid;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+
+  .marcos__cabeza > p,
+  .marcos__proceso > p {
+    display: flex;
+    gap: 0 0.5rem;
+    justify-content: space-between;
+    white-space: nowrap;
+  }
+
+  .marcos p > span {
+    color: var(--tinta-secundaria);
+  }
+
+  /* — Los cajones ——————————————————————————————————————————————————————————— */
+
+  .marcos__cajones {
+    container: cajones / size;
+  }
+
+  .marcos .marcos__cajones {
+    display: grid;
+    row-gap: var(--entre);
+    align-content: start;
+    padding-block: calc(var(--contorno) + 2px);
+  }
+
+  .marcos__cajon {
+    --alto: max(
+      25px,
+      min(
+        var(--hueco-mayor),
+        (100cqb - (var(--cajones) - 1) * var(--entre)) / (var(--cajones) * 16 / var(--por-fila))
+      )
+    );
+    display: grid;
+    grid-template-columns: var(--margen) minmax(0, 1fr);
+  }
+
+  .marcos__numero {
+    display: grid;
+    gap: 0.1875rem;
+    align-content: center;
+    justify-items: start;
+    color: var(--tinta-secundaria);
+    line-height: 1;
+  }
+
+  /* La etiqueta de la región: en el cajón y al lado de su hoja, la misma. */
+  .marcos :is(.marcos__numero > i, .marcos__region > i) {
+    display: grid;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--linea-firme);
+    background: var(--papel);
+    color: var(--tinta);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .marcos [data-forma='reservada'] > i,
+  .marcos [data-forma='reservada'] > .marcos__numero > i {
+    border: 1px dashed var(--tinta);
+  }
+
+  .marcos [data-forma='enorme'] > i,
+  .marcos [data-forma='enorme'] > .marcos__numero > i {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .marcos__huecos {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr));
+    grid-auto-rows: var(--alto);
+    background: var(--papel-hundido);
+    box-shadow:
+      0 0 0 1px var(--linea-firme),
+      0 3px 5px -2px var(--sombra-de-papel);
+  }
+
+  /* El canto del cajón. No tapa lo que hay dentro ni recoge el dedo. */
+  .marcos__huecos::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 0 solid var(--tinta);
+    pointer-events: none;
+  }
+
+  /* Un bloque libre entero: es lo que hace falta, y se ve sin contar. */
+  .marcos__cajon[data-entero] > .marcos__huecos {
+    background: var(--papel);
+  }
+
+  .marcos__cajon[data-entero] > .marcos__huecos::after {
+    border-width: 2px;
+  }
+
+  /* Guardado para una región, aunque esté casi vacío. */
+  .marcos__cajon[data-forma='reservada'] > .marcos__huecos::after {
+    border-width: 2px;
+    border-style: dashed;
+  }
+
+  /* Una página enorme: una sola hoja, un poco más grande que el cajón. */
+  .marcos__cajon[data-forma='enorme'] > .marcos__huecos::after {
+    inset: -3px;
+    border: 2.5px solid var(--acento);
+    box-shadow: 0 4px 8px -2px var(--sombra-de-papel);
+  }
+
+  .marcos__marco {
+    position: relative;
+    min-inline-size: 0;
+    border: solid var(--linea);
+    border-width: 0 1px 1px 0;
+    box-shadow: inset 0 2px 2px -1px var(--sombra-de-papel);
+  }
+
+  /* — Las fichas ———————————————————————————————————————————————————————————— */
+
+  .marcos__ficha {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  .marcos__ficha::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 1px 0 0 1px;
+    border: 1px solid var(--tinta-secundaria);
+    background: var(--papel-elevado);
+    box-shadow: 0 1.5px 2px var(--sombra-de-papel);
+    print-color-adjust: exact;
+  }
+
+  .marcos__ficha {
+    isolation: isolate;
+  }
+
+  /* De otro proceso: papel rayado. */
+  .marcos__ficha[data-de='otro']::before,
+  .marcos__clave > [data-de='otro'] > i {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--tinta) 38%, transparent) 0 1px,
+      transparent 1px 4px
+    );
+  }
+
+  /* Del sistema: oscura y clavada. */
+  .marcos__ficha[data-de='sistema']::before,
+  .marcos__clave > [data-de='sistema'] > i {
+    border-color: var(--tinta);
+    background: var(--tinta);
+  }
+
+  .marcos svg {
+    fill: none;
+    stroke: var(--tinta-secundaria);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .marcos :is(.marcos__ficha, .marcos__clave) svg {
+    inline-size: min(1rem, 80%);
+    /* Con la letra al doble, el clavo es más alto que su hueco y taparía el de encima. */
+    max-block-size: 80%;
+    fill: var(--papel);
+    stroke: var(--tinta);
+  }
+
+  .marcos__ficha[data-esta='usada']::before {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+
+  /* Llegó con el bloque y nadie la ha pedido: papel en blanco. */
+  .marcos__ficha[data-esta='sin-usar'] > b {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  /* En una enorme no hay fichas: son dieciséis trozos de la misma hoja, y solo se ven los dobleces. */
+  [data-forma='enorme'] .marcos__marco {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  [data-forma='enorme'] .marcos__ficha::before {
+    inset: 0 -1px -1px 0;
+    border: 1px dotted var(--linea-firme);
+    border-width: 0 1px 1px 0;
+    box-shadow: none;
+  }
+
+  [data-forma='enorme'] .marcos__ficha[data-esta='usada']::before {
+    border-color: var(--acento);
+  }
+
+  /* — Las dos búsquedas de la compactación: la página que se lleva y el hueco en el que la deja ——————— */
+
+  .marcos__marco[data-busca]::after {
+    content: '';
+    position: absolute;
+    inset: -1px 0 0 -1px;
+    border: 2px solid var(--acento);
+    pointer-events: none;
+  }
+
+  .marcos__marco[data-busca='hueco']::after {
+    border-style: dashed;
+  }
+
+  .marcos__clave {
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  .marcos__clave > span {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+  }
+
+  .marcos__clave > span > i {
+    display: grid;
+    place-items: center;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border: 1px solid var(--tinta-secundaria);
+    background-color: var(--papel-elevado);
+    print-color-adjust: exact;
+  }
+
+  .marcos .marcos__clave > [data-busca] > i {
+    border: 2px solid var(--acento);
+  }
+
+  .marcos .marcos__clave > [data-busca='hueco'] > i {
+    border-style: dashed;
+  }
+
+  /* — El proceso ———————————————————————————————————————————————————————————— */
+
+  .marcos__lado {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    align-content: start;
+  }
+
+  .marcos__proceso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+
+  .marcos__region {
+    display: grid;
+    grid-template-columns: var(--margen) minmax(0, 1fr);
+    row-gap: 0.125rem;
+    align-items: center;
+  }
+
+  .marcos__donde {
+    display: flex;
+    gap: 0.375rem;
+    align-items: center;
+    color: var(--tinta-secundaria);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .marcos__donde > svg {
+    inline-size: 1rem;
+    flex: none;
+  }
+
+  .marcos__donde [data-encendida] {
+    stroke: var(--tinta);
+    stroke-width: 2.4;
+  }
+
+  .marcos__hoja {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-auto-rows: 1.125rem;
+    border: solid var(--linea-firme);
+    border-width: 1px 0 0 1px;
+    background: var(--papel-hundido);
+  }
+
+  .marcos__hoja > span {
+    display: grid;
+    place-items: center;
+    border: solid var(--linea-firme);
+    border-width: 0 1px 1px 0;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+    line-height: 1;
+  }
+
+  /* Con marco hay papel, y escrita se le nota. */
+  .marcos__hoja > [data-esta='sin-usar'] {
+    background: var(--papel-elevado);
+  }
+
+  .marcos__hoja > [data-esta='usada'] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1px var(--acento);
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    print-color-adjust: exact;
+  }
+
+  .marcos__hoja > [data-apuntada] {
+    outline: 2px solid var(--tinta);
+    outline-offset: -1px;
+  }
+
+  /* — Lo que se le puede pedir ———————————————————————————————————————————————— */
+
+  .marcos__mandos {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .marcos__escribir {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .marcos__escribir > button {
+    min-inline-size: 7rem;
+    min-block-size: 2.8125rem;
+    font-family: var(--letra-prosa);
+    white-space: nowrap;
+  }
+
+  .marcos__poner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(2.75rem, auto));
+    gap: 0.125rem 0.25rem;
+  }
+
+  .marcos__poner > span {
+    grid-column: 1 / -1;
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-size: 0.75rem;
+    font-style: italic;
+  }
+
+  .marcos__poner > button {
+    min-block-size: 2.8125rem;
+    padding: 0;
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .marcos__poner > button:hover:enabled {
+    border-style: solid;
+    background: var(--papel-elevado);
+  }
+
+  .marcos__poner > [aria-pressed='true'] {
+    border: 1px solid var(--tinta);
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  .marcos__poner > [aria-pressed='true']:hover:enabled {
+    background: var(--tinta);
+  }
+
+  .marcos__mandos button:disabled {
+    color: var(--tinta-tenue);
+    text-decoration-color: transparent;
+    cursor: default;
+  }
+
+  .marcos[data-con-mano] .marcos__cajones [data-pieza] {
+    cursor: copy;
+  }
+
+  /* Un clip de papel que corre por un canto. */
+  .marcos__escribir > input {
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.8125rem;
+    margin: 0;
+    background: linear-gradient(var(--linea-firme) 0 0) center / 100% 1px no-repeat;
+    cursor: pointer;
+  }
+
+  .marcos__escribir > input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: 1.75rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 0.375rem;
+    border-radius: 0;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .marcos__escribir > input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: 1.75rem;
+    block-size: 1.5rem;
+    border: 1px solid var(--tinta);
+    border-block-start-width: 0.375rem;
+    border-radius: 0;
+    background: var(--papel-elevado);
+    box-shadow: 0 2px 3px -1px var(--sombra-de-papel);
+  }
+
+  .marcos__escribir > input:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* — En papel ————————————————————————————————————————————————————————————— */
+
+  .marcos[data-en-papel] {
+    container-type: inline-size;
+    grid-template-rows: auto;
+    block-size: auto;
+  }
+
+  .marcos[data-en-papel] .marcos__cajones {
+    container-type: inline-size;
+    overflow: visible;
+    background: none;
+  }
+
+  .marcos[data-en-papel] .marcos__cajon {
+    --alto: 1.625rem;
+  }
+
+  /* — En un teléfono, la región va en un renglón ———————————————————————————————————— */
+
+  @container vista (max-width: 25.99rem) {
+    .marcos {
+      --entre: 0.3125rem;
+    }
+  }
+
+  @container vista (min-width: 15.5rem) and (max-width: 25.99rem) {
+    .marcos__hoja {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+    }
+
+    /* Con los mandos debajo, dónde está cada una lo dice la letra de su cajón. */
+    [data-con-mandos] .marcos__donde {
+      display: none;
+    }
+
+    /* Y cada hoja da para un dedo. */
+    [data-con-mandos] .marcos__hoja {
+      grid-auto-rows: 1.4375rem;
+    }
+
+    [data-con-mandos] .marcos__proceso {
+      gap: 0.1875rem;
+    }
+
+    .marcos__cabeza > p,
+    .marcos__proceso > p {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* A media página, las copias bajan al renglón siguiente. Donde solo las hace el lector, no se cuentan. */
+  @container vista (max-width: 15.49rem) {
+    .marcos {
+      --margen: 1.25rem;
+    }
+
+    .marcos__cuenta {
+      flex-wrap: wrap;
+      min-block-size: 2lh;
+    }
+
+    .marcos__cuenta:not([data-con-copias]) {
+      min-block-size: 0;
+    }
+
+    .marcos__cuenta:not([data-con-copias]) > span {
+      display: none;
+    }
+  }
+
+  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+
+  @container vista (max-width: 11rem) {
+    .marcos {
+      --margen: 0.9375rem;
+      --hueco-mayor: 1.25rem;
+      gap: 0.25rem;
+      font-size: 0.625rem;
+    }
+
+    /* La tira de dos historias, con la letra así, tiene un renglón más. */
+    .banco__historias[data-dos] .marcos:not([data-en-papel]) {
+      block-size: calc(var(--alto-de-dibujo) - 2.5rem);
+    }
+
+    /* No queda sitio para el tercer renglón. Las copias están en la nota de la memoria. */
+    .banco__historias[data-dos] .marcos:not([data-en-papel]) .marcos__cuenta > span {
+      display: none;
+    }
+
+    .marcos:not([data-en-papel]) {
+      --por-fila: 4;
+    }
+
+    .marcos__cabeza > p,
+    .marcos__proceso > p {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .marcos :is(.marcos__ficha, .marcos__hoja > span, .marcos__donde, .marcos__poner > :is(button, span)) {
+      font-size: 0.5625rem;
+    }
+
+    .marcos :is(.marcos__numero > i, .marcos__region > i) {
+      inline-size: 0.8125rem;
+      block-size: 0.8125rem;
+      font-size: 0.5625rem;
+    }
+
+    /* Un borde discontinuo dice que está reservado, y uno de color, que es enorme. */
+    .marcos__donde i,
+    [data-con-mandos] .marcos__donde {
+      display: none;
+    }
+
+    .marcos__clave {
+      column-gap: 0.25rem;
+      font-size: 0.5rem;
+    }
+
+    .marcos__clave > span > i {
+      inline-size: 0.75rem;
+      block-size: 0.75rem;
+    }
+
+    .marcos__hoja {
+      grid-auto-rows: 0.6875rem;
+    }
+
+    .marcos__escribir > input::-webkit-slider-thumb {
+      inline-size: 28px;
+      block-size: 24px;
+    }
+
+    .marcos__escribir > input::-moz-range-thumb {
+      inline-size: 28px;
+      block-size: 24px;
+    }
+
+    .marcos__escribir > button {
+      min-inline-size: 0;
+      font-size: 0.625rem;
+    }
+
+    .marcos__poner {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .marcos__poner > button,
+    .marcos__escribir > :is(input, button) {
+      min-block-size: 45px;
+      block-size: 45px;
+    }
+  }
+
+  /* — En un teléfono bajo o con la letra al doble, de cada región quedan sus casillas ————————————————— */
+
+  @container marcos (max-height: 19rem) {
+    .marcos__donde,
+    .marcos__hoja > span > span,
+    .marcos__poner > span {
+      display: none;
+    }
+
+    .marcos__lado {
+      gap: 0.25rem;
+    }
+
+    .marcos__proceso {
+      gap: 0.1875rem;
+    }
+
+    .marcos .marcos__hoja {
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      grid-auto-rows: 24px;
+    }
+  }
+
+  /* — A lo ancho de la página, el proceso va al lado ———————————————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .marcos {
+      column-gap: 1.25rem;
+      grid-template: auto minmax(48px, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+      block-size: min(var(--alto-de-dibujo), var(--todos) + 2rem);
+    }
+
+    .marcos__lado {
+      grid-row: span 2;
+    }
+
+    .marcos__proceso {
+      gap: 0.75rem;
+    }
+
+    .marcos__hoja {
+      grid-auto-rows: 1.375rem;
+    }
+  }
+}

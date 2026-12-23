@@ -14,7 +14,6 @@ import { servirCarpeta } from '#herramientas/auditoria/navegador/servidor.ts';
 import type { Servidor } from '#herramientas/auditoria/navegador/servidor.ts';
 import { construir } from '../construccion/construir.ts';
 
-test.describe.configure({ mode: 'serial' });
 let servidor: Servidor;
 test.beforeAll(async () => {
   test.setTimeout(600_000);
@@ -322,22 +321,25 @@ test('con movimiento, cada una llega a su sitio y los hilos se tienden después'
   expect(await page.locator('[style*="view-transition-name"]').count()).toBe(0);
 });
 
-test('sin fallos de accesibilidad, en la página y con la lámina, en los dos temas', async ({ page }) => {
-  await abrir(page);
-  const { media } = await elegidas(page);
-  for (const colorScheme of ['light', 'dark'] as const) {
+// Una prueba por tema: el glosario entero son cientos de palabras, y las cuatro miradas seguidas no caben en el plazo.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`sin fallos de accesibilidad, en la página y con la lámina, con el tema «${colorScheme}»`, async ({
+    page,
+  }) => {
     await page.emulateMedia({ colorScheme });
+    await abrir(page);
+    const { media } = await elegidas(page);
     for (const donde of ['#palabra-nada', `#palabra-${media}`]) {
       await abrir(page, 768, donde);
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       const { violations } = await new AxeBuilder({ page }).include('[data-libro]').analyze();
       expect(
         violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html ?? ''}`),
-        `${colorScheme}, ${donde}`,
+        donde,
       ).toEqual([]);
     }
-  }
-});
+  });
+}
 
 test('sin JavaScript, cada palabra lleva a su página', async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });

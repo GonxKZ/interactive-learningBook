@@ -1,0 +1,138 @@
+{
+  "id": "deduccion-de-plantillas/ejercicios",
+  "huella": "f5e49bef24864d0e910a8c5197582ee846297cdd85dc7dcc84f308b875616b9b",
+  "huellas": {
+    "manifiesto": "ca3b48aa28e7c91cbcf8ba18c045255bcadad04241611c5c0d8c4921d411fae4",
+    "archivos": [
+      {
+        "nombre": "nombre.hpp",
+        "huella": "0a389c5a0ee598336b83de15198efe851f48983a769782c60c26fefd2fd40ba3"
+      },
+      {
+        "nombre": "seis.cpp",
+        "huella": "c2dc6733e60ac178a94faacce300033d83c08adb1735fa18c38946dc31a72233"
+      },
+      {
+        "nombre": "que-tipo.cpp",
+        "huella": "05848c41df4e5f2ee9ed444fb3fcbf1fb8d53fae2f750e6ca45017438777889c"
+      },
+      {
+        "nombre": "limitar.cpp",
+        "huella": "793a5576d1e9ce614c9f5eb88d037006f51b6e7f3985b9de1b925beb6f85a781"
+      },
+      {
+        "nombre": "escalar.cpp",
+        "huella": "2d448a349b4415458e7d4d7c4ee4e59e5a13ee26e8dbdd24ef733e8bb486f7eb"
+      },
+      {
+        "nombre": "guias.cpp",
+        "huella": "322ba8c25fd320c759daebab5b1e29cf6b21912de6b407c9fe626e43ffc6d2b8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:05:53.361Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "seis",
+      "orden": "g++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a  const char*\nb  char [5]\nc  const int\nd  int\ne  const char\nf  const char*\n",
+      "errores": ""
+    },
+    {
+      "id": "seis-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra seis.cpp -o seis && ./seis",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a  const char *\nb  char[5]\nc  const int\nd  int\ne  const char\nf  const char *\n",
+      "errores": ""
+    },
+    {
+      "id": "que-tipo",
+      "orden": "g++ -std=c++23 -Wall -Wextra que-tipo.cpp -o que-tipo && ./que-tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "que-tipo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra que-tipo.cpp -o que-tipo && ./que-tipo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "limitar",
+      "orden": "g++ -std=c++23 -Wall -Wextra limitar.cpp -o limitar && ./limitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 7\n",
+      "errores": ""
+    },
+    {
+      "id": "limitar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra limitar.cpp -o limitar && ./limitar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 7\n",
+      "errores": ""
+    },
+    {
+      "id": "escalar",
+      "orden": "g++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "escalar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra escalar.cpp -o escalar && ./escalar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "escalar-corto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORTO escalar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "escalar.cpp: In function ‘int main()’:\nescalar.cpp:17:32: error: no matching function for call to ‘producto(const double [3], const double [2])’\n   17 |     std::println(\"{}\", producto(precios, faltan));\n      |                        ~~~~~~~~^~~~~~~~~~~~~~~~~\nescalar.cpp:17:32: note: there is 1 candidate\nescalar.cpp:5:3: note: candidate 1: ‘template<class T, long unsigned int N> T producto(const T (&)[N], const T (&)[N])’\n    5 | T producto(T const (&a)[N], T const (&b)[N]) {\n      |   ^~~~~~~~\nescalar.cpp:5:3: note: template argument deduction/substitution failed:\nescalar.cpp:17:32: note:   deduced conflicting values for non-type parameter ‘N’ (‘3’ and ‘2’)\n   17 |     std::println(\"{}\", producto(precios, faltan));\n      |                        ~~~~~~~~^~~~~~~~~~~~~~~~~\n"
+    },
+    {
+      "id": "escalar-corto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORTO escalar.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "escalar.cpp:17:24: error: no matching function for call to 'producto'\n   17 |     std::println(\"{}\", producto(precios, faltan));\n      |                        ^~~~~~~~\nescalar.cpp:5:3: note: candidate template ignored: deduced conflicting values for parameter 'N' (3 vs. 2)\n    5 | T producto(T const (&a)[N], T const (&b)[N]) {\n      |   ^\n1 error generated.\n"
+    },
+    {
+      "id": "guias",
+      "orden": "g++ -std=c++23 -Wall -Wextra guias.cpp -o guias && ./guias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estratos\n",
+      "errores": ""
+    },
+    {
+      "id": "guias-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra guias.cpp -o guias && ./guias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "estratos\n",
+      "errores": ""
+    }
+  ]
+}

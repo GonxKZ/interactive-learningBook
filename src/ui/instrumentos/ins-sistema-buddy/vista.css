@@ -48,7 +48,7 @@
   }
 
   [data-con-mandos] .buddy__terreno {
-    --u: clamp(0.8125rem, (100cqb - 13.25rem) / 8, 1.5rem);
+    --u: clamp(0.6875rem, (100cqb - 13.25rem) / 8, 1.5rem);
   }
 
   .buddy__trazos {
@@ -486,7 +486,7 @@
 
   /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 11rem) {
     .buddy {
       gap: 0.25rem;
       font-size: 0.6875rem;
@@ -494,6 +494,10 @@
 
     .buddy .buddy__terreno {
       --u: clamp(0.625rem, 4.5cqb, 1.5rem);
+    }
+
+    .buddy[data-con-mandos] {
+      grid-template-rows: auto auto minmax(56px, 1fr) auto;
     }
 
     .buddy__margen {

@@ -1,0 +1,51 @@
+{
+  "id": "rx-l-con-nsw",
+  "titulo": "Tres maneras de sumar y de preguntar si ha cabido",
+  "archivo": "junta.c",
+  "capas": [
+    {
+      "id": "ir",
+      "genera": "llvm-ir",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    },
+    {
+      "id": "x86",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c23 -O2"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "ir",
+      "contiene": "  %0 = tail call { i64, i1 } @llvm.sadd.with.overflow.i64(i64 %a, i64 %b)",
+      "texto": "La intrínseca que usa L. Suma y dice si ha cabido."
+    },
+    {
+      "capa": "ir",
+      "contiene": "  %add = add nsw i64 %b, %a",
+      "texto": "El `nsw` promete que cabe. La pregunta que había detrás ya no está."
+    },
+    {
+      "capa": "ir",
+      "contiene": "  %add = add i64 %b, %a",
+      "texto": "Sin `nsw`. Si no cabe da la vuelta, y la pregunta se conserva."
+    },
+    {
+      "capa": "x86",
+      "contiene": "\tjo\t.LBB0_2",
+      "texto": "Salta si la suma no ha cabido. Es lo único que se añade cuando todo va bien."
+    },
+    {
+      "capa": "x86",
+      "contiene": "\tleaq\t(%rdi,%rsi), %rax",
+      "texto": "Suma y nada más. Con dos números que no caben devuelve otro cualquiera."
+    },
+    {
+      "capa": "x86",
+      "contiene": "\ttestq\t%rsi, %rsi",
+      "texto": "La misma pregunta, hecha con comparaciones. Sale bastante más larga que un `jo`."
+    }
+  ]
+}

@@ -1767,7 +1767,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'mismo-arbol-cuatro-ordenes',
           compromiso:
-            'Mide el mismo árbol guardado por niveles, en van Emde Boas, en orden y al azar, y explica el orden de los resultados.',
+            'Cuenta los bloques y los fallos del mismo árbol guardado por niveles, en van Emde Boas, en orden y al azar, y explica los resultados.',
         },
         {
           id: 'archivo-ordenado-con-huecos',
@@ -1818,7 +1818,7 @@ export const volumen6: PlanDeVolumen = {
       prerrequisitos: ['bloques-y-teselas', 'arboles-para-la-cache'],
       dialogaCon: ['ordenar', 'consultas-de-intervalo', 'motor-de-almacenamiento'],
       hitos: ['ms-2002-cache-conscious-and-oblivious'],
-      laboratorios: ['lab08'],
+      laboratorios: [],
       laminas: ['lam-disposicion-van-emde-boas'],
       instrumentos: ['ins-archivo-ordenado', 'ins-arbol-van-emde-boas'],
       rayosx: ['rx-busqueda-en-veb'],
@@ -2550,7 +2550,7 @@ export const volumen6: PlanDeVolumen = {
       laboratorios: ['lab09', 'lab02'],
       laminas: ['lam-maquina-x86-tso'],
       rayosx: ['rx-una-operacion-cuatro-procesadores'],
-      terminos: ['x86-tso', 'prueba-litmus', 'atomicidad-multicopia', 'iriw', 'dependencia-de-direccion'],
+      terminos: ['x86-tso', 'atomicidad-multicopia', 'iriw', 'dependencia-de-direccion'],
       fuentes: [
         'sewell-2010-x86tso',
         'sarkar-sewell-2011-power',
@@ -2978,7 +2978,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'relojes',
           compromiso:
-            'Mide el coste y la resolución real de clock_gettime, rdtsc, rdtscp y APERF, y explica por qué dos rdtsc seguidos pueden diferir en un solo tic.',
+            'Mide lo que cuesta leer clock_gettime, rdtsc y APERF, y explica por qué dos lecturas seguidas de un contador pueden salir al revés y por qué rdtsc no cuenta ciclos.',
         },
         {
           id: 'el-compilador-vacia-el-banco',
@@ -3380,6 +3380,8 @@ export const volumen6: PlanDeVolumen = {
         'panchenko-2019-bolt',
         'llvm-2026-bolt-readme',
         '07-spec-2026-wg21-cpp26-n5050',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
+        'agner-fog-2025-instruction-tables',
       ],
     }),
     planificar({

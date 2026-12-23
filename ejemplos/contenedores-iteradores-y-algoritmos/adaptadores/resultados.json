@@ -1,0 +1,70 @@
+{
+  "id": "contenedores-iteradores-y-algoritmos/adaptadores",
+  "huella": "fc6eecce3944f5092924072e8d65a9fead5be70d535ab13e3735971b351236d7",
+  "huellas": {
+    "manifiesto": "83004eb22a887f9c55a3e1757202242f7e7bfd069ef3077a5146cbfcebd38a31",
+    "archivos": [
+      {
+        "nombre": "sin-sitio.cpp",
+        "huella": "9aabdd5a3522a5e67042f6a79832c4975e4f25922a6101535eb14ec1e51b26af"
+      },
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "a66848beb9d3475aa52bc6334b17a46d2f08a54716917144b86efd439eea4157"
+      },
+      {
+        "nombre": "adaptadores.cpp",
+        "huella": "1d17396f28109288755200f0351dcafede038adf7a938559af3a216d9828ec89"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:22:32.114Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-sitio",
+      "orden": "g++ -std=c++23 -Wall -Wextra sin-sitio.cpp -o sin-sitio && ./sin-sitio",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[5, 3, 9, 1]\n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[5, 3, 9, 1]\n",
+      "errores": ""
+    },
+    {
+      "id": "adaptadores",
+      "orden": "g++ -std=c++23 -Wall -Wextra adaptadores.cpp -o adaptadores && ./adaptadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[5, 3, 9, 1]\n[9, 5, 3, 1]\n[\"\", \"\"] [\"una frase que no cabe en el objeto\", \"otra\"]\n",
+      "errores": ""
+    },
+    {
+      "id": "adaptadores-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra adaptadores.cpp -o adaptadores && ./adaptadores",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[5, 3, 9, 1]\n[9, 5, 3, 1]\n[\"\", \"\"] [\"una frase que no cabe en el objeto\", \"otra\"]\n",
+      "errores": ""
+    }
+  ]
+}

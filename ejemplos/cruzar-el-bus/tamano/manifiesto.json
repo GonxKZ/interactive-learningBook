@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/tamano",
+  "titulo": "Copias de 4 bytes a 256 MiB, en los dos sentidos",
+  "archivos": [
+    "tamano.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Lo que tarda cada copia y a cuánto sale",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 tamano.cu -o tamano && ./tamano",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ 268435456 +\\d+\\.\\d +\\d+\\.\\d+ +2\\d+\\.\\d +1[23]\\."
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

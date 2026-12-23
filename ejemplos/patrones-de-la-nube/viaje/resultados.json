@@ -1,0 +1,77 @@
+{
+  "id": "patrones-de-la-nube/viaje",
+  "huella": "b6639ac402daf3fdecc1963ec95fc40de66bc194c8afc134d851f1f4dea7e0df",
+  "huellas": {
+    "manifiesto": "b014c389523468a08213796e1c5bd4e9c2c427feaca3c4d38ebd8004654af785",
+    "archivos": [
+      {
+        "nombre": "corte.py",
+        "huella": "c19468d43afd15155c47b6f961ef6f28330e9ec89ab326c28734b0a3778da933"
+      },
+      {
+        "nombre": "servicios.py",
+        "huella": "34654a654e63a73bae95b3aaee4ab632dd4f9a9904d05f4c2d57b4f19839a1b9"
+      },
+      {
+        "nombre": "saga.py",
+        "huella": "c0bb311d68a0880eb094fec82e6baf879636692d0679156dd43ffc686d01ae56"
+      },
+      {
+        "nombre": "apagones.py",
+        "huella": "8f051365c60e56801183757bb59a7e1df81af38e3ed35fc5cd9125f888319d14"
+      },
+      {
+        "nombre": "bandeja.py",
+        "huella": "fb8630f64f5f37990ff4e4f06679359a00f9d9650eab4425335f2b6a4099eaa6"
+      },
+      {
+        "nombre": "coreografia.py",
+        "huella": "3d948b088169ecc5e51265bbb5ac5c5f7a8d70906bd2c1b7c1fbd073b7da30ee"
+      },
+      {
+        "nombre": "puntos_repetidos.py",
+        "huella": "186da2fb9cea390e6f3df826a07e3987e2e875db8989b8876f65ca19b895ca06"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:40:26.669Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "apagones",
+      "orden": "python3 apagones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "asientos, habitaciones, euros  cortes   mal\n(9, 9, 200)     sin clave           6     3   (8, 9, 200)\n(9, 9, 200)     con clave           6     0   \n(10, 10, 200)   sin clave           9     4   (9, 10, 200)\n(10, 10, 200)   con clave           9     0   \n",
+      "errores": ""
+    },
+    {
+      "id": "bandeja",
+      "orden": "python3 bandeja.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                    cortes  calladas  inventadas  repetidas\nguarda_y_publica         6         3           0          0\npublica_y_guarda         6         0           3          0\ncon_bandeja              9         0           0          3\n",
+      "errores": ""
+    },
+    {
+      "id": "coreografia",
+      "orden": "python3 coreografia.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "servicios                                   mensajes  pasos  apuntes\n        3  sale bien       con_coordinador         6      3        3\n        3  sale bien       sin_coordinador         3      3        0\n        3  falla el último con_coordinador        10      5        5\n        3  falla el último sin_coordinador         5      5        0\n        6  sale bien       con_coordinador        12      6        6\n        6  sale bien       sin_coordinador         6      6        0\n        6  falla el último con_coordinador        22     11       11\n        6  falla el último sin_coordinador        11     11        0\n",
+      "errores": ""
+    },
+    {
+      "id": "repetidos",
+      "orden": "python3 puntos_repetidos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "90 de 90 acaban igual\n",
+      "errores": ""
+    }
+  ]
+}

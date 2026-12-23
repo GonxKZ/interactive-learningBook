@@ -316,6 +316,7 @@ const cuando = (tipo: Externo['tipo']): Ajuste<Configuracion> => ({
 
 export default registrarVista(mesaDelRegistro, {
   Vista,
+  altoFijo: true,
   viajes,
   ajustes: [
     {

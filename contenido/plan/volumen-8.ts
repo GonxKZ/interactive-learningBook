@@ -726,7 +726,7 @@ const c08 = planificar({
   id: 'cruzar-el-bus',
   titulo: 'Cruzar el bus',
   pregunta:
-    'La GPU lee su memoria a 220 GB/s, pero ¿a qué velocidad le llegan los datos que tengo en la CPU, y por qué `cudaMemcpyAsync` me deja el programa parado?',
+    'La GPU lee su memoria a 250 GB/s, pero ¿a qué velocidad le llegan los datos que tengo en la CPU, y por qué `cudaMemcpyAsync` me deja el programa parado?',
   promesa:
     'Sabrás cuánto cuesta mover datos entre la CPU y la GPU de este portátil, qué cambia al fijar la memoria, cuándo un kernel puede leer directamente la memoria de la CPU y cómo distingue el runtime de quién es cada puntero.',
   bloques: ['Q', 'F'],
@@ -734,12 +734,12 @@ const c08 = planificar({
     {
       id: 'dos-memorias-y-un-bus',
       compromiso:
-        'Por qué en una GPU discreta los datos viven en dos memorias unidas por PCIe, y qué da el enlace PCIe de este portátil (Gen4 x8, unos 13 GB/s medidos, Gen1 en reposo).',
+        'Por qué en una GPU discreta los datos viven en dos memorias unidas por PCIe, y qué da el enlace PCIe de este portátil (Gen4 x8, unos 13 GB/s medidos, y una generación más baja en reposo).',
     },
     {
       id: 'el-coste-fijo-de-una-copia',
       compromiso:
-        'Por qué copiar 4 bytes cuesta lo mismo que copiar 4 KiB (de 4 a 6 µs aquí), cómo crece el caudal con el tamaño y por qué conviene juntar las copias pequeñas.',
+        'Por qué copiar 4 bytes cuesta lo mismo que copiar 4 KiB (unos 10 µs aquí), cómo crece el caudal con el tamaño y por qué conviene juntar las copias pequeñas.',
     },
     {
       id: 'memoria-paginable',
@@ -749,17 +749,17 @@ const c08 = planificar({
     {
       id: 'memoria-fijada',
       compromiso:
-        'Cómo se fija memoria (`cudaMallocHost`, `cudaHostAlloc`, `cudaHostRegister`), qué cuesta (0,4 s por 256 MiB aquí) y por qué no conviene fijarlo todo.',
+        'Cómo se fija memoria (`cudaMallocHost`, `cudaHostAlloc`, `cudaHostRegister`), qué cuesta (unos 0,1 s por 256 MiB que ya estén en uso) y por qué no conviene fijarlo todo.',
     },
     {
       id: 'fijada-frente-a-paginable',
       compromiso:
-        'Cuánto gana una copia desde memoria fijada según el tamaño (un 38 % con 1 MiB, un 3 % con 256 MiB en esta máquina) y por qué su verdadera ventaja es otra.',
+        'Cuánto gana una copia desde memoria fijada según el tamaño y lo ocupada que esté la CPU, y por qué su verdadera ventaja es otra.',
     },
     {
       id: 'async-que-no-es-async',
       compromiso:
-        'Por qué `cudaMemcpyAsync` desde memoria paginable deja el programa esperando 21 ms detrás de un kernel y desde memoria fijada vuelve en 11 µs, y qué dice la documentación de ese nombre.',
+        'Por qué `cudaMemcpyAsync` desde memoria paginable deja el programa esperando 29 ms detrás de un kernel y desde memoria fijada vuelve en 24 µs, y qué dice la documentación de ese nombre.',
     },
     {
       id: 'motores-de-copia',
@@ -784,12 +784,12 @@ const c08 = planificar({
     {
       id: 'el-tiempo-total-de-ir-y-volver',
       compromiso:
-        'Cómo se calcula el tiempo de llevar datos, calcular y traerlos (latencia más bytes entre caudal en cada sentido) y por qué en el seno de `latencia-o-caudal` las copias se comieron la ventaja de la GPU.',
+        'Cómo se calcula el tiempo de llevar datos, calcular y traerlos (latencia más bytes entre caudal en cada sentido) y por qué en el seno de `latencia-o-caudal` la GPU solo está calculando un 6 % del tiempo.',
     },
     {
       id: 'dejar-los-datos-en-la-gpu',
       compromiso:
-        'Por qué conviene encadenar kernels sobre datos que ya están en la GPU y cuánto se ahorra en el ejemplo del seno si los datos nacen allí.',
+        'Por qué conviene encadenar kernels sobre datos que ya están en la GPU y cuánto se ahorra con diez kernels seguidos si los datos no salen de allí.',
     },
   ],
   prerrequisitos: ['memoria-global-de-gpu', 'memoria-virtual', 'mover-datos'],
@@ -800,10 +800,9 @@ const c08 = planificar({
     'streams-y-grafos',
     'varias-gpu',
   ],
-  laboratorios: ['lab12'],
+  laboratorios: [],
   laminas: ['lam-camino-de-una-copia', 'lam-un-solo-espacio-de-direcciones'],
   instrumentos: ['ins-tiempo-de-una-copia'],
-  rayosx: ['rx-copia-en-nsys'],
   terminos: [
     'memoria-paginable',
     'memoria-fijada',
@@ -828,7 +827,7 @@ const c09 = planificar({
   id: 'memoria-unificada',
   titulo: 'Memoria unificada',
   pregunta:
-    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda veinte veces más que el segundo?',
+    'Si uso `cudaMallocManaged` y no copio nada, ¿por qué el primer kernel tarda decenas de veces más que el segundo?',
   promesa:
     'Sabrás qué hace de verdad la memoria unificada (mover páginas cuando alguien las toca), cuánto cuesta cada movimiento en esta máquina, cómo evitarlo con prefetch y consejos, y qué cambia con HMM y con Grace Hopper.',
   bloques: ['Q', 'E'],
@@ -846,27 +845,27 @@ const c09 = planificar({
     {
       id: 'fallos-de-pagina-en-la-gpu',
       compromiso:
-        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda 51,7 ms frente a 2,5.',
+        'Qué ocurre desde Pascal cuando un hilo toca una página que no está en la GPU: fallo, migración y reintento, y por qué así el primer kernel tarda decenas de veces más que el segundo.',
     },
     {
       id: 'paginas-que-van-y-vuelven',
       compromiso:
-        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, y cómo se ve ese ir y venir en la traza de Nsight Systems.',
+        'Por qué cuando la CPU vuelve a tocar los datos las páginas regresan, cómo se adelanta el controlador (64 KiB, y después cada vez el doble) y qué cuesta tocar unas pocas.',
     },
     {
       id: 'prefetch-y-consejos',
       compromiso:
-        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre (20,7 ms aquí, lo mismo que copiar a mano) y qué indican a la GPU las distintas opciones de `cudaMemAdvise`.',
+        'Cómo `cudaMemPrefetchAsync` convierte las migraciones en una copia de las de siempre, con viajes de 2 MiB, y qué hace cada consejo de `cudaMemAdvise` cuando la CPU y la GPU leen por turnos.',
     },
     {
       id: 'mas-memoria-de-la-que-hay',
       compromiso:
-        'Qué pasa al pedir más memoria gestionada que la que tiene la GPU: 9 GiB con 8 GB funcionan, pero recorrerlos tarda 4,5 s.',
+        'Qué pasa al pedir más memoria gestionada que la que queda en la GPU: funciona, y varias pasadas al mismo vector echan y traen páginas sin parar.',
     },
     {
       id: 'hmm',
       compromiso:
-        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, con un primer recorrido que aquí cuesta 247 ms, y cómo se sabe si una máquina lo tiene.',
+        'Qué es HMM: un kernel lee memoria de `malloc` sin que CUDA la haya asignado, como un árbol hecho con `new`, con un primer recorrido más caro que con memoria gestionada, y cómo se sabe si una máquina lo tiene.',
     },
     {
       id: 'cuatro-clases-de-memoria-unificada',
@@ -901,7 +900,6 @@ const c09 = planificar({
   mitos: [21],
   laminas: ['lam-vida-de-una-pagina-gestionada', 'lam-cuatro-clases-de-memoria-unificada'],
   instrumentos: ['ins-coste-de-no-copiar'],
-  rayosx: ['rx-migraciones-en-nsys'],
   terminos: [
     'memoria-gestionada',
     'migracion-de-paginas-a-la-gpu',
@@ -2131,7 +2129,7 @@ const c21 = planificar({
     {
       id: 'cufft-frente-a-fftw',
       compromiso:
-        'Cómo se compara una FFT de 2²⁴ puntos en cuFFT y en FFTW con 1 y 16 hilos, con y sin copias, y por qué la ventaja baja de 13 veces a 2 cuando los datos salen de la CPU.',
+        'Cuánto tarda en cuFFT una FFT de 2²⁴ puntos, cuánto más con las copias, y a qué velocidad tendría que ir una CPU con FFTW para empatar con el bus.',
     },
     {
       id: 'numeros-aleatorios-en-paralelo',

@@ -1,0 +1,37 @@
+{
+  "id": "comportamiento-indefinido/total",
+  "huella": "33338a8ec1319dd20138cacc2a701b424b40cc33013c6c3df79b11291ec1e89e",
+  "huellas": {
+    "manifiesto": "5e66c7b4afa86f1549e627943503a958950a10b55db8a2f623f3e681ab3f5abc",
+    "archivos": [
+      {
+        "nombre": "total.c",
+        "huella": "557d3cb0b71642b4819ad9f438bc46c610cf67043631ab5f9ffe90e98c98cdf1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:28:37.198Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "total-c",
+      "orden": "clang -O2 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - total.c | sed -n '/^total_c:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v Lfunc | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "total_c:\n\ttest\trsi, rsi\n\tjle\t.LBB0_1\n\tcmp\trsi, 4\n\tjae\t.LBB0_5\n\txor\tecx, ecx\n\txor\teax, eax\n\tjmp\t.LBB0_4\n.LBB0_1:\n\txor\teax, eax\n\tret\n.LBB0_5:\n\tmovabs\trcx, 9223372036854775804\n\tand\trcx, rsi\n\tpxor\txmm0, xmm0\n\txor\teax, eax\n\tpxor\txmm1, xmm1\n.LBB0_6:\n\tmovdqu\txmm2, xmmword ptr [rdi + 8*rax]\n\tpaddq\txmm0, xmm2\n\tmovdqu\txmm2, xmmword ptr [rdi + 8*rax + 16]\n\tpaddq\txmm1, xmm2\n\tadd\trax, 4\n\tcmp\trcx, rax\n\tjne\t.LBB0_6\n\tpaddq\txmm1, xmm0\n\tpshufd\txmm0, xmm1, 238\n\tpaddq\txmm0, xmm1\n\tmovq\trax, xmm0\n\tjmp\t.LBB0_8\n.LBB0_4:\n\tadd\trax, qword ptr [rdi + 8*rcx]\n\tinc\trcx\n.LBB0_8:\n\tcmp\trsi, rcx\n\tjne\t.LBB0_4\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "total-l",
+      "orden": "clang -O2 -std=c23 -masm=intel -fno-asynchronous-unwind-tables -fcf-protection=none -S -o - total.c | sed -n '/^total_l:/,/^\t\\.size/p' | grep -v '\\.size\\|p2align\\|# %bb'| grep -v Lfunc | sed 's/ *# .*//'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "total_l:\n\ttest\trsi, rsi\n\tjle\t.LBB1_1\n\txor\tecx, ecx\n\txor\teax, eax\n.LBB1_4:\n\tadd\trax, qword ptr [rdi + 8*rcx]\n\tjo\t.LBB1_6\n\tinc\trcx\n\tcmp\trsi, rcx\n\tjne\t.LBB1_4\n\tret\n.LBB1_1:\n\txor\teax, eax\n\tret\n.LBB1_6:\n\tpush\trax\n\tcall\tabort@PLT\n",
+      "errores": ""
+    }
+  ]
+}

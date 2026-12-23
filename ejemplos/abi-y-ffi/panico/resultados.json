@@ -1,0 +1,34 @@
+{
+  "id": "abi-y-ffi/panico",
+  "huella": "05247d4ec91991f2d85e3542618322c4934f71eb61fd88ee904af8d28441c7c7",
+  "huellas": {
+    "manifiesto": "8addddf0119309aa349d0034566f365b1b27b357773feebbb6be186601ec9bcc",
+    "archivos": [
+      {
+        "nombre": "media.rs",
+        "huella": "df0e0310e4797aac96e83b015667ca8b862188919128d94ba01af7b67f955140"
+      },
+      {
+        "nombre": "programa.c",
+        "huella": "2d1bf29160f3aa8df69fa263033370db76e18420553c4252aa229f93ca677efc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:25:07.842Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "para",
+      "orden": "rustc --edition 2024 --crate-type=cdylib media.rs\ngcc -std=c23 -Wall -Wextra -O2 programa.c -L. -lmedia -Wl,-rpath,'$ORIGIN' -o programa\n./programa 2>&1 | grep -E \"^(media|attempt|panic|thread caused)\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "media de 12 entre 4: 3\nattempt to divide by zero\npanic in a function that cannot unwind\nthread caused non-unwinding panic. aborting.\n",
+      "errores": ""
+    }
+  ]
+}

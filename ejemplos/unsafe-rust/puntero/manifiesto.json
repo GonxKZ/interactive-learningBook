@@ -1,0 +1,42 @@
+{
+  "id": "unsafe-rust/puntero",
+  "titulo": "Un puntero que se va demasiado lejos y otro hecho con un número",
+  "archivos": [
+    "lejos.rs",
+    "entero.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los dos, ejecutados",
+      "orden": "rustc --edition 2024 -O lejos.rs -o l && rustc --edition 2024 -O entero.rs -o e && ./l && ./e",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "true\n7"
+        }
+      }
+    },
+    {
+      "id": "lejos",
+      "titulo": "El que se va lejos, con Miri",
+      "orden": "miri lejos.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "in-bounds pointer arithmetic failed"
+      }
+    },
+    {
+      "id": "entero",
+      "titulo": "El que sale de un número, con Miri",
+      "orden": "miri entero.rs",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "miri",
+        "aviso": "it has no provenance"
+      }
+    }
+  ],
+  "determinista": true
+}

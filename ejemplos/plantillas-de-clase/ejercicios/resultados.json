@@ -1,0 +1,118 @@
+{
+  "id": "plantillas-de-clase/ejercicios",
+  "huella": "b676e105f469227011083f67c76c5a7424ee34494b7332b06be7148a34ba28b4",
+  "huellas": {
+    "manifiesto": "16c75b92d82155adbe6c740d467e0ff9539cab7b88acae0f870cef7231b2cddd",
+    "archivos": [
+      {
+        "nombre": "tamanos.cpp",
+        "huella": "ad86417a2a67c586b235f880ee8e63d2866b5b79fc8980dbaf2b5dc718e781d1"
+      },
+      {
+        "nombre": "anillo.cpp",
+        "huella": "973ecf897269af91f7e9b05ad0b16b6296f7ed37f803c4278c4b26d5774bdc10"
+      },
+      {
+        "nombre": "direcciones.cpp",
+        "huella": "b28b44de998424969624c7f35acf6d43ae8cb27bbe8f9f5f754422126763d0c2"
+      },
+      {
+        "nombre": "nota.cpp",
+        "huella": "442d648808144db1dc9e30937dc5794861ea891c91d10a8e9b370f1e92ebc1cf"
+      },
+      {
+        "nombre": "evaluar.cpp",
+        "huella": "b057c4b539b5560bf2965a258a553ca64c507d1e2e45ceed5b301c1337da8658"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:57:14.461Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamanos",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. 16\n2. 2\n3. 16\n4. 12\n5. 16\n6. 24\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1. 16\n2. 2\n3. 16\n4. 12\n5. 16\n6. 24\n",
+      "errores": ""
+    },
+    {
+      "id": "anillo",
+      "orden": "g++ -std=c++23 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "anillo-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 7 9\n",
+      "errores": ""
+    },
+    {
+      "id": "direcciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra direcciones.cpp -o direcciones && ./direcciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "direcciones-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra direcciones.cpp -o direcciones && ./direcciones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "nota",
+      "orden": "g++ -std=c++23 -Wall -Wextra nota.cpp -o nota && ./nota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha lanzado\nsigue teniendo 12\n",
+      "errores": ""
+    },
+    {
+      "id": "nota-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra nota.cpp -o nota && ./nota",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ha lanzado\nsigue teniendo 12\n",
+      "errores": ""
+    },
+    {
+      "id": "evaluar",
+      "orden": "g++ -std=c++23 -Wall -Wextra evaluar.cpp -o evaluar && ./evaluar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.5\ndivisión entre cero\nno sé cuánto vale x\n",
+      "errores": ""
+    },
+    {
+      "id": "evaluar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra evaluar.cpp -o evaluar && ./evaluar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1.5\ndivisión entre cero\nno sé cuánto vale x\n",
+      "errores": ""
+    }
+  ]
+}

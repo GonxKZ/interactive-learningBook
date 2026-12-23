@@ -413,6 +413,13 @@
     }
   }
 
+  /* Con la letra al doble, el rótulo que va encima de cada historia ocupa dos renglones. */
+  @container banco (max-width: 14rem) {
+    .banco__hoja:has(> .banco__historias[data-dos]) {
+      --alto-de-dibujo: calc(var(--caja-alto, 30rem) - 10.75rem);
+    }
+  }
+
   /*
    * En un teléfono tumbado, o en uno pequeño con la letra al doble, el dibujo y la tira no caben juntos: el dibujo se
    * lleva la página y la tira, la siguiente. Ninguno se parte.
@@ -440,6 +447,36 @@
 
     .banco__hoja .banco__historia {
       break-inside: avoid;
+    }
+  }
+
+  /*
+   * Si la cabecera es solo un título y una frase, va en la misma página que su dibujo, que le deja sitio. En una ventana
+   * baja, o con la letra al doble, no cabrían los dos, y cada uno va en la suya. A doble página van a la par.
+   */
+  @media (min-height: 44rem) {
+    @container banco (max-width: 24rem) {
+      .banco[data-breve]:not([data-dos]) .banco__hoja {
+        --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 16.5rem);
+      }
+
+      .banco[data-breve]:not([data-dos]) .banco__cabeza {
+        break-after: avoid;
+      }
+    }
+
+    @container banco (min-width: 24.01rem) and (max-width: 45.99rem) {
+      .banco[data-breve] .banco__hoja {
+        --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 15.5rem);
+      }
+
+      .banco[data-breve] .banco__hoja:has(> .banco__historias[data-dos]) {
+        --alto-de-dibujo: calc(var(--caja-alto, 44rem) - 18rem);
+      }
+
+      .banco[data-breve] .banco__cabeza {
+        break-after: avoid;
+      }
     }
   }
 

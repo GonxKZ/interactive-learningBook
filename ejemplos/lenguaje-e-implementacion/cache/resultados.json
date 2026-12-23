@@ -1,0 +1,29 @@
+{
+  "id": "lenguaje-e-implementacion/cache",
+  "huella": "396beb7797b372e5807ee6a4bc83a9edad5de61f410999b629eb96ffccbb189e",
+  "huellas": {
+    "manifiesto": "ccaf54d6930019a3c1acf53641d9c97850cfe9e7688475d6d686800d757e1bc1",
+    "archivos": [
+      {
+        "nombre": "envios.py",
+        "huella": "c00bfa129ba60bddcd6551a2bde52640ac4b71816da34aa71821869de2d3614d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:24:52.573Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "envios",
+      "orden": "python3 envios.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mil círculos                   envíos: 1000   búsquedas: 1\n500 círculos y 500 cuadrados   envíos: 1000   búsquedas: 2\nuno de cada                    envíos: 1000   búsquedas: 1000\n",
+      "errores": ""
+    }
+  ]
+}

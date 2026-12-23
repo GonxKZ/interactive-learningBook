@@ -1,0 +1,21 @@
+{
+  "id": "compilacion-jit/dos-marcos",
+  "titulo": "Un marco compilado y dos del intérprete",
+  "archivos": [
+    "DosMarcos.java"
+  ],
+  "pasos": [
+    {
+      "id": "marcos",
+      "titulo": "Lo que se rehace al volver",
+      "orden": "javac DosMarcos.java && java -Xbatch -XX:+UnlockDiagnosticVMOptions -XX:+TraceDeoptimization DosMarcos | grep -A12 'TRAP.*precio\\|TRAP.*cobra' | grep -E 'TRAP|Compiled frame|Virtual|VFrame|^[0-9.]+$' | sed -E 's/ *\\((@?0x|sp=)[^)]*\\)//g; s/ *(pc|relative_pc|debug_id|compile_id|thread|unloaded_class_index|sp)=[^ ]*//g'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "precio"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

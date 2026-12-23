@@ -1,0 +1,32 @@
+{
+  "id": "compilacion-jit/umbrales",
+  "titulo": "Cuándo se compila un método",
+  "archivos": [
+    "Cuenta.java"
+  ],
+  "pasos": [
+    {
+      "id": "cuando",
+      "titulo": "Las llamadas que hacen falta",
+      "orden": "javac Cuenta.java && java -Xbatch -XX:+PrintCompilation Cuenta | grep -E 'Cuenta|llamadas' | grep -B1 -A1 Cuenta | grep -v '^--' | sed 's/^ *[0-9]*  *\\([0-9]*  .*Cuenta\\)/\\1/'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5376 llamadas"
+        }
+      }
+    },
+    {
+      "id": "opciones",
+      "titulo": "Los límites que trae esta máquina virtual",
+      "orden": "java -XX:+PrintFlagsFinal -version 2>/dev/null | grep -E 'Tier3InvocationThreshold|Tier4InvocationThreshold|Tier3BackEdgeThreshold|Tier4BackEdgeThreshold|TypeProfileWidth|TypeProfileMajor| MaxInlineSize|FreqInlineSize|Tier0InvokeNotify|Tier3InvokeNotify' | sed 's/^ *[a-z]*  *//; s/ *{.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "FreqInlineSize"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

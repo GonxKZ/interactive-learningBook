@@ -30,8 +30,30 @@ const HERRAMIENTAS_DENTRO = `${CASA_DENTRO}/.herramientas`;
 const SUPERVISOR_DENTRO = '/run/estratos/supervisor.py';
 export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
-/** El que ejecuta programas de Cortex-M4 con Unicorn. Es del repositorio, pero sus bibliotecas se instalan aparte. */
-const CORTEXM = fileURLToPath(new URL('cortexm/cortexm', import.meta.url));
+const elGuion = (ruta: string): string => fileURLToPath(new URL(ruta, import.meta.url));
+
+/** Las herramientas con un guion propio, que las instala en la carpeta personal y dice dónde con «--donde». */
+const CON_GUION = [
+  {
+    programa: 'cortexm',
+    guion: elGuion('cortexm/cortexm'),
+    /** Dónde busca el guion lo instalado, al lado de su carpeta. */
+    alLado: 'bibliotecas',
+    para: 'ejecuta programas de Cortex-M4 con Unicorn',
+  },
+  {
+    programa: 'miri',
+    guion: elGuion('miri/miri'),
+    alLado: 'cadena',
+    para: 'ejecuta programas de Rust vigilando lo indefinido',
+  },
+  {
+    programa: 'kani',
+    guion: elGuion('kani/kani'),
+    alLado: 'paquete',
+    para: 'comprueba un programa de Rust con todos los datos posibles',
+  },
+] as const;
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;
 const MAYOR_ARCHIVO = 256 * 1024 * 1024;
@@ -89,16 +111,18 @@ export async function prepararEntorno(): Promise<Entorno> {
     rutas.push(`${HERRAMIENTAS_DENTRO}/node/bin`);
   }
   const faltan = new Map<string, string>();
-  const cortexm = spawnSync(CORTEXM, ['--donde'], { encoding: 'utf8' });
-  if (cortexm.status === 0) {
-    montajes.push([dirname(CORTEXM), `${HERRAMIENTAS_DENTRO}/cortexm/arnes`]);
-    montajes.push([cortexm.stdout.trim(), `${HERRAMIENTAS_DENTRO}/cortexm/bibliotecas`]);
-    rutas.push(`${HERRAMIENTAS_DENTRO}/cortexm/arnes`);
-  } else {
-    faltan.set(
-      'cortexm',
-      `usa «cortexm», que ejecuta programas de Cortex-M4 con Unicorn, y aquí no está instalado: instálalo con «${relative(process.cwd(), CORTEXM)} --instalar»`,
-    );
+  for (const { programa, guion, alLado, para } of CON_GUION) {
+    const instalada = spawnSync(guion, ['--donde'], { encoding: 'utf8' });
+    if (instalada.status === 0) {
+      montajes.push([dirname(guion), `${HERRAMIENTAS_DENTRO}/${programa}/arnes`]);
+      montajes.push([instalada.stdout.trim(), `${HERRAMIENTAS_DENTRO}/${programa}/${alLado}`]);
+      rutas.push(`${HERRAMIENTAS_DENTRO}/${programa}/arnes`);
+    } else {
+      faltan.set(
+        programa,
+        `usa «${programa}», que ${para}, y aquí no está instalado: instálalo con «${relative(process.cwd(), guion)} --instalar»`,
+      );
+    }
   }
   // Las mismas herramientas del sistema que ve quien ejecuta, en el mismo orden: si tiene delante el
   // JDK 21, el ejemplo también. Lo que está en su carpeta personal no se ve.

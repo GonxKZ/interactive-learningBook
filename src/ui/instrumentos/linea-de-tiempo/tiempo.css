@@ -52,7 +52,6 @@
     );
   }
 
-  .tiempo-trozo,
   .tiempo-bloque,
   .tiempo-eje > i {
     position: absolute;
@@ -62,39 +61,10 @@
     font-style: normal;
   }
 
-  .tiempo-trozo {
-    inset-block: 0;
-    display: grid;
-    align-items: center;
-    outline-offset: -2px;
-  }
-
-  /* El dedo es más ancho que un trozo de 1 ms: lo que le falta lo coge de los de al lado. */
-  .tiempo-trozo::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline: calc(var(--antes-de) * var(--ms) * -1) calc(var(--despues-de) * var(--ms) * -1);
-  }
-
   .tiempo-bloque {
     inset-block: 0;
     border: var(--trazo) solid var(--tinta-secundaria);
     background: var(--suya);
-  }
-
-  .tiempo-trozo > .tiempo-bloque:only-of-type {
-    inset-inline: 0;
-    inline-size: auto;
-  }
-
-  .tiempo-trozo > b {
-    position: relative;
-    overflow: hidden;
-    color: var(--sobre-la-suya);
-    line-height: 0.75rem;
-    text-align: center;
-    pointer-events: none;
   }
 
   .tiempo-eje {

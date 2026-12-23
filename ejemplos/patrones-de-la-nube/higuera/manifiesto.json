@@ -1,0 +1,22 @@
+{
+  "id": "patrones-de-la-nube/higuera",
+  "titulo": "Un programa que sustituye a otro poco a poco",
+  "archivos": [
+    "viejo.py",
+    "fachada.py"
+  ],
+  "pasos": [
+    {
+      "id": "sombra",
+      "titulo": "Comparar antes de cambiar",
+      "orden": "python3 fachada.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 al copiar"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

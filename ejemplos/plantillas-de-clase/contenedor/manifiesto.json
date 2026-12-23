@@ -1,0 +1,99 @@
+{
+  "id": "plantillas-de-clase/contenedor",
+  "titulo": "Elegir la plantilla y no el tipo",
+  "determinista": true,
+  "archivos": [
+    "contenedor.cpp",
+    "antes.cpp",
+    "tipo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contenedor",
+      "titulo": "La misma pila sobre un vector y sobre una cola doble, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra contenedor.cpp -o contenedor && ./contenedor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 9"
+        }
+      }
+    },
+    {
+      "id": "contenedor-clang",
+      "titulo": "La misma pila sobre un vector y sobre una cola doble, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra contenedor.cpp -o contenedor && ./contenedor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 9"
+        }
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Con las reglas de C++14, con GCC",
+      "orden": "g++ -std=c++14 -c antes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "type/value mismatch at argument 2"
+      }
+    },
+    {
+      "id": "despues",
+      "titulo": "Con las de C++17, con GCC",
+      "orden": "g++ -std=c++17 -c antes.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "despues-clang",
+      "titulo": "Con las de C++17, con Clang",
+      "orden": "clang++ -std=c++17 -c antes.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "con-array",
+      "titulo": "Con `std::array`, que pide además un número, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCON_ARRAY antes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "type/value mismatch at argument 2"
+      }
+    },
+    {
+      "id": "con-array-clang",
+      "titulo": "Con `std::array`, que pide además un número, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCON_ARRAY antes.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "template template argument has different template parameters"
+      }
+    },
+    {
+      "id": "tipo",
+      "titulo": "La pila que recibe el tipo entero, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "tipo-clang",
+      "titulo": "La pila que recibe el tipo entero, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipo.cpp -o tipo && ./tipo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    }
+  ]
+}

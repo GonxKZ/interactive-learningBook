@@ -1,0 +1,38 @@
+{
+  "id": "recolectar-basura/sigue",
+  "huella": "565d9b9d2f3e1b6f115142c40ac02591f0f39bab6d79d0d0155a945b2be690d6",
+  "huellas": {
+    "manifiesto": "4d928e87b046d09c1ae661e00c610f46584e80d102e1facf74f4cb98858fc007",
+    "archivos": [
+      {
+        "nombre": "Sigue.java",
+        "huella": "0422e5876c45ff47dd6a515143716cd43ba23fecc49cceedbd43b5fda2aa7b48"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:56:14.254Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "interprete",
+      "orden": "javac Sigue.java && java -Xint Sigue",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en una variable que se usa luego     sigue\nen ninguna parte                     se ha ido\nen una static que no se usa más      sigue\nen una variable que no se usa más    sigue\n",
+      "errores": ""
+    },
+    {
+      "id": "compilado",
+      "orden": "java -Xcomp Sigue | tail -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en una variable que no se usa más    se ha ido\n",
+      "errores": ""
+    }
+  ]
+}

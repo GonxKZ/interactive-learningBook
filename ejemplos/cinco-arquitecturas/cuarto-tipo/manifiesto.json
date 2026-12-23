@@ -1,0 +1,44 @@
+{
+  "id": "cinco-arquitecturas/cuarto-tipo",
+  "titulo": "Una clase más en un std::variant, y quién se queja",
+  "archivos": [
+    "tres.cpp",
+    "casi.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Con tres clases",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "metralla  área  4.00, pesa true"
+        }
+      }
+    },
+    {
+      "id": "no-compila",
+      "titulo": "Con la gota en el variant y en ningún otro sitio",
+      "orden": "g++ -std=c++23 -DGOTA tres.cpp -o tres 2> dice; grep -c 'error:' dice > cuantos; grep -oE 'const (Gota|Humo|Chispa|Metralla)&>' dice | sort -u; grep -oE '^tres.cpp:[0-9]+' dice | sort -u",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "const Gota&>"
+        }
+      }
+    },
+    {
+      "id": "casi",
+      "titulo": "Con el caso que pide el compilador",
+      "orden": "g++ -std=c++23 -DGOTA -Wall -Wextra -Wpedantic -Werror casi.cpp -o casi && ./casi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "metralla  área  2.00, pesa true"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

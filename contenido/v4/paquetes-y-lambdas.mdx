@@ -1,0 +1,712 @@
+Estas dos funciones se diferencian en el lado en que están los puntos:
+
+<Codigo ejemplo="paquetes-y-lambdas/puntos" archivo="restas.cpp" resalta="3-4" />
+
+<Predice id="lado-de-los-puntos" pregunta="Las dos reciben 10, 3 y 2. ¿Qué escribe el programa?" ejemplo="paquetes-y-lambdas/puntos" paso="restas">
+  <Opcion salida={'5\n5'}>5 y 5, porque restan los mismos números en el mismo orden</Opcion>
+  <Opcion salida={'5\n9'}>5 y 9</Opcion>
+  <Opcion salida={'9\n5'}>9 y 5</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paquetes-y-lambdas/puntos" paso="restas" />
+
+  </Respuesta>
+</Predice>
+
+La primera ha calculado (10 − 3) − 2, y la segunda, 10 − (3 − 2). En ningún sitio pone que los números sean tres. El compilador ha visto las dos llamadas y ha escrito, para cada una, una función con tres parámetros y las dos restas en su orden.
+
+La primera mitad de lo que viene trata de eso, de escribir una plantilla que acepte cualquier número de argumentos y sepa de qué tipo es cada uno. La segunda trata de las lambdas, que parecen otra cosa y tienen el mismo reparto de trabajo. Tú escribes `[x](int n) { … }` y el compilador escribe una clase entera. Cuando se ve esa clase, casi todo lo raro de las lambdas deja de serlo.
+
+## Un nombre para todos los argumentos
+
+<Desarrolla tema="plantillas-variadicas" />
+
+Las plantillas de <C id="parametrizar">Parametrizar lo que estaba fijo</C> tienen los huecos contados. Con tres puntos delante del nombre, un hueco admite todos los que lleguen, y también ninguno:
+
+<Codigo ejemplo="paquetes-y-lambdas/contar" archivo="contar.cpp" resalta="3-5,9-11" />
+
+<Salida ejemplo="paquetes-y-lambdas/contar" paso="contar" />
+
+`Ts` es un <Define id="paquete-de-parametros">paquete de parámetros</Define>, y lo que hay en él son tipos. `valores` es otro, y en él hay variables. En la última llamada, `Ts` es `int, double, char`, y `valores` son un `int const&`, un `double const&` y un `char const&` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.4, párrs. 1 y 2" />. Una plantilla que tiene alguno es una <Define id="plantilla-variadica">plantilla variádica</Define>. `sizeof...` dice cuántos elementos hay. Aunque se llame así, no mide bytes, y el resultado se sabe al compilar.
+
+Al ejecutar ya no queda nada variable. De `contar` han salido tres funciones, cada una con sus parámetros de siempre:
+
+<Salida ejemplo="paquetes-y-lambdas/contar" paso="funciones" />
+
+En C también hay funciones con puntos, como `printf`, y se parecen poco a esto. La función recibe los argumentos sin sus tipos, y tiene que creerse lo que le digan:
+
+<Codigo ejemplo="paquetes-y-lambdas/contar" archivo="suma.c" resalta="4,8,14-15" />
+
+<Salida ejemplo="paquetes-y-lambdas/contar" paso="suma" />
+
+La segunda suma es de 1, 2.5 y 3, y da 4. Compila sin avisos con `-Wall -Wextra`, y pedirle a `va_arg` un `int` donde hay un `double` es comportamiento indefinido <F id="04-especificacion-2024-wg14-c23-n3220" en="§7.16.1.1, párr. 2" />. <Epi c="observacion">En x86-64, los números con decimales viajan en otros registros. `va_arg` ha leído el 1, el 3 y un tercer entero que nadie había mandado, y que esta vez era 0.</Epi>
+
+Douglas Gregor, Jaakko Järvi y Gary Powell propusieron las variádicas en 2004, y daban dos motivos. No había manera de escribir una plantilla con una lista de parámetros de cualquier longitud, y tampoco de pasar a una función los argumentos que hicieran falta sin perder sus tipos <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 55" />. A Stroustrup le parecieron al principio demasiado complicadas. Cuenta que cambió de opinión tras una presentación de Gregor, y que en parte le convencieron las medidas, porque comparadas con los rodeos de entonces compilaban a veces veinte veces más deprisa <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 56" />. El texto que se aprobó para C++11 es de 2007, y en él están ya las dos piezas de lo que sigue, el nombre que junta y la expansión que reparte <F id="08-paper-2007-n2242-variadic-templates" en="§3.6.1, pág. 13" />.
+
+## Lo que se repite está a la izquierda de los puntos
+
+<Desarrolla tema="expansion" />
+
+`n` son varias cosas, y casi nada de lo que se escribe en un programa admite varias cosas a la vez. Esto no compila:
+
+<Codigo ejemplo="paquetes-y-lambdas/expandir" archivo="sin-puntos.cpp" resalta="5" />
+
+<Salida ejemplo="paquetes-y-lambdas/expandir" paso="sin-puntos-clang" />
+
+Hay que decirle qué hacer con cada elemento, y a eso se le llama <Define id="expansion-de-paquete">expandir</Define> el paquete. Se escribe lo que harías con uno solo y se ponen los puntos detrás. Lo escrito es el patrón, y el compilador lo copia una vez por elemento, separando las copias con comas <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.4, párrs. 5 y 8" />. En <C id="simbolos-y-contexto">El contexto manda</C> se vio la regla en una línea. Con más de un paréntesis hay que mirar con cuidado dónde acaba el patrón:
+
+<Codigo ejemplo="paquetes-y-lambdas/expandir" archivo="expandir.cpp" resalta="10-14" />
+
+Si `a`, `b` y `c` son los tres argumentos, esto es lo que escribe el compilador:
+
+<Comparativa titulo="De la expansión a la llamada">
+
+| En la plantilla | Lo que queda |
+|---|---|
+| `mostrar(n...)` | `mostrar(a, b, c)` |
+| `mostrar(doble(n)...)` | `mostrar(doble(a), doble(b), doble(c))` |
+| `mostrar(suma(n...))` | `mostrar(suma(a, b, c))` |
+| `mostrar(n + suma(n...)...)` | `mostrar(a + suma(a, b, c), b + suma(a, b, c), c + suma(a, b, c))` |
+| `mostrar(static_cast<Ts>(65)...)` | `mostrar(static_cast<int>(65), static_cast<double>(65), static_cast<char>(65))` |
+
+</Comparativa>
+
+<Salida ejemplo="paquetes-y-lambdas/expandir" paso="expandir" />
+
+La segunda y la tercera línea tienen los puntos a un lado y a otro del mismo paréntesis. Fuera, hay una llamada a `doble` por elemento. Dentro, una sola llamada a `suma` con todos. En la cuarta están las dos cosas, y cada juego de puntos se ocupa de la `n` que tiene más cerca. En la última el paquete que se recorre es el de los tipos, y por eso el 65 sale dos veces como número y una como la letra A.
+
+Un patrón puede llevar dos paquetes, y entonces avanzan juntos. Así se le pasan a otro los argumentos tal como han llegado, con el `std::forward` de <C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>:
+
+<Codigo ejemplo="paquetes-y-lambdas/construir" archivo="construir.cpp" resalta="10-13,17,19" />
+
+<Salida ejemplo="paquetes-y-lambdas/construir" paso="construir" />
+
+En la primera llamada, `Ts` es `std::string&, int`, y entre las llaves queda `std::forward<std::string&>(a), std::forward<int>(b)`. El nombre se copia. En la segunda, el primer tipo es `std::string` a secas, y el nombre se mueve. Cada argumento va con su tipo, así que los dos paquetes tienen que ser igual de largos, y si no lo son no compila <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.4, párr. 7" />. `std::make_unique` cabe en una línea como esa <F id="07-spec-2023-wg21-cpp23-n4950" en="§20.3.1.5, párr. 2" />.
+
+Lo que sale de una expansión es una lista, y por eso solo cabe donde el lenguaje espera una:
+
+<Comparativa titulo="Dónde cabe una expansión">
+
+| Sitio | Ejemplo | Para qué se usa |
+|---|---|---|
+| Los argumentos de una llamada | `f(n...)` | Pasárselos a otra función |
+| Unas llaves | `int dobles[]{doble(n)...};` | Guardar los resultados |
+| Los argumentos de una plantilla | `std::tuple<Ts...>` | Hacer un tipo con todos los demás |
+| Los parámetros de una función | `void f(Ts const&... n)` | Recibirlos |
+| Las clases base | `struct Segun : Fs...` | Heredar de todas |
+| Un `using` | `using Fs::operator()...;` | Traerse un nombre de cada base |
+| La lista de inicialización de un constructor | `Segun(Fs... f) : Fs(f)... {}` | Construir cada base |
+| Las capturas de una lambda | `[...m = std::move(n)]` | Llevárselos dentro |
+
+</Comparativa>
+
+En la norma hay alguno más, como `alignas(Ts...)` <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.4, párr. 5" />. Las llaves tienen además una ventaja sobre los paréntesis de una llamada. Lo que hay entre ellas se calcula de izquierda a derecha <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.4.5, párr. 4" />, y los argumentos de una función, en el orden que quiera el compilador (<C id="orden-de-evaluacion">Precedencia no es orden</C>).
+
+Una instrucción no está en esa tabla, y suelta en una línea la expansión no compila:
+
+<Codigo ejemplo="paquetes-y-lambdas/expandir" archivo="suelta.cpp" resalta="5" />
+
+<Salida ejemplo="paquetes-y-lambdas/expandir" paso="suelta" />
+
+GCC se esperaba un punto y coma donde están los puntos, porque ahí no cabe ninguna lista. Para hacer algo con cada elemento hay que llevar la expansión a un sitio donde quepa. En C++11 se usaban a veces las llaves de un array que no servía para nada más:
+
+<Codigo ejemplo="paquetes-y-lambdas/expandir" archivo="llaves.cpp" resalta="8" />
+
+<Salida ejemplo="paquetes-y-lambdas/expandir" paso="llaves" />
+
+`(escribir(n), 0)` escribe el número y vale 0, y con esos ceros se rellena `hecho`. El primer 0 está para que el array tenga algo cuando el paquete llega vacío. Funciona, y hay que explicárselo a cada persona que lo lee.
+
+<Instrumento id="ins-expansor-de-paquetes" />
+
+## De uno en uno, o todos en una expresión
+
+<Desarrolla tema="recursion-o-plegado" />
+
+En C++11, la manera corriente de recorrer un paquete era separar el primero de los demás:
+
+<Codigo ejemplo="paquetes-y-lambdas/recorrer" archivo="recursion.cpp" resalta="3,5-9" />
+
+<Salida ejemplo="paquetes-y-lambdas/recorrer" paso="recursion" />
+
+`escribir` recibe tres argumentos, escribe el primero y llama a `escribir` con dos. Esa llama a otra con uno, y la última no lleva ninguno, así que la atiende la función de la línea 3, que está para eso. Se le llama recursión porque el texto de la plantilla se nombra a sí mismo, y al ejecutar no hay ninguna función que se llame a sí misma.
+
+La versión de C++17 dice lo mismo de una vez:
+
+<Codigo ejemplo="paquetes-y-lambdas/recorrer" archivo="plegado.cpp" resalta="5" />
+
+El patrón es `std::print("{} ", valores)`, y las copias quedan unidas por el operador coma, que hace lo de su izquierda, tira el resultado y sigue con lo de la derecha. Escriben por tanto en orden. Lo que cambia es cuántas funciones tiene que fabricar el compilador:
+
+<Salida ejemplo="paquetes-y-lambdas/recorrer" paso="cuantas" />
+
+Con la recursión fabrica tres, y la que no recibe nada la has escrito tú. Con el plegado fabrica una. Con veinte argumentos serían veinte contra una. A Stroustrup, la manera de programar que traían las variádicas le resultaba al principio «demasiado recursiva» <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 55" />. La recursión sigue haciendo falta cuando lo que se hace con un argumento decide qué se hace con los que quedan. Gregor puso de ejemplo un `printf` que mira el texto hasta encontrar un hueco, escribe ahí el primer valor y se llama con el resto del texto y de los valores <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2, pág. 56" />.
+
+## Por qué lado se empieza a juntar
+
+<Desarrolla tema="plegados" />
+
+`(std::print("{} ", valores), ...)` es una <Define id="expresion-de-plegado">expresión de plegado</Define>, un paquete con un operador entre cada dos elementos. Andrew Sutton y Richard Smith escribieron la propuesta en 2014 <F id="08-paper-2014-sutton-n4295-fold-expressions" en="«Fold expressions»" />, y entró en <Hito id="ms-2017-cpp17-elision-ctad-sumtypes">C++17</Hito>. La que más se escribe es la suma:
+
+<Diseccion id="dis-plegado" />
+
+Los puntos pueden ir delante o detrás del paquete, y puede haber o no un valor inicial. Con la resta se notan las cuatro diferencias:
+
+<Codigo ejemplo="paquetes-y-lambdas/plegar" archivo="cuatro.cpp" resalta="3-6" />
+
+<Comparativa titulo="Las cuatro formas, con 10, 3 y 2">
+
+| Se escribe | Queda | Vale |
+|---|---|---|
+| `(... - n)` | `(10 - 3) - 2` | 5 |
+| `(n - ...)` | `10 - (3 - 2)` | 9 |
+| `(100 - ... - n)` | `((100 - 10) - 3) - 2` | 85 |
+| `(n - ... - 100)` | `10 - (3 - (2 - 100))` | −91 |
+
+</Comparativa>
+
+<Salida ejemplo="paquetes-y-lambdas/plegar" paso="cuatro" />
+
+Los puntos están donde van a caer los paréntesis de dentro. Delante, se junta empezando por el principio, y detrás, empezando por el final <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.4, párr. 10" />. Con una suma de enteros da igual. Con restas, con divisiones o con números con coma, no, y para los últimos el motivo está en <C id="error-numerico">Cuando sumar está mal</C>.
+
+Dentro de los paréntesis solo cabe un operador, y si aparece dos veces tiene que ser el mismo <F id="08-spec-2026-eel-expr-prim-fold" en="párr. 3" />. Quien quiera sumar los dobles tiene que encerrar cada uno en los suyos, `(0 + ... + (2 * n))`, y si se le olvidan, Clang los señala:
+
+<Salida ejemplo="paquetes-y-lambdas/plegar" paso="precedencia-clang" />
+
+Falta un caso, el del paquete vacío:
+
+<Codigo ejemplo="paquetes-y-lambdas/plegar" archivo="vacios.cpp" resalta="3-5" />
+
+<Salida ejemplo="paquetes-y-lambdas/plegar" paso="vacios" />
+
+Con `&&` sale `true`, con `||` sale `false`, y con la coma no sale nada, que también vale <F id="07-spec-2023-wg21-cpp23-n4950" en="§13.7.4, tabla 20" />. Que sean verdad todos cuando no hay ninguno suena raro, y es lo que permite añadir uno sin cambiar la regla, porque `true && x` es `x`. Los demás operadores no tienen un valor así puesto por la norma, y llamar a `resta()` es un error al compilar:
+
+<Salida ejemplo="paquetes-y-lambdas/plegar" paso="vacio" />
+
+Para eso está el 0 de `(0 + ... + n)`. Con él la suma de nada es 0.
+
+`&&` y `||` conservan su costumbre de parar en cuanto se sabe el resultado. Aquí cada comprobación avisa de que se hace:
+
+<Codigo ejemplo="paquetes-y-lambdas/plegar" archivo="corto.cpp" resalta="8,10" />
+
+<Predice id="hasta-donde-mira" pregunta="¿Cuáles de los cuatro números mira?" ejemplo="paquetes-y-lambdas/plegar" paso="corto">
+  <Opcion salida="miro el 2, miro el 4, miro el 7, miro el 8, false">Los cuatro</Opcion>
+  <Opcion salida="miro el 2, miro el 4, miro el 7, false">El 2, el 4 y el 7</Opcion>
+  <Opcion salida="miro el 8, miro el 7, false">El 8 y el 7, empezando por el final</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paquetes-y-lambdas/plegar" paso="corto" />
+
+  </Respuesta>
+</Predice>
+
+## Pedir uno por su posición
+
+<Desarrolla tema="indexacion-de-paquetes" />
+
+Quedarse con el último argumento parece fácil y no lo era. Desde C++17 lo da `return (n, ...);`, a cambio de un aviso de GCC y otro de Clang, que ven que lo de la izquierda de cada coma no sirve para nada. Para el segundo o el tercero no hay plegado que valga. En C++11 hacía falta otra recursión, o un truco que mete todos en una tupla para poder pedirlos por su número:
+
+<Codigo ejemplo="paquetes-y-lambdas/indice" archivo="antes.cpp" resalta="6" />
+
+Corentin Jabot y Pablo Halpern propusieron pedirlo sin rodeos <F id="08-paper-2023-jabot-p2662r3-pack-indexing" en="págs. 1 y 2" />, y se puede desde C++26. Los corchetes van detrás de los puntos:
+
+<Codigo ejemplo="paquetes-y-lambdas/indice" archivo="ultimo.cpp" resalta="3-4,6,9" />
+
+<Salida ejemplo="paquetes-y-lambdas/indice" paso="ultimo" />
+
+A esto se le llama <Define id="indexacion-de-paquetes">indexación de paquetes</Define>, y vale para los valores y para los tipos <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.5.5.4 y §9.2.9.4" />:
+
+<Diseccion id="dis-indexacion-de-paquete" />
+
+GCC 15.2 y Clang 21 ya compilan ese programa. Si se intenta escribir el tipo en la declaración de la función, solo Clang:
+
+<Codigo ejemplo="paquetes-y-lambdas/indice" archivo="en-la-firma.cpp" resalta="2" />
+
+<Salida ejemplo="paquetes-y-lambdas/indice" paso="en-la-firma" />
+
+«Sorry, unimplemented» quiere decir que GCC entiende la línea y todavía no sabe qué hacer con ella. El nombre que lleva una plantilla de función en el archivo objeto incluye el tipo que devuelve, y para uno así no tiene cómo escribirlo. Con `auto`, como arriba, no hay problema.
+
+El índice tiene que ser una constante, y tiene que haber un elemento con ese número <F id="08-spec-2026-eel-dcl-type-pack-index" en="párr. 2" />. Con una variable no compila:
+
+<Codigo ejemplo="paquetes-y-lambdas/indice" archivo="variable.cpp" resalta="2" />
+
+<Salida ejemplo="paquetes-y-lambdas/indice" paso="variable" />
+
+En un array todos los elementos son del mismo tipo, y da lo mismo cuál se pida. En un paquete cada uno tiene el suyo. Si `cual` pudiera cambiar al ejecutar, el tipo de `n...[cual]` cambiaría con él, y al compilar no se sabría qué función llamar ni cuánto sitio reservar.
+
+## Sacar un paquete de una tupla
+
+<Desarrolla tema="paquetes-en-ligaduras-estructuradas" />
+
+`std::tuple(n...)` mete un paquete en una tupla. El camino de vuelta era más incómodo. `std::apply` llama a una función con los elementos de la tupla como argumentos, y el paquete reaparece en los parámetros de una lambda:
+
+<Codigo ejemplo="paquetes-y-lambdas/ligadura" archivo="antes.cpp" resalta="6" />
+
+Desde C++17, `auto [x, y] = punto;` da un nombre a cada parte de un objeto. Hay que poner tantos nombres como partes, y dentro de una plantilla no se sabe cuántas son. En C++26, un nombre con puntos se queda con todas las que haya:
+
+<Codigo ejemplo="paquetes-y-lambdas/ligadura" archivo="ligadura.cpp" resalta="6-7" />
+
+<Salida ejemplo="paquetes-y-lambdas/ligadura" paso="clang" />
+
+También se pueden mezclar. Con `auto [primero, ...resto] = tupla;` se separa el primero de los demás, que es lo que hacía la recursión de antes con los argumentos. La norma pide que esté dentro de una plantilla <F id="07-spec-2026-wg21-cpp26-n5050" en="§9.1, párr. 7" />. Clang lo hace desde la versión 21 <F id="07-spec-2026-clang-cxx-status" en="P1061R10" /> y GCC desde la 16 <F id="07-spec-2026-gcc-cxx-status" en="P1061R10" />, así que el GCC 15.2 de este libro no pasa de los puntos:
+
+<Salida ejemplo="paquetes-y-lambdas/ligadura" paso="gcc" />
+
+## El compilador escribe la clase
+
+<Desarrolla tema="lambda-es-una-clase" />
+
+En <C id="operadores">Operadores para tus tipos</C> se hizo a mano un <T id="objeto-funcion">objeto función</T>, un objeto de una clase con `operator()`, y se dijo que una lambda era lo mismo. Aquí están las dos juntas:
+
+<Codigo ejemplo="paquetes-y-lambdas/clase" archivo="clase.cpp" resalta="3-9,13-14" />
+
+<Salida ejemplo="paquetes-y-lambdas/clase" paso="clase" />
+
+Hacen la misma cuenta y ocupan los mismos cuatro bytes. `PorFactor` la has escrito tú. Lo de la línea 13 es una <Define id="expresion-lambda">expresión lambda</Define>, y con ella el compilador escribe otra clase, con un miembro para `factor` y un `operator()` con lo que hay entre las llaves. Después crea un objeto de esa clase y te lo da <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.1, párrs. 1 y 2" />. En el curso de C++ de Stanford lo cuentan como «un oscuro secreto», con la lambda en un lado y la clase en el otro <F id="08-course-2026-stanford-cs106l-10" en="diaps. 42 a 45" />.
+
+<Lamina id="lam-lambda-por-dentro" recorrido="crearla" />
+
+Para verla de verdad hay que mirar el ensamblador. Sin optimizar están la clase, su función y la llamada. Con `-O2` no queda ninguna de las tres:
+
+<RayosX id="rx-lambda-como-clase" />
+
+A esa clase se la llama <Define id="tipo-de-clausura">tipo de clausura</Define>. No tiene nombre, y la de cada lambda es distinta <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 1" />, aunque el texto sea igual letra por letra:
+
+<Codigo ejemplo="paquetes-y-lambdas/clase" archivo="distintas.cpp" resalta="5-7" />
+
+<Salida ejemplo="paquetes-y-lambdas/clase" paso="distintas" />
+
+Por eso una lambda se guarda en una variable `auto`, o se le pasa a una plantilla que deduce su tipo. Por eso también falla esto, que parece inocente:
+
+<Codigo ejemplo="paquetes-y-lambdas/clase" archivo="asignar.cpp" resalta="2-3" />
+
+<Salida ejemplo="paquetes-y-lambdas/clase" paso="asignar-clang" />
+
+`a` es de la clase de la primera lambda, y a la derecha hay un objeto de otra. Clang las nombra por la línea y la columna en que están escritas, porque no tiene otra cosa con que nombrarlas.
+
+El tipo propio tiene una ventaja. Cuando a `std::sort` le llega una lambda, en el tipo del argumento va escrito qué código hay que ejecutar. El compilador puede poner ese código en el sitio de la llamada, y con un puntero a función primero tendría que averiguar a cuál apunta.
+
+### Heredar de varias lambdas
+
+Si una lambda es de una clase, se puede heredar de ella. En <C id="plantillas-de-clase">Familias de tipos</C> quedó pendiente explicar `Segun`, que junta varias en un solo objeto:
+
+<Codigo ejemplo="paquetes-y-lambdas/segun" archivo="segun.cpp" resalta="5-8,11-14,18" />
+
+<Salida ejemplo="paquetes-y-lambdas/segun" paso="segun" />
+
+Hay dos expansiones en cuatro líneas. `struct Segun : Fs...` hereda de todas las que se le den, y `using Fs::operator()...;` trae a la clase el `operator()` de cada una. Al llamar a `segun(7)` hay entonces varias funciones con el mismo nombre, y se elige por el tipo del argumento, con las reglas de <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>. La línea del `using` no se puede quitar. Dos nombres iguales heredados de dos bases no se reúnen solos, y aunque los tipos no se parezcan en nada el compilador se niega a escoger:
+
+<Codigo ejemplo="paquetes-y-lambdas/segun" archivo="ambigua.cpp" resalta="8-9,11" />
+
+<Salida ejemplo="paquetes-y-lambdas/segun" paso="ambigua" />
+
+Desde C++20 no hace falta decir de qué clases hereda. `Segun{…}` lo deduce de lo que hay entre las llaves.
+
+## La copia se hace al crear la lambda
+
+<Desarrolla tema="capturas" />
+
+Entre los corchetes van las <Define id="captura">capturas</Define>, las variables de fuera que la lambda se lleva y cómo se las lleva. `vida` cambia después de crear estas dos:
+
+<Codigo ejemplo="paquetes-y-lambdas/capturas" archivo="cuando.cpp" resalta="5-7" />
+
+<Predice id="copia-o-referencia" pregunta="¿Qué ve cada una?" ejemplo="paquetes-y-lambdas/capturas" paso="cuando">
+  <Opcion salida="40 40">40 las dos, porque se llaman cuando ya ha cambiado</Opcion>
+  <Opcion salida="100 40">100 la primera y 40 la segunda</Opcion>
+  <Opcion salida="100 100">100 las dos, porque se crearon antes</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paquetes-y-lambdas/capturas" paso="cuando" />
+
+  </Respuesta>
+</Predice>
+
+Con `[vida]`, el miembro de la clase se rellena en la línea 5, y desde entonces no tiene nada que ver con la variable. Con `[&vida]`, dentro de la lambda `vida` es la de fuera. En la clase es la diferencia entre un miembro `int` y uno `int&`.
+
+<Comparativa titulo="Lo que se puede poner entre los corchetes">
+
+| Se escribe | Qué se lleva |
+|---|---|
+| `[x]` | Una copia de `x`, hecha al crear la lambda |
+| `[&x]` | La `x` de fuera |
+| `[y = f(x)]` | Un miembro nuevo, `y`, con lo que valga eso al crearla |
+| `[=]` | Copias de todas las variables locales que use |
+| `[&]` | Todas las que use, por referencia |
+| `[&, x]` | Todas por referencia, menos `x` |
+| `[this]` | Dónde está el objeto, con sus miembros |
+| `[*this]` | Una copia del objeto entero |
+
+</Comparativa>
+
+La tercera llegó en C++14, y es la que permite mover algo adentro. Un `std::unique_ptr` no se puede copiar (<C id="punteros-inteligentes">Punteros inteligentes</C>), así que `[carta]` no compila, y hay que moverlo:
+
+<Codigo ejemplo="paquetes-y-lambdas/capturas" archivo="mudanza.cpp" resalta="6" />
+
+<Diseccion id="dis-captura-con-inicializador" />
+
+Las dos últimas solo tienen sentido dentro de una función miembro:
+
+<Codigo ejemplo="paquetes-y-lambdas/nave" archivo="nave.cpp" resalta="5-6,11-14" />
+
+<Salida ejemplo="paquetes-y-lambdas/nave" paso="nave" />
+
+Aquí `vida` quiere decir `this->vida`, y lo que se puede capturar es `this`. Con `[this]` se guarda la dirección de la nave, y con `[*this]`, la nave.
+
+De ahí sale la primera trampa de `[=]`. Se lee como «copia todo lo que uses», y dentro de una clase copiaba el puntero sin decirlo. Quien cambiaba `[&]` por `[=]` para no depender de la nave seguía dependiendo de ella. Desde C++20 está desaconsejado <F id="07-spec-2023-wg21-cpp23-n4950" en="§D.3" />, y GCC avisa:
+
+<Salida ejemplo="paquetes-y-lambdas/nave" paso="igual" />
+
+La segunda trampa son las variables que no son locales:
+
+<Codigo ejemplo="paquetes-y-lambdas/capturas" archivo="estatica.cpp" resalta="4-7" />
+
+<Salida ejemplo="paquetes-y-lambdas/capturas" paso="estatica" />
+
+La copia vale 40. Solo se capturan las variables locales que mueren con su bloque, y `vida` es `static` <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.1, párr. 7, y §7.5.5.3, párr. 4" />. A las estáticas y a las globales se llega sin capturarlas, porque están siempre en el mismo sitio. El `[=]` no se ha llevado nada, y la lambda ocupa un byte, que es lo que ocupa un objeto vacío.
+
+Las guías de C++ aconsejan `[&]` para una lambda que se usa en el sitio, como la que se le da a un algoritmo <F id="07-guide-2026-isocpp-core-guidelines" en="F.52" />, y evitar las referencias cuando la lambda se devuelve, se guarda o se manda a otro hilo <F id="07-guide-2026-isocpp-core-guidelines" en="F.53" />. En esos casos escribe los nombres uno a uno. Así se ve al leerla de qué depende.
+
+## Lo copiado no se puede cambiar, si no lo pides
+
+<Desarrolla tema="mutable-y-estado" />
+
+Una lambda que reparte turnos necesita recordar por cuál va. El primer intento no compila:
+
+<Codigo ejemplo="paquetes-y-lambdas/estado" archivo="sin-mutable.cpp" resalta="2" />
+
+<Salida ejemplo="paquetes-y-lambdas/estado" paso="sin-mutable-clang" />
+
+El `operator()` que escribe el compilador es `const`, así que no puede tocar los miembros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 5" />. Los autores lo discutieron y decidieron que por defecto no cambiara nada <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.1, pág. 54" />. Tiene su lógica, porque quien escribe `++x` en una lambda con `[x]` suele querer cambiar la `x` de fuera, y se quedaría cambiando una copia sin enterarse. Con `mutable` se dice que es a propósito:
+
+<Codigo ejemplo="paquetes-y-lambdas/estado" archivo="turnos.cpp" resalta="4,7-10" />
+
+<Predice id="dos-turnos" pregunta="`turno` ya ha dado dos números cuando se copia en `otro`. ¿Qué escriben las tres últimas líneas?" ejemplo="paquetes-y-lambdas/estado" paso="turnos">
+  <Opcion salida={'3\n4\n5'}>3, 4 y 5, porque es la misma cuenta</Opcion>
+  <Opcion salida={'3\n3\n4'}>3, 3 y 4, porque cada una lleva la suya</Opcion>
+  <Opcion salida={'3\n1\n4'}>3, 1 y 4, porque la copia empieza de cero</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="paquetes-y-lambdas/estado" paso="turnos" />
+
+  </Respuesta>
+</Predice>
+
+Copiar una lambda copia sus miembros, con lo que valgan en ese momento. Si la cuenta tiene que ser una sola, la lambda se pasa por referencia o con `std::ref`, como se hizo con el contador de `std::for_each` en <C id="operadores">Operadores para tus tipos</C>.
+
+### Sin capturas, también es una función
+
+Una lambda con los corchetes vacíos no lleva nada dentro, y todo lo que hace falta para llamarla es la dirección de su código. El compilador la convierte en <T id="puntero-a-funcion">puntero a función</T> cuando se le pide <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 8" />, y se puede entregar a una biblioteca de C:
+
+<Codigo ejemplo="paquetes-y-lambdas/puntero" archivo="ordenar.cpp" resalta="7-12" />
+
+<Salida ejemplo="paquetes-y-lambdas/puntero" paso="ordenar" />
+
+En cuanto captura algo, se acabó:
+
+<Codigo ejemplo="paquetes-y-lambdas/puntero" archivo="con-captura.cpp" resalta="3" />
+
+<Salida ejemplo="paquetes-y-lambdas/puntero" paso="con-captura" />
+
+Un puntero a función es una dirección, y en una dirección no cabe `extra`. Las bibliotecas de C que lo tienen previsto piden dos cosas, la función y un `void*` con lo que haya que darle.
+
+## Una plantilla sin nombre
+
+<Desarrolla tema="lambdas-genericas" />
+
+En los parámetros de una lambda se puede poner `auto` desde C++14, y entonces el `operator()` de su clase es una plantilla <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 3" />. Cada `auto` es un hueco distinto, que se rellena por su lado:
+
+<Codigo ejemplo="paquetes-y-lambdas/genericas" archivo="mayor.cpp" resalta="5-6,8-9,13" />
+
+<Salida ejemplo="paquetes-y-lambdas/genericas" paso="mayor" />
+
+A `mayor` le da igual que lleguen un `int` y un `double`. A veces no debería darle igual, y con `auto` no se puede decir, porque el tipo no tiene nombre. Tampoco se puede pedir «un vector de lo que sea», y hay que recibir cualquier cosa y sacar después el tipo de dentro con `decltype`. Louis Dionne puso ese ejemplo, el de `std::vector<T>`, para pedir que se pudiera escribir la lista de parámetros de una plantilla <F id="08-paper-2017-dionne-p0428r2-template-lambdas" en="págs. 1 y 2" />. Se puede desde <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>:
+
+<Diseccion id="dis-lambda-con-plantilla" />
+
+Con dos tipos distintos, `T` tendría que ser dos cosas, y no compila:
+
+<Salida ejemplo="paquetes-y-lambdas/genericas" paso="mismo-clang" />
+
+Entre los ángulos cabe lo mismo que en cualquier plantilla. Puede haber un número, un paquete, o una condición de las de <C id="conceptos">Conceptos</C>, como en `[]<std::integral T>(T n)`, que solo acepta enteros:
+
+<Codigo ejemplo="paquetes-y-lambdas/genericas" archivo="entero.cpp" resalta="4-5" />
+
+<Salida ejemplo="paquetes-y-lambdas/genericas" paso="entero" />
+
+Los tipos de una lambda así casi nunca se escriben al llamarla. Los argumentos de plantilla son del `operator()` y no de la lambda, y `mitad<int>(5)` no compila. Habría que poner `mitad.operator()<int>(5)`, que no le gusta a nadie. Si `T` no se puede deducir de los argumentos, es mejor una función.
+
+## Lo que han aprendido desde C++11
+
+<Desarrolla tema="lambdas-recientes" />
+
+Cada norma ha quitado algún límite. Este programa usa lo que ha llegado con las tres últimas:
+
+<Codigo ejemplo="paquetes-y-lambdas/recientes" archivo="recientes.cpp" resalta="6-7,10,12-13,16-19" />
+
+<Salida ejemplo="paquetes-y-lambdas/recientes" paso="recientes" />
+
+Desde C++17, el `operator()` es `constexpr` sin pedirlo, siempre que lo de dentro se pueda calcular al compilar. Con `consteval` se exige, y la línea 13 no podría recibir un número que se sepa al ejecutar (<C id="evaluar-al-compilar">Calcular al compilar</C>).
+
+En la línea 10 hay una lambda dentro de `decltype`. Nadie la llama ahí. Se escribe para quedarse con su tipo, y `std::set` crea luego un objeto de ese tipo para comparar. Antes de C++20 no se podía por dos motivos. Una lambda no podía estar en un sitio que no se evalúa, y su clase no se podía crear sin la lambda delante. El segundo solo ha cambiado para las que no capturan nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.2, párr. 14" />.
+
+`static` quita un argumento. Al llamar a un `operator()` corriente se le pasa la dirección del objeto, aunque esté vacío y no la mire. Uno estático no la recibe.
+
+Quedaba la recursión. Una lambda no tiene nombre con el que llamarse, y dentro de sus llaves la variable `factorial` todavía no se puede usar, porque su tipo es `auto` y se está averiguando. Con `this auto const& yo` de primer parámetro, la lambda se recibe a sí misma. Quien la llama no lo pone, y escribe `factorial(10)`. El `-> int` hace falta porque `yo(n - 1)` aparece antes de que se sepa qué devuelve.
+
+<Comparativa titulo="Desde cuándo está cada cosa">
+
+| Qué | Norma | GCC | Clang |
+|---|---|---|---|
+| Plantillas variádicas | C++11 | 4.3 | 2.9 |
+| Plegados | C++17 | 6 | 3.6 |
+| `n...[0]` | C++26 | 15 | 19 |
+| `auto [...n] = tupla;` | C++26 | 16 | 21 |
+| Lambdas | C++11 | 4.5 | 3.1 |
+| `auto` en los parámetros | C++14 | 4.9 | 3.4 |
+| `[c = std::move(carta)]` | C++14 | 4.9 | 3.4 |
+| `[*this]` | C++17 | 7 | 3.9 |
+| Lambdas `constexpr` | C++17 | 7 | 5 |
+| `[]<typename T>` | C++20 | 8 | 9 |
+| Lambdas en `decltype` | C++20 | 9 | 17 |
+| Lambdas `consteval` | C++20 | 11 | 17 |
+| Lambdas `static` | C++23 | 13 | 16 |
+| `this auto` | C++23 | 14 | 18 |
+
+</Comparativa>
+
+Los números de las dos últimas columnas son los que dan GCC <F id="07-spec-2026-gcc-cxx-status" en="tablas de C++11 a C++26" /> y Clang <F id="07-spec-2026-clang-cxx-status" en="tablas de C++11 a C++26" /> en sus páginas de estado.
+
+## Cuando la lambda vive más que la variable
+
+<Desarrolla tema="capturas-colgantes" />
+
+Se guardan tres tareas para hacerlas luego, y cada una tiene que escribir su número:
+
+<Codigo ejemplo="paquetes-y-lambdas/colgante" archivo="tareas.cpp" resalta="7-9" />
+
+<Predice id="tres-tareas" pregunta="¿Qué escribe?">
+  <Opcion>`0 1 2`</Opcion>
+  <Opcion>`3 3 3`</Opcion>
+  <Opcion correcta>No se puede saber</Opcion>
+  <Respuesta>
+
+Con GCC, sin optimizar:
+
+<Salida ejemplo="paquetes-y-lambdas/colgante" paso="tareas" />
+
+Con GCC y `-O2`:
+
+<Salida ejemplo="paquetes-y-lambdas/colgante" paso="tareas-o2" />
+
+  </Respuesta>
+</Predice>
+
+Las tres lambdas guardan la dirección de la misma `i`. Cuando se las llama, el bucle ha terminado e `i` ya no existe. La norma avisa en una nota de que llamar a una lambda así es probable que acabe en comportamiento indefinido <F id="08-spec-2026-eel-expr-prim-lambda" en="[expr.prim.lambda.capture], nota 10" />, y aquí acaba en él, porque las tres leen esa `i`. <Epi c="observacion">En la primera salida los números van de 32 en 32, que es lo que mide un `std::function`. En el sitio de `i` está ahora el puntero con el que el segundo bucle recorre el vector.</Epi> La segunda es más peligrosa, porque los tres treses tienen una explicación razonable, «es lo último que valió `i`», y alguien podría dar por bueno que siempre pasa eso.
+
+<Lamina id="lam-lambda-por-dentro" recorrido="demasiado-tarde" />
+
+Ni GCC ni Clang dicen nada con `-Wall -Wextra`. La dirección se guarda en un `std::function`, este en un vector, y desde ahí los compiladores ya no siguen el rastro. AddressSanitizer sí lo caza, al ejecutar:
+
+<Salida ejemplo="paquetes-y-lambdas/colgante" paso="vigilada" />
+
+Se arregla con `[i]`, y entonces cada lambda lleva el número que había cuando se creó:
+
+<Salida ejemplo="paquetes-y-lambdas/colgante" paso="arreglada" />
+
+En el caso más corto, el de una función que devuelve la lambda, Clang lo ve al compilar:
+
+<Codigo ejemplo="paquetes-y-lambdas/colgante" archivo="devuelta.cpp" resalta="2-3" />
+
+<Salida ejemplo="paquetes-y-lambdas/colgante" paso="devuelta-clang" />
+
+<Epi c="observacion">GCC 15.2 lo compila callado con las mismas opciones.</Epi> Con hilos es el mismo fallo y se nota menos, porque solo falla cuando la función que lanza el hilo acaba antes que él. De una lambda que se ejecuta en otro hilo, Stroustrup dice que capturar por referencia «podría ser un desastre» <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.1, pág. 55" />. En <C id="clausuras">Funciones que recuerdan</C> está lo que hacen otros lenguajes para que esto no pase.
+
+## Una lambda ocupa lo que se lleva
+
+<Desarrolla tema="tamano-de-una-lambda" />
+
+El tamaño de la clase se puede medir sin escribirla:
+
+<Codigo ejemplo="paquetes-y-lambdas/medidas" archivo="medidas.cpp" resalta="8-9,11-17" />
+
+<Salida ejemplo="paquetes-y-lambdas/medidas" paso="medidas" />
+
+Sin capturas es una clase vacía y mide un byte, porque dos objetos distintos no pueden estar en el mismo sitio. Con `[n]` hay un `int`, y con `[s]`, un `std::string` de 32 bytes. `[r]` mide 4 aunque `r` sea una referencia. Al capturar por copia se copia aquello a lo que se refiere <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.3, párr. 10" />.
+
+<Epi c="implementacion">Cada captura por referencia cuesta 8 bytes en GCC y en Clang, que guardan la dirección.</Epi> La norma deja sin decir si tiene que haber un miembro para eso <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.5.3, párr. 12" />, y un compilador que supiera que las variables están juntas en la pila podría guardar una sola dirección para todas.
+
+La última línea no es una lambda. `std::function<int(int)>` es una clase de la biblioteca que puede guardar cualquier cosa que se llame con un `int` y devuelva un `int`, hoy una lambda y mañana otra. <Epi c="implementacion">En libstdc++ ocupa 32 bytes, lleve lo que lleve.</Epi> Dentro hay sitio para 16 bytes, y lo que no cabe va a memoria pedida aparte. Este programa cuenta las veces que se pide:
+
+<Codigo ejemplo="paquetes-y-lambdas/medidas" archivo="funcion.cpp" resalta="9-12,19-21,27-29" />
+
+<Salida ejemplo="paquetes-y-lambdas/medidas" paso="funcion" />
+
+La tercera mide lo mismo que la primera y ha pedido memoria. <Epi c="implementacion">libstdc++ solo guarda dentro lo que se puede copiar byte a byte, y copiar un `std::shared_ptr` obliga además a subir una cuenta.</Epi>
+
+Para llamar a lo que lleva, un `std::function` pasa siempre por un puntero. Hace falta cuando hay que guardar en un vector tareas que no son de la misma clase, como en el apartado anterior, y sobra cuando basta con `auto`. Cómo está hecho se explica en <C id="borrado-de-tipos">Borrar el tipo</C>.
+
+Copiar una lambda copia todo lo que lleva. Una con `[lista]` y un vector de un millón de números dentro copia el millón al crearla, y otra vez cada vez que se pasa por valor.
+
+## Ejercicios
+
+<Ejercicio id="cuantas-funciones" titulo="Cuántas funciones salen" tipo="lapiz">
+
+¿Cuántas funciones fabrica el compilador para este `main`, y con qué parámetros?
+
+<Codigo ejemplo="paquetes-y-lambdas/de-memoria" archivo="cuantas.cpp" resalta="3-4,9-14" />
+
+<Pista>
+
+Una función por cada lista de tipos distinta. El orden de la lista forma parte de ella.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="paquetes-y-lambdas/de-memoria" paso="cuantas" />
+
+Hay seis llamadas y cinco funciones. `contar(1)` y `contar(20)` usan la misma, porque el valor no interviene. `1L` es un `long` y necesita otra. `'a', 1` y `1, 'a'` dan dos listas distintas, y la llamada sin nada tiene la suya, que no recibe parámetros.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="con-comas" titulo="Una lista con sus comas" tipo="codigo">
+
+Escribe `lista`, que recibe uno o más valores de cualquier tipo y los escribe separados por una coma y un espacio, sin coma al final. `lista(7, 2.5, "hola")` tiene que dar `7, 2.5, hola`.
+
+<Pista>
+
+La coma que sobra es la del primero o la del último. Separa el primer argumento de los demás, y a cada uno de los demás ponle la coma delante.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="paquetes-y-lambdas/ejercicios" archivo="comas.cpp" resalta="3-8" />
+
+<Salida ejemplo="paquetes-y-lambdas/ejercicios" paso="comas" />
+
+Con un solo argumento, `resto` está vacío, y el plegado con la coma no hace nada. Con `T const& primero` aparte se consigue de paso que `lista()` no compile.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="todos-el-mismo" titulo="Todos iguales" tipo="codigo">
+
+Escribe `todos_iguales`, que recibe uno o más valores y dice si son todos iguales. No tienen que ser del mismo tipo, y en cuanto encuentre uno distinto tiene que dejar de mirar.
+
+<Pista>
+
+Compara cada uno con el primero. ¿Qué operador deja de mirar en cuanto sabe el resultado?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="paquetes-y-lambdas/ejercicios" archivo="iguales.cpp" resalta="3-6" />
+
+<Salida ejemplo="paquetes-y-lambdas/ejercicios" paso="iguales" />
+
+Los paréntesis de `(primero == resto)` hacen falta, porque dentro de un plegado solo puede haber un operador. Con un único valor el paquete está vacío, `&&` da `true`, y la respuesta es la que se espera. Es tentador escribir `(primero == ... == resto)`, y con eso 3, 3 y 1 salen iguales:
+
+<Salida ejemplo="paquetes-y-lambdas/de-memoria" paso="encadenada" />
+
+Se comparan los dos primeros, y el `true` que sale se compara con el 1, que es lo que vale `true` como número. Eso es con GCC. Clang se niega a compilarlo:
+
+<Salida ejemplo="paquetes-y-lambdas/de-memoria" paso="encadenada-clang" />
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="medir-sin-ejecutar" titulo="Cuánto ocupa cada una" tipo="lapiz">
+
+Di cuánto mide cada lambda en x86-64, con un `int` de 4 bytes y un `double` de 8.
+
+<Codigo ejemplo="paquetes-y-lambdas/de-memoria" archivo="tamanos.cpp" resalta="5-8,10-14" />
+
+<Pista>
+
+`[=]` solo se lleva lo que se usa. Y al sumar dos miembros hay que acordarse de los huecos.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="paquetes-y-lambdas/de-memoria" paso="tamanos" />
+
+La primera se lleva `a`, y no `b`, que no aparece en ella. La segunda lleva las dos, 12 bytes y 4 de <T id="relleno">relleno</T> para que el `double` esté en un múltiplo de 8. `c` es `static` y no se captura. La cuarta tiene un `int` y una dirección, y otra vez 4 bytes de hueco. La quinta guarda un número, el tamaño que tenía el texto al crearla, y del texto no se lleva nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-clase-a-mano" titulo="Escribir la clase" tipo="codigo">
+
+Escribe a mano la clase que el compilador crea para `[a, &b](int x) mutable { return a += x + b; }`, donde `a` y `b` son dos `int`. Comprueba que las dos dan lo mismo al llamarlas dos veces cambiando `b` entre medias, y que miden lo mismo.
+
+<Pista>
+
+Hay dos miembros, y uno es una referencia. ¿Lleva `const` el `operator()`?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="paquetes-y-lambdas/ejercicios" archivo="a-mano.cpp" resalta="3-10,14-20" />
+
+<Salida ejemplo="paquetes-y-lambdas/ejercicios" paso="a-mano" />
+
+La primera llamada suma 1 y 10 a la `a` de dentro, que pasa de 1 a 12. La segunda suma 1 y 20, y llega a 33, así que ha visto el cambio de `b` y ha conservado el de `a`. La `a` de `main` sigue en 1. Miden 16 bytes, los 4 del `int`, 4 de relleno y 8 de la dirección. Sin `mutable`, el `operator()` sería `const` y la clase a mano tampoco compilaría.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="el-boton" titulo="Un botón que falla al pulsarlo" tipo="codigo">
+
+Este botón tiene que escribir su nombre y cuántas veces lo han pulsado. Compila sin avisos en GCC y en Clang, y al ejecutarlo puede salir cualquier cosa. ¿Por qué? Arréglalo sin añadir ninguna variable.
+
+<Codigo ejemplo="paquetes-y-lambdas/boton" archivo="boton.cpp" resalta="9-12" />
+
+<Pista>
+
+¿Dónde viven `nombre` y `veces`, y hasta cuándo?
+
+</Pista>
+
+<Solucion>
+
+Las dos son locales de `crear_boton`, que ya ha acabado cuando alguien pulsa. La lambda guarda dos direcciones de una pila que ahora usa otro. Tiene que llevarse el nombre y la cuenta, y como la cuenta cambia, hace falta `mutable`:
+
+<Codigo ejemplo="paquetes-y-lambdas/ejercicios" archivo="boton.cpp" resalta="9-14" />
+
+<Salida ejemplo="paquetes-y-lambdas/ejercicios" paso="boton" />
+
+Con `[nombre = std::move(nombre), veces = 0]` se ahorran la copia del texto y la variable de fuera. Y si el botón se copia, cada copia lleva su propia cuenta desde entonces.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="potencia-recursiva" titulo="Una potencia que se llama a sí misma" tipo="codigo">
+
+Escribe una lambda `potencia` que calcule `base` elevado a `exp` multiplicando y llamándose a sí misma, sin `std::function`. `potencia(2, 10)` tiene que dar 1024.
+
+<Pista>
+
+`this auto const& yo` va el primero, y al llamarla no se pone.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="paquetes-y-lambdas/ejercicios" archivo="potencias.cpp" resalta="4-7" />
+
+<Salida ejemplo="paquetes-y-lambdas/ejercicios" paso="potencias" />
+
+Cualquier número elevado a cero es 1, y ahí acaba la recursión. Con un exponente negativo no acabaría. Antes de C++23 había que pasarle la lambda a la lambda, `potencia(potencia, 2, 10)`, o guardarla en un `std::function`, que hace cada llamada a través de un puntero.
+
+</Solucion>
+
+</Ejercicio>

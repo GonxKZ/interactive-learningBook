@@ -1,0 +1,29 @@
+{
+  "id": "mapa-de-lenguajes/rust-prestado",
+  "huella": "55f5df3e42c02c718355eff92ff0cb94b6dd11687ce27d05b5fa380f531ec783",
+  "huellas": {
+    "manifiesto": "63a0ab1fdd656e4e8841fce53eb5ac9dad78a9b5e0e89ec9609e619d64e4e6fa",
+    "archivos": [
+      {
+        "nombre": "prestado.rs",
+        "huella": "c665c3a77678cb3e1e94abfe57fb4531a0a8a1986c807c24ecbac602d8579a2d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:47:09.952Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "prestado",
+      "orden": "rustc --edition 2024 prestado.rs -o prestado && ./prestado",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Circulo(1.0) mide 3.14\nCaja(2.0, 3.0) mide 6\n",
+      "errores": ""
+    }
+  ]
+}

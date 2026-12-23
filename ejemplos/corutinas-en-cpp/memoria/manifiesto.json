@@ -1,0 +1,55 @@
+{
+  "id": "corutinas-en-cpp/memoria",
+  "titulo": "Lo que se pide para el marco",
+  "archivos": [
+    "pedidos.cpp",
+    "bandeja.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC -O2",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 pedidos.cpp -o pedidos && ./pedidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 peticiones"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang -O2",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 pedidos.cpp -o pedidos && ./pedidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 peticiones"
+        }
+      }
+    },
+    {
+      "id": "clang-sin-optimizar",
+      "titulo": "Con Clang -O0",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O0 pedidos.cpp -o pedidos && ./pedidos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 peticiones"
+        }
+      }
+    },
+    {
+      "id": "bandeja",
+      "titulo": "Cinco marcos en 256 bytes",
+      "orden": "g++ -std=c++23 -Wall -Wextra bandeja.cpp -o bandeja && ./bandeja",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no cabe"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

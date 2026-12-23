@@ -1,0 +1,628 @@
+En el capítulo anterior escribimos a mano las funciones que leen L. Ahora vamos a escribir solo una gramática, la de una calculadora, y dejaremos que otro programa escriba el analizador.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="calcula.y" llamadas={["%left '+' '-'", "cuenta : cuenta '+' cuenta", 'function* fichas']}>
+  1. De qué lado se agrupan los operadores y cuáles van antes.
+  2. Una regla y, entre llaves, lo que hay que hacer con ella. `$1` es el valor de la primera cosa de la derecha y `$$`, el resultado.
+  3. Lo que va detrás del segundo `%%` se copia tal cual. Aquí parte el texto en fichas y pone en marcha el analizador.
+</Codigo>
+
+`genera.ts` lee ese archivo y escribe otro en JavaScript.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="genera" />
+
+En el que ha salido, los productos van antes que las sumas y las restas se hacen de izquierda a derecha. Eso lo dicen las dos primeras líneas del archivo, las de `%left`. Vamos a borrarlas y a generarlo otra vez.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="sin-fuerzas" />
+
+<Predice
+  id="sin-left"
+  pregunta="El generador avisa de 16 conflictos y escribe el analizador de todas formas. ¿Cuánto vale con él `2 * 3 + 4`?"
+>
+  <Opcion>10</Opcion>
+  <Opcion correcta>14</Opcion>
+  <Opcion>Nada, da un error de sintaxis</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-ascendente/generador" paso="sin-fuerzas-calcula" />
+
+Ha sumado antes de multiplicar, y en `10 - 4 - 3` ha empezado por la resta de la derecha.
+
+  </Respuesta>
+</Predice>
+
+Sin esas dos líneas, la gramática no dice qué va antes. En dieciséis sitios el generador tiene dos cosas que podría hacer, y en vez de pararse elige una y avisa. Para entender el aviso, y saber si ha elegido bien, hay que ver cómo trabaja por dentro lo que ha escrito. No se parece a los analizadores del capítulo anterior.
+
+## Primero las fichas y después la regla
+
+<Desarrolla tema="desplazar-y-reducir" />
+
+Un analizador de los de antes empieza por arriba. Todavía no ha leído nada y ya ha decidido que viene una `expresion`, y dentro de ella una `suma`. Este hace lo contrario. Guarda en una pila lo que va leyendo y, cuando arriba está la parte derecha de una regla, la cambia por su nombre. El árbol crece desde las hojas, y por eso se habla de <Define id="analisis-ascendente">análisis ascendente</Define>.
+
+Lo veremos con una gramática de sumas y productos. `E` es una expresión, `T` es un término, que es cada cosa que se suma, y `F` un factor, cada cosa que se multiplica.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="reglas" />
+
+La regla 0 la añade el generador. Dice que el texto entero es una `E`. Con `id + id * id` pasa lo siguiente. A la izquierda está la pila, en medio lo que queda por leer, y el `$` marca el final del texto.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="pila" />
+
+Hay dos movimientos. *Desplazar* (*shift*) pasa una ficha del texto a la pila. *Reducir* (*reduce*) quita de la pila la parte derecha de una regla y pone el nombre de la izquierda <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 2" />. Al reducir no se lee nada, y por eso la columna de en medio se queda igual varias filas. Si al final hay una `E` y nada por leer, el texto estaba bien escrito.
+
+Lee ahora la columna de la derecha de abajo arriba, solo las reducciones. De `E` sale `E + T`, de esa `T` sale `T * F`, de la `F` sale `id`. Son los pasos de una derivación (<C id="gramaticas" />), una en la que siempre se cambia el nombre de más a la derecha. El analizador la ha encontrado empezando por el último. De ahí les viene el nombre a estos métodos, *LR*. La L es de leer de izquierda a derecha, y la R, de *rightmost derivation*, derivación por la derecha <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 4" />.
+
+Lo que se gana es tiempo para decidir. El que empieza por arriba tiene que elegir la regla cuando ha visto su primera ficha. Este la elige cuando la tiene entera delante <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 8" />. Le da igual que dos reglas empiecen por lo mismo, y le da igual que una empiece por sí misma, como `E → E + T`, que al otro lo dejaba dando vueltas sin leer nada (<C id="analisis-sintactico" />).
+
+<Lamina id="lam-pila-de-un-analizador-lr" />
+
+## Cuándo toca reducir
+
+<Desarrolla tema="mango" />
+
+Vuelve a la novena fila. En la pila hay `E + T` y lo que viene es un asterisco.
+
+<Predice
+  id="e-mas-t"
+  pregunta="Arriba de la pila está entera la parte derecha de `E → E + T`, y el analizador no reduce. ¿Qué pasaría si redujera?"
+>
+  <Opcion>Llegaría al mismo árbol por otro camino</Opcion>
+  <Opcion correcta>Rechazaría el texto, que está bien escrito</Opcion>
+  <Opcion>Saldría otro árbol, el de `(id + id) * id`</Opcion>
+  <Respuesta>
+
+En la pila quedaría una `E`, con `* id` por leer. En las reglas, un asterisco solo va detrás de una `T`, y en la pila no habría ninguna. Tampoco hay manera de que una `E` vuelva a ser una `T` si no es poniéndola entre paréntesis, y en el texto no los hay.
+
+  </Respuesta>
+</Predice>
+
+En esa fila hay dos partes derechas a la vista. `E + T` es una, y la `T` sola es otra, la de `E → T`. Ninguna de las dos toca. Que una regla encaje arriba de la pila no basta para reducir, y el trozo que sí hay que reducir en cada momento, junto con su regla, se llama *mango* (*handle*) <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 2" />. Si siempre se reduce el mango, al final queda la `E`.
+
+El mango está arriba del todo o todavía no ha llegado entero. No hay que buscarlo en medio de la pila, porque se habría reducido antes de ponerle nada encima. Pero sí hay que saber cuándo está. Desplazar y reducir son unas pocas instrucciones, y todos los métodos de este capítulo hacen eso mismo. Se distinguen en cómo encuentran el mango <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9" />.
+
+## Reglas con un punto
+
+<Desarrolla tema="elementos-lr0" />
+
+A mitad de un texto suele haber varias reglas empezadas, y todavía no se sabe cuál será la buena. Para apuntar por dónde va cada una se le pone un punto. `E → E · + T` quiere decir que se ha leído una `E` y que lo siguiente podría ser un `+`. Una regla con su punto es un *elemento LR(0)* (*LR(0) item*).
+
+Antes de leer nada solo hay uno, `S' → · E`. El punto está delante de una `E`, así que lo primero que haya en el texto tiene que ser el principio de alguna `E`. Se añaden sus dos reglas con el punto delante. Una de ellas empieza por `T`, y hay que añadir las de `T`, y con ellas las de `F`. Eso se llama *cierre* (*closure*) <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 9" />.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="automata.ts" region="cierre" />
+
+De momento `k` vale 0 y `mira` está vacío. Los dos volverán más adelante.
+
+Salen siete elementos, y juntos son un *estado*. Dicen todo lo que puede venir. Si lo que viene es una `E`, siguen sirviendo los que tenían el punto delante de una `E`. Se les adelanta el punto, se calcula el cierre, y ya hay otro estado. Se hace lo mismo con cada símbolo y con cada estado nuevo, hasta que no aparece ninguno que no estuviera ya. Tiene que acabar, porque las reglas son pocas y en cada una el punto cabe en pocos sitios.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="estados" />
+
+Doce estados. La línea que empieza por `con` dice a cuál se pasa con cada símbolo. En el 3, el 5, el 10 y el 11 no hay más que una regla con el punto al final. Ya está entera, y arriba de la pila hay un mango.
+
+Con sus estados y sus pasos, esto es un <C id="gramaticas">autómata finito</C>, y lo que lee es la pila, desde el fondo hasta arriba. Puede parecer imposible. Un autómata finito no sabe contar paréntesis, y en esta gramática los hay. Pero contarlos es trabajo de la pila, que tiene guardado cada `(` hasta que llega el suyo. El autómata contesta a algo más fácil, qué filas de símbolos puede haber en una pila si el texto va bien <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 3 y 10" />.
+
+En el instrumento puedes escribir una gramática y ver cómo aparecen sus estados de uno en uno.
+
+<Instrumento id="ins-automata-lr" />
+
+## La pila guarda números
+
+<Desarrolla tema="tabla-de-acciones" />
+
+Leer la pila entera a cada paso sería repetir trabajo, porque de un paso a otro casi toda sigue igual. Se guarda, con cada símbolo, el estado al que se llegó con él. Así el estado de arriba resume todo lo que tiene debajo.
+
+Los estados y sus pasos se escriben en una tabla, con una fila por estado y una columna por símbolo.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="tabla" />
+
+`d5` es desplazar y pasar al estado 5, y `r6`, reducir con la regla 6. Una casilla vacía es un error. Las tres últimas columnas, las de los nombres, se usan justo después de reducir y en los libros se llaman *goto*, ir a. Con la tabla delante, el texto de antes se lee así.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="traza" />
+
+Busca la fila en la que la pila acaba en `F 10`. En el estado 10, con `$`, hay un `r3`, que es `T → T * F`. Esa regla tiene tres símbolos a la derecha, así que se quitan tres de la pila con sus estados. Arriba queda el 6, que es donde se estaba antes de empezar a leer esa `T`. En la fila 6, la columna de la `T` dice 9. Se ponen la `T` y el 9, y es como si se hubiera leído una `T` de golpe. Stephen Johnson, que escribió el generador más conocido, lo cuenta como dar marcha atrás al reloj <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§4" />.
+
+Los símbolos de la pila los hemos escrito para verlos. Al analizador le basta con los números.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="motor.mjs" region="motor" llamadas={['const accion =', 'accion > 0', 'estados.length -= cuantas', 'estados.push(IR']}>
+  1. El estado de arriba y la ficha que viene. No se mira nada más.
+  2. Un número positivo es el estado al que se pasa. Uno negativo es una regla, y el 0, aceptar.
+  3. Fuera los estados de la parte derecha.
+  4. Y desde el que queda arriba, el paso con el nombre de la regla.
+</Codigo>
+
+Es el analizador entero, y no hay en él nada de sumas ni de productos. `genera.ts` lo copia igual en todos los que escribe. Lo que cambia de una gramática a otra son las tablas que pone delante.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="generado" />
+
+Cada ficha se desplaza una sola vez y cada reducción hace un nodo del árbol, así que el trabajo crece como el tamaño del texto, tenga la gramática diez reglas o quinientas.
+
+## Mirar una ficha antes de reducir
+
+<Desarrolla tema="slr-y-follow" />
+
+Queda un cabo suelto en el estado 2. La regla `E → T` está entera y `T → T * F` va por la mitad. ¿Se reduce o se sigue leyendo? El método más sencillo, *LR(0)*, decide con el estado y no mira qué ficha viene. En esta gramática no puede.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="expresiones-lr0" />
+
+En el 9 pasa lo mismo. Con casi cualquier gramática que sirva para algo salen sitios así, y por eso LR(0) apenas se usa <F id="06-2012-stanford-cs143-11-lr-and-slr-parsing" en="pág. 1" />.
+
+La salida es mirar la ficha que viene y preguntarse si puede ir detrás de una `E`. Para eso estaba FOLLOW, que en el capítulo anterior calculamos para otra cosa. FOLLOW de `E` tiene el `+`, el paréntesis de cerrar y el final del texto. El asterisco no está, de modo que reducir a una `E` con un asterisco delante no llevaría a ninguna parte. El método que reduce solo cuando la ficha está en FOLLOW del nombre se llama *SLR(1)*. La S es de *simple*, y el 1, de la ficha que se mira <F id="06-2012-stanford-cs143-11-lr-and-slr-parsing" en="pág. 1" />.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="tabla.ts" region="con-que" />
+
+Los estados son los mismos doce, y cambian las casillas en las que se reduce. La tabla del apartado anterior ya estaba hecha así. En la fila 2 hay un `r2` con el `+`, con el `)` y con el `$`, y en la columna del asterisco hay un `d7`.
+
+## Una ficha apuntada en cada regla
+
+<Desarrolla tema="lr1-canonico" />
+
+FOLLOW mezcla todos los sitios de la gramática en los que aparece un nombre, y a veces mezcla demasiado. Esta es la asignación de C muy recortada. Con ella se puede escribir `x = y`, `*p = x` o `**p` a secas.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="asigna.y" />
+
+SLR(1) no puede con ella.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="asigna-slr" />
+
+Con `id = id`, después de leer el primer nombre hay una `L` en la pila y viene un igual. Reducir la `L` a una `R` no tiene sentido, porque ninguna frase empieza por una `R` seguida de `=`. SLR(1) cree que sí se puede, porque el igual está en FOLLOW de `R`. Está por frases como `*p = x`, donde `p` es una `R` y detrás hay un igual. En el estado 2 no se ha leído ningún asterisco, y el método ya no se acuerda <F id="06-2012-stanford-cs143-11-lr-and-slr-parsing" en="pág. 4 y 5" />.
+
+Para que se acuerde, se apunta en cada elemento qué ficha tiene que venir cuando la regla esté entera. El primero es `S' → · S` y mira `$`, porque detrás del texto entero solo puede estar el final. Los que se añaden en el cierre miran lo que pueda ir detrás del nombre en la regla de la que salen.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="automata.ts" region="tras" />
+
+Con las fichas apuntadas, `R → L ·` sale en tres estados.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="asigna-dos" />
+
+Al 2 se llega al principio del texto, y ahí una `R` solo puede ser la frase entera. Mira `$`, y con un igual no hay duda, se desplaza. Al 8 se llega detrás de un asterisco, donde el igual sí vale. El 10 es el de la parte derecha de una asignación.
+
+Este método es *LR(1)*, o LR(1) canónico. Acepta todas las gramáticas SLR(1) y todas las LL(1) del capítulo anterior, y muchas más <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 4" />. Además se para en la primera ficha mala sin haber hecho ni una reducción de más <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9.5.2" />. Lo malo es que dos elementos iguales que miran fichas distintas ya no son el mismo, y los estados se multiplican.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="expresiones-cuenta" />
+
+Las expresiones pasan de 12 estados a 22 y no ganan nada, porque con SLR(1) ya no tenían ningún conflicto. LR(1) no sabe dónde hacía falta apuntar la ficha y la apunta en todas partes.
+
+## Estados que se pueden juntar
+
+<Desarrolla tema="lalr-junta-estados" />
+
+De los catorce estados que tiene la asignación con LR(1), mira estos cuatro.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="asigna-parejas" />
+
+El 4 y el 11 tienen las mismas reglas con el punto en el mismo sitio, y solo se distinguen en lo que miran. Con el 5 y el 12 pasa igual. Si se junta cada estado con su pareja, y el que sale mira las fichas de los dos, queda *LALR(1)*, de *lookahead LR* <F id="06-2012-stanford-cs143-14-lalr-parsing" en="pág. 1" />.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="automata.ts" region="junta" />
+
+<Salida ejemplo="analisis-ascendente/generador" paso="asigna-cuenta" />
+
+Diez estados, los mismos que con SLR(1), y ningún conflicto. El 2 no tenía pareja y sigue mirando solo el `$`, que era lo que hacía falta.
+
+Para ver la diferencia de tamaño hace falta una gramática más grande. Hemos escrito la de L entera, con sus declaraciones, sus sentencias y sus diez escalones de expresiones. Son 123 reglas.
+
+<Predice
+  id="estados-de-l"
+  pregunta="Con LALR(1), la gramática de L tiene 223 estados. ¿Cuántos tiene con LR(1), antes de juntarlos?"
+>
+  <Opcion>Unos 450, el doble</Opcion>
+  <Opcion correcta>1482</Opcion>
+  <Opcion>Más de 20 000</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-ascendente/generador" paso="l-cuenta" />
+
+Una suma puede estar en un argumento, en una condición o en el campo de una estructura, y en cada sitio la sigue una ficha distinta. LR(1) hace una copia de sus estados para cada caso.
+
+  </Respuesta>
+</Predice>
+
+Knuth describió LR(1) en 1965, y ya entonces se vio que sus tablas eran demasiado grandes para la memoria de los ordenadores. Los métodos LR se quedaron parados unos años, hasta que se encontró la manera de juntar los estados <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9.6" />. Con eso se pudieron usar, y los generadores más conocidos, Yacc y Bison, son LALR(1) <F id="06-2012-stanford-cs143-14-lalr-parsing" en="pág. 7" />.
+
+Juntarlos tiene dos inconvenientes. El primero es que el analizador se entera un poco más tarde de los errores. Un estado que es la suma de dos mira fichas que solo valían en uno de ellos, y puede hacer alguna reducción que no venía a cuento antes de pararse. Desplazar una ficha mala no puede, porque para desplazar hay que tenerla justo detrás del punto y ahí no ha cambiado nada.
+
+El segundo es que pueden aparecer conflictos. Con esta gramática, LR(1) no tiene ninguno.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="no-lalr.y" />
+
+`B` y `C` son las dos una `e`. Detrás de una `a`, la `e` es una `B` si viene `c` y una `C` si viene `d`. Detrás de una `b` es al revés. LR(1) tiene un estado para cada caso. Al juntarlos queda uno en el que las dos reglas miran las dos fichas, y ya no se puede saber por cuál hay que reducir.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="no-lalr" />
+
+Los conflictos que aparecen al juntar son siempre así, entre dos reglas enteras. Si un estado junto puede desplazar una ficha y también reducir con ella, uno de los que lo forman ya podía hacer las dos cosas <F id="06-2012-stanford-cs143-14-lalr-parsing" en="pág. 2 y 3" />. En los lenguajes de programación salen pocos. Casi todo lo que se escribe en ellos se puede describir con una gramática LALR(1), a veces con algún retoque <F id="06-2012-stanford-cs143-14-lalr-parsing" en="pág. 7" />.
+
+<Comparativa titulo="Los cuatro métodos, con las gramáticas de este capítulo">
+
+| Método | Con qué fichas reduce | Estados con L | Conflictos en la asignación |
+|---|---|---|---|
+| LR(0) | Con cualquiera <F id="06-2012-stanford-cs143-10-bottom-up-parsing" en="pág. 7" /> | 223 | 1 |
+| SLR(1) | Con las de FOLLOW <F id="06-2012-stanford-cs143-11-lr-and-slr-parsing" en="pág. 1" /> | 223 | 1 |
+| LALR(1) | Con las apuntadas en alguno de los estados que se juntaron <F id="06-2012-stanford-cs143-14-lalr-parsing" en="pág. 1" /> | 223 | 0 |
+| LR(1) | Con las apuntadas en ese estado <F id="06-2012-stanford-cs143-11-lr-and-slr-parsing" en="pág. 5" /> | 1482 | 0 |
+
+</Comparativa>
+
+## Leer lo que dice el generador
+
+<Desarrolla tema="conflictos" />
+
+Un *conflicto* es una casilla de la tabla en la que caben dos cosas. Cuando el estado tiene una regla entera y otra a medias, y la misma ficha sirve para reducir una y para seguir con la otra, es un <Define id="conflicto-desplazar-reducir">conflicto de desplazar y reducir</Define> (*shift/reduce conflict*). Cuando hay dos reglas enteras es de reducir y reducir (*reduce/reduce*). De desplazar y desplazar no hay, porque las dos reglas seguirían juntas en el mismo estado <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§5" />.
+
+Vamos a provocar uno en L. La condición de un `si` tiene una regla propia, en la que un nombre no puede llevar detrás las llaves de una estructura. Si la quitamos y ponemos una `expresion` corriente, el generador dice esto.
+
+<Diseccion id="dis-un-conflicto-de-l" />
+
+El ejemplo del final es lo primero que conviene mirar. En `si NOMBRE · {`, si se desplaza la llave es la de una estructura, como en `si Punto { x: 1.0 } == p`. Si se reduce, el nombre es la condición entera y la llave abre el bloque. Las dos cosas se pueden escribir con esa gramática, y mirando una ficha no se distinguen.
+
+El generador ha elegido desplazar. Con ese analizador, `si listo { devuelve 1; }` no se podría leer nunca, porque la llave se tomaría siempre por la de una estructura. Dejar un conflicto sin mirar puede quitarle al lenguaje programas que iban en él, y no saldrá ningún otro aviso.
+
+Un conflicto puede venir de que la gramática sea ambigua, y entonces hay que decidir cuál de los dos árboles se quiere. También puede venir del método. La gramática de la asignación no es ambigua y tiene un conflicto con SLR(1), porque FOLLOW no distingue el principio de la frase de lo que va detrás de un asterisco. Con LALR(1) no tiene ninguno. Y muchas veces es una errata, una regla que se ha escrito dos veces o una coma que falta entre los elementos de una lista. El generador no sabe en qué caso está. Lo que ayuda es buscar, a partir del ejemplo, una frase entera con dos árboles. Si aparece, la gramática es ambigua.
+
+Al revés sí hay una garantía. Si con cualquiera de estos métodos no sale ningún conflicto, la gramática no es ambigua <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9.10" />. En <C id="gramaticas" /> probamos la de L con quinientas frases inventadas y nos quedamos con la duda de si la siguiente tendría dos árboles. La cuenta de antes la resuelve. Los 223 estados de L no tienen ningún conflicto, y con esas reglas ningún programa puede leerse de dos maneras. No hay contradicción con que la pregunta sea <C id="lo-indecidible">indecidible</C>, porque el generador solo sabe contestar a medias. Cuando hay conflictos, la gramática puede ser ambigua o no serlo, y eso no lo dice.
+
+## De quién es el `else`
+
+<Desarrolla tema="si-sino-colgante" />
+
+Esta es la sentencia condicional de C, con lo justo.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="si.y" />
+
+<Salida ejemplo="analisis-ascendente/generador" paso="si" />
+
+Con `if c if c otra` en la pila y un `else` delante, se puede reducir y dejar el `if` de dentro sin su `else`, o desplazar y dárselo. De las dos maneras se llega al final. La frase tiene dos árboles, y ningún método lo arregla. Con LR(1) son catorce estados y el conflicto sigue ahí, porque el que duda es el lenguaje.
+
+Al desplazar, el `else` se queda con el `if` que tiene más cerca.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="si-pila" />
+
+Es lo que manda C, y en la norma está dicho con palabras. Un `else` va con el `if` anterior más próximo que la sintaxis permita <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.8.5.2, ¶3" />. Aquí lo que el generador hace por costumbre coincide con lo que se quería, y el aviso se puede dejar estar una vez entendido.
+
+En L no lo hay. Lo que va detrás de la condición es un bloque con sus llaves, y cuando llega el `sino` el `si` de dentro ya está cerrado.
+
+## El archivo de Yacc
+
+<Desarrolla tema="yacc-y-sus-reglas" />
+
+Un programa que recibe una gramática y escribe el analizador es un <Define id="generador-de-analizadores">generador de analizadores</Define>. Nuestro `calcula.y` está escrito como los archivos de uno de ellos, Yacc, que Stephen Johnson describió en 1975. El nombre quiere decir «otro compilador de compiladores más» (*yet another compiler-compiler*). Un archivo suyo tiene tres partes separadas por `%%`. Van primero las declaraciones, después las reglas y al final el código que haga falta. Las acciones se escriben en C, y lo que sale también es C <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§1 y §2" />. En los nuestros van en JavaScript, y en lo demás son iguales. Con Yacc se hicieron compiladores de C, de APL y de Pascal, y también lenguajes que no eran de programación, como el que Kernighan y Cherry usaban para componer fórmulas matemáticas <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="resumen e introducción" />.
+
+Casi todos los generadores anteriores rechazaban la gramática si tenía conflictos. Johnson prefirió que Yacc siguiera, y para eso le dio dos reglas. Entre desplazar y reducir, desplaza. Entre dos reducciones, se queda con la regla que esté escrita antes. Al acabar dice cuántas veces ha tenido que hacerlo <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§5" />.
+
+Eso explica la calculadora del principio. Sin `%left`, con `2 * 3` en la pila y un `+` delante, cabía reducir el producto o desplazar el `+`. Al desplazar, la suma se acaba antes.
+
+`%left`, `%right` y `%nonassoc` son la manera de decir otra cosa. Cada línea da a sus fichas más fuerza que la de encima, y una regla tiene la fuerza de su última ficha. Cuando hay un conflicto se comparan las dos.
+
+- Si la regla tiene más fuerza que la ficha que viene, se reduce.
+- Si tiene más fuerza la ficha, se desplaza.
+- Si están empatadas decide el lado. Con `%left` se reduce y con `%right` se desplaza. Con `%nonassoc` la casilla se queda vacía, y escribirlo es un error <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§6" />.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="tabla.ts" region="elige" />
+
+Con dos operadores, los cuatro conflictos que hay quedan así.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="fuerzas" />
+
+En los dos primeros, la pila tiene una suma. Si viene otro `+`, empatan y se reduce, que es agrupar por la izquierda. Si viene un `*`, tiene más fuerza y se desplaza. Es la misma comparación que hacía el método de Pratt mientras leía (<C id="analisis-sintactico" />). Aquí se hace una vez, al construir la tabla, y el analizador ya no sabe nada de fuerzas.
+
+Para el menos de `-x`, que comparte ficha con el de restar y tiene más fuerza que un producto, se escribe `%prec` al final de la regla y el nombre de otra ficha, y la regla coge la fuerza de esa.
+
+Los conflictos que se resuelven así no se cuentan en el aviso, y una fuerza mal puesta puede tapar un error de la gramática. Johnson recomendaba usarlas con tiento, como quien sigue una receta, hasta tener práctica <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§6" />. Además, las fuerzas solo se miran donde hay un conflicto. Si en un sitio cabe una sola cosa, se hace, diga lo que diga la tabla de operadores.
+
+Racc es un generador para Ruby que sigue las mismas reglas. Le hemos dado la calculadora sin las fuerzas.
+
+<Salida ejemplo="analisis-ascendente/racc" paso="sin-fuerzas" />
+
+Encuentra los mismos dieciséis y calcula lo mismo que el nuestro.
+
+## Lo que se hace al reducir
+
+<Desarrolla tema="acciones-y-atributos" />
+
+Reconocer un texto sirve de poco si no queda nada de él. Junto a la pila de estados hay otra con valores. Cada ficha trae el suyo, que le puso quien partió el texto, y al reducir se ejecuta la acción de la regla. La acción recibe los valores de la parte derecha y devuelve el del nombre. En `calcula.y`, `$$ = $1 + $3` suma el primero y el tercero, porque el segundo es el signo <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§2 y §4" />.
+
+Si en vez de sumar se crea un nodo con sus dos hijos, lo que queda al final es el <T id="arbol-de-sintaxis-abstracta">árbol</T>. Y una acción puede no devolver nada y escribir.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="traduce.y" />
+
+<Predice
+  id="ordenes"
+  pregunta="¿Qué orden escribe la tercera con `(1 + 2) * 3 - 4`?"
+  ejemplo="analisis-ascendente/generador"
+  paso="traduce"
+>
+  <Opcion>`apila 3`</Opcion>
+  <Opcion correcta>`suma`</Opcion>
+  <Opcion>`resta`, porque es la raíz del árbol</Opcion>
+  <Respuesta>
+
+Las reducciones salen en el orden en el que se puede calcular. Un nodo no se hace hasta que están hechos sus hijos.
+
+  </Respuesta>
+</Predice>
+
+Son las órdenes que esperaría una máquina de pila como la de <C id="maquina-virtual" />, en el orden que ella necesita. Traducir así, colgando de cada regla lo que hay que hacer con ella, se llama *traducción dirigida por la sintaxis*, y en un lenguaje pequeño puede hacer de compilador entero <F id="06-2012-stanford-cs143-16-syntax-directed-translation" en="pág. 1" />.
+
+Los valores que van de los hijos al padre se llaman *atributos sintetizados*, y con una pila que crece desde las hojas salen solos. Los *heredados* bajan. En `var a, b: real`, de Pascal, el tipo de `a` está más adelante y hay que llevarlo hasta ella. A un analizador ascendente eso se le da mal, porque cuando reduce la `a` todavía no existe el nodo que tendría que decírselo <F id="06-2012-stanford-cs143-16-syntax-directed-translation" en="pág. 2 y 6" />. Lo corriente es que las acciones construyan el árbol y nada más, y que lo que tenga que bajar se calcule después, recorriéndolo.
+
+Conviene acordarse también de que las acciones se ejecutan mientras se lee. Si `traduce.y` encuentra un error en la última ficha, las órdenes de antes ya están escritas.
+
+## Seguir después de un error
+
+<Desarrolla tema="recuperacion-con-error" />
+
+El motor de antes se para en el primer error. Para que siga, en Yacc se escriben reglas con una ficha que ningún texto tiene, `error`.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="lineas.y" region="lineas" resalta="5" />
+
+La línea marcada dice que una línea mala también es una línea, si acaba en punto y coma. Cuando aparece una ficha que no cabe, el analizador va quitando estados de la pila hasta que encuentra uno en el que se pueda desplazar `error`, lo desplaza, y sigue con la ficha que había dado el problema. Las que no encajen detrás se tiran, hasta que aparece el punto y coma <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§7" />.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="motor-que-sigue.mjs" region="motor" resalta="21-29" />
+
+Con `a = 2 + ; b = 3 * 4; c = (5)) 6 (7; d = 1;` escribe esto.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="sigue" />
+
+En la primera línea mala no hay que tirar nada, porque la ficha que sobraba es el propio punto y coma. En la segunda se tiran cuatro. De lo que se quita de la pila no se dice nada, y con ello se pierde el `5`, que estaba bien.
+
+`dudas` es una regla de Yacc para no dar mensajes de más. Después de un error no vuelve a quejarse hasta que ha desplazado tres fichas buenas seguidas.
+
+<Predice
+  id="dos-lineas-mal"
+  pregunta="En `a = 2 + ; = 7; b = 3 * 4;` hay dos líneas mal escritas. ¿De cuántas avisa?"
+>
+  <Opcion>De ninguna</Opcion>
+  <Opcion correcta>De una</Opcion>
+  <Opcion>De las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="analisis-ascendente/generador" paso="calla" />
+
+Entre el primer error y el segundo solo ha pasado una ficha buena, el punto y coma. El segundo se corrige igual, tirando fichas, y nadie se entera.
+
+  </Respuesta>
+</Predice>
+
+La regla está hecha para los errores en cascada, los que solo existen porque hubo otro antes, y de vez en cuando se come uno de verdad. Quien escribe la gramática puede poner `yyerrok` en una acción, y eso le dice al analizador que ya se puede fiar <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§7" />.
+
+Dónde se pone `error` importa mucho. Si la regla fuera `linea : error`, sin el punto y coma, valdría cualquier ficha con la que pueda empezar algo. Con `a = 2 ) x = 3 ; b = 3 * 4;`, el analizador tiraría el paréntesis y seguiría en la `x`.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="sin-parar" />
+
+Ha hecho una línea con el final de otra.
+
+## Gramáticas que se quedan fuera
+
+<Desarrolla tema="limites-de-lr" />
+
+En el archivo de Yacc, los puntos y coma del final de cada regla se pueden dejar. Esta gramática describe reglas escritas sin ellos.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="de-yacc.y" />
+
+<Salida ejemplo="analisis-ascendente/generador" paso="de-yacc" />
+
+No es ambigua. Un nombre con dos puntos detrás empieza una regla nueva, y si no los lleva es una parte más de la que se estaba leyendo. El problema es que los dos puntos están a dos fichas y LR(1) solo ve una. A una gramática así se la llama LR(2), y lo es la de los propios archivos de Yacc. A Johnson le parecía una ironía. Lo arregló en el analizador léxico, que mira por su cuenta si detrás del nombre hay dos puntos y en ese caso entrega otra clase de ficha <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="apéndice B" />. En C hace falta un truco parecido. En `T * x;`, `T` puede ser un tipo o una variable, y la gramática de la norma da por hecho que eso ya se sabe <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.9" />. Quien parte el texto tiene que preguntar qué se ha declarado hasta ahí (<C id="leer-cualquier-linea" />).
+
+Mirar dos fichas, o las que sean, no permite describir más lenguajes. Toda gramática LR(k) se puede reescribir para que sea LR(1), aunque puede quedar mucho más grande <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9.5.2" />. Hay otras con las que no sirve ninguna cantidad de fichas. Compara estas dos.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="centro.y" />
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="capicuas.y" />
+
+Las dos describen textos que se leen igual al derecho y al revés. En la primera hay una `c` justo en el centro, y en la segunda, nada.
+
+<Predice id="capicuas" pregunta="¿Cuál de las dos tiene conflictos?">
+  <Opcion>Las dos</Opcion>
+  <Opcion>Ninguna</Opcion>
+  <Opcion correcta>La segunda</Opcion>
+  <Opcion>La primera</Opcion>
+  <Respuesta>
+
+La primera no los tiene ni con LR(0).
+
+<Salida ejemplo="analisis-ascendente/generador" paso="centro" />
+
+La segunda los tiene con los cuatro métodos.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="capicuas" />
+
+  </Respuesta>
+</Predice>
+
+Para leer un texto así de una pasada hay que saber cuándo se ha llegado a la mitad, y a partir de ahí reducir. Con la `c` se sabe al verla. Sin ella no se sabe hasta el final, y mirar `k` fichas no ayuda, porque siempre hay un texto en el que después del centro quedan más de `k`.
+
+Para estas gramáticas hay métodos que no eligen. El de Earley guarda en cada ficha todas las reglas que podrían ir a medias, y en cuál empezó cada una. Se parece a los estados de antes, solo que los calcula mientras lee.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="earley.ts" region="earley" />
+
+`miradas` cuenta cuántas veces apunta algo, para comparar.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="earley-capicuas" />
+
+No hay conflictos, y tampoco hay tabla que construir. Lo que hay es más trabajo. Con textos el doble de largos, los apuntes se multiplican por tres y pico. Depende también de la gramática. Aquí la suma es la misma, y cambia que las reglas digan o no cómo se agrupa.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="earley" />
+
+Con las reglas de `E`, `T` y `F`, el doble de texto cuesta el doble. Con la ambigua cuesta entre cinco y seis veces más, y cuanto más largo es el texto más se acerca a ocho. Es lo peor que le puede pasar a Earley, un trabajo que crece como el cubo de la longitud <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§7.2.1.3" />.
+
+*GLR* está a medio camino. Usa una tabla LR con sus conflictos, y cuando llega a uno hace una copia de la pila y sigue por los dos lados. Las copias que se atascan se tiran. Es el método de Tomita, y mientras no haya conflictos cuesta lo mismo que uno LR <F id="06-1990-grune-jacobs-parsing-techniques-1ed" en="§9.8" />.
+
+## ¿Escribirlo o generarlo?
+
+<Desarrolla tema="generar-o-escribir" />
+
+Hemos generado un analizador para L y lo hemos comparado con el que escribimos a mano. <Epi c="observacion">Con 3467 programas inventados, la mayoría estropeados a propósito, los dos aceptan los mismos 1510.</Epi> A la hora de decir qué está mal no se parecen tanto. A este programa le falta un punto y coma.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="falta-uno.l" />
+
+<Salida ejemplo="analisis-ascendente/generador" paso="l-analiza" />
+
+El escrito a mano dice que falta un punto y coma detrás del 3. Este da veintiuna fichas, y tres de ellas son falsas. Un paréntesis de cerrar, una coma o una llave no arreglarían nada ahí. Están en la lista porque el estado viene de juntar varios, y en alguno de ellos sí valían. Sin juntarlos desaparecen, y la tabla ocupa casi seis veces más.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="l-analiza-lr1" />
+
+<Comparativa titulo="Generarlo o escribirlo, cosa por cosa">
+
+| | Generado | Escrito a mano |
+|---|---|---|
+| La gramática | Es el código. Si se cambia, se vuelve a generar | Está repartida entre las funciones, y se puede quedar atrás |
+| Si es ambigua | Avisa <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§5" /> | Nadie dice nada. Se elige sin saberlo |
+| Los operadores | Una línea por escalón <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§6" /> | Una función por escalón, o el método de Pratt <F id="06-1973-pratt-top-down-operator-precedence" en="§3" /> |
+| Los mensajes de error | La ficha que sobraba y las que valían | Los que se quieran escribir |
+| Después de un error | Reglas con `error` <F id="06-1975-johnson-yacc-yet-another-compiler-compiler" en="§7" /> | Lo que se quiera programar |
+| Lo que hay que aprender | A leer conflictos y otro formato de archivo | Nada nuevo |
+
+</Comparativa>
+
+Para un formato que cambia a menudo, o que leen programas y no personas, el generador ahorra mucho trabajo. En un lenguaje que se escribe todos los días pesan más los mensajes. GCC, el motor de JavaScript de Chrome y el compilador de C# usan analizadores escritos a mano <F id="06-2021-nystrom-crafting-interpreters-06-parsing-expressions" en="§6.2" />, y Python genera el suyo a partir de una PEG, a la que ha habido que añadir reglas que solo sirven para explicar errores (<C id="analisis-sintactico" />).
+
+Se puede tener algo de las dos cosas. L se puede leer con el analizador escrito a mano y pasar su gramática por el generador cada vez que se toque. Si aparece un conflicto, es que el cambio ha metido una ambigüedad o algo que no se decide con una ficha, y se sabe antes de escribir la función.
+
+Lo haga quien lo haga, lo que sale es un árbol en el que `sea precio = "tres" * 2;` está muy bien escrito. Que no se pueda multiplicar un texto lo tiene que ver <C id="analisis-semantico">la etapa siguiente</C>.
+
+## Ejercicios
+
+<Ejercicio id="parentesis" titulo="Los estados de unos paréntesis" tipo="lapiz">
+
+Esta gramática describe una `x` dentro de todos los paréntesis que se quiera, `x`, `(x)`, `((x))`.
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="parentesis.y" />
+
+Construye a mano sus estados LR(0), con la regla `S' → S` añadida. ¿Le basta con LR(0)? Sigue después `((x))` con la pila y di cuántos estados distintos hay en ella cuando más alta está.
+
+<Pista>
+
+Empieza por el cierre de `S' → · S`. Tiene tres elementos y salen tres pasos. Al pasar con `(` hay que volver a calcular el cierre, porque el punto queda delante de una `S`.
+
+</Pista>
+
+<Solucion>
+
+Salen seis.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="parentesis" />
+
+Le basta. Las reglas enteras, en los estados 1, 3 y 5, están solas, así que con el estado ya se sabe qué hacer y no hay que mirar la ficha que viene.
+
+El fallo más corriente es hacer un estado nuevo cada vez que se lee un `(`. Desde el 2, con otro `(`, los elementos que salen son otra vez los del 2. La flecha vuelve a él mismo.
+
+Con `((x))`, la pila más alta es `0  ( 2  ( 2  S 4  ) 5`. Son cinco números y cuatro estados distintos, porque el 2 está dos veces. Con cien paréntesis estaría cien veces. El autómata sigue teniendo seis estados, y la pila cuenta los que hay abiertos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cual-sobra" titulo="Cuatro formas y un conflicto" tipo="lapiz">
+
+La gramática de `no-lalr.y` es LR(1) y no es LALR(1). Tiene cuatro formas en la regla de `S`, `a B c`, `b C c`, `a C d` y `b B d`. ¿Se puede quitar alguna y que siga habiendo un conflicto al juntar?
+
+<Pista>
+
+Escribe los dos estados de LR(1) a los que se llega leyendo la `e`, uno detrás de `a` y otro detrás de `b`. ¿Qué tiene que pasar para que se junten?
+
+</Pista>
+
+<Solucion>
+
+No sobra ninguna. Detrás de la `a`, el estado tiene `B → e ·`, que mira `c`, y `C → e ·`, que mira `d`. Detrás de la `b` están las mismas dos reglas y miran al revés. Se juntan porque tienen las mismas reglas con el punto en el mismo sitio.
+
+Si se quita `b B d`, detrás de la `b` solo puede haber una `C`. Ese estado se queda con una regla, ya no tiene lo mismo que el otro y no se juntan.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="quita-una" />
+
+Con cualquiera de las otras tres pasa igual, porque las cuatro hacen el mismo papel cambiando letras. Para que juntar haga daño hacen falta dos reglas que sean iguales por la derecha y dos sitios en los que cada una vaya seguida de lo que en el otro sigue a la contraria.
+
+El SLR(1) de la gramática recortada tiene un conflicto, y LALR(1) no. Los cuatro métodos dan aquí tres respuestas distintas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="expresiones-de-l" titulo="Las expresiones de L, con fuerzas" tipo="codigo">
+
+En la gramática de L, cada escalón de operadores es una regla. Escríbela para el generador con una sola regla, `e`, en la que estén todas las formas, y con las líneas de `%left`, `%right` y `%nonassoc` que hagan falta. No tiene que quedar ningún conflicto sin resolver.
+
+De menos a más fuerza, los operadores son `o`, `y`, `no`, las igualdades, las comparaciones, la suma con la resta y `++`, el producto con la división y el resto, y el menos de delante. Las comparaciones no se encadenan. Lo que más une son la llamada, el punto y `con`.
+
+Cuando la tengas, prueba con `a == b == c` y con `a == no b`. L no admite ninguna de las dos.
+
+<Pista>
+
+El menos de delante comparte ficha con la resta. Invéntate un nombre, `MENOS`, dale su línea y ponlo en la regla con `%prec`.
+
+</Pista>
+
+<Pista>
+
+En `a == no b`, haz la lista de lo que cabe en cada paso. ¿En cuál hay que elegir?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="analisis-ascendente/generador" archivo="expresiones-de-l.y" />
+
+<Salida ejemplo="analisis-ascendente/generador" paso="ejercicio-l" />
+
+No queda ninguno sin resolver. `a == b == c` se rechaza, como se quería.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="ejercicio-l-encadena" />
+
+La otra pasa.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="ejercicio-l-no" />
+
+Se esperaría que `no`, que une menos que `==`, no pudiera estar a su derecha. Pero las fuerzas solo se miran en los conflictos, y detrás de un `==` con un `no` delante cabe una sola cosa, que es desplazarlo. En L la rechaza la forma de las reglas, porque en `igualdad` a la derecha del signo va un `orden` y un `orden` no puede empezar por `no`.
+
+Para que el generador la rechace hay que sacar `no`, `y` y `o` a una regla propia, por encima de las demás, y dejar las fuerzas dentro de cada una. También se puede admitir y buscarla después en el árbol, y entonces se puede dar un mensaje que diga dónde hay que poner los paréntesis.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="si-se-reduce" titulo="El otro lado del `else`" tipo="instrumento">
+
+Carga en el instrumento la gramática del `if` con `else` y resuelve su conflicto al revés de como lo hace Yacc, reduciendo. Uno esperaría que el `else` se fuera con el `if` de fuera. Prueba con `if c if c otra else otra`, y después con `if c otra else otra`. ¿Qué frases acepta ahora?
+
+<Pista>
+
+Apunta en qué estado está el conflicto. ¿Se puede llegar a un `else` por algún otro?
+
+</Pista>
+
+<Solucion>
+
+No acepta ninguna que tenga un `else`.
+
+<Salida ejemplo="analisis-ascendente/generador" paso="si-al-reves" />
+
+El conflicto está en el único estado desde el que se puede desplazar un `else`. Si en esa casilla se reduce siempre, la ficha no se desplaza nunca y la segunda regla deja de existir. Con el `if` de fuera pasa lo mismo que con el de dentro, porque para la tabla están en el mismo estado.
+
+Elegir en un conflicto es elegir para todas las frases que pasen por ese estado. Si de verdad se quisiera dar el `else` al `if` de fuera habría que escribirlo en las reglas, con un nombre para las sentencias que llevan `else` y otro para las que no.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="pinceles" titulo="Los pinceles de un programa de dibujo" tipo="diseno">
+
+Un programa de dibujo guarda cada pincel en un archivo de texto, con unas 40 clases de línea y expresiones como `grosor = 2 + presion * 3`. Lo escriben sobre todo ilustradores, a mano y con ejemplos copiados de un foro. Lo leen tres programas distintos, uno en C++, otro en Python y otro en JavaScript. El formato cambia con cada versión, y cinco personas pueden tocarlo.
+
+¿Generarías los analizadores o los escribirías? Di qué harías con los mensajes de error, cómo sabrías que los tres programas leen lo mismo y qué te haría cambiar de opinión.
+
+<Pista>
+
+Hay dos cosas del enunciado que tiran para lados contrarios. Búscalas antes de elegir.
+
+</Pista>
+
+<Solucion>
+
+Que haya tres programas y un formato que cambia pide una sola gramática, de la que salgan los tres. Tres analizadores escritos a mano se irían separando con cada versión. Que lo escriban personas que no programan pide buenos mensajes, y ahí un generador da poco.
+
+Una solución es generar, y trabajar los mensajes aparte. Los archivos son cortos y van por líneas, así que una regla `linea : error FIN_DE_LINEA` recupera bien y da un aviso por línea mala. Para las equivocaciones que más se repitan, y en el foro se verá cuáles son, se añaden reglas que las acepten y cuya acción sea explicar el error. Una lista de fichas esperadas no se le puede enseñar a un ilustrador.
+
+Otra es escribir un solo analizador en C++, compilarlo a WebAssembly para la web y llamarlo desde Python. Con eso los mensajes son los que se quieran y hay un único código. A cambio, los otros dos programas cargan con una pieza que no es de su lenguaje.
+
+Con las dos hace falta una carpeta de pinceles, buenos y malos, con lo que tiene que salir de cada uno, y que los tres programas la pasen en cada cambio. Que la gramática sea la misma no asegura que las acciones hagan lo mismo. Y la gramática se pasa por el generador aunque se escriba a mano, para que un cambio de cualquiera de los cinco no meta una ambigüedad sin que nadie la vea.
+
+Si el formato dejara de tener expresiones, no haría falta ninguna de las dos cosas. Con uno que ya exista, como JSON o TOML, el analizador lo han escrito otros.
+
+</Solucion>
+
+</Ejercicio>

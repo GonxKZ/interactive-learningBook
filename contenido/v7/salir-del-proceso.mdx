@@ -41,7 +41,7 @@ La interfaz es la de Berkeley, y son ocho operaciones <F id="16_gui_2023_van_ste
 | **`connect`** | El cliente | Pide conexión a una dirección y un puerto |
 | **`send`** | Los dos | Copia bytes del programa a la cola de salida |
 | **`recv`** | Los dos | Copia bytes de la cola de entrada al programa. Si está vacía, espera |
-| **`close`** | Los dos | Suelta el extremo y avisa al otro lado |
+| **`close`** | Los dos | Suelta el extremo. Cuando no lo tiene abierto nadie más, avisa al otro lado |
 
 </Comparativa>
 
@@ -218,7 +218,7 @@ Queda decidir qué pasa si el programa no lee todo lo que había. Aquí llegan d
 
 Con un <Define id="aviso-por-nivel">aviso por nivel</Define>, el núcleo contesta a «¿hay algo que leer?», y la respuesta es sí mientras quede un byte. Con un <Define id="aviso-por-flanco">aviso por flanco</Define> contesta a «¿ha llegado algo desde la última vez que te avisé?». Los nombres vienen de los circuitos, donde una entrada puede reaccionar a que un cable *esté* a 1 o a que *pase* de 0 a 1. Kegel cuenta que los trajo Jonathan Lemon en el año 2000, en su artículo sobre `kqueue` <F id="16_gui_1999_kegel_the_c10k_problem" en="«1. Serve many clients with each thread…»" />.
 
-El error típico ya lo has visto. El programa lee una parte, vuelve a esperar y no despierta nunca, aunque los datos están ahí. Si además el cliente está esperando una respuesta para mandar algo más, se quedan los dos parados. Kegel lo resume diciendo que, si pierdes un solo aviso, «la conexión a la que correspondía se queda atascada para siempre» <F id="16_gui_1999_kegel_the_c10k_problem" en="«2. Serve many clients with each thread…»" />. Y es de los que no salen en las pruebas, donde los mensajes son cortos y caben en una lectura.
+El error típico ya lo has visto. El programa lee una parte, vuelve a esperar y no se entera de que quedan datos hasta que llegue algo más. Si el cliente está esperando una respuesta para mandarlo, se quedan los dos parados para siempre. Kegel lo resume diciendo que, si pierdes un solo aviso, «la conexión a la que correspondía se queda atascada para siempre» <F id="16_gui_1999_kegel_the_c10k_problem" en="«2. Serve many clients with each thread…»" />. Y es de los que no salen en las pruebas, donde los mensajes son cortos y caben en una lectura.
 
 El manual da la receta. El descriptor, en modo no bloqueante, y no volver a esperar hasta que `read` conteste `EAGAIN`, que quiere decir que ahora no hay nada <F id="man-pages-2026-epoll" en="«Level-triggered and edge-triggered»" />.
 
@@ -285,7 +285,7 @@ Lo que se envía es la propia página del archivo, y de ahí sale una obligació
 |---|---|---|
 | Del disco a la caché de páginas | Lo hace el disco | Lo hace el disco |
 | De la caché de páginas al programa | Lo copia el procesador | No ocurre |
-| Del programa al socket | Lo copia el procesador | Se apunta la página, si el socket sabe |
+| Del programa al socket | Lo copia el procesador | Se apunta la página, si el socket y la tarjeta lo admiten |
 | Del socket a la tarjeta de red | Lo lee la tarjeta | Lo lee la tarjeta |
 
 </Comparativa>
@@ -447,7 +447,7 @@ En cuanto la cola sube, el núcleo puede leer la entrada. Si en ese momento est�
   </Respuesta>
 </Predice>
 
-GCC ha adelantado la cola, y no ha hecho nada prohibido. Para un programa de un solo hilo, el orden en que se escriben tres variables distintas no se nota, y ese le venía mejor para repartir los registros. Que alguien mire desde fuera es justo lo que no le has dicho.
+GCC ha adelantado la cola, y no ha hecho nada prohibido. Para un programa de un solo hilo, el orden en que se escriben tres variables distintas no se nota. El cambio lo hace la pasada que recoloca las instrucciones para que el procesador no tenga que esperar entre una y otra. Si se la quitas, con `-fno-schedule-insns2`, las tres salen en el orden del programa. Que alguien mire desde fuera es justo lo que no le has dicho.
 
 Para ver el destrozo hacen falta dos hilos, uno que escribe entradas y otro que las lee en cuanto se mueve la cola y comprueba si están completas. Son dos millones, compiladas primero con `-O1`, que en este caso respeta el orden, y después con `-O2`:
 
@@ -461,7 +461,7 @@ Aunque el compilador respete el orden, falta el procesador. Un x86-64 deja ver s
 
 <Salida ejemplo="salir-del-proceso/barrera" paso="arm" />
 
-`stlr` quiere decir que nadie puede ver esta escritura sin ver también las de antes. Axboe lo explica con dos <T id="barrera-de-memoria">barreras</T>, una de escritura antes de mover la cola, porque sin ella «el núcleo podría estar viendo una entrada a medio escribir», y otra de lectura en quien mira la cola del otro <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§6.0, págs. 10 y 11" />. En nuestro código la segunda es el `memory_order_acquire` de `recoger`. La pareja entera se estudia en <C id="acquire-y-release" />.
+Con `stlr`, esta escritura no se ve antes que las que van delante de ella en el programa. Quien la lea tiene que hacer su parte, y no adelantar la lectura de la entrada a la de la cola. Axboe lo explica con dos <T id="barrera-de-memoria">barreras</T>, una de escritura antes de mover la cola, porque sin ella «el núcleo podría estar viendo una entrada a medio escribir», y otra de lectura en quien mira la cola del otro <F id="16_pap_2019_axboe_efficient_io_with_io_uring" en="§6.0, págs. 10 y 11" />. En nuestro código la segunda es el `memory_order_acquire` de `recoger`. La pareja entera se estudia en <C id="acquire-y-release" />.
 
 En este instrumento haces de los dos. Mete y saca entradas paso a paso, mira subir los contadores y acércalos a la vuelta. Después quita la barrera y deja que las escrituras se cuelen unas delante de otras.
 

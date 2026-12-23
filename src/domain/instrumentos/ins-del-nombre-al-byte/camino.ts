@@ -56,6 +56,8 @@ export interface Estado {
   readonly necesita: Necesita | null;
   /** Los bloques que ya ha leído, en el orden en que llegaron. */
   readonly enMemoria: readonly number[];
+  /** El que tiene delante, de los que hay en la memoria. Es el único del que se ve lo que hay dentro. */
+  readonly abierto: number | null;
   /** Veces que ha tenido que ir al disco desde que se pidió esta ruta. */
   readonly lecturas: number;
   readonly desenlace: Desenlace | null;
@@ -72,20 +74,31 @@ interface Lectura {
   readonly delDisco: boolean;
 }
 
+/** Lo que se averigua de uno de los nombres del camino. La raíz es el 0. */
+interface DeUnNombre extends Lectura {
+  readonly escalon: number;
+}
+
 export type Suceso =
   | (Lectura & { readonly tipo: 'monta'; readonly bytesPorBloque: number; readonly bytesPorInodo: number })
   | (Lectura & { readonly tipo: 'situa-tabla'; readonly tabla: number })
-  | (Lectura & {
+  | (DeUnNombre & {
       readonly tipo: 'abre-inodo';
       readonly inodo: number;
       readonly nombre: string;
       readonly clase: 'archivo' | 'directorio';
       readonly primero: number;
     })
-  | (Lectura & { readonly tipo: 'sigue-enlace'; readonly inodo: number; readonly ruta: string })
-  | (Lectura & { readonly tipo: 'no-se-puede-entrar'; readonly nombre: string })
-  | (Lectura & { readonly tipo: 'encuentra'; readonly nombre: string; readonly inodo: number })
-  | (Lectura & { readonly tipo: 'no-esta-aqui'; readonly nombre: string; readonly quedan: number })
+  | (DeUnNombre & {
+      readonly tipo: 'sigue-enlace';
+      readonly inodo: number;
+      readonly ruta: string;
+      /** Los nombres que tiene el camino después de añadirle los de la ruta, con la raíz. */
+      readonly escalones: number;
+    })
+  | (DeUnNombre & { readonly tipo: 'no-se-puede-entrar'; readonly nombre: string })
+  | (DeUnNombre & { readonly tipo: 'encuentra'; readonly nombre: string; readonly inodo: number })
+  | (DeUnNombre & { readonly tipo: 'no-esta-aqui'; readonly nombre: string; readonly quedan: number })
   | (Lectura & { readonly tipo: 'llega'; readonly posicion: number; readonly byte: number })
   | { readonly tipo: 'sin-motivo'; readonly bloque: number; readonly esElFinal: boolean }
   | { readonly tipo: 'ya-en-memoria'; readonly bloque: number }
@@ -104,7 +117,8 @@ const nombresDe = (ruta: string): readonly string[] => ruta.split('/').filter((n
 const RAIZ: Parada = { nombre: '/', inodo: INODO_RAIZ };
 
 function empezar(disco: NombreDeDisco, ruta: string, enMemoria: readonly number[]): Estado {
-  const comun = { disco, ruta, pendientes: nombresDe(ruta), enMemoria, lecturas: 0, desenlace: null };
+  const pendientes = nombresDe(ruta);
+  const comun = { disco, ruta, pendientes, enMemoria, abierto: null, lecturas: 0, desenlace: null };
   if (!enMemoria.includes(0)) return { ...comun, recorrido: [], necesita: { que: 'superbloque' } };
   if (!enMemoria.includes(1)) return { ...comun, recorrido: [], necesita: { que: 'descriptor' } };
   return { ...comun, recorrido: [RAIZ], necesita: { que: 'inodo', inodo: INODO_RAIZ } };
@@ -139,17 +153,21 @@ function mirarInodo(estado: Estado, inodo: number, lectura: Lectura): Transicion
   const { disco, pendientes, recorrido } = estado;
   const { nombre } = dondeEsta(estado);
   const { tipo, ruta } = inodoDelDisco(disco, inodo);
+  const escalon = recorrido.length - 1;
   if (ruta !== null) {
     // La ruta de un enlace simbólico se sigue desde el directorio en el que está el enlace.
     const directorio = recorrido.at(-2) ?? RAIZ;
+    const porBuscar = [...nombresDe(ruta), ...pendientes];
+    const andado = [...recorrido, directorio];
+    const escalones = andado.length + porBuscar.length;
     return {
       estado: {
         ...estado,
-        pendientes: [...nombresDe(ruta), ...pendientes],
-        recorrido: [...recorrido, directorio],
+        pendientes: porBuscar,
+        recorrido: andado,
         necesita: { que: 'inodo', inodo: directorio.inodo },
       },
-      sucesos: [{ tipo: 'sigue-enlace', inodo, ruta, ...lectura }],
+      sucesos: [{ tipo: 'sigue-enlace', escalon, escalones, inodo, ruta, ...lectura }],
     };
   }
   const [busca] = pendientes;
@@ -157,7 +175,7 @@ function mirarInodo(estado: Estado, inodo: number, lectura: Lectura): Transicion
   if (busca !== undefined && clase === 'archivo') {
     return {
       estado: { ...estado, necesita: null, desenlace: { clase: 'no-es-directorio', nombre } },
-      sucesos: [{ tipo: 'no-se-puede-entrar', nombre, ...lectura }],
+      sucesos: [{ tipo: 'no-se-puede-entrar', escalon, nombre, ...lectura }],
     };
   }
   const primero = bloquesDelInodo(disco, inodo).datos[0] ?? 0;
@@ -166,7 +184,7 @@ function mirarInodo(estado: Estado, inodo: number, lectura: Lectura): Transicion
       ...estado,
       necesita: busca === undefined ? { que: 'datos' } : { que: 'nombre', nombre: busca, orden: 0 },
     },
-    sucesos: [{ tipo: 'abre-inodo', inodo, nombre, clase, primero, ...lectura }],
+    sucesos: [{ tipo: 'abre-inodo', escalon, inodo, nombre, clase, primero, ...lectura }],
   };
 }
 
@@ -183,7 +201,7 @@ function buscarNombre(estado: Estado, nombre: string, orden: number, lectura: Le
         recorrido: [...recorrido, { nombre, inodo }],
         necesita: { que: 'inodo', inodo },
       },
-      sucesos: [{ tipo: 'encuentra', nombre, inodo, ...lectura }],
+      sucesos: [{ tipo: 'encuentra', escalon: recorrido.length, nombre, inodo, ...lectura }],
     };
   }
   const quedan = bloquesDelInodo(disco, directorio.inodo).datos.length - orden - 1;
@@ -192,7 +210,7 @@ function buscarNombre(estado: Estado, nombre: string, orden: number, lectura: Le
       quedan > 0
         ? { ...estado, necesita: { que: 'nombre', nombre, orden: orden + 1 } }
         : { ...estado, necesita: null, desenlace: { clase: 'no-existe', nombre, en: directorio.nombre } },
-    sucesos: [{ tipo: 'no-esta-aqui', nombre, quedan, ...lectura }],
+    sucesos: [{ tipo: 'no-esta-aqui', escalon: recorrido.length - 1, nombre, quedan, ...lectura }],
   };
 }
 
@@ -245,19 +263,24 @@ function bloqueFinal(estado: Estado): number | null {
 
 function leer(estado: Estado, bloque: number): Transicion {
   const { necesita, enMemoria, lecturas } = estado;
-  if (necesita === null) return { estado, sucesos: [{ tipo: 'terminado' }] };
+  const delDisco = !enMemoria.includes(bloque);
+  if (necesita === null && delDisco) return { estado, sucesos: [{ tipo: 'terminado' }] };
   if (!Number.isInteger(bloque) || bloque < 0 || bloque >= BLOQUES_DEL_DISCO) {
     return {
       estado,
       sucesos: [{ tipo: 'fuera-del-disco', bloque: Number.isFinite(bloque) ? bloque : null }],
     };
   }
-  const delDisco = !enMemoria.includes(bloque);
   const leido: Estado = delDisco
-    ? { ...estado, enMemoria: [...enMemoria, bloque], lecturas: lecturas + 1 }
-    : estado;
-  if (bloque === bloqueNecesario(estado)) return averiguar(leido, necesita, { bloque, delDisco });
-  if (!delDisco) return { estado, sucesos: [{ tipo: 'ya-en-memoria', bloque }] };
+    ? { ...estado, abierto: bloque, enMemoria: [...enMemoria, bloque], lecturas: lecturas + 1 }
+    : { ...estado, abierto: bloque };
+  if (necesita !== null && bloque === bloqueNecesario(estado)) {
+    return averiguar(leido, necesita, { bloque, delDisco });
+  }
+  if (!delDisco) {
+    const yaEstaba = bloque === estado.abierto;
+    return { estado: yaEstaba ? estado : leido, sucesos: [{ tipo: 'ya-en-memoria', bloque }] };
+  }
   return {
     estado: leido,
     sucesos: [{ tipo: 'sin-motivo', bloque, esElFinal: bloque === bloqueFinal(estado) }],
@@ -276,7 +299,7 @@ export function reducir(estado: Estado, accion: Accion): Transicion {
     case 'olvidar': {
       const bloques = estado.enMemoria.length;
       return {
-        estado: bloques === 0 ? estado : { ...estado, enMemoria: [] },
+        estado: bloques === 0 ? estado : { ...estado, enMemoria: [], abierto: null },
         sucesos: [{ tipo: 'olvida', bloques }],
       };
     }
@@ -287,4 +310,67 @@ export function reducir(estado: Estado, accion: Accion): Transicion {
 export function siguiente(estado: Estado): Accion | null {
   const bloque = bloqueNecesario(estado);
   return bloque === null ? null : { tipo: 'leer', bloque };
+}
+
+// — El camino, nombre a nombre —————————————————————————————————————————————————————
+
+/** Lo que se sabe del contenido de un nombre: lo dice su inodo. */
+export type Contenido =
+  | { readonly clase: 'por-mirar' }
+  | { readonly clase: 'bloque'; readonly bloque: number }
+  | { readonly clase: 'ruta'; readonly ruta: string }
+  | { readonly clase: 'no-es-directorio' };
+
+export interface Escalon {
+  readonly nombre: string;
+  /** `null` si todavía no se ha encontrado. */
+  readonly inodo: number | null;
+  /** Se ha buscado en todo su directorio y no está. */
+  readonly falta: boolean;
+  readonly contenido: Contenido;
+}
+
+/** El bloque del directorio en el que está un nombre. */
+const bloqueDelNombre = (disco: NombreDeDisco, bloques: readonly number[], nombre: string): number =>
+  bloques.find((bloque) =>
+    entradasDelBloque(disco, bloque).some((entrada) => entrada.inodo !== 0 && entrada.nombre === nombre),
+  ) ??
+  bloques[0] ??
+  0;
+
+/** El contenido del último nombre al que se ha llegado, que puede estar a medio mirar. */
+function contenidoDelUltimo(estado: Estado, bloques: readonly number[]): Contenido {
+  const { necesita, desenlace } = estado;
+  if (desenlace?.clase === 'no-es-directorio') return { clase: 'no-es-directorio' };
+  if (desenlace?.clase === 'no-existe') return { clase: 'bloque', bloque: bloques.at(-1) ?? 0 };
+  if (desenlace?.clase === 'encontrado') return { clase: 'bloque', bloque: desenlace.bloque };
+  const bloque = bloqueNecesario(estado);
+  const seSabe = necesita?.que === 'nombre' || necesita?.que === 'datos';
+  return seSabe && bloque !== null ? { clase: 'bloque', bloque } : { clase: 'por-mirar' };
+}
+
+/** Los nombres del camino, desde la raíz: los que se han encontrado y, detrás, los que faltan. */
+export function escalonesDe(estado: Estado): readonly Escalon[] {
+  const { disco, recorrido, pendientes, desenlace } = estado;
+  const andado = recorrido.length === 0 ? [RAIZ] : recorrido;
+  return [
+    ...andado.map(({ nombre, inodo }, lugar): Escalon => {
+      const despues = andado[lugar + 1];
+      const bloques = bloquesDelInodo(disco, inodo).datos;
+      const { ruta } = inodoDelDisco(disco, inodo);
+      const contenido: Contenido =
+        despues === undefined
+          ? contenidoDelUltimo(estado, bloques)
+          : ruta === null
+            ? { clase: 'bloque', bloque: bloqueDelNombre(disco, bloques, despues.nombre) }
+            : { clase: 'ruta', ruta };
+      return { nombre, inodo, falta: false, contenido };
+    }),
+    ...pendientes.map((nombre, lugar): Escalon => ({
+      nombre,
+      inodo: null,
+      falta: lugar === 0 && desenlace?.clase === 'no-existe',
+      contenido: { clase: 'por-mirar' },
+    })),
+  ];
 }

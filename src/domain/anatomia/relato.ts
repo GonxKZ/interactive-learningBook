@@ -13,10 +13,12 @@
  * De la pieza que no tiene un relato escrito se encarga `relatoDe`, que lo compone con sus datos.
  */
 import type { Cita, IdPieza } from '../compartido/identificadores.ts';
-import type { Anatomia, Caso, Cifra, IndiceDeAnatomia, Pieza } from './anatomia.ts';
+import { numeroEscrito } from '../texto/numeros.ts';
+import type { Anatomia, Caso, Cifra, Cuantos, IndiceDeAnatomia, Pieza, Tramo } from './anatomia.ts';
 import { juntarVinculos, nombreEntre } from './juntos.ts';
 import type { Juntos } from './juntos.ts';
 import type { Matiz } from './relacion.ts';
+import { LECTURAS_DE_UNION } from './union.ts';
 
 export interface Apartado {
   /** El primero no lo lleva. */
@@ -88,6 +90,7 @@ export function destinosDe({ apartados }: Relato): {
   return { piezas: de('pieza'), casos: de('caso') };
 }
 
+const conMayuscula = (texto: string): string => `${texto.charAt(0).toUpperCase()}${texto.slice(1)}`;
 const conPunto = (texto: string): string => (/[.?!…]$/u.test(texto) ? texto : `${texto}.`);
 const citar = (cita: Cita | undefined): string =>
   cita === undefined ? '' : `{${cita.recurso} ${cita.lugar}}`;
@@ -100,6 +103,14 @@ function deUnCaso({ cuando, pasa, cita, recorrido }: Caso): string {
   const situacion = recorrido === undefined ? cuando : `[${sinMarcas(cuando)}](caso:${recorrido})`;
   return `${conPunto(situacion)} ${pasa}${citar(cita)}`;
 }
+
+/** «64 conjuntos × 8 vías × 64 bytes». */
+export const escribirCabida = (cabida: readonly Cuantos[]): string =>
+  cabida.map(({ cuantos, de }) => `${numeroEscrito(cuantos)} ${de}`).join(' × ');
+
+/** «6 a 11», o «3» si ocupa un solo sitio. */
+export const escribirTramo = ({ desde, hasta }: Tramo): string =>
+  desde === hasta ? String(desde) : `${String(desde)} a ${String(hasta)}`;
 
 function deUnaCifra({ nombre, valor, matiz, cita }: Cifra): string {
   return `${conPunto(`${nombre}: ${valor}${matiz === undefined ? '' : `, ${matiz}`}`)}${citar(cita)}`;
@@ -130,9 +141,17 @@ function deUnosVinculos(
   return `${quienes.join('; ')}. ${porQue}`;
 }
 
+function deSuUnion({ id, union }: Pieza, indice: IndiceDeAnatomia): readonly string[] {
+  const vecina = union === undefined ? null : indice.pieza(union.a);
+  if (union === undefined || vecina === null) return [];
+  const nombre = sinMarcas(nombreEntre(vecina, [id, vecina.id], indice));
+  return [`${LECTURAS_DE_UNION[union.con]} [${nombre}](${vecina.id}). ${conPunto(union.explicacion)}`];
+}
+
 /** El relato de una pieza, compuesto con lo que dicen sus datos. Los matices son los que declara su lámina. */
 export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia, matices: readonly Matiz[] = []): Relato {
   const { id, queEs, porQue, familia, detalle = [], casos = [], cifras = [], sinElla, cita } = pieza;
+  const { ocupa, cabida } = pieza;
   const iguales =
     familia === undefined
       ? []
@@ -144,11 +163,15 @@ export function relatoDe(pieza: Pieza, indice: IndiceDeAnatomia, matices: readon
       { parrafos: [`${queEs}${citar(cita)}`, ...iguales] },
       ...apartado('Por qué está', [porQue, ...detalle]),
       ...apartado('Según lo que pase', casos.map(deUnCaso)),
-      ...apartado(
-        'Con qué está unida',
-        juntarVinculos(indice.vinculos(id), matices).map((grupo) => deUnosVinculos(grupo, pieza, indice)),
-      ),
-      ...apartado('En cifras', cifras.map(deUnaCifra)),
+      ...apartado('Con qué está unida', [
+        ...deSuUnion(pieza, indice),
+        ...juntarVinculos(indice.vinculos(id), matices).map((grupo) => deUnosVinculos(grupo, pieza, indice)),
+      ]),
+      ...apartado('En cifras', [
+        ...(ocupa === undefined ? [] : [`${conMayuscula(ocupa.regla)}: ${escribirTramo(ocupa)}.`]),
+        ...(cabida === undefined ? [] : [`Dentro caben: ${escribirCabida(cabida)}.`]),
+        ...cifras.map(deUnaCifra),
+      ]),
       ...apartado('Si faltara', sinElla === undefined ? [] : [sinElla]),
     ],
   };

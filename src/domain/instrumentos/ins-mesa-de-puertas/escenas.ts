@@ -95,7 +95,6 @@ const enCadena = (puerta: string): Tablero =>
     ],
   );
 
-const LIBRE: Tablero = { entradas: ['a', 'b', 'c'], salidas: ['s', 'acarreo'], piezas: [], cables: [] };
 const VACIO: Tablero = { entradas: ['a', 'b'], salidas: ['s'], piezas: [], cables: [] };
 
 const MONTAR_LA_NAND: readonly Accion[] = [
@@ -228,7 +227,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     id: 'construir-una-nand',
     titulo: 'Construir una NAND con cuatro transistores',
     invitacion:
-      'La mesa coloca las piezas una a una. Párala cuando quieras y sigue tú, o prueba las entradas antes de que esté acabada.',
+      'La mesa coloca las piezas una a una. Párala cuando quieras y prueba las entradas antes de que esté acabada.',
     configuracion: con(VACIO, { guion: MONTAR_LA_NAND }),
     horizonte: 26,
     fotogramas: [0, 7, 15, 26],
@@ -426,11 +425,12 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
   },
   {
     id: 'libre',
-    titulo: 'La mesa vacía',
+    titulo: 'Una NAND para ti',
     invitacion:
-      'En el cajón están los dos transistores, los contactos de un relé y todas las cajas ya hechas, de la NAND a la ALU. Construye lo que quieras y mételo en una caja tuya.',
-    configuracion: con(LIBRE, { filas: [] }),
-    horizonte: 20,
+      'Mueve las palancas hasta que salga un 0, y busca con qué tensión deja la salida de leerse como un 1.',
+    configuracion: con(BIBLIOTECA.nand.tablero, { filas: [] }),
+    preparacion: [{ tipo: 'asienta' }],
+    horizonte: 4,
     fotogramas: [0],
   },
 ];

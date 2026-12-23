@@ -8,6 +8,7 @@ import type { IndiceDeAnatomia, Pieza } from '#dominio/anatomia/anatomia.ts';
 import { LECTURAS } from '#dominio/anatomia/relacion.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
 import { alcanceDe } from '../editorial/alcance.ts';
+import { conSusMarcas, sinMarcas } from '../editorial/copiados.ts';
 import { Marcado } from '../texto/Marcado.tsx';
 
 interface Props {
@@ -30,6 +31,7 @@ const vinculos = indice.vinculos(pieza.id).flatMap(({ relacion, sentido, otra, l
 const madre = indice.ancestros(pieza.id)[0];
 
 const alcance = alcanceDe(Astro.locals);
+const lugarDeLaCita = conSusMarcas(cita?.lugar ?? '');
 const obra = cita === undefined ? undefined : alcance?.libro.biblioteca.recursos.get(cita.recurso);
 if (alcance !== null && obra !== undefined) {
   alcance.numerar(obra.id);
@@ -97,11 +99,11 @@ if (alcance !== null && obra !== undefined) {
               href={direccionDe(`recurso:${cita.recurso}`, import.meta.env.BASE_URL)}
               data-abre={`recurso:${cita.recurso}`}
               data-elemento={`recurso:${cita.recurso}`}
-              data-lugar={cita.lugar}
+              data-lugar={sinMarcas(lugarDeLaCita)}
             >
               {obra.titulo}
             </a>
-            , <Marcado texto={cita.lugar} />
+            , <Marcado texto={lugarDeLaCita} />
           </>
         )}
       </span>

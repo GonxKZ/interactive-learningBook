@@ -1,0 +1,729 @@
+@layer componentes {
+  /*
+   * Arriba, los núcleos con su caché; en medio, el bus; debajo, la memoria, y al pie, la tabla que siguen todas las
+   * cachés. Cada cosa se engancha al bus por su centro, así que un mensaje va siempre por donde se ve el hilo.
+   *
+   * La letra crece con el dibujo y no con la página: con cuatro núcleos en un teléfono tiene que caber todo a la par.
+   */
+  .coh {
+    /* Lo que necesita un dedo: 24 px con la letra más pequeña. */
+    --toque: 2.2em;
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
+    --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
+    --separa: 0.5em;
+    --margen: 0.35em;
+    /* La lengüeta de la hoja, los márgenes del núcleo y lo que lo separa del siguiente. */
+    --orilla: calc(1.35em + 2 * var(--margen) + var(--separa) + 5px);
+    /* Lo menos que miden la máquina, con cada casilla del tamaño de un dedo, y la tabla. */
+    --maquina: calc(var(--nucleos) * (var(--hoja) * 1em + var(--orilla)));
+    --tabla: 19.4em;
+    display: grid;
+    grid-template-columns: minmax(max(var(--maquina), var(--tabla)), 1fr);
+    gap: 0.75em;
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.38rem + 1.35cqi, 0.875rem);
+    line-height: 1.2;
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .coh :is(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .coh :is(i, b) {
+    font-style: normal;
+  }
+
+  .coh :is(.coh-programa, .coh-dato, .coh-letra, .coh-clase, .coh-casilla, .coh-registro b, .coh-muescas) {
+    font-family: var(--letra-codigo);
+  }
+
+  .coh-maquina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coh-nombre {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25em;
+    font-weight: var(--peso-fuerte);
+    white-space: nowrap;
+  }
+
+  /* — Los núcleos ————————————————————————————————————————————————————————— */
+
+  .coh-nucleos {
+    display: grid;
+    grid-template-columns: repeat(var(--nucleos), minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .coh-nucleo {
+    position: relative;
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr);
+    gap: 0.35em;
+    min-inline-size: 0;
+    margin-inline: calc(var(--separa) / 2);
+    padding: 1.1em var(--margen) 0.5em;
+  }
+
+  /* El marco empieza más abajo que el núcleo: en su borde va la palabra «espera». */
+  .coh-nucleo::before {
+    content: '';
+    position: absolute;
+    inset: 0.75em 0 0;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .coh-nucleo > * {
+    position: relative;
+  }
+
+  .coh-cabeza {
+    display: grid;
+    gap: 0.35em;
+    align-content: start;
+  }
+
+  /*
+   * Lo de antes tapa a lo nuevo hasta que llega lo que viaja, y entonces se va. Con el paso acabado no se ve nunca.
+   */
+  .coh-antes {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    background: var(--papel);
+    --tapa: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+
+    clip-path: inset(-1em 0 calc((1 - var(--tapa)) * (100% + 1em)) 0);
+    opacity: var(--tapa);
+    pointer-events: none;
+  }
+
+  .coh-nucleo > .coh-antes {
+    position: absolute;
+    inset: calc(0.75em + 1px) 1px auto;
+    padding: 0.35em calc(var(--margen) - 1px) 0;
+  }
+
+  .coh-nucleo .coh-espera {
+    position: absolute;
+    inset-block-start: 0.15em;
+    inset-inline-end: 0.3em;
+    padding-inline: 0.25em;
+    background: var(--papel-elevado);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .coh-antes > .coh-espera {
+    inset-block-start: calc(-0.6em - 1px);
+  }
+
+  /* Quien espera la línea tiene el marco a trazos: no puede seguir. */
+  .coh-nucleo[data-espera]::before {
+    border-style: dashed;
+    border-color: var(--tinta);
+  }
+
+  .coh-registro {
+    color: var(--tinta-secundaria);
+    font-weight: var(--peso-normal);
+  }
+
+  .coh-registro b {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .coh-programa {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: start;
+    gap: 0 0.2em;
+    word-spacing: -0.35em;
+    color: var(--tinta-secundaria);
+  }
+
+  .coh-programa--vacio {
+    word-spacing: normal;
+    font-family: var(--letra-interfaz);
+    font-style: italic;
+  }
+
+  .coh-programa li {
+    display: grid;
+    place-content: center;
+    min-inline-size: var(--toque);
+    block-size: var(--toque);
+    padding-inline: 0.2em;
+    white-space: nowrap;
+  }
+
+  .coh-programa [data-hecha] {
+    text-decoration: line-through;
+    text-decoration-color: var(--linea-firme);
+  }
+
+  .coh-programa [data-ahora] {
+    background: var(--tinta);
+    color: var(--papel);
+    text-decoration: none;
+  }
+
+  .coh-bandeja {
+    display: grid;
+    gap: 0.2em;
+  }
+
+  .coh-nucleo > .coh-anilla {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: 50%;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin: -0.25em;
+    border: var(--trazo-firme) solid var(--tinta-secundaria);
+    border-radius: 50%;
+    background: var(--papel-elevado);
+  }
+
+  /* Con cuatro núcleos en poco sitio, el registro baja un renglón y se aprovecha hasta el borde. */
+  @container vista (max-width: 24rem) or ((min-width: 26rem) and (max-width: 42rem)) {
+    .coh[data-nucleos='4'] {
+      --separa: 2px;
+      --margen: 1px;
+    }
+
+    .coh[data-nucleos='4'] .coh-nombre {
+      letter-spacing: -0.03em;
+    }
+
+    .coh[data-nucleos='4'] .coh-cabeza > .coh-nombre {
+      display: grid;
+      gap: 0;
+    }
+  }
+
+  /* — La hoja ————————————————————————————————————————————————————————————— */
+
+  .coh-hoja,
+  .coh-hueco {
+    position: relative;
+    display: grid;
+    box-sizing: border-box;
+    grid-template-columns: 1.35em minmax(0, 1fr);
+    block-size: calc(var(--toque) + 2px);
+    min-inline-size: 0;
+  }
+
+  /* Apilada, la lengüeta sale por arriba y las casillas se quedan con todo el ancho. */
+  .coh[data-apilada] {
+    --orilla: calc(2 * var(--margen) + var(--separa) + 5px);
+  }
+
+  .coh[data-apilada] :is(.coh-hoja, .coh-hueco) {
+    grid-template: 1.3em minmax(0, 1fr) / minmax(0, 1fr);
+    block-size: calc(1.3em + 2.55em);
+  }
+
+  .coh[data-apilada] .coh-hoja > .coh-letra {
+    justify-self: start;
+    inline-size: 1.6em;
+    border: var(--trazo) solid var(--linea-firme);
+    border-block-end: 0;
+    line-height: 1;
+  }
+
+  .coh[data-apilada] .coh-hoja {
+    --pestana: 1.3em;
+  }
+
+  .coh[data-apilada] .coh-volante .coh-hoja {
+    grid-template-rows: minmax(0, 1fr);
+    block-size: 2.55em;
+  }
+
+  .coh-hueco {
+    border: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .coh-letra {
+    display: grid;
+    place-content: center;
+    font-weight: 700;
+  }
+
+  .coh-hoja > .coh-letra {
+    border: var(--trazo) solid var(--linea-firme);
+    border-inline-end: 0;
+    background: var(--papel-elevado);
+  }
+
+  .coh-hoja:is([data-estado='M'], [data-estado='O'], [data-estado='E']) > .coh-letra {
+    /* La que contesta cuando alguien pide la línea lleva la lengüeta levantada y entintada. */
+    translate: 0 -0.15em;
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .coh-casillas {
+    display: flex;
+    min-inline-size: 0;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .coh-dato {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    align-items: center;
+    gap: 0.3em;
+    box-sizing: border-box;
+    min-inline-size: var(--toque);
+    padding-inline: 0.3em;
+    border-inline-end: var(--trazo) solid var(--linea);
+    white-space: nowrap;
+  }
+
+  .coh-dato i {
+    color: var(--tinta-secundaria);
+  }
+
+  .coh-dato b {
+    min-inline-size: 1ch;
+    font-weight: 700;
+  }
+
+  .coh[data-apilada] .coh-dato {
+    flex-direction: column;
+    gap: 0;
+    padding-inline: 0.12em;
+    line-height: 1.1;
+  }
+
+  /* Las casillas que no usa nadie, de una en una: van y vienen con las demás. */
+  .coh-resto {
+    flex: 1 1 0;
+    min-inline-size: var(--toque);
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / var(--huecos) - 1px),
+      var(--linea) calc(100% / var(--huecos) - 1px) calc(100% / var(--huecos))
+    );
+  }
+
+  .coh-hoja[data-vacia] {
+    color: var(--tinta-tenue);
+  }
+
+  .coh-hoja[data-vacia] > * {
+    border-style: dashed;
+    border-color: var(--linea-firme);
+    background: none;
+  }
+
+  /* Boca abajo: se ve el envés, con rayas, y el número se transparenta tachado. */
+  .coh-hoja[data-caducada] > * {
+    color: var(--tinta-secundaria);
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 0.45em)
+      var(--papel-hundido);
+  }
+
+  .coh-hoja[data-caducada] > .coh-letra {
+    background: var(--papel-hundido);
+  }
+
+  .coh-hoja[data-caducada] > .coh-casillas > .coh-dato > * {
+    padding-inline: 0.1em;
+    background: var(--papel-hundido);
+  }
+
+  .coh-dato[data-vieja] b {
+    font-weight: var(--peso-normal);
+    text-decoration: line-through;
+  }
+
+  /* La esquina doblada: la memoria está atrasada y responde esta copia. */
+  .coh-hoja[data-atrasa] > .coh-casillas {
+    clip-path: polygon(
+      0 -1em,
+      calc(100% - 0.75em) -1em,
+      calc(100% - 0.75em) 0,
+      100% 0.75em,
+      100% 110%,
+      0 110%
+    );
+  }
+
+  .coh-hoja[data-atrasa]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--pestana, 0);
+    inset-inline-end: 0;
+    inline-size: 0.75em;
+    block-size: 0.75em;
+    background: linear-gradient(45deg, var(--linea-firme) 50%, transparent 50%);
+  }
+
+  .coh-lapiz {
+    position: absolute;
+    inset-block-end: -0.3em;
+    inset-inline-end: -0.2em;
+    inline-size: 2.4em;
+    rotate: -14deg;
+    pointer-events: none;
+  }
+
+  .coh-lapiz path {
+    stroke: var(--tinta);
+    stroke-width: 0.8;
+    stroke-linejoin: round;
+  }
+
+  .coh-lapiz__madera {
+    fill: var(--papel-elevado);
+  }
+
+  .coh-lapiz__cuerpo {
+    fill: var(--acento-suave);
+  }
+
+  .coh-lapiz__goma {
+    fill: var(--papel-hundido);
+  }
+
+  .coh-lapiz__punta {
+    fill: var(--tinta);
+  }
+
+  /* — El bus —————————————————————————————————————————————————————————————— */
+
+  .coh-red {
+    position: relative;
+    block-size: calc(var(--carriles) * 2.8em + 1em);
+    margin-inline: calc(var(--separa) / 2);
+  }
+
+  /* Apilada, un volante con su línea dentro es más alto. */
+  .coh[data-apilada] .coh-red {
+    block-size: calc(var(--carriles) * 3.1em + 1.6em);
+  }
+
+  .coh-red__nombre {
+    position: absolute;
+    inset-block-start: calc(50% - 1.35em);
+    inset-inline-start: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .coh-red[data-directorio] .coh-red__nombre {
+    inset-block-start: 0.2em;
+  }
+
+  .coh-cordon {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(50% - 1px);
+    border-block-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .coh-hilo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* El hilo de un mensaje nuevo se tiende mientras el mensaje sale. */
+  :is(.coh-hilo, .coh-punta)[data-nuevo] {
+    opacity: var(--parte);
+  }
+
+  .coh-hilo path {
+    fill: none;
+    stroke: var(--acento);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .coh-punta {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inline-size: 0.7em;
+    block-size: 0.55em;
+    margin-inline-start: -0.35em;
+    background: var(--acento);
+  }
+
+  .coh-punta[data-va='arriba'] {
+    inset-block-start: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  .coh-punta[data-va='abajo'] {
+    inset-block-end: 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .coh-volante {
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-block-size: var(--toque);
+    padding: 0.15em 0.4em;
+    border: var(--trazo-firme) solid var(--acento);
+    background: var(--papel-elevado);
+    white-space: nowrap;
+    /* Colgado de quien lo manda, sin salirse por los lados. */
+    transform: translate(var(--corre), -50%);
+  }
+
+  .coh-clase {
+    font-weight: 700;
+  }
+
+  .coh-volante .coh-hoja {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: max-content;
+  }
+
+  .coh-volante .coh-hoja > .coh-letra {
+    display: none;
+  }
+
+  .coh-volante .coh-resto {
+    flex-basis: calc(var(--huecos) * 0.35em);
+  }
+
+  /* La hoja sale de donde estaba: en el volante no aparece hasta que llega. */
+  .coh-hoja[data-de-camino] {
+    opacity: var(--llega);
+  }
+
+  /* — La memoria —————————————————————————————————————————————————————————— */
+
+  .coh-memoria {
+    display: grid;
+    gap: 0.35em;
+    margin-inline: calc(var(--separa) / 2);
+    padding: 0.35em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .coh-archivo {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(100% / var(--lineas) - 0.4em, min(100%, var(--hoja) * 1em + 4px)), 1fr)
+    );
+    gap: 0.4em;
+  }
+
+  .coh-sitio {
+    position: relative;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .coh-sitio > .coh-antes {
+    background: var(--papel-hundido);
+  }
+
+  .coh-linea {
+    display: grid;
+    gap: 0.2em;
+    min-inline-size: 0;
+  }
+
+  .coh-linea .coh-casillas {
+    block-size: calc(var(--toque) + 2px);
+  }
+
+  .coh[data-apilada] .coh-linea .coh-casillas {
+    block-size: 2.55em;
+  }
+
+  /* Atrasada, la hoja está a trazos, y su número, tachado. */
+  .coh-linea[data-atrasada] .coh-casillas {
+    border-style: dashed;
+    border-color: var(--tinta-secundaria);
+  }
+
+  .coh-apunte {
+    color: var(--tinta-secundaria);
+    white-space: nowrap;
+  }
+
+  .coh-muescas {
+    display: flex;
+    gap: 0.2em;
+  }
+
+  .coh-muescas i {
+    display: grid;
+    place-content: center;
+    box-sizing: border-box;
+    inline-size: 1.4em;
+    block-size: 1.4em;
+    border: var(--trazo) dotted var(--linea-firme);
+  }
+
+  .coh-muescas [data-lector] {
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    color: var(--tinta);
+  }
+
+  .coh-muescas [data-dueno] {
+    border: var(--trazo) solid var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  /* — La tabla ———————————————————————————————————————————————————————————— */
+
+  .coh-tabla {
+    display: grid;
+    grid-template-columns:
+      1.2em minmax(max-content, 1.45fr) minmax(max-content, 1.2fr) minmax(max-content, 1fr)
+      minmax(max-content, 1fr) minmax(max-content, 0.9fr);
+    margin-inline: calc(var(--separa) / 2);
+  }
+
+  .coh-tabla__titulo,
+  .coh-tabla__cabecera,
+  .coh-tabla__fila {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .coh-tabla .coh-tabla__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+    /* Se parte antes que ensanchar las columnas. */
+    inline-size: 0;
+    min-inline-size: 100%;
+    padding-block-end: 0.25em;
+    color: var(--tinta-secundaria);
+  }
+
+  .coh-tabla__titulo b {
+    color: var(--tinta);
+  }
+
+  .coh-tabla__cabecera {
+    color: var(--tinta-secundaria);
+    border-block-end: var(--trazo) solid var(--tinta-secundaria);
+  }
+
+  .coh-tabla__suyo {
+    grid-column: 2 / 5;
+  }
+
+  .coh-tabla__otro {
+    grid-column: 5 / 7;
+  }
+
+  .coh-tabla__fila {
+    block-size: calc(var(--toque) + 1px);
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  .coh-tabla__fila > .coh-letra {
+    justify-content: start;
+  }
+
+  .coh-casilla {
+    display: grid;
+    align-content: center;
+    padding-inline: 0.2em;
+    word-spacing: -0.45em;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  /* En una página de dos, la tabla va al lado: en un portátil no hay altura para ponerla debajo. */
+  @container vista (min-width: 26rem) {
+    .coh {
+      grid-template-columns: minmax(var(--maquina), 1.15fr) minmax(var(--tabla), 1fr);
+      align-items: start;
+      font-size: clamp(0.6875rem, 2.4cqi, 0.9375rem);
+    }
+  }
+
+  /* En el sitio más estrecho, las columnas se arriman unas a otras. */
+  @container vista (max-width: 15.5rem) or ((min-width: 26rem) and (max-width: 42rem)) {
+    .coh-tabla {
+      grid-template-columns: 1.1em repeat(5, minmax(var(--toque), max-content));
+      justify-content: space-between;
+      margin-inline: 0;
+    }
+
+    .coh-tabla .coh-tabla__titulo {
+      column-gap: 0.4em;
+      letter-spacing: -0.03em;
+    }
+
+    .coh-casilla {
+      padding-inline: 0.12em;
+      letter-spacing: -0.09em;
+    }
+
+    .coh-tabla__cabecera {
+      letter-spacing: -0.05em;
+    }
+
+    .coh-tabla__cabecera > span {
+      padding-inline: 0.12em;
+    }
+  }
+
+  /* La ventana que corre por la tabla: lo que se ha usado en este paso. */
+  .coh-casilla[data-usada] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 var(--trazo-firme) var(--acento);
+    font-weight: 700;
+  }
+
+  /*
+   * En una pantalla baja, o con la letra al doble, no caben la máquina y la tabla una encima de otra: van una al lado
+   * de otra y se pasa de una a otra con el dedo. La tabla asoma por el borde.
+   */
+
+  @container vista (max-width: 12rem) {
+    .coh {
+      grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tabla));
+      align-items: start;
+    }
+  }
+
+  @media (max-height: 40rem) {
+    @container vista (max-width: 26rem) {
+      .coh {
+        grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tabla));
+        align-items: start;
+      }
+    }
+  }
+}

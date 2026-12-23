@@ -1,0 +1,299 @@
+/* Una medición, dibujada con tinta. Arriba, la forma; abajo, los colores y los trazos. */
+@layer componentes {
+  es-medicion {
+    display: block;
+    margin-block: var(--e6);
+  }
+  .medicion {
+    margin: 0;
+    container: medicion / inline-size;
+    font: var(--cuerpo-interfaz) / var(--interlinea-interfaz) var(--letra-interfaz);
+  }
+  .medicion p {
+    margin: 0;
+    text-indent: 0;
+    text-align: start;
+  }
+  .md-magnitud,
+  .md-variable {
+    font: italic 1em / 1.4 var(--letra-prosa);
+  }
+  .medicion .md-variable {
+    margin-block-start: var(--e1);
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* La gráfica no se separa ni de su leyenda ni de la frase que dice lo que se ha tocado. */
+  .md-lamina {
+    break-inside: avoid;
+  }
+  .md-series {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--e4);
+    margin: var(--e1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .md-series li {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    margin: 0;
+  }
+  .md-series svg {
+    flex: none;
+    width: 1.75rem;
+    height: 0.625rem;
+    overflow: visible;
+  }
+  .md-grafica {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem 0.5rem;
+    margin-block-start: var(--e3);
+  }
+  .md-marcas {
+    position: relative;
+    min-width: 2.2em;
+    font-size: var(--cuerpo-nota);
+  }
+  .md-marcas span {
+    position: absolute;
+    inset-inline-end: 0;
+    line-height: 1;
+    translate: 0 -50%;
+  }
+  .md-lienzo {
+    position: relative;
+    /* En una página baja cede sitio, para que la frase siga debajo. */
+    height: clamp(10rem, calc(var(--caja-alto, 60rem) - 17rem), 17rem);
+  }
+  .md-lienzo > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .medicion path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .md-intervalo {
+    stroke-linecap: butt !important;
+  }
+  .md-columna {
+    position: absolute;
+    inset-block: 0 -1.75rem;
+    width: calc(var(--hueco) * 100%);
+    translate: -50% 0;
+  }
+  .md-rotulos {
+    position: relative;
+    grid-column: 2;
+    height: 1.25rem;
+    font-size: var(--cuerpo-nota);
+  }
+  .md-rotulos span {
+    position: absolute;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+  @container medicion (width < 30rem) {
+    .md-rotulos span:not([data-estrecha]) {
+      display: none;
+    }
+  }
+  @container medicion (width >= 30rem) {
+    .md-rotulos span:not([data-ancha]) {
+      display: none;
+    }
+  }
+  .medicion .md-frase {
+    /* Tres renglones siempre: al tocar otra columna no se mueve lo de debajo. */
+    min-height: calc(3 * var(--interlinea-prosa) * 1em);
+    margin-block-start: var(--e3);
+    font: var(--cuerpo-prosa) / var(--interlinea-prosa) var(--letra-prosa);
+  }
+  @container medicion (width < 30rem) {
+    .medicion .md-frase {
+      min-height: calc(5 * var(--interlinea-prosa) * 1em);
+    }
+    .md-lienzo {
+      height: clamp(10rem, calc(var(--caja-alto, 60rem) - 19rem), 14rem);
+    }
+  }
+  .medicion .md-condiciones {
+    margin-block-start: var(--e2);
+    font-size: var(--cuerpo-nota);
+    overflow-wrap: anywhere;
+  }
+  .md-condiciones b {
+    font-weight: var(--peso-fuerte);
+  }
+  .md-detalle summary {
+    min-height: 2.75rem;
+    align-content: center;
+    font: italic 1em / 1.4 var(--letra-prosa);
+    cursor: pointer;
+  }
+  .md-detalle ul {
+    margin: 0;
+    padding-inline-start: 1.25em;
+    font: 0.94em / var(--interlinea-prosa) var(--letra-prosa);
+  }
+  .md-tabla table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--cuerpo-nota);
+    font-variant-numeric: tabular-nums;
+  }
+  .md-tabla :is(th, td) {
+    padding: 0.3rem 0.75rem 0.3rem 0;
+    text-align: start;
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+  .md-tabla thead th {
+    vertical-align: bottom;
+    white-space: normal;
+  }
+  .md-tabla .md-todas {
+    width: 100%;
+    white-space: normal;
+  }
+  /* En una página estrecha las medidas van debajo de su fila. Así no hay que desplazar la tabla. */
+  @container medicion (width < 30rem) {
+    .md-tabla tr {
+      display: grid;
+      grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+    }
+    .md-tabla :is(th, td) {
+      white-space: normal;
+    }
+    .md-tabla .md-todas {
+      grid-column: 1 / -1;
+      padding-block-start: 0;
+    }
+  }
+  .md-junto {
+    white-space: nowrap;
+  }
+  @media (scripting: none) {
+    .md-invita {
+      display: none;
+    }
+  }
+
+  /* — Tinta y papel ———————————————————————————————————————————————————————— */
+  .medicion {
+    color: var(--tinta);
+  }
+  :is(.md-magnitud, .md-marcas, .md-rotulos, .md-variable, .md-condiciones) {
+    color: var(--tinta-secundaria);
+  }
+  .md-condiciones b {
+    color: var(--tinta);
+  }
+  .md-renglones {
+    stroke: var(--linea);
+    stroke-width: 1px;
+  }
+  .md-suelo {
+    stroke: var(--tinta);
+    stroke-width: var(--trazo);
+  }
+  /* Las series se distinguen por el trazo antes que por el color. */
+  .medicion [data-serie='0'] {
+    --de-la-serie: var(--acento);
+  }
+  .medicion [data-serie='1'] {
+    --de-la-serie: var(--tinta);
+    --discontinua: 6 5;
+  }
+  .medicion [data-serie='2'] {
+    --de-la-serie: var(--tinta-secundaria);
+    --discontinua: 1 5;
+  }
+  .md-intervalo {
+    stroke: var(--de-la-serie);
+    stroke-opacity: 0.22;
+    stroke-width: 11px;
+  }
+  .md-medidas {
+    stroke: var(--de-la-serie);
+    stroke-opacity: 0.5;
+    stroke-width: 3.5px;
+  }
+  .md-linea {
+    stroke: var(--de-la-serie);
+    stroke-dasharray: var(--discontinua, none);
+    stroke-width: 1.75px;
+  }
+  .md-mediana {
+    stroke: var(--de-la-serie);
+    stroke-width: 8px;
+  }
+  .medicion [data-serie='1'] .md-mediana {
+    stroke-width: 6px;
+  }
+  .con-vida .md-columna {
+    cursor: pointer;
+  }
+  .con-vida .md-columna:hover,
+  .md-columna[aria-pressed='true'] {
+    background: linear-gradient(color-mix(in oklch, var(--acento) 14%, transparent), transparent);
+  }
+  /* Con una columna abierta, las demás se apartan. */
+  .md-lienzo[data-abierta] :is(.md-linea, .md-mediana, .md-intervalo) {
+    opacity: 0.4;
+  }
+  .md-lienzo[data-abierta] .md-medidas:not([data-abierto]) {
+    opacity: 0.2;
+  }
+  .md-medidas[data-abierto] {
+    stroke-opacity: 1;
+    stroke-width: 5px;
+  }
+  .md-lupa {
+    stroke: var(--de-la-serie);
+    stroke-width: 1.75px;
+  }
+  .md-lupa[data-limite] {
+    stroke-opacity: 0.6;
+    stroke-width: 1px;
+  }
+  .medicion :is(summary, [role='button']):focus-visible {
+    outline: var(--trazo-firme) solid var(--foco);
+    outline-offset: 2px;
+  }
+  .md-detalle summary {
+    color: var(--acento);
+  }
+  .md-tabla tr {
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+  .md-tabla thead tr {
+    border-block-end-color: var(--tinta);
+  }
+  @media (forced-colors: active) {
+    .medicion path {
+      stroke: CanvasText;
+    }
+    .md-columna[aria-pressed='true'] {
+      outline: 2px solid Highlight;
+    }
+  }
+  @media print {
+    .md-invita {
+      display: none;
+    }
+    .md-detalle::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+  }
+}

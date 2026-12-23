@@ -92,7 +92,7 @@ El elemento `[data-libro]` avisa de lo que pasa. Los avisos no suben por el árb
 
 Entre uno y otro, el libro lleva `data-pasando`. Mientras la hoja está en el aire hay copias de la página sin `id`: no busques tus piezas por clase en todo el documento.
 
-Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el libro se vuelve a componer y sigue por la misma línea. Las animaciones van con `transform` y `opacity`, que no lo provocan.
+Si algo del texto cambia de tamaño (se abre un desplegable, aparecen nodos), el libro se vuelve a componer y sigue por la misma línea. Si solo se reescribe por dentro y mide lo mismo, no: repartir un capítulo largo cuesta más que un fotograma, y un simulador lo haría en cada paso. Por eso un dibujo que se mueve tiene que reservar su alto desde el principio. De esto se encarga `vigilar.ts`. Las animaciones van con `transform` y `opacity`, que no lo provocan.
 
 ## Una página sin hojas
 

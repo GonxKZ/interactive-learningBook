@@ -440,31 +440,18 @@
 # fenwick-frente-a-segmentos, historia 2, paso 20
 # cuando-basta-el-array, historia 1, paso 0
 # cuando-basta-el-array, historia 1, paso 3
-# cuando-basta-el-array, historia 1, paso 8
-# cuando-basta-el-array, historia 1, paso 14
+# cuando-basta-el-array, historia 1, paso 6
+# cuando-basta-el-array, historia 1, paso 9
 # cuando-basta-el-array, historia 2, paso 0
 # cuando-basta-el-array, historia 2, paso 3
-# cuando-basta-el-array, historia 2, paso 8
+# cuando-basta-el-array, historia 2, paso 6
+# cuando-basta-el-array, historia 2, paso 9
   casillas/54 (en tabla) · Casilla 54 = 13
       Guarda la suma de los elementos 53 y 54.
       · En binario: 110110
       · En esta operación: 1 lectura y 1 escritura
       · Último acceso: el 4.º de la operación 2
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/56
-# cuando-basta-el-array, historia 2, paso 14
-  casillas/10 (en tabla) · Casilla 10 = 12
-      Guarda la suma de los elementos 9 y 10.
-      · En binario: 1010
-      · En esta operación: 1 lectura
-      · Último acceso: el 4.º de la operación 3
-      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/12
-  memoria/linea-1200 (en memoria) · Línea 0x1200 = En la caché, 0 accesos
-      en inglés: cache line
-      en el glosario: linea-de-cache
-      Son los 64 bytes que van de 0x1200 a 0x123f. La caché los tiene todos desde que alguien pidió uno de ellos.
-      · Bytes usados en esta operación: 0 de 64
-      guarda: Al traer la línea vienen también estos bytes, se vayan a usar o no. → casillas/64
-      alimenta: La caché tiene ahora una copia entera. → cache
 # sumar-a-todos, historia 1, paso 0
   operacion · La operación = Ninguna todavía
       Después toca añadir 5 a cada uno de los elementos del 1 al 16.
@@ -616,3 +603,9 @@
       alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/5
 # libre, historia 1, paso 0
 # libre, historia 1, paso 4
+  casillas/22 (en tabla) · Casilla 22 = 11
+      Guarda la suma de los elementos 21 y 22.
+      · En binario: 10110
+      · En esta operación: 1 lectura
+      · Último acceso: el 1.º de la operación 1
+      alimenta: Los elementos de esta cuentan también en la suma de aquella. → casillas/24

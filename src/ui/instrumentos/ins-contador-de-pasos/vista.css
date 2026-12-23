@@ -1,0 +1,151 @@
+@layer componentes {
+  .pasos {
+    --rotulo: clamp(10px, 4.6cqi, var(--cuerpo-rotulo));
+    --cuadro: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--e2);
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: var(--rotulo);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pasos p {
+    margin: 0;
+    padding: 0;
+  }
+
+  .pasos [data-pieza] {
+    outline-offset: -2px;
+  }
+
+  .pasos .banco__desliza {
+    --contorno: 0px;
+  }
+
+  .pasos-arriba {
+    flex: none;
+    display: grid;
+    gap: 3px;
+  }
+
+  .pasos .pasos-algoritmo {
+    box-sizing: border-box;
+    min-block-size: 24px;
+    padding: 3px var(--e2);
+    border: 2px solid var(--tinta);
+    background: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .pasos-entrada {
+    display: flex;
+    align-items: end;
+    gap: var(--e2);
+    min-block-size: 26px;
+    color: var(--tinta-secundaria);
+  }
+
+  /* La lista, como cartas en fila: la altura es lo que vale cada una. */
+  .pasos-lista {
+    flex: none;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 3px;
+    align-items: end;
+    gap: 1px;
+    block-size: 24px;
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .pasos-lista > i {
+    block-size: calc(var(--alto) * 100%);
+    background: var(--tinta-secundaria);
+  }
+
+  /* — La tabla ————————————————————————————————————————————————————————————————————————————————— */
+
+  .pasos-tabla {
+    flex: 0 1 auto;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-block-size: 24px;
+  }
+
+  .pasos-cabeza,
+  .pasos-fila {
+    display: grid;
+    grid-template-columns: 2.8em 6.4em minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--e2);
+    white-space: nowrap;
+  }
+
+  .pasos-cabeza {
+    border-block-end: 2px solid var(--tinta);
+    color: var(--tinta-secundaria);
+  }
+
+  /* La letra pequeña va dentro: en la fila cambiaría el ancho de las columnas. */
+  .pasos-cabeza > * {
+    font-size: max(9px, 0.85em);
+  }
+
+  .pasos-cabeza > :last-child {
+    grid-column: 3 / -1;
+  }
+
+  .pasos-cabeza > *,
+  .pasos-fila > b,
+  .pasos-fila > [data-valor] {
+    text-align: end;
+  }
+
+  .pasos-fila {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 27px;
+    padding-block-end: 6px;
+    border-block-end: var(--trazo) solid var(--linea);
+  }
+
+  /* Un cuadro por cada vez que cabe la cuenta de encima. El último puede ir a medias. */
+  .pasos-cuadros {
+    justify-self: end;
+    block-size: var(--cuadro);
+    inline-size: calc(var(--veces) * (var(--cuadro) + 2px));
+    max-inline-size: 100%;
+    background: repeating-linear-gradient(
+      to right,
+      var(--tinta-secundaria) 0 var(--cuadro),
+      transparent 0 calc(var(--cuadro) + 2px)
+    );
+  }
+
+  .pasos-barra {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: 0;
+    box-sizing: border-box;
+    inline-size: calc(var(--parte) * 100%);
+    min-inline-size: 1px;
+    block-size: 5px;
+    background: var(--acento);
+  }
+
+  @container (min-width: 28rem) {
+    .pasos {
+      --rotulo: clamp(10px, 2.6cqi, var(--cuerpo-rotulo));
+    }
+
+    .pasos-arriba {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+
+  .pasos[data-medio='papel'] {
+    max-block-size: none;
+  }
+}

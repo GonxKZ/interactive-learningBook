@@ -1,0 +1,337 @@
+@layer componentes {
+  /*
+   * Arriba, los hilos, cada uno con sus tres pasos y su registro. Debajo, el contador, que es de todos. La regla
+   * enseña a la vez lo que vale y lo que tendría que valer: lo que falta va rayado.
+   */
+  .cnt {
+    --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.44rem + 1.5cqi, 1rem);
+    line-height: 1.2;
+    font-family: var(--letra-interfaz);
+    font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
+  }
+
+  .cnt-sitio {
+    position: relative;
+    min-inline-size: max(19.4em, calc(var(--hilos) * 5.8em));
+    max-inline-size: 38em;
+    margin-inline: auto;
+  }
+
+  .cnt-lamina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Lo de antes tapa a lo nuevo hasta que llega lo que viaja. Con el paso acabado no se ve nunca. */
+  .cnt-lamina--antes {
+    position: absolute;
+    inset: 0;
+    background: var(--papel-elevado);
+    --tapa: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+
+    clip-path: inset(0 0 calc((1 - var(--tapa)) * 100%) 0);
+    opacity: var(--tapa);
+    pointer-events: none;
+  }
+
+  .cnt :is(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cnt :is(.cnt-instruccion, .cnt-registro b, .cnt-cifra b) {
+    font-family: var(--letra-codigo);
+  }
+
+  .cnt-instruccion {
+    font-size: 1em;
+  }
+
+  /* — Los hilos ——————————————————————————————————————————————————————————— */
+
+  .cnt-hilos {
+    display: grid;
+    grid-template-columns: repeat(var(--hilos), minmax(0, 14em));
+    justify-content: space-around;
+  }
+
+  .cnt-hilo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.4em;
+    align-content: start;
+    min-inline-size: 0;
+    margin-inline: 0.25em;
+    padding: 0.4em 0.45em 0.5em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel);
+  }
+
+  .cnt-nombre {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.1em 0.4em;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .cnt-vueltas {
+    display: flex;
+    gap: 0.2em;
+  }
+
+  .cnt-vueltas i {
+    box-sizing: border-box;
+    inline-size: 0.65em;
+    block-size: 0.65em;
+    border: 1.5px solid var(--tinta-secundaria);
+    border-radius: 50%;
+  }
+
+  .cnt-vueltas [data-hecha] {
+    border-color: var(--tinta);
+    background: var(--tinta);
+  }
+
+  .cnt-suma {
+    display: grid;
+    gap: 0.15em;
+  }
+
+  .cnt-pasos {
+    display: grid;
+    gap: 0.12em;
+  }
+
+  .cnt-pasos li {
+    justify-self: start;
+    padding: 0.08em 0.3em;
+    white-space: nowrap;
+  }
+
+  .cnt-pasos [data-cuando='hecho'] {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+    text-decoration-color: var(--linea-firme);
+  }
+
+  .cnt-pasos [data-cuando='ahora'] {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  /* Una sola instrucción: los tres pasos van sujetos por la misma llave. */
+  .cnt-suma[data-una] > .cnt-pasos {
+    padding-inline-start: 0.2em;
+    border-inline-start: var(--trazo-firme) solid var(--linea-firme);
+  }
+
+  .cnt-suma[data-una] li {
+    padding-inline: 0.2em;
+  }
+
+  /* Y si nadie puede meterse en medio, la llave se cierra. */
+  .cnt-suma[data-entera] > .cnt-pasos {
+    gap: 0;
+    justify-self: start;
+    padding-inline: 0.2em;
+    border: var(--trazo-firme) solid var(--acento);
+  }
+
+  .cnt-suma[data-entera] li {
+    justify-self: stretch;
+  }
+
+  .cnt-registro {
+    display: grid;
+    justify-items: center;
+    padding: 0.2em 0.3em 0.25em;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+    white-space: nowrap;
+  }
+
+  .cnt-registro__que {
+    color: var(--tinta-secundaria);
+  }
+
+  .cnt-registro b {
+    font-size: 1.15em;
+    line-height: 1.1;
+  }
+
+  .cnt-registro[data-vacio] {
+    border: var(--trazo) dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Lo que leyó ya no es lo que hay: rayado, como todo lo que se ha quedado viejo. */
+  .cnt-registro[data-viejo] {
+    border-style: dashed;
+    background: repeating-linear-gradient(-45deg, var(--linea) 0 1px, transparent 1px 0.45em)
+      var(--papel-hundido);
+  }
+
+  .cnt-registro[data-viejo] > * {
+    padding-inline: 0.2em;
+    background: var(--papel-hundido);
+  }
+
+  .cnt-registro[data-viejo] > .cnt-registro__que {
+    text-decoration: line-through;
+  }
+
+  /* — Los cables —————————————————————————————————————————————————————————— */
+
+  .cnt-cables {
+    position: relative;
+    block-size: 2.6em;
+  }
+
+  .cnt-cables > svg {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+  }
+
+  .cnt-cables path {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cnt-cables [data-copia] {
+    stroke: var(--acento);
+    stroke-width: 2.5px;
+  }
+
+  .cnt-cables [data-viejo] {
+    stroke: var(--tinta-secundaria);
+    stroke-width: 2px;
+    stroke-dasharray: 5 4;
+  }
+
+  .cnt-rivales,
+  .cnt-aviso {
+    position: absolute;
+    inset-block-start: 0.35em;
+    inset-inline: var(--desde) var(--hasta);
+  }
+
+  .cnt-rivales {
+    border-block-start: var(--trazo-firme) dashed var(--tinta);
+  }
+
+  .cnt-aviso {
+    inset-block-start: 0.5em;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* — El contador ————————————————————————————————————————————————————————— */
+
+  .cnt-contador {
+    display: grid;
+    gap: 0.4em;
+    margin-inline: 0.25em;
+    padding: 0.4em 0.6em 0.55em;
+    border: var(--trazo) solid var(--linea-firme);
+    background: var(--papel-hundido);
+  }
+
+  .cnt-cifra {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.6em;
+  }
+
+  .cnt-cifra b {
+    font-size: 2.1em;
+    line-height: 1;
+  }
+
+  .cnt-regla {
+    position: relative;
+    box-sizing: border-box;
+    block-size: 1.1em;
+    border: var(--trazo) solid var(--tinta);
+    background: var(--papel-elevado);
+  }
+
+  .cnt-regla > * {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+  }
+
+  .cnt-vale {
+    inline-size: var(--vale);
+    background: var(--acento);
+  }
+
+  .cnt-perdido {
+    inline-size: var(--sumado);
+    background: repeating-linear-gradient(-45deg, var(--tinta) 0 1.5px, transparent 1.5px 0.4em)
+      var(--papel-elevado);
+  }
+
+  .cnt-perdido[data-ahora] {
+    box-shadow: 0 0 0 calc(var(--trazo-firme) * var(--parte)) var(--tinta);
+  }
+
+  /* Una casilla por suma. */
+  .cnt-regla[data-casillas]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(100% / var(--casillas) - 1px),
+      var(--linea-firme) calc(100% / var(--casillas) - 1px) calc(100% / var(--casillas))
+    );
+  }
+
+  .cnt-cuentas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.1em 1em;
+    color: var(--tinta-secundaria);
+  }
+
+  /* Con números de ocho cifras van en columna, para que el alto no cambie de un paso a otro. */
+  .cnt-cuentas[data-largas] {
+    flex-direction: column;
+  }
+
+  .cnt-cuentas b {
+    color: var(--tinta);
+  }
+
+  .cnt-cuentas [data-perdido] {
+    color: var(--tinta);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* En un portátil la página es ancha y baja: la letra la marca la altura. */
+  @media (max-height: 52rem) {
+    @container vista (min-width: 26rem) {
+      .cnt {
+        font-size: clamp(0.6875rem, 2.5cqi, 1rem);
+      }
+    }
+  }
+}

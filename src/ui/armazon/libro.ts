@@ -30,6 +30,7 @@ import { primeraMitadDe, segundaMitadDe } from '../libro/partir.ts';
 import { levantarHoja } from './hoja.ts';
 import type { HojaEnElAire } from './hoja.ts';
 import { atenderMandos } from './mandos.ts';
+import { vigilar } from './vigilar.ts';
 
 /** Lo que se espera, como mucho, a quien tenga algo levantado de la página. */
 const ESPERA = 300;
@@ -114,16 +115,6 @@ export function abrirLibro(libro: HTMLElement): void {
   let seccion: string | null = null;
   let pendiente = 0;
 
-  /**
-   * Algo del texto ha cambiado de tamaño: una respuesta que se abre, una solapa que se levanta. Una lámina ocupa siempre
-   * su página entera, así que lo que cambie dentro de ella no mueve nada.
-   */
-  const enUnaLamina = ({ target }: MutationRecord): boolean =>
-    target instanceof Element && target.closest('[data-caja]') !== null;
-  const vigia = new MutationObserver((cambios) => {
-    if (!cambios.every(enUnaLamina)) pedirRecomponer();
-  });
-
   // — Medir ————————————————————————————————————————————————————————————————
   const paginaEn = (x: number): number =>
     Math.min(
@@ -135,6 +126,8 @@ export function abrirLibro(libro: HTMLElement): void {
     return caja === undefined ? null : paginaEn(caja.left);
   };
 
+  const vigia = vigilar(paginas, paginaDe, pedirRecomponer);
+
   function componer(): void {
     libro.style.setProperty('--pliegos', '0');
     hojas = getComputedStyle(libro).getPropertyValue('--hojas').trim() === '2' ? 2 : 1;
@@ -145,13 +138,19 @@ export function abrirLibro(libro: HTMLElement): void {
     libro.style.setProperty('--pliegos', String(Math.ceil(total / hojas)));
     bloques = medirBloques(paginas, ancho);
     notas = repartirNotas(paginas.querySelectorAll<HTMLElement>('.ed-f:not([data-caja] *)'), paginaDe);
-    for (const cifra of paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')) {
+    // Primero se miran todas y luego se escriben: cada cifra escrita obligaría a colocar otra vez el capítulo para mirar
+    // la siguiente.
+    const cifras = [...paginas.querySelectorAll<HTMLElement>('[data-pagina-de]')].map((cifra) => {
       const destino = document.getElementById(cifra.dataset['paginaDe'] ?? '');
       const suya = destino === null ? null : paginaDe(destino);
-      cifra.textContent = suya === null ? '' : folio(suya);
-    }
-    // Lo que se acaba de escribir aquí no es un cambio del texto.
-    vigia.takeRecords();
+      return { cifra, destino, texto: suya === null ? '' : folio(suya) };
+    });
+    vigia.repartido(
+      cifras.flatMap(({ destino }) => destino ?? []),
+      () => {
+        for (const { cifra, texto } of cifras) if (cifra.textContent !== texto) cifra.textContent = texto;
+      },
+    );
   }
 
   /** En un libro, las pares caen a la izquierda: la portadilla es la 2. */
@@ -349,11 +348,21 @@ export function abrirLibro(libro: HTMLElement): void {
       history.replaceState(history.state, '', `${location.pathname}${location.search}${almohadilla}`);
   }
 
+  /**
+   * El navegador corre las páginas por su cuenta hasta que se ve entero aquello a lo que lleva la dirección. Si empieza a
+   * la derecha y sigue en la página siguiente, dejaría el pliego a medias. Con este margen solo cuenta su principio.
+   */
+  function soloElPrincipio(cosa: HTMLElement): void {
+    const { left, right } = cosa.getBoundingClientRect();
+    cosa.style.scrollMarginInlineEnd = `${(paginaEn(left) - paginaEn(Math.max(left, right - 1))) * ancho}px`;
+  }
+
   function paginaDeLaDireccion(): number | null {
     const nombre = sinEscapar(location.hash.slice(1));
     if (nombre === '') return null;
     if (nombre === 'final') return pliegoFinal(total, hojas);
     const pedido = document.getElementById(nombre);
+    if (pedido !== null) soloElPrincipio(pedido);
     // La nota de una pieza está abierta encima de la ventana: la página es la de la pieza.
     const pieza = pedido?.dataset['nota'];
     const programa = pieza === undefined ? null : (pedido?.closest('.diseccion') ?? null);
@@ -636,7 +645,7 @@ export function abrirLibro(libro: HTMLElement): void {
   });
   paginas.addEventListener('scroll', () => {
     // Si ha cambiado el tamaño, esto lo mueve el navegador al recolocar el texto, y no quien lee.
-    if (vuelo !== null || pendiente !== 0 || haCambiado()) return;
+    if (vuelo !== null || pendiente !== 0 || vigia.hayMovidos() || haCambiado()) return;
     if (Math.abs(paginas.scrollLeft - (pagina - 1) * ancho) < 1.5) {
       if (paginas.scrollTop !== 0) mostrar(pagina);
       return;
@@ -655,6 +664,7 @@ export function abrirLibro(libro: HTMLElement): void {
     const deOtroTamano = cambiaDeTamano || haCambiado();
     cambiaDeTamano = false;
     componer();
+    if (buscado instanceof HTMLElement) soloElPrincipio(buscado);
     // La marca se queda como está: si se moviera al principio de la página nueva, girar el teléfono y
     // volver a girarlo iría llevando la lectura hacia atrás. La de una página en blanco solo sirve si todo ha cambiado
     // de sitio. Si no, llevaría a una página de antes, y como esto pasa con cada letra que llega, no se podría pasar.
@@ -687,15 +697,6 @@ export function abrirLibro(libro: HTMLElement): void {
   });
   medidor.observe(paginas);
   medidor.observe(vara);
-  vigia.observe(paginas, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ['open', 'hidden', 'data-apostado', 'data-levantada'],
-  });
-  void document.fonts.ready.then(pedirRecomponer);
-  // Y las que se piden después, al llegar a la primera cursiva o a la primera fórmula.
-  document.fonts.addEventListener('loadingdone', pedirRecomponer);
 
   componer();
   quedarse(pliegoDe(paginaDeLaDireccion() ?? 1, hojas), { enDireccion: false });

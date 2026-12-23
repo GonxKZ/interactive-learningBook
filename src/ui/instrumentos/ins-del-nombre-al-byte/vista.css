@@ -1,0 +1,437 @@
+/*
+ * El disco y el camino. El disco es una rejilla de tapas numeradas, todas iguales mientras no se leen. Lo que se abre se
+ * ve al lado, siempre en el mismo sitio y del mismo tamaño: si no cabe, se mueve dentro.
+ */
+@layer componentes {
+  .nombre {
+    max-block-size: var(--alto-de-dibujo);
+    font-size: 0.625rem;
+    line-height: 1.2;
+  }
+
+  .nombre__lamina {
+    display: grid;
+    gap: 0.375rem;
+    grid-template: auto auto auto minmax(5.5rem, 1fr) / minmax(0, 1fr);
+    min-inline-size: 15.1rem;
+    block-size: clamp(23.5rem, calc(var(--alto-de-dibujo) - 10px), 32rem);
+  }
+
+  .nombre p {
+    margin: 0;
+    font-size: inherit;
+    line-height: 1.35;
+  }
+
+  .nombre__flecha {
+    inline-size: 0.75rem;
+    block-size: 0.5rem;
+  }
+
+  .nombre :is(.nombre__flecha, .nombre__baja, .nombre__sube, .nombre__aqui, .nombre__bloque svg) {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+
+  .nombre path[data-encendida] {
+    stroke-width: 2;
+  }
+
+  /* — El núcleo —————————————————————————————————————————————————————————————— */
+
+  .nombre__nucleo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+    align-content: center;
+    /* Dos renglones, los use o no: si creciera, movería todo lo de abajo. */
+    block-size: 2.7em;
+    line-height: 1.35;
+  }
+
+  .nombre__busca {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .nombre__nucleo[data-ha-acabado] .nombre__busca {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  .nombre__cuentas {
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  /* — El camino ————————————————————————————————————————————————————————————————
+     Del nombre se baja al bloque por el inodo, y del bloque se sube al nombre siguiente. */
+
+  .nombre__camino {
+    display: flex;
+    align-items: stretch;
+    block-size: calc(4.5rem + 10px);
+  }
+
+  .nombre__escalon {
+    display: grid;
+    grid-template-rows: auto auto minmax(0.4375rem, 1fr) 1.5rem;
+    justify-items: center;
+    min-inline-size: 2.5rem;
+    padding: 0.125rem 0.125rem 1px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .nombre__escalon[data-por-buscar] {
+    color: var(--tinta-secundaria);
+  }
+
+  .nombre__escalon[data-por-buscar] > b {
+    font-weight: var(--peso-normal);
+  }
+
+  .nombre__baja {
+    align-self: center;
+    inline-size: 0.5rem;
+    block-size: 0.625rem;
+  }
+
+  .nombre__sube {
+    align-self: end;
+    inline-size: 0.625rem;
+    block-size: 3.25rem;
+  }
+
+  .nombre__sube path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .nombre [data-sin-saber] {
+    stroke: var(--tinta-tenue);
+  }
+
+  .nombre [data-sin-saber] > path:first-child {
+    stroke-dasharray: 2 2;
+  }
+
+  .nombre__contenido {
+    display: grid;
+    box-sizing: border-box;
+    place-items: center;
+    justify-self: stretch;
+    padding-inline: 0.1875rem;
+    background: var(--papel);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .nombre__contenido[data-clase='por-mirar'] {
+    background: none;
+    box-shadow: none;
+    outline: 1px dashed var(--linea-firme);
+    outline-offset: -1px;
+    color: var(--tinta-secundaria);
+  }
+
+  .nombre__escalon[data-aqui] > .nombre__contenido {
+    box-shadow: inset 0 0 0 1.5px var(--tinta);
+  }
+
+  /* — El disco ————————————————————————————————————————————————————————————————— */
+
+  .nombre__disco {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-auto-rows: 1.5rem;
+    align-content: start;
+  }
+
+  /* Una tapa. */
+  .nombre__bloque {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    margin: 0;
+    border: 1px solid var(--linea-firme);
+    margin-block-end: -1px;
+    margin-inline-end: -1px;
+    background: var(--papel-hundido);
+    line-height: 1;
+  }
+
+  .nombre__bloque[data-se-abre] {
+    cursor: pointer;
+  }
+
+  .nombre__bloque[data-se-abre]:hover {
+    background: var(--papel-elevado);
+  }
+
+  .nombre__bloque svg {
+    inline-size: 0.5625rem;
+    block-size: 0.5625rem;
+  }
+
+  .nombre__bloque[data-leido] {
+    background: var(--papel);
+    font-size: 0.9em;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .nombre__bloque[data-abierto] {
+    z-index: 1;
+    background: var(--acento-suave);
+    outline: 2px solid var(--tinta);
+    outline-offset: -2px;
+  }
+
+  .nombre__bloque .nombre__aqui {
+    position: absolute;
+    inset: 1px auto auto 1px;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    stroke: var(--acento);
+    stroke-width: 2;
+  }
+
+  /* — El bloque abierto ————————————————————————————————————————————————————————— */
+
+  .nombre__abierto {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    min-block-size: 0;
+    padding: 0.25rem 0.375rem;
+    border: 2px solid var(--tinta);
+    background: var(--papel);
+  }
+
+  .nombre__abierto[data-nada] {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    border: 1px dashed var(--linea-firme);
+    background: none;
+    color: var(--tinta-secundaria);
+    font-style: italic;
+  }
+
+  .nombre .nombre__titulo {
+    margin-block-end: 0.125rem;
+    font-style: italic;
+  }
+
+  .nombre__titulo b {
+    display: inline-block;
+    min-inline-size: 1.25rem;
+    font-style: normal;
+  }
+
+  .nombre__campo {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  .nombre__campo b {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .nombre__datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    column-gap: 0.75rem;
+  }
+
+  .nombre__datos .nombre__campo {
+    justify-content: space-between;
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .nombre__mapa {
+    display: grid;
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .nombre__mapa rect {
+    fill: var(--papel);
+    stroke: var(--tinta-secundaria);
+    stroke-width: 0.5;
+  }
+
+  .nombre__mapa rect[data-puesto] {
+    fill: var(--tinta);
+  }
+
+  .nombre__tabla {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.125rem;
+  }
+
+  .nombre__tabla--punteros {
+    column-gap: 1rem;
+  }
+
+  .nombre__inodo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: center;
+    inline-size: 100%;
+    border-block-end: 1px solid var(--linea);
+  }
+
+  .nombre__inodo > b {
+    min-inline-size: 1.125rem;
+  }
+
+  /* El inodo que se está mirando va el primero. */
+  .nombre__inodo[data-mirado] {
+    order: -1;
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1.5px var(--tinta);
+    padding-inline: 0.25rem;
+  }
+
+  /* De los que no usa nadie, solo el número. */
+  .nombre__inodo[data-suelto] {
+    order: 1;
+    justify-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border: 0;
+    color: var(--tinta-secundaria);
+  }
+
+  .nombre__inodo[data-suelto] > b {
+    min-inline-size: 0;
+    font-weight: var(--peso-normal);
+  }
+
+  .nombre__inodo[data-reservado] > b {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+  }
+
+  .nombre__entrada {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0.5rem;
+    align-items: center;
+    min-block-size: 1.5rem;
+    padding-inline: 0.25rem;
+    border-block-end: 1px solid var(--linea);
+    font-family: var(--letra-codigo);
+  }
+
+  .nombre__entrada[data-en-el-camino] {
+    background: var(--acento-suave);
+    box-shadow: inset 0 0 0 1.5px var(--tinta);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .nombre .nombre__letras {
+    font-family: var(--letra-codigo);
+    overflow-wrap: anywhere;
+  }
+
+  .nombre__letras [data-es-esta] {
+    display: inline-block;
+    margin-inline: 2px 4px;
+    padding: 0 0.1875rem;
+    outline: 2px solid var(--tinta);
+    background: var(--acento-suave);
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Con más sitio ————————————————————————————————————————————————————————————— */
+
+  /* Cada tapa mide al menos lo que pide un dedo. */
+  @container vista (min-width: 17rem) {
+    .nombre__lamina {
+      block-size: clamp(22rem, calc(var(--alto-de-dibujo) - 10px), 32rem);
+    }
+
+    .nombre__disco {
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
+  }
+
+  @container vista (min-width: 19rem) {
+    .nombre {
+      font-size: 0.6875rem;
+    }
+  }
+
+  /* El disco a un lado, y al otro lo que se va sabiendo. */
+  @container vista (min-width: 27rem) {
+    .nombre {
+      font-size: 0.75rem;
+    }
+
+    .nombre__lamina {
+      gap: 0.5rem 0.75rem;
+      grid-template:
+        'disco camino' auto
+        'disco abierto' minmax(0, 1fr)
+        'nucleo abierto' minmax(3.75rem, auto) / 12.25rem minmax(0, 1fr);
+      block-size: clamp(17.5rem, calc(var(--alto-de-dibujo) - 10px), 22rem);
+    }
+
+    .nombre__nucleo {
+      grid-area: nucleo;
+      align-content: start;
+      block-size: auto;
+    }
+
+    .nombre__camino {
+      grid-area: camino;
+    }
+
+    .nombre__disco {
+      grid-area: disco;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .nombre__abierto {
+      grid-area: abierto;
+    }
+  }
+
+  @container vista (min-width: 36rem) {
+    .nombre {
+      font-size: 0.875rem;
+    }
+
+    .nombre__lamina {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      block-size: clamp(22rem, calc(var(--alto-de-dibujo) - 10px), 26rem);
+    }
+
+    .nombre__camino {
+      block-size: calc(5.5rem + 10px);
+    }
+
+    .nombre__disco {
+      grid-auto-rows: 2.125rem;
+    }
+
+    .nombre__bloque svg {
+      inline-size: 0.8125rem;
+      block-size: 0.8125rem;
+    }
+  }
+}

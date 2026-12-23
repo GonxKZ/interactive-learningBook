@@ -19,8 +19,8 @@ import type { Relato } from '#dominio/anatomia/relato.ts';
 import type { Plano } from '#dominio/libro/con-su-montaje.ts';
 import { enLlano } from '#ui/anatomia/en-llano.ts';
 import { Marcado } from '#ui/texto/Marcado.tsx';
-import { unirCifras } from '#dominio/texto/uniones.ts';
 import { alcanceDe, numeroSinLibro } from '#ui/editorial/alcance.ts';
+import { conSusMarcas } from '#ui/editorial/copiados.ts';
 import './estampa.css';
 import './levantable.css';
 import './vuelta.css';
@@ -223,7 +223,7 @@ const partesDe = (id: string): string | undefined => {
             <ul class="notas" aria-hidden="true">
               {notasDe(relato).map(({ numero: cita, texto }) => (
                 <li>
-                  <b>{cita}</b> {unirCifras(texto)}
+                  <b>{cita}</b> <Marcado texto={conSusMarcas(texto)} />
                 </li>
               ))}
             </ul>

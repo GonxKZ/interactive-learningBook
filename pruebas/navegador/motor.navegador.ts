@@ -179,6 +179,53 @@ test('se toca la pieza: dice cuál es, se coge con la mano y vuelve a su sitio',
   expect(Math.hypot(...(visto?.vuelta ?? [NaN]))).toBeLessThan(0.5);
 });
 
+test('la pieza cogida sigue al dedo aunque el dibujo gire, y otro dedo no la coge', async ({ page }) => {
+  await abrir(page);
+  await pinta(page, 0);
+  const visto = await page.evaluate(async () => {
+    const { escena } = window;
+    const llegar = (): Promise<void> =>
+      new Promise((hecho) => {
+        const mirar = (): void => (window.motor.enReposo ? hecho() : void requestAnimationFrame(mirar));
+        requestAnimationFrame(mirar);
+      });
+    escena.fijar({ levanta: 1, materia: 0 });
+    escena.pintar({ muestras: 1 });
+    const enMedio = (): readonly [number, number] => {
+      const caja = escena.cajaDe('chip');
+      return [(caja?.x ?? NaN) + (caja?.width ?? NaN) / 2, (caja?.y ?? NaN) + (caja?.height ?? NaN) / 2];
+    };
+    const [x, y] = enMedio();
+    const mano = escena.coger('chip', x, y);
+    const deOtroDedo = escena.coger('chip', x + 3, y);
+    mano?.mover(x + 20, y + 10);
+    escena.fijar({ gira: 40 });
+    await llegar();
+    const [conElDedo, vertical] = enMedio();
+    mano?.soltar();
+    const despues = escena.coger('chip', x, y);
+    despues?.soltar();
+    return { deOtroDedo, sePuede: despues !== null, lejos: [conElDedo - x - 20, vertical - y - 10] };
+  });
+  expect(visto.deOtroDedo).toBeNull();
+  expect(visto.sePuede).toBe(true);
+  // La caja cambia de forma al girar: su centro no es exactamente el punto por el que se ha cogido.
+  expect(Math.hypot(...visto.lejos)).toBeLessThan(4);
+});
+
+test('la cámara se para arriba, y al bajar responde en el acto', async ({ page }) => {
+  await abrir(page);
+  const sube = await page.evaluate(() => {
+    const { escena } = window;
+    escena.fijar({ sube: 500 });
+    const arriba = escena.mando('sube').destino;
+    escena.fijar({ sube: -500 });
+    return [arriba, escena.mando('sube').destino];
+  });
+  // La pose está a 40 grados.
+  expect(sube).toEqual([49, -38]);
+});
+
 test('una retícula de cientos de copias se pinta entera de una manera, sin costuras por en medio', async ({
   page,
 }) => {
@@ -228,6 +275,118 @@ test('una retícula de cientos de copias se pinta entera de una manera, sin cost
   // De cerca, todas con cuerpo, y de lejos, una superficie.
   expect(repartos.at(0)?.copias).toEqual([COPIAS]);
   expect(repartos.at(-1)?.copias).toEqual([]);
+});
+
+test('una retícula de decenas de miles de copias cuesta lo mismo se mire desde donde se mire', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await abrir(page);
+  await page.addStyleTag({ content: 'figure { margin: 50px !important; width: 1100px; height: 700px }' });
+  const cuentas = await page.evaluate(() => {
+    window.escena.retirar();
+    // Aquí solo se cuentan. Sin tarjeta, pintar tantos deja al navegador ocupado varios minutos.
+    const { gl } = window.motor;
+    const pinta = gl.drawElementsInstanced.bind(gl);
+    gl.drawElementsInstanced = () => undefined;
+    const LADO = 256;
+    const cuentas = [40, 80, 160, 400].flatMap((distancia) =>
+      [0, 90, 200].map((grados) => {
+        const escena = window.motor.montar(document.querySelector('figure') ?? document.body, {
+          metros: 1e-3,
+          pose: { mira: [0, 0, 0], distancia, grados, altura: 26 },
+          solidos: [
+            {
+              id: 'vasos',
+              forma: 'vaso',
+              en: [-LADO / 2, 0, -LADO / 2],
+              mide: [0.7, 3, 0.7],
+              pared: 0.07,
+              material: 'cobre',
+              copias: { cuantas: [LADO, 1, LADO], paso: [1, 1, 1] },
+            },
+          ],
+        });
+        escena.fijar({ levanta: 1, materia: 1, sombra: 0 });
+        escena.pintar({ muestras: 1 });
+        const { triangulos } = window.motor.cuentas;
+        escena.retirar();
+        return { distancia, grados, triangulos };
+      }),
+    );
+    gl.drawElementsInstanced = pinta;
+    return cuentas;
+  });
+  for (const { distancia, grados, triangulos } of cuentas) {
+    const donde = `a ${String(distancia)} de distancia y ${String(grados)} grados`;
+    // De cerca, las que se ven separadas tienen cuerpo. Todas serían nueve millones de triángulos.
+    if (distancia < 200) expect(triangulos, donde).toBeGreaterThan(20_000);
+    else expect(triangulos, donde).toBeLessThan(1000);
+    expect(triangulos, donde).toBeLessThan(2.5e6);
+  }
+});
+
+test('entre las copias de una retícula grande, el suelo está en sombra por lejos que quede', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await abrir(page);
+  await page.addStyleTag({ content: 'figure { margin: 50px !important; width: 900px; height: 600px }' });
+  const suelo = await page.evaluate(() => {
+    window.escena.retirar();
+    const { gl } = window.motor;
+    const suelo = {
+      id: 'suelo',
+      forma: 'caja',
+      en: [0, -1, 0],
+      mide: [130, 1, 260],
+      material: 'papel',
+    } as const;
+    const pilares = {
+      id: 'pilares',
+      forma: 'caja',
+      en: [-64, 0, -128],
+      mide: [0.6, 4, 0.6],
+      material: 'electrodo',
+      copias: { cuantas: [128, 1, 256], paso: [1, 1, 1] },
+    } as const;
+    // Se mira a lo largo de un pasillo entre dos filas, que se ve hasta el fondo.
+    const PASILLO = 0.5;
+    const claridades = (solidos: Montaje['solidos']): readonly number[] => {
+      const escena = window.motor.montar(document.querySelector('figure') ?? document.body, {
+        metros: 1e-3,
+        pose: { mira: [PASILLO, 0, 0], distancia: 30, grados: 0, altura: 22 },
+        solidos,
+      });
+      escena.fijar({ levanta: 1, materia: 1, sombra: 0 });
+      escena.pintar({ muestras: 1 });
+      const vistas = [0, -20, -40, -60].map((z) => {
+        const { x, y } = escena.enLienzo(0, [PASILLO, 0, z]);
+        const ancho = document.querySelector('canvas')?.clientWidth ?? 1;
+        const punto = new Uint8Array(4);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const lado = gl.drawingBufferWidth / ancho;
+        gl.readPixels(
+          Math.round(x * lado),
+          gl.drawingBufferHeight - Math.round(y * lado),
+          1,
+          1,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          punto,
+        );
+        return punto[1] ?? 0;
+      });
+      escena.retirar();
+      return vistas;
+    };
+    return { solo: claridades([suelo]), conPilares: claridades([suelo, pilares]) };
+  });
+  // En la primera posición manda el mapa del sol de siempre, y desde la tercera, el de lejos.
+  const [cerca = 0, ...lejos] = suelo.conPilares;
+  expect(Math.min(...suelo.solo), 'sin nada encima, le da la luz').toBeGreaterThan(cerca * 1.25);
+  for (const uno of lejos)
+    expect(uno, `entre los pilares: ${suelo.conPilares.join()}`).toBeLessThan(cerca * 1.1);
 });
 
 test('cuando se mueve una pieza, a la tarjeta solo va esa', async ({ page }) => {
@@ -414,9 +573,9 @@ test('abierto y sin nada levantado ya compila, para que la primera imagen no esp
   );
   await expect(page.locator('body')).toHaveAttribute('data-listo', 'true');
   // Todos, también los del corte, y ahí se para.
-  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(13);
+  await expect.poll(() => page.evaluate(() => window.enlaces), { timeout: 30_000 }).toBe(14);
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([13, 0]);
+  expect(await page.evaluate(() => [window.enlaces, window.motor.cuentas.imagenes])).toEqual([14, 0]);
 });
 
 test('no encarga otra imagen a una tarjeta que no ha acabado la anterior', async ({ page }) => {
@@ -515,6 +674,78 @@ test('si a la tarjeta no le vale un programa, vuelve la estampa y no se intenta 
   expect((await dicho).message).toContain('no puedo');
   expect(await page.evaluate(() => window.abrirMotor())).toBeNull();
 });
+
+test('si a la tarjeta no le vale un programa del corte, solo se pierde el corte', async ({ page }) => {
+  await cambiar(page, ['WebGL2RenderingContext', 'shaderSource'], (escribir, sombreador, fuente) => {
+    const texto = String(fuente);
+    const esDelCorte = texto.includes('#define CORTE') && texto.includes('out uvec4');
+    return escribir(sombreador, esDelCorte ? `${texto}\n#error no puedo` : texto);
+  });
+  const dicho = page.waitForEvent('pageerror');
+  await abrir(page);
+  expect((await dicho).message).toContain('no puedo');
+  await page.evaluate(() => window.escena.fijar({ levanta: 1, materia: 1, corte: 1 }));
+  const van = await imagenes(page);
+  await pinta(page, van);
+  expect(
+    await page.evaluate(() => [
+      window.motor.sinCorte,
+      window.escena.plano(0, 'siempre'),
+      window.motor.gl.getError(),
+    ]),
+  ).toEqual([true, null, 0]);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(page.locator('body')).not.toHaveAttribute('data-perdida');
+});
+
+test('lo que hace falta para cortar se compila antes que afinar la imagen', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.trabajo = [];
+  });
+  await cambiar(page, ['WebGL2RenderingContext', 'linkProgram'], (enlazar, programa) => {
+    // Las imágenes que llevaba pintadas al encargar cada programa. Mientras se crea el motor, ninguna.
+    window.trabajo.push('motor' in window ? window.motor.cuentas.imagenes : 0);
+    return enlazar(programa);
+  });
+  await abrir(page);
+  await reposar(page);
+  const alEncargarlos = await page.evaluate(() => window.trabajo);
+  expect(alEncargarlos.length).toBeGreaterThan(12);
+  expect(Math.max(...alEncargarlos)).toBeLessThan(4);
+  expect(await imagenes(page)).toBeGreaterThan(8);
+});
+
+for (const { quien, ocupada } of [
+  { quien: 'la página', ocupada: false },
+  { quien: 'la tarjeta', ocupada: true },
+])
+  test(`si la que va despacio es ${quien}, la nitidez ${ocupada ? 'baja' : 'se queda'}`, async ({ page }) => {
+    await page.addInitScript((lenta) => {
+      window.ocupada = lenta;
+      window.esperas = 0;
+    }, ocupada);
+    // Ocupada, la primera vez que se le pregunta por una imagen dice que aún no está.
+    await cambiar(page, ['WebGL2RenderingContext', 'getSyncParameter'], () => {
+      window.esperas += 1;
+      return window.ocupada && window.esperas % 2 === 1
+        ? WebGL2RenderingContext.UNSIGNALED
+        : WebGL2RenderingContext.SIGNALED;
+    });
+    await abrir(page);
+    await pinta(page, 0);
+    const ancho = await page.evaluate(() => {
+      window.escena.fijar({ levanta: 1 });
+      // De lado a lado sin parar. Con el procesador, cada imagen tarda bastante más de lo que pide una pantalla.
+      let lado = 1;
+      setInterval(() => window.escena.ir({ gira: (lado = -lado) * 30 }), 90);
+      return window.motor.lienzo.width;
+    });
+    const van = await imagenes(page);
+    await expect.poll(() => imagenes(page), { timeout: 100_000 }).toBeGreaterThan(van + 45);
+    const ahora = await page.evaluate(() => window.motor.lienzo.width);
+    if (ocupada) expect(ahora).toBeLessThan(ancho * 0.85);
+    else expect(ahora).toBe(ancho);
+  });
 
 /** Cuenta en la página lo que se crea en la tarjeta y no se borra. */
 async function contarLoCreado(pagina: Page): Promise<void> {

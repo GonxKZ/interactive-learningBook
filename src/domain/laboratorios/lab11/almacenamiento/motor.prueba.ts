@@ -155,6 +155,13 @@ describe('escribir en el árbol', () => {
       { tipo: 'escribe-pagina', quedan: 0 },
       { tipo: 'cierra-control', apuntes: 2 },
     ]);
+    // Una página puede quedar igual que estaba en el disco, pero escribirla ha costado lo mismo.
+    const piezas = sucesos.slice(-3).map((suceso) => motorDeAlmacen.narrar(suceso).piezas);
+    expect(piezas).toEqual([
+      [expect.stringMatching(/^pagina-/u), 'cuentas'],
+      [expect.stringMatching(/^pagina-/u), 'cuentas'],
+      ['registro'],
+    ]);
     expect(estado.cuentas.enLosDatos).toBe(2 * 512);
     expect(estado.datos.registro).toEqual([]);
     // La próxima vez que cambie una página hay que volver a apuntarla entera.

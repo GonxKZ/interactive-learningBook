@@ -538,6 +538,8 @@ export interface EntornoDeMedicion {
   readonly compilador: string;
   readonly opciones: string;
   readonly aislamiento: string;
+  /** La frecuencia más alta que alcanzó algún núcleo mientras se medía. Falta si nadie la anotó. */
+  readonly megahercios?: number;
   /** Carga media del sistema al empezar: una máquina ocupada mide otra cosa. */
   readonly cargaInicial: number;
   readonly fecha: string;

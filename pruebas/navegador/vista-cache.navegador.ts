@@ -14,10 +14,11 @@ test.afterAll(async () => {
   await sitio?.cerrar();
 });
 
-/** En la muestra: una dirección, dos recorridos y la mesa libre. */
+/** En la muestra: una dirección, dos recorridos, la mesa libre y cuatro programas a la vez. */
 const UNA_DIRECCION = 0;
 const DOS_RECORRIDOS = 1;
 const LIBRE = 2;
+const CUATRO_RECORRIDOS = 3;
 
 const banco = (pagina: Page, cual: number) => pagina.locator('estratos-banco').nth(cual);
 const pieza = (donde: Locator, id: string) => donde.locator(`[data-pieza="${id}"]`);
@@ -95,9 +96,14 @@ test('la línea que se pide llega de la memoria a su vía, y el dato, al núcleo
   await expect(pieza(mesa, 'nucleo').locator('[data-valor]')).toHaveText('0');
 });
 
-/** Lo que se sale del dibujo por los lados, y si la fila en la que se está se ve dentro de su ventana. */
+/** Lo que se sale del dibujo, y si la fila en la que se está se ve dentro de su ventana. */
 const revisar = (dibujo: Element): { readonly sobra: number; readonly escondidas: readonly string[] } => ({
-  sobra: dibujo.scrollWidth - dibujo.clientWidth,
+  sobra: Math.max(
+    ...[dibujo, ...dibujo.querySelectorAll('.cache, .cache-calle')].flatMap((caja) => [
+      caja.scrollWidth - caja.clientWidth,
+      caja.scrollHeight - caja.clientHeight,
+    ]),
+  ),
   escondidas: [...dibujo.querySelectorAll('.cache-ventana, .cache-codigo')].flatMap((ventana) => {
     const fila = ventana.querySelector('[data-ahora]');
     if (fila === null) return [];
@@ -144,3 +150,25 @@ test('en la mesa libre se pide una línea del mismo conjunto, y es la que entra'
   await llegarA(mesa, 9);
   await expect(pieza(mesa, 'direccion')).toContainText('0x080');
 });
+
+for (const ancho of [390, 1366]) {
+  test(`a ${ancho} px, tocar a uno de los cuatro que corren trae su caché a la vista`, async ({ page }) => {
+    const mesa = await abrir(page, CUATRO_RECORRIDOS, ancho);
+    const seVe = (id: string) =>
+      pieza(mesa, id).evaluate((suya) => {
+        const [caja, marco] = [suya, suya.closest('.cache-calles')].map((una) =>
+          una?.getBoundingClientRect(),
+        );
+        if (caja === undefined || marco === undefined) return false;
+        return caja.left >= marco.left - 1 && caja.right <= marco.right + 1;
+      });
+    expect(await seVe('carril-1/nivel-1')).toBe(true);
+    expect(await seVe('carril-3/nivel-1')).toBe(false);
+    await pieza(mesa, 'carril-3').click();
+    await expect.poll(async () => seVe('carril-3/nivel-1')).toBe(true);
+    // Los renglones que no caben se leen al tocar el programa.
+    await expect(pieza(mesa, 'carril-3/programa/linea-1')).toHaveCount(0);
+    await pieza(mesa, 'carril-3/programa').click();
+    await expect(mesa.locator('.nota')).toContainText('Programa');
+  });
+}

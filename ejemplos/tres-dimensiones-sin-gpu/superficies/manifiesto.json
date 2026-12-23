@@ -1,0 +1,21 @@
+{
+  "id": "tres-dimensiones-sin-gpu/superficies",
+  "titulo": "Una pared con la luz ya puesta",
+  "archivos": [
+    "superficies.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "La textura y quince medidas de luz",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror superficies.cpp -o superficies && ./superficies",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "15 medidas de luz para 2048"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

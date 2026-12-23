@@ -25,3 +25,11 @@ export function memoria(bytes: number): string {
 
 export const cuantos = (cantidad: number, uno: string, varios: string): string =>
   `${numeroEscrito(cantidad)} ${cantidad === 1 ? uno : varios}`;
+
+/** Lo que falta para otro marco. Aunque los bytes cuadren, el kernel ya ha gastado algunos. */
+export function porQueNoCabe({ pila, marco }: { readonly pila: number; readonly marco: number }): string {
+  const quedan = pila - marcosQueCaben(pila, marco) * marco;
+  return quedan < marco
+    ? `Quedan ${memoria(quedan)} y cada marco gasta ${memoria(marco)}.`
+    : `Quedan ${memoria(quedan)}, justo lo que mide un marco, pero el kernel también usa pila.`;
+}

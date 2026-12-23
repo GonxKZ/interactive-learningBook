@@ -2,7 +2,16 @@
 import { registrar } from '#dominio/laboratorios/nucleo/motor.ts';
 import type { Mesa, Motor, Narracion } from '#dominio/laboratorios/nucleo/motor.ts';
 import { numeroEscrito } from '#dominio/texto/numeros.ts';
-import { KIB, MEMORIA, MIB, apartadoPara, cuantos, marcosQueCaben, memoria } from './medidas.ts';
+import {
+  KIB,
+  MEMORIA,
+  MIB,
+  apartadoPara,
+  cuantos,
+  marcosQueCaben,
+  memoria,
+  porQueNoCabe,
+} from './medidas.ts';
 import { examinar, piezas } from './piezas.ts';
 
 export interface Configuracion {
@@ -43,7 +52,12 @@ export type Suceso =
   | { readonly tipo: 'aparta'; readonly pila: number; readonly total: number }
   | { readonly tipo: 'no-hay-tarjeta'; readonly total: number }
   | { readonly tipo: 'baja'; readonly llamadas: number; readonly dentro: number; readonly alFondo: boolean }
-  | { readonly tipo: 'se-sale'; readonly llamada: number; readonly pila: number }
+  | {
+      readonly tipo: 'se-sale';
+      readonly llamada: number;
+      readonly pila: number;
+      readonly marco: number;
+    }
   | ({ readonly tipo: 'reparte'; readonly kernel: number; readonly suelta: boolean } & Reparto)
   | { readonly tipo: 'no-toca' };
 
@@ -80,7 +94,7 @@ function bajar(estado: Estado): readonly [Estado, Suceso] {
   if (dentro > caben)
     return [
       { ...estado, dentro: caben, final: 'fuera-de-la-pila' },
-      { tipo: 'se-sale', llamada: caben + 1, pila },
+      { tipo: 'se-sale', llamada: caben + 1, pila, marco },
     ];
   const alFondo = dentro === niveles;
   return [
@@ -123,7 +137,7 @@ function narrar(suceso: Suceso): Narracion {
       };
     case 'se-sale':
       return {
-        texto: `La llamada ${numeroEscrito(suceso.llamada)} no cabe en una pila de ${memoria(suceso.pila)}. El kernel se para, y el error habla de un acceso a la memoria que no se podía hacer.`,
+        texto: `La llamada ${numeroEscrito(suceso.llamada)} no cabe en una pila de ${memoria(suceso.pila)}. ${porQueNoCabe(suceso)} El kernel se para, y el error habla de un acceso a la memoria que no se podía hacer.`,
       };
     case 'reparte': {
       const { kernel, conSitio, sinNada, suelta } = suceso;
@@ -200,7 +214,7 @@ export const mesaDeLaPilaYElMonton: Mesa<Configuracion, Estado, Accion, Suceso> 
       'El montón es uno para todos los hilos, tiene un tamaño fijo y no se vacía al acabar un kernel.',
     ],
     omite: [
-      'Lo que gasta el montón en sus propias cuentas. Con trozos de 256 bytes, en la tarjeta del capítulo solo se han podido repartir unos 5,5 de los 8 MiB, y aquí se reparten enteros.',
+      'Lo que el montón no aprovecha. Con trozos de 256 bytes, en la tarjeta del capítulo solo se han podido repartir unos 5,5 de los 8 MiB, y aquí se reparten enteros.',
       'El kernel también gasta algo de pila. Aquí solo se tiene en cuenta que los marcos no la pueden llenar.',
       'Lo que ya ocupan el sistema y los datos del programa, que deja menos sitio en la tarjeta.',
     ],
@@ -221,7 +235,7 @@ export const mesaDeLaPilaYElMonton: Mesa<Configuracion, Estado, Accion, Suceso> 
       id: 'un-kernel-tras-otro',
       titulo: 'Cuatro kernels que piden memoria',
       invitacion:
-        'Los hilos de cada kernel llaman a `malloc` y no sueltan nada. Cambia el montón o lo que pide cada hilo.',
+        'Los hilos llaman a `malloc` y no sueltan nada. Aquí el montón se reparte entero, y en la tarjeta se aprovecha menos. Cámbialo, o cambia lo que pide cada hilo.',
       configuracion: { ...DEL_CAPITULO, que: 'monton' },
       horizonte: KERNELS,
       fotogramas: [0, 1, 2, 3],

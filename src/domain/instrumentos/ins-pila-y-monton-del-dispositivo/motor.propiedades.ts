@@ -122,8 +122,45 @@ describe('cómo se escribe', () => {
     expect(dichos.slice(-2)).toMatchInlineSnapshot(`
       [
         "Bajar 2 niveles más",
-        "La llamada 32 no cabe en una pila de 1 KiB. El kernel se para, y el error habla de un acceso a la memoria que no se podía hacer.",
+        "La llamada 32 no cabe en una pila de 1 KiB. Quedan 32 bytes, justo lo que mide un marco, pero el kernel también usa pila. El kernel se para, y el error habla de un acceso a la memoria que no se podía hacer.",
       ]
     `);
+  });
+});
+
+describe('cada pieza dice su causa', () => {
+  const explica = (estado: Estado, id: string): string => motor.examinar(estado, id)?.explicacion ?? '';
+
+  it('sin soltar, el tercer kernel no recibe nada por culpa de los de antes', () => {
+    const estado = acabar({ que: 'monton' });
+    expect(explica(estado, 'monton/kernel-2')).toContain('sigue ocupado');
+    expect(explica(estado, 'monton/kernel-3')).toBe(
+      'Ninguno de sus hilos ha encontrado sitio, porque lo que pidieron los kernels de antes sigue ocupado.',
+    );
+  });
+
+  it('el primero solo puede quedarse corto porque el montón es pequeño', () => {
+    const estado = acabar({ que: 'monton', pide: 1024 });
+    expect(explica(estado, 'monton/kernel-1')).toContain(
+      'porque entre todos piden 16 MiB, y el montón mide 8 MiB. El kernel ha acabado',
+    );
+    expect(explica(estado, 'monton/kernel-2')).toContain('kernels de antes');
+    expect(explica(acabar({ que: 'monton', pide: 1024, suelta: true }), 'monton/kernel-2')).toContain(
+      'entre todos piden 16 MiB',
+    );
+  });
+
+  it('un marco que cabría justo no cabe porque el kernel también usa pila', () => {
+    expect(explica(acabar({ niveles: 32 }), 'hilo/no-cabe')).toContain('el kernel también usa pila');
+    expect(explica(acabar({ pila: 18 * KIB, marco: 96, niveles: 200 }), 'hilo/no-cabe')).toContain(
+      'Quedan 96 bytes, justo',
+    );
+    expect(explica(acabar({ marco: 48, niveles: 32 }), 'hilo/no-cabe')).toContain(
+      'Quedan 16 bytes y cada marco gasta 48 bytes.',
+    );
+  });
+
+  it('si las pilas no caben en la tarjeta, dice cuánta memoria haría falta', () => {
+    expect(explica(acabar({ pila: 192 * KIB }), 'tarjeta/pilas')).toContain('Harían falta 10\u202f368 MiB');
   });
 });

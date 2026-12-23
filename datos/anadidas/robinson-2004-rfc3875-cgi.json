@@ -1,0 +1,23 @@
+{
+  "id": "robinson-2004-rfc3875-cgi",
+  "title": "The Common Gateway Interface (CGI) Version 1.1",
+  "authors": ["D. Robinson", "K. Coar"],
+  "year": 2004,
+  "first_year": 2004,
+  "edition": "RFC 3875",
+  "opened": "2026-12-23",
+  "chapters": ["protocolos-de-la-web"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["HTTP", "CGI"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc3875.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Deja por escrito el acuerdo entre un servidor web y los programas que lanza.",
+  "web_ready_summary": "Las variables que recibe el programa y la forma de lo que tiene que escribir."
+}

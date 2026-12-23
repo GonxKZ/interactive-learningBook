@@ -1,0 +1,55 @@
+{
+  "id": "registros-de-gpu/parametros",
+  "huella": "9cabaa4782d12d9cefba1a0e562bbf33ac3d0c23c5f68c0c4370a3ff2dcb92d7",
+  "huellas": {
+    "manifiesto": "d55c2abab0d21e07e75bd6410a77a7cc894d682ef6caa9973fcaaae76d5f390c",
+    "archivos": [
+      {
+        "nombre": "doblar.cu",
+        "huella": "ec54b426c015d0cbb8e119db08e4938a2f37638e4cede5c531df3c362b839563"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:52:57.184Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "sm-89",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin doblar.cu -o doblar.cubin && cuobjdump -sass doblar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'c\\['",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0030  IMAD R4, R4, c[0x0][0x0], R3 ;\n0040  ISETP.GE.AND P0, PT, R4, c[0x0][0x170], PT ;\n0070  ULDC.64 UR4, c[0x0][0x118] ;\n0080  IMAD.WIDE R2, R4, R5, c[0x0][0x160] ;\n00a0  IMAD.WIDE R4, R4, R5, c[0x0][0x168] ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sm-90",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_90 -cubin doblar.cu -o doblar.cubin && cuobjdump -sass doblar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'c\\['",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  LDC R1, c[0x0][0x28] ;\n0030  LDC R7, c[0x0][RZ] ;\n0050  ULDC UR4, c[0x0][0x220] ;\n0080  LDC.64 R2, c[0x0][0x210] ;\n0090  ULDC.64 UR4, c[0x0][0x208] ;\n00a0  LDC.64 R4, c[0x0][0x218] ;\n00c0  LDG.E R2, desc[UR4][R2.64] ;\n00f0  STG.E desc[UR4][R4.64], R7 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "sm-120",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_120 -cubin doblar.cu -o doblar.cubin && cuobjdump -sass doblar.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep 'c\\['",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  LDC R1, c[0x0][0x37c] ;\n0030  LDCU UR5, c[0x0][0x390] ;\n0040  LDC R7, c[0x0][0x360] ;\n0080  LDC.64 R2, c[0x0][0x380] ;\n0090  LDCU.64 UR4, c[0x0][0x358] ;\n00a0  LDC.64 R4, c[0x0][0x388] ;\n00c0  LDG.E R2, desc[UR4][R2.64] ;\n00f0  STG.E desc[UR4][R4.64], R7 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "ptx",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -ptx doblar.cu -o - | grep -E 'param|ntid'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\t.param .u64 _Z6doblarPKfPfi_param_0,\n\t.param .u64 _Z6doblarPKfPfi_param_1,\n\t.param .u32 _Z6doblarPKfPfi_param_2\n\tld.param.u64 \t%rd1, [_Z6doblarPKfPfi_param_0];\n\tld.param.u64 \t%rd2, [_Z6doblarPKfPfi_param_1];\n\tld.param.u32 \t%r2, [_Z6doblarPKfPfi_param_2];\n\tmov.u32 \t%r4, %ntid.x;\n",
+      "errores": ""
+    }
+  ]
+}

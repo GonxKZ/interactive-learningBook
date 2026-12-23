@@ -1,0 +1,103 @@
+{
+  "id": "registros-de-gpu/topes",
+  "huella": "c8aaee04af13b97db6b51c68ed5119a9225356aa3fd31e20df968963164598b7",
+  "huellas": {
+    "manifiesto": "8288fedb969b3d07fdf4e22091757c84475dfdb6d69eb7376c85126036217a71",
+    "archivos": [
+      {
+        "nombre": "mezclar.cu",
+        "huella": "786a8b16b4b732c2d1cbc00e2843ab3cc9d7a2196a5821d438f2b79bfe565d1e"
+      },
+      {
+        "nombre": "topes.cu",
+        "huella": "fc8f47be83d5fe2cec7036bb100631e8dbfe627512f4e636d8d835beb179b728"
+      },
+      {
+        "nombre": "por-bloques.cu",
+        "huella": "4afe3859835794bfc2db2e2704b4e0fa251350540dd3e44e2d8fe7a36cb74f19"
+      },
+      {
+        "nombre": "parejas.cu",
+        "huella": "ebffd31b01244279ecab9115dfc8c177e2e8ebc896cf3f67cde93c73f0aa3fb2"
+      },
+      {
+        "nombre": "contar.py",
+        "huella": "f3172f6a7fc9de710065effc2b2dd09a16597c9706f5529dcad0918347bbe7be"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:32:20.084Z",
+  "herramientas": {
+    "cuobjdump": "Cuda compilation tools, release 13.4, V13.4.92",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92",
+    "python3": "Python 3.14.4"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 34.22
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 topes.cu -o topes && ./topes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques  registros  bytes en       bloques\npedidos  por hilo   memoria local  que caben     ms\n   1        138            0             1      0.69\n   2        127            0             2      0.36\n   3         80            0             3      0.36\n   4         64           88             4      1.52\n   5         48          200             5      4.18\n   6         40          240             6      4.21\n",
+      "errores": ""
+    },
+    {
+      "id": "ptxas-3",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSOLO_UNO=3 -Xptxas -v -cubin mezclar.cu -o tres.cubin 2>&1 | c++filt | grep -v time",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function 'void mezclar<3>(float const*, float*)' for 'sm_89'\nptxas info    : Function properties for void mezclar<3>(float const*, float*)\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 80 registers, used 0 barriers, 368 bytes cmem[0]\n",
+      "errores": ""
+    },
+    {
+      "id": "ptxas-6",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -DSOLO_UNO=6 -Xptxas -v -cubin mezclar.cu -o seis.cubin 2>&1 | c++filt | grep -v time",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function 'void mezclar<6>(float const*, float*)' for 'sm_89'\nptxas info    : Function properties for void mezclar<6>(float const*, float*)\n    240 bytes stack frame, 504 bytes spill stores, 504 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 240 bytes cumulative stack size, 368 bytes cmem[0]\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -cubin topes.cu -o topes.cubin && python3 contar.py topes.cubin",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques   antes del   dentro del bucle\npedidos   bucle FMUL  FMUL  FFMA   LDL   STL\n   1           64        0    64     0     0\n   2           64        0    64     0     0\n   3           64        0    64     0     0\n   4           64        0    64    12     6\n   5           64        0    64    39    17\n   6           64        0    64    47    17\n",
+      "errores": ""
+    },
+    {
+      "id": "por-bloques",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 por-bloques.cu -o por-bloques && ./por-bloques",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bloques en  KiB de pila  ms sin     ms con     ms que suma\ncada SM     en cada SM   derrames   derrames   el ultimo bloque\n     1           60        0.13       0.82         0.82\n     2          120        0.13       1.46         0.64\n     3          180        0.23       2.14         0.68\n     4          240        0.25       2.83         0.69\n     5          300        0.33       3.51         0.68\n     6          360        0.36       4.15         0.64\n",
+      "errores": ""
+    },
+    {
+      "id": "en-sass",
+      "orden": "cuobjdump -sass seis.cubin | sed -nE 's@^ +/\\*([0-9a-f]{4})\\*/ +(.*;) .*@\\1  \\2@p' | grep -E 'c\\[0x0\\]\\[0x28\\]|STL|LDL' | sed -n 1,6p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000  MOV R1, c[0x0][0x28] ;\n0110  STL [R1+0x94], R2 ;\n0650  STL [R1+0xe8], R17 ;\n07d0  STL [R1+0xe4], R24 ;\n0820  STL [R1+0x20], R17 ;\n0870  STL [R1+0x1c], R31 ;\n",
+      "errores": ""
+    },
+    {
+      "id": "parejas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 -Xptxas -v -cubin parejas.cu -o parejas.cubin 2>&1 | c++filt | grep -v time",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ptxas info    : 0 bytes gmem\nptxas info    : Compiling entry function 'mezclar(float const*, float*)' for 'sm_89'\nptxas info    : Function properties for mezclar(float const*, float*)\n    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads\nptxas info    : Used 40 registers, used 0 barriers, 368 bytes cmem[0]\n",
+      "errores": ""
+    }
+  ]
+}

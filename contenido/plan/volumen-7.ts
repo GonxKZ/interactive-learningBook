@@ -2106,7 +2106,6 @@ const c18 = planificar({
     'patrones-de-juegos',
   ],
   hitos: ['ms-1995-gof-posa2-design-patterns'],
-  laboratorios: ['lab11'],
   laminas: ['lam-strategy-en-cinco-formas'],
   instrumentos: ['ins-maquina-de-estados', 'ins-historial-de-ordenes'],
   terminos: ['strategy', 'state', 'observer', 'command', 'requisito-de-subtipo', 'oyente-olvidado'],

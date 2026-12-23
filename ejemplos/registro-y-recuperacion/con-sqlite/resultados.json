@@ -1,0 +1,37 @@
+{
+  "id": "registro-y-recuperacion/con-sqlite",
+  "huella": "87dde0aa7102e0a4c7344809e0eaf240ef705167cde58437409b1e62c505f9c9",
+  "huellas": {
+    "manifiesto": "42fcf8d9b2ff1490b772cf54a66b4ff9ee6f99a605e0ea805da9b847192a0544",
+    "archivos": [
+      {
+        "nombre": "cortado.py",
+        "huella": "0e131c7a5b30180b862644281ceaf811e518255f3da51db08fb06e53f56678a2"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:03.328Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "diario",
+      "orden": "python3 cortado.py DELETE",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de fábrica: delete\na mitad de la transacción\n  banco.db           237568 bytes\n  banco.db-journal   237112 bytes\nal volver: 2000 cuentas que suman 200000\ndespués\n  banco.db           237568 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "wal",
+      "orden": "rm -f banco.db* && python3 cortado.py WAL",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de fábrica: delete\na mitad de la transacción\n  banco.db           237568 bytes\n  banco.db-shm        32768 bytes\n  banco.db-wal       201912 bytes\nal volver: 2000 cuentas que suman 200000\ndespués\n  banco.db           237568 bytes\n  banco.db-shm        32768 bytes\n  banco.db-wal       201912 bytes\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "de-cpl-a-c/tipos",
+  "huella": "072777ceae15379447e6fcaddba6338b7f438685f176fa5abb64aa6824ae3386",
+  "huellas": {
+    "manifiesto": "ecae38515c19f527e4b29d33e82bd2a1304cb156d86dc2e590e166b809ae36c1",
+    "archivos": [
+      {
+        "nombre": "tipos.c",
+        "huella": "3b2fe531794936659fc277728456b6fb36d1cbefad35f6c15de5e3fd5d38059e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:47:23.045Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra tipos.c -o tipos && ./tipos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "función que devuelve puntero a int\npuntero a función que devuelve int\narray de puntero a int\narray de puntero a función que devuelve double\n",
+      "errores": ""
+    }
+  ]
+}

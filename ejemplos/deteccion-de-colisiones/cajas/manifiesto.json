@@ -1,0 +1,131 @@
+{
+  "id": "deteccion-de-colisiones/cajas",
+  "titulo": "Miles de cajas y varias maneras de no compararlas todas",
+  "archivos": [
+    "caja.hpp",
+    "arbol.hpp",
+    "construir.hpp",
+    "parejas.cpp",
+    "rejilla.cpp",
+    "arbol.cpp",
+    "azar.cpp",
+    "construir.cpp",
+    "ordenada.cpp",
+    "mover.cpp",
+    "nodos.cpp",
+    "plaza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "parejas",
+      "titulo": "Todas contra todas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror parejas.cpp -o parejas && ./parejas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40495500"
+        }
+      }
+    },
+    {
+      "id": "rejilla",
+      "titulo": "Con una rejilla, según el lado de la casilla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror rejilla.cpp -o rejilla && ./rejilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "parejas solapadas en todos los casos: 2870"
+        }
+      }
+    },
+    {
+      "id": "plaza",
+      "titulo": "El árbol de una plaza con once cosas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror plaza.cpp -o plaza && ./plaza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "coste: 1916 m2"
+        }
+      }
+    },
+    {
+      "id": "arbol",
+      "titulo": "Con un árbol",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror arbol.cpp -o arbol && ./arbol",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "parejas solapadas: 2870"
+        }
+      }
+    },
+    {
+      "id": "azar",
+      "titulo": "Rayos en todas las direcciones",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0.884 %"
+        }
+      }
+    },
+    {
+      "id": "construir",
+      "titulo": "Partir, juntar o meter de una en una",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror construir.cpp -o construir && ./construir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "999"
+        }
+      }
+    },
+    {
+      "id": "ordenada",
+      "titulo": "Farolas en fila, en orden y revueltas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ordenada.cpp -o ordenada && ./ordenada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2009986"
+        }
+      }
+    },
+    {
+      "id": "margen",
+      "titulo": "Gente que anda, con cajas más grandes de la cuenta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 de 1000"
+        }
+      }
+    },
+    {
+      "id": "ajustar",
+      "titulo": "Ajustar las cajas sin mover las hojas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mover.cpp -o mover && ./mover x",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "quitando y poniendo"
+        }
+      }
+    },
+    {
+      "id": "nodos",
+      "titulo": "Lo que ocupa un nodo y las líneas que se tocan",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror nodos.cpp -o nodos && ./nodos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con índices:        44 bytes"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

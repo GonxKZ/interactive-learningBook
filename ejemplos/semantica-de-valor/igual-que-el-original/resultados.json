@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/igual-que-el-original",
+  "huella": "7717559cf198b5ada38009fa712074492aaa344abf053e492f04b88a36c78b2f",
+  "huellas": {
+    "manifiesto": "d88b89fe85f5431fa9fe3dab2b235ce45fea95b948583a479a439240ffdf62a8",
+    "archivos": [
+      {
+        "nombre": "comparar.cpp",
+        "huella": "6f8db28adc16a417751b17c491520f0fdf373ddaff529a75587448d70cc453a8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:55:48.822Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra comparar.cpp -o comparar && ./comparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un int                          iguales\nun texto                        iguales\nun vector de tres double        iguales\nun double                       iguales\nla raíz cuadrada de -1          distintos\nun vector con esa raíz dentro   distintos\na == b: true, con sitio para 8 y para 5\n",
+      "errores": ""
+    }
+  ]
+}

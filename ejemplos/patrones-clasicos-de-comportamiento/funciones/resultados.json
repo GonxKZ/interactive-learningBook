@@ -1,0 +1,37 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/funciones",
+  "huella": "a8f5e60770ebf12aa3278de5527cdde8647dad2b69ed678f0b6d233021c3d260",
+  "huellas": {
+    "manifiesto": "fe119a34659a021d136441cb9da50a793528dbc35804ea1ba51fa1177502069c",
+    "archivos": [
+      {
+        "nombre": "con_clases.cpp",
+        "huella": "339d9bc4b1c09c51a5ebefa4ef15da437d950d87aff45b5ff50a88114fe9ee8d"
+      },
+      {
+        "nombre": "con_funciones.cpp",
+        "huella": "d97c1094fe3fcb3e9170db353bdb14eaf4996d3157315d239ab91c6a48067a9b"
+      },
+      {
+        "nombre": "comparar.sh",
+        "huella": "4fb7b53815fec1c2b471f4abcedc19af6f4061e09780c98560ff975287696eda"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:41:08.935Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "bash comparar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cielo fondo mar \ncielo:400 fondo:900 mar:650 \nfondo mar cielo \nfondo:900 mar:650 cielo:400 \nfondo mar \nfondo:900 mar:650 \ncon_clases      76 líneas, 10 clases\ncon_funciones   31 líneas, 1 clases\n",
+      "errores": ""
+    }
+  ]
+}

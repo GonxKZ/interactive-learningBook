@@ -1,0 +1,81 @@
+{
+  "id": "semantica-de-valor/probar-un-empujon",
+  "huella": "d0a2cb2bb467dbfd44b91b472fc1b759c7ec5205144f0e1ed1c922199693422b",
+  "huellas": {
+    "manifiesto": "39697273317c0df295c7829dd395e4d3a875e96c3d1320a8de0890dc95e35ceb",
+    "archivos": [
+      {
+        "nombre": "estela.hpp",
+        "huella": "289922b6847c5c939c89af723742e5a685fdc95fd99373b70dfa6cb46349acda"
+      },
+      {
+        "nombre": "con-copia.hpp",
+        "huella": "96ae66fd2a73f9c1e42a19967b86ac12a020238715221f151d6425a616116dd4"
+      },
+      {
+        "nombre": "con-vector.hpp",
+        "huella": "1abdfebe5cbcefb257ebf96cad9049f799872a07997b3621cdde6151c9851bf2"
+      },
+      {
+        "nombre": "probar.cpp",
+        "huella": "b8b93b77e3a804132a5a5a035ad7f24e34ac1ecc07092705b2c65db78c9785b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:57:17.054Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 32.2
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra probar.cpp -o probar && stdbuf -oL ./probar",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "real       10   9.5   8.1\nprueba     10   9.5    99\nreal       10   9.5    99\nla prueba ha terminado\n",
+      "errores": "free(): double free detected in tcache 2\n"
+    },
+    {
+      "id": "avisos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c probar.cpp && clang++ -std=c++23 -Wall -Wextra -c probar.cpp && echo \"ningún aviso\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ningún aviso\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso",
+      "orden": "g++ -std=c++23 -Wdeprecated-copy-dtor -fno-diagnostics-show-caret -c probar.cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "probar.cpp: In function ‘int main()’:\nprobar.cpp:19:25: warning: implicitly-declared ‘constexpr Estela::Estela(const Estela&)’ is deprecated [-Wdeprecated-copy-dtor]\nIn file included from probar.cpp:6:\nestela.hpp:13:5: note: because ‘Estela’ has user-provided ‘Estela::~Estela()’\n"
+    },
+    {
+      "id": "con-copia",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DESTELA='\"con-copia.hpp\"' probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "real       10   9.5   8.1\nprueba     10   9.5    99\nreal       10   9.5   8.1\nla prueba ha terminado\n",
+      "errores": ""
+    },
+    {
+      "id": "con-vector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DESTELA='\"con-vector.hpp\"' probar.cpp -o probar && ./probar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "real       10   9.5   8.1\nprueba     10   9.5    99\nreal       10   9.5   8.1\nla prueba ha terminado\n",
+      "errores": ""
+    }
+  ]
+}

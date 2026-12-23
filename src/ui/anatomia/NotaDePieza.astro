@@ -7,6 +7,7 @@ import { direccionDe } from '#aplicacion/direcciones.ts';
 import type { IndiceDeAnatomia, Pieza } from '#dominio/anatomia/anatomia.ts';
 import { LECTURAS } from '#dominio/anatomia/relacion.ts';
 import { FICHAS_EPISTEMICAS } from '#dominio/epistemologia/categoria.ts';
+import { aTextoPlano } from '#dominio/texto/marcado.ts';
 import { alcanceDe } from '../editorial/alcance.ts';
 import { Marcado } from '../texto/Marcado.tsx';
 
@@ -97,7 +98,7 @@ if (alcance !== null && obra !== undefined) {
               href={direccionDe(`recurso:${cita.recurso}`, import.meta.env.BASE_URL)}
               data-abre={`recurso:${cita.recurso}`}
               data-elemento={`recurso:${cita.recurso}`}
-              data-lugar={cita.lugar}
+              data-lugar={aTextoPlano(cita.lugar, (id) => id)}
             >
               {obra.titulo}
             </a>

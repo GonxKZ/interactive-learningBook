@@ -34,8 +34,11 @@ function manchasDe(lineas: readonly LineaColoreada[]): readonly Mancha[] {
   });
 }
 
-/** Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con algo de sangría. */
+const blancosDe = (texto: string): number => /^[ \t]*/u.exec(texto)?.[0].length ?? 0;
+
+/** Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con una sangría de cuatro. */
 export const PALABRA_LARGA = 36;
+const CON_SANGRIA = 4;
 
 /**
  * Dónde se puede partir una línea: detrás de un espacio y, en una palabra que no cabe en un móvil, detrás de una barra, de
@@ -45,14 +48,15 @@ export function cortesDe(texto: string): ReadonlySet<number> {
   const cortes = new Set<number>();
   for (const { 0: blancos, index } of texto.matchAll(/[ \t]+/gu)) cortes.add(index + blancos.length);
   for (const { 0: palabra, index } of texto.matchAll(/\S+/gu)) {
-    if (palabra.length <= PALABRA_LARGA) continue;
+    const sangria = blancosDe(
+      texto.slice(texto.lastIndexOf('\n', index) + 1, index).replaceAll('\t', '    '),
+    );
+    if (palabra.length + Math.max(0, sangria - CON_SANGRIA) <= PALABRA_LARGA) continue;
     for (const corte of palabra.matchAll(/\/(?=[^/])|\((?=[^)])|(?<!<)<(?![<=>])/gu))
       cortes.add(index + corte.index + 1);
   }
   return cortes;
 }
-
-const blancosDe = (texto: string): number => /^[ \t]*/u.exec(texto)?.[0].length ?? 0;
 
 export function listadoHtml(trozos: readonly Trozo[], lineas: readonly LineaColoreada[]): string {
   const manchas = manchasDe(lineas);

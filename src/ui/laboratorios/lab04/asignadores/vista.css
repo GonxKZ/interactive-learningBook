@@ -1,0 +1,561 @@
+/*
+ * Papel recortado. Lo que ha pedido el programa va en su tinta; lo que cuesta guardarlo, en la del libro; lo que nadie
+ * usa, en papel desnudo. En la tira cada material tiene además su alto, para que se distinga sin color.
+ */
+@layer componentes {
+  .reparto {
+    --papel-puesto: 0 0 0 1px var(--sombra-leve), 0 2px 4px -2px var(--sombra-de-papel);
+    --rayas: repeating-linear-gradient(135deg, var(--tinta-secundaria) 0 1px, transparent 1px 4px);
+    display: grid;
+    gap: 0.375rem;
+    grid-template: 3.375rem auto minmax(2.5rem, 1fr) / minmax(0, 1fr);
+    block-size: min(var(--alto-de-dibujo), 30rem);
+    font-family: var(--letra-codigo);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  .reparto[data-con-mandos] {
+    grid-template-rows: 1.75rem auto minmax(2.5rem, 1fr) auto;
+  }
+
+  .reparto,
+  .reparto * {
+    box-sizing: border-box;
+  }
+
+  .reparto :is(p, i, em, s) {
+    margin: 0;
+    font-style: normal;
+  }
+
+  .reparto :is(strong, b) {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reparto em {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  .reparto small {
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  .reparto .banco__desliza {
+    --contorno: 0px;
+    position: relative;
+    overflow: hidden auto;
+  }
+
+  .reparto [data-pieza]:is([data-senalada], [data-elegida], [data-vecina], :focus-visible) {
+    outline-offset: -2px;
+  }
+
+  /* — El programa ————————————————————————————————————————————————————————————— */
+
+  .reparto__programa {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    align-content: start;
+    padding: 0.125rem 0.25rem;
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .reparto__orden {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+    min-block-size: 1.5rem;
+    padding-inline: 0.25rem;
+    white-space: nowrap;
+  }
+
+  .reparto__orden code {
+    font: inherit;
+  }
+
+  .reparto__orden > :is(em, b) {
+    font-size: 0.6875rem;
+  }
+
+  .reparto__orden[data-marcha='pendiente'] {
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto__orden:is([data-marcha='en-marcha'], [data-marcha='ultima']) {
+    background: var(--acento-suave);
+    print-color-adjust: exact;
+  }
+
+  .reparto__orden[data-marcha='en-marcha'] {
+    box-shadow: inset 0 -2px 0 var(--acento);
+  }
+
+  .reparto__orden[data-fallo] > code {
+    text-decoration: line-through;
+  }
+
+  /* — La tira ——————————————————————————————————————————————————————————————— */
+
+  .reparto__tira {
+    position: relative;
+    display: block;
+    block-size: 2rem;
+    background: var(--papel-hundido);
+    box-shadow: inset 0 0 0 1px var(--linea);
+  }
+
+  .reparto__tira > svg,
+  .reparto__fisica {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: hidden;
+  }
+
+  .reparto__tira[data-sigue]::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    inline-size: 0.375rem;
+    background: conic-gradient(from 45deg at 0 50%, var(--papel-elevado) 90deg, transparent 0) 0 0 / 100%
+      0.5rem;
+  }
+
+  .reparto__papel {
+    fill: var(--papel-elevado);
+  }
+
+  .reparto__tira [data-material='datos'] {
+    fill: var(--acento-suave);
+  }
+
+  .reparto__tira [data-material='cabecera'] {
+    fill: var(--tinta);
+  }
+
+  .reparto__tira :is([data-material='sobra'], [data-material='gestion']) {
+    fill: var(--tinta-secundaria);
+  }
+
+  .reparto__tira [data-material='muerto'] {
+    fill: var(--linea);
+  }
+
+  .reparto__tira [data-material='cortes'] {
+    fill: none;
+    stroke: var(--linea-firme);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reparto__mirado,
+  .reparto__necesita {
+    fill: none;
+    stroke: var(--tinta);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .reparto__necesita {
+    stroke: var(--acento);
+    stroke-dasharray: 4 3;
+  }
+
+  .reparto__tira > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--desde);
+    inline-size: var(--ancho);
+    display: grid;
+    place-items: center;
+    font-weight: var(--peso-fuerte);
+  }
+
+  .reparto__tira > i:not([data-vivo]) {
+    color: var(--tinta-secundaria);
+    text-decoration: line-through;
+  }
+
+  /* — Uno solo —————————————————————————————————————————————————————————————— */
+
+  .reparto__una {
+    display: grid;
+    align-content: start;
+  }
+
+  .reparto__quien {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    align-items: baseline;
+    justify-content: space-between;
+    min-block-size: 1.125rem;
+  }
+
+  .reparto__regla {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding-block-start: 0.4375rem;
+    color: var(--tinta-secundaria);
+    font-size: 0.6875rem;
+  }
+
+  /* La petición más grande que cabría cabe aquí. */
+  .reparto__llave {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-start: var(--desde);
+    inline-size: var(--ancho);
+    block-size: 0.3125rem;
+    border: 1.5px solid var(--tinta);
+    border-block-start: 0;
+  }
+
+  .reparto__fisica {
+    block-size: 0.3125rem;
+    margin-block-start: 1px;
+    background: var(--papel-hundido);
+    fill: var(--tinta);
+  }
+
+  .reparto__cuentas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr));
+    gap: 0.1875rem 0.5rem;
+    padding-block-start: 0.375rem;
+  }
+
+  .reparto__cuentas > span {
+    display: flex;
+    gap: 0.25rem;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+
+  .reparto__cuentas b {
+    margin-inline-start: auto;
+  }
+
+  .reparto__cuentas i {
+    align-self: center;
+    inline-size: 0.5rem;
+    block-size: 0.75rem;
+    border: 1px solid var(--linea-firme);
+    print-color-adjust: exact;
+  }
+
+  .reparto__cuentas [data-material='datos'] {
+    background: var(--acento-suave);
+    border-color: var(--acento);
+  }
+
+  .reparto__cuentas [data-material='sobra'] {
+    background: linear-gradient(var(--tinta-secundaria) 0 0) 0 100% / 100% 50% no-repeat;
+  }
+
+  .reparto__cuentas [data-material='gestion'] {
+    background: linear-gradient(var(--tinta-secundaria) 0 0) 0 100% / 100% 25% no-repeat;
+  }
+
+  /* — Los cinco ————————————————————————————————————————————————————————————— */
+
+  .reparto__cabecera,
+  .reparto__fila {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) 2.125rem 2.375rem 2rem;
+    column-gap: 0.25rem;
+    align-items: center;
+    text-align: end;
+  }
+
+  .reparto__cabecera {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-size: 0.6875rem;
+    font-style: italic;
+    white-space: nowrap;
+  }
+
+  .reparto__cabecera > :first-child {
+    grid-column: 1 / 3;
+    text-align: start;
+    text-indent: 3.25rem;
+  }
+
+  .reparto__fila {
+    min-block-size: 1.5rem;
+  }
+
+  .reparto__fila > strong {
+    text-align: start;
+  }
+
+  .reparto__fila > .reparto__tira {
+    block-size: 1.125rem;
+  }
+
+  .reparto__fila > :last-child {
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto__fila > [data-hay] {
+    color: var(--tinta);
+    font-weight: var(--peso-fuerte);
+    text-decoration: underline 1.5px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* — Los recortes ——————————————————————————————————————————————————————————— */
+
+  .reparto__cerca {
+    background: var(--papel);
+    box-shadow: var(--papel-puesto);
+  }
+
+  .reparto__suyos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    align-items: end;
+    padding: 0.25rem 0.375rem 0.375rem;
+  }
+
+  .reparto__suyos + .reparto__suyos {
+    border-block-start: 1px solid var(--linea);
+  }
+
+  .reparto__rotulo {
+    flex: 1 0 100%;
+    padding-block-start: 0.125rem;
+  }
+
+  .reparto__recorte {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+    white-space: nowrap;
+  }
+
+  /* La dirección en la que empieza, encima de su esquina. */
+  .reparto__recorte > small:first-child {
+    flex: 1 0 100%;
+    padding-block-end: 0.0625rem;
+  }
+
+  .reparto__recorte > :is(strong, span, em, s, small:last-child:not(:first-child)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 1.5rem;
+    padding-inline: 0.25rem;
+    border-block: 1px solid var(--linea-firme);
+    background: var(--papel-elevado);
+  }
+
+  .reparto__recorte > :nth-child(2) {
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .reparto__recorte > :last-child {
+    border-inline-end: 1px solid var(--linea-firme);
+  }
+
+  .reparto__recorte > [data-material] {
+    min-inline-size: 1.5rem;
+    print-color-adjust: exact;
+  }
+
+  .reparto__recorte > [data-material='cabecera'] {
+    background: var(--tinta);
+    color: var(--papel);
+  }
+
+  .reparto__recorte > [data-material='datos'] {
+    background: var(--acento-suave);
+  }
+
+  .reparto__recorte > [data-material='sobra'] {
+    background: var(--rayas) var(--papel-elevado);
+  }
+
+  .reparto__recorte > [data-material='sobra'] > b {
+    padding-inline: 0.125rem;
+    background: var(--papel-elevado);
+    font-weight: var(--peso-normal);
+  }
+
+  .reparto__recorte[data-clase='bloque'] > :is(strong, span) {
+    border-color: var(--acento);
+  }
+
+  .reparto__recorte[data-clase='hueco'] > :not(small:first-child) {
+    border-style: dashed;
+    background: none;
+  }
+
+  .reparto__recorte:is([data-clase='muerto'], [data-clase='gestion']) > :not(small:first-child) {
+    background: var(--papel-hundido);
+    color: var(--tinta-secundaria);
+  }
+
+  .reparto__recorte[data-mirado] > :not(small:first-child) {
+    border-block: 2px solid var(--tinta);
+  }
+
+  .reparto__recorte[data-clase='aparte'] {
+    flex: 0 0 auto;
+  }
+
+  .reparto__recorte[data-clase='aparte'] > * {
+    border-style: solid none;
+    border-color: var(--linea-firme);
+    background: none;
+  }
+
+  .reparto__recorte[data-clase='aparte'] > :first-child {
+    border: 0;
+    padding-inline-start: 0;
+  }
+
+  .reparto__recorte[data-clase='aparte'] > :nth-child(2) {
+    border-inline-start: 1px solid var(--linea-firme);
+  }
+
+  .reparto__pagina {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0.1875rem;
+    align-items: end;
+    padding: 0.1875rem;
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  .reparto__pagina > small {
+    flex: 1 0 100%;
+  }
+
+  /* — Lo que se puede pedir ————————————————————————————————————————————————————— */
+
+  .reparto__mandos {
+    display: grid;
+    grid-auto-columns: minmax(2.75rem, 1fr);
+    grid-auto-flow: column;
+    gap: 0.25rem;
+  }
+
+  .reparto__mandos > button {
+    order: 1000;
+    min-block-size: 2.75rem;
+    padding: 0;
+  }
+
+  .reparto__mandos > .toque {
+    font-family: var(--letra-prosa);
+    white-space: nowrap;
+  }
+
+  .reparto__blanco {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    place-content: center;
+    align-items: baseline;
+    border: 1px dashed var(--linea-firme);
+    background: var(--papel);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .reparto__blanco > span {
+    color: var(--tinta-secundaria);
+    font-family: var(--letra-prosa);
+    font-style: italic;
+  }
+
+  .reparto__mandos > button:disabled {
+    color: var(--tinta-tenue);
+    text-decoration-color: transparent;
+    cursor: default;
+  }
+
+  /* — En papel —————————————————————————————————————————————————————————————— */
+
+  .reparto[data-en-papel] {
+    grid-template-rows: auto;
+    block-size: auto;
+  }
+
+  .reparto[data-en-papel] .banco__desliza {
+    overflow: visible;
+  }
+
+  /* Los recortes de los cinco no caben en una página: impresa, la comparación está en las tiras. */
+  .reparto[data-en-papel][data-varios] .reparto__cerca {
+    display: none;
+  }
+
+  /* — En un teléfono ————————————————————————————————————————————————————————— */
+
+  @container vista (max-width: 25.99rem) {
+    .reparto__blanco:nth-child(4),
+    .reparto__blanco:nth-child(5) {
+      display: none;
+    }
+  }
+
+  /* — A lo ancho de la página ———————————————————————————————————————————————— */
+
+  @container vista (min-width: 26rem) {
+    .reparto {
+      gap: 0.5rem;
+      grid-template-rows: 4.875rem auto minmax(4rem, 1fr);
+      block-size: min(var(--alto-de-dibujo), 32rem);
+    }
+
+    .reparto[data-con-mandos] {
+      grid-template-rows: 3.375rem auto minmax(4rem, 1fr) auto;
+    }
+
+    .reparto__tira {
+      block-size: 3rem;
+    }
+
+    .reparto__cabecera,
+    .reparto__fila {
+      grid-template-columns: 3.75rem minmax(0, 1fr) 2.5rem 2.75rem 2.5rem;
+      column-gap: 0.5rem;
+    }
+
+    .reparto__cabecera > :first-child {
+      text-indent: 4.25rem;
+    }
+
+    .reparto__fila {
+      min-block-size: 1.75rem;
+    }
+
+    .reparto__fila > .reparto__tira {
+      block-size: 1.375rem;
+    }
+
+    .reparto__quien {
+      min-block-size: 1.375rem;
+    }
+
+    .reparto__cuentas {
+      grid-template-columns: repeat(4, auto);
+      gap: 0.25rem 1rem;
+    }
+  }
+}

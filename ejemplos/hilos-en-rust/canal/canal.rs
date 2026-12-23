@@ -27,6 +27,12 @@ impl<T> Emisor<T> {
     fn enviar(self, mensaje: T) {
         // SAFETY: hay un solo emisor y se gasta al enviar. Quien recibe no mira hasta ver `listo`.
         unsafe { *self.0.mensaje.get() = Some(mensaje) };
+    }
+}
+
+impl<T> Drop for Emisor<T> {
+    /// Avisa al irse, haya enviado algo o no.
+    fn drop(&mut self) {
         self.0.listo.store(true, Ordering::Release);
     }
 }
@@ -53,5 +59,9 @@ fn main() {
     println!("{carta}");
     println!("¿las letras siguen en el mismo sitio? {}", carta.as_ptr() as usize == salida);
     hilo.join().unwrap();
+
+    let (emisor, receptor) = canal::<String>();
+    drop(emisor);
+    println!("y si se va sin enviar, {:?}", receptor.recibir());
 }
 // endregion: uso

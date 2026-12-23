@@ -27,6 +27,12 @@ impl<T> Emisor<T> {
     fn enviar(self, mensaje: T) {
         // SAFETY: hay un solo emisor y se gasta al enviar. Quien recibe no mira hasta ver `listo`.
         unsafe { *self.0.mensaje.get() = Some(mensaje) };
+    }
+}
+
+impl<T> Drop for Emisor<T> {
+    /// Avisa al irse, haya enviado algo o no.
+    fn drop(&mut self) {
         self.0.listo.store(true, Ordering::Release);
     }
 }

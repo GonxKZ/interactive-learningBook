@@ -7,7 +7,7 @@
 }
 END {
     print "casillas     carga                    si está  si no está"
-    n = split("nada unordered_map lineal suiza rust rust-con-semilla", tabla, " ")
+    n = split("nada unordered_map lineal suiza suiza-pidiendo rust rust-con-semilla", tabla, " ")
     for (mib = 1; mib <= 64; mib += 63)
         for (d = 7; d <= 14; d += 7)
             for (i = 1; i <= n; i++) {

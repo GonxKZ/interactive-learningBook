@@ -34,7 +34,7 @@
     {
       "id": "resumen",
       "titulo": "La tanda más corta de cada tabla",
-      "orden": "awk -f resumen.awk medidas.txt medidas-rust.txt",
+      "orden": "LC_ALL=C awk -f resumen.awk medidas.txt medidas-rust.txt",
       "espera": {
         "clase": "exito",
         "salida": {

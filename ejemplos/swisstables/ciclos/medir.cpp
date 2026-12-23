@@ -30,6 +30,19 @@ struct Lineal {
 };
 // endregion
 
+// region: pidiendo
+// La misma búsqueda, pidiendo antes las cuatro líneas de parejas del grupo.
+struct Pidiendo {
+    const Suiza<>& t;
+
+    const Par* buscar(u64 k) const {
+        const Par* grupo = &t.casilla[16 * (h1(mezclar(k)) & t.mascara())];
+        for (int i = 0; i < 16; i += 4) __builtin_prefetch(grupo + i);
+        return t.buscar(k);
+    }
+};
+// endregion
+
 struct Nodos {
     std::unordered_map<u64, u64> t;
 
@@ -91,6 +104,7 @@ struct Caso {
         fila("unordered_map", nodos);
         fila("lineal", lineal);
         fila("suiza", suiza);
+        fila("suiza-pidiendo", Pidiendo{suiza});
     }
 };
 

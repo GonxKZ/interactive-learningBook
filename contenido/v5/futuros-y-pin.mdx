@@ -17,7 +17,7 @@ Este programa llama a una función que escribe un saludo:
   </Respuesta>
 </Predice>
 
-En JavaScript, lo que hay antes del primer `await` se ejecuta al hacer la llamada. En Rust no se ejecuta nada, y no es un despiste, porque en la propuesta que añadió `async` se estudió hacerlo como los demás lenguajes y se descartó <F id="10-2018-rfc-2394-async-await" en="«Hot async functions»" />. De esa decisión sale casi todo lo que hay en este capítulo.
+En JavaScript, lo que hay antes del primer `await` se ejecuta al hacer la llamada. En Rust no se ejecuta nada, y no es un despiste, porque en la propuesta que añadió `async` se estudió hacerlo como JavaScript y se descartó <F id="10-2018-rfc-2394-async-await" en="«Hot async functions»" />. De esa decisión sale casi todo lo que hay en este capítulo.
 
 ## Un valor con la función dentro
 
@@ -124,7 +124,9 @@ Una corutina de C++ pide memoria para su estado, y una de Python también. El fu
   </Respuesta>
 </Predice>
 
-Un árbol de funciones `async` que se esperan unas a otras acaba siendo un solo valor, del tamaño del camino más largo. Era lo que se quería. En un servidor con cien mil conexiones, una petición de memoria por cada `await` se notaría.
+Un árbol de funciones `async` que se llaman unas a otras acaba siendo un solo valor, del tamaño del camino más largo. Era lo que se quería, porque en un servidor con cien mil conexiones se notaría una petición de memoria por cada `await`.
+
+La última línea es la excepción. `envuelve` no llama a `lee`, sino que recibe su futuro ya hecho, y ocupa el doble. Lo guarda una vez como parámetro y otra como lo que está esperando, y el compilador no junta los dos sitios.
 
 La cuenta deja de salir cuando una función se espera a sí misma, porque su futuro tendría que contener otro igual:
 
@@ -264,7 +266,7 @@ Al cerrarse el bloque, Grace se borra de la cartelera antes de que su sitio sea 
 
 <Desarrolla tema="historia-de-pin" />
 
-El primer intento fue un rasgo, `Move`. Los tipos que no lo tuvieran no se podrían mover después de haberles sacado una referencia, y de comprobarlo se encargaría el compilador. Llegó a estar hecho en una rama. El problema era lo que ya había. `mem::swap` mueve dos valores a partir de dos `&mut`, y estaba escrito sin pedir `Move`, porque cuando se escribió no existía. Añadirlo a esa función y a muchas otras habría roto programas que funcionaban <F id="10-2024-without-boats-pin" en="«?Move»" />.
+El primer intento fue un rasgo, `Move`. Los tipos que no lo tuvieran no se podrían mover después de haberles sacado una referencia, y de comprobarlo se encargaría el compilador. Llegó a estar hecho en una rama. El problema era lo que ya había. `mem::swap` mueve dos valores a partir de dos `&mut`, y estaba escrito sin pedir `Move`, porque cuando se escribió no existía. Se pensó en darlo por supuesto y que lo quitara quien no lo necesitase, como se hace con `Sized`. Tampoco se podía, porque lo que devuelven un `Deref`, un iterador o una función se da por movible en todo el código que ya existe, y cambiar eso lo habría roto <F id="10-2024-without-boats-pin" en="«?Move»" />.
 
 Así que se le dio la vuelta. En vez de una propiedad de los tipos, <Hito id="ms-2018-rust-pin-async-vs-cuda-pinned">un puntero nuevo</Hito>, con sus propias reglas, que no tocaba nada de lo anterior. La propuesta es de febrero de 2018, y no cambiaba el sistema de tipos <F id="10-2018-rfc-2349-pin" en="«Guide-level explanation»" />.
 
@@ -301,11 +303,11 @@ Hay dos maneras de defenderse. Una es no dejar nada a medias durante una espera,
 
 <Desarrolla tema="pinned-de-cuda" />
 
-*Pinned* también sale en los programas para tarjetas gráficas, y es otra cosa. Cuando un programa pide memoria, el sistema puede llevarse sus páginas al disco o cambiarlas de sitio en la memoria física, y el programa no se entera, porque sus direcciones virtuales no cambian. La tarjeta no puede copiar directamente de una memoria así. Con `cudaMallocHost` se pide una que el sistema se compromete a dejar quieta, y a esa la llaman *pinned*, o <T id="memoria-fijada" adelanto="memoria de la CPU que el sistema se compromete a no mover mientras el programa la tenga">memoria fijada</T>. Si los datos están en memoria corriente, la biblioteca los copia antes a un trozo fijado suyo <F id="10-2012-nvidia-how-to-optimize-data-transfers-cuda-pinned-memory" en="«Pinned Host Memory»" />.
+*Pinned* también sale en los programas para tarjetas gráficas, y es otra cosa. Cuando un programa pide memoria, el sistema puede llevarse sus páginas al disco o cambiarlas de sitio en la memoria física, y el programa no se entera, porque sus direcciones virtuales no cambian. En 2012, NVIDIA explicaba que la tarjeta no puede leer directamente de una memoria así, y que con `cudaMallocHost` se pide una que el sistema se compromete a dejar quieta, y a esa la llaman *pinned*, o <T id="memoria-fijada" adelanto="memoria de la CPU que el sistema se compromete a no mover mientras el programa la tenga">memoria fijada</T>. Si los datos están en memoria corriente, la biblioteca los copia antes a un trozo fijado suyo <F id="10-2012-nvidia-how-to-optimize-data-transfers-cuda-pinned-memory" en="«Pinned Host Memory»" />.
 
 <Lamina id="lam-dos-pinned" />
 
-En aquel artículo, de 2012, con ella se iba a más del doble de velocidad en el portátil de su autor. Con un equipo de ahora depende mucho del tamaño de lo que se copie, y las medidas están en <C id="cruzar-el-bus">Cruzar el bus</C>.
+En aquel artículo, con ella se iba a más del doble de velocidad en el portátil de su autor. Con un equipo de ahora depende mucho del tamaño de lo que se copie, y medirlo es cosa de <C id="cruzar-el-bus">Cruzar el bus</C>.
 
 Un valor con un `Pin` puede estar en una página que el sistema se acaba de llevar al disco. Cuando vuelva, estará en la misma dirección virtual, que es la que guardaba. Y en memoria pedida con `cudaMallocHost` se puede mover un valor de Rust y dejarlo roto.
 

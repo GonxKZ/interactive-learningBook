@@ -1,0 +1,574 @@
+Dos servidores guardan los mismos archivos. Uno manda y el otro copia, porque si escribieran los dos a la vez se estropearían los datos. Se mandan un latido cada poco, y si uno deja de oír al otro le ordena que se apague, por si acaso, y se pone a mandar él.
+
+<Predice id="la-red-pierde-mensajes" pregunta="¿Cómo puede acabar la pareja si la red empieza a perder algún mensaje que otro?">
+  <Opcion>Manda uno, porque al otro lo ha apagado</Opcion>
+  <Opcion>A lo peor se apagan los dos, pero no mandan dos a la vez</Opcion>
+  <Opcion correcta>Puede que manden los dos, y puede que no quede ninguno</Opcion>
+  <Respuesta>
+  La orden de apagarse va por la misma red que está fallando, así que también se puede perder, y entonces los dos siguen encendidos y los dos creen que mandan. Y si han dejado de oírse a la vez y las dos órdenes llegan, se apagan los dos.
+  </Respuesta>
+</Predice>
+
+Son cuatro mensajes, un latido de cada uno y una orden de cada uno. Esto es lo que pasa según los que se pierdan:
+
+<Salida ejemplo="paxos/replicas" paso="parejas" />
+
+La pareja existió. La cuenta el libro de Google sobre cómo mantener servicios en marcha, y la maniobra tiene hasta nombre, STONITH, que son las siglas en inglés de «dispárale al otro en la cabeza». El libro dice que es lo corriente en la industria y que la idea no se sostiene <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Case Study 1: The Split-Brain Problem»" />.
+
+## La orden va por la red que falla
+
+<Desarrolla tema="cerebro-dividido" />
+
+Que haya dos mandando se llama <Define id="cerebro-dividido">cerebro dividido</Define>. A cada servidor le ha llegado lo mismo, silencio, y <C id="limites-de-lo-distribuido">desde fuera no se distingue</C> una máquina muerta de una red que va mal. Alargar el plazo hace que se equivoquen menos veces, aunque no lo quita, y a cambio el día que uno se muera de verdad se tardará más en sustituirlo.
+
+El fallo está en que cada uno decide solo. Elegir quién manda es hacer que varias máquinas digan el mismo nombre, y eso es un <T id="consenso">consenso</T>, que con latidos y plazos no se resuelve <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Case Study 1: The Split-Brain Problem»" />. El mismo libro cuenta el caso de un buscador cuyas máquinas se encontraban unas a otras y elegían un jefe, hasta que se partió la red, cada mitad eligió al suyo y las dos se pusieron a aceptar escrituras y borrados <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Case Study 3: Faulty Group-Membership Algorithms»" />.
+
+Supón que para mandar hiciera falta el permiso de más de la mitad de un grupo, y que nadie pudiera dárselo a dos a la vez. No podría haber dos mandando, porque entre los permisos de uno y los del otro sumarían más gente de la que hay. En un grupo de dos, más de la mitad son los dos, y si se apaga uno el otro no puede hacer nada, así que el grupo tiene que ser de tres por lo menos.
+
+Falta saber cómo se pide y cómo se da ese permiso cuando los mensajes se pierden, llegan tarde o llegan dos veces, y cuando quien lo dio se apaga a continuación. De eso va el capítulo.
+
+## La misma lista para todas
+
+<Desarrolla tema="maquina-de-estados-replicada" />
+
+Antes conviene ver qué se quiere elegir, que rara vez es un nombre. Un banco tiene las cuentas en varias máquinas. Ana tiene 100 euros y llegan tres órdenes. La primera le ingresa 50, la segunda pasa 100 de Ana a Bea, y la tercera pasa 80 de Ana a Caro. Cada máquina hace esto con cada orden:
+
+<Codigo ejemplo="paxos/replicas" archivo="ordenes.py" region="banco" />
+
+No mira el reloj ni tira un dado, así que con las mismas cuentas y la misma orden sale siempre lo mismo, y dos máquinas que empiezan iguales y hacen lo mismo en el mismo orden acaban iguales. El orden hay que respetarlo:
+
+<Salida ejemplo="paxos/replicas" paso="ordenes" />
+
+Hay dos finales, porque Ana tiene para uno de los dos pagos y cobra el que llegue antes. Si a una máquina le llegan las órdenes de una manera y a otra de otra, cada una sigue con un saldo distinto y ninguna de las dos lo sabe.
+
+Un servicio hecho con copias que aplican la misma lista es una <Define id="maquina-de-estados-replicada">máquina de estados replicada</Define> <F id="16_pap_2001_lamport_paxos_made_simple" en="§3, p. 11" />. El estado puede ser cualquier cosa, también una base de datos entera. Solo se pide que una orden no dependa de nada que cada copia vea a su manera. Si hace falta la hora, la apunta en la orden quien la recibe, y todas usan esa.
+
+Leer el saldo también es una orden, una que no cambia nada. Al ponerla en la lista se sabe qué hay antes y qué hay después, y el saldo que sale es el de ese punto <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Distributed State Machines»" />.
+
+Hemos cambiado un problema por otro, porque donde había que copiar saldos ahora hay que ponerse de acuerdo en cuál es la orden 1, cuál la 2 y cuál la 3. Durante medio capítulo vamos a decidir una sola, y las demás vendrán después casi gratis.
+
+## Un parlamento al que nadie iba del todo
+
+<Desarrolla tema="el-parlamento-de-paxos" />
+
+Leslie Lamport mandó la solución a una revista en 1990 y se publicó en 1998 <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Consensus by Paxos»" />. La contó como si fuera arqueología. En la isla griega de Paxos hubo un parlamento, y como todos tenían negocios que atender y nadie quería pasarse la vida en él, los legisladores entraban y salían de la cámara cuando les parecía. Tampoco había quien quisiera ser secretario, así que cada uno llevaba su propio cuaderno, escrito con tinta que no se borraba, y en él apuntaba los decretos con su número <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="§1.1-1.2, p. 3" />.
+
+Se hablaban por mensajeros. Un mensajero no cambiaba lo que llevaba, pero podía olvidar que ya lo había entregado y entregarlo otra vez, irse seis meses de viaje antes de llevarlo o no volver nunca <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="§1.3, p. 5" />.
+
+Pon una máquina donde dice legislador, un disco donde dice cuaderno y una red donde dice mensajeros. Lo que pedían los de la isla es lo que pedimos nosotros, que no haya dos cuadernos con cosas distintas en el mismo número. El ejemplo del artículo es un grupo que aprueba el decreto 37, que prohíbe pintar en las paredes de los templos, y se va a un banquete. Entra otro grupo que no sabe nada y aprueba, también con el 37, la libertad de expresión artística <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="§1.2, p. 4" />.
+
+La broma llegó hasta la revista. Al principio hay una nota en la que se dice que el manuscrito apareció detrás de un archivador de la redacción, y que al autor no se le puede localizar porque anda haciendo trabajo de campo por las islas griegas <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="p. 2" />.
+
+En 2001 Lamport reconoció que a muchos lectores aquello les había sonado a griego y volvió a contarlo sin isla. El resumen de ese segundo artículo es una sola frase, que dice que el algoritmo de <Define id="paxos">Paxos</Define>, explicado en inglés corriente, es muy sencillo <F id="16_pap_2001_lamport_paxos_made_simple" en="pp. 2 y 4" />. Vamos a seguir ese, y volveremos a la isla cuando tenga algo que añadir. Si es sencillo o no lo podrás decir tú dentro de un rato. El algoritmo cabe en unas veinte líneas, y lo que cuesta es ver que no sobra ninguna.
+
+## Quien propone, quien acepta y quien se entera
+
+<Desarrolla tema="tres-papeles" />
+
+Hay tres papeles, y cada uno tiene que acordarse de algo distinto <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.1, p. 4" />:
+
+- El **proponente** quiere que se elija algo y lo pide. Usa un número en cada intento y no puede repetirlo, así que recuerda el más alto que ha usado <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.5, p. 11" />.
+- El **aceptador** vota. Recuerda el número más alto que ha prometido y la última propuesta que ha aceptado. Enseguida veremos para qué.
+- El **aprendiz** quiere saber qué se ha elegido. Si lo olvida puede volver a preguntar.
+
+En un sistema de verdad cada máquina suele hacer los tres. Se cuentan por separado porque lo que no puede faltar son los aceptadores. Da igual cuántos proponentes haya, o que se mueran todos y aparezca otro.
+
+También hay que decir qué puede ir mal. Las máquinas van a la velocidad que quieren, se paran y a veces vuelven. Los mensajes tardan lo que sea, se pierden y llegan repetidos. Lo que no pasa es que un mensaje llegue cambiado o que una máquina mienta <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.1, p. 5" />. Si pueden mentir hace falta otro algoritmo, el de <C id="fallos-bizantinos" />. Y como todas pueden apagarse un momento después de elegir, cada una tiene que poder guardar algo que siga ahí al volver.
+
+A cambio se piden tres cosas. Que lo elegido lo haya propuesto alguien, que se elija una sola cosa, y que nadie crea que algo está elegido si no lo está. Fíjate en lo que falta. No se pide que salga lo mejor, ni lo primero que se propuso, ni lo que quería la mayoría, porque al banco le da igual cuál sea la orden 1 mientras sea la misma en todas partes.
+
+## Más de la mitad
+
+<Desarrolla tema="una-mayoria-de-aceptadores" />
+
+Con un aceptador solo es muy fácil, porque se queda con lo primero que le llegue. El día que se apague nadie sabrá qué eligió <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, p. 5" />. Con cinco, y pidiendo el voto de los cinco, es peor todavía, porque ahora basta con que se apague uno cualquiera.
+
+Así que se pide más de la mitad. De cinco, tres, y se pueden apagar dos. Con menos no vale, porque si bastaran dos votos, Ana podría conseguir los de A y B mientras Bea consigue los de D y E, y habría dos cosas elegidas. Con tres para cada una tendría que haber seis:
+
+<Ecuacion id="ec-dos-mayorias" />
+
+En ese que se repite está todo Paxos. Ana puede haberse muerto hace una hora y Bea no saber ni que existía. Si Ana consiguió su mayoría, cuando Bea reúna la suya habrá en ella alguien que votó a Ana, y solo tiene que preguntarle.
+
+La mitad se cuenta sobre todo el grupo, con los apagados incluidos, porque si alguien ve solo a dos de cinco y hace la cuenta con esos dos, ha vuelto a la pareja del principio.
+
+Queda un problema. Si cada aceptador pudiera votar una sola vez, los votos se podrían repartir mal, dos para el rojo, dos para el azul y el quinto apagado. Nadie llega a tres, nadie puede cambiar, y ahí se queda para siempre. Hay que dejar que un aceptador vote más de una vez <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, p. 5" />. Y en cuanto se deja, se pueden elegir dos cosas. Lo que viene ahora es para que no pase.
+
+## Apretar una condición hasta que se pueda programar
+
+<Desarrolla tema="invariantes-de-paxos" />
+
+Cada propuesta lleva un número además de lo que propone, y no hay dos con el mismo. Para eso no hace falta hablar con nadie. Entre cinco proponentes, uno usa el 1, el 6, el 11 y los que siguen de cinco en cinco, otro el 2, el 7, el 12, y así <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.5, p. 11" />. Un valor está elegido cuando una mayoría ha aceptado la misma propuesta, con el mismo número.
+
+Pueden acabar elegidas varias propuestas mientras todas lleven el mismo valor. Lamport parte de ahí y va apretando la frase <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, pp. 5-7" />. Empieza por P1, que dice que un aceptador tiene que aceptar la primera propuesta que le llegue, porque si no, con un proponente solo, podría no elegirse nada.
+
+Ahora digamos que se ha elegido el rojo. P2 pide que todas las propuestas que se elijan con un número más alto lleven también el rojo. Es justo lo que queremos, y no dice cómo se consigue.
+
+P2a pide algo más, que lleven el rojo todas las que acepte alguien con un número más alto. Con eso se cumple P2, porque para elegir una propuesta alguien la tiene que aceptar. Pero choca con P1, porque un aceptador que llevaba un rato apagado puede volver sin saber nada del rojo, encontrarse con que lo primero que le llega es el azul y tener que aceptarlo.
+
+Así que P2b va un paso más atrás y pide que lleven el rojo todas las que haga alguien con un número más alto. La obligación pasa a quien propone, y solo falta que se entere de que hay un rojo.
+
+De eso se encarga P2c. Para proponer algo con el número n hay que tener detrás una mayoría en la que pase una de estas dos cosas. O nadie de ella ha aceptado nada con un número menor que n, o lo que se propone es lo que lleva la más alta de las que han aceptado con números menores.
+
+Esta ya se puede programar, porque dice a quién hay que preguntar y qué hay que hacer con lo que contesten. Y basta con ella. Supón que el rojo se eligió con el 4. Quien proponga con el 5 tiene detrás una mayoría, en ella hay alguien que aceptó el 4, y por debajo del 5 no hay nada más alto. Así que propone el rojo. Quien use el 6 encontrará por lo menos ese 4, o quizá un 5, y los dos son rojos. Con el 7 pasa lo mismo, y con todos los que vengan <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, pp. 6-7" />.
+
+También se ve por qué hay que mirar el número más alto. Entre lo que cuentan los aceptadores puede haber un azul que alguien aceptó con el 2 y que no llegó a elegirse, y los números dicen cuál de los dos cuenta.
+
+## Antes de proponer, preguntar
+
+<Desarrolla tema="fase-de-preparar" />
+
+Hay una trampa. Bea pregunta con su número, un aceptador le dice que no tiene nada, y un momento después acepta algo de Ana con un número más bajo. Bea haría su propuesta fiándose de algo que ya no es verdad. Necesitaría saber el futuro, y como no puede hace que se lo prometan. Al preguntar pide también que no se acepte nada más con un número menor que el suyo <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, p. 7" />.
+
+Esa pregunta es la primera fase. El proponente manda «prepara» y un número a una mayoría, sin decir todavía qué quiere proponer. Este es el aceptador entero:
+
+<Codigo ejemplo="paxos/una-decision" archivo="aceptador.py" region="aceptador" />
+
+En `prepara`, si el número es mayor que todos los que ha prometido, promete, y de paso cuenta qué propuesta tiene aceptada. Si no lo es, se calla. Callarse no estropea nada, porque para quien espera es lo mismo que un mensaje perdido. Aun así conviene decirle que ya hay un número más alto, para que lo deje <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, p. 9" />.
+
+`acepta` es de la segunda fase. Dice que sí si no ha prometido un número mayor. También sube lo prometido, y esa línea parece de adorno. Más abajo se ve qué pasa sin ella.
+
+Las dos cosas que recuerda tienen que estar en el disco antes de que salga la respuesta <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.5, p. 11" />. Este las tiene en la memoria, y arreglarlo es un ejercicio.
+
+Dan ganas de saltarse la primera fase, porque no elige nada y cuesta un viaje de ida y vuelta, sobre todo cuando quien propone acaba de llegar y cree que está solo. Es cuando más falta le hace, porque no sabe qué dejó a medias el que estaba antes.
+
+## Lo que toca proponer
+
+<Desarrolla tema="fase-de-aceptar" />
+
+Ana quiere el rojo. Ha preguntado con el 1 a A, B y C, ninguno tenía nada, y ha empezado a repartir su propuesta. De momento solo le ha llegado a C, que la ha aceptado. Bea quiere el azul y no sabe nada de Ana. Pregunta con el 2 a C, D y E.
+
+<Predice id="que-propone-bea" pregunta="¿Qué tiene que proponer Bea si D y E le dicen que no tienen nada y C le dice que tiene el rojo con el 1?">
+  <Opcion>El azul, porque el rojo solo lo tiene uno de cinco</Opcion>
+  <Opcion>Nada, hasta que Ana acabe o lo deje</Opcion>
+  <Opcion correcta>El rojo, aunque puede que no esté elegido</Opcion>
+  <Respuesta>
+  No lo está, y lo sabemos nosotros porque vemos a los cinco. Bea ha oído a tres. Si A y B también tuvieran el rojo, con C serían tres, y ella vería exactamente lo mismo que ve ahora. Como no puede distinguir los dos casos, propone lo que vale en ambos. Esperar a Ana tampoco sirve, porque podría estar muerta.
+  </Respuesta>
+</Predice>
+
+Qué se propone se decide en cinco líneas:
+
+<Codigo ejemplo="paxos/una-decision" archivo="aceptador.py" region="proponente" />
+
+El proponente solo pone lo suyo si todas las promesas vienen vacías. Después manda «acepta», con su número y ese valor, y si una mayoría dice que sí queda elegido. La mayoría puede ser otra que la de las promesas <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, p. 8" />. Esta es la historia entera:
+
+<Secuencia id="sec-el-rojo-que-encontro-bea" />
+
+Y esto es lo que va quedando apuntado en cada aceptador:
+
+<Salida ejemplo="paxos/una-decision" paso="dos" />
+
+Al final llegan los mensajes de Ana que se habían quedado por el camino. A y B no le han prometido nada a Bea y los aceptan. D y E no pueden. Da lo mismo, porque a esas alturas todas las propuestas que hay son rojas.
+
+Bea ha trabajado para que saliera lo que quería Ana, y ha hecho lo correcto. Si le importa el azul, tendrá que pedirlo para la posición siguiente de la lista.
+
+Aquí tienes el momento en que Bea ha reunido las promesas y todavía no ha propuesto. Mira qué sabe C que no sabe nadie más:
+
+<Lamina id="lam-dos-fases-de-paxos" />
+
+## Quitar una regla y ver qué pasa
+
+<Desarrolla tema="invariantes-de-paxos" />
+
+Una demostración convence mientras se lee. Para fiarse un poco más se puede hacer que un programa busque el fallo. Este tiene tres aceptadores y dos proponentes, y prueba todos los órdenes en que pueden llegar los mensajes. Un mensaje que ha salido se puede entregar ahora, dentro de un rato, varias veces o nunca, y así entran los retrasos, los repetidos y las pérdidas:
+
+<Codigo ejemplo="paxos/una-decision" archivo="explorar.py" region="explora" />
+
+Se ejecuta con el algoritmo como es, y después quitándole una regla cada vez. Si con dos proponentes no se rompe, se prueba con un tercero, que quiere el verde:
+
+<Salida ejemplo="paxos/una-decision" paso="todas" />
+
+Con todas las reglas no se eligen dos valores en ninguno de los estados. Con eso no queda demostrado que valga para cinco máquinas o para veinte números, y para eso está el razonamiento de antes. Lo que sí queda demostrado es que las reglas quitadas hacían falta, porque de cada una hay una historia que acaba mal, y como el programa mira primero los estados más cercanos es la más corta que hay.
+
+Una de las más cortas es la de no preparar:
+
+<Salida ejemplo="paxos/una-decision" paso="sin-preparar" />
+
+Los aceptadores no han hecho nada prohibido. A y B aceptaron el 1 cuando llegó y después el 2, que es mayor. Si el 2 hubiera preguntado, A o B le habrían contado lo del rojo.
+
+La que más cuesta ver es «al aceptar no promete». Le hemos quitado a `acepta` la línea que parecía de adorno:
+
+<Salida ejemplo="paxos/una-decision" paso="no-sube" />
+
+El azul queda elegido en el paso 9, con los votos de B y C. Pero a C no le había llegado ningún «prepara», así que no ha prometido nada. En el paso 10 le llega el rojo con el 1, un mensaje viejísimo, lo acepta y lo apunta encima del azul. Cuando el 3 pregunta, C ya no se acuerda del azul.
+
+En el artículo de Lamport esa línea no está, y su algoritmo es correcto. Allí el aceptador recuerda la propuesta de número más alto que ha aceptado, y no la última <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.2, p. 8" />. C se habría quedado con el azul. Es la penúltima fila de la tabla, y tampoco falla. Se puede hacer de las dos maneras, y lo que no se puede es coger media de cada una. Es un error fácil de cometer, porque «la última» y «la más alta» son la misma mientras ningún mensaje llegue tarde.
+
+Reparte tú los mensajes y busca más:
+
+<Instrumento id="ins-dos-proponentes" />
+
+## Estar elegido y que se sepa
+
+<Desarrolla tema="aprender-el-valor" />
+
+En la historia de Bea el rojo quedó elegido cuando lo aceptó el tercero de los suyos. En ese instante no lo sabía nadie. Bea se enteró un poco después, al volver las respuestas.
+
+Hay varias maneras de que se enteren los aprendices <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.3, pp. 9-10" />. La más directa es que cada aceptador, cuando acepta algo, se lo diga a todos. Se tarda un solo viaje y hay un mensaje por cada pareja, que con cinco aceptadores y cinco aprendices son 25. La más barata es decírselo a uno, que cuando ha contado tres avisa a los demás. Son 10 mensajes y un viaje más, y si ese uno se apaga no se entera ninguno. En medio está decírselo a dos o tres. En la práctica ese uno suele ser el que propuso, que ya estaba esperando las respuestas.
+
+Como los mensajes se pierden, puede haber algo elegido sin que lo sepa nadie, y preguntar a los aceptadores no siempre lo aclara. Dos dicen que aceptaron el rojo, dos dicen que no tienen nada, y el quinto está apagado. Si lo había aceptado, el rojo está elegido, y eso solo lo sabe él.
+
+Lo que se hace es proponer otra vez. Alguien coge un número nuevo y sigue las dos fases como siempre. Si había algo elegido, las promesas le obligan a proponer eso mismo, y cuando acaba ya se sabe qué es. Ni siquiera hace falta que quiera proponer algo.
+
+## Dos que se quitan el turno
+
+<Desarrolla tema="progreso-y-lider" />
+
+Hasta aquí nadie ha dicho que esto acabe. Mira lo que pasa si Ana y Bea se cruzan de mala manera:
+
+<Secuencia id="sec-dos-que-se-quitan-el-turno" />
+
+Cada una consigue sus promesas, y al conseguirlas anula las de la otra. Pueden seguir así para siempre, sin equivocarse y sin decidir nada. Un consenso que no se equivoca no puede además prometer que acaba, que es lo que dice la <T id="imposibilidad-flp">imposibilidad de FLP</T>, y Paxos no se libra.
+
+¿Pasa de verdad, o hay que buscarlo? Hemos simulado cinco aceptadores con mensajes que tardan entre 5 y 50 milisegundos. En unas filas, quien pierde el turno vuelve enseguida con un número más alto. En las otras espera primero un rato al azar, cada vez entre más:
+
+<Codigo ejemplo="paxos/una-decision" archivo="duelo.py" region="esperas" />
+
+Son 200 pruebas por fila:
+
+<Salida ejemplo="paxos/una-decision" paso="duelo" />
+
+Con dos que vuelven enseguida ya se nota. Con diez, la mitad de las veces se tarda más de diez segundos en hacer algo que uno solo suele hacer en 121 milisegundos, y en cuatro de las 200 pasa un minuto sin que se elija nada. La espera al azar lo arregla casi todo, porque tarde o temprano uno se queda solo el tiempo que necesita.
+
+Lo mejor es que haya uno solo desde el principio. A ese se le llama <Define id="proponente-distinguido">proponente distinguido</Define>, o líder, y los demás le pasan lo que quieren proponer. Si llega a hablar con una mayoría y usa un número bastante alto, acaba <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.4, p. 10" />.
+
+Parece que hemos vuelto al principio, porque para elegir al líder hace falta otro consenso. La diferencia es que aquí se puede uno equivocar. Si durante un rato hay dos líderes, lo peor que puede pasar es el duelo de antes, y si no hay ninguno, que se espera. No se van a elegir dos valores en ningún caso. Por eso al líder se le puede elegir con latidos y con plazos, como hacían los dos servidores de los archivos, y lo que allí estropeaba datos aquí solo cuesta tiempo.
+
+En la isla, el presidente era el último por orden alfabético de los que estaban en la cámara. No se sabe cómo lo averiguaban, dice el artículo, pero habría bastado con que cada uno mandara su nombre a los demás cada poco y se diera por presidente quien llevara un rato sin recibir uno posterior al suyo. Lamport lo compara con un país donde unos creen que ha ganado las elecciones un candidato y otros que ha ganado el otro. Allí sería un caos. En Paxos dos presidentes solo pueden hacer que se vaya más despacio <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="§2.4, p. 15" />.
+
+Lo que no se puede quitar es el tiempo. Para elegir a alguien de forma que a la larga acabe habiendo uno, hay que usar plazos o hay que usar el azar <F id="16_pap_2001_lamport_paxos_made_simple" en="§2.4, p. 10" />. La regla es usarlos solo para decidir quién lo intenta, y nunca para decidir qué se elige.
+
+## Una decisión detrás de otra
+
+<Desarrolla tema="multi-paxos" />
+
+Lo que se elige con Paxos ya no se cambia, y un banco necesita elegir la orden 1, la 2 y todas las que vengan. Se hace un Paxos para cada posición de la lista. A eso se le llama <Define id="multi-paxos">Multi-Paxos</Define>, y es útil porque la primera fase se paga una sola vez.
+
+El «prepara» no dice qué se quiere proponer. Entonces un líder puede preguntar antes de tener nada que pedir, y puede hacerlo de una vez para todas las posiciones que falten, hasta el infinito, con un solo número <F id="16_pap_2001_lamport_paxos_made_simple" en="§3, p. 13" />. El aceptador también cambia poco. Tiene una promesa para toda la lista, y guarda lo aceptado de cada posición:
+
+<Codigo ejemplo="paxos/registro" archivo="aceptador.py" region="aceptador" />
+
+La respuesta es corta, porque solo cuenta las posiciones donde ha aceptado algo, que son unas pocas. A partir de ahí, y mientras nadie prometa un número mayor, el líder manda «acepta» con cada orden que le llega. Un viaje de ida y vuelta por orden.
+
+Los apuros vienen cuando el líder se muere y otro ocupa su sitio. El artículo pone un ejemplo con números y lo hemos programado <F id="16_pap_2001_lamport_paxos_made_simple" en="§3, pp. 12-13" />. El líder nuevo sabe las órdenes de la 1 a la 134, la 138 y la 139. El viejo había mandado la 135 y la 140, que llegaron a unos sí y a otros no. La 136 y la 137 se perdieron enteras. El nuevo pregunta a B, D y E:
+
+<Codigo ejemplo="paxos/registro" archivo="relevo.py" region="relevo" />
+
+<Salida ejemplo="paxos/registro" paso="relevo" />
+
+La 135 la tenía D, así que hay que proponerla otra vez. La 140 solo la había aceptado E, con lo que no estaba elegida, y se propone igual por lo mismo que Bea propuso el rojo. Un líder nuevo que se saltara la primera fase pondría en esos sitios lo que le pidiera el siguiente cliente.
+
+En la 136 y la 137 no hay nada. Se podrían guardar para las dos órdenes siguientes, pero mientras tanto no se puede aplicar la 138, aunque se sepa, porque va detrás. Se rellenan con una orden que no hace nada. En la isla era un decreto tradicional que declaraba los idus de febrero día nacional de la aceituna, y que a nadie le importaba lo más mínimo <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="§3.1, p. 17" />.
+
+Los huecos aparecen porque el líder no espera, y puede mandar la 142 antes de saber si la 141 está elegida. Cuanto más se le deje adelantarse más huecos habrá que rellenar el día que falle, así que se pone un tope <F id="16_pap_2001_lamport_paxos_made_simple" en="§3, p. 13" />.
+
+## Lo que falta para que funcione
+
+<Desarrolla tema="lo-dificil-de-implementarlo" />
+
+Con lo anterior no se puede montar un servicio todavía. Hay quien se ha burlado del título del artículo de 2001, «Paxos explicado de forma sencilla», publicando otros sobre lo que cuesta llevarlo a la práctica <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Paxos Made Pretty Hard»" />. Casi todo lo que falta es decidir qué se hace cuando algo no llega.
+
+Para empezar, hay que insistir sin pasarse. Si se pierde un «acepta», el líder tiene que mandarlo otra vez. Aquí hay un líder, cinco réplicas y mil órdenes, y se pierde uno de cada veinte mensajes. En la red con atasco, durante un segundo todo tarda cien veces más:
+
+<Salida ejemplo="paxos/registro" paso="tormenta" />
+
+El trabajo es el mismo en las cuatro filas. Quien insiste cada 20 milisegundos manda once veces más mensajes, y los manda cuando la red ya no puede con los que tiene. Doblar la espera en cada intento lo deja en menos de la tercera parte.
+
+Después hay que hacer que se enteren todas. Cuando una orden está elegida, el líder avisa a las réplicas para que la apliquen. Si avisa una sola vez, pasa esto:
+
+<Salida ejemplo="paxos/registro" paso="decidido" />
+
+Cada réplica sabe unas 950 de las mil, y ha aplicado 15 como mucho. Como tienen que ir en orden, la primera que falta para a todas las de detrás. Se arregla en cuanto cada una le pregunta de vez en cuando a otra por las que no tiene:
+
+<Codigo ejemplo="paxos/registro" archivo="grupo.py" region="replica" />
+
+También hay que poder ponerse al día. Una réplica que ha estado apagada una semana no va a pedir millones de órdenes de una en una. Se le da una copia del estado y las órdenes que hayan venido después. Así también se puede tirar la parte vieja de la lista, que si no crece hasta llenar la memoria <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Consistent Memory Usage»" />.
+
+Y arrancar. Una máquina que se enciende y no ve a nadie podría pensar que es la primera y fundar un grupo, y si lo que pasa es que hay un corte ya son dos. Es más seguro que lo funde una persona, una vez <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Seed»" />.
+
+Queda lo más delicado, que es cambiar quién está en el grupo, porque todas tienen que contar la mayoría sobre las mismas máquinas. Lamport propone meter el cambio en la propia lista, como una orden más, que empieza a valer unas cuantas posiciones después <F id="16_pap_2001_lamport_paxos_made_simple" en="§3, p. 14" />. Los isleños hacían eso, con tres decretos de margen, y así cayó su parlamento. Quisieron honrar a los marineros ahogados en un naufragio y, por un error del escriba, el decreto los nombró únicos miembros de la cámara. Ya no se pudo aprobar nada más, ni siquiera la corrección. Un general lo aprovechó para dar un golpe <F id="16_pap_1998_lamport_the_part_time_parliament_paxos" en="§3.3.6, p. 23" />.
+
+## Un Paxos que se puede leer de una sentada
+
+<Desarrolla tema="cluster-de-500-lineas" />
+
+Para el libro «500 Lines or Less», Dustin J. Mitchell escribió en Python un Multi-Paxos pequeño que se llama Cluster. Él mismo avisa de que está hecho para enseñar la idea y no para usarlo <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Introducing Cluster»" />. Cada papel es una clase, y solo se hablan con mensajes:
+
+<Comparativa titulo="Las clases de Cluster">
+
+| Clase | De qué se encarga | Cuánto vive |
+| --- | --- | --- |
+| `Acceptor` | Promete y acepta | Todo el tiempo |
+| `Replica` | Recibe las órdenes, se las pide al líder y aplica las elegidas | Todo el tiempo |
+| `Leader` | Decide cuándo preguntar y qué va en cada posición | Todo el tiempo |
+| `Scout` | Una primera fase, con sus reintentos | Hasta que gana o pierde |
+| `Commander` | Una segunda fase, para una sola posición | Hasta que gana o pierde |
+| `Seed` | Funda el grupo cuando ve a una mayoría | Solo al fundarlo |
+| `Bootstrap` | Pide a otra el estado, y crea los tres primeros | Solo al entrar |
+| `Requester` | Hace una petición, e insiste hasta que le contestan | Una petición |
+
+</Comparativa>
+
+(La lista está en el resumen del capítulo <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Summary»" />.) Todas las máquinas tienen un `Leader`, aunque manden las órdenes a uno solo. Los que no mandan están dormidos por si acaso. Este es el aceptador, y lo reconocerás:
+
+<Diseccion id="dis-aceptador-de-cluster" />
+
+Merece la pena fijarse en cómo se prueba. La red es simulada, y las pérdidas y los retrasos salen de un generador de números al azar. Con la misma semilla pasa siempre lo mismo, así que un fallo que aparece una vez se puede repetir hasta entenderlo. Hay pruebas de una clase sola, a la que se le mandan mensajes y se mira qué contesta, y pruebas con el grupo entero en las que se mata al líder. Las que van cambiando cosas al azar hasta que algo se rompe las hizo el autor a mano, porque montar un programa para eso se salía del proyecto. Avisa de que hacen mucha falta, porque un código que aguanta fallos aguanta también los suyos, y no se notan <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Fuzz Testing»" />.
+
+Hemos hecho ese programa. Cinco máquinas piden dos sumas cada una y tienen cuarenta segundos simulados para acabar. Hubo que pasar Cluster a Python 3, que son trece líneas, y ordenar los destinatarios de cada mensaje, porque ahora Python recorre los conjuntos de textos en un orden distinto cada vez que arranca y la misma semilla ya no daba la misma historia:
+
+<Salida ejemplo="paxos/cluster" paso="probar" />
+
+La última columna es la que promete Paxos. En ninguna de las 800 pruebas hay dos réplicas con órdenes distintas en la misma posición. Lo que falla es que acabe. Tal como está publicado, sin perder un solo mensaje, ocho de cada cien veces hay quien se queda esperando. Si se pierde uno de cada veinte, son 69 de cada cien.
+
+Hemos encontrado tres causas y las tres se parecen. Un líder que acaba de ganar apunta lo que le cuentan las promesas y no lo vuelve a mandar. Un comentario del código dice que ya lo pedirán otra vez las réplicas. Lo piden, y el líder mira, ve que esa posición la tiene apuntada, y no hace nada porque cree que ya está en marcha. Lo mismo le pasa a uno que perdió el puesto a mitad y lo recupera después. La tercera está en la réplica, que cuando insiste lo hace en la primera posición donde puso su orden, aunque en esa ya haya salido otra. Se arreglan así:
+
+<Codigo ejemplo="paxos/cluster" archivo="probar.py" region="arreglos" />
+
+La primera causa está en el artículo. Es lo que hacía nuestro líder nuevo con la 135 y la 140. Las otras dos no están, porque salen de cómo se hablan entre sí las piezas de este programa. Lo curioso es que el autor cuenta que ya había visto el síntoma, réplicas que piden y un líder que no hace caso. Venía de que la red simulada perdía mensajes de una máquina a sí misma, y lo arregló ahí <F id="16_lib_2016_aosa_500l_clustering_by_consensus" en="«Leader, Scout, and Commander»" />.
+
+De ahí le viene a Paxos buena parte de la fama. Las veinte líneas que deciden no han fallado nunca. Lo que cuesta es todo lo de alrededor, que no viene en la demostración y que solo falla de vez en cuando.
+
+## Cuántas copias hacen falta
+
+<Desarrolla tema="cuantas-replicas" />
+
+Para que quede una mayoría cuando se han caído f máquinas hacen falta 2f + 1. Tres aguantan que se caiga una, y cinco que se caigan dos. Si las que fallan pueden mentir hacen falta 3f + 1 <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Number of Replicas»" />, y en <C id="fallos-bizantinos" /> está el porqué.
+
+<Predice id="la-cuarta-maquina" pregunta="¿Qué pasa si a un grupo de tres máquinas que va bien se le añade otra igual que las que tiene?">
+  <Opcion>Aguanta más, porque hay una de reserva</Opcion>
+  <Opcion>Aguanta lo mismo</Opcion>
+  <Opcion correcta>Aguanta menos</Opcion>
+  <Respuesta>
+  La mayoría de cuatro son tres, así que se sigue pudiendo caer una sola. Y ahora hay cuatro que se pueden caer en lugar de tres.
+  </Respuesta>
+</Predice>
+
+Si cada máquina está parada el 1 % del tiempo, y cada una por su lado, se puede calcular cuánto tiempo no hay mayoría:
+
+<Codigo ejemplo="paxos/replicas" archivo="cuantas.py" region="sin" />
+
+<Salida ejemplo="paxos/replicas" paso="cuantas" />
+
+Con cuatro el servicio está parado el doble que con tres. Con seis, el doble que con cinco. Por eso los grupos tienen casi siempre un número impar.
+
+La última columna es la que decide entre tres y cinco. Es lo que saldría si hubiera siempre una máquina apagada a propósito, para cambiarle una pieza o actualizarla. Con tres quedan dos, y tienen que aguantar las dos. Lo normal es que un servicio se pare más por el mantenimiento que por las averías, y por eso el libro de Google recomienda cinco <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Number of Replicas»" />.
+
+La cuenta supone que las averías no tienen nada que ver unas con otras, y dos máquinas del mismo armario comparten el enchufe. Hay que ponerlas donde no se puedan caer juntas, y en tres sitios por lo menos, porque con dos hay uno que al perderse se lleva la mayoría.
+
+¿Y si se pierde la mayoría y no va a volver? El algoritmo no tiene respuesta. Con dos de cinco no se puede saber si las otras tres eligieron algo entre ellas. Una persona puede obligar a las que quedan a formar un grupo nuevo, sabiendo que quizá se deja algo atrás, o puede esperar a que alguien recupere los discos <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Number of Replicas»" />. Es una decisión sobre cuánto vale lo que se pueda perder, y un programa no lo sabe.
+
+## Lo que tarda en decidir
+
+<Desarrolla tema="lo-que-cuesta-el-consenso" />
+
+Una decisión son mensajes y escrituras en disco. El líder manda, cada una escribe en su disco antes de contestar, y se sigue cuando hay mayoría:
+
+<Codigo ejemplo="paxos/replicas" archivo="latencia.py" region="fase" />
+
+Con tiempos del tamaño de los que da el libro de Google, un milisegundo de ida y vuelta dentro del centro de datos, 45 dentro de Estados Unidos y 70 de Nueva York a Londres <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Distributed Consensus Performance and Network Latency»" />, y un disco inventado que tarda de uno a tres:
+
+<Salida ejemplo="paxos/replicas" paso="latencia" />
+
+En cuanto hay distancia, el disco casi no se nota. La primera fase dobla el tiempo, y por eso compensa que el líder dure. Y pasar de tres máquinas a cinco cuesta uno o dos milisegundos como mucho, porque no hay que esperarlas a todas. El líder de un grupo de cinco sigue en cuanto le contestan las dos más rápidas, así que una lenta no molesta a nadie, salvo que sea la suya.
+
+Otra cosa es cuántas órdenes salen por segundo. Si un disco tarda 10 milisegundos en guardar y se va de una en una, son cien <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Disk Access»" />:
+
+<Ecuacion id="ec-ordenes-por-segundo" />
+
+De ahí se sale juntando varias órdenes en una sola decisión y empezando la siguiente sin esperar a la anterior <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Batching»" />. Cada orden tarda más o menos lo mismo, y salen muchas más.
+
+Que todo pase por un líder también se paga. Quien está lejos de él hace el viaje aunque tenga una réplica en la puerta de al lado. Y es él quien manda los datos a todas las demás, así que su conexión pone el tope del grupo <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Stable Leaders»" />.
+
+Con las lecturas se puede elegir. Meterlas en la lista da siempre lo último, y cuesta lo mismo que escribir. Preguntar a la réplica de al lado es inmediato, y puede salir algo viejo. Preguntar al líder da lo último si de verdad sigue siéndolo, que tiene su miga y se cuenta en <C id="raft" />. La cuarta manera son los arrendamientos de quórum. Durante un rato, a unas cuantas réplicas se les promete que nada va a cambiar sin que lo confirmen todas ellas, y mientras dura contestan solas. Va bien si se lee mucho más de lo que se escribe. A cambio, si una de ellas se cae, no se puede cambiar nada de eso hasta que venza el plazo <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«Quorum Leases»" />.
+
+## Quién necesita ponerse de acuerdo
+
+<Desarrolla tema="para-que-se-usa" />
+
+El libro de Google agrupa los usos en unos pocos <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«System Architecture Patterns for Distributed Consensus»" />:
+
+- Datos pequeños que no pueden estar mal, como la configuración o qué máquina tiene cada parte de los datos grandes.
+- Elegir un líder para otra cosa. El trabajo lo hace un proceso normal, hay otros de reserva, y el consenso solo se usa cuando hay que cambiarlo. Como se usa poco, da igual que sea lento.
+- Coordinar a muchos. Un cerrojo para que dos no procesen el mismo archivo, siempre con plazo por si quien lo tiene se muere, o una barrera para que nadie empiece la segunda parte hasta que acabe la primera.
+- Colas de trabajo. Las máquinas que trabajan se pueden caer sin que pase nada, y la que no se puede perder es la lista de lo que falta.
+
+Confirmar una transacción que toca varias bases de datos también es ponerse de acuerdo, y se ve en <C id="transacciones-distribuidas" />. En cambio, contar visitas o juntar carritos de la compra no lo es, y para eso hay <C id="crdt">datos que se arreglan solos</C> sin esperar a ninguna mayoría.
+
+Casi nadie programa esto en su aplicación. Se monta un servicio que ya lo trae, como ZooKeeper, Consul o etcd, y se le pregunta <F id="16_lib_2016_google_sre_23_managing_critical_state_consensus" en="«System Architecture Patterns for Distributed Consensus»" />. Después de ver las cien pruebas de Cluster se entiende por qué.
+
+Con uno de esos, los dos servidores de los archivos ya no tienen que vigilarse entre ellos, porque para mandar hay que conseguir que el servicio apunte tu nombre, y solo apunta uno. Queda un cabo suelto, que es el del <C id="limites-de-lo-distribuido">turno que había caducado</C>. El que mandaba puede quedarse parado un minuto, despertarse cuando ya han apuntado al otro y seguir escribiendo. Se resuelve como en el aceptador. Cada escritura lleva el número de quien manda, y el almacén recuerda el más alto que ha visto y no hace caso de los menores.
+
+## Ejercicios
+
+<Ejercicio id="dos-colores-a-mano" titulo="Los dos colores, a mano" tipo="lapiz">
+
+Quítale a `que_propone` la regla de mirar lo aceptado, y que cada proponente proponga siempre lo suyo. Lo demás sigue igual. Se pregunta, se promete, y lo prometido se cumple.
+
+Hay tres aceptadores, A, B y C. El 1 quiere el rojo y el 2 quiere el azul. Escribe un orden de mensajes en el que se elijan los dos. ¿En qué paso habría cambiado algo la regla que falta?
+
+<Pista>
+
+Con dos votos basta. El 1 tiene que conseguir los suyos antes de que el 2 se los impida, y se los impide con cada promesa.
+
+</Pista>
+
+<Pista>
+
+Busca un aceptador que acepte el rojo primero y prometa el 2 después.
+
+</Pista>
+
+<Solucion>
+
+Hay muchos. Este es uno de los más cortos, y lo ha encontrado el programa del capítulo:
+
+<Salida ejemplo="paxos/una-decision" paso="suyo" />
+
+El rojo queda elegido en el paso 7, con B y C. El azul, en el 10, con A y B.
+
+La regla habría actuado en el paso 8. En el 6, B le había contado al 2 que tenía el rojo con el 1. Con la regla puesta, el 2 habría propuesto el rojo.
+
+Si tu historia tiene el «prepara 2» de B antes de su «acepta 1», mírala otra vez. Después de prometer el 2, B ya no puede aceptar el 1.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-viajes" titulo="Contar viajes" tipo="lapiz">
+
+Cuenta cuánto tarda en llegarle la respuesta a un cliente en cada caso. Olvida los discos, y toma los tiempos de ida y vuelta del capítulo, 1 milisegundo dentro del centro de datos, 45 dentro de Estados Unidos y 70 entre Nueva York y Londres.
+
+1. El cliente y las cinco máquinas están en el mismo centro de datos, y el líder lleva todo el día mandando.
+2. Lo mismo, y el líder acaba de cambiar. El nuevo todavía no ha preguntado nada.
+3. El cliente está en Londres y las cinco máquinas en Nueva York.
+4. El cliente está en Londres y el líder en Nueva York con otra máquina. Las otras tres están en la costa oeste.
+5. Como el 4, y el líder se ha ido a la costa oeste.
+
+<Pista>
+
+Hay un viaje entre el cliente y el líder, y otro entre el líder y la más lenta de las que le hacen falta.
+
+</Pista>
+
+<Solucion>
+
+1. 2 milisegundos. Uno del cliente al líder y otro del líder a la mayoría.
+2. 3 milisegundos. Hay un viaje más, el de las promesas.
+3. 71 milisegundos. La distancia se paga una vez, porque las cinco están juntas.
+4. 115 milisegundos. Al líder le hacen falta otras dos y a su lado hay una, así que tiene que esperar a la costa oeste. Son 70 y 45.
+5. Unos 116 milisegundos. Si de Londres a la costa oeste se tarda lo que hasta Nueva York y de allí al otro lado, son 70 y 45, y el líder tiene su mayoría al lado y añade 1.
+
+El 4 y el 5 salen casi iguales, y es normal. Con las máquinas repartidas alguien tiene que cruzar el país. Lo que cambia es quién nota la distancia. En el 5, un cliente de la costa oeste tendría su respuesta en 2 milisegundos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-no-acabe" titulo="Que no acabe nunca" tipo="instrumento">
+
+Haz de red con dos proponentes. Consigue que cada uno pregunte cinco veces sin que se elija nada, sin perder ningún mensaje y sin apagar a nadie. Después repítelo con uno solo. ¿Hasta dónde llegas?
+
+<Instrumento id="ins-dos-proponentes" escena="que-no-acabe" />
+
+<Pista>
+
+Entre las promesas de uno y su propuesta hay un hueco. Mete ahí la pregunta del otro.
+
+</Pista>
+
+<Solucion>
+
+Se repite siempre lo mismo. Cuando Ana tiene sus promesas y va a proponer, se entrega antes la pregunta de Bea. Los «acepta» de Ana llegan todos, y llegan tarde. Entonces Bea va a proponer y se entrega antes la nueva pregunta de Ana. No se pierde nada, y basta con elegir el orden.
+
+Con uno solo no hay manera. Nadie le quita las promesas, así que en cuanto entregues su propuesta a tres queda elegida. Solo puedes retrasarla, y si tienes que acabar entregando los mensajes, acaba.
+
+Se parece mucho a lo que hacía la red en el capítulo anterior con tres máquinas que elegían entre 0 y 1. Allí se escapaba tirando monedas, y aquí con una espera al azar o con un líder.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="aceptador-en-disco" titulo="Un aceptador que se puede apagar" tipo="codigo">
+
+El aceptador del capítulo solo guarda lo que promete en la memoria, y si se apaga lo olvida. Esto es lo que puede pasar entonces:
+
+<Salida ejemplo="paxos/una-decision" paso="olvida" />
+
+Escribe uno que guarde en un archivo lo que ha prometido y lo que ha aceptado, y que al arrancar siga por donde iba. Después pruébalo cortando la luz en cualquier momento, también a mitad de una escritura, y también dos veces.
+
+¿Qué tiene que ir antes, contestar o guardar? ¿Y qué hace tu programa si la última línea del archivo está a medias?
+
+<Pista>
+
+Mientras no hayas contestado puedes olvidar lo que quieras, porque nadie cuenta con ello.
+
+</Pista>
+
+<Pista>
+
+Escribir no es guardar. Hasta que no se llama a `fsync`, lo escrito puede perderse entero o quedarse por la mitad.
+
+</Pista>
+
+<Solucion>
+
+Se guarda, se sincroniza y después se contesta. Cada cambio es una línea nueva al final del archivo, y al arrancar vale la última que esté entera:
+
+<Codigo ejemplo="paxos/una-decision" archivo="disco.py" region="disco" />
+
+La prueba corta la luz después de cada mensaje y deja el disco en todos los estados en que podría haberse quedado, byte a byte. Después sigue con los mensajes que faltan y vuelve a cortar:
+
+<Salida ejemplo="paxos/una-decision" paso="disco" />
+
+`ContestaAntes` escribe la línea, contesta y deja la sincronización para luego. Olvida en casi todos los cortes que hemos probado, y mientras no se vaya la luz no se nota nada.
+
+El fallo que más cuesta encontrar es el de la línea a medias. El primero que escribimos leía hasta la primera línea rota y paraba. Con un apagón iba bien. Con dos no, porque la línea nueva se escribía pegada a la rota, y al volver por segunda vez no se leía ninguna de las dos. Por eso al arrancar se salta lo que no se entiende, y si el archivo no acaba en un salto de línea se añade uno.
+
+El archivo crece sin parar. De vez en cuando se escribe uno nuevo con una sola línea y se cambia por el viejo de golpe, como se cuenta en <C id="sistemas-de-archivos" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="tres-sitios" titulo="Dos centros de datos no bastan" tipo="diseno">
+
+Una empresa tiene dos centros de datos en la misma ciudad, a 1 milisegundo uno del otro, y una oficina con un armario de servidores en otra ciudad, a 45. Quiere un servicio de configuración que siga funcionando aunque se pierda un centro de datos entero, y poder apagar una máquina para actualizarla sin quedarse sin margen.
+
+Di cuántas máquinas pones, dónde, y dónde quieres que esté el líder. Calcula cuánto tarda una escritura un día normal y cuánto cuando falta un centro. Di también qué pasa si un centro se pierde mientras hay una máquina en obras.
+
+<Pista>
+
+Empieza por ver por qué no se puede con los dos centros de datos solos, pongas las que pongas.
+
+</Pista>
+
+<Pista>
+
+Una máquina de la oficina cuenta para la mayoría, aunque casi nunca haga falta esperarla.
+
+</Pista>
+
+<Solucion>
+
+Con dos sitios no hay reparto que valga. O uno tiene la mayoría, y al perderlo se para todo, o no la tiene ninguno y al perder uno cualquiera tampoco queda. Hace falta el armario de la oficina.
+
+Una propuesta son cinco máquinas, dos en cada centro y una en la oficina. Se pierda el sitio que se pierda, quedan tres.
+
+| Qué ha pasado | Quedan | A quién espera el líder | Ida y vuelta |
+| --- | --- | --- | --- |
+| Nada | 5 | A las dos más rápidas de la ciudad | 1 ms |
+| Una máquina en obras | 4 | A dos de la ciudad | 1 ms |
+| Se pierde la oficina | 4 | A dos de la ciudad | 1 ms |
+| Se pierde un centro | 3 | A su vecina y a la oficina | 45 ms |
+| Se pierde un centro con otra máquina en obras | 2 | No hay mayoría | Se para |
+
+El líder, en la ciudad. Si acabara en la oficina, cada escritura costaría 45 milisegundos sin ningún motivo, así que conviene que esa máquina no se presente.
+
+Con tres máquinas, una en cada sitio, también se aguanta que se pierda un sitio, pero al apagar una para actualizarla ya no queda margen. Para aguantar la última fila harían falta más. Con siete, tres en cada centro y una en la oficina, si se pierde un centro quedan cuatro de siete, que son la mayoría justa, y con una en obras tampoco llega. Hace falta que en la oficina haya más peso, por ejemplo tres, tres y tres, y entonces quedan seis de nueve y con una en obras cinco, que son mayoría.
+
+Nueve máquinas para eso puede ser mucho. Con más sitios haría falta menos, porque con cinco sitios y una máquina en cada uno se puede perder un sitio con otra máquina en obras y quedan tres de cinco. Y si no hay más sitios, lo barato es no empezar una obra cuando falta un centro, y tener escrito qué se hace si se juntan las dos cosas.
+
+</Solucion>
+
+</Ejercicio>

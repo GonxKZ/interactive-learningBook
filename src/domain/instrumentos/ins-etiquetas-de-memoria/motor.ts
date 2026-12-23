@@ -4,6 +4,7 @@ import type { Azar } from '#dominio/azar/azar.ts';
 import type { Motor, Transicion } from '#dominio/laboratorios/nucleo/motor.ts';
 import {
   cuantosGranos,
+  etiquetaDejada,
   ETIQUETAS,
   granoDelByte,
   GRANOS,
@@ -50,7 +51,9 @@ function pedir(estado: Estado, bytes: number): Paso {
   const cuantos = cuantosGranos(bytes);
   const grano = hueco(estado.granos, cuantos);
   if (grano === null || cuantos < 1) return { estado, sucesos: [{ tipo: 'no-cabe', bytes }] };
-  const { valor: etiqueta, azar } = sacarEtiqueta(estado, grano, cuantos);
+  const dejada = etiquetaDejada(estado, grano, cuantos);
+  const { valor: etiqueta, azar } =
+    dejada === null ? sacarEtiqueta(estado, grano, cuantos) : { valor: dejada, azar: estado.azar };
   const puntero: Puntero = { nombre, grano, bytes, etiqueta, vivo: true };
   const granos = granosDe(puntero);
   return {
@@ -60,7 +63,7 @@ function pedir(estado: Estado, bytes: number): Paso {
       granos: pintar(estado.granos, granos, etiqueta, nombre),
       punteros: [...estado.punteros, puntero],
     },
-    sucesos: [{ tipo: 'pedido', puntero: nombre, bytes, granos, etiqueta }],
+    sucesos: [{ tipo: 'pedido', puntero: nombre, bytes, granos, etiqueta, nueva: dejada === null }],
   };
 }
 

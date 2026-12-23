@@ -48,6 +48,23 @@ describe('en cualquier historia', () => {
   );
 });
 
+describe('con la regla de las distintas', () => {
+  test.prop([fc.nat(), fc.integer({ min: 1, max: 128 })])(
+    'la primera vez que se reutiliza un sitio, el puntero viejo da aviso',
+    (semilla, bytes) => {
+      const estado = alFinal({ semilla, regla: 'distinta', guion: [] }, [
+        { tipo: 'pedir', bytes },
+        { tipo: 'liberar', puntero: 'A' },
+        { tipo: 'pedir', bytes },
+        { tipo: 'usar', puntero: 'A', byte: 0 },
+        { tipo: 'usar', puntero: 'B', byte: 0 },
+      ]);
+      expect(avisos(estado)).toBe(1);
+      expect(callados(estado)).toBe(0);
+    },
+  );
+});
+
 describe('al azar', () => {
   test.prop([fc.nat()], { numRuns: 5 })('un puntero viejo pasa una de cada dieciséis veces', (semilla) => {
     const VECES = 4000;

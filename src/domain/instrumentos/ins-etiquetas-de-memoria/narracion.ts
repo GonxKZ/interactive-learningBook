@@ -15,6 +15,8 @@ export type Suceso =
       readonly bytes: number;
       readonly granos: readonly number[];
       readonly etiqueta: number;
+      /** Falso si `malloc` se queda con la que dejó `free`. */
+      readonly nueva: boolean;
     }
   | ({ readonly tipo: 'liberado' } & Cambio)
   | ({ readonly tipo: 'reutilizado' } & Cambio)
@@ -42,10 +44,14 @@ export const idDePuntero = (nombre: string): string => `punteros/${nombre.toLowe
 export function narrar(suceso: Suceso): Narracion {
   switch (suceso.tipo) {
     case 'pedido': {
-      const { puntero, bytes, granos, etiqueta } = suceso;
+      const { puntero, bytes, granos, etiqueta, nueva } = suceso;
       const cuantos = granos.length === 1 ? 'Ocupan 1 grano' : `Ocupan ${granos.length} granos`;
       return {
-        texto: `Se piden ${bytes} bytes. ${cuantos}. Sale la etiqueta ${etiqueta}, que se apunta en la memoria y en el puntero ${puntero}.`,
+        texto: `Se piden ${bytes} bytes. ${cuantos}. ${
+          nueva
+            ? `Sale la etiqueta ${etiqueta}, que se apunta en la memoria y en el puntero ${puntero}.`
+            : `El sitio ya llevaba la etiqueta ${etiqueta} desde que se liberó, y el puntero ${puntero} se la queda.`
+        }`,
         piezas: ['memoria', ...granos.map(idDeGrano), 'punteros', idDePuntero(puntero)],
       };
     }

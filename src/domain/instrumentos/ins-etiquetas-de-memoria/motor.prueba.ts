@@ -87,6 +87,20 @@ describe('liberar y reutilizar', () => {
     expect(avisos(hacer(liberado, usar('A', 0)))).toBe(1);
   });
 
+  it('quien pide el sitio se queda con la etiqueta que dejó `free`', () => {
+    expect(contar(liberado, pedir(16))).toContain('ya llevaba la etiqueta');
+    expect(contar(vacio, pedir(16))).toContain('Sale la etiqueta');
+    // Un hueco más grande que el que se liberó no la tiene entera, y se saca otra.
+    expect(contar(liberado, pedir(32))).toContain('Sale la etiqueta');
+  });
+
+  it('si solo se pide una parte, la otra lleva la misma, y se saca una distinta', () => {
+    const libre = hacer(vacio, pedir(32), liberar);
+    expect(contar(libre, pedir(16))).toContain('Sale la etiqueta');
+    const [primero, segundo] = hacer(libre, pedir(16)).granos;
+    expect(primero?.etiqueta).not.toBe(segundo?.etiqueta);
+  });
+
   it('no libera dos veces', () => {
     expect(contar(liberado, liberar)).toContain('ya estaba liberado');
   });

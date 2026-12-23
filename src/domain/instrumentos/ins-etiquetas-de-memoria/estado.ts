@@ -9,10 +9,7 @@ export const ETIQUETAS = 16;
 /** Los punteros se llaman como las letras. Cuando se acaban, no se puede pedir más. */
 export const NOMBRES = 'ABCDEFGH';
 
-/**
- * Cómo elige `malloc` la etiqueta: una cualquiera, o una que no sea la que había ni la de los granos
- * de los lados.
- */
+/** Cómo se saca una etiqueta: una cualquiera, o una que no sea la que había ni la de los granos de los lados. */
 export type Regla = 'cualquiera' | 'distinta';
 
 export interface Grano {
@@ -92,6 +89,21 @@ export function hueco(granos: readonly Grano[], cuantos: number): number | null 
   for (let grano = 0; grano + cuantos <= granos.length; grano += 1)
     if (granos.slice(grano, grano + cuantos).every(({ dueno }) => dueno === null)) return grano;
   return null;
+}
+
+/**
+ * La etiqueta que dejó `free` en un hueco, si es la misma en todos sus granos. Quien lo pide se la queda,
+ * porque sacando otra podría volver la del puntero viejo. No vale si la lleva un vecino y la regla lo evita.
+ */
+export function etiquetaDejada({ granos, punteros, regla }: Estado, desde: number, cuantos: number) {
+  const hasta = desde + cuantos;
+  const usados = new Set(punteros.flatMap(granosDe));
+  const dejadas = new Set(granos.slice(desde, hasta).map(({ etiqueta }) => etiqueta));
+  const [etiqueta] = dejadas;
+  const deUnaVez = granos.slice(desde, hasta).every((_, i) => usados.has(desde + i)) && dejadas.size === 1;
+  if (etiqueta === undefined || !deUnaVez) return null;
+  const alLado = [granos[desde - 1]?.etiqueta, granos[hasta]?.etiqueta];
+  return regla === 'distinta' && alLado.includes(etiqueta) ? null : etiqueta;
 }
 
 /** Saca la etiqueta de unos granos seguidos según la regla. */

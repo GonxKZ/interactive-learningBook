@@ -8,6 +8,7 @@ export const ficha: FichaDeMesa = {
   representa: [
     'Que un bloque ocupa granos enteros, y todos sus granos llevan la misma etiqueta.',
     'Que `malloc` saca la etiqueta al azar y la apunta en los dos sitios, y que al liberar la memoria cambia y el puntero no.',
+    'Que quien reutiliza un sitio se queda con la etiqueta que dejó `free`.',
     'Dos maneras de sacarla: una cualquiera, o una distinta de la que había y de las de los lados.',
   ],
   omite: [

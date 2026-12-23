@@ -1,6 +1,6 @@
 {
   "id": "genericos-o-virtuales/arbol",
-  "titulo": "El árbol de 2 * (3 + 4)",
+  "titulo": "El árbol de `2 * (3 + 4)`",
   "determinista": true,
   "archivos": [
     "virtual.cpp",

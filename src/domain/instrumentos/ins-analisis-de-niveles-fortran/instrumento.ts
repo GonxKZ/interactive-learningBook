@@ -40,7 +40,7 @@ export const mesaDelAnalisisDeNiveles: Mesa<Configuracion, Estado, Accion, Suces
       prediccion: {
         segun: 'esta-historia',
         pregunta:
-          'Al acabar de leer habrá diez cantidades. ¿Cuántas quedan después de quitar las que solo copian?',
+          '¿Cuántas de las diez cantidades que salen al leerla quedan después de quitar las que solo copian?',
         opciones: CUANTAS,
         correcta: ([{ estado }]) => CUANTAS.findIndex((cuantas) => cuantas === String(cuantasQuedan(estado))),
         explicacion: ([{ estado }]) =>
@@ -52,10 +52,10 @@ export const mesaDelAnalisisDeNiveles: Mesa<Configuracion, Estado, Accion, Suces
       id: 'libre',
       titulo: 'Tu fórmula',
       invitacion:
-        'Escribe otra, con nombres en mayúsculas de hasta seis letras y los signos +, −, *, / y **. Busca una que obligue a guardar muchas cantidades y otra que no obligue a guardar ninguna.',
+        'Escribe otra, con nombres en mayúsculas de hasta seis letras y los signos `+`, `-`, `*`, `/` y `**`. Busca una que obligue a guardar muchas cantidades y otra que no obligue a guardar ninguna.',
       configuracion: { formula: 'A*B + C*D + E*F' },
       horizonte: 90,
-      fotogramas: [0, 11, 20],
+      fotogramas: [0, 11, 17],
     },
   ],
 };

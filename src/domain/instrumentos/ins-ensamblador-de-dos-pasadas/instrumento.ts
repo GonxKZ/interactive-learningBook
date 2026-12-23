@@ -56,7 +56,7 @@ export const mesaDelEnsamblador: Mesa<Configuracion, Estado, Accion, Suceso> = {
       prediccion: {
         segun: 'las-dos-historias',
         pregunta:
-          'Has escrito dos líneas y no has tocado ninguna de las catorce que había. ¿Cuántos de sus catorce números salen distintos?',
+          '¿Cuántos de los catorce números que ya había salen distintos, sin haber tocado sus líneas?',
         opciones: CAMBIOS,
         correcta: ([conEllas, sinEllas]) =>
           CAMBIOS.indexOf(

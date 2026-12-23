@@ -25,7 +25,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     },
     prediccion: {
       segun: 'esta-historia',
-      pregunta: 'De todas las lecturas, ¿cuántas son de tablas del invitado?',
+      pregunta: '¿Cuántas de todas esas lecturas son de tablas del invitado?',
       opciones: ['Cuatro', 'Cinco', 'La mitad'],
       correcta: ([{ estado }]) => {
         const suyas = delInvitado(estado);
@@ -72,7 +72,7 @@ export const escenarios: readonly [Escena, ...Escena[]] = [
     comparar: { rotulos: ['Páginas de 2 MiB', 'Páginas de 4 KiB'], configuracion: cuatroPorCuatro },
     prediccion: {
       segun: 'las-dos-historias',
-      pregunta: 'Se quita un nivel a cada lado. ¿Cuántas lecturas se ahorran?',
+      pregunta: '¿Cuántas lecturas se ahorran al quitar un nivel a cada lado?',
       opciones: ['Dos', 'Entre tres y ocho', 'Nueve o más'],
       correcta: ([enormes, corrientes]) => {
         const ahorro = suma(corrientes.estado) - suma(enormes.estado);

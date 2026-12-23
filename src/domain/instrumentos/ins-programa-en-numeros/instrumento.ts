@@ -104,7 +104,7 @@ export const mesaDelProgramaEnNumeros: Mesa<Configuracion, Estado, Accion, Suces
       prediccion: {
         segun: 'las-dos-historias',
         hastaElHorizonte: true,
-        pregunta: 'En la celda 14 hay un 1, así que se llama a sí misma una vez. ¿Cómo acaba?',
+        pregunta: '¿Cómo acaba cuando se llama a sí misma una vez, que es lo que pide el 1 de la celda 14?',
         opciones: VUELTAS,
         correcta: ([seLlama]) => (seLlama.terminada ? 1 : 2),
         explicacion: ([seLlama, noSeLlama]) =>

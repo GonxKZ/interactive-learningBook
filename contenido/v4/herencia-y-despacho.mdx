@@ -1,0 +1,544 @@
+En <C id="analisis-sintactico">Del texto al árbol</C>, una expresión se convertía en un árbol con números, variables y operaciones. Todos son nodos, y todos tienen un valor:
+
+<Codigo ejemplo="herencia-y-despacho/por-la-base" archivo="sin.cpp" region="clases" />
+
+`struct Numero : Nodo` dice que un número es un nodo con algo más. Un nodo cualquiera no vale nada, y por eso el suyo es 0. Este programa pregunta dos veces por el mismo número:
+
+<Codigo ejemplo="herencia-y-despacho/por-la-base" archivo="sin.cpp" region="calcular" />
+
+<Predice
+  id="quien-contesta"
+  pregunta="`dos` guarda un 2. ¿Qué escribe el programa?"
+  ejemplo="herencia-y-despacho/por-la-base"
+  paso="sin"
+>
+  <Opcion salida="2 y 2">2 y 2, porque es el mismo objeto</Opcion>
+  <Opcion salida="2 y 0">2 y 0</Opcion>
+  <Opcion salida="0 y 0">0 y 0, porque todos los nodos valen 0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="herencia-y-despacho/por-la-base" paso="sin" />
+
+`calcular` recibe un `const Nodo&`. El compilador ve ese tipo, busca `valor` en `Nodo` y llama a esa, porque `calcular` se compila una sola vez para cualquier nodo y no puede saber que esta vez hay un `Numero` detrás de la referencia.
+
+  </Respuesta>
+</Predice>
+
+Ahora se añade una palabra en la primera clase, y nada más:
+
+<Codigo ejemplo="herencia-y-despacho/por-la-base" archivo="con.cpp" region="clases" />
+
+<Salida ejemplo="herencia-y-despacho/por-la-base" paso="con" />
+
+El código de `calcular` es el mismo, letra por letra, y ahora acaba en `Numero::valor`. Alguien ha tenido que decidirlo mientras el programa corría, y para decidirlo ha tenido que mirar algo. En este capítulo se busca qué es ese algo, dónde está y cuánto cuesta mirarlo.
+
+## Un objeto dentro de otro
+
+<Desarrolla tema="subobjeto-base" />
+
+`Nodo` es la <Define id="clase-base">clase base</Define> y `Numero`, la <Define id="clase-derivada">clase derivada</Define>. Heredar no es copiar unas declaraciones. Cada `Numero` lleva dentro un `Nodo` entero, y se puede medir dónde:
+
+<Codigo ejemplo="herencia-y-despacho/subobjeto" archivo="dentro.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-y-despacho/subobjeto" archivo="dentro.cpp" region="mirar" />
+
+<Salida ejemplo="herencia-y-despacho/subobjeto" paso="ejecutar" />
+
+El nodo está al principio, y lo que añade `Numero`, detrás. (Los cuatro bytes que faltan son <T id="relleno">relleno</T>, para que `n` quede alineado.) Es lo mismo que daría una `struct` cuyo primer miembro fuera un `Nodo`.
+
+`Nodo* base = &dos` guarda la dirección de ese nodo de dentro. La conversión se hace sola, porque en un número siempre hay un nodo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.12, párr. 3" />. Al revés no se hace, ya que un nodo puede no ser parte de ningún número. Aquí las dos direcciones coinciden. Cuando una clase tiene dos bases solo puede coincidir con una, y de ahí salen las complicaciones de <C id="herencia-multiple-y-rtti">Herencia múltiple y tipos en ejecución</C>.
+
+El acceso tiene dos partes. La primera es a los miembros. Desde una derivada se usan los públicos y los `protected`, que son los que la base deja para la familia. Los privados están ahí, ocupan su sitio y no se pueden tocar:
+
+<Codigo ejemplo="herencia-y-despacho/acceso" archivo="protegido.cpp" region="protegido" />
+
+Un `Numero` puede llamar a `mover_a`, y quien lo use desde fuera, no:
+
+<Salida ejemplo="herencia-y-despacho/acceso" paso="fuera" />
+
+La segunda es a la propia base, y se escribe delante de su nombre. Con `public Nodo`, todo el mundo sabe que un número es un nodo y lo puede usar como tal. Con `private Nodo` lo sabe solo él. En una `struct` lo que no se dice es `public`, y en una `class`, `private` <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.8.3, párr. 2" />. Olvidarlo en una `class` es un error habitual, con un mensaje poco claro:
+
+<Codigo ejemplo="herencia-y-despacho/acceso" archivo="privada.cpp" region="privada" />
+
+<Salida ejemplo="herencia-y-despacho/acceso" paso="privada" />
+
+«Inaccesible» quiere decir que el nodo está ahí dentro y no te dejan llegar a él. La herencia privada se usa poco. Si lo que se quiere es aprovechar el código de otra clase sin prometer que se es una de ellas, es más claro tenerla como miembro.
+
+## El mismo nombre en las dos
+
+<Desarrolla tema="ocultacion-de-nombres" />
+
+`Nodo` sabe escribirse unas cuantas veces y `Numero`, a una escala. A las dos funciones les han puesto el mismo nombre:
+
+<Codigo ejemplo="herencia-y-despacho/ocultar" archivo="ocultar.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-y-despacho/ocultar" archivo="ocultar.cpp" region="usar" />
+
+<Salida ejemplo="herencia-y-despacho/ocultar" paso="ocultar" />
+
+El 3 es un `int` y en la base hay una función para un `int`. Aun así se ha convertido a `double` y ha ganado la otra. El compilador busca el nombre empezando por la clase del objeto, y se para en la primera en la que aparece. Cuando elige entre las que ha encontrado, la de `Nodo` no está en la lista. Se dice que la de la derivada <T id="ocultacion">oculta</T> a la de la base.
+
+Parece un capricho y protege de algo, porque si mañana alguien añade a `Nodo` otro `escribir`, las llamadas que ya había a `Numero::escribir` siguen yendo al mismo sitio y no hay que volver a mirarlas. Cuando se quieren las dos, se dice:
+
+<Codigo ejemplo="herencia-y-despacho/ocultar" archivo="recuperar.cpp" region="clases" resalta="8" />
+
+<Salida ejemplo="herencia-y-despacho/ocultar" paso="recuperar" />
+
+## Decidir antes o decidir después
+
+<Desarrolla tema="estatico-y-dinamico" />
+
+En el primer programa del capítulo, el tipo escrito en `calcular` era `Nodo` y el del objeto, `Numero`. A uno se le llama tipo estático, porque está en el texto y no cambia. Al otro, dinámico, porque depende de lo que se le pase.
+
+Sin `virtual`, elige el compilador mirando el primero. Es el <Define id="despacho-estatico">despacho estático</Define>, y es lo que pasa en casi todas las llamadas de un programa. Con `virtual` se elige al llegar a la llamada, mirando el segundo. Es el <Define id="despacho-dinamico">despacho dinámico</Define>.
+
+Los dos hacen falta. Una función que se decide al compilar no cuesta nada elegirla. La otra permite escribir hoy `calcular` y añadir dentro de un año una clase `Raiz` en otro archivo sin volver a compilar el primero, ya que la decisión se toma cuando el objeto ya está ahí.
+
+Lo que no cambia es la comprobación. Con `virtual`, el compilador ya ha mirado que `Nodo` tenga un `valor` y que la llamada sea correcta. Lo único que queda por saber es cuál de las versiones será.
+
+## Lo que promete la norma
+
+<Desarrolla tema="funciones-virtuales" />
+
+Una <Define id="funcion-virtual">función virtual</Define> es una función miembro que las derivadas pueden cambiar. La que ocupa el lugar de otra la <Define id="sobrescritura">sobrescribe</Define>, y para eso tiene que tener el mismo nombre, los mismos parámetros y el mismo `const` <F id="07-spec-2026-eel-class-virtual" en="párr. 2" />. No hace falta repetir `virtual`. Una vez que lo es en la base, lo es en todas las que salgan de ella <F id="07-course-2011-mit-6096-lec07" en="p. 6" />.
+
+La regla de la llamada es corta. En una función virtual, lo que se ejecuta depende del tipo del objeto. En las demás, del tipo del puntero o de la referencia con que se llama <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 10" />.
+
+Hay una manera de saltársela. `dos.Nodo::valor()`, con el nombre de la clase delante, llama a la de `Nodo` aunque sea virtual. Es lo que se usa dentro de una versión nueva para aprovechar la antigua.
+
+El tipo que devuelve también tiene que ser el mismo, con una excepción que resulta cómoda. Si la base devuelve un puntero o una referencia a una clase, la derivada puede devolverlo a una clase derivada de esa:
+
+<Codigo ejemplo="herencia-y-despacho/covariante" archivo="clonar.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-y-despacho/covariante" archivo="clonar.cpp" region="usar" />
+
+Quien tiene un `Numero` y lo clona recibe un `Numero*` y puede tocar su `n`. Quien solo tiene un `Nodo` recibe un `Nodo*`. Son la misma función. Se dice que el tipo devuelto es *covariante*. (Con `std::unique_ptr` no vale, porque para el compilador `std::unique_ptr<Numero>` y `std::unique_ptr<Nodo>` son dos clases sin parentesco.)
+
+Falta lo más llamativo, y es lo que la norma no dice. En esas páginas no aparece ninguna tabla ni ningún puntero. Dicen qué función se tiene que ejecutar, y cómo se llega hasta ella es asunto de cada compilador.
+
+## `override` y `final`
+
+<Desarrolla tema="override-y-final" />
+
+A este `Numero` le falta una palabra:
+
+<Codigo ejemplo="herencia-y-despacho/firmas" archivo="callado.cpp" region="clases" />
+
+Al `valor` de `Numero` le falta el `const`, de modo que no sobrescribe al otro. Compila, y al calcular el número a través de un `Nodo` sale 0:
+
+<Salida ejemplo="herencia-y-despacho/firmas" paso="callado" />
+
+Con `-Wall`, GCC y Clang avisan de que una oculta a la otra. Hay algo mejor que un aviso, y es decir lo que se quería hacer. Con `override` al final de la declaración, si no hay nada que sobrescribir el programa no compila <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.3, párr. 5" />:
+
+<Salida ejemplo="herencia-y-despacho/firmas" paso="dicho" />
+
+También sirve para el futuro. Si alguien cambia un parámetro en la base, cada derivada que no se haya enterado deja de compilar. Las C++ Core Guidelines piden que en cada función virtual se escriba una de las tres palabras y solo una. `virtual` en la primera, y `override` o `final` en las demás <F id="07-guide-2026-isocpp-core-guidelines" en="C.128" />.
+
+`final` cierra la puerta. En una función impide que se vuelva a sobrescribir, y en una clase, que se parta de ella:
+
+<Codigo ejemplo="herencia-y-despacho/firmas" archivo="final.cpp" region="final" />
+
+<Salida ejemplo="herencia-y-despacho/firmas" paso="final" />
+
+<Diseccion id="dis-override-final" />
+
+Conviene usarla poco, porque quita a los demás una posibilidad que quizá necesiten. Entre los casos en los que sí la ven bien, las Guidelines ponen como ejemplo el árbol de sintaxis de un compilador, que es lo que tenemos entre manos <F id="07-guide-2026-isocpp-core-guidelines" en="C.139" />.
+
+## Clases a medio hacer
+
+<Desarrolla tema="clases-abstractas" />
+
+Decir que un nodo vale 0 era una mala solución. Un nodo a secas no vale nada, y si una derivada se olvida de escribir su `valor` nadie lo nota. Se puede decir la verdad, que aquí falta una función:
+
+<Diseccion id="dis-virtual-pura" />
+
+A `= 0` se le llama función virtual pura, y una clase que tiene alguna es una <Define id="clase-abstracta">clase abstracta</Define>. No se pueden crear objetos suyos, y sirve para que otras la completen. Con ella ya se puede escribir el árbol. Las hojas son números y variables:
+
+<Codigo ejemplo="herencia-y-despacho/abstracta" archivo="arbol.cpp" region="hojas" />
+
+Y las ramas, operaciones con dos hijos. Los hijos tienen un solo dueño, así que van en un `std::unique_ptr`, como en <C id="punteros-inteligentes">Punteros inteligentes</C>:
+
+<Codigo ejemplo="herencia-y-despacho/abstracta" archivo="arbol.cpp" region="ramas" />
+
+`Suma::valor` llama a `valor` en sus hijos y no pregunta qué son. Con esto, `x + v * 0.5` se arma y se calcula así:
+
+<Codigo ejemplo="herencia-y-despacho/abstracta" archivo="arbol.cpp" region="usar" />
+
+<Salida ejemplo="herencia-y-despacho/abstracta" paso="ejecutar" />
+
+`Binario` tiene algo que extraña la primera vez. Su `escribir` está marcada con `= 0` y a la vez tiene código. Las dos cosas son compatibles. `= 0` obliga a cada derivada a poner su versión, y el código está disponible para la que quiera llamarlo por su nombre completo, `Binario::escribir()`. `Suma` y `Producto` lo hacen, y añaden su signo.
+
+Si se intenta crear un `Binario`, el compilador dice que no y enumera lo que falta:
+
+<Salida ejemplo="herencia-y-despacho/abstracta" paso="suelto" />
+
+Una clase abstracta sin datos ni código, solo con virtuales puras y un destructor, es lo que en otros lenguajes se llama una interfaz. En C++ no hay una palabra para eso.
+
+## El destructor también se elige
+
+<Desarrolla tema="destructor-virtual" />
+
+A esta base le falta una línea. `Texto` guarda un `std::string`, y su destructor avisa:
+
+<Codigo ejemplo="herencia-y-despacho/destructor" archivo="mal.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-y-despacho/destructor" archivo="mal.cpp" region="usar" />
+
+`nodo` es un `Nodo*`, y `delete` tiene que llamar a un destructor. El de `Nodo` no es virtual, así que se aplica la regla de siempre y manda el tipo del puntero. La norma lo llama <T id="comportamiento-indefinido">comportamiento indefinido</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.2.9, párr. 3" />. Con los avisos encendidos, GCC lo ve:
+
+<Salida ejemplo="herencia-y-despacho/destructor" paso="aviso" />
+
+Al ejecutarlo no aparece «muere el texto», así que las letras se quedan sin liberar, y además se devuelve un bloque de 40 bytes diciendo que mide 8, que es lo que nota el detector:
+
+<Salida ejemplo="herencia-y-despacho/destructor" paso="mal" />
+
+Con `virtual ~Nodo() = default;` en la base, el destructor se elige como cualquier otra función virtual:
+
+<Salida ejemplo="herencia-y-despacho/destructor" paso="bien" />
+
+La regla de las Guidelines da dos salidas. El destructor de una clase base debe ser público y virtual, o bien `protected` y no virtual <F id="07-guide-2026-isocpp-core-guidelines" en="C.35" />. En el segundo caso, intentar borrar desde la base no compila.
+
+`std::unique_ptr<Nodo>` hace un `delete` de un `Nodo*`, y también lo necesita. `std::shared_ptr` se libra. En su bloque de control apunta cómo se destruye el objeto cuando se crea, y entonces sabe que es un `Numero`:
+
+<Codigo ejemplo="herencia-y-despacho/destructor" archivo="compartido.cpp" region="usar" />
+
+<Salida ejemplo="herencia-y-despacho/destructor" paso="compartido" />
+
+## Dónde está guardado
+
+<Desarrolla tema="vptr-y-vtable" />
+
+Toca buscar lo que se mira al hacer la llamada. Estas clases tienen un `int` cada una:
+
+<Codigo ejemplo="herencia-y-despacho/tabla" archivo="tabla.cpp" region="clases" />
+
+Un `Nodo` debería medir 4 bytes. El programa lee además los ocho primeros de cada objeto, sin preguntar qué son, y los compara:
+
+<Codigo ejemplo="herencia-y-despacho/tabla" archivo="tabla.cpp" region="mirar" />
+
+<Salida ejemplo="herencia-y-despacho/tabla" paso="ejecutar" />
+
+Mide 16. Al principio hay un puntero que nadie ha escrito. Dos variables tienen el mismo, y una variable y un nodo, distinto. No depende del objeto, sino de su clase.
+
+Ese puntero es el <Define id="vptr">vptr</Define>, y señala a la <Define id="vtable">vtable</Define>, una tabla con las direcciones de las funciones virtuales. El compilador hace una por clase y la deja en la zona de solo lectura del programa. <Epi c="abi">Qué hay en cada posición lo fija la ABI de Itanium</Epi>, un documento que siguen GCC y Clang en Linux. Se llama así porque nació para el procesador Itanium, y ha durado bastante más que él. GCC puede enseñar la tabla con `-fdump-lang-class`:
+
+<Salida ejemplo="herencia-y-despacho/tabla" paso="volcado" />
+
+<Lamina id="lam-objeto-con-vptr" recorrido="llamar" />
+
+Las dos primeras posiciones no son funciones <F id="06-2026-itanium-cxx-abi" en="§2.5.2" />. El 0 dice a qué distancia está el principio del objeto, y `_ZTI8Variable` es la ficha con la descripción del tipo. Las dos hacen falta para `dynamic_cast` y para la herencia múltiple. {/* sin enlazar: herencia múltiple */} El puntero de cada objeto se salta las dos y señala al byte 16, la primera función.
+
+Después van las funciones virtuales, en el orden en que se declararon. En la primera está `Variable::valor`, la nueva. En la segunda sigue `Nodo::escribir`, porque `Variable` no la ha cambiado. En las dos tablas `valor` está en la misma posición, y en eso se apoya todo lo demás, porque quien hace la llamada no sabe de qué clase es el objeto y le basta con saber que `valor` es la primera función en cualquiera de ellas.
+
+El destructor aparece dos veces porque hay dos trabajos. Uno destruye el objeto y nada más. El otro lo destruye y devuelve su memoria, y es el que usa `delete`.
+
+En los tamaños hay otra cosa curiosa. `Variable` tiene un `int` más que `Nodo` y mide lo mismo. El volcado lo explica:
+
+<Salida ejemplo="herencia-y-despacho/tabla" paso="clase" />
+
+Un `Nodo` ocupa 16 bytes y solo usa 12. Cuando está dentro de otro objeto, la ABI permite poner lo siguiente en los cuatro que sobran.
+
+Stroustrup dibujó este esquema en 2005, con un círculo y su `draw`, para explicar que en C++ se puede calcular a ojo cuánto ocupa y cuánto tarda cada cosa. Decía que el dibujo deja muchas cosas fuera, y que para eso es bastante exacto <F id="07-paper-2005-stroustrup-machine-model" en="p. 5" />.
+
+## Una llamada, paso a paso
+
+<Desarrolla tema="llamada-virtual" />
+
+Estas dos funciones hacen lo mismo. Una llama a una función suelta y la otra, a una virtual:
+
+<RayosX id="rx-llamada-virtual" />
+
+La llamada directa lleva el destino escrito. En la virtual hay que leer dos veces la memoria. Primero el puntero del objeto, y con él, la dirección de la función. La segunda lectura no puede empezar hasta que acabe la primera. Después hay un salto indirecto, es decir, uno cuyo destino está en un dato.
+
+Las lecturas suelen salir baratas. El objeto se iba a usar de todas formas, y su puntero está en la misma línea de caché que los primeros miembros. La tabla es la misma para todos los de la clase, y si se usa a menudo estará también en la caché.
+
+El salto es otra cosa. El procesador empieza a ejecutar lo que viene detrás de un salto antes de saber a dónde va, como se cuenta en <C id="prediccion-de-saltos">Adivinar el camino</C>, y en uno indirecto tiene que adivinar una dirección entera. La apuesta más sencilla es la dirección a la que se saltó la última vez. Este programa hace un millón de llamadas sobre objetos de cuatro clases:
+
+<Codigo ejemplo="herencia-y-despacho/saltos" archivo="saltos.cpp" region="bucle" />
+
+Se repite en tres órdenes. En `iguales` todos los objetos son de la misma clase, en `seguidos` van las cuatro clases agrupadas, un cuarto de millón de cada una, y en `azar` están mezcladas. Lo ejecuta `cachegrind`, que imita un procesador sencillo y cuenta los saltos indirectos que no acierta:
+
+<Salida ejemplo="herencia-y-despacho/saltos" paso="simular" />
+
+La primera fila es el programa sin ninguna de esas llamadas, y hay que restársela a las demás. Con una sola clase quedan 13 fallos en un millón. Con las clases agrupadas son 16, porque solo se falla en los cambios. Al azar se fallan tres de cada cuatro, que es lo que cabe esperar cuando se apuesta por la última y hay cuatro posibles. Un procesador de verdad recuerda más historia y acierta más si hay algún patrón. Si no lo hay, tampoco puede saberlo.
+
+Así que «una llamada virtual es lenta» no quiere decir gran cosa. Depende de si se sabe a dónde va, y se puede hacer algo al respecto. Hay programas que guardan los objetos agrupados por clase, y con eso las llamadas son las mismas y los fallos desaparecen.
+
+El coste que más pesa muchas veces no está en la llamada. Una función que se llama directamente se puede copiar en el sitio de la llamada y simplificar con lo que hay alrededor, mientras que con una virtual el compilador no sabe qué hay al otro lado y ahí se acaba lo que puede hacer.
+
+<Instrumento id="ins-coste-de-la-llamada-virtual" />
+
+## Mientras se construye
+
+<Desarrolla tema="virtuales-en-el-constructor" />
+
+El constructor de `Nodo` se presenta, y lo hace con una función virtual que `Numero` ha cambiado:
+
+<Codigo ejemplo="herencia-y-despacho/constructor" archivo="construir.cpp" region="clases" />
+
+<Predice
+  id="quien-se-presenta"
+  pregunta="Se crea un `Numero`. ¿Quién se presenta desde el constructor de `Nodo`?"
+  ejemplo="herencia-y-despacho/constructor"
+  paso="ejecutar"
+>
+  <Opcion salida="al construir el Nodo:   soy un Numero">Un `Numero`, que es lo que se está creando</Opcion>
+  <Opcion salida="al construir el Nodo:   soy un Nodo">Un `Nodo`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="herencia-y-despacho/constructor" paso="ejecutar" />
+
+  </Respuesta>
+</Predice>
+
+Primero se construye la base, y mientras tanto lo de `Numero` no existe, así que si se ejecutara su versión podría leer miembros que todavía no tienen valor. Por eso la norma manda que, durante el constructor de una clase, las virtuales sean las de esa clase y no las de las que vienen después. Con el destructor pasa lo mismo al revés, porque cuando le toca al de `Nodo` lo de `Numero` ya se ha destruido <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.5, párr. 4" />.
+
+Con lo que ya sabemos, se puede ver cómo se consigue. En el código que escribe GCC, cada constructor y cada destructor guardan en el objeto la dirección de la tabla de su clase:
+
+<Salida ejemplo="herencia-y-despacho/constructor" paso="tablas" />
+
+Al crear un `Numero`, el puntero señala primero a la tabla de `Nodo` y después a la suya. El objeto cambia de clase a mitad de camino.
+
+En <C id="construir-y-destruir">Construir y destruir</C> se vio el orden, y aquí está la consecuencia. Una función virtual llamada en un constructor casi nunca hace lo que se pretendía. Y si es pura, no hay a quién llamar. En este caso el compilador no se da cuenta, porque hay una función de por medio:
+
+<Codigo ejemplo="herencia-y-despacho/pura-en-constructor" archivo="pura.cpp" region="clases" />
+
+<Salida ejemplo="herencia-y-despacho/pura-en-constructor" paso="ejecutar" />
+
+La norma dice que es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.7.4, párr. 6" />. <Epi c="implementacion">GCC pone en esa posición de la tabla una función que escribe el mensaje y termina el programa.</Epi> Si para preparar un objeto hay que saber de qué clase es, se construye primero y se prepara después, y una función que haga las dos cosas evita que alguien se olvide de la segunda.
+
+## Escrito a mano, en C
+
+<Desarrolla tema="despacho-en-c" />
+
+En <C id="datos-y-operaciones">Datos y operaciones</C> escribiste en C una <T id="tabla-de-operaciones">tabla de operaciones</T> para unas figuras, y viste la que Linux cuelga de cada archivo abierto. Ahora se pueden poner las dos versiones una al lado de la otra. Con nuestros nodos, la de C queda así:
+
+<Codigo ejemplo="herencia-y-despacho/en-c" archivo="nodo.h" />
+
+`operaciones` es la vtable y `tabla`, el vptr. La diferencia es que aquí se ven. Cada clase de nodo escribe sus funciones y rellena una tabla:
+
+<Codigo ejemplo="herencia-y-despacho/en-c" archivo="numero.c" region="numero" />
+
+`struct numero` empieza por un `struct nodo`, que es la manera de heredar en C. Se puede ir de una a otra porque las dos empiezan en la misma dirección <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17" />.
+
+La llamada, `nodo->tabla->valor(nodo)`, dice los tres pasos en voz alta. Al lado de `nodo->valor()`, esto es lo que ha escrito GCC para las dos:
+
+<Salida ejemplo="herencia-y-despacho/en-c" paso="comparar" />
+
+Son las mismas instrucciones, byte a byte. Los objetos también miden lo mismo, 24 bytes. Lo que da C++ es que el compilador se ocupa de lo aburrido, que es también lo que se hace mal. Pone la tabla en cada objeto, la rellena en el orden correcto, comprueba que las funciones tengan los tipos que tocan y no deja crear un objeto al que le falte alguna. En C, si a la tabla le falta una función, ahí queda un cero.
+
+<Laboratorio id="lab06" escena="llamar-sin-saber-a-quien/despacho-en-c" />
+
+A cambio, en C se puede elegir. Se puede tener una tabla que cambie mientras el programa corre, o guardar en el propio objeto la dirección de una función que se usa mucho y ahorrarse una lectura.
+
+## Dos decisiones en una llamada
+
+<Desarrolla tema="sobrecargar-y-sobrescribir" />
+
+*Sobrecargar* es tener varias funciones con el mismo nombre y distintos parámetros, y elige el compilador. *Sobrescribir* es cambiar una virtual en una derivada, y se elige al ejecutar. Los nombres se parecen y a veces se juntan las dos cosas. Un visor tiene dos funciones `ver`, y `Color` cambia las dos:
+
+<Codigo ejemplo="herencia-y-despacho/mezcla" archivo="mezcla.cpp" region="visores" />
+
+<Codigo ejemplo="herencia-y-despacho/mezcla" archivo="mezcla.cpp" region="usar" />
+
+<Predice
+  id="cual-de-las-cuatro"
+  pregunta="Hay cuatro funciones `ver`. ¿Cuál se ejecuta?"
+  ejemplo="herencia-y-despacho/mezcla"
+  paso="ejecutar"
+>
+  <Opcion salida="Visor, un nodo">La de `Visor` para nodos</Opcion>
+  <Opcion salida="Visor, un número">La de `Visor` para números</Opcion>
+  <Opcion salida="Color, un nodo">La de `Color` para nodos</Opcion>
+  <Opcion salida="Color, un número">La de `Color` para números</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="herencia-y-despacho/mezcla" paso="ejecutar" />
+
+El compilador elige primero entre las dos `ver` con lo único que tiene, los tipos escritos. `nodo` es un `const Nodo&`, luego será la de los nodos. Esa decisión ya no se toca. Al ejecutar se mira el objeto que hay en `visor`, que es un `Color`, y se usa su versión de la elegida.
+
+  </Respuesta>
+</Predice>
+
+La virtual depende de un solo objeto, el que va delante del punto. Los argumentos se miran al compilar, por su tipo escrito. Cuando hace falta que cuenten los dos hay que hacer dos llamadas virtuales seguidas, y es lo que hace el patrón visitante, que está en <C id="patrones-clasicos-de-comportamiento">Patrones clásicos I: comportamiento</C>.
+
+## Ser una cosa y comportarse como ella
+
+<Desarrolla tema="sustitucion-de-liskov" />
+
+En geometría, un cuadrado es un rectángulo con los lados iguales. Se escribe sin pensarlo:
+
+<Codigo ejemplo="herencia-y-despacho/sustitucion" archivo="rectangulo.cpp" region="clases" />
+
+Las firmas coinciden, `override` está donde toca y un cuadrado no puede dejar de serlo. Ahora alguien, que no ha oído hablar de cuadrados, escribe una función para rectángulos:
+
+<Codigo ejemplo="herencia-y-despacho/sustitucion" archivo="rectangulo.cpp" region="usar" />
+
+<Salida ejemplo="herencia-y-despacho/sustitucion" paso="ejecutar" />
+
+Al doblar el ancho, el área se tiene que doblar. Con la baldosa se ha multiplicado por cuatro. El compilador no puede quejarse, porque mira los tipos y los tipos están bien.
+
+Barbara Liskov y Jeannette Wing lo pusieron por escrito en 1994. Lo que se pueda demostrar de los objetos de un tipo tiene que seguir siendo verdad para los de sus subtipos <F id="05-1994-liskov-wing-behavioral-notion-of-subtyping" en="p. 1812" />. Lo llaman requisito de subtipo, y casi todo el mundo lo conoce como principio de sustitución de Liskov. {/* sin enlazar: requisito de subtipo, principio de sustitución de Liskov */} En la misma página ponen un ejemplo sin ninguna geometría. Una pila y una cola pueden tener las dos un `put` y un `get` con los mismos tipos, y un programa que espere una pila no funcionará si le dan una cola.
+
+De un `Rectangulo` se podía demostrar que `fijar_ancho` no toca el alto, y un `Cuadrado` no puede cumplirlo sin dejar de ser un cuadrado, de modo que el fallo está en haberlo hecho derivar de una clase que promete eso.
+
+Si el rectángulo no se pudiera cambiar, no habría nada que incumplir, y un cuadrado sería un rectángulo como en los libros. Lo que decide si una clase puede derivar de otra es lo que la base deja hacer. La pregunta útil, antes de escribir los dos puntos, es si cualquier función que funcione con la base seguirá funcionando con esta. «Es un» en el sentido de los diccionarios no basta.
+
+## Cuando el compilador ya lo sabe
+
+<Desarrolla tema="desvirtualizacion" />
+
+Estas cuatro funciones hacen una llamada a una virtual. `Abierta` es una clase corriente y `Cerrada` está marcada con `final`:
+
+<Codigo ejemplo="herencia-y-despacho/conocido" archivo="conocido.cpp" />
+
+GCC las traduce así:
+
+<Salida ejemplo="herencia-y-despacho/conocido" paso="gcc" />
+
+Las dos primeras tienen un salto a lo que diga la tabla, `jmp QWORD PTR [rax]`. En `de_una_cerrada` y en `de_una_local` está el nombre de la función. En una, porque de `Cerrada` no puede derivar nadie. En la otra, porque el objeto se acaba de crear ahí mismo, y una variable de tipo `Abierta` es una `Abierta` y nada más. Se le llama <Define id="desvirtualizacion">desvirtualización</Define>, y Clang la hace en los mismos casos.
+
+En `de_una_abierta` no se puede, aunque el parámetro sea una `Abierta`. Detrás de la referencia puede haber una derivada suya, escrita en otro archivo que el compilador no está viendo. Si los viera todos sería distinto. Aquí el programa está repartido en tres, y en uno solo está `calcular`:
+
+<Codigo ejemplo="herencia-y-despacho/programa-entero" archivo="calcular.cpp" />
+
+Compilando cada uno por su lado, la función acaba con el salto indirecto:
+
+<Salida ejemplo="herencia-y-despacho/programa-entero" paso="suelto" />
+
+Con `-flto` se deja la optimización para el momento de enlazar, cuando está todo delante. En el programa entero solo hay una clase que derive de `Nodo`, así que solo hay una función posible. `calcular` ha desaparecido, y en su sitio está la llamada directa:
+
+<Salida ejemplo="herencia-y-despacho/programa-entero" paso="junto" />
+
+Es mejor no contar con ello sin mirarlo. Basta con añadir otra clase para que cambie. Sobre `final`, las Guidelines piden que quien la ponga por rapidez lo demuestre midiendo, porque muchas veces solo es una suposición <F id="07-guide-2026-isocpp-core-guidelines" en="C.139" />.
+
+Cuando las clases posibles se conocen al escribir el programa hay otro camino, que es no usar virtuales. Se compara en <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
+
+## Ejercicios
+
+<Ejercicio id="predecir-la-tabla" titulo="Predecir la tabla" tipo="lapiz">
+
+Escribe las vtables de estas dos clases, posición por posición, y di en qué byte está cada una:
+
+<Codigo ejemplo="herencia-y-despacho/tres-virtuales" archivo="tres.cpp" region="clases" />
+
+<Pista>
+
+Una función que sobrescribe a otra ocupa su mismo sitio, la declares donde la declares. ¿Están ahí todas las funciones de `Nodo`?
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="herencia-y-despacho/tres-virtuales" paso="volcado" />
+
+`saltar_linea` no es virtual y no aparece. En `Suma`, `valor` y `prioridad` van en las posiciones que tenían en `Nodo`, aunque se hayan declarado en otro orden. `conmuta` es nueva y va al final, y así quien trate a la suma como un nodo encuentra cada cosa donde la esperaba.
+
+No hay destructores porque ninguna de las dos los tiene virtuales. Es un defecto de estas clases si alguien va a borrarlas desde la base.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="arbol-en-c" titulo="El árbol, en C" tipo="codigo">
+
+Escribe en C el árbol de `10 + 4 * 0.5`, con números, sumas y productos, y dos operaciones virtuales, `valor` y `destruir`. La suma y el producto tienen que compartir lo que tienen en común.
+
+Después di qué parte de `arbol.cpp` ha hecho el compilador por ti.
+
+<Pista>
+
+La suma y el producto pueden ser la misma `struct` con dos tablas distintas.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="herencia-y-despacho/arbol-en-c" archivo="arbol.c" region="binario" />
+
+<Codigo ejemplo="herencia-y-despacho/arbol-en-c" archivo="arbol.c" region="usar" />
+
+<Salida ejemplo="herencia-y-despacho/arbol-en-c" paso="ejecutar" />
+
+El detector de fugas no encuentra nada, porque `destruir_binario` baja por los dos hijos antes de liberar el suyo. En C++ eso lo hacían los `std::unique_ptr`. El compilador ha puesto además las tablas, el puntero de cada objeto, las conversiones de `nodo` a `binario` y la comprobación de que no falte ninguna función.
+
+Lo que en C++ eran dos clases aquí es una `struct` con dos tablas. Quien quiera saber si un nodo es una suma puede comparar `n->tabla` con `&DE_SUMA`.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="valor-por-defecto" titulo="Un valor por defecto" tipo="lapiz">
+
+`Nodo` escribe con un decimal si no se le dice nada, y `Numero`, con tres:
+
+<Codigo ejemplo="herencia-y-despacho/defecto" archivo="defecto.cpp" region="clases" />
+
+<Codigo ejemplo="herencia-y-despacho/defecto" archivo="defecto.cpp" region="usar" />
+
+¿Qué sale en cada línea? ¿Quién pone el número que falta, y cuándo?
+
+<Pista>
+
+El argumento tiene que estar puesto antes de saltar a la función.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="herencia-y-despacho/defecto" paso="ejecutar" />
+
+En la segunda se ejecuta la función de `Numero` con el valor de `Nodo`. Los argumentos por defecto los escribe el compilador en la llamada, y él solo ve un `Nodo` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.7, párr. 10" />. La función se elige después.
+
+Las Guidelines piden no dar valores distintos en una virtual y en la que la sobrescribe <F id="07-guide-2026-isocpp-core-guidelines" en="C.140" />. Lo más tranquilo es no ponerlos en las virtuales. Una función normal en la base, sin parámetros, puede llamar a la virtual con el valor que toque.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuadrado-y-rectangulo" titulo="Cuadrados y rectángulos" tipo="diseno">
+
+Un programa de dibujo tiene cuadrados y rectángulos, y los guarda juntos en una lista para sumar sus áreas. También tiene que poder estirar una figura a lo ancho.
+
+Propón las clases. ¿De quién deriva cada una? ¿Qué devuelve estirar un cuadrado?
+
+<Pista>
+
+Busca lo que se puede decir de los dos sin mentir.
+
+</Pista>
+
+<Solucion>
+
+Una manera es que los dos deriven de `Figura`, que solo promete un área, y que estirar no cambie la figura y dé otra:
+
+<Codigo ejemplo="herencia-y-despacho/figuras" archivo="figuras.cpp" region="figuras" />
+
+<Salida ejemplo="herencia-y-despacho/figuras" paso="ejecutar" />
+
+Un cuadrado estirado es un `Rectangulo`, y el tipo lo dice. El cuadrado de antes sigue siendo cuadrado. Lo que se ha perdido es poder tratar un cuadrado como un rectángulo. Si hace falta, `Cuadrado` puede tener una función que dé uno.
+
+También valdría una sola clase `Rectangulo` y una función `es_cuadrado()`. Para muchos programas, que los lados sean iguales es un dato y no hace falta un tipo aparte.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-operacion-mas" titulo="Una operación más" tipo="diseno">
+
+El árbol tiene doce clases de nodo y dos operaciones, `valor` y `escribir`. Hay que añadir `derivar`, `simplificar` y `contar_nodos`, y es probable que después vengan más.
+
+¿Qué archivos hay que tocar para cada una? ¿Y para añadir una clase de nodo nueva? Compara las virtuales con una sola función que pregunte de qué clase es cada nodo.
+
+<Pista>
+
+Haz una tabla con las clases en las filas y las operaciones en las columnas. ¿Qué se escribe junto en cada caso?
+
+</Pista>
+
+<Solucion>
+
+Con virtuales, cada clase tiene juntas todas sus operaciones, que es una fila de la tabla. Una clase nueva es un archivo nuevo, y si le falta una operación no compila. Una operación nueva obliga a tocar las doce clases y la base, y a volver a compilar a todo el que las use.
+
+Con una función por operación y un `switch` dentro, se escribe junta una columna. Añadir `contar_nodos` es una función nueva en un archivo nuevo. Una clase nueva obliga a repasar todas las funciones, y hay que confiar en que el compilador avise de los `switch` a los que les falte un caso.
+
+Ninguna gana siempre. En el lenguaje de un compilador los nodos cambian poco y las operaciones no paran de crecer, así que muchos eligen la segunda, o el patrón visitante. En un juego con bichos nuevos cada semana y las mismas cuatro operaciones, las virtuales son lo cómodo.
+
+</Solucion>
+</Ejercicio>

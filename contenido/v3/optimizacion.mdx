@@ -66,7 +66,7 @@ En cada vuelta lee `i` tres veces y la escribe una, que son las que hay en `s +=
   </Respuesta>
 </Predice>
 
-Para la norma, el programa compilado con `-O0` y el compilado con `-O2` son dos maneras igual de buenas de hacer lo que dice el código. Si hacen cosas distintas, casi siempre es porque el programa tiene <T id="comportamiento-indefinido" adelanto="el de un programa que hace algo para lo que la norma no dice qué tiene que pasar">comportamiento indefinido</T>, y entonces la norma ya no dice qué tiene que verse. De eso va <C id="comportamiento-indefinido" />. A veces, pocas, el que se equivoca es el compilador.
+Para la norma, el programa compilado con `-O0` y el compilado con `-O2` son dos maneras igual de buenas de hacer lo que dice el código. A veces hacen cosas distintas y las dos valen. La norma no dice, por ejemplo, en qué orden se calculan los argumentos de una llamada <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.4" />. La máquina abstracta puede hacerlo de varias maneras, y al compilador le basta con acertar con una, que puede ser otra en cada nivel. Muchas otras veces es porque el programa tiene <T id="comportamiento-indefinido" adelanto="el de un programa que hace algo para lo que la norma no dice qué tiene que pasar">comportamiento indefinido</T>, y entonces la norma ya no dice qué tiene que verse. De eso va <C id="comportamiento-indefinido" />. A veces, pocas, el que se equivoca es el compilador.
 
 L es más exigente que C. De un programa de L se tiene que conservar lo que escribe, y además, si falla, el error y su línea, y las unidades de <C id="interprete">presupuesto</C> que gasta. Todo eso se ve desde fuera.
 
@@ -204,7 +204,7 @@ Después se recorre la función apuntando cada clave con el nombre de su resulta
   4. Baja por el árbol de <T id="dominancia">dominadores</T>.
 </Codigo>
 
-Es una <Define id="numeracion-de-valores">numeración de valores</Define>. Se llama así porque en las primeras versiones a cada valor distinto se le daba un número, y dos expresiones con el mismo número eran la misma. Si solo mira un bloque, es *local*. Esta mira la función entera y es *global*, como la que propuso Cliff Click en 1995 <F id="06-1995-click-global-code-motion-global-value-numbering" en="§1, pág. 246" />.
+Es una <Define id="numeracion-de-valores">numeración de valores</Define>. Se llama así porque en las primeras versiones a cada valor distinto se le daba un número, y dos expresiones con el mismo número eran la misma. Si solo mira un bloque, es *local*. Esta mira la función entera y es *global*. La que propuso Cliff Click en 1995 va más allá, y junta también dos cuentas iguales que estén en ramas distintas, porque después le busca un sitio a la que queda <F id="06-1995-click-global-code-motion-global-value-numbering" en="§1, pág. 246" />.
 
 La función `sencilla` busca otras maneras de no hacer una cuenta. Una copia vale lo que lo copiado, y sumar 0 o multiplicar por 1 deja lo que había. Adrian Sampson cuenta en su curso que la numeración es un sitio cómodo para meter varios pases que en los libros van por separado <F id="06-2020-cornell-cs6120-lesson-03-local-analysis-optimization" en="«Local Value Numbering»" />.
 
@@ -239,7 +239,7 @@ El cuadrado de cuatro mil millones no cabe en 64 bits. Con `n` a 0 no había que
   </Respuesta>
 </Predice>
 
-Click separó este trabajo del anterior. Primero arranca las cuentas de sus bloques y las deja sueltas, atadas solo a los datos que necesitan. Después le busca un sitio a cada una. Hay un primer bloque en el que ya se podría hacer y un último en el que todavía llega a tiempo, y entre los dos elige el que esté dentro de menos bucles. Si hay varios, se queda con el último, por si el programa se va por otro lado y no hay que hacerla <F id="06-1995-click-global-code-motion-global-value-numbering" en="§2, pág. 248" />. Las divisiones, las llamadas y lo demás que puede fallar no se mueven de donde estaban. Por eso en `golpes` sale del bucle la división entre 2, que da siempre un resultado, y se queda dentro `mul_e mitad.1, mitad.1`, que podría no caber.
+Click no saca las cuentas de los bucles una a una. Las arranca todas de sus bloques y las deja sueltas, atadas solo a los datos que necesitan, y después le busca un sitio a cada una. Hay un primer bloque en el que ya se podría hacer y un último en el que todavía llega a tiempo, y entre los dos elige el que esté dentro de menos bucles. Si hay varios, se queda con el último, por si el programa se va por otro lado y no hay que hacerla <F id="06-1995-click-global-code-motion-global-value-numbering" en="§2, pág. 248" />. Las divisiones, las llamadas y lo demás que puede fallar no se mueven de donde estaban. Nuestro pase hila un poco más fino, porque mira también entre qué se divide. En `golpes` saca del bucle la división entre 2, que da siempre un resultado, y deja dentro `mul_e mitad.1, mitad.1`, que podría no caber.
 
 En C, dividir entre 0 es {/* sin enlazar: comportamiento indefinido */}comportamiento indefinido, y un compilador tampoco puede meter una división que no se iba a hacer.
 
@@ -324,7 +324,7 @@ Las respuestas posibles son cuatro <F id="06-2026-llvm-alias-analysis-infrastruc
 - `PartialAlias`, se tocan en parte. Es lo que pasa con un entero y el segundo de sus bytes.
 - `MustAlias`, empiezan siempre en la misma dirección.
 
-Con un *quizá* no se puede hacer nada, y para quien optimiza vale lo mismo que un sí. `dos_enteros` tiene que leer otra vez. En las otras dos la escritura del 2 nunca cae sobre `*a`, y el 1 sigue ahí.
+Con un sí seguro también se podría quitar la lectura, y la función devolvería el 2. Con un *quizá* hay que ponerse en los dos casos a la vez, y `dos_enteros` tiene que leer otra vez. En las otras dos la escritura del 2 nunca cae sobre `*a`, y el 1 sigue ahí.
 
 <RayosX id="rx-tres-funciones-y-el-alias" />
 
@@ -348,7 +348,7 @@ Es un programa correcto, y el compilador tiene que respetarlo. En el bucle que g
 
 `con_restrict` y `entero_y_float` se han librado de la duda por dos razones distintas.
 
-En la primera lo ha prometido quien escribió la función. <T id="restrict">`restrict`</T> dice que a lo que se modifique a través de `a` no se llega por ningún otro camino mientras dure la función. La norma deja que el compilador no le haga ningún caso <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.2, párr. 6" />. Lo que no hace nadie es comprobar que sea verdad. Si no lo es, el programa tiene comportamiento indefinido, y en <C id="punteros-y-arrays" /> hay uno que por eso suma mal.
+En la primera lo ha prometido quien escribió la función. <T id="restrict">`restrict`</T> dice que a lo que se modifique a través de `a` no se llega por ningún otro camino mientras dure la función. La norma deja que el compilador no le haga ningún caso <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.4.2, párr. 6" />. Tampoco tiene que comprobar que sea verdad. (GCC avisa con `-Wall` si en una llamada se pasa dos veces el mismo puntero, y con `v` y `&v[2]` ya no dice nada.) Si no lo es, el programa tiene comportamiento indefinido, y en <C id="punteros-y-arrays" /> hay uno que por eso suma mal.
 
 En la segunda no lo ha prometido nadie. La norma solo deja leer lo que hay guardado con su tipo, con alguno muy parecido o byte a byte, así que si `b` llevara al mismo sitio que `a`, después de escribir ahí un `float` no se podría leer un `int` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. Es la regla de <C id="tipo-efectivo-y-aliasing" />. La segunda capa del rayos X se compiló con `-fno-strict-aliasing`, que le dice a Clang que no se fíe de los tipos, y ahí `entero_y_float` vuelve a leer.
 
@@ -369,7 +369,7 @@ El límite es un `int`, y escribir en un `float` no lo puede cambiar. Entonces s
   </Respuesta>
 </Predice>
 
-De una respuesta del análisis de alias puede depender mucho más que una lectura. Con un *quizá* no se puede sacar el límite del bucle, sin el límite no se sabe cuántas vueltas son, y sin eso no funcionan ni la fórmula del principio, ni hacer varias vueltas a la vez, ni casi ningún otro pase de los que trabajan con bucles.
+De una respuesta del análisis de alias puede depender mucho más que una lectura. Con un *quizá*, el límite se queda dentro del bucle, y entonces no se sabe cuántas vueltas van a ser. La fórmula del principio necesitaba saberlo, y `memset` también.
 
 ## Qué hay detrás de `-O2`
 
@@ -419,7 +419,7 @@ Las mil instrucciones de diferencia son la suma del 0. Quien la quita es `valore
 
 <Desarrolla tema="optimizar-l" />
 
-En L hay cosas que se hacen muy fácilmente. No tiene punteros, así que ninguna escritura puede caer sobre otra variable y el análisis de alias no hace falta. Las estructuras no cambian después de crearse, porque `con` hace una nueva. Si se lee dos veces el campo de la misma estructura sale lo mismo, haya lo que haya entre las dos lecturas.
+En L hay cosas que se hacen muy fácilmente. No tiene punteros, así que a una variable solo se llega por su nombre. La excepción son las que captura una clausura, porque la función y el código de fuera comparten la misma <C id="interprete">celda</C>, y una llamada puede cambiarlas sin que se vea en la línea. De las demás se sabe siempre quién las escribe, y no hay que preguntar nada. Las estructuras no cambian después de crearse, porque `con` hace una nueva. Si se lee dos veces el campo de la misma estructura sale lo mismo, haya lo que haya entre las dos lecturas.
 
 Lo que cuesta más son los errores. En C, si una suma de `int` no cabe, el comportamiento es indefinido, y al compilador le basta con que las cosas salgan bien cuando cabe. En L está dicho lo que pasa. El programa se para, y dice por qué y en qué línea. Un pase tiene que contar con eso en cada cuenta.
 
@@ -438,7 +438,7 @@ Lo que cuesta más son los errores. En C, si una suma de `int` no cabe, el compo
 
 <Salida ejemplo="optimizacion/pases" paso="prueba" />
 
-Más de la tercera parte de las ejecuciones acaban en error, y todas dan el mismo, en la misma línea y con el mismo gasto. Que salga un 0 no dice mucho si la prueba no es capaz de encontrar nada, así que la hemos repetido con un pase malo, el que saca de los bucles también lo que puede fallar.
+Más del 40 % de las ejecuciones acaban en error, y todas dan el mismo, en la misma línea y con el mismo gasto. Que salga un 0 no dice mucho si la prueba no es capaz de encontrar nada, así que la hemos repetido con un pase malo, el que saca de los bucles también lo que puede fallar.
 
 <Salida ejemplo="optimizacion/pases" paso="prueba-mala" />
 
@@ -515,7 +515,7 @@ La prueba enseña la primera función en la que algo cambia. Mira qué error dab
 
 Sobra la segunda. Si `x` es 0, `x / x` es una división por cero, y el programa tiene que pararse ahí. En la función que enseña la prueba se paraba en la línea 3. Con la regla sigue hasta la 21, donde hay otra división por cero que es la que se acaba viendo.
 
-La primera vale con enteros, porque un producto por 0 siempre cabe. Con `Num` no, porque si `x` es infinito o no es un número, `x * 0.0` tampoco es un número.
+La primera vale con enteros, porque un producto por 0 siempre cabe. Con `Num` no, porque si `x` es infinito o no es un número, `x * 0.0` tampoco es un número. Con uno negativo da −0, que tampoco es lo mismo que 0.
 
 </Solucion>
 
@@ -539,7 +539,7 @@ Se puede separar la primera vuelta. Si `n` es mayor que 0, se hace aparte, en su
 
 <Salida ejemplo="optimizacion/pases" paso="pelada" />
 
-La primera columna son las instrucciones ejecutadas. Con 1000 vueltas se ahorra una multiplicación en casi todas, y además la suma de la primera. Con `n` a 0 no se calcula ningún producto.
+La primera columna son las instrucciones ejecutadas. Las dos funciones han pasado antes por `constantes` y `valores`, para que ninguna lleve copias. Con 1000 vueltas se ahorran las multiplicaciones de todas menos la primera, y con `n` a 0 no se calcula ningún producto.
 
 Preguntar por `n` y poner el producto delante del bucle no basta. Si el presupuesto se acaba al empezar la primera vuelta, el programa tiene que decir eso, y diría que hay un desbordamiento. A cambio, el código crece, porque el cuerpo del bucle está escrito dos veces.
 

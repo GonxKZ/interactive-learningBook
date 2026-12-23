@@ -10,7 +10,7 @@ export default definirTermino({
   definicion:
     'El que contesta si dos accesos a memoria pueden tocar el mismo sitio. En LLVM hay cuatro respuestas, que son nunca, quizá, en parte y siempre.',
   frontera:
-    'No se puede acertar siempre, y «quizá» es una respuesta tan correcta como las demás. Quien pregunta tiene que tratarla como si fuera un sí. Donde no hay punteros, como en L, no hace falta.',
+    'No se puede acertar siempre, y «quizá» es una respuesta tan correcta como las demás. Quien la recibe tiene que contar con los dos casos. En un lenguaje sin punteros casi no hace falta, aunque dos funciones que compartan una variable capturada plantean la misma pregunta.',
   falsosAmigos: [
     {
       palabra: 'análisis de punteros',

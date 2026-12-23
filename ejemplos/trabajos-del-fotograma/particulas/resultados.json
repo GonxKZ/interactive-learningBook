@@ -1,0 +1,81 @@
+{
+  "id": "trabajos-del-fotograma/particulas",
+  "huella": "ef6e24494af50e0d25e2f6664c69c358a7bfcc15f9582cbd3e23bec81a58da53",
+  "huellas": {
+    "manifiesto": "ffb8da2d57d76ecbb7675aa40d6b695f8514950f8df4e4c7cb7e1686e366cbd3",
+    "archivos": [
+      {
+        "nombre": "comun.hpp",
+        "huella": "07f365cc3b7ad121cb4eeda9e4578eb3ddcde8db41c64b5f2e12310d27604ee1"
+      },
+      {
+        "nombre": "columnas.hpp",
+        "huella": "210fc152c741ffcabb0da04feda6ea886cdda9867e31ea01761a9294d8be893f"
+      },
+      {
+        "nombre": "rejilla.hpp",
+        "huella": "a09299bea11ed984ef103470d2e2360ca60bf438ec41cc7581045652847e19e5"
+      },
+      {
+        "nombre": "en-paralelo.hpp",
+        "huella": "6afa654678acf8190329d15f7f5a80fa483bd575347e77e57481352cae4fd48d"
+      },
+      {
+        "nombre": "trabajos.hpp",
+        "huella": "bb41ed31ba2e3e606aa67fca103c3da4ec9d57f948ed968fd1abb45ff69eba9d"
+      },
+      {
+        "nombre": "cambia.S",
+        "huella": "8ff5056cbe98130db5e69660080ccb359a5e85a0cc59882ff9dac5db72984f7f"
+      },
+      {
+        "nombre": "caja.hpp",
+        "huella": "8c565e7ab13cbd065cf5105f2d16b737cd01825b74ce210b29e4f76884f1e158"
+      },
+      {
+        "nombre": "mover.cpp",
+        "huella": "cadde345159ce0a410b7fd000e1656536e8d8f493181a61feecb720325fdfe74"
+      },
+      {
+        "nombre": "reparto.cpp",
+        "huella": "2c8c473d662721590c19552499ca45dd13e1dc73b124ff9a088953920cbee37c"
+      },
+      {
+        "nombre": "energia.cpp",
+        "huella": "ba89398ef96dc40a78917ea459d4fb5e298275c6b0f2e68a33dcccbb9df84e89"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:39:23.458Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mover",
+      "orden": "g++ -std=c++23 -O2 -ffp-contract=off -Wall -Wextra -Werror mover.cpp cambia.S -o mover && for hilos in 1 8; do for trozos in 1 7 1000; do echo \"$hilos hilos, $trozos trozos: $(./mover 4096 100 2026 $hilos $trozos | sha256sum | cut -c1-16)\"; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 hilos, 1 trozos: a9045e7c602e5402\n1 hilos, 7 trozos: a9045e7c602e5402\n1 hilos, 1000 trozos: a9045e7c602e5402\n8 hilos, 1 trozos: a9045e7c602e5402\n8 hilos, 7 trozos: a9045e7c602e5402\n8 hilos, 1000 trozos: a9045e7c602e5402\n",
+      "errores": ""
+    },
+    {
+      "id": "reparto",
+      "orden": "g++ -std=c++23 -O2 -ffp-contract=off -Wall -Wextra -Werror reparto.cpp cambia.S -o reparto && ./reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "878894 pruebas, 109861 de media por hilo\ntrozos   el hilo que más hace\n    8        342577   3.12 veces la media\n   16        177121   1.61 veces la media\n   32        111982   1.02 veces la media\n   64        109982   1.00 veces la media\n  128        109903   1.00 veces la media\n  512        109890   1.00 veces la media\n",
+      "errores": ""
+    },
+    {
+      "id": "energia",
+      "orden": "g++ -std=c++23 -O2 -ffp-contract=off -Wall -Wextra -Werror energia.cpp cambia.S -o energia && ./energia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   1 trozos   73279.4375   478f1fb8\n   2 trozos   73279.3438   478f1fac\n   8 trozos   73279.3047   478f1fa7\n  64 trozos   73279.3359   478f1fab\n1000 trozos   73279.3750   478f1fb0\n",
+      "errores": ""
+    }
+  ]
+}

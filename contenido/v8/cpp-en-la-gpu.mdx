@@ -1,0 +1,507 @@
+Esta función junta los números de 0 a `n` − 1 en un `std::vector` y los suma. Debajo hay un kernel que la llama.
+
+<Codigo ejemplo="cpp-en-la-gpu/vector" archivo="suma.cu" region="suma" />
+
+En la CPU, `suma_hasta(5)` da 10. Con el kernel, `nvcc` se para:
+
+<Salida ejemplo="cpp-en-la-gpu/vector" paso="sin-opcion" />
+
+El mensaje dice qué opción hay que añadir. Con ella compila, y no sale ningún aviso.
+
+<Predice id="el-vector-del-kernel" pregunta="¿Qué contesta el kernel cuando se le pide `suma_hasta(5)`?">
+<Opcion>10, como la CPU.</Opcion>
+<Opcion>Un error al ejecutarse, porque un kernel no tiene de dónde sacar memoria.</Opcion>
+<Opcion correcta>Un 0, y dice que no ha habido ningún error.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="cpp-en-la-gpu/vector" paso="con-opcion" />
+
+Es el mismo código fuente, compilado por el mismo `nvcc`, y da dos resultados distintos. La cuenta ha desaparecido por el camino, y nadie lo ha dicho.
+
+</Respuesta>
+</Predice>
+
+<Nota titulo="Con qué está hecho">
+
+<Epi c="observacion">Todo se ha compilado con `nvcc` 13.4 y `-std=c++20`, y se ha ejecutado en una GeForce RTX 4070 Laptop. La biblioteca estándar de la CPU es la de GCC 15.</Epi> Las páginas que se citan son de la guía de programación de CUDA 13.5.
+
+</Nota>
+
+CUDA se escribe en C++, y casi todo lo que se escribe en un kernel es C++ del corriente. Hay una parte que allí no existe, y el compilador se queja en cuanto la ve. Hay otra que existe con condiciones, porque la memoria, la pila y las direcciones de una GPU no son las de la CPU, y con esa el compilador no siempre dice algo. Conviene saber cuál es cuál.
+
+<Lamina id="lam-que-cpp-llega-a-la-gpu" />
+
+## A quién puede llamar un kernel
+
+<Desarrolla tema="espacios-de-ejecucion-de-cada-funcion" />
+
+En un archivo `.cu` cada función lleva apuntado para quién se compila. `__global__` es un kernel, `__device__` es una función que se llama desde la GPU, y `__host__`, una de la CPU. Si no pone nada, es de la CPU. Con `__host__ __device__` se compila dos veces, una para cada lado, y salen dos funciones con el mismo nombre.
+
+`std::vector` lo escribió alguien que pensaba en una CPU, y sus funciones no llevan ninguna marca. Cuando un kernel llama a `push_back`, `nvcc` busca una versión para la GPU, y como no la hay da el error que salía al hablar de <C id="memoria-unificada">memoria unificada</C>. Que una función sea C++ normal o de la biblioteca estándar no cuenta. Lo que cuenta es si se ha compilado para el lado desde el que se la llama.
+
+Esa comprobación tiene un agujero, y es fácil caer en él. Aquí `mas_uno` es de la CPU, `diez_veces` es de los dos lados, y el kernel solo llama a `diez_veces`:
+
+<Codigo ejemplo="cpp-en-la-gpu/los-dos-lados" archivo="doble.cu" region="tres" />
+
+<Salida ejemplo="cpp-en-la-gpu/los-dos-lados" paso="avisa" />
+
+Es un aviso, y el programa se genera. En una función de los dos lados `nvcc` no puede negarse, porque la mitad de la CPU está bien, y en el código con plantillas pasa a menudo sin que nadie llegue a llamarla desde la GPU. Si alguien la llama:
+
+<Salida ejemplo="cpp-en-la-gpu/los-dos-lados" paso="ejecuta" />
+
+La GPU tenía que haber dejado un 50 y ha dejado el 4 que había. Este es el kernel que se ha generado:
+
+<Salida ejemplo="cpp-en-la-gpu/los-dos-lados" paso="ptx" />
+
+Está vacío. Como para la GPU no hay ningún `mas_uno`, el compilador ha dado por hecho que a esa llamada no se llega nunca, y si no se llega a ella tampoco se llega a lo que la rodea. Es lo que hace un optimizador con el comportamiento indefinido (<C id="comportamiento-indefinido" />). Con esta opción el aviso pasa a ser un error, y merece la pena ponerla en todos los proyectos:
+
+<Salida ejemplo="cpp-en-la-gpu/los-dos-lados" paso="error-de-verdad" />
+
+## Lo que se oye decir de CUDA
+
+<Desarrolla tema="mito-21-cpp" />
+
+«CUDA es C++, así que en un kernel vale cualquier C++.» Vamos a ponerlo a prueba con cinco kernels pequeños. Todos tienen que acabar dejando un 7. El primero lo guarda en un `std::vector` y lo vuelve a sacar. El segundo lanza una excepción si el número que recibe no es un 3, y siempre recibe un 3. El tercero pregunta con `typeid` si un `int` es un `int`. El cuarto llama a una función `constexpr` nuestra, y el quinto ordena un `std::array` con `std::sort`.
+
+<Codigo ejemplo="cpp-en-la-gpu/cinco" archivo="cinco.cu" region="kernels" />
+
+Los compilamos primero con las opciones de siempre y después con la que proponía el mensaje del principio, `--expt-relaxed-constexpr`.
+
+<Predice id="cinco-kernels" pregunta="Con la opción puesta, ¿cuáles compilan y además dejan el 7?">
+<Opcion>Los cinco. La opción está para eso.</Opcion>
+<Opcion>Solo el de la función nuestra, porque los otros usan la biblioteca estándar.</Opcion>
+<Opcion correcta>El de la función nuestra y el de `std::sort`.</Opcion>
+<Opcion>Todos menos el de `throw`.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="cpp-en-la-gpu/cinco" paso="tabla" />
+
+El del vector vuelve a compilar y a dar mal. Los de `throw` y `typeid` siguen sin compilar:
+
+<Salida ejemplo="cpp-en-la-gpu/cinco" paso="typeid" />
+
+</Respuesta>
+</Predice>
+
+La frase es falsa. Los cinco son C++ correcto, y con las opciones de siempre no compila ninguno. Detrás hay dos motivos, y conviene no mezclarlos, porque se arreglan de maneras distintas.
+
+El primero es que haya algo que la GPU no tiene. Entonces da igual con qué opciones se compile, y hay que escribirlo de otra manera. El segundo es que la función sea de la CPU, sin nada raro dentro. Nadie la ha compilado para la GPU porque nadie se lo ha pedido al compilador, y pidiéndoselo a veces basta. La opción del mensaje sirve para eso, y solo funciona con una clase de funciones, las que también se pueden ejecutar mientras se compila. Cada motivo tiene su apartado un poco más abajo.
+
+## Qué norma se le puede pedir
+
+<Desarrolla tema="que-normas-acepta-nvcc" />
+
+`nvcc` admite desde C++03 hasta C++23. La opción `-std` vale para las dos mitades, porque también se la pasa al compilador de la CPU <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3, págs. 536 y 537" />. Este programa pregunta en cada lado qué norma se está usando:
+
+<Salida ejemplo="cpp-en-la-gpu/normas" paso="cuales" />
+
+La primera línea es sin decir nada, y sale C++17. Si hay algo del código que no compila y debería, lo primero es mirar esto.
+
+La guía tiene cinco tablas, de la 40 a la 44, con lo que se admite de cada norma en el código para la GPU. Cada fila es un cambio del lenguaje, con el número del documento en el que se propuso, y lleva una marca o una cruz. Las cruces son pocas. En C++11 están, entre otras, las del modelo de memoria, las operaciones atómicas y `thread_local`. En C++20, los módulos y las corrutinas. En C++23, los tipos de coma flotante de tamaño fijo y algún permiso más para `constexpr` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.1 a §5.3.5, págs. 537 a 546" />.
+
+Las tablas hablan del lenguaje y no de la biblioteca. Que una fila tenga la marca no dice nada de si se puede llamar a una función de `std::`, y eso explica por qué el primer kernel puede escribirse en un C++20 impecable y no servir.
+
+## Lo que allí no está
+
+<Desarrolla tema="lo-que-no-existe-en-la-gpu" />
+
+Hemos compilado cinco funciones `__device__`, cada una con algo que en la CPU funciona, y nos hemos quedado con la primera queja de cada una:
+
+<Codigo ejemplo="cpp-en-la-gpu/normas" archivo="falta.cu" region="falta" />
+
+<Salida ejemplo="cpp-en-la-gpu/normas" paso="falta" />
+
+Las cuatro primeras necesitan algo que en la CPU ponen el sistema operativo y una biblioteca sin que se note.
+
+Una <T id="excepcion">excepción</T> sale de varias funciones de golpe. En la CPU hay unas tablas que dicen por dónde se vuelve, y una rutina que las lee mientras el programa está parado (<C id="errores-y-excepciones" />). En un warp habría 32 hilos que podrían lanzar cada uno la suya, o solo tres de ellos. `nvcc` no genera esas tablas.
+
+`dynamic_cast` y `typeid` preguntan de qué tipo es un objeto. La respuesta está en una descripción que el compilador escribe para cada tipo, y en la GPU no la hay. Más abajo saldrá una tabla con el hueco donde debería estar.
+
+Una corrutina guarda sus variables en memoria que pide al empezar, y sigue más tarde, quizá en otro hilo. Una variable `thread_local` necesita un sitio aparte para cada uno. En un kernel, lo que es de cada hilo se pone en una variable local.
+
+Con `long double` no hay un error. Hay un aviso, y significa que en la GPU las cuentas se hacen con un `double` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.10.1, pág. 575" />. Un programa que se fíe de esos decimales de más dará resultados distintos en cada lado.
+
+Sin excepciones hay que avisar de los errores como en C. Una función devuelve un código, el kernel lo deja apuntado en un sitio que luego mire la CPU, y si no tiene sentido seguir se para todo con un `assert`, que tiene su apartado más adelante.
+
+## Funciones pensadas para compilar
+
+<Desarrolla tema="constexpr-en-los-dos-lados" />
+
+A una <T id="funcion-constexpr">función `constexpr`</T> se la puede llamar mientras se compila. Si un kernel solo necesita el resultado, no hay ningún problema. Con `constexpr int tope = cuadrado(12);` la cuenta la hace el compilador, y a la GPU llega un 144. Las `consteval`, que solo se pueden usar así, se admiten siempre <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.14.2, pág. 601" />.
+
+El problema viene cuando los datos se conocen con el programa en marcha. Entonces hay que generar la función para la GPU, y una `constexpr` sin marcas es de la CPU. `--expt-relaxed-constexpr` le dice a `nvcc` que la genere de todas maneras. La idea es buena, porque una función que se puede ejecutar dentro del compilador no toca archivos, ni pantalla, ni nada del sistema. Y cada norma ha ido haciendo `constexpr` más partes de la biblioteca. `std::sort` lo es desde C++20, y por eso con C++17 el quinto kernel no compila ni con la opción.
+
+La letra pequeña está en la propia guía. A la función se le aplican las mismas restricciones que a cualquier otra de la GPU, y puede que el compilador no avise si se las salta, porque quizá la había leído antes de saber que alguien la iba a llamar desde allí. En uno de sus ejemplos pone que el código compilará y no se ejecutará bien <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.11.3, págs. 592 y 593" />.
+
+Esta división comprueba que no se divida entre cero:
+
+<Codigo ejemplo="cpp-en-la-gpu/relajado" archivo="divide.cu" region="divide" />
+
+<Salida ejemplo="cpp-en-la-gpu/relajado" paso="ejecuta" />
+
+Con un 4 va bien. Con un 0 el kernel no deja ni el resultado ni el 1 de la línea siguiente, que no tiene nada que ver con la división. El `throw` no se ha podido traducir, y `nvcc` ha supuesto que por ahí no se pasa. El PTX lo enseña:
+
+<Salida ejemplo="cpp-en-la-gpu/relajado" paso="ptx" />
+
+Con esto se entiende el vector del principio. En C++20 sus funciones son `constexpr`, y compilan. Por dentro piden memoria con `operator new`, que no lo es, y si no cabe lanzan una excepción. Son dos cosas que no se pueden traducir. El compilador ha dado por hecho que nunca se añade ningún elemento, y le ha quedado esto:
+
+<Salida ejemplo="cpp-en-la-gpu/vector" paso="ptx" />
+
+Escribe un 0, que es lo que suma un vector vacío. Así que la opción sirve, y hay que saber qué se mete en ella. `std::sort`, `std::min` o los métodos de `std::array` solo mueven y comparan datos, y van bien. Lo que pide memoria o puede lanzar una excepción es peligroso. Hay que probarlo con todos los casos, también con los malos. NVIDIA la llama experimental, y avisa de que puede cambiar en otra versión <F id="17-2026-nvidia-nvcc-driver-13-5" en="§4.2.3.30, pág. 27" />.
+
+## Plantillas, conceptos y un kernel para cada tipo
+
+<Desarrolla tema="plantillas-y-conceptos" />
+
+Lo que se decide del todo al compilar funciona como en la CPU, porque cuando se genera el PTX ya no queda nada de ello. Este kernel suma dos vectores de cualquier tipo que sea un número:
+
+<Codigo ejemplo="cpp-en-la-gpu/generico" archivo="suma.cu" region="suma" />
+
+Un kernel puede ser una plantilla, y con cada tipo sale uno distinto. Con `int` y con `double`, la suma queda en instrucciones que no se parecen:
+
+<Salida ejemplo="cpp-en-la-gpu/generico" paso="sass" />
+
+Las dos leen dos números y escriben uno. La suma es `IADD3` con los enteros y `DADD` con los `double`.
+
+El <T id="concepto">concepto</T> también hace su trabajo (<C id="conceptos" />). Si se le pasa un vector de puntos, el error dice qué se pedía y quién no lo cumple:
+
+<Salida ejemplo="cpp-en-la-gpu/generico" paso="puntos" />
+
+Con las bibliotecas de CUDA se trabaja así casi todo el tiempo. El tipo, la operación y hasta el tamaño del bloque son parámetros de plantilla, y en el kernel que se ejecuta ya no se pregunta nada.
+
+## Pasarle a un kernel lo que tiene que hacer
+
+<Desarrolla tema="lambdas-en-el-dispositivo" />
+
+Muchos kernels tienen la misma forma. Cada hilo calcula su índice, comprueba que no se pasa y hace algo con ese elemento. Lo que cambia es el algo, y se puede recibir:
+
+<Codigo ejemplo="cpp-en-la-gpu/lambdas" archivo="para-cada.cu" region="para-cada" />
+
+<Codigo ejemplo="cpp-en-la-gpu/lambdas" archivo="para-cada.cu" region="uso" />
+
+Lo que va entre los corchetes y la llave es una <Define id="lambda-de-dispositivo">lambda de dispositivo</Define>. Está escrita dentro de `main`, que es de la CPU, y el `__device__` dice que su cuerpo se compile para la GPU. La marca no es C++, y hay que pedirla:
+
+<Salida ejemplo="cpp-en-la-gpu/lambdas" paso="sin-opcion" />
+
+Con `--extended-lambda`, los cuatro números bajan 5:
+
+<Salida ejemplo="cpp-en-la-gpu/lambdas" paso="con-opcion" />
+
+El `[=]` copia `v`, `gravedad` y `dt` dentro de la lambda, y la lambda viaja al kernel como un parámetro más. No se puede capturar por referencia, porque la referencia sería una dirección de la pila de la CPU:
+
+<Salida ejemplo="cpp-en-la-gpu/lambdas" paso="referencia" />
+
+Las demás restricciones ocupan siete páginas, y casi todas vienen de cómo lo hace `nvcc`. A la mitad de la CPU le quita la lambda y pone en su lugar un tipo con nombre, así que la función que la contiene tiene que poder nombrarse desde fuera. Por eso no puede haber una en un método privado, ni en una función que devuelva `auto` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.8.4, págs. 559 a 565" />.
+
+La que más problemas da es la del `this`. Dentro de un método, `gravedad` quiere decir `this->gravedad`, y lo que se copia es el puntero:
+
+<Codigo ejemplo="cpp-en-la-gpu/lambdas" archivo="miembro.cu" region="mundo" />
+
+<Salida ejemplo="cpp-en-la-gpu/lambdas" paso="miembro" />
+
+Con `this`, el kernel tiene la dirección de un objeto de la CPU. La guía dice que al leerlo habrá un error <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.8.6, pág. 569" />. En este portátil no lo hay, porque Linux deja que la tarjeta lea la memoria del programa (<C id="memoria-unificada" />), y eso lo hace peor. Aquí funciona, quizá despacio, y en el equipo de otra persona no. Con `*this` se copia el objeto entero, y el problema desaparece.
+
+## Un objeto que se copia con su tabla
+
+<Desarrolla tema="virtuales-en-la-gpu" />
+
+Con plantillas, el tipo se elige al compilar. Para elegirlo con el programa en marcha están las <T id="funcion-virtual">funciones virtuales</T>, y en la GPU las hay:
+
+<Codigo ejemplo="cpp-en-la-gpu/figuras" archivo="figuras.cu" region="figuras" />
+
+`area` lleva las dos marcas, y las tiene que llevar igual en la clase base y en la derivada. `construye` usa <T id="new-de-colocacion">`new` de colocación</T>, que construye el objeto en un sitio que ya estaba reservado. Vamos a medir el mismo cuadrado de dos maneras:
+
+<Codigo ejemplo="cpp-en-la-gpu/figuras" archivo="figuras.cu" region="dos-maneras" />
+
+La segunda copia los 16 bytes del objeto, que es lo que se hace con cualquier estructura.
+
+<Predice id="cuadrado-copiado" pregunta="¿Qué pasa al medir el cuadrado que se ha construido en la CPU y se ha copiado?">
+<Opcion>Sale 9. Los bytes son los mismos en los dos lados.</Opcion>
+<Opcion correcta>El kernel se para con un error.</Opcion>
+<Opcion>Sale 0, y dice que no ha habido ningún error.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="cpp-en-la-gpu/figuras" paso="ejecuta" />
+
+El lado ha llegado bien. Lo que está mal es la dirección que va delante de él.
+
+</Respuesta>
+</Predice>
+
+Un objeto con funciones virtuales empieza con un puntero a la tabla de su clase, donde están las direcciones de sus funciones (<C id="herencia-y-despacho" />). Quien lo pone es el constructor. Si se ejecuta en la GPU, pone la dirección de una tabla que está en la memoria de la tarjeta. Si se ejecuta en la CPU, pone la de la CPU, y al copiar el objeto va con él.
+
+En SASS se ve lo que se hace con esa tabla:
+
+<Salida ejemplo="cpp-en-la-gpu/figuras" paso="sass" />
+
+`LDG` lee el puntero a la tabla, y el `LD` siguiente, lo que hay en ella, que es un número. Con él, `LDC` busca la dirección de la función en el banco de constantes 2, y `CALL` salta ahí. La tabla que ha escrito `nvcc` para la GPU se ve en el PTX:
+
+<Salida ejemplo="cpp-en-la-gpu/figuras" paso="tabla" />
+
+El tercer hueco es el de `area`. El segundo es donde estaría la descripción del tipo, la que les haría falta a `typeid` y a `dynamic_cast`, y hay un 0.
+
+Con el cuadrado de la CPU, en la tabla hay una dirección de código x86, y la GPU la usa como si fuera aquel número. Este programa construye el cuadrado en la GPU y prueba con varios:
+
+<Salida ejemplo="cpp-en-la-gpu/figuras" paso="entradas" />
+
+El bueno es el 8. Con uno que no es múltiplo de ocho sale el error de antes. Con el 16 el kernel seguía dando vueltas a los cinco segundos, y ha habido que pararlo. Así que lo que ocurre depende de en qué byte haya quedado `area` dentro del ejecutable. Si se compila con `-O2`, GCC pone las funciones en múltiplos de dieciséis, y nuestro programa no da ningún error porque se queda colgado. En un equipo en el que la tarjeta no pueda leer la memoria de la CPU fallaría antes, al leer la tabla.
+
+<Epi c="implementacion">La guía es más tajante. Copiar entre la CPU y la GPU un objeto con funciones virtuales es comportamiento indefinido, también si se hace pasándolo como parámetro de un kernel <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.10.6.5, pág. 587" />.</Epi> Los objetos hay que construirlos en el lado donde se van a usar. Se copian los datos de cada figura, y un kernel las construye.
+
+<RayosX id="rx-tabla-virtual-en-la-gpu" />
+
+Que se pueda no quiere decir que convenga. Con un salto así el compilador no sabe a dónde se va, y no puede meter la función dentro del kernel. Y si en un warp hay cuadrados y círculos, cada clase espera a que la otra acabe (<C id="simt" />). Con unas pocas clases, un entero que diga cuál es y un `switch` hacen lo mismo y se pueden copiar.
+
+## Pedir memoria desde dentro
+
+<Desarrolla tema="new-y-malloc-en-un-kernel" />
+
+Un kernel puede llamar a `malloc`. En este, cada hilo pide 256 bytes, escribe uno y cuenta si se ha quedado sin nada:
+
+<Codigo ejemplo="cpp-en-la-gpu/monton" archivo="pide.cu" region="pide" />
+
+La memoria sale del <Define id="monton-del-dispositivo">montón del dispositivo</Define>, un trozo de la tarjeta que se aparta al cargar el programa. De fábrica son 8 MiB para todos los hilos juntos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.7.4, págs. 551 y 552" />. Lanzamos 16 384 hilos, que piden 4 MiB entre todos. Cabe. Después lanzamos el mismo kernel otras dos veces.
+
+<Predice id="malloc-tres-veces" pregunta="Sin llamar a `free`, ¿qué pasa en el tercer kernel?">
+<Opcion>Lo mismo que en el primero. La memoria de un kernel se suelta cuando acaba.</Opcion>
+<Opcion>CUDA da un error de memoria agotada.</Opcion>
+<Opcion correcta>Ningún hilo recibe memoria, y CUDA no da ningún error.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="cpp-en-la-gpu/monton" paso="sin-soltar" />
+
+En el segundo todavía hay hilos que encuentran sitio, y en el tercero ya no queda para nadie. Los 8 MiB no se aprovechan enteros. Sumando lo que han recibido los dos primeros kernels salen unos 5,5.
+
+</Respuesta>
+</Predice>
+
+El montón se puede agrandar desde la CPU, siempre antes de lanzar el primer kernel, porque luego ya no cambia:
+
+<Codigo ejemplo="cpp-en-la-gpu/monton" archivo="pide.cu" region="tamano" />
+
+Con 64 MiB, los tres kernels encuentran sitio sin soltar nada:
+
+<Salida ejemplo="cpp-en-la-gpu/monton" paso="grande" />
+
+Lo que se pide así dura hasta que alguien lo suelta, aunque el kernel haya terminado. Lo puede soltar otro hilo, y también otro kernel. Con `free`, los tres van igual:
+
+<Salida ejemplo="cpp-en-la-gpu/monton" paso="soltando" />
+
+Cuando no hay sitio, `malloc` devuelve un puntero nulo y no pasa nada más. No es un error de CUDA, y si el programa no mira el puntero escribirá en la dirección 0. Con `new` es igual. En la CPU lanzaría una excepción (<C id="pedir-y-devolver-memoria" />), y como aquí no las hay devuelve también un puntero nulo:
+
+<Salida ejemplo="cpp-en-la-gpu/monton" paso="nuevo" />
+
+Es raro que haga falta pedir memoria desde un kernel. Miles de hilos pidiendo a la vez se tienen que poner de acuerdo, y lo corriente es reservar desde la CPU un bloque grande y que cada hilo use su parte. Merece la pena cuando no hay manera de saber antes cuánto va a necesitar cada uno.
+
+## La pila, multiplicada por todos los hilos
+
+<Desarrolla tema="recursion-y-pila" />
+
+Un kernel no se puede llamar a sí mismo, y las funciones `__device__` sí <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.10.5.1, pág. 582" />. Esta suma los nodos de un árbol, que están en un array y se señalan con índices:
+
+<Codigo ejemplo="cpp-en-la-gpu/pila" archivo="arbol.cu" region="suma" />
+
+`-Xptxas -v` dice cuánto ocupa el marco de cada llamada:
+
+<Salida ejemplo="cpp-en-la-gpu/pila" paso="marco" />
+
+Son 32 bytes. La hemos probado con árboles que son una sola rama, de 10, 31, 32 y 1000 niveles:
+
+<Salida ejemplo="cpp-en-la-gpu/pila" paso="por-defecto" />
+
+Treinta y dos marcos de 32 bytes son 1024, justo toda la pila, y ya no cabe. El mensaje no habla de la pila. Dice que se ha tocado memoria que no se podía, y quien no lo sepa buscará el fallo en los índices del árbol. <Epi c="observacion">Los 1024 bytes son lo que contesta `cudaDeviceGetLimit` en este equipo.</Epi> Cuando no hay recursión el controlador ve lo que hace falta y agranda la pila él solo <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.7.4.2.1, pág. 734" />. Con ella no lo puede saber, y hay que decírselo:
+
+<Salida ejemplo="cpp-en-la-gpu/pila" paso="mas" />
+
+Con 64 KiB llega a los mil niveles. En Linux, un hilo de la CPU suele tener 8 MiB de pila y nadie se acuerda de ella. Aquí conviene hacer la cuenta, porque se aparta una para cada hilo que pueda estar en marcha a la vez, y son muchos:
+
+<Salida ejemplo="cpp-en-la-gpu/pila" paso="coste" />
+
+La tabla no cuenta los 54 MiB que ya estaban apartados al empezar. Con 64 KiB por hilo se van 3,4 GiB. Con 128 KiB, 6,75 de los 8 que tiene la tarjeta, y todavía no se ha guardado ningún dato. Es memoria apartada aunque el kernel se lance con un solo hilo.
+
+En este instrumento se cambian el tamaño de la pila, el de los marcos y la profundidad, y también el del montón:
+
+<Instrumento id="ins-pila-y-monton-del-dispositivo" escena="treinta-y-dos-marcos" />
+
+Suele ser mejor quitar la recursión y llevar a mano una lista de lo que falta por visitar. Hay un ejercicio al final.
+
+## La biblioteca estándar que sí está
+
+<Desarrolla tema="la-biblioteca-estandar-en-la-gpu" />
+
+Si las funciones de `std::` son de la CPU, hace falta otra copia con las marcas puestas. Existe y viene con CUDA. Se llama <Define id="libcudacxx">libcu++</Define>, y sus cabeceras empiezan por `cuda/std`. Lo que en la CPU es `std::optional` aquí es `cuda::std::optional`, y se puede usar en los dos lados <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.6, págs. 546 y 547" />.
+
+No hay un `cuda::std::vector`. Hay algo que en muchos kernels sirve mejor, `inplace_vector`, que es de C++26. Tiene `push_back` y tamaño variable, con un tope que se fija al compilar, y guarda los elementos dentro de sí mismo. No le pide memoria a nadie. Esta es la función del principio, escrita con él:
+
+<Codigo ejemplo="cpp-en-la-gpu/libcu" archivo="suma.cu" region="suma" />
+
+Y esta busca el primer negativo, con un `span` para no llevar el puntero y el tamaño por separado, y un `optional` para poder decir que no hay ninguno:
+
+<Codigo ejemplo="cpp-en-la-gpu/libcu" archivo="suma.cu" region="primero" />
+
+<Salida ejemplo="cpp-en-la-gpu/libcu" paso="ejecuta" />
+
+Con cinco números da 10, y sin ninguna opción especial. Con nueve, que no caben, el kernel se para y CUDA da un error. Compáralo con lo que hacía el `std::vector`. Los dos se han encontrado con algo que no podían hacer, y solo uno lo ha dicho.
+
+La biblioteca trae bastante más, como `array`, `tuple`, `variant`, `expected`, `complex`, los rasgos de tipos, `chrono` y buena parte de los algoritmos. Fuera de `std` están las cosas de la GPU. La más útil es `cuda::atomic_ref`, que hace operaciones atómicas sobre una variable corriente y pide decir a qué hilos alcanzan, si a los del bloque o a los de toda la tarjeta. Es la que hay que usar en lugar de `std::atomic`. libcu++ se publica junto con Thrust y CUB, que tienen los algoritmos ya hechos con kernels <F id="17-2026-nvidia-cccl-overview" en="«Overview»" /> (<C id="bibliotecas-de-gpu" />).
+
+## Escribir y comprobar desde un kernel
+
+<Desarrolla tema="printf-y-asserts" />
+
+`printf` funciona en un kernel, y es lo primero que se prueba cuando algo no sale. Aquí un hilo de cada bloque dice cuál es el suyo:
+
+<Codigo ejemplo="cpp-en-la-gpu/avisos" archivo="saluda.cu" region="saluda" />
+
+<Salida ejemplo="cpp-en-la-gpu/avisos" paso="orden" />
+
+Los bloques no salen en orden, porque los SM los cogen a la vez y nadie los hace esperar. Tampoco hay que fiarse de que este orden se repita.
+
+El kernel no escribe en la pantalla. Deja lo que quiere decir en una zona de memoria, y la CPU lo lee y lo escribe cuando se sincronizan. Vamos a lanzar 256 bloques de 256 hilos, y que escriban todos:
+
+<Codigo ejemplo="cpp-en-la-gpu/avisos" archivo="todos.cu" region="todos" />
+
+<Predice id="lineas-perdidas" pregunta="Son 65 536 hilos. ¿Cuántas líneas salen?">
+<Opcion>Las 65 536, en cualquier orden.</Opcion>
+<Opcion>Una por bloque, porque los demás hilos esperan a que se vacíe el sitio.</Opcion>
+<Opcion correcta>Menos de la cuarta parte.</Opcion>
+<Respuesta>
+
+<Salida ejemplo="cpp-en-la-gpu/avisos" paso="perdidas" />
+
+Las demás se han escrito y se han borrado antes de que la CPU las viera.
+
+</Respuesta>
+</Predice>
+
+El tamaño de esa zona se fija con `cudaLimitPrintfFifoSize`, y si no se dice nada es de 1 MiB. Se usa en redondo. Cuando se llena se sigue por el principio, y lo que hubiera se pierde <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3.7.2, pág. 549" />. No hay ningún aviso, y es fácil pensar que un hilo no ha llegado a una línea cuando lo que pasa es que su mensaje no cabía. Se puede agrandar, aunque lo más práctico es que escriban pocos hilos.
+
+`assert` también está. Aquí el kernel se lanza con ocho hilos y solo hay sitio para seis:
+
+<Codigo ejemplo="cpp-en-la-gpu/avisos" archivo="comprueba.cu" region="comprueba" />
+
+<Salida ejemplo="cpp-en-la-gpu/avisos" paso="assert" />
+
+Cada hilo que falla dice quién es, y el kernel se para. Lo que viene después sorprende más. Pedir memoria falla, y lanzar un kernel que no hace nada también, con el mismo mensaje. Un `assert` que salta deja estropeado todo lo que el programa tiene en la GPU, y desde ahí cualquier llamada devuelve ese error <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.4.10.1, pág. 661" />. Solo queda acabar el programa. Sirve para encontrar errores, y no para tratarlos. Con `-DNDEBUG` se quitan todos, como en la CPU.
+
+## De quién es este C++
+
+<Desarrolla tema="cuda-no-es-una-norma" />
+
+La guía dedica un apartado a las normas de C++ que admite y otro, mucho más largo, a lo que CUDA le añade, que son los tres ángulos, `__global__`, las memorias y las variables como `threadIdx` <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§5.3 y §5.4, págs. 536 y 601" />. La primera parte la decide un comité con miembros de muchas empresas y países, y se publica como norma. La segunda la decide NVIDIA. Lo que CUDA significa es lo que dice su guía y lo que hace `nvcc`, y las dos cosas cambian con cada versión.
+
+Se nota en cuanto hay otro compilador. Clang también entiende CUDA. Le damos dos funciones con el mismo nombre, una para cada lado:
+
+<Codigo ejemplo="cpp-en-la-gpu/los-dos-lados" archivo="quien.cu" region="quien" />
+
+`nvcc` no lo admite:
+
+<Salida ejemplo="cpp-en-la-gpu/los-dos-lados" paso="quien-nvcc" />
+
+Clang sí, y al kernel le toca la de la GPU, que devuelve un 2:
+
+<Salida ejemplo="cpp-en-la-gpu/los-dos-lados" paso="quien-clang" />
+
+Ninguno de los dos se equivoca, porque no hay un documento que diga quién tiene razón. Con C++ sí lo habría.
+
+AMD tomó otro camino. Su lenguaje, HIP, se parece al de CUDA a propósito. Los kernels se escriben igual, y las funciones son las mismas con otro principio, de manera que `cudaMalloc` pasa a ser `hipMalloc`. Hay una herramienta que hace el cambio <F id="17-2026-amd-rocm-hip-porting" en="«Using HIPIFY»" />. Lo que no se traduce es lo que se daba por sabido de la tarjeta. La misma guía avisa de que no hay que suponer que un warp tenga 32 hilos <F id="17-2026-amd-rocm-hip-porting" en="«warpSize»" />.
+
+Para tu código eso quiere decir dos cosas. El C++ corriente que hay dentro de los kernels, con sus plantillas y sus clases, se puede llevar a otro sitio. Lo que lleva dos guiones bajos delante, no. Cuanto más separadas estén las dos partes, menos habrá que volver a escribir (<C id="mas-alla-de-cuda" />).
+
+## Ejercicios
+
+<Ejercicio id="cuanta-pila" titulo="Cuánta memoria se va en pila" tipo="lapiz">
+
+Tienes un árbol de 40 niveles, y la función que lo recorre usa marcos de 104 bytes. La tarjeta es la del capítulo, con 36 SM, 48 warps en cada uno y 32 hilos en cada warp. ¿Cabe en la pila de fábrica? ¿Cuánta tienes que pedir, y cuánta memoria de la tarjeta se va en ella? Si el kernel solo se lanza con 1000 hilos, ¿se gasta menos?
+
+<Pista>
+
+La pila que se pide es para cada hilo. La tarjeta la aparta para todos los que podría tener en marcha.
+
+</Pista>
+
+<Solucion>
+
+Cuarenta marcos de 104 bytes son 4160, y de fábrica hay 1024. No cabe ni la cuarta parte. Hay que pedir algo más, porque el kernel también usa pila. Con 8192 bytes va sobrado.
+
+Los hilos que pueden estar en marcha son 36 · 48 · 32 = 55 296. Por 8192 bytes son 432 MiB. La tabla del capítulo da 162 MiB para una pila de 4096 bytes, y esta cuenta daría 216. Los 54 que faltan son los de la pila de 1 KiB, que ya estaban apartados cuando empezó a contar.
+
+Con 1000 hilos se gasta lo mismo. La memoria se aparta por lo que la tarjeta podría llegar a tener dentro, sin mirar lo que se lanza.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="arbol-sin-recursion" titulo="El árbol, sin recursión" tipo="codigo">
+
+Escribe otra vez `suma` sin que se llame a sí misma, con un `cuda::std::inplace_vector` donde se apunten los nodos que faltan por visitar. Pruébala con la rama de mil niveles y con la pila de fábrica. ¿Cuántos sitios hacen falta para un árbol lleno de veinte niveles?
+
+<Pista>
+
+Saca un nodo de la lista, súmalo y apunta sus hijos. Si sacas siempre el último que has metido, la lista no crece mucho.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="cpp-en-la-gpu/sin-recursion" archivo="arbol.cu" region="suma" />
+
+<Salida ejemplo="cpp-en-la-gpu/sin-recursion" paso="ejecuta" />
+
+En la rama de mil niveles nunca hay más de uno pendiente, porque cada nodo se saca antes de meter a su único hijo. En un árbol lleno, mientras se baja por la izquierda queda apuntado un hijo derecho por nivel. Con veinte niveles son como mucho veinte, y 32 sitios de cuatro bytes caben de sobra en 1024.
+
+Si el árbol fuera más hondo de lo previsto, `push_back` pararía el kernel con un error. La versión recursiva también se paraba, y su mensaje no decía por qué.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="mover-los-limites" titulo="Hasta dónde llega" tipo="instrumento">
+
+Con el instrumento `ins-pila-y-monton-del-dispositivo`, busca la pila más pequeña con la que una función de marcos de 96 bytes llega a 200 niveles. Apunta cuánta memoria de la tarjeta se va. Después busca un montón con el que 16 384 hilos puedan pedir 1 KiB cada uno. ¿Cuál de los dos sale más caro por hilo?
+
+<Pista>
+
+El montón es uno para todos. La pila es una para cada hilo que quepa en la tarjeta, se lance o no.
+
+</Pista>
+
+<Solucion>
+
+Doscientos marcos de 96 bytes son 19 200, y algo más para el kernel. Con 20 KiB por hilo se van 1080 MiB, porque se aparta para los 55 296.
+
+Para el montón, 16 MiB serían lo justo, y en la práctica hace falta más del doble, porque no se aprovecha todo. En este equipo, con 64 MiB cabe lo que piden los hilos una vez y no llega a dos:
+
+<Salida ejemplo="cpp-en-la-gpu/monton" paso="de-uno" />
+
+Aun así, sale a 4 KiB por cada hilo que pide.
+
+Es más cara la pila, y además no depende de cuántos hilos la usen. Si solo unos pocos necesitan bajar mucho, el montón o una lista de pendientes en memoria global son mejor sitio.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-fuerza-a-elegir" titulo="La fuerza que elige el usuario" tipo="diseno">
+
+Un simulador mueve un millón de partículas, y en cada paso se les aplica una fuerza. Hay cuatro, que son gravedad, viento, muelle e imán, y el usuario elige una en un menú mientras el programa corre. Decide cómo llega la elección al kernel. Compara una clase base con funciones virtuales, una plantilla con lambdas y un entero con un `switch`. Di qué cambiarías si cada partícula pudiera tener una fuerza distinta.
+
+<Pista>
+
+La elección se hace en la CPU, y es la misma para todas las partículas de un paso. Piensa quién puede hacer el `if`, y cuántas veces.
+
+</Pista>
+
+<Solucion>
+
+Lo mejor es la plantilla. Hay cuatro kernels, uno por fuerza, y el `switch` se hace en la CPU, una vez por paso, para lanzar el que toque. Dentro de cada uno no se pregunta nada, y el compilador puede juntar la fuerza con el resto de la cuenta. Con una lambda por fuerza se escribe un solo `para_cada`.
+
+El entero con un `switch` dentro del kernel también va bien. Todos los hilos toman el mismo camino, así que ningún warp se divide, y solo se paga una comparación por partícula. Es la opción si las fuerzas son muchas y se combinan, porque los kernels no se multiplican.
+
+Con funciones virtuales hay que construir la fuerza en la GPU, con un kernel para ello, y cada partícula paga una lectura de la tabla y una llamada que no se puede meter dentro. Aquí no se gana nada a cambio.
+
+Si cada partícula tuviera la suya, la plantilla sola no sirve. Con el `switch` habría warps con cuatro caminos, y cada uno esperaría a los demás. Se puede ordenar primero por clase de fuerza y lanzar un kernel para cada grupo, y entonces vuelve a valer la plantilla.
+
+</Solucion>
+
+</Ejercicio>

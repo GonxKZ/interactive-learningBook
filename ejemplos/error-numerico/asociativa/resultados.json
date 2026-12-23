@@ -1,0 +1,29 @@
+{
+  "id": "error-numerico/asociativa",
+  "huella": "6e698101e34b0d098640c1f7e92508a09ddab3a9f28c08f39f9d07072632b8ab",
+  "huellas": {
+    "manifiesto": "4ce0c7b0f9a1666cc08fe108450a48fb44a0656ed47e8bdf193feed78c375eda",
+    "archivos": [
+      {
+        "nombre": "asociativa.c",
+        "huella": "a5aee3b7392c4796d2541c9171bfd64cf724511f200d35480649fcba661657ee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T08:08:57.513Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 asociativa.c -o asociativa -lm && ./asociativa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "(a + b) + c = 1.5000000, ¿es 1,5? sí\na + (b + c) = 1.5000001, ¿es 1,5? no\nexacta      = 1.5000000522\n",
+      "errores": ""
+    }
+  ]
+}

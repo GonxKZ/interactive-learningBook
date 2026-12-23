@@ -1,0 +1,43 @@
+{
+  "id": "c-frente-a-cpp/la-misma-constante",
+  "titulo": "Una constante en una cabecera que incluyen dos archivos",
+  "archivos": [
+    "limite.h",
+    "juego.c",
+    "sala.c"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "Como C",
+      "orden": "gcc -std=c23 -Wall -Wextra juego.c sala.c -o p",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "multiple definition of"
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ juego.c sala.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 de 10"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Qué hay en el archivo objeto en cada caso",
+      "orden": "gcc -std=c23 -c sala.c -o c.o && nm c.o | grep LIMITE; g++ -std=c++23 -x c++ -c sala.c -o cpp.o && nm cpp.o | grep LIMITE",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0000000000000000 R LIMITE\n0000000000000000 r _ZL6LIMITE"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

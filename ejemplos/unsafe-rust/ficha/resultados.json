@@ -1,0 +1,49 @@
+{
+  "id": "unsafe-rust/ficha",
+  "huella": "7a6a7faaf42f7ec5a5f939bd8fa5208d4b026c1ba1b15362c668d7fe352490d4",
+  "huellas": {
+    "manifiesto": "dea23ae4422c92aecb6f5912cd48036321b24e3da360cb0467a09aa2e63a723b",
+    "archivos": [
+      {
+        "nombre": "ficha.rs",
+        "huella": "29aa66c1ba4ddc15fc9853dfd0ab3c61162d20b1748fb7ca69327fa67bf7ded8"
+      },
+      {
+        "nombre": "fija.rs",
+        "huella": "7a6cfbea0e9b00288bed4c622cefc6de24d7541a40700c3300a21cac923ad88c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:12:45.009Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "optimizado",
+      "orden": "rustc --edition 2024 -O ficha.rs -o f && ./f 3 && ./f 4",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Some('a')\nSome('7')\n",
+      "errores": ""
+    },
+    {
+      "id": "depurando",
+      "orden": "rustc --edition 2024 ficha.rs -o f && ./f 4",
+      "codigoDeSalida": null,
+      "senal": "SIGABRT",
+      "salida": "",
+      "errores": "\nthread 'main' (‹tid›) panicked at ficha.rs:10:41:\nunsafe precondition(s) violated: slice::get_unchecked requires that the index is within the slice\n\nThis indicates a bug in the program. This Undefined Behavior check is optional, and cannot be relied on for safety.\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\nthread caused non-unwinding panic. aborting.\n"
+    },
+    {
+      "id": "fija",
+      "orden": "rustc --edition 2024 -O fija.rs -o f && ./f",
+      "codigoDeSalida": null,
+      "senal": "SIGILL",
+      "salida": "Some('a')\n",
+      "errores": ""
+    }
+  ]
+}

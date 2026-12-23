@@ -1,0 +1,48 @@
+{
+  "id": "herencia-y-despacho/en-c",
+  "titulo": "La misma llamada en C y en C++",
+  "archivos": [
+    "nodo.h",
+    "calcular.c",
+    "numero.c",
+    "nodo.hpp",
+    "calcular.cpp",
+    "numero.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra numero.c calcular.c -o en_c && ./en_c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mide 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "En C++",
+      "orden": "g++ -std=c++23 -Wall -Wextra numero.cpp calcular.cpp -o en_cpp && ./en_cpp",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mide 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "comparar",
+      "titulo": "Lo que ha escrito cada compilador",
+      "orden": "gcc -std=c23 -O2 -c calcular.c -o c.o && g++ -std=c++23 -O2 -c calcular.cpp -o cpp.o && for f in c cpp; do objdump -d -M intel --no-show-raw-insn $f.o | sed -n '/>:/,$p'; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "jmp    QWORD PTR [rax]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

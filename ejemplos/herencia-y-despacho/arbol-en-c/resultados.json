@@ -1,0 +1,29 @@
+{
+  "id": "herencia-y-despacho/arbol-en-c",
+  "huella": "f6e452ba549571b8a112aac87b1c054e1afed82c7510c401de05bccd432f8b65",
+  "huellas": {
+    "manifiesto": "7cb386c654079f17b884acb0f1a3f4ed4de2814183cc2c1be3e3d036b133a74f",
+    "archivos": [
+      {
+        "nombre": "arbol.c",
+        "huella": "61fa4ae992aac46ac63a4193a690546e4502eb3c01a1c24dd4fe392573868620"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:22.221Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -fsanitize=address,undefined arbol.c -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 12\n",
+      "errores": ""
+    }
+  ]
+}

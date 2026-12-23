@@ -1,0 +1,50 @@
+{
+  "id": "inicializacion/irritante",
+  "titulo": "Siete partidas, y tres no lo son",
+  "archivos": [
+    "partidas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "avisos",
+      "titulo": "Lo que avisa Clang sin que se lo pidan",
+      "orden": "clang++ -std=c++23 -c partidas.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "parentheses were disambiguated as a function declaration"
+      }
+    },
+    {
+      "id": "avisos-gcc",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -c partidas.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "parentheses were disambiguated as a function declaration"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Qué es cada una",
+      "orden": "g++ -std=c++23 -w partidas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "d es una función\ne es un objeto\nf es un objeto\ng es una función"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Qué es cada una, en Clang",
+      "orden": "clang++ -std=c++23 -w partidas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "g es una función"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

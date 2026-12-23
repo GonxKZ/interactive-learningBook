@@ -1,0 +1,253 @@
+{
+  "id": "esperar-y-avisar/explorar",
+  "huella": "63be5b24026dca8fa642995ac3b6fef6456c72fb58463b1413c8e0389bb6b9fc",
+  "huellas": {
+    "manifiesto": "ec618a15f445eef455f197c567e1dc3034bcd33c90aa7c12c4bb56465e993503",
+    "archivos": [
+      {
+        "nombre": "explorar.py",
+        "huella": "9d51ddbf76378a014c184ef8a9d17c901c233953842ac76cd2bfa8b04315f257"
+      },
+      {
+        "nombre": "cuantos.py",
+        "huella": "e092777b41b4eeb88017b68adfd1aa56cd64680ea833daa86821dd8b7bb291f3"
+      },
+      {
+        "nombre": "sin-dato.txt",
+        "huella": "59cda30d4d8094dd27039b72148fb419dbd446d1256e2fb44067d4245c75a9f1"
+      },
+      {
+        "nombre": "si.txt",
+        "huella": "019d4f9cc68c79484fd6aaea6f1e9888a187981f663fa2255f40c73112595fe9"
+      },
+      {
+        "nombre": "dos.txt",
+        "huella": "60124e5356af9bc7cbe88c90349953daf8fab1c9b24dada87c5e1d071c234536"
+      },
+      {
+        "nombre": "una.txt",
+        "huella": "492550085be7a6f0bf6c6d80c94470020d8da63e9c03e5ab84c5143d1c921e0a"
+      },
+      {
+        "nombre": "a-todos.txt",
+        "huella": "a4450c18629f3343630289970644974e39e96107701e4447af7e5b5ffb8b656d"
+      },
+      {
+        "nombre": "semaforos.txt",
+        "huella": "9bf4c1c8b98362cb3def4c0b4889c4b9af6610afa94490a45105439ec5d56c73"
+      },
+      {
+        "nombre": "al-reves.txt",
+        "huella": "7ec131c65c8a259280e0ce7684e729f7ee80618b82f5b5d2d1d4c4afca12c537"
+      },
+      {
+        "nombre": "cita.txt",
+        "huella": "f87154120fc68b9974f011d0c196789a9acc18397d6bbc5d9673a81b44a300f2"
+      },
+      {
+        "nombre": "cita-mal.txt",
+        "huella": "e3589cff8c075697bfd2de72c462fff6bbc008c56316e2028cea6fdbe020c166"
+      },
+      {
+        "nombre": "barrera-facil.txt",
+        "huella": "313a250b597888e54632411034dc7eb2be0027ed187e1322afaa859c639f373f"
+      },
+      {
+        "nombre": "barrera.txt",
+        "huella": "47c107df361a9082b5f245f2e5f1336e56fcfbe4706e63831684d11ac6d83ac2"
+      },
+      {
+        "nombre": "aviso-antes.txt",
+        "huella": "caffb59230a92803815f7b61f6ea2d7f890e5f891ae84e9681038a6753537ae5"
+      },
+      {
+        "nombre": "aviso-fuera.txt",
+        "huella": "846aff9d6e66787d098d6c76d29a6e145b76024ab9145df3566fe2438ce4e2bf"
+      },
+      {
+        "nombre": "dato-fuera.txt",
+        "huella": "62c6b8c1be06c8a5b8fe10ffefd72d5f8031f1ef1ec39d521015d66fc504acaa"
+      },
+      {
+        "nombre": "lectores.txt",
+        "huella": "980d8a7b705b5d102cff512ac6069abbaaab97c715ad29122a8c2244d69a3909"
+      },
+      {
+        "nombre": "escritor-antes.txt",
+        "huella": "afe2ddb43f1ec94a0c3f297d381bb923e224ce53ef19ef14596f936a6fccadea"
+      },
+      {
+        "nombre": "dos-escritores.txt",
+        "huella": "b4825e245961cdfe5c4ce5aa008ba38145ef0e0cb32bacf98042a89477bc48c1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:48:17.196Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sin-dato",
+      "orden": "python3 explorar.py sin-dato.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-dato.txt: 13 situaciones\n  todos parados para siempre    puede pasar\n  termina  coge m, avisa, y no hay nadie, suelta m\n  espera   coge m, se duerme\n  Y ahí se quedan. espera: espera c\n",
+      "errores": ""
+    },
+    {
+      "id": "si",
+      "orden": "python3 explorar.py si.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si.txt: 336 situaciones\n  no se cumple lo que se exige  puede pasar\n  saca 1  coge m, ¿hay == 0? sí, se duerme\n  mete    coge m, ¿hay == 1? no, hay pasa a 1, avisa a saca 1, suelta m\n  saca 2  coge m, ¿hay == 0? no, exige hay == 1, hay pasa a 0, avisa, y no\n          hay nadie, suelta m\n  saca 1  se despierta y coge m, exige hay == 1, y no se cumple\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "dos",
+      "orden": "python3 explorar.py dos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos.txt: 381 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "python3 explorar.py una.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una.txt: 412 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    puede pasar\n  saca 1  coge m, ¿hay == 0? sí, se duerme\n  saca 2  coge m, ¿hay == 0? sí, se duerme\n  mete    coge m, ¿hay == 1? no, hay pasa a 1, avisa a saca 1, suelta m,\n          coge m, ¿hay == 1? sí, se duerme\n  saca 1  se despierta y coge m, ¿hay == 0? no, exige hay == 1, hay pasa a\n          0, avisa a saca 2, suelta m, coge m, ¿hay == 0? sí, se duerme\n  saca 2  se despierta y coge m, ¿hay == 0? sí, se duerme\n  Y ahí se quedan. mete: espera c, saca 1: espera c, saca 2: espera c\n",
+      "errores": ""
+    },
+    {
+      "id": "a-todos",
+      "orden": "python3 explorar.py a-todos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a-todos.txt: 333 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "semaforos",
+      "orden": "python3 explorar.py semaforos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "semaforos.txt: 192 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "al-reves",
+      "orden": "python3 explorar.py al-reves.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al-reves.txt: 272 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    puede pasar\n  saca 1  baja libre\n  Y ahí se quedan. mete 1: baja libre, mete 2: baja libre, saca 1: baja\n  datos, saca 2: baja libre\n",
+      "errores": ""
+    },
+    {
+      "id": "cita",
+      "orden": "python3 explorar.py cita.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cita.txt: 7 situaciones\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "cita-mal",
+      "orden": "python3 explorar.py cita-mal.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cita-mal.txt: 1 situación\n  todos parados para siempre    puede pasar\n  Y ahí se quedan. a: baja llega_b, b: baja llega_a\n",
+      "errores": ""
+    },
+    {
+      "id": "barrera-facil",
+      "orden": "python3 explorar.py barrera-facil.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "barrera-facil.txt: 421 situaciones\n  todos parados para siempre    puede pasar\n  trabaja 1  coge m, llegan pasa a 1, ¿llegan == 3? no, ¿llegan != 0? sí, se\n             duerme\n  trabaja 2  coge m, llegan pasa a 2, ¿llegan == 3? no, ¿llegan != 0? sí, se\n             duerme\n  trabaja 3  coge m, llegan pasa a 3, ¿llegan == 3? sí, llegan pasa a 0,\n             avisa a todos, ¿llegan != 0? no, suelta m, coge m, llegan pasa\n             a 1, ¿llegan == 3? no, ¿llegan != 0? sí, se duerme\n  trabaja 1  se despierta y coge m, ¿llegan != 0? sí, se duerme\n  trabaja 2  se despierta y coge m, ¿llegan != 0? sí, se duerme\n  Y ahí se quedan. trabaja 1: espera c, trabaja 2: espera c, trabaja 3:\n  espera c\n",
+      "errores": ""
+    },
+    {
+      "id": "barrera",
+      "orden": "python3 explorar.py barrera.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "barrera.txt: 947 situaciones\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-antes",
+      "orden": "python3 explorar.py aviso-antes.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aviso-antes.txt: 16 situaciones\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "aviso-fuera",
+      "orden": "python3 explorar.py aviso-fuera.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "aviso-fuera.txt: 19 situaciones\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "dato-fuera",
+      "orden": "python3 explorar.py dato-fuera.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dato-fuera.txt: 18 situaciones\n  todos parados para siempre    puede pasar\n  espera   coge m, ¿listo == 0? sí\n  termina  listo pasa a 1, avisa, y no hay nadie\n  espera   se duerme\n  Y ahí se quedan. espera: espera c\n",
+      "errores": ""
+    },
+    {
+      "id": "si-hoare",
+      "orden": "python3 explorar.py si.txt hoare",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "si.txt hoare: 201 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-espurios",
+      "orden": "python3 explorar.py dos.txt espurios",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos.txt espurios: 456 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "lectores",
+      "orden": "python3 explorar.py lectores.txt turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lectores.txt turnos: 538 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n  lee 1 se queda sin turno      puede pasar\n  cambia se queda sin turno     puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "escritor-antes",
+      "orden": "python3 explorar.py escritor-antes.txt turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "escritor-antes.txt turnos: 602 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n  lee 1 se queda sin turno      puede pasar\n  cambia se queda sin turno     nunca\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-escritores",
+      "orden": "python3 explorar.py dos-escritores.txt turnos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "dos-escritores.txt turnos: 3395 situaciones\n  no se cumple lo que se exige  nunca\n  todos parados para siempre    nunca\n  lee 1 se queda sin turno      puede pasar\n  cambia 1 se queda sin turno   puede pasar\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantos",
+      "orden": "python3 cuantos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sitios  hilos con los que se puede parar\n     1  desde 3\n     2  desde 5\n     3  desde 7\n     4  desde 9\n     5  desde 11\n     6  desde 13\n     7  desde 15\n     8  desde 17\n",
+      "errores": ""
+    }
+  ]
+}

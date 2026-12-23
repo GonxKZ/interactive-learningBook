@@ -1,0 +1,72 @@
+{
+  "id": "relojes-logicos/sucesos",
+  "titulo": "Un foro en tres máquinas, con marcas y vectores",
+  "archivos": [
+    "historia.py",
+    "relojes.py",
+    "todas.py",
+    "ver.py"
+  ],
+  "pasos": [
+    {
+      "id": "hora",
+      "titulo": "Ordenado por la hora de cada máquina",
+      "orden": "python3 ver.py hora",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana pregunta"
+        }
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Marcas y vectores de cada suceso",
+      "orden": "python3 ver.py tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "(2, 3, 3)"
+        }
+      }
+    },
+    {
+      "id": "total",
+      "titulo": "Ordenado por la marca de Lamport",
+      "orden": "python3 ver.py total",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ana pregunta"
+        }
+      }
+    },
+    {
+      "id": "concurrentes",
+      "titulo": "Los pares que nadie ordena",
+      "orden": "python3 ver.py concurrentes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1 y 5"
+        }
+      }
+    },
+    {
+      "id": "todas",
+      "titulo": "Todas las historias de cinco sucesos",
+      "orden": "python3 todas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se equivocan:                   0"
+        }
+      },
+      "limites": {
+        "segundos": 600,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": true
+}

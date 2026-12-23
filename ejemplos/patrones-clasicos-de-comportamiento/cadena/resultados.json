@@ -1,0 +1,42 @@
+{
+  "id": "patrones-clasicos-de-comportamiento/cadena",
+  "huella": "5ac1a7e6a6e2260885f8bcc9831447cfc26a0c39cca2a67e7a6a3b7f152a1a51",
+  "huellas": {
+    "manifiesto": "030641feca606b3b7e7c430a412b00cc3973d8585d28b670f834a2546e9ee930",
+    "archivos": [
+      {
+        "nombre": "cadena.cpp",
+        "huella": "10e940b40a829765716e74022a14fc613dd1660aff5420f8af06e2a3e46a0e5f"
+      },
+      {
+        "nombre": "dialogo.py",
+        "huella": "8b56c73e42c0b16ab71ec6f5e973519074dd1c635cdbb36ba73adcce43621fb9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:40:48.724Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cadena",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror cadena.cpp -o cadena && ./cadena",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "clic en  35: barco  tras preguntar a 2\nclic en  50: mar    tras preguntar a 3\nclic en  95: marco  tras preguntar a 1\nclic en  10: fondo  tras preguntar a 4\nclic en 200: nadie  tras preguntar a 4\n",
+      "errores": ""
+    },
+    {
+      "id": "dialogo",
+      "orden": "python3 dialogo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "se escribe un ancho de 100\n  atados entre sí  99 x 66, tras 3 cambios\n  con un mediador  100 x 66, tras 2 cambios\n",
+      "errores": ""
+    }
+  ]
+}

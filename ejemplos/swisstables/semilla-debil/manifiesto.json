@@ -1,0 +1,21 @@
+{
+  "id": "swisstables/semilla-debil",
+  "titulo": "Una semilla que no arregla una función mala",
+  "archivos": [
+    "debil.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Las mismas claves con tres semillas",
+      "orden": "rustc --edition 2024 -O debil.rs -o debil && ./debil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +1 +1 +3\\d{3}$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

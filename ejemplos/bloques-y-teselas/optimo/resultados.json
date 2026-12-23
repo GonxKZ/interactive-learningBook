@@ -1,0 +1,29 @@
+{
+  "id": "bloques-y-teselas/optimo",
+  "huella": "844e36fd0ef5659167f6fffeb9084bd9fad1b20b4e758b9bf47245d85ff642e1",
+  "huellas": {
+    "manifiesto": "e12d5874b4f212c04a2152ee185c3a2a285b95b345bcd589dfce0ec75099bcf1",
+    "archivos": [
+      {
+        "nombre": "optimo.cpp",
+        "huella": "79633389a0bc3e4f299f799d93bdbf12d6863aa2b59049c938476a53828fde1b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:09:46.863Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra optimo.cpp -o optimo && ./optimo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          el futuro    LRU   LRU y el doble\n20 vueltas a 17 líneas           37    340               17\nmultiplicar, sin teselas       7920  15624             1872\nmultiplicar, teselas de 8       522    648              504\nmultiplicar, teselas de 4      1176   1368             1368\n",
+      "errores": ""
+    }
+  ]
+}

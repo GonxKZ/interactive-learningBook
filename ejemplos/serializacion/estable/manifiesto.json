@@ -1,0 +1,22 @@
+{
+  "id": "serializacion/estable",
+  "titulo": "El mismo mensaje y otros bytes",
+  "archivos": [
+    "escena.proto",
+    "estable.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Escribir mil veces lo mismo",
+      "orden": "protoc --cpp_out=. escena.proto && g++ -std=c++23 -O1 -Wall estable.cpp escena.pb.cc -lprotobuf -o estable && ./estable",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pidiéndole que ordene, 1"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

@@ -6,8 +6,8 @@
  * las ayudas pequeñas, está dentro. Devuelve datos planos (`Instantanea`) que analizan funciones puras
  * en Node, con sus pruebas.
  *
- * Mide sin cambiar la página: lo único que toca, y deja como estaba, es el desplazamiento (para
- * preguntar qué hay en cada punto hay que tenerlo en la ventana), una hoja de estilo temporal que hace
+ * Mide sin cambiar la página: lo único que toca, y deja como estaba, es el desplazamiento de la ventana y
+ * de lo que se desplaza dentro (para preguntar qué hay en cada punto hay que tenerlo a la vista), una hoja de estilo temporal que hace
  * que todo responda al puntero mientras se buscan textos tapados, y la posición de los elementos
  * pegajosos durante un instante, para saber dónde estarían si no se pegaran.
  */
@@ -18,6 +18,7 @@ import type {
   Control,
   Cruce,
   Desborda,
+  Desplazable,
   ElementoMedido,
   Elipsis,
   Fijo,
@@ -413,6 +414,25 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     cadenas.set(el, cadena);
     return cadena;
   };
+  const desplazablesDe = (el: Element | null): readonly Desplazable[] =>
+    (el === null ? [] : recortesDe(el))
+      .filter(({ desplazable }) => desplazable)
+      .map(({ elemento, caja }) => ({ elemento: registrar(elemento), caja }));
+  /**
+   * Por dónde se ven a la vez dos elementos: las cajas de lo que se desplaza con uno y no con el otro. Lo que va
+   * dentro de lo mismo se desplaza junto, y se compara aunque ahora no se vea.
+   */
+  const dondeSeVenLosDos = (uno: Element, otro: Element): readonly Caja[] =>
+    (
+      [
+        [uno, otro],
+        [otro, uno],
+      ] as const
+    ).flatMap(([suyo, ajeno]) =>
+      recortesDe(suyo)
+        .filter(({ desplazable, elemento }) => desplazable && !elemento.contains(ajeno))
+        .map(({ caja }) => caja),
+    );
 
   // ---------------------------------------------------------------------------------------------
   // Letra: tamaño real en pantalla y tinta
@@ -752,6 +772,7 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         fijo,
         enCapaSuperior: capa,
         enDesplazable: cadena.some((r) => r.desplazable),
+        desplazables: desplazablesDe(el),
       });
       nodoDeTrozo.push(nodo);
       if (lectura !== null) bloqueDeLectura.set(indice, lectura);
@@ -808,6 +829,7 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       fijo,
       enCapaSuperior: enCapaSuperior(campo),
       enDesplazable: recortesDe(campo).some((rr) => rr.desplazable),
+      desplazables: desplazablesDe(campo),
     });
     nodoDeTrozo.push(document.createTextNode(texto));
   }
@@ -846,6 +868,8 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       alcance: enDocumento(r, fijo),
       tapadoPor: null,
       enLinea: enLaLinea && enFrase,
+      // Sin contar el propio control, que puede ser un campo con desplazamiento.
+      desplazables: desplazablesDe(padre(el)),
       pieza: el.hasAttribute('data-pieza'),
       enSvg,
       deshabilitado: el.matches(':disabled') || el.closest('[aria-disabled="true"]') !== null,
@@ -872,14 +896,30 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
   const ignorable = (el: Element, propioFijo: boolean, propioEnCapa: boolean): boolean =>
     (!propioEnCapa && enCapaSuperior(el)) || (!propioFijo && !propioEnCapa && esFijoOPegajoso(el));
 
-  // Alcance de cada control, con el puntero tal como es: lo que no responde no tapa.
-  const porAltura = controles
-    .map((_, k) => k)
-    .sort((a, b) => (controles[a]?.caja.y ?? 0) - (controles[b]?.caja.y ?? 0));
-  for (const k of porAltura) {
-    const control = controles[k];
-    const el = elementoDeControl[k];
-    if (control === undefined || el === undefined) continue;
+  /**
+   * Trae a la vista un control que ha quedado fuera de algo que se desplaza, como hará el lector antes de
+   * tocarlo. Da la caja que ocupa entonces y cómo dejarlo todo donde estaba.
+   */
+  const traer = (el: Element, control: Control): { readonly caja: Caja; readonly dejar: () => void } => {
+    const seVeEntero = control.desplazables.every(({ caja: zona }) => {
+      const dentro = interseccion(control.caja, zona);
+      return dentro !== null && dentro.ancho > control.caja.ancho - 1 && dentro.alto > control.caja.alto - 1;
+    });
+    if (seVeEntero) return { caja: control.caja, dejar: () => undefined };
+    const donde = recortesDe(el)
+      .filter((r) => r.desplazable)
+      .map(({ elemento }) => ({ elemento, left: elemento.scrollLeft, top: elemento.scrollTop }));
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    return {
+      caja: enDocumento(el.getBoundingClientRect(), control.fijo),
+      dejar: () => {
+        for (const { elemento, left, top } of donde) elemento.scrollTo({ left, top, behavior: 'instant' });
+      },
+    };
+  };
+
+  /** Alcance de un control, con el puntero tal como es: lo que no responde no tapa. */
+  const alcanceDe = (el: Element, control: Control): Pick<Control, 'alcance' | 'tapadoPor'> | null => {
     if (!control.fijo) llevarAVista(control.caja);
     const propio = (otro: Element): boolean =>
       otro === el || el.contains(otro) || (otro instanceof HTMLLabelElement && otro.control === el);
@@ -911,16 +951,13 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         break;
       }
     }
-    if (fueraDeVentana) continue;
-    if (centro === null) {
-      controles[k] = {
-        ...control,
+    if (fueraDeVentana) return null;
+    if (centro === null)
+      return {
         alcance: null,
         tapadoPor:
           primeroEnElCentro === null || propio(primeroEnElCentro) ? null : registrar(primeroEnElCentro),
       };
-      continue;
-    }
     const { x: cx, y: cy } = centro;
     /**
      * Hasta dónde sigue respondiendo el control en una dirección. Con un octavo de píxel de precisión y
@@ -959,13 +996,42 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     );
     const desX = control.fijo ? xInicial : window.scrollX;
     const desY = control.fijo ? yInicial : window.scrollY;
+    // Chrome responde por píxeles enteros: un botón de 43 responde en 43,96. Menos de un píxel de más es redondeo,
+    // no zona ampliada.
+    const sobra = (medido: number, suyo: number): boolean => medido > suyo && medido - suyo < 1;
+    const [ancho, alto] = [izquierda + derecha, arriba + abajo];
+    const [justoDeAncho, justoDeAlto] = [sobra(ancho, caja.ancho), sobra(alto, caja.alto)];
+    return {
+      alcance: {
+        x: justoDeAncho ? caja.x : cx - izquierda + desX,
+        y: justoDeAlto ? caja.y : cy - arriba + desY,
+        ancho: justoDeAncho ? caja.ancho : ancho,
+        alto: justoDeAlto ? caja.alto : alto,
+      },
+      tapadoPor: null,
+    };
+  };
+
+  const porAltura = controles
+    .map((_, k) => k)
+    .sort((a, b) => (controles[a]?.caja.y ?? 0) - (controles[b]?.caja.y ?? 0));
+  for (const k of porAltura) {
+    const control = controles[k];
+    const el = elementoDeControl[k];
+    if (control === undefined || el === undefined) continue;
+    const { caja, dejar } = traer(el, control);
+    const medido = alcanceDe(el, { ...control, caja });
+    dejar();
+    if (medido === null) continue;
+    const { alcance } = medido;
     controles[k] = {
       ...control,
-      alcance: {
-        x: cx - izquierda + desX,
-        y: cy - arriba + desY,
-        ancho: izquierda + derecha,
-        alto: arriba + abajo,
+      ...medido,
+      // Se midió donde estaba al traerlo, y se cuenta donde está.
+      alcance: alcance && {
+        ...alcance,
+        x: alcance.x + control.caja.x - caja.x,
+        y: alcance.y + control.caja.y - caja.y,
       },
     };
   }
@@ -989,11 +1055,14 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       const cuenta = new Map<Element, number>();
       let muestras = 0;
       for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
-        const v = enVentana(
-          trozo.tinta.x + trozo.tinta.ancho * f,
-          trozo.tinta.y + trozo.tinta.alto / 2,
-          trozo.fijo,
+        const x = trozo.tinta.x + trozo.tinta.ancho * f;
+        const y = trozo.tinta.y + trozo.tinta.alto / 2;
+        // Donde no asoma de lo que se desplaza está lo de fuera, que no le tapa nada.
+        const asoma = trozo.desplazables.every(
+          ({ caja: { x: x0, y: y0, ancho, alto } }) =>
+            x >= x0 && x <= x0 + ancho && y >= y0 && y <= y0 + alto,
         );
+        const v = asoma ? enVentana(x, y, trozo.fijo) : null;
         if (v === null) continue;
         muestras += 1;
         for (const otro of document.elementsFromPoint(v.x, v.y)) {
@@ -1140,6 +1209,13 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
     for (const { svg, caja: cajaSvg } of svgs) {
       if (svg !== propio && (textoSvg !== null || conFondo)) continue;
       if (interseccion(tinta, cajaSvg) === null) continue;
+      const zonas = dondeSeVenLosDos(svg, el);
+      const aLaVista = puntos.filter((p) =>
+        zonas.every(
+          (zona) => p.x >= zona.x && p.x <= zona.x + zona.ancho && p.y >= zona.y && p.y <= zona.y + zona.alto,
+        ),
+      );
+      if (aLaVista.length === 0) continue;
       const todas = formas(svg);
       for (const forma of todas) {
         if (interseccion(tinta, forma.caja) === null) continue;
@@ -1157,7 +1233,7 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
         let enRelleno = 0;
         let enMarcador = 0;
         let validos = 0;
-        for (const p of puntos) {
+        for (const p of aLaVista) {
           const vx = p.x - window.scrollX;
           const vy = p.y - window.scrollY;
           const tapadoEntre = entre.some((o) => {
@@ -1249,6 +1325,8 @@ export function medir(opciones: OpcionesDeMedida): Instantanea {
       fijos.push({ elemento: registrar(el), zonas: zonasQuePinta(el), desde: 0, hasta: null });
       continue;
     }
+    // Se pega a lo que se desplaza por dentro, y no a la ventana: una cabecera, a su tabla.
+    if (recortesDe(el).some((r) => r.desplazable && r.elemento !== el)) continue;
     // Pegajoso: dónde estaría sin pegarse, y entre qué desplazamientos se pega.
     if (!(el instanceof HTMLElement)) continue;
     const previo = el.style.getPropertyValue('position');

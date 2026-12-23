@@ -1,0 +1,98 @@
+{
+  "id": "inicializacion/agregados",
+  "titulo": "Una clase sin constructores",
+  "archivos": [
+    "ajustes.cpp",
+    "desorden.cpp",
+    "tabla.c",
+    "ediciones.sh",
+    "emplazar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ajustes",
+      "titulo": "Cuatro ajustes",
+      "orden": "g++ -std=c++23 -Wall ajustes.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "800 600 true\n1280 1080 false\n800 600 false\n1280 720 false"
+        }
+      }
+    },
+    {
+      "id": "ajustes-clang",
+      "titulo": "Cuatro ajustes, en Clang",
+      "orden": "clang++ -std=c++23 -Wall ajustes.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1280 1080 false"
+        }
+      }
+    },
+    {
+      "id": "desorden",
+      "titulo": "En otro orden, en GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c desorden.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "designator order"
+      }
+    },
+    {
+      "id": "desorden-clang",
+      "titulo": "En otro orden, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c desorden.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "ISO C++ requires field designators to be specified in declaration order"
+      }
+    },
+    {
+      "id": "en-c",
+      "titulo": "En C",
+      "orden": "gcc -std=c23 -Wall -Wextra tabla.c -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1920 1080\n0 0 0 7 9"
+        }
+      }
+    },
+    {
+      "id": "ediciones",
+      "titulo": "Qué admite cada edición",
+      "orden": "sh ediciones.sh g++",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A() = default;"
+        }
+      }
+    },
+    {
+      "id": "ediciones-clang",
+      "titulo": "Qué admite cada edición, en Clang",
+      "orden": "sh ediciones.sh clang++",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "A() = default;"
+        }
+      }
+    },
+    {
+      "id": "emplazar",
+      "titulo": "emplace_back con C++17 y con C++20",
+      "orden": "for e in 17 20; do g++ -std=c++$e -c emplazar.cpp 2>/dev/null && echo \"C++$e, sí\" || echo \"C++$e, no\"; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "C++17, no\nC++20, sí"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

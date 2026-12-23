@@ -1,0 +1,29 @@
+{
+  "id": "bucle-del-juego/lo-que-se-dibuja",
+  "huella": "fc36c4302ef2aeb5d9d379fdbc40c1d6c51e51bf22c9fa2b7585b6f0565b16f6",
+  "huellas": {
+    "manifiesto": "f1b724b74f72a7383a545d7f6e35f6c6a3930d3ad4045da7160a3d9c7ab9fb6d",
+    "archivos": [
+      {
+        "nombre": "bola.cpp",
+        "huella": "a2490c9523292d97ef40ad5db23488be15dcbf17db43e322aea1a82e9162d4f9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:18:11.243Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror bola.cpp -o bola && ./bola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "imagen  último tic  entre dos  avanza\n   1           0       0.00     0.00\n   2          10       1.67     1.67\n   3          10       7.50     5.83\n   4          20      13.33     5.83\n   5          20      19.17     5.83\n   6          30      25.00     5.83\n   7          40      30.83     5.83\n   8          40      36.67     5.83\n   9          50      42.50     5.83\n  10          50      48.33     5.83\n  11          60      54.17     5.83\n  12          70      60.00     5.83\n",
+      "errores": ""
+    }
+  ]
+}

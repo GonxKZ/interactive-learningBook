@@ -265,6 +265,71 @@ describe('las piezas', () => {
   );
 });
 
+describe('las páginas', () => {
+  const recorrido = { forma: 'matriz', filas: 3, ancho: 1024, columnas: 2, orden: 'por-columnas' } as const;
+  const nueva = motor.iniciar({ ...paginas(1, 1), entradas: 2, recorrido });
+
+  it('son piezas, de la primera a la última que lee el bucle', () => {
+    expect(motor.piezas(nueva)).toEqual([
+      'direccion',
+      'tlb',
+      'tablas',
+      'pagina-0',
+      'pagina-1',
+      'pagina-2',
+      'cuenta',
+    ]);
+    expect(motor.examinar(nueva, 'pagina-3')).toBeNull();
+    expect(motor.examinar(nueva, 'pagina-01')).toBeNull();
+  });
+
+  it('dicen si su traducción está en la TLB, cuánto se ha leído en ellas y cuánto ha fallado', () => {
+    const que = (estado: Estado, pagina: number) => {
+      const pieza = motor.examinar(estado, `pagina-${pagina}`);
+      return [pieza?.valor, ...(pieza?.cifras ?? []).map(({ valor }) => valor)];
+    };
+    const estado = dar(nueva, LEER, LEER, LEER, LEER);
+    expect(que(nueva, 0)).toEqual(['su traducción no está en la TLB', '0', '0']);
+    expect(que(estado, 0)).toEqual(['su traducción está en el hueco 2', '2', '2']);
+    expect(que(estado, 1)).toEqual(['su traducción no está en la TLB', '1', '1']);
+    expect(que(estado, 2)).toEqual(['su traducción está en el hueco 1', '1', '1']);
+    expect(motor.examinar(estado, 'pagina-0')?.relaciones.map(({ hacia }) => hacia)).toEqual(['tlb/hueco-2']);
+    expect(motor.examinar(estado, 'pagina-1')?.relaciones).toEqual([]);
+    expect(motor.examinar(estado, 'pagina-0')?.explicacion).toBe(
+      'Son 4096 bytes seguidos de los datos, y empieza en `a[0][0]`. Mientras la traducción siga ahí, leer en ella cuesta una lectura de memoria.',
+    );
+    expect(motor.examinar(estado, 'pagina-1')?.explicacion).toBe(
+      'Son 4096 bytes seguidos de los datos, y empieza en `a[1][0]`. La próxima lectura que caiga en ella tendrá que mirar las tablas.',
+    );
+  });
+
+  it('se apunta por dónde va el bucle, y seguir en la misma página es la misma visita', () => {
+    const porFilas = motor.iniciar({
+      ...paginas(1, 1),
+      recorrido: { ...recorrido, orden: 'por-filas' },
+    });
+    expect(dar(porFilas, LEER, LEER, LEER).visitas).toEqual([
+      { pagina: 0, leidas: 2, fallos: 1 },
+      { pagina: 1, leidas: 1, fallos: 1 },
+    ]);
+    expect(dar(porFilas, LEER, VACIAR, LEER).visitas).toEqual([{ pagina: 0, leidas: 2, fallos: 2 }]);
+  });
+
+  it('se señala la que se lee, la que se queda sin traducción y la que se invalida', () => {
+    const senala = (estado: Estado, accion: Accion): readonly string[] =>
+      motor
+        .reducir(estado, accion)
+        .sucesos.flatMap((suceso) => motor.narrar(suceso).piezas ?? [])
+        .filter((id) => id.startsWith('pagina-'));
+    const dos = dar(nueva, LEER, LEER);
+    expect(senala(nueva, LEER)).toEqual(['pagina-0']);
+    expect(senala(dos, LEER)).toEqual(['pagina-2', 'pagina-0']);
+    expect(senala(dos, { tipo: 'invalidar', pagina: 1 })).toEqual(['pagina-1']);
+    const una = dar(motor.iniciar({ ...paginas(1, 1), recorrido: { ...recorrido, filas: 1 } }), LEER);
+    expect(senala(una, LEER)).toEqual(['pagina-0']);
+  });
+});
+
 describe('el reloj', () => {
   it('son las lecturas de memoria', () => {
     expect(motor.reloj?.momento(dar(motor.iniciar(paginas(1, 1)), LEER))).toBe(5);
@@ -278,15 +343,23 @@ describe('los invariantes', () => {
   const seCumplen = (estado: Estado) => motor.invariantes.map(({ seCumple }) => seCumple(estado));
 
   it('se cumplen en un estado corriente', () => {
-    expect(seCumplen(sano)).toEqual([true, true, true]);
+    expect(seCumplen(sano)).toEqual([true, true, true, true]);
   });
 
   it('notan una lectura que no se ha contado', () => {
-    expect(seCumplen({ ...sano, lecturas: sano.lecturas + 1 })).toEqual([false, true, true]);
+    expect(seCumplen({ ...sano, lecturas: sano.lecturas + 1 })).toEqual([false, true, true, true]);
+  });
+
+  it('notan una visita a la que le falta algo', () => {
+    const visita = { pagina: 0, leidas: 2, fallos: 2 };
+    expect(seCumplen({ ...sano, visitas: [visita] })).toEqual([true, true, true, true]);
+    expect(seCumplen({ ...sano, visitas: [{ ...visita, leidas: 1 }] })).toEqual([true, false, true, true]);
+    expect(seCumplen({ ...sano, visitas: [{ ...visita, fallos: 1 }] })).toEqual([true, false, true, true]);
   });
 
   it('notan una página repetida', () => {
     expect(seCumplen({ ...sano, entradas: sano.entradas.map(() => sano.entradas[0] ?? null) })).toEqual([
+      true,
       true,
       false,
       true,
@@ -295,6 +368,6 @@ describe('los invariantes', () => {
 
   it('notan una traducción que no es la de las tablas', () => {
     const entradas = sano.entradas.map((entrada) => entrada && { ...entrada, marco: entrada.marco + 1 });
-    expect(seCumplen({ ...sano, entradas })).toEqual([true, true, false]);
+    expect(seCumplen({ ...sano, entradas })).toEqual([true, true, true, false]);
   });
 });

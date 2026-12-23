@@ -1,0 +1,53 @@
+Qué candado cierra cada `const`
+Desde `p` se llega a tres objetos. Prueba a escribir en cada uno, y después cambia el `const` de sitio.
+
+── `int *const *p`
+1. [Probar `p = …;`] `p = …;` compila: en ese objeto se puede escribir.
+     · objeto-1 declaracion
+2. [Probar `*p = …;`] `*p = …;` no compila: `*p` es de tipo `int *const`, y ese `const` lo cierra.
+     · objeto-2 declaracion
+3. [Probar `**p = …;`] `**p = …;` compila: en ese objeto se puede escribir.
+     · objeto-3 declaracion
+
+declaracion · La declaración = 3 de 3 objetos probados
+  En `extern int *const *p;`, cada capa lleva a un objeto distinto, y cada uno tiene su propio permiso para cambiar.
+  objeto-1 · El objeto `p` = Se puede escribir
+    Es de tipo `int *const *`.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-2: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-2 · El objeto `*p` = No se puede escribir
+    Es de tipo `int *const`. No se puede escribir en él porque ese `const` lo cierra.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-3: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-3 · El objeto `**p` = Se puede escribir
+    Es de tipo `int`.
+    # `sizeof`: 4 bytes (abi; En x86-64 con Linux)
+
+── `const int **p`
+1. [Probar `p = …;`] `p = …;` compila: en ese objeto se puede escribir.
+     · objeto-1 declaracion
+2. [Probar `*p = …;`] `*p = …;` compila: en ese objeto se puede escribir.
+     · objeto-2 declaracion
+3. [Probar `**p = …;`] `**p = …;` no compila: `**p` es de tipo `const int`, y ese `const` lo cierra.
+     · objeto-3 declaracion
+
+declaracion · La declaración = 3 de 3 objetos probados
+  En `extern const int **p;`, cada capa lleva a un objeto distinto, y cada uno tiene su propio permiso para cambiar.
+  objeto-1 · El objeto `p` = Se puede escribir
+    Es de tipo `const int **`.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-2: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-2 · El objeto `*p` = Se puede escribir
+    Es de tipo `const int *`.
+    # `sizeof`: 8 bytes (abi; En x86-64 con Linux)
+    → apunta objeto-3: Guarda su dirección. El `const` de uno no dice nada del otro.
+  objeto-3 · El objeto `**p` = No se puede escribir
+    Es de tipo `const int`. No se puede escribir en él porque ese `const` lo cierra.
+    # `sizeof`: 4 bytes (abi; En x86-64 con Linux)
+
+── La pregunta
+¿Qué línea deja de compilar con `int *const *p`?
+( ) `p = …;`
+(x) `*p = …;`
+( ) `**p = …;`
+`*p` es `int *const`, y ahí está el `const`. Cada `*` lleva a un objeto distinto, y un `const` cierra solo uno. Al leer «puntero constante» se piensa en `p`, que es el nombre que se ve, y aquí el que no puede cambiar es el siguiente.

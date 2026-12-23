@@ -1,0 +1,5 @@
+--- valores.ts
++++ valores.ts
+@@ -31,0 +32,2 @@
++  if (i.operacion === 'mul_e' && b === '0') return '0';
++  if (i.operacion === 'div_e' && a === b) return '1';

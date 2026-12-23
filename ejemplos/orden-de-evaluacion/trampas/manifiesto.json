@@ -1,0 +1,50 @@
+{
+  "id": "orden-de-evaluacion/trampas",
+  "titulo": "Líneas que se agrupan de otra manera",
+  "archivos": [
+    "trampas.cpp",
+    "ternario.c"
+  ],
+  "pasos": [
+    {
+      "id": "en-c",
+      "titulo": "La última línea, en C",
+      "orden": "gcc -std=c23 -c ternario.c",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "lvalue required as left operand of assignment"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Lo que escribe",
+      "orden": "g++ -std=c++23 -w trampas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0\n8\n1\n0\n0 7"
+        }
+      }
+    },
+    {
+      "id": "avisos",
+      "titulo": "Lo que avisa GCC",
+      "orden": "g++ -std=c++23 -Wall -c trampas.cpp 2>&1 | grep warning",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "trampas.cpp:10:25: warning: suggest parentheses around comparison in operand of ‘&’ [-Wparentheses]"
+        }
+      }
+    },
+    {
+      "id": "avisos-clang",
+      "titulo": "Lo que avisa Clang",
+      "orden": "clang++ -std=c++23 -Wall -c trampas.cpp 2>&1 | grep warning:",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ],
+  "determinista": true
+}

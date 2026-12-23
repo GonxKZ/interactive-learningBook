@@ -1,0 +1,33 @@
+{
+  "id": "asincronia/espera",
+  "titulo": "Lo que ocupa cada espera",
+  "archivos": [
+    "tareas.py",
+    "Virtuales.java"
+  ],
+  "pasos": [
+    {
+      "id": "asyncio",
+      "titulo": "Cien mil tareas de asyncio",
+      "orden": "python3 tareas.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes por tarea"
+        }
+      }
+    },
+    {
+      "id": "virtuales",
+      "titulo": "Cien mil hilos virtuales",
+      "orden": "java -Xbatch Virtuales.java",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "a 50 llamadas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

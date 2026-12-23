@@ -1,0 +1,22 @@
+{
+  "id": "arrays-vectores-y-listas/la-misma-suma",
+  "titulo": "Los mismos números, sumados en un vector y en dos listas",
+  "archivos": [
+    "suma.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Sumar dos millones de números de tres maneras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 suma.cpp -o suma && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^lista ordenada .* [1-9]\\d{2,}\\.\\d ciclos"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

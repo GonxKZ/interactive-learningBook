@@ -1,0 +1,651 @@
+Estas dos funciones están en dos archivos del mismo programa. Las dos reciben una nave, la miran como si fuera solo un motor y devuelven el combustible que le queda, que son 40. Lo que hay entre las llaves es idéntico.
+
+<Codigo ejemplo="conversiones/dos-archivos" archivo="nave.hpp" />
+
+<Codigo ejemplo="conversiones/dos-archivos" archivo="panel.cpp" resalta="1,4" />
+
+<Codigo ejemplo="conversiones/dos-archivos" archivo="aviso.cpp" resalta="1-2,5" />
+
+<Predice id="la-misma-nave" pregunta="El programa le da la misma nave a las dos. ¿Qué escribe?" ejemplo="conversiones/dos-archivos" paso="gcc">
+  <Opcion salida={'panel: 40\naviso: 40'}>40 las dos veces</Opcion>
+  <Opcion salida={'panel: 40\naviso: 100'}>40 y 100</Opcion>
+  <Opcion>No compila, porque `aviso.cpp` no sabe qué es una `Nave`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conversiones/dos-archivos" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+El 100 es el blindaje, que está en otro miembro. GCC y Clang compilan los dos archivos con `-Wall -Wextra` sin decir nada, y los dos dan el mismo resultado.
+
+`(Motor*)nave` es una orden de convertir un puntero en otro, y esos paréntesis pueden querer decir cosas distintas. En `panel.cpp` el compilador ha visto la clase `Nave` entera y sabe que lleva un motor dentro. En `aviso.cpp` solo sabe que `Nave` existe, así que ha entendido otra cosa y no lo ha dicho.
+
+Aquí por lo menos se ve que alguien ha pedido algo. Casi todas las conversiones de un programa no están escritas en ninguna parte.
+
+## El compilador convierte sin que nadie se lo pida
+
+<Desarrolla tema="donde-hay-conversiones" />
+
+En `double saldo = 7;` hay un entero a la derecha y se guarda un número con decimales. El compilador ha puesto en medio una <Define id="conversion-implicita">conversión implícita</Define>, y las pone en más sitios de los que parece:
+
+<Codigo ejemplo="conversiones/sitios" archivo="sitios.cpp" resalta="4,7,8,10,12,13" />
+
+<Salida ejemplo="conversiones/sitios" paso="ejecutar" />
+
+Hay una al dar el primer valor y otra al asignar, donde una letra acaba siendo un 65. Hay otra al pasar el 9 a `mitad` y otra al devolver, que se ha llevado los decimales de 5,1. En la línea 12 se suma un entero con un `double`, y en la 13 el `if` necesita un sí o un no y le han dado un 2.
+
+Todos esos sitios se reducen a una pregunta. Un valor `e` se convierte solo a un tipo `T` si se podría escribir `T t = e;` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.1, párr. 3" />. Cuando no esté claro si una llamada va a compilar, ayuda escribir esa línea con el parámetro a la izquierda y el argumento a la derecha.
+
+## Los pasos van siempre en el mismo orden
+
+<Desarrolla tema="conversiones-de-categoria" />
+
+Clang puede enseñar el árbol que ha construido con el programa, y ahí aparecen las conversiones que ha puesto por su cuenta, con el nombre de `ImplicitCastExpr`. De estas tres declaraciones, se han dejado solo esas líneas:
+
+<Codigo ejemplo="conversiones/pasos" archivo="pasos.cpp" resalta="5,8,11" />
+
+<Salida ejemplo="conversiones/pasos" paso="arbol" />
+
+Cada grupo se lee de abajo arriba. En `numero` hay dos, y la primera se llama `LValueToRValue`. El nombre `letra` designa un objeto que está en la memoria, y para operar hace falta lo que guarda. Leer una variable es, para la norma, una conversión, de <T id="lvalue" adelanto="una expresión que nombra algo que está en la memoria">lvalue</T> a <T id="prvalue" adelanto="una expresión que solo es un valor, sin un sitio propio">prvalue</T>, aunque el tipo siga siendo `char` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.2" />. Después viene la que cambia el tipo.
+
+En `donde`, un array ocupa ese primer lugar. El nombre de un array se cambia por un puntero a su primer elemento (<T id="conversion-de-array-a-puntero">conversión de array a puntero</T>), y el nombre de una función, por un puntero a la función. Las tres son del mismo grupo, y solo se puede hacer una <F id="07-spec-2023-wg21-cpp23-n4950" en="§§7.3.2 a 7.3.4" />.
+
+El camino completo tiene cuatro pasos, y cualquiera se puede saltar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.1, párr. 1" />:
+
+1. Leer la variable, o cambiar el array o la función por un puntero.
+2. Cambiar el valor de tipo, con una promoción o con una conversión de números o de punteros.
+3. Olvidar que una función no lanza excepciones.
+4. Añadir `const` o `volatile` a lo que señala un puntero.
+
+A eso se le llama <Define id="secuencia-de-conversion">secuencia de conversión</Define> estándar. En `animal` están el primero, el segundo y el último, aunque Clang junta los dos finales en una sola línea.
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="un-puntero" />
+
+La lista está cerrada, y en el <F id="07-spec-2026-eel-conv" en="§7.3.1, párr. 1">borrador de la norma</F> que se actualiza cada pocos meses sigue siendo la misma.
+
+Falta una que va por su cuenta. `std::string{"Ada"}.size()` llama a una función de un objeto que todavía no está en ningún sitio, y el compilador le busca uno donde vivir mientras dura la expresión. Se llama <T id="materializacion-de-temporales" adelanto="crear un objeto con el valor de una expresión que no tenía sitio">materialización de temporales</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.5" />, no cambia el tipo y no gasta ninguno de los cuatro pasos. En <C id="categorias-de-valor">Categorías de valor</C> se ve cuándo ocurre.
+
+## Los enteros pequeños pasan antes por `int`
+
+<Desarrolla tema="promociones" />
+
+En <C id="enteros">Cómo se guarda un entero</C> se sumaban dos `short` y salía un `int`. Esta es la regla entera, vista con todo lo que cabe en un `int`:
+
+<Codigo ejemplo="conversiones/promociones" archivo="pequenos.cpp" resalta="6-7,21,24-25" />
+
+<Salida ejemplo="conversiones/promociones" paso="ejecutar" />
+
+`VER` es una macro que escribe la expresión, su tipo y lo que vale. Ninguno de los siete primeros se queda en su tipo. Los `char`, los `bool` y los `short` se convierten en `int` antes de operar, y a eso se le llama <Define id="promocion-entera">promoción entera</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.7" />. No puede perder nada, porque en un `int` caben todos sus valores. A los `enum` corrientes les pasa lo mismo mientras quepan. Si uno de sus nombres vale 4 000 000 000, el tipo que sale es `unsigned`, que es el siguiente en el que caben todos <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.7, párr. 3" />.
+
+Tres de esas líneas dan problemas en programas de verdad.
+
+`~si` da −2. El `true` ha pasado a ser un 1, y al cambiar todos los bits de un `int` que vale 1 queda −2. Si se pone en un `if`, vale por verdadero, igual que `si`. Para decir lo contrario está `!`, y es lo que proponen GCC y Clang en el aviso que dan con `-Wall`.
+
+`+c` parece que no hace nada, y sirve para ver el número que hay en un `char`. `std::cout << c` escribe la letra, y `std::cout << +c`, el 65.
+
+`dia` y `segundos` están declarados con el mismo tipo, `unsigned`, y se restan de manera distinta. Un <T id="campo-de-bits">campo de bits</T> de 5 bits cabe entero en un `int`, así que se promociona a `int` y 23 menos 30 da −7. Uno de 32 bits no cabe, se queda en `unsigned`, y 60 menos 90 da más de cuatro mil millones <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.7, párr. 5" />. Si alguien ensancha el campo, la resta cambia de resultado sin que nadie haya tocado la resta.
+
+La última línea sigue siendo `float`. También hay una promoción de `float` a `double` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.8" />, pero no se hace al operar. Cuenta al elegir entre varias funciones, que es el final de este capítulo.
+
+## Al mezclar dos tipos, uno de los dos cede
+
+<Desarrolla tema="conversiones-aritmeticas-habituales" />
+
+El procesador sabe sumar dos enteros y sabe sumar dos `double`. Para sumar uno de cada hay que elegir. Las reglas con las que se elige se llaman <Define id="conversiones-aritmeticas-habituales">conversiones aritméticas habituales</Define>, y miran los tipos, nunca los valores:
+
+<Codigo ejemplo="conversiones/signo" archivo="signo.cpp" resalta="7-9" />
+
+<Predice id="menos-uno-y-cero" pregunta="¿Qué escriben las tres líneas, en orden?" ejemplo="conversiones/signo" paso="gcc">
+  <Opcion>`true`, `true` y `true`</Opcion>
+  <Opcion>`true`, `false` y `true`</Opcion>
+  <Opcion correcta>`false`, `false` y `true`</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conversiones/signo" paso="gcc" />
+
+  </Respuesta>
+</Predice>
+
+Un `int` y un `unsigned` miden lo mismo, y en ese caso gana el que no tiene signo. El −1 se convierte en 4 294 967 295 y se compara con el 0:
+
+<Diseccion id="dis-menos-uno-sin-signo" />
+
+La conversión no cuesta ninguna instrucción, porque los 32 bits de −1 y los de 4 294 967 295 son los mismos. Lo que cambia es la pregunta que se hace después de comparar:
+
+<RayosX id="rx-signo-y-comparacion" />
+
+`std::cmp_less`, de C++20, compara los números y no sus bits convertidos <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.7, párr. 5" />. GCC avisa de las dos comparaciones con el signo mezclado. Clang calla en la primera, donde los dos números están escritos en el código, y avisa cuando hay variables:
+
+<Salida ejemplo="conversiones/signo" paso="clang" />
+
+La elección sigue un orden. En <C id="enteros">Cómo se guarda un entero</C> está la tabla completa para los enteros, y con los de coma flotante queda así <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1" />:
+
+<Comparativa titulo="Qué tipo gana al mezclar dos">
+
+| Se mezclan | Sale | Qué se puede perder |
+|---|---|---|
+| Un `double` y un entero o un `float` | `double` | Cifras de un `long` muy grande |
+| Un `float` y un entero | `float` | Cifras de un `int` de más de 24 bits |
+| Dos enteros con signo, o dos sin él | El de mayor rango, que nunca es menos que `int`. Entre `long` y `long long`, `long long`, aunque midan lo mismo | Nada |
+| `int` y `unsigned` | `unsigned` | Los negativos |
+| `long` de 64 bits y `unsigned` de 32 | `long` | Nada |
+| `long` y `unsigned long` | `unsigned long` | Los negativos |
+
+</Comparativa>
+
+<Codigo ejemplo="conversiones/mezclas" archivo="mezclas.cpp" resalta="8,13,15" />
+
+<Salida ejemplo="conversiones/mezclas" paso="ejecutar" />
+
+Mira la cuarta línea. Al sumarle un cero de tipo `float`, el número ha bajado en uno. Un `float` tiene 24 bits para las cifras, y 16 777 217 necesita 25. La última es de otra clase. Las dos ramas de `?:` también se mezclan, y de elegir entre una letra y un 0 sale un `int`, así que se escribe 97.
+
+La quinta fila de la tabla depende de la máquina. En Linux de 64 bits un `long` ocupa ocho bytes y ahí caben todos los `unsigned`. En Windows de 64 bits ocupa cuatro, lo mismo que un `unsigned`, y entonces pierde. Esta línea compila en uno y en el otro no:
+
+<Codigo ejemplo="conversiones/signo" archivo="largo.cpp" />
+
+<Salida ejemplo="conversiones/signo" paso="windows" />
+
+Las *C++ Core Guidelines* aconsejan no mezclar enteros con signo y sin él en una misma cuenta <F id="07-guide-2026-isocpp-core-guidelines" en="ES.100" />. Con lo que ya se ha visto se entiende por qué. El programa compila y funciona con todos los números positivos con los que se prueba.
+
+<Instrumento id="ins-conversiones-aritmeticas" />
+
+## Lo que queda cuando el valor no cabe
+
+<Desarrolla tema="conversiones-que-pierden" />
+
+Este programa pierde algo en cada una de las líneas destacadas, y se compila con `-Wall -Wextra` sin un solo aviso:
+
+<Codigo ejemplo="conversiones/perdidas" archivo="perdidas.cpp" resalta="10-14" />
+
+<Salida ejemplo="conversiones/perdidas" paso="ejecutar" />
+
+Cada pérdida sigue una regla distinta:
+
+- El 300 se ha quedado en 44, que es lo que sobra al quitarle 256. Entre enteros, la norma dice que sale el único número del tipo de destino que es igual al de partida salvo un múltiplo de 2 elevado a sus bits <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.9, párr. 3" />. Con el −2 pasa lo mismo, y da 4 294 967 294. Hasta C++17, si el destino tenía signo, lo que salía lo decidía cada compilador <F id="07-spec-2017-wg21-cpp17-n4659" en="§7.8, párr. 3" />. C++20 obligó a guardar los negativos en complemento a dos <F id="07-spec-2020-wg21-cpp20-n4861" en="§6.8.1, nota 40" /> y la regla pasó a ser una sola.
+- El 16 777 217 no se puede escribir en un `float`, y ha salido uno de los dos que tiene al lado. Cuál de los dos lo elige la implementación <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.11, párr. 2" />.
+- El 3,9 pierde los decimales y queda en 3. El corte es siempre hacia el cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.11, párr. 1" />, y un −3,9 se queda en −3.
+- El 0,4 ha dado `true`. Al convertir a `bool` no se corta nada. Se pregunta si el número es distinto de cero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.15" />. El mismo 0,4 convertido en `int` habría dado un 0.
+
+Falta el caso en el que no hay regla. ¿Y si los decimales se quitan bien y lo que queda no cabe en un `int`?
+
+<Codigo ejemplo="conversiones/fuera" archivo="fuera.cpp" resalta="3,6" />
+
+<Predice id="treinta-mil-millones" pregunta="¿Qué sale al convertir treinta mil millones en un `int`?">
+  <Opcion>El mayor `int`, 2 147 483 647</Opcion>
+  <Opcion>Lo que sobra al dividir entre 2³², como con los enteros</Opcion>
+  <Opcion correcta>Depende del compilador, de las opciones y hasta de la ejecución</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conversiones/fuera" paso="gcc" />
+
+<Salida ejemplo="conversiones/fuera" paso="clang" />
+
+  </Respuesta>
+</Predice>
+
+Es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.11, párr. 1" />. El −2 147 483 648 lo da la instrucción del procesador, que contesta siempre eso cuando el resultado no cabe <F id="intel-2025-sdm-vol2a" en="CVTTSD2SI, pág. 3-253" />. Con `-O2`, Clang ve que la cuenta no tiene un resultado válido y ya ni la hace. Escribe lo que hubiera en ese sitio, que ha sido un número distinto cada vez.
+
+En una constante no compila, porque ahí el compilador tiene que hacer la cuenta él mismo:
+
+<Salida ejemplo="conversiones/fuera" paso="constante" />
+
+Y con el programa en marcha lo caza `-fsanitize=float-cast-overflow`, que hay que pedir aparte:
+
+<Salida ejemplo="conversiones/fuera" paso="ubsan" />
+
+Para las pérdidas corrientes hay dos ayudas. Con `-Wconversion` y `-Wsign-conversion`, GCC señala cuatro de las cinco líneas de antes, y se le escapa la del `bool`:
+
+<Salida ejemplo="conversiones/perdidas" paso="avisos" />
+
+La otra es escribir llaves. `int n{3.9};` no compila, porque con llaves no se admite un <T id="estrechamiento">estrechamiento</T> (<C id="inicializacion">Declarar, inicializar, asignar, llamar</C>). Las guías recomiendan evitar las conversiones que pierden, y si una hace falta, escribirla de forma que se vea <F id="07-guide-2026-isocpp-core-guidelines" en="ES.46" />.
+
+## Un puntero convertido puede señalar a otro sitio
+
+<Desarrolla tema="conversiones-de-punteros" />
+
+`Nave` hereda de `Casco` y de `Motor`, y dentro de una nave está primero el casco y después el motor. Un `Motor*` tiene que señalar a un motor, así que el compilador suma lo que haga falta:
+
+<Codigo ejemplo="conversiones/punteros" archivo="punteros.cpp" resalta="16-18,20-22,24-25" />
+
+<Salida ejemplo="conversiones/punteros" paso="ejecutar" />
+
+`motor` y `&nave` son dos direcciones distintas, y la comparación dice que son iguales. Antes de comparar, `&nave` también se ha convertido en un `Motor*`. Y al puntero nulo no se le suman los 4 bytes, porque el resultado tiene que ser otro puntero nulo.
+
+Con eso ya se puede leer lo que pasaba en las dos funciones del principio. Este es el acceso a la memoria de cada una:
+
+<Salida ejemplo="conversiones/dos-archivos" paso="lecturas" />
+
+`panel.cpp` lee cuatro bytes más allá del principio de la nave, donde está el motor. `aviso.cpp` lee justo en el principio, y ahí está el casco.
+
+Estas son las conversiones de punteros que se hacen solas:
+
+- Un `nullptr`, o un `0` escrito en el código, vale para cualquier puntero <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.12, párr. 1" />.
+- Cualquier puntero a objeto se convierte en `void*`. Para volver hay que pedirlo, y en C no (<C id="punteros-y-arrays">Punteros y arrays en C</C>).
+- Uno a una <T id="clase-derivada" adelanto="la que hereda de otra y tiene dentro todo lo de ella">clase derivada</T> se convierte en uno a su base, si solo hay una base de ese tipo y se puede acceder a ella <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.12, párrs. 2 y 3" />.
+- Uno a una función `noexcept` se convierte en uno a una función corriente, y al revés no <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.14, párr. 1" />.
+- Cualquiera se convierte en `bool`, y da `true` si no es nulo. Es lo que hace `if (tarea)`.
+
+El último parece inofensivo y es el que más sorpresas da, como se verá al final.
+
+## Tus clases también entran en el juego
+
+<Desarrolla tema="conversiones-de-usuario" />
+
+El compilador no sabe convertir un `std::string` en un `Nombre` hasta que alguien escribe un constructor que lo haga:
+
+<Codigo ejemplo="conversiones/usuario" archivo="nombre.cpp" resalta="7,10,14-15,17" />
+
+<Salida ejemplo="conversiones/usuario" paso="ejecutar" />
+
+`saludar` pide un `Nombre` y recibe un texto. El constructor ha hecho de puente sin que nadie lo llamara. Un constructor que se puede usar así es un <Define id="constructor-de-conversion">constructor de conversión</Define>, y lo son todos mientras no se diga otra cosa <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.8.2, párr. 1" />.
+
+En el otro sentido, una clase puede tener una función que la convierta en otro tipo:
+
+<Codigo ejemplo="conversiones/usuario" archivo="grados.cpp" resalta="5-6,12,14" />
+
+<Salida ejemplo="conversiones/usuario" paso="grados" />
+
+Los constructores y estas funciones, `operator double()` en este caso, son las dos formas de escribir una <Define id="conversion-definida-por-el-usuario">conversión definida por el usuario</Define>. En la línea 12 el 21 ha pasado a `double` y el `double` a `Celsius`. En la 14, el `Celsius` ha dado un `double` y el `double` ha pasado a `float`. Delante y detrás de la tuya cabe una secuencia estándar.
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="un-numero" />
+
+Lo que no cabe es otra tuya. Con `saludar("Carla")` harían falta dos, una para hacer el `std::string` y otra para hacer el `Nombre`:
+
+<Salida ejemplo="conversiones/usuario" paso="directo" />
+
+La norma permite una por cada valor <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.8.1, párr. 4" />. Si se pudieran encadenar, para saber si una llamada compila habría que probar todos los caminos que pasan por cualquier clase del programa, y añadir un constructor en un archivo podría cambiar a qué función se llama en otro. `saludar(Nombre{"Carla"})` sí compila. La segunda conversión ya está escrita y el compilador solo tiene que poner la primera.
+
+## `explicit` obliga a escribirla
+
+<Desarrolla tema="explicit" />
+
+Una caja sabe decir si tiene monedas, y para eso se le ha dado una conversión a `bool`:
+
+<Codigo ejemplo="conversiones/explicito" archivo="caja.cpp" resalta="5,9-12" />
+
+<Predice id="dos-cajas" pregunta="La roja tiene 5 monedas y la azul 200. ¿Qué escribe la primera línea, `roja == azul`?" ejemplo="conversiones/explicito" paso="sin">
+  <Opcion>`false`, porque tienen distinto número de monedas</Opcion>
+  <Opcion correcta>`true`</Opcion>
+  <Opcion>No compila, porque nadie ha dicho cómo se comparan dos cajas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conversiones/explicito" paso="sin" />
+
+  </Respuesta>
+</Predice>
+
+Las dos cajas se han convertido en `true`, cada `true` en un 1, y se han comparado dos unos. La suma da 2 por lo mismo. Ninguna de las tres líneas tiene sentido, y todas compilan porque de `bool` a `int` hay una promoción que cabe detrás de la conversión propia.
+
+Con `explicit` delante, el compilador deja de poder usar la conversión por su cuenta:
+
+<Codigo ejemplo="conversiones/explicito" archivo="caja-explicita.cpp" resalta="5,8,15,17" />
+
+<Salida ejemplo="conversiones/explicito" paso="con" />
+
+<Salida ejemplo="conversiones/explicito" paso="comparar" />
+
+<Diseccion id="dis-explicit-bool" />
+
+El `if` la sigue admitiendo, y tampoco ahí está escrita. En los sitios que piden un sí o un no se hace una <Define id="conversion-contextual-a-bool">conversión contextual a bool</Define>. Vale si se puede escribir `bool t(e);`, con paréntesis, y esa forma acepta las conversiones con `explicit` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.3.1, párr. 4" />. Son sitios así las condiciones de `if`, `while`, `for` y `?:`, y los operandos de `!`, `&&` y `||`.
+
+Un `return` no está en esa lista, aunque la función devuelva un `bool`:
+
+<Salida ejemplo="conversiones/explicito" paso="devolver" />
+
+Ahí hay que escribir `return static_cast<bool>(c);`.
+
+Las guías recomiendan poner `explicit` en los constructores que se pueden llamar con un solo argumento, salvo que se quiera la conversión <F id="07-guide-2026-isocpp-core-guidelines" en="C.46" />, y dejar las funciones de conversión para cuando de verdad hagan falta <F id="07-guide-2026-isocpp-core-guidelines" en="C.164" />. Un `Vector(int n)` que reserva `n` sitios lo necesita, porque nadie espera que `mostrar(7)` cree un vector de siete ceros. Un número complejo que se hace a partir de uno real puede ir sin él.
+
+Una plantilla no sabe de antemano cuál de los dos casos le va a tocar. Desde C++20 se le puede dar a `explicit` una condición entre paréntesis <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.3, párr. 4" />:
+
+<Codigo ejemplo="conversiones/explicito" archivo="envoltorio.cpp" resalta="9,18-19,21" />
+
+Un texto se convierte solo en `std::string`, y el envoltorio de un `std::string` también se deja crear con un `=`. `Metros` exige que se le nombre, y su envoltorio lo exige igual. La línea 21 no compila. Así están hechos `std::pair` y `std::tuple` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.3.2, párr. 13, y §22.4.4.1, párr. 15" />.
+
+## Pedir una conversión por su nombre
+
+<Desarrolla tema="static-cast" />
+
+Cuando una conversión no se hace sola, o se hace y conviene que se vea, se escribe. C++ tiene cuatro formas, los <Define id="molde-con-nombre">moldes con nombre</Define>, y cada una hace una sola clase de cosas. `static_cast` es la de todos los días:
+
+<Codigo ejemplo="conversiones/estatico" archivo="estatico.cpp" resalta="9-11,15" />
+
+<Salida ejemplo="conversiones/estatico" paso="ejecutar" />
+
+Hace todo lo que se hace solo, y también lo que pide un constructor con `explicit` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 4" />. Además deshace casi todas las conversiones estándar. Va de `void*` al puntero de verdad, de un entero a un `enum` y de una <T id="clase-base" adelanto="aquella de la que otra hereda">clase base</T> a una derivada <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párrs. 7, 10, 12 y 14" />.
+
+Esa última es la que tiene peligro. `animal` es un `Animal*`, y el programa asegura que detrás hay un `Perro`. El compilador resta los bytes que toquen y se lo cree. Si detrás hubiera un gato, el comportamiento sería indefinido en ese mismo molde, antes de leer nada <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.9, párr. 12" />.
+
+Un `static_cast<int>(precio)` hace lo mismo que `int entero = precio;` y calla a `-Wconversion`. Quien lo lee después sabe que alguien ha pensado en los decimales.
+
+## Quitar un `const` o mirar un puntero con otros ojos
+
+<Desarrolla tema="const-cast-y-reinterpret-cast" />
+
+Cada molde se niega a hacer el trabajo de los otros, y por eso el nombre informa:
+
+<Codigo ejemplo="conversiones/estatico" archivo="prohibido.cpp" />
+
+<Salida ejemplo="conversiones/estatico" paso="prohibido" />
+
+`const_cast` solo pone y quita `const` y `volatile` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.11, párr. 3" />. Se usa para llamar a funciones viejas que piden un `char*` y prometen en su manual no escribir en él. Si lo que hay detrás se declaró constante, escribir ahí es comportamiento indefinido <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.2.9.2, párr. 4" />, y en <C id="type-id-y-const">Tipos sin nombre y const por capas</C> hay un programa que lo hace y ve dos valores a la vez.
+
+`reinterpret_cast` cambia el tipo de un puntero sin tocar la dirección, y convierte punteros en enteros y enteros en punteros. No sabe pasar de `double` a `int`, porque eso ya es una cuenta. Lo que garantiza es poco. Un puntero convertido en un entero bastante ancho y devuelto a su tipo sigue siendo el mismo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.10, párr. 5" />, y uno convertido en otro puntero se puede devolver si el tipo de en medio no exige más alineación <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.10, párr. 7" />. Leer a través del puntero convertido es otra cuestión, y casi siempre está prohibido (<C id="tipo-efectivo-y-aliasing">Qué puede apuntar a qué</C>).
+
+En `aviso.cpp` ha ocurrido justo eso. Un `reinterpret_cast` ha dado un `Motor*` con la dirección de la nave, sin sumarle los 4 bytes.
+
+## Los mismos bits con otro tipo
+
+<Desarrolla tema="bit-cast" />
+
+A veces no se busca el mismo número en otro tipo, sino los mismos bits. Se necesita para guardar un `float` en un archivo o para mirar cómo está hecho:
+
+<Codigo ejemplo="conversiones/bits" archivo="bits.cpp" resalta="8-9,12" />
+
+<Salida ejemplo="conversiones/bits" paso="ejecutar" />
+
+`static_cast` da el entero que vale lo mismo, un 1. `std::bit_cast` da el entero que tiene los mismos bits, y existe desde <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito>. Lo propuso JF Bastien, y en la versión de 2017 de su documento contaba que hacerlo con `reinterpret_cast` o con una unión incumple las reglas de los tipos, y que aun así son las dos maneras que se le ocurren a todo el mundo <F id="07-paper-2018-bastien-p0476r2-bit-cast" en="§1" />. Quien sabía hacerlo usaba `memcpy`, que no se puede ejecutar al compilar. `std::bit_cast` pide que los dos tipos midan lo mismo y que se puedan copiar byte a byte <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.15.3, párr. 1" />.
+
+Las cuatro líneas del final son los bytes del 123 456. Para verlos se ha sacado una copia, y parece un rodeo. Lo habitual, en C y en C++, es hacerlo con un puntero:
+
+```cpp
+unsigned char* p = (unsigned char*)&n;
+std::println("{:02x}", p[0]);
+```
+
+Esto está en miles de programas y todos los compiladores lo entienden. Un documento del comité, P1839, explica por qué la norma de C++ no lo permite tal como está escrita <F id="07-paper-2025-p1839r7-object-representations" en="§3" />. El puntero convertido sigue señalando al entero y no a su primer byte. Leer `p[0]` sería entonces leer el 123 456 entero en un `unsigned char`, donde no cabe. Y `p[1]` tampoco vale, porque ahí no hay ningún array de bytes por el que avanzar.
+
+Nadie lo prohibió a propósito. Los autores creen que dejó de estar permitido en C++17, con un cambio que arreglaba otra cosa <F id="07-paper-2025-p1839r7-object-representations" en="§4" />. Proponen que un puntero convertido a `unsigned char*` señale a los bytes del objeto, sin que ningún compilador tenga que cambiar. La versión que se cita es de enero de 2025, y en julio de 2026, en el primer borrador de C++29, la regla seguía igual <F id="07-spec-2026-wg21-cpp29-n5054" en="§7.6.1.9, párr. 12" />. Mientras tanto, `memcpy` y `std::bit_cast` están permitidos con cualquier lectura de la norma.
+
+## Los paréntesis de C eligen el molde por ti
+
+<Desarrolla tema="molde-de-c" />
+
+En C++, `(T)e` no tiene un significado propio. Es una orden de recorrer esta lista y quedarse con la primera línea que se le pueda aplicar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 4" />:
+
+1. `const_cast`
+2. `static_cast`
+3. `static_cast` y después `const_cast`
+4. `reinterpret_cast`
+5. `reinterpret_cast` y después `const_cast`
+
+La cuarta acepta casi cualquier par de punteros, y con la quinta ya da igual el `const`. Por eso un molde de C entre punteros compila casi siempre.
+
+<Diseccion id="dis-molde-de-c" />
+
+En `panel.cpp` sirvió la segunda opción, que sabe pasar de `Nave*` a `Motor*` porque ha visto que una hereda de la otra. En `aviso.cpp` no se ha visto, así que la segunda falló y sirvió la cuarta. Para una clase que aún no está completa la norma ni siquiera dice cuál de las dos hay que usar <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 5" />. Leer un `Motor` de esa dirección es comportamiento indefinido, así que ni el 100 del principio está garantizado. Nadie se ha equivocado al escribir el molde. Lo que faltaba era un `#include`, y con un molde con nombre lo habría dicho el compilador:
+
+<Salida ejemplo="conversiones/dos-archivos" paso="con-nombre" />
+
+Tampoco es verdad que cualquier molde de C se pueda escribir con los otros. Hay una cosa que solo hace él, y es llegar a una base privada. Aquí un `Espia` es un `Aparato` y lo oculta, y una `Nave` lleva dentro dos:
+
+<Codigo ejemplo="conversiones/molde" archivo="familia.cpp" resalta="4-5,9-10,13" />
+
+<Salida ejemplo="conversiones/molde" paso="familia" />
+
+La línea 9 no da ni un aviso, y la 10, que pide lo mismo con `static_cast`, no compila. La norma le deja al molde de C saltarse el `private` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.3, párr. 4.6" />. En la 13 no se sabe a cuál de los dos aparatos hay que ir, y tampoco compila. Se podría pensar que entonces probará el `reinterpret_cast`. No lo hace, porque una vez que una línea de la lista se puede aplicar ya no se mira la siguiente, aunque el resultado sea un error.
+
+El mismo molde se puede escribir como una llamada, `Motor(x)` o `int(x)`, y con un solo argumento significa exactamente lo mismo que `(int)x` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.4, párr. 2" />.
+
+Las guías piden usar los que tienen nombre <F id="07-guide-2026-isocpp-core-guidelines" en="ES.49" />. En un programa grande y viejo se pueden buscar los otros con `-Wold-style-cast`. GCC dice además en qué se ha convertido cada uno, y aquí es donde se habría visto el error:
+
+<Salida ejemplo="conversiones/dos-archivos" paso="avisado" />
+
+<Comparativa titulo="Qué escribir en cada caso">
+
+| Lo que se quiere | Se escribe |
+|---|---|
+| Un número en otro tipo, aunque se pierda algo | `static_cast<int>(x)` |
+| Ir de una clase base a la derivada, sabiendo qué hay detrás | `static_cast<Perro*>(a)` |
+| Lo mismo, sin saberlo | `dynamic_cast<Perro*>(a)` |
+| Los mismos bits con otro tipo | `std::bit_cast<T>(x)` |
+| Pasar algo a una función que olvidó poner `const` | `const_cast<char*>(s)` |
+| Hablar con una dirección fija o con un sistema que solo entiende enteros | `reinterpret_cast<T*>(n)` |
+
+</Comparativa>
+
+## Un molde que se puede negar
+
+<Desarrolla tema="dynamic-cast-en-breve" />
+
+`dynamic_cast` es el único de los cuatro que mira el objeto con el programa en marcha:
+
+<Codigo ejemplo="conversiones/dinamico" archivo="dinamico.cpp" resalta="9,16" />
+
+<Salida ejemplo="conversiones/dinamico" paso="ejecutar" />
+
+Con un puntero, si el objeto no es de esa clase, da un puntero nulo. Con una referencia no hay nada parecido que dar y lanza `std::bad_cast` <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.7, párr. 9" />. Para poder preguntar, la clase tiene que tener alguna <T id="funcion-virtual" adelanto="la que se elige al ejecutar, según la clase del objeto">función virtual</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.7, párr. 5" />. Los otros tres se deciden al compilar, y este hace una búsqueda cada vez que se ejecuta. Dónde está apuntado de qué clase es cada objeto, y cuánto cuesta mirarlo, se ve en <C id="herencia-multiple-y-rtti">Herencia múltiple y tipos en ejecución</C>.
+
+## La conversión decide a qué función se llama
+
+<Desarrolla tema="conversiones-y-sobrecarga" />
+
+Hay dos funciones que se llaman `anotar`. Una recibe si la tarea está hecha y la otra recibe su texto:
+
+<Codigo ejemplo="conversiones/sobrecarga" archivo="anotar.cpp" resalta="4-5,8" />
+
+<Predice id="comprar-pan" pregunta="¿Qué escribe `anotar(&quot;comprar pan&quot;)`?" ejemplo="conversiones/sobrecarga" paso="anotar">
+  <Opcion salida="texto: comprar pan">`texto: comprar pan`</Opcion>
+  <Opcion salida="hecho: true">`hecho: true`</Opcion>
+  <Opcion>No compila, porque las dos sirven</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="conversiones/sobrecarga" paso="anotar" />
+
+  </Respuesta>
+</Predice>
+
+Sirven las dos, y el compilador compara lo que cuesta llegar a cada una. Un texto entre comillas es un array de `char`, que se convierte en puntero, y de un puntero a `bool` se llega con una conversión estándar. Para hacer un `std::string` hay que llamar a un constructor. Una secuencia estándar gana siempre a una que lleve una conversión definida por el usuario <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.3, párr. 2" />, aunque sea de la biblioteca y aunque la otra tire a la basura el texto entero.
+
+<Lamina id="lam-secuencia-de-conversion" recorrido="un-texto" />
+
+Dentro de las estándar también hay clases. Lo mejor es que no haya que cambiar el valor, después va una promoción y al final cualquier otra conversión <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.3, párr. 4" />. No importa si se pierde algo:
+
+<Codigo ejemplo="conversiones/sobrecarga" archivo="rangos.cpp" resalta="7-9,11" />
+
+<Salida ejemplo="conversiones/sobrecarga" paso="rangos" />
+
+La letra y el `true` van a `f(int)` por promoción. El `float` va a `f(double)` por lo mismo. Con un `long` hay que convertir en los dos casos, a `int` o a `double`, y como ninguna conversión es mejor que la otra, no compila:
+
+<Salida ejemplo="conversiones/sobrecarga" paso="largo" />
+
+Las llaves no ayudan a elegir. Con `f({3.9})`, una `f(int)` y una `f(char const*)`, primero gana la única a la que se puede llegar, la del `int`, y solo después se mira el estrechamiento y se rechaza la llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.2.4.2.6, párr. 10" />:
+
+<Salida ejemplo="conversiones/sobrecarga" paso="llaves" />
+
+`anotar` se arregla añadiendo una versión que reciba `char const*`, que encaja sin cambiar el valor. Lo demás que tiene en cuenta el compilador para elegir está en <C id="especializar-y-sobrecargar">Sobrecargar y especializar</C>.
+
+## Ejercicios
+
+<Ejercicio id="cuatro-expresiones" titulo="Cuatro expresiones" tipo="lapiz">
+
+Con `unsigned u = 1; int i = -2; short s = 30000; char c = 'A';`, di el tipo y el valor de cada una:
+
+1. `u + i`
+2. `s + s`
+3. `u - 1 < 0`
+4. `c * 1.0F`
+
+<Pista>
+
+Mira primero si alguno de los dos es de coma flotante, porque entonces el otro va directo a ese tipo. Si los dos son enteros, haz las promociones y después mira quién gana.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="conversiones/ejercicios" archivo="cuatro.cpp" resalta="10-14" />
+
+<Salida ejemplo="conversiones/ejercicios" paso="cuatro" />
+
+La primera es `unsigned` y da 4 294 967 295, que es −1 más 2³². La segunda es `int`, y 60 000 cabe. No cabría en un `short`, y si se guardara en uno saldría −5536.
+
+En la tercera, `u - 1` es un `unsigned` que vale 0, y 0 no es menor que 0. Lo interesante es que con cualquier valor de `u` seguiría siendo `false`, porque un `unsigned` nunca es menor que 0.
+
+La cuarta es `float`. La `A` se convierte en el 65 de los `float` sin pasar por `int`, porque las promociones son para cuando los dos son enteros <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.4, párr. 1.2.2" />.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="diez-moldes" titulo="Diez moldes de C" tipo="lapiz">
+
+Estos diez compilan sin un aviso. Escribe cada uno con el molde o los moldes con nombre que aplica en realidad. ¿Cuál sobra?
+
+<Codigo ejemplo="conversiones/molde" archivo="moldes.cpp" resalta="11-20" />
+
+<Pista>
+
+Recorre la lista de cinco en orden y párate en la primera que sirva. Fíjate en qué punteros llevan `const`.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="conversiones/molde" archivo="con-nombre.cpp" resalta="11-20" />
+
+Sobra el décimo, porque cualquier `int*` se convierte solo en `void*`.
+
+Los dos que llevan dos moldes son el séptimo y el octavo. El séptimo pasa de `Perro const*` a `Animal*`, y para eso basta con las conversiones de la jerarquía y quitar el `const`. El octavo cambia `int` por `char`, que no tienen nada que ver, y necesita un `reinterpret_cast`.
+
+El tercero y el octavo dejan escribir en `k`, que es constante. El sexto deja leer un entero como si fuera un `float`. Con los nombres puestos, esos tres se encuentran con una búsqueda. Tal como estaban, tenían el mismo aspecto que el primero.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-cuenta-atras" titulo="La cuenta atrás" tipo="codigo">
+
+Este bucle tiene que escribir un array del final al principio:
+
+```cpp
+for (unsigned i = n - 1; i >= 0; --i) std::println("{}", notas[i]);
+```
+
+¿Qué hace cuando llega a la primera nota? Arréglalo sin dejar de usar un índice sin signo.
+
+<Pista>
+
+¿Cuánto vale `i` después de restarle 1 a un 0 sin signo?
+
+</Pista>
+
+<Solucion>
+
+No se para nunca. Después del 0 viene 4 294 967 295, que también es mayor o igual que 0, y `notas[i]` se sale del array. GCC lo dice con `-Wextra`:
+
+<Salida ejemplo="conversiones/ejercicios" paso="cuenta-mal" />
+
+Una forma de arreglarlo es comparar antes de restar:
+
+<Codigo ejemplo="conversiones/ejercicios" archivo="cuenta-atras.cpp" resalta="9" />
+
+`i-- > 0` mira el valor de antes y deja `i` con uno menos. Cuando mira un 0, se para, y da igual que `i` haya dado la vuelta, porque ya no se usa. También funciona con un array vacío, y el bucle del enunciado fallaba ahí desde el principio, en `n - 1`.
+
+Lo más corto es no usar índices, con `std::views::reverse(notas)`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="convertir-mirando" titulo="Convertir mirando antes" tipo="codigo">
+
+Escribe `std::optional<int> a_entero(double x)`, que quite los decimales y devuelva el entero si cabe, y nada si no cabe. Tiene que funcionar con 3,9, con −3,9, con 2 147 483 647,5, con treinta mil millones y con un NaN, y nunca puede hacer una conversión indefinida.
+
+<Pista>
+
+La comprobación tiene que hacerse en `double`, antes de convertir. Un NaN no es mayor, ni menor, ni igual que nada.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="conversiones/ejercicios" archivo="a-entero.cpp" resalta="7-11" />
+
+<Salida ejemplo="conversiones/ejercicios" paso="a-entero" />
+
+La condición pregunta si está dentro y niega el resultado. Escrita al revés, «si es menor que uno o mayor que el otro, no cabe», el NaN pasaría, porque las dos comparaciones dan `false`.
+
+Los límites se guardan en un `double`, y los dos se pueden escribir en él con exactitud. Con un `float` no saldría bien. El mayor `int` es 2 147 483 647, necesita 31 bits, y al convertirlo a `float` se queda en 2 147 483 648, que ya no es un `int`.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="para-que-p1839" titulo="Para qué hace falta otra regla" tipo="lapiz">
+
+`std::bit_cast` ya permite ver los bytes de un objeto. ¿Qué se puede hacer con un `unsigned char*` que no se pueda hacer con él? Busca dos cosas.
+
+<Pista>
+
+Mira qué le pide `std::bit_cast` a los tipos y qué devuelve.
+
+</Pista>
+
+<Solucion>
+
+Lo que devuelve es una copia. Para guardar en un archivo un array de mil millones de números habría que tener sitio para otros tantos, y con un puntero se leen los bytes donde están.
+
+Además pide que el tipo se pueda copiar byte a byte. Un `std::string` no cumple eso, y quien escribe un depurador o un visor de memoria quiere ver sus bytes igual. Los autores de P1839 dan ese mismo motivo contra `memcpy` <F id="07-paper-2025-p1839r7-object-representations" en="§2" />, y añaden que C++ se propuso no dejar sitio por debajo para otro lenguaje.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-dos-sorpresas" titulo="Dos sorpresas con números positivos" tipo="instrumento">
+
+Con el signo ya se sabe que hay que tener cuidado. Busca en el instrumento una operación entre dos números positivos que dé un resultado que no esperarías, y otra en la que los dos operandos se conviertan y ninguno conserve su tipo.
+
+<Instrumento id="ins-conversiones-aritmeticas" />
+
+<Pista>
+
+Para la primera, resta, o prueba un entero grande con un `float`. Para la segunda, escoge dos tipos que nunca ganan.
+
+</Pista>
+
+<Solucion>
+
+Una de las primeras es `3u - 5u`, que da 4 294 967 294 sin que haya ningún negativo a la vista. Otra es 16 777 217 más `0.0F`, que da un número más pequeño que el primero.
+
+Para la segunda vale cualquier pareja de tipos pequeños. En `char` más `short` los dos pasan a `int`. También ocurre entre un `long` y un `unsigned` donde midan lo mismo, porque el resultado es `unsigned long`, que no era ninguno de los dos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="una-clase-de-dinero" titulo="Las conversiones de una clase de dinero" tipo="diseno">
+
+Una clase `Dinero` guarda una cantidad de céntimos en un `long long`. Decide cuáles de estas conversiones existen y cuáles llevan `explicit`, y explica qué error evita cada decisión.
+
+1. De `int` a `Dinero`
+2. De `double` a `Dinero`
+3. De `Dinero` a `double`
+4. De `Dinero` a `bool`
+
+¿Cambiaría algo si la clase fuera `Fraccion`, con un numerador y un denominador?
+
+<Pista>
+
+Piensa en la línea más corta que compilaría sin querer. Con la primera sin `explicit`, `cobrar(5)`. ¿Cinco qué?
+
+</Pista>
+
+<Solucion>
+
+Una respuesta que se defiende las quita todas del camino automático.
+
+De `int`, con `explicit`, o mejor todavía con funciones que digan la unidad, `Dinero::euros(5)` y `Dinero::centimos(5)`. En `cobrar(5)` nadie sabe si son euros.
+
+De `double` no debería haber constructor. 0,1 no se puede escribir en un `double`, y convertirlo redondea una cantidad de dinero sin que se vea. Si hay que leer un precio con coma, que sea desde el texto.
+
+A `double`, con una función con nombre, porque quien la llama tiene que saber que ya no va a poder sumar con exactitud. Con una función de conversión, `total * 1.21` compilaría y el resultado dejaría de ser `Dinero` sin avisar.
+
+A `bool` no hace falta. `if (saldo)` se lee mal cuando el saldo es negativo, y `saldo != Dinero{}` dice lo que se pregunta.
+
+`Fraccion` es distinta. Un entero es una fracción, siempre y sin perder nada, y `mitad + 1` se entiende. Ahí el constructor desde `int` puede ir sin `explicit`. En sentido contrario se pierde, y hay que pedirlo.
+
+</Solucion>
+
+</Ejercicio>

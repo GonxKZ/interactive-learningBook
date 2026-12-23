@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/devolver-fila",
+  "titulo": "Devolver una fila entera sin copiarla",
+  "determinista": true,
+  "archivos": [
+    "fila.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra fila.cpp -o fila && ./fila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40 5 6"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra fila.cpp -o fila && ./fila",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40 5 6"
+        }
+      }
+    }
+  ]
+}

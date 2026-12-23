@@ -7,6 +7,7 @@ import { abrirBanco } from '../../../pruebas/editorial/banco.ts';
 import type { Banco, Dibujo } from '../../../pruebas/editorial/banco.ts';
 import { evidenciaDePrueba } from '../../../pruebas/editorial/evidencia.ts';
 import { crearLibroDePrueba, libroDePrueba } from '../../../pruebas/editorial/libro.ts';
+import { evidenciaDelRepositorio } from '../../../pruebas/editorial/mito.ts';
 import type { FilaExplicada, TablaExplicada } from '#dominio/explicaciones/tabla.ts';
 import type { DatosDeEditorial } from './alcance.ts';
 
@@ -21,9 +22,10 @@ afterAll(async () => {
 const RUTA = '/src/ui/editorial/';
 const dibujar = (componente: string, dibujo?: Dibujo) => banco.dibujar(`${RUTA}${componente}.astro`, dibujo);
 
-/** El texto que se lee, sin etiquetas, ni código, ni lo oculto: para buscar espacios que sobran. */
+/** El texto que se lee, sin etiquetas, ni código, ni hojas, ni lo oculto: para buscar espacios que sobran. */
 const leido = (html: string) =>
   html
+    .replace(/<style[\s\S]*?<\/style>/gu, ' ')
     .replace(/<pre[\s\S]*?<\/pre>/gu, ' ')
     .replace(/<(p|span)\b[^>]*\shidden[\s>][\s\S]*?<\/\1>/gu, ' ')
     .replace(/<[^>]+>/gu, '')
@@ -145,11 +147,28 @@ describe('de estructura', () => {
     );
   });
 
+  it('los títulos y los lugares de cita entienden el código y la cursiva', async () => {
+    const { locals } = await pagina();
+    const nota = await dibujar('Nota', { props: { titulo: 'Al `recibir` le falta *algo*' } });
+    expect(nota).toContain('aria-label="Nota: Al recibir le falta algo"');
+    expect(leido(nota)).toContain('Al recibir le falta algo');
+    expect(nota).toContain('<code>recibir</code>');
+    const cita = (en: string) =>
+      dibujar('en-linea/F', { locals, props: { id: '04-especificacion-2024-wg14-c23-n3220', en } });
+    expect(await cita('§3.9, `-Wall`')).toContain('data-lugar="§3.9, -Wall"');
+    // El código corto va envuelto para que no se parta entre dos renglones.
+    expect(await cita('§3.9, `-Wall`')).toContain(
+      '[1, §3.9, <span class="entero"><code>-Wall</code></span>]',
+    );
+    // Lo que se copia de la obra puede llevar signos que no son marcas.
+    expect(await cita('p. 17, [K65]')).toContain('[1, p. 17, [K65]]');
+  });
+
   it('<Nota> es un aparte con su título, al margen si es corta', async () => {
     const nota = (texto: string) =>
       dibujar('Nota', { props: { titulo: 'Un detalle' }, slots: { default: texto } });
     expect(await nota('<p>Texto.</p>')).toBe(
-      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo">Un detalle</p> <p>Texto.</p> </aside>',
+      '<aside class="ed-nota" data-hueco="margen" aria-label="Nota: Un detalle"> <p class="ed-nota-titulo"> Un detalle </p> <p>Texto.</p> </aside>',
     );
     expect(await nota('<pre>int x;</pre>')).not.toContain('data-hueco');
   });
@@ -187,16 +206,16 @@ describe('<Predice>', () => {
       '<div class="ed-predice" role="group" id="prediccion-goto" data-elemento="prediccion:ambito-y-vida/goto" aria-labelledby="prediccion-goto-pregunta">',
     );
     expect(html).toContain('href="/glosario/ambito/"');
-    expect(html).toContain(
-      '<button type="button" class="ed-opcion" data-acierta="false" disabled><span class="ed-opcion-texto">Desde su línea</span></button>',
-    );
     // MDX mete en un párrafo la opción escrita en varias líneas: dentro de un botón no puede ir.
-    expect(html).toContain(
-      '<button type="button" class="ed-opcion" data-acierta="true" disabled><span class="ed-opcion-texto">Desde toda la <code>función</code></span></button>',
+    const opciones = html.matchAll(
+      /<button type="button" class="ed-marcable ed-apuesta-opcion" aria-pressed="false" data-acierta="(\w+)" disabled><svg[\s\S]*?<\/svg><span class="ed-apuesta-opcion-texto">([\s\S]*?)<\/span><\/button>/gu,
     );
-    expect(html).toContain(
-      '<summary><span class="ed-predice-ver">Ver la respuesta</span><span class="ed-predice-impresa">Respuesta</span></summary><p class="ed-predice-buena">Acierta «Desde toda la <code>función</code>».</p>',
-    );
+    expect([...opciones].map(([, acierta, texto]) => [acierta, texto?.trim()])).toEqual([
+      ['false', 'Desde su línea'],
+      ['true', 'Desde toda la <code>función</code>'],
+    ]);
+    expect(html).toContain('<summary class="ed-solapa-lengueta">La respuesta</summary>');
+    expect(html).toContain('<p class="ed-predice-buena">Acierta «Desde toda la <code>función</code>».</p>');
     expect(html).toContain('<p>Las etiquetas tienen ámbito de función.</p>');
     expect(html).not.toContain('\u2063');
     expect(alcance.informe()).toBeNull();
@@ -244,7 +263,7 @@ describe('<Ejercicio>', () => {
   }
   const props = { id: 'cuenta', titulo: 'Cuenta los objetos', tipo: 'lapiz' };
 
-  it('pone el enunciado, las pistas numeradas, el sitio para la respuesta y la solución, en ese orden', async () => {
+  it('pone el enunciado, el sitio para la respuesta, las pistas numeradas y la solución, en ese orden', async () => {
     const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
     const html = await plantear(locals, props, [
       ['Pista', '<p>Las llamadas.</p>'],
@@ -260,10 +279,10 @@ describe('<Ejercicio>', () => {
     const partes = [
       'Con lápiz y papel',
       '<p>¿Cuántos hay?</p>',
-      '<summary><span>Pista 1 de 2</span></summary><div class="ed-paso-cuerpo"><p>Las llamadas.</p>',
-      '<summary><span>Pista 2 de 2</span></summary><div class="ed-paso-cuerpo"><p>Falta una.</p>',
       '<textarea',
-      '<summary><span>La solución</span></summary><div class="ed-paso-cuerpo"><p>Cuatro.</p>',
+      '<summary class="ed-solapa-lengueta">Pista 1</summary><div class="ed-solapa-dentro"><div class="ed-tramo"><p>Las llamadas.</p>',
+      '<summary class="ed-solapa-lengueta">Pista 2</summary><div class="ed-solapa-dentro"><div class="ed-tramo"><p>Falta una.</p>',
+      '<summary class="ed-solapa-lengueta">La solución</summary><div class="ed-solapa-dentro"><div class="ed-tramo"><p>Cuatro.</p>',
       '¿Te había salido?',
     ].map((parte) => html.indexOf(parte));
     expect(partes).not.toContain(-1);
@@ -286,6 +305,78 @@ describe('<Ejercicio>', () => {
   });
 });
 
+describe('<Cronologia>', () => {
+  it('pone cada hito con su año y su enlace, del más antiguo al más reciente', async () => {
+    const { locals, alcance } = await pagina();
+    const hitos = ['ms-1960-mccarthy-lisp-gc', 'ms-1960-algol60-bnf-blocks'];
+    const html = await dibujar('Cronologia', { locals, props: { hitos } });
+    expect(alcance.informe()).toBeNull();
+    expect(alcance.pendientes().toSorted()).toEqual(hitos.map((id) => `hito:${id}`).toSorted());
+    expect(html).toContain('aria-label="Cronología de 1956 a 1960"');
+    expect(html.match(/<li class="ed-crono-fila">/gu)).toHaveLength(2);
+    // Con dos fechas distintas se ve cuánto tardó la idea en funcionar, y la clave dice qué es cada marca.
+    expect(leido(html)).toContain('1956, se inventa; 1958, funciona por primera vez');
+    expect(html.match(/data-momento="invencion"/gu)).toHaveLength(2);
+    expect(html).toContain('ed-crono-tramo');
+  });
+
+  it('sin ningún hito que exista no pinta nada y lo dice', async () => {
+    const { locals, alcance } = await pagina();
+    expect(await dibujar('Cronologia', { locals, props: { hitos: ['ms-nada'] } })).not.toContain('<figure');
+    expect(alcance.informe()).toContain('no hay ningún hito «ms-nada»');
+  });
+});
+
+describe('<Mito>', () => {
+  const dibujarMito = (locals: object, n = 10) => dibujar('Mito', { locals, props: { n } });
+
+  it('pone la creencia, el programa, las opciones y lo que pasó, en ese orden', async () => {
+    const { locals, alcance } = await pagina({
+      capitulo: 'ambito-y-vida',
+      evidencia: evidenciaDelRepositorio,
+    });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).toContain('<ed-mito data-mito="10">');
+    expect(html).toContain('id="mito-10" data-elemento="mito:10"');
+    expect(html).toContain('<a href="/mitos/10/">Mito 10</a>');
+    const orden = [
+      'En Java los objetos se pasan por referencia',
+      'Le das un objeto a un método',
+      'Paso.java',
+      '¿Qué imprime',
+      'Lo que hace el programa',
+      'Terminó con el código 0',
+      'el valor de saludo se copia',
+      'Java copia siempre el valor',
+      'Cambiar el objeto y cambiar la variable',
+      '§8.4.1',
+    ].map((trozo) => leido(html).indexOf(trozo));
+    expect(orden).not.toContain(-1);
+    expect(orden).toEqual(orden.toSorted((a, b) => a - b));
+    expect([...html.matchAll(/data-acierta="(\w+)"/gu)].map(([, acierta]) => acierta)).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+    expect(leido(html)).not.toMatch(/ [.,;:]/u);
+  });
+
+  it('sin resultados no marca ninguna opción ni enseña salidas', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    const html = await dibujarMito(locals);
+    expect(alcance.informe()).toBeNull();
+    expect(html).not.toContain('data-acierta');
+    expect(html).not.toContain('<figure');
+  });
+
+  it('un número que no existe llega al informe y deja el sitio con su ancla', async () => {
+    const { locals, alcance } = await pagina({ capitulo: 'ambito-y-vida' });
+    expect(await dibujarMito(locals, 7)).toContain('id="mito-7"');
+    expect(alcance.informe()).toContain('<Mito n="7">: no hay ningún mito 7.');
+  });
+});
+
 describe('<Comparativa>', () => {
   const tabla = (columnas: readonly string[]) =>
     `<table><thead><tr>${columnas.map((nombre) => `<th>${nombre}</th>`).join('')}</tr></thead><tbody><tr>${columnas.map(() => '<td>x</td>').join('')}</tr></tbody></table>`;
@@ -295,7 +386,7 @@ describe('<Comparativa>', () => {
       props: { titulo: 'Quién decide' },
       slots: { default: tabla(['Lenguaje', 'Quién']) },
     });
-    expect(html).toContain('<figcaption class="ed-comparativa-titulo">Quién decide</figcaption>');
+    expect(html).toContain('<figcaption class="ed-comparativa-titulo"> Quién decide </figcaption>');
     expect(html).toContain(
       '<div class="ed-comparativa-marco" role="region" aria-label="Quién decide" tabindex="0"><table>',
     );
@@ -554,6 +645,25 @@ describe('las fichas', () => {
     });
     expect(sinDocumento).not.toContain('/documentos/');
     expect(sinDocumento).toContain('Página oficial');
+  });
+
+  it('el cajón de una obra añadida dice que no está descargada, y no ofrece ningún documento', async () => {
+    const id = '04-especificacion-2024-wg14-c23-n3220';
+    const libro = crearLibroDePrueba();
+    const obra = libro.biblioteca.recursos.get(id);
+    if (obra === undefined) throw new Error('Falta la obra de prueba');
+    const anadida = { edicion: 'borrador N3220', abierta: '2026-12-22', capitulos: [] };
+    const recursos = new Map([[id, { ...obra, archivo: null, anadida }]]);
+    const locals = {};
+    await banco.abrirAlcance(locals, '/', {
+      libro: { ...libro, biblioteca: { ...libro.biblioteca, recursos } },
+    });
+    const html = await dibujar('cajon/FichaDeObra', { locals, props: { id } });
+    expect(leido(html)).toContain(
+      'No está descargada: se consulta en su sitio. Edición: borrador N3220. La abrimos el 22 de diciembre de 2026.',
+    );
+    expect(html).toContain('Página oficial');
+    expect(html).not.toContain('/documentos/');
   });
 
   it('la de una clase de afirmación dice qué se puede concluir y qué no', async () => {

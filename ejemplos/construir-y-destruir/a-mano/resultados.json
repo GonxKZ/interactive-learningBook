@@ -1,0 +1,29 @@
+{
+  "id": "construir-y-destruir/a-mano",
+  "huella": "70abfb1afa06703946daf7653531212469a407ee1deac88708d98c18e33e5288",
+  "huellas": {
+    "manifiesto": "0f386d10164caceb71a4e548618d0e42135f8dfbf32fbe9c108c7e5c96b34f25",
+    "archivos": [
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "0be84f2ee52835a5427b4c559e346a93791aba68c18536e0a7ece79a1a78f544"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:22:10.335Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una con masa 5\n  pide 4 bytes\n  construye\n  destruye\n  libera 4 bytes\nuna sin masa\n  pide 4 bytes\n  libera 4 bytes\n  no hay partícula\n",
+      "errores": ""
+    }
+  ]
+}

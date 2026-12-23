@@ -1,0 +1,29 @@
+{
+  "id": "paradigmas/producto-escalar",
+  "huella": "e097d97ad856a2f17d40674079d0e93055f66e73bdfce8ac16ed6250514dac2b",
+  "huellas": {
+    "manifiesto": "6c5bae8e0a16995da3040154baffaa0c163b33854ed9f640f85ee0f8c52d2793",
+    "archivos": [
+      {
+        "nombre": "fp.py",
+        "huella": "87f691d86f0ca4393a16ec7a7d1cc4e8c1567186242b8d7248a9bf4d04c284cd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:22.036Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 fp.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "los dos vectores  [[1, 2, 3], [6, 5, 4]]\ntraspuesta        [[1, 6], [2, 5], [3, 4]]\na_todos(por)      [6, 10, 12]\ninserta(suma)     28\nproducto_escalar  28\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "instanciacion/nombres",
+  "huella": "272a548f51f97ff10035deaefb7970fe7e28d22399cbc26294c735eff7c5a8f6",
+  "huellas": {
+    "manifiesto": "ee79cce2eff312454c8a56b0afb4de1f1bdb05b0f2faba68ab57178e529c7a24",
+    "archivos": [
+      {
+        "nombre": "nombres.cpp",
+        "huella": "14d226267639e13c2371b2903fc728118a78c978d7bdf9fe13ea02bf67ad2fef"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:26:28.980Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "nm",
+      "orden": "g++ -std=c++23 -c nombres.cpp\nnm nombres.o\nnm -C nombres.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 W _Z6maximoIPKcET_S2_S2_\n0000000000000000 W _Z6maximoIiET_S0_S0_\n0000000000000000 W _Z7primeroIdLi3EET_RK6BloqueIS0_XT0_EE\n0000000000000000 W char const* maximo<char const*>(char const*, char const*)\n0000000000000000 W int maximo<int>(int, int)\n0000000000000000 W double primero<double, 3>(Bloque<double, 3> const&)\n",
+      "errores": ""
+    }
+  ]
+}

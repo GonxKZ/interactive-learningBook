@@ -1,0 +1,55 @@
+{
+  "id": "c-frente-a-cpp/la-misma-constante",
+  "huella": "55cdfb3ea301f4d306eb540362319f279f92098faa8c364b901d88ac9e661b4d",
+  "huellas": {
+    "manifiesto": "136f6403bab1aac5a67bc392cacc79f0e35badf4a60985dd87e9cf02012ca1f6",
+    "archivos": [
+      {
+        "nombre": "limite.h",
+        "huella": "672903babd50f000857b7e2c2300139a7e0f086cff5ae4cf74961d7bb6bf18e8"
+      },
+      {
+        "nombre": "juego.c",
+        "huella": "cc3806d69cd48658467a8cb671160dc60339a70e13e5dffbc58ed9e8e8a9bf06"
+      },
+      {
+        "nombre": "sala.c",
+        "huella": "5c9cf2adf0713079da128cc4d895d930bcd93670ebffc84327163b86d222dcf3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:30.910Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra juego.c sala.c -o p",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: ‹temporal 1›.o:(.rodata+0x0): multiple definition of `LIMITE'; ‹temporal 2›.o:(.rodata+0x0): first defined here\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra -x c++ juego.c sala.c -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7 de 10\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "gcc -std=c23 -c sala.c -o c.o && nm c.o | grep LIMITE; g++ -std=c++23 -x c++ -c sala.c -o cpp.o && nm cpp.o | grep LIMITE",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 R LIMITE\n0000000000000000 r _ZL6LIMITE\n",
+      "errores": ""
+    }
+  ]
+}

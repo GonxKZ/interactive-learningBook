@@ -1,0 +1,47 @@
+{
+  "id": "deduccion-con-auto/parametros",
+  "huella": "f09107fccff907b6e21364e947a0e7100793c07f8edaefe0ef99b26fec8e4458",
+  "huellas": {
+    "manifiesto": "819b9e7312001d724b2d6bf775eb286cc59ccb8a2226127f13dc33cf796e436d",
+    "archivos": [
+      {
+        "nombre": "ver.cpp",
+        "huella": "80502905f7211540a689b49e8a530be291cdc503c84b3d2e5ba82055f2408216"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:42:31.029Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "ver",
+      "orden": "g++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 ocupa 4\n2.5 ocupa 8\nhola ocupa 8\n7 ocupa 4\n7 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "ver-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ver.cpp -o ver && ./ver",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 ocupa 4\n2.5 ocupa 8\nhola ocupa 8\n7 ocupa 4\n7 2.5\n",
+      "errores": ""
+    },
+    {
+      "id": "cuantas",
+      "orden": "g++ -std=c++23 -c ver.cpp && nm -C ver.o | grep -o \"void ver<.*\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "void ver<char const*>(char const*)\nvoid ver<double>(double)\nvoid ver<int>(int)\n",
+      "errores": ""
+    }
+  ]
+}

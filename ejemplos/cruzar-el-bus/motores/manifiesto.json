@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/motores",
+  "titulo": "Subir, bajar y calcular a la vez",
+  "archivos": [
+    "motores.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Cada cosa sola y todas juntas",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 motores.cu -o motores && ./motores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "motores de copia: 2"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

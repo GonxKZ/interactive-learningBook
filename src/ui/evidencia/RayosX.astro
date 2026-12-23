@@ -1,9 +1,38 @@
 ---
+/**
+ * El mismo código en todas las capas por las que pasa, de lo que se escribe a lo que hace la máquina.
+ * Ver docs/guias/componentes/evidencia.md
+ *
+ *   <RayosX id="rx-mayor-sin-saltos" />
+ *   <RayosX id="rx-mayor-sin-saltos" capas={['x86-64', 'riscv']} />
+ */
+import type { Evidencia } from '#aplicacion/libro/libro.ts';
+import EnObras from '#ui/texto/EnObras.astro';
+import { evidenciaSiEntregada, siEstaLista } from './almacen.ts';
+import { reclamarAncla } from './pagina.ts';
+import { prepararRadiografia } from './rayosx/preparar.ts';
+import VistaDeRayosX from './rayosx/VistaDeRayosX.astro';
+
 interface Props {
   id: string;
+  /** Las capas que se enseñan, por su nombre en el manifiesto. Por omisión, todas. */
   capas?: readonly string[];
+  /** Solo para la galería: evidencia de prueba en lugar de la del libro. */
+  evidencia?: Evidencia;
 }
-const { id, capas } = Astro.props;
+const { evidencia, id, capas } = Astro.props;
+const fuente = evidencia ?? evidenciaSiEntregada();
+const radiografia = fuente === null ? null : await siEstaLista(prepararRadiografia(fuente, { id, capas }));
+const conAncla = radiografia !== null && reclamarAncla(Astro.locals, id);
+const conHoja = radiografia !== null && reclamarAncla(Astro.locals, 'hoja-de-rayos-x');
 ---
 
-<figure data-rayosx={id} data-capas={capas?.join(' ')}></figure>
+{radiografia === null ? (
+  <EnObras
+    frase="Aquí irá el mismo programa visto por dentro, hasta las instrucciones que ejecuta la máquina."
+    data-rayosx={id}
+    data-capas={capas?.join(' ')}
+  />
+) : (
+  <VistaDeRayosX radiografia={radiografia} nombre={id} ancla={conAncla ? id : undefined} conHoja={conHoja} />
+)}

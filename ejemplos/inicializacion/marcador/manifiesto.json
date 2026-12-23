@@ -1,0 +1,51 @@
+{
+  "id": "inicializacion/marcador",
+  "titulo": "Un marcador que no es un marcador",
+  "archivos": [
+    "marcador.cpp",
+    "sietes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "En GCC, con sus avisos",
+      "orden": "g++ -std=c++23 -Wall marcador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘casa’, which is of non-class type ‘Marcador()’"
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 marcador.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "base of member reference is a function"
+      }
+    },
+    {
+      "id": "sietes",
+      "titulo": "Los dos vectores",
+      "orden": "g++ -std=c++23 -Wall -Wextra sietes.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 7, 7]\n[3, 7]"
+        }
+      }
+    },
+    {
+      "id": "sietes-clang",
+      "titulo": "Los dos vectores, en Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra sietes.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[7, 7, 7]\n[3, 7]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

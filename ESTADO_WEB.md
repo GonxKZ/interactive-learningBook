@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Última actualización: 22 de diciembre de 2026.
+Última actualización: 23 de diciembre de 2026.
 
 Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra procede de una ejecución real.
 
@@ -9,53 +9,24 @@ Aquí solo figura como terminado lo que está fusionado y comprobado. Cada cifra
 | Fase | Qué incluye | Estado |
 |---|---|---|
 | 0 | Decisiones de arquitectura, tipos compartidos, calidad automática, esqueleto de la aplicación | Terminada |
-| 1 | Biblioteca, lectura, láminas, núcleo de los laboratorios, evidencia, componentes del texto, historia, explorador, buscador, auditorías | Casi todo está en `main`. Falta el libro con páginas que se pasan y el motor que levanta las láminas |
-| 2 | Los ocho volúmenes y los doce laboratorios | 37 capítulos de 292 en `main` y una veintena en PR abiertos, casi todos de los volúmenes 1 y 2 |
+| 1 | Biblioteca, lectura, láminas, núcleo de los laboratorios, evidencia, componentes del texto, historia, explorador, buscador, auditorías | En `main`, también las láminas que se levantan, las páginas de la historia, el glosario y los mitos. Faltan los dibujos de los simuladores |
+| 2 | Los ocho volúmenes y los doce laboratorios | 200 capítulos de 292 escritos, revisados y en `main`. Los simuladores calculan, y casi todos esperan a su dibujo |
 | 3 | Auditorías técnica, visual y de rendimiento del libro entero | Sin empezar |
 
 ## Qué se puede leer hoy
 
-| Volumen | Capítulo | PR |
+| Volumen | Capítulos | Cuáles |
 |---|---|---|
-| 1 | Qué es calcular | [#74](https://github.com/GonxKZ/interactive-learningBook/pull/74), [#114](https://github.com/GonxKZ/interactive-learningBook/pull/114), [#204](https://github.com/GonxKZ/interactive-learningBook/pull/204), [#214](https://github.com/GonxKZ/interactive-learningBook/pull/214), [#230](https://github.com/GonxKZ/interactive-learningBook/pull/230) |
-| 1 | Leer un programa en C | [#81](https://github.com/GonxKZ/interactive-learningBook/pull/81), [#206](https://github.com/GonxKZ/interactive-learningBook/pull/206) |
-| 1 | Cuánto cuesta calcular | [#155](https://github.com/GonxKZ/interactive-learningBook/pull/155) |
-| 1 | Cómo se guarda un entero | [#91](https://github.com/GonxKZ/interactive-learningBook/pull/91) |
-| 1 | Del interruptor a la puerta | [#82](https://github.com/GonxKZ/interactive-learningBook/pull/82) |
-| 1 | La máquina que guarda sus propias instrucciones | [#154](https://github.com/GonxKZ/interactive-learningBook/pull/154) |
-| 1 | Números con coma | [#72](https://github.com/GonxKZ/interactive-learningBook/pull/72) |
-| 1 | El contrato entre software y hardware | [#103](https://github.com/GonxKZ/interactive-learningBook/pull/103), [#111](https://github.com/GonxKZ/interactive-learningBook/pull/111), [#212](https://github.com/GonxKZ/interactive-learningBook/pull/212) |
-| 1 | Leer ensamblador | [#111](https://github.com/GonxKZ/interactive-learningBook/pull/111) |
-| 1 | Llamar y volver | [#149](https://github.com/GonxKZ/interactive-learningBook/pull/149) |
-| 1 | La cadena de montaje | [#85](https://github.com/GonxKZ/interactive-learningBook/pull/85) |
-| 1 | Muchos registros con el mismo nombre | [#99](https://github.com/GonxKZ/interactive-learningBook/pull/99), [#137](https://github.com/GonxKZ/interactive-learningBook/pull/137), [#202](https://github.com/GonxKZ/interactive-learningBook/pull/202) |
-| 1 | Ejecutar fuera de orden | [#137](https://github.com/GonxKZ/interactive-learningBook/pull/137) |
-| 1 | El muro de memoria | [#105](https://github.com/GonxKZ/interactive-learningBook/pull/105) |
-| 1 | Varios núcleos, una memoria | [#106](https://github.com/GonxKZ/interactive-learningBook/pull/106) |
-| 1 | El orden que nadie prometió | [#175](https://github.com/GonxKZ/interactive-learningBook/pull/175) |
-| 1 | DRAM por dentro | [#90](https://github.com/GonxKZ/interactive-learningBook/pull/90) |
-| 1 | Hablar con el hardware | [#84](https://github.com/GonxKZ/interactive-learningBook/pull/84) |
-| 1 | Un sistema operativo de bolsillo | [#95](https://github.com/GonxKZ/interactive-learningBook/pull/95), [#207](https://github.com/GonxKZ/interactive-learningBook/pull/207) |
-| 2 | Alguien tiene que repartir | [#59](https://github.com/GonxKZ/interactive-learningBook/pull/59), [#83](https://github.com/GonxKZ/interactive-learningBook/pull/83), [#132](https://github.com/GonxKZ/interactive-learningBook/pull/132), [#210](https://github.com/GonxKZ/interactive-learningBook/pull/210) |
-| 2 | Un programa en marcha | [#67](https://github.com/GonxKZ/interactive-learningBook/pull/67) |
-| 2 | Hilos y cambios de contexto | [#134](https://github.com/GonxKZ/interactive-learningBook/pull/134) |
-| 2 | Cruzar al núcleo | [#68](https://github.com/GonxKZ/interactive-learningBook/pull/68), [#132](https://github.com/GonxKZ/interactive-learningBook/pull/132), [#209](https://github.com/GonxKZ/interactive-learningBook/pull/209) |
-| 2 | Un espacio de direcciones para cada uno | [#94](https://github.com/GonxKZ/interactive-learningBook/pull/94), [#222](https://github.com/GonxKZ/interactive-learningBook/pull/222) |
-| 2 | Traducir una dirección a mano | [#102](https://github.com/GonxKZ/interactive-learningBook/pull/102), [#222](https://github.com/GonxKZ/interactive-learningBook/pull/222) |
-| 2 | Una caché para las traducciones | [#129](https://github.com/GonxKZ/interactive-learningBook/pull/129) |
-| 2 | Archivos en la memoria | [#75](https://github.com/GonxKZ/interactive-learningBook/pull/75) |
-| 2 | Cuando no cabe todo | [#108](https://github.com/GonxKZ/interactive-learningBook/pull/108) |
-| 2 | Páginas enormes | [#87](https://github.com/GonxKZ/interactive-learningBook/pull/87) |
-| 2 | Cuánta memoria usa esto | [#167](https://github.com/GonxKZ/interactive-learningBook/pull/167) |
-| 2 | Sobrevivir a un apagón | [#140](https://github.com/GonxKZ/interactive-learningBook/pull/140) |
-| 2 | El mismo programa en otros seis lenguajes | [#86](https://github.com/GonxKZ/interactive-learningBook/pull/86) |
-| 2 | Cuatro preguntas sobre un nombre | [#5](https://github.com/GonxKZ/interactive-learningBook/pull/5), [#41](https://github.com/GonxKZ/interactive-learningBook/pull/41), [#221](https://github.com/GonxKZ/interactive-learningBook/pull/221) |
-| 2 | Punteros y arrays en C | [#113](https://github.com/GonxKZ/interactive-learningBook/pull/113) |
-| 2 | Datos y operaciones | [#89](https://github.com/GonxKZ/interactive-learningBook/pull/89), [#219](https://github.com/GonxKZ/interactive-learningBook/pull/219) |
-| 2 | Qué puede apuntar a qué | [#98](https://github.com/GonxKZ/interactive-learningBook/pull/98), [#220](https://github.com/GonxKZ/interactive-learningBook/pull/220) |
-| 2 | Catálogo de errores de memoria | [#88](https://github.com/GonxKZ/interactive-learningBook/pull/88) |
+| 1 | 29 de 33 | Qué es calcular. Leer un programa en C. Lo que ninguna máquina puede decidir. Cuánto cuesta calcular. Cómo se guarda un entero. Del interruptor a la puerta. De la puerta a la suma. Circuitos que recuerdan. La máquina que guarda sus propias instrucciones. Números con coma. Cuando sumar está mal. El orden de los bytes y el texto. El contrato entre software y hardware. Leer ensamblador. Llamar y volver. La cadena de montaje. Muchos registros con el mismo nombre. Ejecutar fuera de orden. El muro de memoria. Varios núcleos, una memoria. El orden que nadie prometió. DRAM por dentro. Un ordenador sin sistema operativo. Del botón de encendido a main. Hablar con el hardware. Que el hardware te avise. Un sistema operativo de bolsillo. Llegar a tiempo. Programas empotrados que no se enredan |
+| 2 | 33 de 35 | Alguien tiene que repartir. Un programa en marcha. Hilos y cambios de contexto. Cruzar al núcleo. A quién le toca. Un espacio de direcciones para cada uno. Traducir una dirección a mano. Una caché para las traducciones. Fallos que no son errores. Archivos en la memoria. Cuando no cabe todo. Páginas enormes. Cuánta memoria usa esto. Del nombre al byte en el disco. Sobrevivir a un apagón. Máquinas virtuales. Contenedores. El mismo programa en otros seis lenguajes. Qué hay en la memoria. Cómo se llega a un objeto. Cuatro preguntas sobre un nombre. De un archivo a un proceso. Una struct por dentro. Punteros y arrays en C. Pedir y liberar memoria. Datos y operaciones. Un asignador por dentro. Asignadores con un propósito. Qué puede apuntar a qué. De dónde viene un puntero. Catálogo de errores de memoria. Ponérselo difícil al atacante. Que el hardware compruebe cada puntero |
+| 3 | 25 de 31 | Programar sin lenguaje. Funciones y símbolos. Bloques y gramáticas. De CPL a C. Objetos y abstracción. Tipos que se deducen. El mapa entero. Cómo se juzga un lenguaje. Leer cualquier gramática. Del texto al árbol. De abajo arriba. Del árbol al significado. Decir exactamente qué hace un programa. Un intérprete que recorre el árbol. Una máquina virtual. Bajar hasta LLVM. Qué pasa al escribir cc. La representación intermedia. Saber sin ejecutar. Optimizar sin cambiar el significado. Elegir instrucciones y registros. Unidades de traducción. Archivos objeto. Enlazar. API, ABI y hablar entre lenguajes |
+| 4 | 32 de 50 | Quién decide qué es C. De C con clases a C++26. C++ no contiene a C. Qué es un tipo. Tipos que significan algo. El contexto manda. Base más declarador. Tipos sin nombre y const por capas. Referencias. Una función de arriba abajo. Calcular al compilar. Declarar, inicializar, asignar, llamar. Precedencia no es orden. Conversiones y moldes. Una clase y su invariante. Construir y destruir. Liberar al salir del ámbito. Copiar un objeto. Operadores para tus tipos. Categorías de valor. Mover un objeto. Punteros inteligentes. Herencia y funciones virtuales. Herencia múltiple y tipos en ejecución. Lo que deducen auto y decltype. Lo que dice la teoría de tipos. Parametrizar lo que estaba fijo. Familias de tipos. Qué ocurre al usar una plantilla. Paquetes y lambdas. Un envoltorio que lo reúne todo. Cuando algo sale mal |
+| 5 | 22 de 31 | Lo que cambia de un estilo de programar a otro. Programas que no dan órdenes paso a paso. Funciones que recuerdan. Calcular solo cuando hace falta. Datos que no cambian nunca. Funciones que se detienen y siguen después. Esperar sin bloquear un hilo. La máquina virtual de Java. Qué hay dentro de un objeto de Java. Las cadenas de Java. Genéricos que se borran al compilar. En Python las variables son nombres. En CPython todo es un PyObject. Cómo ejecuta CPython tu programa. En Rust cada valor tiene un dueño. Prestar un valor sin entregarlo. Cuánto dura un préstamo. Rasgos y genéricos en Rust. Cambiar algo a través de una referencia compartida. Compartir datos entre hilos en Rust. Futuros y Pin en Rust. Lo que permite unsafe y lo que exige a cambio |
+| 6 | 16 de 35 | Arrays, vectores y listas. Tablas hash. SwissTables. Árboles que se equilibran. Árboles para la caché. Colas de prioridad. Datos a la medida de la caché. Trabajar por teselas. Algoritmos que no conocen la caché. Varias cosas a la vez. Uno cada vez. Cerrojos de verdad. Esperar y avisar. El modelo de memoria I: ocurre antes. El modelo de memoria II: acquire, release y compañía. Del modelo al silicio |
+| 7 | 32 de 51 | El bucle del juego. Mover cuerpos. Detectar choques. Repartir un fotograma. Dibujar menos. El grafo del fotograma. Pensar en los datos. Dividir para entender. Patrones clásicos I: comportamiento. Patrones clásicos II: estructura. Patrones clásicos III: recorrer, interpretar y crear. Idiomas de C++ y de Rust. Patrones funcionales en memoria. Patrones que nacieron en los juegos. Salir del proceso: avisos, copias y anillos compartidos. Latencia, TCP, UDP y TLS. HTTP, WebSocket y WebRTC byte a byte. Llamar a otra máquina. Del objeto a los bytes y vuelta. Colas, lotes y contrapresión. Páginas, buffer pool y B+-Tree en disco. Escribir en orden, ordenar después. Hacer como si nadie más estuviera. Volver a un estado correcto tras una caída. Ordenar sucesos sin un reloj común. Lo que ningún protocolo puede prometer. Ponerse de acuerdo con Paxos. Ponerse de acuerdo con Raft. Generales traidores. Repartir los datos. Patrones de la nube. Que un servicio caído no tumbe a los demás |
+| 8 | 11 de 26 | Treinta y dos a la vez. Registros y memorias pequeñas. Memoria compartida del bloque. Memoria global. Cruzar el bus. Sumar un vector entre miles de hilos. Sumas de prefijos, histogramas y ordenar. Multiplicar matrices en la GPU. Las unidades de multiplicar matrices. La atención sin escribir la matriz entera. Ocupación, latencia y techos |
 
-El texto, las citas, los programas y los ejercicios están completos. Sus figuras interactivas todavía no: los instrumentos, los programas que se tocan, las secuencias y los rayos X ocupan su sitio en la página, pero no se ven. Las láminas sin dibujo enseñan sus piezas en texto.
+El texto, las citas, los programas y los ejercicios están completos. Se leen pasando páginas, a doble página o de una en una según la ventana, y sus programas se tocan pieza a pieza. Las láminas que ya tienen montaje, 75 de 243, se levantan del papel y se descomponen; las demás enseñan sus piezas en texto. Donde va un simulador que aún no tiene dibujo, la página lo dice.
 
 ## Qué hay en `main`
 
@@ -70,14 +41,24 @@ El texto, las citas, los programas y los ejercicios están completos. Sus figura
 | Ejemplos ejecutados y sus resultados, y programas de C y C++ grabados línea a línea | [#32](https://github.com/GonxKZ/interactive-learningBook/pull/32), [#36](https://github.com/GonxKZ/interactive-learningBook/pull/36), [#51](https://github.com/GonxKZ/interactive-learningBook/pull/51), [#119](https://github.com/GonxKZ/interactive-learningBook/pull/119) |
 | Letra, colores y contraste; componentes del texto; ejercicios con pistas | [#27](https://github.com/GonxKZ/interactive-learningBook/pull/27), [#35](https://github.com/GonxKZ/interactive-learningBook/pull/35), [#58](https://github.com/GonxKZ/interactive-learningBook/pull/58) |
 | Página de lectura y progreso del lector | [#77](https://github.com/GonxKZ/interactive-learningBook/pull/77), [#30](https://github.com/GonxKZ/interactive-learningBook/pull/30) |
+| El libro con páginas que se pasan | [#130](https://github.com/GonxKZ/interactive-learningBook/pull/130) |
+| El programa impreso que se toca pieza a pieza | [#142](https://github.com/GonxKZ/interactive-learningBook/pull/142) |
+| Tablas que se tocan, tira de bits, y casillas y solapas de los ejercicios | [#104](https://github.com/GonxKZ/interactive-learningBook/pull/104), [#120](https://github.com/GonxKZ/interactive-learningBook/pull/120), [#138](https://github.com/GonxKZ/interactive-learningBook/pull/138), [#298](https://github.com/GonxKZ/interactive-learningBook/pull/298) |
 | Índice de conexiones entre capítulos y protección de las fórmulas | [#14](https://github.com/GonxKZ/interactive-learningBook/pull/14), [#40](https://github.com/GonxKZ/interactive-learningBook/pull/40), [#60](https://github.com/GonxKZ/interactive-learningBook/pull/60) |
 | Láminas hechas de piezas, lo que se levanta del papel descrito con datos, y la curva de la hoja que se pasa | [#46](https://github.com/GonxKZ/interactive-learningBook/pull/46), [#71](https://github.com/GonxKZ/interactive-learningBook/pull/71), [#115](https://github.com/GonxKZ/interactive-learningBook/pull/115), [#125](https://github.com/GonxKZ/interactive-learningBook/pull/125) |
 | Contrato de los laboratorios y sus primeras mesas: la jerarquía de cachés, el reparto entre servidores, los bancos de la memoria de una GPU y el conjunto disperso | [#9](https://github.com/GonxKZ/interactive-learningBook/pull/9), [#37](https://github.com/GonxKZ/interactive-learningBook/pull/37), [#110](https://github.com/GonxKZ/interactive-learningBook/pull/110), [#52](https://github.com/GonxKZ/interactive-learningBook/pull/52), [#76](https://github.com/GonxKZ/interactive-learningBook/pull/76) |
 | La simulación de partículas que cruza el libro, y dónde está cada byte de una partícula | [#47](https://github.com/GonxKZ/interactive-learningBook/pull/47), [#133](https://github.com/GonxKZ/interactive-learningBook/pull/133) |
+| Instrumentos y mesas que calculan y ya se pueden probar en sus pruebas, aunque su dibujo llega después: el cauce, los accesos a la memoria de una GPU, los cronogramas de interrupciones, el banco de DRAM, el árbol de tablas, las llamadas al sistema, las tres maneras de repartir la memoria, las transferencias por un cable | [#61](https://github.com/GonxKZ/interactive-learningBook/pull/61), [#63](https://github.com/GonxKZ/interactive-learningBook/pull/63), [#70](https://github.com/GonxKZ/interactive-learningBook/pull/70), [#107](https://github.com/GonxKZ/interactive-learningBook/pull/107), [#116](https://github.com/GonxKZ/interactive-learningBook/pull/116), [#123](https://github.com/GonxKZ/interactive-learningBook/pull/123), [#141](https://github.com/GonxKZ/interactive-learningBook/pull/141), [#158](https://github.com/GonxKZ/interactive-learningBook/pull/158), [#164](https://github.com/GonxKZ/interactive-learningBook/pull/164), [#172](https://github.com/GonxKZ/interactive-learningBook/pull/172), [#187](https://github.com/GonxKZ/interactive-learningBook/pull/187), [#195](https://github.com/GonxKZ/interactive-learningBook/pull/195), [#244](https://github.com/GonxKZ/interactive-learningBook/pull/244) |
+| Montajes en tres dimensiones de 68 de las 117 láminas, y el motor que las levanta | [#67](https://github.com/GonxKZ/interactive-learningBook/pull/67), [#88](https://github.com/GonxKZ/interactive-learningBook/pull/88), [#90](https://github.com/GonxKZ/interactive-learningBook/pull/90), [#92](https://github.com/GonxKZ/interactive-learningBook/pull/92), [#98](https://github.com/GonxKZ/interactive-learningBook/pull/98), [#101](https://github.com/GonxKZ/interactive-learningBook/pull/101), [#106](https://github.com/GonxKZ/interactive-learningBook/pull/106), [#112](https://github.com/GonxKZ/interactive-learningBook/pull/112), [#129](https://github.com/GonxKZ/interactive-learningBook/pull/129), [#134](https://github.com/GonxKZ/interactive-learningBook/pull/134), [#167](https://github.com/GonxKZ/interactive-learningBook/pull/167), [#168](https://github.com/GonxKZ/interactive-learningBook/pull/168), [#169](https://github.com/GonxKZ/interactive-learningBook/pull/169), [#175](https://github.com/GonxKZ/interactive-learningBook/pull/175), [#183](https://github.com/GonxKZ/interactive-learningBook/pull/183), [#192](https://github.com/GonxKZ/interactive-learningBook/pull/192), [#201](https://github.com/GonxKZ/interactive-learningBook/pull/201), [#213](https://github.com/GonxKZ/interactive-learningBook/pull/213), [#226](https://github.com/GonxKZ/interactive-learningBook/pull/226), [#228](https://github.com/GonxKZ/interactive-learningBook/pull/228), [#234](https://github.com/GonxKZ/interactive-learningBook/pull/234), [#241](https://github.com/GonxKZ/interactive-learningBook/pull/241), [#246](https://github.com/GonxKZ/interactive-learningBook/pull/246), [#251](https://github.com/GonxKZ/interactive-learningBook/pull/251), [#268](https://github.com/GonxKZ/interactive-learningBook/pull/268), [#269](https://github.com/GonxKZ/interactive-learningBook/pull/269), [#280](https://github.com/GonxKZ/interactive-learningBook/pull/280), [#283](https://github.com/GonxKZ/interactive-learningBook/pull/283), [#300](https://github.com/GonxKZ/interactive-learningBook/pull/300), [#318](https://github.com/GonxKZ/interactive-learningBook/pull/318), [#327](https://github.com/GonxKZ/interactive-learningBook/pull/327), [#330](https://github.com/GonxKZ/interactive-learningBook/pull/330) |
+| La simulación de partículas para CPU y GPU, con los mismos bits en las dos, y el lenguaje L hasta el análisis | [#64](https://github.com/GonxKZ/interactive-learningBook/pull/64), [#69](https://github.com/GonxKZ/interactive-learningBook/pull/69), [#127](https://github.com/GonxKZ/interactive-learningBook/pull/127) |
+| De dónde sale cada valor en el programa que se ejecuta paso a paso. Si no se sabe, calla | [#235](https://github.com/GonxKZ/interactive-learningBook/pull/235) |
+| Abrir desde el libro, solo en local, los documentos de la biblioteca | [#96](https://github.com/GonxKZ/interactive-learningBook/pull/96) |
+| Programas de Cortex-M4 ejecutados de verdad, y el estado de la máquina apuntado junto a lo que depende de ella | [#171](https://github.com/GonxKZ/interactive-learningBook/pull/171), [#189](https://github.com/GonxKZ/interactive-learningBook/pull/189) |
+| Aviso, antes de construir, de lo que detendría la página de un capítulo; cifras y código que no se parten entre dos líneas | [#225](https://github.com/GonxKZ/interactive-learningBook/pull/225), [#259](https://github.com/GonxKZ/interactive-learningBook/pull/259) |
 | Buscador: 128 consultas reales de prueba e índice en tres partes | [#29](https://github.com/GonxKZ/interactive-learningBook/pull/29), [#49](https://github.com/GonxKZ/interactive-learningBook/pull/49), [#66](https://github.com/GonxKZ/interactive-learningBook/pull/66) |
 | Revisión automática del estilo y auditoría visual | [#25](https://github.com/GonxKZ/interactive-learningBook/pull/25), [#38](https://github.com/GonxKZ/interactive-learningBook/pull/38) |
 
-El 22 de diciembre a las 10:17, `main` junto con el PR [#259](https://github.com/GonxKZ/interactive-learningBook/pull/259) se construía entero, con 2239 páginas, y pasaban las 1416 pruebas de las carpetas que toca ese PR. En cada PR, la integración continua pasa además las pruebas, las de navegador y la mutación de lo que cambia.
+El 22 de diciembre a las 10:17, `main` junto con el PR [#259](https://github.com/GonxKZ/interactive-learningBook/pull/259) se construía entero, con 2239 páginas, y pasaban las 1416 pruebas de las carpetas que toca ese PR. Al mediodía, `main` junto con una treintena de ramas abiertas se construía con 2355 páginas. En cada PR, la integración continua pasa además las pruebas, las de navegador y la mutación de lo que cambia.
 
 ## Cómo se revisa
 
@@ -86,7 +67,8 @@ Cada capítulo y cada laboratorio lo lee quien ha escrito el tema de al lado, qu
 Lo que se fusionó sin pasar por ahí y queda por releer:
 
 - «Qué es calcular», «Alguien tiene que repartir» y «Cruzar al núcleo» entraron así. Ya los ha leído otra persona, y las correcciones están en [#204](https://github.com/GonxKZ/interactive-learningBook/pull/204), [#209](https://github.com/GonxKZ/interactive-learningBook/pull/209) y [#210](https://github.com/GonxKZ/interactive-learningBook/pull/210). En «Cruzar al núcleo» había siete errores.
-- Los PR 1, 33, 37, 50, 54, 55, 60, 62, 65, 71, 119, 122, 125, 136, 153, 160, 162, 170, 176, 180, 188, 189, 190, 199, 200, 202, 207, 211, 214, 230, 232 y 237. Son herramientas, arreglos y documentación que solo leyó quien coordina, o que escribió.
+- Los PR 1, 33, 37, 50, 54, 55, 60, 62, 65, 71, 119, 122, 125, 136, 153, 160, 162, 170, 176, 180, 188, 189, 190, 199, 200, 202, 207, 211, 214, 230, 232, 237, 244, 261, 262, 267, 274, 281, 282, 298, 299, 304, 311, 316, 323, 329, 332, 335, 338, 339 y 348. Son herramientas, arreglos y documentación que solo leyó quien coordina, o que escribió.
+- Los PR 282, 286, 310, 316, 323 y 348 entraron con sus pruebas pasadas en local, sin esperar a la integración continua, que ese día tenía horas de cola. En el 130, el 142, el 337 y el 338 se midió en local solo la mutación: ningún archivo baja del 75 %.
 - 23 PR de planes y fichas que revisó la misma herramienta que los corrigió. Se auditará una muestra con otros ojos.
 
 ## Qué está en marcha
@@ -95,24 +77,19 @@ La lista completa, siempre al día, son los [PR abiertos](https://github.com/Gon
 
 | Trabajo | PR |
 |---|---|
-| El libro con páginas que se pasan | [#130](https://github.com/GonxKZ/interactive-learningBook/pull/130) |
-| Láminas impresas que se levantan y se descomponen, y su dibujo | [#128](https://github.com/GonxKZ/interactive-learningBook/pull/128), [#135](https://github.com/GonxKZ/interactive-learningBook/pull/135) |
-| El programa impreso que se toca palabra a palabra | [#142](https://github.com/GonxKZ/interactive-learningBook/pull/142) |
-| Que el programa que se ejecuta paso a paso no diga nunca de dónde sale un valor si no lo sabe | [#235](https://github.com/GonxKZ/interactive-learningBook/pull/235) |
-| Tablas que se tocan, tira de bits, y casillas y solapas de los ejercicios | [#104](https://github.com/GonxKZ/interactive-learningBook/pull/104), [#120](https://github.com/GonxKZ/interactive-learningBook/pull/120), [#138](https://github.com/GonxKZ/interactive-learningBook/pull/138) |
-| Banco común de los laboratorios | [#53](https://github.com/GonxKZ/interactive-learningBook/pull/53) |
-| Mapa de la biblioteca, y abrir en local sus documentos | [#156](https://github.com/GonxKZ/interactive-learningBook/pull/156), [#96](https://github.com/GonxKZ/interactive-learningBook/pull/96) |
-| Versiones de las partículas para CPU y GPU, y el lenguaje L | [#64](https://github.com/GonxKZ/interactive-learningBook/pull/64), [#69](https://github.com/GonxKZ/interactive-learningBook/pull/69), [#127](https://github.com/GonxKZ/interactive-learningBook/pull/127), [#163](https://github.com/GonxKZ/interactive-learningBook/pull/163) |
-
-La portada se rehace para que sea la tapa del libro ([#215](https://github.com/GonxKZ/interactive-learningBook/pull/215), y su escena de la memoria en [#147](https://github.com/GonxKZ/interactive-learningBook/pull/147)).
+| Dibujos de los simuladores y de las láminas, más ligeros de abrir | [#470](https://github.com/GonxKZ/interactive-learningBook/pull/470) |
+| La portada, que será la tapa del libro | [#215](https://github.com/GonxKZ/interactive-learningBook/pull/215) |
+| Mapa de la biblioteca | [#156](https://github.com/GonxKZ/interactive-learningBook/pull/156) |
+| El lenguaje L, en marcha en un intérprete y en una máquina virtual | [#163](https://github.com/GonxKZ/interactive-learningBook/pull/163) |
 
 ## Lo que se ha encontrado al revisar
 
 Los capítulos publicados también se vuelven a leer. Lo más importante hasta ahora:
 
 - Muchos pasajes con cita seguían demasiado de cerca el texto de su fuente. Cada autor los compara con la página citada y los escribe de nuevo a partir de los programas del libro.
-- El programa que se ejecuta paso a paso podía decir mal de dónde salía un valor en algunos bucles de una línea. Se está rehaciendo la regla para que calle cuando no lo sabe.
-- Las propiedades de los laboratorios se probaban siempre con cien casos, aunque se pidieran mil. Está en arreglo.
+- El programa que se ejecuta paso a paso podía decir mal de dónde salía un valor en algunos bucles de una línea. La regla nueva ([#235](https://github.com/GonxKZ/interactive-learningBook/pull/235)) calla cuando no lo sabe.
+- Las propiedades de los laboratorios se probaban siempre con cien casos, aunque se pidieran mil. Desde entonces, lo que cambia en cada PR se prueba con mil casos al azar, y así han salido fallos que las pruebas escritas a mano no veían.
+- Al pasar hojas deprisa nada más abrir un capítulo, el libro podía guardar una página vieja y volver a ella al día siguiente. Está arreglado y tiene su prueba.
 
 ## Lo que falta por medir
 

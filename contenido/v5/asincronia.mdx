@@ -1,0 +1,657 @@
+Este servidor pregunta el nombre a quien se conecta y después le repite todo lo que diga:
+
+<Codigo ejemplo="asincronia/servidor" archivo="uno.py" region="atiende" />
+
+<Codigo ejemplo="asincronia/servidor" archivo="uno.py" region="sirve" />
+
+`accept` espera a que llegue alguien y da la conexión con él. `recv` espera a que diga algo, y da cero bytes cuando ha colgado. Lo de `:=` es guardar un valor en una variable y usarlo en la misma línea.
+
+Ahora se conecta Ana y se queda pensando. Después se conecta Luis y dice su nombre. Más tarde Ana se decide:
+
+<Codigo ejemplo="asincronia/servidor" archivo="prueba.py" region="clientes" />
+
+<Predice
+  id="luis-espera"
+  pregunta="Cada cliente espera la respuesta un segundo. ¿Qué le contesta el servidor a Luis?"
+  ejemplo="asincronia/servidor"
+  paso="uno"
+>
+  <Opcion salida="Luis: Hola, Luis">«Hola, Luis», porque Ana todavía no ha dicho nada</Opcion>
+  <Opcion salida="Luis: nadie contesta">Nada, y a Ana sí le contesta cuando habla</Opcion>
+  <Opcion>No se puede conectar, porque el servidor está ocupado con Ana</Opcion>
+  <Respuesta>
+  <Salida ejemplo="asincronia/servidor" paso="uno" />
+
+  El servidor está dormido en el `recv` de Ana, y como `atiende` no vuelve hasta que ella cuelgue, no va a llegar al `accept` que recogería a Luis. Él ha podido conectarse porque de eso se encarga el sistema operativo, que lo ha dejado en una cola.
+
+  </Respuesta>
+</Predice>
+
+Atender a Ana y a Luis no da casi trabajo. Lo que hace el servidor la mayor parte del tiempo es esperar, y el programa está escrito de forma que solo sabe esperar a uno. Cuando los clientes son cien mil y casi todos están callados, la pregunta de cómo se espera pesa más que la de cómo se contesta.
+
+## Un hilo para cada conexión
+
+<Desarrolla tema="coste-de-un-hilo-por-peticion" />
+
+La salida más corta cambia una línea. Cada conexión se atiende en su propio <T id="hilo">hilo</T>, y la función `atiende` se queda como estaba:
+
+<Codigo ejemplo="asincronia/servidor" archivo="hilos.py" region="sirve" />
+
+Después de Ana y Luis se conectan doscientos que no dicen nada, y detrás de ellos llega Eva:
+
+<Salida ejemplo="asincronia/servidor" paso="hilos" />
+
+Contesta a todos. Hay un hilo por conexión y uno más que acepta. Cuando uno se duerme en `recv`, el sistema pone a otro, y nadie estorba a nadie.
+
+Cuántos hacen falta depende de dos cosas, de cuántas peticiones llegan y de cuánto tarda cada una, contando lo que espera. Si llegan 200 por segundo y cada una tarda 50 milisegundos, hay diez a la vez. Con 2000 por segundo hay cien. A esta cuenta se le llama <T id="ley-de-little" adelanto="los que hay dentro son los que llegan por segundo multiplicados por lo que tarda cada uno">ley de Little</T> <F id="09-2023-jep-444-virtual-threads" en="«The thread-per-request style»" />. Con conexiones que se quedan abiertas, como las de un chat, es más fácil todavía, porque hay tantas como gente conectada.
+
+En <C id="hilos" /> viste lo que ocupa un hilo de Linux que duerme. Son unos 10 KiB en el programa y otros 26 en el núcleo, entre su otra pila y su ficha. Haciendo la multiplicación:
+
+| Conexiones abiertas | Memoria en hilos |
+|---|---|
+| 1000 | Unos 36 MB |
+| 10 000 | Unos 360 MB |
+| 100 000 | Unos 3,6 GB |
+
+Con mil no hay nada que discutir. Con cien mil todavía caben en una máquina grande, si el sistema deja crearlos. Linux tiene un tope para toda la máquina, que en la de estas pruebas es de 245 802, y suele haber otros más bajos para cada usuario y para cada grupo de procesos.
+
+El tiempo cuenta de otra manera. Un hilo dormido no gasta procesador. Los que gastan son los que despiertan, y despertar a uno para que lea veinte bytes trae un <T id="cambio-de-contexto">cambio de contexto</T> que puede costar más que leerlos. Ron Pressler, uno de los autores de lo que Java hizo con este problema, calcula que un sistema operativo maneja bien unos pocos miles de hilos *activos*, mientras que un servidor puede tener abiertas más de un millón de conexiones <F id="09-2020-pressler-state-of-loom-part1" en="«Threads Are What It’s All About»" />.
+
+Reservar los hilos en un grupo y repartirlos ahorra el trabajo de crearlos y no aumenta cuántos hay. Un grupo de 200 hilos atiende a 200 a la vez, y el cliente 201 está como Luis al principio.
+
+## Preguntar por todas a la vez
+
+<Desarrolla tema="bucle-de-eventos" />
+
+Lo que necesita un hilo por conexión es la espera. Si un solo hilo pudiera dormirse esperando a *cualquiera* de las conexiones, bastaría con uno. Los sistemas operativos tienen una llamada para eso. La de Linux que sirve para muchas se llama `epoll`. Se le da una lista de <T id="descriptor-de-archivo">descriptores</T>, duerme al hilo hasta que alguno tenga algo que leer y contesta cuáles son:
+
+<Codigo ejemplo="asincronia/servidor" archivo="avisos.py" region="sirve" />
+
+`register` apunta una conexión en la lista, y `poll` es la única línea en la que este programa se duerme. Cuando vuelve, a la función `recv` de esas conexiones se la puede llamar sabiendo que no va a esperar.
+
+<Salida ejemplo="asincronia/servidor" paso="avisos" />
+
+Las mismas respuestas, con un hilo para las 203 conexiones. A un programa hecho así, que espera a que pase algo, llama a la función que lo atiende y vuelve a esperar, se le llama <Define id="bucle-de-eventos">bucle de eventos</Define>. A la manera de trabajar que hay debajo, en la que pedir algo y recibirlo son dos momentos separados y el hilo hace otras cosas entre uno y otro, se le llama <Define id="asincronia">asincronía</Define>.
+
+No es <T id="paralelismo" adelanto="hacer varias cosas en el mismo instante, cada una en un procesador">paralelismo</T>. Aquí nunca se atiende a dos en el mismo instante. Lo que se solapa son las esperas.
+
+### Lo que antes guardaba la pila
+
+El precio está en la otra mitad del programa:
+
+<Codigo ejemplo="asincronia/servidor" archivo="avisos.py" region="atiende" />
+
+Compárala con la del principio. Aquella se leía de arriba abajo, primero el nombre y luego la conversación. En esta no hay conversación. Cada vez que alguien dice algo hay que averiguar por dónde iba, y para eso está el diccionario `nombres`. Si la conexión no está en él, lo que acaba de llegar es el nombre.
+
+El hilo guardaba esas dos cosas sin que nadie se lo pidiera. Por dónde iba lo sabía su contador de programa, y el nombre estaba en su pila. Al quitarle el hilo a cada conexión hay que guardarlas a mano, y en un programa con diez pasos y tres errores posibles en cada uno deja de ser agradable. Los libros lo llaman *gestión manual de la pila* <F id="ostep-2023-ch33" en="§33.7, p. 7" />.
+
+En <C id="corutinas" /> viste que «por dónde iba y qué tenía entre manos» se puede guardar en una <T id="continuacion">continuación</T>, y que una función que se para la guarda sola.
+
+## Un valor que todavía no ha llegado
+
+<Desarrolla tema="futuros-y-promesas" />
+
+Vamos a escribir un bucle en el que la conversación vuelva a leerse de arriba abajo. Primero hace falta un objeto que represente lo que se está esperando:
+
+<Codigo ejemplo="asincronia/bucle" archivo="bucle.py" region="futuro" />
+
+Un <Define id="futuro">futuro</Define> es un valor que todavía no ha llegado, junto con la lista de lo que hay que hacer cuando llegue. Tiene dos estados. Al principio está pendiente, y cualquiera puede apuntar funciones en `despues`. Alguien llama una vez a `llega`, el valor se queda fijo y las funciones apuntadas pasan a una cola para que se ejecuten. De `__await__` nos ocupamos en el apartado siguiente.
+
+JavaScript los trae en el lenguaje y los llama *promesas*. Allí hay un tercer estado, porque lo que se espera puede salir mal:
+
+<Codigo ejemplo="asincronia/node" archivo="estados.mjs" region="estados" />
+
+<Salida ejemplo="asincronia/node" paso="estados" />
+
+`then` apunta una función para cuando llegue el valor y devuelve otra promesa, la de lo que dé esa función. Por eso se pueden encadenar. Si una de la cadena lanza un error, la promesa siguiente queda rechazada, y el error va pasando de una a otra hasta que encuentra un `catch`. La primera sigue teniendo su 7. Una promesa que ya ha llegado no cambia nunca.
+
+Con `then` ya se puede escribir una conversación entera, cada paso dentro de una función pequeña que se apunta para después. Se ha hecho mucho y tiene dos pegas. Los bucles y los `try` del lenguaje no sirven, porque no abarcan varias funciones que se ejecutan en momentos distintos. Y si algo falla en el quinto paso cuesta averiguar por qué, ya que en la pila de llamadas solo están ese paso y el bucle de eventos, y de dónde venía se ha perdido <F id="16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines" en="«Programming With Callbacks»" />.
+
+## La función se para y el bucle la hace seguir
+
+<Desarrolla tema="async-await" />
+
+Lo que falta es que la función pueda pararse a esperar un futuro. En Python eso se escribe `await`, dentro de una función declarada con `async def`. Se propuso en 2015 para dejar de usar generadores haciendo de corutinas, que se confundían con los que solo dan valores. Por dentro siguen siendo lo mismo. `await` hace lo que `yield from`, y al final de cualquier cadena de `await` hay un `yield` <F id="09-2015-pep-0492-coroutines-async-await" en="«Rationale and Goals» y «Await Expression»" />.
+
+El `yield` de nuestro programa es el de `Futuro.__await__`. Si el valor no ha llegado, la función se para y le entrega el futuro a quien la estaba haciendo seguir. Ese alguien es el bucle, y aquí está entero:
+
+<Diseccion id="dis-bucle-de-eventos" />
+
+El servidor queda así:
+
+<Codigo ejemplo="asincronia/bucle" archivo="servidor.py" region="atiende" />
+
+`atiende` es, línea por línea, la del principio. Donde decía `conexion.recv(100)` dice `await recibe(conexion)`, y vuelve a tener una conversación. El nombre está en una variable y no en un diccionario.
+
+<Codigo ejemplo="asincronia/bucle" archivo="servidor.py" region="sirve" />
+
+<Salida ejemplo="asincronia/bucle" paso="a-mano" />
+
+Siguiendo a Ana, pasa lo siguiente. `atiende` llama a `recibe`, `recibe` espera un futuro, y las dos se paran. `sigue` recibe el futuro y apunta en él que, cuando llegue, hay que llamarla otra vez con esa misma corutina. Luego la olvida. Pasa un rato. `poll` dice que la conexión de Ana tiene algo, el futuro llega, `sigue` vuelve a la cola y Ana continúa en la línea donde estaba.
+
+La lista de lo que hay que hacer después era eso de «por dónde iba». El bucle guarda continuaciones, y las corutinas las fabrican sin que se note.
+
+Al nuestro le faltan muchas cosas. No sabe esperar un tiempo, y eso lo arreglarás tú en los ejercicios. Tampoco sabe qué hacer con un error, y da por hecho que cada mensaje llega entero y que escribir no espera, cuando en una red de verdad no se cumple ninguna de las dos. Python trae uno completo en el módulo `asyncio`, y con él el servidor es casi igual:
+
+<Codigo ejemplo="asincronia/bucle" archivo="con_asyncio.py" region="atiende" />
+
+`drain` es la espera al escribir. Si el cliente no lee, lo que se le manda se va acumulando, y ahí la función se para hasta que haya sitio.
+
+### Un `await` detrás de otro
+
+`await` quiere decir «no sigas hasta que llegue», y se olvida enseguida porque el programa entero está lleno de cosas que van a la vez.
+
+<Codigo ejemplo="asincronia/bucle" archivo="seguidas.py" region="principal" />
+
+<Predice
+  id="pan-y-leche"
+  pregunta="`pide` escribe una línea al pedir y otra al llegar. El pan tarda el doble que la leche. ¿En qué orden sale la primera mitad, la de antes de los guiones?"
+  ejemplo="asincronia/bucle"
+  paso="seguidas"
+>
+  <Opcion salida={'pido el pan\npido la leche\nllega la leche\nllega el pan\n---'}>Se piden las dos, llega la leche y después el pan</Opcion>
+  <Opcion salida={'pido el pan\nllega el pan\npido la leche\nllega la leche\n---'}>El pan entero y luego la leche</Opcion>
+  <Respuesta>
+  <Salida ejemplo="asincronia/bucle" paso="seguidas" />
+
+  En la primera mitad no se pide la leche hasta que ha llegado el pan. La función está parada, y lo que aprovecha ese tiempo son las demás tareas, si las hay. `create_task` pone una corutina en la cola del bucle por su cuenta, como nuestro `lanza`. En la segunda mitad las dos esperas se solapan.
+
+  </Respuesta>
+</Predice>
+
+Es un error que no se ve en ninguna prueba, porque el resultado es el mismo y solo tarda más.
+
+## Las promesas pasan delante de los temporizadores
+
+Nuestro bucle tiene una cola y las cosas salen en el orden en que se apuntan. El de Node, el programa que ejecuta JavaScript fuera del navegador, tiene más de una:
+
+<Codigo ejemplo="asincronia/node" archivo="orden.mjs" />
+
+<Predice
+  id="orden-en-node"
+  pregunta="El temporizador es de cero milisegundos y la promesa ya ha llegado. ¿En qué orden salen las tres líneas?"
+  ejemplo="asincronia/node"
+  paso="orden"
+>
+  <Opcion salida={'el temporizador\nla promesa\nla última línea'}>El temporizador, la promesa y la última línea, como están escritas</Opcion>
+  <Opcion salida={'la última línea\nel temporizador\nla promesa'}>La última línea, el temporizador y la promesa</Opcion>
+  <Opcion salida={'la última línea\nla promesa\nel temporizador'}>La última línea, la promesa y el temporizador</Opcion>
+  <Respuesta>
+  <Salida ejemplo="asincronia/node" paso="orden" />
+
+  Las dos primeras líneas apuntan algo para después, y «después» empieza cuando el programa acaba, por mucho que el temporizador diga cero y la promesa esté cumplida. Entre los dos, la promesa se adelanta aunque se apuntó más tarde.
+
+  </Respuesta>
+</Predice>
+
+Node guarda las funciones apuntadas con `then` en una cola aparte, la de *microtareas*. Cada vez que termina de ejecutar algo, vacía esa cola entera antes de seguir con lo demás. Con dos temporizadores se ve mejor:
+
+<Codigo ejemplo="asincronia/node" archivo="tandas.mjs" region="tandas" />
+
+<Salida ejemplo="asincronia/node" paso="tandas" />
+
+Los dos temporizadores estaban ya en la cola. Aun así, entre el primero y el segundo se han colado las dos promesas, también la que se ha apuntado mientras se vaciaba. «Vaciar la cola entera» incluye lo que vaya llegando a ella, y se puede llevar al extremo:
+
+<Codigo ejemplo="asincronia/node" archivo="acapara.mjs" region="acapara" />
+
+<Salida ejemplo="asincronia/node" paso="acapara" />
+
+Un millón de funciones han pasado delante de un temporizador de cero milisegundos. Si la cadena no acabara nunca, el temporizador no llegaría a sonar, ni se leería un solo byte de la red.
+
+Un `await` de JavaScript apunta lo que hay detrás de él como lo haría un `then`, así que también es una microtarea. Con esto se puede predecir la salida de un programa corto que solo use promesas y temporizadores. Primero, el programa hasta el final. Después, las microtareas, hasta que no quede ninguna. Después, una cosa de la otra cola, y vuelta a empezar.
+
+<Instrumento id="ins-bucle-de-eventos" />
+
+## Lo que no devuelve atasca a todos
+
+<Desarrolla tema="no-bloquear-el-bucle" />
+
+El bucle no puede quitarle el turno a nadie. Solo lo recupera cuando una función acaba o llega a un `await` de algo que no está. En <C id="planificacion" /> el núcleo interrumpía a los programas con un reloj. Aquí no hay reloj, y basta con una función que se quede el turno.
+
+<Codigo ejemplo="asincronia/atasco" archivo="atasco.py" region="trabajo" />
+
+`time.sleep` hace el papel de cualquier llamada que tarda y no sabe nada del bucle, como leer un archivo grande o preguntar a una base de datos con una biblioteca corriente. Una tarea la usa y otra escribe un aviso cada décima de segundo:
+
+<Codigo ejemplo="asincronia/atasco" archivo="atasco.py" region="reloj" />
+
+<Codigo ejemplo="asincronia/atasco" archivo="atasco.py" region="atascada" />
+
+<Salida ejemplo="asincronia/atasco" paso="atascada" />
+
+El reloj se ha parado medio segundo. En un servidor, durante ese medio segundo no se contesta a nadie, tampoco a los que no tienen nada que ver con el resumen.
+
+Encontrar la línea culpable leyendo es difícil, porque no parece distinta de las demás. `asyncio` ayuda si se arranca con `debug=True`. Cronometra cada paso y se queja de los que pasan de una décima:
+
+<Salida ejemplo="asincronia/atasco" paso="aviso" />
+
+Si la llamada no tiene una versión asíncrona, se manda a otro hilo. El bucle sigue girando, y cuando el otro hilo acaba, llega el futuro:
+
+<Codigo ejemplo="asincronia/atasco" archivo="atasco.py" region="aparte" />
+
+<Salida ejemplo="asincronia/atasco" paso="aparte" />
+
+Parece volver al punto de partida, con hilos otra vez. Pero ahora hacen falta tantos como llamadas de esas haya a la vez, que suelen ser muchas menos que conexiones.
+
+Una cuenta larga atasca igual que una espera. Se puede partir y ceder el turno de vez en cuando:
+
+<Codigo ejemplo="asincronia/atasco" archivo="cuentas.py" region="cuenta" />
+
+<Salida ejemplo="asincronia/atasco" paso="cuenta" />
+
+<Salida ejemplo="asincronia/atasco" paso="cede" />
+
+`sleep(0)` no espera nada. Se para, deja pasar a los que estén en la cola y sigue. Cada diez mil vueltas, la cuenta le cede el sitio al reloj y no se nota que está ahí.
+
+O se manda a otro hilo, como antes:
+
+<Codigo ejemplo="asincronia/atasco" archivo="cuentas.py" region="hilo" />
+
+<Salida ejemplo="asincronia/atasco" paso="hilo" />
+
+El reloj tampoco la nota. En el CPython corriente los hilos se turnan para ejecutar, y al bucle le llega el suyo aunque la cuenta no ceda nada. Por ese mismo turno la cuenta no acaba antes en su hilo que en el del bucle. Y dos cuentas en dos hilos tardan lo que una detrás de otra. Para que vayan a la vez hacen falta dos procesos, o la versión de CPython que se compila sin ese turno.
+
+## Una función asíncrona cambia a quien la llama
+
+<Desarrolla tema="funciones-coloreadas" />
+
+Tienes un programa que calcula precios, y el precio de cada cosa estaba en una tabla. Ahora hay que pedirlo por la red, así que `precio` pasa a ser `async`. Alguien olvida cambiar la función que la usa:
+
+<Codigo ejemplo="asincronia/color" archivo="olvido.py" region="total" />
+
+<Salida ejemplo="asincronia/color" paso="olvido" />
+
+Llamar a una función `async` no la ejecuta. Da una corutina sin empezar, y sumar corutinas no tiene sentido. Aquí al menos ha fallado. Si solo se hubiera querido que `precio` hiciera algo, sin usar lo que devuelve, no haría nada y la única pista sería ese aviso.
+
+Con `await` tampoco vale:
+
+<Salida ejemplo="asincronia/color" paso="fuera" />
+
+`await` detiene a la función que lo contiene, y `total` es una función corriente que no se puede parar. Hay que declararla `async`, y entonces el problema pasa a quien la llama a ella:
+
+<Codigo ejemplo="asincronia/color" archivo="bien.py" region="total" />
+
+<Salida ejemplo="asincronia/color" paso="bien" />
+
+Es la regla que ya tenías de las <T id="corutina-sin-pila">corutinas sin pila</T>. Todas las que haya entre la que para y el bucle tienen que saber pararse. Se suele decir que hay funciones de dos colores, y que las de uno no pueden usar las del otro como si nada.
+
+Desde una corriente se puede poner en marcha un bucle y esperar a que acabe, que es lo que hace `asyncio.run`. Sirve en el borde, donde empieza el programa. Si ya hay uno girando, no deja:
+
+<Codigo ejemplo="asincronia/color" archivo="anidado.py" region="puente" />
+
+<Salida ejemplo="asincronia/color" paso="anidado" />
+
+Y es natural que no deje. `total` se quedaría esperando sin devolver el turno, y el bucle que la ha llamado estaría atascado.
+
+<Lamina id="lam-funciones-coloreadas" />
+
+Peor lo tienen las funciones que no son tuyas. `sorted` acepta una función que le diga por qué ordenar, y espera que sea corriente:
+
+<Salida ejemplo="asincronia/color" paso="clave" />
+
+Una biblioteca que quiera servir a los dos mundos acaba escribiéndose dos veces. C# y Kotlin tienen una función para dormir el hilo y otra para dormir la corutina, y así con casi todo lo que espera <F id="09-2020-pressler-state-of-loom-part1" en="«Propping Threads Up by Missing Their Point»" />.
+
+## Hilos que no son del sistema
+
+<Desarrolla tema="hilos-virtuales" />
+
+La función del principio era buena. Lo que no servía era lo que costaba el hilo. En lugar de cambiar la función se puede abaratar el hilo, y es lo que hizo Java. Los puso a prueba en la versión 19 <F id="09-2022-jep-425-virtual-threads-preview" en="«Summary»" /> y se quedaron en la 21.
+
+Un <Define id="hilo-virtual">hilo virtual</Define> es un hilo de Java que no está atado a uno del sistema. Tiene su propia pila, se puede parar en cualquier función, y mientras espera no ocupa ningún hilo del sistema. Este es el servidor de saludos, con uno por conexión:
+
+<Codigo ejemplo="asincronia/virtuales" archivo="Servidor.java" region="atiende" />
+
+<Codigo ejemplo="asincronia/virtuales" archivo="Servidor.java" region="sirve" />
+
+No hay `await` ni nada que recuerde a un bucle. `read` espera, y quien lee el programa no tiene que saber cómo.
+
+Por dentro ya conoces casi todas las piezas. Un hilo virtual es una <T id="corutina-con-pila">corutina con pila</T>, la `Continuation` que viste en <C id="corutinas" />, con un planificador. El planificador tiene unos pocos hilos del sistema, por omisión tantos como procesadores. Para que un hilo virtual corra lo *monta* en uno de ellos, que pasa a ser su *portador*. Cuando el virtual llega a un `read` y no hay nada que leer, se *desmonta*. Los <T id="marco-de-llamada">marcos de llamada</T> que tenía a medias se quedan en el montón, y el portador coge a otro <F id="09-2023-jep-444-virtual-threads" en="«Scheduling virtual threads» y «Executing virtual threads»" />.
+
+<Lamina id="lam-hilos-virtuales" />
+
+Al volver puede tocarle otro portador. Aquí hay cien hilos virtuales, y cada uno se duerme un milisegundo veinte veces y apunta dónde está:
+
+<Codigo ejemplo="asincronia/virtuales" archivo="Viaje.java" region="viaja" />
+
+<Salida ejemplo="asincronia/virtuales" paso="viaje" />
+
+El programa no puede notarlo si no mira a propósito, como hacemos aquí leyendo el nombre que escribe Java. `Thread.currentThread()` da siempre el hilo virtual.
+
+Queda saber quién lo despierta. Se puede ver con `strace`, que enseña lo que un programa le pide al sistema. Estas son tres de las peticiones del servidor de Java:
+
+<Salida ejemplo="asincronia/virtuales" paso="debajo" />
+
+Es `epoll`. Dentro de la máquina virtual hay un hilo que espera por todas las lecturas, y cuando una conexión tiene algo, el hilo virtual que la esperaba vuelve a la lista del planificador. El bucle de eventos sigue estando. Lo han metido debajo de `read`, donde solo hubo que escribirlo una vez.
+
+### Muchos a la vez, y no más deprisa
+
+<Codigo ejemplo="asincronia/virtuales" archivo="CienMil.java" region="cienmil" />
+
+Este `try` crea un hilo virtual por tarea y no sale hasta que han acabado todas.
+
+<Salida ejemplo="asincronia/virtuales" paso="cien-mil" />
+
+Cien mil segundos de sueño han cabido en menos de diez, con 23 hilos del sistema contando los que la JVM tiene para sus cosas. Si en vez de dormir hicieran cuentas durante un segundo, no habría ganancia. Seguiría habiendo dieciséis procesadores. El documento que los propone lo dice con todas las letras: no ejecutan el código más deprisa, y sirven cuando hay muchas tareas a la vez y pasan casi todo el tiempo esperando <F id="09-2023-jep-444-virtual-threads" en="«Using virtual threads vs. platform threads»" />.
+
+De ahí sale una costumbre que hay que perder. Los hilos se guardaban en un grupo para reutilizarlos porque eran caros. Estos no lo son, y se crea uno para cada tarea y se tira. Si el grupo servía además para que no hubiera más de veinte peticiones a la vez contra una base de datos, eso se hace ahora con un <T id="semaforo" adelanto="un contador que deja pasar a unos cuantos y hace esperar al siguiente">semáforo</T> <F id="09-2023-jep-444-virtual-threads" en="«Do not pool virtual threads»" />.
+
+## Agarrado a su portador
+
+<Desarrolla tema="anclaje-de-hilos-virtuales" />
+
+Para ver algo que con dieciséis procesadores se disimula, vamos a dejarle al planificador un solo hilo del sistema. Hacen falta dos opciones de la JVM, porque por su cuenta crea alguno más mientras dura una operación que no sabe desmontarse, como muchas de las de archivos. Hay dos hilos virtuales. El primero coge un cerrojo y se duerme con él cogido. El segundo solo quiere escribir una línea, y no necesita el cerrojo para nada.
+
+En Java hay dos maneras de que un trozo de programa lo ejecute un solo hilo cada vez. Una es un objeto, `ReentrantLock`, que se cierra y se abre. La otra está en el lenguaje y es `synchronized`:
+
+<Codigo ejemplo="asincronia/anclaje" archivo="Ancla.java" region="cerrojo" />
+
+<Codigo ejemplo="asincronia/anclaje" archivo="Ancla.java" region="monitor" />
+
+<Predice
+  id="la-segunda-espera"
+  pregunta="Con Java 21 y un solo hilo del sistema, ¿cuándo escribe el segundo?"
+  ejemplo="asincronia/anclaje"
+  paso="java-21"
+>
+  <Opcion salida={'synchronized\n  la primera se duerme\n  la segunda, que no usa el cerrojo\n  la primera despierta'}>Mientras el primero duerme, con los dos cerrojos</Opcion>
+  <Opcion salida={'synchronized\n  la primera se duerme\n  la primera despierta\n  la segunda, que no usa el cerrojo'}>Mientras el primero duerme con `ReentrantLock`, y después de que despierte con `synchronized`</Opcion>
+  <Respuesta>
+  <Salida ejemplo="asincronia/anclaje" paso="java-21" />
+
+  Dentro de `synchronized`, el primero se ha dormido sin soltar el hilo del sistema, y el segundo no tenía dónde correr.
+
+  </Respuesta>
+</Predice>
+
+Se dice que el hilo virtual está *anclado* a su portador. En Java 21 pasa en dos casos, dentro de `synchronized` y cuando en su pila hay una función que no es de Java. El resultado del programa sigue siendo correcto. Lo que se pierde es lo que se había ganado, porque si todos los portadores se quedan anclados esperando, no avanza nadie. El planificador no pone otro en su lugar <F id="09-2023-jep-444-virtual-threads" en="«Executing virtual threads»" />.
+
+Es el mismo atasco del bucle de eventos y se esconde igual de bien, porque el `synchronized` puede estar en una biblioteca. Java 21 avisa si se arranca con `-Djdk.tracePinnedThreads=short`:
+
+<Salida ejemplo="asincronia/anclaje" paso="traza" />
+
+`reason:MONITOR` dice que es por un `synchronized`, y la línea de abajo, en qué método. Se arregla cambiándolo por un `ReentrantLock` en los sitios donde se espera a la red con él cogido. Los que protegen un par de asignaciones se pueden dejar.
+
+Quienes escribieron aquello esperaban poder quitar el primer caso más adelante, y lo quitaron. El arreglo es el JEP 491, cuyo título viene a decir «sincronizar hilos virtuales sin anclarlos» <F id="09-2023-jep-444-virtual-threads" en="cabecera, «Relates to»" />. El mismo archivo `.class` ejecutado con Java 25:
+
+<Salida ejemplo="asincronia/anclaje" paso="java-25" />
+
+El segundo caso sigue, porque la JVM puede guardar en el montón los marcos de una función de Java, que sabe lo que tienen dentro, y de los de una función en C no sabe nada.
+
+## Lo que ocupa una espera
+
+<Desarrolla tema="memoria-de-una-espera" />
+
+Con las dos soluciones hay cien mil cosas paradas a la vez y se puede medir cuánto ocupa cada una. Para `asyncio` se crean cien mil tareas que esperan el mismo aviso:
+
+<Codigo ejemplo="asincronia/espera" archivo="tareas.py" region="tareas" />
+
+<Salida ejemplo="asincronia/espera" paso="asyncio" />
+
+Para Java, cien mil hilos virtuales que esperan otro aviso. El número depende de lo honda que esté cada pila, así que se mide con ninguna llamada a medias, con diez y con cincuenta. También depende de si los métodos están compilados, porque un marco sin compilar es bastante más grande, como viste en <C id="corutinas" />. Estos lo están:
+
+<Codigo ejemplo="asincronia/espera" archivo="Virtuales.java" region="hondo" />
+
+<Salida ejemplo="asincronia/espera" paso="virtuales" />
+
+Al lado de los hilos del sistema queda así:
+
+| Una espera | Memoria | Cien mil |
+|---|---|---|
+| Hilo del sistema | Unos 36 KiB, con lo del núcleo | 3,6 GB |
+| Tarea de `asyncio` | 1040 bytes | 104 MB |
+| Hilo virtual | De 800 a 1650 bytes, de cero a cincuenta llamadas | De 80 a 165 MB |
+
+Las dos soluciones nuevas están en el mismo orden, entre veinte y cuarenta y cinco veces por debajo de la vieja. Los autores de los hilos virtuales esperaban algo así. Un marco de pila desperdicia más que un objeto hecho a medida, pero una pila se reutiliza y una cadena de funciones pide objetos nuevos en cada paso <F id="09-2023-jep-444-virtual-threads" en="«Memory use and interaction with garbage collection»" />.
+
+Son esperas vacías. Una conexión de verdad tiene además lo que guarde el núcleo para ella y lo que el programa recuerde del cliente, y eso cuesta igual en los tres casos. Con 20 KiB de datos por cliente, la diferencia entre la segunda fila y la tercera deja de importar.
+
+## Nadie se va hasta que acaban todos
+
+<Desarrolla tema="concurrencia-estructurada" />
+
+Lanzar tareas es barato y tienta a lanzarlas y olvidarse. Una compra pide el precio y hace la reserva a la vez:
+
+<Codigo ejemplo="asincronia/grupo" archivo="sueltas.py" region="tareas" />
+
+<Codigo ejemplo="asincronia/grupo" archivo="sueltas.py" region="compra" />
+
+<Predice
+  id="reserva-huerfana"
+  pregunta="El precio falla a la décima, y el programa anula la compra y sigue con otras cosas. ¿Qué pasa con la reserva?"
+  ejemplo="asincronia/grupo"
+  paso="sueltas"
+>
+  <Opcion salida={'compra anulada: la tienda no contesta\n  reserva hecha'}>Se hace después de haber anulado la compra</Opcion>
+  <Opcion>Se para, porque la función que la lanzó ha terminado</Opcion>
+  <Respuesta>
+  <Salida ejemplo="asincronia/grupo" paso="sueltas" />
+
+  `compra` ha terminado con un error y su reserva sigue viva en la cola del bucle, sin que nadie la espere. Si fallara ella, no habría a quién decírselo.
+
+  </Respuesta>
+</Predice>
+
+Con las funciones corrientes esto no pasa. Cuando una vuelve, todo lo que haya llamado ha vuelto. La <Define id="concurrencia-estructurada">concurrencia estructurada</Define> pide lo mismo a las tareas, y es que ninguna siga viva al salir del bloque en el que se lanzó. El nombre es de Martin Sústrik, y Pressler la explica comparándola con lo que hicieron los `if` y los `while` con los saltos <F id="09-2020-pressler-state-of-loom-part2" en="«Structured Concurrency»" />. Python tiene un bloque así desde la versión 3.11:
+
+<Codigo ejemplo="asincronia/grupo" archivo="juntas.py" region="compra" />
+
+<Salida ejemplo="asincronia/grupo" paso="juntas" />
+
+`async with` es un `with` que puede esperar al entrar y al salir. Este no sale hasta que las dos tareas han acabado, y si una falla cancela a las demás. La reserva no se ha hecho. Como pueden fallar varias a la vez, el error llega metido en un grupo, y para atraparlo hay un `except*`.
+
+En Java, el `try` con `newVirtualThreadPerTaskExecutor` que has visto con los cien mil hace la mitad de esto:
+
+<Codigo ejemplo="asincronia/grupo" archivo="Bloque.java" region="compra" />
+
+<Salida ejemplo="asincronia/grupo" paso="bloque" />
+
+Espera a todos y no cancela a nadie. La reserva se ha hecho y el error ha llegado después de ella. Lo que hace las dos cosas es `StructuredTaskScope`, que en Java 21 todavía está en pruebas.
+
+Saber cuándo acaban las tareas es saber cuándo se puede soltar su memoria. Una tarea suelta mantiene vivo todo lo que usa hasta que termine, y nadie sabe cuándo será. Si no puede sobrevivir al bloque, lo que se creó para ella tampoco. Y al revés, las tareas pueden usar las variables de quien las lanzó con la seguridad de que siguen ahí. En los lenguajes sin recolector eso es la diferencia entre un programa que compila y uno que no, como verás en <C id="hilos-en-rust" />.
+
+## Pedirle que pare
+
+<Desarrolla tema="cancelacion" />
+
+Para que un bloque pueda cancelar a sus tareas tiene que haber una manera de parar algo que está a medias. Ya la conoces de los generadores. Se le lanza una excepción en el sitio donde está parado:
+
+<Codigo ejemplo="asincronia/cancelar" archivo="limpia.py" region="usa" />
+
+<Codigo ejemplo="asincronia/cancelar" archivo="limpia.py" region="principal" />
+
+<Salida ejemplo="asincronia/cancelar" paso="limpia" />
+
+`cancel` hace que en el `await` de la tarea salte `CancelledError`. Pasa por los `finally` como cualquier otra, y la conexión se cierra. Un plazo como el de `timeout` es lo mismo con un reloj que llama a `cancel`.
+
+Es una petición, y hay dos maneras corrientes de no hacerle caso:
+
+<Codigo ejemplo="asincronia/cancelar" archivo="mal.py" region="traga" />
+
+<Codigo ejemplo="asincronia/cancelar" archivo="mal.py" region="aparte" />
+
+<Salida ejemplo="asincronia/cancelar" paso="mal" />
+
+La primera atrapa cualquier excepción para volver a intentarlo, y la cancelación es una excepción. La tarea acaba su trabajo y quien la canceló cree que se ha parado. Se arregla atrapando `Exception`, de la que `CancelledError` no es hija a propósito.
+
+La segunda sí se cancela, y el trabajo se hace igual. Estaba en otro hilo, y Python no puede parar desde fuera a un hilo que está dentro de `time.sleep`. Se ha cancelado la espera y no la cosa que se esperaba. Con un pedido que ya ha salido por la red ocurre lo mismo, y hay que pensar qué pasa si al otro lado se hizo.
+
+En Java, `interrupt` levanta una marca en el hilo. Si está dormido, salta una excepción. Si está haciendo cuentas, no se entera hasta que mire:
+
+<Codigo ejemplo="asincronia/cancelar" archivo="Interrumpe.java" region="usa" />
+
+<Codigo ejemplo="asincronia/cancelar" archivo="Interrumpe.java" region="calcula" />
+
+<Salida ejemplo="asincronia/cancelar" paso="java" />
+
+Falta el caso de este capítulo, un hilo que espera a la red. Aquí los de las dos clases se portan de manera distinta:
+
+<Codigo ejemplo="asincronia/cancelar" archivo="Red.java" region="lee" />
+
+<Salida ejemplo="asincronia/cancelar" paso="red" />
+
+El virtual se entera, y su conexión queda cerrada, así que no se puede interrumpir una lectura y seguir usándola después. El del sistema está dentro de una llamada que no mira la marca. Solo sale de ahí cuando otro le cierra la conexión, y entonces escribe la última línea.
+
+Lo que se queda abierto si esto se hace mal son conexiones, archivos y cerrojos, y la regla para evitarlo es la misma en los dos lenguajes. Lo que se abre se cierra en un `finally`, o en el bloque que lo hace por ti, y las excepciones de cancelar se dejan pasar.
+
+## Cuál de las dos
+
+Las dos resuelven el problema de los cien mil, y reparten de otra manera lo que hay que pagar:
+
+<Comparativa titulo="Esperar con un bucle o con hilos virtuales">
+
+| | Bucle y `async` | Hilos virtuales |
+|---|---|---|
+| Cómo se escribe | Funciones de dos clases, y `await` en cada espera | Como un programa corriente |
+| Dónde se puede perder el turno | Solo en un `await`, y se ve en el texto | En cualquier llamada que espere, y no se ve en el texto |
+| Qué lo atasca | Cualquier función que tarde | Quedarse anclado, y las cuentas largas en todos los portadores |
+| Procesadores que usa el programa | Uno por bucle | Todos |
+| Dos tareas tocan la misma variable | No se pisan si entre leer y escribir no hay un `await` | Hace falta un cerrojo |
+| Qué hace falta del lenguaje | Que el compilador sepa partir una función | Que se puedan guardar pilas y encontrar sus punteros |
+
+</Comparativa>
+
+La fila de los cerrojos es la que más se echa de menos al cambiar. En un bucle no hay dos funciones ejecutándose a la vez, así que entre dos `await` se puede tocar lo que se quiera, mientras que los hilos virtuales corren de verdad en varios procesadores y tienen todos los problemas de <C id="hilos" />.
+
+Ninguna de las dos hace más rápido un servidor con pocas conexiones muy ocupadas. Los autores de `asyncio` avisan de que ahí un bucle de Python suele ir algo peor que unos hilos, y que lo suyo son muchas conexiones lentas o dormidas <F id="16_lib_2016_aosa_500l_web_crawler_asyncio_coroutines" en="«Async»" />.
+
+La última fila es la que decide en la práctica, porque casi nunca se elige. JavaScript nació con un solo hilo, y C++ no puede mover una pila. Java pudo porque entre un programa y la máquina hay otra máquina que sabe en todo momento qué hay en cada marco. En cuanto en la pila aparece una función que no es suya, deja de saberlo y el hilo se queda anclado. Qué sabe exactamente, y de dónde lo saca si solo le dan un archivo compilado, es lo que cuenta <C id="jvm" />.
+
+## Ejercicios
+
+<Ejercicio id="ordena-la-salida" titulo="Siete líneas en orden" tipo="lapiz">
+
+Escribe lo que saldrá, en orden, antes de ejecutarlo:
+
+<Codigo ejemplo="asincronia/node" archivo="ejercicio.mjs" />
+
+<Pista>
+
+Una función `async` de JavaScript se ejecuta como una corriente hasta su primer `await`. En eso no se parece a las de Python.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="asincronia/node" paso="ejercicio" />
+
+`pide('Ana')` corre hasta el `await`, apunta lo que queda como microtarea y vuelve. Lo mismo hace la de Luis. Luego acaba el programa. Al vaciar las microtareas siguen Ana y Luis, por ese orden, y al terminar la de Luis se cumple su promesa y se apunta el `then`. Entra en la cola mientras se está vaciando, así que sale antes que el temporizador.
+
+En Python, llamar a `pide("Ana")` no habría escrito nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuantos-a-la-vez" titulo="Un servicio que se pone lento" tipo="lapiz">
+
+A un servidor le llegan 3000 peticiones por segundo. En cada una hace 2 milisegundos de cuentas y espera 118 a que le conteste otro servicio.
+
+1. ¿Cuántas hay a la vez? ¿Cuánta memoria gastan sus hilos, si hay uno del sistema por petición?
+2. ¿Cuántos procesadores necesita?
+3. ¿Sirve un bucle de eventos en un solo hilo?
+4. El otro servicio empieza a tardar 20 segundos. Repite el punto 1.
+
+<Pista>
+
+Para el punto 2, calcula cuántos milisegundos de cuentas llegan en cada segundo.
+
+</Pista>
+
+<Solucion>
+
+1. Cada una dura 120 milisegundos, y 3000 por 0,12 son 360. A 36 KiB cada hilo, unos 13 MB. No hay ningún problema de hilos.
+2. Llegan 3000 por 2, que son 6000 milisegundos de cuentas por segundo. Seis procesadores, y alguno más para no ir al límite.
+3. No. Un hilo hace como mucho 1000 milisegundos de cuentas en un segundo, así que atiende 500 peticiones. Harían falta seis bucles o más, cada uno en su hilo o en su proceso.
+4. 3000 por 20 son 60 000 a la vez, unos 2,2 GB en hilos, y puede que el sistema no deje crear tantos. Con hilos virtuales o con tareas serían unos 60 MB. Las cuentas siguen siendo las mismas. Aunque la memoria aguante, conviene poner un plazo y un límite, porque el otro servicio no va a mejorar por tener 60 000 peticiones esperando.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="un-reloj-para-el-bucle" titulo="Enseñar al bucle a dormir" tipo="codigo">
+
+A `bucle.py` le falta `duerme(segundos)`, que dé un futuro que llegue pasado ese tiempo. Escríbelo sin crear hilos y sin que el programa gaste procesador mientras no haya nada que hacer. Haz también que `gira` termine cuando no quede nada pendiente.
+
+<Pista>
+
+`vigia.poll` acepta un número, el máximo de segundos que puede estar dormido. ¿Cuánto falta para lo primero que tiene que ocurrir?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="asincronia/bucle" archivo="con_reloj.py" region="reloj" />
+
+<Codigo ejemplo="asincronia/bucle" archivo="con_reloj.py" region="prueba" />
+
+<Salida ejemplo="asincronia/bucle" paso="reloj" />
+
+Los futuros se guardan en un <T id="monticulo" adelanto="una estructura que da siempre el más pequeño de lo que tiene dentro">montículo</T>, ordenados por la hora a la que tienen que llegar. El bucle duerme hasta el primero o hasta que se mueva una conexión, lo que ocurra antes. El número de orden está para cuando dos coinciden en la hora, porque entonces Python compararía los futuros y no sabe.
+
+Un temporizador dice cuándo *puede* llegar, y no cuándo llega. Si una función se queda el turno dos segundos, el despertador de una décima sonará a los dos segundos.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="donde-se-ancla" titulo="La tienda que va a trompicones" tipo="codigo">
+
+Con hilos virtuales de Java 21, esta tienda va bien hasta que se llena y entonces se para a ratos. `pide` tarda 50 milisegundos.
+
+<Codigo ejemplo="asincronia/anclaje" archivo="Tienda.java" region="precio" />
+
+1. ¿Por qué se para?
+2. Un compañero propone esto otro. ¿Lo arregla?
+
+<Codigo ejemplo="asincronia/anclaje" archivo="Tienda.java" region="otro" />
+
+3. Escribe una versión que no ancle.
+
+<Pista>
+
+En el segundo punto no hay ningún `synchronized` a la vista. Ejecútalo con `-Djdk.tracePinnedThreads=short`.
+
+</Pista>
+
+<Solucion>
+
+1. Pide el precio por la red dentro de un método `synchronized`. El hilo virtual se duerme anclado y se lleva un portador. Los demás que quieran un precio esperan el cerrojo, y al esperar en la puerta de un `synchronized` también retienen el suyo. Con tantos portadores como procesadores, se acaban enseguida.
+2. No. `computeIfAbsent` garantiza que la función se ejecuta una vez por clave, y para eso usa `synchronized` por dentro.
+3. Con un `ReentrantLock`:
+
+<Codigo ejemplo="asincronia/anclaje" archivo="Tienda.java" region="bien" />
+
+<Salida ejemplo="asincronia/anclaje" paso="tienda" />
+
+La tercera no aparece en la lista de anclados. Aquí `precios` es un `HashMap` corriente, y su `computeIfAbsent` no tiene ningún cerrojo dentro.
+
+Sigue habiendo un defecto que no es de anclaje. Mientras uno pide el pan, el que quiere queso espera al mismo cerrojo. Lo mejor es no tener nada cogido durante la petición, y guardar en el mapa un futuro. El primero que llega lo pone y va a buscar el precio, y los demás esperan ese futuro.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="elige-para-cada-uno" titulo="Elegir para cada programa" tipo="diseno">
+
+Di qué usarías en cada caso y por qué: hilos del sistema, un bucle de eventos o hilos virtuales.
+
+1. Un programa que convierte 5000 fotos en una máquina de ocho procesadores.
+2. Un servidor de Java con diez años, que usa una base de datos y se queda corto con 2000 usuarios.
+3. Un robot en Python que vigila 30 000 páginas y mira cada una cada diez minutos.
+4. Un programa de escritorio en el que un botón descarga un archivo grande.
+
+<Pista>
+
+Separa siempre lo que se calcula de lo que se espera, y mira qué lenguaje te han dado.
+
+</Pista>
+
+<Solucion>
+
+1. Hilos del sistema, unos ocho, o procesos si el lenguaje es Python. Casi todo es cálculo, y ni un bucle ni los hilos virtuales añaden procesadores.
+2. Hilos virtuales. El programa ya está escrito con un hilo por petición, y pasarlo a `async` sería cambiarlo entero. Hay que mirar si la biblioteca de la base de datos ancla y poner un semáforo donde antes había un límite de hilos.
+3. Un bucle de eventos. Son 50 páginas por segundo, y si cada una tarda dos segundos en contestar, cien a la vez. Con esos números también valdrían cien hilos, y no estaría mal. El bucle deja sitio para cuando una parte de internet vaya lenta y las cien se conviertan en miles.
+4. El programa ya tiene un bucle de eventos, el que atiende al ratón y dibuja la ventana. La descarga va en otro hilo o en una función asíncrona de ese mismo bucle. Lo que no puede hacer es descargar dentro de la función del botón, porque la ventana se quedaría congelada.
+
+</Solucion>
+
+</Ejercicio>

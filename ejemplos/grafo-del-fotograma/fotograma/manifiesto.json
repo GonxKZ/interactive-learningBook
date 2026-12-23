@@ -1,0 +1,157 @@
+{
+  "id": "grafo-del-fotograma/fotograma",
+  "titulo": "Un fotograma en doce pases, descrito antes de pintarlo",
+  "archivos": [
+    "grafo.hpp",
+    "escena.hpp",
+    "pases.hpp",
+    "tarjeta.hpp",
+    "fotograma.cpp",
+    "azar.cpp",
+    "coste.cpp",
+    "coste.sh"
+  ],
+  "pasos": [
+    {
+      "id": "pases",
+      "titulo": "Lo que lee y escribe cada pase",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror fotograma.cpp -o fotograma && ./fotograma pases",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "geometría"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "memoria",
+      "titulo": "Cuánto ocupan y dónde va cada una",
+      "orden": "./fotograma memoria",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "108,4"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "igual",
+      "titulo": "La imagen con las texturas separadas y juntas",
+      "orden": "./fotograma igual",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "distintos"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "revisar",
+      "titulo": "Los pases que sobran al enseñar las normales",
+      "orden": "./fotograma revisar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "33,3"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "barreras",
+      "titulo": "Quién espera a quién",
+      "orden": "./fotograma barreras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "20"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "sin-barreras",
+      "titulo": "Una GPU que no espera",
+      "orden": "./fotograma sin-barreras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "601"
+        }
+      },
+      "limites": {
+        "segundos": 1800
+      }
+    },
+    {
+      "id": "colas",
+      "titulo": "Dos pases en la otra cola",
+      "orden": "./fotograma colas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "54,3"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "humo",
+      "titulo": "Un pase más que mira la profundidad",
+      "orden": "./fotograma humo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "661"
+        }
+      },
+      "limites": {
+        "segundos": 900
+      }
+    },
+    {
+      "id": "azar",
+      "titulo": "Diez mil fotogramas al azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "43142"
+        }
+      },
+      "limites": {
+        "segundos": 600
+      }
+    },
+    {
+      "id": "coste",
+      "titulo": "Lo que cuesta compilar el grafo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror coste.cpp -o coste && bash coste.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "declarar"
+        }
+      },
+      "limites": {
+        "segundos": 1200
+      }
+    }
+  ],
+  "determinista": true
+}

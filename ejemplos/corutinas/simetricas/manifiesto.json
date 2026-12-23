@@ -1,0 +1,21 @@
+{
+  "id": "corutinas/simetricas",
+  "titulo": "Corutinas que se pasan el turno",
+  "archivos": [
+    "pingpong.py"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Un punto de tenis",
+      "orden": "python3 pingpong.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "acaba ana"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

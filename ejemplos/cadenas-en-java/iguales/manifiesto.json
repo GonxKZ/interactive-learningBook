@@ -1,0 +1,45 @@
+{
+  "id": "cadenas-en-java/iguales",
+  "titulo": "Dos textos iguales, uno o dos objetos",
+  "archivos": [
+    "Iguales.java",
+    "Pentagrama.java",
+    "Fijo.java"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "El mismo texto, comparado de seis maneras",
+      "orden": "javac *.java && java Iguales",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^true\\ntrue\\nfalse\\ntrue\\ntrue\\ntrue$"
+        }
+      }
+    },
+    {
+      "id": "fijo",
+      "titulo": "Con una variable final",
+      "orden": "java Fijo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^false\\ntrue$"
+        }
+      }
+    },
+    {
+      "id": "bytecode",
+      "titulo": "Lo que ha escrito el compilador",
+      "orden": "javap -c Fijo | grep -E 'ldc|invokedynamic' | sed -E 's/^ +//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "String sol"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

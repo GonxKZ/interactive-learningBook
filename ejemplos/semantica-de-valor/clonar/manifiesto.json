@@ -1,0 +1,21 @@
+{
+  "id": "semantica-de-valor/clonar",
+  "titulo": "Copiar un dibujo sin saber qué figuras tiene",
+  "archivos": [
+    "clonar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Copiarlo y borrar el original",
+      "orden": "g++ -std=c++23 -Wall -Wextra clonar.cpp -o clonar && ./clonar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "área 314.2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

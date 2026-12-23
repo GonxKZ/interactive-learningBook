@@ -32,9 +32,13 @@ export const TALLER_DENTRO = '/run/estratos/taller';
 const SUPERVISOR = fileURLToPath(new URL('supervisor.py', import.meta.url));
 /** El que ejecuta programas de Cortex-M4 con Unicorn. Es del repositorio, pero sus bibliotecas se instalan aparte. */
 const CORTEXM = fileURLToPath(new URL('cortexm/cortexm', import.meta.url));
+/** El que ejecuta programas de Rust con Miri. Viene con la versión nocturna de Rust, que se instala aparte. */
+const MIRI = fileURLToPath(new URL('miri/miri', import.meta.url));
 /** Lo que se guarda de cada canal. Lo que pase de aquí se descarta y el paso falla. */
 export const TOPE_DE_SALIDA = 1024 * 1024;
 const MAYOR_ARCHIVO = 256 * 1024 * 1024;
+/** El dispositivo con el que Linux deja crear máquinas virtuales. */
+export const KVM = '/dev/kvm';
 const DISPOSITIVOS_DE_GPU = ['/dev/nvidia0', '/dev/nvidiactl', '/dev/nvidia-uvm', '/dev/nvidia-uvm-tools'];
 
 /** Lo que se prepara una vez y sirve para todos los pasos. */
@@ -98,6 +102,17 @@ export async function prepararEntorno(): Promise<Entorno> {
       `usa «cortexm», que ejecuta programas de Cortex-M4 con Unicorn, y aquí no está instalado: instálalo con «${relative(process.cwd(), CORTEXM)} --instalar»`,
     );
   }
+  const miri = spawnSync(MIRI, ['--donde'], { encoding: 'utf8' });
+  if (miri.status === 0) {
+    montajes.push([dirname(MIRI), `${HERRAMIENTAS_DENTRO}/miri/arnes`]);
+    montajes.push([miri.stdout.trim(), `${HERRAMIENTAS_DENTRO}/miri/cadena`]);
+    rutas.push(`${HERRAMIENTAS_DENTRO}/miri/arnes`);
+  } else {
+    faltan.set(
+      'miri',
+      `usa «miri», que ejecuta programas de Rust vigilando lo indefinido, y aquí no está instalado: instálalo con «${relative(process.cwd(), MIRI)} --instalar»`,
+    );
+  }
   // Las mismas herramientas del sistema que ve quien ejecuta, en el mismo orden: si tiene delante el
   // JDK 21, el ejemplo también. Lo que está en su carpeta personal no se ve.
   const delSistema = (process.env['PATH'] ?? '')
@@ -128,6 +143,8 @@ export interface Peticion {
   readonly segundos: number;
   readonly memoriaMiB: number;
   readonly gpu: boolean;
+  /** Si el programa crea máquinas virtuales y tiene que ver /dev/kvm. Sin esto no lo ve. */
+  readonly kvm?: boolean;
   /** Otra carpeta, con lo que necesita quien observa el programa. Se ve en TALLER_DENTRO y se puede escribir. */
   readonly taller?: string;
 }
@@ -172,6 +189,7 @@ function recoger(canal: Readable): () => { readonly texto: string; readonly desb
 export function argumentos(entorno: Entorno, peticion: Peticion, unidad: string): readonly string[] {
   const eventos = `/sys/fs/cgroup/user.slice/user-${String(entorno.uid)}.slice/user@${String(entorno.uid)}.service/app.slice/${unidad}.scope/memory.events`;
   const gpu = peticion.gpu ? DISPOSITIVOS_DE_GPU.filter((dispositivo) => existsSync(dispositivo)) : [];
+  const kvm = peticion.kvm === true ? [KVM] : [];
   const variables = {
     PATH: entorno.ruta,
     HOME: CASA_DENTRO,
@@ -197,7 +215,7 @@ export function argumentos(entorno: Entorno, peticion: Peticion, unidad: string)
     ...['prlimit', '--core=0', `--fsize=${String(MAYOR_ARCHIVO)}`, '--nofile=1024', '--'],
     ...['bwrap', '--die-with-parent', '--unshare-all', '--new-session', '--hostname', MAQUINA_DENTRO],
     ...['--ro-bind', '/', '/', '--dev', '/dev', '--tmpfs', '/dev/shm', '--proc', '/proc'],
-    ...gpu.flatMap((dispositivo) => ['--dev-bind', dispositivo, dispositivo]),
+    ...[...gpu, ...kvm].flatMap((dispositivo) => ['--dev-bind', dispositivo, dispositivo]),
     ...[
       '--tmpfs',
       '/tmp',

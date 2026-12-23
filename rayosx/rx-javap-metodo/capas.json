@@ -1,0 +1,25 @@
+{"id":"rx-javap-metodo","huella":"85806e2d97e460cd7373fd7d86c0ed42516eccea6943e3ba750ccb20cd48fc55","huellas":{"manifiesto":"7ce479bc3a9eb75d38b479296bb73d489169b952ca3150216889bc9eacdc2940","archivos":[{"nombre":"Suma.java","huella":"ad059ce7803fcbef1fe7495b8f320e9d98dd1dbc94232e929dd37b83be106d3d"}]},"generado":"2026-12-23T06:39:45.203Z","herramientas":{"glibc":"ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43","javac":"javac 21.0.13.1","javap":"21.0.13.1","linux":"Linux 7.0.0-48-generic"},"capas":[
+{"id":"bytecode","profundidad":"intermedia","variante":"javac 21","gramatica":"texto","procedencia":{"clase":"generada","orden":"javac Suma.java && javap -c -p *.class"},"lineas":[
+{"texto":"Compiled from \"Suma.java\"","origenes":[]},
+{"texto":"class Suma {","origenes":[{"linea":1,"columna":1,"lineaFinal":1,"columnaFinal":11}]},
+{"texto":"  Suma();","origenes":[]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: aload_0","origenes":[]},
+{"texto":"       1: invokespecial #1                  // Method java/lang/Object.\"<init>\":()V","origenes":[]},
+{"texto":"       4: return","origenes":[]},
+{"texto":"","origenes":[]},
+{"texto":"  static int suma(int, int);","origenes":[{"linea":2,"columna":5,"lineaFinal":2,"columnaFinal":34}]},
+{"texto":"    Code:","origenes":[]},
+{"texto":"       0: iload_0","origenes":[{"linea":3,"columna":17,"lineaFinal":3,"columnaFinal":18}]},
+{"texto":"       1: iload_1","origenes":[{"linea":3,"columna":21,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"       2: iadd","origenes":[{"linea":3,"columna":17,"lineaFinal":3,"columnaFinal":22}]},
+{"texto":"       3: istore_2","origenes":[{"linea":3,"columna":9,"lineaFinal":3,"columnaFinal":23}]},
+{"texto":"       4: iload_2","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":14}]},
+{"texto":"       5: bipush        10","origenes":[{"linea":4,"columna":17,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"       7: if_icmple     13","origenes":[{"linea":4,"columna":13,"lineaFinal":4,"columnaFinal":19}]},
+{"texto":"      10: iinc          2, -10","origenes":[{"linea":4,"columna":21,"lineaFinal":4,"columnaFinal":28}]},
+{"texto":"      13: iload_2","origenes":[{"linea":5,"columna":16,"lineaFinal":5,"columnaFinal":17}]},
+{"texto":"      14: ireturn","origenes":[{"linea":5,"columna":9,"lineaFinal":5,"columnaFinal":18}]},
+{"texto":"}","origenes":[]}
+]}
+]}

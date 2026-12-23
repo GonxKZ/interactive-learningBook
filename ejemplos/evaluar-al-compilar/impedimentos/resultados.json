@@ -1,0 +1,61 @@
+{
+  "id": "evaluar-al-compilar/impedimentos",
+  "huella": "1565799df8e1002415ef82dc23c52901d95e2c064be3ea2efe93359b9914f2d8",
+  "huellas": {
+    "manifiesto": "ca4b135de934faf9a051900b628eae9e7b5802215dd6198ccf95b0a98fa392d4",
+    "archivos": [
+      {
+        "nombre": "llama.cpp",
+        "huella": "1f08506f98e23a90f47251d22e498f9dba3501ff6ab7035db95687ad1aab2a4e"
+      },
+      {
+        "nombre": "lee.cpp",
+        "huella": "78e9003d851d081ff7946bfa51411ecb5535cb5afa25fb2cf434928553db8094"
+      },
+      {
+        "nombre": "desborda.cpp",
+        "huella": "3ed0314178e0466cb053cbff2eee95c6288133db286ecce3cc7e8602665b89e4"
+      },
+      {
+        "nombre": "fuera.cpp",
+        "huella": "85dcf878526f2c3add4f93611f3ea0d4df1788fc9beae8fe541134b013f4677a"
+      },
+      {
+        "nombre": "sin_valor.cpp",
+        "huella": "7b2d211d1510a9a1835af1832d12fca7408994a370527b639d20fd15dacfdb84"
+      },
+      {
+        "nombre": "caducado.cpp",
+        "huella": "8128a57d0f7b1e76a743a538180f105e8b80b016c6e98c82263c8b8997446881"
+      },
+      {
+        "nombre": "probar.sh",
+        "huella": "6a548cfaaa96e77b64a755f6f35fc7f346d70e14948a8db23ea24d0bf8b49460"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:30:15.960Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "COMPILADOR=g++ BUSCA='error: .*' bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llama\n    call to non-‘constexpr’ function ‘int leer()’\nlee\n    the value of ‘nota’ is not usable in a constant expression\ndesborda\n    overflow in constant expression [-fpermissive]\nfuera\n    array subscript value ‘3’ is outside the bounds of array type ‘const int [3]’\nsin_valor\n    the value of ‘veces’ is not usable in a constant expression\ncaducado\n    accessing ‘<anonymous>’ outside its lifetime\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "COMPILADOR=clang++ BUSCA='note: .*' bash probar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llama\n    non-constexpr function 'leer' cannot be used in a constant expression\nlee\n    read of non-const variable 'nota' is not allowed in a constant expression\ndesborda\n    value 2147483648 is outside the range of representable values of type 'int'\nfuera\n    read of dereferenced one-past-the-end pointer is not allowed in a constant expression\nsin_valor\n    increment of uninitialized object is not allowed in a constant expression\ncaducado\n    read of object outside its lifetime is not allowed in a constant expression\n",
+      "errores": ""
+    }
+  ]
+}

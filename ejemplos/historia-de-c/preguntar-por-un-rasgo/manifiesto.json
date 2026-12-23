@@ -1,0 +1,26 @@
+{
+  "id": "historia-de-c/preguntar-por-un-rasgo",
+  "titulo": "Preguntar por la edición y preguntar por el rasgo",
+  "archivos": ["por-edicion.c", "por-cabecera.c"],
+  "pasos": [
+    {
+      "id": "edicion-gcc",
+      "titulo": "Por la edición, en GCC",
+      "orden": "gcc -std=c2y por-edicion.c -o cuantos",
+      "espera": { "clase": "no-compila", "diagnostico": "_Countof" }
+    },
+    {
+      "id": "edicion-clang",
+      "titulo": "Por la edición, en Clang",
+      "orden": "clang -std=c2y por-edicion.c -o cuantos && ./cuantos",
+      "espera": { "clase": "exito", "salida": { "contiene": "7" } }
+    },
+    {
+      "id": "cabecera",
+      "titulo": "Por la cabecera, en los dos",
+      "orden": "gcc -std=c2y por-cabecera.c -o cuantos && ./cuantos && clang -std=c2y por-cabecera.c -o cuantos && ./cuantos",
+      "espera": { "clase": "exito", "salida": { "contiene": "7, con countof" } }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,41 @@
+{
+  "id": "resiliencia-entre-servicios/atasco",
+  "huella": "ded73be7cc6d9df2da958d311484ade9c35931e15e2f72bc7115c79783f528e9",
+  "huellas": {
+    "manifiesto": "3a1de417baa9d20b8a141bc0aa735721a090298e837a5dc07095fdea78e1c6d9",
+    "archivos": [
+      {
+        "nombre": "atasco.py",
+        "huella": "b6e06513b45d032000361bbdaec27e92e4aff68a662340baf288056855a00009"
+      },
+      {
+        "nombre": "a_la_vez.py",
+        "huella": "39bd2ed72621e5ba49aa9ed3ec3fc350631f107c78368abf13a1fa60736ddfec"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:48:42.254Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "parada",
+      "orden": "python3 atasco.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "contestadas a tiempo cada diez segundos, de unas 800\ndesde el segundo                  0   10   20   30   40   50  enviadas\nun solo intento                 802   95  774  765  822  805      4800\ncuatro, enseguida               802    0    0    0    0    0     16794\ncuatro, cada vez más tarde      802    0    0    0    0    0     16794\ncuatro, con presupuesto         802    0  481  765  822  805      4921\ncuatro, tirando lo vencido      802   39   45  139  100  155     16016\ncuatro, y lo que no dé tiempo   802  755  774  765  822  805      5316\n",
+      "errores": ""
+    },
+    {
+      "id": "a-la-vez",
+      "orden": "python3 a_la_vez.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                 reintentos  en una décima  el último, a los\nfija                  25500           1000              50 s\ndoble                 25500           1000             751 s\ndoble_con_azar         2460            148              18 s\n",
+      "errores": ""
+    }
+  ]
+}

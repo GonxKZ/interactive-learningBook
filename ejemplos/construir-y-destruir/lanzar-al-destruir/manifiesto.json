@@ -1,0 +1,39 @@
+{
+  "id": "construir-y-destruir/lanzar-al-destruir",
+  "titulo": "Un destructor que lanza",
+  "archivos": [
+    "lanza.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "por-omision",
+      "titulo": "Tal como se declara siempre",
+      "orden": "g++ -std=c++23 -w -DNOEXCEPT= lanza.cpp -o lanza && stdbuf -oL ./lanza",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    },
+    {
+      "id": "con-permiso",
+      "titulo": "Con noexcept(false)",
+      "orden": "g++ -std=c++23 -w '-DNOEXCEPT=noexcept(false)' lanza.cpp -o lanza && ./lanza",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "capturada la 1"
+        }
+      }
+    },
+    {
+      "id": "con-otra",
+      "titulo": "Con noexcept(false) y otra excepción en marcha",
+      "orden": "g++ -std=c++23 -w '-DNOEXCEPT=noexcept(false)' -DCON_OTRA lanza.cpp -o lanza && stdbuf -oL ./lanza",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": false
+}

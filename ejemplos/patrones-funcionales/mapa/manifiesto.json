@@ -1,0 +1,9 @@
+{
+  "id": "patrones-funcionales/mapa",
+  "titulo": "Aplicar una función sin sacar nada",
+  "archivos": ["contar.rs", "mapa.rs"],
+  "pasos": [
+    {"id": "mapa", "titulo": "Una marca, mil marcas y dos funciones seguidas", "orden": "rustc --edition 2024 -D warnings mapa.rs && ./mapa", "espera": {"clase": "exito", "salida": {"contiene": "en el mismo sitio: true"}}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

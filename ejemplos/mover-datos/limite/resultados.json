@@ -1,16 +1,16 @@
 {
   "id": "mover-datos/limite",
-  "huella": "aa6adf8f521b9b12fed8cf63e211b92d1411b219dc6c4b05bf0621af34a43d2f",
+  "huella": "321f03a2d716c66f37bdb8142dd51c870f856357466fac9cba38ef4031055ccf",
   "huellas": {
     "manifiesto": "dd4e27747c6dba2e9f3eecc6e4926adeaff019725b02f8133417dd43059fd1a9",
     "archivos": [
       {
         "nombre": "limite.sh",
-        "huella": "0bf02a9347e0365deae2977613002ec5edb33f478e01b9d9ec260b22c6b4350a"
+        "huella": "62b80a6d8adfb7918b9702d99ee09f4516cee3f073d0102691646bcfc4a27f24"
       }
     ]
   },
-  "ejecutado": "2026-12-22T06:24:36.511Z",
+  "ejecutado": "2026-12-23T17:03:20.548Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -22,7 +22,7 @@
       "orden": "bash limite.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "glibc.cpu.x86_non_temporal_threshold: 0xc00000\nglibc.cpu.x86_shared_cache_size: 0x1000000\n",
+      "salida": "glibc.cpu.x86_non_temporal_threshold: 0xc00000\nglibc.cpu.x86_rep_movsb_threshold: 0xc00000\nglibc.cpu.x86_shared_cache_size: 0x1000000\n",
       "errores": ""
     }
   ]

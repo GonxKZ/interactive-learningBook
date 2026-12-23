@@ -1,8 +1,8 @@
 {
   "id": "mover-datos/copia",
-  "huella": "02afb16ca56b199d0b0dc98a80212aae2064d7e581227f8b5c8899a667ab1821",
+  "huella": "4435bb41d0b98915b0f7d60ad0cace9e9226a81bbf182437b4f0fa29687ffccb",
   "huellas": {
-    "manifiesto": "548442d6081eb35cb6307e645147c13fac39676d667e22c8a1f9e3c419f3f3bb",
+    "manifiesto": "4dbc81d462bc16457614e24b146608d1a890e316f7b4ff2b154c0fb92b568e12",
     "archivos": [
       {
         "nombre": "copia.c",
@@ -10,7 +10,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:49:20.852Z",
+  "ejecutado": "2026-12-23T17:19:42.104Z",
   "herramientas": {
     "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -18,10 +18,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 50.96
+    "carga": 43.82
   },
   "pasos": [
     {
@@ -29,7 +29,7 @@
       "orden": "gcc -std=gnu23 -Wall -Wextra -O2 -march=native copia.c -o copia && ./copia",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "leer                       10.1 ms   13.3 GB/s\ncopiar                     23.1 ms    5.8 GB/s\ncopiar sin caché          12.3 ms   10.9 GB/s\nmemcpy                     21.5 ms    6.2 GB/s\n",
+      "salida": "leer                       11.2 ms   12.0 GB/s\ncopiar                     24.3 ms    5.5 GB/s\ncopiar sin caché          12.8 ms   10.5 GB/s\nmemcpy                     20.9 ms    6.4 GB/s\n",
       "errores": ""
     },
     {
@@ -37,7 +37,15 @@
       "orden": "GLIBC_TUNABLES=glibc.cpu.x86_non_temporal_threshold=0xfffffffffffffff ./copia",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "leer                       10.5 ms   12.7 GB/s\ncopiar                     23.4 ms    5.7 GB/s\ncopiar sin caché          12.7 ms   10.6 GB/s\nmemcpy                     12.6 ms   10.7 GB/s\n",
+      "salida": "leer                       11.2 ms   12.0 GB/s\ncopiar                     25.4 ms    5.3 GB/s\ncopiar sin caché          12.8 ms   10.5 GB/s\nmemcpy                     13.5 ms   10.0 GB/s\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-ninguna",
+      "orden": "GLIBC_TUNABLES=glibc.cpu.x86_non_temporal_threshold=0xfffffffffffffff:glibc.cpu.x86_rep_movsb_threshold=0xffffffffffffffff ./copia",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "leer                       11.2 ms   12.0 GB/s\ncopiar                     24.9 ms    5.4 GB/s\ncopiar sin caché          12.7 ms   10.6 GB/s\nmemcpy                     25.8 ms    5.2 GB/s\n",
       "errores": ""
     }
   ]

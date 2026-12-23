@@ -26,6 +26,17 @@
           "patron": "^memcpy "
         }
       }
+    },
+    {
+      "id": "sin-ninguna",
+      "titulo": "La misma copia, prohibiéndole también `rep movsb`",
+      "orden": "GLIBC_TUNABLES=glibc.cpu.x86_non_temporal_threshold=0xfffffffffffffff:glibc.cpu.x86_rep_movsb_threshold=0xffffffffffffffff ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^memcpy "
+        }
+      }
     }
   ],
   "determinista": false

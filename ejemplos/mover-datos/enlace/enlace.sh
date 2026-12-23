@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Qué dispositivos cuelgan de PCIe, por cuántos carriles y a qué velocidad van ahora mismo.
-echo "nodos de memoria: $(cat /sys/devices/system/node/online)"
+echo "nodos de memoria: $(ls -d /sys/devices/system/node/node[0-9]* | wc -l)"
 for sitio in /sys/bus/pci/devices/*; do
   [ -r "$sitio/current_link_speed" ] || continue
   case $(cat "$sitio/class") in

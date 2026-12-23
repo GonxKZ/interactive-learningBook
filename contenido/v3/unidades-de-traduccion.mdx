@@ -24,7 +24,7 @@ Los avisos de `-Wall -Wextra` estaban puestos, y no ha salido ninguno.
   </Respuesta>
 </Predice>
 
-De ahí sale un ejecutable sin un solo aviso y que mueve mal las partículas. Cada archivo, mirado por su cuenta, está bien. `principal.o` guarda la posición en los bytes 4 y 8 de la `struct`, y `fisica.o` espera encontrar allí la velocidad. Con volver a compilar `principal.c` se arregla.
+Cada archivo, mirado por su cuenta, está bien. `principal.o` guarda la posición en los bytes 4 y 8 de la `struct`, y `fisica.o` espera encontrar allí la velocidad. Ninguna herramienta los ha visto juntos antes de enlazarlos, y por eso el programa sale sin un solo aviso y mueve mal las partículas. Con volver a compilar `principal.c` se arregla.
 
 Los dos programas que podían haberlo visto no estaban en condiciones de verlo. El compilador sabe qué es una `struct`, pero leyó los archivos en dos llamadas distintas. El enlazador tuvo los dos delante, y él solo mira los nombres (<C id="compilar-un-programa-en-c" />).
 
@@ -65,7 +65,7 @@ El `pasos++` de la línea 7 no se ha ejecutado, porque es parte del comentario. 
   </Respuesta>
 </Predice>
 
-El programa escribe un 1 y, debajo, `9,8 m/s2`. La barra invertida que hay al final de la línea 6 une esa línea con la de debajo, y eso se hace antes de que nadie busque comentarios. Cuando le toca al `//`, las líneas 6 y 7 ya son una. La norma reparte el trabajo en ocho fases y dice en qué orden van <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, p. 11 y 12" />.
+La clave es la barra invertida que hay al final de la línea 6. Une esa línea con la de debajo, y eso se hace antes de que nadie busque comentarios. Cuando le toca al `//`, las líneas 6 y 7 ya son una, y `pasos++` se ha quedado dentro del comentario. La norma reparte el trabajo en ocho fases y dice en qué orden van <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.1.2, p. 11 y 12" />.
 
 <Comparativa titulo="Las ocho fases de la traducción, con `fases.c`">
 
@@ -133,7 +133,7 @@ El preprocesador no ha entendido `sizeof`. Para él es un nombre cualquiera, y d
   </Respuesta>
 </Predice>
 
-En la fase 4 todavía no hay palabras clave, ni tipos, ni variables. Hay fichas, y unas son nombres de macros y otras no. La norma manda que, después de sustituir las macros, cualquier nombre que quede en la condición se cambie por un 0 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.2, párr. 13 y nota 197, p. 166 y 167" />. `sizeof(int) == 4` se convierte en `0(0) == 4`, y GCC se queja de que entre el 0 y el paréntesis falta un operador.
+En la fase 4 todavía no hay palabras clave, ni tipos, ni variables. Hay fichas, y unas son nombres de macros y otras no. La norma manda que, después de sustituir las macros, cualquier nombre que quede en la condición, salvo `true`, se cambie por un 0 <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.10.2, párr. 13 y nota 197, p. 166 y 167" />. `sizeof(int) == 4` se convierte en `0(0) == 4`, y GCC se queja de que entre el 0 y el paréntesis falta un operador.
 
 Esa regla del 0 tiene otra cara, menos ruidosa.
 
@@ -171,7 +171,7 @@ La segunda macro, con sus paréntesis, sí da 9.
   </Respuesta>
 </Predice>
 
-La línea 7 escribe un 5, porque nadie ha sumado 1 y 2 antes de entrar en la macro. Donde estaba `x` se han puesto las tres fichas `1`, `+` y `2`, tal como se escribieron, y el compilador se ha encontrado con esto.
+Nadie ha sumado 1 y 2 antes de entrar en la macro. Donde estaba `x` se han puesto las tres fichas `1`, `+` y `2`, tal como se escribieron, y el compilador se ha encontrado con esto.
 
 <Salida ejemplo="unidades-de-traduccion/macros" paso="cuadrado-pegado" />
 
@@ -367,7 +367,7 @@ En C son cientos de líneas. En C++ la cuenta sale más cara, porque las plantil
 
 <Salida ejemplo="unidades-de-traduccion/cuanto-texto" paso="hola" />
 
-Los 63 caracteres se convierten en 1 808 550 después de incluir 285 veces una cabecera u otra. Bjarne Stroustrup hizo la misma cuenta en 2020 con su compilador, y le salieron 419 909. Calculaba que en los primeros años de C++ un 10 % del texto que se compilaba venía de las cabeceras, y que en 2020 era el 90 % o el 99 % <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1, p. 70:113" />.
+Los 63 caracteres se convierten en 1 808 550 después de incluir 285 veces una cabecera u otra. Bjarne Stroustrup hizo la misma cuenta en 2020 y le salieron 419 909. Calculaba que en los primeros años de C++ un 10 % del texto que se compilaba venía de las cabeceras, y que en 2020 era el 90 % o el 99 % <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1, p. 70:113" />.
 
 Y se paga por unidad. Con cien archivos que incluyan `<iostream>`, el compilador lee $100 \cdot 1{,}8 = 180$ millones de caracteres, y los mismos cien veces.
 
@@ -458,9 +458,9 @@ Hemos pesado las tres interfaces de `fisica` que han salido en estas pruebas.
 
 | Quién la ha hecho | Tamaño | Qué guarda |
 |---|---|---|
-| Clang, en dos fases | <Epi c="observacion">4 086 356 bytes</Epi> | Todo lo que hace falta para sacar de ella el objeto, con `<cmath>` incluida <F id="06-2026-clang-standard-cpp-modules" en="«Reduced BMI»" /> |
-| Clang, en una fase y con `-fmodules-reduced-bmi` | <Epi c="observacion">1 168 532 bytes</Epi> | Lo que necesita quien la importa <F id="06-2026-clang-standard-cpp-modules" en="«Reduced BMI»" /> |
-| GCC | <Epi c="observacion">2400 bytes</Epi> | Lo que exporta el módulo <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.23, p. 568" /> |
+| Clang, en dos fases | <Epi c="observacion">unos 4 MB</Epi> | Todo lo que hace falta para sacar de ella el objeto, con `<cmath>` incluida <F id="06-2026-clang-standard-cpp-modules" en="«Reduced BMI»" /> |
+| Clang, en una fase y con `-fmodules-reduced-bmi` | <Epi c="observacion">unos 1,2 MB</Epi> | Lo que necesita quien la importa <F id="06-2026-clang-standard-cpp-modules" en="«Reduced BMI»" /> |
+| GCC | <Epi c="observacion">unos 2,4 KB</Epi> | Las declaraciones del módulo, exportadas o no, sin lo que no usa de `<cmath>` |
 
 </Comparativa>
 
@@ -499,9 +499,9 @@ Se ha calculado con la gravedad de la Tierra, y sin ningún aviso.
 
 <Codigo ejemplo="unidades-de-traduccion/cabecera-importada" archivo="importa.cpp" resalta="3" />
 
-Ahora salen 4.9 metros. La cabecera se había traducido sola, antes de compilar `importa.cpp`, y en ese momento nadie había definido `GRAVEDAD`. Lo que se escriba delante del `import` ya no la puede cambiar. En la otra dirección sí pasan, y las macros que define la cabecera llegan a quien la importa. Es lo que la distingue de un módulo.
+La cabecera se había traducido sola, antes de compilar `importa.cpp`. En ese momento nadie había definido `GRAVEDAD`, y valió la de la Tierra. Lo que se escriba delante del `import` ya no la puede cambiar. En la otra dirección sí pasan, y las macros que define la cabecera llegan a quien la importa. Es lo que la distingue de un módulo. Este programa se libra porque no vuelve a nombrar `GRAVEDAD`. Si lo hiciera, tendría a la vez dos definiciones distintas, la suya y la de la cabecera, y la norma no lo permite <F id="07-spec-2023-wg21-cpp23-n4950" en="§15.5, párr. 7" />.
 
-La idea de no releer una cabecera es más vieja. GCC y Clang pueden guardar una ya leída, la *cabecera precompilada*, y usarla cuando ven su `#include` <F id="06-2026-clang-users-manual" en="«Precompiled Headers»" />. Es un atajo del compilador y no cambia el lenguaje, así que solo sirve si el resultado va a ser el mismo. En GCC, cada archivo puede usar una, y tiene que ir delante de cualquier otra línea de C <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.22, p. 566" />.
+La idea de no releer una cabecera es más vieja. GCC y Clang pueden guardar una ya leída, la *cabecera precompilada*. GCC la usa cuando ve su `#include`. A Clang hay que nombrársela en la orden, con `-include` o con `-include-pch` <F id="06-2026-clang-users-manual" en="«Precompiled Headers»" />. Es un atajo del compilador y no cambia el lenguaje, así que solo sirve si el resultado va a ser el mismo. En GCC, cada archivo puede usar una, y tiene que ir delante de cualquier otra línea de C <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.22, p. 566" />.
 
 <Salida ejemplo="unidades-de-traduccion/cabecera-importada" paso="precompilada" />
 
@@ -512,7 +512,7 @@ El `!` marca una cabecera precompilada que se ha podido usar. En `segunda.cpp` v
 | | Cuántas veces se traduce | Las macros de antes | Las macros de dentro |
 |---|---|---|---|
 | `#include` | Una por unidad | Entran | Salen |
-| Cabecera precompilada | Una, y se reutiliza si se puede <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.22, p. 565 y 566" /> | Si cambiarían algo, no se usa | Salen |
+| Cabecera precompilada, en GCC | Una, y se reutiliza si se puede <F id="06-2026-gcc-using-gnu-compiler-collection" en="§3.22, p. 565 y 566" /> | Si cambiarían algo, no se usa | Salen |
 | `import "ajustes.h";` | Una <F id="07-spec-2023-wg21-cpp23-n4950" en="§10.3, párr. 5" /> | No entran | Salen <F id="07-spec-2023-wg21-cpp23-n4950" en="§15.5" /> |
 | `import fisica;` | Una <F id="06-2026-clang-standard-cpp-modules" en="«Built Module Interface»" /> | No entran | No salen <F id="07-spec-2023-wg21-cpp23-n4950" en="§15.5, párr. 2" /> |
 

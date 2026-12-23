@@ -7,7 +7,7 @@ Hay una manera que se le ocurre a cualquiera, y es ponerse en la primera letra d
   <Opcion>Tardan lo mismo, porque la frase no está</Opcion>
   <Opcion correcta>La que se le ocurre a cualquiera</Opcion>
   <Respuesta>
-  La que se le ocurre a cualquiera. La otra tarda más de vez y media.
+  La que se le ocurre a cualquiera. La otra, escrita como se explica en los cursos, tarda más, y según el rato llega al doble.
   </Respuesta>
 </Predice>
 
@@ -15,7 +15,7 @@ Hay una manera que se le ocurre a cualquiera, y es ponerse en la primera letra d
 
 La promesa es verdad, y en este capítulo se demuestra. También vas a ver un texto en el que la primera se hunde y la segunda ni se entera. Con el texto de un libro no ocurre nada de eso, y lo que decide es cuánto cuesta cada letra. Al final habrá otra manera más de diez veces más rápida que cualquiera de las dos, y esa no promete nada.
 
-Los tiempos de este capítulo van en ciclos del procesador. El portátil estaba en modo de ahorro, a 1,4 GHz, y con más programas en marcha, así que fíate de las diferencias grandes y no de los decimales.
+Los tiempos de este capítulo van en ciclos del procesador. El portátil estaba en modo de ahorro, a 1,4 GHz, y con más programas en marcha, así que fíate de las diferencias grandes y no de los decimales. Alguna búsqueda sale en dos tablas con números distintos, y esa diferencia es lo que estorbaban los demás en cada rato.
 
 ## Probar en todos los sitios
 
@@ -96,13 +96,19 @@ Donald Knuth llegó por otro lado a principios de 1970. Stephen Cook acababa de 
 
 Se lo enseñó a Vaughan Pratt, que cambió la tabla para que no dependiera de cuántas letras hay en el alfabeto. Y cuando Pratt se lo contó a Morris, este le dijo que ese algoritmo era el suyo. No sabía, eso sí, que tardara tan poco, y se alegró de enterarse. A Knuth le sentó bastante mal que lo hubiera encontrado antes que él y sin conocer el teorema de Cook, y lo dejó por escrito <F id="knuth-morris-pratt-1977-kmp" en="§7, p. 17" />. <Hito id="ms-1977-kmp-linear-string-matching">El artículo de los tres</Hito> salió en 1977, y al algoritmo se le llama por sus iniciales, KMP.
 
-En el mismo artículo avisan de lo que has visto al empezar. Tal como lo presentan, dicen, probablemente no compite con la versión ingenua en datos corrientes <F id="knuth-morris-pratt-1977-kmp" en="p. 6" />. Se puede ver contando las letras que mira cada uno:
+En el mismo artículo avisan de lo que has visto al empezar. Tal como lo presentan, dicen, probablemente no compite con la versión ingenua en datos corrientes, y en la página siguiente, que bien escrito debería ir bastante más deprisa que ella <F id="knuth-morris-pratt-1977-kmp" en="pp. 6-7" />. Lo primero se puede ver contando las letras que mira cada uno:
 
 <Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="contar-dos" />
 
-En este libro la ingenua mira 1,06 por cada letra del texto y KMP, 1,04. Solo se puede ahorrar lo que se había casado, y casi nunca se ha casado nada. A cambio, KMP cuesta más por letra. La vuelta siguiente necesita la `j` de esta, y una vuelta no puede empezar hasta que la anterior ha acabado. En la ingenua cada sitio se empieza de cero, y el procesador va adelantando varios a la vez, como se cuenta en <C id="fuera-de-orden" />.
+En este libro la ingenua mira 1,06 por cada letra del texto y KMP, 1,04. Solo se puede ahorrar lo que se había casado, y casi nunca se ha casado nada. A cambio, nuestro KMP cuesta más por letra. La vuelta siguiente necesita la `j` de esta, y una vuelta no puede empezar hasta que la anterior ha acabado. En la ingenua cada sitio se empieza de cero, y el procesador va adelantando varios a la vez, como se cuenta en <C id="fuera-de-orden" />.
 
 Con las aes es al revés. La ingenua mira 16 por letra y KMP, 2, que es su tope.
+
+El arreglo que dan es tratar aparte el caso en que no casa ninguna letra, que en un libro es casi siempre. Mientras dure, lo único que hay que hacer es buscar la primera letra del patrón, y no hay ninguna `j` que esperar:
+
+<Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="kmp-con-bucle" />
+
+Con ese bucle KMP va por delante de la ingenua, y sigue sin pasar de dos comparaciones por letra. A la ingenua se le puede poner el mismo, y con el mismo cuidado en las dos queda más o menos en empate. Los tiempos de todas están juntos al final, en «Lo que garantiza cada uno».
 
 ## Empezar por el final
 
@@ -137,7 +143,7 @@ Con 26 letras son 12 de los 16 posibles. Con cuatro letras no llega a 4, por lar
 
 En este libro lee 0,20 letras por cada una del texto, y eso que cuenta dos veces la última de cada ventana, una para compararla y otra para ir a la tabla. Con cuatro letras ya son 0,51.
 
-La fila del 17 es el peor caso de la ingenua dado la vuelta. La segunda tabla de Boyer y Moore arregla este caso, pero no todos. Con una corrección que hizo Ben Kuipers en esa tabla, Knuth demuestra que, si el patrón no está, nunca se comparan más de 6*n* letras <F id="knuth-morris-pratt-1977-kmp" en="pp. 20-21" />.
+La fila del 17 es el peor caso de la ingenua dado la vuelta. La segunda tabla de Boyer y Moore arregla este caso, pero no todos. Con una corrección que hizo Ben Kuipers en esa tabla, Knuth demuestra que, si el patrón no está, las comparaciones que aciertan no pasan de 6*n* <F id="knuth-morris-pratt-1977-kmp" en="pp. 20-21" />.
 
 ## Comparar números en lugar de letras
 
@@ -277,7 +283,7 @@ Las dos últimas líneas hacen falta. Los sitios que quedan al final son menos d
 
 <Salida ejemplo="algoritmos-de-cadenas/orilla" paso="orilla" />
 
-En el primer caso lee bytes de otro, no pasa nada y el resultado es bueno. El error estaba también ahí. Un programa así puede ir bien durante años, hasta el día en que un texto acaba justo donde acaba la memoria.
+En el primer caso lee bytes de otro, no pasa nada y el resultado es bueno. Con peor suerte, esos bytes completarían el patrón y contestaría que está en un sitio que cae medio fuera. El error estaba también ahí. Un programa así puede ir bien durante años, hasta el día en que un texto acaba justo donde acaba la memoria.
 
 ### La instrucción que compara cadenas
 
@@ -301,7 +307,7 @@ Todos juntos, con el `find` y el `memmem` de las bibliotecas, buscando un patró
 
 <Salida ejemplo="algoritmos-de-cadenas/buscadores" paso="medir" />
 
-Rabin-Karp cuesta casi lo mismo en las seis, y a KMP le da casi igual que el patrón esté elegido para hacer daño. Son los que aguantan cualquier texto, y lo pagan en todas las letras. El filtro va el primero o casi en cinco columnas, y en la sexta se cae. Con la b en medio, la primera letra y la última están siempre bien, no se descarta ningún sitio, y hay que comparar en todos. En ese texto gana KMP.
+Rabin-Karp hace las mismas cuentas en las seis, y a KMP no le hace daño ninguno de los tres últimos patrones. Son los que aguantan cualquier texto. El filtro es de los más rápidos en cinco columnas, y en la sexta se cae. Con la b en medio, la primera letra y la última están siempre bien, no se descarta ningún sitio, y hay que comparar en todos. En ese texto gana KMP.
 
 `find` depende de la primera letra del patrón. En libstdc++ la busca con `memchr` y compara desde ahí, así que con una b delante, que en ese texto no sale, va a varias decenas de letras por ciclo, y con quince aes delante tarda como la ingenua.
 
@@ -309,7 +315,7 @@ Quien elige por el <T id="caso-medio">caso medio</T> se queda con el filtro, y q
 
 <Codigo ejemplo="algoritmos-de-cadenas/buscadores" archivo="buscar.hpp" region="mixta" />
 
-Es la última fila de la salida. En los textos corrientes tarda lo que el filtro, y en el que le hace daño, lo que KMP. Con patrones muy largos habría que contar letras comparadas y no candidatos, porque cada uno puede costar *m*.
+Es la última fila de la salida. En los textos corrientes tarda lo que el filtro, y en el que le hace daño, más o menos lo que KMP. Con patrones muy largos habría que contar letras comparadas y no candidatos, porque cada uno puede costar *m*.
 
 Hay una trampa al medir esto en la que caímos nosotros. La primera vez, el patrón que buscábamos en el texto de cuatro letras acababa en una z, que allí no sale nunca. El filtro no encontraba ni un candidato, y salía igual de rápido con cuatro letras que con 26. El patrón decide el resultado tanto como el algoritmo, y uno inventado deprisa suele ser de los fáciles.
 
@@ -382,7 +388,7 @@ Para cada comienzo del patrón, busca el trozo más largo que esté al principio
 
 <Ejercicio id="ni-una-mas-de-dos" titulo="Ni una más de dos" tipo="lapiz">
 
-El texto son *n* aes y el patrón, *m* − 1 aes y una b.
+El texto son *n* aes y el patrón, *m* − 1 aes y una b, con *m* mayor que 1.
 
 1. ¿Cuántas comparaciones hace KMP, contando exactamente?
 2. La demostración dice que nunca pasan de 2*n*. ¿Se puede llegar justo a ese número?

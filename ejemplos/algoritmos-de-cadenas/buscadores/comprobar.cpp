@@ -21,9 +21,9 @@ int main() {
         const std::string_view t = texto;
         const std::size_t bueno = t.find(patron);
         encontradas += bueno != nada;
-        for (const std::size_t suyo : {ingenua(t, patron), kmp(t, patron), horspool(t, patron),
-                                       rabin_karp(t, patron, 1'000'003), filtro(t, patron),
-                                       mixta(t, patron)})
+        for (const std::size_t suyo : {ingenua(t, patron), kmp(t, patron), kmp_con_bucle(t, patron),
+                                       horspool(t, patron), rabin_karp(t, patron, 1'000'003),
+                                       filtro(t, patron), mixta(t, patron)})
             distintas += suyo != bueno;
     }
     std::printf("%d búsquedas al azar, %d con el patrón dentro\n", VECES, encontradas);

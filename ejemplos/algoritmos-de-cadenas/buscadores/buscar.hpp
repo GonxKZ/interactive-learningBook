@@ -48,6 +48,22 @@ std::size_t kmp(const auto& texto, std::string_view patron) {
 }
 // endregion
 
+// region: kmp-con-bucle
+std::size_t kmp_con_bucle(const auto& texto, std::string_view patron) {
+    const std::vector<int> fallo = funcion_de_fallo(patron);
+    for (std::size_t i = 0;;) {
+        while (i < texto.size() && texto[i] != patron[0]) ++i;      // no casa ninguna
+        if (i++ == texto.size()) return nada;
+        for (int j = 1; j > 0;) {
+            if (j == std::ssize(patron)) return i - patron.size();
+            if (i == texto.size()) return nada;
+            if (texto[i] == patron[j]) ++i, ++j;
+            else j = fallo[j];
+        }
+    }
+}
+// endregion
+
 // region: horspool
 std::size_t horspool(const auto& texto, std::string_view patron) {
     const std::size_t m = patron.size();

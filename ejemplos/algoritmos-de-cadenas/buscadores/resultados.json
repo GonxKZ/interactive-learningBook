@@ -1,12 +1,12 @@
 {
   "id": "algoritmos-de-cadenas/buscadores",
-  "huella": "022c2f047bdb82b7d9526a8aa2821edc10b3ecce56cdb4dcec80f5f87575bf37",
+  "huella": "b3548cde3e54e1992d2abb9158b0b1323b7efa5b1f4cb9ac186a87639de424ac",
   "huellas": {
     "manifiesto": "d716aa495e7ff8fa88b9b54df4e9aa9228d8955881727fbec11bf4148f8e999e",
     "archivos": [
       {
         "nombre": "buscar.hpp",
-        "huella": "9afba685114037bb24538def2becc5963bd4fcfaa659ae4d3617becb13aee592"
+        "huella": "1812f4600f468e1da48cf209a48941edb9b07c6986ab0d066d353cdb87836a71"
       },
       {
         "nombre": "tabla.cpp",
@@ -14,7 +14,7 @@
       },
       {
         "nombre": "comprobar.cpp",
-        "huella": "ef49d66c73065ad725e8c111cc0f736d2edde3970b8daf523dc100d254a6e05e"
+        "huella": "67c18f84698a16fc21f89b7180a9f7bf1be6e9d42e854f8395349cbb78153277"
       },
       {
         "nombre": "contar.cpp",
@@ -22,7 +22,7 @@
       },
       {
         "nombre": "medir.cpp",
-        "huella": "d36010479c063f902e5d9c1ace25de9ec0beab5c778437b2faa6465c434f2919"
+        "huella": "27c23435f74b670ea8e7b77f06ee90b0fb1f3d3fbb417179405fcdb945161484"
       },
       {
         "nombre": "textos.hpp",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T15:24:01.482Z",
+  "ejecutado": "2026-12-23T16:00:04.331Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -46,10 +46,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1401,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 33.26
+    "carga": 50.26
   },
   "pasos": [
     {
@@ -89,7 +89,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 medir.cpp -o medir && ./medir dos",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ciclos por letra  el libro\ningenua               3.49\nKMP                   5.60\n",
+      "salida": "ciclos por letra  el libro\ningenua               3.13\nKMP                   6.10\n",
       "errores": ""
     },
     {
@@ -97,7 +97,7 @@
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 -mavx2 medir.cpp -o medir && ./medir",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "ciclos por letra 26 letras  el libro  4 letras    a...ab    ba...a   a..b..a\ningenua               3.83      3.49     10.60     18.27      2.03      7.19\nKMP                   8.74      8.31     10.51      4.74      7.42      4.72\nRabin-Karp           14.44     14.43     14.43     14.68     15.00     15.11\nHorspool              1.06      1.14      4.67     12.41     25.88     13.88\nfind                  0.79      0.81      4.84     17.89      0.03     12.25\nmemmem                0.13      0.19      1.37     14.18     10.16     15.28\nfiltro                0.11      0.16      0.85      0.14      0.15     11.43\nfiltro y KMP          0.15      0.15      1.10      0.13      0.13      7.09\n",
+      "salida": "ciclos por letra 26 letras  el libro  4 letras    a...ab    ba...a   a..b..a\ningenua               2.73      2.65      5.83     20.94      2.73     13.08\nKMP                   4.66      5.58      8.59      4.84      3.92      5.31\nKMP con bucle         2.16      1.97      6.84      4.17      1.97      5.18\nRabin-Karp            5.69      7.26      9.74      8.83      9.35      9.69\nHorspool              0.71      0.72      3.03      6.82     17.88      8.64\nfind                  0.51      0.47      2.71     13.76      0.02     10.25\nmemmem                0.13      0.21      0.84      8.94      9.71      6.93\nfiltro                0.10      0.13      0.55      0.11      0.09      7.40\nfiltro y KMP          0.14      0.15      0.70      0.13      0.14      4.50\n",
       "errores": ""
     }
   ]

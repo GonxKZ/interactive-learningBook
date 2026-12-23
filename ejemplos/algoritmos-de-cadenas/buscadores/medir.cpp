@@ -12,6 +12,7 @@ int main(int argc, char**) {
     const std::vector<std::pair<const char*, Buscar>> maneras = {
         {"ingenua", [](auto t, auto p) { return ingenua(t, p); }},
         {"KMP", [](auto t, auto p) { return kmp(t, p); }},
+        {"KMP con bucle", [](auto t, auto p) { return kmp_con_bucle(t, p); }},
         {"Rabin-Karp", [](auto t, auto p) { return rabin_karp(t, p, 1'000'003); }},
         {"Horspool", [](auto t, auto p) { return horspool(t, p); }},
         {"find", [](auto t, auto p) { return t.find(p); }},
@@ -34,7 +35,7 @@ int main(int argc, char**) {
         std::printf("%-16s", nombre);
         for (const auto& [cual, texto, patron] : textos) {
             volatile std::size_t donde = 0;
-            const double ns = la_mejor(40, [&] { donde = buscar(texto, patron); });
+            const double ns = la_mejor(150, [&] { donde = buscar(texto, patron); });
             if (donde != nada) return EXIT_FAILURE;
             std::printf("%10.2f", ns / un_ciclo() / static_cast<double>(texto.size()));
         }

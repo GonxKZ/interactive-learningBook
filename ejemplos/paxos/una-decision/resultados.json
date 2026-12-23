@@ -1,0 +1,105 @@
+{
+  "id": "paxos/una-decision",
+  "huella": "28f6cf35777c40176ef0e0a66c8563709d8cc8cf90017b5504b0dbea40645eb1",
+  "huellas": {
+    "manifiesto": "1171cc144a871740cf15ac5fbc0dbd41a1d8acd16ddd17087128d31d413bb65d",
+    "archivos": [
+      {
+        "nombre": "aceptador.py",
+        "huella": "62159bdef3499b3d054c40d75b66e2a5c163980ed55291efa39be307578d1d17"
+      },
+      {
+        "nombre": "dos.py",
+        "huella": "44a5292be6c76b0ca5080afcb8752fe27a4a99d5fc32351c69443d9e150faaff"
+      },
+      {
+        "nombre": "explorar.py",
+        "huella": "64bbbc75e76aed56a8801d186e0ad345bc07d009750e663e1beb2653b12a67b1"
+      },
+      {
+        "nombre": "quitar.py",
+        "huella": "49d8819cd734c5e1a9969d4f9c703b1166c1cc45dc75463cb425d2453a5c28f1"
+      },
+      {
+        "nombre": "duelo.py",
+        "huella": "d847721c36655e054669f4a024e1313c1d89219325c24f568ec293f9e9d656c7"
+      },
+      {
+        "nombre": "disco.py",
+        "huella": "05c10fe42be6436cdece3cef6d8f0113f9cf51dae687b673393ff26dbcbb3147"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:40:38.532Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "dos",
+      "orden": "python3 dos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Ana: prepara 1\n   A promete   prometido 1, aceptada None\n   B promete   prometido 1, aceptada None\n   C promete   prometido 1, aceptada None\nAna: acepta 1 rojo\n   C aceptada  prometido 1, aceptada (1, 'rojo')\nBea: prepara 2\n   C promete   prometido 2, aceptada (1, 'rojo')\n   D promete   prometido 2, aceptada None\n   E promete   prometido 2, aceptada None\nBea: acepta 2 rojo\n   C aceptada  prometido 2, aceptada (2, 'rojo')\n   D aceptada  prometido 2, aceptada (2, 'rojo')\n   E aceptada  prometido 2, aceptada (2, 'rojo')\nLlegan los mensajes de Ana que faltaban\nAna: acepta 1 rojo\n   A aceptada  prometido 1, aceptada (1, 'rojo')\n   B aceptada  prometido 1, aceptada (1, 'rojo')\n   D se calla  prometido 2, aceptada (2, 'rojo')\n   E se calla  prometido 2, aceptada (2, 'rojo')\n",
+      "errores": ""
+    },
+    {
+      "id": "todas",
+      "orden": "python3 quitar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                 estados   dos valores\ntodas las reglas                    1696   nunca\ntodas, con tres números            71104   nunca\nbasta con una máquina               1194   en 6 pasos\nno se prepara                       2565   en 6 pasos\npropone lo suyo                     1388   en 10 pasos\npropone la de número más bajo      55782   en 14 pasos\nacepta aunque haya prometido        3549   en 10 pasos\nal aceptar no promete             158887   en 14 pasos\nno promete, y guarda la más alta  209272   nunca\nolvida al apagarse                 38252   en 11 pasos\n",
+      "errores": ""
+    },
+    {
+      "id": "suyo",
+      "orden": "python3 quitar.py suyo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "propone lo suyo\n  1  a A le llega prepara 1\n  2  a A le llega prepara 2\n  3  a B le llega prepara 1\n  4  el 1, con lo que le ha dicho AB, propone rojo\n  5  a B le llega acepta 1 rojo\n  6  a B le llega prepara 2\n  7  a C le llega acepta 1 rojo\n  8  el 2, con lo que le ha dicho AB, propone azul\n  9  a A le llega acepta 2 azul\n 10  a B le llega acepta 2 azul\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-preparar",
+      "orden": "python3 quitar.py sin-preparar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "no se prepara\n  1  el 1, con lo que le ha dicho nadie, propone rojo\n  2  a A le llega acepta 1 rojo\n  3  a B le llega acepta 1 rojo\n  4  el 2, con lo que le ha dicho nadie, propone azul\n  5  a A le llega acepta 2 azul\n  6  a B le llega acepta 2 azul\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "python3 quitar.py olvida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "olvida al apagarse\n  1  a A le llega prepara 1\n  2  a A le llega prepara 2\n  3  A se apaga y vuelve sin memoria\n  4  a B le llega prepara 1\n  5  a B le llega prepara 2\n  6  el 1, con lo que le ha dicho AB, propone rojo\n  7  a A le llega acepta 1 rojo\n  8  a C le llega acepta 1 rojo\n  9  el 2, con lo que le ha dicho AB, propone azul\n 10  a A le llega acepta 2 azul\n 11  a B le llega acepta 2 azul\n",
+      "errores": ""
+    },
+    {
+      "id": "no-sube",
+      "orden": "python3 quitar.py no-sube",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al aceptar no promete\n  1  a A le llega prepara 1\n  2  a A le llega prepara 2\n  3  a A le llega prepara 3\n  4  a B le llega prepara 1\n  5  a B le llega prepara 2\n  6  el 1, con lo que le ha dicho AB, propone rojo\n  7  el 2, con lo que le ha dicho AB, propone azul\n  8  a B le llega acepta 2 azul\n  9  a C le llega acepta 2 azul\n 10  a C le llega acepta 1 rojo\n 11  a C le llega prepara 3\n 12  el 3, con lo que le ha dicho AC, propone rojo\n 13  a A le llega acepta 3 rojo\n 14  a B le llega acepta 3 rojo\n",
+      "errores": ""
+    },
+    {
+      "id": "duelo",
+      "orden": "python3 duelo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      la mitad     99 de                sin nada\nproponen              tarda menos  cada 100   intentos  en 1 min\n 1                         121 ms     153 ms      1.0        0\n 2  vuelve enseguida       192 ms     735 ms      5.5        0\n 2  espera un rato         120 ms     191 ms      2.1        0\n 5  vuelve enseguida      1370 ms    8626 ms    175.7        0\n 5  espera un rato         123 ms     262 ms      6.0        0\n10  vuelve enseguida     10250 ms   60000 ms   3095.6        4\n10  espera un rato         167 ms     449 ms     14.4        0\n",
+      "errores": ""
+    },
+    {
+      "id": "disco",
+      "orden": "python3 disco.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ContestaAntes  1106 casos, y en  989 olvida algo que había dicho\nEnDisco        3121 casos, y en    0 olvida algo que había dicho\n",
+      "errores": ""
+    }
+  ]
+}

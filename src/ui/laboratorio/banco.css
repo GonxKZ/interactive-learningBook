@@ -724,12 +724,24 @@
   }
 
   /*
-   * El sitio que se guarda para lo más largo cabe en una página, con lo demás de la leyenda: si no, se vería en blanco.
-   * Si un paso cuenta más, la leyenda crece.
+   * El pie cabe entero en una página. Si no, el trozo que pasara a la siguiente sería el sitio del recado, que casi
+   * siempre está vacío, y se vería una página en blanco. El recado tiene sus renglones, y lo que cuentan las historias
+   * se reparte el resto: lo que quitan el paso, que puede ocupar dos, «Que siga» y lo que separa unos de otros.
    */
-  .banco__relatos .apilado__moldes {
-    max-block-size: calc((var(--caja-alto, 44rem) - 8rem) / var(--historias));
+  .banco__leyenda {
+    --del-recado: clamp(2lh, calc(0.22 * var(--caja-alto, 44rem)), 4lh);
+  }
+
+  .banco__leyenda .apilado__moldes {
     overflow: hidden;
+  }
+
+  .banco__leyenda > .hueco > .apilado__moldes {
+    max-block-size: var(--del-recado);
+  }
+
+  .banco__relatos > .hueco > .apilado__moldes {
+    max-block-size: calc((var(--caja-alto, 44rem) - 3lh - var(--del-recado) - 1.25rem) / var(--historias));
   }
 
   .banco__relatos {
@@ -750,7 +762,7 @@
 
     .banco__leyenda {
       display: block;
-      margin-block-start: var(--e4);
+      margin-block-start: var(--e2);
     }
 
     .banco__leyenda > * + * {
@@ -758,12 +770,42 @@
     }
 
     /*
-     * Con la rueda encima queda menos página, y la reparten los cuatro sitios que puede haber: el paso, lo que cuenta
-     * cada historia y el recado de abajo.
+     * Con la rueda encima y la letra al doble no cabe todo en una página. La rueda, el paso y lo que se cuenta van en
+     * una. El recado va con lo que no puede fallar, que se lee siempre: solo, dejaría una página en blanco.
      */
-    .banco__leyenda .apilado__moldes {
-      max-block-size: clamp(0rem, calc((var(--caja-alto, 44rem) - 10.5rem) / 4), 4rem);
-      overflow: hidden;
+    .banco__pie {
+      break-inside: auto;
+      break-after: avoid;
+    }
+
+    .banco__pie > :first-child,
+    .banco__leyenda > * {
+      break-inside: avoid;
+      break-after: avoid;
+    }
+
+    .banco__relatos {
+      break-after: auto;
+    }
+
+    .banco__relatos > .hueco > .apilado__moldes {
+      /*
+       * Entre la rueda y lo que separa unos de otros se van 6,5 rem, y 0,25 más si hay dos relatos. Los 2 px son para
+       * los redondeos: por uno, el segundo relato pasaría a la página siguiente.
+       */
+      max-block-size: max(
+        3lh,
+        (var(--caja-alto, 44rem) - 6.5rem - 2lh - 0.25rem * (var(--historias) - 1) - 2px) / var(--historias)
+      );
+    }
+
+    .banco__invariantes {
+      display: block;
+      break-inside: auto;
+    }
+
+    .banco__invariantes > * + * {
+      margin-block-start: var(--e1);
     }
   }
 

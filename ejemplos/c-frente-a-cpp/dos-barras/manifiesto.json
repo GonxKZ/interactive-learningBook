@@ -1,0 +1,43 @@
+{
+  "id": "c-frente-a-cpp/dos-barras",
+  "titulo": "Un comentario que cambia una cuenta",
+  "archivos": [
+    "cuenta.c"
+  ],
+  "pasos": [
+    {
+      "id": "c89",
+      "titulo": "Como C89",
+      "orden": "for c in gcc clang; do $c -std=c89 cuenta.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4"
+        }
+      }
+    },
+    {
+      "id": "c23",
+      "titulo": "Como C23",
+      "orden": "for c in gcc clang; do $c -std=c23 -Wall -Wextra cuenta.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12"
+        }
+      }
+    },
+    {
+      "id": "cpp",
+      "titulo": "Como C++",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra -x c++ cuenta.c -o p && ./p; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "12"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

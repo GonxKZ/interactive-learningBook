@@ -6,6 +6,7 @@ import { ejecuta } from './ejecuta.ts';
 import { dominadores, fronteras, ordenar } from './grafo.ts';
 import { predecesores, sucesores, type Vuelta } from './grafo.ts';
 import { escribir, leer, type Funcion } from './ir.ts';
+import { conParametros } from './parametros.ts';
 import { quitarDeprisa, quitarPhis } from './salir.ts';
 import { enSsa } from './ssa.ts';
 
@@ -73,6 +74,8 @@ else if (que === 'dominadores') {
       ),
     ),
   ]);
+else if (que === 'parametros')
+  console.log(conParametros(enSsa(funcion, 'podada')));
 else if (que === 'iguales') {
   // Todas las formas, y también después de quitarles las phi.
   const formas = [enSsa(funcion, 'minima'), enSsa(funcion, 'podada')];

@@ -1,10 +1,12 @@
 precio(n, socio)
 entrada:
+  margen = copia 5
   descuento = copia 0
   si socio, si.1.cierto, si.1.fin
 si.1.cierto:
   descuento = copia 20
   salta si.1.fin
 si.1.fin:
-  %3 = resta_e n, descuento
-  devuelve %3
+  %4 = suma_e n, margen
+  %5 = resta_e %4, descuento
+  devuelve %5

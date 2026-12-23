@@ -8,14 +8,21 @@
     "braun.ts",
     "constantes.ts",
     "salir.ts",
+    "parametros.ts",
     "ejecuta.ts",
     "ver.ts",
+    "suma.l",
     "suma.ir",
+    "reparte.l",
     "reparte.ir",
     "precio.ir",
     "enredo.ir",
+    "turnos.l",
     "turnos.ir",
-    "penultimo.ir"
+    "penultimo.ir",
+    "rebotes.ir",
+    "triple.ir",
+    "firme.ir"
   ],
   "pasos": [
     {
@@ -86,12 +93,12 @@
     },
     {
       "id": "precio-constantes",
-      "titulo": "Y con las constantes en su sitio",
-      "orden": "node ver.ts constantes precio.ir | grep phi",
+      "titulo": "Y con los números en su sitio",
+      "orden": "node ver.ts constantes precio.ir | sed -n '/fin:/,$p'",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "0, si.1.cierto: 20"
+          "contiene": "descuento.3 = phi entrada: 0"
         }
       }
     },
@@ -235,6 +242,61 @@
         "clase": "exito",
         "salida": {
           "contiene": "para.1.vuelta.a.si.1.fin"
+        }
+      }
+    },
+    {
+      "id": "parametros",
+      "titulo": "reparte, con parámetros en los bloques",
+      "orden": "node ver.ts parametros reparte.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "para.1.mira(total.2, i.cuenta.2):"
+        }
+      }
+    },
+    {
+      "id": "rebotes",
+      "titulo": "Los dominadores de un si con sino dentro de un bucle",
+      "orden": "node ver.ts frontera rebotes.ir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "si.1.falso"
+        }
+      }
+    },
+    {
+      "id": "triple-minima",
+      "titulo": "Las phi de la forma mínima",
+      "orden": "node ver.ts minima triple.ir | grep phi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "cuadrado.2 = phi"
+        }
+      }
+    },
+    {
+      "id": "triple-podada",
+      "titulo": "Las phi de la forma podada",
+      "orden": "node ver.ts podada triple.ir | grep phi",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "s.2 = phi"
+        }
+      }
+    },
+    {
+      "id": "firme",
+      "titulo": "Lo que consigue propagar.ts",
+      "orden": "node ver.ts constantes firme.ir | grep 'paso\\|s\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "paso"
         }
       }
     }

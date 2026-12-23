@@ -21,7 +21,7 @@ import { CapaDeToque } from './capa-de-toque.ts';
 import { decirConsecuencias, decirEstado } from './decir.ts';
 import type { ContextoDeDibujo, CrearDibujante, Dibujante } from './dibujante.ts';
 import { dibujarEnElDocumento } from './dibujo-del-documento.ts';
-import { arrastrarHoja, asomar, tapasDe } from './hoja.ts';
+import { arrastrarHoja, asomar, deslizar, tapasDe } from './hoja.ts';
 import { esTipo, leerAnatomia } from './leer-anatomia.ts';
 import { marcasDePieza, marcasDeRelacion, ponerAtributos } from './marcas.ts';
 
@@ -86,6 +86,8 @@ export class AnatomiaViva extends HTMLElement {
     void dibujante.mirar(this.#estado.vista, 'de-golpe').then(() => {
       // Quien llega con la dirección de una pieza la ve, y no solo su ficha.
       if (this.#piezaDelAncla() !== undefined) this.#presentarElegida();
+      // Con un recorrido puesto de antemano, el dibujo enseña su primera pieza sin mover la página.
+      else this.#deslizarHasta(this.#estado.elegida);
     });
   }
 
@@ -183,24 +185,27 @@ export class AnatomiaViva extends HTMLElement {
     const antes = this.#estado;
     const conFoco = montaje?.sitio.contains(document.activeElement) === true;
     if (!this.#explorar(gesto) || montaje === null) return;
-    const { vista, senalada, elegida } = this.#estado;
+    const { vista, senalada, elegida, recorrido } = this.#estado;
+    const viaja = vista !== antes.vista && gesto.tipo !== 'entrar';
     this.#pintar();
     if (vista !== antes.vista) {
-      if (gesto.tipo !== 'entrar') this.#viajar(montaje, vista);
+      if (viaja) this.#viajar(montaje, vista);
       if (conFoco) this.#enfocar(this.#porDondeSeguir(montaje));
     }
     if (senalada !== antes.senalada) this.#enviar('senalar', senalada);
-    if (elegida === antes.elegida) return;
-    if (elegida !== null) this.#enviar('abrir', elegida);
-    this.#anclar(elegida);
-    this.#presentarElegida();
+    if (elegida !== antes.elegida) {
+      if (elegida !== null) this.#enviar('abrir', elegida);
+      this.#anclar(elegida);
+    }
+    // Dos pasos seguidos pueden hablar de la misma pieza, y el texto del segundo ocupar más.
+    if (elegida !== antes.elegida || recorrido !== antes.recorrido) this.#presentarElegida(viaja);
   }
 
-  /** La ficha empieza por su principio y no tapa la pieza de la que habla. */
-  #presentarElegida(): void {
+  /** La ficha empieza por su principio, y la pieza se ve. Si la cámara viaja, se la busca cuando llegue. */
+  #presentarElegida(viaja = false): void {
     requestAnimationFrame(() => {
       this.#montaje?.figura.querySelector('.lamina__leyenda')?.scrollTo({ top: 0 });
-      this.#descubrirElegida();
+      if (!viaja) this.#descubrirElegida();
     });
   }
 
@@ -466,8 +471,8 @@ export class AnatomiaViva extends HTMLElement {
     if (id === undefined || this.#montaje === null) return;
     this.#enfocableDe(id)?.focus({ preventScroll: true });
     const caja = this.#montaje.dibujante.cajaDe(id);
-    const [tapa] = tapasDe(this.#montaje.figura);
-    if (caja !== null) asomar(caja, tapa?.y ?? innerHeight);
+    if (caja !== null) asomar(caja, this.#montaje.figura);
+    this.#deslizarHasta(id);
   }
 
   #enfocableDe(id: IdPieza): HTMLElement | SVGElement | null {
@@ -561,7 +566,11 @@ export class AnatomiaViva extends HTMLElement {
     const texto = panel.querySelector('.lamina__paso-texto');
     const escrito = pasos[paso.numero]?.innerHTML ?? '';
     // El lector de pantalla lo lee al cambiar: volver a escribir lo mismo lo haría repetirse.
-    if (texto !== null && texto.innerHTML !== escrito) texto.innerHTML = escrito;
+    if (texto !== null && texto.innerHTML !== escrito) {
+      texto.innerHTML = escrito;
+      // Quien había deslizado el texto anterior empieza este por el principio.
+      panel.scrollTop = 0;
+    }
     const numero = panel.querySelector('.lamina__paso-numero');
     if (numero !== null) {
       numero.textContent = `Paso ${String(paso.numero + 1)} de ${String(pasos.length)}`;
@@ -571,13 +580,20 @@ export class AnatomiaViva extends HTMLElement {
     if (siguiente !== null) siguiente.disabled = paso.numero >= pasos.length - 1;
   }
 
-  /** Lo que sube desde abajo (la ficha o el paso de un recorrido) nunca tapa la pieza elegida. */
+  /** La pieza elegida se ve entera, y lo que sube desde abajo (la ficha o el paso de un recorrido) no la tapa. */
   #descubrirElegida(): void {
     const { elegida } = this.#estado;
     if (this.#montaje === null || elegida === null) return;
-    const pieza = this.#montaje.dibujante.cajaDe(elegida);
-    const [tapa] = tapasDe(this.#montaje.figura);
-    if (pieza !== null && tapa !== undefined) asomar(pieza, tapa.y);
+    const { figura, dibujante } = this.#montaje;
+    const pieza = dibujante.cajaDe(elegida);
+    if (pieza !== null && tapasDe(figura).length > 0) asomar(pieza, figura);
+    this.#deslizarHasta(elegida);
+  }
+
+  /** En una pantalla estrecha el dibujo no cabe a lo ancho y se desliza dentro de su marco. */
+  #deslizarHasta(id: IdPieza | null): void {
+    const pieza = id === null ? null : (this.#montaje?.dibujante.cajaDe(id) ?? null);
+    if (this.#montaje !== null && pieza !== null) deslizar(pieza, this.#montaje.sitio);
   }
 }
 

@@ -11,6 +11,7 @@ import type { DatoEnMemoria } from '#dominio/evidencia/evidencia.ts';
 import { destinoDe, esTexto, mismoSitio, naceEn } from './memoria.ts';
 import type { Memoria } from './memoria.ts';
 import {
+  bytesDe,
   calcular,
   cambiarSigno,
   comparar,
@@ -18,6 +19,7 @@ import {
   entero,
   esComparacion,
   mismoNumero,
+  moldear,
   numeroDeDato,
   numeroLiteral,
 } from './numeros.ts';
@@ -143,6 +145,9 @@ type Parcial =
 const NADA: Parcial = { clase: 'nada' };
 /** Lo que llevan dentro no se hace: solo se mira de qué tipo es. */
 const SIN_HACER = new Set(['sizeof', 'alignof', 'decltype']);
+/** Las palabras con las que se escribe un tipo. Con ellas entre paréntesis, `(int)x` no es una cuenta. */
+const DE_TIPO =
+  /^(?:const|volatile|struct|unsigned|signed|void|_?[Bb]ool|int|char|short|long|float|double|\w+_t)$/u;
 const PRECEDENCIA: Readonly<Record<string, number>> = {
   '||': 1,
   '&&': 2,
@@ -386,6 +391,34 @@ class Lector {
       : NADA;
   }
 
+  /** Un tipo entre paréntesis, si es lo que viene ahora. No avanza. */
+  #tipoEntreParentesis(): { readonly tipo: string; readonly hasta: number } | null {
+    if (!this.#es('(')) return null;
+    const cierre = this.#simbolos.findIndex(({ texto }, lugar) => lugar > this.#lugar && texto === ')');
+    const dentro = this.#simbolos.slice(this.#lugar + 1, Math.max(cierre, 0));
+    const nombres = dentro.filter(({ clase }) => clase === 'nombre');
+    const estrellas = dentro.slice(nombres.length);
+    const esTipo =
+      nombres.length > 0 &&
+      estrellas.every(({ texto }) => texto === '*') &&
+      (estrellas.length > 0 || nombres.every(({ texto }) => DE_TIPO.test(texto)));
+    return esTipo ? { tipo: dentro.map(({ texto }) => texto).join(' '), hasta: cierre + 1 } : null;
+  }
+
+  /** `(tipo)x`. De un puntero que cambia de tipo no se sigue lo que señala. */
+  #molde(): Parcial | null {
+    const molde = this.#tipoEntreParentesis();
+    if (molde === null) return null;
+    const esNumero = bytesDe(molde.tipo) !== null && !molde.tipo.includes('*');
+    // Sin nadie que lo haga, lo que no se entiende se deja sin leer.
+    if (!esNumero && !this.#enMarcha) return null;
+    this.#lugar = molde.hasta;
+    const dentro = this.leer(this.#unario());
+    if (!esNumero || dentro?.valor.clase !== 'numero') return NADA;
+    const valor = moldear(dentro.valor, molde.tipo);
+    return valor === null ? NADA : { clase: 'valor', valor, fuentes: dentro.fuentes };
+  }
+
   /** Salta una lista de argumentos ya abierta, sin mirar lo que hay dentro. */
   #saltar(): void {
     let abiertos = 1;
@@ -460,6 +493,13 @@ class Lector {
   /** Salta los argumentos de una llamada. Vale lo que ha devuelto, si es la que acaba de volver. */
   #llamada(funcion: string): Parcial {
     const lugar = this.#lugar - 1;
+    const tipo = funcion === 'sizeof' ? this.#tipoEntreParentesis() : null;
+    const ocupa = tipo === null ? null : tipo.tipo.includes('*') ? 8 : bytesDe(tipo.tipo);
+    if (tipo !== null && ocupa !== null) {
+      this.#lugar = tipo.hasta;
+      const valor = { ...entero(ocupa), natural: true, largo: true } as const;
+      return { clase: 'valor', valor, fuentes: [] };
+    }
     this.#lugar++;
     if (this.#mano !== undefined && this.#enMarcha && !SIN_HACER.has(funcion)) {
       const argumentos: (Resultado | null)[] = [];
@@ -547,7 +587,7 @@ class Lector {
       const valor = signo === 1 ? numero.valor : cambiarSigno(numero.valor);
       return valor === null ? NADA : { clase: 'valor', valor, fuentes: numero.fuentes };
     }
-    return this.#sufijos(this.#primario());
+    return this.#molde() ?? this.#sufijos(this.#primario());
   }
 
   // — Hacer, además de calcular ———————————————————————————————————————————————————————————

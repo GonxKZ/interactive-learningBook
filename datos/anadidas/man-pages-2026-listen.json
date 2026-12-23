@@ -1,0 +1,31 @@
+{
+  "id": "man-pages-2026-listen",
+  "title": "listen(2)",
+  "authors": [
+    "The Linux man-pages project"
+  ],
+  "year": 2026,
+  "first_year": 2026,
+  "edition": "Linux man-pages 6.17",
+  "opened": "2026-12-23",
+  "chapters": [
+    "salir-del-proceso"
+  ],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": [
+    "sockets",
+    "red",
+    "cola de conexiones"
+  ],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/listen.2?h=man-pages-6.17",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "BSD-4-Clause-UC",
+  "license_family": "BSD / ISC",
+  "related_ids": [],
+  "why_essential": "Dice qué cuenta de verdad el segundo argumento de `listen` en Linux, las conexiones terminadas que esperan a que alguien las acepte, y con qué valor las limita el sistema.",
+  "web_ready_summary": "Cómo se marca un socket para que reciba conexiones, qué mide el límite que se le da y cómo ha cambiado su significado entre versiones de Linux."
+}

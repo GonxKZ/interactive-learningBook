@@ -6,7 +6,10 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
-enum { CLIENTES = 32, MENSAJES = 100, LARGO = 64 };
+#ifndef CLIENTES
+#define CLIENTES 32
+#endif
+enum { MENSAJES = 3200 / CLIENTES, LARGO = 64 };
 
 static struct sockaddr_in direccion(void) {
     return (struct sockaddr_in){

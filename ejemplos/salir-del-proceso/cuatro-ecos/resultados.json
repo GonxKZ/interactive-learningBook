@@ -1,12 +1,12 @@
 {
   "id": "salir-del-proceso/cuatro-ecos",
-  "huella": "d8b35a060857619d1746f7194732df9752e2936e0a85077675efe8f52a9cf20b",
+  "huella": "582703fee77d3d4023b6ac3cdf95101dcdf4c4429db71ce4105e8f6578ddb411",
   "huellas": {
-    "manifiesto": "e25bf709445990acc17da8ceb75a2932039a56a9718f1f9110a4ee23489890be",
+    "manifiesto": "388bc1f48836c042bb984a9481d213bb9eff52cb4cfcb9608583437b5a1738e9",
     "archivos": [
       {
         "nombre": "red.h",
-        "huella": "fae6c09deeae6b390f978184898f62c782d98f549c1cd3e4fdcdf9ca0e80e1b1"
+        "huella": "54487aa52bcc08780132ad3b7031d5958c9d23e38fa43952b31d7db00ed08aa8"
       },
       {
         "nombre": "hilos.c",
@@ -38,7 +38,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T02:59:17.729Z",
+  "ejecutado": "2026-12-23T03:05:32.031Z",
   "herramientas": {
     "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -46,10 +46,10 @@
   },
   "estado": {
     "perfil": "low-power",
-    "megahercios": 1397,
+    "megahercios": 1398,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 41.72
+    "carga": 55.63
   },
   "pasos": [
     {
@@ -73,7 +73,15 @@
       "orden": "bash contar.sh",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "hilos    2.01 por mensaje   read 3233  write 3200\nnivel    2.05 por mensaje   write 3200  read 3233  epoll_wait 128\nflanco   3.03 por mensaje   write 3200  read 6359  epoll_wait 122\nanillos  0.06 por mensaje   io_uring_enter 201  read 1\n",
+      "salida": "hilos    2.01 por mensaje   read 3233  write 3200\nnivel    2.06 por mensaje   write 3200  read 3233  epoll_wait 144\nflanco   3.02 por mensaje   write 3200  read 6355  epoll_wait 119\nanillos  0.06 por mensaje   io_uring_enter 203  read 1\n",
+      "errores": ""
+    },
+    {
+      "id": "de-uno-en-uno",
+      "orden": "for p in clientes hilos nivel flanco anillos; do gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function -DCLIENTES=1 $p.c -o $p || exit 1; done; bash contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hilos    2.00 por mensaje   write 3200  read 3202\nnivel    3.00 por mensaje   write 3200  read 3202  epoll_wait 3201\nflanco   2.05 por mensaje   write 3200  read 3278  epoll_wait 77\nanillos  2.00 por mensaje   io_uring_enter 6401  read 1\n",
       "errores": ""
     }
   ]

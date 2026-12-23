@@ -1,0 +1,30 @@
+{
+  "id": "linux-2025-sysctl-kernel-6-18",
+  "title": "Documentation for /proc/sys/kernel/",
+  "authors": [
+    "The kernel development community"
+  ],
+  "year": 2025,
+  "first_year": 2025,
+  "edition": "documentación de Linux 6.18",
+  "opened": "2026-12-23",
+  "chapters": [
+    "salir-del-proceso"
+  ],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": [
+    "ajustes del núcleo",
+    "io_uring"
+  ],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.kernel.org/doc/html/v6.18/admin-guide/sysctl/kernel.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "Linux kernel documentation (GPL-2.0)",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": [],
+  "why_essential": "Dice qué puede prohibir quien administra una máquina con Linux, entre otras cosas crear anillos de `io_uring`, y qué error recibe entonces el programa.",
+  "web_ready_summary": "Uno por uno, los ajustes del núcleo que se leen y se cambian en `/proc/sys/kernel`, con sus valores y lo que hace cada uno."
+}

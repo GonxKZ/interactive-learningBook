@@ -6,13 +6,24 @@
   ],
   "pasos": [
     {
-      "id": "ejecutar",
+      "id": "nivel",
       "titulo": "Diez bytes, leídos de cuatro en cuatro",
-      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 flanco.c -o flanco && ./flanco",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 flanco.c -o flanco && ./flanco nivel",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "por flanco:  avisos 1, leo 4;  avisos 0"
+          "contiene": "avisos 1, leo 2\navisos 0, leo 0"
+        }
+      }
+    },
+    {
+      "id": "flanco",
+      "titulo": "Lo mismo, con EPOLLET",
+      "orden": "./flanco flanco",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "avisos 1, leo 4\navisos 0, leo 0"
         }
       }
     }

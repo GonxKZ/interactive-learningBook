@@ -41,6 +41,17 @@
           "contiene": "anillos"
         }
       }
+    },
+    {
+      "id": "de-uno-en-uno",
+      "titulo": "Lo mismo con un solo cliente",
+      "orden": "for p in clientes hilos nivel flanco anillos; do gcc -std=gnu23 -Wall -Wno-unused-result -O1 -Wno-unused-function -DCLIENTES=1 $p.c -o $p || exit 1; done; bash contar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "anillos"
+        }
+      }
     }
   ],
   "determinista": false

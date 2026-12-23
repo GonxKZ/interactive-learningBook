@@ -13,6 +13,8 @@ export function marcasSueltas(html: string): readonly string[] {
   const titulo = /<title>(.*?)<\/title>/su.exec(html.slice(0, html.indexOf('<body')))?.[1] ?? '';
   const sinCodigo = html
     .slice(html.indexOf('<body'))
+    // El texto de un programa o de su salida, tal como se copia.
+    .replace(/<template id="[^"]*-texto"[^>]*>.*?<\/template>/gsu, '')
     .replace(/<(script|style|pre|code|annotation)\b[^>]*>.*?<\/\1>|<!--.*?-->/gsu, '');
   const dichos = [...sinCodigo.matchAll(/\s(?:aria-label|title|alt|data-lugar)="([^"]*)"/gu)].map(
     ([, dicho = '']) => dicho,

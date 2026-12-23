@@ -395,7 +395,7 @@ function Vista({ estado, paso, pieza, relacion }: Props) {
     // Las que se tocan luego van en este mismo sitio, o se llega a ellas deslizando: el dibujo no crece.
     '--palabras': Math.max(estado.configuracion.datos?.length ?? 0, 1),
   };
-  const pasados = huellas(estado, CICLOS_DE_HUELLA);
+  const pasados = huellas(estado, CICLOS_DE_HUELLA).toReversed();
   return (
     <div className="canal banco__desliza" style={medidas}>
       <div className="canal-cauce" {...pieza('cauce')}>

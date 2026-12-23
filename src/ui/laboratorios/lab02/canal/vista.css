@@ -17,21 +17,25 @@
     --renglones: calc(
       round(up, calc(var(--registros) / var(--columnas)), 1) + round(up, calc((var(--palabras) + 1) / 2), 1)
     );
-    --cabeza: 13px;
+    --cabeza: 16px;
     --renglon-de-cuentas: 24px;
     --cuentas: calc(2 * var(--renglon-de-cuentas));
     --hueco: 2px;
     --fijo: calc(var(--cabeza) + var(--cuentas) + 2 * var(--hueco));
     /* Una etapa y su compuerta suman 49 px: 24 para cada una, que es lo que necesita un dedo, y uno de redondeo. */
-    --etapa-minima: 33px;
-    --almacen: clamp(
-      var(--casilla),
-      round(down, calc(var(--alto) - var(--fijo) - 7 * var(--etapa-minima)), var(--casilla)),
-      calc(var(--renglones) * var(--casilla))
+    --etapa-minima: 32.5px;
+    /* Renglones enteros, sin el hueco que iría detrás del último. */
+    --almacen: calc(
+      clamp(
+          var(--casilla),
+          round(down, calc(var(--alto) - var(--fijo) - 7 * var(--etapa-minima) + 2px), var(--casilla)),
+          calc(var(--renglones) * var(--casilla))
+        ) -
+        2px
     );
     --etapa: clamp(
       var(--etapa-minima),
-      round(down, calc((var(--alto) - var(--fijo) - var(--almacen)) / 7), 1px),
+      round(down, calc((var(--alto) - var(--fijo) - var(--almacen)) / 7), 0.5px),
       4rem
     );
     /* La mitad, como en `geometria.ts`. */
@@ -50,8 +54,11 @@
     box-sizing: border-box;
     /* Mide siempre lo mismo. Con poco sitio se desliza, y lo primero que se ve es la máquina entera. */
     block-size: calc(
-      min(var(--alto), calc(var(--fijo) + var(--almacen) + 7 * var(--etapa))) + 2 * var(--contorno)
+      min(var(--alto), calc(var(--fijo) + var(--almacen) + 7 * var(--etapa))) + var(--contorno)
     );
+    /* Por abajo acaba justo donde acaba el último renglón, y no asoma un trozo del siguiente. */
+    margin-block-end: 0;
+    padding-block-end: 0;
     font-size: var(--cuerpo-rotulo);
     line-height: 1.2;
     font-variant-numeric: tabular-nums;
@@ -132,6 +139,7 @@
     border-start-start-radius: 2px;
     border-start-end-radius: 2px;
     color: var(--tinta-secundaria);
+    font-size: var(--sello);
     line-height: calc(var(--cabeza) - 1px);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -464,14 +472,15 @@
     /* Casillas enteras: la que no cabe no asoma. */
     inline-size: round(down, calc(100% - var(--sigla)), var(--celda));
     overflow: hidden;
-    display: flex;
-    justify-content: flex-end;
   }
 
   /* El ciclo que acaba de pasar sale de debajo de la máquina y empuja a los demás. */
   .canal-huella-tira {
-    flex: none;
     display: flex;
+    /* La última va pegada a la máquina. Las que no caben pasan a otro renglón, que queda muy lejos de la hoja. */
+    flex-flow: row-reverse wrap;
+    row-gap: 200vh;
+    block-size: 100%;
     translate: calc((1 - var(--parte)) * var(--celda));
   }
 
@@ -492,7 +501,7 @@
     display: grid;
     place-content: center;
     block-size: calc(100% - 9px);
-    align-self: center;
+    margin-block: 4.5px;
     border-inline: 1px solid transparent;
     border-radius: 1px;
     background-clip: padding-box !important;
@@ -517,7 +526,7 @@
     display: grid;
     gap: 2px;
     align-content: start;
-    max-block-size: calc(var(--almacen) - 2px);
+    max-block-size: var(--almacen);
   }
 
   .canal-banco,

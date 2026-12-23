@@ -1,4 +1,5 @@
 /** Lo que se puede hacer con los punteros de una escena, y lo que viaja cuando se hace. */
+import { aplicar } from '#dominio/instrumentos/ins-aritmetica-de-punteros/maquina.ts';
 import type {
   Accion,
   Configuracion,
@@ -10,6 +11,7 @@ import {
   idDeElemento,
   idDePuntero,
 } from '#dominio/instrumentos/ins-aritmetica-de-punteros/textos.ts';
+import { mismoDato } from '#dominio/laboratorios/nucleo/datos.ts';
 import type { Viaje } from '#ui/laboratorio/vista.ts';
 
 /** Todos menos los que el programa solo usa para comparar, como `fin`. */
@@ -20,21 +22,23 @@ export function losQueSeMueven({ punteros, guion }: Configuracion): readonly str
   return nombres.filter((nombre) => usados.has(nombre));
 }
 
-/** Las cuentas con dos punteros. Con cuatro, avanzar y retroceder todos a la vez. */
-export function cuentasPosibles({ punteros, parada }: Estado): readonly Accion[] {
-  if (parada !== null) return [];
-  const [uno, otro, ...mas] = punteros.map(({ nombre }) => nombre);
-  if (mas.length > 0)
-    return [
-      { tipo: 'mover-todos', cuanto: 1 },
-      { tipo: 'mover-todos', cuanto: -1 },
-    ];
+/** Las cuentas con dos punteros. Con cuatro, avanzar y retroceder todos a la vez. La que se acaba de hacer, no. */
+export function cuentasPosibles(estado: Estado): readonly Accion[] {
+  if (estado.parada !== null) return [];
+  const [uno, otro, ...mas] = estado.punteros.map(({ nombre }) => nombre);
   if (uno === undefined || otro === undefined) return [];
-  return [
-    { tipo: 'comparar', izquierdo: uno, operador: '==', derecho: otro },
-    { tipo: 'comparar', izquierdo: uno, operador: '<', derecho: otro },
-    { tipo: 'restar', izquierdo: otro, derecho: uno },
-  ];
+  const cuentas: readonly Accion[] =
+    mas.length > 0
+      ? [
+          { tipo: 'mover-todos', cuanto: 1 },
+          { tipo: 'mover-todos', cuanto: -1 },
+        ]
+      : [
+          { tipo: 'comparar', izquierdo: uno, operador: '==', derecho: otro },
+          { tipo: 'comparar', izquierdo: uno, operador: '<', derecho: otro },
+          { tipo: 'restar', izquierdo: otro, derecho: uno },
+        ];
+  return cuentas.filter((cuenta) => !mismoDato(aplicar(estado, cuenta).estado, estado));
 }
 
 export function viajesDe({

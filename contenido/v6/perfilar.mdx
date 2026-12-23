@@ -285,7 +285,7 @@ A veces lo que frena a un programa no está en él. El disco está lleno de trab
 - La saturación, el trabajo que tiene esperando.
 - Los errores.
 
-Linux da casi todo en archivos de texto. Para la saturación hay uno por recurso en `/proc/pressure`, con el tiempo en que alguna tarea ha estado parada por no tenerlo.
+Linux da casi todo en archivos de texto. Para la saturación hay uno por recurso en `/proc/pressure`. El sistema mira en cada procesador durante cuánto tiempo ha habido alguna tarea parada por no tener ese recurso, y da la media de todos.
 
 <Codigo ejemplo="perfilar/recursos" archivo="recursos.py" region="leer" />
 
@@ -293,11 +293,11 @@ Así estaba este ordenador durante diez segundos, mientras se escribía el capí
 
 <Salida ejemplo="perfilar/recursos" paso="ejecutar" />
 
-El procesador está ocupado del todo, y eso por sí solo no es malo. La columna que preocupa es la segunda. Durante más de la mitad del tiempo había alguien con trabajo y sin sitio. El disco y la memoria casi no hacen esperar a nadie. Quien notara que aquí todo va lento ya sabría que no hace falta un disco más rápido.
+El procesador está ocupado del todo, y eso por sí solo no es malo. La columna que preocupa es la segunda. Un procesador cualquiera ha tenido a alguien en la cola más de la mitad del tiempo. El disco y la memoria hacen esperar mucho menos. Quien notara que aquí todo va lento ya sabría que con un disco más rápido no ganaría casi nada.
 
 La lista sirve sobre todo para descartar. Un recurso con poco uso, sin nadie esperando y sin errores ya no hay que volver a mirarlo <F id="gregg-2026-use-method" en="«Suggested Interpretations»" />. El uso solo engaña, porque una media de varios minutos puede esconder segundos al cien por cien.
 
-Los errores cuentan desde que se encendió la máquina. En ese tiempo, el núcleo ha matado 294 procesos por falta de memoria. La mayoría eran trabajos de este libro que habíamos lanzado con un tope. Con las otras dos columnas no nos habríamos enterado.
+Los errores cuentan desde que se encendió la máquina. En ese tiempo, el núcleo ha matado 306 procesos por falta de memoria. La mayoría eran trabajos de este libro que habíamos lanzado con un tope. Con las otras dos columnas no nos habríamos enterado.
 
 ## Acelerar a quien no frena
 
@@ -454,7 +454,7 @@ El campo que hay que cambiar está en microsegundos.
 
 <Solucion>
 
-1. Salen unas sesenta. En nuestras cinco pruebas, entre 57 y 69, y las cartas se han movido entre el 58 y el 65 %.
+1. Salen unas sesenta. En nuestras cinco pruebas, entre 57 y 69, y las cartas se han movido entre el 58 y el 65 %. En las tuyas se pueden mover más, porque con sesenta muestras el margen es de doce puntos.
 2. Sí. En las cinco han quedado por delante, y la vez que más cerca estuvieron eran 27 contra 15. Para ordenar partes tan distintas bastan pocas muestras.
 3. Diez entre 0,005 son 2000. Con una cada milisegundo, dos segundos de CPU.
 

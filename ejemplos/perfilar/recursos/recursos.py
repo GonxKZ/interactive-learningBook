@@ -21,7 +21,7 @@ def ocupado():
 
 
 def espera(recurso):
-    """Microsegundos en los que alguien ha estado esperando."""
+    """Microsegundos con alguien esperando, de media por procesador."""
     linea = leer(f"/proc/pressure/{recurso}").splitlines()[0]
     return int(linea.split("total=")[1])
 

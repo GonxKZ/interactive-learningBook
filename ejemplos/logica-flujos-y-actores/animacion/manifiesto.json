@@ -1,0 +1,33 @@
+{
+  "id": "logica-flujos-y-actores/animacion",
+  "titulo": "Una animación calculada paso a paso y otra descrita",
+  "archivos": [
+    "pelota.py",
+    "clics.py"
+  ],
+  "pasos": [
+    {
+      "id": "pelota",
+      "titulo": "La pelota en el segundo 6",
+      "orden": "python3 pelota.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "descrita: 2.00"
+        }
+      }
+    },
+    {
+      "id": "clics",
+      "titulo": "Una luz que recuerda sus clics",
+      "orden": "python3 clics.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bytes por cada uno"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

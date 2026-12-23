@@ -1,0 +1,23 @@
+{
+  "id": "man-pages-2026-epoll",
+  "title": "epoll(7)",
+  "authors": ["Davide Libenzi", "The Linux man-pages project"],
+  "year": 2026,
+  "first_year": 2003,
+  "edition": "Linux man-pages 6.17",
+  "opened": "2026-12-23",
+  "chapters": ["salir-del-proceso"],
+  "category": "especificacion",
+  "topic_folder": "03_sistema_operativo_y_memoria_virtual",
+  "subtopics": ["epoll", "avisos de disponibilidad", "red"],
+  "level": "intermedio",
+  "language": "en",
+  "canonical_url": "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man7/epoll.7?h=man-pages-6.17",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "GPL-2.0-or-later",
+  "license_family": "GNU GPL / GFDL",
+  "related_ids": [],
+  "why_essential": "Es la descripción de referencia de los avisos por nivel y por flanco de Linux, con el ejemplo de una lectura a medias que deja al programa esperando.",
+  "web_ready_summary": "Qué guarda una instancia de epoll, qué diferencia hay entre avisar mientras haya algo que leer y avisar solo cuando llega algo nuevo, y qué precauciones pide cada manera."
+}

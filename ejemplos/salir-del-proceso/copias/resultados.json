@@ -1,0 +1,58 @@
+{
+  "id": "salir-del-proceso/copias",
+  "huella": "24a00cd561e8a6ce6351c9fcac83087c2d1a68f142ae4e0242ef4420cde6b4cd",
+  "huellas": {
+    "manifiesto": "1d743e86dc3d517f1b3197edf7114e19627aa48727470dd24316c6cd736e07d3",
+    "archivos": [
+      {
+        "nombre": "copias.c",
+        "huella": "3c677ec334437e4ed5737d788a3866e109db3dbe14f2432f36e67377e17724e4"
+      },
+      {
+        "nombre": "tarde.c",
+        "huella": "a9d2ac20cc239fd1bec18a1e8676d9cf14c33cf52e6bd1610325a98078f979ba"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:59:07.478Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "strace": "strace -- version 6.19"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 copias.c -o copias && ./copias trozos && ./copias sendfile",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recibidos 1048576 bytes\nrecibidos 1048576 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "contar",
+      "orden": "for modo in trozos sendfile; do echo \"$modo:\"; strace -o llamadas.txt ./copias $modo > /dev/null; sed -n '/socketpair/,$p' llamadas.txt | grep -oE '^(read|write|sendfile)' | sort | uniq -c; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "trozos:\n    257 read\n    256 write\nsendfile:\n      1 sendfile\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-write",
+      "orden": "gcc -std=gnu23 -Wall -Wno-unused-result -O1 tarde.c -o tarde && ./tarde trozos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega «sol»\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde-sendfile",
+      "orden": "./tarde sendfile",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llega «mar»\n",
+      "errores": ""
+    }
+  ]
+}

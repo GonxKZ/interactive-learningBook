@@ -1,0 +1,29 @@
+{
+  "id": "patrones-de-concurrencia/estatico",
+  "huella": "195f9b5f2568fc22c24225336ece269f9c5dd8764ad93254e7d2e506687aae18",
+  "huellas": {
+    "manifiesto": "9012f166af21d6876547f7b93804d1a6a32c75e00a9020033c04f3f23837b445",
+    "archivos": [
+      {
+        "nombre": "reloj.c",
+        "huella": "b93c94559fc8122423cac493e1b896265f83e63c426a04f94390a6d794a00edb"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:41:39.803Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "reloj",
+      "orden": "gcc -std=gnu23 -O2 -Wall -Wextra -Wpedantic -Werror reloj.c -o reloj && ./reloj",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "blancas 297, negras 298\ntres mesas ocupan 96 bytes\n",
+      "errores": ""
+    }
+  ]
+}

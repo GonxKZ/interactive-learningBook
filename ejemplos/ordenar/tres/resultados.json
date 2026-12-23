@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/tres",
+  "huella": "abe8d7ece53ed1fa5d55ccd4dde6315da5ad6dbff901939772cf094868036655",
+  "huellas": {
+    "manifiesto": "d20520b6d9aaa2dea1869c1fd443b3c1c56c7ee7bdd2f52372f88a730b315b1e",
+    "archivos": [
+      {
+        "nombre": "tres.cpp",
+        "huella": "ee682d152662cafec6e7fb92beaaf9172ce780bf439b0bc8ad0e2eb416ce7166"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:54:22.072Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "531441 números        comparaciones   copias   (por número)\ndos trozos                    17.76    19.03   \ntres, olvidando               22.19    12.00   \ntres, recordando              18.67    12.00   \n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "ordenar/paso-a-paso",
+  "huella": "ec71283bdd9fc607e424b8a9c6361e10316a3e8d5629b3ca88d8a7fe6b1fcee3",
+  "huellas": {
+    "manifiesto": "0184f00d052a6ed49948dd2da023eb92786b1c814002f3509b3575ff6d1319aa",
+    "archivos": [
+      {
+        "nombre": "hoare.cpp",
+        "huella": "6f350a0af8b217086211d4b3d1e556f478802d86b9ec84816b2cf01db9a31a35"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:04:14.889Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra hoare.cpp -o hoare && ./hoare",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hasta la casilla 3, ninguno pasa de 28: 3 7 12 28 45 60 50 31\n",
+      "errores": ""
+    }
+  ]
+}

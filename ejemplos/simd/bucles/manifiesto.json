@@ -1,0 +1,25 @@
+{
+  "id": "simd/bucles",
+  "titulo": "Cinco bucles",
+  "archivos": [
+    "bucles.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "informe",
+      "titulo": "Lo que dice GCC de cada uno",
+      "orden": "g++ -std=c++23 -O3 -fopt-info-vec-optimized-missed -c bucles.cpp 2>&1 | grep -v \"couldn't\" | sort -u -t: -k2,2n",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "number of iterations cannot be computed"
+        }
+      },
+      "limites": {
+        "segundos": 180,
+        "memoriaMiB": 2048
+      }
+    }
+  ],
+  "determinista": true
+}

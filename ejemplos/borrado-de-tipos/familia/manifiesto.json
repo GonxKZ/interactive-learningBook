@@ -1,0 +1,114 @@
+{
+  "id": "borrado-de-tipos/familia",
+  "titulo": "Los parientes de `std::function`",
+  "determinista": true,
+  "archivos": [
+    "mover.cpp",
+    "constante.cpp",
+    "referencia.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mover",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 en 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "mover-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mover.cpp -o mover && ./mover",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7 en 40 bytes"
+        }
+      }
+    },
+    {
+      "id": "no-se-copia",
+      "titulo": "Con `std::function`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DFUNCTION mover.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "std::function target must be copy-constructible"
+      }
+    },
+    {
+      "id": "no-se-copia-clang",
+      "titulo": "Con `std::function`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DFUNCTION mover.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "std::function target must be copy-constructible"
+      }
+    },
+    {
+      "id": "constante",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "constante-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra constante.cpp -o constante && ./constante",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3"
+        }
+      }
+    },
+    {
+      "id": "no-es-const",
+      "titulo": "Con `const` en el tipo, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCONST constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "to non-scalar type ‘std::move_only_function<int() const>’ requested"
+      }
+    },
+    {
+      "id": "no-es-const-clang",
+      "titulo": "Con `const` en el tipo, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCONST constante.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "to 'std::move_only_function<int () const>'"
+      }
+    },
+    {
+      "id": "referencia",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2\n16 bytes"
+        }
+      }
+    },
+    {
+      "id": "referencia-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra referencia.cpp -o referencia && ./referencia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "2\n16 bytes"
+        }
+      }
+    }
+  ]
+}

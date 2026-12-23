@@ -1,0 +1,44 @@
+{
+  "id": "ordenar/comparador",
+  "titulo": "Comparadores que no valen",
+  "archivos": [
+    "nan.cpp",
+    "iguales.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nan",
+      "titulo": "Diez tiempos con dos abandonos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 nan.cpp -o nan && ./nan",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "strong_order  41.0  44.0  47.0  49.0"
+        }
+      }
+    },
+    {
+      "id": "iguales",
+      "titulo": "Veinte tiempos iguales, comparados con <=",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address iguales.cpp -o iguales && ./iguales 2>&1 | grep -m3 -E \"ERROR|READ|#1\" | sed -E \"s/0x[0-9a-f]+/0x…/g; s/==[0-9]+==//; s/ in __unguarded_partition.*(stl_algo.h:[0-9]+)/ in __unguarded_partition  \\1/\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "heap-buffer-overflow"
+        }
+      }
+    },
+    {
+      "id": "avisa",
+      "titulo": "Lo mismo, con las comprobaciones de libstdc++",
+      "orden": "g++ -std=c++23 -Wall -Wextra -D_GLIBCXX_DEBUG iguales.cpp -o iguales && ./iguales 2>&1 | grep Error",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "comparison doesn't meet irreflexive requirements"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

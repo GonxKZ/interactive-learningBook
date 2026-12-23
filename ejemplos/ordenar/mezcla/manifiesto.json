@@ -1,0 +1,21 @@
+{
+  "id": "ordenar/mezcla",
+  "titulo": "Juntar trozos que ya están en orden",
+  "archivos": [
+    "mezcla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ocho llegadas, y después muchas más",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 mezcla.cpp -o mezcla && ./mezcla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": " 1048576         19644962    20971520"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

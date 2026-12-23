@@ -1,0 +1,496 @@
+Esta función calcula la media de dos bytes, y alguien que la revisa ha escrito al lado: «Esto desborda. 200 y 100 suman 300, y en un `uint8_t` caben 255».
+
+<Codigo ejemplo="investigar-una-duda/media" archivo="media.c" region="media" />
+
+Quien la escribió contesta que lleva dos años funcionando. Cada uno dice algo que sabe y ninguno ha contestado al otro. Uno habla de una regla que cree recordar y el otro, de unas cuantas veces en las que no pasó nada, así que podrían seguir toda la tarde sin que ninguno convenciera al otro.
+
+En este capítulo vas a contestar a cuatro dudas como esta. Las respuestas valen de poco fuera de aquí. Lo que se queda es la manera de llegar a ellas, que es la misma con la que está escrito el resto del libro.
+
+## Una pregunta que se pueda contestar
+
+<Desarrolla tema="una-pregunta-comprobable" />
+
+«Esto desborda» no se puede comprobar, porque no dice qué tendría que verse. «¿Cuánto devuelve `media(200, 100)`?» sí. Nombra la función, trae los datos y tiene una sola respuesta buena.
+
+Antes de mirarla hay que escribir la que uno espera, y por qué. Parece un trámite, pero quien no lo hace mira el resultado, le parece natural y sigue adelante sin enterarse de que esperaba otra cosa, que es justo donde había algo que aprender.
+
+Para ti va con otra función al lado, que solo suma:
+
+<Codigo ejemplo="investigar-una-duda/media" archivo="media.c" region="suma" />
+
+<Predice id="la-media" pregunta="¿Qué devuelven `media(200, 100)` y `suma(200, 100)`?">
+  <Opcion>22 y 44</Opcion>
+  <Opcion correcta>150 y 44</Opcion>
+  <Opcion>150 y 300</Opcion>
+  <Respuesta>
+  <Salida ejemplo="investigar-una-duda/media" paso="ejecuta" />
+
+  La suma es la misma en las dos funciones. En `media`, el 300 llega entero a la división. En `suma` hay que devolverlo en un byte, y se queda en 44.
+
+  </Respuesta>
+</Predice>
+
+Ya se sabe qué ha hecho este programa, en este ordenador y con este compilador, y todavía no se sabe por qué ni si en otro sitio haría lo mismo. Hay motivos para dudar, porque la misma fórmula en Rust, con los mismos tipos y los mismos números, hace esto:
+
+<Salida ejemplo="investigar-una-duda/media" paso="rust" />
+
+Eso es con `rustc` sin más. Si se le pide que optimice, con `-O`, el programa no se para:
+
+<Salida ejemplo="investigar-una-duda/media" paso="rust-o" />
+
+Rust suma en un byte de verdad, y según cómo se compile avisa o devuelve el 22 que C no da.
+
+Pensar en los bytes no basta, entonces. Hay que preguntar a quien decide lo que significa una suma en C.
+
+## Quién tiene la última palabra
+
+<Desarrolla tema="que-fuente-manda" />
+
+Las dudas sobre un programa de C se contestan en tres sitios. La norma dice qué significa el lenguaje. La <T id="abi">ABI</T> del sistema fija lo que la norma deja abierto y hace falta para que se entiendan dos programas compilados por separado. Y lo que no dice ninguna de las dos lo decide cada compilador.
+
+<Comparativa titulo="Tres dudas y quién las contesta">
+
+| Duda | Quién manda | Hasta dónde vale la respuesta |
+| --- | --- | --- |
+| Cuánto da `(a + b) / 2` | La norma de C <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.1, p. 47" /> | En cualquier compilador de C |
+| Dónde va cada campo de una `struct` | La ABI <F id="system-v-2025-amd64-psabi" en="§3.1.2, p. 19" /> | En los que siguen esa ABI |
+| Con qué instrucciones se suma | El compilador <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.1.2.4, p. 14" /> | Hasta que cambie la versión o una opción |
+
+</Comparativa>
+
+La norma remite a veces a los otros. Hay cosas que cada implementación elige, con la obligación de explicar en su documentación qué ha elegido. A eso lo llama *implementation-defined* <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.1, p. 3" />. Y hay programas de los que no dice nada, *undefined behavior* <F id="04-especificacion-2024-wg14-c23-n3220" en="§3.5.3, p. 4" />. Que no diga nada también es una respuesta, y más adelante hará falta.
+
+El error corriente es preguntar en un sitio y dar la respuesta como si viniera de otro. «Lo he probado con GCC y va bien» contesta a lo que hace GCC. Si la duda era qué garantiza C, sigue sin contestar.
+
+La de la media es de las primeras. Toca leer.
+
+## Encontrar la regla
+
+<Desarrolla tema="buscar-en-la-norma" />
+
+El borrador de C23 tiene más de setecientas páginas y casi nadie lo ha leído seguido. Se usa como un diccionario. Lo primero que hace falta es saber cómo llama a lo que buscas, y para eso están las definiciones, en el apartado 3, y el índice alfabético del final. En el índice hay una entrada, *integer promotion*, con siete páginas. La segunda es la 47, y ahí está la regla. Si todos los valores de un tipo caben en un `int`, el valor se convierte en `int` antes de operar con él <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.1.1, p. 47" />.
+
+Un `uint8_t` llega a 255 y cabe, así que `a` y `b` pasan a `int`. La suma es una suma de `int`. Lo más que puede dar son 510, que caben en el `int` más pequeño que se permite, de 16 bits <F id="04-especificacion-2024-wg14-c23-n3220" en="§5.2.5.3.2, p. 23" />. Dividida entre dos vuelve a caber en un byte. La función está bien, y lo está con cualquier par de bytes y con cualquier compilador.
+
+La primera página de la entrada del índice, la 15, trae un ejemplo con dos `char` que se suman, y es nuestro caso casi con las mismas letras. Un ejemplo ayuda a leer. La regla es la otra. En este documento, los ejemplos están para ilustrar y las notas al pie, para recalcar consecuencias de lo que ya se ha dicho <F id="04-especificacion-2024-wg14-c23-n3220" en="Introducción, párr. 4" />.
+
+Lo que obliga se reconoce por un verbo, *shall*. Si un programa incumple uno de esos «tiene que» y no está en un apartado de restricciones, su comportamiento queda sin definir <F id="04-especificacion-2024-wg14-c23-n3220" en="§4, párr. 1 y 2" />. No hace falta que el texto lo repita allí.
+
+Cuando no se sabe ni cómo se llama lo que se busca, se puede empezar por el anexo J. Junta en listas todo lo que no está especificado, lo que no está definido y lo que elige cada implementación, y al lado de cada cosa pone el apartado del que sale. Es un resumen. Una vez encontrada la línea hay que ir al apartado.
+
+## Lo que ha entendido el compilador
+
+<Desarrolla tema="el-arbol-de-clang-como-testigo" />
+
+La norma dice lo que tiene que pasar. Para ver si este compilador lo ha entendido igual se le puede pedir el <T id="arbol-de-sintaxis-abstracta">árbol</T> que ha hecho con el programa. En Clang es la opción `-ast-dump` <F id="06-2026-clang-introduction-to-ast" en="«Examining the AST»" />, y sirve porque las conversiones que no se escriben sí están en el árbol. (`uint8_t` es otro nombre de `unsigned char`.)
+
+<RayosX id="rx-promocion-en-el-arbol" />
+
+Cada `ImplicitCastExpr` es una conversión que nadie ha escrito. Hay dos a `int`, una por cada byte, y la suma ya es de `int`. La última convierte el resultado en un byte, para devolverlo. Es lo que pone en la página 47.
+
+Queda una herramienta que parecía hecha para esto. `-Wconversion` pide al compilador que avise cuando una conversión puede perder algo. La he pasado a las dos funciones, la que está bien y la que devuelve 44:
+
+<Salida ejemplo="investigar-una-duda/media" paso="avisos" />
+
+Clang no dice nada de ninguna. GCC avisa de la línea 6, la de `media`, que da el resultado correcto con todos los bytes que existen. De la 12, que ha perdido 256, no dice una palabra. Quien solo se fíe de los avisos arreglará la que funcionaba.
+
+Un aviso sale de mirar un texto con unas cuantas reglas sencillas. Vale para saber dónde mirar. Que no salga ninguno quiere decir que ninguna de esas reglas ha saltado.
+
+## Seguir un nombre hasta el ejecutable
+
+<Desarrolla tema="mirar-el-binario" />
+
+La duda siguiente viene de un programa con cuatro partículas. Avanzan un metro en cada paso, y a los ocho pasos de edad se quitan:
+
+<Codigo ejemplo="investigar-una-duda/salto" archivo="mundo.c" />
+
+El programa sigue a la partícula 2 y escribe dónde está:
+
+<Codigo ejemplo="investigar-una-duda/salto" archivo="sigue.c" />
+
+<Salida ejemplo="investigar-una-duda/salto" paso="ejecuta" />
+
+Entre el segundo paso y el tercero ha recorrido setenta metros.
+
+Antes de buscar el salto conviene quitar de en medio una sospecha más tonta. `main` recorre las partículas hasta `cuantas`, y `quita` la cambia desde otro archivo. ¿Es la misma variable? Si alguien la hubiera declarado `static` en la cabecera, cada archivo tendría la suya, y el programa compilaría sin una queja aunque `main` no se enterase nunca de que falta una partícula.
+
+La respuesta está en los archivos compilados, y se puede ir siguiendo el nombre. `nm` escribe los <T id="simbolo">símbolos</T> de cada uno:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="objetos" />
+
+La `U` quiere decir que `sigue.o` usa `cuantas` y no la tiene. En `mundo.o` hay una `D`, que es una variable con valor inicial.{/* sin enlazar: valor inicial */} En `sigue.o`, además, tiene que haber quedado una nota de dónde escribir su dirección cuando se sepa, y `readelf` la encuentra:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="hueco" />
+
+Ya enlazado hay un solo `cuantas`, en la dirección `4090`, y las dos funciones van a él:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="ejecutable" />
+
+Y si solo se tuviera el ejecutable, la <T id="informacion-de-depuracion">información de depuración</T> diría de qué línea salió:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="dwarf" />
+
+Es la misma variable. Han hecho falta cuatro programas, y cada uno contesta a una pregunta:
+
+<Comparativa titulo="A quién preguntar por un archivo compilado">
+
+| Qué quieres saber | Con qué |
+| --- | --- |
+| Qué nombres tiene y cuáles le faltan | `nm` <F id="06-2026-gnu-binutils-manual" en="§3" /> |
+| De qué secciones está hecho, qué huecos deja y qué bibliotecas pide | `readelf` <F id="06-2026-gnu-binutils-manual" en="§15" /> |
+| Qué instrucciones hay | `objdump -d` <F id="06-2026-gnu-binutils-manual" en="§5" /> |
+| De qué línea sale una dirección | `addr2line` <F id="06-2026-gnu-binutils-manual" en="§11" /> |
+
+</Comparativa>
+
+`llvm-dwarfdump` lee lo mismo que `addr2line` y lo enseña todo, también los tipos y las variables. Para los dos hay que haber compilado con `-g`.
+
+## Dónde están los huecos
+
+<Desarrolla tema="pahole-y-la-disposicion" />
+
+Mientras se mira esto, alguien se fija en otra cosa. Los campos de una partícula suman 25 bytes, y `sizeof` dice 28. Es la tercera duda, y hay una herramienta que la contesta de una vez. `pahole` lee la información de depuración y dibuja cada `struct` con la posición y el tamaño de cada campo <F id="06-2026-pahole-man-page" en="DESCRIPTION" />:
+
+<Salida ejemplo="investigar-una-duda/huecos" paso="pahole" />
+
+Los tres que faltan están detrás de `viva`. El campo siguiente es un `int`, y tiene que empezar en un múltiplo de cuatro. `pahole` añade un consejo, *try to pack*, que se intente apretar. Lo natural es llevar `viva` al final, donde no tiene a nadie detrás.
+
+<Predice id="viva-al-final" pregunta="Si `viva` pasa a ser el último campo, ¿cuántos bytes ocupa la partícula?">
+  <Opcion>25</Opcion>
+  <Opcion>26</Opcion>
+  <Opcion correcta>28</Opcion>
+  <Respuesta>
+  <Salida ejemplo="investigar-una-duda/huecos" paso="al-final" />
+
+  Ya no hay hueco en medio y hay tres bytes de relleno al acabar. El tamaño de una `struct` tiene que ser múltiplo de su alineación, que aquí es cuatro <F id="system-v-2025-amd64-psabi" en="§3.1.2, p. 19" />. Si no, en un array la segunda partícula empezaría mal colocada.
+
+  </Respuesta>
+</Predice>
+
+Quien manda aquí es la ABI. La norma dice que puede haber bytes sin nombre entre los campos y al final <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.7.3.2, párr. 17 y 19" />, y no dice cuántos.
+
+Los compiladores también saben avisar de esto, con `-Wpadded`. He preparado dos archivos que incluyen la misma cabecera. En uno, una función escribe en `p->edad`. En el otro no se usa la partícula para nada. Con `-fsyntax-only` el compilador lee y comprueba el programa y no genera código. El número es cuántas veces ha avisado:
+
+<Salida ejemplo="investigar-una-duda/huecos" paso="avisos" />
+
+GCC avisa las cuatro veces. Clang, una sola, porque no calcula dónde va cada campo hasta que alguien lo necesita, y para saber si el programa es correcto no le hacía falta. La opción se llama igual en los dos y contesta a preguntas distintas, de modo que quien se quede con «Clang no ha avisado» creerá que esa `struct` no tiene huecos.
+
+## Parar un programa y mirar dentro
+
+<Desarrolla tema="depuradores" />
+
+El salto de la partícula no está en ningún archivo. Ocurre mientras el programa corre, y para verlo hace falta un <Define id="depurador">depurador</Define>. El manual de gdb resume lo que hace en cuatro cosas, que son arrancar un programa, pararlo donde se le diga, examinar lo que hay cuando se ha parado y cambiarlo para probar un arreglo <F id="06-2026-gdb-debugging-with-gdb" en="«Summary of gdb», p. 1" />. LLDB, el de LLVM, hace lo mismo con otras palabras. Sus órdenes son siempre un nombre, un verbo y las opciones <F id="06-2026-lldb-tutorial" en="«Command Structure»" />:
+
+| | gdb | LLDB |
+| --- | --- | --- |
+| Parar en una función | `break quita` | `breakpoint set --name quita` |
+| Empezar, y seguir después de una parada | `run`, `continue` | `run`, `continue` |
+| Quién ha llamado a quién | `backtrace` | `thread backtrace` |
+| Cuánto vale una expresión | `print cuantas` | `expression cuantas` |
+| Las variables de la función | `info locals` | `frame variable` |
+| Cambiar una | `set var cuantas = 3` | `expression cuantas = 3` |
+
+Un depurador enseña el programa compilado, que puede parecerse poco al que escribiste. He compilado este con `-O2` y lo he parado al escribir la primera línea. Desde `main`, que es quien llama a `printf`, he pedido sus variables:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="optimizado" />
+
+`sigo` sale como *optimized out*. El compilador ha visto que es siempre la misma dirección y la ha escrito en las instrucciones que la usan, así que la variable ya no está en ninguna parte y el depurador no tiene nada que leer. Por eso, para buscar un fallo, se compila con `-g` y sin optimizar, si el fallo sigue saliendo. Si solo sale con `-O2` no queda más remedio que mirar ahí, y con la opción `-g` se puede, a medias <F id="06-2026-gdb-debugging-with-gdb" en="§4.1, p. 33, y §11, p. 199" />.
+
+## Quién ha escrito ese 92
+
+<Desarrolla tema="puntos-de-observacion" />
+
+La pregunta «¿por qué salta la partícula?» es demasiado grande. «¿Qué línea pone 92 en `sigo->x`?» se puede contestar. Lo primero es buscar en el texto los sitios en los que se toca:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="busca" />
+
+Dos líneas. La segunda solo lee. La primera escribe, y suma `vx` por un segundo, que es uno. Con lo que hay en el texto, es imposible que `x` pase de 22 a 92.
+
+<Predice id="quien-escribe" pregunta="¿Qué línea pone ahí el 92?">
+  <Opcion>La 12 de `mundo.c`, `p->x += p->vx * dt;`</Opcion>
+  <Opcion correcta>La 19 de `mundo.c`, `mundo[cual] = mundo[--cuantas];`</Opcion>
+  <Opcion>Ninguna del programa. Alguien ha escrito fuera de su sitio.</Opcion>
+  <Respuesta>
+
+Al copiar una `struct` se escriben todos sus campos, y ninguno sale nombrado. La salida está un poco más abajo.
+
+  </Respuesta>
+</Predice>
+
+Buscar en el texto encuentra a quien nombra una cosa, y se puede escribir en una variable sin nombrarla. Lo que hace falta es vigilar la memoria. Es un <Define id="punto-de-observacion">punto de observación</Define>, y estas son las órdenes que le he dado a gdb:
+
+<Codigo ejemplo="investigar-una-duda/salto" archivo="vigila.gdb" />
+
+Se para en la línea 6 de `sigue.c`, cuando `sigo` ya apunta a la partícula. Ahí se le pide que vigile `sigo->x` y que solo pare si vale más de 30, porque `avanza` escribe en ese sitio en cada paso y esas paradas no interesan. Luego se le deja seguir:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="vigila" />
+
+Ha sido `quita`, con la partícula 2, que acaba de cumplir ocho pasos. La función tapa el hueco con la última de la lista, y en ese sitio de la memoria hay ahora otra partícula, la 3. A la 2 no le ha pasado nada raro. Se ha ido, y `sigo` sigue mirando donde estaba. Para seguir a una partícula hay que guardar su `id`, y el puntero no lo es.
+
+Con LLDB sale lo mismo. Los valores los escribe en hexadecimal, como están en la memoria, y `42b80000` es el 92 tal como se guarda en un `float`:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="vigila-lldb" />
+
+El valor de antes no coincide. `41a00000` es un 20, y gdb decía 23. LLDB se ha quedado con el que había al empezar, porque no apunta los cambios que la condición le manda pasar por alto.
+
+### Una cuenta que no sale
+
+La partícula 3 empezó en 90 y avanza uno en cada paso. Al acabar el tercero tendría que ir por 93, y ha escrito 92.
+
+Hay otro fallo, y estaba a la vista en el número que hemos perseguido todo el rato. El bucle iba por la casilla 2 cuando `quita` puso allí a la 3. En la vuelta siguiente pasó a la casilla 3, que ya no existe, y la partícula que se acababa de mudar se quedó un paso sin moverse. Basta con no pasar a la casilla siguiente cuando se ha quitado una:
+
+<Codigo ejemplo="investigar-una-duda/salto" archivo="turno.diff" />
+
+<Salida ejemplo="investigar-una-duda/salto" paso="turno" />
+
+La pregunta era quién escribía el 92, y ya estaba contestada. Este segundo fallo sale al preguntar si el 92 es el número que tocaba.
+
+### Cuatro sitios y ni uno más
+
+Que el programa vaya a su velocidad mientras se vigila es cosa del procesador. Los x86-64 tienen cuatro registros, de `DR0` a `DR3`, en los que se pone una dirección <F id="intel-2026-sdm-vol3a" en="§4.5.3, p. 4-5" />, y cuando una instrucción escribe allí, el procesador para el programa él solo. Una partícula entera, con sus 28 bytes, gasta los cuatro, a ocho bytes como mucho cada uno, y para vigilar algo más no queda sitio:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="demasiados" />
+
+Sin esos registros, gdb tiene que ejecutar el programa instrucción a instrucción y comprobar el valor después de cada una. El manual calcula que así va cientos de veces más despacio <F id="06-2026-gdb-debugging-with-gdb" en="§5.1.2, p. 68" />.
+
+La `-l` del `watch -l` es de *location*, sitio. Con ella, gdb calcula la expresión una vez, se queda con la dirección y la vigila pase lo que pase. Sin ella vigila la expresión, y la expresión vale mientras existan sus variables. Aquí se pide `watch p->x` desde dentro de `avanza`, y `p` desaparece al volver:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="sin-l" />
+
+En cuanto acaba la función, el encargo se borra. Si se busca a quien escribe en un sitio desde cualquier parte del programa, hace falta la `-l`.
+
+## Preguntar mientras corre
+
+<Desarrolla tema="sanitizadores-como-instrumento" />
+
+En la predicción de antes había una tercera opción, que alguien hubiera escrito fuera de su sitio. Es una sospecha razonable en C, y se puede descartar. Un <T id="sanitizador">sanitizador</T> es una opción del compilador que añade comprobaciones al programa. Cada uno mira una cosa:
+
+<Comparativa titulo="Qué le puedes preguntar a cada sanitizador">
+
+| Sanitizador | Qué busca | Cuánto más tarda el programa |
+| --- | --- | --- |
+| ASan | Accesos fuera de un objeto, o a uno que ya no existe <F id="04-especificacion-2025-clang-asan" en="«Introduction»" /> | El doble <F id="04-especificacion-2025-clang-asan" en="«Introduction»" /> |
+| MSan | Decisiones con valores que nadie ha escrito <F id="04-especificacion-2025-clang-msan" en="«Introduction»" /> | El triple <F id="04-especificacion-2025-clang-msan" en="«Introduction»" /> |
+| TSan | <T id="carrera-de-datos" adelanto="dos hilos tocan lo mismo a la vez y al menos uno escribe">Carreras de datos</T> entre hilos <F id="06-2026-clang-thread-sanitizer" en="«Introduction»" /> | De 5 a 15 veces <F id="06-2026-clang-thread-sanitizer" en="«Introduction»" /> |
+| UBSan | Desbordamientos con signo y otras operaciones sin definir <F id="04-especificacion-2025-clang-ubsan" en="«Introduction»" /> | Poco más <F id="04-especificacion-2025-clang-ubsan" en="«Introduction»" /> |
+
+</Comparativa>
+
+He compilado el programa de las partículas con el primero y el último:
+
+<Salida ejemplo="investigar-una-duda/salto" paso="sanitizadores" />
+
+Ni una queja, y la partícula salta igual. Los sanitizadores tienen razón. `quita` escribe dentro de su array y `sigo` apunta a un objeto que existe. El programa está bien hecho como programa de C, y hace dos cosas que nadie quería. Eso no lo puede saber una herramienta, porque nadie se lo ha contado.
+
+### Lo que quiere decir que no digan nada
+
+La cuarta duda es la que más se parece a un fallo del compilador. Esta función dice si a una cuenta le cabe uno más:
+
+<Codigo ejemplo="investigar-una-duda/cabe" archivo="cabe.c" />
+
+La he llamado con el mayor `int` que hay, desde dos compiladores y con dos niveles de optimización:
+
+<Salida ejemplo="investigar-una-duda/cabe" paso="cuatro" />
+
+Clang se contradice a sí mismo. La sospecha es que la suma se desborda, y UBSan está para eso. Primero, con dos números corrientes:
+
+<Salida ejemplo="investigar-una-duda/cabe" paso="pequenos" />
+
+Nada. Y con el mayor:
+
+<Salida ejemplo="investigar-una-duda/cabe" paso="mayor" />
+
+La función es la misma las dos veces. Un sanitizador habla de lo que ha pasado en esa ejecución y con esos datos, y de los que no se han probado no sabe nada.
+
+GCC tiene el mismo sanitizador, y se pide con la misma opción <F id="06-2026-gcc-instrumentation-options" en="`-fsanitize=undefined`" />. Le doy el mismo programa y el mismo número:
+
+<Salida ejemplo="investigar-una-duda/cabe" paso="gcc-calla" />
+
+No avisa. La suma que no cabe está en el texto, el número es el que la desborda, y aun así se queda callado. El código de la función lo explica:
+
+<Salida ejemplo="investigar-una-duda/cabe" paso="gcc-codigo" />
+
+No hay ninguna suma, y tampoco ninguna comparación. GCC ha dado por hecho que un número más uno siempre es mayor, y ha escrito `mov $0x1`, devuelve un uno. Tiene permiso, porque la norma no le pide nada para el caso en que la suma no cabe, como se verá enseguida. No se ha desbordado nada porque no se ha sumado nada, y eso que le había pedido que no optimizara. El silencio de una herramienta puede venir de los datos, de la parte del programa que no se ha ejecutado o de la propia herramienta.
+
+## Quitar hasta que no sobre nada
+
+<Desarrolla tema="reducir-un-caso" />
+
+La función de arriba no se encuentra así, sola y con un número elegido. Aparece dentro de otra cosa. Este es el programa en el que estaba:
+
+<Codigo ejemplo="investigar-una-duda/reduce" archivo="grande.c" />
+
+<Salida ejemplo="investigar-una-duda/reduce" paso="distinto" />
+
+Aquí son treinta líneas y se ve cuál es. En uno de verdad serían treinta mil. Lo que se busca es un <Define id="caso-minimo">caso mínimo</Define>, un programa que siga haciendo cosas distintas y al que no se le pueda quitar nada. Con él delante se entiende el fallo, y también se puede enseñar. A quien informa de un fallo en LLVM se le pide que lo mande así <F id="06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce" en="§1, p. 1" />.
+
+Quitar líneas y volver a probar es aburrido, y lo puede hacer un programa. Se llama <Define id="reduccion-de-casos">reducción de casos</Define>. El algoritmo más conocido, `ddmin`, lo publicaron Andreas Zeller y Ralf Hildebrandt <F id="06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce" en="§3, p. 3" />:
+
+<Codigo ejemplo="investigar-una-duda/reduce" archivo="reductor.py" region="ddmin" />
+
+Parte el programa en dos trozos y prueba a quitar cada uno. Si lo que queda sigue fallando, se queda con eso y vuelve a empezar. Si no puede quitar ninguno, los hace la mitad de grandes. Acaba cuando ha probado las líneas de una en una y no sobra ninguna. Lo de «sigue fallando» lo decide una función aparte:
+
+<Codigo ejemplo="investigar-una-duda/reduce" archivo="reductor.py" region="distinto" />
+
+`ejecuta` compila el texto y devuelve lo que ha escrito el programa, o `None` si no compila. Este es el resultado:
+
+<Salida ejemplo="investigar-una-duda/reduce" paso="reduce" />
+
+Vuelve a leer `cabe_uno_mas`. Han desaparecido el `return 1;` y el `return 0;`. La función promete un `int` y no devuelve ninguno, y usar ese valor también es un comportamiento sin definir <F id="04-especificacion-2024-wg14-c23-n3220" en="J.2, (86)" />. El programa sigue escribiendo dos cosas distintas, y ahora por otro motivo. Si lo mandas así, te contestarán que a tu función le falta un `return`, y tendrán razón.
+
+El reductor ha hecho lo que se le pidió. Lo que estaba mal era la pregunta, que solo exigía que las salidas fueran distintas. Los autores de C-Reduce, un reductor para programas de C, midieron cuánto pasa esto. De 41 casos reducidos con los avisos del compilador, un analizador y Valgrind como única vigilancia, 12 acabaron con un comportamiento sin definir que los hacía inservibles <F id="06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce" en="§7.5, p. 10" />.
+
+En la mesa hay un programa de L que se desborda, y el mismo reductor con dos criterios:
+
+<Instrumento id="ins-reductor-de-casos" escena="otro-fallo" />
+
+Con el programa de C se arregla exigiendo más. Tiene que compilar sin que Clang eche en falta un `return` ni un valor inicial:
+
+<Codigo ejemplo="investigar-una-duda/reduce" archivo="reductor.py" region="sano" />
+
+<Salida ejemplo="investigar-una-duda/reduce" paso="reduce-sano" />
+
+Ahora la función está entera, y alrededor queda mucha morralla. La `struct` sin campos no se puede quitar porque la usa `total`. A `total` la llama `main`, y esa llamada no se va porque `suma` sale en un `if` vacío. Cada línea está sujeta por otra, y para quitarlas habría que irse a varios sitios a la vez. O cambiar el texto en lugar de borrarlo, que es lo que hace C-Reduce. Quita un parámetro y también lo que se le pasaba en cada llamada, o mete el cuerpo de una función donde se la llama. Sus programas salen, de media, veinticinco veces más pequeños que los de un reductor de líneas <F id="06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce" en="§1, p. 2, y §4, p. 3" />.
+
+Con veinticinco líneas se acaba a mano:
+
+<Codigo ejemplo="investigar-una-duda/reduce" archivo="minimo.c" />
+
+<Salida ejemplo="investigar-una-duda/reduce" paso="minimo" />
+
+Y ya se sabe qué buscar en la norma. Si el resultado de una operación no cabe en su tipo, el comportamiento no está definido <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 5, p. 72" />. Las dos respuestas están permitidas. Clang no tiene ningún fallo, y lo que hay que cambiar es la función, que puede preguntar `cuenta < INT_MAX` sin sumar nada. Por qué un compilador se toma esa libertad se cuenta en <C id="comportamiento-indefinido" />.
+
+<Nota titulo="Si solo falla de vez en cuando">
+
+Todo esto supone que el fallo sale cada vez. Con uno que sale una vez de cada veinte, el reductor se equivoca. Ejecuta el programa más corto, no falla y vuelve a poner unas líneas que no hacían falta, y lo mismo le pasa a quien prueba un arreglo y lo da por bueno a la primera.
+
+Lo mejor es encontrar de qué depende y fijarlo, sea la semilla de los números al azar, la hora, el orden de los hilos o los datos de entrada. Si no se puede, hay que repetir. Con un fallo que sale una vez de cada veinte, la probabilidad de no verlo en $n$ ejecuciones seguidas es $0{,}95^n$, y hacen falta noventa para que baje del uno por ciento. Con tres ejecuciones buenas no se sabe nada, porque eso pasa el 86 % de las veces aunque el fallo siga ahí.
+
+</Nota>
+
+## Escribir lo que se sabe
+
+<Desarrolla tema="lo-que-no-se-puede-concluir" />
+
+<Lamina id="lam-de-la-duda-a-la-respuesta" />
+
+Las cuatro dudas están contestadas, y falta decirlo sin pasarse. Es fácil salir de una prueba con una frase más grande que ella. A la izquierda está lo que se suele oír:
+
+| Lo que se dice | Lo que se ha comprobado |
+| --- | --- |
+| «No desborda, lo he probado» | C convierte los dos bytes en `int` antes de sumar. Clang 21 lo hace así en su árbol |
+| «El compilador no avisa» | Con `-Wconversion`, Clang 21 y GCC 15 no dicen nada de `suma`, y `suma(200, 100)` da 44 |
+| «No tiene errores de memoria, le he pasado ASan» | En esa ejecución y con esos datos, ASan no ha visto ninguno |
+| «El compilador está roto» | Con `INT_MAX`, la función desborda un `int`, y C no dice qué pasa entonces |
+
+Las de la derecha son más largas porque dicen quién lo dice, con qué versión, con qué opciones y con qué datos. Quien las lea dentro de un año sabrá si todavía le sirven.
+
+Hay una diferencia entre las pruebas y las reglas que conviene no perder. Una sola ejecución basta para tumbar un «nunca». `suma(200, 100)` dio 44, y con eso se acabó la discusión sobre si `suma` perdía algo. Para sostener un «siempre» no bastan mil ejecuciones buenas, porque la que falla puede ser la siguiente. De `media` se puede decir que nunca desborda, y se puede porque lo dice la regla. (También porque solo hay 65 536 parejas de bytes y se podrían probar todas. Casi nunca se tiene esa suerte.)
+
+Lo que no has podido averiguar también se escribe. En la segunda duda no hemos mirado qué pasa si se quitan dos partículas en el mismo paso. En la cuarta no sabemos cuántos sitios más del programa suman uno sin preguntar. Dicho así, quien siga sabe por dónde.
+
+De medir tiempos, que tiene sus propias maneras de engañar, trata <C id="medir" />. Y en el capítulo siguiente, las preguntas las hará una máquina, miles de veces, con datos que a ti no se te habrían ocurrido.
+
+## Ejercicios
+
+<Ejercicio id="signo-de-char" titulo="¿Tiene signo `char`?" tipo="lapiz">
+
+Alguien dice que `char` va de −128 a 127 y otra persona, que de 0 a 255.
+
+1. Escribe una pregunta que se pueda comprobar con un programa de cuatro líneas, y lo que esperas que salga.
+2. ¿Quién manda en esta duda? Busca en el índice de la norma o en el anexo J.
+3. Escribe la conclusión de manera que valga en un teléfono.
+
+<Pista>
+
+En el anexo J hay una lista de lo que elige cada implementación.
+
+</Pista>
+
+<Solucion>
+
+1. Por ejemplo, qué escribe este programa:
+
+<Codigo ejemplo="investigar-una-duda/signo" archivo="signo.c" />
+
+<Salida ejemplo="investigar-una-duda/signo" paso="aqui" />
+
+2. La norma dice que `char` se comporta como `signed char` o como `unsigned char`, y que elige cada implementación <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.2.5, párr. 20, y J.3" />. La ABI de x86-64 pone `char` en la misma fila que `signed char`, un byte con signo <F id="system-v-2025-amd64-psabi" en="fig. 3.1, p. 17" />. Y se puede cambiar con una opción:
+
+<Salida ejemplo="investigar-una-duda/signo" paso="cambiado" />
+
+3. Clang define una macro cuando `char` no tiene signo. En Linux sobre ARM de 64 bits, el procesador de casi todos los teléfonos, está definida:
+
+<Salida ejemplo="investigar-una-duda/signo" paso="macro" />
+
+La conclusión puede ser «en C, que `char` tenga signo depende de la plataforma. En Linux lo tiene sobre x86-64 y no lo tiene sobre ARM de 64 bits. Si importa, hay que escribir `signed char` o `unsigned char`». El −1 de la primera prueba era cierto, y en un teléfono con Android no habría salido.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="acabar-a-mano" titulo="Lo que no se va de uno en uno" tipo="instrumento">
+
+Este reductor quita las líneas de una en una. Déjalo llegar al final:
+
+<Instrumento id="ins-reductor-de-casos" escena="a-mano" />
+
+1. ¿Qué líneas sobran? Quítalas todas en una sola prueba.
+2. ¿Por qué no se podía ir ninguna sola?
+3. Para estar seguro de que no hay un programa más corto habría que probar todos los grupos de líneas. ¿Cuántos son con nueve? ¿Y con las treinta de `grande.c`?
+
+<Solucion>
+
+1. La 3, la 4, la 5, la 6 y la 8. Quedan cuatro.
+2. `total` se calcula con `precio` y `unidades`, y el `si` la usa. Al quitar una declaración, la línea que usa ese nombre deja de ser L. Y sin la primera línea del `si` sobra una llave, y sin la llave falta.
+3. Con cada línea se puede hacer una de dos cosas, dejarla o quitarla. Con nueve son $2^9 = 512$ programas, contando el que las tiene todas. Con treinta son $2^{30}$, más de mil millones, y a medio segundo cada uno se tarda más de quince años. Por eso `ddmin` se conforma con que no sobre ninguna sola.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="otro-criterio" titulo="Un criterio que parece mejor" tipo="codigo">
+
+El fallo era que la suma se desbordaba, y UBSan lo ve. Un compañero propone pedir justo eso, que las salidas sean distintas y que UBSan diga *signed integer overflow*.
+
+1. Escribe la función. `ejecuta` devuelve dos cosas, lo que el programa escribe y sus quejas.
+2. Antes de ejecutarla, di qué quedará de `cabe_uno_mas`.
+
+<Pista>
+
+Mira en qué línea está la suma, y si hace falta algo más de la función para que se haga.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="investigar-una-duda/reduce" archivo="reductor.py" region="desborda" />
+
+<Salida ejemplo="investigar-una-duda/reduce" paso="reduce-desborda" />
+
+Se han vuelto a ir los dos `return`. La suma está en la condición del `if`, y se desborda aunque la función no devuelva nada. El programa cumple las dos cosas que se le pedían, y ninguna es que las salidas sean distintas *porque* la suma se desborda. Para acercarse a eso hay que cerrar los otros caminos uno por uno, como hacía `distinto_y_sano`. Lo mejor es juntar los dos criterios y, cuando acabe, leer lo que ha quedado.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="plan-de-una-duda" titulo="En el servidor sale distinto" tipo="diseno">
+
+Te llega este mensaje: «Desde que hemos cambiado de biblioteca, el informe del lunes no cuadra. En mi portátil sale 1204,50 y en el servidor 1204,49. Creo que el servidor está mal».
+
+1. Escribe tres preguntas que se puedan contestar, y en qué orden las harías.
+2. De cada una di quién manda y con qué mirarías.
+3. ¿Qué tendría que salir para que la culpa fuera del servidor?
+
+<Solucion>
+
+1. Una posibilidad:
+   - ¿Los dos ejecutan el mismo programa, con la misma biblioteca y los mismos datos? Va la primera porque cuesta un minuto y suele ser esto.
+   - Con los mismos datos, ¿cuál es la primera cuenta que da distinto? El informe tiene miles y el mensaje solo habla de la última.
+   - En esa cuenta, ¿qué resultado es el correcto?
+2. En la primera mandan los propios archivos. Se comparan los ejecutables y los datos byte a byte, y se mira con `readelf` qué bibliotecas piden. En la segunda se escriben los valores intermedios en los dos sitios con todas sus cifras y se busca la primera diferencia, partiendo por la mitad, o se reducen los datos hasta que quede la línea del informe que lo provoca. En la tercera manda la norma que diga cómo se redondea, y si es dinero, seguramente un contrato o una ley.
+3. Que con el mismo programa, la misma biblioteca y los mismos datos diera algo que las reglas no permiten. Si las reglas permiten los dos resultados, como pasa a veces con la <C id="coma-flotante">coma flotante</C>, no está mal ninguno de los dos, y lo que falla es haber supuesto que serían iguales.
+
+</Solucion>
+
+</Ejercicio>

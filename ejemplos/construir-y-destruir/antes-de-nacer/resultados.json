@@ -1,0 +1,45 @@
+{
+  "id": "construir-y-destruir/antes-de-nacer",
+  "huella": "b1cd86376c9055943703ad09a5233b63ee393a4c0cf76d88ab84f9043d3b8ab1",
+  "huellas": {
+    "manifiesto": "76db97ac5517c809e8fe3d52be1b68fac1c1bc50294b1f769c5107a3f9e203d5",
+    "archivos": [
+      {
+        "nombre": "ceros.cpp",
+        "huella": "f4fa8e1729e42312377bea6b928736eea0ed342464fd598cf2e1eb2420a1e940"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:23:05.758Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "g++ -std=c++23 -w -O0 ceros.cpp -o ceros && ./ceros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 0\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizando",
+      "orden": "g++ -std=c++23 -w -O2 ceros.cpp -o ceros && ./ceros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 16843009\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-esa-optimizacion",
+      "orden": "g++ -std=c++23 -w -O2 -fno-lifetime-dse ceros.cpp -o ceros && ./ceros",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 0\n",
+      "errores": ""
+    }
+  ]
+}

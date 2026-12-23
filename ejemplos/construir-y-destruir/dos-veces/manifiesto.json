@@ -1,0 +1,19 @@
+{
+  "id": "construir-y-destruir/dos-veces",
+  "titulo": "Destruir a mano un objeto que se destruye solo",
+  "archivos": [
+    "dos-veces.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo",
+      "orden": "g++ -std=c++23 -Wall -Wextra dos-veces.cpp -o dos-veces && stdbuf -oL ./dos-veces",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGABRT"
+      }
+    }
+  ],
+  "determinista": false
+}

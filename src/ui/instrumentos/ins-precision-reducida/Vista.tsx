@@ -116,7 +116,7 @@ function Balance({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 function Vista({ estado, pieza }: Props) {
   return (
     <div
-      className="precision"
+      className="precision banco__desliza"
       data-escalar={estado.escalar ? '' : undefined}
       data-largos={
         1 + formatoDe(estado).exponente + formatoDe(estado).fraccion > BITS_LARGOS ? '' : undefined

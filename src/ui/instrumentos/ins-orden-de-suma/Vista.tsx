@@ -110,7 +110,7 @@ function Balance({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 function Vista({ estado, pieza }: Props) {
   return (
-    <div className="orden">
+    <div className="orden banco__desliza">
       <Arbol estado={estado} pieza={pieza} />
       <Balance estado={estado} pieza={pieza} />
     </div>

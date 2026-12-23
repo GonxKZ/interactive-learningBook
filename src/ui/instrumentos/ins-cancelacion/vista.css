@@ -1,6 +1,9 @@
 @layer componentes {
   .cancelacion {
     display: grid;
+    box-sizing: border-box;
+    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
+    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 10px);
     gap: var(--e4);
     font-variant-numeric: tabular-nums;
   }

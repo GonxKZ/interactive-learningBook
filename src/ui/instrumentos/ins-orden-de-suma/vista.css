@@ -1,6 +1,9 @@
 @layer componentes {
   .orden {
     display: grid;
+    box-sizing: border-box;
+    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
+    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 10px);
     gap: var(--e3);
     font-variant-numeric: tabular-nums;
     /* Lo que ocupan el suelo del árbol y el balance, para que todo quepa en la página. */
@@ -13,7 +16,7 @@
     --escalones: max(var(--hay-muchos), var(--estrecho));
     position: relative;
     /* Entre una planta y la siguiente tiene que caber un número, aunque la letra sea grande. */
-    block-size: max(var(--plantas) * 1.6rem, min(17rem, var(--alto-de-dibujo, 25rem) - var(--reserva)));
+    block-size: max(var(--plantas) * 1.5rem, min(17rem, var(--alto-de-dibujo, 25rem) - var(--reserva)));
     margin: 0.75rem 0.75rem calc(0.75rem + var(--escalones) * var(--bajada));
   }
 

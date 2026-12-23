@@ -81,7 +81,7 @@ function Cuenta({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 
 function Vista({ estado, pieza }: Props) {
   return (
-    <div className="cancelacion">
+    <div className="cancelacion banco__desliza">
       <Datos estado={estado} pieza={pieza} />
       <Cuenta estado={estado} pieza={pieza} />
       <p className="cancelacion__exacto" {...(estado.comparada ? pieza('comparacion') : {})}>

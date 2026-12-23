@@ -1,6 +1,9 @@
 @layer componentes {
   .precision {
     display: grid;
+    box-sizing: border-box;
+    /* Los 10 px son el margen que se toma `banco__desliza` para los contornos. */
+    max-block-size: calc(var(--alto-de-dibujo, 30rem) + 10px);
     gap: var(--e3) var(--e5);
     grid-template-columns: auto 1fr auto;
     font-variant-numeric: tabular-nums;
@@ -99,7 +102,7 @@
 
   @container vista (max-width: 27.99rem) {
     .precision {
-      gap: var(--e2);
+      gap: var(--e1) var(--e2);
     }
 
     .precision__cabecera,

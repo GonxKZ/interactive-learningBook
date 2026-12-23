@@ -1,0 +1,45 @@
+{
+  "id": "cuatro-regimenes-de-memoria/particulas",
+  "titulo": "Cien mil partículas nuevas en cada paso",
+  "archivos": [
+    "particulas.c",
+    "con-box.rs",
+    "con-rc.rs",
+    "Particulas.java",
+    "medir.py",
+    "todos.txt"
+  ],
+  "pasos": [
+    {
+      "id": "iguales",
+      "titulo": "Que todos den la misma suma",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 -DARENA particulas.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Particulas.java && for p in ./malloc ./arena ./con-box ./con-rc \"java Particulas\"; do $p; done | uniq -c",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "5 suma de las posiciones: 50000.468750"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "tabla",
+      "titulo": "Los cinco, tres veces cada uno",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 particulas.c -o malloc && gcc -std=c23 -Wall -Wextra -O2 -DARENA particulas.c -o arena && rustc --edition 2024 -O con-box.rs && rustc --edition 2024 -O con-rc.rs && javac Particulas.java && python3 medir.py 3 < todos.txt",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Rust, Rc"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

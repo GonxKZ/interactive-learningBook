@@ -2,7 +2,7 @@ Este programa de C ordena ocho notas con `qsort`, la función de ordenar de la b
 
 <Codigo ejemplo="parametrizar/notas" archivo="notas.c" resalta="4-8,11-12" />
 
-<Predice id="la-comparacion-equivocada" pregunta="Se compila con todos los avisos encendidos. ¿Qué pasa?">
+<Predice id="la-comparacion-equivocada" pregunta="Se compila con `-Wall -Wextra`. ¿Qué pasa?">
   <Opcion>No compila</Opcion>
   <Opcion>Compila con un aviso</Opcion>
   <Opcion>Compila y las ordena bien, porque un entero también cabe en un `double`</Opcion>
@@ -14,7 +14,7 @@ Este programa de C ordena ocho notas con `qsort`, la función de ordenar de la b
   </Respuesta>
 </Predice>
 
-`qsort` ha hecho su trabajo. Ha preguntado cuál de cada dos iba antes y ha hecho caso de las respuestas, que eran absurdas. Nadie ha comparado el tipo del array con el de la función, porque en la llamada no queda escrito ninguno de los dos.
+`qsort` ha hecho su trabajo. Ha preguntado cuál de cada dos iba antes y ha hecho caso de las respuestas, que eran absurdas. Nadie ha comparado el tipo del array con el de la función, porque en la llamada no queda escrito ninguno de los dos. Ni siquiera `clang -Weverything`, que enciende todos los avisos que hay, dice nada de los tipos.
 
 Se puede tener una sola función que ordene cualquier cosa y que el compilador siga mirando los tipos. En este capítulo se ve cómo lo consigue C++, qué se hacía antes y qué se gana y se pierde con cada manera.
 
@@ -28,7 +28,7 @@ Se puede tener una sola función que ordene cualquier cosa y que el compilador s
 
 Un `const void *` es una dirección sin nada más. C convierte en él cualquier puntero sin que haya que escribirlo, y también al revés, así que quien escribe la comparación tiene que saber de memoria qué hay al otro lado. Si se equivoca, el compilador ve dos conversiones permitidas.
 
-La función del programa lee ocho bytes donde había cuatro. Mira dos notas a la vez, la que le han dado y la de al lado, y las toma por un único `double`. Es <T id="comportamiento-indefinido">comportamiento indefinido</T> por partida doble, porque la dirección puede no servir para un `double` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 7" /> y porque allí no hay ninguno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. UndefinedBehaviorSanitizer ve lo primero, al ejecutar:
+La función del programa lee ocho bytes donde había cuatro. Mira dos notas a la vez, la que le han dado y la siguiente, y las toma por un único `double`. Cuando le toca la última, no hay siguiente, y lee lo que haya detrás del array. Eso ya es <T id="comportamiento-indefinido">comportamiento indefinido</T>, y lo es también por otros dos motivos, porque la dirección puede no servir para un `double` <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.3.2.3, párr. 7" /> y porque allí no hay ninguno <F id="04-especificacion-2024-wg14-c23-n3220" en="§6.5.1, párr. 7" />. UndefinedBehaviorSanitizer ve lo de la dirección, al ejecutar:
 
 <Salida ejemplo="parametrizar/notas" paso="vigilado" />
 
@@ -44,7 +44,7 @@ Las ha ordenado bien. El compilador sabe que en el vector hay `int`, sabe que la
 
 El mensaje es feo y sale de un archivo que no has escrito, y aun así dice lo que pasa, que había un `int` y se pedía un `const double *`.
 
-Hay otra diferencia, y es la que hizo famoso a `std::sort`. `qsort` ya está compilado dentro de la biblioteca y llama a la comparación por su dirección, una vez por cada pareja que mira. Con `std::sort`, el compilador fabrica una función para ese vector y esa comparación, y puede meter la comparación dentro. Con cinco millones de enteros al azar:
+Hay otra diferencia. `qsort` ya está compilado dentro de la biblioteca y llama a la comparación por su dirección, una vez por cada pareja que mira. Con `std::sort`, el compilador fabrica una función para ese tipo de vector y ese tipo de comparación. Si la comparación es el `<` de los elementos o una lambda, sabe cuál es y la puede meter dentro. Con una función como `menor` solo sabe que recibirá la dirección de alguna, y ahí se parece más a `qsort`. Estos son cinco millones de enteros al azar, ordenados con su `<`:
 
 <Salida ejemplo="parametrizar/medir" paso="medir" />
 
@@ -110,7 +110,7 @@ Una macro no sabe nada de tipos. Cambia unas palabras por otras antes de que el 
 
 La macro repite sus parámetros, y con ellos lo que se haya escrito en la llamada. Con una variable no pasa nada, y con una función que tarda, o que escribe en un archivo, pasa dos veces. GCC y Clang lo dejan pasar sin avisar.
 
-Tampoco tiene <T id="ambito">ámbito</T>. Desde su línea hasta el final del archivo, cualquier `max(` es ella, aunque haya una función con ese nombre en otra parte:
+Tampoco tiene <T id="ambito">ámbito</T>. Desde su línea hasta un `#undef`, o hasta el final del archivo, cualquier `max(` es ella, aunque haya una función con ese nombre en otra parte:
 
 <Codigo ejemplo="parametrizar/macro" archivo="max.cpp" resalta="2,5" />
 
@@ -140,7 +140,7 @@ Aquí se han pedido dos, y se puede comprobar que son dos:
 
 <RayosX id="rx-maximo-por-tipo" />
 
-Salen de la misma línea y no comparten ni una instrucción. Una compara enteros y copia uno de los dos. A la otra le basta `maxsd`, que ya da el mayor de dos `double`. Eso es lo que `qsort` no puede hacer, porque cuando se compiló nadie sabía qué iba a ordenar.
+Salen de la misma línea y solo coinciden en el `ret` del final. Una compara enteros y copia uno de los dos. A la otra le basta `maxsd`, que ya da el mayor de dos `double`. Eso es lo que `qsort` no puede hacer, porque cuando se compiló nadie sabía qué iba a ordenar.
 
 En 1988, Stroustrup explicaba la idea diciendo que se trata de *expandir* la plantilla como una macro, una vez por cada juego de argumentos, y a continuación avisaba de que no es solo eso, porque respeta los ámbitos y la sintaxis <F id="08-paper-1988-stroustrup-parameterized-types" en="§4, pág. 3" />. A las funciones y los tipos que se escriben dejando un hueco para otro tipo se los llama <Define id="generico">genéricos</Define>, y casi todos los lenguajes con tipos tienen hoy los suyos.
 
@@ -289,7 +289,7 @@ Lo que no depende de `T` sí se mira. Si se quita la `x.` y queda la llamada sol
 
 <Salida ejemplo="parametrizar/sin-uso" paso="siempre" />
 
-En medio hay un terreno peligroso. Esta plantilla declara un array de tamaño negativo sea cual sea `T`, así que no hay ningún tipo con el que funcione:
+En medio hay un terreno peligroso. Esta plantilla declara un array de −1 elementos sea cual sea `T`, así que no hay ningún tipo con el que funcione:
 
 <Codigo ejemplo="parametrizar/sin-uso" archivo="imposible.cpp" resalta="3" />
 
@@ -301,11 +301,11 @@ Que una plantilla compile quiere decir poco mientras no se la llame. Por eso las
 
 <Desarrolla tema="genericos-antes-de-cpp" />
 
-A partir de 1973, en el MIT, el grupo de Barbara Liskov fue diseñando CLU. Querían que los tipos escritos por el programador fueran iguales que los del lenguaje, y los arrays del lenguaje llevaban un tipo dentro. Así que un tipo propio también tenía que poder llevarlo. A un `array`, a secas, lo llamaban un generador de tipos. Se le da `int` y produce el tipo `array[int]` <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, pág. 14" />.
+A partir de 1973, en el MIT, el grupo de Barbara Liskov fue diseñando CLU. Querían que los tipos escritos por el programador fueran iguales que los del lenguaje, y los arrays del lenguaje llevaban un tipo dentro. Así que un tipo propio también tenía que poder llevarlo. A un `array`, a secas, lo llamaban un generador de tipos. Se le da `int` y produce el tipo `array[int]` <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, pág. 13" />.
 
-Se encontraron con el problema de los requisitos. Para saber si algo está en un conjunto hay que poder comparar, y no todos los tipos se comparan. Al principio pensaban mirarlo al ejecutar. Lo que acabaron haciendo, y publicaron en 1977 <F id="08-ref-1977-liskov-abstraction-clu" en="el artículo" />, es una cláusula `where` en la que se escribe qué operaciones tiene que tener el tipo. Dentro del módulo solo se pueden usar esas, y al ponerle un tipo concreto el compilador comprueba que las tenga <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, pág. 14" />.
+Se encontraron con el problema de los requisitos. Para saber si algo está en un conjunto hay que poder comparar, y no todos los tipos se comparan. Al principio pensaban mirarlo al ejecutar. Lo que acabaron haciendo, y publicaron en 1977 <F id="08-ref-1977-liskov-abstraction-clu" en="el artículo" />, es una cláusula `where` en la que se escribe qué operaciones tiene que tener el tipo. Dentro del módulo solo se pueden usar esas, y al ponerle un tipo concreto el compilador comprueba que las tenga <F id="05-1992-liskov-hopl2-history-of-clu" en="§3.7, pág. 13" />.
 
-Por otro camino, en 1978 Robin Milner explicó cómo se podía escribir una función sin poner ningún tipo y que el compilador encontrara el más general que le va <F id="05-1978-milner-theory-of-type-polymorphism" en="pág. 348" />. Era lo que hacía ya ML, un lenguaje en el que nadie tiene que declarar huecos. Ada puso los suyos con la palabra `generic`, y en ella cada versión hay que pedirla antes de usarla.
+Por otro camino, en 1978 Robin Milner explicó cómo se podía escribir una función sin poner ningún tipo y que el compilador encontrara el más general que le va <F id="05-1978-milner-theory-of-type-polymorphism" en="pág. 352" />. Era lo que hacía ya ML, un lenguaje en el que nadie tiene que declarar huecos. Ada puso los suyos con la palabra `generic`, y en ella cada versión hay que pedirla antes de usarla.
 
 En <Hito id="ms-1988-cpp-templates-stl">1988</Hito>, C++ no tenía nada de eso, y por no tenerlo tampoco tenía una buena biblioteca de listas y vectores. Bjarne Stroustrup presentó en un congreso una propuesta que empezaba comparando dos caminos <F id="08-paper-1988-stroustrup-parameterized-types" en="§1, pág. 1" />. El de Smalltalk es guardar objetos de cualquier clase y mirar al ejecutar qué son. Es muy flexible, sale caro y el compilador no puede avisar de los errores. El de CLU es pasar los tipos como argumentos y comprobarlos al compilar, y en los lenguajes que lo habían seguido había dado herramientas lentas y complicadas.
 
@@ -378,7 +378,7 @@ Fíjate en quién sabe el tipo, si quien escribe la función o quien la llama, y
 
 <Solucion>
 
-1. `void *` y una función para comparar, como `qsort`. Cuando la biblioteca se compila, los tipos aún no existen, y las plantillas necesitarían su código fuente.
+1. `void *` y una función para comparar, como `qsort`. En C no hay plantillas, y una macro obligaría a entregar el código. Cuando la biblioteca se compila, los tipos aún no existen.
 2. Dos funciones que se llamen igual. Se leen antes que una plantilla. `maximo(1, 2.5)` tampoco compila así, y el mensaje habla de dos funciones que tienes a la vista.
 3. Una plantilla.
 4. Una función para enteros. Con `void *` se paga una llamada por la dirección cada vez, y con una macro alguien acabará escribiendo `MAX(i++, j)`.
@@ -441,7 +441,7 @@ Mide `qsort` y `std::sort` con un millón de `int`, con un millón de `double` y
 
 <Pista>
 
-En las fichas, comparar cuesta lo mismo que con enteros, y mover un elemento cuesta más. Pregúntate cuál de las dos funciones sabe, al compilarse, cuánto mide lo que mueve.
+Mover una ficha cuesta más que mover un entero. Una manera de no moverlas es ordenar una lista con sus direcciones. Piensa qué se gana con eso y dónde queda entonces cada ficha que hay que mirar.
 
 </Pista>
 
@@ -451,9 +451,15 @@ En las fichas, comparar cuesta lo mismo que con enteros, y mover un elemento cue
 
 <Salida ejemplo="parametrizar/grandes" paso="grandes" />
 
-Lo que se suele esperar es que con las fichas las dos se acerquen, porque mover 64 bytes tapa lo que cuesta la llamada. <Epi c="observacion">Aquí ha salido al revés, y es donde más se separan.</Epi> `qsort` recibe el tamaño como un número más y tiene que mover los bytes de una manera que valga para cualquiera. La función que sale de `std::sort` se compila sabiendo que son 64, y los copia con unas pocas instrucciones.
+Lo que se suele esperar es que con las fichas las dos se acerquen, porque mover 64 bytes tapa lo que cuesta la llamada. <Epi c="observacion">Aquí ha salido al revés, y es donde más se separan.</Epi> Para saber por qué hay que mirar qué fichas se comparan. Este programa apunta las direcciones que recibe cada comparación y cuenta en cuántas están las dos cerca de las de la vez anterior:
 
-Estos números son de una máquina y de una biblioteca. Si los tuyos son otros, cuenta cuántas veces se llama a la comparación en cada caso antes de sacar conclusiones, porque ni la norma de C ni la de C++ dicen con qué algoritmo se ordena, y puede que no sea el mismo.
+<Codigo ejemplo="parametrizar/grandes" archivo="vecinas.cpp" resalta="16-25,41,45-48" />
+
+<Salida ejemplo="parametrizar/grandes" paso="vecinas" />
+
+<Epi c="observacion">Hasta 32 bytes, el `qsort` de la glibc 2.43 mueve los elementos. A partir de ahí ordena una lista de direcciones y deja las fichas en su sitio hasta el final.</Epi> Mover una dirección es más barato que mover 64 bytes. Pero las fichas que tocan juntas están repartidas por toda la memoria, y casi cada comparación tiene que ir a buscarlas lejos. `std::sort` sí mueve los 64 bytes, y lo que compara después lo tiene al lado.
+
+Ni la norma de C ni la de C++ dicen con qué algoritmo se ordena, y con otra biblioteca puede salir otra cosa. Por qué cuesta tanto ir a buscar un dato que no está cerca se cuenta en <C id="cache">El muro de memoria</C>.
 
 </Solucion>
 
@@ -488,7 +494,7 @@ Con `int` compila y tira los decimales, que en una media es casi siempre un erro
 
 <Salida ejemplo="parametrizar/ejercicios" paso="media" />
 
-Con un vector vacío se divide entre cero. Para `double` da un NaN, y para `int` es comportamiento indefinido, así que el comentario tiene que decir que el vector no puede estar vacío. Con `std::string` no compila, y el error habla de una división que quien llama no ha escrito:
+Con un vector vacío se divide entre cero. Para la norma es comportamiento indefinido con cualquier tipo <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.5, párr. 4" />. En la práctica, los `double` de casi todos los ordenadores dan un NaN y el `int` suele parar el programa. El comentario tiene que decir que el vector no puede estar vacío. Con `std::string` no compila, y el error habla de una división que quien llama no ha escrito:
 
 <Salida ejemplo="parametrizar/ejercicios" paso="media-texto" />
 

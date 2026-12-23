@@ -26,7 +26,7 @@ export default definirTermino({
     },
     cpp: { como: 'Con plantillas.', codigo: 'template <typename T>\nT maximo(T a, T b);' },
     java: {
-      como: 'Los tipos se escriben entre `<` y `>`. Solo pueden ser clases, y en el programa compilado hay un único código para todos.',
+      como: 'Los tipos se escriben entre `<` y `>`. No valen los primitivos, como `int`, y en el programa compilado hay un único código para todos.',
       codigo: 'static <T extends Comparable<T>> T maximo(T a, T b)',
     },
     python: {
@@ -45,5 +45,5 @@ export default definirTermino({
       explicacion: 'Lo que la teoría llama polimorfismo paramétrico, los lenguajes lo ofrecen con genéricos.',
     },
   ],
-  citas: [{ recurso: '05-1992-liskov-hopl2-history-of-clu', lugar: '§3.7, pág. 14' }],
+  citas: [{ recurso: '05-1992-liskov-hopl2-history-of-clu', lugar: '§3.7, pág. 13' }],
 });

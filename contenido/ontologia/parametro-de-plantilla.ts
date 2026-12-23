@@ -25,7 +25,7 @@ export default definirTermino({
       codigo: 'template <typename T, int N>',
     },
     java: {
-      como: 'Un nombre entre `<` y `>`. Solo pueden ser tipos, y de los que son clases.',
+      como: 'Un nombre entre `<` y `>`. Solo pueden ser tipos, y no valen los primitivos, como `int`.',
       codigo: 'class Caja<T>',
     },
     python: { como: 'Solo en las anotaciones.', codigo: 'def primero[T](v: list[T]) -> T:' },

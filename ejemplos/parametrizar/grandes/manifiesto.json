@@ -3,7 +3,8 @@
   "titulo": "Ordenar elementos de tres tamaños",
   "determinista": false,
   "archivos": [
-    "grandes.cpp"
+    "grandes.cpp",
+    "vecinas.cpp"
   ],
   "pasos": [
     {
@@ -14,6 +15,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "Ficha, 64 bytes"
+        }
+      }
+    },
+    {
+      "id": "vecinas",
+      "titulo": "Cuántas comparaciones miran fichas vecinas a las de antes",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra vecinas.cpp -o vecinas && ./vecinas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "36 bytes: qsort"
         }
       }
     }

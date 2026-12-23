@@ -1,16 +1,20 @@
 {
   "id": "parametrizar/grandes",
-  "huella": "79d5bb520532cf44e851eaa66fc5dc3d8fa35cb1c1b30f20421145a2c81c2d3c",
+  "huella": "4760e30adf5f8f8514fb248dbbf5ced89052e726e17275a9f49ab24482431bea",
   "huellas": {
-    "manifiesto": "780a8f059e826000ad82435813d028a62fb147d7cf9154125eaf8c71f4b60e5c",
+    "manifiesto": "eab507730b9808c66837baa56cf9f7cfb266f498cfd01803e99f9091f7c9b1c7",
     "archivos": [
       {
         "nombre": "grandes.cpp",
         "huella": "18cac670077a3ce9b599f28b3c3c37b97ad731109fd5d93b90c65b4d97ed4e01"
+      },
+      {
+        "nombre": "vecinas.cpp",
+        "huella": "78c95c18f6ea38ec0fdd8983d9500b592de1fb28d58d7fdda8567c8247e6910b"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:11:15.314Z",
+  "ejecutado": "2026-12-23T09:49:33.709Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -21,7 +25,7 @@
     "megahercios": 1397,
     "megaherciosPermitidos": 4001,
     "turbo": true,
-    "carga": 48.75
+    "carga": 45.59
   },
   "pasos": [
     {
@@ -29,7 +33,15 @@
       "orden": "g++ -std=c++23 -O2 -Wall -Wextra grandes.cpp -o grandes && ./grandes",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "int                qsort  370 ms   sort  168 ms   2.2\ndouble             qsort  406 ms   sort  217 ms   1.9\nFicha, 64 bytes    qsort  978 ms   sort  211 ms   4.6\n",
+      "salida": "int                qsort  387 ms   sort  180 ms   2.2\ndouble             qsort  454 ms   sort  238 ms   1.9\nFicha, 64 bytes    qsort  986 ms   sort  214 ms   4.6\n",
+      "errores": ""
+    },
+    {
+      "id": "vecinas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra vecinas.cpp -o vecinas && ./vecinas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 8 bytes: qsort  96 %, std::sort  62 %\n32 bytes: qsort  96 %, std::sort  62 %\n36 bytes: qsort  10 %, std::sort  62 %\n64 bytes: qsort  10 %, std::sort  62 %\n",
       "errores": ""
     }
   ]

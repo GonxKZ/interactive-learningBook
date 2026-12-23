@@ -1,0 +1,41 @@
+{
+  "id": "structs-por-dentro/volcar",
+  "huella": "f71cf25de4f44cb651b810ee27f81ff73e2e94e95708c6ce7729e2ce5849dd96",
+  "huellas": {
+    "manifiesto": "2d89aaf3c60ed5448a1f9c2f22e35a8e57ff566c4be0073edffa635ae2a091f9",
+    "archivos": [
+      {
+        "nombre": "punto.c",
+        "huella": "4947642c6ee6f377fcdc21473fb631ef9cdaef344a9d6054198fa8af83b5971a"
+      },
+      {
+        "nombre": "portatil.c",
+        "huella": "ffb8151a444360262940643cdb859b3c4d36225a82a417b1a97acce7c37b38bc"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:47:01.023Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "volcados",
+      "orden": "for m in x86_64-linux-gnu i386-linux-gnu s390x-linux-gnu; do clang -std=c23 -target $m -c punto.c -o p.o && llvm-objcopy-21 -O binary -j .data p.o p.bin && echo $m && xxd p.bin; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86_64-linux-gnu\n00000000: 7200 0000 0000 0000 0000 0000 0000 f83f  r..............?\n00000010: 0201 0000 0000 0000                      ........\ni386-linux-gnu\n00000000: 7200 0000 0000 0000 0000 f83f 0201 0000  r..........?....\ns390x-linux-gnu\n00000000: 7200 0000 0000 0000 3ff8 0000 0000 0000  r.......?.......\n00000010: 0000 0000 0000 0102                      ........\n",
+      "errores": ""
+    },
+    {
+      "id": "campo-a-campo",
+      "orden": "gcc -std=c23 -Wall -Wextra -O0 portatil.c -o portatil && ./portatil | xxd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "00000000: 7200 0000 0000 00f8 3f02 0100 0000 0000  r.......?.......\n00000010: 00                                       .\n",
+      "errores": ""
+    }
+  ]
+}

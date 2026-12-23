@@ -1,0 +1,37 @@
+{
+  "id": "structs-por-dentro/huecos",
+  "huella": "051f58bb7b599f9568271e46a51c0f44fd9885d1243aa4a3fcf0e8b3ef376d29",
+  "huellas": {
+    "manifiesto": "648f5d45981c5f8f545b394c5221c2ed49f7835e8c3e4560f0211bfed5bd6dcf",
+    "archivos": [
+      {
+        "nombre": "huecos.c",
+        "huella": "fb548972a93ec1f799f5d3e1c9096287bba4836a0f7add6be3c30d492d03757c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T04:46:55.845Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mirar",
+      "orden": "gcc -std=c23 -g -c huecos.c && pahole -C chispa huecos.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct chispa {\n\tchar                       viva;                 /*     0     1 */\n\n\t/* XXX 7 bytes hole, try to pack */\n\n\tdouble                     x;                    /*     8     8 */\n\tchar                       clase;                /*    16     1 */\n\n\t/* XXX 7 bytes hole, try to pack */\n\n\tdouble                     y;                    /*    24     8 */\n\tint32_t                    color;                /*    32     4 */\n\n\t/* size: 40, cachelines: 1, members: 5 */\n\t/* sum members: 22, holes: 2, sum holes: 14 */\n\t/* padding: 4 */\n\t/* last cacheline: 40 bytes */\n};\n\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenar",
+      "orden": "pahole --reorganize -C chispa huecos.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct chispa {\n\tchar                       viva;                 /*     0     1 */\n\tchar                       clase;                /*     1     1 */\n\n\t/* XXX 2 bytes hole, try to pack */\n\n\tint32_t                    color;                /*     4     4 */\n\tdouble                     x;                    /*     8     8 */\n\tdouble                     y;                    /*    16     8 */\n\n\t/* size: 24, cachelines: 1, members: 5 */\n\t/* sum members: 22, holes: 1, sum holes: 2 */\n\t/* last cacheline: 24 bytes */\n};   /* saved 16 bytes! */\n",
+      "errores": ""
+    }
+  ]
+}

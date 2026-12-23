@@ -43,7 +43,7 @@ export default definirMito({
       },
     ],
   },
-  contraejemplo: { ejemplo: 'formas-de-llegar-a-un-objeto/sin-pedir', paso: 'cpp' },
+  contraejemplo: { ejemplo: 'formas-de-llegar-a-un-objeto/sin-pedir', paso: 'cpp', archivo: 'pedir.cpp' },
   queHaPasado:
     'Solo ha pedido memoria el `new`. `n` es un [[objeto|objeto]] de tipo `int`, que no es ninguna clase, y `p` es una [[instancia|instancia]] de `Particula` que está dentro del marco de `main`. Los dos desaparecen al acabar la función sin que nadie libere nada.',
   verdad:

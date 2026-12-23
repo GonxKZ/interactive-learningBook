@@ -1,0 +1,29 @@
+{
+  "id": "planificacion/porcion",
+  "huella": "836298c058c74799249fbcc582fe41be44c1a6b232643d6c719a1470574d10ba",
+  "huellas": {
+    "manifiesto": "5fd0fda05884eaec1805d35883255a789c64296e231bf524c07047715bc0909f",
+    "archivos": [
+      {
+        "nombre": "despierta.c",
+        "huella": "c02dc214367dd1f27072a1b3ffcb4a86973a62743861033c01cb1ad715ef14d1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:42:09.768Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 despierta.c -o despierta && ./despierta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con porciones de 2,8 ms llega 2.51 ms tarde\ncon porciones de 0,1 ms llega 0.08 ms tarde\n",
+      "errores": ""
+    }
+  ]
+}

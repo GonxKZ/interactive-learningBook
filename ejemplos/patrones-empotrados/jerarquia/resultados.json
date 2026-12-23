@@ -1,0 +1,57 @@
+{
+  "id": "patrones-empotrados/jerarquia",
+  "huella": "fc3cfb1d3979856d4f9c32c7cdde4d6206469bab4c7e8795d41992fdf63e78f6",
+  "huellas": {
+    "manifiesto": "e4f5cef1a48136184674a0eec7ce9b0d99a56042f05920710db166a4190a619e",
+    "archivos": [
+      {
+        "nombre": "motor.h",
+        "huella": "7cda1539fcd828d5c593ecbbadedd6732adbe02ad9b58339b13a666fc703b883"
+      },
+      {
+        "nombre": "motor.c",
+        "huella": "c82572dd08f3c1fcbd31b7a458197ba614bb1e9db505213c1361c2512234d88a"
+      },
+      {
+        "nombre": "semaforo.c",
+        "huella": "85fc3a06f90c1d86683a0974ce2e263afe72d0c560e625d7b7b83a6ca22dac24"
+      },
+      {
+        "nombre": "bombilla.c",
+        "huella": "b9065acb26b80cbf472d67991443f540cecd68acb6e980f7ff6105b10129163f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-22T05:26:06.889Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 semaforo.c motor.c -o semaforo && ./semaforo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar\n    arranca el reloj de las luces\n    enciende la roja\ntiempo\n    apaga la roja\n    enciende la verde\navería\n    apaga la verde\n    para el reloj de las luces\n    pone la ámbar a parpadear\ntiempo\nreparado\n    deja de parpadear\n    arranca el reloj de las luces\n    enciende la roja\nacaba en rojo\n",
+      "errores": ""
+    },
+    {
+      "id": "de-golpe",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 bombilla.c motor.c -o bombilla && ./bombilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar\n    arranca el reloj de las luces\n    enciende la verde\ntiempo\n    apaga la verde\n    enciende la roja\n    ¡está fundida!\n    apaga la verde\n    para el reloj de las luces\n    pone la ámbar a parpadear\nel programa cree que está en rojo\n",
+      "errores": ""
+    },
+    {
+      "id": "por-cola",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -DCOLA bombilla.c motor.c -o bombilla && ./bombilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "al empezar\n    arranca el reloj de las luces\n    enciende la verde\ntiempo\n    apaga la verde\n    enciende la roja\n    ¡está fundida!\n    apaga la roja\n    para el reloj de las luces\n    pone la ámbar a parpadear\nel programa cree que está en averiado\n",
+      "errores": ""
+    }
+  ]
+}

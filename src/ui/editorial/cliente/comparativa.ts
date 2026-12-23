@@ -62,8 +62,12 @@ class Comparativa extends HTMLElement {
     const cuerpo = tabla?.tBodies[0];
     if (marco === null || tabla === null || cuerpo === undefined) return;
     if (this.#nombre === null) {
+      // Para pasar la hoja, el libro copia la página. La copia ya trae puestos los botones y solo se mira:
+      // prepararla otra vez metería un botón dentro de otro y pondría dos flechas.
+      if (this.dataset['preparada'] !== undefined) return;
       this.#nombre = marco.getAttribute('aria-label') ?? '';
       this.#preparar(tabla, cuerpo);
+      this.dataset['preparada'] = '';
     }
     const nombre = this.#nombre;
     this.#observador ??= new ResizeObserver(() => {
@@ -98,7 +102,10 @@ class Comparativa extends HTMLElement {
       const flecha = document.createElement('span');
       flecha.className = 'ed-comparativa-flecha';
       flecha.setAttribute('aria-hidden', 'true');
-      boton.append(...cabecera.childNodes, flecha);
+      // El botón reparte a sus hijos en columnas. El rótulo va dentro de uno solo, o «Un `int` de C» serían tres.
+      const rotulo = document.createElement('span');
+      rotulo.append(...cabecera.childNodes);
+      boton.append(rotulo, flecha);
       cabecera.append(boton);
       boton.addEventListener('click', () => {
         const ahora = cabecera.getAttribute('aria-sort');

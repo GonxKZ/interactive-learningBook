@@ -121,8 +121,10 @@ describe('trocear una línea', () => {
 
 describe('lo que vale un dato grabado', () => {
   const casos: readonly (readonly [string, string | null, Valor | null])[] = [
-    ['-12', null, { clase: 'numero', numero: -12 }],
-    ['2.5e-3', null, { clase: 'numero', numero: 0.0025, real: true }],
+    ['-12', null, { clase: 'numero', numero: -12, mezclado: true }],
+    ['2.5', null, { clase: 'numero', numero: 2.5, real: true, mezclado: true }],
+    // Sin el tipo no se sabe si es ese `double` o el `float` más cercano.
+    ['2.5e-3', null, null],
     ["65 'A'", null, { clase: 'numero', numero: 65 }],
     ['true', null, { clase: 'numero', numero: 1 }],
     ['nullptr', null, { clase: 'puntero', apuntaA: null, letra: null }],
@@ -178,6 +180,13 @@ describe('calcular una expresión con lo que hay en la memoria', () => {
     ['+4', 4],
     ['1 < 2 && 3 >= 3', 1],
     ['1 > 2 || 2 <= 1', 0],
+    ['(int)3.7', 3],
+    ['(double)7 / 2', 3.5],
+    ['(unsigned char)-1 + 1', 256],
+    ['-(int)2.5 * 2', -4],
+    ['sizeof(int)', 4],
+    ['sizeof(char *)', 8],
+    ['sizeof(int) < 9', 1],
     ['x == 80 ? 1 : 2', 1],
     ['x != 80 ? 1 : 2', 2],
   ])('%s es %d', (texto, esperado) => {
@@ -241,7 +250,7 @@ describe('calcular una expresión con lo que hay en la memoria', () => {
     'x.campo',
     'lista->nadie',
     'malloc(8)',
-    '(int) y',
+    '(metros) y',
     '1 / 0',
     '1 % 0',
     '1.5 % 1',

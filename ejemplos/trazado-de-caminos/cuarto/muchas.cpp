@@ -181,7 +181,8 @@ int main() {
                             Caso{"lo mismo, sin sesgo", 32, 2, true, 1},
                             Caso{"y las de veinte fotogramas", 32, 1, false, 20},
                             Caso{"lo mismo, sin sesgo", 32, 1, true, 20}}) {
-        const int veces = caso.fotos > 1 ? 48 : 200;
+        // Con una sola casi toda la luz llega de unos pocos golpes de suerte.
+        const int veces = caso.fotos > 1 ? 48 : caso.candidatas == 1 ? 6000 : 200;
         std::vector<double> cuadrados(n), luces;
         for (int v = 0; v < veces; ++v) {
             std::vector<Reserva> reservas(n), anteriores;

@@ -19,7 +19,8 @@ import type { Estado } from '#dominio/instrumentos/ins-guion-de-enlazado/estado.
 import { examinar, nombresDeCadaSeccion } from '#dominio/instrumentos/ins-guion-de-enlazado/piezas.ts';
 import { PROGRAMAS } from '#dominio/instrumentos/ins-guion-de-enlazado/programas.ts';
 
-export type Memoria = 'flash' | 'sram' | 'fuera';
+const MEMORIAS = ['flash', 'sram', 'fuera'] as const;
+export type Memoria = (typeof MEMORIAS)[number];
 
 /** Lo que ocupa a lo alto cada cosa, en renglones. La caja son dos filas de dos partículas. */
 export const CABECERA = 1;
@@ -67,39 +68,6 @@ export function renglonesDe(partes: readonly IdPieza[]): number {
   return Math.ceil(trozos / EN_UN_RENGLON) + variables;
 }
 
-/** De qué cuelga un nombre: de una sección, de donde empieza la memoria o de donde acaba. */
-type Lugar = ConId | 'principio' | 'tope';
-
-/** Los nombres que usa el arranque y caen en esta memoria, repartidos entre sus secciones. */
-function marcasDe(
-  enlazado: Estado,
-  memoria: Memoria,
-  secciones: readonly ConId[],
-): ReadonlyMap<Lugar, readonly { readonly nombre: string; readonly alPrincipio: boolean }[]> {
-  const { enlace, configuracion } = enlazado;
-  const { pide } = PROGRAMAS[configuracion.programa];
-  const duenas = nombresDeCadaSeccion(enlazado);
-  const suyos = (enlace?.simbolos ?? [])
-    .filter(({ nombre, valor }) => pide.includes(nombre) && (memoriaDe(valor) ?? 'fuera') === memoria)
-    .toSorted((uno, otro) => uno.valor - otro.valor);
-  return Map.groupBy(
-    suyos.map(({ nombre, valor }) => {
-      const duena = secciones.find(
-        (una) =>
-          una.seccion.nombre === duenas.get(nombre) &&
-          valor >= sitioDe(una) &&
-          valor <= sitioDe(una) + una.seccion.tamano,
-      );
-      const region = DESDE[memoria];
-      const esElTope = region !== null && valor === region.desde + region.cuantos;
-      const lugar: Lugar =
-        duena ?? (esElTope ? 'tope' : (secciones.findLast((una) => sitioDe(una) <= valor) ?? 'principio'));
-      return { nombre, lugar, alPrincipio: typeof lugar !== 'string' && valor === sitioDe(lugar) };
-    }),
-    ({ lugar }) => lugar,
-  );
-}
-
 const DESDE: Readonly<Record<Memoria, { readonly desde: number; readonly cuantos: number } | null>> = {
   flash: FLASH,
   sram: SRAM,
@@ -110,6 +78,50 @@ const SECCIONES: Readonly<Record<Memoria, (estado: Estado) => readonly ConId[]>>
   sram: deLaSram,
   fuera: enOtroSitio,
 };
+
+/** De qué cuelga un nombre: de una sección, o de donde empieza la memoria, donde acaba o más allá. */
+type Lugar = ConId | 'principio' | 'tope' | 'pasado';
+
+interface Marca {
+  readonly nombre: string;
+  readonly lugar: Lugar;
+  readonly alPrincipio: boolean;
+}
+
+/** Los nombres que usa el arranque y caen en esta memoria, cada uno con lo que tiene al lado. */
+function marcasDe(
+  enlazado: Estado,
+  memoria: Memoria,
+  suyas: readonly ConId[],
+): ReadonlyMap<Lugar, readonly Marca[]> {
+  const { enlace, configuracion } = enlazado;
+  const { pide } = PROGRAMAS[configuracion.programa];
+  const duenas = nombresDeCadaSeccion(enlazado);
+  const region = DESDE[memoria];
+  const fin = region === null ? null : region.desde + region.cuantos;
+
+  const marcas = (enlace?.simbolos ?? [])
+    .filter(({ nombre }) => pide.includes(nombre))
+    .toSorted((uno, otro) => uno.valor - otro.valor)
+    .flatMap(({ nombre, valor }): readonly Marca[] => {
+      const esSuya = (una: ConId): boolean =>
+        una.seccion.nombre === duenas.get(nombre) &&
+        valor >= sitioDe(una) &&
+        valor <= sitioDe(una) + una.seccion.tamano;
+      const duena = suyas.find(esSuya);
+      const deOtra = MEMORIAS.some((otra) => otra !== memoria && SECCIONES[otra](enlazado).some(esSuya));
+      if (duena === undefined && (deOtra || (memoriaDe(valor) ?? 'fuera') !== memoria)) return [];
+      if (fin !== null && valor >= fin) {
+        const seAcabaAhi = duena !== undefined && valor === fin;
+        return [
+          { nombre, lugar: seAcabaAhi ? duena : valor === fin ? 'tope' : 'pasado', alPrincipio: false },
+        ];
+      }
+      const lugar = duena ?? suyas.findLast((una) => sitioDe(una) <= valor) ?? 'principio';
+      return [{ nombre, lugar, alPrincipio: lugar !== 'principio' && valor === sitioDe(lugar) }];
+    });
+  return Map.groupBy(marcas, ({ lugar }) => lugar);
+}
 
 /** Cómo se reparte una memoria. Las direcciones bajas van arriba, y nada está a escala. */
 export function plano(estado: Estado, memoria: Memoria): Plano {
@@ -147,5 +159,6 @@ export function plano(estado: Estado, memoria: Memoria): Plano {
   if (quedan > 0) poner({ clase: 'libre', cuantos: quedan, y, alto: LIBRE });
   marcar('tope');
   if (quedan < 0) poner({ clase: 'sobra', cuantos: -quedan, y, alto: LIBRE });
+  marcar('pasado');
   return { franjas, alto: y };
 }

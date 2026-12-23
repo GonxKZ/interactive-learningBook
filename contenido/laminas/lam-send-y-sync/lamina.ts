@@ -94,9 +94,10 @@ const piezas: readonly Pieza[] = [
     id: 'guardian',
     padre: 'solo-compartir',
     nombre: '`MutexGuard<T>`',
-    categoria: 'implementacion',
+    categoria: 'norma',
     queEs: 'Lo que devuelve `lock`. Al desaparecer, suelta el cerrojo.',
-    porQue: 'En algunos sistemas, un cerrojo lo tiene que soltar el mismo hilo que lo echó.',
+    porQue: 'En los sistemas con hilos POSIX, un cerrojo lo tiene que soltar el mismo hilo que lo echó.',
+    cita: { recurso: '10-2026-rust-std-send', lugar: '«Implementors», junto a `!Send for MutexGuard`' },
   },
   {
     id: 'ninguna',

@@ -115,7 +115,7 @@ Cambiando `Rc` por `Arc`, compila:
 
 <Salida ejemplo="hilos-en-rust/sync" paso="celda" />
 
-El otro rasgo es <Define id="sync">`Sync`</Define>, y lo tienen los tipos que varios hilos pueden mirar a la vez. Lee la penúltima nota del error. Dice que se necesita para que `&Cell<i32>` sea `Send`. Esa es la definición. Un tipo es `Sync` cuando una referencia a él se puede mandar <F id="10-2026-rust-std-sync" en="Descripción de Sync" />. No hicieron falta dos ideas, porque compartir algo es mandar su dirección.
+El otro rasgo es <Define id="sync">`Sync`</Define>, y lo tienen los tipos que varios hilos pueden mirar a la vez. Lee la segunda nota del error. Dice que se necesita para que `&Cell<i32>` sea `Send`. Esa es la definición. Un tipo es `Sync` cuando una referencia a él se puede mandar <F id="10-2026-rust-std-sync" en="Descripción de Sync" />. No hicieron falta dos ideas, porque compartir algo es mandar su dirección.
 
 La regla no estuvo desde el principio. Al buscar cómo prestar variables a otros hilos, una propuesta de 2014 vio que faltaba, y que sin ella un `Mutex` con una `&Cell` dentro no protegía nada, porque la celda se podía cambiar por fuera <F id="10-2014-rfc-0458-send-improvements" en="«Summary» y «Detailed Design»" />.
 
@@ -231,7 +231,7 @@ Es la regla de siempre, hecha para otra cosa, y protege de un fallo que en C++ s
 
 <Salida ejemplo="hilos-en-rust/mutex" paso="lectores" />
 
-Suena a que siempre es mejor si se lee mucho, y no lo es. También los lectores tienen que apuntarse al entrar y borrarse al salir, y eso es escribir en un sitio común. En la prueba de GhostCell del capítulo anterior, donde cuatro hilos solo leían, el `Mutex` ganó al `RwLock` <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§5.1" />. Cada uno entraba, leía un número y salía. `RwLock` compensa cuando los que leen se quedan un buen rato.
+Suena a que siempre es mejor si se lee mucho, y no lo es. También los lectores tienen que apuntarse al entrar y borrarse al salir, y eso es escribir en un sitio común. En la prueba de GhostCell del capítulo anterior, donde cuatro hilos solo leían, el `Mutex` ganó al `RwLock`. Cada uno entraba, leía un número y salía, y con una visita tan corta casi todo el tiempo se va en el propio cerrojo, que en el `Mutex` es más sencillo <F id="10-2021-yanovski-dang-jung-dreyer-ghostcell-icfp21" en="§5.1" />. `RwLock` puede compensar cuando los que leen se quedan un buen rato.
 
 ## Un cerrojo con marca
 
@@ -245,7 +245,7 @@ Un traspaso quita cien de una cuenta y los pone en otra. Entre las dos líneas, 
 
 El pánico destruye el guardián, y el cerrojo se abre, porque si no se abriera, los demás esperarían para siempre. Pero las cuentas se han quedado a medias, y quien entre después no tiene por qué saberlo. El `Mutex` lo apunta. Es el <Define id="envenenamiento-de-cerrojo">envenenamiento</Define>, y hace que `lock` devuelva un error a todos los que lleguen.
 
-Por eso se ve tanto `lock().unwrap()`. Quiere decir que, si otro hilo se rompió con esto en las manos, este también se rompe. Con `into_inner` se puede coger el dato y arreglarlo, si se sabe cómo. En la práctica casi nadie lo hace, según cuenta Mara Bos en su libro sobre atómicos y cerrojos <F id="10-2023-bos-basics" en="«Lock Poisoning»" />. En C++ y en Java, una excepción abre el cerrojo y no queda ninguna marca.
+Por eso se ve tanto `lock().unwrap()`. Quiere decir que, si otro hilo se rompió con esto en las manos, este también se rompe. Con `into_inner` se puede coger el dato y arreglarlo, si se sabe cómo. En la práctica casi nadie lo hace, según cuenta Mara Bos en su libro sobre atómicos y cerrojos <F id="10-2023-bos-basics" en="«Lock Poisoning»" />. En C++ con `lock_guard` y en Java con `synchronized`, una excepción también abre el cerrojo, y no queda ninguna marca.
 
 ## Un canal y un Arc hechos a mano
 
@@ -267,7 +267,7 @@ La `UnsafeCell` hace que `Hueco` no sea `Sync`, y sin la línea del `unsafe impl
 
 <Salida ejemplo="hilos-en-rust/canal" paso="dos-veces" />
 
-Queda el orden. El mensaje tiene que estar escrito antes de que el otro hilo vea el aviso, y de eso se encargan `Release` al ponerlo y `Acquire` al mirarlo.
+Queda el orden. El mensaje tiene que estar escrito antes de que el otro hilo vea el aviso, y de eso se encargan `Release` al ponerlo y `Acquire` al mirarlo. El aviso lo pone el `drop` del emisor, que se ejecuta también si se va sin enviar nada. Si solo lo pusiera `enviar`, el receptor de un emisor que se ha roto por el camino esperaría para siempre.
 
 El `T: Send` de la promesa importa tanto como lo demás. Sin él, el canal serviría para colar un `Rc` en otro hilo:
 
@@ -295,7 +295,7 @@ Las partículas del libro se mueven cada una por su cuenta. Para repartirlas ent
 
 <Salida ejemplo="hilos-en-rust/particulas" paso="particulas" />
 
-`chunks_mut` parte el vector en trozos que no se pisan, y cada hilo se lleva la `&mut` del suyo. Sale lo mismo que con un hilo, bit a bit, porque cada partícula se calcula con las mismas cuentas y en el mismo orden. Crear ocho hilos en cada paso también cuesta, y con pocas partículas se tarda más en crearlos que en moverlas.
+`chunks_mut` parte el vector en trozos que no se pisan, y cada hilo se lleva la `&mut` del suyo. Sale lo mismo que con un hilo, bit a bit, porque cada partícula se calcula con las mismas cuentas y en el mismo orden. Aquí solo se mira eso, que salga lo mismo. Que se gane tiempo depende de cuántas haya, porque crear ocho hilos en cada paso también cuesta, y mover una partícula son unas pocas sumas. No lo he medido con el equipo tranquilo, así que no des por hecho que con cien mil compense.
 
 Si cada una dependiera de la siguiente, el reparto no valdría. Esta función suaviza una fila de alturas, y en el borde de cada trozo necesita la primera del trozo de al lado:
 

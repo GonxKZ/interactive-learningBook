@@ -1,0 +1,29 @@
+{
+  "id": "deteccion-de-colisiones/atravesar",
+  "huella": "b00edaaf732e9a1ad544e22067877a0338c4b9b02533ff5076b2122ef6c26091",
+  "huellas": {
+    "manifiesto": "07d7db235d53e7625db178db0cec8c31f9df0b91130ff768c69c65dc135adad3",
+    "archivos": [
+      {
+        "nombre": "atravesar.cpp",
+        "huella": "12b88370e334801a17c1b6324066993fec34050a84b5407b49e1075c3e72504a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:50:18.484Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror atravesar.cpp -o atravesar && ./atravesar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de cada 100 pelotas, las que acaban debajo de un suelo de 10 cm\n      m/s   tal cual   de 1 metro  cuatro trozos    especulando\n        5          0            0              0              0\n       10         10            0              0              0\n       15         40            0              0              0\n       20         55            0              0              0\n       40         78           10             10              0\n       80         89           55             55              0\n      300         97           88             88              0\n",
+      "errores": ""
+    }
+  ]
+}

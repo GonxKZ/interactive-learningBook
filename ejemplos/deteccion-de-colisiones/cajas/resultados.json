@@ -1,0 +1,145 @@
+{
+  "id": "deteccion-de-colisiones/cajas",
+  "huella": "6565c5c5402ffea7927891eb63372be5152c38ad672372b04ab5c5ecd75e8b7b",
+  "huellas": {
+    "manifiesto": "fe7cda952a9a7fc0e6299cf0f09a45d4ec261e287f9581cef46dbf680b99df7b",
+    "archivos": [
+      {
+        "nombre": "caja.hpp",
+        "huella": "9f885399de9710bdb4701af47b48bee96c30f73a571d37b3a1f43dd2a6d6881f"
+      },
+      {
+        "nombre": "arbol.hpp",
+        "huella": "34f9717296b0455783dd120c20383341c093f13ddb9d3b33dacb02d50714f837"
+      },
+      {
+        "nombre": "construir.hpp",
+        "huella": "30a19f3f794a89f007b0b6816ccefafef858422e1d6c6ff79a2ab6dce2d7a34d"
+      },
+      {
+        "nombre": "parejas.cpp",
+        "huella": "61191d6cbcf3c470e51a324f7ed37081b9ea4f05f7f5512f4cc3c1fc491e51c4"
+      },
+      {
+        "nombre": "rejilla.cpp",
+        "huella": "b0fc2e3670e39a2204230f4624438f1718ab223f679b0ffcd288cd646df81af0"
+      },
+      {
+        "nombre": "arbol.cpp",
+        "huella": "5049bfb62b7a8e468552e18499e0ab52cbab88f50f38a0148fef852d8c56c18a"
+      },
+      {
+        "nombre": "azar.cpp",
+        "huella": "27f0906dfb90af2d22d1e37b2d4ecf9f34f3ae364c169bba40628e2de0c828e2"
+      },
+      {
+        "nombre": "construir.cpp",
+        "huella": "68dba256be9dd809991505a34ae7f2e889e3b97ffbcb67e8f6958667eaee36b4"
+      },
+      {
+        "nombre": "ordenada.cpp",
+        "huella": "0410c4f961a8cca7ce174ee04dbc82a37e114974653564ce94825ce9cd7b79a7"
+      },
+      {
+        "nombre": "mover.cpp",
+        "huella": "e391a53133e8cbe148e06ff3caa07f37b26fbbd0b7939095c938eeb451530dd3"
+      },
+      {
+        "nombre": "nodos.cpp",
+        "huella": "b92c441e7458537b8109a91f9bc19cb8faf7799257a5d3d865d4a117de3ade3f"
+      },
+      {
+        "nombre": "plaza.cpp",
+        "huella": "bbfa70f650d1e4b01c970ccbd4b2a668880560eeef3fcc117ca1286b34c23bac"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:57:02.660Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "parejas",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror parejas.cpp -o parejas && ./parejas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cosas:                  9000\nparejas probadas:   40495500\ncajas solapadas:        2870\nuna de cada:           14109\na 60 pasos por segundo tocan a 0.41 ns por pareja\n",
+      "errores": ""
+    },
+    {
+      "id": "rejilla",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror rejilla.cpp -o rejilla && ./rejilla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  lado  casillas   vacías  apuntes  la mayor   pruebas  repetidas\n 0.5 m    160801   120659    70553        11     55945      36707\n   1 m     40401    26152    32574        16     46999      18737\n   2 m     10201     4671    18878        24     62181      11514\n   4 m      2601      487    13440        56    121969       8291\n   8 m       676       55    11075       152    304528       6569\n  16 m       169        0    10031       404    845685       5480\n  32 m        49        0     9492      1046   2243096       4428\nparejas solapadas en todos los casos: 2870\n",
+      "errores": ""
+    },
+    {
+      "id": "plaza",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror plaza.cpp -o plaza && ./plaza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nodo 14: hijos 6 y 18, 638 m2\n  nodo 18: hijos 16 y 20, 198 m2\n    nodo 20: hijos 17 y 19, 64 m2\n      nodo 19: coche 2\n      nodo 17: coche 1\n    nodo 16: hijos 13 y 15, 54 m2\n      nodo 15: papelera\n      nodo 13: quiosco\n  nodo 6: hijos 10 y 8, 372 m2\n    nodo 8: hijos 5 y 7, 66 m2\n      nodo 7: farola 2\n      nodo 5: farola 1\n    nodo 10: hijos 2 y 12, 270 m2\n      nodo 12: hijos 9 y 11, 66 m2\n        nodo 11: farola 4\n        nodo 9: farola 3\n      nodo 2: hijos 0 y 4, 118 m2\n        nodo 4: hijos 1 y 3, 70 m2\n          nodo 3: banco 2\n          nodo 1: banco 1\n        nodo 0: fuente\ncoste: 1916 m2\n  mira 14: la toca, y apila sus hijos\n  mira 18: no la toca\n  mira 6: la toca, y apila sus hijos\n  mira 8: la toca, y apila sus hijos\n  mira 7: no la toca\n  mira 5: no la toca\n  mira 10: la toca, y apila sus hijos\n  mira 12: no la toca\n  mira 2: la toca, y apila sus hijos\n  mira 4: la toca, y apila sus hijos\n  mira 3: banco 2\n  mira 1: no la toca\n  mira 0: fuente\ncajas miradas: 13 de 21\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror arbol.cpp -o arbol && ./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nodos: 17999, de ellos 9000 hojas\nde la raíz a la hoja más honda: 22 pasos\nparejas solapadas: 2870\ncajas probadas:    399908, 44 por cosa\nun disparo de 50 m: 64 cajas miradas y 0.6 tocadas\n",
+      "errores": ""
+    },
+    {
+      "id": "azar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror azar.cpp -o azar && ./azar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     área   volumen   la tocan por m2 de área\nun cubo de 2 m    24.00m2    8.00m3    21.23 %        0.885 %\nuna puerta         4.60m2    0.20m3     4.06 %        0.883 %\nun poste           3.28m2    0.16m3     2.90 %        0.883 %\nuna losa          35.20m2    3.20m3    31.13 %        0.884 %\n",
+      "errores": ""
+    },
+    {
+      "id": "construir",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror construir.cpp -o construir && ./construir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 cosas                   m2 dentro  altura  por rayo      cuentas\npartiendo por la mitad        1077909      10      28.9         9976\npartiendo por el área          888685      13      23.6        28113\njuntando los más próximos      962618      15      25.4    166666500\nde una en una                 1036682      15      27.6        38319\nde una en una, con giros       932143      17      24.8        37675\nuna lista, sin mirar nada    87522969     999    1906.6            0\n",
+      "errores": ""
+    },
+    {
+      "id": "ordenada",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror ordenada.cpp -o ordenada && ./ordenada",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000 farolas           m2 dentro    altura mirados al meter\nrevueltas    sin giros     80474        13            31187\nrevueltas    con giros     79682        12            30969\nen orden     sin giros   2009986       500           499999\nen orden     con giros     77810        10            23911\n",
+      "errores": ""
+    },
+    {
+      "id": "margen",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mover.cpp -o mover && ./mover",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  margen     tocan el árbol      cajas miradas  parejas que pasan\n     0 m          1000 de 1000         23802                203\n  0.02 m           690 de 1000         23930                218\n  0.05 m           327 de 1000         24126                242\n   0.1 m           188 de 1000         24513                286\n   0.2 m            99 de 1000         25329                387\n   0.5 m            39 de 1000         28135                782\n     1 m            17 de 1000         35032               1731\n     2 m             6 de 1000         51827               4738\n",
+      "errores": ""
+    },
+    {
+      "id": "ajustar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror mover.cpp -o mover && ./mover x",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  segundos     solo ajustando    quitando y poniendo\n         0          229624 m2              229624 m2\n         1          266381 m2              227375 m2\n         5          697624 m2              225704 m2\n        20         3896021 m2              219366 m2\n        60         7448997 m2              219606 m2\n",
+      "errores": ""
+    },
+    {
+      "id": "nodos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror nodos.cpp -o nodos && ./nodos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con índices:        44 bytes\ncon punteros:       64 bytes\ndos cajas por nodo: 64 bytes, 64 por cosa\nel árbol de 9000:   791 kB, 1151 kB y 575 kB\nrejilla, un vector por casilla: 1099 kB\nrejilla, todo en dos arrays:    291 kB\nlíneas de caché que toca cada consulta\n  punteros, pedidos con new:  76.8\n  índices, según llegan:      67.6\n  índices, en profundidad:    48.1\n  dos cajas, según llegan:    21.7\n",
+      "errores": ""
+    }
+  ]
+}

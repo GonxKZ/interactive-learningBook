@@ -1,0 +1,39 @@
+{
+  "id": "simd-a-mano/filtro",
+  "titulo": "Quedarse con los que pasan",
+  "archivos": [
+    "filtro.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Según cuántos pasan",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 filtro.cpp principal.cpp -o filtro && ./filtro",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con salto(.|\\n)*comprimiendo +0\\.[3-6]\\d(.|\\n)*directo a la memoria +\\d\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuándo gana un filtro sin saltos?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "La parte de los números que pasa el filtro",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Los 65 536 números están al azar, y la caché de segundo nivel los contiene a ellos y al resultado."
+    ]
+  }
+}

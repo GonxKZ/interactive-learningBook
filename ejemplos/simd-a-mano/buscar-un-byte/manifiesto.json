@@ -1,0 +1,39 @@
+{
+  "id": "simd-a-mano/buscar-un-byte",
+  "titulo": "Buscar un byte",
+  "archivos": [
+    "buscar.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "De uno en uno y de ocho en ocho",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 buscar.cpp principal.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "byte a byte +.* [01]\\.\\d\\d\\nde ocho en ocho .* 0\\.[23]\\d\\nmemchr .* 0\\.0\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto se gana al mirar ocho bytes en un registro corriente?",
+    "magnitud": "Ciclos por byte",
+    "unidad": "ciclos",
+    "variable": "El largo del texto y la manera de buscar",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "El byte está siempre al final, y el texto es el mismo cada vez. El procesador se aprende los saltos."
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "simd-a-mano/indice",
+  "titulo": "El índice de 64 bytes de JSON",
+  "archivos": [
+    "indice.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mascaras",
+      "titulo": "Las máscaras, una debajo de otra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 -mpclmul indice.cpp -o indice && ./indice",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "índice: 0 1 4 5 7 8 12 13 14 28"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "texto",
+      "titulo": "El texto",
+      "orden": "./indice | head -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pie"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": true
+}

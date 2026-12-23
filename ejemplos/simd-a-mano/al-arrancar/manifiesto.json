@@ -1,0 +1,53 @@
+{
+  "id": "simd-a-mano/al-arrancar",
+  "titulo": "Una función en tres versiones",
+  "archivos": [
+    "clones.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Eligiendo una vez y eligiendo siempre",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O3 clones.cpp -o clones && ./clones",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "target_clones +0\\.[12]\\d(.|\\n)*cada número +\\d+\\.\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "simbolos",
+      "titulo": "Lo que hay en el ejecutable",
+      "orden": "nm -C clones | grep 'suma_escalada' | cut -d' ' -f2- | sed 's/(float[^)]*)//'\nreadelf -rW clones | grep -o 'R_X86_64_IRELATIV'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": ".resolver"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuánto cuesta elegir la versión de una función?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "Cuándo se elige",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Los 4096 números caben en la caché de primer nivel."
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "simd-a-mano/highway-al-arrancar",
+  "titulo": "Highway elige al arrancar",
+  "archivos": [
+    "suma.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "La misma suma en cada procesador",
+      "orden": "sobran=\"HWY_SSSE3|HWY_SSE4|HWY_AVX3_DL|HWY_AVX3_SPR|HWY_AVX10_2\"\ng++ -std=c++23 -O2 -I. -DHWY_DISABLED_TARGETS=\"($sobran)\" suma.cpp -o suma $(vectores) && ./suma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "AVX3_ZEN4 +16 carriles +0\\.[12]\\d(.|\\n)*la que elige: AVX3_ZEN4"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Qué versión elige Highway y cuánto tardan las otras?",
+    "magnitud": "Ciclos por número",
+    "unidad": "ciclos",
+    "variable": "El procesador para el que está hecha cada versión",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "A Highway se le dice cada vez que el procesador solo tiene un conjunto de instrucciones."
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "simd-a-mano/micronucleo",
+  "titulo": "El micronúcleo de una multiplicación de matrices",
+  "archivos": [
+    "micronucleo.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "ciclos",
+      "titulo": "Con distinta cantidad de acumuladores",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 micronucleo.cpp -o micronucleo && ./micronucleo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": " 1 filas.* [78]\\.\\d(.|\\n)*  4 acumuladores +(29|3\\d)\\.\\d"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "ciclos",
+    "pregunta": "¿Cuántos acumuladores hacen falta para llenar la unidad de FMA?",
+    "magnitud": "Operaciones por ciclo",
+    "unidad": "operaciones",
+    "variable": "Las filas y las columnas del trozo de resultado",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Los trozos de las dos matrices caben en la caché de primer nivel."
+    ]
+  }
+}

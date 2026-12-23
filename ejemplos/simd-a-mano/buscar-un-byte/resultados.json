@@ -1,0 +1,44 @@
+{
+  "id": "simd-a-mano/buscar-un-byte",
+  "huella": "4404677f50cfbb44f1e7bfea9bc44f92a130e2bfa03fc264f41437cfade63680",
+  "huellas": {
+    "manifiesto": "d2dbc609710c68167a37c30fb916fb7d89e7bc2f018a73595b708cc37996523d",
+    "archivos": [
+      {
+        "nombre": "buscar.cpp",
+        "huella": "6a3fc41c01df7f86783e3523635d63ed8d7f0d8ddbf126ccc042dc2a50b59bd3"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "6d0b9944c28348fb94e0cbe1776d8d3bcf0d3b5b4d127d21d873aa0ac3dc429f"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:21:07.078Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 29.95
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 buscar.cpp principal.cpp -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ciclos por byte    16    64  1024  4096\nbyte a byte       2.12  1.28  1.03  1.01\nde ocho en ocho   1.62  0.66  0.28  0.26\nmemchr            1.81  0.48  0.06  0.03\n",
+      "errores": ""
+    }
+  ]
+}

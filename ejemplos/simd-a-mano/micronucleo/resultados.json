@@ -1,0 +1,40 @@
+{
+  "id": "simd-a-mano/micronucleo",
+  "huella": "bcdf7fbabb3942f1bb864526af7e94b4ddae1d5b2daba097405f567f1c50e566",
+  "huellas": {
+    "manifiesto": "bf51a472e34c2d8e95eafb801635cb75976f71f2a12044181841981ffdbe6bc0",
+    "archivos": [
+      {
+        "nombre": "micronucleo.cpp",
+        "huella": "d43efff598e93574f9196bc9693590b4977019400da9618f3cf14cd43d33c95d"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:30:27.081Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 37.11
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 micronucleo.cpp -o micronucleo && ./micronucleo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 1 filas por 16 columnas,  1 acumuladores     7.8 operaciones por ciclo\n 2 filas por 16 columnas,  2 acumuladores    15.8 operaciones por ciclo\n 3 filas por 16 columnas,  3 acumuladores    23.4 operaciones por ciclo\n 4 filas por 16 columnas,  4 acumuladores    31.2 operaciones por ciclo\n 6 filas por 16 columnas,  6 acumuladores    31.0 operaciones por ciclo\n 6 filas por 32 columnas, 12 acumuladores    31.3 operaciones por ciclo\n12 filas por 32 columnas, 24 acumuladores    31.4 operaciones por ciclo\n14 filas por 32 columnas, 28 acumuladores    31.5 operaciones por ciclo\n16 filas por 32 columnas, 32 acumuladores    19.5 operaciones por ciclo\n",
+      "errores": ""
+    }
+  ]
+}

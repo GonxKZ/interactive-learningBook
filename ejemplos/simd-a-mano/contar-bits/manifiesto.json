@@ -1,0 +1,54 @@
+{
+  "id": "simd-a-mano/contar-bits",
+  "titulo": "Contar los unos de un array",
+  "archivos": [
+    "contar.cpp",
+    "principal.cpp",
+    "medir.hpp"
+  ],
+  "pasos": [
+    {
+      "id": "v3",
+      "titulo": "Sin AVX-512, salvo la última",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 contar.cpp principal.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "popcnt, de una en una +\\d+\\.\\d+ .*\\n.*\\n.*\\nHarley y Seal +[34]\\.\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    },
+    {
+      "id": "v4",
+      "titulo": "Con AVX-512 y `vpopcntq`",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 -mavx512vpopcntdq contar.cpp principal.cpp -o contar && ./contar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "con vectores +[12]\\.\\d+ .*\\n.*\\nHarley y Seal +[23]\\.\\d+ .*\\nvpopcntq a mano +[12]\\.\\d+"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 3072
+      }
+    }
+  ],
+  "determinista": false,
+  "medicion": {
+    "paso": "v4",
+    "pregunta": "¿Cuál es la manera más rápida de contar los unos de un array?",
+    "magnitud": "Ciclos por cada 64 bytes",
+    "unidad": "ciclos",
+    "variable": "El método, las instrucciones que hay y el tamaño del array",
+    "amenazas": [
+      "Se cuentan ciclos del núcleo, no segundos. La frecuencia a la que iba no cambia el resultado mientras los datos estén en la caché.",
+      "Había otros programas en marcha. Cada función se repite hasta que sale veinte veces con el otro hilo del núcleo parado, o durante un segundo, y se apunta la más corta.",
+      "Con 1 MiB los datos salen de la caché de segundo nivel."
+    ]
+  }
+}

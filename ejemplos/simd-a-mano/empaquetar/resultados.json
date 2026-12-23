@@ -1,0 +1,40 @@
+{
+  "id": "simd-a-mano/empaquetar",
+  "huella": "6ba21aafac6a8d602b25be460e711d417edd5daf5235f23c489ad9988a2f08f5",
+  "huellas": {
+    "manifiesto": "f1713e5f8b732bdb96793e89c5b7482f4d0a2adfedd9396123c0bfb6821d5259",
+    "archivos": [
+      {
+        "nombre": "empaquetar.cpp",
+        "huella": "c5aff93624996e6f05206bf2edbdc22347fa394d3fa822ef0e36cebb708f6215"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:21:19.132Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 50.43
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 empaquetar.cpp -o empaquetar && ./empaquetar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " 3 bits    1536 bytes en vez de 16384   2.02 ciclos por número en fila   0.182 en columna\n 7 bits    3584 bytes en vez de 16384   2.01 ciclos por número en fila   0.168 en columna\n12 bits    6144 bytes en vez de 16384   2.01 ciclos por número en fila   0.169 en columna\n20 bits   10240 bytes en vez de 16384   2.01 ciclos por número en fila   0.174 en columna\n",
+      "errores": ""
+    }
+  ]
+}

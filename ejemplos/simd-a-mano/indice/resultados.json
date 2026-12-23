@@ -1,0 +1,37 @@
+{
+  "id": "simd-a-mano/indice",
+  "huella": "5f5da95c099d4eea7628f66d195b53397d14728d1ad60ec0a37752e986e84a36",
+  "huellas": {
+    "manifiesto": "4623778cff670c437daf93d9253de2bef12fc693a8d2c8a8458db879d1d6fd24",
+    "archivos": [
+      {
+        "nombre": "indice.cpp",
+        "huella": "fb973bb035cb2dc6ad3ac85977a7c56095b1565a446b6093295ac6ffd0b7a49f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:42:37.225Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "mascaras",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v4 -mpclmul indice.cpp -o indice && ./indice",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{\"id\":7,\"pie\":\"a, \\\"b\\\": {c}\",\"xs\":[1,20,300],\"ok\":true}        \n1....1.1.....1..1......1.1.1.1....11.1..1...11....1....1........  estructurales\n.1..1...1...1.1.............1.1..1............1..1..............  comillas que cuentan\n.111....1111..11111111111111..111.............111...............  dentro de comillas\n1....1.1.....1...............1....11.1..1...11....1....1........  estructurales de verdad\n\níndice: 0 1 4 5 7 8 12 13 14 28 29 30 33 34 35 37 40 44 45 46 49 50 55\n",
+      "errores": ""
+    },
+    {
+      "id": "texto",
+      "orden": "./indice | head -1",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "{\"id\":7,\"pie\":\"a, \\\"b\\\": {c}\",\"xs\":[1,20,300],\"ok\":true}        \n",
+      "errores": ""
+    }
+  ]
+}

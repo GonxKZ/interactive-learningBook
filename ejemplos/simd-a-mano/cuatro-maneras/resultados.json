@@ -1,0 +1,107 @@
+{
+  "id": "simd-a-mano/cuatro-maneras",
+  "huella": "90bdbdda1c7a718a6571eeccac215e9c1cfa723c94aee289a934bb2e128d8e39",
+  "huellas": {
+    "manifiesto": "91b94d2db20b142c207970718ed125057a75601f0cfc869383e262032d5b40bf",
+    "archivos": [
+      {
+        "nombre": "intrinsecas.cpp",
+        "huella": "cf13e2b192bf520e0d460e93b28a17f821404fc02f265af8bedba33b7e381fb2"
+      },
+      {
+        "nombre": "highway.cpp",
+        "huella": "bfcb9d1f9480d4ac82e928c1298cf759ed74ff22d935300fe879be2f85722ee1"
+      },
+      {
+        "nombre": "agner.cpp",
+        "huella": "7407aa0b3d3b379e8ba93cdec6d8fa91c95c6d07098ecb631774695e4fc03830"
+      },
+      {
+        "nombre": "std-simd.cpp",
+        "huella": "9d39cddc9d16a515d167b129872d0fa8334125aca0a7dcb33168a0fc889d39e0"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "85c6d5fbcaee32665c8509c21c177c9d1d1bb74ad1395ca79022deb01af396b5"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "2ecb9f7a057fd2ad735e340064fdee1a7b23a91cf5ff228cee28a06e013c8771"
+      },
+      {
+        "nombre": "medir.sh",
+        "huella": "65177bf7cf1d11576926e2735f0072659d0c53b4e046012f54da7c621e56fb20"
+      },
+      {
+        "nombre": "coste.sh",
+        "huella": "27dd204e7584009887fb68428f8d975fe0c047cefd0cdf47015ae48925c6cd58"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T17:33:33.825Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.46",
+    "vectores": "Highway 1.4.0, vectorclass 2.02.03"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1401,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 61.64
+  },
+  "pasos": [
+    {
+      "id": "intrinsecas",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v4 intrinsecas.cpp principal.cpp -o suma && ./suma v4 intrinsecas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v4  intrinsecas   0.19 ciclos por número   suma 2064.1038\n",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v4 -c intrinsecas.cpp && objdump -d --no-show-raw-insn --no-addresses -M intel intrinsecas.o |\n  grep -A5 -m1 'vaddps zmm0,zmm0,ZMMWORD'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tvaddps zmm0,zmm0,ZMMWORD PTR [rax]\n\tadd    rax,0x40\n\tcmp    rdx,rax\n\tjne    <_Z4sumaPKfi+0x30>\n\tmov    eax,ecx\n\tand    eax,0xfffffff0\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-avx512",
+      "orden": "g++ -std=c++23 -O2 -march=x86-64-v3 -Wno-psabi -c intrinsecas.cpp 2>&1 | grep -m2 'error\\|note: called' | sed 's/.*avx512[a-z]*intrin.h:[0-9:]* //'",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "error: inlining failed in call to ‘always_inline’ ‘__m512 _mm512_setzero_ps()’: target specific option mismatch\nintrinsecas.cpp:5:39: note: called from here\n",
+      "errores": ""
+    },
+    {
+      "id": "ciclos",
+      "orden": "sh medir.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v2  highway       0.76 ciclos por número   suma 2064.1038\nv2  agner         0.20 ciclos por número   suma 2064.1038\nv2  std-simd      0.78 ciclos por número   suma 2064.1038\nv3  highway       0.38 ciclos por número   suma 2064.1038\nv3  agner         0.20 ciclos por número   suma 2064.1038\nv3  std-simd      0.39 ciclos por número   suma 2064.1038\nv4  intrinsecas   0.20 ciclos por número   suma 2064.1038\nv4  highway       0.20 ciclos por número   suma 2064.1035\nv4  agner         0.20 ciclos por número   suma 2064.1038\nv4  std-simd      0.20 ciclos por número   suma 2064.1038\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-aes",
+      "orden": "for mas in \"\" \"-maes -mpclmul\"; do\n  g++ -std=c++23 -O2 -march=x86-64-v4 $mas highway.cpp principal.cpp -o suma $(vectores) && ./suma v4 \"${mas:-sin -maes}\"\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "v4  sin -maes     0.76 ciclos por número   suma 2064.1038\nv4  -maes -mpclmul0.20 ciclos por número   suma 2064.1035\n",
+      "errores": ""
+    },
+    {
+      "id": "coste",
+      "orden": "bash coste.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              bytes   líneas con las cabeceras   tiempo de compilar\nintrinsecas     166                      72350                 1.0\nhighway         182                     179272                 3.2\nagner           166                      94998                 1.5\nstd-simd        182                     195714                 3.5\n",
+      "errores": ""
+    }
+  ]
+}

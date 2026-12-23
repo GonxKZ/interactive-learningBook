@@ -1,0 +1,84 @@
+{
+  "id": "indices-de-texto/sufijos",
+  "huella": "0a1a696cf9cd68c2e64f1f6ff15dd6c7d4f025cd272b74c9b46e788068c5ec46",
+  "huellas": {
+    "manifiesto": "a236223eb54a230fbd03fefd6a0bcbcc66ee4eb3a2369c1991a99bd5a6c79a17",
+    "archivos": [
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "b960fe3c0a6dec2f8f534dcba88be04e707c693d22f309bc6a9e2d06542053b2"
+      },
+      {
+        "nombre": "libro.txt",
+        "huella": "240874cb558fd5307f79596fbc7dc12dd77e92ca75ed34a8edb4f308d9e9b478"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "2d053ba75564c8d0a9b2d56d8af1dba322ddfda5d31f074db9379d8bd533899a"
+      },
+      {
+        "nombre": "repetido.cpp",
+        "huella": "44e4ea9e9cc18c87cd77cde650af817e2064e4916dee16c6ece54d834d95cc5f"
+      },
+      {
+        "nombre": "rondas.cpp",
+        "huella": "a511b4b7666bae6d2afa1eba14d137950ed17f512762f9901524043857dd8120"
+      },
+      {
+        "nombre": "sufijos.hpp",
+        "huella": "4a34bc677198a71247dd4e3bcce2c948e08b22d3fab19823944f4bc9bf3dafbe"
+      },
+      {
+        "nombre": "tiempos.cpp",
+        "huella": "f331f187169fa20bba5761362be1276c84203612e6eef96945941816b9ed340b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:19:03.341Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 64.18
+  },
+  "pasos": [
+    {
+      "id": "rondas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 rondas.cpp -o rondas && ./rondas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "letras    p  a  t  a  t  a    el orden\n     2    2  1  3  1  3  0    5  1  3  0  2  4\n     4    3  2  5  1  4  0    5  3  1  0  4  2\n\npuesto  final        comparte con el de antes\n     0  a      en 5   0\n     1  ata    en 3   1\n     2  atata  en 1   3\n     3  patata en 0   0\n     4  ta     en 4   0\n     5  tata   en 2   2\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50000 textos al azar\nórdenes distintos entre las dos maneras: 0\nletras compartidas mal contadas: 0\n200000 búsquedas, mal 0\n",
+      "errores": ""
+    },
+    {
+      "id": "repetido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 repetido.cpp -o repetido && ./repetido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "41 bytes, en 85759 y en 111235:\n« programa de verdad los datos llegan una »\nde cada 1000 trozos de 10 bytes, repetidos 203\nde cada 1000 trozos de 20 bytes, repetidos 8\nde cada 1000 trozos de 40 bytes, repetidos 0\n",
+      "errores": ""
+    },
+    {
+      "id": "tiempos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 tiempos.cpp -o tiempos && ./tiempos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "114463 letras              comparando    doblando  rondas\n4 letras al azar             51.5 ms     17.0 ms       5\neste libro                   52.6 ms     20.9 ms       6\nmedio libro, dos veces      158.7 ms     57.6 ms      16\ntodo aes                   3569.1 ms     20.7 ms      17\n",
+      "errores": ""
+    }
+  ]
+}

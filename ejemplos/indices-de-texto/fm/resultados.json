@@ -1,0 +1,96 @@
+{
+  "id": "indices-de-texto/fm",
+  "huella": "3c4e1f58fee5155a52ea303a89fc4a2c54443b23b24f01861062b5d84377a802",
+  "huellas": {
+    "manifiesto": "5d8ddcda94ef38ad94c14d07c7fc6b55e253dbcfc2ae38fb00ff7594ad88a4b1",
+    "archivos": [
+      {
+        "nombre": "compensa.cpp",
+        "huella": "61c0e0d398f39572a699d07320c11af5cb75beaf58e4d2b4203bb0d8c5797f93"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "11fbb604d64475727aed1fcd0eb4ca9a6f6745e2b441402687e2f62d233b6ecf"
+      },
+      {
+        "nombre": "fm.hpp",
+        "huella": "2ff1c9b9051cb97235c8d1fdeae06487198e0d4c337fae0162c7b83366e51d4f"
+      },
+      {
+        "nombre": "lineas.cpp",
+        "huella": "e0ebf9cb78ace9c6723c155bbbcd678adce63c2153ebeaeb50a1e1eedb6c45a4"
+      },
+      {
+        "nombre": "medir.cpp",
+        "huella": "74f27777605844e429b3917786fc240d6eca468448c4d161601690946b1d7f70"
+      },
+      {
+        "nombre": "reloj.hpp",
+        "huella": "2d053ba75564c8d0a9b2d56d8af1dba322ddfda5d31f074db9379d8bd533899a"
+      },
+      {
+        "nombre": "situar.cpp",
+        "huella": "00449a575eb6fafbb15cf07dc59b723bfe303f454219686a23f7f57c34a08e41"
+      },
+      {
+        "nombre": "sufijos.hpp",
+        "huella": "4a34bc677198a71247dd4e3bcce2c948e08b22d3fab19823944f4bc9bf3dafbe"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:20:58.422Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 67.41
+  },
+  "pasos": [
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "200000 búsquedas, mal contadas 0\n21807087 apariciones, mal situadas 0\n",
+      "errores": ""
+    },
+    {
+      "id": "compensa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 compensa.cpp -o compensa && ./compensa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 777 216 letras\nleerlo todo con memmem       24.2 ms\nordenar los finales        9299.5 ms\npreguntar al array         0.0050 ms\nsale a cuenta a partir de 384 preguntas\n",
+      "errores": ""
+    },
+    {
+      "id": "medir",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 medir.cpp -o medir && ./medir 24",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "            array de sufijos        índice FM\n    letras       KB   ciclos       KB   ciclos\n     16384       80      419        5      829\n     65536      320      529       21      831\n    262144     1280      833       85      885\n   1048576     5120     1624      341     1148\n   4194304    20480     2528     1365     2044\n  16777216    81920     3320     5461     2369\n",
+      "errores": ""
+    },
+    {
+      "id": "lineas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 lineas.cpp -o lineas && ./lineas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "    letras  array de sufijos índice FM\n     16384              24.5       21.1\n     65536              29.0       24.0\n    262144              33.0       25.4\n   1048576              37.0       26.6\n   4194304              41.1       27.6\n  16777216              45.1       28.6\n",
+      "errores": ""
+    },
+    {
+      "id": "situar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -march=x86-64-v3 situar.cpp -o situar && ./situar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "bits por letra\n  el texto, a byte por letra    8.00\n  el array de sufijos          32.00\n  el índice, para contar        2.67\n  y para decir dónde            2.50\n\nGATTACA sale 241 veces\ncontarlas cuesta           260 ciclos en total\ndecir dónde está cada una  467 ciclos\n",
+      "errores": ""
+    }
+  ]
+}

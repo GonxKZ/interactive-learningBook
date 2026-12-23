@@ -14,7 +14,7 @@ const visto = (nombre: string, valor: string): Cifra => ({
 const lamina: Lamina = {
   id: 'lam-swisstable-grupo-de-control',
   titulo: 'Un grupo de dieciséis casillas y sus bytes de control',
-  pregunta: '¿Cómo se descartan quince claves sin leer ninguna?',
+  pregunta: '¿Cómo se descartan diez claves de once sin leer ninguna?',
   omite: [
     'Es la tabla de los programas del capítulo, con los grupos alineados de dieciséis en dieciséis. La de Abseil y la de Rust tienen más detalles.',
     'Se dibuja un solo grupo. Una tabla de un millón de casillas tiene 65 536 iguales.',

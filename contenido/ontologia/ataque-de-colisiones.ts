@@ -33,5 +33,5 @@ export default definirTermino({
         'Se defiende con la misma idea, un número al azar en cada arranque que quien ataca no conoce.',
     },
   ],
-  citas: [{ recurso: 'mit-6046j-2015-lec08', lugar: 'p. 2' }],
+  citas: [{ recurso: 'mit-6046j-2015-lec08', lugar: 'pp. 2 y 3' }],
 });

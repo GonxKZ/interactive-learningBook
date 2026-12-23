@@ -72,7 +72,7 @@ describe('la memoria del programa', () => {
 
   it('lo señalado puede pasar de lo escrito, y entonces coge ceros', () => {
     const { senalados, escritos, ceros } = memoriaPartida(alFinal({ cuantos: 50 }));
-    expect(senalados).toBe(`hola⏎clave=tortilla⏎${'0'.repeat(31)}`);
+    expect(senalados).toBe(`hola⏎clave=tortilla⏎${'0'.repeat(50 - 20)}`);
     expect(escritos).toBe('');
     expect(ceros).toBe('0'.repeat(BYTES_A_LA_VISTA - 50));
   });

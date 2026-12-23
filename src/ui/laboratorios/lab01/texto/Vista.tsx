@@ -119,10 +119,12 @@ const numeroDe = (punto: number): string => codigoDe(punto).replace('U+', '');
 /** Un tipo de plomo: la letra en la cara y su número debajo. */
 function Tipo({ punto, sola = false }: { readonly punto: number; readonly sola?: boolean }) {
   const dibujo = dibujoDe(punto);
+  const cara = dibujo?.replaceAll('\\', '') ?? numeroDe(punto);
+  const deColores = CON_COLORES.test(cara) ? ' texto__emoji' : '';
   return (
     <>
-      <b data-valor className="texto__cara" data-sin-cara={dibujo === null ? '' : undefined}>
-        {dibujo === null ? numeroDe(punto) : <Escrito texto={dibujo.replaceAll('\\', '')} />}
+      <b data-valor className={`texto__cara${deColores}`} data-sin-cara={dibujo === null ? '' : undefined}>
+        {cara}
       </b>
       {!sola && dibujo !== null && <small>{numeroDe(punto)}</small>}
     </>

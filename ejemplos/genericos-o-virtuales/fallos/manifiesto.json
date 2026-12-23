@@ -14,23 +14,23 @@
     {
       "id": "fallos",
       "titulo": "Saltos mal adivinados y viajes a la memoria, con GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-9s %7s %7s\\n' '' saltos memoria; for que in plantilla variant virtual juntas; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-9s %7d %7d\\n\", q, s, m}'; done",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-18s %7s %7s\\n' '' saltos memoria; for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 1 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-18s %7d %7d\\n\", q, s, m}'; done",
       "espera": {
         "clase": "exito"
       },
       "limites": {
-        "segundos": 600
+        "segundos": 1200
       }
     },
     {
       "id": "fallos-clang",
       "titulo": "Saltos mal adivinados y viajes a la memoria, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-9s %7s %7s\\n' '' saltos memoria; for que in plantilla variant virtual juntas; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-9s %7d %7d\\n\", q, s, m}'; done",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 -g virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && printf '%-18s %7s %7s\\n' '' saltos memoria; for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do valgrind --tool=callgrind --cache-sim=yes --branch-sim=yes --toggle-collect='con_*::sumar*' --callgrind-out-file=/dev/null ./tiempo $que 1 2>&1 >/dev/null | awk -v q=$que '{gsub(\",\", \"\")} /LLd misses/ {m = $4} /Mispredicts/ {s = $3} END {printf \"%-18s %7d %7d\\n\", q, s, m}'; done",
       "espera": {
         "clase": "exito"
       },
       "limites": {
-        "segundos": 600
+        "segundos": 1200
       }
     }
   ]

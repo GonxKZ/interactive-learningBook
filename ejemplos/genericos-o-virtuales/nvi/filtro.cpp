@@ -1,4 +1,4 @@
-#include <cctype>
+#include <locale>
 #include <print>
 #include <stdexcept>
 #include <string>
@@ -24,7 +24,7 @@ private:
 
 class Mayusculas : public Filtro {
     std::string cambiar(std::string texto) override {
-        for (char& c : texto) c = char(std::toupper(c));
+        for (char& c : texto) c = std::toupper(c, std::locale{});
         return texto;
     }
 };

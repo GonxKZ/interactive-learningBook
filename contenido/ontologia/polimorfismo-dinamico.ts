@@ -15,7 +15,7 @@ export default definirTermino({
   lenguajes: {
     c: { como: 'Una tabla de punteros a función escrita a mano.' },
     cpp: { como: 'Una clase base con funciones virtuales.', codigo: 'virtual double area() const = 0;' },
-    java: { como: 'Es lo que hacen todos los métodos, salvo los `static`, los `private` y los `final`.' },
+    java: { como: 'Es lo que hacen todos los métodos, salvo los `static` y los `private`.' },
     python: { como: 'Cada llamada busca el método en el objeto. No hace falta ninguna base común.' },
     rust: { como: '`dyn Forma`, que es un puntero al dato y otro a la tabla.' },
     cuda: { como: 'Hay funciones virtuales, y el objeto tiene que haberse creado en la tarjeta.' },

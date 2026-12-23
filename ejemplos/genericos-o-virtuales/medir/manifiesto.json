@@ -26,38 +26,44 @@
     {
       "id": "codigo",
       "titulo": "Lo que ocupa cada función, con GCC",
-      "orden": "for f in plantilla variant virtual; do g++ -std=c++23 -O2 -c $f.cpp && size $f.o | awk -v q=$f 'NR==2 {printf \"%-9s %4d bytes\\n\", q, $1}'; done",
+      "orden": "g++ -std=c++23 -O2 -c plantilla.cpp variant.cpp virtual.cpp memoria.cpp && nm -SC -t d plantilla.o variant.o virtual.o memoria.o | awk '/ T con_.*sumar/ {sub(/::.*/, \"\", $4); printf \"sumar, %-14s %3d bytes\\n\", $4, $2} /con_virtual::.*::area/ {a += $2} /vtable for con_virtual/ {t += $2} END {printf \"las tres area         %3d bytes\\nlas tres tablas       %3d bytes\\n\", a, t}'",
       "espera": {
-        "clase": "exito"
+        "clase": "exito",
+        "salida": {
+          "contiene": "las tres tablas       120 bytes"
+        }
       }
     },
     {
       "id": "codigo-clang",
       "titulo": "Lo que ocupa cada función, con Clang",
-      "orden": "for f in plantilla variant virtual; do clang++ -std=c++23 -O2 -c $f.cpp && size $f.o | awk -v q=$f 'NR==2 {printf \"%-9s %4d bytes\\n\", q, $1}'; done",
+      "orden": "clang++ -std=c++23 -O2 -c plantilla.cpp variant.cpp virtual.cpp memoria.cpp && nm -SC -t d plantilla.o variant.o virtual.o memoria.o | awk '/ T con_.*sumar/ {sub(/::.*/, \"\", $4); printf \"sumar, %-14s %3d bytes\\n\", $4, $2} /con_virtual::.*::area/ {a += $2} /vtable for con_virtual/ {t += $2} END {printf \"las tres area         %3d bytes\\nlas tres tablas       %3d bytes\\n\", a, t}'",
       "espera": {
-        "clase": "exito"
+        "clase": "exito",
+        "salida": {
+          "contiene": "las tres tablas       120 bytes"
+        }
       }
     },
     {
       "id": "tiempo",
       "titulo": "El tiempo, con GCC",
-      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && ./tiempo",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do ./tiempo $que 40; done | awk 'NR==1 {p = $2} {printf \"%-18s %4.1f\\n\", $1, $2 / p}'",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "plantilla 1.0"
+          "contiene": "plantilla           1.0"
         }
       }
     },
     {
       "id": "tiempo-clang",
       "titulo": "El tiempo, con Clang",
-      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && ./tiempo",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -O2 virtual.cpp variant.cpp plantilla.cpp tiempo.cpp -o tiempo && for que in plantilla variant figuras_ordenadas virtual punteros_ordenados pedidas_en_orden; do ./tiempo $que 40; done | awk 'NR==1 {p = $2} {printf \"%-18s %4.1f\\n\", $1, $2 / p}'",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "plantilla 1.0"
+          "contiene": "plantilla           1.0"
         }
       }
     }

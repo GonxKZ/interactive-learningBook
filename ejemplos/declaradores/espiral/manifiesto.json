@@ -1,0 +1,32 @@
+{
+  "id": "declaradores/espiral",
+  "titulo": "Lo que dice la espiral y lo que dice el compilador",
+  "determinista": true,
+  "archivos": [
+    "espiral.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comparar",
+      "titulo": "Las dos lecturas, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra espiral.cpp -o espiral && ./espiral",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "48 16"
+        }
+      }
+    },
+    {
+      "id": "comparar-clang",
+      "titulo": "Las dos lecturas, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra espiral.cpp -o espiral && ./espiral",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "48 16"
+        }
+      }
+    }
+  ]
+}

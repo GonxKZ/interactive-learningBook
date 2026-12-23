@@ -1,0 +1,41 @@
+{
+  "id": "tipos-con-significado/porcentaje",
+  "titulo": "Un número de 0 a 100",
+  "determinista": true,
+  "archivos": [
+    "porcentaje.cpp",
+    "directo.cpp",
+    "literal.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Cuatro candidatos",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra porcentaje.cpp -o porcentaje && ./porcentaje; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "  -1  no es un porcentaje\n   0  vale 0\n 100  vale 100\n 101  no es un porcentaje"
+        }
+      }
+    },
+    {
+      "id": "directo",
+      "titulo": "Sin pasar por crear",
+      "orden": "g++ -std=c++23 -Wall -Wextra directo.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "private"
+      }
+    },
+    {
+      "id": "literal",
+      "titulo": "Un número escrito en el programa",
+      "orden": "clang++ -std=c++23 -c literal.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "porciento"
+      }
+    }
+  ]
+}

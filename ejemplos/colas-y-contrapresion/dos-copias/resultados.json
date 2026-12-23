@@ -1,0 +1,29 @@
+{
+  "id": "colas-y-contrapresion/dos-copias",
+  "huella": "5777f47597e07cb1b04db39f655698c6ac6ba03946789697abf382f2c7ab97d5",
+  "huellas": {
+    "manifiesto": "a55fcb1e30e26c296b0ac60beb4568312fc0e910b33dec7ef5cae014c4ef8ed3",
+    "archivos": [
+      {
+        "nombre": "dos-copias.c",
+        "huella": "913e71a571687d28e9f0c1bdd2a3b9296d80d274d60419218e717b3ace2b130c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:37:18.419Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "gcc -std=c23 -O1 -Wall -Wextra dos-copias.c -o dos-copias && echo '                                      del programa     del archivo' && ./dos-copias guarda && ./dos-copias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                                      del programa     del archivo\ncon los mensajes en el programa            16 MiB         16 MiB\notro programa, recién arrancado            0 MiB         16 MiB\ncuando ya lo ha mandado todo                0 MiB         16 MiB\n",
+      "errores": ""
+    }
+  ]
+}

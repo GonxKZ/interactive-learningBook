@@ -1,0 +1,57 @@
+{
+  "id": "tipos-con-significado/firmas",
+  "huella": "ebfbb1e4e3253ae650ff3b4753bab079aeda72a7c37edff964f007fc40da0995",
+  "huellas": {
+    "manifiesto": "18efa52db7328619b353a0ee6cd4045daab8406e1d7b8fd40feaaf27445bdf25",
+    "archivos": [
+      {
+        "nombre": "cambiados.cpp",
+        "huella": "6d886fef758948fbdf4e789b7ad363b2cc657f4cdf11536808a98613e370d3ed"
+      },
+      {
+        "nombre": "unidades.h",
+        "huella": "72663c674f4528b2678f85101bb278ef9423be4c1f2ae0ed43f347875d497ec0"
+      },
+      {
+        "nombre": "con-tipos.cpp",
+        "huella": "59c1213b5ea1e74f7e8f5859bf2c27ca601cebbfeb90bcf3bccd66fb0fa4558b"
+      },
+      {
+        "nombre": "dos-versiones.cpp",
+        "huella": "3ae7c7726d0badebe52a17c1bb4f7ba6f849f8dfb6cd1dcff385c055e0ce5012"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:52:26.150Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cambiados",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra cambiados.cpp -o cambiados && ./cambiados; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "va a 0.2 metros por segundo\nva a 0.2 metros por segundo\n",
+      "errores": ""
+    },
+    {
+      "id": "con-tipos",
+      "orden": "g++ -std=c++23 -Wall -Wextra con-tipos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-tipos.cpp: In function ‘int main()’:\ncon-tipos.cpp:16:14: error: could not convert ‘Segundos{2.0e+0}’ from ‘Segundos’ to ‘Metros’\n   16 |     mover(p, Segundos{2}, Metros{10});\n      |              ^~~~~~~~~~~\n      |              |\n      |              Segundos\n"
+    },
+    {
+      "id": "dos-versiones",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra dos-versiones.cpp -o dos-versiones && ./dos-versiones; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "espera 2 segundos\nespera 2 fotogramas\nespera 2 segundos\nespera 2 fotogramas\n",
+      "errores": ""
+    }
+  ]
+}

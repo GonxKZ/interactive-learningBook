@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Accion, Configuracion, Estado } from './estado.ts';
 import { DEL_CAPITULO } from './guiones.ts';
 import { motor } from './motor.ts';
-import { bytes, enHexadecimal } from './piezas.ts';
+import { bytes, enHexadecimal } from './rotulos.ts';
 
 const AVANZAR: Accion = { tipo: 'avanzar' };
 
@@ -61,18 +61,48 @@ describe('cómo va cambiando cada pieza', () => {
 
   it('cada paso dice qué piezas ha tocado, y ninguna más', () => {
     const particulas = [0, 1, 2, 3].map((i) => `caja/${i}`);
-    expect(tocadas[4]?.slice(0, 1)).toEqual(['guion']);
-    expect(tocadas[4]?.slice(1).every((id) => id.startsWith('nombre/'))).toBe(true);
-    expect(tocadas.filter((_, paso) => paso !== 4).slice(0, -1)).toEqual([
-      ['guion', 'flash', 'flash/vectores'],
-      ['flash', 'flash/text'],
-      ['flash', 'flash/data', 'sram', 'sram/data'],
-      ['sram', 'sram/bss'],
-      ['sram', 'caja', ...particulas, 'pasos', 'huella', 'procesador'],
-      ['procesador'],
-      ['caja', ...particulas],
-      ['pasos', 'huella'],
-    ]);
+    const objetos = ['caja-o', 'main-o', 'arranque-o'].map((archivo) => `objeto/${archivo}`);
+    const descartadas = ['caja-o', 'main-o', 'arranque-o'].map((archivo) => `trozo/${archivo}/arm-exidx`);
+    const alEnlazar = (tocadas[4] ?? []).filter((id) => !id.startsWith('nombre/'));
+    expect(alEnlazar.toSorted()).toEqual([...objetos, 'guion', ...descartadas].toSorted());
+    expect(tocadas[4]?.length).toBeGreaterThan(alEnlazar.length + 5);
+    const enOrden = (piezas: readonly string[]) => piezas.toSorted();
+    expect(
+      tocadas
+        .filter((_, paso) => paso !== 4)
+        .slice(0, -1)
+        .map(enOrden),
+    ).toEqual(
+      [
+        ['guion', 'flash', 'flash/vectores', 'objeto/arranque-o', 'trozo/arranque-o/vectores'],
+        [
+          'flash',
+          'flash/text',
+          ...objetos,
+          'trozo/caja-o/text',
+          'trozo/main-o/text',
+          'trozo/arranque-o/text',
+        ],
+        ['flash', 'flash/data', 'sram', 'sram/data', 'objeto/caja-o', 'trozo/caja-o/data'],
+        ['sram', 'sram/bss', 'objeto/main-o', 'trozo/main-o/bss'],
+        [
+          // En el chip no hay archivos, y lo que solo tenía tamaño ya es una variable.
+          ...objetos,
+          ...descartadas,
+          'trozo/main-o/bss',
+          'sram/data',
+          'sram/bss',
+          'caja',
+          ...particulas,
+          'pasos',
+          'huella',
+          'procesador',
+        ],
+        ['flash/vectores', 'procesador'],
+        ['caja', ...particulas],
+        ['pasos', 'huella'],
+      ].map(enOrden),
+    );
   });
 });
 
@@ -98,10 +128,29 @@ describe('las piezas, por dentro', () => {
       valor: '0x080000E4',
       explicacion: 'Un nombre y una dirección. No ocupa memoria en el chip.',
       partes: [],
-      relaciones: [],
+      relaciones: [{ tipo: 'apunta', hacia: 'flash/data', explicacion: 'Es una dirección de esta sección.' }],
     });
     const corto = motor.iniciar({ programa: 'caja', guion: '' });
     expect(motor.examinar(corto, 'guion')?.cifras).toEqual([medida('Ocupa', '1 línea')]);
+  });
+
+  it('un nombre señala la sección en la que lo crea el guion, aunque valga donde empieza la siguiente', () => {
+    const senala = (id: string) =>
+      motor.examinar(final, `nombre/${id}`)?.relaciones.map(({ hacia }) => hacia);
+    expect(motor.examinar(final, 'nombre/datos-fin')?.valor).toBe('0x20000020');
+    expect(motor.examinar(final, 'nombre/ceros-inicio')?.valor).toBe('0x20000020');
+    expect(['datos-inicio', 'datos-fin', 'ceros-inicio', 'ceros-fin'].map(senala)).toEqual([
+      ['sram/data'],
+      ['sram/data'],
+      ['sram/bss'],
+      ['sram/bss'],
+    ]);
+    // El tope es el primer byte que ya no es de la SRAM.
+    expect(senala('tope-de-la-pila')).toEqual(['sram']);
+    expect(senala('main')).toEqual(['flash/text']);
+    const lejos = DEL_CAPITULO.replace('ORIGIN(SRAM) + LENGTH(SRAM)', '0x40000000');
+    const { final: sinPila } = recorrer({ programa: 'caja', guion: lejos });
+    expect(motor.examinar(sinPila, 'nombre/tope-de-la-pila')?.relaciones).toEqual([]);
   });
 
   it('dos nombres que se quedan iguales no comparten pieza', () => {
@@ -186,6 +235,14 @@ describe('las piezas, por dentro', () => {
     ]);
     expect(motor.examinar(final, 'sram/data')).toMatchObject({ padre: 'sram', relaciones: [] });
     expect(motor.examinar(final, 'flash/text')?.relaciones).toEqual([]);
+    expect(motor.examinar(final, 'flash/vectores')?.relaciones).toEqual([
+      {
+        tipo: 'alimenta',
+        hacia: 'procesador',
+        explicacion: 'De aquí ha leído dónde empieza la pila y a qué función saltar.',
+      },
+    ]);
+    expect(motor.examinar(estados[6] ?? inicial, 'flash/vectores')?.relaciones).toEqual([]);
     expect(motor.examinar(final, 'flash/text')?.cifras?.at(-1)).toEqual(
       medida('Viene de', 'caja.o, main.o, arranque.o'),
     );
@@ -209,8 +266,11 @@ describe('las piezas, por dentro', () => {
   });
 
   it('las variables', () => {
+    expect(motor.examinar(final, 'sram/data')?.partes).toEqual(['caja']);
+    expect(motor.examinar(final, 'sram/bss')?.partes).toEqual(['pasos', 'huella']);
+    expect(motor.examinar(final, 'sram')?.partes).toEqual(['sram/data', 'sram/bss']);
     expect(motor.examinar(final, 'caja')).toMatchObject({
-      padre: 'sram',
+      padre: 'sram/data',
       nombre: 'La variable `caja`',
       cifras: [medida('Está en', '0x20000000')],
       partes: ['caja/0', 'caja/1', 'caja/2', 'caja/3'],

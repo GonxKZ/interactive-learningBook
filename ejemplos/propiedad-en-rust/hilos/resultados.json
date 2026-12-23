@@ -1,0 +1,53 @@
+{
+  "id": "propiedad-en-rust/hilos",
+  "huella": "85374d50f9f214b69c8fd565881373411b7c31bd7036a5b3a3fbcaf2df5534c1",
+  "huellas": {
+    "manifiesto": "4959ec9bec95c13d5f4afc6600e981244885520c8ecf6e64e006a9fd53e1d532",
+    "archivos": [
+      {
+        "nombre": "suelto.rs",
+        "huella": "ea377e3c87e40d473e8f715a44938e4316644a590f650999f8f465de43ff4541"
+      },
+      {
+        "nombre": "dentro.rs",
+        "huella": "5f771e098ecc3bd99a602e4019a52ff1432ed99c23b105628d7860dabe9e8125"
+      },
+      {
+        "nombre": "olvida.rs",
+        "huella": "08e991e18cd667b9d8c8d4819ad23f158b3496c70cbe14db5e2f252a3a6e6e13"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:24:48.508Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "suelto",
+      "orden": "rustc --edition 2024 suelto.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error[E0373]: closure may outlive the current function, but it borrows `datos`, which is owned by the current function\n --> suelto.rs:5:30\n  |\n5 |     let hilo = thread::spawn(|| println!(\"{}\", datos.len()));\n  |                              ^^                ----- `datos` is borrowed here\n  |                              |\n  |                              may outlive borrowed value `datos`\n  |\nnote: function requires argument type to outlive `'static`\n --> suelto.rs:5:16\n  |\n5 |     let hilo = thread::spawn(|| println!(\"{}\", datos.len()));\n  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nhelp: to force the closure to take ownership of `datos` (and any other referenced variables), use the `move` keyword\n  |\n5 |     let hilo = thread::spawn(move || println!(\"{}\", datos.len()));\n  |                              ++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0373`.\n"
+    },
+    {
+      "id": "dentro",
+      "orden": "rustc --edition 2024 dentro.rs && ./dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[14, 16, 18]\n",
+      "errores": ""
+    },
+    {
+      "id": "olvida",
+      "orden": "rustc --edition 2024 olvida.rs && timeout 2 ./olvida",
+      "codigoDeSalida": 124,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    }
+  ]
+}

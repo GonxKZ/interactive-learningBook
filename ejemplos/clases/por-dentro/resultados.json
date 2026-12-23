@@ -1,0 +1,88 @@
+{
+  "id": "clases/por-dentro",
+  "huella": "e2bf79636c4f58cc8ec87028e98b46f111d862066e6302fcbd6cf959f2cb826b",
+  "huellas": {
+    "manifiesto": "2b163e62fbbbdc1647467e2b34e7bf7816a494b4b96fa53ae7edc4c5adbbd301",
+    "archivos": [
+      {
+        "nombre": "fraccion.hpp",
+        "huella": "be93b09d54225314b911d14212e9573926349d529395e1e51626fa3a4059fd15"
+      },
+      {
+        "nombre": "fraccion.cpp",
+        "huella": "411356e23bdabe01c7582d58ec50e907ef6b29a6c4388483cf4e93e16ed1aba1"
+      },
+      {
+        "nombre": "usar.cpp",
+        "huella": "1f6297c6b770a24e11dc64316ce342975f0844b7754a0e3828fd1efa7fdfa8ab"
+      },
+      {
+        "nombre": "fraccion.c",
+        "huella": "5a509326fcc8d5ebc9dd9a60622612d4106c3ba79478e179d5e591aa8775001f"
+      },
+      {
+        "nombre": "desde-c.c",
+        "huella": "12b4aa15b5674ff5c2ac95abfa26983d814b04b724ee26a383c4f4625128f98d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:39:06.415Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "llvm-objdump": "Ubuntu LLVM version 21.1.8",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "miembro",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -c fraccion.cpp && llvm-objdump -d --no-show-raw-insn fraccion.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nfraccion.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <_ZNK8Fraccion9numeradorEv>:\n       0:      \tmovl\t(%rdi), %eax\n       2:      \tretq\n       3:      \tnop\n       4:      \tnop\n       5:      \tnopw\t%cs:(%rax,%rax)\n\n0000000000000010 <_ZN8Fraccion7cambiarEi>:\n      10:      \tmovl\t%esi, (%rdi)\n      12:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -O2 -fcf-protection=none -c fraccion.c -o en-c.o && llvm-objdump -d --no-show-raw-insn en-c.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nen-c.o:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000000000 <numerador>:\n       0:      \tmovl\t(%rdi), %eax\n       2:      \tretq\n       3:      \tnop\n       5:      \tnopw\t%cs:(%rax,%rax)\n\n0000000000000010 <cambiar>:\n      10:      \tmovl\t%esi, (%rdi)\n      12:      \tretq\n",
+      "errores": ""
+    },
+    {
+      "id": "nombres",
+      "orden": "nm fraccion.o && nm -C fraccion.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000010 T _ZN8Fraccion7cambiarEi\n0000000000000000 T _ZNK8Fraccion9numeradorEv\n0000000000000010 T Fraccion::cambiar(int)\n0000000000000000 T Fraccion::numerador() const\n",
+      "errores": ""
+    },
+    {
+      "id": "usar",
+      "orden": "g++ -std=c++23 -O1 -fcf-protection=none -fno-stack-protector -no-pie usar.cpp fraccion.o -o usar && ./usar",
+      "codigoDeSalida": 7,
+      "senal": null,
+      "salida": "",
+      "errores": ""
+    },
+    {
+      "id": "la-llamada",
+      "orden": "llvm-objdump -d --no-show-raw-insn --disassemble-symbols=main usar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\nusar:\tfile format elf64-x86-64\n\nDisassembly of section .text:\n\n0000000000401106 <main>:\n  401106:      \tpushq\t%rbx\n  401107:      \tsubq\t$0x10, %rsp\n  40110b:      \tmovl\t$0x0, 0x8(%rsp)\n  401113:      \tmovl\t$0x1, 0xc(%rsp)\n  40111b:      \tleaq\t0x8(%rsp), %rbx\n  401120:      \tmovl\t$0x7, %esi\n  401125:      \tmovq\t%rbx, %rdi\n  401128:      \tcallq\t0x401150 <_ZN8Fraccion7cambiarEi>\n  40112d:      \tmovq\t%rbx, %rdi\n  401130:      \tcallq\t0x401140 <_ZNK8Fraccion9numeradorEv>\n  401135:      \taddq\t$0x10, %rsp\n  401139:      \tpopq\t%rbx\n  40113a:      \tretq\n  40113b:      \tnopl\t(%rax,%rax)\n",
+      "errores": ""
+    },
+    {
+      "id": "desde-c",
+      "orden": "gcc -std=c23 -Wall -Wextra desde-c.c fraccion.o -o desde-c && ./desde-c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7/4\n",
+      "errores": ""
+    }
+  ]
+}

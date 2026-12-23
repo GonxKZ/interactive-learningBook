@@ -144,7 +144,7 @@
   }
 
   /* Dentro de una frase, el código es solo otra letra. Sin alto propio: no separa el renglón de los demás. */
-  .paginas code:not(pre *, .codigo *, .salida *, .entero *) {
+  .paginas code:not(pre *, .codigo *, .salida *, .entero *, .banco__dibujo *) {
     padding: 0;
     background: none;
     font-size: 0.88em;
@@ -293,8 +293,10 @@
     margin: 0;
   }
 
+  /* Chrome mide la capitular con el hueco de la página anterior: partido, dejaría una página con dos renglones. */
   .paginas > .guion + p {
     margin-block-start: calc(1.5 * var(--renglon));
+    break-inside: avoid;
   }
 
   .guion__promesa {
@@ -610,6 +612,8 @@
     :is(
       .codigo-cabecera,
       .salida-cabecera,
+      .salida-flujo-nombre,
+      .diseccion__cabecera,
       .ed-nota-titulo,
       .ed-comparativa-titulo,
       .ed-comparativa-diferencias
@@ -618,11 +622,104 @@
   }
 
   /*
+   * Un programa que se toca no se parte si cabe en una página con su título, como cualquier otra figura. El que
+   * no cabe empieza debajo del título y sigue en la página de al lado, partido entre renglones. Quien no se
+   * parte es la figura: si lo pidiera el programa, Chrome dejaría el título solo.
+   */
+  .paginas :is(.diseccion__cabecera, .diseccion__hilo, .renglon) {
+    break-inside: avoid;
+  }
+
+  /* En línea, sus renglones no serían bloques seguidos y no se tendrían en cuenta las dos reglas de abajo. */
+  .paginas .diseccion__texto > code {
+    display: block;
+  }
+
+  /* La primera y la última del programa. Las de cada pieza de dentro sí se separan: si no, dejarían huecos. */
+  .paginas .renglon:first-child:not([data-renglones]:not(:first-child) .renglon) {
+    break-after: avoid;
+  }
+
+  .paginas .renglon:last-child:not([data-renglones]:not(:last-child) .renglon) {
+    break-before: avoid;
+  }
+
+  /*
    * Sin esto iría dentro de una línea, y en una línea también tiene que caber el margen de abajo: cerrada se iba a
    * la página siguiente y al abrirla volvía a la de antes.
    */
   .paginas > anatomia-viva {
     display: block;
+  }
+
+  /*
+   * El dibujo de una lámina va con su título y entra entero en la página: aquí no se desliza nada. Los botones y la
+   * lista de piezas van detrás, y siguen en la página de al lado. En una columna, porque una página no tiene sitio
+   * para dos.
+   */
+  .paginas > anatomia-viva:has(.lamina__dibujo) {
+    break-inside: avoid;
+  }
+
+  .paginas .lamina__dibujo {
+    --ancho-minimo: 0px !important;
+    order: -2;
+    overflow: visible;
+  }
+
+  .paginas .lamina__dibujo > .dibujo {
+    /* El alto que queda en la página debajo del título. */
+    --alto-libre: calc(var(--caja-alto) - 11rem);
+    --ancho-en-pantalla: min(100cqi, calc(var(--alto-libre) * var(--proporcion)));
+    inline-size: var(--ancho-en-pantalla);
+    margin-inline: auto;
+
+    /* Con el teléfono tumbado, debajo del título no cabe nada que se entienda: el dibujo se queda con la página. */
+    @media (max-height: 32rem) {
+      --alto-libre: calc(var(--caja-alto) - 1rem);
+    }
+  }
+
+  /* Aquí es lo que sube la ficha con el dedo, y no el alto de la hoja del libro. */
+  .paginas .lamina {
+    --alto-hoja: initial;
+  }
+
+  .paginas .lamina__estado {
+    order: -1;
+  }
+
+  .paginas .lamina__mesa {
+    display: grid;
+    reading-flow: grid-order;
+  }
+
+  @media screen and (min-width: 75rem) {
+    .paginas .lamina[data-viva]:has(> .lamina__mesa) {
+      display: block;
+    }
+
+    .paginas .lamina[data-viva] > .lamina__leyenda {
+      position: static;
+      max-block-size: none;
+      overflow: visible;
+    }
+
+    /* La ficha y el paso se leen en la página de enfrente: detrás del dibujo caerían en otra hoja. */
+    .paginas .lamina[data-viva][data-con-ficha]:not([data-en-recorrido]) > .lamina__leyenda,
+    .paginas .lamina[data-viva][data-en-recorrido] .lamina__paso {
+      position: fixed;
+      z-index: 1;
+      inset: var(--altura, auto) auto auto var(--enfrente, 0);
+      inline-size: calc(var(--caja-ancho) + 2 * var(--e3));
+      max-block-size: calc(var(--caja-alto) + var(--e3));
+      margin: calc(-1 * var(--e3));
+      padding: var(--e3);
+      overflow-y: auto;
+      background: var(--papel);
+      border: var(--trazo) solid var(--linea-firme);
+      box-shadow: var(--sombra-panel);
+    }
   }
 
   .paginas .lamina__cabecera {

@@ -1,0 +1,21 @@
+{
+  "id": "exclusion-mutua/peterson",
+  "titulo": "Peterson en un procesador de verdad",
+  "archivos": [
+    "peterson.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "contar",
+      "titulo": "Veinte millones de entradas con cada orden",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra peterson.cpp -o peterson && ./peterson",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^release y acquire +[1-9]\\d* +[1-9]\\d*\\nseq_cst +0 +0\\ncon una valla +0 +0$"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

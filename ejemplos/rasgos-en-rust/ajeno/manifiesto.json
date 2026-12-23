@@ -1,0 +1,21 @@
+{
+  "id": "rasgos-en-rust/ajeno",
+  "titulo": "Un rasgo propio para tipos ajenos",
+  "archivos": [
+    "ajeno.rs"
+  ],
+  "pasos": [
+    {
+      "id": "ajeno",
+      "titulo": "Métodos nuevos en str y en u32",
+      "orden": "rustc --edition 2024 ajeno.rs && ./ajeno",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "algo de 4 letras\nun número de 4 cifras"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

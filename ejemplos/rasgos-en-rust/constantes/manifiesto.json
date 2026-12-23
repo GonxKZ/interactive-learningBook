@@ -1,0 +1,31 @@
+{
+  "id": "rasgos-en-rust/constantes",
+  "titulo": "El tamaño, en el tipo",
+  "archivos": [
+    "matriz.rs",
+    "no-encajan.rs"
+  ],
+  "pasos": [
+    {
+      "id": "matriz",
+      "titulo": "Multiplicar dos matrices",
+      "orden": "rustc --edition 2024 matriz.rs && ./matriz",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[[7], [16]], 24 bytes"
+        }
+      }
+    },
+    {
+      "id": "no-encajan",
+      "titulo": "Dos matrices que no encajan",
+      "orden": "rustc --edition 2024 no-encajan.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0308]"
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,597 @@
+En 1972, David Parnas describió un programa pequeño y lo repartió en módulos dos veces, de dos maneras distintas. Se le dan títulos y hace un índice en el que cada título sale tantas veces como palabras tiene, empezando cada vez por una distinta y todo en orden alfabético <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 2" />. Con «el reloj del sistema», «la memoria del reloj» y «un sistema en la memoria» sale esto:
+
+<Salida ejemplo="dividir-un-sistema/kwic" paso="indice" />
+
+Quien busque algo sobre memoria mira en la eme y encuentra los dos títulos que hablan de ella, aunque ninguno empiece por esa palabra. Estos índices se llamaban KWIC, de *keyword in context*, la palabra con lo que tiene alrededor.
+
+Una de las divisiones sigue los pasos del programa. Un módulo lee, otro gira los títulos, otro ordena y otro escribe. En la otra, un módulo se ocupa de cómo se guardan las palabras, otro de cómo se hacen los giros y otro de cuándo se ordena. Escritas en C++, las dos dan el mismo índice, letra por letra. Ahora llega un cambio. En una biblioteca los títulos repiten mucho las mismas palabras, y alguien pide guardar cada palabra distinta una sola vez.
+
+<Predice
+  id="cuantas-lineas"
+  pregunta="El cambio es el mismo. ¿En cuál de las dos divisiones hay que escribir menos líneas?"
+  ejemplo="dividir-un-sistema/kwic"
+  paso="comparar"
+>
+  <Opcion>En la de los pasos, que es la más corta</Opcion>
+  <Opcion>En la otra, y con mucha diferencia</Opcion>
+  <Opcion correcta>Las mismas en las dos</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dividir-un-sistema/kwic" paso="comparar" />
+
+La fila de `letras` es este cambio. Son nueve líneas en las dos. En la primera están repartidas por cuatro archivos y en la segunda por dos, que son una clase y su cabecera.
+
+  </Respuesta>
+</Predice>
+
+Nueve líneas se escriben en un rato, y lo que cuesta es saber cuáles son. En la primera división hay que abrir los cuatro archivos, entenderlos y no olvidarse de ninguno, y si son de cuatro personas hay que ponerlas de acuerdo para que lo entreguen todo el mismo día. En la segunda, quien guarda las palabras lo hace solo y los demás ni se enteran. Para conseguir eso hay que decidir por dónde se corta, y después saber lo que cuesta cada corte.
+
+## Un sistema se reparte entre varios y cambia mientras se hace
+
+<Desarrolla tema="sistema-no-es-algoritmo" />
+
+Ordenar una lista es un problema que cabe en una frase. Se sabe cuándo está resuelto, y si alguien trae otra solución se pueden contar las comparaciones que hace cada una y ver cuál gana, y con un sistema entero no se puede hacer nada de eso. Butler Lampson, que había hecho unos cuantos, apuntó en 1983 tres diferencias. Lo que se pide está peor definido, es más complicado y cambia. Por dentro hay muchas más piezas, y por tanto muchos más sitios en los que dos de ellas se encuentran y tienen que entenderse. Y no está nada claro cómo medir si ha salido bien <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 1" />.
+
+De ahí saca un consejo bastante modesto. Como no suele haber una manera que sea la mejor, lo que importa es no escoger una malísima, «much more important is to avoid choosing a terrible way».
+
+El índice de títulos parece un algoritmo, y lo sería si nadie lo usara. En cuanto se usa, alguien quiere que los títulos lleguen en otro formato, otro quiere que quepan cien mil y otro que no salgan los que empiezan por «el». Además no lo escribe una persona sola, y las que lo escriben no quieren esperarse unas a otras.
+
+Por eso Parnas no llama módulo a una función ni a un archivo. Para él un módulo es un encargo, la parte del trabajo de la que responde alguien. De una buena división espera que varios grupos puedan trabajar a la vez sin hablar mucho, que se pueda cambiar un módulo por completo sin tocar los demás y que el sistema se entienda leyéndolos de uno en uno <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 2" />.
+
+## Partir por pasos reparte también el formato de los datos
+
+<Desarrolla tema="dos-divisiones-de-kwic" />
+
+La primera división se le ocurre a cualquiera. Se dibuja lo que hace el programa, con una caja para cada paso y flechas entre ellas, y se convierte cada caja en un módulo. Estas son las cuatro:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="pasos/comun.hpp" region="pasos" />
+
+Cada paso le deja al siguiente lo que ha hecho en unos arrays, y esos arrays están descritos en la misma cabecera:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="pasos/comun.hpp" region="comun" />
+
+Todos la incluyen, y ahí empieza el problema. Quien ordena tiene que comparar palabras, así que sabe que las letras están seguidas en un `std::string`, que `palabras` dice dónde empieza cada una y que la última casilla está de más para poder restar. Quien escribe el resultado sabe lo mismo, y lo ha escrito otra vez por su cuenta:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="pasos/orden.cpp" region="antes" />
+
+La segunda división empieza por otra pregunta. ¿Qué se ha decidido aquí que mañana podría ser de otra manera? Se ha decidido cómo guardar las letras, si los giros se escriben enteros o se apunta solo por dónde empiezan, y si se ordena todo al principio. Cada una de esas decisiones se convierte en un módulo. El que guarda las letras es este:
+
+<Diseccion id="dis-modulo-que-esconde" />
+
+El que ordena ya no ve ningún array. Pide palabras por su sitio, y le da igual de dónde salgan:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="decisiones/orden.cpp" region="antes" />
+
+Parnas fue apuntando cambios probables y mirando en cada división qué módulos había que abrir <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 3" />. Aquí hay cuatro, hechos de verdad y comprobando que el índice sale igual:
+
+<Comparativa titulo="Qué archivos cambian con cada decisión">
+
+| El cambio | Por pasos | Por decisiones |
+|---|---|---|
+| Los títulos llegan en un solo renglón, separados por punto y coma | `entrada` | `entrada` |
+| Cada palabra distinta se guarda una vez | la cabecera común, `entrada`, `orden` y `salida` | `lineas` y su cabecera |
+| Los giros se escriben enteros, en lugar de apuntar por dónde empiezan | la cabecera común, `giros`, `orden` y `salida` | `giros` y su cabecera |
+| No se ordena nada hasta que alguien pide el siguiente título | la cabecera común, `orden` y `salida` | `orden` y su cabecera |
+
+</Comparativa>
+
+La primera fila es un empate, y a Parnas también le salía. Leer el archivo es a la vez un paso y una decisión que puede cambiar, así que las dos divisiones le dieron un módulo. En las otras tres hay algo que un paso le deja hecho al siguiente, y como en la primera división nadie se encarga de guardarlo, lo tienen que saber todos.
+
+<Instrumento id="ins-dos-divisiones-de-kwic" />
+
+Las dos divisiones hacen el mismo trabajo sobre los mismos datos. Parnas avisa de que, una vez ensambladas, podrían ser hasta el mismo programa <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 3" />. Lo que las distingue es qué tiene que saber cada persona para trabajar en su parte.
+
+## Cada módulo guarda un secreto que puede cambiar
+
+<Desarrolla tema="esconder-una-decision" />
+
+Parnas lo resume así: «Every module in the second decomposition is characterized by its knowledge of a design decision which it hides from all others» <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 4" />. Cada módulo sabe una decisión de diseño y no se la dice a los demás. Hoy se llama <Define id="ocultacion-de-informacion">ocultación de información</Define>.
+
+Se empieza por hacer una lista. Se apuntan las decisiones difíciles y las que probablemente cambien, y se inventa un módulo para esconder cada una <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 6" />. Él pone como ejemplos una estructura de datos con las funciones que la tocan, los códigos de las letras y el orden en que se procesan las cosas.
+
+Los módulos que salen no coinciden con los pasos. `Lineas` trabaja al leer, al girar, al ordenar y al escribir, porque en los cuatro momentos hace falta saber dónde están las letras. Un dibujo de lo que ocurre primero y lo que ocurre después cuenta bien cómo funciona el programa, y no dice nada de qué se sabe en cada sitio.
+
+Hay que pensar en los cambios antes de escribir la interfaz, porque la interfaz es lo que se queda. En la clase que ordena hay una función `en` que dice qué título va en cada sitio:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="decisiones/orden.hpp" region="orden" />
+
+No es `const`, aunque hoy solo lee un array y podría serlo. En la lista de cambios estaba el de ordenar sobre la marcha, y ese día `en` tendrá que mover cosas. Si promete `const`, quien escribe el resultado puede contar con que preguntar no cambia nada, y para mantenerlo habría que marcar los datos como `mutable` y mover cosas a escondidas. Es más honrado no prometerlo.
+
+### Los secretos se escapan
+
+Poner `private` delante de los datos no basta. Una clase que tiene los tres arrays privados y tres funciones que devuelven cada uno tal como está ha contado todo lo que sabía. Quien la use dependerá de los arrays igual que antes, escribiendo más.
+
+También se escapan por sitios que no parecen puertas. A Parnas le pasó con su segunda división, y lo cuenta él mismo. El módulo de los giros prometía darlos en un orden concreto, que a nadie le hacía falta porque después se iban a ordenar, y con esa promesa cerraba el paso a otras maneras de hacerlos <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 4" />.
+
+En `Lineas` se escapa por el tipo que devuelve `palabra`. Un `std::string_view` señala letras que están seguidas en la memoria, de modo que ya no se pueden guardar comprimidas, con menos de ocho bits cada una, ni a trozos en sitios distintos. La interfaz de Parnas daba las letras de una en una, y así eso también quedaba escondido, a cambio de una llamada por letra.
+
+## Dos módulos están acoplados si hay que cambiarlos a la vez
+
+<Desarrolla tema="acoplamiento-y-cohesion" />
+
+A lo que une dos módulos se le llama <Define id="acoplamiento">acoplamiento</Define>. En el índice por pasos, el que ordena y el que escribe no se llaman nunca uno a otro, y aun así hubo que cambiarlos juntos tres veces de cuatro, porque los dos sabían cómo estaban puestos los datos.
+
+Lo que un módulo da por sabido de otro puede ser de muchas clases:
+
+- El formato de unos datos, como aquí.
+- El orden en que hay que llamarlos. En la división por pasos se puede escribir antes de ordenar, el programa compila y el índice sale desordenado. En la otra no se puede, porque para crear un `Orden` hace falta un `Giros` ya hecho.
+- Un número que está escrito en los dos sitios.
+- Una unidad. Uno manda milisegundos y el otro espera segundos.
+
+La <Define id="cohesion">cohesión</Define> es lo que tienen que ver entre sí las cosas que hay dentro de un módulo. Martin Fowler y James Lewis la explican por el calendario. Hay que dejar en el mismo módulo lo que cambia a la vez, y si una y otra vez toca cambiar dos servicios juntos es señal de que tendrían que ser uno solo <F id="16_gui_2014_lewis_fowler_microservices" en="«Evolutionary Design»" />.
+
+Ese calendario suele estar ya escrito. En un proyecto con historia, `git log --stat` dice qué archivos se tocaron en cada cambio. Si dos salen juntos casi siempre, son un solo módulo partido por la mitad. Y si uno sale en todos los cambios, cada vez por un motivo distinto, son varios módulos en el mismo archivo, que suele llamarse `utiles`.
+
+Al agrupar por parecido se acierta poco. «Todo lo que lee archivos» parece un buen módulo, y dentro hay un lector de facturas, uno de imágenes y uno de preferencias, que no cambiarán nunca a la vez porque sus formatos no tienen nada que ver. Con lo que lee facturas tendría que estar lo que las escribe, que cambia el mismo día.
+
+## Usar un módulo es necesitar que funcione
+
+<Desarrolla tema="quien-usa-a-quien" />
+
+Un programa lleva un registro, un archivo en el que va apuntando lo que pasa. El módulo de archivos apunta ahí sus errores. Y el registro, para escribir, usa el módulo de archivos. ¿Cuál de los dos se puede probar primero?
+
+En 1979 Parnas le puso nombre a esa pregunta. Dijo que A <Define id="relacion-usa">usa</Define> a B si hay situaciones en las que A solo hace bien su trabajo cuando B está y funciona <F id="16_pap_1979_parnas_designing_software_extension_contraction" en="p. 268" />. Se parece mucho a «A llama a B», y se diferencia en dos casos:
+
+- Si A solo ha prometido llamar, con llamar ha cumplido. Un botón que avisa de que lo han pulsado está bien aunque quien recibe el aviso esté roto.
+- A puede necesitar a B y no llamarlo nunca. Casi todos los programas dependen de que las interrupciones se atiendan bien, y ninguno llama a quien las atiende.
+
+Con esa relación se pueden poner los módulos en niveles. En el 0 van los que no usan a nadie, y en cada nivel siguiente los que usan a alguno del anterior y a ninguno de más arriba <F id="16_pap_1979_parnas_designing_software_extension_contraction" en="p. 269" />. Este programa lo hace con una lista de quién usa a quién:
+
+<Codigo ejemplo="dividir-un-sistema/usos" archivo="con-ciclo.txt" />
+
+<Salida ejemplo="dividir-un-sistema/usos" paso="con-ciclo" />
+
+Si hay un ciclo no hay niveles, y tampoco se puede entregar un trozo, porque hasta que no funcione todo lo que hay en el ciclo no funciona nada de él. Parnas proponía partir una de las dos piezas y meter la otra en medio, como en un bocadillo <F id="16_pap_1979_parnas_designing_software_extension_contraction" en="p. 269" />. El registro hace dos trabajos distintos. Uno es apuntar una frase, y para eso basta con guardarla en la memoria. El otro es llevar lo apuntado al disco de vez en cuando. El módulo de archivos solo necesita el primero, así que el registro se parte en `apuntes` y `volcado`:
+
+<Salida ejemplo="dividir-un-sistema/usos" paso="partido" />
+
+Ahora cada nivel, con los que tiene debajo, es un programa más pequeño que ya funciona. Se puede probar la memoria, después el disco y los apuntes, y así hasta arriba. También se puede quitar por arriba. Si alguien quiere el módulo de archivos para otra cosa, se lleva cuatro piezas y deja las demás.
+
+`programa` y `volcado` quedan en el mismo nivel, y ninguno usa al otro. El programa pone en marcha el volcado al empezar, y lo que promete no depende de que los apuntes lleguen al disco. Lo llama y no lo usa.
+
+<Instrumento id="ins-grafo-de-usos" />
+
+Poner un ciclo es más fácil de lo que parece. Lampson cuenta que en Windows los ingenieros ordenaron el sistema en unas cincuenta capas para controlar quién dependía de quién. Después alguien tuvo la idea de vender pitidos con la voz de gente famosa. Un pitido así lleva una licencia, y las licencias se comprobaban en la capa 45. Los pitidos corrientes estaban en la 10, que de repente tenía que llamar a la 45. La herramienta que vigilaba las capas rechazó el cambio, y quienes lo habían escrito no entendían qué habían hecho mal <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="§2.4.2, p. 21" />.
+
+Tener niveles y tener buenos módulos son dos cosas distintas, y Parnas insiste en ello <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 5" />. El índice partido por pasos tampoco tiene ciclos.
+
+## Cada nivel de THE hace desaparecer un aparato
+
+<Desarrolla tema="niveles-de-the" />
+
+Parnas ponía como ejemplo el sistema THE, de la Universidad Técnica de Eindhoven, que se había publicado en 1968. De la máquina y de los seis que lo hicieron a ratos ya hemos hablado en <C id="nucleo-y-privilegios">Alguien tiene que repartir</C>. Aquí interesa en qué orden pusieron las piezas. <Hito id="ms-1968-dijkstra-the-layered-os">Edsger Dijkstra</Hito> lo cuenta de abajo arriba, y en cada escalón dice qué deja de verse <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-5" />.
+
+<Lamina id="lam-niveles-de-the" recorrido="lo-que-desaparece" />
+
+El orden sale de quién necesita a quién. Que las conversaciones con el operador vayan encima de los segmentos parece un capricho, porque los dos son procesos que atienden a un aparato, y sin embargo Dijkstra da una razón. Las frases con las que se habla con el operador pueden llegar a ser muchas. Si ese módulo estuviera al mismo nivel que los segmentos no podría usarlos, y se quedaría para siempre con un trozo de la memoria. Un nivel más arriba las puede tener en segmentos, que pasan casi todo el rato en el tambor <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-6" />.
+
+Los aparatos van encima de las conversaciones por lo mismo. Cuando a una perforadora se le acaba la cinta hay que decírselo a alguien.
+
+En el nivel 5 está el operador, y al lado hay una nota entre paréntesis, «not implemented by us» <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-7" />. Suena a broma y es exacto. La persona que cambia las cintas usa el sistema, y el sistema no cumple lo que promete si ella no hace su parte.
+
+## Con niveles, las pruebas se suman en vez de multiplicarse
+
+<Desarrolla tema="probar-de-abajo-arriba" />
+
+Dijkstra reconoce dos errores grandes. El primero fue pensar demasiado tiempo en una instalación perfecta, sin contar con lo que pasa cuando un aparato se estropea. El otro, no pensar hasta muy tarde en cómo iban a depurar aquello. Lo que salvó el proyecto fue en parte suerte, y dice que no se le puede atribuir a él <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-2" />.
+
+Lo escribieron en código máquina, y lo probaron en una máquina vacía, sin ninguna herramienta que ayudara. Empezaron por el nivel 0. Encima pusieron unos procesos de prueba con dos trabajos, llevar el sistema a todas las situaciones que importaban y comprobar que en todas hacía lo debido. Solo entonces añadieron el nivel 1, y así hasta el final <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-7 y EWD196-8" />.
+
+El reloj y el tambor interrumpen al procesador cuando les parece, en cualquier orden. Si una sola pieza atendiera a los dos, habría que probar cada situación del reloj con cada situación del tambor, y Dijkstra dice que entonces la prueba completa habría sido una ilusión. Con el reloj ya probado y encerrado en el nivel 0, al probar los segmentos no hacía falta pensar en él. Interrumpía todo el rato, y uno de los que hacían las pruebas llegó a olvidar que existía: «one of the testers indeed forgot its existence!» <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-8" />.
+
+Con números inventados se ve bien. Cuatro piezas con diez situaciones cada una son 40 pruebas si se prueban de una en una:
+
+<Ecuacion id="ec-estados-juntos" />
+
+A mitad de las pruebas de los niveles 2 y 3, el canal del tambor se estropeó y tardaron bastante en arreglarlo. Pudieron seguir probando porque de ahí para arriba nadie sabía que hubiera un tambor, y bastó con usar menos segmentos para que cupieran todos en la memoria. Dijkstra apunta que si el módulo de la impresora hubiera estado escrito como «guárdalo en el tambor» habrían tenido que parar <F id="16_pap_1968_dijkstra_the_multiprogramming_system_ewd196" en="EWD196-9" />.
+
+Su conclusión le da la vuelta al trabajo de probar. Qué casos hay que mirar depende de cómo esté hecho por dentro lo que se prueba, así que es quien lo diseña quien tiene que dejarlo de manera que sean pocos.
+
+## Sin goto, una línea y unos contadores dicen por dónde va el programa
+
+<Desarrolla tema="goto-y-estructura" />
+
+El mismo año, Dijkstra mandó a la revista de la ACM un artículo corto sobre la orden `goto`. Se llamaba «A Case against the GO TO Statement» <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful" en="EWD215-0" />. Para que saliera antes, el editor lo publicó como una carta y le puso otro título, «Go to statement considered harmful». Dijkstra le contó a Donald Knuth que después le llegó un torrente de cartas insultantes <F id="05-1974-knuth-structured-programming-with-goto" en="p. 265" />.
+
+La razón que da es parecida a la de los niveles. Lo que escribe un programador está quieto en el papel, y lo que le importa es lo que ocurre después, mientras se ejecuta. Se nos da mucho mejor lo primero que lo segundo, así que conviene que las dos cosas se parezcan todo lo posible <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful" en="EWD215-0" />.
+
+Imagina que paras un programa y quieres contarle a alguien por dónde iba, para que pueda seguir desde ahí. ¿Qué tienes que decirle? Si solo hay sentencias seguidas y `if`, basta con la línea. Si hay funciones, la línea y las de todas las llamadas que están a medias. Con un bucle hay que añadir en qué vuelta va. Eso es todo, unas líneas y unos contadores, y nadie tiene que llevar la cuenta, porque salen solos de cómo está escrito <F id="05-1968-dijkstra-ewd215-go-to-considered-harmful" en="EWD215-1 y EWD215-2" />.
+
+Esas coordenadas hacen falta para decir qué vale una variable. Su ejemplo cuenta a las personas que van entrando en una habitación. Una variable `n` se aumenta cada vez que entra alguien, y si se pregunta cuánto vale mientras alguien está cruzando la puerta, la respuesta es «los que han entrado menos uno». Para decir eso hay que poder señalar ese momento. Con saltos a cualquier sitio, a la misma línea se llega por muchos caminos, y no hay manera corta de decir por cuál se ha venido.
+
+Por eso conviene construir con piezas a las que se entra por arriba y de las que se sale por abajo, como una sentencia, un `if` o un bucle. Dentro de otra pieza, cada una ocupa el sitio de una sentencia sola. Se puede leer lo que hace, darlo por bueno y seguir, igual que con un nivel de THE ya probado.
+
+Estas dos funciones suman los números pares de una lista:
+
+<Codigo ejemplo="dividir-un-sistema/goto" archivo="con-goto.c" region="goto" />
+
+<Codigo ejemplo="dividir-un-sistema/goto" archivo="con-bucle.c" region="bucle" />
+
+<Predice
+  id="goto-o-bucle"
+  pregunta="Compiladas con -O2, ¿cuál ejecuta menos instrucciones?"
+  ejemplo="dividir-un-sistema/goto"
+  paso="comparar"
+>
+  <Opcion>La de los `goto`, que dice justo lo que tiene que hacer la máquina</Opcion>
+  <Opcion>La del bucle, que el compilador entiende mejor</Opcion>
+  <Opcion correcta>Las mismas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dividir-un-sistema/goto" paso="comparar" />
+
+El código máquina es el mismo, byte a byte. Con GCC son 59 bytes en las dos y con Clang 200.
+
+  </Respuesta>
+</Predice>
+
+Al compilador le da igual, porque lo primero que hace es convertir el bucle en saltos. La diferencia la nota quien lee. En la del bucle, al empezar una vuelta ya están en `suma` todos los pares anteriores a `i`, y se ve en una línea. En la otra también es verdad, y para estar seguro hay que seguir los cuatro saltos.
+
+<Hito id="ms-1968-dijkstra-structured-programming">La programación estructurada</Hito> no convenció a todos a la primera. En 1974, Knuth escribió un artículo largo con programas en los que el `goto` seguía siendo lo más claro. Uno de ellos es salir de golpe desde muy adentro cuando algo falla, para que los niveles de en medio se puedan escribir como si no fallara nada <F id="05-1974-knuth-structured-programming-with-goto" en="«Error Exits»" />. Desde entonces casi todos los lenguajes le han dado a ese salto una forma propia, como las excepciones o el `break`.
+
+## Cada frontera cuesta llamadas, y las capas se multiplican
+
+<Desarrolla tema="precio-de-una-frontera" />
+
+Parnas ya avisaba de que su segunda división podía ser mucho más lenta si cada función de un módulo se convertía en una llamada de verdad <F id="05-1972-parnas-criteria-decomposing-systems-into-modules" en="p. 5" />. Se puede contar. Con cuatrocientos títulos de seis palabras, esto es lo que ejecuta el procesador, sin lo que cuesta arrancar el programa:
+
+<Salida ejemplo="dividir-un-sistema/kwic" paso="precio" />
+
+La división por decisiones gasta un 37 % más de instrucciones. Cada comparación de dos títulos pasa por `Giros` y por `Lineas`, y son 368 614 llamadas que en la otra no existen. Dentro de cada una se vuelve a buscar dónde empieza la línea, algo que el código por pasos calcula una sola vez en cada comparación.
+
+La tercera fila es el mismo código con una opción que deja al enlazador meter unas funciones dentro de otras aunque estén en archivos distintos. Es lo que Parnas pedía, escribir los módulos separados y que una herramienta los junte. Desaparecen tres de cada cuatro llamadas y el recargo baja al 20 %.
+
+Una parte del resto no la ponen las fronteras. El código por pasos deja al final de cada array una casilla con el sitio donde acaba todo, y `Lineas` no la tenía. Cada vez que le piden una palabra mira si es la última:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="decisiones/lineas.cpp" region="palabra" />
+
+Con esa casilla se ahorra la pregunta, y son las dos últimas filas. El recargo queda en el 27 %, y alrededor del 11 % con el enlazador. Para ponerla se ha tocado `Lineas` y nada más. Es otro cambio de los que caben detrás de una frontera, y esta vez lo que se arregla es la velocidad. Lo que sigue quedando es el trabajo repetido de preguntar palabra por palabra, y para quitarlo habría que cambiar las preguntas, o sea la interfaz.
+
+Cuando las fronteras van una encima de otra, el recargo no se suma. Lampson echa la cuenta de seis capas en las que cada una gasta un 50 % más de lo que haría falta:
+
+<Ecuacion id="ec-capas-que-encarecen" />
+
+Con once veces más, lo que tardaba un segundo tarda once. Lampson compara dos sistemas para el mismo aparato de Xerox. En el Alto, el sistema de archivos eran 900 líneas y la paginación 500, y traer una página costaba un acceso al disco. En Pilot, que lo hacía todo con una idea más general, eran unas 11 000 y a menudo hacían falta dos accesos <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="pp. 4 y 5" />.
+
+El precio de una frontera depende de lo que haya que hacer para cruzarla:
+
+- Una llamada corriente son unas pocas instrucciones, y si el compilador ve los dos lados puede quitarla.
+- Si la función se elige al ejecutar, con un puntero o con una función virtual, hay que leer antes adónde se va, y el compilador ya no puede meterla en el sitio.
+- Si al otro lado no pueden tocar esa memoria, hay que copiar los datos. Pasa al <C id="llamadas-al-sistema">cruzar al núcleo</C>.
+- Si los guardan de otra forma, hay que convertirlos, y otra vez a la vuelta.
+- Si está en otra máquina, además hay que esperar a la red.
+
+En la lista falta cuántas veces se cruza, y es lo que más pesa. Una copia al abrir un archivo no la nota nadie, y una llamada de más dentro de una comparación se hace cientos de miles de veces. Cuando una frontera sale cara, casi siempre se arregla pidiendo más cosas en cada viaje.
+
+Lo malo es que desde fuera no se ve cuál de los cinco casos es, porque la interfaz puede ser la misma. Lampson pone el ejemplo de `stat`, que pregunta por un archivo. Todo el mundo la usaba como si fuera instantánea, y cuando el archivo pasó a estar en otra máquina hubo programas que se quedaban parados sin saber por qué <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="§2.2.1, p. 12" />. Cuánto se tarda también es algo que un módulo promete, y casi nunca está escrito.
+
+## Lo esencial lo pide el problema y lo accidental lo hemos puesto nosotros
+
+<Desarrolla tema="esencial-y-accidental" />
+
+En el índice de títulos hay cosas que ha pedido quien lo usa. Que cada palabra aparezca con lo que la rodea, por ejemplo, y que el orden sea alfabético. Y hay otras que hemos puesto nosotros. Nadie ha pedido una lista de enteros con el principio de cada palabra.
+
+En 1986 Fred Brooks separó las dos cosas con unas palabras de Aristóteles. La <Define id="complejidad-esencial">complejidad esencial</Define> viene del problema, y la <Define id="complejidad-accidental">accidental</Define>, de cómo se programa hoy <F id="16_pap_1986_brooks_no_silver_bullet_unc_tr86_020" en="p. 5" />. Le servía para una cuenta. ¿Cuánto se podría ganar con herramientas mejores? Si toda la parte accidental desapareciera, quedaría la esencial. Para ir diez veces más deprisa, la accidental tendría que ser al menos nueve décimas partes del trabajo, y a él le parecía que ya no quedaba tanto <F id="16_pap_1986_brooks_no_silver_bullet_unc_tr86_020" en="p. 4" />. De ahí el título de su artículo, *No Silver Bullet*. Ningún invento, él solo, iba a dar esas diez veces.
+
+Veinte años después, Ben Moseley y Peter Marks le llevaron la contraria. Para ellos esencial es solo lo que seguiría estando en un mundo ideal, con un lenguaje perfecto y ordenadores que no tardan nada, y casi todo lo que se ve en un programa grande no pasa esa prueba <F id="16_pap_2006_moseley_marks_out_of_the_tar_pit" en="pp. 21 y 22" />. Dan una manera de comprobarlo que se entiende enseguida. Si quien usa el programa no sabe ni lo que es, no puede ser esencial.
+
+Con el índice sale así:
+
+- Los títulos son esenciales. Hay que guardarlos porque no se pueden volver a calcular.
+- Los giros y el orden también los ha pedido alguien, pero se pueden sacar de los títulos cuando hagan falta. Guardarlos es accidental.
+- Que las letras estén seguidas, y que haya un final de más, es accidental del todo.
+
+Accidental no quiere decir que sobre. Sin guardar el orden habría que ordenar cada vez que alguien pasa una página del índice. Lo que se saca de la lista es dónde mirar cuando el programa se complica, y qué se puede tirar y volver a hacer. Las tres decisiones que escondimos en módulos salen en la parte accidental, y lo que se ve de esos módulos desde fuera, los títulos, los giros y el orden, es lo que había pedido alguien.
+
+## Cuatro banderas son dieciséis estados, y a todos se llega
+
+<Desarrolla tema="complejidad-del-estado" />
+
+Un botón descarga un archivo. Mientras carga se puede cancelar, y cuando acaba bien o mal se puede volver a pulsar. Lo más rápido de escribir es una bandera para cada cosa:
+
+<Codigo ejemplo="dividir-un-sistema/banderas" archivo="banderas.py" region="banderas" />
+
+Cuatro banderas tienen dieciséis combinaciones. Casi todas parecen imposibles, como estar cargando y haber terminado. Este programa prueba todo lo que puede pasar, pulsar, cancelar y que la respuesta llegue bien o mal, y va apuntando a qué combinaciones llega. No hace trampas. El botón se apaga mientras carga, y la respuesta solo llega si se ha pedido.
+
+<Predice
+  id="cuantos-estados"
+  pregunta="¿A cuántas de las dieciséis se llega?"
+  ejemplo="dividir-un-sistema/banderas"
+  paso="ejecutar"
+>
+  <Opcion>A cuatro o cinco, las que tienen sentido</Opcion>
+  <Opcion>A unas diez</Opcion>
+  <Opcion correcta>A las dieciséis</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="dividir-un-sistema/banderas" paso="ejecutar" />
+
+Al lado de cada una está el camino más corto. Para tener a la vez el error y la carga basta con que falle y volver a pulsar, porque nadie apagó la bandera del error.
+
+  </Respuesta>
+</Predice>
+
+Cada bit que se guarda multiplica por dos los estados posibles <F id="16_pap_2006_moseley_marks_out_of_the_tar_pit" en="p. 8" />, y haber probado uno no dice nada de los demás. Por eso arregla tantas cosas apagar y volver a encender, que devuelve el programa al estado del que se partía en las pruebas <F id="16_pap_2006_moseley_marks_out_of_the_tar_pit" en="p. 6" />.
+
+La segunda versión guarda una sola cosa, en cuál de cuatro situaciones está el botón, y una tabla dice a cuál se pasa:
+
+<Codigo ejemplo="dividir-un-sistema/banderas" archivo="banderas.py" region="estado" />
+
+Llega a cuatro estados porque no hay más. Lo que no está en la tabla no hace nada. Es una <T id="maquina-de-estados">máquina de estados</T>, y le quita al programa doce situaciones que nadie había pedido. Si se cancela y la respuesta llega después, el botón está quieto y la tabla la tira.
+
+Queda un hueco, y este otro programa lo encuentra. Prueba todos los caminos cortos buscando una respuesta que se dé por buena sin ser la que se esperaba:
+
+<Salida ejemplo="dividir-un-sistema/banderas" paso="tarde" />
+
+Se pulsa, se cancela y se vuelve a pulsar. El botón está cargando otra vez, y la respuesta de la primera descarga llega antes que la segunda. La tabla dice que con `llega` se pasa a `listo`, y no puede saber que es la otra. Al estado le faltaba un dato que sí había pedido el problema, cuál es la petición que se espera. Basta con numerarlas:
+
+<Codigo ejemplo="dividir-un-sistema/banderas" archivo="banderas.py" region="numero" />
+
+### Decir un orden que no hace falta
+
+Moseley y Marks ponen detrás del estado otra causa, el orden en que pasan las cosas. En casi todos los lenguajes hay que escribir las sentencias una detrás de otra aunque dé igual cuál vaya primero. Quien las lee no sabe si el orden importaba, y tiene que averiguarlo antes de mover nada <F id="16_pap_2006_moseley_marks_out_of_the_tar_pit" en="p. 8 y 9" />. En la división por pasos hay que llamar a `girar` antes que a `ordenar`, y no está escrito en ningún sitio. Con las clases, `Orden` no se puede construir sin unos `Giros`, y esos dos ya no se pueden poner al revés. A `leer` no la sujeta nadie. Puesta la última, después de `Giros` y `Orden`, el programa compila sin un aviso y el índice sale vacío.
+
+### El estado que se puede volver a calcular se queda viejo
+
+Moseley y Marks reparten los datos en una tabla. Lo que viene de fuera y puede hacer falta después es estado esencial, y todo lo que se puede calcular a partir de eso es accidental <F id="16_pap_2006_moseley_marks_out_of_the_tar_pit" en="p. 26, tabla 1" />. El orden de los títulos es de estos. Si se añade un título después de ordenar, la lista ordenada no se entera, y el programa tiene dos versiones de la verdad.
+
+Además el estado se contagia. Una función que no guarda nada, si llama a otra que sí, puede contestar cosas distintas a la misma pregunta, y ya no se entiende leyéndola a ella sola <F id="16_pap_2006_moseley_marks_out_of_the_tar_pit" en="p. 8" />. Meter lo accidental detrás de una frontera sirve para que el contagio se quede ahí. Si el orden vive dentro de `Orden`, solo hay un sitio que tiene que acordarse de rehacerlo.
+
+## Haz una sola cosa, y no escondas lo que ya iba deprisa
+
+<Desarrolla tema="pistas-de-lampson" />
+
+Lampson reunió las suyas después de haber hecho varios sistemas en Xerox, y las llama pistas porque no son leyes. Algunas fallan, otras se llevan la contraria y ninguna sirve siempre <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 1" />. Estas son las que más tienen que ver con repartir:
+
+- Una cosa cada vez, y bien hecha. Una interfaz tiene que dar lo mínimo que hace falta. Prometer mucho obliga a hacer un módulo grande, lento y difícil de acertar <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 3" />.
+- No escondas la potencia. Si lo de abajo hace algo muy deprisa, la capa de encima tiene que dejar que se use. El disco del Alto podía leer un cilindro entero sin parar, y su sistema de archivos dejaba hacerlo desde un programa corriente. Con eso se escribieron buscadores que repasaban el disco entero <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 7" />.
+- Guarda los secretos. Un secreto es algo que quien usa el módulo no puede dar por hecho, porque puede cambiar <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 10" />.
+- Vuelve a usar una buena idea en lugar de hacerla más general, porque «generalizations are generally wrong» <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 3" />. Para no perder unos pocos datos basta con escribirlos en dos discos. Para tener copias iguales en varias máquinas hace falta otro programa mucho más complicado, que guarda su propio diario en dos discos con el primero. La idea se usa dos veces y el código, una <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 11" />.
+- Trata aparte el caso normal y el peor. El normal tiene que ir deprisa, y al peor le basta con avanzar algo <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 12" />. La última palabra del índice era un caso raro que se miraba en todas las llamadas.
+
+La segunda y la tercera chocan. Guardar un secreto es no contar cómo se hace algo, y no esconder la potencia es contar que una manera de pedirlo va mucho más deprisa. Con `Lineas` nos ha pasado. Dar las letras de una en una lo esconde todo y cuesta una llamada por letra. Dar la palabra entera cuesta una por palabra y cuenta que las letras están seguidas. Escogimos lo segundo, y el día que alguien quiera comprimirlas habrá que cambiar la interfaz.
+
+Un secreto también se puede escapar por el reloj. En el sistema Tenex, una función comprobaba una contraseña letra a letra y paraba en la primera equivocada. Alguien descubrió que, colocando la contraseña en el borde de una página que no existía, podía distinguir si había fallado en la primera letra o en la segunda. En lugar de probar todas las contraseñas de $n$ letras, que son $128^n/2$ de media, bastaba con unas $64n$ <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 5" />. Con ocho letras son 512 intentos.
+
+## Los seis objetivos no se pueden tener a la vez
+
+<Desarrolla tema="objetivos-y-tecnicas" />
+
+Treinta y siete años después, Lampson volvió a escribir el artículo y lo ordenó en dos listas. Una es de lo que se le puede pedir a un sistema, y con las iniciales en inglés forma la palabra STEADY. Avisa de que todo a la vez no puede ser, y de que hay que decir qué va primero <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="§3.1.1, pp. 25 y 26" />.
+
+<Comparativa titulo="Lo que se le puede pedir al índice de títulos">
+
+| Objetivo | La pregunta | En el índice |
+|---|---|---|
+| Sencillo (*simple*) | ¿Se entiende? | Ordenarlo todo al principio, con la función de la biblioteca |
+| A tiempo (*timely*) | ¿Está listo? | La división por pasos, si hace falta mañana y se va a tirar |
+| Eficiente (*efficient*) | ¿Va deprisa? | Ordenar sobre la marcha, si casi siempre se mira solo la primera página |
+| Adaptable (*adaptable*) | ¿Se puede cambiar? | La división por decisiones, aunque cueste un 37 % más de instrucciones |
+| De fiar (*dependable*) | ¿Funciona siempre? | Rehacer el orden cada vez que se añade un título |
+| Apetecible (*yummy*) | ¿Lo querrá alguien? | Quitar de la lista los títulos que empiezan por «el» o por «de» |
+
+</Comparativa>
+
+Las filas se estorban. Lo más adaptable cuesta instrucciones, y rehacer el orden con cada título es seguro y es lento. Dos equipos que discuten si hay que añadir una caché a menudo están discutiendo de otra cosa, de si va primero lo eficiente o lo sencillo, y se ahorran la discusión si alguien lo dice antes.
+
+La otra lista son tres maneras de trabajar, y sus iniciales dan AID <F id="16_pap_2020_lampson_hints_and_principles_computer_system_design" en="§3.1.2, p. 26" />:
+
+- Aproximar. Casi siempre basta con una respuesta buena, y cuesta mucho menos que la exacta. Un contador de visitas puede ir un minuto por detrás.
+- Ir por partes (*incremental*). Se construye con módulos separados y se cambia de idea por el camino. Ordenar cuando alguien pide el siguiente título es de estas.
+- Dividir (*divide and conquer*). Es partir el problema, y también repartirlo entre máquinas o repetirlo por si una falla.
+
+## Un patrón es un problema con su arreglo y su precio
+
+<Desarrolla tema="que-es-un-patron" />
+
+En la división por decisiones, `Orden` esconde cuándo se ordena. Si un día hicieran falta las dos maneras a la vez, la de ordenar al principio y la de ordenar sobre la marcha, haría falta una clase para cada una y algo que eligiera entre ellas. Eso mismo hace un editor de textos que sabe partir las líneas de tres formas, y un juego en el que los enemigos buscan el camino con dos algoritmos. Lo que se repite es la manera de repartir el trabajo.
+
+A esas maneras que se repiten se las llama <Define id="patron-de-diseno">patrones de diseño</Define>. Erich Gamma, Richard Helm, Ralph Johnson y John Vlissides presentaron un catálogo de ellas en 1993. Partían de que quien tiene experiencia reconoce formas que ya ha usado, y propusieron ponerles nombre <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§1, p. 1 y 2" />. Sin nombre no se puede hablar de ellas ni buscarlas.
+
+Para ellos un patrón tiene tres partes <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§2, p. 2" />. La descripción de unas piezas y de cómo se reparten el trabajo, sin entrar en un programa concreto. El problema que resuelve, que dice cuándo sirve. Y las consecuencias, lo que pasa en el resto del sistema al ponerlo. La tercera es la que se suele olvidar al contarlos.
+
+Solo metieron en el catálogo diseños que hubieran funcionado, la mayoría usados al menos dos veces <F id="16_pap_1993_gamma_helm_johnson_vlissides_design_patterns_ecoop" en="§1, p. 2" />. Los ordenaron según se ocuparan de crear objetos, de unirlos o de repartir el trabajo entre ellos. Los de repartir el trabajo están en <C id="patrones-clasicos-de-comportamiento">el capítulo siguiente</C>. De cualquiera de ellos conviene saber cuánta memoria pide y cómo queda puesto en ella, cuántos saltos hay que dar en cada llamada y qué cambio concreto absorbe.
+
+## Un patrón puesto por si acaso estorba cuando llega otro cambio
+
+<Desarrolla tema="cuando-sobra-un-patron" />
+
+Alguien tiene que escribir una lista de capítulos en orden alfabético. Son dos líneas:
+
+<Codigo ejemplo="dividir-un-sistema/sobra" archivo="antes/sin-patron.cpp" region="directo" />
+
+Pero acaba de leer sobre patrones, y piensa que algún día habrá que ordenar de otra manera. Pone una clase para ordenar y otra para fabricarla:
+
+<Codigo ejemplo="dividir-un-sistema/sobra" archivo="antes/con-patron.cpp" region="patron" />
+
+Hace lo mismo y ocupa más del doble. Bien, el sitio está preparado. Y el cambio llega, y es justo ordenar de otra manera. Ahora los capítulos tienen que salir del más corto al más largo.
+
+<Salida ejemplo="dividir-un-sistema/sobra" paso="comparar" />
+
+Con el patrón hay que escribir casi el doble de líneas nuevas. Lo que se había preparado era cambiar el criterio, y para ordenar por páginas hace falta otra cosa, que lo que se ordena ya no sean cadenas. Ese dato estaba en la interfaz de la clase, que es el sitio más caro de tocar, y con ella cambian las que heredan.
+
+Y para lo que sí estaba preparado tampoco hacía falta. A `std::ranges::sort` se le puede pasar el criterio como una función, así que la biblioteca ya trae hecho el hueco que las cuatro clases construían a mano. Es otra de las pistas de Lampson, recibir funciones en lugar de inventar un idioma pequeño para decir qué se quiere <F id="16_pap_1983_lampson_hints_for_computer_system_design" en="p. 8" />. Muchos patrones se quedan en eso en un lenguaje en el que las funciones se pueden guardar y pasar.
+
+Un patrón es una apuesta por un cambio concreto. Mientras no llega, se paga cada vez que alguien lee ese código, y si el que llega es otro hay que deshacer lo que se puso. También se paga al ejecutar. En la versión larga hay dos objetos más, uno de ellos en memoria pedida para la ocasión, y tres llamadas virtuales contando el destructor. Con tres capítulos no importa, y dentro de un bucle que se repite un millón de veces puede costar más que el trabajo que reparte.
+
+Antes de poner uno se puede preguntar qué cambio se espera y quién lo ha pedido. Si la respuesta es «por si acaso», conviene quedarse con las dos líneas. El día que aparezca un segundo criterio se escribe el patrón, y entonces ya se sabrá qué forma tiene que tener.
+
+Con la lista de decisiones pasa lo mismo que con los patrones, que hay que adivinar cuáles van a cambiar. Parnas pensó mucho su segunda división, y aun así prometió un orden que después le estorbó.
+
+<Ejercicio id="los-secretos-de-las-particulas" titulo="Los secretos de la caja de partículas" tipo="lapiz">
+
+Una caja de partículas mueve miles de puntos que se empujan entre ellos. En cada paso busca los que están cerca, calcula las fuerzas, cambia velocidades y posiciones, y dibuja.
+
+1. Apunta cinco decisiones que podrían cambiar.
+2. Propón un módulo para cada una y di qué preguntas contesta.
+3. ¿Hay alguna que sea mala idea esconder detrás de una función por partícula?
+
+<Pista>
+
+No pienses en los pasos del bucle. Piensa en qué te pediría alguien dentro de seis meses, como otra fuerza, el doble de partículas o la tarjeta gráfica.
+
+</Pista>
+
+<Pista>
+
+Para la tercera, cuenta cuántas veces por paso se llama a cada función. Con 10 000 partículas y 40 vecinos cada una, la que lee una posición se llama cientos de miles de veces.
+
+</Pista>
+
+<Solucion>
+
+Estas son cinco que han cambiado en programas así, y no son las únicas buenas:
+
+| Decisión | Módulo | Lo que contesta |
+|---|---|---|
+| Cómo se busca a los vecinos | la rejilla | Quién está a menos de tanta distancia de este punto |
+| Qué fuerza hay entre dos partículas | la fuerza | Cuánto se empujan dos puntos que están a esta distancia |
+| Con qué regla se avanza en el tiempo | el integrador | Dónde está todo un paso después |
+| Cómo se guardan las partículas | el almacén | Dame los arrays de posiciones y velocidades |
+| En qué se dibuja | la pantalla | Pinta estos puntos |
+
+La cuarta es la delicada. Si el almacén tiene una función `posicion(i)`, la llama el bucle más caro del programa. Con la función escrita en la cabecera el compilador la mete en el sitio y no se nota. Si está en otro archivo o se elige al ejecutar, cada posición cuesta una llamada, y el compilador ya no ve que están seguidas ni las procesa de ocho en ocho. Conviene que el módulo dé el array entero. Cuenta entonces que cada coordenada va en su array, y es una promesa que cuesta deshacer. A cambio, la frontera se cruza una vez por paso en lugar de cientos de miles.
+
+Si has propuesto módulos como `actualizar`, `calcular` y `dibujar`, has partido por pasos. Prueba con «quiero que sea la tarjeta gráfica quien mueva las partículas» y cuenta cuántos tienes que abrir.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="romper-el-ciclo" titulo="El juego que no se puede probar por partes" tipo="instrumento">
+
+En un juego, el registro enseña los errores en una esquina de la ventana. La ventana apunta en el registro cuando le falta una imagen. Esto es quién usa a quién:
+
+<Codigo ejemplo="dividir-un-sistema/usos" archivo="juego.txt" />
+
+1. Busca el ciclo. ¿Qué módulos no se pueden probar sin él?
+2. Pártelo en dos para que desaparezca.
+3. Después de partirlo, ¿cuántas piezas hacen falta para probar las reglas del juego?
+
+<Instrumento id="ins-grafo-de-usos" />
+
+<Pista>
+
+El ciclo tiene dos módulos. Mira cuál de los dos hace dos trabajos que se pueden separar.
+
+</Pista>
+
+<Pista>
+
+A la ventana le basta con poder decir «falta esta imagen». No necesita saber que alguien lo va a enseñar, ni dónde.
+
+</Pista>
+
+<Solucion>
+
+1. La ventana usa el registro y el registro usa la ventana. Como `reglas` y `sonido` usan el registro, tampoco se pueden probar solos, y `juego` menos.
+
+<Salida ejemplo="dividir-un-sistema/usos" paso="juego" />
+
+2. El registro hace dos trabajos, guardar lo que le dicen y enseñarlo. Se parte en `apuntes`, que solo guarda, y `avisos`, que lee los apuntes y los pinta. Todos usan `apuntes`, y solo `avisos` usa la ventana.
+
+<Salida ejemplo="dividir-un-sistema/usos" paso="juego-partido" />
+
+3. Dos, las reglas y los apuntes. Antes hacían falta cinco, y entre ellas la ventana, que en un servidor de pruebas sin pantalla no se puede ni abrir.
+
+Otra salida es que el registro reciba al arrancar la función que enseña los errores. Entonces la llama sin necesitarla, y con la definición de Parnas ya no la usa. Es la misma idea con menos clases, y hay que decidir qué pasa con los errores que lleguen antes de que alguien le dé esa función.
+
+También se puede partir la ventana. Se saca de ella un `lienzo` que solo sabe pintar letras, el registro usa el lienzo, y la ventana los usa a los dos:
+
+<Salida ejemplo="dividir-un-sistema/usos" paso="juego-lienzo" />
+
+El ciclo también desaparece, y vuelven a salir cuatro niveles. Se nota en la tercera pregunta. Para probar las reglas hacen falta ahora tres piezas, ellas, el registro y el lienzo, y otra vez hay que tener algo que pinte.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="palabras-vacias" titulo="Que no salgan los títulos que empiezan por «el»" tipo="codigo">
+
+El índice tiene trece renglones, y los que empiezan por «el», «la», «un», «en» o «del» no le sirven a nadie. Quieren que no salgan. Los títulos se tienen que seguir viendo enteros.
+
+1. Antes de escribir nada, di qué archivos vas a tocar en cada división.
+2. Hazlo en las dos.
+3. Mira qué arrays has tenido que leer en la división por pasos. ¿Qué pasará la próxima vez que alguien cambie cómo se guardan las palabras?
+
+<Pista>
+
+Quitarlos al escribir funciona. ¿Quién sabe por qué palabra empieza un giro antes de ordenarlo todo?
+
+</Pista>
+
+<Pista>
+
+En la división por decisiones, `Giros` ya tiene a mano `lineas.palabra(l, p)`.
+
+</Pista>
+
+<Solucion>
+
+1. Uno en cada una, `giros.cpp`. Es otro empate.
+2. En la división por decisiones basta una condición, además de la lista de palabras vacías:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="cambios/vacias/decisiones/giros.cpp" region="girar" />
+
+En la división por pasos hay que sacar antes la palabra de los arrays:
+
+<Codigo ejemplo="dividir-un-sistema/kwic" archivo="cambios/vacias/pasos/giros.cpp" region="girar" />
+
+El índice se queda en seis renglones:
+
+<Salida ejemplo="dividir-un-sistema/kwic" paso="vacias" />
+
+3. Hasta ahora `giros.cpp` solo miraba dónde empieza cada línea, y se libró del cambio de las palabras. Desde hoy lee también `letras` y `palabras`. La próxima vez serán cinco archivos en lugar de cuatro.
+
+El número de archivos tocados no lo contaba todo. En la división por pasos cada cambio reparte un poco más lo que se sabe del formato, y se nota en el siguiente.
+
+Si lo has hecho en `salida.cpp`, el resultado es el mismo y se ordenan siete giros para nada. Tampoco sirve quitar esas palabras al leer, porque los títulos saldrían sin ellas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="seis-meses-de-cambios" titulo="Seis meses de cambios en una tienda" tipo="diseno">
+
+El programa que hace las facturas de una tienda tiene cuatro archivos, `leer`, `calcular`, `escribir` y `utiles`. Alguien ha sacado del historial lo que se tocó en cada cambio:
+
+| El cambio | Archivos |
+|---|---|
+| Un IVA distinto en cada país | `calcular`, `escribir`, `utiles` |
+| Una columna nueva en el archivo de pedidos | `leer`, `calcular`, `escribir` |
+| Los céntimos se redondean de otra manera | `calcular`, `escribir`, `utiles` |
+| Las fechas del archivo llegan en otro formato | `leer`, `escribir`, `utiles` |
+| La factura también sale en PDF | `escribir` |
+| Descuento por cantidad | `calcular`, `escribir` |
+
+Son quince archivos abiertos en seis cambios. Propón otra división en tres o cuatro módulos y vuelve a contar. Di también qué has empeorado.
+
+<Pista>
+
+Mira la columna de la izquierda. ¿Cuántos de los seis cambios hablan de dinero? ¿Y del archivo que mandan?
+
+</Pista>
+
+<Pista>
+
+`escribir` sale en todos. Seguramente está calculando precios con IVA para poder ponerlos en la factura.
+
+</Pista>
+
+<Solucion>
+
+Por motivos salen tres grupos:
+
+- `precios`, con el IVA, el redondeo y los descuentos. Contesta cuánto vale cada línea del pedido y cuánto el total, ya redondeado.
+- `pedidos`, que sabe cómo es el archivo que llega, con sus columnas y sus fechas. Entrega una lista de pedidos con fechas de verdad.
+- `factura`, que coloca en la página lo que le dan y no hace ninguna cuenta.
+
+El IVA, el redondeo y el descuento se quedan en `precios`, las fechas en `pedidos` y el PDF en `factura`. La columna nueva toca `pedidos`, y también `factura` si hay que enseñarla. Son siete archivos como mucho en lugar de quince. `utiles` ha desaparecido, porque la mitad eran cuentas de dinero y la otra mitad, fechas.
+
+Se paga en dos sitios. Hay una forma de pedido en la memoria que antes no hacía falta, y copiarlo todo a ella cuesta algo de tiempo. Y si un país obliga a enseñar en la factura cómo se ha calculado el IVA, `precios` tendrá que contar algo que ahora esconde, y cambiarán los dos.
+
+Otra división razonable separa el IVA de los descuentos, porque uno lo cambia la ley y otro la tienda. Con seis cambios no se ve todavía. Quien divide por personas, una para leer, otra para calcular y otra para escribir, vuelve a tener la tabla del principio.
+
+</Solucion>
+
+</Ejercicio>

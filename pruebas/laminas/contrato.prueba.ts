@@ -23,7 +23,7 @@ const montadas = Object.entries(montajes).map(([ruta, modulo]) => ({
  * Los recorridos en los que no se mueve nada, uno a uno. Un programa no puede saber si el motivo que da la lámina es
  * bueno, así que quien añada otro tiene que escribirlo también aquí, donde se ve al revisar.
  */
-const SIN_CAMBIO = ['lam-celda-dram/comparar'];
+const SIN_CAMBIO = ['lam-celda-dram/comparar', 'lam-organizacion-de-la-dram/bajar'];
 
 describe('todas las láminas montadas cumplen su contrato', () => {
   test.each(montadas)('$id', ({ modulo, lamina }) => {

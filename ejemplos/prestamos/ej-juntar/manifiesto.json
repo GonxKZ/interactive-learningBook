@@ -1,0 +1,30 @@
+{
+  "id": "prestamos/ej-juntar",
+  "titulo": "Dos referencias que se juntan en una rama",
+  "archivos": [
+    "juntar.rs"
+  ],
+  "pasos": [
+    {
+      "id": "nll",
+      "titulo": "Con el comprobador de siempre",
+      "orden": "rustc --edition 2024 juntar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0506]"
+      }
+    },
+    {
+      "id": "polonius",
+      "titulo": "Con Polonius",
+      "orden": "RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zpolonius=next juntar.rs && ./juntar && ./juntar si",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7\n8"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

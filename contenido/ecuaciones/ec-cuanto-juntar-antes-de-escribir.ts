@@ -55,6 +55,7 @@ const ecuacion: Ecuacion = {
     unidad: 'MB',
     queEs: 'Lo que hay que juntar en la memoria antes de mandarlo al disco de una vez.',
   },
+  unidadesDentro: true,
   calcular: ({ F = 0.9, R = 100, t = 10 }) => (F / (1 - F)) * R * (t / 1000),
   ejemplo: {
     valores: { F: 0.9, R: 100, t: 10 },

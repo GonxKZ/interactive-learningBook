@@ -1,0 +1,228 @@
+/*
+ * La tinta de una estampa. El grosor de cada línea sale de su tono (`--t`) y de lo que se separan (`--s`). En
+ * papel oscuro se graba al revés, como en madera: la línea es clara y lo que recibe luz lleva más líneas.
+ * Las coordenadas van en décimas de punto.
+ */
+@layer componentes {
+  .estampa {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .estampa path {
+    fill: none;
+    stroke: none;
+  }
+
+  .estampa .f {
+    fill: var(--papel);
+  }
+
+  .estampa .t {
+    fill: var(--acento);
+  }
+
+  .estampa :is(.c, .a) {
+    stroke: var(--tinta);
+    stroke-linejoin: round;
+  }
+
+  /* Lo repetido lleva su papel y su contorno en un solo trazo: pesa la mitad. */
+  .estampa .f[stroke-width] {
+    stroke: var(--tinta);
+    stroke-linejoin: round;
+  }
+
+  /*
+   * Cada letra deja a su alrededor un hueco sin rayar, del color que lleva escrito: en oscuro las líneas son del color de
+   * la letra y, sin él, la cruzarían.
+   */
+  .estampa .i {
+    fill: var(--tinta);
+    font-family: var(--letra-interfaz);
+    font-weight: 600;
+    stroke-width: 420;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .estampa .i.codigo {
+    font-family: var(--letra-codigo);
+    font-weight: 400;
+  }
+
+  .estampa .i.acento {
+    fill: var(--acento);
+  }
+
+  /*
+   * Un letrero que no llegaría a medir 9 píxeles no se dibuja: aparece al acercarse, o donde la lámina sale más grande.
+   * Las anchuras son las de `legible.ts`.
+   */
+  .estampa [data-desde] {
+    display: none;
+  }
+
+  @container estampa (inline-size >= 260px) {
+    .estampa [data-desde='260'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 285px) {
+    .estampa [data-desde='285'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 310px) {
+    .estampa [data-desde='310'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 340px) {
+    .estampa [data-desde='340'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 370px) {
+    .estampa [data-desde='370'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 405px) {
+    .estampa [data-desde='405'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 445px) {
+    .estampa [data-desde='445'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 485px) {
+    .estampa [data-desde='485'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 530px) {
+    .estampa [data-desde='530'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 580px) {
+    .estampa [data-desde='580'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 635px) {
+    .estampa [data-desde='635'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 695px) {
+    .estampa [data-desde='695'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 760px) {
+    .estampa [data-desde='760'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 835px) {
+    .estampa [data-desde='835'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 915px) {
+    .estampa [data-desde='915'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1000px) {
+    .estampa [data-desde='1000'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1095px) {
+    .estampa [data-desde='1095'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1200px) {
+    .estampa [data-desde='1200'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1320px) {
+    .estampa [data-desde='1320'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1450px) {
+    .estampa [data-desde='1450'] {
+      display: inline;
+    }
+  }
+
+  @container estampa (inline-size >= 1600px) {
+    .estampa [data-desde='1600'] {
+      display: inline;
+    }
+  }
+
+  .estampa .r {
+    stroke: var(--tinta);
+    stroke-width: calc(min(var(--t), 0.62) * var(--s) * 10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-tema='claro']) .estampa {
+      & .r {
+        stroke-width: calc(clamp(0.015, 0.4 - var(--t) * 0.62, 0.42) * var(--s) * 10);
+      }
+
+      & .s {
+        stroke: none;
+      }
+
+      & .p {
+        fill: color-mix(in oklab, var(--papel) 90%, transparent);
+      }
+    }
+  }
+
+  :root[data-tema='oscuro'] .estampa {
+    & .r {
+      stroke-width: calc(clamp(0.015, 0.4 - var(--t) * 0.62, 0.42) * var(--s) * 10);
+    }
+
+    & .s {
+      stroke: none;
+    }
+
+    & .p {
+      fill: color-mix(in oklab, var(--papel) 90%, transparent);
+    }
+  }
+}

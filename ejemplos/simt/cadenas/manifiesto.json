@@ -1,0 +1,14 @@
+{
+  "id": "simt/cadenas",
+  "titulo": "Con más warps, más lecturas en el mismo rato",
+  "archivos": ["cadenas.cu"],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "De 1 a 48 warps en cada SM",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cadenas.cu -o cadenas && ./cadenas",
+      "espera": { "clase": "exito", "salida": { "patron": "^    48 +\\d+ +\\d+$" } }
+    }
+  ],
+  "determinista": false
+}

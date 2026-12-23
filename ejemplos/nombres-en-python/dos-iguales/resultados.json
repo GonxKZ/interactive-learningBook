@@ -1,0 +1,41 @@
+{
+  "id": "nombres-en-python/dos-iguales",
+  "huella": "ec2f7e7e0598ebfd1043c181c0789398aad9baf836916ded5a4856e68579f7c1",
+  "huellas": {
+    "manifiesto": "6447b8872a6048c3b3fdb1ee9214df7d4568a194f083aebb936b13aad99d3a65",
+    "archivos": [
+      {
+        "nombre": "asignar.py",
+        "huella": "03ee8bfe4a72ff97d46b81ff2cef1501ce4ad09d9a3456da0b58c3ce2d8d847d"
+      },
+      {
+        "nombre": "mas-igual.py",
+        "huella": "60bd85ca9d9ba8bf9864971dc52721719eadf60ef24941d3f451139053a4a66e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:06:32.233Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "asignar",
+      "orden": "python3 asignar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "a: [0, 3, 8]\nn: 5\n",
+      "errores": ""
+    },
+    {
+      "id": "mas-igual",
+      "orden": "python3 mas-igual.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con +:  [0, 3] [0, 3, 8]\ncon +=: [0, 3, 8] [0, 3, 8]\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "paradigmas/tres-ideas",
+  "huella": "9ea51994966cf971d2e496a8bbd3b53e735cd9ff514f4815182a9940393f2708",
+  "huellas": {
+    "manifiesto": "a423dbfb57d04c2e9610bc1db0e647f28caf83f241ee36e4125345aaca6da900",
+    "archivos": [
+      {
+        "nombre": "ideas.mjs",
+        "huella": "271bda36dae42e4ea02551cfabcc8d0f197b1f286f2cc006f0c3d343e699e324"
+      },
+      {
+        "nombre": "Hereda.java",
+        "huella": "911de0d1a4470b112a2e4f9f10dd4ab5963aae594aac3dc9ad0b02bbfc296f19"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:36:35.029Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "javac": "javac 21.0.13.1",
+    "linux": "Linux 7.0.0-48-generic",
+    "node": "v24.21.0"
+  },
+  "pasos": [
+    {
+      "id": "sin-clases",
+      "orden": "node ideas.mjs",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "energía: 54\ncuántas: 8\notra empieza en 54\notra acaba en 154 y energía sigue en 54\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-herencia",
+      "orden": "javac Hereda.java",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "Hereda.java:7: error: cannot inherit from final Energia\nclass EnergiaConMasa extends Energia {}\n                             ^\n1 error\n"
+    }
+  ]
+}

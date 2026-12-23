@@ -1,0 +1,56 @@
+{
+  "id": "archivos-objeto/plantilla",
+  "titulo": "La misma plantilla en dos unidades",
+  "archivos": [
+    "mayor.hpp",
+    "suelo.cpp",
+    "pantalla.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "objetos",
+      "titulo": "Los nombres de cada objeto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c suelo.cpp pantalla.cpp\nfor o in suelo pantalla; do echo \"$o.o:\"; nm -C $o.o; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "W float mayor<float>(float, float)"
+        }
+      }
+    },
+    {
+      "id": "grupos",
+      "titulo": "Los grupos de `suelo.o`",
+      "orden": "readelf -gW suelo.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "COMDAT group section"
+        }
+      }
+    },
+    {
+      "id": "enlazado",
+      "titulo": "Las copias que quedan en el programa",
+      "orden": "g++ suelo.o pantalla.o -o programa && ./programa\nnm -C programa | grep mayor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "W int mayor<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Los mismos objetos con `-O2`",
+      "orden": "g++ -std=c++23 -O2 -c suelo.cpp pantalla.cpp\nfor o in suelo pantalla; do echo \"$o.o:\"; nm -C $o.o; done",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T recorta(float)"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

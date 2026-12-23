@@ -1,0 +1,69 @@
+{
+  "id": "nombres-en-python/iterar",
+  "titulo": "Cómo pide un for el siguiente",
+  "archivos": [
+    "a-mano.py",
+    "una-vez.py",
+    "dos.py",
+    "quitar.py",
+    "pasos.py"
+  ],
+  "pasos": [
+    {
+      "id": "a-mano",
+      "titulo": "El for y lo que hace",
+      "orden": "python3 a-mano.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0\n3\n0\n3"
+        }
+      }
+    },
+    {
+      "id": "una-vez",
+      "titulo": "Recorrer dos veces",
+      "orden": "python3 una-vez.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "rápidas: 2\nquietas: 0"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Dos iteradores de una lista",
+      "orden": "python3 dos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0 3 0"
+        }
+      }
+    },
+    {
+      "id": "quitar",
+      "titulo": "Quitar mientras se recorre",
+      "orden": "python3 quitar.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[-2, 3, 5]"
+        }
+      }
+    },
+    {
+      "id": "pasos",
+      "titulo": "Un iterador propio",
+      "orden": "python3 pasos.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0\n3\n6\n9"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,2 @@
+int leer();
+double leer();

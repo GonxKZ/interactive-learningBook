@@ -1,0 +1,41 @@
+{
+  "id": "memoria-global-de-gpu/campos",
+  "titulo": "Leer uno, tres u ocho campos de dieciséis millones de partículas",
+  "archivos": [
+    "campos.cu",
+    "cuartetos.cu"
+  ],
+  "pasos": [
+    {
+      "id": "medir",
+      "titulo": "Con las partículas en un array de structs y con un vector por campo",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 campos.cu -o campos && ./campos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8 .* 1\\.\\d$"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    },
+    {
+      "id": "cuartetos",
+      "titulo": "Con dos vectores de float4",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 cuartetos.cu -o cuartetos && ./cuartetos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^ +8 +2"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

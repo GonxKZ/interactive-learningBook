@@ -3,11 +3,11 @@
  * su papelito cabe en la ventana sin taparla, y todo se hace también con el teclado, sin JavaScript y en
  * papel. Las disecciones salen de su carpeta: la que se escriba mañana se prueba sin apuntarla aquí.
  */
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { escaparate } from '../editorial/escaparate.ts';
 import { abrirConModulos } from './modulos.ts';
 
@@ -16,7 +16,9 @@ test.describe.configure({ mode: 'default' });
 let cuerpo = '';
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  cuerpo = await escaparate('/src/ui/anatomia/Diseccion.muestra.astro');
+  // Lo que cabe depende de la letra: se mide con la del libro, no con la de la máquina.
+  const letra = readFileSync(new URL('../../src/ui/estilo/letra.css', import.meta.url), 'utf8');
+  cuerpo = `<style>${letra}</style>${await escaparate('/src/ui/anatomia/Diseccion.muestra.astro')}`;
 });
 
 const ANCHOS = [320, 390, 768, 1024, 1440, 1920] as const;
@@ -47,6 +49,9 @@ async function abrir(
   await pagina.setViewportSize({ width: ancho, height: 900 });
   await abrirConModulos(pagina, `${dejar(html, sola)}${MODULO}`);
   await pagina.waitForFunction(() => customElements.get('diseccion-viva') !== undefined);
+  await pagina.evaluate(async () => {
+    await document.fonts.ready;
+  });
 }
 
 /** Espera a que nada se mueva ni cambie de color: la nota al desplegarse, o un fondo al cambiar de tema. */
@@ -111,18 +116,7 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         );
         if (letra !== undefined) {
           letra.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-          const primera = (): DOMRect => letra.getClientRects()[0] ?? letra.getBoundingClientRect();
-          // De una pieza de varias líneas se toca la primera, que puede haber quedado fuera del marco.
-          const marco = letra.closest('.diseccion__marco');
-          if (marco !== null) {
-            const { left, width } = marco.getBoundingClientRect();
-            const antes = primera();
-            marco.scrollBy({
-              left: antes.left + antes.width / 2 - (left + width / 2),
-              behavior: 'instant',
-            });
-          }
-          const caja = primera();
+          const caja = letra.getClientRects()[0] ?? letra.getBoundingClientRect();
           const enMedio = document
             .elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2)
             ?.closest('[data-pieza]');
@@ -154,9 +148,15 @@ async function tocarlasTodas(pagina: Page): Promise<readonly Fallo[]> {
         const suyo = papel.getBoundingClientRect();
         if (suyo.left < 0 || suyo.top < 0 || suyo.right > innerWidth || suyo.bottom > innerHeight)
           anotar('el papelito se sale de la ventana');
-        if (papel.scrollWidth > papel.clientWidth) anotar('el papelito se desborda por un lado');
-        if (suyo.height < 150 && papel.scrollHeight > papel.clientHeight)
-          anotar('el papelito es una rendija');
+        if (papel.scrollWidth > papel.clientWidth || papel.scrollHeight > papel.clientHeight)
+          anotar('algo se sale del papelito');
+        const texto = papel.querySelector('.papelito__texto');
+        if (texto !== null && texto.scrollHeight > texto.clientHeight + 1)
+          anotar('el papelito corta el texto');
+        const parrafo = texto?.querySelector('[data-que-es], .papelito__nombre')?.getClientRects()[0];
+        if (parrafo === undefined || parrafo.width < Math.min(260, innerWidth * 0.7))
+          anotar('las columnas del papelito son demasiado estrechas');
+        if (suyo.height < 150 && papel.hasAttribute('data-sigue')) anotar('el papelito es una rendija');
         // Lo que es más alto que media ventana no se puede ver entero con la nota delante.
         const elegida = (
           tocado.closest('.trozo[data-elegida]') ?? figura.querySelector('.trozo[data-elegida]')
@@ -178,7 +178,7 @@ for (const id of DISECCIONES) {
   test(`${id}: cada pieza se abre al tocarla y su papelito cabe, en seis anchos y al 200 %`, async ({
     page,
   }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(600_000);
     await abrir(page, { sola: id });
     const fallos: Record<string, readonly Fallo[]> = {};
     for (const width of ANCHOS) {
@@ -239,6 +239,108 @@ for (const id of DISECCIONES) {
   });
 }
 
+/** Lo que no se ve entero sin desplazar nada: un trozo que se sale de la hoja, o una caja que se mueve por dentro. */
+const fueraDeLaHoja = (pagina: Page): Promise<readonly string[]> =>
+  pagina.evaluate(() => {
+    const figura = document.querySelector('.diseccion[id]');
+    const programa = figura?.querySelector('.diseccion__programa') ?? null;
+    if (figura === null || programa === null) return ['No hay programa'];
+    const hoja = figura.getBoundingClientRect();
+    const fuera = [...programa.querySelectorAll('.renglon, .trozo > span, .llave')].filter((uno) =>
+      [...uno.getClientRects()].some(({ left, right }) => left < hoja.left - 0.5 || right > hoja.right + 0.5),
+    );
+    const cajas = [programa, ...programa.querySelectorAll('*'), programa.parentElement].filter(
+      (una) => una !== null && /auto|scroll|hidden/u.test(getComputedStyle(una).overflowX),
+    );
+    return [
+      ...fuera.map((uno) => `se sale «${uno.textContent.trim().slice(0, 40)}»`),
+      ...cajas.map((una) => `se desplaza por dentro ${una?.className ?? ''}`),
+      ...(document.documentElement.scrollWidth > innerWidth ? ['la página se desborda a lo ancho'] : []),
+    ];
+  });
+
+for (const id of DISECCIONES) {
+  test(`${id}: el programa cabe en la hoja sin desplazar nada`, async ({ page }) => {
+    await abrir(page, { sola: id });
+    const fuera: Record<string, readonly string[]> = {};
+    for (const width of ANCHOS) {
+      await page.setViewportSize({ width, height: 900 });
+      fuera[`${width} px`] = await fueraDeLaHoja(page);
+    }
+    expect(Object.entries(fuera).filter(([, suyos]) => suyos.length > 0)).toEqual([]);
+  });
+}
+
+test('la línea que no cabe sigue debajo, más adentro, y las llaves miden lo que ocupa', async ({ page }) => {
+  await abrir(page, { ancho: 320, sola: 'dis-clase-en-cpp' });
+  const medidas = await page.evaluate(() => {
+    const lineas = [...document.querySelectorAll<HTMLElement>('.renglon')];
+    const alto = Math.min(...lineas.map((una) => una.getBoundingClientRect().height));
+    const letras = (una: HTMLElement): readonly DOMRect[] => {
+      const todo = document.createRange();
+      todo.selectNodeContents(una);
+      return [...todo.getClientRects()].filter(({ width }) => width > 0);
+    };
+    return {
+      partidas: lineas
+        .filter((una) => una.getBoundingClientRect().height > alto * 1.5)
+        .map((una) => {
+          const cajas = letras(una);
+          const primera = Math.min(...cajas.map(({ top }) => top));
+          const de = (arriba: boolean): number =>
+            Math.min(
+              ...cajas.filter(({ top }) => top < primera + alto / 2 === arriba).map(({ left }) => left),
+            );
+          return { principio: de(true), sigue: de(false) };
+        }),
+      llaves: [...document.querySelectorAll<HTMLElement>('.llave')].map((llave) => {
+        const suyas = [...(llave.parentElement?.querySelectorAll('.renglon') ?? [])].map((una) =>
+          una.getBoundingClientRect(),
+        );
+        const { top, bottom } = llave.getBoundingClientRect();
+        return [
+          top - Math.min(...suyas.map((una) => una.top)),
+          bottom - Math.max(...suyas.map((una) => una.bottom)),
+        ];
+      }),
+    };
+  });
+  expect(medidas.partidas.length).toBeGreaterThan(0);
+  for (const { principio, sigue } of medidas.partidas) expect(sigue).toBeGreaterThan(principio + 10);
+  expect(medidas.llaves.length).toBeGreaterThan(1);
+  for (const desvio of medidas.llaves.flat()) expect(Math.abs(desvio)).toBeLessThan(1);
+});
+
+test('al copiar el programa sale como está escrito, sin los saltos de donde se ha partido', async ({
+  page,
+}) => {
+  await abrir(page, { ancho: 320, sola: 'dis-mmap' });
+  const { copiado, escrito } = await page.evaluate(() => {
+    const programa = document.querySelector('.diseccion__texto > code');
+    if (programa !== null) getSelection()?.selectAllChildren(programa);
+    return { copiado: getSelection()?.toString() ?? '', escrito: programa?.textContent ?? '' };
+  });
+  expect(escrito.trimEnd().split('\n')).toHaveLength(6);
+  expect(copiado.trimEnd()).toBe(escrito.trimEnd());
+});
+
+test('una pieza escrita en dos líneas se llama como empieza, se oye entera y se marca entera', async ({
+  page,
+}) => {
+  await abrir(page, { sola: 'dis-mmap' });
+  const llamada = page.locator('.trozo[data-pieza="llamada"]');
+  await expect(llamada).toHaveCount(2);
+  // Se llama como se ve donde se toca, y lo de la línea siguiente se oye detrás.
+  await expect(llamada.first()).toHaveAccessibleName('La llamada: mmap(NULL, 4 * sizeof(struct particula),');
+  await expect(llamada.first()).toHaveAccessibleDescription(
+    /^.*PROT_READ \| PROT_WRITE.*MAP_SHARED.*fd.*0\) .+/u,
+  );
+  await llamada.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(abierto(page)).toHaveAttribute('data-nota', 'llamada');
+  for (const parte of await llamada.all()) await expect(parte).toHaveAttribute('data-elegida');
+});
+
 test.describe('con el dedo', () => {
   test.use({ hasTouch: true });
 
@@ -258,6 +360,13 @@ test.describe('con el dedo', () => {
     await expect(abierto(page)).toHaveAttribute('data-nota', 'ancho');
     await ancho.nth(1).tap();
     await expect(abierto(page)).toHaveCount(0);
+  });
+
+  test('una nota que no cabe se pasa tocando «sigue»', async ({ page }) => {
+    await abrir(page, { ancho: 320 });
+    await page.setViewportSize({ width: 320, height: 420 });
+    await trozo(page, 'bucle/dividir').tap();
+    expect(await leerEntera(page, (sigue) => sigue.tap())).toBeGreaterThan(0);
   });
 });
 
@@ -299,24 +408,93 @@ test('tocar fuera lo cierra, y tocar dentro del papelito no', async ({ page }) =
   await expect(abierto(page)).toHaveCount(0);
 });
 
-test('un papelito largo se desplaza por dentro y conserva por dónde ibas al mover la página', async ({
-  page,
-}) => {
+/** Las líneas de la nota abierta: cuántas se ven enteras y cuántas quedan cortadas por algún borde. */
+const lineas = (pagina: Page) =>
+  abierto(pagina)
+    .locator('.papelito__texto')
+    .evaluate((texto) => {
+      const caja = texto.getBoundingClientRect();
+      const entera = { vistas: '', cortadas: 0 };
+      const paseo = document.createTreeWalker(texto, NodeFilter.SHOW_TEXT);
+      for (let nodo = paseo.nextNode(); nodo !== null; nodo = paseo.nextNode()) {
+        const rango = document.createRange();
+        rango.selectNodeContents(nodo);
+        for (const { left, right, top, bottom } of rango.getClientRects()) {
+          if (right <= caja.left + 1 || left >= caja.right - 1 || right - left < 1) continue;
+          const medio = (top + bottom) / 2;
+          if (medio < caja.top || medio > caja.bottom || left < caja.left - 1 || right > caja.right + 1)
+            entera.cortadas += 1;
+          else entera.vistas += `${Math.round(left)},${Math.round(top)} `;
+        }
+      }
+      return entera;
+    });
+
+/** Pasa las columnas hasta volver al principio y devuelve cuántas veces ha hecho falta. */
+async function leerEntera(pagina: Page, pasar: (sigue: Locator) => Promise<void>): Promise<number> {
+  await quieta(pagina);
+  const sigue = abierto(pagina).locator('.vuelta');
+  const principio = await lineas(pagina);
+  let vueltas = 0;
+  let antes = principio.vistas;
+  while ((await sigue.textContent()) === 'sigue' && vueltas < 30) {
+    expect((await lineas(pagina)).cortadas).toBe(0);
+    await pasar(sigue);
+    vueltas += 1;
+    const ahora = await lineas(pagina);
+    expect(ahora.vistas).not.toBe(antes);
+    antes = ahora.vistas;
+  }
+  await expect(sigue).toHaveText('desde el principio');
+  await expect(abierto(pagina).locator('.papelito__pie')).toBeInViewport();
+  expect((await lineas(pagina)).cortadas).toBe(0);
+  await pasar(sigue);
+  expect(await lineas(pagina)).toEqual(principio);
+  return vueltas;
+}
+
+test('una nota que no cabe sigue a la vuelta, sin barra ni renglones cortados', async ({ page }) => {
   await abrir(page, { ancho: 320 });
   await page.setViewportSize({ width: 320, height: 420 });
   await trozo(page, 'bucle/dividir').click();
-  const leido = () => abierto(page).evaluate((nota) => nota.scrollTop);
-  await abierto(page).evaluate((nota) => {
-    nota.scrollTop = 40;
-  });
-  await expect.poll(leido).toBe(40);
+  expect(await leerEntera(page, (sigue) => sigue.click())).toBeGreaterThan(0);
+  // Mover la página no la devuelve al principio.
+  await abierto(page).locator('.vuelta').click();
+  const leida = () =>
+    abierto(page)
+      .locator('.papelito__texto')
+      .evaluate((texto) => texto.scrollLeft);
+  const lugar = await leida();
+  expect(lugar).toBeGreaterThan(0);
   await page.evaluate(() => {
     scrollBy({ top: 10, behavior: 'instant' });
   });
   await page.evaluate(
     () => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo))),
   );
-  expect(await leido()).toBe(40);
+  expect(await leida()).toBe(lugar);
+});
+
+test('con el tabulador se llega a un enlace que está a la vuelta', async ({ page }) => {
+  await abrir(page, { ancho: 320 });
+  await page.setViewportSize({ width: 320, height: 420 });
+  await trozo(page, 'bucle/dividir').click();
+  const ultimo = abierto(page).locator('.papelito__vinculos a').last();
+  await quieta(page);
+  await ultimo.focus();
+  await expect(ultimo).toBeInViewport({ ratio: 1 });
+  expect((await lineas(page)).cortadas).toBe(0);
+});
+
+test('con ancho de sobra y poco alto, la nota se abre en dos columnas', async ({ page }) => {
+  await abrir(page, { ancho: 1024 });
+  await expect(abierto(page)).toHaveCount(0);
+  await trozo(page, 'bucle/while').click();
+  await expect(abierto(page)).toHaveAttribute('data-columnas', '1');
+  await page.setViewportSize({ width: 1024, height: 520 });
+  await expect(abierto(page)).toHaveAttribute('data-columnas', '2');
+  await quieta(page);
+  expect((await lineas(page)).cortadas).toBe(0);
 });
 
 test('los números cuentan la vuelta paso a paso', async ({ page }) => {

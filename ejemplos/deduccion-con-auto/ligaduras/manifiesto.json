@@ -1,0 +1,114 @@
+{
+  "id": "deduccion-con-auto/ligaduras",
+  "titulo": "Poner nombre a las partes",
+  "determinista": true,
+  "archivos": [
+    "tres.cpp",
+    "copia.cpp",
+    "faltan.cpp",
+    "mapa.cpp",
+    "tipos.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "tres",
+      "titulo": "Una struct, una tupla y un array, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada 9 | 3 2.5 m | 24/12/2026"
+        }
+      }
+    },
+    {
+      "id": "tres-clang",
+      "titulo": "Una struct, una tupla y un array, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada 9 | 3 2.5 m | 24/12/2026"
+        }
+      }
+    },
+    {
+      "id": "copia",
+      "titulo": "Con auto y con auto&, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n10"
+        }
+      }
+    },
+    {
+      "id": "copia-clang",
+      "titulo": "Con auto y con auto&, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra copia.cpp -o copia && ./copia",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1\n10"
+        }
+      }
+    },
+    {
+      "id": "faltan",
+      "titulo": "Un nombre para dos partes, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c faltan.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "only 1 name provided"
+      }
+    },
+    {
+      "id": "faltan-clang",
+      "titulo": "Un nombre para dos partes, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c faltan.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "only 1 name"
+      }
+    },
+    {
+      "id": "mapa",
+      "titulo": "Recorrer un mapa, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada 10\nAlan 8"
+        }
+      }
+    },
+    {
+      "id": "mapa-clang",
+      "titulo": "Recorrer un mapa, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mapa.cpp -o mapa && ./mapa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Ada 10\nAlan 8"
+        }
+      }
+    },
+    {
+      "id": "tipos",
+      "titulo": "El tipo de los nombres, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "tipos-clang",
+      "titulo": "El tipo de los nombres, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tipos.cpp -o tipos && ./tipos",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

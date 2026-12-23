@@ -1,0 +1,9 @@
+{
+  "id": "colas-y-contrapresion/mensaje",
+  "titulo": "Un mensaje corto y uno largo",
+  "archivos": ["mensaje.hpp", "reparte.cpp"],
+  "pasos": [
+    { "id": "reparte", "titulo": "Peticiones y copias", "orden": "g++ -std=c++23 -O2 -Wall -Wextra reparte.cpp -o reparte && ./reparte", "espera": { "clase": "exito", "salida": { "contiene": "los tienen 3" } } }
+  ],
+  "determinista": true
+}

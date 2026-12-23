@@ -1,0 +1,66 @@
+{
+  "id": "categorias-de-valor/preguntar",
+  "titulo": "Preguntar la categoría al compilador",
+  "archivos": [
+    "categorias.cpp",
+    "comprobar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "comprobar",
+      "titulo": "Cuatro afirmaciones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c comprobar.cpp && echo \"las cuatro son verdad\"",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las cuatro son verdad"
+        }
+      }
+    },
+    {
+      "id": "nombres",
+      "titulo": "Nombres y literales",
+      "orden": "g++ -std=c++23 -Wall -Wextra categorias.cpp -o categorias && ./categorias nombres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "\"abc\"                  lvalue"
+        }
+      }
+    },
+    {
+      "id": "llamadas",
+      "titulo": "Llamadas",
+      "orden": "./categorias llamadas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "prestada()             xvalue"
+        }
+      }
+    },
+    {
+      "id": "miembros",
+      "titulo": "Miembros",
+      "orden": "./categorias miembros",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "S{}.m                  xvalue"
+        }
+      }
+    },
+    {
+      "id": "operadores",
+      "titulo": "Operadores",
+      "orden": "./categorias operadores",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "i++                    prvalue"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,42 @@
+{
+  "id": "mover/tres-maneras",
+  "huella": "6fcd1453f3853dbea954da337bc9cfe58007c9f4851c643a19be308299862357",
+  "huellas": {
+    "manifiesto": "e10ea3e62d6f407ba6dc8991be4a86ad5649670beeb46f3315d23c9606ed0a9e",
+    "archivos": [
+      {
+        "nombre": "espia.hpp",
+        "huella": "ca5145dbd8435b3d2bb5bb68046455a68b68b5de8c860cb5d0cf4d46aea52ff2"
+      },
+      {
+        "nombre": "tres.cpp",
+        "huella": "9002beadee29c9ca77d89f248038e892b73753c4f825d766bec1bc79f4e8c970"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:57:37.409Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un_parametro\n    se mueve\notro_tipo\n    se mueve\nsegun, con true\nsegun, con false\n    se mueve\nuna_static\n    se copia\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -Wall tres.cpp -o tres && ./tres",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un_parametro\n    se mueve\notro_tipo\n    se mueve\nsegun, con true\nsegun, con false\nuna_static\n    se copia\n",
+      "errores": ""
+    }
+  ]
+}

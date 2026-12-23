@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DIRECCION_DE_LOS_DATOS, crearMemoria, escribir, falloDeAcceso, leer, palabraEn } from './memoria.ts';
+import {
+  DIRECCION_DE_LOS_DATOS,
+  crearMemoria,
+  escribir,
+  falloDeAcceso,
+  leer,
+  palabraDe,
+  palabraEn,
+  primerasPalabras,
+  recordarPalabra,
+} from './memoria.ts';
 
 const D = DIRECCION_DE_LOS_DATOS;
 
@@ -74,5 +84,37 @@ describe('la memoria de datos', () => {
     expect(palabraEn(memoria, D)).toBe(1);
     expect(palabraEn(memoria, D + 4)).toBe(5);
     expect(memoria.paginas.flat()).toHaveLength(2);
+  });
+});
+
+describe('las palabras que se enseñan', () => {
+  it('al empezar, las que tienen datos, y ocho como mucho', () => {
+    const memoria = crearMemoria(1024);
+    expect(primerasPalabras(memoria)).toEqual([]);
+    expect(primerasPalabras(memoria, [7, 0, 9])).toEqual([D, D + 4, D + 8]);
+    const muchas = primerasPalabras(
+      memoria,
+      Array.from({ length: 20 }, () => 1),
+    );
+    expect(muchas).toHaveLength(8);
+    expect(primerasPalabras(crearMemoria(8), [1, 2, 3])).toEqual([D, D + 4]);
+  });
+
+  it('un byte pertenece a la palabra que empieza en el múltiplo de cuatro anterior', () => {
+    expect([D, D + 3, D + 4, D + 7].map(palabraDe)).toEqual([D, D, D + 4, D + 4]);
+    expect(palabraDe(0xffffffff)).toBe(0xfffffffc);
+  });
+
+  it('se añade la que se acaba de tocar, en su sitio y una sola vez', () => {
+    const antes = [D, D + 16];
+    expect(recordarPalabra(antes, D + 9)).toEqual([D, D + 8, D + 16]);
+    expect(recordarPalabra(antes, D + 18)).toBe(antes);
+  });
+
+  it('con dieciséis ya no cabe otra', () => {
+    const quince = Array.from({ length: 15 }, (_, orden) => D + 4 * orden);
+    const dieciseis = recordarPalabra(quince, D + 400);
+    expect(dieciseis).toHaveLength(16);
+    expect(recordarPalabra(dieciseis, D + 800)).toBe(dieciseis);
   });
 });

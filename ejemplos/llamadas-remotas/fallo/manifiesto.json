@@ -1,0 +1,33 @@
+{
+  "id": "llamadas-remotas/fallo",
+  "titulo": "El mismo silencio por cinco motivos",
+  "archivos": [
+    "fallos.py",
+    "servidor.py"
+  ],
+  "pasos": [
+    {
+      "id": "cliente",
+      "titulo": "Lo que ve quien compra",
+      "orden": "rm -f ventas.db; python3 fallos.py cliente; rm ventas.db",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "compra 5: no contesta"
+        }
+      }
+    },
+    {
+      "id": "todo",
+      "titulo": "Lo que ha pasado de verdad",
+      "orden": "rm -f ventas.db; python3 fallos.py; rm ventas.db",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "muere después de vender"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

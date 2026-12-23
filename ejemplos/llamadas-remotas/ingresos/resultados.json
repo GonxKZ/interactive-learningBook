@@ -1,0 +1,29 @@
+{
+  "id": "llamadas-remotas/ingresos",
+  "huella": "36470102d44bce56924e2f23d85826f2822b4cb4172ab105c0fe3cdef23fe3aa",
+  "huellas": {
+    "manifiesto": "fe7e13dd3523bc20c202f17072a3e7305e9a3695ff53f291b5a0436a757e7665",
+    "archivos": [
+      {
+        "nombre": "cuentas.py",
+        "huella": "67c6232eecee32b561cb02127d52ccdcb3f7b80fb7d1ab9e89aad449727b9da6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:47:48.113Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cuentas",
+      "orden": "python3 cuentas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SoloElUltimo  con 1 a la vez:    0 pruebas mal de 1000\nSoloElUltimo  con 3 a la vez:  998 pruebas mal de 1000\nTodas         con 1 a la vez:    0 pruebas mal de 1000\nTodas         con 3 a la vez:    0 pruebas mal de 1000\n",
+      "errores": ""
+    }
+  ]
+}

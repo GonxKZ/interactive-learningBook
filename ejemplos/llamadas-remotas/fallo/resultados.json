@@ -1,0 +1,41 @@
+{
+  "id": "llamadas-remotas/fallo",
+  "huella": "b363f185ef9e4e4a3124b51c9ef1b0bdefc795af3b2cb33426b8151c83195296",
+  "huellas": {
+    "manifiesto": "091db202cd032d2edf7ecdab2282e764529f03529286a3a5aff912fe92544f15",
+    "archivos": [
+      {
+        "nombre": "fallos.py",
+        "huella": "c62e7a554f08ba6d6925e8e4a8ac791269c5129cbe4d02c36b74c861444a155c"
+      },
+      {
+        "nombre": "servidor.py",
+        "huella": "29be1353f6ae5b966bd9032cade14f4c29388bddf4084e315e647ab123b2ca23"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:48:07.572Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "cliente",
+      "orden": "rm -f ventas.db; python3 fallos.py cliente; rm ventas.db",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "compra 1: no contesta\ncompra 2: no contesta\ncompra 3: no contesta\ncompra 4: no contesta\ncompra 5: no contesta\n",
+      "errores": ""
+    },
+    {
+      "id": "todo",
+      "orden": "rm -f ventas.db; python3 fallos.py; rm ventas.db",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         el cliente ve  vendidas   un rato después\nnada                     tuya                  1                 1\nse pierde la petición    no contesta           0                 0\nmuere antes de vender    no contesta           0                 0\nmuere después de vender  no contesta           1                 1\nse pierde la respuesta   no contesta           1                 1\nva muy despacio          no contesta           0                 1\n",
+      "errores": ""
+    }
+  ]
+}

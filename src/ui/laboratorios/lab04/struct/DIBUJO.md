@@ -2,9 +2,9 @@
 
 ## Qué se ve
 
-Una lámina desplegable a doble página. En la izquierda, impresa, la declaración en C. En la derecha, una tira de papel con una casilla por byte, grabada como una regla. Cada miembro es un recorte del largo exacto de su tipo que se encaja en la tira. Donde no encaja queda la tira desnuda, con sus bytes numerados y tachados. Alguien que pase por detrás ve recortes de distinto largo que solo se dejan poner en ciertas marcas, y un sitio del que nadie se ocupa.
+Una lámina en una sola página. Arriba, impresa, la declaración en C. Debajo, una tira de papel con una casilla por byte, grabada como una regla. Cada miembro es un recorte del largo exacto de su tipo que se encaja en la tira. Donde no encaja queda la tira desnuda, con sus bytes numerados y tachados. Alguien que pase por detrás ve recortes de distinto largo que solo se dejan poner en ciertas marcas, y un sitio del que nadie se ocupa.
 
-Debajo, la misma struct repetida se pone en fila sobre las líneas de caché, cada vez más pequeña, hasta que un millón de copias parecen un tejido. El relleno, que en la tira era un hueco de siete casillas, es ahí una trama que ocupa casi la mitad de la tela. Es la imagen que tiene que quedarse.
+Al pie, la misma struct repetida se pone en fila sobre las líneas de caché, cada vez más pequeña, hasta que un millón de copias parecen un tejido. El relleno, que en la tira era un hueco de siete casillas, es ahí una trama que ocupa casi la mitad de la tela. Es la imagen que tiene que quedarse.
 
 Una struct no tiene cuerpo: todo es `papel`, con las marcas de alineación en `grabado` y `hilo` entre cada línea de código y su recorte. Lo único con luz son los bytes que guardan un valor. En reposo es un grabado. Al tocar un miembro se levanta su recorte, se separa por sus costuras lo que lleve dentro y aparece escrito al lado por qué ha caído ahí.
 
@@ -32,11 +32,11 @@ Un miembro que lleva otros dentro es un recorte con solapa: al abrirla aparecen 
 
 ## Medidas
 
-**1440 px** (doble página, 1200 px útiles). Declaración en la página izquierda, 300 px. Regla en la derecha, 876 px: casillas de 36 × 56 px, 24 por fila; una struct más larga sigue en la fila siguiente, y cada fila empieza en un múltiplo de 8. Tejido debajo, cruzando el lomo: 64 bytes en 1200 px son 18,75 px por byte, ocho filas de 28 px. Al alejarse, cada fila baja hasta 1 px de alto y caben 400 líneas.
+**Página ancha** (516 px de ancho, y el dibujo hasta 400 de alto). La declaración, arriba, con renglones de 20 px: las de seis miembros son ocho, 160 px. La regla, en filas de 16 bytes: casillas de 28 × 36 px, con 44 px a la izquierda para el número del primer byte y un corte de 8 px en medio. Las structs más largas de las escenas miden 40 bytes y ocupan tres filas, 132 px. El tejido se queda con lo que sobra, que nunca baja de 100 px: 64 bytes por fila, a 7,5 px cada uno, en cuatro filas de 24. Al alejarse, cada fila baja hasta 1 px de alto y caben cien líneas de caché. Las demás se cuentan al lado.
 
-**320 px** (una página, 288 px útiles). Declaración arriba, a todo el ancho. Regla en filas de 8 bytes: casillas de 36 × 48 px, con el número del primer byte a la izquierda. En filas de 8, la alineación de un `double` se ve como la columna de la izquierda. Tejido en filas de 64 bytes a 4,5 px por byte. Nada se desplaza de lado.
+**Teléfono** (310 px de ancho, y el dibujo hasta 360 de alto). Renglones de 16 px. La regla, en filas de 8 bytes: casillas de 33 × 28 px, con el número a la izquierda. En filas de 8, la alineación de un `double` se ve como la columna de la izquierda. El tejido, en tres filas de 64 bytes a 4,5 px por byte. Nada se desplaza de lado.
 
-**Comparación A/B.** A 1440 px, las dos reglas una encima de otra, alineadas por el byte 0: el hueco que falta se ve como un escalón. A 320 px, una debajo de otra con los mismos números de byte.
+**Dos historias a la vez.** El banco las pone una al lado de otra, a media página cada una: 258 px. Las dos reglas van en filas de 8 bytes a 26 px y empiezan a la misma altura, así que el hueco que falta se ve como una fila de menos.
 
 ## Sin color y sin pantalla
 

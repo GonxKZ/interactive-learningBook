@@ -2,7 +2,7 @@
 
 ## Qué se ve
 
-Una lámina desplegable a doble página. A la izquierda, impreso, el programa que pide y libera. A la derecha, cinco tiras de papel iguales, una encima de otra, cada una con su manera de repartir. Un bloque es un recorte que se encaja en la tira y ocupa de verdad sus bytes. En la arena los recortes entran uno detrás de otro y nadie recoge los que mueren; en el pool todas las ranuras miden lo mismo y a los recortes pequeños les sobra ranura; en las parejas la tira se dobla por la mitad una y otra vez; en el slab cada trozo de tira es de alguien; en las listas los huecos se abren, se cierran y se enlazan con hilos.
+Una lámina en una sola página. Arriba, impreso, el programa que pide y libera. Debajo, cinco tiras de papel iguales, una encima de otra, cada una con su manera de repartir. Un bloque es un recorte que se encaja en la tira y ocupa de verdad sus bytes. En la arena los recortes entran uno detrás de otro y nadie recoge los que mueren; en el pool todas las ranuras miden lo mismo y a los recortes pequeños les sobra ranura; en las parejas la tira se dobla por la mitad una y otra vez; en el slab cada trozo de tira es de alguien; en las listas los huecos se abren, se cierran y se enlazan con hilos.
 
 Alguien que pase por detrás ve cinco maneras de aprovechar la misma tira con los mismos recortes, y ve cuál se está llenando de restos. Esa es la imagen que tiene que quedarse.
 
@@ -10,7 +10,7 @@ Un asignador no tiene cuerpo, así que todo es papel (`papel` para los datos, `c
 
 ## Las cuatro partes
 
-1. **El programa** (`programa`). Una tira de órdenes en C, impresa en la página izquierda: `a = malloc(100)`, `free(b)`. La que se está atendiendo queda a la altura de las tiras y las demás pasan por encima y por debajo. Una orden que no cupo se queda tachada, con cuántos asignadores la rechazaron.
+1. **El programa** (`programa`). Una tira de órdenes en C, impresa encima de las otras: `a = malloc(100)`, `free(b)`. Se ven tres, con la que se está atendiendo en medio, y al tocarlas se despliega entera. Una orden que no cupo se queda tachada, con cuántos asignadores la rechazaron.
 2. **La tira** (una pieza raíz por asignador). Los bytes, a escala. Dentro de cada bloque se distinguen tres materiales: la cabecera, maciza y estrecha; los datos, con el tono del bloque; y lo que sobra, la tira desnuda vista por la ventana del recorte. Un hueco es la tira, sin nada encima. Lo que murió en la arena es el mismo recorte sin tono, con su nombre tachado a lápiz.
 3. **La barra de cuentas**. Una regla impresa, del largo de la tira, con cuatro tramos (`Lo que pidió el programa`, `De más dentro de los bloques`, `Fuera de los bloques y sin poder usarse`, `Libres`) que siempre suman lo mismo. Encima, una llave marca la mayor petición que cabría: es lo que más sorprende, porque se encoge aunque quede mucho libre.
 4. **El sistema**, solo en `glibc`. El montón tiene un borde derecho que se mueve. Al otro lado está el sistema operativo, y cada `brk` empuja o recoge ese borde. Las páginas que ocupan memoria física llevan peso (trama densa); las que no, solo el contorno. Un bloque con `mmap` es una tira aparte que entra y sale entera.
@@ -35,13 +35,18 @@ Un asignador no tiene cuerpo, así que todo es papel (`papel` para los datos, `c
 
 ## Medidas
 
-**1440 px** (doble página, 1200 px útiles). Programa al borde izquierdo, 208 px. Tiras a la derecha, 968 px, cruzando el lomo: con 2048 bytes, 0,47 px por byte; con 4096, dos filas de 2048. Cada tira mide 72 px de alto, con su nombre y su cuenta encima (24 px) y 16 px de separación: los cinco caben en 560 px. Una tira desplegada ocupa el ancho entero, con 1024 bytes a 1,17 px por byte y 160 px de alto, y las cabeceras de 8 bytes se ven y se tocan.
+**Página ancha** (516 px de ancho, y el dibujo hasta 400 de alto). El programa, arriba: tres renglones de 22 px. Debajo quedan 334, y se reparten según cuántas tiras haya:
 
-**320 px** (una página, 288 px útiles). El programa se convierte en una sola línea con la orden de ahora, y al tocarla se despliega. Las tiras se pliegan en acordeón, en filas de 512 bytes (0,56 px por byte), cuatro filas de 20 px cada una. Se enseña una, con las otras cuatro reducidas a su barra de cuentas, y se cambia de una a otra tocando su barra o con las flechas. Una pieza de menos de 12 px no se toca directamente: al acercar el dedo se abre una franja ampliada de 128 bytes.
+- **Cinco asignadores.** Cada uno tiene 66 px: 16 para su nombre y su cuenta, y dos filas de 22. Con 4096 bytes son 2048 por fila, a 0,24 px por byte; con 2048, el doble. A esa escala se ve la forma del reparto, y tocar una tira la abre sola.
+- **Uno solo.** La barra de cuentas ocupa 40 px. Con 1024 bytes, cuatro filas de 256 a 1,95 px por byte, donde una cabecera de 8 bytes mide 16 px y se puede tocar. Con 512, dos filas. Con 2048, ocho filas más bajas, de 32 px. Con 4096, ocho filas de 512 bytes.
 
-**El montón de glibc** va de 48 bytes a casi un mebibyte. La escala es por páginas (una celda por página, 64 por fila) y las piezas pequeñas se abren en una lupa a escala de bytes. En las escenas de bloques pequeños se enseña solo el principio, y un corte dibujado avisa de lo que falta hasta la cima.
+Una pieza de menos de 12 px no se toca directamente: al acercarse se abre una franja ampliada de 128 bytes.
 
-**Comparación A/B.** Las dos tiras una encima de otra, alineadas por el byte 0. En `quien-fija-la-cima`, los dos bordes derechos quedan uno sobre otro, para que se vea cómo uno se va y el otro no.
+**Teléfono** (310 px de ancho, y el dibujo hasta 360 de alto). El programa se convierte en una sola línea con la orden de ahora, y al tocarla se despliega. Las tiras se pliegan en acordeón, en filas de 512 bytes (0,6 px por byte) de 20 px de alto: cuatro filas con 2048 bytes y ocho con 4096. Se enseña una, con las otras cuatro reducidas a su barra de cuentas, y se cambia de una a otra tocando su barra o con las flechas.
+
+**El montón de glibc** va de 48 bytes a casi un mebibyte. La escala es por páginas (una celda de 7,5 px por página, 64 por fila) y las piezas pequeñas se abren en la franja ampliada. En las escenas de bloques pequeños se enseña solo el principio, y un corte dibujado avisa de lo que falta hasta la cima.
+
+**Dos historias a la vez.** El banco las pone una al lado de otra, a media página cada una: 258 px. Las filas son de 128 bytes, a 2 px por byte, y las del mismo número quedan a la misma altura. En `quien-fija-la-cima` las celdas van en filas de 32 páginas, y se ve cómo un montón pierde filas y el otro no.
 
 ## Sin color y sin pantalla
 

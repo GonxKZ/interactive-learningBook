@@ -1,0 +1,91 @@
+{
+  "id": "especializar-y-sobrecargar/mejor",
+  "titulo": "Dos argumentos que no se ponen de acuerdo",
+  "determinista": true,
+  "archivos": [
+    "mejor.cpp",
+    "anotar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "mejor",
+      "titulo": "Una para cada orden, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mejor.cpp -o mejor && ./mejor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int 20, double 1.5\ndouble 19.9, int 12"
+        }
+      }
+    },
+    {
+      "id": "mejor-clang",
+      "titulo": "Una para cada orden, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mejor.cpp -o mejor && ./mejor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int 20, double 1.5\ndouble 19.9, int 12"
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "titulo": "Dos enteros, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DDOS mejor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘pagar(int, int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "dos-clang",
+      "titulo": "Dos enteros, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DDOS mejor.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'pagar' is ambiguous"
+      }
+    },
+    {
+      "id": "anotar",
+      "titulo": "Un `long` y un `double`, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "long\ndouble"
+        }
+      }
+    },
+    {
+      "id": "anotar-clang",
+      "titulo": "Un `long` y un `double`, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra anotar.cpp -o anotar && ./anotar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "long\ndouble"
+        }
+      }
+    },
+    {
+      "id": "corriente",
+      "titulo": "Un 7, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCORRIENTE anotar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call of overloaded ‘anotar(int)’ is ambiguous"
+      }
+    },
+    {
+      "id": "corriente-clang",
+      "titulo": "Un 7, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCORRIENTE anotar.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "call to 'anotar' is ambiguous"
+      }
+    }
+  ]
+}

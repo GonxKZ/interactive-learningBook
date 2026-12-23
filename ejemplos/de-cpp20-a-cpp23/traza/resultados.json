@@ -1,0 +1,37 @@
+{
+  "id": "de-cpp20-a-cpp23/traza",
+  "huella": "ba22b62d6f10525e35a2516c67a2ad11c49f73af0dea23602e00d0ee1f71500b",
+  "huellas": {
+    "manifiesto": "f0c8f599e715d14a34fbea7f3a93af1a82f10b167b7728491fd8857c2b35f8ca",
+    "archivos": [
+      {
+        "nombre": "traza.cpp",
+        "huella": "4c65bba10ca4ddfd969af45cab580a0438d9a85aee48d5e9c5cbc5a8525ca7be"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:17:06.064Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-biblioteca",
+      "orden": "LC_ALL=C g++ -std=c++23 -g traza.cpp -o traza 2>&1 | grep -o 'undefined reference.*' | head -n 1 >&2; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "undefined reference to `std::stacktrace_entry::_Info::_M_populate(unsigned long)'\n"
+    },
+    {
+      "id": "traza",
+      "orden": "g++ -std=c++23 -g traza.cpp -o traza -lstdc++exp && ./traza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lee_nota(), línea 6\nlee_archivo(), línea 12\nmain, línea 16\narchivo leído\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "id": "nombres-dependientes/asterisco",
+  "huella": "85dbe66d8cccc5f7da8ee52368e62e76821bd4c25d00b16ec1091c1ed60ac5df",
+  "huellas": {
+    "manifiesto": "ba862fafe0d7bd0b1c9b49744a721573e524013f6f8079e5a5a317e2108a6cba",
+    "archivos": [
+      {
+        "nombre": "puntero.cpp",
+        "huella": "2daf206620ced25b7cd8284015b294003976303b0bbd5b08e0909c66ed9c1127"
+      },
+      {
+        "nombre": "producto.cpp",
+        "huella": "a518805fc0660141a1c16419cc85ce313c51d39f6d9760a12346f165421b8620"
+      },
+      {
+        "nombre": "miente.cpp",
+        "huella": "a755bc558ff8efb029c87fca84f6958c09692be2b677db82ab7b022a7ebbe08c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:17:50.619Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "puntero",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c puntero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "puntero.cpp: In function ‘void recorrer(const Lista&)’:\npuntero.cpp:5:25: error: ‘p’ was not declared in this scope [-Wtemplate-body]\n    5 |     Lista::value_type * p = nullptr;\n      |                         ^\n"
+    },
+    {
+      "id": "puntero-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c puntero.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "puntero.cpp:5:25: error: use of undeclared identifier 'p'\n    5 |     Lista::value_type * p = nullptr;\n      |                         ^\n1 error generated.\n"
+    },
+    {
+      "id": "producto",
+      "orden": "g++ -std=c++23 -Wall -Wextra producto.cpp -o producto && ./producto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "producto-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra producto.cpp -o producto && ./producto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "42\n",
+      "errores": ""
+    },
+    {
+      "id": "lista",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DLISTA producto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "producto.cpp: In instantiation of ‘int linea() [with T = Lista]’:\nproducto.cpp:20:36:   required from here\n   20 |     std::println(\"{}\", linea<Lista>());\n      |                        ~~~~~~~~~~~~^~\nproducto.cpp:14:15: error: dependent-name ‘T::algo’ is parsed as a non-type, but instantiation yields a type\n   14 |     return T::algo * p;\n      |               ^~~~\nproducto.cpp:14:15: note: say ‘typename T::algo’ if a type is meant\n"
+    },
+    {
+      "id": "lista-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DLISTA producto.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "producto.cpp:14:12: error: missing 'typename' prior to dependent type name 'Lista::algo' (aka 'int')\n   14 |     return T::algo * p;\n      |            ^~~~~~~\nproducto.cpp:20:24: note: in instantiation of function template specialization 'linea<Lista>' requested here\n   20 |     std::println(\"{}\", linea<Lista>());\n      |                        ^\n1 error generated.\n"
+    },
+    {
+      "id": "miente",
+      "orden": "g++ -std=c++23 -Wall -Wextra miente.cpp -o miente && ./miente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "miente-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra miente.cpp -o miente && ./miente",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "caja",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCAJA miente.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "miente.cpp: In instantiation of ‘int hacer() [with T = Caja]’:\nmiente.cpp:19:35:   required from here\n   19 |     std::println(\"{}\", hacer<Caja>());\n      |                        ~~~~~~~~~~~^~\nmiente.cpp:12:22: error: ‘typename Caja::algo’ names ‘constexpr const int Caja::algo’, which is not a type\n   12 |     typename T::algo x = 7;\n      |                      ^\n"
+    },
+    {
+      "id": "caja-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCAJA miente.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "miente.cpp:12:17: error: typename specifier refers to non-type member 'algo' in 'Caja'\n   12 |     typename T::algo x = 7;\n      |     ~~~~~~~~~~~~^~~~\nmiente.cpp:19:24: note: in instantiation of function template specialization 'hacer<Caja>' requested here\n   19 |     std::println(\"{}\", hacer<Caja>());\n      |                        ^\nmiente.cpp:4:26: note: referenced member 'algo' is declared here\n    4 |     static constexpr int algo = 6;\n      |                          ^\n1 error generated.\n"
+    }
+  ]
+}

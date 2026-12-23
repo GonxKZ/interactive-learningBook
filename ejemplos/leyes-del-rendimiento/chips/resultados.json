@@ -1,0 +1,29 @@
+{
+  "id": "leyes-del-rendimiento/chips",
+  "huella": "506798ec88975d80d54a7ed4a745589d482a1ae8d4dcd6e00198598420931f91",
+  "huellas": {
+    "manifiesto": "6d85f9b6c52a502cc40c56ac0df952fff85a434b7a83e2a7f01ff772cfa2c21f",
+    "archivos": [
+      {
+        "nombre": "chips.py",
+        "huella": "f0f75c6a7a3439d6ee228391e072bbb36e86aaefa325a8dbdaf90c28ab358983"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:35:51.462Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 chips.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50,0% repartible, 256 piezas\n  simetrico   r = 256   16.0 veces\n  asimetrico  r = 197   23.5 veces\n90,0% repartible, 256 piezas\n  simetrico   r =  28   26.7 veces\n  asimetrico  r = 118   65.6 veces\n97,5% repartible, 256 piezas\n  simetrico   r =   7   51.2 veces\n  asimetrico  r =  66  125.0 veces\n99,0% repartible, 256 piezas\n  simetrico   r =   3   80.2 veces\n  asimetrico  r =  41  165.7 veces\n",
+      "errores": ""
+    }
+  ]
+}

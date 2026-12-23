@@ -1,0 +1,57 @@
+{
+  "id": "investigar-una-duda/huecos",
+  "huella": "19d2bac94e38f5f309f1ce732746f292c24f37dfbfc0d51708ad2a977616efa0",
+  "huellas": {
+    "manifiesto": "d6218cf44c9ecf93e693cd00f2e9857797dceaff2a188074d725c9b68fce833a",
+    "archivos": [
+      {
+        "nombre": "particulas.h",
+        "huella": "bdffaca0031d02f6f23820a3e209b0d31c4040b388dc50c5b1342617232d0301"
+      },
+      {
+        "nombre": "usa.c",
+        "huella": "0d9054531e58900496998e0087a6104b3c0090cfc1d477e1607e384f12d9008f"
+      },
+      {
+        "nombre": "no-usa.c",
+        "huella": "8f5026460e979118f4d11b2c5a183118133ec6737d71522ba2c0331f986d6eda"
+      },
+      {
+        "nombre": "al-final.c",
+        "huella": "f4f33505c5b65559b08c501e6a30f62a2aec97c6ebecfe7ad69cc0810485d078"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:13:25.145Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "pahole",
+      "orden": "clang -std=c23 -g -c usa.c && pahole -C particula usa.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "struct particula {\n\tint                        id;                   /*     0     4 */\n\tfloat                      x;                    /*     4     4 */\n\tfloat                      y;                    /*     8     4 */\n\tfloat                      vx;                   /*    12     4 */\n\tfloat                      vy;                   /*    16     4 */\n\tbool                       viva;                 /*    20     1 */\n\n\t/* XXX 3 bytes hole, try to pack */\n\n\tint                        edad;                 /*    24     4 */\n\n\t/* size: 28, cachelines: 1, members: 7 */\n\t/* sum members: 25, holes: 1, sum holes: 3 */\n\t/* last cacheline: 28 bytes */\n};\n\n",
+      "errores": ""
+    },
+    {
+      "id": "avisos",
+      "orden": "for f in usa.c no-usa.c; do for c in gcc clang; do for modo in -fsyntax-only -c; do\n  $c -std=c23 -Wpadded $modo $f 2> avisos\n  printf '%-9s %-5s %-14s %s\\n' $f $c $modo $(grep -c warning: avisos)\ndone; done; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "usa.c     gcc   -fsyntax-only  1\nusa.c     gcc   -c             1\nusa.c     clang -fsyntax-only  0\nusa.c     clang -c             1\nno-usa.c  gcc   -fsyntax-only  1\nno-usa.c  gcc   -c             1\nno-usa.c  clang -fsyntax-only  0\nno-usa.c  clang -c             0\n",
+      "errores": ""
+    },
+    {
+      "id": "al-final",
+      "orden": "clang -std=c23 -g -c al-final.c && pahole -C particula al-final.o | tail -n 8",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "\tint                        edad;                 /*    20     4 */\n\tbool                       viva;                 /*    24     1 */\n\n\t/* size: 28, cachelines: 1, members: 7 */\n\t/* padding: 3 */\n\t/* last cacheline: 28 bytes */\n};\n\n",
+      "errores": ""
+    }
+  ]
+}

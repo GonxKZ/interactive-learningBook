@@ -1,0 +1,5 @@
+C, malloc y free: ./malloc
+C, arena: ./arena
+Rust, Box: ./con-box
+Rust, Rc: ./con-rc
+Java, Serial y 128 MiB: java -XX:+UseSerialGC -Xmx128m Arbol

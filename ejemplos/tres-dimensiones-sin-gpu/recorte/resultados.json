@@ -1,0 +1,29 @@
+{
+  "id": "tres-dimensiones-sin-gpu/recorte",
+  "huella": "382701949def6aa269793dc771db8e32f37d0eef428a11647e016d12d8afc64b",
+  "huellas": {
+    "manifiesto": "727029bdac30144bf448300504c1f46f0d97b20898e8d4423b2acccf1533c963",
+    "archivos": [
+      {
+        "nombre": "recorte.cpp",
+        "huella": "41be678f1d4061ca87672a093cacf4b0432857239fa59b05a940615cadb62945"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:18:36.902Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror recorte.cpp -o recorte && ./recorte",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "entera: 4 vértices\n  (1, 0, -1)  s = 0\n  (1, 2, -1)  s = 0\n  (9, 2, 7)  s = 64\n  (9, 0, 7)  s = 64\npor delante del ojo: 4 vértices\n  (3, 2, 1)  s = 16\n  (9, 2, 7)  s = 64\n  (9, 0, 7)  s = 64\n  (3, 0, 1)  s = 16\nsin lo que sale por la derecha: 4 vértices\n  (6, 2, 4)  s = 40\n  (9, 2, 7)  s = 64\n  (9, 0, 7)  s = 64\n  (6, 0, 4)  s = 40\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "corutinas-en-cpp/a-mano",
+  "huella": "c84cc41c95fd858334848054efbb97c599813e23391f445d475049510ad5fa91",
+  "huellas": {
+    "manifiesto": "79e1a4f507d951320c962fb4c6566c8862624b53868751f8050e71b688e7784c",
+    "archivos": [
+      {
+        "nombre": "generador.hpp",
+        "huella": "65f4005e44d890d1db87e5e222fd0cc37bb73ee572bdaade0321bb026b1d298e"
+      },
+      {
+        "nombre": "sola.cpp",
+        "huella": "1704ceb806ffd42e993b4bf7d07c2b20176ec249dc76730c14088daaf8b70b05"
+      },
+      {
+        "nombre": "a-mano.cpp",
+        "huella": "db4611b40e5a711224116eac52c92b02ae898414fd7be9626f1f63ae9389eae1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:59:16.881Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sola",
+      "orden": "g++ -std=c++23 -Wall -Wextra sola.cpp -o sola && ./sola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 2 4 6 \n",
+      "errores": ""
+    },
+    {
+      "id": "a-mano",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-mano.cpp -o a-mano && ./a-mano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 2 4 6 \n",
+      "errores": ""
+    }
+  ]
+}

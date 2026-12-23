@@ -1,0 +1,33 @@
+{
+  "id": "rutas-y-especialidades/la-pila",
+  "titulo": "Dos datos de una transparencia de 2015",
+  "archivos": [
+    "limite.sh",
+    "nada.c"
+  ],
+  "pasos": [
+    {
+      "id": "limite",
+      "titulo": "El límite de la pila, en kilobytes",
+      "orden": "bash limite.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8192"
+        }
+      }
+    },
+    {
+      "id": "ejecutable",
+      "titulo": "El ejecutable que hace GCC",
+      "orden": "gcc -std=c23 nada.c -o nada && LC_ALL=C readelf -h nada | grep Type",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Position-Independent"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

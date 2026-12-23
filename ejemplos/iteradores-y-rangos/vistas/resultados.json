@@ -1,0 +1,38 @@
+{
+  "id": "iteradores-y-rangos/vistas",
+  "huella": "ac82cf57d525e81fe773ed212e8972682c1c1734b7c91ab52ba3ab186abbd818",
+  "huellas": {
+    "manifiesto": "d70fd574d519f61c2037740220d149fb65d7372a5e6697f8364406c626791b2b",
+    "archivos": [
+      {
+        "nombre": "tamano.cpp",
+        "huella": "79cbffde081a36a3ca06592805baeb3fd27466c228706032207567c40af17db1"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:54:27.860Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "tamano",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 8 16\n0 [0, 7, 7]\ntrue false true\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamano.cpp -o tamano && ./tamano",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "16 8 16\n0 [0, 7, 7]\ntrue false true\n",
+      "errores": ""
+    }
+  ]
+}

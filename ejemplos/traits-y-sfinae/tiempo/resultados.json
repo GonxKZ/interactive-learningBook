@@ -1,0 +1,47 @@
+{
+  "id": "traits-y-sfinae/tiempo",
+  "huella": "aef942474146a903d915f66c2143d46af3827cf87343643fa9183007cf807365",
+  "huellas": {
+    "manifiesto": "53d7d1dc8805fe23c0f980cfb9bd3a240b2c944305039ac656de86fea357ec77",
+    "archivos": [
+      {
+        "nombre": "plantillas.cpp",
+        "huella": "70c2339a43f4bf85eb9dd1d7eb54cd7de2f2e4a46f8c28ee4ef0fad2496ce9b2"
+      },
+      {
+        "nombre": "funcion.cpp",
+        "huella": "6401c79fc47a3c1e5dd6579cd25cd703e441d3e1ceef3739dfdd8b326639078f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:08:41.390Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 25.15
+  },
+  "pasos": [
+    {
+      "id": "tiempo",
+      "orden": "for f in plantillas funcion; do\n  /usr/bin/time -f \"$f %U s\" g++ -std=c++23 -c $f.cpp\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "plantillas 5.37 s\nfuncion 0.04 s\n"
+    },
+    {
+      "id": "tiempo-clang",
+      "orden": "for f in plantillas funcion; do\n  /usr/bin/time -f \"$f %U s\" clang++ -std=c++23 -c $f.cpp\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "",
+      "errores": "plantillas 4.41 s\nfuncion 0.18 s\n"
+    }
+  ]
+}

@@ -211,21 +211,21 @@
 
   /* — El ejecutable ——————————————————————————————————————————————————————————— */
 
-  /* Lo que ocupan los datos en cada sitio, a la misma escala. */
+  /* Lo que ocupan los datos en cada sitio, a la misma escala. Al lado del nombre cabe «4095 bytes», lo más largo. */
   .caida__ocupa {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: calc(var(--renglon) - 0.4375rem) 0.3125rem;
+    column-gap: 0.25rem;
     block-size: var(--renglon);
     overflow: hidden;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     line-height: calc(var(--renglon) - 0.4375rem);
     white-space: nowrap;
   }
 
   .caida__ocupa > b {
     font-family: var(--letra-codigo);
-    font-size: 0.6875rem;
     font-style: normal;
     font-weight: var(--peso-normal);
   }
@@ -481,14 +481,30 @@
     block-size: auto;
   }
 
-  /* — Con la letra al doble en un teléfono —————————————————————————————————————————— */
+  /* — En media página, o en un teléfono con la letra al doble: el papel plegado lleva el nombre encima ——— */
 
-  @container vista (max-width: 13.5rem) {
+  @container vista (max-width: 14rem) {
+    .caida {
+      --rotulos: calc(3 * var(--rotulo));
+    }
+
+    .caida[data-fase] > .caida__papel {
+      display: block;
+    }
+
+    .caida[data-fase] > .caida__papel > .caida__rotulo {
+      line-height: var(--rotulo);
+      white-space: nowrap;
+    }
+  }
+
+  /* — Con la letra al doble en un teléfono ————————————————————————————————————————— */
+
+  @container vista (max-width: 11rem) {
     .caida {
       --renglon: 1rem;
       --rotulo: 0.875rem;
       --entre: 0.25rem;
-      --rotulos: calc(3 * var(--rotulo));
       padding-inline-end: 0.5rem;
       font-size: 0.625rem;
     }
@@ -499,15 +515,6 @@
 
     .caida__rotulo {
       font-size: 0.6875rem;
-    }
-
-    /* Aquí no hay sitio al lado: el nombre va encima, como en los otros. */
-    .caida[data-fase] > .caida__papel {
-      display: block;
-    }
-
-    .caida[data-fase] > .caida__papel > .caida__rotulo {
-      line-height: var(--rotulo);
     }
 
     .caida :is(.caida__seccion, .caida__zona) {

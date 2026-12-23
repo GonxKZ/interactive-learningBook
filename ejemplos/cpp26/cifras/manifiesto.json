@@ -1,0 +1,32 @@
+{
+  "id": "cpp26/cifras",
+  "titulo": "El mismo recibo en dos ediciones",
+  "archivos": [
+    "recibo.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "veintitres",
+      "titulo": "Con -std=c++23",
+      "orden": "g++ -std=c++23 -Wall -Wextra recibo.cpp -o recibo && ./recibo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1.500000 €"
+        }
+      }
+    },
+    {
+      "id": "veintiseis",
+      "titulo": "Con -std=c++26",
+      "orden": "g++ -std=c++26 -Wall -Wextra recibo.cpp -o recibo && ./recibo",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1e-07 €"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

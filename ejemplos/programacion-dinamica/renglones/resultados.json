@@ -1,0 +1,29 @@
+{
+  "id": "programacion-dinamica/renglones",
+  "huella": "b467bf66eb93b37857d349581652ec7a6dae9ce07791e4229dc3801791cbc405",
+  "huellas": {
+    "manifiesto": "a9c5e969475f32287f7fe16ec7978817860ee2023039949b6599ea6799f90967",
+    "archivos": [
+      {
+        "nombre": "partir.py",
+        "huella": "a1c73532d725917bbf77f591da53dee7713021f36c614f0b7a514ece44750b3c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:53:56.580Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "partir",
+      "orden": "python3 partir.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "llenando, 103 puntos de hueco\n  |Cuando el tren se paró en |\n  |mitad del campo nadie dijo|\n  |nada. Unos miraban por la |\n  |ventanilla y otros        |\n  |volvieron al periódico. Al|\n  |rato pasó el revisor      |\n  |pidiendo calma y diciendo |\n  |que era una vaca.         |\n\npensando, 49 puntos de hueco\n  |Cuando el tren se paró    |\n  |en mitad del campo nadie  |\n  |dijo nada. Unos miraban   |\n  |por la ventanilla y otros |\n  |volvieron al periódico.   |\n  |Al rato pasó el revisor   |\n  |pidiendo calma y diciendo |\n  |que era una vaca.         |\n\n",
+      "errores": ""
+    }
+  ]
+}

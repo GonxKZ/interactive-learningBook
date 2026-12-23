@@ -277,6 +277,7 @@ function Vista(props: Props) {
         </span>
       </p>
       <Rollo ancho={ancho}>
+        <i className="tiempo-ahora" style={enElInstante(ahora)} />
         {tareas.map((tarea, cual) => (
           <Renglon
             key={tarea.nombre}
@@ -289,7 +290,6 @@ function Vista(props: Props) {
           />
         ))}
         <Eje hasta={ancho} salto={enPapel ? saltoEnPapel(ancho) : escala.salto} />
-        <i className="tiempo-ahora" style={enElInstante(ahora)} />
       </Rollo>
     </div>
   );

@@ -2263,7 +2263,7 @@ const representacionIntermedia = planificar({
     {
       id: 'minima-y-podada',
       compromiso:
-        'Qué diferencia hay entre la SSA mínima y la podada, por qué la mínima pone φ que nadie usa (en el bloque de error del presupuesto) y cómo la vivacidad las quita, como hace mem2reg.',
+        'Qué diferencia hay entre la SSA mínima y la podada, por qué la mínima pone φ que nadie lee (las de las variables que se vuelven a calcular en cada vuelta) y cómo la vivacidad las quita, como hace mem2reg.',
     },
     {
       id: 'construccion-de-braun',
@@ -2296,7 +2296,6 @@ const representacionIntermedia = planificar({
   hitos: ['ms-1991-cytron-ssa-form'],
   laminas: ['lam-dominancia-y-phi'],
   instrumentos: ['ins-construir-ssa-de-l'],
-  rayosx: ['rx-arbol-de-dominadores-de-llvm'],
   terminos: [
     'representacion-intermedia',
     'bloque-basico',

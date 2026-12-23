@@ -9,29 +9,36 @@ import { rotular } from '../ecuacion/rotular.ts';
 const AGARRES = '[data-lamina] [data-simbolo], [data-lamina] [data-vale], .ec-regla';
 const DEDO = ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'] as const;
 
+/** Una para todas: las que cambian de tamaño a la vez se rotulan a la vez. */
+const medida = new ResizeObserver((cambios) => {
+  rotular(...cambios.flatMap(({ target }) => (target instanceof HTMLElement ? [target] : [])));
+});
+/** Las que hay en la página. Al llegar las letras, sus símbolos miden otra cosa. */
+const puestas = new Set<HTMLElement>();
+void document.fonts.ready.then(() => rotular(...puestas));
+
 class Ecuacion extends HTMLElement {
   #pedido = false;
   #figura: HTMLElement | null = null;
   /** En un teléfono, el primer toque es a la vez el que pide la cuenta y el que empieza a tirar: se guarda. */
   #tiron: TironPendiente | null = null;
-  readonly #medida = new ResizeObserver(() => {
-    if (this.#figura !== null) rotular(this.#figura);
-  });
 
   connectedCallback(): void {
     const figura = this.querySelector<HTMLElement>('[data-ecuacion]');
     if (figura === null) return;
     this.#figura = figura;
     this.#activar(true);
-    this.#medida.observe(figura);
-    void document.fonts.ready.then(() => rotular(figura));
+    puestas.add(figura);
+    medida.observe(figura);
     this.addEventListener('pointerover', this.#traer);
     this.addEventListener('focusin', this.#traer);
     for (const tipo of DEDO) this.addEventListener(tipo, this.#guardar);
   }
 
   disconnectedCallback(): void {
-    this.#medida.disconnect();
+    if (this.#figura === null) return;
+    puestas.delete(this.#figura);
+    medida.unobserve(this.#figura);
   }
 
   #activar(activa: boolean): void {

@@ -7,6 +7,7 @@
     "automata.ts",
     "comparadas.l",
     "con-parentesis.l",
+    "con-potencias.ebnf",
     "cuenta.ts",
     "cuentas.ts",
     "deriva.ts",
@@ -22,6 +23,7 @@
     "pasea.ts",
     "pegadas.l",
     "por-niveles.ebnf",
+    "potencia-encima.ebnf",
     "potencia-mal.ebnf",
     "potencia.ebnf",
     "programas.ts",
@@ -288,8 +290,36 @@
       }
     },
     {
+      "id": "potencia-encima",
+      "titulo": "La potencia encima del signo",
+      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia-encima.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia-encima.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "vale 4"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
+      "id": "potencia-mal",
+      "titulo": "La potencia encima, y el signo cogiendo una potencia",
+      "orden": "node frases.ts 500 expresion potencia-mal.ebnf",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "la más corta"
+        }
+      },
+      "limites": {
+        "segundos": 60
+      }
+    },
+    {
       "id": "potencia",
-      "titulo": "Una gramática con potencias",
+      "titulo": "La potencia debajo del signo",
       "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia.ebnf",
       "espera": {
         "clase": "exito",
@@ -302,13 +332,13 @@
       }
     },
     {
-      "id": "potencia-mal",
-      "titulo": "Otra gramática con potencias, ambigua",
-      "orden": "node frases.ts 500 expresion potencia-mal.ebnf",
+      "id": "con-potencias",
+      "titulo": "Quinientos bloques de L con potencias",
+      "orden": "node frases.ts 500 bloque l-*.ebnf con-potencias.ebnf",
       "espera": {
         "clase": "exito",
         "salida": {
-          "contiene": "la más corta"
+          "contiene": "de un árbol: 0"
         }
       },
       "limites": {

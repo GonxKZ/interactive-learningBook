@@ -181,7 +181,7 @@ Un analizador léxico tiene que probar todas sus reglas a la vez. Basta con un e
   <Opcion>Los mismos, 343</Opcion>
   <Respuesta>
 
-Hay 2³⁴³ subconjuntos, y casi ninguno aparece. Al leer un programa de L se está dentro de un número, de un nombre o de un símbolo, y muy pocas veces en dos sitios a la vez. Después de juntar los iguales quedan 57.
+Hay 2³⁴³ subconjuntos, y casi ninguno aparece. Al leer un programa de L se está dentro de un número, de un nombre o de un símbolo. En dos reglas a la vez se está sobre todo mientras no se sabe si una palabra es reservada, y por eso las reservadas, ellas solas, ya dan 54 estados. Después de juntar los iguales quedan 57.
 
   </Respuesta>
 </Predice>
@@ -379,9 +379,9 @@ La primera regla dice que a cada lado de un operador hay una expresión, y no di
   </Respuesta>
 </Predice>
 
-<Instrumento id="ins-dos-arboles-para-una-frase" escena="diez-menos-dos-por-cinco" />
+Para describir qué se puede escribir en un lenguaje da igual cuántos árboles tenga cada frase, porque con uno basta para que sea correcta. Para compilarla no da igual, porque hay que hacer una sola cosa. Si en una gramática hay alguna frase con más de un árbol se dice que tiene <Define id="ambiguedad">ambigüedad</Define>. A veces se puede coger cualquiera, como en `1 + 2 + 3`, que vale 6 se agrupe por donde se agrupe, y otras veces cada árbol vale una cosa y la gramática no dice cuál es el bueno.
 
-Una gramática tiene <Define id="ambiguedad">ambigüedad</Define> si alguna frase tiene más de un árbol. Para describir qué se puede escribir no importa, porque la frase es correcta de todas formas, pero para compilarla sí, porque hay que hacer una sola cosa. A veces da igual cuál se coja, como en `1 + 2 + 3`, que vale 6 se agrupe por donde se agrupe. Cuando no da igual, la gramática no dice cuál es el bueno.
+<Instrumento id="ins-dos-arboles-para-una-frase" escena="diez-menos-dos-por-cinco" />
 
 El número de árboles crece deprisa con los operadores.
 
@@ -437,12 +437,12 @@ Noam Chomsky ordenó las gramáticas según lo que se permite en sus reglas.
 |---|---|---|
 | 3, regulares | Un nombre se cambia por una ficha, o por una ficha y otro nombre detrás | Un autómata finito |
 | 2, libres de contexto | Un nombre se cambia por cualquier fila de nombres y fichas | Un autómata y una pila. Para muchas hay analizadores rápidos |
-| 1, sensibles al contexto | Un nombre se cambia por otra cosa, si a los lados tiene lo que diga la regla | No se conocen analizadores rápidos que valgan para todas |
-| 0, sin restricciones | Una fila cualquiera se cambia por otra | Tampoco |
+| 1, sensibles al contexto | Un nombre se cambia por otra cosa, si a los lados tiene lo que diga la regla | No hay analizadores rápidos que valgan para todas |
+| 0, sin restricciones | Una fila cualquiera se cambia por otra | Ningún programa puede contestar sí o no con todas |
 
 </Comparativa>
 
-La tabla sigue los apuntes de Stanford <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 4 y 5" />, menos lo de la pila, que es de Mogensen <F id="06-2010-mogensen-basics-of-compiler-design" en="§3.18, pág. 104" />. Cada fila puede describir todo lo que describe la de encima, dejando aparte el texto vacío, y algunas cosas más.
+La tabla sigue los apuntes de Stanford <F id="06-2012-stanford-cs143-08-formal-grammars" en="pág. 4 y 5" />, menos lo de la pila, que es de Mogensen <F id="06-2010-mogensen-basics-of-compiler-design" en="§3.18, pág. 104" />. Con las reglas del tipo 0 se puede describir cualquier cosa que calcule un programa <F id="06-2010-mogensen-basics-of-compiler-design" en="§3.19, pág. 105" />, y por eso su última casilla es otro caso <C id="lo-indecidible">indecidible</C>. Cada fila puede describir todo lo que describe la de encima, dejando aparte el texto vacío, y algunas cosas más.
 
 Lo que ganan en alcance lo pagan en trabajo. Un autómata finito da un paso por letra. Para una gramática libre de contexto cualquiera, el algoritmo CYK necesita un tiempo que crece con el cubo de la longitud <F id="06-2014-cmu-15411-pfenning-08-context-free-grammars" en="§4, pág. L8.5" />. El contador de árboles de este capítulo se le parece. Prueba cada trozo del texto, con su principio y su final, y cada punto por el que se puede partir en dos.
 
@@ -564,7 +564,7 @@ En el segundo, `T` es un tipo y la línea declara `x`, un puntero a `T`. Es lo q
 
 Para elegir entre las dos formas hay que saber si `T` es un tipo, y eso se dijo en otra línea, que puede estar hasta en otro archivo. El analizador de C tiene que llevar la cuenta de los `typedef` según los va leyendo y consultarla antes de seguir. La gramática de C++ lo cuenta como que cada declaración de un tipo añade una palabra nueva al lenguaje <F id="07-spec-2023-wg21-cpp23-n4950" en="§A.2" />.
 
-En L eso no puede pasar. Una declaración empieza siempre por `sea` o `var`, y los tipos solo aparecen detrás de dos puntos, detrás de una flecha o dentro de otro tipo.
+En L eso no puede pasar. Una variable se declara siempre con `sea` o con `var`, así que con la primera ficha de la línea ya se sabe si declara algo.
 
 ## La gramática de L
 
@@ -640,7 +640,7 @@ Solo pueden dar problemas los símbolos que son el principio de otro más largo.
 
 <Solucion>
 
-Se pueden probar todas las parejas. Se escriben juntas, se cortan y se mira si las dos primeras fichas son las que había.
+Se puede coger una ficha de cada clase y probar todas las parejas. Se escriben juntas, se cortan y se mira si las dos primeras fichas son las que había.
 
 <Codigo ejemplo="gramaticas/de-l" archivo="pares.ts" region="se-pegan" />
 
@@ -648,7 +648,7 @@ Se pueden probar todas las parejas. Se escriben juntas, se cortan y se mira si l
 
 `+ ++` y `++ +` se escriben pegados de la misma manera, y el corte más largo siempre elige la segunda. Por eso `+ ++` necesita un espacio y `++ +` no.
 
-Mirar las parejas basta aquí porque en ninguna línea de un programa de L puede haber un número, un punto y otro número seguidos. Si pudiera, habría que mirar también los tríos, porque `1 . 5` se convierte en un real y ni `1.` ni `.5` avisan.
+Con una muestra de cada clase se escapa alguna. `1 _5`, pegado, es el entero `1_5`, y `1 . 5` es un real, aunque ni `1.` ni `.5` avisen. En L no hacen daño, porque detrás de un número nunca va un nombre que no sea `y` u `o`, ni un punto con otro número. En otro lenguaje habría que mirarlo.
 
 </Solucion>
 
@@ -730,23 +730,33 @@ Para que se agrupe por la derecha, el lado derecho tiene que poder contener otra
 
 <Solucion>
 
-En el léxico basta con añadir `\^` a la regla de los símbolos. Ninguna ficha de L empieza por `^` y ninguna lo lleva dentro, así que ningún programa correcto se corta ahora de otra manera. En la gramática se pone un escalón nuevo debajo de `unario`, y su lado derecho vuelve a subir:
+En el léxico basta con añadir `\^` a la regla de los símbolos. Ninguna ficha de L empieza por `^`, así que ningún programa correcto se corta ahora de otra manera. Los que lo llevan dentro de un texto o de un comentario siguen igual.
 
-<Codigo ejemplo="gramaticas/de-l" archivo="potencia.ebnf" />
+En la gramática, lo primero que se ocurre es poner un escalón nuevo encima de `unario`, porque una potencia se hace con dos cosas que pueden llevar signo.
 
-`-2 ^ 2` es un `-` delante de la potencia entera. En `2 ^ -1`, el lado derecho es un `unario` y admite el signo. Python lo resuelve igual, con su regla `power` <F id="06-2026-python-full-grammar-specification" en="regla `power`" />.
+<Codigo ejemplo="gramaticas/de-l" archivo="potencia-encima.ebnf" />
 
-<Salida ejemplo="gramaticas/de-l" paso="potencia" />
+<Salida ejemplo="gramaticas/de-l" paso="potencia-encima" />
 
-La primera idea suele ser esta otra, con la potencia encima del signo:
-
-<Codigo ejemplo="gramaticas/de-l" archivo="potencia-mal.ebnf" />
+No es ambigua, y está mal. En `-2 ^ 2` el signo se queda con el 2 antes de que llegue la potencia, y sale 4. Buscar frases con dos árboles no sirve para encontrar esto. Hay que calcular los ejemplos del enunciado. Si se intenta arreglar dejando que el signo coja una potencia entera, con `unario = "-" , potencia`, entonces sí aparecen dos árboles:
 
 <Salida ejemplo="gramaticas/de-l" paso="potencia-mal" />
 
-Tiene dos árboles para `- 2 ^ 1`, y con `-2 ^ 2` uno valdría 4 y el otro −4. Las frases al azar la han cazado enseguida. Que no encuentren nada en la primera no demuestra que esté bien, aunque se puede razonar. Desde `unario`, la ficha siguiente dice qué forma toca, y en `potencia`, si hay un `^` detrás del primario, solo puede ser el suyo.
+El escalón va debajo de `unario`, y su lado derecho vuelve a subir.
 
-En L hay que hacer el mismo cambio en `c-unario`, y falta lo que la gramática no dice. Hay que decidir qué tipo tiene `2 ^ -1` si los dos lados son `Ent`, y qué pasa cuando el resultado no cabe.
+<Codigo ejemplo="gramaticas/de-l" archivo="potencia.ebnf" />
+
+<Salida ejemplo="gramaticas/de-l" paso="potencia" />
+
+Python lo resuelve así, con su regla `power` <F id="06-2026-python-full-grammar-specification" en="regla `power`" />. En L, entre `unario` y `primario` está `sufijo`, que es el que lee los campos y las llamadas. A la izquierda de `^` va ese, para que se pueda escribir `p.x ^ 2`, y hay que hacer el mismo cambio en las condiciones.
+
+<Codigo ejemplo="gramaticas/de-l" archivo="con-potencias.ebnf" />
+
+<Salida ejemplo="gramaticas/de-l" paso="con-potencias" />
+
+Que las frases al azar no encuentren nada no lo demuestra, pero en estas reglas se puede razonar. Desde `unario`, la ficha siguiente dice qué forma toca, y en `potencia`, si detrás del sufijo hay un `^`, solo puede ser el suyo. Los programas de antes tampoco cambian. Sin ningún `^`, una `potencia` es su `sufijo` y nada más, así que cada árbol es el que era con un escalón añadido.
+
+Falta lo que la gramática no dice. Hay que decidir qué tipo tiene `2 ^ -1` si los dos lados son `Ent`, y qué pasa cuando el resultado no cabe.
 
 </Solucion>
 

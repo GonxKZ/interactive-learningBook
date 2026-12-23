@@ -1,8 +1,8 @@
 {
   "id": "gramaticas/de-l",
-  "huella": "784851f5dac476729a5bf9de218b7658fed0377002285318a3b9da0d1ce124ee",
+  "huella": "46923bf3626e2e33a040784a1a3c116eeee4f088661ede2665ed23b50784ab4d",
   "huellas": {
-    "manifiesto": "33082fa52d66742ab863556303776fe22913228aa0ae609ca6e80b1a1bdf1722",
+    "manifiesto": "1a8b57142446a509d69bd089a20d041664601748eb9136a50c0a4bff111b6a6f",
     "archivos": [
       {
         "nombre": "ambigua.ebnf",
@@ -23,6 +23,10 @@
       {
         "nombre": "con-parentesis.l",
         "huella": "c61fc197def6f3ed9bde1301474c129499b29dc295397ae3f5018e17cae6aae9"
+      },
+      {
+        "nombre": "con-potencias.ebnf",
+        "huella": "b1032c7846eb781f2a9136897ea17c030cf29ce393d2479acdd522d0aa309fcb"
       },
       {
         "nombre": "cuenta.ts",
@@ -85,6 +89,10 @@
         "huella": "c7333b599ce41f3c7a8bd97350333d6cc015d07e472a2e2e4526e42e63923aca"
       },
       {
+        "nombre": "potencia-encima.ebnf",
+        "huella": "fd178c035b79ab3ae0a5fb01ce0968b680f3b84c76a620369a71328c149eb7c8"
+      },
+      {
         "nombre": "potencia-mal.ebnf",
         "huella": "71e0e517e5e0528c1afffc971aab39255ebf83f939dd26a3e37d6a52f568062e"
       },
@@ -126,7 +134,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T05:47:44.459Z",
+  "ejecutado": "2026-12-23T06:07:24.688Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -310,11 +318,11 @@
       "errores": ""
     },
     {
-      "id": "potencia",
-      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia.ebnf",
+      "id": "potencia-encima",
+      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia-encima.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia-encima.ebnf",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "2 ^ 3 ^ 2 vale 512\n-2 ^ 2 vale -4\n2 ^ -1 vale 0.5\nfrases: 500, con más de un árbol: 0\n",
+      "salida": "2 ^ 3 ^ 2 vale 512\n-2 ^ 2 vale 4\n2 ^ -1 vale 0.5\nfrases: 500, con más de un árbol: 0\n",
       "errores": ""
     },
     {
@@ -323,6 +331,22 @@
       "codigoDeSalida": 0,
       "senal": null,
       "salida": "frases: 500, con más de un árbol: 251\nla más corta: - 2 ^ 1\n\nexpresion\n  producto\n    potencia\n      unario\n        «-»\n        potencia\n          unario\n            primario\n              «2»\n      «^»\n      potencia\n        unario\n          primario\n            «1»\n\nexpresion\n  producto\n    potencia\n      unario\n        «-»\n        potencia\n          unario\n            primario\n              «2»\n          «^»\n          potencia\n            unario\n              primario\n                «1»\n",
+      "errores": ""
+    },
+    {
+      "id": "potencia",
+      "orden": "for c in '2 ^ 3 ^ 2' '-2 ^ 2' '2 ^ -1'; do\n  echo \"$c $(node cuentas.ts potencia.ebnf \"$c\" | tail -1)\"\ndone\nnode frases.ts 500 expresion potencia.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2 ^ 3 ^ 2 vale 512\n-2 ^ 2 vale -4\n2 ^ -1 vale 0.5\nfrases: 500, con más de un árbol: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "con-potencias",
+      "orden": "node frases.ts 500 bloque l-*.ebnf con-potencias.ebnf",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "frases: 500, con más de un árbol: 0\n",
       "errores": ""
     }
   ]

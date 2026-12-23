@@ -8,7 +8,7 @@ La misma lista, repartida en páginas de 4 KiB o dentro de una sola de 2 MiB. El
   · 12
 Con la de 2 MiB son 3, y con las de 4 KiB, 7. La línea de la PD lleva directamente a la página, así que sobra una tabla. Y como una sola entrada de la TLB cubre 512 veces más memoria, los otros tres números ya estaban traducidos. A cambio, el sistema operativo tiene que encontrar 2 MiB seguidos de RAM libre.
 
-== Una página de 2 MiB ==
+== Una de 2 MiB ==
 1. El núcleo 0 quiere leer `lista[0]` (0x7ffd5e3c1a48) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `lista[0]` (0x7ffd5e3c1a48) en modo usuario. [nucleo-0/tarea]
 2. El núcleo 0 mira en la TLB pequeña (0 accesos a la RAM)
@@ -151,7 +151,7 @@ Con la de 2 MiB son 3, y con las de 4 KiB, 7. La línea de la PD lleva directame
     Excepciones: 0
     Avisos a otros núcleos: 0
 
-== Páginas de 4 KiB ==
+== De 4 KiB ==
 1. El núcleo 0 quiere leer `lista[0]` (0x7ffd5e3c1a48) (0 accesos a la RAM)
   El núcleo 0, que corre el proceso A, quiere leer `lista[0]` (0x7ffd5e3c1a48) en modo usuario. [nucleo-0/tarea]
 2. El núcleo 0 mira en la TLB pequeña (0 accesos a la RAM)

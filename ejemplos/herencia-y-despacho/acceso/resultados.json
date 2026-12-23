@@ -1,0 +1,49 @@
+{
+  "id": "herencia-y-despacho/acceso",
+  "huella": "54b685a4ebf9a980dbfb583e07ffbd5ad03a18f81c8e32c3c2403ccfbfde4f9b",
+  "huellas": {
+    "manifiesto": "1114474b112c25f0d0d68b44c9df22be9431166a1a72a708c5e7765e758dd4e9",
+    "archivos": [
+      {
+        "nombre": "privada.cpp",
+        "huella": "11e7d8756b837d9f8f9c66bfbd59e79c5d293fcb67b280a762581d727367855d"
+      },
+      {
+        "nombre": "protegido.cpp",
+        "huella": "13b378a85414399d7598d50cfed875f16c2e6c41774a325bcb3a84168122d6f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:20.267Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "privada",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -c privada.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "privada.cpp:14:24: error: ‘Nodo’ is an inaccessible base of ‘Numero’\n",
+      "errores": ""
+    },
+    {
+      "id": "protegido",
+      "orden": "g++ -std=c++23 -Wall -Wextra protegido.cpp -o protegido && ./protegido",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "2\n",
+      "errores": ""
+    },
+    {
+      "id": "fuera",
+      "orden": "g++ -std=c++23 -Wall -Wextra -fno-diagnostics-show-caret -DDESDE_FUERA -c protegido.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "protegido.cpp:26:16: error: ‘void Nodo::mover_a(int)’ is protected within this context\n",
+      "errores": ""
+    }
+  ]
+}

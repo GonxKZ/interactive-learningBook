@@ -1,0 +1,69 @@
+{
+  "id": "grafo-del-fotograma/vulkan",
+  "huella": "fe5333f4d5ebce4f2137600c1af9836a878a6ed3b778fde690e5174409a1b6e4",
+  "huellas": {
+    "manifiesto": "3e4c595fbfdebdc1d80f4010e191ae84a8061242e5f5cc9c425e867ae95cd832",
+    "archivos": [
+      {
+        "nombre": "vulkan.h",
+        "huella": "01078841351e25e35c9cffc2d4a1a019055616af84ecf988b50284441d4319dc"
+      },
+      {
+        "nombre": "maquina.hpp",
+        "huella": "23c7d7ed1356248397861feab6d6d37d14556bf4ec53bc293342908fd62160af"
+      },
+      {
+        "nombre": "barrera.cpp",
+        "huella": "e6b4d14f7fdab7756f1a7a65c7f5cffe6aa8568fdbd2f36951ce604b310bb8df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:33:19.012Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "campos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror -Wno-missing-field-initializers barrera.cpp -o barrera -l:libvulkan.so.1 && ./barrera campos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sType                  0\npNext                  8\nsrcAccessMask         16\ndstAccessMask         20\noldLayout             24\nnewLayout             28\nsrcQueueFamilyIndex   32\ndstQueueFamilyIndex   36\nimage                 40\nsubresourceRange      48\nentera                72 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "tamanos",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera tamanos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                sus píxeles          pide   alineada a\nprofundidad       8 294 400     8 294 400           64\ncolor             8 294 400     8 294 400           64\noclusión          2 073 600     2 073 600           64\nluz              16 588 800    16 588 800           64\n",
+      "errores": ""
+    },
+    {
+      "id": "compartir",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera compartir",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "la primera, recién pintada             51\nla segunda, en el mismo sitio          204\nla primera, después de la segunda      204\n",
+      "errores": ""
+    },
+    {
+      "id": "sombras",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera sombras",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el mapa se lee después de pintarlo\n",
+      "errores": ""
+    },
+    {
+      "id": "valla",
+      "orden": "export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json && ./barrera valla",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "nada más mandar 500 pases    no ha acabado\ndespués de esperar           ha acabado\n",
+      "errores": ""
+    }
+  ]
+}

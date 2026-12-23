@@ -1,0 +1,105 @@
+{
+  "id": "enlazador/orden",
+  "titulo": "Una biblioteca delante o detrás de quien la usa",
+  "archivos": [
+    "particulas.h",
+    "fisica.c",
+    "principal.c",
+    "viento.c",
+    "atajo.c"
+  ],
+  "pasos": [
+    {
+      "id": "delante",
+      "titulo": "La biblioteca, delante",
+      "orden": "clang -std=c23 -O2 -c principal.c fisica.c viento.c\nar rcs libfisica.a fisica.o viento.o\nclang libfisica.a principal.o -lm -o particulas",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `avanza'"
+      }
+    },
+    {
+      "id": "detras",
+      "titulo": "La biblioteca, detrás",
+      "orden": "clang principal.o libfisica.a -lm -o particulas && ./particulas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pasos dados: 3"
+        }
+      }
+    },
+    {
+      "id": "otros",
+      "titulo": "Delante, con otros dos enlazadores",
+      "orden": "for e in lld mold; do\n  clang -fuse-ld=$e libfisica.a principal.o -lm -o particulas\n  echo \"$e:\"; ./particulas | tail -1\ndone",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mold:"
+        }
+      }
+    },
+    {
+      "id": "indice",
+      "titulo": "El índice de la biblioteca",
+      "orden": "nm -s libfisica.a | sed -n '/index/,/^$/p' | grep .",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sopla in viento.o"
+        }
+      }
+    },
+    {
+      "id": "glibc",
+      "titulo": "La biblioteca de C, por dentro",
+      "orden": "cd /usr/lib/x86_64-linux-gnu; ar t libc.a | wc -l\nnm -s libc.a 2> /dev/null | grep -E '^(printf|malloc|strlen) in'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "printf in printf.o"
+        }
+      }
+    },
+    {
+      "id": "entran",
+      "titulo": "Lo que ha llegado al ejecutable",
+      "orden": "clang principal.o libfisica.a -lm -o particulas\nnm particulas | grep -E ' (avanza|rapidez|sopla)$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "T avanza"
+        }
+      }
+    },
+    {
+      "id": "dos-veces",
+      "titulo": "Dos definiciones de `rapidez`",
+      "orden": "clang -std=c23 -O2 -c atajo.c\nclang principal.o fisica.o atajo.o -lm -o particulas",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "multiple definition of `rapidez'"
+      }
+    },
+    {
+      "id": "dos-en-biblioteca",
+      "titulo": "La segunda definición, en la biblioteca",
+      "orden": "clang principal.o atajo.o libfisica.a -lm -o particulas",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "multiple definition of `rapidez'"
+      }
+    },
+    {
+      "id": "matematicas",
+      "titulo": "`-lm` delante, con los dos compiladores",
+      "orden": "clang -lm principal.o fisica.o -o particulas && ./particulas | tail -1\ngcc -lm principal.o fisica.o -o particulas",
+      "espera": {
+        "clase": "no-enlaza",
+        "diagnostico": "undefined reference to `hypotf'"
+      }
+    }
+  ],
+  "determinista": true
+}

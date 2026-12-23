@@ -1,0 +1,92 @@
+{
+  "id": "cadenas-en-java/tres",
+  "titulo": "Un texto en Java, en Python y en Rust",
+  "archivos": [
+    "Mide.java",
+    "mide.py",
+    "mide.rs",
+    "Medida.java",
+    "Mil.java",
+    "mil.py",
+    "mil.rs",
+    "indice.rs",
+    "letras.rs",
+    "parte.rs"
+  ],
+  "pasos": [
+    {
+      "id": "mide",
+      "titulo": "Tres longitudes",
+      "orden": "java Mide.java && python3 mide.py && rustc mide.rs && ./mide",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "length 6\\n.*len 5\\n.*len 9"
+        }
+      }
+    },
+    {
+      "id": "java",
+      "titulo": "Mil caracteres en Java",
+      "orden": "javac Medida.java Mil.java && java Mil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1040 bytes"
+        }
+      }
+    },
+    {
+      "id": "python",
+      "titulo": "Mil caracteres en Python",
+      "orden": "python3 mil.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4060 bytes"
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "titulo": "Mil caracteres en Rust",
+      "orden": "rustc mil.rs && ./mil",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3024 bytes"
+        }
+      }
+    },
+    {
+      "id": "indice",
+      "titulo": "Pedir la tercera letra",
+      "orden": "rustc indice.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "letras",
+      "titulo": "Llegar a las letras de otras maneras",
+      "orden": "rustc letras.rs && ./letras",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "0:a 1:ñ 3:o"
+        }
+      }
+    },
+    {
+      "id": "parte",
+      "titulo": "Cortar por la mitad de la eñe",
+      "orden": "rustc parte.rs && ./parte",
+      "espera": {
+        "clase": "termina-con",
+        "codigo": 101
+      }
+    }
+  ],
+  "determinista": true
+}

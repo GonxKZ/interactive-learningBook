@@ -56,18 +56,19 @@ __global__ void multiplicar(int n, const float *A, const float *B, float *C) {
 }
 // endregion
 
-// region: constante
-// Las mismas 512 FFMA por vuelta, con uno de los tres números en una constante.
-__global__ void con_constante(int n, float w, float *C) {
-    float suma[8][8] = {}, a[8];
-    for (int i = 0; i < 8; i++) a[i] = threadIdx.x + i;
+// Las mismas 512 FFMA por vuelta y nada más. Uno de los tres números puede ser una
+// constante, y entonces no hay que sacarlo de un registro distinto cada vez.
+template <bool CONSTANTE>
+__global__ void solo_ffma(int n, float w, float *C) {
+    float suma[8][8] = {}, a[8], b[8];
+    for (int i = 0; i < 8; i++) a[i] = threadIdx.x + i, b[i] = threadIdx.x * i + 1;
     for (int k0 = 0; k0 < n; k0 += HONDO)
 #pragma unroll
         for (int k = 0; k < HONDO; k++)
             for (int i = 0; i < 8; i++)
-                for (int j = 0; j < 8; j++) suma[i][j] = fmaf(a[i], w, suma[i][j]);
+                for (int j = 0; j < 8; j++)
+                    suma[i][j] = fmaf(a[i], CONSTANTE ? w : b[j], suma[i][j]);
     float total = 0;
     for (auto &s : suma) for (float x : s) total += x;
     if (total == 1.5f) *C = total;
 }
-// endregion

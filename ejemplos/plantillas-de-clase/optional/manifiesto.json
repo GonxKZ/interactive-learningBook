@@ -1,0 +1,79 @@
+{
+  "id": "plantillas-de-clase/optional",
+  "titulo": "Un valor que puede faltar",
+  "determinista": true,
+  "archivos": [
+    "tamanos.cpp",
+    "buscar.cpp",
+    "referencia.cpp",
+    "nicho.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tamanos",
+      "titulo": "Lo que ocupa cada uno, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40"
+        }
+      }
+    },
+    {
+      "id": "tamanos-clang",
+      "titulo": "Lo que ocupa cada uno, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra tamanos.cpp -o tamanos && ./tamanos",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "40"
+        }
+      }
+    },
+    {
+      "id": "buscar",
+      "titulo": "Buscar una nota que quizá no esté, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bad optional access"
+        }
+      }
+    },
+    {
+      "id": "buscar-clang",
+      "titulo": "Buscar una nota que quizá no esté, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "bad optional access"
+        }
+      }
+    },
+    {
+      "id": "referencia",
+      "titulo": "Una referencia que puede faltar, con GCC",
+      "orden": "g++ -std=c++26 -c referencia.cpp 2>&1 | grep -m1 -A2 error:",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "may not have reference type"
+        }
+      }
+    },
+    {
+      "id": "nicho",
+      "titulo": "El `Option` de Rust",
+      "orden": "rustc --edition 2024 nicho.rs && ./nicho",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "&i32   8  con Option 8"
+        }
+      }
+    }
+  ]
+}

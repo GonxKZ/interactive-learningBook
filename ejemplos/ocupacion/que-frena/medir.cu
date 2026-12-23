@@ -45,7 +45,8 @@ int main(int, char **argv) {
         {"sin leer la compartida", [&] { multiplicar<COMPARTIDA><<<bloques, 256>>>(n, A, B, C); }},
         {"sin leer ninguna", [&] { multiplicar<GLOBAL | COMPARTIDA><<<bloques, 256>>>(n, A, B, C); }},
         {"y sin barreras", [&] { multiplicar<GLOBAL | COMPARTIDA | BARRERAS><<<bloques, 256>>>(n, A, B, C); }},
-        {"y con una constante", [&] { con_constante<<<bloques, 256>>>(n, 0.001f, C); }},
+        {"solo las FFMA", [&] { solo_ffma<false><<<bloques, 256>>>(n, 0.001f, C); }},
+        {"y con una constante", [&] { solo_ffma<true><<<bloques, 256>>>(n, 0.001f, C); }},
     };
     for (int vez = 0; vez < 30; vez++)
         for (auto &caso : casos) {

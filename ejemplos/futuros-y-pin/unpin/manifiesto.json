@@ -1,0 +1,21 @@
+{
+  "id": "futuros-y-pin/unpin",
+  "titulo": "A quién le da igual que lo muevan",
+  "archivos": [
+    "unpin.rs"
+  ],
+  "pasos": [
+    {
+      "id": "tipos",
+      "titulo": "Qué tipos son Unpin",
+      "orden": "rustc --edition 2024 unpin.rs && ./unpin",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Vec<Atada>   no"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

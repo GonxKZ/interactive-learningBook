@@ -1,0 +1,38 @@
+{
+  "id": "parametrizar/buscar",
+  "huella": "6cd6a4ec0768abb3ea27f0c95962dc463f11bb7adf0c828bebf447c87af61f51",
+  "huellas": {
+    "manifiesto": "4312685705138c08282367a1705c33f0528fcc57cf5908333068873f37aa6539",
+    "archivos": [
+      {
+        "nombre": "buscar.cpp",
+        "huella": "238524d8019626cdf718d34e7744dc3441fea21df6ee804b221e20db87366e5b"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:10:19.292Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "buscar",
+      "orden": "g++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 Bruno a\ntrue\n",
+      "errores": ""
+    },
+    {
+      "id": "buscar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra buscar.cpp -o buscar && ./buscar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "9 Bruno a\ntrue\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "herencia-y-despacho/en-c",
+  "huella": "e9d471e22fc4417f42444999a360254da1bf9b3b316a1a06934a2755518ee2b3",
+  "huellas": {
+    "manifiesto": "7f7f00fb48c496ce9447c20a5b378b319817d7a500577d0b119a11a650cb6679",
+    "archivos": [
+      {
+        "nombre": "nodo.h",
+        "huella": "855f222a1fc174f3cc635e06dcae15b29a873b610f3d55ad93e9733692bb3d31"
+      },
+      {
+        "nombre": "calcular.c",
+        "huella": "fd9c67a1b74a785a6b4fa335bb46127bc5aeacf4a26399c22c0b06c9b9361600"
+      },
+      {
+        "nombre": "numero.c",
+        "huella": "c4fce973be611d41ae199ea767a6e0914176c285d37439ba36945a4736cb6bd9"
+      },
+      {
+        "nombre": "nodo.hpp",
+        "huella": "e668aebcfb6898e4defbb8b11c46a19bde0c730110464bea3164201b12b84f33"
+      },
+      {
+        "nombre": "calcular.cpp",
+        "huella": "a5b9d530b07e6332083cf08bbe0e04ecc7259bc2a9b02ea89ee401cbdcc558b5"
+      },
+      {
+        "nombre": "numero.cpp",
+        "huella": "79d1ffc25699846f7357cbed86d01795a498735de0058a76148de219d4a1fc0c"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T08:22:32.967Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "c",
+      "orden": "gcc -std=c23 -Wall -Wextra numero.c calcular.c -o en_c && ./en_c",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mide 24 bytes y vale 2\n",
+      "errores": ""
+    },
+    {
+      "id": "cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra numero.cpp calcular.cpp -o en_cpp && ./en_cpp",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "mide 24 bytes y vale 2\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "gcc -std=c23 -O2 -c calcular.c -o c.o && g++ -std=c++23 -O2 -c calcular.cpp -o cpp.o && for f in c cpp; do objdump -d -M intel --no-show-raw-insn $f.o | sed -n '/>:/,$p'; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0000000000000000 <calcular>:\n   0:\tendbr64\n   4:\tmov    rax,QWORD PTR [rdi]\n   7:\tjmp    QWORD PTR [rax]\n0000000000000000 <_Z8calcularPK4Nodo>:\n   0:\tendbr64\n   4:\tmov    rax,QWORD PTR [rdi]\n   7:\tjmp    QWORD PTR [rax]\n",
+      "errores": ""
+    }
+  ]
+}

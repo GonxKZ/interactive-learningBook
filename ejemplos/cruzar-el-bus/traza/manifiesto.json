@@ -1,0 +1,25 @@
+{
+  "id": "cruzar-el-bus/traza",
+  "titulo": "Seis copias vistas con Nsight Systems",
+  "archivos": [
+    "traza.cu"
+  ],
+  "pasos": [
+    {
+      "id": "ver",
+      "titulo": "Las copias, una por una",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 traza.cu -o traza && nsys profile -t cuda -o copias ./traza > /dev/null 2>&1 && nsys stats -q --report cuda_gpu_trace --format csv copias.nsys-rep 2> /dev/null | LC_ALL=C awk -F, 'NR == 1 { printf \"%10s %10s %12s %10s %8s\\n\", \"ms\", \"MB\", \"MB/s\", \"origen\", \"destino\" } NR > 1 && $15 != \"\" { printf \"%10.2f %10s %12s %10s %8s\\n\", $2 / 1e6, $13, $14, $15, $16 }'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Pageable"
+        }
+      },
+      "limites": {
+        "segundos": 300,
+        "memoriaMiB": 4096
+      }
+    }
+  ],
+  "determinista": false
+}

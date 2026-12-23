@@ -6,7 +6,7 @@
   "first_year": 2025,
   "edition": "etiqueta v3.14.4, del 7 de abril de 2026",
   "opened": "2026-12-23",
-  "chapters": ["cpython-en-marcha"],
+  "chapters": ["pyobject", "cpython-en-marcha"],
   "category": "especificacion",
   "topic_folder": "09_paradigmas_java_gc_y_python",
   "subtopics": ["python", "jit", "free-threading"],

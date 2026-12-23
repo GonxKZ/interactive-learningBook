@@ -1233,14 +1233,19 @@ const errorNumerico = planificar({
         'Por qué cada operación redondea una vez y cómo crece el error al encadenar operaciones, con diez millones de sumas de 0,1 en `float` que dan 1 087 937 en lugar de un millón.',
     },
     {
+      id: 'cota-de-una-suma',
+      compromiso:
+        'Cómo se acota el error de una suma de n términos antes de hacerla: el factor (1 + δ) de cada redondeo, el paso de muchos factores a γ_n = nu / (1 − nu), la cota γ_n · Σ|x|, comprobada a mano con tres cifras decimales, y cuándo deja de servir.',
+    },
+    {
       id: 'la-suma-no-es-asociativa',
       compromiso:
-        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con el ejemplo en binary32 de la documentación de NVIDIA y la misma suma hecha en otro orden en el laboratorio de representación.',
+        'Por qué (x + y) + z y x + (y + z) pueden dar resultados distintos en coma flotante, con tres `float` que suman 1,5 o 1,5000001 según el orden y la misma suma hecha en otro orden en el laboratorio de representación.',
     },
     {
       id: 'cancelacion-catastrofica',
       compromiso:
-        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg que se equivoca en 70 ulps, y en qué se diferencia de la cancelación benigna.',
+        'Qué es la cancelación catastrófica (al restar dos números casi iguales que ya traían error, solo queda el error), con el b² − 4ac de Goldberg, que se equivoca en 70 o en 700 ulps según cuál se tome, y en qué se diferencia de la cancelación benigna.',
     },
     {
       id: 'reescribir-para-no-cancelar',
@@ -1255,7 +1260,7 @@ const errorNumerico = planificar({
     {
       id: 'sumar-bien',
       compromiso:
-        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, y qué cota de error garantiza para esta el teorema 8 de Goldberg.',
+        'Cómo se suma mejor por parejas y con la suma compensada de Kahan, qué cota de error garantiza para esta el teorema 8 de Goldberg y con qué listas falla.',
     },
     {
       id: 'fma',
@@ -1270,7 +1275,7 @@ const errorNumerico = planificar({
     {
       id: 'reproducibilidad',
       compromiso:
-        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA o la precisión extendida del x87, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
+        'Por qué el mismo programa da bits distintos según el orden de las sumas, el número de hilos, el uso de FMA, la precisión extendida del x87 o la biblioteca que calcula los senos, y qué cambia en una GPU de NVIDIA, donde cada instrucción lleva su modo de redondeo y no hay banderas de excepción de IEEE 754.',
     },
     {
       id: 'formatos-pequenos',
@@ -1298,6 +1303,7 @@ const errorNumerico = planificar({
   terminos: [
     'error-relativo',
     'epsilon-de-maquina',
+    'cota-de-error',
     'cancelacion-catastrofica',
     'condicionamiento',
     'estabilidad-numerica',

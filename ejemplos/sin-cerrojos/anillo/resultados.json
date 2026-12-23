@@ -1,0 +1,48 @@
+{
+  "id": "sin-cerrojos/anillo",
+  "huella": "c7e2fc7e673d40982ddafc2f5894f29a7ec2ee0fb3d70054992b62dcb8ad2153",
+  "huellas": {
+    "manifiesto": "59d999fb655e99f6eb8aee191bd68b15fccb243d2f791bf2856f8e04d9df0706",
+    "archivos": [
+      {
+        "nombre": "anillo.h",
+        "huella": "1d893f151fc6f8a8f03a98130b50169e7decaf5f62089e2caa12704fa874f6a4"
+      },
+      {
+        "nombre": "cerrojo.h",
+        "huella": "8a43b1cf0c14de88d79e2f0c814b25e3f1cb3970d7439030440c793d646342d8"
+      },
+      {
+        "nombre": "reloj.h",
+        "huella": "ed2ed579340707354bf51f9b567183cc6808e89700616a1f040ce15d7859bafd"
+      },
+      {
+        "nombre": "anillo.cpp",
+        "huella": "77e7cb47619749598646a59d15ebeba9052f21ccd3b57550740db2f204432ac9"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:32:35.547Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.91
+  },
+  "pasos": [
+    {
+      "id": "anillo",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra anillo.cpp -o anillo && ./anillo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                      sumas por dato\ncola con cerrojo         99\nanillo                   20\nanillo con copia         18\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "sin-cerrojos/cola",
+  "huella": "485ab3034202da8fee9c00b0193e9572de5d695ef95396ce252b2e1602985914",
+  "huellas": {
+    "manifiesto": "b838ea5067ed778ee458cd50458c44b8aec1b814dab77eb594f97d3920c5e50d",
+    "archivos": [
+      {
+        "nombre": "cola.h",
+        "huella": "c3cd73a60aca67c80bd1c73cf2b110d8e179a21862dad00bcdfdfca5b4f5cd75"
+      },
+      {
+        "nombre": "cola.cpp",
+        "huella": "45069d61bf9426093c07245a15b5449a36af3ab32db6d03a5aa9c49d46b6d0ba"
+      },
+      {
+        "nombre": "a-medias.cpp",
+        "huella": "81acd5a3ce7f562bdbee8f88795f5e71dcab965ac1d8c8324be928d7dcac30ea"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T16:33:10.556Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 38.28
+  },
+  "pasos": [
+    {
+      "id": "cuadra",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra cola.cpp -o cola && ./cola",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "metidos            2000000\nsacados una vez    2000000\nfuera de orden           0\nayudas                8557\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra a-medias.cpp -o a-medias && ./a-medias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ayudas 0\nmete 2, ayudas 1\nsaca 1\nsaca 2\n",
+      "errores": ""
+    }
+  ]
+}

@@ -18,9 +18,8 @@
       'formato' max-content 'programa' max-content 'variables' minmax(4.6875rem, 1fr)
       'camino' max-content 'regla' max-content 'avisos' max-content / minmax(0, 1fr);
     gap: 0.3125rem;
-    /* A media página o en una entera cabe todo. */
+    /* A media página o en una entera cabe todo. Al deslizarse lleva la sombra que avisa de que sigue. */
     overflow: visible;
-    background: none;
     font: 0.8125rem / 1.35 var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
 

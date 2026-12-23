@@ -176,7 +176,7 @@ export function laminasQueNoCaben(): readonly string[] {
       return suTira !== undefined && caja.width * caja.height > 0 && seTocan(caja, suTira);
     });
     if (pisa !== undefined)
-      defectos.push(`«${(pisa.textContent ?? '').trim().slice(0, 40)}», del dibujo, pisa la tira`);
+      defectos.push(`«${pisa.textContent.trim().slice(0, 40)}», del dibujo, pisa la tira`);
 
     const sobra = Math.max(
       0,

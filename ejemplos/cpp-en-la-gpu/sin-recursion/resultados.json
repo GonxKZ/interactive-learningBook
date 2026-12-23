@@ -1,0 +1,30 @@
+{
+  "id": "cpp-en-la-gpu/sin-recursion",
+  "huella": "ebc28cef893904a01cbc564aa4c5b2c07ca85c72d3c339cc601970bfbb0dd60f",
+  "huellas": {
+    "manifiesto": "0a73ef9f73ad03beb23fba95eb8985d6163eb1a6c2ab666f32255e6d84655dd5",
+    "archivos": [
+      {
+        "nombre": "arbol.cu",
+        "huella": "8b7b9cfaf8a54c79315d43f3dd04e67fa2d18f59b0f181752387bf7f2eb48f09"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:50:52.601Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecuta",
+      "orden": "nvcc -std=c++20 -arch=sm_89 arbol.cu -o arbol\n./arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "una rama de 1000 niveles: suma 1000, no error\nun árbol lleno de 20 niveles: suma 1048575, no error\n",
+      "errores": ""
+    }
+  ]
+}

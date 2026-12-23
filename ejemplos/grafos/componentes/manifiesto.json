@@ -1,0 +1,22 @@
+{
+  "id": "grafos/componentes",
+  "titulo": "Quién puede ir y volver",
+  "archivos": [
+    "wiki.hpp",
+    "componentes.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Los grupos de las ocho páginas",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 componentes.cpp -o componentes && ./componentes",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "grupo 4: molino grano café"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

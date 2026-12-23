@@ -14,6 +14,13 @@ export interface Reparto<Id extends string> {
 const enlazar = (ids: readonly string[]): string =>
   ids.length < 2 ? ids.join('') : `${ids.slice(0, -1).join(', ')} y ${ids.at(-1) ?? ''}`;
 
+/**
+ * Los mismos, alternados. La CI corta la lista en trozos seguidos, uno por máquina, y los laboratorios, que son los que
+ * más tardan, van todos al final: sin esto le tocaban a la última, que tardaba el triple que las demás.
+ */
+export const alternados = <Uno>(lista: readonly Uno[], maquinas = 6): readonly Uno[] =>
+  Array.from({ length: maquinas }, (_, cual) => lista.filter((_uno, i) => i % maquinas === cual)).flat();
+
 export function repartirDibujos<Id extends string>(
   dibujados: readonly Id[],
   { DIBUJOS: cuales = '', DIBUJOS_PORQUE: dicho = '' }: Readonly<Record<string, string | undefined>>,

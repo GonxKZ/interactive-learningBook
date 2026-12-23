@@ -1,0 +1,47 @@
+{
+  "id": "tres-dimensiones-sin-gpu/paredes",
+  "titulo": "Un árbol que ordena paredes",
+  "archivos": [
+    "bsp.hpp",
+    "mapas.hpp",
+    "elegir.cpp",
+    "orden.cpp",
+    "pintar.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "El orden desde dos sitios, comprobado con cien mil rayos",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "411593 cruces, 0 fuera de orden"
+        }
+      }
+    },
+    {
+      "id": "elegir",
+      "titulo": "Cuatro maneras de elegir por dónde se corta",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror elegir.cpp -o elegir && ./elegir",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "las dos cosas   1089 trozos, 65 cortes, 13 niveles"
+        }
+      }
+    },
+    {
+      "id": "pintar",
+      "titulo": "Cuántas veces se escribe cada píxel",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror pintar.cpp -o pintar && ./pintar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "con lista  1280 1280 1280"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

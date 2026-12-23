@@ -255,6 +255,7 @@ En Chrome se mira en todos los momentos que quepa, que no cambie de alto y que s
 - **Cabe con su tira en el libro.** El dibujo y su tira van juntos y enteros en una página. El título, la pregunta y el pie son texto y pueden seguir en la siguiente. Nada se sale de lado, ningún renglón pisa al siguiente, y no queda ninguna página en blanco ni papel sin nada encima. Se mira en el paso 0, en un capítulo con la lámina de cada escena, a 320 × 568, 390 × 844 y 1366 × 768, y otra vez a 390 con la letra al doble.
 - **Se lee.** A 320, 768 y 1280 px, con la letra al doble y en papel, ningún rótulo pisa a otro, se corta ni se sale.
 - **Se toca.** Toda pieza se ve y responde al dedo, y axe no encuentra fallos de accesibilidad.
+- **No mueve la página.** La lámina mide lo mismo en la historia del libro y en la que empieza el lector. Lo mira `pruebas/navegador/sitio-de-tu-historia.navegador.ts`, a 320, 768 y 1024 px: cambia los ajustes, elige lo que se ofrece, toca los mandos del dibujo, sigue la historia nueva y vuelve a la del libro. Lo que no cabe en el sitio guardado se lee dándole la vuelta, y ninguna cara corta un renglón.
 - **Se distingue.** Dos momentos distintos no se ven iguales. Un `data-fase` que la hoja de estilos no usa pasa la revisión sin navegador, y aquí falla.
 
 Los mandos pueden ir en el propio dibujo. Lo que se toca es un `<button>` o una pieza con `{...pieza(id)}`, y ESLint rechaza un `onClick` en cualquier otro sitio. Una tira que se desliza va en su propio `<input type="range">` con su `aria-label`, al lado de la pieza que mueve y no dentro. En papel, las dos cosas son solo tinta.
@@ -269,14 +270,15 @@ No se comprueba que el dibujo explique bien la idea, ni que un color signifique 
 
 ### Pasarlas para una sola vista
 
-Mientras dibujas `ins-turno`, estas dos órdenes miran solo lo suyo:
+Mientras dibujas `ins-turno`, estas tres órdenes miran solo lo suyo:
 
 ```sh
 pnpm pruebas pruebas/laboratorio/vistas.prueba.ts -t 'ins-turno '
 pnpm navegador vistas.navegador --grep 'ins-turno:' --workers=1
+pnpm navegador sitio-de-tu-historia --grep 'ins-turno:' --workers=1
 ```
 
-La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
+La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada vez que cambies la vista. La segunda hace ocho pruebas y tarda uno o dos minutos. La tercera toca la lámina como lo haría un lector, y tarda más cuantas más escenas y ajustes tenga la mesa. Para una mesa de laboratorio, pon su nombre entero: `'lab02/canal '` y `'lab02/canal:'`. El espacio y los dos puntos evitan que entren otras que empiezan igual.
 
 No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
 

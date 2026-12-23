@@ -1,0 +1,17 @@
+---
+/** Todas las escenas de una mesa, como en un capítulo. La pide `sitio-de-tu-historia.navegador.ts`. */
+import type { IdMotor } from '#dominio/compartido/identificadores.ts';
+import Mesa from './Mesa.astro';
+import { cargarVista } from './vistas.ts';
+
+interface Props {
+  mesa: IdMotor;
+}
+const { mesa } = Astro.props;
+const vista = await cargarVista(mesa);
+const escenas = vista?.usar(({ escenarios }) => escenarios.map(({ id }) => id)) ?? [];
+---
+
+{escenas.map((escena) => (
+  <Mesa mesa={mesa} escena={escena} />
+))}

@@ -89,6 +89,7 @@ describe('con los archivos del libro', () => {
     'herramientas/auditoria/nucleo/analisis/blancos.ts',
     'pruebas/laboratorio/medidas-de-hoja.ts',
     'pruebas/navegador/vistas.navegador.ts',
+    'pruebas/navegador/sitio-de-tu-historia.navegador.ts',
   ])('%s obliga a mirarlos todos', (comun) => {
     expect(dibujosAfectadosPor([comun])).toEqual({
       cuales: 'todos',

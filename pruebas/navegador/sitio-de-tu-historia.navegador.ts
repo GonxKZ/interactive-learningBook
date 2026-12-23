@@ -4,14 +4,18 @@
  * tienen dibujo. Vale para las que lleguen, sin apuntarlas en ningún sitio.
  */
 import { expect, test } from '@playwright/test';
-import { servirMuestra } from '../laboratorio/sitio.ts';
+import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
+import { dibujadas } from '../laboratorio/hojas.ts';
+import { servirMesas } from '../laboratorio/sitio.ts';
 import type { Sitio } from '../laboratorio/sitio.ts';
 
-test.describe.configure({ mode: 'default' });
+/** Una mesa con muchas escenas pasa del minuto. El plazo está para que algo colgado acabe. */
+const PLAZO = 300_000;
+test.describe.configure({ timeout: PLAZO });
 let sitio: Sitio | null = null;
 test.beforeAll(async () => {
-  test.setTimeout(240_000);
-  sitio = await servirMuestra('/src/ui/laboratorio/Todas.muestra.astro');
+  test.setTimeout(PLAZO);
+  sitio = await servirMesas();
 });
 test.afterAll(async () => {
   await sitio?.cerrar();
@@ -172,31 +176,36 @@ async function tocarla(figura: Element): Promise<Medida> {
   return { cambios, saltos: [...saltos.values()] };
 }
 
-for (const ancho of [320, 390, 768, 1024, 1440]) {
-  test(`a ${ancho} píxeles ninguna lámina cambia de alto cuando el lector cambia la historia`, async ({
-    page,
-  }) => {
-    test.setTimeout(600_000);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setViewportSize({ width: ancho, height: 900 });
-    await page.goto(sitio?.url ?? '');
-    const figuras = page.locator('figure[data-mesa]');
-    const cambiosDe = new Map<string, number>();
-    const saltos: string[] = [];
-    for (let cual = 0; cual < (await figuras.count()); cual += 1) {
-      const figura = figuras.nth(cual);
-      const [mesa, escena] = [
-        await figura.getAttribute('data-mesa'),
-        await figura.getAttribute('data-escena'),
-      ];
-      await figura.scrollIntoViewIfNeeded();
-      await expect(figura.locator('estratos-banco')).toHaveAttribute('data-viva', '', { timeout: 60_000 });
-      const medida = await figura.evaluate(tocarla);
-      cambiosDe.set(mesa ?? '', (cambiosDe.get(mesa ?? '') ?? 0) + medida.cambios);
-      saltos.push(...medida.saltos.map((salto) => `${mesa ?? ''}/${escena ?? ''}: ${salto}`));
-    }
-    expect(saltos).toEqual([]);
-    // Si en una mesa no se encuentra nada que cambiar, esta prueba no estaría mirando nada.
-    expect([...cambiosDe].filter(([, cuantos]) => cuantos === 0)).toEqual([]);
-  });
+/** Un teléfono, una página en la que todo va uno debajo de otro y otra en la que lo que se lee va al margen. */
+const ANCHOS = [320, 768, 1024];
+
+const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
+test(resumen, () => {
+  expect(mirados.length + sinMirar.length).toBe(dibujadas.length);
+});
+for (const mesa of sinMirar) {
+  test.skip(`${mesa}: esta vez no se mira`, () => undefined);
+}
+
+for (const mesa of mirados) {
+  for (const ancho of ANCHOS) {
+    test(`${mesa}: al cambiar la historia no se mueve la página (${ancho} px)`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: ancho, height: 900 });
+      await page.goto(`${sitio?.url ?? ''}mesa/${mesa}`);
+      let cambios = 0;
+      const saltos: string[] = [];
+      for (const figura of await page.locator('figure[data-mesa]').all()) {
+        const escena = (await figura.getAttribute('data-escena')) ?? '';
+        await figura.scrollIntoViewIfNeeded();
+        await expect(figura.locator('estratos-banco')).toHaveAttribute('data-viva', '', { timeout: 60_000 });
+        const medida = await figura.evaluate(tocarla);
+        cambios += medida.cambios;
+        saltos.push(...medida.saltos.map((salto) => `${escena}: ${salto}`));
+      }
+      expect(saltos).toEqual([]);
+      // Si no se encuentra nada que cambiar, esta prueba no estaría mirando nada.
+      expect(cambios).toBeGreaterThan(0);
+    });
+  }
 }

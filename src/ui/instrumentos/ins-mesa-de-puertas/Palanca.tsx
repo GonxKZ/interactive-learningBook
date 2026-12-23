@@ -32,7 +32,7 @@ const entreTopes = (mv: number): number =>
 
 /** Lo que se le perdona a una palanca en la revisión visual, y por qué. */
 const VAN_SEGUIDAS =
-  'permite-blanco-pequeno: es una pieza del dibujo y pasa de los 24 píxeles que se le piden; con 44, dos seguidas se quitarían el toque';
+  'permite-blanco-pequeno: es una pieza del dibujo y pasa de los 24 píxeles que se le piden. Con 44, dos seguidas se quitarían el toque';
 
 interface Props {
   readonly puerto: Puerto;

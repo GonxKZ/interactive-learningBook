@@ -45,7 +45,7 @@ Con lo anterior ya se puede escribir un servidor. Espera una conexión, lee hast
 
 <Codigo ejemplo="protocolos-de-la-web/servidor" archivo="servidor.py" region="casos" />
 
-Una ruta parece el nombre de un archivo, y en este servidor lo es, pero lo decide él. Podría buscar en una base de datos o inventarse la respuesta. Greg Wilson escribió un servidor para el libro *500 Lines or Less* y lo organizó como una lista de casos que se prueban en orden: no existe, es un archivo, es una carpeta con índice, es un programa <F id="16_lib_2016_aosa_500l_simple_web_server" en="«Listing Directories»" />. Para que el servidor haga algo nuevo se añade un caso a la lista, y los que había no se tocan.
+Una ruta parece el nombre de un archivo, y en este servidor lo es, pero lo decide él. Podría buscar en una base de datos o inventarse la respuesta. Greg Wilson escribió un servidor para el libro *500 Lines or Less* y lo organizó como una lista de casos que se prueban en orden: no existe, es un programa, es un archivo, es una carpeta con índice <F id="16_lib_2016_aosa_500l_simple_web_server" en="«The CGI Protocol»" />. Para que el servidor haga algo nuevo se añade un caso a la lista, y los que había no se tocan.
 
 El nuestro sirve una página y un texto, y contesta 404 a lo demás. Atiende a una persona cada vez y se salta alguna obligación, como la de rechazar una petición sin `Host`:
 
@@ -240,7 +240,7 @@ El resto del archivo escribe y lee esas tres formas. Con las peticiones de ejemp
 
 <Salida ejemplo="protocolos-de-la-web/http2" paso="norma" />
 
-Ahora, la página de las ocho piezas, pedida por Chrome a un servidor de HTTP/2. Es la misma petición ocho veces, con una cifra distinta en la ruta. En HTTP/1.1 ocuparía 561 bytes, cinco menos que antes, porque aquí Chrome quita `Connection` y añade `priority`.
+Ahora, la página de las ocho piezas, pedida por Chrome a un servidor de HTTP/2. Es la misma petición ocho veces, con una cifra distinta en la ruta. En HTTP/1.1 ocuparía 561 bytes, cinco menos que antes, porque aquí Chrome quita `Connection`, añade `priority` y en el `Referer` pone `https`, que tiene una letra más.
 
 <Predice id="la-segunda-pieza" pregunta="La primera pieza ha ocupado 116 bytes, con la cabecera de la trama incluida. ¿Cuántos ocupa la segunda?" ejemplo="protocolos-de-la-web/http2" paso="comparar">
   <Opcion>Otros 116, porque la compresión hace lo mismo con cada una</Opcion>
@@ -290,7 +290,7 @@ Y hay otra cosa. Cuando TCP pierde un paquete <T id="ventana-de-congestion">redu
   </Respuesta>
 </Predice>
 
-Fuera del modelo pasa algo parecido. En 2014, Wang y otros midieron SPDY contra HTTP con objetos de muchos tamaños y con pérdidas puestas a propósito. Vieron que casi toda la ventaja viene de usar una sola conexión, y que eso mismo la quita cuando se pierden muchos paquetes. Con 64 objetos de 10 KB, SPDY ganaba todavía con un 1 % de pérdidas, y con un 2 % tardaba la mitad más que HTTP <F id="wang-2014-how-speedy-is-spdy" en="§4.2 y figura 3" />. El cruce les salió más tarde que a mí, que he usado un modelo mucho más simple que una red.
+Fuera del modelo pasa algo parecido. En 2014, Wang y otros midieron SPDY contra HTTP con objetos de muchos tamaños y con pérdidas puestas a propósito. Vieron que casi toda la ventaja viene de usar una sola conexión, y que eso mismo la quita cuando se pierden muchos paquetes. Con 64 objetos de 10 KB, SPDY ganaba todavía con un 1 % de pérdidas, y con un 2 % HTTP tardaba unos 3,8 segundos y SPDY unos 6,2 <F id="wang-2014-how-speedy-is-spdy" en="§4.2 y figura 3" />. El cruce les salió más tarde que a mí, que he usado un modelo mucho más simple que una red.
 
 En este instrumento puedes elegir qué paquete se pierde y ver a quién para en cada protocolo:
 

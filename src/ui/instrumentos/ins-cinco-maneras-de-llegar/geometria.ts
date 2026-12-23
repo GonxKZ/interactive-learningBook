@@ -135,7 +135,7 @@ export function dibujar(mundo: Mundo): Lamina {
     posicion,
     generacion,
     x: (cual % POR_FILA) * ANCHO_DE_CASILLA,
-    y: tablaEn + LETRERO + Math.floor(cual / POR_FILA) * ALTO_DE_LUGAR,
+    y: tablaEn + Math.floor(cual / POR_FILA) * ALTO_DE_LUGAR,
   }));
   const casillaEn = ({ bloque, posicion }: NonNullable<Hallazgo['donde']>): CasillaDibujada | undefined =>
     trozos.find(({ numero }) => numero === bloque)?.casillas[posicion];
@@ -174,11 +174,19 @@ function porLaTabla(
   const bien = suyo.posicion !== null && suyo.generacion === generacion;
   const pasillo = 100 - PASILLO / 3;
   const alLugar = { x: suyo.x + 0.7 * ANCHO_DE_CASILLA, y: suyo.y };
-  const giro = suyo.y - LETRERO / 2;
+  const giro = suyo.y - ANTES_DE_LA_TABLA / 2;
   const ida: Flecha = {
     desde: 'manera/handle',
     hacia: suyo.id,
-    trazo: `M90 ${String(TARJETAS)}C90 ${String(TARJETAS + 1)} ${String(pasillo)} ${String(TARJETAS + 0.5)} ${String(pasillo)} ${String(TARJETAS + 1.5)}V${String(redondear(giro - 0.5))}C${String(pasillo)} ${String(redondear(giro))} ${String(redondear(alLugar.x))} ${String(redondear(giro - 0.4))} ${String(redondear(alLugar.x))} ${String(alLugar.y)}`,
+    trazo: [
+      `M90 ${String(TARJETAS)}`,
+      `Q90 ${String(TARJETAS + 0.5)} ${String(redondear((90 + pasillo) / 2))} ${String(TARJETAS + 0.5)}`,
+      `T${String(redondear(pasillo))} ${String(TARJETAS + 1)}`,
+      `V${String(redondear(giro - 0.4))}`,
+      `Q${String(redondear(pasillo))} ${String(redondear(giro))} ${String(redondear(pasillo - 2.5))} ${String(redondear(giro))}`,
+      `H${String(redondear(alLugar.x + 2.5))}`,
+      `Q${String(redondear(alLugar.x))} ${String(redondear(giro))} ${String(redondear(alLugar.x))} ${String(alLugar.y)}`,
+    ].join(''),
     punta: alLugar,
     bien,
   };

@@ -5,7 +5,7 @@
 @layer componentes {
   .maneras {
     /* Con más trozos se desliza: el dibujo no crece mientras alguien juega con él. */
-    block-size: 18.5rem;
+    block-size: 14.75rem;
     max-block-size: var(--alto-de-dibujo);
     font-family: var(--letra-interfaz);
     font-size: 0.6875rem;
@@ -68,20 +68,31 @@
   /* — La memoria ———————————————————————————————————————————————————————————— */
 
   .maneras-trozo {
-    inline-size: 100%;
+    inline-size: calc(8 * var(--casilla) * 1%);
     block-size: calc(var(--alto) * 1rem);
+    /* Entre casilla y casilla se ve la flecha que pasa por detrás. Lo que se toca son ellas. */
+    pointer-events: none;
   }
 
+  .maneras-trozo > * {
+    pointer-events: auto;
+  }
+
+  /* A la derecha, que las flechas casi siempre van a las primeras. */
   .maneras-letrero {
-    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
     block-size: 0.875rem;
+    padding-inline-start: 0.25rem;
+    background: var(--papel-elevado);
     color: var(--tinta-secundaria);
     font-size: 0.5625rem;
     white-space: nowrap;
   }
 
   .maneras-casilla {
-    inline-size: calc(var(--casilla) * 1%);
+    inline-size: 12.5%;
     block-size: calc(var(--alto-de-casilla) * 1rem);
     display: grid;
     background: var(--papel-elevado);
@@ -121,10 +132,12 @@
 
   .maneras-tabla {
     inline-size: 100%;
+    block-size: calc(var(--alto) * 1rem);
   }
 
   .maneras-tabla .maneras-letrero {
-    inline-size: max-content;
+    inset: auto auto 0 0;
+    padding: 0;
   }
 
   .maneras-lugar {
@@ -230,6 +243,7 @@
     }
 
     .maneras .maneras-letrero {
+      position: static;
       grid-column: 1 / -1;
       block-size: auto;
       inline-size: auto;

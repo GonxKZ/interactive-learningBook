@@ -5,7 +5,8 @@ import { mesaDeLasManeras } from '#dominio/instrumentos/ins-cinco-maneras-de-lle
 import type { Accion } from '#dominio/instrumentos/ins-cinco-maneras-de-llegar/instrumento.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { PropsDeVista, Viaje } from '#ui/laboratorio/vista.ts';
-import { ACABA, ALTO_DE_CASILLA, ALTO_DE_LUGAR, ANCHO_DE_CASILLA, dibujar } from './geometria.ts';
+import { ACABA, ALTO_DE_CASILLA, ALTO_DE_LUGAR, ANCHO_DE_CASILLA, POR_FILA, dibujar } from './geometria.ts';
+import { useALaVista } from '../comun/a-la-vista.ts';
 import type { Flecha, LugarDibujado, Tarjeta, TrozoDibujado } from './geometria.ts';
 
 type Props = PropsDeVista<typeof mesaDeLasManeras>;
@@ -51,6 +52,7 @@ function TrozoEnSuSitio({
     <div
       className="maneras-trozo"
       data-duena={duena ?? 'libre'}
+      data-ahora={duena === 'caja' ? '' : undefined}
       style={conNumeros({ '--y': y, '--alto': alto })}
       {...pieza(id)}
     >
@@ -61,7 +63,10 @@ function TrozoEnSuSitio({
         <span
           key={casilla.id}
           className="maneras-casilla"
-          style={conNumeros({ '--x': casilla.x, '--y': casilla.y - y, '--posicion': casilla.posicion })}
+          style={conNumeros({
+            '--x': (casilla.x * 100) / (POR_FILA * ANCHO_DE_CASILLA),
+            '--y': casilla.y - y,
+          })}
           {...pieza(casilla.id)}
         >
           {casilla.particula === null ? (
@@ -111,10 +116,11 @@ function FlechaDibujada({
   );
 }
 
-function Vista({ estado: { mundo }, pieza, relacion }: Props) {
+function Vista({ estado: { mundo }, paso, pieza, relacion }: Props) {
+  const trozo = useALaVista<HTMLDivElement>('[data-ahora]', paso);
   const { tarjetas, trozos, tabla, flechas, alto } = dibujar(mundo);
   return (
-    <div className="maneras banco__desliza">
+    <div ref={trozo} className="maneras banco__desliza">
       <div
         className="maneras-hoja"
         style={conNumeros({
@@ -124,18 +130,7 @@ function Vista({ estado: { mundo }, pieza, relacion }: Props) {
           '--alto-de-lugar': ALTO_DE_LUGAR,
         })}
       >
-        {tarjetas.map((tarjeta) => (
-          <TarjetaDibujada key={tarjeta.id} tarjeta={tarjeta} pieza={pieza} />
-        ))}
-        {trozos.map((trozo) => (
-          <TrozoEnSuSitio key={trozo.id} trozo={trozo} pieza={pieza} />
-        ))}
-        <div className="maneras-tabla" style={conNumeros({ '--y': tabla.y })} {...pieza('tabla')}>
-          <span className="maneras-letrero">la tabla: en qué casilla está, y su generación</span>
-          {tabla.lugares.map((lugar) => (
-            <LugarEnLaTabla key={lugar.id} lugar={lugar} arriba={tabla.y} pieza={pieza} />
-          ))}
-        </div>
+        {/* Las flechas pasan por detrás de los trozos: solo se cruzan con el que ya no sirve. */}
         <svg
           className="maneras-flechas"
           viewBox={`0 0 100 ${String(alto)}`}
@@ -146,6 +141,22 @@ function Vista({ estado: { mundo }, pieza, relacion }: Props) {
             <FlechaDibujada key={`${flecha.desde} ${flecha.hacia}`} flecha={flecha} relacion={relacion} />
           ))}
         </svg>
+        {tarjetas.map((tarjeta) => (
+          <TarjetaDibujada key={tarjeta.id} tarjeta={tarjeta} pieza={pieza} />
+        ))}
+        {trozos.map((trozo) => (
+          <TrozoEnSuSitio key={trozo.id} trozo={trozo} pieza={pieza} />
+        ))}
+        <div
+          className="maneras-tabla"
+          style={conNumeros({ '--y': tabla.y, '--alto': alto - tabla.y })}
+          {...pieza('tabla')}
+        >
+          <span className="maneras-letrero">la tabla: en qué casilla está, y su generación</span>
+          {tabla.lugares.map((lugar) => (
+            <LugarEnLaTabla key={lugar.id} lugar={lugar} arriba={tabla.y} pieza={pieza} />
+          ))}
+        </div>
         {flechas.map(({ desde, hacia, punta: { x, y }, bien }) => (
           <span
             key={`${desde} ${hacia}`}

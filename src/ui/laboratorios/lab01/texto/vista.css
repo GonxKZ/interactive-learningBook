@@ -311,8 +311,10 @@
     color: var(--en-el-relleno);
   }
 
+  /* Uno detrás de otro, sin que la solapa se quede con el primer píxel de lo que tiene debajo. */
   .texto__carga,
   .texto__hex {
+    position: relative;
     display: block;
     box-sizing: border-box;
     inline-size: 100%;
@@ -569,7 +571,7 @@
         'medidas lupa' max-content / 12rem minmax(0, 1fr);
     }
 
-    .texto__programa {
+    .texto__sitio-del-programa {
       grid-area: programa;
       align-self: start;
     }
@@ -600,9 +602,52 @@
     }
   }
 
+  /*
+   * En una ventana baja todo se aprieta: un renglón del programa, y las medidas en el suyo. Con la lupa ni así cabe, y
+   * se desliza hasta lo que acaba de cambiar.
+   */
+  @media (max-height: 40rem) {
+    @container vista (12rem <= inline-size < 27rem) {
+      .texto[data-lee],
+      .texto:has(> .texto__sitio-de-la-lupa) {
+        --alto-del-programa: 1.5rem;
+        --alto-del-lector: 4.125rem;
+
+        row-gap: 3px;
+      }
+
+      .texto:has(> .texto__sitio-de-la-lupa) {
+        margin: calc(-1 * var(--contorno));
+        padding: var(--contorno);
+        block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));
+        overflow: hidden auto;
+      }
+
+      .texto__medidas {
+        grid-template-columns: repeat(4, auto);
+      }
+
+      .texto__medida {
+        grid-auto-flow: column;
+        gap: 3px;
+        align-items: baseline;
+        align-content: center;
+        justify-content: center;
+        min-block-size: 1.5rem;
+        letter-spacing: -0.02em;
+      }
+
+      .texto__medida > b {
+        font-size: 0.8125rem;
+      }
+    }
+  }
+
   /* Con la letra al doble, cada cosa en su renglón, y lo que no cabe se desliza. */
   @container vista (inline-size < 12rem) {
-    .texto {
+    .texto,
+    .texto:not([data-lee]),
+    .texto:has(> .texto__sitio-de-la-lupa) {
       margin: calc(-1 * var(--contorno));
       padding: var(--contorno);
       block-size: calc(var(--alto-de-dibujo) + 2 * var(--contorno));

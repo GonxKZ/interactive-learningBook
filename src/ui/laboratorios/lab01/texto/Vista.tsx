@@ -81,30 +81,33 @@ function Programa({ estado, pieza }: Parte) {
   // Delante de todas va la que da el texto o los bytes.
   useALaVista(marco, Math.min(actual + 1, lineas.length), '.texto__linea');
   return (
-    <ol className="texto__programa banco__desliza" ref={marco} {...pieza('programa')}>
-      <li>
-        <span className="texto__linea" {...pieza('programa/entrada')}>
-          <span aria-hidden="true" />
-          <code>
-            <Escrito texto={escribirEntrada(entrada)} />
-          </code>
-        </span>
-      </li>
-      {lineas.map((linea, numero) => {
-        const va = comoVaLaLinea(estado, numero);
-        const deCuantos = linea.clase === 'escribe' ? texto.length : bytes.length;
-        const aMedias = va === 'toca' && hechos > 0 && parada === null;
-        return (
-          <li key={numero}>
-            <span className="texto__linea" data-va={va} {...pieza(`programa/linea-${String(numero + 1)}`)}>
-              <span aria-hidden="true">{SENAL[va]}</span>
-              <code>{escribirLinea(linea)}</code>
-              {aMedias && <small>{`${String(hechos)} de ${String(deCuantos)}`}</small>}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    // La pieza es la caja: si fuera la lista, el papel de grupo le quitaría el de lista a sus renglones.
+    <div className="texto__sitio-del-programa" {...pieza('programa')}>
+      <ol className="texto__programa banco__desliza" ref={marco}>
+        <li>
+          <span className="texto__linea" {...pieza('programa/entrada')}>
+            <span aria-hidden="true" />
+            <code>
+              <Escrito texto={escribirEntrada(entrada)} />
+            </code>
+          </span>
+        </li>
+        {lineas.map((linea, numero) => {
+          const va = comoVaLaLinea(estado, numero);
+          const deCuantos = linea.clase === 'escribe' ? texto.length : bytes.length;
+          const aMedias = va === 'toca' && hechos > 0 && parada === null;
+          return (
+            <li key={numero}>
+              <span className="texto__linea" data-va={va} {...pieza(`programa/linea-${String(numero + 1)}`)}>
+                <span aria-hidden="true">{SENAL[va]}</span>
+                <code>{escribirLinea(linea)}</code>
+                {aMedias && <small>{`${String(hechos)} de ${String(deCuantos)}`}</small>}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

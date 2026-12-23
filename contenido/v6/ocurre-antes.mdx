@@ -336,7 +336,7 @@ En este procesador el dato llega siempre a tiempo y el programa imprime 42. Thre
 
 Sin `-DRELAJADO`, con `release` y `acquire`, no dice nada.
 
-Cuando avisa hay que creerle. Cuando calla, solo se sabe que en esa ejecución no había ninguna carrera. En este programa `total` se suma sin cerrojo, y es una carrera en cuanto se lee el código:
+Cuando avisa hay que creerle, con una excepción. No entiende las vallas, que verás en <C id="acquire-y-release" />, y si el programa las usa puede dar por carrera lo que no lo es. GCC lo advierte al compilar. Cuando calla, solo se sabe que en esa ejecución no había ninguna carrera. En este programa `total` se suma sin cerrojo, y es una carrera en cuanto se lee el código:
 
 <Codigo ejemplo="ocurre-antes/vigilar" archivo="escapa.cpp" />
 

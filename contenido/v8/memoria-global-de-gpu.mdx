@@ -1,0 +1,375 @@
+Este kernel copia dieciséis millones de `float`. Cada hilo lee uno y lo deja en otro vector:
+
+<Codigo ejemplo="memoria-global-de-gpu/paso" archivo="paso.cu" region="kernel" />
+
+Con `paso` igual a 1, el hilo 0 lee el elemento 0, el hilo 1 el 1, y así. Con `paso` igual a 8, el hilo 1 lee el 8 y el hilo 2, el 16. Se leen y se escriben los mismos bytes, solo que salteados.
+
+<Predice id="uno-de-cada-ocho" pregunta="¿Cuánto más tarda el kernel si cada hilo lee un elemento de cada ocho?">
+  <Opcion>Lo mismo, porque se lee lo mismo</Opcion>
+  <Opcion>Un poco más, porque los datos están más lejos unos de otros</Opcion>
+  <Opcion correcta>Casi cinco veces más</Opcion>
+  <Opcion>Ocho veces más</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-global-de-gpu/paso" paso="medir" />
+
+Pasa de medio milisegundo a dos y medio. Con paso 16 y con paso 32 ya no empeora. La segunda columna y la última explican las dos cosas, y enseguida volvemos a ellas.
+
+  </Respuesta>
+</Predice>
+
+Todos los tiempos del capítulo son de la GeForce RTX 4070 Laptop de este portátil, con nvcc 13.4. Cada uno es el menor de varias decenas, porque el sistema y los demás programas solo pueden alargar una medida, y los casos se lanzan intercalados para que lo que cambie con el rato les toque a todos.
+
+## Lo que ven todos los hilos
+
+<Desarrolla tema="que-es-la-memoria-global" />
+
+La <Define id="memoria-global">memoria global</Define> es la grande. En esta tarjeta son 8 GB de GDDR6, un tipo de <C id="dram">DRAM</C>, en unos chips que están fuera del de la GPU. La leen y la escriben todos los hilos de todos los kernels, y lo que se guarda en ella sigue ahí cuando el kernel acaba, hasta que se libera o termina el programa <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.1" />.
+
+Se pide desde la CPU con `cudaMalloc`, que devuelve un puntero corriente. La dirección es siempre múltiplo de 256, como poco <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.1.2" />. Importa porque el primer elemento cae justo donde empieza una línea de caché, y si los bloques tienen un número de hilos múltiplo de 32, los de cada warp también.
+
+Entre la DRAM y un hilo hay dos cachés. La L2 es una sola, y la comparten todos los SM. La L1 está dentro de cada SM, en el mismo sitio que la <C id="memoria-compartida-de-gpu">memoria compartida</C> <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.3.6" />.
+
+## Se piden cuatro bytes y viajan treinta y dos
+
+<Desarrolla tema="sectores-de-32-bytes" />
+
+Un hilo pide un `float`, y lo que sale de la memoria son 32 bytes. Es un <Define id="sector-de-cache">sector</Define>, un trozo que empieza en una dirección múltiplo de 32, y no se puede traer menos <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§2.3.4.1" />.
+
+Las cachés de la GPU apuntan lo que tienen por <T id="linea-de-cache">líneas</T>, como las de la CPU. Aquí una línea son 128 bytes, cuatro sectores, y puede estar a medias. Si solo hace falta un sector se trae ese, y los otros tres huecos se quedan vacíos <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="pág. 31" />.
+
+Los 32 hilos de un <T id="warp">warp</T> piden a la vez, porque ejecutan la misma instrucción, así que el SM puede mirar las 32 direcciones, apuntar qué sectores tocan y pedir cada uno una sola vez. Cuántos son se puede contar en la CPU:
+
+<Codigo ejemplo="memoria-global-de-gpu/paso" archivo="paso.cu" region="sectores" />
+
+En la lámina están los cuatro casos que más se repiten. Sigue uno de los recorridos y fíjate en cuántos sectores salen y en cuántas líneas.
+
+<Lamina id="lam-de-la-direccion-al-sector" recorrido="seguidos" />
+
+## Que los 32 quepan en pocos sectores
+
+<Desarrolla tema="accesos-agrupados" />
+
+Si los carriles piden 32 `float` seguidos, son 128 bytes en cuatro sectores y no sobra ninguno. Eso es un <Define id="acceso-agrupado">acceso agrupado</Define>, y la guía de buenas prácticas lo pone entre lo primero que hay que conseguir <F id="17-2026-nvidia-cuda-best-practices-13-5" en="§10.2.1" />.
+
+<Laboratorio id="lab12" escena="accesos/todos-en-una-linea" />
+
+No hace falta que cada carril lea el elemento que va detrás del de su vecino. Los 32 pueden pedir los mismos 32 números en cualquier orden y siguen siendo cuatro sectores. Lo que cuenta es cuántos sectores se tocan y cuánto se aprovecha de cada uno.
+
+Escribir va igual. Un warp que escribe 32 `float` seguidos llena cuatro sectores.
+
+## El sitio que se queda vacío en cada viaje
+
+<Desarrolla tema="el-paso-entre-hilos" />
+
+Ya se puede leer la tabla del principio. Con paso 2, los 32 carriles se reparten entre ocho sectores, y de cada uno se usa la mitad. Con paso 4 son dieciséis. Con paso 8 hay 32 bytes de un carril al siguiente, así que cada uno tiene su sector, y de los 32 bytes que viajan se usan cuatro.
+
+<Laboratorio id="lab12" escena="accesos/de-cuatro-en-cuatro" />
+
+A partir de ahí no hay más que perder, porque un carril arrastra un solo sector tanto si su vecino está a 32 bytes como si está a cien, y por eso las tres últimas filas son iguales.
+
+<Laboratorio id="lab12" escena="accesos/ocho-y-sesenta-y-cuatro" />
+
+La última columna cuenta todo lo que viaja, con lo que sobra y con lo que se escribe. <Epi c="observacion">Salvo en la primera fila, está siempre entre 220 y 245 GB/s.</Epi> La memoria trabaja lo mismo en todos los casos, y lo que cambia es para qué. Con paso 1, cada elemento son 8 bytes de tráfico, cuatro que se leen y cuatro que se escriben. Con paso 8 son 36. Es 4,5 veces más, y el tiempo se multiplica por 4,8.
+
+La cuenta sirve para cualquier kernel que lea mucho de la memoria global. Se suman los bytes de todos los sectores que toca, se divide entre 250 GB/s y sale lo que va a tardar como poco.
+
+## Empezar cuatro bytes más allá
+
+<Desarrolla tema="alineacion-en-ada" />
+
+Si un warp lee 32 `float` seguidos pero el primero no está al principio de un sector, toca cinco. En la primera GPU que admitió CUDA eso salía carísimo. En cuanto las direcciones no estaban alineadas, cada carril hacía su viaje, y el caudal se quedaba en una octava parte. La siguiente generación ya juntaba lo que podía, y desde que hay L1 casi no se nota <F id="17-2013-harris-global-memory-coalescing" en="§Misaligned Data Accesses" />.
+
+En los foros se sigue leyendo que hay que alinearlo todo. Lo hemos medido aquí de dos maneras. En una, los warps leen un vector de punta a punta. En la otra, cada warp lee sus 128 bytes en un sitio cualquiera de la memoria:
+
+<Codigo ejemplo="memoria-global-de-gpu/alineacion" archivo="correr.cu" region="kernels" />
+
+<Salida ejemplo="memoria-global-de-gpu/alineacion" paso="medir" />
+
+Con los warps seguidos da igual por dónde se empiece, porque el quinto sector de un warp es el primero del siguiente, que ya no tiene que traerlo.
+
+<Laboratorio id="lab12" escena="accesos/desalineado-por-cuatro-bytes" />
+
+Con los warps salteados no hay nadie que aproveche ese sector, y se tarda un 30 % más. Hay algo que no esperábamos. Si se empieza 32 o 64 bytes más allá, vuelven a ser cuatro sectores, pero repartidos entre dos líneas, y <Epi c="observacion">cuesta casi tanto como cuando son cinco</Epi>. No hemos encontrado dónde lo explica NVIDIA.
+
+De modo que en un vector que se recorre entero no hay que preocuparse. En una tabla de fichas de 128 bytes que se consultan salteadas, sí conviene que cada una empiece en un múltiplo de 128.
+
+## Guardar los campos juntos o cada uno en su vector
+
+<Desarrolla tema="aos-y-soa-en-la-gpu" />
+
+El paso 8 sale sin querer en cuanto hay una struct. Esta tiene ocho `float`, 32 bytes:
+
+<Codigo ejemplo="memoria-global-de-gpu/campos" archivo="campos.cu" region="juntas" />
+
+Un kernel que solo lee `p[i].x` va de ocho en ocho. Es el <T id="aos">array de structs</T>. Si en su lugar hay <T id="soa">un vector por campo</T>, las x van seguidas:
+
+<Codigo ejemplo="memoria-global-de-gpu/campos" archivo="campos.cu" region="aparte" />
+
+<Lamina id="lam-aos-frente-a-soa-en-la-gpu" recorrido="solo-la-equis" />
+
+Hemos leído uno, tres y los ocho campos de dieciséis millones de partículas. Cada hilo escribe además un resultado:
+
+<Salida ejemplo="memoria-global-de-gpu/campos" paso="medir" />
+
+Con las structs se tarda lo mismo en los tres casos, porque siempre viajan enteras, mientras que con un vector por campo se paga por lo que se lee. Contando bytes, la primera fila tendría que dar 36 entre 8, que son 4,5. La segunda, 36 entre 16, que son 2,25. Y la tercera, 1.
+
+<Laboratorio id="lab12" escena="accesos/la-struct-entera" />
+
+Un vector por campo no es siempre mejor. Si el kernel usa la partícula entera, va igual de rápido y el programa lleva ocho punteros. Lo que decide es qué campos lee cada kernel, y para eso hay que mirar los que más tardan. Entre los dos extremos hay más opciones, y una sale en los ejercicios.
+
+## Leer de dieciséis en dieciséis bytes
+
+<Desarrolla tema="cargas-anchas" />
+
+Una carga puede traer un `float4` entero, 16 bytes por carril. En SASS lleva un `.128`:
+
+<Salida ejemplo="memoria-global-de-gpu/anchas" paso="sass-de-16" />
+
+La instrucción es una, y el warp recibe 512 bytes en vez de 128. Para copiar lo mismo hacen falta cuatro veces menos cargas, y parece que tendría que ir más deprisa. El mismo kernel, leyendo de un sitio cada vez más lejano, da esto:
+
+<Salida ejemplo="memoria-global-de-gpu/anchas" paso="medir" />
+
+Solo se gana en la L1, donde los datos están al lado y lo que frena es cuántas instrucciones salen, así que traer más con cada una casi dobla el caudal. De la L2 y de la DRAM llegan al ritmo que esas memorias pueden dar, y da igual en cuántas órdenes se pidan. Cambiar `float` por `float4` en una copia no la acelera.
+
+Hay que cumplir una condición, que la dirección sea múltiplo de 16. Si no lo es, el manual de PTX no promete nada. La carga puede ignorar los bits que sobran y traer otra cosa, o puede fallar <F id="17-2026-nvidia-ptx-isa-9-5" en="§6.4.1" />.
+
+## Una caché para todos los SM
+
+<Desarrolla tema="la-l2-de-la-gpu" />
+
+Lo que no está en la L1 se busca en la L2, que en esta GPU mide 32 MiB. En Ada creció mucho. La del chip más grande de la familia es dieciséis veces mayor que la del chip al que sustituía <F id="17-2026-nvidia-ada-tuning-guide-13-5" en="§1.4.2.1" />. Los 36 SM comparten la misma, y si uno acaba de traer un dato, los demás ya lo encuentran ahí.
+
+Para ver qué da de sí, un kernel lee un trozo de la memoria de principio a fin, y otra vez, y otra. Cada pasada es un lanzamiento.
+
+<Predice id="pasarse-de-la-l2" pregunta="¿A cuánto se lee un trozo de 36 MiB, si uno de 32 cabe justo en la caché y se lee a más de 1400 GB/s?">
+  <Opcion>Unos 1300 GB/s, porque casi todo cabe</Opcion>
+  <Opcion>Alrededor de la mitad</Opcion>
+  <Opcion correcta>Unos 250 GB/s, como si no hubiera caché</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-global-de-gpu/escalon" paso="medir" />
+
+Es la columna del medio. Pasa de 1439 a 252 con solo 4 MiB más.
+
+  </Respuesta>
+</Predice>
+
+Parece que con 36 MiB tendría que encontrarse ya en la caché la mayor parte. Pero cuando la L2 se llena tiene que echar algo, y si echa lo que hace más tiempo que no se usa, echa justo lo que se va a pedir a continuación. Al volver al principio, el principio ya no está. <Epi c="observacion">Aquí se ve ese comportamiento, aunque NVIDIA no publica con qué criterio elige la L2 a quién echar.</Epi> Es lo mismo que le pasa a una <C id="cache">caché de CPU</C> cuando se recorre un vector un poco más grande que ella.
+
+De ahí sale una manera de trabajar. Si un kernel tiene que dar varias pasadas a 200 MiB, le conviene dar todas las suyas a un trozo que quepa en la L2 antes de pasar al siguiente. En la CPU se llama <T id="teselado">teselado</T>, y es la misma idea.
+
+En esta mesa puedes cambiar el tamaño del trozo y el número de pasadas:
+
+<Instrumento id="ins-escalon-de-la-l2" />
+
+## Guardar sitio en la L2
+
+<Desarrolla tema="reservar-l2" />
+
+Muchos programas usan todo el rato una tabla mediana y entre medias leen muchos otros datos una sola vez, que al pasar por la L2 echan a la tabla. Desde Ampere se le puede decir a la caché que no lo haga, con la <Define id="persistencia-en-l2">persistencia</Define> <F id="17-2020-nvidia-ampere-a100-whitepaper" en="págs. 64 a 66" />. Se aparta una parte de la caché y se señala qué direcciones tienen preferencia en ella <F id="17-2026-nvidia-cuda-programming-guide-13-5" en="§4.15" />:
+
+<Codigo ejemplo="memoria-global-de-gpu/persistencia" archivo="ventana.cu" region="ventana" />
+
+Es un atributo del stream, y los kernels no cambian. `hitRatio` dice a qué parte de la tabla se le da la preferencia, y aquí es a toda. Hemos releído tablas de varios tamaños, y entre una lectura y la siguiente se leían otros 64 MiB:
+
+<Salida ejemplo="memoria-global-de-gpu/persistencia" paso="medir" />
+
+La tabla de 20 MiB pasa de 97 a 26 microsegundos. El límite está en la primera línea. De los 32 MiB se pueden apartar 22. Una tabla de 24 aún gana mucho. Con una de 32 no sirve de nada.
+
+Las dos últimas líneas enseñan lo que cuesta. Con la tabla dentro, a los demás datos les quedan 10 MiB, y releer otros 16 tarda más del triple. Lo apartado sigue apartado aunque el kernel haya terminado, y hay que devolverlo al acabar:
+
+<Codigo ejemplo="memoria-global-de-gpu/persistencia" archivo="ventana.cu" region="soltar" />
+
+## La L1 no se entera de lo que hacen los demás
+
+<Desarrolla tema="cargas-a-traves-de-la-l1" />
+
+Una carga corriente pasa por la L1 de su SM y deja allí lo que trae <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.1" />. Si el puntero es `const` y lleva `__restrict__`, el compilador la marca con `CONSTANT`, como en la copia de arriba. Le está diciendo al hardware que nadie va a escribir ahí mientras dure el kernel, y lo cuenta el <C id="registros-de-gpu">capítulo de los registros</C>. Los atómicos no se quedan en la L1. Se hacen en la L2, que es la misma para todos <F id="17-2026-nvidia-nsight-kernel-profiling-guide" en="pág. 63" />.
+
+Falta saber qué pasa si alguien sí escribe. En este programa hay dos bloques, cada uno en su SM. El primero lee un dato, avisa y espera. El segundo lo cambia por un 7 y avisa también. Entonces el primero lo vuelve a leer:
+
+<Codigo ejemplo="memoria-global-de-gpu/l1" archivo="vieja.cu" region="kernel" />
+
+<Predice id="el-siete" pregunta="¿Cuántas de mil veces ve el 7 la segunda lectura, si el otro bloque ya ha avisado de que lo ha escrito?">
+  <Opcion>Todas</Opcion>
+  <Opcion>Casi todas, y alguna vez falla</Opcion>
+  <Opcion correcta>Ninguna</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="memoria-global-de-gpu/l1" paso="vieja" />
+
+Ni una. La primera lectura dejó una copia en la L1 de ese SM, y como la segunda la encuentra ahí, no pregunta en ningún otro sitio si sigue siendo buena.
+
+  </Respuesta>
+</Predice>
+
+En una CPU esto no puede pasar. Cuando un núcleo escribe, las copias que tienen los demás <C id="coherencia">dejan de valer</C>. Las L1 de la GPU no tienen nada parecido. El manual de PTX avisa de que son coherentes solo a partir de la L2, y de que un hilo puede leer de su L1 un dato viejo <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.1" />.
+
+Las otras dos filas son las dos salidas. El atómico va directo a la L2. Y `__threadfence()` vacía la L1, que se ve en el SASS que genera:
+
+<Salida ejemplo="memoria-global-de-gpu/l1" paso="sass" />
+
+`CCTL.IVALL` da por malas todas las copias de esa L1. Entre un kernel y el siguiente lo hace solo el controlador, así que quien escribe en un kernel y lee en otro no tiene que preocuparse <F id="17-2026-nvidia-ptx-isa-9-5" en="§9.7.10.1" />. Para lo demás hay reglas, y son las del capítulo sobre <C id="modelo-de-memoria-de-gpu">el modelo de memoria</C>.
+
+## Lo que se cuela en una medida
+
+<Desarrolla tema="medir-caudal-sin-enganarse" />
+
+Vuelve a la tabla de la L2 y mira la última columna. Dice que con 256 MiB esta GPU lee a 7477 GB/s, treinta veces más de lo que da su memoria. No es un error del cronómetro. Algo parecido nos salió la primera vez que quisimos medir esto, y el programa no tenía nada raro a la vista:
+
+<Codigo ejemplo="memoria-global-de-gpu/escalon" archivo="escalon.cu" region="kernel" />
+
+Para que los lanzamientos pesaran menos, cada bloque repetía 32 veces su lectura. Pero un bloque lee 16 KiB, y desde la segunda vuelta los tiene en la L1 de su SM. El vector mide 256 MiB, y lo que está en uso en cada momento son 96 KiB por SM, los de seis bloques. Para saber de qué memoria salen los datos hay que contar cuánto se lee entre un uso de un dato y el siguiente. Aquí son 16 KiB.
+
+La primera línea de esa salida explica otra trampa. Un lanzamiento que no hace nada tarda 5,5 microsegundos en ir y volver, y leer 1 MiB de la L2 es menos de uno, así que los 199 GB/s de la primera fila miden sobre todo el lanzamiento. Con trabajos tan cortos hay que juntar muchos.
+
+La tercera es el propio reloj. Este programa lanza mil veces la misma copia. Le pregunta la hora a la CPU y también a la GPU, que apunta el momento en que pasa por cada evento:
+
+<Codigo ejemplo="memoria-global-de-gpu/enganos" archivo="relojes.cu" region="dos-relojes" />
+
+<Salida ejemplo="memoria-global-de-gpu/enganos" paso="relojes" />
+
+En la fila del medio van a la par. Las dos últimas se separan, porque el sistema operativo le quita la CPU al programa de vez en cuando y su reloj cuenta ese rato, mientras que la GPU ya había terminado. Los eventos se libran de eso. También tienen lo suyo, porque la GPU puede estar trabajando para otro. Con cualquiera de los dos, una media de mil medidas mezclaría todo esto, y por eso en este capítulo se da la menor.
+
+Queda la frecuencia, que baja cuando la GPU no tiene nada que hacer y tarda en volver a subir. De eso hablamos al medir <C id="multiplicar-matrices">el techo de las multiplicaciones</C>.
+
+Todo lo de este capítulo vale para datos que ya están en la tarjeta. Traerlos desde la CPU es mucho más lento, y es lo que toca <C id="cruzar-el-bus">ahora</C>.
+
+## Ejercicios
+
+<Ejercicio id="contar-sectores" titulo="Cuántos sectores toca" tipo="codigo">
+
+Un warp lee un `double` por carril, y cada carril va tres elementos por detrás del siguiente. ¿Cuántos sectores toca? ¿Qué parte de lo que viaja se usa? Haz la cuenta a mano. Después escribe una función que reciba 32 direcciones y cuente sectores y líneas, y pruébala también con los `float` de una columna de una matriz y con 32 sitios al azar.
+
+<Pista>
+
+Entre un carril y el siguiente hay 24 bytes. ¿Cuánto ocupa todo el recorrido, y cuántos trozos de 32 hacen falta para cubrirlo?
+
+</Pista>
+
+<Solucion>
+
+El último carril empieza en el byte 31 · 24 = 744 y acaba en el 751. Son 752 bytes, 23 sectores y medio, así que se tocan 24. Viajan 768 bytes y se usan 256, la tercera parte.
+
+<Codigo ejemplo="memoria-global-de-gpu/contar" archivo="contar.cpp" region="contar" />
+
+<Salida ejemplo="memoria-global-de-gpu/contar" paso="ejecutar" />
+
+En la última línea los 32 carriles piden el mismo `float`. Se usa una octava parte de lo que viaja, igual que en una columna, y sin embargo es un solo sector. Mirar solo el porcentaje engaña. Lo que cuesta es el número de sectores.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-cuartetos" titulo="Posición por un lado y velocidad por otro" tipo="lapiz">
+
+Hay una manera de guardar las partículas que está entre las dos del capítulo. Son dos vectores de `float4`, uno con la posición y la masa, y otro con la velocidad y la carga. Usa los tiempos de la tabla para predecir cuánto se tardará en leer la x, en leer x, y, z y en leer los ocho campos. Cada hilo escribe un `float`.
+
+<Pista>
+
+Cuenta los bytes que viajan por partícula, los que se leen y los que se escriben. Los 36 de la struct son 2,5 milisegundos.
+
+</Pista>
+
+<Solucion>
+
+La x está en un `float4` de 16 bytes, y en cada sector caben dos. Al leer salteado de cuatro en cuatro viajan 16 bytes por partícula, y con los 4 que se escriben son 20. La cuenta da 2,5 · 20 / 36 = 1,39 ms. Con x, y, z son los mismos 16 bytes y el mismo tiempo. Con los ocho campos son 36, y 2,5 ms.
+
+<Salida ejemplo="memoria-global-de-gpu/campos" paso="cuartetos" />
+
+Para leer la posición entera es algo peor que tres vectores sueltos, que tardaban 1,11, porque la masa viaja también. A cambio son dos punteros en vez de ocho, y si el kernel usa la masa no sobra nada.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="dos-pasadas" titulo="Dos pasadas a un vector" tipo="lapiz">
+
+Un kernel tiene que leer dos veces, de principio a fin, un vector de 60 MiB. Calcula lo que tarda con las cifras de la tabla de la L2. Después parte el vector en tres trozos de 20 MiB, da las dos pasadas a cada trozo antes de ir al siguiente y calcúlalo otra vez.
+
+<Pista>
+
+La primera lectura de cada trozo viene siempre de la DRAM. La segunda depende de si el trozo sigue en la L2.
+
+</Pista>
+
+<Solucion>
+
+Son 62,9 millones de bytes. Sin partirlo, las dos pasadas vienen de la DRAM. A 250 GB/s son 252 microsegundos cada una, 503 en total.
+
+Partido en trozos, la primera pasada sigue costando 252. La segunda sale de la L2, que con 20 MiB da más de 1300 GB/s, y son unos 48 microsegundos. En total, 300. El kernel hace las mismas lecturas y tarda un 40 % menos.
+
+Con diez pasadas la diferencia crece, porque solo la primera va a la DRAM. Serían 2516 microsegundos contra unos 690.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="buscar-en-una-tabla" titulo="Coincidir por casualidad" tipo="instrumento">
+
+Cada carril consulta un sitio al azar de una tabla. Antes de servir la petición, di cuántos sectores harán falta con la tabla de 1 KiB y cuántos con la de 64. Luego ve a la escena libre, ponla en 16 KiB y prueba varias veces.
+
+<Laboratorio id="lab12" escena="accesos/una-tabla-pequena" />
+
+<Pista>
+
+La tabla de 1 KiB tiene 32 sectores, tantos como carriles. ¿Es fácil que caiga uno en cada sector?
+
+</Pista>
+
+<Solucion>
+
+Con 32 sectores y 32 carriles, a un sector concreto no lo elige nadie con probabilidad (31/32)³², que es 0,36. Así que se tocan de media unos 20 de los 32. En la de 64 KiB hay 2048 sectores y casi nunca coinciden dos carriles, de modo que son 32 o 31.
+
+Si la tabla cabe en la L1 eso importa poco, porque los sectores se traen una vez y ya se quedan. Importa cuando no cabe. Entonces cada consulta de 4 bytes arrastra 32, y la única manera de aprovecharlos es que lo que se consulta junto esté guardado junto.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="esperar-para-siempre" titulo="Esperar para siempre" tipo="codigo">
+
+El bloque 0 espera a que el 1 levante una bandera. En una versión la mira con una carga corriente, y en la otra con un atómico que suma cero. ¿Cuántas vueltas da cada una? El límite de un millón está puesto por si acaso. ¿Hacía falta?
+
+<Codigo ejemplo="memoria-global-de-gpu/l1" archivo="esperar.cu" region="kernel" />
+
+<Pista>
+
+Antes de empezar a esperar, el bloque 0 ya ha leído la bandera una vez.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="memoria-global-de-gpu/l1" paso="esperar" />
+
+Con la carga corriente se rinde. La copia de la bandera está en su L1, vale 0, y nadie se la va a cambiar. Sin el límite, el kernel no acabaría nunca. Con el atómico, cada vuelta pregunta en la L2, y la ve enseguida.
+
+Si en lugar del `asm` se escribe `while (*bandera == 0);`, el compilador puede leerla una sola vez y ni siquiera hace falta la L1 para que se quede colgado. Es el mismo problema que en la CPU, y allí se resuelve igual, con un <C id="acquire-y-release">atómico</C>.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="que-va-junto" titulo="Decidir qué va junto" tipo="diseno">
+
+Una simulación tiene ocho millones de partículas con posición, velocidad, masa, color y un identificador de 8 bytes. En cada paso hay tres kernels. El primero reparte las partículas en una rejilla y solo usa la posición. El segundo calcula las fuerzas con la posición y la masa de las vecinas, y tarda diez veces más que los otros dos juntos. El tercero suma la fuerza a la velocidad y la velocidad a la posición. El color y el identificador se usan una vez por segundo, para dibujar. ¿Cómo guardarías los datos?
+
+<Pista>
+
+Empieza por el kernel que más tarda y pon junto lo que lee junto.
+
+</Pista>
+
+<Solucion>
+
+El segundo manda. Lee posición y masa, siempre las dos, y las de una vecina que puede estar en cualquier sitio. Eso pide un `float4`, porque una consulta suelta trae 16 bytes en una carga y se usan todos. Con cuatro vectores serían cuatro sectores en sitios distintos.
+
+La velocidad va aparte. Solo la usa el tercero, que recorre las partículas en orden, así que da casi igual que sean tres vectores o un `float4` con un hueco. El color y el identificador tienen que estar fuera de los dos, cada uno en su vector, para que no viajen en cada paso.
+
+Además ayuda ordenar las partículas de vez en cuando por la casilla de la rejilla en la que están. Las vecinas pasan a estar cerca también en la memoria, y varios carriles caen en los mismos sectores. Es lo que hace el capítulo de <C id="particulas-en-gpu">las partículas</C>.
+
+</Solucion>
+
+</Ejercicio>

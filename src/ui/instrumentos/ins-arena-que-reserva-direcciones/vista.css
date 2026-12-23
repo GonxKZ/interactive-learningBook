@@ -230,6 +230,11 @@
     min-block-size: 1.5625rem;
   }
 
+  /* La cuadrícula de encima le pisa el canto, y lo que queda tiene que dar para un dedo. */
+  .arena__tramo:not([data-abierto]) {
+    min-block-size: 1.6875rem;
+  }
+
   .arena__desde {
     align-self: start;
     padding-inline-end: 0.375rem;
@@ -452,6 +457,8 @@
 
   @container vista (max-width: 13.5rem) {
     .arena {
+      --rotulo: 1.875rem;
+      --por-fila: 4;
       gap: 0.25rem;
       font-size: 0.625rem;
     }
@@ -497,12 +504,32 @@
       min-block-size: 45px;
     }
 
+    .arena__paginas {
+      grid-template-columns: repeat(var(--por-fila), minmax(24px, 1fr));
+    }
+
+    .arena__plegado > span > span {
+      display: none;
+    }
+
     .arena__ordenes {
-      grid-auto-columns: minmax(44px, max-content);
+      grid-auto-columns: minmax(44px, auto);
+      column-gap: 4px;
     }
 
     .arena__ordenes > button {
-      font-size: 0.5625rem;
+      padding-inline: 0;
+      font-size: 0.5rem;
+      line-height: 1.1;
+      white-space: normal;
+    }
+  }
+
+  /* — Y si además se comparan dos historias, sus nombres ocupan más renglones y la tira tiene que caber ——————— */
+
+  @container vista (max-width: 7rem) {
+    .arena {
+      block-size: calc(min(var(--alto-de-dibujo), 36rem) - 1rem);
     }
   }
 

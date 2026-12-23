@@ -239,7 +239,13 @@ function Reserva(props: Props) {
                 ))}
               </div>
             ) : (
-              <span className="arena__plegado">{numero === abiertos && 'sin permiso para tocarlas'}</span>
+              <span className="arena__plegado">
+                {numero === abiertos && (
+                  <span>
+                    sin permiso<span> para tocarlas</span>
+                  </span>
+                )}
+              </span>
             )}
           </div>
         );
@@ -275,14 +281,13 @@ function Mandos({ estado, actuar }: Pick<Props, 'estado' | 'actuar'>) {
           <button
             key={cuantos}
             type="button"
-            aria-label={`Pide ${bytes(cuantos)}`}
+            aria-label={`Pide ${cuantos % KIB === 0 ? loQueMide(cuantos) : bytes(cuantos)}`}
             disabled={actuar === null || avance + cuantos > RESERVA}
             onClick={() => {
               actuar?.({ tipo: 'pedir', bytes: cuantos });
             }}
           >
-            <span>pide</span>
-            <b>{loQueMide(cuantos)}</b>
+            <span>pide</span> <b>{loQueMide(cuantos)}</b>
           </button>
         ))}
       </div>

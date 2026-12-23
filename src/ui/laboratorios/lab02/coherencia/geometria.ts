@@ -34,7 +34,7 @@ export const sinUsar = (casillas: readonly Casilla[]): number =>
   BYTES_POR_LINEA / BYTES_POR_DATO - casillas.length;
 
 /** Lo que ocupa a lo ancho el nombre y el número de una casilla, en letras. */
-const LETRAS_QUE_CABEN = [12, 12, 8, 5, 3] as const;
+const LETRAS_QUE_CABEN = [12, 12, 8, 5, 1] as const;
 
 /** Con muchos núcleos o muchas variables, el número va debajo del nombre y la letra del estado, encima de la hoja. */
 export const vaApilada = (configuracion: Configuracion): boolean => {
@@ -45,6 +45,24 @@ export const vaApilada = (configuracion: Configuracion): boolean => {
       caben,
   );
 };
+
+/** El lado de lo que se toca, en emes: 24 px con la letra más pequeña. */
+const TOQUE = 2.2;
+
+/**
+ * Lo menos que mide a lo ancho la línea más llena, en emes, con todas sus casillas del tamaño de un dedo. Cada letra
+ * de la fuente de código ocupa seis décimas.
+ */
+export function anchoDeHoja(configuracion: Configuracion): number {
+  const apilada = vaApilada(configuracion);
+  const deCasilla = (nombre: string): number =>
+    Math.max(TOQUE, apilada ? 0.6 * nombre.length + 0.3 : 0.6 * (nombre.length + 1) + 1);
+  const anchos = configuracion.variables.map((una) => {
+    const casillas = casillasDe(configuracion, lineaDe(una));
+    return casillas.reduce((suma, { nombre }) => suma + deCasilla(nombre), sinUsar(casillas) > 0 ? TOQUE : 0);
+  });
+  return Math.max(TOQUE, ...anchos);
+}
 
 /** El centro de una columna, en tanto por ciento del ancho. */
 const centro = (lugar: number, cuantas: number): number => (100 * (lugar + 0.5)) / cuantas;

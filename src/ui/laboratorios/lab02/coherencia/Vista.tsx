@@ -20,6 +20,7 @@ import { numeroEscrito } from '#dominio/texto/numeros.ts';
 import { registrarVista } from '#ui/laboratorio/vista.ts';
 import type { AtributosDePieza, PropsDeVista } from '#ui/laboratorio/vista.ts';
 import {
+  anchoDeHoja,
   aQueNucleo,
   carrilesDe,
   casillasDe,
@@ -530,7 +531,11 @@ function Tabla({ estado, pieza }: Pick<Props, 'estado' | 'pieza'>) {
 function Vista({ estado, anterior, paso, pieza, relacion }: Props) {
   const { programas } = estado.configuracion;
   const llegadas = llegadasDe(anterior === null ? [] : viajesDe(anterior, estado));
-  const medidas: Medidas = { '--este-paso': paso, '--nucleos': programas.length };
+  const medidas: Medidas = {
+    '--este-paso': paso,
+    '--nucleos': programas.length,
+    '--hoja': anchoDeHoja(estado.configuracion),
+  };
   return (
     <div
       className="coh banco__desliza"

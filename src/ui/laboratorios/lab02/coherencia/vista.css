@@ -6,18 +6,27 @@
    * La letra crece con el dibujo y no con la página: con cuatro núcleos en un teléfono tiene que caber todo a la par.
    */
   .coh {
-    max-block-size: var(--alto-de-dibujo, none);
+    /* Lo que necesita un dedo: 24 px con la letra más pequeña. */
+    --toque: 2.2em;
     --parte: clamp(0, var(--paso, var(--este-paso)) - var(--este-paso) + 1, 1);
     /* De 0 a 1 en el último décimo del paso, que es cuando llega lo que viaja. */
     --llega: clamp(0, (var(--parte) - 0.9) * 10, 1);
     --separa: 0.5em;
+    --margen: 0.35em;
+    /* La lengüeta de la hoja, los márgenes del núcleo y lo que lo separa del siguiente. */
+    --orilla: calc(1.35em + 2 * var(--margen) + var(--separa) + 5px);
+    /* Lo menos que miden la máquina, con cada casilla del tamaño de un dedo, y la tabla. */
+    --maquina: calc(var(--nucleos) * (var(--hoja) * 1em + var(--orilla)));
+    --tabla: 19.4em;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(max(var(--maquina), var(--tabla)), 1fr);
     gap: 0.75em;
-    font-size: min(4.2cqi, clamp(0.5625rem, 0.38rem + 1.35cqi, 0.875rem));
+    max-block-size: var(--alto-de-dibujo, none);
+    font-size: clamp(0.6875rem, 0.38rem + 1.35cqi, 0.875rem);
     line-height: 1.2;
     font-family: var(--letra-interfaz);
     font-variant-numeric: tabular-nums;
+    print-color-adjust: exact;
   }
 
   .coh :is(p, ol) {
@@ -53,7 +62,6 @@
     display: grid;
     grid-template-columns: repeat(var(--nucleos), minmax(0, 1fr));
     align-items: stretch;
-    padding-block-start: 0.85em;
   }
 
   .coh-nucleo {
@@ -63,9 +71,20 @@
     gap: 0.35em;
     min-inline-size: 0;
     margin-inline: calc(var(--separa) / 2);
-    padding: 0.35em 0.35em 0.5em;
+    padding: 1.1em var(--margen) 0.5em;
+  }
+
+  /* El marco empieza más abajo que el núcleo: en su borde va la palabra «espera». */
+  .coh-nucleo::before {
+    content: '';
+    position: absolute;
+    inset: 0.75em 0 0;
     border: var(--trazo) solid var(--linea-firme);
     background: var(--papel);
+  }
+
+  .coh-nucleo > * {
+    position: relative;
   }
 
   .coh-cabeza {
@@ -82,18 +101,22 @@
     inset: 0;
     display: grid;
     background: var(--papel);
-    opacity: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+    --tapa: clamp(0, (var(--hasta) + 0.05 - var(--parte)) * 25, 1);
+
+    clip-path: inset(-1em 0 calc((1 - var(--tapa)) * (100% + 1em)) 0);
+    opacity: var(--tapa);
     pointer-events: none;
   }
 
   .coh-nucleo > .coh-antes {
-    inset-block-end: auto;
-    padding: 0.35em 0.35em 0;
+    position: absolute;
+    inset: calc(0.75em + 1px) 1px auto;
+    padding: 0.35em calc(var(--margen) - 1px) 0;
   }
 
-  .coh-espera {
+  .coh-nucleo .coh-espera {
     position: absolute;
-    inset-block-start: -0.9em;
+    inset-block-start: 0.15em;
     inset-inline-end: 0.3em;
     padding-inline: 0.25em;
     background: var(--papel-elevado);
@@ -101,8 +124,12 @@
     line-height: 1.2;
   }
 
+  .coh-antes > .coh-espera {
+    inset-block-start: calc(-0.6em - 1px);
+  }
+
   /* Quien espera la línea tiene el marco a trazos: no puede seguir. */
-  .coh-nucleo[data-espera] {
+  .coh-nucleo[data-espera]::before {
     border-style: dashed;
     border-color: var(--tinta);
   }
@@ -121,7 +148,7 @@
     display: flex;
     flex-wrap: wrap;
     align-content: start;
-    gap: 0.1em 0.2em;
+    gap: 0 0.2em;
     word-spacing: -0.35em;
     color: var(--tinta-secundaria);
   }
@@ -133,6 +160,10 @@
   }
 
   .coh-programa li {
+    display: grid;
+    place-content: center;
+    min-inline-size: var(--toque);
+    block-size: var(--toque);
     padding-inline: 0.2em;
     white-space: nowrap;
   }
@@ -150,10 +181,10 @@
 
   .coh-bandeja {
     display: grid;
-    gap: 0.3em;
+    gap: 0.2em;
   }
 
-  .coh-anilla {
+  .coh-nucleo > .coh-anilla {
     position: absolute;
     inset-block-start: 100%;
     inset-inline-start: 50%;
@@ -165,8 +196,17 @@
     background: var(--papel-elevado);
   }
 
-  /* Con cuatro núcleos en poco sitio, el registro baja un renglón. */
+  /* Con cuatro núcleos en poco sitio, el registro baja un renglón y se aprovecha hasta el borde. */
   @container vista (max-width: 24rem) {
+    .coh[data-nucleos='4'] {
+      --separa: 2px;
+      --margen: 1px;
+    }
+
+    .coh[data-nucleos='4'] .coh-nombre {
+      letter-spacing: -0.03em;
+    }
+
     .coh[data-nucleos='4'] .coh-cabeza > .coh-nombre {
       display: grid;
       gap: 0;
@@ -181,14 +221,18 @@
     display: grid;
     box-sizing: border-box;
     grid-template-columns: 1.35em minmax(0, 1fr);
-    block-size: 1.7em;
+    block-size: calc(var(--toque) + 2px);
     min-inline-size: 0;
   }
 
   /* Apilada, la lengüeta sale por arriba y las casillas se quedan con todo el ancho. */
+  .coh[data-apilada] {
+    --orilla: calc(2 * var(--margen) + var(--separa) + 5px);
+  }
+
   .coh[data-apilada] :is(.coh-hoja, .coh-hueco) {
     grid-template: 1.3em minmax(0, 1fr) / minmax(0, 1fr);
-    block-size: 3.85em;
+    block-size: calc(1.3em + 2.55em);
   }
 
   .coh[data-apilada] .coh-hoja > .coh-letra {
@@ -205,7 +249,7 @@
 
   .coh[data-apilada] .coh-volante .coh-hoja {
     grid-template-rows: minmax(0, 1fr);
-    block-size: 2.4em;
+    block-size: 2.55em;
   }
 
   .coh-hueco {
@@ -245,6 +289,8 @@
     justify-content: center;
     align-items: center;
     gap: 0.3em;
+    box-sizing: border-box;
+    min-inline-size: var(--toque);
     padding-inline: 0.3em;
     border-inline-end: var(--trazo) solid var(--linea);
     white-space: nowrap;
@@ -269,7 +315,7 @@
   /* Las casillas que no usa nadie, de una en una: van y vienen con las demás. */
   .coh-resto {
     flex: 1 1 0;
-    min-inline-size: 0.35em;
+    min-inline-size: var(--toque);
     background: repeating-linear-gradient(
       90deg,
       transparent 0 calc(100% / var(--huecos) - 1px),
@@ -361,13 +407,13 @@
 
   .coh-red {
     position: relative;
-    block-size: calc(var(--carriles) * 2.6em + 1em);
+    block-size: calc(var(--carriles) * 2.8em + 1em);
     margin-inline: calc(var(--separa) / 2);
   }
 
   /* Apilada, un volante con su línea dentro es más alto. */
   .coh[data-apilada] .coh-red {
-    block-size: calc(var(--carriles) * 3em + 1.6em);
+    block-size: calc(var(--carriles) * 3.1em + 1.6em);
   }
 
   .coh-red__nombre {
@@ -435,7 +481,9 @@
     display: flex;
     align-items: center;
     gap: 0.3em;
+    box-sizing: border-box;
     max-inline-size: 100%;
+    min-block-size: var(--toque);
     padding: 0.15em 0.4em;
     border: var(--trazo-firme) solid var(--acento);
     background: var(--papel-elevado);
@@ -479,7 +527,10 @@
 
   .coh-archivo {
     display: grid;
-    grid-template-columns: repeat(var(--lineas), minmax(0, 1fr));
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(max(100% / var(--lineas) - 0.4em, min(100%, var(--hoja) * 1em + 4px)), 1fr)
+    );
     gap: 0.4em;
   }
 
@@ -500,19 +551,17 @@
   }
 
   .coh-linea .coh-casillas {
-    block-size: 1.7em;
+    block-size: calc(var(--toque) + 2px);
   }
 
   .coh[data-apilada] .coh-linea .coh-casillas {
-    block-size: 2.4em;
+    block-size: 2.55em;
   }
 
-  /* Atrasada, la hoja está inclinada hacia atrás en su archivador. */
+  /* Atrasada, la hoja está a trazos, y su número, tachado. */
   .coh-linea[data-atrasada] .coh-casillas {
     border-style: dashed;
     border-color: var(--tinta-secundaria);
-    transform: perspective(16em) rotateX(14deg);
-    transform-origin: 50% 100%;
   }
 
   .coh-apunte {
@@ -550,7 +599,9 @@
 
   .coh-tabla {
     display: grid;
-    grid-template-columns: 1.6em 1.45fr 1.2fr 1fr 1fr 0.9fr;
+    grid-template-columns:
+      1.2em minmax(max-content, 1.45fr) minmax(max-content, 1.2fr) minmax(max-content, 1fr)
+      minmax(max-content, 1fr) minmax(max-content, 0.9fr);
     margin-inline: calc(var(--separa) / 2);
   }
 
@@ -588,7 +639,7 @@
   }
 
   .coh-tabla__fila {
-    min-block-size: 1.55em;
+    block-size: calc(var(--toque) + 1px);
     border-block-end: var(--trazo) solid var(--linea);
   }
 
@@ -600,8 +651,36 @@
     display: grid;
     align-content: center;
     padding-inline: 0.2em;
-    word-spacing: -0.4em;
+    word-spacing: -0.45em;
+    letter-spacing: -0.03em;
     white-space: nowrap;
+  }
+
+  /* En el sitio más estrecho, las columnas se arriman unas a otras. */
+  @container vista (max-width: 15.5rem) {
+    .coh-tabla {
+      grid-template-columns: 1.1em repeat(5, max-content);
+      justify-content: space-between;
+      margin-inline: 0;
+    }
+
+    .coh-tabla .coh-tabla__titulo {
+      column-gap: 0.4em;
+      letter-spacing: -0.03em;
+    }
+
+    .coh-casilla {
+      padding-inline: 0.12em;
+      letter-spacing: -0.09em;
+    }
+
+    .coh-tabla__cabecera {
+      letter-spacing: -0.05em;
+    }
+
+    .coh-tabla__cabecera > span {
+      padding-inline: 0.12em;
+    }
   }
 
   /* La ventana que corre por la tabla: lo que se ha usado en este paso. */
@@ -618,26 +697,16 @@
 
   @container vista (max-width: 12rem) {
     .coh {
-      grid-template-columns: 94% 94%;
+      grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tabla));
       align-items: start;
-      scroll-snap-type: x proximity;
-    }
-
-    .coh > * {
-      scroll-snap-align: start;
     }
   }
 
   @media (max-height: 40rem) {
     @container vista (max-width: 26rem) {
       .coh {
-        grid-template-columns: 94% 94%;
+        grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tabla));
         align-items: start;
-        scroll-snap-type: x proximity;
-      }
-
-      .coh > * {
-        scroll-snap-align: start;
       }
     }
   }

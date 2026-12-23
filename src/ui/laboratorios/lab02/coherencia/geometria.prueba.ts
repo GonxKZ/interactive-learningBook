@@ -5,6 +5,7 @@ import { motorDeCoherencia } from '#dominio/laboratorios/lab02/coherencia/motor.
 import { PROTOCOLOS } from '#dominio/laboratorios/lab02/coherencia/tabla.ts';
 import type { Configuracion, Estado } from '#dominio/laboratorios/lab02/coherencia/tipos.ts';
 import {
+  anchoDeHoja,
   aQueNucleo,
   carrilesDe,
   casillasDe,
@@ -63,10 +64,18 @@ describe('las casillas de una línea', () => {
 
   it('se apilan solo donde no caben a la par', () => {
     expect(vaApilada(escena('libre'))).toBe(false);
-    expect(vaApilada(escena('muchos-nucleos'))).toBe(false);
+    expect(vaApilada(escena('muchos-nucleos'))).toBe(true);
     expect(vaApilada(escena('sin-avisar-a-nadie'))).toBe(false);
     expect(vaApilada(escena('el-que-tiene-el-dato'))).toBe(true);
     expect(vaApilada(colocar(escena('libre'), 'todas'))).toBe(true);
+  });
+
+  it('cada casilla deja sitio para el dedo, y manda la línea más llena', () => {
+    // Una casilla corta con su número, y las que no usa nadie.
+    expect(anchoDeHoja(escena('dos-lectores'))).toBeCloseTo(2.2 + 2.2);
+    expect(anchoDeHoja(escena('libre'))).toBeCloseTo(3 * 2.2);
+    // Apilada, el nombre no comparte renglón con el número.
+    expect(anchoDeHoja(escena('el-que-tiene-el-dato'))).toBeCloseTo(0.6 * 'dato'.length + 0.3 + 2.2);
   });
 
   it('el contenido se lee con el nombre de cada variable', () => {

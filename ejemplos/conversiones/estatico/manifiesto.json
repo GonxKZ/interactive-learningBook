@@ -1,0 +1,31 @@
+{
+  "id": "conversiones/estatico",
+  "titulo": "Lo que sabe hacer static_cast",
+  "archivos": [
+    "estatico.cpp",
+    "prohibido.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra estatico.cpp -o estatico && ./estatico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "3 true 3.5 3"
+        }
+      }
+    },
+    {
+      "id": "prohibido",
+      "titulo": "Lo que no hace cada uno",
+      "orden": "clang++ -std=c++23 -c prohibido.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "4 errors generated."
+      }
+    }
+  ],
+  "determinista": true
+}

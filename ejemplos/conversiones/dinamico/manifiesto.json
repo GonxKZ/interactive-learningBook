@@ -1,0 +1,21 @@
+{
+  "id": "conversiones/dinamico",
+  "titulo": "El molde que pregunta",
+  "archivos": [
+    "dinamico.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Compilar y ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra dinamico.cpp -o dinamico && ./dinamico",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "tiene 3 huesos\nno es un perro\ncon una referencia, lanza"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

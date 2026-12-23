@@ -1,0 +1,37 @@
+{
+  "id": "ocupacion/latencias",
+  "huella": "d4cb39f73b5e82a47c71b3ca54fbbf706e70b698f5d6f4c8160bd13371e31c91",
+  "huellas": {
+    "manifiesto": "76c067642c9d699689c4e335514a58589dd232b07a8e8bbb12a924d446a9d2ce",
+    "archivos": [
+      {
+        "nombre": "latencias.cu",
+        "huella": "429398b9c2f315eebe2d66890b1f5eab1e82c8787b63eb7769269d33d3a5b1e8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:11:45.513Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1398,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 51.43
+  },
+  "pasos": [
+    {
+      "id": "medir",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 latencias.cu -o latencias && ./latencias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                         ciclos\nuna FFMA                    4.0\nleer de la compartida      24.0\nleer de la L1              40.0\nleer de la L2             267.4\nleer de la DRAM           523.2\n",
+      "errores": ""
+    }
+  ]
+}

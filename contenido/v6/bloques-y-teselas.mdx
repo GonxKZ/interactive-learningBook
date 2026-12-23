@@ -1,0 +1,449 @@
+Transponer una matriz es poner sus filas como columnas. Tenemos una de 4096 × 4096 `float`, y dos bucles la recorren fila a fila y van copiando cada número en su sitio de la otra. Con la L1 y la L2 de este procesador simuladas, 17,8 millones de accesos no encuentran su línea en ninguna de las dos.
+
+Ahora le añadimos a cada fila dieciséis números que no va a leer nadie. La matriz es más grande y los bucles son los mismos. Ahora son 2,1 millones.
+
+Con esos dieciséis números se ha arreglado una cosa y han quedado otras dos por arreglar, que se notan menos. En <C id="jerarquia-de-caches" /> multiplicaste dos matrices a trozos y contaste los fallos. Aquí vas a ver hasta dónde llega esa idea, cuándo no sirve y por qué, y qué hacen además las bibliotecas que multiplican matrices en serio.
+
+## Volver a usarlo antes de que se vaya
+
+<Desarrolla tema="reutilizar-antes-de-expulsar" />
+
+En <C id="datos-y-cache" /> se colocaban los datos para que de cada línea se usara todo. Aun así, un número que hace falta cien veces se puede estar trayendo cien veces, si entre uso y uso lo echan.
+
+Para que un dato se aproveche dos veces con un solo viaje, el segundo uso tiene que llegar antes de que lo echen de la caché. Como lo echan los que se usan entre medias, lo que cuenta es cuántas líneas distintas se tocan entre un uso y el siguiente. Si son menos de las que caben, la segunda vez no cuesta ningún viaje.
+
+En el producto de matrices, con el resultado en `c[i][j]` y los bucles por `i`, `j` y `k`, el número `b[k][j]` se usa una vez para cada `i`. Entre dos usos se recorre la matriz `b` entera. Si `b` no cabe en la caché, cada vez que se vuelve a un número ya no está.
+
+No se puede cambiar lo que hay que calcular, pero sí el orden, porque las 4096 multiplicaciones no dependen unas de otras. Se parten los bucles para acabar todo lo que se pueda hacer con un trozo pequeño antes de pasar al siguiente. Cada trozo es una tesela, y trabajar así es <Define id="teselado">teselar</Define>.
+
+<Instrumento id="ins-cache-ideal" escena="con-teselas" />
+
+## Una caché que conoce el futuro
+
+<Desarrolla tema="modelo-de-cache-ideal" />
+
+Para contar sin tener que nombrar un procesador hace falta una caché de papel. La del curso 6.172 del MIT tiene sitio para $M$ números, los trae en líneas de $B$, y una línea puede ir a cualquier hueco <F id="mit-6172-2018-lec14" en="p. 10" />. Cuando está llena echa la que más va a tardar en volver a hacer falta. Eso último no lo puede hacer nadie, porque habría que saber lo que va a pedir el programa. Es el <Define id="modelo-de-cache-ideal">modelo de caché ideal</Define>.
+
+Hemos programado esa caché, que es fácil si la lista de peticiones se conoce entera. A su lado, otra que echa la que lleva más tiempo sin usarse, LRU, que es lo que intentan las de verdad.
+
+<Codigo ejemplo="bloques-y-teselas/optimo" archivo="optimo.cpp" region="optimo" />
+
+<Predice
+  id="vueltas-a-diecisiete"
+  pregunta="En la caché caben 16 líneas y el programa da veinte vueltas a las mismas 17. ¿Cuántas de las 340 peticiones fallan con LRU?"
+>
+  <Opcion>Unas veinte, una por vuelta</Opcion>
+  <Opcion>La mitad</Opcion>
+  <Opcion correcta>Todas</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bloques-y-teselas/optimo" paso="ejecutar" />
+
+Las cachés de las dos primeras columnas son de 16 líneas. La de la tercera, de 32.
+
+  </Respuesta>
+</Predice>
+
+Por una línea que no cabe, LRU las pierde todas, porque echa la que lleva más tiempo sin usarse y en una vuelta esa es justo la siguiente. Quien conoce el futuro sacrifica una en cada vuelta, conserva las demás y falla 37 veces.
+
+Entonces el modelo parece demasiado bueno para fiarse de él. Lo que lo salva es la tercera columna. Si un algoritmo falla $Q$ veces en la caché ideal, con LRU y el doble de sitio falla como mucho $2Q$ <F id="mit-6172-2018-lec14" en="p. 11" />. En las tres filas se cumple.
+
+Se puede ver por qué. Llama $k$ a las líneas que caben en la ideal, así que en la otra caben $2k$. Toma un tramo del programa en el que la de LRU falle $2k$ veces. En ese tramo se han pedido por lo menos $2k$ líneas distintas, porque para que LRU falle dos veces en la misma tienen que haberse pedido otras $2k$ entre medias. Al empezar el tramo, la ideal tenía como mucho $k$ de ellas. Las demás, que son $k$ o más, las ha tenido que traer. Por cada $2k$ fallos de una hay al menos $k$ de la otra.
+
+Doblar la caché cambia los fallos de un buen algoritmo en un factor fijo y pequeño. Por eso se puede contar con la caché ideal y creerse el resultado, mientras no se le pida el número exacto.
+
+## Por qué ha fallado
+
+<Desarrolla tema="tres-tipos-de-fallo" />
+
+El modelo no tiene conjuntos, y las cachés de verdad sí. En <C id="cache" /> repartiste los fallos en tres clases. El <T id="fallo-obligatorio">obligatorio</T> es el de la primera vez. El <T id="fallo-de-capacidad">de capacidad</T> es el que también tendría una caché del mismo tamaño sin conjuntos, y el <T id="fallo-de-conflicto">de conflicto</T>, el que tiene la de verdad y esa no.
+
+La clase dice qué arreglar. Contra los de capacidad sirve cambiar el orden del cálculo, que es de lo que trata este capítulo. Contra los de conflicto, el orden puede no servir de nada y basta con mover los datos de sitio.
+
+Se pueden separar con tres simulaciones, como hiciste allí, y también con un experimento más barato, que se puede hacer con el reloj. Se cambia el ancho de la fila en unos pocos números, sin tocar la cantidad de trabajo. Si el tiempo cae de golpe, los fallos eran de conflicto. Si sigue igual, se prueba con la mitad de las filas y de las columnas, y si es ahí donde cada número sale mucho más barato, eran de capacidad.
+
+La matriz del principio pasa la primera prueba. En la L2 caben 16 384 líneas y al escribir una columna hacen falta 4096. Había sitio de sobra.
+
+## Un paso que cae siempre en los mismos sitios
+
+<Desarrolla tema="pasos-que-chocan" />
+
+Este bucle suma uno a algunos números de un array de dos millones.
+
+<Codigo ejemplo="bloques-y-teselas/pasos" archivo="pasos.c" region="vuelta" />
+
+Sergey Slotin midió dos versiones, una con paso 256 y otra con paso 257. La segunda era diez veces más rápida, y lo explica con los conjuntos de la L3 de su procesador <F id="slotin-2022-alg-03_associativity" en="el principio y «Pathological Mappings»" />. Aquí vamos a mirar la L2 de este.
+
+<Predice
+  id="conjuntos-de-la-l2"
+  pregunta="La L2 tiene 2048 conjuntos. ¿En cuántos caen las 8192 líneas que toca el paso 256?"
+>
+  <Opcion>En todos, cuatro en cada uno</Opcion>
+  <Opcion>En 1024</Opcion>
+  <Opcion correcta>En 128</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="bloques-y-teselas/pasos" paso="repartir" />
+
+  </Respuesta>
+</Predice>
+
+Un paso de 256 enteros son 1024 bytes, dieciséis líneas. El <T id="asociatividad-de-cache">conjunto</T> es el número de línea partido por 2048, quedándose con el resto, así que solo salen los múltiplos de 16. Son 128 conjuntos de ocho vías y ahí caben 1024 líneas. El programa vuelve a empezar cuando ha pasado por 8192, y no queda ninguna.
+
+La cuenta sirve para cualquier paso que sea un número entero de líneas. Se busca el mayor número que divide a la vez al paso y a los conjuntos, y se divide entre él. Con 272 enteros son 17 líneas, que no comparten ningún divisor con 2048, y se usan todos.
+
+Al contarlo con `callgrind`, el paso que arreglaba las cosas casi no las arregla.
+
+<Salida ejemplo="bloques-y-teselas/pasos" paso="contar" />
+
+Son fallos por cada mil sumas, en diez vueltas. En la L1 no cabe ninguno de los tres. En la L2, el de 272 falla solo en la primera vuelta. El de 257 falla casi tanto como el de 256.
+
+La razón está en la última columna de la tabla anterior. El paso 257 son dieciséis líneas y un entero más. Va resbalando muy despacio por los conjuntos, y en dos millones de números solo le da tiempo a pasar por 750. Eso es con direcciones seguidas, que es lo que ve el simulador. La L2 de verdad mira la dirección física, y cada página del array está en un <T id="marco-de-pagina">marco</T> cualquiera. Los marcos barajan las líneas, y de las 8161 se quedan sin sitio 289. Con las direcciones de verdad, el paso 257 sí arregla casi todo. Al paso 256 no le ayuda nadie. En cada página toca cuatro líneas, siempre las mismas cuatro, y la parte del número de conjunto que sale de ahí no la cambia el marco.
+
+## Cambiar filas por columnas
+
+<Desarrolla tema="transponer-una-matriz" />
+
+Vamos a la matriz del principio. La función lleva ya las teselas. Con una de lado 4096 es lo mismo que ir fila a fila.
+
+<Codigo ejemplo="bloques-y-teselas/transponer" archivo="transponer.c" region="transpon" />
+
+Al leer `a` se avanza por una fila, y dieciséis números seguidos están en la misma línea. Al escribir `b` se baja por una columna. Cada número está en otra línea, y no se vuelve a ella hasta la fila siguiente de `a`, así que tiene que aguantar en la caché mientras se escriben otras 4095.
+
+<Lamina id="lam-transponer-por-teselas" />
+
+En el laboratorio se ve paso a paso, con matrices de 8 × 8 y una caché de ocho líneas.
+
+<Laboratorio id="lab02" escena="cache/transponer-a-teselas" />
+
+Aquí están los fallos de la grande, en millones. El mínimo son 2,1, que es traer una vez cada línea de las dos matrices. Las <T id="tlb">TLB</T> se han contado como en <C id="datos-y-cache" a="cuántas-páginas-hay-que-traducir" />, con una página por entrada.
+
+<Salida ejemplo="bloques-y-teselas/transponer" paso="contar" />
+
+En la primera fila hay de todo. De una fila de `b` a la siguiente hay 16 KiB, 256 líneas, así que una columna entera cae en ocho conjuntos de la L2. Con los marcos barajados serían 32, y tampoco cabe. Además, cada fila está en otra página, y 4096 son más de las 3072 que recuerda la segunda TLB. Por cada número que se escribe falla la L1, falla la L2 y falta la traducción.
+
+Cada remedio arregla una parte:
+
+- La tesela de 8 necesita ocho líneas de `b` y otras ocho páginas. Caben en la L1, justas, porque las ocho caen en el mismo conjunto. Pero en cada línea hay dieciséis números y solo se escriben ocho. Hay que volver a por la otra mitad cuando ya no está.
+- La de 16 usa la línea entera, y con eso la L2 baja al mínimo. En la L1 sus dieciséis líneas van al mismo conjunto, que tiene ocho vías, y falla siempre.
+- Los dieciséis números de relleno hacen que cada fila empiece una línea más allá. Las 4096 líneas se reparten por toda la L2, y caben. En la L1 no pueden caber de ninguna manera, y las páginas siguen siendo las mismas.
+- Con relleno y con teselas de 16, todo queda en el mínimo o muy cerca.
+
+Cuál de ellos corre más depende de lo que cueste cada clase de fallo y de lo que el procesador traiga por adelantado, y eso solo lo dice el reloj. Lo que sale de la tabla es qué está mal en cada caso. Si vas a añadir teselas a una matriz de 4096 columnas, prueba antes a cambiarle el ancho.
+
+## Un bucle dentro de otro
+
+<Desarrolla tema="orden-de-los-bucles" />
+
+El producto de matrices son tres bucles, y se pueden poner en seis órdenes. En el curso del MIT los midieron todos con matrices de 4096 × 4096 `double` <F id="mit-6172-2018-lec01" en="pp. 30 y 36" />. La segunda columna sale del modelo, con una caché en la que no caben dos filas. En el bucle de dentro, cada matriz puede estar quieta, avanzar por una fila y fallar una de cada ocho veces, o bajar por una columna y fallar siempre.
+
+<Comparativa titulo="Los seis órdenes, con la cuenta y con el reloj">
+
+| Bucles, de fuera a dentro | Fallos por multiplicación | Tiempo | Fallan en la última caché |
+| ------------------------- | ------------------------- | ------ | ------------------------- |
+| `i`, `k`, `j`             | 1/8 + 1/8                 | 178 s  | 1,0 %                     |
+| `k`, `i`, `j`             | 1/8 + 1/8                 | 179 s  | 1,0 %                     |
+| `j`, `i`, `k`             | 1 + 1/8                   | 1081 s | 8,6 %                     |
+| `i`, `j`, `k`             | 1 + 1/8                   | 1156 s | 7,7 %                     |
+| `k`, `j`, `i`             | 1 + 1                     | 3033 s | 15,4 %                    |
+| `j`, `k`, `i`             | 1 + 1                     | 3057 s | 15,4 %                    |
+
+</Comparativa>
+
+Las parejas que comparten el bucle de dentro van juntas en la cuenta y en el reloj. De la peor a la mejor hay 17 veces, y para ganarlas basta con cambiar dos líneas de sitio.
+
+En <C id="jerarquia-de-caches" /> ya lo viste en este portátil. El modelo dice además dónde está el límite. El orden `i`, `k`, `j` aprovecha las líneas enteras, y ahí se acaba lo que puede hacer. La matriz `b` ocupa $n^2/8$ líneas y él trae $n^3/8$, porque entre dos usos de la misma fila pasa por todas las demás.
+
+## Multiplicar tesela a tesela
+
+<Desarrolla tema="multiplicar-por-teselas" />
+
+Con teselas de lado $s$ hay $(n/s)^3$ productos pequeños, cada uno de tres teselas. Si las tres caben en la caché, cada una cuesta sus $s^2/B$ líneas y nada más. En total son
+
+$$
+\left(\frac{n}{s}\right)^3 \cdot \frac{3s^2}{B} = \frac{3n^3}{B\,s}
+$$
+
+Cuanto mayor es $s$, menos se trae, hasta que las teselas dejan de caber. Eso pasa cuando $s^2$ se acerca a $M$. Con $s$ del orden de $\sqrt{M}$ quedan $n^3/(B\sqrt{M})$ líneas, salvo un factor fijo. El profesor del curso lo pone en la diapositiva con un «Remember this!» <F id="mit-6172-2018-lec14" en="p. 24" />.
+
+<Ecuacion id="ec-lineas-de-un-producto" />
+
+Con cuatro veces más caché solo se quita la mitad. Lo hemos contado con el programa del apartado siguiente, buscando la mejor tesela de cada caché entre los múltiplos de ocho.
+
+<Salida ejemplo="bloques-y-teselas/tamano" paso="ley" />
+
+El primer salto es mayor porque en 2 KiB la tesela de 16 llena la caché, y hay que quedarse en la de 8.
+
+### Nadie puede traer mucho menos
+
+También se sabe que no hay otro orden mejor, si se hacen las $n^3$ multiplicaciones. Lo probaron Hong y Kung en 1981 <F id="mit-6172-2018-lec14" en="p. 24" />. Se puede ver con una idea de geometría.
+
+Parte la ejecución en etapas, y acaba cada una cuando se hayan traído $M$ números. En una etapa solo se puede trabajar con los que ya estaban, que son $M$ como mucho, y con los que llegan, otros $M$. Así que hay a mano como mucho $2M$ números de `a`, $2M$ de `b` y $2M$ de `c`.
+
+¿Cuántas multiplicaciones distintas se pueden hacer con ellos? Pon cada una en un cubo, en el punto $(i, j, k)$. El número de `a` que usa es su sombra en una cara, el de `b` su sombra en otra, y el de `c`, en la tercera. Un cuerpo cuyas tres sombras no pasan de $2M$ puntos no puede tener más de $(2M)^{3/2}$. Es lo que le pasa a un dado, que con caras de $s^2$ tiene $s^3$ dentro.
+
+En cada etapa se hacen entonces como mucho $(2M)^{3/2}$ multiplicaciones, y hay $n^3$ por hacer. Hacen falta por lo menos $n^3/(2M)^{3/2}$ etapas, y en cada una, menos quizá la última, se traen $M/B$ líneas. Sale otra vez $n^3/(B\sqrt{M})$ con un número fijo delante, algo mayor que un tercio. Las teselas llegan al mismo sitio con un 3.
+
+<Nota titulo="Por qué valen las sombras">
+
+Corta el cuerpo en rebanadas, una por cada $k$. En la rebanada $k$, llama $a_k$ a las filas que aparecen y $b_k$ a las columnas. Dentro hay como mucho $a_k b_k$ puntos, y tampoco puede haber más que en la sombra $C$. Un número que no pasa de otros dos tampoco pasa de la raíz de su producto, que es $\sqrt{C\,a_k b_k}$.
+
+Al sumar las rebanadas queda $\sqrt{C}$ por la suma de $\sqrt{a_k b_k}$, y esa suma no pasa de $\sqrt{A\,B}$, donde $A$ es la suma de las $a_k$ y $B$ la de las $b_k$, que son las otras dos sombras. Es la desigualdad de Cauchy-Schwarz. En total, $\sqrt{A\,B\,C}$. Si ninguna sombra pasa de $2M$, no hay más de $(2M)^{3/2}$ puntos.
+
+</Nota>
+
+## El lado de la tesela
+
+<Desarrolla tema="elegir-el-tamano-de-tesela" />
+
+Falta poner un número. Este programa es el de los seis bucles, y la caché simulada tiene 8 KiB, 1024 `double`.
+
+<Codigo ejemplo="bloques-y-teselas/tamano" archivo="teselas.c" region="teselas" />
+
+<Salida ejemplo="bloques-y-teselas/tamano" paso="contar" />
+
+Son fallos por cada mil multiplicaciones. Mira primero la columna de la caché sin conjuntos, con matrices de 240 × 240. La mejor es la de 24, con 16 fallos, y la fórmula daba 15,6. Tres teselas de 24 no caben. No hace falta. Con los bucles en este orden, lo que tiene que quedarse es la de `b`, y de las otras dos basta con una fila. Por eso con 32, que hace que la de `b` ocupe la caché entera, se estropea de golpe.
+
+Entre 8 y 24 los fallos no bajan seguidos. Las teselas de 12, 18 y 20 parten líneas por la mitad, y las dos mitades se traen por separado. Con la de 18 se falla más que con la de 12.
+
+La segunda columna es una caché de ocho vías, y va parecida. En la tercera la matriz es de 256 × 256, un poco mayor, y no hay tesela que valga. Una fila son 2048 bytes, 32 líneas, y en esa caché hay 16 conjuntos. Todas las filas de una tesela de `b` van a parar al mismo. La de 8 ocupa ocho líneas, la dieciseisava parte de la caché, y no tiene sitio.
+
+Así se elige el lado, entonces. Se empieza por el mayor múltiplo de lo que cabe en una línea con el que la tesela que se queda no llena la caché, y se prueban unos cuantos por debajo. En esta máquina, la L1 tiene 4096 `double` y salen 48 o 56. En la L2 caben 131 072 y sale algo más de 300.
+
+Con dos cachés conviene poner teselas dentro de teselas, con un lado para cada una, y hay que buscar los dos a la vez. En las diapositivas del MIT los llaman parámetros vudú <F id="mit-6172-2018-lec14" en="pp. 26 a 28" />. Con la L3 serían tres, y doce bucles. Y cuando hay otro programa en el mismo procesador, la caché que toca es menor y la tesela buena ya no lo es. <C id="sin-conocer-la-cache" /> empieza por ahí.
+
+## De Python a las instrucciones vectoriales
+
+<Desarrolla tema="de-python-a-avx" />
+
+El mismo curso empieza con ese producto de matrices escrito en Python y lo va mejorando. La máquina tiene dos procesadores de nueve núcleos y puede hacer 836 000 millones de operaciones por segundo <F id="mit-6172-2018-lec01" en="p. 20" />.
+
+<Comparativa titulo="Dos matrices de 4096 × 4096, versión a versión">
+
+| Versión                              | Segundos | Veces más rápida que la anterior | Parte de lo que da la máquina |
+| ------------------------------------ | -------- | -------------------------------- | ----------------------------- |
+| Python                               | 21 042   |                                  | 0,001 %                       |
+| Java                                 | 2387     | 8,8                              | 0,007 %                       |
+| C                                    | 1156     | 2,1                              | 0,014 %                       |
+| con los bucles en el orden bueno     | 178      | 6,5                              | 0,09 %                        |
+| con las opciones de optimizar        | 55       | 3,3                              | 0,3 %                         |
+| con los 18 núcleos                   | 3,04     | 18                               | 5,4 %                         |
+| por teselas                          | 1,79     | 1,7                              | 9,2 %                         |
+| partiendo en cuatro, recursiva       | 1,30     | 1,4                              | 13 %                          |
+| con instrucciones vectoriales        | 0,70     | 1,9                              | 23 %                          |
+| con esas instrucciones puestas a mano | 0,39    | 1,8                              | 42 %                          |
+
+</Comparativa>
+
+Las cifras son de la tabla de la p. 66 <F id="mit-6172-2018-lec01" en="p. 66" />. De la primera a la última hay 53 292 veces.
+
+Las teselas solas dan poco, 1,7 veces. Antes ya se había puesto el orden bueno, que es el que más viajes ahorra. Pero sin ellas no se podría aprovechar lo que viene después, porque con dieciocho núcleos y los registros vectoriales pidiendo números a la vez, la memoria no llega. En la última caché, las teselas bajaron los fallos de 8600 millones a 416 <F id="mit-6172-2018-lec01" en="p. 48" />.
+
+De Python a Java se gana porque lo que se repite mucho deja de interpretarse y se compila, y con C, porque todo está compilado antes de empezar <F id="mit-6172-2018-lec01" en="pp. 25 a 27" />. En <C id="leyes-del-rendimiento" /> volverás a la última columna, que dice cuánto queda por ganar.
+
+## Copiar antes de empezar
+
+<Desarrolla tema="empaquetar-como-gotoblas" />
+
+Kazushige Goto y Robert van de Geijn publicaron en 2008 cómo está hecha GotoBLAS, una biblioteca que se acercaba al tope de cada procesador <F id="goto-vandegeijn-2008-gemm" en="p. 1" />. La pieza central multiplica un trozo de `a`, que se queda en la caché, por una tira de `b` <F id="goto-vandegeijn-2008-gemm" en="p. 2" />.
+
+Un trozo de una matriz grande tiene el mal que ya conoces. Sus filas están lejos unas de otras, así que cada una está en su página y varias caen en el mismo conjunto. La solución es copiarlo antes a un array seguido, que se llama <Define id="empaquetado-de-matrices">empaquetar</Define>. Se paga una copia y a cambio el trozo ocupa las páginas justas y sus líneas se reparten por todos los conjuntos.
+
+<Codigo ejemplo="bloques-y-teselas/empaquetar" archivo="gemm.c" region="copiar" />
+
+La copia ya deja los números en el orden en que se van a usar, así que después solo hay que avanzar. Con $n$ grande sale casi gratis. Un trozo de 192 × 256 se copia una vez y se usa para las 768 columnas de `b`.
+
+Cuando escribieron el artículo, lo que más limitaba era la TLB. La de un Pentium 4 llegaba a 256 KiB, y en su L2 cabían 2 MiB <F id="goto-vandegeijn-2008-gemm" en="p. 10" />. Un fallo de caché se puede tapar pidiendo la línea por adelantado, y el de la TLB paraba el procesador <F id="goto-vandegeijn-2008-gemm" en="p. 9" />. En un Zen 4 la segunda TLB llega a 12 MiB y la L2 tiene 1, así que el límite vuelve a ser la caché. Aquí están las tres maneras de multiplicar matrices de 768 × 768, por filas, con teselas de 64 y empaquetando:
+
+<Salida ejemplo="bloques-y-teselas/empaquetar" paso="contar" />
+
+Es por cada mil multiplicaciones. Las teselas arreglan la L2 y no la L1, porque una fila de 768 `double` son 96 líneas y las 64 filas de la tesela caen en dos conjuntos. Al empaquetar se arreglan las dos. En la TLB no había mucho que ganar.
+
+Mira también la primera columna. La versión empaquetada hace casi cuatro veces menos lecturas y escrituras que las otras, y las tres hacen las mismas operaciones y dan los mismos bits.
+
+## Lo que cabe en los registros
+
+<Desarrolla tema="micronucleo-en-registros" />
+
+La caché más pequeña y más rápida son los registros. También se puede teselar para ellos.
+
+En la versión por filas, cada suma lee un trozo de `c`, le añade algo y lo vuelve a guardar, y con el siguiente valor de `k` se lee otra vez. Si en vez de eso se cogen cuatro filas y ocho columnas de `c`, caben en ocho registros de cuatro `double`, y ahí se pueden quedar mientras se recorren 256 valores de `k`. Es el <Define id="micronucleo-de-gemm">micronúcleo</Define>.
+
+<Codigo ejemplo="bloques-y-teselas/empaquetar" archivo="gemm.c" region="micronucleo" />
+
+`Cuatro` es un tipo de GCC con cuatro `double` seguidos, y las cuentas con él se hacen de una vez. Los rayos X ponen los dos bucles juntos.
+
+<RayosX id="rx-microbloque-en-registros" />
+
+<Predice
+  id="lecturas-por-cuenta"
+  pregunta="En cada vuelta, el micronúcleo hace 32 multiplicaciones y lee ocho números de b y cuatro de a. La versión por filas hace cuatro multiplicaciones por vuelta. ¿Cuántas veces va a la memoria para hacer 32?"
+>
+  <Opcion>Ocho</Opcion>
+  <Opcion>Dieciséis</Opcion>
+  <Opcion correcta>Veinticuatro</Opcion>
+  <Respuesta>
+
+Son ocho vueltas, y en cada una lee cuatro números de `b`, lee cuatro de `c` y los guarda. Son tres viajes por vuelta. El micronúcleo hace seis, dos para los ocho de `b` y uno por cada número de `a`.
+
+  </Respuesta>
+</Predice>
+
+Seis por cada 32 son 188 por cada mil. En la tabla hay 196, y la diferencia son las copias y el traer y llevar el trozo de `c`.
+
+Con AVX2 hay dieciséis registros. Ocho son de `c`, dos de `b`, uno del número de `a`, y quedan unos pocos para lo que está a medias. Goto y Van de Geijn recomiendan eso, dejar para `c` más o menos la mitad <F id="goto-vandegeijn-2008-gemm" en="p. 14" />. Un trozo mayor haría más cuentas por lectura, pero algunos números acabarían saliendo a la pila.
+
+El producto entero son tres teselas, una dentro de otra. El trozo de 192 × 256 de `a` es para la L2, la tira de ocho columnas de `b` para la L1 y el trozo de `c` para los registros:
+
+<Codigo ejemplo="bloques-y-teselas/empaquetar" archivo="gemm.c" region="empaquetada" />
+
+## Lo que cuesta leerlo
+
+<Desarrolla tema="el-precio-de-las-teselas" />
+
+Tres bucles que se leen de un vistazo se han convertido en tres funciones con cuatro medidas dentro. Bryant y O'Hallaron, que enseñan a poner teselas, avisan de que hacen el código más difícil de leer, y de que donde mejor están es en un compilador o en una biblioteca que se use mucho <F id="csapp3e-2015-waside-cache-blocking" en="p. 1" />. La última fila de la tabla del MIT, la que no hemos puesto, es la biblioteca de Intel. Tarda 0,41 segundos, y la suya, 0,39 <F id="mit-6172-2018-lec01" en="p. 67" />. Si lo que necesitas es multiplicar matrices, ya está hecho.
+
+Para lo que no está en ninguna biblioteca hay lenguajes que separan las dos cosas. En Halide, que se hizo para tratar imágenes, se escribe por un lado qué vale cada punto y por otro en qué orden se calcula. Un desenfoque son dos líneas, y la tesela se pide aparte <F id="mit-6172-2018-lec18" en="pp. 46 y 56" />:
+
+```cpp
+blur_y.tile(xo, yo, xi, yi, W, H);
+blur_x.compute_at(blur_y, xo);
+```
+
+Cambiar de tesela es cambiar esas líneas, y el resultado sigue siendo el mismo. El mismo desenfoque escrito a mano en C++, con teselas, hilos e instrucciones vectoriales, iba once veces más rápido que el sencillo, y no hay quien lo lea <F id="mit-6172-2018-lec18" en="p. 44" />.
+
+Los números de dentro se pueden calcular con un modelo, como aquí, o probar. Hay programas que prueban solos muchas combinaciones y se quedan con la mejor <F id="mit-6172-2018-lec18" en="pp. 63 a 68" />.
+
+Antes de escribir ninguna tesela hay que saber que el tiempo se va en esperar datos. Si los datos caben en la L2, o si se recorren una sola vez, no hay nada que reutilizar.
+
+## Franjas, teselas y memoria compartida
+
+<Desarrolla tema="teselas-mas-alla-de-matrices" />
+
+El desenfoque es un buen ejemplo de lo mismo sin matrices que multiplicar. Primero se hace la media de cada punto con sus vecinos de los lados, y con el resultado, la media con los de arriba y abajo.
+
+<Codigo ejemplo="bloques-y-teselas/filtro" archivo="filtro.c" region="pasadas" />
+
+En la primera pasada se escribe una imagen intermedia de 16 MiB. Cuando la segunda la va a leer, el principio ya se ha ido de la caché. Se puede ir por franjas de 32 filas, haciendo la primera pasada de una franja y enseguida la segunda, de modo que la intermedia sea un trozo pequeño que se reutiliza en todas.
+
+<Codigo ejemplo="bloques-y-teselas/filtro" archivo="filtro.c" region="franjas" />
+
+<Salida ejemplo="bloques-y-teselas/filtro" paso="contar" />
+
+Viaja la mitad, y al acabar salen los mismos bits. Las instrucciones han subido un poco, porque en cada franja hay que calcular dos filas de más, la de arriba y la de abajo, que también las calculan las franjas de al lado. Se repite algo de trabajo para no tener que ir a buscarlo.
+
+En una GPU la tesela se ve en el programa. Cada <T id="bloque-de-hilos" adelanto="un grupo de hilos de la GPU que trabajan juntos en el mismo sitio del chip">bloque de hilos</T> tiene una <T id="memoria-compartida-de-bloque" adelanto="una memoria pequeña y rápida que está al lado de los hilos de un bloque y que llena el propio programa">memoria compartida</T>, y para multiplicar matrices se traen a ella dos teselas, una de cada matriz, se usan todas las veces que haga falta y se cambian por las siguientes. CUTLASS, la biblioteca de NVIDIA, tiene además dos juegos, para llenar uno mientras trabaja con el otro, y dentro de cada hilo hay otra tesela en los registros <F id="17-2026-nvidia-cutlass-efficient-gemm" en="Threadblock-level GEMM y Pipelining" />. Es el dibujo de GotoBLAS con otros nombres.
+
+Hay una diferencia. En la caché se espera que lo que se trajo siga ahí, y puede que un conflicto lo haya echado. En la memoria compartida lo ha puesto el programa y no se va hasta que el programa lo quita. No hay conjuntos, y el tamaño se conoce.
+
+## Ejercicios
+
+<Ejercicio id="teselas-de-esta-maquina" titulo="Dos lados para dos cachés" tipo="lapiz">
+
+Vas a multiplicar matrices de `double` con una L1 de 32 KiB y una L2 de 1 MiB.
+
+1. ¿Qué lado deja que quepan tres teselas en cada caché?
+2. ¿Y si basta con que quepa la de `b`, con algo de sitio para lo demás?
+3. Con la fórmula, ¿cuántas líneas se traen por cada mil multiplicaciones con cada lado de la primera pregunta?
+
+<Pista>
+
+En 32 KiB hay 4096 `double` y en 1 MiB, 131 072. Redondea a múltiplos de ocho.
+
+</Pista>
+
+<Solucion>
+
+1. $3s^2 \le 4096$ da 36, que redondeado a un múltiplo de ocho es 32. Para la L2, $3s^2 \le 131\,072$ da 209, y se queda en 208.
+2. $s^2$ tiene que ser algo menor que 4096, así que menos de 64. Con 56 quedan 960 números libres. Para la L2, menos de 362, y 352 deja sitio de sobra.
+3. $3/(8s)$ por multiplicación. Con 32 son 11,7 por cada mil, que se traen de la L2. Con 208, 1,8, que se traen de más lejos.
+
+Todo esto es sin conjuntos. Con filas de 4096 bytes, o de un múltiplo grande de 64, hay que volver a mirarlo o empaquetar.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="alrededor-de-256" titulo="Alrededor de 256" tipo="lapiz">
+
+El bucle del paso recorre dos millones de enteros. La L1 tiene 64 conjuntos y la L2, 2048.
+
+1. ¿Cuántos conjuntos de cada una usan los pasos 128, 192, 320 y 512?
+2. De todos los pasos entre 250 y 260, ¿cuáles no usan los 64 conjuntos de la L1?
+
+<Pista>
+
+Para la primera, pasa cada paso a líneas y busca el mayor divisor común con los conjuntos. En la segunda, piensa qué le pasa a un paso que no es un número entero de líneas.
+
+</Pista>
+
+<Solucion>
+
+1. Son 8, 12, 20 y 32 líneas. Con 64 conjuntos, los divisores comunes son 8, 4, 4 y 32, y quedan 8, 16, 16 y 2 conjuntos. Con 2048 son 256, 512, 512 y 64.
+2. Solo el 256. Cualquier otro se va desplazando un poco en cada línea y acaba pasando por todos. Lo que cambia es cuánto tarda en hacerlo. Con 257 le da tiempo de sobra en la L1, que tiene 64, y no en la L2.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="la-mejor-tesela" titulo="La mejor tesela de cada caché" tipo="instrumento">
+
+<Instrumento id="ins-cache-ideal" escena="libre" />
+
+1. Para cada una de las cuatro cachés, busca el lado que trae menos líneas y apúntalas.
+2. ¿En cuál da igual casi todo? ¿Por qué?
+3. Con 8 líneas la tesela de 8 cabe justa. ¿Por qué pierde contra la de 4?
+
+<Solucion>
+
+1. Con 8 líneas, la de 4, con 768. Con 16, la de 8, con 192. Con 32, la de 8, con 160. Con 64 empatan la de 2, la de 4 y la entera, con 96, y la de 8 trae 128.
+2. En la de 64. Las tres matrices suman 96 líneas, y la de `b`, que es la que se repasa, ocupa 32. Sin teselas se queda dentro todo el tiempo, y cada línea se trae una vez. Es el mínimo.
+3. La de `b` llena la caché, y para cada multiplicación hacen falta además una línea de `a` y otra de `c`. Entran echando a dos de `b`, que son las siguientes que se iban a usar. Desde ahí van fallando todas, como pasaba con las diecisiete líneas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="transponer-en-el-sitio" titulo="Transponer sin otra matriz" tipo="codigo">
+
+Escribe una función que transponga una matriz cuadrada sobre sí misma, por teselas de 16. El lado puede no ser múltiplo de 16. Compruébala contra la versión de dos bucles con lados entre 1 y 100.
+
+<Pista>
+
+Cada número se cambia por su simétrico, y hay que hacerlo una sola vez. ¿Qué teselas tienes que recorrer? ¿Qué pasa en las de la diagonal?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="bloques-y-teselas/en-el-sitio" archivo="sitio.c" region="transpon" />
+
+<Salida ejemplo="bloques-y-teselas/en-el-sitio" paso="comprobar" />
+
+Se recorren las teselas de la diagonal para arriba, y cada una se cambia con su simétrica. En las de la diagonal la simétrica es ella misma, y por eso `j` empieza en `i + 1`. Si empezara siempre en `j1`, sus números se cambiarían dos veces y quedarían como estaban.
+
+Si ese es tu fallo, con lados de 2 a 16 la matriz sale igual que entró, porque hay una sola tesela y es la de la diagonal.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="teselas-si-o-no" titulo="¿Con teselas?" tipo="diseno">
+
+Di en cada caso si pondrías teselas y de qué lado, o qué harías en su lugar.
+
+1. Sumar todos los números de una matriz de 10 000 × 10 000.
+2. Multiplicar matrices de 100 × 100 `double`, muchas veces.
+3. Un filtro que en cada punto usa los 31 × 31 vecinos, sobre una imagen de 8000 × 8000.
+4. Transponer una matriz de 8192 × 8192 dentro de un programa que también corre en máquinas que no conoces.
+
+<Solucion>
+
+1. No. Cada número se usa una vez, así que no hay nada que conservar. Basta con ir por filas.
+2. No para la caché. Las tres ocupan 240 KB y caben en la L2, y de la L1 a la L2 se pierde poco. Lo que sí ayudaría es el micronúcleo, que quita lecturas. O una biblioteca que ya lo tenga.
+3. Sí. Al bajar una fila se vuelven a usar 30 de las 31 anteriores, que con `float` son 960 KB y ya ocupan casi toda la L2. Con teselas de unas 256 columnas, las 31 filas son 32 KB. Los bordes se calculan dos veces o se leen de la tesela vecina.
+4. Primero, relleno en la fila, porque 8192 es una potencia de dos en cualquier máquina. Después, teselas del tamaño de una línea, 16 `float`, que son pequeñas para cualquier caché. Si se quiere aprovechar cada nivel sin saber cuántos hay, está lo que cuenta el capítulo siguiente.
+
+</Solucion>
+
+</Ejercicio>

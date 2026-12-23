@@ -1647,7 +1647,7 @@ export const volumen6: PlanDeVolumen = {
       id: 'bloques-y-teselas',
       titulo: 'Trabajar por teselas',
       pregunta:
-        '¿Por qué transponer una matriz de 4096 columnas es cuatro veces más lento que una de 4097, y cuándo sirve de verdad partir el trabajo en teselas que quepan en la caché?',
+        '¿Por qué se traen ocho veces menos líneas al transponer una matriz si a cada fila se le añaden dieciséis números que nadie usa, y cuándo sirve de verdad partir el trabajo en teselas que quepan en la caché?',
       promesa:
         'Sabrás contar los fallos de caché de un algoritmo con el modelo de caché ideal, reordenar bucles y partirlos en teselas, distinguir un fallo de capacidad de uno de conflicto con una medición, y explicar cómo empaqueta los datos una biblioteca de álgebra lineal.',
       bloques: ['M', 'O'],
@@ -1665,22 +1665,22 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'tres-tipos-de-fallo',
           compromiso:
-            'Clasifica un fallo como obligatorio, de capacidad o de conflicto y diseña un experimento que los separe.',
+            'Clasifica un fallo como obligatorio, de capacidad o de conflicto y diseña un experimento con el reloj que los separe.',
         },
         {
           id: 'pasos-que-chocan',
           compromiso:
-            'Calcula cuántos conjuntos de la L1 y la L2 usa un recorrido con un paso dado y mide la diferencia entre 256 y 257.',
+            'Calcula cuántos conjuntos de la L1 y la L2 usa un recorrido con un paso dado y cuenta la diferencia entre 256, 257 y 272.',
         },
         {
           id: 'transponer-una-matriz',
           compromiso:
-            'Transpone de forma directa, por teselas y con una columna de relleno, y explica por qué gana la tercera.',
+            'Transpone de forma directa, por teselas y con relleno en cada fila, y explica qué fallos quita cada remedio.',
         },
         {
           id: 'orden-de-los-bucles',
           compromiso:
-            'Compara los seis órdenes de bucles de la multiplicación de matrices por fallos de caché y comprueba que en esta máquina i-k-j va más de veinte veces más rápido que i-j-k.',
+            'Compara los seis órdenes de bucles de la multiplicación de matrices por fallos de caché, y contrasta la cuenta con los tiempos que midió el MIT.',
         },
         {
           id: 'multiplicar-por-teselas',
@@ -1690,7 +1690,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'elegir-el-tamano-de-tesela',
           compromiso:
-            'Elige el tamaño de tesela para L1 y L2 de esta máquina y explica por qué dos niveles dan dos parámetros difíciles de ajustar.',
+            'Elige el tamaño de tesela para la L1 y la L2 de esta máquina, comprueba la elección contando fallos y explica por qué dos niveles dan dos parámetros difíciles de ajustar.',
         },
         {
           id: 'de-python-a-avx',
@@ -1699,7 +1699,7 @@ export const volumen6: PlanDeVolumen = {
         {
           id: 'empaquetar-como-gotoblas',
           compromiso:
-            'Explica por qué GotoBLAS copia trozos de las matrices a memoria contigua y por qué el límite suele ser la TLB.',
+            'Explica por qué GotoBLAS copia trozos de las matrices a memoria contigua y cuándo el límite es la TLB.',
         },
         {
           id: 'micronucleo-en-registros',

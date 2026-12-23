@@ -46,6 +46,8 @@
   }
 
   .paso-renglon code {
+    padding: 0;
+    background: none;
     white-space: pre;
   }
 
@@ -145,7 +147,7 @@
 
   /* El sitio que hay después del último no es del array. */
   .paso-casilla[data-pasado] {
-    border-style: none none none solid;
+    border-color: transparent;
     background: none;
   }
 

@@ -1,0 +1,58 @@
+{
+  "id": "pruebas-que-buscan/caminos",
+  "huella": "df26bcc8ffe3c126be20266fa1ea4998210f407666f4e35ea58e2f91bdf286a2",
+  "huellas": {
+    "manifiesto": "3ee76940c12b3304f5cc8debe7d63cc2d9a6448ee41cf24a6f20cdc727a17de5",
+    "archivos": [
+      {
+        "nombre": "simbolo.py",
+        "huella": "6012a79586b2d51d0d0062282e8681f6711b9ba3fa4039afbf540988ab9280b0"
+      },
+      {
+        "nombre": "envio.py",
+        "huella": "f1dd45cdb344fa980dec680c80c1b674edbc1f347be4106311757b482f5a833d"
+      },
+      {
+        "nombre": "al-azar.py",
+        "huella": "435f1ae476b3b1eaf02296fd96f1948ce5b1868dc6da1af13950105378c4614f"
+      },
+      {
+        "nombre": "vueltas.c",
+        "huella": "6ed10c511db5ef78d17918b709d63bd2e93406cc0cbe74f2dfea1e7697457e27"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T14:41:46.272Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "al-azar",
+      "orden": "python3 al-azar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1000000 números, y falla con 0\n",
+      "errores": ""
+    },
+    {
+      "id": "envio",
+      "orden": "python3 envio.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1g-20000 > 0 y 3g-1239567 == 0     gramos = 413189  FALLA: total 1234567\n1g-20000 > 0 y 3g-1239567 != 0     gramos = 20001\n1g-20000 <= 0 y 3g-1234567 == 0    nadie llega\n1g-20000 <= 0 y 3g-1234567 != 0    gramos = 0\n",
+      "errores": ""
+    },
+    {
+      "id": "vueltas",
+      "orden": "clang --analyze -Xclang -analyzer-output=text vueltas.c 2>&1 | grep -E \"warning|note\"",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vueltas.c:2:16: warning: Division by zero [core.DivideZero]\nvueltas.c:6:5: note: Loop condition is true.  Entering loop body\nvueltas.c:6:5: note: Loop condition is true.  Entering loop body\nvueltas.c:6:5: note: Loop condition is true.  Entering loop body\nvueltas.c:6:33: note: The value 0 is assigned to 'n'\nvueltas.c:6:5: note: Loop condition is false. Execution continues on line 7\nvueltas.c:7:18: note: Passing the value 0 via 1st parameter 'n'\nvueltas.c:7:12: note: Calling 'entre'\nvueltas.c:2:16: note: Division by zero\n1 warning generated.\n",
+      "errores": ""
+    }
+  ]
+}

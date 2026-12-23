@@ -1,0 +1,34 @@
+{
+  "id": "caminos-y-flujos/agua",
+  "titulo": "De la presa a la villa",
+  "archivos": [
+    "red.hpp",
+    "agua.cpp",
+    "vueltas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "agua",
+      "titulo": "Tres caminos y un corte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 agua.cpp -o agua && ./agua",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por los que cruzan caben 6"
+        }
+      }
+    },
+    {
+      "id": "vueltas",
+      "titulo": "Cuatro nudos y muy mala suerte",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 vueltas.cpp -o vueltas && ./vueltas",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "100000                  200000                       2"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -1,0 +1,32 @@
+{
+  "id": "latencia-o-caudal/caudal",
+  "titulo": "Cuántos bytes por segundo da la memoria de la GPU",
+  "archivos": [
+    "caudal.cu"
+  ],
+  "pasos": [
+    {
+      "id": "reloj",
+      "titulo": "A cuánto va la memoria",
+      "orden": "nvidia-smi --query-gpu=clocks.max.memory --format=csv,noheader",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "8001 MHz"
+        }
+      }
+    },
+    {
+      "id": "lee",
+      "titulo": "Leerla entera con más y más hilos",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 caudal.cu -o caudal && ./caudal",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "128 cables"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

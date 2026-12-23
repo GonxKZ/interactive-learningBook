@@ -1,0 +1,17 @@
+--- cuentas.c
++++ cuentas.c
+@@ -28,5 +28,5 @@
+ static cuenta entre(int64_t a, int64_t b) {
+     if (b == 0) return falla("division-por-cero");
+     if (a == INT64_MIN && b == -1) return falla("desbordamiento");
+-    return sale(a / b);
++    return sale(a / b - (a % b != 0 && (a < 0) != (b < 0)));
+ }
+@@ -35,5 +35,6 @@
+ /** Lo que sobra al dividir. Lleva el signo de `a`. */
+ static cuenta resto(int64_t a, int64_t b) {
+     if (b == 0) return falla("division-por-cero");
+-    return sale(a % b);
++    if (b == -1) return sale(0);
++    return sale(a % b + (a % b != 0 && (a < 0) != (b < 0)) * b);
+ }

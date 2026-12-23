@@ -68,6 +68,11 @@
     text-indent: calc(-1 * var(--cuelga));
     overflow-wrap: anywhere;
   }
+  /* El nombre del archivo va con sus líneas: al pie de una página, solo, no dice de qué es. */
+  .ej-listado > .ej-archivo,
+  .ej-salida-rotulo {
+    break-after: avoid;
+  }
   /* Ni las tres primeras ni las tres últimas se quedan solas en una página. */
   .ej-codigo .ej-linea:nth-child(-n + 2) {
     break-after: avoid;

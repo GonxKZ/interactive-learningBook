@@ -1,0 +1,35 @@
+{
+  "id": "contenedores/donde-estoy",
+  "huella": "83f5355ed5d93fb9edf6cb377cf26025c864c59f2222914b4859406aa768df01",
+  "huellas": {
+    "manifiesto": "206b52352baaba145dfb61817c15eda792ae6249e6a9e0c89a927eb15ba05fab",
+    "archivos": [
+      {
+        "nombre": "donde.sh",
+        "huella": "49b99f20d891a4a8d390d55a6bb7f3fb88f75b4001f09ab22432d6153a92db06"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:19:09.563Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 43.86
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "sh donde.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Soy usuario, en la máquina estratos.\nMi número de proceso es el 3.\nVeo 6 procesos en marcha.\nEn /home hay: usuario\nEl núcleo es Linux 7.0.0-48-generic.\n",
+      "errores": ""
+    }
+  ]
+}

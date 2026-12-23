@@ -120,9 +120,10 @@
     stroke: none;
   }
 
+  /* Dos cables seguidos van a ocho unidades: con más, el de encima se quedaría con los toques del otro. */
   .puertas__toque {
     stroke: transparent;
-    stroke-width: 15;
+    stroke-width: 8;
     pointer-events: stroke;
   }
 
@@ -494,11 +495,19 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* El dedo necesita más sitio del que ocupa la palanca. */
+  /* El dedo necesita más sitio del que ocupa la palanca, pero no el del cable que sale de ella. */
   .puertas__palanca::before {
     content: '';
     position: absolute;
     inset: -4px;
+  }
+
+  .puertas__palanca[data-lado='izquierda']::before {
+    inset-inline-end: 0;
+  }
+
+  .puertas__palanca[data-lado='arriba']::before {
+    inset-block-end: 0;
   }
 
   .puertas__palanca:disabled {

@@ -75,7 +75,12 @@ export function Palanca({ puerto, mv, suelta = false, enPapel = false, poner }: 
       </span>
     </>
   );
-  const comun = { className: 'puertas__palanca', style: medidas, 'data-suelta': suelta ? '' : undefined };
+  const comun = {
+    className: 'puertas__palanca',
+    style: medidas,
+    'data-suelta': suelta ? '' : undefined,
+    'data-lado': suelta ? undefined : lado,
+  };
   if (enPapel) return <div {...comun}>{dibujo}</div>;
   return (
     <button

@@ -137,13 +137,16 @@ test('en un teléfono se ve la fila que se cuenta, y la cabecera no se va con la
   });
   await maquina.getByRole('slider').focus();
   await page.keyboard.press('End');
-  const marco = await tabla.boundingBox();
-  const fila = await maquina.locator('.turing__fila[data-se-cuenta]').boundingBox();
-  const cabecera = await maquina.locator('.turing__cabecera').first().boundingBox();
-  if (marco === null || fila === null || cabecera === null) throw new Error('no se ve');
-  expect(Math.abs(cabecera.y - marco.y)).toBeLessThan(2);
-  expect(fila.y).toBeGreaterThanOrEqual(cabecera.y + cabecera.height - 1);
-  expect(fila.y + fila.height).toBeLessThanOrEqual(marco.y + marco.height + 1);
+  // La tabla se desplaza cuando se ha dibujado el paso, y con la máquina ocupada eso tarda.
+  await expect(async () => {
+    const marco = await tabla.boundingBox();
+    const fila = await maquina.locator('.turing__fila[data-se-cuenta]').boundingBox();
+    const cabecera = await maquina.locator('.turing__cabecera').first().boundingBox();
+    if (marco === null || fila === null || cabecera === null) throw new Error('no se ve');
+    expect(Math.abs(cabecera.y - marco.y)).toBeLessThan(2);
+    expect(fila.y).toBeGreaterThanOrEqual(cabecera.y + cabecera.height - 1);
+    expect(fila.y + fila.height).toBeLessThanOrEqual(marco.y + marco.height + 1);
+  }).toPass({ timeout: 5000 });
 });
 
 test('la cabeza y su estado se tocan por separado', async ({ page }) => {

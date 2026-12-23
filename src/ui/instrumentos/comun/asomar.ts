@@ -66,8 +66,8 @@ export function useAsomar<Elemento extends HTMLElement>(
 }
 
 /**
- * Para una tira que se desplaza a lo ancho: lo elegido queda siempre en el centro, también si cambia el papel. Mientras
- * no hay programa que la mueva, la centra su hoja de estilo; con `data-se-corre` sabe que ya no le toca a ella.
+ * Para una tira que se desplaza a lo ancho: lo elegido queda siempre en el centro, también si cambia el papel. Le pone
+ * `data-se-corre` para que su hoja de estilo sepa que ya hay un programa que la mueve.
  */
 export function useCentrar<Elemento extends HTMLElement>(
   cual: string,

@@ -27,6 +27,13 @@
     padding: 0;
     scrollbar-width: none;
     background: none;
+  }
+
+  /*
+   * Mientras el banco no está en marcha, la cinta empieza por su principio y se corre con el dedo hasta cualquier
+   * casilla. Después la centra él, y los bordes se difuminan porque ya no queda nada a medias en ellos que leer.
+   */
+  .turing__maquina[data-se-corre] {
     mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
   }
 
@@ -34,13 +41,6 @@
     position: relative;
     inline-size: calc(var(--hay) * var(--paso));
     padding-block-start: 2.125rem;
-    /* La casilla de la cabeza, en el centro. */
-    translate: calc(50cqi - (var(--debajo) + 0.5) * var(--paso));
-  }
-
-  /* Cuando el banco está en marcha la centra él, y entonces se puede correr con el dedo. */
-  .turing__maquina[data-se-corre] > .turing__rollo {
-    translate: none;
   }
 
   .turing__cinta {
@@ -138,9 +138,6 @@
     inset-inline-start: calc((var(--debajo) - 0.12) * var(--paso));
     box-sizing: border-box;
     inline-size: calc(var(--paso) * 1.24);
-    /* La ventana empieza ya con la cabeza en el centro, antes de que haya nada que la mueva. */
-    scroll-initial-target: nearest;
-    scroll-snap-align: center;
     border: 1.5px solid var(--tinta);
     border-block-start-width: 0;
     border-radius: 0 0 0.25rem 0.25rem;
@@ -343,7 +340,6 @@
   }
 
   [data-medio='papel'] > .turing__rollo {
-    translate: none;
     inline-size: auto;
     padding-block-start: 0;
   }

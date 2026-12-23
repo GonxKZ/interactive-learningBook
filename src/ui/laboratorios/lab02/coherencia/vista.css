@@ -159,7 +159,7 @@
     font-style: italic;
   }
 
-  .coh-programa li {
+  .coh-programa li > span {
     display: grid;
     place-content: center;
     min-inline-size: var(--toque);
@@ -708,12 +708,12 @@
 
   /*
    * En una pantalla baja, o con la letra al doble, no caben la máquina y la tabla una encima de otra: van una al lado
-   * de otra y se pasa de una a otra con el dedo. La tabla asoma por el borde.
+   * de otra y se pasa de una a otra con el dedo. Cada una ocupa todo el ancho: un trozo que asoma no se puede leer.
    */
 
   @container vista (max-width: 12rem) {
     .coh {
-      grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tabla));
+      grid-template-columns: max(100%, var(--maquina)) max(100%, var(--tabla));
       align-items: start;
     }
   }
@@ -721,7 +721,7 @@
   @media (max-height: 40rem) {
     @container vista (max-width: 26rem) {
       .coh {
-        grid-template-columns: max(94%, var(--maquina)) max(94%, var(--tabla));
+        grid-template-columns: max(100%, var(--maquina)) max(100%, var(--tabla));
         align-items: start;
       }
     }

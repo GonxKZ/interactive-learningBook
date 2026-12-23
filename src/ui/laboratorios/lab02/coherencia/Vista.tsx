@@ -208,18 +208,21 @@ function Programa({
   const programa = configuracion.programas[nucleo] ?? [];
   if (programa.length === 0) return <p className="coh-programa coh-programa--vacio">no hace nada</p>;
   return (
-    <ol className="coh-programa" {...pieza(`nucleo-${nucleo}/programa`)}>
-      {programa.map((operacion, lugar) => (
-        <li
-          key={lugar}
-          data-hecha={lugar < hechas ? '' : undefined}
-          data-ahora={lugar === hechas - 1 && enMarcha ? '' : undefined}
-          {...pieza(`nucleo-${nucleo}/programa/${lugar}`)}
-        >
-          {escribirPaso(configuracion, operacion)}
-        </li>
-      ))}
-    </ol>
+    <div {...pieza(`nucleo-${nucleo}/programa`)}>
+      <ol className="coh-programa">
+        {programa.map((operacion, lugar) => (
+          <li key={lugar}>
+            <span
+              data-hecha={lugar < hechas ? '' : undefined}
+              data-ahora={lugar === hechas - 1 && enMarcha ? '' : undefined}
+              {...pieza(`nucleo-${nucleo}/programa/${lugar}`)}
+            >
+              {escribirPaso(configuracion, operacion)}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

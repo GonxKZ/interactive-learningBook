@@ -43,7 +43,7 @@ La lista de las líneas 11 y 12 solo se compila con `-DLISTA`, y falla, como fal
 
 Con `std::sort`, el error estaba en una resta de la línea 1907 de un archivo de la biblioteca, y había que deducir el resto. Este señala la línea 12 del programa y dice que la lista no es un `random_access_range`. El requisito es el mismo de siempre. Ahora está escrito en la declaración, con los <C id="conceptos">Conceptos</C> de C++20, y se comprueba antes de entrar en la función.
 
-Una pareja de iteradores sigue valiendo, así que con `std::ranges::sort(v.begin(), v.begin() + 3)` se ordenan los tres primeros. Lo que no hay es todo. Las versiones que reparten el trabajo entre hilos no llegaron a tiempo para C++20 <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§8.5, pág. 102" />, y a `std::accumulate` nadie le hizo pareja. Para sumar un rango está `std::ranges::fold_left`, desde C++23 <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.6.18" />.
+Una pareja de iteradores sigue valiendo, así que con `std::ranges::sort(v.begin(), v.begin() + 3)` se ordenan los tres primeros. Lo que no hay es todo. Las versiones que reparten el trabajo entre hilos no llegaron a tiempo para C++20 <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§8.5, pág. 102" /> y entran con C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§26.8.2.1" />, y a `std::accumulate` nadie le hizo pareja. Para sumar un rango está `std::ranges::fold_left`, desde C++23 <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.6.18" />.
 
 ## Se mira una parte y se mueve el elemento entero
 
@@ -55,7 +55,7 @@ Aquí se ordena a unas personas por su edad, se busca a una por su nombre y se s
 
 <Salida ejemplo="iteradores-y-rangos/rangos" paso="proyeccion" />
 
-En las tres llamadas, lo último dice en qué hay que fijarse de cada persona. Es una <Define id="proyeccion">proyección</Define>, una operación que el algoritmo le aplica a cada elemento antes de compararlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§3.44" />. Con `std::sort` habría que darle una función que recibiera a dos personas y comparase `a.edad` con `b.edad`, y el día que alguien escribe `a.edad < a.edad` no hay ningún error que lo diga.
+En las tres llamadas, lo último dice en qué hay que fijarse de cada persona. Es una <Define id="proyeccion">proyección</Define>, una operación que el algoritmo le aplica a cada elemento antes de compararlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§3.44" />. Con `std::sort` habría que darle una función que recibiera a dos personas y comparase `a.edad` con `b.edad`. Se escribe el miembro dos veces, y si en una se escribe otro, compila igual.
 
 <Diseccion id="dis-proyeccion" />
 
@@ -172,13 +172,13 @@ Dejar el trabajo para cuando alguien lo pide es una idea más vieja que las vist
 
 Las de trozos se confunden con facilidad. `chunk(3)` corta en grupos que no se pisan, y el último sale corto si no hay para más. `slide(5)` pasa una ventana de cinco, y cada una empieza un sitio después que la anterior. `pairwise` da parejas de vecinos, y como el tamaño se sabe al compilar, cada pareja es una tupla y no otro rango. `stride(3)` coge uno de cada tres. Y `zip` acaba con el más corto. Había siete números y tres palabras, y han salido tres parejas.
 
-<Comparativa titulo="Desde cuándo está cada una">
+<Comparativa titulo="Desde cuándo están las más usadas">
 
 | Norma | Vistas |
 |---|---|
-| C++20 | `iota`, `filter`, `transform`, `take`, `take_while`, `drop`, `drop_while`, `reverse`, `split`, `join`, `keys`, `values` |
-| C++23 | `zip`, `zip_transform`, `enumerate`, `chunk`, `chunk_by`, `slide`, `adjacent`, `stride`, `join_with`, `cartesian_product`, `repeat` |
-| C++26 | `concat`, `cache_latest` |
+| C++20 <F id="07-spec-2020-wg21-cpp20-n4861" en="§24.2" /> | `iota`, `filter`, `transform`, `take`, `take_while`, `drop`, `drop_while`, `reverse`, `split`, `join`, `keys`, `values` |
+| C++23 <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.2" /> | `zip`, `zip_transform`, `enumerate`, `chunk`, `chunk_by`, `slide`, `adjacent`, `stride`, `join_with`, `cartesian_product`, `repeat` |
+| C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§25.2" /> | `concat`, `cache_latest` |
 
 </Comparativa>
 
@@ -258,7 +258,7 @@ El problema llega cuando el temporal pasa antes por una función:
 
 <Salida ejemplo="iteradores-y-rangos/trampas" paso="colgante-asan" />
 
-Dentro de `primeros`, `todos` es una variable con nombre, y la vista guarda su dirección. El vector se destruye al acabar la línea 13, y el bucle lee memoria devuelta. GCC avisa de esto si se compila con `-O2`, y sin optimizar, no. Quien escribe una función que devuelve una vista tiene que contar con que le van a dar un temporal.
+Dentro de `primeros`, `todos` es una variable con nombre, y la vista guarda su dirección. El vector se destruye al acabar la línea 13, y el bucle le pide el principio a un vector que ya no existe. GCC avisa de esto si se compila con `-O2`, y sin optimizar, no. Quien escribe una función que devuelve una vista tiene que contar con que le van a dar un temporal.
 
 ### El filtro se acuerda de dónde empezaba
 
@@ -277,7 +277,7 @@ Dentro de `primeros`, `todos` es una variable con nombre, y la vista guarda su d
 
 La norma quiere que pedir el principio de un rango tarde siempre lo mismo, y un filtro tiene que buscarlo. Lo busca la primera vez y se lo apunta <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.7.8.2, párr. 5" />. El primer par estaba en el segundo sitio, y en la segunda vuelta empieza por el segundo sitio sin preguntar qué hay. El 8, que viene detrás, sí ha pasado por la condición.
 
-<Epi c="implementacion">libstdc++ apunta el número del sitio cuando el rango es de acceso aleatorio, y un iterador en los demás casos.</Epi> Con un vector, lo peor que pasa es un 7 entre los pares. Con una lista, si se borra ese elemento, el iterador se queda señalando un nodo que ya no existe.
+<Epi c="implementacion">libstdc++ apunta el número del sitio cuando el rango es de acceso aleatorio, y un iterador en los demás casos.</Epi> Con un vector del mismo tamaño, sale un 7 entre los pares. Si el vector ha menguado, ese sitio ya no existe y se lee fuera de él. Con una lista pasa lo mismo al borrar el elemento, porque el iterador se queda señalando un nodo que ya no está.
 
 Cambiar los elementos a través del propio filtro trae otro problema. Este bucle le suma uno a cada par:
 
@@ -305,7 +305,7 @@ Tres objetos metidos uno en otro, y dos funciones para cada número. Lo esperabl
 
 <RayosX id="rx-vista-contra-bucle" />
 
-Con `-O2` no queda ningún objeto ni ninguna llamada en las cuatro versiones. <Epi c="observacion">En GCC, la vista y el bucle a mano preguntan si el número es par y saltan si no lo es. En Clang, la vista también salta, y el bucle a mano ya no. Calcula el cuadrado en todos los casos, y con `cmovne` lo cambia por un cero si el número era impar.</Epi>
+Con `-O2` no queda ningún objeto ni ninguna llamada en las cuatro versiones. (A Clang se le ha pedido además que no desenrolle el bucle, porque de cuatro en cuatro no hay quien lo lea.) <Epi c="observacion">En GCC, la vista y el bucle a mano preguntan si el número es par y saltan si no lo es. En Clang, la vista también salta, y el bucle a mano ya no. Calcula el cuadrado en todos los casos, y con `cmovne` lo cambia por un cero si el número era impar.</Epi>
 
 Un salto sale barato cuando el procesador adivina hacia dónde va, y con números barajados no hay manera de adivinarlo (<C id="prediccion-de-saltos">Adivinar el camino</C>). Un procesador simulado cuenta sus fallos con un millón de números al azar. La línea «nada» es lo que cuesta solo rellenar el vector. Con GCC:
 
@@ -333,7 +333,7 @@ La biblioteca la empezó Eric Niebler, que quería poner al día la idea de secu
 
 El documento que la metió en C++20 es de Niebler, Casey Carter y Christopher Di Bella. Se titula «The One Ranges Proposal», y debajo del título hay una parodia del poema de los anillos de Tolkien, con sus disculpas <F id="08-paper-2018-niebler-p0896r4-ranges" en="portada" />. En los riesgos reconoce que ningún fabricante de una biblioteca estándar había publicado todavía una versión, y que dos de los tres compiladores principales no tenían conceptos. Su garantía era range-v3, una biblioteca de Niebler en la que los conceptos estaban imitados con plantillas y que ya usaba mucha gente. Para comprobar que con conceptos de verdad también funcionaba, los autores hicieron otra versión y le pasaron todas las pruebas de la primera. Encontraron unos pocos fallos suyos, y muchos más de los compiladores <F id="08-paper-2018-niebler-p0896r4-ranges" en="§2.3, pág. 6" />.
 
-Se votó en febrero de 2019. A <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito> llegó lo principal, y `zip`, `enumerate`, `chunk` y `ranges::to` tuvieron que esperar a <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito>. Stroustrup compara la barra con la de Unix, que le da a una orden lo que escribe la anterior <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.5, pág. 121" />. Java tiene algo parecido con un nombre que se presta a confusión, y está en <C id="dos-streams">Dos cosas que Java llama stream</C>.
+A <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito> llegó lo principal, y `zip`, `enumerate`, `chunk` y `ranges::to` tuvieron que esperar a <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito>. Stroustrup compara la barra con la de Unix, que le da a una orden lo que escribe la anterior <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.5, pág. 121" />. Java tiene algo parecido con un nombre que se presta a confusión, y está en <C id="dos-streams">Dos cosas que Java llama stream</C>.
 
 ## Ejercicios
 

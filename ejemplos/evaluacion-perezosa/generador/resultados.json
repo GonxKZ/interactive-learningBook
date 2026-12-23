@@ -1,0 +1,53 @@
+{
+  "id": "evaluacion-perezosa/generador",
+  "huella": "68674187da3ff9fe16ffaeb9bf69708334d5457ba7fa220f4c160658edd0e62b",
+  "huellas": {
+    "manifiesto": "fe37a3f903a5bcdc529172732ecabf4dbe6096db2dcec7162b458d5cc23dfd2c",
+    "archivos": [
+      {
+        "nombre": "generador.py",
+        "huella": "bd7cf2bf6b8e26e20b7abaf61a069bdee4b5afe8d455700c3508145f109f3064"
+      },
+      {
+        "nombre": "dos-veces.py",
+        "huella": "a156b645511d66cf81896dd3085666c8d0d1f110e5c2f0e9c32c8eb52c3df8b0"
+      },
+      {
+        "nombre": "instrucciones.py",
+        "huella": "dad234e17f84bd4844e7368e4fe94b2b700b331c87635ce4f794b514d34d1bcf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:02:59.923Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "estado",
+      "orden": "python3 generador.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "recién creado: GEN_CREATED\nnext da 0\ndespués: GEN_SUSPENDED con {'hasta': 3, 'i': 0}\nocupa 200 bytes\ncon cuenta(10**9) ocupa 200 bytes\nlo que le quedaba: [1, 2]\n",
+      "errores": ""
+    },
+    {
+      "id": "dos-veces",
+      "orden": "python3 dos-veces.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma: 14\nsuma otra vez: 0\n",
+      "errores": ""
+    },
+    {
+      "id": "instrucciones",
+      "orden": "python3 instrucciones.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   2           RETURN_GENERATOR\n               POP_TOP\n       L1:     RESUME                   0\n\n   3           LOAD_SMALL_INT           0\n               STORE_FAST               1 (i)\n\n   4   L2:     LOAD_FAST_BORROW_LOAD_FAST_BORROW 16 (i, hasta)\n               COMPARE_OP              18 (bool(<))\n               POP_JUMP_IF_FALSE       16 (to L3)\n               NOT_TAKEN\n\n   5           LOAD_FAST_BORROW         1 (i)\n               YIELD_VALUE              0\n               RESUME                   5\n               POP_TOP\n\n   6           LOAD_FAST_BORROW         1 (i)\n               LOAD_SMALL_INT           1\n               BINARY_OP                0 (+)\n               STORE_FAST               1 (i)\n               JUMP_BACKWARD           21 (to L2)\n\n   4   L3:     LOAD_CONST               1 (None)\n               RETURN_VALUE\n\n  --   L4:     CALL_INTRINSIC_1         3 (INTRINSIC_STOPITERATION_ERROR)\n               RERAISE                  1\nExceptionTable:\n  L1 to L4 -> L4 [0] lasti\n",
+      "errores": ""
+    }
+  ]
+}

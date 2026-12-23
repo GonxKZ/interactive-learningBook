@@ -1,0 +1,29 @@
+{
+  "id": "cpython-en-marcha/ej-pila",
+  "huella": "5e22123e0e3c447680c94151ebab413258781ca67b35abd080f1168bef776b91",
+  "huellas": {
+    "manifiesto": "6df7108c3ed2805a00a156cb167216c35cade645f4df50f6c425ce9147c7a94f",
+    "archivos": [
+      {
+        "nombre": "pila.py",
+        "huella": "6e960d3b4d4bef1e230a59271fa44c9150bb6ca3a5e876ef3cc14c13cbce255e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:18:59.709Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 pila.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  4           RESUME                   0\n\n  5           LOAD_FAST_BORROW_LOAD_FAST_BORROW 1 (x, v)\n              LOAD_SMALL_INT           2\n              BINARY_OP                5 (*)\n              BINARY_OP                0 (+)\n              STORE_FAST               0 (x)\n\n  6           LOAD_FAST_BORROW         0 (x)\n              LOAD_SMALL_INT           1\n              BINARY_OP               10 (-)\n              RETURN_VALUE\npila: 3\n",
+      "errores": ""
+    }
+  ]
+}

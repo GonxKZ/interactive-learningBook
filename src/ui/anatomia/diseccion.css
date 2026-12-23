@@ -89,7 +89,7 @@
   }
 
   /*
-   * Lo que no cabe sigue debajo, más adentro que la propia línea. Solo se parte donde hay un `<wbr>`. Una sangría que
+   * Lo que no cabe sigue debajo, más adentro que la propia línea. Solo se parte donde hay un `<wbr>`: ver `cortesDe`. Una sangría que
    * se comería más de un cuarto de la hoja se queda en eso.
    */
   .renglon {

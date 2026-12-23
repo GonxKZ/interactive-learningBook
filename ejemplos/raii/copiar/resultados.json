@@ -1,0 +1,46 @@
+{
+  "id": "raii/copiar",
+  "huella": "917e65903ed830a9960d41bb347e704ac3870fc3cb14734ff473c37ac5acd46d",
+  "huellas": {
+    "manifiesto": "369e823c7a4d070cb2fb9129c32ef0e7ae5eac1c17352f0c96afd5c87bf3fd8a",
+    "archivos": [
+      {
+        "nombre": "copiar.c",
+        "huella": "2b46a9fc6be264f98d7d6f054e1037870e2bcd90c257efa17924178a58853d15"
+      },
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "81e8ebc5b4364c20f725ed906842f732a3b2d6419bc5cafc10568afc84f077d2"
+      },
+      {
+        "nombre": "copiar.cpp",
+        "huella": "a8f522bf490ea0d1fc0603c88e059f8e703c298d599971fdc4ed3f5137493f0f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:11:34.775Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "en-c",
+      "orden": "gcc -std=c23 -Wall -Wextra copiar.c -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0\n-1\n-1\n",
+      "errores": ""
+    },
+    {
+      "id": "en-cpp",
+      "orden": "g++ -std=c++23 -Wall -Wextra copiar.cpp -o copiar && ./copiar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "copiado en copia.txt\nno-existe.txt: No such file or directory\n/dev/full: No space left on device\n",
+      "errores": ""
+    }
+  ]
+}

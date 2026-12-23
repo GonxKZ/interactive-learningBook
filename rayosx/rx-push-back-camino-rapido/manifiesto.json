@@ -1,0 +1,19 @@
+{
+  "id": "rx-push-back-camino-rapido",
+  "titulo": "Un push_back, cuando hay sitio y cuando no",
+  "archivo": "meter.cpp",
+  "capas": [
+    { "id": "x86-o2", "genera": "ensamblador", "opciones": "-std=c++23 -O2" },
+    { "id": "bytes-o2", "genera": "codigo-maquina", "opciones": "-std=c++23 -O2" }
+  ],
+  "notas": [
+    { "capa": "x86-o2", "contiene": "movq 8(%rdi), %rax", "texto": "`rdi` trae la dirección del vector. A 8 bytes está el segundo de sus tres punteros, el que señala dónde acaba lo que hay dentro." },
+    { "capa": "x86-o2", "contiene": "movq 16(%rdi), %r8", "texto": "A 16 bytes está el tercero, donde acaba el sitio reservado." },
+    { "capa": "x86-o2", "contiene": "cmpq %r8, %rax", "texto": "Si los dos punteros son iguales, el vector está lleno. Es la única pregunta que hace `push_back`." },
+    { "capa": "x86-o2", "contiene": "movq %rsi, (%rax)", "texto": "Hay sitio. El número, que ha llegado en `rsi`, se escribe donde acababa lo de dentro." },
+    { "capa": "x86-o2", "contiene": "movq %rax, 8(%rdi)", "texto": "Y el final se mueve 8 bytes. Con esto acaba el camino corto." },
+    { "capa": "x86-o2", "contiene": "call _Znwm@PLT", "texto": "Aquí ya no quedaba sitio. `_Znwm` es `operator new`, que pide un trozo con el doble de capacidad." },
+    { "capa": "x86-o2", "contiene": "call memcpy@PLT", "texto": "Copia de golpe todo lo que había. Con `long` basta con copiar bytes." },
+    { "capa": "x86-o2", "contiene": "call _ZdlPvm@PLT", "texto": "`_ZdlPvm` es `operator delete`, que libera el trozo viejo. Desde esta llamada, cualquier puntero que apuntara a él no sirve." }
+  ]
+}

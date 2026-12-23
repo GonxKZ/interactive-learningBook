@@ -1,0 +1,37 @@
+{
+  "id": "raii/relevo",
+  "huella": "2e40420876469302034e484a0154903331556937fbd8a685fa3e8cd0acfcc1b7",
+  "huellas": {
+    "manifiesto": "a33241f4cc01eccc32f5fb438120f2a93285b9acb97270f297e903bbf0aed9d8",
+    "archivos": [
+      {
+        "nombre": "guarda.hpp",
+        "huella": "a3072982c6231520ccd5c99d81544fb90a55036e12ec6815bdc38a07a50c912f"
+      },
+      {
+        "nombre": "descriptor.hpp",
+        "huella": "81e8ebc5b4364c20f725ed906842f732a3b2d6419bc5cafc10568afc84f077d2"
+      },
+      {
+        "nombre": "relevo.cpp",
+        "huella": "1980a067f6780b9014487cfd135e8b611c711ecb106db6c448b545bbaf5a0a0d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:12:57.337Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra relevo.cpp -o relevo && ./relevo",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "guardar nivel 7\n  partida.txt: «nivel 7»\n  ¿queda partida.tmp? no\nguardar una partida vacía\n  capturada: no hay nada que guardar\n  partida.txt: «nivel 7»\n  ¿queda partida.tmp? no\n",
+      "errores": ""
+    }
+  ]
+}

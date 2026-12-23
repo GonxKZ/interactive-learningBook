@@ -1,0 +1,29 @@
+{
+  "id": "tablas-hash/cerrar-robin",
+  "huella": "779af86190f36488ffd5a192e540498a924712f5dcf599302a4943cee7f1080e",
+  "huellas": {
+    "manifiesto": "c5d90b89298fb1a82b24b04e6947ff30a16c5a5aecf8785f0a1c4e7dfaf1662d",
+    "archivos": [
+      {
+        "nombre": "cerrar.cpp",
+        "huella": "318c78c50ad7e132a4a28dc8464de834ea9095fe639c22d4d6bc3a0e7dd083b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:07:10.499Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 cerrar.cpp -o cerrar && ./cerrar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100315 puestas y 99685 quitadas, sin una diferencia con std::set\n",
+      "errores": ""
+    }
+  ]
+}

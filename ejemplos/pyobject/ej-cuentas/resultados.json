@@ -1,0 +1,29 @@
+{
+  "id": "pyobject/ej-cuentas",
+  "huella": "1a334b07c250474d96daabc00ee4b058cd50e49431415ced7a9e3fd7ca3cfcbc",
+  "huellas": {
+    "manifiesto": "f71e745a6278d2b345c15fa829d474dfd3b4270fc01f28d0ee3481aa61ccdf76",
+    "archivos": [
+      {
+        "nombre": "contar.py",
+        "huella": "f01ab4021643f903bc2ea6b1a1920ff509f65d60e50933091eaf8e1e7c56cb14"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:41:06.825Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 contar.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "4\n4\n",
+      "errores": ""
+    }
+  ]
+}

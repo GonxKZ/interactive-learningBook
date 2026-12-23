@@ -1,0 +1,575 @@
+/*
+ * Los errores de memoria. Arriba, el tiempo: una casilla por línea y una barra por objeto. Debajo, lo que se lee, y al
+ * final los punteros y el montón, 16 bytes por fila. En una hoja ancha el programa entero va al lado del montón.
+ */
+@layer componentes {
+  .errores {
+    --fila-alta: 1.5rem;
+    display: grid;
+    gap: 0.25rem var(--e4);
+    grid-template: 'tiempo' auto 'renglon' auto 'punteros' auto 'monton' minmax(6rem, 1fr) / minmax(0, 1fr);
+    max-block-size: var(--alto-de-dibujo);
+    font-family: var(--letra-codigo);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .errores :is(p, ol) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .errores :is(b, small, i, samp, code) {
+    font: inherit;
+  }
+
+  .errores-listado {
+    display: none;
+  }
+
+  .errores-toca {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Tres renglones siempre: la línea, lo que sale y qué ha pasado. */
+  .errores-renglon {
+    grid-area: renglon;
+    block-size: 3rem;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  @container vista (min-width: 28rem) {
+    .errores {
+      grid-template:
+        'tiempo tiempo' auto 'renglon renglon' auto 'listado punteros' auto 'listado monton' minmax(6rem, 1fr)
+        / minmax(0, 1fr) minmax(0, 17.5rem);
+      row-gap: 0.5rem;
+    }
+
+    /* La línea ya se ve en el listado. */
+    .errores-toca {
+      display: none;
+    }
+
+    .errores-renglon {
+      block-size: 2rem;
+    }
+
+    .errores-listado {
+      grid-area: listado;
+      display: block;
+    }
+  }
+
+  /* — El tiempo ——————————————————————————————————————————————————————————— */
+
+  .errores-tiempo {
+    grid-area: tiempo;
+    --columna: calc(100% / var(--lineas));
+  }
+
+  .errores-regla {
+    position: relative;
+    display: grid;
+    grid-template: var(--fila-alta) 0.375rem / repeat(var(--lineas), minmax(0, 1fr));
+  }
+
+  .errores-linea {
+    grid-area: 1 / var(--desde);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: var(--tinta-tenue);
+    border-block-end: var(--trazo) solid var(--linea-firme);
+  }
+
+  .errores-linea[data-cuando='hecha'] {
+    color: var(--tinta);
+  }
+
+  .errores-linea[data-cuando='ahora'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+    font-weight: var(--peso-fuerte);
+  }
+
+  .errores-marca {
+    flex: none;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .errores-marca[data-cual='error'] {
+    stroke-width: 2.2;
+  }
+
+  /*
+   * Lo que ha pasado desde el error sin que nadie lo note. Crece con la historia, de una casilla a la siguiente, y se
+   * cierra con un nudo donde se nota.
+   */
+  .errores-hilo {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc((var(--causa) - 0.5) * 100% / var(--lineas));
+    inline-size: calc(max(0, min(var(--paso), var(--hasta)) - var(--causa)) * 100% / var(--lineas));
+    block-size: 0.1875rem;
+    background: repeating-linear-gradient(90deg, var(--tinta) 0 5px, transparent 5px 8px);
+    pointer-events: none;
+  }
+
+  .errores-hilo::before,
+  .errores-hilo[data-notado]::after {
+    content: '';
+    position: absolute;
+    inset-block-start: -1px;
+    inline-size: 0.3125rem;
+    block-size: 0.3125rem;
+    border-radius: 50%;
+    background: var(--tinta);
+  }
+
+  .errores-hilo::before {
+    inset-inline-start: -0.15625rem;
+  }
+
+  .errores-hilo::after {
+    inset-inline-end: -0.15625rem;
+  }
+
+  /* A media página, el número y su marca no caben uno al lado del otro. */
+  @container vista (max-width: 16rem) {
+    .errores-linea {
+      flex-direction: column;
+      gap: 0;
+      line-height: 0.75rem;
+    }
+  }
+
+  .errores-vidas {
+    display: grid;
+    grid-template: repeat(var(--carriles), var(--fila-alta)) / repeat(var(--lineas), minmax(0, 1fr));
+    align-items: center;
+  }
+
+  /* Vivo, una barra maciza. Cuando termina se queda en su contorno. */
+  .errores-vida {
+    grid-area: var(--carril) / var(--desde) / auto / span var(--largo);
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+
+  .errores-vida::before {
+    content: '';
+    position: absolute;
+    inset: 0.125rem 1px;
+    border: var(--trazo) solid var(--tinta-secundaria);
+    border-start-end-radius: 0.625rem;
+    border-end-end-radius: 0.625rem;
+    background: var(--papel-elevado);
+  }
+
+  .errores-vida[data-vivo]::before {
+    border-inline-end: 0;
+    border-radius: 0;
+    background: var(--papel-hundido);
+    border-inline-start-width: 0.25rem;
+  }
+
+  /* El nombre puede pasar de la barra, hasta donde empiece la siguiente. */
+  .errores-nombre {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: calc(100% * var(--sitio) / var(--largo));
+    padding-inline: 0.4375rem 0.125rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .errores-vida[data-lado='antes'] .errores-nombre {
+    position: absolute;
+    inset-inline-end: 100%;
+    text-align: end;
+  }
+
+  .errores-vida:not([data-vivo]) .errores-nombre {
+    text-decoration: line-through;
+  }
+
+  .errores-golpe {
+    grid-area: var(--carril) / var(--desde);
+    position: relative;
+    justify-self: end;
+    display: grid;
+    padding: 1px;
+    margin-inline-end: 0.125rem;
+    border-radius: 50%;
+    background: var(--papel-elevado);
+    pointer-events: none;
+  }
+
+  /* — Lo que se lee ———————————————————————————————————————————————————————— */
+
+  .errores .errores-toca b,
+  .errores .errores-aviso {
+    font-weight: var(--peso-fuerte);
+  }
+
+  .errores-salida {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    overflow: hidden;
+    padding-inline-start: 0.5rem;
+    border-inline-start: 0.1875rem solid var(--linea-firme);
+  }
+
+  .errores-aviso {
+    font-family: var(--letra-interfaz);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .errores-orden {
+    display: grid;
+    grid-template-columns: 1.125rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    min-block-size: var(--fila-alta);
+    box-sizing: border-box;
+    padding: 0.25rem 0.125rem 0.25rem 0.3125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .errores-numero {
+    color: var(--tinta-tenue);
+  }
+
+  .errores-listado [data-cuando='pendiente'] {
+    color: var(--tinta-tenue);
+  }
+
+  .errores-listado [data-cuando='ahora'] {
+    background: var(--papel-hundido);
+    box-shadow: inset 0.1875rem 0 0 var(--tinta);
+  }
+
+  .errores-listado [data-cuando='ahora'] .errores-numero {
+    color: inherit;
+  }
+
+  /* — Los punteros ———————————————————————————————————————————————————————— */
+
+  /* Una etiqueta por variable, en el orden de los bloques que señalan. El sitio de las que faltan se guarda. */
+  .errores-punteros {
+    grid-area: punteros;
+    display: grid;
+    grid-template-columns: repeat(var(--por-fila), minmax(0, 1fr));
+    grid-template-rows: repeat(round(up, calc(var(--punteros) / var(--por-fila)), 1), 1.75rem);
+    gap: 2px;
+    --por-fila: 4;
+  }
+
+  .errores-ninguno {
+    grid-column: 1 / -1;
+    align-self: center;
+    font-family: var(--letra-interfaz);
+  }
+
+  .errores-puntero {
+    display: grid;
+    grid-template-rows: 0.75rem 0.75rem;
+    justify-items: center;
+    padding-block-end: 0.25rem;
+    background: var(--papel-hundido);
+    /* La punta de abajo mira al montón. */
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - 0.25rem),
+      calc(50% + 0.3125rem) calc(100% - 0.25rem),
+      50% 100%,
+      calc(50% - 0.3125rem) calc(100% - 0.25rem),
+      0 calc(100% - 0.25rem)
+    );
+    line-height: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .errores-variable {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Lo que señala ya no es de nadie: va rayado, como todo lo que no tiene dueño. */
+  .errores-puntero[data-colgante] {
+    background: repeating-linear-gradient(135deg, transparent 0 4px, var(--linea) 4px 5px);
+  }
+
+  .errores-puntero[data-colgante] .errores-variable {
+    text-decoration: line-through;
+  }
+
+  /* — El montón ——————————————————————————————————————————————————————————— */
+
+  .errores-memoria {
+    grid-area: monton;
+    align-content: start;
+    --fila-alta: 1.625rem;
+  }
+
+  /* Dos sitios de ocho bytes por fila. */
+  .errores-monton {
+    display: grid;
+    grid-template: repeat(var(--filas), var(--fila-alta)) / repeat(2, minmax(0, 1fr));
+    /* Lo que nadie ha pedido todavía. */
+    background: repeating-linear-gradient(135deg, transparent 0 5px, var(--linea) 5px 6px);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+  }
+
+  /* La última fila es la de la cima, que solo ocupa la mitad. */
+  .errores-rotulo {
+    grid-area: var(--filas) / 2;
+    align-self: center;
+    justify-self: end;
+    margin-inline-end: 0.25rem;
+    padding-inline: 0.25rem;
+    background: var(--papel-elevado);
+    font-family: var(--letra-interfaz);
+  }
+
+  /* Un bloque es un rectángulo: empieza fila con su cabecera y acaba donde empieza el siguiente. */
+  .errores-bloque {
+    grid-area: calc(var(--sitio) / 2 + 1) / 1 / span calc(var(--sitios) / 2) / span 2;
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-auto-rows: var(--fila-alta);
+    box-shadow: 0 0 0 1px var(--tinta-secundaria);
+  }
+
+  .errores-bloque[data-libre] {
+    box-shadow: 0 0 0 1px var(--linea-firme);
+  }
+
+  .errores-cabecera {
+    display: grid;
+    grid-template-rows: 0.75rem 0.75rem;
+    align-content: center;
+    background: var(--canto);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    line-height: 0.75rem;
+  }
+
+  .errores-mide {
+    padding-inline: 0.25rem;
+    white-space: nowrap;
+  }
+
+  .errores .errores-mide b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* En la cabecera no hay alto para las dos cosas: de una letra que ha caído ahí, la letra. */
+  .errores-octeto .errores-byte:not([data-autoria='ajeno']) b,
+  .errores-octeto .errores-byte[data-autoria='ajeno']:not([data-letra]) b,
+  .errores-octeto .errores-byte[data-autoria='ajeno'][data-letra] i {
+    display: none;
+  }
+
+  .errores-cabecera[data-pisada] .errores-mide {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .errores-octeto,
+  .errores-palabra {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .errores-palabra {
+    background: var(--papel-elevado);
+    box-shadow: inset 0 0 0 0.5px var(--linea-firme);
+  }
+
+  .errores-byte {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    font-size: 0.75rem;
+    line-height: 0.75rem;
+    white-space: pre;
+  }
+
+  .errores-byte b {
+    block-size: 0.75rem;
+  }
+
+  /* Dos cifras ocupan 12 px y el byte más estrecho, 15: sin apretarlas se leerían seguidas. */
+  .errores .errores-byte i {
+    font-size: 0.6875rem;
+    letter-spacing: -0.05em;
+  }
+
+  .errores-palabra .errores-byte[data-de-nadie] {
+    background-image: repeating-linear-gradient(135deg, transparent 0 4px, var(--linea) 4px 5px);
+  }
+
+  .errores-palabra .errores-byte[data-autoria='glibc'] {
+    background-color: var(--canto);
+  }
+
+  .errores-byte[data-autoria='resto'][data-letra] b {
+    text-decoration: line-through;
+  }
+
+  .errores-byte[data-nuevo] {
+    background-color: var(--acento-suave);
+  }
+
+  /* Lo que cae donde no debía, en blanco sobre tinta. No hace falta ver el color para distinguirlo. */
+  .errores-byte[data-autoria='ajeno'],
+  .errores-palabra .errores-byte[data-autoria='ajeno'] {
+    background: var(--tinta);
+    color: var(--papel-elevado);
+  }
+
+  .errores-byte[data-autoria='ajeno'][data-nuevo] {
+    background: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  .errores-tabla,
+  .errores-lista,
+  .errores-cima {
+    grid-area: calc((var(--sitio) - var(--mitad) + 1) / 2 + 1) / var(--mitad);
+    align-content: center;
+    padding-inline: 0.25rem;
+    background: var(--papel-elevado);
+    box-shadow: inset 0 0 0 1px var(--linea-firme);
+    line-height: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .errores-tabla {
+    background: var(--canto);
+  }
+
+  .errores-tabla,
+  .errores-cima {
+    font-family: var(--letra-interfaz);
+  }
+
+  .errores .errores-lista b {
+    font-weight: var(--peso-fuerte);
+  }
+
+  /* — Con la letra al doble, ocho bytes por fila ————————————————————————————————— */
+
+  @container vista (max-width: 14rem) {
+    /* Aquí no caben a la vez el tiempo y el montón: se desplaza el dibujo entero. */
+    .errores {
+      grid-template-rows: repeat(4, auto);
+    }
+
+    .errores .errores-memoria {
+      overflow: visible;
+      background: none;
+    }
+
+    /* Una línea que no se puede tocar no sirve: si no caben todas, se deslizan. */
+    .errores-tiempo {
+      min-inline-size: calc(var(--lineas) * 0.8125rem);
+    }
+
+    .errores-renglon {
+      block-size: 7rem;
+    }
+
+    .errores-toca,
+    .errores-salida {
+      display: block;
+    }
+
+    .errores-aviso {
+      white-space: normal;
+    }
+
+    /* El nombre se queda solo en su barra. Lo que mide ya está en la línea, y el aspa, en la regla. */
+    .errores-vida small,
+    .errores-golpe {
+      display: none;
+    }
+
+    .errores-punteros {
+      --por-fila: 2;
+    }
+
+    .errores-monton {
+      grid-template: repeat(calc(2 * var(--filas)), var(--fila-alta)) / minmax(0, 1fr);
+    }
+
+    .errores-rotulo {
+      grid-area: calc(2 * var(--filas)) / 1;
+    }
+
+    .errores-bloque {
+      grid-area: calc(var(--sitio) + 1) / 1 / span var(--sitios) / auto;
+    }
+
+    .errores-tabla,
+    .errores-lista,
+    .errores-cima {
+      grid-area: calc(var(--sitio) + 1) / 1;
+    }
+  }
+
+  /* En un teléfono pequeño, además, un byte se quedaría en 24 px: van de cuatro en cuatro. */
+  @container vista (max-width: 7rem) {
+    .errores-renglon {
+      block-size: 9rem;
+    }
+
+    .errores-memoria {
+      --fila-alta: 3.125rem;
+    }
+
+    .errores-punteros {
+      --por-fila: 1;
+    }
+
+    .errores-cabecera {
+      grid-template-rows: auto auto;
+    }
+
+    .errores-mide,
+    .errores-tabla,
+    .errores-lista,
+    .errores-cima {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .errores-octeto,
+    .errores-palabra {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}

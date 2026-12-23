@@ -280,6 +280,14 @@ La primera no abre el navegador y tarda alrededor de medio minuto: pásala cada 
 
 No construyen el sitio ni hay que registrar nada. Si la orden dice que no hay pruebas, la vista no está en su carpeta o el identificador no es ese.
 
+Para mirar varias en Chrome, dilas en `DIBUJOS`:
+
+```sh
+DIBUJOS=ins-turno,lab02/canal pnpm navegador vistas.navegador
+```
+
+En un PR lo pone la CI. `herramientas/calidad/dibujos-afectados.ts` sigue las importaciones y elige los dibujos que usan algo de lo que cambia. Si cambia algo que usan todos, como el banco, el arnés o los estilos comunes, o algo que no se sabe a cuáles afecta, como `package.json`, los mira todos. En `main` se miran siempre todos. Entre los resultados hay una línea con cuántos se han mirado y por qué, y los demás salen como saltados.
+
 ### Cómo se lee un fallo
 
 ```text

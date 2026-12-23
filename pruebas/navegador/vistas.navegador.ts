@@ -11,6 +11,7 @@ import { condiciones } from '../../herramientas/auditoria/nucleo/condiciones.ts'
 import type { ClaseDeDefecto } from '../../herramientas/auditoria/nucleo/defectos.ts';
 import type { IdMotor } from '../../src/domain/compartido/identificadores.ts';
 import { elegirRepresentativos } from '../../src/ui/laboratorio/revision/elegir.ts';
+import { repartirDibujos } from '../laboratorio/dibujos-que-se-miran.ts';
 import { abrirElLibro, laminasQueNoCaben } from '../laboratorio/en-el-libro.ts';
 import type { Ventana } from '../laboratorio/en-el-libro.ts';
 import { abrirHojas, dibujadas } from '../laboratorio/hojas.ts';
@@ -350,7 +351,15 @@ function sinRepetir(avisos: readonly Aviso[]): readonly string[] {
   });
 }
 
-for (const mesa of dibujadas) {
+const { mirados, sinMirar, resumen } = repartirDibujos(dibujadas, process.env);
+test(resumen, () => {
+  expect(mirados.length + sinMirar.length).toBe(dibujadas.length);
+});
+for (const mesa of sinMirar) {
+  test.skip(`${mesa}: esta vez no se mira`, () => undefined);
+}
+
+for (const mesa of mirados) {
   // Una prueba por condición: en una mesa con muchas piezas, las cinco seguidas son varios minutos.
   for (const condicion of CONDICIONES) {
     test(`${mesa}: nada se pisa, se corta ni se sale (${condicion.nombre})`, async ({ browser }) => {

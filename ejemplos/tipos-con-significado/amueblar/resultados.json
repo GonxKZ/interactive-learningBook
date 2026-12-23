@@ -1,0 +1,41 @@
+{
+  "id": "tipos-con-significado/amueblar",
+  "huella": "ccbaa9ce471b2bf7a034feac40c2f426773a08948ee8edf90f54a1b9100fe368",
+  "huellas": {
+    "manifiesto": "c47e92fcf52f96ecdc9e6bcddec9f965c39950e710dc795574e9931d717032d5",
+    "archivos": [
+      {
+        "nombre": "amueblar.cpp",
+        "huella": "732cebf03b8dd3ba1211e24b0617608ea77a120071de97caa94d1bd75d55a7c6"
+      },
+      {
+        "nombre": "biblioteca.cpp",
+        "huella": "16f879777cc9af41eb0a7c929cc3898006c43f7149a6f54f7c9821f12101a6ce"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:49:15.091Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for c in g++ clang++; do $c -std=c++23 -Wall -Wextra amueblar.cpp -o amueblar && ./amueblar; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "10 es Ana\n10 es Ana\n",
+      "errores": ""
+    },
+    {
+      "id": "biblioteca",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c biblioteca.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "biblioteca.cpp: In function ‘double altura_media(const std::vector<Metros>&)’:\nbiblioteca.cpp:9:30: error: cannot convert ‘const Metros*’ to ‘const double*’\n    9 |     return media(alturas.data(), alturas.size());\n      |                  ~~~~~~~~~~~~^~\n      |                              |\n      |                              const Metros*\nbiblioteca.cpp:6:28: note: initializing argument 1 of ‘double media(const double*, std::size_t)’\n    6 | double media(const double* datos, std::size_t cuantos);   // la da una biblioteca\n      |              ~~~~~~~~~~~~~~^~~~~\n"
+    }
+  ]
+}

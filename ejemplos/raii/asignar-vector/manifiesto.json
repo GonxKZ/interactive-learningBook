@@ -1,0 +1,22 @@
+{
+  "id": "raii/asignar-vector",
+  "titulo": "Un vector asignado a medias",
+  "archivos": [
+    "falla.hpp",
+    "vector.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Quedarse sin memoria en el segundo texto",
+      "orden": "g++ -std=c++23 -Wall -Wextra vector.cpp -o vector && ./vector",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no había memoria para todo"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

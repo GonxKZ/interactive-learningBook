@@ -1,0 +1,525 @@
+Un programa manda a otro hilo a leer un mapa del disco. Tardará un segundo, más o menos, y hasta que no esté no se puede dibujar nada. El hilo principal tiene que esperarlo.
+
+Hay cuatro maneras corrientes de hacerlo. Las hemos probado con un hilo que avisa justo un segundo después, y del que espera hemos contado cuánto procesador ha gastado y cuántas veces se ha dormido.
+
+<Salida ejemplo="esperar-y-avisar/esperar" paso="una-larga" />
+
+El de la primera fila se ha pasado el segundo entero preguntando si ya estaba. Si además hubiera tenido que compartir procesador con el que leía el mapa, le habría estado quitando tiempo al único que podía sacarlo de allí. Los otros tres se han dormido una vez y no han gastado casi nada.
+
+Con los cerrojos de <C id="cerrojos" /> se espera a que alguien salga. Aquí se espera a que alguien haga algo, y nadie sabe cuándo será. En este capítulo vas a escribir las cuatro maneras, y a ver cómo las tres que duermen pueden acabar con un hilo dormido para siempre.
+
+## Preguntar sin parar o que te despierten
+
+<Desarrolla tema="cuatro-formas-de-esperar" />
+
+La que gira ya la conoces. Quien avisa escribe un `true` y quien espera lo lee hasta que lo encuentra.
+
+<Codigo ejemplo="esperar-y-avisar/esperar" archivo="esperar.cpp" region="girar" />
+
+La segunda y la tercera llegaron con C++20, que reunió en una propuesta las esperas sobre un atómico, los semáforos y las barreras <F id="wg21-2019-p1135r6-sync" en="§1" />. Un atómico tiene `wait`, que duerme al hilo mientras la variable siga valiendo lo que se le dice, y un semáforo lleva dentro una cuenta que uno sube y el otro baja.
+
+<Codigo ejemplo="esperar-y-avisar/esperar" archivo="esperar.cpp" region="atomico" />
+
+<Codigo ejemplo="esperar-y-avisar/esperar" archivo="esperar.cpp" region="semaforo" />
+
+La cuarta es la más antigua de las que duermen, la que más se usa y la que más líneas necesita. Por eso empezaremos por ella.
+
+<Codigo ejemplo="esperar-y-avisar/esperar" archivo="esperar.cpp" region="condicion" />
+
+<Lamina id="lam-cuatro-formas-de-esperar" recorrido="llega-el-aviso" />
+
+Con una espera larga las tres se comportan igual. Con esperas muy cortas, no. Ahora dos hilos se avisan el uno al otro cien mil veces, y cada uno contesta en cuanto le llega el aviso. La columna dice cuántas veces se duerme alguno en cada ida y vuelta. {/* sin enlazar: ida y vuelta */}
+
+<Salida ejemplo="esperar-y-avisar/esperar" paso="ida-y-vuelta" />
+
+Con la variable de condición se duermen los dos en cada vuelta. Con el atómico y el semáforo no se duerme prácticamente nadie, aunque son maneras de dormir. Al final del capítulo verás por qué, y cuándo no conviene.
+
+## Soltar el cerrojo y dormirse a la vez
+
+<Desarrolla tema="variables-de-condicion" />
+
+Una <Define id="variable-de-condicion">variable de condición</Define> es un sitio donde se duermen hilos. No tiene valor, y lo único que se puede hacer con ella es dormirse en ella o despertar a los que duermen.
+
+Lo que se espera está en otra variable, `ya`, que protege un <T id="mutex">mutex</T>. Quien espera lo coge para mirarla. Si todavía es `false` no puede quedarse dormido con el mutex cogido, porque quien tiene que cambiarla también lo necesita. Y tampoco puede soltarlo y después dormirse, porque entre una cosa y la otra cabría el aviso. Así que `wait` hace las dos en un solo paso, y cuando vuelve lo tiene cogido otra vez <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.7.4, párr. 8" />.
+
+<Diseccion id="dis-esperar-un-dato" />
+
+`ya` parece que sobra. Si el otro hilo avisa cuando acaba, bastaría con dormirse y esperar el aviso. Para probarlo hemos escrito otro explorador, que recorre todo lo que pueden hacer unos cuantos hilos que se esperan. Los programas se le dan en una lengua muy corta:
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="sin-dato.txt" />
+
+`m` es el mutex y `c`, la variable de condición. `espera c` suelta el mutex y se duerme, y no sigue hasta que lo han avisado y ha vuelto a cogerlo.
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="sin-dato" />
+
+El hilo que termina ha sido más rápido. Ha avisado cuando no dormía nadie, y una variable de condición no guarda los avisos <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.7.4, párr. 5" />. Después el otro se ha dormido a esperar algo que ya ha pasado. Para eso está la variable, para que lo ocurrido quede escrito en algún sitio donde se pueda mirar antes de dormirse.
+
+## Volver a mirar al despertar
+
+<Desarrolla tema="mientras-y-no-si" />
+
+Ahora hay varios hilos. Uno deja paquetes en un hueco en el que solo cabe uno, y otros dos los recogen.
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="si.txt" />
+
+`exige` comprueba algo que tiene que ser verdad. Aquí, que haya un paquete justo antes de llevárselo. Cada uno mira si puede seguir, y si no puede espera el aviso de los del otro lado.
+
+<Predice
+  id="mirar-una-vez"
+  pregunta="El que recoge mira una vez, y si no hay paquete espera a que lo avisen. ¿Puede encontrarse el hueco vacío al despertar?"
+>
+  <Opcion>No</Opcion>
+  <Opcion>Solo si hay más de un hilo dejando paquetes</Opcion>
+  <Opcion correcta>Sí, aunque los deje uno solo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="si" />
+
+  </Respuesta>
+</Predice>
+
+Despertar no es lo mismo que entrar. El avisado deja de estar dormido, y todavía le falta coger el mutex, que en ese momento tiene quien lo ha avisado. Cuando lo suelta, puede cogerlo cualquiera, y el que llega de fuera no ha tenido que despertarse. Encuentra el paquete, se lo lleva, y el que había esperado se queda con el hueco vacío.
+
+Un aviso quiere decir que merece la pena volver a mirar, y nada más. A esto se le llama *semántica de Mesa*, por el lenguaje en el que se hizo así por primera vez, y es la de prácticamente todos los sistemas <F id="03-libro-2023-ostep-30-threads-cv" en="p. 9 y 10" />. Se arregla con una palabra. Donde pone `si` se pone `mientras`:
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="dos.txt" />
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="dos" />
+
+Hay otro motivo para el bucle. La norma permite que `wait` vuelva sin que nadie haya avisado, y a eso se le llama <Define id="despertar-espurio">despertar espurio</Define> <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.7.4, párr. 8.3" />. Es raro, y a quien vuelve a mirar no le hace nada. Con esos despertares añadidos, el explorador contesta lo mismo:
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="dos-espurios" />
+
+En C++ se le puede pasar la pregunta a `wait`, y el bucle lo pone ella. `c.wait(cogido, [&] { return ya; })` hace lo mismo que `while (!ya) c.wait(cogido)` <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.7.4, párr. 13" />.
+
+## El aviso que no oye nadie
+
+<Desarrolla tema="despertar-perdido" />
+
+En `avisa` se coge el mutex para cambiar un `bool`. Parece mucho para un byte, y es lo primero que se quita cuando alguien quiere que vaya más rápido. Uno de los dos hilos de esta escena se puede quedar dormido. Busca cuándo.
+
+<Laboratorio id="lab09" escena="cerrojos/despertar-perdido" />
+
+Es un <Define id="despertar-perdido">despertar perdido</Define>. Que quien espera tenga el mutex cogido no sirve de nada si quien cambia el dato no lo coge, porque entonces puede cambiarlo y avisar justo después de la pregunta y justo antes del sueño. Con el mutex cogido por los dos, ese hueco no existe. O bien el cambio llega antes de mirar, y se ve, o bien llega con el otro ya dormido, y el aviso lo despierta.
+
+Lo que hace falta es que el dato cambie con el mutex cogido. El aviso se puede dar con él cogido o recién soltado, y en ninguno de los dos casos se pierde. Con él cogido puede pasar que el avisado se despierte, encuentre el mutex ocupado y se vuelva a dormir enseguida, esta vez esperando el mutex. Es una siesta de más. Si repites el programa del principio, de vez en cuando sale un 2 en la última fila por eso. OSTEP recomienda avisar siempre con el mutex cogido, porque es más fácil no equivocarse <F id="03-libro-2023-ostep-30-threads-cv" en="p. 5" />.
+
+## Una cola con sitio para unos cuantos
+
+<Desarrolla tema="productor-y-consumidor" />
+
+El hueco de los paquetes es la versión más pequeña de algo que está en todas partes. Unos hilos producen, otros consumen, y entre ellos hay una cola con un número fijo de sitios. En 1965 Dijkstra lo explicó con un ordenador que preparaba fichas y una máquina que las perforaba, a cuatro por segundo. El ordenador las hacía igual de deprisa de media, pero a rachas, y sin nada en medio la perforadora se paraba en los ratos malos y el ordenador, en los buenos <F id="dijkstra-1965-ewd123" en="EWD123-31" />.
+
+La cola absorbe esas rachas. Y tiene que tener un final, porque si quien produce es siempre más rápido, una cola sin límite crece hasta acabar con la memoria. Con límite, el rápido espera al lento.
+
+En C++, con un array que da la vuelta:
+
+<Codigo ejemplo="esperar-y-avisar/cola" archivo="cola.h" region="datos" />
+
+<Codigo ejemplo="esperar-y-avisar/cola" archivo="cola.h" region="mete" />
+
+<Codigo ejemplo="esperar-y-avisar/cola" archivo="cola.h" region="saca" />
+
+`cierra` es para el final. Los que esperan un paquete que ya no va a venir tienen que enterarse, así que se apunta en `cerrada` y se avisa a todos. `saca` sigue dando lo que quede y después devuelve un `optional` vacío.
+
+<Codigo ejemplo="esperar-y-avisar/cola" archivo="trabajo.cpp" region="principal" />
+
+<Salida ejemplo="esperar-y-avisar/cola" paso="ejecutar" />
+
+Tres hilos meten los números del 1 al 100 000, y salen trescientos mil que suman lo que tienen que sumar.
+
+### Con una sola condición
+
+Hay dos variables de condición, `hay_hueco` y `hay_algo`. Podría haber una sola, y que la usaran todos, ya que al despertar cada uno vuelve a mirar si puede seguir.
+
+<Predice
+  id="una-para-todos"
+  pregunta="Un hilo deja paquetes y dos los recogen, con un solo hueco. Todos esperan en la misma variable de condición y cada aviso despierta a uno. ¿Qué puede salir mal?"
+>
+  <Opcion>Nada</Opcion>
+  <Opcion>Que se recoja un paquete que no está</Opcion>
+  <Opcion correcta>Que se duerman los tres</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="una" />
+
+  </Respuesta>
+</Predice>
+
+El aviso le ha llegado a quien no debía. El que recoge quería decir «ya hay hueco», y se lo ha dicho a otro que recoge. Ese mira, ve que no hay paquete y se vuelve a dormir sin avisar a nadie, y el que podía dejar uno no se entera.
+
+Con dos variables cada aviso va a quien le sirve. La otra solución es despertarlos a todos con `notify_all` y que se duerma otra vez el que no pueda seguir, que funciona siempre y despierta a muchos para que siga uno. Ese despilfarro se nota cuando hay cincuenta esperando.
+
+El fallo tiene mala idea, porque depende de cuántos hilos haya. Con una cola de ocho sitios hacen falta diecisiete para que se paren, como verás en el segundo ejercicio, así que un programa puede pasar todas las pruebas y pararse el día que se le pongan más hilos.
+
+## Un número que se acuerda de los avisos
+
+<Desarrolla tema="semaforos" />
+
+En el mismo texto de las fichas, Dijkstra propone los <Define id="semaforo">semáforos</Define>. Son enteros que no bajan de cero y que solo se tocan con dos operaciones, que llama V y P. V suma uno. P resta uno en cuanto el resultado no vaya a ser negativo, y si vale cero espera a que alguien haga una V <F id="dijkstra-1965-ewd123" en="EWD123-28 y 29" />.
+
+Se para a explicar por qué V no es lo mismo que `S = S + 1`. Con el semáforo a 6, dos procesos quieren sumar. El primero calcula 7, y antes de que lo escriba, el segundo también ha leído el 6 y calcula 7. Escriben los dos, y uno de los avisos se ha perdido. Es el contador de <C id="concurrencia-y-paralelismo" />, contado en 1965. Por eso V tiene que ser indivisible, y P también, desde que decide que puede restar hasta que resta.
+
+En C++ se llaman `release` y `acquire`. Con ellas y tres semáforos, la cola queda así:
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="semaforos.txt" />
+
+`baja` es la P y `sube`, la V. `huecos` y `datos` cuentan, y `libre` empieza en 1 y hace de cerrojo. Desaparecen los bucles y las preguntas, porque la cuenta ya lleva dentro lo que se esperaba, y desaparecen los avisos perdidos, porque una V que no espera nadie deja un 1 para el que venga.
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="semaforos" />
+
+<Predice
+  id="el-orden-de-las-dos-pes"
+  pregunta="Alguien cambia el orden y baja primero `libre` y después `huecos` o `datos`, para tener cogida la cola antes de mirar. ¿Qué cambia?"
+>
+  <Opcion>Nada, son las mismas operaciones</Opcion>
+  <Opcion>Que pueden entrar dos a la vez</Opcion>
+  <Opcion correcta>Que se pueden quedar todos parados</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="al-reves" />
+
+  </Respuesta>
+</Predice>
+
+Llega uno que recoge, con la cola vacía. Coge `libre` y se duerme esperando un dato, con `libre` cogido. Nadie puede dejar ese dato, porque para dejarlo hace falta `libre`. Con una variable de condición no pasa, porque `wait` suelta el mutex al dormirse. Aquí lo tienes que ordenar tú.
+
+Un semáforo no tiene dueño. Quien baja `huecos` y quien lo sube son hilos distintos, y con un mutex eso no se puede hacer.
+
+## Citas, aforos y torniquetes
+
+<Desarrolla tema="patrones-con-semaforos" />
+
+Allen Downey tiene un libro entero de problemas con semáforos, sacado de sus clases <F id="downey-2016-semaphores" en="p. 3 del PDF" />. Unos cuantos trucos salen una y otra vez.
+
+Una **cita** es cuando dos hilos tienen que llegar los dos antes de que siga ninguno. Cada uno tiene su semáforo, a cero. Al llegar sube el suyo y baja el del otro.
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="cita.txt" />
+
+Si los dos bajaran primero, cada uno esperaría un aviso que el otro solo puede dar después de haber recibido el suyo. El explorador contesta que se quedan parados sin haber dado ni un paso.
+
+Un **aforo** deja entrar a unos cuantos. Basta con empezar el semáforo en ese número.
+
+<Codigo ejemplo="esperar-y-avisar/patrones" archivo="multiplex.cpp" region="semaforo" />
+
+<Salida ejemplo="esperar-y-avisar/patrones" paso="multiplex" />
+
+Ochenta mil entradas de ocho hilos, y nunca ha habido más de tres dentro. Se usa mucho para no abrir más de veinte conexiones con una base de datos, o para que no estén todos los hilos a la vez en una parte del programa que pide muchísima memoria <F id="03-libro-2023-ostep-31-threads-sema" en="p. 16" />.
+
+Un **torniquete** es un semáforo que se baja y se sube seguido. Si está a cero no pasa nadie. En cuanto alguien lo sube una vez pasan todos, de uno en uno, porque cada uno se lo deja abierto al siguiente <F id="downey-2016-semaphores" en="p. 41 del PDF" />. Con uno que abre el último en llegar se hace una puerta para que un grupo salga a la vez.
+
+El propio Downey avisa de que estas piezas se combinan mal, porque cada una que se añade puede tropezar con todas las demás <F id="downey-2016-semaphores" en="p. 3 del PDF" />. Un programa con cinco semáforos hay que recorrerlo entero para estar seguro, y en la mayoría es mejor meterlos dentro de un objeto con un nombre que diga lo que hace.
+
+## Un objeto que se protege solo
+
+<Desarrolla tema="monitores" />
+
+La `Cola` de C++ es ya uno de esos objetos. Los datos son privados, cada método coge el mutex al empezar, y quien la usa no sabe que hay un mutex. Se llama <Define id="monitor">monitor</Define>, y la idea es que un objeto se encargue de que sus métodos no se pisen y de que se esperen unos a otros <F id="16_pap_1999_schmidt_monitor_object_pattern" en="p. 1 y 2" />.
+
+Dijkstra y Hoare lo pensaron para ponerlo en los lenguajes <F id="16_pap_1999_schmidt_monitor_object_pattern" en="p. 9" />. Java lo tiene. Todo objeto lleva un cerrojo, que cogen los métodos `synchronized`, y una variable de condición, con `wait`, `notify` y `notifyAll`. Una sola, así que en una cola como la nuestra hay que avisar siempre a todos, por lo que has visto hace un momento.
+
+La versión de Hoare tenía otra regla. Al avisar, el mutex pasaba directamente al avisado, que entraba en ese instante, y quien había avisado esperaba a que saliera. Entonces la primera versión de los paquetes, la que miraba una sola vez, está bien. Es el mismo programa con la otra regla:
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="si-hoare" />
+
+Lo que se le ha avisado sigue siendo verdad cuando despierta. Es más fácil de razonar, y a cambio hay que cambiar de hilo en cada aviso, y otra vez al terminar. Con la de Mesa el avisado entra cuando le toque, y el precio es un `while`.
+
+Un monitor protege cada método por separado. Si quieres sacar dos paquetes que tienen que ir juntos y llamas dos veces a `saca`, en medio puede colarse otro. Hace falta un método que saque dos.
+
+## Esperar a que lleguen todos
+
+<Desarrolla tema="barreras-y-latches" />
+
+Ocho hilos dibujan una animación, cada uno una franja. No pueden empezar una imagen hasta que esté entera la anterior. Necesitan un punto del que no pase nadie hasta que hayan llegado los ocho, y se llama <Define id="barrera-de-hilos">barrera</Define>.
+
+Parece fácil con un contador. Cada uno suma uno, el último lo pone a cero y avisa a todos, y los demás esperan a que valga cero.
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="barrera-facil.txt" />
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="barrera-facil" />
+
+El último no se ha parado al avisar. Ha dado otra vuelta, ha llegado otra vez a la barrera y ha sumado uno. Cuando los otros dos se despiertan ven un 1 y no un 0, y piensan que siguen en la misma ronda. Los tres esperan a que lleguen los demás.
+
+El contador se usa para dos rondas a la vez. Se arregla llevando la cuenta de las rondas, y que cada uno espere a que cambie la suya.
+
+<Codigo ejemplo="esperar-y-avisar/barrera" archivo="barrera.cpp" region="barrera" />
+
+El explorador no encuentra manera de pararla. En C++20 viene hecha, y también viene `std::latch`, que es de un solo uso. Cuenta hacia atrás y no se puede reiniciar, así que va bien para esperar a que unos cuantos hilos hayan terminado algo una vez.
+
+<Codigo ejemplo="esperar-y-avisar/barrera" archivo="barrera.cpp" region="latch" />
+
+Para ver que las barreras hacen su trabajo hemos medido cuántas rondas le llega a sacar el más rápido al más lento, con ocho hilos y diez mil rondas.
+
+<Salida ejemplo="esperar-y-avisar/barrera" paso="ejecutar" />
+
+## Dormir sobre la propia variable
+
+<Desarrolla tema="esperar-sobre-un-atomico" />
+
+Muchas veces lo que se espera cabe en un entero. Entonces no hacen falta el mutex ni la variable de condición. Así se hace una cuenta atrás como la de `std::latch`:
+
+<Codigo ejemplo="esperar-y-avisar/cuenta-atras" archivo="cuenta.cpp" region="cuenta-atras" />
+
+`faltan.wait(quedan)` duerme al hilo si `faltan` sigue valiendo `quedan`. En Linux acaba en un <T id="futex">`futex`</T>, y por la misma razón que allí no se pierde el aviso, porque comparar y dormirse son un paso. `notify_all` despierta a los que duermen, y solo hace falta cuando la cuenta llega a cero. Hay que tener cuidado con quién destruye el objeto. El que esperaba puede ver el 0 y marcharse antes de que el otro llame a `notify_all`, y si al marcharse se lleva la `CuentaAtras`, el aviso se da sobre una memoria que ya no es suya.
+
+El `wait` de C++ no vuelve hasta que ha visto otro valor. Si se despierta antes, compara y se vuelve a dormir él solo <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.5.8.2, párr. 30" />. Aun así hay un bucle alrededor, porque otro valor no quiere decir el que esperas. De cinco a cuatro también cambia. La función parecida que construye Mara Bos en Rust, más cerca del sistema, sí puede volver sin que haya cambiado nada <F id="10-2023-bos-building-locks" en="antes del apartado «Mutex»" />.
+
+Hay una cosa que `wait` no ve. Si la variable pasa de 0 a 1 y vuelve a 0 antes de que el dormido mire, para él no ha pasado nada, y puede seguir durmiendo <F id="07-spec-2023-wg21-cpp23-n4950" en="§33.5.6, párr. 1" />. Para esperar a que ocurra algo, y no a que algo esté de una manera, conviene un número que solo suba.
+
+## Muchos que leen y uno que escribe
+
+<Desarrolla tema="lectores-y-escritores" />
+
+Dos hilos que solo leen no se molestan. Con un mutex esperan igual. Un <Define id="cerrojo-de-lectores-y-escritores">cerrojo de lectores y escritores</Define> los deja pasar juntos, y solo deja fuera a los demás cuando alguien va a escribir.
+
+<Codigo ejemplo="esperar-y-avisar/lectores" archivo="lectores.h" region="lectores" />
+
+`shared_mutex` es el de la biblioteca. El nuestro es de los sencillos, y tiene un problema que se ve poniendo a ocho hilos a leer sin parar y pidiendo entrar a escribir. Contamos las lecturas que empiezan desde que lo pide hasta que entra.
+
+<Salida ejemplo="esperar-y-avisar/lectores" paso="ejecutar" />
+
+Hemos dejado de esperar al segundo. Para que entre quien escribe tiene que llegar un momento en que no lea nadie, y con ocho hilos siempre hay alguno que entra antes de que salga el último. El de la biblioteca de C hace lo mismo si no se le dice otra cosa.
+
+`el escritor, antes` cuenta también a los que quieren escribir, y si hay alguno ya no deja empezar a nadie más.
+
+<Codigo ejemplo="esperar-y-avisar/lectores" archivo="lectores.h" region="escritor-antes" />
+
+Al explorador se le puede preguntar si alguno se puede quedar sin su turno para siempre mientras los demás siguen. Con el primero contesta que le puede pasar a cualquiera de los dos. Con este, que a quien escribe ya no, y que a quien lee, sí:
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="escritor-antes" />
+
+Si siempre hay alguien escribiendo, los que leen no entran. Se ha cambiado quién paga.
+
+Lo que se gana es que a quien escribe ya no lo dejan fuera los que leen. Si hay dos que escriben, uno puede perder siempre contra el otro, y el explorador también lo encuentra. Además, el explorador da por hecho que quien intenta coger el mutex una y otra vez acaba cogiéndolo, y `std::mutex` no lo promete. Para que no espere nadie sin límite hay que respetar el orden de llegada, como con los tiquetes.
+
+### Cuando no compensa
+
+Con `shared_mutex` parece que ocho lectores irán ocho veces más rápido, y muchas veces no van más rápido que con un mutex <F id="03-libro-2023-ostep-31-threads-sema" en="p. 12" />. Para entrar hay que apuntarse en `leen` y para salir, borrarse. Son dos escrituras en la misma variable por cada lectura, y cada una se lleva la línea de caché de los demás, igual que con el mutex. Si lo que hay dentro son cuatro sumas, los que leen se pasan el tiempo quitándose el contador unos a otros.
+
+Compensa si dentro se está mucho más tiempo del que cuesta llevar la línea de un núcleo a otro, y si se escribe poco. Buscar en una tabla grande, por ejemplo.
+
+## Leer sin escribir en ningún sitio
+
+<Desarrolla tema="seqlock" />
+
+Para que los que leen no se estorben no pueden escribir nada. Entonces nadie sabe que están leyendo, y quien escribe no los puede esperar. Lo que se puede hacer es que quien lee se dé cuenta de que le han cambiado los datos a la mitad.
+
+Un <Define id="seqlock">seqlock</Define> lleva un número junto a los datos. Quien escribe le suma uno antes de empezar y otro al acabar, así que mientras es impar los datos están a medias.
+
+<Codigo ejemplo="esperar-y-avisar/seqlock" archivo="seqlock.h" region="escribe" />
+
+Quien lee mira el número, copia los datos y lo vuelve a mirar. Si era par y no ha cambiado, la copia vale. Si no, la tira y empieza otra vez <F id="mckenney-2026-perfbook" en="§9.4, p. 155 del PDF" />.
+
+<Codigo ejemplo="esperar-y-avisar/seqlock" archivo="seqlock.h" region="lee" />
+
+Un hilo escribe sin parar cuatro números iguales, y tres los leen. Primero copian sin mirar el número y después mirándolo. Una lectura está a medias si los cuatro no coinciden.
+
+<Salida ejemplo="esperar-y-avisar/seqlock" paso="a-medias" />
+
+Los intentos de más son muchos porque quien escribe no descansa. En un uso normal casi nunca hay que repetir. El núcleo de Linux guarda así los datos con los que se calcula la hora <F id="mckenney-2026-perfbook" en="§9.4, p. 155 del PDF" />, que cambian de vez en cuando y se consultan sin parar.
+
+Y para quien lee cuesta muy poco. Leer cuatro números sin nadie más, medido en <T id="lectura-modificacion-escritura">operaciones indivisibles</T>:
+
+<Salida ejemplo="esperar-y-avisar/seqlock" paso="cuanto" />
+
+Cuesta como una sola. Entrar y salir de un mutex libre cuesta casi tres, y el de lectores y escritores no lo mejora.
+
+<RayosX id="rx-seqlock-lector" />
+
+En un x86 son lecturas corrientes y dos comparaciones. Los datos son atómicos `relaxed` aunque no se sincronice nada con ellos, porque quien lee puede coincidir con quien escribe, y con variables corrientes eso sería una <T id="carrera-de-datos" adelanto="dos hilos tocan la misma variable a la vez, uno escribe, y nada los ordena">carrera de datos</T>. La valla de quien lee impide que la segunda mirada al número se adelante a las copias, y la de quien escribe, que los datos nuevos se vean antes que el número impar. Podrían hacerlo el procesador y el compilador. En <C id="acquire-y-release" /> verás por qué bastan.
+
+Tiene sus límites. Escribe uno solo a la vez, y si son varios necesitan además un cerrojo entre ellos. Lo que se copia puede estar a medias hasta que se comprueba, así que no se puede usar antes. Si dentro hay un puntero no vale, porque quien lee lo seguiría cuando a lo mejor ya se ha liberado lo que había al otro lado <F id="mckenney-2026-perfbook" en="p. 157 del PDF" />.
+
+## Girar un poco antes de dormir
+
+<Desarrolla tema="lo-que-cuesta-despertar" />
+
+Vuelve a la segunda tabla del capítulo. En cada ida y vuelta, la variable de condición duerme a los dos, y el atómico y el semáforo, a ninguno.
+
+La diferencia está en lo que se hace antes de dormir. En GCC 15, el `wait` de un atómico mira dieciséis veces antes de llamar al núcleo. Entre las doce primeras hace una pausa, y en las cuatro últimas cede el procesador. El semáforo usa lo mismo. Si el aviso llega en ese rato no se duerme nadie, y no hay dos llamadas al sistema ni dos cambios de hilo. La variable de condición de la biblioteca de C se duerme directamente.
+
+Es el cerrojo en dos fases de <C id="cerrojos" a="cuánto-girar" />, y vale la misma cuenta. Girar lo que cuesta dormir nunca sale a más del doble. Dieciséis vueltas son pocas, así que si el aviso tarda se pierde muy poco.
+
+Girar mucho sí sale caro. Este programa reparte cien veces un trabajo muy corto entre ocho hilos con OpenMP. Entre un trabajo y el siguiente el hilo principal duerme diez milisegundos, y los otros siete no tienen nada que hacer. A OpenMP se le puede decir cómo esperan, con `OMP_WAIT_POLICY` <F id="17-2024-openmp-6-0-spec" en="§4.3.3, p. 165 y 166 del PDF" />. Con `passive` se duermen:
+
+<Salida ejemplo="esperar-y-avisar/girar-de-mas" paso="pasiva" />
+
+Con `active` giran:
+
+<Salida ejemplo="esperar-y-avisar/girar-de-mas" paso="activa" />
+
+Es el mismo trabajo y el mismo resultado. <Epi c="observacion">Sin decirle nada, la biblioteca de GCC gira casi lo mismo en este ordenador.</Epi>
+
+<Salida ejemplo="esperar-y-avisar/girar-de-mas" paso="por-defecto" />
+
+Para un cálculo que no para ni un momento y tiene la máquina para él es lo mejor, porque los hilos ya están despiertos cuando llega el trabajo siguiente. En un portátil con batería, o con otros programas esperando su turno, son seis segundos de procesador que se han gastado en no hacer nada.
+
+## Con qué esperar
+
+<Comparativa titulo="Qué se espera y con qué">
+
+| Lo que se espera | Con qué |
+| --- | --- |
+| Que se cumpla algo que hay que mirar en varias variables | Un mutex y una variable de condición |
+| Que haya una unidad de algo, un hueco, un paquete o una conexión | Un semáforo |
+| Que un entero cambie | `wait` sobre un atómico |
+| Que lleguen todos, una vez | `std::latch` |
+| Que lleguen todos, en cada ronda | `std::barrier` |
+| Unos datos pequeños que cambian poco y se leen sin parar | Un seqlock |
+| Algo que va a pasar en menos de lo que cuesta dormirse | Girar |
+
+</Comparativa>
+
+## Ejercicios
+
+<Ejercicio id="cuando-avisar" titulo="Tres órdenes para avisar" tipo="lapiz">
+
+Un hilo pone `listo` a 1 y avisa. El otro espera como en la disección, con el mutex cogido y en un bucle. Di en cuáles de estas tres versiones puede quedarse dormido, y cómo:
+
+1. Coge el mutex, avisa, cambia `listo` y suelta el mutex.
+2. Coge el mutex, cambia `listo`, suelta el mutex y avisa.
+3. Cambia `listo` y avisa, sin coger el mutex.
+
+<Pista>
+
+En la primera, ¿puede el avisado mirar `listo` antes de que cambie?
+
+</Pista>
+
+<Solucion>
+
+Solo en la tercera.
+
+En la primera el aviso va antes que el cambio, pero el avisado necesita el mutex para mirar, y no lo tendrá hasta que el otro lo suelte. Para entonces `listo` ya vale 1.
+
+En la segunda el cambio está protegido. Si quien espera ha mirado antes del cambio, ya está dormido cuando llega el aviso, porque mirar y dormirse son un paso para quien necesita el mutex. Si mira después, ve el 1.
+
+En la tercera cabe todo entre la mirada y el sueño:
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="dato-fuera" />
+
+Que `listo` fuera un atómico no lo arreglaría. El hueco seguiría ahí.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuantos-hilos-hacen-falta" titulo="Un fallo que espera a que haya más hilos" tipo="lapiz">
+
+Con una sola variable de condición y `notify_one`, para que se duerman todos tiene que haber dormidos de las dos clases a la vez.
+
+1. ¿Qué tiene que haber en la cola cuando se duerme uno de los que recogen? ¿Y cuando se duerme uno de los que dejan?
+2. Con un hilo de cada clase, ¿se pueden quedar parados?
+3. Con una cola de dos sitios, prueba a mano con dos y dos. Después ejecuta `cuantos.py`, y busca en la tabla a partir de cuántos hilos falla.
+
+<Pista>
+
+Para pasar de la cola vacía a la llena, los que dejan tienen que entrar tantas veces como sitios haya, y cada entrada despierta a uno.
+
+</Pista>
+
+<Solucion>
+
+1. Vacía en el primer caso y llena en el segundo.
+2. No. Para que se duerma el segundo la cola tiene que haber pasado de vacía a llena, y al meter el primer paquete ya se ha avisado al único dormido.
+3. Con dos y dos no falla.
+
+<Salida ejemplo="esperar-y-avisar/explorar" paso="cuantos" />
+
+Se puede parar cuando los hilos son más del doble que los sitios, los repartas como los repartas. Lo hemos comprobado hasta con ocho sitios, que son diecisiete hilos. Cada paquete que entra o que sale despierta a uno, así que hace falta gente de sobra para que todos esos avisos se los lleven los que no pueden hacer nada con ellos.
+
+Con diecisiete hilos hace falta además una coincidencia muy larga. Ninguna prueba la va a encontrar por casualidad.
+
+El programa es corto porque el mutex lo simplifica todo. Quien lo coge no lo suelta hasta que se duerme o termina, así que basta con saber cuántos paquetes hay y cuántos duermen de cada clase:
+
+<Codigo ejemplo="esperar-y-avisar/explorar" archivo="cuantos.py" region="pasos" />
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="sacar-de-donde-no-hay" titulo="Sacar de donde no hay" tipo="instrumento">
+
+<Instrumento id="ins-bufer-acotado" escena="libre" />
+
+Pon un hilo que deja, dos que recogen, un solo sitio y `si` en lugar de `mientras`. Busca la secuencia en la que uno recoge de una cola vacía. Después busca otra en la que se dejen dos paquetes en el mismo sitio, y di cuántos hilos de cada clase has necesitado.
+
+<Pista>
+
+Hace falta que uno esté avisado y sin el mutex, y que otro de su misma clase llegue de fuera.
+
+</Pista>
+
+<Solucion>
+
+La primera es la del capítulo. Uno que recoge se duerme, el otro hilo deja un paquete y lo avisa, el segundo que recoge llega antes y se lo lleva, y el avisado sigue con la cola vacía.
+
+La segunda es la misma del otro lado, y hacen falta dos que dejen. Uno se duerme porque está lleno. El que recoge vacía el sitio y lo avisa. Antes de que coja el mutex llega el otro que deja y pone el suyo. El avisado no vuelve a mirar y pone otro encima.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="por-que-impar" titulo="Para qué sirve que sea impar" tipo="instrumento">
+
+<Instrumento id="ins-seqlock" escena="libre" />
+
+Quita de `intenta` la comprobación de que el número sea par y deja solo la de que no haya cambiado. Busca una lectura a medias que se dé por buena.
+
+<Pista>
+
+El que lee puede empezar y acabar mientras el que escribe está a la mitad.
+
+</Pista>
+
+<Solucion>
+
+Quien escribe pone el número en 7 y cambia dos de los cuatro datos. Entonces quien lee mira el número, 7, copia los cuatro y vuelve a mirarlo. Sigue siendo 7. No ha cambiado, y la copia tiene dos datos nuevos y dos viejos.
+
+Que no cambie quiere decir que durante la lectura no ha empezado ni acabado ninguna escritura. Que sea par, que tampoco había una en marcha.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="un-semaforo-a-mano" titulo="Un semáforo con un mutex y una condición" tipo="codigo">
+
+Escribe una clase `Semaforo` con `acquire` y `release`, sin usar los de la biblioteca ni atómicos. Pruébala como cerrojo, con cuatro hilos que suman en una variable corriente.
+
+Después piensa si se podría hacer al revés, una variable de condición con semáforos.
+
+<Pista>
+
+¿Qué pregunta hay que hacer antes de dormirse? ¿A cuántos hay que avisar cuando la cuenta sube en uno?
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="esperar-y-avisar/patrones" archivo="semaforo.cpp" region="semaforo" />
+
+<Salida ejemplo="esperar-y-avisar/patrones" paso="semaforo" />
+
+Se avisa a uno, porque hay una unidad para uno. Sin el bucle, el avisado podría encontrarse un 0 si alguien de fuera se la lleva antes, y dejaría la cuenta en −1.
+
+Al revés es mucho más difícil. El semáforo se acuerda de los avisos y la variable de condición no tiene que hacerlo. Si se avisa y no espera nadie, la V deja un 1 para alguien que llegue dentro de una hora. Hay que saber cuántos esperan, y entonces el que llega después del aviso puede llevarse el que era para otro que ya estaba. Gente con mucha experiencia lo intentó en Windows, y salieron muchos fallos distintos <F id="03-libro-2023-ostep-31-threads-sema" en="p. 17" />.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="con-que-esperarias" titulo="Con qué esperarías" tipo="diseno">
+
+Elige con qué se espera en cada caso y di qué puede salir mal con lo primero que se te ocurre.
+
+1. Un editor guarda el documento en otro hilo. Al cerrar la ventana hay que esperar a que acabe, si es que estaba guardando.
+2. Un servidor recibe peticiones y las reparte entre dieciséis hilos. A veces llegan diez mil de golpe.
+3. Una simulación reparte cada paso entre ocho hilos y da mil pasos por segundo, sin parar, en un ordenador que no hace otra cosa.
+4. La temperatura y la presión de un sensor cambian juntas diez veces por segundo, y las leen doscientos hilos.
+5. Un programa consulta una tabla de un millón de nombres. Cada consulta recorre una parte grande, y una vez al día la tabla se cambia entera.
+
+<Solucion>
+
+1. Un `bool` protegido por un mutex y una variable de condición, o un atómico con `wait`. Lo primero que se ocurre es que el otro hilo avise al acabar, y si ya había acabado, la ventana no se cierra nunca.
+2. Una cola con límite. Sin él, las diez mil caben y las siguientes también, hasta que se acaba la memoria. Con límite hay que decidir qué hace quien recibe cuando está llena, esperar o contestar que no puede.
+3. Una barrera, y aquí conviene que gire. Los avisos llegan cada milisegundo o antes, y nadie más quiere esos procesadores. Con un contador hecho a mano aparece el fallo de las dos rondas.
+4. Un seqlock. Son pocos datos, sin punteros, y casi siempre se leen a la primera. Con un atómico para cada una saldría de vez en cuando la temperatura de ahora con la presión de antes. Con un `shared_mutex`, doscientos hilos se pelearían por el contador.
+5. Un cerrojo de lectores y escritores. La consulta es larga, y el coste de apuntarse no se nota. Hay que mirar que quien cambia la tabla acabe entrando. Otra posibilidad es preparar la tabla nueva aparte y cambiar solo un puntero, y entonces lo difícil es saber cuándo se puede borrar la vieja. De eso trata <C id="reciclar-memoria-compartida" />.
+
+</Solucion>
+</Ejercicio>

@@ -1,0 +1,42 @@
+{
+  "id": "clases/desde-dentro",
+  "titulo": "La clase que rompe su propia invariante",
+  "archivos": [
+    "fraccion.hpp",
+    "desborda.cpp",
+    "arreglada.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Repartir entre 65 536",
+      "orden": "g++ -std=c++23 -Wall -Wextra desborda.cpp -o desborda && ./desborda",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    },
+    {
+      "id": "detector",
+      "titulo": "Lo mismo, con el detector",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -fsanitize=undefined -fno-sanitize-recover=signed-integer-overflow desborda.cpp -o desborda && ./desborda",
+      "espera": {
+        "clase": "detectado-por",
+        "herramienta": "undefined",
+        "aviso": "signed integer overflow"
+      }
+    },
+    {
+      "id": "arreglada",
+      "titulo": "Comprobar antes de guardar",
+      "orden": "g++ -std=c++23 -Wall -Wextra arreglada.cpp -o arreglada && ./arreglada",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "sigue en 65536"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

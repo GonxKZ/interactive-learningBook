@@ -345,7 +345,7 @@ const banco = ({ leidos, escrito }: Momento): readonly Solido[] => [
       ...(enUso ? { luz: 0.5 } : {}),
       aparte: [0, VUELO + fila * 0.5, 0],
       turno: 0.4,
-      impresos: enCodigo(nombre, 0.38),
+      impresos: enCodigo(nombre, 0.41),
     };
   }),
 ];

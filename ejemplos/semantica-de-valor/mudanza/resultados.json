@@ -1,0 +1,29 @@
+{
+  "id": "semantica-de-valor/mudanza",
+  "huella": "fcf445c3053825de2f622822fc48eeb9d6428822b59dd6da5d78cb734166c2d8",
+  "huellas": {
+    "manifiesto": "94d2233d5e8b02f259078f1abf5d2c7ace867f2193dfef9bcdffc7d2994d3904",
+    "archivos": [
+      {
+        "nombre": "mudar.cpp",
+        "huella": "3ab0a4c87624594e2ba700238b665d323ede30379357626e15b6f26cb7ade583"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:56:00.218Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -Wall -Wextra mudar.cpp -o mudar && ./mudar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Nota               pide memoria 1011 veces\nNotaConDestructor  pide memoria 2034 veces\n",
+      "errores": ""
+    }
+  ]
+}

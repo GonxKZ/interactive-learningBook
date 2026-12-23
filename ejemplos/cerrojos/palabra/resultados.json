@@ -1,0 +1,29 @@
+{
+  "id": "cerrojos/palabra",
+  "huella": "cfc3dfc033bfa217e6b6a79a37f76217075f4cdfd9ff87e2b2f49af3c7f25b3c",
+  "huellas": {
+    "manifiesto": "7aa5b67c0c77beb1a18f2a06ec0387fbdb21d3650ed7f11a474705995cbd84a2",
+    "archivos": [
+      {
+        "nombre": "palabra.cpp",
+        "huella": "fac27594ce9d2a20883f00c56b7ab2b736fe9a2d3ca80227dcd3b0c987c56d4f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:38:36.383Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra palabra.cpp -o palabra && ./palabra",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "vale 7 y no 5: no se duerme\ndespertar a 2: 2\ndespertar a todos: 1\ndespertar a todos: 0\nla palabra vale 7\n",
+      "errores": ""
+    }
+  ]
+}

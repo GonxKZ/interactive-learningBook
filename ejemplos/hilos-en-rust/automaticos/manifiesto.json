@@ -1,0 +1,31 @@
+{
+  "id": "hilos-en-rust/automaticos",
+  "titulo": "Un puntero crudo dentro",
+  "archivos": [
+    "puntero.rs",
+    "con-promesa.rs"
+  ],
+  "pasos": [
+    {
+      "id": "puntero",
+      "titulo": "Mandarla a otro hilo",
+      "orden": "rustc --edition 2024 puntero.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0277]"
+      }
+    },
+    {
+      "id": "con-promesa",
+      "titulo": "Con la promesa escrita",
+      "orden": "rustc --edition 2024 con-promesa.rs && ./con-promesa",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "suman 7000"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

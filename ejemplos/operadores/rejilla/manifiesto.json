@@ -1,0 +1,42 @@
+{
+  "id": "operadores/rejilla",
+  "titulo": "Fila y columna entre corchetes",
+  "archivos": [
+    "rejilla.cpp",
+    "coma.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "Una rejilla de cuatro por ocho",
+      "orden": "g++ -std=c++23 -Wall -Wextra rejilla.cpp -o rejilla && ./rejilla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "37.5 0"
+        }
+      }
+    },
+    {
+      "id": "coma",
+      "titulo": "Lo mismo con un array, en C++17",
+      "orden": "g++ -std=c++17 -w coma.cpp -o coma && ./coma",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "50"
+        }
+      }
+    },
+    {
+      "id": "coma-aviso",
+      "titulo": "En C++23",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -c coma.cpp",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "changed meaning in C++23"
+      }
+    }
+  ],
+  "determinista": true
+}

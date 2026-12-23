@@ -1,0 +1,11 @@
+{
+  "id": "patrones-clasicos-de-estructura/apoderados",
+  "titulo": "Objetos que están en lugar de otros",
+  "archivos": ["retratos.cpp", "puntero.cpp", "puntero.sh", "cerrojo.cpp"],
+  "pasos": [
+    { "id": "retratos", "titulo": "Cien retratos que se cargan cuando hacen falta", "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror retratos.cpp -o retratos && ./retratos", "espera": { "clase": "exito", "salida": { "contiene": "aplazados" } }, "limites": { "segundos": 600 } },
+    { "id": "puntero", "titulo": "La misma lectura con tres punteros", "orden": "bash puntero.sh", "espera": { "clase": "exito", "salida": { "contiene": "unique_ptr" } }, "limites": { "segundos": 600 } },
+    { "id": "cerrojo", "titulo": "Un puntero que cierra y abre", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror cerrojo.cpp -o cerrojo && ./cerrojo", "espera": { "clase": "exito", "salida": { "contiene": "abre" } }, "limites": { "segundos": 600 } }
+  ],
+  "determinista": true
+}

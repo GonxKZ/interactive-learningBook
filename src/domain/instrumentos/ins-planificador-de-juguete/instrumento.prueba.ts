@@ -182,7 +182,7 @@ describe('lo que se lee al señalar cada pieza', () => {
         { nombre: 'Lo más que ha esperado', valor: '1 ms' },
         { nombre: 'Trabajos acabados', valor: '0' },
       ],
-      partes: ['tarea-2/trabajo', 'tarea-2/vencidas'],
+      partes: ['tarea-2/trabajo', 'tarea-2/vencidas', 'tarea-2/historia'],
       relaciones: [{ hacia: 'tarea-1', explicacion: 'Corre «motor», que tiene prioridad 2. Esta tiene 1.' }],
     });
     expect(leer(estado, 'tarea-2/vencidas')).toEqual([
@@ -246,7 +246,14 @@ describe('las preguntas de las escenas', () => {
     if (bucle === undefined) throw new Error('la escena no tiene final');
     const con = (diario: readonly (readonly [tarea: number, desde: number, hasta: number])[]): Estado => ({
       ...bucle,
-      diario: diario.map(([tarea, desde, hasta], reparto) => ({ tarea, desde, hasta, reparto })),
+      diario: diario.map(([tarea, desde, hasta], reparto) => ({
+        tarea,
+        desde,
+        hasta,
+        reparto,
+        tocaba: 0,
+        fin: null,
+      })),
     });
     const seguido = con([
       [1, 0, 12],

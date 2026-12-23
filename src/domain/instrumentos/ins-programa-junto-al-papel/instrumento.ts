@@ -37,6 +37,8 @@ const HASTA_BUSCAR: readonly Accion[] = [
 
 /** Todo el programa, sentencia a sentencia. */
 const ENTERO = 912;
+/** Hasta que rebota C, que es la primera, y `main` lo apunta en `rebotes`. */
+const HASTA_EL_PRIMER_REBOTE = 254;
 
 const C = 2;
 const dondeEsta = ({ estado }: { readonly estado: Estado }): number =>
@@ -87,7 +89,7 @@ const escenarios: readonly [
     titulo: 'Del principio, sentencia a sentencia',
     invitacion: 'Antes de cada avance, di qué va a cambiar en la hoja. Después compruébalo.',
     configuracion: DESDE_EL_PRINCIPIO,
-    horizonte: ENTERO,
+    horizonte: HASTA_EL_PRIMER_REBOTE,
     fotogramas: [0, 6, 8],
   },
   {

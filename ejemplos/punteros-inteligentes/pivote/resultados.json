@@ -1,0 +1,29 @@
+{
+  "id": "punteros-inteligentes/pivote",
+  "huella": "587fd3761db84c7546708062b0a9b04f1cab10972ddc0a048a0c136b41fabf36",
+  "huellas": {
+    "manifiesto": "2d0d409774aff8f2e2331a8278eb0e457c4186a5af74a11c705752adff99ee9a",
+    "archivos": [
+      {
+        "nombre": "pivote.cpp",
+        "huella": "34cd79a8004854b06da8029a4c3ae2b7c3aac8b832f4dbc19ae7638690f56296"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:36:23.076Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "g++ -std=c++98 -w pivote.cpp -o pivote && ./pivote",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1 menores que el del medio\n1 nada 3 \n",
+      "errores": ""
+    }
+  ]
+}

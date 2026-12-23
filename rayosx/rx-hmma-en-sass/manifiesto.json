@@ -1,0 +1,16 @@
+{
+  "id": "rx-hmma-en-sass",
+  "titulo": "Cuatro productos de matrices por vuelta, en PTX y en SASS",
+  "archivo": "encadenar.cu",
+  "region": "bucle",
+  "capas": [
+    {
+      "id": "ptx",
+      "genera": "ptx"
+    },
+    {
+      "id": "sass",
+      "genera": "sass"
+    }
+  ]
+}

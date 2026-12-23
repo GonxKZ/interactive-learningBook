@@ -1,0 +1,31 @@
+{
+  "id": "hilos-en-rust/capturar",
+  "titulo": "Prestar a otro hilo",
+  "archivos": [
+    "prestar.rs",
+    "ambito.rs"
+  ],
+  "pasos": [
+    {
+      "id": "prestar",
+      "titulo": "Con spawn",
+      "orden": "rustc --edition 2024 prestar.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0373]"
+      }
+    },
+    {
+      "id": "ambito",
+      "titulo": "Con scope",
+      "orden": "rustc --edition 2024 ambito.rs && ./ambito",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "[8, 7, 10, 9, 11]"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

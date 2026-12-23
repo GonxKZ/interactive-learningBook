@@ -1,0 +1,32 @@
+{
+  "id": "funciones/cuentas",
+  "titulo": "Tres variables que cuentan llamadas",
+  "archivos": [
+    "cuentas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "titulo": "En los dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuentas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otro: 1 3 1 3"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "En Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuentas.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "otro: 1 3 1 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

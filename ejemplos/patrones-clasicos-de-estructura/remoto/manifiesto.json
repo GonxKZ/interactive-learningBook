@@ -1,0 +1,10 @@
+{
+  "id": "patrones-clasicos-de-estructura/remoto",
+  "titulo": "Una tienda que finge estar aquí",
+  "archivos": ["tienda.py"],
+  "pasos": [
+    { "id": "catalogo", "titulo": "Enseñar doscientos precios", "orden": "python3 tienda.py catalogo", "espera": { "clase": "exito", "salida": { "contiene": "todos juntos" } }, "limites": { "segundos": 600 } },
+    { "id": "compra", "titulo": "Comprar cuando se pierde una respuesta", "orden": "python3 tienda.py compra", "espera": { "clase": "exito", "salida": { "contiene": "con un recibo" } }, "limites": { "segundos": 600 } }
+  ],
+  "determinista": true
+}

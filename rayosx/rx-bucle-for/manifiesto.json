@@ -20,7 +20,7 @@
     {
       "capa": "sin-optimizar",
       "de": "s += v[i];",
-      "contiene": "addq",
+      "contiene": "addq %rax, -16(%rbp)",
       "texto": "La suma se hace en la memoria, en el sitio de s."
     },
     {

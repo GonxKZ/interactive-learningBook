@@ -1,0 +1,37 @@
+{
+  "id": "categorias-de-valor/carta",
+  "huella": "2e837b9db124a191e02995d28874ade19c329a9405fad1728e6bb1a7ef8991ed",
+  "huellas": {
+    "manifiesto": "34cb35ad889fa133c69b22e301baa921d6ade40dbe321678b6cffc864f350c7f",
+    "archivos": [
+      {
+        "nombre": "carta.cpp",
+        "huella": "2b9d9a17393cc1ab53cbec4f2ad1651d8abf13edb77b7636b9e4293daa2f67f4"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:30:14.931Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -g -fsanitize=address carta.cpp -o carta && ./carta",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "=================================================================\n==‹pid›==ERROR: AddressSanitizer: heap-use-after-free on address ‹A› at pc ‹B› bp ‹C› sp ‹C-0x848›\nREAD of size 50 at ‹A› thread T0\n    #0 ‹B-0x1› in fwrite ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1151\n    #1 ‹D› in std::basic_ostream<char, std::char_traits<char> >& std::__ostream_insert<char, std::char_traits<char> >(std::basic_ostream<char, std::char_traits<char> >&, char const*, long) (/usr/lib/x86_64-linux-gnu/libstdc++.so.6+0x162d9b) (BuildId: 6e43dbb0e9d32cd2002b99299d3933660ae33169)\n    #2 ‹E› in main carta.cpp:35\n    #3 ‹F› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #4 ‹F+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #5 ‹E-0x309› in _start (carta+0x2384) (BuildId: 98a121fad073e3b0961b72ddb7b2420f517d1f66)\n\n‹A› is located 0 bytes inside of 51-byte region [‹A›,‹A+0x33›)\nfreed by thread T0 here:\n    #0 ‹G› in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:190\n    #1 ‹E+0x198b› in std::__new_allocator<char>::deallocate(char*, unsigned long) /usr/include/c++/15/bits/new_allocator.h:172\n    #2 ‹E+0x152e› in std::allocator<char>::deallocate(char*, unsigned long) /usr/include/c++/15/bits/allocator.h:215\n    #3 ‹E+0x152e› in std::allocator_traits<std::allocator<char> >::deallocate(std::allocator<char>&, char*, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:649\n    #4 ‹E+0x152e› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_destroy(unsigned long) /usr/include/c++/15/bits/basic_string.h:305\n    #5 ‹E+0xeb5› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_dispose() /usr/include/c++/15/bits/basic_string.h:299\n    #6 ‹E+0x832› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::~basic_string() /usr/include/c++/15/bits/basic_string.h:896\n    #7 ‹E+0x3d2› in Carta::~Carta() carta.cpp:7\n    #8 ‹E-0x2d› in main carta.cpp:34\n    #9 ‹F› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #10 ‹F+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #11 ‹E-0x309› in _start (carta+0x2384) (BuildId: 98a121fad073e3b0961b72ddb7b2420f517d1f66)\n\npreviously allocated by thread T0 here:\n    #0 ‹G-0x1160› in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:109\n    #1 ‹E+0x19e2› in std::__new_allocator<char>::allocate(unsigned long, void const*) /usr/include/c++/15/bits/new_allocator.h:151\n    #2 ‹E+0x18f5› in std::allocator<char>::allocate(unsigned long) /usr/include/c++/15/bits/allocator.h:203\n    #3 ‹E+0x18f5› in std::allocator_traits<std::allocator<char> >::allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/alloc_traits.h:614\n    #4 ‹E+0x18f5› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_S_allocate(std::allocator<char>&, unsigned long) /usr/include/c++/15/bits/basic_string.h:142\n    #5 ‹E+0x16ae› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_create(unsigned long&, unsigned long) /usr/include/c++/15/bits/basic_string.tcc:164\n    #6 ‹E+0x1264› in void std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_construct<char const*>(char const*, char const*, std::forward_iterator_tag) /usr/include/c++/15/bits/basic_string.tcc:235\n    #7 ‹E+0xd19› in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string<std::allocator<char> >(char const*, std::allocator<char> const&) /usr/include/c++/15/bits/basic_string.h:714\n    #8 ‹E-0x17b› in escribir() carta.cpp:31\n    #9 ‹E-0x4c› in main carta.cpp:34\n    #10 ‹F› in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59\n    #11 ‹F+0x117› in __libc_start_main_impl ../csu/libc-start.c:360\n    #12 ‹E-0x309› in _start (carta+0x2384) (BuildId: 98a121fad073e3b0961b72ddb7b2420f517d1f66)\n\nSUMMARY: AddressSanitizer: heap-use-after-free (/usr/lib/x86_64-linux-gnu/libstdc++.so.6+0x162d9b) (BuildId: 6e43dbb0e9d32cd2002b99299d3933660ae33169) in std::basic_ostream<char, std::char_traits<char> >& std::__ostream_insert<char, std::char_traits<char> >(std::basic_ostream<char, std::char_traits<char> >&, char const*, long)\nShadow bytes around the buggy address:\n  ‹A-0x2a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x220›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x1a0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0x120›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  ‹A-0xa0›: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>‹A-0x20›: fa fa fa fa[fd]fd fd fd fd fd fd fa fa fa fa fa\n  ‹A+0x60›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0xe0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x160›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x1e0›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\n  ‹A+0x260›: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==‹pid›==ABORTING\n"
+    },
+    {
+      "id": "dos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -DDOS -g -fsanitize=address carta.cpp -o carta && ./carta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Querida Ada, te escribo desde un puerto del norte.\n",
+      "errores": ""
+    }
+  ]
+}

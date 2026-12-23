@@ -4,6 +4,8 @@
  */
 import type { Cita, IdEcuacion } from '../compartido/identificadores.ts';
 
+export type Unidad = string | readonly [una: string, varias: string] | null;
+
 export interface Simbolo {
   /** Nombre con el que `calcular` lo recibe. */
   readonly id: string;
@@ -13,8 +15,8 @@ export interface Simbolo {
   /** Cómo se dice en voz alta: «ge sub pe». */
   readonly seLee: string;
   readonly queEs: string;
-  /** `null` si es una proporción o un recuento sin unidad. */
-  readonly unidad: string | null;
+  /** `null` si es una proporción o un recuento sin unidad. Si cambia con el número, las dos: `['página', 'páginas']`. */
+  readonly unidad: Unidad;
   readonly minimo: number;
   readonly maximo: number;
   readonly paso: number;
@@ -30,7 +32,15 @@ export interface Ecuacion {
   /** La fórmula entera, leída como una frase. */
   readonly seLee: string;
   readonly simbolos: readonly [Simbolo, ...Simbolo[]];
-  readonly resultado: Pick<Simbolo, 'tex' | 'nombre' | 'seLee' | 'unidad' | 'queEs'>;
+  readonly resultado: Pick<Simbolo, 'tex' | 'nombre' | 'seLee' | 'unidad' | 'queEs'> & {
+    /** Cómo se mide la altura de las curvas. De diez en diez si el resultado recorre muchos órdenes de magnitud. */
+    readonly escala?: Simbolo['escala'];
+  };
+  /**
+   * En la línea con números, cada valor lleva su unidad. Hace falta cuando las unidades esconden un factor: con
+   * milisegundos y megabytes por segundo, los números solos no dan el resultado.
+   */
+  readonly unidadesDentro?: boolean;
   readonly calcular: (valores: Readonly<Record<string, number>>) => number;
   /** Un caso con números pequeños, resuelto a mano paso a paso. */
   readonly ejemplo: {

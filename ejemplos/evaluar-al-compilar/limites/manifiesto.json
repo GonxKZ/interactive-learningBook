@@ -1,0 +1,34 @@
+{
+  "id": "evaluar-al-compilar/limites",
+  "titulo": "Hasta dónde llega el evaluador",
+  "archivos": [
+    "vueltas.cpp",
+    "hondo.cpp",
+    "probar.sh"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Los topes de GCC",
+      "orden": "COMPILADOR=g++ BUSCA='(loop|evaluation depth).*exceeds.* of [0-9]+' bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "262144: compila"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Los topes de Clang",
+      "orden": "COMPILADOR=clang++ BUSCA='evaluation (hit|exceeded).*' bash probar.sh",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000000: compila"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

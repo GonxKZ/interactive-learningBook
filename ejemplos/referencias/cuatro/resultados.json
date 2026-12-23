@@ -1,0 +1,58 @@
+{
+  "id": "referencias/cuatro",
+  "huella": "ac4219954f015ddf1c0e01fdea2b936d245c73bdd1301f4ece1f5129a3787647",
+  "huellas": {
+    "manifiesto": "372ab4b2f6dfa9e338949af41d30b98d5e65041efd1e5a992e4b38d8b6d6e993",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "c18241d6254c2a4dd5793a8bdf005ce4cda099f877eb2bdcc936dfb92dfa6070"
+      },
+      {
+        "nombre": "prohibido.cpp",
+        "huella": "672ebec536e97663c5864483b8c2334ac34a74d427f6b77b546d1a9c53ecc71e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T06:48:50.648Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 20\nel puntero avanza 4\nla dirección, 1\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8 20\nel puntero avanza 4\nla dirección, 1\n",
+      "errores": ""
+    },
+    {
+      "id": "prohibido",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c prohibido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibido.cpp:4:7: error: cannot declare pointer to ‘int&’\n    4 | int&* puntero_a_referencia;\n      |       ^~~~~~~~~~~~~~~~~~~~\nprohibido.cpp:5:6: error: declaration of ‘array_de_referencias’ as array of references\n    5 | int& array_de_referencias[3] = {n, n, n};\n      |      ^~~~~~~~~~~~~~~~~~~~\nprohibido.cpp:6:8: error: cannot declare reference to ‘int&’, which is not a typedef or a template type argument\n    6 | int& & referencia_a_referencia = r;\n      |        ^~~~~~~~~~~~~~~~~~~~~~~\nprohibido.cpp:7:6: error: ‘sin_nada’ declared as reference but not initialized\n    7 | int& sin_nada;\n      |      ^~~~~~~~\n"
+    },
+    {
+      "id": "prohibido-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c prohibido.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "prohibido.cpp:4:5: error: 'puntero_a_referencia' declared as a pointer to a reference of type 'int &'\n    4 | int&* puntero_a_referencia;\n      |     ^\nprohibido.cpp:5:26: error: 'array_de_referencias' declared as array of references of type 'int &'\n    5 | int& array_de_referencias[3] = {n, n, n};\n      |                          ^\nprohibido.cpp:6:6: error: 'referencia_a_referencia' declared as a reference to a reference\n    6 | int& & referencia_a_referencia = r;\n      |      ^\nprohibido.cpp:7:6: error: declaration of reference variable 'sin_nada' requires an initializer\n    7 | int& sin_nada;\n      |      ^~~~~~~~\n4 errors generated.\n"
+    }
+  ]
+}

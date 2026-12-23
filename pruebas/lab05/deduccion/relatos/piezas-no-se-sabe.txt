@@ -1,0 +1,83 @@
+template <class T> void f(T x, std::string y);
+f(i, s);
+
+linea · La línea = 0 de 6 pasos
+  `f(i, s);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> void f(T x, std::string y)` = 0 de 6 pasos
+    Tiene un hueco: `T`.
+    pareja-1-1 · `T x` sobre `i` = Sin encajar
+      `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int` = Sin apoyar
+        El molde todavía no ha llegado a esta capa.
+    pareja-1-2 · `std::string y` sobre `s` = Sin encajar
+      `s` es un lvalue de tipo `S`. Se pone `std::string` encima de `S`.
+      → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
+    hueco-1-1 · El hueco `T` = Vacío
+      Es un tipo que hay que averiguar. Se decide cuando han hablado todas las parejas.
+    funcion-1 · Lo que sale del molde = Sin escribir
+      Con los huecos llenos, la plantilla se convierte en una función de verdad.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `i` en `T x` = Sin pasar
+      Se mira cuando la función ya tiene sus tipos.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-2 · `s` en `std::string y` = Sin pasar
+      Se mira cuando la función ya tiene sus tipos.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+──
+
+linea · La línea = 3 de 6 pasos
+  `f(i, s);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> void f(T x, std::string y)` = 3 de 6 pasos
+    Tiene un hueco: `T`.
+    pareja-1-1 · `T x` sobre `i` = Encaja
+      `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `std::string y` sobre `s` = Sin huecos
+      `s` es un lvalue de tipo `S`. Se pone `std::string` encima de `S`.
+      → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
+    hueco-1-1 · El hueco `T` = `int`
+      De `T` solo habla una pareja, y dice `int`.
+    funcion-1 · Lo que sale del molde = Sin escribir
+      Con los huecos llenos, la plantilla se convierte en una función de verdad.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `i` en `T x` = Sin pasar
+      Se mira cuando la función ya tiene sus tipos.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-2 · `s` en `std::string y` = Sin pasar
+      Se mira cuando la función ya tiene sus tipos.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+
+──
+
+linea · La línea = La mesa no lo sabe
+  `f(i, s);`. El compilador compara cada parámetro con su argumento para saber qué va en los huecos de la plantilla.
+  molde-1 · `template <class T> void f(T x, std::string y)` = La mesa no lo sabe
+    Tiene un hueco: `T`. Esta mesa no sabe si un `S` se convierte en `std::string`.
+    pareja-1-1 · `T x` sobre `i` = Encaja
+      `i` es un lvalue de tipo `int`. Se pone `T` encima de `int`.
+      → habla hueco-1-1: El parámetro nombra este hueco.
+      → precede llegada-1-1: Primero se deduce, y después se mira si el argumento llega.
+      capa-1-1-1 · `T` sobre `int` = `T = int`
+        `T` sobre `int`. El hueco se queda con lo que hay debajo: `int`. Lo dice `[temp.deduct.type]` ¶8.
+        → dice hueco-1-1: De aquí sale lo que va en ese hueco.
+    pareja-1-2 · `std::string y` sobre `s` = Sin huecos
+      `s` es un lvalue de tipo `S`. Se pone `std::string` encima de `S`.
+      → precede llegada-1-2: Primero se deduce, y después se mira si el argumento llega.
+    hueco-1-1 · El hueco `T` = `int`
+      De `T` solo habla una pareja, y dice `int`.
+    funcion-1 · Lo que sale del molde = `f(int, std::string)`
+      Con `T = int`, los parámetros quedan así: `f(int, std::string)`.
+      → necesita hueco-1-1: Lleva puesto lo que hay en este hueco.
+    llegada-1-1 · `i` en `T x` = Llega
+      `i` llega a `int` tal como es.
+      → necesita funcion-1: El parámetro es uno de los de esta función.
+    llegada-1-2 · `s` en `std::string y` = La mesa no lo sabe
+      Esta mesa no sabe si un `S` se convierte en `std::string`.
+      → necesita funcion-1: El parámetro es uno de los de esta función.

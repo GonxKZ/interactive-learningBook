@@ -1,0 +1,78 @@
+{
+  "id": "corutinas/compilador",
+  "huella": "78fd7e83bc9b2b8f5e6fa4df8ded7aeab1985d2df019129f0f828f9e9a91663a",
+  "huellas": {
+    "manifiesto": "91947cb30687df1268f95ce2408eaac49dcfe20273f65cc3e4b254768dc60af9",
+    "archivos": [
+      {
+        "nombre": "cuenta.cpp",
+        "huella": "25bd7fea4024d480044ed5d0def17d14c7499400526f8b741ecab921405895fe"
+      },
+      {
+        "nombre": "vivas.cpp",
+        "huella": "d093900571ac3f66c9b7cca9aed117124648d41d3ee75ece4fc7cf58ef886b6f"
+      },
+      {
+        "nombre": "trozo.awk",
+        "huella": "0fde96ac052125e64b5f2cddc9f3b14c8512546f60a6fe62184daac50dc2343d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:13:31.794Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "g++ -std=c++23 -O2 cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el marco pide 40 bytes\n0 1 2 \n",
+      "errores": ""
+    },
+    {
+      "id": "ensamblador",
+      "orden": "g++ -std=c++23 -O2 -fcf-protection=none -fno-asynchronous-unwind-tables -S cuenta.cpp -o - | c++filt | awk -f trozo.awk",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": ".L2:\n\tcmpw\t$4, %ax\n\tje\t.L5\n\tja\t.L6\n\ttestw\t%ax, %ax\n\tje\t.L7\n.L5:\n\tmovl\t32(%rdi), %eax\n\taddl\t$1, %eax\n\tmovl\t%eax, 32(%rdi)\n\tcmpl\t%eax, 20(%rdi)\n\tjle\t.L23\n.L12:\n\tmovl\t$4, %edx\n\tmovl\t%eax, 16(%rdi)\n\tmovw\t%dx, 24(%rdi)\n\tret\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "clang++ -std=c++23 -O0 cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el marco pide 32 bytes\n0 1 2 \n",
+      "errores": ""
+    },
+    {
+      "id": "clang-optimizado",
+      "orden": "clang++ -std=c++23 -O2 cuenta.cpp -o cuenta && ./cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "0 1 2 \n",
+      "errores": ""
+    },
+    {
+      "id": "vivas-gcc",
+      "orden": "g++ -std=c++23 -O2 vivas.cpp -o vivas && ./vivas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "1040 bytes\nsuman 7000\n1040 bytes\nsuman 7000\n1032 bytes\nel último es 7\n",
+      "errores": ""
+    },
+    {
+      "id": "vivas-clang",
+      "orden": "clang++ -std=c++23 -O2 vivas.cpp -o vivas && ./vivas",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "24 bytes\nsuman 7000\n1032 bytes\nsuman 7000\n1032 bytes\nel último es 7\n",
+      "errores": ""
+    }
+  ]
+}

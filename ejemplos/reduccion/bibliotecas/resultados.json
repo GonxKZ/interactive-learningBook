@@ -1,0 +1,30 @@
+{
+  "id": "reduccion/bibliotecas",
+  "huella": "9ff23b17315243c8cb0bab24753e8554ba7f842c5cf0d40d91acbf7cefbcc1c2",
+  "huellas": {
+    "manifiesto": "9e4f1130f4aab1ea667ce62215187af6f5901821b66c5301cf01fcfadc830dcb",
+    "archivos": [
+      {
+        "nombre": "sumar.cu",
+        "huella": "39bdf65c8f7d2ad562aa73fcb97ffc224af4ceb2bae8dcf7fd85ca2608935bb7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T03:13:01.999Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sumar.cu -o sumar && ./sumar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "Thrust: 301989876\nCUB: 301989876, con 4607 bytes de hueco\n",
+      "errores": ""
+    }
+  ]
+}

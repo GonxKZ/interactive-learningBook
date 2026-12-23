@@ -1,0 +1,30 @@
+{
+  "id": "evaluar-al-compilar/caminos",
+  "titulo": "El evaluador solo mira por donde pasa",
+  "archivos": [
+    "media.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "bien",
+      "titulo": "Compila",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o p && ./p uno dos tres",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "7"
+        }
+      }
+    },
+    {
+      "id": "cero",
+      "titulo": "Y con cero notas",
+      "orden": "g++ -std=c++23 -Wall -Wextra media.cpp -o p && ./p",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGFPE"
+      }
+    }
+  ],
+  "determinista": true
+}

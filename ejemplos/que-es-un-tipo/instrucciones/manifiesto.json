@@ -1,0 +1,32 @@
+{
+  "id": "que-es-un-tipo/instrucciones",
+  "titulo": "Las instrucciones que salen de la misma cuenta con cuatro tipos",
+  "archivos": [
+    "cuentas.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "Con GCC, optimizando",
+      "orden": "g++ -std=c++23 -O2 -S -fcf-protection=none -o - cuentas.cpp | c++filt | grep -vE '^\\s*\\.|^\\.'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulsd"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Con Clang, optimizando",
+      "orden": "clang++ -std=c++23 -O2 -S -o - cuentas.cpp | c++filt | sed 's/ *#.*//' | grep -vE '^\\s*\\.|^\\.|^$'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "mulsd"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

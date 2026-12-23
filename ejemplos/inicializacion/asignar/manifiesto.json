@@ -1,0 +1,41 @@
+{
+  "id": "inicializacion/asignar",
+  "titulo": "Lo que hace una asignación",
+  "archivos": [
+    "orden.cpp",
+    "cadena.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "orden",
+      "titulo": "Quién va primero",
+      "orden": "g++ -std=c++23 -Wall -Wextra orden.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "calcula el valor\nbusca el sitio"
+        }
+      }
+    },
+    {
+      "id": "orden-14",
+      "titulo": "Quién iba primero con C++14",
+      "orden": "g++ -std=c++14 orden.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "cadena",
+      "titulo": "Encadenar y vaciar",
+      "orden": "g++ -std=c++23 -Wall -Wextra cadena.cpp -o p && ./p",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "70 5\nnadie 0 3"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

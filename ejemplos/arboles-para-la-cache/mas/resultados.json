@@ -1,0 +1,45 @@
+{
+  "id": "arboles-para-la-cache/mas",
+  "huella": "d2457182864034370930fea758d0540b2739b363c67e5ba1060e2ef7f6343613",
+  "huellas": {
+    "manifiesto": "aeaf35af0edfb7120d77f0fa8724d8f6ccfd8c7f3c5f30217bca5896ba2bae0f",
+    "archivos": [
+      {
+        "nombre": "arbol-mas.hpp",
+        "huella": "42121bd41447a3e74868e96026e2a2080ee2711293274d256897115ccd4cd398"
+      },
+      {
+        "nombre": "por-dentro.cpp",
+        "huella": "323468193a48296f702dc88566c8a8c10dad27e163499da8f77773121d8da6d1"
+      },
+      {
+        "nombre": "comprobar.cpp",
+        "huella": "f571abca6cbe79f2a859b43563818bbce28c00772fae8482fd40afabc6d3fd76"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:08:54.658Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "por-dentro",
+      "orden": "g++ -std=c++23 -Wall -Wextra por-dentro.cpp -o por-dentro && ./por-dentro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un nodo interior ocupa 256 bytes, y empieza en un múltiplo de 256\n  20 claves, en los bytes 0 a 79\n  la cuenta, en el 80\n  21 hijos, en los bytes 88 a 255\nun nodo de std::set<int> ocupa 40 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "comprobar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -g -O1 -fsanitize=address,undefined comprobar.cpp -o comprobar && ./comprobar",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "   64 bytes     12 claves en una hoja      4 en un nodo interior   7 pisos\n  128 bytes     28 claves en una hoja      9 en un nodo interior   5 pisos\n  256 bytes     60 claves en una hoja     20 en un nodo interior   4 pisos\n  512 bytes    124 claves en una hoja     41 en un nodo interior   3 pisos\n 1024 bytes    252 claves en una hoja     84 en un nodo interior   3 pisos\n 4096 bytes   1020 claves en una hoja    340 en un nodo interior   2 pisos\ntodas las búsquedas y las sumas salen como en std::set\n",
+      "errores": ""
+    }
+  ]
+}

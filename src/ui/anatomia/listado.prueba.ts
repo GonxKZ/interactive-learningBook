@@ -122,7 +122,7 @@ describe('listadoHtml', () => {
   });
 
   it('una palabra que cabe justa se parte también si la línea empieza muy adentro', () => {
-    const palabra = '!record.compare_exchange_weak(visto,';
+    const palabra = '!record.compare_exchange(visto,x';
     const cortes = (sangria: string): readonly number[] =>
       [...cortesDe(`a\n${sangria}${palabra}`)].filter((corte) => corte > sangria.length + 2);
     expect(palabra).toHaveLength(PALABRA_LARGA);

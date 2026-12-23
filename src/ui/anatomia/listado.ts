@@ -36,8 +36,11 @@ function manchasDe(lineas: readonly LineaColoreada[]): readonly Mancha[] {
 
 const blancosDe = (texto: string): number => /^[ \t]*/u.exec(texto)?.[0].length ?? 0;
 
-/** Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con una sangría de cuatro. */
-export const PALABRA_LARGA = 36;
+/**
+ * Las letras sin ningún espacio que caben en la hoja más estrecha, la de un móvil de 320 px, con una sangría de cuatro.
+ * Con la letra del libro caben 36. Con la de repuesto, que es más ancha, 32.
+ */
+export const PALABRA_LARGA = 32;
 const CON_SANGRIA = 4;
 /** El nombre de una instrucción de la GPU va por partes, separadas por puntos: `mma.sync.aligned.m16n8k16.row.col.f32`. */
 const INSTRUCCION = /^\w+(?:\.\w+)+[,;]?$/u;

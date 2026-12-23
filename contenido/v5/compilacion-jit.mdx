@@ -144,7 +144,7 @@ Meterlo todo tampoco es gratis, porque el código crece y cada copia hay que com
 
 En ese bucle hay dos instrucciones que no hacen ninguna cuenta. `cmp` compara la clase de la figura con el número de `Cuadrado`, y `jne` salta a otra parte si no es la misma. C2 no puede saber que todas serán cuadrados. Ha visto que hasta ahora lo eran, ha compilado solo eso y ha puesto delante una pregunta.
 
-Preguntar cuesta muy poco. Son dos instrucciones, y un procesador que <C id="prediccion-de-saltos">adivina los saltos</C> acierta siempre con uno que nunca se toma.
+Preguntar cuesta muy poco. Son dos instrucciones, y un procesador que <C id="prediccion-de-saltos">adivina los saltos</C> falla muy poco con uno que nunca se toma.
 
 Hay otra manera de hacerlo, que es poner en el otro lado una llamada normal y seguir. Es lo que hacía entonces la máquina virtual de IBM. Los autores de C2 explican por qué no la quisieron. Si después de la pregunta los dos caminos se juntan, en lo que sigue ya no se sabe de qué clase es el objeto. Si el camino malo no vuelve, en todo lo que viene detrás es un cuadrado seguro <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§6" />.
 
@@ -156,7 +156,7 @@ Con tres, un tercio de cada una:
 
 <Salida ejemplo="compilacion-jit/clases" paso="tres" />
 
-*Virtual call* es una llamada de las de siempre, que busca el método en la clase del objeto. HotSpot solo guarda dos clases en cada sitio, que es el 2 de `TypeProfileWidth`, y a partir de la tercera no sabe por cuál apostar. Queda un caso intermedio. He repetido la prueba con 38 cuadrados por cada círculo y cada rombo:
+*Virtual call* es una llamada de las de siempre, que busca el método en la clase del objeto. Cuando por un sitio pasa una sola clase y el método no se ha podido insertar, HotSpot se ahorra la búsqueda comparando con la última clase que llegó, y a eso se le llama caché en línea <F id="05-2001-paleczny-vick-click-hotspot-server-compiler" en="§6" />. Con tres no le sirve. HotSpot solo guarda dos clases en cada sitio, que es el 2 de `TypeProfileWidth`, y a partir de la tercera no sabe por cuál apostar. Queda un caso intermedio. He repetido la prueba con 38 cuadrados por cada círculo y cada rombo:
 
 <Salida ejemplo="compilacion-jit/clases" paso="casi" />
 
@@ -348,7 +348,7 @@ En la nota de esa salida está apuntado que `v` era un `Vec` y dónde están sus
 
 HotSpot compila métodos. Hay otra manera de elegir qué se compila, que es ejecutar una vuelta de un bucle, apuntar cada operación según ocurre y compilar esa lista. Si en medio se llama a una función, se apunta lo que hace la función y no hay nada que insertar. Donde había un `if` se apunta por qué lado se ha ido, con una comprobación que se llama guarda, y si un día no se cumple se vuelve al intérprete. Es un <Define id="jit-de-trazas">JIT de trazas</Define> <F id="09-2009-bolz-et-al-tracing-meta-level-pypy-jit" en="§3, pp. 2 y 3" />.
 
-PyPy, el Python escrito en Python que se presenta en <C id="lenguaje-e-implementacion" />, lo usa de una forma peculiar. Lo que apunta es el trabajo de su propio intérprete mientras ejecuta tu programa. Así el compilador se escribe una vez y sirve para el intérprete de cualquier lenguaje. Carl Friedrich Bolz, Antonio Cuni, Maciej Fijałkowski y Armin Rigo lo contaron en <Hito id="ms-2009-pypy-metatracing-jit">2009</Hito>, y empiezan por un problema.
+PyPy, el Python escrito en una parte de Python que se presenta en <C id="lenguaje-e-implementacion" />, lo usa de una forma peculiar. Lo que apunta es el trabajo de su propio intérprete mientras ejecuta tu programa. Así el compilador se escribe una vez y sirve para el intérprete de cualquier lenguaje. Carl Friedrich Bolz, Antonio Cuni, Maciej Fijałkowski y Armin Rigo lo contaron en <Hito id="ms-2009-pypy-metatracing-jit">2009</Hito>, y empiezan por un problema.
 
 Este es un intérprete muy pequeño, y un programa para él que suma los números de `i` hasta 1:
 

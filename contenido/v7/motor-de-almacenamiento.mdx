@@ -27,7 +27,7 @@ Queremos la reserva 738 214, y hay 12 352 páginas donde mirar.
 
 <Salida ejemplo="motor-de-almacenamiento/archivo" paso="una" />
 
-La página 2 es la raíz de un árbol. Tiene 21 claves que reparten las reservas entre 22 páginas de debajo. En la 6572 hay 397, y en la 6408 están ya las filas. El árbol lleva dentro los números de las páginas y no direcciones de memoria, así que para seguirlo hay que volver cada vez al archivo:
+La página 2 es la raíz de un árbol. Antes se ha leído otra que aquí no se cuenta, la 1, que dice dónde empieza cada árbol. Tiene 21 claves que reparten las reservas entre 22 páginas de debajo. En la 6572 hay 397, y en la 6408 están ya las filas. El árbol lleva dentro los números de las páginas y no direcciones de memoria, así que para seguirlo hay que volver cada vez al archivo:
 
 <Lamina id="lam-de-la-consulta-al-byte" />
 
@@ -98,7 +98,7 @@ El compilador deja la búsqueda de una fila en unas pocas instrucciones. La últ
 
 Falta decidir a qué página va una fila nueva. Lo más sencillo es ponerla en cualquiera donde quepa. Un archivo hecho así se llama en inglés *heap file*, y no tiene nada que ver con la zona de memoria donde se pide con `malloc` ni con el montículo de los algoritmos. Es un archivo sin orden, donde las filas están en la página en la que cayeron <F id="16_gui_2024_cmu_15445_03_database_storage_notes" en="§6, p. 3" />.
 
-Para no abrir páginas a ver si hay sitio, la base de datos guarda aparte unas cuantas que forman un directorio. Por cada página de datos apuntan dónde está y cuánto le queda libre. Una sola página de 4096 bytes con dos bytes por entrada lleva la cuenta de 2048, así que mirar el directorio es barato. También tiene que estar en el disco, y si se va la luz entre escribir la fila y apuntar el sitio que queda, los dos dicen cosas distintas. En ese caso manda la página. El sitio que queda se puede apuntar mal sin que se pierda nada, porque quien llega a una página que resulta estar llena busca otra. Dónde está cada página, en cambio, no se puede equivocar.
+Para no abrir páginas a ver si hay sitio, la base de datos guarda aparte unas cuantas que forman un directorio. Por cada página de datos apuntan dónde está y cuánto le queda libre. Con ocho bytes para lo primero y dos para lo segundo, en una de 4096 caben más de cuatrocientas entradas, así que mirar el directorio es barato. También tiene que estar en el disco, y si se va la luz entre escribir la fila y apuntar el sitio que queda, los dos dicen cosas distintas. En ese caso manda la página. El sitio que queda se puede apuntar mal sin que se pierda nada, porque quien llega a una página que resulta estar llena busca otra. Dónde está cada página, en cambio, no se puede equivocar.
 
 SQLite no hace esto con sus tablas. Las filas de `reservas` están en las hojas de un árbol, ordenadas por su número, y el sitio de una fila nueva lo decide el árbol.
 
@@ -128,6 +128,8 @@ La tercera manera cambia la tabla. Está en otro archivo, y su clave son dos col
 <Salida ejemplo="motor-de-almacenamiento/archivo" paso="lista" />
 
 Para buscar por vuelo y asiento basta con conocer el principio de la clave. Con el vuelo se llega al primero de sus asientos y se sigue leyendo hasta que cambia. Al revés no funciona. Si solo se sabe que el asiento es el 23E hay que leerlo todo, igual que no se puede buscar en un listín por el nombre de pila.
+
+En las tres cuentas va incluida la lectura de la página 1.
 
 Las 200 reservas se hicieron en momentos distintos y están repartidas por casi 200 hojas. Muchas de las 605 lecturas son la misma raíz una y otra vez, y las páginas diferentes son 226. Si antes de ir a la tabla se ordenan los números por la página en la que están, cada una se lee una sola vez <F id="16_gui_2024_cmu_15445_08_indexes1" en="§2, p. 3" />.
 
@@ -204,7 +206,7 @@ Con todos los marcos ocupados hay que elegir uno. Lo que casi siempre funciona e
 
 Los marcos forman un círculo y una manecilla los recorre. Si el que señala se ha usado, le quita la marca y sigue. La primera página que encuentra sin marca se va, y es una que no se ha usado desde la vuelta anterior.
 
-Para probarlas hemos apuntado las páginas que piden trescientas listas de pasajeros. Hoy salen diez vuelos, y nueve de cada diez listas son de alguno de ellos. Hay 3000 marcos, una cuarta parte de la base de datos. En la segunda columna, cada cincuenta listas alguien hace un informe que lee la tabla entera.
+Para probarlas hemos apuntado las páginas que piden trescientas listas de pasajeros. Hoy salen diez vuelos, y nueve de cada diez listas son de alguno de ellos. Hay 3000 marcos, una cuarta parte de la base de datos. En la segunda columna, cada cincuenta listas alguien hace un informe que lee la tabla entera. En la tercera no hay informes, y a mitad de las listas cambia el día y salen otros diez vuelos.
 
 <Predice id="leer-la-tabla-entera" pregunta="Con LRU, una lista lee de media 19 páginas del disco. ¿Cuántas leerá si cada cincuenta listas se recorre la tabla entera, sin contar las del propio recorrido?" ejemplo="motor-de-almacenamiento/archivo" paso="politicas">
   <Opcion>Las mismas, porque el recorrido solo lee</Opcion>
@@ -223,7 +225,9 @@ LRU-2 mira cuándo fue el penúltimo uso en vez del último. Las páginas del re
 
 <Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="marcos.py" region="lru2" />
 
-Se parece bastante a la manera de las dos listas. Las páginas nuevas entran en una lista de paso, de donde se van pronto, y solo quien se vuelve a usar pasa a la otra <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§4, pp. 4-5" />. En la última fila de la tabla no se ha cambiado la política. Quien recorre la tabla tiene sus propios 32 marcos y da vueltas en ellos. La base de datos lo puede hacer porque sabe que es un recorrido, y lo sabe antes de leer la primera página. También puede decir cuáles importan, por ejemplo que la raíz de un índice se quede.
+En la tercera columna es la peor de todas. Cuando cambia el día, las páginas de los vuelos de ayer tienen penúltimo uso y no se van, y las de hoy se echan unas a otras. Al echar una página se borra también cuándo se usó, así que cuando vuelve parece nueva y se va otra vez. Se arregla guardando un tiempo la historia de las que ya no están <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§4, p. 5" />. Con eso baja de 49 a 28, casi lo mismo que LRU, y sigue aguantando los informes.
+
+Lo de las dos listas se parece bastante. Las páginas nuevas entran en una lista de paso, de donde se van pronto, y solo quien se vuelve a usar pasa a la otra <F id="16_gui_2024_cmu_15445_06_bufferpool" en="§4, pp. 4-5" />. En la última fila de la tabla la política es LRU. Quien recorre la tabla tiene sus propios 32 marcos y da vueltas en ellos. La base de datos lo puede hacer porque sabe que es un recorrido, y lo sabe antes de leer la primera página. También puede decir cuáles importan, por ejemplo que la raíz de un índice se quede.
 
 <Instrumento id="ins-reemplazo-de-paginas" escena="un-recorrido" />
 
@@ -239,7 +243,7 @@ El problema está en que el sistema escribe las páginas sucias cuando le parece
 
 <Salida ejemplo="motor-de-almacenamiento/sin-permiso" paso="traspaso" />
 
-Con `mmap` no hay ningún momento en que se diga «ahora se puede escribir». Al restar en la memoria ya se ha cambiado el archivo para todos los demás programas, y el sistema lo llevará al disco cuando quiera. Con marcos propios, lo que no se ha escrito se pierde, que en este caso es lo que hacía falta.
+Con `mmap` no hay ningún momento en que se diga «ahora se puede escribir». Al restar en la memoria ya se ha cambiado el archivo para todos los demás programas, y el sistema lo llevará al disco cuando quiera. También se puede pedir una copia privada, y entonces lo que se cambia no llega nunca al archivo. Hay que escribirlo aparte, y eso es volver a tener marcos. Con marcos propios, lo que no se ha escrito se pierde, que en este caso es lo que hacía falta.
 
 El segundo problema son los errores. Hacemos que la página 2 deje de poderse leer, recortando el archivo mientras está abierto:
 
@@ -261,7 +265,7 @@ El sistema tampoco se queda quieto cuando se lee con `pread`. Guarda su copia, y
 
 El artículo de Comer se llama «The Ubiquitous B-Tree», y en la primera página dice que estos árboles se habían convertido «de facto» en la forma normal de organizar un archivo. Llevaban menos de diez años existiendo. En una nota cuenta que los autores nunca explicaron de dónde viene la B. Podría ser de *balanced*, de *broad* o de *bushy*, y había quien decía que de Boeing, la empresa donde trabajaban Rudolf Bayer y Edward McCreight cuando los inventaron <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="pp. 1 y 3" />.
 
-En la versión original, cada clave está en un solo sitio, que puede ser un nodo o una hoja. En la variante B+-Tree todas las claves están en las hojas, y las de los nodos solo indican el camino <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 9" />. En nuestro archivo están las dos. La tabla es del segundo tipo, y sus nodos no tienen más que números de fila y de página, y por eso caben unos 392 hijos en cada uno. El índice por vuelo es del primero. En `recorre` se nota, porque cada clave que encuentra en un nodo también cuenta:
+En la versión original, cada clave está en un solo sitio, que puede ser un nodo o una hoja. En la variante B+-Tree todas las claves están en las hojas, y las de los nodos solo indican el camino <F id="16_pap_1979_comer_the_ubiquitous_b_tree" en="p. 9" />. En nuestro archivo están las dos. La tabla es del segundo tipo, y sus nodos no tienen más que números de fila y de página, y por eso casi todos tienen 398 hijos. El índice por vuelo es del primero. En `recorre` se nota, porque cada clave que encuentra en un nodo también cuenta:
 
 <Codigo ejemplo="motor-de-almacenamiento/archivo" archivo="consulta.py" region="recorre" />
 
@@ -364,9 +368,11 @@ Quien escribe empieza cogiendo la raíz solo para él, y durante ese rato no ent
 
 Nadie se queda esperando para siempre porque todos bajan. Al pasar de una hoja a la de al lado eso se rompe. Uno que recorre hacia la derecha tiene la hoja A y quiere la B. Otro que tiene la B está borrando y quiere la A para juntarlas. Como aquí no hay quien lo detecte, el que no consigue el pestillo no espera. Suelta lo que tenga y empieza otra vez.
 
-En la última fila de la tabla el que busca no coge dos pestillos a la vez. Cada hoja guarda hasta qué clave llega y cuál es la de su derecha. Si al llegar busca una clave que ya no le toca a esa hoja, sabe que la han partido entretanto y pasa a la siguiente:
+En la última fila de la tabla, el que busca no tiene nunca dos pestillos a la vez. Suelta la raíz antes de coger la hoja, y en medio la pueden partir. Para darse cuenta, cada hoja guarda hasta qué clave llega y cuál es la de su derecha. Si la que busca ya no le toca a esa hoja, pasa a la siguiente:
 
-<Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="ordenes.py" region="busca" />
+<Codigo ejemplo="motor-de-almacenamiento/pestillos" archivo="ordenes.py" region="derecha" />
+
+Mientras lee una hoja sí la tiene cogida, porque mirar hasta dónde llega y leer las claves son dos cosas, y entre una y otra la podrían recortar. Y el que parte tiene que enlazar la hoja nueva antes de recortar la vieja, que es el orden de `mete`. Los 2634 órdenes de esa fila no quieren decir que haya más libertad que sin nada. Coger y soltar cada pestillo cuenta como un paso, y con más pasos hay más maneras de mezclarlos.
 
 PostgreSQL usa un esquema de estos en sus índices generalizados, que sirven también para datos sin un orden único, como los de un mapa <F id="16_pap_2007_hellerstein_stonebraker_hamilton_architecture_database_system" en="§6.5, p. 93" />.
 
@@ -392,7 +398,7 @@ La última línea es lo que se paga. Después de diez mil cambios hay 146 668 
 
 <Desarrolla tema="adyacencia-sin-indice" />
 
-Pregunta por los amigos de los amigos de alguien. Con una tabla de amistades y un índice, cada persona cuesta bajar por el árbol, y si tiene cien amigos se baja cien veces más. Con el doble de gente en la tabla el árbol tarda más en tener otro nivel, y acaba teniéndolo.
+Pregunta por los amigos de los amigos de alguien. Con una tabla de amistades y un índice, cada persona cuesta bajar por el árbol, y si tiene cien amigos se baja cien veces más. Con el doble de gente casi nunca hace falta un nivel más, y con cien veces más, sí. Entonces cada una de esas bajadas lee otra página.
 
 Las bases de datos de grafos guardan en cada persona dónde están sus amistades, y en cada amistad dónde están las dos personas. Dar un paso es seguir un puntero, y cuesta lo mismo haya las personas que haya. Se llama <Define id="adyacencia-sin-indice">adyacencia sin índice</Define>. Dagoba, otra de las de *500 Lines or Less*, es así <F id="16_lib_2016_aosa_500l_dagoba_graph_database" en="«Performance»" />. Para encontrar a la primera persona sí usa un índice.
 
@@ -501,7 +507,7 @@ La tabla solo puede estar en un orden. Y cada índice hay que cambiarlo en cada 
 
 <Solucion>
 
-La tabla, por vuelo y asiento. La primera consulta lee 5 páginas con las del árbol, y salen ya ordenadas.
+La tabla, por vuelo y asiento. La primera consulta lee 5 páginas con las del árbol, y salen ya en orden. El asiento es un texto, y en un texto el 10A va delante del 1A. Si se quieren como en el avión, hay que guardar la fila y la letra en dos columnas.
 
 Para la segunda, un índice por número que lleve el vuelo y el asiento. Son tres páginas del índice y otras tres de la tabla, y casi todos los nodos estarán en la memoria.
 

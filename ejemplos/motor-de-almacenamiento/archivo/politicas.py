@@ -5,7 +5,7 @@ import random
 
 from consulta import con_el_indice
 from lector import Archivo, raices
-from marcos import LRU, LRU2, Clock, DosListas
+from marcos import LRU, LRU2, Clock, DosListas, LRU2QueRecuerda
 
 MARCOS = 3000               # 12 MB para un archivo de 50
 SUYOS = 32                  # los del repaso, cuando va aparte
@@ -33,15 +33,23 @@ def tabla_entera():
 
 
 # Hoy salen diez vuelos, y casi todas las listas son de alguno de ellos.
-hoy = [f"EX{n}" for n in azar.sample(range(1000, 6000), 10)]
 otros = [f"EX{n}" for n in range(1000, 6000)]
-listas = [lista(azar.choice(hoy if azar.random() < 0.9 else otros))
-          for _ in range(300)]
+
+
+def dia(cuantas, salen):
+    return [lista(azar.choice(salen if azar.random() < 0.9 else otros))
+            for _ in range(cuantas)]
+
+
+hoy = [f"EX{n}" for n in azar.sample(range(1000, 6000), 10)]
+listas = dia(300, hoy)
 entera = tabla_entera()
+# Y en estas, a la mitad cambia el día y salen otros diez.
+dos_dias = dia(150, hoy) + dia(150, azar.sample(otros, 10))
 
 
 # region: prueba
-def prueba(politica, repasan, aparte=False):
+def prueba(politica, listas, repasan=False, aparte=False):
     """Cuántas páginas se leen del disco para cada lista, de media."""
     cuantos = MARCOS - SUYOS if aparte else MARCOS
     marcos, elige, leidas = set(), politica(cuantos), 0
@@ -64,10 +72,12 @@ def prueba(politica, repasan, aparte=False):
 # endregion
 
 
-print("páginas del disco por lista    sin repasar   con repasos")
+print("páginas del disco por lista   sin repasar  con repasos  en dos días")
 for titulo, politica, aparte in (
         ("LRU", LRU, False), ("CLOCK", Clock, False),
-        ("LRU-2", LRU2, False), ("dos listas", DosListas, False),
+        ("LRU-2", LRU2, False), ("LRU-2 que recuerda", LRU2QueRecuerda, False),
+        ("dos listas", DosListas, False),
         ("LRU, y el repaso aparte", LRU, True)):
-    print(f"{titulo:30}{prueba(politica, False):12.0f}"
-          f"{prueba(politica, True, aparte):14.0f}")
+    print(f"{titulo:29}{prueba(politica, listas):12.0f}"
+          f"{prueba(politica, listas, True, aparte):13.0f}"
+          f"{prueba(politica, dos_dias):13.0f}")

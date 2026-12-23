@@ -1,12 +1,12 @@
 {
   "id": "motor-de-almacenamiento/pestillos",
-  "huella": "cdbb7a05d3d6dac6fd836ff7ac1e2701897b316817b4ce13da0231294398f1bb",
+  "huella": "424bd301ca958b7e3d0864b6a6b4da7eb30753d0d4b8d67b14af9fa7874c0657",
   "huellas": {
     "manifiesto": "4ce9972dfed0cdaa74e862cc44910c4b0da2067a19a6c425f48bbdafdacd77d2",
     "archivos": [
       {
         "nombre": "ordenes.py",
-        "huella": "ab4aed2ee52df9e0e21b9441e611a4ef81a610415279b266960de78d61f3ca9b"
+        "huella": "e7685e615ecc618485645c195ca35c5ee26e10a42988aea6117e1dc14c8d7d10"
       },
       {
         "nombre": "cangrejo.cpp",
@@ -14,7 +14,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:23:25.407Z",
+  "ejecutado": "2026-12-23T10:08:56.323Z",
   "herramientas": {
     "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -27,7 +27,7 @@
       "orden": "python3 ordenes.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "                     órdenes   sale que no está\ncon nada                  10              6\ncon pestillos            140              0\ncon la de la derecha      13              0\nEl primero que falla: busca, mete, mete, busca, mete\n",
+      "salida": "                     órdenes   sale que no está\ncon nada                  10              6\ncon pestillos            140              0\ncon la de la derecha    2634              0\nEl primero que falla: busca, mete, mete, busca, mete\n",
       "errores": ""
     },
     {

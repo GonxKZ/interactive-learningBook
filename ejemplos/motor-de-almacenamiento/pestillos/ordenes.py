@@ -30,12 +30,27 @@ def busca(arbol, con):
         yield "coge", hoja
         yield "suelta", "raíz"
     yield
-    while con == "la de la derecha" and arbol.hasta[hoja] <= 40:
-        hoja = arbol.derecha[hoja]      # la han partido entretanto
-        yield
     esta = 40 in arbol.hojas[hoja]
     if con == "pestillos":
         yield "suelta", hoja
+    return esta
+# endregion
+
+
+# region: derecha
+def busca_y_pasa(arbol, con):
+    """Un pestillo en cada momento, el de la página que se está leyendo."""
+    yield "coge", "raíz"
+    hoja = arbol.hija(40)
+    yield "suelta", "raíz"
+    yield "coge", hoja
+    while arbol.hasta[hoja] <= 40:      # la han partido entretanto
+        yield "suelta", hoja
+        hoja = arbol.derecha[hoja]
+        yield "coge", hoja
+    yield
+    esta = 40 in arbol.hojas[hoja]
+    yield "suelta", hoja
     return esta
 # endregion
 
@@ -45,6 +60,7 @@ def mete(arbol, con):
     """Parte la hoja A en dos, y después se lo dice a la raíz."""
     if con == "pestillos":
         yield "coge", "raíz"
+    if con != "nada":
         yield "coge", "A"
     claves = sorted(arbol.hojas["A"] + [35])
     arbol.hojas["C"], arbol.hasta["C"] = claves[2:], 50
@@ -52,9 +68,13 @@ def mete(arbol, con):
     yield
     arbol.hojas["A"], arbol.hasta["A"] = claves[:2], 30
     yield
+    if con == "la de la derecha":
+        yield "suelta", "A"
+        yield "coge", "raíz"
     arbol.raiz[30] = "C"
     if con == "pestillos":
         yield "suelta", "A"
+    if con != "nada":
         yield "suelta", "raíz"
 # endregion
 
@@ -62,7 +82,8 @@ def mete(arbol, con):
 def corre(orden, con):
     """Sigue ese orden. Dice qué se encontró, o quién puede seguir."""
     arbol, encontrada = Arbol(), None
-    hilos = {"busca": busca(arbol, con), "mete": mete(arbol, con)}
+    lee = busca_y_pasa if con == "la de la derecha" else busca
+    hilos = {"busca": lee(arbol, con), "mete": mete(arbol, con)}
     quiere = dict.fromkeys(hilos)
     for quien in orden:
         if quiere[quien]:

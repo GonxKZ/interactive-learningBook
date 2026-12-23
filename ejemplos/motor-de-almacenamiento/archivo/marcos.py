@@ -56,6 +56,8 @@ class LRU2:
     """Se mira cuándo fue el penúltimo uso. Las que solo se han usado una
     vez no lo tienen, y se van primero, de la más vieja a la más nueva."""
 
+    recuerda = False            # cuándo se usaron las que ya no están
+
     def __init__(self, cuantos):
         self.una, self.dos = LRU(cuantos), OrderedDict()
         self.ultimo, self.ahora = {}, 0
@@ -75,9 +77,14 @@ class LRU2:
         else:
             pagina = min(self.dos, key=self.dos.get)
             del self.dos[pagina]
-        del self.ultimo[pagina]
+        if not self.recuerda:
+            del self.ultimo[pagina]
         return pagina
 # endregion
+
+
+class LRU2QueRecuerda(LRU2):
+    recuerda = True
 
 
 # region: listas

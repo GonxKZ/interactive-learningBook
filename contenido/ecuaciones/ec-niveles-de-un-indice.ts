@@ -43,7 +43,7 @@ const ecuacion: Ecuacion = {
       minimo: 2,
       maximo: 2000,
       paso: 1,
-      inicial: 392,
+      inicial: 393,
       escala: 'logaritmica',
     },
   ],
@@ -59,10 +59,10 @@ const ecuacion: Ecuacion = {
     // La resta es por el redondeo: el logaritmo de una potencia exacta puede salir un pelo por encima.
     1 + Math.max(0, Math.ceil(Math.log(filas / porHoja) / Math.log(hijos) - 1e-9)),
   ejemplo: {
-    valores: { filas: 1_000_000, porHoja: 115, hijos: 392 },
+    valores: { filas: 1_000_000, porHoja: 115, hijos: 393 },
     desarrollo: [
       'Un millón de filas, a 115 por hoja, son unas 8696 hojas.',
-      'Con 392 hijos por nodo hacen falta 23 nodos para señalarlas, y uno más para señalar esos 23.',
+      'Con 393 hijos por nodo hacen falta 23 nodos para señalarlas, y uno más para señalar esos 23.',
       'Son dos niveles de nodos y uno de hojas, 3 páginas.',
     ],
   },

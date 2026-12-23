@@ -1,6 +1,6 @@
 {
   "id": "motor-de-almacenamiento/archivo",
-  "huella": "4951bcc9925a84f5eccb2b03f1008a98aed6ea2b1d3de3edd32c17b6ea466280",
+  "huella": "90d3247236f232beaa1949b2e32f515847e972216ffd235613e0c2a7a1aa9c70",
   "huellas": {
     "manifiesto": "16cb3519187026523125db045dec35960f79e4da372abe153032e900a435afd7",
     "archivos": [
@@ -30,15 +30,15 @@
       },
       {
         "nombre": "marcos.py",
-        "huella": "b9c951efc988e676d2c67aa60aaf39c478c39f28beee0d174ac66d31a668d11e"
+        "huella": "a858ae4fd5941cd209bf4c9c0fe90566dabcdff3e7102e9e98eb471d4aec3828"
       },
       {
         "nombre": "politicas.py",
-        "huella": "7bc90a433c5305b3dbe2bb32a3248b7765f27fd45aaf4caa27a6181b65b8ce71"
+        "huella": "344edb90d2f7b02a784f161f3854774959d54b396c9c9f6e0e40b214aca0b71f"
       }
     ]
   },
-  "ejecutado": "2026-12-23T09:25:28.769Z",
+  "ejecutado": "2026-12-23T10:08:13.327Z",
   "herramientas": {
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
     "linux": "Linux 7.0.0-48-generic",
@@ -90,7 +90,7 @@
       "orden": "python3 politicas.py",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "páginas del disco por lista    sin repasar   con repasos\nLRU                                     19            42\nCLOCK                                   21            42\nLRU-2                                   19            19\ndos listas                              19            21\nLRU, y el repaso aparte                 19            19\n",
+      "salida": "páginas del disco por lista   sin repasar  con repasos  en dos días\nLRU                                    19           42           27\nCLOCK                                  21           42           30\nLRU-2                                  19           19           49\nLRU-2 que recuerda                     19           19           28\ndos listas                             19           21           27\nLRU, y el repaso aparte                19           19           27\n",
       "errores": ""
     }
   ]

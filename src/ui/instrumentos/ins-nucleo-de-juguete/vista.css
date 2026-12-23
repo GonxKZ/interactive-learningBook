@@ -4,6 +4,7 @@
    * se retira, y los eslabones de la izquierda van de cada una a la que le tiene que dar algo.
    */
   .juguete {
+    --alto: var(--alto-de-dibujo);
     --sitio: 1.625rem;
     --cinta: 1.625rem;
     /* El título, las cuentas en dos renglones y las unidades. */
@@ -15,7 +16,7 @@
     row-gap: 0.15625rem;
     box-sizing: border-box;
     block-size: calc(
-      min(var(--alto-de-dibujo), calc(var(--lo-demas) + var(--filas) * var(--sitio))) + 2 * var(--contorno)
+      min(var(--alto), calc(var(--lo-demas) + var(--filas) * var(--sitio))) + 2 * var(--contorno)
     );
     font-size: 0.6875rem;
     line-height: 1.2;
@@ -312,6 +313,22 @@
     .juguete-largo {
       display: block;
       overflow: hidden;
+    }
+  }
+
+  /*
+   * El banco cuenta con que el rótulo de cada historia ocupe un renglón. En un teléfono pequeño puede ocupar dos, y con
+   * la letra al doble, tres: el dibujo les deja su sitio, para no separarse de la tira.
+   */
+  @container banco (max-width: 17rem) {
+    .banco__historias[data-dos] .juguete {
+      --alto: calc(var(--alto-de-dibujo) - 1.5rem);
+    }
+  }
+
+  @container banco (max-width: 12rem) {
+    .banco__historias[data-dos] .juguete {
+      --alto: calc(var(--alto-de-dibujo) - 3.5rem);
     }
   }
 }

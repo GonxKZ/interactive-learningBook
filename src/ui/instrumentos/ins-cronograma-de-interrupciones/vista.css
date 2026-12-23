@@ -12,6 +12,8 @@
     --principio: max(0, var(--instante) - 35);
     --rotulos: 5.5rem;
     --ultimo-numero: 37;
+    /* Lo que no cabe en la página se recorre por dentro. */
+    max-block-size: var(--alto-de-dibujo);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;

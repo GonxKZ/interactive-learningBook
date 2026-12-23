@@ -196,7 +196,7 @@ function Vista({ estado, anterior, paso, pieza }: Props) {
   const programa = delPrograma(estado);
   const medidas: Medidas = { '--antes': antes, '--ahora': ahora, '--este-paso': paso };
   return (
-    <div className="crono" style={medidas}>
+    <div className="crono banco__desliza" style={medidas}>
       <div className="crono-nvic" {...pieza('controlador')}>
         <p className="crono-titulo">
           NVIC <span>pendiente</span>

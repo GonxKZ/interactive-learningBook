@@ -157,6 +157,9 @@
    */
   .enlazado .enlazado-guion {
     --linea-de-guion: 1.3em;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5em;
     box-sizing: border-box;
     grid-area: guion;
     align-self: start;
@@ -175,16 +178,24 @@
     contain: none;
   }
 
-  /* Entero se sale de la ventana, y el contorno tiene que verse por los lados. */
-  .enlazado-hoja {
-    outline-offset: -2px;
+  /* No se va con las líneas: dice cómo está el guion en todo momento, y es lo que se toca para saber más. */
+  .enlazado-titulo {
+    position: sticky;
+    inset-block-start: 0;
+    grid-area: 1 / 2;
+    align-self: start;
+    font-weight: var(--peso-fuerte);
+    outline-offset: -1px;
   }
 
-  .enlazado-titulo {
-    font-weight: var(--peso-fuerte);
+  .enlazado-hoja {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
   }
 
   .enlazado-titulo span {
+    display: block;
+    inline-size: min-content;
     color: var(--tinta-secundaria);
     font-weight: var(--peso-normal);
   }
@@ -199,11 +210,13 @@
   }
 
   .enlazado-linea code {
+    min-inline-size: 0;
     padding: 0;
     border: 0;
     background: none;
     font: inherit;
-    white-space: pre-wrap;
+    /* El espacio en el que se parte una línea también ocupa, y con `pre-wrap` se queda colgando fuera. */
+    white-space: break-spaces;
     overflow-wrap: anywhere;
   }
 
@@ -660,6 +673,25 @@
 
   /* Con la letra al doble en un teléfono, que es donde un renglón mide más. Las dos memorias van una detrás de otra. */
   @container vista (width < 12rem) {
+    .enlazado .enlazado-guion {
+      grid-template-columns: minmax(0, 1fr);
+      scroll-padding-block-start: var(--linea-de-guion);
+    }
+
+    .enlazado-titulo {
+      z-index: 1;
+      grid-area: 1 / 1;
+      background: var(--papel-hundido);
+    }
+
+    .enlazado-titulo span {
+      display: inline;
+    }
+
+    .enlazado-hoja {
+      grid-area: 2 / 1;
+    }
+
     .enlazado-lamina {
       grid-template:
         'tarea' auto

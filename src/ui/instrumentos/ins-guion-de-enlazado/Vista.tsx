@@ -143,10 +143,10 @@ function Guion({ estado, pieza, medio }: Trozos & Pick<Props, 'medio'>) {
       aria-label={enPapel ? undefined : 'El guion, línea a línea'}
       tabIndex={enPapel ? undefined : 0}
     >
-      <div className="enlazado-hoja" {...pieza('guion')}>
-        <p className="enlazado-titulo">
-          Guion <span data-valor>{examinar(estado, 'guion')?.valor}</span>
-        </p>
+      <p className="enlazado-titulo" {...pieza('guion')}>
+        Guion <span data-valor>{examinar(estado, 'guion')?.valor}</span>
+      </p>
+      <div className="enlazado-hoja">
         {lineas.map(({ texto, creaNombre, nombre, activa, falla }, i) =>
           enPapel && !activa && !falla && !creaNombre ? null : (
             <div

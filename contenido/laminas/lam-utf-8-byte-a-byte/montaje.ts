@@ -131,7 +131,7 @@ function xEnLaTira({ peso, byte }: Bit, bytes: number): number {
   return (i - (huecos - 1) / 2) * PASO + (byte - (bytes - 1) / 2) * 0.6;
 }
 
-const letrero = (texto: string, cuerpo = 0.62): readonly Impreso[] => [
+const letrero = (texto: string, cuerpo = 0.85): readonly Impreso[] => [
   { texto, en: [0, 0], cuerpo, letra: 'codigo' },
 ];
 const enHexadecimal = (valor: number): string => valor.toString(16).padStart(2, '0');
@@ -195,7 +195,7 @@ function bandeja(estado: EstadoDelReparto, byte: number, valor: number): readonl
       tono: 0.3,
       luz: escrito && !seAparta(estado, byte) ? 1 : 0,
       ...abajo,
-      impresos: letrero(escrito ? enHexadecimal(valor) : '··', 0.7),
+      impresos: letrero(escrito ? enHexadecimal(valor) : '··', 0.9),
     },
   ];
 }
@@ -382,7 +382,7 @@ export function montaje(estado: EstadoDelReparto = REPOSO): Montaje {
           .map((bit): Impreso => ({
             texto: leido === 'bytes' ? '·' : String(bit.valor),
             en: [xEnLaTira(bit, bytes), 0],
-            cuerpo: 0.5,
+            cuerpo: 0.75,
             letra: 'codigo',
           })),
       },

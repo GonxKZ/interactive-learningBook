@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { mesaDeMaquinas } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/instrumento.ts';
 import type { Estado } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/simulacion.ts';
-import { letrasDeLaCola, turnoDe } from './orden.ts';
+import { letrasDeLaTapa, letrasDelPapelito, turnoDe } from './orden.ts';
 import { viajes } from './viajes.ts';
 
 const { motor, escenarios } = mesaDeMaquinas;
@@ -43,8 +43,13 @@ it('el papelito va de la cola a la caja, sube y acaba donde manda la transición
   ]);
 });
 
-it('los papelitos de la cola miden todos lo que la palabra más larga', () => {
-  const { estado } = tras(1);
-  expect(letrasDeLaCola(estado, ['x'])).toBe('funcionando'.length);
-  expect(letrasDeLaCola(estado, ['un evento largo'])).toBe('un evento largo'.length);
+it('lo más largo que habrá en cada papelito y en cada tapa', () => {
+  const { maquina } = tras(1).estado;
+  // «¿funcionando?».
+  expect(letrasDelPapelito(maquina, ['x'])).toBe(13);
+  expect(letrasDelPapelito(maquina, ['un evento muy largo'])).toBe(19);
+  const juntas = maquina.estados.filter(({ madre }) => madre === 'funcionando');
+  // «verde» y «ámbar»; y si se empieza por «rojo», «• rojo».
+  expect(letrasDeLaTapa(juntas, null)).toBe(5);
+  expect(letrasDeLaTapa(juntas, 'rojo')).toBe(6);
 });

@@ -1,7 +1,7 @@
 /**
  * Cajas de papel unas dentro de otras: cada estado es una, con sus transiciones escritas en la tapa. Las cajas en las
  * que está la máquina están abiertas. El evento es un papelito que sale de la cola, cae en la caja de más adentro y
- * sube de caja en caja hasta la que sabe qué hacer con él.
+ * sube de caja en caja hasta la que sabe qué hacer con él. En la cola queda escrito a quién se le pregunta.
  */
 import { mesaDeMaquinas } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/instrumento.ts';
 import { eventosDe, nombreDe } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/maquina.ts';
@@ -20,34 +20,43 @@ import {
   suyasDe,
 } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/piezas.ts';
 import { recibidosDe } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/simulacion.ts';
-import type { Recibido } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/simulacion.ts';
+import type { Estado, Recibido } from '#dominio/instrumentos/ins-maquina-de-estados-jerarquica/simulacion.ts';
 import type { CSSProperties } from 'react';
 import { registrarVista } from '../../laboratorio/vista.ts';
 import type { PropsDeVista } from '../../laboratorio/vista.ts';
-import { letrasDeLaCola, turnoDe } from './orden.ts';
+import { letrasDeLaTapa, letrasDelPapelito, turnoDe } from './orden.ts';
 import { viajes } from './viajes.ts';
 
 type Props = PropsDeVista<typeof mesaDeMaquinas>;
 type Con = Pick<Props, 'estado' | 'pieza'>;
 
+/** Una medida que se cuenta en letras. */
+const enLetras = <Nombre extends '--papelito' | '--tapa'>(
+  nombre: Nombre,
+  cuantas: number,
+): CSSProperties & Readonly<Partial<Record<`--${string}`, number>>> => ({ [nombre]: cuantas });
+
 /* — La cola —————————————————————————————————————————————————————————————————— */
 
-function EnQueHaQuedado({ recibido, estado }: { readonly recibido: Recibido } & Pick<Props, 'estado'>) {
-  if (recibido.como !== 'atendido') return recibido.como === 'pregunta' ? '¿quién?' : '\u00a0';
-  return recibido.por === null ? 'nadie' : nombreDe(estado.maquina, recibido.por);
+/** A quién se le pregunta por él, quién lo ha tratado o que nadie lo ha querido. */
+function enQueHaQuedado(recibido: Recibido, { maquina, fase }: Estado): string {
+  if (recibido.como === 'atendido') {
+    return recibido.por === null ? 'nadie' : nombreDe(maquina, recibido.por);
+  }
+  return fase.tipo === 'pregunta' && recibido.como === 'pregunta'
+    ? `¿${nombreDe(maquina, fase.quien)}?`
+    : '\u00a0';
 }
 
 /** Los eventos en el orden en que llegan. Los atendidos se tachan, y debajo queda escrito quién lo ha hecho. */
 function Cola({ estado, pieza }: Con) {
   const recibidos = recibidosDe(estado);
-  const letras: CSSProperties & Readonly<Record<'--letras', number>> = {
-    '--letras': letrasDeLaCola(
-      estado,
-      recibidos.map(({ evento }) => evento),
-    ),
-  };
+  const letras = letrasDelPapelito(
+    estado.maquina,
+    recibidos.map(({ evento }) => evento),
+  );
   return (
-    <div className="cajas__cola" style={letras} {...pieza('cola')}>
+    <div className="cajas__cola" style={enLetras('--papelito', letras)} {...pieza('cola')}>
       {recibidos.map((recibido, lugar) => (
         <span
           key={lugar}
@@ -57,9 +66,7 @@ function Cola({ estado, pieza }: Con) {
           {...pieza(idDeEvento(lugar + 1))}
         >
           <b>{recibido.evento}</b>
-          <span data-valor>
-            <EnQueHaQuedado recibido={recibido} estado={estado} />
-          </span>
+          <span data-valor>{enQueHaQuedado(recibido, estado)}</span>
         </span>
       ))}
       {recibidos.length === 0 && <span className="cajas__evento">vacía</span>}
@@ -70,18 +77,13 @@ function Cola({ estado, pieza }: Con) {
 /* — Las cajas ———————————————————————————————————————————————————————————————— */
 
 function Tapa({ estado, escrito }: Pick<Props, 'estado'> & { readonly escrito: EstadoEscrito }) {
-  const { maquina, fase } = estado;
+  const { maquina } = estado;
   const { id, nombre, madre } = escrito;
   const turno = turnoDe(estado, id);
   const empieza = maquina.estados.find((otro) => otro.id === madre)?.inicial === id;
   return (
     <span className="caja__tapa">
       <b data-empieza={empieza ? '' : undefined}>{nombre}</b>
-      {fase.tipo === 'pregunta' && fase.quien === id && (
-        <span className="caja__papel" data-valor>
-          {fase.evento}
-        </span>
-      )}
       {turno !== null && (
         <span className="caja__turno" data-que={turno.que}>
           {turno.numero}.º {turno.que}
@@ -120,7 +122,7 @@ function Caja({ estado, pieza, escrito }: Con & { readonly escrito: EstadoEscrit
         </span>
       ))}
       {dentro.length > 0 && (
-        <span className="caja__dentro">
+        <span className="caja__dentro" style={enLetras('--tapa', letrasDeLaTapa(dentro, escrito.inicial))}>
           {dentro.map((otro) => (
             <Caja key={otro.id} estado={estado} pieza={pieza} escrito={otro} />
           ))}
@@ -132,15 +134,14 @@ function Caja({ estado, pieza, escrito }: Con & { readonly escrito: EstadoEscrit
 
 function Vista({ estado, pieza }: Props) {
   const { estados, transiciones } = estado.maquina;
+  const fuera = estados.filter(({ madre }) => madre === null);
   return (
     <div className="cajas banco__desliza">
       <Cola estado={estado} pieza={pieza} />
-      <div className="cajas__estados">
-        {estados
-          .filter(({ madre }) => madre === null)
-          .map((escrito) => (
-            <Caja key={escrito.id} estado={estado} pieza={pieza} escrito={escrito} />
-          ))}
+      <div className="cajas__estados" style={enLetras('--tapa', letrasDeLaTapa(fuera, null))}>
+        {fuera.map((escrito) => (
+          <Caja key={escrito.id} estado={estado} pieza={pieza} escrito={escrito} />
+        ))}
       </div>
       <p className="cajas__cuenta" {...pieza('maquina')}>
         <b>{transiciones.length}</b>{' '}

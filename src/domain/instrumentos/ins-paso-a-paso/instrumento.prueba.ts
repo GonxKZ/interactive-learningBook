@@ -254,24 +254,26 @@ describe('lo que se ve del programa', () => {
     });
   });
   it('si no cabe, por páginas, y la última acaba con el programa', () => {
-    expect(seVe(con(NOPS))).toEqual(numeros(1, 8));
-    expect(seVe(hastaElFinal(con(NOPS), 7))).toEqual(numeros(1, 8));
-    expect(seVe(hastaElFinal(con(NOPS), 8))).toEqual(numeros(9, 16));
-    expect(seVe(hastaElFinal(con(NOPS), 16))).toEqual(numeros(13, 20));
+    const DIECIOCHO = 'nop\n'.repeat(18);
+    expect(seVe(con(DIECIOCHO))).toEqual(numeros(1, 5));
+    expect(seVe(hastaElFinal(con(DIECIOCHO), 4))).toEqual(numeros(1, 5));
+    expect(seVe(hastaElFinal(con(DIECIOCHO), 5))).toEqual(numeros(6, 10));
+    expect(seVe(hastaElFinal(con(DIECIOCHO), 15))).toEqual(numeros(14, 18));
     expect(motor.examinar(con(NOPS), 'programa')).toMatchObject({
       valor: '20 líneas',
-      partes: numeros(1, 8).map((numero) => `linea-${numero}`),
+      partes: numeros(1, 5).map((numero) => `linea-${numero}`),
     });
     expect(motor.examinar(con(NOPS), 'programa')?.explicacion).toMatch(
-      / Se ven las 8 que rodean a la que toca\.$/u,
+      / Se ven las 5 que rodean a la que toca\.$/u,
     );
   });
   it('los registros y el array le quitan sitio', () => {
-    const tres = ['rax', 'rcx', 'rdx'].map((registro) => ({ registro, valor: '0' }));
-    expect(seVe(con(NOPS, tres))).toHaveLength(6);
-    expect(seVe(con(NOPS, tres, [1]))).toHaveLength(5);
-    const todos = Array.from({ length: 16 }, (_, cual) => ({ registro: registro64(cual), valor: '0' }));
-    expect(seVe(con(NOPS, todos))).toHaveLength(3);
+    const losPrimeros = (cuantos: number) =>
+      Array.from({ length: cuantos }, (_, cual) => ({ registro: registro64(cual), valor: '0' }));
+    expect([6, 7, 8, 9, 16].map((cuantos) => seVe(con(NOPS, losPrimeros(cuantos))).length)).toEqual([
+      5, 4, 4, 3, 3,
+    ]);
+    expect([4, 5, 7].map((cuantos) => seVe(con(NOPS, losPrimeros(cuantos), [1])).length)).toEqual([5, 4, 3]);
   });
   it('se pasa de página en una etiqueta, y un bucle no la cambia', () => {
     const escena = escenarios.find(({ id }) => id === 'un-bucle');

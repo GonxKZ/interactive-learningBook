@@ -288,12 +288,13 @@ const MUCHOS_MARCOS = 6;
 
 function Marco({ estado, indice, pieza }: Pick<Props, 'estado' | 'pieza'> & { readonly indice: number }) {
   const marco = estado.marcos[indice] ?? null;
-  const siNoHay = estado.marcos.length > MUCHOS_MARCOS ? '' : 'libre';
+  const libre = estado.marcos.length > MUCHOS_MARCOS ? '' : 'libre';
+  const que = marco === null ? libre : nombreCorto(estado, marco);
   const { uso, modificada } = bitsQueCuentan(estado);
   return (
     <span className="reem-marco" data-libre={si(marco === null)} {...pieza(idDeMarco(indice))}>
       <small aria-hidden="true">{indice}</small>
-      <b data-valor>{marco === null ? siNoHay : nombreCorto(estado, marco)}</b>
+      <b data-valor={si(que !== '')}>{que}</b>
       {marco !== null && uso && (
         <span className="reem-bit" data-encendido={si(marco.uso)} {...pieza(idDeUso(indice))}>
           <span data-valor>{`uso ${marco.uso ? 1 : 0}`}</span>

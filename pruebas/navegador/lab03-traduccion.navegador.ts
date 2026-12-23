@@ -42,9 +42,14 @@ test('cada trozo de la dirección abre la tabla siguiente, hasta llegar al dato'
 test('al saltar de página se vuelven a leer las tablas, y lo que ya se sabía se ahorra', async ({ page }) => {
   const { lamina, errores } = await abrir(page, url(), 'la-chuleta', 390);
   const ahorradas = pieza(historia(lamina, 0), 'cuentas').locator('[data-ahorrada]');
+  const enLaMisma = pieza(historia(lamina, 1), 'cuentas').locator('[data-ahorrada]');
   await alPaso(lamina, 1);
   await expect(ahorradas).toHaveCount(0);
+  // Las dos van a la par en viajes a la RAM. Con uno más, el que lee seguido ya tiene otro número y el que salta, todavía no.
   await alPaso(lamina, 2);
+  await expect(ahorradas).toHaveCount(0);
+  await expect(enLaMisma).toHaveCount(4);
+  await alPaso(lamina, 3);
   await expect(ahorradas).toHaveCount(3);
   await recorrer(page, lamina);
   await expect(ahorradas).toHaveCount(0);
@@ -54,6 +59,7 @@ test('al saltar de página se vuelven a leer las tablas, y lo que ya se sabía s
 test('al tocar una pieza sale su nota', async ({ page }) => {
   const { lamina } = await abrir(page, url(), 'cuatro-lecturas-para-una', 390);
   await tocar(lamina, 'cuentas', 'Cuentas');
-  await tocar(lamina, 'tabla-1000', 'PML4 de A');
+  // En medio de la tabla está uno de sus bits: la tabla se toca por su nombre.
+  await tocar(lamina, 'tabla-1000', 'PML4 de A', '.trad-nombre');
   await tocar(lamina, 'direccion', 'Dirección virtual');
 });

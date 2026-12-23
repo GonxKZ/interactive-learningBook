@@ -112,8 +112,8 @@ const lamina: Lamina = {
   relaciones: [
     {
       tipo: 'copia',
-      desde: 'cpu/paginable',
-      hacia: 'cpu/intermedio',
+      desde: 'cpu/intermedio',
+      hacia: 'cpu/paginable',
       explicacion: 'Lo copia la CPU, con un hilo del programa que ha pedido la copia.',
       cita: API,
     },

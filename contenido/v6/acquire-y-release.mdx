@@ -1,0 +1,515 @@
+Cuatro hilos se reparten una suma. Cada uno guarda su parte en su hueco de un array y, al terminar, suma uno en `hechos`. `main` espera a que `hechos` valga 4 y junta las cuatro partes.
+
+<Codigo ejemplo="acquire-y-release/terminan" archivo="terminan.cpp" />
+
+Lo compilamos con `-DRELAJADO`, y sale bien siempre.
+
+<Salida ejemplo="acquire-y-release/terminan" paso="cuenta" />
+
+Con ThreadSanitizer, en cambio, hay una <T id="carrera-de-datos">carrera de datos</T>.
+
+<Salida ejemplo="acquire-y-release/terminan" paso="relajado" />
+
+La cuenta de `hechos` no falla. Si `main` lee un 4 es que han pasado cuatro sumas. Lo que nadie ha dicho es que, cuando se lee ese 4, las partes tengan que estar ya escritas. En <C id="ocurre-antes" /> viste que falta una flecha. Aquí vas a ver de qué maneras se puede pedir, qué da cada una y qué hay que pagar por ella.
+
+## Lo que hace una operación y lo que pide
+
+<Desarrolla tema="operaciones-atomicas" />
+
+`hechos` es una variable atómica, y sus cambios se hacen con <Define id="operacion-atomica">operaciones atómicas</Define>. Cada una se hace entera o no se hace, y nadie se la encuentra a medias. Las hay de tres clases:
+
+- Leer, con `load`, y guardar, con `store`.
+- Leer y guardar de una vez. `exchange` pone un valor y devuelve el que había, y `fetch_add` suma y devuelve lo de antes de sumar. Con un `load` y un `store` no se puede hacer lo mismo, porque entre los dos queda un hueco.
+- Guardar con una condición. `compare_exchange` lleva dos valores, el que crees que hay y el que quieres poner. Si acierta, lo pone. Si no, no toca nada y te dice cuál había.
+
+Con `compare_exchange` se hacen las demás. Lees, calculas lo que quieras con lo leído e intentas ponerlo, y si por medio ha pasado otro, repites. En <C id="exclusion-mutua" a="leer-y-escribir-sin-que-nadie-se-cuele" /> está qué instrucción es cada una y cómo consigue el procesador que nadie se cuele.
+
+De que sean indivisibles se encarga el procesador, si el valor cabe en un registro. `std::atomic` admite también cosas más grandes, y entonces suele llevar un cerrojo escondido dentro. `is_always_lock_free` dice si no lo lleva, y se puede comprobar con un `static_assert`.
+
+Todas admiten un argumento más, el <Define id="orden-de-memoria">orden de memoria</Define>. Es lo que le pides a la operación sobre los accesos que tiene alrededor, que son a otras variables. En C++ hay cinco para elegir <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 1" />, y Rust tiene los mismos con los mismos nombres <F id="10-2023-bos-memory-ordering" en="«Reordering and Optimizations»" />. Si no pones ninguno, C++ pone el más fuerte. Rust te obliga a escribirlo.
+
+<Lamina id="lam-ordenes-de-memoria" recorrido="de-menos-a-mas" />
+
+## Una fila para cada variable
+
+<Desarrolla tema="orden-de-modificacion" />
+
+Hay algo que tienen todas, hasta con el orden más débil. Las escrituras de una variable atómica van en una fila, y todos los hilos ven la misma. Es el <Define id="orden-de-modificacion">orden de modificación</Define> <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 4" />.
+
+Un hilo escribe un 1 y después un 2 en `n`. Otro la lee dos veces, y todo es `relaxed`:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="dos-veces.txt" />
+
+Con el programa que recorre los finales, que hemos ampliado para este capítulo, salen estos. La `x` quiere decir que puede ocurrir, en una sola fila o con las reglas de la norma.
+
+<Salida ejemplo="acquire-y-release/finales" paso="dos-veces" />
+
+Son seis de las nueve parejas que se podrían escribir con 0, 1 y 2. Las otras tres irían hacia atrás. Quien ha visto el 2 ya no puede volver a ver el 1. En la mesa puedes buscarlas y preguntar por qué no salen.
+
+<Laboratorio id="lab09" escena="intercalar/busca-el-final-imposible" />
+
+La fila es de una variable. Con dos ya no hay nada común, y dos hilos que miran pueden no estar de acuerdo en cuál cambió antes <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, nota 4" />.
+
+También es la que dice qué lee una operación que lee y guarda. Lee siempre lo último de la fila, y se pone justo detrás <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 10" />. Por eso las cuatro sumas de `hechos` cuentan cuatro sin que haga falta pedir nada más.
+
+## Contar sin pedir nada
+
+<Desarrolla tema="cuando-basta-relaxed" />
+
+<Define id="relaxed">`relaxed`</Define> es no pedir nada. La operación es indivisible, respeta la fila de su variable y no ordena ninguna otra. Hay bastantes sitios en los que no hace falta más <F id="10-2023-bos-atomics" en="«Example: Stop Flag» a «Example: ID Allocation»" />:
+
+- Un contador de visitas, o de fallos, o de bytes enviados.
+- El número de la siguiente tarea, o el siguiente identificador libre.
+- El tanto por ciento que se pinta en la pantalla.
+- Una bandera que dice «para ya», si quien la ve se limita a dejar de trabajar.
+
+En todos, el valor que se lee no dice nada de otras variables. Es la pregunta que hay que hacerse. `hechos` parecía de la misma familia que el contador de visitas, y sirve bien para contar. Deja de bastar en la línea siguiente al bucle, cuando `main` ve el 4 y se va a leer `parte`. A partir de ahí el número ya no se usa por lo que vale, sino como aviso de que otra cosa está hecha.
+
+<Predice
+  id="relaxed-y-tarde"
+  pregunta="Un hilo pone `parar` a `true` con `relaxed`. Si pusiera `seq_cst`, ¿lo vería antes el otro?"
+>
+  <Opcion>Sí, bastante antes</Opcion>
+  <Opcion>Sí, pero solo en Arm</Opcion>
+  <Opcion correcta>No</Opcion>
+  <Respuesta>
+
+El orden no habla de tiempo. Dice qué va delante de qué, y con una variable sola no hay nada más que ordenar. La norma recomienda que lo que se escribe se vea en un tiempo razonable, y lo recomienda igual para todos <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 12" />.
+
+  </Respuesta>
+</Predice>
+
+## Soltar y coger
+
+<Desarrolla tema="release-y-acquire" />
+
+Lo que falta en `terminan.cpp` se pide con dos palabras, una en cada lado. Quien termina suma con `release` y `main` mira con `acquire`. Son <Define id="release-y-acquire">`release` y `acquire`</Define>, y se llaman así por los cerrojos. Soltar un cerrojo es un `release`, y cogerlo, un `acquire`.
+
+`release` va en una escritura, y dice que todo lo que este hilo ha hecho antes tiene que estar hecho cuando se vea. `acquire` va en una lectura, y dice que nada de lo que este hilo haga después puede adelantarse a ella. Piensa en los accesos corrientes que hay alrededor. Con `release`, los de arriba no pueden bajar. Con `acquire`, los de abajo no pueden subir. En los dos casos, lo que está fuera sí puede entrar, igual que en una sección crítica se puede meter algo más sin que pase nada.
+
+Cuando la lectura encuentra lo que dejó la escritura, la primera <T id="sincroniza-con">sincroniza con</T> la segunda, y ya hay flecha <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 2" />.
+
+<Salida ejemplo="acquire-y-release/terminan" paso="ordenado" />
+
+ThreadSanitizer ya no dice nada.
+
+Con una operación que lee y guarda hay que decir en cuál de las dos mitades se quiere. `acquire` se queda en la lectura y `release`, en la escritura. Con `acq_rel` van las dos. No hay lectura con `release` ni escritura con `acquire`, y la norma no deja pedírselo a `load` ni a `store` <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.8.2, párr. 7 y 13" />.
+
+Un cerrojo es el ejemplo más pequeño que usa las dos:
+
+<Laboratorio id="lab09" escena="intercalar/cerrojo-giratorio" />
+
+## El mensaje llega entero
+
+<Desarrolla tema="paso-de-mensaje" />
+
+El caso más corriente es un hilo que prepara algo y otro que lo espera. Este es el programa de siempre con los dos órdenes puestos:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="mensaje.txt" />
+
+<Salida ejemplo="acquire-y-release/finales" paso="mensaje" />
+
+Se puede demostrar que quien ve el aviso ve el dato, y lleva cuatro pasos. Escribir 42 ocurre antes que escribir el aviso, porque van en ese orden en el hilo 1. Escribir el aviso ocurre antes que verlo, porque uno es `release`, el otro `acquire` y la lectura ha encontrado ese 1. Ver el aviso ocurre antes que leer el dato, otra vez por ir en ese orden. Se encadenan los tres, y como no hay ninguna otra escritura en `dato` después del 42, la lectura no puede dar otra cosa <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 9" />.
+
+En ningún paso ha salido el tamaño del dato. Vale igual para un `int` que para una tabla de un millón de números escrita con un bucle, y con un solo aviso. Tampoco ha hecho falta que el dato sea atómico.
+
+Cada mitad es necesaria. En la mesa puedes quitar una y buscar el final con el dato viejo:
+
+<Laboratorio id="lab09" escena="intercalar/paso-de-mensaje" />
+
+En Rust es la misma pareja, y el programa de las cuatro sumas se escribe así:
+
+<Codigo ejemplo="acquire-y-release/terminan" archivo="terminan.rs" />
+
+Hay una diferencia. Aquí las partes también son atómicas, con `relaxed`, que en un x86 cuesta lo mismo que una variable corriente. Si se intenta con un array de enteros como el de C++, no compila:
+
+<Salida ejemplo="acquire-y-release/terminan" paso="corriente" />
+
+El compilador de Rust no sabe seguir las flechas. Ve dos hilos que quieren escribir en la misma variable global y dice que no. Para quitar los atómicos de las partes habría que usar `unsafe`, que es prometerle que las flechas las has comprobado tú <F id="10-2023-bos-memory-ordering" en="«Release and Acquire Ordering»" />.
+
+## El 4 que han escrito cuatro
+
+<Desarrolla tema="secuencias-de-liberacion" />
+
+En el programa de las sumas hay algo que no cuadra con lo que acabamos de decir. `main` lee un 4, y ese 4 lo ha escrito el último hilo en llegar. La flecha viene de él. ¿Qué pasa con las partes de los otros tres?
+
+<Salida ejemplo="acquire-y-release/finales" paso="terminan" />
+
+Con dos hilos y uno que espera, quien lee un 2 ve las dos partes. La norma tiene una regla para esto. Una <Define id="secuencia-de-liberacion">secuencia de liberación</Define> empieza en una escritura con `release` y sigue con todas las operaciones que van justo detrás en la fila de esa variable, siempre que lean y guarden a la vez <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.10.2.2, párr. 5" />. Leer con `acquire` lo que haya dejado cualquiera de ellas sincroniza con la primera.
+
+La fila de `hechos` es 0, 1, 2, 3, 4. El 1 lo escribe el primero en llegar, con un `fetch_add` que lleva `release`. Detrás van tres `fetch_add`, así que el 4 pertenece a su secuencia, y también a la del segundo y a la del tercero. `main` recoge cuatro flechas con una lectura.
+
+Las que van detrás pueden llevar el orden que quieran. En este programa, la suma de en medio es `relaxed`, de un hilo que no tiene nada que ver con el dato:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="en-medio.txt" />
+
+<Salida ejemplo="acquire-y-release/finales" paso="en-medio" />
+
+El 6 lo ha escrito el hilo 2 y el dato llega igual. Un `store`, en cambio, corta la secuencia. En la mesa están las dos versiones, una al lado de la otra:
+
+<Laboratorio id="lab09" escena="intercalar/secuencia-de-liberacion" />
+
+La regla ha cambiado. En la norma de 2011, las escrituras corrientes del mismo hilo también seguían la secuencia <F id="batty-2011-mathematizing" en="p. 5" />. Este programa avisa dos veces, con `release` y después con `relaxed`:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="se-rompe.txt" />
+
+<Predice
+  id="el-segundo-aviso"
+  pregunta="El hilo 2 lee el 6 y va a por el dato. ¿Qué dice la norma?"
+>
+  <Opcion>Lee 42, porque el hilo 1 ya hizo un `release`</Opcion>
+  <Opcion correcta>Hoy es una carrera, y en 2011 no lo era</Opcion>
+  <Opcion>Es una carrera, y siempre lo ha sido</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="acquire-y-release/finales" paso="se-rompe" />
+
+  </Respuesta>
+</Predice>
+
+Un programa que era correcto ha dejado de serlo sin que nadie lo tocara. Se arregla con `release` en la segunda.
+
+## El orden que nadie implementó
+
+<Desarrolla tema="consume" />
+
+C++11 tenía un sexto orden, `consume`. Estaba pensado para un caso muy frecuente, el de publicar un puntero. Un hilo prepara un objeto y guarda su dirección, y el otro lee la dirección y va al objeto. Para ir al objeto hace falta la dirección, así que esa lectura no puede adelantarse ni queriendo. En casi todos los procesadores ese orden sale gratis, mientras que `acquire` en Arm necesita una instrucción especial, porque sujeta también los accesos que no tienen nada que ver con el puntero.
+
+`consume` prometía solo eso, el orden de lo que depende de lo leído. El problema está en qué es depender. `t[p - p]` depende de `p` si se mira el texto, y el compilador lo convierte en `t[0]`, que ya no depende de nada. Para cumplir la promesa habría que seguir la pista de cada valor por todo el programa y prohibirse muchas simplificaciones. Ningún compilador lo hizo. Lo trataron todos como `acquire`, que da de más y nunca de menos <F id="10-2023-bos-memory-ordering" en="«Consume Ordering»" />. Lo verás en la radiografía de más adelante, donde `lee_consume` y `lee_acquire` son iguales.
+
+En C++26 ha pasado al anexo de lo que se conserva por compatibilidad, y la norma dice que significa lo mismo que `acquire` <F id="07-spec-2026-wg21-cpp26-n5050" en="§D.24.5" />. Rust no lo ha tenido nunca.
+
+## Las dos banderas necesitan más
+
+<Desarrolla tema="seq-cst-y-el-orden-total" />
+
+Vuelven las dos banderas. Cada hilo levanta la suya y mira la del otro. En <C id="orden-de-la-memoria" /> viste que en un x86 los dos pueden leer un 0, porque la escritura espera en el búfer mientras la lectura se adelanta. ¿Lo arreglan `release` y `acquire`?
+
+`release` sujeta lo de antes y `acquire`, lo de después. Aquí va primero una escritura y después una lectura de otra variable. Lo de detrás de un `release` puede subir, y lo de delante de un `acquire` puede bajar, así que se pueden cruzar. Encima, si los dos leen un 0, nadie ha leído lo que dejó el otro y no hay ninguna flecha.
+
+<Salida ejemplo="acquire-y-release/finales" paso="banderas" />
+
+Arriba, con `seq_cst` en las cuatro, los dos ceros no están. Todas las operaciones `seq_cst` de un programa van en una sola fila, sean de la variable que sean, y cada lectura respeta lo que tiene delante en ella <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 4 y nota 2" />. Alguna de las dos escrituras va primero, y entonces quien lea esa bandera la ve levantada.
+
+Hace falta en las cuatro. Basta con que las lecturas sean `acquire` para que la norma vuelva a permitirlo:
+
+<Salida ejemplo="acquire-y-release/finales" paso="banderas-mitad" />
+
+En la mesa puedes preguntar por qué no salen los dos ceros, y te enseña el círculo que tendrían que hacer.
+
+<Laboratorio id="lab09" escena="intercalar/sb-seq-cst" />
+
+### Lo que se permite y lo que se ve
+
+Eso es lo que dice la norma. Lo que ocurre en esta máquina se puede contar. Cada hilo ejecuta esto un millón de veces, con banderas nuevas en cada una:
+
+<Codigo ejemplo="acquire-y-release/banderas" archivo="banderas.cpp" region="ronda" />
+
+<Salida ejemplo="acquire-y-release/banderas" paso="rondas" />
+
+Son tres preguntas distintas, y conviene no mezclarlas:
+
+<Comparativa titulo="Los dos ceros, según a quién se pregunte">
+
+| Al guardar y al mirar  | ¿Lo permite C++? | ¿Lo permite un x86, con lo que escribe GCC? | ¿Ha salido aquí? |
+| ---------------------- | ---------------- | ------------------------------------------- | ---------------- |
+| `relaxed`, `relaxed`   | Sí               | Sí                                          | Sí               |
+| `release`, `acquire`   | Sí               | Sí                                          | Sí               |
+| `seq_cst`, `acquire`   | Sí               | No                                          | No               |
+| `seq_cst`, `seq_cst`   | No               | No                                          | No               |
+
+</Comparativa>
+
+La tercera fila es la que engaña. En un x86, GCC paga todo el precio en la escritura, y con eso ya no pueden salir los dos ceros. El programa funciona en este ordenador y en todos los que tengan un procesador como este. La norma no lo promete, así que en Arm, o en otro compilador, puede fallar. Las veces que ha salido en las dos primeras filas tampoco dicen nada de cuál es más peligrosa. Las dos hacen las mismas instrucciones, y el número cambia cada vez que se ejecuta.
+
+## Vallas sueltas
+
+<Desarrolla tema="vallas" />
+
+El orden puede ir suelto, sin colgar de ninguna operación. Es una <Define id="valla-de-memoria">valla</Define>, `std::atomic_thread_fence`, y sujeta los accesos de su hilo por los dos lados. Este es el dato y su aviso, con el aviso en `relaxed` y dos vallas:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="vallas.txt" />
+
+<Salida ejemplo="acquire-y-release/finales" paso="vallas" />
+
+Una valla sola no se comunica con nadie. Lo que hace es apoyarse en las atómicas que tiene cerca. La de `release` sincroniza con la de `acquire` si alguna escritura que va detrás de la primera la lee alguna lectura que va delante de la segunda <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.11, párr. 2" />. En el programa que recorre los finales es la parte que hemos añadido:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="finales.py" region="sincroniza" />
+
+`secuencia` es la regla del apartado de antes, con la de 2011 detrás de un `de_2011`. En `sincroniza`, si `a` es una valla se buscan las escrituras que tiene detrás en su hilo, y si `b` lo es, las lecturas que tiene delante.
+
+Sale a cuenta en dos casos. Uno es cuando hay muchas variables y una valla sirve para todas. Si miras diez avisos con `relaxed` y después pones una valla `acquire`, has pagado una vez y no diez. El otro es cuando casi nunca hace falta. Se mira con `relaxed`, y solo si había algo se pone la valla y se va a por ello <F id="10-2023-bos-memory-ordering" en="«Fences»" />.
+
+La valla `seq_cst` es otra cosa. Entra en la fila de todas las `seq_cst`, y colocada entre la escritura y la lectura de las dos banderas quita los dos ceros aunque las operaciones sean `relaxed`. Una `acq_rel` en el mismo sitio no lo consigue:
+
+<Salida ejemplo="acquire-y-release/finales" paso="banderas-valla" />
+
+<Laboratorio id="lab09" escena="intercalar/una-valla-en-medio" />
+
+Al revés no se puede. Una operación `seq_cst` no equivale a una `relaxed` con una valla al lado, porque en la fila entra la valla y la operación se queda fuera <F id="10-2023-bos-memory-ordering" en="«Fences»" />.
+
+## Un 42 que no ha escrito nadie
+
+<Desarrolla tema="valores-de-la-nada" />
+
+Dos hilos se copian el uno al otro. Las dos variables empiezan a cero, y no hay ningún otro número en el programa:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="de-la-nada.txt" />
+
+La línea `probar 42` le dice al programa que tenga en cuenta también ese valor. Con las reglas en la mano, los dos podrían leer un 42:
+
+<Salida ejemplo="acquire-y-release/finales" paso="de-la-nada" />
+
+El hilo 1 escribe un 42 en `x` porque lo ha leído de `y`. El 2 lo ha escrito en `y` porque lo ha leído de `x`. Cada paso se justifica con el otro, y ninguna regla de las que has visto se queja. Son los <Define id="valor-de-la-nada">valores de la nada</Define>, y en vez de un 42 podría ser cualquier número.
+
+No hay procesador que haga eso. Es un fallo de las reglas, y todavía no tiene arreglo <F id="10-2023-bos-memory-ordering" en="«Out-of-Thin-Air Values»" />. Si se prohíbe que una escritura dependa de una lectura que depende de ella, hay que decir otra vez qué es depender, y ya hemos visto cómo acaba. Si se prohíbe que ninguna escritura se adelante a una lectura anterior, se puede, y entonces hay que pagar algo en Arm o en Power por cada lectura `relaxed` <F id="lahav-2017-repairing-sc" en="p. 2" />. La norma lo ha dejado en una recomendación, que las implementaciones no deberían producir valores que dependan de sí mismos <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, párr. 8" />. Quien escribe programas puede no pensar en ello. Quien quiere demostrar que uno es correcto tropieza ahí.
+
+## La fila que pedía demasiado
+
+<Desarrolla tema="reparar-seq-cst" />
+
+En 2017, Ori Lahav y otros cuatro encontraron un fallo en `seq_cst`. Llevaba seis años en la norma y había pasado por una demostración publicada que decía que se compilaba bien a los procesadores Power <F id="lahav-2017-repairing-sc" en="p. 1 y 2" />.
+
+Aparece al mezclar. Si una variable se usa a veces con `seq_cst` y a veces con `acquire`, la regla de 2011 metía en la fila de todos más parejas de la cuenta. Dos hilos levantan cada uno su bandera con `seq_cst`. Otros dos miran las dos, cada uno en un orden, la primera con `acquire` y la segunda con `seq_cst`:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="testigos.txt" />
+
+Le hemos pedido al programa que enseñe solo los finales en los que no están de acuerdo la norma de hoy y la de 2011:
+
+<Salida ejemplo="acquire-y-release/finales" paso="testigos" />
+
+El hilo 2 ha visto `x` levantada y después `y` sin levantar. El 3 ha visto lo contrario. En 2011 estaba prohibido. Para compilar `seq_cst` en Power se usaban dos recetas, con la barrera completa detrás de cada operación o delante, y con la primera ese final sale. Con la otra receta falla otro programa:
+
+<Codigo ejemplo="acquire-y-release/finales" archivo="tres-hilos.txt" />
+
+<Salida ejemplo="acquire-y-release/finales" paso="tres-hilos" />
+
+GCC y Clang usaban la segunda. Los programas que nacían de ella hacían cosas que la norma decía imposibles.
+
+Se podía obligar a los compiladores a poner más barreras, y que todos los programas pagaran por unos pocos que mezclan. Los autores propusieron lo contrario, cambiar la regla. La fila de las `seq_cst` ya no tiene que respetar cualquier camino de flechas entre dos de ellas. Cuando son de variables distintas y el camino pasa por otros hilos, tiene que salir de la primera y llegar a la segunda por dentro de sus propios hilos <F id="lahav-2017-repairing-sc" en="§2.1" />. En los dos programas el camino entra o sale con una flecha de un hilo a otro, y por eso no cuenta. La norma de hoy lo dice de una manera parecida, y en una nota avisa de que ese orden puede no coincidir con «ocurre antes», para que se pueda compilar mejor en algunas máquinas, y de que al mezclar puede haber sorpresas <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.4, nota 3" />.
+
+Si todas las operaciones de una variable son `seq_cst`, nada de esto te afecta. Es una buena razón para no mezclar.
+
+## Lo que se paga
+
+<Desarrolla tema="lo-que-cuesta-cada-orden" />
+
+Cada orden se convierte en instrucciones, y son distintas en cada procesador.
+
+<RayosX id="rx-orden-a-instruccion" />
+
+Las traducciones de cada orden a varios procesadores están recogidas en una tabla de la Universidad de Cambridge <F id="cambridge-2016-cpp11-mappings" en="tablas de x86 y de ARMv8" />.
+
+En x86, las cuatro lecturas son el mismo `mov`. `store` con `relaxed` y con `release` también lo son, y solo cambia el de `seq_cst`, que es un `xchg`. En Arm hay instrucciones hechas para esto, `ldar` y `stlr`, y sirven a la vez para `acquire` o `release` y para `seq_cst`. En RISC-V se ven las piezas sueltas, y cada orden añade una valla al anterior. Todo un programa tiene que usar la misma traducción. En x86 hay otra que paga en la lectura y no en la escritura, y si se enlazan dos archivos compilados cada uno con la suya, el programa puede salir mal.
+
+Que en x86 no se vea nada no quiere decir que dé igual. El compilador sí tiene en cuenta el orden, y sin `release` puede cambiar de sitio lo que iba antes, como en <C id="orden-de-la-memoria" a="el-compilador-también-cruza-accesos-y-elige-la-barrera" />.
+
+<Predice
+  id="sumar-con-relaxed"
+  pregunta="En un x86, ¿cuánto se ahorra en un `fetch_add` al pasar de `seq_cst` a `relaxed`?"
+>
+  <Opcion correcta>Nada</Opcion>
+  <Opcion>La mitad, más o menos</Opcion>
+  <Opcion>Casi todo, y queda como una suma corriente</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="acquire-y-release/cuesta" paso="sumas" />
+
+  </Respuesta>
+</Predice>
+
+La unidad es una suma de dos registros que espera a la anterior. La variable no la toca nadie más.
+
+Leer cuesta lo mismo con cualquiera, porque es la misma instrucción. Guardar cuesta poco con `relaxed` y con `release`, y unas nueve sumas con `seq_cst`. Es el precio del `lock` que lleva `xchg` sin escribirlo, que es esperar a que se vacíe el búfer. La suma lo lleva siempre, porque sin él no sería indivisible, y por eso no hay nada que ahorrar. La valla `release` no es ninguna instrucción, y `seq_cst` vuelve a ser un `lock`.
+
+En un x86, entonces, cambiar `seq_cst` por `release` solo se nota si guardas mucho. Y si la variable la usan varios hilos a la vez, el orden casi da igual, porque lo que manda es traer la línea de otro núcleo, que en <C id="coherencia" /> costaba mucho más que nueve sumas. En Arm y en RISC-V se ahorra en más sitios.
+
+## El último cierra la puerta
+
+<Desarrolla tema="contar-referencias-con-atomicos" />
+
+Un valor que comparten varios hilos y que hay que destruir cuando ya no lo use nadie es el programa del principio, contado hacia atrás. Es lo que hacen `Arc` en Rust y `shared_ptr` en C++. Junto al valor va un contador con cuántos lo tienen. Al copiar se suma uno, y al soltar se resta. Quien lo deja en cero lo destruye.
+
+<Codigo ejemplo="acquire-y-release/repartir" archivo="compartido.hpp" />
+
+Copiar va con `relaxed`. Quien copia ya tenía el valor, así que nadie lo puede estar destruyendo y no hay nada que anunciar <F id="10-2023-bos-building-arc" en="«Building Arc», `Clone`" />.
+
+Soltar es distinto. El que destruye tiene que ver terminado todo lo que hicieron los demás con el valor. Cada uno suelta con `release`, y las restas forman una secuencia de liberación, igual que las sumas de `hechos`. El último la recoge con una valla `acquire`. Los demás se marchan sin mirar nada, y no pagan el `acquire` que no necesitan <F id="10-2023-bos-building-arc" en="«Building Arc», `Drop`" />.
+
+En un x86 la valla no cuesta nada, y `fetch_sub` cuesta igual con cualquier orden. En Arm, con `acq_rel` se pagaría en cada resta.
+
+Este es el mismo caso en pequeño. Dos hilos escriben cada uno lo suyo y suman uno en `n`. El último lee lo que ha escrito el otro, primero con la valla y después sin ella:
+
+<Salida ejemplo="acquire-y-release/finales" paso="ultimo" />
+
+Con `relaxed` en la resta y sin valla, ThreadSanitizer lo encuentra:
+
+<Salida ejemplo="acquire-y-release/repartir" paso="relajado" />
+
+Con `release` y la valla el programa está bien. ThreadSanitizer dice esto:
+
+<Salida ejemplo="acquire-y-release/repartir" paso="con-valla" />
+
+Es el mismo aviso, y esta vez se equivoca. La primera línea es de GCC, que advierte de que el detector no entiende las vallas. Para probarlo hay que cambiarla por algo que sí entienda, como un `acq_rel` en la resta, y dejar la valla para la versión que se entrega.
+
+## Cómo elegir
+
+<Desarrolla tema="elegir-un-orden" />
+
+Empieza por no poner ninguno. En C++ eso es `seq_cst`, que es el único con el que se puede pensar en una sola fila. Con cerrojos ni siquiera hay que elegir.
+
+Para bajar de ahí hace falta decir qué flecha te basta, y haber medido que se nota. Casi siempre es uno de estos casos:
+
+<Comparativa titulo="Qué orden basta, según para qué se usa la variable">
+
+| Para qué es                                         | Quien escribe        | Quien lee                       |
+| --------------------------------------------------- | -------------------- | ------------------------------- |
+| Contar, repartir números, enseñar por dónde va      | `relaxed`            | `relaxed`                       |
+| Avisar de que algo está listo                       | `release`            | `acquire`                       |
+| Coger y soltar un cerrojo                           | `release` al soltar  | `acquire` al coger              |
+| Contar los que quedan, y que el último recoja       | `release` cada uno   | `acquire` el último             |
+| Anunciar lo tuyo y mirar si otro ha anunciado lo suyo | `seq_cst`          | `seq_cst`                       |
+
+</Comparativa>
+
+La última fila es la que más se escapa, porque tiene la misma pinta que avisar. Está en la entrada de Dekker y en las colas para dormir y despertar. Si en tu programa un hilo escribe en un sitio y lee de otro, y otro hace lo contrario, `release` y `acquire` no bastan.
+
+Poner `seq_cst` en todo tampoco arregla un programa mal pensado. Dos hilos que hacen `load` y `store` para sumar pierden sumas con el orden que quieras. Mara Bos cuenta además que, cuando ve un `seq_cst` en el código de otro, no sabe si es que el programa depende de la fila de todos o que nadie se paró a mirarlo, y recomienda escribir el orden que se necesita, que explica con quién se habla <F id="10-2023-bos-memory-ordering" en="«Common Misconceptions»" />. Las dos cosas se llevan bien si al lado de cada orden que no sea `seq_cst` hay un comentario que diga qué escritura empareja con qué lectura.
+
+## Ejercicios
+
+<Ejercicio id="las-dos-vallas" titulo="El aviso, con dos vallas" tipo="lapiz">
+
+En `vallas.txt`, el aviso se escribe y se lee con `relaxed`.
+
+1. Demuestra que quien ve el 1 lee 42. Di qué regla usas en cada paso.
+2. ¿Y si la valla `release` estuviera detrás de `listo = 1`?
+3. ¿Y si la valla `acquire` estuviera antes de leer `listo`?
+
+<Pista>
+
+La regla de las vallas necesita dos operaciones atómicas, una detrás de la primera valla y otra delante de la segunda.
+
+</Pista>
+
+<Solucion>
+
+1. El dato va antes que la valla en el hilo 1. La valla `release` tiene detrás una escritura en `listo`, y la valla `acquire` tiene delante una lectura de `listo` que ha encontrado ese 1, así que la primera sincroniza con la segunda <F id="07-spec-2026-wg21-cpp26-n5050" en="§32.5.11, párr. 2" />. La valla `acquire` va antes que la lectura del dato en el hilo 2. Es un camino, y la lectura da la última escritura que ocurre antes.
+2. No sirve. Detrás de la valla ya no hay ninguna escritura en `listo`, y no sincroniza con nadie. Hay una carrera.
+3. Tampoco, por lo mismo en el otro lado. Delante de la valla no hay ninguna lectura del aviso.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="quien-empieza-la-secuencia" titulo="De quién te puedes fiar" tipo="lapiz">
+
+Esta es la fila de una variable `v`. Las letras son hilos.
+
+| Lugar | Operación                             | Queda |
+| ----- | ------------------------------------- | ----- |
+| 1     | A guarda 10 con `release`             | 10    |
+| 2     | B suma 1 con `relaxed`                | 11    |
+| 3     | C suma 1 con `release`                | 12    |
+| 4     | A guarda 20 con `relaxed`             | 20    |
+| 5     | D suma 1 con `release`                | 21    |
+| 6     | E suma 1 con `relaxed`                | 22    |
+
+Otro hilo lee `v` con `acquire`. ¿Con quién se sincroniza si lee 11? ¿Y si lee 12, 20 o 22?
+
+En el instrumento puedes cambiar las operaciones una a una y ver hasta dónde llega cada secuencia.
+
+<Instrumento id="ins-secuencia-de-liberacion" />
+
+<Pista>
+
+Una secuencia empieza en un `release` y se acaba en el primer `store`.
+
+</Pista>
+
+<Solucion>
+
+- Con 11, con A, el del lugar 1. La suma de B sigue su secuencia, y B no ha soltado nada.
+- Con 12, con A y con C. El 12 está en la secuencia de A y empieza la de C.
+- Con 20, con nadie. Es un `store` con `relaxed`, que corta lo de antes y no empieza nada. Con la regla de 2011 se sincronizaría con A, el del lugar 1, porque ese `store` también es de A y seguía la secuencia.
+- Con 22, con D.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="entrar-los-dos" titulo="Una entrada que no cierra" tipo="instrumento">
+
+<Laboratorio id="lab09" escena="intercalar/dekker-con-acquire" />
+
+1. Encuentra la historia en la que entran los dos.
+2. ¿Qué dos accesos de un mismo hilo se han cruzado?
+3. Prueba a dejar en `seq_cst` solo las escrituras. ¿Desaparece el final?
+
+<Solucion>
+
+1. Los dos levantan su bandera, los dos leen un 0 y los dos entran.
+2. La escritura de la bandera propia y la lectura de la ajena. Son de variables distintas, y ni `release` ni `acquire` las sujetan en ese orden.
+3. No. La norma lo sigue permitiendo, y hay que ponerlo también en las lecturas. Si lo pruebas en un x86 no lo verás nunca.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="soltar-con-relaxed" titulo="Tu propio Arc" tipo="codigo">
+
+Quítale a `compartido.hpp` la valla y pon `relaxed` en la resta.
+
+1. ¿Lo ve ThreadSanitizer en `repartir.cpp`? ¿Y si el destructor de `Datos` no leyera nada?
+2. Escribe `unico()`, que dice si eres el único dueño y puedes cambiar el valor sin avisar a nadie. ¿Qué orden necesita leer el contador?
+3. Añade a `repartir.cpp` un hilo que copie el valor de otro hilo mientras este lo suelta. ¿Es un fallo de `Compartido`?
+
+<Pista>
+
+En la segunda, piensa en qué hicieron con el valor los que ya se han ido.
+
+</Pista>
+
+<Solucion>
+
+1. Sí, es la salida que hay en el texto. Si el destructor no leyera nada, quedaría `delete`, que también es un acceso a esa memoria, y sigue siendo una carrera.
+2. `acquire`. Si lees un 1, los demás ya han soltado, y necesitas ver acabado lo que hicieron antes de cambiar nada. Vale también leer con `relaxed` y poner la valla solo si sale 1. Así lo hace `get_mut` en el libro de Bos <F id="10-2023-bos-building-arc" en="«Mutation»" />.
+3. No. Copiar un `Compartido` mientras otro hilo destruye ese mismo `Compartido` es usar un objeto que ya no existe. Lo que se reparte sin peligro es el valor, y cada hilo necesita su propia copia desde antes.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-el-mismo-nucleo" titulo="Dos hilos en un núcleo" tipo="codigo">
+
+Las rondas del texto las han hecho dos hilos colocados donde ha querido el sistema.
+
+1. Repítelas con `taskset` y los dos hilos en el mismo núcleo físico, que en Linux son los que salen en `/sys/devices/system/cpu/cpu2/topology/thread_siblings_list`.
+2. ¿Desaparece el resultado?
+3. Alguien te dice que, como en su máquina no sale en un millón de rondas, su programa está bien. ¿Qué le contestas?
+
+<Solucion>
+
+<Salida ejemplo="acquire-y-release/banderas" paso="mismo-nucleo" />
+
+No desaparece. Los dos hilos de un núcleo comparten la caché, y aun así cada uno tiene aparte sus escrituras pendientes, donde el otro no mira.
+
+A la tercera, que un millón de rondas sin verlo no prueba nada. Con otro procesador, otro compilador o los hilos en otro sitio puede salir. Lo que hay que mirar es si la norma lo permite, y para eso hay que encontrar las flechas.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="elige-los-ordenes" titulo="Qué orden pondrías" tipo="diseno">
+
+Elige el orden de cada operación y di con cuál se empareja.
+
+1. Un hilo carga una configuración, la guarda en el montón y publica el puntero. Los demás leen el puntero en cada petición.
+2. Doscientos hilos suman los bytes que envían. Una vez por segundo se escribe el total en un registro.
+3. Un hilo va a dormirse. Pone `duerme` a `true` y mira por última vez si hay trabajo. Quien trae trabajo lo pone y mira si `duerme`.
+4. Un juego calcula una escena con ocho hilos. Cuando acaban todos, uno de ellos, el último, la manda a la pantalla.
+
+<Solucion>
+
+1. `release` al publicar y `acquire` al leer. En x86 es gratis en los dos lados. Cambiar de configuración y borrar la vieja es otro problema, y lo resuelve <C id="reciclar-memoria-compartida" />.
+2. `relaxed` en todo. El total del registro no anuncia nada. Si estorba que los doscientos se peleen por la línea, el orden no lo arregla, y hay que darle un contador a cada uno.
+3. Son las dos banderas. `duerme` y el trabajo se escriben y se leen cruzados, y hace falta `seq_cst` en las cuatro, o una valla `seq_cst` entre la escritura y la lectura de cada lado. Con `release` y `acquire` puede dormirse con trabajo pendiente.
+4. Cada uno resta uno con `release`, y quien llega a cero pone una valla `acquire`, o todos restan con `acq_rel`. Es el contador de referencias, sin nada que destruir.
+
+</Solucion>
+</Ejercicio>

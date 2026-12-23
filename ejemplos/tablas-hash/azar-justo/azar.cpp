@@ -43,16 +43,51 @@ double miradas(const Funcion& h, unsigned n) {
 }
 // endregion
 
+// region: escalera
+// Lo más que se separan las casillas de una clave y de la que va q después.
+template <class Funcion>
+unsigned separacion(const Funcion& h, unsigned q) {
+    unsigned mayor = 0;
+    for (unsigned k = 1; k + q <= casillas / 2; ++k) {
+        const unsigned salto = (h(k + q) - h(k)) % casillas;
+        mayor = std::max(mayor, std::min(salto, casillas - salto));
+    }
+    return mayor;
+}
+// endregion
+
+// Cuántas casillas distintas quieren entre todas las claves.
+template <class Funcion>
+long queridas(const Funcion& h) {
+    std::vector<bool> querida(casillas);
+    for (unsigned k = 1; k <= casillas / 2; ++k) querida[h(k)] = true;
+    return std::ranges::count(querida, true);
+}
+
 template <int Coeficientes>
 void probar() {
     std::mt19937_64 azar(2026);
     std::vector<double> medias;
-    for (int vez = 0; vez < 1000; ++vez)
-        medias.push_back(miradas(Polinomio<Coeficientes>(azar), casillas / 2));
+    double peor = 0;
+    std::vector<Polinomio<Coeficientes>> la_peor;
+    for (int vez = 0; vez < 1000; ++vez) {
+        const Polinomio<Coeficientes> h(azar);
+        medias.push_back(miradas(h, casillas / 2));
+        if (medias.back() > peor) {
+            peor = medias.back();
+            la_peor.assign(1, h);
+        }
+    }
     std::ranges::sort(medias);
     double suma = 0;
     for (double x : medias) suma += x;
     std::printf("%12d %10.2f %12.2f %12.2f\n", Coeficientes, suma / 1000, medias[989], medias.back());
+    for (unsigned q = 1; q <= 100; ++q)
+        if (separacion(la_peor[0], q) <= 1) {
+            std::printf("    en la peor, de %u en %u claves se avanza una casilla como mucho\n", q, q);
+            std::printf("    y entre todas quieren %ld casillas\n", queridas(la_peor[0]));
+            break;
+        }
 }
 
 int main() {

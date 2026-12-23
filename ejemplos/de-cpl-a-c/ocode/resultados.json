@@ -1,0 +1,55 @@
+{
+  "id": "de-cpl-a-c/ocode",
+  "huella": "d964f292aaae4e6772e8d592f65ebf2424a3a2db691eded7ea3217b62df7dad6",
+  "huellas": {
+    "manifiesto": "6bce879c0ca5d6c4a416d2863c380dab8ed2dca79a5cc30ea0a995133ce84e92",
+    "archivos": [
+      {
+        "nombre": "suma.ocode",
+        "huella": "f7eb9d5ed06427f84b613782e7c50ee4f5dd2901b3fd3bf690d5287cf3e706eb"
+      },
+      {
+        "nombre": "traduce.py",
+        "huella": "8d55398e13832b1fb6c8b8d195105e173c401ecc4389d5f13590589e3b85361f"
+      },
+      {
+        "nombre": "principal.c",
+        "huella": "2dbac35e87db384f9d09b79224b7fd0c9130997dd8103e8dd10d342e3f82c6d8"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:37:02.025Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "x86",
+      "orden": "python3 traduce.py suma.ocode x86 > suma-x86.s && gcc -std=c23 principal.c suma-x86.s -o suma && ./suma",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "suma(10) = 55\n",
+      "errores": ""
+    },
+    {
+      "id": "arm",
+      "orden": "python3 traduce.py suma.ocode arm > suma-arm.s && clang --target=aarch64-linux-gnu -c suma-arm.s -o suma-arm.o && file -b suma-arm.o",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), not stripped\n",
+      "errores": ""
+    },
+    {
+      "id": "tamano",
+      "orden": "for m in x86 arm; do python3 traduce.py suma.ocode $m | grep -cE '^[a-z][a-z0-9]*( |$)' | sed \"s/^/$m: /; s/$/ instrucciones/\"; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "x86: 31 instrucciones\narm: 32 instrucciones\n",
+      "errores": ""
+    }
+  ]
+}

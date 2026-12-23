@@ -3,6 +3,8 @@
  * cada vista abierta y cada paso de cada recorrido, en los seis anchos y los dos temas. No mira con qué
  * están dibujadas: le pregunta al dibujo qué se ve y comprueba que nada se pisa, se corta, se queda sin
  * leer ni se tapa, y que tocar un nombre lleva a su pieza.
+ *
+ * Después sigue todos los recorridos en un teléfono, tocando lo que haya en el centro de cada botón.
  */
 import { readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -177,6 +179,215 @@ for (const { id, enLienzo } of casos) {
     });
   }
 }
+
+interface Seguido {
+  readonly pasos: number;
+  readonly defectos: readonly string[];
+}
+
+/**
+ * Sigue todos los recorridos como lo haría un dedo: lo que se pulsa es lo que hay en el centro del botón, aunque sea
+ * otra cosa. `quieta` es cuánto tiene que pasar sin que se mueva nada para mirar.
+ */
+function seguirLosRecorridos(quieta: number): Promise<Seguido> {
+  const figura = document.querySelector<HTMLElement>('.lamina');
+  const sitio = document.querySelector<HTMLElement>('.lamina__dibujo');
+  if (figura === null || sitio === null) return Promise.resolve({ pasos: 0, defectos: ['No hay lámina'] });
+  /** Lo que el visor deja alrededor de la pieza y, si no cabe, lo que se corta de más por el final. */
+  const AIRE = 9;
+  const defectos: string[] = [];
+  let pasos = 0;
+  const elegidas = (): readonly DOMRect[] =>
+    [...sitio.querySelectorAll('[data-elegida]')].map((pieza) =>
+      (pieza.querySelector(':scope > .forma--de-pieza') ?? pieza).getBoundingClientRect(),
+    );
+  const fotograma = (): Promise<number> => new Promise((listo) => requestAnimationFrame(listo));
+  const asentarse = async (quieto = quieta): Promise<void> => {
+    let antes = '';
+    let desde = await fotograma();
+    for (let ahora = desde; ahora - desde <= quieto; ahora = await fotograma()) {
+      const donde = JSON.stringify([scrollY, sitio.scrollLeft, elegidas()]);
+      if (donde !== antes) desde = ahora;
+      antes = donde;
+    }
+  };
+  const tocar = (boton: HTMLElement, cuando: string): boolean => {
+    const { x, y, width, height } = boton.getBoundingClientRect();
+    const debajo = document.elementFromPoint(x + width / 2, y + height / 2);
+    if (debajo !== null && boton.contains(debajo)) return true;
+    const que =
+      debajo === null
+        ? 'está fuera de la ventana'
+        : `lo tapa «${debajo.getAttribute('class') ?? debajo.tagName}» en ${String(Math.round(x))}, ${String(Math.round(y))}`;
+    defectos.push(`${cuando} no se puede tocar «${boton.textContent.trim()}»: ${que}`);
+    return false;
+  };
+  /** Que se vea de la pieza todo lo que cabe: ella va de `de` a `a`, y se ve de `desde` a `hasta`. */
+  const seVe = (cuando: string, de: number, a: number, desde: number, hasta: number): void => {
+    if (Math.min(a, hasta) - Math.max(de, desde) >= Math.min(a - de, hasta - desde) - AIRE) return;
+    const [pieza, ventana] = [
+      [de, a],
+      [desde, hasta],
+    ].map((par) => par.map(Math.round).join(' a '));
+    defectos.push(`${cuando}, la pieza va de ${String(pieza)} y se ve de ${String(ventana)}`);
+  };
+  const mirarLaPieza = (cuando: string): void => {
+    const cajas = elegidas();
+    if (cajas.length === 0) defectos.push(`${cuando} la pieza no está dibujada`);
+    const izquierda = sitio.getBoundingClientRect().left + sitio.clientLeft;
+    seVe(
+      `${cuando} a lo ancho`,
+      Math.min(...cajas.map(({ left }) => left)),
+      Math.max(...cajas.map(({ right }) => right)),
+      izquierda,
+      izquierda + sitio.clientWidth,
+    );
+    seVe(
+      `${cuando} de arriba abajo`,
+      Math.min(...cajas.map(({ top }) => top)),
+      Math.max(...cajas.map(({ bottom }) => bottom)),
+      0,
+      innerHeight,
+    );
+  };
+  return (async () => {
+    let sitioAntes: number | null = null;
+    for (const parada of figura.querySelectorAll<HTMLElement>('[data-mando="parada"]')) {
+      const hilo = parada.closest('.hilo');
+      const titulo = hilo?.querySelector('.hilo__titulo')?.textContent.trim() ?? '';
+      const cuando = `En la parada ${parada.textContent.trim()} de «${titulo}»,`;
+      // El lector baja hasta los números solo si no los tiene delante.
+      parada.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      if (!tocar(parada, cuando)) continue;
+      parada.click();
+      // La cámara no se prepara hasta que se elige la primera pieza.
+      await asentarse(pasos === 0 ? 800 : quieta);
+      pasos += 1;
+      mirarLaPieza(cuando);
+      if (parada.getAttribute('aria-current') !== 'step') defectos.push(`${cuando} no se marca su número`);
+      // Si algo de encima cambia de alto, el dibujo salta, o el navegador mueve la página para que no se note.
+      const sitioAhora = sitio.getBoundingClientRect().top + scrollY;
+      if (sitioAntes !== null && Math.abs(sitioAhora - sitioAntes) > 1)
+        defectos.push(
+          `${cuando} el dibujo cambia de sitio en la página: ${String(sitioAhora - sitioAntes)} px`,
+        );
+      sitioAntes = sitioAhora;
+    }
+    return { pasos, defectos };
+  })();
+}
+
+/** Los pasos que tiene una lámina entre todos sus recorridos. */
+const pasosDe = ({ recorridos }: Lamina): number => recorridos.reduce((n, { pasos }) => n + pasos.length, 0);
+
+for (const id of conDibujo) {
+  test(`${id}: los recorridos se siguen en un teléfono hasta el final`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const contexto = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce' });
+    const pagina = await contexto.newPage();
+    const lamina = await abrirLamina(pagina, id, false);
+    const defectos: string[] = [];
+    for (const { ancho, alto, letra } of [
+      { ancho: 390, alto: 844, letra: 100 },
+      { ancho: 320, alto: 568, letra: 100 },
+      { ancho: 390, alto: 844, letra: 200 },
+      { ancho: 320, alto: 568, letra: 200 },
+      { ancho: 844, alto: 390, letra: 200 },
+    ]) {
+      await pagina.setViewportSize({ width: ancho, height: alto });
+      await pagina.evaluate((tamano) => {
+        document.documentElement.style.fontSize = `${String(tamano)}%`;
+      }, letra);
+      const seguido = await pagina.evaluate(seguirLosRecorridos, 40);
+      expect(seguido.pasos).toBe(pasosDe(lamina));
+      const donde = `A ${String(ancho)} × ${String(alto)}, con la letra al ${String(letra)} %`;
+      defectos.push(...seguido.defectos.map((defecto) => `${donde}: ${defecto}`));
+    }
+    expect(defectos).toEqual([]);
+    await contexto.close();
+  });
+}
+
+test('con la cámara viajando y la página deslizándose, al llegar se ve la pieza de cada paso', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const contexto = await browser.newContext({
+    hasTouch: true,
+    reducedMotion: 'no-preference',
+    viewport: { width: 390, height: 844 },
+  });
+  const pagina = await contexto.newPage();
+  await abrirLamina(pagina, 'lam-linea-de-cache', false);
+  expect((await pagina.evaluate(seguirLosRecorridos, 400)).defectos).toEqual([]);
+  await contexto.close();
+});
+
+test('el dedo desliza el dibujo sin mover la página', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const contexto = await browser.newContext({
+    hasTouch: true,
+    reducedMotion: 'reduce',
+    viewport: { width: 320, height: 568 },
+  });
+  const pagina = await contexto.newPage();
+  await abrirLamina(pagina, 'lam-linea-de-cache', false);
+  await pagina.addStyleTag({ content: 'html { font-size: 200%; } main { padding-block: 100vh; }' });
+  await pagina.locator('[data-mando="parada"]').first().tap();
+  await pagina.waitForTimeout(800);
+  const cdp = await contexto.newCDPSession(pagina);
+  const estado = () =>
+    pagina.evaluate(() => {
+      const de = (selector: string): Element => {
+        const uno = document.querySelector(selector);
+        if (uno === null) throw new Error(`Falta ${selector}`);
+        return uno;
+      };
+      return {
+        pagina: Math.round(scrollY),
+        deLado: Math.round(scrollX),
+        dibujo: Math.round(de('.lamina__dibujo').scrollLeft),
+        paso: de('[data-mando="parada"][aria-current="step"]').textContent,
+      };
+    });
+  /**
+   * Un dedo de verdad: baja en el centro de lo que se ve del dibujo, recorre esa distancia y se levanta. Van los
+   * toques uno a uno porque `synthesizeScrollGesture` no mueve aquí ni una caja cualquiera.
+   */
+  const arrastrar = async (enX: number, enY: number) => {
+    const { x, y } = await pagina.evaluate(() => {
+      const { left, right, top, bottom } =
+        document.querySelector('.lamina__dibujo')?.getBoundingClientRect() ?? new DOMRect();
+      return { x: (left + right) / 2, y: (Math.max(0, top) + Math.min(bottom, innerHeight)) / 2 };
+    });
+    const antes = await estado();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 12; i += 1) {
+      const touchPoints = [{ x: x + (enX * i) / 12, y: y + (enY * i) / 12 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints });
+      await pagina.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await pagina.waitForTimeout(250);
+    return { antes, despues: await estado() };
+  };
+
+  const deLado = await arrastrar((await estado()).dibujo > 60 ? 100 : -100, 0);
+  expect(Math.abs(deLado.despues.dibujo - deLado.antes.dibujo)).toBeGreaterThan(40);
+  expect(deLado.despues).toEqual({ ...deLado.antes, dibujo: deLado.despues.dibujo });
+
+  // Al llegar al borde del dibujo tampoco se mueve la página.
+  for (let i = 0; i < 4; i += 1) await arrastrar(140, 0);
+  const enElBorde = await arrastrar(140, 0);
+  expect(enElBorde.antes.dibujo).toBe(0);
+  expect(enElBorde.despues).toEqual(enElBorde.antes);
+
+  // De arriba abajo sí: quien pasa el dedo por el dibujo para seguir leyendo no se queda atrapado en él.
+  const haciaAbajo = await arrastrar(0, -80);
+  expect(haciaAbajo.despues.pagina - haciaAbajo.antes.pagina).toBeGreaterThan(40);
+  expect(haciaAbajo.despues.dibujo).toBe(haciaAbajo.antes.dibujo);
+  await contexto.close();
+});
 
 test('un rótulo que se ha movido encima de otro se descubre', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

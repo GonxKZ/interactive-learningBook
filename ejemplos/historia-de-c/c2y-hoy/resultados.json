@@ -1,0 +1,99 @@
+{
+  "id": "historia-de-c/c2y-hoy",
+  "huella": "b2a8ddac512907b764e3a3ec8a1800a76d4b9de85fc04d98625ffd6272896a6b",
+  "huellas": {
+    "manifiesto": "16c412c23317ddb544034f6bc503c741197f5463761a68d7dfeafa80bef85d26",
+    "archivos": [
+      {
+        "nombre": "countof.c",
+        "huella": "93b0cecf006270e90c603c8677741a25f12105bf477512f04253d6ff7f4ffac3"
+      },
+      {
+        "nombre": "si.c",
+        "huella": "9b03d6adf7a38a75e94688f196ad9e92fe50691e27ce84298c75a7dad33c5181"
+      },
+      {
+        "nombre": "bucles.c",
+        "huella": "039a8717006819c02e57730686fa3a20562e75631ee7f6049f12fa66bcd96502"
+      },
+      {
+        "nombre": "rangos.c",
+        "huella": "6fb259d22c630acf424526f6d68451e6f1d17dcc834a0596a0ab58a451684b64"
+      },
+      {
+        "nombre": "octal.c",
+        "huella": "67f1aa19822c6d31034debe8e3ba6427ad764640e615c4e3e2df3534266bb0d1"
+      },
+      {
+        "nombre": "contador.c",
+        "huella": "019460cc57b581c089010b24c24c6bebe9559f6419abc22118fd2b18eebea30a"
+      },
+      {
+        "nombre": "aplazar.c",
+        "huella": "9d54eb7eb25e8838cc48c4cb940e6c31f298e357c47c3a434f8d784f92beabf5"
+      },
+      {
+        "nombre": "tabla.sh",
+        "huella": "01a292f7b363cb5203fe74dac578f3735dc3a1f86bfd38fcc08e3d74a9e7d27d"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:55.129Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "gcc",
+      "orden": "bash tabla.sh gcc",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           -std=c23   y -pedantic-errors   -std=c2y\ncountof    no         no                   no\nsi         compila    no                   compila\nbucles     compila    no                   compila\nrangos     compila    no                   compila\noctal      compila    no                   compila\ncontador   compila    compila              compila\naplazar    no         no                   no\n",
+      "errores": ""
+    },
+    {
+      "id": "clang",
+      "orden": "bash tabla.sh clang",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "           -std=c23   y -pedantic-errors   -std=c2y\ncountof    compila    no                   compila\nsi         no         no                   no\nbucles     no         no                   no\nrangos     compila    no                   compila\noctal      compila    no                   compila\ncontador   compila    compila              compila\naplazar    no         no                   no\n",
+      "errores": ""
+    },
+    {
+      "id": "ejecutar-gcc",
+      "orden": "for f in si bucles rangos octal contador; do gcc -std=c2y $f.c -o p && ./p; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "rojo\n6 x 7\nprimera mitad\n15\n0 1\n",
+      "errores": ""
+    },
+    {
+      "id": "countof",
+      "orden": "clang -std=c2y countof.c -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "7\n",
+      "errores": ""
+    },
+    {
+      "id": "si-c23",
+      "orden": "gcc -std=c23 -pedantic-errors si.c -o si",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "si.c: In function ‘main’:\nsi.c:5:9: error: ISO C does not support if declarations before C2Y [-Wpedantic]\n    5 |     if (const char *igual = strchr(\"color=rojo\", '='))\n      |         ^~~~~\n"
+    },
+    {
+      "id": "aplazar",
+      "orden": "gcc -std=c2y aplazar.c -o aplazar",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "aplazar.c: In function ‘main’:\naplazar.c:4:5: error: unknown type name ‘defer’\n    4 |     defer puts(\"adiós\");\n      |     ^~~~~\naplazar.c:4:16: error: expected declaration specifiers or ‘...’ before string constant\n    4 |     defer puts(\"adiós\");\n      |                ^~~~~~~\n"
+    }
+  ]
+}

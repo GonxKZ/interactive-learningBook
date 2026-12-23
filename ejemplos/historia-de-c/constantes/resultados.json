@@ -1,0 +1,50 @@
+{
+  "id": "historia-de-c/constantes",
+  "huella": "e44a5a6a8b95a74dc8771a2f5cd4ebf0ea1058d4bbc134687612cf736e560195",
+  "huellas": {
+    "manifiesto": "c718a0d8bbd49f6ab7a8125ed5f72d618e3b829a681bc75137b49bb2ee1f088f",
+    "archivos": [
+      {
+        "nombre": "con-const.c",
+        "huella": "2c9d2f5e54511c1d937e56a681de49668e7884824b927fb57ea4b62eae469507"
+      },
+      {
+        "nombre": "con-constexpr.c",
+        "huella": "67db835cc12a8d0e42f1963760ca314b1dcc3537dee2c7c0d200973b39099cbd"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T02:38:46.796Z",
+  "herramientas": {
+    "clang": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "const-gcc",
+      "orden": "gcc -std=c23 con-const.c -o lados",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "con-const.c:4:12: error: variably modified ‘largo’ at file scope\n    4 | static int largo[LADOS] = { 3, 4, 5 };\n      |            ^~~~~\ncon-const.c:4:32: warning: excess elements in array initializer\n    4 | static int largo[LADOS] = { 3, 4, 5 };\n      |                                ^\ncon-const.c:4:32: note: (near initialization for ‘largo’)\ncon-const.c:4:35: warning: excess elements in array initializer\n    4 | static int largo[LADOS] = { 3, 4, 5 };\n      |                                   ^\ncon-const.c:4:35: note: (near initialization for ‘largo’)\n"
+    },
+    {
+      "id": "const-clang",
+      "orden": "clang -std=c23 -pedantic con-const.c -o lados && ./lados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n",
+      "errores": "con-const.c:4:12: warning: variable length array folded to constant array as an extension [-Wgnu-folding-constant]\n    4 | static int largo[LADOS] = { 3, 4, 5 };\n      |            ^\n1 warning generated.\n"
+    },
+    {
+      "id": "constexpr",
+      "orden": "gcc -std=c23 -Wall -Wextra con-constexpr.c -o lados && ./lados && clang -std=c23 -Wall -Wextra con-constexpr.c -o lados && ./lados",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "5\n5\n",
+      "errores": ""
+    }
+  ]
+}

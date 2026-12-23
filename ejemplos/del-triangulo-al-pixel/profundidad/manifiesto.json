@@ -6,6 +6,7 @@
     "entorno.sh",
     "precision.cpp",
     "pelea.cpp",
+    "reves.cpp",
     "antes.cpp"
   ],
   "pasos": [
@@ -28,6 +29,17 @@
         "clase": "exito",
         "salida": {
           "contiene": "plano cercano a 1 m"
+        }
+      }
+    },
+    {
+      "id": "reves",
+      "titulo": "La profundidad guardada del revés",
+      "orden": "g++ -std=c++23 -O2 -Wall -Wextra -Wpedantic -Werror reves.cpp -o reves && ./reves",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "483.2325            0.0074"
         }
       }
     },

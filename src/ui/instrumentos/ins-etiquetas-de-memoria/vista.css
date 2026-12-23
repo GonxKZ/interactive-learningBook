@@ -161,7 +161,8 @@
 
   .etm-puntero[data-falta] {
     box-shadow: none;
-    border: 1px dashed var(--linea);
+    outline: 1px dashed var(--linea);
+    outline-offset: -1px;
   }
 
   .etm-puntero[data-usado] {

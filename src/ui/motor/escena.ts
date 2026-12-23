@@ -68,6 +68,8 @@ export interface Orden extends Partial<Mandos> {
   readonly desde?: V3 | null;
   /** Cámara puesta a mano, para grabar. Con `null`, vuelve a mandar la pose del montaje. */
   readonly camara?: Mirada | null;
+  /** Los letreros con la letra más pequeña que esto no se enseñan. Va en píxeles de la página, y cambia de golpe. */
+  readonly letraMinima?: number;
 }
 
 export interface Hallazgo {
@@ -166,6 +168,8 @@ function seRefiereA(quien: string, clave: string): boolean {
 const esDe = (quien: string, { pieza, ejemplar }: Solido): boolean =>
   pieza !== undefined && seRefiereA(quien, ejemplar === undefined ? pieza : `${pieza}#${ejemplar}`);
 
+/** Segundos que tarda en entrar o en salir un letrero. */
+const LO_QUE_FUNDE = 0.18;
 /** Segundos en los que cualquier resorte ha llegado. */
 const DE_SOBRA = 10;
 const esMando = (nombre: string): nombre is Mando => nombre in RESORTES;
@@ -219,6 +223,13 @@ export class Escena {
   private readonly taller: Taller;
   readonly margen: number | 'ventana';
   private readonly puntos: number | null;
+  /** Lo que mide la letra más pequeña que se enseña, en píxeles de la página. */
+  letraMinima = 0;
+  /**
+   * De 0 a 1, si se mueve la cámara. Mientras tanto, un letrero que empieza o deja de leerse entra o sale poco a poco. Con
+   * la cámara quieta está o no está, como en la estampa.
+   */
+  enMarcha = 0;
   /**
    * Que la ilustración no se mueve de su sitio. Medirla obliga al navegador a colocar la página entera; así se hace una
    * vez y no en cada imagen, y se repite si cambia de tamaño.
@@ -228,6 +239,8 @@ export class Escena {
   medida = { ancho: 1, alto: 1 };
   private desde: V3 | null = null;
   private camara: Mirada | null = null;
+  /** Si han movido la cámara a mano desde la imagen anterior. */
+  private aMano = false;
   situacion: Situacion;
 
   constructor(
@@ -472,6 +485,8 @@ export class Escena {
     // Si se pide menos movimiento a mitad de un viaje, lo que falta llega de golpe.
     const dt = this.motor.sinMovimiento ? DE_SOBRA : lapso;
     let vivo = false;
+    let mira = this.aMano;
+    this.aMano = false;
     const mover = (movil: Movil, resorte: Resorte): void => {
       const distancia = movil.valor - movil.destino;
       if (distancia === 0 && movil.velocidad === 0) return;
@@ -486,10 +501,17 @@ export class Escena {
       movil.valor = movil.destino + nuevo.distancia;
       movil.velocidad = nuevo.velocidad;
     };
-    for (const cual of ['levanta', 'materia', 'hondura', 'gira', 'sube', 'foco', 'claridad'] as const)
+    for (const cual of ['levanta', 'hondura', 'gira', 'sube'] as const)
       mover(this.mandos[cual], RESORTES[cual]);
+    for (const nivel of this.porNivel) for (const movil of nivel.pose) mover(movil, DE_POSE);
+    // Hasta aquí, todo lo que mueve la cámara.
+    mira ||= vivo;
+    const paso = dt / LO_QUE_FUNDE;
+    const deGolpe = this.letraMinima === 0 || this.motor.sinMovimiento;
+    this.enMarcha = deGolpe ? 0 : limitar(this.enMarcha + (mira ? paso : -paso));
+    if (this.enMarcha > 0) vivo = true;
+    for (const cual of ['materia', 'foco', 'claridad'] as const) mover(this.mandos[cual], RESORTES[cual]);
     for (const nivel of this.porNivel) {
-      for (const movil of nivel.pose) mover(movil, DE_POSE);
       mover(nivel.despiece, RESORTES.despiece);
       mover(nivel.corte, RESORTES.corte);
       mover(nivel.gradosDeCorte, RESORTES.gradosDeCorte);
@@ -618,9 +640,13 @@ export class Escena {
   }
 
   private *moviles(mandos: Orden): Generator<[Movil, number]> {
-    const { hondura, nivel, desde, camara, ...resto } = mandos;
+    const { hondura, nivel, desde, camara, letraMinima, ...resto } = mandos;
     if (desde !== undefined) this.desde = desde;
-    if (camara !== undefined) this.camara = camara;
+    if (letraMinima !== undefined) this.letraMinima = letraMinima;
+    if (camara !== undefined) {
+      this.camara = camara;
+      this.aMano = true;
+    }
     // La hondura va primero: el corte y el despiece son los del nivel al que se llega.
     if (hondura !== undefined) yield [this.mandos.hondura, limitar(hondura, 0, this.niveles.length - 1)];
     for (const cual of Object.keys(RESORTES)) {

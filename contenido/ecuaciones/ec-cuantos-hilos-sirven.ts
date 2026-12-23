@@ -1,0 +1,101 @@
+import type { Ecuacion } from '#dominio/explicaciones/ecuacion.ts';
+
+const ecuacion: Ecuacion = {
+  id: 'ec-cuantos-hilos-sirven',
+  titulo: 'Lo que tardan mil pasos, según los hilos que los hagan',
+  tex: 't = \\max\\left(\\dfrac{C}{h},\\ \\dfrac{64\\,L}{B},\\ D\\right)',
+  seLee:
+    'El tiempo es el mayor de tres: las cuentas repartidas entre los hilos, los bytes que hay que traer partidos por lo que da la memoria, y la cadena de pasos que esperan al anterior.',
+  simbolos: [
+    {
+      id: 'C',
+      tex: 'C',
+      nombre: 'las cuentas',
+      seLee: 'ce',
+      queEs: 'Lo que tardaría un hilo en hacer las cuentas de mil pasos con todos los datos a mano.',
+      unidad: 'ns',
+      minimo: 100,
+      maximo: 5000,
+      paso: 1,
+      inicial: 624,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'h',
+      tex: 'h',
+      nombre: 'los hilos',
+      seLee: 'hache',
+      queEs: 'Cuántos trabajan a la vez, cada uno en su núcleo.',
+      unidad: null,
+      minimo: 1,
+      maximo: 128,
+      paso: 1,
+      inicial: 8,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'L',
+      tex: 'L',
+      nombre: 'las líneas que hay que traer',
+      seLee: 'ele',
+      queEs: 'Líneas de caché de 64 bytes que van o vienen de la memoria en esos mil pasos.',
+      unidad: null,
+      minimo: 0,
+      maximo: 1000,
+      paso: 1,
+      inicial: 125,
+      escala: 'lineal',
+    },
+    {
+      id: 'B',
+      tex: 'B',
+      nombre: 'el ancho de banda',
+      seLee: 'be',
+      queEs: 'Lo que da la memoria entre todos los hilos. En este portátil se han medido 33,73 GB/s.',
+      unidad: 'GB/s',
+      minimo: 5,
+      maximo: 1000,
+      paso: 1,
+      inicial: 34,
+      escala: 'logaritmica',
+    },
+    {
+      id: 'D',
+      tex: 'D',
+      nombre: 'la cadena',
+      seLee: 'de',
+      queEs: 'Lo que tardan mil pasos cuando cada uno espera al anterior. Si no se esperan, es cero.',
+      unidad: 'ns',
+      minimo: 0,
+      maximo: 120_000,
+      paso: 100,
+      inicial: 0,
+      escala: 'lineal',
+    },
+  ],
+  resultado: {
+    tex: 't',
+    nombre: 'tiempo de mil pasos',
+    seLee: 'te',
+    unidad: 'ns',
+    queEs: 'Como mínimo. Los tres trabajos se hacen a la vez, y hay que esperar al más lento.',
+  },
+  // Un GB/s es un byte por nanosegundo.
+  calcular: ({ C = 624, h = 8, L = 125, B = 34, D = 0 }) => Math.max(C / h, (64 * L) / B, D),
+  ejemplo: {
+    valores: { C: 640, h: 8, L: 125, B: 32, D: 0 },
+    desarrollo: [
+      'Las cuentas, entre ocho hilos, son 80 ns',
+      'Las 125 líneas son 8000 bytes, que a 32 GB/s tardan 250 ns',
+      'No hay cadena, así que manda la memoria y son 250 ns',
+    ],
+  },
+  limites:
+    'Es lo menos que se puede tardar. No cuenta lo que cuesta crear los hilos ni lo que se esperan, y supone que las cuentas se reparten a partes iguales. Con varias cadenas independientes, cada hilo puede llevar las suyas y la última parte también baja.',
+  cita: {
+    recurso: '16_pap_2006_asanovic_keutzer_patterson_view_from_berkeley_parallel_patterns',
+    lugar: 'fig. 9, p. 45 (PDF 47)',
+  },
+};
+
+export default ecuacion;

@@ -58,7 +58,7 @@ const diseccion: Diseccion = {
       queEs: 'La promesa de que no va a lanzar ninguna excepción.',
       porQue: 'Se puede prometer porque no pide nada. Copiar tres punteros no puede fallar.',
       sinElla: 'Un `std::vector<Serie>` copiaría las series al crecer, en lugar de moverlas.',
-      cita: cpp23('§22.2.4, párr. 10 y 11'),
+      cita: cpp23('§22.2.4, párr. 11'),
     },
     {
       id: 'lista',

@@ -112,7 +112,7 @@ El `std::vector` de verdad hace lo mismo. Esto es lo que GCC y Clang sacan de mo
 
 <Lamina id="lam-mover-un-vector" recorrido="mover" />
 
-La norma pide que construir un contenedor a partir de otro que se mueve cueste lo mismo tenga los elementos que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.2.2, párr. 16" />. La excepción es `std::array`, que lleva los elementos dentro del propio objeto. Mover un `std::array` de mil números es copiar mil números, y mover un `int` es copiar un `int`. Solo se gana cuando el objeto tiene algo fuera.
+La norma pide que construir un contenedor a partir de otro que se mueve cueste lo mismo tenga los elementos que tenga <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.2.2.2, párr. 16" />. La excepción es `std::array`, que lleva los elementos dentro del propio objeto. Mover un `std::array` de mil números es copiar mil números, y mover un `int` es copiar un `int`. Solo se gana cuando el objeto tiene algo fuera. <Epi c="implementacion">Un `std::string` de hasta quince letras, en la biblioteca de GCC, tampoco lo tiene, porque las guarda dentro del propio objeto</Epi>. Mover «Ada» es copiar esas letras y vaciar el original, y por eso los textos de este capítulo son largos.
 
 Casi nunca hay que escribir estas dos funciones. Si una clase no declara destructor, ni copias, ni movimientos, el compilador los pone él, y mueve uno a uno los miembros y lo que haya heredado <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.3, párr. 8 y 14" />. Con un `std::vector` y un `std::string` dentro, la clase se mueve bien sin que nadie haga nada. Se escriben a mano cuando la clase cuida de un recurso ella misma.
 
@@ -183,7 +183,7 @@ Cuando el `const` está dos líneas más arriba se ve venir. Hay tres sitios en 
 
 <Salida ejemplo="mover/constante" paso="sitios" />
 
-Un miembro `const` hace que su clase se copie por ese lado aunque el resto se mueva. Lo que una lambda captura por copia es constante dentro de su cuerpo si no se escribe `mutable`, así que el `std::move(e)` de dentro no sirve. (La otra copia es la que hace la lambda al capturar.) Y una función que devuelve `const Espia` da un temporal que nadie puede aprovechar.
+Un miembro `const` hace que su clase se copie por ese lado aunque el resto se mueva. Lo que una lambda captura por copia es constante dentro de su cuerpo si no se escribe `mutable`, así que el `std::move(e)` de dentro no sirve. (La otra copia es la que hace la lambda al capturar.) Y lo que devuelve una función como `const Espia` se copia al dárselo a otra función, porque también es constante. Solo se libra `Espia a = fabricar();`, en el que no hay nada que mover, como se verá en «Un objeto que nace donde va a estar».
 
 ## Dentro de la función vuelve a tener nombre
 
@@ -278,7 +278,7 @@ El constructor está escrito y funciona. El vector lo ha visto y no lo ha querid
 
 Piensa en lo que pasaría si el movimiento del tercer elemento lanzara una excepción. Los dos primeros ya están en el sitio nuevo y en el viejo han quedado vacíos. No se puede seguir, y tampoco se puede volver atrás, porque devolverlos podría lanzar otra. Con copias no hay problema, porque el vector viejo sigue intacto y basta con tirar lo nuevo. `push_back` promete que, si falla, el vector se queda como estaba, y esa es la garantía fuerte de la que se habló en <C id="raii">RAII</C>. Los autores de la propuesta vieron este mismo caso en 2002, y su solución fue prohibir que esos constructores lanzaran <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Exception safety and move»" />.
 
-La norma acabó con algo menos tajante. El vector pregunta si el tipo promete que no lanza, y si no lo promete y se puede copiar, copia. La pregunta tiene nombre, `std::move_if_noexcept`, que devuelve una `const T&` en ese caso y una `T&&` en los demás <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.4, párr. 10 y 11" />. Si el tipo no se puede copiar no le queda más remedio que moverlo, y entonces, si algo lanza, nadie dice cómo queda el vector <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párr. 2" />.
+La norma acabó con algo menos tajante. Exige que `push_back` no deje rastro si algo falla, y cada biblioteca busca cómo cumplirlo. <Epi c="implementacion">La de GCC pregunta si el tipo promete que no lanza, y si no lo promete y se puede copiar, copia.</Epi> La pregunta está en la propia norma, `std::move_if_noexcept`, que devuelve una `const T&` en ese caso y una `T&&` en los demás <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.2.4, párr. 11" />. Si el tipo no se puede copiar no le queda más remedio que moverlo, y entonces, si algo lanza, nadie dice cómo queda el vector <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.3.11.5, párr. 2" />.
 
 Con los textos de este programa, la palabra que falta son 1023 peticiones de memoria de más. Se puede hacer que el compilador vigile que está:
 
@@ -344,7 +344,7 @@ Los parámetros tampoco valen, y la norma los excluye. A un parámetro lo constr
 
 Casi nunca se permite que quitar trabajo cambie lo que hace un programa, y aquí sí. Los avisos de `Espia` desaparecen, y si el constructor de copia contara algo importante, el número dependería del compilador. La norma lo permite aunque los constructores y el destructor tengan efectos que se puedan ver <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.9.6, párr. 1" />. Un constructor de copia tiene que hacer una copia y nada más.
 
-Para saber si se ha hecho están los contadores, o un aviso de GCC, `-Wnrvo`, que señala los `return` en los que no ha podido. Aquí ha encontrado uno, y además protesta por otra cosa que es del apartado siguiente:
+Para saber si se ha hecho están los contadores. GCC tiene además un aviso, `-Wnrvo`, que sale en las funciones en las que ha renunciado. Señala un solo `return`, el segundo de `dos`, aunque los dos mueven, así que sirve para encontrar la función y no para saber qué hace cada línea. La otra protesta es del apartado siguiente:
 
 <Salida ejemplo="mover/devolver" paso="avisos" />
 
@@ -372,7 +372,7 @@ Tiene que ser el nombre solo. Estas dos se salen de la regla:
 
 <Salida ejemplo="mover/devolver" paso="ejecutar" />
 
-`b ? x : y` es una expresión que designa una de las dos, y como no es un nombre y sí es un lvalue, se copia. Con un `if` y dos `return`, como en `dos`, se mueve.
+`b ? x : y` es una expresión que designa una de las dos, y como no es un nombre y sí es un lvalue, se copia. En la propuesta de 2002 esa misma línea estaba de ejemplo, y contaban con que se moviera <F id="07-paper-2002-hinnant-n1377-move-semantics" en="«Moving from local values»" />. La norma no llegó a tanto. Con un `if` y dos `return`, como en `dos`, se mueve.
 
 `con_move` hace un movimiento que `una` no hacía. Al escribir `std::move(e)` lo que hay detrás del `return` deja de ser el nombre de una variable, y el permiso para ahorrárselo se pierde. Es el «prevents copy elision» del aviso de GCC, y las C++ Core Guidelines dicen que ponerlo ahí es siempre peor <F id="07-guide-2026-isocpp-core-guidelines" en="F.48" />. El `std::move` detrás de un `return` se reserva para lo que no es una variable local entera, como un miembro.
 
@@ -574,7 +574,7 @@ Separa las dos peticiones. Una se cumple sin tocar nada.
 
 Para devolverla no hace falta nada. Desde C++17, `return Cola(…);` hace el objeto en el sitio de quien llama, y no se mueve. Lo que no se puede es preparar una variable y devolverla al final, porque eso exige que haya un movimiento aunque luego no se use.
 
-Para guardarla en un vector sí, ya que el vector la tiene que llevar de un sitio a otro cuando crezca. Hay tres salidas. Escribir un constructor de movimiento que cierre el cerrojo de la otra, se lleve las tareas y estrene un cerrojo propio. Funciona, pero cerrar un cerrojo puede lanzar, así que no se puede prometer `noexcept`, y la asignación tiene que cerrar dos sin que otro hilo los cierre al revés. Guardar en el vector `std::unique_ptr<Cola>`, con lo que las colas no se mueven nunca. O usar un `std::list` o un `std::deque` y hacer las colas dentro con `emplace_back`, porque al añadir por el final no mueven lo que ya tienen.
+Para guardarla en un vector sí, ya que el vector la tiene que llevar de un sitio a otro cuando crezca. Hay tres salidas. Escribir un constructor de movimiento que cierre el cerrojo de la otra, se lleve las tareas y estrene un cerrojo propio. Funciona, pero cerrar un cerrojo puede lanzar, y si se promete `noexcept` y llega a pasar se acaba el programa. Además la asignación tiene que cerrar dos sin que otro hilo los cierre al revés. Guardar en el vector `std::unique_ptr<Cola>`, con lo que las colas no se mueven nunca. O usar un `std::list` o un `std::deque` y hacer las colas dentro con `emplace_back`, porque al añadir por el final no mueven lo que ya tienen.
 
 Para una cola que usan varios hilos, la segunda o la tercera. Los otros hilos tienen la dirección de la cola, y si se mueve se quedan mirando a la vieja. La frase de la documentación sería que la cola no se mueve, y que quien quiera pasarla a otro pase un puntero.
 

@@ -1,0 +1,712 @@
+Este programa pide 64 casillas seguidas y las usa como un tablero de ocho filas y ocho columnas. Es C++23, y no tiene ninguna falta:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/mdspan" archivo="tablero.cpp" region="tablero" />
+
+Se compila con GCC 15.2 y la opción `-std=c++23`.
+
+<Predice id="tablero-en-cpp23" pregunta="¿Qué contesta el compilador?" ejemplo="de-cpp20-a-cpp23/mdspan" paso="gcc">
+  <Opcion>Nada. Lo compila</Opcion>
+  <Opcion>Que no se pueden poner dos números entre corchetes</Opcion>
+  <Opcion salida="No such file or directory">Que no encuentra `mdspan`</Opcion>
+  <Opcion>Que falta una opción para usarlo</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="de-cpp20-a-cpp23/mdspan" paso="gcc" />
+
+`tablero[1, 4]` lo habría entendido. Lo que falta es un archivo. `std::mdspan` está en la biblioteca, y la que viene con GCC 15.2 todavía no la trae. Clang 21.1 contesta lo mismo:
+
+<Salida ejemplo="de-cpp20-a-cpp23/mdspan" paso="clang" />
+
+  </Respuesta>
+</Predice>
+
+`-std=c++23` le dice al compilador con qué reglas tiene que leer. No promete que esté todo. Una edición de C++ se reparte entre el <T id="compilador">compilador</T> y la <T id="biblioteca-estandar">biblioteca estándar</T>, que los escriben personas distintas y van cada uno a su paso.
+
+## Doce años en el mismo programa
+
+<Desarrolla tema="mapa-de-ediciones" />
+
+Unas notas, cada una con un nombre, y al final la media de cada persona. Así se escribía en C++11:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/dos-epocas" archivo="once.cpp" region="todo" />
+
+Y así se puede escribir en C++23:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/dos-epocas" archivo="veintitres.cpp" region="todo" />
+
+Los dos escriben esto:
+
+<Salida ejemplo="de-cpp20-a-cpp23/dos-epocas" paso="veintitres" />
+
+El segundo no es mucho más corto, pero se lee mejor, porque los campos llevan su nombre (`.quien`), `par.second` ha desaparecido, el número de orden lo da `enumerate` y el formato está en un texto que se parece a lo que sale.
+
+Todas estas cosas mejoran algo que ya se usaba y se quedaba corto, y se entienden mucho antes si se sabe qué era. Hasta C++17, las que más han cambiado la manera de escribir son estas:
+
+<Comparativa titulo="De C++11 a C++17">
+
+| Edición | Novedad | Lo que ya había | Se cuenta en |
+|---|---|---|---|
+| C++11 | `auto` en una variable <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.1" /> | Escribir el tipo entero, aunque el compilador ya lo supiera | <C id="deduccion-con-auto">Lo que deducen auto y decltype</C> |
+| C++11 | Mover un objeto <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.2.3" /> | Copiarlo y destruir el original | <C id="mover">Mover un objeto</C> |
+| C++11 | `constexpr` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.3" /> | Las constantes enteras de C y las macros | <C id="evaluar-al-compilar">Calcular al compilar</C> |
+| C++11 | Lambdas <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.1" /> | Una clase aparte con `operator()` | <C id="paquetes-y-lambdas">Paquetes y lambdas</C> |
+| C++11 | Paquetes de parámetros <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§4.3.2" /> | Una plantilla para un parámetro, otra para dos y así | <C id="paquetes-y-lambdas">Paquetes y lambdas</C> |
+| C++14 | Variables y bucles en `constexpr` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§5.5" /> | Un solo `return` | <C id="evaluar-al-compilar">Calcular al compilar</C> |
+| C++17 | `std::vector v{1, 2}` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§8.1" /> | Deducir los tipos en una función y no en una clase | <C id="plantillas-de-clase">Familias de tipos</C> |
+| C++17 | `optional` y `variant` <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§8.3" /> | Un puntero nulo, o una unión | <C id="tipos-con-significado">Tipos que significan algo</C> |
+
+</Comparativa>
+
+Y estas son de las tres últimas. <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito> trajo cuatro cosas grandes a la vez, <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito> acabó muchas de las que habían quedado a medias, sobre todo en la biblioteca, y C++26 vuelve a tener novedades de las que cambian el lenguaje:
+
+<Comparativa titulo="De C++20 a C++26">
+
+| Edición | Novedad | Lo que ya había | Se cuenta en |
+|---|---|---|---|
+| C++20 | Conceptos <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§6.4" /> | Plantillas que no decían qué pedían | <C id="conceptos">Conceptos</C> |
+| C++20 | Rangos y vistas <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.5" /> | Un iterador al principio y otro al final | <C id="iteradores-y-rangos">Rangos y vistas</C> |
+| C++20 | Corutinas <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.2" /> | Una clase que recuerda por dónde iba | <C id="corutinas-en-cpp">Corutinas en C++</C> |
+| C++20 | Módulos <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1" /> | `#include` | Más abajo |
+| C++23 | Objeto explícito <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§3" /> | `this`, que no se ve ni se puede cambiar | Más abajo |
+| C++23 | `import std` <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.2.4" /> | Los módulos, sin uno que tuviera la biblioteca | Más abajo |
+| C++23 | `std::expected` <F id="07-spec-2023-wg21-cpp23-n4950" en="§22.8.1" /> | Una excepción, o un número que quiere decir «error» | <C id="errores-y-excepciones">Cuando algo sale mal</C> |
+| C++26 | Contratos <F id="07-spec-2026-wg21-cpp26-n5050" en="§6.11" /> | `assert`, dentro del cuerpo | <C id="contratos">Contratos</C> |
+| C++26 | Reflexión <F id="07-spec-2026-wg21-cpp26-n5050" en="§7.6.2.10" /> | Escribir a mano la lista de los campos | <C id="reflexion">Reflexión estática</C> |
+
+</Comparativa>
+
+En el mapa están las mismas y unas cuantas más, en filas según lo que mejoran. Toca una y verás de cuál viene y a cuál ha llevado.
+
+<Lamina id="lam-mapa-de-ediciones" recorrido="la-misma-idea" />
+
+## Las cuatro grandes de C++20
+
+<Desarrolla tema="cuatro-grandes" />
+
+Cuatro de las novedades de 2020 cambian cómo se piensa un programa, y cada una tiene su sitio en este libro.
+
+Con un <T id="concepto">concepto</T>, una plantilla dice qué necesita de sus tipos, y quien le da uno que no vale se entera en su propia línea (<C id="conceptos">Conceptos</C>). Los rangos están escritos con ellos. Permiten dar a un algoritmo un contenedor entero y encadenar operaciones con `|`, como en el programa de las medias (<C id="iteradores-y-rangos">Rangos y vistas</C>). Una corutina es una función que se para a la mitad y sigue más tarde (<C id="corutinas-en-cpp">Corutinas en C++</C>).
+
+Las tres funcionan con `-std=c++20` y nada más, en GCC y en Clang. Para la cuarta, los módulos, no basta con eso. Qué es un <T id="modulo">módulo</T> y cómo se traduce está en <C id="unidades-de-traduccion">Unidades de traducción</C>. Falta ver qué se hace cuando uno crece, qué cambia para el <T id="enlazador">enlazador</T> y si ya se puede tener así la biblioteca.
+
+## Un módulo en tres archivos
+
+<Desarrolla tema="modulos" />
+
+Un módulo tiene una sola interfaz principal. Es el archivo que empieza por `export module` y el nombre:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/modulos" archivo="notas.cppm" region="interfaz" />
+
+`:tipos` es una *partición*, un trozo del módulo que va en su propio archivo y que se nombra con dos puntos:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/modulos" archivo="notas-tipos.cppm" region="particion" />
+
+El cuerpo de las funciones va aparte, sin `export`. Con `module notas;`, este archivo ya ve todo lo que hay en la interfaz:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/modulos" archivo="media.cpp" region="cuerpo" />
+
+Quien lo usa no se entera del reparto. Escribe `import notas;` y tiene `Notas` y `media`. No puede importar solo un trozo, porque una partición únicamente se puede importar desde el propio módulo <F id="07-spec-2023-wg21-cpp23-n4950" en="§10.1, párr. 3" />. Así se puede partir un módulo en más archivos sin tocar los programas que lo usan.
+
+Al compilar sí se nota. La partición va antes que la interfaz, y la interfaz antes que todos los demás:
+
+<Salida ejemplo="de-cpp20-a-cpp23/modulos" paso="gcc" />
+
+GCC pide además la opción `-fmodules`. Clang no, pero hay que decirle dónde están las interfaces que ya ha traducido:
+
+<Salida ejemplo="de-cpp20-a-cpp23/modulos" paso="clang" />
+
+### Dos funciones que se llaman igual
+
+Un programa tiene un archivo para los precios y otro para las notas de un examen. En cada uno hay una función pequeña para redondear. Los precios se redondean hacia abajo:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/dos-ayudas" archivo="precio.cpp" region="precio" />
+
+Y las notas, al número más cercano:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/dos-ayudas" archivo="nota.cpp" region="nota" />
+
+Se enlazan los dos con un `main` que pide el precio de 9,8 y la nota de 9,8.
+
+<Predice id="dos-redondeos" pregunta="¿Qué sale?" ejemplo="de-cpp20-a-cpp23/dos-ayudas" paso="corriente">
+  <Opcion>Un precio de 9 y una nota de 10</Opcion>
+  <Opcion salida="nota de 9,8:   9">Un precio de 9 y una nota de 9</Opcion>
+  <Opcion>Un precio de 10 y una nota de 9</Opcion>
+  <Opcion>Nada. El enlazador avisa de que hay dos funciones iguales</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="de-cpp20-a-cpp23/dos-ayudas" paso="corriente" />
+
+El que saca un 9,8 en el examen se queda con un 9. Y si se enlazan en otro orden, quien sale perdiendo es el que compra:
+
+<Salida ejemplo="de-cpp20-a-cpp23/dos-ayudas" paso="al-reves" />
+
+  </Respuesta>
+</Predice>
+
+`inline` permite que una función esté definida en varios archivos, y a cambio hay que prometer que es la misma en todos. El enlazador se queda con una y tira las demás. Si no son iguales se ha roto la <T id="regla-de-una-definicion">regla de una definición</T>, y nadie está obligado a decirlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.3, párr. 14" />. Con `-O2`, además, el mismo programa sale bien, porque cada archivo mete su `redondea` dentro de la función que la usa y el enlazador ya no tiene nada que elegir:
+
+<Salida ejemplo="de-cpp20-a-cpp23/dos-ayudas" paso="optimizado" />
+
+Un error que está o no está según se compile, y en el que ningún archivo tiene nada raro si se mira solo, es de los que cuesta encontrar.
+
+Con dos módulos, el mismo programa sale bien:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/dos-ayudas" archivo="precio.cppm" region="precio-modulo" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/dos-ayudas" paso="modulos" />
+
+Lo que un módulo no exporta es solo suyo. Las dos `redondea` son funciones distintas aunque se llamen igual y tengan los mismos parámetros <F id="07-spec-2023-wg21-cpp23-n4950" en="§6.6, párr. 8" />. En los objetos se ve que cada una lleva detrás el nombre de su módulo:
+
+<Salida ejemplo="de-cpp20-a-cpp23/dos-ayudas" paso="nombres" />
+
+Con cabeceras se habría evitado poniendo `static` a cada una, o metiéndolas en un <T id="espacio-de-nombres">espacio de nombres</T> sin nombre. Hay que acordarse. Aquí es al revés, y lo que hay que acordarse de escribir es `export`.
+
+### Lo que se tarda
+
+El otro motivo para querer módulos es el tiempo. Una cabecera se vuelve a leer en cada archivo que la incluye, con todo lo que ella incluye a su vez. La interfaz de un módulo se traduce una vez y las demás se carga ya traducida.
+
+Stroustrup cuenta que los módulos de Gabriel Dos Reis compilaban unas diez veces más deprisa que las cabeceras, incluso comparados con cabeceras ya medio traducidas <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.1" />. La documentación de Clang es más prudente, y en <C id="unidades-de-traduccion">Unidades de traducción</C> se ve por qué. Aquí no lo hemos medido. Lo que sí se puede contar sin reloj es cuánto texto se ahorra, y con la biblioteca es mucho.
+
+## La biblioteca de una vez
+
+<Desarrolla tema="import-std" />
+
+C++20 trajo los módulos y dejó la biblioteca en sus cabeceras. C++23 la metió entera en un módulo que se llama `std`:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/import-std" archivo="saludo.cpp" region="saludo" />
+
+Ni `<vector>`, ni `<string>`, ni `<print>`. Con GCC 15.2 y `-std=c++23` no compila:
+
+<Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="gcc-sin-opcion" />
+
+El propio mensaje dice qué falta. Con `-fmodules` tampoco:
+
+<Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="gcc-sin-preparar" />
+
+(La última línea es una broma. Es lo que se les dice a los pasajeros cuando el avión da la vuelta antes de despegar.)
+
+GCC busca el módulo `std` ya traducido y no lo encuentra, porque lo que viene con él es el código, en un archivo que se llama `bits/std.cc`, y hay que compilarlo una vez antes de usarlo:
+
+<Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="gcc" />
+
+Con Clang pasa algo parecido. Sin preparar nada, no sabe de qué módulo se le habla:
+
+<Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="clang-sin-preparar" />
+
+Pero sabe traducir el mismo archivo de GCC, y después funciona:
+
+<Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="clang" />
+
+(`-Wno-reserved-module-identifier` calla un aviso. Los módulos que se llaman `std` están reservados para la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§10.1, párr. 1" />, y Clang no sabe que esta vez quien lo escribe tiene permiso.)
+
+Lo traducido no se puede llevar de un compilador a otro, y tampoco de una edición a otra. Si se prepara con `-std=c++20` y se usa con `-std=c++23`, Clang lo rechaza <F id="06-2026-clang-standard-cpp-modules" en="«Options consistency»" />. Por eso no viene hecho, y por eso lo normal es que lo prepare el sistema de construcción.
+
+¿Compensa? Estas son las líneas que lee el compilador para el mismo saludo, primero con tres `#include` y después con `import std`:
+
+<Salida ejemplo="de-cpp20-a-cpp23/import-std" paso="texto" />
+
+Las cincuenta mil siguen existiendo, pero se leyeron el día que se preparó el módulo, y como un `import` no añade texto al archivo, da igual traer la biblioteca entera para usar solo dos cosas de ella.
+
+Las macros no salen de un módulo, así que `assert` sigue necesitando `#include <cassert>`. Hay otro módulo, `std.compat`, para el código que llama a `printf` o a `strlen` sin el `std::` delante. Ofrece lo mismo que `std` y además esos nombres sueltos <F id="07-spec-2023-wg21-cpp23-n4950" en="§16.4.2.4, párr. 3" />.
+
+## Lo de C++20 que se usa a diario
+
+<Desarrolla tema="resto-de-cpp20" />
+
+Las grandes salen en todos los artículos. Las pequeñas salen en casi todos los programas. En esta agenda hay ocho:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/a-diario" archivo="diario.cpp" region="tipos" />
+
+`operator<=>` con `= default` compara las citas campo a campo, en el orden en que están escritos, y de esa línea salen los seis operadores. Por eso se pueden ordenar sin decir cómo (<C id="operadores">Operadores para tus tipos</C>).
+
+`using enum` trae los nombres de una enumeración al sitio en el que se escribe <F id="07-spec-2020-wg21-cpp20-n4861" en="§9.7.2" />. En un `switch` ahorra repetir `Turno::` en cada caso. Fuera de él conviene menos, porque `tarde` a secas no dice de qué es.
+
+<Codigo ejemplo="de-cpp20-a-cpp23/a-diario" archivo="diario.cpp" region="span" />
+
+`std::source_location::current()`, puesto como valor por defecto, da el sitio desde el que se ha llamado. Antes hacía falta una macro con `__FILE__` y `__LINE__`, porque una función solo sabía dónde estaba ella <F id="07-spec-2020-wg21-cpp20-n4861" en="§17.8.2" />.
+
+`std::span` es una dirección y una longitud. Sirve para recibir un vector, un array o un trozo de cualquiera de los dos, sin copiar nada (<C id="punteros-y-arrays">Punteros y arrays en C</C>).
+
+`[[likely]]` le dice al compilador qué camino se toma casi siempre, para que ponga ese el primero. Úsalo poco. La propia norma avisa de que abusar de él puede hacer el programa más lento <F id="07-spec-2020-wg21-cpp20-n4861" en="§9.12.6" />.
+
+<Codigo ejemplo="de-cpp20-a-cpp23/a-diario" archivo="diario.cpp" region="usar" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/a-diario" paso="ejecutar" />
+
+`{.dia = 4, .turno = …}` son inicializadores designados, los de C, con la condición de que vayan en orden (<C id="inicializacion">Declarar, inicializar, asignar, llamar</C>). A Stroustrup no le gustaban. Temía que se usaran donde lo que hace falta es un constructor <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.5" />.
+
+`std::jthread` es un <T id="hilo">hilo</T> que se espera solo. Su destructor le pide que pare y aguarda a que termine <F id="07-spec-2020-wg21-cpp20-n4861" en="§32.4.3.1" />. Al destruir un `std::thread` sin haberlo esperado, el programa se acaba. Aquí, `cuantas` se puede leer después de la llave porque el hilo ya ha acabado.
+
+`std::format` escribe como `printf`, con dos diferencias. Cada `{}` sabe de qué tipo es lo que recibe, y el texto se revisa al compilar. Si se deja un hueco sin valor:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/a-diario" archivo="formato.cpp" region="formato" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/a-diario" paso="formato" />
+
+El mensaje asusta y la línea que señala es la buena. Quien revisa el texto es una función `consteval`, de las que solo se ejecutan al compilar, y lo que dice Clang es que no ha podido terminarla.
+
+## El objeto, con su nombre
+
+<Desarrolla tema="parametro-de-objeto-explicito" />
+
+Una `Caja` guarda un texto y lo enseña con `valor`. Si la caja se puede cambiar, el texto también. Si es `const`, solo se puede leer. Y si la caja está a punto de desaparecer, más vale llevarse el texto que copiarlo. Hasta C++20, eso eran cuatro funciones:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/objeto" archivo="cuatro.cpp" region="cuatro" />
+
+Las cuatro hacen lo mismo. Lo que cambia es lo que va detrás de los paréntesis, que habla del objeto con el que se llama, y el objeto no se ve por ninguna parte. `std::optional` tiene exactamente estas cuatro para su `value` <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§3" />.
+
+En C++23 el objeto se puede escribir. Va el primero, con `this` delante, y se le pone el nombre que se quiera. Eso es un <Define id="parametro-explicito-de-objeto">parámetro explícito de objeto</Define>:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/objeto" archivo="una.cpp" region="una" />
+
+Al llamar no cambia nada. Se sigue escribiendo `caja.valor()`, y lo que hay a la izquierda del punto es lo que recibe `yo`. Como `Yo` es un hueco de una <T id="plantilla-de-funcion">plantilla</T>, su tipo sale de la llamada, y con él sale el de lo que se devuelve:
+
+<Salida ejemplo="de-cpp20-a-cpp23/objeto" paso="una" />
+
+Es lo mismo que contestan las cuatro de antes. `std::forward` conserva si el objeto se iba o no, como en cualquier otra función que pasa lo que recibe (<C id="reenvio-perfecto">Reenviar argumentos sin cambiarlos</C>).
+
+<Diseccion id="dis-objeto-explicito" />
+
+En el laboratorio se puede cambiar el objeto de la izquierda del punto y ver qué sale en `Yo`:
+
+<Laboratorio id="lab05" escena="deduccion/yo-mismo-como-parametro" />
+
+Dentro de una función así no hay `this`. Para usar un miembro hay que decir de quién es, `yo.dentro_`, y `dentro_` a secas no compila.
+
+### Por referencia o por valor
+
+No hace falta ninguna plantilla. Si se sabe el tipo, se escribe:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/objeto" archivo="ver.cpp" region="ver" />
+
+<Predice id="contador-por-valor" pregunta="¿Cuánto valen `c.cuenta` y `d.cuenta` al final?" ejemplo="de-cpp20-a-cpp23/objeto" paso="ver">
+  <Opcion>11 y 11</Opcion>
+  <Opcion salida="c vale 1 y d, 11">1 y 11</Opcion>
+  <Opcion>0 y 10</Opcion>
+  <Opcion>1 y 10</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="de-cpp20-a-cpp23/objeto" paso="ver" />
+
+`incrementar` recibe una referencia y cambia el contador de verdad. `mas` recibe un `Contador` a secas, que es una copia, y suma en ella.
+
+  </Respuesta>
+</Predice>
+
+Hasta ahora, una función miembro no podía pedir una copia de su objeto. Tenía que recibir la dirección y copiarlo por dentro. Para algo pequeño, además, la dirección sobra, porque un punto de dos `int` cabe entero en un registro y, si se pasa por valor, la función no tiene que ir a la memoria a buscarlo. Aquí están las tres maneras, traducidas:
+
+<RayosX id="rx-objeto-explicito-en-la-llamada" />
+
+Las dos primeras dan las mismas instrucciones. Escribir el objeto no cuesta nada, porque siempre se había pasado así, como primer argumento y sin que se viera (<C id="clases">Una clase y su invariante</C>). La tercera se ahorra las dos lecturas. Los autores de la propuesta piensan en `std::string_view`, que es una dirección y una longitud y que hasta ahora se pasaba a sus propias funciones a través de otra dirección <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§5.4.2" />. Si la función acaba metida dentro de quien la llama, da igual una cosa que otra.
+
+En una corutina importa por otro motivo. Los parámetros se copian al <T id="marco-de-corutina">marco de la corutina</T>, y con `this Punto yo` se copia el objeto entero, así que la corutina puede vivir más que él <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§5.4.3" />.
+
+### Una lambda que se llama a sí misma
+
+Una <T id="expresion-lambda">lambda</T> no tiene nombre. Para bajar por un árbol con una, había que guardarla en un `std::function` o pasársela a ella misma como argumento. Ahora puede recibirse:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/recursiva" archivo="arbol.cpp" region="arbol" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/recursiva" paso="arbol" />
+
+`yo` es la propia lambda. El `-> int` hace falta, porque para deducir lo que devuelve habría que saber ya lo que devuelve la llamada de dentro. Y `this auto yo` la copia en cada vuelta. Esta no guarda nada y da igual. Si lleva algo capturado, sobre todo si es grande, es mejor `this const auto &yo`.
+
+### Una base que sabe quién hereda
+
+La otra cosa que se simplifica es un truco muy usado, en el que una clase base recibe como parámetro el tipo de quien hereda de ella, para poder llamar a sus funciones sin que sean virtuales. Se conoce por las siglas CRTP. Con el objeto explícito, la base deja de ser una plantilla:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/recursiva" archivo="base.cpp" region="base" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/recursiva" paso="base" />
+
+En `Perro{}.saluda()`, lo que hay a la izquierda del punto es un `Perro`, y eso es `yo`. El tipo se decide al compilar. Si el objeto llega a través de una referencia a la base, ya no se sabe quién era:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/recursiva" archivo="olvidada.cpp" region="olvidada" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/recursiva" paso="olvidada" />
+
+Para eso hacen falta funciones virtuales. Las dos versiones, lo que ocupan y lo que tardan están en <C id="idiomas-de-cpp-y-rust">Idiomas de C++ y de Rust</C>, y cuándo conviene cada una, en <C id="genericos-o-virtuales">Genéricos frente a virtuales</C>.
+
+### El miembro que no era
+
+Deducir el tipo tiene una trampa. `Base` guarda 100 y tiene dos funciones que lo enseñan:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/tapado" archivo="tapado.cpp" region="tapado" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/tapado" paso="ejecutar" />
+
+`mira` está escrita en `Base`, y aun así devuelve el 3 de `Cuenta`. Con una `Cuenta` a la izquierda del punto, `yo` es una `Cuenta`, y `yo.saldo` es el suyo. En una función de las de siempre, `saldo` habría sido el de `Base`, porque se busca en la clase en la que está escrita la función y ahí no se sabe nada de quien hereda.
+
+Cuando se quiere el de la base se dice, `yo.Base::saldo`. Si no se busca nada en la clase que hereda, es más sencillo no deducir. Con `this const Base &yo` este problema no existe.
+
+## Lo que no se puede juntar
+
+<Desarrolla tema="restricciones-del-parametro" />
+
+Las cinco funciones de esta clase están mal, cada una por un motivo:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/restricciones" archivo="no-se-puede.cpp" region="no-se-puede" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/restricciones" paso="no-se-puede" />
+
+En `a` hay un `const` detrás de los paréntesis. Ese `const` hablaba del objeto que no se veía. Ahora se ve, y el `const` se pone en su tipo. Lo mismo pasa con `&` y `&&`.
+
+`b` es `static`, que quiere decir que se llama sin objeto, y a la vez pide uno.
+
+`c` es `virtual`. Las virtuales se eligen por el tipo que tiene el objeto al ejecutar, y casi todos los usos de esto son plantillas, que se eligen al compilar. A los autores no les pareció urgente y lo dejaron fuera, sin cerrar la puerta a añadirlo más adelante <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§4.3.2" />.
+
+`d` usa `x` sin decir de quién, y `e` pone el objeto en segundo lugar. Las reglas están juntas en un párrafo de la norma <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.3.4.6, párr. 6" />. Hay una más en otro sitio, y es que un constructor tampoco puede llevarlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§11.4.5.1, párr. 8" />. Se le llama para que haya un objeto, y antes no hay ninguno que darle.
+
+### Un puntero corriente
+
+Para guardar una función miembro y llamarla después hace falta un puntero a función miembro, que tiene su propio tipo y se usa con `.*`. Con el objeto explícito es un puntero a función como otro cualquiera, y el objeto es su primer parámetro:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/restricciones" archivo="punteros.cpp" region="punteros" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/restricciones" paso="punteros" />
+
+Ocupa la mitad, porque el otro tiene que recordar además si la función es virtual y en qué parte del objeto empieza la clase (<C id="herencia-multiple-y-rtti">Herencia múltiple y tipos en ejecución</C>).
+
+A cambio, `(p.*otro)(1)` no compila. Si el código no sabe cuál de los dos le van a dar, `std::invoke` llama a cualquiera.
+
+Lo que no se puede es usar el nombre como si fuera una función suelta. `Punto::explicita(p, 1)` es un error, y hay que escribir `p.explicita(1)`. A medio camino entre una función miembro y una estática, esto es lo que toma de cada una <F id="07-paper-2021-azman-revzin-p0847r7-deducing-this" en="§4.3" />:
+
+<Comparativa titulo="Tres funciones dentro de una clase">
+
+| | De siempre | Con objeto explícito | Estática |
+|---|---|---|---|
+| Se llama con un objeto y un punto | Sí | Sí | Se puede, y no lo recibe |
+| Dentro hay `this` | Sí | No | No |
+| Puede pedir una copia del objeto | No | Sí | No recibe ninguno |
+| `&Punto::f` es | Un puntero a miembro | Un puntero a función | Un puntero a función |
+| Puede ser virtual | Sí | No | No |
+
+</Comparativa>
+
+## Lo pequeño de C++23
+
+<Desarrolla tema="lenguaje-de-cpp23" />
+
+Tres cosas en un programa:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/lenguaje" archivo="pequenas.cpp" region="pequenas" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/lenguaje" paso="pequenas" />
+
+`if consteval` elige un camino cuando la función se está calculando al compilar y otro cuando se ejecuta. `antes` es `constexpr` y obliga a lo primero. Sirve para usar en marcha algo rápido que al compilar no existe, como una instrucción especial del procesador (<C id="evaluar-al-compilar">Calcular al compilar</C>).
+
+El `operator()` de `Menor` es `static`. Un comparador así no guarda nada, y hasta C++20 había que darle de todos modos la dirección de un objeto vacío. Lo mismo vale para una lambda sin capturas y para `operator[]` <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.4 y §12.4.5" />.
+
+Y `m[1, 2]` pasa dos índices a `operator[]`. Antes había que escribir `m(1, 2)` o `m[1][2]`. Con un array corriente sigue sin poderse. En C++17, `a[1, 2]` era `a[2]`, porque la coma tiraba el 1. En C++20 se desaconsejó para que los corchetes quedaran libres, y en C++23 ya es un error <F id="07-spec-2023-wg21-cpp23-n4950" en="§12.4.5, párr. 2" />:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/lenguaje" archivo="coma.cpp" region="coma" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/lenguaje" paso="coma" />
+
+GCC 15.2 todavía lo acepta, con un aviso de que ha cambiado de significado.
+
+### Una copia sin ponerle nombre
+
+En una lista hay varios unos y se quieren quitar todos los que sean como el primero:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/lenguaje" archivo="copia.cpp" region="copia" />
+
+<Predice id="quitar-los-unos" pregunta="¿Qué queda en `una`?" ejemplo="de-cpp20-a-cpp23/lenguaje" paso="copia">
+  <Opcion>`[2, 3, 4]`</Opcion>
+  <Opcion salida="con una[0]        [2, 1, 3, 1, 4]">`[2, 1, 3, 1, 4]`</Opcion>
+  <Opcion>`[1, 2, 1, 3, 1, 4]`</Opcion>
+  <Opcion>Nada</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="de-cpp20-a-cpp23/lenguaje" paso="copia" />
+
+`std::remove` recibe el valor por referencia, y esa referencia es a la primera casilla de la propia lista. En cuanto quita el primer 1 y corre el 2 hacia delante, en esa casilla hay un 2. Desde ahí busca doses.
+
+  </Respuesta>
+</Predice>
+
+`auto(otra[0])` hace una copia y se la da a `remove` como un <T id="objeto-temporal">objeto temporal</T> <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.6.1.4" />. Se puede hacer también con una variable aparte. Esto lo deja en la misma línea y dice qué se quería, una copia de lo que haya ahí, sea del tipo que sea.
+
+### Jurarle algo al compilador
+
+Dividir entre dos un `int` cuesta algo más que desplazar un bit, porque con los negativos hay que redondear hacia el cero. Si se sabe que nunca es negativo, se puede decir:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/lenguaje" archivo="suponer.cpp" region="suponer" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/lenguaje" paso="suponer" />
+
+De cinco instrucciones a tres. `[[assume(…)]]` no comprueba nada. Ni siquiera calcula lo que lleva dentro. Si un día llega un negativo, el programa tiene <T id="comportamiento-indefinido">comportamiento indefinido</T>, igual que si se desbordara un `int` <F id="07-spec-2023-wg21-cpp23-n4950" en="§9.12.3" />. Es lo contrario de `assert`, que pregunta y se para. Solo compensa donde se ha medido que esas instrucciones importan y otra parte del programa garantiza la condición.
+
+### Lo que se va al devolverlo
+
+Al escribir `return caja;` con una variable de la función, C++ la mueve sin que se le pida, porque ya nadie la va a usar (<C id="mover">Mover un objeto</C>). Pero había un caso en el que se le olvidaba:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/mover" archivo="devolver.cpp" region="devolver" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/mover" paso="veinte" />
+
+`uno` tiene nombre, y una cosa con nombre no se podía dar como si estuviera a punto de irse, salvo que se devolviera por valor. En C++23, si lo que va detrás de `return` es una variable de la función o un parámetro `&&`, cuenta siempre como algo que se va <F id="07-spec-2023-wg21-cpp23-n4950" en="§7.5.4.2, párr. 4" />. La misma línea compila:
+
+<Salida ejemplo="de-cpp20-a-cpp23/mover" paso="veintitres" />
+
+## Lo que hay ya en la biblioteca
+
+<Desarrolla tema="biblioteca-de-cpp23" />
+
+La mayor parte de C++23 está en la biblioteca. Muchas de las piezas nuevas sirven para acabar lo que empezó C++20, como estas vistas:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/biblioteca" archivo="vistas.cpp" region="vistas" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/biblioteca" paso="gcc" />
+
+`zip` recorre dos listas a la vez, `chunk` las parte en trozos, `adjacent_transform` mira cada valor con el siguiente y `join_with` une poniendo algo en medio. La que más falta hacía es `std::ranges::to`, que convierte lo que salga en un contenedor. En C++20 había que escribir el bucle.
+
+`std::flat_map` se usa como un `std::map`, pero guarda las claves ordenadas en un vector y los valores en otro. Para buscar no hay que ir saltando de nodo en nodo, y a cambio, meter algo en medio obliga a correr todo lo que hay detrás <F id="07-spec-2023-wg21-cpp23-n4950" en="§24.6.9.1, párr. 2 y 5" />. Va bien para lo que se llena una vez y se consulta muchas.
+
+`std::println` escribe estructuras enteras, como el vector de vectores de la segunda línea. `std::expected` guarda un valor o el motivo de que no lo haya, y se explica en <C id="errores-y-excepciones">Cuando algo sale mal</C>. `std::generator` está en <C id="corutinas-en-cpp">Corutinas en C++</C>.
+
+### Quién ha llamado a quién
+
+`<stacktrace>` da la lista de llamadas que hay abiertas en ese momento, como las que enseña Python cuando algo falla:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/traza" archivo="traza.cpp" region="traza" />
+
+Compila, y al enlazar falta algo:
+
+<Salida ejemplo="de-cpp20-a-cpp23/traza" paso="sin-biblioteca" />
+
+GCC tiene ese trozo de la biblioteca en un archivo aparte, y hay que pedirlo con `-lstdc++exp`:
+
+<Salida ejemplo="de-cpp20-a-cpp23/traza" paso="traza" />
+
+Los números de línea salen de la información para el depurador, y por eso se ha compilado con `-g`.
+
+### Lo que falta
+
+`std::start_lifetime_as` hace nacer un objeto en unos bytes que ya estaban escritos, por ejemplo los de un archivo (<C id="construir-y-destruir">Construir y destruir</C>). Aquí no está:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/biblioteca" archivo="vida.cpp" region="vida" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/biblioteca" paso="vida" />
+
+Junto con `<mdspan>`, son las dos ausencias que más se notan. Con los dos compiladores de este libro, GCC 15.2 y Clang 21.1, los dos con la biblioteca de GCC, la cosa queda así:
+
+<Comparativa titulo="La biblioteca de C++23, probada aquí">
+
+| Pieza | ¿Está? | Qué hace falta |
+|---|---|---|
+| `std::expected`, `std::print`, `std::flat_map` | <Epi c="observacion">Sí</Epi> | Solo `-std=c++23` |
+| `std::generator`, `std::ranges::to` y las vistas nuevas | <Epi c="observacion">Sí</Epi> | Solo `-std=c++23` |
+| `import std` | <Epi c="observacion">Sí</Epi> | Preparar antes el módulo, y en GCC `-fmodules` |
+| `<stacktrace>` | <Epi c="observacion">Sí</Epi> | Enlazar con `-lstdc++exp` |
+| `<mdspan>` | <Epi c="observacion">No</Epi> | GCC 16 <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" /> |
+| `std::start_lifetime_as` | <Epi c="observacion">No</Epi> | GCC 16 <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" /> |
+
+</Comparativa>
+
+## Preguntar antes de usar
+
+<Desarrolla tema="macros-de-prueba" />
+
+Todo esto se puede averiguar sin probar una cosa detrás de otra. Cada novedad tiene su <T id="macro-de-prueba-de-rasgo">macro de prueba de rasgo</T>, que existe solo si la novedad está y que vale el año y el mes en que se votó (<C id="historia-de-cpp">De C con clases a C++26</C>). Este programa pregunta por unas cuantas:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/rasgos" archivo="rasgos.cpp" />
+
+Con GCC 15.2 contesta esto:
+
+<Salida ejemplo="de-cpp20-a-cpp23/rasgos" paso="gcc" />
+
+Con Clang 21.1 salen los mismos números. En la segunda mitad no tiene mérito, porque los dos incluyen el mismo `<version>`, que es de la biblioteca de GCC.
+
+Hay dos renglones raros. Acabamos de ver los módulos y `import std` funcionando en los dos, y los dos dicen que no están. GCC los anuncia solo cuando se le pide la opción:
+
+<Salida ejemplo="de-cpp20-a-cpp23/rasgos" paso="gcc-modulos" />
+
+Y aun entonces, con un número más bajo que el de la norma, que es 201907 <F id="07-spec-2023-wg21-cpp23-n4950" en="tabla 22" />. Es su manera de decir que le falta algo. Clang los compila y no define la macro. Que la macro falte quiere decir «no cuentes con ello», y a veces es solo prudencia.
+
+El número también sirve. Una novedad que se amplía sube de fecha. `__cpp_lib_ranges` vale 202302, de febrero de 2023, y en un compilador que solo tuviera los rangos de C++20 valdría menos. Por eso se compara con `>=` en vez de mirar solo si existe:
+
+<Codigo ejemplo="de-cpp20-a-cpp23/adaptarse" archivo="tablero.cpp" region="adaptarse" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/adaptarse" paso="gcc" />
+
+Hoy el programa usa la clase pequeña de abajo. El día que la biblioteca traiga `<mdspan>` usará el suyo, sin tocar nada, y `main` no se entera. Hay que resistir la tentación de escribir ahí un `std::mdspan` completo. Basta con lo que se usa.
+
+La alternativa sería preguntar por la versión del compilador, y no dice lo que hace falta saber. Clang 21.1 tiene `flat_map` o deja de tenerlo según con qué biblioteca se use.
+
+## Leer una tabla de soporte
+
+<Desarrolla tema="tablas-de-soporte" />
+
+Antes de empezar un proyecto se quiere saber sin instalar nada. Para eso hay tablas. GCC <F id="07-spec-2026-gcc-cxx-status" en="«C++ Standards Support in GCC»" /> y Clang <F id="07-spec-2026-clang-cxx-status" en="«C++ Support in Clang»" /> tienen cada uno la suya, y las dos hablan solo del lenguaje. Para la biblioteca, la más cómoda es la de cppreference, que junta a todos <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" />. Estas son cuatro de sus filas:
+
+<Comparativa titulo="Cuatro filas de cppreference">
+
+| Pieza | GCC libstdc++ | Clang libc++ | MSVC STL |
+|---|---|---|---|
+| `<flat_map>` <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" /> | 15 | 20 | 19.51 |
+| `std::generator` <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" /> | 14 | Nada | 19.43 |
+| `std::mdspan` <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" /> | 16 | 17 a medias, 18 entero | 19.39 |
+| `std::start_lifetime_as` <F id="07-spec-2026-cppreference-compiler-support" en="«C++23 library features»" /> | 16 | Nada | 19.51 |
+
+</Comparativa>
+
+Lo primero es mirar qué dice arriba. En la parte del lenguaje, las columnas son compiladores, y en esta son bibliotecas. Con Clang 21.1 en Linux, la columna que hay que leer es la de GCC, porque Clang no trae su propia biblioteca puesta y usa la que encuentra en el sistema, que casi siempre es esa. Así se explican las dos respuestas del principio, y se ve también cuándo dejarán de salir, porque `mdspan` llega con GCC 16.
+
+Con `-stdlib=libc++`, si está instalada, el mismo Clang usaría la suya. Entonces habría `mdspan` y dejaría de haber `generator`. El compilador no ha cambiado.
+
+Lo segundo es leer lo que hay detrás de un asterisco. En la fila de `<stacktrace>`, la nota del 14 es la que cuenta lo de `-lstdc++exp`, y nos habría ahorrado el error de antes. En la de `import std`, la del 15 pide `-fmodules`. Una celda vacía es un no, y una con «partial» obliga a buscar qué falta.
+
+Y lo tercero, que una tabla la escribe gente y se queda vieja. La última palabra la tiene un programa de cuatro líneas compilado en la máquina en la que va a funcionar.
+
+## Ejercicios
+
+<Ejercicio id="que-recibe" titulo="Qué recibe cada una" tipo="lapiz">
+
+Di de qué tipo es `yo` en cada una de las cinco primeras llamadas de `main`, contando si es una referencia y si es `const`. Di también cuántos metros quedan al final.
+
+<Codigo ejemplo="de-cpp20-a-cpp23/deduce" archivo="deduce.cpp" region="cinta" />
+
+<Pista>
+
+`auto &&` se adapta a lo que le den. `const auto &` acepta todo y siempre es lo mismo. `auto` a secas copia, y la copia no hereda el `const`.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="de-cpp20-a-cpp23/deduce" paso="ejecutar" />
+
+`otra` es `const`, y aun así `c` pone los metros a cero. Lo hace en su copia, que no es `const`. La cinta de `main` sigue teniendo 60.
+
+`b` da `const Cinta &` aunque `una` se pueda cambiar. Si `b` no va a cambiar nada, es la que conviene, porque el compilador hace una sola función para todos los casos.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="que-puedo-usar" titulo="Qué puedo usar" tipo="lapiz">
+
+Con las cuatro filas de cppreference delante, di cuáles de las cuatro piezas tiene cada equipo:
+
+1. GCC 14 en Linux.
+2. Clang 21 en Linux, con la biblioteca de GCC 14.
+3. Clang 21 con `-stdlib=libc++`.
+4. Un programa que tiene que compilar en los tres.
+
+<Pista>
+
+Son filas de la biblioteca. En el segundo equipo, el 21 no pinta nada.
+
+</Pista>
+
+<Solucion>
+
+1. Solo `std::generator`.
+2. Solo `std::generator`, igual que el primero.
+3. `<flat_map>` y `std::mdspan`.
+4. Ninguna. Lo que hay en los dos primeros es justo lo que falta en el tercero. Con macros se puede usar cada una donde esté y tener otra cosa preparada para el resto. Para cuatro piezas quizá no compense, y es mejor esperar.
+
+La versión de `libc++` suele ser la del Clang con el que viene, y por eso en el tercero se ha leído con un 21.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="lo-hondo-del-arbol" titulo="Lo hondo que es un árbol" tipo="codigo">
+
+Con el `Nodo` de antes, escribe una lambda que diga cuántos niveles tiene el árbol y que cuente en una variable de fuera cuántas veces se la llama. ¿Cuántas llamadas hacen falta para cuatro nodos?
+
+<Pista>
+
+La lambda captura el contador por referencia. Piensa si quieres copiarla en cada llamada.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="de-cpp20-a-cpp23/profundidad" archivo="hondo.cpp" region="hondo" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/profundidad" paso="ejecutar" />
+
+Son nueve, una por cada nodo y cinco más para los hijos que no están. Un árbol de $n$ nodos tiene siempre $n + 1$ huecos, y las llamadas son $2n + 1$.
+
+Con `this auto yo` también contaría bien. Lo que se copia es la lambda, y la copia lleva la misma referencia.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="una-particion-de-dentro" titulo="Una partición que no se ve" tipo="codigo">
+
+Añade al módulo `notas` una función `mejor`, que devuelva la nota más alta, y saca la suma a su propio archivo. Quien importe `notas` no debe poder usar la suma, ni siquiera saber que existe.
+
+<Pista>
+
+Una partición puede no llevar `export`. Entonces solo sirve para los archivos del propio módulo.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="de-cpp20-a-cpp23/particion-de-dentro" archivo="notas-cuentas.cppm" region="cuentas" />
+
+<Codigo ejemplo="de-cpp20-a-cpp23/particion-de-dentro" archivo="media.cpp" region="media" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/particion-de-dentro" paso="ejecutar" />
+
+La interfaz no la importa ni la nombra. Desde otro archivo, `suma` no existe:
+
+<Salida ejemplo="de-cpp20-a-cpp23/particion-de-dentro" paso="fuera" />
+
+Y el intento de traerse la partición no llega ni a compilar, porque esa línea no es C++:
+
+<Salida ejemplo="de-cpp20-a-cpp23/particion-de-dentro" paso="fuera-entera" />
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="en-dos-ediciones" titulo="El mismo programa en dos ediciones" tipo="codigo">
+
+Escribe una función `escribe(quien, nota)` que use `std::println` cuando lo haya y `printf` cuando no. El programa tiene que compilar sin avisos con `-std=c++20` y con `-std=c++23`, y escribir lo mismo.
+
+<Pista>
+
+`<version>` se puede incluir siempre. `<print>`, solo si la macro dice que está.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="de-cpp20-a-cpp23/una-u-otra" archivo="escribe.cpp" region="escribe" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/una-u-otra" paso="veinte" />
+
+<Salida ejemplo="de-cpp20-a-cpp23/una-u-otra" paso="veintitres" />
+
+La pregunta está hecha una sola vez, en `escribe`, y el resto del programa no sabe nada de ediciones. (La última línea solo está para ver por dónde ha ido.) Si hubiera un `#ifdef` en cada sitio en el que se escribe algo, habría que probar todas las combinaciones.
+
+</Solucion>
+</Ejercicio>
+
+<Ejercicio id="cuando-subir" titulo="Cuándo subir de edición" tipo="diseno">
+
+Tres proyectos están en C++17 y quieren pasar a C++23. Di qué harías en cada uno y qué novedades dejarías usar desde el primer día:
+
+1. Un programa que se compila en un solo servidor, con GCC 15.
+2. Una biblioteca de cabeceras que usan otros, cada uno con su compilador.
+3. Una aplicación para Linux, Windows y macOS, con el compilador de cada sistema.
+
+<Pista>
+
+En cada uno, ¿quién decide qué compilador se usa? ¿Y qué biblioteca?
+
+</Pista>
+
+<Solucion>
+
+1. Subir ya. Hay un compilador y una biblioteca, y lo que compile hoy compilará mañana. Se puede usar todo lo que está en la tabla de este capítulo con un sí. `import std` se puede dejar para cuando el sistema de construcción lo lleve bien.
+
+2. Seguir compilando en C++17. Quien la usa pone la edición, y si una cabecera lleva `this auto &&yo`, todos sus usuarios tienen que subir a C++23. Se puede ofrecer algo más detrás de una macro, como una función con `std::expected` si lo hay, y probar la biblioteca con las dos ediciones.
+
+3. Subir la opción a C++23 y quedarse con lo que esté en las tres bibliotecas. La tabla se lee por la columna más atrasada, que muchas veces es la de Apple, con sus propios números de versión. Lo del lenguaje suele estar antes que lo de la biblioteca. El objeto explícito o `auto(x)` pueden llegar bastante antes que `mdspan`. Conviene tener una máquina de cada sistema que compile cada cambio, porque una tabla no avisa cuando alguien usa lo que no debe.
+
+</Solucion>
+</Ejercicio>

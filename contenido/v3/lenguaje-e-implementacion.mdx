@@ -470,7 +470,7 @@ Escribe el gasto con JIT como una cantidad fija más un poco por cada vuelta.
 
 <Solucion>
 
-1. Va bajando, y con pocas vueltas llega a ponerse por debajo de 1. No baja siempre al mismo paso, porque Node tiene dos compiladores. Con mil vueltas solo trabaja el rápido, y con diez mil ya entra también el que optimiza, de modo que el precio se paga en dos plazos.
+1. Va bajando, y con pocas vueltas llega a ponerse por debajo de 1. No baja siempre al mismo paso, porque Node tiene dos compiladores. El rápido entra enseguida y el que optimiza tarda más en hacerlo y en acabar. Con mil vueltas hay veces en las que no llega a empezar, y con diez mil ya trabajan los dos, de modo que el precio se paga en dos plazos.
 2. Sin JIT se divide también, más o menos entre diez, mientras no se llegue a números tan pequeños que lo que se mide es el arranque. Con JIT baja menos, porque hay una parte que no depende de las vueltas, lo que cuesta compilar.
 3. En el ordenador de este libro está alrededor de cien mil. Si compilar cuesta $C$, una vuelta interpretada $a$ y una compilada $b$, empatan cuando $n \cdot a = C + n \cdot b$, o sea, en $n = C / (a - b)$. Un bucle con más trabajo dentro de cada vuelta tendría $a - b$ mayor y empataría antes.
 

@@ -36,6 +36,8 @@ interface DeSolido {
   readonly id: string;
   /** Pieza de la anatomía a la que pertenece. Varios sólidos pueden ser la misma pieza. */
   readonly pieza?: IdPieza;
+  /** Cuál de ellas, si hay varias iguales: el chip 4 de ocho. Se señala como `chip#4`, y todo lo suyo, como `#4`. */
+  readonly ejemplar?: string;
   readonly en: V3;
   readonly material: Material;
   /** Grados alrededor de x, de y y de z, en ese orden, sobre el centro de la base. */

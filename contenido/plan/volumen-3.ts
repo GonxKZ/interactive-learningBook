@@ -1188,7 +1188,7 @@ const lenguajeEImplementacion = planificar({
   hitos: ['ms-1987-ungar-self-prototypes-jit'],
   laminas: ['lam-del-texto-a-la-ejecucion'],
   instrumentos: ['ins-especular-y-volver'],
-  rayosx: ['rx-mismo-programa-con-y-sin-jit', 'rx-especulacion-que-falla'],
+  rayosx: ['rx-un-bucle-que-nadie-nota', 'rx-tres-sumas-de-java'],
   terminos: [
     'interprete',
     'bytecode',
@@ -1212,11 +1212,15 @@ const lenguajeEImplementacion = planificar({
     '05-1996-gosling-mcgilton-java-wp-04-architecture-neutral-portable-robust',
     '05-1996-gosling-mcgilton-java-wp-08-performance-comparisons',
     '05-2012-bolz-meta-tracing-jit-rpython-thesis',
+    '05-1960-mccarthy-recursive-functions-symbolic-expressions',
+    '09-2026-jvms27',
+    '08-guide-2026-python-datamodel',
+    '05-2026-pypy-architecture-overview',
+    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
   ],
   lecturas: [
     '06-2021-nystrom-crafting-interpreters-01-introduction',
     '05-1996-gosling-mcgilton-java-wp-05-interpreted-dynamic',
-    '06-2020-cornell-cs6120-lesson-11-dynamic-compilers-jit',
   ],
   hilos: ['mini-lenguaje'],
 });
@@ -3232,7 +3236,7 @@ const investigarUnaDuda = planificar({
     {
       id: 'pahole-y-la-disposicion',
       compromiso:
-        'Cómo enseña `pahole` los huecos y el relleno de una `struct` a partir de DWARF, y por qué `-Wpadded` avisa con gcc en cualquier modo y con clang solo al generar código.',
+        'Cómo enseña `pahole` los huecos y el relleno de una `struct` a partir de DWARF, y por qué `-Wpadded` avisa con gcc siempre y con clang solo cuando el programa necesita saber cómo está hecha la `struct`.',
     },
     {
       id: 'depuradores',
@@ -3279,13 +3283,17 @@ const investigarUnaDuda = planificar({
     '06-2012-regehr-et-al-test-case-reduction-c-compiler-bugs-creduce',
     '06-2026-gcc-instrumentation-options',
     '04-especificacion-2024-wg14-c23-n3220',
-  ],
-  lecturas: [
+    'system-v-2025-amd64-psabi',
+    'intel-2026-sdm-vol3a',
     '06-2026-clang-thread-sanitizer',
+    '04-especificacion-2025-clang-asan',
+    '04-especificacion-2025-clang-msan',
+    '04-especificacion-2025-clang-ubsan',
     '06-2026-clang-introduction-to-ast',
     '06-2026-gnu-binutils-manual',
   ],
-  hilos: ['particulas'],
+  lecturas: [],
+  hilos: ['particulas', 'mini-lenguaje'],
 });
 
 const pruebasQueBuscan = planificar({

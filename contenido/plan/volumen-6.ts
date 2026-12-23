@@ -3491,6 +3491,11 @@ export const volumen6: PlanDeVolumen = {
         'riscv-2021-rvv-spec',
         'intel-2026-ispc-perfguide',
         'amd-2023-sog-zen4-57647',
+        'intel-2026-sdm-vol1',
+        'arm-2026-aapcs64',
+        'system-v-2025-amd64-psabi',
+        'agner-fog-2025-instruction-tables',
+        '04-especificacion-2025-gcc-optimize-strict-aliasing',
       ],
     }),
     planificar({

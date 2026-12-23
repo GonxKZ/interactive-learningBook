@@ -1,0 +1,90 @@
+{
+  "id": "nombres-dependientes/ambitos",
+  "huella": "66d3ee89b90628d0ce8b503c22eee79d8f48d549e848f4f39bb232dd18647628",
+  "huellas": {
+    "manifiesto": "a548c4887fda82c85e6c105108139c0bea7c53822669a80cd4de5354174f0d8b",
+    "archivos": [
+      {
+        "nombre": "ambitos.cpp",
+        "huella": "08c4623a7c1a68060275227a4a07d6e63231fd9a6ef65b2cc911796c1810e9f0"
+      },
+      {
+        "nombre": "directiva.cpp",
+        "huella": "bf5645021a94f82434b5e9a535f95d4e31096fe1b8eca15aff8f8e0323e71e89"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:56:54.907Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ambitos",
+      "orden": "g++ -std=c++23 -Wall -Wextra ambitos.cpp -o ambitos && ./ambitos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\n::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "ambitos-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra ambitos.cpp -o ambitos && ./ambitos",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "app::avisar(double)\n::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "clase",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DCLASE ambitos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambitos.cpp: In member function ‘void app::Alarma::probar()’:\nambitos.cpp:13:28: error: invalid conversion from ‘int’ to ‘const char*’ [-fpermissive]\n   13 |     void probar() { avisar(7); }\n      |                            ^\n      |                            |\n      |                            int\nambitos.cpp:11:17: note: initializing argument 1 of ‘void app::Alarma::avisar(const char*)’\n   11 |     void avisar(char const*) { std::println(\"Alarma::avisar\"); }\n      |                 ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "clase-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DCLASE ambitos.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "ambitos.cpp:13:28: error: cannot initialize a parameter of type 'const char *' with an rvalue of type 'int'\n   13 |     void probar() { avisar(7); }\n      |                            ^\nambitos.cpp:11:28: note: passing argument to parameter here\n   11 |     void avisar(char const*) { std::println(\"Alarma::avisar\"); }\n      |                            ^\n1 error generated.\n"
+    },
+    {
+      "id": "directiva",
+      "orden": "g++ -std=c++23 -Wall -Wextra directiva.cpp -o directiva && ./directiva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lib::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "directiva-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra directiva.cpp -o directiva && ./directiva",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "lib::avisar(int)\n",
+      "errores": ""
+    },
+    {
+      "id": "tapar",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DTAPAR directiva.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "directiva.cpp: In function ‘void app::llamar()’:\ndirectiva.cpp:14:24: error: invalid conversion from ‘int’ to ‘const char*’ [-fpermissive]\n   14 | void llamar() { avisar(7); }\n      |                        ^\n      |                        |\n      |                        int\ndirectiva.cpp:12:13: note: initializing argument 1 of ‘void app::avisar(const char*)’\n   12 | void avisar(char const*) { std::println(\"app::avisar\"); }\n      |             ^~~~~~~~~~~\n"
+    },
+    {
+      "id": "tapar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DTAPAR directiva.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "directiva.cpp:14:17: error: no matching function for call to 'avisar'\n   14 | void llamar() { avisar(7); }\n      |                 ^~~~~~\ndirectiva.cpp:12:6: note: candidate function not viable: no known conversion from 'int' to 'const char *' for 1st argument\n   12 | void avisar(char const*) { std::println(\"app::avisar\"); }\n      |      ^      ~~~~~~~~~~~\n1 error generated.\n"
+    }
+  ]
+}

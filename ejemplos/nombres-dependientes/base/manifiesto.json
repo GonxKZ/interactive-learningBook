@@ -1,0 +1,91 @@
+{
+  "id": "nombres-dependientes/base",
+  "titulo": "Lo que hereda una plantilla",
+  "determinista": true,
+  "archivos": [
+    "base.cpp",
+    "especial.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "base",
+      "titulo": "Tres maneras de llamar, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el de fuera\nel de la base\nel de la base\n3"
+        }
+      }
+    },
+    {
+      "id": "base-clang",
+      "titulo": "Tres maneras de llamar, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra base.cpp -o base && ./base",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "el de fuera\nel de la base\nel de la base\n3"
+        }
+      }
+    },
+    {
+      "id": "veces",
+      "titulo": "Un miembro de la base, sin nada delante, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVECES base.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "‘veces’ was not declared in this scope"
+      }
+    },
+    {
+      "id": "veces-clang",
+      "titulo": "Un miembro de la base, sin nada delante, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVECES base.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "use of undeclared identifier 'veces'"
+      }
+    },
+    {
+      "id": "especial",
+      "titulo": "Una base que no lo tiene, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra especial.cpp -o especial && ./especial",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 bytes\nhola"
+        }
+      }
+    },
+    {
+      "id": "especial-clang",
+      "titulo": "Una base que no lo tiene, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra especial.cpp -o especial && ./especial",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "4 bytes\nhola"
+        }
+      }
+    },
+    {
+      "id": "vacia",
+      "titulo": "Llamar a lo que no está, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c -DVACIA especial.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "has no member named ‘avisar’"
+      }
+    },
+    {
+      "id": "vacia-clang",
+      "titulo": "Llamar a lo que no está, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c -DVACIA especial.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no member named 'avisar' in 'Hija<void>'"
+      }
+    }
+  ]
+}

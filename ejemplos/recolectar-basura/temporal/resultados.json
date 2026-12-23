@@ -1,0 +1,29 @@
+{
+  "id": "recolectar-basura/temporal",
+  "huella": "07875daf0ec66c3e2d9ef2b1ff0f5a57881dc68572bdeff297e4a84c8e68d000",
+  "huellas": {
+    "manifiesto": "642047402f0ce5680b7a5cb1556f1335400a4e96347a84eeccbba9e5cac25588",
+    "archivos": [
+      {
+        "nombre": "temporal.py",
+        "huella": "bfcd6603dd6842b2de13d9fdce4d0cb8457c9b15c616722401dd502cdf7169f3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:55:52.017Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "temporal",
+      "orden": "python3 temporal.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "junta\n    se va «Hola»\n    se va «Ana»\n    se va «Ruiz»\n    «Ana Ruiz» apunta a «Ana», que ya no está\n    «Ana Ruiz» apunta a «Ruiz», que ya no está\njunta_bien\n    se va «Hola»\n    «Ana Ruiz» apunta a «Ana», que está\n    «Ana Ruiz» apunta a «Ruiz», que está\n",
+      "errores": ""
+    }
+  ]
+}

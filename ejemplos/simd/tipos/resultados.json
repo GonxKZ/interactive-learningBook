@@ -1,0 +1,43 @@
+{
+  "id": "simd/tipos",
+  "huella": "21a022a1cdd0150e10dfb6e81f64639499ade3f1c6f5415d5a675da3b5c2a1a2",
+  "huellas": {
+    "manifiesto": "c834a85dbb078ec172604bbc6282224cb5c54d6a01851773dae6998b7a881f3e",
+    "archivos": [
+      {
+        "nombre": "suma.cpp",
+        "huella": "e67257764adbd2a04faadfde4b920ffd72cc4d8abb0a867e988a6b384627f008"
+      },
+      {
+        "nombre": "principal.cpp",
+        "huella": "98f5efd1b2266ea06ab03684cdde7087d1a6e7f95f14cff64e7f5ee69a9c7fc5"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:33:16.015Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1399,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 48.96
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "for compilador in g++ clang++; do\n  echo $compilador\n  for nivel in v2 v3 v4; do\n    $compilador -std=c++23 -O2 -march=x86-64-$nivel -Wno-psabi suma.cpp principal.cpp -o suma && ./suma $nivel\n  done\ndone",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "g++\nv2          0.40 ciclos por número   suma 2065.0261\nv3          0.43 ciclos por número   suma 2065.0261\nv4          0.11 ciclos por número   suma 2065.0261\nclang++\nv2          0.15 ciclos por número   suma 2065.0261\nv3          0.11 ciclos por número   suma 2065.0261\nv4          0.11 ciclos por número   suma 2065.0261\n",
+      "errores": ""
+    }
+  ]
+}

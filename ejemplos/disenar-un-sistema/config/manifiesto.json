@@ -1,0 +1,21 @@
+{
+  "id": "disenar-un-sistema/config",
+  "titulo": "Un receptor que solo sabe hacer una cosa",
+  "archivos": [
+    "receptor.py"
+  ],
+  "pasos": [
+    {
+      "id": "receptor",
+      "titulo": "Tres intentos de colarle algo",
+      "orden": "python3 receptor.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "se queda en la 2, con 800 conexiones"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

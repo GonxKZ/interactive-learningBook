@@ -1,0 +1,33 @@
+{
+  "id": "ordenar/radix",
+  "titulo": "Repartir por una cifra",
+  "archivos": [
+    "radix.hpp",
+    "ver.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "categorias",
+      "titulo": "Ocho llegadas en tres categorías",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ver.cpp -o ver && ./ver categorias",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por categoría  0d 0a 0e 1f 1c 2b 2g 2h"
+        }
+      }
+    },
+    {
+      "id": "cifras",
+      "titulo": "Ocho números, cifra a cifra",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 ver.cpp -o ver && ./ver",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "por las centenas       073 075 270 408 418 436 905 913"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -32,24 +32,28 @@ function alDia(
 
 export const invariantes: readonly Invariante<Estado>[] = [
   {
-    nombre: 'de cada línea hay un solo escritor o muchos lectores',
+    // De cada línea hay un solo escritor o muchos lectores.
+    nombre: 'quien escribe está solo',
     seCumple: enCadaLinea((_, _linea, copias) => {
       const validas = copias.filter(({ estado }) => sePuedeLeer(estado));
       return !validas.some(({ estado }) => estaSola(estado)) || validas.length === 1;
     }),
   },
   {
-    nombre: 'como mucho una caché responde de cada línea',
+    // No hay dos cachés que se crean dueñas de la misma línea.
+    nombre: 'como mucho responde una',
     seCumple: enCadaLinea((_, _linea, copias) => copias.filter(({ estado }) => responde(estado)).length <= 1),
   },
   {
-    nombre: 'quien puede leer una línea ve lo último que se escribió en ella',
+    // La copia que se puede leer tiene lo último que se escribió en la línea.
+    nombre: 'quien lee ve lo último',
     seCumple: enCadaLinea((estado, linea, copias) =>
       copias.every((copia) => !sePuedeLeer(copia.estado) || alDia(estado, linea, copia.datos)),
     ),
   },
   {
-    nombre: 'lo último que se escribió está siempre en alguna caché, en la memoria o de camino',
+    // Está siempre en alguna caché, en la memoria o de camino.
+    nombre: 'lo último no se pierde',
     seCumple: enCadaLinea((estado, linea, copias) => {
       const { mensajes, enCurso } = estado.sistema;
       const deCamino = mensajes.flatMap((mensaje) => (mensaje.linea === linea ? [mensaje.datos] : []));
@@ -61,7 +65,8 @@ export const invariantes: readonly Invariante<Estado>[] = [
     }),
   },
   {
-    nombre: 'si ninguna caché responde de una línea, la memoria tiene lo último que se escribió',
+    // Si ninguna caché responde de una línea, la memoria tiene lo último que se escribió.
+    nombre: 'sin dueño, vale la memoria',
     seCumple: enCadaLinea((estado, linea) => {
       const { enCurso } = estado.sistema;
       if (enCurso?.linea === linea || duenoDe(estado.sistema, linea) !== null) return true;
@@ -69,7 +74,8 @@ export const invariantes: readonly Invariante<Estado>[] = [
     }),
   },
   {
-    nombre: 'el directorio tiene apuntado quién tiene cada línea, y nadie más',
+    // Tiene apuntado quién tiene cada línea, y a nadie más.
+    nombre: 'el directorio está al día',
     seCumple: enCadaLinea((estado, linea) => {
       const { configuracion, sistema } = estado;
       if (configuracion.protocolo !== 'directorio' || sistema.enCurso?.linea === linea) return true;

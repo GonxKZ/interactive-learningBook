@@ -1,0 +1,46 @@
+{
+  "id": "rx-rama-descartada",
+  "titulo": "La misma función con las dos clases de `if`",
+  "archivo": "ramas.cpp",
+  "capas": [
+    {
+      "id": "gcc-o0",
+      "genera": "ensamblador",
+      "compilador": "gcc",
+      "opciones": "-std=c++23 -O0 -fcf-protection=none"
+    },
+    {
+      "id": "clang-o0",
+      "genera": "ensamblador",
+      "compilador": "clang",
+      "opciones": "-std=c++23 -O0"
+    }
+  ],
+  "notas": [
+    {
+      "capa": "fuente",
+      "contiene": "if (sizeof(T) == 4)",
+      "texto": "Un `if` corriente con una condición que se sabe al compilar. Las dos ramas se tienen que poder compilar."
+    },
+    {
+      "capa": "fuente",
+      "contiene": "if constexpr (sizeof(T) == 4)",
+      "texto": "Con `T` igual a `int`, la otra rama no se rellena."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "_Z6con_ifIiEvT_:",
+      "texto": "Con el `if` corriente. Aunque no se ha pedido optimizar, no hay ninguna comparación ni ninguna llamada a `otro`."
+    },
+    {
+      "capa": "gcc-o0",
+      "contiene": "_Z13con_constexprIiEvT_:",
+      "texto": "Y con `if constexpr`, las mismas instrucciones."
+    },
+    {
+      "capa": "clang-o0",
+      "contiene": "_Z6con_ifIiEvT_:",
+      "texto": "Clang hace lo mismo que GCC. En el programa que se ejecuta, las dos clases de `if` cuestan igual."
+    }
+  ]
+}

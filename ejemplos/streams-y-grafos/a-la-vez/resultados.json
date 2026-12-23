@@ -1,0 +1,57 @@
+{
+  "id": "streams-y-grafos/a-la-vez",
+  "huella": "ff317142dd13b487e7c4961da33f7f9c2a236a002f7e34f14e8d36dab8a53d90",
+  "huellas": {
+    "manifiesto": "28e760c1bf4fcaa732088308af8f51c50f9daef51df2ec647744b08410ecc477",
+    "archivos": [
+      {
+        "nombre": "a-la-vez.cu",
+        "huella": "4820db460994e72e2a22bbb03f7194a454b4aed76e7144e9ce6579e9d4d66f06"
+      },
+      {
+        "nombre": "sitio.cu",
+        "huella": "a56ac87ae18e03fc4864adf44378a4e1f006942c710459a8bc4d9bf3517659df"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:31:08.763Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU, 595.112.07",
+    "linux": "Linux 7.0.0-48-generic",
+    "nvcc": "Cuda compilation tools, release 13.4, V13.4.92"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 46.56
+  },
+  "pasos": [
+    {
+      "id": "varios",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 a-la-vez.cu -o a-la-vez && ./a-la-vez",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": " kernels       en un stream    uno en cada uno\n       1             8.0 ms             8.0 ms\n       2            16.0 ms             8.0 ms\n       4            32.0 ms             8.1 ms\n       8            63.9 ms             8.1 ms\n       9            71.9 ms             8.1 ms\n      16           127.8 ms             8.2 ms\n      32           255.6 ms             8.3 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "sitio",
+      "orden": "nvcc -std=c++20 -O3 -arch=sm_89 sitio.cu -o sitio && ./sitio 48 1 36 71 72 73 144",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SM: 36, y cada bloque pide 48 KiB\n   bloques del primero     el segundo acaba a los\n                     1                     1.7 ms\n                    36                     1.7 ms\n                    71                     1.7 ms\n                    72                    17.6 ms\n                    73                    17.6 ms\n                   144                    33.6 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "sitio-de-16",
+      "orden": "./sitio 16 179 180",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "SM: 36, y cada bloque pide 16 KiB\n   bloques del primero     el segundo acaba a los\n                   179                     1.7 ms\n                   180                    17.6 ms\n",
+      "errores": ""
+    }
+  ]
+}

@@ -106,7 +106,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'el-molde',
     titulo: 'Lo que queda en el hueco',
     invitacion:
-      'El parámetro es un molde de cartón con un hueco, `T`. Bájalo sobre el tipo de `nombre` y mira qué parte tapa el cartón y qué parte asoma.',
+      'El parámetro es un patrón de cartón con un hueco, `T`. Bájalo sobre el tipo de `nombre` y mira qué parte tapa el cartón y qué parte asoma.',
     configuracion: encajar(
       'template <class T> void f(const T* x);\nextern const char* const nombre;',
       'f(nombre);',
@@ -119,15 +119,15 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       correcta: ([final]) =>
         cual(['char', 'const char', 'const char*', 'const char* const'], enElHueco(final, 'T')),
       explicacion: ([final]) =>
-        `${codigo(`T = ${enElHueco(final, 'T')}`)}. El último \`const\` se cae antes de empezar, porque \`x\` es una copia del puntero. El \`*\` coincide con el del molde, y el \`const\` que queda ya lo pone él. Lo que no está escrito en el molde es lo que va en \`T\`.`,
+        `${codigo(`T = ${enElHueco(final, 'T')}`)}. El último \`const\` se cae antes de empezar, porque \`x\` es una copia del puntero. El \`*\` coincide con el del patrón, y el \`const\` que queda ya lo pone él. Lo que no está escrito en el patrón es lo que va en \`T\`.`,
     },
     fotogramas: [0, 1, 2, 3, 4],
   },
   {
     id: 'encajar-p-con-a',
-    titulo: 'Un molde con dos huecos',
+    titulo: 'Un patrón con dos huecos',
     invitacion:
-      'El parámetro es un puntero a función, y los huecos están en sitios distintos. El molde baja por las capas como cuando se lee la declaración: primero el `*`, luego los paréntesis.',
+      'El parámetro es un puntero a función, y los huecos están en sitios distintos. El patrón baja por las capas como cuando se lee la declaración: primero el `*`, luego los paréntesis.',
     configuracion: encajar(
       'template <class R, class A> void f(R (*x)(const A&));\ndouble media(const int&);',
       'f(media);',
@@ -139,7 +139,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
       opciones: ['`int`', '`const int`', '`const int&`'],
       correcta: ([final]) => cual(['int', 'const int', 'const int&'], enElHueco(final, 'A')),
       explicacion: ([final]) =>
-        `${codigo(`A = ${enElHueco(final, 'A')}`)} y ${codigo(`R = ${enElHueco(final, 'R')}`)}. El \`const\` y el \`&\` están escritos en el molde y también en \`media\`, así que se tapan. Si en el molde pusiera solo \`A\`, el hueco se quedaría con \`const int&\` entero.`,
+        `${codigo(`A = ${enElHueco(final, 'A')}`)} y ${codigo(`R = ${enElHueco(final, 'R')}`)}. El \`const\` y el \`&\` están escritos en el patrón y también en \`media\`, así que se tapan. Si en el patrón pusiera solo \`A\`, el hueco se quedaría con \`const int&\` entero.`,
     },
     fotogramas: [0, 2, 4, 6],
   },
@@ -147,7 +147,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'lo-que-auto-tira',
     titulo: 'Lo que `auto` tira',
     invitacion:
-      '`auto` es el hueco de un molde que no se ve. En la primera línea la variable es una copia. En la segunda lleva un `&`.',
+      '`auto` es el hueco de un patrón que no se ve. En la primera línea la variable es una copia. En la segunda lleva un `&`.',
     configuracion: encajar('extern const int& limite;', 'auto a = limite;'),
     comparar: {
       rotulos: ['`auto a = limite;`', '`auto& a = limite;`'],
@@ -173,7 +173,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'patron-alrededor-de-auto',
     titulo: 'Un patrón alrededor de `auto`',
     invitacion:
-      'Alrededor de `auto` cabe todo lo que cabe alrededor de un tipo. Aquí hay dos variables en la misma línea, cada una con su molde y las dos con el mismo hueco.',
+      'Alrededor de `auto` cabe todo lo que cabe alrededor de un tipo. Aquí hay dos variables en la misma línea, cada una con su patrón y las dos con el mismo hueco.',
     configuracion: encajar('extern const int tope;', 'const auto n = 3, *p = &tope;'),
     horizonte: 12,
     prediccion: {
@@ -194,7 +194,7 @@ export const escenas: readonly [Escena, ...Escena[]] = [
     id: 'los-parentesis-que-cuentan',
     titulo: 'Los paréntesis que cuentan',
     invitacion:
-      '`decltype(auto)` no usa ningún molde: copia el tipo de lo que hay detrás del `=`. Las dos líneas se distinguen en un par de paréntesis.',
+      '`decltype(auto)` no usa ningún patrón: copia el tipo de lo que hay detrás del `=`. Las dos líneas se distinguen en un par de paréntesis.',
     configuracion: encajar('extern int i;', 'decltype(auto) a = i;'),
     comparar: {
       rotulos: ['`decltype(auto) a = i;`', '`decltype(auto) a = (i);`'],

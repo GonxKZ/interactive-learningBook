@@ -1,0 +1,61 @@
+{
+  "id": "fiabilidad/cola",
+  "huella": "49fba057069a8462116fe41529f28bc088be5febae9e66bb1a0dd5879b6232d3",
+  "huellas": {
+    "manifiesto": "53eb40e4b2bee018c144e51888dde4dabe5ded0d7ea81512ce5ce5bd62042479",
+    "archivos": [
+      {
+        "nombre": "abanico.py",
+        "huella": "33b267776cff139cf7e2b76ce7f90d52dcd63285e7777d1977b16873a890a588"
+      },
+      {
+        "nombre": "cubiertas.py",
+        "huella": "c9082ff55398106c4ecd71193aaf1b22f391578a7ce987f3f9716ba2eb528a58"
+      },
+      {
+        "nombre": "atadas.py",
+        "huella": "3d0f02918c38b55d95d16e25558b6c3ac7ccf4a8f9622d5c2cd1d02a930247a0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:23:12.993Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "abanico",
+      "orden": "python3 abanico.py cuenta",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "servidores   una de cada 100      una de cada 1000\n         1       1.0 % ( 1.0)       0.1 % ( 0.1)\n        10       9.6 % ( 9.4)       1.0 % ( 1.0)\n       100      63.4 % (63.4)       9.5 % ( 9.2)\n       500      99.3 % (99.4)      39.4 % (39.6)\n",
+      "errores": ""
+    },
+    {
+      "id": "limpieza",
+      "orden": "python3 abanico.py limpieza",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien servidores que limpian uno de cada cien segundos\ncada uno cuando quiere: el 64 % del tiempo hay alguno limpiando\ntodos a la vez:          el 1 %\n",
+      "errores": ""
+    },
+    {
+      "id": "cubiertas",
+      "orden": "python3 cubiertas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "milisegundos hasta tener las cien respuestas\n                             mediana    p 90  p 99,9     de más\nsin cubrir                       345     902    1000      0.0 %\notra copia a los 20 ms            24      28     763      1.0 %\notra copia a los 0 ms              8      10     720    100.0 %\notra copia a los 10 ms            14      18     733      3.2 %\n  y se atascan las dos           334     903     999      3.2 %\n",
+      "errores": ""
+    },
+    {
+      "id": "atadas",
+      "orden": "python3 atadas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                     mediana   p 90   p 99  p 99,9  ocupados\ndiscos al 30 %\n  una sola copia          10     33     64      96      30 %\n  atada a dos              8     24     48      70      31 %\ndiscos al 60 %\n  una sola copia          18     60    121     216      60 %\n  atada a dos             10     28     51      73      62 %\n",
+      "errores": ""
+    }
+  ]
+}

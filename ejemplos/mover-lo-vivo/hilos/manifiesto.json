@@ -1,0 +1,32 @@
+{
+  "id": "mover-lo-vivo/hilos",
+  "titulo": "Dos hilos que crean a la vez",
+  "archivos": [
+    "Hilos.java"
+  ],
+  "pasos": [
+    {
+      "id": "con",
+      "titulo": "Cada uno en su trozo",
+      "orden": "javac Hilos.java 2>/dev/null; java -XX:+UseSerialGC -Xms512m -Xmx512m Hilos 2>/dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "1000 y 1000"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Los dos en el mismo",
+      "orden": "java -XX:+UseSerialGC -XX:-UseTLAB -Xms512m -Xmx512m Hilos 2>/dev/null",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "pegadas"
+        }
+      }
+    }
+  ],
+  "determinista": false
+}

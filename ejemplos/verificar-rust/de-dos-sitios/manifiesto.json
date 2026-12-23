@@ -1,0 +1,31 @@
+{
+  "id": "verificar-rust/de-dos-sitios",
+  "titulo": "Una referencia que puede venir de dos sitios",
+  "archivos": [
+    "despues.rs",
+    "antes.rs"
+  ],
+  "pasos": [
+    {
+      "id": "despues",
+      "titulo": "Se usa después de escribir en `y`",
+      "orden": "rustc --edition 2024 despues.rs",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "error[E0506]"
+      }
+    },
+    {
+      "id": "antes",
+      "titulo": "Se usa por última vez antes",
+      "orden": "rustc --edition 2024 antes.rs -o a && ./a",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "10 20"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

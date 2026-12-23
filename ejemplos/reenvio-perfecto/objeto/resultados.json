@@ -1,0 +1,58 @@
+{
+  "id": "reenvio-perfecto/objeto",
+  "huella": "99b81552b420bf03b7d62465ca2325fbe38d643e82f6cf64383edf5ba083fd16",
+  "huellas": {
+    "manifiesto": "4d172bd806a1ae0af35919b844c1c8465fa81f6ba47858c814d6295605e94512",
+    "archivos": [
+      {
+        "nombre": "cuatro.cpp",
+        "huella": "b902719c6df4367bf6d3990b3cb2b9b7a1e7d05fa92152fe14a71e5399e12637"
+      },
+      {
+        "nombre": "una.cpp",
+        "huella": "3300691ebea6fbd561a7c5110d04e151c9eaff2561dc8e8e8e81a51072bee9b6"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:04:11.495Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "cuatro",
+      "orden": "g++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo] [Ana, la del segundo] []\n",
+      "errores": ""
+    },
+    {
+      "id": "cuatro-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra cuatro.cpp -o cuatro && ./cuatro",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo] [Ana, la del segundo] []\n",
+      "errores": ""
+    },
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -Wall -Wextra una.cpp -o una && ./una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo] [Ana, la del segundo] []\n",
+      "errores": ""
+    },
+    {
+      "id": "una-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra una.cpp -o una && ./una",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "[Ana, la del segundo] [Ana, la del segundo] []\n",
+      "errores": ""
+    }
+  ]
+}

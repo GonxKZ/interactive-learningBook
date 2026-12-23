@@ -1,0 +1,89 @@
+{
+  "id": "crdt/tipos",
+  "huella": "92a1249975209f1bfebc334de79e95c1112f8bc3f450d7d8a31e16e49fc63223",
+  "huellas": {
+    "manifiesto": "b3e17a57a5765e3ed9e0331dc7ffd74494396c990c9719fd2e89deab177dbc1f",
+    "archivos": [
+      {
+        "nombre": "contadores.py",
+        "huella": "3b7430a3987d4b881ec76a2c32c9da06906e1b12b79df2b3238c83c45656dbfa"
+      },
+      {
+        "nombre": "registros.py",
+        "huella": "06f852d500a3b45d6b189f48c899e1547635f02570f732200fcb4720bc2e281c"
+      },
+      {
+        "nombre": "conjuntos.py",
+        "huella": "c94ede7c3b542858dd1fbed74f8ad529e08e215c6656d10bf734f7a737b67874"
+      },
+      {
+        "nombre": "propiedades.py",
+        "huella": "93267da021b0daf28471ec2010759213567c4dca53c9c45674d2438e73c6f2cf"
+      },
+      {
+        "nombre": "estilos.py",
+        "huella": "97b15d1c7ec5cc018c8ed87093e4c97a359ff0f2c0f844e8df9d5ab39081f3ed"
+      },
+      {
+        "nombre": "quita.py",
+        "huella": "3cdd83c0fed2892608eeee770fb8311403df2259e6bd446ff4b18d9e6892c5b7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:35:59.322Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "contadores",
+      "orden": "python3 contadores.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "tenían 10 visitas, y ha llegado una a cada copia\nun número, y vale el mayor:    [11, 11, 11]\nun número, y se suman:         [187, 341, 627]\nuna casilla para cada copia:   [13, 13, 13]\n",
+      "errores": ""
+    },
+    {
+      "id": "registros",
+      "orden": "python3 registros.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "gana el último:    Compra para la cena\nde varios valores:\n   [1, 1] Compra para la cena\n   [2, 0] Compra del sábado\ny después de elegir:\n   [3, 1] Cena del sábado\n",
+      "errores": ""
+    },
+    {
+      "id": "conjuntos",
+      "orden": "python3 conjuntos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "¿hay pan?       se quita  se repone  a la vez  a la vez, al revés\nunión                 sí         sí        sí                 sí\ndos fases             no         no        no                 no\ngana el último        no         sí        sí                 no\ncon etiquetas         no         sí        sí                 sí\n",
+      "errores": ""
+    },
+    {
+      "id": "propiedades",
+      "orden": "python3 propiedades.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fallos de cada propiedad en 1000 tríos\n                             orden   por dónde   repetir\nun número, el mayor              0           0         0\nun número, la suma               0           0       694\ncontador con casillas            0           0         0\ncontador que resta               0           0         0\nla última hora                 163           0         0\nconjunto, gana el último         0           0         0\nregistro de varios               0           0         0\nconjunto en dos fases            0           0         0\nconjunto con etiquetas           0           0         0\n",
+      "errores": ""
+    },
+    {
+      "id": "estilos",
+      "orden": "python3 estilos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "cien visitas en tres copias\nla red           se manda el estado    se manda lo que se hace\ndesordena       [100, 100, 100]        [100, 100, 100]\nademás repite   [100, 100, 100]        [105, 106, 103]\nademás pierde   [100, 100, 100]        [99, 98, 99]\n",
+      "errores": ""
+    },
+    {
+      "id": "quita",
+      "orden": "python3 quita.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                   se quita  se repone  a la vez\ngana quien pone          no         sí        sí\ngana quien quita         no         sí        no\nda igual el orden: 0 fallos\nda igual por dónde: 0 fallos\nda igual repetir: 0 fallos\n",
+      "errores": ""
+    }
+  ]
+}

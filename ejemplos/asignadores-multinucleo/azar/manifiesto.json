@@ -1,0 +1,21 @@
+{
+  "id": "asignadores-multinucleo/azar",
+  "titulo": "Escribir más allá del final en un montón repartido al azar",
+  "archivos": [
+    "azar.c"
+  ],
+  "pasos": [
+    {
+      "id": "probar",
+      "titulo": "Cuántas veces se estropea otro objeto",
+      "orden": "gcc -std=gnu23 -Wall -Wextra -O2 azar.c -o azar && ./azar",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "montón 8 veces mayor"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

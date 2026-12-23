@@ -1,0 +1,65 @@
+{
+  "id": "fiabilidad/traza",
+  "huella": "fcdbf01a669d2a33ae578f377a8388b33bcf677b04f94b0622f9c35f4b890dbb",
+  "huellas": {
+    "manifiesto": "f205f32ba6d9f1e1f2656f8432a4cff4a9e80f7b7e0543dd8922a3a86922868b",
+    "archivos": [
+      {
+        "nombre": "trazas.py",
+        "huella": "1a86e71809f1b46573429286cc4c8659a5ec937e7881a49b00a05364f5643401"
+      },
+      {
+        "nombre": "cinco.py",
+        "huella": "1a74532f3122c41b1749f2f1831213223e0b3ad527b4db216350be932485da23"
+      },
+      {
+        "nombre": "hilos.py",
+        "huella": "a0fd7c6ae55054e2d03c1c7a61f87f1cdc5c3a9791764e8afb415d056cdf34fc"
+      },
+      {
+        "nombre": "muestreo.py",
+        "huella": "1aa0f6d62706d51f8e43f9f7b8f9b0dd3a2735db7bace8953927a78ea72af1b0"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T11:23:40.861Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "apuntes",
+      "orden": "python3 -B cinco.py apuntes",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "  -37  C recibe   C.ficha\n  -33  C pide     D.texto\n  -22  C tiene    D.texto\n  -22  C pide     E.foto\n    0  A recibe   A.pedir\n    1  C tiene    E.foto\n    2  A pide     B.buscar\n    2  A pide     C.ficha\n    3  C contesta C.ficha\n    6  B recibe   B.buscar\n   19  E recibe   E.foto\n   23  D recibe   D.texto\n   32  D contesta D.texto\n   34  A tiene    B.buscar\n   36  B contesta B.buscar\n   40  E contesta E.foto\n   44  A tiene    C.ficha\n   47  A contesta A.pedir\n",
+      "errores": ""
+    },
+    {
+      "id": "arbol",
+      "orden": "python3 -B cinco.py arbol",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "traza e4482eff239fc724, 5 tramos\n  tramo       empieza dura\n* A.pedir          0   47  ========================\n    B.buscar       3   30    ===============\n*   C.ficha        3   40    ====================\n*     D.texto      8    9      ====\n*     E.foto      19   21            ==========\n",
+      "errores": ""
+    },
+    {
+      "id": "hilos",
+      "orden": "python3 -B hilos.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en el hilo de la petición cafe\nen el del grupo           ninguna\nmandada con envuelve      cafe\nla siguiente del grupo    ninguna\n",
+      "errores": ""
+    },
+    {
+      "id": "muestreo",
+      "orden": "python3 muestreo.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "100 000 trazas de 20 tramos, cada uno en una máquina\n                 guardado  con algo  enteras\ncada uno decide     6.3 %     72798        0\npor el número       6.3 %      6335     6335\n",
+      "errores": ""
+    }
+  ]
+}

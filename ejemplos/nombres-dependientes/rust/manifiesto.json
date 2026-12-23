@@ -1,0 +1,30 @@
+{
+  "id": "nombres-dependientes/rust",
+  "titulo": "El mismo menor que, en Rust",
+  "determinista": true,
+  "archivos": [
+    "menor.rs"
+  ],
+  "pasos": [
+    {
+      "id": "menor",
+      "titulo": "Con los dos puntos",
+      "orden": "rustc --edition 2024 menor.rs -o menor && ./menor",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Some(7)\nOk(7)"
+        }
+      }
+    },
+    {
+      "id": "sin",
+      "titulo": "Sin ellos",
+      "orden": "rustc --edition 2024 --cfg sin_dos_puntos menor.rs -o menor",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "comparison operators cannot be chained"
+      }
+    }
+  ]
+}

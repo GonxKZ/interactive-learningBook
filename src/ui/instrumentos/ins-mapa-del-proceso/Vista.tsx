@@ -215,6 +215,7 @@ function Vista(props: Props) {
 
 export default registrarVista(mapaDelProceso, {
   Vista,
+  altoFijo: true,
   viajes: viajesDe,
   ajustes: [
     {

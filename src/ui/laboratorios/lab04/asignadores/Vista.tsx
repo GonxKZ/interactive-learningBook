@@ -187,6 +187,9 @@ const NOMBRES: Readonly<Record<EstadoDeAsignador['clase'], string>> = {
   glibc: 'glibc',
 };
 
+/** Las cuentas que no caben en media tira de un teléfono, con su número al lado. */
+const LARGAS: ReadonlySet<string> = new Set(['huecos mirados', 'memoria física']);
+
 /** Uno solo: su tira con los nombres dentro, la regla y adónde se va cada byte. */
 function UnaTira({ estado, configuracion, pieza }: Pick<Props, 'estado' | 'configuracion' | 'pieza'>) {
   const [puesto] = estado.puestos;
@@ -241,7 +244,7 @@ function UnaTira({ estado, configuracion, pieza }: Pick<Props, 'estado' | 'confi
       </p>
       <p className="reparto__cuentas">
         {cuentasDe(puesto).map(({ que, cuanto, material }) => (
-          <span key={que}>
+          <span key={que} data-larga={LARGAS.has(que) ? '' : undefined}>
             {material !== undefined && <i data-material={material} />}
             <em>{que}</em> <b>{cuanto}</b>
           </span>
@@ -543,4 +546,4 @@ function Vista(props: Props) {
   );
 }
 
-export default registrarVista(mesaDeAsignadores, { Vista, viajes: viajesDe });
+export default registrarVista(mesaDeAsignadores, { Vista, altoFijo: true, viajes: viajesDe });

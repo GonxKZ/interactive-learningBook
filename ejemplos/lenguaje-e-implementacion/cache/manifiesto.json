@@ -1,0 +1,21 @@
+{
+  "id": "lenguaje-e-implementacion/cache",
+  "titulo": "Un envío que recuerda el último método",
+  "archivos": [
+    "envios.py"
+  ],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "envios",
+      "titulo": "Mil mensajes de tres maneras",
+      "orden": "python3 envios.py",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "uno de cada"
+        }
+      }
+    }
+  ]
+}

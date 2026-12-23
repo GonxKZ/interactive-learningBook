@@ -1,0 +1,477 @@
+Este programa se queda con los pares de un vector y los eleva al cuadrado. Las dos funciones escriben algo cada vez que las llaman, y entre la línea que lo prepara y el bucle que lo recorre se escribe «lista»:
+
+<Codigo ejemplo="iteradores-y-rangos/principio" archivo="pares.cpp" resalta="7-14,16-17,19" />
+
+<Predice id="en-que-orden" pregunta="¿En qué orden sale todo?" ejemplo="iteradores-y-rangos/principio" paso="pares">
+  <Opcion salida={'par(1) par(2) par(3) par(4) par(5) par(6) cuadrado(2) cuadrado(4) cuadrado(6) lista\n= 4\n= 16\n= 36'}>Todas las preguntas, todos los cuadrados, y la lista al final</Opcion>
+  <Opcion salida={'lista\npar(1) par(2) par(3) par(4) par(5) par(6) cuadrado(2) cuadrado(4) cuadrado(6) = 4\n= 16\n= 36'}>«lista», después todas las preguntas y después todos los cuadrados</Opcion>
+  <Opcion salida={'lista\npar(1) par(2) cuadrado(2) = 4\npar(3) par(4) cuadrado(4) = 16\npar(5) par(6) cuadrado(6) = 36'}>«lista», y después cada número por su cuenta</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="iteradores-y-rangos/principio" paso="pares" />
+
+  </Respuesta>
+</Predice>
+
+Al llegar a «lista» no se ha llamado a ninguna función. Y cuando el 4 sale por la pantalla, nadie ha mirado todavía el 3. En ningún momento ha habido un vector con los pares, y tampoco uno con los cuadrados. Lo que hay en `vista` es de dónde sacar los números y qué hacer con ellos, y el trabajo se hace cuando el bucle pide uno.
+
+## Un rango es algo que se recorre entero
+
+<Desarrolla tema="que-es-un-rango" />
+
+Los algoritmos de C++98 reciben dos iteradores, y casi siempre son el principio y el final de la misma cosa. Escribirla dos veces es una molestia, y además deja poner `v.begin()` con `w.end()`, que compila y lee donde no debe. Un <Define id="rango">rango</Define> es algo de lo que se pueden sacar los dos. En C++20 es un concepto, `std::ranges::range`, y lo que pide es que funcionen `ranges::begin` y `ranges::end` <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.4.2, párr. 1" />. Lo cumplen los contenedores, los arrays de C y cualquier clase que tenga esas dos funciones:
+
+<Codigo ejemplo="iteradores-y-rangos/rangos" archivo="quien.cpp" resalta="9-14,17-21,29" />
+
+<Salida ejemplo="iteradores-y-rangos/rangos" paso="quien" />
+
+`Cifras` no hereda de nada ni avisa a nadie, y se recorre con el mismo `for` que un vector. Las otras dos columnas son conceptos que piden algo más. `sized_range` exige saber cuántos elementos hay sin tener que contarlos, y una `std::forward_list` no lleva esa cuenta. `random_access_range` exige que su iterador sea de acceso aleatorio. Cada peldaño de la escalera de <C id="contenedores-iteradores-y-algoritmos">Un algoritmo para cualquier contenedor</C> tiene aquí su concepto, desde `input_range` hasta `contiguous_range` <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.4.5" />.
+
+## El algoritmo dice lo que pide antes de empezar
+
+<Desarrolla tema="algoritmos-de-rangos" />
+
+En `std::ranges` están otra vez los algoritmos de siempre, y reciben el rango entero:
+
+<Codigo ejemplo="iteradores-y-rangos/rangos" archivo="ordenar.cpp" resalta="8,11-12" />
+
+<Salida ejemplo="iteradores-y-rangos/rangos" paso="ordenar" />
+
+La lista de las líneas 11 y 12 solo se compila con `-DLISTA`, y falla, como fallaba con `std::sort`. Lo que ha cambiado es el mensaje:
+
+<Salida ejemplo="iteradores-y-rangos/rangos" paso="lista-clang" />
+
+Con `std::sort`, el error estaba en una resta de la línea 1907 de un archivo de la biblioteca, y había que deducir el resto. Este señala la línea 12 del programa y dice que la lista no es un `random_access_range`. El requisito es el mismo de siempre. Ahora está escrito en la declaración, con los <C id="conceptos">Conceptos</C> de C++20, y se comprueba antes de entrar en la función.
+
+Una pareja de iteradores sigue valiendo, así que con `std::ranges::sort(v.begin(), v.begin() + 3)` se ordenan los tres primeros. Lo que no hay es todo. Las versiones que reparten el trabajo entre hilos no llegaron a tiempo para C++20 <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§8.5, pág. 102" /> y entran con C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§26.8.2.1" />, y a `std::accumulate` nadie le hizo pareja. Para sumar un rango está `std::ranges::fold_left`, desde C++23 <F id="07-spec-2023-wg21-cpp23-n4950" en="§27.6.18" />.
+
+## Se mira una parte y se mueve el elemento entero
+
+<Desarrolla tema="proyecciones" />
+
+Aquí se ordena a unas personas por su edad, se busca a una por su nombre y se saca a la mayor:
+
+<Codigo ejemplo="iteradores-y-rangos/rangos" archivo="proyeccion.cpp" resalta="6-9,13-15" />
+
+<Salida ejemplo="iteradores-y-rangos/rangos" paso="proyeccion" />
+
+En las tres llamadas, lo último dice en qué hay que fijarse de cada persona. Es una <Define id="proyeccion">proyección</Define>, una operación que el algoritmo le aplica a cada elemento antes de compararlo <F id="07-spec-2023-wg21-cpp23-n4950" en="§3.44" />. Con `std::sort` habría que darle una función que recibiera a dos personas y comparase `a.edad` con `b.edad`. Se escribe el miembro dos veces, y si en una se escribe otro, compila igual.
+
+<Diseccion id="dis-proyeccion" />
+
+`std::ranges::find` compara el nombre con `"Leo"` y devuelve un iterador a la persona, por lo que `leo->edad` da 40. La proyección solo se usa para mirar. Vale un puntero a un miembro, como aquí, y vale cualquier cosa que se pueda llamar con un elemento, porque la llamada pasa por `std::invoke`.
+
+## El final puede ser de otro tipo que el principio
+
+<Desarrolla tema="centinelas" />
+
+Un texto de C acaba en un cero. Para dar un iterador a su final hay que buscar antes ese cero, y después el algoritmo vuelve a leer lo mismo desde el principio. Aquí se lee una vez:
+
+<Codigo ejemplo="iteradores-y-rangos/centinelas" archivo="texto.cpp" resalta="6-8,12,14,16-17" />
+
+<Salida ejemplo="iteradores-y-rangos/centinelas" paso="texto" />
+
+`FinDeTexto` no guarda nada. Sabe mirar un puntero y decir si señala el cero, y `std::ranges::find` se lo pregunta en cada vuelta. A un final así se le llama <Define id="centinela">centinela</Define>, y lo principal que le pide la norma es que se pueda comparar con el iterador <F id="07-spec-2023-wg21-cpp23-n4950" en="§25.3.4.7, párrs. 1 y 2" />. Con `std::find` no se podía, porque sus dos primeros argumentos tienen que ser del mismo tipo.
+
+`std::views::iota(1)` son los números desde el 1. No acaban, y su centinela contesta siempre que no <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.6.4.2" />. El `break` de la línea 17 es lo único que termina ese bucle.
+
+Stroustrup echaba en falta esto en el diseño de 1998. Una secuencia se podía dar con un principio y un final, y no con un principio y una cantidad, ni con un principio y una condición para parar <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.5, pág. 120" />. Con los centinelas caben las tres.
+
+## Una vista pesa lo mismo con tres elementos que con un millón
+
+<Desarrolla tema="vistas" />
+
+`v` tiene un millón de sietes. De él se sacan los tres primeros, y también el vector entero visto al revés:
+
+<Codigo ejemplo="iteradores-y-rangos/vistas" archivo="tamano.cpp" resalta="8-12,14-15,18-19" />
+
+<Predice id="escribir-en-la-vista" pregunta="Después de la línea 14, ¿cuánto vale `v[0]`?">
+  <Opcion>7, porque se ha cambiado `primeros`</Opcion>
+  <Opcion correcta>0</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="iteradores-y-rangos/vistas" paso="tamano" />
+
+  </Respuesta>
+</Predice>
+
+`primeros` ocupa 16 bytes, que son la dirección del vector y el 3. Escribir en `primeros[0]` es escribir en `v[0]`, porque no hay otro sitio donde escribir. Es la misma idea de `std::span` y de `std::string_view`, y los tres son <Define id="vista">vistas</Define>.
+
+Para la norma, una vista es un rango que se mueve sin que importe cuántos elementos tiene, y que, si se puede copiar, se copia igual de barato <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.4.4, párrs. 1 y 2" />. Un vector no entra, ya que copiarlo es copiar el millón de números. De ahí que las vistas se pasen por valor. La definición habla de lo que cuesta y no dice de quién son los elementos, y es a propósito, porque hay alguna vista que sí los guarda. Saldrá más adelante.
+
+Lo que cuesta copiar algo no se puede averiguar mirando su tipo, y por eso cada vista tiene que declarar que lo es <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.4.4, párr. 5" />.
+
+## Cada barra mete lo anterior en una caja nueva
+
+<Desarrolla tema="tuberias" />
+
+<Diseccion id="dis-tuberia" />
+
+`std::views::filter` es un <Define id="adaptador-de-rango">adaptador de rango</Define>, una función que recibe un rango y devuelve una vista de él. Le hacen falta el rango y la condición. Si solo se le da la condición, contesta con un objeto que se queda esperando el rango, y es la barra la que se lo entrega. Las dos maneras de escribirlo son la misma llamada <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.7.2, párrs. 1 y 8" />, y se puede comprobar:
+
+<Codigo ejemplo="iteradores-y-rangos/tuberia" archivo="tipo.cpp" resalta="11-15,17-19" />
+
+El programa compila en GCC y en Clang, así que los dos `static_assert` se cumplen. El tipo de las líneas 17 y 18 se lee de fuera hacia dentro. Hay un `transform_view` que contiene un `filter_view`, que contiene una `ref_view`, y la `ref_view` es la dirección del vector:
+
+<Lamina id="lam-tuberia-de-vistas" recorrido="construir" />
+
+En ese programa las funciones son punteros para que su tipo se pueda escribir. Con lambdas, que tienen cada una un tipo sin nombre, hay que poner `auto`.
+
+Dos adaptadores se pueden unir también entre ellos, antes de saber con qué rango se van a usar:
+
+<Codigo ejemplo="iteradores-y-rangos/tuberia" archivo="guardada.cpp" resalta="7-8,11" />
+
+<Salida ejemplo="iteradores-y-rangos/tuberia" paso="guardada" />
+
+## El trabajo se hace al recorrerla
+
+<Desarrolla tema="calculo-perezoso" />
+
+Este programa cuenta cuántas veces se llama a cada función. `v` va del 1 al 1000 y solo se piden tres resultados:
+
+<Codigo ejemplo="iteradores-y-rangos/perezoso" archivo="cuenta.cpp" resalta="10-11,13-14,16,18" />
+
+<Predice id="cuantos-se-miran" pregunta="Para escribir los tres primeros cuadrados, ¿a cuántos números se les pregunta si son pares?">
+  <Opcion>1000</Opcion>
+  <Opcion>6</Opcion>
+  <Opcion correcta>8</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="iteradores-y-rangos/perezoso" paso="cuenta" />
+
+  </Respuesta>
+</Predice>
+
+El tercer par es el 6, y se ha llegado al 8. Después de entregar un elemento, el bucle avanza y luego comprueba si ha terminado. Avanzar en una vista de pares es buscar el siguiente par, y hasta que no aparece el 8 nadie le pregunta a `take` si ya había tres. Con números no se nota. Si el cuarto elemento tuviera que llegar por la red, el programa se quedaría esperando algo que no va a usar.
+
+<Lamina id="lam-tuberia-de-vistas" recorrido="pedir-uno" />
+
+En el segundo recorrido se hacen otra vez los tres cuadrados. Una vista no guarda lo que calcula, y si la función es cara, se paga cada vez. Las preguntas han sido 6 y no 8, porque el filtro se había apuntado dónde estaba el primer par y no ha vuelto a mirar el 1 y el 2. Lo que pasa si `v` cambia entre medias está más adelante.
+
+### Un cuadrado calculado dos veces
+
+Aquí el orden es el contrario. Primero se eleva al cuadrado, y después se filtra lo que pasa de 10:
+
+<Codigo ejemplo="iteradores-y-rangos/perezoso" archivo="orden.cpp" resalta="8-9,11-13" />
+
+<Salida ejemplo="iteradores-y-rangos/perezoso" paso="orden" />
+
+Son seis números y nueve cuadrados. El filtro pide cada valor para decidir si pasa, y cuando pasa, el bucle lo vuelve a pedir para escribirlo. `transform` no se acuerda de lo que ha contestado, y calcula otra vez los tres que han pasado. Si se puede, el filtro va delante. Si no se puede, C++26 trae `std::views::cache_latest`, que recuerda el último valor y deja las llamadas en seis <F id="08-spec-2026-eel-range-adaptors" en="[range.cache.latest.overview], párr. 1" />.
+
+<Instrumento id="ins-calculo-perezoso-paso-a-paso" />
+
+Dejar el trabajo para cuando alguien lo pide es una idea más vieja que las vistas y más ancha que C++. Está contada en <C id="evaluacion-perezosa">Calcular solo cuando hace falta</C>.
+
+## Las vistas que ya están escritas
+
+<Desarrolla tema="catalogo-de-vistas" />
+
+<Codigo ejemplo="iteradores-y-rangos/catalogo" archivo="catalogo.cpp" resalta="9-12,14,20-22,24-27" />
+
+<Salida ejemplo="iteradores-y-rangos/catalogo" paso="catalogo" />
+
+Las de trozos se confunden con facilidad. `chunk(3)` corta en grupos que no se pisan, y el último sale corto si no hay para más. `slide(5)` pasa una ventana de cinco, y cada una empieza un sitio después que la anterior. `pairwise` da parejas de vecinos, y como el tamaño se sabe al compilar, cada pareja es una tupla y no otro rango. `stride(3)` coge uno de cada tres. Y `zip` acaba con el más corto. Había siete números y tres palabras, y han salido tres parejas.
+
+<Comparativa titulo="Desde cuándo están las más usadas">
+
+| Norma | Vistas |
+|---|---|
+| C++20 <F id="07-spec-2020-wg21-cpp20-n4861" en="§24.2" /> | `iota`, `filter`, `transform`, `take`, `take_while`, `drop`, `drop_while`, `reverse`, `split`, `join`, `keys`, `values` |
+| C++23 <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.2" /> | `zip`, `zip_transform`, `enumerate`, `chunk`, `chunk_by`, `slide`, `adjacent`, `stride`, `join_with`, `cartesian_product`, `repeat` |
+| C++26 <F id="07-spec-2026-wg21-cpp26-n5050" en="§25.2" /> | `concat`, `cache_latest` |
+
+</Comparativa>
+
+`concat` pone un rango detrás de otro, sin copiar ninguno de los dos:
+
+<Codigo ejemplo="iteradores-y-rangos/catalogo" archivo="concat.cpp" resalta="8" />
+
+<Salida ejemplo="iteradores-y-rangos/catalogo" paso="concat" />
+
+<Epi c="implementacion">Los dos programas compilan con la biblioteca de GCC 15.2, desde GCC y desde Clang 21. El segundo hay que pedirlo con `-std=c++26`.</Epi>
+
+### Las páginas que fallan
+
+Un servidor web apunta una línea por cada visita, con el código de la respuesta, la página y los milisegundos que ha tardado. Se quiere saber qué páginas no se han podido servir, que son las que no llevan un 200:
+
+<Codigo ejemplo="iteradores-y-rangos/registro" archivo="registro.cpp" resalta="14-15,16-18,21-27,31" />
+
+<Salida ejemplo="iteradores-y-rangos/registro" paso="registro" />
+
+La tubería se lee en el orden en que se diría en voz alta. El texto se parte por los saltos de línea, se quitan las líneas que empiezan por 200, y de cada una de las que quedan se saca el segundo campo. No se ha copiado ni una letra. Cada página de `fallos` es un `std::string_view` que apunta a su trozo de `registro`, y el mapa del final guarda esos mismos trozos.
+
+La única pieza que no se ve venir es `en_texto`. `split` entrega cada trozo como un rango de caracteres cualquiera, y con un rango no se puede llamar a `starts_with`. Desde C++23, un `std::string_view` se puede construir con cualquier rango de letras que estén seguidas en la memoria y del que se sepa el tamaño. Hay que pedirlo escribiendo el tipo, porque ese constructor es `explicit` <F id="07-spec-2023-wg21-cpp23-n4950" en="§23.3.3.2, párrs. 11 a 13" />. Como hace falta en dos sitios, se le ha puesto nombre, igual que a `campos`. Un trozo de tubería con nombre se puede probar por separado, y en una tubería larga es lo que permite saber en qué barra está el fallo.
+
+El recorrido se ha hecho dos veces, una para escribir la lista y otra para contar, y las dos veces se ha vuelto a partir el texto entero. Con seis líneas da igual. Con un registro de un gigabyte habría que quedarse con el resultado.
+
+## Cuando hace falta el contenedor
+
+<Desarrolla tema="ranges-to" />
+
+Hay sitios donde una vista no sirve. Una función puede pedir un vector, los resultados se pueden usar muchas veces y no se quieren calcular otras tantas, o los datos de debajo están a punto de desaparecer. `std::ranges::to`, de C++23, recorre la vista y mete lo que sale en un contenedor <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.5.7.1, párr. 1" />:
+
+<Codigo ejemplo="iteradores-y-rangos/guardar" archivo="guardar.cpp" resalta="12-13,14-15,16" />
+
+<Salida ejemplo="iteradores-y-rangos/guardar" paso="guardar" />
+
+En la línea 13 se dice que sea un vector y se deja que averigüe de qué. En la 15 va completo, porque se quiere un conjunto de `long`, y han quedado tres números porque los restos se repetían. En la 16, de una vista de parejas sale un mapa.
+
+Hasta C++20 se escribía `std::vector<int> w(vista.begin(), vista.end())`, y con muchas vistas no compila. Ese constructor quiere dos iteradores del mismo tipo, y el final de una vista es a menudo un centinela.
+
+`to` es el único paso de la tubería que pide memoria y lo recorre todo. Al final está bien. En medio, devuelve el vector intermedio que las vistas habían quitado.
+
+## Un iterador que no se deja leer
+
+<Desarrolla tema="rangos-prestados" />
+
+Con `std::max_element` hay que dar dos iteradores, y para sacarlos los dos del mismo sitio se acaba poniendo el vector en una variable. Con un solo argumento se le puede dar directamente lo que devuelve una función. El vector se destruye al acabar la línea, y un iterador a él ya no señalaría nada:
+
+<Codigo ejemplo="iteradores-y-rangos/prestados" archivo="dangling.cpp" resalta="8,12,14,17,21-22" />
+
+<Salida ejemplo="iteradores-y-rangos/prestados" paso="temporal-clang" />
+
+La línea 14, que solo se compila con `-DTEMPORAL`, no obtiene un iterador. Obtiene un objeto de tipo `std::ranges::dangling`, que está vacío, y es lo que devuelve un algoritmo cuando le dan un temporal y sus elementos van a morir con él <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.5.5, párr. 1" />. La llamada en sí es correcta. El error sale al querer leer algo.
+
+La línea 17 también busca en un temporal, un `std::string_view`, y su resultado se puede usar:
+
+<Salida ejemplo="iteradores-y-rangos/prestados" paso="dangling" />
+
+Los iteradores de un `std::string_view` apuntan a las letras de `frase`, que sigue viva. Un <Define id="rango-prestado">rango prestado</Define> es el que tiene iteradores que no dependen de él <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.4.2, párrs. 5 y 6" />. Un vector no lo es, y una referencia a un vector, sí, que es lo que dice la última línea. Quien la ha dado tiene el vector en una variable, y ahí seguirá cuando el algoritmo vuelva.
+
+La comprobación mira el tipo de lo que recibe y no llega más allá. `std::ranges::find(std::string_view(leer_frase()), ',')` compila, porque la vista es prestada, y el texto al que apunta ya no existe.
+
+## Una vista no mantiene vivo lo que mira
+
+<Desarrolla tema="trampas-de-las-vistas" />
+
+Al usar una vista hay que saber de quién son los datos, como con un puntero. Un temporal a la izquierda de la barra parece un error, y no lo es:
+
+<Codigo ejemplo="iteradores-y-rangos/trampas" archivo="dentro.cpp" resalta="14-15,16-19" />
+
+<Salida ejemplo="iteradores-y-rangos/trampas" paso="dentro" />
+
+`dentro` se ha hecho con un temporal y no cuelga. Al rango de la izquierda se le aplica siempre `std::views::all`, que mira qué le han dado. Si es una variable, guarda su dirección. Si es un temporal, se queda con el objeto <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.7.6.1, párr. 2" />. `dentro` lleva el vector consigo, en una `owning_view`, y por eso ocupa 32 bytes. Es la vista que sí guarda elementos. Moverla es barato, y copiarla no está permitido.
+
+El problema llega cuando el temporal pasa antes por una función:
+
+<Codigo ejemplo="iteradores-y-rangos/trampas" archivo="colgante.cpp" resalta="10,13-14" />
+
+<Salida ejemplo="iteradores-y-rangos/trampas" paso="colgante-asan" />
+
+Dentro de `primeros`, `todos` es una variable con nombre, y la vista guarda su dirección. El vector se destruye al acabar la línea 13, y el bucle le pide el principio a un vector que ya no existe. GCC avisa de esto si se compila con `-O2`, y sin optimizar, no. Quien escribe una función que devuelve una vista tiene que contar con que le van a dar un temporal.
+
+### El filtro se acuerda de dónde empezaba
+
+<Codigo ejemplo="iteradores-y-rangos/trampas" archivo="cambiar.cpp" resalta="7-10" />
+
+<Predice id="pares-despues-de-cambiar" pregunta="`v` pasa a ser 6, 7, 8 y 9. ¿Qué escriben las dos líneas?" ejemplo="iteradores-y-rangos/trampas" paso="cambiar">
+  <Opcion salida={'[2, 4]\n[6, 8]'}>Los pares de antes y los de ahora</Opcion>
+  <Opcion salida={'[2, 4]\n[2, 4]'}>Los pares de antes, las dos veces</Opcion>
+  <Opcion salida={'[2, 4]\n[7, 8]'}>Los pares de antes, y después un 7 y un 8</Opcion>
+  <Respuesta>
+
+<Salida ejemplo="iteradores-y-rangos/trampas" paso="cambiar" />
+
+  </Respuesta>
+</Predice>
+
+La norma quiere que pedir el principio de un rango tarde siempre lo mismo, y un filtro tiene que buscarlo. Lo busca la primera vez y se lo apunta <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.7.8.2, párr. 5" />. El primer par estaba en el segundo sitio, y en la segunda vuelta empieza por el segundo sitio sin preguntar qué hay. El 8, que viene detrás, sí ha pasado por la condición.
+
+<Epi c="implementacion">libstdc++ apunta el número del sitio cuando el rango es de acceso aleatorio, y un iterador en los demás casos.</Epi> Con un vector del mismo tamaño, sale un 7 entre los pares. Si el vector ha menguado, ese sitio ya no existe y se lee fuera de él. Con una lista pasa lo mismo al borrar el elemento, porque el iterador se queda señalando un nodo que ya no está.
+
+Cambiar los elementos a través del propio filtro trae otro problema. Este bucle le suma uno a cada par:
+
+<Codigo ejemplo="iteradores-y-rangos/trampas" archivo="filtro.cpp" resalta="8" />
+
+<Salida ejemplo="iteradores-y-rangos/trampas" paso="filtro" />
+
+En la última línea sale un 3, que está el primero y nadie ha vuelto a mirar. En C++23, dejar un elemento de manera que ya no cumpla la condición es comportamiento indefinido, incluso si no se vuelve a recorrer <F id="07-spec-2023-wg21-cpp23-n4950" en="§26.7.8.3, párr. 1" />. El borrador de ahora es menos severo, y solo lo es si la condición se vuelve a evaluar con ese elemento <F id="08-spec-2026-eel-range-adaptors" en="[range.filter.iterator], párr. 1" />.
+
+Casi todo esto se evita haciendo la vista en la misma línea en la que se recorre. Los problemas aparecen al guardarla en una variable y seguir cambiando lo que hay debajo.
+
+### Una vista constante a veces no se recorre
+
+<Codigo ejemplo="iteradores-y-rangos/trampas" archivo="constante.cpp" resalta="5-6,12-13" />
+
+<Salida ejemplo="iteradores-y-rangos/trampas" paso="constante-clang" />
+
+La línea 12 compila y la 13 no. Como el filtro se apunta dónde empieza, pedirle el principio lo modifica, y no se le puede pedir a un objeto constante. `transform` no apunta nada. Una función que quiera aceptar cualquier rango se declara con `auto&&`, que vale para los dos.
+
+## La vista y el bucle a mano no siempre cuestan lo mismo
+
+<Desarrolla tema="coste" />
+
+Tres objetos metidos uno en otro, y dos funciones para cada número. Lo esperable es que salga más caro que un bucle. La misma suma está escrita aquí de las dos maneras:
+
+<RayosX id="rx-vista-contra-bucle" />
+
+Con `-O2` no queda ningún objeto ni ninguna llamada en las cuatro versiones. (A Clang se le ha pedido además que no desenrolle el bucle, porque de cuatro en cuatro no hay quien lo lea.) <Epi c="observacion">En GCC, la vista y el bucle a mano preguntan si el número es par y saltan si no lo es. En Clang, la vista también salta, y el bucle a mano ya no. Calcula el cuadrado en todos los casos, y con `cmovne` lo cambia por un cero si el número era impar.</Epi>
+
+Un salto sale barato cuando el procesador adivina hacia dónde va, y con números barajados no hay manera de adivinarlo (<C id="prediccion-de-saltos">Adivinar el camino</C>). Un procesador simulado cuenta sus fallos con un millón de números al azar. La línea «nada» es lo que cuesta solo rellenar el vector. Con GCC:
+
+<Salida ejemplo="iteradores-y-rangos/coste" paso="fallos" />
+
+Y con Clang:
+
+<Salida ejemplo="iteradores-y-rangos/coste" paso="fallos-clang" />
+
+Son medio millón de fallos, uno de cada dos números, en todas las versiones menos en el bucle de Clang. Falta ver si se nota en el reloj. Este programa divide lo que tarda la vista entre lo que tarda el bucle, primero con los números barajados y después con todos los pares delante:
+
+<Codigo ejemplo="iteradores-y-rangos/coste" archivo="medir.cpp" resalta="13-24,31-35,37" />
+
+<Salida ejemplo="iteradores-y-rangos/coste" paso="medir" />
+
+<Salida ejemplo="iteradores-y-rangos/coste" paso="medir-clang" />
+
+En GCC, la vista no sale más cara. En Clang, con los números barajados, la vista tarda varias veces más, y con los pares delante, cuando el salto se acierta casi siempre, la diferencia casi desaparece. Las dos funciones dicen lo mismo y dan el mismo resultado, y en el texto no hay nada que avise. Suele leerse que las vistas no cuestan nada. En un bucle que se ejecuta cuatro veces, ni se nota. En el que se lleva la mitad del tiempo del programa hay que medirlo, con el compilador y con los datos de verdad.
+
+## Los rangos tardaron en entrar en la norma
+
+<Desarrolla tema="historia-de-los-rangos" />
+
+La biblioteca la empezó Eric Niebler, que quería poner al día la idea de secuencia de la biblioteca de 1998. En 2014 la llevó al comité con Sean Parent y Andrew Sutton, y en 2017 salió como especificación técnica, una norma de prueba que se publica aparte para que la gente la use antes de que sea definitiva <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.5, págs. 120 y 121" />.
+
+El documento que la metió en C++20 es de Niebler, Casey Carter y Christopher Di Bella. Se titula «The One Ranges Proposal», y debajo del título hay una parodia del poema de los anillos de Tolkien, con sus disculpas <F id="08-paper-2018-niebler-p0896r4-ranges" en="portada" />. En los riesgos reconoce que ningún fabricante de una biblioteca estándar había publicado todavía una versión, y que dos de los tres compiladores principales no tenían conceptos. Su garantía era range-v3, una biblioteca de Niebler en la que los conceptos estaban imitados con plantillas y que ya usaba mucha gente. Para comprobar que con conceptos de verdad también funcionaba, los autores hicieron otra versión y le pasaron todas las pruebas de la primera. Encontraron unos pocos fallos suyos, y muchos más de los compiladores <F id="08-paper-2018-niebler-p0896r4-ranges" en="§2.3, pág. 6" />.
+
+A <Hito id="ms-2020-cpp20-concepts-ranges-bitcast">C++20</Hito> llegó lo principal, y `zip`, `enumerate`, `chunk` y `ranges::to` tuvieron que esperar a <Hito id="ms-2023-cpp23-iso-14882-2024">C++23</Hito>. Stroustrup compara la barra con la de Unix, que le da a una orden lo que escribe la anterior <F id="05-2020-stroustrup-hopl4-thriving-cpp-2006-2020" en="§9.3.5, pág. 121" />. Java tiene algo parecido con un nombre que se presta a confusión, y está en <C id="dos-streams">Dos cosas que Java llama stream</C>.
+
+## Ejercicios
+
+<Ejercicio id="cinco-primos" titulo="Cinco primos a partir de cien" tipo="codigo">
+
+Escribe los cinco primeros primos que hay desde el 100, sin ningún vector y sin saber hasta dónde habrá que llegar.
+
+<Pista>
+
+¿Qué rango no tiene final? La condición se puede escribir también con una vista de los divisores.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="iteradores-y-rangos/ejercicios" archivo="multiplos.cpp" resalta="8-9,13" />
+
+<Salida ejemplo="iteradores-y-rangos/ejercicios" paso="multiplos" />
+
+`iota(100)` no acaba, y `take(5)` hace que alguien deje de pedir. Con `iota(2)` y `take_while` se prueban los divisores hasta la raíz del número. Al buscar el sexto, el filtro sigue hasta el siguiente primo, el 127, aunque no se escriba.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="contar-a-mano" titulo="Contar las llamadas" tipo="lapiz">
+
+`v` es `{3, 1, 4, 1, 5, 9, 2, 6}`. Sin ejecutarlo, di qué se escribe y cuántas veces se llama a `grande`, que pregunta si un número es mayor que 3, y a `doble`.
+
+```cpp
+for (int n : v | std::views::filter(grande) |
+                 std::views::transform(doble) | std::views::take(2))
+    std::print("{} ", n);
+```
+
+<Pista>
+
+Después de cada elemento se avanza, y hay que avanzar antes de saber si se ha terminado.
+
+</Pista>
+
+<Solucion>
+
+<Salida ejemplo="iteradores-y-rangos/ejercicios" paso="veces" />
+
+Para llegar al 4 se pregunta por el 3, el 1 y el 4. Para llegar al 5, por el 1 y el 5. Ya hay dos, y al avanzar se busca el siguiente, que es el 9. Son seis preguntas. El 9 no se dobla, porque nadie lo ha leído.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="de-un-dia-a-otro" titulo="De un día para otro" tipo="codigo">
+
+Con las temperaturas de seis días, `{12, 14, 13, 15, 18, 17}`, escribe cuánto cambia cada día respecto al anterior, cuál ha sido la mayor subida y cuántos días ha subido. Sin índices.
+
+<Pista>
+
+La lista y la misma lista sin el primero, puestas una al lado de la otra. `zip_transform` las junta y aplica una función.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="iteradores-y-rangos/ejercicios" archivo="subidas.cpp" resalta="9-10,13-15" />
+
+<Salida ejemplo="iteradores-y-rangos/ejercicios" paso="subidas" />
+
+El primero de `cambios` es 14 menos 12. `zip_transform` acaba con el más corto, que es el que ha perdido un elemento, y por eso son cinco. Para contar las subidas, `pairwise` da las parejas de vecinos ya hechas.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="cuatro-vistas" titulo="Cuál se queda colgando" tipo="lapiz">
+
+`leer()` devuelve un vector, `saludo()`, un `std::string` largo, y `par` pregunta si un número es par. Di en cuáles de estos cuatro casos se lee memoria que ya no es de nadie.
+
+```cpp
+// 1
+auto dos = leer() | std::views::take(2);
+std::println("{}", dos);
+
+// 2
+auto palabra = std::string_view(saludo()) | std::views::take(4);
+std::println("{}", palabra);
+
+// 3
+std::vector v = leer();
+auto dos = v | std::views::take(2);
+crecer(v);  // añade hasta que el vector se muda
+std::println("{}", dos);
+
+// 4
+std::list l{5, 8, 2, 7};
+auto pares = l | std::views::filter(par);
+std::println("{}", pares);
+l.remove(8);
+std::println("{}", pares);
+```
+
+<Pista>
+
+En cada uno, pregúntate qué ha guardado la vista. Puede ser el objeto, su dirección o la de un elemento.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="iteradores-y-rangos/ejercicios" archivo="cuatro.cpp" resalta="22-23,27-28,32-35,39-43" />
+
+<Salida ejemplo="iteradores-y-rangos/ejercicios" paso="cuatro" />
+
+Cuelgan el segundo y el cuarto. En el primero, el vector se queda dentro de la vista. En el segundo también se queda dentro el temporal, y el temporal es un `std::string_view`, que solo apunta a un texto que muere al acabar la línea.
+
+El tercero engaña. Un iterador a `v` se habría perdido con la mudanza, y la vista no guarda ninguno. Guarda la dirección de `v`, y le pide el principio cuando la recorren. En el cuarto, el filtro se había apuntado el nodo del 8.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="vista-propia" titulo="Una vista tuya" tipo="codigo">
+
+Escribe `Cada`, que recibe una vista y un número, y da el primer elemento, el que está ese número de sitios después, y así hasta que se acaben. Tiene que poder ir delante de una barra. No uses `std::views::stride`, que hace lo mismo.
+
+<Pista>
+
+Hereda de `std::ranges::view_interface`, que es la manera de declarar que es una vista. El iterador necesita saber dónde está el final para no pasarse.
+
+</Pista>
+
+<Solucion>
+
+<Codigo ejemplo="iteradores-y-rangos/ejercicios" archivo="cada.cpp" resalta="7-8,22-25,32-34,42-43" />
+
+<Salida ejemplo="iteradores-y-rangos/ejercicios" paso="cada" />
+
+`std::ranges::advance`, con tres argumentos, avanza lo que se le pide o se para en el final. El final de `Cada` es un centinela, `std::default_sentinel`, que solo sirve para que el iterador conteste si ha terminado. `v_.begin()` se pide dentro de `begin()`, y por eso la vista no guarda ningún iterador.
+
+</Solucion>
+
+</Ejercicio>

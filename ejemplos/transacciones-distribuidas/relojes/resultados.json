@@ -1,0 +1,65 @@
+{
+  "id": "transacciones-distribuidas/relojes",
+  "huella": "54b5b44d6932f24b838a6e32b5dd933cb5ac4f02ca70d84ab22f812f02d2a663",
+  "huellas": {
+    "manifiesto": "a6053061491321d2c9e9bad2570cfa49651636d666f5ef7f2094c51b7857a8bd",
+    "archivos": [
+      {
+        "nombre": "espera.py",
+        "huella": "050695a0b01df5b5d743954fbaf7bce7e8b0949b5a847d66fc2933dc59a63414"
+      },
+      {
+        "nombre": "hibrido.py",
+        "huella": "3a7e2b718faed7247af99d25bd055386f003faff03af9da91a09fb0f01bcf615"
+      },
+      {
+        "nombre": "incertidumbre.py",
+        "huella": "a7f8216b8b717405dd415217d9fd3fede1bc0893cb5cf38152e4f8c9a2f5998a"
+      },
+      {
+        "nombre": "auditor.py",
+        "huella": "b9d5e47b47adc3be4ef1f8e10b1528ab5ed36a7cd14a3456de0ef34f3d8c983e"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T12:38:19.392Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "espera",
+      "orden": "python3 espera.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                          la segunda lleva     espera\n                          una marca menor       media\nsu hora                           42.7 %         0.0 ms\nla más tardía                     43.7 %         0.0 ms\nla más tardía, y espera            0.0 %         8.0 ms\n",
+      "errores": ""
+    },
+    {
+      "id": "hibrido",
+      "orden": "python3 hibrido.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "de verdad                su reloj    marca\n  1000   Ana escribe         1040    1040 0\n  1010   le llega a Bea      1010    1040 1\n  1020   le llega a Caro      990    1040 2\n  1090   Caro escribe        1060    1060 0\n",
+      "errores": ""
+    },
+    {
+      "id": "incertidumbre",
+      "orden": "python3 incertidumbre.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "máximo que    leen algo    encuentran    y tienen que\nse supone      atrasado       un dudoso   empezar otra vez\n      0 ms          1.8 %          0.0 %          0.0 %\n      5 ms          0.5 %          4.5 %          0.0 %\n     20 ms          0.0 %         14.9 %          0.3 %\n    100 ms          0.0 %         47.3 %          5.5 %\n    500 ms          0.0 %         56.0 %         11.0 %\n",
+      "errores": ""
+    },
+    {
+      "id": "auditor",
+      "orden": "python3 auditor.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "relojes híbridos: el ingreso lleva 1080, y la retirada, 990\n  según la hora a la que se lea, la suma da 0 100\ncon espera: el ingreso lleva 1180, y la retirada, 1290\n  según la hora a la que se lea, la suma da 100 200\n",
+      "errores": ""
+    }
+  ]
+}

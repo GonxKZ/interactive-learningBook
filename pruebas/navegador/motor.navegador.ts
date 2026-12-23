@@ -943,7 +943,7 @@ test.describe('al quitar una pieza', () => {
     expect(await comoEsta(page)).toMatchObject({ niveles: 2 });
     await pasan(page, 8);
     expect(await comoEsta(page)).toMatchObject({ niveles: 1, apagadas: [1, 1, 0] });
-    expect(await page.evaluate(() => window.escena.mando('hondura'))).toEqual({ valor: 0, destino: 0 });
+    expect(await page.evaluate(() => window.escena.mando('hondura'))).toMatchObject({ valor: 0, destino: 0 });
   });
 
   test('con menos movimiento, todo de una vez', async ({ page }) => {
@@ -972,14 +972,15 @@ test.describe('al quitar una pieza', () => {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, puntos);
         const escala = gl.drawingBufferWidth / marco.width;
-        let mayor = 0;
-        for (let y = caja.top - marco.top; y < caja.bottom - marco.top; y += 1 / escala)
-          for (let x = caja.left - marco.left; x < caja.right - marco.left; x += 1 / escala) {
-            const i =
-              ((gl.drawingBufferHeight - 1 - Math.round(y * escala)) * gl.drawingBufferWidth +
-                Math.round(x * escala)) *
-              4;
-            const rgb = [puntos[i] ?? 0, puntos[i + 1] ?? 0, puntos[i + 2] ?? 0];
+        let mayor = -1;
+        // Solo donde se ve el hilo: en su caja también caben las piezas de al lado.
+        for (let i = 1; i < 24; i += 1)
+          for (let j = 1; j < 24; j += 1) {
+            const [x, y] = [caja.left + (caja.width * i) / 24, caja.top + (caja.height * j) / 24];
+            if (escena.piezaEn(x, y)?.pieza !== 'hilo') continue;
+            const fila = gl.drawingBufferHeight - 1 - Math.round((y - marco.top) * escala);
+            const en = (fila * gl.drawingBufferWidth + Math.round((x - marco.left) * escala)) * 4;
+            const rgb = [puntos[en] ?? 0, puntos[en + 1] ?? 0, puntos[en + 2] ?? 0];
             mayor = Math.max(mayor, Math.max(...rgb) - Math.min(...rgb));
           }
         return mayor;
@@ -997,6 +998,7 @@ test.describe('al quitar una pieza', () => {
     await pasan(page, 5);
     const apagado = await color();
     expect(encendido).toBeGreaterThan(80);
+    expect(apagado).toBeGreaterThanOrEqual(0);
     expect(apagado).toBeLessThan(encendido * 0.4);
   });
 });

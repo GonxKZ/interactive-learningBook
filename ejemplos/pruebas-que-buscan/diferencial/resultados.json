@@ -1,0 +1,45 @@
+{
+  "id": "pruebas-que-buscan/diferencial",
+  "huella": "9bcecee221e3727a22ba5bb4f95aca96487a15d1d4c233b60acb57432ed97938",
+  "huellas": {
+    "manifiesto": "9c188a416120eda559bf22752896ac77171e881be6abb71bcea2275851bdc9d2",
+    "archivos": [
+      {
+        "nombre": "diferencial.py",
+        "huella": "a907dca16fe9f1c71c8575a32ae9dd1eb717bc48bfd60a68d5709e5bbfe77e10"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T15:00:10.542Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "sin-signo",
+      "orden": "python3 diferencial.py sin-signo 150",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin-signo: 150 programas, 0 con salidas distintas\n",
+      "errores": ""
+    },
+    {
+      "id": "con-signo",
+      "orden": "python3 diferencial.py con-signo 150",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con-signo: 150 programas, 14 con salidas distintas\nde esos, UBSan se queja de 14\n",
+      "errores": ""
+    },
+    {
+      "id": "primero",
+      "orden": "cat primero.c\nfor c in gcc clang; do for o in 0 2; do\n  $c -std=c23 -w -O$o primero.c -o primero && echo \"$c -O$o: $(./primero)\"\ndone; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "#include <stdio.h>\nint main(int cuantos, char *[]) {\n    int a = (int)cuantos, b = 2, c = 3;\n    for (int i = 0; i < 5; i++) {\n        b = ((a - b) + (a > a));\n        a = ((c - 2147483647) + (c + 2147483647));\n        if (((b == a) + (5 - 5))) b = ((a < b) < (a == b));\n        c = ((a - 3) * (b - 3));\n        if (((a * b) * (b + 8))) b = ((b - 2147483647) < (a < b));\n        if (((b * c) * (a - 0))) b = ((5 + a) + (c < c));\n    }\n    printf(\"%u %u %u\\n\", (unsigned)a, (unsigned)b, (unsigned)c);\n}\ngcc -O0: 4275088294 0 159032040\ngcc -O2: 109872 109877 4294088344\nclang -O0: 4275088294 0 159032040\nclang -O2: 4275088294 0 159032040\n",
+      "errores": ""
+    }
+  ]
+}

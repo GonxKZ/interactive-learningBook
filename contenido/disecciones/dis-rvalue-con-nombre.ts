@@ -89,7 +89,8 @@ const diseccion: Diseccion = {
       categoria: 'norma',
       queEs: 'Una expresión del mismo tipo, que designa el mismo objeto, y es un xvalue.',
       porQue: 'Con ella `push_back` elige la versión que se queda con el texto.',
-      sinElla: 'Habría dos copias, y el texto original se tiraría entero al volver.',
+      sinElla:
+        'Habría dos copias, y el texto que se ofreció se quedaría como estaba, sin que nadie lo aprovechara.',
       termino: 'xvalue',
       cita: cpp23('§7.2.1, párr. 4'),
     },

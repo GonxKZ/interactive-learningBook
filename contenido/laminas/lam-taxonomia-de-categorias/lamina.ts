@@ -120,7 +120,7 @@ const lamina: Lamina = {
       ingles: 'pure rvalue',
       categoria: 'norma',
       queEs: 'Un valor, o la manera de empezar un objeto. No designa ninguno.',
-      porQue: 'Todavía no está en ningún sitio, así que no hay nadie a quien preguntar.',
+      porQue: 'Todavía no está en ningún sitio, y no hay nada que señalar.',
       termino: 'prvalue',
       cita: cpp23('§7.2.1, párr. 1.2'),
     },

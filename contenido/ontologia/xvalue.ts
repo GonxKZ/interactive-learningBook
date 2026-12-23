@@ -23,7 +23,10 @@ export default definirTermino({
     cpp: { como: 'Desde C++11. `decltype((e))` da un tipo con `&&`.', codigo: 'std::move(x)' },
     java: { noExiste: 'Las variables guardan referencias, y copiar una no cuesta nada.' },
     python: { noExiste: 'Pasa lo mismo que en Java.' },
-    rust: { noExiste: 'Mover es lo que pasa siempre, y el compilador prohíbe volver a usar el origen.' },
+    rust: {
+      noExiste:
+        'Al asignar se mueve, salvo los tipos `Copy` como `i32`, y el compilador prohíbe volver a usar el origen.',
+    },
     cuda: { como: 'Como en C++.' },
   },
   vecinos: [

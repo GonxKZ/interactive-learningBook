@@ -4,6 +4,7 @@
   "archivos": [
     "suiza.hpp",
     "contar.cpp",
+    "reparto.cpp",
     "borrar.cpp",
     "bits.cpp",
     "punteros.cpp"
@@ -21,13 +22,24 @@
       }
     },
     {
+      "id": "reparto",
+      "titulo": "Cómo se reparten las claves entre los grupos",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 reparto.cpp -o reparto && ./reparto",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "patron": "^están llenos +47\\.2 %$"
+        }
+      }
+    },
+    {
       "id": "borrar",
       "titulo": "Cuántos borrados dejan lápida",
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 borrar.cpp -o borrar && ./borrar",
       "espera": {
         "clase": "exito",
         "salida": {
-          "patron": "^0\\.4375 +3\\.9 % +0 +1\\.05$"
+          "patron": "^0\\.4375 +3\\.9 % +0 +1460 +1\\.05$"
         }
       }
     },

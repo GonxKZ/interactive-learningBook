@@ -1,8 +1,8 @@
 {
   "id": "swisstables/suiza",
-  "huella": "19f5492f5ff259f60c6b630185c60e1960ecc18d6541a67771ae64b53fb368ea",
+  "huella": "92e5352402d0170640b4c09447f58532420af78acb9fb795963334bbad58d897",
   "huellas": {
-    "manifiesto": "157177de06437468b2bf4f3f906186c6c8c94be5081dd1222102977a1fca3337",
+    "manifiesto": "d50bc4a7de13d0d91ab63f6d348a3635b009ce261855863663f1ef93eec67023",
     "archivos": [
       {
         "nombre": "suiza.hpp",
@@ -13,8 +13,12 @@
         "huella": "4e641af23e7d47426416432cd2b2a1adaff363c65d944840d2eae4553af374f3"
       },
       {
+        "nombre": "reparto.cpp",
+        "huella": "fbc7d0df4fc4d006a404f071aaba3a0d564f2f93526f20c249153248fe38d228"
+      },
+      {
         "nombre": "borrar.cpp",
-        "huella": "f3ae93abd071d51496d072e44f81012c7403daa118096bb6dce95c3399551eee"
+        "huella": "66942a98e1a6fff449bf4c160fc94bb8ccc325ded10a154e3c2cc7e7a16c2d47"
       },
       {
         "nombre": "bits.cpp",
@@ -26,7 +30,7 @@
       }
     ]
   },
-  "ejecutado": "2026-12-23T04:44:38.445Z",
+  "ejecutado": "2026-12-23T05:06:42.163Z",
   "herramientas": {
     "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
     "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
@@ -42,11 +46,19 @@
       "errores": ""
     },
     {
+      "id": "reparto",
+      "orden": "g++ -std=c++23 -Wall -Wextra -O2 reparto.cpp -o reparto && ./reparto",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "65536 grupos con la tabla a siete octavos\nclaves que quieren cada grupo       14 de media, con desviación 3.7\nlos quieren dieciséis claves o más  33.1 %\nestán llenos                        47.2 %\ny el de detrás de uno lleno         58.5 %\n",
+      "errores": ""
+    },
+    {
       "id": "borrar",
       "orden": "g++ -std=c++23 -Wall -Wextra -O2 borrar.cpp -o borrar && ./borrar",
       "codigoDeSalida": 0,
       "senal": null,
-      "salida": "cien mil relevos en 65536 casillas\ncarga     borrados con lápida   veces rehecha   grupos por fallo\n0.4375                 3.9 %              0               1.05\n0.6250                33.0 %              0               1.85\n0.7500                52.8 %              2               1.29\n0.8125                55.1 %              5               2.02\n",
+      "salida": "cien mil relevos en 65536 casillas\ncarga     borrados con lápida   veces rehecha   lápidas al final   grupos por fallo\n0.4375                 3.9 %              0                1460               1.05\n0.6250                33.0 %              0                9276               1.85\n0.7500                52.8 %              2                 265               1.29\n0.8125                55.1 %              5                2108               2.02\n",
       "errores": ""
     },
     {

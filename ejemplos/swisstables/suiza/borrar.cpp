@@ -28,13 +28,13 @@ void relevar(int dieciseisavos) {
     }
     Suiza<>::Cuenta no;
     for (int j = 0; j < 100'000; ++j) t.contar(azar(), no);
-    std::printf("%.4f %19.1f %% %14ld %18.2f\n", dieciseisavos / 16.0,
-                100.0 * double(con_lapida) / double(relevos), rehechas, double(no.grupos) / 100'000);
+    std::printf("%.4f %19.1f %% %14ld %19zu %18.2f\n", dieciseisavos / 16.0,
+                100.0 * double(con_lapida) / double(relevos), rehechas, t.lapidas, double(no.grupos) / 100'000);
 }
 // endregion
 
 int main() {
     std::puts("cien mil relevos en 65536 casillas");
-    std::puts("carga     borrados con lápida   veces rehecha   grupos por fallo");
+    std::puts("carga     borrados con lápida   veces rehecha   lápidas al final   grupos por fallo");
     for (int d : {7, 10, 12, 13}) relevar(d);
 }

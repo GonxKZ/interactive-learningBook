@@ -835,17 +835,15 @@ const losQueSeSaben = (
   valores: Valores,
   biblioteca: Biblioteca,
 ): readonly Pedido[] =>
-  tipo.clase !== 'funcion'
-    ? []
-    : tipo.parametros.flatMap((uno, cual) => {
-        const nombre = parametros[cual]?.nombre ?? null;
-        if (nombre === null || uno.paquete) return [];
-        const suyo = rellenar({ ...tipo, devuelve: null, parametros: [uno] }, valores, biblioteca);
-        const [listo] = suyo.ok && suyo.tipo.clase === 'funcion' ? suyo.tipo.parametros : [];
-        return listo === undefined || loQueNoSeSabe(listo.tipo) !== null
-          ? []
-          : [{ nombre, tipo: calificar(listo.tipo, listo.cvPropio) }];
-      });
+  tipo.parametros.flatMap((uno, cual) => {
+    const nombre = parametros[cual]?.nombre ?? null;
+    if (nombre === null || uno.paquete) return [];
+    const suyo = rellenar({ ...tipo, devuelve: null, parametros: [uno] }, valores, biblioteca);
+    const [listo] = suyo.ok && suyo.tipo.clase === 'funcion' ? suyo.tipo.parametros : [];
+    return listo === undefined || loQueNoSeSabe(listo.tipo) !== null
+      ? []
+      : [{ nombre, tipo: calificar(listo.tipo, listo.cvPropio) }];
+  });
 
 /** Los parámetros a los que se puede nombrar en un `requires` de detrás, o `null` si alguno es un paquete con nombre. */
 function conSuNombre(parametros: readonly ParametroDeMolde[], molde: Molde): readonly Pedido[] | null {

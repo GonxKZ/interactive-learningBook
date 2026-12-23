@@ -340,6 +340,10 @@
       var(--papel-hundido);
   }
 
+  .coh-hoja[data-caducada] > .coh-letra {
+    background: var(--papel-hundido);
+  }
+
   .coh-hoja[data-caducada] .coh-dato > * {
     padding-inline: 0.1em;
     background: var(--papel-hundido);

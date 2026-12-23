@@ -124,7 +124,7 @@ const lamina: Lamina = {
     {
       id: 'nombre',
       padre: 'marco',
-      nombre: 'nombre[16]',
+      nombre: '`nombre[16]`',
       ingles: 'local array',
       categoria: 'implementacion',
       queEs: 'Un array de 16 bytes, la única variable de `saluda`.',

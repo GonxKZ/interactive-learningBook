@@ -1,0 +1,481 @@
+Una tienda guarda lo que ha vendido en cada minuto del año. Son 525 600 números en un array. En la oficina tienen una pantalla con una gráfica y dos marcas que se arrastran con el ratón, y cada vez que alguien mueve una, el programa tiene que decir cuánto se vendió entre las dos. Del minuto 300 al 9000 son 8700 sumas, y al arrastrar la marca se piden sesenta por segundo.
+
+Eso se arregla guardando totales en lugar de ventas, como veremos ahora mismo. Entonces basta con dos lecturas. Pero cada pocos segundos alguien devuelve una compra de hace meses, y un total que ya estaba calculado deja de valer, y todos los que van detrás también.
+
+Con las ventas sueltas, un cambio toca una casilla y una pregunta, miles. Con los totales es al revés. Interesaría algo intermedio.
+
+<Predice id="algo-intermedio" pregunta="Se puede guardar el año en 525 600 casillas de manera que preguntar y cambiar cuesten parecido. ¿Cuántas casillas hay que tocar como mucho en cada cosa?" ejemplo="consultas-de-intervalo/fenwick" paso="fenwick">
+  <Opcion>Unas 20 000</Opcion>
+  <Opcion>Unas 700, la raíz de 525 600</Opcion>
+  <Opcion salida="y cambiar una toca como mucho 20">20</Opcion>
+  <Respuesta>
+  Veinte, y sin gastar más memoria. Las dos funciones que lo hacen suman diez líneas, y las verás dentro de un momento.
+  </Respuesta>
+</Predice>
+
+## Restar dos totales
+
+<Desarrolla tema="suma-de-prefijos" />
+
+Primero, lo fácil. Se recorre la lista una vez y en cada sitio se apunta lo que se llevaba vendido hasta entonces. Es como los puntos kilométricos de una carretera. Para saber lo que hay de un pueblo a otro nadie mide el trozo, se restan los dos carteles.
+
+<Codigo ejemplo="consultas-de-intervalo/prefijos" archivo="prefijos.py" region="prefijos" />
+
+A esa lista se la llama <Define id="suma-de-prefijos">suma de prefijos</Define>. Tiene una casilla más que los datos, la del cero, para que el primer minuto no sea un caso especial <F id="laaksonen-2018-cph" en="«Sum queries», p. 94" />. Cualquier intervalo son dos lecturas y una resta, mida lo que mida.
+
+Lo malo es el cambio. Si se corrige una venta, están mal todos los totales que van después.
+
+<Codigo ejemplo="consultas-de-intervalo/prefijos" archivo="prefijos.py" region="devolucion" />
+
+<Salida ejemplo="consultas-de-intervalo/prefijos" paso="prefijos" />
+
+Lo de ayer sale barato y lo de enero cuesta medio millón de escrituras. Si las correcciones son siempre de lo último, esta tabla es lo que hay que usar, y si no hay ninguna, no busques más. Sirve igual para saber cuánto suma un rectángulo de una imagen, con cuatro lecturas en lugar de dos <F id="laaksonen-2018-cph" en="pp. 94-95" />.
+
+Las últimas líneas de la salida son para quien programe esto en C. El total del año, en céntimos, no cabe en un entero de 32 bits, y lo que queda escrito es un número negativo sin ningún sentido. Sin embargo, la resta de dos de esos números estropeados da bien. Cada vuelta que ha dado el contador la han dado los dos, y al restar se van. Basta con que el resultado sí quepa. Con enteros sin signo es una propiedad del lenguaje, y con signo no se puede contar con ella, como vimos en <C id="enteros" />.
+
+## Tramos que miden potencias de dos
+
+<Desarrolla tema="arbol-de-fenwick" />
+
+En 1993 Peter Fenwick tenía este mismo problema con un compresor de textos. Para comprimir hacía falta saber cuántas veces habían salido, entre todas, las letras anteriores a una dada, y cada letra que se leía cambiaba la cuenta <F id="fenwick-1993-bit-tr88" en="p. 1" />.
+
+Su idea es que un número entero se puede escribir como suma de potencias de dos, y que una suma larga se puede partir de la misma manera. Trece es 8 + 4 + 1. Los trece primeros números son un tramo de ocho, otro de cuatro y uno suelto. Si las sumas de esos tres tramos estuvieran guardadas, bastaría con juntarlas.
+
+Queda por decidir dónde se guarda cada tramo. El de 8 acaba en el sitio 8, el de 4 acaba en el 12, y el suelto, en el 13. Cada uno va en la casilla en la que acaba.
+
+<Lamina id="lam-fenwick-por-bits" recorrido="sumar-trece" />
+
+Escribe la posición en binario y fíjate en el uno que está más a la derecha. En 01100, que es 12, vale 4, y la casilla 12 guarda cuatro números, los que acaban en ella. En 13, que es 01101, vale 1. Ese es el único dato que hace falta, y ya está en el número de la casilla. Es un <Define id="arbol-de-fenwick">árbol de Fenwick</Define>. No hay ningún puntero, y ocupa lo mismo que los datos.
+
+Para sumar los $k$ primeros se coge la casilla $k$, que tiene los últimos. Lo que falta acaba justo donde empieza ese tramo, y esa posición es $k$ sin su último uno. Se repite hasta llegar a cero, y se dan tantos pasos como unos tenga $k$ <F id="fenwick-1993-bit-tr88" en="p. 3" />.
+
+Para cambiar el número que está en el sitio $k$ hay que corregir todas las casillas que lo tengan debajo. La más corta es la $k$. La siguiente tiene que cubrir ese tramo entero, y se encuentra sumando el último uno en lugar de quitarlo. De 5 se pasa a 6, de 6 a 8 y de 8 a 16.
+
+¿No se salta ninguna? Entre $k$ y $k$ más su último uno, todas las posiciones son $k$ con algún uno más en los ceros del final. Sus tramos empiezan después de $k$, así que no lo cubren. Y la posición a la que se llega acaba en más ceros que $k$, con lo que su tramo es por lo menos el doble de largo y sí lo cubre. En cada paso el último uno se mueve a la izquierda, y por eso no puede haber más pasos que bits.
+
+<Codigo ejemplo="consultas-de-intervalo/fenwick" archivo="fenwick.py" region="dos-funciones" />
+
+Una quita el último uno y la otra lo suma. `k & -k` deja solo el último uno, y es una consecuencia de cómo se escriben los negativos en <T id="complemento-a-dos">complemento a dos</T>. Para cambiar de signo se invierten todos los bits y se suma uno. Los ceros del final pasan a ser unos, el uno que se suma los va volviendo a poner a cero y se para en el primer cero que encuentra, que es donde estaba el último uno. De ahí a la derecha los dos números son iguales, y a la izquierda, contrarios.
+
+<RayosX id="rx-bit-mas-bajo" />
+
+Los procesadores x86 de los últimos diez años tienen una instrucción para cada una de las dos cosas. `k & (k - 1)` hace lo mismo que `k - (k & -k)`, y es como lo escribía ya Fenwick <F id="fenwick-1993-bit-tr88" en="p. 3" />.
+
+<Salida ejemplo="consultas-de-intervalo/fenwick" paso="fenwick" />
+
+La casilla 7 guarda un solo número, la 8 resume media tabla y la 16, la tabla entera. Un intervalo cualquiera se saca restando dos sumas, igual que antes.
+
+El artículo decía que el nombre era *Binary Indexed Tree*, y todavía hay quien lo llama BIT. Desde entonces ha servido para mucho más que comprimir, y casi todo el mundo lo conoce por el apellido de su autor.
+
+¿Cuándo sigue compensando la tabla de totales? Cuando se pregunta mucho y se cambia muy poco. La fórmula cuenta casillas en los dos lados:
+
+<Ecuacion id="ec-preguntas-por-cambio" />
+
+## El minuto en que se llegó a la mitad
+
+<Desarrolla tema="buscar-por-frecuencia" />
+
+A veces la pregunta va al revés. Se sabe la cantidad y se quiere el sitio. ¿En qué minuto se había vendido ya la mitad de lo del año? ¿En qué minuto entró el cliente número mil? El compresor de Fenwick lo necesitaba para descomprimir, porque del archivo sale una cuenta y hay que averiguar a qué letra corresponde.
+
+Con el árbol se puede ir probando sitios por la mitad y sumar en cada uno, que son veinte sumas de hasta veinte casillas. Pero las casillas grandes ya son las mitades. En una lista de dieciséis, la 8 dice cuánto suman los ocho primeros. Si con eso no se llega, el sitio está en la otra mitad, se descuenta lo que se lleva y se prueba con cuatro más. Un solo recorrido, mirando una casilla por bit.
+
+Este es el programa del artículo de 1993, pasado a Python:
+
+<Codigo ejemplo="consultas-de-intervalo/buscar" archivo="buscar.py" region="de-1993" />
+
+<Predice id="el-segundo-cliente" pregunta="En los cuatro primeros minutos entran 0, 2, 0 y 0 clientes. El segundo cliente entró en el minuto 2. ¿Qué contesta el programa?" ejemplo="consultas-de-intervalo/buscar" paso="buscar">
+  <Opcion>El 2</Opcion>
+  <Opcion>El 1</Opcion>
+  <Opcion salida="el  2.º       2         4         2">El 4</Opcion>
+  <Respuesta>
+  El 4, un minuto en el que no entró nadie.
+
+  <Salida ejemplo="consultas-de-intervalo/buscar" paso="buscar" />
+
+  </Respuesta>
+</Predice>
+
+Cuando todos los minutos tienen algún cliente, de cada acumulado saca su sitio. Con ceros por medio, varios sitios seguidos tienen el mismo acumulado, y el programa, que avanza mientras no se pase, los atraviesa todos y se queda en el último.
+
+Fenwick lo sabía. En el artículo avisa de que falla con los ceros, dice que no parece que tenga arreglo eficiente y propone sumar una cantidad fija a todos los elementos para que no haya ninguno <F id="fenwick-1993-bit-tr88" en="p. 6" />. Los compresores que tienen en cuenta muchas letras anteriores tienen las tablas casi vacías, justo el caso malo, y menos de dos años después publicó otro informe de cinco páginas para corregirlo <F id="fenwick-1995-bit-tr110" en="pp. 2-3" />.
+
+El arreglo está en qué se compara. En lugar de avanzar mientras no se pase, hay que avanzar solo si con esos **todavía no se llega**. Así se acaba en el último sitio donde faltaba algo, y la respuesta es el siguiente. Además vale para cualquier cantidad, coincida o no con un acumulado:
+
+<Codigo ejemplo="consultas-de-intervalo/buscar" archivo="buscar.py" region="de-1995" />
+
+En el informe se cuenta desde cero, así que empieza sumando uno a lo que busca, y a partir de ahí hace lo mismo <F id="fenwick-1995-bit-tr110" en="p. 4" />.
+
+El bucle da por supuesto que la cantidad de casillas es una potencia de dos. Si no lo es, se empieza por la mayor que quepa y no se mira lo que caiga fuera.
+
+## Subir un tramo entero
+
+<Desarrolla tema="fenwick-con-intervalos" />
+
+Una página de vídeos quiere saber qué momentos de una película se ven más. Cada vez que alguien ve un trozo hay que sumar uno a todos sus segundos, y si ve una hora entera son 3600 sumas.
+
+Se puede apuntar mucho menos. En lugar de guardar cuánta gente ha visto cada segundo, se guarda **cuánto cambia** ese número de un segundo al siguiente. Quien empieza en el 601 sube un escalón ahí, y quien acaba en el 4200 lo baja en el 4201. Un tramo entero son dos cambios, y para saber cuánta gente ha visto un segundo se suman todos los escalones que hay hasta él.
+
+<Codigo ejemplo="consultas-de-intervalo/video" archivo="video.py" region="escalones" />
+
+Es el mismo árbol, con los papeles cambiados. Antes se cambiaba un sitio y se preguntaba por un tramo, y ahora se cambia un tramo y se pregunta por un sitio <F id="cpalg-2026-fenwick_tree_bit" en="«Range Update and Point Query»" />.
+
+¿Y si hace falta cambiar un tramo y también preguntar por otro? Queremos los segundos vistos entre todos desde el principio hasta el $k$. Un escalón que está en el sitio $j$ cuenta en todos los segundos desde el $j$ hasta el $k$, que son $k - j + 1$. Si todos contaran $k$ veces bastaría con multiplicar por $k$ la suma de los escalones. Cuentan menos, y lo que sobra es $j - 1$ por cada uno. Eso no depende de $k$, así que se puede ir guardando en un segundo árbol:
+
+<Codigo ejemplo="consultas-de-intervalo/video" archivo="video.py" region="dos-arboles" />
+
+<Salida ejemplo="consultas-de-intervalo/video" paso="video" />
+
+Lo que hemos hecho es separar una cuenta que depende de dos cosas, dónde está el escalón y hasta dónde se pregunta, en dos partes que se pueden guardar cada una por su lado <F id="cpalg-2026-fenwick_tree_bit" en="«Range Update and Range Query»" />. Con la suma sale bien, y no todas las operaciones se dejan.
+
+## El peor minuto del trimestre
+
+<Desarrolla tema="arbol-de-segmentos" />
+
+La tienda quiere saber ahora cuál fue el minuto en que menos se vendió entre dos fechas. Con el árbol de Fenwick se puede guardar el mínimo de cada tramo en lugar de la suma, y sale el mínimo desde el principio hasta donde se quiera. Pero el de marzo a mayo no se puede sacar de ahí. Las sumas se restaban. Si te digo que lo menos que se vendió de enero a mayo fue un euro, y de enero a febrero también, de marzo a mayo no sabes nada.
+
+Así que los trozos con los que se responde no pueden salirse del intervalo. Un <Define id="arbol-de-segmentos">árbol de segmentos</Define> los tiene preparados. Es como el cuadro de un torneo. Abajo está cada minuto, y encima de cada pareja, el menor de los dos. Encima de cada dos parejas, el menor de los cuatro, y arriba del todo, el del año.
+
+Para un intervalo se cogen los nodos más grandes que caben dentro sin salirse. En cada piso hacen falta dos como mucho, uno por cada punta. Si hubiera tres seguidos, dos de ellos serían hermanos, y en su lugar se habría cogido al padre <F id="slotin-2022-alg-12_segment_trees" en="«Segment Tree Structure»" />. Con un año de minutos hay unos veinte pisos, así que son unos cuarenta nodos en el peor caso.
+
+<Instrumento id="ins-intervalos" />
+
+Al cambiar un minuto solo hay que repasar los nodos que tiene encima, uno por piso.
+
+Para que funcione, a la operación se le pide una cosa, que dé igual por dónde se empiece a juntar, siempre que no se cambie el orden. Es decir, que sea <T id="asociatividad">asociativa</T>. Lo son la suma, el mínimo, el máximo, el producto de matrices y pegar un texto detrás de otro. La media no lo es, pero se guardan la suma y la cantidad, que sí, y se divide al final. No hace falta que se pueda deshacer, ni que `a` con `b` dé lo mismo que `b` con `a`. Es lo mismo que se pide en <C id="scan-e-histograma" /> para repartir una suma entre muchos hilos, y por el mismo motivo.
+
+## El árbol dentro de un array
+
+<Desarrolla tema="segmentos-en-disposicion-de-eytzinger" />
+
+Los libros suelen dibujarlo con punteros, y se puede programar así. Cada nodo guardaría dónde están sus dos hijos, qué tramo cubre y el resultado, y para cuatro bytes de dato se gastarían más de veinte. Además, para bajar un piso hay que esperar a que llegue de la memoria la dirección del siguiente.
+
+En <C id="arboles-para-la-cache" /> vimos otra manera, la <T id="disposicion-de-eytzinger">disposición de Eytzinger</T>. La raíz va en la casilla 1, y los hijos de la $v$, en la $2v$ y en la $2v + 1$. El padre está en $v$ entre dos, sin decimales. La casilla 0 se queda libre.
+
+Todas las direcciones se saben sin leer nada. Con una potencia de dos de elementos, las hojas ocupan la segunda mitad, y para subir desde una de ellas hasta la raíz las casillas son $v$, $v/2$, $v/4$ y así. El procesador puede pedirlas todas a la vez, sin esperar a ninguna <F id="slotin-2022-alg-12_segment_trees" en="«Implicit Segment Trees»" />.
+
+## Empezar por abajo
+
+<Desarrolla tema="segmentos-de-abajo-arriba" />
+
+Lo que falta es encontrar los nodos de un intervalo. Lo que sale primero es una función recursiva que empieza en la raíz y pregunta a cada nodo si está dentro, fuera o a medias. Dentro de un momento hará falta. Para esto se puede hacer algo más corto.
+
+Pon un dedo en la primera hoja del intervalo y otro en la que va detrás de la última. Si el dedo de la izquierda está en un hijo derecho, su padre se saldría del intervalo por ese lado, así que hay que coger el nodo y pasar al siguiente. Con el de la derecha ocurre lo contrario. Después suben los dos un piso. Se acaba cuando se juntan.
+
+<Codigo ejemplo="consultas-de-intervalo/segmentos" archivo="segmentos.py" region="arbol" />
+
+Lo de la izquierda y lo de la derecha se junta por separado, y al final uno con otro. Con el mínimo no haría falta, y con los textos, si no se hiciera, saldrían desordenados.
+
+La cantidad de elementos ha dejado de ser una potencia de dos. Las hojas están de la casilla $n$ a la $2n - 1$ y los padres se calculan igual. Con las trece primeras letras del alfabeto, esto es lo que hay en los nodos de dentro:
+
+```txt
+DEFGHIJKLMABC  DEFGHIJK  LMABC  DEFG  HIJK  LMA  BC  DE  FG  HI  JK  LM
+```
+
+<Predice id="con-trece-letras" pregunta="La raíz tiene las letras desordenadas, y el tercer nodo y el sexto juntan las últimas con las primeras. Si se pide de la C a la L, ¿qué sale?" ejemplo="consultas-de-intervalo/segmentos" paso="segmentos">
+  <Opcion>Las mismas letras, desordenadas</Opcion>
+  <Opcion>Alguna letra de fuera del intervalo</Opcion>
+  <Opcion salida="de la C a la L: CDEFGHIJKL [15, 24, 2]">CDEFGHIJKL, bien</Opcion>
+  <Respuesta>
+  Sale bien, y el programa ha comprobado todos los intervalos de listas de 1 a 40 elementos con tres operaciones distintas.
+
+  <Salida ejemplo="consultas-de-intervalo/segmentos" paso="segmentos" />
+
+  </Respuesta>
+</Predice>
+
+Los nodos mezclados existen y nadie los usa. Al programa le da igual que unas hojas cuelguen un piso más abajo que otras. Para él son una fila de casillas seguidas, y cada vuelta cambia un trozo de esa fila por otro trozo seguido de la fila de los padres. Un nodo mezclado tiene debajo la primera hoja y también la última, así que solo podría salir al preguntar por la lista entera. Y entonces el dedo de la izquierda empieza en $n$ y va dividiendo entre dos. En cuanto le sale un número impar coge ese nodo y pasa al siguiente, y antes o después le sale uno, porque los pares se acaban. Nunca llega a pisar el que mezcla.
+
+Hay que tener cuidado con una cosa. El resumen de toda la lista ya no está en la casilla 1, y si lo necesitas hay que preguntar por el intervalo entero.
+
+Ocupa $2n$ casillas. La versión recursiva suele reservar $4n$, porque parte siempre por la mitad y con las cantidades que no son potencias de dos quedan huecos <F id="cpalg-2026-segment_tree" en="«Implementation»" />.
+
+## Dejarlo para cuando haga falta
+
+<Desarrolla tema="propagacion-perezosa" />
+
+Un hotel cambia el precio de sus noches por temporadas. Suben todas las de agosto cinco euros, las de la semana de fiestas se ponen a 90, y mientras tanto la web pregunta cuánto cuestan unas vacaciones del día tal al día cual. Los cambios y las preguntas son de tramos enteros, y dos árboles de Fenwick no bastan, porque «ponlas a 90» borra lo que había y eso no es sumar nada.
+
+El árbol de segmentos ya sabe partir un tramo en unos pocos nodos. Al llegar a uno que está entero dentro del cambio, se corrige su suma, que se puede calcular sin mirar los días, y se le deja una nota que dice «a los de abajo, cinco más». Los de abajo se quedan sin enterarse. Si nadie vuelve a pasar por allí, se ha ahorrado el trabajo. Si alguien pasa, antes de seguir bajando lee la nota, se la pasa a los dos hijos y la borra. Es la <Define id="propagacion-perezosa">propagación perezosa</Define> <F id="cpalg-2026-segment_tree" en="«Range updates (Lazy Propagation)»" />.
+
+<Laboratorio id="lab08" escena="intervalos/la-nota-pendiente" />
+
+Un nodo puede recibir una nota cuando todavía no ha repartido la anterior. Hay que hacer de las dos una sola, y aquí es fácil equivocarse. Con «cinco más» y luego «dos más» no hay duda, siete más. Con «a 90» y luego «dos más» queda «a 90 y luego dos más». Con «dos más» y luego «a 90», lo primero ya no importa. Con esos tres casos se ve que las notas tienen siempre la misma forma, un precio fijo que puede estar o no y una cantidad que se suma después:
+
+<Codigo ejemplo="consultas-de-intervalo/perezosa" archivo="perezosa.py" region="componer" />
+
+El orden importa. La nota nueva se hace después de la vieja, y al bajar, la del padre es la nueva para el hijo, porque si el hijo tiene una es que se la dejaron antes. Lo contrario no puede pasar. Para dejarle algo a un hijo hay que pasar por el padre, y al pasar se le habría vaciado la suya.
+
+<Codigo ejemplo="consultas-de-intervalo/perezosa" archivo="perezosa.py" region="arbol" />
+
+<Salida ejemplo="consultas-de-intervalo/perezosa" paso="perezosa" />
+
+La segunda línea es el mismo programa juntando las notas al revés. Acierta 65 de 2000, y no se cuelga ni avisa. Las dos últimas enseñan lo perezoso que es. Subir el año entero deja una sola nota arriba, y preguntar por un día la reparte solo por el camino que baja hasta él.
+
+## Dos trozos que se pisan
+
+<Desarrolla tema="tabla-dispersa" />
+
+Volvamos al mínimo, con los datos quietos. Son las ventas del año pasado, que ya no las toca nadie, y se van a hacer cien millones de preguntas. ¿Se puede contestar en dos lecturas, como con los totales?
+
+Un tramo de 13 minutos no se puede partir en dos de tamaño redondo. Pero se puede **tapar** con dos de 8, uno que empieza donde empieza el tramo y otro que acaba donde acaba. Los tres minutos del medio están en los dos. Para el mínimo no importa, porque mirar un número dos veces no lo hace más pequeño.
+
+Entonces basta con tener calculados los tramos de 1, 2, 4, 8 y así, empezando en todos los sitios. Cada uno sale de dos de la mitad de largo, y se rellenan de menor a mayor <F id="laaksonen-2018-cph" en="«Minimum queries», p. 95" />. Es una <Define id="tabla-dispersa">tabla dispersa</Define>, y rellenarla así es lo que hacíamos en <C id="programacion-dinamica" />.
+
+<Codigo ejemplo="consultas-de-intervalo/dispersa" archivo="dispersa.py" region="tabla" />
+
+<Predice id="y-si-se-suma" pregunta="El programa hace la prueba con todos los intervalos de 300 números, que son 45 150. Con el mínimo y el máximo acierta en todos. ¿En cuántos acierta con la suma?" ejemplo="consultas-de-intervalo/dispersa" paso="dispersa">
+  <Opcion>En todos</Opcion>
+  <Opcion>En los que miden una potencia de dos</Opcion>
+  <Opcion salida="suma         0 de 45150 intervalos bien">En ninguno</Opcion>
+  <Respuesta>
+  En ninguno. En los que miden una potencia de dos, los dos trozos son el mismo y sale justo el doble.
+
+  <Salida ejemplo="consultas-de-intervalo/dispersa" paso="dispersa" />
+
+  </Respuesta>
+</Predice>
+
+La operación tiene que dar lo mismo al juntar una cosa consigo misma. Eso es ser <T id="operacion-idempotente" adelanto="repetirla no cambia el resultado">idempotente</T>, y lo son el mínimo, el máximo, el máximo común divisor y el «y» de los bits.
+
+Lo que se paga es memoria. Trescientos números necesitan 2198 casillas, y el año de minutos necesitaría más de nueve millones. Y si cambia un dato hay que corregir todos los tramos que lo tienen dentro, que son muchos.
+
+## La carpeta que comparten dos archivos
+
+<Desarrolla tema="ancestro-comun-mas-bajo" />
+
+Dos archivos están en carpetas distintas y quieres saber cuál es la carpeta más pequeña que los contiene a los dos. En un árbol eso se llama <Define id="ancestro-comun-mas-bajo">ancestro común más bajo</Define>.
+
+Con dos archivos se sube desde cada uno hasta que los caminos coinciden, y ya está. Con millones de preguntas sobre un árbol muy hondo, subir cada vez sale caro.
+
+No parece un problema de intervalos, y se puede convertir en uno. Da un paseo por todo el árbol entrando en cada carpeta, y apunta dónde estás cada vez que entras y también cada vez que **vuelves** a una carpeta después de salir de otra que tiene dentro. Al lado de cada nombre apunta lo hondo que estás.
+
+<Codigo ejemplo="consultas-de-intervalo/dispersa" archivo="dispersa.py" region="carpetas" />
+
+En la última salida están el paseo y lo hondo que iba. Busca `mar.jpg` y `boda.jpg`. Para ir de una a otra el paseo ha subido lo justo y ha vuelto a bajar, así que el sitio menos hondo por el que ha pasado es la carpeta que comparten, `fotos`. Más arriba no ha podido ir, porque no se sale de una carpeta hasta haber visto todo lo que tiene <F id="cpalg-2026-lowest_common_ancestor_lca" en="«The Idea of the Algorithm»" />.
+
+El ancestro común es el mínimo de un tramo de esa lista. El árbol no cambia, y para eso tenemos la tabla dispersa. Se prepara una vez y cada pregunta son dos lecturas.
+
+Se apunta una vez por entrada y otra por vuelta, que en un árbol de $n$ nodos son $2n - 1$ en total. Aquí hay diez nodos y diecinueve apuntes.
+
+## Con el cronómetro delante
+
+<Desarrolla tema="medir-fenwick-y-segmentos" />
+
+Para sumar tenemos ya dos estructuras que tardan lo mismo sobre el papel. La de Fenwick ocupa la mitad y da menos pasos. Con mil números y las mismas dos preguntas pasa esto con la memoria:
+
+<Laboratorio id="lab08" escena="intervalos/fenwick-frente-a-segmentos" />
+
+Ahora en el procesador, escritas en C++, con enteros de 32 bits y posiciones al azar. Las cifras son ciclos por operación, y sumar quiere decir sumar los $k$ primeros:
+
+<Salida ejemplo="consultas-de-intervalo/medir" paso="medir" />
+
+El portátil iba en modo de ahorro, a menos de la mitad de su velocidad, y así la memoria parece más cerca de lo que está. A toda marcha, los árboles que no caben en la caché saldrían peor en ciclos. Tampoco estaba solo, así que de las diferencias pequeñas no hay que sacar nada.
+
+Hay tres cosas que explicar. Empezamos por el tamaño pequeño, que cabe en la caché de segundo nivel.
+
+La primera es que sumar con el de segmentos cuesta varias veces más que con el de Fenwick, y los dos hacen cuentas parecidas. La diferencia está en los `if` del bucle. En cada piso hay que mirar si el dedo de la derecha está en una casilla impar, y con posiciones al azar eso es echar una moneda al aire. El procesador intenta adivinarlo para no quedarse parado, y la mitad de las veces se equivoca y tiene que tirar lo que llevaba hecho, como vimos en <C id="prediccion-de-saltos" />. Son dieciséis pisos y unos ocho fallos por pregunta.
+
+Se puede comprobar quitando los saltos. En lugar de decidir si se suma, se suma en todos los pisos, y cuando no toca se suma cero:
+
+<Codigo ejemplo="consultas-de-intervalo/medir" archivo="arboles.h" region="sin-saltos" />
+
+Es la fila «sin saltos». Con el mismo árbol y más sumas que antes tarda más o menos la tercera parte.
+
+La segunda es que cambiar en el de Fenwick no sale más barato, y eso que da la mitad de pasos. El de segmentos da siempre 17, uno por piso, y el de Fenwick, 9 de media. Pero unas veces da 3 y otras 15, y el procesador no sabe cuándo se va a acabar el bucle. Para ver cuánto pesa eso hemos medido lo mismo eligiendo solo posiciones que den todas las mismas vueltas:
+
+<Salida ejemplo="consultas-de-intervalo/medir" paso="vueltas" />
+
+El trabajo es igual, seis vueltas de media en los dos casos. Un solo fallo al final cuesta más que las seis vueltas. Lo que se ahorra en pasos se va en no saber cuántos son.
+
+Falta la tercera. Con un millón de casillas suben los dos, porque ya no caben en la caché de segundo nivel. El de Fenwick ocupa la mitad y toca la mitad de casillas, así que debería subir bastante menos, y sube igual.
+
+## Lo malo de los números redondos
+
+<Desarrolla tema="potencias-de-dos-y-conjuntos-de-cache" />
+
+Vamos a repetirlo cambiando solo las 256 primeras casillas de un árbol cada vez más grande. Siempre pasan por los mismos sitios, 256, 512, 1024, 2048 y así hasta el final. Al doblar el tamaño hay una casilla más que tocar, y todas están recién usadas.
+
+<Predice id="una-vuelta-mas" pregunta="Con 2¹⁷ casillas un cambio cuesta unos 55 ciclos, y cada vez que se dobla el tamaño se da una vuelta más. ¿Qué pasa al llegar a 2²⁰?">
+  <Opcion>Cuesta unos 65, porque son tres vueltas más</Opcion>
+  <Opcion>Cuesta unos 80, porque el árbol ya no cabe en la caché</Opcion>
+  <Opcion correcta>Cuesta más del doble, y dejando huecos entre las casillas se queda en unos 70</Opcion>
+  <Respuesta>
+  Casi el triple, y son solo tres casillas más.
+
+  <Salida ejemplo="consultas-de-intervalo/medir" paso="primeras" />
+
+  </Respuesta>
+</Predice>
+
+El tamaño del árbol no puede ser, porque de todo él se están usando siempre las mismas dos o tres docenas de líneas de caché. Lo que cambia es **dónde** caen. En esta máquina la caché de primer nivel tiene 64 <T id="asociatividad-de-cache">conjuntos</T> de ocho líneas, y el conjunto sale de la dirección. Dos casillas que están a 4096 bytes una de otra van al mismo. Con enteros de cuatro bytes son 1024 casillas, y las posiciones 1024, 2048, 4096 y las que siguen están todas a un múltiplo de esa distancia. Compiten por ocho sitios.
+
+Con 2¹⁷ casillas son ocho y caben justas. Con la novena, cada una que entra echa a otra que va a hacer falta enseguida, y en cada cambio hay que volver a traerlas de la caché siguiente. Casi todo el resto de la caché está libre y no sirve de nada.
+
+Al árbol de Fenwick le pasa porque las casillas que más se usan son las de número más redondo. Slotin lo encontró con árboles que no caben en la caché de tercer nivel y propuso desordenarlas un poco, dejando huecos <F id="slotin-2022-alg-12_segment_trees" en="«Fenwick trees»" />:
+
+<Codigo ejemplo="consultas-de-intervalo/medir" archivo="arboles.h" region="huecos" />
+
+Cada 1024 casillas se deja una sin usar. La 1024 se corre un sitio, la 2048 se corre dos, la 4096, cuatro, y a partir de ahí van cayendo en líneas distintas y en conjuntos distintos. Es una suma y un desplazamiento más por vuelta, que se nota un poco cuando el árbol es pequeño, y en esta prueba, con un millón de casillas, deja el cambio en la mitad.
+
+Esto mismo le pasa a cualquier programa que recorra una tabla a saltos de una potencia de dos, como vimos en <C id="cache" />. Una matriz de 1024 columnas recorrida hacia abajo es el caso más corriente.
+
+## Dieciséis sumas en una línea
+
+<Desarrolla tema="arbol-de-segmentos-ancho" />
+
+Con un árbol binario, cada piso trae una línea de caché de 64 bytes para usar cuatro. En <C id="arboles-para-la-cache" /> lo arreglamos metiendo en cada nodo todas las claves que caben en una línea, y con las sumas se puede hacer lo mismo. Con 16 hijos por nodo, un millón de casillas son cinco pisos en lugar de veinte.
+
+Hay que decidir qué se guarda en los dieciséis sitios. Si fueran las sumas de los hijos, habría que juntar hasta quince para preguntar. Se guarda en cada uno lo que suman los hermanos que tiene delante, una suma de prefijos pequeña dentro del nodo <F id="slotin-2022-alg-12_segment_trees" en="«Wide Segment Trees»" />. Para saber lo que hay antes de una posición se lee un número por piso.
+
+El inconveniente es el de siempre con los prefijos. Al cambiar un número hay que corregir todos los que van detrás, hasta quince por nodo. Pero están en la misma línea y seguidos, y con instrucciones de <C id="simd" /> son dos sumas de ocho. Una tabla dice a cuáles les toca:
+
+<Codigo ejemplo="consultas-de-intervalo/medir" archivo="arboles.h" region="ancho" />
+
+Las vueltas son siempre las mismas y no hay ningún salto que adivinar. La posición de cada piso sale de quitarle cuatro bits a la de antes, sin leer nada. Y todos los pisos de arriba juntos ocupan una quinceava parte de lo que ocupa el de abajo.
+
+<Salida ejemplo="consultas-de-intervalo/medir" paso="todos" />
+
+Es el más rápido en los tres tamaños y en las dos cosas. Slotin llega en su máquina a lo mismo, y lo compara además con un árbol hecho con punteros <F id="slotin-2022-alg-12_segment_trees" en="«Comparisons»" />.
+
+También es el más largo de escribir y el que menos cosas sabe hacer. Está pensado para sumas. Para el mínimo habría que rehacer cada nodo por el camino, y para cambiar tramos, dejar notas en cada uno.
+
+## Cuál elegir
+
+Cuando son pocos números no hace falta nada de esto. Una lista corriente se suma de ocho en ocho, y cambiar un número es escribirlo:
+
+<Salida ejemplo="consultas-de-intervalo/medir" paso="pequenos" />
+
+Con 64 números están casi igualados si se pregunta tanto como se cambia. Si se cambia más de lo que se pregunta, la lista aguanta bastante más arriba.
+
+<Comparativa titulo="Qué guardar según lo que vaya a pasar">
+
+| Los datos | La operación | Qué guardar | Preguntar | Cambiar |
+| --- | --- | --- | --- | --- |
+| Son unos pocos cientos | Cualquiera | La lista | Leer el tramo | 1 casilla |
+| No cambian | Se puede deshacer | Los totales | 2 lecturas | Los de detrás |
+| No cambian | Da igual repetir | Tabla dispersa | 2 lecturas | Rehacer mucho |
+| Cambian de uno en uno | Se puede deshacer | Fenwick | Dos sumas | 1 por piso como mucho |
+| Cambian de uno en uno | Asociativa | Segmentos | Hasta 2 por piso | 1 por piso |
+| Cambian por tramos | Asociativa, y los cambios se juntan | Segmentos con notas | Unas pocas por piso | Unas pocas por piso |
+
+</Comparativa>
+
+Si dudas entre los dos árboles, el de Fenwick se escribe de memoria y el de segmentos vale para todo. Y si es el centro de tu programa y son sumas, compensa probar el ancho.
+
+## Ejercicios
+
+<Ejercicio id="a-mano" titulo="Con lápiz y en binario" tipo="lapiz">
+
+Un árbol de Fenwick tiene 32 casillas, contadas desde el 1. ¿Qué casillas se leen para sumar los 22 primeros números? ¿Cuáles se corrigen al cambiar el que está en el sitio 22? ¿Qué guarda la casilla 24? ¿Y qué posición, entre 1 y 32, es la que más casillas lee?
+
+<Pista>
+
+Veintidós es 10110. Para sumar se van quitando unos por la derecha, y para cambiar se suma el último.
+
+</Pista>
+
+<Solucion>
+
+Para sumar se leen la 22, la 20 y la 16. La primera guarda el 21 y el 22, la segunda, del 17 al 20, y la tercera, del 1 al 16.
+
+Para cambiar se corrigen la 22, la 24 y la 32, porque 22 + 2 es 24 y 24 + 8 es 32.
+
+La 24 es 11000. Su último uno vale 8 y guarda del 17 al 24.
+
+La que más lee es la 31, que es 11111 y pasa por cinco. La 32, siendo mayor, lee una.
+
+El error más común es sumar siempre 1 en lugar del último uno, y pasar por la 23. Esa guarda solo su número y no tiene nada que ver con el 22.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="sirve-o-no" titulo="Qué le vale a cada operación" tipo="lapiz">
+
+Para cada una de estas operaciones, di si los datos se pueden guardar en una tabla de totales, en una tabla dispersa y en un árbol de segmentos. El máximo, el o exclusivo de los bits, el máximo común divisor, la resta y «quédate con el primero de los dos».
+
+<Pista>
+
+Son tres preguntas. ¿Se puede deshacer? ¿Da lo mismo juntar una cosa consigo misma? ¿Da igual por dónde se empiece?
+
+</Pista>
+
+<Solucion>
+
+| Operación | Totales | Dispersa | Segmentos |
+| --- | --- | --- | --- |
+| Máximo | No | Sí | Sí |
+| O exclusivo | Sí | No | Sí |
+| Máximo común divisor | No | Sí | Sí |
+| Resta | No | No | No |
+| El primero de los dos | No | Sí | Sí |
+
+El o exclusivo se deshace consigo mismo, y por eso mismo en la tabla dispersa los que están repetidos desaparecen.
+
+La resta no es asociativa. (9 − 4) − 3 son 2, y 9 − (4 − 3) son 8. Lo que se suele querer es la diferencia entre dos sumas, y eso se hace con totales.
+
+«Quédate con el primero» es asociativa, y en los dos trozos que se pisan el primero sigue siendo el primero. Parece una operación inútil. Con su contraria, quedarse con el último, y un hueco donde no hay dato, se responde cuál fue el último precio que se puso antes de una fecha.
+
+El error típico es pensar que para la tabla dispersa hace falta que dé igual el orden. No hace falta, porque los dos trozos se juntan en su orden.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="adelantamientos" titulo="Cuántos adelantamientos ha habido" tipo="codigo">
+
+En una carrera salen de uno en uno, con los dorsales del 1 al $n$, y al final se apunta en qué orden han llegado. ¿Cuántos adelantamientos ha habido como poco? Con cinco corredores se mira cada pareja. Hazlo para cien mil.
+
+<Pista>
+
+Ve leyendo los que llegan. Cuando entra un corredor, los que ya han llegado con un dorsal mayor salieron detrás de él y le han adelantado. ¿Cuántos son? Es la suma de un tramo.
+
+</Pista>
+
+<Solucion>
+
+Se guarda un 1 en el sitio de cada dorsal que ya ha llegado. Los que tienen un dorsal menor son la suma hasta él, y los demás le han adelantado:
+
+<Codigo ejemplo="consultas-de-intervalo/carrera" archivo="carrera.py" region="cuenta" />
+
+<Salida ejemplo="consultas-de-intervalo/carrera" paso="carrera" />
+
+Son dos paseos por el árbol para cada corredor, de 17 casillas como mucho. Mirando las parejas serían cinco mil millones.
+
+Es como poco porque dos corredores se pueden haber adelantado uno a otro varias veces. En la meta solo se ve si han quedado cambiados.
+
+El error habitual es apuntar al corredor antes de preguntar. Entonces se cuenta a sí mismo entre los menores, y sale un adelantamiento de menos por cada corredor. Con 3 1 4 2 5 se ve enseguida.
+
+</Solucion>
+
+</Ejercicio>
+
+<Ejercicio id="las-habitaciones" titulo="Las habitaciones del hotel" tipo="diseno">
+
+El hotel tiene 80 habitaciones iguales y acepta reservas con dos años de antelación. Una reserva es una fecha de entrada y otra de salida, y se acepta si ninguna de esas noches está el hotel lleno. También hay cancelaciones. ¿Qué guardarías, qué operación usarías y qué estructura elegirías? Después repítelo para una empresa que alquila 40 000 ordenadores por segundos y guarda un año.
+
+<Pista>
+
+La pregunta es por la noche más llena de un tramo, y el cambio es sumar uno a todas. Antes de elegir un árbol, cuenta cuántas noches hay en dos años y cuántos bytes ocupan.
+
+</Pista>
+
+<Solucion>
+
+Se guarda cuántas habitaciones hay ocupadas cada noche. La reserva pregunta por el **máximo** del tramo, sin contar la noche de salida, y si es menor que 80 suma uno a todas. La cancelación resta uno.
+
+La operación es el máximo y el cambio es de un tramo entero, así que sobre el papel toca un árbol de segmentos con notas. Al sumar uno a un tramo, su máximo sube uno, y la nota se puede apuntar sin mirar lo de abajo. Dos notas se juntan sumándolas.
+
+En el hotel no compensa. Son 730 noches, y con un número de 16 bits por noche caben en 23 líneas de caché. Una estancia normal es de unos días, que son una línea o dos. Con una lista basta.
+
+En la empresa son 31 536 000 segundos, y un alquiler puede durar meses. Ahí sí hace falta el árbol, que tiene unos 25 pisos. Si se alquilara por horas serían 8760 casillas, y habría que volver a pensarlo.
+
+El fallo que más se ve es preguntar primero y cambiar después sin que nadie lo impida entre medias. Dos personas preguntan por la última habitación a la vez y a las dos se les dice que sí. La pregunta y el cambio tienen que ir juntos, y eso no lo arregla ningún árbol.
+
+</Solucion>
+
+</Ejercicio>
+
+## Preguntas que no son de intervalos
+
+Un número escrito en binario ha hecho aquí el papel de miles de punteros. En <C id="algoritmos-de-cadenas" /> los datos son un texto y se pregunta dónde está una palabra. No hay nada que sumar, y vuelve a haber que decidir qué merece la pena tener calculado antes de empezar.

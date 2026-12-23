@@ -1,0 +1,23 @@
+{
+  "id": "mills-2010-rfc5905-ntpv4",
+  "title": "Network Time Protocol Version 4: Protocol and Algorithms Specification",
+  "authors": ["D. Mills", "J. Martin", "J. Burbank", "W. Kasch"],
+  "year": 2010,
+  "first_year": 2010,
+  "edition": "RFC 5905",
+  "opened": "2026-12-23",
+  "chapters": ["relojes-logicos"],
+  "category": "especificacion",
+  "topic_folder": "16_patrones_diseno_y_arquitectura_sistemas",
+  "subtopics": ["NTP"],
+  "level": "avanzado",
+  "language": "en",
+  "canonical_url": "https://www.rfc-editor.org/rfc/rfc5905.html",
+  "access_group": "official_spec_or_docs",
+  "access_type": "free_official",
+  "license": "IETF Trust Legal Provisions",
+  "license_family": "Otra licencia abierta",
+  "related_ids": [],
+  "why_essential": "Define cómo se estima la hora de otro ordenador y cuánto puede fallar esa estimación.",
+  "web_ready_summary": "El protocolo de hora de casi todos los ordenadores, con las cuatro marcas de cada pregunta, los estratos y la cota del error."
+}

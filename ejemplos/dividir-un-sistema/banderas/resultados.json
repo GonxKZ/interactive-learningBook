@@ -1,0 +1,37 @@
+{
+  "id": "dividir-un-sistema/banderas",
+  "huella": "ddea068157968e19d55fdb02c732bda3f418c4eb413f14a7bdd3a220fe9731cb",
+  "huellas": {
+    "manifiesto": "7cdf349100c6cf68ea2e1fff37afa14d3140ac2f6fec70afa90bca006707443f",
+    "archivos": [
+      {
+        "nombre": "banderas.py",
+        "huella": "d72466370928aadea0f6013ad1e11b7231ef8dd7ea74a4957a53bdec0aff3136"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:21:36.818Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "python3 banderas.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "con cuatro banderas: 16\n  ninguna\n  cargando                              pulsar\n  cancelado                             pulsar, cancelar\n  listo                                 pulsar, llega\n  error                                 pulsar, falla\n  cargando, cancelado                   pulsar, cancelar, pulsar\n  listo, cancelado                      pulsar, cancelar, llega\n  error, cancelado                      pulsar, cancelar, falla\n  cargando, listo                       pulsar, llega, pulsar\n  cargando, error                       pulsar, falla, pulsar\n  cargando, listo, cancelado            pulsar, cancelar, llega, pulsar\n  cargando, error, cancelado            pulsar, cancelar, falla, pulsar\n  error, listo                          pulsar, llega, pulsar, falla\n  error, listo, cancelado               pulsar, cancelar, pulsar, llega, falla\n  cargando, error, listo                pulsar, llega, pulsar, falla, pulsar\n  cargando, error, listo, cancelado     pulsar, cancelar, pulsar, llega, falla, pulsar\ncon un estado: 4\n  quieto\n  cargando                              pulsar\n  listo                                 pulsar, llega\n  error                                 pulsar, falla\n",
+      "errores": ""
+    },
+    {
+      "id": "tarde",
+      "orden": "python3 banderas.py tarde",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "sin número    pulsar, cancelar, pulsar, llega la 1\ncon número    ninguna\n",
+      "errores": ""
+    }
+  ]
+}

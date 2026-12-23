@@ -1,0 +1,41 @@
+{
+  "id": "lisp/cola",
+  "huella": "4d9facda467d7a1c8e72759e8d87000962d8677c21340e2c04820c93e010e28b",
+  "huellas": {
+    "manifiesto": "81a02e12d02fe60a566232eeb13b7300a8a70a081bf43444ca13162b30965cca",
+    "archivos": [
+      {
+        "nombre": "suma.c",
+        "huella": "32062a388e6d2357f5afe530be16314136197092692ad74c22dfa5d174136d38"
+      },
+      {
+        "nombre": "main.c",
+        "huella": "bcabf60b0e119d2510d8c8df2c833707b82825d58b65280e8edbb9935d6364b3"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:19:30.094Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "orden": "gcc -std=c23 -O0 suma.c main.c -o suma && ./suma de-cola 1000 && ./suma de-cola 10000000",
+      "codigoDeSalida": null,
+      "senal": "SIGSEGV",
+      "salida": "500500\n",
+      "errores": ""
+    },
+    {
+      "id": "optimizando",
+      "orden": "gcc -std=c23 -O2 suma.c main.c -o suma && ./suma de-cola 10000000 && ./suma con-pendiente 10000000",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "50000005000000\n50000005000000\n",
+      "errores": ""
+    }
+  ]
+}

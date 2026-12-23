@@ -1,0 +1,38 @@
+{
+  "id": "declaradores/espiral",
+  "huella": "008d9590c83aeeb27faa192197bb6df43e26ba5dacd0d24f2f3be76fd2c1ed7b",
+  "huellas": {
+    "manifiesto": "49c8d405e9842f76e4f7a7e1ab8381e9d805d061806e7d3a75487669c0c6ad6b",
+    "archivos": [
+      {
+        "nombre": "espiral.cpp",
+        "huella": "1e812af5d7f62c5fbf2163efc24659ae3e96f80f664137fd41e376c998b04dee"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:26:46.339Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "comparar",
+      "orden": "g++ -std=c++23 -Wall -Wextra espiral.cpp -o espiral && ./espiral",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\n48 16\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra espiral.cpp -o espiral && ./espiral",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "true\nfalse\n48 16\n",
+      "errores": ""
+    }
+  ]
+}

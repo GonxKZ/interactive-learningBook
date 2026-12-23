@@ -1,0 +1,63 @@
+{
+  "id": "c-frente-a-cpp/cabecera-para-dos",
+  "huella": "b2d20bcac947bb340433c70188a941ab264c3cea4b798abd03ee6f3088815a98",
+  "huellas": {
+    "manifiesto": "1b6a10a71df443e91bceb58731393c94ecf525c256149641c60630eb91cd4e0d",
+    "archivos": [
+      {
+        "nombre": "marcador.h",
+        "huella": "fa8004feac9dae2cedf93f1bbc676c65e135ad1f7fdc42e858849a08862a97b5"
+      },
+      {
+        "nombre": "marcador.c",
+        "huella": "d433dc5af037ad6d2bf6b86c9cfb08a23cacc37b0d7e8fca1a8335810dfb3fe3"
+      },
+      {
+        "nombre": "juego.cpp",
+        "huella": "ef40754daa603bd6d6b3d2e2657d0a89fc00253d87ff890e62cc7eb32ca837eb"
+      },
+      {
+        "nombre": "sin-extern.h",
+        "huella": "4507915e5f36027a8edf4050d325c04528bcab8a3d550eabf3342cc593b072aa"
+      },
+      {
+        "nombre": "juego-sin.cpp",
+        "huella": "2f8329789b911ad856aafacf515a479b54c67a7254d79e7bdf2b0b184d6e3695"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T04:42:14.528Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "sin",
+      "orden": "gcc -std=c23 -Wall -Wextra -c marcador.c && g++ -std=c++23 -Wall -Wextra -c juego-sin.cpp && g++ juego-sin.o marcador.o -o p",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "/usr/bin/x86_64-linux-gnu-ld.bfd: juego-sin.o: in function `main':\njuego-sin.cpp:(.text+0xe): undefined reference to `sumar_puntos(int)'\n/usr/bin/x86_64-linux-gnu-ld.bfd: juego-sin.cpp:(.text+0x18): undefined reference to `sumar_puntos(int)'\ncollect2: error: ld returned 1 exit status\n"
+    },
+    {
+      "id": "nombres",
+      "orden": "gcc -std=c23 -c marcador.c && g++ -std=c++23 -c juego-sin.cpp juego.cpp && for f in marcador juego-sin juego; do printf \"%-12s\" $f.o; nm $f.o | grep sumar_puntos; done",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "marcador.o  0000000000000000 T sumar_puntos\njuego-sin.o                  U _Z12sumar_puntosi\njuego.o                      U sumar_puntos\n",
+      "errores": ""
+    },
+    {
+      "id": "con",
+      "orden": "gcc -std=c23 -Wall -Wextra -c marcador.c && g++ -std=c++23 -Wall -Wextra -c juego.cpp && g++ juego.o marcador.o -o p && ./p",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "8\n",
+      "errores": ""
+    }
+  ]
+}

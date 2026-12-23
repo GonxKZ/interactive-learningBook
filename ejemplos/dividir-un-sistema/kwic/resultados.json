@@ -1,0 +1,238 @@
+{
+  "id": "dividir-un-sistema/kwic",
+  "huella": "f66eb0144bcb4a2d11ac66cce26279ba69f9fc696704617fef4ec496088fb26b",
+  "huellas": {
+    "manifiesto": "a40a95a8694640775dcc758c4fb7e3f1b9327f206ffe495f1e1c743a2326d853",
+    "archivos": [
+      {
+        "nombre": "titulos.txt",
+        "huella": "295db7933defb83fb593028ccd5373cab21a6edc878f6fa1a4c4f59c7492eda7"
+      },
+      {
+        "nombre": "pasos/comun.hpp",
+        "huella": "9e1f1acf2c302415c11046138fb151a3e867b823c55bbfa7ad09e42c29443a3b"
+      },
+      {
+        "nombre": "pasos/entrada.cpp",
+        "huella": "61bc49619418bab7445893f3d7008706f7aa71a023829f8c138fd1eddfa62a00"
+      },
+      {
+        "nombre": "pasos/giros.cpp",
+        "huella": "83919a48e3e6cdce2045d825a274c9bd4711409140df882a82d88213c0d1915a"
+      },
+      {
+        "nombre": "pasos/orden.cpp",
+        "huella": "c8f002418f775a1fc8fb7669b7f4433e3625aa64b09c4feb84d1c179dccd0aa4"
+      },
+      {
+        "nombre": "pasos/salida.cpp",
+        "huella": "a454308126fb5d7cee83074d0d0712aa41d11fc6c633661f4a3f152972bc4547"
+      },
+      {
+        "nombre": "pasos/principal.cpp",
+        "huella": "464b1cf4eb1c559361a59a15fc31f861efd867e879bf074a0bc1d7cd0f2ab4b2"
+      },
+      {
+        "nombre": "decisiones/lineas.hpp",
+        "huella": "6a566890e6ef8c2fe6317ef4969195ea207620a8ee1dbb3ebcb6c8481f8ad3ef"
+      },
+      {
+        "nombre": "decisiones/lineas.cpp",
+        "huella": "cb51c15b7e93052af9a36359f3f8b62623148713f1d910eda19add5657077f6e"
+      },
+      {
+        "nombre": "decisiones/giros.hpp",
+        "huella": "bcf01ff943975c81dc7c56e4ba6e4ceaed94d999eae70c0c2531511060c9313e"
+      },
+      {
+        "nombre": "decisiones/giros.cpp",
+        "huella": "0253d4709b8b6425dcfde8811411faa2ea2d983daeb250c6a02391c382a9e96c"
+      },
+      {
+        "nombre": "decisiones/orden.hpp",
+        "huella": "485b0f26968ef58a3e73bd9ae7ce3e1cb0f74ae76381eeb2503d15391c266c7e"
+      },
+      {
+        "nombre": "decisiones/orden.cpp",
+        "huella": "70843e2297c4e4fb0d35e9d730986ede443c131e53cafcec19c228539638df8d"
+      },
+      {
+        "nombre": "decisiones/entrada.hpp",
+        "huella": "cc92e0b294552143166bc9a93ebbb220cf34f11ec521e718e6b3c488af79d551"
+      },
+      {
+        "nombre": "decisiones/entrada.cpp",
+        "huella": "8d74b337b35127ebc82d06371b007f026f31bb7afbdc7d9c8d466f429a39bdce"
+      },
+      {
+        "nombre": "decisiones/salida.hpp",
+        "huella": "5c8c976ac4c72008c7cc1dc23d600dc9da758c60af46fb804c741ca7d0fd1e9a"
+      },
+      {
+        "nombre": "decisiones/salida.cpp",
+        "huella": "608eafecef42dda3171f2c860380d87cdfac204c09c9dddd84fdc41046a5adc1"
+      },
+      {
+        "nombre": "decisiones/principal.cpp",
+        "huella": "fc011eff5cb600aca0f5b2d7a42822586106e55d453b0a425264a43012c724fa"
+      },
+      {
+        "nombre": "cambios/entrada/pasos/entrada.cpp",
+        "huella": "65f75aa3b52b597dffbd0d5aff7c0632b0ce52a380bfd797319e8689036341fd"
+      },
+      {
+        "nombre": "cambios/entrada/decisiones/entrada.cpp",
+        "huella": "49494abe14ae29941cca500407af35d08701c0134724faaf9570d3949030ad52"
+      },
+      {
+        "nombre": "cambios/letras/pasos/comun.hpp",
+        "huella": "093e9d6822becb194602080713e8d33b899f10ecad89cabfbe516c9fbf42d803"
+      },
+      {
+        "nombre": "cambios/letras/pasos/entrada.cpp",
+        "huella": "87a101c9511b844c73a22a57efc97e7e413c80e4a8c5f788d2105c11797a0048"
+      },
+      {
+        "nombre": "cambios/letras/pasos/orden.cpp",
+        "huella": "d3bff17c3a8d3ef2892ec30b683b2dd26623925453cde774b8372f4362afb07f"
+      },
+      {
+        "nombre": "cambios/letras/pasos/salida.cpp",
+        "huella": "036584377ab9f11179ace5971d54e665d08b6c9e078902c43faf5e415eede6b3"
+      },
+      {
+        "nombre": "cambios/letras/decisiones/lineas.cpp",
+        "huella": "df9caffc0f4d34119d959cece2ffe5f8abc936864854909186c9197c1aa4086e"
+      },
+      {
+        "nombre": "cambios/letras/decisiones/lineas.hpp",
+        "huella": "8a1b81d7638125c1091141c07c673ffc961b2f7c692e3a8798ab84e947abac77"
+      },
+      {
+        "nombre": "cambios/giros/pasos/comun.hpp",
+        "huella": "96b72739cbdbf5f7a69bac29d9cb8fe689e0e21974319a35d1a7f465e7fa4158"
+      },
+      {
+        "nombre": "cambios/giros/pasos/giros.cpp",
+        "huella": "d61a949fcfa9231aae4a7da2a6742075b47d594fffe6a344ca3a3bdb831824cb"
+      },
+      {
+        "nombre": "cambios/giros/pasos/orden.cpp",
+        "huella": "f7e17bd7921a66845fd4d1626af7a0182efcf415ccf70acf81beca4add5fa617"
+      },
+      {
+        "nombre": "cambios/giros/pasos/salida.cpp",
+        "huella": "3bf2cd10c3e3eb06c6d0fbf5b934966a6aa4745f4d3b4af3ef174114f8ba4e2e"
+      },
+      {
+        "nombre": "cambios/giros/decisiones/giros.cpp",
+        "huella": "0aa12c44bf37885d4ccd37bb4323b95e46f38f171b952dc2afb881a4043985e3"
+      },
+      {
+        "nombre": "cambios/giros/decisiones/giros.hpp",
+        "huella": "a0b458fceac4750ae800c0e4da3b6004aa5506218f313ae1fea4da0398da777b"
+      },
+      {
+        "nombre": "cambios/orden/pasos/comun.hpp",
+        "huella": "12d96eb514a6d80b3f87852bb8aa3eae6f9aff3257315fa873db765879c5fe4a"
+      },
+      {
+        "nombre": "cambios/orden/pasos/orden.cpp",
+        "huella": "9158c1497510a21747d546647fd00ccf5a7248daf8fb1c5752b85f2bf09cb1ee"
+      },
+      {
+        "nombre": "cambios/orden/pasos/salida.cpp",
+        "huella": "556c8c4ee5cb82fd1aea0b2581d898e88b812ce900da69756ff233bbdf58593d"
+      },
+      {
+        "nombre": "cambios/orden/decisiones/orden.cpp",
+        "huella": "ca63dd5c89b62268a3df1eef848b52b92570a88bdb27f7d7f0ea9a2191fcaa0f"
+      },
+      {
+        "nombre": "cambios/orden/decisiones/orden.hpp",
+        "huella": "759e6ee687972a9693820242f92711b0b58fbcc59361fcfea9f927f28897b0e8"
+      },
+      {
+        "nombre": "cambios/casillas/decisiones/lineas.cpp",
+        "huella": "a9fb51202a54e49b857fb2c49f666f97f8191c069cba5f1f573d3d60fe348d0f"
+      },
+      {
+        "nombre": "cambios/casillas/decisiones/lineas.hpp",
+        "huella": "d4db4a456e41889760fdd785227dd3d2afb3ee0042a2026c5c974bf720892b98"
+      },
+      {
+        "nombre": "cambios/vacias/decisiones/giros.cpp",
+        "huella": "86533de2f2087cb025002884556651b77fcc373ca86f6a902f17aac15f87f421"
+      },
+      {
+        "nombre": "cambios/vacias/pasos/giros.cpp",
+        "huella": "131b64aa109e393a05199576d7c8177b1985d71af87bc132698776a7e6b84529"
+      },
+      {
+        "nombre": "titulos-seguidos.txt",
+        "huella": "bf6ed5130862f7774720a4f18020180d69d47f63c0f7806c084d11c8e13be002"
+      },
+      {
+        "nombre": "comparar.sh",
+        "huella": "e9ae21c2d5d4de5d551c72d14996cf89a27728a682032b54cbf3a81e6504b10e"
+      },
+      {
+        "nombre": "generar.py",
+        "huella": "49dc6ebeacc598dcf4c3d0db8b803ed53cbab32b4c6d85197185b4401b97754d"
+      },
+      {
+        "nombre": "llamadas.py",
+        "huella": "b713f427ac343de5ac682b5941c0e30d4f77f26d8b212af5a1686a507afdcff6"
+      },
+      {
+        "nombre": "precio.sh",
+        "huella": "8a4325b8d3309b71cc2191443cfbd25465179226b7c6d6f25a57daec448fefc3"
+      },
+      {
+        "nombre": "vacias.sh",
+        "huella": "284047811617e535de3c33bbc20eee37ff26a1b37ff088736aed5ad093eb2428"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T05:25:40.314Z",
+  "herramientas": {
+    "bash": "GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "indice",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror pasos/*.cpp -o por-pasos && ./por-pasos < titulos.txt",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "del reloj la memoria\ndel sistema el reloj\nel reloj del sistema\nen la memoria un sistema\nla memoria del reloj\nla memoria un sistema en\nmemoria del reloj la\nmemoria un sistema en la\nreloj del sistema el\nreloj la memoria del\nsistema el reloj del\nsistema en la memoria un\nun sistema en la memoria\n",
+      "errores": ""
+    },
+    {
+      "id": "comparar",
+      "orden": "bash comparar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "              por pasos          por decisiones\ncambio    archivos  líneas     archivos  líneas\nentrada      1        1          1        1\nletras       4        9          2        9\ngiros        4       16          2       10\norden        3       15          2       12\n",
+      "errores": ""
+    },
+    {
+      "id": "precio",
+      "orden": "bash precio.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                           instrucciones    llamadas\npor pasos                  12,9 millones           0\npor decisiones             17,7 millones      368614\n  y con -flto              15,5 millones       84082\ncon una casilla de más    16,4 millones      368614\n  y con -flto              14,4 millones       84082\n",
+      "errores": ""
+    },
+    {
+      "id": "vacias",
+      "orden": "bash vacias.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "memoria del reloj la\nmemoria un sistema en la\nreloj del sistema el\nreloj la memoria del\nsistema el reloj del\nsistema en la memoria un\n",
+      "errores": ""
+    }
+  ]
+}

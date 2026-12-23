@@ -656,7 +656,7 @@ Con servidor, para dibujar una unidad hacen falta su posición, hacia dónde mir
 
 Lockstep gana de largo en bytes, y es lo que hacían los juegos de estrategia de los noventa. Lo que se pide aquí le hace daño por dos sitios:
 
-- El teléfono y el ordenador llevan procesadores y compiladores distintos. Hay que asegurar que dan los mismos bits, con `-ffp-contract=off` y las mismas funciones matemáticas en todos, o haciendo la simulación entera en <T id="punto-fijo">punto fijo</T>.
+- El teléfono y el ordenador llevan procesadores y compiladores distintos. Hay que asegurar que dan los mismos bits, con `-ffp-contract=off` y las mismas funciones matemáticas en todos, o haciendo la simulación entera en <T id="coma-fija">coma fija</T>.
 - Quien entra a mitad necesita el mundo entero, porque no puede reconstruirlo sin las órdenes desde el principio. Hay que saber guardarlo en un archivo y mandárselo mientras los demás esperan.
 
 Con servidor, las dos cosas salen casi solas. El que entra recibe el estado como todos, y los teléfonos solo dibujan. El precio son los bytes y una máquina encendida.

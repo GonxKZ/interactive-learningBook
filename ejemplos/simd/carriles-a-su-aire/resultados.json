@@ -1,0 +1,40 @@
+{
+  "id": "simd/carriles-a-su-aire",
+  "huella": "47fbb60b2ce82880f847c4ea2fb5676b855472b556bf5b2feddbcfb5b377c086",
+  "huellas": {
+    "manifiesto": "473a4c91555c12d3dd59ecdffe4611806d2422899de75f83a1fc21d0629bb0e0",
+    "archivos": [
+      {
+        "nombre": "caida.cpp",
+        "huella": "276d304e091d9628d590e0a1494af9dfe89593ede931d35b41568bbe6c54fde3"
+      },
+      {
+        "nombre": "medir.hpp",
+        "huella": "70e5b9885d361dbaaac37b7d05263e0e594c2e5d897c9742e991991ee495dd6a"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T13:32:34.809Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "estado": {
+    "perfil": "low-power",
+    "megahercios": 1397,
+    "megaherciosPermitidos": 4001,
+    "turbo": true,
+    "carga": 42.58
+  },
+  "pasos": [
+    {
+      "id": "ciclos",
+      "orden": "clang++ -std=c++23 -O2 -march=x86-64-v4 caida.cpp -o caida && ./caida",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                        de una  de dieciséis  carriles ocupados\nsegún vienen                77           28                50 %\nordenadas por altura        75           13                99 %\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "defensas-de-memoria/vuelta-entera",
+  "titulo": "Un handle viejo que vuelve a valer",
+  "archivos": [
+    "tabla.c"
+  ],
+  "pasos": [
+    {
+      "id": "sin-jubilar",
+      "titulo": "Con el contador dando la vuelta",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra tabla.c -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "carla"
+        }
+      }
+    },
+    {
+      "id": "jubilando",
+      "titulo": "Jubilando el lugar antes de que se repita",
+      "orden": "gcc -std=c23 -O2 -Wall -Wextra -DJUBILA tabla.c -o tabla && ./tabla",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "no está"
+        }
+      }
+    }
+  ],
+  "determinista": true
+}

@@ -2,9 +2,8 @@
  * Reparte la mutación en varios trabajos de la CI. Cada archivo va entero a un trabajo, así que el umbral por archivo
  * se comprueba allí y no hay que juntar informes.
  *
- * Dentro de un trabajo se muta por tandas: los archivos de una carpeta, que comparten pruebas. Antes de empezar, Stryker
- * pasa una vez todas las pruebas que tocan lo que va a mutar. Con archivos sueltos de todo el libro son casi todas, y
- * tardan más de lo que dura el trabajo.
+ * Dentro de un trabajo se muta por tandas: los archivos de una carpeta, que comparten pruebas. Con archivos sueltos de
+ * todo el libro habría que pasar casi todas antes de empezar.
  */
 import { posix } from 'node:path';
 

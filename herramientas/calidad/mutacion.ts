@@ -5,7 +5,7 @@
  *   node herramientas/calidad/mutacion.ts --desde origin/main    solo lo que ha cambiado desde ahí
  *   node herramientas/calidad/mutacion.ts src/domain/texto       solo esas carpetas o archivos
  *
- * Se muta carpeta a carpeta, cada una con las pruebas que la tocan. Con `--parte 2/5` se hace la segunda de cinco
+ * Se muta carpeta a carpeta, cada una con sus pruebas (`pruebas-cercanas.ts`). Con `--parte 2/5` se hace la segunda de cinco
  * partes: la CI lanza todas a la vez. `--todo` hace las partes más grandes, para medir de una vez el libro entero.
  */
 import { spawnSync } from 'node:child_process';
@@ -16,6 +16,7 @@ import { LIMITES, LIMITES_DE_TODO, mutables, mutablesDesde, pesar } from './eleg
 import { mesasAfectadasPor } from './mesas-afectadas.ts';
 import type { Puntuacion } from './puntuacion.ts';
 import { porDebajo, puntuar, UMBRAL_POR_ARCHIVO } from './puntuacion.ts';
+import { pruebasCercanasA } from './pruebas-cercanas.ts';
 import type { Tanda } from './reparto.ts';
 import { leerParte, repartirEnTrabajos } from './reparto.ts';
 
@@ -53,11 +54,16 @@ function deEstaParte(rutas: readonly string[]): readonly Tanda[] {
 /** Lo que ha salido en cada archivo de la tanda, o `null` si Stryker no ha llegado a medir. */
 function medir({ rutas }: Tanda, lugar: number): readonly Puntuacion[] | null {
   rmSync(INFORME, { force: true });
+  const mesas = mesasAfectadasPor(rutas);
   const opciones = ['exec', 'stryker', 'run', '--force', '--mutate', rutas.join(',')];
   if (values.concurrencia !== undefined) opciones.push('--concurrency', values.concurrencia);
   spawnSync('pnpm', opciones, {
     stdio: 'inherit',
-    env: { ...process.env, MESAS_DE_LA_MUTACION: mesasAfectadasPor(rutas).join(',') },
+    env: {
+      ...process.env,
+      MESAS_DE_LA_MUTACION: mesas.join(','),
+      PRUEBAS_DE_LA_MUTACION: pruebasCercanasA(rutas, mesas).join(','),
+    },
   });
   if (!existsSync(INFORME)) return null;
   const puntuaciones = puntuar(esquema.parse(JSON.parse(readFileSync(INFORME, 'utf8'))));

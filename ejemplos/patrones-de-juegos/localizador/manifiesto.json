@@ -1,0 +1,10 @@
+{
+  "id": "patrones-de-juegos/localizador",
+  "titulo": "Encontrar el audio sin conocerlo",
+  "archivos": ["audio.hpp", "orden.cpp", "sin-nadie.cpp"],
+  "pasos": [
+    {"id": "orden", "titulo": "Antes, después y envuelto", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror orden.cpp -o orden && ./orden", "espera": {"clase": "exito", "salida": {"contiene": "en el diario hay 2"}}, "limites": {"segundos": 300}},
+    {"id": "nulo", "titulo": "Sin nadie que conteste", "orden": "g++ -std=c++23 sin-nadie.cpp -o sin-nadie && ./sin-nadie", "espera": {"clase": "muere-por", "senal": "SIGSEGV"}, "limites": {"segundos": 300}}
+  ],
+  "determinista": true
+}

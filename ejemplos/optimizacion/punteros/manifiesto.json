@@ -1,0 +1,30 @@
+{
+  "id": "optimizacion/punteros",
+  "titulo": "Recorrer un array de partículas",
+  "archivos": ["alturas.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "sin-optimizar",
+      "titulo": "El bucle, sin optimizar",
+      "orden": "gcc -O0 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - alturas.c | sed -n '/^.L3:/,/^.L2:/p' | head -n -1",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "imul"
+        }
+      }
+    },
+    {
+      "id": "optimizado",
+      "titulo": "Y con -O1",
+      "orden": "gcc -O1 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - alturas.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "add\trax, 28"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "envoltorio-de-invocacion/variadica",
+  "huella": "31822f5d216092f8f605412f8576bc3a50bb41f85a368e4905a4ad332f237da4",
+  "huellas": {
+    "manifiesto": "b5e657d9aa3cd4eda3f04607a9f42772680b9df1a02c846ff8a76fac35a73385",
+    "archivos": [
+      {
+        "nombre": "una.cpp",
+        "huella": "be094ae210899e18031021ef6f9cc2313953850fbc98572f6ad7bbea24bf54bf"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:56:08.266Z",
+  "herramientas": {
+    "clang++": "Ubuntu clang version 21.1.8 (6ubuntu1)",
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "una",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c una.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "una.cpp: In function ‘int main()’:\nuna.cpp:9:27: error: no matching function for call to ‘llamar(int (&)(int, int), int, int)’\n    9 | int main() { return llamar(sumar, 2, 3) + llamar(leer); }\n      |                     ~~~~~~^~~~~~~~~~~~~\nuna.cpp:9:27: note: there is 1 candidate\nuna.cpp:2:6: note: candidate 1: ‘template<class F, class T> auto llamar(F, T)’\n    2 | auto llamar(F f, T x) {\n      |      ^~~~~~\nuna.cpp:2:6: note: candidate expects 2 arguments, 3 provided\nuna.cpp:9:49: error: no matching function for call to ‘llamar(int (&)())’\n    9 | int main() { return llamar(sumar, 2, 3) + llamar(leer); }\n      |                                           ~~~~~~^~~~~~\nuna.cpp:9:49: note: there is 1 candidate\nuna.cpp:2:6: note: candidate 1: ‘template<class F, class T> auto llamar(F, T)’\n    2 | auto llamar(F f, T x) {\n      |      ^~~~~~\nuna.cpp:2:6: note: candidate expects 2 arguments, 1 provided\n"
+    },
+    {
+      "id": "una-clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c una.cpp",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "una.cpp:9:21: error: no matching function for call to 'llamar'\n    9 | int main() { return llamar(sumar, 2, 3) + llamar(leer); }\n      |                     ^~~~~~\nuna.cpp:2:6: note: candidate function template not viable: requires 2 arguments, but 3 were provided\n    2 | auto llamar(F f, T x) {\n      |      ^      ~~~~~~~~\nuna.cpp:9:43: error: no matching function for call to 'llamar'\n    9 | int main() { return llamar(sumar, 2, 3) + llamar(leer); }\n      |                                           ^~~~~~\nuna.cpp:2:6: note: candidate function template not viable: requires 2 arguments, but 1 was provided\n    2 | auto llamar(F f, T x) {\n      |      ^      ~~~~~~~~\n2 errors generated.\n"
+    }
+  ]
+}

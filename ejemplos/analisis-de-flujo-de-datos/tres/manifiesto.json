@@ -1,0 +1,30 @@
+{
+  "id": "analisis-de-flujo-de-datos/tres",
+  "titulo": "La misma suma, con dos compiladores",
+  "archivos": ["tres.c"],
+  "determinista": true,
+  "pasos": [
+    {
+      "id": "gcc",
+      "titulo": "GCC, con -O1",
+      "orden": "gcc -O1 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - tres.c | grep -v '^\\s*\\.[a-z]\\|^\\s*#'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "add"
+        }
+      }
+    },
+    {
+      "id": "clang",
+      "titulo": "Clang, con -O1",
+      "orden": "clang -O1 -std=c23 -S -masm=intel -fcf-protection=none -fno-asynchronous-unwind-tables -o - tres.c | grep -v '^\\s*[.#]' | sed 's/ *#.*//'",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "eax, 3"
+        }
+      }
+    }
+  ]
+}

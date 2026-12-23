@@ -1,0 +1,68 @@
+{
+  "id": "parametrizar/sin-uso",
+  "titulo": "Plantillas que nadie usa",
+  "determinista": true,
+  "archivos": [
+    "nunca.cpp",
+    "siempre.cpp",
+    "imposible.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "nunca",
+      "titulo": "Lo que hay en el archivo objeto, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c nunca.cpp && nm -C nunca.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int maximo<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "nunca-clang",
+      "titulo": "Lo que hay en el archivo objeto, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c nunca.cpp && nm -C nunca.o",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "int maximo<int>(int, int)"
+        }
+      }
+    },
+    {
+      "id": "siempre",
+      "titulo": "Un error que no depende de T, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c siempre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "no arguments to"
+      }
+    },
+    {
+      "id": "siempre-clang",
+      "titulo": "Un error que no depende de T, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c siempre.cpp",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "undeclared identifier"
+      }
+    },
+    {
+      "id": "imposible",
+      "titulo": "Una plantilla que no vale para nada, con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra -c imposible.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    },
+    {
+      "id": "imposible-clang",
+      "titulo": "Una plantilla que no vale para nada, con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra -c imposible.cpp",
+      "espera": {
+        "clase": "exito"
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "patrones-de-juegos/tipos",
+  "titulo": "Drones escritos en un archivo",
+  "archivos": ["drones.txt", "tipos.hpp", "carga.cpp", "leer.cpp", "leer.sh"],
+  "pasos": [
+    {"id": "carga", "titulo": "Cargar, preguntar y cambiar en marcha", "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror carga.cpp -o carga && ./carga", "espera": {"clase": "exito", "salida": {"contiene": "que no existe"}}, "limites": {"segundos": 300}},
+    {"id": "leer", "titulo": "Instrucciones por preguntar una velocidad", "orden": "bash leer.sh", "espera": {"clase": "exito", "salida": {"contiene": "preguntando a los padres"}}, "limites": {"segundos": 900}}
+  ],
+  "determinista": true
+}

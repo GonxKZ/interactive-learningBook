@@ -1,0 +1,55 @@
+{
+  "id": "envoltorio-de-invocacion/algoritmos",
+  "titulo": "Ordenar por un miembro",
+  "determinista": true,
+  "archivos": [
+    "proyeccion.cpp",
+    "mayor-por.cpp"
+  ],
+  "pasos": [
+    {
+      "id": "proyeccion",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra proyeccion.cpp -o proyeccion && ./proyeccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe Ana Leo Zoe Leo Ana"
+        }
+      }
+    },
+    {
+      "id": "proyeccion-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra proyeccion.cpp -o proyeccion && ./proyeccion",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Zoe Ana Leo Zoe Leo Ana"
+        }
+      }
+    },
+    {
+      "id": "mayor-por",
+      "titulo": "Con GCC",
+      "orden": "g++ -std=c++23 -Wall -Wextra mayor-por.cpp -o mayor-por && ./mayor-por",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Leo\nLeonor"
+        }
+      }
+    },
+    {
+      "id": "mayor-por-clang",
+      "titulo": "Con Clang",
+      "orden": "clang++ -std=c++23 -Wall -Wextra mayor-por.cpp -o mayor-por && ./mayor-por",
+      "espera": {
+        "clase": "exito",
+        "salida": {
+          "contiene": "Leo\nLeonor"
+        }
+      }
+    }
+  ]
+}

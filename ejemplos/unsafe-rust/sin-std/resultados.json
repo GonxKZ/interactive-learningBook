@@ -1,0 +1,45 @@
+{
+  "id": "unsafe-rust/sin-std",
+  "huella": "5874dea42eff68a54e55ba00197e59871ec6fffedaa04fc26a26314d681cca03",
+  "huellas": {
+    "manifiesto": "e02e7c1b22b73e87d17695295ac3fdff06ae2453d1fc9731870372e8d8cbb86b",
+    "archivos": [
+      {
+        "nombre": "sinstd.rs",
+        "huella": "873bf62be685ddd5bcd0d9c6f9261df6b89ca0abed193fec666ee580a6fa47c9"
+      },
+      {
+        "nombre": "constd.rs",
+        "huella": "bf9e7d7ffc3f3859ea739fd3441845a673825d4222c0f0dc9151e3c0ee3b8a60"
+      },
+      {
+        "nombre": "imprime.rs",
+        "huella": "37398def2841baa2df6c9cefd3902f83167717cd2fd8abe851c2450a4fb4eb0f"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:05:27.811Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "pasos": [
+    {
+      "id": "ejecutar",
+      "orden": "for f in sinstd constd; do rustc --edition 2024 -O -C panic=abort -C strip=symbols $f.rs -o $f; done; ./sinstd && ./constd && stat -c '%n: %s bytes' sinstd constd",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "hola, sin std\nhola, con std\nsinstd: 4736 bytes\nconstd: 348800 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "imprime",
+      "orden": "rustc --edition 2024 --crate-type lib imprime.rs",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "",
+      "errores": "error: cannot find macro `println` in this scope\n --> imprime.rs:4:5\n  |\n4 |     println!(\"hola\");\n  |     ^^^^^^^\n\nerror: aborting due to 1 previous error\n\n"
+    }
+  ]
+}

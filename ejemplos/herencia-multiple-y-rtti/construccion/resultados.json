@@ -1,0 +1,66 @@
+{
+  "id": "herencia-multiple-y-rtti/construccion",
+  "huella": "e0b9242c16b0296e55a53d07167f22f50a5f06dd8102f473a8f2bc6bf239f19f",
+  "huellas": {
+    "manifiesto": "83d5366702359656f68dabdf742b5f834d9880e882e68f91b8ab1f9bfebaf466",
+    "archivos": [
+      {
+        "nombre": "quien.cpp",
+        "huella": "699827630a917b88d241e0947a38e70495f20c5f1628d34bdabca56f1de261bb"
+      },
+      {
+        "nombre": "a-medias.cpp",
+        "huella": "13958559422dd1517c32501a604b13990eabdc161a61c604a789e8817d497fe7"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:53:48.605Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "nm": "GNU nm (GNU Binutils for Ubuntu) 2.46"
+  },
+  "pasos": [
+    {
+      "id": "quien",
+      "orden": "g++ -std=c++23 -Wall -Wextra quien.cpp -o quien && ./quien",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "el nodo suelto, 100; la celda, 7\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-decirlo",
+      "orden": "g++ -std=c++23 -fno-diagnostics-show-caret -DSIN_DECIRLO -c quien.cpp 2>&1 | grep error; exit 1",
+      "codigoDeSalida": 1,
+      "senal": null,
+      "salida": "quien.cpp:34:12: error: no matching function for call to ‘Numerado::Numerado()’\n",
+      "errores": ""
+    },
+    {
+      "id": "a-medias",
+      "orden": "g++ -std=c++23 -Wall -Wextra a-medias.cpp -o a-medias && ./a-medias",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "soy un 4Nodo y mi id está a 8 bytes\nsoy un 4Nodo y mi id está a 24 bytes\n",
+      "errores": ""
+    },
+    {
+      "id": "tablas",
+      "orden": "g++ -std=c++23 -c a-medias.cpp && nm -C a-medias.o | grep -oE '(construction vtable|vtable|VTT) for (Nodo|Celda|Observador).*' | grep -v 'VTT for Nodo' | sort",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "VTT for Celda\nconstruction vtable for Nodo-in-Celda\nconstruction vtable for Observador-in-Celda\nvtable for Celda\nvtable for Nodo\n",
+      "errores": ""
+    },
+    {
+      "id": "vtt",
+      "orden": "g++ -std=c++23 -fdump-lang-class -c a-medias.cpp && sed -n '/^VTT for Celda/,/^$/p' a-medias.cpp.*.class",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "VTT for Celda\nCelda::_ZTT5Celda: 4 entries\n0     ((& Celda::_ZTV5Celda) + 24)\n8     ((& Celda::_ZTC5Celda0_4Nodo) + 24)\n16    ((& Celda::_ZTC5Celda8_10Observador) + 24)\n24    ((& Celda::_ZTV5Celda) + 64)\n\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "criterios-de-diseno-de-lenguajes/producto",
+  "huella": "76c0ca03bc531d1418c3d927b5e13dc0f83ddf87465d58415dae2404a988d9ba",
+  "huellas": {
+    "manifiesto": "f262054aea5a40769c634bbd5b3dd418bef638931de50ba8ce5607456e67e53e",
+    "archivos": [
+      {
+        "nombre": "producto.py",
+        "huella": "c394e704c7ad67dacf05b032cdf2406366b96f8a917f072db7fa32191ad255f5"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T10:00:59.024Z",
+  "herramientas": {
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic",
+    "python3": "Python 3.14.4"
+  },
+  "pasos": [
+    {
+      "id": "producto",
+      "orden": "python3 producto.py",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "28\n28\n",
+      "errores": ""
+    }
+  ]
+}

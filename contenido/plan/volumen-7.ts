@@ -2425,7 +2425,7 @@ const c21 = planificar({
   laminas: ['lam-idiomas-en-memoria'],
   instrumentos: ['ins-cortafuegos-de-compilacion', 'ins-arbol-de-una-expresion'],
   rayosx: ['rx-tipos-de-tamano-cero'],
-  terminos: ['guardia-de-ambito', 'tipo-nuevo', 'guardia-raii'],
+  terminos: ['tipo-nuevo', 'guardia-raii'],
   fuentes: [
     '07-book-2016-wikibooks-more-cpp-idioms',
     '07-paper-2021-azman-revzin-p0847r7-deducing-this',

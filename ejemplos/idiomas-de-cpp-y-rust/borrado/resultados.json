@@ -1,0 +1,65 @@
+{
+  "id": "idiomas-de-cpp-y-rust/borrado",
+  "huella": "d182fe0c9a21ee477d94570c908ac1f747023ab756044dd867f875af0c085c86",
+  "huellas": {
+    "manifiesto": "c12975da2e585cd08796772703870824f8f5d3bab10c39896663b243cd6300e3",
+    "archivos": [
+      {
+        "nombre": "contar.hpp",
+        "huella": "85f537181dbb69091b55772d829460950a868f8d918df2a2c8bc2c9c0ce45a25"
+      },
+      {
+        "nombre": "fuerza.hpp",
+        "huella": "6295f1cd1dd2816bfdac6f5a7c4f36d727379dc86f8b5036c60360590c0a29a4"
+      },
+      {
+        "nombre": "fuerzas.hpp",
+        "huella": "ac97dd6b12bfa418b6fa06f2bd4d7b6f0b9b9662a21097e5d2d1bc2347544f8e"
+      },
+      {
+        "nombre": "ocupa.cpp",
+        "huella": "f044b85623d8727ae6c0a37fdc9b1f6741f69e50354a75df596b5b43f31daf05"
+      },
+      {
+        "nombre": "versiones.cpp",
+        "huella": "f228e4ba03bde04567a4a1d90d0273ff44e6a56b63538f70e5aeaeb85296a376"
+      },
+      {
+        "nombre": "sin-querer.cpp",
+        "huella": "3f9742e9e2b803fdea76a328127904b3c28223f6a649e8d226096376e21e4f49"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T09:30:10.045Z",
+  "herramientas": {
+    "g++": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "ocupa",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror ocupa.cpp -o ocupa && ./ocupa",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "                             peticiones  bytes\nuna jerarquía                         4    128\nFuerza, el tipo borrado               4    128\ncopiar las tres                       4    128\nmoverlas                              0      0\nsuma en (1, 50): 0.0, -59.8\nsizeof(Fuerza) 8, sizeof(Peso) 4\n",
+      "errores": ""
+    },
+    {
+      "id": "sin-querer",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror sin-querer.cpp -o sin-querer && ./sin-querer",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "en la playa 30, en el monte 30\n",
+      "errores": ""
+    },
+    {
+      "id": "versiones",
+      "orden": "g++ -std=c++23 -Wall -Wextra -Wpedantic -Werror versiones.cpp -o versiones && ./versiones",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "un campo con veinte mapas          657296 bytes más\notra versión, igual                   336 bytes más\nse cambia una fuerza                   48 bytes más\nen la de antes 0.0, en la de ahora -9.8\nse deshace                           -384 bytes más\n",
+      "errores": ""
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "historia-de-c/declaracion-implicita",
+  "titulo": "Llamar a una función que nadie ha declarado",
+  "archivos": [
+    "olvido.c",
+    "duplicar.c"
+  ],
+  "pasos": [
+    {
+      "id": "c90",
+      "titulo": "Con C90",
+      "orden": "gcc -std=c90 olvido.c duplicar.c -o olvido",
+      "espera": {
+        "clase": "avisa",
+        "diagnostico": "makes pointer from integer"
+      }
+    },
+    {
+      "id": "ejecutar",
+      "titulo": "Ejecutarlo",
+      "orden": "./olvido",
+      "espera": {
+        "clase": "muere-por",
+        "senal": "SIGSEGV"
+      }
+    },
+    {
+      "id": "c99",
+      "titulo": "Con C99",
+      "orden": "gcc -std=c99 olvido.c duplicar.c -o olvido",
+      "espera": {
+        "clase": "no-compila",
+        "diagnostico": "implicit declaration of function"
+      }
+    }
+  ],
+  "determinista": true
+}

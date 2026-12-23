@@ -31,7 +31,8 @@ const VENTANAS = [
 
 /**
  * Dónde responde cada trozo al dedo. Las fronteras entre uno y el siguiente se apartan lo justo para que entre dos haya
- * siempre `dedo` milisegundos: uno de 1 ms coge lo que le falta de los que tiene al lado.
+ * siempre `dedo` milisegundos: uno de 1 ms coge lo que le falta de los que tiene al lado. Detrás del último solo hay
+ * sitio para un dedo, así que ninguna se aparta más si caben todas.
  */
 export function zonasDe(trozos: readonly Trecho[], dedo: number): readonly Trecho[] {
   // Con cada frontera corrida tantos dedos como trozos tiene delante, que haya sitio es que no bajen nunca. Las que
@@ -51,34 +52,45 @@ export function zonasDe(trozos: readonly Trecho[], dedo: number): readonly Trech
     }
     grupos.push(grupo);
   }
+  const tope = (trozos.at(-1)?.hasta ?? 0) + dedo - trozos.length * dedo;
   const fronteras = grupos
-    .flatMap((grupo) => Array.from({ length: grupo.cuantas }, () => Math.max(0, media(grupo))))
+    .flatMap((grupo) =>
+      Array.from({ length: grupo.cuantas }, () => Math.max(0, Math.min(tope, media(grupo)))),
+    )
     .map((corrida, lugar) => corrida + (lugar + 1) * dedo);
   return fronteras.map((hasta, lugar) => ({ desde: fronteras[lugar - 1] ?? 0, hasta }));
 }
 
-/** Si a esa escala el dedo que toca el centro de un trozo toca ese y no otro. */
-const seTocan = (trozos: readonly Trecho[], porMs: number): boolean =>
-  zonasDe(trozos, DEDO / porMs).every((zona, lugar) => {
-    const { desde = 0, hasta = 0 } = trozos[lugar] ?? {};
-    const centro = (desde + hasta) / 2;
-    return zona.desde <= centro && centro <= zona.hasta;
-  });
+/** Lo que se pierde al sumar milisegundos con decimales. */
+const CASI_NADA = 1e-6;
 
-const primeroDesde = (redondos: readonly number[], minimo: number): number =>
-  redondos.find((redondo) => redondo >= minimo) ?? minimo;
-
-/** Una historia entera: sus trozos y hasta dónde llega. */
+/** Una historia, entera o hasta donde vaya: sus trozos y hasta dónde llega. */
 export interface Historia {
   readonly trozos: readonly Trecho[];
   readonly hasta: number;
 }
 
-/** La escala de una escena. Si compara dos historias, la misma para las dos: si no, no se podrían comparar. */
+/** Si a esa escala caben todos los dedos, y el que toca el centro de un trozo toca ese y no otro. */
+function seTocan({ trozos, hasta: final }: Historia, porMs: number): boolean {
+  const dedo = DEDO / porMs;
+  return zonasDe(trozos, dedo).every((zona, lugar) => {
+    const { desde = 0, hasta = 0 } = trozos[lugar] ?? {};
+    const centro = (desde + hasta) / 2;
+    return zona.desde <= centro && centro <= zona.hasta && zona.hasta <= final + dedo + CASI_NADA;
+  });
+}
+
+const primeroDesde = (redondos: readonly number[], minimo: number): number =>
+  redondos.find((redondo) => redondo >= minimo) ?? minimo;
+
+/**
+ * La escala de una escena. Si compara dos historias, la misma para las dos: si no, no se podrían comparar. Hay que darle
+ * cada historia en todos sus momentos, porque el último trozo tiene menos sitio que cuando ya hay otro detrás.
+ */
 export function escalaPara(historias: readonly Historia[]): Escala {
   let minima = 0.5;
-  while (minima < DEDO && !historias.every(({ trozos }) => seTocan(trozos, minima)))
-    minima = Math.round(minima * 10 + 1) / 10;
+  for (const una of historias)
+    while (minima < DEDO && !seTocan(una, minima)) minima = Math.round(minima * 10 + 1) / 10;
   const ventana = primeroDesde(VENTANAS, Math.max(...historias.map(({ hasta }) => hasta)));
   const salto = primeroDesde(REDONDOS, NUMERO / Math.max(minima, ESTRECHA / ventana));
   return { minima, ventana, salto };

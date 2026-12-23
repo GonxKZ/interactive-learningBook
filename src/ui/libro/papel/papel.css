@@ -879,21 +879,29 @@
     background: var(--papel-elevado);
     color: var(--tinta-secundaria);
     font: 500 0.9375rem / 1 var(--letra-codigo);
-    /* Impresa, la casilla del 1 conserva su tinta aunque el navegador quite los fondos. */
-    print-color-adjust: exact;
   }
 
   /* El 1 lleva tinta. Se distingue por el relleno y por la cifra, además de por el tono. */
   .bits__bit[data-bit='1'] > b {
-    border-color: var(--tinta);
-    background: var(--tinta);
-    color: var(--papel-elevado);
+    border: var(--canto-del-1, var(--trazo)) solid var(--tinta);
+    background: var(--fondo-del-1, var(--tinta));
+    color: var(--cifra-del-1, var(--papel-elevado));
     font-weight: 700;
   }
 
   /* Entre dos unos seguidos, un hilo de papel. */
   .bits__bit[data-bit='1'] + .bits__bit[data-bit='1'] > b {
-    border-inline-start-color: var(--papel-elevado);
+    border-inline-start-color: var(--hilo-entre-unos, var(--papel-elevado));
+  }
+
+  /* Al imprimir, y con el contraste alto del sistema, no hay fondos: el 1 es una casilla de canto grueso. */
+  @media print, (forced-colors: active) {
+    .bits {
+      --canto-del-1: 0.1875rem;
+      --fondo-del-1: none;
+      --cifra-del-1: var(--tinta);
+      --hilo-entre-unos: var(--tinta);
+    }
   }
 
   .bits__bit[data-bit='vacio'] > b {
@@ -913,7 +921,7 @@
   }
 
   .bits__bit[data-cambiada][data-bit='1'] > b:not([data-en-camino]) {
-    color: var(--papel-elevado);
+    color: var(--cifra-del-1, var(--papel-elevado));
   }
 
   .bits__peso {

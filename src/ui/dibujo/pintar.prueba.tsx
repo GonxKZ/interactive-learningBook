@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { componer, medidasDeMarca } from './componer.ts';
 import { piezasDe } from './escena.ts';
 import { anchoParaSuNumero, cuerposDe, Dibujo } from './pintar.tsx';
+import type { VinculoPintado } from './pintar.tsx';
 import { Bloque, Flecha, Lienzo } from './primitivas.tsx';
 
 describe('pintar una escena en SVG', () => {
@@ -63,6 +64,60 @@ describe('pintar una escena en SVG', () => {
     );
     expect(html.match(/class="numero-solo"/gu)).toHaveLength(2);
     expect(html).toContain('--lienzo:560px;--proporcion:2.5455');
+  });
+});
+
+describe('los vínculos', () => {
+  const { escena } = componer(
+    createElement(Lienzo, { ancho: 200, alto: 100, titulo: 'Dos líneas', descripcion: 'Se cruzan' }),
+    { numeros: new Map() },
+  );
+  const vinculo = (relacion: number, texto: string): VinculoPintado => ({
+    relacion,
+    tipo: 'alimenta',
+    desde: 'a',
+    hacia: 'b',
+    vista: null,
+    puntos: [
+      { x: 0, y: 50 },
+      { x: 200, y: 50 },
+    ],
+    inicio: 'ninguna',
+    fin: 'flecha',
+    verbo: {
+      tipo: 'rotulo',
+      clase: 'verbo',
+      letra: 'texto',
+      peso: 400,
+      para: null,
+      numero: null,
+      cuerpo: 12,
+      ancla: 'start',
+      caja: { x: 60, y: 40, ancho: 80, alto: 20 },
+      renglones: [{ texto, x: 64, y: 54 }],
+      llamada: null,
+    },
+  });
+  const html = renderToStaticMarkup(
+    createElement(Dibujo, {
+      escena,
+      prefijo: 'lam-cruce',
+      vinculos: [vinculo(0, 'entrega a'), vinculo(1, 'espera a')],
+    }),
+  );
+
+  it('pinta todas las líneas antes que el primer verbo, y así ninguna cruza el de otra', () => {
+    expect(html.match(/class="vinculo__linea"/gu)).toHaveLength(2);
+    expect(html.match(/class="verbo__fondo"/gu)).toHaveLength(2);
+    expect(html.lastIndexOf('class="vinculo__linea"')).toBeLessThan(html.indexOf('class="verbo__fondo"'));
+  });
+
+  it('el verbo dice de qué vínculo es, para que se encienda con su línea', () => {
+    const [linea, verbo] = ['vinculo', 'verbo'].map((clase) =>
+      new RegExp(`<g class="${clase} ${clase}--alimenta"([^>]*data-relacion="1"[^>]*)>`, 'u').exec(html),
+    );
+    expect(linea?.[1]).toBeDefined();
+    expect(verbo?.[1]).toBe(linea?.[1]);
   });
 });
 

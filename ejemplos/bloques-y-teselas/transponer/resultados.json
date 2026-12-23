@@ -1,0 +1,33 @@
+{
+  "id": "bloques-y-teselas/transponer",
+  "huella": "060e49b94e55c724f1c8778b2018da5a29194fee5a6430b6ace3441662500da7",
+  "huellas": {
+    "manifiesto": "98c0985e1da5b19bb949d62677cc68db682d33120185463b3e13f747b6b142b1",
+    "archivos": [
+      {
+        "nombre": "transponer.c",
+        "huella": "9366d216b420ac79778f53db722e6b1ee3ec4cce80d874b1268a892dd9eaf8fa"
+      },
+      {
+        "nombre": "contar.sh",
+        "huella": "5a9f52b58660a6b434bbcd149a7970d7324f2ad67803825cc673448d70a0ee30"
+      }
+    ]
+  },
+  "ejecutado": "2026-12-23T07:27:14.813Z",
+  "herramientas": {
+    "gcc": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "glibc": "ldd (Ubuntu GLIBC 2.43-2ubuntu2.8) 2.43",
+    "linux": "Linux 7.0.0-48-generic"
+  },
+  "pasos": [
+    {
+      "id": "contar",
+      "orden": "gcc -std=c23 -Wall -Wextra -O2 -fno-tree-vectorize transponer.c -o transponer && sh contar.sh",
+      "codigoDeSalida": 0,
+      "senal": null,
+      "salida": "fila  tesela   L1    L2   primera TLB  segunda TLB\n4096   4096   17.8  17.8       16.8         16.8\n4096      8    3.4   3.1        2.1          2.1\n4096     16   17.8   2.1        1.1          1.1\n4112   4096   17.8   2.1       16.8         16.8\n4112     16    2.1   2.1        1.1          1.1\n",
+      "errores": ""
+    }
+  ]
+}

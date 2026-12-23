@@ -5,7 +5,7 @@ const LUZ = 299.792458;
 const ecuacion: Ecuacion = {
   id: 'ec-latencia-de-propagacion',
   titulo: 'Lo que tarda la luz en llegar por la fibra',
-  tex: 't = \\frac{d \\cdot n}{c}',
+  tex: 't = \\frac{d \\cdot n}{c},\\quad c = 299{,}79',
   seLee:
     'El tiempo es la distancia por el índice de refracción, dividido entre la velocidad de la luz en el vacío, que es de 299,79 kilómetros por milisegundo.',
   simbolos: [
